@@ -26,7 +26,7 @@ export const diskIntents = {
   'disk:next': z.object({}),
 } as const;
 
-export interface diskResults {
+export interface DiskResults {
   'disk:rules': 'now' | 'pending';
   'disk:join': null;
   'disk:start': null;

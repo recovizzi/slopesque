@@ -1,7 +1,6 @@
 // The common card table: seats, the games it can play, the host's settings, and the intents every card game shares
 // (deal, play, robots, seats).
 import { z } from 'zod';
-import type { PlayingCard } from './card.js';
 import type { CoincheView } from './coinche.js';
 import type { HoldemRules, HoldemView } from './holdem.js';
 import type { TarotDealView } from './tarot.js';
@@ -42,7 +41,7 @@ export const cardsIntents = {
   'table:leave': z.object({}),
 } as const;
 
-export interface cardsResults {
+export interface CardsResults {
   'cards:deal': null;
   'cards:play': null;
   'cards:pass': null;
@@ -51,5 +50,4 @@ export interface cardsResults {
   'cards:players': null;
   'table:join': 'ok' | 'full';
   'table:leave': null;
-}
 }

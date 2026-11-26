@@ -26,7 +26,7 @@ export const holdemIntents = {
   'holdem:end': z.object({}),
 } as const;
 
-export interface holdemResults {
+export interface HoldemResults {
   'holdem:act': null;
   'holdem:rules': null;
   'holdem:end': null;

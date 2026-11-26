@@ -13,7 +13,7 @@ export const palmaresIntents = {
   'game:reset': z.object({}),
 } as const;
 
-export interface palmaresResults {
+export interface PalmaresResults {
   'palmares:get': PalmaresEvent[];
   'game:reset': null;
 }

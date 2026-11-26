@@ -56,7 +56,7 @@ export const chatIntents = {
   'gif:favorites': z.object({ favorites: z.array(gifRef).max(200) }),
 } as const;
 
-export interface chatResults {
+export interface ChatResults {
   'chat:history': ChatPage;
   'chat:send': null;
   'chat:react': null;

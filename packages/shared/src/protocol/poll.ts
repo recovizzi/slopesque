@@ -38,7 +38,7 @@ export const pollIntents = {
   'poll:next': z.object({}),
 } as const;
 
-export interface pollResults {
+export interface PollResults {
   'poll:settings': null;
   'poll:publish': null;
   'poll:answer': null;

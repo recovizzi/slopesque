@@ -23,7 +23,7 @@ export const tarotIntents = {
   'tarot:art-reset': z.object({}),
 } as const;
 
-export interface tarotResults {
+export interface TarotResults {
   'tarot:bid': null;
   'tarot:call': null;
   'tarot:discard': null;

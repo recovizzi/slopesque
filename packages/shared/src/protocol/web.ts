@@ -5,6 +5,6 @@ export const webIntents = {
   'web:set': z.object({ integration: z.enum(['lowtide']), url: z.url().max(300) }),
 } as const;
 
-export interface webResults {
+export interface WebResults {
   'web:set': null;
 }

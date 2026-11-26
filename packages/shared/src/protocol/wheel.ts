@@ -12,7 +12,7 @@ export const wheelIntents = {
   'wheel:edit': z.object({}),
 } as const;
 
-export interface wheelResults {
+export interface WheelResults {
   'wheel:set': null;
   'wheel:spin': null;
   'wheel:edit': null;

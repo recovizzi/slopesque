@@ -23,7 +23,7 @@ export const coincheIntents = {
   'coinche:target': z.object({ target: z.number().int().refine(n => (COINCHE_TARGETS as readonly number[]).includes(n)) }),
 } as const;
 
-export interface coincheResults {
+export interface CoincheResults {
   'coinche:say': null;
   'coinche:next': null;
   'coinche:target': null;

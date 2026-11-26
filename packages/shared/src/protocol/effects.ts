@@ -16,6 +16,6 @@ export const effectsIntents = {
     pic: z.object({ kind: z.enum(['image', 'sticker', 'gif', 'emoji']), value: z.string().min(1).max(700_000) }).optional() }),
 } as const;
 
-export interface effectsResults {
+export interface EffectsResults {
   'effect:play': null;
 }

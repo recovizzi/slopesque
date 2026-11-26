@@ -96,7 +96,7 @@ export const roomIntents = {
   'kick:ask': z.object({ name: z.string().max(20).optional() }),
 } as const;
 
-export interface roomResults {
+export interface RoomResults {
   'room:check': 'ok' | 'unknown';
   'room:join': RoomState;
   'room:leave': null;
