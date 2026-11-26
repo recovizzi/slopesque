@@ -42,9 +42,21 @@ export const check = (ok, msg) => {
   if (!ok) failed++;
 };
 export const failures = () => failed;
+// The time this process really ran: a host that freezes for seconds (a paused virtual machine) must not use up a wait
+// while nothing could happen, the browsers and the server frozen too — each tick counts for at most 250 ms.
+let ran = 0,
+  last = performance.now();
+setInterval(() => {
+  const now = performance.now();
+  ran += Math.min(now - last, 250);
+  last = now;
+}, 50).unref();
+const running = () => ran + Math.min(performance.now() - last, 250);
+
+/** Polls `fn` until it is true, for `ms` of running time (see above); false when it never was. */
 export const until = async (fn, ms = 5000) => {
-  const end = Date.now() + ms;
-  while (Date.now() < end) {
+  const end = running() + ms;
+  while (running() < end) {
     try {
       if (await fn()) return true;
     } catch {
