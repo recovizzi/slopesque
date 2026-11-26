@@ -1,6 +1,6 @@
 // The Tarot at 4 or 5 (openspec: define-game-concept, Tarot): the bidding, the call of a King at 5, the dog and the
 // écart, the poignées and the chelem, the tricks, each mark to the seat's last player; robots on the free seats.
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Table, Tarot, TarotAI } from '@slopesque/engines';
 import { CARD_GAME_NAMES, type ActivityChoice } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
@@ -12,6 +12,7 @@ import type { RoomRt } from '../../../rooms/room-rt.js';
 import { Palmares } from '../../palmares/palmares.service.js';
 import { TableGame, type CardGame, CardMove } from '../table.js';
 import { CardsTable } from '../table.service.js';
+import { refused, simplest, step, type Act } from './moves.js';
 import { TarotOptions } from './options.service.js';
 
 declare module '../../../rooms/room-rt.js' {
@@ -20,7 +21,8 @@ declare module '../../../rooms/room-rt.js' {
   }
 }
 
-type Act = { bid: Tarot.Bid } | { call: string } | { discard: Tarot.TCard[] } | { play: Tarot.TCard };
+/** The deal before a move (what is said after it compares with it). */
+type Was = Pick<Tarot.Tarot, 'phase' | 'revealed' | 'turn'>;
 
 @TableGame()
 @Injectable()
@@ -32,6 +34,7 @@ export class TarotGame implements CardGame {
   readonly seatsRule = 'Le Tarot se joue à 4 ou à 5.';
   readonly defaultPlayers = 4;
   readonly classicDeal = true;
+  private readonly log = new Logger('Tarot');
 
   constructor(
     private readonly table: CardsTable,
@@ -135,28 +138,14 @@ export class TarotGame implements CardGame {
 
   private async apply(rt: RoomRt, seat: string, act: Act) {
     const t = rt.slots.tarot!,
-      before = t.phase,
-      revealed = t.revealed,
-      turn = t.turn;
-    const ok =
-      'bid' in act
-        ? Tarot.bid(t, seat, act.bid)
-        : 'call' in act
-          ? Tarot.call(t, seat, act.call)
-          : 'discard' in act
-            ? seat === t.taker && Tarot.discard(t, act.discard)
-            : !!act.play && Tarot.play(t, seat, act.play);
-    if (!ok) {
-      throw new UserError(
-        'bid' in act
-          ? 'Enchère impossible.'
-          : 'call' in act
-            ? 'Carte impossible à appeler.'
-            : 'discard' in act
-              ? `Écart impossible : ${Tarot.ecartSize(t)} cartes, ni Roi ni bout.`
-              : 'Carte impossible : fournis la couleur, sinon coupe (en montant si tu peux).',
-      );
-    }
+      was: Was = { phase: t.phase, revealed: t.revealed, turn: t.turn };
+    if (!step(t, seat, act)) throw new UserError(refused(t, act));
+    await this.said(rt, t, seat, act, was);
+  }
+
+  /** A move made: said in the chat (the take, the call, a chelem, the partner), then what follows. */
+  private async said(rt: RoomRt, t: Tarot.Tarot, seat: string, act: Act, was: Was) {
+    const { phase: before, revealed, turn } = was;
     const name = (id: string) => this.table.seatName(rt, id);
     if (before === 'bid' && t.phase !== 'bid')
       await this.voice.say(rt, t.taker ? `${await name(t.taker)} prend : ${Tarot.BIDS[t.bid!].name}.` : t.note);
@@ -221,20 +210,24 @@ export class TarotGame implements CardGame {
       c.seats = Table.settle(c.seats).seats;
     } else if (t.phase === 'done' && !t.result) {
       // everyone passed: a new deal, the same seats
-      const again = () => {
-        if (rt.slots.tarot === t) void this.dealAt(rt, c.players as 4 | 5).catch(() => {});
+      const again = async () => {
+        if (rt.slots.tarot === t) await this.dealAt(rt, c.players as 4 | 5);
       };
-      c.robot = setTimeout(again, Math.max(1500, delay));
+      this.table.schedule(rt, this.key, 'a new deal (everyone passed)', again, Math.max(1500, delay));
     } else if (t.phase !== 'done' && t.turn !== null) {
       const who = t.phase === 'dog' ? t.taker : t.turn,
         s = c.seats.find(x => x.id === who);
-      if (who && !s?.user)
-        c.robot = setTimeout(() => void this.robot(rt), delay * Math.max(pause, t.phase === 'dog' ? 2 : 1));
-      else if (s?.user) this.table.waitFor(rt);
+      if (who && !s?.user) {
+        const ms = delay * Math.max(pause, t.phase === 'dog' ? 2 : 1);
+        this.table.schedule(rt, this.key, "a robot's move", () => this.robot(rt), ms);
+      } else if (s?.user) this.table.waitFor(rt);
     }
     await this.table.emit(rt);
   }
 
+  /** A robot's move, on its seat's view: its own and, should the rules refuse it, the simplest robot's, tried on the
+   *  same deal before anything else happens; what follows (the chat, the count, the events) may fail: the table's
+   *  timer logs it (CardsTable.schedule), the move is never played again. */
   private async robot(rt: RoomRt) {
     const t = rt.slots.tarot;
     if (!t || t.phase === 'done') return;
@@ -244,9 +237,15 @@ export class TarotGame implements CardGame {
       level = this.table.botLevel(rt); // what its seat may see, the host's level
     const d = TarotAI.decide(view, seat, level, Math.random, Tarot.play);
     if ('play' in d && d.handful && Tarot.declareHandful(t, seat, d.handful)) await this.sayHandful(rt, seat);
-    await this.apply(rt, seat, d).catch(() => {
-      /* a robot never makes an illegal move */
-    });
+    if (rt.slots.tarot !== t || (t.phase === 'dog' ? t.taker : t.turn) !== seat) return; // changed meanwhile
+    const was: Was = { phase: t.phase, revealed: t.revealed, turn: t.turn };
+    let act: Act = d;
+    if (!step(t, seat, act)) {
+      this.log.warn(`room ${rt.room.key}, tarot: the rules refused robot ${seat}'s move: the simplest one instead`);
+      act = simplest(t, seat);
+      if (!step(t, seat, act)) throw new Error(`No move for robot ${seat} (phase ${t.phase}, turn ${t.turn}).`);
+    }
+    await this.said(rt, t, seat, act, was);
   }
 
   /** A poignée shown: said in the chat, its trumps seen by everyone (the table shows them a moment). */

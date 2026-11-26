@@ -1,7 +1,7 @@
 // The Coinche (openspec: define-game-concept, Coinche): two teams facing each other (seats 1 & 3, 2 & 4), the bidding
 // (coinche, surcoinche), the tricks and the belote, each team's points to its seats' last players, a game in 1 000
 // points or the host's target; after a deal's count, the next one when every seated player is ready.
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Coinche, CoincheAI, Table } from '@slopesque/engines';
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
@@ -28,6 +28,9 @@ declare module '../../../rooms/room-rt.js' {
 }
 
 type Act = { say: Coinche.Say } | { play: Coinche.CCard };
+/** The game before a move (what is said after it compares with it). */
+type Was = Pick<Coinche.Coinche, 'phase' | 'turn'> & { belote: number };
+const snapshot = (g: Coinche.Coinche): Was => ({ phase: g.phase, turn: g.turn, belote: g.belote.said });
 
 @TableGame()
 @Injectable()
@@ -39,6 +42,7 @@ export class CoincheGame implements CardGame {
   readonly seatsRule = 'La Coinche se joue à 4 (deux équipes de deux).';
   readonly defaultPlayers = 4;
   readonly classicDeal = true;
+  private readonly log = new Logger('Coinche');
 
   constructor(
     private readonly table: CardsTable,
@@ -135,11 +139,8 @@ export class CoincheGame implements CardGame {
 
   private async apply(rt: RoomRt, seat: string, act: Act) {
     const g = rt.slots.coinche.game!,
-      before = g.phase,
-      turn = g.turn,
-      belote = g.belote.said;
-    const ok = 'say' in act ? Coinche.bid(g, seat, act.say) : !!act.play && Coinche.play(g, seat, act.play);
-    if (!ok) {
+      was = snapshot(g);
+    if (!this.step(g, seat, act)) {
       throw new UserError(
         'say' in act
           ? "Annonce impossible : plus haut que le contrat, une couleur d'atout ; coinche seulement sur l'annonce d'un adversaire."
@@ -147,23 +148,33 @@ export class CoincheGame implements CardGame {
               'sauf si ton partenaire est maître.',
       );
     }
-    const name = (id: string) => this.table.seatName(rt, id);
+    await this.said(rt, g, seat, act, was);
+  }
+
+  /** A word or a card, by the rules (false: refused, the game unchanged). */
+  private step(g: Coinche.Coinche, seat: string, act: Act) {
+    return 'say' in act ? Coinche.bid(g, seat, act.say) : !!act.play && Coinche.play(g, seat, act.play);
+  }
+
+  /** A move made: said in the chat (a coinche, the contract), then what follows. */
+  private async said(rt: RoomRt, g: Coinche.Coinche, seat: string, act: Act, was: Was) {
+    const name = (id: string) => this.table.seatName(rt, id),
+      contract = was.phase === 'bid' && g.phase === 'play';
     if ('say' in act && act.say.kind === 'coinche') await this.voice.say(rt, `${await name(seat)} coinche !`);
     if ('say' in act && act.say.kind === 'surcoinche') await this.voice.say(rt, `${await name(seat)} surcoinche !`);
-    if (before === 'bid' && g.phase === 'play')
+    if (contract)
       await this.voice.say(rt, `Contrat : ${await name(g.contract!.by)}, ${Coinche.contractName(g.contract!)}.`);
     // the tables show it before the robots go on: the contract, a coinche, the trick taken, the belote
-    const pause =
-      before === 'bid' && g.phase === 'play'
-        ? 3.2
-        : 'say' in act && act.say.kind === 'coinche'
+    const pause = contract
+      ? 3.2
+      : 'say' in act && act.say.kind === 'coinche'
+        ? 2.4
+        : 'play' in act && !g.trick.length
           ? 2.4
-          : 'play' in act && !g.trick.length
-            ? 2.4
-            : g.belote.said !== belote
-              ? 1.8
-              : 1;
-    await this.after(rt, turn, pause);
+          : g.belote.said !== was.belote
+            ? 1.8
+            : 1;
+    await this.after(rt, was.turn, pause);
   }
 
   /** After a step: the deal's end (each team's points to the seats' last players; the score), the game's end, the
@@ -219,40 +230,49 @@ export class CoincheGame implements CardGame {
           rt,
           `Fin de la partie : ${w.join(' et ')} gagnent ${Math.max(...g.scores)} à ${Math.min(...g.scores)}.`,
         );
-      } else {
-        // the count read: the next deal when every seated player is ready, or after a minute (robots alone: a moment)
-        const people = c.seats.some(s => s.user);
-        k.next = { at: Date.now() + pace * (!g.result ? 2500 : people ? 60_000 : 7000), ready: [] };
       }
+    }
+    if (g.phase === 'done' && !g.over && !k.next) {
+      // the count read (also when saying it failed: the table's timer looks again): the next deal when every seated
+      // player is ready, or after a minute (robots alone: a moment)
+      const people = c.seats.some(s => s.user);
+      k.next = { at: Date.now() + pace * (!g.result ? 2500 : people ? 60_000 : 7000), ready: [] };
     }
     if (g.phase === 'done' && !g.over && k.next) {
       const seated = c.seats.filter(s => s.user).map(s => s.user!),
         next = k.next;
       if (g.result && seated.length && seated.every(u => next.ready.includes(u)))
         next.at = Math.min(next.at, Date.now()); // all ready
-      const deal = () => {
-        if (rt.slots.coinche.game === g) void this.nextDeal(rt).catch(() => {});
+      const deal = async () => {
+        if (rt.slots.coinche.game === g) await this.nextDeal(rt);
       };
-      c.robot = setTimeout(deal, Math.max(0, next.at - Date.now()));
+      this.table.schedule(rt, this.key, 'the next deal', deal, Math.max(0, next.at - Date.now()));
     } else if (g.phase !== 'done' && g.turn) {
       const s = c.seats.find(x => x.id === g.turn);
-      if (!s?.user) c.robot = setTimeout(() => void this.robot(rt), delay * pause);
+      if (!s?.user) this.table.schedule(rt, this.key, "a robot's move", () => this.robot(rt), delay * pause);
       else this.table.waitFor(rt);
     }
     await this.table.emit(rt);
   }
 
+  /** A robot's move, on its seat's view, at its turn. Its move and, should the rules refuse it, the first legal one
+   *  are tried on the same state, before anything else happens; what follows the move (the chat, the count, the
+   *  events) may fail: the table's timer logs it (CardsTable.schedule), the move is never played again. */
   private async robot(rt: RoomRt) {
     const g = rt.slots.coinche.game;
     if (!g || !g.turn || g.phase === 'done' || rt.slots.cards.seats.find(s => s.id === g.turn)?.user) return;
     const seat = g.turn,
+      was = snapshot(g),
       d = CoincheAI.decide(Coinche.coincheView(g, seat), seat, this.table.botLevel(rt)); // its view
-    await this.apply(rt, seat, 'say' in d ? d : { play: g.hands[seat]!.find(x => x.id === d.play.id)! }).catch(
-      async () => {
-        if (g.phase === 'bid') await this.apply(rt, seat, { say: { kind: 'pass' } });
-        else await this.apply(rt, seat, { play: Coinche.legal(g, seat)[0]! });
-      },
-    );
+    let act: Act = 'say' in d ? d : { play: g.hands[seat]!.find(x => x.id === d.play.id)! };
+    if (!this.step(g, seat, act)) {
+      this.log.warn(
+        `room ${rt.room.key}, coinche: the rules refused robot ${seat}'s move: the first legal one instead`,
+      );
+      act = g.phase === 'bid' ? { say: { kind: 'pass' } } : { play: Coinche.legal(g, seat)[0]! };
+      if (!this.step(g, seat, act)) throw new Error(`No move for robot ${seat} (phase ${g.phase}, turn ${g.turn}).`);
+    }
+    await this.said(rt, g, seat, act, was);
   }
 
   /** « Continuer » after a deal's count: the next deal once every seated player clicked it. */
