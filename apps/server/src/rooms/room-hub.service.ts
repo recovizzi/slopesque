@@ -13,7 +13,7 @@ import type { Account } from '../accounts/accounts.service.js';
 import { ChatService } from '../chat/chat.service.js';
 import { RoomLibrary } from '../chat/library.service.js';
 import { DB, SQL, type Db } from '../db/db.module.js';
-import { messages, roomMembers, rooms } from '../db/schema.js';
+import { roomMembers, rooms } from '../db/schema.js';
 import { UserError } from '../errors.js';
 import { SocketServer } from '../realtime/socket-server.js';
 import { Activities } from './activities.service.js';
@@ -188,9 +188,9 @@ export class RoomHub implements OnModuleInit {
     const [row] = await this.db.update(roomMembers).set({ credit: sql`${roomMembers.credit} + ${delta}` })
       .where(and(eq(roomMembers.roomId, rt.room.id), eq(roomMembers.accountId, to))).returning();
     if (!row) throw new UserError('Ce joueur n\'est plus dans le salon.');
-    const data = { by: me, to, delta, tier: tierOf(delta).name, words: creditWord(Math.abs(delta)) };
-    const [m] = await this.db.insert(messages).values({ roomId: rt.room.id, authorId: null, kind: 'credit', data }).returning();
-    this.rooms.emit(rt, { type: 'message', message: this.chat.view(m!) });
+    const message = await this.chat.sendCredit(rt.room.id,
+      { by: me, to, delta, tier: tierOf(delta).name, words: creditWord(Math.abs(delta)) });
+    this.rooms.emit(rt, { type: 'message', message });
     await this.rooms.emitMember(rt, to);
   }
 
