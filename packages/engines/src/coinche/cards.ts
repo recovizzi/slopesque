@@ -10,13 +10,13 @@ import {
   type Contract,
   type Trump,
 } from './types.js';
-import type { Suit } from '../tdc.js';
+import { cardFromId, rankLabel, rankName, type Suit } from '../deck.js';
 
 const RANKS = [7, 8, 9, 10, 11, 12, 13, 14];
 export function deck(): CCard[] {
   return SUITS.flatMap(s => RANKS.map(r => ({ id: `${s}${r}`, r, s })));
 }
-export const card = (id: string): CCard => ({ id, s: id[0] as Suit, r: Number(id.slice(1)) });
+export const card: (id: string) => CCard = cardFromId;
 const TRUMP_ORDER = [7, 8, 12, 13, 10, 14, 9, 11]; // weakest → strongest
 const PLAIN_ORDER = [7, 8, 9, 11, 12, 13, 10, 14];
 /** A card's strength in its suit (trump or not). */
@@ -34,10 +34,7 @@ export const points = (c: CCard, trump: Trump) =>
       : c.s === trump
         ? (TRUMP_PTS[c.r] ?? 0)
         : (PLAIN_PTS[c.r] ?? 0);
-export const rankLabel = (r: number) =>
-  (({ 11: 'V', 12: 'D', 13: 'R', 14: 'A' }) as Record<number, string>)[r] ?? String(r);
-export const rankName = (r: number) =>
-  (({ 11: 'Valet', 12: 'Dame', 13: 'Roi', 14: 'As' }) as Record<number, string>)[r] ?? String(r);
+export { rankLabel, rankName };
 export const cardName = (c: CCard) => `${rankName(c.r)} de ${SUIT_NAME[c.s]}`;
 export const trumpLabel = (t: Trump) => (isSuit(t) ? SUIT_SIGN[t] : TRUMP_NAME[t]);
 export const contractName = (k: Pick<Contract, 'value' | 'suit' | 'mult'>) =>

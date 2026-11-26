@@ -16,7 +16,7 @@ import {
   type Say,
   type Trump,
 } from '../coinche.js';
-import type { Suit } from '../tdc.js';
+import type { Suit } from '../deck.js';
 import type { Level, Rng } from './base.js';
 import { remember } from './memory.js';
 import { playByRules } from './rules.js';

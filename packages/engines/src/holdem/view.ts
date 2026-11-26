@@ -1,5 +1,5 @@
 // Hold'em view: the room's points of a place, and what a seat sees of the game.
-import type { Suit } from '../tdc.js';
+import type { Suit } from '../deck.js';
 import { active } from './seats.js';
 import type { HCard, Holdem, HoldemView } from './types.js';
 

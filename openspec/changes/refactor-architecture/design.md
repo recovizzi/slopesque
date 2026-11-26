@@ -53,7 +53,7 @@ apps/server/src/
   chat/             messages, images, stickers, emoji, photo, aperçus de liens
   realtime/         connexion (handshake, hello), exécution validée d'une intention (IntentRunner)
 ```
-Contrat `Activity` (jeton d'injection `ACTIVITIES`, plusieurs fournisseurs) : `key`, `init(room)` (son état depuis
+Contrat `Activity` (jeton d'injection `ACTIVITIES`, plusieurs fournisseurs ; remplacé par la découverte, décision 12) : `key`, `init(room)` (son état depuis
 les règles enregistrées), `view(rt, me)` (sa part de `RoomState`), `cancel(rt, to)` (ce qui est perdu quand on
 change d'activité), `onLeave(rt, id)`, `restore(rt)` après redémarrage. Chaque activité garde son état dans
 `rt.slots[key]` (typé par l'activité) au lieu de champs dans `RoomRt`. Chaque module a sa classe
@@ -128,14 +128,16 @@ packages/shared/src/protocol/
 packages/shared/src/protocol.ts   réexporte tout (aucun import à changer ailleurs)
 ```
 Chaque domaine porte ses types et ses schémas zod d'intentions ; `intents.ts` les réunit dans le registre
-`INTENTS` (mêmes noms, mêmes schémas). Un test vérifie que la liste des intentions et leurs schémas sont les mêmes
+`intents` (mêmes noms, mêmes schémas). Un test vérifie que la liste des intentions et leurs schémas sont les mêmes
 qu'avant le découpage.
 *Alternative rejetée* : un paquet par domaine (trop de plomberie pour un monorepo de cette taille).
 
 ### 9. Une seule source pour les types d'un jeu
 Les vues du protocole (`TdcRoundView`, `TarotDealView`, `HoldemView`, `CoincheView`) sont définies à partir des
 types des moteurs (ce que voit une place), au lieu d'être recopiées : l'interface et le serveur n'ont plus besoin
-de `as unknown as`. `packages/shared` dépend alors de `packages/engines` pour les types seulement (`import type`).
+de `as unknown as`. `packages/shared` dépend alors de `packages/engines` : surtout pour des types (`import type`), mais aussi pour quelques
+valeurs d'exécution qu'il réexporte ou dont il dérive ses constantes (`KEY_ALPHABET`, `Holdem.STACKS`, `Holdem.EVERY`,
+`Coinche.TARGETS`).
 
 ### 10. Garde-fous de qualité sur tout le monorepo
 - `check-source` (taille ≤ 300 lignes, exception `size-exception:` justifiée) étendu au serveur, aux paquets et à
@@ -186,8 +188,9 @@ L'audit de reprise montre un noyau qui nomme encore les activités et un hub qui
 
 ### 14. Sens des dépendances entre paquets
 `packages/engines` ne dépend d'aucun autre paquet du dépôt (`KEY_ALPHABET` y déménage ; `packages/shared` le
-réexporte) ; `packages/shared` importe les types des moteurs (décision 9) ; les applications importent les deux.
-Sans cela, la décision 9 crée un cycle entre paquets.
+réexporte) ; `packages/shared` importe les moteurs (décision 9 : des types, et quelques valeurs d'exécution : `KEY_ALPHABET`, `STACKS`, `EVERY`, `TARGETS`) ; les applications importent les deux.
+Sens unique : engines → aucun paquet ; shared → engines ; applications → shared + engines. Sans cela, la décision 9
+crée un cycle entre paquets.
 
 ### 15. Ordre de la fin de la refonte
 Les étapes indépendantes avancent en parallèle (une branche et un worktree `../slopesque-wt/<étape>` chacune,

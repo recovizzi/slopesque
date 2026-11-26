@@ -12,7 +12,7 @@ import {
   type CPlay,
   type Trump,
 } from '../coinche.js';
-import type { Suit } from '../tdc.js';
+import type { Suit } from '../deck.js';
 
 export interface Memory {
   c: Coinche;
