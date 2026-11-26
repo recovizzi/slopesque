@@ -2,11 +2,14 @@
 //   1. no HTML built as text: innerHTML, insertAdjacentHTML, dangerouslySetInnerHTML (React renders the views);
 //   2. files of a sensible size: at most 300 lines, unless a `size-exception: <why>` comment opens the file;
 //   3. no colour literal in a stylesheet outside a custom property: theme colours are tokens (design/tokens.css),
-//      a feature's own colours (felt, chips, suits) are named custom properties at the top of its file.
+//      a feature's own colours (felt, chips, suits) are named custom properties at the top of its file;
+//   4. no colour literal in a .ts/.tsx file (tests aside): a colour is a token or a feature's custom property, used from
+//      CSS (a class, `var(--…)`); a canvas colour lives in fx/palette.ts; `hsl(${hue} …)` computed from a hue is fine;
+//   5. a stylesheet is imported by app/styles.ts only, no component imports its own `.css`.
 // Provisional exceptions: scripts/source-allowlist.mjs (each with its owner; the list only shrinks).
 import fs from 'node:fs';
 import path from 'node:path';
-import { HTML, SIZE } from './source-allowlist.mjs';
+import { COLOURS_TS, CSS_IMPORTS, HTML, SIZE } from './source-allowlist.mjs';
 
 const SRC = path.resolve(import.meta.dirname, '../src');
 const MAX_LINES = 300;
@@ -76,8 +79,41 @@ for (const [f, [n]] of Object.entries(HTML)) {
     errors.push(`scripts/source-allowlist.mjs: ${f} has ${now} occurrence(s) left: lower its count to ${now}`);
 }
 
+// ---- colours in .ts/.tsx, and stylesheet imports (4 and 5): self-contained, run on their own
+const TS_COLOUR = /(?<=['"`\s,:=(])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?)\(\s*[\d.]/gi;
+const CSS_IMPORT = /^\s*import\s+(?:[^'"]*from\s+)?['"][^'"]+\.css['"]/gm;
+function checkTsSources(problems) {
+  const seenColours = new Set(), seenImports = new Set();
+  for (const f of files) {
+    if (!/\.tsx?$/.test(f) || /\.test\.tsx?$/.test(f)) continue;
+    const text = fs.readFileSync(path.join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|(?<![:'"`])\/\/[^\n]*/g, m => m.replace(/[^\n]/g, ' '));
+    const found = [...text.matchAll(TS_COLOUR)];
+    if (found.length) {
+      seenColours.add(f);
+      const allowed = COLOURS_TS[f]?.[0] ?? 0;
+      if (found.length > allowed)
+        problems.push(
+          `${f}:${text.slice(0, found[0].index).split('\n').length}: colour literal « ${found[0][0]}… » in TypeScript (${found.length}${allowed ? `, ${allowed} allowed` : ''}): use a token or a named custom property from CSS (var(--…)), or fx/palette.ts for a canvas`,
+        );
+    }
+    if (f !== 'app/styles.ts' && CSS_IMPORT.test(text)) {
+      seenImports.add(f);
+      if (!CSS_IMPORTS[f]) problems.push(`${f}: imports a stylesheet: list it in app/styles.ts instead`);
+    }
+    CSS_IMPORT.lastIndex = 0;
+  }
+  for (const [f, [n]] of Object.entries(COLOURS_TS)) {
+    const now = !seenColours.has(f) ? 0 : [...fs.readFileSync(path.join(SRC, f), 'utf8').matchAll(TS_COLOUR)].length;
+    if (!now) problems.push(`scripts/source-allowlist.mjs: ${f} has no colour literal any more (or is gone): remove it from COLOURS_TS`);
+    else if (Number.isFinite(n) && now < n) problems.push(`scripts/source-allowlist.mjs: ${f} has ${now} colour literal(s) left: lower its count to ${now}`);
+  }
+  for (const f of Object.keys(CSS_IMPORTS))
+    if (!seenImports.has(f)) problems.push(`scripts/source-allowlist.mjs: ${f} imports no stylesheet any more (or is gone): remove it from CSS_IMPORTS`);
+}
+checkTsSources(errors);
+
 if (errors.length) {
   console.error(errors.map(e => `✗ ${e}`).join('\n'));
   process.exit(1);
 }
-console.log(`✓ source checks: ${files.length} files (HTML as text, size, colours)`);
+console.log(`✓ source checks: ${files.length} files (HTML as text, size, colours, stylesheet imports)`);
