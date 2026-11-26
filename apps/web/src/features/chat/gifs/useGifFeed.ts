@@ -23,7 +23,7 @@ export function useGifFeed(source: GifSource, start: GifTab) {
   const [feed, setFeed] = useState(() => fresh(start));
   const gridRef = useRef<HTMLDivElement>(null);
   const shown = useRef(view),
-    run = useRef(0),
+    run = useRef({ n: 0 }), // the list's run: an answer of an older one is dropped
     page = useRef(0),
     busy = useRef(false),
     next = useRef(false);
@@ -37,11 +37,11 @@ export function useGifFeed(source: GifSource, start: GifTab) {
       grid = gridRef.current;
     if (v.tab !== 'trending' || busy.current || !next.current) return;
     if (page.current > 0 && grid && !nearEnd(grid)) return;
-    const r = run.current;
+    const r = run.current.n;
     busy.current = true;
     setFeed(f => ({ ...f, loading: true }));
     const res = await (v.query ? source.search(v.query, page.current) : source.trending(page.current));
-    if (r !== run.current) return; // another search or tab since
+    if (r !== run.current.n) return; // another search or tab since
     busy.current = false;
     page.current++;
     next.current = res.hasNext;
@@ -55,7 +55,8 @@ export function useGifFeed(source: GifSource, start: GifTab) {
   }, [source]);
 
   useEffect(() => {
-    run.current++;
+    const runs = run.current;
+    runs.n++;
     page.current = 0;
     busy.current = false;
     next.current = view.tab === 'trending';
@@ -63,7 +64,7 @@ export function useGifFeed(source: GifSource, start: GifTab) {
     if (gridRef.current) gridRef.current.scrollTop = 0;
     void more();
     return () => {
-      run.current++;
+      runs.n++;
     };
   }, [view, more]);
 

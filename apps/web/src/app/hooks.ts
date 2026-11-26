@@ -1,6 +1,6 @@
 // The shell's behaviours (App.tsx): the theme, the classes on <body> that the CSS lays the panel out with, Escape,
 // the chat opened on a vote that starts outside the Chat activity.
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
 import type { RoomState } from '@slopesque/shared';
 import { EmojiPop } from '../lib/emoji';
 import type { Device } from '../lib/device';
@@ -48,12 +48,17 @@ export function useShellEscape(
   embed: boolean,
 ) {
   const { codeModal, closeCode, right, closeRight } = steps;
+  const onEscape = useEffectEvent(() => {
+    if (codeModal) closeCode();
+    else if (right) closeRight();
+    else if (embed) parent.postMessage({ scd: 'close' }, '*');
+  });
+  // listened to again when the code window or the settings open or close (listeners on `window` run in the order
+  // they were added: the windows opened before stay ahead)
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
-      if (codeModal) closeCode();
-      else if (right) closeRight();
-      else if (embed) parent.postMessage({ scd: 'close' }, '*');
+      onEscape();
     };
     addEventListener('keydown', k);
     return () => removeEventListener('keydown', k);
@@ -66,9 +71,10 @@ export function useVoteOpensChat(room: RoomState | null, activity: string, openC
     room?.chat.messages.findLast(m => m.kind === 'vote' && !(m.data?.vote as { result?: string } | undefined)?.result)
       ?.id ?? 0;
   const seen = useRef(0);
+  const onVote = useEffectEvent(openChat);
   useEffect(() => {
     if (!open || open === seen.current) return;
     seen.current = open;
-    if (activity !== 'chat') openChat();
+    if (activity !== 'chat') onVote();
   }, [open, activity]);
 }

@@ -3,7 +3,7 @@
 // live with it (holdem/holdem-step.tsx: its flights and announcements; coinche/coinche-step.tsx), lent the queue's
 // tools (queue.ts). Too far behind (a hidden tab, more than 6 waiting, reduced motion): the last view at once. The
 // cards on their way stay hidden at their place until they land (set on the drawn page, outside React).
-import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import type { CardsView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
 import * as A from './cards-anim';
@@ -65,9 +65,11 @@ export function useCardsQueue(box: RefObject<HTMLDivElement | null>, me: string)
     hideSel,
   };
 
+  // a new view: queued, and played unless the queue is already playing (play() reads the latest render)
+  const playQueue = useEffectEvent(() => void play());
   useEffect(() => {
     queue.current.push(cards);
-    void play();
+    playQueue();
   }, [cards]);
 
   const show = (v: CardsView, last = false) => {

@@ -1,7 +1,7 @@
 // The Demi-disque on the stage (openspec: semicircle-disk, round-flow, amphitheatre-mode): the topic, the answer time,
 // the board (the half disk, or the Amphithéâtre's seats), the actions of my role, the results. The server decides,
 // the panel only shows and sends intents; what the board shows to me is round-model.ts.
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { hueColor, TOLERANCE } from '@slopesque/engines';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
@@ -22,13 +22,14 @@ export function DiskStage() {
   const mode = modeOf(d);
   const [pick, setPick] = useState<number | null>(null),
     [note, setNote] = useState('');
-  useEffect(() => {
-    // Amphithéâtre: someone validated the seat I had picked first
+  // Amphithéâtre: someone validated the seat I had picked first (checked when the guesses change, not my pick)
+  const onGuesses = useEffectEvent(() => {
     if (seatLost(d, me, pick)) {
       setPick(null);
       setNote("Ce siège vient d'être pris.");
     }
-  }, [d.guesses]);
+  });
+  useEffect(() => onGuesses(), [d.guesses]);
   useEffect(() => {
     setPick(null);
     setNote('');

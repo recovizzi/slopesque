@@ -6,7 +6,8 @@ import type { StickerView } from '@slopesque/shared';
 import { ServerGifs, upload } from '../../app/net';
 import { useStore } from '../../app/store';
 import type { EmojiPop } from '../../lib/emoji';
-import { GifPop, useGif } from '../chat/gif';
+import { GifPop } from '../chat/gif';
+import { pushRecentGif } from '../chat/gifs/model';
 import type { MediaTarget } from './ChoiceRow';
 import { atRow, insertAt, setChoice, setPic, type Draft, type DraftPic } from './model';
 
@@ -55,7 +56,7 @@ export function useChoiceMedia(
       gifs.current ??= new GifPop(gifHost.current!, new ServerGifs());
       gifs.current.open(anchor, g => {
         const st = useStore.getState();
-        st.setDevice({ gifRecent: useGif(st.device.gifRecent, g) });
+        st.setDevice({ gifRecent: pushRecentGif(st.device.gifRecent, g) });
         put(key, { kind: 'gif', src: g.url, w: g.w, h: g.h, gif: g });
       });
     },
