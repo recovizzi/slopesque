@@ -1,4 +1,4 @@
-import { cut, shuffle, type DealMode } from '../tdc.js';
+import { cut, shuffle, type DealMode } from '../deck.js';
 import { deck, sortHand } from './cards.js';
 import { winner } from './play.js';
 import { next, team } from './seats.js';

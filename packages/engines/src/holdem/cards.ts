@@ -1,24 +1,20 @@
 // Hold'em cards: the deck, card and rank names, the hand evaluator and a hand's name.
-import type { Suit } from '../tdc.js';
+import { SUIT_NAME, cardFromId, rankLabel, rankName, type Suit } from '../deck.js';
 import type { HCard } from './types.js';
 
 const SUITS: Suit[] = ['S', 'H', 'D', 'C'];
 export function deck(): HCard[] {
   return SUITS.flatMap(s => Array.from({ length: 13 }, (_, i) => ({ id: `${s}${i + 2}`, r: i + 2, s })));
 }
-export const card = (id: string): HCard => ({ id, s: id[0] as Suit, r: Number(id.slice(1)) });
-export const rankLabel = (r: number) =>
-  (({ 11: 'V', 12: 'D', 13: 'R', 14: 'A' }) as Record<number, string>)[r] ?? String(r);
-const RANK = { 11: 'Valet', 12: 'Dame', 13: 'Roi', 14: 'As' } as Record<number, string>;
+export const card: (id: string) => HCard = cardFromId;
+export { SUIT_NAME, rankLabel, rankName };
 const RANKS = { 11: 'Valets', 12: 'Dames', 13: 'Rois', 14: 'As' } as Record<number, string>;
-export const rankName = (r: number) => RANK[r] ?? String(r);
 const of = (r: number, plural = true) => {
   const w = plural ? (RANKS[r] ?? String(r)) : rankName(r);
   return r === 14 ? `d'${w}` : `de ${w}`;
 };
 const au = (r: number) =>
   r === 14 ? "à l'As" : r === 11 ? 'au Valet' : r === 12 ? 'à la Dame' : r === 13 ? 'au Roi' : `au ${r}`;
-export const SUIT_NAME: Record<Suit, string> = { S: 'pique', H: 'cœur', D: 'carreau', C: 'trèfle' };
 export const cardName = (c: HCard) => `${rankName(c.r)} de ${SUIT_NAME[c.s]}`;
 
 /** The hands, from the weakest (0) to the strongest (8; 9: the royal straight flush, a name only). */

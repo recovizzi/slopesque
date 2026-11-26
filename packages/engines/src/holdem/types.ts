@@ -1,5 +1,5 @@
 // Hold'em types: cards, moves, settings, the results of a hand and the game state.
-import type { Suit } from '../tdc.js';
+import type { Suit } from '../deck.js';
 
 /** A card: r 2 … 14 (11 Valet, 12 Dame, 13 Roi, 14 As). */
 export interface HCard {

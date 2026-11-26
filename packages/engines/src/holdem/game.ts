@@ -1,5 +1,5 @@
 // Hold'em game flow: a new game, dealing a hand, what a seat may do, a move, the streets.
-import { shuffle } from '../tdc.js';
+import { shuffle } from '../deck.js';
 import { UNIT, DEFAULT_SETTINGS } from './chips.js';
 import { deck } from './cards.js';
 import { active, after, alive, blindOf, nextAlive } from './seats.js';

@@ -4,7 +4,9 @@
 // it) the last one to play takes the trick and leads. Finishing order → roles → points; at the next round the Trou du
 // cul gives his 2 best cards to the Président (who gives back 2), the Vice-trou 1 to the Vice-président, and the Trou
 // du cul leads. The V1 will reuse an existing implementation (bots, variants): openspec … card-games/spec.md.
-export type Suit = 'S' | 'H' | 'D' | 'C';
+import { cut, rankLabel as label, rankName as name, shuffle, type DealMode, type Suit } from './deck.js';
+
+export { cut, shuffle, type DealMode, type Suit };
 export interface Card {
   id: string;
   r: number;
@@ -39,34 +41,15 @@ export interface Tdc {
 
 export const RANKS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 const SUITS: Suit[] = ['C', 'D', 'H', 'S'];
-export const rankLabel = (r: number) =>
-  (({ 11: 'V', 12: 'D', 13: 'R', 14: 'A', 15: '2' }) as Record<number, string>)[r] ?? String(r);
-export const rankName = (r: number) =>
-  (({ 11: 'Valet', 12: 'Dame', 13: 'Roi', 14: 'As', 15: '2' }) as Record<number, string>)[r] ?? String(r);
+const TWO = { 15: '2' }; // the 2 is the highest rank
+export const rankLabel = (r: number) => label(r, TWO);
+export const rankName = (r: number) => name(r, TWO);
 const COMBO = ['', 'un', 'une paire de', 'un brelan de', 'un carré de'];
 export const playName = (cards: Card[]) => `${COMBO[cards.length]} ${rankName(cards[0].r)}`;
 const sort = (cs: Card[]) => cs.sort((a, b) => a.r - b.r || SUITS.indexOf(a.s) - SUITS.indexOf(b.s));
 
 export function deck(): Card[] {
   return RANKS.flatMap(r => SUITS.map(s => ({ id: `${r}${s}`, r, s })));
-}
-
-/** The pack cut, as at a table: a random part (3 cards at least on each side) put under the rest. */
-export function cut<T>(pile: T[]) {
-  const k = 3 + (crypto.getRandomValues(new Uint32Array(1))[0]! % Math.max(1, pile.length - 5));
-  return [...pile.slice(k), ...pile.slice(0, k)];
-}
-/** How the cards are dealt: « random » (the pack fully shuffled each deal) or « classic » (as at a table: the tricks
- *  gathered in order, cut, dealt by packets — the colours stay grouped, more unbalanced hands). */
-export type DealMode = 'random' | 'classic';
-
-export function shuffle<T>(a: T[]) {
-  const r = crypto.getRandomValues(new Uint32Array(a.length));
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = r[i]! % (i + 1);
-    [a[i], a[j]] = [a[j]!, a[i]!];
-  }
-  return a;
 }
 
 const named = (id: string, names: (id: string) => string) => names(id);

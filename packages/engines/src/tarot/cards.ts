@@ -1,5 +1,5 @@
 // Tarot cards: the types (card, bid, deal state), the deck, card points and names, the hand's order.
-import type { Suit } from '../tdc.js';
+import type { Suit } from '../deck.js';
 
 export type Kind = 'suit' | 'trump' | 'excuse';
 /** A card: a suit card (r 1 … 14: 11 Valet, 12 Cavalier, 13 Dame, 14 Roi), a trump (r 1 … 21) or the Excuse (r 0). */

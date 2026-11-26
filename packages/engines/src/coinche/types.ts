@@ -1,4 +1,4 @@
-import type { DealMode, Suit } from '../tdc.js';
+import { SUIT_NAME, type DealMode, type Suit } from '../deck.js';
 export type { DealMode };
 
 /** A card: r 7 … 14 (11 Valet, 12 Dame, 13 Roi, 14 As). */
@@ -30,7 +30,7 @@ export const CAPOT = 250;
 export const VALUES = [80, 90, 100, 110, 120, 130, 140, 150, 160, CAPOT];
 export const TARGETS = [1000, 1500, 2000] as const; // a game's target scores (the protocol's COINCHE_TARGETS)
 export const SUITS: Suit[] = ['S', 'H', 'D', 'C'];
-export const SUIT_NAME: Record<Suit, string> = { S: 'pique', H: 'cœur', D: 'carreau', C: 'trèfle' };
+export { SUIT_NAME };
 export const SUIT_SIGN: Record<Suit, string> = { S: '♠', H: '♥', D: '♦', C: '♣' };
 export const TRUMPS: Trump[] = ['S', 'H', 'D', 'C', 'SA', 'TA'];
 export const TRUMP_NAME: Record<Trump, string> = { ...SUIT_NAME, SA: 'sans atout', TA: 'tout atout' };

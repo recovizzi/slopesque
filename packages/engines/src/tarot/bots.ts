@@ -1,5 +1,5 @@
 // Tarot robots: simple bids, call, écart and card from the strength of the hand.
-import type { Suit } from '../tdc.js';
+import type { Suit } from '../deck.js';
 import { halfPoints, isBout, type Bid, type TCard, type Tarot } from './cards.js';
 import { bidsFor, callable } from './deal.js';
 import { canDiscard, ecartSize, legal, winner } from './play.js';

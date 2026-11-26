@@ -1,9 +1,7 @@
 // Tarot robots, shared base: levels, card colours and points, the low / high pick.
 import { halfPoints, type TCard } from '../tarot.js';
 
-export type Level = 'facile' | 'moyen' | 'fort';
-export const LEVELS: Record<Level, string> = { facile: 'Facile', moyen: 'Moyen', fort: 'Fort' };
-export type Rng = () => number;
+export { LEVELS, type Level, type Rng } from '../ai-levels.js';
 export type Suit = 'S' | 'H' | 'C' | 'D';
 export type Color = Suit | 'T'; // a suit, or the trumps
 export const SUITS: Suit[] = ['S', 'H', 'C', 'D'];

@@ -1,4 +1,4 @@
-import type { Suit } from '../tdc.js';
+import type { Suit } from '../deck.js';
 import type { Coinche } from './types.js';
 
 /** What a seat sees: its own hand, the others' as backs. */

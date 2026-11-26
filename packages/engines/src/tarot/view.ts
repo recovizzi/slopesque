@@ -1,5 +1,5 @@
 // Tarot view: what a seat is allowed to see of the deal.
-import type { Suit } from '../tdc.js';
+import type { Suit } from '../deck.js';
 import type { Kind, TCard, Tarot } from './cards.js';
 
 /** What a seat sees: its own hand (the others' as backs), the chien and the écart only for the taker while he makes
