@@ -6,9 +6,12 @@ import { HOLDEM_GAME, type HoldemRules } from './holdem.js';
 import { TAROT_GAME } from './tarot.js';
 import { TDC_GAME } from './tdc.js';
 
-/** What each card game declares in its own domain file (tdc.ts, tarot.ts…): its key, its numbers of seats (robots
- *  complete the free ones), its ranking's name (SCORE_NAMES). */
-export interface CardGameEntry { readonly key: string; readonly players: readonly number[]; readonly score: string }
+/** What each card game declares in its own domain file (tdc.ts, tarot.ts…): its key, its name (the server's notices,
+ *  the interface's choices: CARD_GAME_NAMES), its numbers of seats (robots complete the free ones), its ranking's name
+ *  (SCORE_NAMES). */
+export interface CardGameEntry {
+  readonly key: string; readonly name: string; readonly players: readonly number[]; readonly score: string;
+}
 /** The card games the table plays, in this order (the first: an activity choice's default). A new game: its domain
  *  file declares its entry and its view (CardGameViews), and one line here. */
 export const CARD_GAMES = [TDC_GAME, TAROT_GAME, HOLDEM_GAME, COINCHE_GAME] as const;
@@ -47,6 +50,9 @@ export const READY_CARD_GAMES: string[] = [...CARD_GAME_KEYS];
 /** The card game an activity choice plays (the first game, the Trou du cul, by default). */
 export const cardGameOf = (a: { cardGame?: string }): CardGameKey =>
   (isCardGame(a.cardGame) ? a.cardGame : CARD_GAME_KEYS[0]);
+/** Each game's name (« Texas Hold'em »), as the server says it and the interface shows it. */
+export const CARD_GAME_NAMES = Object.fromEntries(CARD_GAMES.map(g => [g.key, g.name])) as
+  { [G in Entry as G['key']]: G['name'] };
 /** Each game's ranking's name (SCORE_NAMES). */
 export const CARD_SCORE_NAMES = Object.fromEntries(CARD_GAMES.map(g => [g.key, g.score])) as
   Record<CardGameKey, string>;

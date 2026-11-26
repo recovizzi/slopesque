@@ -10,9 +10,9 @@ export type CoincheView = ReturnType<typeof Coinche.coincheView>;
 /** The scores a game can be played to: the engines' (Coinche.TARGETS). */
 export const COINCHE_TARGETS = Coinche.TARGETS;
 
-/** The Coinche at the common table: its numbers of seats (two teams of two), its ranking's name. */
+/** The Coinche at the common table: its name, its numbers of seats (two teams of two), its ranking's name. */
 export const COINCHE_GAME = {
-  key: 'coinche', players: [4], score: 'de la Coinche',
+  key: 'coinche', name: 'Coinche', players: [4], score: 'de la Coinche',
 } as const satisfies CardGameEntry;
 declare module './table.js' { interface CardGameViews { coinche: CoincheView } }
 

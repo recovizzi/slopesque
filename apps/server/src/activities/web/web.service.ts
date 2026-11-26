@@ -1,6 +1,7 @@
 // The integrations (openspec: define-game-concept, Intégrations): an external page played in the game's area (Low
 // Tide first). The host saves its address, checked in his panel (the page declares the integration's name).
 import { Injectable } from '@nestjs/common';
+import { ACTIVITY_NAMES } from '@slopesque/shared';
 import { UserError } from '../../errors.js';
 import { RoomActivity, type Activity } from '../../rooms/activity.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
@@ -13,7 +14,7 @@ export class WebActivity implements Activity {
 
   constructor(private readonly rooms: RoomRegistry) {}
 
-  label() { return 'Low Tide'; }
+  label() { return ACTIVITY_NAMES.lowtide; }
 
   /** Each integration's address (default: its own). */
   view(rt: RoomRt) { return { web: (rt.room.rules.web as Record<string, string> | undefined) ?? {} }; }

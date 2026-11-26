@@ -44,8 +44,10 @@ d'activité : le jeu de cartes), `init` (son état depuis les règles enregistr�
 redémarrage : ce qui est perdu), `view` (sa part de l'état complet), `cancel` (au changement d'activité : annulé, ou
 continué ailleurs — un sondage ouvert passe dans le chat), `choose` / `chosen`, `reset`, `left`. Chaque activité garde
 son état dans `rt.slots.<clé>`, déclaré par son propre module (`declare module '../../rooms/room-rt.js'`). Ce que le
-noyau sait d'autre vient des catalogues du protocole (`packages/shared`) : `READY_ACTIVITIES`, `scoreKey` /
-`SCORE_NAMES`, `CARD_PLAYERS`, `cardGameOf`, chacun construit à partir de ce que déclare chaque domaine.
+noyau sait d'autre vient des catalogues du protocole (`packages/shared`) : `READY_ACTIVITIES`, `ACTIVITY_NAMES`,
+`scoreKey` / `SCORE_NAMES`, `CARD_GAMES` / `CARD_GAME_NAMES` / `CARD_PLAYERS`, `cardGameOf`, chacun construit à partir
+de ce que déclare chaque domaine. L'interface lit les mêmes noms (réglages, fenêtre /activity, commandes, palmarès) :
+un nom d'activité, de jeu ou de mode du Demi-disque (`DISK_MODE_NAMES`) ne s'écrit qu'une fois.
 
 **Le contrat d'un jeu de cartes** (`activities/cards/table.ts`, `CardGame`) : ses mots (`name`, `round` — ce qu'un
 changement ou un redémarrage annule —, `nextRound`, `seatsRule`), `defaultPlayers`, `label` / `choose` (son format dans
@@ -60,12 +62,12 @@ la découverte de Nest (`DiscoveryService`) les liste en `onModuleInit` (`Activi
 **Ajouter une activité** : un dossier `activities/<nom>/` avec son service (`@RoomActivity()`, `implements Activity`),
 sa passerelle (`@WebSocketGateway()` + `@SubscribeMessage` via `IntentRunner.inRoom`) et son module ; son domaine du
 protocole (`packages/shared/src/protocol/<nom>.ts` : vue, intentions, ajouté à `intents.ts` et `index.ts`, et sa clé
-dans `activityChoice` / `READY_ACTIVITIES`) ; une ligne d'import dans `activities/activities.module.ts`.
+dans `activityChoice` / `READY_ACTIVITIES`, son nom dans `ACTIVITY_NAMES`) ; une ligne d'import dans `activities/activities.module.ts`.
 
 **Ajouter un jeu de cartes** :
 1. ses règles dans `packages/engines` (pures, testées) ;
 2. son domaine du protocole, `packages/shared/src/protocol/cards/<jeu>.ts` : sa vue, son entrée `<JEU>_GAME`
-   (`key`, `players`, `score` : le nom de son classement), sa vue ajoutée à la table
+   (`key`, `name`, `players`, `score` : le nom de son classement), sa vue ajoutée à la table
    (`declare module './table.js' { interface CardGameViews { <jeu>: … } }`), ses intentions ; puis une ligne dans
    `CARD_GAMES` (`cards/table.ts`), et comme tout domaine, dans `intents.ts` et `index.ts` ;
 3. son dossier `apps/server/src/activities/cards/<jeu>/` : `<jeu>.service.ts` (`@TableGame()`, `implements CardGame` :

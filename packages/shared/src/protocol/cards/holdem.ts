@@ -13,9 +13,9 @@ export type HoldemRules = Holdem.Settings;
 export const HOLDEM_STACKS = Holdem.STACKS;
 export const HOLDEM_EVERY = Holdem.EVERY;
 
-/** The Texas Hold'em at the common table: its numbers of seats, its ranking's name. */
+/** The Texas Hold'em at the common table: its name, its numbers of seats, its ranking's name. */
 export const HOLDEM_GAME = {
-  key: 'holdem', players: [2, 3, 4, 5, 6, 7, 8], score: 'du Texas Hold\'em',
+  key: 'holdem', name: 'Texas Hold\'em', players: [2, 3, 4, 5, 6, 7, 8], score: 'du Texas Hold\'em',
 } as const satisfies CardGameEntry;
 declare module './table.js' { interface CardGameViews { holdem: HoldemView } }
 

@@ -3,6 +3,7 @@
 // for each game (perfects, présidences, prises…), over a period, sorted by the measure chosen. Pure: the counting
 // and its words; Palmares.tsx shows them. See openspec/changes/define-game-concept/specs/leaderboard/spec.md.
 import type { Tdc } from '@slopesque/engines';
+import { ACTIVITY_NAMES, CARD_GAME_NAMES } from '@slopesque/shared';
 type Role = Tdc.Role;
 
 export type StatGame = 'disk' | 'tdc' | 'tarot' | 'holdem' | 'coinche';
@@ -26,11 +27,15 @@ export interface StatEvent {
 
 export const GAMES: Record<StatGame | 'all', { name: string; unit: string; win: string }> = {
   all: { name: 'Tous les jeux', unit: 'parties', win: 'victoires' },
-  disk: { name: 'Demi-disque', unit: 'tours', win: 'tours gagnés (meilleur score du tour)' },
-  tdc: { name: 'Trou du cul', unit: 'manches', win: 'présidences' },
-  tarot: { name: 'Tarot', unit: 'donnes', win: 'donnes gagnées (dans le camp gagnant)' },
-  holdem: { name: "Texas Hold'em", unit: 'parties', win: 'parties gagnées (1re place)' },
-  coinche: { name: 'Coinche', unit: 'donnes', win: 'donnes gagnées (contrat rempli, ou chuté en défense)' },
+  disk: { name: ACTIVITY_NAMES.disk, unit: 'tours', win: 'tours gagnés (meilleur score du tour)' },
+  tdc: { name: CARD_GAME_NAMES.tdc, unit: 'manches', win: 'présidences' },
+  tarot: { name: CARD_GAME_NAMES.tarot, unit: 'donnes', win: 'donnes gagnées (dans le camp gagnant)' },
+  holdem: { name: CARD_GAME_NAMES.holdem, unit: 'parties', win: 'parties gagnées (1re place)' },
+  coinche: {
+    name: CARD_GAME_NAMES.coinche,
+    unit: 'donnes',
+    win: 'donnes gagnées (contrat rempli, ou chuté en défense)',
+  },
 };
 
 export interface Row {

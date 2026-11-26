@@ -1,6 +1,8 @@
 // The Demi-disque as a player sees it (the host's answer hidden until the reveal), and the intents that run it.
 import { z } from 'zod';
 
+/** The Demi-disque's modes, as the server says them and the interface shows them (« Demi-disque · Amphithéâtre »). */
+export const DISK_MODE_NAMES = { ray: 'Rayon libre', amphi: 'Amphithéâtre' } as const;
 /** The Demi-disque's ranking's name (SCORE_NAMES). */
 export const DISK_SCORE_NAME = 'du Demi-disque';
 

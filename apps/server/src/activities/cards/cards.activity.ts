@@ -2,7 +2,7 @@
 // round cancelled when another activity or game is chosen, players taking a robot's seat or leaving it, /kick.
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { Table } from '@slopesque/engines';
-import { cardGameOf, READY_CARD_GAMES, type ActivityChoice } from '@slopesque/shared';
+import { ACTIVITY_NAMES, cardGameOf, READY_CARD_GAMES, type ActivityChoice } from '@slopesque/shared';
 import type { Account } from '../../accounts/accounts.service.js';
 import { UserError } from '../../errors.js';
 import { RoomActivity, type Activity } from '../../rooms/activity.js';
@@ -32,7 +32,7 @@ export class CardsActivity implements Activity, OnModuleInit {
   /** The game chosen, as it says itself (« Tarot à 5 »); « Cartes » without one. */
   label(c: ActivityChoice) {
     const game = c.cardGame ? this.table.find(c.cardGame) : undefined;
-    return game ? game.label?.(c) ?? game.name : 'Cartes';
+    return game ? game.label?.(c) ?? game.name : ACTIVITY_NAMES.cards;
   }
   /** Only the games the V1 plays (READY_CARD_GAMES). */
   ready(c: ActivityChoice) { return READY_CARD_GAMES.includes(cardGameOf(c)); }

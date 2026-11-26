@@ -7,9 +7,9 @@ export type TarotCardView = Tarot.TCard;
 /** The Tarot's deal as a seat sees it (engines' tarotView: the others' hands as backs, the partner once revealed). */
 export type TarotDealView = ReturnType<typeof Tarot.tarotView>;
 
-/** The Tarot at the common table: its numbers of seats, its ranking's name. */
+/** The Tarot at the common table: its name, its numbers of seats, its ranking's name. */
 export const TAROT_GAME = {
-  key: 'tarot', players: [4, 5], score: 'du Tarot',
+  key: 'tarot', name: 'Tarot', players: [4, 5], score: 'du Tarot',
 } as const satisfies CardGameEntry;
 declare module './table.js' {
   interface CardGameViews { tarot: TarotDealView }

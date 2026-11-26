@@ -1,5 +1,6 @@
 // The chat's commands with their arguments (openspec: chat-activity, Commandes) : `/activity cartes tarot`,
 // `/credit-social Léa +100`; what can follow what is typed, shown above the chat as for the emoji codes.
+import { ACTIVITY_NAMES as ACT, CARD_GAME_NAMES as GAME, DISK_MODE_NAMES as MODE } from '@slopesque/shared';
 import type { ActivityChoice, MemberView } from '@slopesque/shared';
 import type { Suggestion } from './emoji';
 
@@ -8,19 +9,28 @@ export const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀
 
 interface Format { code: string; label: string; names: string[]; choice: ActivityChoice }
 interface Act { code: string; label: string; kind: string; names: string[]; choice?: ActivityChoice; formats?: Format[] }
+// the names shown come from the protocol's catalogue; the codes and the aliases typed are the commands' own
 export const ACTS: Act[] = [
-  { code: 'chat', label: 'Chat', kind: 'chat', names: ['chat'], choice: { activity: 'chat' } },
-  { code: 'demi-disque', label: 'Demi-disque', kind: 'disk', names: ['demi disque', 'disque', 'disk'], formats: [
-    { code: 'rayon-libre', label: 'Rayon libre', names: ['rayon libre', 'rayon', 'libre'], choice: { activity: 'disk', mode: 'ray' } },
-    { code: 'amphitheatre', label: 'Amphithéâtre', names: ['amphitheatre', 'amphi'], choice: { activity: 'disk', mode: 'amphi' } }] },
-  { code: 'sondage', label: 'Sondage', kind: 'poll', names: ['sondage', 'poll'], choice: { activity: 'poll' } },
-  { code: 'roulette', label: 'Roulette', kind: 'wheel', names: ['roulette', 'roue', 'wheel'], choice: { activity: 'wheel' } },
-  { code: 'cartes', label: 'Cartes', kind: 'cards', names: ['cartes', 'carte', 'cards'], formats: [
-    { code: 'trou-du-cul', label: 'Trou du cul', names: ['trou du cul', 'tdc', 'president'], choice: { activity: 'cards', cardGame: 'tdc' } },
-    { code: 'tarot', label: 'Tarot', names: ['tarot'], choice: { activity: 'cards', cardGame: 'tarot' } },
-    { code: 'coinche', label: 'Coinche', names: ['coinche', 'belote coinchee', 'belote', 'contree', 'couinche'], choice: { activity: 'cards', cardGame: 'coinche' } },
-    { code: 'holdem', label: 'Texas Hold\'em', names: ['texas holdem', 'texasholdem', 'texas hold\'em', 'texas hold em', 'hold\'em', 'holdem', 'texas', 'poker'], choice: { activity: 'cards', cardGame: 'holdem' } }] },
-  { code: 'low-tide', label: 'Low Tide', kind: 'web', names: ['low tide', 'lowtide', 'jeux web', 'web'], choice: { activity: 'lowtide' } },
+  { code: 'chat', label: ACT.chat, kind: 'chat', names: ['chat'], choice: { activity: 'chat' } },
+  { code: 'demi-disque', label: ACT.disk, kind: 'disk', names: ['demi disque', 'disque', 'disk'], formats: [
+    { code: 'rayon-libre', label: MODE.ray, names: ['rayon libre', 'rayon', 'libre'],
+      choice: { activity: 'disk', mode: 'ray' } },
+    { code: 'amphitheatre', label: MODE.amphi, names: ['amphitheatre', 'amphi'],
+      choice: { activity: 'disk', mode: 'amphi' } }] },
+  { code: 'sondage', label: ACT.poll, kind: 'poll', names: ['sondage', 'poll'], choice: { activity: 'poll' } },
+  { code: 'roulette', label: ACT.wheel, kind: 'wheel', names: ['roulette', 'roue', 'wheel'],
+    choice: { activity: 'wheel' } },
+  { code: 'cartes', label: ACT.cards, kind: 'cards', names: ['cartes', 'carte', 'cards'], formats: [
+    { code: 'trou-du-cul', label: GAME.tdc, names: ['trou du cul', 'tdc', 'president'],
+      choice: { activity: 'cards', cardGame: 'tdc' } },
+    { code: 'tarot', label: GAME.tarot, names: ['tarot'], choice: { activity: 'cards', cardGame: 'tarot' } },
+    { code: 'coinche', label: GAME.coinche, names: ['coinche', 'belote coinchee', 'belote', 'contree', 'couinche'],
+      choice: { activity: 'cards', cardGame: 'coinche' } },
+    { code: 'holdem', label: GAME.holdem,
+      names: ['texas holdem', 'texasholdem', 'texas hold\'em', 'texas hold em', 'hold\'em', 'holdem', 'texas', 'poker'],
+      choice: { activity: 'cards', cardGame: 'holdem' } }] },
+  { code: 'low-tide', label: ACT.lowtide, kind: 'web', names: ['low tide', 'lowtide', 'jeux web', 'web'],
+    choice: { activity: 'lowtide' } },
 ];
 
 const starts = (n: string, name: string) => n === name || n.startsWith(`${name} `);

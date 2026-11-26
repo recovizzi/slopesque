@@ -3,6 +3,7 @@
 // points or the host's target; after a deal's count, the next one when every seated player is ready.
 import { Injectable } from '@nestjs/common';
 import { Coinche, CoincheAI, Table } from '@slopesque/engines';
+import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
@@ -21,7 +22,7 @@ type Act = { say: Coinche.Say } | { play: Coinche.CCard };
 @Injectable()
 export class CoincheGame implements CardGame {
   readonly key = 'coinche';
-  readonly name = 'Coinche';
+  readonly name = CARD_GAME_NAMES.coinche;
   readonly round = 'la partie de Coinche';
   readonly nextRound = 'la donne suivante';
   readonly seatsRule = 'La Coinche se joue à 4 (deux équipes de deux).';

@@ -2,9 +2,13 @@
 
 exports[`protocol registry > exports the pinned runtime names 1`] = `
 [
+  "ACTIVITY_NAMES",
+  "CARD_GAMES",
+  "CARD_GAME_NAMES",
   "CARD_PLAYERS",
   "COINCHE_TARGETS",
   "DAY",
+  "DISK_MODE_NAMES",
   "EFFECTS",
   "EFFECT_MS",
   "EFFECT_PARALLEL",

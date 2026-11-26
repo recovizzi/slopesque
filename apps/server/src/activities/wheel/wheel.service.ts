@@ -2,7 +2,7 @@
 // it as it is typed), the server draws the angle, every panel animates the same spin, the result comes after it.
 import { Injectable } from '@nestjs/common';
 import { Wheel } from '@slopesque/engines';
-import type { ActivityChoice, WheelView } from '@slopesque/shared';
+import { ACTIVITY_NAMES, type ActivityChoice, type WheelView } from '@slopesque/shared';
 import { UserError } from '../../errors.js';
 import { RoomActivity, type Activity } from '../../rooms/activity.js';
 import { ActivitySwitch } from '../../rooms/activity-switch.service.js';
@@ -26,7 +26,7 @@ export class WheelActivity implements Activity {
 
   constructor(private readonly rooms: RoomRegistry, private readonly switcher: ActivitySwitch) {}
 
-  label() { return 'Roulette'; }
+  label() { return ACTIVITY_NAMES.wheel; }
 
   init(rt: RoomRt) {
     const ws = (rt.room.rules.wheel ?? {}) as { items?: WheelView['items']; needle?: number; round?: number };

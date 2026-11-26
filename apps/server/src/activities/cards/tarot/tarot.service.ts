@@ -2,7 +2,7 @@
 // écart, the poignées and the chelem, the tricks, each mark to the seat's last player; robots on the free seats.
 import { Injectable } from '@nestjs/common';
 import { Table, Tarot, TarotAI } from '@slopesque/engines';
-import type { ActivityChoice } from '@slopesque/shared';
+import { CARD_GAME_NAMES, type ActivityChoice } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
 import type { RoomRt } from '../../../rooms/room-rt.js';
@@ -19,7 +19,7 @@ type Act = { bid: Tarot.Bid } | { call: string } | { discard: Tarot.TCard[] } | 
 @Injectable()
 export class TarotGame implements CardGame {
   readonly key = 'tarot';
-  readonly name = 'Tarot';
+  readonly name = CARD_GAME_NAMES.tarot;
   readonly round = 'la donne de Tarot';
   readonly nextRound = 'la donne suivante';
   readonly seatsRule = 'Le Tarot se joue à 4 ou à 5.';
@@ -29,7 +29,7 @@ export class TarotGame implements CardGame {
     private readonly palmares: Palmares, private readonly options: TarotOptions) {}
 
   /** « Tarot », or with its number of players (« Tarot à 5 »). */
-  label(c: ActivityChoice) { return c.tarotPlayers ? `Tarot à ${c.tarotPlayers}` : 'Tarot'; }
+  label(c: ActivityChoice) { return c.tarotPlayers ? `${this.name} à ${c.tarotPlayers}` : this.name; }
   /** Chosen at 4 or 5: the table's number of seats for the Tarot. */
   choose(rt: RoomRt, to: ActivityChoice) {
     if (to.tarotPlayers) rt.slots.cards.settings = { ...rt.slots.cards.settings, tarot: to.tarotPlayers };

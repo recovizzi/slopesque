@@ -1,11 +1,11 @@
 // Partie: the activity first (the host changes it, the others read it: GameInfo.tsx), then its settings — each
 // activity's own — and the reset of its ranking.
-import { READY_ACTIVITIES, SCORE_NAMES, scoreKey, type ActivityChoice } from '@slopesque/shared';
+import { ACTIVITY_NAMES, READY_ACTIVITIES, SCORE_NAMES, scoreKey, type ActivityChoice } from '@slopesque/shared';
 import { request } from '../net';
 import { useStore } from '../store';
 import { CardsSettings } from './CardsSettings';
 import { GameInfo } from './GameInfo';
-import { ACT_HELP, ACT_NAMES, SETTINGS_TITLES } from './texts';
+import { ACT_HELP, SETTINGS_TITLES } from './texts';
 import { Button, Field, Note, Select } from '../../design';
 import { DiskSettings } from '../../features/disk/DiskSettings';
 import { PollSettings } from '../../features/poll/PollWheel';
@@ -49,7 +49,7 @@ export function GameTab() {
         <Select
           value={act}
           onChange={v => void choose(v as ActivityChoice['activity'])}
-          options={Object.entries(ACT_NAMES).map(([k, n]) => {
+          options={Object.entries(ACTIVITY_NAMES).map(([k, n]) => {
             const ready = READY_ACTIVITIES.includes(k as ActivityChoice['activity']);
             return { value: k, label: `${n}${ready ? '' : ' (bientôt)'}`, disabled: !ready };
           })}
