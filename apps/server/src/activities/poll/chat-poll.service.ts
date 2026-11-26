@@ -9,6 +9,7 @@ import { DB, type Db } from '../../db/db.module.js';
 import { messages } from '../../db/schema.js';
 import { ChatService, type StoredChatPoll } from '../../chat/chat.service.js';
 import { UserError } from '../../errors.js';
+import { RoomEvents } from '../../rooms/room-events.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
@@ -26,6 +27,7 @@ export class ChatPolls {
     @Inject(DB) private readonly db: Db,
     private readonly chat: ChatService,
     private readonly rooms: RoomRegistry,
+    private readonly events: RoomEvents,
     private readonly voice: RoomVoice,
   ) {}
 
@@ -48,7 +50,7 @@ export class ChatPolls {
   async open(rt: RoomRt, cp: StoredChatPoll) {
     const row = await this.chat.sendPoll(rt.room.id, cp);
     this.arm(rt, row.id, cp);
-    this.rooms.emit(rt, { type: 'message', message: row.message });
+    this.events.emit(rt, { type: 'message', message: row.message });
   }
 
   private arm(rt: RoomRt, id: number, cp: StoredChatPoll) {
@@ -59,7 +61,7 @@ export class ChatPolls {
   /** Its message rewritten (its answers kept; everyone sees who answered, not what, until it closes). */
   private async save(rt: RoomRt, id: number, cp: StoredChatPoll) {
     const message = await this.chat.updatePoll(id, cp);
-    if (message) this.rooms.emit(rt, { type: 'message-updated', message });
+    if (message) this.events.emit(rt, { type: 'message-updated', message });
   }
 
   /** An answer in the chat: any player of the room, once; closed when every connected player (but its host) answered. */
