@@ -7,7 +7,7 @@ import { io, type Socket } from 'socket.io-client';
 import { newCode } from '@slopesque/engines';
 import { PROTOCOL_VERSION, type Ack, type EffectView, type RoomState } from '@slopesque/shared';
 
-const PORT = 23191, URL = `http://localhost:${PORT}`;
+const PORT = 23191 + Number(process.env.TEST_PORT_OFFSET ?? 0), URL = `http://localhost:${PORT}`;
 const up = await new Promise<boolean>(res => { const s = net.connect(23432, 'localhost').on('connect', () => { s.destroy(); res(true); }).on('error', () => res(false)); });
 const env = { ...process.env, PORT: String(PORT), PUBLIC_URL: URL, LOG_LEVEL: 'warn', CODE_ATTEMPTS_PER_MINUTE: '1000' };
 let server: ChildProcess | null = null;

@@ -8,7 +8,7 @@ import sharp from 'sharp';
 import { newCode } from '@slopesque/engines';
 import { PROTOCOL_VERSION, type Ack, type GifPage, type RoomState, type SequencedEvent, type UploadResult } from '@slopesque/shared';
 
-const PORT = 23197, URL = `http://localhost:${PORT}`;
+const PORT = 23197 + Number(process.env.TEST_PORT_OFFSET ?? 0), URL = `http://localhost:${PORT}`;
 const up = await new Promise<boolean>(res => { const s = net.connect(23432, 'localhost').on('connect', () => { s.destroy(); res(true); }).on('error', () => res(false)); });
 const env = { ...process.env, PORT: String(PORT), PUBLIC_URL: URL, LOG_LEVEL: 'warn', CODE_ATTEMPTS_PER_MINUTE: '1000', KLIPY_API_KEY: '', GIPHY_API_KEY: '', KLIPY_API_KEY_WITH_AD: '' };
 let server: ChildProcess;
