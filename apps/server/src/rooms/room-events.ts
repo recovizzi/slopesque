@@ -1,6 +1,6 @@
 // A room's events (openspec: realtime-sync, design decision 4): numbered (rt.seq), sent to the room's Socket.IO
 // channel, or to each player as he may see it. Below every service that emits (the members, the room's lines, the
-// host…), so that none needs another to emit; the activities emit through the RoomRegistry, which passes it on.
+// host…), so that none needs another to emit; the activities inject it.
 import { Injectable } from '@nestjs/common';
 import type { RoomEvent } from '@slopesque/shared';
 import { SocketServer } from '../realtime/socket-server.js';

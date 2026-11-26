@@ -7,6 +7,7 @@ import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
+import { requireHost } from '../../../rooms/room-rules.js';
 import { Scores } from '../../../rooms/scores.service.js';
 import { RoomMembers } from '../../../rooms/room-members.service.js';
 import { RoomVoice } from '../../../rooms/room-voice.service.js';
@@ -37,6 +38,7 @@ export class CoincheGame implements CardGame {
   readonly nextRound = 'la donne suivante';
   readonly seatsRule = 'La Coinche se joue à 4 (deux équipes de deux).';
   readonly defaultPlayers = 4;
+  readonly classicDeal = true;
 
   constructor(
     private readonly table: CardsTable,
@@ -72,6 +74,7 @@ export class CoincheGame implements CardGame {
     if ('play' in move) await this.act(rt, me, { play: move.play[0]! });
   }
 
+  /** The host's target (its own setting, coincheTarget), else 1 000. */
   private target(rt: RoomRt) {
     return rt.slots.cards.settings.coincheTarget ?? 1000;
   }
@@ -243,7 +246,7 @@ export class CoincheGame implements CardGame {
     const g = rt.slots.coinche.game;
     if (!g || !g.turn || g.phase === 'done' || rt.slots.cards.seats.find(s => s.id === g.turn)?.user) return;
     const seat = g.turn,
-      d = CoincheAI.decide(Coinche.coincheView(g, seat), seat, rt.slots.cards.settings.bots ?? 'moyen'); // its view
+      d = CoincheAI.decide(Coinche.coincheView(g, seat), seat, this.table.botLevel(rt)); // its view
     await this.apply(rt, seat, 'say' in d ? d : { play: g.hands[seat]!.find(x => x.id === d.play.id)! }).catch(
       async () => {
         if (g.phase === 'bid') await this.apply(rt, seat, { say: { kind: 'pass' } });
@@ -266,9 +269,8 @@ export class CoincheGame implements CardGame {
 
   /** The host's target (from the next game). */
   async setTarget(rt: RoomRt, me: string, target: number) {
-    this.rooms.hostOnly(rt, me);
-    rt.slots.cards.settings = { ...rt.slots.cards.settings, coincheTarget: target };
-    await this.rooms.saveRules(rt, 'cards', rt.slots.cards.settings);
+    requireHost(rt, me);
+    await this.table.saveSettings(rt, { coincheTarget: target });
     const later = this.table.inRound(rt) && rt.slots.cards.game === 'coinche' ? ', à partir de la partie suivante' : '';
     await this.voice.say(rt, `Coinche : partie en ${target} points${later}.`);
     await this.table.emit(rt);

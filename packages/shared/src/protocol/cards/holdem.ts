@@ -1,6 +1,7 @@
-// The Texas Hold'em: the game as a seat sees it, its rules, and the intents that play it.
+// The Texas Hold'em: the game as a seat sees it, its rules (the host's settings), and the intents that play it.
 import { Holdem } from '@slopesque/engines';
 import { z } from 'zod';
+import { same } from '../common.js';
 import type { CardGameEntry } from './table.js';
 
 /** The Hold'em's game as a seat sees it (engines' holdemView: the others' cards as backs until turned over, the deck
@@ -24,6 +25,10 @@ declare module './table.js' {
   interface CardGameViews {
     holdem: HoldemView;
   }
+  /** The Hold'em's rules chosen by the host (holdem:rules; default: the engines' DEFAULT_SETTINGS). */
+  interface CardTableSettings {
+    holdemRules?: HoldemRules;
+  }
 }
 
 export const holdemIntents = {
@@ -45,6 +50,8 @@ export const holdemIntents = {
   }),
   'holdem:end': z.object({}),
 } as const;
+// holdem:act's moves are the engines' player moves (a blind or a bet is the server's, never an intent's)
+same<z.infer<(typeof holdemIntents)['holdem:act']>['act'], Holdem.Move['act']>(true);
 
 export interface HoldemResults {
   'holdem:act': null;

@@ -7,9 +7,9 @@ import type { CardsView } from '@slopesque/shared';
 import { DB, type Db } from '../../../db/db.module.js';
 import { trumpArt } from '../../../db/schema.js';
 import { MediaService } from '../../../media/media.service.js';
-import { RoomRegistry } from '../../../rooms/room-registry.js';
 import { RoomVoice } from '../../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../../rooms/room-rt.js';
+import { requireHost } from '../../../rooms/room-rules.js';
 import { CardsTable } from '../table.service.js';
 
 export interface TarotOptionsRt {
@@ -28,7 +28,6 @@ declare module '../../../rooms/room-rt.js' {
 export class TarotOptions {
   constructor(
     @Inject(DB) private readonly db: Db,
-    private readonly rooms: RoomRegistry,
     private readonly voice: RoomVoice,
     private readonly table: CardsTable,
     private readonly media: MediaService,
@@ -55,14 +54,14 @@ export class TarotOptions {
 
   /** tarot:tricks (host): the won tricks shown or hidden. */
   async tricks(rt: RoomRt, me: string, show: boolean) {
-    this.rooms.hostOnly(rt, me);
+    requireHost(rt, me);
     rt.slots.tarotOptions.showTricks = show;
     await this.table.emit(rt);
   }
 
   /** A trump dressed with a picture (its « trump » format), or given back its default look (null). */
   async art(rt: RoomRt, me: string, card: number, mediaId: string | null) {
-    this.rooms.hostOnly(rt, me);
+    requireHost(rt, me);
     const art = rt.slots.tarotOptions.art,
       key = String(card),
       old = art[key];
@@ -83,7 +82,7 @@ export class TarotOptions {
 
   /** tarot:art-reset (host): every trump back to its default look. */
   async artReset(rt: RoomRt, me: string) {
-    this.rooms.hostOnly(rt, me);
+    requireHost(rt, me);
     const old = Object.values(rt.slots.tarotOptions.art);
     await this.db.delete(trumpArt).where(eq(trumpArt.roomId, rt.room.id));
     rt.slots.tarotOptions.art = {};

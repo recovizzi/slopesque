@@ -7,6 +7,7 @@ import { CARD_GAME_NAMES, type HoldemRules } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
+import { requireHost } from '../../../rooms/room-rules.js';
 import { Scores } from '../../../rooms/scores.service.js';
 import { RoomMembers } from '../../../rooms/room-members.service.js';
 import { RoomVoice } from '../../../rooms/room-voice.service.js';
@@ -72,6 +73,7 @@ export class HoldemGame implements CardGame {
     throw new UserError("Au Hold'em, utilise les boutons de mise.");
   }
 
+  /** The host's rules (its own setting, holdemRules), else the engines' defaults. */
   private rules(rt: RoomRt): HoldemRules {
     return { ...Holdem.DEFAULT_SETTINGS, ...rt.slots.cards.settings.holdemRules };
   }
@@ -218,17 +220,16 @@ export class HoldemGame implements CardGame {
     const g = rt.slots.holdem.game;
     if (!g || !g.turn || rt.slots.cards.seats.find(s => s.id === g.turn)?.user) return;
     const seat = g.turn;
-    const m = HoldemAI.decide(Holdem.holdemView(g, seat), seat, rt.slots.cards.settings.bots ?? 'moyen'); // its view, the host's level
+    const m = HoldemAI.decide(Holdem.holdemView(g, seat), seat, this.table.botLevel(rt)); // its view, the host's level
     if (!Holdem.act(g, seat, m)) Holdem.act(g, seat, { act: Holdem.options(g, seat)?.check ? 'check' : 'fold' });
     await this.after(rt, seat);
   }
 
   /** The host's game: starting chips, the blinds' pace (from the next game). */
   async setRules(rt: RoomRt, me: string, v: Partial<HoldemRules>) {
-    this.rooms.hostOnly(rt, me);
+    requireHost(rt, me);
     const rules = { ...this.rules(rt), ...Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined)) };
-    rt.slots.cards.settings = { ...rt.slots.cards.settings, holdemRules: rules };
-    await this.rooms.saveRules(rt, 'cards', rt.slots.cards.settings);
+    await this.table.saveSettings(rt, { holdemRules: rules });
     const later = this.table.inRound(rt) && rt.slots.cards.game === 'holdem' ? ', à partir de la partie suivante' : '';
     const blinds = rules.every ? `qui montent toutes les ${rules.every} mains` : 'fixes';
     await this.voice.say(rt, `Texas Hold'em : ${rules.stack} jetons au départ, blindes ${blinds}${later}.`);
@@ -238,7 +239,7 @@ export class HoldemGame implements CardGame {
   /** The host ends the game: the seats still in are placed by their chips. */
   async end(rt: RoomRt, me: string) {
     const g = rt.slots.holdem.game;
-    this.rooms.hostOnly(rt, me);
+    requireHost(rt, me);
     if (!g || g.over || rt.slots.cards.game !== 'holdem') throw new UserError("Aucune partie de Hold'em en cours.");
     Holdem.finish(g);
     await this.voice.say(rt, "L'hôte termine la partie : les joueurs encore en jeu sont classés selon leurs jetons.");

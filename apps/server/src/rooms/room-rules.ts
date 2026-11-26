@@ -1,5 +1,5 @@
 // What a room's rules say, read from the room being played (no I/O): the activity played now, its session, who
-// hosts. The RoomRegistry passes them on to the activities; the core's services read them here.
+// hosts. The activities and the core's services call them directly.
 import type { ActivityChoice } from '@slopesque/shared';
 import { UserError } from '../errors.js';
 import type { RoomRt } from './room-rt.js';

@@ -6,7 +6,7 @@ import { Injectable } from '@nestjs/common';
 import { EFFECT_MS, EFFECT_PARALLEL, ON_PHOTO, type EffectKind, type EffectView } from '@slopesque/shared';
 import { RoomLibrary } from '../../chat/library.service.js';
 import { UserError } from '../../errors.js';
-import { RoomRegistry } from '../../rooms/room-registry.js';
+import { RoomEvents } from '../../rooms/room-events.js';
 import { RoomMembers } from '../../rooms/room-members.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 
@@ -22,7 +22,7 @@ type EffectPic = { kind: 'image' | 'sticker' | 'gif' | 'emoji'; value: string };
 @Injectable()
 export class Effects {
   constructor(
-    private readonly rooms: RoomRegistry,
+    private readonly events: RoomEvents,
     private readonly library: RoomLibrary,
     private readonly members: RoomMembers,
   ) {}
@@ -56,7 +56,7 @@ export class Effects {
       hue: target?.hue ?? null,
       pic,
     };
-    this.rooms.to(rt).emit('fx', effect);
+    this.events.to(rt).emit('fx', effect);
   }
 
   /** A screamer's picture: an image (relayed once, never stored), a sticker or an emoji of the room, a GIF of KLIPY or GIPHY. */

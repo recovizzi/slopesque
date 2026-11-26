@@ -6,9 +6,11 @@ import { ACTIVITY_NAMES, type ActivityChoice, type WheelView } from '@slopesque/
 import { UserError } from '../../errors.js';
 import { RoomActivity, type Activity } from '../../rooms/activity.js';
 import { ActivitySwitch } from '../../rooms/activity-switch.service.js';
+import { RoomEvents } from '../../rooms/room-events.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
+import { requireHost } from '../../rooms/room-rules.js';
 
 interface WheelRt {
   phase: WheelView['phase'];
@@ -39,6 +41,7 @@ export class WheelActivity implements Activity {
 
   constructor(
     private readonly rooms: RoomRegistry,
+    private readonly events: RoomEvents,
     private readonly switcher: ActivitySwitch,
     private readonly voice: RoomVoice,
   ) {}
@@ -75,12 +78,12 @@ export class WheelActivity implements Activity {
     return { phase: w.phase, items: w.items, spin: w.spin, needle: w.needle, round: w.round };
   }
   private emit(rt: RoomRt) {
-    this.rooms.emit(rt, { type: 'wheel', wheel: this.wheelView(rt) });
+    this.events.emit(rt, { type: 'wheel', wheel: this.wheelView(rt) });
   }
 
   /** The host builds the wheel: everyone sees it as it is typed. */
   async set(rt: RoomRt, me: string, items: WheelView['items']) {
-    this.rooms.hostOnly(rt, me);
+    requireHost(rt, me);
     const w = rt.slots.wheel;
     if (w.phase === 'spinning') throw new UserError('La roue tourne.');
     const after = w.phase === 'result'; // changed after a draw: the next one
@@ -91,7 +94,7 @@ export class WheelActivity implements Activity {
 
   /** The server draws the angle; every panel animates the same spin, the result comes after it. */
   async spin(rt: RoomRt, me: string) {
-    this.rooms.hostOnly(rt, me);
+    requireHost(rt, me);
     if (rt.slots.wheel.phase === 'spinning') throw new UserError('La roue tourne déjà.');
     const why = Wheel.problem(rt.slots.wheel.items);
     if (why) throw new UserError(PROBLEMS[why]);
@@ -119,7 +122,7 @@ export class WheelActivity implements Activity {
 
   /** Back to the editing (after a draw: the next one). */
   async edit(rt: RoomRt, me: string) {
-    this.rooms.hostOnly(rt, me);
+    requireHost(rt, me);
     const w = rt.slots.wheel;
     if (w.phase === 'spinning') throw new UserError('La roue tourne.');
     rt.slots.wheel = { ...w, phase: 'writing', spin: null, round: w.round + (w.phase === 'result' ? 1 : 0) };

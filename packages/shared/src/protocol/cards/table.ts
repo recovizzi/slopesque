@@ -2,7 +2,7 @@
 // (deal, play, robots, seats).
 import { z } from 'zod';
 import { COINCHE_GAME } from './coinche.js';
-import { HOLDEM_GAME, type HoldemRules } from './holdem.js';
+import { HOLDEM_GAME } from './holdem.js';
 import { TAROT_GAME } from './tarot.js';
 import { TDC_GAME } from './tdc.js';
 
@@ -23,6 +23,8 @@ export type CardGameKey = Entry['key'];
 /** The games' keys, for the intents' schemas (the activity choice, cards:players). */
 export const CARD_GAME_KEYS = CARD_GAMES.map(g => g.key) as [CardGameKey, ...CardGameKey[]];
 const isCardGame = (k: string | undefined): k is CardGameKey => CARD_GAME_KEYS.some(g => g === k);
+/** Every number of seats a game can have (cards:players: from the fewest to the most). */
+const SEATS = CARD_GAMES.flatMap(g => g.players);
 
 /** How many seats each card game can have (robots complete the free ones). */
 export const CARD_PLAYERS = Object.fromEntries(CARD_GAMES.map(g => [g.key, g.players])) as {
@@ -38,22 +40,29 @@ export interface CardSeatView {
   credit: string | null;
   bot: string;
 }
-/** The table, whatever the game, then each game's round (null: none). A game's own options sent with the table
- *  whatever the game played are added by its domain file (the Tarot's `showTricks`, `art`). */
+
+/** The robots' levels (cards:bots), whatever the game: each game's robots play at them (the engines' levels). */
+const BOT_LEVELS = ['facile', 'moyen', 'fort'] as const;
+export type BotLevel = (typeof BOT_LEVELS)[number];
+/** The ways of dealing (cards:deal-mode): « random » (the pack shuffled each deal) or « classic » (as at a table: the
+ *  tricks gathered, cut, dealt by packets). A game that deals « à l'ancienne » declares the setting (`dealMode`). */
+const DEAL_MODES = ['random', 'classic'] as const;
+export type DealMode = (typeof DEAL_MODES)[number];
+
+/** The host's settings whatever the game: the robots' level. A game's own settings are added by its domain file
+ *  (`declare module './table.js' { interface CardTableSettings { … } }`: the Hold'em's rules, the Coinche's target, the
+ *  deal mode of the games dealt « à l'ancienne »). */
+export interface CardTableSettings {
+  bots?: BotLevel;
+}
+/** The table, whatever the game, then each game's round (null: none). A game's own fields sent with the table
+ *  whatever the game played are added by its domain file (the Tarot's `showTricks`, `art`; the Coinche's `next`). */
 export interface CardsTableView {
   game: CardGameKey;
   players: number; // the seats of the table on the table now
-  /** The host's choice for each game (its number of seats), from the next deal; bots: the robots' level; dealMode:
-   *  Tarot and Coinche. */
-  settings: { [G in CardGameKey]: number } & {
-    bots?: 'facile' | 'moyen' | 'fort';
-    holdemRules?: HoldemRules;
-    coincheTarget?: number;
-    dealMode?: 'random' | 'classic';
-  };
+  /** The host's choice for each game (its number of seats), from the next deal, and the other settings. */
+  settings: { [G in CardGameKey]: number } & CardTableSettings;
   seats: CardSeatView[];
-  /** Coinche: the deal's count shown; the next deal when every seated player is ready (or at `at`). */
-  next: { at: number; ready: string[] } | null;
   paid: Record<string, string | null>; // the last round: who got each seat's points (null: a robot)
   turnSince: number;
   late: { seat: string; user: string; secs: number } | null; // a player's turn has lasted 30 s: /kick possible
@@ -77,9 +86,16 @@ export const cardsIntents = {
   'cards:deal': z.object({}),
   'cards:play': z.object({ cards: z.array(z.string().max(4)).min(1).max(4) }),
   'cards:pass': z.object({}),
-  'cards:bots': z.object({ level: z.enum(['facile', 'moyen', 'fort']) }),
-  'cards:deal-mode': z.object({ mode: z.enum(['random', 'classic']) }),
-  'cards:players': z.object({ game: z.enum(CARD_GAME_KEYS), players: z.number().int().min(2).max(8) }),
+  'cards:bots': z.object({ level: z.enum(BOT_LEVELS) }),
+  'cards:deal-mode': z.object({ mode: z.enum(DEAL_MODES) }),
+  'cards:players': z.object({
+    game: z.enum(CARD_GAME_KEYS),
+    players: z
+      .number()
+      .int()
+      .min(Math.min(...SEATS))
+      .max(Math.max(...SEATS)),
+  }),
   'table:join': z.object({}),
   'table:leave': z.object({}),
 } as const;

@@ -1,7 +1,7 @@
 // The Tarot: the deal as a seat sees it, and the intents that play it.
 import type { Tarot } from '@slopesque/engines';
 import { z } from 'zod';
-import type { CardGameEntry } from './table.js';
+import type { CardGameEntry, DealMode } from './table.js';
 
 export type TarotCardView = Tarot.TCard;
 /** The Tarot's deal as a seat sees it (engines' tarotView: the others' hands as backs, the partner once revealed). */
@@ -17,6 +17,10 @@ export const TAROT_GAME = {
 declare module './table.js' {
   interface CardGameViews {
     tarot: TarotDealView;
+  }
+  /** The Tarot's way of dealing (cards:deal-mode), from the next deal. */
+  interface CardTableSettings {
+    dealMode?: DealMode;
   }
   /** The Tarot's options, sent with the table whatever the game (the host's settings show them). */
   interface CardsTableView {
