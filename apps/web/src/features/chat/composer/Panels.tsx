@@ -2,7 +2,7 @@
 // name), or the room's sticker library (a click puts one above the field, its cross removes it from the room).
 import type { StickerView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
-import { Button, Choice, Field, Icon, IconButton, Note } from '../../../design';
+import { Button, Choice, Field, Icon, IconButton, Note, Pressable, TextInput } from '../../../design';
 import { removeSticker } from '../actions';
 import { fmtSize } from '../model';
 import type { Attachments } from './useAttachments';
@@ -61,7 +61,7 @@ function UploadPanel({ files }: { files: Attachments }) {
           }}
         >
           <Field label="Nom de l'emoji (s'écrit :nom: dans un message)">
-            <input
+            <TextInput
               name="emojiName"
               value={naming}
               onChange={e => files.setNaming(e.target.value)}
@@ -127,23 +127,21 @@ function StickerPanel({ onClose, onPick }: { onClose: () => void; onPick: (st: S
       <ul className="sticker-grid">
         {list.map(st => (
           <li key={st.id}>
-            <button
+            <Pressable
               className="sticker-item"
-              type="button"
               title="Choisir (il attend au-dessus du champ)"
               onClick={() => onPick(st)}
             >
               <img src={st.src} width={st.w} height={st.h} alt="Sticker" />
-            </button>
-            <button
+            </Pressable>
+            <Pressable
               className="sticker-del"
-              type="button"
               title="Retirer des stickers du salon"
               aria-label="Retirer"
               onClick={() => void removeSticker(st.id)}
             >
               <Icon name="close" />
-            </button>
+            </Pressable>
           </li>
         ))}
       </ul>

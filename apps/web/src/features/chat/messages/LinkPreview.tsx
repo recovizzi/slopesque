@@ -2,7 +2,7 @@
 // title, description, picture), or a video — its thumbnail and a play button, the player loaded only after a click.
 import type { CSSProperties } from 'react';
 import type { LinkPreview as Preview } from '@slopesque/shared';
-import { cls, Icon } from '../../../design';
+import { cls, Icon, Pressable } from '../../../design';
 import { cssUrl } from '../model';
 
 const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer nofollow' } as const;
@@ -33,8 +33,7 @@ export function LinkPreview({ p, playing, onPlay }: { p: Preview; playing: boole
             referrerPolicy="strict-origin-when-cross-origin"
           />
         ) : (
-          <button
-            type="button"
+          <Pressable
             className="lp-thumb"
             style={{ '--img': cssUrl(p.image ?? '') } as CSSProperties}
             title="Lire la vidéo ici"
@@ -44,7 +43,7 @@ export function LinkPreview({ p, playing, onPlay }: { p: Preview; playing: boole
             <span className="lp-play">
               <Icon name="play" />
             </span>
-          </button>
+          </Pressable>
         )}
       </div>
     );

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
-import { IconButton } from '../../../design';
+import { FileInput, IconButton, TextInput } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { EmojiPicker } from '../emoji/EmojiPicker';
 import { pickerOpening } from '../emoji/picker';
@@ -73,7 +73,7 @@ export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal
       {files.attach && <AttachBar attach={files.attach} sending={files.sending} onDrop={files.dropAttach} />}
       {replyTo && <ReplyBar m={replyTo} members={members} me={me} custom={custom} onCancel={() => setReplyTo(null)} />}
       <form className="chat-form" data-form="chat" onSubmit={e => void send(e)}>
-        <input
+        <TextInput
           ref={inputRef}
           name="text"
           placeholder={
@@ -104,17 +104,7 @@ export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal
           onEmoji={() => setEmoji(plusRef.current)}
         />
       </form>
-      <input
-        ref={fileRef}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={e => {
-          const f = e.target.files?.[0];
-          e.target.value = '';
-          if (f) void files.choose(f);
-        }}
-      />
+      <FileInput ref={fileRef} accept="image/*" onFiles={([f]) => void files.choose(f!)} />
       <SuggestionList list={suggestions} onChoose={typing.complete} />
       {gif && <GifPicker anchor={gif} onPick={chooseGif} onClose={() => setGif(null)} />}
       {emoji && <EmojiPicker anchor={emoji} keepOpen onPick={typing.insert} onClose={() => setEmoji(null)} />}
