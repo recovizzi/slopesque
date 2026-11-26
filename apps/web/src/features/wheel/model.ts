@@ -27,7 +27,7 @@ export const at = (deg: number, r: number): [number, number] => [
 ];
 const P = (deg: number, r: number) => at(deg, r).map(f).join(' ');
 
-export interface Sector {
+interface Sector {
   i: number;
   /** The wedge's path; null: the only proposition with a share, the whole disc. */
   path: string | null;

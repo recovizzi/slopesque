@@ -19,7 +19,7 @@ const PALMARES_TAB: TabItem<LeftTab> = {
   title: 'Palmarès : victoires et taux de victoire, gardés dans le temps',
 };
 
-export interface LeftDrawerProps {
+interface LeftDrawerProps {
   tab: LeftTab;
   onTab: (t: LeftTab) => void;
   onClose: () => void;

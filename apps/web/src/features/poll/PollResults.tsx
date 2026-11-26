@@ -15,7 +15,7 @@ export interface Who {
   name: (id: string) => string;
   color: (id: string) => string;
 }
-export interface PollResultsProps {
+interface PollResultsProps {
   poll: ShownPoll;
   answers: Record<string, PollAnswer>;
   outcome: Outcome;

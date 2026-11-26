@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, 
 import { cls, Pressable } from '../../design';
 import { fanOf, handAngle } from './model';
 
-export interface HandCard {
+interface HandCard {
   id: string;
   /** The card's face (a memoized component: the SVG isn't drawn again for nothing). */
   face: ReactNode;

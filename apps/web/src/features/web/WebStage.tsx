@@ -1,5 +1,6 @@
 // An integration in the game area (openspec: web-integration): Low Tide framed as it is, after a check that its page
 // answers; a page that doesn't answer is replaced by an explanation (« Réessayer », the host's « Revoir l'adresse »).
+import { ACTIVITY_NAMES } from '@slopesque/shared';
 import { useEffect, useState } from 'react';
 import { useStore } from '../../app/store';
 import { Button, Card, IconButton, LinkButton, Note } from '../../design';
@@ -11,18 +12,20 @@ export function WebStage({ onSettings }: { onSettings: () => void }) {
   const url = I.urlOf(room.web),
     host = room.hostId === me,
     hostName = room.members.find(m => m.id === room.hostId)?.name ?? "L'hôte";
-  const [state, setState] = useState<'checking' | 'ok' | 'down'>('checking'),
+  const [probed, setProbed] = useState<{ at: string; ok: boolean }>(),
     [tries, setTries] = useState(0),
     [reload, setReload] = useState(0);
+  // the probe's answer counts for the address and the attempt it was made for; any other: checking
+  const at = `${tries}|${url}`;
   useEffect(() => {
-    setState('checking');
-    void I.probe(url).then(ok => setState(ok ? 'ok' : 'down'));
-  }, [url, tries]);
+    void I.probe(url).then(ok => setProbed({ at, ok }));
+  }, [url, at]);
+  const state = probed?.at !== at ? 'checking' : probed.ok ? 'ok' : 'down';
   const h = new URL(url).host;
   return (
     <div className="web-stage">
       <div className="web-bar">
-        <b>Low Tide</b>
+        <b>{ACTIVITY_NAMES.lowtide}</b>
         <span className="web-host" title={url}>
           {h}
         </span>

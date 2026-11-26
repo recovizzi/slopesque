@@ -8,7 +8,7 @@ import { fmtDuration } from './model';
 
 export type Role = 'host' | 'candidate' | 'spectator';
 
-export interface PollActionsProps {
+interface PollActionsProps {
   pv: PollView;
   role: Role;
   host: MemberView | undefined;

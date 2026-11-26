@@ -2,6 +2,7 @@
 // their cards' count, the kick proposed after 30 s), the plays in the middle and the line under them, the round's
 // results, then my hand and its buttons — or, watching, the way to a seat. The server deals, checks every play,
 // makes the robots play and only ever sends me my own hand.
+import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { memo } from 'react';
 import { Tdc as T } from '@slopesque/engines';
 import { cls } from '../../../design';
@@ -15,7 +16,7 @@ import { TdcPlays, TdcResults } from './TdcPile';
 
 const { ROLES } = T;
 
-export interface TdcTableProps {
+interface TdcTableProps {
   t: T.Tdc;
   /** My seat ('' : watching). */
   me: string;
@@ -43,7 +44,7 @@ export function TdcTable({ t, me, host, who, paid, late, seats, act }: TdcTableP
   );
   return (
     <div className={cls('cards-game', myTurn && 'my-turn')}>
-      <TableHead title="Trou du cul" info={info} start={t.startedAt} onRules={act.rules} />
+      <TableHead title={CARD_GAME_NAMES.tdc} info={info} start={t.startedAt} onRules={act.rules} />
       <div className="cg-table">
         <Seats n={others.length}>
           {others.map(id => (

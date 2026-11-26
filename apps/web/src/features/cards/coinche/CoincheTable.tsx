@@ -3,6 +3,7 @@
 // edge, the middle and the line under it, my pile of won tricks, the last trick while its winner's pile is hovered;
 // then my side — or, watching, the way to a seat; the deal's count in the foreground. The server deals, checks every
 // card, makes the robots play and only ever sends me my own hand.
+import { CARD_GAME_NAMES } from '@slopesque/shared';
 import type { CSSProperties } from 'react';
 import { Coinche as CO } from '@slopesque/engines';
 import { cls } from '../../../design';
@@ -18,7 +19,7 @@ import { DOING, lastBy, myPileTitle, myTeam, pileText, teamNames, type NextDeal 
 type G = CO.Coinche;
 type Name = (seat: string) => string;
 
-export interface CoincheTableProps {
+interface CoincheTableProps {
   g: G;
   /** My seat ('' : watching). */
   me: string;
@@ -42,7 +43,12 @@ export function CoincheTable({ g, me, host, who, late, showLast, wonView, count,
     myTurn = g.turn === me;
   return (
     <div className={cls('cards-game coinche', myTurn && g.phase !== 'done' && 'my-turn')}>
-      <TableHead title="Coinche" info={<Info g={g} me={me} name={name} />} start={g.startedAt} onRules={act.rules} />
+      <TableHead
+        title={CARD_GAME_NAMES.coinche}
+        info={<Info g={g} me={me} name={name} />}
+        start={g.startedAt}
+        onRules={act.rules}
+      />
       <div className="cg-table">
         <CoincheSeats g={g} me={me} who={who} late={late} wonView={wonView} onKick={act.kick} />
         <Board g={g} me={me} teamName={tn} />

@@ -27,7 +27,7 @@ import {
 
 type G = H.Holdem;
 
-export interface HoldemMeProps {
+interface HoldemMeProps {
   g: G;
   me: string;
   p: Seated;

@@ -1,0 +1,95 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { RETENTION, type ChatPage, type MessageView } from '@slopesque/shared';
+import { loadChat, mergeChat, saveChat } from './chat-cache';
+
+const NOW = Date.now();
+const msg = (id: number, at = NOW): MessageView => ({
+  id,
+  from: 'a',
+  kind: 'text',
+  text: `m${id}`,
+  at,
+  reply: null,
+  reactions: {},
+});
+const page = (ids: number[], extra: Partial<ChatPage> = {}): ChatPage => ({
+  messages: ids.map(i => msg(i)),
+  hasMore: false,
+  start: 'begin',
+  ...extra,
+});
+const ids = (p: ChatPage) => p.messages.map(m => m.id);
+
+describe('mergeChat', () => {
+  test('no page kept: the server page is taken as it is', () => {
+    expect(mergeChat(null, page([5, 6], { hasMore: true, start: null }))).toEqual(
+      page([5, 6], { hasMore: true, start: null }),
+    );
+  });
+  test('`since`: what follows it replaces the end, the older ones and their flags are kept', () => {
+    const had = page([1, 2, 3], { hasMore: true, start: null });
+    const m = mergeChat(had, page([3, 4], { since: 2 }));
+    expect(ids(m)).toEqual([1, 2, 3, 4]);
+    expect(m.hasMore).toBe(true);
+    expect(m.start).toBeNull();
+  });
+  test('an overlapping page refreshes the last messages and keeps the older ones', () => {
+    const m = mergeChat(page([1, 2, 3, 4], { hasMore: true, start: null }), page([3, 4, 5]));
+    expect(ids(m)).toEqual([1, 2, 3, 4, 5]);
+    expect(m.hasMore).toBe(true);
+  });
+  test('a page after a gap replaces everything', () => {
+    const m = mergeChat(page([1, 2]), page([10, 11], { hasMore: true, start: null }));
+    expect(ids(m)).toEqual([10, 11]);
+    expect(m.hasMore).toBe(true);
+    expect(m.start).toBeNull();
+  });
+});
+
+describe('loadChat / saveChat', () => {
+  const store = new Map<string, string>();
+  beforeEach(() => {
+    store.clear();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  test('nothing kept: null', () => {
+    expect(loadChat('s', 'r', 'me')).toBeNull();
+  });
+  test('what is saved is loaded again, per server, room and player', () => {
+    saveChat('s', 'r', 'me', page([1, 2]));
+    expect(ids(loadChat('s', 'r', 'me')!)).toEqual([1, 2]);
+    expect(loadChat('s', 'r', 'you')).toBeNull();
+    expect(loadChat('s', 'other', 'me')).toBeNull();
+  });
+  test('only the 300 last are kept, and the page then says there is more before', () => {
+    saveChat('s', 'r', 'me', page(Array.from({ length: 350 }, (_, i) => i + 1)));
+    const c = loadChat('s', 'r', 'me')!;
+    expect(c.messages).toHaveLength(300);
+    expect(c.messages[0]!.id).toBe(51);
+    expect(c.hasMore).toBe(true);
+    expect(c.start).toBeNull();
+  });
+  test('the messages the server deleted (past the retention) are left out', () => {
+    const old = msg(1, Date.now() - RETENTION.messages - 1000);
+    saveChat('s', 'r', 'me', { messages: [old, msg(2)], hasMore: false, start: 'begin' });
+    expect(ids(loadChat('s', 'r', 'me')!)).toEqual([2]);
+    saveChat('s', 'r', 'me', { messages: [old], hasMore: false, start: 'begin' });
+    expect(loadChat('s', 'r', 'me')).toBeNull();
+  });
+  test('a broken entry is null, a refused write is silent', () => {
+    store.set('slp-chat:s|r|me', '{nope');
+    expect(loadChat('s', 'r', 'me')).toBeNull();
+    vi.stubGlobal('localStorage', {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('full');
+      },
+    });
+    expect(() => saveChat('s', 'r', 'me', page([1]))).not.toThrow();
+  });
+});

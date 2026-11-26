@@ -1,6 +1,7 @@
 // The card table's pure logic, shared by every card game (no DOM): the suits, who plays a seat, the seats a watcher
 // may take, the pills' columns, my hand's fan, the clock. The components (PlayingCard, SeatPill, Hand, TableHead…) draw from it.
 import { hueColor } from '@slopesque/engines';
+import { CARD_GAME_NAMES } from '@slopesque/shared';
 import type { CardGameKey, CardSeatView, CardsView, Intent, IntentName, MemberView } from '@slopesque/shared';
 
 export type Suit = 'S' | 'H' | 'D' | 'C';
@@ -118,7 +119,7 @@ export const joinLabel = (s: JoinSeats) =>
 /** How many pills per row: all on one row up to 4, else two rows. */
 export const seatCols = (n: number) => (n <= 4 ? Math.max(1, n) : Math.ceil(n / 2));
 
-export interface Fan {
+interface Fan {
   r: number;
   step: number;
 }
@@ -147,8 +148,8 @@ export const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : 
 
 /** Before the first deal: the game and its number of seats, from the host's settings. */
 export function preDealTitle(game: CardGameKey, settings: CardsView['settings']) {
-  if (game === 'tarot') return `Tarot à ${settings.tarot}`;
-  if (game === 'holdem') return `Texas Hold'em à ${settings.holdem ?? 2}`;
-  if (game === 'coinche') return 'Coinche, 2 contre 2';
-  return `Trou du cul à ${settings.tdc}`;
+  if (game === 'tarot') return `${CARD_GAME_NAMES.tarot} à ${settings.tarot}`;
+  if (game === 'holdem') return `${CARD_GAME_NAMES.holdem} à ${settings.holdem ?? 2}`;
+  if (game === 'coinche') return `${CARD_GAME_NAMES.coinche}, 2 contre 2`;
+  return `${CARD_GAME_NAMES.tdc} à ${settings.tdc}`;
 }

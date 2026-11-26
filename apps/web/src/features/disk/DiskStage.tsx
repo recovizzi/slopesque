@@ -30,10 +30,14 @@ export function DiskStage() {
     }
   });
   useEffect(() => onGuesses(), [d.guesses]);
-  useEffect(() => {
+  // a new phase or round: my pick and the note start afresh (derived during the render, not by an effect)
+  const roundKey = `${d.phase}|${d.round}`,
+    [seenRound, setSeenRound] = useState(roundKey);
+  if (seenRound !== roundKey) {
+    setSeenRound(roundKey);
     setPick(null);
     setNote('');
-  }, [d.phase, d.round]);
+  }
 
   // the answer time, from the server's deadline (my clock corrected)
   const now = useNow(200, d.phase === 'guessing');

@@ -4,7 +4,7 @@
 import type { MemberView, MessageView } from '@slopesque/shared';
 
 /** Under this distance (px) from an end of the list: at its bottom, or at its top. */
-export const EDGE = 40;
+const EDGE = 40;
 interface Scroll {
   scrollHeight: number;
   scrollTop: number;
@@ -19,7 +19,7 @@ export const inScope = (m: MessageView, scope: string | null | undefined) => !m.
 export const freshCount = (list: MessageView[], seen: number, scope: string | null | undefined) =>
   list.filter(m => m.id > seen && inScope(m, scope)).length;
 
-export type LineKind = 'vote' | 'poll' | 'credit' | 'system' | 'message';
+type LineKind = 'vote' | 'poll' | 'credit' | 'system' | 'message';
 /** What a line of the chat is: a vote, a poll continued here, a change of social credit, a line of the room, or a
  *  player's message. */
 export function lineKind(m: MessageView): LineKind {

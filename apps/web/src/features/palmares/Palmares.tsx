@@ -6,7 +6,7 @@ import { hueColor } from '@slopesque/engines';
 import { cardGameOf, type PalmaresEvent } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { cls, Dot, Field, Note, Select } from '../../design';
+import { cls, Dot, Field, Note, Select, useNow } from '../../design';
 import * as S from './model';
 
 export function Palmares() {
@@ -27,7 +27,7 @@ export function Palmares() {
   }, [tick]);
 
   const f = filter,
-    now = Date.now(),
+    now = useNow(30_000),
     present = new Set(room.members.map(m => m.id));
   const stats: S.StatEvent[] = events.map(e => ({ ...e, color: hueColor(e.hue) }));
   const { sort, ranked, unranked } = S.ranked(S.rows(stats, f, now), f);

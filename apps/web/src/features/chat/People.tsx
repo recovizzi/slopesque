@@ -1,9 +1,8 @@
 // The players (the left drawer of the activities without points and of the Chat activity), the host first: their
 // photo, presence, social credit (in the Chat activity) and role; the host can hand over the role.
-import { useEffect, useState } from 'react';
 import type { MemberView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
-import { Avatar, cls, Icon, IconButton, Note } from '../../design';
+import { Avatar, cls, Icon, IconButton, Note, useNow } from '../../design';
 import { CreditBadge } from '../credit/Credit';
 
 export function People({ onGiveHost }: { onGiveHost: (m: MemberView) => void }) {
@@ -65,14 +64,9 @@ export function People({ onGiveHost }: { onGiveHost: (m: MemberView) => void }) 
 
 /** Away (the window or the extension closed): a moon, with the minutes; 5 min or more, the moon and its z. */
 export function PresenceIcon({ m, host }: { m: MemberView; host: boolean }) {
-  const [, tick] = useState(0);
-  useEffect(() => {
-    if (m.presence === 'here') return;
-    const t = setInterval(() => tick(n => n + 1), 30_000);
-    return () => clearInterval(t);
-  }, [m.presence]);
+  const now = useNow(30_000, m.presence !== 'here');
   if (m.presence === 'here' || m.awaySince === null) return null;
-  const mins = Math.max(1, Math.floor((Date.now() - m.awaySince) / 60_000)),
+  const mins = Math.max(1, Math.floor((now - m.awaySince) / 60_000)),
     gone = mins >= 5;
   return (
     <>

@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { cls } from '../../design';
 import { isRed, SUIT_EMOJI, type Suit } from './model';
 
-export interface PlayingCardProps {
+interface PlayingCardProps {
   /** What the corners say: « 7 », « D », « 10 »… */
   value: string;
   suit: Suit;

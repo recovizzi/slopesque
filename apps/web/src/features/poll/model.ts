@@ -96,7 +96,7 @@ export const dotRadius = (n: number) => (n === 2 ? 6 : 4.5);
 export const short = (s: string, n = 16) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 export const propositionName = (choices: string[], i: number) => choices[i] || `Proposition ${i + 1}`;
 
-export interface Label {
+interface Label {
   x: number;
   y: number;
   anchor: 'start' | 'middle' | 'end';

@@ -14,7 +14,7 @@ function Clock({ start }: { start: number }) {
   );
 }
 
-export interface TableHeadProps {
+interface TableHeadProps {
   title: string;
   info: ReactNode;
   /** The game's start (the clock). */

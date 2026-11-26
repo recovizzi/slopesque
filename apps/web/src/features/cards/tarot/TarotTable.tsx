@@ -2,6 +2,7 @@
 // the partner, whose turn), the other players around, the middle (chien, trick, count) and the line under it, my pile
 // of won tricks and a player's tricks while hovered, then my side. The server deals, checks every card, makes the
 // robots play and only ever sends me my own hand.
+import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Tarot as TA } from '@slopesque/engines';
 import { cls } from '../../../design';
 import type { TableActions, WhoOf } from '../model';
@@ -13,7 +14,7 @@ import { TarotPile } from './TarotPile';
 import { TarotSeats } from './TarotSeats';
 import { MyPile, TricksView } from './TarotTricks';
 
-export interface TarotTableProps {
+interface TarotTableProps {
   t: TA.Tarot;
   /** My seat ('' : watching). */
   me: string;
@@ -68,7 +69,12 @@ export function TarotTable({ t, me, host, who, showLast, wonView, showTricks, ac
         (active || (myTurn && (t.phase === 'bid' || t.phase === 'call'))) && 'my-turn',
       )}
     >
-      <TableHead title={`Tarot à ${t.seats.length}`} info={info} start={t.startedAt} onRules={act.rules} />
+      <TableHead
+        title={`${CARD_GAME_NAMES.tarot} à ${t.seats.length}`}
+        info={info}
+        start={t.startedAt}
+        onRules={act.rules}
+      />
       <div className="cg-table">
         <TarotSeats t={t} me={me} who={who} wonView={wonView} showTricks={showTricks} />
         <div className="cg-pile" data-pile="">

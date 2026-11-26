@@ -6,7 +6,7 @@
 // See openspec/changes/define-game-concept/specs/web-integration/spec.md.
 // `chrome` (@types/chrome) is only defined in the extension: every use checks it first.
 
-export interface Integration {
+interface Integration {
   name: string;
   url: string;
   help: string;
@@ -18,12 +18,11 @@ export const INTEGRATIONS = {
     help: 'Le jeu web Low Tide (golf sur les estrans, un parcours par jour), affiché dans la zone de jeu. Pas de points.',
   },
 } satisfies Record<string, Integration>;
-export type IntegrationId = keyof typeof INTEGRATIONS;
 
 /** The room's address of Low Tide: the one checked by the host, or its own. */
 export const urlOf = (web: Record<string, string>) => web.lowtide ?? INTEGRATIONS.lowtide.url;
 
-export type Verdict =
+type Verdict =
   | { ok: true; url: string; name: string }
   | { ok: false; reason: 'url' | 'permission' | 'offline' | 'name'; found?: string; detail?: string };
 

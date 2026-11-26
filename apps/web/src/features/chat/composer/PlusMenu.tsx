@@ -3,7 +3,7 @@
 import type { Ref } from 'react';
 import { IconButton, Menu, MenuItem, Popover } from '../../../design';
 
-export interface PlusMenuProps {
+interface PlusMenuProps {
   open: boolean;
   onOpen: (open: boolean) => void;
   /** The « + » itself: where the GIF and emoji windows open. */

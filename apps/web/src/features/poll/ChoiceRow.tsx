@@ -27,7 +27,7 @@ export interface MediaTarget {
   input: HTMLInputElement;
 }
 
-export interface ChoiceRowProps {
+interface ChoiceRowProps {
   i: number;
   kind: PollKind;
   text: string;

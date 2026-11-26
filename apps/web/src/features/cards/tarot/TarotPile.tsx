@@ -9,7 +9,7 @@ import { TarotCard } from './TarotCard';
 
 type Tarot = TA.Tarot;
 
-export interface TarotPileProps {
+interface TarotPileProps {
   t: Tarot;
   host: boolean;
   who: WhoOf;

@@ -4,7 +4,7 @@
 import { C } from './palette';
 import { make, rand, svg, type FxLayer } from './layer';
 
-export type Spot = ReturnType<FxLayer['spot']>;
+type Spot = ReturnType<FxLayer['spot']>;
 export const play = (el: Element, frames: Keyframe[], o: KeyframeAnimationOptions) =>
   el.animate(frames, { fill: 'forwards', ...o }).finished.catch(() => undefined);
 export const glyph = (box: HTMLElement, text: string, size: number, cls = '') => {

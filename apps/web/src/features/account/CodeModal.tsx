@@ -11,7 +11,7 @@ import { ChooseStep, ConfirmStep, EditStep } from './CodeSteps';
 
 export type { CodeMode } from './model';
 
-export interface CodeModalProps {
+interface CodeModalProps {
   first: boolean;
   start: CodeMode | null;
   onClose: () => void;

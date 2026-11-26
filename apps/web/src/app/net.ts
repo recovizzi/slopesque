@@ -149,7 +149,7 @@ export async function checkCode(
   }
 }
 
-export type Usage = 'chat' | 'sticker' | 'emoji' | 'photo' | 'poll' | 'trump';
+type Usage = 'chat' | 'sticker' | 'emoji' | 'photo' | 'poll' | 'trump';
 /** Sends a picture: a ticket over the WebSocket, then the file as the body of POST /api/media (the server converts it
  *  for its usage and keeps one copy per file). */
 export async function upload(usage: Usage, file: Blob): Promise<UploadResult> {

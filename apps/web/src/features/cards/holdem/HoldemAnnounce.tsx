@@ -38,7 +38,7 @@ export const AllinAnnounce = ({ name, amount }: { name: string; amount: number }
   </div>
 );
 
-export interface HandAnnounceProps {
+interface HandAnnounceProps {
   g: H.Holdem;
   award: H.Award;
   name: (seat: string) => string;

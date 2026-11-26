@@ -1,6 +1,11 @@
 // The chat's commands with their arguments (openspec: chat-activity, Commandes) : `/activity cartes tarot`,
 // `/credit-social Léa +100`; what can follow what is typed, shown above the chat as for the emoji codes.
-import { ACTIVITY_NAMES as ACT, CARD_GAME_NAMES as GAME, DISK_MODE_NAMES as MODE } from '@slopesque/shared';
+import {
+  ACTIVITY_NAMES as ACT,
+  CARD_PLAYERS,
+  CARD_GAME_NAMES as GAME,
+  DISK_MODE_NAMES as MODE,
+} from '@slopesque/shared';
 import type { ActivityChoice, MemberView } from '@slopesque/shared';
 import type { Suggestion } from './emoji';
 
@@ -159,7 +164,10 @@ export function argSuggestions(draft: string, members: MemberView[], me: string)
       const name = a.names.find(x => starts(n, x))!,
         r = rest(n, name);
       const f = a.formats.find(x => x.code === 'tarot' && x.names.some(y => starts(r, y) && (r !== y || done)));
-      if (f) return ['4', '5'].map(k => item(`${a.code} tarot ${k}`, `Tarot à ${k}`, `/activity ${a.code} tarot ${k}`));
+      if (f)
+        return CARD_PLAYERS.tarot.map(k =>
+          item(`${a.code} tarot ${k}`, `${GAME.tarot} à ${k}`, `/activity ${a.code} tarot ${k}`),
+        );
       return a.formats
         .filter(x => !r || x.names.some(y => y.startsWith(r)))
         .map(x =>
@@ -234,7 +242,7 @@ export function isComplete(draft: string, members: MemberView[], me: string) {
 }
 
 // /effet (openspec: chat-activity, Effets visuels): the effect, its aliases, whether it aims at a player
-export const EFFECT_LIST = [
+const EFFECT_LIST = [
   { code: 'firework', names: ['firework', 'fireworks', 'feu', 'feux', 'artifice'], label: "feu d'artifice", aim: 'no' },
   {
     code: 'confetti',
@@ -252,7 +260,7 @@ export const EFFECT_LIST = [
     aim: 'no',
   },
 ] as const;
-export type EffectCode = (typeof EFFECT_LIST)[number]['code'];
+type EffectCode = (typeof EFFECT_LIST)[number]['code'];
 const isEffet = (cmd: string) => cmd === 'effet' || cmd === 'effect' || cmd === 'effets';
 
 /** `/effet tomato Léa`: the effect and the player aimed at (or what is wrong). */

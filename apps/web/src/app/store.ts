@@ -13,7 +13,7 @@ import type {
 } from '@slopesque/shared';
 import { saveDevice, type Device } from '../lib/device';
 
-export type Conn = 'idle' | 'connecting' | 'ok' | 'reconnecting' | 'offline';
+type Conn = 'idle' | 'connecting' | 'ok' | 'reconnecting' | 'offline';
 /** Why the room isn't shown: loading, no room chosen, pending (an admin must create it), unknown key, server down. */
 export type RoomStatus = 'none' | 'loading' | 'ok' | 'pending' | 'unknown' | 'offline';
 

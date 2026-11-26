@@ -20,8 +20,8 @@ export interface GifSource {
 export type GifTab = 'trending' | 'recent' | 'favorites';
 
 export const SEARCH_DELAY = 400; // ms without typing before a search is sent
-export const MIN_QUERY = 2;
-export const MAX_RECENT = 50;
+const MIN_QUERY = 2;
+const MAX_RECENT = 50;
 export const LOAD_AHEAD = 300; // px from the bottom of the list: the next page is asked for
 
 /** Recent GIFs: the one sent goes first, once, MAX_RECENT at most. */

@@ -16,7 +16,7 @@ import type { Attachments } from './useAttachments';
 import { useDraft } from './useDraft';
 import { useSend, type ChatModal } from './useSend';
 
-export interface ComposerProps {
+interface ComposerProps {
   inputRef: RefObject<HTMLInputElement | null>;
   files: Attachments;
   replyTo: MessageView | null;

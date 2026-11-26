@@ -8,7 +8,7 @@ import { request, upload } from '../../../app/net';
 import { useStore } from '../../../app/store';
 import { NAME, suggestName, type CustomEmoji } from '../../../lib/emoji';
 
-export interface Picked {
+interface Picked {
   file: File;
   url: string;
   w: number;

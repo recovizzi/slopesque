@@ -6,7 +6,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Floating } from '../../../design';
 import { claimPicker, loadPicker, releasePicker, type PickerOpening } from './picker';
 
-export interface EmojiPickerProps {
+interface EmojiPickerProps {
   anchor: Element;
   onPick: (emoji: string) => void;
   onClose: () => void;

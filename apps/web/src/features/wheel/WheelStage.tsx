@@ -1,6 +1,7 @@
 // The Roulette on the stage (openspec: roulette-activity): the host builds a wheel of propositions, each with an
 // optional weight; everyone watches it being built. On the draw, the server draws an angle and the needle stops on
 // it: the sector under the needle wins. The panel shows and sends intents.
+import { ACTIVITY_NAMES } from '@slopesque/shared';
 import { useEffect, useState } from 'react';
 import { Wheel as Rules } from '@slopesque/engines';
 import { request } from '../../app/net';
@@ -84,7 +85,7 @@ export function WheelStage() {
     <div className="stage-grid">
       <div className="stage-head">
         <div>
-          <h1 className="topic">Roulette</h1>
+          <h1 className="topic">{ACTIVITY_NAMES.wheel}</h1>
           <p className="sub">{`Tirage ${wv.round} · hôte ${host?.name ?? '—'}`}</p>
         </div>
       </div>

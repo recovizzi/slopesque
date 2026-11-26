@@ -1,4 +1,5 @@
 // The rules of the Tarot, with the cards drawn (the trumps with the room's pictures).
+import { CARD_GAME_NAMES } from '@slopesque/shared';
 import type { ReactNode } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
 import { Modal, Note } from '../../../design';
@@ -26,7 +27,7 @@ const Line = ({ what, why, much }: { what: ReactNode; why?: string; much: string
 
 export function TarotRules({ onClose }: { onClose: () => void }) {
   return (
-    <Modal title="Tarot — les règles" className="rules" closeButton onClose={onClose}>
+    <Modal title={`${CARD_GAME_NAMES.tarot} — les règles`} className="rules" closeButton onClose={onClose}>
       <section>
         <h3>But</h3>
         <p>

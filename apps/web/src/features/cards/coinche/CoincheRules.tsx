@@ -1,4 +1,5 @@
 // The rules of the Coinche, with the cards drawn (each card's points under each kind of contract).
+import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Coinche as CO } from '@slopesque/engines';
 import { Modal, Note } from '../../../design';
 import { RuleCards } from '../PlayingCard';
@@ -42,7 +43,7 @@ const TRUMP_ORDER = [11, 9, 14, 10, 13, 12, 8, 7],
 
 export function CoincheRules({ onClose }: { onClose: () => void }) {
   return (
-    <Modal title="Coinche — les règles" className="rules" closeButton onClose={onClose}>
+    <Modal title={`${CARD_GAME_NAMES.coinche} — les règles`} className="rules" closeButton onClose={onClose}>
       <section>
         <h3>But</h3>
         <p>

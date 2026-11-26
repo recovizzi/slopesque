@@ -5,7 +5,7 @@ import { useStore } from '../../app/store';
 import { Button, Field, TextInput } from '../../design';
 import { DEFAULT_SERVER } from '../../lib/device';
 
-export async function ping(server: string) {
+async function ping(server: string) {
   try {
     const r = await fetch(`${server.replace(/\/+$/, '')}/api/health`, { signal: AbortSignal.timeout(4000) });
     return r.ok ? 'ok' : 'down';

@@ -3,6 +3,7 @@
 // line under it when the cards run out, my bet on the felt, then my side — or, watching, the way to a seat. The
 // flights (cards from the deck, chips to the felt, to the pot, to the winners) are holdem-anim.tsx; the server deals,
 // checks every move, makes the robots play and only ever sends me my own cards.
+import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { useMemo } from 'react';
 import { Holdem as H } from '@slopesque/engines';
 import { cls } from '../../../design';
@@ -16,7 +17,7 @@ import { blinds, lastAct, leaders, pileText } from './model';
 
 type G = H.Holdem;
 
-export interface HoldemTableProps {
+interface HoldemTableProps {
   g: G;
   /** My seat ('' : watching). */
   me: string;
@@ -44,7 +45,7 @@ export function HoldemTable({ g, me, host, who, late, seats, fresh, pay, act }: 
   return (
     <div className={cls('cards-game holdem', g.turn === me && 'my-turn')}>
       <TableHead
-        title="Texas Hold'em"
+        title={CARD_GAME_NAMES.holdem}
         info={<Info g={g} me={me} name={name} />}
         start={g.startedAt}
         onRules={act.rules}
