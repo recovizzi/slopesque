@@ -1,21 +1,23 @@
-// The rooms being played (openspec: realtime-sync, game-session): joining and leaving, the full state, switching
-// activity (each activity says what the switch cancels or continues), the host, the social credit, the rankings reset,
-// the console's notices. The rooms in memory are the RoomRegistry's; the activities, ACTIVITIES' (activities/).
+// The rooms being played (openspec: realtime-sync, game-session): joining and leaving, the full state, choosing the
+// activity (the switch is the ActivitySwitch's), the host, the social credit, the rankings reset, the console's
+// notices. The rooms in memory are the RoomRegistry's; the activities, found by Nest's discovery (Activities): the hub
+// names none.
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { and, eq, sql } from 'drizzle-orm';
 import type { Socket } from 'socket.io';
 import type postgres from 'postgres';
 import { creditWord, defaultHue, tierOf } from '@slopesque/engines';
-import { PRESENCE, READY_ACTIVITIES, READY_CARD_GAMES, SCORE_NAMES, scoreKey, type ActivityChoice, type RoomState }
-  from '@slopesque/shared';
+import { PRESENCE, SCORE_NAMES, scoreKey, type ActivityChoice, type RoomState } from '@slopesque/shared';
 import type { Account } from '../accounts/accounts.service.js';
 import { ChatService } from '../chat/chat.service.js';
 import { RoomLibrary } from '../chat/library.service.js';
 import { DB, SQL, type Db } from '../db/db.module.js';
 import { messages, roomMembers, rooms } from '../db/schema.js';
 import { UserError } from '../errors.js';
-import { ACTIVITIES, type Activity } from './activity.js';
+import { Activities } from './activities.service.js';
+import type { Activity } from './activity.js';
+import { ActivitySwitch } from './activity-switch.service.js';
 import { RoomRegistry } from './room-registry.js';
 import type { RoomRt, RoomSlots, SocketData } from './room-rt.js';
 import { ADMIN_CHANNEL, RoomsService, type AdminNotice, type Room } from './rooms.service.js';
@@ -25,18 +27,20 @@ import { Votes } from './votes.service.js';
 export class RoomHub implements OnModuleInit {
   private readonly log = new Logger('Salons');
 
-  constructor(@Inject(DB) private readonly db: Db, @Inject(SQL) private readonly sql: postgres.Sql, private readonly store: RoomsService,
-    private readonly chat: ChatService, private readonly library: RoomLibrary, private readonly rooms: RoomRegistry,
-    private readonly votes: Votes, @Inject(ACTIVITIES) private readonly activities: Activity[]) {}
+  constructor(@Inject(DB) private readonly db: Db, @Inject(SQL) private readonly sql: postgres.Sql,
+    private readonly store: RoomsService, private readonly chat: ChatService, private readonly library: RoomLibrary,
+    private readonly rooms: RoomRegistry, private readonly votes: Votes, private readonly activities: Activities,
+    private readonly switcher: ActivitySwitch) {}
 
   async onModuleInit() {
-    this.rooms.useSwitch((rt, choice) => this.setActivity(rt, choice));
     this.votes.on('host', async (rt, v) => {
       if (!v.target) return;
       await this.rooms.setHost(rt, v.target);
       await this.rooms.say(rt, `${await this.rooms.nameOf(rt, v.target)} devient l'hôte (vote accepté).`, true);
     });
-    this.votes.on('activity', async (rt, v) => { if (v.choice) await this.setActivity(rt, v.choice as ActivityChoice); });
+    this.votes.on('activity', async (rt, v) => {
+      if (v.choice) await this.switcher.to(rt, v.choice as ActivityChoice);
+    });
     await this.votes.cancelOpen();
     await this.sql.listen(ADMIN_CHANNEL, payload => {
       try { this.onAdmin(JSON.parse(payload) as AdminNotice); } catch { /* malformed */ }
@@ -47,9 +51,10 @@ export class RoomHub implements OnModuleInit {
    *  that was running when the server stopped is cancelled, and it is said (in the chat, and in a window). */
   private async load(room: Room): Promise<RoomRt> {
     const rt: RoomRt = { room, seq: 0, members: new Map(), vote: null, notice: null, slots: {} as RoomSlots };
-    for (const a of this.activities) a.init?.(rt);
+    const activities = this.activities.all();
+    for (const a of activities) a.init?.(rt);
     const lost: string[] = [], forget: Activity[] = [];
-    for (const a of this.activities) { const l = await a.restore?.(rt); if (l) { lost.push(l); forget.push(a); } }
+    for (const a of activities) { const l = await a.restore?.(rt); if (l) { lost.push(l); forget.push(a); } }
     for (const a of forget) await a.forget?.(rt);
     if (Object.keys(rt.room.rules.live ?? {}).length) await this.rooms.saveRules(rt, 'live', {});   // nothing runs any more
     if (lost.length) {
@@ -113,7 +118,7 @@ export class RoomHub implements OnModuleInit {
       const mine = and(eq(roomMembers.roomId, rt.room.id), eq(roomMembers.accountId, me));
       void this.db.update(roomMembers).set({ lastSeenAt: new Date(since) }).where(mine);
       void this.rooms.emitMember(rt, me);
-      for (const a of this.activities) void a.left?.(rt, me);
+      for (const a of this.activities.all()) void a.left?.(rt, me);
     }, PRESENCE.graceMs);
     m.grace.unref?.();
   }
@@ -126,7 +131,7 @@ export class RoomHub implements OnModuleInit {
       chat: after ? await this.chat.since(r.id, r.createdAt, after) : await this.chat.page(r.id, r.createdAt), serverTime: Date.now(),
       stickers: await this.library.stickers(rt), emoji: await this.library.emoji(rt),
       activity: this.rooms.activity(rt), scope: this.rooms.scope(rt),
-      notice: this.notice(rt), ...Object.assign({}, ...this.activities.map(a => a.view(rt, me))) } as RoomState;
+      notice: this.notice(rt), ...Object.assign({}, ...this.activities.all().map(a => a.view(rt, me))) } as RoomState;
   }
 
   /** A game lost by a restart, said to whoever comes within 30 min. */
@@ -134,27 +139,10 @@ export class RoomHub implements OnModuleInit {
     return rt.notice && Date.now() - rt.notice.at < 30 * 60_000 ? { id: rt.notice.id, title: rt.notice.title, text: rt.notice.text } : null;
   }
 
-  /** The activity played now (none for the chat). */
-  private current(rt: RoomRt) { return this.activities.find(a => a.key === this.rooms.activity(rt).activity); }
+  /** The activity played now. */
+  private current(rt: RoomRt) { return this.activities.of(this.rooms.activity(rt).activity); }
 
   // ---------------------------------------------------------------- activity, host, social credit, rankings
-  /** The activity changes: each activity cancels its round (said in the chat) or carries it on elsewhere — the one
-   *  chosen keeps its own (a round that just started switches to its activity); then a new session. */
-  private async setActivity(rt: RoomRt, choice: ActivityChoice) {
-    const before = this.rooms.activity(rt);
-    if (before.activity !== choice.activity || (choice.activity === 'cards' && (before.cardGame ?? 'tdc') !== (choice.cardGame ?? 'tdc'))) {
-      const lost: string[] = [];
-      for (const a of this.activities) { const l = await a.cancel?.(rt, choice); if (l) lost.push(l); }
-      const said = `Changement d'activité : ${lost.join(' et ')} en cours ${lost.length > 1 ? 'sont annulés' : 'est annulé(e)'}.`;
-      if (lost.length) await this.rooms.say(rt, said, true);
-    }
-    for (const a of this.activities) await a.choose?.(rt, choice);
-    const scope = ((rt.room.rules.scope as number | undefined) ?? 0) + 1;   // a new session
-    rt.room = { ...rt.room, rules: { ...rt.room.rules, activity: choice, scope } };
-    await this.db.update(rooms).set({ rules: rt.room.rules }).where(eq(rooms.id, rt.room.id));
-    this.rooms.emit(rt, { type: 'activity', activity: choice, scope: this.rooms.scope(rt) });
-    for (const a of this.activities) await a.chosen?.(rt, choice);
-  }
 
   async giveHost(rt: RoomRt, me: string, to: string) {
     if (rt.room.hostId !== me) throw new UserError('Seul l\'hôte peut donner son rôle.');
@@ -179,15 +167,13 @@ export class RoomHub implements OnModuleInit {
     return 'vote';
   }
 
-  /** /activity: the host changes it at once; another player proposes it to a vote. */
-  async chooseActivity(rt: RoomRt, me: Account, choice: ActivityChoice, label: string): Promise<'applied' | 'vote'> {
-    const ready = READY_ACTIVITIES.includes(choice.activity)
-      && (choice.activity !== 'cards' || READY_CARD_GAMES.includes(choice.cardGame ?? 'tdc'));
-    if (!ready) {
-      throw new UserError('Cette activité arrive bientôt.');
-    }
+  /** /activity: the host changes it at once; another player proposes it to a vote. Said with its name and format
+   *  (« Tarot à 5 »), as its activity says it. */
+  async chooseActivity(rt: RoomRt, me: Account, choice: ActivityChoice): Promise<'applied' | 'vote'> {
+    if (!this.activities.ready(choice)) throw new UserError('Cette activité arrive bientôt.');
+    const label = this.activities.label(choice);
     if (rt.room.hostId === me.id) {
-      await this.setActivity(rt, choice);
+      await this.switcher.to(rt, choice);
       await this.rooms.say(rt, `${me.name} passe à ${label}.`, true);
       return 'applied';
     }

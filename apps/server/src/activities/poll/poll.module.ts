@@ -6,5 +6,5 @@ import { ChatPolls } from './chat-poll.service.js';
 import { PollGateway } from './poll.gateway.js';
 import { PollActivity } from './poll.service.js';
 
-@Module({ imports: [CoreModule, RealtimeModule, ChatModule], providers: [PollActivity, ChatPolls, PollGateway], exports: [PollActivity] })
+@Module({ imports: [CoreModule, RealtimeModule, ChatModule], providers: [PollActivity, ChatPolls, PollGateway] })
 export class PollModule {}

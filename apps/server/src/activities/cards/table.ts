@@ -1,8 +1,10 @@
 // The card table shared by the card games (openspec: define-game-concept, Cartes): its seats (players and robots),
 // who got each seat's points, the clock of the turn, the robots' timers, the host's settings, the trumps' pictures.
-// Each game (cards/<game>) keeps its round in its own slot and joins the table as a CardGame.
+// Each game (cards/<game>) keeps its round in its own slot and joins the table as a CardGame marked @TableGame(): the
+// table names none (design decision 12).
+import { DiscoveryService } from '@nestjs/core';
 import type { Table } from '@slopesque/engines';
-import type { CardGameKey, CardsView } from '@slopesque/shared';
+import type { ActivityChoice, CardGameKey, CardsView } from '@slopesque/shared';
 import type { RoomRt } from '../../rooms/room-rt.js';
 
 export interface TableRt {
@@ -28,9 +30,28 @@ declare module '../../rooms/room-rt.js' { interface RoomSlots { cards: TableRt }
 
 export type CardMove = { play: string[] } | { pass: true };
 
-/** A card game at the table: what the table asks of it (its round, its turn, its view) and its steps. */
+/** Marks a CardGame provider: the table finds it by Nest's discovery (CardsTable.onModuleInit) once its module is
+ *  imported (activities/activities.module.ts). */
+export const TableGame = DiscoveryService.createDecorator<void>();
+
+/** A card game at the table: what the table asks of it (its words, its seats, its round, its turn, its view) and its
+ *  steps. */
 export interface CardGame {
   readonly key: CardGameKey;
+  /** Its name (« Texas Hold'em »): the host's notices, the activity's label. */
+  readonly name: string;
+  /** Its round, as a change of activity or a restart cancels it (« la donne de Tarot »). */
+  readonly round: string;
+  /** The round from which the host's new number of seats applies, when one is being played (« la donne suivante »). */
+  readonly nextRound: string;
+  /** Its numbers of seats (CARD_PLAYERS) in words, for a host asking another (« Le Tarot se joue à 4 ou à 5. »). */
+  readonly seatsRule: string;
+  /** Its number of seats until the host chooses. */
+  readonly defaultPlayers: number;
+  /** Its name with the format of an activity choice (« Tarot à 5 »); default: its name. */
+  label?(choice: ActivityChoice): string;
+  /** An activity choice names it, before its table is prepared: its format (the Tarot: its number of players). */
+  choose?(rt: RoomRt, to: ActivityChoice): void;
   /** Its slot in a room that starts being played: no round. */
   init(rt: RoomRt): void;
   /** Its round dropped (another table, or the activity changed during it). */
@@ -51,7 +72,3 @@ export interface CardGame {
   after(rt: RoomRt, before?: string | null): Promise<void>;
 }
 
-/** What a change of activity or a restart cancels, in words. */
-export const GAME_ROUND: Record<CardGameKey, string> = { tdc: 'la manche du Trou du cul', tarot: 'la donne de Tarot',
-  holdem: 'la partie de Texas Hold\'em', coinche: 'la partie de Coinche' };
-export const GAME_NAME: Record<CardGameKey, string> = { tdc: 'Trou du cul', tarot: 'Tarot', holdem: 'Texas Hold\'em', coinche: 'Coinche' };

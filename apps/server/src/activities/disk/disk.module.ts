@@ -4,5 +4,5 @@ import { PalmaresModule } from '../palmares/palmares.module.js';
 import { DiskGateway } from './disk.gateway.js';
 import { DiskActivity } from './disk.service.js';
 
-@Module({ imports: [RealtimeModule, PalmaresModule], providers: [DiskActivity, DiskGateway], exports: [DiskActivity] })
+@Module({ imports: [RealtimeModule, PalmaresModule], providers: [DiskActivity, DiskGateway] })
 export class DiskModule {}

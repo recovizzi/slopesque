@@ -1,32 +1,46 @@
 // The Cartes activity (openspec: define-game-concept, Cartes): the table of the game chosen with the activity, its
 // round cancelled when another activity or game is chosen, players taking a robot's seat or leaving it, /kick.
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { Table } from '@slopesque/engines';
-import { cardGameOf, type ActivityChoice, type CardGameKey } from '@slopesque/shared';
+import { cardGameOf, READY_CARD_GAMES, type ActivityChoice } from '@slopesque/shared';
 import type { Account } from '../../accounts/accounts.service.js';
 import { DB, type Db } from '../../db/db.module.js';
 import { trumpArt } from '../../db/schema.js';
 import { UserError } from '../../errors.js';
-import type { Activity } from '../../rooms/activity.js';
+import { RoomActivity, type Activity } from '../../rooms/activity.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { Votes } from '../../rooms/votes.service.js';
-import { GAME_ROUND, type CardMove } from './table.js';
+import type { CardMove } from './table.js';
 import { CardsTable } from './table.service.js';
 
+@RoomActivity()
 @Injectable()
-export class CardsActivity implements Activity {
+export class CardsActivity implements Activity, OnModuleInit {
   readonly key = 'cards';
 
   constructor(@Inject(DB) private readonly db: Db, private readonly rooms: RoomRegistry, private readonly table: CardsTable,
-    private readonly votes: Votes) {
-    votes.on('kick', async (rt, v) => {
+    private readonly votes: Votes) {}
+
+  /** What an accepted /kick does: the late player leaves the table. */
+  onModuleInit() {
+    this.votes.on('kick', async (rt, v) => {
       if (!v.target) return;
       await this.rooms.say(rt, `${await this.rooms.nameOf(rt, v.target)} doit quitter la table : vote accepté.`);
       await this.leave(rt, v.target);
     });
   }
+
+  /** The game chosen, as it says itself (« Tarot à 5 »); « Cartes » without one. */
+  label(c: ActivityChoice) {
+    const game = c.cardGame ? this.table.find(c.cardGame) : undefined;
+    return game ? game.label?.(c) ?? game.name : 'Cartes';
+  }
+  /** Only the games the V1 plays (READY_CARD_GAMES). */
+  ready(c: ActivityChoice) { return READY_CARD_GAMES.includes(cardGameOf(c)); }
+  /** Another game is another session: its round is cancelled. */
+  session(c: ActivityChoice) { return cardGameOf(c); }
 
   init(rt: RoomRt) { this.table.init(rt); }
 
@@ -34,7 +48,7 @@ export class CardsActivity implements Activity {
   async restore(rt: RoomRt) {
     for (const a of await this.db.select().from(trumpArt).where(eq(trumpArt.roomId, rt.room.id))) rt.slots.cards.art[a.card] = a.mediaId;
     const live = this.rooms.wasLive(rt, 'cards');
-    return live ? GAME_ROUND[live as CardGameKey] ?? 'la partie de cartes' : null;
+    return live ? this.table.find(live)?.round ?? 'la partie de cartes' : null;
   }
 
   view(rt: RoomRt, me: string) { return { cards: this.table.view(rt, me) }; }
@@ -44,15 +58,15 @@ export class CardsActivity implements Activity {
     if (!this.table.inRound(rt) || (to.activity === 'cards' && cardGameOf(to) === c.game)) return null;
     if (c.robot) { clearTimeout(c.robot); c.robot = null; }
     if (c.late) { clearTimeout(c.late); c.late = null; }
-    const lost = GAME_ROUND[c.game];
+    const lost = this.table.game(c.game).round;
     this.table.clear(rt); c.paid = {}; c.settled = false;
     await this.rooms.setLive(rt, 'cards', null); await this.table.emit(rt);
     return lost;
   }
 
-  /** The game chosen (the Tarot with its number of players): its table. */
+  /** The game chosen, with its format (the Tarot with its number of players): its table. */
   async choose(rt: RoomRt, to: ActivityChoice) {
-    if (to.cardGame === 'tarot' && to.tarotPlayers) rt.slots.cards.settings = { ...rt.slots.cards.settings, tarot: to.tarotPlayers };
+    if (to.cardGame) this.table.find(to.cardGame)?.choose?.(rt, to);
     if (to.activity === 'cards') this.table.prepare(rt, cardGameOf(to));
   }
   async chosen(rt: RoomRt, to: ActivityChoice) { if (to.activity === 'cards') await this.table.emit(rt); }
