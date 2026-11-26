@@ -16,7 +16,8 @@ const connect = async () => { const s = io(URL, { auth: { code: newCode(), proto
 const disk = (s: Socket, f: (d: DiskView) => boolean) => new Promise<DiskView>(res => { const h = (e: { type: string; disk: DiskView }) => { if (e.type === 'disk' && f(e.disk)) { s.off('event', h); res(e.disk); } }; s.on('event', h); });
 
 describe.skipIf(!up)('Demi-disque', () => {
-  let host: Socket, a: Socket, b: Socket, ids: string[] = [];
+  const ids: string[] = [];
+  let host: Socket, a: Socket, b: Socket;
   beforeAll(async () => {
     server = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
     for (let i = 0; i < 50; i++) { try { if ((await fetch(`${URL}/api/health`)).ok) break; } catch { /* starting */ } await new Promise(r => setTimeout(r, 200)); }

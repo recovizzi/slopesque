@@ -5,7 +5,8 @@ import net from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { io, type Socket } from 'socket.io-client';
 import { newCode } from '@slopesque/engines';
-import { PROTOCOL_VERSION, type Ack, type ChatPollView, type MessageView, type PollView, type RoomState, type WheelView } from '@slopesque/shared';
+import { waitFor } from './helpers.js';
+import { PROTOCOL_VERSION, type Ack, type ChatPollView, type PollView, type RoomState, type WheelView } from '@slopesque/shared';
 
 const PORT = 23194 + Number(process.env.TEST_PORT_OFFSET ?? 0), URL = `http://localhost:${PORT}`;
 const up = await new Promise<boolean>(res => { const s = net.connect(23432, 'localhost').on('connect', () => { s.destroy(); res(true); }).on('error', () => res(false)); });
@@ -13,10 +14,12 @@ const env = { ...process.env, PORT: String(PORT), PUBLIC_URL: URL, LOG_LEVEL: 'w
 let server: ChildProcess;
 const ask = <T>(s: Socket, ev: string, body: unknown = {}) => s.emitWithAck(ev, body) as Promise<Ack<T>>;
 const connect = async () => { const s = io(URL, { auth: { code: newCode(), protocol: PROTOCOL_VERSION, version: '0.1.0' }, transports: ['websocket'], forceNew: true }); await new Promise(r => s.once('hello', r)); return s; };
-function next<T>(s: Socket, type: 'poll' | 'wheel', f: (v: T) => boolean) { return new Promise<T>(res => { const h = (e: any) => { if (e.type === type && f(e[type])) { s.off('event', h); res(e[type]); } }; s.on('event', h); }); }
+const poll = (s: Socket, f: (v: PollView) => boolean) => waitFor(s, e => (e.type === 'poll' && f(e.poll) ? e.poll : undefined));
+const wheel = (s: Socket, f: (v: WheelView) => boolean) => waitFor(s, e => (e.type === 'wheel' && f(e.wheel) ? e.wheel : undefined));
 
 describe.skipIf(!up)('Sondage and Roulette', () => {
-  let host: Socket, a: Socket, b: Socket, ids: string[] = [];
+  const ids: string[] = [];
+  let host: Socket, a: Socket, b: Socket;
   beforeAll(async () => {
     server = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
     for (let i = 0; i < 50; i++) { try { if ((await fetch(`${URL}/api/health`)).ok) break; } catch { /* starting */ } await new Promise(r => setTimeout(r, 200)); }
@@ -29,14 +32,14 @@ describe.skipIf(!up)('Sondage and Roulette', () => {
 
   it('a secret poll: answers hidden while open, results without names', async () => {
     await ask(host, 'poll:settings', { secret: true });
-    const open = next<PollView>(a, 'poll', p => p.phase === 'open');
+    const open = poll(a, p => p.phase === 'open');
     expect((await ask(host, 'poll:publish', { kind: 'choices', question: 'Où ?', choices: ['Japon', 'Islande'], pics: [null, null] })).ok).toBe(true);
     expect((await open).poll?.question).toBe('Où ?');
-    const seen = next<PollView>(b, 'poll', p => p.answered.length === 1);
+    const seen = poll(b, p => p.answered.length === 1);
     await ask(a, 'poll:answer', { answer: 0 });
     const v = await seen;
     expect([v.mine, v.answers]).toEqual([null, null]);
-    const done = next<PollView>(host, 'poll', p => p.phase === 'results');
+    const done = poll(host, p => p.phase === 'results');
     await ask(b, 'poll:answer', { answer: 0 });
     const r = await done;
     expect(r.outcome?.winner).toBe('0');
@@ -50,8 +53,8 @@ describe.skipIf(!up)('Sondage and Roulette', () => {
     expect((await ask(host, 'activity:choose', { choice: { activity: 'poll' } })).ok).toBe(true);
     expect((await ask(host, 'poll:publish', { kind: 'choices', question: 'On mange où ?', choices: ['Pizza', 'Sushi'], pics: [null, null] })).ok).toBe(true);
     await ask(a, 'poll:answer', { answer: 1 });   // an answer before the change: kept
-    const moved = new Promise<MessageView>(res => { const h = (e: any) => { if (e.type === 'message' && e.message.kind === 'poll') { b.off('event', h); res(e.message); } }; b.on('event', h); });
-    const blank = next<PollView>(b, 'poll', p => p.phase === 'writing');
+    const moved = waitFor(b, e => (e.type === 'message' && e.message.kind === 'poll' ? e.message : undefined));
+    const blank = poll(b, p => p.phase === 'writing');
     expect((await ask(host, 'activity:choose', { choice: { activity: 'chat' } })).ok).toBe(true);
     const m = await moved, cp = m.data!.chatPoll as ChatPollView;
     expect([cp.poll.question, cp.closed, cp.answered, cp.answers]).toEqual(['On mange où ?', false, [ids[1]], null]);   // who answered, not what
@@ -59,7 +62,10 @@ describe.skipIf(!up)('Sondage and Roulette', () => {
     expect((await ask(a, 'poll:chat-answer', { id: m.id, answer: 0 })).ok).toBe(false);   // once
     expect((await ask(b, 'poll:chat-answer', { id: m.id, answer: 9 })).ok).toBe(false);   // not a choice
     expect((await ask(a, 'poll:chat-end', { id: m.id })).ok).toBe(false);   // its host only
-    const done = new Promise<ChatPollView>(res => { const h = (e: any) => { const c = e.message?.data?.chatPoll; if (e.type === 'message-updated' && e.message.id === m.id && c?.closed) { host.off('event', h); res(c); } }; host.on('event', h); });
+    const done = waitFor(host, e => {
+      const c = e.type === 'message-updated' && e.message.id === m.id ? (e.message.data?.chatPoll as ChatPollView | undefined) : undefined;
+      return c?.closed ? c : undefined;
+    });
     expect((await ask(b, 'poll:chat-answer', { id: m.id, answer: 0 })).ok).toBe(true);   // every connected player but its host: closed
     const r = await done;
     expect(r.outcome?.ranked.map(x => x.value)).toEqual([1, 1]);
@@ -69,7 +75,7 @@ describe.skipIf(!up)('Sondage and Roulette', () => {
 
   it('the wheel: drawn by the server, the same spin for everyone', async () => {
     await ask(host, 'wheel:set', { items: [{ label: 'Pizza', weight: '' }, { label: 'Sushi', weight: '' }] });
-    const sa = next<WheelView>(a, 'wheel', w => w.phase === 'spinning'), sb = next<WheelView>(b, 'wheel', w => w.phase === 'spinning');
+    const sa = wheel(a, w => w.phase === 'spinning'), sb = wheel(b, w => w.phase === 'spinning');
     expect((await ask(host, 'wheel:spin')).ok).toBe(true);
     const [wa, wb] = await Promise.all([sa, sb]);
     expect(wa.spin).toEqual(wb.spin);

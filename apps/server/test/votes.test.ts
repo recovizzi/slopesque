@@ -5,7 +5,8 @@ import net from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { io, type Socket } from 'socket.io-client';
 import { newCode } from '@slopesque/engines';
-import { PROTOCOL_VERSION, type Ack, type MessageView, type RoomState, type SequencedEvent } from '@slopesque/shared';
+import { nextEvent } from './helpers.js';
+import { PROTOCOL_VERSION, type Ack, type RoomState } from '@slopesque/shared';
 
 const PORT = 23196 + Number(process.env.TEST_PORT_OFFSET ?? 0), URL = `http://localhost:${PORT}`;
 const up = await new Promise<boolean>(res => { const s = net.connect(23432, 'localhost').on('connect', () => { s.destroy(); res(true); }).on('error', () => res(false)); });
@@ -18,12 +19,12 @@ const start = async () => {
 const stop = async () => { const s = server; server = null; s?.kill(); if (s) await new Promise(r => s.once('exit', r)); };
 const ask = <T>(s: Socket, ev: string, body: unknown = {}) => s.emitWithAck(ev, body) as Promise<Ack<T>>;
 const connect = async (code: string) => { const s = io(URL, { auth: { code, protocol: PROTOCOL_VERSION, version: '0.1.0' }, transports: ['websocket'], forceNew: true, reconnection: false }); await new Promise(r => s.once('hello', r)); return s; };
-const nextEvent = (s: Socket, type: string, f: (e: any) => boolean = () => true) => new Promise<any>(res => { const h = (e: SequencedEvent) => { if (e.type === type && f(e)) { s.off('event', h); res(e); } }; s.on('event', h); });
 
 describe.skipIf(!up)('commands and votes', () => {
   let key = '';
   const codes = [newCode(), newCode(), newCode()];
-  let a: Socket, b: Socket, c: Socket, ids: string[] = [];
+  const ids: string[] = [];
+  let a: Socket, b: Socket, c: Socket;
   beforeAll(async () => {
     await start();
     key = execFileSync(process.execPath, ['dist/admin.js', 'rooms:create'], { env, encoding: 'utf8' }).match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)![0];
@@ -35,8 +36,8 @@ describe.skipIf(!up)('commands and votes', () => {
   it('/hote: a vote; accepted when everyone voted', async () => {
     const opened = nextEvent(a, 'message', e => e.message.kind === 'vote');
     expect(await ask(b, 'host:ask')).toMatchObject({ ok: true, value: 'vote' });
-    const vote = (await opened).message as MessageView;
-    expect((vote.data as any).vote).toMatchObject({ kind: 'host', yes: [ids[1]], voters: ids });
+    const vote = (await opened).message;
+    expect(vote.data).toMatchObject({ vote: { kind: 'host', yes: [ids[1]], voters: ids } });
     expect(await ask(c, 'host:ask')).toMatchObject({ ok: false, error: 'Un vote est déjà en cours dans le chat : attends sa fin.' });
     const host = nextEvent(a, 'host');
     await ask(a, 'vote:cast', { id: vote.id, yes: true });
@@ -69,7 +70,7 @@ describe.skipIf(!up)('commands and votes', () => {
     a = await connect(codes[0]!);
     const j = await ask<RoomState>(a, 'room:join', { key });
     if (!j.ok) throw new Error(j.error);
-    expect((j.value.chat.messages.find(m => m.id === id)?.data as any).vote.result).toBe('cancelled');
+    expect(j.value.chat.messages.find(m => m.id === id)?.data).toMatchObject({ vote: { result: 'cancelled' } });
     expect(j.value.chat.messages.at(-1)?.text).toBe('Le serveur a redémarré : vote annulé.');
   }, 20_000);
 });

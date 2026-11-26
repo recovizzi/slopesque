@@ -22,22 +22,23 @@ class ProviderError extends Error {
 
 // The providers' raw answers: every field optional and every extra field kept, a field of the wrong type is read as
 // missing (the mapping below already drops what lacks a url).
+const maybe = z.unknown().optional();
 const loose = <T extends z.ZodType>(t: T) => t.optional().catch(undefined);
-const Rendition = z.looseObject({ url: loose(z.string()), width: z.unknown(), height: z.unknown() });
+const Rendition = z.looseObject({ url: loose(z.string()), width: maybe, height: maybe });
 const KlipyFile = z.looseObject({ webp: loose(Rendition.nullable()), gif: loose(Rendition.nullable()) });
 const KlipyItem = z.looseObject({
-  id: z.unknown(), slug: z.unknown(), title: z.unknown(), type: z.unknown(),
+  id: maybe, slug: maybe, title: maybe, type: maybe,
   file: z.looseObject({ sm: loose(KlipyFile.nullable()), md: loose(KlipyFile.nullable()), hd: loose(KlipyFile.nullable()) })
     .nullish().catch(undefined),
 }).nullable();
-type KlipyItem = z.infer<typeof KlipyItem>;
+export type KlipyItem = z.infer<typeof KlipyItem>;
 const KlipyAnswer = z.looseObject({
-  data: z.looseObject({ data: z.array(KlipyItem).nullish(), has_next: z.unknown() }).nullish(),
+  data: z.looseObject({ data: z.array(KlipyItem).nullish(), has_next: maybe }).nullish(),
 });
 const GiphyItem = z.looseObject({
-  id: z.unknown(), title: z.unknown(),
+  id: maybe, title: maybe,
   images: z.looseObject({
-    fixed_width: z.looseObject({ url: loose(z.string()), webp: loose(z.string()), width: z.unknown(), height: z.unknown() })
+    fixed_width: z.looseObject({ url: loose(z.string()), webp: loose(z.string()), width: maybe, height: maybe })
       .nullish().catch(undefined),
   }).nullish().catch(undefined),
 }).nullable();
