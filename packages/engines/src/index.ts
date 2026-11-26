@@ -9,6 +9,7 @@ export * as Poll from './poll.js';
 export * as Wheel from './wheel.js';
 export * as Tdc from './tdc.js';
 export * as Table from './table.js';
+export * as Bots from './ai-levels.js';
 export * as Tarot from './tarot.js';
 export * as TarotAI from './tarot-ai.js';
 export * as Holdem from './holdem.js';

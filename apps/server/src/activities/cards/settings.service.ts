@@ -2,7 +2,7 @@
 // way of dealing of the games dealt « à l'ancienne ». (A game's own settings and options are its module's: the
 // Hold'em's rules, the Coinche's target, the Tarot's tricks and trumps' pictures.)
 import { Injectable } from '@nestjs/common';
-import { TarotAI } from '@slopesque/engines';
+import { Bots } from '@slopesque/engines';
 import { CARD_PLAYERS, type BotLevel, type CardGameKey, type DealMode } from '@slopesque/shared';
 import { UserError } from '../../errors.js';
 import { RoomVoice } from '../../rooms/room-voice.service.js';
@@ -21,7 +21,7 @@ export class CardsSettings {
   async bots(rt: RoomRt, me: string, level: BotLevel) {
     requireHost(rt, me);
     await this.table.saveSettings(rt, { bots: level });
-    await this.voice.say(rt, `Robots des cartes : niveau ${TarotAI.LEVELS[level]}.`);
+    await this.voice.say(rt, `Robots des cartes : niveau ${Bots.LEVELS[level]}.`);
     await this.table.emit(rt);
   }
 

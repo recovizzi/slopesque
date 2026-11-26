@@ -1,6 +1,8 @@
 // The common card table: seats, the games it can play, the host's settings, and the intents every card game shares
 // (deal, play, robots, seats).
+import { Bots } from '@slopesque/engines';
 import { z } from 'zod';
+import { keysOf } from '../common.js';
 import { COINCHE_GAME } from './coinche.js';
 import { HOLDEM_GAME } from './holdem.js';
 import { TAROT_GAME } from './tarot.js';
@@ -41,9 +43,9 @@ export interface CardSeatView {
   bot: string;
 }
 
-/** The robots' levels (cards:bots), whatever the game: each game's robots play at them (the engines' levels). */
-const BOT_LEVELS = ['facile', 'moyen', 'fort'] as const;
-export type BotLevel = (typeof BOT_LEVELS)[number];
+/** The robots' levels (cards:bots), whatever the game: the engines' levels (Bots), which every game's robots play at. */
+const BOT_LEVELS = keysOf(Bots.LEVELS);
+export type BotLevel = Bots.Level;
 /** The ways of dealing (cards:deal-mode): « random » (the pack shuffled each deal) or « classic » (as at a table: the
  *  tricks gathered, cut, dealt by packets). A game that deals « à l'ancienne » declares the setting (`dealMode`). */
 const DEAL_MODES = ['random', 'classic'] as const;
