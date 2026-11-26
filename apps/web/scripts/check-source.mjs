@@ -88,7 +88,7 @@ function checkControls(list) {
   // the root classes of design/'s pieces (their modifiers — on, sm, ghost… — are free words)
   const LIBRARY = new Set(
     (
-      'btn icon-btn tabs tab tab-label seg-group seg choice check field chip dot tag room-card avatar modal ' +
+      'btn icon-btn tabs tab-list tab tab-label seg-group seg choice check field chip dot tag room-card avatar modal ' +
       'modal-backdrop modal-buttons drawer drawer-body timer timer-fill timer-text note alert ok-note danger-note'
     ).split(' '),
   );

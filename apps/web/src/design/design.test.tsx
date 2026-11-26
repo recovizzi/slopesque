@@ -119,7 +119,17 @@ describe('components keep the classes of the app', () => {
         />,
       ),
     ).toBe(
-      '<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="false" class="tab">Profil</button><button type="button" role="tab" aria-selected="true" class="tab on">Partie</button></div>',
+      '<div class="tabs"><div class="tab-list" role="tablist"><button type="button" role="tab" aria-selected="false" class="tab">Profil</button><button type="button" role="tab" aria-selected="true" class="tab on">Partie</button></div></div>',
+    );
+    // what follows the tabs (a close button) is outside the tablist, which holds only tabs
+    expect(
+      html(
+        <Tabs value="a" onChange={() => undefined} tabs={[{ id: 'a', label: 'Profil' }]}>
+          <IconButton icon="close" label="Fermer" />
+        </Tabs>,
+      ),
+    ).toMatch(
+      /^<div class="tabs"><div class="tab-list" role="tablist"><button[^>]*role="tab"[^>]*>Profil<\/button><\/div><button class="icon-btn" type="button" title="Fermer" aria-label="Fermer">/,
     );
     expect(html(<Badge tone="wait">En attente</Badge>)).toBe('<span class="tag wait">En attente</span>');
     expect(
