@@ -1,5 +1,8 @@
 /* The shell: header bar, layout, the page of a room that can't be entered, the install page. */
 .bar { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); background: var(--surface); border-bottom: 1px solid var(--border); }
+.brand-logo { --logo-yellow: #ffd166; --logo-red: #ef476f; --logo-green: #06d6a0; --logo-blue: #4cc9f0; }  /* the same in both themes */
+.brand-logo .logo-yellow { fill: var(--logo-yellow); } .brand-logo .logo-red { fill: var(--logo-red); }
+.brand-logo .logo-green { fill: var(--logo-green); } .brand-logo .logo-blue { fill: var(--logo-blue); }
 .brand { display: flex; align-items: center; gap: var(--space-4); font-weight: 700; letter-spacing: .2px; }
 .main { position: relative; display: flex; min-height: 0; overflow: clip; } /* never scrolled (a focus can't reveal a closed drawer) */
 /* three tabs in the left drawer: the active one with its name, the others as icons (their name in a bubble) */

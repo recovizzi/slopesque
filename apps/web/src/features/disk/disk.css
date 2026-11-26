@@ -1,4 +1,6 @@
 /* The Demi-disque (DiskStage, disk.ts, amphi.ts): the disk, the Amphithéâtre, the results, the ranking. */
+/* the Demi-disque's own colour: the host's ray when the host is unknown (a grey, the same in both themes) */
+:root { --disk-host-unknown: #888; }
 .podium { display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 16px 12px 0; }
 .step { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 72px; }
 .step-name { font-weight: 600; font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

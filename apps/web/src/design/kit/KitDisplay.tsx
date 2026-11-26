@@ -1,5 +1,5 @@
 // ?kit: what shows things — Badge, Chip, Avatar, Who, Note, EmptyState, Choice, Timer, Card, RichText.
-import { Avatar } from '../Avatar';
+import { Avatar, colorOf } from '../Avatar';
 import { Badge } from '../Badge';
 import { Button } from '../Button';
 import { Card } from '../Card';
@@ -29,11 +29,11 @@ export function KitDisplay() {
           </Badge>
         </div>
         <ul className="chips">
-          <Chip color="hsl(222 58% 50%)">Léa</Chip>
-          <Chip color="hsl(12 58% 50%)" done>
+          <Chip color={colorOf(222)}>Léa</Chip>
+          <Chip color={colorOf(12)} done>
             Tom
           </Chip>
-          <Chip color="hsl(140 58% 40%)">Zoé</Chip>
+          <Chip color={colorOf(140)}>Zoé</Chip>
         </ul>
         <div className="kit-row">
           <Avatar name="Léa" hue={222} />

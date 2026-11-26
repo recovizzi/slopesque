@@ -12,10 +12,10 @@ const Logo = () => (
       d="M7 2h10a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5H9.5L4 22.5l1.2-4.4A5 5 0 0 1 2 14V7a5 5 0 0 1 5-5Z"
       fill="var(--accent)"
     />
-    <rect x="6" y="5.5" width="5.5" height="5" rx="1.5" fill="#ffd166" />
-    <rect x="12.5" y="5.5" width="5.5" height="5" rx="1.5" fill="#ef476f" />
-    <rect x="6" y="11.5" width="5.5" height="5" rx="1.5" fill="#06d6a0" />
-    <rect x="12.5" y="11.5" width="5.5" height="5" rx="1.5" fill="#4cc9f0" />
+    <rect x="6" y="5.5" width="5.5" height="5" rx="1.5" className="logo-yellow" />
+    <rect x="12.5" y="5.5" width="5.5" height="5" rx="1.5" className="logo-red" />
+    <rect x="6" y="11.5" width="5.5" height="5" rx="1.5" className="logo-green" />
+    <rect x="12.5" y="11.5" width="5.5" height="5" rx="1.5" className="logo-blue" />
   </svg>
 );
 

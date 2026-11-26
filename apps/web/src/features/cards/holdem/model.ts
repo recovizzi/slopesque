@@ -32,14 +32,15 @@ const plural = (n: number) => (n > 1 ? 's' : '');
 export const sum = (vs: number[]) => vs.reduce((x, y) => x + y, 0);
 
 // ------------------------------------------------------------------ chips
-/** The chips' colours: 5 white, 25 red, 100 black, 500 purple, 1 000 yellow, 5 000 blue. */
-export const CHIP_LOOK: Record<number, { fill: string; edge: string; ink: string; name: string }> = {
-  5: { fill: '#f4f1e8', edge: '#2f6fd0', ink: '#1c1b19', name: 'blanc' },
-  25: { fill: '#c62828', edge: '#fff', ink: '#fff', name: 'rouge' },
-  100: { fill: '#232323', edge: '#fff', ink: '#fff', name: 'noir' },
-  500: { fill: '#6a3fb5', edge: '#fff', ink: '#fff', name: 'violet' },
-  1000: { fill: '#e6b800', edge: '#fffbe6', ink: '#3d2f00', name: 'jaune' },
-  5000: { fill: '#1e6fd9', edge: '#fff', ink: '#fff', name: 'bleu' },
+/** The chips: 5 white, 25 red, 100 black, 500 purple, 1 000 yellow, 5 000 blue. Their colours are the `.chip-<name>`
+ *  classes of holdem.css (`name` is also the class suffix). */
+export const CHIP_LOOK: Record<number, { name: string }> = {
+  5: { name: 'blanc' },
+  25: { name: 'rouge' },
+  100: { name: 'noir' },
+  500: { name: 'violet' },
+  1000: { name: 'jaune' },
+  5000: { name: 'bleu' },
 };
 /** A chip's look (an unknown value: the white one's). */
 export const chipLook = (v: number) => CHIP_LOOK[v] ?? CHIP_LOOK[5]!;

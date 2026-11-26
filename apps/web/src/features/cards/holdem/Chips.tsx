@@ -1,7 +1,7 @@
 // The Hold'em's chips and cards: a chip seen from above (its colour, the marks on its edge, its value), a pile of one
 // value (the chips on top of each other, the count beyond), an amount in piles side by side (a bet, the pot), the
 // icon of a bank, the crown of the biggest bank, a card. Their look: holdem.css.
-import { Fragment, memo, type CSSProperties } from 'react';
+import { memo, type CSSProperties } from 'react';
 import { Holdem as H } from '@slopesque/engines';
 import { cls } from '../../../design';
 import { PlayingCard } from '../PlayingCard';
@@ -10,11 +10,11 @@ import { chipLabel, chipLook, pileOf } from './model';
 export const ChipSvg = memo(function ChipSvg({ v }: { v: number }) {
   const k = chipLook(v);
   return (
-    <svg className="chip-svg" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="11.3" fill={k.fill} stroke="#0007" strokeWidth=".7" />
-      <circle cx="12" cy="12" r="9.6" fill="none" stroke={k.edge} strokeWidth="2.6" strokeDasharray="3.2 4.34" />
-      <circle cx="12" cy="12" r="6.4" fill={k.fill} stroke={k.edge} strokeWidth=".8" />
-      <text x="12" y="14.4" textAnchor="middle" className="chip-v" fill={k.ink}>
+    <svg className={`chip-svg chip-${k.name}`} viewBox="0 0 24 24" aria-hidden="true">
+      <circle className="chip-body" cx="12" cy="12" r="11.3" strokeWidth=".7" />
+      <circle className="chip-marks" cx="12" cy="12" r="9.6" strokeWidth="2.6" strokeDasharray="3.2 4.34" />
+      <circle className="chip-core" cx="12" cy="12" r="6.4" strokeWidth=".8" />
+      <text x="12" y="14.4" textAnchor="middle" className="chip-v">
         {chipLabel(v)}
       </text>
     </svg>
@@ -50,21 +50,17 @@ export function Chips({ amount, className, chips }: { amount: number; className?
 
 /** A pile of chips (a bank), seen from the side: black, red, white. */
 const BANDS = [
-  { fill: '#232323', y: 11.4, line: '#fff' },
-  { fill: '#c62828', y: 7.9, line: '#fff' },
-  { fill: '#f4f1e8', y: 4.4, line: '#2f6fd0' },
+  { tone: 'noir', y: 11.4 },
+  { tone: 'rouge', y: 7.9 },
+  { tone: 'blanc', y: 4.4 },
 ];
 export const PileIcon = () => (
   <svg className="pile-ico" viewBox="0 0 16 16" aria-hidden="true">
     {BANDS.map(b => (
-      <Fragment key={b.y}>
-        <rect x="1.5" y={b.y} width="13" height="3.3" rx="1.6" fill={b.fill} stroke="#0009" strokeWidth=".6" />
-        <path
-          d={`M5 ${b.y + 0.5}v2.3M8 ${b.y + 0.5}v2.3M11 ${b.y + 0.5}v2.3`}
-          stroke={b.line}
-          strokeWidth=".9"
-        />
-      </Fragment>
+      <g key={b.y} className={`chip-${b.tone}`}>
+        <rect className="band-body" x="1.5" y={b.y} width="13" height="3.3" rx="1.6" strokeWidth=".6" />
+        <path className="band-marks" d={`M5 ${b.y + 0.5}v2.3M8 ${b.y + 0.5}v2.3M11 ${b.y + 0.5}v2.3`} strokeWidth=".9" />
+      </g>
     ))}
   </svg>
 );

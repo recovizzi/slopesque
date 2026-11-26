@@ -47,7 +47,7 @@ export function DiskStage() {
   const painter: Painter = {
     color: id => hueColor(members.get(id)?.hue ?? 222),
     name: id => (id === me ? 'Toi' : (members.get(id)?.name ?? '?')),
-    hostColor: host ? hueColor(host.hue) : '#888',
+    hostColor: host ? hueColor(host.hue) : 'var(--disk-host-unknown)',
     hostName: host?.name ?? '?',
   };
   const can = canPick(d, role, me);

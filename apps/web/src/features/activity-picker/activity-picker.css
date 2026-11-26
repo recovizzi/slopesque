@@ -11,7 +11,10 @@
 .act-tile:disabled, .act-format:disabled { opacity: .5; cursor: not-allowed; }
 .act-tile.is-current { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
 .act-tile small, .act-format small { color: var(--muted); font-size: 12px; }
-.act-art { width: 80px; height: 52px; }
+.act-art { width: 80px; height: 52px;
+  /* the pictures' own colours, the same in both themes (not the interface's) */
+  --act-ink: #1c1b19; --act-accent: #5b5bd6; --act-pale: #e9e7ff; --act-white: #fff; --act-amber: #f59e0b; --act-heart: #d93d42;
+  --act-yellow: #ffd166; --act-red: #ef476f; --act-green: #06d6a0; --act-blue: #4cc9f0; --act-web-dark: #1b4b6e; --act-web-light: #2a6f97; }
 .act-now { position: absolute; top: 6px; right: 6px; padding: 0 6px; border-radius: 99px; background: var(--accent); color: var(--accent-text); font-size: 10.5px; font-weight: 700; }
 .act-back { align-self: flex-start; margin: 0; }
 .act-kind-head { display: flex; align-items: center; gap: 10px; }
