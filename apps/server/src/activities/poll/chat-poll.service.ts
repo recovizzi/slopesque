@@ -1,7 +1,7 @@
 // A poll continued in the chat (openspec: chat-activity, Sondage continué dans le chat): the activity changed while it
 // was open, so it became a message (its time and its answers kept), answered there by any player of the room, closed
 // by its clock, by everyone's answer or by its host; its results shown in its message.
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { and, eq, sql } from 'drizzle-orm';
 import { Poll } from '@slopesque/engines';
 import type { PollAnswer } from '@slopesque/shared';
@@ -12,6 +12,7 @@ import { UserError } from '../../errors.js';
 import { RoomEvents } from '../../rooms/room-events.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import { RoomVoice } from '../../rooms/room-voice.service.js';
+import { safely } from '../../rooms/safely.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { validAnswer } from './answers.js';
 
@@ -21,8 +22,13 @@ declare module '../../rooms/room-rt.js' {
   }
 }
 
+/** The pause before a chat poll whose closing failed is closed again. */
+const RETRY_MS = 10_000;
+
 @Injectable()
 export class ChatPolls {
+  private readonly log = new Logger('Sondage du chat');
+
   constructor(
     @Inject(DB) private readonly db: Db,
     private readonly chat: ChatService,
@@ -53,9 +59,17 @@ export class ChatPolls {
     this.events.emit(rt, { type: 'message', message: row.message });
   }
 
-  private arm(rt: RoomRt, id: number, cp: StoredChatPoll) {
-    const timer = setTimeout(() => void this.close(rt, id), Math.max(0, cp.deadline - Date.now()));
+  private arm(rt: RoomRt, id: number, cp: StoredChatPoll, ms = Math.max(0, cp.deadline - Date.now())) {
+    const timer = setTimeout(() => void this.closeFromTimer(rt, id), ms);
     rt.slots.chatPolls.set(id, { cp, timer });
+  }
+
+  /** The end of the time, from its timer: a failure is logged; a poll still open (its message not rewritten) is closed
+   *  again a little later, its host may also end it. */
+  private async closeFromTimer(rt: RoomRt, id: number) {
+    const ok = await safely(this.log, this.rooms, rt, `the chat poll ${id} close`, () => this.close(rt, id));
+    const e = rt.slots.chatPolls.get(id);
+    if (!ok && e && !e.cp.closed && this.rooms.isLive(rt)) this.arm(rt, id, e.cp, RETRY_MS);
   }
 
   /** Its message rewritten (its answers kept; everyone sees who answered, not what, until it closes). */
@@ -89,10 +103,17 @@ export class ChatPolls {
     const e = rt.slots.chatPolls.get(id);
     if (!e || e.cp.closed) return;
     if (e.timer) clearTimeout(e.timer);
-    rt.slots.chatPolls.delete(id);
+    const before = e.cp.outcome;
     e.cp.closed = true;
     e.cp.outcome = Poll.outcome({ ...e.cp.poll, answers: e.cp.answers } as Poll.Poll, e.cp.host ?? '');
-    await this.save(rt, id, e.cp);
+    try {
+      await this.save(rt, id, e.cp);
+    } catch (err) {
+      e.cp.closed = false; // not closed after all: still open, to be closed again
+      e.cp.outcome = before;
+      throw err;
+    }
+    rt.slots.chatPolls.delete(id);
     const n = Object.keys(e.cp.answers).length;
     await this.voice.say(
       rt,

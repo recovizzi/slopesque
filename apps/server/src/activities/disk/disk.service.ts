@@ -1,7 +1,7 @@
 // The Demi-disque (openspec: define-game-concept): the host writes a word and places his answer, the candidates
 // place theirs within the round's time, the points go by distance (to the Palmarès too). Its rules are kept with the
 // room's; a round running when the server stopped is lost, and it is said.
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import * as D from '@slopesque/engines';
 import { ACTIVITY_NAMES, DISK_MODE_NAMES, type ActivityChoice } from '@slopesque/shared';
 import type { Account } from '../../accounts/accounts.service.js';
@@ -15,6 +15,7 @@ import { RoomVoice } from '../../rooms/room-voice.service.js';
 import { Scores } from '../../rooms/scores.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { requireHost } from '../../rooms/room-rules.js';
+import { safely } from '../../rooms/safely.js';
 import { Palmares } from '../palmares/palmares.service.js';
 
 interface DiskRt {
@@ -41,6 +42,8 @@ const said = <T>(f: () => T): T => {
 @Injectable()
 export class DiskActivity implements Activity {
   readonly key = 'disk';
+
+  private readonly log = new Logger('Demi-disque');
 
   constructor(
     private readonly rooms: RoomRegistry,
@@ -156,7 +159,7 @@ export class DiskActivity implements Activity {
     await this.save(rt);
     await this.voice.say(rt, `Tour ${d.state.round} : « ${d.state.word} »`);
     if (d.timer) clearTimeout(d.timer);
-    d.timer = setTimeout(() => void this.reveal(rt), d.state.deadline! - Date.now());
+    d.timer = setTimeout(() => void this.revealSafely(rt), d.state.deadline! - Date.now());
     await this.emit(rt);
   }
 
@@ -167,6 +170,18 @@ export class DiskActivity implements Activity {
     await this.emit(rt);
     const playing = await this.members.playing(rt);
     if (D.allValidated(d.state, this.candidates(rt, playing))) await this.reveal(rt); // everyone validated: no need to wait
+  }
+
+  /** The end of the answer time, from its timer: a failure is logged, and the round (already revealed) is still shown. */
+  private revealSafely(rt: RoomRt) {
+    return safely(
+      this.log,
+      this.rooms,
+      rt,
+      'the reveal',
+      () => this.reveal(rt),
+      () => this.emit(rt),
+    );
   }
 
   /** The end of the answer time (or everyone validated): the points, the Palmarès, the pending rules. */

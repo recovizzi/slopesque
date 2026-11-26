@@ -2,18 +2,20 @@
 // rewritten at each vote, decided at its end (2 minutes, or everyone voted); the votes a restart left open are
 // cancelled at start. What an accepted vote does belongs to whoever launches its kind, registered in its onModuleInit:
 // RoomHost (host), ActivitySwitch (activity), the card table (kick).
-import { Injectable, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { castVote, closeVote, startVote, type Vote, type VoteKind } from '@slopesque/engines';
 import { ChatService } from '../chat/chat.service.js';
 import { UserError } from '../errors.js';
 import { RoomEvents } from './room-events.js';
 import { RoomRegistry } from './room-registry.js';
 import type { RoomRt } from './room-rt.js';
+import { safely } from './safely.js';
 
 type Outcome = (rt: RoomRt, v: Vote) => Promise<void>;
 
 @Injectable()
 export class Votes implements OnModuleInit, OnModuleDestroy {
+  private readonly log = new Logger('Votes');
   private readonly outcomes = new Map<VoteKind, Outcome>();
 
   constructor(
@@ -38,14 +40,14 @@ export class Votes implements OnModuleInit, OnModuleDestroy {
     rt.vote = {
       id: row.id,
       v: vote,
-      timer: setTimeout(() => void this.finish(rt), Math.max(0, vote.ends - Date.now())),
+      timer: setTimeout(() => void this.finishFromTimer(rt), Math.max(0, vote.ends - Date.now())),
     };
     this.events.emit(rt, { type: 'message', message: row.message });
     if (vote.yes.length === vote.voters.length) await this.finish(rt); // alone: decided at once
   }
 
-  private async save(rt: RoomRt, v: Vote) {
-    this.events.emit(rt, { type: 'message-updated', message: await this.chat.updateVote(rt.vote!.id, v) });
+  private async save(rt: RoomRt, id: number, v: Vote) {
+    this.events.emit(rt, { type: 'message-updated', message: await this.chat.updateVote(id, v) });
   }
 
   async cast(rt: RoomRt, me: string, id: number, yes: boolean) {
@@ -53,17 +55,23 @@ export class Votes implements OnModuleInit, OnModuleDestroy {
     const r = castVote(rt.vote.v, me, yes);
     if (!r) throw new UserError("Tu ne votes pas : tu n'étais pas connecté à son lancement.");
     rt.vote.v = r.vote;
-    await this.save(rt, r.vote);
+    await this.save(rt, id, r.vote);
     if (r.done) await this.finish(rt);
+  }
+
+  /** The end of the vote's time, from its timer: a failure is logged (the vote is cleaned up by `finish` anyway). */
+  private finishFromTimer(rt: RoomRt) {
+    return safely(this.log, this.rooms, rt, 'the vote finish', () => this.finish(rt));
   }
 
   /** The end of the vote (its 2 minutes, or everyone voted): the result, and what it changes. */
   private async finish(rt: RoomRt) {
     if (!rt.vote) return;
-    clearTimeout(rt.vote.timer);
-    const v = closeVote(rt.vote.v);
-    await this.save(rt, v);
-    rt.vote = null;
+    const { id, timer, v: open } = rt.vote;
+    clearTimeout(timer);
+    rt.vote = null; // closed whatever happens next: a failure below never leaves a vote nobody can end
+    const v = closeVote(open);
+    await this.save(rt, id, v);
     if (v.result === 'yes') await this.outcomes.get(v.kind)?.(rt, v);
   }
 

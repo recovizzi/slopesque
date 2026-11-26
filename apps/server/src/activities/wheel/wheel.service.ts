@@ -1,6 +1,6 @@
 // The Roulette (openspec: define-game-concept, Roulette): the host builds a wheel of weighted proposals (everyone sees
 // it as it is typed), the server draws the angle, every panel animates the same spin, the result comes after it.
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Wheel } from '@slopesque/engines';
 import { ACTIVITY_NAMES, type ActivityChoice, type WheelView } from '@slopesque/shared';
 import { UserError } from '../../errors.js';
@@ -11,6 +11,7 @@ import { RoomRegistry } from '../../rooms/room-registry.js';
 import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { requireHost } from '../../rooms/room-rules.js';
+import { safely } from '../../rooms/safely.js';
 
 interface WheelRt {
   phase: WheelView['phase'];
@@ -38,6 +39,8 @@ const PROBLEMS = {
 @Injectable()
 export class WheelActivity implements Activity {
   readonly key = 'wheel';
+
+  private readonly log = new Logger('Roulette');
 
   constructor(
     private readonly rooms: RoomRegistry,
@@ -101,9 +104,26 @@ export class WheelActivity implements Activity {
     await this.switcher.enter(rt, { activity: 'wheel' });
     const w = rt.slots.wheel,
       spin = Wheel.draw(w.items, Date.now(), w.needle);
-    rt.slots.wheel = { ...w, phase: 'spinning', spin, timer: setTimeout(() => void this.stop(rt), Wheel.SPIN_MS) };
+    rt.slots.wheel = {
+      ...w,
+      phase: 'spinning',
+      spin,
+      timer: setTimeout(() => void this.stopSafely(rt), Wheel.SPIN_MS),
+    };
     await this.voice.say(rt, 'La roue tourne…');
     this.emit(rt);
+  }
+
+  /** The spin's end, from its timer: a failure is logged, and the result (already set) is still shown. */
+  private stopSafely(rt: RoomRt) {
+    return safely(
+      this.log,
+      this.rooms,
+      rt,
+      'the wheel stop',
+      () => this.stop(rt),
+      () => this.emit(rt),
+    );
   }
 
   private async stop(rt: RoomRt) {

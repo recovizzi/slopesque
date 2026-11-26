@@ -1,7 +1,7 @@
 // The Sondage (openspec: define-game-concept, Sondage): the host publishes a question (choices with a picture, free
 // answers, a gradient in 1D or 2D), the players answer within its time, the results for everyone (anonymous when
 // secret). An open poll is not lost when the activity changes: it goes on in the chat (ChatPolls).
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Poll } from '@slopesque/engines';
 import {
   ACTIVITY_NAMES,
@@ -22,6 +22,7 @@ import { RoomMembers } from '../../rooms/room-members.service.js';
 import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { requireHost } from '../../rooms/room-rules.js';
+import { safely } from '../../rooms/safely.js';
 import { validAnswer } from './answers.js';
 import { ChatPolls } from './chat-poll.service.js';
 
@@ -46,6 +47,8 @@ declare module '../../rooms/room-rt.js' {
 @Injectable()
 export class PollActivity implements Activity {
   readonly key = 'poll';
+
+  private readonly log = new Logger('Sondage');
 
   constructor(
     private readonly rooms: RoomRegistry,
@@ -203,7 +206,7 @@ export class PollActivity implements Activity {
       deadline: Date.now() + seconds * 1000,
       timer: null,
     };
-    rt.slots.poll.timer = setTimeout(() => void this.close(rt), seconds * 1000);
+    rt.slots.poll.timer = setTimeout(() => void this.closeSafely(rt), seconds * 1000);
     await this.rooms.setLive(rt, 'poll', v.question);
     const pictures = v.pics.flatMap(x => (x?.mediaId ? [x.mediaId] : []));
     await this.media.keepFor(pictures, rt.slots.poll.seconds * 1000); // not swept before the poll's end
@@ -224,6 +227,18 @@ export class PollActivity implements Activity {
     const playing = await this.members.playing(rt);
     const candidates = this.rooms.connected(rt).filter(id => playing.has(id) && id !== p.host);
     if (candidates.length && candidates.every(id => id in p.answers)) await this.close(rt); // every candidate answered
+  }
+
+  /** The end of the time, from its timer: a failure is logged, and the results (already set) are still shown. */
+  private closeSafely(rt: RoomRt) {
+    return safely(
+      this.log,
+      this.rooms,
+      rt,
+      'the poll close',
+      () => this.close(rt),
+      () => this.emit(rt),
+    );
   }
 
   private async close(rt: RoomRt) {
