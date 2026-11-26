@@ -33,7 +33,7 @@
 
 - [ ] 5.1 [all] Vérification de la refonte de l'interface : e2e complets (dev puis pile locale), `security.test.ts`, captures comparées
 - [x] 5.2 [shared] Protocole découpé par domaine (`protocol/`), réexporté ; test d'égalité du registre des intentions
-- [ ] 5.3 [shared] Vues des jeux tirées des types des moteurs ; plus aucun `as unknown as` entre protocole et moteurs
+- [x] 5.3 [shared] Vues des jeux tirées des types des moteurs ; plus aucun `as unknown as` entre protocole et moteurs
 - [x] 5.4 [engines] `tarot.ts`, `tarot-ai.ts`, `holdem.ts` découpés (≤ 300 lignes), mêmes tests et mêmes duels
 - [ ] 5.5 [all] Garde-fous : taille des fichiers sur tout le monorepo, `react-hooks`, `no-explicit-any`, extension en `// @ts-check` (extension en `@ts-check` : fait)
 - [ ] 5.6 [all] Prettier appliqué (commit à part) et `prettier --check` dans `pnpm check`
@@ -46,6 +46,6 @@
 - [ ] 6.2 [server] `ACTIVITIES` et jeux de la table inscrits par Nest (découverte ou fournisseur multiple), inscriptions en `onModuleInit` ; plus de câblage mutable caché (`io`, aiguillage, GIF, version)
 - [ ] 6.3 [server] `RoomHub` réduit à l'aiguillage (présence, hôte, crédit, avis de la console en services) ; `RoomRegistry` allégé ; `CoreModule` découpé en modules par domaine
 - [ ] 6.4 [server] Aucun `any`, `jsonb` typé, tests serveur vérifiés par `tsc` et le lint, tests du noyau avec `@nestjs/testing`
-- [ ] 6.5 [web] Contrôles de la bibliothèque partout (plus d'élément de formulaire ni de classe `btn` à la main hors `design/`), onglets en `Tabs` ; `check-source` le vérifie
-- [ ] 6.6 [web] Couleurs des `.ts` / `.tsx` en jetons ou propriétés nommées (palette des effets) ; `check-source` le vérifie ; code mort retiré ; feuille du `?kit` rangée
-- [ ] 6.7 [all] `packages/engines` sans dépendance interne (`KEY_ALPHABET` déménagé), préalable à 5.3
+- [x] 6.5 [web] Contrôles de la bibliothèque partout (plus d'élément de formulaire ni de classe `btn` à la main hors `design/`), onglets en `Tabs` ; `check-source` le vérifie
+- [x] 6.6 [web] Couleurs des `.ts` / `.tsx` en jetons ou propriétés nommées (palette des effets) ; `check-source` le vérifie ; code mort retiré ; feuille du `?kit` rangée
+- [x] 6.7 [all] `packages/engines` sans dépendance interne (`KEY_ALPHABET` déménagé), préalable à 5.3
