@@ -1,7 +1,8 @@
 // Votes launched from the chat (openspec: chat-activity, Votes dans le chat): one at a time per room, its message
-// rewritten at each vote, decided at its end (2 minutes, or everyone voted). What an accepted vote does belongs to
-// whoever launches its kind: the hub (host, activity), the card table (kick).
-import { Inject, Injectable } from '@nestjs/common';
+// rewritten at each vote, decided at its end (2 minutes, or everyone voted); the votes a restart left open are
+// cancelled at start. What an accepted vote does belongs to whoever launches its kind, registered in its onModuleInit:
+// RoomHost (host), ActivitySwitch (activity), the card table (kick).
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { eq, sql } from 'drizzle-orm';
 import { castVote, closeVote, startVote, type Vote, type VoteKind } from '@slopesque/engines';
 import { DB, type Db } from '../db/db.module.js';
@@ -14,10 +15,12 @@ import type { RoomRt } from './room-rt.js';
 type Outcome = (rt: RoomRt, v: Vote) => Promise<void>;
 
 @Injectable()
-export class Votes {
+export class Votes implements OnModuleInit {
   private readonly outcomes = new Map<VoteKind, Outcome>();
 
   constructor(@Inject(DB) private readonly db: Db, private readonly chat: ChatService, private readonly rooms: RoomRegistry) {}
+
+  async onModuleInit() { await this.cancelOpen(); }
 
   /** What an accepted vote of this kind does. */
   on(kind: VoteKind, outcome: Outcome) { this.outcomes.set(kind, outcome); }

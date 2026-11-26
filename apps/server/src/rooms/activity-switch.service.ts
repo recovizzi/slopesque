@@ -1,22 +1,46 @@
-// Switching a room's activity (openspec: game-session): each activity cancels its round (said in the chat) or carries
-// it on elsewhere, the one chosen prepares its format; then a new session, saved and said. A service of the core: the
-// hub switches on /activity (or an accepted vote), an activity when a round starts from elsewhere (« Distribuer » from
-// the chat). It knows the activities only through Nest's discovery (Activities), never by their classes, so any
-// activity may inject it without a cycle (design decision 12: no switch installed from outside).
-import { Inject, Injectable } from '@nestjs/common';
+// Choosing and switching a room's activity (openspec: game-session): /activity — the host switches at once, another
+// player proposes it to a vote (its outcome registered here). A switch: each activity cancels its round (said in the
+// chat) or carries it on elsewhere, the one chosen prepares its format; then a new session, saved and said. A service
+// of the core: an activity switches too when a round starts from elsewhere (« Distribuer » from the chat). It knows
+// the activities only through Nest's discovery (Activities), never by their classes, so any activity may inject it
+// without a cycle (design decision 12: no switch installed from outside).
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import type { ActivityChoice } from '@slopesque/shared';
+import type { Account } from '../accounts/accounts.service.js';
 import { DB, type Db } from '../db/db.module.js';
 import { rooms } from '../db/schema.js';
+import { UserError } from '../errors.js';
 import { Activities } from './activities.service.js';
 import { RoomRegistry } from './room-registry.js';
 import type { RoomRt } from './room-rt.js';
 import { RoomVoice } from './room-voice.service.js';
+import { Votes } from './votes.service.js';
 
 @Injectable()
-export class ActivitySwitch {
+export class ActivitySwitch implements OnModuleInit {
   constructor(@Inject(DB) private readonly db: Db, private readonly rooms: RoomRegistry,
-    private readonly activities: Activities, private readonly voice: RoomVoice) {}
+    private readonly activities: Activities, private readonly voice: RoomVoice, private readonly votes: Votes) {}
+
+  onModuleInit() {
+    this.votes.on('activity', async (rt, v) => {
+      if (v.choice) await this.to(rt, v.choice as ActivityChoice);
+    });
+  }
+
+  /** /activity: the host changes it at once; another player proposes it to a vote. Said with its name and format
+   *  (« Tarot à 5 »), as its activity says it. */
+  async choose(rt: RoomRt, me: Account, choice: ActivityChoice): Promise<'applied' | 'vote'> {
+    if (!this.activities.ready(choice)) throw new UserError('Cette activité arrive bientôt.');
+    const label = this.activities.label(choice);
+    if (rt.room.hostId === me.id) {
+      await this.to(rt, choice);
+      await this.voice.say(rt, `${me.name} passe à ${label}.`, true);
+      return 'applied';
+    }
+    await this.votes.launch(rt, { kind: 'activity', by: me.id, choice, label: `propose de passer à ${label}` });
+    return 'vote';
+  }
 
   /** A round starts from another activity (« Distribuer » from the chat…): the room switches to its activity first. */
   async enter(rt: RoomRt, choice: ActivityChoice) {
