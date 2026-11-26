@@ -7,7 +7,6 @@ import { KICK_AFTER_MS, Table } from '@slopesque/engines';
 import { CARD_PLAYERS, cardGameOf, type CardGameKey, type CardsView } from '@slopesque/shared';
 import { ENV, type Env } from '../../config/config.module.js';
 import { discovered } from '../../discovered.js';
-import { MediaService } from '../../media/media.service.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { TableGame, type CardGame } from './table.js';
@@ -22,7 +21,7 @@ export class CardsTable implements OnModuleInit {
   private readonly games = new Map<CardGameKey, CardGame>();
 
   constructor(@Inject(ENV) readonly env: Env, private readonly rooms: RoomRegistry,
-    private readonly media: MediaService, private readonly discovery: DiscoveryService) {}
+    private readonly discovery: DiscoveryService) {}
 
   /** The card games join the table once every module is instantiated (each its module, imported once). */
   onModuleInit() {
@@ -51,10 +50,12 @@ export class CardsTable implements OnModuleInit {
       Record<CardGameKey, number>;
     const settings = { ...defaults, ...((rt.room.rules.cards as object | undefined) ?? {}) };
     const game = cardGameOf({});
-    rt.slots.cards = { game, players: defaults[game], settings, showTricks: true, settled: false, seats: [], paid: {},
-      turnSince: 0, robot: null, late: null, art: {} };
+    rt.slots.cards = { game, players: defaults[game], settings, settled: false, seats: [], paid: {},
+      turnSince: 0, robot: null, late: null };
     for (const g of this.games.values()) g.init(rt);
   }
+  /** What each game takes back from the database, right after init. */
+  async restore(rt: RoomRt) { for (const g of this.games.values()) await g.restore?.(rt); }
 
   /** Every game's round dropped. */
   clear(rt: RoomRt) { for (const g of this.games.values()) g.clear(rt); }
@@ -68,10 +69,8 @@ export class CardsTable implements OnModuleInit {
     const c = rt.slots.cards, mine = Table.seatOfUser(c.seats, me)?.id ?? null;
     // each game's view fills its own round (null: none), the CardGame's contract: together, the whole CardsView
     const games = Object.assign({}, ...[...this.games.values()].map(g => g.view(rt, mine))) as Partial<CardsView>;
-    const art = Object.fromEntries(Object.entries(c.art).map(([n, id]) => [n, this.media.url(id)]));
-    return { game: c.game, players: c.players, settings: c.settings, showTricks: c.showTricks, seats: c.seats,
-      ...games, next: games.next ?? null, paid: c.paid, turnSince: c.turnSince, late: this.lateSeat(rt),
-      art } as CardsView;
+    return { game: c.game, players: c.players, settings: c.settings, seats: c.seats,
+      ...games, next: games.next ?? null, paid: c.paid, turnSince: c.turnSince, late: this.lateSeat(rt) } as CardsView;
   }
   async emit(rt: RoomRt) { await this.rooms.emitEach(rt, me => ({ type: 'cards', cards: this.view(rt, me) })); }
 

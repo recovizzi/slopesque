@@ -1,12 +1,9 @@
 // The Cartes activity (openspec: define-game-concept, Cartes): the table of the game chosen with the activity, its
 // round cancelled when another activity or game is chosen, players taking a robot's seat or leaving it, /kick.
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { Table } from '@slopesque/engines';
 import { cardGameOf, READY_CARD_GAMES, type ActivityChoice } from '@slopesque/shared';
 import type { Account } from '../../accounts/accounts.service.js';
-import { DB, type Db } from '../../db/db.module.js';
-import { trumpArt } from '../../db/schema.js';
 import { UserError } from '../../errors.js';
 import { RoomActivity, type Activity } from '../../rooms/activity.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
@@ -20,7 +17,7 @@ import { CardsTable } from './table.service.js';
 export class CardsActivity implements Activity, OnModuleInit {
   readonly key = 'cards';
 
-  constructor(@Inject(DB) private readonly db: Db, private readonly rooms: RoomRegistry, private readonly table: CardsTable,
+  constructor(private readonly rooms: RoomRegistry, private readonly table: CardsTable,
     private readonly votes: Votes) {}
 
   /** What an accepted /kick does: the late player leaves the table. */
@@ -44,9 +41,10 @@ export class CardsActivity implements Activity, OnModuleInit {
 
   init(rt: RoomRt) { this.table.init(rt); }
 
-  /** The trumps' pictures; a game running when the server stopped is lost. */
+  /** What the games take back from the database (the Tarot's trumps' pictures); a game running when the server
+   *  stopped is lost. */
   async restore(rt: RoomRt) {
-    for (const a of await this.db.select().from(trumpArt).where(eq(trumpArt.roomId, rt.room.id))) rt.slots.cards.art[a.card] = a.mediaId;
+    await this.table.restore(rt);
     const live = this.rooms.wasLive(rt, 'cards');
     return live ? this.table.find(live)?.round ?? 'la partie de cartes' : null;
   }

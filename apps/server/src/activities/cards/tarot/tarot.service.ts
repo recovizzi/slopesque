@@ -9,6 +9,7 @@ import type { RoomRt } from '../../../rooms/room-rt.js';
 import { Palmares } from '../../palmares/palmares.service.js';
 import { TableGame, type CardGame, CardMove } from '../table.js';
 import { CardsTable } from '../table.service.js';
+import { TarotOptions } from './options.service.js';
 
 declare module '../../../rooms/room-rt.js' { interface RoomSlots { tarot: Tarot.Tarot | null } }
 
@@ -25,7 +26,7 @@ export class TarotGame implements CardGame {
   readonly defaultPlayers = 4;
 
   constructor(private readonly table: CardsTable, private readonly rooms: RoomRegistry,
-    private readonly palmares: Palmares) {}
+    private readonly palmares: Palmares, private readonly options: TarotOptions) {}
 
   /** « Tarot », or with its number of players (« Tarot à 5 »). */
   label(c: ActivityChoice) { return c.tarotPlayers ? `Tarot à ${c.tarotPlayers}` : 'Tarot'; }
@@ -34,11 +35,16 @@ export class TarotGame implements CardGame {
     if (to.tarotPlayers) rt.slots.cards.settings = { ...rt.slots.cards.settings, tarot: to.tarotPlayers };
   }
 
-  init(rt: RoomRt) { rt.slots.tarot = null; }
+  init(rt: RoomRt) { rt.slots.tarot = null; this.options.init(rt); }
+  restore(rt: RoomRt) { return this.options.restore(rt); }
   clear(rt: RoomRt) { rt.slots.tarot = null; }
   inRound(rt: RoomRt) { return !!rt.slots.tarot && rt.slots.tarot.phase !== 'done'; }
   turn(rt: RoomRt) { return rt.slots.tarot?.turn ?? null; }
-  view(rt: RoomRt, seat: string | null) { const t = rt.slots.tarot; return { tarot: t ? Tarot.tarotView(t, seat) : null }; }
+  /** The deal as this seat sees it, and the Tarot's options (shown whatever the game: the settings show them). */
+  view(rt: RoomRt, seat: string | null) {
+    const t = rt.slots.tarot;
+    return { tarot: t ? Tarot.tarotView(t, seat) : null, ...this.options.view(rt) };
+  }
 
   deal(rt: RoomRt) { return this.dealAt(rt, rt.slots.cards.settings.tarot as 4 | 5); }
 

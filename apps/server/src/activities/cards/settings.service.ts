@@ -1,12 +1,8 @@
-// The host's choices at the card table: the robots' level, the number of seats of each game, the way of dealing, the
-// last trick shown, the trumps' pictures (each trump of the Tarot dressed with a picture of the room).
-import { Inject, Injectable } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+// The host's choices at the card table, whatever the game: the robots' level, the number of seats of each game, the
+// way of dealing. (A game's own options are its module's: the Tarot's tricks and trumps' pictures, cards/tarot.)
+import { Injectable } from '@nestjs/common';
 import { TarotAI } from '@slopesque/engines';
 import { CARD_PLAYERS, type CardGameKey } from '@slopesque/shared';
-import { DB, type Db } from '../../db/db.module.js';
-import { trumpArt } from '../../db/schema.js';
-import { MediaService } from '../../media/media.service.js';
 import { UserError } from '../../errors.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
@@ -14,8 +10,7 @@ import { CardsTable } from './table.service.js';
 
 @Injectable()
 export class CardsSettings {
-  constructor(@Inject(DB) private readonly db: Db, private readonly rooms: RoomRegistry, private readonly table: CardsTable,
-    private readonly media: MediaService) {}
+  constructor(private readonly rooms: RoomRegistry, private readonly table: CardsTable) {}
 
   /** The robots' level at the card games. */
   async bots(rt: RoomRt, me: string, level: TarotAI.Level) {
@@ -48,39 +43,6 @@ export class CardsSettings {
       ? 'Distribution à l\'ancienne : les plis ramassés, coupés, distribués par paquets (plus de mains déséquilibrées), '
         + 'à partir de la donne suivante.'
       : 'Distribution aléatoire : le paquet mélangé à chaque donne, à partir de la donne suivante.');
-    await this.table.emit(rt);
-  }
-
-  async tricks(rt: RoomRt, me: string, show: boolean) {
-    this.rooms.hostOnly(rt, me);
-    rt.slots.cards.showTricks = show;
-    await this.table.emit(rt);
-  }
-
-  /** A trump dressed with a picture (its « trump » format), or given back its default look (null). */
-  async art(rt: RoomRt, me: string, card: number, mediaId: string | null) {
-    this.rooms.hostOnly(rt, me);
-    const c = rt.slots.cards, key = String(card), old = c.art[key];
-    if (mediaId) {
-      const m = await this.media.picture(mediaId, 'trump');
-      await this.db.insert(trumpArt).values({ roomId: rt.room.id, card: key, mediaId: m.id })
-        .onConflictDoUpdate({ target: [trumpArt.roomId, trumpArt.card], set: { mediaId: m.id } });
-      c.art[key] = m.id;
-    } else {
-      await this.db.delete(trumpArt).where(and(eq(trumpArt.roomId, rt.room.id), eq(trumpArt.card, key)));
-      delete c.art[key];
-    }
-    if (old && old !== mediaId) void this.media.sweep([old]);   // no longer used: deleted (unless used elsewhere)
-    await this.table.emit(rt);
-  }
-
-  async artReset(rt: RoomRt, me: string) {
-    this.rooms.hostOnly(rt, me);
-    const old = Object.values(rt.slots.cards.art);
-    await this.db.delete(trumpArt).where(eq(trumpArt.roomId, rt.room.id));
-    rt.slots.cards.art = {};
-    if (old.length) void this.media.sweep(old);
-    await this.rooms.say(rt, 'Les atouts reprennent leur habillage par défaut.');
     await this.table.emit(rt);
   }
 }

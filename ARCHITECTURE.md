@@ -31,7 +31,7 @@ rooms/        le noyau des salons : il ne nomme aucune activité ni aucun jeu
 activities/   une activité = un module : <nom>.service.ts (l'Activity) + <nom>.gateway.ts (ses intentions)
   chat/ disk/ poll/ wheel/ web/      les activités (chat/ : le salon sans autre activité, son seul nom)
   effects/ palmares/                 des modules, pas des activités : personne ne les choisit, aucune manche à annuler
-  cards/      la table commune (places, robots, rythme, exclusion, habillage des atouts) + tdc/ tarot/ holdem/ coinche/
+  cards/      la table commune (places, robots, rythme, exclusion) + tdc/ tarot/ holdem/ coinche/ (chacun ses options)
 chat/         messages, images, stickers, emoji, photo, aperçus de liens
 realtime/     connexion (handshake, hello), IntentRunner (validation zod, accusé { ok, value | error }, débit),
               SocketServer (le serveur Socket.IO, injecté), SERVER_PACKAGE (la version, lue une fois au démarrage)
@@ -49,8 +49,9 @@ noyau sait d'autre vient des catalogues du protocole (`packages/shared`) : `READ
 
 **Le contrat d'un jeu de cartes** (`activities/cards/table.ts`, `CardGame`) : ses mots (`name`, `round` — ce qu'un
 changement ou un redémarrage annule —, `nextRound`, `seatsRule`), `defaultPlayers`, `label` / `choose` (son format dans
-un choix d'activité : le Tarot à 4 ou à 5), puis sa manche (`init`, `clear`, `inRound`, `turn`, `view`, `deal`, `move`,
-`after`, `out`). La table commune ne nomme aucun jeu.
+un choix d'activité : le Tarot à 4 ou à 5), puis sa manche (`init`, `restore`, `clear`, `inRound`, `turn`, `view`,
+`deal`, `move`, `after`, `out`). La table commune ne nomme aucun jeu ; les options d'un seul jeu sont à son module (le
+Tarot : `tarot/options.service.ts`, plis visibles et habillage des atouts, ajoutés à la vue de la table).
 
 **Inscription par Nest** : une activité est un fournisseur marqué `@RoomActivity()`, un jeu de cartes `@TableGame()` ;
 la découverte de Nest (`DiscoveryService`) les liste en `onModuleInit` (`Activities`, `CardsTable`) — pas de liste
