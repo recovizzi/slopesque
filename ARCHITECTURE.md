@@ -21,9 +21,11 @@ l'affiche. Le protocole ne bouge qu'avec `packages/shared`, des deux côtés à 
 
 ```
 rooms/        le noyau des salons : il ne nomme aucune activité ni aucun jeu
-  room-registry.ts   salons en mémoire, joueurs connectés, règles (saveRules, setLive), émission (passée à RoomEvents)
-  room-events.ts     événements numérotés : à tout le salon (emit) ou à chacun ce qu'il peut voir (emitEach)
-  room-rules.ts      ce que disent les règles d'un salon : activité, session, réservé à l'hôte (fonctions, sans I/O)
+  room-registry.ts   salons en mémoire, joueurs connectés, règles enregistrées (saveRules, setLive, wasLive)
+  room-events.ts     événements numérotés : à tout le salon (emit) ou à chacun ce qu'il peut voir (emitEach) ;
+                     le canal du salon (to)
+  room-rules.ts      ce que disent les règles d'un salon : activité (activityOf), session (scopeOf), réservé à
+                     l'hôte (requireHost) — des fonctions, sans I/O, appelées directement
   room-members.service.ts les membres (lignes en base, vue, couleur au premier passage, « Participer »)
   room-voice.service.ts les lignes du salon dans le chat (say : générale, ou de la session en cours)
   scores.service.ts  les classements (points d'un jeu, « Réinitialiser la partie »)
@@ -73,8 +75,9 @@ ConsoleModule  Config, Db, Cache, Storage, Media, Accounts, Messages, RoomStore 
 
 Le noyau (`RoomsModule`) ne dépend ni du chat joué ni d'une activité ; `RoomRegistry` ne dépend plus de
 `ChatService` ni de `MediaService` : les membres, les lignes et les points sont leurs services, et l'émission est
-`RoomEvents`, sous eux tous. Les jeux de cartes injectent ces services comme les autres activités : le registre ne
-garde plus aucun raccourci (`say`, `nameOf`, `emitMember`, `setPlaying`, `addScore` ont disparu). Aucun message
+`RoomEvents`, sous eux tous. Les activités et les jeux de cartes injectent ces services (et `RoomEvents` pour
+émettre) et appellent les fonctions de `room-rules.ts` : le registre ne garde plus aucun raccourci (`say`, `nameOf`,
+`emitMember`, `setPlaying`, `addScore`, `emit`, `emitEach`, `to`, `activity`, `scope`, `hostOnly` ont disparu). Aucun message
 n'est inséré hors de `ChatService` : le vote (`sendVote`), le sondage continué dans le chat (`sendPoll`) et le
 crédit social (`sendCredit`) y passent.
 
@@ -87,13 +90,21 @@ son état dans `rt.slots.<clé>`, déclaré par son propre module (`declare modu
 noyau sait d'autre vient des catalogues du protocole (`packages/shared`) : `READY_ACTIVITIES`, `ACTIVITY_NAMES`,
 `scoreKey` / `SCORE_NAMES`, `CARD_GAMES` / `CARD_GAME_NAMES` / `CARD_PLAYERS`, `cardGameOf`, chacun construit à partir
 de ce que déclare chaque domaine. L'interface lit les mêmes noms (réglages, fenêtre /activity, commandes, palmarès) :
-un nom d'activité, de jeu ou de mode du Demi-disque (`DISK_MODE_NAMES`) ne s'écrit qu'une fois.
+un nom d'activité, de jeu ou de mode du Demi-disque (`DISK_MODE_NAMES`) ne s'écrit qu'une fois. Les schémas des
+intentions en sont tirés (`activityChoice` : les clés d'`ACTIVITY_NAMES` et de `DISK_MODE_NAMES`, `tarotPlayers` depuis
+`TAROT_GAME.players` ; `cards:players` depuis les places de `CARD_GAMES` ; `coinche:say` depuis les valeurs et atouts
+des moteurs), sans changer leur JSON (les empreintes de `protocol.test.ts`) ; une liste qui doit rester écrite telle
+que la version publiée la lit est liée à son type par une preuve à la compilation (`same<A, B>(true)`,
+`protocol/common.ts` : `holdem:act` et les coups des moteurs, `coinche:say` et `Coinche.Say`).
 
 **Le contrat d'un jeu de cartes** (`activities/cards/table.ts`, `CardGame`) : ses mots (`name`, `round` — ce qu'un
-changement ou un redémarrage annule —, `nextRound`, `seatsRule`), `defaultPlayers`, `label` / `choose` (son format dans
-un choix d'activité : le Tarot à 4 ou à 5), puis sa manche (`init`, `restore`, `clear`, `inRound`, `turn`, `view`,
-`deal`, `move`, `after`, `out`). La table commune ne nomme aucun jeu ; les options d'un seul jeu sont à son module (le
-Tarot : `tarot/options.service.ts`, plis visibles et habillage des atouts, ajoutés à la vue de la table).
+changement ou un redémarrage annule —, `nextRound`, `seatsRule`), `defaultPlayers`, `classicDeal` (il se distribue « à
+l'ancienne » : `cards:deal-mode` le concerne), `label` / `choose` (son format dans un choix d'activité : le Tarot à 4
+ou à 5), puis sa manche (`init`, `restore`, `clear`, `inRound`, `turn`, `view`, `deal`, `move`, `after`, `out`). La
+table commune ne nomme aucun jeu ni aucun de leurs réglages : elle garde le nombre de places de chaque jeu et le niveau
+des robots (`BotLevel`, `CardsTable.botLevel`), et range avec eux les réglages propres à un jeu sans les lire
+(`CardsTable.saveSettings`). Les options d'un seul jeu sont à son module (le Tarot : `tarot/options.service.ts`, plis
+visibles et habillage des atouts ; la Coinche : son décompte `next`), ajoutées à la vue de la table par sa `view`.
 
 **Inscription par Nest** : une activité est un fournisseur marqué `@RoomActivity()`, un jeu de cartes `@TableGame()` ;
 la découverte de Nest (`DiscoveryService`) les liste en `onModuleInit` (`Activities`, `CardsTable`) — pas de liste
@@ -109,7 +120,8 @@ dans `activityChoice` / `READY_ACTIVITIES`, son nom dans `ACTIVITY_NAMES`) ; une
 2. son domaine du protocole, `packages/shared/src/protocol/cards/<jeu>.ts` : sa vue, son entrée `<JEU>_GAME`
    (`key`, `name`, `players`, `score` : le nom de son classement), sa vue ajoutée à la table
    (`declare module './table.js' { interface CardGameViews { <jeu>: … } }`), ses intentions ; puis une ligne dans
-   `CARD_GAMES` (`cards/table.ts`), et comme tout domaine, dans `intents.ts` et `index.ts` ;
+   `CARD_GAMES` (`cards/table.ts`), et comme tout domaine, dans `intents.ts` et `index.ts` ; s'il a ses propres
+   réglages (voir plus bas), il les déclare là aussi ;
 3. son dossier `apps/server/src/activities/cards/<jeu>/` : `<jeu>.service.ts` (`@TableGame()`, `implements CardGame` :
    ses mots, ses places par défaut, sa manche ; son état dans `rt.slots.<jeu>`), `<jeu>.gateway.ts` (ses intentions),
    `<jeu>.module.ts` (imports : `RealtimeModule`, `CardsModule`, au besoin `PalmaresModule`) ;
@@ -117,6 +129,21 @@ dans `activityChoice` / `READY_ACTIVITIES`, son nom dans `ACTIVITY_NAMES`) ; une
 
 Ni le noyau (`rooms/`, `realtime/`), ni la table commune, ni `CardsActivity` ne changent. Son interface :
 « Ajouter un jeu de cartes (interface) » plus bas.
+
+**Un jeu avec ses propres réglages** (le Hold'em : ses règles ; la Coinche : son objectif) :
+1. dans son domaine du protocole, le réglage ajouté à ceux de la table, et au besoin un champ envoyé avec la table
+   quel que soit le jeu joué :
+   `declare module './table.js' { interface CardTableSettings { <réglage>?: … } interface CardsTableView { … } }` ;
+   son intention pour le changer (`<jeu>:<réglage>`, réservée à l'hôte) ;
+2. son service le lit (`rt.slots.cards.settings.<réglage> ?? <défaut>`) et l'écrit
+   (`requireHost`, puis `this.table.saveSettings(rt, { <réglage>: … })` : gardé dans les règles du salon avec les
+   autres, envoyé tel quel dans `settings`) ; un champ de la vue, il le renvoie depuis sa `view` (la Coinche : `next`,
+   null hors de son jeu) ;
+3. un jeu qui se distribue « à l'ancienne » déclare `dealMode?: DealMode` dans `CardTableSettings` et
+   `classicDeal = true` dans son service, et lit `settings.dealMode ?? 'random'` à chaque donne.
+
+La table commune et son protocole (`cards/table.ts`) ne changent pas : ils ne connaissent que les places, le niveau
+des robots et `CardTableSettings`.
 
 Dépendances : les activités dépendent du noyau (`RoomRegistry`, `RoomMembers`, `RoomVoice`, `Scores`, `Votes`,
 `ActivitySwitch`), jamais du moyeu (`HubModule`) ; le
