@@ -7,8 +7,8 @@ import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { and, eq, sql } from 'drizzle-orm';
 import type { Socket } from 'socket.io';
 import type postgres from 'postgres';
-import { creditWord, defaultHue, tierOf } from '@slopesque/engines';
-import { PRESENCE, SCORE_NAMES, scoreKey, type ActivityChoice, type RoomState } from '@slopesque/shared';
+import { creditWord, tierOf } from '@slopesque/engines';
+import { PRESENCE, type ActivityChoice, type RoomState } from '@slopesque/shared';
 import type { Account } from '../accounts/accounts.service.js';
 import { ChatService } from '../chat/chat.service.js';
 import { RoomLibrary } from '../chat/library.service.js';
@@ -19,9 +19,13 @@ import { SocketServer } from '../realtime/socket-server.js';
 import { Activities } from './activities.service.js';
 import type { Activity } from './activity.js';
 import { ActivitySwitch } from './activity-switch.service.js';
+import { RoomEvents } from './room-events.js';
+import { RoomMembers } from './room-members.service.js';
 import { RoomRegistry } from './room-registry.js';
 import type { RoomRt, RoomSlots, SocketData } from './room-rt.js';
 import { ADMIN_CHANNEL, RoomsService, type AdminNotice, type Room } from './rooms.service.js';
+import { RoomVoice } from './room-voice.service.js';
+import { Scores } from './scores.service.js';
 import { Votes } from './votes.service.js';
 
 @Injectable()
@@ -31,13 +35,15 @@ export class RoomHub implements OnModuleInit {
   constructor(@Inject(DB) private readonly db: Db, @Inject(SQL) private readonly sql: postgres.Sql,
     private readonly store: RoomsService, private readonly chat: ChatService, private readonly library: RoomLibrary,
     private readonly rooms: RoomRegistry, private readonly votes: Votes, private readonly activities: Activities,
-    private readonly switcher: ActivitySwitch, private readonly sockets: SocketServer) {}
+    private readonly switcher: ActivitySwitch, private readonly sockets: SocketServer,
+    private readonly events: RoomEvents, private readonly members: RoomMembers, private readonly voice: RoomVoice,
+    private readonly scores: Scores) {}
 
   async onModuleInit() {
     this.votes.on('host', async (rt, v) => {
       if (!v.target) return;
-      await this.rooms.setHost(rt, v.target);
-      await this.rooms.say(rt, `${await this.rooms.nameOf(rt, v.target)} devient l'hôte (vote accepté).`, true);
+      await this.setHost(rt, v.target);
+      await this.voice.say(rt, `${await this.members.nameOf(rt, v.target)} devient l'hôte (vote accepté).`, true);
     });
     this.votes.on('activity', async (rt, v) => {
       if (v.choice) await this.switcher.to(rt, v.choice as ActivityChoice);
@@ -78,14 +84,8 @@ export class RoomHub implements OnModuleInit {
     const rt = this.rooms.get(room.id) ?? await this.load(room);
     this.rooms.add(rt);
 
-    const inRoom = eq(roomMembers.roomId, room.id);
-    const existing = await this.db.query.roomMembers.findFirst({ where: and(inRoom, eq(roomMembers.accountId, me)) });
-    if (!existing) {
-      const taken = (await this.db.select({ hue: roomMembers.hue }).from(roomMembers).where(inRoom)).map(x => x.hue);
-      const hue = data.account.hue ?? defaultHue(taken);
-      await this.db.insert(roomMembers).values({ roomId: room.id, accountId: me, hue }).onConflictDoNothing();
-    }
-    if (!rt.room.hostId) await this.rooms.setHost(rt, me);   // a new room: its first player hosts it
+    const existing = await this.members.enroll(room.id, data.account);
+    if (!rt.room.hostId) await this.setHost(rt, me);   // a new room: its first player hosts it
 
     const m = rt.members.get(me) ?? { sockets: new Set(), awaySince: null, grace: null };
     rt.members.set(me, m);
@@ -95,8 +95,8 @@ export class RoomHub implements OnModuleInit {
     m.awaySince = null;
     data.roomId = room.id;
     await socket.join(`room:${room.id}`);
-    if (!existing) await this.rooms.say(rt, `${data.account.name} rejoint le salon.`, true);
-    if (!wasHere || !existing) await this.rooms.emitMember(rt, me);
+    if (!existing) await this.voice.say(rt, `${data.account.name} rejoint le salon.`, true);
+    if (!wasHere || !existing) await this.members.emit(rt, me);
     return this.state(rt, me, after);
   }
 
@@ -118,7 +118,7 @@ export class RoomHub implements OnModuleInit {
       m.awaySince = since;
       const mine = and(eq(roomMembers.roomId, rt.room.id), eq(roomMembers.accountId, me));
       void this.db.update(roomMembers).set({ lastSeenAt: new Date(since) }).where(mine);
-      void this.rooms.emitMember(rt, me);
+      void this.members.emit(rt, me);
       for (const a of this.activities.all()) void a.left?.(rt, me);
     }, PRESENCE.graceMs);
     m.grace.unref?.();
@@ -128,7 +128,7 @@ export class RoomHub implements OnModuleInit {
   async state(rt: RoomRt, me: string, after?: number): Promise<RoomState> {
     const r = rt.room;
     return { seq: rt.seq, room: { key: r.key, name: r.name, createdAt: r.createdAt.getTime() }, me, hostId: r.hostId,
-      members: await this.rooms.members(rt),
+      members: await this.members.list(rt),
       chat: after ? await this.chat.since(r.id, r.createdAt, after) : await this.chat.page(r.id, r.createdAt), serverTime: Date.now(),
       stickers: await this.library.stickers(rt), emoji: await this.library.emoji(rt),
       activity: this.rooms.activity(rt), scope: this.rooms.scope(rt),
@@ -140,28 +140,26 @@ export class RoomHub implements OnModuleInit {
     return rt.notice && Date.now() - rt.notice.at < 30 * 60_000 ? { id: rt.notice.id, title: rt.notice.title, text: rt.notice.text } : null;
   }
 
-  /** The activity played now. */
-  private current(rt: RoomRt) { return this.activities.of(this.rooms.activity(rt).activity); }
 
   // ---------------------------------------------------------------- activity, host, social credit, rankings
 
   async giveHost(rt: RoomRt, me: string, to: string) {
     if (rt.room.hostId !== me) throw new UserError('Seul l\'hôte peut donner son rôle.');
-    const [target] = await this.rooms.members(rt, to);
+    const [target] = await this.members.list(rt, to);
     if (!target) throw new UserError('Ce joueur n\'est pas dans le salon.');
-    await this.rooms.setHost(rt, to);
-    await this.rooms.say(rt, `${target.name} devient l'hôte.`, true);
+    await this.setHost(rt, to);
+    await this.voice.say(rt, `${target.name} devient l'hôte.`, true);
   }
 
   /** /hote: the host already; the host away for 5 min or more (or gone): the role at once; else a vote. */
   async askHost(rt: RoomRt, me: Account): Promise<'already' | 'taken' | 'vote'> {
     if (rt.room.hostId === me.id) return 'already';
-    const [host] = rt.room.hostId ? await this.rooms.members(rt, rt.room.hostId) : [];
+    const [host] = rt.room.hostId ? await this.members.list(rt, rt.room.hostId) : [];
     if (!host || host.presence === 'gone') {
-      await this.rooms.setHost(rt, me.id);
+      await this.setHost(rt, me.id);
       const mins = host?.awaySince ? Math.floor((Date.now() - host.awaySince) / 60_000) : 0;
       const why = host ? `${host.name} n'était plus là depuis ${mins} min` : 'l\'hôte avait quitté le salon';
-      await this.rooms.say(rt, `${me.name} devient l'hôte : ${why}.`, true);
+      await this.voice.say(rt, `${me.name} devient l'hôte : ${why}.`, true);
       return 'taken';
     }
     await this.votes.launch(rt, { kind: 'host', by: me.id, target: me.id, label: `demande à devenir l'hôte, à la place de ${host.name}` });
@@ -175,7 +173,7 @@ export class RoomHub implements OnModuleInit {
     const label = this.activities.label(choice);
     if (rt.room.hostId === me.id) {
       await this.switcher.to(rt, choice);
-      await this.rooms.say(rt, `${me.name} passe à ${label}.`, true);
+      await this.voice.say(rt, `${me.name} passe à ${label}.`, true);
       return 'applied';
     }
     await this.votes.launch(rt, { kind: 'activity', by: me.id, choice, label: `propose de passer à ${label}` });
@@ -191,19 +189,22 @@ export class RoomHub implements OnModuleInit {
     const message = await this.chat.sendCredit(rt.room.id,
       { by: me, to, delta, tier: tierOf(delta).name, words: creditWord(Math.abs(delta)) });
     this.rooms.emit(rt, { type: 'message', message });
-    await this.rooms.emitMember(rt, to);
+    await this.members.emit(rt, to);
   }
 
   /** « Réinitialiser la partie »: the ranking of the game being played back to zero (the others, and the Palmarès,
    *  kept); its activity starts again from its first round (the Demi-disque). */
-  async gameReset(rt: RoomRt, me: string) {
-    this.rooms.hostOnly(rt, me);
-    const key = scoreKey(this.rooms.activity(rt));
-    if (!key) throw new UserError('Cette activité n\'a pas de classement.');
-    await this.db.update(roomMembers).set({ scores: sql`${roomMembers.scores} - ${key}::text` }).where(eq(roomMembers.roomId, rt.room.id));
-    await this.current(rt)?.reset?.(rt);
-    for (const m of await this.rooms.members(rt)) await this.rooms.emitMember(rt, m.id);   // the absent ones too
-    await this.rooms.say(rt, `Le classement ${SCORE_NAMES[key]} est remis à zéro (le palmarès est gardé).`);
+  gameReset(rt: RoomRt, me: string) { return this.scores.reset(rt, me); }
+
+  async setHost(rt: RoomRt, to: string) {
+    await this.db.update(rooms).set({ hostId: to }).where(eq(rooms.id, rt.room.id));
+    rt.room = { ...rt.room, hostId: to };
+    this.events.emit(rt, { type: 'host', hostId: to });
+  }
+
+  /** A profile changed: every room where the player is shown hears it. */
+  async profileChanged(accountId: string) {
+    for (const rt of this.rooms.all()) if (rt.members.has(accountId)) await this.members.emit(rt, accountId);
   }
 
   // ---------------------------------------------------------------- the console's notices

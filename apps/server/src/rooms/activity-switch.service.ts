@@ -11,11 +11,12 @@ import { rooms } from '../db/schema.js';
 import { Activities } from './activities.service.js';
 import { RoomRegistry } from './room-registry.js';
 import type { RoomRt } from './room-rt.js';
+import { RoomVoice } from './room-voice.service.js';
 
 @Injectable()
 export class ActivitySwitch {
   constructor(@Inject(DB) private readonly db: Db, private readonly rooms: RoomRegistry,
-    private readonly activities: Activities) {}
+    private readonly activities: Activities, private readonly voice: RoomVoice) {}
 
   /** A round starts from another activity (« Distribuer » from the chat…): the room switches to its activity first. */
   async enter(rt: RoomRt, choice: ActivityChoice) {
@@ -30,7 +31,7 @@ export class ActivitySwitch {
       const lost: string[] = [];
       for (const a of all) { const l = await a.cancel?.(rt, choice); if (l) lost.push(l); }
       const verb = lost.length > 1 ? 'sont annulés' : 'est annulé(e)';
-      if (lost.length) await this.rooms.say(rt, `Changement d'activité : ${lost.join(' et ')} en cours ${verb}.`, true);
+      if (lost.length) await this.voice.say(rt, `Changement d'activité : ${lost.join(' et ')} en cours ${verb}.`, true);
     }
     for (const a of all) await a.choose?.(rt, choice);
     const scope = ((rt.room.rules.scope as number | undefined) ?? 0) + 1;   // a new session

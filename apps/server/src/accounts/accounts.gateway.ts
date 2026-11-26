@@ -4,21 +4,21 @@ import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from
 import type { Socket } from 'socket.io';
 import { IntentRunner } from '../realtime/intent-runner.js';
 import { SocketServer } from '../realtime/socket-server.js';
-import { RoomRegistry } from '../rooms/room-registry.js';
+import { RoomHub } from '../rooms/room-hub.service.js';
 import type { SocketData } from '../rooms/room-rt.js';
 import { AccountsService } from './accounts.service.js';
 
 @WebSocketGateway()
 export class AccountsGateway {
   constructor(private readonly intents: IntentRunner, private readonly accounts: AccountsService,
-    private readonly rooms: RoomRegistry, private readonly sockets: SocketServer) {}
+    private readonly hub: RoomHub, private readonly sockets: SocketServer) {}
 
   @SubscribeMessage('profile:update')
   profile(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.run('profile:update', b, async v => {
       const a = await this.accounts.updateProfile(this.intents.me(s).id, v);
       (s.data as SocketData).account = a;
-      await this.rooms.profileChanged(a.id);
+      await this.hub.profileChanged(a.id);
       return this.accounts.view(a);
     });
   }

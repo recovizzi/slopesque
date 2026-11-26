@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { UserError } from '../../errors.js';
 import { RoomActivity, type Activity } from '../../rooms/activity.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
+import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 
 @RoomActivity()
@@ -11,7 +12,7 @@ import type { RoomRt } from '../../rooms/room-rt.js';
 export class WebActivity implements Activity {
   readonly key = 'lowtide';
 
-  constructor(private readonly rooms: RoomRegistry) {}
+  constructor(private readonly rooms: RoomRegistry, private readonly voice: RoomVoice) {}
 
   label() { return 'Low Tide'; }
 
@@ -27,6 +28,6 @@ export class WebActivity implements Activity {
     const web = { ...((rt.room.rules.web as Record<string, string> | undefined) ?? {}), [integration]: u.href };
     await this.rooms.saveRules(rt, 'web', web);
     this.rooms.emit(rt, { type: 'web', web });
-    await this.rooms.say(rt, `Nouvelle adresse pour Low Tide : ${u.host}`);
+    await this.voice.say(rt, `Nouvelle adresse pour Low Tide : ${u.host}`);
   }
 }
