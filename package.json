@@ -9,9 +9,10 @@
   "scripts": {
     "dev": "node tools/dev.mjs",
     "build": "turbo run build",
-    "check": "turbo run typecheck lint test",
+    "check": "pnpm lint:tools && turbo run typecheck lint test",
     "typecheck": "turbo run typecheck",
-    "lint": "turbo run lint",
+    "lint": "pnpm lint:tools && turbo run lint",
+    "lint:tools": "cd tools && eslint . && node check-size.mjs",
     "test": "turbo run test",
     "doctor": "node tools/doctor.mjs",
     "admin": "pnpm --filter @slopesque/server admin",

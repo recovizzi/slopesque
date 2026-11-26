@@ -16,7 +16,7 @@ concept, les règles des jeux). La maquette de référence (comportements, captu
 | `packages/engines` | règles pures testées : code, clés, couleurs, liens, votes, crédit, Demi-disque, Sondage, Roulette, Trou du cul, places à table, Tarot, Texas Hold'em et Coinche (vues par place, robots par niveau ; `pnpm tarot:duel`, `pnpm holdem:duel`, `pnpm coinche:duel` les mesurent) |
 | `tests/e2e` | Playwright : deux joueurs avec la vraie extension contre le serveur (`E2E_STACK=1` : contre la pile de production locale) |
 | `infra` | `docker-compose.yml` (dev, 127.0.0.1 : Postgres 23432, Redis 23379, RustFS 23900), `docker-compose.prod.yml` (un seul port public) |
-| `tools` | `dev.mjs`, `doctor.mjs`, `stack.mjs`, `deploy.mjs`, `scan-secrets.mjs`, `check-size.mjs` (≤ 300 lignes par fichier, lancé par le `lint` de chaque paquet) |
+| `tools` | `dev.mjs`, `doctor.mjs`, `stack.mjs`, `deploy.mjs`, `scan-secrets.mjs`, `check-size.mjs` (≤ 300 lignes par fichier, lancé par le `lint` de chaque paquet et par `pnpm lint:tools`) |
 
 ## Commandes
 
@@ -50,7 +50,8 @@ pnpm deploy:prod         # déploiement (--check, --init la 1re fois, --dry-run 
    joueur rendu par React (`RichText`), jamais de HTML texte. Une feuille de style vit à côté de sa fonctionnalité et
    s'ajoute à la liste de `app/styles.ts` (pas d'`import` CSS dans un composant) ; couleurs : un jeton, ou une propriété
    nommée en tête de la feuille de la fonctionnalité.
-10. **Garde-fous** (le `lint` de chaque paquet, sur tout son dossier : sources, tests, scripts) : ESLint
+10. **Garde-fous** (le `lint` de chaque paquet, sur tout son dossier : sources, tests, scripts ; `pnpm lint:tools` pour
+   `tools/` à la racine, lancé en tête de `pnpm check`) : ESLint
    (`eslint.config.js` : pas d'`any`, pas de `as unknown as`, règles des hooks React et dépendances des effets
    complètes — une valeur laissée hors des dépendances exprès se lit par `useEffectEvent`) ; 300 lignes au plus par
    fichier (`tools/check-size.mjs`, sinon un commentaire `size-exception: <pourquoi>` en tête).

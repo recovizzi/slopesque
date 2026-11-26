@@ -17,11 +17,18 @@ const port = url => new Promise(res => {
   } catch { res(false); }
 });
 
-file.endsWith('.example') ? warn('Configuration', '.env absent : valeurs de .env.example (développement)') : ok('Configuration', '.env');
-spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0 ? ok('Docker') : bad('Docker', 'ne répond pas : lance Docker');
-(await port(env.DATABASE_URL.replace(/^postgres(ql)?:/, 'http:'))) ? ok('Postgres', 'joignable') : bad('Postgres', 'injoignable : `pnpm services:up` (indispensable)');
-env.REDIS_URL ? ((await port(env.REDIS_URL.replace(/^redis:/, 'http:'))) ? ok('Redis', 'joignable') : warn('Redis', 'injoignable : pas de cache (mode dégradé)')) : warn('Redis', 'non configuré : pas de cache');
-env.S3_ENDPOINT ? ((await port(env.S3_ENDPOINT)) ? ok('RustFS', 'joignable') : warn('RustFS', 'injoignable : images indisponibles')) : warn('RustFS', 'non configuré : images indisponibles');
+if (file.endsWith('.example')) warn('Configuration', '.env absent : valeurs de .env.example (développement)');
+else ok('Configuration', '.env');
+if (spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0) ok('Docker');
+else bad('Docker', 'ne répond pas : lance Docker');
+if (await port(env.DATABASE_URL.replace(/^postgres(ql)?:/, 'http:'))) ok('Postgres', 'joignable');
+else bad('Postgres', 'injoignable : `pnpm services:up` (indispensable)');
+if (!env.REDIS_URL) warn('Redis', 'non configuré : pas de cache');
+else if (await port(env.REDIS_URL.replace(/^redis:/, 'http:'))) ok('Redis', 'joignable');
+else warn('Redis', 'injoignable : pas de cache (mode dégradé)');
+if (!env.S3_ENDPOINT) warn('RustFS', 'non configuré : images indisponibles');
+else if (await port(env.S3_ENDPOINT)) ok('RustFS', 'joignable');
+else warn('RustFS', 'injoignable : images indisponibles');
 
 let health = null;
 try { health = await (await fetch(`http://localhost:${env.PORT}/api/health`, { signal: AbortSignal.timeout(1500) })).json(); } catch { /* not running */ }
@@ -30,18 +37,23 @@ if (health) {
   const u = health.storage;
   if (u) {
     const pct = `${(u.ratio * 100).toFixed(1)} % de ${(u.quotaBytes / 1024 ** 3).toFixed(0)} Go`;
-    u.level === 'ok' ? ok('Place', pct) : u.level === 'warn' ? warn('Place', `${pct} : bientôt plein`) : bad('Place', `${pct} : envois d'images refusés`);
+    if (u.level === 'ok') ok('Place', pct);
+    else if (u.level === 'warn') warn('Place', `${pct} : bientôt plein`);
+    else bad('Place', `${pct} : envois d'images refusés`);
   }
 } else warn('Serveur', `ne répond pas sur le port ${env.PORT} (lance \`pnpm dev\`)`);
 
-env.KLIPY_API_KEY || env.GIPHY_API_KEY
-  ? ok('GIF', [env.KLIPY_API_KEY && 'KLIPY', env.GIPHY_API_KEY && 'GIPHY'].filter(Boolean).join(' + '))
-  : warn('GIF', 'aucune clé : la fenêtre GIF le dit (voir MANQUES.md)');
+if (env.KLIPY_API_KEY || env.GIPHY_API_KEY)
+  ok('GIF', [env.KLIPY_API_KEY && 'KLIPY', env.GIPHY_API_KEY && 'GIPHY'].filter(Boolean).join(' + '));
+else warn('GIF', 'aucune clé : la fenêtre GIF le dit (voir MANQUES.md)');
 const insecure = !/^https:/.test(env.PUBLIC_URL) && !/\/\/(localhost|127\.)/.test(env.PUBLIC_URL);
-insecure ? warn('Chiffrement', `${env.PUBLIC_URL} : connexion non chiffrée`) : ok('Chiffrement', /^https:/.test(env.PUBLIC_URL) ? 'https' : 'local (pas besoin)');
+if (insecure) warn('Chiffrement', `${env.PUBLIC_URL} : connexion non chiffrée`);
+else ok('Chiffrement', /^https:/.test(env.PUBLIC_URL) ? 'https' : 'local (pas besoin)');
 warn('Sauvegardes', 'aucune : une base, un disque ou un salon supprimés ne se récupèrent pas');
-env.WEB_EXT_API_KEY && env.WEB_EXT_API_SECRET ? ok('Signature Firefox', 'clés AMO en local') : warn('Signature Firefox', 'clés AMO absentes en local (la CI a les siennes, voir MANQUES.md)');
-existsSync(env.CHROME_CRX_KEY_FILE || join(ROOT, 'slopesque-crx.pem')) ? ok('Clé CRX', 'présente en local') : warn('Clé CRX', 'absente en local : pas de .crx signé hors CI');
+if (env.WEB_EXT_API_KEY && env.WEB_EXT_API_SECRET) ok('Signature Firefox', 'clés AMO en local');
+else warn('Signature Firefox', 'clés AMO absentes en local (la CI a les siennes, voir MANQUES.md)');
+if (existsSync(env.CHROME_CRX_KEY_FILE || join(ROOT, 'slopesque-crx.pem'))) ok('Clé CRX', 'présente en local');
+else warn('Clé CRX', 'absente en local : pas de .crx signé hors CI');
 
 const w = Math.max(...rows.map(r => r[1].length));
 console.log(rows.map(([s, what, note]) => `${s} ${what.padEnd(w)}  ${note}`).join('\n'));

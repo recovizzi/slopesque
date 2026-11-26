@@ -2,7 +2,7 @@
 // message when it was there (or when I just wrote); shown again, resized or a picture loaded, it stays at its bottom.
 // Higher up, a button brings it back down, with the number of messages arrived since; at its top, the older messages
 // are asked for (the place kept).
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type RefObject, type UIEvent, type WheelEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject, type UIEvent, type WheelEvent } from 'react';
 import { request } from '../../../app/net';
 import { useStore } from '../../../app/store';
 import { freshCount, nearBottom, nearTop } from '../model';
@@ -22,7 +22,7 @@ export function useChatScroll(listRef: RefObject<HTMLUListElement | null>) {
   const count = chat.messages.length,
     last = chat.messages.at(-1);
 
-  const onNewMessage = useEffectEvent(() => {
+  useLayoutEffect(() => {
     const el = listRef.current;
     if (el && (atBottom.current || last?.from === me)) el.scrollTop = el.scrollHeight;
     else if (last && lastSeen.current && last.id > lastSeen.current) {
@@ -30,8 +30,10 @@ export function useChatScroll(listRef: RefObject<HTMLUListElement | null>) {
       setUnread(n => n + fresh);
     }
     if (last) lastSeen.current = last.id;
-  });
-  useLayoutEffect(() => onNewMessage(), [count, last?.id, me]); // a new message (not each change of one)
+    // Runs on a new message only, not on each change of one (a reaction, an edit). Not an effect event: one called
+    // from a layout effect missed the new messages (the « button counts the new messages » e2e, 2026-11-26).
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- deliberate: keyed on the last message's id
+  }, [count, last?.id, me]);
 
   useEffect(() => {
     const el = listRef.current!;

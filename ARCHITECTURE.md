@@ -157,7 +157,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 - **Styles** : une feuille par composant ou fonctionnalité, à côté de son code, ajoutée à `app/styles.ts` à son
   niveau (jetons → base → design → app → features → fx → infobulle) ; jamais d'`import` CSS dans un composant.
 - **Taille** : 300 lignes au plus par fichier (sinon un commentaire `size-exception:` dit pourquoi en tête), vérifiée
-  dans tous les paquets par `tools/check-size.mjs`.
+  dans tous les paquets (et dans `tools/`, par `pnpm lint:tools`) par `tools/check-size.mjs`.
 - **Hooks** : les règles des hooks et des dépendances complètes (ESLint `react-hooks`) ; une valeur qu'un effet lit
   sans devoir le relancer passe par `useEffectEvent`.
 - **Logique pure à part** : calculs, géométrie, tris et libellés dans `model.ts` (testés par Vitest) ; les

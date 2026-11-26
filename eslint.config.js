@@ -1,5 +1,6 @@
 // Lint for the whole monorepo: TypeScript rules, no type-aware rules (fast); each package runs it on its own folder
-// (sources, tests, scripts, configuration), then tools/check-size.mjs (300 lines at most per file; tests/e2e aside).
+// (sources, tests, scripts, configuration), then tools/check-size.mjs (300 lines at most per file); the root `tools/` have
+// the same two checks (`pnpm lint:tools`, run first by `pnpm check` and `pnpm lint`).
 import js from '@eslint/js';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
