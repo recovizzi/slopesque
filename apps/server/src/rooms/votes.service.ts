@@ -2,11 +2,8 @@
 // rewritten at each vote, decided at its end (2 minutes, or everyone voted); the votes a restart left open are
 // cancelled at start. What an accepted vote does belongs to whoever launches its kind, registered in its onModuleInit:
 // RoomHost (host), ActivitySwitch (activity), the card table (kick).
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
-import { eq, sql } from 'drizzle-orm';
+import { Injectable, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { castVote, closeVote, startVote, type Vote, type VoteKind } from '@slopesque/engines';
-import { DB, type Db } from '../db/db.module.js';
-import { messages } from '../db/schema.js';
 import { ChatService } from '../chat/chat.service.js';
 import { UserError } from '../errors.js';
 import { RoomRegistry } from './room-registry.js';
@@ -15,11 +12,10 @@ import type { RoomRt } from './room-rt.js';
 type Outcome = (rt: RoomRt, v: Vote) => Promise<void>;
 
 @Injectable()
-export class Votes implements OnModuleInit {
+export class Votes implements OnModuleInit, OnModuleDestroy {
   private readonly outcomes = new Map<VoteKind, Outcome>();
 
   constructor(
-    @Inject(DB) private readonly db: Db,
     private readonly chat: ChatService,
     private readonly rooms: RoomRegistry,
   ) {}
@@ -47,12 +43,7 @@ export class Votes implements OnModuleInit {
   }
 
   private async save(rt: RoomRt, v: Vote) {
-    const [row] = await this.db
-      .update(messages)
-      .set({ data: { vote: v } })
-      .where(eq(messages.id, rt.vote!.id))
-      .returning();
-    this.rooms.emit(rt, { type: 'message-updated', message: this.chat.view(row!) });
+    this.rooms.emit(rt, { type: 'message-updated', message: await this.chat.updateVote(rt.vote!.id, v) });
   }
 
   async cast(rt: RoomRt, me: string, id: number, yes: boolean) {
@@ -76,14 +67,11 @@ export class Votes implements OnModuleInit {
 
   /** At start: the votes left open by a restart are cancelled, and it is said. */
   async cancelOpen() {
-    const open = await this.db
-      .select()
-      .from(messages)
-      .where(sql`${messages.kind} = 'vote' and ${messages.data}->'vote'->>'result' is null`);
-    for (const m of open) {
-      const vote: Vote = { ...(m.data as { vote: Vote }).vote, result: 'cancelled' };
-      await this.db.update(messages).set({ data: { vote } }).where(eq(messages.id, m.id));
-      await this.chat.send(m.roomId, null, 'Le serveur a redémarré : vote annulé.', null, 'system');
-    }
+    await this.chat.cancelOpenVotes();
+  }
+
+  /** The server stops: no vote's clock runs any more. */
+  onModuleDestroy() {
+    for (const rt of this.rooms.all()) if (rt.vote) clearTimeout(rt.vote.timer);
   }
 }

@@ -75,7 +75,7 @@ HubModule      RoomStore, Messages, Socket, Realtime, Chat
 ChatModule     Messages, Media, Accounts, Cache, Realtime
 RealtimeModule Cache, Rooms (réexporté : le module d'une passerelle n'importe que lui)
 RoomsModule    Messages, Media, Discovery, Socket
-MessagesModule Media            MediaModule  Storage, Cache       AccountsModule  Cache
+MessagesModule Media, RoomStore  MediaModule  Storage, Cache       AccountsModule  Cache
 RoomStoreModule, CacheModule, StorageModule, SocketModule : aucun
 ConsoleModule  Config, Db, Cache, Storage, Media, Accounts, Messages, RoomStore (la console ne joue aucun salon)
 ```
@@ -84,8 +84,12 @@ Le noyau (`RoomsModule`) ne dépend ni du chat joué ni d'une activité ; `RoomR
 `ChatService` ni de `MediaService` : les membres, les lignes et les points sont leurs services, et l'émission est
 `RoomEvents`, sous eux tous. Les jeux de cartes injectent ces services comme les autres activités : le registre ne
 garde plus aucun raccourci (`say`, `nameOf`, `emitMember`, `setPlaying`, `addScore` ont disparu). Aucun message
-n'est inséré hors de `ChatService` : le vote (`sendVote`), le sondage continué dans le chat (`sendPoll`) et le
-crédit social (`sendCredit`) y passent.
+n'est inséré ni réécrit hors de `ChatService` : le vote (`sendVote`, `updateVote`, `cancelOpenVotes`), le sondage
+continué dans le chat (`sendPoll`, `updatePoll`) et le crédit social (`sendCredit`) y passent. De même, chaque table
+n'est écrite que par son service : `rooms` par `RoomsService` (`touch`, `setHost`) et `RoomRegistry.saveRules` (les
+règles, y compris au changement d'activité), `room_members` par `RoomMembers` (points, crédit, photo, présence).
+Seule la console d'admin (CLI) écrit directement. Les minuteurs par salon (grâce de présence, fin d'un vote) sont
+arrêtés à l'arrêt du serveur (`onModuleDestroy`).
 
 **Le contrat d'activité** (`rooms/activity.ts`) : `label` (son nom et son format, pour le chat : « Tarot à 5 »),
 `ready` (ce format peut-il être choisi), `session` (deux choix de l'activité dont la session diffère sont un changement

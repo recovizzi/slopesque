@@ -1,7 +1,7 @@
 // Who is in a room (openspec: realtime-sync, game-session): a player joins with each of his connections; he is away
 // only after a 15 s grace once his last one left (a page change doesn't make him blink away). His first join makes
 // his row in the room (said in the chat), and the host of a new room.
-import { Injectable } from '@nestjs/common';
+import { Injectable, type OnModuleDestroy } from '@nestjs/common';
 import type { Socket } from 'socket.io';
 import { PRESENCE } from '@slopesque/shared';
 import { Activities } from './activities.service.js';
@@ -15,7 +15,7 @@ import { RoomVoice } from './room-voice.service.js';
 export type Connection = Pick<Socket, 'id' | 'data' | 'join' | 'leave'>;
 
 @Injectable()
-export class Presence {
+export class Presence implements OnModuleDestroy {
   constructor(
     private readonly rooms: RoomRegistry,
     private readonly members: RoomMembers,
@@ -73,6 +73,11 @@ export class Presence {
   /** The room is no longer played (deleted by the console): no grace ends in it any more. */
   drop(rt: RoomRt) {
     for (const m of rt.members.values()) if (m.grace) clearTimeout(m.grace);
+  }
+
+  /** The server stops: no grace is left running in any room. */
+  onModuleDestroy() {
+    for (const rt of this.rooms.all()) this.drop(rt);
   }
 
   /** A profile changed: every room where the player is shown hears it. */

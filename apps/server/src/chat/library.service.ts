@@ -5,7 +5,7 @@ import { and, desc, eq, inArray } from 'drizzle-orm';
 import type { EmojiView, StickerView } from '@slopesque/shared';
 import type { Account } from '../accounts/accounts.service.js';
 import { DB, type Db } from '../db/db.module.js';
-import { customEmoji, media, roomMembers, stickers } from '../db/schema.js';
+import { customEmoji, media, stickers } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
 import { UserError } from '../errors.js';
 import { RoomRegistry } from '../rooms/room-registry.js';
@@ -121,13 +121,8 @@ export class RoomLibrary {
   // ---------------------------------------------------------------- photo
   /** My photo in this room (null: removed); the old one is deleted at once. */
   async setPhoto(rt: RoomRt, me: string, pic: MediaRow | null) {
-    const mine = and(eq(roomMembers.roomId, rt.room.id), eq(roomMembers.accountId, me));
-    const [before] = await this.db.select({ p: roomMembers.photoId }).from(roomMembers).where(mine);
-    await this.db
-      .update(roomMembers)
-      .set({ photoId: pic?.id ?? null })
-      .where(mine);
-    if (before?.p && before.p !== pic?.id) await this.media.sweep([before.p]);
+    const before = await this.members.swapPhoto(rt.room.id, me, pic?.id ?? null);
+    if (before && before !== pic?.id) await this.media.sweep([before]);
     await this.members.emit(rt, me);
   }
 }

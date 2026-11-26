@@ -3,7 +3,8 @@
 // is played (its intents, the room's library) is the ChatModule.
 import { Module } from '@nestjs/common';
 import { MediaModule } from '../media/media.module.js';
+import { RoomStoreModule } from '../rooms/room-store.module.js';
 import { ChatService } from './chat.service.js';
 
-@Module({ imports: [MediaModule], providers: [ChatService], exports: [ChatService] })
+@Module({ imports: [MediaModule, RoomStoreModule], providers: [ChatService], exports: [ChatService] })
 export class MessagesModule {}

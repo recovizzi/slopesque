@@ -1,0 +1,73 @@
+// RoomLoader, with @nestjs/testing: each activity restored from the saved rules; the rounds a restart lost are
+// forgotten, said in the chat and in a notice; the room's live games cleared; nothing lost, nothing said.
+import { Test } from '@nestjs/testing';
+import { describe, expect, it, vi } from 'vitest';
+import { ChatService } from '../../src/chat/chat.service.js';
+import { Activities } from '../../src/rooms/activities.service.js';
+import { RoomLoader } from '../../src/rooms/room-loader.service.js';
+import { RoomRegistry } from '../../src/rooms/room-registry.js';
+import { room } from './fixtures.js';
+
+async function setup(lost: Record<string, string | null>) {
+  const order: string[] = [];
+  const list = Object.entries(lost).map(([key, l]) => ({
+    key,
+    init: vi.fn(() => void order.push(`init:${key}`)),
+    restore: vi.fn(async () => (order.push(`restore:${key}`), l)),
+    forget: vi.fn(async () => void order.push(`forget:${key}`)),
+  }));
+  const chat = { send: vi.fn(async (..._a: unknown[]) => ({})) };
+  const registry = { get: () => undefined, add: vi.fn(), saveRules: vi.fn(async () => void order.push('saveRules')) };
+  const module = await Test.createTestingModule({
+    providers: [
+      RoomLoader,
+      { provide: Activities, useValue: { all: () => list } },
+      { provide: ChatService, useValue: chat },
+      { provide: RoomRegistry, useValue: registry },
+    ],
+  }).compile();
+  return { loader: module.get(RoomLoader), order, chat, registry, list };
+}
+
+describe('RoomLoader', () => {
+  it('nothing lost: every activity initialised then restored, nothing forgotten, said or noticed', async () => {
+    const { loader, order, chat, registry } = await setup({ disk: null, poll: null });
+    const rt = await loader.open(room());
+    expect(order).toEqual(['init:disk', 'init:poll', 'restore:disk', 'restore:poll']);
+    expect(chat.send).not.toHaveBeenCalled();
+    expect(rt.notice).toBeNull();
+    expect(registry.saveRules).not.toHaveBeenCalled();
+    expect(registry.add).toHaveBeenCalledWith(rt);
+  });
+
+  it('a lost round: forgotten after every restore, live games cleared, said in the chat and in a notice', async () => {
+    const { loader, order, chat, registry, list } = await setup({ disk: null, poll: 'le sondage', cards: 'la manche' });
+    const rt = await loader.open(room({ rules: { live: { poll: 'x' } } }));
+    expect(order.slice(3)).toEqual([
+      'restore:disk',
+      'restore:poll',
+      'restore:cards',
+      'forget:poll',
+      'forget:cards',
+      'saveRules',
+    ]);
+    expect(list[0]!.forget).not.toHaveBeenCalled();
+    expect(registry.saveRules).toHaveBeenCalledWith(rt, 'live', {});
+    expect(chat.send).toHaveBeenCalledWith(
+      rt.room.id,
+      null,
+      'Le serveur a redémarré : le sondage et la manche en cours sont annulés.',
+      null,
+      'system',
+    );
+    expect(rt.notice).toMatchObject({ title: 'Partie perdue' });
+    expect(rt.notice?.text).toContain('Le serveur a redémarré pendant le sondage et la manche : ils sont annulés.');
+  });
+
+  it('a single lost round is said in the singular', async () => {
+    const { loader, chat } = await setup({ poll: 'le sondage' });
+    const rt = await loader.open(room());
+    expect(chat.send.mock.calls[0]![2]).toBe('Le serveur a redémarré : le sondage en cours est annulé(e).');
+    expect(rt.notice?.text).toContain('la partie est annulée');
+  });
+});

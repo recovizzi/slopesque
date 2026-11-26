@@ -15,8 +15,9 @@ import {
 } from '@slopesque/shared';
 import type { Vote } from '@slopesque/engines';
 import { DB, type Db } from '../db/db.module.js';
-import { media, messages, reactions, rooms } from '../db/schema.js';
+import { media, messages, reactions } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
+import { RoomsService } from '../rooms/rooms.service.js';
 import { chatPollView, quote, type CreditData, type Row, type StoredChatPoll } from './message-views.js';
 
 export { chatPollView, type CreditData, type StoredChatPoll } from './message-views.js';
@@ -29,6 +30,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   constructor(
     @Inject(DB) private readonly db: Db,
     private readonly media: MediaService,
+    private readonly rooms: RoomsService,
   ) {}
 
   onModuleInit() {
@@ -184,7 +186,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     return this.withQuote(roomId, m!);
   }
   private async withQuote(roomId: string, m: Row, pic?: MediaRow) {
-    await this.db.update(rooms).set({ lastActivityAt: new Date() }).where(eq(rooms.id, roomId));
+    await this.rooms.touch(roomId);
     let q: Quote | null = null;
     if (m.replyTo !== null) {
       const [t] = await this.db
@@ -236,6 +238,34 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     return { id: m!.id, message: this.view(m!) };
   }
 
+  /** A vote's message rewritten (its votes, then its result): its view. */
+  async updateVote(id: number, vote: Vote) {
+    return this.view((await this.rewrite(id, { vote }))!);
+  }
+
+  private async rewrite(id: number, data: Row['data']) {
+    return (await this.db.update(messages).set({ data }).where(eq(messages.id, id)).returning())[0];
+  }
+
+  /** The votes a restart left open are cancelled (their message rewritten), and it is said in each room. */
+  async cancelOpenVotes() {
+    const open = await this.db
+      .select()
+      .from(messages)
+      .where(sql`${messages.kind} = 'vote' and ${messages.data}->'vote'->>'result' is null`);
+    for (const m of open) {
+      const vote: Vote = { ...(m.data as { vote: Vote }).vote, result: 'cancelled' };
+      await this.rewrite(m.id, { vote });
+      await this.send(m.roomId, null, 'Le serveur a redémarré : vote annulé.', null, 'system');
+    }
+  }
+
+  /** A chat poll's message rewritten (its answers kept): its view, null when the message is gone. */
+  async updatePoll(id: number, cp: StoredChatPoll) {
+    const row = await this.rewrite(id, { chatPoll: cp });
+    return row ? this.view(row) : null;
+  }
+
   /** A poll continued in the chat: its message, in its host's name, the question as its text. */
   async sendPoll(roomId: string, cp: StoredChatPoll) {
     const [m] = await this.db
@@ -262,13 +292,5 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     const r: Record<string, string[]> = {};
     for (const x of all) (r[x.emoji] ??= []).push(x.accountId);
     return r;
-  }
-
-  async count(roomId: string) {
-    const [r] = await this.db
-      .select({ n: sql<number>`count(*)::int` })
-      .from(messages)
-      .where(eq(messages.roomId, roomId));
-    return r?.n ?? 0;
   }
 }

@@ -4,12 +4,9 @@
 // of the core: an activity switches too when a round starts from elsewhere (« Distribuer » from the chat). It knows
 // the activities only through Nest's discovery (Activities), never by their classes, so any activity may inject it
 // without a cycle (design decision 12: no switch installed from outside).
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { Injectable, type OnModuleInit } from '@nestjs/common';
 import type { ActivityChoice } from '@slopesque/shared';
 import type { Account } from '../accounts/accounts.service.js';
-import { DB, type Db } from '../db/db.module.js';
-import { rooms } from '../db/schema.js';
 import { UserError } from '../errors.js';
 import { Activities } from './activities.service.js';
 import { RoomRegistry } from './room-registry.js';
@@ -20,7 +17,6 @@ import { Votes } from './votes.service.js';
 @Injectable()
 export class ActivitySwitch implements OnModuleInit {
   constructor(
-    @Inject(DB) private readonly db: Db,
     private readonly rooms: RoomRegistry,
     private readonly activities: Activities,
     private readonly voice: RoomVoice,
@@ -67,8 +63,8 @@ export class ActivitySwitch implements OnModuleInit {
     }
     for (const a of all) await a.choose?.(rt, choice);
     const scope = ((rt.room.rules.scope as number | undefined) ?? 0) + 1; // a new session
-    rt.room = { ...rt.room, rules: { ...rt.room.rules, activity: choice, scope } };
-    await this.db.update(rooms).set({ rules: rt.room.rules }).where(eq(rooms.id, rt.room.id));
+    rt.room = { ...rt.room, rules: { ...rt.room.rules, activity: choice } };
+    await this.rooms.saveRules(rt, 'scope', scope); // writes both in one go
     this.rooms.emit(rt, { type: 'activity', activity: choice, scope: this.rooms.scope(rt) });
     for (const a of all) await a.chosen?.(rt, choice);
   }
