@@ -35,10 +35,9 @@ export class ChatPolls {
 
   /** The poll's message (in its host's name), answered from now on in the chat. */
   async open(rt: RoomRt, cp: StoredChatPoll) {
-    const [row] = await this.db.insert(messages)
-      .values({ roomId: rt.room.id, authorId: cp.host, kind: 'poll', text: cp.poll.question, data: { chatPoll: cp } }).returning();
-    this.arm(rt, row!.id, cp);
-    this.rooms.emit(rt, { type: 'message', message: this.chat.view(row!) });
+    const row = await this.chat.sendPoll(rt.room.id, cp);
+    this.arm(rt, row.id, cp);
+    this.rooms.emit(rt, { type: 'message', message: row.message });
   }
 
   private arm(rt: RoomRt, id: number, cp: StoredChatPoll) {

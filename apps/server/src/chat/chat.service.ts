@@ -6,6 +6,7 @@ import {
   HOUR, LIMITS, RETENTION, type ChatPage, type ChatPollView, type PollAnswer, type GifRef, type LinkPreview,
   type MediaView, type MessageView, type Quote,
 } from '@slopesque/shared';
+import type { Vote } from '@slopesque/engines';
 import { DB, type Db } from '../db/db.module.js';
 import { media, messages, reactions, rooms } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
@@ -146,6 +147,19 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     const [m] = await this.db.insert(messages).values({ roomId, authorId: null, kind: 'credit', data: credit })
       .returning();
     return this.view(m!);
+  }
+
+  /** A vote's message, in the name of who launched it: its id (the vote rewrites it) and its view. */
+  async sendVote(roomId: string, authorId: string, vote: Vote) {
+    const [m] = await this.db.insert(messages).values({ roomId, authorId, kind: 'vote', data: { vote } }).returning();
+    return { id: m!.id, message: this.view(m!) };
+  }
+
+  /** A poll continued in the chat: its message, in its host's name, the question as its text. */
+  async sendPoll(roomId: string, cp: StoredChatPoll) {
+    const [m] = await this.db.insert(messages)
+      .values({ roomId, authorId: cp.host, kind: 'poll', text: cp.poll.question, data: { chatPoll: cp } }).returning();
+    return { id: m!.id, message: this.view(m!) };
   }
 
   /** Adds my reaction, or removes it when I had it; the message's reactions after. */
