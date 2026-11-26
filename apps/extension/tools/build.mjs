@@ -53,6 +53,7 @@ fs.writeFileSync(path.join(ext, 'manifest.json'), JSON.stringify(release ? { ...
 for (const entry of ['background.js', 'panel.js', 'panel-auto.js']) buildSync({
   entryPoints: [path.join(root, 'src', entry)], outfile: path.join(ext, entry),
   bundle: true, format: 'iife', target: ['chrome120', 'firefox128'], legalComments: 'inline',
+  tsconfigRaw: '{}',   // tsconfig.json is for tsc: its `strict` would add a "use strict" to the bundles
 });
 fs.cpSync(web, path.join(ext, 'app'), { recursive: true });
 for (const s of [16, 32, 48, 128]) fs.copyFileSync(path.join(root, icons, `${s}.png`), path.join(ext, 'icons', `${s}.png`));
