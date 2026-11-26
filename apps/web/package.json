@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.json --noEmit && vite build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint src && node scripts/check-source.mjs",
+    "lint": "eslint src && node scripts/check-source.mjs && node ../../tools/check-size.mjs",
     "test": "vitest run --passWithNoTests",
     "gen:shortcodes": "node scripts/shortcodes.mjs"
   },

@@ -8,7 +8,7 @@
     "dev": "tsc -p tsconfig.build.json && node scripts-dev.mjs",
     "start": "node dist/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
-    "lint": "eslint src test",
+    "lint": "eslint src test && node ../../tools/check-size.mjs",
     "test": "tsc -p tsconfig.build.json && vitest run",
     "admin": "node dist/admin.js",
     "db:generate": "drizzle-kit generate",
