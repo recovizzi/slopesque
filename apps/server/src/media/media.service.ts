@@ -28,7 +28,6 @@ const FORMATS: Record<Usage, { side: number; square?: boolean; quality: number; 
   preview: { side: 480, quality: 72, maxBytes: 60_000 },
   chat: { side: 1600, quality: 82, maxBytes: 450_000 },
 };
-export const IMAGE_FORMATS = FORMATS;
 const EXPIRING: Usage[] = ['chat', 'preview'];
 export type MediaRow = typeof media.$inferSelect;
 interface Ticket { accountId: string; usage: Usage; until: number }
