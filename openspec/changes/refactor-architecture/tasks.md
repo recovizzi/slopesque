@@ -38,7 +38,7 @@
 - [x] 5.5 [all] Garde-fous : taille des fichiers sur tout le monorepo, `react-hooks`, `no-explicit-any`, extension en `// @ts-check` (extension en `@ts-check` : fait)
 - [x] 5.6 [all] Prettier appliqué (commit à part) et `prettier --check` dans `pnpm check`
 - [x] 5.7 [web] Tests de la logique pure du Hold'em et de la Coinche (`holdem/model.ts`, `coinche/model.ts`)
-- [ ] 5.8 [all] Revue finale : e2e complets contre la pile locale, captures, tailles, docs (ARCHITECTURE.md, CLAUDE.md)
+- [x] 5.8 [all] Revue finale : e2e complets contre la pile locale, captures, tailles, docs (ARCHITECTURE.md, CLAUDE.md)
 
 ## 6. Reprise du 2026-11-26 (audit : décisions 12 à 15)
 
@@ -61,7 +61,7 @@
 - [x] 7.3 [server, shared] Les réglages propres à un jeu (règles du Hold'em, objectif de la Coinche, donne, décompte de la Coinche, joueurs du Tarot) déclarés par le jeu (augmentation de types, même fil) ; listes du protocole tirées d'une seule source (activités, modes, `holdem:act`, `coinche:say`) ; raccourcis restants du registre retirés ; snapshot étendu aux constantes
 - [x] 7.4 [server] Chaque table écrite par son service (messages par `ChatService`, salons par `RoomsService`, membres par `RoomMembers`) ; code mort ; minuteurs arrêtés à l'arrêt du serveur ; tests du noyau (votes, aiguillage d'activité, points, chargement)
 - [x] 7.5 [engines, outillage, docs] Utilitaires communs des moteurs (paquet de cartes, libellés, niveaux des robots) ; `holdem-ai.ts` découpé ; lint de l'extension sans build préalable ; docs exactes (CLAUDE.md, ARCHITECTURE.md, décisions 8, 9, 14)
-- [ ] 7.6 [all] Vérification finale : `pnpm check`, e2e (dev et pile locale), captures
+- [x] 7.6 [all] Vérification finale : `pnpm check`, e2e (dev et pile locale), captures
 - [x] 7.7 [server] Bug : un coup impossible d'un robot (Coinche, repli `legal[0]`) levait une erreur dans un minuteur et arrêtait tout le serveur — cause corrigée, et aucun minuteur de jeu ne peut plus faire tomber le serveur
 - [x] 7.8 [server] Les trois derniers raccourcis du registre (`emit`, `activity`, `scope`) retirés de leurs appelants (chat, votes, aiguillage, sondage du chat) ; niveaux des robots tirés des moteurs
 - [x] 7.9 [server] Aucun minuteur du serveur ne peut faire tomber le processus (Roulette, Sondage, sondage du chat, Demi-disque, votes, présence, avis de la console, aperçus de liens) ; journalisation de dernier recours des rejets non gérés
