@@ -16,7 +16,7 @@
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint src && node ../../tools/check-size.mjs",
+    "lint": "eslint . && node ../../tools/check-size.mjs",
     "test": "vitest run"
   },
   "devDependencies": {

@@ -14,7 +14,7 @@ function playDeal(g0, level) {
   return g.result ? g.result.score : [0, 0];
 }
 function duel(x, y) {
-  let gain = 0, taken = 0, made = 0;
+  let gain = 0;
   for (let i = 0; i < deals; i++) {
     const g0 = C.newGame(['a', 'b', 'c', 'd']);
     g0.dealer = ['a', 'b', 'c', 'd'][i % 4]; C.dealHand(g0, false);
