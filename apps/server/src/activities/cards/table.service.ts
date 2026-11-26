@@ -1,7 +1,7 @@
 // The card table every card game plays on: its seats, the round's game, what each player sees of it, whose turn has
 // lasted too long. The games depend on it; it knows them only as CardGames, found by Nest's discovery (@TableGame()):
 // it names none.
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
 import { KICK_AFTER_MS, Table } from '@slopesque/engines';
 import { CARD_PLAYERS, cardGameOf, type BotLevel, type CardGameKey, type CardsView } from '@slopesque/shared';
@@ -12,6 +12,7 @@ import { RoomRegistry } from '../../rooms/room-registry.js';
 import { RoomMembers } from '../../rooms/room-members.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { TableGame, type CardGame, type TableRt } from './table.js';
+import { TableTimers } from './timers.js';
 
 const isCardGame = (x: unknown): x is CardGame =>
   typeof x === 'object' && x !== null && 'key' in x && 'deal' in x && 'view' in x;
@@ -19,8 +20,11 @@ const isCardGame = (x: unknown): x is CardGame =>
 const ORDER: readonly string[] = Object.keys(CARD_PLAYERS);
 
 @Injectable()
-export class CardsTable implements OnModuleInit {
+export class CardsTable implements OnModuleInit, OnModuleDestroy {
   private readonly games = new Map<CardGameKey, CardGame>();
+  private readonly log = new Logger('Cards');
+  /** The table's timers: each step run so that it never fails out of its timer. */
+  private readonly timers = new TableTimers(this, this.log);
 
   constructor(
     @Inject(ENV) readonly env: Env,
@@ -37,6 +41,11 @@ export class CardsTable implements OnModuleInit {
       if (this.games.has(g.key)) throw new Error(`Two card games play « ${g.key} ».`);
       this.games.set(g.key, g);
     }
+  }
+
+  /** The server stops: no robot, next deal or « Exclure ? » runs any more (the database is closing). */
+  onModuleDestroy() {
+    for (const rt of this.rooms.all()) this.stop(rt);
   }
 
   /** A game of the table (its module imported, else an error). */
@@ -182,9 +191,31 @@ export class CardsTable implements OnModuleInit {
     }
   }
 
-  /** A player's turn: at 30 s, the « Exclure ? » button appears on his seat. */
+  /** The room is no longer played here (the server stops): its table's timers go. */
+  stop(rt: RoomRt) {
+    const c = rt.slots.cards as TableRt | undefined;
+    if (c?.robot) clearTimeout(c.robot);
+    if (c?.late) clearTimeout(c.late);
+    if (c) c.robot = c.late = null;
+  }
+
+  /** The table's next step (a robot's move, the next hand or deal) after `ms`, in place of the step before (restart
+   *  clears it): run while the room is played and the game is still the table's; a step that fails is logged and the
+   *  table looks again at whose turn it is (TableTimers) — it never fails out of its timer. */
+  schedule(rt: RoomRt, game: CardGameKey, what: string, step: () => Promise<void>, ms: number) {
+    this.timers.schedule(rt, game, what, step, ms);
+  }
+  /** Still the room being played (not deleted by the console since). */
+  isLive(rt: RoomRt) {
+    return this.rooms.isLive(rt);
+  }
+
+  /** A player's turn: at 30 s, the « Exclure ? » button appears on his seat (a failed event logged, never thrown). */
   waitFor(rt: RoomRt) {
-    rt.slots.cards.late = setTimeout(() => void this.emit(rt), KICK_AFTER_MS + 200);
+    rt.slots.cards.late = setTimeout(
+      () => void this.emit(rt).catch((e: unknown) => this.timers.report(rt, rt.slots.cards.game, 'the late seat', e)),
+      KICK_AFTER_MS + 200,
+    );
   }
 
   /** A new round: each seat's points go to whoever sits there now. */
