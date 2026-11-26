@@ -1,0 +1,23 @@
+/* The card table's seat pills: name, bot badge, crown, kick, roles, turn state. */
+/* the pills around the table: the same size for all, the name cut with « … », a line under it; corners: robot, crown */
+.cg-seat { position: relative; min-width: 0; height: 40px; box-sizing: border-box; }
+.cg-seat .seat-main { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; line-height: 1.2; }
+.cg-seat .seat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cg-seat .seat-sub { display: flex; align-items: center; gap: 3px; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 10.5px; }
+.cg-seat .seat-sub:empty { display: none; }
+.cg-seat .seat-side { flex: none; display: flex; align-items: center; gap: 3px; }
+.seat-bot.corner { position: absolute; z-index: 2; top: -8px; right: -6px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--paper); box-shadow: 0 0 0 1.5px var(--cg-bot), 0 1px 3px var(--shade-30); }
+.seat-bot.corner svg { width: 13px; height: 13px; }
+.seat-crown { position: absolute; z-index: 2; top: -13px; left: -6px; font-size: 17px; line-height: 1; transform: rotate(-16deg); filter: drop-shadow(0 1px 1px var(--shade-40)); }
+.cg-seat .seat-kick { position: absolute; z-index: 3; left: 50%; bottom: -11px; transform: translateX(-50%); white-space: nowrap; }
+.seat-cards { display: inline-flex; align-items: center; gap: 2px; }
+.seat-cards .mini { width: 12px; height: 17px; }
+.seat-state { color: var(--cg-muted); font-style: italic; }
+.cg-seat.is-turn { border-color: var(--cg-gold); box-shadow: 0 0 0 3px var(--cg-gold-glow); }
+.cg-seat.has-passed, .cg-seat.is-out { opacity: .6; }
+.role-badge { padding: 0 6px; border-radius: 99px; font-size: 10.5px; font-weight: 800; white-space: nowrap; background: var(--cg-neutral); color: var(--cg-neutral-ink); }
+.role-president { background: var(--cg-gold); color: var(--cg-gold-ink); }
+.role-vice { background: var(--cg-gold-pale); color: var(--cg-gold-ink); }
+.role-vtdc { background: var(--cg-copper); color: var(--cg-copper-ink); }
+.role-tdc { background: var(--cg-bronze); color: var(--on-color); }

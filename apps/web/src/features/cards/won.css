@@ -1,0 +1,34 @@
+/* Won tricks pile, the rules window, Trou du cul late state and kick button. */
+/* my pile of won tricks, printed on the felt when empty; the others' tricks count on their chip */
+.won-pile { position: absolute; right: 10px; bottom: 10px; z-index: 5; width: 34px; height: 48px; border-radius: 5px; }
+.won-pile.is-empty { border: 2px solid var(--cg-felt-line); box-shadow: inset 0 0 0 2px var(--cg-felt-glow); }
+.won-card { position: absolute; inset: 0; transform: translate(calc(var(--k) * -2px), calc(var(--k) * -2px)); }
+.won-card .card-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 2px var(--shade-35)); }
+.won-n { position: absolute; left: -8px; bottom: -6px; min-width: 18px; padding: 0 5px; border-radius: 99px; background: var(--cg-gold); color: var(--cg-gold-deep); font-size: 11px; text-align: center; }
+.won-pile[data-won] { cursor: zoom-in; }
+.seat-tricks { font-size: 10.5px; font-weight: 700; color: var(--cg-green); background: var(--cg-green-tint); padding: 0 6px; border-radius: 99px; }
+.cg-seat[data-won] { cursor: zoom-in; }
+.cg-seat.is-viewed { box-shadow: 0 0 0 3px var(--cg-gold); }
+.cg-seats { position: relative; z-index: 5; } /* above the tricks shown: the chips stay hoverable */
+/* the rules window */
+.modal.rules { width: min(560px, calc(100vw - 32px)); gap: 6px; }
+.modal.rules section { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-top: 1px solid var(--border); }
+.modal.rules h3 { margin: 0; font-size: 14px; }
+.modal.rules p { margin: 0; }
+.rule-cards { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.card-svg.small { width: 30px; height: 42px; }
+.rule-example { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rule-arrow { font-size: 12px; font-weight: 700; color: var(--muted); }
+.rule-arrow.ok { color: var(--ok-text); }
+.rule-arrow.ko { color: var(--danger); }
+.rule-roles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rule-roles li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.rule-roles li span:nth-child(2) { flex: 1; color: var(--muted); }
+/* Trou du cul: a turn that lasts 30 s; the button to propose a kick (a vote) */
+.cg-seat.is-late { border-color: var(--danger); }
+.seat-kick { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border: 0; border-radius: 99px; background: var(--danger); color: var(--on-color);
+  font: 700 11px system-ui, sans-serif; cursor: pointer; }
+.seat-kick svg { width: 12px; height: 12px; }
+.cards-holder { display: contents; }
+.cards-note { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 3; }
+.cards-stage { position: relative; }

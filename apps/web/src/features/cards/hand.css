@@ -1,0 +1,43 @@
+/* The card table's pile of plays, results, my hand in a fan, actions, join button, flying cards. */
+.cg-pile { position: relative; flex: 1; min-height: calc(var(--ch) + 16px); width: 100%; display: grid; place-items: center; }
+.play { position: absolute; display: flex; transform: rotate(var(--t)); transition: opacity .3s, transform .3s; }
+.play.is-closed { filter: grayscale(.5) brightness(.85); }
+.play:not(.is-last) { opacity: .45; transform: translate(-34px, -8px) rotate(var(--t)) scale(.88); }
+.pcard { display: block; width: var(--cw); height: var(--ch); padding: 0; border: 0; background: none; }
+.play .pcard + .pcard { margin-left: calc(var(--cw) * -0.55); }
+.pcard .card-svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 3px var(--shade-35)); }
+.cg-pile-text { margin: 0; color: var(--cg-felt-text); font-size: 12px; text-align: center; min-height: 16px; }
+.cg-results { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 12px;
+  background: var(--surface); box-shadow: var(--shadow); min-width: 220px; }
+.cg-results h3 { margin: 0; font-size: 14px; }
+.cg-results ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.cg-results li { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.cg-results .pts { font-weight: 800; color: var(--accent); }
+.cg-me { display: flex; flex-direction: column; gap: 4px; }
+.cg-hand { position: relative; height: calc(var(--ch) + 76px); overflow: visible; }
+/* the fan: every card turns (--a, set by Hand) around the same point --r below its centre; hovered, it comes up;
+   selected, higher, with an outline (neither in front: each card's strip stays clickable) */
+.pcard.in-hand { position: absolute; left: 50%; top: 30px; margin-left: calc(var(--cw) / -2); cursor: pointer;
+  transform-origin: 50% calc(50% + var(--r, 400px)); transform: rotate(var(--a, 0rad)) translateY(var(--lift, 0px));
+  transition: transform .18s ease, filter .18s; }
+.pcard.in-hand:hover, .pcard.in-hand:focus-visible { --lift: -16px; outline: none; } /* up, not in front: the strips of the next cards stay reachable */
+.pcard.in-hand.is-selected { --lift: -30px; } /* up, but not in front: the next cards stay clickable */
+.pcard.in-hand.is-selected .cbg { stroke: var(--accent); stroke-width: 3; }
+.cg-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.cg-hint { flex: 1; color: var(--muted); font-size: 12px; text-align: center; }
+.cg-watch { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 4px 0 8px; }
+.cg-watch .note { margin: 0; max-width: 46ch; }
+.cg-join svg { margin-right: 6px; vertical-align: -3px; }   /* its size: .btn svg */
+/* a full table: the button says so (red, a shake) for a moment */
+.cg-join.is-error { background: var(--danger); color: var(--on-color); animation: join-shake .35s; }
+@keyframes join-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.btn.cg-leave { margin: 4px auto 0 0; }   /* top margin and alignment: .btn.sm's */
+/* a robot plays the seat (for a player who left: his name until the end of the round) */
+.seat-bot { display: inline-flex; color: var(--cg-bot); }
+.seat-bot svg { width: 15px; height: 15px; }
+.cg-results li b, .cg-results .res-name { flex: 1; font-weight: 700; }
+.cg-results li .seat-bot { margin-left: -3px; }
+.cg-results li.is-bot { color: var(--muted); }
+.cg-results li.is-bot .pts { color: var(--muted); }
+.card-fly { position: fixed; z-index: 65; pointer-events: none; } /* under a dialog (70) */
+.card-fly .card-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 8px var(--shade-40)); }
