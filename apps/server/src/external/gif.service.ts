@@ -28,7 +28,9 @@ const Rendition = z.looseObject({ url: loose(z.string()), width: maybe, height: 
 const KlipyFile = z.looseObject({ webp: loose(Rendition.nullable()), gif: loose(Rendition.nullable()) });
 const KlipyItem = z.looseObject({
   id: maybe, slug: maybe, title: maybe, type: maybe,
-  file: z.looseObject({ sm: loose(KlipyFile.nullable()), md: loose(KlipyFile.nullable()), hd: loose(KlipyFile.nullable()) })
+  file: z.looseObject({
+    sm: loose(KlipyFile.nullable()), md: loose(KlipyFile.nullable()), hd: loose(KlipyFile.nullable()),
+  })
     .nullish().catch(undefined),
 }).nullable();
 export type KlipyItem = z.infer<typeof KlipyItem>;
@@ -65,7 +67,9 @@ async function getJson<S extends z.ZodType>(url: string, schema: S): Promise<z.i
 // ads: asked only with the key « avec pub », the last of the chain. Those flagged (type « ad ») are hidden and the page
 // is filled from the next results (more requests if needed, the cursor = KLIPY page × 1000 + its items already used);
 // a result not flagged can't be told apart: it is shown. (2026-11-19: no ad sent yet, the same results with both keys.)
-const AD = { 'ad-min-width': '50', 'ad-max-width': '380', 'ad-min-height': '50', 'ad-max-height': '250', 'ad-language': 'fr' };
+const AD = {
+  'ad-min-width': '50', 'ad-max-width': '380', 'ad-min-height': '50', 'ad-max-height': '250', 'ad-language': 'fr',
+};
 const klipyItem = (x: KlipyItem): GifRef | null => {
   const f = x?.file?.sm ?? x?.file?.md ?? x?.file?.hd;   // sm: ~200 px wide, the weight of a chat GIF
   const pick = f?.webp ?? f?.gif;
@@ -124,7 +128,8 @@ const giphy = (key: string): Provider => ({
   name: 'GIPHY',
   async fetch(q, page) {
     const params = new URLSearchParams({
-      api_key: key, limit: String(PER_PAGE), offset: String(page * PER_PAGE), rating: 'r', ...(q ? { q, lang: 'fr' } : {}),
+      api_key: key, limit: String(PER_PAGE), offset: String(page * PER_PAGE), rating: 'r',
+      ...(q ? { q, lang: 'fr' } : {}),
     });
     const j = await getJson(`https://api.giphy.com/v1/gifs/${q ? 'search' : 'trending'}?${params}`, GiphyAnswer);
     const items = (j.data ?? []).map((x): GifRef | null => {
@@ -152,9 +157,13 @@ export class GifService {
       this.adSeen = true;
       this.log.log(`KLIPY : pubs reçues et cachées (champs : ${Object.keys(ad).join(', ')})`);
     };
-    this.providers = [env.KLIPY_API_KEY && klipy(env.KLIPY_API_KEY, false, onAd), env.GIPHY_API_KEY && giphy(env.GIPHY_API_KEY),
+    this.providers = [
+      env.KLIPY_API_KEY && klipy(env.KLIPY_API_KEY, false, onAd),
+      env.GIPHY_API_KEY && giphy(env.GIPHY_API_KEY),
       env.KLIPY_API_KEY_WITH_AD && klipy(env.KLIPY_API_KEY_WITH_AD, true, onAd)].filter((p): p is Provider => !!p);
-    if (!this.providers.length) this.log.warn('aucune clé (KLIPY_API_KEY, GIPHY_API_KEY, KLIPY_API_KEY_WITH_AD) : la fenêtre GIF le dira');
+    if (!this.providers.length) {
+      this.log.warn('aucune clé (KLIPY_API_KEY, GIPHY_API_KEY, KLIPY_API_KEY_WITH_AD) : la fenêtre GIF le dira');
+    }
   }
 
   get configured() { return this.providers.map(p => p.name); }
@@ -178,7 +187,8 @@ export class GifService {
       } catch (e) {
         const err = e as ProviderError;
         failure = err.kind === 'refused' && failure !== 'down' ? 'refused' : err.kind ?? 'down';
-        this.log.warn(`${p.name} : ${err.kind === 'refused' ? 'clé refusée' : 'pas de réponse'} (${err.message}) ; essai du suivant`);
+        const what = err.kind === 'refused' ? 'clé refusée' : 'pas de réponse';
+        this.log.warn(`${p.name} : ${what} (${err.message}) ; essai du suivant`);
         await this.cache.set(`gif:down:${p.name}`, true, RETENTION.failedLookup);
       }
     }

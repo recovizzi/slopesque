@@ -27,7 +27,8 @@ const HELP: Record<string, [string, string]> = {
   'accounts:find': ['[--name …] [--room XXXX-XXXX] [--seen-after AAAA-MM-JJ]', 'comptes correspondants (uuid, pseudos, salons, dates), jamais de code'],
   'accounts:show': ['<uuid>', 'le détail d\'un compte'],
   'accounts:reset-code': ['<uuid> [--yes]', 'donne au compte un code tiré au hasard, affiché une seule fois ; l\'ancien est retiré'],
-  'accounts:delete': ['<uuid> | --code XXXX-XXXX-XXXX-XXXX [--yes]', 'efface un joueur et tout ce qui le concerne : compte, places dans les salons, messages, palmarès (définitif)'],
+  'accounts:delete': ['<uuid> | --code XXXX-XXXX-XXXX-XXXX [--yes]',
+    'efface un joueur et tout ce qui le concerne : compte, places dans les salons, messages, palmarès (définitif)'],
   'credit:reset': ['<clé> [--account <uuid>] [--yes]', 'remet à zéro le crédit social d\'un joueur, ou de tout le salon'],
   'messages:delete': ['<id> [--yes]', 'retire un message (modération) : « Message retiré par un admin »'],
   'media:delete': ['<id> [--yes]', 'retire une image, un sticker ou un emoji (modération), partout où il sert'],
@@ -40,7 +41,12 @@ const [command, ...rest] = process.argv.slice(2);
 const flags: Record<string, string | true> = {}, args: string[] = [];
 for (let i = 0; i < rest.length; i++) {
   const a = rest[i]!;
-  if (a.startsWith('--')) { const next = rest[i + 1]; if (next && !next.startsWith('--') && a !== '--yes') { flags[a.slice(2)] = next; i++; } else flags[a.slice(2)] = true; }
+  if (a.startsWith('--')) {
+    const next = rest[i + 1];
+    if (next && !next.startsWith('--') && a !== '--yes') {
+      flags[a.slice(2)] = next; i++;
+    } else flags[a.slice(2)] = true;
+  }
   else args.push(a);
 }
 const str = (k: string) => (typeof flags[k] === 'string' ? flags[k] as string : undefined);
@@ -93,7 +99,10 @@ try {
       const key = normalizeKey(args[0] ?? '');
       const room = key ? await rooms.byKey(key) : null;
       if (!room) throw new UserError('Aucun salon avec cette clé.');
-      if (!(await confirm(`Supprimer ${room.key}${room.name ? ` (${room.name})` : ''} et tout son contenu ? Suppression définitive : aucune sauvegarde.`))) { console.log('Annulé.'); break; }
+      const what = `${room.key}${room.name ? ` (${room.name})` : ''}`;
+      if (!(await confirm(`Supprimer ${what} et tout son contenu ? Suppression définitive : aucune sauvegarde.`))) {
+        console.log('Annulé.'); break;
+      }
       await rooms.delete(room.key);
       await log(room.key);
       console.log(`Salon ${room.key} supprimé.`);
@@ -101,16 +110,24 @@ try {
     }
     case 'accounts:find': {
       const seen = str('seen-after');
-      const list = await accts.search({ name: str('name'), roomKey: str('room') ? normalizeKey(str('room')!) ?? str('room') : undefined, seenAfter: seen ? new Date(seen) : undefined });
+      const list = await accts.search({
+        name: str('name'), roomKey: str('room') ? normalizeKey(str('room')!) ?? str('room') : undefined,
+        seenAfter: seen ? new Date(seen) : undefined,
+      });
       if (!list.length) console.log('Aucun compte ne correspond.');
-      for (const a of list) console.log(`${a.id}  ${a.name}${a.past ? ` (avant : ${a.past})` : ''}\n    salons : ${a.rooms ?? '—'} · créé ${date(a.created_at)} · vu ${date(a.last_seen_at)}`);
+      for (const a of list) {
+        console.log(`${a.id}  ${a.name}${a.past ? ` (avant : ${a.past})` : ''}\n`
+          + `    salons : ${a.rooms ?? '—'} · créé ${date(a.created_at)} · vu ${date(a.last_seen_at)}`);
+      }
       await log(null, { name: str('name'), room: str('room'), seenAfter: seen });
       break;
     }
     case 'accounts:show': {
       const a = args[0] ? await db.query.accounts.findFirst({ where: eq(accounts.id, args[0]) }).catch(() => undefined) : undefined;
       if (!a) throw new UserError('Aucun compte avec cet uuid.');
-      console.log(`${a.id}\n  pseudo : ${a.name}\n  couleur : ${a.hue ?? 'par défaut'}\n  salons enregistrés : ${a.rooms.map(r => r.key).join(', ') || '—'}\n  créé : ${date(a.createdAt)}\n  vu : ${date(a.lastSeenAt)}`);
+      console.log(`${a.id}\n  pseudo : ${a.name}\n  couleur : ${a.hue ?? 'par défaut'}\n`
+        + `  salons enregistrés : ${a.rooms.map(r => r.key).join(', ') || '—'}\n`
+        + `  créé : ${date(a.createdAt)}\n  vu : ${date(a.lastSeenAt)}`);
       break;
     }
     case 'accounts:reset-code': {
@@ -130,22 +147,29 @@ try {
         : args[0] ? await db.query.accounts.findFirst({ where: eq(accounts.id, args[0]) }).catch(() => undefined) : undefined;
       if (!a) throw new UserError(code ? 'Aucun compte avec ce code.' : 'Aucun compte avec cet uuid (ou --code XXXX-XXXX-XXXX-XXXX).');
       const inRooms = (await db.select({ roomId: roomMembers.roomId }).from(roomMembers).where(eq(roomMembers.accountId, a.id))).map(r => r.roomId);
-      if (!(await confirm(`Effacer ${a.name} (${a.id}) : son compte, ses places dans ${inRooms.length} salon(s), ses messages et son palmarès ? Aucune sauvegarde : c'est définitif.`))) { console.log('Annulé.'); break; }
+      const ask = `Effacer ${a.name} (${a.id}) : son compte, ses places dans ${inRooms.length} salon(s), `
+        + `ses messages et son palmarès ? Aucune sauvegarde : c'est définitif.`;
+      if (!(await confirm(ask))) { console.log('Annulé.'); break; }
       await rooms.notify({ type: 'code-reset', accountId: a.id });   // his panels disconnected
       const msgs = await db.delete(messages).where(eq(messages.authorId, a.id)).returning({ id: messages.id });
       const pal = await db.delete(palmares).where(sql`${palmares.data}->>'account' = ${a.id}`).returning({ id: palmares.id });
       await db.delete(accounts).where(eq(accounts.id, a.id));   // his places, reactions, names follow (cascade); a room he hosted has no host
       for (const roomId of inRooms) await rooms.notify({ type: 'members-changed', roomId });
       await log(a.id, { rooms: inRooms.length, messages: msgs.length, palmares: pal.length });
-      console.log(`${a.name} effacé : ${inRooms.length} salon(s), ${msgs.length} message(s), ${pal.length} résultat(s) du palmarès. Sa photo part au prochain ménage (dans l'heure).`);
+      console.log(`${a.name} effacé : ${inRooms.length} salon(s), ${msgs.length} message(s), `
+        + `${pal.length} résultat(s) du palmarès. Sa photo part au prochain ménage (dans l'heure).`);
       break;
     }
     case 'credit:reset': {
       const room = await rooms.byKey(args[0] ?? '');
       if (!room) throw new UserError('Aucun salon avec cette clé.');
       const who = str('account');
-      if (!(await confirm(`Remettre à zéro le crédit social ${who ? `du compte ${who}` : 'de tout le salon'} ${room.key} ?`))) { console.log('Annulé.'); break; }
-      const done = await db.update(roomMembers).set({ credit: 0 }).where(and(eq(roomMembers.roomId, room.id), who ? eq(roomMembers.accountId, who) : undefined)).returning();
+      const target = who ? `du compte ${who}` : 'de tout le salon';
+      if (!(await confirm(`Remettre à zéro le crédit social ${target} ${room.key} ?`))) {
+        console.log('Annulé.'); break;
+      }
+      const done = await db.update(roomMembers).set({ credit: 0 })
+        .where(and(eq(roomMembers.roomId, room.id), who ? eq(roomMembers.accountId, who) : undefined)).returning();
       await rooms.notify({ type: 'members-changed', roomId: room.id });
       await log(room.key, { account: who ?? null, players: done.length });
       console.log(`Crédit social remis à zéro : ${done.length} joueur(s).`);
@@ -157,7 +181,10 @@ try {
       if (!m) throw new UserError('Aucun message avec cet identifiant.');
       console.log(`« ${m.text.slice(0, 120)}${m.mediaKind ? ` [${m.mediaKind}]` : ''} »`);
       if (!(await confirm('Retirer ce message ?'))) { console.log('Annulé.'); break; }
-      await db.update(messages).set({ kind: 'system', text: 'Message retiré par un admin.', authorId: null, mediaId: null, mediaKind: null, gif: null, data: null }).where(eq(messages.id, id));
+      await db.update(messages).set({
+        kind: 'system', text: 'Message retiré par un admin.', authorId: null, mediaId: null, mediaKind: null,
+        gif: null, data: null,
+      }).where(eq(messages.id, id));
       await rooms.notify({ type: 'members-changed', roomId: m.roomId });
       await log(String(id));
       console.log('Message retiré.');
@@ -167,8 +194,12 @@ try {
       const row = await app.get(MediaService).get(args[0] ?? '');
       if (!row) throw new UserError('Aucune image avec cet identifiant.');
       if (!(await confirm(`Retirer cette image (${row.usage}, ${row.width} × ${row.height}) partout où elle sert ?`))) { console.log('Annulé.'); break; }
-      const affected = (await db.execute<{ room_id: string }>(sql`select distinct room_id from stickers where media_id = ${row.id} union select distinct room_id from custom_emoji where media_id = ${row.id}
-        union select distinct room_id from room_members where photo_id = ${row.id} union select distinct room_id from trump_art where media_id = ${row.id} union select distinct room_id from messages where media_id = ${row.id}`)).map(r => r.room_id);
+      const affected = (await db.execute<{ room_id: string }>(sql`
+        select distinct room_id from stickers where media_id = ${row.id}
+        union select distinct room_id from custom_emoji where media_id = ${row.id}
+        union select distinct room_id from room_members where photo_id = ${row.id}
+        union select distinct room_id from trump_art where media_id = ${row.id}
+        union select distinct room_id from messages where media_id = ${row.id}`)).map(r => r.room_id);
       await db.delete(stickers).where(eq(stickers.mediaId, row.id));
       await db.delete(customEmoji).where(eq(customEmoji.mediaId, row.id));
       await db.delete(trumpArt).where(eq(trumpArt.mediaId, row.id));
@@ -184,8 +215,13 @@ try {
       const rows = await db.execute<{ usage: string; n: number; bytes: string; soon: number }>(sql`select usage, count(*)::int as n, sum(bytes)::text as bytes,
         count(*) filter (where expires_at < now() + interval '24 hours')::int as soon from media group by usage order by usage`);
       const u = await app.get(StorageService).usage();
-      for (const r of rows) console.log(`${r.usage.padEnd(8)} ${String(r.n).padStart(6)} fichier(s)  ${(Number(r.bytes) / 1024 / 1024).toFixed(1).padStart(8)} Mo${r.soon ? `  (${r.soon} expirent dans les 24 h)` : ''}`);
-      console.log(`Total (Postgres + images) : ${(u.usedBytes / 1024 ** 3).toFixed(2)} Go sur ${(u.quotaBytes / 1024 ** 3).toFixed(0)} Go (${(u.ratio * 100).toFixed(1)} %). Sauvegardes : aucune.`);
+      for (const r of rows) {
+        const soon = r.soon ? `  (${r.soon} expirent dans les 24 h)` : '';
+        console.log(`${r.usage.padEnd(8)} ${String(r.n).padStart(6)} fichier(s)  `
+          + `${(Number(r.bytes) / 1024 / 1024).toFixed(1).padStart(8)} Mo${soon}`);
+      }
+      console.log(`Total (Postgres + images) : ${(u.usedBytes / 1024 ** 3).toFixed(2)} Go sur `
+        + `${(u.quotaBytes / 1024 ** 3).toFixed(0)} Go (${(u.ratio * 100).toFixed(1)} %). Sauvegardes : aucune.`);
       break;
     }
     case 'purge:run': {
@@ -198,7 +234,13 @@ try {
       const cache = app.get(CacheService), storage = app.get(StorageService);
       await cache.onModuleInit();
       const s3 = await storage.check(), u = await storage.usage();
-      console.log(`Postgres : ok\nRedis : ${cache.state}\nRustFS : ${s3}\nGIF : ${['KLIPY_API_KEY', 'GIPHY_API_KEY', 'KLIPY_API_KEY_WITH_AD'].filter(k => process.env[k]).join(', ') || 'aucune clé'}\nPlace : ${(u.ratio * 100).toFixed(1)} % de ${(u.quotaBytes / 1024 ** 3).toFixed(0)} Go${u.level === 'full' ? ' — PLEINE : les images sont refusées, fais du ménage' : u.level === 'warn' ? ' — attention : plus de 90 %, fais du ménage avant 98 %' : ''}\nSauvegardes : aucune`);
+      const gifKeys = ['KLIPY_API_KEY', 'GIPHY_API_KEY', 'KLIPY_API_KEY_WITH_AD']
+        .filter(k => process.env[k]).join(', ');
+      const full = u.level === 'full' ? ' — PLEINE : les images sont refusées, fais du ménage'
+        : u.level === 'warn' ? ' — attention : plus de 90 %, fais du ménage avant 98 %' : '';
+      console.log(`Postgres : ok\nRedis : ${cache.state}\nRustFS : ${s3}\nGIF : ${gifKeys || 'aucune clé'}\n`
+        + `Place : ${(u.ratio * 100).toFixed(1)} % de ${(u.quotaBytes / 1024 ** 3).toFixed(0)} Go${full}\n`
+        + 'Sauvegardes : aucune');
       break;
     }
   }

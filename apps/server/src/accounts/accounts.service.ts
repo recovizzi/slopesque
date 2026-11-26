@@ -46,7 +46,12 @@ export class AccountsService {
 
   async get(id: string) { return (await this.db.query.accounts.findFirst({ where: eq(accounts.id, id) }))!; }
 
-  view(a: Account): AccountView { return { id: a.id, name: a.name, hue: a.hue, quick: a.quick, rooms: a.rooms, gifFavorites: a.gifFavorites as AccountView['gifFavorites'] }; }
+  view(a: Account): AccountView {
+    return {
+      id: a.id, name: a.name, hue: a.hue, quick: a.quick, rooms: a.rooms,
+      gifFavorites: a.gifFavorites as AccountView['gifFavorites'],
+    };
+  }
 
   /** « Reprendre un compte » / « Repartir de zéro »: does an account have this code (limited like unknown codes)? Taking an
    *  account back (resume): 3 wrong codes from an address, then 5 min to wait — even a right code waits. */
@@ -58,11 +63,14 @@ export class AccountsService {
     const fails = (await this.cache.get<{ n: number; until: number }>(key)) ?? { n: 0, until: 0 };
     const locked = fails.until > now, lockedMsg = `Trois codes inconnus : réessaie dans ${wait(fails.until - now)}.`;
     if (locked && resume) throw new UserError(lockedMsg);   // locked: no account taken back, even with the right code
-    if (!(await this.cache.allow(`code:${ip}`, this.env.CODE_ATTEMPTS_PER_MINUTE, LIMITS.codeAttempts.perMs))) throw new UserError('Trop d\'essais : attends une minute.');
+    if (!(await this.cache.allow(`code:${ip}`, this.env.CODE_ATTEMPTS_PER_MINUTE, LIMITS.codeAttempts.perMs))) {
+      throw new UserError('Trop d\'essais : attends une minute.');
+    }
     const h = this.hmac(code);
     const a = await this.db.query.accounts.findFirst({ where: eq(accounts.codeHmac, h) });
     const found = { exists: !!a, retired: !a && (await this.isRetired(h)), name: a?.name ?? null };
-    if (locked) { if (a || found.retired) throw new UserError(lockedMsg); return found; }   // locked: a free code can still be checked, an existing one isn't told
+    // locked: a free code can still be checked, an existing one isn't told
+    if (locked) { if (a || found.retired) throw new UserError(lockedMsg); return found; }
     const wrong = resume ? !a : !!a;
     if (!wrong) { if (resume) await this.cache.set(key, { n: 0, until: 0 }, 1000); return found; }   // the right code: counted from zero again
     const n = fails.n + 1, { tries, lockMs } = LIMITS.codeResume;
@@ -90,7 +98,9 @@ export class AccountsService {
     if (codeStrength(code).level < 2) throw new UserError(codeStrength(code).reason);
     const h = this.hmac(code), me = await this.get(id);
     if (h === me.codeHmac) throw new UserError('C\'est déjà ton code.');
-    if (await this.isRetired(h) || await this.db.query.accounts.findFirst({ where: eq(accounts.codeHmac, h) })) throw new UserError('Ce code est déjà pris : choisis-en un autre.');
+    if (await this.isRetired(h) || await this.db.query.accounts.findFirst({ where: eq(accounts.codeHmac, h) })) {
+      throw new UserError('Ce code est déjà pris : choisis-en un autre.');
+    }
     await this.db.transaction(async tx => {
       await tx.insert(retiredCodes).values({ codeHmac: me.codeHmac }).onConflictDoNothing();
       await tx.update(accounts).set({ codeHmac: h }).where(eq(accounts.id, id));
@@ -114,7 +124,10 @@ export class AccountsService {
       await this.db.insert(accountNames).values({ accountId: id, name: me.name });   // the past pseudo, for accounts:find
     }
     if (p.hue !== undefined) changes.hue = p.hue;
-    if (p.hue !== undefined && p.hue !== null) await this.db.update(roomMembers).set({ hue: p.hue }).where(eq(roomMembers.accountId, id));   // my colour in every room
+    // my colour in every room
+    if (p.hue !== undefined && p.hue !== null) {
+      await this.db.update(roomMembers).set({ hue: p.hue }).where(eq(roomMembers.accountId, id));
+    }
     if (p.quick !== undefined) changes.quick = p.quick;
     if (Object.keys(changes).length) await this.db.update(accounts).set(changes).where(eq(accounts.id, id));
     return this.get(id);
@@ -132,7 +145,9 @@ export class AccountsService {
       from accounts a
       where (${o.name ?? null}::text is null or a.name ilike '%' || ${o.name ?? null} || '%'
              or exists (select 1 from account_names n where n.account_id = a.id and n.name ilike '%' || ${o.name ?? null} || '%'))
-        and (${o.roomKey ?? null}::text is null or exists (select 1 from room_members m join rooms r on r.id = m.room_id where m.account_id = a.id and r.key = ${o.roomKey ?? null}))
+        and (${o.roomKey ?? null}::text is null or exists (
+          select 1 from room_members m join rooms r on r.id = m.room_id
+          where m.account_id = a.id and r.key = ${o.roomKey ?? null}))
         and (${o.seenAfter?.toISOString() ?? null}::timestamptz is null or a.last_seen_at >= ${o.seenAfter?.toISOString() ?? null})
       order by a.last_seen_at desc limit 50`);
   }

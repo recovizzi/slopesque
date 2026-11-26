@@ -2,7 +2,10 @@
 // a reply carries its quote (or says the quoted message is gone); reactions toggle.
 import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { and, desc, eq, gt, inArray, lt, lte, sql } from 'drizzle-orm';
-import { HOUR, LIMITS, RETENTION, type ChatPage, type ChatPollView, type PollAnswer, type GifRef, type LinkPreview, type MediaView, type MessageView, type Quote } from '@slopesque/shared';
+import {
+  HOUR, LIMITS, RETENTION, type ChatPage, type ChatPollView, type PollAnswer, type GifRef, type LinkPreview,
+  type MediaView, type MessageView, type Quote,
+} from '@slopesque/shared';
 import { DB, type Db } from '../db/db.module.js';
 import { media, messages, reactions, rooms } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
@@ -62,7 +65,11 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     const ids = list.map(m => m.id);
     const reacts = await this.db.select().from(reactions).where(inArray(reactions.messageId, ids)).orderBy(reactions.at);
     const replyIds = [...new Set(list.map(m => m.replyTo).filter((x): x is number => x !== null))];
-    const quoted = replyIds.length ? await this.db.select().from(messages).where(and(inArray(messages.id, replyIds), eq(messages.roomId, list[0]!.roomId))) : [];   // never a message of another room
+    // never a message of another room
+    const quoted = replyIds.length
+      ? await this.db.select().from(messages)
+        .where(and(inArray(messages.id, replyIds), eq(messages.roomId, list[0]!.roomId)))
+      : [];
     const byId = new Map(quoted.map(q => [q.id, q]));
     const mediaIds = [...new Set(list.map(m => m.mediaId).filter((x): x is string => !!x))];
     const pics = new Map((mediaIds.length ? await this.db.select().from(media).where(inArray(media.id, mediaIds)) : []).map(x => [x.id, x]));
@@ -79,7 +86,9 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     // a link's preview older than a week: its text stays, its picture (deleted after a week) no longer shown
     const old = Date.now() - m.createdAt.getTime() > RETENTION.linkPreviews;
     return { id: m.id, from: m.authorId, kind: m.kind as MessageView['kind'], text: m.text, at: m.createdAt.getTime(), reply, reactions,
-      data: Object.keys(data).length ? data : null, preview: preview ? (old ? { ...preview, image: null } : preview) : null, media: this.mediaView(m, pic), scope: m.scope };
+      data: Object.keys(data).length ? data : null,
+      preview: preview ? (old ? { ...preview, image: null } : preview) : null,
+      media: this.mediaView(m, pic), scope: m.scope };
   }
 
   /** A message's picture: a GIF's link, or our stored picture; gone (src null) once deleted, or for a chat image more
@@ -88,7 +97,9 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     if (!m.mediaKind) return null;
     if (m.mediaKind === 'gif' && m.gif) { const g = m.gif; return { kind: 'gif', src: g.url, w: g.w, h: g.h, gif: g }; }
     const expired = m.mediaKind === 'image' && Date.now() - m.createdAt.getTime() > RETENTION.chatImages;
-    return pic && !expired ? { kind: m.mediaKind as 'image', src: this.media.url(pic.id), w: pic.width, h: pic.height } : { kind: m.mediaKind as 'image', src: null, w: 0, h: 0 };
+    return pic && !expired
+      ? { kind: m.mediaKind as 'image', src: this.media.url(pic.id), w: pic.width, h: pic.height }
+      : { kind: m.mediaKind as 'image', src: null, w: 0, h: 0 };
   }
 
   /** A picture sent in the chat (an image or a sticker), or a GIF (a link to its provider). */
@@ -103,7 +114,11 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   private async withQuote(roomId: string, m: Row, pic?: MediaRow) {
     await this.db.update(rooms).set({ lastActivityAt: new Date() }).where(eq(rooms.id, roomId));
     let q: Quote | null = null;
-    if (m.replyTo !== null) { const [t] = await this.db.select().from(messages).where(and(eq(messages.id, m.replyTo), eq(messages.roomId, roomId))); q = quote(m.replyTo, t); }
+    if (m.replyTo !== null) {
+      const [t] = await this.db.select().from(messages)
+        .where(and(eq(messages.id, m.replyTo), eq(messages.roomId, roomId)));
+      q = quote(m.replyTo, t);
+    }
     return this.view(m, {}, q, pic);
   }
 
@@ -115,7 +130,10 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     return (await this.views([u!]))[0]!;
   }
 
-  async send(roomId: string, authorId: string | null, text: string, replyTo: number | null = null, kind: MessageView['kind'] = 'text', scope: string | null = null) {
+  async send(
+    roomId: string, authorId: string | null, text: string, replyTo: number | null = null,
+    kind: MessageView['kind'] = 'text', scope: string | null = null,
+  ) {
     const [m] = await this.db.insert(messages).values({ roomId, authorId, text, replyTo, kind, scope }).returning();
     return this.withQuote(roomId, m!);
   }
@@ -124,7 +142,9 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   async react(roomId: string, id: number, accountId: string, emoji: string) {
     const [m] = await this.db.select({ id: messages.id }).from(messages).where(and(eq(messages.id, id), eq(messages.roomId, roomId)));
     if (!m) return null;
-    const removed = await this.db.delete(reactions).where(and(eq(reactions.messageId, id), eq(reactions.accountId, accountId), eq(reactions.emoji, emoji))).returning();
+    const removed = await this.db.delete(reactions)
+      .where(and(eq(reactions.messageId, id), eq(reactions.accountId, accountId), eq(reactions.emoji, emoji)))
+      .returning();
     if (!removed.length) await this.db.insert(reactions).values({ messageId: id, accountId, emoji }).onConflictDoNothing();
     const all = await this.db.select().from(reactions).where(eq(reactions.messageId, id)).orderBy(reactions.at);
     const r: Record<string, string[]> = {};
@@ -132,7 +152,11 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     return r;
   }
 
-  async count(roomId: string) { const [r] = await this.db.select({ n: sql<number>`count(*)::int` }).from(messages).where(eq(messages.roomId, roomId)); return r?.n ?? 0; }
+  async count(roomId: string) {
+    const [r] = await this.db.select({ n: sql<number>`count(*)::int` }).from(messages)
+      .where(eq(messages.roomId, roomId));
+    return r?.n ?? 0;
+  }
 }
 
 /** What a reply shows of the message it answers; `gone` once it is deleted (more than 30 days old). */
@@ -151,5 +175,8 @@ export function chatPollView(p: StoredChatPoll): ChatPollView {
   if (!p.closed) return { ...p, answered, answers: null, outcome: null };
   if (!p.secret) return { ...p, answered, answers: p.answers };
   const alias = new Map(answered.map((id, i) => [id, `r${i}`]));
-  return { ...p, answered: [], answers: Object.fromEntries(Object.entries(p.answers).map(([id, a]) => [alias.get(id)!, a])), outcome: p.outcome ? { ...p.outcome, ranked: p.outcome.ranked.map(r => ({ ...r, ids: [] })) } : null };
+  return {
+    ...p, answered: [], answers: Object.fromEntries(Object.entries(p.answers).map(([id, a]) => [alias.get(id)!, a])),
+    outcome: p.outcome ? { ...p.outcome, ranked: p.outcome.ranked.map(r => ({ ...r, ids: [] })) } : null,
+  };
 }
