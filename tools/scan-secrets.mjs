@@ -13,8 +13,12 @@ function run(cmd, args) {
 
 if (has('gitleaks')) run('gitleaks', ['git', '--redact', '--no-banner', ...(staged ? ['--staged', '--pre-commit'] : []), '.']);
 if (has('docker') && spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0) {
-  run('docker', ['run', '--rm', '-v', `${process.cwd()}:/repo`, '-w', '/repo', IMAGE, 'git', '--redact', '--no-banner',
-    ...(staged ? ['--staged', '--pre-commit'] : []), '/repo']);
+  // a worktree's .git is a file pointing into the main repository's .git: both are mounted at their own paths
+  const cwd = process.cwd();
+  const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim();
+  const mounts = [cwd, ...(common.startsWith(`${cwd}/`) ? [] : [common])].flatMap(p => ['-v', `${p}:${p}`]);
+  run('docker', ['run', '--rm', ...mounts, '-w', cwd, IMAGE, 'git', '--redact', '--no-banner',
+    ...(staged ? ['--staged', '--pre-commit'] : []), cwd]);
 }
 
 // fallback: the added lines of the staged diff (or of the whole tree)
