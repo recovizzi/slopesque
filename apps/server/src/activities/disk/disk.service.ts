@@ -9,6 +9,9 @@ import { UserError } from '../../errors.js';
 import { RoomActivity, type Activity } from '../../rooms/activity.js';
 import { ActivitySwitch } from '../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
+import { RoomMembers } from '../../rooms/room-members.service.js';
+import { RoomVoice } from '../../rooms/room-voice.service.js';
+import { Scores } from '../../rooms/scores.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { Palmares } from '../palmares/palmares.service.js';
 
@@ -26,7 +29,8 @@ export class DiskActivity implements Activity {
   readonly key = 'disk';
 
   constructor(private readonly rooms: RoomRegistry, private readonly palmares: Palmares,
-    private readonly switcher: ActivitySwitch) {}
+    private readonly switcher: ActivitySwitch, private readonly members: RoomMembers, private readonly voice: RoomVoice,
+    private readonly scores: Scores) {}
 
   /** « Demi-disque », or with its mode (« Demi-disque · Amphithéâtre »). */
   label(c: ActivityChoice) {
@@ -97,8 +101,8 @@ export class DiskActivity implements Activity {
 
   /** « Participer »: a candidate of the next rounds. */
   async join(rt: RoomRt, me: Account) {
-    await this.rooms.setPlaying(rt, me.id, true);
-    await this.rooms.say(rt, `${me.name} rejoint la partie.`);
+    await this.members.setPlaying(rt, me.id, true);
+    await this.voice.say(rt, `${me.name} rejoint la partie.`);
   }
 
   async start(rt: RoomRt, me: string, word: string, target: number) {
@@ -108,18 +112,18 @@ export class DiskActivity implements Activity {
     d.state = said(() => D.startRound(from, rt.room.hostId!, word, target));
     await this.switcher.enter(rt, { activity: 'disk', mode: d.state.mode });
     await this.save(rt);
-    await this.rooms.say(rt, `Tour ${d.state.round} : « ${d.state.word} »`);
+    await this.voice.say(rt, `Tour ${d.state.round} : « ${d.state.word} »`);
     if (d.timer) clearTimeout(d.timer);
     d.timer = setTimeout(() => void this.reveal(rt), d.state.deadline! - Date.now());
     await this.emit(rt);
   }
 
   async guess(rt: RoomRt, me: string, value: number) {
-    if (!(await this.rooms.playingIds(rt)).has(me)) throw new UserError('Clique d\'abord « Participer ».');
+    if (!(await this.members.playing(rt)).has(me)) throw new UserError('Clique d\'abord « Participer ».');
     const d = rt.slots.disk;
     d.state = said(() => D.guess(d.state, me, value));
     await this.emit(rt);
-    const playing = await this.rooms.playingIds(rt);
+    const playing = await this.members.playing(rt);
     if (D.allValidated(d.state, this.candidates(rt, playing))) await this.reveal(rt);   // everyone validated: no need to wait
   }
 
@@ -130,7 +134,7 @@ export class DiskActivity implements Activity {
     if (d.timer) { clearTimeout(d.timer); d.timer = null; }
     const r = D.reveal(d.state);
     d.state = r.state;
-    for (const [id, pts] of Object.entries(r.points)) if (pts) await this.rooms.addScore(rt, id, 'disk', pts);
+    for (const [id, pts] of Object.entries(r.points)) if (pts) await this.scores.add(rt, id, 'disk', pts);
     const top = Math.max(0, ...Object.values(r.state.results).map(x => x.points));
     const humans = Object.keys(r.state.results).length;   // the Palmarès: a round counts for the level with 2 players or more
     for (const [id, x] of Object.entries(r.state.results)) {
@@ -138,9 +142,11 @@ export class DiskActivity implements Activity {
     }
     await this.save(rt);
     await this.emit(rt);
-    for (const id of Object.keys(r.points)) await this.rooms.emitMember(rt, id);
-    if (r.best) await this.rooms.say(rt,
-      `${await this.rooms.nameOf(rt, r.best[0])} gagne le tour (+${r.best[1].points}${r.best[1].perfect ? ', perfect !' : ''})`);
+    for (const id of Object.keys(r.points)) await this.members.emit(rt, id);
+    if (r.best) {
+      const [best, { points, perfect }] = r.best, name = await this.members.nameOf(rt, best);
+      await this.voice.say(rt, `${name} gagne le tour (+${points}${perfect ? ', perfect !' : ''})`);
+    }
   }
 
   async next(rt: RoomRt, me: string) {

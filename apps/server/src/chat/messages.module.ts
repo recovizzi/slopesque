@@ -1,0 +1,9 @@
+// The chat's messages in Postgres (openspec: chat-activity, data-retention): written, read by pages, purged after 30
+// days. Below the rooms' core (whose lines and votes are messages) and shared with the admin console; the chat as it
+// is played (its intents, the room's library) is the ChatModule.
+import { Module } from '@nestjs/common';
+import { MediaModule } from '../media/media.module.js';
+import { ChatService } from './chat.service.js';
+
+@Module({ imports: [MediaModule], providers: [ChatService], exports: [ChatService] })
+export class MessagesModule {}

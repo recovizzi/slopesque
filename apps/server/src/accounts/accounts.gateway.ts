@@ -3,20 +3,22 @@
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
 import type { Socket } from 'socket.io';
 import { IntentRunner } from '../realtime/intent-runner.js';
-import { RoomRegistry } from '../rooms/room-registry.js';
+import { SocketServer } from '../realtime/socket-server.js';
+import { Presence } from '../rooms/presence.service.js';
 import type { SocketData } from '../rooms/room-rt.js';
 import { AccountsService } from './accounts.service.js';
 
 @WebSocketGateway()
 export class AccountsGateway {
-  constructor(private readonly intents: IntentRunner, private readonly accounts: AccountsService, private readonly rooms: RoomRegistry) {}
+  constructor(private readonly intents: IntentRunner, private readonly accounts: AccountsService,
+    private readonly presence: Presence, private readonly sockets: SocketServer) {}
 
   @SubscribeMessage('profile:update')
   profile(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.run('profile:update', b, async v => {
       const a = await this.accounts.updateProfile(this.intents.me(s).id, v);
       (s.data as SocketData).account = a;
-      await this.rooms.profileChanged(a.id);
+      await this.presence.profileChanged(a.id);
       return this.accounts.view(a);
     });
   }
@@ -35,7 +37,7 @@ export class AccountsGateway {
   renew(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.run('account:renew', b, async v => {
       await this.accounts.renew(this.intents.me(s).id, v.code);
-      this.rooms.kickAccount(this.intents.me(s).id, s.id);   // the other devices used the old code
+      this.sockets.kickAccount(this.intents.me(s).id, s.id);   // the other devices used the old code
       return null;
     });
   }

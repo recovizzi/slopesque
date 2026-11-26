@@ -1,17 +1,22 @@
-// The rooms' core (refactor-architecture, design decisions 1 and 12): the rooms in memory, the votes, the activities
-// (found by Nest's discovery) and the switch between them, which every activity may use; it imports no activity.
+// The rooms' core (refactor-architecture, design decisions 1 and 12), which every activity may use; it imports no
+// activity: the rooms in memory (RoomRegistry) and their events (RoomEvents), the members (RoomMembers), the room's
+// lines (RoomVoice), the rankings (Scores), the votes, the activities (found by Nest's discovery) and the switch
+// between them.
 import { Module } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
-import { CoreModule } from '../core.module.js';
+import { MessagesModule } from '../chat/messages.module.js';
+import { MediaModule } from '../media/media.module.js';
 import { SocketModule } from '../realtime/socket-server.js';
 import { Activities } from './activities.service.js';
 import { ActivitySwitch } from './activity-switch.service.js';
+import { RoomEvents } from './room-events.js';
+import { RoomMembers } from './room-members.service.js';
 import { RoomRegistry } from './room-registry.js';
+import { RoomVoice } from './room-voice.service.js';
+import { Scores } from './scores.service.js';
 import { Votes } from './votes.service.js';
 
-@Module({
-  imports: [CoreModule, DiscoveryModule, SocketModule],
-  providers: [RoomRegistry, Votes, Activities, ActivitySwitch],
-  exports: [RoomRegistry, Votes, Activities, ActivitySwitch, SocketModule],
-})
+const CORE = [RoomEvents, RoomMembers, RoomVoice, Scores, RoomRegistry, Votes, Activities, ActivitySwitch];
+
+@Module({ imports: [MessagesModule, MediaModule, DiscoveryModule, SocketModule], providers: CORE, exports: CORE })
 export class RoomsModule {}

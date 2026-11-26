@@ -7,6 +7,7 @@ import { UserError } from '../../errors.js';
 import { RoomActivity, type Activity } from '../../rooms/activity.js';
 import { ActivitySwitch } from '../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
+import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 
 interface WheelRt {
@@ -24,7 +25,8 @@ const PROBLEMS = { over: 'Le total des poids dépasse 100.', invalid: 'Un poids 
 export class WheelActivity implements Activity {
   readonly key = 'wheel';
 
-  constructor(private readonly rooms: RoomRegistry, private readonly switcher: ActivitySwitch) {}
+  constructor(private readonly rooms: RoomRegistry, private readonly switcher: ActivitySwitch,
+    private readonly voice: RoomVoice) {}
 
   label() { return ACTIVITY_NAMES.wheel; }
 
@@ -72,7 +74,7 @@ export class WheelActivity implements Activity {
     await this.switcher.enter(rt, { activity: 'wheel' });
     const w = rt.slots.wheel, spin = Wheel.draw(w.items, Date.now(), w.needle);
     rt.slots.wheel = { ...w, phase: 'spinning', spin, timer: setTimeout(() => void this.stop(rt), Wheel.SPIN_MS) };
-    await this.rooms.say(rt, 'La roue tourne…');
+    await this.voice.say(rt, 'La roue tourne…');
     this.emit(rt);
   }
 
@@ -82,7 +84,7 @@ export class WheelActivity implements Activity {
     rt.slots.wheel = { ...rt.slots.wheel, phase: 'result', needle: s.angle, timer: null };
     await this.rooms.saveRules(rt, 'wheel', { items: rt.slots.wheel.items, needle: s.angle, round: rt.slots.wheel.round + 1 });
     const label = s.items[s.winner]?.label.trim() || `Proposition ${s.winner + 1}`;
-    await this.rooms.say(rt, `Roulette : « ${label} » (${Math.round(s.shares[s.winner] ?? 0)} % de chances).`);
+    await this.voice.say(rt, `Roulette : « ${label} » (${Math.round(s.shares[s.winner] ?? 0)} % de chances).`);
     this.emit(rt);
   }
 

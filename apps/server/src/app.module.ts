@@ -1,22 +1,23 @@
-// The server (openspec: plan-slopesque-v1, refactor-architecture): the core shared with the admin console, the rooms'
-// hub (with the chat), the activities (each a module with its own gateway), the connection's gateway.
+// The server (openspec: plan-slopesque-v1, refactor-architecture): one module per domain (design decision 12) — the
+// configuration and Postgres (global), the accounts, the pictures, the rooms' hub (with the chat and the rooms' core),
+// the activities (each a module with its own gateway); the connection's gateway and the accounts' intents, which reach
+// the rooms being played, are the application's.
 import { Module } from '@nestjs/common';
-import { ActivitiesModule } from './activities/activities.module.js';
-import { CoreModule } from './core.module.js';
-import { AccountsController } from './accounts/accounts.controller.js';
+import { AccountsModule } from './accounts/accounts.module.js';
 import { AccountsGateway } from './accounts/accounts.gateway.js';
-import { HealthController } from './health/health.controller.js';
-import { HomeController } from './health/home.controller.js';
-import { MediaController } from './media/media.controller.js';
+import { ActivitiesModule } from './activities/activities.module.js';
+import { ConfigModule } from './config/config.module.js';
+import { DbModule } from './db/db.module.js';
+import { HealthModule } from './health/health.module.js';
+import { MediaModule } from './media/media.module.js';
 import { ConnectionGateway } from './realtime/connection.gateway.js';
 import { RealtimeModule } from './realtime/realtime.module.js';
+import { SocketModule } from './realtime/socket-server.js';
 import { HubModule } from './rooms/hub.module.js';
 
-export { CoreModule };
-
 @Module({
-  imports: [CoreModule, RealtimeModule, HubModule, ActivitiesModule],
+  imports: [ConfigModule, DbModule, HealthModule, AccountsModule, MediaModule, SocketModule, RealtimeModule, HubModule,
+    ActivitiesModule],
   providers: [ConnectionGateway, AccountsGateway],
-  controllers: [HomeController, HealthController, AccountsController, MediaController],
 })
 export class AppModule {}

@@ -7,6 +7,7 @@ import { EFFECT_MS, EFFECT_PARALLEL, ON_PHOTO, type EffectKind, type EffectView 
 import { RoomLibrary } from '../../chat/library.service.js';
 import { UserError } from '../../errors.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
+import { RoomMembers } from '../../rooms/room-members.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 
 /** The end of each effect running, by group (the photo effects count together). */
@@ -16,12 +17,13 @@ type EffectPic = { kind: 'image' | 'sticker' | 'gif' | 'emoji'; value: string };
 
 @Injectable()
 export class Effects {
-  constructor(private readonly rooms: RoomRegistry, private readonly library: RoomLibrary) {}
+  constructor(private readonly rooms: RoomRegistry, private readonly library: RoomLibrary,
+    private readonly members: RoomMembers) {}
 
   async play(rt: RoomRt, me: string, v: { kind: EffectKind; target?: string | null; pic?: EffectPic }) {
     const now = Date.now(), fx = rt.slots.fx ??= {};
     const photo = ON_PHOTO.includes(v.kind), group = photo ? 'photo' : v.kind;
-    const target = v.target ? (await this.rooms.members(rt, v.target))[0] : null;
+    const target = v.target ? (await this.members.list(rt, v.target))[0] : null;
     if (v.target && !target) throw new UserError('Ce joueur n\'est pas dans le salon.');
     if (photo && !target) throw new UserError(`/effet ${v.kind} vise un joueur : par exemple /effet ${v.kind} Léa.`);
     const running = (fx[group] ?? []).filter(end => end > now), max = EFFECT_PARALLEL[v.kind] ?? 1;

@@ -3,14 +3,19 @@
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
 import type { Socket } from 'socket.io';
 import { IntentRunner } from '../realtime/intent-runner.js';
+import { ActivitySwitch } from './activity-switch.service.js';
+import { RoomHost } from './room-host.service.js';
 import { RoomHub } from './room-hub.service.js';
 import { RoomsService } from './rooms.service.js';
+import { Scores } from './scores.service.js';
+import { SocialCredit } from './social-credit.service.js';
 import { Votes } from './votes.service.js';
 
 @WebSocketGateway()
 export class RoomsGateway {
   constructor(private readonly intents: IntentRunner, private readonly hub: RoomHub, private readonly store: RoomsService,
-    private readonly votes: Votes) {}
+    private readonly votes: Votes, private readonly host: RoomHost, private readonly switcher: ActivitySwitch,
+    private readonly credits: SocialCredit, private readonly scores: Scores) {}
 
   @SubscribeMessage('room:check')
   check(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
@@ -35,17 +40,17 @@ export class RoomsGateway {
 
   @SubscribeMessage('host:give')
   giveHost(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'host:give', b, (v, rt, me) => this.hub.giveHost(rt, me.id, v.to));
+    return this.intents.inRoom(s, 'host:give', b, (v, rt, me) => this.host.give(rt, me.id, v.to));
   }
 
   @SubscribeMessage('host:ask')
   askHost(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'host:ask', b, (_v, rt, me) => this.hub.askHost(rt, me));
+    return this.intents.inRoom(s, 'host:ask', b, (_v, rt, me) => this.host.ask(rt, me));
   }
 
   @SubscribeMessage('activity:choose')
   chooseActivity(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'activity:choose', b, (v, rt, me) => this.hub.chooseActivity(rt, me, v.choice));
+    return this.intents.inRoom(s, 'activity:choose', b, (v, rt, me) => this.switcher.choose(rt, me, v.choice));
   }
 
   @SubscribeMessage('vote:cast')
@@ -55,12 +60,12 @@ export class RoomsGateway {
 
   @SubscribeMessage('credit:give')
   credit(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'credit:give', b, (v, rt, me) => this.hub.giveCredit(rt, me.id, v.to, v.delta));
+    return this.intents.inRoom(s, 'credit:give', b, (v, rt, me) => this.credits.give(rt, me.id, v.to, v.delta));
   }
 
   @SubscribeMessage('game:reset')
   gameReset(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'game:reset', b, (_v, rt, me) => this.hub.gameReset(rt, me.id));
+    return this.intents.inRoom(s, 'game:reset', b, (_v, rt, me) => this.scores.reset(rt, me.id));
   }
 }
 

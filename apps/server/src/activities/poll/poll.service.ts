@@ -11,6 +11,8 @@ import { UserError } from '../../errors.js';
 import { RoomActivity, type Activity } from '../../rooms/activity.js';
 import { ActivitySwitch } from '../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
+import { RoomMembers } from '../../rooms/room-members.service.js';
+import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { validAnswer } from './answers.js';
 import { ChatPolls } from './chat-poll.service.js';
@@ -26,8 +28,10 @@ declare module '../../rooms/room-rt.js' { interface RoomSlots { poll: PollRt } }
 export class PollActivity implements Activity {
   readonly key = 'poll';
 
-  constructor(private readonly rooms: RoomRegistry, private readonly chatPolls: ChatPolls, private readonly media: MediaService,
-    private readonly library: RoomLibrary, private readonly switcher: ActivitySwitch) {}
+  constructor(private readonly rooms: RoomRegistry, private readonly chatPolls: ChatPolls,
+    private readonly media: MediaService, private readonly library: RoomLibrary,
+    private readonly switcher: ActivitySwitch, private readonly members: RoomMembers,
+    private readonly voice: RoomVoice) {}
 
   label() { return ACTIVITY_NAMES.poll; }
 
@@ -58,7 +62,7 @@ export class PollActivity implements Activity {
     await this.save(rt);
     await this.rooms.setLive(rt, 'poll', null);
     await this.emit(rt);
-    await this.rooms.say(rt, `Le sondage « ${cp.poll.question} » continue dans le chat : réponds-y directement.`, true);
+    await this.voice.say(rt, `Le sondage « ${cp.poll.question} » continue dans le chat : réponds-y directement.`, true);
     return null;
   }
 
@@ -122,19 +126,21 @@ export class PollActivity implements Activity {
     await this.rooms.setLive(rt, 'poll', v.question);
     const pictures = v.pics.flatMap(x => (x?.mediaId ? [x.mediaId] : []));
     await this.media.keepFor(pictures, rt.slots.poll.seconds * 1000);   // not swept before the poll's end
-    await this.rooms.say(rt, `Sondage ${rt.slots.poll.round} : « ${v.question} »`);
+    await this.voice.say(rt, `Sondage ${rt.slots.poll.round} : « ${v.question} »`);
     await this.emit(rt);
   }
 
   async answer(rt: RoomRt, me: string, answer: PollAnswer) {
     const p = rt.slots.poll;
     if (p.phase !== 'open' || !p.poll) throw new UserError('Le sondage est fermé.');
-    if (me !== rt.room.hostId && !(await this.rooms.playingIds(rt)).has(me)) throw new UserError('Clique d\'abord « Participer ».');
+    if (me !== rt.room.hostId && !(await this.members.playing(rt)).has(me)) {
+      throw new UserError('Clique d\'abord « Participer ».');
+    }
     if (me in p.answers) throw new UserError('Tu as déjà répondu.');
     if (!validAnswer(p.poll, answer)) throw new UserError('Réponse invalide.');
     p.answers[me] = answer;
     await this.emit(rt);
-    const playing = await this.rooms.playingIds(rt);
+    const playing = await this.members.playing(rt);
     const candidates = this.rooms.connected(rt).filter(id => playing.has(id) && id !== p.host);
     if (candidates.length && candidates.every(id => id in p.answers)) await this.close(rt);   // every candidate answered
   }
@@ -145,7 +151,7 @@ export class PollActivity implements Activity {
     rt.slots.poll = { ...rt.slots.poll, phase: 'results', deadline: null, timer: null };
     await this.rooms.setLive(rt, 'poll', null);
     const n = Object.keys(rt.slots.poll.answers).length;
-    await this.rooms.say(rt, `Sondage terminé : ${n} réponse${n > 1 ? 's' : ''}.`);
+    await this.voice.say(rt, `Sondage terminé : ${n} réponse${n > 1 ? 's' : ''}.`);
     await this.emit(rt);
   }
 

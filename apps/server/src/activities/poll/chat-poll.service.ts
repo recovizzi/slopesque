@@ -10,6 +10,7 @@ import { messages } from '../../db/schema.js';
 import { ChatService, type StoredChatPoll } from '../../chat/chat.service.js';
 import { UserError } from '../../errors.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
+import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { validAnswer } from './answers.js';
 
@@ -19,7 +20,8 @@ declare module '../../rooms/room-rt.js' {
 
 @Injectable()
 export class ChatPolls {
-  constructor(@Inject(DB) private readonly db: Db, private readonly chat: ChatService, private readonly rooms: RoomRegistry) {}
+  constructor(@Inject(DB) private readonly db: Db, private readonly chat: ChatService,
+    private readonly rooms: RoomRegistry, private readonly voice: RoomVoice) {}
 
   init(rt: RoomRt) { rt.slots.chatPolls = new Map(); }
 
@@ -80,7 +82,7 @@ export class ChatPolls {
     e.cp.outcome = Poll.outcome({ ...e.cp.poll, answers: e.cp.answers } as Poll.Poll, e.cp.host ?? '');
     await this.save(rt, id, e.cp);
     const n = Object.keys(e.cp.answers).length;
-    await this.rooms.say(rt,
+    await this.voice.say(rt,
       `Sondage « ${e.cp.poll.question} » terminé : ${n} réponse${n > 1 ? 's' : ''}, les résultats sont dans le chat.`, true);
   }
 }

@@ -1,5 +1,5 @@
 // A room's chat as it is played (openspec: chat-activity): a player's message, picture or GIF sent to everyone, its
-// first link's preview after it, the reactions. The room's own lines (system) are the RoomRegistry's `say`.
+// first link's preview after it, the reactions. The room's own lines (system) are RoomVoice's `say`.
 import { Injectable } from '@nestjs/common';
 import type { GifRef } from '@slopesque/shared';
 import type { MediaRow } from '../media/media.service.js';

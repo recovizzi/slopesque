@@ -12,6 +12,8 @@ import type { RoomRt, SocketData } from '../rooms/room-rt.js';
 
 /** What a handler answers: the intent's result, or nothing for an intent answered null. */
 type Answer<N extends IntentName> = IntentResults[N] | (null extends IntentResults[N] ? void : never);
+/** What the runner reads of a socket: its data (the player's account, his room). */
+type Player = Pick<Socket, 'data'>;
 type Limit = 'messages' | 'reactions' | 'effects' | 'joins' | 'gifs';
 const SLOW_DOWN: Record<Limit, string> = { messages: 'Doucement : trop de messages.', reactions: 'Doucement : trop de réactions.',
   effects: 'Doucement : trop d\'effets.', joins: 'Trop de salons essayés : attends une minute.',
@@ -36,14 +38,15 @@ export class IntentRunner {
   }
 
   /** The same, for a player in a room (« Tu n'es dans aucun salon. » otherwise): his room and his account. */
-  inRoom<N extends IntentName>(s: Socket, name: N, body: unknown, fn: (v: Intent<N>, rt: RoomRt, me: Account) => Promise<Answer<N>>) {
+  inRoom<N extends IntentName>(s: Player, name: N, body: unknown,
+    fn: (v: Intent<N>, rt: RoomRt, me: Account) => Promise<Answer<N>>) {
     return this.run(name, body, v => fn(v, this.rooms.roomOf(s), this.me(s)));
   }
 
-  me(s: Socket) { return (s.data as SocketData).account; }
+  me(s: Player) { return (s.data as SocketData).account; }
 
   /** The player's rate of messages, reactions, effects, rooms tried, GIF searches (LIMITS): over it, said to him. */
-  async limit(s: Socket, what: Limit) {
+  async limit(s: Player, what: Limit) {
     const l = LIMITS[what];
     if (!(await this.cache.allow(`${what}:${this.me(s).id}`, l.count, l.perMs))) throw new UserError(SLOW_DOWN[what]);
   }

@@ -1,0 +1,19 @@
+// The room's own lines in the chat (openspec: chat-activity): « X rejoint le salon. », a round cancelled, a result…
+// written as system messages and sent to the room. A line belongs to the activity being played (shown during its
+// session only) unless it is general.
+import { Injectable } from '@nestjs/common';
+import { ChatService } from '../chat/chat.service.js';
+import { RoomEvents } from './room-events.js';
+import type { RoomRt } from './room-rt.js';
+import { scopeOf } from './room-rules.js';
+
+@Injectable()
+export class RoomVoice {
+  constructor(private readonly chat: ChatService, private readonly events: RoomEvents) {}
+
+  async say(rt: RoomRt, text: string, general = false) {
+    const message = await this.chat.send(rt.room.id, null, text, null, 'system', general ? null : scopeOf(rt));
+    this.events.emit(rt, { type: 'message', message });
+    return message;
+  }
+}

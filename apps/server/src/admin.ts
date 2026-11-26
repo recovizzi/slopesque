@@ -7,7 +7,7 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { eq } from 'drizzle-orm';
 import { newCode, normalizeKey } from '@slopesque/engines';
-import { CoreModule } from './core.module.js';
+import { ConsoleModule } from './console.module.js';
 import { DB, type Db } from './db/db.module.js';
 import { accounts, adminLog, customEmoji, media, messages, palmares, roomMembers, stickers, trumpArt } from './db/schema.js';
 import { and, sql } from 'drizzle-orm';
@@ -67,7 +67,7 @@ async function confirm(question: string) {
 }
 
 Logger.overrideLogger(['error']);
-const app = await NestFactory.createApplicationContext(CoreModule, { logger: ['error'] });
+const app = await NestFactory.createApplicationContext(ConsoleModule, { logger: ['error'] });
 const db = app.get<Db>(DB), rooms = app.get(RoomsService), accts = app.get(AccountsService);
 const log = (target: string | null, details?: Record<string, unknown>) => db.insert(adminLog).values({ command, target, details });
 const date = (d: string | Date) => new Date(d).toLocaleString('fr-FR');

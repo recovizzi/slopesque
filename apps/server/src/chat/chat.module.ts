@@ -1,15 +1,19 @@
-// The chat (openspec: chat-activity): messages, pictures, GIF, stickers, emoji, photos, link previews.
+// The chat as it is played (openspec: chat-activity): messages, pictures, GIF, stickers, emoji, photos, link
+// previews. Its messages in Postgres are the MessagesModule's.
 import { Module } from '@nestjs/common';
-import { CoreModule } from '../core.module.js';
+import { AccountsModule } from '../accounts/accounts.module.js';
+import { CacheModule } from '../cache/cache.module.js';
 import { GifService } from '../external/gif.service.js';
 import { PreviewService } from '../external/preview.service.js';
+import { MediaModule } from '../media/media.module.js';
 import { RealtimeModule } from '../realtime/realtime.module.js';
 import { ChatRoom } from './chat-room.service.js';
 import { ChatGateway } from './chat.gateway.js';
 import { RoomLibrary } from './library.service.js';
+import { MessagesModule } from './messages.module.js';
 
 @Module({
-  imports: [CoreModule, RealtimeModule],
+  imports: [MessagesModule, MediaModule, AccountsModule, CacheModule, RealtimeModule],
   providers: [ChatRoom, RoomLibrary, PreviewService, GifService, ChatGateway],
   exports: [ChatRoom, RoomLibrary],
 })

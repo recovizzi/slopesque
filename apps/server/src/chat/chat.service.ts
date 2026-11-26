@@ -11,6 +11,8 @@ import { media, messages, reactions, rooms } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
 
 type Row = typeof messages.$inferSelect;
+/** What a credit line keeps (the interface reads it from the message's data). */
+export type CreditData = { by: string; to: string; delta: number; tier: string; words: string };
 
 @Injectable()
 export class ChatService implements OnModuleInit, OnModuleDestroy {
@@ -136,6 +138,14 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   ) {
     const [m] = await this.db.insert(messages).values({ roomId, authorId, text, replyTo, kind, scope }).returning();
     return this.withQuote(roomId, m!);
+  }
+
+  /** A /credit-social line: no author, no text, the change in its data (who gave it, to whom, how much, its tier and
+   *  words). */
+  async sendCredit(roomId: string, credit: CreditData) {
+    const [m] = await this.db.insert(messages).values({ roomId, authorId: null, kind: 'credit', data: credit })
+      .returning();
+    return this.view(m!);
   }
 
   /** Adds my reaction, or removes it when I had it; the message's reactions after. */

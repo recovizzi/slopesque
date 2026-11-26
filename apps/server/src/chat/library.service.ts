@@ -9,13 +9,16 @@ import { customEmoji, media, roomMembers, stickers } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
 import { UserError } from '../errors.js';
 import { RoomRegistry } from '../rooms/room-registry.js';
+import { RoomMembers } from '../rooms/room-members.service.js';
+import { RoomVoice } from '../rooms/room-voice.service.js';
 import type { RoomRt } from '../rooms/room-rt.js';
 import { ChatRoom } from './chat-room.service.js';
 
 @Injectable()
 export class RoomLibrary {
-  constructor(@Inject(DB) private readonly db: Db, private readonly media: MediaService, private readonly rooms: RoomRegistry,
-    private readonly chat: ChatRoom) {}
+  constructor(@Inject(DB) private readonly db: Db, private readonly media: MediaService,
+    private readonly rooms: RoomRegistry, private readonly chat: ChatRoom, private readonly members: RoomMembers,
+    private readonly voice: RoomVoice) {}
 
   // ---------------------------------------------------------------- stickers
   async stickers(rt: RoomRt): Promise<StickerView[]> {
@@ -75,7 +78,7 @@ export class RoomLibrary {
       .onConflictDoNothing().returning();
     if (!row) throw new UserError(`:${name}: existe déjà dans le salon.`);
     this.rooms.emit(rt, { type: 'emoji', emoji: await this.emoji(rt) });
-    await this.rooms.say(rt, `${me.name} a ajouté l'emoji :${name}: pour tout le salon.`, true);
+    await this.voice.say(rt, `${me.name} a ajouté l'emoji :${name}: pour tout le salon.`, true);
   }
 
   // ---------------------------------------------------------------- photo
@@ -85,6 +88,6 @@ export class RoomLibrary {
     const [before] = await this.db.select({ p: roomMembers.photoId }).from(roomMembers).where(mine);
     await this.db.update(roomMembers).set({ photoId: pic?.id ?? null }).where(mine);
     if (before?.p && before.p !== pic?.id) await this.media.sweep([before.p]);
-    await this.rooms.emitMember(rt, me);
+    await this.members.emit(rt, me);
   }
 }
