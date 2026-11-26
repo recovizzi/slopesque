@@ -177,7 +177,8 @@ L'audit de reprise montre un noyau qui nomme encore les activités et un hub qui
 - Plus de `<button>`, `<input>`, `<select>`, `<textarea>` écrits à la main hors de `design/` : un composant de la
   bibliothèque (au besoin un nouveau : zone cliquable nue, champ de fichier, zone de texte), sinon une exception
   justifiée dans `source-allowlist.mjs`. Plus de classe de la bibliothèque (`btn`…) posée à la main ; les onglets
-  du GIF et du tableau de la Coinche passent par `Tabs`.
+  du GIF passent par `Tabs` (l'étiquette « Score » du tiroir de la Coinche n'est pas un onglet : elle reste une
+  étiquette).
 - Couleurs : aussi dans les `.ts` / `.tsx` (art des activités, logo, jetons du Hold'em, disque) : un jeton ou une
   propriété nommée ; les effets canvas (`fx/`) lisent une palette nommée en un seul fichier.
 - `check-source` vérifie les deux ; code mort retiré (`pop` du chat, listes inutilisées de `gif.ts`, export
