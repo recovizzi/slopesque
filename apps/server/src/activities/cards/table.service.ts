@@ -8,6 +8,7 @@ import { CARD_PLAYERS, cardGameOf, type CardGameKey, type CardsView } from '@slo
 import { ENV, type Env } from '../../config/config.module.js';
 import { discovered } from '../../discovered.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
+import { RoomMembers } from '../../rooms/room-members.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { TableGame, type CardGame } from './table.js';
 
@@ -21,7 +22,7 @@ export class CardsTable implements OnModuleInit {
   private readonly games = new Map<CardGameKey, CardGame>();
 
   constructor(@Inject(ENV) readonly env: Env, private readonly rooms: RoomRegistry,
-    private readonly discovery: DiscoveryService) {}
+    private readonly members: RoomMembers, private readonly discovery: DiscoveryService) {}
 
   /** The card games join the table once every module is instantiated (each its module, imported once). */
   onModuleInit() {
@@ -78,7 +79,7 @@ export class CardsTable implements OnModuleInit {
   async seatName(rt: RoomRt, seat: string) {
     const s = rt.slots.cards.seats.find(x => x.id === seat), uid = s ? s.user ?? s.credit : null;
     if (!uid) return s?.bot ?? '?';
-    return this.rooms.nameOf(rt, uid);
+    return this.members.nameOf(rt, uid);
   }
 
   /** The player whose turn has lasted 30 s or more (a player, not a robot): /kick may propose to make him leave. */

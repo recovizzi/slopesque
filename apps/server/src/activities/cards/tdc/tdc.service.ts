@@ -6,6 +6,9 @@ import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
+import { Scores } from '../../../rooms/scores.service.js';
+import { RoomMembers } from '../../../rooms/room-members.service.js';
+import { RoomVoice } from '../../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../../rooms/room-rt.js';
 import { Palmares } from '../../palmares/palmares.service.js';
 import { TableGame, type CardGame, CardMove } from '../table.js';
@@ -24,6 +27,7 @@ export class TdcGame implements CardGame {
   readonly defaultPlayers = 4;
 
   constructor(private readonly table: CardsTable, private readonly rooms: RoomRegistry,
+    private readonly voice: RoomVoice, private readonly members: RoomMembers, private readonly scores: Scores,
     private readonly palmares: Palmares, private readonly switcher: ActivitySwitch) {}
 
   init(rt: RoomRt) { rt.slots.tdc = null; }
@@ -49,9 +53,9 @@ export class TdcGame implements CardGame {
     c.turnSince = Date.now();
     await this.switcher.enter(rt, { activity: 'cards', cardGame: 'tdc' });
     const robots = c.seats.filter(s => !s.user).length, t = rt.slots.tdc!;
-    await this.rooms.say(rt,
+    await this.voice.say(rt,
       `Trou du cul, manche ${t.round} : ${c.seats.length} places${robots ? `, dont ${robots} robot${robots > 1 ? 's' : ''}` : ''}.`);
-    for (const e of t.exchanges) await this.rooms.say(rt, `Échange : ${e}`);
+    for (const e of t.exchanges) await this.voice.say(rt, `Échange : ${e}`);
     await this.table.after(rt);
   }
 
@@ -79,17 +83,17 @@ export class TdcGame implements CardGame {
         const uid = c.seats.find(s => s.id === sid)?.credit ?? null, role = t.roles[sid]!;
         c.paid[sid] = uid;
         if (!uid) continue;
-        await this.rooms.addScore(rt, uid, 'tdc', Tdc.ROLES[role].points);
+        await this.scores.add(rt, uid, 'tdc', Tdc.ROLES[role].points);
         await this.palmares.record(rt, 'tdc', { account: uid, won: role === 'president', role, humans });
-        await this.rooms.emitMember(rt, uid);
+        await this.members.emit(rt, uid);
       }
       const parts = [];
       for (const sid of t.out) parts.push(`${await this.table.seatName(rt, sid)} ${Tdc.ROLES[t.roles[sid]!].name}`);
-      await this.rooms.say(rt, `Manche ${t.round} : ${parts.join(', ')}.`);
+      await this.voice.say(rt, `Manche ${t.round} : ${parts.join(', ')}.`);
       const settled = Table.settle(c.seats);
       c.seats = settled.seats;
-      for (const u of settled.freed) await this.rooms.say(rt,
-        `${await this.rooms.nameOf(rt, u)} a quitté la table : un robot prend sa place.`);
+      for (const u of settled.freed) await this.voice.say(rt,
+        `${await this.members.nameOf(rt, u)} a quitté la table : un robot prend sa place.`);
     } else if (t.turn !== null) {
       const s = c.seats.find(x => x.id === t.turn);
       const opens = !t.trick.length && t.lastTrick.length > 0;   // a trick just taken: seen a moment before the next lead

@@ -11,18 +11,14 @@ import { DB, type Db } from '../db/db.module.js';
 import { rooms } from '../db/schema.js';
 import { UserError } from '../errors.js';
 import { RoomEvents } from './room-events.js';
-import { RoomMembers } from './room-members.service.js';
 import type { RoomRt, SocketData } from './room-rt.js';
 import { activityOf, requireHost, scopeOf } from './room-rules.js';
-import { RoomVoice } from './room-voice.service.js';
-import { Scores } from './scores.service.js';
 
 @Injectable()
 export class RoomRegistry {
   private readonly live = new Map<string, RoomRt>();
 
-  constructor(@Inject(DB) private readonly db: Db, private readonly events: RoomEvents,
-    private readonly members: RoomMembers, private readonly voice: RoomVoice, private readonly scores: Scores) {}
+  constructor(@Inject(DB) private readonly db: Db, private readonly events: RoomEvents) {}
 
   // ---------------------------------------------------------------- the rooms in memory
   get(id: string) { return this.live.get(id); }
@@ -74,18 +70,4 @@ export class RoomRegistry {
   /** The session of the activity: a new one each time an activity is chosen. */
   scope(rt: RoomRt) { return scopeOf(rt); }
   hostOnly(rt: RoomRt, me: string) { requireHost(rt, me); }
-
-  // ---------------------------------------------------------------- the card games' shortcuts
-  // The card games (activities/cards/, changed in parallel by task 6.8) still reach these through the registry; every
-  // other module injects RoomVoice, RoomMembers and Scores. Once the card games do too, these go.
-  /** RoomVoice.say. */
-  say(rt: RoomRt, text: string, general = false) { return this.voice.say(rt, text, general); }
-  /** RoomMembers.nameOf. */
-  nameOf(rt: RoomRt, id: string) { return this.members.nameOf(rt, id); }
-  /** RoomMembers.emit. */
-  emitMember(rt: RoomRt, id: string) { return this.members.emit(rt, id); }
-  /** RoomMembers.setPlaying. */
-  setPlaying(rt: RoomRt, user: string, playing: boolean) { return this.members.setPlaying(rt, user, playing); }
-  /** Scores.add. */
-  addScore(rt: RoomRt, user: string, game: string, pts: number) { return this.scores.add(rt, user, game, pts); }
 }

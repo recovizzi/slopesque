@@ -5,6 +5,9 @@ import { Table, Tarot, TarotAI } from '@slopesque/engines';
 import { CARD_GAME_NAMES, type ActivityChoice } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
+import { Scores } from '../../../rooms/scores.service.js';
+import { RoomMembers } from '../../../rooms/room-members.service.js';
+import { RoomVoice } from '../../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../../rooms/room-rt.js';
 import { Palmares } from '../../palmares/palmares.service.js';
 import { TableGame, type CardGame, CardMove } from '../table.js';
@@ -26,6 +29,7 @@ export class TarotGame implements CardGame {
   readonly defaultPlayers = 4;
 
   constructor(private readonly table: CardsTable, private readonly rooms: RoomRegistry,
+    private readonly voice: RoomVoice, private readonly members: RoomMembers, private readonly scores: Scores,
     private readonly palmares: Palmares, private readonly options: TarotOptions) {}
 
   /** « Tarot », or with its number of players (« Tarot à 5 »). */
@@ -64,7 +68,7 @@ export class TarotGame implements CardGame {
     c.turnSince = Date.now();
     const names = [];
     for (const s of t.seats) names.push(await this.table.seatName(rt, s));
-    await this.rooms.say(rt, `Tarot à ${n}, donne ${t.deal} : ${names.join(', ')}.`);
+    await this.voice.say(rt, `Tarot à ${n}, donne ${t.deal} : ${names.join(', ')}.`);
     await this.after(rt);
   }
 
@@ -89,17 +93,17 @@ export class TarotGame implements CardGame {
           : 'Carte impossible : fournis la couleur, sinon coupe (en montant si tu peux).');
     }
     const name = (id: string) => this.table.seatName(rt, id);
-    if (before === 'bid' && t.phase !== 'bid') await this.rooms.say(rt,
+    if (before === 'bid' && t.phase !== 'bid') await this.voice.say(rt,
       t.taker ? `${await name(t.taker)} prend : ${Tarot.BIDS[t.bid!].name}.` : t.note);
-    if ('call' in act && t.called) await this.rooms.say(rt, `${await name(seat)} appelle ${Tarot.cardName(t.called)}.`);
+    if ('call' in act && t.called) await this.voice.say(rt, `${await name(seat)} appelle ${Tarot.cardName(t.called)}.`);
     if (before !== 'play' && t.phase === 'play' && t.taker && !rt.slots.cards.seats.find(s => s.id === t.taker)?.user
       && TarotAI.aiChelem(Tarot.tarotView(t, t.taker), t.taker, rt.slots.cards.settings.bots ?? 'moyen')
       && Tarot.announceChelem(t, t.taker)) {
-      await this.rooms.say(rt, `${await name(t.taker)} annonce un chelem : tous les plis !`);
+      await this.voice.say(rt, `${await name(t.taker)} annonce un chelem : tous les plis !`);
     }
     if (!revealed && t.revealed && t.partner) {
       const partner = await name(t.partner), side = t.partner === t.taker ? 'seul contre 4' : `partenaire de ${await name(t.taker!)}`;
-      await this.rooms.say(rt, `${partner} joue ${Tarot.cardName(t.called!)} : ${side}.`);
+      await this.voice.say(rt, `${partner} joue ${Tarot.cardName(t.called!)} : ${side}.`);
     }
     // the tables show it before the robots go on: the take (2 s), the called card (2,8 s), the trick taken (2 s)
     const pause = before === 'bid' && t.taker ? 2.6 : 'call' in act ? 3.4 : 'play' in act && !t.trick.length ? 2.4 : 1;
@@ -119,13 +123,14 @@ export class TarotGame implements CardGame {
         const uid = c.seats.find(s => s.id === sid)?.credit ?? null, mark = r.marks[sid] ?? 0;
         c.paid[sid] = uid;
         if (!uid) continue;
-        await this.rooms.addScore(rt, uid, 'tarot', mark);
+        await this.scores.add(rt, uid, 'tarot', mark);
         await this.palmares.record(rt, 'tarot', { account: uid, won: mark > 0, pts: mark, taker: sid === r.taker,
           partner: sid === r.partner, humans });
-        await this.rooms.emitMember(rt, uid);
+        await this.members.emit(rt, uid);
       }
       const taken = r.marks[r.taker] ?? 0;
-      await this.rooms.say(rt, `${await this.table.seatName(rt, r.taker)} ${r.won ? 'gagne' : 'chute'} sa ${Tarot.BIDS[r.bid].name} `
+      await this.voice.say(rt,
+        `${await this.table.seatName(rt, r.taker)} ${r.won ? 'gagne' : 'chute'} sa ${Tarot.BIDS[r.bid].name} `
         + `(${String(r.made).replace('.', ',')} points pour ${r.need}) : ${taken > 0 ? '+' : ''}${taken}.`);
       c.seats = Table.settle(c.seats).seats;
     } else if (t.phase === 'done' && !t.result) {   // everyone passed: a new deal, the same seats
@@ -153,7 +158,7 @@ export class TarotGame implements CardGame {
   /** A poignée shown: said in the chat, its trumps seen by everyone (the table shows them a moment). */
   private async sayHandful(rt: RoomRt, seat: string) {
     const h = rt.slots.tarot!.handfuls[seat]!;
-    await this.rooms.say(rt,
+    await this.voice.say(rt,
       `${await this.table.seatName(rt, seat)} montre une ${Tarot.HANDFUL_NAMES[h.level - 1]} (${h.cards.length} atouts).`);
   }
 
@@ -174,7 +179,7 @@ export class TarotGame implements CardGame {
     if (!t || !seat || !Tarot.announceChelem(t, seat.id)) {
       throw new UserError('Le chelem s\'annonce par le preneur, avant la première carte.');
     }
-    await this.rooms.say(rt, `${await this.table.seatName(rt, seat.id)} annonce un chelem : tous les plis !`);
+    await this.voice.say(rt, `${await this.table.seatName(rt, seat.id)} annonce un chelem : tous les plis !`);
     await this.after(rt, null);
   }
 }
