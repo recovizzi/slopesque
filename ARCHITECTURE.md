@@ -76,8 +76,9 @@ ConsoleModule  Config, Db, Cache, Storage, Media, Accounts, Messages, RoomStore 
 Le noyau (`RoomsModule`) ne dépend ni du chat joué ni d'une activité ; `RoomRegistry` ne dépend plus de
 `ChatService` ni de `MediaService` : les membres, les lignes et les points sont leurs services, et l'émission est
 `RoomEvents`, sous eux tous. Les activités et les jeux de cartes injectent ces services (et `RoomEvents` pour
-émettre) et appellent les fonctions de `room-rules.ts` : le registre ne garde plus aucun raccourci (`say`, `nameOf`,
-`emitMember`, `setPlaying`, `addScore`, `emit`, `emitEach`, `to`, `activity`, `scope`, `hostOnly` ont disparu). Aucun message
+émettre) et appellent les fonctions de `room-rules.ts` : le registre ne garde plus de raccourci pour elles (`say`,
+`nameOf`, `emitMember`, `setPlaying`, `addScore`, `emitEach`, `to`, `hostOnly` ont disparu ; `emit`, `activity` et
+`scope`, dépréciés, ne servent plus qu'au chat, aux votes et à l'aiguillage d'activité, jusqu'à la tâche 7.4). Aucun message
 n'est inséré hors de `ChatService` : le vote (`sendVote`), le sondage continué dans le chat (`sendPoll`) et le
 crédit social (`sendCredit`) y passent.
 
