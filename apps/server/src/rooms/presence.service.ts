@@ -1,7 +1,7 @@
 // Who is in a room (openspec: realtime-sync, game-session): a player joins with each of his connections; he is away
 // only after a 15 s grace once his last one left (a page change doesn't make him blink away). His first join makes
 // his row in the room (said in the chat), and the host of a new room.
-import { Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import type { Socket } from 'socket.io';
 import { PRESENCE } from '@slopesque/shared';
 import { Activities } from './activities.service.js';
@@ -10,12 +10,15 @@ import { RoomMembers } from './room-members.service.js';
 import { RoomRegistry } from './room-registry.js';
 import type { RoomRt, SocketData } from './room-rt.js';
 import { RoomVoice } from './room-voice.service.js';
+import { safely } from './safely.js';
 
 /** What presence reads of a socket: its id, its data (the player, his room), its room channels. */
 export type Connection = Pick<Socket, 'id' | 'data' | 'join' | 'leave'>;
 
 @Injectable()
 export class Presence implements OnModuleDestroy {
+  private readonly log = new Logger('Présence');
+
   constructor(
     private readonly rooms: RoomRegistry,
     private readonly members: RoomMembers,
@@ -63,9 +66,10 @@ export class Presence implements OnModuleDestroy {
       m.grace = null;
       if (m.sockets.size) return;
       m.awaySince = since;
-      void this.members.seen(rt.room.id, me, new Date(since));
-      void this.members.emit(rt, me);
-      for (const a of this.activities.all()) void a.left?.(rt, me);
+      const run = (what: string, step: () => unknown) => void safely(this.log, this.rooms, rt, `${what} (${me})`, step);
+      run('noting when he was last seen', () => this.members.seen(rt.room.id, me, new Date(since)));
+      run('telling he is away', () => this.members.emit(rt, me));
+      for (const a of this.activities.all()) run('an activity noticing he left', () => a.left?.(rt, me));
     }, PRESENCE.graceMs);
     m.grace.unref?.();
   }

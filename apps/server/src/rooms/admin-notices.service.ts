@@ -9,6 +9,7 @@ import { Presence } from './presence.service.js';
 import { RoomEvents } from './room-events.js';
 import { RoomRegistry } from './room-registry.js';
 import type { RoomRt, SocketData } from './room-rt.js';
+import { safely } from './safely.js';
 import { RoomStates } from './room-state.service.js';
 import { ADMIN_CHANNEL, RoomsService, type AdminNotice } from './rooms.service.js';
 
@@ -53,7 +54,8 @@ export class AdminNotices implements OnModuleInit {
       if (rt) this.events.emit(rt, { type: 'message-removed', id: n.id });
     } else if (n.type === 'members-changed' || n.type === 'room-changed') {
       for (const rt of this.rooms.all()) {
-        if ('roomId' in n ? rt.room.id === n.roomId : rt.room.key === n.key) void this.resync(rt);
+        if ('roomId' in n ? rt.room.id === n.roomId : rt.room.key === n.key)
+          void safely(this.log, this.rooms, rt, 'the resync after a console change', () => this.resync(rt));
       }
     }
   }

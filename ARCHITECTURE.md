@@ -93,6 +93,10 @@ chaque table n'est écrite que par son service : `rooms` par `RoomsService` (`to
 `RoomRegistry.saveRules` (les règles, y compris au changement d'activité), `room_members` par `RoomMembers` (points,
 crédit, photo, présence). Seule la console d'admin (CLI) écrit directement. Les minuteurs par salon (grâce de
 présence, fin d'un vote) sont arrêtés à l'arrêt du serveur (`onModuleDestroy`).
+**Règle des minuteurs** : aucun minuteur ni aucune promesse détachée ne laisse échapper un rejet (il arrêterait le serveur
+et tous les salons) ; leur pas passe par `safely` (`rooms/safely.ts` ; `TableTimers` pour les cartes), qui journalise
+l'échec (salon, action) et passe sous silence un salon supprimé entre-temps, et `main.ts` journalise en dernier recours
+les rejets non gérés sans arrêter le processus.
 
 **Le contrat d'activité** (`rooms/activity.ts`) : `label` (son nom et son format, pour le chat : « Tarot à 5 »),
 `ready` (ce format peut-il être choisi), `session` (deux choix de l'activité dont la session diffère sont un changement
