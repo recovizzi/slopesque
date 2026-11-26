@@ -2,8 +2,10 @@
 // the room itself (join, profile, host, votes, credit, activity).
 import { z } from 'zod';
 import type { ChatPage, EmojiView, GifRef, MessageView, StickerView } from './chat.js';
+import { TAROT_GAME } from './cards/tarot.js';
 import { CARD_GAME_KEYS, type CardsView } from './cards/table.js';
-import type { DiskView } from './disk.js';
+import { keysOf, literals } from './common.js';
+import { DISK_MODES, type DiskView } from './disk.js';
 import type { PollView } from './poll.js';
 import type { WheelView } from './wheel.js';
 
@@ -31,7 +33,7 @@ export interface MemberView {
   presence: Presence;
   awaySince: number | null;
   playing: boolean;
-  scores: Record<string, number>; // the ranking of each game: disk, tdc, tarot (scoreKey)
+  scores: Record<string, number>; // the ranking of each game: its score key (scoreKey: disk, and each card game's)
   credit: number;
   joinedAt: number;
 }
@@ -72,15 +74,8 @@ export type RoomEvent =
   | { type: 'cards'; cards: CardsView }
   | { type: 'web'; web: Record<string, string> };
 
-/** An activity and its format (/activity, the host's choice). Only the activities in READY_ACTIVITIES can be chosen. */
-export const activityChoice = z.object({
-  activity: z.enum(['chat', 'disk', 'poll', 'wheel', 'cards', 'lowtide']),
-  mode: z.enum(['ray', 'amphi']).optional(),
-  cardGame: z.enum(CARD_GAME_KEYS).optional(),
-  tarotPlayers: z.union([z.literal(4), z.literal(5)]).optional(),
-});
-export type ActivityChoice = z.infer<typeof activityChoice>;
-/** Each activity's name, as the server says it and the interface shows it, in the protocol's order. */
+/** Each activity's name, as the server says it and the interface shows it, in the protocol's order: the one list of
+ *  the activities (the activity choice's schema, READY_ACTIVITIES). */
 export const ACTIVITY_NAMES = {
   chat: 'Chat',
   disk: 'Demi-disque',
@@ -88,9 +83,19 @@ export const ACTIVITY_NAMES = {
   wheel: 'Roulette',
   cards: 'Cartes',
   lowtide: 'Low Tide',
-} as const satisfies Record<ActivityChoice['activity'], string>;
-/** The activities the V1 can play now (grows with the milestones). */
-export const READY_ACTIVITIES: ActivityChoice['activity'][] = ['chat', 'disk', 'poll', 'wheel', 'cards', 'lowtide'];
+} as const;
+const ACTIVITIES = keysOf(ACTIVITY_NAMES);
+/** An activity and its format (/activity, the host's choice): the Demi-disque's mode, the card game (the Tarot: at 4
+ *  or 5, its catalogue's seats). Only the activities in READY_ACTIVITIES can be chosen. */
+export const activityChoice = z.object({
+  activity: z.enum(ACTIVITIES),
+  mode: z.enum(DISK_MODES).optional(),
+  cardGame: z.enum(CARD_GAME_KEYS).optional(),
+  tarotPlayers: literals(TAROT_GAME.players).optional(),
+});
+export type ActivityChoice = z.infer<typeof activityChoice>;
+/** The activities the V1 can play now (grows with the milestones): all of them. */
+export const READY_ACTIVITIES: ActivityChoice['activity'][] = [...ACTIVITIES];
 export type SequencedEvent = RoomEvent & { seq: number };
 
 export const roomIntents = {
