@@ -11,6 +11,7 @@ export interface PalmaresEvent {
   at: number; game: 'disk' | 'tdc' | 'tarot' | 'holdem' | 'coinche'; id: string; name: string; hue: number; won: boolean;
   pts?: number; perfect?: boolean; role?: Tdc.Role; taker?: boolean; partner?: boolean; place?: number; of?: number;
   humans?: number;
+  account: string;   // the player's account id (kept in the row's data, sent as is next to `id`)
 }
 
 export const palmaresIntents = {
