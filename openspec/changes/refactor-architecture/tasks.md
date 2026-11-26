@@ -53,3 +53,12 @@
 - [x] 6.9 [server] Les jeux de cartes injectent `RoomVoice`, `RoomMembers`, `Scores` (fin des raccourcis du registre) ; `Votes.launch` et `ChatPolls` écrivent leurs lignes par `ChatService` ; bug : `last_seen_at` jamais écrit à la fin du délai de grâce (requête Drizzle non attendue), corrigé et testé
 - [x] 6.10 [e2e] `holdem.mjs` robuste : la mise de l'essai lit la relance minimale au lieu de supposer +100 ; « Terminer la partie » introuvable (à comprendre)
 - [x] 6.11 [all] Restes des garde-fous : `tests/e2e/run.mjs` (439 lignes) découpé par jalon ; les scripts racine `tools/*.mjs` lintés (et corrigés : `doctor.mjs`) ; règles du React Compiler (`eslint-plugin-react-hooks` v7 : 26 signalements) étudiées et décidées
+
+## 7. Revue finale : écarts trouvés par les audits indépendants (2026-11-26)
+
+- [ ] 7.1 [web] Fin des restes de transition : `GifPop`, `EmojiPop` et la prop `pop` remplacés par des composants (`GifPicker`, une fenêtre emoji en React) ; l'infobulle (`hover.ts`) et la fenêtre emoji (`picker.ts`) en React ; `check-source` refuse `document.createElement` / `createRoot` hors des exceptions nommées (effets, vols de cartes, canvas) ; feuille du `?kit` rangée
+- [ ] 7.2 [web] Nettoyage : noms des jeux et des activités tirés du catalogue (titres des tables, des règles, `preDealTitle`, commandes) ; états remis à zéro par une `key` ou dérivés, plus par un effet ; pas de `Date.now()` dans un rendu ; sélecteurs CSS et exports morts retirés ; tests des aides de `lib/`
+- [ ] 7.3 [server, shared] Les réglages propres à un jeu (règles du Hold'em, objectif de la Coinche, donne, décompte de la Coinche, joueurs du Tarot) déclarés par le jeu (augmentation de types, même fil) ; listes du protocole tirées d'une seule source (activités, modes, `holdem:act`, `coinche:say`) ; raccourcis restants du registre retirés ; snapshot étendu aux constantes
+- [ ] 7.4 [server] Chaque table écrite par son service (messages par `ChatService`, salons par `RoomsService`, membres par `RoomMembers`) ; code mort ; minuteurs arrêtés à l'arrêt du serveur ; tests du noyau (votes, aiguillage d'activité, points, chargement)
+- [ ] 7.5 [engines, outillage, docs] Utilitaires communs des moteurs (paquet de cartes, libellés, niveaux des robots) ; `holdem-ai.ts` découpé ; lint de l'extension sans build préalable ; docs exactes (CLAUDE.md, ARCHITECTURE.md, décisions 8, 9, 14)
+- [ ] 7.6 [all] Vérification finale : `pnpm check`, e2e (dev et pile locale), captures
