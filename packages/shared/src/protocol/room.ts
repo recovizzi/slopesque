@@ -1,0 +1,113 @@
+// The room: its full state, members, accounts, the numbered events, the activity choice, and the intents that act on
+// the room itself (join, profile, host, votes, credit, activity).
+import { z } from 'zod';
+import type { ChatPage, EmojiView, GifRef, MessageView, StickerView } from './chat.js';
+import type { CardsView } from './cards/table.js';
+import type { DiskView } from './disk.js';
+import type { PollView } from './poll.js';
+import type { WheelView } from './wheel.js';
+
+// ------------------------------------------------------------------ data sent to the client
+export interface AccountView {
+  id: string;
+  name: string;
+  gifFavorites: GifRef[];
+  hue: number | null;
+  quick: string | null;
+  rooms: SavedRoom[];
+}
+export interface SavedRoom { key: string; name: string; pending: boolean }
+
+export type Presence = 'here' | 'away' | 'gone';
+export interface MemberView {
+  id: string;
+  name: string;
+  hue: number;
+  photo: string | null;
+  presence: Presence;
+  awaySince: number | null;
+  playing: boolean;
+  scores: Record<string, number>;   // the ranking of each game: disk, tdc, tarot (scoreKey)
+  credit: number;
+  joinedAt: number;
+}
+
+export interface RoomState {
+  seq: number;
+  room: { key: string; name: string; createdAt: number };
+  me: string;
+  hostId: string | null;
+  members: MemberView[];
+  chat: ChatPage;
+  stickers: StickerView[];
+  emoji: EmojiView[];
+  activity: ActivityChoice;
+  scope: string;                   // the activity's session (« cards#12 »): its system lines are shown during it only
+  notice?: { id: string; title: string; text: string } | null;   // the server restarted during a game: it is lost (a window, once)
+  disk: DiskView;
+  poll: PollView;
+  wheel: WheelView;
+  cards: CardsView;
+  web: Record<string, string>;   // each integration's address, checked by the host (default: its own)
+  serverTime: number;
+}
+
+export type RoomEvent =
+  | { type: 'message'; message: MessageView }
+  | { type: 'message-removed'; id: number }
+  | { type: 'reactions'; id: number; reactions: Record<string, string[]> }
+  | { type: 'member'; member: MemberView }
+  | { type: 'host'; hostId: string | null }
+  | { type: 'message-updated'; message: MessageView }
+  | { type: 'stickers'; stickers: StickerView[] }
+  | { type: 'emoji'; emoji: EmojiView[] }
+  | { type: 'activity'; activity: ActivityChoice; scope: string }
+  | { type: 'disk'; disk: DiskView }
+  | { type: 'poll'; poll: PollView }
+  | { type: 'wheel'; wheel: WheelView }
+  | { type: 'cards'; cards: CardsView }
+  | { type: 'web'; web: Record<string, string> };
+
+/** An activity and its format (/activity, the host's choice). Only the activities in READY_ACTIVITIES can be chosen. */
+export const activityChoice = z.object({
+  activity: z.enum(['chat', 'disk', 'poll', 'wheel', 'cards', 'lowtide']),
+  mode: z.enum(['ray', 'amphi']).optional(),
+  cardGame: z.enum(['tdc', 'tarot', 'holdem', 'coinche']).optional(),
+  tarotPlayers: z.union([z.literal(4), z.literal(5)]).optional(),
+});
+export type ActivityChoice = z.infer<typeof activityChoice>;
+/** The activities the V1 can play now (grows with the milestones). */
+export const READY_ACTIVITIES: ActivityChoice['activity'][] = ['chat', 'disk', 'poll', 'wheel', 'cards', 'lowtide'];
+export type SequencedEvent = RoomEvent & { seq: number };
+
+export const roomIntents = {
+  'room:check': z.object({ key: z.string().max(16) }),
+  'room:join': z.object({ key: z.string().max(16), after: z.number().int().nonnegative().optional() }),
+  'room:leave': z.object({}),
+  'profile:update': z.object({ name: z.string().trim().max(20).optional(), hue: z.number().int().min(0).max(359).nullable().optional(), quick: z.string().max(32).nullable().optional() }),
+  'rooms:save': z.object({ rooms: z.array(z.object({ key: z.string().max(16), name: z.string().max(40), pending: z.boolean() })).max(100) }),
+  'account:find': z.object({ code: z.string().max(64), resume: z.boolean().optional() }),   // resume: taking an account back (its wrong codes count)
+  'account:renew': z.object({ code: z.string().max(64) }),
+  'host:give': z.object({ to: z.string().uuid() }),
+  'vote:cast': z.object({ id: z.number().int().positive(), yes: z.boolean() }),
+  'host:ask': z.object({}),
+  'activity:choose': z.object({ choice: activityChoice }),
+  'credit:give': z.object({ to: z.string().uuid(), delta: z.number().int().min(-1000).max(1000).refine(n => n !== 0) }),
+  'kick:ask': z.object({ name: z.string().max(20).optional() }),
+} as const;
+
+export interface roomResults {
+  'room:check': 'ok' | 'unknown';
+  'room:join': RoomState;
+  'room:leave': null;
+  'profile:update': AccountView;
+  'rooms:save': null;
+  'account:find': { exists: boolean; retired: boolean; name: string | null; triesLeft?: number; retryIn?: number };   // retryIn: the next try waits (ms)
+  'account:renew': null;
+  'host:give': null;
+  'vote:cast': null;
+  'host:ask': 'already' | 'taken' | 'vote';
+  'activity:choose': 'applied' | 'vote';
+  'credit:give': null;
+  'kick:ask': 'vote';
+}

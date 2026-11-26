@@ -1,0 +1,74 @@
+// The chat: messages, quotes, pictures, link previews, stickers, custom emoji, GIFs, and the intents that send, react
+// and manage them.
+import { z } from 'zod';
+import { gifRef } from './common.js';
+
+/** A quoted message: what a reply shows above itself; `gone` once the quoted one is deleted (30 days). */
+export interface Quote { id: number; from: string | null; text: string; kind: string; gone: boolean; expired?: boolean }   // expired: a chat image past its week
+export interface MessageView {
+  id: number;
+  from: string | null;             // null: the room (system)
+  kind: 'text' | 'system' | 'media' | 'vote' | 'credit' | 'poll';   // poll: a poll continued in the chat (data.chatPoll)
+  text: string;
+  at: number;
+  reply: Quote | null;
+  reactions: Record<string, string[]>;
+  media?: MediaView | null;
+  preview?: LinkPreview | null;    // the first link's preview, read by the server (arrives after the message)
+  data?: Record<string, unknown> | null;
+  scope?: string | null;           // a game's system line: shown only during that activity's session (RoomState.scope)
+}
+/** A picture in a message: src null once it is gone (a chat image after 7 days, a sticker removed). A GIF is a link
+ *  to its provider (not stored): `gif` says which. */
+export interface MediaView { kind: 'image' | 'sticker' | 'gif'; src: string | null; w: number; h: number; gif?: GifRef | null }
+export interface GifRef { id: string; provider: string; url: string; w: number; h: number; title: string }
+export interface LinkPreview { kind: 'card' | 'video'; url: string; site: string; title: string; text?: string; image?: string | null; embed?: string | null }
+export interface StickerView { id: string; src: string; w: number; h: number }
+export interface EmojiView { name: string; url: string; by: string | null }
+export interface ChatPage {
+  messages: MessageView[];
+  hasMore: boolean;
+  /** At the top of the chat when nothing older remains: « Début de la conversation », or older messages deleted. */
+  start: 'begin' | 'purged' | null;
+  /** A join with the last message the device kept (`after`): only what follows `since` is sent (the new messages and a
+   *  refresh of the last ones kept); the device keeps the rest. Absent: the page replaces what the device had. */
+  since?: number | null;
+}
+
+/** GIF results: the provider that answered, or why there is none (no key, key refused, no answer). */
+export interface GifPage { items: GifRef[]; next: number | null; provider: string | null; error: 'no-key' | 'refused' | 'down' | null }
+
+export const MAX_TEXT = 500;
+export const chatIntents = {
+  'chat:history': z.object({ before: z.number().int().positive() }),
+  'chat:send': z.object({ text: z.string().trim().min(1).max(MAX_TEXT), replyTo: z.number().int().positive().nullable().optional() }),
+  'chat:react': z.object({ id: z.number().int().positive(), emoji: z.string().min(1).max(64) }),
+  'media:ticket': z.object({ usage: z.enum(['chat', 'sticker', 'emoji', 'photo', 'poll', 'trump']) }),
+  'chat:media': z.object({ mediaId: z.string().uuid(), text: z.string().trim().max(MAX_TEXT).optional(), replyTo: z.number().int().positive().nullable().optional() }),   // text: what is written with the picture
+  'chat:gif': z.object({ gif: gifRef, text: z.string().trim().max(MAX_TEXT).optional(), replyTo: z.number().int().positive().nullable().optional() }),
+  'sticker:add': z.object({ mediaId: z.string().uuid(), send: z.boolean() }),
+  'sticker:send': z.object({ id: z.string().uuid(), text: z.string().trim().max(MAX_TEXT).optional(), replyTo: z.number().int().positive().nullable().optional() }),
+  'sticker:remove': z.object({ id: z.string().uuid() }),
+  'emoji:add': z.object({ name: z.string().regex(/^[a-z0-9_]{2,24}$/), mediaId: z.string().uuid() }),
+  'photo:set': z.object({ mediaId: z.string().uuid().nullable() }),
+  'gif:search': z.object({ q: z.string().trim().min(1).max(60), page: z.number().int().min(0).max(100_000), provider: z.string().max(16).nullable().optional() }),
+  'gif:trending': z.object({ page: z.number().int().min(0).max(100_000), provider: z.string().max(16).nullable().optional() }),
+  'gif:favorites': z.object({ favorites: z.array(gifRef).max(200) }),
+} as const;
+
+export interface chatResults {
+  'chat:history': ChatPage;
+  'chat:send': null;
+  'chat:react': null;
+  'media:ticket': { ticket: string; url: string };
+  'chat:media': null;
+  'chat:gif': null;
+  'sticker:add': StickerView;   // the sticker (to show it in the preview before sending it)
+  'sticker:send': null;
+  'sticker:remove': null;
+  'emoji:add': null;
+  'photo:set': null;
+  'gif:search': GifPage;
+  'gif:trending': GifPage;
+  'gif:favorites': null;
+}
