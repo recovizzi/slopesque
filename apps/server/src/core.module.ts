@@ -1,17 +1,8 @@
-// What the server and the admin console share (no WebSocket in the console).
+// Kept only for the card table's module (activities/cards/cards.module.ts, changed in parallel by task 6.8), which
+// imports it for the MediaService: it is the MediaModule now. Once the card table imports MediaModule, this file goes.
+// Every other module imports the domains it uses (cache, storage, media, accounts, messages, rooms' rows).
 import { Module } from '@nestjs/common';
-import { ConfigModule } from './config/config.module.js';
-import { DbModule } from './db/db.module.js';
-import { CacheService } from './cache/cache.service.js';
-import { StorageService } from './storage/storage.service.js';
-import { AccountsService } from './accounts/accounts.service.js';
-import { RoomsService } from './rooms/rooms.service.js';
-import { ChatService } from './chat/chat.service.js';
-import { MediaService } from './media/media.service.js';
+import { MediaModule } from './media/media.module.js';
 
-@Module({
-  imports: [ConfigModule, DbModule],
-  providers: [CacheService, StorageService, AccountsService, RoomsService, ChatService, MediaService],
-  exports: [CacheService, StorageService, AccountsService, RoomsService, ChatService, MediaService],
-})
+@Module({ imports: [MediaModule], exports: [MediaModule] })
 export class CoreModule {}

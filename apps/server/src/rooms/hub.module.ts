@@ -3,10 +3,13 @@
 // module: those are the application's (ActivitiesModule).
 import { Module } from '@nestjs/common';
 import { ChatModule } from '../chat/chat.module.js';
-import { CoreModule } from '../core.module.js';
+import { MessagesModule } from '../chat/messages.module.js';
 import { RealtimeModule } from '../realtime/realtime.module.js';
+import { SocketModule } from '../realtime/socket-server.js';
 import { RoomHub } from './room-hub.service.js';
+import { RoomStoreModule } from './room-store.module.js';
 import { RoomsGateway } from './rooms.gateway.js';
 
-@Module({ imports: [CoreModule, RealtimeModule, ChatModule], providers: [RoomHub, RoomsGateway], exports: [RoomHub] })
+@Module({ imports: [RoomStoreModule, MessagesModule, SocketModule, RealtimeModule, ChatModule],
+  providers: [RoomHub, RoomsGateway], exports: [RoomHub] })
 export class HubModule {}
