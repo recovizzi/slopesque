@@ -79,10 +79,17 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint`, `scripts/check-sou
 - **Logique pure à part** : calculs, géométrie, tris et libellés dans `model.ts` (testés par Vitest) ; les
   composants affichent. Un rayon du Demi-disque est une valeur 0 → 100 ; seul le composant du disque parle en
   coordonnées SVG.
-- **Animations** (cartes, jetons) : impératives, hors React, en clonant les nœuds déjà rendus.
+- **Animations** (cartes, jetons) : impératives, hors React, en clonant les nœuds déjà rendus (une pièce qui vole
+  sans modèle sur la table, comme les jetons du Hold'em, est dessinée par React dans sa propre petite racine).
 
 **Ajouter une fonctionnalité** : `features/<nom>/` (composants, `<nom>.css`, `model.ts` + tests), la feuille
 ajoutée à `app/styles.ts`, la scène branchée dans `app/Stage.tsx`, ses réglages dans `app/settings/`.
+
+**Ajouter un jeu de cartes (interface)** : `features/cards/<jeu>/` — `<Jeu>Table` (sur les pièces communes de
+`cards/` : `TableHead`, `SeatPill` / `Seats`, `Hand`, `PlayingCard`), `<Jeu>Rules` (une `Modal`), `model.ts` (libellés
+et calculs, testés), ses annonces, et si besoin `<jeu>-step.tsx` (ses étapes dans la file des vues, avec les outils
+de `queue.ts`) ; puis une ligne dans `CardsStage.tsx` (la table, les règles) et, s'il a des étapes, dans
+`useCardsQueue.tsx`.
 
 ## Vérifier
 
