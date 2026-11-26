@@ -8,9 +8,12 @@ import {
   Checkbox,
   Chip,
   Field,
+  FileInput,
   IconButton,
   LinkButton,
   Note,
+  Pressable,
+  Range,
   Segmented,
   Tabs,
   TextInput,
@@ -66,7 +69,27 @@ describe('components keep the classes of the app', () => {
     expect(html(<Checkbox label="Oui" checked readOnly />)).toBe(
       '<label class="check"><input type="checkbox" readOnly="" checked=""/><span>Oui</span></label>',
     );
+    expect(html(<Checkbox aria-label="Choisir" className="pick" checked readOnly />)).toBe(
+      '<input type="checkbox" class="pick" aria-label="Choisir" readOnly="" checked=""/>',
+    );
     expect(html(<Note tone="ok">Joignable</Note>)).toBe('<p class="note ok-note">Joignable</p>');
+  });
+
+  test('Pressable, FileInput, Range: the bare element, its look from the feature', () => {
+    expect(
+      html(
+        <Pressable className="seat-kick" data-action="kick" title="Exclure ?">
+          x
+        </Pressable>,
+      ),
+    ).toBe('<button type="button" class="seat-kick" data-action="kick" title="Exclure ?">x</button>');
+    expect(html(<Pressable type="submit">y</Pressable>)).toBe('<button type="submit">y</button>');
+    expect(html(<FileInput accept="image/*" onFiles={() => undefined} />)).toBe(
+      '<input type="file" hidden="" accept="image/*"/>',
+    );
+    expect(html(<Range className="hue-range" min={0} max={359} value={10} readOnly />)).toBe(
+      '<input type="range" class="hue-range" min="0" max="359" readOnly="" value="10"/>',
+    );
   });
 
   test('Segmented, Tabs, Badge, Chip, Card, Timer', () => {
@@ -96,7 +119,7 @@ describe('components keep the classes of the app', () => {
         />,
       ),
     ).toBe(
-      '<div class="tabs"><button type="button" class="tab ">Profil</button><button type="button" class="tab on">Partie</button></div>',
+      '<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="false" class="tab">Profil</button><button type="button" role="tab" aria-selected="true" class="tab on">Partie</button></div>',
     );
     expect(html(<Badge tone="wait">En attente</Badge>)).toBe('<span class="tag wait">En attente</span>');
     expect(
