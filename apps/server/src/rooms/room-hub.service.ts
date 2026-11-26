@@ -24,6 +24,8 @@ import { Votes } from './votes.service.js';
 @Injectable()
 export class RoomHub implements OnModuleInit {
   private readonly log = new Logger('Salons');
+  /** The rooms being loaded: the players arriving together (all reconnecting after a restart) wait for the same load. */
+  private readonly loading = new Map<string, Promise<RoomRt>>();
 
   constructor(@Inject(DB) private readonly db: Db, @Inject(SQL) private readonly sql: postgres.Sql, private readonly store: RoomsService,
     private readonly chat: ChatService, private readonly library: RoomLibrary, private readonly rooms: RoomRegistry,
@@ -41,6 +43,20 @@ export class RoomHub implements OnModuleInit {
     await this.sql.listen(ADMIN_CHANNEL, payload => {
       try { this.onAdmin(JSON.parse(payload) as AdminNotice); } catch { /* malformed */ }
     });
+  }
+
+  /** The room in memory, loaded once: a second player arriving during the load gets the same room (two loads made two
+   *  rooms — each with its own players, timers and notice — and the last one replaced the first in the registry). */
+  private live(room: Room): Promise<RoomRt> {
+    const rt = this.rooms.get(room.id);
+    if (rt) return Promise.resolve(rt);
+    let loading = this.loading.get(room.id);
+    if (!loading) {
+      loading = this.load(room).then(loaded => { this.rooms.add(loaded); return loaded; })
+        .finally(() => this.loading.delete(room.id));
+      this.loading.set(room.id, loading);
+    }
+    return loading;
   }
 
   /** A room starts being played (first player since the server started): each activity from the saved rules; a round
@@ -69,8 +85,7 @@ export class RoomHub implements OnModuleInit {
     if (!room) throw new UserError('unknown');
     const data = socket.data as SocketData, me = data.account.id;
     if (data.roomId && data.roomId !== room.id) this.leave(socket);
-    const rt = this.rooms.get(room.id) ?? await this.load(room);
-    this.rooms.add(rt);
+    const rt = await this.live(room);
 
     const inRoom = eq(roomMembers.roomId, room.id);
     const existing = await this.db.query.roomMembers.findFirst({ where: and(inRoom, eq(roomMembers.accountId, me)) });
