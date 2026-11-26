@@ -12,14 +12,25 @@ import type { Room } from './rooms.service.js';
 
 @Injectable()
 export class RoomLoader {
+  /** The rooms being loaded: the players arriving together (all reconnecting after a restart) wait for the same load. */
+  private readonly loading = new Map<string, Promise<RoomRt>>();
+
   constructor(private readonly rooms: RoomRegistry, private readonly activities: Activities,
     private readonly chat: ChatService) {}
 
-  /** The room being played: the one in memory, or loaded now. */
-  async open(room: Room) {
-    const rt = this.rooms.get(room.id) ?? await this.load(room);
-    this.rooms.add(rt);
-    return rt;
+  /** The room being played: the one in memory, or loaded now — once: a second player arriving during the load gets
+   *  the same room (two loads made two rooms, each with its own players, timers and notice, the last one replacing
+   *  the first in the registry). */
+  open(room: Room): Promise<RoomRt> {
+    const rt = this.rooms.get(room.id);
+    if (rt) return Promise.resolve(rt);
+    let loading = this.loading.get(room.id);
+    if (!loading) {
+      loading = this.load(room).then(loaded => { this.rooms.add(loaded); return loaded; })
+        .finally(() => this.loading.delete(room.id));
+      this.loading.set(room.id, loading);
+    }
+    return loading;
   }
 
   private async load(room: Room): Promise<RoomRt> {
