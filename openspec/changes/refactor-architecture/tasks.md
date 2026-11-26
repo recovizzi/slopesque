@@ -44,9 +44,11 @@
 
 - [x] 6.1 [server] Le noyau ne nomme aucune activité : contrat `Activity` et contrat de jeu (libellé, prête, clé de points, même session, places et réglages par défaut, libellé de manche), catalogue par domaine du protocole
 - [x] 6.2 [server] `ACTIVITIES` et jeux de la table inscrits par Nest (découverte ou fournisseur multiple), inscriptions en `onModuleInit` ; plus de câblage mutable caché (`io`, aiguillage, GIF, version)
-- [ ] 6.3 [server] `RoomHub` réduit à l'aiguillage (présence, hôte, crédit, avis de la console en services) ; `RoomRegistry` allégé ; `CoreModule` découpé en modules par domaine
-- [ ] 6.4 [server] Aucun `any`, `jsonb` typé, tests serveur vérifiés par `tsc` et le lint, tests du noyau avec `@nestjs/testing` (fait sauf les tests du noyau, repris en 6.3)
+- [x] 6.3 [server] `RoomHub` réduit à l'aiguillage (présence, hôte, crédit, avis de la console en services) ; `RoomRegistry` allégé ; `CoreModule` découpé en modules par domaine
+- [x] 6.4 [server] Aucun `any`, `jsonb` typé, tests serveur vérifiés par `tsc` et le lint, tests du noyau avec `@nestjs/testing` (fait sauf les tests du noyau, repris en 6.3)
 - [x] 6.5 [web] Contrôles de la bibliothèque partout (plus d'élément de formulaire ni de classe `btn` à la main hors `design/`), onglets en `Tabs` ; `check-source` le vérifie
 - [x] 6.6 [web] Couleurs des `.ts` / `.tsx` en jetons ou propriétés nommées (palette des effets) ; `check-source` le vérifie ; code mort retiré ; feuille du `?kit` rangée
 - [x] 6.7 [all] `packages/engines` sans dépendance interne (`KEY_ALPHABET` déménagé), préalable à 5.3
 - [x] 6.8 [all] Restes de 6.1 : ce qui n'est qu'au Tarot quitte la table commune (`tarot:tricks`, `tarot:art`, habillage des atouts) ; l'interface lit les noms des jeux et des activités dans le catalogue du protocole (fin des copies dans `app/settings/texts.ts`, `activity-picker/kinds.ts`, `lib/commands.ts`…) ; `COINCHE_TARGETS`, `HOLDEM_STACKS`, `HOLDEM_EVERY` tirés des moteurs
+- [ ] 6.9 [server] Les jeux de cartes injectent `RoomVoice`, `RoomMembers`, `Scores` (fin des raccourcis du registre) ; `Votes.launch` et `ChatPolls` écrivent leurs lignes par `ChatService` ; bug : `last_seen_at` jamais écrit à la fin du délai de grâce (requête Drizzle non attendue), corrigé et testé
+- [ ] 6.10 [e2e] `holdem.mjs` robuste : la mise de l'essai lit la relance minimale au lieu de supposer +100 ; « Terminer la partie » introuvable (à comprendre)
