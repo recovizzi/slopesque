@@ -51,5 +51,6 @@ import '../features/cards/holdem/seats.css';
 import '../features/cards/holdem/table.css';
 import '../features/cards/holdem/controls.css';
 import '../features/cards/coinche/coinche.css';
+import '../features/cards/coinche/pile.css';
 import '../fx/fx.css';
 import '../design/tip.css';
