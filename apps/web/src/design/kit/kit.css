@@ -1,4 +1,5 @@
-/* The ?kit page (dev only, not in app/styles.ts: imported by Kit.tsx, which the build leaves out). */
+/* The ?kit page (dev only: Kit.tsx, which the build leaves out). Every rule under the kit's classes (body.kit,
+   body.kit-frames, .kit…), which the panel never sets: in app/styles.ts like the others, it changes nothing there. */
 body.kit-frames #app {
   display: grid;
   grid-template-rows: none;

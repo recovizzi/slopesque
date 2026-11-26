@@ -18,7 +18,7 @@ const inExtension = /^(chrome|moz)-extension:$/.test(location.protocol);
 if (inExtension && !params.has('embed')) document.body.classList.add('popup');
 if (import.meta.env.DEV && params.has('kit')) {
   // dev only: left out of the build
-  (await import('./design/kit/Kit')).mountKit(root, params.get('kit') ?? '');
+  createRoot(root).render((await import('./design/kit/Kit')).kitPage(params.get('kit') ?? ''));
 } else if (inExtension || import.meta.env.DEV || params.has('preview')) {
   useStore.getState().set({ device: await loadDevice() });
   if (useStore.getState().device.code) connect();

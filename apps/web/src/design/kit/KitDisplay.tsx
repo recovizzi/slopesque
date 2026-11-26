@@ -11,8 +11,8 @@ import { Timer } from '../Timer';
 import { Who } from '../Who';
 import { Section } from './Section';
 
-const DOT =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#5b5bd6"/></svg>';
+// a custom emoji's picture (a URL, shown by <img>: it cannot read a token): a glyph, with no colour of its own
+const DOT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><text y="8.6" font-size="9">🧩</text></svg>';
 const CUSTOM = [{ name: 'kit', url: `data:image/svg+xml,${encodeURIComponent(DOT)}` }];
 const codes = (c: string) => (c === 'rire' ? '😂' : undefined);
 const none = () => undefined;

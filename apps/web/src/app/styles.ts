@@ -1,5 +1,6 @@
 // Every stylesheet of the app, in the one order of the cascade: the tokens, the base, the library's pieces (design/),
-// the shell (app/), then each feature, then the global behaviours that override them (the hover tip). A new
+// the shell (app/), then each feature, then the global behaviours that override them (the hover tip), then the ?kit
+// page (dev only; its rules only apply under its own classes). A new
 // stylesheet goes into this list, never into an `import` of its component: the order stays readable and unique.
 // Within a level, two rules of the same specificity that style one element must not depend on which file comes first.
 import '../design/tokens.css';
@@ -54,3 +55,4 @@ import '../features/cards/coinche/coinche.css';
 import '../features/cards/coinche/pile.css';
 import '../fx/fx.css';
 import '../design/tip.css';
+import '../design/kit/kit.css';

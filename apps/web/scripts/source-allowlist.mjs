@@ -11,13 +11,10 @@ export const COLOURS_TS = {
     Infinity,
     'the effects draw on a canvas, which cannot read a CSS custom property: their colours are named here',
   ],
-  'design/kit/KitDisplay.tsx': [1, 'dev-only ?kit page: the SVG data-URL picture cannot read a CSS custom property'],
 };
 
 /** Components that import a stylesheet themselves instead of app/styles.ts. */
-export const CSS_IMPORTS = {
-  'design/kit/Kit.tsx': 'the ?kit page is dev only: its sheet is loaded by a dynamic import, kept out of the build',
-};
+export const CSS_IMPORTS = {};
 
 /** <button>, <input>, <select>, <textarea> or a library class (`btn`…) written by hand outside design/: [count, why]. */
 export const CONTROLS = {};
