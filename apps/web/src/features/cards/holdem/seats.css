@@ -88,11 +88,6 @@
   min-height: 34px;
   --chip: 18px;
 }
-.hd-who {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
 .hd-stack {
   display: inline-flex;
   align-items: center;

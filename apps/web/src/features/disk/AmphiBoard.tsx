@@ -23,7 +23,7 @@ import {
 import { VIEWBOX } from './model';
 import { svgPoint } from './svg-point';
 
-export interface AmphiBoardProps {
+interface AmphiBoardProps {
   /** What I may pick: a column (the host), a free seat (a candidate), nothing. */
   pick: AmphiPick;
   column: ColumnMark | null;

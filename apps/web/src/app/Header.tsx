@@ -19,7 +19,7 @@ const Logo = () => (
   </svg>
 );
 
-export interface HeaderProps {
+interface HeaderProps {
   /** The first launch: no room, no settings yet. */
   first: boolean;
   embed: boolean;

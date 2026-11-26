@@ -11,7 +11,7 @@ const BOT_TITLE = 'Un robot joue cette place';
 export const filled = (node: ReactNode) => Children.toArray(node).length > 0;
 
 /** The robot's icon: a robot plays the seat (for a player who left: until the end of the round). */
-export const BotMark = ({ corner }: { corner?: boolean }) => (
+const BotMark = ({ corner }: { corner?: boolean }) => (
   <span className={cls('seat-bot', corner && 'corner')} title={BOT_TITLE}>
     <Icon name="bot" />
   </span>
@@ -25,7 +25,7 @@ export const SeatLabel = ({ p, className = 'seat-name' }: { p: Pick<Seated, 'nam
   </>
 );
 
-export interface SeatPillProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+interface SeatPillProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   p: Seated;
   /** A <div> when the pill is a part of the seat's place (the Hold'em: the pill, then the bet under it). */
   as?: 'li' | 'div';

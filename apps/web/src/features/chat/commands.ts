@@ -2,7 +2,7 @@
 // one (its accents and case left out, its other names), and its argument. Their arguments: lib/commands.ts. Run by
 // composer/useSend.ts.
 
-export type CommandName = 'activity' | 'credit' | 'effect' | 'host' | 'kick';
+type CommandName = 'activity' | 'credit' | 'effect' | 'host' | 'kick';
 const NAMES: Record<string, CommandName> = {
   activity: 'activity',
   activite: 'activity',

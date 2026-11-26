@@ -1,23 +1,11 @@
 /* The chat's pictures, panels, sticker grid, + menu and drop hint. */
 /* a picture's size is known before it loads (no jump): the largest that fits --maxw × --maxh and the column, its
    proportions kept, never above its own size */
-.msg-sticker,
-.msg-image,
 .msg-gif {
   display: block;
   height: auto;
   aspect-ratio: var(--w) / var(--h);
   width: min(100%, var(--maxw), calc(var(--maxh) * var(--w) / var(--h)), calc(var(--w) * 1px));
-}
-.msg-sticker {
-  --maxw: 96px;
-  --maxh: 96px;
-}
-.msg-image {
-  --maxw: 300px;
-  --maxh: 220px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
 }
 /* a GIF: its box takes the size (so the badge and the star sit on the picture), the picture fills it */
 .msg-gif-box {

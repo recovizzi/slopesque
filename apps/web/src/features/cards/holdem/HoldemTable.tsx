@@ -17,7 +17,7 @@ import { blinds, lastAct, leaders, pileText } from './model';
 
 type G = H.Holdem;
 
-export interface HoldemTableProps {
+interface HoldemTableProps {
   g: G;
   /** My seat ('' : watching). */
   me: string;

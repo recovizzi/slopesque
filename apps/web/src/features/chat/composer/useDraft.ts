@@ -7,7 +7,7 @@ import { argSuggestions, isComplete } from '../../../lib/commands';
 import { COMMANDS, suggest, type CustomEmoji, type Suggestion } from '../../../lib/emoji';
 import type { Suggestions } from './Suggestions';
 
-export interface DraftDeps {
+interface DraftDeps {
   draft: string;
   setDraft: Dispatch<SetStateAction<string>>;
   inputRef: RefObject<HTMLInputElement | null>;

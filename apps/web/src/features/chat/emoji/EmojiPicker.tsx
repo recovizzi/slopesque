@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { closePicker, openPicker, type PickerOpening } from './picker';
 
-export interface EmojiPickerProps {
+interface EmojiPickerProps {
   anchor: Element;
   onPick: (emoji: string) => void;
   onClose: () => void;

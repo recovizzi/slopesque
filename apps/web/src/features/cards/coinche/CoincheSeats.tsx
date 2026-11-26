@@ -10,7 +10,7 @@ import { KickButton, RoleBadge, SeatPill, Seats } from '../SeatPill';
 import { Word } from './CoincheCard';
 import { around, lastBy, lastWord, myTeam, pileTitle, seatTeam } from './model';
 
-export interface CoincheSeatsProps {
+interface CoincheSeatsProps {
   g: CO.Coinche;
   /** My seat ('' : watching). */
   me: string;

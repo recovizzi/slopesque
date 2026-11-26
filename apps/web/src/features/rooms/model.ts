@@ -23,7 +23,7 @@ export function freshKey(rooms: SavedRoom[], draw = newKey) {
   return k;
 }
 
-export type BlockedStatus = Exclude<RoomStatus, 'ok' | 'loading' | 'none'>;
+type BlockedStatus = Exclude<RoomStatus, 'ok' | 'loading' | 'none'>;
 
 /** The page of a room that can't be entered: its title and what to do. */
 export function blockedText(status: BlockedStatus, server: string): [title: string, text: string] {

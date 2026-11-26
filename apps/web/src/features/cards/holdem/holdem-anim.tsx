@@ -65,7 +65,7 @@ export function places(box: HTMLElement, v: View) {
   };
 }
 
-export interface Plan {
+interface Plan {
   hide: string[]; // what stays hidden until its flight lands
   run: (box: HTMLElement, show: (sel: string) => void) => Promise<void>;
 }

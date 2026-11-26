@@ -2,14 +2,14 @@
 // next to its button: above it when there is room, else below, else as high as it fits; its right edge on the
 // button's, inside the view. A bubble (a hover tip, a quoted message): above what is hovered, or below it near the top.
 
-export interface Rect {
+interface Rect {
   top: number;
   bottom: number;
   left: number;
   right: number;
   width: number;
 }
-export interface Size {
+interface Size {
   width: number;
   height: number;
 }

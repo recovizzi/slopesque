@@ -11,7 +11,7 @@ import { KickButton, SeatPill, Seats } from '../SeatPill';
 import { Chips, Crown, HoldemCard, PileIcon } from './Chips';
 import { fmt, grouped, placeName, seatLook, sum, type HoleLook, type SeatLook } from './model';
 
-export interface HoldemSeatsProps {
+interface HoldemSeatsProps {
   g: H.Holdem;
   /** My seat ('' : watching). */
   me: string;
@@ -145,7 +145,7 @@ export function HoleCards({ seat, holes, big }: { seat: string; holes: HoleLook[
   ));
 }
 
-export interface BetSpotProps {
+interface BetSpotProps {
   seat: string;
   amount: number;
   /** The chips I clicked, not yet bet (mine). */

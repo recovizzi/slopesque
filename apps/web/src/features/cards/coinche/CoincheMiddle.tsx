@@ -65,7 +65,7 @@ export function CoincheMiddle({ g, name, showLast, count }: { g: G; name: Name; 
   );
 }
 
-export interface CoincheCountProps {
+interface CoincheCountProps {
   g: G;
   /** My seat ('' : watching). */
   me: string;

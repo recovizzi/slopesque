@@ -3,7 +3,7 @@
 // the angle of a ray from the centre, value × 1.8°. This module (and amphi-model.ts) is the only place that turns a
 // value into SVG coordinates; the rest of the app, the server and the scoring only see the value.
 
-export type RayKind = 'target' | 'player' | 'mine' | 'ghost';
+type RayKind = 'target' | 'player' | 'mine' | 'ghost';
 export interface Ray {
   id: string;
   value: number; // 0..100

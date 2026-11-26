@@ -16,7 +16,7 @@ import { TdcPlays, TdcResults } from './TdcPile';
 
 const { ROLES } = T;
 
-export interface TdcTableProps {
+interface TdcTableProps {
   t: T.Tdc;
   /** My seat ('' : watching). */
   me: string;

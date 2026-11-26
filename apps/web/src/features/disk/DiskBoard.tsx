@@ -7,7 +7,7 @@ import { cls } from '../../design';
 import { CX, CY, drawOrder, OUTLINE, rayKey, rayShape, spoke, TICKS, valueAt, VIEWBOX, wedge, type Ray } from './model';
 import { svgPoint } from './svg-point';
 
-export interface DiskBoardProps {
+interface DiskBoardProps {
   rays: Ray[];
   /** The target's tolerance, in value units (± around it): its drawn thickness and the « perfect » zone. */
   tolerance: number;

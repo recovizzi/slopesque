@@ -9,7 +9,7 @@ type C = H.HCard;
 
 /** An amount: « 1 000 ». */
 export const fmt = (n: number) => n.toLocaleString('fr-FR');
-export const STREETS: Record<H.Street, string> = {
+const STREETS: Record<H.Street, string> = {
   preflop: 'Avant le flop',
   flop: 'Flop',
   turn: 'Turn',
@@ -146,7 +146,7 @@ export function lastAct(g: G, s: string) {
   return { kind: a.act, label };
 }
 /** A hole card's look at the showdown (before the pot is paid): in the winning five, or dimmed. */
-export function holeLook(g: G, s: string, cd: C, pay: boolean) {
+function holeLook(g: G, s: string, cd: C, pay: boolean) {
   if (!showdown(g) || pay || !cd.r) return null;
   return (g.result!.best[s]?.five ?? []).includes(cd.id) && winners(g).includes(s) ? 'is-best' : 'is-dim';
 }

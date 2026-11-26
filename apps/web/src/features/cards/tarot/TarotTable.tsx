@@ -14,7 +14,7 @@ import { TarotPile } from './TarotPile';
 import { TarotSeats } from './TarotSeats';
 import { MyPile, TricksView } from './TarotTricks';
 
-export interface TarotTableProps {
+interface TarotTableProps {
   t: TA.Tarot;
   /** My seat ('' : watching). */
   me: string;

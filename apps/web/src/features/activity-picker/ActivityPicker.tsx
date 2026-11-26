@@ -6,7 +6,7 @@ import { Button, cls, Icon, Modal, Note, Pressable } from '../../design';
 import { ActivityArt } from './ActivityArt';
 import { howText, kindOf, kindOff, KINDS, ready, type Kind } from './kinds';
 
-export interface ActivityPickerProps {
+interface ActivityPickerProps {
   /** The kind whose formats are shown, or null: every kind. */
   kind: string | null;
   current: string;

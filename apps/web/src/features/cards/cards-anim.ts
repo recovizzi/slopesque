@@ -28,7 +28,7 @@ const sameDeal = (a: CardsView, b: CardsView) =>
       ? !!a.tdc && !!b.tdc && a.tdc.round === b.tdc.round && a.tdc.startedAt === b.tdc.startedAt
       : !!a.tarot && !!b.tarot && a.tarot.deal === b.tarot.deal && a.tarot.startedAt === b.tarot.startedAt);
 
-export interface Step {
+interface Step {
   played: Play[]; // new plays, to fly in this order
   gather: string | null; // Tarot: the trick just taken, to show then send to this seat
   take: { seat: string; bid: NonNullable<NonNullable<CardsView['tarot']>['bid']> } | null;
@@ -87,7 +87,7 @@ function flyer(el: HTMLElement, cls: string) {
   return f;
 }
 
-export type From = Map<string, { x: number; y: number; w: number; h: number; a: number; hand: boolean }>;
+type From = Map<string, { x: number; y: number; w: number; h: number; a: number; hand: boolean }>;
 /** Where a play's cards come from, read before the table is redrawn: my hand (the card itself) or the player's seat. */
 export function sources(box: HTMLElement, play: Play, mine: boolean): From {
   const seat = box.querySelector(`[data-seat="${CSS.escape(play.by)}"]`)?.getBoundingClientRect(),

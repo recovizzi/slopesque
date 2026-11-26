@@ -9,7 +9,7 @@ import { picOf, type Point } from './model';
 
 export type ShownPoll = NonNullable<PollView['poll']>;
 
-export interface PollAnswerProps {
+interface PollAnswerProps {
   poll: ShownPoll;
   /** My answer, once sent. */
   mine?: Answer;

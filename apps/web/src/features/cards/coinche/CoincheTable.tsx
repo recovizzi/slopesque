@@ -19,7 +19,7 @@ import { DOING, lastBy, myPileTitle, myTeam, pileText, teamNames, type NextDeal 
 type G = CO.Coinche;
 type Name = (seat: string) => string;
 
-export interface CoincheTableProps {
+interface CoincheTableProps {
   g: G;
   /** My seat ('' : watching). */
   me: string;

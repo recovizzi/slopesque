@@ -119,7 +119,7 @@ export const joinLabel = (s: JoinSeats) =>
 /** How many pills per row: all on one row up to 4, else two rows. */
 export const seatCols = (n: number) => (n <= 4 ? Math.max(1, n) : Math.ceil(n / 2));
 
-export interface Fan {
+interface Fan {
   r: number;
   step: number;
 }

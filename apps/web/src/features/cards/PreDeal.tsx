@@ -5,7 +5,7 @@ import { Button, cls } from '../../design';
 import { plural, preDealTitle, type TableActions, type WhoOf } from './model';
 import { SeatPill, Seats } from './SeatPill';
 
-export interface PreDealProps {
+interface PreDealProps {
   game: CardGameKey;
   c: CardsView;
   /** I have a seat. */

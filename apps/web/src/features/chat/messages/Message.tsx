@@ -11,7 +11,7 @@ import { MediaBox } from './MediaBox';
 import { ReactBar, Reactions } from './Reactions';
 import { Author, ReplyRef, type ReplyRefProps } from './Reply';
 
-export interface MessageProps {
+interface MessageProps {
   m: MessageView;
   members: Map<string, MemberView>;
   me: string;

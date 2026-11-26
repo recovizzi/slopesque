@@ -15,7 +15,7 @@ import type { Attachments } from './useAttachments';
 /** A window opened by a command: /activity (on a kind, or the kinds), /credit-social (for a player, or the list). */
 export type ChatModal = { kind: 'activity'; at: string | null } | { kind: 'credit'; to?: string } | null;
 
-export interface SendDeps {
+interface SendDeps {
   draft: string;
   setDraft: Dispatch<SetStateAction<string>>;
   replyTo: MessageView | null;

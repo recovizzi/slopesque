@@ -25,7 +25,7 @@ export interface Dot {
   /** Who gave it, on hover (results that aren't secret). */
   names?: string;
 }
-export interface GradientProps {
+interface GradientProps {
   choices: string[];
   dots?: Dot[];
   /** The answers whose heatmap is drawn (the results). */

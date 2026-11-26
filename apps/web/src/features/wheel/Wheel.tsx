@@ -7,7 +7,7 @@ import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 
 import { cls } from '../../design';
 import { C, f, itemColor, needleAt, needleTip, NEEDLE, R, sectors, type Spin, type WheelItem } from './model';
 
-export interface WheelProps {
+interface WheelProps {
   items: WheelItem[];
   winner: number | null;
   /** The draw to show; null: the needle stays where it stopped. */

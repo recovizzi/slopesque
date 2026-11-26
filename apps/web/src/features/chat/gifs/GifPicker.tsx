@@ -11,7 +11,7 @@ import { useFloating } from '../floating';
 import { gifColumns, gifCredit, gifStatus, SEARCH_DELAY, type Gif, type GifSource, type GifTab } from './model';
 import { useGifFeed } from './useGifFeed';
 
-export interface GifPickerProps {
+interface GifPickerProps {
   anchor: Element;
   onPick: (g: Gif) => void;
   onClose: () => void;

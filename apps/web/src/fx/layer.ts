@@ -12,7 +12,7 @@ export interface Who {
   photo: string | null;
 }
 /** Where a player's photo is on the page now (his place at a card table), or null. */
-export type FindAvatar = (user: string) => HTMLElement | null;
+type FindAvatar = (user: string) => HTMLElement | null;
 
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
@@ -41,7 +41,7 @@ export function span(cls: string, text = '') {
   return el;
 }
 /** A player's round: his photo, or his first letter (on his colour: fx.css). */
-export function avatarFace(w: Who): Node {
+function avatarFace(w: Who): Node {
   if (!w.photo) return document.createTextNode(w.name.slice(0, 1).toUpperCase());
   const img = document.createElement('img');
   img.src = w.photo;

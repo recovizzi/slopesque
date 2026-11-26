@@ -242,7 +242,7 @@ export function isComplete(draft: string, members: MemberView[], me: string) {
 }
 
 // /effet (openspec: chat-activity, Effets visuels): the effect, its aliases, whether it aims at a player
-export const EFFECT_LIST = [
+const EFFECT_LIST = [
   { code: 'firework', names: ['firework', 'fireworks', 'feu', 'feux', 'artifice'], label: "feu d'artifice", aim: 'no' },
   {
     code: 'confetti',
@@ -260,7 +260,7 @@ export const EFFECT_LIST = [
     aim: 'no',
   },
 ] as const;
-export type EffectCode = (typeof EFFECT_LIST)[number]['code'];
+type EffectCode = (typeof EFFECT_LIST)[number]['code'];
 const isEffet = (cmd: string) => cmd === 'effet' || cmd === 'effect' || cmd === 'effets';
 
 /** `/effet tomato Léa`: the effect and the player aimed at (or what is wrong). */
