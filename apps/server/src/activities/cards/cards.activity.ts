@@ -7,6 +7,8 @@ import type { Account } from '../../accounts/accounts.service.js';
 import { UserError } from '../../errors.js';
 import { RoomActivity, type Activity } from '../../rooms/activity.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
+import { RoomMembers } from '../../rooms/room-members.service.js';
+import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { Votes } from '../../rooms/votes.service.js';
 import type { CardMove } from './table.js';
@@ -17,14 +19,14 @@ import { CardsTable } from './table.service.js';
 export class CardsActivity implements Activity, OnModuleInit {
   readonly key = 'cards';
 
-  constructor(private readonly rooms: RoomRegistry, private readonly table: CardsTable,
-    private readonly votes: Votes) {}
+  constructor(private readonly rooms: RoomRegistry, private readonly voice: RoomVoice,
+    private readonly members: RoomMembers, private readonly table: CardsTable, private readonly votes: Votes) {}
 
   /** What an accepted /kick does: the late player leaves the table. */
   onModuleInit() {
     this.votes.on('kick', async (rt, v) => {
       if (!v.target) return;
-      await this.rooms.say(rt, `${await this.rooms.nameOf(rt, v.target)} doit quitter la table : vote accepté.`);
+      await this.voice.say(rt, `${await this.members.nameOf(rt, v.target)} doit quitter la table : vote accepté.`);
       await this.leave(rt, v.target);
     });
   }
@@ -86,10 +88,10 @@ export class CardsActivity implements Activity, OnModuleInit {
     if (r === 'seated') return 'ok';
     if (r === 'full') return 'full';
     c.seats = c.seats.map(s => r.seats.find(x => x.id === s.id) ?? s);
-    await this.rooms.setPlaying(rt, me.id, true);   // seated: a player, not a spectator
+    await this.members.setPlaying(rt, me.id, true);   // seated: a player, not a spectator
     const inRound = this.table.inRound(rt);
     const hand = inRound ? ' et joue sa main en cours : les points de la manche seront les siens' : '';
-    await this.rooms.say(rt, r.was.owner === me.id ? `${me.name} reprend sa place.`
+    await this.voice.say(rt, r.was.owner === me.id ? `${me.name} reprend sa place.`
       : `${me.name} prend la place de ${r.was.name}${hand}.`);
     await this.table.after(rt, this.table.turnOf(rt));
     return 'ok';
@@ -100,9 +102,9 @@ export class CardsActivity implements Activity, OnModuleInit {
     if (!Table.seatOfUser(c.seats, user)) return;
     const inRound = this.table.inRound(rt);
     c.seats = Table.leave(c.seats, user, inRound);
-    await this.rooms.setPlaying(rt, user, false);
-    const name = await this.rooms.nameOf(rt, user);
-    await this.rooms.say(rt, inRound
+    await this.members.setPlaying(rt, user, false);
+    const name = await this.members.nameOf(rt, user);
+    await this.voice.say(rt, inRound
       ? `${name} quitte la table : un robot finit la manche à sa place (les points de la manche restent les siens).`
       : `${name} quitte la table : un robot prend sa place.`);
     await this.table.after(rt, this.table.turnOf(rt));
@@ -113,7 +115,7 @@ export class CardsActivity implements Activity, OnModuleInit {
     const playing = this.rooms.activity(rt).activity === 'cards' && this.table.inRound(rt);
     if (!playing) throw new UserError('/kick sert pendant une partie de cartes.');
     const late = this.table.lateSeat(rt);
-    const lateName = late ? await this.rooms.nameOf(rt, late.user) : '';
+    const lateName = late ? await this.members.nameOf(rt, late.user) : '';
     if (name && (!late || lateName.toLowerCase() !== name.toLowerCase())) {
       throw new UserError(`${name} ne fait pas attendre la table : seul le joueur dont le tour dure depuis 30 s peut être exclu.`);
     }

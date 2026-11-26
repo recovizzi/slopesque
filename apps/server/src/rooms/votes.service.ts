@@ -28,9 +28,9 @@ export class Votes implements OnModuleInit {
   async launch(rt: RoomRt, v: Omit<Vote, 'yes' | 'no' | 'voters' | 'ends'>) {
     if (rt.vote) throw new UserError('Un vote est déjà en cours dans le chat : attends sa fin.');
     const vote = startVote(v, this.rooms.connected(rt));
-    const [row] = await this.db.insert(messages).values({ roomId: rt.room.id, authorId: v.by, kind: 'vote', data: { vote } }).returning();
-    rt.vote = { id: row!.id, v: vote, timer: setTimeout(() => void this.finish(rt), Math.max(0, vote.ends - Date.now())) };
-    this.rooms.emit(rt, { type: 'message', message: this.chat.view(row!) });
+    const row = await this.chat.sendVote(rt.room.id, v.by, vote);
+    rt.vote = { id: row.id, v: vote, timer: setTimeout(() => void this.finish(rt), Math.max(0, vote.ends - Date.now())) };
+    this.rooms.emit(rt, { type: 'message', message: row.message });
     if (vote.yes.length === vote.voters.length) await this.finish(rt);   // alone: decided at once
   }
 

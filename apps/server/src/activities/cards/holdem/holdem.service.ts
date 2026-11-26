@@ -7,6 +7,9 @@ import { CARD_GAME_NAMES, type HoldemRules } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
+import { Scores } from '../../../rooms/scores.service.js';
+import { RoomMembers } from '../../../rooms/room-members.service.js';
+import { RoomVoice } from '../../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../../rooms/room-rt.js';
 import { Palmares } from '../../palmares/palmares.service.js';
 import { TableGame, type CardGame } from '../table.js';
@@ -27,6 +30,7 @@ export class HoldemGame implements CardGame {
   readonly defaultPlayers = 6;
 
   constructor(private readonly table: CardsTable, private readonly rooms: RoomRegistry,
+    private readonly voice: RoomVoice, private readonly members: RoomMembers, private readonly scores: Scores,
     private readonly palmares: Palmares, private readonly switcher: ActivitySwitch) {}
 
   init(rt: RoomRt) { rt.slots.holdem = { game: null, handDone: 0, shownAt: { hand: 0, street: '' } }; }
@@ -60,7 +64,8 @@ export class HoldemGame implements CardGame {
     const names = [];
     for (const s of h.game!.seats) names.push(await this.table.seatName(rt, s));
     const blinds = rules.every ? `, qui montent toutes les ${rules.every} mains` : '';
-    await this.rooms.say(rt, `Texas Hold'em à ${n} : ${names.join(', ')} ; ${rules.stack} jetons chacun, blindes 10 / 20${blinds}.`);
+    await this.voice.say(rt,
+      `Texas Hold'em à ${n} : ${names.join(', ')} ; ${rules.stack} jetons chacun, blindes 10 / 20${blinds}.`);
     await this.after(rt);
   }
 
@@ -91,7 +96,7 @@ export class HoldemGame implements CardGame {
     this.table.restart(rt, g.turn, before);
     if (g.street === 'showdown' && g.result && h.handDone !== g.hand) {   // a hand's end, said once
       h.handDone = g.hand;
-      for (const s of g.result.out) await this.rooms.say(rt,
+      for (const s of g.result.out) await this.voice.say(rt,
         `${await this.table.seatName(rt, s)} est éliminé${g.places[s]! > 1 ? ` : ${g.places[s]}e place` : ''}.`);
     }
     if (g.over && !c.settled) {
@@ -104,11 +109,12 @@ export class HoldemGame implements CardGame {
         c.paid[sid] = uid;
         parts.push(`${place}. ${await this.table.seatName(rt, sid)}${uid && pts ? ` +${pts}` : ''}`);
         if (!uid) continue;
-        if (pts) await this.rooms.addScore(rt, uid, 'holdem', pts);
+        if (pts) await this.scores.add(rt, uid, 'holdem', pts);
         await this.palmares.record(rt, 'holdem', { account: uid, won: place === 1, place, of: n, pts, humans });
-        await this.rooms.emitMember(rt, uid);
+        await this.members.emit(rt, uid);
       }
-      await this.rooms.say(rt, `Fin de la partie de Texas Hold'em (${g.hand} main${g.hand > 1 ? 's' : ''}) : ${parts.join(', ')}.`);
+      await this.voice.say(rt,
+        `Fin de la partie de Texas Hold'em (${g.hand} main${g.hand > 1 ? 's' : ''}) : ${parts.join(', ')}.`);
       c.seats = Table.settle(c.seats).seats;
     } else if (!g.over && g.street === 'showdown') {   // the hand shown a moment, then the next one
       // gather, run out, read, pay
@@ -130,7 +136,7 @@ export class HoldemGame implements CardGame {
     if (!g || g.over) return;
     c.robot = null;
     if (!Holdem.alive(g).some(s => c.seats.find(x => x.id === s)?.credit)) Holdem.finish(g);
-    else if (Holdem.dealHand(g) && g.levelUp) await this.rooms.say(rt, `Les blindes montent : ${g.sb} / ${g.bb}.`);
+    else if (Holdem.dealHand(g) && g.levelUp) await this.voice.say(rt, `Les blindes montent : ${g.sb} / ${g.bb}.`);
     c.turnSince = Date.now();
     await this.after(rt);
   }
@@ -152,7 +158,7 @@ export class HoldemGame implements CardGame {
     await this.rooms.saveRules(rt, 'cards', rt.slots.cards.settings);
     const later = this.table.inRound(rt) && rt.slots.cards.game === 'holdem' ? ', à partir de la partie suivante' : '';
     const blinds = rules.every ? `qui montent toutes les ${rules.every} mains` : 'fixes';
-    await this.rooms.say(rt, `Texas Hold'em : ${rules.stack} jetons au départ, blindes ${blinds}${later}.`);
+    await this.voice.say(rt, `Texas Hold'em : ${rules.stack} jetons au départ, blindes ${blinds}${later}.`);
     await this.table.emit(rt);
   }
 
@@ -162,7 +168,7 @@ export class HoldemGame implements CardGame {
     this.rooms.hostOnly(rt, me);
     if (!g || g.over || rt.slots.cards.game !== 'holdem') throw new UserError('Aucune partie de Hold\'em en cours.');
     Holdem.finish(g);
-    await this.rooms.say(rt, 'L\'hôte termine la partie : les joueurs encore en jeu sont classés selon leurs jetons.');
+    await this.voice.say(rt, 'L\'hôte termine la partie : les joueurs encore en jeu sont classés selon leurs jetons.');
     await this.after(rt);
   }
 }

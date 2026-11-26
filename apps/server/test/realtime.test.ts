@@ -4,9 +4,10 @@ import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
 import net from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { io, type Socket } from 'socket.io-client';
+import postgres from 'postgres';
 import { newCode } from '@slopesque/engines';
-import { PROTOCOL_VERSION, type Ack, type RoomState, type SequencedEvent } from '@slopesque/shared';
-
+import { PRESENCE, PROTOCOL_VERSION, type Ack, type RoomState, type SequencedEvent } from '@slopesque/shared';
+import { loadEnv } from '../src/config/env.js';
 const PORT = 23199 + Number(process.env.TEST_PORT_OFFSET ?? 0), URL = `http://localhost:${PORT}`;
 const up = await new Promise<boolean>(res => { const s = net.connect(23432, 'localhost').on('connect', () => { s.destroy(); res(true); }).on('error', () => res(false)); });
 const env = { ...process.env, PORT: String(PORT), PUBLIC_URL: URL, LOG_LEVEL: 'warn', CODE_ATTEMPTS_PER_MINUTE: '1000' };
@@ -101,6 +102,28 @@ describe.skipIf(!up)('realtime', () => {
     admin('rooms:delete', key, '--yes');
     expect((await gone).key).toBe(key);
     a.close(); b.close();
+  }, 30_000);
+
+  it('the last seen of a member is written when his grace ends (once away, not while he is back)', async () => {
+    const room = admin('rooms:create', '--name', 'seen').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)![0];
+    const a = connect(newCode());
+    const hello = await once<{ account: { id: string } }>(a, 'hello');
+    expect((await ask(a, 'room:join', { key: room })).ok).toBe(true);
+    const sql = postgres(loadEnv().DATABASE_URL, { max: 1, onnotice: () => {} });
+    const seenAt = async () => (await sql<{ at: Date; joined: Date }[]>`
+      select last_seen_at as at, joined_at as joined from room_members where account_id = ${hello.account.id}`)[0]!;
+    try {
+      const joined = (await seenAt()).joined.getTime();
+      await new Promise(r => setTimeout(r, 1200));
+      const left = Date.now();
+      a.close();
+      await new Promise(r => setTimeout(r, PRESENCE.graceMs - 3000));
+      expect((await seenAt()).at.getTime()).toBe(joined);   // still in its grace: nothing written
+      await new Promise(r => setTimeout(r, 4500));
+      const at = (await seenAt()).at.getTime();
+      expect(at).toBeGreaterThanOrEqual(left - 300);   // the moment he left, not the join date
+      expect(at).toBeLessThan(left + 2000);
+    } finally { await sql.end(); admin('rooms:delete', room, '--yes'); }
   }, 30_000);
 });
 

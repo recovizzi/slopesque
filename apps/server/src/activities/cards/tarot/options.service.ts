@@ -8,6 +8,7 @@ import { DB, type Db } from '../../../db/db.module.js';
 import { trumpArt } from '../../../db/schema.js';
 import { MediaService } from '../../../media/media.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
+import { RoomVoice } from '../../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../../rooms/room-rt.js';
 import { CardsTable } from '../table.service.js';
 
@@ -22,7 +23,7 @@ declare module '../../../rooms/room-rt.js' { interface RoomSlots { tarotOptions:
 @Injectable()
 export class TarotOptions {
   constructor(@Inject(DB) private readonly db: Db, private readonly rooms: RoomRegistry,
-    private readonly table: CardsTable, private readonly media: MediaService) {}
+    private readonly voice: RoomVoice, private readonly table: CardsTable, private readonly media: MediaService) {}
 
   /** A room that starts being played: the tricks shown, no picture yet (restore reads them). */
   init(rt: RoomRt) { rt.slots.tarotOptions = { showTricks: true, art: {} }; }
@@ -72,7 +73,7 @@ export class TarotOptions {
     await this.db.delete(trumpArt).where(eq(trumpArt.roomId, rt.room.id));
     rt.slots.tarotOptions.art = {};
     if (old.length) void this.media.sweep(old);
-    await this.rooms.say(rt, 'Les atouts reprennent leur habillage par défaut.');
+    await this.voice.say(rt, 'Les atouts reprennent leur habillage par défaut.');
     await this.table.emit(rt);
   }
 }

@@ -14,7 +14,8 @@ import { account, playing, room, socket } from './fixtures.js';
 
 async function setup(rt: RoomRt, known: Set<string> = new Set()) {
   const members = { enroll: vi.fn(async (_room: string, a: { id: string }) => known.has(a.id)),
-    emit: vi.fn(async (_rt: RoomRt, _id: string) => {}) };
+    emit: vi.fn(async (_rt: RoomRt, _id: string) => {}),
+    seen: vi.fn(async (_room: string, _id: string, _at?: Date) => {}) };
   const host = { set: vi.fn(async (r: RoomRt, to: string) => { r.room = { ...r.room, hostId: to }; }) };
   const voice = { say: vi.fn(async (_rt: RoomRt, _text: string, _general?: boolean) => {}) };
   const left = vi.fn(async (_rt: RoomRt, _id: string) => {});
@@ -78,6 +79,19 @@ describe('Presence', () => {
     expect(left).toHaveBeenCalledWith(rt, ana.id);
   });
 
+  it('his last seen is written when the grace ends, at the moment he left, not before', async () => {
+    const ana = account('Ana'), rt = playing(room({ hostId: 'someone' })), s = socket(ana);
+    const { presence, members } = await setup(rt, new Set([ana.id]));
+    await presence.enter(s, rt);
+    const left = Date.now();
+    presence.leave(s);
+    vi.advanceTimersByTime(PRESENCE.graceMs - 1);
+    expect(members.seen).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(members.seen).toHaveBeenCalledTimes(1);
+    expect(members.seen).toHaveBeenCalledWith(rt.room.id, ana.id, new Date(left));
+  });
+
   it('back within the grace: he never was away', async () => {
     const ana = account('Ana'), rt = playing(room({ hostId: 'someone' })), s = socket(ana);
     const { presence, members, left } = await setup(rt, new Set([ana.id]));
@@ -90,6 +104,7 @@ describe('Presence', () => {
     expect(rt.members.get(ana.id)).toMatchObject({ awaySince: null, grace: null });
     expect(members.emit).not.toHaveBeenCalled();
     expect(left).not.toHaveBeenCalled();
+    expect(members.seen).not.toHaveBeenCalled();
   });
 
   it('a room deleted: no grace ends in it any more', async () => {

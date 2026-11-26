@@ -7,6 +7,9 @@ import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
+import { Scores } from '../../../rooms/scores.service.js';
+import { RoomMembers } from '../../../rooms/room-members.service.js';
+import { RoomVoice } from '../../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../../rooms/room-rt.js';
 import { Palmares } from '../../palmares/palmares.service.js';
 import { TableGame, type CardGame, CardMove } from '../table.js';
@@ -29,6 +32,7 @@ export class CoincheGame implements CardGame {
   readonly defaultPlayers = 4;
 
   constructor(private readonly table: CardsTable, private readonly rooms: RoomRegistry,
+    private readonly voice: RoomVoice, private readonly members: RoomMembers, private readonly scores: Scores,
     private readonly palmares: Palmares, private readonly switcher: ActivitySwitch) {}
 
   init(rt: RoomRt) { rt.slots.coinche = { game: null, next: null }; }
@@ -61,7 +65,7 @@ export class CoincheGame implements CardGame {
     c.turnSince = Date.now();
     await this.switcher.enter(rt, { activity: 'cards', cardGame: 'coinche' });
     const n = await Promise.all(k.game!.seats.map(s => this.table.seatName(rt, s)));
-    await this.rooms.say(rt, `Coinche en ${k.game!.target} points : ${n[0]} et ${n[2]} contre ${n[1]} et ${n[3]}.`);
+    await this.voice.say(rt, `Coinche en ${k.game!.target} points : ${n[0]} et ${n[2]} contre ${n[1]} et ${n[3]}.`);
     await this.after(rt);
   }
 
@@ -95,9 +99,9 @@ export class CoincheGame implements CardGame {
           + 'sauf si ton partenaire est maître.');
     }
     const name = (id: string) => this.table.seatName(rt, id);
-    if ('say' in act && act.say.kind === 'coinche') await this.rooms.say(rt, `${await name(seat)} coinche !`);
-    if ('say' in act && act.say.kind === 'surcoinche') await this.rooms.say(rt, `${await name(seat)} surcoinche !`);
-    if (before === 'bid' && g.phase === 'play') await this.rooms.say(rt,
+    if ('say' in act && act.say.kind === 'coinche') await this.voice.say(rt, `${await name(seat)} coinche !`);
+    if ('say' in act && act.say.kind === 'surcoinche') await this.voice.say(rt, `${await name(seat)} surcoinche !`);
+    if (before === 'bid' && g.phase === 'play') await this.voice.say(rt,
       `Contrat : ${await name(g.contract!.by)}, ${Coinche.contractName(g.contract!)}.`);
     // the tables show it before the robots go on: the contract, a coinche, the trick taken, the belote
     const pause = before === 'bid' && g.phase === 'play' ? 3.2 : 'say' in act && act.say.kind === 'coinche' ? 2.4
@@ -120,13 +124,13 @@ export class CoincheGame implements CardGame {
           const uid = c.seats.find(s => s.id === sid)?.credit ?? null, t = Coinche.team(g, sid), pts = r.score[t];
           c.paid[sid] = uid;
           if (!uid) continue;
-          if (pts) await this.rooms.addScore(rt, uid, 'coinche', pts);
+          if (pts) await this.scores.add(rt, uid, 'coinche', pts);
           await this.palmares.record(rt, 'coinche', { account: uid, won: t === r.attack ? r.made : !r.made, pts,
             taker: sid === r.contract.by, humans });
-          await this.rooms.emitMember(rt, uid);
+          await this.members.emit(rt, uid);
         }
         const team = await Promise.all(g.seats.filter(s => Coinche.team(g, s) === r.attack).map(s => this.table.seatName(rt, s)));
-        await this.rooms.say(rt,
+        await this.voice.say(rt,
           `Donne ${g.deal} : ${team.join(' et ')} ${r.made ? 'remplissent' : 'chutent'} ${Coinche.contractName(r.contract)} `
           + `(${r.points[r.attack]}${r.belote === r.attack ? ' + belote' : ''}). Score : ${g.scores[0]} – ${g.scores[1]}.`);
         c.seats = Table.settle(c.seats).seats;
@@ -134,7 +138,8 @@ export class CoincheGame implements CardGame {
       if (g.over) {
         await this.rooms.setLive(rt, 'cards', null);
         const w = await Promise.all(g.seats.filter(s => Coinche.team(g, s) === g.winner).map(s => this.table.seatName(rt, s)));
-        await this.rooms.say(rt, `Fin de la partie : ${w.join(' et ')} gagnent ${Math.max(...g.scores)} à ${Math.min(...g.scores)}.`);
+        await this.voice.say(rt,
+          `Fin de la partie : ${w.join(' et ')} gagnent ${Math.max(...g.scores)} à ${Math.min(...g.scores)}.`);
       } else {   // the count read: the next deal when every seated player is ready, or after a minute (robots alone: a moment)
         const people = c.seats.some(s => s.user);
         k.next = { at: Date.now() + pace * (!g.result ? 2500 : people ? 60_000 : 7000), ready: [] };
@@ -180,7 +185,7 @@ export class CoincheGame implements CardGame {
     rt.slots.cards.settings = { ...rt.slots.cards.settings, coincheTarget: target };
     await this.rooms.saveRules(rt, 'cards', rt.slots.cards.settings);
     const later = this.table.inRound(rt) && rt.slots.cards.game === 'coinche' ? ', à partir de la partie suivante' : '';
-    await this.rooms.say(rt, `Coinche : partie en ${target} points${later}.`);
+    await this.voice.say(rt, `Coinche : partie en ${target} points${later}.`);
     await this.table.emit(rt);
   }
 }

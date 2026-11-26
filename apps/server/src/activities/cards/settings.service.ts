@@ -5,19 +5,21 @@ import { TarotAI } from '@slopesque/engines';
 import { CARD_PLAYERS, type CardGameKey } from '@slopesque/shared';
 import { UserError } from '../../errors.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
+import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { CardsTable } from './table.service.js';
 
 @Injectable()
 export class CardsSettings {
-  constructor(private readonly rooms: RoomRegistry, private readonly table: CardsTable) {}
+  constructor(private readonly rooms: RoomRegistry, private readonly voice: RoomVoice,
+    private readonly table: CardsTable) {}
 
   /** The robots' level at the card games. */
   async bots(rt: RoomRt, me: string, level: TarotAI.Level) {
     this.rooms.hostOnly(rt, me);
     rt.slots.cards.settings = { ...rt.slots.cards.settings, bots: level };
     await this.rooms.saveRules(rt, 'cards', rt.slots.cards.settings);
-    await this.rooms.say(rt, `Robots des cartes : niveau ${TarotAI.LEVELS[level]}.`);
+    await this.voice.say(rt, `Robots des cartes : niveau ${TarotAI.LEVELS[level]}.`);
     await this.table.emit(rt);
   }
 
@@ -30,7 +32,7 @@ export class CardsSettings {
     await this.rooms.saveRules(rt, 'cards', rt.slots.cards.settings);
     if (!this.table.inRound(rt)) this.table.prepare(rt, game);
     const later = this.table.inRound(rt) ? `, à partir de ${g.nextRound}` : '';
-    await this.rooms.say(rt, `${g.name} à ${players} joueurs${later} : des robots complètent les places libres.`);
+    await this.voice.say(rt, `${g.name} à ${players} joueurs${later} : des robots complètent les places libres.`);
     await this.table.emit(rt);
   }
 
@@ -39,7 +41,7 @@ export class CardsSettings {
     this.rooms.hostOnly(rt, me);
     rt.slots.cards.settings = { ...rt.slots.cards.settings, dealMode: mode };
     await this.rooms.saveRules(rt, 'cards', rt.slots.cards.settings);
-    await this.rooms.say(rt, mode === 'classic'
+    await this.voice.say(rt, mode === 'classic'
       ? 'Distribution à l\'ancienne : les plis ramassés, coupés, distribués par paquets (plus de mains déséquilibrées), '
         + 'à partir de la donne suivante.'
       : 'Distribution aléatoire : le paquet mélangé à chaque donne, à partir de la donne suivante.');

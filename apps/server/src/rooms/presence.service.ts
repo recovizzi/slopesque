@@ -53,6 +53,7 @@ export class Presence {
       m.grace = null;
       if (m.sockets.size) return;
       m.awaySince = since;
+      void this.members.seen(rt.room.id, me, new Date(since));
       void this.members.emit(rt, me);
       for (const a of this.activities.all()) void a.left?.(rt, me);
     }, PRESENCE.graceMs);

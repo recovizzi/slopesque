@@ -37,7 +37,7 @@ rooms/        le noyau des salons : il ne nomme aucune activité ni aucun jeu
   — le moyeu (HubModule) —
   room-hub.service.ts n'aiguille que l'entrée dans un salon : trouvé par sa clé, chargé, rejoint, son état complet
   room-loader.service.ts charger un salon (une seule fois pour les joueurs qui arrivent ensemble ; partie perdue)
-  presence.service.ts rejoindre, partir, grâce de 15 s, profil changé
+  presence.service.ts rejoindre, partir, grâce de 15 s (à son terme : `RoomMembers.seen` écrit `last_seen_at`), profil changé
   room-host.service.ts l'hôte : le premier joueur, donné, pris avec /hote, vote d'hôte
   social-credit.service.ts /credit-social (sa ligne écrite par ChatService.sendCredit)
   room-state.service.ts l'état complet (RoomState) d'un joueur
@@ -73,9 +73,10 @@ ConsoleModule  Config, Db, Cache, Storage, Media, Accounts, Messages, RoomStore 
 
 Le noyau (`RoomsModule`) ne dépend ni du chat joué ni d'une activité ; `RoomRegistry` ne dépend plus de
 `ChatService` ni de `MediaService` : les membres, les lignes et les points sont leurs services, et l'émission est
-`RoomEvents`, sous eux tous. Les jeux de cartes passent encore par les raccourcis du registre (`say`, `nameOf`,
-`emitMember`, `setPlaying`, `addScore`) en attendant d'injecter ces services (tâche 6.9), puis ces raccourcis
-s'en vont.
+`RoomEvents`, sous eux tous. Les jeux de cartes injectent ces services comme les autres activités : le registre ne
+garde plus aucun raccourci (`say`, `nameOf`, `emitMember`, `setPlaying`, `addScore` ont disparu). Aucun message
+n'est inséré hors de `ChatService` : le vote (`sendVote`), le sondage continué dans le chat (`sendPoll`) et le
+crédit social (`sendCredit`) y passent.
 
 **Le contrat d'activité** (`rooms/activity.ts`) : `label` (son nom et son format, pour le chat : « Tarot à 5 »),
 `ready` (ce format peut-il être choisi), `session` (deux choix de l'activité dont la session diffère sont un changement
