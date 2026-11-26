@@ -3,9 +3,9 @@
 // favourites shared with the chat), a sticker of the room; or an emoji, written in the choice's text at the caret.
 import { useRef, type Dispatch, type SetStateAction } from 'react';
 import type { StickerView } from '@slopesque/shared';
-import { ServerGifs, toggleGifFavorite, upload } from '../../app/net';
+import { ServerGifs, upload } from '../../app/net';
 import { useStore } from '../../app/store';
-import { placeFloating, type EmojiPop } from '../../lib/emoji';
+import type { EmojiPop } from '../../lib/emoji';
 import { GifPop, useGif } from '../chat/gif';
 import type { MediaTarget } from './ChoiceRow';
 import { atRow, insertAt, setChoice, setPic, type Draft, type DraftPic } from './model';
@@ -52,16 +52,7 @@ export function useChoiceMedia(
       file.current?.click();
     },
     pickGif(key: number, { anchor }: MediaTarget) {
-      gifs.current ??= new GifPop(
-        gifHost.current!,
-        new ServerGifs(),
-        {
-          recent: () => useStore.getState().device.gifRecent,
-          favorites: () => useStore.getState().account?.gifFavorites ?? [],
-          toggleFavorite: g => toggleGifFavorite(g),
-        },
-        (el, a) => placeFloating(el, a, 380, 460),
-      );
+      gifs.current ??= new GifPop(gifHost.current!, new ServerGifs());
       gifs.current.open(anchor, g => {
         const st = useStore.getState();
         st.setDevice({ gifRecent: useGif(st.device.gifRecent, g) });

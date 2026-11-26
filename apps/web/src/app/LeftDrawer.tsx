@@ -4,7 +4,6 @@ import type { MemberView } from '@slopesque/shared';
 import { request } from './net';
 import { useStore } from './store';
 import { Drawer, IconButton, Tabs, type TabItem } from '../design';
-import type { EmojiPop } from '../lib/emoji';
 import { Chat, People } from '../features/chat/Chat';
 import { Ranking } from '../features/disk/Ranking';
 import { Palmares } from '../features/palmares/Palmares';
@@ -26,10 +25,9 @@ export interface LeftDrawerProps {
   onClose: () => void;
   /** A room that can't be entered: no chat. */
   blocked: boolean;
-  pop: EmojiPop | null;
 }
 
-export function LeftDrawer({ tab, onTab, onClose, blocked, pop }: LeftDrawerProps) {
+export function LeftDrawer({ tab, onTab, onClose, blocked }: LeftDrawerProps) {
   const room = useStore(s => s.room),
     account = useStore(s => s.account);
   const act = room?.activity.activity ?? 'chat',
@@ -55,7 +53,7 @@ export function LeftDrawer({ tab, onTab, onClose, blocked, pop }: LeftDrawerProp
         {close}
       </Tabs>
       {tab === 'chat' ? (
-        !blocked && <Chat pop={pop} />
+        !blocked && <Chat />
       ) : tab === 'palmares' ? (
         <Palmares />
       ) : scored ? (

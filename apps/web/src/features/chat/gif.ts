@@ -12,15 +12,8 @@ export type { Gif, GifPage, GifSource } from './gifs/model';
 /** @deprecated pushRecentGif (features/chat/gifs/model.ts). Still used by features/poll (a choice's GIF). */
 export const useGif = pushRecentGif;
 
-/** Not used any more: the window reads the device's recent GIFs and the account's favourites from the store. */
-export interface GifLists {
-  recent: () => Gif[];
-  favorites: () => Gif[];
-  toggleFavorite: (g: Gif) => void;
-}
-
 /** @deprecated Render <GifPicker anchor onPick onClose> (features/chat/gifs/GifPicker.tsx). Still used by
- *  features/poll (a choice's GIF). `lists` and `place` are not used any more (the window has them). */
+ *  features/poll (a choice's GIF). */
 export class GifPop {
   readonly el: HTMLElement;
   private root: Root;
@@ -30,8 +23,6 @@ export class GifPop {
   constructor(
     host: HTMLElement,
     private source: GifSource,
-    _lists?: GifLists,
-    _place?: (el: HTMLElement, anchor: Element) => void,
   ) {
     this.el = document.createElement('div');
     this.el.style.display = 'contents'; // a holder only: the window is placed by itself

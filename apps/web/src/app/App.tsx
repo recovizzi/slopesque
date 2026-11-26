@@ -60,7 +60,7 @@ export function App() {
         }}
       />
       <div className="main">
-        <LeftDrawer tab={leftTab} onTab={setLeftTab} onClose={() => setLeftOpen(false)} blocked={blocked} pop={pop} />
+        <LeftDrawer tab={leftTab} onTab={setLeftTab} onClose={() => setLeftOpen(false)} blocked={blocked} />
         <Stage
           welcomeCode={welcomeCode}
           blocked={blocked}

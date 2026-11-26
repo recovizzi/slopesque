@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
 import { cls, Icon } from '../../design';
-import { loadCodes, type CustomEmoji, type EmojiPop } from '../../lib/emoji';
+import { loadCodes, type CustomEmoji } from '../../lib/emoji';
 import { ChatModals } from './ChatModals';
 import { Composer } from './composer/Composer';
 import { ChatPanels } from './composer/Panels';
@@ -18,8 +18,7 @@ export { People, PresenceIcon } from './People';
 
 const NOTE_MS = 8000;
 
-/** `pop`: not used any more (the chat opens the picker itself); app/App.tsx still passes it (task 3.6). */
-export function Chat(_props: { pop?: EmojiPop | null }) {
+export function Chat() {
   const emoji = useStore(s => s.room!.emoji),
     note = useStore(s => s.note),
     set = useStore(s => s.set);
