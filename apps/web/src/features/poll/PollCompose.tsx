@@ -3,7 +3,7 @@
 import { Fragment, useState, type Dispatch, type SetStateAction } from 'react';
 import { Poll } from '@slopesque/engines';
 import { useStore } from '../../app/store';
-import { Button, Field, Note, Segmented, TextInput } from '../../design';
+import { Button, Field, FileInput, Note, Segmented, TextInput } from '../../design';
 import type { EmojiPop } from '../../lib/emoji';
 import { ChoiceRow, ChoiceStickers, type MediaKind, type MediaTarget } from './ChoiceRow';
 import { Gradient } from './Gradient';
@@ -124,16 +124,7 @@ export function PollCompose({ draft, onDraft, note, onNote, pop }: PollComposePr
           <Note>{n === 2 ? 'Curseur entre les deux propositions.' : `Forme à ${n} coins (2D).`}</Note>
         </div>
       )}
-      <input
-        ref={media.file}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={e => {
-          void media.onFile(e.target.files?.[0]);
-          e.target.value = '';
-        }}
-      />
+      <FileInput ref={media.file} accept="image/*" onFiles={([f]) => void media.onFile(f)} />
     </div>
   );
 }
