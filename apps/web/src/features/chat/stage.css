@@ -24,6 +24,14 @@
   gap: 8px;
   font-size: 15px;
 }
+.chat-stage .msg-sticker {
+  --maxw: 128px;
+  --maxh: 128px;
+}
+.chat-stage .msg-image {
+  --maxw: 480px;
+  --maxh: 340px;
+}
 .chat-stage .msg-gif-box {
   --maxw: 320px;
   --maxh: 260px;
