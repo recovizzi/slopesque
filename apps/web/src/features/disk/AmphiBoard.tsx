@@ -2,6 +2,7 @@
 // the 175 seats (in the player's colour once taken, mine not validated yet dashed). While I may pick, the column
 // (host) or the free seat (candidate) under the pointer lights up — or under the keyboard: ← → columns, ↑ ↓ rows,
 // Home / End, Enter. The geometry is amphi-model.ts; this component only draws it and turns the pointer into a seat.
+import { DISK_MODE_NAMES } from '@slopesque/shared';
 import { memo, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { cls } from '../../design';
 import {
@@ -74,7 +75,7 @@ export function AmphiBoard({ pick: mode, column, marks, hidden, onPick }: AmphiB
       viewBox={VIEWBOX}
       className={cls('board amphi', mode && 'is-interactive')}
       role="grid"
-      aria-label="Amphithéâtre"
+      aria-label={DISK_MODE_NAMES.amphi}
       data-pick={mode ?? ''}
       tabIndex={mode ? 0 : undefined}
       {...(hidden ? { hidden: true } : {})} // the CSS hides a board by its attribute (.board[hidden])

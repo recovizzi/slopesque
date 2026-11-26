@@ -2,6 +2,7 @@
 // when it is wide enough; the winner highlighted after a draw. During a draw the needle spins fast, slows down and
 // stops on the drawn angle, from where the last draw left it: the same motion for everyone (the start is the server's
 // time, whatever this device's clock). The motion is drawn outside React, on the needle's transform, each frame.
+import { ACTIVITY_NAMES } from '@slopesque/shared';
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react';
 import { cls } from '../../design';
 import { C, f, itemColor, needleAt, needleTip, NEEDLE, R, sectors, type Spin, type WheelItem } from './model';
@@ -51,7 +52,7 @@ export function Wheel({ items, winner, spin, skew }: WheelProps) {
       viewBox="-4 -4 208 208"
       className={cls('wheel', winner !== null && 'has-winner', spinning && 'is-spinning')}
       role="img"
-      aria-label="Roulette"
+      aria-label={ACTIVITY_NAMES.wheel}
     >
       <circle cx={C} cy={C} r={R} className="wheel-bg" />
       <g className="wheel-sectors">

@@ -1,4 +1,5 @@
 // The rules of the Trou du cul, with examples drawn with the same cards.
+import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Tdc as T } from '@slopesque/engines';
 import { Modal, Note } from '../../../design';
 import type { Suit } from '../model';
@@ -35,7 +36,7 @@ const ORDER = [
 
 export function TdcRules({ onClose }: { onClose: () => void }) {
   return (
-    <Modal title="Trou du cul — les règles" className="rules" closeButton onClose={onClose}>
+    <Modal title={`${CARD_GAME_NAMES.tdc} — les règles`} className="rules" closeButton onClose={onClose}>
       <section>
         <h3>But</h3>
         <p>

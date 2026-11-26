@@ -1,4 +1,5 @@
 // The rules of the Texas Hold'em, with the chips and the hands drawn.
+import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Holdem as H } from '@slopesque/engines';
 import { Modal, Note } from '../../../design';
 import { RuleCards } from '../PlayingCard';
@@ -37,7 +38,7 @@ const HANDS: [string, string, string][] = [
 
 export function HoldemRules({ onClose }: { onClose: () => void }) {
   return (
-    <Modal title="Texas Hold'em — les règles" className="rules" closeButton onClose={onClose}>
+    <Modal title={`${CARD_GAME_NAMES.holdem} — les règles`} className="rules" closeButton onClose={onClose}>
       <section>
         <h3>But</h3>
         <p>

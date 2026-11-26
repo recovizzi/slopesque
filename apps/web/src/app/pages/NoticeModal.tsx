@@ -1,6 +1,6 @@
 // The server restarted during a game: it is lost — said once to each player in a window (this device remembers the
 // notices read, the last 20).
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button, Modal, ModalButtons } from '../../design';
 
 const KEY = 'slp-notices-read';
@@ -12,11 +12,13 @@ const read = () => {
   }
 };
 
-export function NoticeModal({ notice }: { notice: { id: string; title: string; text: string } }) {
+type Notice = { id: string; title: string; text: string };
+
+/** Keyed by the notice: another notice starts afresh (read or not), with no state to reset. */
+export const NoticeModal = ({ notice }: { notice: Notice }) => <NoticeDialog key={notice.id} notice={notice} />;
+
+function NoticeDialog({ notice }: { notice: Notice }) {
   const [open, setOpen] = useState(() => !read().includes(notice.id));
-  useEffect(() => {
-    setOpen(!read().includes(notice.id));
-  }, [notice.id]);
   const close = () => {
     try {
       localStorage.setItem(KEY, JSON.stringify([...read(), notice.id].slice(-20)));
