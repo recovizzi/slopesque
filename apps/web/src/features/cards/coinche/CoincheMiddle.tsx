@@ -164,9 +164,9 @@ function Next({ next, me, name, onNext }: { next: NextDeal; me: string; name: Na
     <div className="co-next">
       {mine &&
         (ready.has(me) ? (
-          <span className="btn is-done" aria-disabled="true">
+          <Button className="is-done" disabled>
             Prêt ✓
-          </span>
+          </Button>
         ) : (
           <Button size="big" data-action="co-next" onClick={onNext}>
             Continuer
