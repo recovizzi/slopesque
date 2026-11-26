@@ -3,8 +3,9 @@
 /** The WebSocket protocol's version: a client with another one is asked to update the extension. */
 export const PROTOCOL_VERSION = 1;
 
-/** Room keys and drawn user codes: no I, L, O, 0 or 1 (they look alike). */
-export const KEY_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // gitleaks:allow (an alphabet, not a key)
+/** Room keys and drawn user codes: no I, L, O, 0 or 1 (they look alike). Defined by the engines (which depend on no
+ *  other package of the repository), re-exported here for the server and the app. */
+export { KEY_ALPHABET } from '@slopesque/engines';
 
 export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
