@@ -1,19 +1,20 @@
 // /effet firework: the area goes dark, a rocket leaves each bottom corner with its trail of light towards the middle,
 // and bursts; each burst draws its shape and its colours at random (a peony, a ring, two rings, a willow, a heart, a
 // palm, a star, a crackle), so no two fireworks are alike.
+import { C } from './palette';
 import { pick, rand, wait, type FxLayer } from './layer';
 import type { Particle, Sky } from './sky';
 
 const PALETTES = [
-  ['#ffd166', '#fff3c4'],                          // gold
-  ['#ff4d6d', '#ffd166'],                          // fire
-  ['#7ad7ff', '#ffffff'],                          // ice
-  ['#c77dff', '#ff70a6'],                          // violet
-  ['#38f28b', '#d4ff70'],                          // emerald
-  ['#ff7b54', '#ffb26b', '#ffe66d'],               // sunset
-  ['#ff4d4d', '#ffffff', '#4d7dff'],               // three colours
-  ['#ff4d6d', '#ffd166', '#38f28b', '#4dc9ff', '#c77dff'],   // rainbow
-  ['#9bf6ff', '#a0c4ff', '#bdb2ff'],               // pastel
+  [C.gold, C.cream],                          // gold
+  [C.rose, C.gold],                          // fire
+  [C.ice, C.white],                          // ice
+  [C.violet, C.blush],                          // violet
+  [C.emerald, C.lime],                          // emerald
+  [C.coral, C.apricot, C.lemon],               // sunset
+  [C.red, C.white, C.blue],               // three colours
+  [C.rose, C.gold, C.emerald, C.sky, C.violet],   // rainbow
+  [C.pastelCyan, C.pastelBlue, C.pastelViolet],               // pastel
 ];
 type Burst = (sky: Sky, x: number, y: number, colors: string[], r: number) => void;
 const spark = (x: number, y: number, vx: number, vy: number, color: string, more: Partial<Particle> = {}): Particle =>
@@ -30,14 +31,14 @@ const BURSTS: Record<string, Burst> = {
     }
   },
   double: (s, x, y, c, r) => {
-    for (const [k, color] of [[1, c[0]!], [0.55, c[1] ?? '#ffffff']] as const) {
+    for (const [k, color] of [[1, c[0]!], [0.55, c[1] ?? C.white]] as const) {
       for (let i = 0; i < 52; i++) { const a = (i / 52) * Math.PI * 2 + k; s.add(spark(x, y, Math.cos(a) * r * k, Math.sin(a) * r * k, color, { drag: 1.9 })); }
     }
   },
   willow: (s, x, y, _c, r) => {
     for (let i = 0; i < 70; i++) {
       const a = Math.random() * Math.PI * 2, v = r * rand(0.35, 0.7);
-      s.add(spark(x, y, Math.cos(a) * v, Math.sin(a) * v, pick(['#ffd166', '#ffb703', '#fff3c4']), { life: rand(2.2, 2.9), drag: 2.4, g: 120, size: rand(1.3, 1.9) }));
+      s.add(spark(x, y, Math.cos(a) * v, Math.sin(a) * v, pick([C.gold, C.amber, C.cream]), { life: rand(2.2, 2.9), drag: 2.4, g: 120, size: rand(1.3, 1.9) }));
     }
   },
   heart: (s, x, y, c, r) => {
@@ -68,7 +69,7 @@ const BURSTS: Record<string, Burst> = {
       const a = Math.random() * Math.PI * 2, v = r * rand(0.4, 0.9);
       s.add(spark(x, y, Math.cos(a) * v, Math.sin(a) * v, pick(c), {
         flicker: true, life: rand(0.9, 1.3),
-        die: (p, sky) => { for (let k = 0; k < 3; k++) { const b = Math.random() * Math.PI * 2; sky.add(spark(p.x, p.y, Math.cos(b) * 40, Math.sin(b) * 40, '#fff6d5', { life: rand(0.25, 0.45), size: 1.2, flicker: true, g: 20 })); } },
+        die: (p, sky) => { for (let k = 0; k < 3; k++) { const b = Math.random() * Math.PI * 2; sky.add(spark(p.x, p.y, Math.cos(b) * 40, Math.sin(b) * 40, C.sparkWhite, { life: rand(0.25, 0.45), size: 1.2, flicker: true, g: 20 })); } },
       }));
     }
   },
@@ -79,7 +80,7 @@ function rocket(sky: Sky, x0: number, y0: number, x1: number, y1: number, r: num
   const T = rand(0.85, 1.05), wob = rand(0, Math.PI * 2);
   let t = 0;
   sky.add({
-    x: x0, y: y0, vx: 0, vy: 0, life: T + 1, size: 2, color: '#fff',
+    x: x0, y: y0, vx: 0, vy: 0, life: T + 1, size: 2, color: C.white,
     tick: (p, dt, s) => {
       t = Math.min(1, t + dt / T);
       const e = 1 - (1 - t) ** 3;   // slows down near the top
@@ -89,11 +90,11 @@ function rocket(sky: Sky, x0: number, y0: number, x1: number, y1: number, r: num
       const steps = Math.max(1, Math.ceil(Math.hypot(p.x - px, p.y - py) / 3));   // a continuous trail, whatever the frame rate
       for (let k = 0; k < steps; k++) {
         const f = (k + 1) / steps;
-        s.add({ x: px + (p.x - px) * f + rand(-0.8, 0.8), y: py + (p.y - py) * f, vx: rand(-8, 8), vy: rand(8, 30), life: rand(0.3, 0.6), size: rand(0.9, 1.5), color: pick(['#fff3c4', '#ffd166', '#ffb347']), drag: 3, g: 30 });
+        s.add({ x: px + (p.x - px) * f + rand(-0.8, 0.8), y: py + (p.y - py) * f, vx: rand(-8, 8), vy: rand(8, 30), life: rand(0.3, 0.6), size: rand(0.9, 1.5), color: pick([C.cream, C.gold, C.trailOrange]), drag: 3, g: 30 });
       }
-      s.glow(p.x, p.y, 2.6, '#fffbe8');   // its head
+      s.glow(p.x, p.y, 2.6, C.headGlow);   // its head
       if (t < 1) return true;
-      s.add({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.16, size: Math.min(14, r / 18), color: '#ffe9b0' });   // a short flash
+      s.add({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.16, size: Math.min(14, r / 18), color: C.flash });   // a short flash
       BURSTS[pick(Object.keys(BURSTS))]!(s, p.x, p.y, pick(PALETTES), r);
       return false;
     },

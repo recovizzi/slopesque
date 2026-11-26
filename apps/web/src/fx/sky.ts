@@ -1,6 +1,7 @@
 // The particles of the effects: one engine for all of them (fireworks, confetti…), two canvases in the layer — light
 // that leaves trails (added colours, fading a little each frame) and flat things (confetti) — and one animation loop,
 // stopped as soon as nothing moves. Positions in CSS pixels of the layer; times in seconds.
+import { fade } from './palette';
 
 export interface Particle {
   x: number; y: number; vx: number; vy: number;
@@ -54,7 +55,7 @@ export class Sky {
     const { lc, fc } = this;
     // the light fades a little (its trails), the flat things are drawn again
     lc.globalCompositeOperation = 'destination-out';
-    lc.fillStyle = `rgba(0,0,0,${1 - Math.pow(0.8, dt * 60)})`;
+    lc.fillStyle = fade(1 - Math.pow(0.8, dt * 60));
     lc.fillRect(0, 0, this.w, this.h);
     lc.globalCompositeOperation = 'lighter';
     fc.clearRect(0, 0, this.w, this.h);

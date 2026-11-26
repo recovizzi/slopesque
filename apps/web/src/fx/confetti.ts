@@ -1,13 +1,14 @@
 // /effet confetti: two cannons, on the left and right sides of the area, throw confetti up and in; they turn over in
 // the air, slow down, fall and fade. All the colours — or, aimed at a player, the shades of his colour.
+import { C } from './palette';
 import { pick, rand, wait, type FxLayer } from './layer';
 
-const COLORS = ['#ff4d6d', '#ffd166', '#06d6a0', '#4dc9ff', '#c77dff', '#ff9f1c', '#f15bb5', '#ffffff'];
+const COLORS = [C.rose, C.gold, C.mint, C.sky, C.violet, C.orange, C.pink, C.white];
 const shades = (hue: number) => Array.from({ length: 6 }, (_, i) => `hsl(${hue + rand(-8, 8)} ${80 + (i % 3) * 7}% ${42 + i * 6}%)`);
 
 export async function confetti(layer: FxLayer, hue: number | null) {
   layer.sync();
-  const sky = layer.sky(), w = layer.width, h = layer.height, colors = hue === null ? COLORS : [...shades(hue), '#ffffff'];
+  const sky = layer.sky(), w = layer.width, h = layer.height, colors = hue === null ? COLORS : [...shades(hue), C.white];
   const speed = Math.max(520, Math.hypot(w, h) * 0.95);
   const salvo = (side: -1 | 1, n: number) => {
     const x0 = side < 0 ? -6 : w + 6, y0 = h * rand(0.62, 0.78);
