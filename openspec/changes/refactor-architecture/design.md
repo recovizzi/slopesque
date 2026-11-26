@@ -151,6 +151,49 @@ Après chaque étape : `pnpm check` ; toute la suite e2e Playwright (deux joueur
 test créés par la suite) contre le serveur de dev, puis, avant la fusion, contre la pile de production locale
 (`E2E_STACK=1`) ; captures comparées à la référence. Jamais contre la production.
 
+### 12. Serveur : NestJS au plein de ses moyens (reprise du 2026-11-26, utilisateur : « profiter au maximum de nestjs pour avoir un back propre »)
+L'audit de reprise montre un noyau qui nomme encore les activités et un hub qui fait trop. Cible :
+- **Le noyau ne nomme aucune activité ni aucun jeu.** Ce qu'il en lit (libellé, « prête », clé de points, même
+  session ou non, nombre de places et réglages par défaut d'un jeu, libellé d'une manche) vient du contrat
+  `Activity` / du contrat de jeu de cartes, ou d'un catalogue déclaré par chaque domaine du protocole
+  (`packages/shared`) ; plus de `activityName()` dans `rooms.gateway.ts`, de `'cards'` / `'tdc'` dans le hub, de
+  tables `{ tdc, tarot, holdem, coinche }` dans la table commune. Ajouter un jeu : son dossier, son domaine du
+  protocole, une ligne d'inscription.
+- **Inscription par Nest** : la liste `ACTIVITIES` et les jeux de la table viennent de la découverte de Nest
+  (`DiscoveryService` et un décorateur) ou d'un fournisseur multiple, pas d'une liste écrite à la main ; les
+  inscriptions (`table.register`, `votes.on`) se font en `onModuleInit`, jamais dans un constructeur.
+- **Responsabilités séparées** : `RoomHub` n'aiguille plus que ; présence (rejoindre, partir, délai de grâce),
+  hôte, crédit social et avis de la console (`LISTEN`) deviennent des services ; le crédit passe par le chat (plus
+  d'insertion directe dans `messages`). `RoomRegistry` ne garde que les salons en mémoire et l'émission (membres
+  et points dans leurs services). `CoreModule` est remplacé par des modules par domaine (comptes, salons, chat,
+  médias, stockage, cache) aux exports explicites.
+- **Pas de câblage caché** : le serveur Socket.IO, l'aiguillage d'activité, l'état du service GIF et la version
+  lue dans `package.json` sont des fournisseurs injectés (plus de `io!` posé de l'extérieur, de `switcher!`, de
+  `let` au niveau du module).
+- **Types** : aucun `any` (réponses GIF validées par zod), colonnes `jsonb` typées (`$type`), tests du serveur
+  vérifiés par `tsc` et le lint ; le noyau (registre, `IntentRunner`, une activité) testé avec `@nestjs/testing`.
+
+### 13. Interface : la bibliothèque partout, vérifiée
+- Plus de `<button>`, `<input>`, `<select>`, `<textarea>` écrits à la main hors de `design/` : un composant de la
+  bibliothèque (au besoin un nouveau : zone cliquable nue, champ de fichier, zone de texte), sinon une exception
+  justifiée dans `source-allowlist.mjs`. Plus de classe de la bibliothèque (`btn`…) posée à la main ; les onglets
+  du GIF et du tableau de la Coinche passent par `Tabs`.
+- Couleurs : aussi dans les `.ts` / `.tsx` (art des activités, logo, jetons du Hold'em, disque) : un jeton ou une
+  propriété nommée ; les effets canvas (`fx/`) lisent une palette nommée en un seul fichier.
+- `check-source` vérifie les deux ; code mort retiré (`pop` du chat, listes inutilisées de `gif.ts`, export
+  déprécié d'`emoji.ts`) ; la feuille du `?kit` rangée comme les autres.
+
+### 14. Sens des dépendances entre paquets
+`packages/engines` ne dépend d'aucun autre paquet du dépôt (`KEY_ALPHABET` y déménage ; `packages/shared` le
+réexporte) ; `packages/shared` importe les types des moteurs (décision 9) ; les applications importent les deux.
+Sans cela, la décision 9 crée un cycle entre paquets.
+
+### 15. Ordre de la fin de la refonte
+Les étapes indépendantes avancent en parallèle (une branche et un worktree `../slopesque-wt/<étape>` chacune,
+fichiers disjoints) ; les fusions dans `main` se font une à une, `pnpm check` et e2e après chacune. Prettier (5.6)
+et les garde-fous en erreur (5.5) viennent **après** les nettoyages qu'ils vérifient, Prettier en tout dernier
+(sinon chaque branche en cours entre en conflit).
+
 ## Risks / Trade-offs
 
 - [Régression visuelle ou de parcours] → mêmes classes CSS, e2e à chaque commit, captures comparées.

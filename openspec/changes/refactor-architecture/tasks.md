@@ -39,3 +39,13 @@
 - [ ] 5.6 [all] Prettier appliqué (commit à part) et `prettier --check` dans `pnpm check`
 - [ ] 5.7 [web] Tests de la logique pure du Hold'em et de la Coinche (`holdem/model.ts`, `coinche/model.ts`)
 - [ ] 5.8 [all] Revue finale : e2e complets contre la pile locale, captures, tailles, docs (ARCHITECTURE.md, CLAUDE.md)
+
+## 6. Reprise du 2026-11-26 (audit : décisions 12 à 15)
+
+- [ ] 6.1 [server] Le noyau ne nomme aucune activité : contrat `Activity` et contrat de jeu (libellé, prête, clé de points, même session, places et réglages par défaut, libellé de manche), catalogue par domaine du protocole
+- [ ] 6.2 [server] `ACTIVITIES` et jeux de la table inscrits par Nest (découverte ou fournisseur multiple), inscriptions en `onModuleInit` ; plus de câblage mutable caché (`io`, aiguillage, GIF, version)
+- [ ] 6.3 [server] `RoomHub` réduit à l'aiguillage (présence, hôte, crédit, avis de la console en services) ; `RoomRegistry` allégé ; `CoreModule` découpé en modules par domaine
+- [ ] 6.4 [server] Aucun `any`, `jsonb` typé, tests serveur vérifiés par `tsc` et le lint, tests du noyau avec `@nestjs/testing`
+- [ ] 6.5 [web] Contrôles de la bibliothèque partout (plus d'élément de formulaire ni de classe `btn` à la main hors `design/`), onglets en `Tabs` ; `check-source` le vérifie
+- [ ] 6.6 [web] Couleurs des `.ts` / `.tsx` en jetons ou propriétés nommées (palette des effets) ; `check-source` le vérifie ; code mort retiré ; feuille du `?kit` rangée
+- [ ] 6.7 [all] `packages/engines` sans dépendance interne (`KEY_ALPHABET` déménagé), préalable à 5.3
