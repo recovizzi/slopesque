@@ -191,13 +191,14 @@ export class HoldemGame implements CardGame {
       const r = g.result,
         run = r && !r.uncontested && g.revealed ? 5 * 260 + 830 : 0;
       const read = 450 + run + 2800 * Math.max(1, r?.awards.length ?? 0) + 650 + (!r || r.uncontested ? 1200 : 2000);
-      const go = () => {
-        if (rt.slots.holdem.game === g) void this.next(rt).catch(() => {});
+      const go = async () => {
+        if (rt.slots.holdem.game === g) await this.next(rt);
       };
-      c.robot = setTimeout(go, pace * (read + 2000 * (r?.out.length ?? 0)));
+      this.table.schedule(rt, this.key, 'the next hand', go, pace * (read + 2000 * (r?.out.length ?? 0)));
     } else if (g.turn) {
       const s = c.seats.find(x => x.id === g.turn);
-      if (!s?.user) c.robot = setTimeout(() => void this.robot(rt), delay + pace * (dealMs + cardsMs));
+      const ms = delay + pace * (dealMs + cardsMs);
+      if (!s?.user) this.table.schedule(rt, this.key, "a robot's move", () => this.robot(rt), ms);
       else this.table.waitFor(rt);
     }
     await this.table.emit(rt);
@@ -221,7 +222,11 @@ export class HoldemGame implements CardGame {
     if (!g || !g.turn || rt.slots.cards.seats.find(s => s.id === g.turn)?.user) return;
     const seat = g.turn;
     const m = HoldemAI.decide(Holdem.holdemView(g, seat), seat, this.table.botLevel(rt)); // its view, the host's level
-    if (!Holdem.act(g, seat, m)) Holdem.act(g, seat, { act: Holdem.options(g, seat)?.check ? 'check' : 'fold' });
+    // refused by the rules (none should be): check, else fold, on the same hand; what follows may fail: the table's
+    // timer logs it (CardsTable.schedule), the move is never played again
+    const ok =
+      Holdem.act(g, seat, m) || Holdem.act(g, seat, { act: Holdem.options(g, seat)?.check ? 'check' : 'fold' });
+    if (!ok) throw new Error(`No move for robot ${seat} (hand ${g.hand}, ${g.street}).`);
     await this.after(rt, seat);
   }
 

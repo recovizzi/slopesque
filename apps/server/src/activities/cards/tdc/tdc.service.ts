@@ -140,8 +140,9 @@ export class TdcGame implements CardGame {
     } else if (t.turn !== null) {
       const s = c.seats.find(x => x.id === t.turn);
       const opens = !t.trick.length && t.lastTrick.length > 0; // a trick just taken: seen a moment before the next lead
+      const ms = this.table.env.ROBOT_DELAY_MS * (opens ? 1.6 : 1);
       if (!s?.user)
-        c.robot = setTimeout(() => void this.robot(rt), this.table.env.ROBOT_DELAY_MS * (opens ? 1.6 : 1)); // a robot's seat
+        this.table.schedule(rt, this.key, "a robot's move", () => this.robot(rt), ms); // a robot's seat
       else this.table.waitFor(rt);
     }
     await this.table.emit(rt);
@@ -152,8 +153,13 @@ export class TdcGame implements CardGame {
     if (!t || t.turn === null || rt.slots.cards.seats.find(s => s.id === t.turn)?.user) return;
     const turn = t.turn,
       m = Tdc.botMove(t, turn);
-    if ('play' in m) Tdc.play(t, turn, m.play);
-    else Tdc.pass(t, turn);
+    // refused by the rules (none should be): pass, else (leading) its lowest card; what follows may fail: the table's
+    // timer logs it (CardsTable.schedule), the move is never played again
+    const ok =
+      ('play' in m ? Tdc.play(t, turn, m.play) : Tdc.pass(t, turn)) ||
+      Tdc.pass(t, turn) ||
+      Tdc.play(t, turn, [...t.hands[turn]!].sort((a, b) => a.r - b.r).slice(0, 1));
+    if (!ok) throw new Error(`No move for robot ${turn} (round ${t.round}).`);
     await this.table.after(rt, turn);
   }
 }
