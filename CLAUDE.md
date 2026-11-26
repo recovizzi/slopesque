@@ -23,7 +23,8 @@ concept, les règles des jeux). La maquette de référence (comportements, captu
 ```sh
 pnpm dev                 # services Docker, paquets, serveur :23100, web :23173 (surveillés)
 pnpm doctor              # état des services et des clés
-pnpm check               # typecheck + lint + tests (turbo ; les tests serveur ont besoin de `pnpm services:up` ;
+pnpm format              # Prettier sur tout le dépôt (`pnpm format:check` : la vérification, en tête de `pnpm check`)
+pnpm check               # format + typecheck + lint + tests (turbo ; les tests serveur ont besoin de `pnpm services:up` ;
                          # TEST_PORT_OFFSET=1000 décale leurs ports, pour deux suites à la fois)
 pnpm build && pnpm --filter @slopesque/e2e e2e   # bout en bout (deux navigateurs) ; build = « Slopesque (dev) », SLOPESQUE_RELEASE=1 = la publiée
 pnpm stack:up / stack:admin <cmd> / stack:logs / stack:down   # la pile de production sur le Docker local (:23180)
@@ -53,7 +54,9 @@ pnpm deploy:prod         # déploiement (--check, --init la 1re fois, --dry-run 
 10. **Garde-fous** (le `lint` de chaque paquet, sur tout son dossier : sources, tests, scripts ; `pnpm lint:tools` pour
    `tools/` à la racine, lancé en tête de `pnpm check`) : ESLint
    (`eslint.config.js` : pas d'`any`, pas de `as unknown as`, règles des hooks React et dépendances des effets
-   complètes — une valeur laissée hors des dépendances exprès se lit par `useEffectEvent`) ; 300 lignes au plus par
+   complètes — une valeur laissée hors des dépendances exprès se lit par `useEffectEvent`, appelé depuis un `useEffect` ou
+   un écouteur, jamais depuis un `useLayoutEffect`) ; formatage Prettier (`.prettierrc.json`, vérifié par
+   `pnpm format:check` ; ni les docs Markdown ni les données générées) ; 300 lignes au plus par
    fichier (`tools/check-size.mjs`, sinon un commentaire `size-exception: <pourquoi>` en tête).
 
 ## Méthode de travail personnelle
