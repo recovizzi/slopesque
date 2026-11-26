@@ -15,6 +15,7 @@ import { RoomLibrary } from '../chat/library.service.js';
 import { DB, SQL, type Db } from '../db/db.module.js';
 import { messages, roomMembers, rooms } from '../db/schema.js';
 import { UserError } from '../errors.js';
+import { SocketServer } from '../realtime/socket-server.js';
 import { Activities } from './activities.service.js';
 import type { Activity } from './activity.js';
 import { ActivitySwitch } from './activity-switch.service.js';
@@ -30,7 +31,7 @@ export class RoomHub implements OnModuleInit {
   constructor(@Inject(DB) private readonly db: Db, @Inject(SQL) private readonly sql: postgres.Sql,
     private readonly store: RoomsService, private readonly chat: ChatService, private readonly library: RoomLibrary,
     private readonly rooms: RoomRegistry, private readonly votes: Votes, private readonly activities: Activities,
-    private readonly switcher: ActivitySwitch) {}
+    private readonly switcher: ActivitySwitch, private readonly sockets: SocketServer) {}
 
   async onModuleInit() {
     this.votes.on('host', async (rt, v) => {
@@ -210,8 +211,8 @@ export class RoomHub implements OnModuleInit {
     if (n.type === 'room-deleted') {
       for (const rt of this.rooms.all()) if (rt.room.key === n.key) {
         const id = rt.room.id;
-        this.rooms.io.to(`room:${id}`).emit('room-gone', { key: n.key });
-        this.rooms.io.in(`room:${id}`).socketsLeave(`room:${id}`);
+        this.sockets.io.to(`room:${id}`).emit('room-gone', { key: n.key });
+        this.sockets.io.in(`room:${id}`).socketsLeave(`room:${id}`);
         for (const m of rt.members.values()) if (m.grace) clearTimeout(m.grace);
         this.rooms.remove(id);
         this.log.log(`salon ${n.key} supprimé par un admin`);
@@ -231,7 +232,7 @@ export class RoomHub implements OnModuleInit {
     const [fresh] = await this.db.select().from(rooms).where(eq(rooms.id, rt.room.id));
     if (fresh) rt.room = fresh;
     rt.seq++;
-    for (const s of await this.rooms.io.in(`room:${rt.room.id}`).fetchSockets()) {
+    for (const s of await this.sockets.io.in(`room:${rt.room.id}`).fetchSockets()) {
       s.emit('state', await this.state(rt, (s.data as SocketData).account.id));
     }
   }

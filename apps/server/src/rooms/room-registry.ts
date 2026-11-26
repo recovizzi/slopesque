@@ -3,22 +3,22 @@
 // The core every module depends on (refactor-architecture, design decision 1): it never names an activity.
 import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import type { Server, Socket } from 'socket.io';
+import type { Socket } from 'socket.io';
 import { PRESENCE, type ActivityChoice, type MemberView, type RoomEvent } from '@slopesque/shared';
 import { DB, type Db } from '../db/db.module.js';
 import { accounts, media, roomMembers, rooms } from '../db/schema.js';
 import { ChatService } from '../chat/chat.service.js';
 import { MediaService } from '../media/media.service.js';
 import { UserError } from '../errors.js';
+import { SocketServer } from '../realtime/socket-server.js';
 import type { RoomRt, SocketData } from './room-rt.js';
 
 @Injectable()
 export class RoomRegistry {
-  io!: Server;
   private readonly live = new Map<string, RoomRt>();
 
   constructor(@Inject(DB) private readonly db: Db, private readonly chat: ChatService,
-    private readonly media: MediaService) {}
+    private readonly media: MediaService, private readonly sockets: SocketServer) {}
 
   // ---------------------------------------------------------------- the rooms in memory
   get(id: string) { return this.live.get(id); }
@@ -35,7 +35,7 @@ export class RoomRegistry {
   }
 
   /** The room's Socket.IO channel. */
-  to(rt: RoomRt) { return this.io.to(`room:${rt.room.id}`); }
+  to(rt: RoomRt) { return this.sockets.io.to(`room:${rt.room.id}`); }
 
   // ---------------------------------------------------------------- presence
   /** The players connected now (or within their grace): the voters of a vote launched now, the candidates of a round. */
@@ -65,12 +65,12 @@ export class RoomRegistry {
   // ---------------------------------------------------------------- events
   emit(rt: RoomRt, e: RoomEvent) {
     rt.seq++;
-    this.io?.to(`room:${rt.room.id}`).emit('event', { ...e, seq: rt.seq });
+    this.sockets.started?.to(`room:${rt.room.id}`).emit('event', { ...e, seq: rt.seq });
   }
   /** Each player gets the event as he may see it (the host's answer hidden until the reveal, his own hand…). */
   async emitEach(rt: RoomRt, event: (me: string) => RoomEvent) {
     rt.seq++;
-    for (const s of await this.io.in(`room:${rt.room.id}`).fetchSockets()) {
+    for (const s of await this.sockets.io.in(`room:${rt.room.id}`).fetchSockets()) {
       s.emit('event', { ...event((s.data as SocketData).account.id), seq: rt.seq });
     }
   }
@@ -141,7 +141,7 @@ export class RoomRegistry {
 
   /** The account's code was replaced: its connections end (« Ce code a été remplacé »), except `keep`. */
   kickAccount(accountId: string, keep: string | null) {
-    for (const s of this.io.sockets.sockets.values()) {
+    for (const s of this.sockets.io.sockets.sockets.values()) {
       if ((s.data as SocketData).account?.id !== accountId || s.id === keep) continue;
       s.emit('fatal', { reason: 'replaced' });
       s.disconnect(true);
