@@ -24,10 +24,10 @@ export function DiskBoard({ rays, tolerance, interactive, hidden, onPick }: Disk
   const svg = useRef<SVGSVGElement>(null);
   const [ghost, setGhost] = useState<number | null>(null);
   const current = useRef<number | null>(null); // the keyboard's position: mine, or the last one picked
-  const mine = rays.find(r => r.kind === 'mine');
+  const mine = rays.find(r => r.kind === 'mine')?.value;
   useEffect(() => {
-    if (mine) current.current = mine.value;
-  }, [mine?.value]);
+    if (mine !== undefined) current.current = mine;
+  }, [mine]);
   useEffect(() => {
     if (!interactive) setGhost(null);
   }, [interactive]);
@@ -60,7 +60,7 @@ export function DiskBoard({ rays, tolerance, interactive, hidden, onPick }: Disk
       role="slider"
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={mine?.value}
+      aria-valuenow={mine}
       aria-label="Position sur le demi-disque"
       tabIndex={interactive ? 0 : undefined}
       {...(hidden ? { hidden: true } : {})} // the CSS hides a board by its attribute (.board[hidden])

@@ -6,7 +6,7 @@
   "description": "Slopesque : jeux entre amis (chat, Demi-disque, sondages, roulette, cartes) dans un panneau flottant",
   "scripts": {
     "build": "node tools/build.mjs",
-    "lint": "web-ext lint --self-hosted --source-dir dist/extension-firefox",
+    "lint": "eslint . && node ../../tools/check-size.mjs && web-ext lint --self-hosted --source-dir dist/extension-firefox",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.tools.json",
     "test": "true"
   },

@@ -1,7 +1,8 @@
 // The extension's own settings, from its pages (openspec: panel-persistence): the keyboard shortcut, and « Rester
 // ouvert sur toutes les pages » (the permission to every site asked at that moment, a content script registered).
-declare const chrome: any;
-declare const browser: any;
+// `chrome` (@types/chrome) is only defined in the extension; `browser` only in Firefox: every use checks it first.
+/** Firefox's promise-based WebExtensions API: only what is used here. */
+declare const browser: { commands: { update(detail: { name: string; shortcut: string }): Promise<void> } };
 
 export const inExtension = () => typeof chrome !== 'undefined' && !!chrome.runtime?.id;
 const firefox = () => typeof browser !== 'undefined' && !!browser.commands?.update;
@@ -10,7 +11,7 @@ const SITES = ['https://*/*', 'http://*/*'];
 export async function shortcut(): Promise<string> {
   if (!inExtension() || !chrome.commands?.getAll) return '';
   const all = await chrome.commands.getAll();
-  return all.find((c: { name: string }) => c.name === 'toggle-panel')?.shortcut ?? '';
+  return all.find(c => c.name === 'toggle-panel')?.shortcut ?? '';
 }
 
 /** Firefox changes the shortcut here; Chrome and Edge only in their own page (opened in a new tab). */

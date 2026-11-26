@@ -5,12 +5,9 @@
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { GifPicker } from './gifs/GifPicker';
-import { pushRecentGif, type Gif, type GifSource } from './gifs/model';
+import type { Gif, GifSource } from './gifs/model';
 
 export type { Gif, GifPage, GifSource } from './gifs/model';
-
-/** @deprecated pushRecentGif (features/chat/gifs/model.ts). Still used by features/poll (a choice's GIF). */
-export const useGif = pushRecentGif;
 
 /** @deprecated Render <GifPicker anchor onPick onClose> (features/chat/gifs/GifPicker.tsx). Still used by
  *  features/poll (a choice's GIF). */

@@ -144,7 +144,7 @@ lib/        fonctions sans DOM partagées : texte en segments (rich-text.ts), li
 fx/         effets plein écran (canvas, éléments construits par le DOM)
 ```
 
-Règles (vérifiées par `pnpm --filter @slopesque/web lint`, `scripts/check-source.mjs`) :
+Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-source.mjs`, ESLint, `tools/check-size.mjs`) :
 
 - **Jamais de HTML texte** : ni `innerHTML`, ni `insertAdjacentHTML`, ni `dangerouslySetInnerHTML`. React échappe le
   texte des joueurs ; un message passe par `<RichText>` (liens, emoji, codes `:rire:`, emoji du salon).
@@ -155,7 +155,10 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint`, `scripts/check-sou
   (`--cg-*`, `--hd-*`, `--co-*`, `--tarot-*`). Aucune couleur en dur dans une règle.
 - **Styles** : une feuille par composant ou fonctionnalité, à côté de son code, ajoutée à `app/styles.ts` à son
   niveau (jetons → base → design → app → features → fx → infobulle) ; jamais d'`import` CSS dans un composant.
-- **Taille** : 300 lignes au plus par fichier (sinon un commentaire `size-exception:` dit pourquoi en tête).
+- **Taille** : 300 lignes au plus par fichier (sinon un commentaire `size-exception:` dit pourquoi en tête), vérifiée
+  dans tous les paquets par `tools/check-size.mjs`.
+- **Hooks** : les règles des hooks et des dépendances complètes (ESLint `react-hooks`) ; une valeur qu'un effet lit
+  sans devoir le relancer passe par `useEffectEvent`.
 - **Logique pure à part** : calculs, géométrie, tris et libellés dans `model.ts` (testés par Vitest) ; les
   composants affichent. Un rayon du Demi-disque est une valeur 0 → 100 ; seul le composant du disque parle en
   coordonnées SVG.
@@ -174,7 +177,7 @@ de `queue.ts`) ; puis une ligne dans `CardsStage.tsx` (la table, les règles) et
 ## Vérifier
 
 ```sh
-pnpm check                                   # types, lint (dont les contrôles de source), tests
+pnpm check                                   # types, lint (ESLint, contrôles de source, tailles), tests
 pnpm build && pnpm --filter @slopesque/e2e e2e   # bout en bout ; E2E_PORT=… pour un autre port, E2E_DOM=<dir> pour
                                              # garder le DOM de chaque capture (comparer avant / après)
 ```

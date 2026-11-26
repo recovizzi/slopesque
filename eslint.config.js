@@ -1,5 +1,7 @@
-// Lint for the whole monorepo: TypeScript rules, no type-aware rules (fast); each package runs it on its own folder.
+// Lint for the whole monorepo: TypeScript rules, no type-aware rules (fast); each package runs it on its own folder
+// (sources, tests, scripts, configuration), then tools/check-size.mjs (300 lines at most per file; tests/e2e aside).
 import js from '@eslint/js';
+import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -11,7 +13,27 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
     rules: {
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
-      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-explicit-any': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "TSAsExpression[expression.type='TSAsExpression'][expression.typeAnnotation.type='TSUnknownKeyword']",
+          message:
+            '`as unknown as` silences the type checker: type the value properly (a type guard, a zod parse, a generic).',
+        },
+      ],
     },
+  },
+  {
+    // the extension's scripts, and the pages' code run by the end-to-end tests: the WebExtensions API (`chrome`)
+    files: ['apps/extension/src/**/*.js', 'tests/e2e/**/*.mjs'],
+    languageOptions: { globals: globals.webextensions },
+  },
+  {
+    // the rules of hooks, and every value an effect reads in its dependencies (a value left out on purpose: read it
+    // through useEffectEvent)
+    files: ['apps/web/**/*.{ts,tsx}'],
+    plugins: { 'react-hooks': reactHooks },
+    rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'error' },
   },
 );

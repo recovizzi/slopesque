@@ -2,7 +2,7 @@
 // when it is wide enough; the winner highlighted after a draw. During a draw the needle spins fast, slows down and
 // stops on the drawn angle, from where the last draw left it: the same motion for everyone (the start is the server's
 // time, whatever this device's clock). The motion is drawn outside React, on the needle's transform, each frame.
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react';
 import { cls } from '../../design';
 import { C, f, itemColor, needleAt, needleTip, NEEDLE, R, sectors, type Spin, type WheelItem } from './model';
 
@@ -27,7 +27,9 @@ export function Wheel({ items, winner, spin, skew }: WheelProps) {
   // a draw is known by its start, angle and origin: the room's state sent again (a new object of the same draw) doesn't
   // start the motion again
   const draw = spin && `${spin.at}|${spin.angle}|${spin.from}`;
+  const drawn = useEffectEvent(() => ({ spin, skew })); // as they are when the draw starts
   useEffect(() => {
+    const { spin, skew } = drawn();
     if (!spin) return;
     let frame = 0;
     const step = () => {

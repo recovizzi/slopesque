@@ -6,10 +6,6 @@
 export const HTML = {
 };
 
-/** Source files over 300 lines without a `size-exception:` comment in their first lines. */
-export const SIZE = {
-};
-
 /** Colour literals in .ts/.tsx: [how many the file may keep, why]. Canvas colours live in fx/palette.ts. */
 export const COLOURS_TS = {
   'fx/palette.ts': [Infinity, 'the effects draw on a canvas, which cannot read a CSS custom property: their colours are named here'],

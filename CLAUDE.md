@@ -10,13 +10,13 @@ concept, les règles des jeux). La maquette de référence (comportements, captu
 | Dossier | Contenu |
 |---|---|
 | `apps/server` | NestJS 12 (ESM, TypeScript 6). `src/rooms` = le noyau des salons (`room-registry.ts` : salons en mémoire, présence, événements ; `room-hub.service.ts` : rejoindre, état, changer d'activité, hôte, crédit ; `activity.ts` : le contrat d'activité, jeton `ACTIVITIES` ; votes), `src/activities/<activité>` = un module Nest par activité avec sa passerelle (Demi-disque, Sondage, Roulette, Low Tide, effets, palmarès, `cards/` : table commune + un module par jeu), `src/realtime` (connexion, `IntentRunner` commun aux passerelles), `src/chat` (messages, images, stickers, emoji, photos), `src/media` (images par usage, `/media/:id`), `src/external` (GIF, aperçus de lien, `safeFetch`), `src/accounts`, `src/admin.ts` (console), `src/db/schema.ts` (Drizzle, migrations dans `drizzle/`). Tests : `test/*.test.ts` lancent le vrai serveur (`dist/`) |
-| `apps/web` | React + Vite, construit dans l'extension (couches et règles : `ARCHITECTURE.md`). `src/app/` (coque `App.tsx`, `store.ts` Zustand, `net.ts` Socket.IO, `styles.ts` = la liste ordonnée de toutes les feuilles de style), `src/design/` (la bibliothèque de composants — `Button`, `Field`, `Modal`, `Tabs`, `Icon`, `RichText`… — sur les jetons de `tokens.css` ; `pnpm dev` puis `?kit` les montre en clair et en sombre), `src/features/<fonctionnalité>/` (chat, poll, wheel, disk, cards + tarot/holdem/coinche, rooms, account, palmares, credit, vote, activity-picker, web : composants, styles, logique), `src/lib/*` (fonctions sans DOM : liens, texte en segments `rich-text.ts`, commandes, appareil, caches), `src/fx/` (effets canvas). `pnpm --filter @slopesque/web lint` vérifie aussi : pas de HTML texte, fichiers ≤ 300 lignes, pas de couleur en dur (`scripts/check-source.mjs` ; une vraie exception, justifiée, dans `scripts/source-allowlist.mjs` — vide aujourd'hui) |
+| `apps/web` | React + Vite, construit dans l'extension (couches et règles : `ARCHITECTURE.md`). `src/app/` (coque `App.tsx`, `store.ts` Zustand, `net.ts` Socket.IO, `styles.ts` = la liste ordonnée de toutes les feuilles de style), `src/design/` (la bibliothèque de composants — `Button`, `Field`, `Modal`, `Tabs`, `Icon`, `RichText`… — sur les jetons de `tokens.css` ; `pnpm dev` puis `?kit` les montre en clair et en sombre), `src/features/<fonctionnalité>/` (chat, poll, wheel, disk, cards + tarot/holdem/coinche, rooms, account, palmares, credit, vote, activity-picker, web : composants, styles, logique), `src/lib/*` (fonctions sans DOM : liens, texte en segments `rich-text.ts`, commandes, appareil, caches), `src/fx/` (effets canvas). `pnpm --filter @slopesque/web lint` vérifie aussi : pas de HTML texte, pas de couleur en dur, les contrôles de `design/` (`scripts/check-source.mjs` ; une vraie exception, justifiée, dans `scripts/source-allowlist.mjs` — vide aujourd'hui) |
 | `apps/extension` | MV3 : `src/panel-core.js` (panneau), `panel.js` (icône, raccourci), `panel-auto.js` (« toutes les pages »), `background.js`, `tools/build.mjs`. `public-key.txt` fixe l'identifiant Chrome (la clé privée : `slopesque-crx.pem`, non versionnée) |
 | `packages/shared` | constantes, schéma de l'environnement, protocole (zod + types) |
 | `packages/engines` | règles pures testées : code, clés, couleurs, liens, votes, crédit, Demi-disque, Sondage, Roulette, Trou du cul, places à table, Tarot, Texas Hold'em et Coinche (vues par place, robots par niveau ; `pnpm tarot:duel`, `pnpm holdem:duel`, `pnpm coinche:duel` les mesurent) |
 | `tests/e2e` | Playwright : deux joueurs avec la vraie extension contre le serveur (`E2E_STACK=1` : contre la pile de production locale) |
 | `infra` | `docker-compose.yml` (dev, 127.0.0.1 : Postgres 23432, Redis 23379, RustFS 23900), `docker-compose.prod.yml` (un seul port public) |
-| `tools` | `dev.mjs`, `doctor.mjs`, `stack.mjs`, `deploy.mjs`, `scan-secrets.mjs` |
+| `tools` | `dev.mjs`, `doctor.mjs`, `stack.mjs`, `deploy.mjs`, `scan-secrets.mjs`, `check-size.mjs` (≤ 300 lignes par fichier, lancé par le `lint` de chaque paquet) |
 
 ## Commandes
 
@@ -50,6 +50,10 @@ pnpm deploy:prod         # déploiement (--check, --init la 1re fois, --dry-run 
    joueur rendu par React (`RichText`), jamais de HTML texte. Une feuille de style vit à côté de sa fonctionnalité et
    s'ajoute à la liste de `app/styles.ts` (pas d'`import` CSS dans un composant) ; couleurs : un jeton, ou une propriété
    nommée en tête de la feuille de la fonctionnalité.
+10. **Garde-fous** (le `lint` de chaque paquet, sur tout son dossier : sources, tests, scripts) : ESLint
+   (`eslint.config.js` : pas d'`any`, pas de `as unknown as`, règles des hooks React et dépendances des effets
+   complètes — une valeur laissée hors des dépendances exprès se lit par `useEffectEvent`) ; 300 lignes au plus par
+   fichier (`tools/check-size.mjs`, sinon un commentaire `size-exception: <pourquoi>` en tête).
 
 ## Méthode de travail personnelle
 
