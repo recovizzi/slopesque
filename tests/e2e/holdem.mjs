@@ -2,7 +2,9 @@
 // at a human pace. My two cards only, the button and the blinds, the betting bar (its sizes say the amounts), the
 // board turned over, the showdown, the rules with the hands drawn, the host ends the game: places and points.
 // Run after run.mjs (`pnpm e2e`), on the same port.
-process.env.ROBOT_DELAY_MS ??= '500';
+// The robots at the real pace (the default 900 ms): the server's pauses then last as long as the table's animations
+// (× ROBOT_DELAY_MS / 900); faster, the table falls behind and goes on to the next hand without showing who took the pot.
+process.env.ROBOT_DELAY_MS ??= '900';
 const { admin, check, failures, player, shot, startServer, stopServer, until } = await import('./lib.mjs');
 
 await startServer();
@@ -52,38 +54,45 @@ await frame.evaluate(() => {
 check(await frame.locator('[data-deck]').count() === 1, 'the deck on the felt');
 check(await until(async () => (await frame.locator('.hd-bet-spot .hd-chips').count()) >= 1, 8000), 'the blinds in chips under their players');
 
-// my turns: I click my chips (they go to my bet), clear them, then call (or check); until a flop is turned over
-let sawFlop = false, sawBar = false;
-for (let k = 0; k < 30 && !sawFlop; k++) {
-  if (await frame.locator('.hd-board .pcard').count() >= 3) { sawFlop = true; break; }
-  if (await frame.locator('.hd-actions.is-mine').count()) {
-    if (!sawBar && await frame.locator('[data-action="holdem-chip"]:not([disabled])').count() >= 2) {
-      const chips = frame.locator('[data-action="holdem-chip"]:not([disabled])');
-      for (let n = 0; n < 4; n++) await chips.nth(1).click();   // four red chips (25): 100 more
-      const label = await frame.locator('[data-action="holdem-bet"]').textContent();
-      check(/^(Relancer à|Miser|Tapis|Suivre) [\d\s ]+$/.test(label?.trim() ?? ''), `my clicked chips make a bet, its button says the amount (« ${label?.trim()} »)`);
-      check(await frame.locator('.hd-bet-spot.mine .hd-chips.is-pending').count() === 1, 'the clicked chips wait on the felt under me');
-      await shot(page, '31-holdem-my-turn');
-      await frame.locator('[data-action="holdem-clear"]').click();
-      sawBar = true;
-    }
-    const call = frame.locator('[data-action="holdem-call"], [data-action="holdem-check"]').first();
-    await call.click();
-  }
-  await page.waitForTimeout(500);
+// my move on my turn: check, or call a small bet (a tenth of my bank at most), else fold — I never risk all my chips:
+// a player out of chips would end the game (no seat left to a player), and the host ends it below
+const num = t => Number((t ?? '').replace(/\D/g, '')) || 0;
+async function myMove() {
+  const bar = frame.locator('.hd-actions.is-mine');
+  if (!(await bar.count())) return;
+  const check = bar.locator('[data-action="holdem-check"]'), call = bar.locator('[data-action="holdem-call"]');
+  if (await check.count()) { await check.click({ timeout: 1500 }); return; }
+  const owe = num(await call.textContent({ timeout: 1500 })), bank = num(await frame.locator('.hd-me .hd-stack').textContent({ timeout: 1500 }));
+  await (owe * 10 <= bank ? call : bar.locator('[data-action="holdem-fold"]')).click({ timeout: 1500 });
 }
+// I keep playing while waiting for something to happen at the table
+const playing = (cond, ms = 60000) => until(async () => {
+  if (await cond()) return true;
+  await myMove().catch(() => {});
+  return false;
+}, ms);
+
+// my turn: I click my chips (they go to my bet), the button says the amount; then I clear them
+const chips = frame.locator('[data-action="holdem-chip"]:not([disabled])'), bet = frame.locator('[data-action="holdem-bet"]');
+const sawBar = await playing(async () => (await frame.locator('.hd-actions.is-mine').count()) > 0 && (await chips.count()) >= 2);
 check(sawBar, 'my chips in piles, clickable on my turn');
+if (sawBar) {
+  const red = frame.locator('[data-action="holdem-chip"][data-v="25"]:not([disabled])');
+  const chip = async () => ((await red.count()) ? red : chips).first().click();
+  for (let n = 0; n < 4; n++) await chip();   // four red chips (25): 100 more
+  // a robot raised before: under what calling or the minimum raise asks (« Relance minimum : 140 »), more chips
+  for (let n = 0; n < 200 && await bet.isDisabled(); n++) await chip();
+  const label = (await bet.textContent())?.trim() ?? '';
+  check(/^(Relancer à|Miser|Tapis|Suivre) [\d\s ]+$/.test(label), `my clicked chips make a bet, its button says the amount (« ${label} »)`);
+  check(await frame.locator('.hd-bet-spot.mine .hd-chips.is-pending').count() === 1, 'the clicked chips wait on the felt under me');
+  await shot(page, '31-holdem-my-turn');
+  await frame.locator('[data-action="holdem-clear"]').click();
+}
+const sawFlop = await playing(async () => (await frame.locator('.hd-board .pcard').count()) >= 3);
+check(sawFlop, 'the flop turned over');
 check(await frame.evaluate(() => globalThis.__fly) > 0, `pieces fly on the table (${await frame.evaluate(() => globalThis.__fly)})`);
-check(sawFlop || await frame.locator('.hd-awards').count() > 0, 'the flop turned over (or the hand won before)');
 if (sawFlop) { await page.waitForTimeout(1200); await shot(page, '32-holdem-flop'); }
 
-// I keep playing (check or call) while waiting for something to happen at the table
-const playing = cond => until(async () => {
-  if (await cond()) return true;
-  const mine = frame.locator('.hd-actions.is-mine [data-action="holdem-check"], .hd-actions.is-mine [data-action="holdem-call"]');
-  if (await mine.count()) await mine.first().click({ timeout: 1500 }).catch(() => {});
-  return false;
-}, 60000);
 // the showdown or a hand won: the pots and who took them
 check(await playing(async () => (await frame.locator('.announce-box.hd-win').count()) > 0), 'the hand\'s end in the foreground: the winner, his cards + the board, the hand\'s name');
 await shot(page, '33a-holdem-winning-hand');
