@@ -21,22 +21,61 @@ l'affiche. Le protocole ne bouge qu'avec `packages/shared`, des deux côtés à 
 
 ```
 rooms/        le noyau des salons : il ne nomme aucune activité ni aucun jeu
-  room-registry.ts   salons en mémoire, présence (grâce de 15 s), événements numérotés, emit, say, saveRules
-  room-hub.service.ts rejoindre / quitter, état complet, choisir l'activité, hôte, crédit, avis de la console
+  room-registry.ts   salons en mémoire, joueurs connectés, règles (saveRules, setLive), émission (passée à RoomEvents)
+  room-events.ts     événements numérotés : à tout le salon (emit) ou à chacun ce qu'il peut voir (emitEach)
+  room-rules.ts      ce que disent les règles d'un salon : activité, session, réservé à l'hôte (fonctions, sans I/O)
+  room-members.service.ts les membres (lignes en base, vue, couleur au premier passage, « Participer »)
+  room-voice.service.ts les lignes du salon dans le chat (say : générale, ou de la session en cours)
+  scores.service.ts  les classements (points d'un jeu, « Réinitialiser la partie »)
+  votes.service.ts   les votes (chaque sorte dit ce qui arrive quand il passe : votes.on, en onModuleInit ; les votes
+                     laissés ouverts par un redémarrage annulés au démarrage)
   activity.ts        le contrat Activity et son décorateur @RoomActivity()
   activities.service.ts les activités, trouvées par la découverte de Nest (ordre : celui du protocole)
-  activity-switch.service.ts changer d'activité (annuler, préparer, nouvelle session), aussi pour une activité
-  votes.service.ts   les votes (chaque sorte de vote dit ce qui arrive quand il passe : votes.on, en onModuleInit)
+  activity-switch.service.ts choisir l'activité (/activity : l'hôte tout de suite, sinon un vote) et en changer
+                     (annuler, préparer, nouvelle session), aussi pour une activité
   room-rt.ts         RoomRt et ses emplacements typés (RoomSlots)
+  — le moyeu (HubModule) —
+  room-hub.service.ts n'aiguille que l'entrée dans un salon : trouvé par sa clé, chargé, rejoint, son état complet
+  room-loader.service.ts charger un salon (une seule fois pour les joueurs qui arrivent ensemble ; partie perdue)
+  presence.service.ts rejoindre, partir, grâce de 15 s, profil changé
+  room-host.service.ts l'hôte : le premier joueur, donné, pris avec /hote, vote d'hôte
+  social-credit.service.ts /credit-social (sa ligne écrite par ChatService.sendCredit)
+  room-state.service.ts l'état complet (RoomState) d'un joueur
+  admin-notices.service.ts les avis de la console (LISTEN : salon supprimé, code remplacé, message retiré, resync)
+  rooms.gateway.ts   les intentions des salons, chacune droit à son service
 activities/   une activité = un module : <nom>.service.ts (l'Activity) + <nom>.gateway.ts (ses intentions)
   chat/ disk/ poll/ wheel/ web/      les activités (chat/ : le salon sans autre activité, son seul nom)
   effects/ palmares/                 des modules, pas des activités : personne ne les choisit, aucune manche à annuler
   cards/      la table commune (places, robots, rythme, exclusion, habillage des atouts) + tdc/ tarot/ holdem/ coinche/
-chat/         messages, images, stickers, emoji, photo, aperçus de liens
+chat/         messages.module.ts (ChatService : les messages en base, sous le noyau) ; chat.module.ts (le chat joué :
+              intentions, images, stickers, emoji, photo, aperçus de liens)
 realtime/     connexion (handshake, hello), IntentRunner (validation zod, accusé { ok, value | error }, débit),
-              SocketServer (le serveur Socket.IO, injecté), SERVER_PACKAGE (la version, lue une fois au démarrage)
-accounts/ media/ external/ db/ config/ cache/ storage/ health/
+              SocketServer (le serveur Socket.IO, injecté ; fin des connexions d'un compte), SERVER_PACKAGE (la
+              version, lue une fois au démarrage)
+accounts/ media/ cache/ storage/ health/   un module par domaine (service, contrôleur HTTP, exports explicites)
+external/ db/ config/   GIF et aperçus (dans ChatModule), Postgres et configuration (modules globaux)
+console.module.ts   ce qu'utilise la console d'admin (admin.ts) : comptes, lignes des salons, messages, images…
 ```
+
+**Les modules** (un par domaine, `exports` explicites, aucun `forwardRef`, aucun cycle) :
+
+```
+AppModule      Config, Db (globaux), Health, Accounts, Media, Socket, Realtime, Hub, Activities
+               + ConnectionGateway, AccountsGateway (ils touchent aux salons joués)
+HubModule      RoomStore, Messages, Socket, Realtime, Chat
+ChatModule     Messages, Media, Accounts, Cache, Realtime
+RealtimeModule Cache, Rooms (réexporté : le module d'une passerelle n'importe que lui)
+RoomsModule    Messages, Media, Discovery, Socket
+MessagesModule Media            MediaModule  Storage, Cache       AccountsModule  Cache
+RoomStoreModule, CacheModule, StorageModule, SocketModule : aucun
+ConsoleModule  Config, Db, Cache, Storage, Media, Accounts, Messages, RoomStore (la console ne joue aucun salon)
+```
+
+Le noyau (`RoomsModule`) ne dépend ni du chat joué ni d'une activité ; `RoomRegistry` ne dépend plus de
+`ChatService` ni de `MediaService` : les membres, les lignes et les points sont leurs services, et l'émission est
+`RoomEvents`, sous eux tous. Les jeux de cartes passent encore par les raccourcis du registre (`say`, `nameOf`,
+`emitMember`, `setPlaying`, `addScore`) en attendant d'injecter ces services ; `core.module.ts` n'est plus que le
+`MediaModule` pour leurs modules — tous deux s'en vont ensuite.
 
 **Le contrat d'activité** (`rooms/activity.ts`) : `label` (son nom et son format, pour le chat : « Tarot à 5 »),
 `ready` (ce format peut-il être choisi), `session` (deux choix de l'activité dont la session diffère sont un changement
@@ -75,11 +114,16 @@ dans `activityChoice` / `READY_ACTIVITIES`) ; une ligne d'import dans `activitie
 Ni le noyau (`rooms/`, `realtime/`), ni la table commune, ni `CardsActivity` ne changent. Son interface :
 « Ajouter un jeu de cartes (interface) » plus bas.
 
-Dépendances : les activités dépendent du noyau (`RoomRegistry`, `Votes`, `ActivitySwitch`), jamais du `RoomHub` ; le
+Dépendances : les activités dépendent du noyau (`RoomRegistry`, `RoomMembers`, `RoomVoice`, `Scores`, `Votes`,
+`ActivitySwitch`), jamais du moyeu (`HubModule`) ; le
 noyau ne connaît les activités que par la découverte, sans importer leurs classes (pas de cycle). Une activité qui
 lance une manche depuis une autre activité (« Distribuer » depuis le chat) passe par `ActivitySwitch.enter()`. Le
 serveur Socket.IO s'obtient par `SocketServer` (posé une fois par `ConnectionGateway.afterInit` ; une erreur claire
 avant).
+
+**Tests du serveur** : `test/*.test.ts` lancent le vrai serveur (`dist/`) contre Postgres ; `test/core/*.test.ts`
+montent les fournisseurs du noyau avec `@nestjs/testing`, la base et Socket.IO simulés (registre et émission,
+`IntentRunner`, découverte des activités, présence et grâce en temps simulé, hôte, crédit, chargement d'un salon).
 
 ## Interface (`apps/web/src`)
 
