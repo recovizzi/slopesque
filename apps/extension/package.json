@@ -7,14 +7,18 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "lint": "web-ext lint --self-hosted --source-dir dist/extension-firefox",
-    "typecheck": "true",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.tools.json",
     "test": "true"
   },
   "devDependencies": {
     "@slopesque/web": "workspace:*",
+    "@types/chrome": "^0.3.8",
+    "@types/node": "^26.6.11",
     "crx3": "^2.0.0",
     "esbuild": "^0.28.2",
     "fflate": "^0.8.3",
+    "playwright": "1.49.1",
+    "typescript": "~6.0.3",
     "web-ext": "^10.8.0"
   }
 }

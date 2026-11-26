@@ -1,3 +1,4 @@
+// @ts-check
 // Builds the extension:
 //   dist/extension/                    MV3 extension (Chrome, Edge, Brave)
 //   dist/extension-firefox/            the same with Firefox's background key (Chromium rejects `background.scripts`)
@@ -61,8 +62,9 @@ fs.cpSync(ext, ff, { recursive: true });
 fs.writeFileSync(path.join(ff, 'manifest.json'), JSON.stringify({ ...manifest, background: { scripts: ['background.js'] } }, null, 2));
 
 // zipped in JS: no `zip` binary needed (missing on stock Ubuntu/WSL and Windows)
+/** @type {Record<string, Uint8Array>} */
 const files = {};
-for (const f of fs.readdirSync(ext, { recursive: true })) {
+for (const f of fs.readdirSync(ext, { recursive: true, encoding: 'utf8' })) {
   const p = path.join(ext, f);
   if (fs.statSync(p).isFile()) files[f.split(path.sep).join('/')] = fs.readFileSync(p);
 }

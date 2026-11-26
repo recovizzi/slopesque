@@ -1,3 +1,4 @@
+// @ts-check
 // Injected by background.js in every page loaded while « Rester ouvert sur toutes les pages » is on: the panel opens
 // where it was open, and opens or closes everywhere at once (slp-open). Injected again on each load: done once per page.
 import { panel } from './panel-core.js';

@@ -1,0 +1,18 @@
+{
+  // The panel and background sources (bundled by esbuild, no TypeScript build): `// @ts-check` + JSDoc, checked here.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["chrome"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    // esbuild reads this file: alwaysStrict (implied by strict) would add a "use strict" to the published bundles
+    "alwaysStrict": false,
+    "declaration": false,
+    "sourceMap": false
+  },
+  "include": ["src"]
+}

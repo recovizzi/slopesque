@@ -1,3 +1,4 @@
+// @ts-check
 // Renders icons/logo.svg (and icons/logo-dev.svg: the development extension's) to the PNG sizes the manifest needs
 // (icons/*.png, icons/dev/*.png). PW_CHROMIUM=/path/to/chrome overrides
 // Playwright's bundled Chromium.

@@ -1,0 +1,13 @@
+{
+  // The Node ESM build tools (tools/*.mjs).
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "declaration": false,
+    "sourceMap": false
+  },
+  "include": ["tools"]
+}

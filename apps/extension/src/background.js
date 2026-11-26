@@ -1,8 +1,10 @@
+// @ts-check
 // The toolbar icon and the shortcut (openspec: panel-persistence) open the game as a floating panel in the current tab
 // (panel.js); where extensions can't run (chrome:// pages, the stores…), the classic popup instead. With « Rester
 // ouvert sur toutes les pages » (slp-persist, and the permission to every site), every page loaded gets panel-auto.js.
 const SITES = ['https://*/*', 'http://*/*'];
 
+/** @param {chrome.tabs.Tab | undefined} tab */
 async function toggle(tab) {
   if (!tab?.id) return;
   try {
@@ -27,6 +29,7 @@ async function persistent() {
   return on && await chrome.permissions.contains({ origins: SITES });
 }
 
+/** @param {number} tabId */
 async function inject(tabId) {
   try { await chrome.scripting.executeScript({ target: { tabId }, files: ['panel-auto.js'] }); } catch { /* a page extensions can't touch */ }
 }
