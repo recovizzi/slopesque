@@ -5,6 +5,7 @@ import type { GifRef } from '@slopesque/shared';
 import type { MediaRow } from '../media/media.service.js';
 import { PreviewService } from '../external/preview.service.js';
 import { UserError } from '../errors.js';
+import { RoomEvents } from '../rooms/room-events.js';
 import { RoomRegistry } from '../rooms/room-registry.js';
 import type { RoomRt } from '../rooms/room-rt.js';
 import { ChatService } from './chat.service.js';
@@ -14,13 +15,14 @@ export class ChatRoom {
   constructor(
     private readonly chat: ChatService,
     private readonly rooms: RoomRegistry,
+    private readonly events: RoomEvents,
     private readonly previews: PreviewService,
   ) {}
 
   /** A player's message (and the message it answers). */
   async post(rt: RoomRt, from: string, text: string, replyTo: number | null = null) {
     const message = await this.chat.send(rt.room.id, from, text, replyTo, 'text', null);
-    this.rooms.emit(rt, { type: 'message', message });
+    this.events.emit(rt, { type: 'message', message });
     this.preview(rt, message.id, text);
     return message;
   }
@@ -35,13 +37,13 @@ export class ChatRoom {
     text = '',
   ) {
     const message = await this.chat.sendMedia(rt.room.id, from, kind, pic, replyTo, text);
-    this.rooms.emit(rt, { type: 'message', message });
+    this.events.emit(rt, { type: 'message', message });
     this.preview(rt, message.id, text);
   }
 
   async sendGif(rt: RoomRt, from: string, gif: GifRef, replyTo: number | null = null, text = '') {
     const message = await this.chat.sendGif(rt.room.id, from, gif, replyTo, text);
-    this.rooms.emit(rt, { type: 'message', message });
+    this.events.emit(rt, { type: 'message', message });
     this.preview(rt, message.id, text);
   }
 
@@ -49,7 +51,7 @@ export class ChatRoom {
   async react(rt: RoomRt, me: string, id: number, emoji: string) {
     const r = await this.chat.react(rt.room.id, id, me, emoji);
     if (!r) throw new UserError("Ce message n'existe plus.");
-    this.rooms.emit(rt, { type: 'reactions', id, reactions: r });
+    this.events.emit(rt, { type: 'reactions', id, reactions: r });
   }
 
   /** The first link's preview of a player's text, when its site gives one (it arrives after the message). */
@@ -58,7 +60,7 @@ export class ChatRoom {
     void this.previews.forText(text).then(async p => {
       if (!p) return;
       const updated = await this.chat.setPreview(id, p);
-      if (updated && this.rooms.isLive(rt)) this.rooms.emit(rt, { type: 'message-updated', message: updated });
+      if (updated && this.rooms.isLive(rt)) this.events.emit(rt, { type: 'message-updated', message: updated });
     });
   }
 }

@@ -6,6 +6,7 @@ import { Injectable, type OnModuleDestroy, type OnModuleInit } from '@nestjs/com
 import { castVote, closeVote, startVote, type Vote, type VoteKind } from '@slopesque/engines';
 import { ChatService } from '../chat/chat.service.js';
 import { UserError } from '../errors.js';
+import { RoomEvents } from './room-events.js';
 import { RoomRegistry } from './room-registry.js';
 import type { RoomRt } from './room-rt.js';
 
@@ -18,6 +19,7 @@ export class Votes implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly chat: ChatService,
     private readonly rooms: RoomRegistry,
+    private readonly events: RoomEvents,
   ) {}
 
   async onModuleInit() {
@@ -38,12 +40,12 @@ export class Votes implements OnModuleInit, OnModuleDestroy {
       v: vote,
       timer: setTimeout(() => void this.finish(rt), Math.max(0, vote.ends - Date.now())),
     };
-    this.rooms.emit(rt, { type: 'message', message: row.message });
+    this.events.emit(rt, { type: 'message', message: row.message });
     if (vote.yes.length === vote.voters.length) await this.finish(rt); // alone: decided at once
   }
 
   private async save(rt: RoomRt, v: Vote) {
-    this.rooms.emit(rt, { type: 'message-updated', message: await this.chat.updateVote(rt.vote!.id, v) });
+    this.events.emit(rt, { type: 'message-updated', message: await this.chat.updateVote(rt.vote!.id, v) });
   }
 
   async cast(rt: RoomRt, me: string, id: number, yes: boolean) {

@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ActivityChoice } from '@slopesque/shared';
 import { Activities } from '../../src/rooms/activities.service.js';
 import { ActivitySwitch } from '../../src/rooms/activity-switch.service.js';
+import { RoomEvents } from '../../src/rooms/room-events.js';
 import { RoomRegistry } from '../../src/rooms/room-registry.js';
 import type { RoomRt } from '../../src/rooms/room-rt.js';
 import { RoomVoice } from '../../src/rooms/room-voice.service.js';
@@ -33,14 +34,12 @@ async function setup(over: { ready?: boolean } = {}) {
     same: (a: ActivityChoice, b: ActivityChoice) => a.activity === b.activity,
   };
   const registry = {
-    activity: (rt: RoomRt) => (rt.room.rules.activity as ActivityChoice | undefined) ?? { activity: 'chat' },
-    scope: () => 'wheel#1',
-    emit: vi.fn(() => void order.push('event')),
     saveRules: vi.fn(async (rt: RoomRt, key: string, value: unknown) => {
       rt.room = { ...rt.room, rules: { ...rt.room.rules, [key]: value } };
       order.push(`save:${key}`);
     }),
   };
+  const events = { emit: vi.fn(() => void order.push('event')) };
   const voice = { say: vi.fn(async (_rt: RoomRt, text: string) => void order.push(`say:${text}`)) };
   const votes = { on: vi.fn(), launch: vi.fn(async () => {}) };
   const module = await Test.createTestingModule({
@@ -48,6 +47,7 @@ async function setup(over: { ready?: boolean } = {}) {
       ActivitySwitch,
       { provide: Activities, useValue: activities },
       { provide: RoomRegistry, useValue: registry },
+      { provide: RoomEvents, useValue: events },
       { provide: RoomVoice, useValue: voice },
       { provide: Votes, useValue: votes },
     ],

@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VOTE_MS, type Vote } from '@slopesque/engines';
 import { ChatService } from '../../src/chat/chat.service.js';
+import { RoomEvents } from '../../src/rooms/room-events.js';
 import { RoomRegistry } from '../../src/rooms/room-registry.js';
 import type { RoomRt } from '../../src/rooms/room-rt.js';
 import { Votes } from '../../src/rooms/votes.service.js';
@@ -22,11 +23,16 @@ async function setup(connected: string[]) {
   const emitted: { type: string }[] = [];
   const rooms = {
     connected: () => connected,
-    emit: vi.fn((_rt: RoomRt, e: { type: string }) => emitted.push(e)),
     all: () => [] as RoomRt[],
   };
+  const events = { emit: vi.fn((_rt: RoomRt, e: { type: string }) => emitted.push(e)) };
   const module = await Test.createTestingModule({
-    providers: [Votes, { provide: ChatService, useValue: chat }, { provide: RoomRegistry, useValue: rooms }],
+    providers: [
+      Votes,
+      { provide: ChatService, useValue: chat },
+      { provide: RoomRegistry, useValue: rooms },
+      { provide: RoomEvents, useValue: events },
+    ],
   }).compile();
   const votes = module.get(Votes),
     outcome = vi.fn(async (_rt: RoomRt, _v: Vote) => {

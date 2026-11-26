@@ -8,7 +8,7 @@ import { DB, type Db } from '../db/db.module.js';
 import { customEmoji, media, stickers } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
 import { UserError } from '../errors.js';
-import { RoomRegistry } from '../rooms/room-registry.js';
+import { RoomEvents } from '../rooms/room-events.js';
 import { RoomMembers } from '../rooms/room-members.service.js';
 import { RoomVoice } from '../rooms/room-voice.service.js';
 import type { RoomRt } from '../rooms/room-rt.js';
@@ -19,7 +19,7 @@ export class RoomLibrary {
   constructor(
     @Inject(DB) private readonly db: Db,
     private readonly media: MediaService,
-    private readonly rooms: RoomRegistry,
+    private readonly events: RoomEvents,
     private readonly chat: ChatRoom,
     private readonly members: RoomMembers,
     private readonly voice: RoomVoice,
@@ -71,7 +71,7 @@ export class RoomLibrary {
       await this.media.sweep(extra.map(x => x.mediaId));
     }
     const lib = await this.stickers(rt);
-    this.rooms.emit(rt, { type: 'stickers', stickers: lib });
+    this.events.emit(rt, { type: 'stickers', stickers: lib });
     if (send) await this.chat.sendPicture(rt, me, 'sticker', pic);
     return lib.find(x => x.src === this.media.url(pic.id)) ?? lib[0]!;
   }
@@ -83,7 +83,7 @@ export class RoomLibrary {
       .where(and(eq(stickers.id, id), eq(stickers.roomId, rt.room.id)));
     if (!s) throw new UserError("Ce sticker n'existe plus.");
     await this.db.update(stickers).set({ usedAt: new Date() }).where(eq(stickers.id, id));
-    this.rooms.emit(rt, { type: 'stickers', stickers: await this.stickers(rt) });
+    this.events.emit(rt, { type: 'stickers', stickers: await this.stickers(rt) });
     await this.chat.sendPicture(rt, me, 'sticker', (await this.media.get(s.mediaId))!, replyTo, text);
   }
 
@@ -94,7 +94,7 @@ export class RoomLibrary {
       .where(and(eq(stickers.id, id), eq(stickers.roomId, rt.room.id)))
       .returning();
     if (s) await this.media.sweep([s.mediaId]);
-    this.rooms.emit(rt, { type: 'stickers', stickers: await this.stickers(rt) });
+    this.events.emit(rt, { type: 'stickers', stickers: await this.stickers(rt) });
   }
 
   // ---------------------------------------------------------------- custom emoji
@@ -114,7 +114,7 @@ export class RoomLibrary {
       .onConflictDoNothing()
       .returning();
     if (!row) throw new UserError(`:${name}: existe déjà dans le salon.`);
-    this.rooms.emit(rt, { type: 'emoji', emoji: await this.emoji(rt) });
+    this.events.emit(rt, { type: 'emoji', emoji: await this.emoji(rt) });
     await this.voice.say(rt, `${me.name} a ajouté l'emoji :${name}: pour tout le salon.`, true);
   }
 

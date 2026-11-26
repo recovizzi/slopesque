@@ -9,8 +9,10 @@ import type { ActivityChoice } from '@slopesque/shared';
 import type { Account } from '../accounts/accounts.service.js';
 import { UserError } from '../errors.js';
 import { Activities } from './activities.service.js';
+import { RoomEvents } from './room-events.js';
 import { RoomRegistry } from './room-registry.js';
 import type { RoomRt } from './room-rt.js';
+import { activityOf, scopeOf } from './room-rules.js';
 import { RoomVoice } from './room-voice.service.js';
 import { Votes } from './votes.service.js';
 
@@ -18,6 +20,7 @@ import { Votes } from './votes.service.js';
 export class ActivitySwitch implements OnModuleInit {
   constructor(
     private readonly rooms: RoomRegistry,
+    private readonly events: RoomEvents,
     private readonly activities: Activities,
     private readonly voice: RoomVoice,
     private readonly votes: Votes,
@@ -45,14 +48,14 @@ export class ActivitySwitch implements OnModuleInit {
 
   /** A round starts from another activity (« Distribuer » from the chat…): the room switches to its activity first. */
   async enter(rt: RoomRt, choice: ActivityChoice) {
-    if (this.rooms.activity(rt).activity !== choice.activity) await this.to(rt, choice);
+    if (activityOf(rt).activity !== choice.activity) await this.to(rt, choice);
   }
 
   /** The activity changes: each activity cancels its round (said in the chat) or carries it on elsewhere — the one
    *  chosen keeps its own (a round that just started switches to its activity); then a new session. */
   async to(rt: RoomRt, choice: ActivityChoice) {
     const all = this.activities.all();
-    if (!this.activities.same(this.rooms.activity(rt), choice)) {
+    if (!this.activities.same(activityOf(rt), choice)) {
       const lost: string[] = [];
       for (const a of all) {
         const l = await a.cancel?.(rt, choice);
@@ -65,7 +68,7 @@ export class ActivitySwitch implements OnModuleInit {
     const scope = ((rt.room.rules.scope as number | undefined) ?? 0) + 1; // a new session
     rt.room = { ...rt.room, rules: { ...rt.room.rules, activity: choice } };
     await this.rooms.saveRules(rt, 'scope', scope); // writes both in one go
-    this.rooms.emit(rt, { type: 'activity', activity: choice, scope: this.rooms.scope(rt) });
+    this.events.emit(rt, { type: 'activity', activity: choice, scope: scopeOf(rt) });
     for (const a of all) await a.chosen?.(rt, choice);
   }
 }
