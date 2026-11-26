@@ -2,7 +2,7 @@
 // the room itself (join, profile, host, votes, credit, activity).
 import { z } from 'zod';
 import type { ChatPage, EmojiView, GifRef, MessageView, StickerView } from './chat.js';
-import type { CardsView } from './cards/table.js';
+import { CARD_GAME_KEYS, type CardsView } from './cards/table.js';
 import type { DiskView } from './disk.js';
 import type { PollView } from './poll.js';
 import type { WheelView } from './wheel.js';
@@ -72,7 +72,7 @@ export type RoomEvent =
 export const activityChoice = z.object({
   activity: z.enum(['chat', 'disk', 'poll', 'wheel', 'cards', 'lowtide']),
   mode: z.enum(['ray', 'amphi']).optional(),
-  cardGame: z.enum(['tdc', 'tarot', 'holdem', 'coinche']).optional(),
+  cardGame: z.enum(CARD_GAME_KEYS).optional(),
   tarotPlayers: z.union([z.literal(4), z.literal(5)]).optional(),
 });
 export type ActivityChoice = z.infer<typeof activityChoice>;

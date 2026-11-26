@@ -1,34 +1,57 @@
 // The common card table: seats, the games it can play, the host's settings, and the intents every card game shares
 // (deal, play, robots, seats).
 import { z } from 'zod';
-import type { CoincheView } from './coinche.js';
-import type { HoldemRules, HoldemView } from './holdem.js';
-import type { TarotDealView } from './tarot.js';
-import type { TdcRoundView } from './tdc.js';
+import { COINCHE_GAME } from './coinche.js';
+import { HOLDEM_GAME, type HoldemRules } from './holdem.js';
+import { TAROT_GAME } from './tarot.js';
+import { TDC_GAME } from './tdc.js';
+
+/** What each card game declares in its own domain file (tdc.ts, tarot.ts…): its key, its numbers of seats (robots
+ *  complete the free ones), its ranking's name (SCORE_NAMES). */
+export interface CardGameEntry { readonly key: string; readonly players: readonly number[]; readonly score: string }
+/** The card games the table plays, in this order (the first: an activity choice's default). A new game: its domain
+ *  file declares its entry and its view (CardGameViews), and one line here. */
+export const CARD_GAMES = [TDC_GAME, TAROT_GAME, HOLDEM_GAME, COINCHE_GAME] as const;
+type Entry = (typeof CARD_GAMES)[number];
+export type CardGameKey = Entry['key'];
+/** The games' keys, for the intents' schemas (the activity choice, cards:players). */
+export const CARD_GAME_KEYS = CARD_GAMES.map(g => g.key) as [CardGameKey, ...CardGameKey[]];
+const isCardGame = (k: string | undefined): k is CardGameKey => CARD_GAME_KEYS.some(g => g === k);
+
+/** How many seats each card game can have (robots complete the free ones). */
+export const CARD_PLAYERS = Object.fromEntries(CARD_GAMES.map(g => [g.key, g.players])) as
+  { [G in Entry as G['key']]: G['players'] };
+/** Each game's round as a seat sees it: every game's domain file adds its own (`declare module './table.js'`). */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export interface CardGameViews {}
 
 export interface CardSeatView { id: string; user: string | null; credit: string | null; bot: string }
-/** How many seats each card game can have (robots complete the free ones). */
-export const CARD_PLAYERS = { tdc: [3, 4, 5, 6, 7, 8], tarot: [4, 5], holdem: [2, 3, 4, 5, 6, 7, 8], coinche: [4] } as const;
-export type CardGameKey = keyof typeof CARD_PLAYERS;
-export interface CardsView {
+/** The table, whatever the game, then each game's round (null: none). */
+export interface CardsTableView {
   game: CardGameKey;
   players: number;                       // the seats of the table on the table now
-  settings: { tdc: number; tarot: number; holdem: number; coinche: number; bots?: 'facile' | 'moyen' | 'fort'; holdemRules?: HoldemRules; coincheTarget?: number; dealMode?: 'random' | 'classic' };   // dealMode: Tarot and Coinche   // the host's choice for each game, from the next deal; bots: the robots' level
+  /** The host's choice for each game (its number of seats), from the next deal; bots: the robots' level; dealMode:
+   *  Tarot and Coinche. */
+  settings: { [G in CardGameKey]: number } & { bots?: 'facile' | 'moyen' | 'fort'; holdemRules?: HoldemRules;
+    coincheTarget?: number; dealMode?: 'random' | 'classic' };
   showTricks: boolean;                   // Tarot: the won tricks can be looked at
   seats: CardSeatView[];
-  tdc: TdcRoundView | null;
-  tarot: TarotDealView | null;
-  holdem: HoldemView | null;
-  coinche: CoincheView | null;
-  next: { at: number; ready: string[] } | null;   // Coinche: the deal's count shown; the next deal when every seated player is ready (or at `at`)
+  /** Coinche: the deal's count shown; the next deal when every seated player is ready (or at `at`). */
+  next: { at: number; ready: string[] } | null;
   paid: Record<string, string | null>;   // the last round: who got each seat's points (null: a robot)
   turnSince: number;
   late: { seat: string; user: string; secs: number } | null;   // a player's turn has lasted 30 s: /kick possible
-  art: Record<string, string>;           // Tarot: the room's pictures of the trumps (« 0 » the Excuse … « 21 »), their address
+  /** Tarot: the room's pictures of the trumps (« 0 » the Excuse … « 21 »), their address. */
+  art: Record<string, string>;
 }
-export const READY_CARD_GAMES = ['tdc', 'tarot', 'holdem', 'coinche'];
-/** The card game an activity choice plays (the Trou du cul by default). */
-export const cardGameOf = (a: { cardGame?: string }): CardGameKey => (a.cardGame === 'tarot' || a.cardGame === 'holdem' || a.cardGame === 'coinche' ? a.cardGame : 'tdc');
+export type CardsView = CardsTableView & { [G in CardGameKey]: CardGameViews[G] | null };
+export const READY_CARD_GAMES: string[] = [...CARD_GAME_KEYS];
+/** The card game an activity choice plays (the first game, the Trou du cul, by default). */
+export const cardGameOf = (a: { cardGame?: string }): CardGameKey =>
+  (isCardGame(a.cardGame) ? a.cardGame : CARD_GAME_KEYS[0]);
+/** Each game's ranking's name (SCORE_NAMES). */
+export const CARD_SCORE_NAMES = Object.fromEntries(CARD_GAMES.map(g => [g.key, g.score])) as
+  Record<CardGameKey, string>;
 
 export const cardsIntents = {
   'cards:deal': z.object({}),
@@ -36,7 +59,7 @@ export const cardsIntents = {
   'cards:pass': z.object({}),
   'cards:bots': z.object({ level: z.enum(['facile', 'moyen', 'fort']) }),
   'cards:deal-mode': z.object({ mode: z.enum(['random', 'classic']) }),
-  'cards:players': z.object({ game: z.enum(['tdc', 'tarot', 'holdem', 'coinche']), players: z.number().int().min(2).max(8) }),
+  'cards:players': z.object({ game: z.enum(CARD_GAME_KEYS), players: z.number().int().min(2).max(8) }),
   'table:join': z.object({}),
   'table:leave': z.object({}),
 } as const;

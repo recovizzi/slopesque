@@ -1,10 +1,17 @@
 // The Tarot: the deal as a seat sees it, and the intents that play it.
 import type { Tarot } from '@slopesque/engines';
 import { z } from 'zod';
+import type { CardGameEntry } from './table.js';
 
 export type TarotCardView = Tarot.TCard;
 /** The Tarot's deal as a seat sees it (engines' tarotView: the others' hands as backs, the partner once revealed). */
 export type TarotDealView = ReturnType<typeof Tarot.tarotView>;
+
+/** The Tarot at the common table: its numbers of seats, its ranking's name. */
+export const TAROT_GAME = {
+  key: 'tarot', players: [4, 5], score: 'du Tarot',
+} as const satisfies CardGameEntry;
+declare module './table.js' { interface CardGameViews { tarot: TarotDealView } }
 
 export const tarotIntents = {
   'tarot:bid': z.object({ bid: z.enum(['pass', 'prise', 'garde', 'sans', 'contre']) }),
