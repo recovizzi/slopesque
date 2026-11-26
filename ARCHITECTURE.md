@@ -17,6 +17,15 @@ tests/e2e          Playwright : deux navigateurs avec la vraie extension contre 
 Une règle de jeu vit dans `packages/engines` (pure, testée) ; le serveur l'applique et diffuse ; l'interface
 l'affiche. Le protocole ne bouge qu'avec `packages/shared`, des deux côtés à la fois.
 
+**Sens des dépendances** : `packages/engines` ne dépend d'aucun paquet du dépôt ; `packages/shared` dépend de
+`packages/engines` (des types pour les vues, et quelques valeurs : `KEY_ALPHABET`, `STACKS`, `EVERY`, `TARGETS`) ; les
+applications (`apps/*`) dépendent de `packages/shared` et de `packages/engines`. Jamais dans l'autre sens.
+
+**Les moteurs, ce qu'ils partagent** (`packages/engines/src`) : `deck.ts` (`Suit`, `DealMode`, `shuffle`, `cut`,
+`SUIT_NAME`, `rankLabel` / `rankName` avec les rangs en plus de chaque jeu, `cardFromId`) pour tous les jeux de cartes ;
+`ai-levels.ts` (`Level`, `LEVELS`, `Rng`) pour les robots. Un jeu = `<jeu>.ts` (l'entrée, ce que l'espace de noms
+exporte) + `<jeu>/` (règles) ; ses robots = `<jeu>-ai.ts` (la décision) + `<jeu>-ai/` (mémoire, règles, simulation…).
+
 ## Serveur (`apps/server/src`)
 
 ```
