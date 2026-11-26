@@ -1,6 +1,5 @@
 // The panel's app. Inside the extension (or with ?preview, or in `pnpm dev`) the game; opened as a plain web page,
 // « Installer l'extension »; in `pnpm dev` with ?kit, the component library (design/kit).
-import { wireTip } from './features/chat/hover';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './app/styles';
@@ -35,7 +34,6 @@ if (import.meta.env.DEV && params.has('kit')) {
     else if (useStore.getState().conn === 'idle' && useStore.getState().device.code && !useStore.getState().fatal)
       connect();
   });
-  wireTip(); // the names behind a count, on hover (reactions, answers)
   createRoot(root).render(
     <StrictMode>
       <App />

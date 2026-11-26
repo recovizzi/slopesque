@@ -111,10 +111,3 @@ export function suggest(q: string, custom: CustomEmoji[], limit = 6): Suggestion
   for (const c of codes) if (out.length < limit && c.code.includes(q)) push({ code: c.code, emoji: c.emoji }, c.emoji);
   return out;
 }
-
-// ------------------------------------------------------------------ transition (deleted in task 4.1)
-/** @deprecated The picker opened from code, for app/App.tsx (task 3.6) and features/poll (task 3.1): the chat
- *  renders <EmojiPicker> (features/chat/emoji/EmojiPicker.tsx). */
-export { EmojiPop } from '../features/chat/emoji/emoji-pop';
-/** @deprecated For features/poll, which hands it to GifPop: the windows place themselves (not used any more). */
-export { placeFloating } from '../features/chat/floating';

@@ -1,22 +1,17 @@
 // The shell's behaviours (App.tsx): the theme, the classes on <body> that the CSS lays the panel out with, Escape,
 // the chat opened on a vote that starts outside the Chat activity.
-import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import type { RoomState } from '@slopesque/shared';
-import { EmojiPop } from '../lib/emoji';
+import { setPickerTheme } from '../features/chat/emoji/picker';
 import type { Device } from '../lib/device';
 
-/** The emoji window (one for the panel, in `host`), in the device's theme — the page's too. */
-export function useEmojiPop(host: RefObject<HTMLDivElement | null>, theme: Device['theme']) {
-  const [pop, setPop] = useState<EmojiPop | null>(null);
-  useEffect(() => {
-    if (host.current && !pop) setPop(new EmojiPop(host.current));
-  }, [host, pop]);
+/** The device's theme: the page's, and the emoji picker's (a web component, which reads its own class). */
+export function useTheme(theme: Device['theme']) {
   const dark = theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    pop?.setTheme(dark);
-  }, [theme, dark, pop]);
-  return pop;
+    setPickerTheme(dark);
+  }, [theme, dark]);
 }
 
 /** The classes on <body>: the activity (its stage), the drawers open, a room that can't be entered, the first launch. */

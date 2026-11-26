@@ -1,27 +1,24 @@
 // A choice's picture in « Choix définis », chosen from its "+" menu or dropped on its row: an image file (sent,
 // converted for the poll), a GIF (a link to its provider, as in the chat: the GIF window with the recent ones and
 // favourites shared with the chat), a sticker of the room; or an emoji, written in the choice's text at the caret.
-import { useRef, type Dispatch, type SetStateAction } from 'react';
+// The GIF and emoji windows are the chat's (<GifPicker>, <EmojiPicker>), rendered by PollCompose while `gif` / `emoji`
+// say which choice they are for.
+import { useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import type { StickerView } from '@slopesque/shared';
-import { ServerGifs, upload } from '../../app/net';
+import { upload } from '../../app/net';
 import { useStore } from '../../app/store';
-import type { EmojiPop } from '../../lib/emoji';
-import { GifPop } from '../chat/gif';
-import { pushRecentGif } from '../chat/gifs/model';
+import { pushRecentGif, type Gif } from '../chat/gifs/model';
 import type { MediaTarget } from './ChoiceRow';
 import { atRow, insertAt, setChoice, setPic, type Draft, type DraftPic } from './model';
 
 const MAX_TEXT = 40; // a choice's field (maxLength)
 
-export function useChoiceMedia(
-  onDraft: Dispatch<SetStateAction<Draft>>,
-  onNote: (s: string) => void,
-  pop: EmojiPop | null,
-) {
+export function useChoiceMedia(onDraft: Dispatch<SetStateAction<Draft>>, onNote: (s: string) => void) {
   const file = useRef<HTMLInputElement>(null),
     fileFor = useRef<number | null>(null);
-  const gifs = useRef<GifPop | null>(null),
-    gifHost = useRef<HTMLDivElement>(null);
+  // the windows open, with the choice (its row's key) and the "+" they are next to
+  const [gif, setGif] = useState<({ key: number } & MediaTarget) | null>(null),
+    [emoji, setEmoji] = useState<({ key: number } & MediaTarget) | null>(null);
 
   /** A choice's picture, on its row (`key`: the row, wherever it is by then). */
   const put = (key: number, pic: DraftPic) => onDraft(d => atRow(d, key, (x, i) => setPic(x, i, pic)));
@@ -43,8 +40,6 @@ export function useChoiceMedia(
       const key = fileFor.current;
       if (f && key !== null) await sendFile(key, f);
     },
-    /** Where the GIF window lives (fixed, placed next to the "+" button): the compose form's root. */
-    gifHost,
     sendFile,
     sticker: (key: number, s: StickerView) =>
       put(key, { kind: 'sticker', src: s.src, w: s.w, h: s.h, stickerId: s.id }),
@@ -52,33 +47,34 @@ export function useChoiceMedia(
       fileFor.current = key;
       file.current?.click();
     },
-    pickGif(key: number, { anchor }: MediaTarget) {
-      gifs.current ??= new GifPop(gifHost.current!, new ServerGifs());
-      gifs.current.open(anchor, g => {
-        const st = useStore.getState();
-        st.setDevice({ gifRecent: pushRecentGif(st.device.gifRecent, g) });
-        put(key, { kind: 'gif', src: g.url, w: g.w, h: g.h, gif: g });
-      });
+    /** The GIF window's choice, if open. */
+    gif,
+    pickGif: (key: number, at: MediaTarget) => setGif({ key, ...at }),
+    closeGif: () => setGif(null),
+    /** A GIF picked: the recent ones (shared with the chat), the choice's picture. */
+    chooseGif(key: number, g: Gif) {
+      const st = useStore.getState();
+      st.setDevice({ gifRecent: pushRecentGif(st.device.gifRecent, g) });
+      put(key, { kind: 'gif', src: g.url, w: g.w, h: g.h, gif: g });
     },
-    pickEmoji(key: number, { anchor, input }: MediaTarget) {
-      void pop?.open(
-        anchor,
-        emo => {
-          const r = insertAt(
-            input.value,
-            input.selectionStart ?? input.value.length,
-            input.selectionEnd ?? input.value.length,
-            emo,
-            MAX_TEXT,
-          );
-          onDraft(d => atRow(d, key, (x, i) => setChoice(x, i, r.text)));
-          requestAnimationFrame(() => {
-            input.focus();
-            input.setSelectionRange(r.caret, r.caret);
-          });
-        },
-        { keepOpen: true },
+    /** The emoji window's choice, if open (several emoji in a row). */
+    emoji,
+    pickEmoji: (key: number, at: MediaTarget) => setEmoji({ key, ...at }),
+    closeEmoji: () => setEmoji(null),
+    /** An emoji picked: written in the choice's text at the caret. */
+    insertEmoji(key: number, input: HTMLInputElement, emo: string) {
+      const r = insertAt(
+        input.value,
+        input.selectionStart ?? input.value.length,
+        input.selectionEnd ?? input.value.length,
+        emo,
+        MAX_TEXT,
       );
+      onDraft(d => atRow(d, key, (x, i) => setChoice(x, i, r.text)));
+      requestAnimationFrame(() => {
+        input.focus();
+        input.setSelectionRange(r.caret, r.caret);
+      });
     },
   };
 }

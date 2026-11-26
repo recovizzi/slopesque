@@ -6,7 +6,7 @@ import { useStore } from '../../../app/store';
 import { FileInput, IconButton, TextInput } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { EmojiPicker } from '../emoji/EmojiPicker';
-import { pickerOpening } from '../emoji/picker';
+import { pickerOpen } from '../emoji/picker';
 import { GifPicker } from '../gifs/GifPicker';
 import { pushRecentGif, type Gif } from '../gifs/model';
 import { AttachBar, ReplyBar } from './Bars';
@@ -119,7 +119,7 @@ function useEscapeChain(files: Attachments, inputRef: RefObject<HTMLInputElement
   const { picked, stickers, attach, cancelPick, setStickers, dropAttach } = files;
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || busy || pickerOpening()) return;
+      if (e.key !== 'Escape' || e.defaultPrevented || busy || pickerOpen()) return;
       if (picked) cancelPick();
       else if (stickers) setStickers(false);
       else if (attach && document.activeElement === inputRef.current) dropAttach();

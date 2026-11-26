@@ -4,7 +4,6 @@ import { useStore } from './store';
 import { FatalPage } from './pages/FatalPage';
 import { OfflinePage } from './pages/OfflinePage';
 import { Card, Note } from '../design';
-import type { EmojiPop } from '../lib/emoji';
 import type { CodeMode } from '../features/account/model';
 import { Welcome } from '../features/account/Welcome';
 import { CardsStage } from '../features/cards/CardsStage';
@@ -18,7 +17,6 @@ export interface StageProps {
   /** The code drawn at the first launch (kept only after « Continuer »). */
   welcomeCode: string;
   blocked: boolean;
-  pop: EmojiPop | null;
   /** The window to change my code, opened on a way (the first launch, a refused code). */
   onCode: (mode: CodeMode) => void;
   /** Extension → Salons. */
@@ -44,7 +42,7 @@ function Page({ welcomeCode, onCode, onRooms }: Pick<StageProps, 'welcomeCode' |
   return null;
 }
 
-export function Stage({ blocked, pop, onGameSettings, ...page }: StageProps) {
+export function Stage({ blocked, onGameSettings, ...page }: StageProps) {
   const act = useStore(s => s.room?.activity.activity ?? 'chat');
   const on = (a: string) => !blocked && act === a;
   return (
@@ -54,7 +52,7 @@ export function Stage({ blocked, pop, onGameSettings, ...page }: StageProps) {
       </div>
       <div className="chat-stage">{on('chat') && <Chat />}</div>
       {on('disk') && <DiskStage />}
-      {on('poll') && <PollStage pop={pop} />}
+      {on('poll') && <PollStage />}
       {on('wheel') && <WheelStage />}
       {on('cards') && <CardsStage />}
       {on('lowtide') && <WebStage onSettings={onGameSettings} />}

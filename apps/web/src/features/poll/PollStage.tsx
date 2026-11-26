@@ -7,14 +7,13 @@ import type { MemberView, PollAnswer as Answer, PollView } from '@slopesque/shar
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { Note, Timer, useNow } from '../../design';
-import type { EmojiPop } from '../../lib/emoji';
 import { emptyDraft, fmtLeft, publishBody } from './model';
 import { PollActions, type Role } from './PollActions';
 import { PollAnswer } from './PollAnswer';
 import { PollCompose } from './PollCompose';
 import { PollResults } from './PollResults';
 
-export function PollStage({ pop }: { pop: EmojiPop | null }) {
+export function PollStage() {
   const room = useStore(s => s.room)!,
     me = useStore(s => s.account)!.id;
   const pv = room.poll,
@@ -40,7 +39,7 @@ export function PollStage({ pop }: { pop: EmojiPop | null }) {
   if (pv.phase === 'writing')
     view =
       role === 'host' ? (
-        <PollCompose draft={draft} onDraft={setDraft} note={note} onNote={setNote} pop={pop} />
+        <PollCompose draft={draft} onDraft={setDraft} note={note} onNote={setNote} />
       ) : (
         <p className="poll-wait">Le sondage arrive…</p>
       );
