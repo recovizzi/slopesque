@@ -9,3 +9,7 @@ export const HTML = {
 /** Source files over 300 lines without a `size-exception:` comment in their first lines. */
 export const SIZE = {
 };
+
+/** <button>, <input>, <select>, <textarea> or a library class (`btn`…) written by hand outside design/: [count, why]. */
+export const CONTROLS = {
+};
