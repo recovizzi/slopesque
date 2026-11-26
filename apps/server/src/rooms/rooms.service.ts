@@ -1,6 +1,6 @@
 // Rooms: made and deleted by an admin only (console), joined by their key (openspec: game-session, admin-console).
 import { Inject, Injectable } from '@nestjs/common';
-import { desc, eq, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { newKey, normalizeKey } from '@slopesque/engines';
 import { DB, SQL, type Db } from '../db/db.module.js';
 import { rooms } from '../db/schema.js';
@@ -67,7 +67,12 @@ export class RoomsService {
     await this.sql.notify(ADMIN_CHANNEL, JSON.stringify(n));
   }
 
-  recent() {
-    return this.db.select().from(rooms).orderBy(desc(rooms.lastActivityAt)).limit(1);
+  /** The room's row as it is now (null: deleted). */
+  async byId(id: string): Promise<Room | null> {
+    return (await this.db.query.rooms.findFirst({ where: eq(rooms.id, id) })) ?? null;
+  }
+
+  async setHost(id: string, hostId: string) {
+    await this.db.update(rooms).set({ hostId }).where(eq(rooms.id, id));
   }
 }

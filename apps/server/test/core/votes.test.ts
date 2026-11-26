@@ -1,0 +1,110 @@
+// The votes launched from the chat (Votes), with @nestjs/testing: its message rewritten at each vote, decided when
+// everyone voted or after 2 minutes, the votes a restart left open cancelled — the ChatService and the registry mocked.
+import { Test } from '@nestjs/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { VOTE_MS, type Vote } from '@slopesque/engines';
+import { ChatService } from '../../src/chat/chat.service.js';
+import { RoomRegistry } from '../../src/rooms/room-registry.js';
+import type { RoomRt } from '../../src/rooms/room-rt.js';
+import { Votes } from '../../src/rooms/votes.service.js';
+import { playing } from './fixtures.js';
+
+async function setup(connected: string[]) {
+  const order: string[] = [];
+  const chat = {
+    sendVote: vi.fn(async (_room: string, _by: string, _vote: Vote) => ({ id: 7, message: { id: 7 } })),
+    updateVote: vi.fn(async (_id: number, vote: Vote) => {
+      order.push(`save:${vote.result ?? 'open'}`);
+      return { id: 7, vote };
+    }),
+    cancelOpenVotes: vi.fn(async () => {}),
+  };
+  const emitted: { type: string }[] = [];
+  const rooms = {
+    connected: () => connected,
+    emit: vi.fn((_rt: RoomRt, e: { type: string }) => emitted.push(e)),
+    all: () => [] as RoomRt[],
+  };
+  const module = await Test.createTestingModule({
+    providers: [Votes, { provide: ChatService, useValue: chat }, { provide: RoomRegistry, useValue: rooms }],
+  }).compile();
+  const votes = module.get(Votes),
+    outcome = vi.fn(async (_rt: RoomRt, _v: Vote) => {
+      order.push('outcome');
+    });
+  votes.on('host', outcome);
+  return { votes, chat, rooms, emitted, order, outcome };
+}
+
+const ask = { kind: 'host', by: 'a', target: 'a', label: 'demande' } as const;
+
+describe('Votes', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('launch: the message sent, the vote open; one at a time', async () => {
+    const { votes, chat, emitted } = await setup(['a', 'b', 'c']);
+    const rt = playing();
+    await votes.launch(rt, ask);
+    expect(chat.sendVote).toHaveBeenCalledOnce();
+    expect(rt.vote?.id).toBe(7);
+    expect(rt.vote?.v.yes).toEqual(['a']);
+    expect(emitted.map(e => e.type)).toEqual(['message']);
+    await expect(votes.launch(rt, ask)).rejects.toThrow('Un vote est déjà en cours');
+  });
+
+  it('cast: rewritten at each vote; decided at once when everyone voted, then its outcome runs', async () => {
+    const { votes, order, outcome, emitted } = await setup(['a', 'b', 'c']);
+    const rt = playing();
+    await votes.launch(rt, ask);
+    await votes.cast(rt, 'b', 7, true);
+    expect(order).toEqual(['save:open']);
+    expect(rt.vote).not.toBeNull();
+    await votes.cast(rt, 'c', 7, false);
+    expect(order).toEqual(['save:open', 'save:open', 'save:yes', 'outcome']);
+    expect(rt.vote).toBeNull();
+    expect(outcome).toHaveBeenCalledWith(rt, expect.objectContaining({ result: 'yes' }));
+    expect(emitted.map(e => e.type)).toEqual(['message', 'message-updated', 'message-updated', 'message-updated']);
+  });
+
+  it('cast: refused for a finished vote and for a player who was not connected', async () => {
+    const { votes } = await setup(['a', 'b']);
+    const rt = playing();
+    await expect(votes.cast(rt, 'b', 7, true)).rejects.toThrow('Ce vote est terminé.');
+    await votes.launch(rt, ask);
+    await expect(votes.cast(rt, 'z', 7, true)).rejects.toThrow('Tu ne votes pas');
+    await expect(votes.cast(rt, 'b', 8, true)).rejects.toThrow('Ce vote est terminé.');
+  });
+
+  it('alone: decided at once', async () => {
+    const { votes, outcome } = await setup(['a']);
+    const rt = playing();
+    await votes.launch(rt, ask);
+    expect(rt.vote).toBeNull();
+    expect(outcome).toHaveBeenCalledOnce();
+  });
+
+  it('timeout: closed after 2 minutes; a no does nothing; too few voters is a quorum failure', async () => {
+    const { votes, order, outcome, chat } = await setup(['a', 'b', 'c', 'd']);
+    const rt = playing();
+    await votes.launch(rt, ask); // 1 yes of 4: under the half
+    await vi.advanceTimersByTimeAsync(VOTE_MS - 1);
+    expect(rt.vote).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(rt.vote).toBeNull();
+    expect(order).toEqual(['save:quorum']);
+    expect(chat.updateVote.mock.calls[0]![1].result).toBe('quorum');
+    expect(outcome).not.toHaveBeenCalled();
+  });
+
+  it('cancelOpen at start, and the clocks stopped at shutdown', async () => {
+    const { votes, chat, rooms } = await setup(['a', 'b']);
+    await votes.onModuleInit();
+    expect(chat.cancelOpenVotes).toHaveBeenCalledOnce();
+    const rt = playing();
+    await votes.launch(rt, ask);
+    rooms.all = () => [rt];
+    votes.onModuleDestroy();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});

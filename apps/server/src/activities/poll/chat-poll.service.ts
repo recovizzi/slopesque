@@ -58,12 +58,8 @@ export class ChatPolls {
 
   /** Its message rewritten (its answers kept; everyone sees who answered, not what, until it closes). */
   private async save(rt: RoomRt, id: number, cp: StoredChatPoll) {
-    const [row] = await this.db
-      .update(messages)
-      .set({ data: { chatPoll: cp } })
-      .where(eq(messages.id, id))
-      .returning();
-    if (row) this.rooms.emit(rt, { type: 'message-updated', message: this.chat.view(row) });
+    const message = await this.chat.updatePoll(id, cp);
+    if (message) this.rooms.emit(rt, { type: 'message-updated', message });
   }
 
   /** An answer in the chat: any player of the room, once; closed when every connected player (but its host) answered. */

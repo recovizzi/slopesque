@@ -1,21 +1,19 @@
 // The host of a room (openspec: game-session): the first player of a new room; the role given by the host, taken
 // with /hote when the host is gone, or by a vote of the room (its outcome registered here).
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { Injectable, type OnModuleInit } from '@nestjs/common';
 import type { Account } from '../accounts/accounts.service.js';
-import { DB, type Db } from '../db/db.module.js';
-import { rooms } from '../db/schema.js';
 import { UserError } from '../errors.js';
 import { RoomEvents } from './room-events.js';
 import { RoomMembers } from './room-members.service.js';
 import type { RoomRt } from './room-rt.js';
+import { RoomsService } from './rooms.service.js';
 import { RoomVoice } from './room-voice.service.js';
 import { Votes } from './votes.service.js';
 
 @Injectable()
 export class RoomHost implements OnModuleInit {
   constructor(
-    @Inject(DB) private readonly db: Db,
+    private readonly rooms: RoomsService,
     private readonly events: RoomEvents,
     private readonly members: RoomMembers,
     private readonly voice: RoomVoice,
@@ -31,7 +29,7 @@ export class RoomHost implements OnModuleInit {
   }
 
   async set(rt: RoomRt, to: string) {
-    await this.db.update(rooms).set({ hostId: to }).where(eq(rooms.id, rt.room.id));
+    await this.rooms.setHost(rt.room.id, to);
     rt.room = { ...rt.room, hostId: to };
     this.events.emit(rt, { type: 'host', hostId: to });
   }

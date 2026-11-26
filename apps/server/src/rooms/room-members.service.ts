@@ -2,7 +2,7 @@
 // a hue no other member has), as everyone sees them (presence from the room in memory, photo, scores, credit), and
 // who joined the round (« Participer », or seated at a card table).
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { defaultHue } from '@slopesque/engines';
 import { PRESENCE, type MemberView } from '@slopesque/shared';
 import type { Account } from '../accounts/accounts.service.js';
@@ -112,5 +112,40 @@ export class RoomMembers {
       .set({ playing })
       .where(and(eq(roomMembers.roomId, rt.room.id), eq(roomMembers.accountId, user)));
     await this.emit(rt, user);
+  }
+
+  /** Points added to a player's ranking of one game (its scoreKey). */
+  async addScore(roomId: string, user: string, game: string, pts: number) {
+    const total = sql`to_jsonb(coalesce((${roomMembers.scores}->>${game})::int, 0) + ${pts}::int)`;
+    await this.db
+      .update(roomMembers)
+      .set({ scores: sql`jsonb_set(${roomMembers.scores}, ${`{${game}}`}::text[], ${total})` })
+      .where(and(eq(roomMembers.roomId, roomId), eq(roomMembers.accountId, user)));
+  }
+
+  /** One game's ranking put back to zero for every member of the room (the other games' kept). */
+  async clearScores(roomId: string, game: string) {
+    await this.db
+      .update(roomMembers)
+      .set({ scores: sql`${roomMembers.scores} - ${game}::text` })
+      .where(eq(roomMembers.roomId, roomId));
+  }
+
+  /** Credit added to a member: false when he is no longer in the room. */
+  async addCredit(roomId: string, user: string, delta: number) {
+    const rows = await this.db
+      .update(roomMembers)
+      .set({ credit: sql`${roomMembers.credit} + ${delta}` })
+      .where(and(eq(roomMembers.roomId, roomId), eq(roomMembers.accountId, user)))
+      .returning();
+    return rows.length > 0;
+  }
+
+  /** The member's photo (null: none); the one he had before, to delete. */
+  async swapPhoto(roomId: string, user: string, photoId: string | null) {
+    const mine = and(eq(roomMembers.roomId, roomId), eq(roomMembers.accountId, user));
+    const [before] = await this.db.select({ p: roomMembers.photoId }).from(roomMembers).where(mine);
+    await this.db.update(roomMembers).set({ photoId }).where(mine);
+    return before?.p ?? null;
   }
 }

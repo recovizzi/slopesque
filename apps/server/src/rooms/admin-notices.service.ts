@@ -2,26 +2,24 @@
 // deleted (its players sent away), a code reset (its connections end), a message removed, the members or the room
 // changed (each player gets the room's full state again).
 import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
 import type postgres from 'postgres';
-import { DB, SQL, type Db } from '../db/db.module.js';
-import { rooms } from '../db/schema.js';
+import { SQL } from '../db/db.module.js';
 import { SocketServer } from '../realtime/socket-server.js';
 import { Presence } from './presence.service.js';
 import { RoomEvents } from './room-events.js';
 import { RoomRegistry } from './room-registry.js';
 import type { RoomRt, SocketData } from './room-rt.js';
 import { RoomStates } from './room-state.service.js';
-import { ADMIN_CHANNEL, type AdminNotice } from './rooms.service.js';
+import { ADMIN_CHANNEL, RoomsService, type AdminNotice } from './rooms.service.js';
 
 @Injectable()
 export class AdminNotices implements OnModuleInit {
   private readonly log = new Logger('Salons');
 
   constructor(
-    @Inject(DB) private readonly db: Db,
     @Inject(SQL) private readonly sql: postgres.Sql,
     private readonly rooms: RoomRegistry,
+    private readonly roomRows: RoomsService,
     private readonly events: RoomEvents,
     private readonly presence: Presence,
     private readonly states: RoomStates,
@@ -62,7 +60,7 @@ export class AdminNotices implements OnModuleInit {
 
   /** Something changed behind the room's back (the console): each player gets the room's full state again. */
   private async resync(rt: RoomRt) {
-    const [fresh] = await this.db.select().from(rooms).where(eq(rooms.id, rt.room.id));
+    const fresh = await this.roomRows.byId(rt.room.id);
     if (fresh) rt.room = fresh;
     rt.seq++;
     for (const s of await this.sockets.io.in(`room:${rt.room.id}`).fetchSockets()) {
