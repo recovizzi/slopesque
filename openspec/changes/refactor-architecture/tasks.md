@@ -35,7 +35,7 @@
 - [x] 5.2 [shared] Protocole découpé par domaine (`protocol/`), réexporté ; test d'égalité du registre des intentions
 - [x] 5.3 [shared] Vues des jeux tirées des types des moteurs ; plus aucun `as unknown as` entre protocole et moteurs
 - [x] 5.4 [engines] `tarot.ts`, `tarot-ai.ts`, `holdem.ts` découpés (≤ 300 lignes), mêmes tests et mêmes duels
-- [ ] 5.5 [all] Garde-fous : taille des fichiers sur tout le monorepo, `react-hooks`, `no-explicit-any`, extension en `// @ts-check` (extension en `@ts-check` : fait)
+- [x] 5.5 [all] Garde-fous : taille des fichiers sur tout le monorepo, `react-hooks`, `no-explicit-any`, extension en `// @ts-check` (extension en `@ts-check` : fait)
 - [ ] 5.6 [all] Prettier appliqué (commit à part) et `prettier --check` dans `pnpm check`
 - [x] 5.7 [web] Tests de la logique pure du Hold'em et de la Coinche (`holdem/model.ts`, `coinche/model.ts`)
 - [ ] 5.8 [all] Revue finale : e2e complets contre la pile locale, captures, tailles, docs (ARCHITECTURE.md, CLAUDE.md)
@@ -52,3 +52,4 @@
 - [x] 6.8 [all] Restes de 6.1 : ce qui n'est qu'au Tarot quitte la table commune (`tarot:tricks`, `tarot:art`, habillage des atouts) ; l'interface lit les noms des jeux et des activités dans le catalogue du protocole (fin des copies dans `app/settings/texts.ts`, `activity-picker/kinds.ts`, `lib/commands.ts`…) ; `COINCHE_TARGETS`, `HOLDEM_STACKS`, `HOLDEM_EVERY` tirés des moteurs
 - [ ] 6.9 [server] Les jeux de cartes injectent `RoomVoice`, `RoomMembers`, `Scores` (fin des raccourcis du registre) ; `Votes.launch` et `ChatPolls` écrivent leurs lignes par `ChatService` ; bug : `last_seen_at` jamais écrit à la fin du délai de grâce (requête Drizzle non attendue), corrigé et testé
 - [ ] 6.10 [e2e] `holdem.mjs` robuste : la mise de l'essai lit la relance minimale au lieu de supposer +100 ; « Terminer la partie » introuvable (à comprendre)
+- [ ] 6.11 [all] Restes des garde-fous : `tests/e2e/run.mjs` (439 lignes) découpé par jalon ; les scripts racine `tools/*.mjs` lintés (et corrigés : `doctor.mjs`) ; règles du React Compiler (`eslint-plugin-react-hooks` v7 : 26 signalements) étudiées et décidées
