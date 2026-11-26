@@ -1,3 +1,7 @@
 pnpm-lock.yaml
 openspec/
 dist/
+# generated data and hand-written docs (French prose and tables, kept as written)
+apps/web/src/emoji-fr.json
+apps/server/drizzle/
+*.md
