@@ -10,6 +10,7 @@ import { RoomRegistry } from '../../rooms/room-registry.js';
 import { RoomMembers } from '../../rooms/room-members.service.js';
 import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
+import { activityOf, requireHost } from '../../rooms/room-rules.js';
 import { Votes } from '../../rooms/votes.service.js';
 import type { CardMove } from './table.js';
 import { CardsTable } from './table.service.js';
@@ -97,8 +98,8 @@ export class CardsActivity implements Activity, OnModuleInit {
 
   /** « Distribuer » (host): a new round of the game chosen with the activity. */
   async deal(rt: RoomRt, me: string) {
-    this.rooms.hostOnly(rt, me);
-    await this.table.game(cardGameOf(this.rooms.activity(rt))).deal(rt);
+    requireHost(rt, me);
+    await this.table.game(cardGameOf(activityOf(rt))).deal(rt);
   }
 
   async move(rt: RoomRt, me: string, move: CardMove) {
@@ -143,7 +144,7 @@ export class CardsActivity implements Activity, OnModuleInit {
 
   /** /kick (or the button on his seat): a vote to make the late player leave the table. */
   async askKick(rt: RoomRt, me: string, name?: string): Promise<'vote'> {
-    const playing = this.rooms.activity(rt).activity === 'cards' && this.table.inRound(rt);
+    const playing = activityOf(rt).activity === 'cards' && this.table.inRound(rt);
     if (!playing) throw new UserError('/kick sert pendant une partie de cartes.');
     const late = this.table.lateSeat(rt);
     const lateName = late ? await this.members.nameOf(rt, late.user) : '';

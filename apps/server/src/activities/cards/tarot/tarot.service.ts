@@ -31,6 +31,7 @@ export class TarotGame implements CardGame {
   readonly nextRound = 'la donne suivante';
   readonly seatsRule = 'Le Tarot se joue à 4 ou à 5.';
   readonly defaultPlayers = 4;
+  readonly classicDeal = true;
 
   constructor(
     private readonly table: CardsTable,
@@ -165,7 +166,7 @@ export class TarotGame implements CardGame {
       t.phase === 'play' &&
       t.taker &&
       !rt.slots.cards.seats.find(s => s.id === t.taker)?.user &&
-      TarotAI.aiChelem(Tarot.tarotView(t, t.taker), t.taker, rt.slots.cards.settings.bots ?? 'moyen') &&
+      TarotAI.aiChelem(Tarot.tarotView(t, t.taker), t.taker, this.table.botLevel(rt)) &&
       Tarot.announceChelem(t, t.taker)
     ) {
       await this.voice.say(rt, `${await name(t.taker)} annonce un chelem : tous les plis !`);
@@ -240,7 +241,7 @@ export class TarotGame implements CardGame {
     const seat = t.phase === 'dog' ? t.taker! : t.turn!;
     if (rt.slots.cards.seats.find(s => s.id === seat)?.user) return;
     const view = Tarot.tarotView(t, seat),
-      level = rt.slots.cards.settings.bots ?? 'moyen'; // what its seat may see, the host's level
+      level = this.table.botLevel(rt); // what its seat may see, the host's level
     const d = TarotAI.decide(view, seat, level, Math.random, Tarot.play);
     if ('play' in d && d.handful && Tarot.declareHandful(t, seat, d.handful)) await this.sayHandful(rt, seat);
     await this.apply(rt, seat, d).catch(() => {

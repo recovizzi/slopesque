@@ -4,13 +4,14 @@
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
 import { KICK_AFTER_MS, Table } from '@slopesque/engines';
-import { CARD_PLAYERS, cardGameOf, type CardGameKey, type CardsView } from '@slopesque/shared';
+import { CARD_PLAYERS, cardGameOf, type BotLevel, type CardGameKey, type CardsView } from '@slopesque/shared';
 import { ENV, type Env } from '../../config/config.module.js';
 import { discovered } from '../../discovered.js';
+import { RoomEvents } from '../../rooms/room-events.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import { RoomMembers } from '../../rooms/room-members.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
-import { TableGame, type CardGame } from './table.js';
+import { TableGame, type CardGame, type TableRt } from './table.js';
 
 const isCardGame = (x: unknown): x is CardGame =>
   typeof x === 'object' && x !== null && 'key' in x && 'deal' in x && 'view' in x;
@@ -24,6 +25,7 @@ export class CardsTable implements OnModuleInit {
   constructor(
     @Inject(ENV) readonly env: Env,
     private readonly rooms: RoomRegistry,
+    private readonly events: RoomEvents,
     private readonly members: RoomMembers,
     private readonly discovery: DiscoveryService,
   ) {}
@@ -50,6 +52,21 @@ export class CardsTable implements OnModuleInit {
   /** The game the table plays now. */
   current(rt: RoomRt) {
     return this.game(rt.slots.cards.game);
+  }
+  /** Every game of the table, in the protocol's order. */
+  all() {
+    return [...this.games.values()];
+  }
+
+  /** Some of the host's settings changed (a game's seats, the robots' level, a game's own): in memory, then saved in
+   *  the room's rules (`cards`), whole. */
+  async saveSettings(rt: RoomRt, changed: Partial<TableRt['settings']>) {
+    rt.slots.cards.settings = { ...rt.slots.cards.settings, ...changed };
+    await this.rooms.saveRules(rt, 'cards', rt.slots.cards.settings);
+  }
+  /** The robots' level, whatever the game (the host's, else « moyen »). */
+  botLevel(rt: RoomRt): BotLevel {
+    return rt.slots.cards.settings.bots ?? 'moyen';
   }
 
   /** The table of a room that starts being played: each game's seats as the host chose them (saved), else its default;
@@ -98,7 +115,8 @@ export class CardsTable implements OnModuleInit {
   view(rt: RoomRt, me: string): CardsView {
     const c = rt.slots.cards,
       mine = Table.seatOfUser(c.seats, me)?.id ?? null;
-    // each game's view fills its own round (null: none), the CardGame's contract: together, the whole CardsView
+    // each game's view fills its own round (null: none) and its own fields (the Coinche's `next`), the CardGame's
+    // contract: together, the whole CardsView
     const games = Object.assign({}, ...[...this.games.values()].map(g => g.view(rt, mine))) as Partial<CardsView>;
     return {
       game: c.game,
@@ -106,14 +124,13 @@ export class CardsTable implements OnModuleInit {
       settings: c.settings,
       seats: c.seats,
       ...games,
-      next: games.next ?? null,
       paid: c.paid,
       turnSince: c.turnSince,
       late: this.lateSeat(rt),
     } as CardsView;
   }
   async emit(rt: RoomRt) {
-    await this.rooms.emitEach(rt, me => ({ type: 'cards', cards: this.view(rt, me) }));
+    await this.events.emitEach(rt, me => ({ type: 'cards', cards: this.view(rt, me) }));
   }
 
   /** The name at a seat: its player's (or the player whose points it plays for), else its robot's. */

@@ -1,7 +1,9 @@
 // The card table shared by the card games (openspec: define-game-concept, Cartes): its seats (players and robots),
 // who got each seat's points, the clock of the turn, the robots' timers, the host's settings.
 // Each game (cards/<game>) keeps its round and its own options (the Tarot's tricks and trumps' pictures) in its own
-// slots and joins the table as a CardGame marked @TableGame(): the table names none (design decision 12).
+// slots and joins the table as a CardGame marked @TableGame(): the table names none (design decision 12). A game's own
+// settings (the Hold'em's rules, the Coinche's target) are declared by its protocol domain (CardTableSettings) and read
+// and written by its service; the table keeps them with the others, unread (CardsTable.saveSettings).
 import { DiscoveryService } from '@nestjs/core';
 import type { Table } from '@slopesque/engines';
 import type { ActivityChoice, CardGameKey, CardsView } from '@slopesque/shared';
@@ -10,7 +12,8 @@ import type { RoomRt } from '../../rooms/room-rt.js';
 export interface TableRt {
   game: CardGameKey;
   players: number;
-  /** The host's choices (from the next deal), kept in the room's rules (`cards`). */
+  /** The host's choices (from the next deal), kept in the room's rules (`cards`): each game's seats, the robots'
+   *  level, and each game's own settings. */
   settings: CardsView['settings'];
   seats: Table.CardSeat[];
   /** The last round: who got each seat's points (null: a robot). */
@@ -49,6 +52,9 @@ export interface CardGame {
   readonly seatsRule: string;
   /** Its number of seats until the host chooses. */
   readonly defaultPlayers: number;
+  /** It can be dealt « à l'ancienne » (cards:deal-mode): it reads the host's way of dealing (its `dealMode` setting)
+   *  at each deal. */
+  readonly classicDeal?: true;
   /** Its name with the format of an activity choice (« Tarot à 5 »); default: its name. */
   label?(choice: ActivityChoice): string;
   /** An activity choice names it, before its table is prepared: its format (the Tarot: its number of players). */
