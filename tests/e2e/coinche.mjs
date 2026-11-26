@@ -109,7 +109,7 @@ await frame.getByRole('button', { name: 'Quitter la table' }).click();
 await frame.locator('[data-action="cards-rules"]').click();
 check(await frame.locator('.co-values-rule li').count() === 32, 'the rules: the cards\' order and points — trump, plain, sans atout, tout atout');
 await shot(page, '43-coinche-rules');
-await frame.locator('.rules [data-action="rules-close"]').click();
+await frame.locator('.rules [aria-label="Fermer"]').click();
 
 await A.close();
 await stopServer();

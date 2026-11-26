@@ -3,9 +3,9 @@
 import { Tdc as T } from '@slopesque/engines';
 import { Button, cls, Note } from '../../../design';
 import { Hand, useSelection } from '../Hand';
-import type { TableActions } from '../model';
+import type { JoinSeats, TableActions } from '../model';
 import { RoleBadge } from '../SeatPill';
-import { hint, joinText, pick, type JoinSeats } from './model';
+import { hint, joinText, pick } from './model';
 import { TdcCard } from './TdcCard';
 
 export function TdcMe({ t, me, act }: { t: T.Tdc; me: string; act: TableActions }) {

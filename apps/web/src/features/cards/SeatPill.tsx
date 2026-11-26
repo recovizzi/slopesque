@@ -25,8 +25,10 @@ export const SeatLabel = ({ p, className = 'seat-name' }: { p: Pick<Seated, 'nam
   </>
 );
 
-export interface SeatPillProps extends Omit<HTMLAttributes<HTMLLIElement>, 'children'> {
+export interface SeatPillProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   p: Seated;
+  /** A <div> when the pill is a part of the seat's place (the Hold'em: the pill, then the bet under it). */
+  as?: 'li' | 'div';
   /** The line under the name (badges, a state); left out when empty. */
   sub?: ReactNode;
   /** On the right (the count of the seat's cards…). */
@@ -38,9 +40,9 @@ export interface SeatPillProps extends Omit<HTMLAttributes<HTMLLIElement>, 'chil
 }
 
 /** A seat's pill, the same size for all (the row shares the table's width). */
-export function SeatPill({ p, className, sub, side, mark, extra, style, ...rest }: SeatPillProps) {
+export function SeatPill({ p, as: Tag = 'li', className, sub, side, mark, extra, style, ...rest }: SeatPillProps) {
   return (
-    <li
+    <Tag
       className={cls('cg-seat', p.hue === null && 'is-robot', className)}
       style={{ '--c': p.color, ...style } as CSSProperties}
       {...rest}
@@ -56,7 +58,7 @@ export function SeatPill({ p, className, sub, side, mark, extra, style, ...rest 
       </span>
       {filled(side) && <span className="seat-side">{side}</span>}
       {extra}
-    </li>
+    </Tag>
   );
 }
 

@@ -1,4 +1,4 @@
-/* The Coinche (coinche-view.ts). */
+/* The Coinche (coinche/*.tsx). */
 /* The Coinche's own colours (with the table's, features/cards/cards.css): the two teams, the trump. */
 :root {
   --co-us-light: #9fe0b8; --co-them-light: #ffc9b0; --co-us-bg: #d6f0df;

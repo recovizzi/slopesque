@@ -1,7 +1,6 @@
 // The icon registry: the shapes of every icon (24 × 24 grid, stroked with currentColor, 2 px, round ends), drawn by
-// <Icon name> (Icon.tsx). The only source of the icons: the HTML-string views not converted yet read them as strings
-// through legacy/icons.ts (deleted in task 4.1). A new icon: its shapes here (from an icon set's SVG, attributes in
-// camelCase), nothing else.
+// <Icon name> (Icon.tsx), the only source of the icons. A new icon: its shapes here (from an icon set's SVG,
+// attributes in camelCase), nothing else.
 import type { ReactElement } from 'react';
 
 export const ICONS = {

@@ -1,5 +1,5 @@
-// The card table's pure logic, shared by every card game (no DOM): the suits, who plays a seat, the pills' columns,
-// my hand's fan, the clock. The components (PlayingCard, SeatPill, Hand, TableHead…) draw from it.
+// The card table's pure logic, shared by every card game (no DOM): the suits, who plays a seat, the seats a watcher
+// may take, the pills' columns, my hand's fan, the clock. The components (PlayingCard, SeatPill, Hand, TableHead…) draw from it.
 import { hueColor } from '@slopesque/engines';
 import type { CardGameKey, CardSeatView, CardsView, Intent, IntentName, MemberView } from '@slopesque/shared';
 
@@ -59,6 +59,16 @@ export function paidWho(
   };
 }
 
+/** The props of a memoized piece unchanged: each value the same, or a list of plain values with the same content (a
+ *  seat's cards, made anew with each view of the table). */
+export function sameProps<P extends object>(a: P, b: P) {
+  const x = a as Record<string, unknown>,
+    y = b as Record<string, unknown>;
+  return Object.keys(x).every(
+    k => x[k] === y[k] || (Array.isArray(x[k]) && Array.isArray(y[k]) && JSON.stringify(x[k]) === JSON.stringify(y[k])),
+  );
+}
+
 /** A player's turn has lasted 30 s (`secs`): a vote can make a robot play for him (`vote`: one is running). */
 export interface Late {
   seat: string;
@@ -74,6 +84,36 @@ export interface TableActions {
   kick: () => void;
   rules: () => void;
 }
+
+/** The table's seats, for a watcher: the free ones (a robot plays them), mine (a robot plays it since I left), the
+ *  robot whose seat I'd take, a table found full. */
+export interface JoinSeats {
+  free: number;
+  total: number;
+  mine: boolean;
+  takes: string;
+  full: boolean;
+}
+/** The watcher's view of these seats (the Hold'em: those still in the game). */
+export function joinSeats(seats: CardSeatView[], me: string, who: WhoOf, full: boolean): JoinSeats {
+  const free = seats.filter(s => !s.user);
+  return {
+    free: free.length,
+    total: seats.length,
+    mine: free.some(s => s.credit === me),
+    takes: free[0] ? who(free[0].id).name : '',
+    full,
+  };
+}
+/** The watcher's button: take back my seat, take a robot's, or none left (a full table: said on it). */
+export const joinLabel = (s: JoinSeats) =>
+  s.full
+    ? `Table complète (${s.total}/${s.total})`
+    : s.mine
+      ? 'Reprendre ma place'
+      : s.free
+        ? `Prendre la place de ${s.takes}`
+        : 'Rejoindre la partie';
 
 /** How many pills per row: all on one row up to 4, else two rows. */
 export const seatCols = (n: number) => (n <= 4 ? Math.max(1, n) : Math.ceil(n / 2));

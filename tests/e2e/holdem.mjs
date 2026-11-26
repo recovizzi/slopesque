@@ -92,7 +92,7 @@ check(await playing(async () => (await frame.locator('.seat-crown').count()) >= 
 await frame.locator('[data-action="cards-rules"]').click();
 check(await frame.locator('.hd-ranks li').count() === 10, 'the rules: the 10 hands, drawn');
 await shot(page, '34-holdem-rules');
-await frame.locator('.rules [data-action="rules-close"]').click();
+await frame.locator('.rules [aria-label="Fermer"]').click();
 
 // the host ends the game: places and points
 await frame.locator('.bar .avatar').click();

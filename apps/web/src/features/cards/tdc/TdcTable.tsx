@@ -5,11 +5,11 @@
 import { memo } from 'react';
 import { Tdc as T } from '@slopesque/engines';
 import { cls } from '../../../design';
-import type { Late, Seated, TableActions, WhoOf } from '../model';
+import type { JoinSeats, Late, Seated, TableActions, WhoOf } from '../model';
 import { CardBack } from '../PlayingCard';
 import { KickButton, RoleBadge, SeatPill, Seats } from '../SeatPill';
 import { TableHead } from '../TableHead';
-import { pileText, seatState, type JoinSeats } from './model';
+import { pileText, seatState } from './model';
 import { TdcMe, TdcWatch } from './TdcMe';
 import { TdcPlays, TdcResults } from './TdcPile';
 

@@ -69,9 +69,15 @@ export function Hand({ cards, onPick }: { cards: HandCard[]; onPick: (id: string
   );
 }
 
+/** A state of my side of the table that holds for one moment only (`key`: a turn, a trick, a deal): back to `initial`
+ *  as soon as the key changes. */
+export function useKeyed<T>(key: string, initial: T) {
+  const [s, set] = useState({ key, value: initial });
+  // reset as the key changes (not only hidden: a key coming back — my turn again in the same round — starts afresh)
+  if (s.key !== key) set({ key, value: initial });
+  return [s.key === key ? s.value : initial, (value: T) => set({ key, value })] as const;
+}
+
 const NONE: ReadonlySet<string> = new Set();
 /** The cards I chose in my hand, forgotten as soon as `key` changes (a new turn, trick or deal). */
-export function useSelection(key: string) {
-  const [s, set] = useState({ key, ids: NONE });
-  return [s.key === key ? s.ids : NONE, (ids: ReadonlySet<string>) => set({ key, ids })] as const;
-}
+export const useSelection = (key: string) => useKeyed(key, NONE);

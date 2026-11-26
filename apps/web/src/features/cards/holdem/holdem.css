@@ -1,4 +1,4 @@
-/* Texas Hold'em (holdem-view.ts, holdem-anim.ts). */
+/* Texas Hold'em (holdem/*.tsx, the flights: holdem-anim.tsx). */
 /* Texas Hold'em's own colours (with the table's, features/cards/cards.css). */
 :root {
   --hd-ink-shadow: #000; --hd-win-bg: rgb(10 16 13 / .95); --hd-win-ring: #ffd34d55;

@@ -2,7 +2,7 @@
 // seat's state, my hint, my choice of cards (one value), how a watcher takes a seat, the rules' roles. The rules of
 // the game themselves: engines' Tdc.
 import { Tdc as T } from '@slopesque/engines';
-import { SUIT_NAME } from '../model';
+import { joinLabel, SUIT_NAME, type JoinSeats } from '../model';
 
 type Card = T.Card;
 type Tdc = T.Tdc;
@@ -60,30 +60,14 @@ export function pick(hand: Card[], chosen: ReadonlySet<string>, id: string): Rea
   return next;
 }
 
-/** The table's seats, for a watcher: the free ones (a robot plays them), mine (a robot plays it since I left), the
- *  robot whose seat I'd take, a table found full. */
-export interface JoinSeats {
-  free: number;
-  total: number;
-  mine: boolean;
-  takes: string;
-  full: boolean;
-}
 /** The watcher's button and why: take back my seat, take a robot's, or none left. */
 export function joinText(s: JoinSeats, over: boolean) {
-  const label = s.full
-    ? `Table complète (${s.total}/${s.total})`
-    : s.mine
-      ? 'Reprendre ma place'
-      : s.free
-        ? `Prendre la place de ${s.takes}`
-        : 'Rejoindre la partie';
   const why = s.mine
     ? 'Un robot joue ta main depuis que tu as quitté la table : reprends-la, les points de la manche restent les tiens.'
     : s.free
       ? `${s.free} place${s.free > 1 ? 's' : ''} sur ${s.total} ${s.free > 1 ? 'sont jouées' : 'est jouée'} par un robot : prends-en une, tu joues sa main ${over ? 'à la prochaine manche' : 'tout de suite'} et ses points deviennent les tiens.`
       : `Les ${s.total} places sont prises par des joueurs.`;
-  return { label, why };
+  return { label: joinLabel(s), why };
 }
 
 /** The rules: when each role is given. */

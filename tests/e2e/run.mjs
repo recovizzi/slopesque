@@ -228,7 +228,7 @@ await b.frame.locator('.act-tile', { hasText: 'Cartes' }).click();
 await b.frame.locator('.act-format', { hasText: 'Trou du cul' }).click();
 await b.frame.locator('.bar .avatar').click();
 await b.frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
-check(await b.frame.locator('.drawer-right').getByLabel('Joueurs').locator('option').count() === 6, 'cards: the Trou du cul offers 3 to 8 players');
+check(await until(async () => (await b.frame.locator('.drawer-right').getByLabel('Joueurs').locator('option').count()) === 6, 5000), 'cards: the Trou du cul offers 3 to 8 players');
 await b.frame.locator('.drawer-right').getByLabel('Joueurs').selectOption('3');
 await b.frame.locator('.drawer-right [aria-label="Fermer"]').click();
 await a.frame.getByRole('button', { name: 'Prendre une place' }).click();   // seated before the deal: the robots wait

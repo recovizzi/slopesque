@@ -1,16 +1,20 @@
 // The card table (openspec: card-games) instead of the game area: the game the host chose — before its first deal the
-// seats (PreDeal), then the Trou du cul (tdc/) or the Tarot (tarot/); the Texas Hold'em and the Coinche are still HTML
-// strings (LegacyTable, until task 3.3) — drawn from the server's views one after the other with their animations
-// (useCardsQueue), the announcements over the table, a refused move's reason under it, the rules. The server deals,
-// checks every move, makes the robots play, and only ever sends me my own hand.
+// seats (PreDeal), then the Trou du cul (tdc/), the Tarot (tarot/), the Texas Hold'em (holdem/) or the Coinche
+// (coinche/) — drawn from the server's views one after the other with their animations (useCardsQueue), the
+// announcements over the table, a refused move's reason under it, the rules. The server deals, checks every move,
+// makes the robots play, and only ever sends me my own hand.
 import { useMemo, useRef, useState } from 'react';
-import { cardGameOf } from '@slopesque/shared';
+import { cardGameOf, type CardGameKey } from '@slopesque/shared';
 import { Coinche as CO, Holdem as HE, Tarot as TA, Tdc as T } from '@slopesque/engines';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Note, useEscape } from '../../design';
-import { LegacyRules, LegacyTable } from './LegacyTable';
-import { paidWho, seatWho, type TableActions } from './model';
+import { Note } from '../../design';
+import { CoincheRules } from './coinche/CoincheRules';
+import { CoincheTable } from './coinche/CoincheTable';
+import { nextDeal } from './coinche/model';
+import { HoldemRules } from './holdem/HoldemRules';
+import { HoldemTable } from './holdem/HoldemTable';
+import { joinSeats, paidWho, seatWho, type TableActions } from './model';
 import { PreDeal } from './PreDeal';
 import { TrumpArtContext } from './tarot/TarotCard';
 import { TarotRules } from './tarot/TarotRules';
@@ -33,8 +37,6 @@ export function CardsStage() {
     tarot = c.game === 'tarot' && want === 'tarot' ? (c.tarot as unknown as TA.Tarot | null) : null,
     holdem = c.game === 'holdem' && want === 'holdem' ? (c.holdem as unknown as HE.Holdem | null) : null,
     coinche = c.game === 'coinche' && want === 'coinche' ? (c.coinche as unknown as CO.Coinche | null) : null;
-  const legacyRules = want === 'holdem' || want === 'coinche';
-  useEscape(() => setRules(false), rules && legacyRules); // the components' rules are design's Modal: it closes itself
 
   const members = useMemo(() => new Map(room.members.map(m => [m.id, m])), [room.members]);
   const who = useMemo(() => seatWho(c.seats, members, me), [c.seats, members, me]);
@@ -63,7 +65,6 @@ export function CardsStage() {
     };
   }, []);
 
-  const free = c.seats.filter(s => !s.user);
   const table = t ? (
     <TdcTable
       t={t}
@@ -72,13 +73,7 @@ export function CardsStage() {
       who={who}
       paid={paidWho(c.paid, members, me, who)}
       late={late}
-      seats={{
-        free: free.length,
-        total: c.seats.length,
-        mine: free.some(s => s.credit === me),
-        takes: free[0] ? who(free[0].id).name : '',
-        full,
-      }}
+      seats={joinSeats(c.seats, me, who, full)}
       act={act}
     />
   ) : tarot ? (
@@ -92,9 +87,36 @@ export function CardsStage() {
       showTricks={c.showTricks}
       act={act}
     />
-  ) : holdem || coinche ? (
-    <LegacyTable
-      {...{ c, holdem, coinche, me, mySeat, host, who, late, full, showLast, wonView, countFor, fresh, pay, act, box }}
+  ) : holdem ? (
+    <HoldemTable
+      g={holdem}
+      me={mySeat}
+      host={host}
+      who={who}
+      late={late}
+      // the seats still in the game, for a watcher
+      seats={joinSeats(
+        c.seats.filter(st => !holdem.out.includes(st.id) || holdem.over),
+        me,
+        who,
+        full,
+      )}
+      fresh={fresh}
+      pay={pay}
+      act={act}
+    />
+  ) : coinche ? (
+    <CoincheTable
+      g={coinche}
+      me={mySeat}
+      host={host}
+      who={who}
+      late={late}
+      showLast={showLast}
+      wonView={wonView}
+      count={countFor === coinche.deal}
+      next={nextDeal(c.next, c.seats)}
+      act={act}
     />
   ) : (
     <PreDeal game={want} c={c} seated={!!mySeat} host={host} who={who} full={full} act={act} />
@@ -118,15 +140,14 @@ export function CardsStage() {
           </Note>
         )}
         {announce && <div className="announce-layer">{announce}</div>}
-        {rules &&
-          (legacyRules ? (
-            <LegacyRules game={want} onClose={closeRules} />
-          ) : c.game === 'tarot' ? (
-            <TarotRules onClose={closeRules} />
-          ) : (
-            <TdcRules onClose={closeRules} />
-          ))}
+        {rules && <Rules game={want} onClose={closeRules} />}
       </TrumpArtContext.Provider>
     </div>
   );
+}
+
+/** The rules of the game the host chose (design's Modal: closed by its ✕, the backdrop or Escape). */
+function Rules({ game, onClose }: { game: CardGameKey; onClose: () => void }) {
+  const R = { tdc: TdcRules, tarot: TarotRules, holdem: HoldemRules, coinche: CoincheRules }[game];
+  return <R onClose={onClose} />;
 }

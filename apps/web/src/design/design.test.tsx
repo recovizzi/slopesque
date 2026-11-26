@@ -1,7 +1,6 @@
 // The library renders the app's existing markup (classes, attributes): the look and the e2e selectors depend on it.
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
-import { icon } from '../legacy/icons';
 import {
   Badge,
   Button,
@@ -127,14 +126,14 @@ describe('components keep the classes of the app', () => {
 });
 
 describe('icons', () => {
-  test('<Icon> and the legacy strings draw the same registry', () => {
-    expect(icon.close).toBe(
-      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  test('<Icon> draws its shapes from the registry, stroked (or filled, as « play »)', () => {
+    const svg = (n: IconName) => html(<Icon name={n} />).replace(/<\/(path|circle|rect)>/g, '');
+    expect(svg('close')).toBe(
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></svg>',
     );
-    expect(icon.play).toBe(
-      '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
+    expect(svg('play')).toBe(
+      '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"></svg>',
     );
-    for (const n of Object.keys(ICONS) as IconName[])
-      expect(html(<Icon name={n} />).replace(/<\/(path|circle|rect)>/g, '')).toBe(icon[n].replace(/\/>/g, '>'));
+    for (const n of Object.keys(ICONS) as IconName[]) expect(svg(n)).toMatch(/^<svg viewBox="0 0 24 24".*<\/svg>$/);
   });
 });
