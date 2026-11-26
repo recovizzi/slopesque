@@ -1,5 +1,5 @@
 // The Texas Hold'em: the game as a seat sees it, its rules, and the intents that play it.
-import type { Holdem } from '@slopesque/engines';
+import { Holdem } from '@slopesque/engines';
 import { z } from 'zod';
 import type { CardGameEntry } from './table.js';
 
@@ -9,8 +9,9 @@ export type HoldemView = ReturnType<typeof Holdem.holdemView>;
 export type HoldemAct = Holdem.Act;
 /** The Hold'em's game: the starting chips, the blinds up every N hands (0: never). */
 export type HoldemRules = Holdem.Settings;
-export const HOLDEM_STACKS = [500, 1000, 2000, 5000] as const;
-export const HOLDEM_EVERY = [5, 10, 20, 0] as const;
+/** The starting stacks and the blinds' rises the host can choose: the engines' (Holdem.STACKS, Holdem.EVERY). */
+export const HOLDEM_STACKS = Holdem.STACKS;
+export const HOLDEM_EVERY = Holdem.EVERY;
 
 /** The Texas Hold'em at the common table: its numbers of seats, its ranking's name. */
 export const HOLDEM_GAME = {

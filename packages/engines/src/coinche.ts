@@ -21,7 +21,7 @@ export type Say = { kind: 'pass' } | { kind: 'bid'; value: number; suit: Trump }
 export interface Contract { by: string; value: number; suit: Trump; mult: 1 | 2 | 4 }
 export const CAPOT = 250;
 export const VALUES = [80, 90, 100, 110, 120, 130, 140, 150, 160, CAPOT];
-export const TARGETS = [1000, 1500, 2000];
+export const TARGETS = [1000, 1500, 2000] as const;   // a game's target scores (the protocol's COINCHE_TARGETS)
 export const SUITS: Suit[] = ['S', 'H', 'D', 'C'];
 export const SUIT_NAME: Record<Suit, string> = { S: 'pique', H: 'cœur', D: 'carreau', C: 'trèfle' };
 export const SUIT_SIGN: Record<Suit, string> = { S: '♠', H: '♥', D: '♦', C: '♣' };

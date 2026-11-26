@@ -1,5 +1,5 @@
 // The Coinche: the deal as a seat sees it, its target scores, and the intents that play it.
-import type { Coinche } from '@slopesque/engines';
+import { Coinche } from '@slopesque/engines';
 import { z } from 'zod';
 import type { CardGameEntry } from './table.js';
 
@@ -7,7 +7,8 @@ import type { CardGameEntry } from './table.js';
 export type CoincheTrump = Coinche.Trump;
 /** The Coinche's deal as a seat sees it (engines' coincheView: the others' hands as backs). */
 export type CoincheView = ReturnType<typeof Coinche.coincheView>;
-export const COINCHE_TARGETS = [1000, 1500, 2000] as const;
+/** The scores a game can be played to: the engines' (Coinche.TARGETS). */
+export const COINCHE_TARGETS = Coinche.TARGETS;
 
 /** The Coinche at the common table: its numbers of seats (two teams of two), its ranking's name. */
 export const COINCHE_GAME = {
