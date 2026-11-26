@@ -1,20 +1,19 @@
 // The Sondage on the stage (openspec: poll-activity): the host writes the poll, the candidates answer it within the
 // answer time (the host may too: their answer breaks a tie for number 1), then everyone sees the results. The server
 // keeps the answers (hidden while open) and closes the poll; the panel shows and sends intents.
-import { useEffect, useState, type DragEvent } from 'react';
+import { useState, type DragEvent } from 'react';
 import { Poll, hueColor } from '@slopesque/engines';
 import type { MemberView, PollAnswer as Answer, PollView } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { Note, Timer, useNow } from '../../design';
-import type { EmojiPop } from '../../lib/emoji';
 import { emptyDraft, fmtLeft, publishBody } from './model';
 import { PollActions, type Role } from './PollActions';
 import { PollAnswer } from './PollAnswer';
 import { PollCompose } from './PollCompose';
 import { PollResults } from './PollResults';
 
-export function PollStage({ pop }: { pop: EmojiPop | null }) {
+export function PollStage() {
   const room = useStore(s => s.room)!,
     me = useStore(s => s.account)!.id;
   const pv = room.poll,
@@ -23,12 +22,12 @@ export function PollStage({ pop }: { pop: EmojiPop | null }) {
   const role: Role = room.hostId === me ? 'host' : members.get(me)?.playing ? 'candidate' : 'spectator';
   const [draft, setDraft] = useState(() => emptyDraft()),
     [note, setNote] = useState('');
-  const [pick, setPick] = useState<Answer | null>(null),
-    [free, setFree] = useState('');
-  useEffect(() => {
-    setPick(null);
-    setFree('');
-  }, [pv.phase, pv.round]);
+  // my answer being chosen belongs to one phase of one round: a new one starts with none
+  const at = `${pv.round}:${pv.phase}`;
+  const [chosen, setChosen] = useState<Chosen>({ at, pick: null, free: '' });
+  const { pick, free } = chosen.at === at ? chosen : { pick: null, free: '' };
+  const setPick = (p: Answer | null) => setChosen({ at, pick: p, free });
+  const setFree = (f: string) => setChosen({ at, pick, free: f });
 
   const say = (r: { ok: true } | { ok: false; error: string }) => setNote(r.ok ? '' : r.error);
   const answer = pv.poll?.kind === 'free' ? free.trim() : pick;
@@ -40,7 +39,7 @@ export function PollStage({ pop }: { pop: EmojiPop | null }) {
   if (pv.phase === 'writing')
     view =
       role === 'host' ? (
-        <PollCompose draft={draft} onDraft={setDraft} note={note} onNote={setNote} pop={pop} />
+        <PollCompose draft={draft} onDraft={setDraft} note={note} onNote={setNote} />
       ) : (
         <p className="poll-wait">Le sondage arrive…</p>
       );
@@ -105,6 +104,12 @@ export function PollStage({ pop }: { pop: EmojiPop | null }) {
       </div>
     </div>
   );
+}
+
+interface Chosen {
+  at: string;
+  pick: Answer | null;
+  free: string;
 }
 
 /** The question (« Sondage » while it is written), its kind and host, and the answer time left while it is open. */

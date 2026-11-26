@@ -1,0 +1,65 @@
+// A window floating next to the button that opened it (the emoji picker, the GIF window): fixed, placed by
+// lib/floating.ts floatingBox (above the button when there is room, else below; its right edge on the button's),
+// closed by a pointer down outside it and its button, Escape (on the document: before the windows and the drawers
+// behind, which listen on `window`) or a resize of the panel. Rendered only while open (its owner stops rendering it
+// on `onClose`). `portal`: rendered in <body>, out of a drawer's transform and stacking.
+import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type Ref } from 'react';
+import { createPortal } from 'react-dom';
+import { floatingBox } from '../lib/floating';
+
+export interface FloatingProps extends HTMLAttributes<HTMLDivElement> {
+  anchor: Element;
+  onClose: () => void;
+  maxW?: number;
+  maxH?: number;
+  portal?: boolean;
+  /** Its size once placed (for what it holds). */
+  onPlace?: (size: { width: number; height: number }) => void;
+  ref?: Ref<HTMLDivElement>;
+}
+
+export function Floating({ anchor, onClose, maxW = 352, maxH = 380, portal, onPlace, ref, ...rest }: FloatingProps) {
+  const el = useRef<HTMLDivElement>(null);
+  const latest = useRef({ onClose, onPlace });
+  useLayoutEffect(() => {
+    latest.current = { onClose, onPlace };
+  });
+  useLayoutEffect(() => {
+    const b = floatingBox(anchor.getBoundingClientRect(), { width: innerWidth, height: innerHeight }, maxW, maxH);
+    Object.assign(el.current!.style, {
+      width: `${b.width}px`,
+      height: `${b.height}px`,
+      top: `${b.top}px`,
+      left: `${b.left}px`,
+    });
+    latest.current.onPlace?.({ width: b.width, height: b.height });
+  }, [anchor, maxW, maxH]);
+  useEffect(() => {
+    const close = () => latest.current.onClose();
+    const down = (e: PointerEvent) => {
+      const path = e.composedPath();
+      if (el.current && !path.includes(el.current) && !path.includes(anchor)) close();
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      close();
+    };
+    document.addEventListener('pointerdown', down, true);
+    document.addEventListener('keydown', key);
+    addEventListener('resize', close);
+    return () => {
+      document.removeEventListener('pointerdown', down, true);
+      document.removeEventListener('keydown', key);
+      removeEventListener('resize', close);
+    };
+  }, [anchor]);
+
+  const setRef = (node: HTMLDivElement | null) => {
+    el.current = node;
+    if (typeof ref === 'function') ref(node);
+    else if (ref) ref.current = node;
+  };
+  const win = <div ref={setRef} {...rest} />;
+  return portal ? createPortal(win, document.body) : win;
+}

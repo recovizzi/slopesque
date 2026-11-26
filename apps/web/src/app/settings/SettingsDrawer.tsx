@@ -4,7 +4,6 @@ import { ExtensionTab } from './ExtensionTab';
 import { GameTab } from './GameTab';
 import { Profile } from './Profile';
 import { Drawer, DrawerBody, IconButton, Tabs } from '../../design';
-import type { EmojiPop } from '../../lib/emoji';
 
 export type SettingsTab = 'profile' | 'extension' | 'game';
 
@@ -15,12 +14,11 @@ export interface SettingsDrawerProps {
   onClose: () => void;
   /** No settings at the first launch. */
   first: boolean;
-  pop: EmojiPop | null;
   /** The window to change my code (Profil → Compte). */
   onCode: () => void;
 }
 
-export function SettingsDrawer({ open, tab, onTab, onClose, first, pop, onCode }: SettingsDrawerProps) {
+export function SettingsDrawer({ open, tab, onTab, onClose, first, onCode }: SettingsDrawerProps) {
   return (
     <Drawer side="right" onClose={onClose}>
       {!first && (
@@ -37,13 +35,7 @@ export function SettingsDrawer({ open, tab, onTab, onClose, first, pop, onCode }
             <IconButton icon="close" label="Fermer" onClick={onClose} />
           </Tabs>
           <DrawerBody key={open ? 'open' : 'closed'}>
-            {tab === 'profile' ? (
-              <Profile pop={pop} onCode={onCode} />
-            ) : tab === 'extension' ? (
-              <ExtensionTab />
-            ) : (
-              <GameTab />
-            )}
+            {tab === 'profile' ? <Profile onCode={onCode} /> : tab === 'extension' ? <ExtensionTab /> : <GameTab />}
           </DrawerBody>
         </>
       )}

@@ -6,8 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ServerGifs, toggleGifFavorite } from '../../../app/net';
 import { useStore } from '../../../app/store';
-import { cls, Icon, Pressable, Tabs, TextInput } from '../../../design';
-import { useFloating } from '../floating';
+import { cls, Floating, Icon, Pressable, Tabs, TextInput } from '../../../design';
 import { gifColumns, gifCredit, gifStatus, SEARCH_DELAY, type Gif, type GifSource, type GifTab } from './model';
 import { useGifFeed } from './useGifFeed';
 
@@ -20,14 +19,12 @@ export interface GifPickerProps {
 const NONE: Gif[] = [];
 
 export function GifPicker({ anchor, onPick, onClose, source: given }: GifPickerProps) {
-  const ref = useRef<HTMLDivElement>(null),
-    input = useRef<HTMLInputElement>(null),
+  const input = useRef<HTMLInputElement>(null),
     timer = useRef(0);
   const recent = useStore(s => s.device.gifRecent),
     favorites = useStore(s => s.account?.gifFavorites) ?? NONE;
   const [source] = useState(() => given ?? new ServerGifs());
   const feed = useGifFeed(source, recent.length ? 'recent' : 'trending');
-  useFloating(ref, anchor, onClose, 380, 460);
   useEffect(() => {
     requestAnimationFrame(() => input.current?.focus());
     return () => clearTimeout(timer.current);
@@ -53,7 +50,15 @@ export function GifPicker({ anchor, onPick, onClose, source: given }: GifPickerP
   };
 
   return (
-    <div ref={ref} className="gif-pop" role="dialog" aria-label="GIF">
+    <Floating
+      anchor={anchor}
+      onClose={onClose}
+      maxW={380}
+      maxH={460}
+      className="gif-pop"
+      role="dialog"
+      aria-label="GIF"
+    >
       <div className="gif-head">
         <TextInput
           ref={input}
@@ -100,7 +105,7 @@ export function GifPicker({ anchor, onPick, onClose, source: given }: GifPickerP
         </p>
       </div>
       <p className="gif-credit">{gifCredit(feed.provider)}</p>
-    </div>
+    </Floating>
   );
 }
 

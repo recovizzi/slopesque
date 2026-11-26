@@ -1,5 +1,5 @@
 // Reactions (openspec: chat-activity, Réactions): the bar under a hovered message — my 4 last reactions, « + » for the
-// picker, « Répondre » — and the reactions given, each with its count and who (hovered: the names, hover.ts).
+// picker, « Répondre » — and the reactions given, each with its count and who (hovered: the names, design/HoverTip).
 import type { CSSProperties, Ref } from 'react';
 import type { MemberView } from '@slopesque/shared';
 import { cls, Icon, Pressable, RichText } from '../../../design';

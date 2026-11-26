@@ -149,12 +149,15 @@ app/        la coque : App (état partagé de la coque), Header, LeftDrawer, Sta
             (Socket.IO : état complet puis événements numérotés), settings/ (onglets), pages/ (hors ligne, fatale,
             avis), styles.ts (LA liste ordonnée des feuilles de style)
 design/     la bibliothèque de composants : Button, IconButton, Field, TextInput, Select, Checkbox, Segmented,
-            Tabs, Modal, Drawer, Popover / Menu, Chip, Badge, Card, Timer, Avatar, Who, Icon (+ icons.tsx),
-            Note, EmptyState, Choice, RichText ; tokens.css (les jetons), base.css ; kit/ (la page ?kit)
+            Tabs, Modal, Drawer, Popover / Menu, Floating (fenêtre près de son bouton : emoji, GIF), HoverTip
+            (l'infobulle des noms), Chip, Badge, Card, Timer, Avatar, Who, Icon (+ icons.tsx), Note, EmptyState,
+            Choice, RichText ; tokens.css (les jetons), base.css ; kit/ (la page ?kit)
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
             chat/ (messages/ composer/ gifs/ emoji/)  poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
             rooms/  account/  palmares/  credit/  vote/  activity-picker/  web/
-lib/        fonctions sans DOM partagées : texte en segments (rich-text.ts), liens, emoji, appareil, caches, géométrie
+lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), liens, emoji, appareil, caches, géométrie
+            (sans DOM, sauf la copie de secours clipboard.ts et l'image allégée light-image.ts) ; comme design/,
+            n'importe rien de features/ ni d'app/
 fx/         effets plein écran (canvas, éléments construits par le DOM)
 ```
 
@@ -168,7 +171,8 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 - **Couleurs** : un jeton de `tokens.css`, ou une propriété nommée en tête de la feuille de la fonctionnalité
   (`--cg-*`, `--hd-*`, `--co-*`, `--tarot-*`). Aucune couleur en dur dans une règle.
 - **Styles** : une feuille par composant ou fonctionnalité, à côté de son code, ajoutée à `app/styles.ts` à son
-  niveau (jetons → base → design → app → features → fx → infobulle) ; jamais d'`import` CSS dans un composant.
+  niveau (jetons → base → design → app → features → fx → infobulle → page ?kit, dont chaque règle est sous ses propres
+  classes) ; jamais d'`import` CSS dans un composant.
 - **Taille** : 300 lignes au plus par fichier (sinon un commentaire `size-exception:` dit pourquoi en tête), vérifiée
   dans tous les paquets (et dans `tools/`, par `pnpm lint:tools`) par `tools/check-size.mjs`.
 - **Hooks** : les règles des hooks et des dépendances complètes (ESLint `react-hooks`) ; une valeur qu'un effet lit
@@ -176,6 +180,12 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 - **Logique pure à part** : calculs, géométrie, tris et libellés dans `model.ts` (testés par Vitest) ; les
   composants affichent. Un rayon du Demi-disque est une valeur 0 → 100 ; seul le composant du disque parle en
   coordonnées SVG.
+- **Pas d'élément construit à la main** : ni `document.createElement`, ni `createRoot(`, ni `new DOMParser` hors des
+  exceptions nommées de `scripts/source-allowlist.mjs` (`DOM_BUILD`, chacune avec sa raison) : la racine de l'app
+  (`main.tsx`), les effets (`fx/`), les vols de cartes et de jetons, la copie de secours, les canvas (image allégée,
+  carte de chaleur), la page lue par `DOMParser` (`features/web/integrations.ts`). Une fenêtre près de son bouton est
+  un `Floating` ; l'élément web du sélecteur d'emoji (`features/chat/emoji/picker.ts`, un seul pour le panneau) est
+  pris dans la fenêtre React qui le montre.
 - **Animations** (cartes, jetons) : impératives, hors React, en clonant les nœuds déjà rendus (une pièce qui vole
   sans modèle sur la table, comme les jetons du Hold'em, est dessinée par React dans sa propre petite racine).
 

@@ -7,11 +7,13 @@
 //      CSS (a class, `var(--…)`); a canvas colour lives in fx/palette.ts; `hsl(${hue} …)` computed from a hue is fine;
 //   5. a stylesheet is imported by app/styles.ts only, no component imports its own `.css`;
 //   6. the library's controls, never hand-made: no <button>, <input>, <select>, <textarea>, tab role or library class
-//      (`btn`…) outside design/.
+//      (`btn`…) outside design/;
+//   7. no element built by hand: no document.createElement, createRoot( or new DOMParser outside named exceptions
+//      (the app's root, canvas effects, flying pieces…); and lib/, design/ import nothing from features/ or app/.
 // Provisional exceptions: scripts/source-allowlist.mjs (each with its owner; the list only shrinks).
 import fs from 'node:fs';
 import path from 'node:path';
-import { COLOURS_TS, CONTROLS, CSS_IMPORTS, HTML } from './source-allowlist.mjs';
+import { COLOURS_TS, CONTROLS, CSS_IMPORTS, DOM_BUILD, HTML } from './source-allowlist.mjs';
 
 const SRC = path.resolve(import.meta.dirname, '../src');
 const files = [];
@@ -177,8 +179,48 @@ function checkControls(list) {
 }
 errors.push(...checkControls(files));
 
+// ---- No element built by hand (7): React renders the views. Exceptions: DOM_BUILD in source-allowlist.mjs
+// ({ 'file' or 'dir/': why }). And the direction of the imports: lib/ and design/ never import a feature or the shell.
+function checkDomBuild(list) {
+  const out = [],
+    used = new Set();
+  const BUILD = /\bdocument\.createElement(?:NS)?\(|\bcreateRoot\(|\bnew DOMParser\b/g;
+  const UP = /^\s*(?:import|export)\b[^'"]*['"](\.\.\/)+(?:features|app)\//m;
+  const allowed = f => Object.keys(DOM_BUILD).find(k => (k.endsWith('/') ? f.startsWith(k) : f === k));
+  for (const f of list) {
+    if (!/\.tsx?$/.test(f) || /\.test\.tsx?$/.test(f)) continue;
+    const code = fs
+      .readFileSync(path.join(SRC, f), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '))
+      .replace(/(^|\s)\/\/.*$/gm, '$1');
+    const hits = [...code.matchAll(BUILD)];
+    if (hits.length) {
+      const k = allowed(f);
+      if (k) used.add(k);
+      else
+        out.push(
+          ...hits.map(
+            m =>
+              `${f}:${code.slice(0, m.index).split('\n').length}: « ${m[0]} » builds an element by hand: render it with React`,
+          ),
+        );
+    }
+    if (/^(lib|design)\//.test(f) && UP.test(code))
+      out.push(`${f}: imports from features/ or app/ (lib/ and design/ come first: move what it needs down)`);
+  }
+  for (const k of Object.keys(DOM_BUILD))
+    if (!used.has(k))
+      out.push(
+        `scripts/source-allowlist.mjs: ${k} builds no element by hand any more (or is gone): remove it from DOM_BUILD`,
+      );
+  return out;
+}
+errors.push(...checkDomBuild(files));
+
 if (errors.length) {
   console.error(errors.map(e => `✗ ${e}`).join('\n'));
   process.exit(1);
 }
-console.log(`✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls)`);
+console.log(
+  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand)`,
+);

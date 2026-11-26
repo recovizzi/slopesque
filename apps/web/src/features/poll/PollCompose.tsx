@@ -4,7 +4,8 @@ import { Fragment, useState, type Dispatch, type SetStateAction } from 'react';
 import { Poll } from '@slopesque/engines';
 import { useStore } from '../../app/store';
 import { Button, Field, FileInput, Note, Segmented, TextInput } from '../../design';
-import type { EmojiPop } from '../../lib/emoji';
+import { EmojiPicker } from '../chat/emoji/EmojiPicker';
+import { GifPicker } from '../chat/gifs/GifPicker';
 import { ChoiceRow, ChoiceStickers, type MediaKind, type MediaTarget } from './ChoiceRow';
 import { Gradient } from './Gradient';
 import * as M from './model';
@@ -18,15 +19,15 @@ export interface PollComposeProps {
   /** A problem to say (a file that isn't an image, the poll refused…). */
   note: string;
   onNote: (s: string) => void;
-  pop: EmojiPop | null;
 }
 
-export function PollCompose({ draft, onDraft, note, onNote, pop }: PollComposeProps) {
+export function PollCompose({ draft, onDraft, note, onNote }: PollComposeProps) {
   const stickers = useStore(s => s.room!.stickers);
   const [menu, setMenu] = useState<number | null>(null), // the choice whose "+" menu is open
     [stickersFor, setStickersFor] = useState<number | null>(null); // the choice whose room stickers are shown
-  const media = useChoiceMedia(onDraft, onNote, pop);
-  const n = draft.choices.length,
+  const media = useChoiceMedia(onDraft, onNote);
+  const { gif, emoji } = media,
+    n = draft.choices.length,
     withPics = draft.kind === 'choices';
   const alert = note ? <Note tone="alert">{note}</Note> : null;
 
@@ -44,7 +45,7 @@ export function PollCompose({ draft, onDraft, note, onNote, pop }: PollComposePr
   };
 
   return (
-    <div className="poll-compose" ref={media.gifHost}>
+    <div className="poll-compose">
       <Field label="Question">
         <TextInput
           data-poll="question"
@@ -125,6 +126,22 @@ export function PollCompose({ draft, onDraft, note, onNote, pop }: PollComposePr
         </div>
       )}
       <FileInput ref={media.file} accept="image/*" onFiles={([f]) => void media.onFile(f)} />
+      {gif && (
+        <GifPicker
+          key={gif.key}
+          anchor={gif.anchor}
+          onPick={g => media.chooseGif(gif.key, g)}
+          onClose={media.closeGif}
+        />
+      )}
+      {emoji && (
+        <EmojiPicker
+          anchor={emoji.anchor}
+          keepOpen
+          onPick={e => media.insertEmoji(emoji.key, emoji.input, e)}
+          onClose={media.closeEmoji}
+        />
+      )}
     </div>
   );
 }

@@ -8,7 +8,8 @@ import { useStore } from '../store';
 import { PhotoField } from './PhotoField';
 import { Field, Pressable, Range, RichText, TextInput } from '../../design';
 import { AccountSection } from '../../features/account/AccountSection';
-import { codeOf, THUMBS_UP, type EmojiPop } from '../../lib/emoji';
+import { EmojiPicker } from '../../features/chat/emoji/EmojiPicker';
+import { codeOf, THUMBS_UP } from '../../lib/emoji';
 
 type Changes = { name?: string; hue?: number; quick?: string };
 
@@ -18,7 +19,7 @@ async function save(p: Changes) {
   else useStore.getState().set({ note: r.error });
 }
 
-export function Profile({ pop, onCode }: { pop: EmojiPop | null; onCode: () => void }) {
+export function Profile({ onCode }: { onCode: () => void }) {
   const account = useStore(s => s.account),
     room = useStore(s => s.room);
   const [name, setName] = useState(account?.name ?? '');
@@ -47,7 +48,7 @@ export function Profile({ pop, onCode }: { pop: EmojiPop | null; onCode: () => v
         />
       </Field>
       <HueField hue={me?.hue ?? account.hue ?? 222} others={others} />
-      <QuickField quick={account.quick || THUMBS_UP} pop={pop} />
+      <QuickField quick={account.quick || THUMBS_UP} />
       <AccountSection onChange={onCode} />
     </>
   );
@@ -105,34 +106,36 @@ function HueField({ hue, others }: { hue: number; others: MemberView[] }) {
 }
 
 /** My reaction to a double click on a message: a standard emoji (a custom one exists only in its room). */
-function QuickField({ quick, pop }: { quick: string; pop: EmojiPop | null }) {
-  const [note, setNote] = useState('');
+function QuickField({ quick }: { quick: string }) {
+  const [note, setNote] = useState(''),
+    [picking, setPicking] = useState<Element | null>(null); // the emoji window, next to the button
   return (
     <Field
       as="div"
       label="Réaction au double-clic"
       help={note ? <b>{note}</b> : 'Double-clique sur un message pour réagir avec cet emoji.'}
     >
-      <Pressable
-        className="quick-btn"
-        onClick={ev =>
-          void pop?.open(ev.currentTarget, e => {
-            if (e.startsWith(':'))
-              setNote("Choisis un emoji standard : un emoji personnalisé n'existe que dans son salon.");
-            else {
-              setNote('');
-              void save({ quick: e });
-            }
-          })
-        }
-        title="Changer d'emoji"
-      >
+      <Pressable className="quick-btn" onClick={ev => setPicking(ev.currentTarget)} title="Changer d'emoji">
         <span className="quick-emoji">
           <RichText text={quick} links={false} />
         </span>
         {codeOf(quick) && <code>:{codeOf(quick)}:</code>}
         <small>Changer</small>
       </Pressable>
+      {picking && (
+        <EmojiPicker
+          anchor={picking}
+          onPick={e => {
+            if (e.startsWith(':'))
+              setNote("Choisis un emoji standard : un emoji personnalisé n'existe que dans son salon.");
+            else {
+              setNote('');
+              void save({ quick: e });
+            }
+          }}
+          onClose={() => setPicking(null)}
+        />
+      )}
     </Field>
   );
 }

@@ -1,15 +1,17 @@
 // The panel: the header (Header.tsx), the left drawer (the players, the chat in a game: LeftDrawer.tsx), the stage
 // (the activity, or a page instead of it: Stage.tsx, pages/), the right drawer (the settings: settings/). This file
-// holds what they share: which drawer and tab are open, the window to change my code, the emoji window.
-import { useRef, useState } from 'react';
+// holds what they share: which drawer and tab are open, the window to change my code; and the hover tip of the names
+// behind a count, once for the panel.
+import { useState } from 'react';
 import { newCode } from '@slopesque/engines';
-import { useBodyClasses, useEmojiPop, useShellEscape, useVoteOpensChat } from './hooks';
+import { useBodyClasses, useShellEscape, useTheme, useVoteOpensChat } from './hooks';
 import { Header } from './Header';
 import { LeftDrawer, type LeftTab } from './LeftDrawer';
 import { NoticeModal } from './pages/NoticeModal';
 import { SettingsDrawer, type SettingsTab } from './settings/SettingsDrawer';
 import { Stage } from './Stage';
 import { useStore } from './store';
+import { HoverTip } from '../design';
 import { CodeModal } from '../features/account/CodeModal';
 import type { CodeMode } from '../features/account/model';
 
@@ -23,8 +25,7 @@ export function App() {
   const [leftTab, setLeftTab] = useState<LeftTab>('chat');
   const [codeModal, setCodeModal] = useState<{ first: boolean; start: CodeMode | null } | null>(null);
   const [welcomeCode] = useState(() => newCode()); // drawn at the first launch; kept only after « Continuer »
-  const popHost = useRef<HTMLDivElement>(null);
-  const pop = useEmojiPop(popHost, device.theme);
+  useTheme(device.theme);
 
   const first = !device.code;
   const blocked = first || !!fatal || roomStatus !== 'ok' || !room || !account;
@@ -64,7 +65,6 @@ export function App() {
         <Stage
           welcomeCode={welcomeCode}
           blocked={blocked}
-          pop={pop}
           onCode={mode => setCodeModal({ first: true, start: mode })}
           onRooms={() => openSettings('extension')}
           onGameSettings={() => openSettings('game')}
@@ -75,7 +75,6 @@ export function App() {
           onTab={setTab}
           onClose={() => setRightOpen(false)}
           first={first}
-          pop={pop}
           onCode={() => setCodeModal({ first: false, start: null })}
         />
       </div>
@@ -88,7 +87,7 @@ export function App() {
           onDone={() => setCodeModal(null)}
         />
       )}
-      <div ref={popHost} />
+      <HoverTip />
     </>
   );
 }
