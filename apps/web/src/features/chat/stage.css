@@ -1,0 +1,20 @@
+/* The Chat activity stage and the players' list. */
+/* the Chat activity: the chat instead of the game, as wide as the stage allows (it follows the left drawer) */
+.chat-stage { display: none; }
+.activity-chat .stage-grid { display: none; }
+.activity-chat .chat-stage { display: flex; justify-content: center; height: 100%; padding: 12px 16px 14px; }
+.chat-stage .chat-box { width: min(100%, 860px); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.chat-stage .chat { padding: 14px 18px; gap: 8px; font-size: 15px; }
+.chat-stage .msg-sticker { --maxw: 128px; --maxh: 128px; }
+.chat-stage .msg-image { --maxw: 480px; --maxh: 340px; }
+.chat-stage .msg-gif-box { --maxw: 320px; --maxh: 260px; }
+.chat-stage .chat-form { padding: 10px; }
+/* the players (activities without points, and the Chat activity) */
+.people { list-style: none; margin: 0; padding: 8px; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+.person { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 8px; min-height: 40px; }
+.person.is-me { background: var(--surface-2); }
+.person-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.person-name i { color: var(--muted); font-weight: 400; font-size: 12px; }
+.role { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); }
+.role .crown svg { width: 12px; height: 12px; }
+.people-note { padding: 4px 14px 12px; }

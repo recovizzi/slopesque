@@ -6,7 +6,9 @@ import { confetti } from './confetti';
 import { firework } from './firework';
 import { FxLayer, reduced, type Who } from './layer';
 import { screamer, still } from './screamer';
-import { hammer, hit, tomato } from './strike';
+import { hammer } from './hammer';
+import { hit } from './hit';
+import { tomato } from './tomato';
 
 let layer: FxLayer | null = null;
 
