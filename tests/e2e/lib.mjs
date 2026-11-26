@@ -2,6 +2,7 @@
 // and browsers loaded with the built extension, each with its own profile (its own device storage, its own code).
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
@@ -26,17 +27,43 @@ export const until = async (fn, ms = 5000) => { const end = Date.now() + ms; whi
 
 let server = null;
 process.on('exit', () => server?.kill());
-process.on('uncaughtException', e => { console.error(e); server?.kill(); process.exit(1); });
+// a failing step: the server stopped for good (the port free) before leaving, so the next suite can start its own
+process.on('uncaughtException', async e => { console.error(e); await stopServer().catch(() => {}); process.exit(1); });
+/** Nothing listens on the port (the server it binds to: 0.0.0.0). */
+const portFree = () => new Promise(resolve => {
+  const probe = net.createServer().once('error', () => resolve(false));
+  probe.once('listening', () => probe.close(() => resolve(true))).listen(PORT, '0.0.0.0');
+});
 export async function startServer() {
   if (STACK) {
     execFileSync('docker', [...compose, 'start', 'server'], { stdio: 'ignore' });
     if (!(await until(async () => (await fetch(`${SERVER}/api/health`)).ok, 60000))) throw new Error('the stack\'s server did not start');
     return;
   }
-  server = spawn(process.execPath, ['dist/main.js'], { cwd: serverDir, env, stdio: ['ignore', 'inherit', 'inherit'] });
-  if (!(await until(async () => (await fetch(`${SERVER}/api/health`)).ok, 15000))) throw new Error('the server did not start');
+  // a server still on the port (the previous suite's, still stopping) would answer the health check, then go away
+  if (!(await until(portFree, 15000))) throw new Error(`port ${PORT} still taken: another server runs there`);
+  const s = server = spawn(process.execPath, ['dist/main.js'], { cwd: serverDir, env, stdio: ['ignore', 'inherit', 'inherit'] });
+  let exit = null;
+  s.once('exit', code => { exit = code ?? 'signal'; });
+  if (!(await until(async () => exit !== null || (await fetch(`${SERVER}/api/health`)).ok, 15000)) || exit !== null) {
+    if (server === s) server = null;
+    s.kill();
+    throw new Error(exit !== null ? `the server stopped at start (${exit})` : 'the server did not start');
+  }
 }
-export async function stopServer() { if (STACK) { execFileSync('docker', [...compose, 'stop', 'server'], { stdio: 'ignore' }); return; } if (!server) return; const s = server; server = null; s.kill(); await new Promise(r => s.once('exit', r)); }
+export async function stopServer() {
+  if (STACK) { execFileSync('docker', [...compose, 'stop', 'server'], { stdio: 'ignore' }); return; }
+  if (!server) return;
+  const s = server;
+  server = null;
+  if (s.exitCode === null && s.signalCode === null) {
+    const gone = new Promise(r => s.once('exit', r));
+    s.kill();
+    // a server that doesn't stop within 10 s is killed outright
+    if (!(await Promise.race([gone.then(() => true), new Promise(r => setTimeout(r, 10000, false))]))) { s.kill('SIGKILL'); await gone; }
+  }
+  if (!(await until(portFree, 5000))) throw new Error(`port ${PORT} still taken after the server stopped`);
+}
 export const admin = (...args) => (STACK ? execFileSync('docker', [...compose, 'exec', '-T', 'server', 'admin', ...args], { encoding: 'utf8' })
   : execFileSync(process.execPath, ['dist/admin.js', ...args], { cwd: serverDir, env, encoding: 'utf8' }));
 
