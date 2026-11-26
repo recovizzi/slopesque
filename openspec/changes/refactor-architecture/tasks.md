@@ -31,7 +31,7 @@
 
 ## 5. Révision complète (élargissement du 2026-11-26)
 
-- [ ] 5.1 [all] Vérification de la refonte de l'interface : e2e complets (dev puis pile locale), `security.test.ts`, captures comparées
+- [x] 5.1 [all] Vérification de la refonte de l'interface : e2e complets (dev puis pile locale), `security.test.ts`, captures comparées
 - [x] 5.2 [shared] Protocole découpé par domaine (`protocol/`), réexporté ; test d'égalité du registre des intentions
 - [x] 5.3 [shared] Vues des jeux tirées des types des moteurs ; plus aucun `as unknown as` entre protocole et moteurs
 - [x] 5.4 [engines] `tarot.ts`, `tarot-ai.ts`, `holdem.ts` découpés (≤ 300 lignes), mêmes tests et mêmes duels
@@ -56,9 +56,11 @@
 
 ## 7. Revue finale : écarts trouvés par les audits indépendants (2026-11-26)
 
-- [ ] 7.1 [web] Fin des restes de transition : `GifPop`, `EmojiPop` et la prop `pop` remplacés par des composants (`GifPicker`, une fenêtre emoji en React) ; l'infobulle (`hover.ts`) et la fenêtre emoji (`picker.ts`) en React ; `check-source` refuse `document.createElement` / `createRoot` hors des exceptions nommées (effets, vols de cartes, canvas) ; feuille du `?kit` rangée
-- [ ] 7.2 [web] Nettoyage : noms des jeux et des activités tirés du catalogue (titres des tables, des règles, `preDealTitle`, commandes) ; états remis à zéro par une `key` ou dérivés, plus par un effet ; pas de `Date.now()` dans un rendu ; sélecteurs CSS et exports morts retirés ; tests des aides de `lib/`
+- [x] 7.1 [web] Fin des restes de transition : `GifPop`, `EmojiPop` et la prop `pop` remplacés par des composants (`GifPicker`, une fenêtre emoji en React) ; l'infobulle (`hover.ts`) et la fenêtre emoji (`picker.ts`) en React ; `check-source` refuse `document.createElement` / `createRoot` hors des exceptions nommées (effets, vols de cartes, canvas) ; feuille du `?kit` rangée
+- [x] 7.2 [web] Nettoyage : noms des jeux et des activités tirés du catalogue (titres des tables, des règles, `preDealTitle`, commandes) ; états remis à zéro par une `key` ou dérivés, plus par un effet ; pas de `Date.now()` dans un rendu ; sélecteurs CSS et exports morts retirés ; tests des aides de `lib/`
 - [ ] 7.3 [server, shared] Les réglages propres à un jeu (règles du Hold'em, objectif de la Coinche, donne, décompte de la Coinche, joueurs du Tarot) déclarés par le jeu (augmentation de types, même fil) ; listes du protocole tirées d'une seule source (activités, modes, `holdem:act`, `coinche:say`) ; raccourcis restants du registre retirés ; snapshot étendu aux constantes
-- [ ] 7.4 [server] Chaque table écrite par son service (messages par `ChatService`, salons par `RoomsService`, membres par `RoomMembers`) ; code mort ; minuteurs arrêtés à l'arrêt du serveur ; tests du noyau (votes, aiguillage d'activité, points, chargement)
-- [ ] 7.5 [engines, outillage, docs] Utilitaires communs des moteurs (paquet de cartes, libellés, niveaux des robots) ; `holdem-ai.ts` découpé ; lint de l'extension sans build préalable ; docs exactes (CLAUDE.md, ARCHITECTURE.md, décisions 8, 9, 14)
+- [x] 7.4 [server] Chaque table écrite par son service (messages par `ChatService`, salons par `RoomsService`, membres par `RoomMembers`) ; code mort ; minuteurs arrêtés à l'arrêt du serveur ; tests du noyau (votes, aiguillage d'activité, points, chargement)
+- [x] 7.5 [engines, outillage, docs] Utilitaires communs des moteurs (paquet de cartes, libellés, niveaux des robots) ; `holdem-ai.ts` découpé ; lint de l'extension sans build préalable ; docs exactes (CLAUDE.md, ARCHITECTURE.md, décisions 8, 9, 14)
 - [ ] 7.6 [all] Vérification finale : `pnpm check`, e2e (dev et pile locale), captures
+- [ ] 7.7 [server] Bug : un coup impossible d'un robot (Coinche, repli `legal[0]`) levait une erreur dans un minuteur et arrêtait tout le serveur — cause corrigée, et aucun minuteur de jeu ne peut plus faire tomber le serveur
+- [ ] 7.8 [server] Les trois derniers raccourcis du registre (`emit`, `activity`, `scope`) retirés de leurs appelants (chat, votes, aiguillage, sondage du chat) ; niveaux des robots tirés des moteurs
