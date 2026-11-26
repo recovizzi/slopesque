@@ -62,5 +62,6 @@
 - [x] 7.4 [server] Chaque table écrite par son service (messages par `ChatService`, salons par `RoomsService`, membres par `RoomMembers`) ; code mort ; minuteurs arrêtés à l'arrêt du serveur ; tests du noyau (votes, aiguillage d'activité, points, chargement)
 - [x] 7.5 [engines, outillage, docs] Utilitaires communs des moteurs (paquet de cartes, libellés, niveaux des robots) ; `holdem-ai.ts` découpé ; lint de l'extension sans build préalable ; docs exactes (CLAUDE.md, ARCHITECTURE.md, décisions 8, 9, 14)
 - [ ] 7.6 [all] Vérification finale : `pnpm check`, e2e (dev et pile locale), captures
-- [ ] 7.7 [server] Bug : un coup impossible d'un robot (Coinche, repli `legal[0]`) levait une erreur dans un minuteur et arrêtait tout le serveur — cause corrigée, et aucun minuteur de jeu ne peut plus faire tomber le serveur
+- [x] 7.7 [server] Bug : un coup impossible d'un robot (Coinche, repli `legal[0]`) levait une erreur dans un minuteur et arrêtait tout le serveur — cause corrigée, et aucun minuteur de jeu ne peut plus faire tomber le serveur
 - [x] 7.8 [server] Les trois derniers raccourcis du registre (`emit`, `activity`, `scope`) retirés de leurs appelants (chat, votes, aiguillage, sondage du chat) ; niveaux des robots tirés des moteurs
+- [ ] 7.9 [server] Aucun minuteur du serveur ne peut faire tomber le processus (Roulette, Sondage, sondage du chat, Demi-disque, votes, présence, avis de la console, aperçus de liens) ; journalisation de dernier recours des rejets non gérés
