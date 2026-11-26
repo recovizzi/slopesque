@@ -105,17 +105,17 @@ export function sortHand(cs: CCard[], trump: Trump | null = null) {
 export const team = (c: Pick<Coinche, 'seats'>, s: string) => (c.seats.indexOf(s) % 2) as 0 | 1;
 const next = (c: Pick<Coinche, 'seats'>, s: string, k = 1) => c.seats[(c.seats.indexOf(s) + k) % 4]!;
 export const partnerOf = (c: Pick<Coinche, 'seats'>, s: string) => next(c, s, 2);
-
 /** A new game (scores at 0): the dealer is the last seat, the first one speaks. */
-export function newGame(seats: string[], target = 1000, now = Date.now()): Coinche {
-  const c = { seats: [...seats], dealer: seats[3]!, scores: [0, 0], target, deal: 0, startedAt: now, history: [], over: false, winner: null } as unknown as Coinche;
-  dealHand(c, false);
-  return c;
-}
-
+export const newGame = (seats: string[], target = 1000, now = Date.now()): Coinche =>
+  dealt({ seats: [...seats], dealer: seats[3]!, scores: [0, 0], target, deal: 0, startedAt: now, history: [],
+    over: false, winner: null }, false, null);
 /** The next deal: the dealer moves on (not before the first), 8 cards each, the bidding opens on his left. */
 export function dealHand(c: Coinche, rotate = true, mode: DealMode = 'random') {
-  const pile = mode === 'classic' ? gathered(c) : null;
+  dealt(c, rotate, mode === 'classic' ? gathered(c) : null);   // the last deal's cards gathered before the dealer moves
+}
+/** A new deal in the game `c` (a new one, or between two deals): from the pile (« classic ») or a shuffled pack. */
+function dealt<C extends Pick<Coinche, 'seats' | 'dealer' | 'deal'> & Partial<Coinche>>(
+  c: C, rotate: boolean, pile: CCard[] | null) {
   if (rotate) c.dealer = next(c, c.dealer);
   const hands: Record<string, CCard[]> = Object.fromEntries(c.seats.map(s => [s, [] as CCard[]]));
   if (pile) {   // as at a table: the pack cut, then 3, 2 and 3 cards to each, from the dealer's left
@@ -126,10 +126,11 @@ export function dealHand(c: Coinche, rotate = true, mode: DealMode = 'random') {
     const cards = shuffle(deck());
     for (let k = 0; k < 4; k++) { const s = next(c, c.dealer, k + 1); hands[s] = sortHand(cards.slice(k * 8, k * 8 + 8)); }
   }
-  Object.assign(c, { hands, phase: 'bid', speeches: [], contract: null, passes: 0, coincheBy: null, answer: [], turn: next(c, c.dealer), trick: [], lastTrick: [], lastWinner: null,
-    tricks: Object.fromEntries(c.seats.map(s => [s, []])), winners: [], belote: { by: null, said: 0 }, result: null, note: '', deal: c.deal + 1 });
+  return Object.assign(c, { hands, phase: 'bid' as const, speeches: [], contract: null, passes: 0, coincheBy: null,
+    answer: [], turn: next(c, c.dealer), trick: [], lastTrick: [], lastWinner: null,
+    tricks: Object.fromEntries(c.seats.map(s => [s, []])), winners: [], belote: { by: null, said: 0 }, result: null,
+    note: '', deal: c.deal + 1 });
 }
-
 /** The last deal's cards as they lie on the table at its end (« classic » deal): each team's tricks in the order they
  *  were taken, the bidders' first; after four passes, the hands thrown in as held. Null before the first deal. */
 function gathered(c: Coinche): CCard[] | null {

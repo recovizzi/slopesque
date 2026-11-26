@@ -50,3 +50,5 @@ export interface Holdem {
   result: HandResult | null;
   startedAt: number;
 }
+/** The game as a seat sees it (holdemView): the same, with the deck always empty (never sent). */
+export interface HoldemView extends Holdem { deck: [] }
