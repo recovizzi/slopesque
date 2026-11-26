@@ -3,7 +3,8 @@
 // secret). An open poll is not lost when the activity changes: it goes on in the chat (ChatPolls).
 import { Injectable } from '@nestjs/common';
 import { Poll } from '@slopesque/engines';
-import type { ActivityChoice, Intent, PollAnswer, PollPicView, PollView } from '@slopesque/shared';
+import { ACTIVITY_NAMES, type ActivityChoice, type Intent, type PollAnswer, type PollPicView, type PollView }
+  from '@slopesque/shared';
 import { MediaService } from '../../media/media.service.js';
 import { RoomLibrary } from '../../chat/library.service.js';
 import { UserError } from '../../errors.js';
@@ -28,7 +29,7 @@ export class PollActivity implements Activity {
   constructor(private readonly rooms: RoomRegistry, private readonly chatPolls: ChatPolls, private readonly media: MediaService,
     private readonly library: RoomLibrary, private readonly switcher: ActivitySwitch) {}
 
-  label() { return 'Sondage'; }
+  label() { return ACTIVITY_NAMES.poll; }
 
   init(rt: RoomRt) {
     const ps = (rt.room.rules.poll ?? {}) as { seconds?: number; secret?: boolean; round?: number };

@@ -1,9 +1,9 @@
 // Partie, for the players who aren't the host: each setting on its line — what it is (and does) on the left, the
 // host's choice on the right — read only; a long choice goes on its own line.
 import type { ReactNode } from 'react';
-import { cardGameOf, type RoomState } from '@slopesque/shared';
+import { ACTIVITY_NAMES, CARD_GAME_NAMES, DISK_MODE_NAMES, cardGameOf, type RoomState } from '@slopesque/shared';
 import { useStore } from '../store';
-import { ACT_HELP, ACT_NAMES, GAME_HELP, GAME_NAMES, LEVEL_NAMES } from './texts';
+import { ACT_HELP, GAME_HELP, LEVEL_NAMES } from './texts';
 import { Avatar, Note } from '../../design';
 import { TrumpArt } from '../../features/cards/tarot/TrumpArt';
 
@@ -27,7 +27,7 @@ function diskRows(room: RoomState): Row[] {
     [
       'Mode de scrutin',
       amphi ? "Une colonne pour l'hôte, un siège par candidat" : 'Chacun place son rayon où il veut',
-      amphi ? 'Amphithéâtre' : 'Rayon libre',
+      DISK_MODE_NAMES[amphi ? 'amphi' : 'ray'],
     ],
     ['Temps de réponse', 'Pour placer sa réponse', `${d.roundSeconds} s`],
   ];
@@ -44,7 +44,7 @@ function cardsRows(room: RoomState): Row[] {
     (s.dealMode ?? 'random') === 'classic' ? "À l'ancienne" : 'Aléatoire',
   ];
   const rows: Row[] = [
-    ['Jeu', GAME_HELP[game], GAME_NAMES[game]],
+    ['Jeu', GAME_HELP[game], CARD_GAME_NAMES[game]],
     [
       'Joueurs',
       'Des robots complètent les places libres',
@@ -110,7 +110,7 @@ export function GameInfo() {
   const room = useStore(s => s.room)!,
     act = room.activity.activity,
     host = room.members.find(m => m.id === room.hostId);
-  const rows: Row[] = [['Activité', ACT_HELP[act]!, ACT_NAMES[act]!], ...rowsOf(room)];
+  const rows: Row[] = [['Activité', ACT_HELP[act]!, ACTIVITY_NAMES[act]], ...rowsOf(room)];
   return (
     <>
       <div className="ro-head">

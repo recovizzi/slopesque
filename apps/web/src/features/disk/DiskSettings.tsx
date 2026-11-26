@@ -2,6 +2,7 @@
 // waits for its end (the server says so: « pending »). The other players read them in app/settings/GameInfo.tsx.
 import { useState } from 'react';
 import { COLS, ROUND_SECONDS } from '@slopesque/engines';
+import { DISK_MODE_NAMES } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { Button, Field, Note, Select, TextInput } from '../../design';
@@ -47,8 +48,8 @@ export function DiskSettings() {
           value={r.mode}
           onChange={mode => void save({ mode })}
           options={[
-            { value: 'ray', label: 'Rayon libre' },
-            { value: 'amphi', label: 'Amphithéâtre' },
+            { value: 'ray', label: DISK_MODE_NAMES.ray },
+            { value: 'amphi', label: DISK_MODE_NAMES.amphi },
           ]}
         />
       </Field>

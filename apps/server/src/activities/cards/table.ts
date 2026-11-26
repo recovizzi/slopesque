@@ -1,7 +1,7 @@
 // The card table shared by the card games (openspec: define-game-concept, Cartes): its seats (players and robots),
-// who got each seat's points, the clock of the turn, the robots' timers, the host's settings, the trumps' pictures.
-// Each game (cards/<game>) keeps its round in its own slot and joins the table as a CardGame marked @TableGame(): the
-// table names none (design decision 12).
+// who got each seat's points, the clock of the turn, the robots' timers, the host's settings.
+// Each game (cards/<game>) keeps its round and its own options (the Tarot's tricks and trumps' pictures) in its own
+// slots and joins the table as a CardGame marked @TableGame(): the table names none (design decision 12).
 import { DiscoveryService } from '@nestjs/core';
 import type { Table } from '@slopesque/engines';
 import type { ActivityChoice, CardGameKey, CardsView } from '@slopesque/shared';
@@ -12,7 +12,6 @@ export interface TableRt {
   players: number;
   /** The host's choices (from the next deal), kept in the room's rules (`cards`). */
   settings: CardsView['settings'];
-  showTricks: boolean;
   seats: Table.CardSeat[];
   /** The last round: who got each seat's points (null: a robot). */
   paid: Record<string, string | null>;
@@ -23,8 +22,6 @@ export interface TableRt {
   robot: NodeJS.Timeout | null;
   /** A player's turn: « Exclure ? » shown after 30 s. */
   late: NodeJS.Timeout | null;
-  /** Tarot: the room's pictures of the trumps (« 0 » the Excuse … « 21 »), their media. */
-  art: Record<string, string>;
 }
 declare module '../../rooms/room-rt.js' { interface RoomSlots { cards: TableRt } }
 
@@ -54,13 +51,16 @@ export interface CardGame {
   choose?(rt: RoomRt, to: ActivityChoice): void;
   /** Its slot in a room that starts being played: no round. */
   init(rt: RoomRt): void;
+  /** Right after init: what it takes back from the database (the Tarot: the trumps' pictures). */
+  restore?(rt: RoomRt): Promise<void>;
   /** Its round dropped (another table, or the activity changed during it). */
   clear(rt: RoomRt): void;
   /** A round is being played. */
   inRound(rt: RoomRt): boolean;
   /** The seat whose turn it is. */
   turn(rt: RoomRt): string | null;
-  /** Its part of the table's view (CardsView), as this seat may see it (null: a spectator). */
+  /** Its part of the table's view (CardsView), as this seat may see it (null: a spectator): its round, and its own
+   *  options whatever the game played (the Tarot's showTricks, art). */
   view(rt: RoomRt, seat: string | null): Partial<CardsView>;
   /** The seats no player may take (Hold'em: eliminated), or null. */
   out?(rt: RoomRt): string[] | null;

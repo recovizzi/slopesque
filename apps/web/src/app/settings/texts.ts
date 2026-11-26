@@ -1,13 +1,5 @@
-// What the Partie tab says of each activity and card game: its name, what it is, its robots' levels.
-
-export const ACT_NAMES: Record<string, string> = {
-  chat: 'Chat',
-  disk: 'Demi-disque',
-  poll: 'Sondage',
-  wheel: 'Roulette',
-  cards: 'Cartes',
-  lowtide: 'Low Tide',
-};
+// What the Partie tab says of each activity and card game: what it is, its robots' levels. (Their names: the
+// protocol's catalogue, ACTIVITY_NAMES and CARD_GAME_NAMES.)
 
 export const ACT_HELP: Record<string, string> = {
   disk: "Un mot par tour, placé entre deux extrémités ; des points selon la distance à la réponse de l'hôte.",
@@ -39,5 +31,4 @@ export const GAME_HELP = {
   holdem:
     'Le poker No Limit en tournoi, avec des jetons fictifs : deux cartes cachées, cinq communes, des mises à chaque tour ; le dernier à garder des jetons gagne. Points selon la place.',
 };
-export const GAME_NAMES = { tdc: 'Trou du cul', tarot: 'Tarot', holdem: "Texas Hold'em", coinche: 'Coinche' };
 export const LEVEL_NAMES = { facile: 'Facile', moyen: 'Moyen', fort: 'Fort' } as const;

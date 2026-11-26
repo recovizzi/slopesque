@@ -31,7 +31,7 @@ rooms/        le noyau des salons : il ne nomme aucune activité ni aucun jeu
 activities/   une activité = un module : <nom>.service.ts (l'Activity) + <nom>.gateway.ts (ses intentions)
   chat/ disk/ poll/ wheel/ web/      les activités (chat/ : le salon sans autre activité, son seul nom)
   effects/ palmares/                 des modules, pas des activités : personne ne les choisit, aucune manche à annuler
-  cards/      la table commune (places, robots, rythme, exclusion, habillage des atouts) + tdc/ tarot/ holdem/ coinche/
+  cards/      la table commune (places, robots, rythme, exclusion) + tdc/ tarot/ holdem/ coinche/ (chacun ses options)
 chat/         messages, images, stickers, emoji, photo, aperçus de liens
 realtime/     connexion (handshake, hello), IntentRunner (validation zod, accusé { ok, value | error }, débit),
               SocketServer (le serveur Socket.IO, injecté), SERVER_PACKAGE (la version, lue une fois au démarrage)
@@ -44,13 +44,16 @@ d'activité : le jeu de cartes), `init` (son état depuis les règles enregistr�
 redémarrage : ce qui est perdu), `view` (sa part de l'état complet), `cancel` (au changement d'activité : annulé, ou
 continué ailleurs — un sondage ouvert passe dans le chat), `choose` / `chosen`, `reset`, `left`. Chaque activité garde
 son état dans `rt.slots.<clé>`, déclaré par son propre module (`declare module '../../rooms/room-rt.js'`). Ce que le
-noyau sait d'autre vient des catalogues du protocole (`packages/shared`) : `READY_ACTIVITIES`, `scoreKey` /
-`SCORE_NAMES`, `CARD_PLAYERS`, `cardGameOf`, chacun construit à partir de ce que déclare chaque domaine.
+noyau sait d'autre vient des catalogues du protocole (`packages/shared`) : `READY_ACTIVITIES`, `ACTIVITY_NAMES`,
+`scoreKey` / `SCORE_NAMES`, `CARD_GAMES` / `CARD_GAME_NAMES` / `CARD_PLAYERS`, `cardGameOf`, chacun construit à partir
+de ce que déclare chaque domaine. L'interface lit les mêmes noms (réglages, fenêtre /activity, commandes, palmarès) :
+un nom d'activité, de jeu ou de mode du Demi-disque (`DISK_MODE_NAMES`) ne s'écrit qu'une fois.
 
 **Le contrat d'un jeu de cartes** (`activities/cards/table.ts`, `CardGame`) : ses mots (`name`, `round` — ce qu'un
 changement ou un redémarrage annule —, `nextRound`, `seatsRule`), `defaultPlayers`, `label` / `choose` (son format dans
-un choix d'activité : le Tarot à 4 ou à 5), puis sa manche (`init`, `clear`, `inRound`, `turn`, `view`, `deal`, `move`,
-`after`, `out`). La table commune ne nomme aucun jeu.
+un choix d'activité : le Tarot à 4 ou à 5), puis sa manche (`init`, `restore`, `clear`, `inRound`, `turn`, `view`,
+`deal`, `move`, `after`, `out`). La table commune ne nomme aucun jeu ; les options d'un seul jeu sont à son module (le
+Tarot : `tarot/options.service.ts`, plis visibles et habillage des atouts, ajoutés à la vue de la table).
 
 **Inscription par Nest** : une activité est un fournisseur marqué `@RoomActivity()`, un jeu de cartes `@TableGame()` ;
 la découverte de Nest (`DiscoveryService`) les liste en `onModuleInit` (`Activities`, `CardsTable`) — pas de liste
@@ -59,12 +62,12 @@ la découverte de Nest (`DiscoveryService`) les liste en `onModuleInit` (`Activi
 **Ajouter une activité** : un dossier `activities/<nom>/` avec son service (`@RoomActivity()`, `implements Activity`),
 sa passerelle (`@WebSocketGateway()` + `@SubscribeMessage` via `IntentRunner.inRoom`) et son module ; son domaine du
 protocole (`packages/shared/src/protocol/<nom>.ts` : vue, intentions, ajouté à `intents.ts` et `index.ts`, et sa clé
-dans `activityChoice` / `READY_ACTIVITIES`) ; une ligne d'import dans `activities/activities.module.ts`.
+dans `activityChoice` / `READY_ACTIVITIES`, son nom dans `ACTIVITY_NAMES`) ; une ligne d'import dans `activities/activities.module.ts`.
 
 **Ajouter un jeu de cartes** :
 1. ses règles dans `packages/engines` (pures, testées) ;
 2. son domaine du protocole, `packages/shared/src/protocol/cards/<jeu>.ts` : sa vue, son entrée `<JEU>_GAME`
-   (`key`, `players`, `score` : le nom de son classement), sa vue ajoutée à la table
+   (`key`, `name`, `players`, `score` : le nom de son classement), sa vue ajoutée à la table
    (`declare module './table.js' { interface CardGameViews { <jeu>: … } }`), ses intentions ; puis une ligne dans
    `CARD_GAMES` (`cards/table.ts`), et comme tout domaine, dans `intents.ts` et `index.ts` ;
 3. son dossier `apps/server/src/activities/cards/<jeu>/` : `<jeu>.service.ts` (`@TableGame()`, `implements CardGame` :

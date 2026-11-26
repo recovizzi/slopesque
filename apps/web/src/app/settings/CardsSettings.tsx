@@ -1,5 +1,5 @@
 // Partie, cards: moved here from App.tsx unchanged (the cards' own rewrite, task 3.2/3.3, takes it over).
-import { CARD_PLAYERS, COINCHE_TARGETS, HOLDEM_EVERY, HOLDEM_STACKS, cardGameOf } from '@slopesque/shared';
+import { CARD_GAMES, CARD_PLAYERS, COINCHE_TARGETS, HOLDEM_EVERY, HOLDEM_STACKS, cardGameOf } from '@slopesque/shared';
 import { request } from '../net';
 import { useStore } from '../store';
 import { Button, Checkbox, Field, Note, Select } from '../../design';
@@ -29,7 +29,7 @@ export function CardsSettings() {
     <Note>Les robots jouent comme un joueur : avec ce que leur place voit, jamais les cartes des autres. Le niveau vaut pour tous les jeux de cartes.</Note></>;
   return <>
     <Field label="Jeu"><Select value={game} disabled={!host} onChange={async v => ack(await request('activity:choose', { choice: { activity: 'cards', cardGame: v as 'tdc' } }))}
-      options={[{ value: 'tdc', label: 'Trou du cul' }, { value: 'tarot', label: 'Tarot' }, { value: 'holdem', label: 'Texas Hold\'em' }, { value: 'coinche', label: 'Coinche' }]} /></Field>
+      options={CARD_GAMES.map(g => ({ value: g.key, label: g.name }))} /></Field>
     <Note>{GAME_HELP[game]}</Note>
     <Field label="Joueurs"><Select value={players} disabled={!host} onChange={async v => ack(await request('cards:players', { game, players: Number(v) }))}
       options={CARD_PLAYERS[game].map(n => ({ value: n, label: `${n} joueurs${game === 'tarot' && n === 5 ? ' (le preneur appelle un Roi)' : game === 'holdem' && n === 2 ? ' (en tête-à-tête)' : game === 'coinche' ? ' (deux contre deux)' : ''}` }))} /></Field>

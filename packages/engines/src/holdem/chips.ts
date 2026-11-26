@@ -1,8 +1,10 @@
 // Hold'em chips: the stack, blind and chip constants, the default settings, an amount as chips.
 import type { Settings } from './types.js';
 
-export const STACKS = [500, 1000, 2000, 5000];
-export const EVERY = [5, 10, 20, 0];
+/** The starting stacks the host can choose (the protocol's HOLDEM_STACKS). */
+export const STACKS = [500, 1000, 2000, 5000] as const;
+/** The blinds up every N hands (0: never), the host's choice (the protocol's HOLDEM_EVERY). */
+export const EVERY = [5, 10, 20, 0] as const;
 export const DEFAULT_SETTINGS: Settings = { stack: 1000, every: 10 };
 /** The big blind of each level (the small one is half): 10 / 20, 20 / 40, 30 / 60… */
 export const BLINDS = [20, 40, 60, 80, 120, 160, 200, 300, 400, 600, 800, 1000, 1500, 2000, 3000, 4000, 6000, 8000, 10000, 15000, 20000, 30000, 40000, 60000, 80000, 100000];

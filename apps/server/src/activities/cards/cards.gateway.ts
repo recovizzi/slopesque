@@ -54,19 +54,4 @@ export class CardsGateway {
   dealMode(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'cards:deal-mode', b, (v, rt, me) => this.settings.dealMode(rt, me.id, v.mode));
   }
-
-  @SubscribeMessage('tarot:tricks')
-  tricks(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'tarot:tricks', b, (v, rt, me) => this.settings.tricks(rt, me.id, v.show));
-  }
-
-  @SubscribeMessage('tarot:art')
-  art(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'tarot:art', b, (v, rt, me) => this.settings.art(rt, me.id, v.card, v.mediaId));
-  }
-
-  @SubscribeMessage('tarot:art-reset')
-  artReset(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'tarot:art-reset', b, (_v, rt, me) => this.settings.artReset(rt, me.id));
-  }
 }

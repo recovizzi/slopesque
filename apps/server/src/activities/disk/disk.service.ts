@@ -3,7 +3,7 @@
 // room's; a round running when the server stopped is lost, and it is said.
 import { Injectable } from '@nestjs/common';
 import * as D from '@slopesque/engines';
-import type { ActivityChoice } from '@slopesque/shared';
+import { ACTIVITY_NAMES, DISK_MODE_NAMES, type ActivityChoice } from '@slopesque/shared';
 import type { Account } from '../../accounts/accounts.service.js';
 import { UserError } from '../../errors.js';
 import { RoomActivity, type Activity } from '../../rooms/activity.js';
@@ -30,7 +30,7 @@ export class DiskActivity implements Activity {
 
   /** « Demi-disque », or with its mode (« Demi-disque · Amphithéâtre »). */
   label(c: ActivityChoice) {
-    return c.mode ? `Demi-disque · ${c.mode === 'amphi' ? 'Amphithéâtre' : 'Rayon libre'}` : 'Demi-disque';
+    return c.mode ? `${ACTIVITY_NAMES.disk} · ${DISK_MODE_NAMES[c.mode]}` : ACTIVITY_NAMES.disk;
   }
 
   init(rt: RoomRt) {

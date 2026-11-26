@@ -1,6 +1,13 @@
 // The kinds of activity of the /activity window (openspec: chat-activity), and their exact formats where there are
 // several. An activity the V1 can't play yet (not in READY_ACTIVITIES) is shown greyed, « bientôt ».
-import { READY_ACTIVITIES, type ActivityChoice } from '@slopesque/shared';
+import {
+  ACTIVITY_NAMES,
+  CARD_GAMES,
+  DISK_MODE_NAMES,
+  READY_ACTIVITIES,
+  type ActivityChoice,
+  type CardGameKey,
+} from '@slopesque/shared';
 import type { ArtKind } from './ActivityArt';
 
 export interface Format {
@@ -17,55 +24,57 @@ export interface Kind {
   formats?: Format[];
 }
 
+/** What each card game's format says (its name and seats from the protocol's catalogue, CARD_GAMES). */
+const CARD_HELP: Record<CardGameKey, string> = {
+  tdc: 'Se débarrasser de ses cartes le premier · de 3 à 8 joueurs',
+  tarot: 'Le preneur contre les autres · à 4, ou à 5 avec un Roi appelé',
+  holdem: 'Le poker en tournoi, jetons fictifs · de 2 à 8 joueurs',
+  coinche: 'La belote coinchée, deux contre deux · 4 joueurs',
+};
+
 export const KINDS: Kind[] = [
   {
     id: 'disk',
-    name: 'Demi-disque',
+    name: ACTIVITY_NAMES.disk,
     help: 'Placer un mot entre deux extrémités',
     formats: [
-      { label: 'Rayon libre', help: 'Chacun place son rayon où il veut', choice: { activity: 'disk', mode: 'ray' } },
       {
-        label: 'Amphithéâtre',
+        label: DISK_MODE_NAMES.ray,
+        help: 'Chacun place son rayon où il veut',
+        choice: { activity: 'disk', mode: 'ray' },
+      },
+      {
+        label: DISK_MODE_NAMES.amphi,
         help: "Un siège par candidat, l'hôte choisit une colonne",
         choice: { activity: 'disk', mode: 'amphi' },
       },
     ],
   },
-  { id: 'poll', name: 'Sondage', help: 'Une question, les réponses de tous', choice: { activity: 'poll' } },
-  { id: 'wheel', name: 'Roulette', help: 'Tirer au sort parmi des propositions', choice: { activity: 'wheel' } },
-  { id: 'chat', name: 'Chat', help: 'Discuter, sans jeu', choice: { activity: 'chat' } },
+  { id: 'poll', name: ACTIVITY_NAMES.poll, help: 'Une question, les réponses de tous', choice: { activity: 'poll' } },
+  {
+    id: 'wheel',
+    name: ACTIVITY_NAMES.wheel,
+    help: 'Tirer au sort parmi des propositions',
+    choice: { activity: 'wheel' },
+  },
+  { id: 'chat', name: ACTIVITY_NAMES.chat, help: 'Discuter, sans jeu', choice: { activity: 'chat' } },
   {
     id: 'cards',
-    name: 'Cartes',
+    name: ACTIVITY_NAMES.cards,
     help: 'Des jeux de cartes à plusieurs',
-    formats: [
-      {
-        label: 'Trou du cul',
-        help: 'Se débarrasser de ses cartes le premier · de 3 à 8 joueurs',
-        choice: { activity: 'cards', cardGame: 'tdc' },
-      },
-      {
-        label: 'Tarot',
-        help: 'Le preneur contre les autres · à 4, ou à 5 avec un Roi appelé',
-        choice: { activity: 'cards', cardGame: 'tarot' },
-      },
-      {
-        label: "Texas Hold'em",
-        help: 'Le poker en tournoi, jetons fictifs · de 2 à 8 joueurs',
-        choice: { activity: 'cards', cardGame: 'holdem' },
-      },
-      {
-        label: 'Coinche',
-        help: 'La belote coinchée, deux contre deux · 4 joueurs',
-        choice: { activity: 'cards', cardGame: 'coinche' },
-      },
-    ],
+    formats: CARD_GAMES.map(g => ({
+      label: g.name,
+      help: CARD_HELP[g.key],
+      choice: { activity: 'cards', cardGame: g.key },
+    })),
   },
   {
     id: 'web',
     name: 'Jeux web',
     help: "Le jeu d'un autre site, dans le salon",
-    formats: [{ label: 'Low Tide', help: 'Course de bateaux, sur sa propre page', choice: { activity: 'lowtide' } }],
+    formats: [
+      { label: ACTIVITY_NAMES.lowtide, help: 'Course de bateaux, sur sa propre page', choice: { activity: 'lowtide' } },
+    ],
   },
 ];
 

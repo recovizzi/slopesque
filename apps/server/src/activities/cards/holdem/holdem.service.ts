@@ -3,7 +3,7 @@
 // server waits for the tables' animations (ui/holdem-anim.ts) before the robots go on.
 import { Injectable } from '@nestjs/common';
 import { Holdem, HoldemAI, Table } from '@slopesque/engines';
-import type { HoldemRules } from '@slopesque/shared';
+import { CARD_GAME_NAMES, type HoldemRules } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
@@ -20,7 +20,7 @@ declare module '../../../rooms/room-rt.js' { interface RoomSlots { holdem: Holde
 @Injectable()
 export class HoldemGame implements CardGame {
   readonly key = 'holdem';
-  readonly name = 'Texas Hold\'em';
+  readonly name = CARD_GAME_NAMES.holdem;
   readonly round = 'la partie de Texas Hold\'em';
   readonly nextRound = 'la partie suivante';
   readonly seatsRule = 'Le Texas Hold\'em se joue de 2 à 8.';

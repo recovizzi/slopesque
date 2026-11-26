@@ -76,6 +76,10 @@ export const activityChoice = z.object({
   tarotPlayers: z.union([z.literal(4), z.literal(5)]).optional(),
 });
 export type ActivityChoice = z.infer<typeof activityChoice>;
+/** Each activity's name, as the server says it and the interface shows it, in the protocol's order. */
+export const ACTIVITY_NAMES = {
+  chat: 'Chat', disk: 'Demi-disque', poll: 'Sondage', wheel: 'Roulette', cards: 'Cartes', lowtide: 'Low Tide',
+} as const satisfies Record<ActivityChoice['activity'], string>;
 /** The activities the V1 can play now (grows with the milestones). */
 export const READY_ACTIVITIES: ActivityChoice['activity'][] = ['chat', 'disk', 'poll', 'wheel', 'cards', 'lowtide'];
 export type SequencedEvent = RoomEvent & { seq: number };

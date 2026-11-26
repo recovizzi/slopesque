@@ -18,12 +18,13 @@ export type * from './wheel.js';
 
 export { COINCHE_TARGETS } from './cards/coinche.js';
 export { HOLDEM_EVERY, HOLDEM_STACKS } from './cards/holdem.js';
-export { CARD_PLAYERS, READY_CARD_GAMES, cardGameOf } from './cards/table.js';
+export { CARD_GAMES, CARD_GAME_NAMES, CARD_PLAYERS, READY_CARD_GAMES, cardGameOf } from './cards/table.js';
 export { MAX_TEXT } from './chat.js';
 export { gifUrl } from './common.js';
+export { DISK_MODE_NAMES } from './disk.js';
 export { EFFECTS, EFFECT_MS, EFFECT_PARALLEL, ON_PHOTO } from './effects.js';
 export { handshakeSchema, versionBelow } from './handshake.js';
 export { intents } from './intents.js';
 export { SCORE_NAMES, scoreKey } from './palmares.js';
 export { POLL_DURATIONS } from './poll.js';
-export { READY_ACTIVITIES, activityChoice } from './room.js';
+export { ACTIVITY_NAMES, READY_ACTIVITIES, activityChoice } from './room.js';

@@ -2,6 +2,7 @@
 // the points of each role to the seat's last player, the robots on the free seats.
 import { Injectable } from '@nestjs/common';
 import { Table, Tdc } from '@slopesque/engines';
+import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
@@ -16,7 +17,7 @@ declare module '../../../rooms/room-rt.js' { interface RoomSlots { tdc: Tdc.Tdc 
 @Injectable()
 export class TdcGame implements CardGame {
   readonly key = 'tdc';
-  readonly name = 'Trou du cul';
+  readonly name = CARD_GAME_NAMES.tdc;
   readonly round = 'la manche du Trou du cul';
   readonly nextRound = 'la donne suivante';
   readonly seatsRule = 'Le Trou du cul se joue de 3 à 8.';
