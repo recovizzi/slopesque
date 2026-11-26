@@ -90,7 +90,7 @@ describe('the sizes of a raise', () => {
   });
 
   test('clamped to the minimum and to the stack', () => {
-    const g = flop();   // pot 30, nothing to call: half = 15 (under the minimum 20), pot = 30
+    const g = flop(); // pot 30, nothing to call: half = 15 (under the minimum 20), pot = 30
     expect(sizes(g, 'c')).toEqual({ min: 20, half: 20, pot: 30, max: 1000 });
     g.stacks.c = 25;
     expect(sizes(g, 'c')).toEqual({ min: 20, half: 20, pot: 25, max: 25 });
@@ -149,7 +149,7 @@ describe('the buttons', () => {
   test('allinApart: only when all-in is more than a call', () => {
     const g = table();
     expect(allinApart(g, 'c', H.options(g, 'c')!)).toBe(true);
-    g.stacks.c = 15;   // all-in for less than the bet to match: it is just a call
+    g.stacks.c = 15; // all-in for less than the bet to match: it is just a call
     expect(allinApart(g, 'c', H.options(g, 'c')!)).toBe(false);
     g.stacks.c = 20;
     expect(allinApart(g, 'c', H.options(g, 'c')!)).toBe(false);
@@ -177,7 +177,10 @@ describe('what I hold', () => {
 
   test('hidden or missing cards: nothing', () => {
     const g = table();
-    g.holes.c = [{ id: '', r: 0, s: 'S' }, { id: '', r: 0, s: 'S' }];
+    g.holes.c = [
+      { id: '', r: 0, s: 'S' },
+      { id: '', r: 0, s: 'S' },
+    ];
     expect(holding(g, 'c')).toBe('');
     expect(holding(g, 'nobody')).toBe('');
   });

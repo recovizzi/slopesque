@@ -68,8 +68,8 @@ export function HoldemRules({ onClose }: { onClose: () => void }) {
           pot, pot.
         </p>
         <Note>
-          Les mises de chacun restent devant lui pendant le tour, puis glissent au pot ; à la fin de la main, le pot part
-          au gagnant.
+          Les mises de chacun restent devant lui pendant le tour, puis glissent au pot ; à la fin de la main, le pot
+          part au gagnant.
         </Note>
       </section>
       <section>
@@ -165,7 +165,9 @@ export function HoldemRules({ onClose }: { onClose: () => void }) {
           (Léa, Malo, Zoé), pot annexe 800 (Malo et Zoé). Léa a la meilleure main, Malo la deuxième : 900 pour Léa, 800
           pour Malo.
         </Note>
-        <p>Quand plus personne ne peut miser, les mains sont retournées et les cartes communes sortent jusqu'au bout.</p>
+        <p>
+          Quand plus personne ne peut miser, les mains sont retournées et les cartes communes sortent jusqu'au bout.
+        </p>
       </section>
       <section>
         <h3>Les blindes montent</h3>

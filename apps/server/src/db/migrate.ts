@@ -16,5 +16,7 @@ export async function runMigrations(url: string) {
     await one`select pg_advisory_lock(${LOCK})`;
     await migrate(drizzle(one), { migrationsFolder: MIGRATIONS });
     await one`select pg_advisory_unlock(${LOCK})`;
-  } finally { await one.end(); }
+  } finally {
+    await one.end();
+  }
 }

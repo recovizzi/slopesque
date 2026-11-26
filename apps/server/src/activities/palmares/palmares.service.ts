@@ -24,7 +24,14 @@ export class Palmares {
       left join accounts a on a.id = (p.data->>'account')::uuid
       left join room_members m on m.room_id = p.room_id and m.account_id = (p.data->>'account')::uuid
       where p.room_id = ${rt.room.id} order by p.at desc limit 5000`);
-    return rows.map((r): PalmaresEvent => ({ ...r.data, at: new Date(r.at).getTime(), game: r.game, id: String(r.data.account),
-      name: r.name ?? '?', hue: r.hue ?? 0, won: !!r.data.won }));
+    return rows.map((r): PalmaresEvent => ({
+      ...r.data,
+      at: new Date(r.at).getTime(),
+      game: r.game,
+      id: String(r.data.account),
+      name: r.name ?? '?',
+      hue: r.hue ?? 0,
+      won: !!r.data.won,
+    }));
   }
 }

@@ -3,13 +3,19 @@
 import { readFileSync } from 'node:fs';
 import type { FactoryProvider } from '@nestjs/common';
 
-export interface ServerPackage { version: string; slopesque?: { minExtension?: string } }
+export interface ServerPackage {
+  version: string;
+  slopesque?: { minExtension?: string };
+}
 export const SERVER_PACKAGE = Symbol('SERVER_PACKAGE');
 
 export const serverPackage: FactoryProvider<ServerPackage> = {
   provide: SERVER_PACKAGE,
   useFactory: () => {
-    try { return JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as ServerPackage; }
-    catch { return { version: '?' }; }
+    try {
+      return JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as ServerPackage;
+    } catch {
+      return { version: '?' };
+    }
   },
 };

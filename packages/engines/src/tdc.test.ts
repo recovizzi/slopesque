@@ -13,8 +13,21 @@ describe('Trou du cul', () => {
   });
   it('a play must beat the trick with as many cards', () => {
     const t = Tdc.deal(['a', 'b', 'c'], null, id => id);
-    t.trick = [{ by: 'a', cards: [{ id: '7H', r: 7, s: 'H' }, { id: '7S', r: 7, s: 'S' }] }];
-    expect(Tdc.canPlay(t, [{ id: '9C', r: 9, s: 'C' }, { id: '9D', r: 9, s: 'D' }])).toBe(true);
+    t.trick = [
+      {
+        by: 'a',
+        cards: [
+          { id: '7H', r: 7, s: 'H' },
+          { id: '7S', r: 7, s: 'S' },
+        ],
+      },
+    ];
+    expect(
+      Tdc.canPlay(t, [
+        { id: '9C', r: 9, s: 'C' },
+        { id: '9D', r: 9, s: 'D' },
+      ]),
+    ).toBe(true);
     expect(Tdc.canPlay(t, [{ id: 'KC', r: 13, s: 'C' }])).toBe(false);
   });
   it('a robot always has a legal move, and robots alone finish a round', () => {

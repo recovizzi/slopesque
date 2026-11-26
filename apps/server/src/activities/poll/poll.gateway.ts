@@ -6,7 +6,11 @@ import { PollActivity } from './poll.service.js';
 
 @WebSocketGateway()
 export class PollGateway {
-  constructor(private readonly intents: IntentRunner, private readonly poll: PollActivity, private readonly chatPolls: ChatPolls) {}
+  constructor(
+    private readonly intents: IntentRunner,
+    private readonly poll: PollActivity,
+    private readonly chatPolls: ChatPolls,
+  ) {}
 
   @SubscribeMessage('poll:settings')
   settings(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
@@ -36,7 +40,9 @@ export class PollGateway {
   // ---------------------------------------------------------------- a poll continued in the chat
   @SubscribeMessage('poll:chat-answer')
   chatAnswer(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'poll:chat-answer', b, (v, rt, me) => this.chatPolls.answer(rt, me.id, v.id, v.answer));
+    return this.intents.inRoom(s, 'poll:chat-answer', b, (v, rt, me) =>
+      this.chatPolls.answer(rt, me.id, v.id, v.answer),
+    );
   }
 
   @SubscribeMessage('poll:chat-end')

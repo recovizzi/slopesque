@@ -63,7 +63,13 @@ const HoldemSeat = memo(function HoldemSeat(props: HoldemSeatProps) {
       <SeatPill
         as="div"
         p={{ name, color, hue, bot, photo }}
-        className={cls('hd-seat', turn && 'is-turn', late && 'is-late', (folded || out) && 'is-out', won > 0 && 'is-winner')}
+        className={cls(
+          'hd-seat',
+          turn && 'is-turn',
+          late && 'is-late',
+          (folded || out) && 'is-out',
+          won > 0 && 'is-winner',
+        )}
         data-seat={id}
         mark={crown && <Crown />}
         sub={
@@ -120,7 +126,9 @@ export const Position = ({ dealer, blind }: { dealer: boolean; blind: string | n
 );
 
 /** A seat's last move, on the felt by its bet. */
-export const Act = ({ kind, label }: { kind: H.Act; label: string }) => <span className={`hd-act act-${kind}`}>{label}</span>;
+export const Act = ({ kind, label }: { kind: H.Act; label: string }) => (
+  <span className={`hd-act act-${kind}`}>{label}</span>
+);
 
 /** A seat's two cards: mine big (`pcard`), the others' small; the backs until they are turned over. */
 export function HoleCards({ seat, holes, big }: { seat: string; holes: HoleLook[]; big?: boolean }) {

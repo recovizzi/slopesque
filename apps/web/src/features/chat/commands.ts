@@ -21,7 +21,10 @@ const NAMES: Record<string, CommandName> = {
 /** `/word the rest`: the command (null: unknown), the word as typed, the rest. */
 export function parseCommand(text: string): { name: CommandName | null; word: string; arg: string } {
   const [word = '', ...rest] = text.slice(1).trim().split(/\s+/);
-  const key = word.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const key = word
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
   return { name: NAMES[key] ?? null, word, arg: rest.join(' ') };
 }
 

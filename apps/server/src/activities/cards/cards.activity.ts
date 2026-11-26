@@ -19,8 +19,13 @@ import { CardsTable } from './table.service.js';
 export class CardsActivity implements Activity, OnModuleInit {
   readonly key = 'cards';
 
-  constructor(private readonly rooms: RoomRegistry, private readonly voice: RoomVoice,
-    private readonly members: RoomMembers, private readonly table: CardsTable, private readonly votes: Votes) {}
+  constructor(
+    private readonly rooms: RoomRegistry,
+    private readonly voice: RoomVoice,
+    private readonly members: RoomMembers,
+    private readonly table: CardsTable,
+    private readonly votes: Votes,
+  ) {}
 
   /** What an accepted /kick does: the late player leaves the table. */
   onModuleInit() {
@@ -34,33 +39,50 @@ export class CardsActivity implements Activity, OnModuleInit {
   /** The game chosen, as it says itself (« Tarot à 5 »); « Cartes » without one. */
   label(c: ActivityChoice) {
     const game = c.cardGame ? this.table.find(c.cardGame) : undefined;
-    return game ? game.label?.(c) ?? game.name : ACTIVITY_NAMES.cards;
+    return game ? (game.label?.(c) ?? game.name) : ACTIVITY_NAMES.cards;
   }
   /** Only the games the V1 plays (READY_CARD_GAMES). */
-  ready(c: ActivityChoice) { return READY_CARD_GAMES.includes(cardGameOf(c)); }
+  ready(c: ActivityChoice) {
+    return READY_CARD_GAMES.includes(cardGameOf(c));
+  }
   /** Another game is another session: its round is cancelled. */
-  session(c: ActivityChoice) { return cardGameOf(c); }
+  session(c: ActivityChoice) {
+    return cardGameOf(c);
+  }
 
-  init(rt: RoomRt) { this.table.init(rt); }
+  init(rt: RoomRt) {
+    this.table.init(rt);
+  }
 
   /** What the games take back from the database (the Tarot's trumps' pictures); a game running when the server
    *  stopped is lost. */
   async restore(rt: RoomRt) {
     await this.table.restore(rt);
     const live = this.rooms.wasLive(rt, 'cards');
-    return live ? this.table.find(live)?.round ?? 'la partie de cartes' : null;
+    return live ? (this.table.find(live)?.round ?? 'la partie de cartes') : null;
   }
 
-  view(rt: RoomRt, me: string) { return { cards: this.table.view(rt, me) }; }
+  view(rt: RoomRt, me: string) {
+    return { cards: this.table.view(rt, me) };
+  }
 
   async cancel(rt: RoomRt, to: ActivityChoice) {
     const c = rt.slots.cards;
     if (!this.table.inRound(rt) || (to.activity === 'cards' && cardGameOf(to) === c.game)) return null;
-    if (c.robot) { clearTimeout(c.robot); c.robot = null; }
-    if (c.late) { clearTimeout(c.late); c.late = null; }
+    if (c.robot) {
+      clearTimeout(c.robot);
+      c.robot = null;
+    }
+    if (c.late) {
+      clearTimeout(c.late);
+      c.late = null;
+    }
     const lost = this.table.game(c.game).round;
-    this.table.clear(rt); c.paid = {}; c.settled = false;
-    await this.rooms.setLive(rt, 'cards', null); await this.table.emit(rt);
+    this.table.clear(rt);
+    c.paid = {};
+    c.settled = false;
+    await this.rooms.setLive(rt, 'cards', null);
+    await this.table.emit(rt);
     return lost;
   }
 
@@ -69,7 +91,9 @@ export class CardsActivity implements Activity, OnModuleInit {
     if (to.cardGame) this.table.find(to.cardGame)?.choose?.(rt, to);
     if (to.activity === 'cards') this.table.prepare(rt, cardGameOf(to));
   }
-  async chosen(rt: RoomRt, to: ActivityChoice) { if (to.activity === 'cards') await this.table.emit(rt); }
+  async chosen(rt: RoomRt, to: ActivityChoice) {
+    if (to.activity === 'cards') await this.table.emit(rt);
+  }
 
   /** « Distribuer » (host): a new round of the game chosen with the activity. */
   async deal(rt: RoomRt, me: string) {
@@ -77,22 +101,26 @@ export class CardsActivity implements Activity, OnModuleInit {
     await this.table.game(cardGameOf(this.rooms.activity(rt))).deal(rt);
   }
 
-  async move(rt: RoomRt, me: string, move: CardMove) { await this.table.current(rt).move(rt, me, move); }
+  async move(rt: RoomRt, me: string, move: CardMove) {
+    await this.table.current(rt).move(rt, me, move);
+  }
 
   /** Watching: take a seat a robot plays (my own first); its hand and this round's points become mine. */
   async join(rt: RoomRt, me: Account): Promise<'ok' | 'full'> {
     const c = rt.slots.cards;
     if (Table.seatOfUser(c.seats, me.id)) return 'ok';
     const out = this.table.current(rt).out?.(rt);
-    const r = Table.join(out ? c.seats.filter(s => !out.includes(s.id)) : c.seats, me.id);   // Hold'em: an eliminated seat is not taken
+    const r = Table.join(out ? c.seats.filter(s => !out.includes(s.id)) : c.seats, me.id); // Hold'em: an eliminated seat is not taken
     if (r === 'seated') return 'ok';
     if (r === 'full') return 'full';
     c.seats = c.seats.map(s => r.seats.find(x => x.id === s.id) ?? s);
-    await this.members.setPlaying(rt, me.id, true);   // seated: a player, not a spectator
+    await this.members.setPlaying(rt, me.id, true); // seated: a player, not a spectator
     const inRound = this.table.inRound(rt);
     const hand = inRound ? ' et joue sa main en cours : les points de la manche seront les siens' : '';
-    await this.voice.say(rt, r.was.owner === me.id ? `${me.name} reprend sa place.`
-      : `${me.name} prend la place de ${r.was.name}${hand}.`);
+    await this.voice.say(
+      rt,
+      r.was.owner === me.id ? `${me.name} reprend sa place.` : `${me.name} prend la place de ${r.was.name}${hand}.`,
+    );
     await this.table.after(rt, this.table.turnOf(rt));
     return 'ok';
   }
@@ -104,9 +132,12 @@ export class CardsActivity implements Activity, OnModuleInit {
     c.seats = Table.leave(c.seats, user, inRound);
     await this.members.setPlaying(rt, user, false);
     const name = await this.members.nameOf(rt, user);
-    await this.voice.say(rt, inRound
-      ? `${name} quitte la table : un robot finit la manche à sa place (les points de la manche restent les siens).`
-      : `${name} quitte la table : un robot prend sa place.`);
+    await this.voice.say(
+      rt,
+      inRound
+        ? `${name} quitte la table : un robot finit la manche à sa place (les points de la manche restent les siens).`
+        : `${name} quitte la table : un robot prend sa place.`,
+    );
     await this.table.after(rt, this.table.turnOf(rt));
   }
 
@@ -117,9 +148,12 @@ export class CardsActivity implements Activity, OnModuleInit {
     const late = this.table.lateSeat(rt);
     const lateName = late ? await this.members.nameOf(rt, late.user) : '';
     if (name && (!late || lateName.toLowerCase() !== name.toLowerCase())) {
-      throw new UserError(`${name} ne fait pas attendre la table : seul le joueur dont le tour dure depuis 30 s peut être exclu.`);
+      throw new UserError(
+        `${name} ne fait pas attendre la table : seul le joueur dont le tour dure depuis 30 s peut être exclu.`,
+      );
     }
-    if (!late) throw new UserError('Personne ne fait attendre la table : /kick vise le joueur dont le tour dure depuis 30 s.');
+    if (!late)
+      throw new UserError('Personne ne fait attendre la table : /kick vise le joueur dont le tour dure depuis 30 s.');
     const label = `propose d'exclure ${lateName} de la table : son tour dure depuis ${late.secs} s`;
     await this.votes.launch(rt, { kind: 'kick', by: me, target: late.user, label });
     return 'vote';

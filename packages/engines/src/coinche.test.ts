@@ -14,7 +14,7 @@ describe('Coinche: the bidding', () => {
     for (const s of ['c', 'd', 'a']) C.bid(g, s, { kind: 'pass' });
     expect(g.phase).toBe('play');
     expect(g.contract).toMatchObject({ by: 'b', value: 100, suit: 'H', mult: 1 });
-    expect(g.turn).toBe('a');   // the dealer's left leads
+    expect(g.turn).toBe('a'); // the dealer's left leads
     const h = C.newGame(['a', 'b', 'c', 'd']);
     for (const s of ['a', 'b', 'c', 'd']) C.bid(h, s, { kind: 'pass' });
     expect([h.phase, h.note]).toEqual(['done', 'Tout le monde a passé : nouvelle donne.']);
@@ -25,7 +25,7 @@ describe('Coinche: the bidding', () => {
     C.bid(g, 'a', { kind: 'bid', value: 120, suit: 'S' });
     expect(C.options(g, 'b')!.coinche).toBe(true);
     C.bid(g, 'b', { kind: 'pass' });
-    expect(C.options(g, 'c')!.coinche).toBe(false);   // his partner's bid
+    expect(C.options(g, 'c')!.coinche).toBe(false); // his partner's bid
     C.bid(g, 'c', { kind: 'pass' });
     C.bid(g, 'd', { kind: 'coinche' });
     expect([g.contract!.mult, g.turn]).toEqual([2, 'a']);
@@ -42,7 +42,16 @@ describe('Coinche: the bidding', () => {
 
 describe('Coinche: the hand', () => {
   it('sorted with the trump first, by its order (Valet, 9, As, 10…), then the colours alternating', () => {
-    expect(C.sortHand(cs('S7 H14 H11 C10 D13 H9 S14 H7'), 'H').map(x => x.id)).toEqual(['H11', 'H9', 'H14', 'H7', 'S14', 'S7', 'D13', 'C10']);
+    expect(C.sortHand(cs('S7 H14 H11 C10 D13 H9 S14 H7'), 'H').map(x => x.id)).toEqual([
+      'H11',
+      'H9',
+      'H14',
+      'H7',
+      'S14',
+      'S7',
+      'D13',
+      'C10',
+    ]);
     expect(C.suitOrder('C')).toEqual(['C', 'H', 'S', 'D']);
   });
 });

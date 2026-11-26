@@ -67,11 +67,22 @@ export function HoldemMe({ g, me, p, crown, pay, fresh, pending, setPending, act
             <span className="hd-stack big" title="Ta banque">
               {fmt(bank(g, me, pay) - more)}
             </span>
-            {!g.over && <Position dealer={me === g.button} blind={me === g.sbSeat ? 'PB' : me === g.bbSeat ? 'GB' : null} />}
+            {!g.over && (
+              <Position dealer={me === g.button} blind={me === g.sbSeat ? 'PB' : me === g.bbSeat ? 'GB' : null} />
+            )}
             {won > 0 && <span className="hd-won">{`+${fmt(won)}`}</span>}
             {hand && <small className="hd-hand">{hand}</small>}
           </div>
-          {!out && <Rack g={g} me={me} pay={pay} mine={myTurn} pending={pending} onChip={v => setPending(addChip(pending, v, g.stacks[me] ?? 0))} />}
+          {!out && (
+            <Rack
+              g={g}
+              me={me}
+              pay={pay}
+              mine={myTurn}
+              pending={pending}
+              onChip={v => setPending(addChip(pending, v, g.stacks[me] ?? 0))}
+            />
+          )}
         </div>
       </div>
       {!g.over && <BetBar g={g} me={me} pending={pending} setPending={setPending} act={act} />}
@@ -90,7 +101,14 @@ export function HoldemMe({ g, me, p, crown, pay, fresh, pending, setPending, act
 }
 
 /** My chips in piles by colour: clicked, a chip goes to my bet (while it's my turn, up to my bank). */
-function Rack(props: { g: G; me: string; pay: boolean; mine: boolean; pending: number[]; onChip: (v: number) => void }) {
+function Rack(props: {
+  g: G;
+  me: string;
+  pay: boolean;
+  mine: boolean;
+  pending: number[];
+  onChip: (v: number) => void;
+}) {
   const { g, me, pay, mine, pending, onChip } = props,
     more = mine ? sum(pending) : 0,
     room = mine ? (g.stacks[me] ?? 0) - more : 0;
@@ -190,7 +208,13 @@ function BetBar(props: { g: G; me: string; pending: number[]; setPending: (c: nu
             {preset('Pot', z.pot)}
           </span>
         )}
-        <Button variant="ghost" className="xs" data-action="holdem-clear" disabled={!more} onClick={() => setPending([])}>
+        <Button
+          variant="ghost"
+          className="xs"
+          data-action="holdem-clear"
+          disabled={!more}
+          onClick={() => setPending([])}
+        >
           Effacer
         </Button>
         <Button className="hd-go" data-action="holdem-bet" disabled={!p.move} onClick={() => p.move && send(p.move)}>

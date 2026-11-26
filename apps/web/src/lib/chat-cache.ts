@@ -10,9 +10,20 @@ const keyOf = (server: string, room: string, me: string) => `slp-chat:${server}|
  *  what we have (the older ones kept), or a page after a gap (it replaces everything). */
 export function mergeChat(had: ChatPage | null, page: ChatPage): ChatPage {
   const old = had?.messages ?? [];
-  if (page.since != null && had) return { messages: [...old.filter(m => m.id <= page.since!), ...page.messages], hasMore: had.hasMore, start: had.start };
-  const first = page.messages[0], last = old.at(-1);
-  if (had && first && last && first.id <= last.id) return { messages: [...old.filter(m => m.id < first.id), ...page.messages], hasMore: had.hasMore, start: had.start };
+  if (page.since != null && had)
+    return {
+      messages: [...old.filter(m => m.id <= page.since!), ...page.messages],
+      hasMore: had.hasMore,
+      start: had.start,
+    };
+  const first = page.messages[0],
+    last = old.at(-1);
+  if (had && first && last && first.id <= last.id)
+    return {
+      messages: [...old.filter(m => m.id < first.id), ...page.messages],
+      hasMore: had.hasMore,
+      start: had.start,
+    };
   return { messages: page.messages, hasMore: page.hasMore, start: page.start };
 }
 
@@ -20,14 +31,27 @@ export function loadChat(server: string, room: string, me: string): ChatPage | n
   try {
     const raw = localStorage.getItem(keyOf(server, room, me));
     if (!raw) return null;
-    const c = JSON.parse(raw) as ChatPage, limit = Date.now() - RETENTION.messages;
-    const messages = c.messages.filter(m => m.at > limit);   // the server deleted these (30 days)
+    const c = JSON.parse(raw) as ChatPage,
+      limit = Date.now() - RETENTION.messages;
+    const messages = c.messages.filter(m => m.at > limit); // the server deleted these (30 days)
     return messages.length ? { ...c, messages } : null;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 export function saveChat(server: string, room: string, me: string, c: ChatPage) {
   const messages: MessageView[] = c.messages.slice(-KEEP);
-  try { localStorage.setItem(keyOf(server, room, me), JSON.stringify({ messages, hasMore: c.hasMore || messages.length < c.messages.length, start: messages.length < c.messages.length ? null : c.start })); }
-  catch { /* full or refused: the next join loads a page */ }
+  try {
+    localStorage.setItem(
+      keyOf(server, room, me),
+      JSON.stringify({
+        messages,
+        hasMore: c.hasMore || messages.length < c.messages.length,
+        start: messages.length < c.messages.length ? null : c.start,
+      }),
+    );
+  } catch {
+    /* full or refused: the next join loads a page */
+  }
 }

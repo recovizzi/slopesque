@@ -12,25 +12,39 @@ import { RoomActivity, type Activity } from '../../src/rooms/activity.js';
 @Injectable()
 class FakePoll implements Activity {
   readonly key = 'poll';
-  label() { return 'Sondage'; }
-  view() { return {}; }
+  label() {
+    return 'Sondage';
+  }
+  view() {
+    return {};
+  }
 }
 
 @RoomActivity()
 @Injectable()
 class FakeDisk implements Activity {
   readonly key = 'disk';
-  label(c: ActivityChoice) { return c.activity === 'disk' ? 'Demi-disque' : '?'; }
-  ready() { return false; }
-  view() { return {}; }
+  label(c: ActivityChoice) {
+    return c.activity === 'disk' ? 'Demi-disque' : '?';
+  }
+  ready() {
+    return false;
+  }
+  view() {
+    return {};
+  }
 }
 
 @RoomActivity()
 @Injectable()
 class OtherDisk implements Activity {
   readonly key = 'disk';
-  label() { return 'Autre'; }
-  view() { return {}; }
+  label() {
+    return 'Autre';
+  }
+  view() {
+    return {};
+  }
 }
 
 @RoomActivity()
@@ -38,15 +52,17 @@ class OtherDisk implements Activity {
 class NotAnActivity {}
 
 async function activities(...found: (new () => object)[]) {
-  const module = await Test.createTestingModule({ imports: [DiscoveryModule], providers: [Activities, ...found] })
-    .compile();
+  const module = await Test.createTestingModule({
+    imports: [DiscoveryModule],
+    providers: [Activities, ...found],
+  }).compile();
   module.useLogger(false);
   await module.init();
   return module.get(Activities);
 }
 
 describe('Activities', () => {
-  it('lists the providers marked @RoomActivity(), in the protocol\'s order', async () => {
+  it("lists the providers marked @RoomActivity(), in the protocol's order", async () => {
     const list = await activities(FakePoll, FakeDisk);
     expect(list.all().map(a => a.key)).toEqual(['disk', 'poll']);
     expect(list.of('poll')).toBeInstanceOf(FakePoll);

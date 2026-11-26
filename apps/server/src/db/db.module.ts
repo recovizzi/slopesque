@@ -18,8 +18,12 @@ export type Db = PostgresJsDatabase<typeof schema>;
       inject: [ENV],
       useFactory: async (env: Env) => {
         const sql = postgres(env.DATABASE_URL, { max: 10, onnotice: () => {} });
-        try { await sql`select 1`; } catch (e) {
-          console.error(`Postgres injoignable (${(e as Error).message}) : le serveur ne peut pas démarrer sans sa base.`);
+        try {
+          await sql`select 1`;
+        } catch (e) {
+          console.error(
+            `Postgres injoignable (${(e as Error).message}) : le serveur ne peut pas démarrer sans sa base.`,
+          );
           process.exit(1);
         }
         await runMigrations(env.DATABASE_URL);

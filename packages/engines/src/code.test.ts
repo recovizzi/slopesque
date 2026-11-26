@@ -12,7 +12,7 @@ describe('user code', () => {
     expect(canonicalCode('prune galop 4827 zest')).toBe(canonicalCode('PRUNE-GALOP-4827-ZEST'));
     expect(tidyCode('  jardin  pluie 7 ')).toBe('JARDIN-PLUIE-7');
   });
-  it('grades a code chosen by hand (the maquette\'s cases)', () => {
+  it("grades a code chosen by hand (the maquette's cases)", () => {
     const lv = (s: string) => codeStrength(s).level;
     expect(lv('chat')).toBe(1);
     expect(codeStrength('lapin-1234-rouge').reason).toMatch(/1234/);

@@ -1,6 +1,17 @@
 // POST /api/media (the file as the body, `X-Ticket` from the WebSocket) and GET /media/:id (the stored picture,
 // cached for good: a picture never changes under its address).
-import { Controller, Get, Headers, HttpCode, NotFoundException, Param, Post, Req, Res, ServiceUnavailableException } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Headers,
+  HttpCode,
+  NotFoundException,
+  Param,
+  Post,
+  Req,
+  Res,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import type { UploadResult } from '@slopesque/shared';
 import { UserError } from '../errors.js';
@@ -27,7 +38,11 @@ export class MediaController {
     const row = await this.media.get(id.replace(/\.webp$/, ''));
     if (!row) throw new NotFoundException();
     let body: NodeJS.ReadableStream;
-    try { body = await this.media.stream(row); } catch { throw new ServiceUnavailableException('Images indisponibles pour le moment.'); }
+    try {
+      body = await this.media.stream(row);
+    } catch {
+      throw new ServiceUnavailableException('Images indisponibles pour le moment.');
+    }
     res.setHeader('Content-Type', row.mime);
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');

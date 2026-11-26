@@ -12,5 +12,7 @@ main{max-width:420px;padding:24px;text-align:center}a{display:inline-block;margi
 export class HomeController {
   @Get()
   @Header('Content-Type', 'text/html; charset=utf-8')
-  home() { return PAGE; }
+  home() {
+    return PAGE;
+  }
 }

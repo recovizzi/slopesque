@@ -23,8 +23,13 @@ export interface DiskView {
 }
 
 export const diskIntents = {
-  'disk:rules': z.object({ topic: z.string().trim().min(1).max(60).optional(), left: z.string().trim().min(1).max(40).optional(), right: z.string().trim().min(1).max(40).optional(),
-    roundSeconds: z.union([z.literal(15), z.literal(30), z.literal(60)]).optional(), mode: z.enum(['ray', 'amphi']).optional() }),
+  'disk:rules': z.object({
+    topic: z.string().trim().min(1).max(60).optional(),
+    left: z.string().trim().min(1).max(40).optional(),
+    right: z.string().trim().min(1).max(40).optional(),
+    roundSeconds: z.union([z.literal(15), z.literal(30), z.literal(60)]).optional(),
+    mode: z.enum(['ray', 'amphi']).optional(),
+  }),
   'disk:join': z.object({}),
   'disk:start': z.object({ word: z.string().trim().min(1).max(40), target: z.number() }),
   'disk:guess': z.object({ value: z.number() }),

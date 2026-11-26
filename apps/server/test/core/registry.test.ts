@@ -13,16 +13,24 @@ import { account, fakeIo, playing, room } from './fixtures.js';
 async function registry() {
   const io = fakeIo();
   const module = await Test.createTestingModule({
-    providers: [RoomRegistry, RoomEvents, { provide: SocketServer, useValue: io.server }, { provide: DB, useValue: {} },
-      { provide: RoomMembers, useValue: {} }, { provide: RoomVoice, useValue: {} }, { provide: Scores, useValue: {} }],
+    providers: [
+      RoomRegistry,
+      RoomEvents,
+      { provide: SocketServer, useValue: io.server },
+      { provide: DB, useValue: {} },
+      { provide: RoomMembers, useValue: {} },
+      { provide: RoomVoice, useValue: {} },
+      { provide: Scores, useValue: {} },
+    ],
   }).compile();
   return { rooms: module.get(RoomRegistry), io };
 }
 
 describe('RoomRegistry', () => {
-  it('keeps the rooms being played, and finds a socket\'s room', async () => {
+  it("keeps the rooms being played, and finds a socket's room", async () => {
     const { rooms } = await registry();
-    const rt = playing(), other = playing(room({ key: 'WXYZ-WXYZ' }));
+    const rt = playing(),
+      other = playing(room({ key: 'WXYZ-WXYZ' }));
     rooms.add(rt);
     rooms.add(other);
     expect(rooms.get(rt.room.id)).toBe(rt);
@@ -32,10 +40,10 @@ describe('RoomRegistry', () => {
     expect(rooms.roomOf({ data })).toBe(rt);
     rooms.remove(rt.room.id);
     expect(rooms.isLive(rt)).toBe(false);
-    expect(() => rooms.roomOf({ data })).toThrow('Tu n\'es dans aucun salon.');
+    expect(() => rooms.roomOf({ data })).toThrow("Tu n'es dans aucun salon.");
   });
 
-  it('sends an event to the room\'s channel, numbered', async () => {
+  it("sends an event to the room's channel, numbered", async () => {
     const { rooms, io } = await registry();
     const rt = playing();
     rooms.emit(rt, { type: 'host', hostId: 'a' });
@@ -49,12 +57,19 @@ describe('RoomRegistry', () => {
 
   it('sends each player the event as he may see it, under one number', async () => {
     const { rooms, io } = await registry();
-    const rt = playing(), ana = account('Ana'), bob = account('Bob');
+    const rt = playing(),
+      ana = account('Ana'),
+      bob = account('Bob');
     const got: Record<string, unknown[]> = { [ana.id]: [], [bob.id]: [] };
-    io.sockets.set(`room:${rt.room.id}`, [ana, bob].map(a => ({
-      data: { account: a, ip: '', roomId: rt.room.id },
-      emit: (event: string, payload: unknown) => { got[a.id]!.push({ event, payload }); },
-    })));
+    io.sockets.set(
+      `room:${rt.room.id}`,
+      [ana, bob].map(a => ({
+        data: { account: a, ip: '', roomId: rt.room.id },
+        emit: (event: string, payload: unknown) => {
+          got[a.id]!.push({ event, payload });
+        },
+      })),
+    );
     await rooms.emitEach(rt, me => ({ type: 'host', hostId: me }));
     expect(got[ana.id]).toEqual([{ event: 'event', payload: { type: 'host', hostId: ana.id, seq: 1 } }]);
     expect(got[bob.id]).toEqual([{ event: 'event', payload: { type: 'host', hostId: bob.id, seq: 1 } }]);
@@ -77,7 +92,7 @@ describe('RoomRegistry', () => {
     expect(rooms.scope(rt)).toBe('chat#0');
     rt.room = { ...rt.room, rules: { activity: { activity: 'poll' }, scope: 3 } };
     expect(rooms.scope(rt)).toBe('poll#3');
-    expect(() => rooms.hostOnly(rt, 'x')).toThrow('Seul l\'hôte peut faire ça.');
+    expect(() => rooms.hostOnly(rt, 'x')).toThrow("Seul l'hôte peut faire ça.");
     expect(() => rooms.hostOnly(rt, 'h')).not.toThrow();
   });
 });

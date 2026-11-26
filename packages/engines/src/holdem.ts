@@ -8,13 +8,39 @@
 // The module is a barrel over ./holdem/*: types.ts, chips.ts (constants, chips), cards.ts (names, evaluator), seats.ts
 // (who is in), game.ts (the flow), showdown.ts (pots, awards, the end), view.ts (a seat's view).
 export type {
-  HCard, Street, Act, Move, Settings, Award, HandResult, LogLine, Holdem, HoldemView,
+  HCard,
+  Street,
+  Act,
+  Move,
+  Settings,
+  Award,
+  HandResult,
+  LogLine,
+  Holdem,
+  HoldemView,
 } from './holdem/types.js';
 export {
-  STACKS, EVERY, DEFAULT_SETTINGS, BLINDS, MAX_SEATS, CHIP_VALUES, UNIT, chipsOf, rackOf,
+  STACKS,
+  EVERY,
+  DEFAULT_SETTINGS,
+  BLINDS,
+  MAX_SEATS,
+  CHIP_VALUES,
+  UNIT,
+  chipsOf,
+  rackOf,
 } from './holdem/chips.js';
 export {
-  deck, card, rankLabel, rankName, SUIT_NAME, cardName, HAND_NAMES, evaluate, handName, type Eval,
+  deck,
+  card,
+  rankLabel,
+  rankName,
+  SUIT_NAME,
+  cardName,
+  HAND_NAMES,
+  evaluate,
+  handName,
+  type Eval,
 } from './holdem/cards.js';
 export { alive, active, pot } from './holdem/seats.js';
 export { newGame, dealHand, options, act, type Options } from './holdem/game.js';

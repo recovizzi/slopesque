@@ -9,10 +9,11 @@ export type VoteResult = 'yes' | 'no' | 'quorum' | 'cancelled';
 export interface Vote {
   kind: VoteKind;
   by: string;
-  target?: string;          // host: who asks for the role; kick: the player to make leave the table
-  choice?: Record<string, unknown>;   // activity: what is proposed
-  label: string;            // after the name of who launched it: « propose de passer au Tarot à 5 »
-  yes: string[]; no: string[];
+  target?: string; // host: who asks for the role; kick: the player to make leave the table
+  choice?: Record<string, unknown>; // activity: what is proposed
+  label: string; // after the name of who launched it: « propose de passer au Tarot à 5 »
+  yes: string[];
+  no: string[];
   voters: string[];
   ends: number;
   result?: VoteResult;
@@ -20,7 +21,11 @@ export interface Vote {
 
 export const needed = (v: Pick<Vote, 'voters'>) => Math.ceil(v.voters.length / 2);
 
-export function startVote(v: Omit<Vote, 'yes' | 'no' | 'voters' | 'ends'>, connected: string[], now = Date.now()): Vote {
+export function startVote(
+  v: Omit<Vote, 'yes' | 'no' | 'voters' | 'ends'>,
+  connected: string[],
+  now = Date.now(),
+): Vote {
   const voters = connected.filter(id => !(v.kind === 'kick' && id === v.target));
   return { ...v, yes: voters.includes(v.by) ? [v.by] : [], no: [], voters, ends: now + VOTE_MS };
 }
@@ -36,5 +41,9 @@ export function castVote(v: Vote, who: string, yes: boolean): { vote: Vote; done
 export function closeVote(v: Vote, now = Date.now()): Vote {
   if (v.result) return v;
   const n = v.yes.length + v.no.length;
-  return { ...v, ends: Math.min(v.ends, now), result: n < needed(v) ? 'quorum' : v.yes.length > v.no.length ? 'yes' : 'no' };
+  return {
+    ...v,
+    ends: Math.min(v.ends, now),
+    result: n < needed(v) ? 'quorum' : v.yes.length > v.no.length ? 'yes' : 'no',
+  };
 }

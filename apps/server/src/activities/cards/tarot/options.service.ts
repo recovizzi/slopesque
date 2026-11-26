@@ -18,15 +18,26 @@ export interface TarotOptionsRt {
   /** The room's pictures of the trumps (« 0 » the Excuse … « 21 »), their media. */
   art: Record<string, string>;
 }
-declare module '../../../rooms/room-rt.js' { interface RoomSlots { tarotOptions: TarotOptionsRt } }
+declare module '../../../rooms/room-rt.js' {
+  interface RoomSlots {
+    tarotOptions: TarotOptionsRt;
+  }
+}
 
 @Injectable()
 export class TarotOptions {
-  constructor(@Inject(DB) private readonly db: Db, private readonly rooms: RoomRegistry,
-    private readonly voice: RoomVoice, private readonly table: CardsTable, private readonly media: MediaService) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    private readonly rooms: RoomRegistry,
+    private readonly voice: RoomVoice,
+    private readonly table: CardsTable,
+    private readonly media: MediaService,
+  ) {}
 
   /** A room that starts being played: the tricks shown, no picture yet (restore reads them). */
-  init(rt: RoomRt) { rt.slots.tarotOptions = { showTricks: true, art: {} }; }
+  init(rt: RoomRt) {
+    rt.slots.tarotOptions = { showTricks: true, art: {} };
+  }
 
   /** The trumps' pictures, from the database. */
   async restore(rt: RoomRt) {
@@ -52,17 +63,21 @@ export class TarotOptions {
   /** A trump dressed with a picture (its « trump » format), or given back its default look (null). */
   async art(rt: RoomRt, me: string, card: number, mediaId: string | null) {
     this.rooms.hostOnly(rt, me);
-    const art = rt.slots.tarotOptions.art, key = String(card), old = art[key];
+    const art = rt.slots.tarotOptions.art,
+      key = String(card),
+      old = art[key];
     if (mediaId) {
       const m = await this.media.picture(mediaId, 'trump');
-      await this.db.insert(trumpArt).values({ roomId: rt.room.id, card: key, mediaId: m.id })
+      await this.db
+        .insert(trumpArt)
+        .values({ roomId: rt.room.id, card: key, mediaId: m.id })
         .onConflictDoUpdate({ target: [trumpArt.roomId, trumpArt.card], set: { mediaId: m.id } });
       art[key] = m.id;
     } else {
       await this.db.delete(trumpArt).where(and(eq(trumpArt.roomId, rt.room.id), eq(trumpArt.card, key)));
       delete art[key];
     }
-    if (old && old !== mediaId) void this.media.sweep([old]);   // no longer used: deleted (unless used elsewhere)
+    if (old && old !== mediaId) void this.media.sweep([old]); // no longer used: deleted (unless used elsewhere)
     await this.table.emit(rt);
   }
 

@@ -9,6 +9,10 @@ import { RoomActivity, type Activity } from '../../rooms/activity.js';
 export class ChatActivity implements Activity {
   readonly key = 'chat';
 
-  label() { return ACTIVITY_NAMES.chat; }
-  view() { return {}; }
+  label() {
+    return ACTIVITY_NAMES.chat;
+  }
+  view() {
+    return {};
+  }
 }

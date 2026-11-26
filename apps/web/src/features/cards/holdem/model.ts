@@ -70,7 +70,12 @@ export function sizes(g: G, me: string) {
   const owe = o.call,
     pot = H.pot(g),
     clamp = (x: number) => Math.min(o.raise!.max, Math.max(o.raise!.min, Math.round(x / H.UNIT) * H.UNIT));
-  return { min: o.raise.min, half: clamp(g.current + (pot + owe) / 2), pot: clamp(g.current + pot + owe), max: o.raise.max };
+  return {
+    min: o.raise.min,
+    half: clamp(g.current + (pot + owe) / 2),
+    pot: clamp(g.current + pot + owe),
+    max: o.raise.max,
+  };
 }
 
 /** What my clicked chips make: the move they'd be (and its button), or why not yet. */
@@ -92,7 +97,8 @@ export function pendingMove(g: G, me: string, pending: number): { move: H.Move |
 export const callLabel = (o: H.Options, stack: number) =>
   o.check ? 'Parler' : o.call >= stack ? `Suivre — tapis ${fmt(o.call)}` : `Suivre ${fmt(o.call)}`;
 /** All-in is more than calling: its own button. */
-export const allinApart = (g: G, me: string, o: H.Options) => o.allin > g.current && o.allin > (g.bets[me] ?? 0) + o.call;
+export const allinApart = (g: G, me: string, o: H.Options) =>
+  o.allin > g.current && o.allin > (g.bets[me] ?? 0) + o.call;
 
 /** What I hold, in words: before the flop « As et Roi, assortis » / « Paire de 8 », then the best hand. */
 export function holding(g: G, me: string) {
@@ -134,7 +140,9 @@ export function lastAct(g: G, s: string) {
   const a = g.last[s];
   if (!a || a.act === 'sb' || a.act === 'bb') return null;
   const label =
-    a.act === 'raise' || a.act === 'bet' ? `${ACTS[a.act]}${a.act === 'raise' ? ' à' : ''} ${fmt(a.amount)}` : ACTS[a.act];
+    a.act === 'raise' || a.act === 'bet'
+      ? `${ACTS[a.act]}${a.act === 'raise' ? ' à' : ''} ${fmt(a.amount)}`
+      : ACTS[a.act];
   return { kind: a.act, label };
 }
 /** A hole card's look at the showdown (before the pot is paid): in the winning five, or dimmed. */
@@ -211,7 +219,8 @@ export function pileText(g: G, me: string, name: (s: string) => string, pay: boo
   const r = g.result;
   if (g.street === 'showdown' && r) {
     if (pay) return r.uncontested ? 'Les autres se sont couchés' : 'Abattage : les mains sont retournées';
-    if (r.uncontested) return `${takes(r.awards[0]!.winners, r.awards[0]!.amount, me, name)} : les autres se sont couchés`;
+    if (r.uncontested)
+      return `${takes(r.awards[0]!.winners, r.awards[0]!.amount, me, name)} : les autres se sont couchés`;
     return r.awards
       .map(a => `${takes(a.winners, a.amount, me, name)} avec ${a.hand.charAt(0).toLowerCase() + a.hand.slice(1)}`)
       .join(' · ');
@@ -223,13 +232,12 @@ export function pileText(g: G, me: string, name: (s: string) => string, pay: boo
 /** The pot in chips: what the past rounds collected (this round's bets are still in front of the players; during the
  *  payment, the pots being paid), the amount said, the side pots made by an all-in for less. */
 export function potState(g: G, pay: boolean) {
-  const chips =
-    pay && g.result
-      ? sum(g.result.awards.map(a => a.amount))
-      : H.pot(g) - sum(Object.values(g.bets));
+  const chips = pay && g.result ? sum(g.result.awards.map(a => a.amount)) : H.pot(g) - sum(Object.values(g.bets));
   const live = g.inHand.filter(s => !g.folded.includes(s)),
     top = Math.max(0, ...live.map(s => g.paid[s] ?? 0));
-  const side = pay ? 0 : new Set(live.filter(s => g.stacks[s] === 0 && (g.paid[s] ?? 0) < top).map(s => g.paid[s])).size;
+  const side = pay
+    ? 0
+    : new Set(live.filter(s => g.stacks[s] === 0 && (g.paid[s] ?? 0) < top).map(s => g.paid[s])).size;
   return { chips, total: pay ? chips : H.pot(g), side };
 }
 /** « dont 2 pots annexes ». */

@@ -18,19 +18,33 @@ import { activityOf, requireHost, scopeOf } from './room-rules.js';
 export class RoomRegistry {
   private readonly live = new Map<string, RoomRt>();
 
-  constructor(@Inject(DB) private readonly db: Db, private readonly events: RoomEvents) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    private readonly events: RoomEvents,
+  ) {}
 
   // ---------------------------------------------------------------- the rooms in memory
-  get(id: string) { return this.live.get(id); }
-  add(rt: RoomRt) { this.live.set(rt.room.id, rt); }
-  remove(id: string) { this.live.delete(id); }
-  all() { return [...this.live.values()]; }
+  get(id: string) {
+    return this.live.get(id);
+  }
+  add(rt: RoomRt) {
+    this.live.set(rt.room.id, rt);
+  }
+  remove(id: string) {
+    this.live.delete(id);
+  }
+  all() {
+    return [...this.live.values()];
+  }
   /** Still the room being played (not deleted by the console since). */
-  isLive(rt: RoomRt) { return this.live.get(rt.room.id) === rt; }
+  isLive(rt: RoomRt) {
+    return this.live.get(rt.room.id) === rt;
+  }
 
   roomOf(socket: Pick<Socket, 'data'>) {
-    const id = (socket.data as SocketData).roomId, rt = id ? this.live.get(id) : null;
-    if (!rt) throw new UserError('Tu n\'es dans aucun salon.');
+    const id = (socket.data as SocketData).roomId,
+      rt = id ? this.live.get(id) : null;
+    if (!rt) throw new UserError("Tu n'es dans aucun salon.");
     return rt;
   }
 
@@ -42,10 +56,16 @@ export class RoomRegistry {
 
   // ---------------------------------------------------------------- events (RoomEvents)
   /** The room's Socket.IO channel. */
-  to(rt: RoomRt) { return this.events.to(rt); }
-  emit(rt: RoomRt, e: RoomEvent) { this.events.emit(rt, e); }
+  to(rt: RoomRt) {
+    return this.events.to(rt);
+  }
+  emit(rt: RoomRt, e: RoomEvent) {
+    this.events.emit(rt, e);
+  }
   /** Each player gets the event as he may see it (the host's answer hidden until the reveal, his own hand…). */
-  emitEach(rt: RoomRt, event: (me: string) => RoomEvent) { return this.events.emitEach(rt, event); }
+  emitEach(rt: RoomRt, event: (me: string) => RoomEvent) {
+    return this.events.emitEach(rt, event);
+  }
 
   // ---------------------------------------------------------------- rules, activity, host
   /** A part of the room's rules changed: in memory first, then the whole of them written — two writes at the same
@@ -57,7 +77,8 @@ export class RoomRegistry {
   /** A game is running (its kind) or not (null): kept in the room's rules, to say it is lost after a restart. */
   async setLive(rt: RoomRt, what: string, on: string | null) {
     const live = { ...((rt.room.rules.live ?? {}) as Record<string, string>) };
-    if (on) live[what] = on; else delete live[what];
+    if (on) live[what] = on;
+    else delete live[what];
     await this.saveRules(rt, 'live', live);
   }
   /** What a restart found running (setLive): `what`'s kind, or undefined. */
@@ -66,8 +87,14 @@ export class RoomRegistry {
   }
 
   /** The activity played now: the chat (the room with no activity, the protocol's default) until one is chosen. */
-  activity(rt: RoomRt): ActivityChoice { return activityOf(rt); }
+  activity(rt: RoomRt): ActivityChoice {
+    return activityOf(rt);
+  }
   /** The session of the activity: a new one each time an activity is chosen. */
-  scope(rt: RoomRt) { return scopeOf(rt); }
-  hostOnly(rt: RoomRt, me: string) { requireHost(rt, me); }
+  scope(rt: RoomRt) {
+    return scopeOf(rt);
+  }
+  hostOnly(rt: RoomRt, me: string) {
+    requireHost(rt, me);
+  }
 }

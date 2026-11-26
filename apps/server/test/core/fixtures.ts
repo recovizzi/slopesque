@@ -8,8 +8,16 @@ import type { Room } from '../../src/rooms/rooms.service.js';
 
 export function room(over: Partial<Room> = {}): Room {
   const at = new Date();
-  return { id: randomUUID(), key: 'ABCD-EFGH', name: 'test', hostId: null, rules: {}, createdAt: at, lastActivityAt: at,
-    ...over };
+  return {
+    id: randomUUID(),
+    key: 'ABCD-EFGH',
+    name: 'test',
+    hostId: null,
+    rules: {},
+    createdAt: at,
+    lastActivityAt: at,
+    ...over,
+  };
 }
 
 export function playing(r: Room = room()): RoomRt {
@@ -18,15 +26,28 @@ export function playing(r: Room = room()): RoomRt {
 
 export function account(name: string): Account {
   const at = new Date();
-  return { id: randomUUID(), codeHmac: randomUUID(), name, hue: null, quick: null, rooms: [], gifFavorites: [],
-    createdAt: at, lastSeenAt: at };
+  return {
+    id: randomUUID(),
+    codeHmac: randomUUID(),
+    name,
+    hue: null,
+    quick: null,
+    rooms: [],
+    gifFavorites: [],
+    createdAt: at,
+    lastSeenAt: at,
+  };
 }
 
 /** A connection of this account: what the core reads of a Socket.IO socket. */
 export function socket(of: Account) {
   const data: SocketData = { account: of, ip: '127.0.0.1', roomId: null };
-  return { id: randomUUID(), data, join: vi.fn(async (_room: string | string[]) => {}),
-    leave: vi.fn(async (_room: string | string[]) => {}) };
+  return {
+    id: randomUUID(),
+    data,
+    join: vi.fn(async (_room: string | string[]) => {}),
+    leave: vi.fn(async (_room: string | string[]) => {}),
+  };
 }
 
 /** The Socket.IO server as RoomEvents and the SocketServer reach it: what each room's channel and each socket got. */
@@ -34,9 +55,22 @@ export function fakeIo() {
   const sent: { to: string; event: string; payload: unknown }[] = [];
   const sockets = new Map<string, { data: SocketData; emit: (event: string, payload: unknown) => void }[]>();
   const channel = (to: string) => ({
-    emit: (event: string, payload: unknown) => { sent.push({ to, event, payload }); },
+    emit: (event: string, payload: unknown) => {
+      sent.push({ to, event, payload });
+    },
     fetchSockets: async () => sockets.get(to) ?? [],
   });
   const io = { to: channel, in: channel };
-  return { sent, sockets, server: { get io() { return io; }, get started() { return io; } } };
+  return {
+    sent,
+    sockets,
+    server: {
+      get io() {
+        return io;
+      },
+      get started() {
+        return io;
+      },
+    },
+  };
 }

@@ -2,9 +2,24 @@
 import { z } from 'zod';
 import { isInsecureUrl } from './url.js';
 
-const bool = z.enum(['true', 'false', '1', '0', '']).default('false').transform(v => v === 'true' || v === '1');
-const optional = z.string().trim().default('').transform(v => v || null);
-const list = z.string().default('').transform(v => v.split(',').map(s => s.trim()).filter(Boolean));
+const bool = z
+  .enum(['true', 'false', '1', '0', ''])
+  .default('false')
+  .transform(v => v === 'true' || v === '1');
+const optional = z
+  .string()
+  .trim()
+  .default('')
+  .transform(v => v || null);
+const list = z
+  .string()
+  .default('')
+  .transform(v =>
+    v
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean),
+  );
 
 export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -13,7 +28,7 @@ export const envSchema = z.object({
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
   ALLOWED_ORIGINS: list,
   ALLOW_INSECURE: bool,
-  TRUST_PROXY: bool,   // behind Caddy: the player's address is in X-Forwarded-For
+  TRUST_PROXY: bool, // behind Caddy: the player's address is in X-Forwarded-For
   CODE_HMAC_SECRET: z.string().min(16, 'au moins 16 caractères'),
   DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'une adresse postgres://…'),
   REDIS_URL: optional,
@@ -24,12 +39,15 @@ export const envSchema = z.object({
   S3_BUCKET_DURABLE: z.string().default('slopesque-durable'),
   S3_BUCKET_CHAT: z.string().default('slopesque-chat'),
   STORAGE_QUOTA_GB: z.coerce.number().positive().default(50),
-  MIN_EXTENSION_VERSION: z.string().regex(/^\d+(\.\d+)*$/).optional(),   // an older extension is refused (default: apps/server/package.json « slopesque.minExtension », set by pnpm release --min-extension)
+  MIN_EXTENSION_VERSION: z
+    .string()
+    .regex(/^\d+(\.\d+)*$/)
+    .optional(), // an older extension is refused (default: apps/server/package.json « slopesque.minExtension », set by pnpm release --min-extension)
   EXTENSION_DOWNLOAD_URL: z.url().default('https://github.com/recovizzi/slopesque/releases/latest'),
-  ROBOT_DELAY_MS: z.coerce.number().int().min(0).default(900),   // a card robot's thinking time (tests lower it)
-  CODE_ATTEMPTS_PER_MINUTE: z.coerce.number().int().positive().default(10),   // unknown codes per IP (tests raise it)
+  ROBOT_DELAY_MS: z.coerce.number().int().min(0).default(900), // a card robot's thinking time (tests lower it)
+  CODE_ATTEMPTS_PER_MINUTE: z.coerce.number().int().positive().default(10), // unknown codes per IP (tests raise it)
   KLIPY_API_KEY: optional,
-  KLIPY_API_KEY_WITH_AD: optional,   // the last resort of the GIF chain: KLIPY with its ads
+  KLIPY_API_KEY_WITH_AD: optional, // the last resort of the GIF chain: KLIPY with its ads
   GIPHY_API_KEY: optional,
 });
 export type Env = z.infer<typeof envSchema>;
@@ -41,11 +59,16 @@ const SECRET_VARS = ['CODE_HMAC_SECRET', 'DATABASE_URL', 'S3_SECRET_KEY'] as con
 export function parseEnv(raw: Record<string, string | undefined>): { env: Env | null; problems: string[] } {
   const r = envSchema.safeParse(raw);
   if (!r.success) return { env: null, problems: r.error.issues.map(i => `${i.path.join('.')} : ${i.message}`) };
-  const env = r.data, problems: string[] = [];
+  const env = r.data,
+    problems: string[] = [];
   if (env.NODE_ENV === 'production') {
-    for (const k of SECRET_VARS) if (String(env[k] ?? '').includes('dev-only')) problems.push(`${k} : valeur de développement interdite en production`);
-    if (isInsecureUrl(env.PUBLIC_URL) && !env.ALLOW_INSECURE) problems.push('PUBLIC_URL : https obligatoire en production (ou ALLOW_INSECURE=true, connexion non chiffrée)');
-    if (!env.ALLOWED_ORIGINS.length) problems.push('ALLOWED_ORIGINS : vide interdit en production (origines de l\'extension)');
+    for (const k of SECRET_VARS)
+      if (String(env[k] ?? '').includes('dev-only'))
+        problems.push(`${k} : valeur de développement interdite en production`);
+    if (isInsecureUrl(env.PUBLIC_URL) && !env.ALLOW_INSECURE)
+      problems.push('PUBLIC_URL : https obligatoire en production (ou ALLOW_INSECURE=true, connexion non chiffrée)');
+    if (!env.ALLOWED_ORIGINS.length)
+      problems.push("ALLOWED_ORIGINS : vide interdit en production (origines de l'extension)");
   }
   return { env: problems.length ? null : env, problems };
 }

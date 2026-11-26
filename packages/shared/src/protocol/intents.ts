@@ -35,13 +35,29 @@ export type Intent<N extends IntentName> = z.infer<(typeof intents)[N]>;
 export type Ack<T = null> = { ok: true; value: T } | { ok: false; error: string };
 
 /** What each intent answers: the domains' answers merged. */
-export interface IntentResults extends RoomResults, ChatResults, DiskResults, PollResults, WheelResults, PalmaresResults,
-  WebResults, CardsResults, TarotResults, HoldemResults, CoincheResults, EffectsResults {}
+export interface IntentResults
+  extends
+    RoomResults,
+    ChatResults,
+    DiskResults,
+    PollResults,
+    WheelResults,
+    PalmaresResults,
+    WebResults,
+    CardsResults,
+    TarotResults,
+    HoldemResults,
+    CoincheResults,
+    EffectsResults {}
 
 // Compile-time proof that the registry and the answers list the same intents (an error names the missing one).
 type Missing<A extends string, B extends string> = Exclude<A, B>;
-const intentsAndResultsAgree: [Missing<IntentName, keyof IntentResults>, Missing<keyof IntentResults, IntentName>] extends [never, never]
-  ? true : never = true;
+const intentsAndResultsAgree: [
+  Missing<IntentName, keyof IntentResults>,
+  Missing<keyof IntentResults, IntentName>,
+] extends [never, never]
+  ? true
+  : never = true;
 void intentsAndResultsAgree;
 
 /** What an upload answers (POST /api/media). */

@@ -16,13 +16,18 @@ import type { RoomRt } from './room-rt.js';
 export class RoomMembers {
   private readonly log = new Logger('RoomMembers');
 
-  constructor(@Inject(DB) private readonly db: Db, private readonly media: MediaService,
-    private readonly events: RoomEvents) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    private readonly media: MediaService,
+    private readonly events: RoomEvents,
+  ) {}
 
   /** Every member of the room (or only `only`), in the order they joined: the absent ones too. */
   async list(rt: RoomRt, only?: string): Promise<MemberView[]> {
     const inRoom = eq(roomMembers.roomId, rt.room.id);
-    const rows = await this.db.select({ m: roomMembers, a: accounts }).from(roomMembers)
+    const rows = await this.db
+      .select({ m: roomMembers, a: accounts })
+      .from(roomMembers)
       .innerJoin(accounts, eq(accounts.id, roomMembers.accountId))
       .where(only ? and(inRoom, eq(roomMembers.accountId, only)) : inRoom)
       .orderBy(roomMembers.joinedAt);
@@ -32,17 +37,30 @@ export class RoomMembers {
       : [];
     const known = new Set(found.map(x => x.id));
     return rows.map(({ m, a }) => {
-      const live = rt.members.get(a.id), here = !!live && (live.sockets.size > 0 || live.grace !== null);
-      const awaySince = here ? null : live?.awaySince ?? m.lastSeenAt.getTime();
+      const live = rt.members.get(a.id),
+        here = !!live && (live.sockets.size > 0 || live.grace !== null);
+      const awaySince = here ? null : (live?.awaySince ?? m.lastSeenAt.getTime());
       const presence = here ? 'here' : Date.now() - awaySince! >= PRESENCE.goneMs ? 'gone' : 'away';
       const photo = m.photoId && known.has(m.photoId) ? this.media.url(m.photoId) : null;
-      return { id: a.id, name: a.name, hue: m.hue, photo, presence, awaySince, playing: m.playing, scores: m.scores,
-        credit: m.credit, joinedAt: m.joinedAt.getTime() };
+      return {
+        id: a.id,
+        name: a.name,
+        hue: m.hue,
+        photo,
+        presence,
+        awaySince,
+        playing: m.playing,
+        scores: m.scores,
+        credit: m.credit,
+        joinedAt: m.joinedAt.getTime(),
+      };
     });
   }
 
   /** A player's current name in the room (« ? » when he is no longer in it). */
-  async nameOf(rt: RoomRt, id: string) { return (await this.list(rt, id))[0]?.name ?? '?'; }
+  async nameOf(rt: RoomRt, id: string) {
+    return (await this.list(rt, id))[0]?.name ?? '?';
+  }
 
   /** A member as everyone sees him now (« member » event). */
   async emit(rt: RoomRt, id: string) {
@@ -55,7 +73,8 @@ export class RoomMembers {
   async enroll(roomId: string, account: Account) {
     const inRoom = eq(roomMembers.roomId, roomId);
     const existing = await this.db.query.roomMembers.findFirst({
-      where: and(inRoom, eq(roomMembers.accountId, account.id)) });
+      where: and(inRoom, eq(roomMembers.accountId, account.id)),
+    });
     if (existing) return true;
     const taken = (await this.db.select({ hue: roomMembers.hue }).from(roomMembers).where(inRoom)).map(x => x.hue);
     const hue = account.hue ?? defaultHue(taken);
@@ -67,22 +86,30 @@ export class RoomMembers {
    *  after a restart. A failed write is logged, never thrown (the room goes on). */
   async seen(roomId: string, accountId: string, at = new Date()) {
     try {
-      await this.db.update(roomMembers).set({ lastSeenAt: at })
+      await this.db
+        .update(roomMembers)
+        .set({ lastSeenAt: at })
         .where(and(eq(roomMembers.roomId, roomId), eq(roomMembers.accountId, accountId)));
     } catch (e) {
-      this.log.warn(`last seen of ${accountId} in ${roomId} not written: ${e instanceof Error ? e.message : String(e)}`);
+      this.log.warn(
+        `last seen of ${accountId} in ${roomId} not written: ${e instanceof Error ? e.message : String(e)}`,
+      );
     }
   }
 
   /** The players who joined (« Participer », or seated at a card table). */
   async playing(rt: RoomRt) {
-    const rows = await this.db.select({ id: roomMembers.accountId }).from(roomMembers)
+    const rows = await this.db
+      .select({ id: roomMembers.accountId })
+      .from(roomMembers)
       .where(and(eq(roomMembers.roomId, rt.room.id), eq(roomMembers.playing, true)));
     return new Set(rows.map(r => r.id));
   }
 
   async setPlaying(rt: RoomRt, user: string, playing: boolean) {
-    await this.db.update(roomMembers).set({ playing })
+    await this.db
+      .update(roomMembers)
+      .set({ playing })
       .where(and(eq(roomMembers.roomId, rt.room.id), eq(roomMembers.accountId, user)));
     await this.emit(rt, user);
   }

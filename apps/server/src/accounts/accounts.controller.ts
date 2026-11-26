@@ -9,15 +9,29 @@ import { AccountsService } from './accounts.service.js';
 
 @Controller('api/account')
 export class AccountsController {
-  constructor(@Inject(ENV) private readonly env: Env, private readonly accounts: AccountsService) {}
+  constructor(
+    @Inject(ENV) private readonly env: Env,
+    private readonly accounts: AccountsService,
+  ) {}
 
   @Post('check')
   @HttpCode(200)
-  async check(@Body() body: unknown, @Ip() ip: string, @Req() req: Request): Promise<Ack<IntentResults['account:find']>> {
+  async check(
+    @Body() body: unknown,
+    @Ip() ip: string,
+    @Req() req: Request,
+  ): Promise<Ack<IntentResults['account:find']>> {
     const v = intents['account:find'].safeParse(body);
     if (!v.success) return { ok: false, error: 'Demande invalide.' };
-    const from = (this.env.TRUST_PROXY && String(req.headers['x-forwarded-for'] ?? '').split(',')[0]?.trim()) || ip;
-    try { return { ok: true, value: await this.accounts.find(v.data.code, from, v.data.resume) }; } catch (e) {
+    const from =
+      (this.env.TRUST_PROXY &&
+        String(req.headers['x-forwarded-for'] ?? '')
+          .split(',')[0]
+          ?.trim()) ||
+      ip;
+    try {
+      return { ok: true, value: await this.accounts.find(v.data.code, from, v.data.resume) };
+    } catch (e) {
       if (e instanceof UserError) return { ok: false, error: e.message };
       throw e;
     }

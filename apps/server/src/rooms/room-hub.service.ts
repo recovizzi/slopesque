@@ -14,8 +14,12 @@ import { RoomsService } from './rooms.service.js';
 
 @Injectable()
 export class RoomHub {
-  constructor(private readonly store: RoomsService, private readonly loader: RoomLoader,
-    private readonly presence: Presence, private readonly states: RoomStates) {}
+  constructor(
+    private readonly store: RoomsService,
+    private readonly loader: RoomLoader,
+    private readonly presence: Presence,
+    private readonly states: RoomStates,
+  ) {}
 
   async join(socket: Connection, key: string, after?: number): Promise<RoomState> {
     const room = await this.store.byKey(key);
@@ -28,5 +32,7 @@ export class RoomHub {
   }
 
   /** The socket leaves its room (Presence: away after the grace). */
-  leave(socket: Connection) { this.presence.leave(socket); }
+  leave(socket: Connection) {
+    this.presence.leave(socket);
+  }
 }

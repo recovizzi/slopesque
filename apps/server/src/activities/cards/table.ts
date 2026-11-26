@@ -23,7 +23,11 @@ export interface TableRt {
   /** A player's turn: « Exclure ? » shown after 30 s. */
   late: NodeJS.Timeout | null;
 }
-declare module '../../rooms/room-rt.js' { interface RoomSlots { cards: TableRt } }
+declare module '../../rooms/room-rt.js' {
+  interface RoomSlots {
+    cards: TableRt;
+  }
+}
 
 export type CardMove = { play: string[] } | { pass: true };
 
@@ -71,4 +75,3 @@ export interface CardGame {
   /** After a move or a change of seats: the clock of the turn, the round's end, the robots. */
   after(rt: RoomRt, before?: string | null): Promise<void>;
 }
-

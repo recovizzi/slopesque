@@ -11,14 +11,31 @@
 // The module is a barrel over ./coinche/*: types.ts (types, suits, trumps), cards.ts (deck, strength, points, names,
 // hand order), seats.ts (teams, turns), game.ts (deal, bidding), play.ts (legal cards, tricks), score.ts (the count),
 // view.ts (a seat's view).
-export type {
-  DealMode, CCard, CPlay, Trump, Speech, Say, Contract, DealResult, Coinche,
+export type { DealMode, CCard, CPlay, Trump, Speech, Say, Contract, DealResult, Coinche } from './coinche/types.js';
+export {
+  CAPOT,
+  VALUES,
+  TARGETS,
+  SUITS,
+  SUIT_NAME,
+  SUIT_SIGN,
+  TRUMPS,
+  TRUMP_NAME,
+  isSuit,
+  isTrump,
 } from './coinche/types.js';
 export {
-  CAPOT, VALUES, TARGETS, SUITS, SUIT_NAME, SUIT_SIGN, TRUMPS, TRUMP_NAME, isSuit, isTrump,
-} from './coinche/types.js';
-export {
-  deck, card, power, points, rankLabel, rankName, cardName, trumpLabel, contractName, suitOrder, sortHand,
+  deck,
+  card,
+  power,
+  points,
+  rankLabel,
+  rankName,
+  cardName,
+  trumpLabel,
+  contractName,
+  suitOrder,
+  sortHand,
 } from './coinche/cards.js';
 export { team, partnerOf } from './coinche/seats.js';
 export { newGame, dealHand, allTricks, options, bid } from './coinche/game.js';

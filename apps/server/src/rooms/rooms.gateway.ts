@@ -13,9 +13,16 @@ import { Votes } from './votes.service.js';
 
 @WebSocketGateway()
 export class RoomsGateway {
-  constructor(private readonly intents: IntentRunner, private readonly hub: RoomHub, private readonly store: RoomsService,
-    private readonly votes: Votes, private readonly host: RoomHost, private readonly switcher: ActivitySwitch,
-    private readonly credits: SocialCredit, private readonly scores: Scores) {}
+  constructor(
+    private readonly intents: IntentRunner,
+    private readonly hub: RoomHub,
+    private readonly store: RoomsService,
+    private readonly votes: Votes,
+    private readonly host: RoomHost,
+    private readonly switcher: ActivitySwitch,
+    private readonly credits: SocialCredit,
+    private readonly scores: Scores,
+  ) {}
 
   @SubscribeMessage('room:check')
   check(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
@@ -68,4 +75,3 @@ export class RoomsGateway {
     return this.intents.inRoom(s, 'game:reset', b, (_v, rt, me) => this.scores.reset(rt, me.id));
   }
 }
-

@@ -6,12 +6,16 @@ import { CoincheGame } from './coinche.service.js';
 
 @WebSocketGateway()
 export class CoincheGateway {
-  constructor(private readonly intents: IntentRunner, private readonly coinche: CoincheGame) {}
+  constructor(
+    private readonly intents: IntentRunner,
+    private readonly coinche: CoincheGame,
+  ) {}
 
   @SubscribeMessage('coinche:say')
   say(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'coinche:say', b, async (v, rt, me) => {
-      const say: Coinche.Say = v.kind === 'bid' ? { kind: 'bid', value: v.value ?? 0, suit: v.suit ?? 'S' } : { kind: v.kind };
+      const say: Coinche.Say =
+        v.kind === 'bid' ? { kind: 'bid', value: v.value ?? 0, suit: v.suit ?? 'S' } : { kind: v.kind };
       await this.coinche.act(rt, me.id, { say });
       return null;
     });

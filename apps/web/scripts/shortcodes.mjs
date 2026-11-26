@@ -15,22 +15,107 @@ const canon = new Map(base.map(e => [e.emoji.replace(/️/g, ''), e.emoji]));
 const norm = e => canon.get(e.replace(/️/g, '')) ?? e;
 
 const FR = {
-  rire: '😂', mdr: '🤣', lol: '😆', sourire: '😀', content: '😊', heureux: '😁', clin: '😉', clin_doeil: '😉', coeur: '❤️',
-  amoureux: '😍', bisou: '😘', cool: '😎', pouce: '👍', pouce_bas: '👎', ok: '👌', bravo: '👏', applaudir: '👏', merci: '🙏',
-  prier: '🙏', triste: '😢', larme: '😢', pleure: '😭', colere: '😡', enerve: '😠', choc: '😱', peur: '😨', surpris: '😮',
-  gene: '😅', rougir: '😳', pense: '🤔', reflechit: '🤔', dodo: '😴', malade: '🤒', vomir: '🤮', fete: '🎉', cadeau: '🎁',
-  gateau: '🎂', feu: '🔥', cent: '💯', etoile: '⭐', soleil: '☀️', pluie: '🌧️', neige: '❄️', eclair: '⚡', cafe: '☕',
-  biere: '🍺', vin: '🍷', pizza: '🍕', frites: '🍟', fusee: '🚀', muscle: '💪', salut: '👋', coucou: '👋', yeux: '👀',
-  ange: '😇', diable: '😈', fantome: '👻', caca: '💩', mort: '💀', robot: '🤖', chat: '🐱', chien: '🐶', oui: '✅',
-  non: '❌', croix: '❌', attention: '⚠️', question: '❓', idee: '💡', argent: '💰', trophee: '🏆', medaille: '🥇',
-  victoire: '✌️', doigts_croises: '🤞', facepalm: '🤦', bof: '😒', yeux_au_ciel: '🙄', sueur: '😓', calin: '🤗', zen: '😌',
-  fou: '🤪', langue: '😛', chut: '🤫', nul: '👎', top: '🔝', bebe: '👶', clown: '🤡', licorne: '🦄', arc_en_ciel: '🌈',
+  rire: '😂',
+  mdr: '🤣',
+  lol: '😆',
+  sourire: '😀',
+  content: '😊',
+  heureux: '😁',
+  clin: '😉',
+  clin_doeil: '😉',
+  coeur: '❤️',
+  amoureux: '😍',
+  bisou: '😘',
+  cool: '😎',
+  pouce: '👍',
+  pouce_bas: '👎',
+  ok: '👌',
+  bravo: '👏',
+  applaudir: '👏',
+  merci: '🙏',
+  prier: '🙏',
+  triste: '😢',
+  larme: '😢',
+  pleure: '😭',
+  colere: '😡',
+  enerve: '😠',
+  choc: '😱',
+  peur: '😨',
+  surpris: '😮',
+  gene: '😅',
+  rougir: '😳',
+  pense: '🤔',
+  reflechit: '🤔',
+  dodo: '😴',
+  malade: '🤒',
+  vomir: '🤮',
+  fete: '🎉',
+  cadeau: '🎁',
+  gateau: '🎂',
+  feu: '🔥',
+  cent: '💯',
+  etoile: '⭐',
+  soleil: '☀️',
+  pluie: '🌧️',
+  neige: '❄️',
+  eclair: '⚡',
+  cafe: '☕',
+  biere: '🍺',
+  vin: '🍷',
+  pizza: '🍕',
+  frites: '🍟',
+  fusee: '🚀',
+  muscle: '💪',
+  salut: '👋',
+  coucou: '👋',
+  yeux: '👀',
+  ange: '😇',
+  diable: '😈',
+  fantome: '👻',
+  caca: '💩',
+  mort: '💀',
+  robot: '🤖',
+  chat: '🐱',
+  chien: '🐶',
+  oui: '✅',
+  non: '❌',
+  croix: '❌',
+  attention: '⚠️',
+  question: '❓',
+  idee: '💡',
+  argent: '💰',
+  trophee: '🏆',
+  medaille: '🥇',
+  victoire: '✌️',
+  doigts_croises: '🤞',
+  facepalm: '🤦',
+  bof: '😒',
+  yeux_au_ciel: '🙄',
+  sueur: '😓',
+  calin: '🤗',
+  zen: '😌',
+  fou: '🤪',
+  langue: '😛',
+  chut: '🤫',
+  nul: '👎',
+  top: '🔝',
+  bebe: '👶',
+  clown: '🤡',
+  licorne: '🦄',
+  arc_en_ciel: '🌈',
 };
 
-const out = [], seen = new Set();
-const add = (code, emoji) => { if (!seen.has(code)) { seen.add(code); out.push([code, norm(emoji)]); } };
+const out = [],
+  seen = new Set();
+const add = (code, emoji) => {
+  if (!seen.has(code)) {
+    seen.add(code);
+    out.push([code, norm(emoji)]);
+  }
+};
 for (const [c, e] of Object.entries(FR)) add(c, e);
-for (const src of ['en/emojibase', 'en/github', 'fr/cldr']) for (const e of data(src)) for (const c of e.shortcodes ?? []) add(c, e.emoji);
+for (const src of ['en/emojibase', 'en/github', 'fr/cldr'])
+  for (const e of data(src)) for (const c of e.shortcodes ?? []) add(c, e.emoji);
 
 // an emoji whose codes were all taken first (:dodo: is 😴 in French, 🦤 elsewhere) gets its own: :dodo_2:
 const covered = new Set(out.map(([, e]) => e));
@@ -45,4 +130,6 @@ const codes = new Map();
 for (const [c, e] of out) codes.set(e, [...(codes.get(e) ?? []), c]);
 const file = path.join(import.meta.dirname, '..', 'src', 'emoji-fr.json');
 fs.writeFileSync(file, JSON.stringify(base.map(e => ({ ...e, shortcodes: codes.get(e.emoji) ?? [] }))));
-console.log(`${out.length} codes, ${base.length - missing}/${base.length} emoji covered → ${path.relative(process.cwd(), file)}`);
+console.log(
+  `${out.length} codes, ${base.length - missing}/${base.length} emoji covered → ${path.relative(process.cwd(), file)}`,
+);

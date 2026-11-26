@@ -3,7 +3,15 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { and, desc, eq, gt, inArray, lt, lte, sql } from 'drizzle-orm';
 import {
-  HOUR, LIMITS, RETENTION, type ChatPage, type GifRef, type LinkPreview, type MediaView, type MessageView, type Quote,
+  HOUR,
+  LIMITS,
+  RETENTION,
+  type ChatPage,
+  type GifRef,
+  type LinkPreview,
+  type MediaView,
+  type MessageView,
+  type Quote,
 } from '@slopesque/shared';
 import type { Vote } from '@slopesque/engines';
 import { DB, type Db } from '../db/db.module.js';
@@ -18,29 +26,43 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('Chat');
   private timer: NodeJS.Timeout | null = null;
 
-  constructor(@Inject(DB) private readonly db: Db, private readonly media: MediaService) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    private readonly media: MediaService,
+  ) {}
 
   onModuleInit() {
     void this.purge();
     this.timer = setInterval(() => void this.purge(), HOUR);
     this.timer.unref();
   }
-  onModuleDestroy() { if (this.timer) clearInterval(this.timer); }
+  onModuleDestroy() {
+    if (this.timer) clearInterval(this.timer);
+  }
 
   /** Deletes the messages older than 30 days (every hour; idempotent). */
   async purge() {
     try {
-      const gone = await this.db.delete(messages).where(lt(messages.createdAt, new Date(Date.now() - RETENTION.messages))).returning({ id: messages.id });
+      const gone = await this.db
+        .delete(messages)
+        .where(lt(messages.createdAt, new Date(Date.now() - RETENTION.messages)))
+        .returning({ id: messages.id });
       if (gone.length) this.log.log(`purge : ${gone.length} message(s) de plus de 30 jours supprimé(s)`);
       return gone.length;
-    } catch (e) { this.log.warn(`purge impossible : ${(e as Error).message}`); return 0; }
+    } catch (e) {
+      this.log.warn(`purge impossible : ${(e as Error).message}`);
+      return 0;
+    }
   }
 
   /** The page of messages before `before` (the most recent ones without it), oldest first. */
   async page(roomId: string, roomCreatedAt: Date, before?: number): Promise<ChatPage> {
-    const rows = await this.db.select().from(messages)
+    const rows = await this.db
+      .select()
+      .from(messages)
       .where(and(eq(messages.roomId, roomId), before ? lt(messages.id, before) : undefined))
-      .orderBy(desc(messages.id)).limit(LIMITS.chatPage + 1);
+      .orderBy(desc(messages.id))
+      .limit(LIMITS.chatPage + 1);
     const hasMore = rows.length > LIMITS.chatPage;
     const list = rows.slice(0, LIMITS.chatPage).reverse();
     const views = await this.views(list);
@@ -51,33 +73,57 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   /** A join with the device's last message: what came after it and its last `chatRefresh` messages refreshed, or the
    *  last page when too much came since (the device starts again from there). */
   async since(roomId: string, roomCreatedAt: Date, after: number): Promise<ChatPage> {
-    const fresh = await this.db.select().from(messages).where(and(eq(messages.roomId, roomId), gt(messages.id, after)))
-      .orderBy(desc(messages.id)).limit(LIMITS.chatPage + 1);
+    const fresh = await this.db
+      .select()
+      .from(messages)
+      .where(and(eq(messages.roomId, roomId), gt(messages.id, after)))
+      .orderBy(desc(messages.id))
+      .limit(LIMITS.chatPage + 1);
     if (fresh.length > LIMITS.chatPage) return this.page(roomId, roomCreatedAt);
-    const kept = await this.db.select().from(messages).where(and(eq(messages.roomId, roomId), lte(messages.id, after)))
-      .orderBy(desc(messages.id)).limit(LIMITS.chatRefresh);
+    const kept = await this.db
+      .select()
+      .from(messages)
+      .where(and(eq(messages.roomId, roomId), lte(messages.id, after)))
+      .orderBy(desc(messages.id))
+      .limit(LIMITS.chatRefresh);
     const list = [...fresh, ...kept].reverse();
-    const since = kept.length === LIMITS.chatRefresh ? kept[kept.length - 1]!.id - 1 : 0;   // fewer: the room's whole chat
+    const since = kept.length === LIMITS.chatRefresh ? kept[kept.length - 1]!.id - 1 : 0; // fewer: the room's whole chat
     return { messages: await this.views(list), hasMore: false, start: null, since };
   }
 
   async views(list: Row[]): Promise<MessageView[]> {
     if (!list.length) return [];
     const ids = list.map(m => m.id);
-    const reacts = await this.db.select().from(reactions).where(inArray(reactions.messageId, ids)).orderBy(reactions.at);
+    const reacts = await this.db
+      .select()
+      .from(reactions)
+      .where(inArray(reactions.messageId, ids))
+      .orderBy(reactions.at);
     const replyIds = [...new Set(list.map(m => m.replyTo).filter((x): x is number => x !== null))];
     // never a message of another room
     const quoted = replyIds.length
-      ? await this.db.select().from(messages)
-        .where(and(inArray(messages.id, replyIds), eq(messages.roomId, list[0]!.roomId)))
+      ? await this.db
+          .select()
+          .from(messages)
+          .where(and(inArray(messages.id, replyIds), eq(messages.roomId, list[0]!.roomId)))
       : [];
     const byId = new Map(quoted.map(q => [q.id, q]));
     const mediaIds = [...new Set(list.map(m => m.mediaId).filter((x): x is string => !!x))];
-    const pics = new Map((mediaIds.length ? await this.db.select().from(media).where(inArray(media.id, mediaIds)) : []).map(x => [x.id, x]));
+    const pics = new Map(
+      (mediaIds.length ? await this.db.select().from(media).where(inArray(media.id, mediaIds)) : []).map(x => [
+        x.id,
+        x,
+      ]),
+    );
     return list.map(m => {
       const r: Record<string, string[]> = {};
       for (const x of reacts) if (x.messageId === m.id) (r[x.emoji] ??= []).push(x.accountId);
-      return this.view(m, r, m.replyTo === null ? null : quote(m.replyTo, byId.get(m.replyTo)), m.mediaId ? pics.get(m.mediaId) : undefined);
+      return this.view(
+        m,
+        r,
+        m.replyTo === null ? null : quote(m.replyTo, byId.get(m.replyTo)),
+        m.mediaId ? pics.get(m.mediaId) : undefined,
+      );
     });
   }
 
@@ -86,17 +132,29 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     if (m.kind === 'poll' && data.chatPoll) data.chatPoll = chatPollView(data.chatPoll as StoredChatPoll);
     // a link's preview older than a week: its text stays, its picture (deleted after a week) no longer shown
     const old = Date.now() - m.createdAt.getTime() > RETENTION.linkPreviews;
-    return { id: m.id, from: m.authorId, kind: m.kind as MessageView['kind'], text: m.text, at: m.createdAt.getTime(), reply, reactions,
+    return {
+      id: m.id,
+      from: m.authorId,
+      kind: m.kind as MessageView['kind'],
+      text: m.text,
+      at: m.createdAt.getTime(),
+      reply,
+      reactions,
       data: Object.keys(data).length ? data : null,
       preview: preview ? (old ? { ...preview, image: null } : preview) : null,
-      media: this.mediaView(m, pic), scope: m.scope };
+      media: this.mediaView(m, pic),
+      scope: m.scope,
+    };
   }
 
   /** A message's picture: a GIF's link, or our stored picture; gone (src null) once deleted, or for a chat image more
    *  than 7 days after this message (even when the same picture was sent again since). */
   private mediaView(m: Row, pic?: MediaRow): MediaView | null {
     if (!m.mediaKind) return null;
-    if (m.mediaKind === 'gif' && m.gif) { const g = m.gif; return { kind: 'gif', src: g.url, w: g.w, h: g.h, gif: g }; }
+    if (m.mediaKind === 'gif' && m.gif) {
+      const g = m.gif;
+      return { kind: 'gif', src: g.url, w: g.w, h: g.h, gif: g };
+    }
     const expired = m.mediaKind === 'image' && Date.now() - m.createdAt.getTime() > RETENTION.chatImages;
     return pic && !expired
       ? { kind: m.mediaKind as 'image', src: this.media.url(pic.id), w: pic.width, h: pic.height }
@@ -104,19 +162,34 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** A picture sent in the chat (an image or a sticker), or a GIF (a link to its provider). */
-  async sendMedia(roomId: string, authorId: string, kind: 'image' | 'sticker', pic: MediaRow, replyTo: number | null = null, text = '') {
-    const [m] = await this.db.insert(messages).values({ roomId, authorId, kind: 'media', mediaId: pic.id, mediaKind: kind, replyTo, text }).returning();
+  async sendMedia(
+    roomId: string,
+    authorId: string,
+    kind: 'image' | 'sticker',
+    pic: MediaRow,
+    replyTo: number | null = null,
+    text = '',
+  ) {
+    const [m] = await this.db
+      .insert(messages)
+      .values({ roomId, authorId, kind: 'media', mediaId: pic.id, mediaKind: kind, replyTo, text })
+      .returning();
     return this.withQuote(roomId, m!, pic);
   }
   async sendGif(roomId: string, authorId: string, gif: GifRef, replyTo: number | null = null, text = '') {
-    const [m] = await this.db.insert(messages).values({ roomId, authorId, kind: 'media', mediaKind: 'gif', gif, replyTo, text }).returning();
+    const [m] = await this.db
+      .insert(messages)
+      .values({ roomId, authorId, kind: 'media', mediaKind: 'gif', gif, replyTo, text })
+      .returning();
     return this.withQuote(roomId, m!);
   }
   private async withQuote(roomId: string, m: Row, pic?: MediaRow) {
     await this.db.update(rooms).set({ lastActivityAt: new Date() }).where(eq(rooms.id, roomId));
     let q: Quote | null = null;
     if (m.replyTo !== null) {
-      const [t] = await this.db.select().from(messages)
+      const [t] = await this.db
+        .select()
+        .from(messages)
         .where(and(eq(messages.id, m.replyTo), eq(messages.roomId, roomId)));
       q = quote(m.replyTo, t);
     }
@@ -127,13 +200,21 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   async setPreview(id: number, preview: LinkPreview) {
     const [m] = await this.db.select().from(messages).where(eq(messages.id, id));
     if (!m) return null;
-    const [u] = await this.db.update(messages).set({ data: { ...(m.data ?? {}), preview } }).where(eq(messages.id, id)).returning();
+    const [u] = await this.db
+      .update(messages)
+      .set({ data: { ...(m.data ?? {}), preview } })
+      .where(eq(messages.id, id))
+      .returning();
     return (await this.views([u!]))[0]!;
   }
 
   async send(
-    roomId: string, authorId: string | null, text: string, replyTo: number | null = null,
-    kind: MessageView['kind'] = 'text', scope: string | null = null,
+    roomId: string,
+    authorId: string | null,
+    text: string,
+    replyTo: number | null = null,
+    kind: MessageView['kind'] = 'text',
+    scope: string | null = null,
   ) {
     const [m] = await this.db.insert(messages).values({ roomId, authorId, text, replyTo, kind, scope }).returning();
     return this.withQuote(roomId, m!);
@@ -142,7 +223,9 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   /** A /credit-social line: no author, no text, the change in its data (who gave it, to whom, how much, its tier and
    *  words). */
   async sendCredit(roomId: string, credit: CreditData) {
-    const [m] = await this.db.insert(messages).values({ roomId, authorId: null, kind: 'credit', data: credit })
+    const [m] = await this.db
+      .insert(messages)
+      .values({ roomId, authorId: null, kind: 'credit', data: credit })
       .returning();
     return this.view(m!);
   }
@@ -155,19 +238,26 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
 
   /** A poll continued in the chat: its message, in its host's name, the question as its text. */
   async sendPoll(roomId: string, cp: StoredChatPoll) {
-    const [m] = await this.db.insert(messages)
-      .values({ roomId, authorId: cp.host, kind: 'poll', text: cp.poll.question, data: { chatPoll: cp } }).returning();
+    const [m] = await this.db
+      .insert(messages)
+      .values({ roomId, authorId: cp.host, kind: 'poll', text: cp.poll.question, data: { chatPoll: cp } })
+      .returning();
     return { id: m!.id, message: this.view(m!) };
   }
 
   /** Adds my reaction, or removes it when I had it; the message's reactions after. */
   async react(roomId: string, id: number, accountId: string, emoji: string) {
-    const [m] = await this.db.select({ id: messages.id }).from(messages).where(and(eq(messages.id, id), eq(messages.roomId, roomId)));
+    const [m] = await this.db
+      .select({ id: messages.id })
+      .from(messages)
+      .where(and(eq(messages.id, id), eq(messages.roomId, roomId)));
     if (!m) return null;
-    const removed = await this.db.delete(reactions)
+    const removed = await this.db
+      .delete(reactions)
       .where(and(eq(reactions.messageId, id), eq(reactions.accountId, accountId), eq(reactions.emoji, emoji)))
       .returning();
-    if (!removed.length) await this.db.insert(reactions).values({ messageId: id, accountId, emoji }).onConflictDoNothing();
+    if (!removed.length)
+      await this.db.insert(reactions).values({ messageId: id, accountId, emoji }).onConflictDoNothing();
     const all = await this.db.select().from(reactions).where(eq(reactions.messageId, id)).orderBy(reactions.at);
     const r: Record<string, string[]> = {};
     for (const x of all) (r[x.emoji] ??= []).push(x.accountId);
@@ -175,7 +265,9 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   }
 
   async count(roomId: string) {
-    const [r] = await this.db.select({ n: sql<number>`count(*)::int` }).from(messages)
+    const [r] = await this.db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(messages)
       .where(eq(messages.roomId, roomId));
     return r?.n ?? 0;
   }

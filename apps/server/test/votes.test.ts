@@ -8,17 +8,53 @@ import { newCode } from '@slopesque/engines';
 import { nextEvent } from './helpers.js';
 import { PROTOCOL_VERSION, type Ack, type RoomState } from '@slopesque/shared';
 
-const PORT = 23196 + Number(process.env.TEST_PORT_OFFSET ?? 0), URL = `http://localhost:${PORT}`;
-const up = await new Promise<boolean>(res => { const s = net.connect(23432, 'localhost').on('connect', () => { s.destroy(); res(true); }).on('error', () => res(false)); });
-const env = { ...process.env, PORT: String(PORT), PUBLIC_URL: URL, LOG_LEVEL: 'warn', CODE_ATTEMPTS_PER_MINUTE: '1000' };
+const PORT = 23196 + Number(process.env.TEST_PORT_OFFSET ?? 0),
+  URL = `http://localhost:${PORT}`;
+const up = await new Promise<boolean>(res => {
+  const s = net
+    .connect(23432, 'localhost')
+    .on('connect', () => {
+      s.destroy();
+      res(true);
+    })
+    .on('error', () => res(false));
+});
+const env = {
+  ...process.env,
+  PORT: String(PORT),
+  PUBLIC_URL: URL,
+  LOG_LEVEL: 'warn',
+  CODE_ATTEMPTS_PER_MINUTE: '1000',
+};
 let server: ChildProcess | null = null;
 const start = async () => {
   server = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
-  for (let i = 0; i < 50; i++) { try { if ((await fetch(`${URL}/api/health`)).ok) return; } catch { /* starting */ } await new Promise(r => setTimeout(r, 200)); }
+  for (let i = 0; i < 50; i++) {
+    try {
+      if ((await fetch(`${URL}/api/health`)).ok) return;
+    } catch {
+      /* starting */
+    }
+    await new Promise(r => setTimeout(r, 200));
+  }
 };
-const stop = async () => { const s = server; server = null; s?.kill(); if (s) await new Promise(r => s.once('exit', r)); };
+const stop = async () => {
+  const s = server;
+  server = null;
+  s?.kill();
+  if (s) await new Promise(r => s.once('exit', r));
+};
 const ask = <T>(s: Socket, ev: string, body: unknown = {}) => s.emitWithAck(ev, body) as Promise<Ack<T>>;
-const connect = async (code: string) => { const s = io(URL, { auth: { code, protocol: PROTOCOL_VERSION, version: '0.1.0' }, transports: ['websocket'], forceNew: true, reconnection: false }); await new Promise(r => s.once('hello', r)); return s; };
+const connect = async (code: string) => {
+  const s = io(URL, {
+    auth: { code, protocol: PROTOCOL_VERSION, version: '0.1.0' },
+    transports: ['websocket'],
+    forceNew: true,
+    reconnection: false,
+  });
+  await new Promise(r => s.once('hello', r));
+  return s;
+};
 
 describe.skipIf(!up)('commands and votes', () => {
   let key = '';
@@ -27,18 +63,30 @@ describe.skipIf(!up)('commands and votes', () => {
   let a: Socket, b: Socket, c: Socket;
   beforeAll(async () => {
     await start();
-    key = execFileSync(process.execPath, ['dist/admin.js', 'rooms:create'], { env, encoding: 'utf8' }).match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)![0];
-    [a, b, c] = await Promise.all(codes.map(connect)) as [Socket, Socket, Socket];
-    for (const s of [a, b, c]) { const j = await ask<RoomState>(s, 'room:join', { key }); if (!j.ok) throw new Error(j.error); ids.push(j.value.me); }
+    key = execFileSync(process.execPath, ['dist/admin.js', 'rooms:create'], { env, encoding: 'utf8' }).match(
+      /[A-Z0-9]{4}-[A-Z0-9]{4}/,
+    )![0];
+    [a, b, c] = (await Promise.all(codes.map(connect))) as [Socket, Socket, Socket];
+    for (const s of [a, b, c]) {
+      const j = await ask<RoomState>(s, 'room:join', { key });
+      if (!j.ok) throw new Error(j.error);
+      ids.push(j.value.me);
+    }
   }, 20_000);
-  afterAll(async () => { for (const s of [a, b, c]) s?.close(); await stop(); });
+  afterAll(async () => {
+    for (const s of [a, b, c]) s?.close();
+    await stop();
+  });
 
   it('/hote: a vote; accepted when everyone voted', async () => {
     const opened = nextEvent(a, 'message', e => e.message.kind === 'vote');
     expect(await ask(b, 'host:ask')).toMatchObject({ ok: true, value: 'vote' });
     const vote = (await opened).message;
     expect(vote.data).toMatchObject({ vote: { kind: 'host', yes: [ids[1]], voters: ids } });
-    expect(await ask(c, 'host:ask')).toMatchObject({ ok: false, error: 'Un vote est déjà en cours dans le chat : attends sa fin.' });
+    expect(await ask(c, 'host:ask')).toMatchObject({
+      ok: false,
+      error: 'Un vote est déjà en cours dans le chat : attends sa fin.',
+    });
     const host = nextEvent(a, 'host');
     await ask(a, 'vote:cast', { id: vote.id, yes: true });
     await ask(c, 'vote:cast', { id: vote.id, yes: false });
@@ -46,15 +94,28 @@ describe.skipIf(!up)('commands and votes', () => {
   });
 
   it('/activity: a ready activity applied by the host (all the card games now); an unknown one refused', async () => {
-    expect(await ask(b, 'activity:choose', { choice: { activity: 'chat' } })).toMatchObject({ ok: true, value: 'applied' });
-    expect(await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'coinche' } })).toMatchObject({ ok: true, value: 'applied' });
+    expect(await ask(b, 'activity:choose', { choice: { activity: 'chat' } })).toMatchObject({
+      ok: true,
+      value: 'applied',
+    });
+    expect(await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'coinche' } })).toMatchObject({
+      ok: true,
+      value: 'applied',
+    });
     expect((await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'bridge' } })).ok).toBe(false);
-    expect(await ask(b, 'activity:choose', { choice: { activity: 'chat' } })).toMatchObject({ ok: true, value: 'applied' });
+    expect(await ask(b, 'activity:choose', { choice: { activity: 'chat' } })).toMatchObject({
+      ok: true,
+      value: 'applied',
+    });
   });
 
   it('social credit: never to oneself; said in the chat; the credit follows', async () => {
-    expect(await ask(a, 'credit:give', { to: ids[0], delta: 10 })).toMatchObject({ ok: false, error: 'Impossible de se donner du crédit soi-même.' });
-    const said = nextEvent(c, 'message', e => e.message.kind === 'credit'), member = nextEvent(c, 'member', e => e.member.id === ids[1]);
+    expect(await ask(a, 'credit:give', { to: ids[0], delta: 10 })).toMatchObject({
+      ok: false,
+      error: 'Impossible de se donner du crédit soi-même.',
+    });
+    const said = nextEvent(c, 'message', e => e.message.kind === 'credit'),
+      member = nextEvent(c, 'member', e => e.member.id === ids[1]);
     expect((await ask(a, 'credit:give', { to: ids[1], delta: -20 })).ok).toBe(true);
     expect((await said).message.data).toMatchObject({ by: ids[0], to: ids[1], delta: -20, tier: 'mise aux fers' });
     expect((await member).member.credit).toBe(-20);

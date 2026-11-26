@@ -7,7 +7,11 @@ import { CardsSettings } from './settings.service.js';
 
 @WebSocketGateway()
 export class CardsGateway {
-  constructor(private readonly intents: IntentRunner, private readonly cards: CardsActivity, private readonly settings: CardsSettings) {}
+  constructor(
+    private readonly intents: IntentRunner,
+    private readonly cards: CardsActivity,
+    private readonly settings: CardsSettings,
+  ) {}
 
   @SubscribeMessage('cards:deal')
   deal(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
@@ -47,7 +51,9 @@ export class CardsGateway {
 
   @SubscribeMessage('cards:players')
   players(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'cards:players', b, (v, rt, me) => this.settings.players(rt, me.id, v.game, v.players));
+    return this.intents.inRoom(s, 'cards:players', b, (v, rt, me) =>
+      this.settings.players(rt, me.id, v.game, v.players),
+    );
   }
 
   @SubscribeMessage('cards:deal-mode')

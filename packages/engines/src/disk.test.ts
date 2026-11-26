@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { diskView, guess, newDisk, nextRound, reveal, score, scoreSeat, seatOf, setRules, startRound, allValidated } from './disk.js';
+import {
+  diskView,
+  guess,
+  newDisk,
+  nextRound,
+  reveal,
+  score,
+  scoreSeat,
+  seatOf,
+  setRules,
+  startRound,
+  allValidated,
+} from './disk.js';
 
 describe('Demi-disque scoring', () => {
   it('perfect within the tolerance, 0 from 30 away', () => {
@@ -15,17 +27,18 @@ describe('Demi-disque scoring', () => {
 });
 
 describe('a round', () => {
-  it('hides the host\'s ray from the others until the reveal; scores everyone', () => {
+  it("hides the host's ray from the others until the reveal; scores everyone", () => {
     let s = startRound(nextRound(newDisk()), 'h', 'France', 60, 0);
     expect(diskView(s, 'a').target).toBeNull();
     expect(diskView(s, 'h').target).toBe(60);
-    s = guess(s, 'a', 61); s = guess(s, 'b', 30);
+    s = guess(s, 'a', 61);
+    s = guess(s, 'b', 30);
     expect(() => guess(s, 'a', 10)).toThrow('déjà validé');
     expect(allValidated(s, ['a', 'b'])).toBe(true);
     const r = reveal(s);
     expect(r.points.a).toBe(150);
     expect(r.best?.[0]).toBe('a');
-    expect(r.state.hostPoints).toBe(Math.round(100 * ((1 - 1 / 30) + (1 - 30 / 30)) / 2));
+    expect(r.state.hostPoints).toBe(Math.round((100 * (1 - 1 / 30 + (1 - 30 / 30))) / 2));
     expect(diskView(r.state, 'a').target).toBe(60);
   });
   it('Amphithéâtre: a seat taken is refused', () => {

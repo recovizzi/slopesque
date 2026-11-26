@@ -11,25 +11,43 @@ function run(cmd, args) {
   process.exit(r.status ?? 1);
 }
 
-if (has('gitleaks')) run('gitleaks', ['git', '--redact', '--no-banner', ...(staged ? ['--staged', '--pre-commit'] : []), '.']);
+if (has('gitleaks'))
+  run('gitleaks', ['git', '--redact', '--no-banner', ...(staged ? ['--staged', '--pre-commit'] : []), '.']);
 if (has('docker') && spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0) {
   // a worktree's .git is a file pointing into the main repository's .git: both are mounted at their own paths
   const cwd = process.cwd();
-  const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim();
+  const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
+    encoding: 'utf8',
+  }).trim();
   const mounts = [cwd, ...(common.startsWith(`${cwd}/`) ? [] : [common])].flatMap(p => ['-v', `${p}:${p}`]);
-  run('docker', ['run', '--rm', ...mounts, '-w', cwd, IMAGE, 'git', '--redact', '--no-banner',
-    ...(staged ? ['--staged', '--pre-commit'] : []), cwd]);
+  run('docker', [
+    'run',
+    '--rm',
+    ...mounts,
+    '-w',
+    cwd,
+    IMAGE,
+    'git',
+    '--redact',
+    '--no-banner',
+    ...(staged ? ['--staged', '--pre-commit'] : []),
+    cwd,
+  ]);
 }
 
 // fallback: the added lines of the staged diff (or of the whole tree)
-const text = staged ? execFileSync('git', ['diff', '--cached', '-U0'], { encoding: 'utf8' })
+const text = staged
+  ? execFileSync('git', ['diff', '--cached', '-U0'], { encoding: 'utf8' })
   : execFileSync('git', ['grep', '-I', '-n', '-e', '.', '--', '.'], { encoding: 'utf8', maxBuffer: 1 << 28 });
 const PATTERNS = [
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'private key'],
   [/AKIA[0-9A-Z]{16}/, 'AWS access key'],
   [/gh[pousr]_[A-Za-z0-9]{36,}/, 'GitHub token'],
   [/user:\d{6,}:\d+/, 'AMO API key'],
-  [/(?:secret|password|api[_-]?key|token)\s*[:=]\s*['"]?(?!dev-only-|change-me|<)[A-Za-z0-9_\-+/]{20,}/i, 'secret-looking value'],
+  [
+    /(?:secret|password|api[_-]?key|token)\s*[:=]\s*['"]?(?!dev-only-|change-me|<)[A-Za-z0-9_\-+/]{20,}/i,
+    'secret-looking value',
+  ],
 ];
 const found = [];
 for (const line of text.split('\n')) {

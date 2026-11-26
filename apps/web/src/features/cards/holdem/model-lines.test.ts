@@ -40,20 +40,20 @@ function folded() {
 describe('the seats', () => {
   test('leaders: the biggest bank is crowned, nobody when all are equal', () => {
     const g = table();
-    expect(leaders(g, false).size).toBe(0);   // 1 000 each, blinds included
-    g.stacks.a = 1490;   // plus its small blind: 1 500
+    expect(leaders(g, false).size).toBe(0); // 1 000 each, blinds included
+    g.stacks.a = 1490; // plus its small blind: 1 500
     expect([...leaders(g, false)]).toEqual(['a']);
-    g.stacks.b = 1480;   // plus its big blind in front of it: 1 500 too
+    g.stacks.b = 1480; // plus its big blind in front of it: 1 500 too
     expect([...leaders(g, false)].sort()).toEqual(['a', 'b']);
     g.out.push('a', 'b');
-    expect(leaders(g, false).size).toBe(0);   // c alone
+    expect(leaders(g, false).size).toBe(0); // c alone
   });
 
   test('lastAct: blinds hidden, the words of a move', () => {
     const g = table();
-    expect(lastAct(g, 'a')).toBeNull();   // small blind
-    expect(lastAct(g, 'b')).toBeNull();   // big blind
-    expect(lastAct(g, 'c')).toBeNull();   // not yet spoken
+    expect(lastAct(g, 'a')).toBeNull(); // small blind
+    expect(lastAct(g, 'b')).toBeNull(); // big blind
+    expect(lastAct(g, 'c')).toBeNull(); // not yet spoken
     expect(H.act(g, 'c', { act: 'raise', to: 60 })).toBe(true);
     expect(lastAct(g, 'c')).toEqual({ kind: 'raise', label: 'Relance à 60' });
     expect(H.act(g, 'a', { act: 'fold' })).toBe(true);
@@ -123,7 +123,11 @@ describe('the lines of the table', () => {
     s.street = 'showdown';
     s.result = {
       awards: [{ amount: 100, winners: ['a'], hand: 'Paire de Rois', side: 0 }],
-      uncontested: false, shown: ['a', 'b'], best: {}, won: { a: 100 }, out: [],
+      uncontested: false,
+      shown: ['a', 'b'],
+      best: {},
+      won: { a: 100 },
+      out: [],
     };
     expect(pileText(s, 'c', name, false)).toBe('Léa remporte 100 avec paire de Rois');
     expect(pileText(s, 'c', name, true)).toBe('Abattage : les mains sont retournées');
@@ -133,11 +137,11 @@ describe('the lines of the table', () => {
 describe('the pot', () => {
   test('potState: the past rounds, the total, the side pots of an all-in for less', () => {
     const g = table();
-    expect(potState(g, false)).toEqual({ chips: 0, total: 30, side: 0 });   // the blinds are still in front of a and b
+    expect(potState(g, false)).toEqual({ chips: 0, total: 30, side: 0 }); // the blinds are still in front of a and b
     g.bets = {};
     expect(potState(g, false)).toEqual({ chips: 30, total: 30, side: 0 });
     g.stacks.c = 0;
-    g.paid.c = 15;   // c is all-in for less than the others
+    g.paid.c = 15; // c is all-in for less than the others
     expect(potState(g, false).side).toBe(1);
     expect(potState(g, true).side).toBe(0);
   });
@@ -174,14 +178,21 @@ describe('the end of a hand and of the game', () => {
     const g = table();
     g.places = { c: 1, a: 3, b: 2 };
     expect(byPlace(g)).toEqual(['c', 'b', 'a']);
-    expect(g.seats).toEqual(['a', 'b', 'c']);   // the table's order is untouched
+    expect(g.seats).toEqual(['a', 'b', 'c']); // the table's order is untouched
   });
 });
 
 describe('the watcher', () => {
-  const seats = (o: Partial<Parameters<typeof joinText>[0]>) => ({ free: 0, total: 3, mine: false, takes: 'Zoé', full: false, ...o });
+  const seats = (o: Partial<Parameters<typeof joinText>[0]>) => ({
+    free: 0,
+    total: 3,
+    mine: false,
+    takes: 'Zoé',
+    full: false,
+    ...o,
+  });
 
-  test('joinText: my seat back, a robot\'s, none left', () => {
+  test("joinText: my seat back, a robot's, none left", () => {
     expect(joinText(seats({ mine: true, free: 1 }))).toEqual({
       label: 'Reprendre ma place',
       why: 'Un robot joue ta place depuis que tu as quitté la table : reprends-la avec ses jetons.',
@@ -197,11 +208,12 @@ describe('the watcher', () => {
     });
   });
 
-  test('turnedOver: only the others\' cards, only in the same hand', () => {
-    const back = { r: 0 }, up = { r: 14 };
+  test("turnedOver: only the others' cards, only in the same hand", () => {
+    const back = { r: 0 },
+      up = { r: 14 };
     const before = { hand: 3, startedAt: 1, holes: { a: [back, back], b: [back, back], c: [up, up] } };
     const after = { hand: 3, startedAt: 1, holes: { a: [up, back], b: [up, up], c: [up, up] } };
-    expect([...turnedOver(before, after, 'a')].sort()).toEqual(['b:0', 'b:1']);   // not mine, not already up
+    expect([...turnedOver(before, after, 'a')].sort()).toEqual(['b:0', 'b:1']); // not mine, not already up
     expect([...turnedOver(before, after, undefined)].sort()).toEqual(['a:0', 'b:0', 'b:1']);
     expect(turnedOver(before, { ...after, hand: 4 }, 'a').size).toBe(0);
     expect(turnedOver(before, { ...after, startedAt: 2 }, 'a').size).toBe(0);

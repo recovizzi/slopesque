@@ -5,7 +5,10 @@ import { Palmares } from './palmares.service.js';
 
 @WebSocketGateway()
 export class PalmaresGateway {
-  constructor(private readonly intents: IntentRunner, private readonly palmares: Palmares) {}
+  constructor(
+    private readonly intents: IntentRunner,
+    private readonly palmares: Palmares,
+  ) {}
 
   @SubscribeMessage('palmares:get')
   list(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {

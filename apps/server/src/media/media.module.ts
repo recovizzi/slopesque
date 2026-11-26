@@ -5,6 +5,10 @@ import { StorageModule } from '../storage/storage.module.js';
 import { MediaController } from './media.controller.js';
 import { MediaService } from './media.service.js';
 
-@Module({ imports: [StorageModule, CacheModule], providers: [MediaService], controllers: [MediaController],
-  exports: [MediaService] })
+@Module({
+  imports: [StorageModule, CacheModule],
+  providers: [MediaService],
+  controllers: [MediaController],
+  exports: [MediaService],
+})
 export class MediaModule {}

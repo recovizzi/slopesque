@@ -17,7 +17,8 @@ services:
       retries: 30
   redis:
     image: redis:7-alpine
-    command: ['redis-server', '--save', '', '--appendonly', 'no', '--maxmemory', '128mb', '--maxmemory-policy', 'allkeys-lru']
+    command:
+      ['redis-server', '--save', '', '--appendonly', 'no', '--maxmemory', '128mb', '--maxmemory-policy', 'allkeys-lru']
     ports: ['127.0.0.1:23379:6379']
     healthcheck:
       test: ['CMD', 'redis-cli', 'ping']
@@ -34,7 +35,11 @@ services:
     ports: ['127.0.0.1:23900:9000']
     volumes: [rustfs:/data]
     healthcheck:
-      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:9000/health || curl -fs http://127.0.0.1:9000/health || exit 1']
+      test:
+        [
+          'CMD-SHELL',
+          'wget -q -O /dev/null http://127.0.0.1:9000/health || curl -fs http://127.0.0.1:9000/health || exit 1',
+        ]
       interval: 2s
       timeout: 3s
       retries: 30

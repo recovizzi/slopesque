@@ -17,7 +17,7 @@ services:
       S3_ENDPOINT: http://rustfs:9000
       S3_ACCESS_KEY: slopesque
       S3_SECRET_KEY: ${RUSTFS_SECRET_KEY}
-    ports: ['${PUBLIC_BIND:-0.0.0.0}:${PUBLIC_PORT:-23180}:23100']   # behind a reverse proxy (Caddy, https): PUBLIC_BIND=127.0.0.1
+    ports: ['${PUBLIC_BIND:-0.0.0.0}:${PUBLIC_PORT:-23180}:23100'] # behind a reverse proxy (Caddy, https): PUBLIC_BIND=127.0.0.1
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -31,14 +31,25 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command: ['redis-server', '--save', '', '--appendonly', 'no', '--maxmemory', '128mb', '--maxmemory-policy', 'allkeys-lru']
+    command:
+      ['redis-server', '--save', '', '--appendonly', 'no', '--maxmemory', '128mb', '--maxmemory-policy', 'allkeys-lru']
     healthcheck: { test: ['CMD', 'redis-cli', 'ping'], interval: 5s, timeout: 3s, retries: 30 }
   rustfs:
     image: rustfs/rustfs:1.0.6
     restart: unless-stopped
     environment: { RUSTFS_ACCESS_KEY: slopesque, RUSTFS_SECRET_KEY: '${RUSTFS_SECRET_KEY}', RUSTFS_VOLUMES: /data }
     volumes: [rustfs:/data]
-    healthcheck: { test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:9000/health || curl -fs http://127.0.0.1:9000/health || exit 1'], interval: 5s, timeout: 3s, retries: 30 }
+    healthcheck:
+      {
+        test:
+          [
+            'CMD-SHELL',
+            'wget -q -O /dev/null http://127.0.0.1:9000/health || curl -fs http://127.0.0.1:9000/health || exit 1',
+          ],
+        interval: 5s,
+        timeout: 3s,
+        retries: 30,
+      }
 volumes:
   postgres:
   rustfs:

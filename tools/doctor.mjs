@@ -10,12 +10,28 @@ const rows = [];
 const ok = (what, note = '') => rows.push(['✓', what, note]);
 const warn = (what, note) => rows.push(['⚠', what, note]);
 const bad = (what, note) => rows.push(['✗', what, note]);
-const port = url => new Promise(res => {
-  try {
-    const u = new URL(url), s = net.connect({ host: u.hostname, port: Number(u.port) || (u.protocol === 'https:' ? 443 : 80), timeout: 1500 });
-    s.on('connect', () => { s.destroy(); res(true); }).on('error', () => res(false)).on('timeout', () => { s.destroy(); res(false); });
-  } catch { res(false); }
-});
+const port = url =>
+  new Promise(res => {
+    try {
+      const u = new URL(url),
+        s = net.connect({
+          host: u.hostname,
+          port: Number(u.port) || (u.protocol === 'https:' ? 443 : 80),
+          timeout: 1500,
+        });
+      s.on('connect', () => {
+        s.destroy();
+        res(true);
+      })
+        .on('error', () => res(false))
+        .on('timeout', () => {
+          s.destroy();
+          res(false);
+        });
+    } catch {
+      res(false);
+    }
+  });
 
 if (file.endsWith('.example')) warn('Configuration', '.env absent : valeurs de .env.example (développement)');
 else ok('Configuration', '.env');
@@ -31,7 +47,11 @@ else if (await port(env.S3_ENDPOINT)) ok('RustFS', 'joignable');
 else warn('RustFS', 'injoignable : images indisponibles');
 
 let health = null;
-try { health = await (await fetch(`http://localhost:${env.PORT}/api/health`, { signal: AbortSignal.timeout(1500) })).json(); } catch { /* not running */ }
+try {
+  health = await (await fetch(`http://localhost:${env.PORT}/api/health`, { signal: AbortSignal.timeout(1500) })).json();
+} catch {
+  /* not running */
+}
 if (health) {
   ok('Serveur', `répond sur le port ${env.PORT} (protocole ${health.protocol})`);
   const u = health.storage;

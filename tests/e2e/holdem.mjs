@@ -20,7 +20,10 @@ await frame.locator('[name="roomKey"]').fill(key);
 await frame.locator('.modal').getByRole('button', { name: 'Ajouter' }).click();
 await frame.locator('.room-row', { hasText: key }).getByRole('button', { name: 'Rejoindre' }).click();
 await frame.locator('.chat-stage .chat').waitFor();
-await frame.locator('.backdrop').click({ force: true }).catch(() => {});
+await frame
+  .locator('.backdrop')
+  .click({ force: true })
+  .catch(() => {});
 
 // /activity cartes holdem, 4 seats, 1 000 chips
 await frame.locator('[name="text"]').fill('/activity cartes holdem');
@@ -28,31 +31,45 @@ await frame.locator('[name="text"]').press('Enter');
 await frame.locator('.bar .avatar').click();
 await frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
 const drawer = frame.locator('.drawer-right');
-await until(async () => (await drawer.getByRole('combobox', { name: 'Jeu', exact: true }).inputValue()) === 'holdem');   // the Hold'em reached the panel
+await until(async () => (await drawer.getByRole('combobox', { name: 'Jeu', exact: true }).inputValue()) === 'holdem'); // the Hold'em reached the panel
 await drawer.getByLabel('Joueurs').selectOption('4');
-await until(async () => (await drawer.getByLabel('Joueurs').inputValue()) === '4');   // taken by the server
+await until(async () => (await drawer.getByLabel('Joueurs').inputValue()) === '4'); // taken by the server
 await drawer.getByLabel('Tapis de départ').selectOption('1000');
 await until(async () => (await drawer.getByLabel('Tapis de départ').inputValue()) === '1000');
-check(await frame.locator('.drawer-right').getByLabel('Montée des blindes').count() === 1, 'Partie: the Hold\'em\'s settings (seats, chips, blinds, robots)');
+check(
+  (await frame.locator('.drawer-right').getByLabel('Montée des blindes').count()) === 1,
+  "Partie: the Hold'em's settings (seats, chips, blinds, robots)",
+);
 await shot(page, '30-holdem-settings');
 await frame.locator('.drawer-right [aria-label="Fermer"]').click();
 
 await frame.getByRole('button', { name: 'Prendre une place' }).click();
 await frame.getByRole('button', { name: 'Distribuer' }).click();
 await frame.locator('.hd-hole .pcard').first().waitFor();
-const myCards = await frame.locator('.hd-hole .pcard svg').evaluateAll(els => els.map(e => e.getAttribute('aria-label')));
+const myCards = await frame
+  .locator('.hd-hole .pcard svg')
+  .evaluateAll(els => els.map(e => e.getAttribute('aria-label')));
 check(myCards.length === 2 && myCards.every(Boolean), `my two cards, face up (${myCards.join(', ')})`);
-check(await frame.locator('.hd-place .hd-holes .back').count() >= 4, 'the others\' cards: backs');
-check(await frame.locator('.hd-pos.dealer').count() === 1 && await frame.locator('.hd-pos', { hasText: 'GB' }).count() === 1, 'the button and the big blind shown');
+check((await frame.locator('.hd-place .hd-holes .back').count()) >= 4, "the others' cards: backs");
+check(
+  (await frame.locator('.hd-pos.dealer').count()) === 1 &&
+    (await frame.locator('.hd-pos', { hasText: 'GB' }).count()) === 1,
+  'the button and the big blind shown',
+);
 
 // the flights, seen as they happen (cards from the deck, chips to the felt, to the pot, to the winner)
 await frame.evaluate(() => {
   globalThis.__fly = 0;
-  new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n instanceof HTMLElement && n.classList.contains('hd-fly')) globalThis.__fly++; })
-    .observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(ms => {
+    for (const m of ms)
+      for (const n of m.addedNodes) if (n instanceof HTMLElement && n.classList.contains('hd-fly')) globalThis.__fly++;
+  }).observe(document.body, { childList: true, subtree: true });
 });
-check(await frame.locator('[data-deck]').count() === 1, 'the deck on the felt');
-check(await until(async () => (await frame.locator('.hd-bet-spot .hd-chips').count()) >= 1, 8000), 'the blinds in chips under their players');
+check((await frame.locator('[data-deck]').count()) === 1, 'the deck on the felt');
+check(
+  await until(async () => (await frame.locator('.hd-bet-spot .hd-chips').count()) >= 1, 8000),
+  'the blinds in chips under their players',
+);
 
 // my move on my turn: check, or call a small bet (a tenth of my bank at most), else fold — I never risk all my chips:
 // a player out of chips would end the game (no seat left to a player), and the host ends it below
@@ -60,50 +77,84 @@ const num = t => Number((t ?? '').replace(/\D/g, '')) || 0;
 async function myMove() {
   const bar = frame.locator('.hd-actions.is-mine');
   if (!(await bar.count())) return;
-  const check = bar.locator('[data-action="holdem-check"]'), call = bar.locator('[data-action="holdem-call"]');
-  if (await check.count()) { await check.click({ timeout: 1500 }); return; }
-  const owe = num(await call.textContent({ timeout: 1500 })), bank = num(await frame.locator('.hd-me .hd-stack').textContent({ timeout: 1500 }));
+  const check = bar.locator('[data-action="holdem-check"]'),
+    call = bar.locator('[data-action="holdem-call"]');
+  if (await check.count()) {
+    await check.click({ timeout: 1500 });
+    return;
+  }
+  const owe = num(await call.textContent({ timeout: 1500 })),
+    bank = num(await frame.locator('.hd-me .hd-stack').textContent({ timeout: 1500 }));
   await (owe * 10 <= bank ? call : bar.locator('[data-action="holdem-fold"]')).click({ timeout: 1500 });
 }
 // I keep playing while waiting for something to happen at the table
-const playing = (cond, ms = 60000) => until(async () => {
-  if (await cond()) return true;
-  await myMove().catch(() => {});
-  return false;
-}, ms);
+const playing = (cond, ms = 60000) =>
+  until(async () => {
+    if (await cond()) return true;
+    await myMove().catch(() => {});
+    return false;
+  }, ms);
 
 // my turn: I click my chips (they go to my bet), the button says the amount; then I clear them
-const chips = frame.locator('[data-action="holdem-chip"]:not([disabled])'), bet = frame.locator('[data-action="holdem-bet"]');
-const sawBar = await playing(async () => (await frame.locator('.hd-actions.is-mine').count()) > 0 && (await chips.count()) >= 2);
+const chips = frame.locator('[data-action="holdem-chip"]:not([disabled])'),
+  bet = frame.locator('[data-action="holdem-bet"]');
+const sawBar = await playing(
+  async () => (await frame.locator('.hd-actions.is-mine').count()) > 0 && (await chips.count()) >= 2,
+);
 check(sawBar, 'my chips in piles, clickable on my turn');
 if (sawBar) {
   const red = frame.locator('[data-action="holdem-chip"][data-v="25"]:not([disabled])');
   const chip = async () => ((await red.count()) ? red : chips).first().click();
-  for (let n = 0; n < 4; n++) await chip();   // four red chips (25): 100 more
+  for (let n = 0; n < 4; n++) await chip(); // four red chips (25): 100 more
   // a robot raised before: under what calling or the minimum raise asks (« Relance minimum : 140 »), more chips
-  for (let n = 0; n < 200 && await bet.isDisabled(); n++) await chip();
+  for (let n = 0; n < 200 && (await bet.isDisabled()); n++) await chip();
   const label = (await bet.textContent())?.trim() ?? '';
-  check(/^(Relancer à|Miser|Tapis|Suivre) [\d\s ]+$/.test(label), `my clicked chips make a bet, its button says the amount (« ${label} »)`);
-  check(await frame.locator('.hd-bet-spot.mine .hd-chips.is-pending').count() === 1, 'the clicked chips wait on the felt under me');
+  check(
+    /^(Relancer à|Miser|Tapis|Suivre) [\d\s ]+$/.test(label),
+    `my clicked chips make a bet, its button says the amount (« ${label} »)`,
+  );
+  check(
+    (await frame.locator('.hd-bet-spot.mine .hd-chips.is-pending').count()) === 1,
+    'the clicked chips wait on the felt under me',
+  );
   await shot(page, '31-holdem-my-turn');
   await frame.locator('[data-action="holdem-clear"]').click();
 }
 const sawFlop = await playing(async () => (await frame.locator('.hd-board .pcard').count()) >= 3);
 check(sawFlop, 'the flop turned over');
-check(await frame.evaluate(() => globalThis.__fly) > 0, `pieces fly on the table (${await frame.evaluate(() => globalThis.__fly)})`);
-if (sawFlop) { await page.waitForTimeout(1200); await shot(page, '32-holdem-flop'); }
+check(
+  (await frame.evaluate(() => globalThis.__fly)) > 0,
+  `pieces fly on the table (${await frame.evaluate(() => globalThis.__fly)})`,
+);
+if (sawFlop) {
+  await page.waitForTimeout(1200);
+  await shot(page, '32-holdem-flop');
+}
 
 // the showdown or a hand won: the pots and who took them
-check(await playing(async () => (await frame.locator('.announce-box.hd-win').count()) > 0), 'the hand\'s end in the foreground: the winner, his cards + the board, the hand\'s name');
+check(
+  await playing(async () => (await frame.locator('.announce-box.hd-win').count()) > 0),
+  "the hand's end in the foreground: the winner, his cards + the board, the hand's name",
+);
 await shot(page, '33a-holdem-winning-hand');
-check(await frame.locator('.hd-win .hd-win-card').count() >= 2 && (await frame.locator('.hd-win .ann-bid').textContent())?.trim().length > 0, 'the winning cards and the hand named');
-check(await playing(async () => (await frame.locator('.hd-awards li').count()) > 0), 'then the pot goes to the winner: who took it');
+check(
+  (await frame.locator('.hd-win .hd-win-card').count()) >= 2 &&
+    (await frame.locator('.hd-win .ann-bid').textContent())?.trim().length > 0,
+  'the winning cards and the hand named',
+);
+check(
+  await playing(async () => (await frame.locator('.hd-awards li').count()) > 0),
+  'then the pot goes to the winner: who took it',
+);
 await shot(page, '33-holdem-pot');
-check(await playing(async () => (await frame.locator('.seat-crown').count()) >= 1), 'a crown on the biggest bank (once the banks differ)');
+check(
+  await playing(async () => (await frame.locator('.seat-crown').count()) >= 1),
+  'a crown on the biggest bank (once the banks differ)',
+);
 
 // the rules: the hands drawn, strongest first
 await frame.locator('[data-action="cards-rules"]').click();
-check(await frame.locator('.hd-ranks li').count() === 10, 'the rules: the 10 hands, drawn');
+check((await frame.locator('.hd-ranks li').count()) === 10, 'the rules: the 10 hands, drawn');
 await shot(page, '34-holdem-rules');
 await frame.locator('.rules [aria-label="Fermer"]').click();
 
@@ -112,9 +163,19 @@ await frame.locator('.bar .avatar').click();
 await frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
 await frame.getByRole('button', { name: 'Terminer la partie' }).click();
 await frame.locator('.drawer-right [aria-label="Fermer"]').click();
-check(await until(async () => (await frame.locator('.hd-results li').count()) === 4, 15000), 'the game ended: 4 places');
-check(await frame.locator('.hd-results .pts', { hasText: '+' }).count() === 1, 'my place\'s points (the robots: none)');
-await until(async () => (await frame.locator('.announce-box').count()) === 0 && (await frame.locator('.drawer-right').count()) === 0, 6000);
+check(
+  await until(async () => (await frame.locator('.hd-results li').count()) === 4, 15000),
+  'the game ended: 4 places',
+);
+check(
+  (await frame.locator('.hd-results .pts', { hasText: '+' }).count()) === 1,
+  "my place's points (the robots: none)",
+);
+await until(
+  async () =>
+    (await frame.locator('.announce-box').count()) === 0 && (await frame.locator('.drawer-right').count()) === 0,
+  6000,
+);
 await shot(page, '35-holdem-end');
 
 await A.close();

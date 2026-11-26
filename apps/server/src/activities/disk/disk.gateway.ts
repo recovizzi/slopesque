@@ -5,7 +5,10 @@ import { DiskActivity } from './disk.service.js';
 
 @WebSocketGateway()
 export class DiskGateway {
-  constructor(private readonly intents: IntentRunner, private readonly disk: DiskActivity) {}
+  constructor(
+    private readonly intents: IntentRunner,
+    private readonly disk: DiskActivity,
+  ) {}
 
   @SubscribeMessage('disk:rules')
   rules(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {

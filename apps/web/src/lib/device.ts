@@ -3,12 +3,12 @@
 import type { GifRef } from '@slopesque/shared';
 
 export interface Device {
-  code: string;                 // '' before the first launch is done
+  code: string; // '' before the first launch is done
   server: string;
   theme: 'auto' | 'light' | 'dark';
-  roomKey: string;              // the room open last
-  recent: string[];             // my last reactions
-  gifRecent: GifRef[];          // the GIFs I sent last (50 at most)
+  roomKey: string; // the room open last
+  recent: string[]; // my last reactions
+  gifRecent: GifRef[]; // the GIFs I sent last (50 at most)
 }
 
 /** The server proposed at the first launch: the release's (VITE_SERVER_URL, the repository's variable PUBLIC_URL), else a local one. */
@@ -19,14 +19,20 @@ const ext = () => typeof chrome !== 'undefined' && !!chrome.storage?.local;
 
 export async function loadDevice(): Promise<Device> {
   try {
-    const raw = ext() ? (await chrome.storage.local.get({ [KEY]: null }))[KEY] : JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    const raw = ext()
+      ? (await chrome.storage.local.get({ [KEY]: null }))[KEY]
+      : JSON.parse(localStorage.getItem(KEY) ?? 'null');
     return { ...DEFAULTS, ...(raw ?? {}) };
-  } catch { return { ...DEFAULTS }; }
+  } catch {
+    return { ...DEFAULTS };
+  }
 }
 
 export async function saveDevice(d: Device) {
   try {
     if (ext()) await chrome.storage.local.set({ [KEY]: d });
     else localStorage.setItem(KEY, JSON.stringify(d));
-  } catch { /* private mode, quota: kept in memory */ }
+  } catch {
+    /* private mode, quota: kept in memory */
+  }
 }

@@ -15,20 +15,31 @@ import type { RoomRt } from '../../rooms/room-rt.js';
 import { validAnswer } from './answers.js';
 
 declare module '../../rooms/room-rt.js' {
-  interface RoomSlots { chatPolls: Map<number, { cp: StoredChatPoll; timer: NodeJS.Timeout | null }> }
+  interface RoomSlots {
+    chatPolls: Map<number, { cp: StoredChatPoll; timer: NodeJS.Timeout | null }>;
+  }
 }
 
 @Injectable()
 export class ChatPolls {
-  constructor(@Inject(DB) private readonly db: Db, private readonly chat: ChatService,
-    private readonly rooms: RoomRegistry, private readonly voice: RoomVoice) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    private readonly chat: ChatService,
+    private readonly rooms: RoomRegistry,
+    private readonly voice: RoomVoice,
+  ) {}
 
-  init(rt: RoomRt) { rt.slots.chatPolls = new Map(); }
+  init(rt: RoomRt) {
+    rt.slots.chatPolls = new Map();
+  }
 
   /** The polls continued in the chat, still open: their clock again (closed at once if their time ran out meanwhile). */
   async restore(rt: RoomRt) {
     const open = sql`coalesce((${messages.data}->'chatPoll'->>'closed')::boolean, true) = false`;
-    for (const m of await this.db.select().from(messages).where(and(eq(messages.roomId, rt.room.id), eq(messages.kind, 'poll'), open))) {
+    for (const m of await this.db
+      .select()
+      .from(messages)
+      .where(and(eq(messages.roomId, rt.room.id), eq(messages.kind, 'poll'), open))) {
       this.arm(rt, m.id, (m.data as { chatPoll: StoredChatPoll }).chatPoll);
     }
   }
@@ -47,7 +58,11 @@ export class ChatPolls {
 
   /** Its message rewritten (its answers kept; everyone sees who answered, not what, until it closes). */
   private async save(rt: RoomRt, id: number, cp: StoredChatPoll) {
-    const [row] = await this.db.update(messages).set({ data: { chatPoll: cp } }).where(eq(messages.id, id)).returning();
+    const [row] = await this.db
+      .update(messages)
+      .set({ data: { chatPoll: cp } })
+      .where(eq(messages.id, id))
+      .returning();
     if (row) this.rooms.emit(rt, { type: 'message-updated', message: this.chat.view(row) });
   }
 
@@ -67,7 +82,7 @@ export class ChatPolls {
   async end(rt: RoomRt, me: string, id: number) {
     const e = rt.slots.chatPolls.get(id);
     if (!e || e.cp.closed) throw new UserError('Ce sondage est déjà fermé.');
-    if (me !== e.cp.host && me !== rt.room.hostId) throw new UserError('Seul l\'hôte du sondage peut le terminer.');
+    if (me !== e.cp.host && me !== rt.room.hostId) throw new UserError("Seul l'hôte du sondage peut le terminer.");
     await this.close(rt, id);
   }
 
@@ -81,7 +96,10 @@ export class ChatPolls {
     e.cp.outcome = Poll.outcome({ ...e.cp.poll, answers: e.cp.answers } as Poll.Poll, e.cp.host ?? '');
     await this.save(rt, id, e.cp);
     const n = Object.keys(e.cp.answers).length;
-    await this.voice.say(rt,
-      `Sondage « ${e.cp.poll.question} » terminé : ${n} réponse${n > 1 ? 's' : ''}, les résultats sont dans le chat.`, true);
+    await this.voice.say(
+      rt,
+      `Sondage « ${e.cp.poll.question} » terminé : ${n} réponse${n > 1 ? 's' : ''}, les résultats sont dans le chat.`,
+      true,
+    );
   }
 }

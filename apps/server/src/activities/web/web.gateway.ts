@@ -5,7 +5,10 @@ import { WebActivity } from './web.service.js';
 
 @WebSocketGateway()
 export class WebGateway {
-  constructor(private readonly intents: IntentRunner, private readonly web: WebActivity) {}
+  constructor(
+    private readonly intents: IntentRunner,
+    private readonly web: WebActivity,
+  ) {}
 
   @SubscribeMessage('web:set')
   set(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {

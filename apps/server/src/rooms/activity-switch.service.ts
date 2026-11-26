@@ -19,8 +19,13 @@ import { Votes } from './votes.service.js';
 
 @Injectable()
 export class ActivitySwitch implements OnModuleInit {
-  constructor(@Inject(DB) private readonly db: Db, private readonly rooms: RoomRegistry,
-    private readonly activities: Activities, private readonly voice: RoomVoice, private readonly votes: Votes) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    private readonly rooms: RoomRegistry,
+    private readonly activities: Activities,
+    private readonly voice: RoomVoice,
+    private readonly votes: Votes,
+  ) {}
 
   onModuleInit() {
     this.votes.on('activity', async (rt, v) => {
@@ -53,12 +58,15 @@ export class ActivitySwitch implements OnModuleInit {
     const all = this.activities.all();
     if (!this.activities.same(this.rooms.activity(rt), choice)) {
       const lost: string[] = [];
-      for (const a of all) { const l = await a.cancel?.(rt, choice); if (l) lost.push(l); }
+      for (const a of all) {
+        const l = await a.cancel?.(rt, choice);
+        if (l) lost.push(l);
+      }
       const verb = lost.length > 1 ? 'sont annulés' : 'est annulé(e)';
       if (lost.length) await this.voice.say(rt, `Changement d'activité : ${lost.join(' et ')} en cours ${verb}.`, true);
     }
     for (const a of all) await a.choose?.(rt, choice);
-    const scope = ((rt.room.rules.scope as number | undefined) ?? 0) + 1;   // a new session
+    const scope = ((rt.room.rules.scope as number | undefined) ?? 0) + 1; // a new session
     rt.room = { ...rt.room, rules: { ...rt.room.rules, activity: choice, scope } };
     await this.db.update(rooms).set({ rules: rt.room.rules }).where(eq(rooms.id, rt.room.id));
     this.rooms.emit(rt, { type: 'activity', activity: choice, scope: this.rooms.scope(rt) });

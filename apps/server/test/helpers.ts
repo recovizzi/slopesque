@@ -7,7 +7,10 @@ export const waitFor = <T>(s: Socket, pick: (e: SequencedEvent) => T | undefined
   new Promise<T>(res => {
     const h = (e: SequencedEvent) => {
       const v = pick(e);
-      if (v !== undefined) { s.off('event', h); res(v); }
+      if (v !== undefined) {
+        s.off('event', h);
+        res(v);
+      }
     };
     s.on('event', h);
   });
@@ -16,5 +19,8 @@ type EventOf<T extends RoomEvent['type']> = Extract<SequencedEvent, { type: T }>
 const isEvent = <T extends RoomEvent['type']>(e: SequencedEvent, type: T): e is EventOf<T> => e.type === type;
 
 /** The first event of this type (and accepted by `f`). */
-export const nextEvent = <T extends RoomEvent['type']>(s: Socket, type: T, f: (e: EventOf<T>) => boolean = () => true) =>
-  waitFor(s, e => (isEvent(e, type) && f(e) ? e : undefined));
+export const nextEvent = <T extends RoomEvent['type']>(
+  s: Socket,
+  type: T,
+  f: (e: EventOf<T>) => boolean = () => true,
+) => waitFor(s, e => (isEvent(e, type) && f(e) ? e : undefined));

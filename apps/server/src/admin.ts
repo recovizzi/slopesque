@@ -18,20 +18,32 @@ import { moderationCommands } from './admin/moderation.js';
 import { opsCommands } from './admin/ops.js';
 import { roomCommands } from './admin/rooms.js';
 
-const COMMANDS: Record<string, Command> = { ...roomCommands, ...accountCommands, ...moderationCommands, ...opsCommands };
+const COMMANDS: Record<string, Command> = {
+  ...roomCommands,
+  ...accountCommands,
+  ...moderationCommands,
+  ...opsCommands,
+};
 
 const { command, flags, args, str } = parseArgs(process.argv.slice(2));
 
 if (!command || command === 'help' || flags.help || !HELP[command]) {
   if (command && command !== 'help' && !HELP[command]) console.error(`Commande inconnue : ${command}\n`);
-  console.log(`Usage : admin <commande> [options]\n\n${Object.entries(HELP).map(([c, [a, d]]) => `  ${c} ${a}\n      ${d}`).join('\n')}`);
+  console.log(
+    `Usage : admin <commande> [options]\n\n${Object.entries(HELP)
+      .map(([c, [a, d]]) => `  ${c} ${a}\n      ${d}`)
+      .join('\n')}`,
+  );
   process.exit(command && command !== 'help' && !flags.help ? 1 : 0);
 }
 
 Logger.overrideLogger(['error']);
 const app = await NestFactory.createApplicationContext(ConsoleModule, { logger: ['error'] });
-const db = app.get<Db>(DB), rooms = app.get(RoomsService), accts = app.get(AccountsService);
-const log = (target: string | null, details?: Record<string, unknown>) => db.insert(adminLog).values({ command, target, details });
+const db = app.get<Db>(DB),
+  rooms = app.get(RoomsService),
+  accts = app.get(AccountsService);
+const log = (target: string | null, details?: Record<string, unknown>) =>
+  db.insert(adminLog).values({ command, target, details });
 const date = (d: string | Date) => new Date(d).toLocaleString('fr-FR');
 let code = 0;
 

@@ -1,8 +1,28 @@
 /* Note: help (.note) and its tones (alert, pending, ok, danger); EmptyState. */
-.note { margin: 0; font-size: var(--text-sm); color: var(--muted); }
-.note.pending { color: var(--accent); font-weight: 600; }
-.danger-note { color: var(--danger); opacity: .9; }
-.ok-note { color: var(--ok-text) !important; font-weight: 600; }
-.alert { margin: 0; padding: var(--space-3) var(--space-5); border-radius: var(--radius-md);
-  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); background: color-mix(in srgb, var(--danger) 12%, transparent);
-  color: var(--danger); font-size: var(--text-sm); font-weight: 600; }
+.note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.note.pending {
+  color: var(--accent);
+  font-weight: 600;
+}
+.danger-note {
+  color: var(--danger);
+  opacity: 0.9;
+}
+.ok-note {
+  color: var(--ok-text) !important;
+  font-weight: 600;
+}
+.alert {
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}

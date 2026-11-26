@@ -14,8 +14,19 @@ import { SocialCredit } from '../../src/rooms/social-credit.service.js';
 import { Votes } from '../../src/rooms/votes.service.js';
 import { account, playing, room } from './fixtures.js';
 
-const member = (id: string, name: string, over: Partial<MemberView> = {}): MemberView => ({ id, name, hue: 0,
-  photo: null, presence: 'here', awaySince: null, playing: false, scores: {}, credit: 0, joinedAt: 0, ...over });
+const member = (id: string, name: string, over: Partial<MemberView> = {}): MemberView => ({
+  id,
+  name,
+  hue: 0,
+  photo: null,
+  presence: 'here',
+  awaySince: null,
+  playing: false,
+  scores: {},
+  credit: 0,
+  joinedAt: 0,
+  ...over,
+});
 
 /** Drizzle's update(…).set(…).where(…)[.returning()], answering `rows`. */
 const updating = (rows: object[]) => {
@@ -24,16 +35,25 @@ const updating = (rows: object[]) => {
 };
 
 async function setup(list: MemberView[], rows: object[] = [{}]) {
-  const events = { emit: vi.fn() }, voice = { say: vi.fn(async (_rt: RoomRt, _t: string, _g?: boolean) => {}) };
+  const events = { emit: vi.fn() },
+    voice = { say: vi.fn(async (_rt: RoomRt, _t: string, _g?: boolean) => {}) };
   const votes = { on: vi.fn(), launch: vi.fn(async () => {}) };
   const chat = { sendCredit: vi.fn(async (_room: string, data: object) => ({ id: 1, kind: 'credit', data })) };
-  const members = { list: vi.fn(async (_rt: RoomRt, only?: string) => list.filter(m => !only || m.id === only)),
-    emit: vi.fn(async () => {}) };
+  const members = {
+    list: vi.fn(async (_rt: RoomRt, only?: string) => list.filter(m => !only || m.id === only)),
+    emit: vi.fn(async () => {}),
+  };
   const module = await Test.createTestingModule({
-    providers: [RoomHost, SocialCredit, { provide: DB, useValue: updating(rows) },
+    providers: [
+      RoomHost,
+      SocialCredit,
+      { provide: DB, useValue: updating(rows) },
       { provide: RoomEvents, useValue: events },
-      { provide: RoomMembers, useValue: members }, { provide: RoomVoice, useValue: voice },
-      { provide: Votes, useValue: votes }, { provide: ChatService, useValue: chat }],
+      { provide: RoomMembers, useValue: members },
+      { provide: RoomVoice, useValue: voice },
+      { provide: Votes, useValue: votes },
+      { provide: ChatService, useValue: chat },
+    ],
   }).compile();
   return { host: module.get(RoomHost), credit: module.get(SocialCredit), events, voice, votes, chat, members };
 }
@@ -42,28 +62,33 @@ describe('RoomHost', () => {
   it('gives the role, said in the chat; only the host may', async () => {
     const rt = playing(room({ hostId: 'h' }));
     const { host, events, voice } = await setup([member('h', 'Hugo'), member('b', 'Bob')]);
-    await expect(host.give(rt, 'b', 'h')).rejects.toThrow('Seul l\'hôte peut donner son rôle.');
-    await expect(host.give(rt, 'h', 'x')).rejects.toThrow('Ce joueur n\'est pas dans le salon.');
+    await expect(host.give(rt, 'b', 'h')).rejects.toThrow("Seul l'hôte peut donner son rôle.");
+    await expect(host.give(rt, 'h', 'x')).rejects.toThrow("Ce joueur n'est pas dans le salon.");
     await host.give(rt, 'h', 'b');
     expect(rt.room.hostId).toBe('b');
     expect(events.emit).toHaveBeenCalledWith(rt, { type: 'host', hostId: 'b' });
-    expect(voice.say).toHaveBeenCalledWith(rt, 'Bob devient l\'hôte.', true);
+    expect(voice.say).toHaveBeenCalledWith(rt, "Bob devient l'hôte.", true);
   });
 
   it('/hote: the role at once from a host gone for 5 min or more, else a vote', async () => {
-    const ana = account('Ana'), rt = playing(room({ hostId: 'h' }));
+    const ana = account('Ana'),
+      rt = playing(room({ hostId: 'h' }));
     const awaySince = Date.now() - 6 * 60_000;
     const gone = await setup([member('h', 'Hugo', { presence: 'gone', awaySince })]);
     expect(await gone.host.ask(rt, ana)).toBe('taken');
     expect(rt.room.hostId).toBe(ana.id);
-    expect(gone.voice.say).toHaveBeenCalledWith(rt, 'Ana devient l\'hôte : Hugo n\'était plus là depuis 6 min.', true);
+    expect(gone.voice.say).toHaveBeenCalledWith(rt, "Ana devient l'hôte : Hugo n'était plus là depuis 6 min.", true);
     expect(await gone.host.ask(rt, ana)).toBe('already');
 
     const other = playing(room({ hostId: 'h' }));
     const here = await setup([member('h', 'Hugo')]);
     expect(await here.host.ask(other, ana)).toBe('vote');
-    expect(here.votes.launch).toHaveBeenCalledWith(other,
-      { kind: 'host', by: ana.id, target: ana.id, label: 'demande à devenir l\'hôte, à la place de Hugo' });
+    expect(here.votes.launch).toHaveBeenCalledWith(other, {
+      kind: 'host',
+      by: ana.id,
+      target: ana.id,
+      label: "demande à devenir l'hôte, à la place de Hugo",
+    });
   });
 
   it('registers what an accepted host vote does', async () => {
@@ -88,6 +113,6 @@ describe('SocialCredit', () => {
 
   it('a player no longer in the room', async () => {
     const { credit } = await setup([], []);
-    await expect(credit.give(playing(), 'a', 'b', 1)).rejects.toThrow('Ce joueur n\'est plus dans le salon.');
+    await expect(credit.give(playing(), 'a', 'b', 1)).rejects.toThrow("Ce joueur n'est plus dans le salon.");
   });
 });

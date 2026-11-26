@@ -107,7 +107,8 @@ export interface BidChoice {
   suit: Trump | null;
 }
 /** The bid can be said: a value still open and a suit chosen. */
-export const bidReady = (b: BidChoice, values: number[]) => b.value !== null && b.suit !== null && values.includes(b.value);
+export const bidReady = (b: BidChoice, values: number[]) =>
+  b.value !== null && b.suit !== null && values.includes(b.value);
 /** A trump's button: its title. */
 export const suitTitle = (x: Trump) =>
   isSuit(x)
@@ -123,7 +124,8 @@ const AGAIN = ' · survoler pour revoir le dernier pli';
 /** A seat's pile of won tricks, on its pill: its title. */
 export const pileTitle = (n: number, last: boolean) => (n ? `${tricks(n)}${last ? AGAIN : ''}` : 'Aucun pli');
 /** My pile: its title. */
-export const myPileTitle = (n: number, last: boolean) => (n ? `Tes plis : ${n}${last ? AGAIN : ''}` : 'Tes plis viendront ici');
+export const myPileTitle = (n: number, last: boolean) =>
+  n ? `Tes plis : ${n}${last ? AGAIN : ''}` : 'Tes plis viendront ici';
 
 /** The deal's count: how it was made or fell, in one line. */
 export function countLine(r: NonNullable<G['result']>) {

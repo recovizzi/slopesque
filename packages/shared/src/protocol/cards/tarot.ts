@@ -9,13 +9,18 @@ export type TarotDealView = ReturnType<typeof Tarot.tarotView>;
 
 /** The Tarot at the common table: its name, its numbers of seats, its ranking's name. */
 export const TAROT_GAME = {
-  key: 'tarot', name: 'Tarot', players: [4, 5], score: 'du Tarot',
+  key: 'tarot',
+  name: 'Tarot',
+  players: [4, 5],
+  score: 'du Tarot',
 } as const satisfies CardGameEntry;
 declare module './table.js' {
-  interface CardGameViews { tarot: TarotDealView }
+  interface CardGameViews {
+    tarot: TarotDealView;
+  }
   /** The Tarot's options, sent with the table whatever the game (the host's settings show them). */
   interface CardsTableView {
-    showTricks: boolean;                 // the won tricks can be looked at
+    showTricks: boolean; // the won tricks can be looked at
     /** The room's pictures of the trumps (« 0 » the Excuse … « 21 »), their address. */
     art: Record<string, string>;
   }

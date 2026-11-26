@@ -21,7 +21,14 @@ function seatAvatar(user: string) {
   return el && el.offsetParent !== null && el.getBoundingClientRect().width > 0 ? el : null;
 }
 
-const STILL: Record<EffectView['kind'], string> = { firework: '🎆', confetti: '🎊', hit: '🤜💥', tomato: '🍅', hammer: '🔨', screamer: '😱' };
+const STILL: Record<EffectView['kind'], string> = {
+  firework: '🎆',
+  confetti: '🎊',
+  hit: '🤜💥',
+  tomato: '🍅',
+  hammer: '🔨',
+  screamer: '😱',
+};
 
 export function playEffect(e: EffectView) {
   const room = useStore.getState().room;
@@ -29,7 +36,10 @@ export function playEffect(e: EffectView) {
   layer ??= new FxLayer(seatAvatar);
   const m = e.target ? room.members.find(x => x.id === e.target) : null;
   const who: Who | null = m ? { id: m.id, name: m.name, hue: m.hue, photo: m.photo } : null;
-  if (reduced()) { void still(layer, e.kind === 'screamer' && e.pic?.kind === 'emoji' ? e.pic.src : STILL[e.kind]); return; }
+  if (reduced()) {
+    void still(layer, e.kind === 'screamer' && e.pic?.kind === 'emoji' ? e.pic.src : STILL[e.kind]);
+    return;
+  }
   if (e.kind === 'firework') void firework(layer);
   else if (e.kind === 'confetti') void confetti(layer, e.hue);
   else if (e.kind === 'screamer' && e.pic) void screamer(layer, e.pic);

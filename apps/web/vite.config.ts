@@ -5,11 +5,16 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 // the extension's version (apps/extension/package.json, its only source): sent to the server, shown in the Extension tab
-const version = (JSON.parse(readFileSync(new URL('../extension/package.json', import.meta.url), 'utf8')) as { version: string }).version;
+const version = (
+  JSON.parse(readFileSync(new URL('../extension/package.json', import.meta.url), 'utf8')) as { version: string }
+).version;
 
 export default defineConfig({
   base: './',
-  define: { __EXT_VERSION__: JSON.stringify(version), __RELEASE__: JSON.stringify(process.env.SLOPESQUE_RELEASE === '1') },
+  define: {
+    __EXT_VERSION__: JSON.stringify(version),
+    __RELEASE__: JSON.stringify(process.env.SLOPESQUE_RELEASE === '1'),
+  },
   plugins: [react()],
   server: { port: 23173, strictPort: true },
   build: {
@@ -17,7 +22,11 @@ export default defineConfig({
     emptyOutDir: true,
     modulePreload: { polyfill: false },
     rollupOptions: {
-      output: { entryFileNames: 'assets/app-[hash].js', chunkFileNames: 'assets/c-[hash].js', assetFileNames: 'assets/a-[hash][extname]' },
+      output: {
+        entryFileNames: 'assets/app-[hash].js',
+        chunkFileNames: 'assets/c-[hash].js',
+        assetFileNames: 'assets/a-[hash][extname]',
+      },
     },
   },
 });

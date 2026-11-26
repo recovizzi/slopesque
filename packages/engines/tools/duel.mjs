@@ -10,16 +10,24 @@ function playDeal(t0, level) {
   for (let s = 0; s < 400 && t.phase !== 'done'; s++) {
     const me = t.phase === 'dog' || t.phase === 'call' ? t.taker : t.turn;
     const d = AI.decide(T.tarotView(t, me), me, level(me), Math.random, T.play);
-    if ('bid' in d) T.bid(t, me, d.bid); else if ('call' in d) T.call(t, me, d.call); else if ('discard' in d) T.discard(t, d.discard);
-    else { if (d.handful) T.declareHandful(t, me, d.handful); T.play(t, me, d.play); }
+    if ('bid' in d) T.bid(t, me, d.bid);
+    else if ('call' in d) T.call(t, me, d.call);
+    else if ('discard' in d) T.discard(t, d.discard);
+    else {
+      if (d.handful) T.declareHandful(t, me, d.handful);
+      T.play(t, me, d.play);
+    }
   }
   return t.result;
 }
 function duel(x, y, n) {
-  let gain = 0, played = 0;
+  let gain = 0,
+    played = 0;
   for (let i = 0; i < n; i++) {
-    const t0 = T.deal(['a', 'b', 'c', 'd'], null), pair = s => s === 'a' || s === 'c';
-    const r1 = playDeal(t0, s => (pair(s) ? x : y)), r2 = playDeal(t0, s => (pair(s) ? y : x));
+    const t0 = T.deal(['a', 'b', 'c', 'd'], null),
+      pair = s => s === 'a' || s === 'c';
+    const r1 = playDeal(t0, s => (pair(s) ? x : y)),
+      r2 = playDeal(t0, s => (pair(s) ? y : x));
     if (!r1 || !r2) continue;
     played++;
     gain += r1.marks.a + r1.marks.c + r2.marks.b + r2.marks.d;

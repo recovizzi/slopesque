@@ -1,53 +1,237 @@
 /* Replies, quote popup, reply bar, presence, expired messages, back-to-bottom tab, attachment bar. */
 /* reply: in the reaction bar; above a reply, the quote (one line, cut), a click goes to it, hovering shows it whole */
-.react-bar .react-reply { color: var(--muted); }
-.react-bar .react-reply svg { width: 16px; height: 16px; }
-.reply-ref { display: flex; align-items: center; gap: 5px; max-width: calc(100% - 20px); margin: 2px 6px 0 14px; padding: 0; border: 0; background: none;
-  color: var(--muted); font-size: 11.5px; text-align: left; cursor: pointer; }
-.reply-ref svg { flex: none; width: 13px; height: 13px; transform: scaleY(-1); }
-.reply-ref:hover .reply-quote { color: var(--text); text-decoration: underline; }
-.reply-who { flex: none; }
-.reply-who b { font-weight: 700; }
-.reply-quote { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.reply-quote .emoji-custom { width: 14px; height: 14px; }
-.msg.is-flash .msg-body { animation: msg-flash 1.6s ease; }
-@keyframes msg-flash { 0%, 40% { background: color-mix(in srgb, var(--accent) 28%, transparent); } 100% { background: transparent; } }
-.quote-pop { position: fixed; z-index: 56; max-width: 280px; padding: 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
-  box-shadow: var(--shadow); pointer-events: none; font-size: 13px; overflow-wrap: anywhere; }
-.quote-pop[hidden] { display: none; }
-.quote-pop .msg-body { padding: 4px 8px; }
-.quote-pop img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin-top: 3px; }
+.react-bar .react-reply {
+  color: var(--muted);
+}
+.react-bar .react-reply svg {
+  width: 16px;
+  height: 16px;
+}
+.reply-ref {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: calc(100% - 20px);
+  margin: 2px 6px 0 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.reply-ref svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  transform: scaleY(-1);
+}
+.reply-ref:hover .reply-quote {
+  color: var(--text);
+  text-decoration: underline;
+}
+.reply-who {
+  flex: none;
+}
+.reply-who b {
+  font-weight: 700;
+}
+.reply-quote {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reply-quote .emoji-custom {
+  width: 14px;
+  height: 14px;
+}
+.msg.is-flash .msg-body {
+  animation: msg-flash 1.6s ease;
+}
+@keyframes msg-flash {
+  0%,
+  40% {
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+  100% {
+    background: transparent;
+  }
+}
+.quote-pop {
+  position: fixed;
+  z-index: 56;
+  max-width: 280px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.quote-pop[hidden] {
+  display: none;
+}
+.quote-pop .msg-body {
+  padding: 4px 8px;
+}
+.quote-pop img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+  margin-top: 3px;
+}
 /* the message being answered, above the field (✕: no longer a reply) */
-.reply-bar { display: flex; align-items: center; gap: 6px; margin: 0 8px; padding: 4px 4px 4px 10px; border-left: 3px solid var(--accent);
-  border-radius: 6px; background: var(--surface-2); font-size: 12px; color: var(--muted); }
-.reply-bar > svg { flex: none; width: 14px; height: 14px; }
-.reply-bar .reply-quote { flex: 1; }
-.reply-bar + .chat-form { border-top: 0; }
+.reply-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 8px;
+  padding: 4px 4px 4px 10px;
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: 12px;
+  color: var(--muted);
+}
+.reply-bar > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.reply-bar .reply-quote {
+  flex: 1;
+}
+.reply-bar + .chat-form {
+  border-top: 0;
+}
 /* away: the window or the extension closed (a moon); 5 min or more (the moon and its z) */
-.presence { display: inline-flex; vertical-align: -2px; color: var(--muted); }
-.presence svg { width: 14px; height: 14px; }
-.presence.gone { color: var(--presence-gone); }
-.msg-expired { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px dashed var(--border); border-radius: 10px; color: var(--muted); font-size: 13px; }
-.msg-expired svg { flex: none; }
-.msg-expired span { display: flex; flex-direction: column; }
-.msg-expired small { font-size: 11px; }
-.chat-start { text-align: center; opacity: .8; }
-.reply-ref.is-gone { cursor: default; }
+.presence {
+  display: inline-flex;
+  vertical-align: -2px;
+  color: var(--muted);
+}
+.presence svg {
+  width: 14px;
+  height: 14px;
+}
+.presence.gone {
+  color: var(--presence-gone);
+}
+.msg-expired {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.msg-expired svg {
+  flex: none;
+}
+.msg-expired span {
+  display: flex;
+  flex-direction: column;
+}
+.msg-expired small {
+  font-size: 11px;
+}
+.chat-start {
+  text-align: center;
+  opacity: 0.8;
+}
+.reply-ref.is-gone {
+  cursor: default;
+}
 /* the chat: back to its bottom — a tab in the bottom-left corner of the messages, against their left edge and the
    writing part, only its top-right corner rounded */
-.to-bottom-anchor { position: relative; height: 0; }
-.to-bottom { position: absolute; left: 0; bottom: 0; z-index: 6; display: inline-flex; align-items: center; gap: 4px; height: 32px; min-width: 36px;
-  padding: 0 10px 0 9px; border: 1px solid var(--border); border-left: 0; border-bottom: 0; border-radius: 0 12px 0 0; background: var(--surface);
-  color: var(--muted); cursor: pointer; box-shadow: 2px -2px 8px var(--shade-08); }
-.to-bottom:hover, .to-bottom:focus-visible { color: var(--text); background: var(--surface-2); outline: none; }
-.to-bottom.has-new { color: var(--accent); }
-.to-bottom b { font-size: 12px; }
+.to-bottom-anchor {
+  position: relative;
+  height: 0;
+}
+.to-bottom {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  min-width: 36px;
+  padding: 0 10px 0 9px;
+  border: 1px solid var(--border);
+  border-left: 0;
+  border-bottom: 0;
+  border-radius: 0 12px 0 0;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  box-shadow: 2px -2px 8px var(--shade-08);
+}
+.to-bottom:hover,
+.to-bottom:focus-visible {
+  color: var(--text);
+  background: var(--surface-2);
+  outline: none;
+}
+.to-bottom.has-new {
+  color: var(--accent);
+}
+.to-bottom b {
+  font-size: 12px;
+}
 /* a picture waiting above the field (sent with a text, or alone, or as a screamer) */
-.attach-bar { display: flex; align-items: center; gap: 10px; margin: 0 8px; padding: 6px 8px; border: 1px solid var(--border); border-bottom: 0;
-  border-radius: 10px 10px 0 0; background: var(--surface-2); }
-.attach-bar.is-sending { opacity: .6; }
-.attach-thumb { flex: none; width: 44px; height: 44px; border-radius: 8px; overflow: hidden; background: var(--surface); display: grid; place-items: center; }
-.attach-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
-.attach-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 13px; }
-.attach-text small { color: var(--muted); font-size: 11.5px; line-height: 1.3; }
-.msg-caption { display: block; margin-top: 2px; }
+.attach-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--surface-2);
+}
+.attach-bar.is-sending {
+  opacity: 0.6;
+}
+.attach-thumb {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+}
+.attach-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.attach-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+}
+.attach-text small {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+.msg-caption {
+  display: block;
+  margin-top: 2px;
+}

@@ -13,18 +13,26 @@ import type { RoomRt } from '../../rooms/room-rt.js';
 export class WebActivity implements Activity {
   readonly key = 'lowtide';
 
-  constructor(private readonly rooms: RoomRegistry, private readonly voice: RoomVoice) {}
+  constructor(
+    private readonly rooms: RoomRegistry,
+    private readonly voice: RoomVoice,
+  ) {}
 
-  label() { return ACTIVITY_NAMES.lowtide; }
+  label() {
+    return ACTIVITY_NAMES.lowtide;
+  }
 
   /** Each integration's address (default: its own). */
-  view(rt: RoomRt) { return { web: (rt.room.rules.web as Record<string, string> | undefined) ?? {} }; }
+  view(rt: RoomRt) {
+    return { web: (rt.room.rules.web as Record<string, string> | undefined) ?? {} };
+  }
 
   async set(rt: RoomRt, me: string, integration: string, url: string) {
     this.rooms.hostOnly(rt, me);
-    const u = new URL(url), local = u.hostname === 'localhost' || u.hostname === '127.0.0.1';
+    const u = new URL(url),
+      local = u.hostname === 'localhost' || u.hostname === '127.0.0.1';
     if (u.protocol !== 'https:' && !(u.protocol === 'http:' && local)) {
-      throw new UserError('L\'adresse doit commencer par https:// (http:// seulement pour localhost).');
+      throw new UserError("L'adresse doit commencer par https:// (http:// seulement pour localhost).");
     }
     const web = { ...((rt.room.rules.web as Record<string, string> | undefined) ?? {}), [integration]: u.href };
     await this.rooms.saveRules(rt, 'web', web);

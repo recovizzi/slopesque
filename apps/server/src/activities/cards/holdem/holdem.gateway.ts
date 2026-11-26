@@ -5,7 +5,10 @@ import { HoldemGame } from './holdem.service.js';
 
 @WebSocketGateway()
 export class HoldemGateway {
-  constructor(private readonly intents: IntentRunner, private readonly holdem: HoldemGame) {}
+  constructor(
+    private readonly intents: IntentRunner,
+    private readonly holdem: HoldemGame,
+  ) {}
 
   @SubscribeMessage('holdem:act')
   act(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {

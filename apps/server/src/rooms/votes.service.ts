@@ -18,31 +18,47 @@ type Outcome = (rt: RoomRt, v: Vote) => Promise<void>;
 export class Votes implements OnModuleInit {
   private readonly outcomes = new Map<VoteKind, Outcome>();
 
-  constructor(@Inject(DB) private readonly db: Db, private readonly chat: ChatService, private readonly rooms: RoomRegistry) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    private readonly chat: ChatService,
+    private readonly rooms: RoomRegistry,
+  ) {}
 
-  async onModuleInit() { await this.cancelOpen(); }
+  async onModuleInit() {
+    await this.cancelOpen();
+  }
 
   /** What an accepted vote of this kind does. */
-  on(kind: VoteKind, outcome: Outcome) { this.outcomes.set(kind, outcome); }
+  on(kind: VoteKind, outcome: Outcome) {
+    this.outcomes.set(kind, outcome);
+  }
 
   async launch(rt: RoomRt, v: Omit<Vote, 'yes' | 'no' | 'voters' | 'ends'>) {
     if (rt.vote) throw new UserError('Un vote est déjà en cours dans le chat : attends sa fin.');
     const vote = startVote(v, this.rooms.connected(rt));
     const row = await this.chat.sendVote(rt.room.id, v.by, vote);
-    rt.vote = { id: row.id, v: vote, timer: setTimeout(() => void this.finish(rt), Math.max(0, vote.ends - Date.now())) };
+    rt.vote = {
+      id: row.id,
+      v: vote,
+      timer: setTimeout(() => void this.finish(rt), Math.max(0, vote.ends - Date.now())),
+    };
     this.rooms.emit(rt, { type: 'message', message: row.message });
-    if (vote.yes.length === vote.voters.length) await this.finish(rt);   // alone: decided at once
+    if (vote.yes.length === vote.voters.length) await this.finish(rt); // alone: decided at once
   }
 
   private async save(rt: RoomRt, v: Vote) {
-    const [row] = await this.db.update(messages).set({ data: { vote: v } }).where(eq(messages.id, rt.vote!.id)).returning();
+    const [row] = await this.db
+      .update(messages)
+      .set({ data: { vote: v } })
+      .where(eq(messages.id, rt.vote!.id))
+      .returning();
     this.rooms.emit(rt, { type: 'message-updated', message: this.chat.view(row!) });
   }
 
   async cast(rt: RoomRt, me: string, id: number, yes: boolean) {
     if (!rt.vote || rt.vote.id !== id) throw new UserError('Ce vote est terminé.');
     const r = castVote(rt.vote.v, me, yes);
-    if (!r) throw new UserError('Tu ne votes pas : tu n\'étais pas connecté à son lancement.');
+    if (!r) throw new UserError("Tu ne votes pas : tu n'étais pas connecté à son lancement.");
     rt.vote.v = r.vote;
     await this.save(rt, r.vote);
     if (r.done) await this.finish(rt);
@@ -60,7 +76,9 @@ export class Votes implements OnModuleInit {
 
   /** At start: the votes left open by a restart are cancelled, and it is said. */
   async cancelOpen() {
-    const open = await this.db.select().from(messages)
+    const open = await this.db
+      .select()
+      .from(messages)
       .where(sql`${messages.kind} = 'vote' and ${messages.data}->'vote'->>'result' is null`);
     for (const m of open) {
       const vote: Vote = { ...(m.data as { vote: Vote }).vote, result: 'cancelled' };

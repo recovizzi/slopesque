@@ -1,36 +1,188 @@
 /* Texas Hold'em seats: places, win banner, bet spot, stacks, positions, actions. */
-.cg-seats.cg-seats { align-items: flex-start; }
-.hd-place { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-.hd-place { min-width: 0; }
-.hd-place > .cg-seat { width: 100%; }
-.hd-win { font-size: 18px; gap: 6px; padding: 14px 22px; background: var(--hd-win-bg); box-shadow: 0 0 0 2px var(--hd-win-ring), 0 14px 44px var(--shade-55); animation-duration: 3s; }
-.hd-win-amount { color: var(--cg-gold); }
-.hd-win-cards { display: flex; align-items: center; gap: 6px; }
-.hd-win-hole, .hd-win-board { display: flex; gap: 3px; }
-.hd-win-card { width: 40px; height: 56px; }
-.hd-win-card .card-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 4px var(--shade-50)); }
-.hd-win-card.is-best { transform: translateY(-5px); }
-.hd-win-card.is-best .card-svg { filter: drop-shadow(0 0 6px var(--cg-gold)) drop-shadow(0 2px 4px var(--shade-50)); }
-.hd-win-card.is-dim { filter: brightness(.55); }
-.hd-win-plus { font-size: 20px; opacity: .8; }
-.hd-win-none { max-width: 12em; }
-.hd-bet-spot { min-height: 33px; display: flex; align-items: flex-end; justify-content: center; gap: 4px; --chip: 16px; }
-.hd-bet-spot b { padding: 0 6px; border-radius: 99px; font-size: 11px; background: var(--shade-35); color: var(--on-color); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.hd-bet-spot b i { font-style: normal; color: var(--cg-gold); }
-.hd-bet-spot.mine { min-height: 34px; --chip: 18px; }
-.hd-who { display: flex; flex-direction: column; line-height: 1.15; }
-.hd-stack { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--hd-stack-ink); white-space: nowrap; }
-.pile-ico { width: 13px; height: 13px; flex: none; }
-.hd-stack.big { font-size: 17px; color: inherit; }
-.hd-pos { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 3px; border-radius: 99px; font-size: 9.5px; font-weight: 800; background: var(--cg-green); color: var(--on-color); }
-.hd-pos.dealer { background: var(--cg-paper); color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
-.hd-act { padding: 0 6px; border-radius: 99px; font-size: 10.5px; font-weight: 800; white-space: nowrap; background: var(--cg-neutral); color: var(--cg-neutral-ink); }
-.hd-act.act-raise, .hd-act.act-bet { background: var(--cg-gold); color: var(--cg-gold-ink); }
-.hd-act.act-allin { background: var(--cg-red); color: var(--on-color); }
-.hd-act.act-fold { background: transparent; color: var(--cg-muted); font-style: italic; font-weight: 600; }
-.hd-won { padding: 0 7px; border-radius: 99px; font-size: 11px; font-weight: 800; background: var(--cg-green); color: var(--on-color); }
-.hd-hand { flex-basis: 100%; text-align: center; font-size: 10.5px; font-weight: 700; color: var(--cg-green); }
-.hd-holes { display: inline-flex; gap: 2px; }
-.hd-card.mini { display: inline-block; width: 22px; height: 31px; }
-.hd-card.mini .card-svg { width: 100%; height: 100%; filter: drop-shadow(0 1px 1px var(--shade-30)); }
-.cg-seat.is-winner { border-color: var(--cg-green); box-shadow: 0 0 0 3px var(--hd-winner-glow); }
+.cg-seats.cg-seats {
+  align-items: flex-start;
+}
+.hd-place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.hd-place {
+  min-width: 0;
+}
+.hd-place > .cg-seat {
+  width: 100%;
+}
+.hd-win {
+  font-size: 18px;
+  gap: 6px;
+  padding: 14px 22px;
+  background: var(--hd-win-bg);
+  box-shadow:
+    0 0 0 2px var(--hd-win-ring),
+    0 14px 44px var(--shade-55);
+  animation-duration: 3s;
+}
+.hd-win-amount {
+  color: var(--cg-gold);
+}
+.hd-win-cards {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hd-win-hole,
+.hd-win-board {
+  display: flex;
+  gap: 3px;
+}
+.hd-win-card {
+  width: 40px;
+  height: 56px;
+}
+.hd-win-card .card-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 2px 4px var(--shade-50));
+}
+.hd-win-card.is-best {
+  transform: translateY(-5px);
+}
+.hd-win-card.is-best .card-svg {
+  filter: drop-shadow(0 0 6px var(--cg-gold)) drop-shadow(0 2px 4px var(--shade-50));
+}
+.hd-win-card.is-dim {
+  filter: brightness(0.55);
+}
+.hd-win-plus {
+  font-size: 20px;
+  opacity: 0.8;
+}
+.hd-win-none {
+  max-width: 12em;
+}
+.hd-bet-spot {
+  min-height: 33px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  --chip: 16px;
+}
+.hd-bet-spot b {
+  padding: 0 6px;
+  border-radius: 99px;
+  font-size: 11px;
+  background: var(--shade-35);
+  color: var(--on-color);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hd-bet-spot b i {
+  font-style: normal;
+  color: var(--cg-gold);
+}
+.hd-bet-spot.mine {
+  min-height: 34px;
+  --chip: 18px;
+}
+.hd-who {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.hd-stack {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--hd-stack-ink);
+  white-space: nowrap;
+}
+.pile-ico {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.hd-stack.big {
+  font-size: 17px;
+  color: inherit;
+}
+.hd-pos {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  border-radius: 99px;
+  font-size: 9.5px;
+  font-weight: 800;
+  background: var(--cg-green);
+  color: var(--on-color);
+}
+.hd-pos.dealer {
+  background: var(--cg-paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+.hd-act {
+  padding: 0 6px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  background: var(--cg-neutral);
+  color: var(--cg-neutral-ink);
+}
+.hd-act.act-raise,
+.hd-act.act-bet {
+  background: var(--cg-gold);
+  color: var(--cg-gold-ink);
+}
+.hd-act.act-allin {
+  background: var(--cg-red);
+  color: var(--on-color);
+}
+.hd-act.act-fold {
+  background: transparent;
+  color: var(--cg-muted);
+  font-style: italic;
+  font-weight: 600;
+}
+.hd-won {
+  padding: 0 7px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--cg-green);
+  color: var(--on-color);
+}
+.hd-hand {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--cg-green);
+}
+.hd-holes {
+  display: inline-flex;
+  gap: 2px;
+}
+.hd-card.mini {
+  display: inline-block;
+  width: 22px;
+  height: 31px;
+}
+.hd-card.mini .card-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 1px var(--shade-30));
+}
+.cg-seat.is-winner {
+  border-color: var(--cg-green);
+  box-shadow: 0 0 0 3px var(--hd-winner-glow);
+}

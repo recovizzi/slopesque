@@ -9,7 +9,10 @@ import { scopeOf } from './room-rules.js';
 
 @Injectable()
 export class RoomVoice {
-  constructor(private readonly chat: ChatService, private readonly events: RoomEvents) {}
+  constructor(
+    private readonly chat: ChatService,
+    private readonly events: RoomEvents,
+  ) {}
 
   async say(rt: RoomRt, text: string, general = false) {
     const message = await this.chat.send(rt.room.id, null, text, null, 'system', general ? null : scopeOf(rt));

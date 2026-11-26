@@ -24,7 +24,8 @@ export class Activities implements OnModuleInit {
 
   onModuleInit() {
     const found = discovered(this.discovery, RoomActivity, isActivity, 'an Activity');
-    const keys = found.map(a => a.key), twice = keys.find((k, i) => keys.indexOf(k) !== i);
+    const keys = found.map(a => a.key),
+      twice = keys.find((k, i) => keys.indexOf(k) !== i);
     if (twice) throw new Error(`Two activities play « ${twice} ».`);
     this.list = found.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
   }
@@ -36,10 +37,14 @@ export class Activities implements OnModuleInit {
   }
 
   /** The activity that plays this key (none if its module isn't imported). */
-  of(key: string) { return this.all().find(a => a.key === key); }
+  of(key: string) {
+    return this.all().find(a => a.key === key);
+  }
 
   /** The activity and its format in words (« Tarot à 5 »), for the chat. */
-  label(choice: ActivityChoice) { return this.of(choice.activity)?.label(choice) ?? choice.activity; }
+  label(choice: ActivityChoice) {
+    return this.of(choice.activity)?.label(choice) ?? choice.activity;
+  }
 
   /** The activity can be played now (READY_ACTIVITIES) and its format too. */
   ready(choice: ActivityChoice) {

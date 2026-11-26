@@ -6,7 +6,8 @@ import { intents } from './protocol.js';
 // Pins the wire protocol: the intents' names and schemas, and the package's runtime exports. A change here is
 // a protocol change (the published extension depends on it), never a side effect of a refactor.
 // Snapshots live in __snapshots__/protocol.test.ts.snap.
-const fingerprint = (schema: z.ZodType) => JSON.stringify(z.toJSONSchema(schema, { unrepresentable: 'any', io: 'input' }));
+const fingerprint = (schema: z.ZodType) =>
+  JSON.stringify(z.toJSONSchema(schema, { unrepresentable: 'any', io: 'input' }));
 
 describe('protocol registry', () => {
   it('has the pinned intent names, sorted', () => {

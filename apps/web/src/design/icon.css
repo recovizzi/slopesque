@@ -1,3 +1,9 @@
 /* Icon: the host's crown (.crown). */
-.crown { color: var(--crown); vertical-align: -2px; }
-.crown svg { width: 14px; height: 14px; }
+.crown {
+  color: var(--crown);
+  vertical-align: -2px;
+}
+.crown svg {
+  width: 14px;
+  height: 14px;
+}

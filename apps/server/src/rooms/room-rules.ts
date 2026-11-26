@@ -16,5 +16,5 @@ export function scopeOf(rt: RoomRt) {
 
 /** Only the host may do this. */
 export function requireHost(rt: RoomRt, me: string) {
-  if (rt.room.hostId !== me) throw new UserError('Seul l\'hôte peut faire ça.');
+  if (rt.room.hostId !== me) throw new UserError("Seul l'hôte peut faire ça.");
 }

@@ -16,7 +16,7 @@ export function loadEnv(): Env {
   if (process.env.NODE_ENV !== 'production') {
     const root = repoRoot();
     const file = root && [join(root, '.env'), join(root, '.env.example')].find(f => existsSync(f));
-    if (file) process.loadEnvFile(file);   // never overrides a variable already set
+    if (file) process.loadEnvFile(file); // never overrides a variable already set
   }
   const { env, problems } = parseEnv(process.env);
   if (!env) {

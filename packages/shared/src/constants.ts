@@ -23,9 +23,9 @@ export const RETENTION = {
 
 /** Presence (openspec: realtime-sync, game-session). */
 export const PRESENCE = {
-  graceMs: 15_000,          // no connection for this long: away
-  goneMs: 5 * MINUTE,       // away this long: /hote without a vote
-  hiddenTabMs: 30_000,      // a hidden tab disconnects after this
+  graceMs: 15_000, // no connection for this long: away
+  goneMs: 5 * MINUTE, // away this long: /hote without a vote
+  hiddenTabMs: 30_000, // a hidden tab disconnects after this
 } as const;
 
 /** Sending limits per account (openspec: realtime-sync). */
@@ -33,15 +33,15 @@ export const LIMITS = {
   messages: { count: 10, perMs: 10_000 },
   reactions: { count: 20, perMs: 10_000 },
   uploads: { count: 30, perMs: MINUTE },
-  effects: { count: 6, perMs: 10_000 },   // /effet
-  joins: { count: 20, perMs: MINUTE },     // rooms entered (a key guessed)
-  gifs: { count: 40, perMs: MINUTE },      // GIF pages (the providers' quotas)   // the 22 trumps of the Tarot imported at once
-  codeAttempts: { count: 10, perMs: MINUTE },   // unknown codes, per IP
-  codeResume: { tries: 3, lockMs: 5 * MINUTE },   // « Reprendre un compte »: 3 unknown codes, then 5 min to wait (per IP)
-  codeResumeAlone: 3 * MINUTE,   // … without Redis: 3 min after each unknown code
-  maxUploadBytes: 200 * 1024 * 1024,   // not a limit on pictures (any size is compressed), a guard against non-images
-  chatPage: 50,                    // a join (or a scroll to the top) loads 50 messages
-  chatRefresh: 30,                 // a join with the device's messages: its last 30 refreshed (reactions, votes)
+  effects: { count: 6, perMs: 10_000 }, // /effet
+  joins: { count: 20, perMs: MINUTE }, // rooms entered (a key guessed)
+  gifs: { count: 40, perMs: MINUTE }, // GIF pages (the providers' quotas)   // the 22 trumps of the Tarot imported at once
+  codeAttempts: { count: 10, perMs: MINUTE }, // unknown codes, per IP
+  codeResume: { tries: 3, lockMs: 5 * MINUTE }, // « Reprendre un compte »: 3 unknown codes, then 5 min to wait (per IP)
+  codeResumeAlone: 3 * MINUTE, // … without Redis: 3 min after each unknown code
+  maxUploadBytes: 200 * 1024 * 1024, // not a limit on pictures (any size is compressed), a guard against non-images
+  chatPage: 50, // a join (or a scroll to the top) loads 50 messages
+  chatRefresh: 30, // a join with the device's messages: its last 30 refreshed (reactions, votes)
 } as const;
 
 /** Storage room (openspec: data-retention, Place disponible). */

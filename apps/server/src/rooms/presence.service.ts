@@ -16,19 +16,28 @@ export type Connection = Pick<Socket, 'id' | 'data' | 'join' | 'leave'>;
 
 @Injectable()
 export class Presence {
-  constructor(private readonly rooms: RoomRegistry, private readonly members: RoomMembers,
-    private readonly host: RoomHost, private readonly voice: RoomVoice, private readonly activities: Activities) {}
+  constructor(
+    private readonly rooms: RoomRegistry,
+    private readonly members: RoomMembers,
+    private readonly host: RoomHost,
+    private readonly voice: RoomVoice,
+    private readonly activities: Activities,
+  ) {}
 
   /** The socket's player is in the room (loaded): his row on his first join, the host of a new room. */
   async enter(socket: Connection, rt: RoomRt) {
-    const data = socket.data as SocketData, me = data.account.id;
+    const data = socket.data as SocketData,
+      me = data.account.id;
     const existing = await this.members.enroll(rt.room.id, data.account);
-    if (!rt.room.hostId) await this.host.set(rt, me);   // a new room: its first player hosts it
+    if (!rt.room.hostId) await this.host.set(rt, me); // a new room: its first player hosts it
 
     const m = rt.members.get(me) ?? { sockets: new Set(), awaySince: null, grace: null };
     rt.members.set(me, m);
     const wasHere = m.sockets.size > 0 || m.grace !== null;
-    if (m.grace) { clearTimeout(m.grace); m.grace = null; }
+    if (m.grace) {
+      clearTimeout(m.grace);
+      m.grace = null;
+    }
     m.sockets.add(socket.id);
     m.awaySince = null;
     data.roomId = rt.room.id;
@@ -44,7 +53,8 @@ export class Presence {
     data.roomId = null;
     if (!rt) return;
     void socket.leave(`room:${rt.room.id}`);
-    const me = data.account.id, m = rt.members.get(me);
+    const me = data.account.id,
+      m = rt.members.get(me);
     if (!m) return;
     m.sockets.delete(socket.id);
     if (m.sockets.size || m.grace) return;

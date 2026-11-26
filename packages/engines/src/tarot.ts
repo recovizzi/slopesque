@@ -12,7 +12,18 @@
 // score.ts (the count), play.ts (écart, legal cards, tricks), bots.ts (robots), view.ts (a seat's view).
 export type { Kind, TCard, Bid, TPlay, TResult, Tarot } from './tarot/cards.js';
 export {
-  BIDS, NEED, handfulSizes, HANDFUL_POINTS, HANDFUL_NAMES, isBout, halfPoints, points, suitLabel, cardName, deck, sortHand,
+  BIDS,
+  NEED,
+  handfulSizes,
+  HANDFUL_POINTS,
+  HANDFUL_NAMES,
+  isBout,
+  halfPoints,
+  points,
+  suitLabel,
+  cardName,
+  deck,
+  sortHand,
 } from './tarot/cards.js';
 export { deal, bidsFor, bid, handfulLevels, declareHandful, announceChelem, callable, call } from './tarot/deal.js';
 export { ecartSize, canDiscard, discard, legal, winner, play } from './tarot/play.js';

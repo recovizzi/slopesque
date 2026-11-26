@@ -17,21 +17,24 @@ export function discard(t: Tarot, cards: TCard[]) {
   if (t.phase !== 'dog' || cards.length !== ecartSize(t) || !cards.every(c => canDiscard(t, c))) return false;
   t.hands[t.taker!] = t.hands[t.taker!].filter(c => !cards.some(x => x.id === c.id));
   t.ecart = cards;
-  t.phase = 'play'; t.turn = t.seats[0];
+  t.phase = 'play';
+  t.turn = t.seats[0];
   return true;
 }
 
 /** The cards a player may play now (following, trumping, overtrumping; the Excuse always). */
 export function legal(t: Tarot, id: string): TCard[] {
   const hand = t.hands[id];
-  const lead = t.trick.find(p => p.card.kind !== 'excuse')?.card;   // the Excuse led: the next card sets the suit
+  const lead = t.trick.find(p => p.card.kind !== 'excuse')?.card; // the Excuse led: the next card sets the suit
   const first = Object.values(t.won).every(w => !w.length);
-  if (!t.trick.length && first && t.called) {   // at 5, the first lead: not in the called suit, except the called card
+  if (!t.trick.length && first && t.called) {
+    // at 5, the first lead: not in the called suit, except the called card
     const ok = hand.filter(c => c.kind !== 'suit' || c.s !== t.called!.s || c.id === t.called!.id);
     return ok.length ? ok : hand;
   }
   if (!lead) return hand;
-  const trumps = hand.filter(c => c.kind === 'trump'), ex = hand.filter(c => c.kind === 'excuse');
+  const trumps = hand.filter(c => c.kind === 'trump'),
+    ex = hand.filter(c => c.kind === 'excuse');
   const topTrump = Math.max(0, ...t.trick.filter(p => p.card.kind === 'trump').map(p => p.card.r));
   const over = trumps.filter(c => c.r > topTrump);
   if (lead.kind === 'trump') return trumps.length ? [...(over.length ? over : trumps), ...ex] : hand;
@@ -44,33 +47,48 @@ export function legal(t: Tarot, id: string): TCard[] {
 /** Who takes the trick: the highest trump, else the highest card of the suit led (never the Excuse). */
 export function winner(trick: TPlay[]) {
   const lead = trick.find(p => p.card.kind !== 'excuse')?.card;
-  if (!lead) return trick[0].by;   // only the Excuse so far (led): nobody beats it yet
+  if (!lead) return trick[0].by; // only the Excuse so far (led): nobody beats it yet
   const trumps = trick.filter(p => p.card.kind === 'trump');
   if (trumps.length) return trumps.reduce((a, b) => (b.card.r > a.card.r ? b : a)).by;
-  return trick.filter(p => p.card.kind === 'suit' && p.card.s === lead?.s).reduce((a, b) => (b.card.r > a.card.r ? b : a)).by;
+  return trick
+    .filter(p => p.card.kind === 'suit' && p.card.s === lead?.s)
+    .reduce((a, b) => (b.card.r > a.card.r ? b : a)).by;
 }
 
 export function play(t: Tarot, id: string, card: TCard) {
   if (t.phase !== 'play' || t.turn !== id || !legal(t, id).some(c => c.id === card.id)) return false;
   t.hands[id] = t.hands[id].filter(c => c.id !== card.id);
-  if (t.called?.id === card.id) t.revealed = true;   // the partner is known
+  if (t.called?.id === card.id) t.revealed = true; // the partner is known
   if (!t.started.includes(id)) t.started.push(id);
   if (!t.trick.length) t.lastTrick = [];
   t.trick.push({ by: id, card });
-  if (t.trick.length < t.seats.length) { t.turn = nextSeat(t, id); return true; }
-  const last = Object.values(t.hands).every(h => !h.length), side = sideOf(t);
+  if (t.trick.length < t.seats.length) {
+    t.turn = nextSeat(t, id);
+    return true;
+  }
+  const last = Object.values(t.hands).every(h => !h.length),
+    side = sideOf(t);
   // a chelem: the Excuse led to the last trick by a side that took all the others wins it
-  const excuseSlam = last && t.trick[0]!.card.kind === 'excuse' && t.winners.length > 0 && t.winners.every(x => side(x) === side(t.trick[0]!.by));
+  const excuseSlam =
+    last &&
+    t.trick[0]!.card.kind === 'excuse' &&
+    t.winners.length > 0 &&
+    t.winners.every(x => side(x) === side(t.trick[0]!.by));
   const w = excuseSlam ? t.trick[0]!.by : winner(t.trick);
-  for (const p of t.trick) {   // the Excuse stays with its owner's side (on the last trick: to the trick's winner)
+  for (const p of t.trick) {
+    // the Excuse stays with its owner's side (on the last trick: to the trick's winner)
     const to = p.card.kind === 'excuse' && !last ? p.by : w;
     t.won[to].push(p.card);
   }
   t.tricks[w].push(t.trick);
   t.winners.push(w);
   t.lastWinner = w;
-  t.lastTrick = t.trick; t.trick = [];
-  if (last) { count(t); return true; }
+  t.lastTrick = t.trick;
+  t.trick = [];
+  if (last) {
+    count(t);
+    return true;
+  }
   t.turn = w;
   return true;
 }

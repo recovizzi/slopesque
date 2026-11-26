@@ -5,7 +5,10 @@ import { WheelActivity } from './wheel.service.js';
 
 @WebSocketGateway()
 export class WheelGateway {
-  constructor(private readonly intents: IntentRunner, private readonly wheel: WheelActivity) {}
+  constructor(
+    private readonly intents: IntentRunner,
+    private readonly wheel: WheelActivity,
+  ) {}
 
   @SubscribeMessage('wheel:set')
   set(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {

@@ -1,10 +1,37 @@
 /* Tabs: a row of tabs (.tabs of .tab, in .tab-list: the tablist, which takes no room). */
-.tabs { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-3); border-bottom: 1px solid var(--border); }
-.tabs .icon-btn { margin-left: auto; }
-.tab-list { display: contents; }
-.tab { display: inline-flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5); border: 0;
-border-radius: var(--radius-md);
-  background: none; color: var(--muted); cursor: pointer; font-weight: 600; }
-.tab svg { width: 15px; height: 15px; }
-.tab:hover { color: var(--text); }
-.tab.on { background: var(--surface-2); color: var(--text); }
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.tabs .icon-btn {
+  margin-left: auto;
+}
+.tab-list {
+  display: contents;
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 600;
+}
+.tab svg {
+  width: 15px;
+  height: 15px;
+}
+.tab:hover {
+  color: var(--text);
+}
+.tab.on {
+  background: var(--surface-2);
+  color: var(--text);
+}

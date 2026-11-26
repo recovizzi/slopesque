@@ -7,8 +7,11 @@ import { TarotGame } from './tarot.service.js';
 
 @WebSocketGateway()
 export class TarotGateway {
-  constructor(private readonly intents: IntentRunner, private readonly tarot: TarotGame,
-    private readonly options: TarotOptions) {}
+  constructor(
+    private readonly intents: IntentRunner,
+    private readonly tarot: TarotGame,
+    private readonly options: TarotOptions,
+  ) {}
 
   @SubscribeMessage('tarot:bid')
   bid(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {

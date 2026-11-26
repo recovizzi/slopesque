@@ -3,55 +3,74 @@ import type { Suit } from '../tdc.js';
 
 export type Kind = 'suit' | 'trump' | 'excuse';
 /** A card: a suit card (r 1 … 14: 11 Valet, 12 Cavalier, 13 Dame, 14 Roi), a trump (r 1 … 21) or the Excuse (r 0). */
-export interface TCard { id: string; kind: Kind; r: number; s?: Suit }
+export interface TCard {
+  id: string;
+  kind: Kind;
+  r: number;
+  s?: Suit;
+}
 export type Bid = 'pass' | 'prise' | 'garde' | 'sans' | 'contre';
 export const BIDS: Record<Exclude<Bid, 'pass'>, { name: string; mult: number }> = {
-  prise: { name: 'Prise', mult: 1 }, garde: { name: 'Garde', mult: 2 }, sans: { name: 'Garde sans', mult: 4 }, contre: { name: 'Garde contre', mult: 6 },
+  prise: { name: 'Prise', mult: 1 },
+  garde: { name: 'Garde', mult: 2 },
+  sans: { name: 'Garde sans', mult: 4 },
+  contre: { name: 'Garde contre', mult: 6 },
 };
 export const ORDER: Bid[] = ['pass', 'prise', 'garde', 'sans', 'contre'];
-export const NEED = [56, 51, 41, 36];   // points to make, by the number of bouts
+export const NEED = [56, 51, 41, 36]; // points to make, by the number of bouts
 
-export interface TPlay { by: string; card: TCard }
+export interface TPlay {
+  by: string;
+  card: TCard;
+}
 export interface TResult {
-  taker: string; partner: string | null; bid: Exclude<Bid, 'pass'>; bouts: number; need: number; made: number; won: boolean; score: number; marks: Record<string, number>;
-  petit: 'taker' | 'defense' | null;     // the Petit au bout: the side that took it in the last trick
-  handfuls: number;                      // the poignées' points (for the side that won the deal: + for the taker)
-  chelem: number;                        // the chelem's points (+400, +200, −200…)
+  taker: string;
+  partner: string | null;
+  bid: Exclude<Bid, 'pass'>;
+  bouts: number;
+  need: number;
+  made: number;
+  won: boolean;
+  score: number;
+  marks: Record<string, number>;
+  petit: 'taker' | 'defense' | null; // the Petit au bout: the side that took it in the last trick
+  handfuls: number; // the poignées' points (for the side that won the deal: + for the taker)
+  chelem: number; // the chelem's points (+400, +200, −200…)
 }
 /** Poignées (FFT): the trumps to show for a simple, double, triple one (at 4, at 5) and their points. */
 export const handfulSizes = (players: number) => (players === 5 ? [8, 10, 13] : [10, 13, 15]);
 export const HANDFUL_POINTS = [20, 30, 40];
 export const HANDFUL_NAMES = ['simple poignée', 'double poignée', 'triple poignée'];
 export interface Tarot {
-  seats: string[];                       // 4 or 5 players; the dealer is the last, the first bids and leads
+  seats: string[]; // 4 or 5 players; the dealer is the last, the first bids and leads
   hands: Record<string, TCard[]>;
   chien: TCard[];
   phase: 'bid' | 'call' | 'dog' | 'play' | 'done';
-  called: TCard | null;                  // at 5: the card the taker called
-  partner: string | null;                // … who holds it (the taker himself, or null if it is in the chien)
-  revealed: boolean;                     // … the called card has been played: everyone knows the partner
+  called: TCard | null; // at 5: the card the taker called
+  partner: string | null; // … who holds it (the taker himself, or null if it is in the chien)
+  revealed: boolean; // … the called card has been played: everyone knows the partner
   bids: Record<string, Bid>;
   turn: string | null;
   taker: string | null;
   bid: Exclude<Bid, 'pass'> | null;
-  ecart: TCard[];                        // the taker's discards (or the chien, for Garde sans / contre)
+  ecart: TCard[]; // the taker's discards (or the chien, for Garde sans / contre)
   trick: TPlay[];
   lastTrick: TPlay[];
-  won: Record<string, TCard[]>;          // the cards of each player's tricks (the count)
-  tricks: Record<string, TPlay[][]>;     // each player's won tricks, as played (to look at them again)
-  lastWinner: string | null;             // who took the last trick
+  won: Record<string, TCard[]>; // the cards of each player's tricks (the count)
+  tricks: Record<string, TPlay[][]>; // each player's won tricks, as played (to look at them again)
+  lastWinner: string | null; // who took the last trick
   deal: number;
   startedAt: number;
   result: TResult | null;
-  note: string;                          // « Tout le monde a passé : nouvelle donne. »
-  shownChien: TCard[];                   // the chien as shown to everyone (Prise, Garde): what all the players saw
-  chelem: string | null;                 // the taker announced a chelem (he leads)
-  handfuls: Record<string, { level: 1 | 2 | 3; cards: TCard[] }>;   // the poignées shown, by seat
-  started: string[];                     // the seats that played their first card (a poignée is shown before it)
-  winners: string[];                     // who took each trick, in order
+  note: string; // « Tout le monde a passé : nouvelle donne. »
+  shownChien: TCard[]; // the chien as shown to everyone (Prise, Garde): what all the players saw
+  chelem: string | null; // the taker announced a chelem (he leads)
+  handfuls: Record<string, { level: 1 | 2 | 3; cards: TCard[] }>; // the poignées shown, by seat
+  started: string[]; // the seats that played their first card (a poignée is shown before it)
+  winners: string[]; // who took each trick, in order
 }
 
-export const SUITS: Suit[] = ['S', 'H', 'C', 'D'];   // in the hand: black, red, black, red
+export const SUITS: Suit[] = ['S', 'H', 'C', 'D']; // in the hand: black, red, black, red
 export const isBout = (c: TCard) => c.kind === 'excuse' || (c.kind === 'trump' && (c.r === 1 || c.r === 21));
 /** Card points (×2 to stay in integers: the deck makes 182 half-points = 91). */
 export function halfPoints(c: TCard) {
@@ -60,18 +79,28 @@ export function halfPoints(c: TCard) {
   return c.r === 14 ? 9 : c.r === 13 ? 7 : c.r === 12 ? 5 : c.r === 11 ? 3 : 1;
 }
 export const points = (cs: TCard[]) => cs.reduce((s, c) => s + halfPoints(c), 0) / 2;
-export const suitLabel = (r: number) => ({ 11: 'V', 12: 'C', 13: 'D', 14: 'R' } as Record<number, string>)[r] ?? String(r);
-export const cardName = (c: TCard) => (c.kind === 'excuse' ? 'l\'Excuse' : c.kind === 'trump' ? (c.r === 1 ? 'le Petit' : `le ${c.r} d'atout`)
-  : `${({ 11: 'Valet', 12: 'Cavalier', 13: 'Dame', 14: 'Roi' } as Record<number, string>)[c.r] ?? c.r} de ${({ S: 'pique', H: 'cœur', D: 'carreau', C: 'trèfle' })[c.s!]}`);
+export const suitLabel = (r: number) =>
+  (({ 11: 'V', 12: 'C', 13: 'D', 14: 'R' }) as Record<number, string>)[r] ?? String(r);
+export const cardName = (c: TCard) =>
+  c.kind === 'excuse'
+    ? "l'Excuse"
+    : c.kind === 'trump'
+      ? c.r === 1
+        ? 'le Petit'
+        : `le ${c.r} d'atout`
+      : `${({ 11: 'Valet', 12: 'Cavalier', 13: 'Dame', 14: 'Roi' } as Record<number, string>)[c.r] ?? c.r} de ${{ S: 'pique', H: 'cœur', D: 'carreau', C: 'trèfle' }[c.s!]}`;
 
 export function deck(): TCard[] {
-  const suits = SUITS.flatMap(s => Array.from({ length: 14 }, (_, i) => ({ id: `${s}${i + 1}`, kind: 'suit' as Kind, r: i + 1, s })));
+  const suits = SUITS.flatMap(s =>
+    Array.from({ length: 14 }, (_, i) => ({ id: `${s}${i + 1}`, kind: 'suit' as Kind, r: i + 1, s })),
+  );
   const trumps = Array.from({ length: 21 }, (_, i) => ({ id: `T${i + 1}`, kind: 'trump' as Kind, r: i + 1 }));
   return [...suits, ...trumps, { id: 'EX', kind: 'excuse', r: 0 }];
 }
 
 /** The hand's order: the suits (alternating colours), then the trumps, the Excuse last. */
 export function sortHand(cs: TCard[]) {
-  const key = (c: TCard) => (c.kind === 'suit' ? SUITS.indexOf(c.s!) * 100 + c.r : c.kind === 'trump' ? 1000 + c.r : 2000);
+  const key = (c: TCard) =>
+    c.kind === 'suit' ? SUITS.indexOf(c.s!) * 100 + c.r : c.kind === 'trump' ? 1000 + c.r : 2000;
   return cs.sort((a, b) => key(a) - key(b));
 }

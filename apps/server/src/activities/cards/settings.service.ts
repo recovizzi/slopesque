@@ -11,8 +11,11 @@ import { CardsTable } from './table.service.js';
 
 @Injectable()
 export class CardsSettings {
-  constructor(private readonly rooms: RoomRegistry, private readonly voice: RoomVoice,
-    private readonly table: CardsTable) {}
+  constructor(
+    private readonly rooms: RoomRegistry,
+    private readonly voice: RoomVoice,
+    private readonly table: CardsTable,
+  ) {}
 
   /** The robots' level at the card games. */
   async bots(rt: RoomRt, me: string, level: TarotAI.Level) {
@@ -41,10 +44,13 @@ export class CardsSettings {
     this.rooms.hostOnly(rt, me);
     rt.slots.cards.settings = { ...rt.slots.cards.settings, dealMode: mode };
     await this.rooms.saveRules(rt, 'cards', rt.slots.cards.settings);
-    await this.voice.say(rt, mode === 'classic'
-      ? 'Distribution à l\'ancienne : les plis ramassés, coupés, distribués par paquets (plus de mains déséquilibrées), '
-        + 'à partir de la donne suivante.'
-      : 'Distribution aléatoire : le paquet mélangé à chaque donne, à partir de la donne suivante.');
+    await this.voice.say(
+      rt,
+      mode === 'classic'
+        ? "Distribution à l'ancienne : les plis ramassés, coupés, distribués par paquets (plus de mains déséquilibrées), " +
+            'à partir de la donne suivante.'
+        : 'Distribution aléatoire : le paquet mélangé à chaque donne, à partir de la donne suivante.',
+    );
     await this.table.emit(rt);
   }
 }

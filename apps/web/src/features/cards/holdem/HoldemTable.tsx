@@ -43,7 +43,12 @@ export function HoldemTable({ g, me, host, who, late, seats, fresh, pay, act }: 
   const [pending, setPending] = useKeyed(`${g.hand}:${g.turn}:${g.street}`, NO_CHIPS);
   return (
     <div className={cls('cards-game holdem', g.turn === me && 'my-turn')}>
-      <TableHead title="Texas Hold'em" info={<Info g={g} me={me} name={name} />} start={g.startedAt} onRules={act.rules} />
+      <TableHead
+        title="Texas Hold'em"
+        info={<Info g={g} me={me} name={name} />}
+        start={g.startedAt}
+        onRules={act.rules}
+      />
       <div className={cls('cg-table hd-table', g.seats.length - (myself ? 1 : 0) >= 4 && 'is-many')}>
         <HoldemSeats g={g} me={me} who={who} crown={crown} late={late} pay={pay} fresh={fresh} onKick={act.kick} />
         <div className="cg-pile hd-middle" data-pile="">

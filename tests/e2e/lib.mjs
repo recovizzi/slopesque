@@ -14,37 +14,79 @@ export const OUT = path.join(ROOT, 'tests/e2e/shots');
 // ROBOT_DELAY_MS=60 (the card robots play fast enough for the test's waits)
 export const STACK = process.env.E2E_STACK === '1';
 // E2E_PORT: another port for the built server, to run several suites at once (worktrees)
-export const PORT = STACK ? 23180 : Number(process.env.E2E_PORT ?? 23198), SERVER = `http://localhost:${PORT}`;
-const compose = ['compose', '-f', path.resolve(import.meta.dirname, '../../infra/docker-compose.prod.yml'), '--env-file', path.resolve(import.meta.dirname, '../../infra/.env')];
-const env = { ...process.env, PORT: String(PORT), PUBLIC_URL: SERVER, LOG_LEVEL: 'warn', CODE_ATTEMPTS_PER_MINUTE: '1000', ROBOT_DELAY_MS: process.env.ROBOT_DELAY_MS ?? '60',
-  KLIPY_API_KEY: '', GIPHY_API_KEY: '', KLIPY_API_KEY_WITH_AD: '' };   // no GIF key: the test spends no credit
+export const PORT = STACK ? 23180 : Number(process.env.E2E_PORT ?? 23198),
+  SERVER = `http://localhost:${PORT}`;
+const compose = [
+  'compose',
+  '-f',
+  path.resolve(import.meta.dirname, '../../infra/docker-compose.prod.yml'),
+  '--env-file',
+  path.resolve(import.meta.dirname, '../../infra/.env'),
+];
+const env = {
+  ...process.env,
+  PORT: String(PORT),
+  PUBLIC_URL: SERVER,
+  LOG_LEVEL: 'warn',
+  CODE_ATTEMPTS_PER_MINUTE: '1000',
+  ROBOT_DELAY_MS: process.env.ROBOT_DELAY_MS ?? '60',
+  KLIPY_API_KEY: '',
+  GIPHY_API_KEY: '',
+  KLIPY_API_KEY_WITH_AD: '',
+}; // no GIF key: the test spends no credit
 const serverDir = path.join(ROOT, 'apps/server');
 
 let failed = 0;
-export const check = (ok, msg) => { console.log(`${ok ? '✓' : '✗'} ${msg}`); if (!ok) failed++; };
+export const check = (ok, msg) => {
+  console.log(`${ok ? '✓' : '✗'} ${msg}`);
+  if (!ok) failed++;
+};
 export const failures = () => failed;
-export const until = async (fn, ms = 5000) => { const end = Date.now() + ms; while (Date.now() < end) { try { if (await fn()) return true; } catch { /* not yet */ } await new Promise(r => setTimeout(r, 100)); } return false; };
+export const until = async (fn, ms = 5000) => {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    try {
+      if (await fn()) return true;
+    } catch {
+      /* not yet */
+    }
+    await new Promise(r => setTimeout(r, 100));
+  }
+  return false;
+};
 
 let server = null;
 process.on('exit', () => server?.kill());
 // a failing step: the server stopped for good (the port free) before leaving, so the next suite can start its own
-process.on('uncaughtException', async e => { console.error(e); await stopServer().catch(() => {}); process.exit(1); });
-/** Nothing listens on the port (the server it binds to: 0.0.0.0). */
-const portFree = () => new Promise(resolve => {
-  const probe = net.createServer().once('error', () => resolve(false));
-  probe.once('listening', () => probe.close(() => resolve(true))).listen(PORT, '0.0.0.0');
+process.on('uncaughtException', async e => {
+  console.error(e);
+  await stopServer().catch(() => {});
+  process.exit(1);
 });
+/** Nothing listens on the port (the server it binds to: 0.0.0.0). */
+const portFree = () =>
+  new Promise(resolve => {
+    const probe = net.createServer().once('error', () => resolve(false));
+    probe.once('listening', () => probe.close(() => resolve(true))).listen(PORT, '0.0.0.0');
+  });
 export async function startServer() {
   if (STACK) {
     execFileSync('docker', [...compose, 'start', 'server'], { stdio: 'ignore' });
-    if (!(await until(async () => (await fetch(`${SERVER}/api/health`)).ok, 60000))) throw new Error('the stack\'s server did not start');
+    if (!(await until(async () => (await fetch(`${SERVER}/api/health`)).ok, 60000)))
+      throw new Error("the stack's server did not start");
     return;
   }
   // a server still on the port (the previous suite's, still stopping) would answer the health check, then go away
   if (!(await until(portFree, 15000))) throw new Error(`port ${PORT} still taken: another server runs there`);
-  const s = server = spawn(process.execPath, ['dist/main.js'], { cwd: serverDir, env, stdio: ['ignore', 'inherit', 'inherit'] });
+  const s = (server = spawn(process.execPath, ['dist/main.js'], {
+    cwd: serverDir,
+    env,
+    stdio: ['ignore', 'inherit', 'inherit'],
+  }));
   let exit = null;
-  s.once('exit', code => { exit = code ?? 'signal'; });
+  s.once('exit', code => {
+    exit = code ?? 'signal';
+  });
   if (!(await until(async () => exit !== null || (await fetch(`${SERVER}/api/health`)).ok, 15000)) || exit !== null) {
     if (server === s) server = null;
     s.kill();
@@ -52,7 +94,10 @@ export async function startServer() {
   }
 }
 export async function stopServer() {
-  if (STACK) { execFileSync('docker', [...compose, 'stop', 'server'], { stdio: 'ignore' }); return; }
+  if (STACK) {
+    execFileSync('docker', [...compose, 'stop', 'server'], { stdio: 'ignore' });
+    return;
+  }
   if (!server) return;
   const s = server;
   server = null;
@@ -60,28 +105,40 @@ export async function stopServer() {
     const gone = new Promise(r => s.once('exit', r));
     s.kill();
     // a server that doesn't stop within 10 s is killed outright
-    if (!(await Promise.race([gone.then(() => true), new Promise(r => setTimeout(r, 10000, false))]))) { s.kill('SIGKILL'); await gone; }
+    if (!(await Promise.race([gone.then(() => true), new Promise(r => setTimeout(r, 10000, false))]))) {
+      s.kill('SIGKILL');
+      await gone;
+    }
   }
   if (!(await until(portFree, 5000))) throw new Error(`port ${PORT} still taken after the server stopped`);
 }
-export const admin = (...args) => (STACK ? execFileSync('docker', [...compose, 'exec', '-T', 'server', 'admin', ...args], { encoding: 'utf8' })
-  : execFileSync(process.execPath, ['dist/admin.js', ...args], { cwd: serverDir, env, encoding: 'utf8' }));
+export const admin = (...args) =>
+  STACK
+    ? execFileSync('docker', [...compose, 'exec', '-T', 'server', 'admin', ...args], { encoding: 'utf8' })
+    : execFileSync(process.execPath, ['dist/admin.js', ...args], { cwd: serverDir, env, encoding: 'utf8' });
 
 // Colour emoji in the screenshots: headless Chromium on Linux may have no emoji font. Noto Color Emoji, downloaded once
 // into tests/e2e/.cache/ (git-ignored), is given to the test browser only, through fontconfig.
 async function emojiFont() {
   if (process.platform !== 'linux') return undefined;
-  const dir = path.join(ROOT, 'tests/e2e/.cache/fonts'), file = path.join(dir, 'NotoColorEmoji.ttf');
+  const dir = path.join(ROOT, 'tests/e2e/.cache/fonts'),
+    file = path.join(dir, 'NotoColorEmoji.ttf');
   fs.mkdirSync(dir, { recursive: true });
   if (!fs.existsSync(file)) {
     try {
       const r = await fetch('https://raw.githubusercontent.com/googlefonts/noto-emoji/v2.047/fonts/NotoColorEmoji.ttf');
       if (!r.ok) throw new Error(String(r.status));
       fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
-    } catch (e) { console.warn(`emoji font not downloaded (${e.message})`); return undefined; }
+    } catch (e) {
+      console.warn(`emoji font not downloaded (${e.message})`);
+      return undefined;
+    }
   }
   const conf = path.join(dir, 'fonts.conf');
-  fs.writeFileSync(conf, `<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include><dir>${dir}</dir><cachedir>${path.join(dir, 'cache')}</cachedir></fontconfig>`);
+  fs.writeFileSync(
+    conf,
+    `<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include><dir>${dir}</dir><cachedir>${path.join(dir, 'cache')}</cachedir></fontconfig>`,
+  );
   return { ...process.env, FONTCONFIG_FILE: conf };
 }
 const fontEnv = await emojiFont();
@@ -97,28 +154,48 @@ export async function player(scheme = 'light', { presetServer = true, allSites =
   fs.cpSync(path.join(ROOT, 'apps/extension/dist/extension'), ext, { recursive: true });
   const mf = JSON.parse(fs.readFileSync(path.join(ext, 'manifest.json'), 'utf8'));
   // allSites: the permission to every site already given (the browser's prompt can't be clicked headless)
-  fs.writeFileSync(path.join(ext, 'manifest.json'), JSON.stringify({ ...mf, host_permissions: allSites ? ['<all_urls>'] : ['https://example.org/*', ...Object.values(WEB).map(o => `${o}/*`)] }));
+  fs.writeFileSync(
+    path.join(ext, 'manifest.json'),
+    JSON.stringify({
+      ...mf,
+      host_permissions: allSites ? ['<all_urls>'] : ['https://example.org/*', ...Object.values(WEB).map(o => `${o}/*`)],
+    }),
+  );
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'slp-profile-'));
   const ctx = await chromium.launchPersistentContext(profile, {
-    env: fontEnv, headless: false, colorScheme: scheme, viewport: { width: 1280, height: 760 }, locale: 'fr-FR',
+    env: fontEnv,
+    headless: false,
+    colorScheme: scheme,
+    viewport: { width: 1280, height: 760 },
+    locale: 'fr-FR',
     args: ['--headless=new', `--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
   });
   await ctx.route('https://example.org/**', r => r.fulfill({ contentType: 'text/html', body: PAGE }));
   // the integration's test sites (served here: the tests don't depend on a tunnel): Low Tide, another game, a site down
-  const game = (title, bg) => `<!doctype html><html><head><title>${title}</title><link rel="manifest" href="index.manifest.json"></head>
+  const game = (
+    title,
+    bg,
+  ) => `<!doctype html><html><head><title>${title}</title><link rel="manifest" href="index.manifest.json"></head>
     <body style="margin:0;height:100vh;display:grid;place-items:center;background:${bg};color:#fff;font:700 28px system-ui">${title} (page de test)</body></html>`;
-  for (const [origin, title, bg] of [[WEB.ok, 'Low Tide', '#2a6f97'], [WEB.other, 'Autre jeu', '#7a2e2e']]) {
-    await ctx.route(`${origin}/**`, r => (r.request().url().endsWith('manifest.json')
-      ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ name: title }) })
-      : r.fulfill({ contentType: 'text/html', body: game(title, bg) })));
+  for (const [origin, title, bg] of [
+    [WEB.ok, 'Low Tide', '#2a6f97'],
+    [WEB.other, 'Autre jeu', '#7a2e2e'],
+  ]) {
+    await ctx.route(`${origin}/**`, r =>
+      r.request().url().endsWith('manifest.json')
+        ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ name: title }) })
+        : r.fulfill({ contentType: 'text/html', body: game(title, bg) }),
+    );
   }
   await ctx.route(`${WEB.down}/**`, r => r.abort());
-  const sw = ctx.serviceWorkers()[0] ?? await ctx.waitForEvent('serviceworker');
-  for (let k = 0; k < 40 && !(await sw.evaluate(() => !!globalThis.chrome?.storage?.local)); k++) await new Promise(r => setTimeout(r, 100));
+  const sw = ctx.serviceWorkers()[0] ?? (await ctx.waitForEvent('serviceworker'));
+  for (let k = 0; k < 40 && !(await sw.evaluate(() => !!globalThis.chrome?.storage?.local)); k++)
+    await new Promise(r => setTimeout(r, 100));
   // the server of this test, before the app reads its settings
   if (presetServer) await sw.evaluate(s => chrome.storage.local.set({ 'slp-device': { server: s } }), SERVER);
   return {
-    ctx, sw,
+    ctx,
+    sw,
     async open(size = { w: 780, h: 620 }) {
       await sw.evaluate(s => chrome.storage.local.set({ panelSize: s }), size);
       const page = await ctx.newPage();
@@ -128,25 +205,40 @@ export async function player(scheme = 'light', { presetServer = true, allSites =
         await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['panel.js'] });
       });
       let frame = null;
-      for (let k = 0; k < 40 && !frame; k++) { await page.waitForTimeout(250); frame = page.frames().find(f => f.url().includes('app/index.html?embed')); }
+      for (let k = 0; k < 40 && !frame; k++) {
+        await page.waitForTimeout(250);
+        frame = page.frames().find(f => f.url().includes('app/index.html?embed'));
+      }
       if (!frame) throw new Error('the panel did not open');
       await frame.waitForSelector('#app header');
-      await page.waitForTimeout(800);   // headless Chromium drops clicks sent to a just-created extension frame
+      await page.waitForTimeout(800); // headless Chromium drops clicks sent to a just-created extension frame
       return { page, frame };
     },
-    async close() { await ctx.close(); fs.rmSync(profile, { recursive: true, force: true }); fs.rmSync(ext, { recursive: true, force: true }); },
+    async close() {
+      await ctx.close();
+      fs.rmSync(profile, { recursive: true, force: true });
+      fs.rmSync(ext, { recursive: true, force: true });
+    },
   };
 }
 
-export function prepareShots() { fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true }); }
+export function prepareShots() {
+  fs.rmSync(OUT, { recursive: true, force: true });
+  fs.mkdirSync(OUT, { recursive: true });
+}
 // E2E_DOM=<dir>: each shot also saves the panel's DOM (and its viewport, its colour scheme) there — to compare the
 // computed styles of real screens before / after a change of the CSS, or the DOM of a view converted to React
 export async function shot(page, name) {
-  const dir = process.env.E2E_DOM, frame = dir && page.frames().find(f => f.url().includes('app/index.html'));
+  const dir = process.env.E2E_DOM,
+    frame = dir && page.frames().find(f => f.url().includes('app/index.html'));
   if (frame) {
     fs.mkdirSync(dir, { recursive: true });
-    const dom = await frame.evaluate(() => ({ html: `<!doctype html>${document.documentElement.outerHTML}`, w: innerWidth, h: innerHeight,
-      dark: matchMedia('(prefers-color-scheme: dark)').matches }));
+    const dom = await frame.evaluate(() => ({
+      html: `<!doctype html>${document.documentElement.outerHTML}`,
+      w: innerWidth,
+      h: innerHeight,
+      dark: matchMedia('(prefers-color-scheme: dark)').matches,
+    }));
     fs.writeFileSync(path.join(dir, `${name}.json`), JSON.stringify(dom));
   }
   return page.screenshot({ path: path.join(OUT, `${name}.png`) });

@@ -9,16 +9,23 @@ import { UserError } from '../errors.js';
 
 export type Room = typeof rooms.$inferSelect;
 export const ADMIN_CHANNEL = 'slopesque_admin';
-export type AdminNotice = { type: 'room-deleted'; key: string } | { type: 'code-reset'; accountId: string } | { type: 'room-changed'; key: string }
-  | { type: 'message-removed'; roomId: string; id: number } | { type: 'members-changed'; roomId: string };
+export type AdminNotice =
+  | { type: 'room-deleted'; key: string }
+  | { type: 'code-reset'; accountId: string }
+  | { type: 'room-changed'; key: string }
+  | { type: 'message-removed'; roomId: string; id: number }
+  | { type: 'members-changed'; roomId: string };
 
 @Injectable()
 export class RoomsService {
-  constructor(@Inject(DB) private readonly db: Db, @Inject(SQL) private readonly sql: postgres.Sql) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    @Inject(SQL) private readonly sql: postgres.Sql,
+  ) {}
 
   async byKey(key: string): Promise<Room | null> {
     const k = normalizeKey(key);
-    return k ? (await this.db.query.rooms.findFirst({ where: eq(rooms.key, k) })) ?? null : null;
+    return k ? ((await this.db.query.rooms.findFirst({ where: eq(rooms.key, k) })) ?? null) : null;
   }
 
   async create(key: string | undefined, name = '') {
@@ -30,7 +37,13 @@ export class RoomsService {
   }
 
   async list(search?: string) {
-    return this.db.execute<{ key: string; name: string; players: number; last_activity_at: string; created_at: string }>(sql`
+    return this.db.execute<{
+      key: string;
+      name: string;
+      players: number;
+      last_activity_at: string;
+      created_at: string;
+    }>(sql`
       select r.key, r.name, r.created_at, r.last_activity_at, (select count(*)::int from room_members m where m.room_id = r.id) as players
       from rooms r where ${search ?? null}::text is null or r.key ilike '%' || ${search ?? null} || '%' or r.name ilike '%' || ${search ?? null} || '%'
       order by r.last_activity_at desc`);
@@ -45,10 +58,16 @@ export class RoomsService {
     return room;
   }
 
-  async touch(id: string) { await this.db.update(rooms).set({ lastActivityAt: new Date() }).where(eq(rooms.id, id)); }
+  async touch(id: string) {
+    await this.db.update(rooms).set({ lastActivityAt: new Date() }).where(eq(rooms.id, id));
+  }
 
   /** Tells the running server what the console just did (LISTEN/NOTIFY). */
-  async notify(n: AdminNotice) { await this.sql.notify(ADMIN_CHANNEL, JSON.stringify(n)); }
+  async notify(n: AdminNotice) {
+    await this.sql.notify(ADMIN_CHANNEL, JSON.stringify(n));
+  }
 
-  recent() { return this.db.select().from(rooms).orderBy(desc(rooms.lastActivityAt)).limit(1); }
+  recent() {
+    return this.db.select().from(rooms).orderBy(desc(rooms.lastActivityAt)).limit(1);
+  }
 }

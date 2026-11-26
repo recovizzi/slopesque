@@ -1,14 +1,58 @@
 /* The page: box sizing, the panel's frame, form controls inherit the font, the plain elements (form, hr, .row). */
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
-body { background: var(--bg); color: var(--text); overflow: hidden; }
-body.popup { width: 780px; height: 600px; }
-#app { height: 100%; display: grid; grid-template-rows: auto 1fr auto; }
-button, input, select { font: inherit; color: inherit; }
-svg { flex: none; }
-.spacer { flex: 1; }
-.row { display: flex; gap: var(--space-4); }
-form { display: flex; flex-direction: column; gap: var(--space-6); }
-hr { border: 0; border-top: 1px solid var(--border); margin: var(--space-2) 0; width: 100%; }
-hr.sep { border-top-width: 2px; margin: var(--space-3) 0; }
-.section { margin: 0; font-size: var(--text-md); }
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+body.popup {
+  width: 780px;
+  height: 600px;
+}
+#app {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+svg {
+  flex: none;
+}
+.spacer {
+  flex: 1;
+}
+.row {
+  display: flex;
+  gap: var(--space-4);
+}
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: var(--space-2) 0;
+  width: 100%;
+}
+hr.sep {
+  border-top-width: 2px;
+  margin: var(--space-3) 0;
+}
+.section {
+  margin: 0;
+  font-size: var(--text-md);
+}

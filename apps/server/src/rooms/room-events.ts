@@ -11,7 +11,9 @@ export class RoomEvents {
   constructor(private readonly sockets: SocketServer) {}
 
   /** The room's Socket.IO channel. */
-  to(rt: RoomRt) { return this.sockets.io.to(`room:${rt.room.id}`); }
+  to(rt: RoomRt) {
+    return this.sockets.io.to(`room:${rt.room.id}`);
+  }
 
   emit(rt: RoomRt, e: RoomEvent) {
     rt.seq++;

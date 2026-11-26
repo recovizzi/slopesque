@@ -17,7 +17,8 @@ const params = new URLSearchParams(location.search);
 const inExtension = /^(chrome|moz)-extension:$/.test(location.protocol);
 
 if (inExtension && !params.has('embed')) document.body.classList.add('popup');
-if (import.meta.env.DEV && params.has('kit')) {   // dev only: left out of the build
+if (import.meta.env.DEV && params.has('kit')) {
+  // dev only: left out of the build
   (await import('./design/kit/Kit')).mountKit(root, params.get('kit') ?? '');
 } else if (inExtension || import.meta.env.DEV || params.has('preview')) {
   useStore.getState().set({ device: await loadDevice() });
@@ -26,15 +27,30 @@ if (import.meta.env.DEV && params.has('kit')) {   // dev only: left out of the b
   let hidden = 0;
   document.addEventListener('visibilitychange', () => {
     clearTimeout(hidden);
-    if (document.hidden) hidden = window.setTimeout(() => { disconnect(); useStore.getState().set({ conn: 'idle' }); }, PRESENCE.hiddenTabMs);
-    else if (useStore.getState().conn === 'idle' && useStore.getState().device.code && !useStore.getState().fatal) connect();
+    if (document.hidden)
+      hidden = window.setTimeout(() => {
+        disconnect();
+        useStore.getState().set({ conn: 'idle' });
+      }, PRESENCE.hiddenTabMs);
+    else if (useStore.getState().conn === 'idle' && useStore.getState().device.code && !useStore.getState().fatal)
+      connect();
   });
-  wireTip();   // the names behind a count, on hover (reactions, answers)
-  createRoot(root).render(<StrictMode><App /></StrictMode>);
+  wireTip(); // the names behind a count, on hover (reactions, answers)
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
 } else {
   document.body.classList.add('install');
-  createRoot(root).render(<main className="install-card">
-    <h1>Slopesque</h1><p>Ce jeu se joue depuis l'extension de navigateur.</p>
-    <LinkButton size="big" href={RELEASES} external>Installer l'extension</LinkButton>
-    <Note>Chrome, Edge, Brave et Firefox. Une fois installée, clique sur son icône dans la barre d'outils.</Note></main>);
+  createRoot(root).render(
+    <main className="install-card">
+      <h1>Slopesque</h1>
+      <p>Ce jeu se joue depuis l'extension de navigateur.</p>
+      <LinkButton size="big" href={RELEASES} external>
+        Installer l'extension
+      </LinkButton>
+      <Note>Chrome, Edge, Brave et Firefox. Une fois installée, clique sur son icône dans la barre d'outils.</Note>
+    </main>,
+  );
 }

@@ -37,7 +37,15 @@ export function ChipPile({ v, n, max = 8 }: { v: number; n: number; max?: number
 }
 
 /** An amount in chips, piles side by side (a bet, the pot; `chips`: as they were clicked). Nothing for 0. */
-export function Chips({ amount, className, chips }: { amount: number; className?: string; chips?: [number, number][] }) {
+export function Chips({
+  amount,
+  className,
+  chips,
+}: {
+  amount: number;
+  className?: string;
+  chips?: [number, number][];
+}) {
   if (amount <= 0) return null;
   return (
     <span className={cls('hd-chips', className)}>
@@ -59,7 +67,11 @@ export const PileIcon = () => (
     {BANDS.map(b => (
       <g key={b.y} className={`chip-${b.tone}`}>
         <rect className="band-body" x="1.5" y={b.y} width="13" height="3.3" rx="1.6" strokeWidth=".6" />
-        <path className="band-marks" d={`M5 ${b.y + 0.5}v2.3M8 ${b.y + 0.5}v2.3M11 ${b.y + 0.5}v2.3`} strokeWidth=".9" />
+        <path
+          className="band-marks"
+          d={`M5 ${b.y + 0.5}v2.3M8 ${b.y + 0.5}v2.3M11 ${b.y + 0.5}v2.3`}
+          strokeWidth=".9"
+        />
       </g>
     ))}
   </svg>
@@ -75,9 +87,7 @@ export const Crown = () => (
 /** A card of the Hold'em (52 cards, the Ace high). */
 export const HoldemCard = memo(
   function HoldemCard({ card, className }: { card: H.HCard; className?: string }) {
-    return (
-      <PlayingCard value={H.rankLabel(card.r)} suit={card.s} label={H.cardName(card)} className={className} />
-    );
+    return <PlayingCard value={H.rankLabel(card.r)} suit={card.s} label={H.cardName(card)} className={className} />;
   },
   (a, b) => a.card.id === b.card.id && a.className === b.className,
 );

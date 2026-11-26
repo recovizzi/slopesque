@@ -3,12 +3,14 @@
 // may keep (it may only go down).
 
 /** innerHTML / insertAdjacentHTML / dangerouslySetInnerHTML: HTML built as text. */
-export const HTML = {
-};
+export const HTML = {};
 
 /** Colour literals in .ts/.tsx: [how many the file may keep, why]. Canvas colours live in fx/palette.ts. */
 export const COLOURS_TS = {
-  'fx/palette.ts': [Infinity, 'the effects draw on a canvas, which cannot read a CSS custom property: their colours are named here'],
+  'fx/palette.ts': [
+    Infinity,
+    'the effects draw on a canvas, which cannot read a CSS custom property: their colours are named here',
+  ],
   'design/kit/KitDisplay.tsx': [1, 'dev-only ?kit page: the SVG data-URL picture cannot read a CSS custom property'],
 };
 
@@ -18,5 +20,4 @@ export const CSS_IMPORTS = {
 };
 
 /** <button>, <input>, <select>, <textarea> or a library class (`btn`…) written by hand outside design/: [count, why]. */
-export const CONTROLS = {
-};
+export const CONTROLS = {};

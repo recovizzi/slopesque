@@ -14,8 +14,13 @@ import { Votes } from './votes.service.js';
 
 @Injectable()
 export class RoomHost implements OnModuleInit {
-  constructor(@Inject(DB) private readonly db: Db, private readonly events: RoomEvents,
-    private readonly members: RoomMembers, private readonly voice: RoomVoice, private readonly votes: Votes) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    private readonly events: RoomEvents,
+    private readonly members: RoomMembers,
+    private readonly voice: RoomVoice,
+    private readonly votes: Votes,
+  ) {}
 
   onModuleInit() {
     this.votes.on('host', async (rt, v) => {
@@ -32,9 +37,9 @@ export class RoomHost implements OnModuleInit {
   }
 
   async give(rt: RoomRt, me: string, to: string) {
-    if (rt.room.hostId !== me) throw new UserError('Seul l\'hôte peut donner son rôle.');
+    if (rt.room.hostId !== me) throw new UserError("Seul l'hôte peut donner son rôle.");
     const [target] = await this.members.list(rt, to);
-    if (!target) throw new UserError('Ce joueur n\'est pas dans le salon.');
+    if (!target) throw new UserError("Ce joueur n'est pas dans le salon.");
     await this.set(rt, to);
     await this.voice.say(rt, `${target.name} devient l'hôte.`, true);
   }
@@ -46,12 +51,16 @@ export class RoomHost implements OnModuleInit {
     if (!host || host.presence === 'gone') {
       await this.set(rt, me.id);
       const mins = host?.awaySince ? Math.floor((Date.now() - host.awaySince) / 60_000) : 0;
-      const why = host ? `${host.name} n'était plus là depuis ${mins} min` : 'l\'hôte avait quitté le salon';
+      const why = host ? `${host.name} n'était plus là depuis ${mins} min` : "l'hôte avait quitté le salon";
       await this.voice.say(rt, `${me.name} devient l'hôte : ${why}.`, true);
       return 'taken';
     }
-    await this.votes.launch(rt, { kind: 'host', by: me.id, target: me.id,
-      label: `demande à devenir l'hôte, à la place de ${host.name}` });
+    await this.votes.launch(rt, {
+      kind: 'host',
+      by: me.id,
+      target: me.id,
+      label: `demande à devenir l'hôte, à la place de ${host.name}`,
+    });
     return 'vote';
   }
 }

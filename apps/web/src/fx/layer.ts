@@ -5,7 +5,12 @@
 import { hueColor } from '@slopesque/engines';
 import { Sky } from './sky';
 
-export interface Who { id: string; name: string; hue: number; photo: string | null }
+export interface Who {
+  id: string;
+  name: string;
+  hue: number;
+  photo: string | null;
+}
 /** Where a player's photo is on the page now (his place at a card table), or null. */
 export type FindAvatar = (user: string) => HTMLElement | null;
 
@@ -63,11 +68,20 @@ export class FxLayer {
     const stage = document.querySelector<HTMLElement>('.stage');
     if (!stage) return;
     const r = stage.getBoundingClientRect();
-    Object.assign(this.el.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    Object.assign(this.el.style, {
+      left: `${r.left}px`,
+      top: `${r.top}px`,
+      width: `${r.width}px`,
+      height: `${r.height}px`,
+    });
     this.sky_?.resize(r.width, r.height);
   }
-  get width() { return this.el.clientWidth; }
-  get height() { return this.el.clientHeight; }
+  get width() {
+    return this.el.clientWidth;
+  }
+  get height() {
+    return this.el.clientHeight;
+  }
 
   /** The dark background: on while at least one effect wants it. */
   dim(on: boolean) {
@@ -76,7 +90,10 @@ export class FxLayer {
   }
 
   sky() {
-    if (!this.sky_) { this.sky_ = new Sky(this.el); this.sync(); }
+    if (!this.sky_) {
+      this.sky_ = new Sky(this.el);
+      this.sync();
+    }
     return this.sky_;
   }
 
@@ -85,41 +102,65 @@ export class FxLayer {
   spot(w: Who) {
     this.sync();
     const real = this.findAvatar(w.id);
-    const seat = !!real, size = seat ? real!.getBoundingClientRect().width : Math.round(Math.max(76, Math.min(150, Math.min(this.width, this.height) * 0.3)));
+    const seat = !!real,
+      size = seat
+        ? real!.getBoundingClientRect().width
+        : Math.round(Math.max(76, Math.min(150, Math.min(this.width, this.height) * 0.3)));
     const el = make(`fx-spot ${seat ? 'on-seat' : 'in-middle'}`, '', this.el);
     el.style.setProperty('--s', `${size}px`);
-    const box = make('fx-box', '', el);         // what shakes (the effect and the photo), inside what follows
+    const box = make('fx-box', '', el); // what shakes (the effect and the photo), inside what follows
     const face = make('fx-face', '', box);
     const avatar = make('fx-avatar', avatarFace(w), face);
     avatar.style.setProperty('--c', colorOf(w.hue));
     // his place is looked for again on every frame: the table may be drawn again meanwhile (a new element)
-    let x = this.width / 2, y = this.height / 2, now: HTMLElement | null = real;
+    let x = this.width / 2,
+      y = this.height / 2,
+      now: HTMLElement | null = real;
     const seatId = real?.closest('[data-seat]')?.getAttribute('data-seat');
-    const hide = seatId ? document.createElement('style') : null;   // his place hidden, even drawn again: the copy takes the blows
-    if (hide) { hide.textContent = `.cg-seat[data-seat="${CSS.escape(seatId!)}"] .avatar { visibility: hidden; }`; document.head.append(hide); }
+    const hide = seatId ? document.createElement('style') : null; // his place hidden, even drawn again: the copy takes the blows
+    if (hide) {
+      hide.textContent = `.cg-seat[data-seat="${CSS.escape(seatId!)}"] .avatar { visibility: hidden; }`;
+      document.head.append(hide);
+    }
     const place = () => {
       if (seat) {
         now = this.findAvatar(w.id) ?? (now?.isConnected ? now : null);
         if (now) {
-          const r = now.getBoundingClientRect(), l = this.el.getBoundingClientRect();
-          x = r.left - l.left + r.width / 2; y = r.top - l.top + r.height / 2;
+          const r = now.getBoundingClientRect(),
+            l = this.el.getBoundingClientRect();
+          x = r.left - l.left + r.width / 2;
+          y = r.top - l.top + r.height / 2;
         }
       }
       el.style.transform = `translate(${x}px, ${y}px)`;
     };
     place();
     let alive = true;
-    const loop = () => { if (!alive) return; this.sync(); place(); requestAnimationFrame(loop); };   // the window moves: it follows
+    const loop = () => {
+      if (!alive) return;
+      this.sync();
+      place();
+      requestAnimationFrame(loop);
+    }; // the window moves: it follows
     requestAnimationFrame(loop);
     return {
-      el, box, face, avatar, size, seat,
+      el,
+      box,
+      face,
+      avatar,
+      size,
+      seat,
       done: () => {
         alive = false;
         el.remove();
         hide?.remove();
-        const back = seat ? this.findAvatar(w.id) ?? now : null;
+        const back = seat ? (this.findAvatar(w.id) ?? now) : null;
         if (back) {
-          if (!reduced()) back.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.18)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
+          if (!reduced())
+            back.animate(
+              [{ transform: 'scale(0)' }, { transform: 'scale(1.18)', offset: 0.7 }, { transform: 'scale(1)' }],
+              { duration: 320, easing: 'ease-out' },
+            );
         }
       },
     };

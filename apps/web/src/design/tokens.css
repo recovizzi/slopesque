@@ -15,75 +15,113 @@
   --accent-text: #ffffff;
   --danger: #d93d42;
   --disk-fill: #fbfaf7;
-  --shadow: 0 8px 30px rgb(0 0 0 / .14);   /* a window, a drawer, a floating panel */
+  --shadow: 0 8px 30px rgb(0 0 0 / 0.14); /* a window, a drawer, a floating panel */
 
   /* colours that don't change with the theme */
-  --on-color: #fff;     /* text and icons on a coloured background (a player's colour, a filled button) */
-  --paper: #fff;        /* a white surface in both themes (a framed page, a trump, a badge on the felt) */
-  --ink: #1c1b19;       /* dark text on such a surface (a card's values, the wheel's labels) */
-  --ok: #1f9d55;        /* yes, given, strong */
-  --ok-text: #2c8a4b;   /* a success said in a line */
-  --warn: #d88a00;      /* medium (a code's strength) */
-  --wait: #b07400;      /* waiting, pending */
+  --on-color: #fff; /* text and icons on a coloured background (a player's colour, a filled button) */
+  --paper: #fff; /* a white surface in both themes (a framed page, a trump, a badge on the felt) */
+  --ink: #1c1b19; /* dark text on such a surface (a card's values, the wheel's labels) */
+  --ok: #1f9d55; /* yes, given, strong */
+  --ok-text: #2c8a4b; /* a success said in a line */
+  --warn: #d88a00; /* medium (a code's strength) */
+  --wait: #b07400; /* waiting, pending */
   --wait-tint: #e0a020; /* … its background, mixed */
-  --crown: #c99a06;     /* the host's crown */
-  --star: #ffc93c;      /* a favourite */
+  --crown: #c99a06; /* the host's crown */
+  --star: #ffc93c; /* a favourite */
   /* black at an opacity: shadows, scrims over a picture, backdrops */
-  --shade-08: rgb(0 0 0 / .08); --shade-15: rgb(0 0 0 / .15); --shade-16: rgb(0 0 0 / .16); --shade-20: rgb(0 0 0 / .2);
-  --shade-25: rgb(0 0 0 / .25); --shade-28: rgb(0 0 0 / .28); --shade-30: rgb(0 0 0 / .3); --shade-32: rgb(0 0 0 / .32);
-  --shade-35: rgb(0 0 0 / .35); --shade-40: rgb(0 0 0 / .4); --shade-45: rgb(0 0 0 / .45); --shade-50: rgb(0 0 0 / .5);
-  --shade-55: rgb(0 0 0 / .55); --shade-72: rgb(0 0 0 / .72); --shade-85: rgb(0 0 0 / .85);
-  --backdrop: var(--shade-35);       /* behind a window */
-  --backdrop-soft: var(--shade-20);  /* behind the right drawer */
+  --shade-08: rgb(0 0 0 / 0.08);
+  --shade-15: rgb(0 0 0 / 0.15);
+  --shade-16: rgb(0 0 0 / 0.16);
+  --shade-20: rgb(0 0 0 / 0.2);
+  --shade-25: rgb(0 0 0 / 0.25);
+  --shade-28: rgb(0 0 0 / 0.28);
+  --shade-30: rgb(0 0 0 / 0.3);
+  --shade-32: rgb(0 0 0 / 0.32);
+  --shade-35: rgb(0 0 0 / 0.35);
+  --shade-40: rgb(0 0 0 / 0.4);
+  --shade-45: rgb(0 0 0 / 0.45);
+  --shade-50: rgb(0 0 0 / 0.5);
+  --shade-55: rgb(0 0 0 / 0.55);
+  --shade-72: rgb(0 0 0 / 0.72);
+  --shade-85: rgb(0 0 0 / 0.85);
+  --backdrop: var(--shade-35); /* behind a window */
+  --backdrop-soft: var(--shade-20); /* behind the right drawer */
 
   /* shadows (and --shadow above) */
   --shadow-sm: 0 1px 2px var(--shade-15);
-  --shadow-pop: 0 3px 12px var(--shade-16);                                 /* a small floating bar */
-  --shadow-thumb: 0 0 0 1px var(--border), 0 1px 4px var(--shade-35);       /* a slider's thumb */
+  --shadow-pop: 0 3px 12px var(--shade-16); /* a small floating bar */
+  --shadow-thumb: 0 0 0 1px var(--border), 0 1px 4px var(--shade-35); /* a slider's thumb */
   --ring-focus: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
 
   /* radii */
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 8px;     /* buttons, fields, rows */
-  --radius-lg: 10px;    /* panels, lists */
+  --radius-md: 8px; /* buttons, fields, rows */
+  --radius-lg: 10px; /* panels, lists */
   --radius: 12px;
-  --radius-xl: 14px;    /* windows */
-  --radius-2xl: 16px;   /* page cards, the card table */
+  --radius-xl: 14px; /* windows */
+  --radius-2xl: 16px; /* page cards, the card table */
   --radius-pill: 99px;
 
   /* spacings: --space-N = N × 2 px */
-  --space-1: 2px; --space-2: 4px; --space-3: 6px; --space-4: 8px; --space-5: 10px; --space-6: 12px; --space-7: 14px;
-  --space-8: 16px; --space-9: 18px; --space-11: 22px; --space-12: 24px; --space-14: 28px; --space-16: 32px;
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 10px;
+  --space-6: 12px;
+  --space-7: 14px;
+  --space-8: 16px;
+  --space-9: 18px;
+  --space-11: 22px;
+  --space-12: 24px;
+  --space-14: 28px;
+  --space-16: 32px;
 
   /* text */
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, monospace;
   --text-2xs: 10px;
   --text-xs: 11px;
-  --text-sm: 12px;      /* help lines, labels */
+  --text-sm: 12px; /* help lines, labels */
   --text-md: 13px;
-  --text-base: 14px;    /* the body */
+  --text-base: 14px; /* the body */
   --text-lg: 15px;
-  --text-xl: 17px;      /* a window's title */
-  --text-2xl: 22px;     /* a page's title */
+  --text-xl: 17px; /* a window's title */
+  --text-2xl: 22px; /* a page's title */
 
   /* durations */
-  --duration-fast: .1s;
-  --duration: .2s;      /* drawers, backdrops */
-  --duration-slow: .3s;
+  --duration-fast: 0.1s;
+  --duration: 0.2s; /* drawers, backdrops */
+  --duration-slow: 0.3s;
 
   font: var(--text-base)/1.45 var(--font);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: #141518; --surface: #1c1d21; --surface-2: #26272c; --text: #ececee; --muted: #9a9aa3; --border: #33343a;
-    --accent: #8b8bf0; --accent-text: #111; --disk-fill: #1a1b1f; --shadow: 0 8px 30px rgb(0 0 0 / .5);
+    --bg: #141518;
+    --surface: #1c1d21;
+    --surface-2: #26272c;
+    --text: #ececee;
+    --muted: #9a9aa3;
+    --border: #33343a;
+    --accent: #8b8bf0;
+    --accent-text: #111;
+    --disk-fill: #1a1b1f;
+    --shadow: 0 8px 30px rgb(0 0 0 / 0.5);
   }
 }
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #141518; --surface: #1c1d21; --surface-2: #26272c; --text: #ececee; --muted: #9a9aa3; --border: #33343a;
-  --accent: #8b8bf0; --accent-text: #111; --disk-fill: #1a1b1f; --shadow: 0 8px 30px rgb(0 0 0 / .5);
+  --bg: #141518;
+  --surface: #1c1d21;
+  --surface-2: #26272c;
+  --text: #ececee;
+  --muted: #9a9aa3;
+  --border: #33343a;
+  --accent: #8b8bf0;
+  --accent-text: #111;
+  --disk-fill: #1a1b1f;
+  --shadow: 0 8px 30px rgb(0 0 0 / 0.5);
 }

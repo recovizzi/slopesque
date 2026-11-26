@@ -1,34 +1,170 @@
 /* Card faces and backs, tricks, announcements and the card flip. */
 /* a card (PlayingCard): a light face in both themes, like a real card; red or black values, emoji suits */
-.cbg { fill: var(--cg-paper); stroke: var(--cg-edge); stroke-width: 1.2; }
-.cv { font: 800 15px system-ui, sans-serif; }
-.card-svg.red .cv { fill: var(--cg-red); }
-.card-svg.black .cv { fill: var(--ink); }
-.cs { font-size: 12px; }
-.cc { font-size: 24px; dominant-baseline: middle; }
-.cbk { fill: var(--cg-back); stroke: var(--paper); stroke-width: 1.5; }
-.cbk-in { fill: none; stroke: var(--cg-back-line); stroke-width: 1.5; }
-.cbk-l { stroke: var(--cg-back-line-2); stroke-width: 1.2; fill: none; }
-.pcard.in-hand.is-off { filter: grayscale(.75) brightness(.8); cursor: default; }
-.pcard.in-hand.is-off:hover { --lift: -6px; }
-.pcard.in-hand.is-new .card-svg { filter: drop-shadow(0 0 5px var(--cg-gold)) drop-shadow(0 2px 3px var(--shade-35)); }
-.tarot-trick { display: flex; gap: 8px; align-items: flex-end; }
-.tarot-trick.is-closed { filter: grayscale(.5) brightness(.85); opacity: .7; }
-.tarot-trick.dog { gap: 4px; }
-.trick-card { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.trick-card small { color: var(--cg-felt-text); font-size: 11px; font-weight: 700; }
-.pts.neg { color: var(--danger) !important; }
-.announce-layer { position: absolute; inset: 0; z-index: 30; pointer-events: none; display: grid; place-items: center; }
-.announce-layer:empty { display: none; }
-.announce { display: grid; place-items: center; }
-.announce-box { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 26px; border-radius: 16px; background: var(--cg-overlay); color: var(--on-color);
-  font-size: 22px; font-weight: 800; text-align: center; box-shadow: 0 12px 40px var(--shade-45); animation: ann-pop 2s ease forwards; }
-.announce-box small { font-size: 12px; font-weight: 600; opacity: .8; }
-.announce-box .ann-bid { padding: 2px 12px; border-radius: 99px; background: var(--cg-gold); color: var(--cg-gold-deep); font-size: 16px; }
-@keyframes ann-pop { 0% { transform: scale(.6); opacity: 0; } 12% { transform: scale(1.06); opacity: 1; } 20% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: scale(.97); opacity: 0; } }
-.flip { width: 86px; height: 120px; perspective: 700px; margin-bottom: 6px; }
-.flip-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: flip-card .9s .45s cubic-bezier(.4,.1,.3,1) forwards; }
-.flip-face { position: absolute; inset: 0; backface-visibility: hidden; }
-.flip-face .card-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 10px var(--shade-50)); }
-.flip-face.front { transform: rotateY(180deg); }
-@keyframes flip-card { to { transform: rotateY(180deg); } }
+.cbg {
+  fill: var(--cg-paper);
+  stroke: var(--cg-edge);
+  stroke-width: 1.2;
+}
+.cv {
+  font:
+    800 15px system-ui,
+    sans-serif;
+}
+.card-svg.red .cv {
+  fill: var(--cg-red);
+}
+.card-svg.black .cv {
+  fill: var(--ink);
+}
+.cs {
+  font-size: 12px;
+}
+.cc {
+  font-size: 24px;
+  dominant-baseline: middle;
+}
+.cbk {
+  fill: var(--cg-back);
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+.cbk-in {
+  fill: none;
+  stroke: var(--cg-back-line);
+  stroke-width: 1.5;
+}
+.cbk-l {
+  stroke: var(--cg-back-line-2);
+  stroke-width: 1.2;
+  fill: none;
+}
+.pcard.in-hand.is-off {
+  filter: grayscale(0.75) brightness(0.8);
+  cursor: default;
+}
+.pcard.in-hand.is-off:hover {
+  --lift: -6px;
+}
+.pcard.in-hand.is-new .card-svg {
+  filter: drop-shadow(0 0 5px var(--cg-gold)) drop-shadow(0 2px 3px var(--shade-35));
+}
+.tarot-trick {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+.tarot-trick.is-closed {
+  filter: grayscale(0.5) brightness(0.85);
+  opacity: 0.7;
+}
+.tarot-trick.dog {
+  gap: 4px;
+}
+.trick-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.trick-card small {
+  color: var(--cg-felt-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+.pts.neg {
+  color: var(--danger) !important;
+}
+.announce-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+.announce-layer:empty {
+  display: none;
+}
+.announce {
+  display: grid;
+  place-items: center;
+}
+.announce-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 26px;
+  border-radius: 16px;
+  background: var(--cg-overlay);
+  color: var(--on-color);
+  font-size: 22px;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 12px 40px var(--shade-45);
+  animation: ann-pop 2s ease forwards;
+}
+.announce-box small {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.announce-box .ann-bid {
+  padding: 2px 12px;
+  border-radius: 99px;
+  background: var(--cg-gold);
+  color: var(--cg-gold-deep);
+  font-size: 16px;
+}
+@keyframes ann-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  12% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  20% {
+    transform: scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.97);
+    opacity: 0;
+  }
+}
+.flip {
+  width: 86px;
+  height: 120px;
+  perspective: 700px;
+  margin-bottom: 6px;
+}
+.flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: flip-card 0.9s 0.45s cubic-bezier(0.4, 0.1, 0.3, 1) forwards;
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.flip-face .card-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 4px 10px var(--shade-50));
+}
+.flip-face.front {
+  transform: rotateY(180deg);
+}
+@keyframes flip-card {
+  to {
+    transform: rotateY(180deg);
+  }
+}

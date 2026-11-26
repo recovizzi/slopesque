@@ -3,7 +3,16 @@
 // live with it (holdem/holdem-step.tsx: its flights and announcements; coinche/coinche-step.tsx), lent the queue's
 // tools (queue.ts). Too far behind (a hidden tab, more than 6 waiting, reduced motion): the last view at once. The
 // cards on their way stay hidden at their place until they land (set on the drawn page, outside React).
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import type { CardsView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
 import * as A from './cards-anim';
@@ -123,11 +132,7 @@ export function useCardsQueue(box: RefObject<HTMLDivElement | null>, me: string)
           setShowLast(false);
         }
         const name = nameIn(next, me);
-        if (step.take)
-          await hold(
-            said(<TakeAnnounce name={name(step.take.seat)} bid={step.take.bid} />),
-            2000,
-          );
+        if (step.take) await hold(said(<TakeAnnounce name={name(step.take.seat)} bid={step.take.bid} />), 2000);
         for (const h of step.handfuls)
           await hold(said(<HandfulAnnounce name={name(h.seat)} level={h.level} cards={h.cards} />), 2400);
         await coincheSaid(tools, prev, next); // the coinche, the contract, the belote, the deal's end
@@ -135,10 +140,7 @@ export function useCardsQueue(box: RefObject<HTMLDivElement | null>, me: string)
         if (step.chelem) await hold(said(<ChelemAnnounce name={name(step.chelem)} />), 2000);
         if (step.call) {
           const mine = step.call.taker !== seat && !!next.tarot?.hands[seat]?.some(x => x.id === step.call!.card.id);
-          await hold(
-            said(<CallAnnounce name={name(step.call.taker)} card={step.call.card} mine={mine} />),
-            2800,
-          );
+          await hold(said(<CallAnnounce name={name(step.call.taker)} card={step.call.card} mine={mine} />), 2800);
         }
       }
     } finally {

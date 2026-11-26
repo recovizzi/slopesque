@@ -16,13 +16,22 @@ export function pollTools({ h, g }) {
     await until(async () => (await box.isChecked()) === secret);
     await h.frame.locator('.drawer-right [aria-label="Fermer"]').click();
     await h.frame.locator('[data-poll="question"]').fill(question);
-    await h.frame.getByRole('group', { name: 'Type de réponse' }).getByRole('button', { name: Poll.POLL_KINDS[kind].name, exact: true }).click();
+    await h.frame
+      .getByRole('group', { name: 'Type de réponse' })
+      .getByRole('button', { name: Poll.POLL_KINDS[kind].name, exact: true })
+      .click();
     await build?.();
     await h.frame.getByRole('button', { name: 'Publier le sondage' }).click();
     await until(async () => (await g.frame.locator('.stage-head .topic', { hasText: question }).count()) === 1, 8000);
     await say(h.frame, '/activity chat');
-    const card = f => f.locator('.chat-stage .chat-poll', { hasText: question });   // the chat on the stage (it was in the drawer during the Sondage)
-    check(await until(async () => (await card(g.frame).locator('.vote-left').count()) === 1 && (await card(h.frame).count()) === 1, 8000), `${question} — continued in the chat, open, its time left shown`);
+    const card = f => f.locator('.chat-stage .chat-poll', { hasText: question }); // the chat on the stage (it was in the drawer during the Sondage)
+    check(
+      await until(
+        async () => (await card(g.frame).locator('.vote-left').count()) === 1 && (await card(h.frame).count()) === 1,
+        8000,
+      ),
+      `${question} — continued in the chat, open, its time left shown`,
+    );
     return { gc: card(g.frame), hc: card(h.frame) };
   }
   async function choices(labels) {
@@ -34,12 +43,16 @@ export function pollTools({ h, g }) {
     const svg = card.locator('[data-gradient]');
     const at = n === 2 ? [18 + 264 * p[0], 20] : [150 + 64 * p[0], 98 + 64 * p[1]];
     const position = await svg.evaluate((el, [x, y]) => {
-      const q = new DOMPoint(x, y).matrixTransform(el.getScreenCTM()), r = el.getBoundingClientRect();
+      const q = new DOMPoint(x, y).matrixTransform(el.getScreenCTM()),
+        r = el.getBoundingClientRect();
       return { x: q.x - r.left, y: q.y - r.top };
     }, at);
     await svg.click({ position });
   }
   const closed = card => until(async () => (await card.locator('.vote-count').textContent()).includes('Terminé'), 8000);
-  const loaded = card => card.locator('.poll-results img').evaluateAll(xs => xs.length > 0 && xs.every(i => i.complete && i.naturalWidth > 0));
+  const loaded = card =>
+    card
+      .locator('.poll-results img')
+      .evaluateAll(xs => xs.length > 0 && xs.every(i => i.complete && i.naturalWidth > 0));
   return { pollToChat, choices, clickGradient, closed, loaded };
 }

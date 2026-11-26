@@ -7,30 +7,84 @@ import { io, type Socket } from 'socket.io-client';
 import { newCode } from '@slopesque/engines';
 import { PROTOCOL_VERSION, type Ack, type DiskView, type RoomState } from '@slopesque/shared';
 
-const PORT = 23195 + Number(process.env.TEST_PORT_OFFSET ?? 0), URL = `http://localhost:${PORT}`;
-const up = await new Promise<boolean>(res => { const s = net.connect(23432, 'localhost').on('connect', () => { s.destroy(); res(true); }).on('error', () => res(false)); });
-const env = { ...process.env, PORT: String(PORT), PUBLIC_URL: URL, LOG_LEVEL: 'warn', CODE_ATTEMPTS_PER_MINUTE: '1000' };
+const PORT = 23195 + Number(process.env.TEST_PORT_OFFSET ?? 0),
+  URL = `http://localhost:${PORT}`;
+const up = await new Promise<boolean>(res => {
+  const s = net
+    .connect(23432, 'localhost')
+    .on('connect', () => {
+      s.destroy();
+      res(true);
+    })
+    .on('error', () => res(false));
+});
+const env = {
+  ...process.env,
+  PORT: String(PORT),
+  PUBLIC_URL: URL,
+  LOG_LEVEL: 'warn',
+  CODE_ATTEMPTS_PER_MINUTE: '1000',
+};
 let server: ChildProcess;
 const ask = <T>(s: Socket, ev: string, body: unknown = {}) => s.emitWithAck(ev, body) as Promise<Ack<T>>;
-const connect = async () => { const s = io(URL, { auth: { code: newCode(), protocol: PROTOCOL_VERSION, version: '0.1.0' }, transports: ['websocket'], forceNew: true }); await new Promise(r => s.once('hello', r)); return s; };
-const disk = (s: Socket, f: (d: DiskView) => boolean) => new Promise<DiskView>(res => { const h = (e: { type: string; disk: DiskView }) => { if (e.type === 'disk' && f(e.disk)) { s.off('event', h); res(e.disk); } }; s.on('event', h); });
+const connect = async () => {
+  const s = io(URL, {
+    auth: { code: newCode(), protocol: PROTOCOL_VERSION, version: '0.1.0' },
+    transports: ['websocket'],
+    forceNew: true,
+  });
+  await new Promise(r => s.once('hello', r));
+  return s;
+};
+const disk = (s: Socket, f: (d: DiskView) => boolean) =>
+  new Promise<DiskView>(res => {
+    const h = (e: { type: string; disk: DiskView }) => {
+      if (e.type === 'disk' && f(e.disk)) {
+        s.off('event', h);
+        res(e.disk);
+      }
+    };
+    s.on('event', h);
+  });
 
 describe.skipIf(!up)('Demi-disque', () => {
   const ids: string[] = [];
   let host: Socket, a: Socket, b: Socket;
   beforeAll(async () => {
     server = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
-    for (let i = 0; i < 50; i++) { try { if ((await fetch(`${URL}/api/health`)).ok) break; } catch { /* starting */ } await new Promise(r => setTimeout(r, 200)); }
-    const key = execFileSync(process.execPath, ['dist/admin.js', 'rooms:create'], { env, encoding: 'utf8' }).match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)![0];
-    host = await connect(); a = await connect(); b = await connect();
-    for (const s of [host, a, b]) { const j = await ask<RoomState>(s, 'room:join', { key }); if (!j.ok) throw new Error(j.error); ids.push(j.value.me); }
+    for (let i = 0; i < 50; i++) {
+      try {
+        if ((await fetch(`${URL}/api/health`)).ok) break;
+      } catch {
+        /* starting */
+      }
+      await new Promise(r => setTimeout(r, 200));
+    }
+    const key = execFileSync(process.execPath, ['dist/admin.js', 'rooms:create'], { env, encoding: 'utf8' }).match(
+      /[A-Z0-9]{4}-[A-Z0-9]{4}/,
+    )![0];
+    host = await connect();
+    a = await connect();
+    b = await connect();
+    for (const s of [host, a, b]) {
+      const j = await ask<RoomState>(s, 'room:join', { key });
+      if (!j.ok) throw new Error(j.error);
+      ids.push(j.value.me);
+    }
     for (const s of [a, b]) expect((await ask(s, 'disk:join')).ok).toBe(true);
   }, 20_000);
-  afterAll(() => { for (const s of [host, a, b]) s?.close(); server?.kill(); });
+  afterAll(() => {
+    for (const s of [host, a, b]) s?.close();
+    server?.kill();
+  });
 
   it('only the host starts; his ray hidden from the others', async () => {
-    expect(await ask(a, 'disk:start', { word: 'France', target: 40 })).toMatchObject({ ok: false, error: 'Seul l\'hôte peut faire ça.' });
-    const seenA = disk(a, d => d.phase === 'guessing'), seenH = disk(host, d => d.phase === 'guessing');
+    expect(await ask(a, 'disk:start', { word: 'France', target: 40 })).toMatchObject({
+      ok: false,
+      error: "Seul l'hôte peut faire ça.",
+    });
+    const seenA = disk(a, d => d.phase === 'guessing'),
+      seenH = disk(host, d => d.phase === 'guessing');
     expect((await ask(host, 'disk:start', { word: 'France', target: 40 })).ok).toBe(true);
     expect((await seenA).target).toBeNull();
     expect((await seenH).target).toBe(40);

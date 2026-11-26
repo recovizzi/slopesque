@@ -10,8 +10,12 @@ import { AccountsService } from './accounts.service.js';
 
 @WebSocketGateway()
 export class AccountsGateway {
-  constructor(private readonly intents: IntentRunner, private readonly accounts: AccountsService,
-    private readonly presence: Presence, private readonly sockets: SocketServer) {}
+  constructor(
+    private readonly intents: IntentRunner,
+    private readonly accounts: AccountsService,
+    private readonly presence: Presence,
+    private readonly sockets: SocketServer,
+  ) {}
 
   @SubscribeMessage('profile:update')
   profile(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
@@ -25,7 +29,10 @@ export class AccountsGateway {
 
   @SubscribeMessage('rooms:save')
   saveRooms(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.run('rooms:save', b, async v => { await this.accounts.saveRooms(this.intents.me(s).id, v.rooms); return null; });
+    return this.intents.run('rooms:save', b, async v => {
+      await this.accounts.saveRooms(this.intents.me(s).id, v.rooms);
+      return null;
+    });
   }
 
   @SubscribeMessage('account:find')
@@ -37,7 +44,7 @@ export class AccountsGateway {
   renew(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.run('account:renew', b, async v => {
       await this.accounts.renew(this.intents.me(s).id, v.code);
-      this.sockets.kickAccount(this.intents.me(s).id, s.id);   // the other devices used the old code
+      this.sockets.kickAccount(this.intents.me(s).id, s.id); // the other devices used the old code
       return null;
     });
   }

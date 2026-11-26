@@ -40,7 +40,10 @@ function play(): CO.Coinche {
   g.hands = { a: cs('H11 H14 S14 D7'), b: cs('H8 S7 C14 D14'), c: cs('H10 S8 D8 C7'), d: cs('H12 S9 D9 C8') };
   return g;
 }
-const withTrick = (g: CO.Coinche, ...t: [string, string][]) => ((g.trick = t.map(([by, id]) => ({ by, card: CO.card(id) }))), g);
+const withTrick = (g: CO.Coinche, ...t: [string, string][]) => (
+  (g.trick = t.map(([by, id]) => ({ by, card: CO.card(id) }))),
+  g
+);
 
 test('values and multipliers', () => {
   expect([valueName(80), valueName(160), valueName(CO.CAPOT)]).toEqual(['80', '160', 'Capot']);
@@ -48,14 +51,14 @@ test('values and multipliers', () => {
 });
 
 describe('around me and the teams', () => {
-  test('around: my left, my partner, my right; the seats\' order when watching', () => {
+  test("around: my left, my partner, my right; the seats' order when watching", () => {
     const g = play();
     expect(around(g, 'b')).toEqual(['c', 'd', 'a']);
     expect(around(g, 'd')).toEqual(['a', 'b', 'c']);
     expect(around(g, 'watcher')).toEqual(['a', 'b', 'c', 'd']);
   });
 
-  test('myTeam and the teams\' names', () => {
+  test("myTeam and the teams' names", () => {
     const g = play();
     expect([myTeam(g, 'a'), myTeam(g, 'b'), myTeam(g, 'c'), myTeam(g, 'watcher')]).toEqual([0, 1, 0, null]);
     const mine = teamNames(g, 'a', name);
@@ -66,7 +69,7 @@ describe('around me and the teams', () => {
     expect([watch(0), watch(1)]).toEqual(['Léa et Zoé', 'Malo et Ugo']);
   });
 
-  test('seatTeam: the pill\'s side and word', () => {
+  test("seatTeam: the pill's side and word", () => {
     const g = play();
     expect(seatTeam(g, 'a', 'c')).toEqual({ side: 'us', word: 'Partenaire', partner: true });
     expect(seatTeam(g, 'a', 'b')).toEqual({ side: 'them', word: 'Adversaire', partner: false });
@@ -78,7 +81,7 @@ describe('around me and the teams', () => {
 });
 
 describe('the bidding and the trump', () => {
-  test('lastWord: the seat\'s last speech of the deal', () => {
+  test("lastWord: the seat's last speech of the deal", () => {
     const g = CO.newGame(['a', 'b', 'c', 'd']);
     expect(lastWord(g, 'a')).toBeNull();
     CO.bid(g, 'a', { kind: 'bid', value: 100, suit: 'H' });
@@ -90,7 +93,7 @@ describe('the bidding and the trump', () => {
     expect(lastWord(g, 'd')).toBeNull();
   });
 
-  test('trumpOf: none while bidding, the contract\'s suit once in play', () => {
+  test("trumpOf: none while bidding, the contract's suit once in play", () => {
     const g = CO.newGame(['a', 'b', 'c', 'd']);
     CO.bid(g, 'a', { kind: 'bid', value: 100, suit: 'H' });
     expect(trumpOf(g)).toBeNull();
@@ -161,7 +164,7 @@ describe('my hand', () => {
     expect(h.active).toBe(true);
     expect(h.mine.map(x => x.id)).toEqual(CO.sortHand(cs('H11 H14 S14 D7'), 'H').map(x => x.id));
     expect(h.mine[0]!.s).toBe('H');
-    expect([...h.ok]).toEqual(['S14']);   // must follow the spade
+    expect([...h.ok]).toEqual(['S14']); // must follow the spade
   });
 
   test('handState: not my turn, all the cards are marked', () => {
@@ -178,9 +181,9 @@ describe('my hand', () => {
     g.turn = 'a';
     expect(pick(g, 'a', new Set(), 'S14')).toEqual({ chosen: new Set(['S14']) });
     expect(pick(g, 'a', new Set(['S14']), 'S14')).toEqual({ play: 'S14' });
-    expect(pick(g, 'a', new Set(), 'H11')).toBeNull();   // illegal: a spade is asked
-    expect(pick(g, 'a', new Set(), 'C2')).toBeNull();    // not in my hand
-    expect(pick(g, 'b', new Set(), 'S7')).toBeNull();    // not my turn
+    expect(pick(g, 'a', new Set(), 'H11')).toBeNull(); // illegal: a spade is asked
+    expect(pick(g, 'a', new Set(), 'C2')).toBeNull(); // not in my hand
+    expect(pick(g, 'b', new Set(), 'S7')).toBeNull(); // not my turn
     g.phase = 'bid';
     expect(pick(g, 'a', new Set(), 'S14')).toBeNull();
   });
@@ -196,7 +199,7 @@ describe('my hand', () => {
 });
 
 describe('the piles', () => {
-  test('a seat\'s pile and mine', () => {
+  test("a seat's pile and mine", () => {
     expect([pileTitle(0, false), pileTitle(1, false), pileTitle(3, false)]).toEqual(['Aucun pli', '1 pli', '3 plis']);
     expect(pileTitle(2, true)).toBe('2 plis · survoler pour revoir le dernier pli');
     expect([myPileTitle(0, true), myPileTitle(2, false)]).toEqual(['Tes plis viendront ici', 'Tes plis : 2']);
@@ -208,19 +211,25 @@ describe('the count', () => {
   const result = (o: Partial<CO.DealResult> & { value?: number; mult?: 1 | 2 | 4 }): CO.DealResult => ({
     attack: 0,
     contract: { by: 'a', value: o.value ?? 100, suit: 'H', mult: o.mult ?? 1 },
-    points: [110, 52], belote: null, made: true, score: [0, 0], capot: null,
+    points: [110, 52],
+    belote: null,
+    made: true,
+    score: [0, 0],
+    capot: null,
     ...o,
   });
 
   test('made, with and without belote', () => {
     expect(countLine(result({}))).toBe('110 ≥ 100 : 110 + 100');
-    expect(countLine(result({ points: [85, 77], value: 80 }))).toBe('85 ≥ 82 : 90 + 80');   // 82 is the least to make
+    expect(countLine(result({ points: [85, 77], value: 80 }))).toBe('85 ≥ 82 : 90 + 80'); // 82 is the least to make
     expect(countLine(result({ points: [100, 62], belote: 0 }))).toBe('100 + belote 20 ≥ 100 : 100 + 100 + belote 20');
   });
 
   test('fallen: the defense scores, coinched multiplier, belote of the defense', () => {
     expect(countLine(result({ points: [70, 92], made: false }))).toBe('70 < 100 : la défense marque 160 + 100');
-    expect(countLine(result({ points: [70, 92], made: false, mult: 2 }))).toBe('70 < 100 : la défense marque 160 + 100 × 2');
+    expect(countLine(result({ points: [70, 92], made: false, mult: 2 }))).toBe(
+      '70 < 100 : la défense marque 160 + 100 × 2',
+    );
     expect(countLine(result({ points: [70, 92], made: false, mult: 4, belote: 1 }))).toBe(
       '70 < 100 : la défense marque 160 + 100 × 4 + belote 20',
     );
@@ -230,7 +239,9 @@ describe('the count', () => {
   });
 
   test('capot contract and all the tricks taken', () => {
-    expect(countLine(result({ value: CO.CAPOT, points: [250, 0], capot: 0 }))).toBe('capot réussi : 500 · capot : 250 points de plis');
+    expect(countLine(result({ value: CO.CAPOT, points: [250, 0], capot: 0 }))).toBe(
+      'capot réussi : 500 · capot : 250 points de plis',
+    );
     expect(countLine(result({ value: CO.CAPOT, made: false }))).toBe('capot manqué : 500 pour la défense');
     expect(countLine(result({ points: [0, 250], made: false, capot: 1 }))).toBe(
       '0 < 100 : la défense marque 160 + 100 · capot : 250 points de plis',
@@ -269,14 +280,18 @@ describe('the next deal', () => {
 
   test('the players waited for and those ready, by seat', () => {
     expect(nextDeal(null, seats)).toBeNull();
-    expect(nextDeal({ at: 5000, ready: ['u3', 'gone'] }, seats)).toEqual({ at: 5000, ready: ['c'], waiting: ['a', 'c', 'd'] });
+    expect(nextDeal({ at: 5000, ready: ['u3', 'gone'] }, seats)).toEqual({
+      at: 5000,
+      ready: ['c'],
+      waiting: ['a', 'c', 'd'],
+    });
     expect(nextDeal({ at: 1, ready: [] }, seats)!.ready).toEqual([]);
   });
 
-  test('secondsLeft: rounded up, the skew is the server\'s time minus mine, never negative', () => {
+  test("secondsLeft: rounded up, the skew is the server's time minus mine, never negative", () => {
     expect(secondsLeft(10_000, 4_000, 0)).toBe(6);
-    expect(secondsLeft(10_000, 4_100, 0)).toBe(6);   // 5.9 s
-    expect(secondsLeft(10_000, 4_000, 1_000)).toBe(5);   // the server is a second ahead of me
+    expect(secondsLeft(10_000, 4_100, 0)).toBe(6); // 5.9 s
+    expect(secondsLeft(10_000, 4_000, 1_000)).toBe(5); // the server is a second ahead of me
     expect(secondsLeft(10_000, 4_000, -1_000)).toBe(7);
     expect(secondsLeft(1_000, 5_000, 0)).toBe(0);
   });

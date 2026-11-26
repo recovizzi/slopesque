@@ -23,7 +23,8 @@ await lowtideEffects({ a, b });
 await restart({ A, a, b, key });
 await persistent();
 
-await A.close(); await B.close();
+await A.close();
+await B.close();
 await stopServer();
 console.log(failures() ? `\n${failures()} échec(s)` : '\nTout est bon.');
 process.exit(failures() ? 1 : 0);

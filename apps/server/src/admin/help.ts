@@ -1,15 +1,29 @@
 // The admin console's help: each command, its arguments and what it does.
 export const HELP: Record<string, [string, string]> = {
   'rooms:create': ['[--key XXXX-XXXX] [--name …]', 'crée un salon (clé tirée au hasard si absente) et affiche sa clé'],
-  'rooms:validate': ['<clé> [--name …]', 'valide un salon qu\'un joueur a « créé » (en attente) : le crée sur le serveur avec sa clé'],
+  'rooms:validate': [
+    '<clé> [--name …]',
+    "valide un salon qu'un joueur a « créé » (en attente) : le crée sur le serveur avec sa clé",
+  ],
   'rooms:list': ['[--search …]', 'les salons : joueurs, dernière activité'],
-  'rooms:delete': ['<clé> [--yes]', 'supprime le salon et tout ce qu\'il contient (définitif : aucune sauvegarde)'],
-  'accounts:find': ['[--name …] [--room XXXX-XXXX] [--seen-after AAAA-MM-JJ]', 'comptes correspondants (uuid, pseudos, salons, dates), jamais de code'],
-  'accounts:show': ['<uuid>', 'le détail d\'un compte'],
-  'accounts:reset-code': ['<uuid> [--yes]', 'donne au compte un code tiré au hasard, affiché une seule fois ; l\'ancien est retiré'],
-  'accounts:delete': ['<uuid> | --code XXXX-XXXX-XXXX-XXXX [--yes]',
-    'efface un joueur et tout ce qui le concerne : compte, places dans les salons, messages, palmarès (définitif)'],
-  'credit:reset': ['<clé> [--account <uuid>] [--yes]', 'remet à zéro le crédit social d\'un joueur, ou de tout le salon'],
+  'rooms:delete': ['<clé> [--yes]', "supprime le salon et tout ce qu'il contient (définitif : aucune sauvegarde)"],
+  'accounts:find': [
+    '[--name …] [--room XXXX-XXXX] [--seen-after AAAA-MM-JJ]',
+    'comptes correspondants (uuid, pseudos, salons, dates), jamais de code',
+  ],
+  'accounts:show': ['<uuid>', "le détail d'un compte"],
+  'accounts:reset-code': [
+    '<uuid> [--yes]',
+    "donne au compte un code tiré au hasard, affiché une seule fois ; l'ancien est retiré",
+  ],
+  'accounts:delete': [
+    '<uuid> | --code XXXX-XXXX-XXXX-XXXX [--yes]',
+    'efface un joueur et tout ce qui le concerne : compte, places dans les salons, messages, palmarès (définitif)',
+  ],
+  'credit:reset': [
+    '<clé> [--account <uuid>] [--yes]',
+    "remet à zéro le crédit social d'un joueur, ou de tout le salon",
+  ],
   'messages:delete': ['<id> [--yes]', 'retire un message (modération) : « Message retiré par un admin »'],
   'media:delete': ['<id> [--yes]', 'retire une image, un sticker ou un emoji (modération), partout où il sert'],
   'media:stats': ['', 'place occupée par usage, images du chat qui expirent dans les 24 h'],

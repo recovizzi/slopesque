@@ -1,34 +1,164 @@
 /* The Coinche's team seats, piles of won tricks, trump and end-of-deal overlay. */
 /* the teams: the pills' colour (mine green, the opponents' orange) */
-.cg-seat.co-seat { box-shadow: inset 0 -4px 0 var(--team); }
-.cg-seat.co-us, .cg-seat.co-t0 { --team: #2c8a55; }
-.cg-seat.co-them, .cg-seat.co-t1 { --team: #d9692e; }
-.cg-seat.co-seat.is-turn { box-shadow: inset 0 -4px 0 var(--team), 0 0 0 3px var(--cg-gold-glow); }
-.cg-seat.co-seat.is-viewed { box-shadow: inset 0 -4px 0 var(--team), 0 0 0 3px var(--cg-gold); }
+.cg-seat.co-seat {
+  box-shadow: inset 0 -4px 0 var(--team);
+}
+.cg-seat.co-us,
+.cg-seat.co-t0 {
+  --team: #2c8a55;
+}
+.cg-seat.co-them,
+.cg-seat.co-t1 {
+  --team: #d9692e;
+}
+.cg-seat.co-seat.is-turn {
+  box-shadow:
+    inset 0 -4px 0 var(--team),
+    0 0 0 3px var(--cg-gold-glow);
+}
+.cg-seat.co-seat.is-viewed {
+  box-shadow:
+    inset 0 -4px 0 var(--team),
+    0 0 0 3px var(--cg-gold);
+}
 /* each player's pile of won tricks (the trick flies there; the last one shown again when hovered) */
-.co-pile { position: relative; display: inline-flex; align-items: center; gap: 2px; padding: 1px 4px; border-radius: 6px; }
-.co-pile .mini { width: 13px; height: 18px; }
-.co-pile b { font-size: 12px; font-variant-numeric: tabular-nums; }
-.co-pile.is-empty { opacity: .45; }
-.co-pile.is-last { background: var(--cg-gold); cursor: zoom-in; }
-.won-pile[data-won] { box-shadow: 0 0 0 3px var(--cg-gold); border-radius: 6px; }
-.co-last .tarot-trick { justify-content: center; }
-.co-last .pcard { width: 52px; height: 73px; }
+.co-pile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 4px;
+  border-radius: 6px;
+}
+.co-pile .mini {
+  width: 13px;
+  height: 18px;
+}
+.co-pile b {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.co-pile.is-empty {
+  opacity: 0.45;
+}
+.co-pile.is-last {
+  background: var(--cg-gold);
+  cursor: zoom-in;
+}
+.won-pile[data-won] {
+  box-shadow: 0 0 0 3px var(--cg-gold);
+  border-radius: 6px;
+}
+.co-last .tarot-trick {
+  justify-content: center;
+}
+.co-last .pcard {
+  width: 52px;
+  height: 73px;
+}
 /* the trump, under the table */
-.co-trump { align-self: center; display: flex; align-items: center; gap: 6px; padding: 3px 14px; border-radius: 99px; background: var(--co-trump-bg); color: var(--cg-gold-deep); box-shadow: 0 0 0 2px var(--co-trump-line); font-size: 13px; }
-.co-trump .co-suit { font-size: 22px; line-height: 1; }
-.co-trump span { color: var(--co-trump-ink); }
+.co-trump {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 14px;
+  border-radius: 99px;
+  background: var(--co-trump-bg);
+  color: var(--cg-gold-deep);
+  box-shadow: 0 0 0 2px var(--co-trump-line);
+  font-size: 13px;
+}
+.co-trump .co-suit {
+  font-size: 22px;
+  line-height: 1;
+}
+.co-trump span {
+  color: var(--co-trump-ink);
+}
 /* Coinche: sans atout, tout atout; the deal's count in the foreground, « Continuer » */
-.co-suit.co-sa, .co-suit.co-ta { display: inline-block; padding: 0 4px; border-radius: 4px; font-size: .8em; letter-spacing: .02em; color: var(--on-color); background: var(--cg-neutral-ink); text-shadow: none; }
-.co-suit.co-ta { background: var(--co-tout-atout); }
-.co-suit-btn.co-word { font-size: 12px; padding: 4px 8px; }
-.cards-game.coinche { position: relative; }
-.co-overlay { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; padding: 10px; background: var(--co-overlay); animation: tv-in .25s ease; }
-.co-overlay-card.cg-results { position: static; max-height: 100%; overflow: auto; width: min(100%, 440px); gap: 8px; padding: 14px 16px; border-radius: 14px; box-shadow: 0 14px 44px var(--shade-50); }
-.co-next { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
-.co-next .btn.is-done { opacity: .7; cursor: default; }
-.co-ready { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-.co-ready li { padding: 1px 8px; border-radius: 99px; font-size: 12px; background: var(--border); color: var(--muted); }
-.co-ready li.is-ready { background: var(--co-us-bg); color: var(--co-us-ink); font-weight: 700; }
-.co-next .note { margin: 0; text-align: center; }
-@container stage (max-width: 480px) { .co-overlay-card.cg-results { padding: 10px; } .co-sheet { font-size: 10.5px; } }
+.co-suit.co-sa,
+.co-suit.co-ta {
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 0.8em;
+  letter-spacing: 0.02em;
+  color: var(--on-color);
+  background: var(--cg-neutral-ink);
+  text-shadow: none;
+}
+.co-suit.co-ta {
+  background: var(--co-tout-atout);
+}
+.co-suit-btn.co-word {
+  font-size: 12px;
+  padding: 4px 8px;
+}
+.cards-game.coinche {
+  position: relative;
+}
+.co-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  background: var(--co-overlay);
+  animation: tv-in 0.25s ease;
+}
+.co-overlay-card.cg-results {
+  position: static;
+  max-height: 100%;
+  overflow: auto;
+  width: min(100%, 440px);
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  box-shadow: 0 14px 44px var(--shade-50);
+}
+.co-next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.co-next .btn.is-done {
+  opacity: 0.7;
+  cursor: default;
+}
+.co-ready {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.co-ready li {
+  padding: 1px 8px;
+  border-radius: 99px;
+  font-size: 12px;
+  background: var(--border);
+  color: var(--muted);
+}
+.co-ready li.is-ready {
+  background: var(--co-us-bg);
+  color: var(--co-us-ink);
+  font-weight: 700;
+}
+.co-next .note {
+  margin: 0;
+  text-align: center;
+}
+@container stage (max-width: 480px) {
+  .co-overlay-card.cg-results {
+    padding: 10px;
+  }
+  .co-sheet {
+    font-size: 10.5px;
+  }
+}

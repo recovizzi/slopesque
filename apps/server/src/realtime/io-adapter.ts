@@ -11,16 +11,24 @@ import { originAllowed } from '@slopesque/shared';
 const LISTENERS = 50;
 
 export class SlopesqueIoAdapter extends IoAdapter {
-  constructor(app: INestApplicationContext, private readonly allowed: string[]) { super(app); }
+  constructor(
+    app: INestApplicationContext,
+    private readonly allowed: string[],
+  ) {
+    super(app);
+  }
   override createIOServer(port: number, options?: Partial<ServerOptions>) {
     const server: Server = super.createIOServer(port, {
       ...options,
       serveClient: false,
-      maxHttpBufferSize: 64 * 1024,   // intents are small; pictures go over HTTP
-      cors: { origin: (o: string | undefined, cb: (e: Error | null, ok?: boolean) => void) => cb(null, originAllowed(this.allowed, o)) },
+      maxHttpBufferSize: 64 * 1024, // intents are small; pictures go over HTTP
+      cors: {
+        origin: (o: string | undefined, cb: (e: Error | null, ok?: boolean) => void) =>
+          cb(null, originAllowed(this.allowed, o)),
+      },
     } as ServerOptions);
     server.sockets.setMaxListeners(LISTENERS);
-    server.on('connection', (s: Socket) => s.setMaxListeners(LISTENERS));   // before the gateways' listeners
+    server.on('connection', (s: Socket) => s.setMaxListeners(LISTENERS)); // before the gateways' listeners
     return server;
   }
 }

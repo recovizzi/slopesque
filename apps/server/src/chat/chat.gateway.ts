@@ -13,13 +13,22 @@ import { RoomLibrary } from './library.service.js';
 
 @WebSocketGateway()
 export class ChatGateway {
-  constructor(private readonly intents: IntentRunner, private readonly rooms: RoomRegistry, private readonly chat: ChatService,
-    private readonly room: ChatRoom, private readonly library: RoomLibrary, private readonly media: MediaService,
-    private readonly gifs: GifService, private readonly accounts: AccountsService) {}
+  constructor(
+    private readonly intents: IntentRunner,
+    private readonly rooms: RoomRegistry,
+    private readonly chat: ChatService,
+    private readonly room: ChatRoom,
+    private readonly library: RoomLibrary,
+    private readonly media: MediaService,
+    private readonly gifs: GifService,
+    private readonly accounts: AccountsService,
+  ) {}
 
   @SubscribeMessage('chat:history')
   history(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'chat:history', b, (v, rt) => this.chat.page(rt.room.id, rt.room.createdAt, v.before));
+    return this.intents.inRoom(s, 'chat:history', b, (v, rt) =>
+      this.chat.page(rt.room.id, rt.room.createdAt, v.before),
+    );
   }
 
   @SubscribeMessage('chat:send')
@@ -51,7 +60,14 @@ export class ChatGateway {
     return this.intents.run('chat:media', b, async v => {
       await this.intents.limit(s, 'messages');
       const pic = await this.media.picture(v.mediaId, 'chat');
-      await this.room.sendPicture(this.rooms.roomOf(s), this.intents.me(s).id, 'image', pic, v.replyTo ?? null, v.text ?? '');
+      await this.room.sendPicture(
+        this.rooms.roomOf(s),
+        this.intents.me(s).id,
+        'image',
+        pic,
+        v.replyTo ?? null,
+        v.text ?? '',
+      );
       return null;
     });
   }
@@ -77,7 +93,13 @@ export class ChatGateway {
   stickerSend(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.run('sticker:send', b, async v => {
       await this.intents.limit(s, 'messages');
-      await this.library.sendSticker(this.rooms.roomOf(s), this.intents.me(s).id, v.id, v.replyTo ?? null, v.text ?? '');
+      await this.library.sendSticker(
+        this.rooms.roomOf(s),
+        this.intents.me(s).id,
+        v.id,
+        v.replyTo ?? null,
+        v.text ?? '',
+      );
       return null;
     });
   }
@@ -124,6 +146,8 @@ export class ChatGateway {
 
   @SubscribeMessage('gif:favorites')
   gifFavorites(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.run('gif:favorites', b, v => this.accounts.saveGifFavorites(this.intents.me(s).id, v.favorites));
+    return this.intents.run('gif:favorites', b, v =>
+      this.accounts.saveGifFavorites(this.intents.me(s).id, v.favorites),
+    );
   }
 }

@@ -53,8 +53,8 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
         </p>
         <Note>Au classement du salon, chaque donne rapporte à chacun les points de son équipe.</Note>
         <Note>
-          Distribution (réglage de l'hôte) : <b>aléatoire</b>, le paquet mélangé à chaque donne ; ou <b>à l'ancienne</b>,
-          comme à table : les plis ramassés, coupés, distribués 3, 2 puis 3 cartes — plus de mains déséquilibrées.
+          Distribution (réglage de l'hôte) : <b>aléatoire</b>, le paquet mélangé à chaque donne ; ou <b>à l'ancienne</b>
+          , comme à table : les plis ramassés, coupés, distribués 3, 2 puis 3 cartes — plus de mains déséquilibrées.
         </Note>
       </section>
       <section>
@@ -105,13 +105,13 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
       <section>
         <h3>Sans atout et tout atout</h3>
         <p>
-          On peut aussi annoncer un contrat <b>sans atout</b> <Sign suit="SA" /> ou <b>tout atout</b> <Sign suit="TA" />,
-          aux mêmes valeurs (80 à 160, capot). Les cartes valent alors autrement — toujours 162 en tout, dix de der
+          On peut aussi annoncer un contrat <b>sans atout</b> <Sign suit="SA" /> ou <b>tout atout</b> <Sign suit="TA" />
+          , aux mêmes valeurs (80 à 160, capot). Les cartes valent alors autrement — toujours 162 en tout, dix de der
           compris — et il n'y a pas de belote.
         </p>
         <p>
-          <b>Sans atout</b> : aucune couleur ne coupe ; fournis la couleur demandée, sinon défausse ce que tu veux. De la
-          plus forte à la plus faible :
+          <b>Sans atout</b> : aucune couleur ne coupe ; fournis la couleur demandée, sinon défausse ce que tu veux. De
+          la plus forte à la plus faible :
         </p>
         <Values ranks={PLAIN_ORDER} s="D" t="SA" />
         <p>
@@ -164,13 +164,13 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
           <Line what="Capot" why="annoncé : 500 réussi, 500 pour la défense s'il chute" />
         </ol>
         <p>
-          Après le décompte, il s'affiche au premier plan : chaque joueur clique « Continuer » quand il l'a lu ; la donne
-          suivante part quand tous sont prêts (ou au bout d'une minute).
+          Après le décompte, il s'affiche au premier plan : chaque joueur clique « Continuer » quand il l'a lu ; la
+          donne suivante part quand tous sont prêts (ou au bout d'une minute).
         </p>
         <Note>
-          Exemple : Léa prend 100 <Sign suit="H" /> ; son équipe fait 92 points + la belote (112), la défense 70 → Léa et
-          son partenaire +210 (90 + 100 + 20), la défense +70. Si Malo avait coinché un 120 <Sign suit="S" /> chuté : son
-          équipe +400 (160 + 2 × 120).
+          Exemple : Léa prend 100 <Sign suit="H" /> ; son équipe fait 92 points + la belote (112), la défense 70 → Léa
+          et son partenaire +210 (90 + 100 + 20), la défense +70. Si Malo avait coinché un 120 <Sign suit="S" /> chuté :
+          son équipe +400 (160 + 2 × 120).
         </Note>
       </section>
     </Modal>

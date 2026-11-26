@@ -14,12 +14,17 @@ export const roomCommands: Record<string, Command> = {
     if (!key) throw new UserError('Une clé a la forme XXXX-XXXX : lettres et chiffres, sans I, L, O, 0 ni 1.');
     const r = await rooms.create(key, str('name') ?? '');
     await log(r.key, { name: r.name, validated: true });
-    console.log(`Salon validé : ${r.key}${r.name ? ` (${r.name})` : ''}. Le joueur qui l'attendait peut cliquer « Réessayer ».`);
+    console.log(
+      `Salon validé : ${r.key}${r.name ? ` (${r.name})` : ''}. Le joueur qui l'attendait peut cliquer « Réessayer ».`,
+    );
   },
   'rooms:list': async ({ str, rooms, date }) => {
     const list = await rooms.list(str('search'));
     if (!list.length) console.log('Aucun salon.');
-    for (const r of list) console.log(`${r.key}  ${String(r.players).padStart(3)} joueur(s)  activité ${date(r.last_activity_at)}  ${r.name}`);
+    for (const r of list)
+      console.log(
+        `${r.key}  ${String(r.players).padStart(3)} joueur(s)  activité ${date(r.last_activity_at)}  ${r.name}`,
+      );
   },
   'rooms:delete': async ({ args, confirm, rooms, log }) => {
     const key = normalizeKey(args[0] ?? '');
@@ -27,7 +32,8 @@ export const roomCommands: Record<string, Command> = {
     if (!room) throw new UserError('Aucun salon avec cette clé.');
     const what = `${room.key}${room.name ? ` (${room.name})` : ''}`;
     if (!(await confirm(`Supprimer ${what} et tout son contenu ? Suppression définitive : aucune sauvegarde.`))) {
-      console.log('Annulé.'); return;
+      console.log('Annulé.');
+      return;
     }
     await rooms.delete(room.key);
     await log(room.key);

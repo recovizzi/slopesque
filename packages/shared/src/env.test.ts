@@ -19,8 +19,14 @@ describe('parseEnv', () => {
     expect(problems.join('\n')).toMatch(/ALLOWED_ORIGINS/);
   });
   it('allows http in production when ALLOW_INSECURE is set', () => {
-    const { problems } = parseEnv({ CODE_HMAC_SECRET: 'x'.repeat(40), DATABASE_URL: 'postgres://u:strong@h/db', NODE_ENV: 'production',
-      PUBLIC_URL: 'http://1.2.3.4:8080', ALLOW_INSECURE: 'true', ALLOWED_ORIGINS: 'chrome-extension://abc' });
+    const { problems } = parseEnv({
+      CODE_HMAC_SECRET: 'x'.repeat(40),
+      DATABASE_URL: 'postgres://u:strong@h/db',
+      NODE_ENV: 'production',
+      PUBLIC_URL: 'http://1.2.3.4:8080',
+      ALLOW_INSECURE: 'true',
+      ALLOWED_ORIGINS: 'chrome-extension://abc',
+    });
     expect(problems).toEqual([]);
   });
   it('says which variable is wrong', () => {

@@ -12,18 +12,30 @@ import { activityOf, scopeOf } from './room-rules.js';
 
 @Injectable()
 export class RoomStates {
-  constructor(private readonly members: RoomMembers, private readonly chat: ChatService,
-    private readonly library: RoomLibrary, private readonly activities: Activities) {}
+  constructor(
+    private readonly members: RoomMembers,
+    private readonly chat: ChatService,
+    private readonly library: RoomLibrary,
+    private readonly activities: Activities,
+  ) {}
 
   async of(rt: RoomRt, me: string, after?: number): Promise<RoomState> {
     const r = rt.room;
-    return { seq: rt.seq, room: { key: r.key, name: r.name, createdAt: r.createdAt.getTime() }, me, hostId: r.hostId,
+    return {
+      seq: rt.seq,
+      room: { key: r.key, name: r.name, createdAt: r.createdAt.getTime() },
+      me,
+      hostId: r.hostId,
       members: await this.members.list(rt),
       chat: after ? await this.chat.since(r.id, r.createdAt, after) : await this.chat.page(r.id, r.createdAt),
       serverTime: Date.now(),
-      stickers: await this.library.stickers(rt), emoji: await this.library.emoji(rt),
-      activity: activityOf(rt), scope: scopeOf(rt),
-      notice: this.notice(rt), ...Object.assign({}, ...this.activities.all().map(a => a.view(rt, me))) } as RoomState;
+      stickers: await this.library.stickers(rt),
+      emoji: await this.library.emoji(rt),
+      activity: activityOf(rt),
+      scope: scopeOf(rt),
+      notice: this.notice(rt),
+      ...Object.assign({}, ...this.activities.all().map(a => a.view(rt, me))),
+    } as RoomState;
   }
 
   /** A game lost by a restart, said to whoever comes within 30 min. */

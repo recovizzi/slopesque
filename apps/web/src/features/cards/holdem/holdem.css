@@ -1,29 +1,117 @@
 /* Texas Hold'em (holdem/*.tsx, the flights: holdem-anim.tsx). */
 /* Texas Hold'em's own colours (with the table's, features/cards/cards.css). */
 :root {
-  --hd-ink-shadow: #000; --hd-win-bg: rgb(10 16 13 / .95); --hd-win-ring: #ffd34d55;
-  --chip-rim: #0007; --chip-band-rim: #0009;
-  --hd-stack-ink: #3a3833; --hd-winner-glow: rgb(44 107 72 / .35); --hd-slot-line: rgb(255 255 255 / .22);
+  --hd-ink-shadow: #000;
+  --hd-win-bg: rgb(10 16 13 / 0.95);
+  --hd-win-ring: #ffd34d55;
+  --chip-rim: #0007;
+  --chip-band-rim: #0009;
+  --hd-stack-ink: #3a3833;
+  --hd-winner-glow: rgb(44 107 72 / 0.35);
+  --hd-slot-line: rgb(255 255 255 / 0.22);
 }
-.chip-svg { display: block; width: 100%; height: 100%; }
-.chip-svg .chip-v { font: 800 6.4px system-ui, sans-serif; fill: var(--chip-ink); }
+.chip-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.chip-svg .chip-v {
+  font:
+    800 6.4px system-ui,
+    sans-serif;
+  fill: var(--chip-ink);
+}
 /* a chip's colours: its body, the marks on its edge, the ink of its value (the same in both themes) */
-.chip-blanc { --chip-fill: #f4f1e8; --chip-edge: #2f6fd0; --chip-ink: #1c1b19; }
-.chip-rouge { --chip-fill: #c62828; --chip-edge: #fff; --chip-ink: #fff; }
-.chip-noir { --chip-fill: #232323; --chip-edge: #fff; --chip-ink: #fff; }
-.chip-violet { --chip-fill: #6a3fb5; --chip-edge: #fff; --chip-ink: #fff; }
-.chip-jaune { --chip-fill: #e6b800; --chip-edge: #fffbe6; --chip-ink: #3d2f00; }
-.chip-bleu { --chip-fill: #1e6fd9; --chip-edge: #fff; --chip-ink: #fff; }
-.chip-body { fill: var(--chip-fill); stroke: var(--chip-rim); }
-.chip-marks { fill: none; stroke: var(--chip-edge); }
-.chip-core { fill: var(--chip-fill); stroke: var(--chip-edge); }
-.band-body { fill: var(--chip-fill); stroke: var(--chip-band-rim); }
-.band-marks { stroke: var(--chip-edge); }
+.chip-blanc {
+  --chip-fill: #f4f1e8;
+  --chip-edge: #2f6fd0;
+  --chip-ink: #1c1b19;
+}
+.chip-rouge {
+  --chip-fill: #c62828;
+  --chip-edge: #fff;
+  --chip-ink: #fff;
+}
+.chip-noir {
+  --chip-fill: #232323;
+  --chip-edge: #fff;
+  --chip-ink: #fff;
+}
+.chip-violet {
+  --chip-fill: #6a3fb5;
+  --chip-edge: #fff;
+  --chip-ink: #fff;
+}
+.chip-jaune {
+  --chip-fill: #e6b800;
+  --chip-edge: #fffbe6;
+  --chip-ink: #3d2f00;
+}
+.chip-bleu {
+  --chip-fill: #1e6fd9;
+  --chip-edge: #fff;
+  --chip-ink: #fff;
+}
+.chip-body {
+  fill: var(--chip-fill);
+  stroke: var(--chip-rim);
+}
+.chip-marks {
+  fill: none;
+  stroke: var(--chip-edge);
+}
+.chip-core {
+  fill: var(--chip-fill);
+  stroke: var(--chip-edge);
+}
+.band-body {
+  fill: var(--chip-fill);
+  stroke: var(--chip-band-rim);
+}
+.band-marks {
+  stroke: var(--chip-edge);
+}
 /* a pile: chips seen from above, each one a little higher */
-.hd-pile { position: relative; display: inline-block; width: var(--chip, 20px); height: calc(var(--chip, 20px) + (var(--n) - 1) * 3px); }
-.hd-pile i { position: absolute; left: 0; bottom: calc(var(--k) * 3px); width: var(--chip, 20px); height: var(--chip, 20px); filter: drop-shadow(0 1px 0 var(--shade-45)); }
-.hd-pile small { position: absolute; left: 50%; top: -13px; transform: translateX(-50%); font-size: 9.5px; font-weight: 800; color: var(--on-color); text-shadow: 0 1px 2px var(--hd-ink-shadow); white-space: nowrap; }
-.hd-chips { display: inline-flex; align-items: flex-end; gap: 2px; }
-.hd-chips.is-pending { opacity: .75; outline: 2px dashed var(--cg-gold); outline-offset: 2px; border-radius: 6px; }
-.hd-fly { display: flex; align-items: flex-end; }
-.hd-fly .hd-chips { --chip: 18px; }
+.hd-pile {
+  position: relative;
+  display: inline-block;
+  width: var(--chip, 20px);
+  height: calc(var(--chip, 20px) + (var(--n) - 1) * 3px);
+}
+.hd-pile i {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--k) * 3px);
+  width: var(--chip, 20px);
+  height: var(--chip, 20px);
+  filter: drop-shadow(0 1px 0 var(--shade-45));
+}
+.hd-pile small {
+  position: absolute;
+  left: 50%;
+  top: -13px;
+  transform: translateX(-50%);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--on-color);
+  text-shadow: 0 1px 2px var(--hd-ink-shadow);
+  white-space: nowrap;
+}
+.hd-chips {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+.hd-chips.is-pending {
+  opacity: 0.75;
+  outline: 2px dashed var(--cg-gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.hd-fly {
+  display: flex;
+  align-items: flex-end;
+}
+.hd-fly .hd-chips {
+  --chip: 18px;
+}

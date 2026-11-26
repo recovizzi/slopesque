@@ -10,9 +10,12 @@ async function toggle(tab) {
   try {
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['panel.js'] });
   } catch {
-    await chrome.action.setPopup({ tabId: tab.id, popup: 'app/index.html' });   // the next clicks on this page too
-    try { await chrome.action.openPopup(); }
-    catch { chrome.windows.create({ url: 'app/index.html', type: 'popup', width: 800, height: 620 }); }
+    await chrome.action.setPopup({ tabId: tab.id, popup: 'app/index.html' }); // the next clicks on this page too
+    try {
+      await chrome.action.openPopup();
+    } catch {
+      chrome.windows.create({ url: 'app/index.html', type: 'popup', width: 800, height: 620 });
+    }
   }
 }
 
@@ -26,17 +29,21 @@ chrome.commands.onCommand.addListener(async command => {
 /** The option is on and the browser gave the permission to every site. */
 async function persistent() {
   const { 'slp-persist': on } = await chrome.storage.local.get({ 'slp-persist': false });
-  return on && await chrome.permissions.contains({ origins: SITES });
+  return on && (await chrome.permissions.contains({ origins: SITES }));
 }
 
 /** @param {number} tabId */
 async function inject(tabId) {
-  try { await chrome.scripting.executeScript({ target: { tabId }, files: ['panel-auto.js'] }); } catch { /* a page extensions can't touch */ }
+  try {
+    await chrome.scripting.executeScript({ target: { tabId }, files: ['panel-auto.js'] });
+  } catch {
+    /* a page extensions can't touch */
+  }
 }
 
 chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
-  if (info.status === 'loading') chrome.action.setPopup({ tabId, popup: '' }).catch(() => {});   // a page left for another one gets the panel again
-  if (info.status === 'complete' && /^https?:/.test(tab.url ?? '') && await persistent()) await inject(tabId);
+  if (info.status === 'loading') chrome.action.setPopup({ tabId, popup: '' }).catch(() => {}); // a page left for another one gets the panel again
+  if (info.status === 'complete' && /^https?:/.test(tab.url ?? '') && (await persistent())) await inject(tabId);
 });
 
 // turned on: the tabs already open get it at once

@@ -8,6 +8,9 @@ import { CardsGateway } from './cards.gateway.js';
 import { CardsSettings } from './settings.service.js';
 import { CardsTable } from './table.service.js';
 
-@Module({ imports: [RealtimeModule, DiscoveryModule],
-  providers: [CardsTable, CardsActivity, CardsSettings, CardsGateway], exports: [CardsTable] })
+@Module({
+  imports: [RealtimeModule, DiscoveryModule],
+  providers: [CardsTable, CardsActivity, CardsSettings, CardsGateway],
+  exports: [CardsTable],
+})
 export class CardsModule {}

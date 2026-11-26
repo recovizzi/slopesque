@@ -1,41 +1,207 @@
 /* The chat's pictures, panels, sticker grid, + menu and drop hint. */
 /* a picture's size is known before it loads (no jump): the largest that fits --maxw × --maxh and the column, its
    proportions kept, never above its own size */
-.msg-sticker, .msg-image, .msg-gif { display: block; height: auto; aspect-ratio: var(--w) / var(--h);
-  width: min(100%, var(--maxw), calc(var(--maxh) * var(--w) / var(--h)), calc(var(--w) * 1px)); }
-.msg-sticker { --maxw: 96px; --maxh: 96px; }
-.msg-image { --maxw: 300px; --maxh: 220px; border-radius: 10px; border: 1px solid var(--border); }
+.msg-sticker,
+.msg-image,
+.msg-gif {
+  display: block;
+  height: auto;
+  aspect-ratio: var(--w) / var(--h);
+  width: min(100%, var(--maxw), calc(var(--maxh) * var(--w) / var(--h)), calc(var(--w) * 1px));
+}
+.msg-sticker {
+  --maxw: 96px;
+  --maxh: 96px;
+}
+.msg-image {
+  --maxw: 300px;
+  --maxh: 220px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
 /* a GIF: its box takes the size (so the badge and the star sit on the picture), the picture fills it */
-.msg-gif-box { --maxw: 240px; --maxh: 200px; position: relative; display: block;
-  width: min(100%, var(--maxw), calc(var(--maxh) * var(--w) / var(--h)), calc(var(--w) * 1px)); }
-.msg-gif-box .msg-gif { width: 100%; border-radius: 10px; }
-.msg-gif-fav { opacity: 0; } /* the window's .gif-fav look; shown on hover, or lit when a favourite */
-.msg-gif-box:hover .msg-gif-fav, .msg-gif-fav:focus-visible, .msg-gif-fav.on { opacity: 1; }
-.chat-note { margin: 0 10px 6px; font-size: 12px; color: var(--muted); }
-.chat-panel { margin: 0 8px 6px; padding: 8px; display: flex; flex-direction: column; gap: 8px; max-height: 60%; overflow: auto; flex: none;
-  border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
-.panel-head { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-.panel-head b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.panel-head small { color: var(--muted); white-space: nowrap; }
-.upload-preview { display: grid; place-items: center; padding: 6px; border-radius: 8px;
-  background: repeating-conic-gradient(var(--surface) 0 25%, var(--bg) 0 50%) 0 0 / 16px 16px; }
-.upload-preview img { display: block; max-width: 100%; max-height: 150px; }
-.upload-choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
-.sticker-grid { list-style: none; margin: 0; padding: 4px 4px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 8px; }
-.sticker-grid li { position: relative; }
-.sticker-item { width: 100%; aspect-ratio: 1; display: grid; place-items: center; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; }
-.sticker-item:hover, .sticker-item:focus-visible { border-color: var(--accent); outline: none; }
-.sticker-item img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; }
-.sticker-del { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: var(--text); color: var(--bg);
-  display: none; place-items: center; cursor: pointer; }
-.sticker-grid li:hover .sticker-del, .sticker-del:focus-visible { display: grid; }
-.sticker-del svg { width: 10px; height: 10px; }
-.plus-wrap { position: relative; }
-.plus-menu { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 6; min-width: 150px; padding: 4px; display: flex; flex-direction: column;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); }
-.plus-menu button { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border: 0; border-radius: 7px; background: none; cursor: pointer; text-align: left; font-weight: 600; }
-.plus-menu button:hover, .plus-menu button:focus-visible { background: var(--surface-2); outline: none; }
-.plus-menu svg { width: 16px; height: 16px; color: var(--muted); }
-.drop-hint { position: absolute; inset: 6px; z-index: 5; display: none; place-items: center; align-content: center; gap: 6px; pointer-events: none;
-  border: 2px dashed var(--accent); border-radius: 12px; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); font-weight: 700; }
-.chat-box.is-drop .drop-hint { display: grid; }
+.msg-gif-box {
+  --maxw: 240px;
+  --maxh: 200px;
+  position: relative;
+  display: block;
+  width: min(100%, var(--maxw), calc(var(--maxh) * var(--w) / var(--h)), calc(var(--w) * 1px));
+}
+.msg-gif-box .msg-gif {
+  width: 100%;
+  border-radius: 10px;
+}
+.msg-gif-fav {
+  opacity: 0;
+} /* the window's .gif-fav look; shown on hover, or lit when a favourite */
+.msg-gif-box:hover .msg-gif-fav,
+.msg-gif-fav:focus-visible,
+.msg-gif-fav.on {
+  opacity: 1;
+}
+.chat-note {
+  margin: 0 10px 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.chat-panel {
+  margin: 0 8px 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 60%;
+  overflow: auto;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.panel-head b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panel-head small {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.upload-preview {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-radius: 8px;
+  background: repeating-conic-gradient(var(--surface) 0 25%, var(--bg) 0 50%) 0 0 / 16px 16px;
+}
+.upload-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 150px;
+}
+.upload-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 6px;
+}
+.sticker-grid {
+  list-style: none;
+  margin: 0;
+  padding: 4px 4px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  gap: 8px;
+}
+.sticker-grid li {
+  position: relative;
+}
+.sticker-item {
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.sticker-item:hover,
+.sticker-item:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+.sticker-item img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+.sticker-del {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  display: none;
+  place-items: center;
+  cursor: pointer;
+}
+.sticker-grid li:hover .sticker-del,
+.sticker-del:focus-visible {
+  display: grid;
+}
+.sticker-del svg {
+  width: 10px;
+  height: 10px;
+}
+.plus-wrap {
+  position: relative;
+}
+.plus-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 6;
+  min-width: 150px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+.plus-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font-weight: 600;
+}
+.plus-menu button:hover,
+.plus-menu button:focus-visible {
+  background: var(--surface-2);
+  outline: none;
+}
+.plus-menu svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.drop-hint {
+  position: absolute;
+  inset: 6px;
+  z-index: 5;
+  display: none;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  pointer-events: none;
+  border: 2px dashed var(--accent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent);
+  font-weight: 700;
+}
+.chat-box.is-drop .drop-hint {
+  display: grid;
+}

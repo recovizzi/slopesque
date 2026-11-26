@@ -9,15 +9,24 @@ import { StorageService } from '../storage/storage.service.js';
 
 @Controller('api/health')
 export class HealthController {
-  constructor(@Inject(ENV) private readonly env: Env, @Inject(DB) private readonly db: Db,
-    private readonly cache: CacheService, private readonly storage: StorageService) {}
+  constructor(
+    @Inject(ENV) private readonly env: Env,
+    @Inject(DB) private readonly db: Db,
+    private readonly cache: CacheService,
+    private readonly storage: StorageService,
+  ) {}
 
   @Get()
   async health() {
     let postgres: 'ok' | 'down' = 'ok';
-    try { await this.db.execute(sql`select 1`); } catch { postgres = 'down'; }
+    try {
+      await this.db.execute(sql`select 1`);
+    } catch {
+      postgres = 'down';
+    }
     const usage = postgres === 'ok' ? await this.storage.usage().catch(() => null) : null;
-    const gifs = this.env.KLIPY_API_KEY || this.env.GIPHY_API_KEY || this.env.KLIPY_API_KEY_WITH_AD ? 'configured' : 'off';
+    const gifs =
+      this.env.KLIPY_API_KEY || this.env.GIPHY_API_KEY || this.env.KLIPY_API_KEY_WITH_AD ? 'configured' : 'off';
     return {
       status: postgres === 'ok' ? 'ok' : 'down',
       protocol: PROTOCOL_VERSION,

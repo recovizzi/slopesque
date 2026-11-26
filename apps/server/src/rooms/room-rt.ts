@@ -4,7 +4,11 @@ import type { Vote } from '@slopesque/engines';
 import type { Account } from '../accounts/accounts.service.js';
 import type { Room } from './rooms.service.js';
 
-export interface MemberRt { sockets: Set<string>; awaySince: number | null; grace: NodeJS.Timeout | null }
+export interface MemberRt {
+  sockets: Set<string>;
+  awaySince: number | null;
+  grace: NodeJS.Timeout | null;
+}
 
 /** Each module's state in a room (an activity's round, the effects running…), under its own name. Empty here: every
  *  module adds its slot by augmenting this interface (`declare module '…/rooms/room-rt.js' { interface RoomSlots … }`),
@@ -23,4 +27,8 @@ export interface RoomRt {
   slots: RoomSlots;
 }
 
-export interface SocketData { account: Account; ip: string; roomId: string | null }
+export interface SocketData {
+  account: Account;
+  ip: string;
+  roomId: string | null;
+}

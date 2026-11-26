@@ -21,8 +21,12 @@ const ORDER: readonly string[] = Object.keys(CARD_PLAYERS);
 export class CardsTable implements OnModuleInit {
   private readonly games = new Map<CardGameKey, CardGame>();
 
-  constructor(@Inject(ENV) readonly env: Env, private readonly rooms: RoomRegistry,
-    private readonly members: RoomMembers, private readonly discovery: DiscoveryService) {}
+  constructor(
+    @Inject(ENV) readonly env: Env,
+    private readonly rooms: RoomRegistry,
+    private readonly members: RoomMembers,
+    private readonly discovery: DiscoveryService,
+  ) {}
 
   /** The card games join the table once every module is instantiated (each its module, imported once). */
   onModuleInit() {
@@ -40,51 +44,91 @@ export class CardsTable implements OnModuleInit {
     return g;
   }
   /** The game of this key, if the table has it (a key read from the saved rules). */
-  find(key: string) { return [...this.games.values()].find(g => g.key === key); }
+  find(key: string) {
+    return [...this.games.values()].find(g => g.key === key);
+  }
   /** The game the table plays now. */
-  current(rt: RoomRt) { return this.game(rt.slots.cards.game); }
+  current(rt: RoomRt) {
+    return this.game(rt.slots.cards.game);
+  }
 
   /** The table of a room that starts being played: each game's seats as the host chose them (saved), else its default;
    *  the protocol's default game (cardGameOf). */
   init(rt: RoomRt) {
-    const defaults = Object.fromEntries([...this.games.values()].map(g => [g.key, g.defaultPlayers])) as
-      Record<CardGameKey, number>;
+    const defaults = Object.fromEntries([...this.games.values()].map(g => [g.key, g.defaultPlayers])) as Record<
+      CardGameKey,
+      number
+    >;
     const settings = { ...defaults, ...((rt.room.rules.cards as object | undefined) ?? {}) };
     const game = cardGameOf({});
-    rt.slots.cards = { game, players: defaults[game], settings, settled: false, seats: [], paid: {},
-      turnSince: 0, robot: null, late: null };
+    rt.slots.cards = {
+      game,
+      players: defaults[game],
+      settings,
+      settled: false,
+      seats: [],
+      paid: {},
+      turnSince: 0,
+      robot: null,
+      late: null,
+    };
     for (const g of this.games.values()) g.init(rt);
   }
   /** What each game takes back from the database, right after init. */
-  async restore(rt: RoomRt) { for (const g of this.games.values()) await g.restore?.(rt); }
+  async restore(rt: RoomRt) {
+    for (const g of this.games.values()) await g.restore?.(rt);
+  }
 
   /** Every game's round dropped. */
-  clear(rt: RoomRt) { for (const g of this.games.values()) g.clear(rt); }
-  inRound(rt: RoomRt) { return this.current(rt).inRound(rt); }
-  turnOf(rt: RoomRt) { return this.current(rt).turn(rt); }
+  clear(rt: RoomRt) {
+    for (const g of this.games.values()) g.clear(rt);
+  }
+  inRound(rt: RoomRt) {
+    return this.current(rt).inRound(rt);
+  }
+  turnOf(rt: RoomRt) {
+    return this.current(rt).turn(rt);
+  }
   /** After a move or a change of seats, in the game played now. */
-  after(rt: RoomRt, before: string | null = null) { return this.current(rt).after(rt, before); }
+  after(rt: RoomRt, before: string | null = null) {
+    return this.current(rt).after(rt, before);
+  }
 
   /** What a player sees: the seats, his own hand (the others' as backs), the last round's points, the late seat. */
   view(rt: RoomRt, me: string): CardsView {
-    const c = rt.slots.cards, mine = Table.seatOfUser(c.seats, me)?.id ?? null;
+    const c = rt.slots.cards,
+      mine = Table.seatOfUser(c.seats, me)?.id ?? null;
     // each game's view fills its own round (null: none), the CardGame's contract: together, the whole CardsView
     const games = Object.assign({}, ...[...this.games.values()].map(g => g.view(rt, mine))) as Partial<CardsView>;
-    return { game: c.game, players: c.players, settings: c.settings, seats: c.seats,
-      ...games, next: games.next ?? null, paid: c.paid, turnSince: c.turnSince, late: this.lateSeat(rt) } as CardsView;
+    return {
+      game: c.game,
+      players: c.players,
+      settings: c.settings,
+      seats: c.seats,
+      ...games,
+      next: games.next ?? null,
+      paid: c.paid,
+      turnSince: c.turnSince,
+      late: this.lateSeat(rt),
+    } as CardsView;
   }
-  async emit(rt: RoomRt) { await this.rooms.emitEach(rt, me => ({ type: 'cards', cards: this.view(rt, me) })); }
+  async emit(rt: RoomRt) {
+    await this.rooms.emitEach(rt, me => ({ type: 'cards', cards: this.view(rt, me) }));
+  }
 
   /** The name at a seat: its player's (or the player whose points it plays for), else its robot's. */
   async seatName(rt: RoomRt, seat: string) {
-    const s = rt.slots.cards.seats.find(x => x.id === seat), uid = s ? s.user ?? s.credit : null;
+    const s = rt.slots.cards.seats.find(x => x.id === seat),
+      uid = s ? (s.user ?? s.credit) : null;
     if (!uid) return s?.bot ?? '?';
     return this.members.nameOf(rt, uid);
   }
 
   /** The player whose turn has lasted 30 s or more (a player, not a robot): /kick may propose to make him leave. */
   lateSeat(rt: RoomRt) {
-    const c = rt.slots.cards, turn = this.turnOf(rt), s = turn !== null ? c.seats.find(x => x.id === turn) : null;
+    const c = rt.slots.cards,
+      turn = this.turnOf(rt),
+      s = turn !== null ? c.seats.find(x => x.id === turn) : null;
     if (!s?.user || Date.now() - c.turnSince < KICK_AFTER_MS) return null;
     return { seat: s.id, user: s.user, secs: Math.floor((Date.now() - c.turnSince) / 1000) };
   }
@@ -92,25 +136,42 @@ export class CardsTable implements OnModuleInit {
   /** The table of a card game, before its first deal (or another number of seats): the players already seated keep
    *  their seat, robots on the others; players take a seat before the host deals (the robots wait for the deal). */
   prepare(rt: RoomRt, game: CardGameKey) {
-    const c = rt.slots.cards, n = c.settings[game];
+    const c = rt.slots.cards,
+      n = c.settings[game];
     if (this.inRound(rt) && c.game === game) return;
     if (c.game === game && c.seats.length === n) return;
-    const seated = c.seats.map(s => s.user).filter((u): u is string => !!u).slice(0, n);
+    const seated = c.seats
+      .map(s => s.user)
+      .filter((u): u is string => !!u)
+      .slice(0, n);
     c.seats = Table.seatTable(seated, n).slice(0, n);
-    c.game = game; c.players = n; this.clear(rt); c.paid = {};
+    c.game = game;
+    c.players = n;
+    this.clear(rt);
+    c.paid = {};
   }
 
   /** A step of the round: the clock of the turn starts again when the turn moves; the timers of the step before go. */
   restart(rt: RoomRt, turn: string | null, before: string | null) {
     const c = rt.slots.cards;
     if (turn !== before) c.turnSince = Date.now();
-    if (c.robot) { clearTimeout(c.robot); c.robot = null; }
-    if (c.late) { clearTimeout(c.late); c.late = null; }
+    if (c.robot) {
+      clearTimeout(c.robot);
+      c.robot = null;
+    }
+    if (c.late) {
+      clearTimeout(c.late);
+      c.late = null;
+    }
   }
 
   /** A player's turn: at 30 s, the « Exclure ? » button appears on his seat. */
-  waitFor(rt: RoomRt) { rt.slots.cards.late = setTimeout(() => void this.emit(rt), KICK_AFTER_MS + 200); }
+  waitFor(rt: RoomRt) {
+    rt.slots.cards.late = setTimeout(() => void this.emit(rt), KICK_AFTER_MS + 200);
+  }
 
   /** A new round: each seat's points go to whoever sits there now. */
-  credit(rt: RoomRt) { rt.slots.cards.seats = rt.slots.cards.seats.map(s => ({ ...s, credit: s.user })); }
+  credit(rt: RoomRt) {
+    rt.slots.cards.seats = rt.slots.cards.seats.map(s => ({ ...s, credit: s.user }));
+  }
 }

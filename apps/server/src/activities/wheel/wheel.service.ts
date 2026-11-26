@@ -11,32 +11,54 @@ import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 
 interface WheelRt {
-  phase: WheelView['phase']; items: WheelView['items']; spin: WheelView['spin']; needle: number; round: number;
+  phase: WheelView['phase'];
+  items: WheelView['items'];
+  spin: WheelView['spin'];
+  needle: number;
+  round: number;
   timer: NodeJS.Timeout | null;
 }
-declare module '../../rooms/room-rt.js' { interface RoomSlots { wheel: WheelRt } }
+declare module '../../rooms/room-rt.js' {
+  interface RoomSlots {
+    wheel: WheelRt;
+  }
+}
 
 /** Why a wheel can't be spun (Wheel.problem), in words. */
-const PROBLEMS = { over: 'Le total des poids dépasse 100.', invalid: 'Un poids n\'est pas un nombre.',
-  empty: 'Il faut au moins 2 propositions, toutes écrites.', zero: 'Tous les poids sont à 0.' };
+const PROBLEMS = {
+  over: 'Le total des poids dépasse 100.',
+  invalid: "Un poids n'est pas un nombre.",
+  empty: 'Il faut au moins 2 propositions, toutes écrites.',
+  zero: 'Tous les poids sont à 0.',
+};
 
 @RoomActivity()
 @Injectable()
 export class WheelActivity implements Activity {
   readonly key = 'wheel';
 
-  constructor(private readonly rooms: RoomRegistry, private readonly switcher: ActivitySwitch,
-    private readonly voice: RoomVoice) {}
+  constructor(
+    private readonly rooms: RoomRegistry,
+    private readonly switcher: ActivitySwitch,
+    private readonly voice: RoomVoice,
+  ) {}
 
-  label() { return ACTIVITY_NAMES.wheel; }
+  label() {
+    return ACTIVITY_NAMES.wheel;
+  }
 
   init(rt: RoomRt) {
     const ws = (rt.room.rules.wheel ?? {}) as { items?: WheelView['items']; needle?: number; round?: number };
-    const items = ws.items ?? [{ label: '', weight: '' }, { label: '', weight: '' }];
+    const items = ws.items ?? [
+      { label: '', weight: '' },
+      { label: '', weight: '' },
+    ];
     rt.slots.wheel = { phase: 'writing', items, spin: null, needle: ws.needle ?? 0, round: ws.round ?? 1, timer: null };
   }
 
-  view(rt: RoomRt) { return { wheel: this.wheelView(rt) }; }
+  view(rt: RoomRt) {
+    return { wheel: this.wheelView(rt) };
+  }
 
   /** A draw cut short: lost, the wheel back to its writing. */
   async cancel(rt: RoomRt, to: ActivityChoice) {
@@ -52,14 +74,16 @@ export class WheelActivity implements Activity {
     const w = rt.slots.wheel;
     return { phase: w.phase, items: w.items, spin: w.spin, needle: w.needle, round: w.round };
   }
-  private emit(rt: RoomRt) { this.rooms.emit(rt, { type: 'wheel', wheel: this.wheelView(rt) }); }
+  private emit(rt: RoomRt) {
+    this.rooms.emit(rt, { type: 'wheel', wheel: this.wheelView(rt) });
+  }
 
   /** The host builds the wheel: everyone sees it as it is typed. */
   async set(rt: RoomRt, me: string, items: WheelView['items']) {
     this.rooms.hostOnly(rt, me);
     const w = rt.slots.wheel;
     if (w.phase === 'spinning') throw new UserError('La roue tourne.');
-    const after = w.phase === 'result';   // changed after a draw: the next one
+    const after = w.phase === 'result'; // changed after a draw: the next one
     rt.slots.wheel = { ...w, items, phase: after ? 'writing' : w.phase, round: w.round + (after ? 1 : 0) };
     await this.rooms.saveRules(rt, 'wheel', { items, needle: rt.slots.wheel.needle });
     this.emit(rt);
@@ -72,7 +96,8 @@ export class WheelActivity implements Activity {
     const why = Wheel.problem(rt.slots.wheel.items);
     if (why) throw new UserError(PROBLEMS[why]);
     await this.switcher.enter(rt, { activity: 'wheel' });
-    const w = rt.slots.wheel, spin = Wheel.draw(w.items, Date.now(), w.needle);
+    const w = rt.slots.wheel,
+      spin = Wheel.draw(w.items, Date.now(), w.needle);
     rt.slots.wheel = { ...w, phase: 'spinning', spin, timer: setTimeout(() => void this.stop(rt), Wheel.SPIN_MS) };
     await this.voice.say(rt, 'La roue tourne…');
     this.emit(rt);
@@ -82,7 +107,11 @@ export class WheelActivity implements Activity {
     const s = rt.slots.wheel.spin;
     if (rt.slots.wheel.phase !== 'spinning' || !s) return;
     rt.slots.wheel = { ...rt.slots.wheel, phase: 'result', needle: s.angle, timer: null };
-    await this.rooms.saveRules(rt, 'wheel', { items: rt.slots.wheel.items, needle: s.angle, round: rt.slots.wheel.round + 1 });
+    await this.rooms.saveRules(rt, 'wheel', {
+      items: rt.slots.wheel.items,
+      needle: s.angle,
+      round: rt.slots.wheel.round + 1,
+    });
     const label = s.items[s.winner]?.label.trim() || `Proposition ${s.winner + 1}`;
     await this.voice.say(rt, `Roulette : « ${label} » (${Math.round(s.shares[s.winner] ?? 0)} % de chances).`);
     this.emit(rt);

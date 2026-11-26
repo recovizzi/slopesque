@@ -16,8 +16,17 @@ import { SocketModule } from './realtime/socket-server.js';
 import { HubModule } from './rooms/hub.module.js';
 
 @Module({
-  imports: [ConfigModule, DbModule, HealthModule, AccountsModule, MediaModule, SocketModule, RealtimeModule, HubModule,
-    ActivitiesModule],
+  imports: [
+    ConfigModule,
+    DbModule,
+    HealthModule,
+    AccountsModule,
+    MediaModule,
+    SocketModule,
+    RealtimeModule,
+    HubModule,
+    ActivitiesModule,
+  ],
   providers: [ConnectionGateway, AccountsGateway],
 })
 export class AppModule {}

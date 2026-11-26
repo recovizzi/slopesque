@@ -7,6 +7,8 @@ import { TarotOptions } from './options.service.js';
 import { TarotGateway } from './tarot.gateway.js';
 import { TarotGame } from './tarot.service.js';
 
-@Module({ imports: [MediaModule, RealtimeModule, CardsModule, PalmaresModule],
-  providers: [TarotGame, TarotOptions, TarotGateway] })
+@Module({
+  imports: [MediaModule, RealtimeModule, CardsModule, PalmaresModule],
+  providers: [TarotGame, TarotOptions, TarotGateway],
+})
 export class TarotModule {}

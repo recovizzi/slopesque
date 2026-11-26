@@ -5,6 +5,10 @@ import { CacheModule } from '../cache/cache.module.js';
 import { AccountsController } from './accounts.controller.js';
 import { AccountsService } from './accounts.service.js';
 
-@Module({ imports: [CacheModule], providers: [AccountsService], controllers: [AccountsController],
-  exports: [AccountsService] })
+@Module({
+  imports: [CacheModule],
+  providers: [AccountsService],
+  controllers: [AccountsController],
+  exports: [AccountsService],
+})
 export class AccountsModule {}

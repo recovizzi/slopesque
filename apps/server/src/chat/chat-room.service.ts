@@ -11,7 +11,11 @@ import { ChatService } from './chat.service.js';
 
 @Injectable()
 export class ChatRoom {
-  constructor(private readonly chat: ChatService, private readonly rooms: RoomRegistry, private readonly previews: PreviewService) {}
+  constructor(
+    private readonly chat: ChatService,
+    private readonly rooms: RoomRegistry,
+    private readonly previews: PreviewService,
+  ) {}
 
   /** A player's message (and the message it answers). */
   async post(rt: RoomRt, from: string, text: string, replyTo: number | null = null) {
@@ -22,7 +26,14 @@ export class ChatRoom {
   }
 
   /** A picture in the chat, with what was written with it (and the message it answers). */
-  async sendPicture(rt: RoomRt, from: string, kind: 'image' | 'sticker', pic: MediaRow, replyTo: number | null = null, text = '') {
+  async sendPicture(
+    rt: RoomRt,
+    from: string,
+    kind: 'image' | 'sticker',
+    pic: MediaRow,
+    replyTo: number | null = null,
+    text = '',
+  ) {
     const message = await this.chat.sendMedia(rt.room.id, from, kind, pic, replyTo, text);
     this.rooms.emit(rt, { type: 'message', message });
     this.preview(rt, message.id, text);
@@ -37,7 +48,7 @@ export class ChatRoom {
   /** My reaction added, or removed when I had it. */
   async react(rt: RoomRt, me: string, id: number, emoji: string) {
     const r = await this.chat.react(rt.room.id, id, me, emoji);
-    if (!r) throw new UserError('Ce message n\'existe plus.');
+    if (!r) throw new UserError("Ce message n'existe plus.");
     this.rooms.emit(rt, { type: 'reactions', id, reactions: r });
   }
 

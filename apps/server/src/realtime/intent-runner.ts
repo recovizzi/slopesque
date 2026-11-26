@@ -15,22 +15,35 @@ type Answer<N extends IntentName> = IntentResults[N] | (null extends IntentResul
 /** What the runner reads of a socket: its data (the player's account, his room). */
 type Player = Pick<Socket, 'data'>;
 type Limit = 'messages' | 'reactions' | 'effects' | 'joins' | 'gifs';
-const SLOW_DOWN: Record<Limit, string> = { messages: 'Doucement : trop de messages.', reactions: 'Doucement : trop de réactions.',
-  effects: 'Doucement : trop d\'effets.', joins: 'Trop de salons essayés : attends une minute.',
-  gifs: 'Doucement : trop de recherches de GIF.' };
+const SLOW_DOWN: Record<Limit, string> = {
+  messages: 'Doucement : trop de messages.',
+  reactions: 'Doucement : trop de réactions.',
+  effects: "Doucement : trop d'effets.",
+  joins: 'Trop de salons essayés : attends une minute.',
+  gifs: 'Doucement : trop de recherches de GIF.',
+};
 
 @Injectable()
 export class IntentRunner {
   private readonly log = new Logger('Temps réel');
 
-  constructor(private readonly cache: CacheService, private readonly rooms: RoomRegistry) {}
+  constructor(
+    private readonly cache: CacheService,
+    private readonly rooms: RoomRegistry,
+  ) {}
 
   /** Validates an intent, runs it, answers { ok, value } (null when it answers nothing) or { ok: false, error } (an
    *  unexpected error is logged). */
-  async run<N extends IntentName>(name: N, body: unknown, fn: (v: Intent<N>) => Promise<Answer<N>>): Promise<Ack<IntentResults[N]>> {
+  async run<N extends IntentName>(
+    name: N,
+    body: unknown,
+    fn: (v: Intent<N>) => Promise<Answer<N>>,
+  ): Promise<Ack<IntentResults[N]>> {
     const v = intents[name].safeParse(body ?? {});
     if (!v.success) return { ok: false, error: 'Demande invalide.' };
-    try { return { ok: true, value: (await fn(v.data as Intent<N>) ?? null) as IntentResults[N] }; } catch (e) {
+    try {
+      return { ok: true, value: ((await fn(v.data as Intent<N>)) ?? null) as IntentResults[N] };
+    } catch (e) {
       if (e instanceof UserError) return { ok: false, error: e.message };
       this.log.error(`${name} : ${(e as Error).stack ?? e}`);
       return { ok: false, error: 'Erreur du serveur : réessaie.' };
@@ -38,12 +51,18 @@ export class IntentRunner {
   }
 
   /** The same, for a player in a room (« Tu n'es dans aucun salon. » otherwise): his room and his account. */
-  inRoom<N extends IntentName>(s: Player, name: N, body: unknown,
-    fn: (v: Intent<N>, rt: RoomRt, me: Account) => Promise<Answer<N>>) {
+  inRoom<N extends IntentName>(
+    s: Player,
+    name: N,
+    body: unknown,
+    fn: (v: Intent<N>, rt: RoomRt, me: Account) => Promise<Answer<N>>,
+  ) {
     return this.run(name, body, v => fn(v, this.rooms.roomOf(s), this.me(s)));
   }
 
-  me(s: Player) { return (s.data as SocketData).account; }
+  me(s: Player) {
+    return (s.data as SocketData).account;
+  }
 
   /** The player's rate of messages, reactions, effects, rooms tried, GIF searches (LIMITS): over it, said to him. */
   async limit(s: Player, what: Limit) {

@@ -7,7 +7,18 @@ import { Hand, useKeyed, useSelection } from '../Hand';
 import type { TableActions } from '../model';
 import { RoleBadge } from '../SeatPill';
 import { CoincheCard, Sign } from './CoincheCard';
-import { bidReady, handState, multWord, myTeam, pick, playHint, suitTitle, trumpOf, valueName, type BidChoice } from './model';
+import {
+  bidReady,
+  handState,
+  multWord,
+  myTeam,
+  pick,
+  playHint,
+  suitTitle,
+  trumpOf,
+  valueName,
+  type BidChoice,
+} from './model';
 
 type G = CO.Coinche;
 type Name = (seat: string) => string;
@@ -174,7 +185,9 @@ function PlayBar(props: { g: G; me: string; sel: CO.CCard | undefined; active: b
   return (
     <div className="cg-actions">
       {mine !== null && g.contract && (
-        <RoleBadge className={cls('co-team', ours ? 'us' : 'them')}>{ours ? 'Nous prenons' : 'Nous défendons'}</RoleBadge>
+        <RoleBadge className={cls('co-team', ours ? 'us' : 'them')}>
+          {ours ? 'Nous prenons' : 'Nous défendons'}
+        </RoleBadge>
       )}
       <span className="cg-hint">{playHint(g, me, sel)}</span>
       <Button

@@ -15,12 +15,24 @@ import { Scores } from '../../rooms/scores.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { Palmares } from '../palmares/palmares.service.js';
 
-interface DiskRt { state: D.DiskState; timer: NodeJS.Timeout | null }
-declare module '../../rooms/room-rt.js' { interface RoomSlots { disk: DiskRt } }
+interface DiskRt {
+  state: D.DiskState;
+  timer: NodeJS.Timeout | null;
+}
+declare module '../../rooms/room-rt.js' {
+  interface RoomSlots {
+    disk: DiskRt;
+  }
+}
 
 /** The engine's refusal, said to the player. */
 const said = <T>(f: () => T): T => {
-  try { return f(); } catch (e) { if (e instanceof D.DiskError) throw new UserError(e.message); throw e; }
+  try {
+    return f();
+  } catch (e) {
+    if (e instanceof D.DiskError) throw new UserError(e.message);
+    throw e;
+  }
 };
 
 @RoomActivity()
@@ -28,9 +40,14 @@ const said = <T>(f: () => T): T => {
 export class DiskActivity implements Activity {
   readonly key = 'disk';
 
-  constructor(private readonly rooms: RoomRegistry, private readonly palmares: Palmares,
-    private readonly switcher: ActivitySwitch, private readonly members: RoomMembers, private readonly voice: RoomVoice,
-    private readonly scores: Scores) {}
+  constructor(
+    private readonly rooms: RoomRegistry,
+    private readonly palmares: Palmares,
+    private readonly switcher: ActivitySwitch,
+    private readonly members: RoomMembers,
+    private readonly voice: RoomVoice,
+    private readonly scores: Scores,
+  ) {}
 
   /** « Demi-disque », or with its mode (« Demi-disque · Amphithéâtre »). */
   label(c: ActivityChoice) {
@@ -40,7 +57,11 @@ export class DiskActivity implements Activity {
   init(rt: RoomRt) {
     const saved = (rt.room.rules.disk ?? {}) as { rules?: D.DiskRules; round?: number };
     const round = saved.round ?? 1;
-    const state: D.DiskState = { ...D.newDisk({ ...D.DEFAULT_RULES, ...saved.rules }), round, phase: round > 1 ? 'writing' : 'lobby' };
+    const state: D.DiskState = {
+      ...D.newDisk({ ...D.DEFAULT_RULES, ...saved.rules }),
+      round,
+      phase: round > 1 ? 'writing' : 'lobby',
+    };
     rt.slots.disk = { state, timer: null };
   }
 
@@ -48,17 +69,25 @@ export class DiskActivity implements Activity {
   async restore(rt: RoomRt) {
     return (rt.room.rules.disk as { guessing?: boolean } | undefined)?.guessing ? 'le tour du Demi-disque' : null;
   }
-  async forget(rt: RoomRt) { await this.save(rt); }
+  async forget(rt: RoomRt) {
+    await this.save(rt);
+  }
 
   /** Each player gets the round as he may see it (the host's answer hidden from the others until the reveal). */
-  view(rt: RoomRt, me: string) { return { disk: D.diskView(rt.slots.disk.state, me) }; }
+  view(rt: RoomRt, me: string) {
+    return { disk: D.diskView(rt.slots.disk.state, me) };
+  }
 
   async cancel(rt: RoomRt, to: ActivityChoice) {
     const d = rt.slots.disk;
     if (d.state.phase !== 'guessing' || to.activity === 'disk') return null;
-    if (d.timer) { clearTimeout(d.timer); d.timer = null; }
+    if (d.timer) {
+      clearTimeout(d.timer);
+      d.timer = null;
+    }
     d.state = { ...D.newDisk({ ...d.state.rules, ...d.state.pending }), round: d.state.round, phase: 'writing' };
-    await this.save(rt); await this.emit(rt);
+    await this.save(rt);
+    await this.emit(rt);
     return 'le tour du Demi-disque';
   }
 
@@ -74,16 +103,25 @@ export class DiskActivity implements Activity {
   /** « Réinitialiser la partie »: from the first round again. */
   async reset(rt: RoomRt) {
     const d = rt.slots.disk;
-    if (d.timer) { clearTimeout(d.timer); d.timer = null; }
+    if (d.timer) {
+      clearTimeout(d.timer);
+      d.timer = null;
+    }
     d.state = { ...D.newDisk(d.state.rules), round: 1 };
     await this.save(rt);
     await this.emit(rt);
   }
 
-  private async emit(rt: RoomRt) { await this.rooms.emitEach(rt, me => ({ type: 'disk', disk: D.diskView(rt.slots.disk.state, me) })); }
+  private async emit(rt: RoomRt) {
+    await this.rooms.emitEach(rt, me => ({ type: 'disk', disk: D.diskView(rt.slots.disk.state, me) }));
+  }
   private async save(rt: RoomRt) {
     const s = rt.slots.disk.state;
-    await this.rooms.saveRules(rt, 'disk', { rules: { ...s.rules, ...s.pending }, round: s.round, guessing: s.phase === 'guessing' });
+    await this.rooms.saveRules(rt, 'disk', {
+      rules: { ...s.rules, ...s.pending },
+      round: s.round,
+      guessing: s.phase === 'guessing',
+    });
   }
   /** The candidates of a round: the players who joined (« Participer »), connected, except the host. */
   private candidates(rt: RoomRt, playing: Set<string>) {
@@ -92,11 +130,12 @@ export class DiskActivity implements Activity {
 
   async rules(rt: RoomRt, me: string, changes: Partial<D.DiskRules>) {
     this.rooms.hostOnly(rt, me);
-    const d = rt.slots.disk, r = D.setRules(d.state, changes);
+    const d = rt.slots.disk,
+      r = D.setRules(d.state, changes);
     d.state = r.state;
     await this.save(rt);
     await this.emit(rt);
-    return r.now ? 'now' as const : 'pending' as const;
+    return r.now ? ('now' as const) : ('pending' as const);
   }
 
   /** « Participer »: a candidate of the next rounds. */
@@ -119,32 +158,42 @@ export class DiskActivity implements Activity {
   }
 
   async guess(rt: RoomRt, me: string, value: number) {
-    if (!(await this.members.playing(rt)).has(me)) throw new UserError('Clique d\'abord « Participer ».');
+    if (!(await this.members.playing(rt)).has(me)) throw new UserError("Clique d'abord « Participer ».");
     const d = rt.slots.disk;
     d.state = said(() => D.guess(d.state, me, value));
     await this.emit(rt);
     const playing = await this.members.playing(rt);
-    if (D.allValidated(d.state, this.candidates(rt, playing))) await this.reveal(rt);   // everyone validated: no need to wait
+    if (D.allValidated(d.state, this.candidates(rt, playing))) await this.reveal(rt); // everyone validated: no need to wait
   }
 
   /** The end of the answer time (or everyone validated): the points, the Palmarès, the pending rules. */
   private async reveal(rt: RoomRt) {
     const d = rt.slots.disk;
     if (d.state.phase !== 'guessing') return;
-    if (d.timer) { clearTimeout(d.timer); d.timer = null; }
+    if (d.timer) {
+      clearTimeout(d.timer);
+      d.timer = null;
+    }
     const r = D.reveal(d.state);
     d.state = r.state;
     for (const [id, pts] of Object.entries(r.points)) if (pts) await this.scores.add(rt, id, 'disk', pts);
     const top = Math.max(0, ...Object.values(r.state.results).map(x => x.points));
-    const humans = Object.keys(r.state.results).length;   // the Palmarès: a round counts for the level with 2 players or more
+    const humans = Object.keys(r.state.results).length; // the Palmarès: a round counts for the level with 2 players or more
     for (const [id, x] of Object.entries(r.state.results)) {
-      await this.palmares.record(rt, 'disk', { account: id, won: x.points === top && top > 0, pts: x.points, perfect: x.perfect, humans });
+      await this.palmares.record(rt, 'disk', {
+        account: id,
+        won: x.points === top && top > 0,
+        pts: x.points,
+        perfect: x.perfect,
+        humans,
+      });
     }
     await this.save(rt);
     await this.emit(rt);
     for (const id of Object.keys(r.points)) await this.members.emit(rt, id);
     if (r.best) {
-      const [best, { points, perfect }] = r.best, name = await this.members.nameOf(rt, best);
+      const [best, { points, perfect }] = r.best,
+        name = await this.members.nameOf(rt, best);
       await this.voice.say(rt, `${name} gagne le tour (+${points}${perfect ? ', perfect !' : ''})`);
     }
   }
@@ -152,7 +201,7 @@ export class DiskActivity implements Activity {
   async next(rt: RoomRt, me: string) {
     this.rooms.hostOnly(rt, me);
     const d = rt.slots.disk;
-    if (d.state.phase === 'guessing') throw new UserError('Le tour n\'est pas fini.');
+    if (d.state.phase === 'guessing') throw new UserError("Le tour n'est pas fini.");
     d.state = D.nextRound(d.state);
     await this.save(rt);
     await this.emit(rt);

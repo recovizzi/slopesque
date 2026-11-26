@@ -19,14 +19,22 @@ export { aiBid, aiCall, aiChelem, aiDiscard, aiHandful, strength } from './tarot
 // ------------------------------------------------------------------ the decision
 /** What a robot does now (its seat's view, its level): a bid, a call, an écart or a card (with a poignée shown before
  *  its first card). `play` is the engine's (to simulate at « fort »). */
-export function decide(t: Tarot, me: string, level: Level, rng: Rng, play: (w: Tarot, id: string, c: TCard) => boolean):
-  { bid: Bid } | { call: string } | { discard: TCard[] } | { play: TCard; handful: 1 | 2 | 3 | null } {
+export function decide(
+  t: Tarot,
+  me: string,
+  level: Level,
+  rng: Rng,
+  play: (w: Tarot, id: string, c: TCard) => boolean,
+): { bid: Bid } | { call: string } | { discard: TCard[] } | { play: TCard; handful: 1 | 2 | 3 | null } {
   if (t.phase === 'bid') return { bid: aiBid(t, me, level, rng) };
   if (t.phase === 'call') return { call: aiCall(t) };
   if (t.phase === 'dog') return { discard: aiDiscard(t) };
-  const m = remember(t, me), handful = aiHandful(t, me, level, rng);
-  if (level === 'facile' && rng() < 0.35) {   // a beginner's mistake: any card, but never a bout thrown away
-    const cards = legal(t, me), plain = cards.filter(c => !isBout(c) || cards.length === 1);
+  const m = remember(t, me),
+    handful = aiHandful(t, me, level, rng);
+  if (level === 'facile' && rng() < 0.35) {
+    // a beginner's mistake: any card, but never a bout thrown away
+    const cards = legal(t, me),
+      plain = cards.filter(c => !isBout(c) || cards.length === 1);
     return { play: plain[Math.floor(rng() * plain.length)] ?? cards[0]!, handful };
   }
   const card = level === 'fort' ? playByLooking(m, rng, play) : playByRules(m, rng);

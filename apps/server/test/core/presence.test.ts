@@ -13,27 +13,46 @@ import { RoomVoice } from '../../src/rooms/room-voice.service.js';
 import { account, playing, room, socket } from './fixtures.js';
 
 async function setup(rt: RoomRt, known: Set<string> = new Set()) {
-  const members = { enroll: vi.fn(async (_room: string, a: { id: string }) => known.has(a.id)),
+  const members = {
+    enroll: vi.fn(async (_room: string, a: { id: string }) => known.has(a.id)),
     emit: vi.fn(async (_rt: RoomRt, _id: string) => {}),
-    seen: vi.fn(async (_room: string, _id: string, _at?: Date) => {}) };
-  const host = { set: vi.fn(async (r: RoomRt, to: string) => { r.room = { ...r.room, hostId: to }; }) };
+    seen: vi.fn(async (_room: string, _id: string, _at?: Date) => {}),
+  };
+  const host = {
+    set: vi.fn(async (r: RoomRt, to: string) => {
+      r.room = { ...r.room, hostId: to };
+    }),
+  };
   const voice = { say: vi.fn(async (_rt: RoomRt, _text: string, _general?: boolean) => {}) };
   const left = vi.fn(async (_rt: RoomRt, _id: string) => {});
   const module = await Test.createTestingModule({
-    providers: [Presence,
-      { provide: RoomRegistry, useValue: { get: (id: string) => (id === rt.room.id ? rt : undefined), all: () => [rt] } },
-    { provide: RoomMembers, useValue: members }, { provide: RoomHost, useValue: host },
-    { provide: RoomVoice, useValue: voice }, { provide: Activities, useValue: { all: () => [{ left }] } }],
+    providers: [
+      Presence,
+      {
+        provide: RoomRegistry,
+        useValue: { get: (id: string) => (id === rt.room.id ? rt : undefined), all: () => [rt] },
+      },
+      { provide: RoomMembers, useValue: members },
+      { provide: RoomHost, useValue: host },
+      { provide: RoomVoice, useValue: voice },
+      { provide: Activities, useValue: { all: () => [{ left }] } },
+    ],
   }).compile();
   return { presence: module.get(Presence), members, host, voice, left };
 }
 
 describe('Presence', () => {
-  beforeEach(() => { vi.useFakeTimers(); });
-  afterEach(() => { vi.useRealTimers(); });
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it('a first join: his row, the host of a new room, said in the chat', async () => {
-    const rt = playing(), ana = account('Ana'), s = socket(ana);
+    const rt = playing(),
+      ana = account('Ana'),
+      s = socket(ana);
     const { presence, members, host, voice } = await setup(rt);
     await presence.enter(s, rt);
     expect(members.enroll).toHaveBeenCalledWith(rt.room.id, ana);
@@ -46,24 +65,28 @@ describe('Presence', () => {
   });
 
   it('a member back: no line, no new host; a second connection changes nothing for the others', async () => {
-    const ana = account('Ana'), rt = playing(room({ hostId: 'someone' }));
+    const ana = account('Ana'),
+      rt = playing(room({ hostId: 'someone' }));
     const { presence, members, host, voice } = await setup(rt, new Set([ana.id]));
     await presence.enter(socket(ana), rt);
     expect(host.set).not.toHaveBeenCalled();
     expect(voice.say).not.toHaveBeenCalled();
-    expect(members.emit).toHaveBeenCalledTimes(1);   // he was away: now here
+    expect(members.emit).toHaveBeenCalledTimes(1); // he was away: now here
     await presence.enter(socket(ana), rt);
     expect(members.emit).toHaveBeenCalledTimes(1);
   });
 
   it('away only after the grace once his last connection left; the activities hear it', async () => {
-    const ana = account('Ana'), rt = playing(room({ hostId: 'someone' })), one = socket(ana), two = socket(ana);
+    const ana = account('Ana'),
+      rt = playing(room({ hostId: 'someone' })),
+      one = socket(ana),
+      two = socket(ana);
     const { presence, members, left } = await setup(rt, new Set([ana.id]));
     await presence.enter(one, rt);
     await presence.enter(two, rt);
     members.emit.mockClear();
     presence.leave(one);
-    expect(rt.members.get(ana.id)?.grace).toBeNull();   // another connection is still here
+    expect(rt.members.get(ana.id)?.grace).toBeNull(); // another connection is still here
     presence.leave(two);
     expect(two.leave).toHaveBeenCalledWith(`room:${rt.room.id}`);
     expect(two.data.roomId).toBeNull();
@@ -80,7 +103,9 @@ describe('Presence', () => {
   });
 
   it('his last seen is written when the grace ends, at the moment he left, not before', async () => {
-    const ana = account('Ana'), rt = playing(room({ hostId: 'someone' })), s = socket(ana);
+    const ana = account('Ana'),
+      rt = playing(room({ hostId: 'someone' })),
+      s = socket(ana);
     const { presence, members } = await setup(rt, new Set([ana.id]));
     await presence.enter(s, rt);
     const left = Date.now();
@@ -93,7 +118,9 @@ describe('Presence', () => {
   });
 
   it('back within the grace: he never was away', async () => {
-    const ana = account('Ana'), rt = playing(room({ hostId: 'someone' })), s = socket(ana);
+    const ana = account('Ana'),
+      rt = playing(room({ hostId: 'someone' })),
+      s = socket(ana);
     const { presence, members, left } = await setup(rt, new Set([ana.id]));
     await presence.enter(s, rt);
     members.emit.mockClear();
@@ -108,7 +135,9 @@ describe('Presence', () => {
   });
 
   it('a room deleted: no grace ends in it any more', async () => {
-    const ana = account('Ana'), rt = playing(room({ hostId: 'someone' })), s = socket(ana);
+    const ana = account('Ana'),
+      rt = playing(room({ hostId: 'someone' })),
+      s = socket(ana);
     const { presence, members } = await setup(rt, new Set([ana.id]));
     await presence.enter(s, rt);
     members.emit.mockClear();

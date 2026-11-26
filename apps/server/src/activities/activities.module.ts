@@ -19,7 +19,19 @@ import { WebModule } from './web/web.module.js';
 import { WheelModule } from './wheel/wheel.module.js';
 
 @Module({
-  imports: [ChatActivityModule, DiskModule, PollModule, WheelModule, WebModule, CardsModule,
-    TdcModule, TarotModule, HoldemModule, CoincheModule, EffectsModule, PalmaresModule],
+  imports: [
+    ChatActivityModule,
+    DiskModule,
+    PollModule,
+    WheelModule,
+    WebModule,
+    CardsModule,
+    TdcModule,
+    TarotModule,
+    HoldemModule,
+    CoincheModule,
+    EffectsModule,
+    PalmaresModule,
+  ],
 })
 export class ActivitiesModule {}

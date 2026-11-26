@@ -13,17 +13,29 @@ import type { RoomRt } from './room-rt.js';
 
 @Injectable()
 export class SocialCredit {
-  constructor(@Inject(DB) private readonly db: Db, private readonly chat: ChatService,
-    private readonly events: RoomEvents, private readonly members: RoomMembers) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    private readonly chat: ChatService,
+    private readonly events: RoomEvents,
+    private readonly members: RoomMembers,
+  ) {}
 
   /** /credit-social: never to oneself; said in the chat with the change. */
   async give(rt: RoomRt, me: string, to: string, delta: number) {
     if (to === me) throw new UserError('Impossible de se donner du crédit soi-même.');
-    const [row] = await this.db.update(roomMembers).set({ credit: sql`${roomMembers.credit} + ${delta}` })
-      .where(and(eq(roomMembers.roomId, rt.room.id), eq(roomMembers.accountId, to))).returning();
-    if (!row) throw new UserError('Ce joueur n\'est plus dans le salon.');
-    const message = await this.chat.sendCredit(rt.room.id,
-      { by: me, to, delta, tier: tierOf(delta).name, words: creditWord(Math.abs(delta)) });
+    const [row] = await this.db
+      .update(roomMembers)
+      .set({ credit: sql`${roomMembers.credit} + ${delta}` })
+      .where(and(eq(roomMembers.roomId, rt.room.id), eq(roomMembers.accountId, to)))
+      .returning();
+    if (!row) throw new UserError("Ce joueur n'est plus dans le salon.");
+    const message = await this.chat.sendCredit(rt.room.id, {
+      by: me,
+      to,
+      delta,
+      tier: tierOf(delta).name,
+      words: creditWord(Math.abs(delta)),
+    });
     this.events.emit(rt, { type: 'message', message });
     await this.members.emit(rt, to);
   }

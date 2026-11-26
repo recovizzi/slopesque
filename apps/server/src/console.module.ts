@@ -11,6 +11,16 @@ import { MediaModule } from './media/media.module.js';
 import { RoomStoreModule } from './rooms/room-store.module.js';
 import { StorageModule } from './storage/storage.module.js';
 
-@Module({ imports: [ConfigModule, DbModule, CacheModule, StorageModule, MediaModule, AccountsModule, MessagesModule,
-  RoomStoreModule] })
+@Module({
+  imports: [
+    ConfigModule,
+    DbModule,
+    CacheModule,
+    StorageModule,
+    MediaModule,
+    AccountsModule,
+    MessagesModule,
+    RoomStoreModule,
+  ],
+})
 export class ConsoleModule {}

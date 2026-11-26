@@ -6,7 +6,11 @@ import { Effects } from './effects.service.js';
 
 @WebSocketGateway()
 export class EffectsGateway {
-  constructor(private readonly intents: IntentRunner, private readonly rooms: RoomRegistry, private readonly effects: Effects) {}
+  constructor(
+    private readonly intents: IntentRunner,
+    private readonly rooms: RoomRegistry,
+    private readonly effects: Effects,
+  ) {}
 
   @SubscribeMessage('effect:play')
   play(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {

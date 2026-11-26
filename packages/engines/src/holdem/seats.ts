@@ -7,7 +7,10 @@ export const alive = (g: Holdem) => g.seats.filter(s => !g.out.includes(s));
 export const active = (g: Holdem, s: string) => g.inHand.includes(s) && !g.folded.includes(s);
 export const after = (g: Holdem, from: string, ok: (s: string) => boolean) => {
   const i = g.seats.indexOf(from);
-  for (let k = 1; k <= g.seats.length; k++) { const s = g.seats[(i + k) % g.seats.length]!; if (ok(s)) return s; }
+  for (let k = 1; k <= g.seats.length; k++) {
+    const s = g.seats[(i + k) % g.seats.length]!;
+    if (ok(s)) return s;
+  }
   return null;
 };
 export const nextAlive = (g: Holdem, from: string) => after(g, from, s => !g.out.includes(s))!;

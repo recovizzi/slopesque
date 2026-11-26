@@ -1,46 +1,189 @@
 /* Texas Hold'em chip rack, actions, results, rules and the narrow or crowded table adjustments. */
-.hd-rack { display: flex; align-items: flex-end; gap: 6px; min-height: 30px; padding-top: 12px; --chip: 22px; }
-.hd-rack-pile { padding: 0; border: 0; background: none; color: inherit; line-height: 0; }
-button.hd-rack-pile { cursor: pointer; transition: transform .12s; }
-button.hd-rack-pile:hover:not(:disabled), button.hd-rack-pile:focus-visible { transform: translateY(-4px); outline: none; }
-button.hd-rack-pile:disabled { cursor: default; opacity: .4; }
-.hd-rack.is-active .hd-pile i:last-child { filter: drop-shadow(0 0 4px var(--cg-gold)) drop-shadow(0 1px 0 var(--shade-45)); }
-.hd-actions { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
-.hd-holding { font-size: 12px; color: var(--muted); }
-.hd-holding b { color: var(--text); }
-.hd-sizes { display: inline-flex; gap: 3px; }
-.btn.xs { padding: 3px 7px; font-size: 11.5px; }
-.btn.xs[aria-pressed="true"] { background: var(--accent); color: var(--on-color); border-color: var(--accent); }
-.hd-go { min-width: 10em; }
-.hd-results .rank-n { width: 14px; }
-.hd-results li { gap: 6px; }
-.hd-ranks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.hd-ranks li { display: flex; align-items: center; gap: 8px; }
-.hd-rank-name { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.hd-rank-name small { color: var(--muted); font-size: 11.5px; }
-.hd-rule-chips { display: flex; flex-wrap: wrap; gap: 12px; }
-.hd-rule-chips span { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; }
-.hd-rule-chips .chip-svg { width: 30px; height: 30px; }
-.hd-rule-chips small { color: var(--muted); }
-.cards-game.holdem { --cw: 44px; --ch: 62px; }
-.hd-table { justify-content: space-around; gap: 4px; padding: 6px; }
-.hd-table .cg-seats { gap: 4px 8px; }
-.hd-seat { padding: 2px 6px 2px 2px; gap: 4px; }
-.hd-bet-spot .hd-act { align-self: center; }
-.hd-table.is-many .hd-seat .avatar { display: none; }
-.hd-table.is-many .hd-seat { padding-left: 7px; }
-.hd-table.is-many .hd-card.mini { width: 16px; height: 23px; }
-.hd-table.is-many .hd-bet-spot { min-height: 24px; --chip: 13px; }
-@container stage (max-width: 480px) {
-  .cards-game.holdem { --cw: 36px; --ch: 50px; }
-  .hd-hole .pcard { width: 46px; height: 64px; }
-  .hd-board { gap: 3px; }
-  .hd-felt { gap: 6px; }
-  .hd-seat .avatar { display: none; }
-  .hd-rack { --chip: 18px; gap: 4px; }
+.hd-rack {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-height: 30px;
+  padding-top: 12px;
+  --chip: 22px;
 }
-@media (prefers-reduced-motion: reduce) { .hd-card.is-turned { animation: none; } }
-.hd-bet-spot .hd-hand { flex-basis: auto; padding: 0 6px; border-radius: 99px; background: var(--cg-paper); color: var(--cg-green); align-self: center; }
-.cg-seat .seat-sub > * { min-width: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
-.cg-seat .seat-main { min-width: 3.4em; }
-.cg-seat .seat-sub .seat-tricks { flex: none; }
+.hd-rack-pile {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  line-height: 0;
+}
+button.hd-rack-pile {
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+button.hd-rack-pile:hover:not(:disabled),
+button.hd-rack-pile:focus-visible {
+  transform: translateY(-4px);
+  outline: none;
+}
+button.hd-rack-pile:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.hd-rack.is-active .hd-pile i:last-child {
+  filter: drop-shadow(0 0 4px var(--cg-gold)) drop-shadow(0 1px 0 var(--shade-45));
+}
+.hd-actions {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 6px;
+}
+.hd-holding {
+  font-size: 12px;
+  color: var(--muted);
+}
+.hd-holding b {
+  color: var(--text);
+}
+.hd-sizes {
+  display: inline-flex;
+  gap: 3px;
+}
+.btn.xs {
+  padding: 3px 7px;
+  font-size: 11.5px;
+}
+.btn.xs[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-color);
+  border-color: var(--accent);
+}
+.hd-go {
+  min-width: 10em;
+}
+.hd-results .rank-n {
+  width: 14px;
+}
+.hd-results li {
+  gap: 6px;
+}
+.hd-ranks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hd-ranks li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hd-rank-name {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.hd-rank-name small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.hd-rule-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hd-rule-chips span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+}
+.hd-rule-chips .chip-svg {
+  width: 30px;
+  height: 30px;
+}
+.hd-rule-chips small {
+  color: var(--muted);
+}
+.cards-game.holdem {
+  --cw: 44px;
+  --ch: 62px;
+}
+.hd-table {
+  justify-content: space-around;
+  gap: 4px;
+  padding: 6px;
+}
+.hd-table .cg-seats {
+  gap: 4px 8px;
+}
+.hd-seat {
+  padding: 2px 6px 2px 2px;
+  gap: 4px;
+}
+.hd-bet-spot .hd-act {
+  align-self: center;
+}
+.hd-table.is-many .hd-seat .avatar {
+  display: none;
+}
+.hd-table.is-many .hd-seat {
+  padding-left: 7px;
+}
+.hd-table.is-many .hd-card.mini {
+  width: 16px;
+  height: 23px;
+}
+.hd-table.is-many .hd-bet-spot {
+  min-height: 24px;
+  --chip: 13px;
+}
+@container stage (max-width: 480px) {
+  .cards-game.holdem {
+    --cw: 36px;
+    --ch: 50px;
+  }
+  .hd-hole .pcard {
+    width: 46px;
+    height: 64px;
+  }
+  .hd-board {
+    gap: 3px;
+  }
+  .hd-felt {
+    gap: 6px;
+  }
+  .hd-seat .avatar {
+    display: none;
+  }
+  .hd-rack {
+    --chip: 18px;
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hd-card.is-turned {
+    animation: none;
+  }
+}
+.hd-bet-spot .hd-hand {
+  flex-basis: auto;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--cg-paper);
+  color: var(--cg-green);
+  align-self: center;
+}
+.cg-seat .seat-sub > * {
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cg-seat .seat-main {
+  min-width: 3.4em;
+}
+.cg-seat .seat-sub .seat-tricks {
+  flex: none;
+}

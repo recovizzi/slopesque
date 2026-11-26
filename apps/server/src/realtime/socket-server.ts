@@ -25,7 +25,9 @@ export class SocketServer {
   }
 
   /** The server, or null before the gateways started (an event emitted then reaches nobody). */
-  get started(): Server | null { return this.server; }
+  get started(): Server | null {
+    return this.server;
+  }
 
   /** The account's code was replaced: its connections end (« Ce code a été remplacé »), except `keep`. */
   kickAccount(accountId: string, keep: string | null) {

@@ -70,10 +70,13 @@ for (const [f, [n]] of Object.entries(HTML)) {
 const TS_COLOUR = /(?<=['"`\s,:=(])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?)\(\s*[\d.]/gi;
 const CSS_IMPORT = /^\s*import\s+(?:[^'"]*from\s+)?['"][^'"]+\.css['"]/gm;
 function checkTsSources(problems) {
-  const seenColours = new Set(), seenImports = new Set();
+  const seenColours = new Set(),
+    seenImports = new Set();
   for (const f of files) {
     if (!/\.tsx?$/.test(f) || /\.test\.tsx?$/.test(f)) continue;
-    const text = fs.readFileSync(path.join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|(?<![:'"`])\/\/[^\n]*/g, m => m.replace(/[^\n]/g, ' '));
+    const text = fs
+      .readFileSync(path.join(SRC, f), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\/|(?<![:'"`])\/\/[^\n]*/g, m => m.replace(/[^\n]/g, ' '));
     const found = [...text.matchAll(TS_COLOUR)];
     if (found.length) {
       seenColours.add(f);
@@ -91,11 +94,18 @@ function checkTsSources(problems) {
   }
   for (const [f, [n]] of Object.entries(COLOURS_TS)) {
     const now = !seenColours.has(f) ? 0 : [...fs.readFileSync(path.join(SRC, f), 'utf8').matchAll(TS_COLOUR)].length;
-    if (!now) problems.push(`scripts/source-allowlist.mjs: ${f} has no colour literal any more (or is gone): remove it from COLOURS_TS`);
-    else if (Number.isFinite(n) && now < n) problems.push(`scripts/source-allowlist.mjs: ${f} has ${now} colour literal(s) left: lower its count to ${now}`);
+    if (!now)
+      problems.push(
+        `scripts/source-allowlist.mjs: ${f} has no colour literal any more (or is gone): remove it from COLOURS_TS`,
+      );
+    else if (Number.isFinite(n) && now < n)
+      problems.push(`scripts/source-allowlist.mjs: ${f} has ${now} colour literal(s) left: lower its count to ${now}`);
   }
   for (const f of Object.keys(CSS_IMPORTS))
-    if (!seenImports.has(f)) problems.push(`scripts/source-allowlist.mjs: ${f} imports no stylesheet any more (or is gone): remove it from CSS_IMPORTS`);
+    if (!seenImports.has(f))
+      problems.push(
+        `scripts/source-allowlist.mjs: ${f} imports no stylesheet any more (or is gone): remove it from CSS_IMPORTS`,
+      );
 }
 checkTsSources(errors);
 

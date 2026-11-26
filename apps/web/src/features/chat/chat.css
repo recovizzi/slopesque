@@ -4,39 +4,168 @@
 :root {
   --presence-gone: #d97706;
 }
-.chat { list-style: none; margin: 0; padding: 10px 12px; flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
-.msg { overflow-wrap: anywhere; }
-.msg.sys { color: var(--muted); font-size: 12px; font-style: italic; }
-.chat-form { display: flex; flex-direction: row; align-items: center; gap: 4px; padding: 8px; border-top: 1px solid var(--border); }
-.chat-form input { flex: 1; min-width: 0; }
+.chat {
+  list-style: none;
+  margin: 0;
+  padding: 10px 12px;
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.msg {
+  overflow-wrap: anywhere;
+}
+.msg.sys {
+  color: var(--muted);
+  font-size: 12px;
+  font-style: italic;
+}
+.chat-form {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border-top: 1px solid var(--border);
+}
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+}
 /* the chat: in the left drawer, or filling the stage in the Chat activity */
-.chat-box { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.msg.has-media .msg-body { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.chat-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.msg.has-media .msg-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
 /* a message: hovering its text (only) darkens it and shows the reaction bar just below the text, floating (nothing
    moves: no jump in the chat), where the pointer entered the message (Message.tsx sets its left); it touches the text, so
    the pointer reaches it, and stays while hovered or while the picker is open for the message (is-reacting). Hidden,
    it is invisible to the pointer. The chat keeps room at its bottom for the last message's bar. */
-.chat-box .chat { padding-bottom: 40px; }
-.msg:not(.sys) { position: relative; margin: 0 -6px; }
-.msg-body { padding: 2px 6px; border-radius: 8px; }
-.msg-body:hover, .msg:has(.react-bar:hover) .msg-body, .msg.is-reacting .msg-body { background: var(--surface-2); }
-.react-bar { position: absolute; z-index: 5; right: 8px; width: fit-content; margin-top: -3px; display: flex; align-items: center; gap: 1px; padding: 3px;
-  visibility: hidden; opacity: 0; transition: opacity .1s;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 99px; box-shadow: var(--shadow-pop); }
-.msg-body:hover + .react-bar, .react-bar:hover, .msg.is-reacting .react-bar { visibility: visible; opacity: 1; }
-.react-bar button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
-  font-size: 18px; line-height: 1; transition: transform .12s; }
-.react-bar button:hover, .react-bar button:focus-visible { background: var(--surface-2); transform: scale(1.18); outline: none; }
-.react-bar .react-more { color: var(--muted); }
-.react-bar .react-more svg { width: 16px; height: 16px; }
-.react-bar .emoji-custom { width: 20px; height: 20px; vertical-align: 0; }
-.reactions { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 6px 0; }
-.reaction { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface);
-  cursor: pointer; font-size: 14px; line-height: 1.5; }
-.reaction:hover { border-color: var(--muted); }
-.reaction.mine { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
-.reaction b { font-size: 12px; font-variant-numeric: tabular-nums; }
-.emoji-custom { display: inline-block; width: 1.5em; height: 1.5em; object-fit: contain; vertical-align: -.4em; }
-.emoji-name { gap: 8px; }
-.emoji-name .row { justify-content: flex-end; }
-.upload-preview.is-emoji img { max-height: 64px; }
+.chat-box .chat {
+  padding-bottom: 40px;
+}
+.msg:not(.sys) {
+  position: relative;
+  margin: 0 -6px;
+}
+.msg-body {
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+.msg-body:hover,
+.msg:has(.react-bar:hover) .msg-body,
+.msg.is-reacting .msg-body {
+  background: var(--surface-2);
+}
+.react-bar {
+  position: absolute;
+  z-index: 5;
+  right: 8px;
+  width: fit-content;
+  margin-top: -3px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 3px;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.1s;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  box-shadow: var(--shadow-pop);
+}
+.msg-body:hover + .react-bar,
+.react-bar:hover,
+.msg.is-reacting .react-bar {
+  visibility: visible;
+  opacity: 1;
+}
+.react-bar button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  transition: transform 0.12s;
+}
+.react-bar button:hover,
+.react-bar button:focus-visible {
+  background: var(--surface-2);
+  transform: scale(1.18);
+  outline: none;
+}
+.react-bar .react-more {
+  color: var(--muted);
+}
+.react-bar .react-more svg {
+  width: 16px;
+  height: 16px;
+}
+.react-bar .emoji-custom {
+  width: 20px;
+  height: 20px;
+  vertical-align: 0;
+}
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 3px 6px 0;
+}
+.reaction {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.reaction:hover {
+  border-color: var(--muted);
+}
+.reaction.mine {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.reaction b {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.emoji-custom {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  object-fit: contain;
+  vertical-align: -0.4em;
+}
+.emoji-name {
+  gap: 8px;
+}
+.emoji-name .row {
+  justify-content: flex-end;
+}
+.upload-preview.is-emoji img {
+  max-height: 64px;
+}
