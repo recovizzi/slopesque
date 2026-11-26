@@ -86,7 +86,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
    *  than 7 days after this message (even when the same picture was sent again since). */
   private mediaView(m: Row, pic?: MediaRow): MediaView | null {
     if (!m.mediaKind) return null;
-    if (m.mediaKind === 'gif' && m.gif) { const g = m.gif as unknown as GifRef; return { kind: 'gif', src: g.url, w: g.w, h: g.h, gif: g }; }
+    if (m.mediaKind === 'gif' && m.gif) { const g = m.gif; return { kind: 'gif', src: g.url, w: g.w, h: g.h, gif: g }; }
     const expired = m.mediaKind === 'image' && Date.now() - m.createdAt.getTime() > RETENTION.chatImages;
     return pic && !expired ? { kind: m.mediaKind as 'image', src: this.media.url(pic.id), w: pic.width, h: pic.height } : { kind: m.mediaKind as 'image', src: null, w: 0, h: 0 };
   }
@@ -97,7 +97,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     return this.withQuote(roomId, m!, pic);
   }
   async sendGif(roomId: string, authorId: string, gif: GifRef, replyTo: number | null = null, text = '') {
-    const [m] = await this.db.insert(messages).values({ roomId, authorId, kind: 'media', mediaKind: 'gif', gif: gif as unknown as Record<string, unknown>, replyTo, text }).returning();
+    const [m] = await this.db.insert(messages).values({ roomId, authorId, kind: 'media', mediaKind: 'gif', gif, replyTo, text }).returning();
     return this.withQuote(roomId, m!);
   }
   private async withQuote(roomId: string, m: Row, pic?: MediaRow) {
@@ -111,7 +111,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   async setPreview(id: number, preview: LinkPreview) {
     const [m] = await this.db.select().from(messages).where(eq(messages.id, id));
     if (!m) return null;
-    const [u] = await this.db.update(messages).set({ data: { ...(m.data ?? {}), preview } as unknown as Record<string, unknown> }).where(eq(messages.id, id)).returning();
+    const [u] = await this.db.update(messages).set({ data: { ...(m.data ?? {}), preview } }).where(eq(messages.id, id)).returning();
     return (await this.views([u!]))[0]!;
   }
 

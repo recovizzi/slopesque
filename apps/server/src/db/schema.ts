@@ -2,7 +2,13 @@
 // only accounts live outside rooms. Pictures are rows of `media`; a row that points to a picture gone either loses it
 // (a chat message: « Image plus disponible ») or goes with it (a sticker, an emoji, a trump's picture).
 import { sql } from 'drizzle-orm';
+import type { GifRef, LinkPreview, PalmaresEvent } from '@slopesque/shared';
 import { bigserial, bigint, boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+
+/** What a message keeps in `data` besides its kind's own fields (vote, chatPoll, credit…): the link preview. */
+export type MessageData = Record<string, unknown> & { preview?: LinkPreview };
+/** What a result keeps in `data`: the event as sent, without what is read at list time. */
+export type PalmaresData = Omit<PalmaresEvent, 'at' | 'game' | 'id' | 'name' | 'hue'>;
 
 const at = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
 
@@ -81,9 +87,9 @@ export const messages = pgTable('messages', {
   text: text('text').notNull().default(''),
   mediaId: uuid('media_id').references(() => media.id, { onDelete: 'set null' }),
   mediaKind: text('media_kind'),            // what the picture was (image, sticker, gif), kept when it is gone
-  gif: jsonb('gif').$type<Record<string, unknown>>(),   // a GIF: a link to the provider, not stored
+  gif: jsonb('gif').$type<GifRef>(),   // a GIF: a link to the provider, not stored
   replyTo: bigint('reply_to', { mode: 'number' }),      // no foreign key: the quoted message may be gone (30 days)
-  data: jsonb('data').$type<Record<string, unknown>>(),
+  data: jsonb('data').$type<MessageData>(),
   scope: text('scope'),                     // a game's system line: the activity's session (« cards#12 »), shown only during it
   createdAt: at('created_at'),
 }, t => [index('messages_room').on(t.roomId, t.id), index('messages_created').on(t.createdAt)]);
@@ -124,7 +130,7 @@ export const palmares = pgTable('palmares', {
   id: bigserial('id', { mode: 'number' }).primaryKey(),
   roomId: uuid('room_id').notNull().references(() => rooms.id, { onDelete: 'cascade' }),
   game: text('game').notNull(),
-  data: jsonb('data').$type<Record<string, unknown>>().notNull(),
+  data: jsonb('data').$type<PalmaresData>().notNull(),
   at: at('at'),
 }, t => [index('palmares_room').on(t.roomId, t.game)]);
 
