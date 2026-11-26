@@ -217,7 +217,7 @@ export class RoomHub implements OnModuleInit {
         this.rooms.remove(id);
         this.log.log(`salon ${n.key} supprimé par un admin`);
       }
-    } else if (n.type === 'code-reset') this.rooms.kickAccount(n.accountId, null);
+    } else if (n.type === 'code-reset') this.sockets.kickAccount(n.accountId, null);
     else if (n.type === 'message-removed') {
       const rt = this.rooms.get(n.roomId);
       if (rt) this.rooms.emit(rt, { type: 'message-removed', id: n.id });

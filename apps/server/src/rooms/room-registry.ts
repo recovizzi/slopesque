@@ -138,13 +138,4 @@ export class RoomRegistry {
   async profileChanged(accountId: string) {
     for (const rt of this.live.values()) if (rt.members.has(accountId)) await this.emitMember(rt, accountId);
   }
-
-  /** The account's code was replaced: its connections end (« Ce code a été remplacé »), except `keep`. */
-  kickAccount(accountId: string, keep: string | null) {
-    for (const s of this.sockets.io.sockets.sockets.values()) {
-      if ((s.data as SocketData).account?.id !== accountId || s.id === keep) continue;
-      s.emit('fatal', { reason: 'replaced' });
-      s.disconnect(true);
-    }
-  }
 }

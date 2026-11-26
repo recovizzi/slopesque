@@ -3,13 +3,15 @@
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
 import type { Socket } from 'socket.io';
 import { IntentRunner } from '../realtime/intent-runner.js';
+import { SocketServer } from '../realtime/socket-server.js';
 import { RoomRegistry } from '../rooms/room-registry.js';
 import type { SocketData } from '../rooms/room-rt.js';
 import { AccountsService } from './accounts.service.js';
 
 @WebSocketGateway()
 export class AccountsGateway {
-  constructor(private readonly intents: IntentRunner, private readonly accounts: AccountsService, private readonly rooms: RoomRegistry) {}
+  constructor(private readonly intents: IntentRunner, private readonly accounts: AccountsService,
+    private readonly rooms: RoomRegistry, private readonly sockets: SocketServer) {}
 
   @SubscribeMessage('profile:update')
   profile(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
@@ -35,7 +37,7 @@ export class AccountsGateway {
   renew(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.run('account:renew', b, async v => {
       await this.accounts.renew(this.intents.me(s).id, v.code);
-      this.rooms.kickAccount(this.intents.me(s).id, s.id);   // the other devices used the old code
+      this.sockets.kickAccount(this.intents.me(s).id, s.id);   // the other devices used the old code
       return null;
     });
   }
