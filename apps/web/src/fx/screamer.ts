@@ -12,8 +12,9 @@ export async function screamer(layer: FxLayer, pic: { kind: 'image' | 'emoji'; s
   if (img) await loaded(img);   // the second starts when it is there
   const jitter = Array.from({ length: 10 }, (_, i) => ({ transform: `translate(${(i % 2 ? 1 : -1) * (6 - i * 0.5)}px, ${(i % 3 - 1) * 4}px) scale(${1 + 0.02 * (i % 2)})`, offset: 0.16 + i * 0.07 }));
   void flash.animate([{ opacity: 0 }, { opacity: 0.6, offset: 0.08 }, { opacity: 0.45, offset: 0.85 }, { opacity: 0 }], { duration: 1150, fill: 'forwards' });
-  await body.animate([{ transform: 'scale(.15) rotate(-10deg)', opacity: 0 }, { transform: 'scale(1.14) rotate(3deg)', opacity: 1, offset: 0.1 }, ...jitter,
+  const done = body.animate([{ transform: 'scale(.15) rotate(-10deg)', opacity: 0 }, { transform: 'scale(1.14) rotate(3deg)', opacity: 1, offset: 0.1 }, ...jitter,
     { transform: 'scale(1)', opacity: 1, offset: 0.88 }, { transform: 'scale(1.2)', opacity: 0 }], { duration: 1150, easing: 'linear', fill: 'forwards' }).finished.catch(() => undefined);
+  await Promise.race([done, wait(1400)]);   // gone on time even when a busy or hidden page delays the animation
   el.remove();
 }
 
