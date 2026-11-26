@@ -2,23 +2,36 @@
 // écart, the poignées and the chelem, the tricks, each mark to the seat's last player; robots on the free seats.
 import { Injectable } from '@nestjs/common';
 import { Table, Tarot, TarotAI } from '@slopesque/engines';
+import type { ActivityChoice } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
 import type { RoomRt } from '../../../rooms/room-rt.js';
 import { Palmares } from '../../palmares/palmares.service.js';
-import type { CardGame, CardMove } from '../table.js';
+import { TableGame, type CardGame, CardMove } from '../table.js';
 import { CardsTable } from '../table.service.js';
 
 declare module '../../../rooms/room-rt.js' { interface RoomSlots { tarot: Tarot.Tarot | null } }
 
 type Act = { bid: Tarot.Bid } | { call: string } | { discard: Tarot.TCard[] } | { play: Tarot.TCard };
 
+@TableGame()
 @Injectable()
 export class TarotGame implements CardGame {
   readonly key = 'tarot';
+  readonly name = 'Tarot';
+  readonly round = 'la donne de Tarot';
+  readonly nextRound = 'la donne suivante';
+  readonly seatsRule = 'Le Tarot se joue à 4 ou à 5.';
+  readonly defaultPlayers = 4;
 
-  constructor(private readonly table: CardsTable, private readonly rooms: RoomRegistry, private readonly palmares: Palmares) {
-    table.register(this);
+  constructor(private readonly table: CardsTable, private readonly rooms: RoomRegistry,
+    private readonly palmares: Palmares) {}
+
+  /** « Tarot », or with its number of players (« Tarot à 5 »). */
+  label(c: ActivityChoice) { return c.tarotPlayers ? `Tarot à ${c.tarotPlayers}` : 'Tarot'; }
+  /** Chosen at 4 or 5: the table's number of seats for the Tarot. */
+  choose(rt: RoomRt, to: ActivityChoice) {
+    if (to.tarotPlayers) rt.slots.cards.settings = { ...rt.slots.cards.settings, tarot: to.tarotPlayers };
   }
 
   init(rt: RoomRt) { rt.slots.tarot = null; }

@@ -1,30 +1,58 @@
-// The card table every card game plays on: its seats, the round's game (each game joins the table at start), what each
-// player sees of it, whose turn has lasted too long. The games depend on it; it knows them only as CardGames.
-import { Inject, Injectable } from '@nestjs/common';
+// The card table every card game plays on: its seats, the round's game, what each player sees of it, whose turn has
+// lasted too long. The games depend on it; it knows them only as CardGames, found by Nest's discovery (@TableGame()):
+// it names none.
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import { DiscoveryService } from '@nestjs/core';
 import { KICK_AFTER_MS, Table } from '@slopesque/engines';
-import type { CardGameKey, CardsView } from '@slopesque/shared';
+import { CARD_PLAYERS, cardGameOf, type CardGameKey, type CardsView } from '@slopesque/shared';
 import { ENV, type Env } from '../../config/config.module.js';
+import { discovered } from '../../discovered.js';
 import { MediaService } from '../../media/media.service.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
-import type { CardGame } from './table.js';
+import { TableGame, type CardGame } from './table.js';
+
+const isCardGame = (x: unknown): x is CardGame =>
+  typeof x === 'object' && x !== null && 'key' in x && 'deal' in x && 'view' in x;
+/** The protocol's order of the games (CARD_PLAYERS): each seat's view lists them in it. */
+const ORDER: readonly string[] = Object.keys(CARD_PLAYERS);
 
 @Injectable()
-export class CardsTable {
+export class CardsTable implements OnModuleInit {
   private readonly games = new Map<CardGameKey, CardGame>();
 
-  constructor(@Inject(ENV) readonly env: Env, private readonly rooms: RoomRegistry, private readonly media: MediaService) {}
+  constructor(@Inject(ENV) readonly env: Env, private readonly rooms: RoomRegistry,
+    private readonly media: MediaService, private readonly discovery: DiscoveryService) {}
 
-  /** A card game joins the table (its service, when the server starts). */
-  register(game: CardGame) { this.games.set(game.key, game); }
-  game(key: CardGameKey) { return this.games.get(key)!; }
+  /** The card games join the table once every module is instantiated (each its module, imported once). */
+  onModuleInit() {
+    const found = discovered(this.discovery, TableGame, isCardGame, 'a CardGame');
+    for (const g of found.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key))) {
+      if (this.games.has(g.key)) throw new Error(`Two card games play « ${g.key} ».`);
+      this.games.set(g.key, g);
+    }
+  }
+
+  /** A game of the table (its module imported, else an error). */
+  game(key: CardGameKey) {
+    const g = this.games.get(key);
+    if (!g) throw new Error(`No card game « ${key} » at the table: is its module imported?`);
+    return g;
+  }
+  /** The game of this key, if the table has it (a key read from the saved rules). */
+  find(key: string) { return [...this.games.values()].find(g => g.key === key); }
   /** The game the table plays now. */
   current(rt: RoomRt) { return this.game(rt.slots.cards.game); }
 
+  /** The table of a room that starts being played: each game's seats as the host chose them (saved), else its default;
+   *  the protocol's default game (cardGameOf). */
   init(rt: RoomRt) {
-    const settings = { tdc: 4, tarot: 4, holdem: 6, coinche: 4, ...((rt.room.rules.cards as object | undefined) ?? {}) };
-    rt.slots.cards = { game: 'tdc', players: 4, settings, showTricks: true, settled: false, seats: [], paid: {}, turnSince: 0,
-      robot: null, late: null, art: {} };
+    const defaults = Object.fromEntries([...this.games.values()].map(g => [g.key, g.defaultPlayers])) as
+      Record<CardGameKey, number>;
+    const settings = { ...defaults, ...((rt.room.rules.cards as object | undefined) ?? {}) };
+    const game = cardGameOf({});
+    rt.slots.cards = { game, players: defaults[game], settings, showTricks: true, settled: false, seats: [], paid: {},
+      turnSince: 0, robot: null, late: null, art: {} };
     for (const g of this.games.values()) g.init(rt);
   }
 
@@ -38,11 +66,12 @@ export class CardsTable {
   /** What a player sees: the seats, his own hand (the others' as backs), the last round's points, the late seat. */
   view(rt: RoomRt, me: string): CardsView {
     const c = rt.slots.cards, mine = Table.seatOfUser(c.seats, me)?.id ?? null;
+    // each game's view fills its own round (null: none), the CardGame's contract: together, the whole CardsView
     const games = Object.assign({}, ...[...this.games.values()].map(g => g.view(rt, mine))) as Partial<CardsView>;
     const art = Object.fromEntries(Object.entries(c.art).map(([n, id]) => [n, this.media.url(id)]));
     return { game: c.game, players: c.players, settings: c.settings, showTricks: c.showTricks, seats: c.seats,
-      tdc: null, tarot: null, holdem: null, coinche: null, next: null, ...games,
-      paid: c.paid, turnSince: c.turnSince, late: this.lateSeat(rt), art };
+      ...games, next: games.next ?? null, paid: c.paid, turnSince: c.turnSince, late: this.lateSeat(rt),
+      art } as CardsView;
   }
   async emit(rt: RoomRt) { await this.rooms.emitEach(rt, me => ({ type: 'cards', cards: this.view(rt, me) })); }
 

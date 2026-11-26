@@ -2,15 +2,18 @@
 // Tide first). The host saves its address, checked in his panel (the page declares the integration's name).
 import { Injectable } from '@nestjs/common';
 import { UserError } from '../../errors.js';
-import type { Activity } from '../../rooms/activity.js';
+import { RoomActivity, type Activity } from '../../rooms/activity.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 
+@RoomActivity()
 @Injectable()
 export class WebActivity implements Activity {
   readonly key = 'lowtide';
 
   constructor(private readonly rooms: RoomRegistry) {}
+
+  label() { return 'Low Tide'; }
 
   /** Each integration's address (default: its own). */
   view(rt: RoomRt) { return { web: (rt.room.rules.web as Record<string, string> | undefined) ?? {} }; }

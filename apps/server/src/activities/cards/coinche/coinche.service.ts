@@ -4,10 +4,11 @@
 import { Injectable } from '@nestjs/common';
 import { Coinche, CoincheAI, Table } from '@slopesque/engines';
 import { UserError } from '../../../errors.js';
+import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
 import type { RoomRt } from '../../../rooms/room-rt.js';
 import { Palmares } from '../../palmares/palmares.service.js';
-import type { CardGame, CardMove } from '../table.js';
+import { TableGame, type CardGame, CardMove } from '../table.js';
 import { CardsTable } from '../table.service.js';
 
 /** The game; after a deal's count, when the next one comes (at `at`, or when every seated player is ready). */
@@ -16,13 +17,18 @@ declare module '../../../rooms/room-rt.js' { interface RoomSlots { coinche: Coin
 
 type Act = { say: Coinche.Say } | { play: Coinche.CCard };
 
+@TableGame()
 @Injectable()
 export class CoincheGame implements CardGame {
   readonly key = 'coinche';
+  readonly name = 'Coinche';
+  readonly round = 'la partie de Coinche';
+  readonly nextRound = 'la donne suivante';
+  readonly seatsRule = 'La Coinche se joue à 4 (deux équipes de deux).';
+  readonly defaultPlayers = 4;
 
-  constructor(private readonly table: CardsTable, private readonly rooms: RoomRegistry, private readonly palmares: Palmares) {
-    table.register(this);
-  }
+  constructor(private readonly table: CardsTable, private readonly rooms: RoomRegistry,
+    private readonly palmares: Palmares, private readonly switcher: ActivitySwitch) {}
 
   init(rt: RoomRt) { rt.slots.coinche = { game: null, next: null }; }
   clear(rt: RoomRt) { rt.slots.coinche.game = null; }
@@ -52,7 +58,7 @@ export class CoincheGame implements CardGame {
     k.game = Coinche.newGame(c.seats.map(s => s.id), this.target(rt));
     await this.rooms.setLive(rt, 'cards', 'coinche');
     c.turnSince = Date.now();
-    await this.rooms.enter(rt, { activity: 'cards', cardGame: 'coinche' });
+    await this.switcher.enter(rt, { activity: 'cards', cardGame: 'coinche' });
     const n = await Promise.all(k.game!.seats.map(s => this.table.seatName(rt, s)));
     await this.rooms.say(rt, `Coinche en ${k.game!.target} points : ${n[0]} et ${n[2]} contre ${n[1]} et ${n[3]}.`);
     await this.after(rt);

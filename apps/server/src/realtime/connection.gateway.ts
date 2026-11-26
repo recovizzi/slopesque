@@ -1,7 +1,6 @@
 // The WebSocket entry (openspec: realtime-sync): the code checked at the handshake, « hello » once accepted, the room
 // left at the disconnection. The intents are each module's gateway, on the same server (Nest shares it between the
 // gateways of one port and path), run by the IntentRunner.
-import { readFileSync } from 'node:fs';
 import { Inject, Logger } from '@nestjs/common';
 import { type OnGatewayConnection, type OnGatewayDisconnect, type OnGatewayInit, WebSocketGateway } from '@nestjs/websockets';
 import type { Server, Socket } from 'socket.io';
@@ -9,35 +8,30 @@ import { handshakeSchema, isInsecureUrl, PROTOCOL_VERSION, versionBelow, type He
 import { ENV, type Env } from '../config/config.module.js';
 import { AccountsService } from '../accounts/accounts.service.js';
 import { RoomHub } from '../rooms/room-hub.service.js';
-import { RoomRegistry } from '../rooms/room-registry.js';
 import type { SocketData } from '../rooms/room-rt.js';
+import { SERVER_PACKAGE, type ServerPackage } from './server-package.js';
+import { SocketServer } from './socket-server.js';
 
 const ipOf = (s: Socket, trust: boolean) =>
   (trust && String(s.handshake.headers['x-forwarded-for'] ?? '').split(',')[0]?.trim()) || s.handshake.address;
-
-/** This server's package.json (read once): its version, and the oldest extension it accepts (pnpm release --min-extension). */
-const PKG = (() => {
-  type Pkg = { version: string; slopesque?: { minExtension?: string } };
-  try { return JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as Pkg; }
-  catch { return { version: '?' } as Pkg; }
-})();
-const SERVER_VERSION = PKG.version;
 
 @WebSocketGateway()
 export class ConnectionGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
   private readonly log = new Logger('Temps réel');
 
-  constructor(@Inject(ENV) private readonly env: Env, private readonly accounts: AccountsService, private readonly hub: RoomHub,
-    private readonly rooms: RoomRegistry) {}
+  constructor(@Inject(ENV) private readonly env: Env, @Inject(SERVER_PACKAGE) private readonly pkg: ServerPackage,
+    private readonly accounts: AccountsService, private readonly hub: RoomHub,
+    private readonly sockets: SocketServer) {}
 
   /** The server's version (its package), the oldest extension it accepts, where to get the latest. */
   versions(): ServerVersions {
-    return { version: SERVER_VERSION, minExtension: this.env.MIN_EXTENSION_VERSION ?? PKG.slopesque?.minExtension ?? '0.1.0',
+    return { version: this.pkg.version,
+      minExtension: this.env.MIN_EXTENSION_VERSION ?? this.pkg.slopesque?.minExtension ?? '0.1.0',
       download: this.env.EXTENSION_DOWNLOAD_URL };
   }
 
   afterInit(io: Server) {
-    this.rooms.io = io;
+    this.sockets.attach(io);
     io.use(async (socket, next) => {
       const fail = (reason: string, more: object = {}) => next(Object.assign(new Error(reason), { data: { reason, ...more } }));
       const h = handshakeSchema.safeParse(socket.handshake.auth);

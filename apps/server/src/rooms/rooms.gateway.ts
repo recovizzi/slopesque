@@ -45,7 +45,7 @@ export class RoomsGateway {
 
   @SubscribeMessage('activity:choose')
   chooseActivity(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'activity:choose', b, (v, rt, me) => this.hub.chooseActivity(rt, me, v.choice, activityName(v.choice)));
+    return this.intents.inRoom(s, 'activity:choose', b, (v, rt, me) => this.hub.chooseActivity(rt, me, v.choice));
   }
 
   @SubscribeMessage('vote:cast')
@@ -64,14 +64,3 @@ export class RoomsGateway {
   }
 }
 
-/** An activity and its format, in words (« Tarot à 5 », « Demi-disque · Amphithéâtre »). */
-function activityName(c: { activity: string; mode?: string; cardGame?: string; tarotPlayers?: number }) {
-  const names: Record<string, string> = { chat: 'Chat', disk: 'Demi-disque', poll: 'Sondage', wheel: 'Roulette', cards: 'Cartes',
-    lowtide: 'Low Tide' };
-  if (c.activity === 'disk' && c.mode) return `Demi-disque · ${c.mode === 'amphi' ? 'Amphithéâtre' : 'Rayon libre'}`;
-  if (c.activity === 'cards' && c.cardGame) {
-    return c.cardGame === 'tarot' ? (c.tarotPlayers ? `Tarot à ${c.tarotPlayers}` : 'Tarot')
-      : ({ tdc: 'Trou du cul', holdem: 'Texas Hold\'em', coinche: 'Coinche' } as Record<string, string>)[c.cardGame] ?? 'Cartes';
-  }
-  return names[c.activity] ?? c.activity;
-}

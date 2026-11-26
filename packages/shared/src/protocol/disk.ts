@@ -1,6 +1,9 @@
 // The Demi-disque as a player sees it (the host's answer hidden until the reveal), and the intents that run it.
 import { z } from 'zod';
 
+/** The Demi-disque's ranking's name (SCORE_NAMES). */
+export const DISK_SCORE_NAME = 'du Demi-disque';
+
 /** The Demi-disque as a player sees it (the host's answer hidden from the others until the reveal): engines' DiskState. */
 export interface DiskView {
   rules: { topic: string; left: string; right: string; roundSeconds: 15 | 30 | 60; mode: 'ray' | 'amphi' };

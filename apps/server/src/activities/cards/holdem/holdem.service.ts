@@ -5,23 +5,29 @@ import { Injectable } from '@nestjs/common';
 import { Holdem, HoldemAI, Table } from '@slopesque/engines';
 import type { HoldemRules } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
+import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
 import type { RoomRt } from '../../../rooms/room-rt.js';
 import { Palmares } from '../../palmares/palmares.service.js';
-import type { CardGame } from '../table.js';
+import { TableGame, type CardGame } from '../table.js';
 import { CardsTable } from '../table.service.js';
 
 /** The game; the last hand said (its eliminated players); the step the tables were last shown (their animations). */
 interface HoldemRt { game: Holdem.Holdem | null; handDone: number; shownAt: { hand: number; street: string } }
 declare module '../../../rooms/room-rt.js' { interface RoomSlots { holdem: HoldemRt } }
 
+@TableGame()
 @Injectable()
 export class HoldemGame implements CardGame {
   readonly key = 'holdem';
+  readonly name = 'Texas Hold\'em';
+  readonly round = 'la partie de Texas Hold\'em';
+  readonly nextRound = 'la partie suivante';
+  readonly seatsRule = 'Le Texas Hold\'em se joue de 2 à 8.';
+  readonly defaultPlayers = 6;
 
-  constructor(private readonly table: CardsTable, private readonly rooms: RoomRegistry, private readonly palmares: Palmares) {
-    table.register(this);
-  }
+  constructor(private readonly table: CardsTable, private readonly rooms: RoomRegistry,
+    private readonly palmares: Palmares, private readonly switcher: ActivitySwitch) {}
 
   init(rt: RoomRt) { rt.slots.holdem = { game: null, handDone: 0, shownAt: { hand: 0, street: '' } }; }
   clear(rt: RoomRt) { rt.slots.holdem.game = null; }
@@ -50,7 +56,7 @@ export class HoldemGame implements CardGame {
     h.game = Holdem.newGame(c.seats.map(s => s.id), rules);
     await this.rooms.setLive(rt, 'cards', 'holdem');
     c.turnSince = Date.now();
-    await this.rooms.enter(rt, { activity: 'cards', cardGame: 'holdem' });
+    await this.switcher.enter(rt, { activity: 'cards', cardGame: 'holdem' });
     const names = [];
     for (const s of h.game!.seats) names.push(await this.table.seatName(rt, s));
     const blinds = rules.every ? `, qui montent toutes les ${rules.every} mains` : '';

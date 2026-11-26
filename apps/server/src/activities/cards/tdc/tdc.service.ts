@@ -3,21 +3,27 @@
 import { Injectable } from '@nestjs/common';
 import { Table, Tdc } from '@slopesque/engines';
 import { UserError } from '../../../errors.js';
+import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
 import type { RoomRt } from '../../../rooms/room-rt.js';
 import { Palmares } from '../../palmares/palmares.service.js';
-import type { CardGame, CardMove } from '../table.js';
+import { TableGame, type CardGame, CardMove } from '../table.js';
 import { CardsTable } from '../table.service.js';
 
 declare module '../../../rooms/room-rt.js' { interface RoomSlots { tdc: Tdc.Tdc | null } }
 
+@TableGame()
 @Injectable()
 export class TdcGame implements CardGame {
   readonly key = 'tdc';
+  readonly name = 'Trou du cul';
+  readonly round = 'la manche du Trou du cul';
+  readonly nextRound = 'la donne suivante';
+  readonly seatsRule = 'Le Trou du cul se joue de 3 à 8.';
+  readonly defaultPlayers = 4;
 
-  constructor(private readonly table: CardsTable, private readonly rooms: RoomRegistry, private readonly palmares: Palmares) {
-    table.register(this);
-  }
+  constructor(private readonly table: CardsTable, private readonly rooms: RoomRegistry,
+    private readonly palmares: Palmares, private readonly switcher: ActivitySwitch) {}
 
   init(rt: RoomRt) { rt.slots.tdc = null; }
   clear(rt: RoomRt) { rt.slots.tdc = null; }
@@ -40,7 +46,7 @@ export class TdcGame implements CardGame {
     await this.rooms.setLive(rt, 'cards', 'tdc');
     c.settled = false;
     c.turnSince = Date.now();
-    await this.rooms.enter(rt, { activity: 'cards', cardGame: 'tdc' });
+    await this.switcher.enter(rt, { activity: 'cards', cardGame: 'tdc' });
     const robots = c.seats.filter(s => !s.user).length, t = rt.slots.tdc!;
     await this.rooms.say(rt,
       `Trou du cul, manche ${t.round} : ${c.seats.length} places${robots ? `, dont ${robots} robot${robots > 1 ? 's' : ''}` : ''}.`);

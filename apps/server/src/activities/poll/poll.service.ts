@@ -7,7 +7,8 @@ import type { ActivityChoice, Intent, PollAnswer, PollPicView, PollView } from '
 import { MediaService } from '../../media/media.service.js';
 import { RoomLibrary } from '../../chat/library.service.js';
 import { UserError } from '../../errors.js';
-import type { Activity } from '../../rooms/activity.js';
+import { RoomActivity, type Activity } from '../../rooms/activity.js';
+import { ActivitySwitch } from '../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { validAnswer } from './answers.js';
@@ -19,12 +20,15 @@ interface PollRt {
 }
 declare module '../../rooms/room-rt.js' { interface RoomSlots { poll: PollRt } }
 
+@RoomActivity()
 @Injectable()
 export class PollActivity implements Activity {
   readonly key = 'poll';
 
   constructor(private readonly rooms: RoomRegistry, private readonly chatPolls: ChatPolls, private readonly media: MediaService,
-    private readonly library: RoomLibrary) {}
+    private readonly library: RoomLibrary, private readonly switcher: ActivitySwitch) {}
+
+  label() { return 'Sondage'; }
 
   init(rt: RoomRt) {
     const ps = (rt.room.rules.poll ?? {}) as { seconds?: number; secret?: boolean; round?: number };
@@ -109,7 +113,7 @@ export class PollActivity implements Activity {
     if (!Poll.ready(draft as Poll.PollDraft) || (v.kind !== 'free' && (choices.length < Poll.MIN_CHOICES))) {
       throw new UserError('Il manque la question ou un choix.');
     }
-    await this.rooms.enter(rt, { activity: 'poll' });
+    await this.switcher.enter(rt, { activity: 'poll' });
     const seconds = rt.slots.poll.seconds;
     rt.slots.poll = { ...rt.slots.poll, phase: 'open', poll: draft, answers: {}, host: rt.room.hostId,
       deadline: Date.now() + seconds * 1000, timer: null };

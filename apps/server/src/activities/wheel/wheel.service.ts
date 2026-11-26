@@ -4,7 +4,8 @@ import { Injectable } from '@nestjs/common';
 import { Wheel } from '@slopesque/engines';
 import type { ActivityChoice, WheelView } from '@slopesque/shared';
 import { UserError } from '../../errors.js';
-import type { Activity } from '../../rooms/activity.js';
+import { RoomActivity, type Activity } from '../../rooms/activity.js';
+import { ActivitySwitch } from '../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 
@@ -18,11 +19,14 @@ declare module '../../rooms/room-rt.js' { interface RoomSlots { wheel: WheelRt }
 const PROBLEMS = { over: 'Le total des poids dépasse 100.', invalid: 'Un poids n\'est pas un nombre.',
   empty: 'Il faut au moins 2 propositions, toutes écrites.', zero: 'Tous les poids sont à 0.' };
 
+@RoomActivity()
 @Injectable()
 export class WheelActivity implements Activity {
   readonly key = 'wheel';
 
-  constructor(private readonly rooms: RoomRegistry) {}
+  constructor(private readonly rooms: RoomRegistry, private readonly switcher: ActivitySwitch) {}
+
+  label() { return 'Roulette'; }
 
   init(rt: RoomRt) {
     const ws = (rt.room.rules.wheel ?? {}) as { items?: WheelView['items']; needle?: number; round?: number };
@@ -65,7 +69,7 @@ export class WheelActivity implements Activity {
     if (rt.slots.wheel.phase === 'spinning') throw new UserError('La roue tourne déjà.');
     const why = Wheel.problem(rt.slots.wheel.items);
     if (why) throw new UserError(PROBLEMS[why]);
-    await this.rooms.enter(rt, { activity: 'wheel' });
+    await this.switcher.enter(rt, { activity: 'wheel' });
     const w = rt.slots.wheel, spin = Wheel.draw(w.items, Date.now(), w.needle);
     rt.slots.wheel = { ...w, phase: 'spinning', spin, timer: setTimeout(() => void this.stop(rt), Wheel.SPIN_MS) };
     await this.rooms.say(rt, 'La roue tourne…');

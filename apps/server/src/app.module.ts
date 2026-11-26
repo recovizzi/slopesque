@@ -1,6 +1,7 @@
 // The server (openspec: plan-slopesque-v1, refactor-architecture): the core shared with the admin console, the rooms'
-// hub (which brings the chat and the activities, each a module with its own gateway), the connection's gateway.
+// hub (with the chat), the activities (each a module with its own gateway), the connection's gateway.
 import { Module } from '@nestjs/common';
+import { ActivitiesModule } from './activities/activities.module.js';
 import { CoreModule } from './core.module.js';
 import { AccountsController } from './accounts/accounts.controller.js';
 import { AccountsGateway } from './accounts/accounts.gateway.js';
@@ -14,7 +15,7 @@ import { HubModule } from './rooms/hub.module.js';
 export { CoreModule };
 
 @Module({
-  imports: [CoreModule, RealtimeModule, HubModule],
+  imports: [CoreModule, RealtimeModule, HubModule, ActivitiesModule],
   providers: [ConnectionGateway, AccountsGateway],
   controllers: [HomeController, HealthController, AccountsController, MediaController],
 })

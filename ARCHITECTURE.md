@@ -20,33 +20,66 @@ l'affiche. Le protocole ne bouge qu'avec `packages/shared`, des deux côtés à 
 ## Serveur (`apps/server/src`)
 
 ```
-rooms/        le noyau des salons
+rooms/        le noyau des salons : il ne nomme aucune activité ni aucun jeu
   room-registry.ts   salons en mémoire, présence (grâce de 15 s), événements numérotés, emit, say, saveRules
-  room-hub.service.ts rejoindre / quitter, état complet, changer d'activité, hôte, crédit, avis de la console
-  activity.ts        le contrat Activity et le jeton ACTIVITIES
-  votes.service.ts   les votes (chaque sorte de vote dit ce qui arrive quand il passe : votes.on)
+  room-hub.service.ts rejoindre / quitter, état complet, choisir l'activité, hôte, crédit, avis de la console
+  activity.ts        le contrat Activity et son décorateur @RoomActivity()
+  activities.service.ts les activités, trouvées par la découverte de Nest (ordre : celui du protocole)
+  activity-switch.service.ts changer d'activité (annuler, préparer, nouvelle session), aussi pour une activité
+  votes.service.ts   les votes (chaque sorte de vote dit ce qui arrive quand il passe : votes.on, en onModuleInit)
   room-rt.ts         RoomRt et ses emplacements typés (RoomSlots)
 activities/   une activité = un module : <nom>.service.ts (l'Activity) + <nom>.gateway.ts (ses intentions)
-  disk/ poll/ wheel/ web/ effects/ palmares/
+  chat/ disk/ poll/ wheel/ web/      les activités (chat/ : le salon sans autre activité, son seul nom)
+  effects/ palmares/                 des modules, pas des activités : personne ne les choisit, aucune manche à annuler
   cards/      la table commune (places, robots, rythme, exclusion, habillage des atouts) + tdc/ tarot/ holdem/ coinche/
 chat/         messages, images, stickers, emoji, photo, aperçus de liens
-realtime/     connexion (handshake, hello), IntentRunner (validation zod, accusé { ok, value | error }, débit)
+realtime/     connexion (handshake, hello), IntentRunner (validation zod, accusé { ok, value | error }, débit),
+              SocketServer (le serveur Socket.IO, injecté), SERVER_PACKAGE (la version, lue une fois au démarrage)
 accounts/ media/ external/ db/ config/ cache/ storage/ health/
 ```
 
-**Le contrat d'activité** (`rooms/activity.ts`) : `init` (son état depuis les règles enregistrées), `restore` /
-`forget` (après un redémarrage : ce qui est perdu), `view` (sa part de l'état complet), `cancel` (au changement
-d'activité : annulé, ou continué ailleurs — un sondage ouvert passe dans le chat), `choose` / `chosen`, `reset`,
-`left`. Chaque activité garde son état dans `rt.slots.<clé>`, déclaré par son propre module
-(`declare module '../../rooms/room-rt.js'`).
+**Le contrat d'activité** (`rooms/activity.ts`) : `label` (son nom et son format, pour le chat : « Tarot à 5 »),
+`ready` (ce format peut-il être choisi), `session` (deux choix de l'activité dont la session diffère sont un changement
+d'activité : le jeu de cartes), `init` (son état depuis les règles enregistrées), `restore` / `forget` (après un
+redémarrage : ce qui est perdu), `view` (sa part de l'état complet), `cancel` (au changement d'activité : annulé, ou
+continué ailleurs — un sondage ouvert passe dans le chat), `choose` / `chosen`, `reset`, `left`. Chaque activité garde
+son état dans `rt.slots.<clé>`, déclaré par son propre module (`declare module '../../rooms/room-rt.js'`). Ce que le
+noyau sait d'autre vient des catalogues du protocole (`packages/shared`) : `READY_ACTIVITIES`, `scoreKey` /
+`SCORE_NAMES`, `CARD_PLAYERS`, `cardGameOf`, chacun construit à partir de ce que déclare chaque domaine.
 
-**Ajouter une activité** : un dossier `activities/<nom>/` avec son service (`implements Activity`), sa passerelle
-(`@WebSocketGateway()` + `@SubscribeMessage` via `IntentRunner.inRoom`) et son module ; une ligne dans
-`activities/activities.module.ts`. **Ajouter un jeu de cartes** : un `CardGame` dans `activities/cards/<jeu>/`, qui
-s'inscrit auprès de la table (`table.register(this)`). Le noyau ne change pas.
+**Le contrat d'un jeu de cartes** (`activities/cards/table.ts`, `CardGame`) : ses mots (`name`, `round` — ce qu'un
+changement ou un redémarrage annule —, `nextRound`, `seatsRule`), `defaultPlayers`, `label` / `choose` (son format dans
+un choix d'activité : le Tarot à 4 ou à 5), puis sa manche (`init`, `clear`, `inRound`, `turn`, `view`, `deal`, `move`,
+`after`, `out`). La table commune ne nomme aucun jeu.
 
-Dépendances : les activités dépendent du `RoomRegistry`, jamais du `RoomHub`. Une activité qui doit changer
-d'activité passe par `RoomRegistry.enter()`.
+**Inscription par Nest** : une activité est un fournisseur marqué `@RoomActivity()`, un jeu de cartes `@TableGame()` ;
+la découverte de Nest (`DiscoveryService`) les liste en `onModuleInit` (`Activities`, `CardsTable`) — pas de liste
+écrite à la main, pas d'inscription dans un constructeur. Importer le module suffit.
+
+**Ajouter une activité** : un dossier `activities/<nom>/` avec son service (`@RoomActivity()`, `implements Activity`),
+sa passerelle (`@WebSocketGateway()` + `@SubscribeMessage` via `IntentRunner.inRoom`) et son module ; son domaine du
+protocole (`packages/shared/src/protocol/<nom>.ts` : vue, intentions, ajouté à `intents.ts` et `index.ts`, et sa clé
+dans `activityChoice` / `READY_ACTIVITIES`) ; une ligne d'import dans `activities/activities.module.ts`.
+
+**Ajouter un jeu de cartes** :
+1. ses règles dans `packages/engines` (pures, testées) ;
+2. son domaine du protocole, `packages/shared/src/protocol/cards/<jeu>.ts` : sa vue, son entrée `<JEU>_GAME`
+   (`key`, `players`, `score` : le nom de son classement), sa vue ajoutée à la table
+   (`declare module './table.js' { interface CardGameViews { <jeu>: … } }`), ses intentions ; puis une ligne dans
+   `CARD_GAMES` (`cards/table.ts`), et comme tout domaine, dans `intents.ts` et `index.ts` ;
+3. son dossier `apps/server/src/activities/cards/<jeu>/` : `<jeu>.service.ts` (`@TableGame()`, `implements CardGame` :
+   ses mots, ses places par défaut, sa manche ; son état dans `rt.slots.<jeu>`), `<jeu>.gateway.ts` (ses intentions),
+   `<jeu>.module.ts` (imports : `RealtimeModule`, `CardsModule`, au besoin `PalmaresModule`) ;
+4. une ligne : son module importé dans `activities/activities.module.ts`.
+
+Ni le noyau (`rooms/`, `realtime/`), ni la table commune, ni `CardsActivity` ne changent. Son interface :
+« Ajouter un jeu de cartes (interface) » plus bas.
+
+Dépendances : les activités dépendent du noyau (`RoomRegistry`, `Votes`, `ActivitySwitch`), jamais du `RoomHub` ; le
+noyau ne connaît les activités que par la découverte, sans importer leurs classes (pas de cycle). Une activité qui
+lance une manche depuis une autre activité (« Distribuer » depuis le chat) passe par `ActivitySwitch.enter()`. Le
+serveur Socket.IO s'obtient par `SocketServer` (posé une fois par `ConnectionGateway.afterInit` ; une erreur claire
+avant).
 
 ## Interface (`apps/web/src`)
 

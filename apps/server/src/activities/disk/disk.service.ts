@@ -6,7 +6,8 @@ import * as D from '@slopesque/engines';
 import type { ActivityChoice } from '@slopesque/shared';
 import type { Account } from '../../accounts/accounts.service.js';
 import { UserError } from '../../errors.js';
-import type { Activity } from '../../rooms/activity.js';
+import { RoomActivity, type Activity } from '../../rooms/activity.js';
+import { ActivitySwitch } from '../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { Palmares } from '../palmares/palmares.service.js';
@@ -19,11 +20,18 @@ const said = <T>(f: () => T): T => {
   try { return f(); } catch (e) { if (e instanceof D.DiskError) throw new UserError(e.message); throw e; }
 };
 
+@RoomActivity()
 @Injectable()
 export class DiskActivity implements Activity {
   readonly key = 'disk';
 
-  constructor(private readonly rooms: RoomRegistry, private readonly palmares: Palmares) {}
+  constructor(private readonly rooms: RoomRegistry, private readonly palmares: Palmares,
+    private readonly switcher: ActivitySwitch) {}
+
+  /** « Demi-disque », or with its mode (« Demi-disque · Amphithéâtre »). */
+  label(c: ActivityChoice) {
+    return c.mode ? `Demi-disque · ${c.mode === 'amphi' ? 'Amphithéâtre' : 'Rayon libre'}` : 'Demi-disque';
+  }
 
   init(rt: RoomRt) {
     const saved = (rt.room.rules.disk ?? {}) as { rules?: D.DiskRules; round?: number };
@@ -98,7 +106,7 @@ export class DiskActivity implements Activity {
     const d = rt.slots.disk;
     const from = d.state.phase === 'reveal' || d.state.phase === 'lobby' ? D.nextRound(d.state) : d.state;
     d.state = said(() => D.startRound(from, rt.room.hostId!, word, target));
-    await this.rooms.enter(rt, { activity: 'disk', mode: d.state.mode });
+    await this.switcher.enter(rt, { activity: 'disk', mode: d.state.mode });
     await this.save(rt);
     await this.rooms.say(rt, `Tour ${d.state.round} : « ${d.state.word} »`);
     if (d.timer) clearTimeout(d.timer);

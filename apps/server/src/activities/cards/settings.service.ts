@@ -10,12 +10,7 @@ import { MediaService } from '../../media/media.service.js';
 import { UserError } from '../../errors.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
-import { GAME_NAME } from './table.js';
 import { CardsTable } from './table.service.js';
-
-/** Each game's numbers of seats, in words (CARD_PLAYERS). */
-const SEATS: Record<CardGameKey, string> = { tarot: 'Le Tarot se joue à 4 ou à 5.', tdc: 'Le Trou du cul se joue de 3 à 8.',
-  holdem: 'Le Texas Hold\'em se joue de 2 à 8.', coinche: 'La Coinche se joue à 4 (deux équipes de deux).' };
 
 @Injectable()
 export class CardsSettings {
@@ -31,16 +26,16 @@ export class CardsSettings {
     await this.table.emit(rt);
   }
 
-  /** The number of seats for a game (robots complete them), from the next deal. */
+  /** The number of seats for a game (robots complete them), from its next round. */
   async players(rt: RoomRt, me: string, game: CardGameKey, players: number) {
     this.rooms.hostOnly(rt, me);
-    if (!(CARD_PLAYERS[game] as readonly number[]).includes(players)) throw new UserError(SEATS[game]);
+    const g = this.table.game(game);
+    if (!(CARD_PLAYERS[game] as readonly number[]).includes(players)) throw new UserError(g.seatsRule);
     rt.slots.cards.settings = { ...rt.slots.cards.settings, [game]: players };
     await this.rooms.saveRules(rt, 'cards', rt.slots.cards.settings);
     if (!this.table.inRound(rt)) this.table.prepare(rt, game);
-    const later = this.table.inRound(rt) ? (game === 'holdem' ? ', à partir de la partie suivante' : ', à partir de la donne suivante')
-      : '';
-    await this.rooms.say(rt, `${GAME_NAME[game]} à ${players} joueurs${later} : des robots complètent les places libres.`);
+    const later = this.table.inRound(rt) ? `, à partir de ${g.nextRound}` : '';
+    await this.rooms.say(rt, `${g.name} à ${players} joueurs${later} : des robots complètent les places libres.`);
     await this.table.emit(rt);
   }
 

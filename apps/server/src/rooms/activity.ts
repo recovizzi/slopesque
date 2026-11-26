@@ -1,17 +1,26 @@
-// The contract of an activity (openspec: refactor-architecture, design decision 1): what the room's core asks of each
-// one — its state when a room is loaded, its part of the full state, what a change of activity cancels or continues,
-// what a restart lost. The rest (its intents, its rules) stays in its own module, which depends on the RoomRegistry,
-// never on the RoomHub.
+// The contract of an activity (openspec: refactor-architecture, design decisions 1 and 12): what the room's core asks
+// of each one — its name in words, whether a format can be chosen, its state when a room is loaded, its part of the
+// full state, what a change of activity cancels or continues, what a restart lost. The rest (its intents, its rules)
+// stays in its own module, which depends on the RoomRegistry, never on the RoomHub. The core names no activity: it
+// knows them only through this contract, listed by Nest's discovery (Activities).
+import { DiscoveryService } from '@nestjs/core';
 import type { ActivityChoice, RoomState } from '@slopesque/shared';
 import type { RoomRt } from './room-rt.js';
 
-/** The activities (activities/activities.module.ts), in this order: « le tour du Demi-disque et la manche du Trou du
- *  cul sont annulés » follows it. */
-export const ACTIVITIES = Symbol('ACTIVITIES');
+/** Marks an Activity provider: Nest's discovery lists it (rooms/activities.service.ts) once its module is imported
+ *  (activities/activities.module.ts). */
+export const RoomActivity = DiscoveryService.createDecorator<void>();
 
 export interface Activity {
   /** The activity it plays (an ActivityChoice's `activity`). */
   readonly key: ActivityChoice['activity'];
+  /** The activity and its format in words, as the chat says it (« Demi-disque · Amphithéâtre », « Tarot à 5 »). */
+  label(choice: ActivityChoice): string;
+  /** Whether this format can be chosen now (default: yes); the activity itself must be in READY_ACTIVITIES. */
+  ready?(choice: ActivityChoice): boolean;
+  /** Its session within the activity (default: one): two choices of it whose sessions differ are a change of activity
+   *  (its round cancelled). E.g. the card game. */
+  session?(choice: ActivityChoice): string;
   /** Its slot in a room that starts being played (its first player since the server started), from the saved rules. */
   init?(rt: RoomRt): void;
   /** Right after every activity's init: what it takes back from the database (it writes nothing yet), and what the
