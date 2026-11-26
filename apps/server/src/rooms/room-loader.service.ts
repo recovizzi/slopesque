@@ -12,7 +12,7 @@ import type { Room } from './rooms.service.js';
 
 @Injectable()
 export class RoomLoader {
-  /** The rooms being loaded: the players arriving together (all reconnecting after a restart) wait for the same load. */
+  /** The rooms being loaded: the players arriving together (all reconnecting after a restart) wait for one load. */
   private readonly loading = new Map<string, Promise<RoomRt>>();
 
   constructor(private readonly rooms: RoomRegistry, private readonly activities: Activities,

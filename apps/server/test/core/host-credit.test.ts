@@ -30,7 +30,8 @@ async function setup(list: MemberView[], rows: object[] = [{}]) {
   const members = { list: vi.fn(async (_rt: RoomRt, only?: string) => list.filter(m => !only || m.id === only)),
     emit: vi.fn(async () => {}) };
   const module = await Test.createTestingModule({
-    providers: [RoomHost, SocialCredit, { provide: DB, useValue: updating(rows) }, { provide: RoomEvents, useValue: events },
+    providers: [RoomHost, SocialCredit, { provide: DB, useValue: updating(rows) },
+      { provide: RoomEvents, useValue: events },
       { provide: RoomMembers, useValue: members }, { provide: RoomVoice, useValue: voice },
       { provide: Votes, useValue: votes }, { provide: ChatService, useValue: chat }],
   }).compile();

@@ -19,8 +19,8 @@ async function setup(rt: RoomRt, known: Set<string> = new Set()) {
   const voice = { say: vi.fn(async (_rt: RoomRt, _text: string, _general?: boolean) => {}) };
   const left = vi.fn(async (_rt: RoomRt, _id: string) => {});
   const module = await Test.createTestingModule({
-    providers: [Presence, { provide: RoomRegistry, useValue: { get: (id: string) => (id === rt.room.id ? rt : undefined),
-      all: () => [rt] } },
+    providers: [Presence,
+      { provide: RoomRegistry, useValue: { get: (id: string) => (id === rt.room.id ? rt : undefined), all: () => [rt] } },
     { provide: RoomMembers, useValue: members }, { provide: RoomHost, useValue: host },
     { provide: RoomVoice, useValue: voice }, { provide: Activities, useValue: { all: () => [{ left }] } }],
   }).compile();
