@@ -111,8 +111,9 @@ export class HoldemGame implements CardGame {
       await this.rooms.say(rt, `Fin de la partie de Texas Hold'em (${g.hand} main${g.hand > 1 ? 's' : ''}) : ${parts.join(', ')}.`);
       c.seats = Table.settle(c.seats).seats;
     } else if (!g.over && g.street === 'showdown') {   // the hand shown a moment, then the next one
-      // gather, run out, read, pay
-      const r = g.result, read = !r || r.uncontested ? 450 + 900 + 650 + 1200 : 450 + (g.revealed ? 5 * 260 + 830 : 0) + 2400 + 650 + 2000;
+      // gather, run out, read each pot (2 800 ms, also when the others folded), pay; then the pots and who took them
+      const r = g.result, run = r && !r.uncontested && g.revealed ? 5 * 260 + 830 : 0;
+      const read = 450 + run + 2800 * Math.max(1, r?.awards.length ?? 0) + 650 + (!r || r.uncontested ? 1200 : 2000);
       const go = () => { if (rt.slots.holdem.game === g) void this.next(rt).catch(() => {}); };
       c.robot = setTimeout(go, pace * (read + 2000 * (r?.out.length ?? 0)));
     } else if (g.turn) {
