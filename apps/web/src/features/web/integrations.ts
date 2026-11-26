@@ -4,7 +4,7 @@
 // slipped in. Reading another site's page needs the permission to access it (optional_host_permissions, asked to
 // the host when he checks an address); the page's HTML is parsed, never run.
 // See openspec/changes/define-game-concept/specs/web-integration/spec.md.
-declare const chrome: any;
+// `chrome` (@types/chrome) is only defined in the extension: every use checks it first.
 
 export interface Integration {
   name: string;

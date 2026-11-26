@@ -2,8 +2,6 @@
 // address, the theme, the recent reactions, the room open. chrome.storage.local in the extension, localStorage on a page.
 import type { GifRef } from '@slopesque/shared';
 
-declare const chrome: any;
-
 export interface Device {
   code: string;                 // '' before the first launch is done
   server: string;
