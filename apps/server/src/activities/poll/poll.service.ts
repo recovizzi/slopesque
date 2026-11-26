@@ -16,10 +16,12 @@ import { RoomLibrary } from '../../chat/library.service.js';
 import { UserError } from '../../errors.js';
 import { RoomActivity, type Activity } from '../../rooms/activity.js';
 import { ActivitySwitch } from '../../rooms/activity-switch.service.js';
+import { RoomEvents } from '../../rooms/room-events.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import { RoomMembers } from '../../rooms/room-members.service.js';
 import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
+import { requireHost } from '../../rooms/room-rules.js';
 import { validAnswer } from './answers.js';
 import { ChatPolls } from './chat-poll.service.js';
 
@@ -47,6 +49,7 @@ export class PollActivity implements Activity {
 
   constructor(
     private readonly rooms: RoomRegistry,
+    private readonly events: RoomEvents,
     private readonly chatPolls: ChatPolls,
     private readonly media: MediaService,
     private readonly library: RoomLibrary,
@@ -150,7 +153,7 @@ export class PollActivity implements Activity {
     };
   }
   private async emit(rt: RoomRt) {
-    await this.rooms.emitEach(rt, me => ({ type: 'poll', poll: this.pollView(rt, me) }));
+    await this.events.emitEach(rt, me => ({ type: 'poll', poll: this.pollView(rt, me) }));
   }
   private async save(rt: RoomRt) {
     const p = rt.slots.poll;
@@ -158,7 +161,7 @@ export class PollActivity implements Activity {
   }
 
   async settings(rt: RoomRt, me: string, v: { seconds?: number; secret?: boolean }) {
-    this.rooms.hostOnly(rt, me);
+    requireHost(rt, me);
     if (v.seconds) rt.slots.poll.seconds = v.seconds;
     if (v.secret !== undefined) rt.slots.poll.secret = v.secret;
     await this.save(rt);
@@ -166,7 +169,7 @@ export class PollActivity implements Activity {
   }
 
   async publish(rt: RoomRt, me: string, v: Intent<'poll:publish'>) {
-    this.rooms.hostOnly(rt, me);
+    requireHost(rt, me);
     if (rt.slots.poll.phase === 'open') throw new UserError('Un sondage est déjà ouvert.');
     const choices = v.kind === 'free' ? [] : v.choices;
     const pics: (PollPicView | null)[] = [];
@@ -234,12 +237,12 @@ export class PollActivity implements Activity {
   }
 
   async end(rt: RoomRt, me: string) {
-    this.rooms.hostOnly(rt, me);
+    requireHost(rt, me);
     await this.close(rt);
   }
 
   async next(rt: RoomRt, me: string) {
-    this.rooms.hostOnly(rt, me);
+    requireHost(rt, me);
     const p = rt.slots.poll;
     if (p.phase === 'open') throw new UserError('Le sondage est encore ouvert.');
     rt.slots.poll = { ...p, phase: 'writing', round: p.round + 1, poll: null, answers: {}, host: null, deadline: null };

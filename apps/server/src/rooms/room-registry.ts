@@ -1,5 +1,6 @@
 // The rooms being played, in memory (openspec: realtime-sync, design decision 4): who is connected (the Presence
-// service keeps it, with a 15 s grace), the room's rules and activity, its numbered events (RoomEvents). Durable facts
+// service keeps it, with a 15 s grace), the room's rules. Its numbered events are RoomEvents', what its rules say
+// room-rules.ts' (the activities inject and call those directly). Durable facts
 // go to Postgres: the room's own rules here, the members' rows in RoomMembers, the rankings in Scores, the room's
 // lines in the chat through RoomVoice (design decision 12). The core every module depends on: it never names an
 // activity.
@@ -12,7 +13,7 @@ import { rooms } from '../db/schema.js';
 import { UserError } from '../errors.js';
 import { RoomEvents } from './room-events.js';
 import type { RoomRt, SocketData } from './room-rt.js';
-import { activityOf, requireHost, scopeOf } from './room-rules.js';
+import { activityOf, scopeOf } from './room-rules.js';
 
 @Injectable()
 export class RoomRegistry {
@@ -54,20 +55,7 @@ export class RoomRegistry {
     return [...rt.members].filter(([, m]) => m.sockets.size > 0 || m.grace !== null).map(([id]) => id);
   }
 
-  // ---------------------------------------------------------------- events (RoomEvents)
-  /** The room's Socket.IO channel. */
-  to(rt: RoomRt) {
-    return this.events.to(rt);
-  }
-  emit(rt: RoomRt, e: RoomEvent) {
-    this.events.emit(rt, e);
-  }
-  /** Each player gets the event as he may see it (the host's answer hidden until the reveal, his own hand…). */
-  emitEach(rt: RoomRt, event: (me: string) => RoomEvent) {
-    return this.events.emitEach(rt, event);
-  }
-
-  // ---------------------------------------------------------------- rules, activity, host
+  // ---------------------------------------------------------------- the rules
   /** A part of the room's rules changed: in memory first, then the whole of them written — two writes at the same
    *  time can't put back an older copy (each writes the latest). */
   async saveRules(rt: RoomRt, key: string, value: unknown) {
@@ -86,15 +74,19 @@ export class RoomRegistry {
     return ((rt.room.rules.live ?? {}) as Record<string, string | undefined>)[what];
   }
 
-  /** The activity played now: the chat (the room with no activity, the protocol's default) until one is chosen. */
+  // ---------------------------------------------------------------- left for the core's own services
+  // The chat, the votes and the activity switch still emit and read the activity here (task 7.4 moves them to
+  // RoomEvents and room-rules.ts); nothing else may: inject RoomEvents, call activityOf / scopeOf / requireHost.
+  /** @deprecated RoomEvents.emit. */
+  emit(rt: RoomRt, e: RoomEvent) {
+    this.events.emit(rt, e);
+  }
+  /** @deprecated activityOf (room-rules.ts). */
   activity(rt: RoomRt): ActivityChoice {
     return activityOf(rt);
   }
-  /** The session of the activity: a new one each time an activity is chosen. */
+  /** @deprecated scopeOf (room-rules.ts). */
   scope(rt: RoomRt) {
     return scopeOf(rt);
-  }
-  hostOnly(rt: RoomRt, me: string) {
-    requireHost(rt, me);
   }
 }

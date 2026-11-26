@@ -8,11 +8,13 @@ import type { Account } from '../../accounts/accounts.service.js';
 import { UserError } from '../../errors.js';
 import { RoomActivity, type Activity } from '../../rooms/activity.js';
 import { ActivitySwitch } from '../../rooms/activity-switch.service.js';
+import { RoomEvents } from '../../rooms/room-events.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import { RoomMembers } from '../../rooms/room-members.service.js';
 import { RoomVoice } from '../../rooms/room-voice.service.js';
 import { Scores } from '../../rooms/scores.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
+import { requireHost } from '../../rooms/room-rules.js';
 import { Palmares } from '../palmares/palmares.service.js';
 
 interface DiskRt {
@@ -42,6 +44,7 @@ export class DiskActivity implements Activity {
 
   constructor(
     private readonly rooms: RoomRegistry,
+    private readonly events: RoomEvents,
     private readonly palmares: Palmares,
     private readonly switcher: ActivitySwitch,
     private readonly members: RoomMembers,
@@ -113,7 +116,7 @@ export class DiskActivity implements Activity {
   }
 
   private async emit(rt: RoomRt) {
-    await this.rooms.emitEach(rt, me => ({ type: 'disk', disk: D.diskView(rt.slots.disk.state, me) }));
+    await this.events.emitEach(rt, me => ({ type: 'disk', disk: D.diskView(rt.slots.disk.state, me) }));
   }
   private async save(rt: RoomRt) {
     const s = rt.slots.disk.state;
@@ -129,7 +132,7 @@ export class DiskActivity implements Activity {
   }
 
   async rules(rt: RoomRt, me: string, changes: Partial<D.DiskRules>) {
-    this.rooms.hostOnly(rt, me);
+    requireHost(rt, me);
     const d = rt.slots.disk,
       r = D.setRules(d.state, changes);
     d.state = r.state;
@@ -145,7 +148,7 @@ export class DiskActivity implements Activity {
   }
 
   async start(rt: RoomRt, me: string, word: string, target: number) {
-    this.rooms.hostOnly(rt, me);
+    requireHost(rt, me);
     const d = rt.slots.disk;
     const from = d.state.phase === 'reveal' || d.state.phase === 'lobby' ? D.nextRound(d.state) : d.state;
     d.state = said(() => D.startRound(from, rt.room.hostId!, word, target));
@@ -199,7 +202,7 @@ export class DiskActivity implements Activity {
   }
 
   async next(rt: RoomRt, me: string) {
-    this.rooms.hostOnly(rt, me);
+    requireHost(rt, me);
     const d = rt.slots.disk;
     if (d.state.phase === 'guessing') throw new UserError("Le tour n'est pas fini.");
     d.state = D.nextRound(d.state);
