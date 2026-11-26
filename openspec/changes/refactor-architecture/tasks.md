@@ -18,13 +18,24 @@
 
 - [x] 3.1 [web] Sondage (composition, réponse, gradient SVG, résultats, carte du chat) et Roulette (roue, éditeur, tirage)
 - [x] 3.2 [web] Cartes : carte SVG, main en éventail, places, table commune, règles ; Trou du cul et Tarot (habillage des atouts)
-- [ ] 3.3 [web] Cartes : Texas Hold'em (jetons, mises, annonce de la main) et Coinche (enchères, plis, décompte)
+- [x] 3.3 [web] Cartes : Texas Hold'em (jetons, mises, annonce de la main) et Coinche (enchères, plis, décompte)
 - [x] 3.4 [web] Chat (liste, message, réponse, réactions, pièces jointes, aperçus de liens, menu +), fenêtre GIF en composant, emoji, votes, crédit social
 - [x] 3.5 [web] Demi-disque et Amphithéâtre, Palmarès, salons, compte et code, choix d'activité, intégrations
 - [x] 3.6 [web] `App` découpé (`app/` : coquille, réglages par onglet, pages d'état)
 
 ## 4. Nettoyage et documentation
 
-- [ ] 4.1 [web] Retrait de `LiveHtml`, `Html`, `lib/html.ts`, des `*-view.ts` ; exceptions du lint vidées
-- [ ] 4.2 [all] `ARCHITECTURE.md` (couches, contrat d'activité, bibliothèque de composants, où ranger quoi), CLAUDE.md et README à jour
-- [ ] 4.3 [all] Revue finale : e2e complets, captures comparées à la référence, tailles de fichiers
+- [x] 4.1 [web] Retrait de `LiveHtml`, `Html`, `lib/html.ts`, des `*-view.ts` ; exceptions du lint vidées
+- [x] 4.2 [all] `ARCHITECTURE.md` (couches, contrat d'activité, bibliothèque de composants, où ranger quoi), CLAUDE.md et README à jour
+- [x] 4.3 [all] Revue finale : e2e complets, captures comparées à la référence, tailles de fichiers → repris par 5.1 et 5.8
+
+## 5. Révision complète (élargissement du 2026-11-26)
+
+- [ ] 5.1 [all] Vérification de la refonte de l'interface : e2e complets (dev puis pile locale), `security.test.ts`, captures comparées
+- [ ] 5.2 [shared] Protocole découpé par domaine (`protocol/`), réexporté ; test d'égalité du registre des intentions
+- [ ] 5.3 [shared] Vues des jeux tirées des types des moteurs ; plus aucun `as unknown as` entre protocole et moteurs
+- [ ] 5.4 [engines] `tarot.ts`, `tarot-ai.ts`, `holdem.ts` découpés (≤ 300 lignes), mêmes tests et mêmes duels
+- [ ] 5.5 [all] Garde-fous : taille des fichiers sur tout le monorepo, `react-hooks`, `no-explicit-any`, extension en `// @ts-check`
+- [ ] 5.6 [all] Prettier appliqué (commit à part) et `prettier --check` dans `pnpm check`
+- [ ] 5.7 [web] Tests de la logique pure du Hold'em et de la Coinche (`holdem/model.ts`, `coinche/model.ts`)
+- [ ] 5.8 [all] Revue finale : e2e complets contre la pile locale, captures, tailles, docs (ARCHITECTURE.md, CLAUDE.md)

@@ -44,7 +44,8 @@ composant de base ni une couleur en dur hors des jetons.
 ### Requirement: Code rangé et fichiers de taille raisonnable
 Le code SHALL être rangé par fonctionnalité (composants, styles, logique pure et tests ensemble) ; la logique pure
 (calculs, géométrie, règles d'affichage) MUST être séparée des composants et testée. Un fichier source MUST NOT
-dépasser environ 300 lignes, sauf exception justifiée en tête du fichier.
+dépasser environ 300 lignes, sauf exception justifiée en tête du fichier — dans tout le monorepo (interface,
+serveur, paquets partagés, extension).
 
 #### Scenario: Contrôle de taille
 - **WHEN** `pnpm check` tourne
@@ -57,3 +58,26 @@ La refonte SHALL garder les règles, le protocole, les données et les parcours 
 #### Scenario: Une étape de la refonte
 - **WHEN** une étape est commitée
 - **THEN** les e2e passent et les captures de ses écrans sont identiques ou meilleures que la référence
+
+### Requirement: Protocole partagé rangé par domaine
+`packages/shared` SHALL ranger le protocole par domaine (poignée de main, salon, chat, chaque activité, chaque jeu
+de cartes, registre des intentions) et le réexporter d'un seul point. Le protocole sur le fil MUST rester le même
+(noms des intentions et des événements, forme des données) : une extension déjà publiée continue de fonctionner.
+Les vues d'un jeu MUST reprendre les types de son moteur plutôt que de les recopier.
+
+#### Scenario: Extension publiée après le découpage
+- **WHEN** l'extension 0.1.0 se connecte à un serveur refondu
+- **THEN** elle rejoint, reçoit l'état et envoie ses intentions comme avant
+
+#### Scenario: Registre des intentions
+- **WHEN** les tests de `packages/shared` tournent
+- **THEN** ils vérifient que les noms des intentions et leurs schémas sont ceux d'avant le découpage
+
+### Requirement: Garde-fous de qualité automatiques
+`pnpm check` SHALL vérifier, dans tout le monorepo : les types, le lint (dont les règles des hooks React et
+l'interdiction de `any`), le formatage Prettier, la taille des fichiers, et pour l'interface l'absence de HTML texte
+et de couleur en dur. L'extension MUST être vérifiée par TypeScript.
+
+#### Scenario: Un fichier mal formaté
+- **WHEN** un fichier n'est pas formaté selon la configuration Prettier du dépôt
+- **THEN** `pnpm check` échoue et le nomme

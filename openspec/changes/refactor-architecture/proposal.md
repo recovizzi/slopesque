@@ -21,7 +21,19 @@ l'utilisateur demande (2026-11-26) de refondre maintenant l'architecture, en lar
   tiroir, menu, pastille, badge, carte, minuteur, avatar…), styles rangés à côté de leur composant.
 - **Tailles** : fichiers d'environ 300 lignes au plus (exception justifiée en tête de fichier), un composant par
   responsabilité.
-- **Rendu** : identique ou meilleur ; aucun changement de règle de jeu, de protocole ou de données.
+- **Rendu** : identique ou meilleur ; aucun changement de règle de jeu, de protocole sur le fil ou de données.
+- **Élargi le 2026-11-26 (utilisateur : « un refactor de nettoyage et de révision complet »)** :
+  - `packages/shared` découpé par domaine (`protocol/` : poignée de main, salon, chat, chaque activité, chaque jeu
+    de cartes, intentions), réexporté par `protocol.ts` : mêmes noms d'intentions et d'événements, mêmes formes de
+    données sur le fil ;
+  - une seule source pour les types d'un jeu : les vues du protocole reprennent les types des moteurs (fin des
+    conversions forcées `as unknown as`) ;
+  - garde-fous de qualité sur tout le monorepo : taille des fichiers (300 lignes, exception justifiée), formatage
+    Prettier vérifié, lint des hooks React, `any` interdit, extension vérifiée par TypeScript (`// @ts-check`) ;
+  - fichiers des moteurs de plus de 300 lignes découpés, sans changement de règle (mêmes tests) ;
+  - tests de la logique pure du Hold'em et de la Coinche côté interface ;
+  - vérification après chaque étape : `pnpm check`, toute la suite e2e Playwright (deux joueurs, la vraie
+    extension, comptes de test) contre le serveur de dev puis la pile de production locale, captures comparées.
 
 ## Capabilities
 
@@ -39,5 +51,6 @@ l'utilisateur demande (2026-11-26) de refondre maintenant l'architecture, en lar
   → `design/`, `features/`, `app/`).
 - `tests/e2e` : mêmes scénarios (sélecteurs gardés), port réglable pour lancer plusieurs suites ; captures
   comparées avant / après.
-- Aucun changement de `packages/shared` (protocole) ni de `packages/engines` (règles), ni de base de données.
+- `packages/shared` réorganisé (même protocole sur le fil, mêmes exports) ; `packages/engines` découpé sans
+  changement de règle ; aucun changement de base de données. L'extension 0.1.0 publiée reste compatible.
 - Pas de release pendant la refonte (décision de l'utilisateur du 2026-11-26).

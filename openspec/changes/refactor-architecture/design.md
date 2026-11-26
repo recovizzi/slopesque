@@ -32,7 +32,9 @@ taille cohérente.
 - Rendu identique ou meilleur, mêmes parcours (e2e verts à chaque étape).
 
 **Non-Goals:**
-- Changer une règle de jeu, le protocole (`packages/shared`), les moteurs (`packages/engines`) ou la base.
+- Changer une règle de jeu, le protocole sur le fil (noms des intentions et des événements, forme des données) ou
+  la base. (`packages/shared` et `packages/engines` sont réorganisés depuis le 2026-11-26, sans changer ce qu'ils
+  font : décisions 8 à 11.)
 - Changer de pile (pas de nouveau framework CSS, pas de routeur, pas de bibliothèque d'interface externe).
 - Refaire l'apparence : seules les incohérences visibles (deux boutons qui diffèrent pour rien…) sont alignées.
 - Les effets plein écran sur canvas (`fx/`) : impératifs par nature, ils restent tels quels (sans HTML texte).
@@ -118,6 +120,37 @@ refonte) et après comparées à l'œil, fonctionnalité par fonctionnalité. Le
    documentation (`ARCHITECTURE.md`, CLAUDE.md).
 *Alternative rejetée* : tout d'un bloc (impossible à vérifier, conflits).
 
+### 8. `packages/shared` : le protocole découpé par domaine (élargissement du 2026-11-26)
+```
+packages/shared/src/protocol/
+  handshake.ts  room.ts (RoomState, membres, événements numérotés)  chat.ts  disk.ts  poll.ts  wheel.ts
+  web.ts  palmares.ts  cards/ (table commune + tdc.ts tarot.ts holdem.ts coinche.ts)  intents.ts (le registre)
+packages/shared/src/protocol.ts   réexporte tout (aucun import à changer ailleurs)
+```
+Chaque domaine porte ses types et ses schémas zod d'intentions ; `intents.ts` les réunit dans le registre
+`INTENTS` (mêmes noms, mêmes schémas). Un test vérifie que la liste des intentions et leurs schémas sont les mêmes
+qu'avant le découpage.
+*Alternative rejetée* : un paquet par domaine (trop de plomberie pour un monorepo de cette taille).
+
+### 9. Une seule source pour les types d'un jeu
+Les vues du protocole (`TdcRoundView`, `TarotDealView`, `HoldemView`, `CoincheView`) sont définies à partir des
+types des moteurs (ce que voit une place), au lieu d'être recopiées : l'interface et le serveur n'ont plus besoin
+de `as unknown as`. `packages/shared` dépend alors de `packages/engines` pour les types seulement (`import type`).
+
+### 10. Garde-fous de qualité sur tout le monorepo
+- `check-source` (taille ≤ 300 lignes, exception `size-exception:` justifiée) étendu au serveur, aux paquets et à
+  l'extension ; « zéro HTML texte » et « couleurs en jetons » restent propres au web.
+- Prettier appliqué une fois (commit à part, sans autre changement), puis `prettier --check` dans `pnpm check`.
+- ESLint : `react-hooks` (règles des hooks) pour le web ; `no-explicit-any` en erreur.
+- Extension : `// @ts-check` et JSDoc, vérifiés par `tsc` (pas de build TypeScript ajouté).
+- Moteurs : `tarot.ts`, `tarot-ai.ts`, `holdem.ts` découpés par responsabilité (donne, coups, décompte) ; les tests
+  des moteurs et les duels de robots (`pnpm tarot:duel`…) donnent les mêmes résultats.
+
+### 11. Vérification après chaque changement
+Après chaque étape : `pnpm check` ; toute la suite e2e Playwright (deux joueurs avec la vraie extension, comptes de
+test créés par la suite) contre le serveur de dev, puis, avant la fusion, contre la pile de production locale
+(`E2E_STACK=1`) ; captures comparées à la référence. Jamais contre la production.
+
 ## Risks / Trade-offs
 
 - [Régression visuelle ou de parcours] → mêmes classes CSS, e2e à chaque commit, captures comparées.
@@ -127,6 +160,9 @@ refonte) et après comparées à l'œil, fonctionnalité par fonctionnalité. Le
   reste dans le module.
 - [Performance du rendu React des tables de cartes] → composants mémoïsés par place ; animations hors React.
 - [Durée] → plusieurs jours de travail ; aucune fonctionnalité nouvelle pendant ce temps, pas de release.
+- [Découpage du protocole] → réexports par `protocol.ts`, test d'égalité du registre des intentions, e2e contre
+  l'extension construite.
+- [Formatage massif] → un commit dédié, sans autre changement, pour que l'historique reste lisible.
 
 ## Migration Plan
 
