@@ -37,7 +37,7 @@
 - [x] 5.4 [engines] `tarot.ts`, `tarot-ai.ts`, `holdem.ts` découpés (≤ 300 lignes), mêmes tests et mêmes duels
 - [ ] 5.5 [all] Garde-fous : taille des fichiers sur tout le monorepo, `react-hooks`, `no-explicit-any`, extension en `// @ts-check` (extension en `@ts-check` : fait)
 - [ ] 5.6 [all] Prettier appliqué (commit à part) et `prettier --check` dans `pnpm check`
-- [ ] 5.7 [web] Tests de la logique pure du Hold'em et de la Coinche (`holdem/model.ts`, `coinche/model.ts`)
+- [x] 5.7 [web] Tests de la logique pure du Hold'em et de la Coinche (`holdem/model.ts`, `coinche/model.ts`)
 - [ ] 5.8 [all] Revue finale : e2e complets contre la pile locale, captures, tailles, docs (ARCHITECTURE.md, CLAUDE.md)
 
 ## 6. Reprise du 2026-11-26 (audit : décisions 12 à 15)
