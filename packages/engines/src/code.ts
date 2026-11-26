@@ -1,6 +1,6 @@
 // The user code: a player's identity, with no password (openspec: player-account). Drawn at random, or chosen by
 // hand when hard enough to guess. Two codes are the same whatever the case, the dashes or the spaces.
-import { KEY_ALPHABET } from '@slopesque/shared';
+import { KEY_ALPHABET } from './key.js';
 
 const draw = (n: number) => [...crypto.getRandomValues(new Uint32Array(n))].map(v => KEY_ALPHABET[v % KEY_ALPHABET.length]).join('');
 

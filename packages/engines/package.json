@@ -22,8 +22,5 @@
   "devDependencies": {
     "typescript": "~6.0.3",
     "vitest": "^5.1.1"
-  },
-  "dependencies": {
-    "@slopesque/shared": "workspace:*"
   }
 }

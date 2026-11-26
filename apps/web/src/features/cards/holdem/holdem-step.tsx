@@ -1,18 +1,15 @@
 // The Hold'em's steps in the table's queue of views (useCardsQueue): a step's flights (cards from the deck, chips to
 // the felt, to the pot, to the winners — holdem-anim.tsx), then what is announced: an all-in (said a moment, the table
 // goes on), the blinds up, a player out, the game's winner; the hand's end in the foreground while the pot waits.
-import type { CardsView } from '@slopesque/shared';
+import type { CardsView, HoldemView } from '@slopesque/shared';
 import { Holdem as HE } from '@slopesque/engines';
 import { wait } from '../cards-anim';
 import { seatOf, type QueueTools } from '../queue';
 import * as HA from './holdem-anim';
 import { AllinAnnounce, HandAnnounce, LevelAnnounce, OutAnnounce, WinAnnounce } from './HoldemAnnounce';
 
-const holdemOf = (v: CardsView) => v.holdem as unknown as HE.Holdem;
-
-/** The hand's end: one pot's winner, his cards and the board, its name. */
-const handSaid = (q: QueueTools, v: CardsView, award: HE.Award) => {
-  const g = holdemOf(v);
+/** The hand's end: one pot's winner, his cards and the board, its name (`g`: the game in the view `v`). */
+const handSaid = (q: QueueTools, v: CardsView, g: HoldemView, award: HE.Award) => {
   return q.said(
     <HandAnnounce g={g} award={award} name={q.nameIn(v)} me={seatOf(v, q.me)} pots={g.result!.awards.length} />,
   );
@@ -27,7 +24,7 @@ export async function holdemStep(q: QueueTools, el: HTMLElement, prev: CardsView
   const reveal = async () => {
     // the hand's end in the foreground: each pot, its winner's cards + the board, the hand's name
     for (const aw of b.result?.awards ?? []) {
-      q.setAnnounce(handSaid(q, next, aw));
+      q.setAnnounce(handSaid(q, next, b, aw));
       await wait(HA.T.read);
     }
     q.setAnnounce(null);
@@ -65,5 +62,5 @@ export function holdemBehind(q: QueueTools, was: CardsView['holdem'], v: CardsVi
   const h = v.holdem;
   if (h?.street !== 'showdown' || !h.result) return;
   if (was && was.startedAt === h.startedAt && was.hand === h.hand && was.street === 'showdown') return;
-  q.flash(handSaid(q, v, h.result.awards[0]!), HA.T.read);
+  q.flash(handSaid(q, v, h, h.result.awards[0]!), HA.T.read);
 }

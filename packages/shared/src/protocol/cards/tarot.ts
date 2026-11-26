@@ -1,16 +1,10 @@
 // The Tarot: the deal as a seat sees it, and the intents that play it.
+import type { Tarot } from '@slopesque/engines';
 import { z } from 'zod';
 
-export interface TarotCardView { id: string; kind: 'suit' | 'trump' | 'excuse'; r: number; s?: 'S' | 'H' | 'D' | 'C' }
+export type TarotCardView = Tarot.TCard;
 /** The Tarot's deal as a seat sees it (engines' tarotView: the others' hands as backs, the partner once revealed). */
-export interface TarotDealView {
-  seats: string[]; hands: Record<string, TarotCardView[]>; chien: TarotCardView[]; phase: 'bid' | 'call' | 'dog' | 'play' | 'done';
-  called: TarotCardView | null; partner: string | null; revealed: boolean; bids: Record<string, string>; turn: string | null; taker: string | null;
-  bid: string | null; ecart: TarotCardView[]; trick: { by: string; card: TarotCardView }[]; lastTrick: { by: string; card: TarotCardView }[];
-  won: Record<string, TarotCardView[]>; tricks: Record<string, { by: string; card: TarotCardView }[][]>; lastWinner: string | null; deal: number; startedAt: number;
-  result: { taker: string; partner: string | null; bid: string; bouts: number; need: number; made: number; won: boolean; score: number; marks: Record<string, number>; petit: 'taker' | 'defense' | null; handfuls: number; chelem: number } | null; note: string;
-  shownChien: TarotCardView[]; chelem: string | null; handfuls: Record<string, { level: 1 | 2 | 3; cards: TarotCardView[] }>; started: string[]; winners: string[];
-}
+export type TarotDealView = ReturnType<typeof Tarot.tarotView>;
 
 export const tarotIntents = {
   'tarot:bid': z.object({ bid: z.enum(['pass', 'prise', 'garde', 'sans', 'contre']) }),

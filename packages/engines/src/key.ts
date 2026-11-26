@@ -1,5 +1,7 @@
 // Room keys: XXXX-XXXX in the keys' alphabet (openspec: game-session).
-import { KEY_ALPHABET } from '@slopesque/shared';
+
+/** Room keys and drawn user codes: no I, L, O, 0 or 1 (they look alike). */
+export const KEY_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // gitleaks:allow (an alphabet, not a key)
 
 /** A key as typed (any case, with or without the dash) → XXXX-XXXX, or null if it can't be one. */
 export function normalizeKey(s: string): string | null {

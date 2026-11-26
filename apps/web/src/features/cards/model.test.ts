@@ -3,8 +3,18 @@ import { describe, expect, test } from 'vitest';
 import type { CardSeatView, MemberView } from '@slopesque/shared';
 import { fanOf, fmtClock, handAngle, paidWho, plural, preDealTitle, ROBOT_COLOR, seatCols, seatWho } from './model';
 
-const member = (id: string, name: string, hue: number, photo: string | null = null) =>
-  ({ id, name, hue, photo, presence: 'here', awaySince: null }) as unknown as MemberView;
+const member = (id: string, name: string, hue: number, photo: string | null = null): MemberView => ({
+  id,
+  name,
+  hue,
+  photo,
+  presence: 'here',
+  awaySince: null,
+  playing: true,
+  scores: {},
+  credit: 0,
+  joinedAt: 0,
+});
 const members = new Map([member('u1', 'Léa', 222, 'https://x/léa.png'), member('u2', 'Hugo', 12)].map(m => [m.id, m]));
 const seats: CardSeatView[] = [
   { id: 's1', user: 'u1', credit: 'u1', bot: 'Pépin' },

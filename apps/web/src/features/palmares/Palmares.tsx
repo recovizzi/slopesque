@@ -29,7 +29,7 @@ export function Palmares() {
   const f = filter,
     now = Date.now(),
     present = new Set(room.members.map(m => m.id));
-  const stats = events.map(e => ({ ...e, color: hueColor(e.hue) })) as unknown as S.StatEvent[];
+  const stats: S.StatEvent[] = events.map(e => ({ ...e, color: hueColor(e.hue) }));
   const { sort, ranked, unranked } = S.ranked(S.rows(stats, f, now), f);
   const row = (r: S.Row, i: number | null) => {
     const cell = S.cells(r, f, sort.key);
