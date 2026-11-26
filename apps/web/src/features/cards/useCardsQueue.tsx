@@ -5,7 +5,6 @@
 // cards on their way stay hidden at their place until they land (set on the drawn page, outside React).
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import type { CardsView } from '@slopesque/shared';
-import { Tarot as TA } from '@slopesque/engines';
 import { useStore } from '../../app/store';
 import * as A from './cards-anim';
 import { coincheSaid } from './coinche/coinche-step';
@@ -124,18 +123,18 @@ export function useCardsQueue(box: RefObject<HTMLDivElement | null>, me: string)
         const name = nameIn(next, me);
         if (step.take)
           await hold(
-            said(<TakeAnnounce name={name(step.take.seat)} bid={step.take.bid as Exclude<TA.Bid, 'pass'>} />),
+            said(<TakeAnnounce name={name(step.take.seat)} bid={step.take.bid} />),
             2000,
           );
         for (const h of step.handfuls)
-          await hold(said(<HandfulAnnounce name={name(h.seat)} level={h.level} cards={h.cards as TA.TCard[]} />), 2400);
+          await hold(said(<HandfulAnnounce name={name(h.seat)} level={h.level} cards={h.cards} />), 2400);
         await coincheSaid(tools, prev, next); // the coinche, the contract, the belote, the deal's end
         if (next.coinche?.result) setCountFor(next.coinche.deal); // its last trick gathered: the count in the foreground
         if (step.chelem) await hold(said(<ChelemAnnounce name={name(step.chelem)} />), 2000);
         if (step.call) {
           const mine = step.call.taker !== seat && !!next.tarot?.hands[seat]?.some(x => x.id === step.call!.card.id);
           await hold(
-            said(<CallAnnounce name={name(step.call.taker)} card={step.call.card as TA.TCard} mine={mine} />),
+            said(<CallAnnounce name={name(step.call.taker)} card={step.call.card} mine={mine} />),
             2800,
           );
         }

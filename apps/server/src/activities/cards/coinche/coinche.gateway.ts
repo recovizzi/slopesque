@@ -11,7 +11,7 @@ export class CoincheGateway {
   @SubscribeMessage('coinche:say')
   say(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'coinche:say', b, async (v, rt, me) => {
-      const say = (v.kind === 'bid' ? { kind: 'bid', value: v.value ?? 0, suit: v.suit ?? 'S' } : { kind: v.kind }) as Coinche.Say;
+      const say: Coinche.Say = v.kind === 'bid' ? { kind: 'bid', value: v.value ?? 0, suit: v.suit ?? 'S' } : { kind: v.kind };
       await this.coinche.act(rt, me.id, { say });
       return null;
     });

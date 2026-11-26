@@ -5,7 +5,6 @@
 // makes the robots play, and only ever sends me my own hand.
 import { useMemo, useRef, useState } from 'react';
 import { cardGameOf, type CardGameKey } from '@slopesque/shared';
-import { Coinche as CO, Holdem as HE, Tarot as TA, Tdc as T } from '@slopesque/engines';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { Note } from '../../design';
@@ -33,10 +32,10 @@ export function CardsStage() {
     [note, setNote] = useState(''),
     [wonView, setWonView] = useState<string | null>(null);
   const want = cardGameOf(room.activity); // the game the host chose (the table may still hold the other)
-  const t = c.game === 'tdc' && want === 'tdc' ? (c.tdc as unknown as T.Tdc | null) : null,
-    tarot = c.game === 'tarot' && want === 'tarot' ? (c.tarot as unknown as TA.Tarot | null) : null,
-    holdem = c.game === 'holdem' && want === 'holdem' ? (c.holdem as unknown as HE.Holdem | null) : null,
-    coinche = c.game === 'coinche' && want === 'coinche' ? (c.coinche as unknown as CO.Coinche | null) : null;
+  const t = c.game === 'tdc' && want === 'tdc' ? c.tdc : null,
+    tarot = c.game === 'tarot' && want === 'tarot' ? c.tarot : null,
+    holdem = c.game === 'holdem' && want === 'holdem' ? c.holdem : null,
+    coinche = c.game === 'coinche' && want === 'coinche' ? c.coinche : null;
 
   const members = useMemo(() => new Map(room.members.map(m => [m.id, m])), [room.members]);
   const who = useMemo(() => seatWho(c.seats, members, me), [c.seats, members, me]);

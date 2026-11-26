@@ -25,7 +25,7 @@ const sameDeal = (a: CardsView, b: CardsView) => a.game === b.game && (a.game ==
 export interface Step {
   played: Play[];                        // new plays, to fly in this order
   gather: string | null;                 // Tarot: the trick just taken, to show then send to this seat
-  take: { seat: string; bid: string } | null;
+  take: { seat: string; bid: NonNullable<NonNullable<CardsView['tarot']>['bid']> } | null;
   call: { taker: string; card: NonNullable<NonNullable<CardsView['tarot']>['called']> } | null;
   handfuls: { seat: string; level: 1 | 2 | 3; cards: NonNullable<CardsView['tarot']>['chien'] }[];   // poignées just shown
   chelem: string | null;                                                                         // a chelem just announced
