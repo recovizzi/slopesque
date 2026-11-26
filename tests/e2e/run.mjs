@@ -39,8 +39,8 @@ async function enter(p, name) {
 
 const A = await player('light', { presetServer: false }), B = await player('dark');
 const a = await enter(A, 'A');
-check(await a.frame.getByText('Début de la conversation').count() === 1, 'A: a new room: « Début de la conversation »');
-check(await a.frame.locator('.person', { hasText: 'hôte' }).count() === 1, 'A: the first player hosts the room');
+check(await until(async () => (await a.frame.getByText('Début de la conversation').count()) === 1), 'A: a new room: « Début de la conversation »');
+check(await until(async () => (await a.frame.locator('.person', { hasText: 'hôte' }).count()) === 1), 'A: the first player hosts the room');
 const b = await enter(B, 'B');
 check(await until(async () => (await a.frame.locator('.person').count()) === 2), 'A sees B in the players');
 check(await until(async () => (await a.frame.locator('.person', { hasText: 'Hugo' }).count()) === 1), 'A sees B\'s pseudo as soon as B changes it');
@@ -89,7 +89,7 @@ await say(a.frame, 'la vue depuis le refuge');
 const pic = b.frame.locator('.msg img.msg-image');
 check(await until(async () => (await pic.count()) === 1, 8000), 'image: sent by A with its text, shown to B');
 check(await until(async () => (await b.frame.locator('.msg:has(img.msg-image) .msg-caption').textContent().catch(() => '')) === 'la vue depuis le refuge'), 'image: its text under it, in the same message');
-check(await a.frame.locator('.attach-bar').count() === 0, 'image: the preview gone once sent');
+check(await until(async () => (await a.frame.locator('.attach-bar').count()) === 0), 'image: the preview gone once sent');
 check(await until(async () => await pic.evaluate(i => i.complete && i.naturalWidth === 1400 && i.src.includes('/media/')), 8000), 'image: served by our server (/media), 1400 px kept under 1600');
 
 await chooseFile(a.frame, 'Bravo Léa.png', await png(a.frame, 400, 400, '#ef476f'));
@@ -147,7 +147,7 @@ check(await until(async () => (await vote.count()) === 1, 8000) && (await vote.t
 await shot(a.page, '07-vote');
 await vote.getByRole('button', { name: 'Oui' }).click();
 check(await until(async () => (await a.frame.locator('.person', { hasText: 'Hugo' }).getByText('hôte').count()) === 1, 8000), 'vote: everyone voted yes, B becomes the host');
-check(await a.frame.locator('.msg.vote .vote-result.ok').count() === 1, 'vote: « Accepté »');
+check(await until(async () => (await a.frame.locator('.msg.vote .vote-result.ok').count()) === 1), 'vote: « Accepté »');
 await say(a.frame, '/credit-social');
 const modal = a.frame.locator('.modal.credit-modal');
 await modal.locator('.credit-row', { hasText: 'Hugo' }).click();
@@ -220,7 +220,7 @@ check(await until(async () => (await a.frame.locator('.wheel-legend').textConten
 await b.frame.getByRole('button', { name: 'Lancer la roue' }).click();
 check(await until(async () => (await a.frame.getByText('La roue tourne…').count()) >= 1, 5000), 'wheel: spinning for everyone');
 check(await until(async () => /Pizza|Sushi/.test(await a.frame.locator('[data-winner]').textContent().catch(() => '')), 12000), 'wheel: the same winner shown after the spin');
-check((await a.frame.locator('[data-winner]').textContent()) === (await b.frame.locator('[data-winner]').textContent()), 'wheel: A and B see the same result');
+check(await until(async () => (await a.frame.locator('[data-winner]').textContent()) === (await b.frame.locator('[data-winner]').textContent({ timeout: 1000 })), 12000), 'wheel: A and B see the same result');
 await shot(a.page, '12-wheel-result');
 // ---- jalon 7: the Trou du cul (A plays, robots on the free seats)
 await say(b.frame, '/activity');
@@ -230,6 +230,7 @@ await b.frame.locator('.bar .avatar').click();
 await b.frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
 check(await until(async () => (await b.frame.locator('.drawer-right').getByLabel('Joueurs').locator('option').count()) === 6, 5000), 'cards: the Trou du cul offers 3 to 8 players');
 await b.frame.locator('.drawer-right').getByLabel('Joueurs').selectOption('3');
+await until(async () => (await b.frame.locator('.drawer-right').getByLabel('Joueurs').inputValue()) === '3');   // taken by the server
 await b.frame.locator('.drawer-right [aria-label="Fermer"]').click();
 await a.frame.getByRole('button', { name: 'Prendre une place' }).click();   // seated before the deal: the robots wait
 check(await until(async () => (await a.frame.locator('.person, .rank-row', { hasText: 'spectateur' }).count()) === 0), 'cards: seated, A is a player (not a spectator)');
@@ -254,7 +255,8 @@ await b.frame.locator('.act-tile', { hasText: 'Cartes' }).click();
 await b.frame.locator('.act-format', { hasText: 'Tarot' }).click();
 await b.frame.locator('.bar .avatar').click();
 await b.frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
-check(await b.frame.locator('.drawer-right').getByLabel('Joueurs').locator('option').count() === 2, 'cards: the Tarot offers 4 or 5 players only');
+check(await until(async () => (await b.frame.locator('.drawer-right').getByRole('combobox', { name: 'Jeu', exact: true }).inputValue()) === 'tarot'
+  && (await b.frame.locator('.drawer-right').getByLabel('Joueurs').locator('option').count()) === 2), 'cards: the Tarot offers 4 or 5 players only');
 await b.frame.locator('.drawer-right').getByLabel('Joueurs').selectOption('5');
 // the trumps dressed by the host: a picture named after its number goes on that trump, for everyone
 const art = b.page.waitForEvent('filechooser');
@@ -298,6 +300,7 @@ await shot(a.page, '16-lowtide');
 await say(b.frame, '/activity');
 await b.frame.locator('.act-tile', { hasText: 'Chat' }).click();
 check(await until(async () => (await a.frame.locator('.chat-stage .chat').isVisible())), 'back to the Chat activity');
+await b.frame.locator('.chat-stage .chat').waitFor();   // B's chat moved from the drawer to the stage: its field is a new one
 const list = a.frame.locator('.chat-stage .chat');
 check(await until(async () => await list.evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight < 40)), 'chat: opened at its bottom');
 if (await list.evaluate(el => el.scrollHeight > el.clientHeight + 100)) {
@@ -372,6 +375,7 @@ await b.frame.getByRole('button', { name: 'Compris' }).click();
 check(await a.frame.locator('.notice-modal').count() === 0 && (await a.frame.locator('.poll-option').count()) === 0, 'server back: the poll back to its first step, the window read once');
 await say(b.frame, '/activity chat');
 check(await until(async () => (await a.frame.locator('.chat-stage .msg', { hasText: 'merci' }).count()) === 1, 8000), 'server back: the chat kept');
+await b.frame.locator('.chat-stage .chat').waitFor();   // B's chat moved from the drawer to the stage: its field is a new one
 
 // a poll still open when the activity changes: it goes on in the chat, answered there, its results shown there
 await say(b.frame, '/activity sondage');

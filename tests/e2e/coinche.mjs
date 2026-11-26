@@ -29,7 +29,7 @@ await frame.locator('.drawer-right [aria-label="Fermer"]').click();
 await frame.getByRole('button', { name: 'Prendre une place' }).click();
 await frame.getByRole('button', { name: 'Distribuer' }).click();
 await frame.locator('.cg-hand .in-hand').first().waitFor();
-check(await frame.locator('.cg-hand .in-hand').count() === 8, 'my 8 cards');
+check(await until(async () => (await frame.locator('.cg-hand .in-hand').count()) === 8), 'my 8 cards');
 check(await frame.locator('.co-board').count() === 1, 'the score of both teams');
 check(await frame.locator('.cg-seat .co-team', { hasText: 'Partenaire' }).count() === 1, 'my partner across, marked');
 

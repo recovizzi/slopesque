@@ -30,6 +30,13 @@ export interface SendDeps {
 export function useSend(d: SendDeps) {
   const note = (text: string) => useStore.getState().set({ note: text });
   const fail = (r: { ok: boolean; error?: string }) => !r.ok && note(r.error ?? '');
+  /** The field focused again once sent (from the field or « Envoyer »), unless the player went on elsewhere while
+   *  the server answered — into the first field of the activity a command opened: a late answer must not take it. */
+  const refocus = () => {
+    const input = d.inputRef.current,
+      at = input?.ownerDocument.activeElement;
+    if (input && (!at || at === input.ownerDocument.body || input.form?.contains(at))) input.focus();
+  };
 
   async function command(text: string) {
     const { name, word, arg } = parseCommand(text);
@@ -106,7 +113,7 @@ export function useSend(d: SendDeps) {
     d.hideSuggestions();
     if (text.startsWith('/')) {
       await command(text);
-      d.inputRef.current?.focus();
+      refocus();
       return;
     }
     await loadCodes();
@@ -130,7 +137,7 @@ export function useSend(d: SendDeps) {
     d.setReplyTo(null);
     d.files.dropAttach();
     note('');
-    d.inputRef.current?.focus();
+    refocus();
   }
 
   return { send, command };

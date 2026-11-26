@@ -31,20 +31,23 @@ await frame.evaluate(() => {
   }).observe(document.body, { childList: true, subtree: true });
 });
 const seen = () => frame.evaluate(() => globalThis.__seen);
-async function pick(format, players) {
+async function pick(format, game, players) {
   await frame.locator('[name="text"]').fill('/activity');
   await frame.locator('[name="text"]').press('Enter');
   await frame.locator('.act-tile', { hasText: 'Cartes' }).click();
   await frame.locator('.act-format', { hasText: format }).click();
   await frame.locator('.bar .avatar').click();
   await frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
-  await frame.locator('.drawer-right').getByLabel('Joueurs').selectOption(String(players));
+  const drawer = frame.locator('.drawer-right');
+  await until(async () => (await drawer.getByRole('combobox', { name: 'Jeu', exact: true }).inputValue()) === game);   // the game chosen reached the panel
+  await drawer.getByLabel('Joueurs').selectOption(String(players));
+  await until(async () => (await drawer.getByLabel('Joueurs').inputValue()) === String(players));   // taken by the server
   await frame.locator('.drawer-right [aria-label="Fermer"]').click();
 }
 const snap = async name => { if (await until(async () => (await frame.locator('.card-fly').count()) > 0, 6000)) await shot(page, name); };
 
 // ---- the Trou du cul at 3: I play my cards, the robots theirs
-await pick('Trou du cul', 3);
+await pick('Trou du cul', 'tdc', 3);
 await frame.getByRole('button', { name: 'Prendre une place' }).click();
 await frame.getByRole('button', { name: 'Distribuer' }).click();
 await frame.locator('.cg-hand .in-hand').first().waitFor();
@@ -63,7 +66,7 @@ const robots = v => v.fly - v.handFly - v.gather, was = robots(s);
 check(await until(async () => robots(await seen()) >= was + 3, 10000), `Trou du cul: the robots' cards fly from their seat to the pile (${robots(await seen())})`);
 
 // ---- the Tarot at 4, robots only: the take announced, each trick seen then sent to its winner
-await pick('Tarot', 4);
+await pick('Tarot', 'tarot', 4);
 await frame.locator('[data-action="table-leave"]').click().catch(() => {});
 await frame.getByRole('button', { name: 'Distribuer' }).click();
 check(await until(async () => (await seen()).take > 0, 30000), 'Tarot: the take announced over the table');
