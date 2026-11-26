@@ -51,5 +51,5 @@
 - [x] 6.7 [all] `packages/engines` sans dépendance interne (`KEY_ALPHABET` déménagé), préalable à 5.3
 - [x] 6.8 [all] Restes de 6.1 : ce qui n'est qu'au Tarot quitte la table commune (`tarot:tricks`, `tarot:art`, habillage des atouts) ; l'interface lit les noms des jeux et des activités dans le catalogue du protocole (fin des copies dans `app/settings/texts.ts`, `activity-picker/kinds.ts`, `lib/commands.ts`…) ; `COINCHE_TARGETS`, `HOLDEM_STACKS`, `HOLDEM_EVERY` tirés des moteurs
 - [x] 6.9 [server] Les jeux de cartes injectent `RoomVoice`, `RoomMembers`, `Scores` (fin des raccourcis du registre) ; `Votes.launch` et `ChatPolls` écrivent leurs lignes par `ChatService` ; bug : `last_seen_at` jamais écrit à la fin du délai de grâce (requête Drizzle non attendue), corrigé et testé
-- [ ] 6.10 [e2e] `holdem.mjs` robuste : la mise de l'essai lit la relance minimale au lieu de supposer +100 ; « Terminer la partie » introuvable (à comprendre)
+- [x] 6.10 [e2e] `holdem.mjs` robuste : la mise de l'essai lit la relance minimale au lieu de supposer +100 ; « Terminer la partie » introuvable (à comprendre)
 - [x] 6.11 [all] Restes des garde-fous : `tests/e2e/run.mjs` (439 lignes) découpé par jalon ; les scripts racine `tools/*.mjs` lintés (et corrigés : `doctor.mjs`) ; règles du React Compiler (`eslint-plugin-react-hooks` v7 : 26 signalements) étudiées et décidées
