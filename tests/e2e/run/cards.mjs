@@ -1,0 +1,66 @@
+// Jalon 7: the Trou du cul (A plays, robots on the free seats), then the Tarot at 5.
+import { check, shot, until } from '../lib.mjs';
+import { png, say } from './helpers.mjs';
+
+export async function cards({ a, b }) {
+  // ---- jalon 7: the Trou du cul (A plays, robots on the free seats)
+  await say(b.frame, '/activity');
+  await b.frame.locator('.act-tile', { hasText: 'Cartes' }).click();
+  await b.frame.locator('.act-format', { hasText: 'Trou du cul' }).click();
+  await b.frame.locator('.bar .avatar').click();
+  await b.frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
+  check(await until(async () => (await b.frame.locator('.drawer-right').getByLabel('Joueurs').locator('option').count()) === 6, 5000), 'cards: the Trou du cul offers 3 to 8 players');
+  await b.frame.locator('.drawer-right').getByLabel('Joueurs').selectOption('3');
+  await until(async () => (await b.frame.locator('.drawer-right').getByLabel('Joueurs').inputValue()) === '3');   // taken by the server
+  await b.frame.locator('.drawer-right [aria-label="Fermer"]').click();
+  await a.frame.getByRole('button', { name: 'Prendre une place' }).click();   // seated before the deal: the robots wait
+  check(await until(async () => (await a.frame.locator('.person, .rank-row', { hasText: 'spectateur' }).count()) === 0), 'cards: seated, A is a player (not a spectator)');
+  check(await until(async () => (await b.frame.locator('.cg-seat', { hasText: 'Léa' }).count()) === 1), 'cards: before the deal, B sees A at the table at once');
+  await b.frame.getByRole('button', { name: 'Distribuer' }).click();
+  check(await until(async () => (await a.frame.locator('.cg-hand .in-hand').count()) >= 17, 8000), 'cards: A sees his hand in a fan');
+  check(await a.frame.locator('.cg-seat').count() === 2 && (await a.frame.locator('.cg-seat .seat-bot').count()) === 2, 'cards: two robots on the free seats');
+  check(await b.frame.locator('.cg-hand').count() === 0, 'cards: B (not seated) sees no hand');
+  await say(b.frame, '/effet hammer Léa');
+  check(await until(async () => (await b.frame.locator('.fx-spot.on-seat').count()) === 1, 3000), '/effet hammer Léa: on Léa\'s place at the table (B watches)');
+  await b.page.waitForTimeout(3200);
+  await shot(a.page, '13-cards');
+  await a.frame.getByRole('button', { name: 'Quitter la table' }).click();
+  check(await until(async () => (await a.frame.locator('.cg-results').count()) === 1, 30000), 'cards: A left, the robots finished the round');
+  check(await until(async () => (await a.frame.locator('.cg-results li', { hasText: 'Toi' }).count()) === 1), 'cards: the round\'s points stay A\'s (last player of his seat)');
+  await shot(a.page, '14-cards-results');
+  await a.frame.locator('[data-action="table-join"]').click();
+  check(await until(async () => (await b.frame.locator('.msg.sys', { hasText: 'reprend sa place' }).count()) >= 1 || (await b.frame.locator('.msg.sys', { hasText: 'prend la place' }).count()) >= 1, 8000), 'cards: A takes a seat back');
+  // the Tarot at 5: A plays his own hand (bids, cards), robots on the four other seats
+  await say(b.frame, '/activity');
+  await b.frame.locator('.act-tile', { hasText: 'Cartes' }).click();
+  await b.frame.locator('.act-format', { hasText: 'Tarot' }).click();
+  await b.frame.locator('.bar .avatar').click();
+  await b.frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
+  check(await until(async () => (await b.frame.locator('.drawer-right').getByRole('combobox', { name: 'Jeu', exact: true }).inputValue()) === 'tarot'
+    && (await b.frame.locator('.drawer-right').getByLabel('Joueurs').locator('option').count()) === 2), 'cards: the Tarot offers 4 or 5 players only');
+  await b.frame.locator('.drawer-right').getByLabel('Joueurs').selectOption('5');
+  // the trumps dressed by the host: a picture named after its number goes on that trump, for everyone
+  const art = b.page.waitForEvent('filechooser');
+  await b.frame.getByRole('button', { name: 'Importer des images…' }).click();
+  await (await art).setFiles([{ name: 'atout-7.png', mimeType: 'image/png', buffer: await png(b.frame, 300, 420, '#7b2cbf') }]);
+  check(await until(async () => (await b.frame.locator('.trump-slot svg.has-art').count()) === 1, 10000), 'Tarot: the host dresses the 7 of trumps with a picture (by its file name)');
+  await shot(b.page, '14a-trump-art');
+  await a.frame.locator('.bar .avatar').click();
+  await a.frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
+  check(await until(async () => (await a.frame.locator('.drawer-right .trump-view svg.has-art').count()) === 1), 'Tarot: A sees the host\'s picture on the 7 (Partie, read only)');
+  await shot(a.page, '14a-partie-read-only');
+  await a.frame.locator('.drawer-right [aria-label="Fermer"]').click();
+  await b.frame.locator('.drawer-right [aria-label="Fermer"]').click();
+  check(await until(async () => (await b.frame.locator('.cg-title').textContent()) === 'Tarot à 5'), 'cards: the game, then its number of players in Partie');
+  if (await a.frame.getByRole('button', { name: 'Prendre une place' }).count()) await a.frame.getByRole('button', { name: 'Prendre une place' }).click();
+  await b.frame.getByRole('button', { name: 'Distribuer' }).click();
+  check(await until(async () => (await a.frame.locator('.cg-hand .in-hand').count()) === 15, 8000), 'Tarot à 5: A sees his 15 cards');
+  await shot(a.page, '14b-tarot');
+  await a.frame.getByRole('button', { name: 'Quitter la table' }).click();
+  check(await until(async () => (await a.frame.locator('.cg-results').count()) === 1, 40000), 'Tarot à 5: the robots finish the deal (honest: on what their seat may see)');
+  await shot(a.page, '14c-tarot-done');
+  await say(b.frame, '/activity');
+  await b.frame.locator('.act-tile', { hasText: 'Cartes' }).click();
+  await b.frame.locator('.act-format', { hasText: 'Trou du cul' }).click();
+  check(await until(async () => (await b.frame.locator('.msg.sys', { hasText: 'Manche 1 :' }).count()) === 0), 'chat: a new card session, the lines of the earlier ones no longer shown');
+}
