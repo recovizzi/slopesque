@@ -1,0 +1,71 @@
+// The activities found by Nest's discovery (Activities), with @nestjs/testing: a provider marked @RoomActivity() is
+// listed (in the protocol's order), two playing the same key are refused, a marked provider that isn't one too.
+import { Injectable } from '@nestjs/common';
+import { DiscoveryModule } from '@nestjs/core';
+import { Test } from '@nestjs/testing';
+import { describe, expect, it } from 'vitest';
+import type { ActivityChoice } from '@slopesque/shared';
+import { Activities } from '../../src/rooms/activities.service.js';
+import { RoomActivity, type Activity } from '../../src/rooms/activity.js';
+
+@RoomActivity()
+@Injectable()
+class FakePoll implements Activity {
+  readonly key = 'poll';
+  label() { return 'Sondage'; }
+  view() { return {}; }
+}
+
+@RoomActivity()
+@Injectable()
+class FakeDisk implements Activity {
+  readonly key = 'disk';
+  label(c: ActivityChoice) { return c.activity === 'disk' ? 'Demi-disque' : '?'; }
+  ready() { return false; }
+  view() { return {}; }
+}
+
+@RoomActivity()
+@Injectable()
+class OtherDisk implements Activity {
+  readonly key = 'disk';
+  label() { return 'Autre'; }
+  view() { return {}; }
+}
+
+@RoomActivity()
+@Injectable()
+class NotAnActivity {}
+
+async function activities(...found: (new () => object)[]) {
+  const module = await Test.createTestingModule({ imports: [DiscoveryModule], providers: [Activities, ...found] })
+    .compile();
+  module.useLogger(false);
+  await module.init();
+  return module.get(Activities);
+}
+
+describe('Activities', () => {
+  it('lists the providers marked @RoomActivity(), in the protocol\'s order', async () => {
+    const list = await activities(FakePoll, FakeDisk);
+    expect(list.all().map(a => a.key)).toEqual(['disk', 'poll']);
+    expect(list.of('poll')).toBeInstanceOf(FakePoll);
+    expect(list.of('wheel')).toBeUndefined();
+    expect(list.label({ activity: 'disk' })).toBe('Demi-disque');
+    expect(list.label({ activity: 'wheel' })).toBe('wheel');
+    expect(list.ready({ activity: 'disk' })).toBe(false);
+  });
+
+  it('refuses two activities playing the same key', async () => {
+    await expect(activities(FakeDisk, OtherDisk)).rejects.toThrow('Two activities play « disk ».');
+  });
+
+  it('refuses a marked provider that is not an Activity', async () => {
+    await expect(activities(NotAnActivity)).rejects.toThrow('NotAnActivity is marked as an Activity but is not one');
+  });
+
+  it('says it when asked before the modules are initialised', async () => {
+    const module = await Test.createTestingModule({ imports: [DiscoveryModule], providers: [Activities] }).compile();
+    expect(() => module.get(Activities).all()).toThrow('onModuleInit');
+  });
+});

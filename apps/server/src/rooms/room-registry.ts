@@ -32,7 +32,7 @@ export class RoomRegistry {
   /** Still the room being played (not deleted by the console since). */
   isLive(rt: RoomRt) { return this.live.get(rt.room.id) === rt; }
 
-  roomOf(socket: Socket) {
+  roomOf(socket: Pick<Socket, 'data'>) {
     const id = (socket.data as SocketData).roomId, rt = id ? this.live.get(id) : null;
     if (!rt) throw new UserError('Tu n\'es dans aucun salon.');
     return rt;

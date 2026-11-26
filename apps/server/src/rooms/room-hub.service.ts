@@ -4,10 +4,9 @@
 // (ActivitySwitch), the social credit (SocialCredit), the rankings (Scores), the votes (Votes); the console's notices
 // are AdminNotices'.
 import { Injectable } from '@nestjs/common';
-import type { Socket } from 'socket.io';
 import type { RoomState } from '@slopesque/shared';
 import { UserError } from '../errors.js';
-import { Presence } from './presence.service.js';
+import { Presence, type Connection } from './presence.service.js';
 import { RoomLoader } from './room-loader.service.js';
 import type { SocketData } from './room-rt.js';
 import { RoomStates } from './room-state.service.js';
@@ -18,7 +17,7 @@ export class RoomHub {
   constructor(private readonly store: RoomsService, private readonly loader: RoomLoader,
     private readonly presence: Presence, private readonly states: RoomStates) {}
 
-  async join(socket: Socket, key: string, after?: number): Promise<RoomState> {
+  async join(socket: Connection, key: string, after?: number): Promise<RoomState> {
     const room = await this.store.byKey(key);
     if (!room) throw new UserError('unknown');
     const data = socket.data as SocketData;
@@ -29,5 +28,5 @@ export class RoomHub {
   }
 
   /** The socket leaves its room (Presence: away after the grace). */
-  leave(socket: Socket) { this.presence.leave(socket); }
+  leave(socket: Connection) { this.presence.leave(socket); }
 }
