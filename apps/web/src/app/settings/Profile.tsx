@@ -6,7 +6,7 @@ import type { MemberView } from '@slopesque/shared';
 import { request } from '../net';
 import { useStore } from '../store';
 import { PhotoField } from './PhotoField';
-import { Field, RichText, TextInput } from '../../design';
+import { Field, Pressable, Range, RichText, TextInput } from '../../design';
 import { AccountSection } from '../../features/account/AccountSection';
 import { codeOf, THUMBS_UP, type EmojiPop } from '../../lib/emoji';
 
@@ -79,8 +79,7 @@ function HueField({ hue, others }: { hue: number; others: MemberView[] }) {
   return (
     <Field as="div" label="Couleur" help={note}>
       <div className="hue" style={{ '--h': shown } as CSSProperties}>
-        <input
-          type="range"
+        <Range
           className="hue-range"
           min={0}
           max={359}
@@ -88,7 +87,7 @@ function HueField({ hue, others }: { hue: number; others: MemberView[] }) {
           value={shown}
           style={{ background: RAINBOW }}
           aria-label="Couleur"
-          onChange={e => move(+e.target.value)}
+          onChange={move}
         />
         <div className="hue-marks">
           {others.map(m => (
@@ -114,9 +113,8 @@ function QuickField({ quick, pop }: { quick: string; pop: EmojiPop | null }) {
       label="Réaction au double-clic"
       help={note ? <b>{note}</b> : 'Double-clique sur un message pour réagir avec cet emoji.'}
     >
-      <button
+      <Pressable
         className="quick-btn"
-        type="button"
         onClick={ev =>
           void pop?.open(ev.currentTarget, e => {
             if (e.startsWith(':'))
@@ -134,7 +132,7 @@ function QuickField({ quick, pop }: { quick: string; pop: EmojiPop | null }) {
         </span>
         {codeOf(quick) && <code>:{codeOf(quick)}:</code>}
         <small>Changer</small>
-      </button>
+      </Pressable>
     </Field>
   );
 }

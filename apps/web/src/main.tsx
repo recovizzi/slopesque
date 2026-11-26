@@ -9,6 +9,7 @@ import { loadDevice } from './lib/device';
 import { connect, disconnect } from './app/net';
 import { PRESENCE } from '@slopesque/shared';
 import { useStore } from './app/store';
+import { LinkButton, Note } from './design';
 
 const RELEASES = 'https://github.com/recovizzi/slopesque/releases/latest';
 const root = document.getElementById('app')!;
@@ -34,6 +35,6 @@ if (import.meta.env.DEV && params.has('kit')) {   // dev only: left out of the b
   document.body.classList.add('install');
   createRoot(root).render(<main className="install-card">
     <h1>Slopesque</h1><p>Ce jeu se joue depuis l'extension de navigateur.</p>
-    <a className="btn big" href={RELEASES} target="_blank" rel="noopener noreferrer">Installer l'extension</a>
-    <p className="note">Chrome, Edge, Brave et Firefox. Une fois installée, clique sur son icône dans la barre d'outils.</p></main>);
+    <LinkButton size="big" href={RELEASES} external>Installer l'extension</LinkButton>
+    <Note>Chrome, Edge, Brave et Firefox. Une fois installée, clique sur son icône dans la barre d'outils.</Note></main>);
 }

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { amountOf, fmtCredit, MAX_CHANGE } from '@slopesque/engines';
 import type { MemberView } from '@slopesque/shared';
 import { request } from '../../app/net';
-import { Avatar, Button, cls, Modal, Note } from '../../design';
+import { Avatar, Button, cls, Modal, Note, Pressable, TextInput } from '../../design';
 import { CreditBadge, Glyph } from './Credit';
 
 export function CreditModal({
@@ -53,8 +53,7 @@ export function CreditModal({
           const mine = p.id === me;
           return (
             <li key={p.id}>
-              <button
-                type="button"
+              <Pressable
                 className={cls('credit-row', p.id === to && 'on')}
                 disabled={mine}
                 title={mine ? 'Impossible de se donner du crédit' : undefined}
@@ -75,7 +74,7 @@ export function CreditModal({
                   )}
                 </span>
                 <CreditBadge v={p.credit} />
-              </button>
+              </Pressable>
             </li>
           );
         })}
@@ -83,7 +82,7 @@ export function CreditModal({
       <div className="credit-change">
         {change(-1)}
         <label className="credit-amount">
-          <input
+          <TextInput
             name="creditAmount"
             inputMode="numeric"
             value={amount}
