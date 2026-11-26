@@ -25,8 +25,12 @@ await frame.locator('[name="text"]').fill('/activity cartes holdem');
 await frame.locator('[name="text"]').press('Enter');
 await frame.locator('.bar .avatar').click();
 await frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
-await frame.locator('.drawer-right').getByLabel('Joueurs').selectOption('4');
-await frame.locator('.drawer-right').getByLabel('Tapis de départ').selectOption('1000');
+const drawer = frame.locator('.drawer-right');
+await until(async () => (await drawer.getByRole('combobox', { name: 'Jeu', exact: true }).inputValue()) === 'holdem');   // the Hold'em reached the panel
+await drawer.getByLabel('Joueurs').selectOption('4');
+await until(async () => (await drawer.getByLabel('Joueurs').inputValue()) === '4');   // taken by the server
+await drawer.getByLabel('Tapis de départ').selectOption('1000');
+await until(async () => (await drawer.getByLabel('Tapis de départ').inputValue()) === '1000');
 check(await frame.locator('.drawer-right').getByLabel('Montée des blindes').count() === 1, 'Partie: the Hold\'em\'s settings (seats, chips, blinds, robots)');
 await shot(page, '30-holdem-settings');
 await frame.locator('.drawer-right [aria-label="Fermer"]').click();

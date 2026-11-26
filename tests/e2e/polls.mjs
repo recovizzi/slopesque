@@ -124,7 +124,7 @@ const loaded = card => card.locator('.poll-results img').evaluateAll(xs => xs.le
   await gc.getByRole('button', { name: 'Valider ma réponse' }).click();
   check(await closed(hc), 'choices: closed when everyone (but its host) answered');
   check((await hc.locator('.bar-row.win').textContent()).includes('Chat') && await hc.locator('.bar-row.win').getAttribute('data-names') === 'Léa', 'choices: « Chat » first, hovering it says who (Léa)');
-  check(await hc.locator('.bar-pic img').count() === 3 && await loaded(hc) && await until(() => loaded(gc)), 'choices: the results keep the 3 pictures, loaded for both (image, sticker, GIF)');
+  check(await hc.locator('.bar-pic img').count() === 3 && await until(() => loaded(hc)) && await until(() => loaded(gc)), 'choices: the results keep the 3 pictures, loaded for both (image, sticker, GIF)');
   await shot(h.page, '40b-chat-poll-choices-results');
 }
 
