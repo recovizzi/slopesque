@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ServerGifs, toggleGifFavorite } from '../../../app/net';
 import { useStore } from '../../../app/store';
-import { cls, Icon } from '../../../design';
+import { cls, Icon, Pressable, Tabs, TextInput } from '../../../design';
 import { useFloating } from '../floating';
 import { gifColumns, gifCredit, gifStatus, SEARCH_DELAY, type Gif, type GifSource, type GifTab } from './model';
 import { useGifFeed } from './useGifFeed';
@@ -36,25 +36,16 @@ export function GifPicker({ anchor, onPick, onClose, source: given }: GifPickerP
   const items = feed.tab === 'trending' ? feed.items : feed.tab === 'recent' ? recent : favorites;
   const status = gifStatus({ ...feed, count: items.length });
   const stars = new Set(favorites.map(g => g.id));
-  const tab = (id: GifTab, label: string, n?: number) => (
-    <button
-      key={id}
-      type="button"
-      role="tab"
-      data-gif-tab={id}
-      aria-selected={feed.tab === id}
-      className={feed.tab === id ? 'on' : ''}
-      onClick={() => feed.show(id)}
-    >
-      {label}
-      {n ? (
-        <>
-          {' '}
-          <small>{n}</small>
-        </>
-      ) : null}
-    </button>
-  );
+  const tab = (id: GifTab, label: string, n?: number) => ({
+    id,
+    label: n ? (
+      <>
+        {label} <small>{n}</small>
+      </>
+    ) : (
+      label
+    ),
+  });
   const search = (v: string, now = false) => {
     clearTimeout(timer.current);
     if (now) feed.search(v);
@@ -64,7 +55,7 @@ export function GifPicker({ anchor, onPick, onClose, source: given }: GifPickerP
   return (
     <div ref={ref} className="gif-pop" role="dialog" aria-label="GIF">
       <div className="gif-head">
-        <input
+        <TextInput
           ref={input}
           type="search"
           className="gif-search"
@@ -76,11 +67,16 @@ export function GifPicker({ anchor, onPick, onClose, source: given }: GifPickerP
           onKeyDown={e => e.key === 'Enter' && search(e.currentTarget.value, true)}
         />
       </div>
-      <div className="gif-tabs" role="tablist">
-        {tab('trending', feed.query ? 'Résultats' : 'Tendances')}
-        {tab('recent', 'Récents', recent.length)}
-        {tab('favorites', 'Favoris', favorites.length)}
-      </div>
+      <Tabs
+        className="gif-tabs"
+        value={feed.tab}
+        onChange={feed.show}
+        tabs={[
+          tab('trending', feed.query ? 'Résultats' : 'Tendances'),
+          tab('recent', 'Récents', recent.length),
+          tab('favorites', 'Favoris', favorites.length),
+        ]}
+      />
       <div className="gif-grid" tabIndex={-1} ref={feed.gridRef} onScroll={() => void feed.more()}>
         <div className="gif-cols">
           {gifColumns(items).map((col, i) => (
@@ -111,18 +107,17 @@ export function GifPicker({ anchor, onPick, onClose, source: given }: GifPickerP
 function GifItem({ g, favorite, onSend }: { g: Gif; favorite: boolean; onSend: () => void }) {
   return (
     <div className="gif-item" data-gif={g.id}>
-      <button type="button" className="gif-send" title={`Envoyer ${g.title}`} onClick={onSend}>
+      <Pressable className="gif-send" title={`Envoyer ${g.title}`} onClick={onSend}>
         <img src={g.url} width={g.w} height={g.h} alt={`GIF ${g.title}`} loading="lazy" draggable={false} />
-      </button>
-      <button
-        type="button"
+      </Pressable>
+      <Pressable
         className={cls('gif-fav', favorite && 'on')}
         title={favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
         aria-pressed={favorite}
         onClick={() => toggleGifFavorite(g)}
       >
         <Icon name="star" />
-      </button>
+      </Pressable>
     </div>
   );
 }

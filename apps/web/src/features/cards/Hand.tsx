@@ -3,7 +3,7 @@
 // the cards are drawn — they take their place at once, nothing moves — and again when the panel is resized; a card
 // that leaves, the others close up. The cards keep their id (`data-card`): the animations read where they are.
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { cls } from '../../design';
+import { cls, Pressable } from '../../design';
 import { fanOf, handAngle } from './model';
 
 export interface HandCard {
@@ -52,9 +52,8 @@ export function Hand({ cards, onPick }: { cards: HandCard[]; onPick: (id: string
     >
       {fan &&
         cards.map((c, i) => (
-          <button
+          <Pressable
             key={c.id}
-            type="button"
             className={cls('pcard in-hand', c.selected && 'is-selected', c.off && 'is-off', c.fresh && 'is-new')}
             data-action="card-pick"
             data-card={c.id}
@@ -63,7 +62,7 @@ export function Hand({ cards, onPick }: { cards: HandCard[]; onPick: (id: string
             onClick={() => onPick(c.id)}
           >
             {c.face}
-          </button>
+          </Pressable>
         ))}
     </div>
   );

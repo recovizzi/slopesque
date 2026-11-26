@@ -4,7 +4,7 @@
 // leave the table. Watching: take a seat (mine back, a robot's).
 import type { CSSProperties } from 'react';
 import { Holdem as H } from '@slopesque/engines';
-import { Button, cls, Note } from '../../../design';
+import { Button, cls, Note, Pressable } from '../../../design';
 import type { JoinSeats, Seated, TableActions } from '../model';
 import { ChipPile, Crown } from './Chips';
 import { HoleCards, Position } from './HoldemSeats';
@@ -101,10 +101,9 @@ function Rack(props: { g: G; me: string; pay: boolean; mine: boolean; pending: n
     >
       {H.rackOf(bank(g, me, pay) - more).map(([v, n]) =>
         mine ? (
-          <button
+          <Pressable
             key={v}
             className="hd-rack-pile"
-            type="button"
             data-action="holdem-chip"
             data-v={v}
             disabled={v > room}
@@ -112,7 +111,7 @@ function Rack(props: { g: G; me: string; pay: boolean; mine: boolean; pending: n
             onClick={() => onChip(v)}
           >
             <ChipPile v={v} n={n} max={10} />
-          </button>
+          </Pressable>
         ) : (
           <span key={v} className="hd-rack-pile">
             <ChipPile v={v} n={n} max={10} />

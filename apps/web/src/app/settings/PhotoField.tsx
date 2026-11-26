@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { request, upload } from '../net';
 import { useStore } from '../store';
-import { Avatar, Button, Field, Icon } from '../../design';
+import { Avatar, Button, Field, FileInput, Icon, Pressable } from '../../design';
 
 export function PhotoField() {
   const account = useStore(s => s.account),
@@ -40,32 +40,21 @@ export function PhotoField() {
         <span className="photo-wrap">
           <Avatar name={me.name} hue={me.hue} photo={me.photo} size="lg" />
           {me.photo && (
-            <button
+            <Pressable
               className="photo-del"
-              type="button"
               onClick={() => void request('photo:set', { mediaId: null })}
               title="Retirer la photo : ta lettre sur ta couleur revient"
               aria-label="Retirer la photo"
             >
               <Icon name="close" />
-            </button>
+            </Pressable>
           )}
         </span>
         <Button variant="ghost" size="sm" icon="camera" disabled={busy} onClick={() => file.current?.click()}>
           {busy ? 'Envoi…' : me.photo ? 'Changer de photo' : 'Ajouter une photo'}
         </Button>
       </div>
-      <input
-        ref={file}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={e => {
-          const f = e.target.files?.[0];
-          e.target.value = '';
-          if (f) void choose(f);
-        }}
-      />
+      <FileInput ref={file} accept="image/*" onFiles={([f]) => void choose(f!)} />
     </Field>
   );
 }

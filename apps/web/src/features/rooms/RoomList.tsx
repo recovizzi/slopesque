@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { join } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Badge, Button, cls, Note } from '../../design';
+import { Badge, Button, Checkbox, cls, Note } from '../../design';
 import { freshKey, roomName } from './model';
 import { RoomModal, type RoomModalState } from './RoomModal';
 
@@ -39,10 +39,9 @@ export function RoomList() {
         <ul className="room-list">
           {rooms.map(r => (
             <li key={r.key} className={cls('room-row', r.key === current && 'is-current')}>
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={selected.has(r.key)}
-                onChange={e => toggle(r.key, e.target.checked)}
+                onChange={on => toggle(r.key, on)}
                 aria-label={`Sélectionner ${roomName(r)}`}
               />
               <div className="room-main">

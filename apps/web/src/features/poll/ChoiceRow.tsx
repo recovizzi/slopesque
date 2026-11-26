@@ -3,7 +3,19 @@
 // file dropped on the row.
 import { useRef, useState, type DragEvent } from 'react';
 import type { StickerView } from '@slopesque/shared';
-import { Button, cls, Icon, IconButton, Menu, MenuItem, Note, Popover, TextInput, useDismiss } from '../../design';
+import {
+  Button,
+  cls,
+  Icon,
+  IconButton,
+  Menu,
+  MenuItem,
+  Note,
+  Popover,
+  Pressable,
+  TextInput,
+  useDismiss,
+} from '../../design';
 import { ChoicePic } from './ChoiceParts';
 import type { DraftPic, PollKind } from './model';
 
@@ -67,26 +79,24 @@ export function ChoiceRow(p: ChoiceRowProps) {
         (p.pic ? (
           <span className="choice-thumb">
             <ChoicePic pic={p.pic} />
-            <button
-              type="button"
+            <Pressable
               className="thumb-del"
               title="Retirer l'image"
               aria-label="Retirer l'image"
               onClick={p.onRemovePic}
             >
               <Icon name="close" />
-            </button>
+            </Pressable>
           </span>
         ) : (
-          <button
-            type="button"
+          <Pressable
             className="choice-thumb empty"
             title="Ajouter une image (facultatif)"
             aria-label="Ajouter une image"
             onClick={() => p.onMenu(true)}
           >
             <Icon name="file" />
-          </button>
+          </Pressable>
         ))}
       <TextInput
         ref={input}
@@ -163,16 +173,15 @@ export function ChoiceStickers({
         <ul className="sticker-grid">
           {stickers.map(s => (
             <li key={s.id}>
-              <button
+              <Pressable
                 className="sticker-item"
-                type="button"
                 data-action="choice-sticker-pick"
                 data-i={i}
                 title="Mettre ce sticker"
                 onClick={() => onPick(s)}
               >
                 <img src={s.src} width={s.w} height={s.h} alt="Sticker" />
-              </button>
+              </Pressable>
             </li>
           ))}
         </ul>

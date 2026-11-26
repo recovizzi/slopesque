@@ -2,7 +2,7 @@
 // picker, « Répondre » — and the reactions given, each with its count and who (hovered: the names, hover.ts).
 import type { CSSProperties, Ref } from 'react';
 import type { MemberView } from '@slopesque/shared';
-import { cls, Icon, RichText } from '../../../design';
+import { cls, Icon, Pressable, RichText } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { reactionLabel, reactionNames } from '../model';
 
@@ -34,22 +34,21 @@ export function ReactBar({ recent, custom, left, onReact, onMore, onReply, ref }
       style={left === null ? undefined : ({ left } as CSSProperties)}
     >
       {recent.map(e => (
-        <button key={e} type="button" onClick={() => onReact(e)} title={`Réagir ${e}`} aria-label={`Réagir ${e}`}>
+        <Pressable key={e} onClick={() => onReact(e)} title={`Réagir ${e}`} aria-label={`Réagir ${e}`}>
           <Emoji e={e} custom={custom} />
-        </button>
+        </Pressable>
       ))}
-      <button
-        type="button"
+      <Pressable
         className="react-more"
         title="Autre emoji"
         aria-label="Autre emoji"
         onClick={ev => onMore(ev.currentTarget)}
       >
         <Icon name="plus" />
-      </button>
-      <button type="button" className="react-reply" title="Répondre" aria-label="Répondre" onClick={onReply}>
+      </Pressable>
+      <Pressable className="react-reply" title="Répondre" aria-label="Répondre" onClick={onReply}>
         <Icon name="reply" />
-      </button>
+      </Pressable>
     </div>
   );
 }
@@ -68,10 +67,9 @@ export function Reactions(p: {
       {list.map(([e, ids]) => {
         const mine = ids.includes(p.me);
         return (
-          <button
+          <Pressable
             key={e}
             className={cls('reaction', mine && 'mine')}
-            type="button"
             onClick={() => p.onReact(e)}
             data-names={reactionNames(ids, p.members, p.me)}
             aria-pressed={mine}
@@ -79,7 +77,7 @@ export function Reactions(p: {
           >
             <Emoji e={e} custom={p.custom} />
             {ids.length > 1 && <b>{ids.length}</b>}
-          </button>
+          </Pressable>
         );
       })}
     </div>

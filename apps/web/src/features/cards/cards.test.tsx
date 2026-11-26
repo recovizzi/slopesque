@@ -60,7 +60,7 @@ describe('a seat', () => {
   });
   test('the kick: proposed after 30 s, or the vote running', () => {
     expect(html(<KickButton late={{ secs: 31, vote: false }} onKick={() => {}} />)).toMatch(
-      /^<button class="seat-kick" type="button" data-action="kick" title="Son tour dure depuis 31 s/,
+      /^<button type="button" class="seat-kick" data-action="kick" title="Son tour dure depuis 31 s/,
     );
     expect(html(<KickButton late={{ secs: 31, vote: true }} onKick={() => {}} />)).toBe(
       '<span class="seat-kick is-vote">vote en cours</span>',

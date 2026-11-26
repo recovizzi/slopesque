@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { MemberView, Quote } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
-import { Icon, RichText, Who } from '../../../design';
+import { Icon, Pressable, RichText, Who } from '../../../design';
 import { bubbleAt } from '../../../lib/floating';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { fullQuoteParts, quoteParts, type QuotePart } from '../model';
@@ -49,8 +49,7 @@ export function ReplyRef({ q, members, me, custom, onJump, onHover }: ReplyRefPr
       </span>
     );
   return (
-    <button
-      type="button"
+    <Pressable
       className="reply-ref"
       data-msg={q.id}
       onClick={() => onJump(q.id)}
@@ -65,7 +64,7 @@ export function ReplyRef({ q, members, me, custom, onJump, onHover }: ReplyRefPr
       <span className="reply-quote">
         <QuoteText parts={quoteParts(q)} custom={custom} />
       </span>
-    </button>
+    </Pressable>
   );
 }
 

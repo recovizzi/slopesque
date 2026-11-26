@@ -3,7 +3,7 @@
 // floats under it, the row of pills (all on one row up to 4, else two rows), a role's badge. Their look: cards.css.
 // A seat no player is behind (`hue` null) has the robots' grey avatar (`.cg-seat.is-robot`).
 import { Children, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
-import { Avatar, cls, Icon } from '../../design';
+import { Avatar, cls, Icon, Pressable } from '../../design';
 import { seatCols, type Late, type Seated } from './model';
 
 const BOT_TITLE = 'Un robot joue cette place';
@@ -74,16 +74,15 @@ export function KickButton({ late, onKick }: { late: Pick<Late, 'secs' | 'vote'>
   if (!late) return null;
   if (late.vote) return <span className="seat-kick is-vote">vote en cours</span>;
   return (
-    <button
+    <Pressable
       className="seat-kick"
-      type="button"
       data-action="kick"
       title={`Son tour dure depuis ${late.secs} s : proposer au vote qu'un robot joue à sa place (comme /kick)`}
       onClick={onKick}
     >
       <Icon name="kick" />
       Exclure ?
-    </button>
+    </Pressable>
   );
 }
 

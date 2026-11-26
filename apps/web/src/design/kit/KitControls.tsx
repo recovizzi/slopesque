@@ -1,9 +1,15 @@
-// ?kit: the controls — Button, LinkButton, IconButton, Field, TextInput, Select, Checkbox, Segmented, Tabs.
-import { useState } from 'react';
+// ?kit: the controls — Button, LinkButton, IconButton, Field, TextInput, Select, Checkbox, Segmented, Tabs, Range,
+// Pressable, FileInput.
+import { useRef, useState } from 'react';
+import { Avatar } from '../Avatar';
 import { Button, LinkButton } from '../Button';
 import { Checkbox } from '../Checkbox';
 import { Field } from '../Field';
+import { FileInput } from '../FileInput';
 import { IconButton } from '../IconButton';
+import { Note } from '../Note';
+import { Pressable } from '../Pressable';
+import { Range } from '../Range';
 import { Segmented } from '../Segmented';
 import { Select } from '../Select';
 import { Tabs } from '../Tabs';
@@ -82,6 +88,7 @@ export function KitControls() {
           </Field>
           <Checkbox label="Rester ouvert sur toutes les pages" checked={checked} onChange={setChecked} />
           <Checkbox label="Désactivée" checked={false} disabled />
+          <Checkbox aria-label="Sans libellé (une ligne de liste)" checked={checked} onChange={setChecked} />
           <Field as="div" label="Type de réponse">
             <Segmented value={kind} onChange={setKind} label="Type de réponse" options={[...KINDS]} />
           </Field>
@@ -109,6 +116,40 @@ export function KitControls() {
           ]}
         />
       </Section>
+      <KitBare />
     </>
+  );
+}
+
+/** The controls without a look of their own: a slider, a bare clickable area, a hidden file field. */
+function KitBare() {
+  const [hue, setHue] = useState(222),
+    [clicks, setClicks] = useState(0),
+    [files, setFiles] = useState('aucune');
+  const file = useRef<HTMLInputElement>(null);
+  return (
+    <Section title="Range, Pressable, FileInput">
+      <div className="kit-col">
+        <Field as="div" label={`Teinte : ${hue}`}>
+          <Range min={0} max={359} value={hue} aria-label="Teinte" onChange={setHue} />
+        </Field>
+        <div className="kit-row">
+          <Pressable
+            title="Une zone cliquable nue : son style vient de la fonctionnalité"
+            onClick={() => setClicks(clicks + 1)}
+          >
+            <Avatar name="Léa" hue={hue} />
+          </Pressable>
+          <Note as="span">{`Cliquée ${clicks} fois`}</Note>
+        </div>
+        <div className="kit-row">
+          <Button variant="ghost" size="sm" icon="file" onClick={() => file.current?.click()}>
+            Choisir des images…
+          </Button>
+          <Note as="span">{files}</Note>
+          <FileInput ref={file} accept="image/*" multiple onFiles={fs => setFiles(fs.map(f => f.name).join(', '))} />
+        </div>
+      </div>
+    </Section>
   );
 }

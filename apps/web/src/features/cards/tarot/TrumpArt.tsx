@@ -4,7 +4,7 @@
 import { useRef, useState } from 'react';
 import { request, upload } from '../../../app/net';
 import { useStore } from '../../../app/store';
-import { Button, Field, Icon, Note } from '../../../design';
+import { Button, Field, FileInput, Icon, Note, Pressable } from '../../../design';
 import { TrumpCard } from './TarotCard';
 
 const SLOTS = Array.from({ length: 22 }, (_, i) => (i + 1) % 22); // 1 … 21, then the Excuse (0)
@@ -53,24 +53,23 @@ export function TrumpArt({ edit }: { edit: boolean }) {
       {SLOTS.map(n => (
         <div key={n} className="trump-slot">
           {edit ? (
-            <button type="button" onClick={() => pick(n)} title={`Image pour ${nameOf(n)}`}>
+            <Pressable onClick={() => pick(n)} title={`Image pour ${nameOf(n)}`}>
               <TrumpCard n={n} art={art[String(n)]} className="small" />
-            </button>
+            </Pressable>
           ) : (
             <span className="trump-view" title={nameOf(n)}>
               <TrumpCard n={n} art={art[String(n)]} className="small" />
             </span>
           )}
           {edit && art[String(n)] && (
-            <button
-              type="button"
+            <Pressable
               className="art-del"
               onClick={() => void request('tarot:art', { card: n, mediaId: null })}
               title="Revenir à l'habillage par défaut"
               aria-label="Retirer l'image"
             >
               <Icon name="close" />
-            </button>
+            </Pressable>
           )}
         </div>
       ))}
@@ -104,17 +103,7 @@ export function TrumpArt({ edit }: { edit: boolean }) {
         Une image par atout, pour tout le salon (facultatif ; sinon l'habillage par défaut, en emoji). Le numéro reste
         dans un coin blanc. Plusieurs fichiers : d'après le numéro dans leur nom (atout-7.png), sinon dans l'ordre.
       </Note>
-      <input
-        ref={file}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={e => {
-          const fs = [...(e.target.files ?? [])];
-          e.target.value = '';
-          if (fs.length) void put(fs);
-        }}
-      />
+      <FileInput ref={file} accept="image/*" onFiles={fs => void put(fs)} />
     </Field>
   );
 }

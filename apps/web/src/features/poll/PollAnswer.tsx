@@ -2,7 +2,7 @@
 // their pictures), a field for a free answer, or the gradient to place a point on. Editable until validated (`can`);
 // then my answer, as sent.
 import type { PollAnswer as Answer, PollView } from '@slopesque/shared';
-import { cls, TextInput } from '../../design';
+import { cls, Pressable, TextInput } from '../../design';
 import { ChoiceLabel, ChoicePic, type CustomEmoji } from './ChoiceParts';
 import { Gradient, type Dot } from './Gradient';
 import { picOf, type Point } from './model';
@@ -34,9 +34,8 @@ export function PollAnswer({ poll, mine, pick, free, can, color, custom, onPick,
         {poll.choices.map((c, i) => {
           const pic = picOf(poll, i);
           return (
-            <button
+            <Pressable
               key={i}
-              type="button"
               className={cls('poll-option', sel === i && 'on', pic && 'has-pic')}
               disabled={!can}
               onClick={() => onPick(i)}
@@ -52,7 +51,7 @@ export function PollAnswer({ poll, mine, pick, free, can, color, custom, onPick,
                   <ChoiceLabel text={c} i={i} custom={custom} />
                 </span>
               </span>
-            </button>
+            </Pressable>
           );
         })}
       </div>

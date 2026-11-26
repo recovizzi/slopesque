@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import type { ChatPollView, MessageView } from '@slopesque/shared';
 import type { Vote } from '@slopesque/engines';
 import { useStore } from '../../../app/store';
-import { Button, Icon, RichText } from '../../../design';
+import { Button, Icon, Pressable, RichText } from '../../../design';
 import { DEFAULT_REACTIONS, THUMBS_UP, type CustomEmoji } from '../../../lib/emoji';
 import { CreditCard } from '../../credit/Credit';
 import { PollCard } from '../../poll/PollCard';
@@ -116,16 +116,15 @@ export function MessageList({ custom, onReply }: { custom: CustomEmoji[]; onRepl
       </ul>
       {scroll.away && (
         <div className="to-bottom-anchor">
-          <button
+          <Pressable
             className={`to-bottom ${scroll.unread ? 'has-new' : ''}`}
-            type="button"
             onClick={() => scroll.toBottom(true)}
             title={unreadTitle(scroll.unread)}
             aria-label="Revenir en bas du chat"
           >
             <Icon name="down" />
             {scroll.unread > 0 && <b>{unreadCount(scroll.unread)}</b>}
-          </button>
+          </Pressable>
         </div>
       )}
       {reacting && (

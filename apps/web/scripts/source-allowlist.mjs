@@ -20,3 +20,7 @@ export const COLOURS_TS = {
 export const CSS_IMPORTS = {
   'design/kit/Kit.tsx': 'the ?kit page is dev only: its sheet is loaded by a dynamic import, kept out of the build',
 };
+
+/** <button>, <input>, <select>, <textarea> or a library class (`btn`…) written by hand outside design/: [count, why]. */
+export const CONTROLS = {
+};

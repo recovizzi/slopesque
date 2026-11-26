@@ -111,7 +111,7 @@ describe('replies and reactions', () => {
         <Reactions reactions={{ ':pepe:': ['u1', 'u2'] }} members={members} me="u1" custom={custom} onReact={none} />,
       ),
     ).toBe(
-      '<div class="reactions"><button class="reaction mine" type="button" data-names="Toi, Hugo" aria-pressed="true" ' +
+      '<div class="reactions"><button type="button" class="reaction mine" data-names="Toi, Hugo" aria-pressed="true" ' +
         `aria-label=":pepe: : 2 réactions"><span>${pepe}</span><b>2</b></button></div>`,
     );
   });

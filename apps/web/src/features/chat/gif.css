@@ -5,9 +5,11 @@
 .gif-pop[hidden] { display: none; }
 .gif-head { padding: 8px 8px 4px; }
 .gif-search { width: 100%; }
-.gif-tabs { display: flex; gap: 2px; padding: 2px 8px 6px; border-bottom: 1px solid var(--border); }
-.gif-tabs button { flex: 1; padding: 5px 6px; border: 0; border-radius: 7px; background: none; color: var(--muted); font-weight: 600; cursor: pointer; }
-.gif-tabs button.on { background: var(--surface-2); color: var(--text); }
+/* Tabs (design/tabs.css) of their own size: as wide as the window, the text centred, no colour on hover */
+.gif-tabs { align-items: stretch; gap: 2px; padding: 2px 8px 6px; }
+.gif-tabs .tab { display: block; flex: 1; padding: 5px 6px; border-radius: 7px; }
+.gif-tabs .tab:hover { color: var(--muted); }
+.gif-tabs .tab.on { color: var(--text); }
 .gif-tabs small { color: var(--muted); font-weight: 400; }
 .gif-grid { flex: 1; min-height: 0; overflow-y: auto; padding: 6px; outline: none; }
 .gif-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: start; }

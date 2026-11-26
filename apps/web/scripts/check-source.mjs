@@ -5,11 +5,13 @@
 //      a feature's own colours (felt, chips, suits) are named custom properties at the top of its file;
 //   4. no colour literal in a .ts/.tsx file (tests aside): a colour is a token or a feature's custom property, used from
 //      CSS (a class, `var(--…)`); a canvas colour lives in fx/palette.ts; `hsl(${hue} …)` computed from a hue is fine;
-//   5. a stylesheet is imported by app/styles.ts only, no component imports its own `.css`.
+//   5. a stylesheet is imported by app/styles.ts only, no component imports its own `.css`;
+//   6. the library's controls, never hand-made: no <button>, <input>, <select>, <textarea>, tab role or library class
+//      (`btn`…) outside design/.
 // Provisional exceptions: scripts/source-allowlist.mjs (each with its owner; the list only shrinks).
 import fs from 'node:fs';
 import path from 'node:path';
-import { COLOURS_TS, CSS_IMPORTS, HTML, SIZE } from './source-allowlist.mjs';
+import { COLOURS_TS, CONTROLS, CSS_IMPORTS, HTML, SIZE } from './source-allowlist.mjs';
 
 const SRC = path.resolve(import.meta.dirname, '../src');
 const MAX_LINES = 300;
@@ -112,8 +114,76 @@ function checkTsSources(problems) {
 }
 checkTsSources(errors);
 
+// ---- Controls: the library's, never hand-made (openspec refactor-architecture, decision 13) ----
+// Outside design/ (tests left out), a .tsx writes no <button>, <input>, <select> or <textarea> (a Button, IconButton,
+// TextInput, Select, Checkbox, Range, FileInput, Pressable… of design/), no role="tab" / "tablist" (Tabs), and sets
+// no class of a library piece by hand (`btn`, `icon-btn`, `tab`, `field`, `modal`…: the component that renders it).
+// Exceptions: CONTROLS in source-allowlist.mjs ({ file: [count, why] }).
+function checkControls(list) {
+  const out = [];
+  const RAW = /<(button|input|select|textarea)\b/g;
+  // the root classes of design/'s pieces (their modifiers — on, sm, ghost… — are free words)
+  const LIBRARY = new Set(
+    (
+      'btn icon-btn tabs tab-list tab tab-label seg-group seg choice check field chip dot tag room-card avatar modal ' +
+      'modal-backdrop modal-buttons drawer drawer-body timer timer-fill timer-text note alert ok-note danger-note'
+    ).split(' '),
+  );
+  const found = {};
+  for (const f of list) {
+    if (!f.endsWith('.tsx') || f.startsWith('design/') || /\.test\.tsx$/.test(f)) continue;
+    const code = fs
+      .readFileSync(path.join(SRC, f), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')) // comments out, lines kept
+      .replace(/(^|\s)\/\/.*$/gm, '$1');
+    const at = i => code.slice(0, i).split('\n').length;
+    const hits = [];
+    for (const m of code.matchAll(RAW)) hits.push(`${f}:${at(m.index)}: <${m[1]}> written by hand`);
+    for (const m of code.matchAll(/\brole=["']tab(?:list)?["']/g))
+      hits.push(`${f}:${at(m.index)}: tabs made by hand (Tabs)`);
+    for (const m of code.matchAll(/\bclassName=(?:"([^"]*)"|'([^']*)'|\{)/g)) {
+      let values = [m[1] ?? m[2]];
+      if (values[0] === undefined) {
+        // className={…}: every string written in the expression (cls('a', on && 'b'), `a ${x}`…)
+        let i = m.index + m[0].length,
+          depth = 1;
+        const start = i;
+        for (; depth && i < code.length; i++) depth += code[i] === '{' ? 1 : code[i] === '}' ? -1 : 0;
+        const expr = code.slice(start, i - 1);
+        values = [
+          ...[...expr.matchAll(/'([^']*)'|"([^"]*)"/g)].map(q => q[1] ?? q[2]),
+          ...[...expr.matchAll(/`([^`]*)`/g)].map(q => q[1].replace(/\$\{[^}]*\}/g, ' ')),
+        ];
+      }
+      for (const w of values.join(' ').split(/\s+/))
+        if (LIBRARY.has(w)) hits.push(`${f}:${at(m.index)}: class « ${w} » set by hand`);
+    }
+    if (!hits.length) continue;
+    found[f] = hits.length;
+    const allowed = CONTROLS[f]?.[0] ?? 0;
+    if (hits.length > allowed)
+      out.push(
+        ...hits.map(
+          h => `${h}${allowed ? ` (${hits.length} in the file, ${allowed} allowed)` : ''}: use the piece of design/`,
+        ),
+      );
+  }
+  for (const [f, [n]] of Object.entries(CONTROLS)) {
+    if (!found[f])
+      out.push(
+        `scripts/source-allowlist.mjs: ${f} has no hand-made control any more (or is gone): remove it from CONTROLS`,
+      );
+    else if (found[f] < n)
+      out.push(
+        `scripts/source-allowlist.mjs: ${f} has ${found[f]} hand-made control(s) left: lower its count to ${found[f]}`,
+      );
+  }
+  return out;
+}
+errors.push(...checkControls(files));
+
 if (errors.length) {
   console.error(errors.map(e => `✗ ${e}`).join('\n'));
   process.exit(1);
 }
-console.log(`✓ source checks: ${files.length} files (HTML as text, size, colours, stylesheet imports)`);
+console.log(`✓ source checks: ${files.length} files (HTML as text, size, colours, stylesheet imports, controls)`);

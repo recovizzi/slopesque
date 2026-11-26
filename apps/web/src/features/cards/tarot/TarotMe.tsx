@@ -3,7 +3,7 @@
 // then what I can do now: bid, call a King (at 5), make the écart, announce a chelem or show a poignée, play.
 // Watching: take a robot's seat.
 import { Tarot as TA } from '@slopesque/engines';
-import { Button, Note } from '../../../design';
+import { Button, Note, Pressable } from '../../../design';
 import { Hand, useSelection } from '../Hand';
 import type { TableActions } from '../model';
 import { RoleBadge } from '../SeatPill';
@@ -77,17 +77,16 @@ function TarotActions({
         {chip}
         <span className="cg-hint">Appelle :</span>
         {TA.callable(t).map(cd => (
-          <button
+          <Pressable
             key={cd.id}
             className="call-card"
-            type="button"
             data-action="tarot-call"
             data-v={cd.id}
             title={`Appeler ${TA.cardName(cd)}${mine.some(x => x.id === cd.id) ? ' (le tien : tu joues seul)' : ''}`}
             onClick={() => act.send('tarot:call', { card: cd.id })}
           >
             <TarotCard card={cd} className="small" />
-          </button>
+          </Pressable>
         ))}
       </div>
     );
