@@ -1,7 +1,7 @@
 // The players of a room (openspec: game-session, realtime-sync): their rows in Postgres (made on the first join, with
 // a hue no other member has), as everyone sees them (presence from the room in memory, photo, scores, credit), and
 // who joined the round (« Participer », or seated at a card table).
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { and, eq, inArray } from 'drizzle-orm';
 import { defaultHue } from '@slopesque/engines';
 import { PRESENCE, type MemberView } from '@slopesque/shared';
@@ -14,6 +14,8 @@ import type { RoomRt } from './room-rt.js';
 
 @Injectable()
 export class RoomMembers {
+  private readonly log = new Logger('RoomMembers');
+
   constructor(@Inject(DB) private readonly db: Db, private readonly media: MediaService,
     private readonly events: RoomEvents) {}
 
@@ -59,6 +61,17 @@ export class RoomMembers {
     const hue = account.hue ?? defaultHue(taken);
     await this.db.insert(roomMembers).values({ roomId, accountId: account.id, hue }).onConflictDoNothing();
     return false;
+  }
+
+  /** The player was last seen in the room at `at` (when his last connection left): what an absence is counted from
+   *  after a restart. A failed write is logged, never thrown (the room goes on). */
+  async seen(roomId: string, accountId: string, at = new Date()) {
+    try {
+      await this.db.update(roomMembers).set({ lastSeenAt: at })
+        .where(and(eq(roomMembers.roomId, roomId), eq(roomMembers.accountId, accountId)));
+    } catch (e) {
+      this.log.warn(`last seen of ${accountId} in ${roomId} not written: ${e instanceof Error ? e.message : String(e)}`);
+    }
   }
 
   /** The players who joined (« Participer », or seated at a card table). */
