@@ -1,8 +1,9 @@
 // Source checks of the web app (run by `pnpm lint`, so by `pnpm check`), openspec refactor-architecture:
 //   1. no HTML built as text: innerHTML, insertAdjacentHTML, dangerouslySetInnerHTML (React renders the views);
 //   2. (file sizes: tools/check-size.mjs, for every package of the monorepo, also run by `lint`)
-//   3. no colour literal in a stylesheet outside a custom property: theme colours are tokens (design/tokens/tokens.css),
-//      a feature's own colours (felt, chips, suits) are named custom properties at the top of its file;
+//   3. no colour literal in a stylesheet outside a custom property: theme colours are tokens
+//      (design/tokens/tokens.css), a feature's own colours (felt, chips, suits) are named custom properties at the top
+//      of its file;
 //   4. no colour literal in a .ts/.tsx file (tests aside): a colour is a token or a feature's custom property, used from
 //      CSS (a class, `var(--…)`); a canvas colour lives in fx/palette.ts; `hsl(${hue} …)` computed from a hue is fine;
 //   5. a stylesheet is imported by app/styles.ts only, no component imports its own `.css`;
@@ -12,9 +13,12 @@
 //      (the app's root, canvas effects, flying pieces…); and lib/, design/ import nothing from features/ or app/.
 //   8. a function returned by useEffectEvent is never called from a useLayoutEffect callback (eslint-plugin-react-hooks
 //      does not enforce it): the effect event is for useEffect and listeners only.
+//   9. the layers of design/ (tokens → primitives → composites → game: each imports only the layers above it), and
+//      design/ reads neither the store nor the network (scripts/design-layers.mjs).
 // Provisional exceptions: scripts/source-allowlist.mjs (each with its owner; the list only shrinks).
 import fs from 'node:fs';
 import path from 'node:path';
+import { designLayerProblems } from './design-layers.mjs';
 import { effectEventCalls } from './effect-events.mjs';
 import { COLOURS_TS, CONTROLS, CSS_IMPORTS, DOM_BUILD, HTML } from './source-allowlist.mjs';
 
@@ -225,10 +229,13 @@ for (const f of files)
   if (/\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
     for (const p of effectEventCalls(fs.readFileSync(path.join(SRC, f), 'utf8'))) errors.push(`${f}:${p}`);
 
+// ---- the layers of design/ (9)
+errors.push(...designLayerProblems(SRC, files));
+
 if (errors.length) {
   console.error(errors.map(e => `✗ ${e}`).join('\n'));
   process.exit(1);
 }
 console.log(
-  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand, effect events)`,
+  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand, effect events, design/'s layers)`,
 );
