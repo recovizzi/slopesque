@@ -52,6 +52,27 @@
   --shadow-pop: 0 3px 12px var(--shade-16); /* a small floating bar */
   --shadow-thumb: 0 0 0 1px var(--border), 0 1px 4px var(--shade-35); /* a slider's thumb */
   --ring-focus: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  --ring-select: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); /* a chosen row */
+
+  /* the accent and the statuses mixed into the surface: written once here, their value follows the theme (light or
+     dark: computed from --accent, --ok, --danger, --border and --surface, which the theme sets) */
+  --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface)); /* a row or a tile under the pointer */
+  --accent-tint: color-mix(in srgb, var(--accent) 12%, var(--surface)); /* a chosen row, a soft badge */
+  --accent-line: color-mix(in srgb, var(--accent) 50%, var(--border)); /* the border of what is current */
+  --ok-tint: color-mix(in srgb, var(--ok) 14%, var(--surface)); /* a gain */
+  --danger-tint: color-mix(in srgb, var(--danger) 14%, var(--surface)); /* a loss */
+
+  /* depths: the stacking order of what overlaps, from a piece raised over its neighbours to the window (the effects
+     keep their own small scale inside their layer) */
+  --z-raised: 5; /* over its neighbours: a badge, a drop hint, the right drawer */
+  --z-table: 30; /* an announcement over the card table */
+  --z-fx: 32; /* the effects' layer (fx/) */
+  --z-overlay: 40; /* over the whole table: the Coinche's count */
+  --z-tip: 50; /* the hover tip */
+  --z-pop: 60; /* a floating window, a menu */
+  --z-drag: 65; /* a card in flight */
+  --z-modal-backdrop: 70; /* behind a window */
+  --z-modal: 71; /* a window */
 
   /* radii */
   --radius-xs: 4px;

@@ -21,7 +21,7 @@ export { Card, type CardProps } from './composites/Card';
 export { Checkbox, type CheckboxProps } from './primitives/Checkbox';
 export { Chip, Dot, type ChipProps } from './primitives/Chip';
 export { Choice, type ChoiceProps } from './composites/Choice';
-export { cls } from './cls';
+export { cls, cssVars } from './cls';
 export { Drawer, DrawerBody, type DrawerProps } from './composites/Drawer';
 export { Field, type FieldProps } from './composites/Field';
 export { FileInput, type FileInputProps } from './primitives/FileInput';
