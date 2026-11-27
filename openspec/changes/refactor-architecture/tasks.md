@@ -65,3 +65,9 @@
 - [x] 7.7 [server] Bug : un coup impossible d'un robot (Coinche, repli `legal[0]`) levait une erreur dans un minuteur et arrêtait tout le serveur — cause corrigée, et aucun minuteur de jeu ne peut plus faire tomber le serveur
 - [x] 7.8 [server] Les trois derniers raccourcis du registre (`emit`, `activity`, `scope`) retirés de leurs appelants (chat, votes, aiguillage, sondage du chat) ; niveaux des robots tirés des moteurs
 - [x] 7.9 [server] Aucun minuteur du serveur ne peut faire tomber le processus (Roulette, Sondage, sondage du chat, Demi-disque, votes, présence, avis de la console, aperçus de liens) ; journalisation de dernier recours des rejets non gérés
+
+## 8. Reprise : vérification complète, bibliothèque de composants, écarts de la spec (2026-11-27)
+
+- [ ] 8.1 [web] Le brouillon du chat gardé par salon : tiroir ↔ page du chat, fermeture et réouverture du panneau ; stockage local qui expire 24 h après la dernière modification (spec `panel-persistence`)
+- [ ] 8.2 [all] Campagne de non-régression contre `origin/main` : inventaire de toutes les fonctionnalités et de tous les jeux, couverture par test, trous couverts par des e2e (tous les usages d'envoi d'image), comparaison des captures
+- [ ] 8.3 [server, outillage] Écarts entre le code et `code-architecture` : `room_members.hue` écrit par `RoomMembers` seulement ; `admin_log` écrit par un seul service ; minuteurs du Demi-disque, du Sondage, du sondage du chat et de la Roulette arrêtés à l'arrêt ; une vérification refuse l'appel d'une fonction `useEffectEvent` depuis un `useLayoutEffect`
