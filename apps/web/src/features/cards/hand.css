@@ -49,7 +49,7 @@
 /* the results over the pile (a ResultsPanel: its look is the library's) */
 .cg-results {
   position: absolute;
-  z-index: 3;
+  z-index: var(--cg-z-over);
 }
 .cg-me {
   display: flex;
