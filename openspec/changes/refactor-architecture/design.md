@@ -291,6 +291,41 @@ dispersées.
 *Alternative rejetée* : un dépôt (repository) par table sous les services (une couche de plus, sans gain à cette
 taille).
 
+### 18. Une bibliothèque de composants pour toutes les activités et les applications (ajoutée le 2026-11-27)
+
+Demande de l'utilisateur : « un fonctionnement de librairie de composant graphique dans le but de pouvoir avoir des
+interfaces évolutives, propres et constantes dans l'application afin que les éléments réguliers et non uniques soient
+réutilisables dans toutes les apps construites dans Slopesque ». L'audit du 2026-11-27 : les contrôles sont déjà dans
+`design/` et vérifiés, mais les éléments d'affichage récurrents sont refaits par chaque fonctionnalité (15 pastilles,
+6 listes de joueurs, 6 panneaux de résultats, 8 « L'hôte lance… », 4 en-têtes de scène, 5 formats de durée), les
+feuilles des fonctionnalités re-stylent 61 fois des classes de la bibliothèque, 8 dépendances de style entre
+fonctionnalités, ~435 espacements écrits à la main (85 % ont un jeton exact).
+
+- **Où** : `apps/web/src/design/`, pas un paquet `packages/ui` : un seul consommateur React, le sens des imports déjà
+  vérifié, une seule cascade de feuilles (`app/styles.ts`). Un paquet le jour où un second consommateur React existe.
+- **Couches** : `tokens/` → `primitives/` → `composites/` → `game/` (pièces partagées par les activités et les
+  applications personnelles d'APPS-001) → `features/`. Les pièces propres à la table de cartes restent dans
+  `features/cards/` tant que rien d'autre n'en a besoin.
+- **Conventions** : `variant`, `tone`, `size` (`xs`…`lg`), états nommés comme leur ARIA, sélection contrôlée,
+  `className` seulement pour placer, apparence adaptée par des propriétés CSS documentées, aucune marge extérieure.
+- **Garde-fous** : nouvelles vérifications de `check-source` d'abord en cliquet (listes générées qui ne peuvent que
+  baisser), strictes à la fin.
+- **Tests et preuves** : tests de comportement (Testing Library, happy-dom) ; page `?kit` complète, capturée ;
+  captures des écrans comparées au pixel (pixelmatch) avant / après chaque vague.
+- **Changements visibles acceptés par l'utilisateur** : erreurs d'une action hors du chat en `Toast` ;
+  « Réinitialiser la partie » confirmé ; une seule façon de retirer une image ; résultats unifiés sur l'apparence des
+  jeux de cartes ; valeurs impaires arrondies au jeton voisin (≤ 1 px). Tout autre écart visuel est un défaut.
+- **Migration** : 5 vagues (tâches 9.x), chacune verte (`pnpm check`, e2e complets, captures).
+
+### 19. Règles du React Compiler (ajoutée le 2026-11-27)
+
+`eslint-plugin-react-hooks` v7 signale le code que le React Compiler ne pourrait pas optimiser sans risque : 19
+signalements (6 états recopiés d'une prop par un effet — un rendu de plus, parfois une image périmée ; 11 refs lues
+dans des fonctions créées au rendu ; `Date.now()` au rendu ; une fonction utilisée avant sa déclaration). Aucun bug
+aujourd'hui. Décision de l'utilisateur : les corriger dans ce changement, avec la migration des fichiers concernés, puis
+passer les règles de `recommended-latest` en erreur. L'activation du compilateur lui-même reste une décision à part,
+après mesure.
+
 ## Risks / Trade-offs
 
 - [Régression visuelle ou de parcours] → mêmes classes CSS, e2e à chaque commit, captures comparées.
@@ -313,11 +348,8 @@ v0.1.0. Retour arrière : `git revert` du commit fautif (chaque étape est un co
 
 - Aucune bloquante. Un écart visuel volontaire (alignement de deux composants qui différaient) est signalé à
   l'utilisateur avec sa capture avant / après.
-- Règles du React Compiler (`eslint-plugin-react-hooks` v7, hors `rules-of-hooks` et `exhaustive-deps`) : 23
-  signalements étudiés (tâche 6.11), aucun bug, une douzaine de réécritures « état remis à zéro quand une prop
-  change » si on les active ; **décision de l'utilisateur**, en dehors de ce changement.
-- Écarts trouvés au bilan du 2026-11-27 entre le code et les exigences de `code-architecture`, à corriger (ou à
-  admettre en exception) : `AccountsService.update` écrit `room_members.hue` (décision 17) ; le renouvellement d'un
+- ~~Règles du React Compiler~~ : tranché le 2026-11-27 (décision 19), incluses dans ce changement.
+- ~~Écarts trouvés au bilan du 2026-11-27~~ : corrigés par la tâche 8.3, sans exception restante. Pour mémoire : `AccountsService.update` écrit `room_members.hue` (décision 17) ; le renouvellement d'un
   code par son joueur écrit `admin_log` depuis le serveur ; les minuteurs du Demi-disque, du Sondage, du sondage du
   chat et de la Roulette ne sont pas arrêtés en `onModuleDestroy` (décision 16 ; sans effet en production, où le
   processus s'arrête après `app.close()`) ; « jamais depuis un `useLayoutEffect` » pour `useEffectEvent` n'est vérifié
