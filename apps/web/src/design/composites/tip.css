@@ -5,7 +5,7 @@
 }
 .tip {
   position: fixed;
-  z-index: 50;
+  z-index: var(--z-tip);
   max-width: 260px;
   padding: var(--space-2) 9px;
   border-radius: var(--radius-sm);

@@ -43,7 +43,7 @@
 body.activity-cards:not(.room-blocked) .cards-stage {
   display: flex;
   height: 100%;
-  padding: 8px 12px 10px;
+  padding: var(--space-4) var(--space-6) var(--space-5);
 }
 .cards-game {
   --cw: 58px;
@@ -52,7 +52,7 @@ body.activity-cards:not(.room-blocked) .cards-stage {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-3);
 }
 @container stage (max-width: 480px) {
   .cards-game {
@@ -63,19 +63,19 @@ body.activity-cards:not(.room-blocked) .cards-stage {
 .cg-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-5);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 .cg-title {
-  font-size: 15px;
+  font-size: var(--text-lg);
   white-space: nowrap;
 }
 .cg-info {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-sm);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -86,7 +86,7 @@ body.activity-cards:not(.room-blocked) .cards-stage {
 }
 .cg-clock {
   font:
-    700 13px ui-monospace,
+    700 var(--text-md) ui-monospace,
     monospace;
   font-variant-numeric: tabular-nums;
 }
@@ -101,9 +101,9 @@ body.activity-cards:not(.room-blocked) .cards-stage {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 8px;
-  border-radius: 16px;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-2xl);
   background: radial-gradient(ellipse at center, var(--cg-felt), var(--cg-felt-dark));
   box-shadow:
     inset 0 0 0 3px var(--cg-felt-line),
@@ -117,17 +117,17 @@ body.activity-cards:not(.room-blocked) .cards-stage {
   display: grid;
   grid-template-columns: repeat(var(--cols, 4), minmax(0, 210px));
   justify-content: center;
-  gap: 12px 8px;
+  gap: var(--space-6) var(--space-4);
 }
 .cg-seat {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-3);
   padding: 3px 9px 3px 3px;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   background: var(--cg-pill);
   color: var(--ink);
-  font-size: 12px;
+  font-size: var(--text-sm);
   border: 2px solid transparent;
   transition:
     border-color 0.2s,
@@ -136,7 +136,7 @@ body.activity-cards:not(.room-blocked) .cards-stage {
 .cg-seat .avatar.sm {
   width: 24px;
   height: 24px;
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 .cg-seat.is-robot .avatar {
   background: var(--cg-robot);

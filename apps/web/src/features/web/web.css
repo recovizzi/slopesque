@@ -9,15 +9,15 @@ body.activity-web:not(.room-blocked) .web-stage {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 8px 10px 10px;
-  gap: 6px;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  gap: var(--space-3);
 }
 .web-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-4);
   min-height: 28px;
-  font-size: 13px;
+  font-size: var(--text-md);
 }
 .web-bar b {
   flex: none;
@@ -25,7 +25,7 @@ body.activity-web:not(.room-blocked) .web-stage {
 }
 .web-bar .web-host {
   font:
-    11px ui-monospace,
+    var(--text-xs) ui-monospace,
     monospace;
   color: var(--muted);
   overflow: hidden;
@@ -34,7 +34,7 @@ body.activity-web:not(.room-blocked) .web-stage {
   min-width: 0;
 }
 .web-bar .note {
-  font-size: 11px;
+  font-size: var(--text-xs);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -62,7 +62,7 @@ body.activity-web:not(.room-blocked) .web-stage {
 }
 .web-down-card code {
   font:
-    12px ui-monospace,
+    var(--text-sm) ui-monospace,
     monospace;
   overflow-wrap: anywhere;
 }

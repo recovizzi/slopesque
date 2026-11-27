@@ -12,7 +12,7 @@
   align-items: center;
   gap: 5px;
   max-width: calc(100% - 20px);
-  margin: 2px 6px 0 14px;
+  margin: var(--space-1) var(--space-3) 0 var(--space-7);
   padding: 0;
   border: 0;
   background: none;
@@ -63,25 +63,25 @@
   position: fixed;
   z-index: 56;
   max-width: 280px;
-  padding: 4px;
-  border-radius: 12px;
+  padding: var(--space-2);
+  border-radius: var(--radius);
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
   pointer-events: none;
-  font-size: 13px;
+  font-size: var(--text-md);
   overflow-wrap: anywhere;
 }
 .quote-pop[hidden] {
   display: none;
 }
 .quote-pop .msg-body {
-  padding: 4px 8px;
+  padding: var(--space-2) var(--space-4);
 }
 .quote-pop img {
   max-width: 100%;
   height: auto;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   display: block;
   margin-top: 3px;
 }
@@ -89,13 +89,13 @@
 .reply-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 0 8px;
-  padding: 4px 4px 4px 10px;
+  gap: var(--space-3);
+  margin: 0 var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
   border-left: 3px solid var(--accent);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 .reply-bar > svg {
@@ -125,12 +125,12 @@
 .msg-expired {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
   border: 1px dashed var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-md);
 }
 .msg-expired svg {
   flex: none;
@@ -140,7 +140,7 @@
   flex-direction: column;
 }
 .msg-expired small {
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 .chat-start {
   text-align: center;
@@ -162,14 +162,14 @@
   z-index: 6;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-2);
   height: 32px;
   min-width: 36px;
-  padding: 0 10px 0 9px;
+  padding: 0 var(--space-5) 0 9px;
   border: 1px solid var(--border);
   border-left: 0;
   border-bottom: 0;
-  border-radius: 0 12px 0 0;
+  border-radius: 0 var(--radius) 0 0;
   background: var(--surface);
   color: var(--muted);
   cursor: pointer;
@@ -185,18 +185,18 @@
   color: var(--accent);
 }
 .to-bottom b {
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 /* a picture waiting above the field (sent with a text, or alone, or as a screamer) */
 .attach-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 8px;
-  padding: 6px 8px;
+  gap: var(--space-5);
+  margin: 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border);
   border-bottom: 0;
-  border-radius: 10px 10px 0 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   background: var(--surface-2);
 }
 .attach-bar.is-sending {
@@ -206,7 +206,7 @@
   flex: none;
   width: 44px;
   height: 44px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--surface);
   display: grid;
@@ -224,7 +224,7 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
-  font-size: 13px;
+  font-size: var(--text-md);
 }
 .attach-text small {
   color: var(--muted);
@@ -233,5 +233,5 @@
 }
 .msg-caption {
   display: block;
-  margin-top: 2px;
+  margin-top: var(--space-1);
 }

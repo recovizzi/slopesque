@@ -4,12 +4,12 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-4);
 }
 .hd-felt {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-7);
 }
 .hd-deck {
   position: relative;
@@ -28,7 +28,7 @@
 }
 .hd-board {
   display: flex;
-  gap: 6px;
+  gap: var(--space-3);
 }
 .hd-slot {
   width: var(--cw);
@@ -39,16 +39,16 @@
 .hd-pot {
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: var(--space-4);
   min-height: 30px;
   --chip: 18px;
 }
 .hd-pot-n {
-  padding: 2px 12px;
-  border-radius: 99px;
+  padding: var(--space-1) var(--space-6);
+  border-radius: var(--radius-pill);
   background: var(--shade-28);
   color: var(--on-color);
-  font-size: 13px;
+  font-size: var(--text-md);
 }
 .hd-pot-n small {
   opacity: 0.8;
@@ -56,14 +56,14 @@
 .hd-awards {
   list-style: none;
   margin: 0;
-  padding: 4px 12px;
-  border-radius: 10px;
+  padding: var(--space-2) var(--space-6);
+  border-radius: var(--radius-lg);
   background: var(--shade-32);
   color: var(--on-color);
   font-size: 12.5px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   text-align: center;
 }
 .hd-awards small {
@@ -96,9 +96,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 4px 10px;
-  border-radius: 12px;
+  gap: var(--space-6);
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius);
   border: 2px solid transparent;
 }
 .hd-me.is-turn {
@@ -110,12 +110,12 @@
 .hd-hole {
   position: relative;
   display: flex;
-  gap: 4px;
+  gap: var(--space-2);
 }
 .hd-hole .seat-crown {
   left: -12px;
   top: -14px;
-  font-size: 22px;
+  font-size: var(--text-2xl);
 }
 .hd-hole .pcard {
   width: 56px;
@@ -127,13 +127,13 @@
 .hd-mine {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-2);
 }
 .hd-mine-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-3);
 }
 .hd-mine .hd-hand {
   flex-basis: auto;

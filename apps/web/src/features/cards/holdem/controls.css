@@ -2,9 +2,9 @@
 .hd-rack {
   display: flex;
   align-items: flex-end;
-  gap: 6px;
+  gap: var(--space-3);
   min-height: 30px;
-  padding-top: 12px;
+  padding-top: var(--space-6);
   --chip: 22px;
 }
 .hd-rack-pile {
@@ -33,10 +33,10 @@ button.hd-rack-pile:disabled {
 .hd-actions {
   flex-wrap: wrap;
   justify-content: center;
-  row-gap: 6px;
+  row-gap: var(--space-3);
 }
 .hd-holding {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 .hd-holding b {
@@ -62,7 +62,7 @@ button.hd-rack-pile:disabled {
   width: 14px;
 }
 .hd-results li {
-  gap: 6px;
+  gap: var(--space-3);
 }
 .hd-ranks {
   list-style: none;
@@ -70,12 +70,12 @@ button.hd-rack-pile:disabled {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-3);
 }
 .hd-ranks li {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-4);
 }
 .hd-rank-name {
   flex: 1;
@@ -90,14 +90,14 @@ button.hd-rack-pile:disabled {
 .hd-rule-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--space-6);
 }
 .hd-rule-chips span {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  font-size: 12px;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
 }
 .hd-rule-chips .chip-svg {
   width: 30px;
@@ -112,15 +112,15 @@ button.hd-rack-pile:disabled {
 }
 .hd-table {
   justify-content: space-around;
-  gap: 4px;
-  padding: 6px;
+  gap: var(--space-2);
+  padding: var(--space-3);
 }
 .hd-table .cg-seats {
-  gap: 4px 8px;
+  gap: var(--space-2) var(--space-4);
 }
 .hd-seat {
-  padding: 2px 6px 2px 2px;
-  gap: 4px;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  gap: var(--space-2);
 }
 .hd-bet-spot .hd-act {
   align-self: center;
@@ -152,14 +152,14 @@ button.hd-rack-pile:disabled {
     gap: 3px;
   }
   .hd-felt {
-    gap: 6px;
+    gap: var(--space-3);
   }
   .hd-seat .avatar {
     display: none;
   }
   .hd-rack {
     --chip: 18px;
-    gap: 4px;
+    gap: var(--space-2);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -169,8 +169,8 @@ button.hd-rack-pile:disabled {
 }
 .hd-bet-spot .hd-hand {
   flex-basis: auto;
-  padding: 0 6px;
-  border-radius: 99px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
   background: var(--cg-paper);
   color: var(--cg-green);
   align-self: center;

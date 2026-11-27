@@ -4,7 +4,7 @@
   position: absolute;
   right: 10px;
   bottom: 10px;
-  z-index: 5;
+  z-index: var(--z-raised);
   width: 34px;
   height: 48px;
   border-radius: 5px;
@@ -30,10 +30,10 @@
   bottom: -6px;
   min-width: 18px;
   padding: 0 5px;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   background: var(--cg-gold);
   color: var(--cg-gold-deep);
-  font-size: 11px;
+  font-size: var(--text-xs);
   text-align: center;
 }
 .won-pile[data-won] {
@@ -44,8 +44,8 @@
   font-weight: 700;
   color: var(--cg-green);
   background: var(--cg-green-tint);
-  padding: 0 6px;
-  border-radius: 99px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
 }
 .cg-seat[data-won] {
   cursor: zoom-in;
@@ -55,23 +55,23 @@
 }
 .cg-seats {
   position: relative;
-  z-index: 5;
+  z-index: var(--z-raised);
 } /* above the tricks shown: the chips stay hoverable */
 /* the rules window */
 .modal.rules {
   width: min(560px, calc(100vw - 32px));
-  gap: 6px;
+  gap: var(--space-3);
 }
 .modal.rules section {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px 0;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
   border-top: 1px solid var(--border);
 }
 .modal.rules h3 {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-base);
 }
 .modal.rules p {
   margin: 0;
@@ -89,10 +89,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-4);
 }
 .rule-arrow {
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--muted);
 }
@@ -108,13 +108,13 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-2);
 }
 .rule-roles li {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: var(--space-4);
+  font-size: var(--text-md);
 }
 .rule-roles li span:nth-child(2) {
   flex: 1;
@@ -130,11 +130,11 @@
   gap: 3px;
   padding: 1px 7px;
   border: 0;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   background: var(--danger);
   color: var(--on-color);
   font:
-    700 11px system-ui,
+    700 var(--text-xs) system-ui,
     sans-serif;
   cursor: pointer;
 }
