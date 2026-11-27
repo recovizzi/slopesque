@@ -1,20 +1,16 @@
 /* Segmented: a choice among a few, side by side (.seg-group of .seg, the chosen one .on; sizes .xs and .lg, .wrap,
    .fill: the row's width, shared equally).
    Custom properties: none for a feature. */
-:root {
-  /* the lg size's own geometry: an odd value without a token */
-  --seg-lg-padding: 7px var(--space-5);
-}
 .seg-group {
   display: inline-flex;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 .seg {
   border: 0;
   background: var(--surface);
-  padding: 3px var(--space-4);
+  padding: var(--space-2) var(--space-4);
   cursor: pointer;
   color: var(--muted);
 }
@@ -57,6 +53,6 @@
   padding: var(--btn-xs-padding);
 }
 .seg-group.lg .seg {
-  padding: var(--seg-lg-padding);
+  padding: var(--space-3) var(--space-5);
   font-weight: 600;
 }
