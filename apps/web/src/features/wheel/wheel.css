@@ -1,4 +1,9 @@
 /* The Roulette (WheelStage.tsx): the wheel (Wheel.tsx), its editor and legend. */
+:root {
+  /* a sector's name and share, in the wheel's own units (its SVG is scaled with the stage), not the page's texts */
+  --wheel-label-size: 9px;
+  --wheel-pct-size: 7.5px;
+}
 .wheel-box {
   display: none;
 }
@@ -81,11 +86,11 @@
   pointer-events: none;
 }
 .sector-label {
-  font-size: 9px;
+  font-size: var(--wheel-label-size);
   font-weight: 700;
 }
 .sector-pct {
-  font-size: 7.5px;
+  font-size: var(--wheel-pct-size);
   opacity: 0.7;
 }
 .wheel.has-winner .sector:not(.is-winner) {
@@ -112,7 +117,7 @@
 .swatch {
   width: 12px;
   height: 12px;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   background: var(--c);
 }
 .wheel-edit {
@@ -129,7 +134,7 @@
 .wheel-items li {
   display: grid;
   grid-template-columns: 12px minmax(0, 1fr) 50px 40px 22px;
-  gap: 5px;
+  gap: var(--space-2);
   align-items: center;
 }
 .wheel-head {
@@ -149,11 +154,11 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: var(--space-2);
 }
 .wheel-items input {
   min-width: 0;
-  padding: var(--space-3) 7px;
+  padding: var(--space-3);
 }
 .wheel-items .icon-btn.sm {
   width: 22px;
@@ -176,7 +181,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--space-1);
 }
 .wheel-legend li {
   display: grid;
