@@ -20,6 +20,7 @@ const NOTE_MS = 8000;
 
 export function Chat() {
   const emoji = useStore(s => s.room!.emoji),
+    roomKey = useStore(s => s.room!.room.key),
     note = useStore(s => s.note),
     set = useStore(s => s.set);
   const custom: CustomEmoji[] = useMemo(() => emoji.map(e => ({ name: e.name, url: e.url, by: e.by ?? '' })), [emoji]);
@@ -68,6 +69,7 @@ export function Chat() {
       <ChatPanels files={files} />
       {note && <p className="chat-note">{note}</p>}
       <Composer
+        key={roomKey} // another room: its own draft
         inputRef={inputRef}
         files={files}
         replyTo={replyTo}

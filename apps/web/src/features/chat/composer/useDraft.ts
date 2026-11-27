@@ -1,7 +1,7 @@
 // The message being written: what is suggested as it is typed — the emoji of a `:co` (lib/emoji.ts suggest), the
 // commands after « / », a command's arguments (lib/commands.ts) — and taken with the keyboard (↑ ↓, Entrée or Tab,
 // Échap) or a click; an emoji of the picker written at the caret.
-import type { Dispatch, KeyboardEvent, RefObject, SetStateAction } from 'react';
+import type { KeyboardEvent, RefObject } from 'react';
 import { useStore } from '../../../app/store';
 import { argSuggestions, isComplete } from '../../../lib/commands';
 import { COMMANDS, suggest, type CustomEmoji, type Suggestion } from '../../../lib/emoji';
@@ -9,7 +9,7 @@ import type { Suggestions } from './Suggestions';
 
 interface DraftDeps {
   draft: string;
-  setDraft: Dispatch<SetStateAction<string>>;
+  setDraft: (text: string) => void;
   inputRef: RefObject<HTMLInputElement | null>;
   custom: CustomEmoji[];
   suggestions: Suggestions;
