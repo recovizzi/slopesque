@@ -10,6 +10,7 @@ export const RESTYLE = {
   'features/account/account.css': 2,
   'features/cards/coinche/coinche.css': 2,
   'features/cards/coinche/pile.css': 2,
+  'features/cards/hand.css': 1,
   'features/cards/holdem/controls.css': 2,
   'features/cards/tarot/tarot.css': 1,
   'features/chat/gif.css': 3,

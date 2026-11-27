@@ -145,6 +145,11 @@
 .cg-watch-text {
   max-width: 46ch;
 }
+/* the Hold'em's and the Coinche's hand-made watch bars, until they use WatchBar (9.16) */
+.cg-watch .note {
+  margin: 0;
+  max-width: 46ch;
+}
 .cg-join svg {
   margin-right: var(--space-3);
   vertical-align: -3px;
@@ -170,6 +175,7 @@
 /* a robot plays the seat (for a player who left: his name until the end of the round) */
 .seat-bot {
   display: inline-flex;
+  vertical-align: -3px; /* after a name in a line of text (the results): inside the line, the row's height kept */
   color: var(--cg-bot);
 }
 .seat-bot svg {
