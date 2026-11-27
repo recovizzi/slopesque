@@ -160,9 +160,10 @@
     transform: translateX(4px);
   }
 }
-.btn.cg-leave {
+.cg-leave {
+  align-self: flex-start;
   margin: var(--space-2) auto 0 0;
-} /* top margin and alignment: .btn.sm's */
+}
 /* a robot plays the seat (for a player who left: his name until the end of the round) */
 .seat-bot {
   display: inline-flex;

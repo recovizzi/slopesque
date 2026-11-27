@@ -27,7 +27,7 @@ describe('WheelEditor', () => {
     expect(out).toContain('data-wh="label" data-i="1" maxLength="30" placeholder="Proposition 2"');
     expect(out).toContain('class="weight" data-wh="weight" data-i="0"');
     expect(out).toContain('<span class="share" data-share="0">50 %</span><span class="icon-sp"></span>');
-    expect(out).toContain('<button class="btn ghost sm" type="button">+ Ajouter une proposition</button>');
+    expect(out).toContain('<button class="btn ghost sm wheel-add" type="button">+ Ajouter une proposition</button>');
   });
 
   test('a weight that is not a number, weights above 100: said at once', () => {

@@ -62,6 +62,11 @@
   padding: var(--space-3) 9px;
   font-size: var(--text-sm);
 }
+/* a chelem or a poignée to announce, among the actions: at the top of the row */
+.tarot-announce {
+  align-self: flex-start;
+  margin-top: var(--space-2);
+}
 .trump-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
@@ -72,9 +77,6 @@
 }
 .art-actions {
   flex-wrap: wrap;
-}
-.art-actions .btn.sm {
-  margin: 0;
 }
 .trump-slot > button:first-child {
   display: block;

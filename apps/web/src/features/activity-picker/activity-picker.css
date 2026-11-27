@@ -91,7 +91,7 @@
 }
 .act-back {
   align-self: flex-start;
-  margin: 0;
+  margin: var(--space-2) 0 0;
 }
 .act-kind-head {
   display: flex;

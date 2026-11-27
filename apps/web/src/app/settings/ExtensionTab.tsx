@@ -100,13 +100,13 @@ function ExtensionOptions() {
             }}
           >
             <TextInput value={edit} onChange={e => setEdit(e.target.value)} placeholder="Alt+Shift+S" />
-            <Button size="sm" type="submit">
+            <Button size="sm" className="shortcut-change" type="submit">
               Changer
             </Button>
           </form>
         ) : (
           <>
-            <Button variant="ghost" size="sm" onClick={() => X.openShortcutsPage()}>
+            <Button variant="ghost" size="sm" className="shortcut-change" onClick={() => X.openShortcutsPage()}>
               Changer le raccourci
             </Button>
             <Note>

@@ -48,6 +48,27 @@ describe('components keep the classes of the app', () => {
         </LinkButton>,
       ),
     ).toBe('<a class="btn big" target="_blank" rel="noopener noreferrer" href="https://x.test">y</a>');
+    // xs, a toggle (aria-pressed), waiting (disabled, aria-busy, its waiting text)
+    expect(
+      html(
+        <Button variant="ghost" size="xs" pressed data-v="10">
+          Pot
+        </Button>,
+      ),
+    ).toBe('<button class="btn ghost xs" type="button" aria-pressed="true" data-v="10">Pot</button>');
+    expect(html(<Button pressed={false}>Min</Button>)).toBe(
+      '<button class="btn" type="button" aria-pressed="false">Min</button>',
+    );
+    expect(html(<Button busy>Vérifier</Button>)).toBe(
+      '<button class="btn" type="button" disabled="" aria-busy="true">Vérification…</button>',
+    );
+    expect(
+      html(
+        <Button busy busyText="Envoi…" disabled={false}>
+          Changer
+        </Button>,
+      ),
+    ).toBe('<button class="btn" type="button" disabled="" aria-busy="true">Envoi…</button>');
     expect(html(<IconButton icon="close" label="Fermer" size="sm" />)).toMatch(
       /^<button class="icon-btn sm" type="button" title="Fermer" aria-label="Fermer"><svg /,
     );

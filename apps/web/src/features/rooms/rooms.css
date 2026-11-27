@@ -56,11 +56,6 @@ button.key-badge:hover {
   font-weight: 600;
   color: var(--muted);
 }
-.rooms-head .btn.sm,
-.room-actions .btn.sm {
-  margin: 0;
-  align-self: center;
-}
 .room-list {
   list-style: none;
   margin: 0;
@@ -110,9 +105,7 @@ button.key-badge:hover {
   color: var(--muted);
 }
 .room-row .btn.sm {
-  margin: 0;
   padding: var(--space-2) 9px;
-  align-self: center;
 }
 .room-actions {
   display: flex;
@@ -143,8 +136,8 @@ button.key-badge:hover {
   flex: 1;
   min-width: 0;
 }
-.server-field .btn.sm {
-  margin-top: 0;
+.server-check {
+  align-self: flex-start;
 }
 .room-card .server-field {
   max-width: 380px;

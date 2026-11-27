@@ -76,7 +76,7 @@ export function EditStep({ mode, code, error, onCode, buttons }: EditProps) {
       ) : (
         <>
           <Meter s={codeStrength(code)} />
-          <Button variant="ghost" size="sm" icon="reset" onClick={() => onCode(newCode())}>
+          <Button variant="ghost" size="sm" icon="reset" className="code-draw" onClick={() => onCode(newCode())}>
             Tirer un code au hasard
           </Button>
           <Note>

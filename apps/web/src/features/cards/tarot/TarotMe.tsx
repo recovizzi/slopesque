@@ -139,6 +139,7 @@ function TarotActions({
         <Button
           variant="ghost"
           size="sm"
+          className="tarot-announce"
           data-action="tarot-chelem"
           title="Tous les plis : +400 réussi, −200 manqué ; tu entames"
           onClick={() => act.send('tarot:chelem')}
@@ -153,6 +154,7 @@ function TarotActions({
             key={lv}
             variant="ghost"
             size="sm"
+            className="tarot-announce"
             data-action="tarot-handful"
             data-v={lv}
             title={`Montrer ${sizes[lv - 1]} atouts : ${HANDFUL_POINTS[lv - 1]} points pour le camp qui gagne la donne`}

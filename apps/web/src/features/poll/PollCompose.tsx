@@ -106,7 +106,13 @@ export function PollCompose({ draft, onDraft, note, onNote }: PollComposeProps) 
             ))}
           </ol>
           {n < Poll.MAX_CHOICES && (
-            <Button variant="ghost" size="sm" data-action="poll-add" onClick={() => onDraft(M.addChoice)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="poll-add"
+              data-action="poll-add"
+              onClick={() => onDraft(M.addChoice)}
+            >
               {`+ Ajouter ${draft.kind === 'gradient' ? 'une proposition' : 'un choix'}`}
             </Button>
           )}
