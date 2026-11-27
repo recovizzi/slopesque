@@ -128,7 +128,7 @@ describe('components keep the classes of the app', () => {
         />,
       ),
     ).toBe(
-      '<span class="seg-group" role="radiogroup"><button type="button" role="radio" class="seg on" aria-checked="true" tabindex="0">A</button><button type="button" role="radio" class="seg" aria-checked="false" tabindex="-1">B</button></span>',
+      '<span class="seg-group" role="group"><button type="button" class="seg on" aria-pressed="true" tabindex="0">A</button><button type="button" class="seg" aria-pressed="false" tabindex="-1">B</button></span>',
     );
     expect(
       html(
@@ -144,7 +144,7 @@ describe('components keep the classes of the app', () => {
         />,
       ),
     ).toBe(
-      '<span class="seg-group xs wrap" role="radiogroup"><button type="button" role="radio" class="seg" aria-checked="false" tabindex="-1" disabled="" data-v="a">80</button><button type="button" role="radio" class="seg on" aria-checked="true" tabindex="0" data-v="b">90</button></span>',
+      '<span class="seg-group xs wrap" role="group"><button type="button" class="seg" aria-pressed="false" tabindex="-1" disabled="" data-v="a">80</button><button type="button" class="seg on" aria-pressed="true" tabindex="0" data-v="b">90</button></span>',
     );
     expect(
       html(<Tabs variant="pills" value="a" onChange={() => undefined} tabs={[{ id: 'a', label: 'Tendances' }]} />),

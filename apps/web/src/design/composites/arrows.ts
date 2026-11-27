@@ -1,4 +1,4 @@
-// The arrow keys of a group that chooses one item among a few (Segmented: a radio group; Tabs: a tablist): an arrow
+// The arrow keys of a group that chooses one item among a few (Segmented: a group of toggles; Tabs: a tablist): an arrow
 // moves to the next or previous item that is not disabled (round the ends), Home and End to the first and last; the
 // item reached is chosen (the parent's onChange) and takes the focus. Only the chosen item is in the Tab order.
 import type { KeyboardEvent } from 'react';
@@ -7,7 +7,7 @@ const STEP: Record<string, 1 | -1> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -
 
 /**
  * The index a key moves to from `from` among items (`disabled[i]`), or null: another key, nothing to move to.
- * `horizontal`: only Left and Right move (a row of tabs); otherwise Up and Down too (a radio group).
+ * `horizontal`: only Left and Right move (a row of tabs); otherwise Up and Down too (Segmented).
  */
 export function arrowIndex(key: string, from: number, disabled: readonly boolean[], horizontal = false): number | null {
   const n = disabled.length,
