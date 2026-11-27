@@ -130,6 +130,10 @@ body.kit #app {
   border-bottom: 1px solid var(--border);
   font-size: var(--text-xl);
 }
+/* Crown: a smaller one, by its custom property */
+.kit-crown-sm {
+  --crown-size: 12px;
+}
 .kit-item {
   display: inline-flex;
   flex-direction: column;
@@ -234,4 +238,11 @@ body.kit #app {
 /* the game pieces: results and announcements side by side, from their top */
 .kit-results {
   align-items: flex-start;
+}
+/* a bare List set closer by its custom properties, as the left drawer's players (chat/stage.css .people) */
+.kit-close {
+  --list-gap: var(--space-1);
+  --list-row-pad: var(--space-3);
+  --list-row-gap: var(--space-4);
+  --list-row-aside-gap: var(--space-4);
 }

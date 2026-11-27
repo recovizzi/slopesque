@@ -39,39 +39,16 @@
 .chat-stage .chat-form {
   padding: var(--space-5);
 }
-/* the players (activities without points, and the Chat activity) */
+/* the players (activities without points, and the Chat activity): a bare List of PlayerRow, close together (2 px
+   between the rows, 6 px around them, 8 px between their parts), names in semibold */
 .people {
-  list-style: none;
-  margin: 0;
+  --list-gap: var(--space-1);
+  --list-row-pad: var(--space-3);
+  --list-row-gap: var(--space-4);
+  --list-row-aside-gap: var(--space-4);
+  --list-row-weight: 600;
   padding: var(--space-4);
   overflow: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-.person {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  min-height: 40px;
-}
-.person.is-me {
-  background: var(--surface-2);
-}
-.person-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 600;
-}
-.person-name i {
-  color: var(--muted);
-  font-weight: 400;
-  font-size: var(--text-sm);
 }
 .role {
   display: inline-flex;
@@ -79,10 +56,6 @@
   gap: 3px;
   font-size: var(--text-xs);
   color: var(--muted);
-}
-.role .crown svg {
-  width: 12px;
-  height: 12px;
 }
 .people-note {
   padding: var(--space-2) var(--space-7) var(--space-6);

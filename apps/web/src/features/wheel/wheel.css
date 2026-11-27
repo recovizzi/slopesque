@@ -200,11 +200,11 @@
   font-style: italic;
   font-weight: 400;
 }
-.legend-label .crown svg {
-  width: 13px;
-  height: 13px;
+/* the winner's crown: 13 px (no token), a line lower */
+.wheel-crown {
+  --crown-size: 13px;
+  --crown-shift: -1px;
   margin-right: var(--space-2);
-  vertical-align: -1px;
 }
 .wheel-legend small {
   color: var(--muted);

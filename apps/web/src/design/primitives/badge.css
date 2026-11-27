@@ -1,14 +1,17 @@
-/* Badge: a small label (.tag), and its tones. Custom properties, set on a feature's own class: --badge-bg, --badge-fg
-   (tone custom), --badge-pad, --badge-text (the padding and the text size of the default size, sm; xs and md set their
-   own), --badge-radius (the pill's). */
+/* Badge: a small label (.tag), and its tones.
+   Custom properties, set on a feature's own class on the badge: --badge-bg, --badge-fg (tone custom: its colours);
+   at size sm, its geometry: --badge-pad (1px 7px), --badge-text (--text-xs), --badge-weight (700), --badge-ring (an
+   outline as a box-shadow, none: a pill on a card's corner, cut out of what is under it); at any size, --badge-radius
+   (the pill's, --radius-pill: a long value on several lines). */
 .tag {
   flex: none;
   padding: var(--badge-pad, 1px 7px);
   border-radius: var(--badge-radius, var(--radius-pill));
   font-size: var(--badge-text, var(--text-xs));
-  font-weight: 700;
+  font-weight: var(--badge-weight, 700);
   background: var(--accent);
   color: var(--accent-text);
+  box-shadow: var(--badge-ring, none);
 }
 .tag.wait {
   background: color-mix(in srgb, var(--wait-tint) 22%, transparent);

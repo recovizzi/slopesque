@@ -18,6 +18,8 @@ export type ChatModal = { kind: 'activity'; at: string | null } | { kind: 'credi
 interface SendDeps {
   draft: string;
   setDraft: (text: string) => void;
+  /** The draft kept on the device only (the field unchanged): emptied as a message leaves, written back if it fails. */
+  storeDraft: (text: string) => void;
   replyTo: MessageView | null;
   setReplyTo: (m: MessageView | null) => void;
   files: Attachments;
@@ -120,6 +122,8 @@ export function useSend(d: SendDeps) {
     if (useStore.getState().conn !== 'ok')
       return note('Reconnexion en cours : ton message partira quand le salon sera de retour.');
     const body = { text: expandCodes(text, d.custom), replyTo: d.replyTo?.id ?? null };
+    // gone from the device as it leaves: the panel closed before the server answers must not find it again (sent twice)
+    d.storeDraft('');
     let r: { ok: boolean; error?: string };
     if (!a) r = await request('chat:send', body);
     else {
@@ -132,7 +136,10 @@ export function useSend(d: SendDeps) {
       else r = await request('chat:gif', { gif: a.gif, ...body });
       d.files.setSending(false);
     }
-    if (!r.ok) return note(r.error ?? '');
+    if (!r.ok) {
+      d.storeDraft(d.draft); // not sent: kept again, as it still is in the field
+      return note(r.error ?? '');
+    }
     d.setDraft('');
     d.setReplyTo(null);
     d.files.dropAttach();

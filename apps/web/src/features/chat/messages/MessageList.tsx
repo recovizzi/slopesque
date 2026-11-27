@@ -54,9 +54,13 @@ export function MessageList({ custom, onReply }: { custom: CustomEmoji[]; onRepl
         return <PollCard key={m.id} id={m.id} cp={m.data!.chatPoll as ChatPollView} members={members} me={me} />;
       case 'credit':
         return (
-          <li key={m.id} className="msg credit" data-msg={m.id}>
-            <CreditCard data={m.data as { by: string; to: string; delta: number }} members={members} me={me} />
-          </li>
+          <CreditCard
+            key={m.id}
+            id={m.id}
+            data={m.data as { by: string; to: string; delta: number }}
+            members={members}
+            me={me}
+          />
         );
       case 'system':
         return (

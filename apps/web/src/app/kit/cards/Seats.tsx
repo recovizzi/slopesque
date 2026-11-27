@@ -6,7 +6,7 @@ import { colorOf } from '../../../design';
 import { Crown } from '../../../features/cards/holdem/Chips';
 import { ROBOT_COLOR, type Seated } from '../../../features/cards/model';
 import { CardBack } from '../../../features/cards/PlayingCard';
-import { KickButton, RoleBadge, SeatPill, Seats } from '../../../features/cards/SeatPill';
+import { KickButton, SeatPill, Seats, TableBadge } from '../../../features/cards/SeatPill';
 
 export const title = 'Places';
 export const order = 30;
@@ -31,7 +31,7 @@ export default function SeatsDemo() {
           <SeatPill
             p={player('Léa', 222)}
             className="is-turn"
-            sub={<RoleBadge role="president">Président</RoleBadge>}
+            sub={<TableBadge kind="president">Président</TableBadge>}
             side={<Count n={7} />}
           />
           <SeatPill p={ROBOT} className="has-passed" sub={<State>passe</State>} side={<Count n={5} />} />
@@ -52,10 +52,10 @@ export default function SeatsDemo() {
           <SeatPill
             p={player('Max', 280)}
             mark={<Crown />}
-            sub={<RoleBadge role="vice">Vice-président</RoleBadge>}
+            sub={<TableBadge kind="vice">Vice-président</TableBadge>}
             extra={<KickButton late={{ secs: 52, vote: true }} onKick={none} />}
           />
-          <SeatPill p={player('Inès', 330)} sub={<RoleBadge role="tdc">Trou du cul</RoleBadge>} />
+          <SeatPill p={player('Inès', 330)} sub={<TableBadge kind="tdc">Trou du cul</TableBadge>} />
         </Seats>
       </div>
     </div>

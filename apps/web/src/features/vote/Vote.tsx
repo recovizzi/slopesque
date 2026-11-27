@@ -1,13 +1,12 @@
-// A vote in the chat (openspec: chat-activity, Votes dans le chat): what is proposed, the time left, the count, Oui
-// (green) / Non (red) for the players connected at its start; over: its result.
-import type { CSSProperties } from 'react';
+// A vote in the chat (openspec: chat-activity, Votes dans le chat), in a Panel: what is proposed, the time left
+// (Countdown), the count, Oui (green) / Non (red) for the players connected at its start; over: its result. What
+// fails is said under the chat (the store's note): the vote is in the chat.
 import { needed, type Vote } from '@slopesque/engines';
 import type { MemberView } from '@slopesque/shared';
-import { useServerNow } from '../../app/hooks';
+import { useClockSkew } from '../../app/hooks';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Button, cls, Icon, Note, Who } from '../../design';
-import { formatDuration } from '../../lib/time';
+import { Button, cls, cssVars, Countdown, Icon, Note, Panel, Who } from '../../design';
 import { voteCount } from './model';
 
 const RESULT = {
@@ -28,7 +27,7 @@ export function VoteCard({
   me: string;
 }) {
   const set = useStore(s => s.set);
-  const now = useServerNow(1000, !v.result);
+  const skew = useClockSkew();
   const need = needed(v),
     n = v.yes.length + v.no.length,
     mine = v.yes.includes(me) ? 'yes' : v.no.includes(me) ? 'no' : null;
@@ -37,19 +36,31 @@ export function VoteCard({
     const r = await request('vote:cast', { id, yes });
     if (!r.ok) set({ note: r.error });
   };
-  const share = (k: number) => ({ '--n': k / Math.max(1, v.voters.length) }) as CSSProperties;
+  const share = (k: number) => cssVars({ n: k / Math.max(1, v.voters.length) });
+  const choice = (yes: boolean) => {
+    const on = mine === (yes ? 'yes' : 'no');
+    return (
+      <Button
+        size="sm"
+        className={cls('vote-choice', yes ? 'vote-yes' : 'vote-no')}
+        pressed={on}
+        onClick={() => void cast(yes)}
+      >
+        {on && <span aria-hidden="true">✓</span>}
+        {yes ? 'Oui' : 'Non'}
+      </Button>
+    );
+  };
   return (
     <li className={`msg vote ${v.result ? `is-over is-${v.result}` : 'is-open'}`} data-msg={id}>
-      <div className="vote-card">
+      <Panel className="vote-panel">
         <div className="vote-head">
-          <Icon name="vote" />
+          <Icon name="vote" size={16} />
           <span className="vote-q">
             {by ? <Who name={v.by === me ? 'Toi' : by.name} hue={by.hue} /> : '?'} {v.label}
           </span>
           {!v.result && (
-            <span className="vote-left" title="Temps restant">
-              {formatDuration(v.ends - now, 'short', { hours: false })}
-            </span>
+            <Countdown deadline={v.ends} skew={skew} hours={false} className="vote-left" title="Temps restant" />
           )}
         </div>
         <div className="vote-bar" aria-hidden="true">
@@ -62,28 +73,16 @@ export function VoteCard({
             {v.result === 'quorum' ? `Pas assez de votes : ${n} sur ${need}` : RESULT[v.result]}
           </p>
         ) : v.voters.includes(me) ? (
-          <div className="vote-actions">
-            <Button
-              className={cls('vote-yes', mine === 'yes' && 'on')}
-              aria-pressed={mine === 'yes'}
-              onClick={() => void cast(true)}
-            >
-              Oui
-            </Button>
-            <Button
-              className={cls('vote-no', mine === 'no' && 'on')}
-              aria-pressed={mine === 'no'}
-              onClick={() => void cast(false)}
-            >
-              Non
-            </Button>
+          <div className="vote-choices">
+            {choice(true)}
+            {choice(false)}
           </div>
         ) : (
           <Note>
             {v.target === me ? 'Ce vote te concerne : tu ne votes pas.' : 'Absent à son lancement : tu ne votes pas.'}
           </Note>
         )}
-      </div>
+      </Panel>
     </li>
   );
 }

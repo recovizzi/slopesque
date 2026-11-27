@@ -30,7 +30,7 @@ const BOT_LEVELS = {
 export function CardsSettings() {
   const room = useStore(s => s.room)!,
     me = useStore(s => s.account)?.id,
-    set = useStore(s => s.set),
+    fail = useStore(s => s.fail),
     host = room.hostId === me;
   const [ending, setEnding] = useState(false);
   const game = cardGameOf(room.activity),
@@ -38,7 +38,7 @@ export function CardsSettings() {
   const hr = room.cards.settings.holdemRules ?? { stack: 1000, every: 10 },
     holdemOn = room.cards.game === 'holdem' && !!room.cards.holdem && !room.cards.holdem.over;
   const ack = (r: { ok: boolean; error?: string }) => {
-    if (!r.ok) set({ note: r.error ?? '' });
+    if (!r.ok) fail(r.error ?? '');
   };
   const deal = room.cards.settings.dealMode ?? 'random';
   const dealMode = (

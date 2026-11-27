@@ -50,7 +50,7 @@ export interface WatchBarProps {
 export function WatchBar({ text, label = 'Prendre une place', icon, full, onJoin, children }: WatchBarProps) {
   return (
     <div className="cg-watch">
-      {text && <Note>{text}</Note>}
+      {text && <Note className="cg-watch-text">{text}</Note>}
       {children ?? (
         <Button
           className={cls('cg-join', full && 'is-error')}

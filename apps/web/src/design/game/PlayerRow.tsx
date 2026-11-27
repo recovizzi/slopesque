@@ -2,12 +2,13 @@
 // colour), the name with its marks (PlayerName), a line under it, and what goes at the end (a score, a badge, the
 // host's « donner l'hôte »). The players' list, the ranking, the social credit's window and the Palmarès build on it.
 //   name, hue, photo                   the player (Avatar; the hue gives --c)
-//   me, host, presence, spectator, bot   PlayerName's marks (`me` also tints the row: .is-me; `bot`: the robot's avatar)
+//   me, host, presence, spectator, bot, crown   PlayerName's marks (`me` also tints the row: .is-me; `bot`: the robot's
+//              avatar; `crown` false: the host's crown not after the name)
 //   mark       'avatar' (the default) or 'dot' (a ranking's coloured dot)
 //   rank       before the mark (1, 2…: .player-row-rank, right-aligned in tabular figures)
 //   help       under the name (ListRow's help)
 //   aside      at the end (ListRow's aside)
-//   selected, current, onClick, disabled, className   ListRow's (a row to choose, controlled by its parent)
+//   selected, current, onClick, disabled, tooltip, className   ListRow's (a row to choose, controlled by its parent)
 // CSS custom properties: none of its own (the Avatar's and the Dot's --c). Sheet: player-row.css.
 import type { ReactNode } from 'react';
 import { cls } from '../cls';
@@ -16,7 +17,10 @@ import { Avatar, colorOf } from '../primitives/Avatar';
 import { Dot } from '../primitives/Dot';
 import { PlayerName, type PlayerNameProps } from './PlayerName';
 
-export interface PlayerRowProps extends Pick<PlayerNameProps, 'me' | 'host' | 'presence' | 'spectator' | 'bot'> {
+export interface PlayerRowProps extends Pick<
+  PlayerNameProps,
+  'me' | 'host' | 'presence' | 'spectator' | 'bot' | 'crown'
+> {
   name: string;
   hue: number;
   photo?: string | null;
@@ -28,6 +32,7 @@ export interface PlayerRowProps extends Pick<PlayerNameProps, 'me' | 'host' | 'p
   current?: boolean;
   onClick?: () => void;
   disabled?: boolean;
+  tooltip?: string;
   className?: string;
 }
 
@@ -42,6 +47,7 @@ export function PlayerRow({
   presence,
   spectator,
   bot,
+  crown,
   className,
   ...row
 }: PlayerRowProps) {
@@ -61,7 +67,9 @@ export function PlayerRow({
           face
         )
       }
-      title={<PlayerName name={name} me={me} host={host} presence={presence} spectator={spectator} bot={bot} />}
+      title={
+        <PlayerName name={name} me={me} host={host} presence={presence} spectator={spectator} bot={bot} crown={crown} />
+      }
     />
   );
 }

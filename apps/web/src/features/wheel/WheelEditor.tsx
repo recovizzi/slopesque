@@ -1,9 +1,8 @@
 // The host builds the wheel (openspec: roulette-activity): a name and an optional weight per proposition, the share
 // each one gets, and why it can't be launched yet (weights above 100, not a number…). Each change is sent at once:
 // the others watch the wheel being built.
-import type { CSSProperties } from 'react';
 import { Wheel } from '@slopesque/engines';
-import { Button, cls, IconButton, Note, TextInput } from '../../design';
+import { Button, cls, cssVars, IconButton, Note, TextInput } from '../../design';
 import { editorNote, itemColor, pct, type WheelItem } from './model';
 
 export function WheelEditor({ items, onChange }: { items: WheelItem[]; onChange: (items: WheelItem[]) => void }) {
@@ -20,7 +19,7 @@ export function WheelEditor({ items, onChange }: { items: WheelItem[]; onChange:
       </div>
       <ol className="wheel-items">
         {items.map((it, i) => (
-          <li key={i} style={{ '--c': itemColor(i) } as CSSProperties}>
+          <li key={i} style={cssVars({ c: itemColor(i) })}>
             <span className="swatch" />
             <TextInput
               data-wh="label"

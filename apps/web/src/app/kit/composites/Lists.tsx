@@ -1,5 +1,5 @@
-// ?kit: List and ListRow (plain, divided, bare, selectable, current, disabled), and Choice's media, tile, selected,
-// current (with a Badge in its corner).
+// ?kit: List and ListRow (framed, bare, divided, bare set closer by its custom properties, selectable, current,
+// disabled), and Choice's media, tile, selected, current (with a Badge in its corner).
 import { useState } from 'react';
 import { Avatar, Badge, Choice, List, ListRow } from '../../../design';
 
@@ -16,15 +16,19 @@ export default function Lists() {
         <ListRow media={<Avatar name="Léa" hue={222} />} title="Léa" help="hôte" aside="12 pts" />
         <ListRow media={<Avatar name="Tom" hue={12} />} title="Tom" current aside="8 pts" />
       </List>
-      <List bare>
+      <List variant="bare">
         <ListRow media={<Avatar name="Zoé" hue={140} />} title="Zoé, une ligne sans cadre" aside="5 pts" />
         <ListRow media={<Avatar name="Max" hue={280} />} title="Max" aside="2 pts" />
       </List>
-      <List divided>
+      <List variant="divided">
         {['a', 'b', 'c'].map(k => (
           <ListRow key={k} title={`Salon ${k}`} help="3 joueurs" selected={sel === k} onClick={() => setSel(k)} />
         ))}
-        <ListRow title="Salon fermé" disabled onClick={none} />
+        <ListRow title="Salon fermé" disabled tooltip="Fermé par son hôte" onClick={none} />
+      </List>
+      <List variant="bare" className="kit-close">
+        <ListRow media={<Avatar name="Léa" hue={222} />} title="Léa" aside="hôte" />
+        <ListRow media={<Avatar name="Tom" hue={12} />} title="Tom" aside="membre" />
       </List>
       <Choice title="Choisi" help="selected" selected onClick={none} />
       <Choice title="Avec média" help="media" media={<Avatar name="Zoé" hue={140} />} onClick={none} />

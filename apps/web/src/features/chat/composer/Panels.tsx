@@ -1,11 +1,19 @@
-// The panels above the chat's field: a file chosen or dropped (its preview, then Sticker, Image or Emoji with its
-// name), or the room's sticker library (a click puts one above the field, its cross removes it from the room).
+// The panels above the chat's field (a Panel, sunken): a file chosen or dropped (its preview, then Sticker, Image or
+// Emoji with its name), or the room's sticker library (a click puts one above the field, its cross removes it from
+// the room).
+import type { ReactNode } from 'react';
 import type { StickerView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
-import { Button, Choice, Field, Icon, IconButton, Note, Pressable, TextInput } from '../../../design';
+import { Button, Choice, Field, Icon, IconButton, Note, Panel, PanelHead, Pressable, TextInput } from '../../../design';
 import { removeSticker } from '../actions';
 import { fmtSize } from '../model';
 import type { Attachments } from './useAttachments';
+
+const ChatPanel = ({ kind, children }: { kind: 'upload' | 'stickers'; children: ReactNode }) => (
+  <Panel tone="sunken" pad="sm" className={`chat-panel ${kind}`}>
+    {children}
+  </Panel>
+);
 
 /** The upload panel while a file is there, else the stickers when asked. */
 export function ChatPanels({ files }: { files: Attachments }) {
@@ -24,30 +32,38 @@ function UploadPanel({ files }: { files: Attachments }) {
   const p = files.picked!;
   if (p === 'loading')
     return (
-      <div className="chat-panel upload">
+      <ChatPanel kind="upload">
         <Note>Envoi…</Note>
-      </div>
+      </ChatPanel>
     );
   const head = (
-    <div className="panel-head">
-      <b title={p.file.name}>{p.file.name}</b>
-      <small>
-        {fmtSize(p.file.size)}
-        {p.w ? ` · ${p.w} × ${p.h}` : ''}
-      </small>
-      <IconButton icon="close" label="Annuler" size="sm" onClick={files.cancelPick} />
-    </div>
+    <PanelHead
+      title={
+        <span className="upload-name" title={p.file.name}>
+          {p.file.name}
+        </span>
+      }
+      aside={
+        <>
+          <small className="upload-size">
+            {fmtSize(p.file.size)}
+            {p.w ? ` · ${p.w} × ${p.h}` : ''}
+          </small>
+          <IconButton icon="close" label="Annuler" size="sm" onClick={files.cancelPick} />
+        </>
+      }
+    />
   );
   if (p.error)
     return (
-      <div className="chat-panel upload">
+      <ChatPanel kind="upload">
         {head}
         <Note tone="alert">{p.error}</Note>
-      </div>
+      </ChatPanel>
     );
   const naming = files.naming;
   return (
-    <div className="chat-panel upload">
+    <ChatPanel kind="upload">
       {head}
       <div className={`upload-preview ${naming !== null ? 'is-emoji' : ''}`}>
         <img src={p.url} alt="Aperçu" />
@@ -100,29 +116,29 @@ function UploadPanel({ files }: { files: Attachments }) {
           <Choice title="Emoji" help="ajouté aux emoji du salon, pour tous" onClick={files.nameIt} />
         </div>
       )}
-    </div>
+    </ChatPanel>
   );
 }
 
 function StickerPanel({ onClose, onPick }: { onClose: () => void; onPick: (st: StickerView) => void }) {
   const list = useStore(s => s.room?.stickers ?? []);
   const head = (
-    <div className="panel-head">
-      <b>Stickers du salon</b>
-      <IconButton icon="close" label="Fermer" size="sm" onClick={onClose} />
-    </div>
+    <PanelHead
+      title="Stickers du salon"
+      aside={<IconButton icon="close" label="Fermer" size="sm" onClick={onClose} />}
+    />
   );
   if (!list.length)
     return (
-      <div className="chat-panel stickers">
+      <ChatPanel kind="stickers">
         {head}
         <Note tone="alert">
           Aucun sticker pour l'instant. Ajoute une image en sticker : + → Fichier, ou glisse-la dans le chat.
         </Note>
-      </div>
+      </ChatPanel>
     );
   return (
-    <div className="chat-panel stickers">
+    <ChatPanel kind="stickers">
       {head}
       <ul className="sticker-grid">
         {list.map(st => (
@@ -145,6 +161,6 @@ function StickerPanel({ onClose, onPick }: { onClose: () => void; onPick: (st: S
           </li>
         ))}
       </ul>
-    </div>
+    </ChatPanel>
   );
 }

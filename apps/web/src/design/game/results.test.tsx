@@ -21,7 +21,7 @@ describe('results', () => {
       ),
     ).toBe(
       '<div class="results-panel cg-results"><h3 class="results-panel-title">Manche 3</h3>' +
-        '<p class="note">Garde faite de 12</p><ol class="results-panel-list"><li>x</li></ol><b>suite</b></div>',
+        '<p class="note align-center">Garde faite de 12</p><ol class="results-panel-list"><li>x</li></ol><b>suite</b></div>',
     );
     expect(html(<ResultsPanel title="Tous passent" />)).toBe(
       '<div class="results-panel"><h3 class="results-panel-title">Tous passent</h3></div>',
@@ -55,6 +55,8 @@ describe('results', () => {
       '42 %',
       '—',
     ]);
+    expect([pointsText(0, '0'), pointsText(-5, '0')]).toEqual(['0', '-5']);
+    expect(html(<ScoreRow who="Léa" points={0} zero="0" />)).toContain('class="score-row-points pts">0<');
     expect(html(<ScoreRow who="Léa" points={-40} />)).toContain('class="score-row-points pts is-negative">-40<');
     const bot = html(<ScoreRow who="Biscotte" bot points={null} />);
     expect(bot).toMatch(/^<li class="score-row is-bot">/);

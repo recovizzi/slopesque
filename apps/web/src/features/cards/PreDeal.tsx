@@ -1,9 +1,11 @@
 // Before the first deal of the game the host chose (any card game): the seats taken, take one or leave it; robots play
 // the free seats; the host deals when the players are seated.
 import type { CardGameKey, CardsView } from '@slopesque/shared';
-import { Button, cls } from '../../design';
+import { Button } from '../../design';
 import { plural, preDealTitle, type TableActions, type WhoOf } from './model';
 import { SeatPill, Seats } from './SeatPill';
+import { LeaveTableButton, WatchBar } from './TablePieces';
+import { TableHead } from './TableHead';
 
 interface PreDealProps {
   game: CardGameKey;
@@ -23,10 +25,10 @@ export function PreDeal({ game, c, seated, host, who, full, act }: PreDealProps)
     free = seats.filter(st => !st.user).length;
   return (
     <div className="cards-game">
-      <header className="cg-head">
-        <b className="cg-title">{preDealTitle(game, c.settings)}</b>
-        <span className="cg-info">Avant la donne : prends une place ; des robots jouent les places libres.</span>
-      </header>
+      <TableHead
+        title={preDealTitle(game, c.settings)}
+        info="Avant la donne : prends une place ; des robots jouent les places libres."
+      />
       <div className="cg-table">
         <Seats n={seats.length}>
           {seats.map(st => (
@@ -45,17 +47,17 @@ export function PreDeal({ game, c, seated, host, who, full, act }: PreDealProps)
         </p>
       </div>
       <div className="cg-me">
-        <div className="cg-watch">
-          {seated ? (
-            <Button variant="ghost" data-action="table-leave" onClick={() => act.send('table:leave')}>
-              Quitter la table
-            </Button>
-          ) : (
-            <Button className={cls('cg-join', full && 'is-error')} data-action="table-join" onClick={act.join}>
-              {free || !seats.length ? 'Prendre une place' : `Table complète (${n}/${n})`}
-            </Button>
-          )}
-        </div>
+        {seated ? (
+          <WatchBar>
+            <LeaveTableButton when="before" onLeave={() => act.send('table:leave')} />
+          </WatchBar>
+        ) : (
+          <WatchBar
+            label={free || !seats.length ? 'Prendre une place' : `Table complète (${n}/${n})`}
+            full={full}
+            onJoin={act.join}
+          />
+        )}
       </div>
     </div>
   );

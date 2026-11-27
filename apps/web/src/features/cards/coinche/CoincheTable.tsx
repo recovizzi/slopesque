@@ -4,9 +4,8 @@
 // then my side — or, watching, the way to a seat; the deal's count in the foreground. The server deals, checks every
 // card, makes the robots play and only ever sends me my own hand.
 import { CARD_GAME_NAMES } from '@slopesque/shared';
-import type { CSSProperties } from 'react';
 import { Coinche as CO } from '@slopesque/engines';
-import { cls } from '../../../design';
+import { cls, cssVars } from '../../../design';
 import type { Late, TableActions, WhoOf } from '../model';
 import { CardBack } from '../PlayingCard';
 import { TableHead } from '../TableHead';
@@ -143,7 +142,7 @@ function MyPile({ g, me }: { g: G; me: string }) {
       {n > 0 && (
         <>
           {Array.from({ length: Math.min(3, n) }, (_, k) => (
-            <span key={k} className="won-card" style={{ '--k': k } as CSSProperties}>
+            <span key={k} className="won-card" style={cssVars({ k })}>
               <CardBack />
             </span>
           ))}

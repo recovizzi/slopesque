@@ -1,4 +1,4 @@
-// ?kit: Note (its tones, centred), Choice.
+// ?kit: Note (its tones, centred, at the size around it), Choice.
 import { Choice, Note } from '../../../design';
 
 export const title = 'Note, Choice';
@@ -14,6 +14,9 @@ export default function Notes() {
       <Note tone="ok">Serveur joignable ✓</Note>
       <Note tone="danger">L'ancien code ne marchera plus.</Note>
       <Note align="center">Une aide centrée.</Note>
+      <Note align="center" size="inherit">
+        Une aide sous une action, à la taille du texte autour.
+      </Note>
       <Choice title="Renouveler mon code" help="Même compte, nouveau code : tout est gardé." onClick={none} />
     </div>
   );

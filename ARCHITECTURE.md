@@ -247,6 +247,9 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   et des options pour garder l'écriture de chaque écran), jamais par un formateur de la fonctionnalité ; l'heure du
   serveur (mon horloge corrigée du décalage mesuré à la connexion) par `useServerNow()` / `useClockSkew()`
   (`app/hooks.ts`), jamais en lisant `clockSkew` dans le store.
+- **Erreurs** : l'erreur qu'une action faite hors du chat reçoit du serveur (réglages, compte, rôle d'hôte) passe par
+  `fail()` du store et s'affiche en `Toast` (le `Toaster` de `App`), où que l'on soit dans le panneau ; une commande
+  du chat ou une action dans le chat (réaction, vote) répond sous le chat (`note` du store) ; une scène garde sa ligne.
 - **Logique pure à part** : calculs, géométrie, tris et libellés dans `model.ts` (testés par Vitest) ; les
   composants affichent. Un rayon du Demi-disque est une valeur 0 → 100 ; seul le composant du disque parle en
   coordonnées SVG.
@@ -263,8 +266,8 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 ajoutée à `app/styles.ts`, la scène branchée dans `app/Stage.tsx`, ses réglages dans `app/settings/`.
 
 **Ajouter un jeu de cartes (interface)** : `features/cards/<jeu>/` — `<Jeu>Table` (sur les pièces communes de
-`cards/` : `TableHead`, `SeatPill` / `Seats`, `Hand`, `PlayingCard`, `TableCard`, `LeaveTableButton`, `WatchBar`),
-`<Jeu>Rules` (une `RulesModal`), `model.ts` (libellés et calculs, testés), ses annonces, et si besoin `<jeu>-step.tsx` (ses étapes dans la file des vues, avec les outils
+`cards/` : `TableHead` (un `StageHead` compact), `SeatPill` / `Seats`, `TableBadge` (un `Badge` aux couleurs de la table), `Hand`, `PlayingCard`, `TableCard`, `LeaveTableButton`, `WatchBar` ; ses résultats en `ResultsPanel` / `ScoreRow` / `HostNext`, ses annonces en `Announce`),
+`<Jeu>Rules` (une `RulesModal` et ses `RulesSection`), `model.ts` (libellés et calculs, testés), ses annonces, et si besoin `<jeu>-step.tsx` (ses étapes dans la file des vues, avec les outils
 de `queue.ts`) ; puis une ligne dans `CardsStage.tsx` (la table, les règles) et, s'il a des étapes, dans
 `useCardsQueue.tsx`.
 

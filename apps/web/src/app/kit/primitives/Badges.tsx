@@ -1,5 +1,5 @@
-// ?kit: Badge (its tones, sizes, round, mono, custom colours, its own padding, text and radius) and Chip (a player's
-// colour, done).
+// ?kit: Badge (its tones, sizes, round, mono, custom colours, its geometry by its custom properties: padding, text,
+// weight, ring, radius) and Chip (a player's colour, done).
 import { Badge, Chip, colorOf, cssVars } from '../../../design';
 
 export const title = 'Badge, Chip';
@@ -20,6 +20,12 @@ export default function Badges() {
         </Badge>
         <Badge tone="custom" style={cssVars({ 'badge-bg': colorOf(140), 'badge-fg': 'var(--on-color)' })}>
           Couleurs propres
+        </Badge>
+        <Badge
+          tone="custom"
+          style={cssVars({ 'badge-pad': '0 var(--space-3)', 'badge-text': 'var(--text-2xs)', 'badge-weight': 800 })}
+        >
+          Marges et texte propres
         </Badge>
       </div>
       <div className="kit-row">
@@ -43,6 +49,15 @@ export default function Badges() {
         </Badge>
         <Badge tone="soft" style={cssVars({ 'badge-pad': '3px var(--space-5)', 'badge-radius': 'var(--radius-lg)' })}>
           Valeur longue
+        </Badge>
+        <Badge
+          style={cssVars({
+            'badge-pad': '1px var(--space-3)',
+            'badge-weight': 800,
+            'badge-ring': '0 0 0 2px var(--bg)',
+          })}
+        >
+          ×2
         </Badge>
       </div>
       <ul className="chips">

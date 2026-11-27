@@ -1,7 +1,7 @@
 // The panel: the header (Header.tsx), the left drawer (the players, the chat in a game: LeftDrawer.tsx), the stage
 // (the activity, or a page instead of it: Stage.tsx, pages/), the right drawer (the settings: settings/). This file
-// holds what they share: which drawer and tab are open, the window to change my code; and the hover tip of the names
-// behind a count, once for the panel.
+// holds what they share: which drawer and tab are open, the window to change my code; and, once for the panel, the
+// hover tip of the names behind a count and the Toasts (the errors of my actions outside the chat: the store's fail).
 import { useState } from 'react';
 import { newCode } from '@slopesque/engines';
 import { useBodyClasses, useShellEscape, useTheme, useVoteOpensChat } from './hooks';
@@ -11,7 +11,7 @@ import { NoticeModal } from './pages/NoticeModal';
 import { SettingsDrawer, type SettingsTab } from './settings/SettingsDrawer';
 import { Stage } from './Stage';
 import { useStore } from './store';
-import { HoverTip } from '../design';
+import { HoverTip, Toaster } from '../design';
 import { CodeModal } from '../features/account/CodeModal';
 import type { CodeMode } from '../features/account/model';
 
@@ -88,6 +88,13 @@ export function App() {
         />
       )}
       <HoverTip />
+      <Toasts />
     </>
   );
+}
+
+function Toasts() {
+  const toasts = useStore(s => s.toasts),
+    drop = useStore(s => s.dropToast);
+  return <Toaster toasts={toasts} onClose={drop} />;
 }

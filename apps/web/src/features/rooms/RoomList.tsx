@@ -37,7 +37,7 @@ export function RoomList() {
         </span>
       </div>
       {rooms.length ? (
-        <List divided className="room-list">
+        <List variant="divided" className="room-list">
           {rooms.map(r => (
             <ListRow
               key={r.key}

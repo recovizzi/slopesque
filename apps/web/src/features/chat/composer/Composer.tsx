@@ -31,7 +31,7 @@ interface ComposerProps {
 export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal }: ComposerProps) {
   const roomMembers = useStore(s => s.room!.members),
     me = useStore(s => s.account)!.id;
-  const [draft, setDraft] = useKeptDraft(me),
+  const [draft, setDraft, storeDraft] = useKeptDraft(me),
     [menu, setMenu] = useState(false);
   const [gif, setGif] = useState<Element | null>(null),
     [emoji, setEmoji] = useState<Element | null>(null); // the windows open, next to the « + »
@@ -41,6 +41,7 @@ export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal
   const { send, command } = useSend({
     draft,
     setDraft,
+    storeDraft,
     replyTo,
     setReplyTo,
     files,
@@ -117,16 +118,19 @@ export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal
 
 /** The field's text, kept on the device for this server, room and player: read when the field is created (the chat
  *  moved, the panel opened again), written at each change — also after the field is gone (a message sent while the
- *  chat moved), so a message sent is never found again. Composer is keyed by the room: another room, another draft. */
+ *  chat moved), so a message sent is never found again. Composer is keyed by the room: another room, another draft.
+ *  The third value writes the device only: a message being sent leaves the device at once (the panel may close
+ *  before the server answers), the field keeping it until then. */
 function useKeptDraft(me: string) {
   const server = useStore(s => s.device.server),
     room = useStore(s => s.room!.room.key);
   const [draft, setDraft] = useState(() => loadDraft(server, room, me));
+  const store = (text: string) => saveDraft(server, room, me, text);
   const keep = (text: string) => {
     setDraft(text);
-    saveDraft(server, room, me, text);
+    store(text);
   };
-  return [draft, keep] as const;
+  return [draft, keep, store] as const;
 }
 
 /** Escape closes, one at a time, the file being sent, the stickers, then the picture waiting (from the field) — on

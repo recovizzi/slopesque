@@ -59,7 +59,7 @@
   --list-row-pad: var(--space-3);
   --list-row-gap: var(--space-4);
   --list-row-min-height: 36px;
-  --list-row-line: 1.45;
+  --list-row-leading: 1.45;
   --list-row-weight: 400;
   --list-row-aside-gap: var(--space-4);
   --list-row-aside-color: var(--text);

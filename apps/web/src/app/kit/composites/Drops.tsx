@@ -1,5 +1,5 @@
 // ?kit: DropZone (an image dragged over it, shown here as forced states), Thumb (sizes, shapes, with its remove
-// button, around an Avatar: the profile photo) and the states of an empty or loading list.
+// button, around an Avatar: the profile photo) and the states of an empty (framed or not) or loading list.
 import { useState } from 'react';
 import { Avatar, Button, DropZone, EmptyState, LoadingState, Thumb, cls, useFileDrop } from '../../../design';
 import { KitItem } from '../parts';
@@ -60,6 +60,7 @@ export default function Drops() {
       <EmptyState icon="users" action={<Button size="sm">Créer un salon</Button>}>
         Aucun salon : ajoute une clé, ou crée un salon.
       </EmptyState>
+      <EmptyState framed>Le sondage arrive…</EmptyState>
       <LoadingState>Connexion…</LoadingState>
     </div>
   );

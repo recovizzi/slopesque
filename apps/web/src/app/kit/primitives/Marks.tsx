@@ -1,4 +1,5 @@
-// ?kit: Crown (the host's), Dot (a player's colour mark) and Stack (a column or a row of spaced children).
+// ?kit: Crown (the host's; its size by --crown-size), Dot (a player's colour mark) and Stack (a column or a row of
+// spaced children).
 import { Avatar, Crown, Dot, Stack, colorOf } from '../../../design';
 
 export const title = 'Crown, Dot, Stack';
@@ -9,7 +10,9 @@ export default function Marks() {
     <>
       <div className="kit-row">
         <Crown />
+        <Crown size="sm" />
         <Crown glyph="emoji" label="La plus grosse banque" />
+        <Crown label="Numéro 1" className="kit-crown-sm" />
         <Dot color={colorOf(12)} size="xs" />
         <Dot color={colorOf(140)} />
         <Dot color={colorOf(222)} size="md" />

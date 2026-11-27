@@ -38,11 +38,25 @@ describe('markup', () => {
     expect(Card).toBe(PageCard);
     expect(html(<PageCard title="Oups" tone="offline" />)).toBe('<div class="room-card offline"><h1>Oups</h1></div>');
   });
-  test('Note align, EmptyState, LoadingState', () => {
+  test('Note align and size, EmptyState (framed), LoadingState', () => {
     expect(html(<Note align="center">x</Note>)).toBe('<p class="note align-center">x</p>');
+    expect(
+      html(
+        <Note align="center" size="inherit">
+          x
+        </Note>,
+      ),
+    ).toBe('<p class="note align-center inherit">x</p>');
     expect(html(<EmptyState action={<i />}>Rien</EmptyState>)).toBe(
       '<div class="empty-state"><p class="note align-center">Rien</p><i></i></div>',
     );
+    expect(
+      html(
+        <EmptyState framed className="x">
+          Rien
+        </EmptyState>,
+      ),
+    ).toBe('<div class="empty-state framed x"><p class="note align-center inherit">Rien</p></div>');
     expect(html(<LoadingState>Connexion…</LoadingState>)).toContain('role="status" aria-busy="true"');
   });
   test('Choice keeps its markup, and gains media, tile and selected', () => {
@@ -65,6 +79,14 @@ describe('markup', () => {
 });
 
 describe('List and ListRow', () => {
+  test('the variant is a class (none when framed); a tooltip on the row', () => {
+    expect(html(<List>{null}</List>)).toBe('<ul class="list"></ul>');
+    expect(html(<List variant="divided">{null}</List>)).toBe('<ul class="list divided"></ul>');
+    const row = html(<ListRow title="Léa" tooltip="Pas toi" disabled onClick={() => undefined} />);
+    expect(row).toContain(
+      '<button class="list-row-body" type="button" disabled="" aria-pressed="false" title="Pas toi">',
+    );
+  });
   test('a plain row is not a button; current says so', () => {
     render(
       <List>
@@ -94,7 +116,7 @@ describe('List and ListRow', () => {
   test('bare: rows apart without a frame', () => {
     expect(
       html(
-        <List as="ol" bare className="ranking">
+        <List as="ol" variant="bare" className="ranking">
           <ListRow title="Léa" />
         </List>,
       ),
@@ -122,6 +144,11 @@ describe('Thumb', () => {
     expect(container.querySelector('.thumb.photo-wrap > b')).not.toBeNull();
     expect(container.querySelector('img')).toBeNull();
     expect(screen.getByRole('button', { name: "Retirer l'image" })).toBeTruthy();
+  });
+  test('its picture is not draggable (dropped back on its zone, it would be sent again)', () => {
+    expect(html(<Thumb src="a.png" fit="contain" />)).toContain(
+      '<img class="thumb-img contain" src="a.png" alt="" draggable="false"/>',
+    );
   });
 });
 

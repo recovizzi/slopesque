@@ -1,10 +1,10 @@
 // The rules of the Coinche, with the cards drawn (each card's points under each kind of contract).
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Coinche as CO } from '@slopesque/engines';
-import { Modal, Note } from '../../../design';
+import { Note, RulesModal, RulesSection } from '../../../design';
 import { RuleCards } from '../PlayingCard';
-import { RoleBadge } from '../SeatPill';
-import { CoincheCard, Sign } from './CoincheCard';
+import { TableBadge } from '../SeatPill';
+import { CoincheCard, Say, Sign } from './CoincheCard';
 
 type Trump = CO.Trump;
 
@@ -29,11 +29,9 @@ const Values = ({ ranks, s, t }: { ranks: number[]; s: CO.CCard['s']; t: Trump }
   </ol>
 );
 /** A line of the rules' lists: the badge, what it means. */
-const Line = ({ what, why, role, className }: { what: string; why: string; role?: string; className?: string }) => (
+const Line = ({ what, why, kind, coinche }: { what: string; why: string; kind?: string; coinche?: boolean }) => (
   <li>
-    <RoleBadge role={role} className={className}>
-      {what}
-    </RoleBadge>
+    {coinche ? <Say kind="coinche">{what}</Say> : <TableBadge kind={kind}>{what}</TableBadge>}
     <span>{why}</span>
     <b></b>
   </li>
@@ -43,9 +41,8 @@ const TRUMP_ORDER = [11, 9, 14, 10, 13, 12, 8, 7],
 
 export function CoincheRules({ onClose }: { onClose: () => void }) {
   return (
-    <Modal title={`${CARD_GAME_NAMES.coinche} — les règles`} className="rules" size="lg" closeButton onClose={onClose}>
-      <section>
-        <h3>But</h3>
+    <RulesModal title={`${CARD_GAME_NAMES.coinche} — les règles`} onClose={onClose}>
+      <RulesSection title="But">
         <p>
           À 4, en <b>deux équipes de deux</b> : ton partenaire est en face. Chaque donne, une équipe s'engage à faire un
           nombre de points (le <b>contrat</b>) avec la couleur d'atout de son choix ; l'autre défend. La première équipe
@@ -57,9 +54,8 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
           Distribution (réglage de l'hôte) : <b>aléatoire</b>, le paquet mélangé à chaque donne ; ou <b>à l'ancienne</b>
           , comme à table : les plis ramassés, coupés, distribués 3, 2 puis 3 cartes — plus de mains déséquilibrées.
         </Note>
-      </section>
-      <section>
-        <h3>Les cartes (32) et leurs points</h3>
+      </RulesSection>
+      <RulesSection title="Les cartes (32) et leurs points">
         <p>
           À l'<b>atout</b>, de la plus forte à la plus faible :
         </p>
@@ -72,9 +68,8 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
           Le Valet et le 9 d'atout sont les plus forts. 152 points dans les cartes, plus 10 pour le <b>dernier pli</b>{' '}
           (« dix de der ») : 162. Faire les 8 plis (le capot) compte 250.
         </Note>
-      </section>
-      <section>
-        <h3>Les enchères</h3>
+      </RulesSection>
+      <RulesSection title="Les enchères">
         <p>
           Chacun à son tour, en commençant à gauche du donneur, <b>annonce</b> un contrat — de 80 à 160 points, par 10,
           avec une couleur d'atout — plus haut que le précédent, ou <b>passe</b>. Le <b>capot</b> (faire tous les plis)
@@ -82,19 +77,19 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
           passent d'entrée, on redonne.
         </p>
         <div className="rule-example">
-          <RoleBadge className="co-say">
+          <Say>
             {'90 '}
             <Sign suit="S" />
-          </RoleBadge>
+          </Say>
           <span className="rule-arrow">puis</span>
-          <RoleBadge className="co-say">
+          <Say>
             {'100 '}
             <Sign suit="H" />
-          </RoleBadge>
+          </Say>
           <span className="rule-arrow">puis</span>
-          <RoleBadge className="co-say pass">Passe</RoleBadge>
-          <RoleBadge className="co-say pass">Passe</RoleBadge>
-          <RoleBadge className="co-say pass">Passe</RoleBadge>
+          <Say kind="pass">Passe</Say>
+          <Say kind="pass">Passe</Say>
+          <Say kind="pass">Passe</Say>
           <span className="rule-arrow">: contrat 100 à cœur</span>
         </div>
         <p>
@@ -102,9 +97,8 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
           ») : elle compte double et les enchères s'arrêtent. Les preneurs peuvent alors <b>surcoincher</b> : quadruple.
           Le capot ne se coinche pas.
         </p>
-      </section>
-      <section>
-        <h3>Sans atout et tout atout</h3>
+      </RulesSection>
+      <RulesSection title="Sans atout et tout atout">
         <p>
           On peut aussi annoncer un contrat <b>sans atout</b> <Sign suit="SA" /> ou <b>tout atout</b> <Sign suit="TA" />
           , aux mêmes valeurs (80 à 160, capot). Les cartes valent alors autrement — toujours 162 en tout, dix de der
@@ -120,9 +114,8 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
           défausse. Dans chaque couleur :
         </p>
         <Values ranks={TRUMP_ORDER} s="C" t="TA" />
-      </section>
-      <section>
-        <h3>Jouer</h3>
+      </RulesSection>
+      <RulesSection title="Jouer">
         <p>Le joueur à gauche du donneur entame ; qui remporte un pli entame le suivant. Il faut :</p>
         <ol className="rule-roles">
           <Line what="Fournir" why="jouer la couleur demandée si on l'a (sans obligation de monter)" />
@@ -139,17 +132,15 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
           <Row ids="H11" trump="H" />
         </div>
         <Note>Le pli va au plus fort atout, sinon à la plus forte carte de la couleur demandée.</Note>
-      </section>
-      <section>
-        <h3>Belote et rebelote</h3>
+      </RulesSection>
+      <RulesSection title="Belote et rebelote">
         <p>
           Le <b>Roi et la Dame d'atout</b> dans une même main : 20 points pour son équipe, annoncés en les jouant («
           Belote », puis « Rebelote »). Ils comptent pour remplir le contrat et restent acquis même s'il chute.
         </p>
         <Row ids="H13 H12" trump="H" />
-      </section>
-      <section>
-        <h3>Le décompte</h3>
+      </RulesSection>
+      <RulesSection title="Le décompte">
         <p>
           Le contrat est <b>rempli</b> si les preneurs font au moins leur annonce (et au moins 82, plus de la moitié),
           belote comprise. Les points se comptent à la dizaine la plus proche.
@@ -157,11 +148,11 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
         <ol className="rule-roles">
           <Line
             what="Rempli"
-            role="president"
+            kind="president"
             why="les preneurs marquent leurs points + l'annonce, la défense ses points"
           />
           <Line what="Chuté" why="les preneurs ne marquent rien (sauf leur belote), la défense 160 + l'annonce" />
-          <Line what="Coinché" className="co-say coinche" why="l'annonce compte double ; surcoinché, quadruple" />
+          <Line what="Coinché" coinche why="l'annonce compte double ; surcoinché, quadruple" />
           <Line what="Capot" why="annoncé : 500 réussi, 500 pour la défense s'il chute" />
         </ol>
         <p>
@@ -173,7 +164,7 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
           et son partenaire +210 (90 + 100 + 20), la défense +70. Si Malo avait coinché un 120 <Sign suit="S" /> chuté :
           son équipe +400 (160 + 2 × 120).
         </Note>
-      </section>
-    </Modal>
+      </RulesSection>
+    </RulesModal>
   );
 }

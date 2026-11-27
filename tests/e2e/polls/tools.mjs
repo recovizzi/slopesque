@@ -27,7 +27,8 @@ export function pollTools({ h, g }) {
     const card = f => f.locator('.chat-stage .chat-poll', { hasText: question }); // the chat on the stage (it was in the drawer during the Sondage)
     check(
       await until(
-        async () => (await card(g.frame).locator('.vote-left').count()) === 1 && (await card(h.frame).count()) === 1,
+        async () =>
+          (await card(g.frame).locator('.chat-poll-left').count()) === 1 && (await card(h.frame).count()) === 1,
         8000,
       ),
       `${question} — continued in the chat, open, its time left shown`,
@@ -49,7 +50,8 @@ export function pollTools({ h, g }) {
     }, at);
     await svg.click({ position });
   }
-  const closed = card => until(async () => (await card.locator('.vote-count').textContent()).includes('Terminé'), 8000);
+  const closed = card =>
+    until(async () => (await card.locator('.chat-poll-count').textContent()).includes('Terminé'), 8000);
   const loaded = card =>
     card
       .locator('.poll-results img')

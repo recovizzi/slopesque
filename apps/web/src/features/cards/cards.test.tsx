@@ -1,7 +1,8 @@
 // The table's pieces render the markup the stylesheet, the animations and the e2e read (classes, data-*).
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
-import { KickButton, SeatPill } from './SeatPill';
+import { KickButton, SeatLabel, SeatPill, TableBadge } from './SeatPill';
+import { TableHead } from './TableHead';
 import { LeaveTableButton, TableCard, WatchBar } from './TablePieces';
 import { CardBack, PlayingCard } from './PlayingCard';
 import { MiniCard, TrumpCard } from './tarot/TarotCard';
@@ -46,6 +47,7 @@ describe('a seat', () => {
     expect(li).toContain('<span class="seat-bot corner" title="Un robot joue cette place">');
     expect(li).not.toContain('seat-sub');
     expect(li).toContain('<span class="seat-name" title="Biscotte">Biscotte</span>');
+    expect(li).toContain('<span class="avatar xs" style="--c:var(--cg-robot)">B</span>'); // its initial, on its grey
   });
   test("a player's photo; what goes under and beside the name", () => {
     const li = html(
@@ -55,7 +57,7 @@ describe('a seat', () => {
         side={<b>3</b>}
       />,
     );
-    expect(li).toContain('class="avatar sm has-photo"');
+    expect(li).toContain('class="avatar xs has-photo"');
     expect(li).toContain('<span class="seat-sub">passe</span>');
     expect(li).toContain('<span class="seat-side"><b>3</b></span>');
   });
@@ -84,7 +86,7 @@ describe('sitting, watching, a card on the table', () => {
   });
   test('watching: why, then « Prendre une place » (a full table: in red, invalid); or other controls', () => {
     expect(html(<WatchBar text="Tu regardes la partie." onJoin={none} />)).toBe(
-      '<div class="cg-watch"><p class="note">Tu regardes la partie.</p>' +
+      '<div class="cg-watch"><p class="note cg-watch-text">Tu regardes la partie.</p>' +
         '<button class="btn cg-join" type="button" data-action="table-join">Prendre une place</button></div>',
     );
     const full = html(<WatchBar text="x" label="Table complète (4/4)" icon full onJoin={none} />);
@@ -103,4 +105,29 @@ describe('sitting, watching, a card on the table', () => {
         </TableCard>,
       ),
     ).toBe('<span class="pcard on-table game-mark" data-card="12H"><b>face</b></span>'));
+});
+
+describe('the table: its header, its pills, a name in the results', () => {
+  test('the header: a compact StageHead, the e2e marks kept; before the deal, no clock and no rules', () => {
+    const head = html(<TableHead title="Tarot à 4" info={<b>à toi</b>} start={0} onRules={() => {}} />);
+    expect(head).toMatch(/^<header class="stage-head compact cg-head"><b class="stage-head-title">/);
+    expect(head).toContain('<span class="cg-title">Tarot à 4</span>');
+    expect(head).toContain('<span class="stage-head-sub"><span class="cg-info"><b>à toi</b></span></span>');
+    expect(head).toContain('<span role="timer" class="elapsed" title="Temps de jeu">');
+    expect(head).toContain('data-action="cards-rules"');
+    const before = html(<TableHead title="Tarot à 4" info="Avant la donne" />);
+    expect(before).not.toContain('timer');
+    expect(before).not.toContain('cards-rules');
+  });
+  test("a pill: a custom Badge in the table's colours", () => {
+    expect(html(<TableBadge kind="president">Preneur</TableBadge>)).toBe(
+      '<span class="tag custom cg-badge cg-badge-president">Preneur</span>',
+    );
+    expect(html(<TableBadge>Défense</TableBadge>)).toBe('<span class="tag custom cg-badge">Défense</span>');
+  });
+  test("a robot's name in the results: its icon after a space", () => {
+    expect(html(<SeatLabel p={{ name: 'Biscotte', bot: true }} />)).toMatch(
+      /^<span class="seat-name">Biscotte<\/span> <span class="seat-bot"/,
+    );
+  });
 });

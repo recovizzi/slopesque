@@ -34,14 +34,14 @@ function ActivitySettings({ act }: { act: string }) {
 export function GameTab() {
   const room = useStore(s => s.room),
     me = useStore(s => s.account)?.id,
-    set = useStore(s => s.set);
+    fail = useStore(s => s.fail);
   const [resetting, setResetting] = useState(false);
   if (!room) return <Note>Entre dans un salon pour voir sa partie.</Note>;
   if (room.hostId !== me) return <GameInfo />;
   const act = room.activity.activity,
     key = scoreKey(room.activity);
   const ack = (r: { ok: boolean; error?: string }) => {
-    if (!r.ok) set({ note: r.error ?? '' });
+    if (!r.ok) fail(r.error ?? '');
   };
   const choose = async (a: ActivityChoice['activity']) =>
     ack(await request('activity:choose', { choice: { activity: a } }));

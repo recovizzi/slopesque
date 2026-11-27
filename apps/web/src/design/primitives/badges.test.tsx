@@ -3,7 +3,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { afterEach, describe, expect, test } from 'vitest';
-import { Avatar, Badge, Counter, Crown, IconButton, Stack, Tabs } from '..';
+import { Avatar, Badge, Counter, Crown, cssVars, IconButton, Stack, Tabs } from '..';
 
 afterEach(cleanup);
 
@@ -56,14 +56,34 @@ describe('Badge, Avatar, Crown, Stack markup', () => {
       ),
     ).toBe('<span class="tag ok xs round mono">1</span>');
   });
+  test("Badge takes a feature's colours, geometry and outline through its custom properties", () => {
+    const style = cssVars({ 'badge-bg': 'gold', 'badge-pad': '0 6px', 'badge-weight': 800, 'badge-ring': 'none' });
+    expect(
+      html(
+        <Badge tone="custom" style={style}>
+          Relance
+        </Badge>,
+      ),
+    ).toBe(
+      '<span class="tag custom" style="--badge-bg:gold;--badge-pad:0 6px;--badge-weight:800;--badge-ring:none">Relance</span>',
+    );
+  });
   test('Avatar: md has no size class, className passes, robot has its icon', () => {
     expect(html(<Avatar name="Tom" hue={1} size="md" className="x" />)).toContain('class="avatar x"');
     const robot = html(<Avatar name="R" hue={1} robot size="xs" />);
     expect(robot).toContain('avatar xs robot');
     expect(robot).toContain('<svg');
+    // a colour instead of the hue's (a card table's seat no player is behind): its initial kept
+    expect(html(<Avatar name="Biscotte" hue={1} color="var(--cg-robot)" size="xs" />)).toBe(
+      '<span class="avatar xs" style="--c:var(--cg-robot)">B</span>',
+    );
   });
   test('Crown is an image with a label; Stack sets its gap', () => {
     expect(html(<Crown />)).toContain('aria-label="Hôte"');
+    expect(html(<Crown label="Numéro 1" className="x" />)).toMatch(
+      /^<span class="crown x" role="img" aria-label="Numéro 1" title="Numéro 1"><svg/,
+    );
+    expect(html(<Crown size="sm" />)).toContain('class="crown sm"');
     expect(html(<Stack dir="row" gap={3} />)).toContain('stack row');
   });
 });

@@ -1,9 +1,19 @@
-/* A vote in the chat (Vote.tsx). */
-/* a vote: what is proposed, the time left, yes / no in green and red, the count; over: its result */
+/* A vote in the chat (Vote.tsx). The poll continued in the chat (poll/PollCard.tsx) reads .vote-card, .vote-head,
+   .vote-q, .vote-left, .vote-count and .vote-actions until it moves to Panel (9.13): the rules marked « PollCard » are
+   then dead. */
+/* a vote: a Panel — what is proposed, the time left, yes / no in green and red, the count; over: its result */
 .msg.vote {
   list-style: none;
   margin: var(--space-2) 0;
 }
+.vote-panel {
+  --panel-gap: var(--space-3);
+  --panel-pad: var(--space-4) var(--space-5);
+}
+.msg.vote.is-open .vote-panel {
+  --panel-line: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+/* PollCard */
 .vote-card {
   display: flex;
   flex-direction: column;
@@ -13,6 +23,7 @@
   border: 1px solid var(--border);
   background: var(--surface);
 }
+/* PollCard */
 .msg.vote.is-open .vote-card {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
 }
@@ -62,15 +73,20 @@
   font-size: 11.5px;
   color: var(--muted);
 }
-.vote-actions {
+/* Oui / Non: a Button sm in green or red (--btn-bg), framed when chosen, dimmed when not */
+.vote-choices {
   display: flex;
   gap: var(--space-3);
 }
-.vote-actions .btn {
+.vote-choice {
   flex: 1;
-  padding: 5px var(--space-5);
-  font-size: var(--text-md);
   border: 2px solid transparent;
+}
+.vote-choice[aria-pressed='false'] {
+  opacity: 0.78;
+}
+.vote-choice[aria-pressed='true'] {
+  border-color: var(--text);
 }
 .vote-yes {
   --btn-bg: var(--ok);
@@ -79,16 +95,6 @@
 .vote-no {
   --btn-bg: var(--danger);
   --btn-ink: var(--on-color);
-}
-.vote-actions .btn:not(.on) {
-  opacity: 0.78;
-}
-.vote-actions .btn.on {
-  border-color: var(--text);
-  opacity: 1;
-}
-.vote-actions .btn.on::before {
-  content: '✓ ';
 }
 .vote-result {
   margin: 0;
@@ -101,7 +107,17 @@
 .vote-result.ko {
   color: var(--danger);
 }
-.msg.vote .note {
-  margin: 0;
-  font-size: var(--text-sm);
+/* PollCard: its buttons (Valider ma réponse, Terminer le sondage) */
+.vote-actions {
+  display: flex;
+  gap: var(--space-3);
+}
+.vote-actions .btn {
+  flex: 1;
+  padding: 5px var(--space-5);
+  font-size: var(--text-md);
+  border: 2px solid transparent;
+}
+.vote-actions .btn:not(.on) {
+  opacity: 0.78;
 }

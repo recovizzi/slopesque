@@ -1,9 +1,9 @@
 // The gradient (openspec: poll-activity): the slider between 2 propositions (1D), or the polygon whose corners are 3
 // or more (2D), with the answers' dots and, once revealed, the heatmap of the answers. With `onPick`, a click places
 // a point (`data-gradient`, focusable).
-import type { CSSProperties, MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { Poll } from '@slopesque/engines';
-import { cls } from '../../design';
+import { cls, cssVars } from '../../design';
 import { heatmapUrl } from './heatmap';
 import {
   dotRadius,
@@ -62,7 +62,7 @@ export function Gradient({ choices, dots = [], heat, onPick }: GradientProps) {
         cx={fx(x)}
         cy={fx(y)}
         r={dotRadius(n)}
-        style={{ '--c': d.color } as CSSProperties}
+        style={cssVars({ c: d.color })}
         data-names={d.names}
       />
     );

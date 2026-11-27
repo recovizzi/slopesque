@@ -2,12 +2,12 @@
 // what I won or my hand named, my chips in piles by colour (clicked on my turn: they go to my bet); the betting bar
 // (fold, check or call, all-in — the buttons say the amounts — the sizes of a raise, my clicked chips bet or cleared);
 // leave the table. Watching: take a seat (mine back, a robot's).
-import type { CSSProperties } from 'react';
 import { Holdem as H } from '@slopesque/engines';
-import { Button, cls, Note, Pressable } from '../../../design';
+import { Button, cls, cssVars, Pressable } from '../../../design';
 import type { JoinSeats, Seated, TableActions } from '../model';
+import { LeaveTableButton, WatchBar } from '../TablePieces';
 import { ChipPile, Crown } from './Chips';
-import { HoleCards, Position } from './HoldemSeats';
+import { HoleCards, Position, Won } from './HoldemSeats';
 import {
   addChip,
   allinApart,
@@ -52,7 +52,7 @@ export function HoldemMe({ g, me, p, crown, pay, fresh, pending, setPending, act
       <div
         className={cls('hd-me', g.turn === me && 'is-turn', (folded || out) && 'is-out')}
         data-seat={me}
-        style={{ '--c': p.color } as CSSProperties}
+        style={cssVars({ c: p.color })}
       >
         <div className="hd-hole">
           {crown && <Crown />}
@@ -70,7 +70,7 @@ export function HoldemMe({ g, me, p, crown, pay, fresh, pending, setPending, act
             {!g.over && (
               <Position dealer={me === g.button} blind={me === g.sbSeat ? 'PB' : me === g.bbSeat ? 'GB' : null} />
             )}
-            {won > 0 && <span className="hd-won">{`+${fmt(won)}`}</span>}
+            {won > 0 && <Won amount={won} />}
             {hand && <small className="hd-hand">{hand}</small>}
           </div>
           {!out && (
@@ -86,16 +86,10 @@ export function HoldemMe({ g, me, p, crown, pay, fresh, pending, setPending, act
         </div>
       </div>
       {!g.over && <BetBar g={g} me={me} pending={pending} setPending={setPending} act={act} />}
-      <Button
-        variant="ghost"
-        size="sm"
-        className="cg-leave"
-        data-action="table-leave"
+      <LeaveTableButton
         title="Un robot joue ta place à ta place, avec tes jetons ; ta place à la fin reste la tienne"
-        onClick={() => act.send('table:leave')}
-      >
-        Quitter la table
-      </Button>
+        onLeave={() => act.send('table:leave')}
+      />
     </>
   );
 }
@@ -170,7 +164,7 @@ function BetBar(props: { g: G; me: string; pending: number[]; setPending: (c: nu
       size="xs"
       data-action="holdem-pend"
       data-v={to - bet}
-      aria-pressed={to - bet === more || undefined}
+      pressed={to - bet === more}
       onClick={() => setPending(presetChips(to - bet, stack))}
     >
       {label}
@@ -222,18 +216,5 @@ function BetBar(props: { g: G; me: string; pending: number[]; setPending: (c: nu
 /** Watching: take a seat still in the game (mine back, a robot's), with its chips; a full table: said on the button. */
 export function HoldemWatch({ seats, act }: { seats: JoinSeats; act: TableActions }) {
   const { label, why } = joinText(seats);
-  return (
-    <div className="cg-watch">
-      <Note>{`Tu regardes la partie. ${why}`}</Note>
-      <Button
-        className={cls('cg-join', seats.full && 'is-error')}
-        icon="users"
-        data-action="table-join"
-        aria-invalid={seats.full || undefined}
-        onClick={act.join}
-      >
-        {label}
-      </Button>
-    </div>
-  );
+  return <WatchBar text={`Tu regardes la partie. ${why}`} label={label} icon full={seats.full} onJoin={act.join} />;
 }

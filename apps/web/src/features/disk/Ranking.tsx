@@ -30,7 +30,7 @@ export function Ranking({ onGiveHost }: { onGiveHost: (m: MemberView) => void })
           );
         })}
       </div>
-      <List as="ol" bare className="ranking">
+      <List as="ol" variant="bare" className="ranking">
         {ranked.map((p, i) => {
           const host = players.isHost(p.id);
           return (

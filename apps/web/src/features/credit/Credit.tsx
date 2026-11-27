@@ -1,6 +1,5 @@
 // The social credit (openspec: chat-activity, Crédit social): a hieroglyph by step (PNG masks in hieroglyphs/, coloured
 // by the theme), a player's badge, a change said in the chat. The /credit-social window: CreditModal.tsx.
-import type { CSSProperties } from 'react';
 import { creditWord, fmtCredit, tierOf } from '@slopesque/engines';
 import type { MemberView } from '@slopesque/shared';
 import h1301d from './hieroglyphs/1301d.png';
@@ -11,7 +10,7 @@ import h13020 from './hieroglyphs/13020.png';
 import h13024 from './hieroglyphs/13024.png';
 import h1304f from './hieroglyphs/1304f.png';
 import h1302d from './hieroglyphs/1302d.png';
-import { cls, Who } from '../../design';
+import { Badge, cls, cssVars, Who } from '../../design';
 
 const SRC: Record<string, string> = {
   '1301d': h1301d,
@@ -31,7 +30,7 @@ export function Glyph({ delta }: { delta: number }) {
   return (
     <span
       className={cls('hiero', side(delta))}
-      style={{ '--src': `url('${SRC[t.code]}')` } as CSSProperties}
+      style={cssVars({ src: `url('${SRC[t.code]}')` })}
       role="img"
       aria-label={`${String.fromCodePoint(parseInt(t.code, 16))} ${t.name}`}
       title={t.name}
@@ -40,21 +39,26 @@ export function Glyph({ delta }: { delta: number }) {
   );
 }
 
+/** A player's credit: a Badge, green above 0, red below (its colours, face and size: .credit-badge; not `mono`, whose
+ *  class also takes field.css's .mono: spaced capitals). */
 export const CreditBadge = ({ v }: { v: number }) => (
-  <span
+  <Badge
+    tone="custom"
     className={cls('credit-badge', v < 0 && 'neg', v > 0 && 'pos')}
     title="Crédit social (/credit-social pour le changer)"
   >
     {fmtCredit(v)}
-  </span>
+  </Badge>
 );
 
-/** A change in the chat: who, the hieroglyph and the amount, to whom; then the same in words. */
+/** A change, a line of the chat: who, the hieroglyph and the amount, to whom; then the same in words. */
 export function CreditCard({
+  id,
   data,
   members,
   me,
 }: {
+  id: number;
   data: { by: string; to: string; delta: number };
   members: Map<string, MemberView>;
   me: string;
@@ -66,7 +70,7 @@ export function CreditCard({
   };
   const n = Math.abs(data.delta);
   return (
-    <>
+    <li className="msg credit" data-msg={id}>
       <div className={cls('credit-card', side(data.delta))}>
         <span className="credit-who">{who(data.by)}</span>
         <span className="credit-act">
@@ -79,6 +83,6 @@ export function CreditCard({
         {name(data.by)} {data.delta < 0 ? 'retire' : 'accorde'} {creditWord(n)} à {name(data.to)} ·{' '}
         {tierOf(data.delta).name}
       </p>
-    </>
+    </li>
   );
 }

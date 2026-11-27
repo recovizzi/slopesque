@@ -61,7 +61,7 @@ button.key-badge:hover {
 .room-list {
   --list-row-bg: transparent;
   --list-row-gap: var(--space-4);
-  --list-row-line: 1.45;
+  --list-row-leading: 1.45;
   --list-row-aside-gap: var(--space-4);
 }
 .room-row.is-current {
