@@ -18,7 +18,7 @@ La bibliothèque reste dans `apps/web` tant qu'elle n'a qu'un seul consommateur 
 - **THEN** `pnpm check` échoue ; la valeur est donnée au composant par une prop, calculée par un crochet de `app/`
 
 ### Requirement: Un élément récurrent est un composant de la bibliothèque
-Un élément d'interface qui apparaît dans deux fonctionnalités ou plus (pastille, compteur, ligne de joueur, liste,
+Un élément récurrent MUST être un composant de la bibliothèque. Un élément d'interface qui apparaît dans deux fonctionnalités ou plus (pastille, compteur, ligne de joueur, liste,
 panneau, jauge, compte à rebours, vignette, zone de dépôt, en-tête de scène, panneau de résultats, annonce, fenêtre
 de règles, état vide ou de chargement) SHALL être un composant de la bibliothèque, utilisé par chacune d'elles. Une
 fonctionnalité MUST NOT recréer un tel élément avec ses propres classes. Un élément partagé par les seuls jeux de
@@ -127,7 +127,7 @@ personnelle MUST se construire sur ces pièces plutôt que sur une mise en page 
   bibliothèque, sans CSS de mise en page propre
 
 ### Requirement: Confirmation d'une action risquée
-Une action qui demande déjà une confirmation (terminer une partie de Hold'em, retirer des salons de sa liste),
+Une action risquée MUST être confirmée par la bibliothèque. Une action qui demande déjà une confirmation (terminer une partie de Hold'em, retirer des salons de sa liste),
 « Réinitialiser la partie » (qui efface les scores), ou une action qui en demandera une, SHALL la demander par `ConfirmDialog` (titre, conséquence, bouton d'action en ton `danger`,
 « Annuler »). L'interface MUST NOT utiliser `confirm()`, `alert()` ni `prompt()` du navigateur.
 
@@ -204,7 +204,7 @@ l'apparence actuelle des jeux de cartes ; le Demi-disque abandonne ses lignes te
 - **THEN** ses résultats ont la même apparence que ceux d'une donne de Tarot
 
 ### Requirement: Valeurs alignées sur les jetons
-Les valeurs écrites à la main sans jeton exact (espacements de 3, 5, 7 ou 9 px ; textes de 10,5, 11,5 ou 12,5 px)
+Les tailles MUST suivre l'échelle des jetons. Les valeurs écrites à la main sans jeton exact (espacements de 3, 5, 7 ou 9 px ; textes de 10,5, 11,5 ou 12,5 px)
 SHALL être arrondies au jeton voisin (écart d'au plus 1 px) ; chaque écart visible MUST être listé avec ses captures
 avant et après.
 
