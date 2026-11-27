@@ -1,0 +1,117 @@
+// @vitest-environment happy-dom
+// The game pieces: the stage's layout and head (its three variants, the historic classes the e2e reads), a player's
+// name and marks, the absence (its minutes, its 5 min, drawn again while away), a player's row.
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { renderToStaticMarkup as html } from 'react-dom/server';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { PlayerName, PlayerRow, Presence, StageHead, StageLayout } from '..';
+import { awayFor } from './Presence';
+
+const T0 = new Date('2026-11-27T12:00:00Z').getTime();
+beforeEach(() => vi.useFakeTimers({ now: T0 }));
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe('StageLayout and StageHead', () => {
+  test('the layout: head, area (its attributes), actions only when given', () => {
+    expect(html(<StageLayout head={<i />} areaProps={{ className: 'x', 'data-a': '1' } as object} />)).toBe(
+      '<div class="stage-grid"><i></i><div class="disk-area x" data-a="1"></div></div>',
+    );
+    expect(
+      html(
+        <StageLayout head={null} actions="go" data-s="">
+          area
+        </StageLayout>,
+      ),
+    ).toBe(
+      '<div class="stage-grid" data-s=""><div class="disk-area">area</div><div class="stage-actions">go</div></div>',
+    );
+  });
+  test('full: the title in .topic, the sub-line in .sub, the timer unwrapped, the tools in a row', () => {
+    expect(html(<StageHead title="Q ?" sub="Tour 2" timer={<b />} tools={<u />} />)).toBe(
+      '<header class="stage-head"><div class="stage-head-text"><h1 class="topic">Q ?</h1><p class="sub">Tour 2</p></div>' +
+        '<b></b><div class="stage-head-tools"><u></u></div></header>',
+    );
+    expect(html(<StageHead title="Roulette" />)).toBe(
+      '<header class="stage-head"><div class="stage-head-text"><h1 class="topic">Roulette</h1></div></header>',
+    );
+  });
+  test('compact and bar: one line, the timer and the tools after the spacer', () => {
+    expect(html(<StageHead variant="compact" title="Tarot" sub="Donne 1" timer="01:05" className="cg-head" />)).toBe(
+      '<header class="stage-head compact cg-head"><b class="stage-head-title">Tarot</b>' +
+        '<span class="stage-head-sub">Donne 1</span><span class="spacer"></span>' +
+        '<span class="stage-head-timer">01:05</span></header>',
+    );
+    const bar = html(
+      <StageHead variant="bar" title="Low Tide" tools={<u />}>
+        <em />
+      </StageHead>,
+    );
+    expect(bar).toBe(
+      '<header class="stage-head bar"><b class="stage-head-title">Low Tide</b><em></em><span class="spacer"></span>' +
+        '<div class="stage-head-tools"><u></u></div></header>',
+    );
+  });
+});
+
+describe('PlayerName', () => {
+  test('the name alone, then its marks in order', () => {
+    expect(html(<PlayerName name="Léa" />)).toBe('<span class="player-name">Léa</span>');
+    const all = html(<PlayerName name="Tom" me host spectator bot />);
+    expect(all).toMatch(/^<span class="player-name">Tom <i>\(toi\)<\/i> <span class="crown"[^>]*aria-label="Hôte"/);
+    expect(all).toContain(' <i>(spectateur)</i> <span class="player-name-bot" role="img" aria-label="Robot"');
+  });
+  test('away: the moon after « (toi) », the host hint in its tooltip from 5 min', () => {
+    render(<PlayerName name="Léa" me host presence={{ state: 'away', since: T0 - 6 * 60_000 }} />);
+    const moon = document.querySelector('.player-name .presence')!;
+    expect(moon.className).toBe('presence gone');
+    expect(moon.getAttribute('title')).toBe("Absence : 6 min · /hote donne le rôle d'hôte sans vote");
+    expect(moon.previousElementSibling?.textContent).toBe('(toi)');
+  });
+});
+
+describe('Presence', () => {
+  test('here, or no start: nothing', () => {
+    expect(html(<Presence state="here" since={T0} />)).toBe('');
+    expect(html(<Presence state="away" since={null} />)).toBe('');
+  });
+  test('the minutes (at least 1), gone from 5', () => {
+    expect(awayFor(T0, T0 + 10_000)).toEqual({ mins: 1, gone: false });
+    expect(awayFor(T0, T0 + 4 * 60_000 + 59_000)).toEqual({ mins: 4, gone: false });
+    expect(awayFor(T0, T0 + 5 * 60_000)).toEqual({ mins: 5, gone: true });
+  });
+  test('drawn again every 30 s while away; no host hint for another player', () => {
+    render(<Presence state="away" since={T0 - 4 * 60_000} data-p="" />);
+    const moon = () => document.querySelector('[data-p]')!;
+    expect(moon().className).toBe('presence away');
+    expect(moon().getAttribute('title')).toBe('Absence : 4 min');
+    act(() => void vi.advanceTimersByTime(60_000));
+    expect(moon().className).toBe('presence gone');
+    expect(moon().getAttribute('title')).toBe('Absence : 5 min');
+  });
+});
+
+describe('PlayerRow', () => {
+  test('a ListRow: the avatar, the name with its marks, the help and the aside', () => {
+    const m = html(<PlayerRow name="Léa" hue={222} me help="hôte" aside="12" className="person" />);
+    expect(m).toMatch(/^<li class="list-row player-row is-me person">/);
+    expect(m).toContain('<span class="list-row-media"><span class="avatar sm"');
+    expect(m).toContain('<b><span class="player-name">Léa <i>(toi)</i></span></b><small>hôte</small>');
+    expect(m).toContain('<span class="list-row-aside">12</span>');
+  });
+  test('a ranking: the rank, then a dot; a robot: its avatar', () => {
+    const m = html(<PlayerRow name="Tom" hue={12} mark="dot" rank={2} />);
+    expect(m).toContain('<span class="list-row-media"><span class="player-row-rank">2</span><span class="dot"');
+    expect(html(<PlayerRow name="Bob" hue={0} bot />)).toContain('class="avatar sm robot"');
+  });
+  test('a row to choose: a button, pressed when selected', () => {
+    const pick = vi.fn();
+    render(<PlayerRow name="Zoé" hue={140} selected onClick={pick} />);
+    const b = screen.getByRole('button');
+    expect(b.getAttribute('aria-pressed')).toBe('true');
+    b.click();
+    expect(pick).toHaveBeenCalledOnce();
+  });
+});

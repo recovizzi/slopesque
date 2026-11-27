@@ -59,3 +59,8 @@ export { useNow } from './clock';
 export { Countdown, type CountdownProps } from './composites/Countdown';
 export { Elapsed, type ElapsedProps } from './composites/Elapsed';
 export { Meter, type MeterProps, type MeterTone } from './primitives/Meter';
+export { StageLayout, type StageLayoutProps } from './game/StageLayout';
+export { StageHead, type StageHeadProps, type StageHeadVariant } from './game/StageHead';
+export { Presence, type PresenceInfo, type PresenceProps } from './game/Presence';
+export { PlayerName, type PlayerNameProps } from './game/PlayerName';
+export { PlayerRow, type PlayerRowProps } from './game/PlayerRow';
