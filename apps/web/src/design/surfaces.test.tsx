@@ -57,6 +57,18 @@ describe('markup', () => {
 });
 
 describe('List and ListRow', () => {
+  test('plain; a tooltip on the row', () => {
+    const list = html(
+      <List plain as="ol" className="people">
+        {null}
+      </List>,
+    );
+    expect(list).toBe('<ol class="list plain people"></ol>');
+    const row = html(<ListRow title="Léa" tooltip="Pas toi" disabled onClick={() => undefined} />);
+    expect(row).toContain(
+      '<button class="list-row-body" type="button" disabled="" aria-pressed="false" title="Pas toi">',
+    );
+  });
   test('a plain row is not a button; current says so', () => {
     render(
       <List>

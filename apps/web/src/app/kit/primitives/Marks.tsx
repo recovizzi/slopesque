@@ -9,6 +9,7 @@ export default function Marks() {
     <>
       <div className="kit-row">
         <Crown />
+        <Crown size="sm" />
         <Crown glyph="emoji" label="La plus grosse banque" />
         <Dot color={colorOf(12)} size="xs" />
         <Dot color={colorOf(140)} />

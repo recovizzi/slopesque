@@ -1,4 +1,5 @@
-// ?kit: List and ListRow (plain, divided, selectable, current, disabled), and Choice's media, tile and selected.
+// ?kit: List and ListRow (framed, divided, plain, selectable, current, disabled), and Choice's media, tile and
+// selected.
 import { useState } from 'react';
 import { Avatar, Choice, List, ListRow } from '../../../design';
 
@@ -19,7 +20,11 @@ export default function Lists() {
         {['a', 'b', 'c'].map(k => (
           <ListRow key={k} title={`Salon ${k}`} help="3 joueurs" selected={sel === k} onClick={() => setSel(k)} />
         ))}
-        <ListRow title="Salon fermé" disabled onClick={none} />
+        <ListRow title="Salon fermé" disabled tooltip="Fermé par son hôte" onClick={none} />
+      </List>
+      <List plain>
+        <ListRow media={<Avatar name="Léa" hue={222} />} title="Léa" aside="hôte" />
+        <ListRow media={<Avatar name="Tom" hue={12} />} title="Tom" aside="membre" />
       </List>
       <Choice title="Choisi" help="selected" selected onClick={none} />
       <Choice title="Avec média" help="media" media={<Avatar name="Zoé" hue={140} />} onClick={none} />

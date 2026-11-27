@@ -64,6 +64,7 @@ describe('Badge, Avatar, Crown, Stack markup', () => {
   });
   test('Crown is an image with a label; Stack sets its gap', () => {
     expect(html(<Crown />)).toContain('aria-label="Hôte"');
+    expect(html(<Crown size="sm" />)).toContain('class="crown sm"');
     expect(html(<Stack dir="row" gap={3} />)).toContain('stack row');
   });
 });

@@ -1,6 +1,7 @@
-// ?kit: PlayerRow — a players' list (me, host, away, aside), a ranking (rank and dot), a row to choose.
+// ?kit: PlayerRow — a players' list (me, host, away, aside), a ranking (rank and dot), a row to choose, a drawer's
+// plain list (the role at the end, crown={false}).
 import { useState } from 'react';
-import { Badge, IconButton, List, PlayerRow } from '../../../design';
+import { Badge, Crown, IconButton, List, PlayerRow } from '../../../design';
 
 export const title = 'PlayerRow (ligne de joueur)';
 export const order = 40;
@@ -39,7 +40,23 @@ export default function PlayerRowDemo() {
         ].map(([id, n, hue]) => (
           <PlayerRow key={id} name={`${n}`} hue={+hue} selected={to === id} onClick={() => setTo(`${id}`)} />
         ))}
-        <PlayerRow name="Léa" hue={222} me disabled onClick={none} />
+        <PlayerRow name="Léa" hue={222} me disabled tooltip="Pas soi-même" onClick={none} />
+      </List>
+      <List plain>
+        <PlayerRow
+          name="Léa"
+          hue={222}
+          me
+          host
+          crown={false}
+          aside={
+            <>
+              <Crown size="sm" aria-hidden />
+              hôte
+            </>
+          }
+        />
+        <PlayerRow name="Tom" hue={145} aside="membre" />
       </List>
     </div>
   );
