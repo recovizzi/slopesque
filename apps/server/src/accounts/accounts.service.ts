@@ -13,8 +13,9 @@ import {
   type SavedRoom,
 } from '@slopesque/shared';
 import { ENV, type Env } from '../config/config.module.js';
+import { AdminLog } from '../db/admin-log.service.js';
 import { DB, type Db } from '../db/db.module.js';
-import { accountNames, accounts, adminLog, retiredCodes, roomMembers } from '../db/schema.js';
+import { accountNames, accounts, retiredCodes } from '../db/schema.js';
 import { CacheService } from '../cache/cache.service.js';
 import { UserError } from '../errors.js';
 
@@ -36,6 +37,7 @@ export class AccountsService {
     @Inject(ENV) private readonly env: Env,
     @Inject(DB) private readonly db: Db,
     private readonly cache: CacheService,
+    private readonly adminLog: AdminLog,
   ) {}
 
   hmac(code: string) {
@@ -144,7 +146,7 @@ export class AccountsService {
     await this.db.transaction(async tx => {
       await tx.insert(retiredCodes).values({ codeHmac: me.codeHmac }).onConflictDoNothing();
       await tx.update(accounts).set({ codeHmac: h }).where(eq(accounts.id, id));
-      await tx.insert(adminLog).values({ command: 'account:renew', target: id }); // to follow a problem later (never a code)
+      await this.adminLog.write('account:renew', id, undefined, tx); // to follow a problem later (never a code)
     });
   }
 
@@ -168,10 +170,6 @@ export class AccountsService {
       await this.db.insert(accountNames).values({ accountId: id, name: me.name }); // the past pseudo, for accounts:find
     }
     if (p.hue !== undefined) changes.hue = p.hue;
-    // my colour in every room
-    if (p.hue !== undefined && p.hue !== null) {
-      await this.db.update(roomMembers).set({ hue: p.hue }).where(eq(roomMembers.accountId, id));
-    }
     if (p.quick !== undefined) changes.quick = p.quick;
     if (Object.keys(changes).length) await this.db.update(accounts).set(changes).where(eq(accounts.id, id));
     return this.get(id);

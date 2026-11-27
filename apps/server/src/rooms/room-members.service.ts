@@ -97,6 +97,11 @@ export class RoomMembers {
     }
   }
 
+  /** The player's own colour, in every room he is a member of. */
+  async setHue(accountId: string, hue: number) {
+    await this.db.update(roomMembers).set({ hue }).where(eq(roomMembers.accountId, accountId));
+  }
+
   /** The players who joined (« Participer », or seated at a card table). */
   async playing(rt: RoomRt) {
     const rows = await this.db
