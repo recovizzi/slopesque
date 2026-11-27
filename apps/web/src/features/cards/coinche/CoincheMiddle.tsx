@@ -5,7 +5,7 @@
 import { Coinche as CO } from '@slopesque/engines';
 import { useClockSkew } from '../../../app/hooks';
 import { Badge, Button, cls, Countdown, HostNext, Note, ResultsPanel, ScoreRow } from '../../../design';
-import { RoleBadge } from '../SeatPill';
+import { TableBadge } from '../SeatPill';
 import { CoincheCard, Contract } from './CoincheCard';
 import { closedTrick, countLine, madeWords, trumpOf, winWords, type NextDeal } from './model';
 
@@ -115,7 +115,7 @@ export function CoincheCount({ g, me, host, name, teamName: tn, next, onNext, on
           <ScoreRow
             key={t}
             who={tn(t)}
-            badge={<RoleBadge>{t === a ? 'Preneurs' : 'Défense'}</RoleBadge>}
+            badge={<TableBadge>{t === a ? 'Preneurs' : 'Défense'}</TableBadge>}
             extra={`${r.points[t]} pts`}
             points={r.score[t]}
           />

@@ -8,7 +8,7 @@
 }
 .cg-seat .seat-main {
   flex: 1;
-  min-width: 0;
+  min-width: 3.4em; /* its name never too narrow */
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -128,17 +128,10 @@
 .cg-seat .seat-sub .cg-badge-tricks {
   flex: none;
 } /* the tricks' count is never cut (the other pills of the line are) */
-/* the Hold'em's and the Coinche's pills (RoleBadge), hand-made until they use TableBadge (9.16) */
-.role-badge {
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  font-size: 10.5px;
-  font-weight: 800;
-  white-space: nowrap;
-  background: var(--cg-neutral);
-  color: var(--cg-neutral-ink);
-}
-.role-president {
-  background: var(--cg-gold);
-  color: var(--cg-gold-ink);
+/* a seat's line under its name: each piece cut with « … » (but the tricks' count) */
+.cg-seat .seat-sub > * {
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

@@ -3,7 +3,7 @@ import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Holdem as H } from '@slopesque/engines';
 import { Note, RulesModal, RulesSection, Stack } from '../../../design';
 import { RuleCards } from '../PlayingCard';
-import { RoleBadge } from '../SeatPill';
+import { TableBadge } from '../SeatPill';
 import { ChipSvg, HoldemCard } from './Chips';
 import { PositionMark } from './HoldemSeats';
 import { CHIP_LOOK, fmt } from './model';
@@ -19,7 +19,7 @@ const Row = ({ ids }: { ids: string }) => (
 /** A line of the rules' lists: the move, what it does. */
 const Line = ({ what, why }: { what: string; why: string }) => (
   <li>
-    <RoleBadge>{what}</RoleBadge>
+    <TableBadge>{what}</TableBadge>
     <span>{why}</span>
     <b></b>
   </li>

@@ -5,7 +5,7 @@ import { memo, type ReactNode } from 'react';
 import { Coinche as CO } from '@slopesque/engines';
 import { Badge, cls } from '../../../design';
 import { PlayingCard } from '../PlayingCard';
-import { RoleBadge } from '../SeatPill';
+import { TableBadge } from '../SeatPill';
 import { multWord, redSign, valueName } from './model';
 
 type Trump = CO.Trump;
@@ -51,17 +51,24 @@ export function Contract({ k }: { k: { value: number; suit: Trump; mult: number 
   );
 }
 
+/** A word of the bidding, as a pill: a bid (on paper), a pass (in italics), a coinche (in red). */
+export const Say = ({ kind = 'bid', children }: { kind?: 'bid' | 'pass' | 'coinche'; children: ReactNode }) => (
+  <TableBadge className={cls('co-say', kind !== 'bid' && kind)}>
+    {kind === 'pass' ? <i>{children}</i> : children}
+  </TableBadge>
+);
+
 /** A seat's last word in the bidding: a bid, a pass, a coinche. */
 export function Word({ w }: { w: CO.Speech }) {
   if (w.kind === 'bid')
     return (
-      <RoleBadge className="co-say">
+      <Say>
         {`${valueName(w.value)} `}
         <Sign suit={w.suit} />
-      </RoleBadge>
+      </Say>
     );
-  if (w.kind === 'pass') return <RoleBadge className="co-say pass">Passe</RoleBadge>;
-  return <RoleBadge className="co-say coinche">{w.kind === 'coinche' ? 'Coinche !' : 'Surcoinche !'}</RoleBadge>;
+  if (w.kind === 'pass') return <Say kind="pass">Passe</Say>;
+  return <Say kind="coinche">{w.kind === 'coinche' ? 'Coinche !' : 'Surcoinche !'}</Say>;
 }
 
 /** A team's badge (`us`: mine, green; `them`: the opponents', orange; `t0` / `t1`: watching; none: neutral). */

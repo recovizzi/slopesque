@@ -1,8 +1,4 @@
 /* Texas Hold'em chip rack, actions, results, rules and the narrow or crowded table adjustments. */
-:root {
-  /* a robot's icon in the results, close to its « — » (an odd value without a token) */
-  --hd-bot-pull: -3px;
-}
 .hd-rack {
   display: flex;
   align-items: flex-end;
@@ -52,10 +48,6 @@ button.hd-rack-pile:disabled {
 }
 .hd-go {
   min-width: 10em;
-}
-/* the game's end (ResultsPanel, over the pile: .cg-results): a robot's icon by its « — » */
-.hd-results .seat-bot {
-  margin-left: var(--hd-bot-pull);
 }
 /* the rules' hands (a Stack): numbered by the list, the name and its help, the cards */
 .hd-ranks {
@@ -173,16 +165,4 @@ button.hd-rack-pile:disabled {
   background: var(--cg-paper);
   color: var(--cg-green);
   align-self: center;
-}
-.cg-seat .seat-sub > * {
-  min-width: 0;
-  flex-shrink: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cg-seat .seat-main {
-  min-width: 3.4em;
-}
-.cg-seat .seat-sub .seat-tricks {
-  flex: none;
 }

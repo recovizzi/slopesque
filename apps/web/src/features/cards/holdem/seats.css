@@ -15,15 +15,14 @@
 .hd-place > .cg-seat {
   width: 100%;
 }
+/* the hand's end (Announce): bigger, longer, its gold ring */
 .hd-win {
-  font-size: 18px;
-  gap: var(--space-3);
-  padding: var(--space-7) var(--space-11);
-  background: var(--hd-win-bg);
-  box-shadow:
-    0 0 0 2px var(--hd-win-ring),
-    0 14px 44px var(--shade-55);
-  animation-duration: 3s;
+  --announce-size: 18px;
+  --announce-gap: var(--space-3);
+  --announce-pad: var(--space-7) var(--space-11);
+  --announce-bg: var(--hd-win-bg);
+  --announce-shadow: 0 0 0 2px var(--hd-win-ring), 0 14px 44px var(--shade-55);
+  --announce-time: 3s;
 }
 .hd-win-amount {
   color: var(--cg-gold);
@@ -114,7 +113,7 @@
   min-width: 18px;
   height: 18px;
   --badge-pad: 0 3px;
-  --badge-size: 9.5px;
+  --badge-text: 9.5px;
   --badge-weight: 800;
   --badge-bg: var(--cg-green);
   --badge-fg: var(--on-color);
@@ -124,14 +123,8 @@
   --badge-fg: var(--ink);
   --badge-ring: 0 0 0 1.5px var(--ink);
 }
-/* a seat's last move (Badge); a fold: its words in italics */
-.hd-act {
-  --badge-pad: 0 var(--space-3);
-  --badge-size: 10.5px;
-  --badge-weight: 800;
-  --badge-bg: var(--cg-neutral);
-  --badge-fg: var(--cg-neutral-ink);
-}
+/* a seat's last move (a TableBadge: the table's grey, a raise in gold, an all-in in red); a fold: its words in
+   italics */
 .hd-act.act-raise,
 .hd-act.act-bet {
   --badge-bg: var(--cg-gold);

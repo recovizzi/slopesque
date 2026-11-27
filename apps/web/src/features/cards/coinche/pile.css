@@ -145,7 +145,7 @@
 /* who is ready (Badge) */
 .co-ready-who {
   --badge-pad: 1px var(--space-4);
-  --badge-size: var(--text-sm);
+  --badge-text: var(--text-sm);
   --badge-weight: 400;
   --badge-bg: var(--border);
   --badge-fg: var(--muted);

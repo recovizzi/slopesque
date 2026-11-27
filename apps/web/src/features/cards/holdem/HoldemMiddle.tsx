@@ -6,7 +6,7 @@ import { Holdem as H } from '@slopesque/engines';
 import { cls, cssVars, HostNext, ResultsPanel, ScoreRow } from '../../../design';
 import type { WhoOf } from '../model';
 import { CardBack } from '../PlayingCard';
-import { BotMark } from '../SeatPill';
+import { SeatLabel } from '../SeatPill';
 import { TableCard } from '../TablePieces';
 import { Chips, HoldemCard } from './Chips';
 import { boardBest, byPlace, fmt, potName, potState, sidePots } from './model';
@@ -90,8 +90,7 @@ export function Felt({ g, pay }: { g: G; pay: boolean }) {
   );
 }
 
-/** The game's end: the places, each one's points (the robots: none, their icon by the « — »); the host starts the
- *  next game. */
+/** The game's end: the places, each one's points (the robots: none); the host starts the next game. */
 export function HoldemResults(props: { g: G; me: string; host: boolean; who: WhoOf; onDeal: () => void }) {
   const { g, me, host, who, onDeal } = props,
     name = (s: string) => (s === me ? 'Toi' : who(s).name),
@@ -117,8 +116,7 @@ export function HoldemResults(props: { g: G; me: string; host: boolean; who: Who
             key={s}
             rank={g.places[s] ?? ''}
             color={p.color}
-            who={name(s)}
-            badge={p.bot && <BotMark />}
+            who={<SeatLabel p={{ ...p, name: name(s) }} />}
             bot={p.bot}
             points={p.bot ? null : H.placePoints(g.places[s] ?? g.seats.length, g.seats.length)}
           />

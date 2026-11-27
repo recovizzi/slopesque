@@ -3,8 +3,8 @@ import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Coinche as CO } from '@slopesque/engines';
 import { Note, RulesModal, RulesSection } from '../../../design';
 import { RuleCards } from '../PlayingCard';
-import { RoleBadge } from '../SeatPill';
-import { CoincheCard, Sign } from './CoincheCard';
+import { TableBadge } from '../SeatPill';
+import { CoincheCard, Say, Sign } from './CoincheCard';
 
 type Trump = CO.Trump;
 
@@ -29,11 +29,9 @@ const Values = ({ ranks, s, t }: { ranks: number[]; s: CO.CCard['s']; t: Trump }
   </ol>
 );
 /** A line of the rules' lists: the badge, what it means. */
-const Line = ({ what, why, role, className }: { what: string; why: string; role?: string; className?: string }) => (
+const Line = ({ what, why, kind, coinche }: { what: string; why: string; kind?: string; coinche?: boolean }) => (
   <li>
-    <RoleBadge role={role} className={className}>
-      {what}
-    </RoleBadge>
+    {coinche ? <Say kind="coinche">{what}</Say> : <TableBadge kind={kind}>{what}</TableBadge>}
     <span>{why}</span>
     <b></b>
   </li>
@@ -79,19 +77,19 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
           passent d'entrée, on redonne.
         </p>
         <div className="rule-example">
-          <RoleBadge className="co-say">
+          <Say>
             {'90 '}
             <Sign suit="S" />
-          </RoleBadge>
+          </Say>
           <span className="rule-arrow">puis</span>
-          <RoleBadge className="co-say">
+          <Say>
             {'100 '}
             <Sign suit="H" />
-          </RoleBadge>
+          </Say>
           <span className="rule-arrow">puis</span>
-          <RoleBadge className="co-say pass">Passe</RoleBadge>
-          <RoleBadge className="co-say pass">Passe</RoleBadge>
-          <RoleBadge className="co-say pass">Passe</RoleBadge>
+          <Say kind="pass">Passe</Say>
+          <Say kind="pass">Passe</Say>
+          <Say kind="pass">Passe</Say>
           <span className="rule-arrow">: contrat 100 à cœur</span>
         </div>
         <p>
@@ -150,11 +148,11 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
         <ol className="rule-roles">
           <Line
             what="Rempli"
-            role="president"
+            kind="president"
             why="les preneurs marquent leurs points + l'annonce, la défense ses points"
           />
           <Line what="Chuté" why="les preneurs ne marquent rien (sauf leur belote), la défense 160 + l'annonce" />
-          <Line what="Coinché" className="co-say coinche" why="l'annonce compte double ; surcoinché, quadruple" />
+          <Line what="Coinché" coinche why="l'annonce compte double ; surcoinché, quadruple" />
           <Line what="Capot" why="annoncé : 500 réussi, 500 pour la défense s'il chute" />
         </ol>
         <p>

@@ -7,7 +7,7 @@ import { Holdem as H } from '@slopesque/engines';
 import { Badge, cls, cssVars } from '../../../design';
 import { sameProps, type Late, type Seated, type WhoOf } from '../model';
 import { CardBack } from '../PlayingCard';
-import { KickButton, SeatPill, Seats } from '../SeatPill';
+import { KickButton, SeatPill, Seats, TableBadge } from '../SeatPill';
 import { Chips, Crown, HoldemCard, PileIcon } from './Chips';
 import { fmt, grouped, placeName, seatLook, sum, type HoleLook, type SeatLook } from './model';
 
@@ -131,9 +131,7 @@ export const Position = ({ dealer, blind }: { dealer: boolean; blind: string | n
 
 /** A seat's last move, on the felt by its bet (a fold in italics). */
 export const Act = ({ kind, label }: { kind: H.Act; label: string }) => (
-  <Badge tone="custom" className={`hd-act act-${kind}`}>
-    {kind === 'fold' ? <i>{label}</i> : label}
-  </Badge>
+  <TableBadge className={`hd-act act-${kind}`}>{kind === 'fold' ? <i>{label}</i> : label}</TableBadge>
 );
 
 /** A seat's two cards: mine big (`pcard`), the others' small; the backs until they are turned over. */
