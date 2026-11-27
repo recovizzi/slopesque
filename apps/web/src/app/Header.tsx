@@ -56,7 +56,7 @@ export function Header({ first, embed, onPlayers, onProfile }: HeaderProps) {
               name={account.name}
               hue={me?.hue ?? account.hue ?? 222}
               photo={me?.photo}
-              size=""
+              size="md"
               onClick={onProfile}
               title={`${account.name} — profil et paramètres`}
               label="Profil et paramètres"

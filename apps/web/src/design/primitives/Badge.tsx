@@ -1,15 +1,37 @@
-// A small label (`.tag`): `accent` (filled, the default: « Actuel »), `wait` (amber: « En attente », « Reconnexion… »),
-// `insecure` (red, with its icon: « Connexion non chiffrée »).
+// A small label (`.tag`), for a status, a role, a count of things, a value.
+// Props: `tone` — `accent` (filled, the default: « Actuel »), `soft` (accent tint), `neutral` (grey), `ok`, `danger`,
+// `wait` (amber: « En attente »), `insecure` (red with its icon), `custom` (the colours come from the CSS custom
+// properties below, set by the feature on its own class); `size` — `xs`, `sm` (the default), `md`; `round` (a circle or
+// a pill of equal sides, for one character or a number); `mono` (tabular figures in a monospace face: a key, a score);
+// `icon` before the text; the other attributes go to the <span>.
+// CSS custom properties (tone `custom`): `--badge-bg`, `--badge-fg`. The historical class `.tag` stays (features use it).
 import type { ComponentProps } from 'react';
 import { cls } from '../cls';
 import { Icon, type IconName } from './Icon';
 
-export type BadgeTone = 'accent' | 'wait' | 'insecure';
-export type BadgeProps = ComponentProps<'span'> & { tone?: BadgeTone; icon?: IconName };
+export type BadgeTone = 'accent' | 'soft' | 'neutral' | 'ok' | 'danger' | 'wait' | 'insecure' | 'custom';
+export type BadgeSize = 'xs' | 'sm' | 'md';
+export type BadgeProps = ComponentProps<'span'> & {
+  tone?: BadgeTone;
+  size?: BadgeSize;
+  round?: boolean;
+  mono?: boolean;
+  icon?: IconName;
+};
 
-export function Badge({ tone = 'accent', icon, className, children, ...rest }: BadgeProps) {
+export function Badge({ tone = 'accent', size = 'sm', round, mono, icon, className, children, ...rest }: BadgeProps) {
   return (
-    <span className={cls('tag', tone !== 'accent' && tone, className)} {...rest}>
+    <span
+      className={cls(
+        'tag',
+        tone !== 'accent' && tone,
+        size !== 'sm' && size,
+        round && 'round',
+        mono && 'mono',
+        className,
+      )}
+      {...rest}
+    >
       {icon && <Icon name={icon} />}
       {children}
     </span>

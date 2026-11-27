@@ -1,0 +1,12 @@
+/* Stack (.stack): children in a column, or in a row (.row), spaced by --stack-gap. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap, var(--space-4));
+}
+.stack.row {
+  flex-direction: row;
+}
+.stack.wrap {
+  flex-wrap: wrap;
+}

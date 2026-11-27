@@ -4,6 +4,7 @@
 // feature's own look goes on `className` (the GIF window's tabs: `.gif-tabs`).
 import type { ReactNode } from 'react';
 import { cls } from '../cls';
+import { Counter, type CounterTone } from '../primitives/Counter';
 import { Icon, type IconName } from '../primitives/Icon';
 
 export interface TabItem<T extends string> {
@@ -11,6 +12,10 @@ export interface TabItem<T extends string> {
   label: ReactNode;
   icon?: IconName;
   title?: string;
+  /** A counter on the tab's corner (nothing at 0), read with `countLabel` (« 2 demandes »). */
+  count?: number;
+  countLabel?: string;
+  countTone?: CounterTone;
 }
 export interface TabsProps<T extends string> {
   tabs: TabItem<T>[];
@@ -30,7 +35,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, className, child
             type="button"
             role="tab"
             aria-selected={t.id === value}
-            className={cls('tab', t.id === value && 'on')}
+            className={cls('tab', t.id === value && 'on', (t.count ?? 0) > 0 && 'has-count')}
             title={t.title}
             onClick={() => onChange(t.id)}
           >
@@ -42,6 +47,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, className, child
             ) : (
               t.label
             )}
+            <Counter count={t.count ?? 0} label={t.countLabel ?? String(t.count)} tone={t.countTone} corner />
           </button>
         ))}
       </div>

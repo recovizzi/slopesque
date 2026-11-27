@@ -12,6 +12,12 @@
   cursor: pointer;
   overflow: hidden;
 }
+.avatar.xs {
+  width: 20px;
+  height: 20px;
+  font-size: var(--text-2xs);
+  cursor: default;
+}
 .avatar.sm {
   width: 28px;
   height: 28px;
@@ -23,6 +29,13 @@
   height: 56px;
   font-size: var(--text-2xl);
   cursor: default;
+}
+.avatar.robot {
+  background: var(--muted);
+}
+.avatar.robot svg {
+  width: 60%;
+  height: 60%;
 }
 .avatar.has-photo {
   background: var(--surface-2);
