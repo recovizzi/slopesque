@@ -11,7 +11,7 @@ const BOT_TITLE = 'Un robot joue cette place';
 export const filled = (node: ReactNode) => Children.toArray(node).length > 0;
 
 /** The robot's icon: a robot plays the seat (for a player who left: until the end of the round). */
-const BotMark = ({ corner }: { corner?: boolean }) => (
+export const BotMark = ({ corner }: { corner?: boolean }) => (
   <span className={cls('seat-bot', corner && 'corner')} title={BOT_TITLE}>
     <Icon name="bot" />
   </span>

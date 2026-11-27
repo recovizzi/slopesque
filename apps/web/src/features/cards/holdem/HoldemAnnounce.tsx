@@ -3,39 +3,32 @@
 // cards and the board, the 5 cards of his hand brought forward, its name (also when the others folded).
 import { Holdem as H } from '@slopesque/engines';
 import { Fragment } from 'react';
+import { Announce } from '../../../design';
 import { HoldemCard } from './Chips';
 import { fmt, handTitle, handWho, placeName } from './model';
 
 export const LevelAnnounce = ({ sb, bb }: { sb: number; bb: number }) => (
-  <div className="announce-box take">
-    <small>Nouveau niveau</small>
+  <Announce className="take" kicker="Nouveau niveau" highlight={`${fmt(sb)} / ${fmt(bb)}`}>
     Les blindes montent
-    <span className="ann-bid">{`${fmt(sb)} / ${fmt(bb)}`}</span>
-  </div>
+  </Announce>
 );
 
 export const OutAnnounce = ({ name, place, me }: { name: string; place: number; me: boolean }) => (
-  <div className="announce-box take">
-    <small>{me ? 'Tu es éliminé' : 'Éliminé'}</small>
+  <Announce className="take" kicker={me ? 'Tu es éliminé' : 'Éliminé'} highlight={`${placeName(place)} place`}>
     {name}
-    <span className="ann-bid">{`${placeName(place)} place`}</span>
-  </div>
+  </Announce>
 );
 
 export const WinAnnounce = ({ name, me }: { name: string; me: boolean }) => (
-  <div className="announce-box take">
-    <small>Fin de la partie</small>
+  <Announce className="take" kicker="Fin de la partie" highlight="1re place">
     {me ? 'Tu gagnes' : `${name} gagne`}
-    <span className="ann-bid">1re place</span>
-  </div>
+  </Announce>
 );
 
 export const AllinAnnounce = ({ name, amount }: { name: string; amount: number }) => (
-  <div className="announce-box take hd-allin">
-    <small>Tapis</small>
+  <Announce className="take hd-allin" kicker="Tapis" highlight={fmt(amount)}>
     {name}
-    <span className="ann-bid">{fmt(amount)}</span>
-  </div>
+  </Announce>
 );
 
 interface HandAnnounceProps {
@@ -57,8 +50,11 @@ export function HandAnnounce({ g, award, name, me, pots }: HandAnnounceProps) {
     </span>
   );
   return (
-    <div className="announce-box hd-win">
-      <small>{handTitle(r, award, pots)}</small>
+    <Announce
+      className="hd-win"
+      kicker={handTitle(r, award, pots)}
+      highlight={award.hand || r.best[award.winners[0]!]?.name || ''}
+    >
       <span>
         {`${handWho(award, me, name)} `}
         <b className="hd-win-amount">{fmt(award.amount)}</b>
@@ -79,7 +75,6 @@ export function HandAnnounce({ g, award, name, me, pots }: HandAnnounceProps) {
           <small className="hd-win-none">avant le flop : ses deux cartes seules</small>
         )}
       </div>
-      <span className="ann-bid">{award.hand || r.best[award.winners[0]!]?.name || ''}</span>
-    </div>
+    </Announce>
   );
 }

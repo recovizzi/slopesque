@@ -2,12 +2,12 @@
 // cards come from and the board (its empty places printed on the felt; at the showdown the winning cards brought
 // forward); at the game's end, the places and their points. The pot and the deck keep `data-pot` and `data-deck`:
 // the flights go from and to them.
-import type { CSSProperties } from 'react';
 import { Holdem as H } from '@slopesque/engines';
-import { Button, cls, Dot, Note } from '../../../design';
+import { cls, cssVars, HostNext, ResultsPanel, ScoreRow } from '../../../design';
 import type { WhoOf } from '../model';
 import { CardBack } from '../PlayingCard';
-import { SeatLabel } from '../SeatPill';
+import { BotMark } from '../SeatPill';
+import { TableCard } from '../TablePieces';
 import { Chips, HoldemCard } from './Chips';
 import { boardBest, byPlace, fmt, potName, potState, sidePots } from './model';
 
@@ -65,7 +65,7 @@ export function Felt({ g, pay }: { g: G; pay: boolean }) {
     <div className="hd-felt">
       <div className="hd-deck" data-deck="" title="Le paquet">
         {[0, 1, 2].map(k => (
-          <span key={k} className="hd-deck-card" style={{ '--k': k } as CSSProperties}>
+          <span key={k} className="hd-deck-card" style={cssVars({ k })}>
             <CardBack />
           </span>
         ))}
@@ -76,13 +76,13 @@ export function Felt({ g, pay }: { g: G; pay: boolean }) {
           if (!cd) return <span key={`slot-${i}`} className="hd-slot" aria-hidden="true" />;
           return (
             // a new element each hand: the flight hides it, then turns it over
-            <span
+            <TableCard
               key={`${g.startedAt}-${g.hand}-${cd.id}`}
-              className={cls('pcard hd-card on-table', best && (best.has(cd.id) ? 'is-best' : 'is-dim'))}
-              data-card={cd.id}
+              id={cd.id}
+              className={cls('hd-card', best && (best.has(cd.id) ? 'is-best' : 'is-dim'))}
             >
               <HoldemCard card={cd} />
-            </span>
+            </TableCard>
           );
         })}
       </div>
@@ -90,36 +90,40 @@ export function Felt({ g, pay }: { g: G; pay: boolean }) {
   );
 }
 
-/** The game's end: the places, each one's points (the robots: none); the host starts the next game. */
+/** The game's end: the places, each one's points (the robots: none, their icon by the « — »); the host starts the
+ *  next game. */
 export function HoldemResults(props: { g: G; me: string; host: boolean; who: WhoOf; onDeal: () => void }) {
   const { g, me, host, who, onDeal } = props,
     name = (s: string) => (s === me ? 'Toi' : who(s).name),
     order = byPlace(g);
   return (
-    <div className="cg-results hd-results">
-      <h3>{`${order[0] === me ? 'Tu gagnes' : `${name(order[0]!)} gagne`} la partie`}</h3>
-      <ol>
-        {order.map(s => {
-          const p = who(s);
-          return (
-            <li key={s} className={p.bot ? 'is-bot' : undefined}>
-              <span className="rank-n">{g.places[s]}</span>
-              <Dot color={p.color} />
-              <SeatLabel p={{ ...p, name: name(s) }} className="res-name" />
-              <span className="pts" title={p.bot ? 'Un robot : pas de points' : undefined}>
-                {p.bot ? '—' : `+${H.placePoints(g.places[s] ?? g.seats.length, g.seats.length)}`}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-      {host ? (
-        <Button data-action="cards-deal" onClick={onDeal}>
-          Nouvelle partie
-        </Button>
-      ) : (
-        <Note>L'hôte lance la partie suivante.</Note>
-      )}
-    </div>
+    <ResultsPanel
+      className="cg-results hd-results"
+      title={`${order[0] === me ? 'Tu gagnes' : `${name(order[0]!)} gagne`} la partie`}
+      footer={
+        <HostNext
+          host={host}
+          onNext={onDeal}
+          label="Nouvelle partie"
+          waiting="L'hôte lance la partie suivante."
+          action="cards-deal"
+        />
+      }
+    >
+      {order.map(s => {
+        const p = who(s);
+        return (
+          <ScoreRow
+            key={s}
+            rank={g.places[s] ?? ''}
+            color={p.color}
+            who={name(s)}
+            badge={p.bot && <BotMark />}
+            bot={p.bot}
+            points={p.bot ? null : H.placePoints(g.places[s] ?? g.seats.length, g.seats.length)}
+          />
+        );
+      })}
+    </ResultsPanel>
   );
 }
