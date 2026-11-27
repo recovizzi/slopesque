@@ -16,6 +16,7 @@ import '../design/composites/modal.css';
 import '../design/primitives/chip.css';
 import '../design/primitives/badge.css';
 import '../design/composites/card.css';
+import '../design/primitives/meter.css';
 import '../design/composites/timer.css';
 import '../design/primitives/avatar.css';
 import '../design/composites/choice.css';

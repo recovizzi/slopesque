@@ -40,5 +40,9 @@ export { Segmented, type SegmentedOption, type SegmentedProps } from './composit
 export { Select, type SelectOption, type SelectProps } from './primitives/Select';
 export { Tabs, type TabItem, type TabsProps } from './composites/Tabs';
 export { TextInput, type TextInputProps } from './primitives/TextInput';
-export { Timer, useNow, type TimerProps } from './composites/Timer';
+export { Timer, type TimerProps } from './composites/Timer';
 export { Who } from './composites/Who';
+export { useNow } from './clock';
+export { Countdown, type CountdownProps } from './composites/Countdown';
+export { Elapsed, type ElapsedProps } from './composites/Elapsed';
+export { Meter, type MeterProps, type MeterTone } from './primitives/Meter';
