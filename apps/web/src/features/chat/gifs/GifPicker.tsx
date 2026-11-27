@@ -20,11 +20,12 @@ const NONE: Gif[] = [];
 
 export function GifPicker({ anchor, onPick, onClose, source: given }: GifPickerProps) {
   const input = useRef<HTMLInputElement>(null),
+    grid = useRef<HTMLDivElement>(null),
     timer = useRef(0);
   const recent = useStore(s => s.device.gifRecent),
     favorites = useStore(s => s.account?.gifFavorites) ?? NONE;
   const [source] = useState(() => given ?? new ServerGifs());
-  const feed = useGifFeed(source, recent.length ? 'recent' : 'trending');
+  const feed = useGifFeed(source, recent.length ? 'recent' : 'trending', grid);
   useEffect(() => {
     requestAnimationFrame(() => input.current?.focus());
     return () => clearTimeout(timer.current);
@@ -73,6 +74,7 @@ export function GifPicker({ anchor, onPick, onClose, source: given }: GifPickerP
         />
       </div>
       <Tabs
+        variant="pills"
         className="gif-tabs"
         value={feed.tab}
         onChange={feed.show}
@@ -82,7 +84,7 @@ export function GifPicker({ anchor, onPick, onClose, source: given }: GifPickerP
           tab('favorites', 'Favoris', favorites.length),
         ]}
       />
-      <div className="gif-grid" tabIndex={-1} ref={feed.gridRef} onScroll={() => void feed.more()}>
+      <div className="gif-grid" tabIndex={-1} ref={grid} onScroll={() => void feed.more()}>
         <div className="gif-cols">
           {gifColumns(items).map((col, i) => (
             <div key={i} className="gif-col">
