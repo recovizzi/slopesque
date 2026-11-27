@@ -12,8 +12,9 @@
 //               over it, already says the value)
 // Classes: .meter, its size and tone (.meter.lg, .meter.danger), .meter.steps; parts .meter-fill (one per value or
 // part, its tone on it), .meter-step (one per block). CSS custom properties (meter.css): --meter-color (the fill),
-// --meter-track (the empty part), --meter-height, --meter-fill-opacity (1), --meter-speed (how fast the fill follows
-// its value: --duration); --p (a fill's share) is set by the component.
+// --meter-track (the empty part), --meter-height, --meter-fill-opacity (1), --meter-fill-radius (0: square, cut by the
+// track's round ends), --meter-speed (how fast the fill follows its value: --duration); --p (a fill's share) is set by
+// the component.
 import type { ComponentProps } from 'react';
 import { cls, cssVars } from '../cls';
 

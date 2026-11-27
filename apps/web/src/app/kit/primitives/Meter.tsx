@@ -1,6 +1,6 @@
-// ?kit: Meter — a value in each size and tone, stacked parts, blocks with their thresholds, with a label.
+// ?kit: Meter — a value in each size and tone, a rounded fill, stacked parts, blocks with their thresholds, a label.
 import { Fragment, type ReactNode } from 'react';
-import { Meter } from '../../../design';
+import { cssVars, Meter } from '../../../design';
 
 export const title = 'Meter';
 export const order = 70;
@@ -18,6 +18,10 @@ const rows: [string, ReactNode][] = [
   ['sm', <Meter size="sm" value={0.6} />],
   ['xs', <Meter size="xs" value={0.6} />],
   ['soft', <Meter tone="soft" value={0.45} />],
+  [
+    '--meter-fill-radius',
+    <Meter tone="soft" value={0.45} style={cssVars({ 'meter-fill-radius': 'var(--radius-pill)' })} />,
+  ],
   ['ok', <Meter tone="ok" value={0.8} />],
   ['warn', <Meter tone="warn" value={0.5} />],
   ['danger', <Meter tone="danger" value={0.15} />],

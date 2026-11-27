@@ -89,7 +89,6 @@ export const NO_KIT = {
   HoverTip: 1,
   buttonClass: 1,
   cls: 1,
-  cssVars: 1,
   useDismiss: 1,
   useEscape: 1,
   useNow: 1,
