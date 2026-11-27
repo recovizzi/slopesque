@@ -178,7 +178,8 @@ montent les fournisseurs du noyau avec `@nestjs/testing`, la base et Socket.IO s
 ```
 app/        la coque : App (état partagé de la coque), Header, LeftDrawer, Stage, hooks, store (zustand), net
             (Socket.IO : état complet puis événements numérotés), settings/ (onglets), pages/ (hors ligne, fatale,
-            avis), styles.ts (LA liste ordonnée des feuilles de style)
+            avis), styles.ts (LA liste ordonnée des feuilles de style), kit/ (la page ?kit : une section par fichier,
+            dans le dossier de sa couche — tokens/ primitives/ composites/ game/ cards/ —, trouvée sans liste)
 design/     la bibliothèque de composants, en couches (chacune n'importe que celles au-dessus d'elle) :
   tokens/     tokens.css (les jetons : couleurs, espacements, rayons, textes, profondeurs --z-*, teintes, durées), base.css
   primitives/ un élément sans logique d'application : Button, IconButton, Pressable, TextInput, Select, Checkbox,
@@ -187,7 +188,7 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               Drawer, Popover / Menu, Floating (fenêtre près de son bouton : emoji, GIF), HoverTip (l'infobulle des
               noms), Card, Timer, RichText, Who
   game/       les pièces partagées par les activités (à venir)
-  cls.ts (cls, cssVars), hooks.ts : sous toutes les couches ; index.ts : tout, réexporté ; kit/ (la page ?kit)
+  cls.ts (cls, cssVars), hooks.ts : sous toutes les couches ; index.ts : tout, réexporté
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
             chat/ (messages/ composer/ gifs/ emoji/)  poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
             rooms/  account/  palmares/  credit/  vote/  activity-picker/  web/
@@ -202,7 +203,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 - **Jamais de HTML texte** : ni `innerHTML`, ni `insertAdjacentHTML`, ni `dangerouslySetInnerHTML`. React échappe le
   texte des joueurs ; un message passe par `<RichText>` (liens, emoji, codes `:rire:`, emoji du salon).
 - **Les pièces de `design/`** plutôt qu'une classe `btn`, `field`, `modal`… refaite à la main. Un nouveau composant
-  générique va dans `design/`, dans sa couche (avec sa démonstration dans `kit/`) ; une variante propre à un jeu reste
+  générique va dans `design/`, dans sa couche (avec sa démonstration dans `app/kit/` et ses tests) ; une variante propre à un jeu reste
   dans sa fonctionnalité. Une couche de `design/` n'importe que les couches au-dessus d'elle, et `design/` ne lit ni
   le store ni le réseau (ses valeurs lui viennent par ses props ; de `@slopesque/shared`, des types seulement).
 - **Couleurs** : un jeton de `tokens.css`, ou une propriété nommée en tête de la feuille de la fonctionnalité
@@ -224,6 +225,16 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   dans tous les paquets (et dans `tools/`, par `pnpm lint:tools`) par `tools/check-size.mjs`.
 - **Hooks** : les règles des hooks et des dépendances complètes (ESLint `react-hooks`) ; une valeur qu'un effet lit
   sans devoir le relancer passe par `useEffectEvent`.
+- **La page `?kit`** (`app/kit/`) : chaque fichier `.tsx` d'un dossier de couche (`tokens/`, `primitives/`,
+  `composites/`, `game/`, `cards/` pour la table de cartes) est une section : il exporte `title`, sa démonstration en
+  `default` (variantes, tailles, états) et, s'il le faut, `order` (son rang dans la couche, 50 par défaut). Aucune
+  liste à tenir : `sections.ts` les trouve (`import.meta.glob`). Données statiques seulement (rien du store ni du
+  réseau). Vue dans `pnpm dev` (`?kit`, `?kit=light`, `?kit=dark`) et dans sa propre construction
+  (`vite build --mode kit`), jamais dans celle de l'extension ; `pnpm --filter @slopesque/e2e kit` en prend une capture
+  par section, en clair et en sombre (`tests/e2e/shots/kit/`).
+- **Tests de comportement** : un test qui clique, tape ou attend (Testing Library, `user-event`) commence par
+  `// @vitest-environment happy-dom` ; les autres restent sans DOM (`renderToStaticMarkup`). Sans globales de Vitest,
+  chaque fichier appelle `afterEach(cleanup)`. Ces dépendances sont de développement : rien dans l'extension.
 - **Logique pure à part** : calculs, géométrie, tris et libellés dans `model.ts` (testés par Vitest) ; les
   composants affichent. Un rayon du Demi-disque est une valeur 0 → 100 ; seul le composant du disque parle en
   coordonnées SVG.
@@ -251,6 +262,10 @@ de `queue.ts`) ; puis une ligne dans `CardsStage.tsx` (la table, les règles) et
 pnpm check                                   # types, lint (ESLint, contrôles de source, tailles), tests
 pnpm build && pnpm --filter @slopesque/e2e e2e   # bout en bout ; E2E_PORT=… pour un autre port, E2E_DOM=<dir> pour
                                              # garder le DOM de chaque capture (comparer avant / après)
+pnpm --filter @slopesque/e2e kit             # une capture par section de la page ?kit (clair, sombre)
+pnpm --filter @slopesque/e2e visual …        # preuve visuelle (tests/e2e/README.md)
 ```
 
-Les captures de `tests/e2e/shots/` se comparent à la référence locale `tests/e2e/.baseline/` (non versionnée).
+Les captures de `tests/e2e/shots/` se comparent à la référence locale `tests/e2e/.baseline/` (non versionnée) ; la
+preuve qu'un changement ne bouge aucun pixel (mêmes DOM rendus avec l'ancienne et la nouvelle CSS, ou nouvelle passe
+comparée à la référence hors du bruit) : `tests/e2e/README.md`.

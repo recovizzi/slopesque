@@ -1,0 +1,135 @@
+# Tests de bout en bout et preuves visuelles
+
+Deux joueurs (deux navigateurs avec la vraie extension) contre le vrai serveur (`apps/server/dist`) et les services de
+développement (`pnpm services:up`). Tout se lance depuis la racine ou depuis ce dossier ; un chemin donné à
+`pnpm --filter @slopesque/e2e …` se lit depuis `tests/e2e/` (un chemin absolu évite le doute).
+
+| Commande | Ce qu'elle fait |
+|---|---|
+| `pnpm build && pnpm --filter @slopesque/e2e e2e` | les cinq suites (`run.mjs`, `polls.mjs`, `cards.mjs`, `holdem.mjs`, `coinche.mjs`) ; captures dans `shots/` |
+| `pnpm --filter @slopesque/e2e kit` | une capture par section de la page `?kit`, en clair et en sombre : `shots/kit/<section>-<light\|dark>.png` (aucun serveur) |
+| `node compare-shots.mjs <avant> <après>` | deux dossiers de captures comparés au pixel ; `--ignore <bruit>` |
+| `pnpm --filter @slopesque/e2e visual …` | la preuve visuelle d'un changement (plus bas) |
+
+Variables d'environnement des suites : `E2E_PORT` (un autre port pour le serveur construit, pour lancer deux suites à
+la fois depuis deux worktrees), `E2E_DOM=<dossier>` (chaque capture garde aussi le DOM du panneau, sa taille et son
+thème : `<écran>.json`), `E2E_STACK=1` (contre la pile de production locale), `ROBOT_DELAY_MS`.
+
+`run.mjs` vide `shots/` en commençant, captures du kit comprises : lancer `kit` après les suites, pas pendant.
+
+## Captures du kit
+
+`kit.mjs` construit l'application web dans son mode kit (`vite build --mode kit`, dans `.cache/kit/`), la sert à un
+navigateur sans tête et prend chaque `[data-kit]` de `?kit=light` et `?kit=dark`. `--no-build` reprend la dernière
+construction ; `--width <px>` change la largeur (820 par défaut). Pour comparer avant / après un composant : copier
+`shots/kit/` de côté, refaire les captures, puis `node compare-shots.mjs <copie> shots/kit`. Le kit n'a ni clé de
+salon ni donne au hasard : deux passes du même code donnent les mêmes pixels, sans masque de bruit.
+
+## Preuve visuelle d'un changement (`visual/`)
+
+Deux passes du même code ne donnent pas les mêmes captures : clé de salon tirée au hasard, robots, donnes, heure,
+animations prises à un instant différent. Comparer les captures brutes ne prouve donc pas qu'un changement n'a bougé
+aucun pixel. Ce qui le prouve : rendre **les mêmes DOM enregistrés** avec l'ancienne et la nouvelle CSS (le même
+balisage, scripts retirés, animations figées, rien de chargé) et comparer les deux images ; et, quand le balisage
+change aussi, comparer la nouvelle passe à la référence **hors du bruit** mesuré entre deux passes de référence.
+
+`node visual/visual.mjs <commande>` (ou `pnpm --filter @slopesque/e2e visual <commande>`) :
+
+| Commande | Rôle |
+|---|---|
+| `record <passe> [--suites run,polls,cards,holdem,coinche]` | lance les suites (après `pnpm build`) avec `E2E_DOM` et range la passe : `<passe>/shots/*.png`, `<passe>/dom/*.json`, `<passe>/style.css` (la CSS de l'extension construite), `<passe>/ref.txt` (le commit, les fichiers modifiés), `<passe>/log.txt` |
+| `css <avant> <après> --dom <dossier>` | rend chaque DOM du dossier (ou d'une passe) avec les deux CSS et compare ; `<avant>` / `<après>` : une réf git (construite une fois dans un worktree temporaire, CSS gardée dans `.cache/visual/css/`) ou un dossier construit (`apps/web/dist`, `apps/extension/dist/extension/app`, une passe) |
+| `runs <référence> [<référence>…] --new <passe>` | compare la nouvelle passe à la première référence : ses captures, puis ses propres DOM rendus avec sa propre CSS contre ceux de la référence rendus avec la leur ; le bruit est l'union des écarts entre la première référence et les autres (`--grow <px>` autour de chaque pixel bruité, 12 par défaut) |
+
+Options : `--out <dossier>` (par défaut `.cache/visual/<commande>/`, non versionné). Sortie : la liste des écrans qui
+diffèrent avec leur nombre de pixels, et une image de chaque différence (les pixels changés en rouge sur l'écran
+estompé) dans `<out>/diff/` (`css`) ou `<out>/shots/diff/` et `<out>/dom/diff/` (`runs`). Code de sortie 1 si un écran
+diffère.
+
+### La procédure d'une tâche (vagues 1 à 3)
+
+1. **La référence, une fois avant la vague**, depuis un worktree de `main` construit (`pnpm build`), trois passes ou
+   plus (deux passes partagent souvent une partie de leur hasard : un caractère de la clé, une carte ; chaque passe de
+   plus élargit le masque) :
+
+   ```sh
+   cd tests/e2e
+   E2E_PORT=<port> node visual/visual.mjs record .baseline/main-1
+   E2E_PORT=<port> node visual/visual.mjs record .baseline/main-2
+   E2E_PORT=<port> node visual/visual.mjs record .baseline/main-3
+   ```
+
+   `.baseline/` n'est pas versionné ; les agents de la vague lisent ces passes par leur chemin absolu. Une suite qui
+   échoue (`log.txt`) se relance avant de s'en servir.
+
+2. **Sur la branche de la tâche**, après `pnpm build` : `E2E_PORT=<port> node visual/visual.mjs record .cache/visual/ma-tache`.
+
+3. **Si seule la CSS a changé** (aucun composant n'a changé de balisage), la preuve est exacte, sans bruit :
+
+   ```sh
+   node visual/visual.mjs css main HEAD --dom <worktree de main>/tests/e2e/.baseline/main-1
+   ```
+
+   Le résultat attendu est « N identical, 0 different ». Une tâche qui ne commite pas encore se compare à sa
+   construction : `css main ../../apps/web/dist --dom …` (après `pnpm build`).
+
+4. **Si le balisage a changé** (un composant migré) :
+
+   ```sh
+   node visual/visual.mjs runs <…>/.baseline/main-1 <…>/.baseline/main-2 <…>/.baseline/main-3 --new .cache/visual/ma-tache
+   ```
+
+   puis, pour la part de CSS du changement, la preuve exacte sur les DOM de la nouvelle passe :
+   `css main HEAD --dom .cache/visual/ma-tache`.
+
+   Les écrans listés diffèrent hors du bruit : ouvrir leur image de différence (`<out>/dom/diff/<écran>.png` est la plus
+   lisible, sans animation) et les deux captures. Un écart voulu (deux éléments alignés, une valeur arrondie au jeton
+   voisin) est signalé avec ses captures avant / après ; tout autre écart est un défaut. Un écart qui tombe dans le
+   bruit (le texte de la clé du salon, un compte à rebours) n'est pas vu : le dire si la tâche touche ces endroits.
+   Les tables de cartes (donnes, robots et jetons au hasard) dépassent presque toujours le bruit : leurs écrans
+   (13, 14, 20 à 22, 30 à 43) se regardent à l'œil, côte à côte, et la part de CSS se prouve par `css`.
+
+5. **Le kit** : `pnpm --filter @slopesque/e2e kit` sur `main` puis sur la branche, `compare-shots.mjs` entre les
+   deux dossiers `shots/kit/` ; une nouvelle section apparaît comme « only in ».
+
+### Exemple
+
+```text
+$ node visual/visual.mjs css main feat/ui-kit --dom …/wave0/t91-dom
+building the web app at 0f696bb22b (a temporary worktree)…
+building the web app at ffe4700d0c (a temporary worktree)…
+before: main (0f696bb22b)
+after : feat/ui-kit (ffe4700d0c)
+51 screens rendered with the CSS before
+51 screens rendered with the CSS after
+
+51 identical, 0 different
+
+✓ identical
+```
+
+La même commande avec une CSS qui décale de 7 px l'intérieur des places d'une table de cartes :
+
+```text
+✗ 13-cards.png: 1421 pixel(s) differ (0.294 %)
+✗ 33-holdem-pot.png: 3435 pixel(s) differ (0.710 %)
+1 identical, 2 different (differences: …/out/diff)
+```
+
+`runs` : deux passes de la vague 0 (9.1, 9.2) en référence, contre une passe de cette branche (le code de
+l'application identique) — avec deux références seulement, le hasard dépasse le masque :
+
+```text
+$ node visual/visual.mjs runs …/t91 …/t92 --new …/branch-1
+== shots: t91 → branch-1
+…
+✗ 01-welcome.png: 47 pixel(s) differ (0.005 %), and 1763 in the noise
+✗ 31-holdem-my-turn.png: 79307 pixel(s) differ (8.152 %), and 30929 in the noise
+19 identical (outside the noise), 32 different (differences: …/shots/diff)
+== dom: t91 → branch-1
+…
+26 identical (outside the noise), 25 different (differences: …/dom/diff)
+```
+
+Les petits écarts hors des tables (47 pixels sur l'accueil : un texte tiré au hasard) disparaissent avec plus de passes de
+référence ; ceux des tables de cartes restent (donnes différentes) : c'est la limite de `runs`, d'où l'étape 3.
