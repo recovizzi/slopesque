@@ -58,6 +58,12 @@
   flex-direction: column;
   gap: var(--space-2);
 }
+/* a key, a code in a window's text or list: small, in monospace, muted */
+.modal code,
+.modal-list code {
+  font: var(--text-xs) var(--font-mono);
+  color: var(--muted);
+}
 .modal input.mono {
   font: var(--text-base) var(--font-mono);
   letter-spacing: 0.03em;

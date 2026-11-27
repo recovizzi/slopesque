@@ -53,6 +53,14 @@ describe('markup', () => {
     expect(m).toContain('class="choice tile with-media"');
     expect(m).toContain('aria-pressed="true"');
     expect(m).toContain('<span class="choice-media"><i></i></span>');
+    const c = html(
+      <Choice title="A" layout="tile" current className="act-tile" onClick={() => undefined}>
+        <i>en cours</i>
+      </Choice>,
+    );
+    expect(c).toBe(
+      '<button class="choice tile act-tile" type="button" aria-current="true"><b>A</b><i>en cours</i></button>',
+    );
   });
 });
 
@@ -83,6 +91,15 @@ describe('List and ListRow', () => {
     );
     expect(screen.getByRole('button').getAttribute('aria-pressed')).toBe('true');
   });
+  test('bare: rows apart without a frame', () => {
+    expect(
+      html(
+        <List as="ol" bare className="ranking">
+          <ListRow title="Léa" />
+        </List>,
+      ),
+    ).toContain('<ol class="list bare ranking">');
+  });
 });
 
 describe('Thumb', () => {
@@ -95,6 +112,16 @@ describe('Thumb', () => {
     expect(onRemove).toHaveBeenCalledOnce();
     rerender(<Thumb src="a.png" onRemove={onRemove} removeLabel="Retirer la photo" />);
     expect(screen.getByRole('button', { name: 'Retirer la photo' }).title).toBe('Retirer la photo');
+  });
+  test('children instead of the image: the profile photo', () => {
+    const { container } = render(
+      <Thumb onRemove={() => undefined} className="photo-wrap">
+        <b>L</b>
+      </Thumb>,
+    );
+    expect(container.querySelector('.thumb.photo-wrap > b')).not.toBeNull();
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByRole('button', { name: "Retirer l'image" })).toBeTruthy();
   });
 });
 

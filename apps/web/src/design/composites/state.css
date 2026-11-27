@@ -1,4 +1,5 @@
-/* EmptyState (.empty-state) and LoadingState (.loading-state): what a list shows with nothing in it, or on its way. */
+/* EmptyState (.empty-state) and LoadingState (.loading-state): what a list shows with nothing in it, or on its way; in
+   a PageCard, the card's own padding is enough. */
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -13,4 +14,7 @@
 }
 .loading-state {
   padding: var(--space-8);
+}
+.room-card > .loading-state {
+  padding: 0;
 }

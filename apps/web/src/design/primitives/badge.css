@@ -1,9 +1,11 @@
-/* Badge: a small label (.tag), and its tones. */
+/* Badge: a small label (.tag), and its tones. Custom properties, set on a feature's own class: --badge-bg, --badge-fg
+   (tone custom), --badge-pad, --badge-text (the padding and the text size of the default size, sm; xs and md set their
+   own), --badge-radius (the pill's). */
 .tag {
   flex: none;
-  padding: 1px 7px;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
+  padding: var(--badge-pad, 1px 7px);
+  border-radius: var(--badge-radius, var(--radius-pill));
+  font-size: var(--badge-text, var(--text-xs));
   font-weight: 700;
   background: var(--accent);
   color: var(--accent-text);

@@ -50,7 +50,7 @@ describe('StageLayout and StageHead', () => {
       </StageHead>,
     );
     expect(bar).toBe(
-      '<header class="stage-head bar"><b class="stage-head-title">Low Tide</b><em></em><span class="spacer"></span>' +
+      '<header class="stage-head stage-bar"><b class="stage-head-title">Low Tide</b><em></em><span class="spacer"></span>' +
         '<div class="stage-head-tools"><u></u></div></header>',
     );
   });

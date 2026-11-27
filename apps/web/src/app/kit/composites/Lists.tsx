@@ -1,6 +1,7 @@
-// ?kit: List and ListRow (plain, divided, selectable, current, disabled), and Choice's media, tile and selected.
+// ?kit: List and ListRow (plain, divided, bare, selectable, current, disabled), and Choice's media, tile, selected,
+// current (with a Badge in its corner).
 import { useState } from 'react';
-import { Avatar, Choice, List, ListRow } from '../../../design';
+import { Avatar, Badge, Choice, List, ListRow } from '../../../design';
 
 export const title = 'List, ListRow, Choice (tuile)';
 export const order = 81;
@@ -14,6 +15,10 @@ export default function Lists() {
       <List>
         <ListRow media={<Avatar name="Léa" hue={222} />} title="Léa" help="hôte" aside="12 pts" />
         <ListRow media={<Avatar name="Tom" hue={12} />} title="Tom" current aside="8 pts" />
+      </List>
+      <List bare>
+        <ListRow media={<Avatar name="Zoé" hue={140} />} title="Zoé, une ligne sans cadre" aside="5 pts" />
+        <ListRow media={<Avatar name="Max" hue={280} />} title="Max" aside="2 pts" />
       </List>
       <List divided>
         {['a', 'b', 'c'].map(k => (
@@ -37,6 +42,16 @@ export default function Lists() {
             onClick={() => setPick(k)}
           />
         ))}
+        <Choice
+          layout="tile"
+          title="Demi-disque"
+          help="current"
+          media={<Avatar name="Demi-disque" hue={270} size="lg" />}
+          current
+          onClick={none}
+        >
+          <Badge className="kit-corner">en cours</Badge>
+        </Choice>
       </div>
     </div>
   );

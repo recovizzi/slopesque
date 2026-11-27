@@ -68,9 +68,9 @@
   gap: var(--space-3);
 }
 
-/* one line: the card table's band (.compact, framed) and an integration's bar (.bar, bare) */
+/* one line: the card table's band (.compact, framed), an integration's bar (.stage-bar, bare; not .bar: the shell's) */
 .stage-head.compact,
-.stage-head.bar {
+.stage-head.stage-bar {
   flex-direction: row;
 }
 .stage-head.compact {
@@ -80,7 +80,7 @@
   border-radius: var(--radius-lg);
   background: var(--surface);
 }
-.stage-head.bar {
+.stage-head.stage-bar {
   gap: var(--space-4);
   min-height: 28px;
   font-size: var(--text-md);
@@ -102,7 +102,7 @@
 .stage-head.compact .stage-head-sub {
   font-size: var(--text-sm);
 }
-.stage-head.bar .stage-head-sub {
+.stage-head.stage-bar .stage-head-sub {
   font-size: var(--text-xs);
 }
 .stage-head.compact .stage-head-sub b {
@@ -113,6 +113,6 @@
   font-variant-numeric: tabular-nums;
 }
 .stage-head.compact .stage-head-tools,
-.stage-head.bar .stage-head-tools {
+.stage-head.stage-bar .stage-head-tools {
   display: contents;
 }
