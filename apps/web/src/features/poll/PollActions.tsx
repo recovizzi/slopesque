@@ -3,7 +3,7 @@
 import { hueColor } from '@slopesque/engines';
 import type { MemberView, PollView } from '@slopesque/shared';
 import { request } from '../../app/net';
-import { Button, Chip, Who } from '../../design';
+import { Button, Chip, Note, Who } from '../../design';
 import { fmtDuration } from './model';
 
 export type Role = 'host' | 'candidate' | 'spectator';
@@ -43,11 +43,14 @@ export function PollActions({ pv, role, host, players, canPublish, canValidate, 
         <Button size="big" disabled={!canPublish} onClick={on.onPublish}>
           Publier le sondage
         </Button>
-        <p className="hint">{`Ouvert ${fmtDuration(pv.seconds)}, ou jusqu'à ce que tous les candidats aient répondu.`}</p>
+        <Note
+          align="center"
+          size="inherit"
+        >{`Ouvert ${fmtDuration(pv.seconds)}, ou jusqu'à ce que tous les candidats aient répondu.`}</Note>
       </div>
     ) : (
       <div className="actions">
-        <p className="hint">
+        <Note align="center" size="inherit">
           {host ? (
             <>
               <Who name={host.name} hue={host.hue} /> prépare un sondage…
@@ -55,7 +58,7 @@ export function PollActions({ pv, role, host, players, canPublish, canValidate, 
           ) : (
             "En attente de l'hôte…"
           )}
-        </p>
+        </Note>
         {role === 'spectator' && join}
       </div>
     );
@@ -64,7 +67,9 @@ export function PollActions({ pv, role, host, players, canPublish, canValidate, 
     return role === 'spectator' ? (
       <div className="actions">
         {join}
-        <p className="hint">Rejoins pour répondre : il est encore temps.</p>
+        <Note align="center" size="inherit">
+          Rejoins pour répondre : il est encore temps.
+        </Note>
         {chips}
       </div>
     ) : (
@@ -81,13 +86,13 @@ export function PollActions({ pv, role, host, players, canPublish, canValidate, 
             </Button>
           )}
         </div>
-        <p className="hint">
+        <Note align="center" size="inherit">
           {pv.mine !== null
             ? `Réponse envoyée.${role === 'host' ? '' : ' En attente des autres…'}`
             : role === 'host'
               ? 'Tu peux répondre aussi : ta réponse départage une égalité pour la première place.'
               : 'Choisis ta réponse, puis valide.'}
-        </p>
+        </Note>
         {chips}
       </div>
     );
@@ -99,7 +104,7 @@ export function PollActions({ pv, role, host, players, canPublish, canValidate, 
           Nouveau sondage
         </Button>
       ) : (
-        <p className="hint">{`${host?.name ?? "L'hôte"} prépare le prochain sondage…`}</p>
+        <Note align="center" size="inherit">{`${host?.name ?? "L'hôte"} prépare le prochain sondage…`}</Note>
       )}
     </div>
   );

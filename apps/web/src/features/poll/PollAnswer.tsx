@@ -2,7 +2,7 @@
 // their pictures), a field for a free answer, or the gradient to place a point on. Editable until validated (`can`);
 // then my answer, as sent.
 import type { PollAnswer as Answer, PollView } from '@slopesque/shared';
-import { cls, Pressable, TextInput } from '../../design';
+import { cls, Note, Pressable, TextInput } from '../../design';
 import { ChoiceLabel, ChoicePic, type CustomEmoji } from './ChoiceParts';
 import { Gradient, type Dot } from './Gradient';
 import { picOf, type Point } from './model';
@@ -77,7 +77,9 @@ export function PollAnswer({ poll, mine, pick, free, can, color, custom, onPick,
     return mine !== undefined ? (
       <p className="poll-mine">{`Ta réponse : « ${mine as string} »`}</p>
     ) : (
-      <p className="hint">Chacun écrit sa réponse.</p>
+      <Note align="center" size="inherit">
+        Chacun écrit sa réponse.
+      </Note>
     );
   }
   const dots: Dot[] = sel != null ? [{ at: sel as Point, color, kind: mine !== undefined ? 'mine' : 'pending' }] : [];

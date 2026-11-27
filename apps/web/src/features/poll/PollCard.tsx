@@ -1,14 +1,14 @@
 // A poll continued in the chat (openspec: poll-activity, Sondage continué dans le chat): the activity changed while
-// it was open, it goes on in a message — its question, its time left, who answered; answered there (a choice, a text,
-// a point of the gradient, with the Sondage's own views); closed, its results in the same message.
+// it was open, it goes on in a message, in a Panel — its question, its time left (Countdown), who answered; answered
+// there (a choice, a text, a point of the gradient, with the Sondage's own views); closed, its results in the same
+// message.
 import { useState } from 'react';
 import { hueColor, Poll } from '@slopesque/engines';
 import type { ChatPollView, MemberView, PollAnswer as Answer } from '@slopesque/shared';
-import { useServerNow } from '../../app/hooks';
+import { useClockSkew } from '../../app/hooks';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Button, Icon, Note } from '../../design';
-import { formatDuration } from '../../lib/time';
+import { Button, cls, Countdown, Icon, Note, Panel, Stack } from '../../design';
 import { answers } from './model';
 import { PollAnswer } from './PollAnswer';
 import { PollResults } from './PollResults';
@@ -24,7 +24,8 @@ export function PollCard({
   members: Map<string, MemberView>;
   me: string;
 }) {
-  const room = useStore(s => s.room)!;
+  const room = useStore(s => s.room)!,
+    skew = useClockSkew();
   const [pick, setPick] = useState<Answer | null>(null),
     [free, setFree] = useState(''),
     [note, setNote] = useState('');
@@ -74,51 +75,48 @@ export function PollCard({
 
   const by = host ? `, de ${host.id === me ? 'toi' : host.name}` : '';
   return (
-    <li className={`msg vote chat-poll ${cp.closed ? 'is-over' : 'is-open'}`} data-msg={id}>
-      <div className="vote-card">
-        <div className="vote-head">
-          <Icon name="vote" />
-          <span className="vote-q">
+    <li className={cls('msg chat-poll', cp.closed ? 'is-over' : 'is-open')} data-msg={id}>
+      <Panel className="chat-poll-panel">
+        <Stack dir="row" gap={3} align="start" className="chat-poll-head">
+          <Icon name="vote" size={16} />
+          <span className="chat-poll-q">
             <b>{`Sondage ${cp.round}`}</b>
             {` · ${cp.poll.question}`}
             <small>{` — ${Poll.POLL_KINDS[cp.poll.kind].name}${by}`}</small>
           </span>
-          {!cp.closed && <TimeLeft deadline={cp.deadline} />}
-        </div>
+          {!cp.closed && (
+            <Countdown deadline={cp.deadline} skew={skew} className="chat-poll-left" title="Temps restant" />
+          )}
+        </Stack>
         <div className="chat-poll-body">
           <div className="poll-box">{body}</div>
         </div>
-        <p className="vote-count">
+        <p className="chat-poll-count">
           {cp.closed
             ? `Terminé · ${answers(n)}${cp.secret ? ' · résultats secrets' : ''}`
             : `${answers(n)} · continue dans le chat depuis un changement d'activité`}
         </p>
         {!cp.closed && (
-          <div className="vote-actions">
+          <Stack dir="row" gap={3} wrap className="chat-poll-actions">
             {!answered && (
-              <Button disabled={answer === null || answer === ''} onClick={() => void send()}>
+              <Button
+                size="sm"
+                className="chat-poll-action"
+                disabled={answer === null || answer === ''}
+                onClick={() => void send()}
+              >
                 Valider ma réponse
               </Button>
             )}
             {(me === cp.host || me === room.hostId) && (
-              <Button variant="ghost" onClick={() => void end()}>
+              <Button variant="ghost" size="sm" className="chat-poll-action" onClick={() => void end()}>
                 Terminer le sondage
               </Button>
             )}
-          </div>
+          </Stack>
         )}
         {note && <Note>{note}</Note>}
-      </div>
+      </Panel>
     </li>
-  );
-}
-
-/** The poll's time left, refreshed every second (only this line is drawn again). */
-function TimeLeft({ deadline }: { deadline: number }) {
-  const now = useServerNow(1000);
-  return (
-    <span className="vote-left" title="Temps restant">
-      {formatDuration(deadline - now, 'short')}
-    </span>
   );
 }

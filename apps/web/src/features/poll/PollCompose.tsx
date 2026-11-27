@@ -1,6 +1,6 @@
 // The host writes the poll in the game area (openspec: poll-activity): the question, the kind of answer, then the
 // choices (each with an optional picture) or the propositions of the gradient, whose shape is previewed.
-import { Fragment, useState, type Dispatch, type SetStateAction } from 'react';
+import { Fragment, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Poll } from '@slopesque/engines';
 import { useStore } from '../../app/store';
 import { Button, Field, FileInput, Note, Segmented, TextInput } from '../../design';
@@ -25,7 +25,8 @@ export function PollCompose({ draft, onDraft, note, onNote }: PollComposeProps) 
   const stickers = useStore(s => s.room!.stickers);
   const [menu, setMenu] = useState<number | null>(null), // the choice whose "+" menu is open
     [stickersFor, setStickersFor] = useState<number | null>(null); // the choice whose room stickers are shown
-  const media = useChoiceMedia(onDraft, onNote);
+  const file = useRef<HTMLInputElement>(null), // the hidden file field (+ → Image)
+    media = useChoiceMedia(file, onDraft, onNote);
   const { gif, emoji } = media,
     n = draft.choices.length,
     withPics = draft.kind === 'choices';
@@ -58,6 +59,8 @@ export function PollCompose({ draft, onDraft, note, onNote }: PollComposeProps) 
       </Field>
       <Field as="div" label="Type de réponse" help={Poll.POLL_KINDS[draft.kind].help}>
         <Segmented
+          size="lg"
+          fill
           label="Type de réponse"
           options={KINDS}
           value={draft.kind}
@@ -131,7 +134,7 @@ export function PollCompose({ draft, onDraft, note, onNote }: PollComposeProps) 
           <Note>{n === 2 ? 'Curseur entre les deux propositions.' : `Forme à ${n} coins (2D).`}</Note>
         </div>
       )}
-      <FileInput ref={media.file} accept="image/*" onFiles={([f]) => void media.onFile(f)} />
+      <FileInput ref={file} accept="image/*" onFiles={([f]) => void media.onFile(f)} />
       {gif && (
         <GifPicker
           key={gif.key}

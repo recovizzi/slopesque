@@ -18,12 +18,10 @@ export const RESTYLE = {
   'features/chat/stage.css': 1,
   'features/credit/credit.css': 7,
   'features/disk/disk.css': 1,
-  'features/poll/answer.css': 1,
-  'features/poll/poll.css': 2,
   'features/rooms/rooms.css': 5,
   'features/vote/vote.css': 5,
   'features/web/web.css': 1,
-  'features/wheel/wheel.css': 2,
+  'features/wheel/wheel.css': 1,
 };
 
 /** Classes a feature's component sets but only another feature's stylesheet styles, per component. */
@@ -33,8 +31,6 @@ export const CROSS_FEATURE = {
   'features/chat/messages/MessageList.tsx': 1,
   'features/palmares/Palmares.tsx': 1,
   'features/poll/ChoiceRow.tsx': 2,
-  'features/poll/PollCard.tsx': 6,
-  'features/wheel/WheelLegend.tsx': 1,
 };
 
 /** Gap, padding, margin, radius, text size, z-index or shadow written by hand (no exact token), per stylesheet. */
@@ -71,8 +67,7 @@ export const LAYOUT_VALUES = {
   'features/credit/credit.css': 5,
   'features/disk/disk.css': 1,
   'features/palmares/palmares.css': 1,
-  'features/poll/answer.css': 6,
-  'features/poll/poll.css': 2,
+  'features/poll/answer.css': 5,
   'features/rooms/rooms.css': 3,
   'features/vote/vote.css': 2,
   'features/wheel/wheel.css': 7,
@@ -125,17 +120,11 @@ export const STYLE_CASTS = {
   'features/disk/DiskBoard.tsx': 1,
   'features/disk/Ranking.tsx': 1,
   'features/palmares/Palmares.tsx': 1,
-  'features/poll/Gradient.tsx': 1,
-  'features/poll/PollResults.tsx': 1,
   'features/vote/Vote.tsx': 1,
-  'features/wheel/Wheel.tsx': 1,
-  'features/wheel/WheelEditor.tsx': 1,
-  'features/wheel/WheelLegend.tsx': 1,
 };
 
 /** Rules whose whole block (4 declarations or more) repeats a rule of another stylesheet, per stylesheet. */
 export const DUPLICATE_BLOCKS = {
-  'app/shell.css': 1,
   'app/stage.css': 1,
   'design/primitives/avatar.css': 1,
   'features/account/account.css': 1,
@@ -149,9 +138,8 @@ export const DUPLICATE_BLOCKS = {
   'features/chat/media.css': 2,
   'features/disk/disk.css': 1,
   'features/poll/answer.css': 3,
-  'features/poll/poll.css': 2,
+  'features/poll/poll.css': 1,
   'features/rooms/rooms.css': 1,
   'features/vote/vote.css': 1,
-  'features/wheel/wheel.css': 1,
   'fx/fx.css': 1,
 };
