@@ -22,6 +22,11 @@
   font-size: var(--text-sm);
   font-style: italic;
 }
+/* « Messages plus anciens », and the buttons that name an emoji: a little lower */
+.chat-more,
+.emoji-name-actions {
+  margin-top: var(--space-2);
+}
 .chat-form {
   display: flex;
   flex-direction: row;

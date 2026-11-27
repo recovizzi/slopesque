@@ -48,6 +48,27 @@ describe('components keep the classes of the app', () => {
         </LinkButton>,
       ),
     ).toBe('<a class="btn big" target="_blank" rel="noopener noreferrer" href="https://x.test">y</a>');
+    // xs, a toggle (aria-pressed), waiting (disabled, aria-busy, its waiting text)
+    expect(
+      html(
+        <Button variant="ghost" size="xs" pressed data-v="10">
+          Pot
+        </Button>,
+      ),
+    ).toBe('<button class="btn ghost xs" type="button" aria-pressed="true" data-v="10">Pot</button>');
+    expect(html(<Button pressed={false}>Min</Button>)).toBe(
+      '<button class="btn" type="button" aria-pressed="false">Min</button>',
+    );
+    expect(html(<Button busy>Vérifier</Button>)).toBe(
+      '<button class="btn" type="button" disabled="" aria-busy="true">Vérification…</button>',
+    );
+    expect(
+      html(
+        <Button busy busyText="Envoi…" disabled={false}>
+          Changer
+        </Button>,
+      ),
+    ).toBe('<button class="btn" type="button" disabled="" aria-busy="true">Envoi…</button>');
     expect(html(<IconButton icon="close" label="Fermer" size="sm" />)).toMatch(
       /^<button class="icon-btn sm" type="button" title="Fermer" aria-label="Fermer"><svg /,
     );
@@ -107,8 +128,27 @@ describe('components keep the classes of the app', () => {
         />,
       ),
     ).toBe(
-      '<span class="seg-group" role="group"><button type="button" class="seg on" aria-pressed="true">A</button><button type="button" class="seg" aria-pressed="false">B</button></span>',
+      '<span class="seg-group" role="group"><button type="button" class="seg on" aria-pressed="true" tabindex="0">A</button><button type="button" class="seg" aria-pressed="false" tabindex="-1">B</button></span>',
     );
+    expect(
+      html(
+        <Segmented
+          value="b"
+          size="xs"
+          wrap
+          onChange={() => undefined}
+          options={[
+            { value: 'a', label: '80', disabled: true, 'data-v': 'a' },
+            { value: 'b', label: '90', 'data-v': 'b' },
+          ]}
+        />,
+      ),
+    ).toBe(
+      '<span class="seg-group xs wrap" role="group"><button type="button" class="seg" aria-pressed="false" tabindex="-1" disabled="" data-v="a">80</button><button type="button" class="seg on" aria-pressed="true" tabindex="0" data-v="b">90</button></span>',
+    );
+    expect(
+      html(<Tabs variant="pills" value="a" onChange={() => undefined} tabs={[{ id: 'a', label: 'Tendances' }]} />),
+    ).toMatch(/^<div class="tabs pills"><div class="tab-list" role="tablist">/);
     expect(
       html(
         <Tabs
@@ -121,7 +161,7 @@ describe('components keep the classes of the app', () => {
         />,
       ),
     ).toBe(
-      '<div class="tabs"><div class="tab-list" role="tablist"><button type="button" role="tab" aria-selected="false" class="tab">Profil</button><button type="button" role="tab" aria-selected="true" class="tab on">Partie</button></div></div>',
+      '<div class="tabs"><div class="tab-list" role="tablist"><button type="button" role="tab" aria-selected="false" class="tab" tabindex="-1">Profil</button><button type="button" role="tab" aria-selected="true" class="tab on" tabindex="0">Partie</button></div></div>',
     );
     // what follows the tabs (a close button) is outside the tablist, which holds only tabs
     expect(

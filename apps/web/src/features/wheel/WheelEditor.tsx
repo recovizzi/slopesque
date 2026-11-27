@@ -59,7 +59,12 @@ export function WheelEditor({ items, onChange }: { items: WheelItem[]; onChange:
         ))}
       </ol>
       {items.length < Wheel.MAX_ITEMS && (
-        <Button variant="ghost" size="sm" onClick={() => onChange([...items, { label: '', weight: '' }])}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="wheel-add"
+          onClick={() => onChange([...items, { label: '', weight: '' }])}
+        >
           + Ajouter une proposition
         </Button>
       )}

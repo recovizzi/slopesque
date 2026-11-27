@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// Choosing among a few: Segmented and Tabs are controlled — a click asks for the value, the parent sets it, and the
-// chosen one says so (aria-pressed, aria-selected, `.on`).
+// Choosing among a few: Segmented and Tabs are controlled — a click or an arrow key asks for the value, the parent sets
+// it, and the chosen one says so (aria-pressed, aria-selected, `.on`) and alone is in the Tab order.
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -36,6 +36,29 @@ describe('Segmented', () => {
     const pressed = screen.getAllByRole('button').filter(b => b.getAttribute('aria-pressed') === 'true');
     expect(pressed.map(b => b.textContent)).toEqual(['Choix libre']);
     expect(pressed[0].classList.contains('on')).toBe(true);
+    expect(screen.getAllByRole('button').map(b => b.tabIndex)).toEqual([-1, 0, -1]);
+  });
+  test('the arrows choose the next option, skip a disabled one, go round; Home and End', async () => {
+    function Values() {
+      const [v, setV] = useState('90');
+      const options = ['80', '90', '100', '110'].map(x => ({ value: x, label: x, disabled: x === '100' }));
+      return <Segmented value={v} onChange={setV} label="Valeur" options={options} />;
+    }
+    render(<Values />);
+    const option = (name: string) => screen.getByRole('button', { name });
+    await userEvent.tab();
+    expect(document.activeElement).toBe(option('90'));
+    await userEvent.keyboard('{ArrowRight}');
+    expect(option('110').getAttribute('aria-pressed')).toBe('true'); // 100 is disabled
+    expect(document.activeElement).toBe(option('110'));
+    await userEvent.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(option('80')); // round the end
+    await userEvent.keyboard('{ArrowLeft}{ArrowUp}');
+    expect(document.activeElement).toBe(option('90'));
+    await userEvent.keyboard('{End}');
+    expect(option('110').getAttribute('aria-pressed')).toBe('true');
+    await userEvent.keyboard('{Home}');
+    expect(option('80').getAttribute('aria-pressed')).toBe('true');
   });
 });
 
@@ -66,6 +89,21 @@ describe('Tabs', () => {
     expect(onChange).toHaveBeenCalledWith('ranking');
     expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Classement');
     expect(screen.getByRole('tab', { name: 'Chat' }).classList.contains('on')).toBe(false);
+  });
+  test('Left and Right choose the next tab, round the ends; Up and Down do nothing', async () => {
+    const onChange = vi.fn();
+    render(<Left onChange={onChange} />);
+    await userEvent.tab();
+    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Chat' }));
+    await userEvent.keyboard('{ArrowDown}');
+    expect(onChange).not.toHaveBeenCalled();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(onChange).toHaveBeenLastCalledWith('ranking');
+    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Classement');
+    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Classement' }));
+    await userEvent.keyboard('{ArrowRight}');
+    expect(onChange).toHaveBeenLastCalledWith('chat');
+    expect(screen.getAllByRole('tab').map(t => t.tabIndex)).toEqual([0, -1]);
   });
   test('what follows the tabs is outside the tablist', () => {
     render(<Left />);

@@ -1,4 +1,20 @@
-/* Button (.btn: primary, ghost, danger, danger-fill; sm, big) and IconButton (.icon-btn). */
+/* Button (.btn: primary, ghost, danger, danger-fill; xs, sm, big; pressed at xs) and IconButton (.icon-btn).
+   Custom properties, set on a feature's own class on the button: --btn-bg (background), --btn-ink (text). No outer
+   margin at any size. */
+:root {
+  /* the xs size's own geometry: odd values without a token */
+  --btn-xs-padding: 3px 7px;
+  --btn-xs-text: 11.5px;
+}
+/* a feature's colours stay on the button they are set on (a ghost button inside it keeps its own) */
+@property --btn-bg {
+  syntax: '*';
+  inherits: false;
+}
+@property --btn-ink {
+  syntax: '*';
+  inherits: false;
+}
 .btn {
   display: inline-flex;
   align-items: center;
@@ -7,8 +23,8 @@
   padding: var(--space-4) var(--space-7);
   border: 0;
   border-radius: var(--radius-md);
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--btn-bg, var(--accent));
+  color: var(--btn-ink, var(--accent-text));
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
@@ -29,25 +45,32 @@
 .btn.sm {
   padding: 5px var(--space-5);
   font-size: var(--text-md);
-  align-self: flex-start;
-  margin-top: var(--space-2);
 }
 .btn.big {
   padding: 11px var(--space-11);
   font-size: var(--text-lg);
 }
+.btn.xs {
+  padding: var(--btn-xs-padding);
+  font-size: var(--btn-xs-text);
+}
 .btn.ghost {
-  background: var(--surface-2);
-  color: var(--text);
+  background: var(--btn-bg, var(--surface-2));
+  color: var(--btn-ink, var(--text));
 }
 .btn.danger {
-  background: none;
-  color: var(--danger);
+  background: var(--btn-bg, none);
+  color: var(--btn-ink, var(--danger));
   border: 1px solid currentColor;
 }
 .btn.danger-fill {
-  background: var(--danger);
+  background: var(--btn-bg, var(--danger));
+  color: var(--btn-ink, var(--on-color));
+}
+.btn.xs[aria-pressed='true'] {
+  background: var(--accent);
   color: var(--on-color);
+  border-color: var(--accent);
 }
 .danger-text {
   color: var(--danger) !important;

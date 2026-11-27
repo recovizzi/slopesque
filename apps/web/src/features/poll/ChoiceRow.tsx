@@ -190,7 +190,7 @@ export function ChoiceStickers({
           Aucun sticker dans ce salon pour l'instant : ajoutes-en depuis le chat (+ → Fichier → Sticker).
         </Note>
       )}
-      <Button variant="ghost" size="sm" onClick={onClose}>
+      <Button variant="ghost" size="sm" className="choice-stickers-close" onClick={onClose}>
         Fermer
       </Button>
     </li>

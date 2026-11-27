@@ -59,7 +59,7 @@ export function ServerField({ onSaved }: { onSaved?: () => void }) {
           inputMode="url"
           placeholder="http://localhost:23100"
         />
-        <Button type="submit" variant="ghost" size="sm" disabled={state === 'checking'}>
+        <Button type="submit" variant="ghost" size="sm" className="server-check" disabled={state === 'checking'}>
           {state === 'checking' ? 'Vérification…' : 'Vérifier'}
         </Button>
       </form>

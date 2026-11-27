@@ -133,9 +133,13 @@
   border-radius: var(--radius-lg);
   background: var(--surface-2);
 }
-.choice-stickers .btn.sm {
+.choice-stickers-close {
   align-self: flex-end;
-  margin: 0;
+}
+/* « + Ajouter un choix »: on the left, under the choices */
+.poll-add {
+  align-self: flex-start;
+  margin-top: var(--space-2);
 }
 .poll-inputs input {
   flex: 1;

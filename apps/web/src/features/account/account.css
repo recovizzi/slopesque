@@ -9,9 +9,10 @@
   background: var(--surface-2);
   max-width: 100%;
 }
-.code-box .btn.sm {
-  margin-top: 0;
-  align-self: center;
+/* « Tirer un code au hasard »: on the left, under the strength of the code */
+.code-draw {
+  align-self: flex-start;
+  margin-top: var(--space-2);
 }
 .code-text {
   flex: 1;

@@ -98,7 +98,7 @@ export function MessageList({ custom, onReply }: { custom: CustomEmoji[]; onRepl
             {scroll.loadingMore ? (
               'Chargement…'
             ) : (
-              <Button variant="ghost" size="sm" onClick={() => void scroll.more()}>
+              <Button variant="ghost" size="sm" className="chat-more" onClick={() => void scroll.more()}>
                 Messages plus anciens
               </Button>
             )}

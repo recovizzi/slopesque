@@ -72,13 +72,13 @@
   font-size: var(--text-md);
   border: 2px solid transparent;
 }
-.btn.vote-yes {
-  background: var(--ok);
-  color: var(--on-color);
+.vote-yes {
+  --btn-bg: var(--ok);
+  --btn-ink: var(--on-color);
 }
-.btn.vote-no {
-  background: var(--danger);
-  color: var(--on-color);
+.vote-no {
+  --btn-bg: var(--danger);
+  --btn-ink: var(--on-color);
 }
 .vote-actions .btn:not(.on) {
   opacity: 0.78;

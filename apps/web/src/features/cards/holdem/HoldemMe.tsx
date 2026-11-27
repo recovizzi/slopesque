@@ -167,7 +167,7 @@ function BetBar(props: { g: G; me: string; pending: number[]; setPending: (c: nu
   const preset = (label: string, to: number) => (
     <Button
       variant="ghost"
-      className="xs"
+      size="xs"
       data-action="holdem-pend"
       data-v={to - bet}
       aria-pressed={to - bet === more || undefined}
@@ -208,13 +208,7 @@ function BetBar(props: { g: G; me: string; pending: number[]; setPending: (c: nu
             {preset('Pot', z.pot)}
           </span>
         )}
-        <Button
-          variant="ghost"
-          className="xs"
-          data-action="holdem-clear"
-          disabled={!more}
-          onClick={() => setPending([])}
-        >
+        <Button variant="ghost" size="xs" data-action="holdem-clear" disabled={!more} onClick={() => setPending([])}>
           Effacer
         </Button>
         <Button className="hd-go" data-action="holdem-bet" disabled={!p.move} onClick={() => p.move && send(p.move)}>

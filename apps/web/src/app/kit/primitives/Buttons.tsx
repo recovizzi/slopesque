@@ -1,13 +1,20 @@
-// ?kit: Button (its variants in each size, with an icon, disabled) and LinkButton.
-import { Button, LinkButton } from '../../../design';
+// ?kit: Button (its variants in each size, with an icon, disabled), its states (pressed, busy), a feature's colours
+// (--btn-bg / --btn-ink) and LinkButton.
+import { useState } from 'react';
+import { Button, cssVars, LinkButton } from '../../../design';
+import { KitItem } from '../parts';
 
 export const title = 'Button';
 export const order = 10;
 
+const AMOUNTS = ['Min', '½ pot', 'Pot'] as const;
+
 export default function Buttons() {
+  const [amount, setAmount] = useState<string>('½ pot'),
+    [vote, setVote] = useState<'yes' | 'no' | ''>('yes');
   return (
     <>
-      {(['md', 'sm', 'big'] as const).map(size => (
+      {(['md', 'sm', 'xs', 'big'] as const).map(size => (
         <div key={size} className="kit-row">
           <Button size={size}>Valider</Button>
           <Button size={size} variant="ghost">
@@ -27,6 +34,43 @@ export default function Buttons() {
           </Button>
         </div>
       ))}
+      <div className="kit-row">
+        <KitItem label="xs pressed">
+          <span className="kit-row">
+            {AMOUNTS.map(a => (
+              <Button key={a} variant="ghost" size="xs" pressed={amount === a} onClick={() => setAmount(a)}>
+                {a}
+              </Button>
+            ))}
+          </span>
+        </KitItem>
+        <KitItem label="busy">
+          <Button busy>Vérifier</Button>
+        </KitItem>
+        <KitItem label="busy, busyText">
+          <Button variant="ghost" size="sm" icon="camera" busy busyText="Envoi…">
+            Changer de photo
+          </Button>
+        </KitItem>
+        <KitItem label="--btn-bg, --btn-ink">
+          <span className="kit-row">
+            <Button
+              style={cssVars({ 'btn-bg': 'var(--ok)', 'btn-ink': 'var(--on-color)' })}
+              pressed={vote === 'yes'}
+              onClick={() => setVote('yes')}
+            >
+              Oui
+            </Button>
+            <Button
+              style={cssVars({ 'btn-bg': 'var(--danger)', 'btn-ink': 'var(--on-color)' })}
+              pressed={vote === 'no'}
+              onClick={() => setVote('no')}
+            >
+              Non
+            </Button>
+          </span>
+        </KitItem>
+      </div>
       <div className="kit-row">
         <LinkButton href="https://example.org" external variant="ghost" size="sm">
           Lien en bouton

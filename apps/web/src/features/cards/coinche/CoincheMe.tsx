@@ -119,7 +119,7 @@ function BidBar({ g, me, name, act }: { g: G; me: string; name: Name; act: Table
           <Button
             key={x}
             variant="ghost"
-            className="xs"
+            size="xs"
             data-action="co-value"
             data-v={x}
             disabled={!o.values.includes(x)}

@@ -95,14 +95,15 @@
   margin: 0;
   font-weight: 600;
 }
+/* the shortcut's button (« Changer », « Changer le raccourci »): on the left, under the field */
+.shortcut-change {
+  align-self: flex-start;
+  margin-top: var(--space-2);
+}
 .photo-row {
   display: flex;
   align-items: center;
   gap: var(--space-6);
-}
-.photo-row .btn.sm {
-  margin-top: 0;
-  align-self: center;
 }
 .photo-wrap {
   position: relative;
