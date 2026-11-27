@@ -4,8 +4,7 @@ import type { CSSProperties } from 'react';
 import { hueColor } from '@slopesque/engines';
 import { scoreKey, type MemberView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
-import { Avatar, Dot, Icon, IconButton } from '../../design';
-import { PresenceIcon } from '../chat/Chat';
+import { Avatar, Dot, Icon, IconButton, Presence } from '../../design';
 
 export function Ranking({ onGiveHost }: { onGiveHost: (m: MemberView) => void }) {
   const room = useStore(s => s.room)!,
@@ -40,7 +39,7 @@ export function Ranking({ onGiveHost }: { onGiveHost: (m: MemberView) => void })
               <Dot color={hueColor(p.hue)} />
               <span className="rank-name">
                 {p.name}
-                <PresenceIcon m={p} host={host} />
+                <Presence state={p.presence} since={p.awaySince} host={host} />
                 {host && (
                   <>
                     {' '}

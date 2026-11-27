@@ -1,0 +1,23 @@
+/* PlayerName: a player's name, a block cut with « … » (in a row, a cell, a pill), and its marks (« (toi) », « (spectateur) » muted and smaller; the
+   robot's icon). The absence and the crown keep their own sheets (presence.css, icon.css). */
+.player-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.player-name i {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: var(--text-sm);
+}
+.player-name-bot {
+  display: inline-flex;
+  vertical-align: -2px;
+  color: var(--muted);
+}
+.player-name-bot svg {
+  width: 14px;
+  height: 14px;
+}

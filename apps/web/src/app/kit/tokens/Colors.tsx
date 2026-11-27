@@ -23,6 +23,7 @@ const FIXED = [
   '--warn',
   '--wait',
   '--crown',
+  '--presence-gone',
   '--star',
   '--backdrop',
 ];

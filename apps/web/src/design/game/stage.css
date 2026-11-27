@@ -1,0 +1,118 @@
+/* StageLayout and StageHead (StageLayout.tsx, StageHead.tsx): an activity's stage — its head (title, sub-line, timer,
+   tools), its central area, its actions — and the head alone as a band (a card table's) or a bar (an integration's).
+   Historic classes (moved from app/stage.css, the e2e reads `.stage-head .topic`): .stage-grid (the layout),
+   .stage-head, .topic, .sub, .disk-area (the area, whatever it holds), .stage-actions.
+   The stage fits the panel without scrolling: the area takes the room the head and the actions leave (a size
+   container: the Demi-disque keeps its proportions in it). A wide but short panel puts the area on the left and the
+   rest on the right. Below the minimum sizes (area 140 px high, stage 340 px high) the stage scrolls instead of
+   shrinking further. The layout follows its size container named `stage` (the shell's <main class="stage">).
+   CSS custom property: --stage-title-size (the title of the full head; it follows the stage's size), on .stage-head. */
+.stage-grid {
+  height: 100%;
+  min-height: 340px;
+  padding: var(--space-6) var(--space-8) var(--space-7);
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+  grid-template: 'head' auto 'disk' minmax(140px, 1fr) 'actions' auto / minmax(0, 1fr);
+}
+.stage-head {
+  --stage-title-size: clamp(20px, 5cqmin, 32px);
+  grid-area: head;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.disk-area {
+  grid-area: disk;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.stage-actions {
+  grid-area: actions;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+@container stage (min-aspect-ratio: 17/10) or ((max-height: 460px) and (min-aspect-ratio: 13/10)) {
+  .stage-grid {
+    min-height: 260px;
+    column-gap: var(--space-12);
+    grid-template: 'disk .' 1fr 'disk head' auto 'disk actions' auto 'disk .' 1fr / minmax(0, 1.5fr) minmax(220px, 1fr);
+  }
+}
+.topic {
+  margin: 0;
+  font-size: var(--stage-title-size);
+  text-align: center;
+  letter-spacing: -0.3px;
+  overflow-wrap: anywhere;
+}
+.sub {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: var(--text-sm);
+}
+.stage-head-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+/* one line: the card table's band (.compact, framed) and an integration's bar (.bar, bare) */
+.stage-head.compact,
+.stage-head.bar {
+  flex-direction: row;
+}
+.stage-head.compact {
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.stage-head.bar {
+  gap: var(--space-4);
+  min-height: 28px;
+  font-size: var(--text-md);
+}
+.stage-head-title {
+  flex: none;
+  white-space: nowrap;
+}
+.stage-head.compact .stage-head-title {
+  font-size: var(--text-lg);
+}
+.stage-head-sub {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.stage-head.compact .stage-head-sub {
+  font-size: var(--text-sm);
+}
+.stage-head.bar .stage-head-sub {
+  font-size: var(--text-xs);
+}
+.stage-head.compact .stage-head-sub b {
+  color: var(--accent);
+}
+.stage-head-timer {
+  font: 700 var(--text-md) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.stage-head.compact .stage-head-tools,
+.stage-head.bar .stage-head-tools {
+  display: contents;
+}

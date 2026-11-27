@@ -191,3 +191,33 @@ body.kit #app {
 .kit-list > dd {
   margin: 0;
 }
+/* the game pieces: a wider column (the stage's heads), a box that is the `stage` size container (StageLayout, as in
+   the shell's <main class="stage">), narrow and tall or wide and short, and a narrow cell (a name cut with « … ») */
+.kit-wide {
+  max-width: 560px;
+}
+.kit-stage {
+  container: stage / size;
+  width: 300px;
+  height: 380px;
+  overflow: auto;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+.kit-stage.wide {
+  width: 560px;
+  height: 300px;
+}
+.kit-stage-area {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.kit-narrow {
+  display: flex;
+  width: 120px;
+}

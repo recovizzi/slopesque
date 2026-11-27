@@ -1,0 +1,13 @@
+/* PlayerRow: a ListRow of a player (.player-row): mine tinted (.is-me, unless chosen), the rank before the avatar. */
+.player-row.is-me:not(.is-selected) {
+  background: var(--surface-2);
+}
+.player-row .list-row-media {
+  gap: var(--space-4);
+}
+.player-row-rank {
+  min-width: 18px;
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,4 +1,4 @@
-/* Replies, quote popup, reply bar, presence, expired messages, back-to-bottom tab, attachment bar. */
+/* Replies, quote popup, reply bar, expired messages, back-to-bottom tab, attachment bar. */
 /* reply: in the reaction bar; above a reply, the quote (one line, cut), a click goes to it, hovering shows it whole */
 .react-bar .react-reply {
   color: var(--muted);
@@ -108,19 +108,6 @@
 }
 .reply-bar + .chat-form {
   border-top: 0;
-}
-/* away: the window or the extension closed (a moon); 5 min or more (the moon and its z) */
-.presence {
-  display: inline-flex;
-  vertical-align: -2px;
-  color: var(--muted);
-}
-.presence svg {
-  width: 14px;
-  height: 14px;
-}
-.presence.gone {
-  color: var(--presence-gone);
 }
 .msg-expired {
   display: inline-flex;
