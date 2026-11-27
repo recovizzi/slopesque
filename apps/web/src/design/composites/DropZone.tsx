@@ -1,8 +1,9 @@
 // An element that takes an image file dropped on it, and shows a dashed hint over itself while one is dragged over
 // (`.drop-hint`, the class the chat and the Poll style today). Props: `onFile`, `label` (the hint's text: « Dépose ton
 // image »), `icon`, `enabled`, `contain` (stops the events: a zone inside another one wins), `accept` (an image by
-// default), `as` (div, li), `className`, children. CSS custom properties: `--drop-inset` (the hint's distance to the
-// edge). The drop logic is `useFileDrop` (hooks.ts). Sheet: drop-zone.css.
+// default), `as` (div, li), `className`, children. CSS custom properties, set on the zone's own class: `--drop-inset`
+// (the hint's distance to the edge: 6px), `--drop-text` (the hint's text size: the zone's). The drop logic is
+// `useFileDrop` (hooks.ts). Sheet: drop-zone.css.
 import type { ReactNode } from 'react';
 import { cls } from '../cls';
 import { useFileDrop, type FileDropOptions } from '../hooks';

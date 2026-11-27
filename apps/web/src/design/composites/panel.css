@@ -1,36 +1,37 @@
-/* Panel and PanelHead: a bordered surface (.panel) and its tones, paddings and head. */
+/* Panel and PanelHead: a bordered surface (.panel) and its tones, paddings and head. Custom properties, set on a
+   feature's own class: --panel-gap, --panel-pad (at any pad), --panel-line (the border's colour). */
 .panel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-6);
+  gap: var(--panel-gap, var(--space-4));
+  padding: var(--panel-pad, var(--space-6));
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--panel-line, var(--border));
   border-radius: var(--radius-lg);
 }
 .panel.pad-xs {
-  padding: var(--space-3);
+  padding: var(--panel-pad, var(--space-3));
 }
 .panel.pad-sm {
-  padding: var(--space-4);
+  padding: var(--panel-pad, var(--space-4));
 }
 .panel.pad-lg {
-  padding: var(--space-8);
+  padding: var(--panel-pad, var(--space-8));
 }
 .panel.sunken {
   background: var(--surface-2);
 }
 .panel.accent {
   background: var(--accent-soft);
-  border-color: var(--accent-line);
+  border-color: var(--panel-line, var(--accent-line));
 }
 .panel.ok {
   background: var(--ok-tint);
-  border-color: var(--ok);
+  border-color: var(--panel-line, var(--ok));
 }
 .panel.danger {
   background: var(--danger-tint);
-  border-color: var(--danger);
+  border-color: var(--panel-line, var(--danger));
 }
 .panel.dashed {
   background: none;

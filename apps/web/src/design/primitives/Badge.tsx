@@ -4,7 +4,9 @@
 // properties below, set by the feature on its own class); `size` — `xs`, `sm` (the default), `md`; `round` (a circle or
 // a pill of equal sides, for one character or a number); `mono` (tabular figures in a monospace face: a key, a score);
 // `icon` before the text; the other attributes go to the <span>.
-// CSS custom properties (tone `custom`): `--badge-bg`, `--badge-fg`. The historical class `.tag` stays (features use it).
+// CSS custom properties (set on the feature's own class): `--badge-bg`, `--badge-fg` (tone `custom`: its colours); at
+// size `sm`, its geometry: `--badge-pad`, `--badge-text`, `--badge-weight`, `--badge-ring` (an outline: the Poll's ×2 on
+// an answer's corner). The historical class `.tag` stays (features use it).
 import type { ComponentProps } from 'react';
 import { cls } from '../cls';
 import { Icon, type IconName } from './Icon';

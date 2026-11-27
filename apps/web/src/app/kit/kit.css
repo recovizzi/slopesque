@@ -130,6 +130,10 @@ body.kit #app {
   border-bottom: 1px solid var(--border);
   font-size: var(--text-xl);
 }
+/* Crown: a smaller one, by its custom property */
+.kit-crown-sm {
+  --crown-size: 12px;
+}
 .kit-item {
   display: inline-flex;
   flex-direction: column;
