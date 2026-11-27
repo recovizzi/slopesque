@@ -108,6 +108,55 @@ check(
   "Tarot: the robots' cards fly to the pile (the next trick too)",
 );
 
+// ---- the Tarot at 4, seated: I pass on my turn to bid, play my cards (chosen, then « Jouer »); a player's tricks
+// shown when his pile or his pill is hovered; the rules
+// (the robots' deal goes on: I take a robot's seat, then the next deals are mine too)
+await frame.locator('[data-action="table-join"]').first().click();
+let passed = false,
+  playedMine = 0,
+  viewed = false;
+for (let k = 0; k < 500 && !(viewed && passed && playedMine); k++) {
+  const deal = frame.locator('[data-action="cards-deal"]:not([disabled])');
+  if (await deal.count()) await deal.click().catch(() => {});
+  const pass = frame.locator('[data-action="tarot-bid"][data-v="pass"]:not([disabled])');
+  if (await pass.count()) {
+    await pass.click().catch(() => {});
+    passed = true;
+  }
+  const mine = frame.locator('.cards-game.my-turn .cg-hand .in-hand:not(.is-off)');
+  if (!(await frame.locator('[data-action="tarot-bid"]').count()) && (await mine.count())) {
+    await mine
+      .first()
+      .click({ timeout: 1500, position: { x: 8, y: 30 } }) // its left edge: the next card of the fan covers the rest
+      .catch(() => {});
+    if (await frame.locator('[data-action="cards-play"]:not([disabled])').count()) {
+      await frame.locator('[data-action="cards-play"]').click();
+      playedMine++;
+    }
+  }
+  const won = frame.locator('[data-won]');
+  if (!viewed && (await won.count())) {
+    await won.first().hover();
+    viewed = await until(async () => (await frame.locator('.tricks-view').count()) === 1, 1500);
+    if (viewed) await shot(page, '23-tarot-tricks-view');
+    await frame
+      .locator('.cg-hand')
+      .hover()
+      .catch(() => {});
+  }
+  await page.waitForTimeout(300);
+}
+check(passed, 'Tarot: my turn to bid — I pass');
+check(playedMine >= 1, `Tarot: a card chosen then played with « Jouer » (${playedMine})`);
+check(viewed, "Tarot: a player's tricks shown over the table, his pile or pill hovered");
+await frame.locator('[data-action="cards-rules"]').click();
+check(await until(async () => (await frame.locator('.rules').count()) === 1), 'Tarot: the rules in a window');
+await frame.locator('.rules [aria-label="Fermer"]').click();
+await frame
+  .locator('[data-action="table-leave"]')
+  .click()
+  .catch(() => {});
+
 await A.close();
 await stopServer();
 console.log(failures() ? `\n${failures()} échec(s).` : '\nTout est bon.');

@@ -126,6 +126,7 @@ export async function lowtideEffects({ a, b }) {
     ),
     '/effet screamer without a picture waiting: asks for one',
   );
+  const images = await b.frame.locator('.msg img.msg-image').count();
   await chooseFile(a.frame, 'bou.png', await png(a.frame, 600, 400, '#7b2cbf'));
   await a.frame.getByRole('button', { name: /^Image/ }).click();
   await say(a.frame, '/effet screamer');
@@ -147,7 +148,8 @@ export async function lowtideEffects({ a, b }) {
     '/effet screamer: gone after its second',
   );
   check(
-    (await a.frame.locator('.attach-bar').count()) === 0 && (await b.frame.locator('.msg img.msg-image').count()) === 1,
+    (await a.frame.locator('.attach-bar').count()) === 0 &&
+      (await b.frame.locator('.msg img.msg-image').count()) === images,
     '/effet screamer: the picture used, not sent in the chat',
   );
 
