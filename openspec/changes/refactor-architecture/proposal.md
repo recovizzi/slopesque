@@ -51,6 +51,10 @@ l'utilisateur demande (2026-11-26) de refondre maintenant l'architecture, en lar
   par table, minuteurs sûrs, couches de l'interface sans HTML texte ni élément construit à la main, contrôles de la
   bibliothèque, feuilles et couleurs, tailles de fichiers, garde-fous de `pnpm check`, tests du serveur et e2e.
 
+- `card-games` (de `define-game-concept`), une exigence ajoutée le 2026-11-27 (l'utilisateur, après un prototype
+  comparé) : la barre d'enchères de la Coinche en pièces de la table — jetons pour les valeurs, pile de jetons pour
+  le capot, cartes pour les atouts —, accessible et compacte. Aucune règle de jeu ne change.
+
 ### Modified Capabilities
 - `platform-architecture` (de `plan-slopesque-v1`) : l'exigence « Un monorepo » décrit maintenant la structure
   refondue (passerelles par module, noyau sans activité, couches de l'interface, protocole par domaine, sens des

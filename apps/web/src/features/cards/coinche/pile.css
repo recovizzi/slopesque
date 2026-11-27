@@ -91,10 +91,6 @@
 .co-suit.co-ta {
   background: var(--co-tout-atout);
 }
-.co-suit-btn.co-word {
-  font-size: var(--text-sm);
-  padding: var(--space-2) var(--space-4);
-}
 .cards-game.coinche {
   position: relative;
 }

@@ -64,9 +64,7 @@ export const closedTrick = (g: G, showLast: boolean) => !g.trick.length && g.las
 /** The line under the middle of the table: the bidding, then who leads, what is asked, who took the trick. */
 export function pileText(g: G, name: (seat: string) => string, showLast: boolean) {
   if (g.phase === 'bid')
-    return g.coincheBy
-      ? 'Coinché : les preneurs peuvent surcoincher (×4), ou passer'
-      : "Enchères : de 80 à 160, ou le capot, avec une couleur d'atout — plus haut que le précédent, ou passe";
+    return g.coincheBy ? 'Coinché : surcoinche (×4) ou passe' : 'Enchères : annonce plus haut, ou passe';
   if (g.phase !== 'play') return '';
   if (closedTrick(g, showLast)) return `${name(g.lastWinner!)} remporte le pli`;
   if (!g.trick.length) return `${name(g.turn!)} entame`;

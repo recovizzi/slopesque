@@ -34,7 +34,7 @@ export const LAYOUT_VALUES = {
   'design/primitives/chip.css': 1,
   'features/account/account.css': 1,
   'features/cards/cards.css': 2,
-  'features/cards/coinche/coinche.css': 9,
+  'features/cards/coinche/coinche.css': 6,
   'features/cards/coinche/pile.css': 7,
   'features/cards/faces.css': 1,
   'features/cards/hand.css': 1,

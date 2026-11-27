@@ -1,7 +1,8 @@
 // La Coinche's bidding bar (BidBar): when my team is coinched, surcoinche or pass; on my turn, a value (a chip per
 // value, a stack of chips for the capot), a trump (a card per trump: a suit, « sans atout » with empty corners, « tout
-// atout » with a suit in each corner), pass, coinche, bid (« Annoncer 80 ♥ »); else who speaks. BidForm draws the
-// choice from its props alone (the ?kit page shows it without a game).
+// atout » with a suit in each corner), then on the cards' row pass, coinche, bid (« Annoncer 80 ♥ »: the exact bid);
+// else who speaks. BidForm draws the choice from its props alone (the ?kit page shows it without a game). Spec:
+// openspec refactor-architecture, card-games « Barre d'enchères de la Coinche ».
 import { Coinche as CO } from '@slopesque/engines';
 import { Button } from '../../../design';
 import { useKeyed } from '../Hand';
@@ -22,13 +23,11 @@ export interface BidFormProps {
   coinche?: boolean;
   onSay: (kind: 'pass' | 'coinche') => void;
   onBid: (value: number, suit: CO.Trump) => void;
-  /** Everything shown, nothing clickable (the ?kit page: not my turn). */
-  disabled?: boolean;
 }
 
-/** My bid: the values (chips, the capot's stack), the trumps (cards), pass, coinche, bid. */
-export function BidForm({ open, bid, onChoose, coinche, onSay, onBid, disabled }: BidFormProps) {
-  const ready = !disabled && bidReady(bid, open);
+/** My bid: the values (chips, the capot's stack); the trumps (cards), pass, coinche, bid. */
+export function BidForm({ open, bid, onChoose, coinche, onSay, onBid }: BidFormProps) {
+  const ready = bidReady(bid, open);
   return (
     <>
       <div className="cg-actions co-actions co-chips">
@@ -37,7 +36,7 @@ export function BidForm({ open, bid, onChoose, coinche, onSay, onBid, disabled }
             'data-action': 'co-value',
             'data-v': x,
             label: valueLabel(x),
-            disabled: disabled || !open.includes(x),
+            disabled: !open.includes(x),
             pressed: bid.value === x,
             onClick: () => onChoose({ ...bid, value: x }),
           };
@@ -48,7 +47,7 @@ export function BidForm({ open, bid, onChoose, coinche, onSay, onBid, disabled }
           );
         })}
       </div>
-      <div className="cg-actions co-actions">
+      <div className="cg-actions co-actions co-bid-row">
         <span className="co-trumps">
           {CO.TRUMPS.map(x => (
             <TrumpToggle
@@ -58,36 +57,39 @@ export function BidForm({ open, bid, onChoose, coinche, onSay, onBid, disabled }
               data-v={x}
               label={trumpLabel(x)}
               title={suitTitle(x)}
-              disabled={disabled}
               pressed={bid.suit === x}
               onClick={() => onChoose({ ...bid, suit: x })}
             />
           ))}
         </span>
-        <Button variant="ghost" data-action="co-pass" disabled={disabled} onClick={() => onSay('pass')}>
+        <Button variant="ghost" size="sm" data-action="co-pass" onClick={() => onSay('pass')}>
           Passer
         </Button>
-      </div>
-      <div className="cg-actions co-actions">
         {coinche && (
           <Button
             variant="danger"
+            size="sm"
             data-action="co-coinche"
-            disabled={disabled}
             title="L'annonce adverse compte double ; les enchères s'arrêtent"
             onClick={() => onSay('coinche')}
           >
             Coincher
           </Button>
         )}
-        <Button data-action="co-bid" disabled={!ready} onClick={() => ready && onBid(bid.value!, bid.suit!)}>
+        <Button
+          size="sm"
+          data-action="co-bid"
+          disabled={!ready}
+          title={ready ? undefined : 'Choisis une valeur et un atout'}
+          onClick={() => ready && onBid(bid.value!, bid.suit!)}
+        >
           {ready ? (
             <>
               {`Annoncer ${valueName(bid.value!)} `}
               <Sign suit={bid.suit!} />
             </>
           ) : (
-            'Choisis une valeur et un atout'
+            'Valeur et atout ?'
           )}
         </Button>
       </div>

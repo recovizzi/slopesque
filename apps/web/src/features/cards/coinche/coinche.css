@@ -167,43 +167,20 @@
   justify-content: center;
   row-gap: var(--space-2);
 }
-/* the bidding: a row of chips (the values, the capot's stack), a row of cards (the trumps) and « Passer », then
-   « Coincher » and « Annoncer » (a row of their own: choosing never moves them); room above each row of toggles for a
-   chosen one's lift and mark */
-.co-chips,
-.co-trumps {
-  gap: var(--space-2);
-}
+/* the bidding: a row of chips (the values, the capot's stack), then a row of cards (the trumps) with « Passer »,
+   « Coincher » and « Annoncer » (they wrap under the cards on a narrow table); room above each row for a chosen
+   toggle's lift */
 .co-chips {
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+.co-bid-row {
+  gap: var(--space-2);
   padding-top: var(--space-3);
 }
 .co-trumps {
   display: inline-flex;
-  padding-top: var(--space-3);
-}
-/* the bidding bar before the chips (plain buttons): kept for the ?kit comparison (app/kit/cards/BidCompare.tsx) while
-   the choice between them is open */
-.co-values {
-  gap: 3px;
-}
-.co-values .co-value {
-  min-width: 2.6em;
-}
-.co-suits {
-  display: inline-flex;
-  gap: 3px;
-}
-.co-suit-btn {
-  padding: 3px 9px;
-  font-size: var(--text-xl);
-  line-height: 1;
-}
-.co-suit-btn[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-.co-suit-btn[aria-pressed='true'] .co-suit {
-  color: var(--on-color);
+  gap: var(--space-1);
 }
 .card-svg.is-trump .cbg {
   stroke: var(--co-trump-line);
@@ -234,8 +211,7 @@
   }
 }
 @container stage (max-width: 400px) {
-  .co-chips,
-  .co-trumps {
+  .co-chips {
     gap: var(--space-1);
   }
 }

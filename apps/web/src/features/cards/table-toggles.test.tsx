@@ -131,7 +131,12 @@ describe('La Coinche: the bidding bar', () => {
     const { rerender } = render(
       <BidForm {...props} onChoose={onChoose} onBid={onBid} open={CO.VALUES} bid={{ value: null, suit: null }} />,
     );
-    expect(document.querySelector<HTMLButtonElement>('[data-action="co-bid"]')?.disabled).toBe(true);
+    const bidButton = document.querySelector<HTMLButtonElement>('[data-action="co-bid"]')!;
+    expect([bidButton.disabled, bidButton.textContent, bidButton.title]).toEqual([
+      true,
+      'Valeur et atout ?',
+      'Choisis une valeur et un atout',
+    ]);
     fireEvent.click(screen.getByRole('button', { name: 'Capot' }));
     expect(onChoose).toHaveBeenLastCalledWith({ value: CO.CAPOT, suit: null });
     fireEvent.click(screen.getByRole('button', { name: 'Sans atout' }));
@@ -139,9 +144,5 @@ describe('La Coinche: the bidding bar', () => {
     rerender(<BidForm {...props} onChoose={onChoose} onBid={onBid} open={CO.VALUES} bid={{ value: 90, suit: 'SA' }} />);
     fireEvent.click(screen.getByRole('button', { name: /^Annoncer 90/ }));
     expect(onBid).toHaveBeenCalledWith(90, 'SA');
-  });
-  test('disabled (not my turn): nothing clickable', () => {
-    render(<BidForm {...props} open={CO.VALUES} bid={{ value: null, suit: null }} disabled />);
-    expect([...document.querySelectorAll('button')].every(b => b.disabled)).toBe(true);
   });
 });
