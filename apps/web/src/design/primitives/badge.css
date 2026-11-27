@@ -1,12 +1,14 @@
-/* Badge: a small label (.tag), and its tones. */
+/* Badge: a small label (.tag), and its tones. At size sm, --badge-pad, --badge-size and --badge-weight change its
+   padding, text size and weight (a card table's pills); --badge-ring draws an outline (the Hold'em's dealer button). */
 .tag {
   flex: none;
-  padding: 1px 7px;
+  padding: var(--badge-pad, 1px 7px);
   border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
-  font-weight: 700;
+  font-size: var(--badge-size, var(--text-xs));
+  font-weight: var(--badge-weight, 700);
   background: var(--accent);
   color: var(--accent-text);
+  box-shadow: var(--badge-ring, none);
 }
 .tag.wait {
   background: color-mix(in srgb, var(--wait-tint) 22%, transparent);
