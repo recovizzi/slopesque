@@ -1,7 +1,7 @@
 // The Palmarès (openspec: leaderboard): every result kept with the room, by game, measure and period; asked to the
 // server when shown and after each round. The filters, then one row per player (the measure in big, its context in
 // small); the counting is model.ts.
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { hueColor } from '@slopesque/engines';
 import { cardGameOf, type PalmaresEvent } from '@slopesque/shared';
 import { request } from '../../app/net';
@@ -34,8 +34,8 @@ export function Palmares() {
   const row = (r: S.Row, i: number | null) => {
     const cell = S.cells(r, f, sort.key);
     return (
-      <li key={r.id} className={cls('pal-row', r.id === me && 'is-me')} style={{ '--c': r.color } as CSSProperties}>
-        <span className="rank-n">{i === null ? '–' : i + 1}</span>
+      <li key={r.id} className={cls('pal-row', r.id === me && 'is-me')}>
+        <span className="pal-rank">{i === null ? '–' : i + 1}</span>
         <Dot color={r.color} />
         <span className="pal-who">
           <b>{r.name}</b>

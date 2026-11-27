@@ -1,4 +1,5 @@
-/* The Demi-disque (DiskStage, disk.ts, amphi.ts): the disk, the Amphithéâtre, the results, the ranking. */
+/* The Demi-disque (DiskStage, disk.ts, amphi.ts): the disk, the Amphithéâtre, the actions under them, the ranking (the
+   results are a ResultsPanel). */
 /* the Demi-disque's own colour: the host's ray when the host is unknown (a grey, the same in both themes) */
 :root {
   --disk-host-unknown: #888;
@@ -48,43 +49,31 @@
 .step-3 .step-block {
   height: 30px;
 }
+/* the ranking: a bare List of PlayerRows, set to the look of its rows (6 px around, 8 px between, 36 px high, the
+   name in plain weight, the score in bold) */
 .ranking {
-  list-style: none;
-  margin: 0;
   padding: var(--space-4);
   overflow: auto;
   border-top: 1px solid var(--border);
+  --list-gap: 0;
+  --list-row-pad: var(--space-3);
+  --list-row-gap: var(--space-4);
+  --list-row-min-height: 36px;
+  --list-row-line: 1.45;
+  --list-row-weight: 400;
+  --list-row-aside-gap: var(--space-4);
+  --list-row-aside-color: var(--text);
+  --list-row-aside-text: var(--text-base);
 }
-.rank-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  min-height: 36px;
+.rank-score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
-.rank-row.is-me {
-  background: var(--surface-2);
-}
+/* leftover for Hold'em's results (.hd-results .rank-n), until they move onto ResultsPanel (9.16): delete then */
 .rank-n {
   width: 18px;
   text-align: right;
   color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.rank-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.rank-name i {
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-.rank-score {
-  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 /* the semicircular disk (disk.ts) */
@@ -245,47 +234,21 @@
 .ends span:last-child {
   text-align: right;
 }
-.results {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: var(--space-2) var(--space-3);
-  width: 100%;
-  max-height: 26cqh;
-  overflow: auto;
+/* the disk keeps its proportions (240 × 130 viewBox) in the stage's area (a size container), at least 220 px wide */
+.disk-box {
+  width: max(220px, min(100cqw, (100cqh - 26px) * 1.846, 680px));
 }
-.result {
+/* under the board: the actions of my role (a Stack), the host's word and its button, the candidates' chips */
+.disk-actions {
+  width: min(100%, 440px);
+}
+.word-row {
   display: flex;
-  align-items: center;
   gap: var(--space-4);
-  padding: var(--space-2) var(--space-5);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--c) 10%, var(--surface));
+  width: 100%;
 }
-.result span:nth-child(2) {
-  flex: 1;
-}
-.result small {
-  color: var(--muted);
-  font-size: var(--text-xs);
-  white-space: nowrap;
-}
-.result-host {
-  grid-column: 1 / -1;
-  background: none;
-  border: 1px dashed color-mix(in srgb, var(--c) 50%, var(--border));
-}
-.result-host .crown svg {
-  width: 12px;
-  height: 12px;
-  vertical-align: -1px;
-  color: var(--muted);
-}
-.perfect {
-  font-size: var(--text-xs);
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  color: var(--on-color);
-  background: var(--c);
-  padding: 1px var(--space-3);
-  border-radius: var(--radius-xs);
+.disk-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }

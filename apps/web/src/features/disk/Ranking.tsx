@@ -1,14 +1,14 @@
 // The ranking (left drawer, in a game with points: the Demi-disque, the cards): the podium, then everyone with his
-// score in this game (scoreKey); the host can hand over his role from it.
-import type { CSSProperties } from 'react';
-import { hueColor } from '@slopesque/engines';
+// score in this game (scoreKey), in PlayerRows; the host can hand over his role from it. The e2e reads
+// `.rank-row.is-me .rank-score`.
 import { scoreKey, type MemberView } from '@slopesque/shared';
+import { usePlayers } from '../../app/players';
 import { useStore } from '../../app/store';
-import { Avatar, Dot, Icon, IconButton, Presence } from '../../design';
+import { Avatar, cls, cssVars, IconButton, List, PlayerRow } from '../../design';
 
 export function Ranking({ onGiveHost }: { onGiveHost: (m: MemberView) => void }) {
   const room = useStore(s => s.room)!,
-    me = useStore(s => s.account)!.id;
+    players = usePlayers();
   const key = scoreKey(room.activity) ?? 'disk',
     pts = (p: MemberView) => p.scores[key] ?? 0; // this game's ranking
   const ranked = [...room.members].sort((a, b) => pts(b) - pts(a));
@@ -23,52 +23,45 @@ export function Ranking({ onGiveHost }: { onGiveHost: (m: MemberView) => void })
               <Avatar name={p.name} hue={p.hue} photo={p.photo} />
               <span className="step-name">{p.name}</span>
               <span className="step-score">{pts(p)}</span>
-              <div className="step-block" style={{ '--c': hueColor(p.hue) } as CSSProperties}>
+              <div className="step-block" style={cssVars({ c: players.color(p.id) })}>
                 {rank}
               </div>
             </div>
           );
         })}
       </div>
-      <ol className="ranking">
+      <List as="ol" bare className="ranking">
         {ranked.map((p, i) => {
-          const host = p.id === room.hostId;
+          const host = players.isHost(p.id);
           return (
-            <li key={p.id} className={`rank-row ${p.id === me ? 'is-me' : ''}`}>
-              <span className="rank-n">{i + 1}</span>
-              <Dot color={hueColor(p.hue)} />
-              <span className="rank-name">
-                {p.name}
-                <Presence state={p.presence} since={p.awaySince} host={host} />
-                {host && (
-                  <>
-                    {' '}
-                    <span className="crown" title="Hôte">
-                      <Icon name="crown" />
-                    </span>
-                  </>
-                )}
-                {!p.playing && !host && (
-                  <>
-                    {' '}
-                    <i>(spectateur)</i>
-                  </>
-                )}
-              </span>
-              <span className="rank-score">{pts(p)}</span>
-              {room.hostId === me && p.id !== me && (
-                <IconButton
-                  icon="crown"
-                  size="sm"
-                  label="Donner le rôle d'hôte"
-                  title={`Donner le rôle d'hôte à ${p.name}`}
-                  onClick={() => onGiveHost(p)}
-                />
-              )}
-            </li>
+            <PlayerRow
+              key={p.id}
+              className={cls('rank-row', players.isMe(p.id) && 'is-me')}
+              mark="dot"
+              rank={i + 1}
+              name={p.name}
+              hue={p.hue}
+              host={host}
+              presence={{ state: p.presence, since: p.awaySince }}
+              spectator={!p.playing && !host}
+              aside={
+                <>
+                  <span className="rank-score">{pts(p)}</span>
+                  {players.isHost(players.me) && !players.isMe(p.id) && (
+                    <IconButton
+                      icon="crown"
+                      size="sm"
+                      label="Donner le rôle d'hôte"
+                      title={`Donner le rôle d'hôte à ${p.name}`}
+                      onClick={() => onGiveHost(p)}
+                    />
+                  )}
+                </>
+              }
+            />
           );
         })}
-      </ol>
+      </List>
     </>
   );
 }

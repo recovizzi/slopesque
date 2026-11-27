@@ -1,7 +1,8 @@
 /* The shell's stage (<main class="stage">, app/Stage.tsx): the size container named `stage` that the activities lay
-   out in (design/game/stage.css: StageLayout, StageHead). Then the classes the Demi-disque, the Sondage and the
-   Roulette still share, until they move onto the library (wave 3 of openspec refactor-architecture 9: Note, Stack…):
-   the disk's box, the actions' column, the word, the hints, the chips and the results. */
+   out in (design/game/stage.css: StageLayout, StageHead). Then the helpers the activities still share until they move
+   onto the library (openspec refactor-architecture 9.13): the actions' column and the chips (the Sondage, the
+   Roulette), the word (the Demi-disque, the Roulette), the hints (all three); and the Demi-disque's word field (its
+   16 px, no text token, stays counted here: scripts/source-ratchet.mjs). */
 .stage {
   position: relative;
   flex: 1;
@@ -9,21 +10,12 @@
   overflow: auto;
   container: stage / size;
 }
-/* the disk keeps its proportions (240 × 130 viewBox) in the stage's area (a size container), at least 220 px wide */
-.disk-box {
-  width: max(220px, min(100cqw, (100cqh - 26px) * 1.846, 680px));
-}
 .actions {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-4);
   width: min(100%, 440px);
-}
-.word-row {
-  display: flex;
-  gap: var(--space-4);
-  width: 100%;
 }
 .word-input {
   flex: 1;
@@ -39,8 +31,7 @@
   color: var(--muted);
   text-align: center;
 }
-.chips,
-.results {
+.chips {
   list-style: none;
   margin: 0;
   padding: 0;
