@@ -1,5 +1,9 @@
-/* The ?kit page (dev only: Kit.tsx, which the build leaves out). Every rule under the kit's classes (body.kit,
-   body.kit-frames, .kit…), which the panel never sets: in app/styles.ts like the others, it changes nothing there. */
+/* The ?kit page (Kit.tsx: `pnpm dev` and the kit's own build, never the extension's). Every rule under the kit's classes
+   (body.kit, body.kit-frames, .kit…), which the panel never sets: in app/styles.ts like the others, it changes nothing
+   there. */
+.kit {
+  --kit-title: 20px; /* the page's title */
+}
 body.kit-frames #app {
   display: grid;
   grid-template-rows: none;
@@ -29,7 +33,7 @@ body.kit #app {
 }
 .kit-head h1 {
   margin: 0;
-  font-size: 20px;
+  font-size: var(--kit-title);
 }
 .kit section {
   margin: 0 0 var(--space-11);
@@ -115,5 +119,32 @@ body.kit #app {
   color: var(--muted);
 }
 .kit-cards {
+  align-items: stretch;
+}
+.kit-layer {
+  margin-bottom: var(--space-11);
+}
+.kit-layer-title {
+  margin: 0 0 var(--space-6);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-xl);
+}
+.kit-item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+.kit-item figcaption {
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+.kit-table .kit-item figcaption {
+  color: var(--cg-felt-text);
+}
+.kit-table {
+  flex: none;
   align-items: stretch;
 }
