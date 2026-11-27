@@ -1,9 +1,8 @@
 // The tricks won at the Tarot: my pile at the bottom right of the table (a card-sized place printed on the felt, then
 // the backs and their count; the gathered trick flies to it), and a player's tricks shown over the darkened table
 // while his pill or my pile is hovered, each trick as a small fan, in a grid that fits the table.
-import type { CSSProperties } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
-import { cls } from '../../../design';
+import { cls, cssVars } from '../../../design';
 import { CardBack } from '../PlayingCard';
 import { TarotCard } from './TarotCard';
 
@@ -23,7 +22,7 @@ export function MyPile({ count, me, look }: { count: number; me: string; look: b
       {count > 0 && (
         <>
           {Array.from({ length: Math.min(3, count) }, (_, k) => (
-            <span key={k} className="won-card" style={{ '--k': k } as CSSProperties}>
+            <span key={k} className="won-card" style={cssVars({ k })}>
               <CardBack />
             </span>
           ))}
@@ -40,9 +39,9 @@ export function TricksView({ tricks, name }: { tricks: TA.TPlay[][]; name: strin
       <p className="tv-head">{`Plis gagnés par ${name} · ${tricks.length}`}</p>
       <div className="tv-grid">
         {tricks.map(plays => (
-          <div key={plays[0]!.card.id} className="tv-trick" style={{ '--m': (plays.length - 1) / 2 } as CSSProperties}>
+          <div key={plays[0]!.card.id} className="tv-trick" style={cssVars({ m: (plays.length - 1) / 2 })}>
             {plays.map((p, k) => (
-              <span key={p.card.id} className="tv-card" style={{ '--k': k } as CSSProperties}>
+              <span key={p.card.id} className="tv-card" style={cssVars({ k })}>
                 <TarotCard card={p.card} />
               </span>
             ))}

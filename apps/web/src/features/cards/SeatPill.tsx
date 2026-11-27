@@ -1,9 +1,10 @@
 // The players around the table: a seat's pill (the avatar, the name cut with « … », a line under it, what goes on the
 // right; a robot's icon on the top-right corner, a mark on the top-left one), the button to propose a kick that
-// floats under it, the row of pills (all on one row up to 4, else two rows), a role's badge. Their look: cards.css.
-// A seat no player is behind (`hue` null) has the robots' grey avatar (`.cg-seat.is-robot`).
-import { Children, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
-import { Avatar, cls, Icon, Pressable } from '../../design';
+// floats under it, the row of pills (all on one row up to 4, else two rows), the table's badges (a role, a bid, a bonus,
+// the tricks won). Their look: cards.css, seats.css. A seat no player is behind (`hue` null) has the robots' grey avatar
+// (its colour, `ROBOT_COLOR`), its initial kept.
+import { Children, type HTMLAttributes, type ReactNode } from 'react';
+import { Avatar, Badge, cls, cssVars, Icon, Pressable, type BadgeProps } from '../../design';
 import { seatCols, type Late, type Seated } from './model';
 
 const BOT_TITLE = 'Un robot joue cette place';
@@ -17,11 +18,17 @@ const BotMark = ({ corner }: { corner?: boolean }) => (
   </span>
 );
 
-/** A seat's name, the robot's icon after it if a robot plays it (the results' lines). */
+/** A seat's name, the robot's icon after it if a robot plays it (the results' lines: a space between them, unseen in a
+ *  flex row). */
 export const SeatLabel = ({ p, className = 'seat-name' }: { p: Pick<Seated, 'name' | 'bot'>; className?: string }) => (
   <>
     <span className={className}>{p.name}</span>
-    {p.bot && <BotMark />}
+    {p.bot && (
+      <>
+        {' '}
+        <BotMark />
+      </>
+    )}
   </>
 );
 
@@ -44,12 +51,18 @@ export function SeatPill({ p, as: Tag = 'li', className, sub, side, mark, extra,
   return (
     <Tag
       className={cls('cg-seat', p.hue === null && 'is-robot', className)}
-      style={{ '--c': p.color, ...style } as CSSProperties}
+      style={cssVars({ c: p.color }, style)}
       {...rest}
     >
       {mark}
       {p.bot && <BotMark corner />}
-      <Avatar name={p.name} hue={p.hue ?? 0} photo={p.bot ? null : p.photo} />
+      <Avatar
+        name={p.name}
+        hue={p.hue ?? 0}
+        color={p.hue === null ? p.color : undefined}
+        photo={p.bot ? null : p.photo}
+        size="xs"
+      />
       <span className="seat-main">
         <span className="seat-name" title={p.name}>
           {p.name}
@@ -64,7 +77,7 @@ export function SeatPill({ p, as: Tag = 'li', className, sub, side, mark, extra,
 
 /** The row of the other seats around the table. */
 export const Seats = ({ n, children }: { n: number; children: ReactNode }) => (
-  <ul className="cg-seats" style={{ '--cols': seatCols(n) } as CSSProperties}>
+  <ul className="cg-seats" style={cssVars({ cols: seatCols(n) })}>
     {children}
   </ul>
 );
@@ -86,7 +99,14 @@ export function KickButton({ late, onKick }: { late: Pick<Late, 'secs' | 'vote'>
   );
 }
 
-/** A role, a bid, a bonus… on a seat or in the results (`role`: its colour, `role-president`…). */
+/** A pill of the card table — a role, a bid, a bonus, the tricks won — on a seat, in the results, among my actions, in
+ *  the rules: a `Badge` of the table's own colours (seats.css: `.cg-badge`, smaller and bolder than the app's), `kind`
+ *  its colour (`president`, `vice`, `vtdc`, `tdc`, `handful`, `chelem`, `tricks`, `trumps`; none: the table's grey). */
+export const TableBadge = ({ kind, className, ...rest }: Omit<BadgeProps, 'tone'> & { kind?: string }) => (
+  <Badge tone="custom" className={cls('cg-badge', kind && `cg-badge-${kind}`, className)} {...rest} />
+);
+
+/** The Hold'em's and the Coinche's pill (`role`: its colour, `role-president`…), until they use `TableBadge` (9.16). */
 export const RoleBadge = ({
   role,
   className,

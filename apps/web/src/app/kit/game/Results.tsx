@@ -1,7 +1,7 @@
 // ?kit: ResultsPanel, ScoreRow and HostNext — the results of a round as each activity shows them, in the card games'
-// look: the roles and a robot (Trou du cul), a note and negative marks (Tarot), the places (Hold'em), teams and a
-// column (Coinche), a line under the name and a badge (Demi-disque), shares (Roulette); the host's button, the others'
-// line. Static data.
+// look: the roles and a robot (Trou du cul), a note, negative marks and an unsigned 0 (Tarot), the places (Hold'em),
+// teams and a column (Coinche), a line under the name and a badge (Demi-disque), shares (Roulette); the host's button,
+// the others' line. Static data.
 import { Badge, colorOf, Crown, HostNext, Icon, ResultsPanel, ScoreRow } from '../../../design';
 import { KitItem } from '../parts';
 
@@ -38,16 +38,16 @@ export default function Results() {
           <ScoreRow color={ZOE} who="Zoé" badge={<Badge tone="danger">Trou du cul</Badge>} points={0} />
         </ResultsPanel>
       </KitItem>
-      <KitItem label="note, points négatifs · les autres">
+      <KitItem label="note, points négatifs, 0 sans signe · les autres">
         <ResultsPanel
           title="Léa gagne sa garde"
           note="Garde faite de 12 points, petit au bout"
           footer={<HostNext host={false} waiting="L'hôte lance la donne suivante." />}
         >
-          <ScoreRow color={LEA} who="Léa" badge={<Badge>Preneur</Badge>} points={150} />
-          <ScoreRow color={TOM} who="Tom" badge={<Badge tone="neutral">Défense</Badge>} points={-50} />
-          <ScoreRow color={ZOE} who="Zoé" badge={<Badge tone="neutral">Défense</Badge>} points={-50} />
-          <ScoreRow color={MAX} who="Max" badge={<Badge tone="neutral">Défense</Badge>} points={-50} />
+          <ScoreRow color={LEA} who="Léa" badge={<Badge>Preneur</Badge>} points={100} zero="0" />
+          <ScoreRow color={TOM} who="Tom" badge={<Badge tone="neutral">Défense</Badge>} points={-50} zero="0" />
+          <ScoreRow color={ZOE} who="Zoé" badge={<Badge tone="neutral">Défense</Badge>} points={-50} zero="0" />
+          <ScoreRow color={MAX} who="Max" badge={<Badge tone="neutral">Défense</Badge>} points={0} zero="0" />
         </ResultsPanel>
       </KitItem>
       <KitItem label="places">

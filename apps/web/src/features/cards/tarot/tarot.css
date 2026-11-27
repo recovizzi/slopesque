@@ -44,14 +44,12 @@
   dominant-baseline: middle;
 }
 .tarot-results {
-  max-width: min(94%, 380px);
+  --results-max-width: min(94%, 380px);
 }
-.tarot-results .note {
-  text-align: center;
-}
-.trump-count {
-  background: linear-gradient(90deg, var(--cg-gold-pale), var(--cg-copper));
-  color: var(--cg-gold-ink);
+/* my trumps' count among my actions (a TableBadge) */
+.cg-badge-trumps {
+  --badge-bg: linear-gradient(90deg, var(--cg-gold-pale), var(--cg-copper));
+  --badge-fg: var(--cg-gold-ink);
 }
 .cards-game.tarot .cg-actions {
   flex-wrap: wrap;
@@ -153,11 +151,12 @@
 .mini-card.trump {
   background: linear-gradient(135deg, var(--cg-gold-pale), var(--cg-copper));
 }
-.announce-box.call {
-  animation-duration: 2.8s;
-  font-size: 18px;
+/* the called card's announcement (an Announce): longer, its main line smaller */
+.tarot-call {
+  --announce-time: 2.8s;
+  --announce-size: 18px;
 }
-.announce-box.call .mini-card {
+.tarot-call .mini-card {
   font-size: var(--text-lg);
   line-height: 22px;
 }
@@ -234,16 +233,16 @@
   width: 100%;
   height: auto;
 }
-/* the Tarot's bonuses: a poignée shown, a chelem announced */
-.role-handful {
-  background: var(--tarot-handful-bg);
-  color: var(--tarot-handful-ink);
+/* the Tarot's bonuses (TableBadge): a poignée shown, a chelem announced */
+.cg-badge-handful {
+  --badge-bg: var(--tarot-handful-bg);
+  --badge-fg: var(--tarot-handful-ink);
 }
-.role-chelem {
-  background: var(--tarot-chelem-bg);
-  color: var(--tarot-chelem-ink);
+.cg-badge-chelem {
+  --badge-bg: var(--tarot-chelem-bg);
+  --badge-fg: var(--tarot-chelem-ink);
 }
-.announce-box.handful {
+.tarot-handful {
   max-width: 92%;
 }
 .handful-cards {

@@ -3,10 +3,11 @@
 // then what I can do now: bid, call a King (at 5), make the écart, announce a chelem or show a poignée, play.
 // Watching: take a robot's seat.
 import { Tarot as TA } from '@slopesque/engines';
-import { Button, Note, Pressable } from '../../../design';
+import { Button, Pressable } from '../../../design';
 import { Hand, useSelection } from '../Hand';
 import type { TableActions } from '../model';
-import { RoleBadge } from '../SeatPill';
+import { TableBadge } from '../SeatPill';
+import { LeaveTableButton, WatchBar } from '../TablePieces';
 import { BID_ORDER, bidName, handState, pick, trumpCount } from './model';
 import { TarotCard } from './TarotCard';
 
@@ -37,16 +38,7 @@ export function TarotMe({ t, me, act }: { t: Tarot; me: string; act: TableAction
         }))}
         onPick={onPick}
       />
-      <Button
-        variant="ghost"
-        size="sm"
-        className="cg-leave"
-        data-action="table-leave"
-        title="Un robot joue ta main à ta place"
-        onClick={() => act.send('table:leave')}
-      >
-        Quitter la table
-      </Button>
+      <LeaveTableButton onLeave={() => act.send('table:leave')} />
       <TarotActions t={t} me={me} chosen={chosen} act={act} />
     </>
   );
@@ -67,9 +59,9 @@ function TarotActions({
     myTurn = t.turn === me,
     { trumps, bouts } = trumpCount(mine);
   const chip = (
-    <RoleBadge className="trump-count" title="Atouts et Excuse dans ta main">
+    <TableBadge kind="trumps" title="Atouts et Excuse dans ta main">
       {`Atouts ${trumps} · bouts ${bouts}`}
-    </RoleBadge>
+    </TableBadge>
   );
   if (t.phase === 'call' && t.taker === me)
     return (
@@ -186,11 +178,9 @@ function TarotActions({
 /** Watching: the Tarot is played at its number of seats (robots on the free ones): take a robot's seat. */
 export function TarotWatch({ seats, act }: { seats: number; act: TableActions }) {
   return (
-    <div className="cg-watch">
-      <Note>{`Tu regardes la partie : le Tarot se joue à ${seats} (des robots complètent les places libres). Prends la place d'un robot : sa main et ses points deviennent les tiens.`}</Note>
-      <Button className="cg-join" data-action="table-join" onClick={act.join}>
-        Prendre une place
-      </Button>
-    </div>
+    <WatchBar
+      text={`Tu regardes la partie : le Tarot se joue à ${seats} (des robots complètent les places libres). Prends la place d'un robot : sa main et ses points deviennent les tiens.`}
+      onJoin={act.join}
+    />
   );
 }

@@ -1,10 +1,10 @@
 // The rules of the Trou du cul, with examples drawn with the same cards.
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Tdc as T } from '@slopesque/engines';
-import { Modal, Note } from '../../../design';
+import { Note, RulesModal, RulesSection } from '../../../design';
 import type { Suit } from '../model';
 import { RuleCards } from '../PlayingCard';
-import { RoleBadge } from '../SeatPill';
+import { TableBadge } from '../SeatPill';
 import { ROLE_WHEN } from './model';
 import { TdcCard } from './TdcCard';
 
@@ -17,7 +17,7 @@ const Row = ({ cards }: { cards: T.Card[] }) => (
     ))}
   </RuleCards>
 );
-const Role = ({ r }: { r: T.Role }) => <RoleBadge role={r}>{ROLES[r].name}</RoleBadge>;
+const Role = ({ r }: { r: T.Role }) => <TableBadge kind={r}>{ROLES[r].name}</TableBadge>;
 const ORDER = [
   C(3, 'C'),
   C(4, 'D'),
@@ -36,24 +36,21 @@ const ORDER = [
 
 export function TdcRules({ onClose }: { onClose: () => void }) {
   return (
-    <Modal title={`${CARD_GAME_NAMES.tdc} — les règles`} className="rules" size="lg" closeButton onClose={onClose}>
-      <section>
-        <h3>But</h3>
+    <RulesModal title={`${CARD_GAME_NAMES.tdc} — les règles`} onClose={onClose}>
+      <RulesSection title="But">
         <p>
           Se débarrasser de toutes ses cartes <b>le premier</b>. L'ordre de sortie donne les rôles de la manche, et des
           points au classement du salon.
         </p>
-      </section>
-      <section>
-        <h3>Valeur des cartes</h3>
+      </RulesSection>
+      <RulesSection title="Valeur des cartes">
         <p>De la plus faible à la plus forte (la couleur ne compte pas) :</p>
         <Row cards={ORDER} />
         <Note>
           Le <b>2</b> est la plus forte : personne ne peut le battre, il ferme le pli.
         </Note>
-      </section>
-      <section>
-        <h3>Jouer</h3>
+      </RulesSection>
+      <RulesSection title="Jouer">
         <p>
           Celui qui ouvre pose 1 carte, une paire, un brelan ou un carré <b>de même valeur</b>. Chacun à son tour pose{' '}
           <b>autant de cartes, plus fortes</b>, ou passe.
@@ -70,16 +67,14 @@ export function TdcRules({ onClose }: { onClose: () => void }) {
           <span className="rule-arrow ko">ni par</span>
           <Row cards={[C(5, 'C'), C(5, 'D')]} />
         </div>
-      </section>
-      <section>
-        <h3>Fin du pli</h3>
+      </RulesSection>
+      <RulesSection title="Fin du pli">
         <p>
           Quand tous les autres ont passé, le dernier à avoir posé ramasse le pli et rejoue ce qu'il veut. Qui a passé
           ne rejoue pas dans ce pli.
         </p>
-      </section>
-      <section>
-        <h3>Rôles et points</h3>
+      </RulesSection>
+      <RulesSection title="Rôles et points">
         <ol className="rule-roles">
           {(Object.keys(ROLES) as T.Role[]).map(r => (
             <li key={r}>
@@ -90,9 +85,8 @@ export function TdcRules({ onClose }: { onClose: () => void }) {
           ))}
         </ol>
         <Note>À 3 joueurs : Président, Neutre, Trou du cul.</Note>
-      </section>
-      <section>
-        <h3>Échanges à la manche suivante</h3>
+      </RulesSection>
+      <RulesSection title="Échanges à la manche suivante">
         <div className="rule-example">
           <Role r="tdc" />
           <span className="rule-arrow">donne ses 2 meilleures</span>
@@ -109,7 +103,7 @@ export function TdcRules({ onClose }: { onClose: () => void }) {
           Le Vice-trou du cul et le Vice-président échangent de même <b>1 carte</b>. Puis le <b>Trou du cul commence</b>
           .
         </p>
-      </section>
-    </Modal>
+      </RulesSection>
+    </RulesModal>
   );
 }

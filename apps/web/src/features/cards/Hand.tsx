@@ -2,8 +2,8 @@
 // hand; hovered it comes up, chosen higher with an outline (cards.css). The fan fits the hand's width, measured before
 // the cards are drawn — they take their place at once, nothing moves — and again when the panel is resized; a card
 // that leaves, the others close up. The cards keep their id (`data-card`): the animations read where they are.
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { cls, Pressable } from '../../design';
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { cls, cssVars, Pressable } from '../../design';
 import { fanOf, handAngle } from './model';
 
 interface HandCard {
@@ -44,12 +44,7 @@ export function Hand({ cards, onPick }: { cards: HandCard[]; onPick: (id: string
     n = cards.length;
   const fan = size && fanOf(n, size.w, size.cw, size.ch);
   return (
-    <div
-      className="cg-hand"
-      data-hand=""
-      ref={ref}
-      style={{ '--n': n, '--r': fan ? `${fan.r}px` : undefined } as CSSProperties}
-    >
+    <div className="cg-hand" data-hand="" ref={ref} style={cssVars({ n, r: fan ? `${fan.r}px` : undefined })}>
       {fan &&
         cards.map((c, i) => (
           <Pressable
@@ -57,7 +52,7 @@ export function Hand({ cards, onPick }: { cards: HandCard[]; onPick: (id: string
             className={cls('pcard in-hand', c.selected && 'is-selected', c.off && 'is-off', c.fresh && 'is-new')}
             data-action="card-pick"
             data-card={c.id}
-            style={{ '--a': `${handAngle(i, n, fan.step)}rad` } as CSSProperties}
+            style={cssVars({ a: `${handAngle(i, n, fan.step)}rad` })}
             aria-pressed={!!c.selected}
             onClick={() => onPick(c.id)}
           >

@@ -21,6 +21,12 @@ export default function Badges() {
         <Badge tone="custom" style={cssVars({ 'badge-bg': colorOf(140), 'badge-fg': 'var(--on-color)' })}>
           Couleurs propres
         </Badge>
+        <Badge
+          tone="custom"
+          style={cssVars({ 'badge-pad': '0 var(--space-3)', 'badge-text': 'var(--text-2xs)', 'badge-weight': 800 })}
+        >
+          Marges et texte propres
+        </Badge>
       </div>
       <div className="kit-row">
         <Badge size="xs">xs</Badge>
