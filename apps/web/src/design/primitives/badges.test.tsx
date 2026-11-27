@@ -61,6 +61,10 @@ describe('Badge, Avatar, Crown, Stack markup', () => {
     const robot = html(<Avatar name="R" hue={1} robot size="xs" />);
     expect(robot).toContain('avatar xs robot');
     expect(robot).toContain('<svg');
+    // a colour instead of the hue's (a card table's seat no player is behind): its initial kept
+    expect(html(<Avatar name="Biscotte" hue={1} color="var(--cg-robot)" size="xs" />)).toBe(
+      '<span class="avatar xs" style="--c:var(--cg-robot)">B</span>',
+    );
   });
   test('Crown is an image with a label; Stack sets its gap', () => {
     expect(html(<Crown />)).toContain('aria-label="Hôte"');

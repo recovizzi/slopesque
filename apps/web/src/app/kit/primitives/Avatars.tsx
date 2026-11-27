@@ -1,4 +1,4 @@
-// ?kit: Avatar, in its sizes, clickable, a robot's.
+// ?kit: Avatar, in its sizes, clickable, a robot's, a colour of its own (a robot's seat, its initial kept).
 import { Avatar } from '../../../design';
 
 export const title = 'Avatar';
@@ -14,6 +14,7 @@ export default function Avatars() {
       <Avatar name="Zoé" hue={140} size="lg" />
       <Avatar name="Max" hue={280} size="md" onClick={none} label="Profil" />
       <Avatar name="Robot" hue={0} robot size="xs" />
+      <Avatar name="Biscotte" hue={0} color="var(--muted)" size="xs" />
       <Avatar name="Robot" hue={0} robot />
       <Avatar name="Robot" hue={0} robot size="md" />
     </div>
