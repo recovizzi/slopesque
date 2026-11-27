@@ -19,6 +19,7 @@ import '../design/primitives/badge.css';
 import '../design/primitives/counter.css';
 import '../design/primitives/stack.css';
 import '../design/composites/page-card.css';
+import '../design/primitives/meter.css';
 import '../design/composites/timer.css';
 import '../design/primitives/avatar.css';
 import '../design/composites/choice.css';

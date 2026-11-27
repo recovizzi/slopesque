@@ -3,11 +3,12 @@
 // in the foreground (once its last trick is gathered) — made or fallen, each team's points, the score sheet, then the
 // next deal (« Continuer », who is ready, the time left) or the game's winner.
 import { Coinche as CO } from '@slopesque/engines';
-import { useStore } from '../../../app/store';
-import { Button, cls, Note, useNow } from '../../../design';
+import { useServerNow } from '../../../app/hooks';
+import { Button, cls, Note } from '../../../design';
+import { formatDuration } from '../../../lib/time';
 import { RoleBadge } from '../SeatPill';
 import { CoincheCard, Contract } from './CoincheCard';
-import { closedTrick, countLine, madeWords, secondsLeft, trumpOf, winWords, type NextDeal } from './model';
+import { closedTrick, countLine, madeWords, trumpOf, winWords, type NextDeal } from './model';
 
 type G = CO.Coinche;
 type Name = (seat: string) => string;
@@ -193,7 +194,6 @@ function Next({ next, me, name, onNext }: { next: NextDeal; me: string; name: Na
 
 /** The seconds left until the next deal (the server's time). */
 function Countdown({ at }: { at: number }) {
-  const now = useNow(1000),
-    skew = useStore(s => s.clockSkew);
-  return <b data-countdown={at}>{secondsLeft(at, now, skew)}</b>;
+  const now = useServerNow(1000);
+  return <b data-countdown={at}>{formatDuration(at - now, 'seconds', { unit: false })}</b>;
 }

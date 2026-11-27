@@ -195,7 +195,8 @@ describe('components keep the classes of the app', () => {
         </Timer>,
       ),
     ).toBe(
-      '<div class="timer urgent"><div class="timer-fill" style="--p:0.5"></div><span class="timer-text">3 s</span></div>',
+      '<div class="timer urgent"><div class="meter lg danger timer-bar" aria-hidden="true">' +
+        '<span class="meter-fill" style="--p:0.5"></span></div><span class="timer-text">3 s</span></div>',
     );
   });
 });

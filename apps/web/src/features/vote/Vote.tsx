@@ -3,10 +3,12 @@
 import type { CSSProperties } from 'react';
 import { needed, type Vote } from '@slopesque/engines';
 import type { MemberView } from '@slopesque/shared';
+import { useServerNow } from '../../app/hooks';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Button, cls, Icon, Note, useNow, Who } from '../../design';
-import { fmtLeft, voteCount } from './model';
+import { Button, cls, Icon, Note, Who } from '../../design';
+import { formatDuration } from '../../lib/time';
+import { voteCount } from './model';
 
 const RESULT = {
   yes: 'Accepté',
@@ -25,9 +27,8 @@ export function VoteCard({
   members: Map<string, MemberView>;
   me: string;
 }) {
-  const skew = useStore(s => s.clockSkew),
-    set = useStore(s => s.set);
-  const now = useNow(1000, !v.result);
+  const set = useStore(s => s.set);
+  const now = useServerNow(1000, !v.result);
   const need = needed(v),
     n = v.yes.length + v.no.length,
     mine = v.yes.includes(me) ? 'yes' : v.no.includes(me) ? 'no' : null;
@@ -47,7 +48,7 @@ export function VoteCard({
           </span>
           {!v.result && (
             <span className="vote-left" title="Temps restant">
-              {fmtLeft(v.ends - (now + skew))}
+              {formatDuration(v.ends - now, 'short', { hours: false })}
             </span>
           )}
         </div>

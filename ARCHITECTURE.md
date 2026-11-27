@@ -183,16 +183,18 @@ app/        la coque : App (état partagé de la coque), Header, LeftDrawer, Sta
 design/     la bibliothèque de composants, en couches (chacune n'importe que celles au-dessus d'elle) :
   tokens/     tokens.css (les jetons : couleurs, espacements, rayons, textes, profondeurs --z-*, teintes, durées), base.css
   primitives/ un élément sans logique d'application : Button, IconButton, Pressable, TextInput, Select, Checkbox,
-              Range, FileInput, Icon (+ icons.tsx), Avatar, Badge, Chip / Dot
+              Range, FileInput, Icon (+ icons.tsx), Avatar, Badge, Chip / Dot, Meter (valeur, parts empilées, paliers)
   composites/ plusieurs primitives et un comportement : Field, Note, EmptyState, Choice, Segmented, Tabs, Modal,
               ConfirmDialog, Drawer, Popover / Menu, Floating (fenêtre près de son bouton : emoji, GIF), Toast /
-              Toaster, HoverTip (l'infobulle des noms), Card, Timer, RichText, Who
+              Toaster, HoverTip (l'infobulle des noms), Card, Timer (sur Meter), Countdown / Elapsed (temps restant,
+              temps écoulé), RichText, Who
   game/       les pièces partagées par les activités (à venir)
-  cls.ts (cls, cssVars), hooks.ts : sous toutes les couches ; index.ts : tout, réexporté
+  cls.ts (cls, cssVars), hooks.ts, clock.ts (useNow) : sous toutes les couches ; index.ts : tout, réexporté
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
             chat/ (messages/ composer/ gifs/ emoji/)  poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
             rooms/  account/  palmares/  credit/  vote/  activity-picker/  web/
-lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), liens, emoji, appareil, caches, géométrie
+lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), durées (time.ts), liens, emoji, appareil,
+            caches, géométrie
             (sans DOM, sauf la copie de secours clipboard.ts et l'image allégée light-image.ts) ; comme design/,
             n'importe rien de features/ ni d'app/
 fx/         effets plein écran (canvas, éléments construits par le DOM)
@@ -235,6 +237,10 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 - **Tests de comportement** : un test qui clique, tape ou attend (Testing Library, `user-event`) commence par
   `// @vitest-environment happy-dom` ; les autres restent sans DOM (`renderToStaticMarkup`). Sans globales de Vitest,
   chaque fichier appelle `afterEach(cleanup)`. Ces dépendances sont de développement : rien dans l'extension.
+- **Le temps** : une durée s'écrit par `lib/time.ts` (`formatDuration` : `'seconds'`, `'short'`, `'long'`, `'clock'`,
+  et des options pour garder l'écriture de chaque écran), jamais par un formateur de la fonctionnalité ; l'heure du
+  serveur (mon horloge corrigée du décalage mesuré à la connexion) par `useServerNow()` / `useClockSkew()`
+  (`app/hooks.ts`), jamais en lisant `clockSkew` dans le store.
 - **Logique pure à part** : calculs, géométrie, tris et libellés dans `model.ts` (testés par Vitest) ; les
   composants affichent. Un rayon du Demi-disque est une valeur 0 → 100 ; seul le composant du disque parle en
   coordonnées SVG.

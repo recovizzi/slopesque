@@ -2,14 +2,14 @@
 // component: only it is drawn again every second) and the rules.
 import type { ReactNode } from 'react';
 import { IconButton, useNow } from '../../design';
-import { fmtClock } from './model';
+import { formatDuration } from '../../lib/time';
 
 /** The time since the game started. */
 function Clock({ start }: { start: number }) {
   const now = useNow(1000);
   return (
     <span className="cg-clock" title="Temps de jeu">
-      {fmtClock(now - start)}
+      {formatDuration(now - start, 'clock', { round: 'down' })}
     </span>
   );
 }

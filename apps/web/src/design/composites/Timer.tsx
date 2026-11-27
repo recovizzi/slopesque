@@ -1,6 +1,13 @@
-// The time left of a round (`.timer`): a bar that empties (`ratio` 1 → 0), its text in the middle, red when `urgent`.
-// useNow() gives the current time, refreshed while needed, to compute what is left.
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+// The time left of a round (`.timer`): a Meter that empties (`ratio` 1 → 0), red when `urgent`, and its text in the
+// middle (`children`: what is left, written by the feature or by a Countdown). The Meter is hidden from screen readers:
+// the text says the time.
+//   ratio     1 → 0, the part of the round left
+//   urgent    the last seconds: the bar in red (.urgent on .timer, as before)
+// Classes: .timer (read by the e2e), .timer-bar (its Meter), .timer-text. CSS: timer.css (the Meter's
+// --meter-fill-opacity: the bar a little faded).
+import type { ReactNode } from 'react';
+import { cls } from '../cls';
+import { Meter } from '../primitives/Meter';
 
 export interface TimerProps {
   ratio: number;
@@ -10,20 +17,9 @@ export interface TimerProps {
 
 export function Timer({ ratio, urgent, children }: TimerProps) {
   return (
-    <div className={`timer ${urgent ? 'urgent' : ''}`}>
-      <div className="timer-fill" style={{ '--p': ratio } as CSSProperties} />
+    <div className={cls('timer', urgent && 'urgent')}>
+      <Meter className="timer-bar" size="lg" value={ratio} tone={urgent ? 'danger' : 'accent'} />
       <span className="timer-text">{children}</span>
     </div>
   );
-}
-
-/** Date.now(), refreshed every `ms` while `on` (a round open, a vote running). */
-export function useNow(ms: number, on = true) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    if (!on) return;
-    const t = setInterval(() => setNow(Date.now()), ms);
-    return () => clearInterval(t);
-  }, [ms, on]);
-  return now;
 }

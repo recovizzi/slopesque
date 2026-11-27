@@ -164,21 +164,6 @@ export function heatPixels(n: number, pts: Point[]) {
 // ------------------------------------------------------------------ times and counts
 /** A poll's answer time: « 3 min », « 1 h ». */
 export const fmtDuration = (s: number) => (s < 3600 ? `${s / 60} min` : `${s / 3600} h`);
-/** Time left on the stage: « 42 s », « 4:05 », « 2 h 05 min ». */
-export function fmtLeft(ms: number) {
-  const s = Math.ceil(ms / 1000);
-  if (s < 60) return `${s} s`;
-  const h = Math.floor(s / 3600),
-    m = Math.floor((s % 3600) / 60);
-  return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m}:${String(s % 60).padStart(2, '0')}`;
-}
-/** Time left in a chat message (shorter): « 4:05 », « 2 h 05 ». */
-export function fmtLeftShort(ms: number) {
-  const s = Math.max(0, Math.ceil(ms / 1000)),
-    h = Math.floor(s / 3600),
-    m = Math.floor((s % 3600) / 60);
-  return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m}:${String(s % 60).padStart(2, '0')}`;
-}
 /** « 1 réponse », « 3 réponses ». */
 export const answers = (n: number) => `${n} réponse${n > 1 ? 's' : ''}`;
 /** A choice's share of the answers, in whole %. */

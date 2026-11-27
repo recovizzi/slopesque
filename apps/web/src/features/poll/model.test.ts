@@ -122,15 +122,9 @@ describe('the heatmap', () => {
 });
 
 describe('times and counts', () => {
-  test('the answer time and the time left', () => {
+  test('the answer time (the time left: lib/time.ts)', () => {
     expect(M.fmtDuration(180)).toBe('3 min');
     expect(M.fmtDuration(10800)).toBe('3 h');
-    expect(M.fmtLeft(41_200)).toBe('42 s');
-    expect(M.fmtLeft(245_000)).toBe('4:05');
-    expect(M.fmtLeft(7_500_000)).toBe('2 h 05 min');
-    expect(M.fmtLeftShort(245_000)).toBe('4:05');
-    expect(M.fmtLeftShort(7_500_000)).toBe('2 h 05');
-    expect(M.fmtLeftShort(-3000)).toBe('0:00');
   });
 
   test('answers and shares', () => {

@@ -1,0 +1,74 @@
+// Meter's markup: its fill (--p), its parts, its blocks and their thresholds, its size and tone, and what a screen
+// reader is told (role="meter" with a label, else hidden).
+import { renderToStaticMarkup as html } from 'react-dom/server';
+import { describe, expect, test } from 'vitest';
+import { Meter } from '..';
+
+const STRENGTH = [
+  { from: 0, tone: 'danger' },
+  { from: 0.5, tone: 'warn' },
+  { from: 1, tone: 'ok' },
+] as const;
+
+describe('Meter', () => {
+  test('a value: one fill, its share in --p (clamped to 0 → 1), hidden without a label', () => {
+    expect(html(<Meter value={0.25} />)).toBe(
+      '<div class="meter" aria-hidden="true"><span class="meter-fill" style="--p:0.25"></span></div>',
+    );
+    expect(html(<Meter value={1.4} />)).toContain('style="--p:1"');
+    expect(html(<Meter value={-2} />)).toContain('style="--p:0"');
+  });
+  test('its size and tone as words on the root (md and accent: none), its own class after', () => {
+    expect(html(<Meter size="lg" tone="danger" value={0.5} className="timer-bar" />)).toBe(
+      '<div class="meter lg danger timer-bar" aria-hidden="true"><span class="meter-fill" style="--p:0.5"></span></div>',
+    );
+    expect(html(<Meter size="xs" tone="soft" />)).toMatch(/^<div class="meter xs soft"/);
+    expect(html(<Meter tone="custom" data-poll="3" />)).toMatch(
+      /^<div class="meter custom" aria-hidden="true" data-poll="3">/,
+    );
+  });
+  test('a label: role="meter", its value in %', () => {
+    expect(html(<Meter value={0.724} label="Réponses reçues" />)).toBe(
+      '<div class="meter" role="meter" aria-label="Réponses reçues" aria-valuemin="0" aria-valuemax="100"' +
+        ' aria-valuenow="72"><span class="meter-fill" style="--p:0.724"></span></div>',
+    );
+  });
+  test('segments: one fill each, side by side, each in its tone (the root has none)', () => {
+    expect(
+      html(
+        <Meter
+          size="sm"
+          tone="danger"
+          segments={[
+            { value: 0.5, tone: 'ok' },
+            { value: 0.25, tone: 'danger' },
+            { value: 0.1, tone: 'accent' },
+          ]}
+        />,
+      ),
+    ).toBe(
+      '<div class="meter sm" aria-hidden="true"><span class="meter-fill ok" style="--p:0.5"></span>' +
+        '<span class="meter-fill danger" style="--p:0.25"></span><span class="meter-fill" style="--p:0.1"></span></div>',
+    );
+  });
+  test('steps: blocks, the first round(value × steps) lit, in the tone of the threshold reached', () => {
+    const at = (value: number) => html(<Meter size="xs" steps={3} value={value} thresholds={[...STRENGTH]} />);
+    const lit = (h: string) => h.match(/is-lit/g)?.length ?? 0;
+    expect(at(0)).toBe(
+      '<div class="meter xs steps danger" aria-hidden="true"><span class="meter-step"></span>' +
+        '<span class="meter-step"></span><span class="meter-step"></span></div>',
+    );
+    expect([lit(at(1 / 3)), at(1 / 3).match(/class="meter xs steps (\w+)"/)?.[1]]).toEqual([1, 'danger']);
+    expect([lit(at(2 / 3)), at(2 / 3).match(/class="meter xs steps (\w+)"/)?.[1]]).toEqual([2, 'warn']);
+    expect([lit(at(1)), at(1).match(/class="meter xs steps (\w+)"/)?.[1]]).toEqual([3, 'ok']);
+  });
+  test('thresholds on a plain value: the highest reached, else its own tone', () => {
+    const t = [
+      { from: 0.8, tone: 'ok' },
+      { from: 0.4, tone: 'warn' },
+    ] as const;
+    expect(html(<Meter value={0.2} tone="danger" thresholds={[...t]} />)).toMatch(/^<div class="meter danger"/);
+    expect(html(<Meter value={0.5} tone="danger" thresholds={[...t]} />)).toMatch(/^<div class="meter warn"/);
+    expect(html(<Meter value={0.9} tone="danger" thresholds={[...t]} />)).toMatch(/^<div class="meter ok"/);
+  });
+});

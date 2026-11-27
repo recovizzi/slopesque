@@ -1,24 +1,20 @@
-/* Timer: the time left of a round (.timer): a bar that empties (--p from 1 to 0), its text in the middle. */
+/* Timer: the time left of a round (.timer): a Meter (.timer-bar, size lg, faded a little, its fill scaled) and its
+   text in the middle (.timer-text). */
 .timer {
   position: relative;
   width: min(100%, 520px);
-  height: 22px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  overflow: hidden;
   margin-top: var(--space-2);
 }
-.timer-fill {
-  position: absolute;
-  inset: 0;
-  transform-origin: left;
-  transform: scaleX(var(--p, 1));
-  background: var(--accent);
-  opacity: 0.85;
-  transition: transform var(--duration) linear;
+.timer-bar {
+  --meter-fill-opacity: 0.85;
 }
-.timer.urgent .timer-fill {
-  background: var(--danger);
+/* its fill is scaled rather than sized (as the Timer has always been drawn): moved by the compositor at each refresh,
+   its edge drawn to the same pixel */
+.timer-bar > .meter-fill {
+  inline-size: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+  transition-property: transform;
 }
 .timer-text {
   position: absolute;

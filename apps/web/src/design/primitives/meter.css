@@ -1,0 +1,63 @@
+/* Meter: a bar that measures (.meter): a fill per value or part (.meter-fill, its share in --p), or blocks
+   (.meter.steps, .meter-step.is-lit). Its custom properties, each with its default here: --meter-color (the fill:
+   --accent, or its tone), --meter-track (the empty part: --surface-2), --meter-height (by its size: 12px),
+   --meter-fill-opacity (1), --meter-fill-radius (0: square, cut by the track's round ends), --meter-speed
+   (--duration). No default is set on .meter itself: a feature's class sets them without depending on the order of
+   the stylesheets. */
+.meter {
+  display: flex;
+  block-size: var(--meter-height, 12px);
+  border-radius: var(--radius-pill);
+  background: var(--meter-track, var(--surface-2));
+  overflow: hidden;
+}
+.meter.xs {
+  --meter-height: 5px;
+}
+.meter.sm {
+  --meter-height: 6px;
+}
+.meter.lg {
+  --meter-height: 22px;
+}
+.meter-fill {
+  flex: none;
+  inline-size: calc(var(--p, 0) * 100%);
+  background: var(--meter-color, var(--accent));
+  border-radius: var(--meter-fill-radius, 0);
+  opacity: var(--meter-fill-opacity, 1);
+  transition: inline-size var(--meter-speed, var(--duration)) linear;
+}
+.meter.soft,
+.meter-fill.soft {
+  --meter-color: color-mix(in srgb, var(--accent) 45%, var(--surface-2));
+}
+.meter.ok,
+.meter-fill.ok {
+  --meter-color: var(--ok);
+}
+.meter.warn,
+.meter-fill.warn {
+  --meter-color: var(--warn);
+}
+.meter.danger,
+.meter-fill.danger {
+  --meter-color: var(--danger);
+}
+/* in blocks: each one a track of its own, the lit ones in the tone */
+.meter.steps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--space-2);
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.meter-step {
+  border-radius: var(--radius-pill);
+  background: var(--meter-track, var(--surface-2));
+}
+.meter-step.is-lit {
+  background: var(--meter-color, var(--accent));
+}

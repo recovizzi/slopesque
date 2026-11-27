@@ -1,9 +1,21 @@
 // The shell's behaviours (App.tsx): the theme, the classes on <body> that the CSS lays the panel out with, Escape,
-// the chat opened on a vote that starts outside the Chat activity.
+// the chat opened on a vote that starts outside the Chat activity; and the server's time, for every feature.
 import { useEffect, useEffectEvent, useRef } from 'react';
 import type { RoomState } from '@slopesque/shared';
+import { useNow } from '../design';
 import { setPickerTheme } from '../features/chat/emoji/picker';
 import type { Device } from '../lib/device';
+import { useStore } from './store';
+
+/** The server's time − this device's (ms), measured at the handshake: for a piece that keeps its own time (a
+ *  `<Countdown skew>`, the wheel's needle drawn each frame). */
+export const useClockSkew = () => useStore(s => s.clockSkew);
+
+/** The server's time (this device's clock corrected by the skew), refreshed every `every` ms while `on`: the time
+ *  left of a round, a poll, a vote is the server's deadline minus this. */
+export function useServerNow(every = 1000, on = true) {
+  return useNow(every, on) + useClockSkew();
+}
 
 /** The device's theme: the page's, and the emoji picker's (a web component, which reads its own class). */
 export function useTheme(theme: Device['theme']) {

@@ -4,10 +4,12 @@
 import { useState } from 'react';
 import { hueColor, Poll } from '@slopesque/engines';
 import type { ChatPollView, MemberView, PollAnswer as Answer } from '@slopesque/shared';
+import { useServerNow } from '../../app/hooks';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Button, Icon, Note, useNow } from '../../design';
-import { answers, fmtLeftShort } from './model';
+import { Button, Icon, Note } from '../../design';
+import { formatDuration } from '../../lib/time';
+import { answers } from './model';
 import { PollAnswer } from './PollAnswer';
 import { PollResults } from './PollResults';
 
@@ -113,11 +115,10 @@ export function PollCard({
 
 /** The poll's time left, refreshed every second (only this line is drawn again). */
 function TimeLeft({ deadline }: { deadline: number }) {
-  const skew = useStore(s => s.clockSkew),
-    now = useNow(1000);
+  const now = useServerNow(1000);
   return (
     <span className="vote-left" title="Temps restant">
-      {fmtLeftShort(deadline - (now + skew))}
+      {formatDuration(deadline - now, 'short')}
     </span>
   );
 }

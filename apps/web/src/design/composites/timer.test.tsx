@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Time: Timer shows what is left (its bar, urgent in red), and useNow refreshes the time while it is on.
+// Time: Timer shows what is left (its Meter, urgent in red), and useNow refreshes the time while it is on.
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Timer, useNow } from '..';
@@ -30,7 +30,8 @@ describe('Timer and useNow', () => {
     act(() => void vi.advanceTimersByTime(2_000));
     expect(screen.getByText('4 s')).toBeTruthy();
     expect(timer.classList.contains('urgent')).toBe(true);
-    expect((document.querySelector('.timer-fill') as HTMLElement).style.getPropertyValue('--p')).toBe(
+    expect(timer.querySelector('.meter')!.classList.contains('danger')).toBe(true); // the bar in red
+    expect((document.querySelector('.timer .meter-fill') as HTMLElement).style.getPropertyValue('--p')).toBe(
       String(4_000 / 30_000),
     );
   });

@@ -1,13 +1,13 @@
 // Check 9 of check-source.mjs: the layers of the component library (openspec refactor-architecture, decision 18).
 // design/ is tokens/ → primitives/ → composites/ → game/: a file imports only its own layer and the layers above it;
-// cls.ts and hooks.ts (under all of them) import no layer; index.ts may import every layer (the ?kit page is app/kit/).
+// cls.ts, hooks.ts and clock.ts (under all of them) import no layer; index.ts may import every layer (the ?kit page is app/kit/).
 // And design/ reads neither the store nor the network: no zustand, no socket.io-client, no app/store or app/net, no
 // lib/ module that calls the network, no fetch / WebSocket of its own; from @slopesque/shared, types only.
 import fs from 'node:fs';
 import path from 'node:path';
 
 const RANK = { tokens: 0, primitives: 1, composites: 2, game: 3 };
-const ROOT_RANK = { 'cls.ts': 0, 'hooks.ts': 0, 'index.ts': 4 };
+const ROOT_RANK = { 'cls.ts': 0, 'hooks.ts': 0, 'clock.ts': 0, 'index.ts': 4 };
 /** The rank of a file of design/ in its layers (undefined: not in design/, null: in a folder that is no layer). */
 function rank(f) {
   const parts = f.split('/');

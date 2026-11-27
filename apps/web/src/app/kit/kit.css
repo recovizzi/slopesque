@@ -176,3 +176,18 @@ body.kit #app {
   background: var(--surface);
   border: 1px solid var(--border);
 }
+/* pieces that take the width they are given (Meter, Timer), each one after its name */
+.kit-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 340px);
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  margin: 0;
+}
+.kit-list > dt {
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+.kit-list > dd {
+  margin: 0;
+}
