@@ -1,10 +1,11 @@
 // The chat (openspec: chat-activity, data-retention): its lines (messages/), the panels and the field at its bottom
-// (composer/), a picture dropped on it, the windows its commands open. In the left drawer, or filling the stage in the
-// Chat activity. A note under it says what failed (to me only), 8 s.
+// (composer/), a file dropped on it (a DropZone: any file, the upload panel says when it is not a picture), the
+// windows its commands open. In the left drawer, or filling the stage in the Chat activity. A note under it answers a
+// command or says what failed in the chat (to me only), 8 s; what fails elsewhere is a Toast (app/store.ts).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
-import { cls, Icon } from '../../design';
+import { DropZone, Note } from '../../design';
 import { loadCodes, type CustomEmoji } from '../../lib/emoji';
 import { ChatModals } from './ChatModals';
 import { Composer } from './composer/Composer';
@@ -17,6 +18,7 @@ import { MessageList } from './messages/MessageList';
 export { People } from './People';
 
 const NOTE_MS = 8000;
+const anyFile = () => true;
 
 export function Chat() {
   const emoji = useStore(s => s.room!.emoji),
@@ -28,7 +30,6 @@ export function Chat() {
   const files = useAttachments(inputRef, custom);
   const [replyTo, setReplyTo] = useState<MessageView | null>(null);
   const [modal, setModal] = useState<ChatModal>(null);
-  const [dropping, setDropping] = useState(false);
 
   useEffect(() => {
     void loadCodes();
@@ -41,23 +42,12 @@ export function Chat() {
   }, [note, set]);
 
   return (
-    <div
-      className={cls('chat-box', dropping && 'is-drop')}
-      data-dropzone
-      onDragOver={e => {
-        if (!e.dataTransfer.types.includes('Files')) return;
-        e.preventDefault();
-        setDropping(true);
-      }}
-      onDragLeave={e => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropping(false);
-      }}
-      onDrop={e => {
-        e.preventDefault();
-        setDropping(false);
-        const f = e.dataTransfer.files[0];
-        if (f) void files.choose(f);
-      }}
+    <DropZone
+      className="chat-box"
+      label="Dépose ton image"
+      icon="file"
+      accept={anyFile}
+      onFile={f => void files.choose(f)}
     >
       <MessageList
         custom={custom}
@@ -67,7 +57,7 @@ export function Chat() {
         }}
       />
       <ChatPanels files={files} />
-      {note && <p className="chat-note">{note}</p>}
+      {note && <Note className="chat-note">{note}</Note>}
       <Composer
         key={roomKey} // another room: its own draft
         inputRef={inputRef}
@@ -77,11 +67,7 @@ export function Chat() {
         custom={custom}
         onModal={setModal}
       />
-      <div className="drop-hint" aria-hidden="true">
-        <Icon name="file" />
-        Dépose ton image
-      </div>
       <ChatModals modal={modal} onModal={setModal} />
-    </div>
+    </DropZone>
   );
 }

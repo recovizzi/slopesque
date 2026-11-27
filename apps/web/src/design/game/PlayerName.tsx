@@ -6,6 +6,7 @@
 //   name        the name
 //   me          « (toi) » after it
 //   host        the crown after it (and the absence's tooltip says /hote)
+//   crown       false: no crown after the host's name (a row that says the role elsewhere: the players' list)
 //   presence    { state, since } (MemberView's presence and awaySince): the moon while away
 //   spectator   « (spectateur) » after it
 //   bot         a robot plays (the robot's icon after it)
@@ -24,11 +25,13 @@ export interface PlayerNameProps extends Omit<ComponentProps<'span'>, 'children'
   presence?: PresenceInfo;
   spectator?: boolean;
   bot?: boolean;
+  crown?: boolean;
 }
 
 const BOT_TITLE = 'Un robot joue cette place';
 
-export function PlayerName({ name, me, host, presence, spectator, bot, className, ...rest }: PlayerNameProps) {
+export function PlayerName(props: PlayerNameProps) {
+  const { name, me, host, presence, spectator, bot, crown = true, className, ...rest } = props;
   return (
     <span className={cls('player-name', className)} {...rest}>
       {name}
@@ -39,7 +42,7 @@ export function PlayerName({ name, me, host, presence, spectator, bot, className
         </>
       )}
       {presence && <Presence state={presence.state} since={presence.since} host={host} />}
-      {host && (
+      {host && crown && (
         <>
           {' '}
           <Crown />

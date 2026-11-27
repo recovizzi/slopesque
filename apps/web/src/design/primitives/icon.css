@@ -1,5 +1,5 @@
-/* Icon: the host's crown (.crown, Crown; .emoji: the 👑 glyph). Custom properties, set by a feature on its own class:
-   --crown-size (the icon's size, 14px), --crown-shift (the icon's vertical-align, baseline). */
+/* Icon: the host's crown (.crown, Crown; .sm: smaller; .emoji: the 👑 glyph). Custom properties, set by a feature on
+   its own class: --crown-size (the icon's size, 14px), --crown-shift (the icon's vertical-align, baseline). */
 .crown {
   color: var(--crown);
   vertical-align: -2px;
@@ -8,6 +8,9 @@
   width: var(--crown-size, 14px);
   height: var(--crown-size, 14px);
   vertical-align: var(--crown-shift, baseline);
+}
+.crown.sm {
+  --crown-size: 12px;
 }
 .crown.emoji {
   font-size: var(--text-xl);

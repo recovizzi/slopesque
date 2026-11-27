@@ -16,7 +16,7 @@ type Changes = { name?: string; hue?: number; quick?: string };
 async function save(p: Changes) {
   const r = await request('profile:update', p);
   if (r.ok) useStore.getState().set({ account: r.value });
-  else useStore.getState().set({ note: r.error });
+  else useStore.getState().fail(r.error);
 }
 
 export function Profile({ onCode }: { onCode: () => void }) {

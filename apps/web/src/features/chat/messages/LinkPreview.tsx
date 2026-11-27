@@ -1,8 +1,7 @@
 // The preview of a message's first link, read by the server (openspec: chat-activity, Aperçu des liens): a card (site,
 // title, description, picture), or a video — its thumbnail and a play button, the player loaded only after a click.
-import type { CSSProperties } from 'react';
 import type { LinkPreview as Preview } from '@slopesque/shared';
-import { cls, Icon, Pressable } from '../../../design';
+import { cls, cssVars, Icon, Pressable } from '../../../design';
 import { cssUrl } from '../model';
 
 const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer nofollow' } as const;
@@ -35,7 +34,7 @@ export function LinkPreview({ p, playing, onPlay }: { p: Preview; playing: boole
         ) : (
           <Pressable
             className="lp-thumb"
-            style={{ '--img': cssUrl(p.image ?? '') } as CSSProperties}
+            style={cssVars({ img: cssUrl(p.image ?? '') })}
             title="Lire la vidéo ici"
             aria-label={`Lire la vidéo ${p.title}`}
             onClick={onPlay}

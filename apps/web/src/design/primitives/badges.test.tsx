@@ -83,6 +83,7 @@ describe('Badge, Avatar, Crown, Stack markup', () => {
     expect(html(<Crown label="Numéro 1" className="x" />)).toMatch(
       /^<span class="crown x" role="img" aria-label="Numéro 1" title="Numéro 1"><svg/,
     );
+    expect(html(<Crown size="sm" />)).toContain('class="crown sm"');
     expect(html(<Stack dir="row" gap={3} />)).toContain('stack row');
   });
 });

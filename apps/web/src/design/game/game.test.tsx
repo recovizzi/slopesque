@@ -63,6 +63,10 @@ describe('PlayerName', () => {
     expect(all).toMatch(/^<span class="player-name">Tom <i>\(toi\)<\/i> <span class="crown"[^>]*aria-label="Hôte"/);
     expect(all).toContain(' <i>(spectateur)</i> <span class="player-name-bot" role="img" aria-label="Robot"');
   });
+  test("crown false: the host without the crown (its role is said elsewhere), the absence still the host's", () => {
+    const m = html(<PlayerName name="Léa" host crown={false} />);
+    expect(m).toBe('<span class="player-name">Léa</span>');
+  });
   test('away: the moon after « (toi) », the host hint in its tooltip from 5 min', () => {
     render(<PlayerName name="Léa" me host presence={{ state: 'away', since: T0 - 6 * 60_000 }} />);
     const moon = document.querySelector('.player-name .presence')!;

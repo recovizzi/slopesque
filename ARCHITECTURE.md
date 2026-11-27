@@ -247,6 +247,9 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   et des options pour garder l'écriture de chaque écran), jamais par un formateur de la fonctionnalité ; l'heure du
   serveur (mon horloge corrigée du décalage mesuré à la connexion) par `useServerNow()` / `useClockSkew()`
   (`app/hooks.ts`), jamais en lisant `clockSkew` dans le store.
+- **Erreurs** : l'erreur qu'une action faite hors du chat reçoit du serveur (réglages, compte, rôle d'hôte) passe par
+  `fail()` du store et s'affiche en `Toast` (le `Toaster` de `App`), où que l'on soit dans le panneau ; une commande
+  du chat ou une action dans le chat (réaction, vote) répond sous le chat (`note` du store) ; une scène garde sa ligne.
 - **Logique pure à part** : calculs, géométrie, tris et libellés dans `model.ts` (testés par Vitest) ; les
   composants affichent. Un rayon du Demi-disque est une valeur 0 → 100 ; seul le composant du disque parle en
   coordonnées SVG.

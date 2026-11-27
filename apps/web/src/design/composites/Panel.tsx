@@ -1,8 +1,10 @@
 // A bordered surface that holds a block of the interface (a vote, a poll, a count, a warning), and its head.
 // Panel props: `as` (div, section, aside, article), `tone` (plain, sunken, accent, ok, danger, dashed: the
 // colours of its frame and background), `pad` (xs, sm, md by default, lg), `elevated` (a shadow), `className`, and
-// the other attributes of the element. PanelHead props: `icon`, `title`, `aside` (what sits at the end: a timer, a
-// counter). CSS custom properties: none (the tone sets the frame). Sheet: panel.css.
+// the other attributes of the element. PanelHead props: `icon`, `title`, `aside` (what sits at the end, in a
+// row: a timer, a counter, a size and a close button). CSS custom properties (panel.css; set on the feature's own class): --panel-gap (between its blocks),
+// --panel-pad (its padding, at any `pad`), --panel-line (its border's colour; the tone sets it otherwise).
+// Sheet: panel.css.
 import type { ComponentProps, ReactNode } from 'react';
 import { cls } from '../cls';
 import { Icon, type IconName } from '../primitives/Icon';

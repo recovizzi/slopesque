@@ -11,12 +11,9 @@ export const RESTYLE = {
   'features/cards/coinche/pile.css': 1,
   'features/cards/holdem/controls.css': 2,
   'features/cards/tarot/tarot.css': 1,
-  'features/chat/gif.css': 3,
-  'features/chat/stage.css': 1,
-  'features/credit/credit.css': 7,
   'features/disk/disk.css': 1,
   'features/rooms/rooms.css': 5,
-  'features/vote/vote.css': 5,
+  'features/vote/vote.css': 2,
   'features/web/web.css': 1,
   'features/wheel/wheel.css': 1,
 };
@@ -25,7 +22,6 @@ export const RESTYLE = {
 export const CROSS_FEATURE = {
   'features/cards/coinche/CoincheTable.tsx': 2,
   'features/cards/holdem/HoldemMe.tsx': 1,
-  'features/chat/messages/MessageList.tsx': 1,
   'features/palmares/Palmares.tsx': 1,
   'features/poll/ChoiceRow.tsx': 2,
 };
@@ -57,11 +53,11 @@ export const LAYOUT_VALUES = {
   'features/cards/won.css': 8,
   'features/chat/chat.css': 7,
   'features/chat/emoji.css': 4,
-  'features/chat/gif.css': 5,
+  'features/chat/gif.css': 3,
   'features/chat/links.css': 1,
   'features/chat/reply.css': 8,
   'features/chat/stage.css': 1,
-  'features/credit/credit.css': 5,
+  'features/credit/credit.css': 2,
   'features/disk/disk.css': 1,
   'features/palmares/palmares.css': 1,
   'features/poll/answer.css': 5,
@@ -99,16 +95,11 @@ export const NATIVE_DIALOGS = {};
 /** `as CSSProperties` outside design/, per file. */
 export const STYLE_CASTS = {
   'app/settings/Profile.tsx': 2,
-  'features/chat/messages/LinkPreview.tsx': 1,
-  'features/chat/messages/MediaBox.tsx': 1,
-  'features/chat/messages/Reactions.tsx': 1,
-  'features/credit/Credit.tsx': 1,
   'features/disk/AmphiBoard.tsx': 2,
   'features/disk/DiskActions.tsx': 1,
   'features/disk/DiskBoard.tsx': 1,
   'features/disk/Ranking.tsx': 1,
   'features/palmares/Palmares.tsx': 1,
-  'features/vote/Vote.tsx': 1,
 };
 
 /** Rules whose whole block (4 declarations or more) repeats a rule of another stylesheet, per stylesheet. */
@@ -117,9 +108,7 @@ export const DUPLICATE_BLOCKS = {
   'design/primitives/avatar.css': 1,
   'features/account/account.css': 1,
   'features/activity-picker/activity-picker.css': 1,
-  'features/cards/won.css': 2,
-  'features/chat/media.css': 2,
-  'features/disk/disk.css': 1,
+  'features/cards/won.css': 1,
   'features/poll/answer.css': 3,
   'features/poll/poll.css': 1,
   'features/vote/vote.css': 1,

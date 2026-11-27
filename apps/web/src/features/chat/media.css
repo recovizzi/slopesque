@@ -1,4 +1,5 @@
-/* The chat's pictures, panels, sticker grid and drop hint (its « + » menu: design/composites/menu.css). */
+/* The chat's pictures, panels and sticker grid (its « + » menu: design/composites/menu.css; the hint of a picture
+   dragged over it: design/composites/drop-zone.css). */
 /* a picture's size is known before it loads (no jump): the largest that fits --maxw × --maxh and the column, its
    proportions kept, never above its own size */
 .msg-sticker,
@@ -41,38 +42,22 @@
 }
 .chat-note {
   margin: 0 var(--space-5) var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--muted);
 }
+/* a panel above the field (a Panel, sunken): the file chosen, the stickers */
 .chat-panel {
   margin: 0 var(--space-4) var(--space-3);
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
   max-height: 60%;
   overflow: auto;
   flex: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-2);
 }
-.panel-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  font-size: var(--text-md);
-}
-.panel-head b {
-  flex: 1;
-  min-width: 0;
+.upload-name {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.panel-head small {
-  color: var(--muted);
-  white-space: nowrap;
+.upload-size {
+  font-size: calc(var(--text-md) / 1.2); /* the <small> of the head's text */
 }
 .upload-preview {
   display: grid;
@@ -147,7 +132,4 @@
 .sticker-del svg {
   width: 10px;
   height: 10px;
-}
-.chat-box.is-drop .drop-hint {
-  display: grid;
 }

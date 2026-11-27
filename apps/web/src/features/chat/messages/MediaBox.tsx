@@ -1,9 +1,9 @@
 // A picture in a message (openspec: chat-activity, data-retention): gone (a chat image after a week, a sticker removed
 // from the room's library), or the picture at its size known before it loads (no jump); a GIF, loaded once from its
 // provider and kept on this device (lib/gif-cache.ts), has its badge and a star for my favourites.
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import type { GifRef, MediaView } from '@slopesque/shared';
-import { cls, Icon, Pressable } from '../../../design';
+import { cls, cssVars, Icon, Pressable } from '../../../design';
 import { localGif } from '../../../lib/gif-cache';
 
 const ALT = { sticker: 'Sticker', image: 'Image', gif: 'GIF' };
@@ -35,7 +35,7 @@ export function MediaBox({ m, favorite, onStar }: { m: MediaView; favorite: bool
         </span>
       </span>
     );
-  const style = { '--w': m.w, '--h': m.h } as CSSProperties;
+  const style = cssVars({ w: m.w, h: m.h });
   const img = (
     <img
       className={`msg-${m.kind}`}
