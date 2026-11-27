@@ -63,6 +63,19 @@ Les activités dépendent du `RoomRegistry`, jamais du `RoomHub` : pas de dépen
 *Alternative rejetée* : classes simples appelées par le hub (moins standard, pas d'injection : tests et
 dépendances à la main) — choix de l'utilisateur.
 
+> **Réalisé autrement (bilan du 2026-11-27, voir décision 12)** : le noyau s'est découpé plus finement que l'arbre
+> ci-dessus. `rooms/` garde `RoomRegistry` (salons en mémoire, joueurs connectés, `saveRules` / `setLive`), mais
+> l'émission est à `RoomEvents`, les lignes du salon à `RoomVoice`, les membres à `RoomMembers`, les classements à
+> `Scores`, les votes à `Votes`, l'aiguillage d'activité à `ActivitySwitch` ; le moyeu (`HubModule`) réunit `RoomHub`
+> (qui n'aiguille plus que l'entrée dans un salon), `Presence`, `RoomHost`, `SocialCredit`, `RoomStates`,
+> `AdminNotices`. Le contrat `Activity` est devenu `key`, `label`, `view` et, au besoin, `ready`, `session`, `init`,
+> `restore`, `forget`, `cancel`, `choose`, `chosen`, `reset`, `left` (`onLeave` → `left`) ; les activités sont
+> trouvées par la découverte de Nest (`@RoomActivity()`), plus par le jeton `ACTIVITIES`. `rt.slots.<clé>` est typé
+> par augmentation de `RoomSlots` dans le module de l'activité. Le chat sans autre activité est lui aussi une
+> activité (`activities/chat/`). Les activités dépendent des services du noyau (pas seulement du `RoomRegistry`),
+> jamais du moyeu. Exigences : `code-architecture` (« Noyau des salons sans activité », « Activités et jeux inscrits
+> par la découverte de Nest », « Un module Nest par domaine »).
+
 ### 2. Interface : React partout, rangé par fonctionnalité
 ```
 apps/web/src/
@@ -84,6 +97,14 @@ d'écrire du HTML.
 *Alternative rejetée* : garder les vues en chaînes et ne faire que les ranger (proposé, refusé : « purger le code
 pour passer entièrement à un format propre »).
 
+> **Réalisé autrement (bilan du 2026-11-27)** : pas de `features/effects/` ni de `features/tdc/` au premier niveau :
+> les effets restent dans `fx/`, le Trou du cul est `features/cards/tdc/`. `lib/` est sans DOM sauf deux exceptions
+> nommées (copie de secours `clipboard.ts`, image allégée `light-image.ts`) et, comme `design/`, n'importe rien de
+> `features/` ni d'`app/` (vérifié par `check-source.mjs`). `GifPop` est devenu `GifPicker` ; la fenêtre emoji, l'infobulle
+> (`HoverTip`) et les fenêtres près d'un bouton (`Floating`) sont en React (tâche 7.1). Les vols de jetons du
+> Hold'em sont dessinés par React dans leur propre petite racine. Exigences : `code-architecture` (« Couches de
+> l'interface », « Interface sans HTML texte ni élément construit à la main »).
+
 ### 3. Bibliothèque de composants (`design/`)
 Jetons dans `design/tokens.css` (couleurs claires / sombres, rayons, espacements, ombres, tailles de texte, durées)
 — les valeurs actuelles, nommées. Composants : `Button` (variantes primaire / fantôme / danger, tailles), `IconButton`,
@@ -95,20 +116,39 @@ Jetons dans `design/tokens.css` (couleurs claires / sombres, rayons, espacements
 *Alternatives rejetées* : CSS Modules (classes hachées : casse les sélecteurs e2e et le thème global) ; une
 bibliothèque externe (poids dans l'extension, autre apparence).
 
+> **Complété (bilan du 2026-11-27)** : la bibliothèque compte aussi `Pressable` (zone cliquable nue), `FileInput`,
+> `Range`, `Choice`, `Floating`, `HoverTip`, `RichText` et `LinkButton` ; `Menu` est dans `Popover.tsx`, `EmptyState`
+> dans `Note.tsx` ; tout est exporté par `design/index.ts`. Le catalogue des pièces et leur évolution relèvent de la
+> capacité `ui-library` ; `code-architecture` n'en garde que la règle (« Contrôles de la bibliothèque de composants »).
+
 ### 4. Styles à côté des composants
 `style.css` est découpé : `design/*.css` (base, jetons, composants) et `features/<x>/<x>.css` importés par leur
 composant. Ordre de cascade : jetons → base → composants → fonctionnalités. Aucune valeur de couleur en dur hors des
 jetons.
 *Alternative rejetée* : une feuille unique rangée en sections (déjà le cas : 97 Ko, introuvable).
 
+> **Remplacé (bilan du 2026-11-27)** : les feuilles vivent bien à côté de leur code, mais **aucun composant ne les
+> importe** : `app/styles.ts` est la seule liste, ordonnée, de toutes les feuilles (jetons → base → `design/` →
+> `app/` → fonctionnalités → effets → infobulle → `?kit`), pour un ordre de cascade lisible et unique ; l'import d'une
+> feuille par un composant fait échouer `check-source.mjs`. « Aucune couleur en dur » vaut aussi dans les `.ts` /
+> `.tsx` (décision 13).
+
 ### 5. Tailles et lisibilité
 Environ 300 lignes au plus par fichier (une exception dit pourquoi en tête) ; lignes ≤ 140 caractères dans le
 nouveau code ; un composant par responsabilité. Une règle de lint vérifie la longueur des fichiers.
+
+> **Réalisé autrement (bilan du 2026-11-27)** : la longueur des lignes est celle de Prettier (`printWidth: 120`,
+> `.prettierrc.json`), pas 140. La taille des fichiers est vérifiée par `tools/check-size.mjs` (300 lignes, exception
+> par un commentaire `size-exception:` dans les cinq premières lignes), lancé par le `lint` de chaque paquet et par
+> `pnpm lint:tools` ; aucun fichier n'a d'exception aujourd'hui.
 
 ### 6. Vérification à chaque étape
 `pnpm check` et toute la suite e2e verts à chaque commit ; captures avant (référence prise sur `main` avant la
 refonte) et après comparées à l'œil, fonctionnalité par fonctionnalité. Le port des e2e devient réglable
 (`E2E_PORT`) pour lancer plusieurs suites en parallèle.
+
+> **Complété (bilan du 2026-11-27)** : les tests d'intégration du serveur ont aussi chacun leur port, décalé par
+> `TEST_PORT_OFFSET`, pour deux suites à la fois (deux worktrees).
 
 ### 7. Ordre et parallélisme
 1. Fondations : port e2e, captures de référence, `design/` (jetons, composants, page `?kit`), `Icon`, découpe du CSS,
@@ -132,6 +172,15 @@ Chaque domaine porte ses types et ses schémas zod d'intentions ; `intents.ts` l
 qu'avant le découpage.
 *Alternative rejetée* : un paquet par domaine (trop de plomberie pour un monorepo de cette taille).
 
+> **Réalisé (bilan du 2026-11-27)** : les domaines sont `handshake.ts`, `room.ts`, `chat.ts`, `disk.ts`, `poll.ts`,
+> `wheel.ts`, `web.ts`, `effects.ts`, `palmares.ts`, `cards/` (`card.ts`, `table.ts`, `tdc.ts`, `tarot.ts`,
+> `holdem.ts`, `coinche.ts`), `common.ts` (aides internes : `same`, `keysOf`, `literals`) et `intents.ts` ;
+> `protocol/index.ts` réexporte les types de chaque domaine et ses valeurs publiques nommées une à une, `protocol.ts`
+> réexporte `protocol/index.ts`. Le test n'est pas une égalité avec l'ancien registre mais un **instantané**
+> (`protocol.test.ts`) : noms des intentions, empreinte JSON Schema de chaque schéma, exports d'exécution du paquet,
+> `PROTOCOL_VERSION` et chaque constante. Chaque domaine déclare aussi son entrée du catalogue (décision 12 ; tâche
+> 7.3) : `ACTIVITY_NAMES`, `DISK_MODE_NAMES`, `CARD_GAMES` et ce qui en découle, et les schémas en sont tirés.
+
 ### 9. Une seule source pour les types d'un jeu
 Les vues du protocole (`TdcRoundView`, `TarotDealView`, `HoldemView`, `CoincheView`) sont définies à partir des
 types des moteurs (ce que voit une place), au lieu d'être recopiées : l'interface et le serveur n'ont plus besoin
@@ -147,6 +196,17 @@ valeurs d'exécution qu'il réexporte ou dont il dérive ses constantes (`KEY_AL
 - Extension : `// @ts-check` et JSDoc, vérifiés par `tsc` (pas de build TypeScript ajouté).
 - Moteurs : `tarot.ts`, `tarot-ai.ts`, `holdem.ts` découpés par responsabilité (donne, coups, décompte) ; les tests
   des moteurs et les duels de robots (`pnpm tarot:duel`…) donnent les mêmes résultats.
+
+> **Réalisé autrement (bilan du 2026-11-27)** : la taille n'est pas dans `check-source` mais dans
+> `tools/check-size.mjs`, commun à tous les paquets (décision 5) ; `check-source.mjs` reste propre au web et vérifie
+> aussi les contrôles de la bibliothèque, les imports de feuilles, les éléments construits à la main et le sens des
+> imports de `lib/` et `design/` (décision 13, tâche 7.1). ESLint refuse aussi `as unknown as`
+> (`no-restricted-syntax`) et, pour le web, met `react-hooks/exhaustive-deps` en erreur : une valeur laissée hors des
+> dépendances exprès se lit par `useEffectEvent`, appelé depuis un `useEffect` ou un écouteur (jamais un
+> `useLayoutEffect` : une régression du compteur du chat l'a montré). Les règles du React Compiler
+> (`eslint-plugin-react-hooks` v7) ne sont pas activées (voir Open Questions). `pnpm check` lance dans l'ordre
+> `format:check`, `lint:tools`, puis `typecheck`, `lint` et `test` de chaque paquet. L'extension : `checkJs` et
+> `// @ts-check` sur `src/*.js`, son lint (dont `web-ext lint`) après son build.
 
 ### 11. Vérification après chaque changement
 Après chaque étape : `pnpm check` ; toute la suite e2e Playwright (deux joueurs avec la vraie extension, comptes de
@@ -175,6 +235,17 @@ L'audit de reprise montre un noyau qui nomme encore les activités et un hub qui
 - **Types** : aucun `any` (réponses GIF validées par zod), colonnes `jsonb` typées (`$type`), tests du serveur
   vérifiés par `tsc` et le lint ; le noyau (registre, `IntentRunner`, une activité) testé avec `@nestjs/testing`.
 
+> **Réalisé (bilan du 2026-11-27)** : découverte de Nest retenue (`DiscoveryService.createDecorator` :
+> `@RoomActivity()`, `@TableGame()`, liste par `discovered()` en `onModuleInit`), Nest n'ayant pas de fournisseur
+> multiple ; une clé en double arrête le démarrage. `RoomRegistry` ne garde que les salons en mémoire, les joueurs
+> connectés et les règles enregistrées : l'émission est à `RoomEvents`, et le registre n'a plus aucun raccourci
+> (tâches 6.9, 7.8). `CoreModule` a laissé place à `RoomsModule` (noyau), `RoomStoreModule`, `MessagesModule`,
+> `ChatModule`, `HubModule`, `RealtimeModule`, `SocketModule`, `AccountsModule`, `MediaModule`, `StorageModule`,
+> `CacheModule`, `HealthModule` et `ConsoleModule` (la console). Le serveur Socket.IO est `SocketServer`, la version
+> `SERVER_PACKAGE`. Les tests du noyau (`test/core/`) couvrent aussi l'aiguillage d'activité, les points, les votes,
+> le chargement, la présence et les minuteurs. Les réglages propres à un jeu et sa vue sont ajoutés à la table par
+> augmentation de types (`CardTableSettings`, `CardGameViews`) depuis son fichier du protocole (tâche 7.3).
+
 ### 13. Interface : la bibliothèque partout, vérifiée
 - Plus de `<button>`, `<input>`, `<select>`, `<textarea>` écrits à la main hors de `design/` : un composant de la
   bibliothèque (au besoin un nouveau : zone cliquable nue, champ de fichier, zone de texte), sinon une exception
@@ -198,6 +269,28 @@ fichiers disjoints) ; les fusions dans `main` se font une à une, `pnpm check` e
 et les garde-fous en erreur (5.5) viennent **après** les nettoyages qu'ils vérifient, Prettier en tout dernier
 (sinon chaque branche en cours entre en conflit).
 
+### 16. Aucun minuteur ne fait tomber le serveur (ajoutée le 2026-11-27, tâches 7.7 et 7.9)
+Un coup impossible d'un robot de la Coinche levait une erreur dans un `setTimeout` : rejet non géré, arrêt du
+processus et de tous les salons. Règle : le pas de tout minuteur ou promesse détachée passe par `safely`
+(`rooms/safely.ts` : journalise salon et action, se tait si le salon a été supprimé entre-temps, rattrapage
+facultatif) ou, pour la table de cartes, par `TableTimers` (`activities/cards/timers.ts` : regarde de nouveau à qui
+c'est le tour après `RETRY_MS × n`, s'arrête après `MAX_FAILURES` échecs de suite) ; `main.ts` journalise en dernier
+recours les rejets non gérés sans arrêter le processus (pas de gestionnaire `uncaughtException` : une erreur
+synchrone l'arrête encore) ; la table, la présence et les votes arrêtent leurs minuteurs en `onModuleDestroy`.
+*Alternative rejetée* : un `try/catch` au cas par cas dans chaque minuteur (la situation d'avant : un oubli
+suffisait) ; ou laisser le processus tomber et compter sur le redémarrage (toutes les manches de tous les salons
+perdues pour l'erreur d'un seul).
+
+### 17. Une table, un service qui l'écrit (ajoutée le 2026-11-27, tâches 6.9 et 7.4)
+Chaque table n'est écrite que par le service de son domaine (`messages` par `ChatService`, `rooms` par
+`RoomsService`, `room_members` par `RoomMembers`…) ; les autres passent par lui (`ChatService.sendVote`, `sendPoll`,
+`sendCredit`). Exceptions admises : la colonne `rules` de `rooms`, écrite par `RoomRegistry.saveRules` (les règles
+d'un salon joué, gardées avec lui en mémoire) ; la console d'admin, processus à part, qui écrit directement et
+l'inscrit dans `admin_log`. Le bug de `last_seen_at` (requête Drizzle jamais attendue) a montré le prix d'écritures
+dispersées.
+*Alternative rejetée* : un dépôt (repository) par table sous les services (une couche de plus, sans gain à cette
+taille).
+
 ## Risks / Trade-offs
 
 - [Régression visuelle ou de parcours] → mêmes classes CSS, e2e à chaque commit, captures comparées.
@@ -220,3 +313,12 @@ v0.1.0. Retour arrière : `git revert` du commit fautif (chaque étape est un co
 
 - Aucune bloquante. Un écart visuel volontaire (alignement de deux composants qui différaient) est signalé à
   l'utilisateur avec sa capture avant / après.
+- Règles du React Compiler (`eslint-plugin-react-hooks` v7, hors `rules-of-hooks` et `exhaustive-deps`) : 23
+  signalements étudiés (tâche 6.11), aucun bug, une douzaine de réécritures « état remis à zéro quand une prop
+  change » si on les active ; **décision de l'utilisateur**, en dehors de ce changement.
+- Écarts trouvés au bilan du 2026-11-27 entre le code et les exigences de `code-architecture`, à corriger (ou à
+  admettre en exception) : `AccountsService.update` écrit `room_members.hue` (décision 17) ; le renouvellement d'un
+  code par son joueur écrit `admin_log` depuis le serveur ; les minuteurs du Demi-disque, du Sondage, du sondage du
+  chat et de la Roulette ne sont pas arrêtés en `onModuleDestroy` (décision 16 ; sans effet en production, où le
+  processus s'arrête après `app.close()`) ; « jamais depuis un `useLayoutEffect` » pour `useEffectEvent` n'est vérifié
+  par aucun outil (le lint l'accepte).
