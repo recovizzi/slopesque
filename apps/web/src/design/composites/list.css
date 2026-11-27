@@ -1,0 +1,83 @@
+/* List and ListRow: rows of media, text and aside; clickable ones are buttons (.list, .list-row). */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  list-style: none;
+}
+.list.divided {
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.list-row {
+  display: flex;
+  background: var(--surface);
+}
+.list:not(.divided) > .list-row {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.list.divided > .list-row + .list-row {
+  border-top: 1px solid var(--border);
+}
+.list-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.list-row-body {
+  cursor: pointer;
+}
+button.list-row-body:hover:not(:disabled),
+button.list-row-body:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
+}
+button.list-row-body:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.list-row.is-selected {
+  background: var(--accent-tint);
+  box-shadow: var(--ring-select);
+}
+.list-row[aria-current='true'] {
+  border-color: var(--accent-line);
+}
+.list-row-media {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+.list-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.list-row-text small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.list-row-aside {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}

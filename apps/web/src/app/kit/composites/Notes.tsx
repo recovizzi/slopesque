@@ -1,7 +1,7 @@
-// ?kit: Note (its tones), EmptyState, Choice.
-import { Choice, EmptyState, Note } from '../../../design';
+// ?kit: Note (its tones, centred), Choice.
+import { Choice, Note } from '../../../design';
 
-export const title = 'Note, EmptyState, Choice';
+export const title = 'Note, Choice';
 export const order = 50;
 const none = () => undefined;
 
@@ -13,7 +13,7 @@ export default function Notes() {
       <Note tone="pending">Appliqué à la fin du tour en cours.</Note>
       <Note tone="ok">Serveur joignable ✓</Note>
       <Note tone="danger">L'ancien code ne marchera plus.</Note>
-      <EmptyState>Aucun salon : ajoute une clé, ou crée un salon.</EmptyState>
+      <Note align="center">Une aide centrée.</Note>
       <Choice title="Renouveler mon code" help="Même compte, nouveau code : tout est gardé." onClick={none} />
     </div>
   );

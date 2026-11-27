@@ -1,5 +1,6 @@
 // A line of small text: help (`.note`, muted), `alert` (red frame, said at once: role="alert"), `pending` (something
 // applied later, in the accent), `ok` (a success, in green), `danger` (a warning about a risky action, in red).
+// `align="center"` centres the text (the help line under an action, an empty list). CSS custom properties: none.
 import type { ReactNode } from 'react';
 import { cls } from '../cls';
 
@@ -7,6 +8,7 @@ export type NoteTone = 'note' | 'alert' | 'pending' | 'ok' | 'danger';
 export interface NoteProps {
   tone?: NoteTone;
   as?: 'p' | 'span' | 'div';
+  align?: 'start' | 'center';
   className?: string;
   children: ReactNode;
 }
@@ -19,15 +21,13 @@ const TONE: Record<NoteTone, string> = {
   danger: 'note danger-note',
 };
 
-export function Note({ tone = 'note', as: Tag = 'p', className, children }: NoteProps) {
+export function Note({ tone = 'note', as: Tag = 'p', align = 'start', className, children }: NoteProps) {
   return (
-    <Tag className={cls(TONE[tone], className)} role={tone === 'alert' ? 'alert' : undefined}>
+    <Tag
+      className={cls(TONE[tone], align === 'center' && 'align-center', className)}
+      role={tone === 'alert' ? 'alert' : undefined}
+    >
       {children}
     </Tag>
   );
 }
-
-/** A list or a panel with nothing in it yet: what is missing, and how to get some (a help line). */
-export const EmptyState = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <Note className={className}>{children}</Note>
-);

@@ -1,0 +1,61 @@
+/* Panel and PanelHead: a bordered surface (.panel) and its tones, paddings and head. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.panel.pad-xs {
+  padding: var(--space-3);
+}
+.panel.pad-sm {
+  padding: var(--space-4);
+}
+.panel.pad-lg {
+  padding: var(--space-8);
+}
+.panel.sunken {
+  background: var(--surface-2);
+}
+.panel.accent {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+.panel.ok {
+  background: var(--ok-tint);
+  border-color: var(--ok);
+}
+.panel.danger {
+  background: var(--danger-tint);
+  border-color: var(--danger);
+}
+.panel.dashed {
+  background: none;
+  border-style: dashed;
+}
+.panel.elevated {
+  box-shadow: var(--shadow-pop);
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.panel-head svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.panel-title {
+  flex: 1;
+  min-width: 0;
+}
+.panel-aside {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}

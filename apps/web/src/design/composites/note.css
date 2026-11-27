@@ -1,4 +1,4 @@
-/* Note: help (.note) and its tones (alert, pending, ok, danger); EmptyState. */
+/* Note: help (.note) and its tones (alert, pending, ok, danger), centred on request. */
 .note {
   margin: 0;
   font-size: var(--text-sm);
@@ -25,4 +25,8 @@
   color: var(--danger);
   font-size: var(--text-sm);
   font-weight: 600;
+}
+.note.align-center,
+.alert.align-center {
+  text-align: center;
 }
