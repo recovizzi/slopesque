@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// Choosing among a few: Segmented and Tabs are controlled — a click asks for the value, the parent sets it, and the
-// chosen one says so (aria-pressed, aria-selected, `.on`).
+// Choosing among a few: Segmented and Tabs are controlled — a click or an arrow key asks for the value, the parent sets
+// it, and the chosen one says so (aria-checked, aria-selected, `.on`) and alone is in the Tab order.
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -20,22 +20,45 @@ describe('Segmented', () => {
   test('a click gives the value; the parent chooses', async () => {
     const onChange = vi.fn();
     render(<Segmented value="choices" onChange={onChange} label="Type de réponse" options={[...KINDS]} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Gradient' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Gradient' }));
     expect(onChange).toHaveBeenCalledWith('gradient');
     // controlled: nothing changes until the parent sets the value
-    expect(screen.getByRole('button', { name: 'Choix définis' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('radio', { name: 'Choix définis' }).getAttribute('aria-checked')).toBe('true');
   });
-  test('the chosen one is pressed, and only it', async () => {
+  test('the chosen one is checked, and only it', async () => {
     function Kinds() {
       const [kind, setKind] = useState<Kind>('choices');
       return <Segmented value={kind} onChange={setKind} label="Type de réponse" options={[...KINDS]} />;
     }
     render(<Kinds />);
-    expect(screen.getByRole('group', { name: 'Type de réponse' })).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: 'Choix libre' }));
-    const pressed = screen.getAllByRole('button').filter(b => b.getAttribute('aria-pressed') === 'true');
-    expect(pressed.map(b => b.textContent)).toEqual(['Choix libre']);
-    expect(pressed[0].classList.contains('on')).toBe(true);
+    expect(screen.getByRole('radiogroup', { name: 'Type de réponse' })).toBeTruthy();
+    await userEvent.click(screen.getByRole('radio', { name: 'Choix libre' }));
+    const checked = screen.getAllByRole('radio').filter(b => b.getAttribute('aria-checked') === 'true');
+    expect(checked.map(b => b.textContent)).toEqual(['Choix libre']);
+    expect(checked[0].classList.contains('on')).toBe(true);
+    expect(screen.getAllByRole('radio').map(b => b.tabIndex)).toEqual([-1, 0, -1]);
+  });
+  test('the arrows choose the next option, skip a disabled one, go round; Home and End', async () => {
+    function Values() {
+      const [v, setV] = useState('90');
+      const options = ['80', '90', '100', '110'].map(x => ({ value: x, label: x, disabled: x === '100' }));
+      return <Segmented value={v} onChange={setV} label="Valeur" options={options} />;
+    }
+    render(<Values />);
+    const radio = (name: string) => screen.getByRole('radio', { name });
+    await userEvent.tab();
+    expect(document.activeElement).toBe(radio('90'));
+    await userEvent.keyboard('{ArrowRight}');
+    expect(radio('110').getAttribute('aria-checked')).toBe('true'); // 100 is disabled
+    expect(document.activeElement).toBe(radio('110'));
+    await userEvent.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(radio('80')); // round the end
+    await userEvent.keyboard('{ArrowLeft}{ArrowUp}');
+    expect(document.activeElement).toBe(radio('90'));
+    await userEvent.keyboard('{End}');
+    expect(radio('110').getAttribute('aria-checked')).toBe('true');
+    await userEvent.keyboard('{Home}');
+    expect(radio('80').getAttribute('aria-checked')).toBe('true');
   });
 });
 
@@ -66,6 +89,21 @@ describe('Tabs', () => {
     expect(onChange).toHaveBeenCalledWith('ranking');
     expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Classement');
     expect(screen.getByRole('tab', { name: 'Chat' }).classList.contains('on')).toBe(false);
+  });
+  test('Left and Right choose the next tab, round the ends; Up and Down do nothing', async () => {
+    const onChange = vi.fn();
+    render(<Left onChange={onChange} />);
+    await userEvent.tab();
+    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Chat' }));
+    await userEvent.keyboard('{ArrowDown}');
+    expect(onChange).not.toHaveBeenCalled();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(onChange).toHaveBeenLastCalledWith('ranking');
+    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Classement');
+    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Classement' }));
+    await userEvent.keyboard('{ArrowRight}');
+    expect(onChange).toHaveBeenLastCalledWith('chat');
+    expect(screen.getAllByRole('tab').map(t => t.tabIndex)).toEqual([0, -1]);
   });
   test('what follows the tabs is outside the tablist', () => {
     render(<Left />);

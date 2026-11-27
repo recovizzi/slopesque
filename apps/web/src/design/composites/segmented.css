@@ -1,4 +1,9 @@
-/* Segmented: a choice among a few, side by side (.seg-group of .seg). */
+/* Segmented: a choice among a few, side by side (.seg-group of .seg, the chosen one .on; sizes .xs and .lg, .wrap).
+   Custom properties: none for a feature. */
+:root {
+  /* the lg size's own geometry: an odd value without a token */
+  --seg-lg-padding: 7px var(--space-5);
+}
 .seg-group {
   display: inline-flex;
   border: 1px solid var(--border);
@@ -18,4 +23,29 @@
 .seg.on {
   background: var(--accent);
   color: var(--accent-text);
+}
+.seg:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* wrap: the options fill each line, a line between the lines */
+.seg-group.wrap {
+  flex-wrap: wrap;
+  gap: 1px;
+  background: var(--border);
+}
+.seg-group.wrap .seg {
+  flex: 1 0 auto;
+}
+.seg-group.wrap .seg + .seg {
+  border-left: 0;
+}
+/* xs: Button's xs size (button.css) */
+.seg-group.xs .seg {
+  padding: var(--btn-xs-padding);
+  font-size: var(--btn-xs-text);
+}
+.seg-group.lg .seg {
+  padding: var(--seg-lg-padding);
+  font-weight: 600;
 }

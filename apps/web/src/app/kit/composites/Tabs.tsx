@@ -1,4 +1,5 @@
-// ?kit: Tabs — text, with something after them (a close button), with icons (the left drawer's).
+// ?kit: Tabs — text, with something after them (a close button), with icons (the left drawer's), pills (the GIF
+// window's).
 import { useState } from 'react';
 import { IconButton, Tabs } from '../../../design';
 
@@ -8,6 +9,7 @@ export const order = 30;
 export default function TabsDemo() {
   const [tab, setTab] = useState<'profile' | 'extension' | 'game'>('profile');
   const [left, setLeft] = useState<'chat' | 'ranking' | 'palmares'>('chat');
+  const [gif, setGif] = useState<'trending' | 'recent' | 'favorites'>('trending');
   return (
     <>
       <Tabs
@@ -28,6 +30,16 @@ export default function TabsDemo() {
           { id: 'chat', label: 'Chat', icon: 'chat' },
           { id: 'ranking', label: 'Classement', icon: 'trophy' },
           { id: 'palmares', label: 'Palmarès', icon: 'chart' },
+        ]}
+      />
+      <Tabs
+        variant="pills"
+        value={gif}
+        onChange={setGif}
+        tabs={[
+          { id: 'trending', label: 'Tendances' },
+          { id: 'recent', label: 'Récents' },
+          { id: 'favorites', label: 'Favoris' },
         ]}
       />
     </>

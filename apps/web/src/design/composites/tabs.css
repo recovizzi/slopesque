@@ -1,4 +1,10 @@
-/* Tabs: a row of tabs (.tabs of .tab, in .tab-list: the tablist, which takes no room). */
+/* Tabs: a row of tabs (.tabs of .tab, in .tab-list: the tablist, which takes no room; variant .pills).
+   Custom properties: none for a feature. */
+:root {
+  /* the pills' own geometry: odd values without a token */
+  --tab-pill-padding: 5px var(--space-3);
+  --tab-pill-radius: 7px;
+}
 .tabs {
   display: flex;
   align-items: center;
@@ -33,5 +39,21 @@
 }
 .tab.on {
   background: var(--surface-2);
+  color: var(--text);
+}
+/* pills: as wide as the row, the text centred, rounded, no colour on hover */
+.tabs.pills {
+  align-items: stretch;
+}
+.tabs.pills .tab {
+  display: block;
+  flex: 1;
+  padding: var(--tab-pill-padding);
+  border-radius: var(--tab-pill-radius);
+}
+.tabs.pills .tab:hover {
+  color: var(--muted);
+}
+.tabs.pills .tab.on {
   color: var(--text);
 }
