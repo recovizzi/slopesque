@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
-import { RichText } from '../design/RichText';
+import { RichText } from '../design/composites/RichText';
 import { parseRich } from './rich-text';
 
 const custom = [

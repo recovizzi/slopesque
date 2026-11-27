@@ -1,7 +1,7 @@
 // A line of small text: help (`.note`, muted), `alert` (red frame, said at once: role="alert"), `pending` (something
 // applied later, in the accent), `ok` (a success, in green), `danger` (a warning about a risky action, in red).
 import type { ReactNode } from 'react';
-import { cls } from './cls';
+import { cls } from '../cls';
 
 export type NoteTone = 'note' | 'alert' | 'pending' | 'ok' | 'danger';
 export interface NoteProps {

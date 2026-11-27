@@ -1,19 +1,19 @@
 // ?kit: the controls — Button, LinkButton, IconButton, Field, TextInput, Select, Checkbox, Segmented, Tabs, Range,
 // Pressable, FileInput.
 import { useRef, useState } from 'react';
-import { Avatar } from '../Avatar';
-import { Button, LinkButton } from '../Button';
-import { Checkbox } from '../Checkbox';
-import { Field } from '../Field';
-import { FileInput } from '../FileInput';
-import { IconButton } from '../IconButton';
-import { Note } from '../Note';
-import { Pressable } from '../Pressable';
-import { Range } from '../Range';
-import { Segmented } from '../Segmented';
-import { Select } from '../Select';
-import { Tabs } from '../Tabs';
-import { TextInput } from '../TextInput';
+import { Avatar } from '../primitives/Avatar';
+import { Button, LinkButton } from '../primitives/Button';
+import { Checkbox } from '../primitives/Checkbox';
+import { Field } from '../composites/Field';
+import { FileInput } from '../primitives/FileInput';
+import { IconButton } from '../primitives/IconButton';
+import { Note } from '../composites/Note';
+import { Pressable } from '../primitives/Pressable';
+import { Range } from '../primitives/Range';
+import { Segmented } from '../composites/Segmented';
+import { Select } from '../primitives/Select';
+import { Tabs } from '../composites/Tabs';
+import { TextInput } from '../primitives/TextInput';
 import { Section } from './Section';
 
 const KINDS = [

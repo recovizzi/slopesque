@@ -16,7 +16,7 @@
 .msg-image {
   --maxw: 300px;
   --maxh: 220px;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--border);
 }
 /* a GIF: its box takes the size (so the badge and the star sit on the picture), the picture fills it */
@@ -29,7 +29,7 @@
 }
 .msg-gif-box .msg-gif {
   width: 100%;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
 }
 .msg-gif-fav {
   opacity: 0;
@@ -40,28 +40,28 @@
   opacity: 1;
 }
 .chat-note {
-  margin: 0 10px 6px;
-  font-size: 12px;
+  margin: 0 var(--space-5) var(--space-3);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 .chat-panel {
-  margin: 0 8px 6px;
-  padding: 8px;
+  margin: 0 var(--space-4) var(--space-3);
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-4);
   max-height: 60%;
   overflow: auto;
   flex: none;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--surface-2);
 }
 .panel-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: var(--space-4);
+  font-size: var(--text-md);
 }
 .panel-head b {
   flex: 1;
@@ -77,8 +77,8 @@
 .upload-preview {
   display: grid;
   place-items: center;
-  padding: 6px;
-  border-radius: 8px;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
   background: repeating-conic-gradient(var(--surface) 0 25%, var(--bg) 0 50%) 0 0 / 16px 16px;
 }
 .upload-preview img {
@@ -89,15 +89,15 @@
 .upload-choice {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 6px;
+  gap: var(--space-3);
 }
 .sticker-grid {
   list-style: none;
   margin: 0;
-  padding: 4px 4px 0 0;
+  padding: var(--space-2) var(--space-2) 0 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-  gap: 8px;
+  gap: var(--space-4);
 }
 .sticker-grid li {
   position: relative;
@@ -107,9 +107,9 @@
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  padding: 4px;
+  padding: var(--space-2);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--surface);
   cursor: pointer;
 }
@@ -157,19 +157,19 @@
   bottom: calc(100% + 6px);
   z-index: 6;
   min-width: 150px;
-  padding: 4px;
+  padding: var(--space-2);
   display: flex;
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
 }
 .plus-menu button {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 7px 10px;
+  padding: 7px var(--space-5);
   border: 0;
   border-radius: 7px;
   background: none;
@@ -190,15 +190,15 @@
 .drop-hint {
   position: absolute;
   inset: 6px;
-  z-index: 5;
+  z-index: var(--z-raised);
   display: none;
   place-items: center;
   align-content: center;
-  gap: 6px;
+  gap: var(--space-3);
   pointer-events: none;
   border: 2px dashed var(--accent);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  border-radius: var(--radius);
+  background: var(--accent-tint);
   color: var(--accent);
   font-weight: 700;
 }

@@ -3,23 +3,23 @@
 // page (dev only; its rules only apply under its own classes). A new
 // stylesheet goes into this list, never into an `import` of its component: the order stays readable and unique.
 // Within a level, two rules of the same specificity that style one element must not depend on which file comes first.
-import '../design/tokens.css';
-import '../design/base.css';
-import '../design/button.css';
-import '../design/field.css';
-import '../design/checkbox.css';
-import '../design/note.css';
-import '../design/segmented.css';
-import '../design/tabs.css';
-import '../design/drawer.css';
-import '../design/modal.css';
-import '../design/chip.css';
-import '../design/badge.css';
-import '../design/card.css';
-import '../design/timer.css';
-import '../design/avatar.css';
-import '../design/choice.css';
-import '../design/icon.css';
+import '../design/tokens/tokens.css';
+import '../design/tokens/base.css';
+import '../design/primitives/button.css';
+import '../design/composites/field.css';
+import '../design/primitives/checkbox.css';
+import '../design/composites/note.css';
+import '../design/composites/segmented.css';
+import '../design/composites/tabs.css';
+import '../design/composites/drawer.css';
+import '../design/composites/modal.css';
+import '../design/primitives/chip.css';
+import '../design/primitives/badge.css';
+import '../design/composites/card.css';
+import '../design/composites/timer.css';
+import '../design/primitives/avatar.css';
+import '../design/composites/choice.css';
+import '../design/primitives/icon.css';
 import './shell.css';
 import './stage.css';
 import './settings.css';
@@ -54,5 +54,5 @@ import '../features/cards/holdem/controls.css';
 import '../features/cards/coinche/coinche.css';
 import '../features/cards/coinche/pile.css';
 import '../fx/fx.css';
-import '../design/tip.css';
+import '../design/composites/tip.css';
 import '../design/kit/kit.css';

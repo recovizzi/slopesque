@@ -1,6 +1,6 @@
-// ?kit: the tokens (design/tokens.css) — colours, radii, shadows, text sizes — and every icon.
-import { Icon } from '../Icon';
-import { ICONS, type IconName } from '../icons';
+// ?kit: the tokens (design/tokens/tokens.css) — colours, radii, shadows, text sizes — and every icon.
+import { Icon } from '../primitives/Icon';
+import { ICONS, type IconName } from '../primitives/icons';
 import { Section } from './Section';
 
 const COLORS = [

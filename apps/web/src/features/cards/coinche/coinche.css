@@ -38,7 +38,7 @@
   z-index: 6;
   display: flex;
   align-items: stretch;
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
   background: var(--shade-45);
   color: var(--on-color);
   font-size: 12.5px;
@@ -48,7 +48,7 @@
 .co-board-tab {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  padding: 10px 4px;
+  padding: var(--space-5) var(--space-2);
   font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -59,7 +59,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2px;
+  gap: var(--space-1);
   max-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -70,14 +70,14 @@
 .co-board:hover .co-board-body,
 .co-board:focus .co-board-body {
   max-width: 240px;
-  padding: 6px 12px 6px 4px;
+  padding: var(--space-3) var(--space-6) var(--space-3) var(--space-2);
 }
 .co-board small {
   opacity: 0.75;
 }
 .co-score b {
   font-variant-numeric: tabular-nums;
-  margin-left: 4px;
+  margin-left: var(--space-2);
 }
 .co-score.us b {
   color: var(--co-us-light);
@@ -87,7 +87,7 @@
 }
 .co-team {
   padding: 0 5px;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   font-size: 9.5px;
   font-weight: 800;
   white-space: nowrap;
@@ -127,9 +127,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 8px 16px;
-  border-radius: 12px;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius);
   background: var(--shade-25);
   color: var(--on-color);
 }
@@ -138,23 +138,23 @@
   font-weight: 800;
   background: var(--cg-paper);
   color: var(--ink);
-  padding: 0 12px;
-  border-radius: 10px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-lg);
 }
 .co-bidding small {
-  font-size: 12px;
+  font-size: var(--text-sm);
   opacity: 0.85;
 }
 .co-results {
   max-width: min(94%, 400px);
-  gap: 6px;
+  gap: var(--space-3);
 }
 .co-results li {
-  gap: 8px;
+  gap: var(--space-4);
 }
 .co-results li span:not(.role-badge):not(.pts) {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 .co-winner {
   color: var(--accent);
@@ -167,7 +167,7 @@
 }
 .co-sheet th,
 .co-sheet td {
-  padding: 1px 6px;
+  padding: 1px var(--space-3);
   text-align: center;
   border-bottom: 1px solid var(--border);
 }
@@ -178,7 +178,7 @@
 .co-actions {
   flex-wrap: wrap;
   justify-content: center;
-  row-gap: 4px;
+  row-gap: var(--space-2);
 }
 .co-values {
   gap: 3px;
@@ -192,7 +192,7 @@
 }
 .co-suit-btn {
   padding: 3px 9px;
-  font-size: 17px;
+  font-size: var(--text-xl);
   line-height: 1;
 }
 .co-suit-btn[aria-pressed='true'],
@@ -213,14 +213,14 @@
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-3);
 }
 .co-values-rule li {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 .cards-game.coinche .cg-actions:not(.co-actions) {
   flex-wrap: wrap;

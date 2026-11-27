@@ -2,7 +2,7 @@
 // (outlined red), `danger-fill` (filled red: a final step); sizes `sm`, `md` (default), `big` (a page's main action).
 // With `href` it is a link that looks like a button. `type` is "button" unless given ("submit" in a form).
 import type { ComponentProps, ReactNode } from 'react';
-import { cls } from './cls';
+import { cls } from '../cls';
 import { Icon, type IconName } from './Icon';
 
 export type ButtonVariant = 'primary' | 'ghost' | 'danger' | 'danger-fill';

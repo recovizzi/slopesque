@@ -100,13 +100,13 @@
 .hd-chips {
   display: inline-flex;
   align-items: flex-end;
-  gap: 2px;
+  gap: var(--space-1);
 }
 .hd-chips.is-pending {
   opacity: 0.75;
   outline: 2px dashed var(--cg-gold);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 .hd-fly {
   display: flex;

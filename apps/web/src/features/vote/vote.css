@@ -2,14 +2,14 @@
 /* a vote: what is proposed, the time left, yes / no in green and red, the count; over: its result */
 .msg.vote {
   list-style: none;
-  margin: 4px 0;
+  margin: var(--space-2) 0;
 }
 .vote-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: 10px;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--border);
   background: var(--surface);
 }
@@ -19,8 +19,8 @@
 .vote-head {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
-  font-size: 13px;
+  gap: var(--space-3);
+  font-size: var(--text-md);
 }
 .vote-head > svg {
   flex: none;
@@ -36,14 +36,14 @@
 .vote-left {
   flex: none;
   font:
-    700 12px ui-monospace,
+    700 var(--text-sm) ui-monospace,
     monospace;
   color: var(--muted);
 }
 .vote-bar {
   display: flex;
   height: 6px;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   overflow: hidden;
   background: var(--surface-2);
 }
@@ -64,12 +64,12 @@
 }
 .vote-actions {
   display: flex;
-  gap: 6px;
+  gap: var(--space-3);
 }
 .vote-actions .btn {
   flex: 1;
-  padding: 5px 10px;
-  font-size: 13px;
+  padding: 5px var(--space-5);
+  font-size: var(--text-md);
   border: 2px solid transparent;
 }
 .btn.vote-yes {
@@ -93,7 +93,7 @@
 .vote-result {
   margin: 0;
   font-weight: 800;
-  font-size: 13px;
+  font-size: var(--text-md);
 }
 .vote-result.ok {
   color: var(--ok);
@@ -103,5 +103,5 @@
 }
 .msg.vote .note {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }

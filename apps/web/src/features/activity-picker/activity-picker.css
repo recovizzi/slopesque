@@ -2,12 +2,12 @@
 /* the /activity window: the kinds with a picture, then a kind's formats */
 .modal.act-picker {
   width: min(560px, calc(100vw - 32px));
-  gap: 10px;
+  gap: var(--space-5);
 }
 .act-how {
   margin: 0;
   display: flex;
-  gap: 6px;
+  gap: var(--space-3);
   align-items: flex-start;
 }
 .act-how svg {
@@ -25,7 +25,7 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 8px;
+  gap: var(--space-4);
 }
 .act-tile {
   position: relative;
@@ -35,9 +35,9 @@
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  padding: 10px 8px;
+  padding: var(--space-5) var(--space-4);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
@@ -46,7 +46,7 @@
 .act-tile:hover:not(:disabled),
 .act-format:hover:not(:disabled) {
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  background: var(--accent-soft);
 }
 .act-tile:disabled,
 .act-format:disabled {
@@ -54,12 +54,12 @@
   cursor: not-allowed;
 }
 .act-tile.is-current {
-  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+  border-color: var(--accent-line);
 }
 .act-tile small,
 .act-format small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 .act-art {
   width: 80px;
@@ -82,8 +82,8 @@
   position: absolute;
   top: 6px;
   right: 6px;
-  padding: 0 6px;
-  border-radius: 99px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--accent-text);
   font-size: 10.5px;
@@ -96,7 +96,7 @@
 .act-kind-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-5);
 }
 .act-kind-head div {
   display: flex;
@@ -111,17 +111,17 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-3);
 }
 .act-format {
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
-  padding: 8px 12px;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-6);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--text);
   cursor: pointer;

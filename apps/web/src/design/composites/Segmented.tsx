@@ -1,6 +1,6 @@
 // A choice among a few, side by side (`.seg-group` of `.seg`, the chosen one `.on`): a poll's kind of answer…
 import type { ReactNode } from 'react';
-import { cls } from './cls';
+import { cls } from '../cls';
 
 export interface SegmentedOption<T extends string> {
   value: T;

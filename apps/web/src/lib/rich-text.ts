@@ -1,4 +1,4 @@
-// A message's text as segments, for <RichText> (design/RichText.tsx) — never as HTML: plain text (rendered as text by
+// A message's text as segments, for <RichText> (design/composites/RichText.tsx) — never as HTML: plain text (rendered as text by
 // React, « <b> » included), links (findLinks: a known domain or http(s)://), the room's custom emoji (`:name:`, shown
 // as their picture) and, when a lookup is given, standard emoji still written as a `:code:` (`:rire:` → 😂).
 // The order of the old HTML helpers is kept (links first, then the emoji in the text between them).

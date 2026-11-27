@@ -2,7 +2,7 @@
 // stage with a `.backdrop`). Open while an ancestor has the class `left-open` / `right-open` (app/App.tsx puts them
 // on <body>): the CSS slides it, nothing is unmounted. Its scrolling content: <DrawerBody>.
 import type { ReactNode } from 'react';
-import { cls } from './cls';
+import { cls } from '../cls';
 
 export interface DrawerProps {
   side: 'left' | 'right';
