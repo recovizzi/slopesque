@@ -1,7 +1,7 @@
 // A checkbox and its label, clickable as a whole (`.check`); without a label, the box alone (its name in
 // `aria-label`: a row of a list). `onChange` gets the new state.
 import type { ComponentProps, ReactNode } from 'react';
-import { cls } from './cls';
+import { cls } from '../cls';
 
 export type CheckboxProps = Omit<ComponentProps<'input'>, 'type' | 'onChange'> & {
   label?: ReactNode;

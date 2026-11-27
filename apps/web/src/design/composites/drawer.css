@@ -44,7 +44,7 @@
   position: absolute;
   inset: 0 0 0 auto;
   width: min(300px, 90vw);
-  z-index: 5;
+  z-index: var(--z-raised);
   border-left: 1px solid var(--border);
   box-shadow: var(--shadow);
   transform: translateX(105%);

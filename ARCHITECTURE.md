@@ -179,10 +179,15 @@ montent les fournisseurs du noyau avec `@nestjs/testing`, la base et Socket.IO s
 app/        la coque : App (état partagé de la coque), Header, LeftDrawer, Stage, hooks, store (zustand), net
             (Socket.IO : état complet puis événements numérotés), settings/ (onglets), pages/ (hors ligne, fatale,
             avis), styles.ts (LA liste ordonnée des feuilles de style)
-design/     la bibliothèque de composants : Button, IconButton, Field, TextInput, Select, Checkbox, Segmented,
-            Tabs, Modal, Drawer, Popover / Menu, Floating (fenêtre près de son bouton : emoji, GIF), HoverTip
-            (l'infobulle des noms), Chip, Badge, Card, Timer, Avatar, Who, Icon (+ icons.tsx), Note, EmptyState,
-            Choice, RichText ; tokens.css (les jetons), base.css ; kit/ (la page ?kit)
+design/     la bibliothèque de composants, en couches (chacune n'importe que celles au-dessus d'elle) :
+  tokens/     tokens.css (les jetons : couleurs, espacements, rayons, textes, profondeurs --z-*, teintes, durées), base.css
+  primitives/ un élément sans logique d'application : Button, IconButton, Pressable, TextInput, Select, Checkbox,
+              Range, FileInput, Icon (+ icons.tsx), Avatar, Badge, Chip / Dot
+  composites/ plusieurs primitives et un comportement : Field, Note, EmptyState, Choice, Segmented, Tabs, Modal,
+              Drawer, Popover / Menu, Floating (fenêtre près de son bouton : emoji, GIF), HoverTip (l'infobulle des
+              noms), Card, Timer, RichText, Who
+  game/       les pièces partagées par les activités (à venir)
+  cls.ts (cls, cssVars), hooks.ts : sous toutes les couches ; index.ts : tout, réexporté ; kit/ (la page ?kit)
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
             chat/ (messages/ composer/ gifs/ emoji/)  poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
             rooms/  account/  palmares/  credit/  vote/  activity-picker/  web/
@@ -197,10 +202,21 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 - **Jamais de HTML texte** : ni `innerHTML`, ni `insertAdjacentHTML`, ni `dangerouslySetInnerHTML`. React échappe le
   texte des joueurs ; un message passe par `<RichText>` (liens, emoji, codes `:rire:`, emoji du salon).
 - **Les pièces de `design/`** plutôt qu'une classe `btn`, `field`, `modal`… refaite à la main. Un nouveau composant
-  générique va dans `design/` (avec sa démonstration dans `kit/`) ; une variante propre à un jeu reste dans sa
-  fonctionnalité.
+  générique va dans `design/`, dans sa couche (avec sa démonstration dans `kit/`) ; une variante propre à un jeu reste
+  dans sa fonctionnalité. Une couche de `design/` n'importe que les couches au-dessus d'elle, et `design/` ne lit ni
+  le store ni le réseau (ses valeurs lui viennent par ses props ; de `@slopesque/shared`, des types seulement).
 - **Couleurs** : un jeton de `tokens.css`, ou une propriété nommée en tête de la feuille de la fonctionnalité
   (`--cg-*`, `--hd-*`, `--co-*`, `--tarot-*`). Aucune couleur en dur dans une règle.
+- **Jetons de mise en page** : une valeur qui a un jeton exact (espacement, rayon, taille de texte, profondeur
+  `--z-*`, teinte) s'écrit avec lui (`gap: var(--space-3)`, jamais `gap: 6px`) ; une propriété CSS en ligne passe par
+  `cssVars()` (`design/cls.ts`), jamais par `as CSSProperties` hors de `design/`.
+- **Garde-fous de la bibliothèque, en cliquet** (`scripts/library-rules.mjs`) : aucune classe racine de la
+  bibliothèque re-stylée hors de `design/`, aucune classe stylée seulement par une autre fonctionnalité, les valeurs
+  de mise en page par les jetons, chaque export de `design/index.ts` dans la page `?kit` et dans un test, ni
+  `confirm(` ni `alert(`, `as CSSProperties` seulement dans `design/`, aucun bloc de déclarations répété d'une feuille
+  à l'autre. Les comptes de départ sont dans `scripts/source-ratchet.mjs` (généré par
+  `pnpm --filter @slopesque/web ratchet`) : ils ne peuvent que baisser ; la vérification échoue quand l'un monte, et
+  demande de régénérer le fichier quand l'un baisse (la génération refuse de monter un compte).
 - **Styles** : une feuille par composant ou fonctionnalité, à côté de son code, ajoutée à `app/styles.ts` à son
   niveau (jetons → base → design → app → features → fx → infobulle → page ?kit, dont chaque règle est sous ses propres
   classes) ; jamais d'`import` CSS dans un composant.

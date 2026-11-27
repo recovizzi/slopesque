@@ -18,9 +18,11 @@ import {
   Tabs,
   TextInput,
   Timer,
+  cls,
+  cssVars,
 } from '.';
-import { Icon } from './Icon';
-import { ICONS, type IconName } from './icons';
+import { Icon } from './primitives/Icon';
+import { ICONS, type IconName } from './primitives/icons';
 
 describe('components keep the classes of the app', () => {
   test('Button, LinkButton, IconButton', () => {
@@ -168,5 +170,19 @@ describe('icons', () => {
       '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"></svg>',
     );
     for (const n of Object.keys(ICONS) as IconName[]) expect(svg(n)).toMatch(/^<svg viewBox="0 0 24 24".*<\/svg>$/);
+  });
+});
+
+describe('helpers', () => {
+  test('cls joins the names given, the falsy ones left out', () => {
+    expect(cls('btn', false, null, undefined, 'sm')).toBe('btn sm');
+  });
+  test('cssVars writes custom properties, skips the missing ones, keeps the plain ones', () => {
+    expect(cssVars({ c: 'var(--accent)', p: 0.5, gone: undefined, none: null })).toEqual({
+      '--c': 'var(--accent)',
+      '--p': 0.5,
+    });
+    expect(cssVars({ c: 'x' }, { width: 10 })).toEqual({ width: 10, '--c': 'x' });
+    expect(html(<span style={cssVars({ c: 'x' })} />)).toBe('<span style="--c:x"></span>');
   });
 });

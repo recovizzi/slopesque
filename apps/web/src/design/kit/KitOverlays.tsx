@@ -1,14 +1,14 @@
 // ?kit: what opens over the rest — Popover and Menu, Modal, Drawer.
 import { useState } from 'react';
-import { Button } from '../Button';
-import { Drawer, DrawerBody } from '../Drawer';
-import { Field } from '../Field';
-import { IconButton } from '../IconButton';
-import { Modal, ModalButtons } from '../Modal';
-import { Note } from '../Note';
-import { Menu, MenuItem, Popover } from '../Popover';
-import { Tabs } from '../Tabs';
-import { TextInput } from '../TextInput';
+import { Button } from '../primitives/Button';
+import { Drawer, DrawerBody } from '../composites/Drawer';
+import { Field } from '../composites/Field';
+import { IconButton } from '../primitives/IconButton';
+import { Modal, ModalButtons } from '../composites/Modal';
+import { Note } from '../composites/Note';
+import { Menu, MenuItem, Popover } from '../composites/Popover';
+import { Tabs } from '../composites/Tabs';
+import { TextInput } from '../primitives/TextInput';
 import { Section } from './Section';
 
 export function KitOverlays() {

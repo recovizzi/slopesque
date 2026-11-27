@@ -1,8 +1,9 @@
 // Source checks of the web app (run by `pnpm lint`, so by `pnpm check`), openspec refactor-architecture:
 //   1. no HTML built as text: innerHTML, insertAdjacentHTML, dangerouslySetInnerHTML (React renders the views);
 //   2. (file sizes: tools/check-size.mjs, for every package of the monorepo, also run by `lint`)
-//   3. no colour literal in a stylesheet outside a custom property: theme colours are tokens (design/tokens.css),
-//      a feature's own colours (felt, chips, suits) are named custom properties at the top of its file;
+//   3. no colour literal in a stylesheet outside a custom property: theme colours are tokens
+//      (design/tokens/tokens.css), a feature's own colours (felt, chips, suits) are named custom properties at the top
+//      of its file;
 //   4. no colour literal in a .ts/.tsx file (tests aside): a colour is a token or a feature's custom property, used from
 //      CSS (a class, `var(--…)`); a canvas colour lives in fx/palette.ts; `hsl(${hue} …)` computed from a hue is fine;
 //   5. a stylesheet is imported by app/styles.ts only, no component imports its own `.css`;
@@ -10,9 +11,23 @@
 //      (`btn`…) outside design/;
 //   7. no element built by hand: no document.createElement, createRoot( or new DOMParser outside named exceptions
 //      (the app's root, canvas effects, flying pieces…); and lib/, design/ import nothing from features/ or app/.
+//   8. a function returned by useEffectEvent is never called from a useLayoutEffect callback (eslint-plugin-react-hooks
+//      does not enforce it): the effect event is for useEffect and listeners only.
+//   9. the layers of design/ (tokens → primitives → composites → game: each imports only the layers above it), and
+//      design/ reads neither the store nor the network (scripts/design-layers.mjs);
+//  10. the component library's guardrails, counted by scripts/library-rules.mjs, as a ratchet (scripts/ratchet.mjs:
+//      the counts recorded in scripts/source-ratchet.mjs may only go down; `pnpm --filter @slopesque/web ratchet`
+//      writes them again): no root class of the library styled outside design/, no class styled only by another
+//      feature, layout values through tokens (one that has an exact token: always an error), every export of
+//      design/index.ts in the ?kit page and in a test, no confirm( / alert( / prompt(, `as CSSProperties` only in
+//      design/, no block of declarations repeated in two stylesheets.
 // Provisional exceptions: scripts/source-allowlist.mjs (each with its owner; the list only shrinks).
 import fs from 'node:fs';
 import path from 'node:path';
+import { designLayerProblems } from './design-layers.mjs';
+import { effectEventCalls } from './effect-events.mjs';
+import { LIBRARY_CLASSES, measures } from './library-rules.mjs';
+import { ratchetProblems, recorded, writeRatchet } from './ratchet.mjs';
 import { COLOURS_TS, CONTROLS, CSS_IMPORTS, DOM_BUILD, HTML } from './source-allowlist.mjs';
 
 const SRC = path.resolve(import.meta.dirname, '../src');
@@ -45,14 +60,14 @@ for (const f of files) {
         );
     }
   }
-  if (f.endsWith('.css') && f !== 'design/tokens.css') {
+  if (f.endsWith('.css') && f !== 'design/tokens/tokens.css') {
     const bare = text.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')); // comments out, offsets kept
     for (const m of bare.matchAll(/(?<=^|[;{}\s])(-?[a-z][\w-]*)\s*:\s*([^;{}]+)/g)) {
       const value = m[2].replace(/\b(?:rgba?|hsla?)\([^()]*var\([^()]*\)[^()]*\)/g, ''); // computed from a variable: not a literal
       if (m[1].startsWith('--') || !COLOR.test(value)) continue;
       const line = bare.slice(0, m.index).split('\n').length;
       errors.push(
-        `${f}:${line}: colour literal in « ${m[1]}: ${m[2].trim().replace(/\s+/g, ' ')} »: use a token (design/tokens.css) or a named custom property of the feature`,
+        `${f}:${line}: colour literal in « ${m[1]}: ${m[2].trim().replace(/\s+/g, ' ')} »: use a token (design/tokens/tokens.css) or a named custom property of the feature`,
       );
     }
   }
@@ -119,13 +134,7 @@ checkTsSources(errors);
 function checkControls(list) {
   const out = [];
   const RAW = /<(button|input|select|textarea)\b/g;
-  // the root classes of design/'s pieces (their modifiers — on, sm, ghost… — are free words)
-  const LIBRARY = new Set(
-    (
-      'btn icon-btn tabs tab-list tab tab-label seg-group seg choice check field chip dot tag room-card avatar modal ' +
-      'modal-backdrop modal-buttons drawer drawer-body timer timer-fill timer-text note alert ok-note danger-note'
-    ).split(' '),
-  );
+  const LIBRARY = new Set(LIBRARY_CLASSES.split(' '));
   const found = {};
   for (const f of list) {
     if (!f.endsWith('.tsx') || f.startsWith('design/') || /\.test\.tsx$/.test(f)) continue;
@@ -217,10 +226,27 @@ function checkDomBuild(list) {
 }
 errors.push(...checkDomBuild(files));
 
+// ---- useEffectEvent from a layout effect (8)
+for (const f of files)
+  if (/\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
+    for (const p of effectEventCalls(fs.readFileSync(path.join(SRC, f), 'utf8'))) errors.push(`${f}:${p}`);
+
+// ---- the layers of design/ (9)
+errors.push(...designLayerProblems(SRC, files));
+
+// ---- the library's guardrails (10), as a ratchet; `--ratchet` writes the counts again (lowered, never raised)
+const library = measures(SRC, files);
+if (process.argv.includes('--ratchet')) {
+  const refused = writeRatchet(library.lists, await recorded());
+  if (refused.length) errors.push(...refused);
+  else console.log('✓ scripts/source-ratchet.mjs written');
+}
+errors.push(...library.strict, ...ratchetProblems(library.lists, await recorded()));
+
 if (errors.length) {
   console.error(errors.map(e => `✗ ${e}`).join('\n'));
   process.exit(1);
 }
 console.log(
-  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand)`,
+  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand, effect events, design/'s layers, the library's guardrails)`,
 );

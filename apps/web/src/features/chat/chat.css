@@ -7,27 +7,27 @@
 .chat {
   list-style: none;
   margin: 0;
-  padding: 10px 12px;
+  padding: var(--space-5) var(--space-6);
   flex: 1;
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-3);
 }
 .msg {
   overflow-wrap: anywhere;
 }
 .msg.sys {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-style: italic;
 }
 .chat-form {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 4px;
-  padding: 8px;
+  gap: var(--space-2);
+  padding: var(--space-4);
   border-top: 1px solid var(--border);
 }
 .chat-form input {
@@ -60,8 +60,8 @@
   margin: 0 -6px;
 }
 .msg-body {
-  padding: 2px 6px;
-  border-radius: 8px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
 }
 .msg-body:hover,
 .msg:has(.react-bar:hover) .msg-body,
@@ -70,7 +70,7 @@
 }
 .react-bar {
   position: absolute;
-  z-index: 5;
+  z-index: var(--z-raised);
   right: 8px;
   width: fit-content;
   margin-top: -3px;
@@ -83,7 +83,7 @@
   transition: opacity 0.1s;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   box-shadow: var(--shadow-pop);
 }
 .msg-body:hover + .react-bar,
@@ -127,19 +127,19 @@
 .reactions {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin: 3px 6px 0;
+  gap: var(--space-2);
+  margin: 3px var(--space-3) 0;
 }
 .reaction {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 1px 8px;
+  gap: var(--space-2);
+  padding: 1px var(--space-4);
   border: 1px solid var(--border);
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   background: var(--surface);
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--text-base);
   line-height: 1.5;
 }
 .reaction:hover {
@@ -147,10 +147,10 @@
 }
 .reaction.mine {
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  background: var(--accent-tint);
 }
 .reaction b {
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
 .emoji-custom {
@@ -161,7 +161,7 @@
   vertical-align: -0.4em;
 }
 .emoji-name {
-  gap: 8px;
+  gap: var(--space-4);
 }
 .emoji-name .row {
   justify-content: flex-end;

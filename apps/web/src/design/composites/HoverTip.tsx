@@ -3,7 +3,7 @@
 // text. A reply's quoted message, whole, is the chat's own bubble (features/chat/messages/Reply.tsx QuotePop).
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { bubbleAt } from '../lib/floating';
+import { bubbleAt } from '../../lib/floating';
 
 export function HoverTip() {
   const ref = useRef<HTMLDivElement>(null);

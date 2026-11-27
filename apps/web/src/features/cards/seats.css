@@ -61,7 +61,7 @@
   z-index: 2;
   top: -13px;
   left: -6px;
-  font-size: 17px;
+  font-size: var(--text-xl);
   line-height: 1;
   transform: rotate(-16deg);
   filter: drop-shadow(0 1px 1px var(--shade-40));
@@ -77,7 +77,7 @@
 .seat-cards {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-1);
 }
 .seat-cards .mini {
   width: 12px;
@@ -96,8 +96,8 @@
   opacity: 0.6;
 }
 .role-badge {
-  padding: 0 6px;
-  border-radius: 99px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
   font-size: 10.5px;
   font-weight: 800;
   white-space: nowrap;

@@ -284,7 +284,8 @@ lancé par le `lint` de chaque paquet et par `pnpm lint:tools` pour `tools/`.
 types (`tsc`, tests du serveur compris), le lint et les tests. Le lint de chaque paquet couvre tout son dossier
 (sources, tests, scripts, configuration) avec la configuration ESLint de la racine : `@typescript-eslint/no-explicit-any`
 en erreur ; `as unknown as` refusé ; pour l'interface, `react-hooks/rules-of-hooks` et `react-hooks/exhaustive-deps` en
-erreur. Une valeur qu'un effet lit sans devoir le relancer MUST passer par `useEffectEvent`, dont la fonction n'est
+erreur, ainsi que les règles du React Compiler de `recommended-latest` (`refs`, `purity`, `immutability`,
+`set-state-in-effect`…). Une valeur qu'un effet lit sans devoir le relancer MUST passer par `useEffectEvent`, dont la fonction n'est
 appelée que depuis un `useEffect` ou un écouteur qu'il pose, jamais depuis le rendu, un gestionnaire d'événement JSX ni
 un `useLayoutEffect`. Une règle du lint ne MUST être désactivée que pour une ligne
 (`eslint-disable-next-line <règle>`), sa raison écrite à côté. Les scripts de l'extension MUST être vérifiés par TypeScript (`// @ts-check` et JSDoc,

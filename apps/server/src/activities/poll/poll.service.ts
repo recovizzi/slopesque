@@ -214,6 +214,11 @@ export class PollActivity implements Activity {
     await this.emit(rt);
   }
 
+  /** The server stops: no poll's clock runs any more. */
+  onModuleDestroy() {
+    for (const rt of this.rooms.all()) if (rt.slots.poll?.timer) clearTimeout(rt.slots.poll.timer);
+  }
+
   async answer(rt: RoomRt, me: string, answer: PollAnswer) {
     const p = rt.slots.poll;
     if (p.phase !== 'open' || !p.poll) throw new UserError('Le sondage est fermé.');

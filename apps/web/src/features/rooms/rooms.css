@@ -3,12 +3,12 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 8px;
-  border-radius: 99px;
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
   background: var(--surface-2);
   color: var(--muted);
   font:
-    12px ui-monospace,
+    var(--text-sm) ui-monospace,
     monospace;
 }
 .key-badge svg {
@@ -32,9 +32,9 @@ button.key-badge:hover {
   color: var(--danger);
 }
 .key-badge.big {
-  padding: 6px 14px;
+  padding: var(--space-3) var(--space-7);
   font-size: 16px;
-  gap: 8px;
+  gap: var(--space-4);
   min-width: 150px;
   align-self: center;
 }
@@ -45,14 +45,14 @@ button.key-badge:hover {
 .rooms {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-4);
 }
 .rooms-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--muted);
 }
@@ -68,14 +68,14 @@ button.key-badge:hover {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 .room-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
 }
 .room-row + .room-row {
   border-top: 1px solid var(--border);
@@ -105,20 +105,20 @@ button.key-badge:hover {
 .modal code,
 .modal-list code {
   font:
-    11px ui-monospace,
+    var(--text-xs) ui-monospace,
     monospace;
   color: var(--muted);
 }
 .room-row .btn.sm {
   margin: 0;
-  padding: 4px 9px;
+  padding: var(--space-2) 9px;
   align-self: center;
 }
 .room-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 .room-actions span {
@@ -130,7 +130,7 @@ button.key-badge:hover {
 }
 .room-card.welcome {
   width: min(100%, 460px);
-  gap: 14px;
+  gap: var(--space-7);
 }
 .room-card.welcome h1 {
   color: var(--accent);

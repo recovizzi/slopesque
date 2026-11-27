@@ -19,24 +19,24 @@ body.kit {
 body.kit #app {
   display: block;
   height: auto;
-  padding: 16px;
+  padding: var(--space-8);
 }
 .kit-head {
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
 }
 .kit-head h1 {
   margin: 0;
   font-size: 20px;
 }
 .kit section {
-  margin: 0 0 22px;
+  margin: 0 0 var(--space-11);
 }
 .kit h2 {
-  margin: 0 0 8px;
-  font-size: 13px;
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-md);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
@@ -45,23 +45,23 @@ body.kit #app {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
 }
 .kit-col {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-5);
   max-width: 340px;
 }
 .kit-swatch {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-2);
   width: 84px;
   font:
-    10px ui-monospace,
+    var(--text-2xs) ui-monospace,
     monospace;
   color: var(--muted);
 }
@@ -79,23 +79,23 @@ body.kit #app {
   background: var(--surface);
   border: 1px solid var(--border);
   font:
-    10px ui-monospace,
+    var(--text-2xs) ui-monospace,
     monospace;
 }
 .kit-icons {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-  gap: 6px;
+  gap: var(--space-3);
 }
 .kit-icons div {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 6px 2px;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-1);
   border-radius: var(--radius-md);
   background: var(--surface);
-  font-size: 10px;
+  font-size: var(--text-2xs);
   color: var(--muted);
 }
 .kit-icons svg {

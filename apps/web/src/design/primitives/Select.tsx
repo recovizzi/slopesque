@@ -1,4 +1,4 @@
-// A drop-down list (the `select` of design/field.css). `onChange` gets the value chosen (a string: Number() it).
+// A drop-down list (the `select` of design/composites/field.css). `onChange` gets the value chosen (a string: Number() it).
 import type { ComponentProps, ReactNode } from 'react';
 
 export interface SelectOption {

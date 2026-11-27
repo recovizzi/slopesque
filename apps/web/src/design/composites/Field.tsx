@@ -2,7 +2,7 @@
 // (`.alert`, said at once). A `<label>` around a single control (the click focuses it); `as="div"` when it holds
 // several controls or a help line.
 import type { ReactNode } from 'react';
-import { cls } from './cls';
+import { cls } from '../cls';
 import { Note } from './Note';
 
 export interface FieldProps {
