@@ -85,26 +85,22 @@
 .co-score.them b {
   color: var(--co-them-light);
 }
+/* a team's badge (Badge): its colours and geometry */
 .co-team {
-  padding: 0 5px;
-  border-radius: var(--radius-pill);
-  font-size: 9.5px;
-  font-weight: 800;
-  white-space: nowrap;
-  background: var(--cg-neutral);
-  color: var(--cg-neutral-ink);
+  --badge-pad: 0 5px;
+  --badge-size: 9.5px;
+  --badge-weight: 800;
+  --badge-bg: var(--cg-neutral);
+  --badge-fg: var(--cg-neutral-ink);
 }
 .co-team.us {
-  background: var(--co-us-bg);
-  color: var(--co-us-ink);
+  --badge-bg: var(--co-us-bg);
+  --badge-fg: var(--co-us-ink);
 }
-.co-team.them {
-  background: var(--co-them-bg);
-  color: var(--co-them-ink);
-}
+.co-team.them,
 .co-team.t1 {
-  background: var(--co-them-bg);
-  color: var(--co-them-ink);
+  --badge-bg: var(--co-them-bg);
+  --badge-fg: var(--co-them-ink);
 }
 .co-say {
   background: var(--cg-paper);
@@ -145,18 +141,9 @@
   font-size: var(--text-sm);
   opacity: 0.85;
 }
-.co-results {
-  max-width: min(94%, 400px);
-  gap: var(--space-3);
-}
-.co-results li {
-  gap: var(--space-4);
-}
-.co-results li span:not(.role-badge):not(.pts) {
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
 .co-winner {
+  margin: 0;
+  font-size: var(--text-base);
   color: var(--accent);
 }
 .co-sheet {
@@ -183,7 +170,7 @@
 .co-values {
   gap: 3px;
 }
-.co-values .btn.xs {
+.co-values .co-value {
   min-width: 2.6em;
 }
 .co-suits {
@@ -195,8 +182,7 @@
   font-size: var(--text-xl);
   line-height: 1;
 }
-.co-suit-btn[aria-pressed='true'],
-.co-values .btn[aria-pressed='true'] {
+.co-suit-btn[aria-pressed='true'] {
   background: var(--accent);
   border-color: var(--accent);
 }

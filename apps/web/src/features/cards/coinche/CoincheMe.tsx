@@ -2,11 +2,11 @@
 // to look at; in play the legal cards, the others greyed, the trumps marked), leave the table, then what I can do: the
 // bidding bar (a value, a trump, pass, coinche, surcoinche) or play the card I chose. Watching: take a robot's seat.
 import { Coinche as CO } from '@slopesque/engines';
-import { Button, cls, Note } from '../../../design';
+import { Button, cls } from '../../../design';
 import { Hand, useKeyed, useSelection } from '../Hand';
 import type { TableActions } from '../model';
-import { RoleBadge } from '../SeatPill';
-import { CoincheCard, Sign } from './CoincheCard';
+import { LeaveTableButton, WatchBar } from '../TablePieces';
+import { CoincheCard, Sign, TeamBadge } from './CoincheCard';
 import {
   bidReady,
   handState,
@@ -66,16 +66,7 @@ export function CoincheMe({ g, me, name, act }: { g: G; me: string; name: Name; 
         }))}
         onPick={onPick}
       />
-      <Button
-        variant="ghost"
-        size="sm"
-        className="cg-leave"
-        data-action="table-leave"
-        title="Un robot joue ta main à ta place"
-        onClick={() => act.send('table:leave')}
-      >
-        Quitter la table
-      </Button>
+      <LeaveTableButton onLeave={() => act.send('table:leave')} />
       {g.phase === 'bid' ? (
         <BidBar g={g} me={me} name={name} act={act} />
       ) : (
@@ -120,10 +111,11 @@ function BidBar({ g, me, name, act }: { g: G; me: string; name: Name; act: Table
             key={x}
             variant="ghost"
             size="xs"
+            className="co-value"
             data-action="co-value"
             data-v={x}
             disabled={!o.values.includes(x)}
-            aria-pressed={bid.value === x}
+            pressed={bid.value === x}
             onClick={() => setBid({ ...bid, value: x })}
           >
             {valueName(x)}
@@ -139,7 +131,7 @@ function BidBar({ g, me, name, act }: { g: G; me: string; name: Name; act: Table
               className={cls('co-suit-btn', !CO.isSuit(x) && 'co-word')}
               data-action="co-suit"
               data-v={x}
-              aria-pressed={bid.suit === x}
+              pressed={bid.suit === x}
               title={suitTitle(x)}
               onClick={() => setBid({ ...bid, suit: x })}
             >
@@ -185,9 +177,7 @@ function PlayBar(props: { g: G; me: string; sel: CO.CCard | undefined; active: b
   return (
     <div className="cg-actions">
       {mine !== null && g.contract && (
-        <RoleBadge className={cls('co-team', ours ? 'us' : 'them')}>
-          {ours ? 'Nous prenons' : 'Nous défendons'}
-        </RoleBadge>
+        <TeamBadge side={ours ? 'us' : 'them'}>{ours ? 'Nous prenons' : 'Nous défendons'}</TeamBadge>
       )}
       <span className="cg-hint">{playHint(g, me, sel)}</span>
       <Button
@@ -204,14 +194,9 @@ function PlayBar(props: { g: G; me: string; sel: CO.CCard | undefined; active: b
 /** Watching: the Coinche is played at 4; take a robot's seat. */
 export function CoincheWatch({ act }: { act: TableActions }) {
   return (
-    <div className="cg-watch">
-      <Note>
-        Tu regardes la partie : la Coinche se joue à 4, deux contre deux (des robots complètent les places libres).
-        Prends la place d'un robot : sa main et les points de son équipe deviennent les tiens.
-      </Note>
-      <Button className="cg-join" data-action="table-join" onClick={act.join}>
-        Prendre une place
-      </Button>
-    </div>
+    <WatchBar
+      text="Tu regardes la partie : la Coinche se joue à 4, deux contre deux (des robots complètent les places libres). Prends la place d'un robot : sa main et les points de son équipe deviennent les tiens."
+      onJoin={act.join}
+    />
   );
 }

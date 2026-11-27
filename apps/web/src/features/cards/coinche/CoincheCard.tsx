@@ -1,9 +1,9 @@
 // La Coinche's small pieces: a card (the trumps bordered with gold — a suit's contract only: at « tout atout » all
 // are, at « sans atout » none), a trump in short (the suit's sign, or « SA » / « TA » as a badge), a contract
-// (« 100 ♥ coinché »), a seat's word in the bidding.
-import { memo } from 'react';
+// (« 100 ♥ coinché »), a seat's word in the bidding, a team's badge.
+import { memo, type ReactNode } from 'react';
 import { Coinche as CO } from '@slopesque/engines';
-import { cls } from '../../../design';
+import { Badge, cls } from '../../../design';
 import { PlayingCard } from '../PlayingCard';
 import { RoleBadge } from '../SeatPill';
 import { multWord, redSign, valueName } from './model';
@@ -63,3 +63,10 @@ export function Word({ w }: { w: CO.Speech }) {
   if (w.kind === 'pass') return <RoleBadge className="co-say pass">Passe</RoleBadge>;
   return <RoleBadge className="co-say coinche">{w.kind === 'coinche' ? 'Coinche !' : 'Surcoinche !'}</RoleBadge>;
 }
+
+/** A team's badge (`us`: mine, green; `them`: the opponents', orange; `t0` / `t1`: watching; none: neutral). */
+export const TeamBadge = ({ side, children }: { side?: string; children: ReactNode }) => (
+  <Badge tone="custom" className={cls('co-team', side)}>
+    {children}
+  </Badge>
+);
