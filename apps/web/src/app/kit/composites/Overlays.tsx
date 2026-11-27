@@ -1,60 +1,59 @@
-// ?kit: what opens over the rest — a Popover holding a Menu, and a Modal (its buttons: ModalButtons).
+// ?kit: what opens next to its button — a Popover holding a Menu (below its button, open; above it), a Floating window.
 import { useState } from 'react';
-import { Button, IconButton, Menu, MenuItem, Modal, ModalButtons, Note, Popover } from '../../../design';
+import { Button, Floating, IconButton, Menu, MenuItem, Note, Popover } from '../../../design';
 
-export const title = 'Popover, Menu, Modal';
+export const title = 'Popover, Menu, Floating';
 export const order = 90;
 
-export default function Overlays() {
-  const [menu, setMenu] = useState(false),
-    [modal, setModal] = useState(false);
-  const close = () => setMenu(false);
+function MenuDemo({ side, start = false }: { side: 'top' | 'bottom'; start?: boolean }) {
+  const [open, setOpen] = useState(start);
+  const close = () => setOpen(false);
   return (
-    <>
-      <div className="kit-row">
-        <Popover
-          open={menu}
-          onClose={close}
-          className="plus-wrap"
-          trigger={
-            <IconButton
-              icon="plus"
-              label="Fichier, sticker, GIF, emoji"
-              aria-haspopup="menu"
-              aria-expanded={menu}
-              onClick={() => setMenu(!menu)}
-            />
-          }
-        >
-          <Menu className="plus-menu" label="Ajouter">
-            <MenuItem icon="file" onClick={close}>
-              Fichier
-            </MenuItem>
-            <MenuItem icon="sticker" onClick={close}>
-              Sticker
-            </MenuItem>
-            <MenuItem icon="gif" onClick={close}>
-              GIF
-            </MenuItem>
-          </Menu>
-        </Popover>
-        <Button variant="ghost" onClick={() => setModal(true)}>
-          Ouvrir une fenêtre
-        </Button>
-      </div>
-      {modal && (
-        <Modal title="Retirer ce salon de ta liste ?" onClose={() => setModal(false)} closeButton>
-          <Note>Il n'est pas supprimé du serveur.</Note>
-          <ModalButtons>
-            <Button variant="ghost" onClick={() => setModal(false)}>
-              Annuler
-            </Button>
-            <Button variant="danger-fill" onClick={() => setModal(false)}>
-              Retirer
-            </Button>
-          </ModalButtons>
-        </Modal>
+    <Popover
+      open={open}
+      onClose={close}
+      trigger={
+        <IconButton
+          icon="plus"
+          label={side === 'bottom' ? 'Image, GIF, sticker ou emoji' : 'Fichier, sticker, GIF, emoji'}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        />
+      }
+    >
+      <Menu side={side} label="Ajouter">
+        <MenuItem icon="file" onClick={close}>
+          Fichier
+        </MenuItem>
+        <MenuItem icon="sticker" onClick={close}>
+          Sticker
+        </MenuItem>
+        <MenuItem icon="gif" onClick={close}>
+          GIF
+        </MenuItem>
+        <MenuItem icon="smile" disabled onClick={close}>
+          Emoji (désactivé)
+        </MenuItem>
+      </Menu>
+    </Popover>
+  );
+}
+
+export default function Overlays() {
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+  return (
+    <div className="kit-row kit-pops">
+      <MenuDemo side="bottom" start />
+      <MenuDemo side="top" />
+      <Button variant="ghost" onClick={e => setAnchor(anchor ? null : e.currentTarget)} aria-expanded={!!anchor}>
+        Ouvrir une fenêtre flottante
+      </Button>
+      {anchor && (
+        <Floating anchor={anchor} onClose={() => setAnchor(null)} maxW={260} maxH={120} className="kit-floating">
+          <Note>Une fenêtre près de son bouton : Échap, un clic dehors ou un redimensionnement la ferment.</Note>
+        </Floating>
       )}
-    </>
+    </div>
   );
 }

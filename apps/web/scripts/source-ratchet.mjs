@@ -7,18 +7,17 @@
 export const RESTYLE = {
   'app/settings.css': 3,
   'app/shell.css': 3,
-  'features/account/account.css': 4,
-  'features/activity-picker/activity-picker.css': 1,
+  'features/account/account.css': 3,
   'features/cards/cards.css': 2,
   'features/cards/coinche/coinche.css': 2,
   'features/cards/coinche/pile.css': 2,
   'features/cards/hand.css': 2,
   'features/cards/holdem/controls.css': 4,
   'features/cards/tarot/tarot.css': 3,
-  'features/cards/won.css': 4,
+  'features/cards/won.css': 3,
   'features/chat/gif.css': 3,
   'features/chat/stage.css': 1,
-  'features/credit/credit.css': 8,
+  'features/credit/credit.css': 7,
   'features/disk/disk.css': 1,
   'features/poll/answer.css': 1,
   'features/poll/poll.css': 3,
@@ -34,7 +33,7 @@ export const CROSS_FEATURE = {
   'features/cards/holdem/HoldemMe.tsx': 1,
   'features/chat/messages/MessageList.tsx': 1,
   'features/palmares/Palmares.tsx': 1,
-  'features/poll/ChoiceRow.tsx': 4,
+  'features/poll/ChoiceRow.tsx': 2,
   'features/poll/PollCard.tsx': 6,
   'features/wheel/WheelLegend.tsx': 1,
 };
@@ -68,7 +67,6 @@ export const LAYOUT_VALUES = {
   'features/chat/emoji.css': 4,
   'features/chat/gif.css': 5,
   'features/chat/links.css': 1,
-  'features/chat/media.css': 4,
   'features/chat/reply.css': 8,
   'features/chat/stage.css': 1,
   'features/credit/credit.css': 5,
@@ -84,7 +82,6 @@ export const LAYOUT_VALUES = {
 
 /** Exports of design/index.ts that the ?kit page does not show yet. */
 export const NO_KIT = {
-  Floating: 1,
   HoverTip: 1,
   buttonClass: 1,
   cls: 1,
@@ -109,9 +106,7 @@ export const NO_TEST = {
 };
 
 /** The browser's confirm() / alert() / prompt(), per file. */
-export const NATIVE_DIALOGS = {
-  'app/settings/CardsSettings.tsx': 1,
-};
+export const NATIVE_DIALOGS = {};
 
 /** `as CSSProperties` outside design/, per file. */
 export const STYLE_CASTS = {

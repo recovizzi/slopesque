@@ -78,6 +78,12 @@ export async function gamesExtras({ a, b }) {
   await b.frame.locator('.bar .avatar').click();
   await b.frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
   await b.frame.getByRole('button', { name: 'Réinitialiser la partie' }).click();
+  const confirmReset = b.frame.getByRole('alertdialog', { name: 'Réinitialiser la partie ?' });
+  check(
+    await until(async () => (await confirmReset.count()) === 1),
+    '« Réinitialiser la partie » asks for confirmation (ConfirmDialog)',
+  );
+  await confirmReset.getByRole('button', { name: 'Réinitialiser', exact: true }).click();
   await b.frame.locator('.drawer-right [aria-label="Fermer"]').click();
   check(
     await until(async () => Number(await text(a.frame.locator('.rank-row.is-me .rank-score'))) === 0, 8000),

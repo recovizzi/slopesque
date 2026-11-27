@@ -32,7 +32,12 @@ function arrows(e: KeyboardEvent<HTMLDivElement>) {
 }
 
 export const Menu = ({ label, side = 'top', className, children }: MenuProps) => (
-  <div className={cls('menu', side === 'bottom' && 'bottom', className)} role="menu" aria-label={label} onKeyDown={arrows}>
+  <div
+    className={cls('menu', side === 'bottom' && 'bottom', className)}
+    role="menu"
+    aria-label={label}
+    onKeyDown={arrows}
+  >
     {children}
   </div>
 );

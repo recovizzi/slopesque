@@ -11,7 +11,6 @@ await startServer();
 const key = admin('rooms:create', '--name', 'Poker (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
 const A = await player('dark');
 const { page, frame } = await A.open();
-page.on('dialog', d => void d.accept());
 await frame.locator('.room-card.welcome').waitFor();
 await frame.getByRole('button', { name: 'Continuer avec ce code' }).click();
 await frame.getByRole('button', { name: 'Choisir un salon' }).click();
@@ -162,6 +161,12 @@ await frame.locator('.rules [aria-label="Fermer"]').click();
 await frame.locator('.bar .avatar').click();
 await frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
 await frame.getByRole('button', { name: 'Terminer la partie' }).click();
+const confirmEnd = frame.getByRole('alertdialog', { name: 'Terminer la partie ?' });
+check(
+  await until(async () => (await confirmEnd.count()) === 1),
+  'the end of the game asks for confirmation (ConfirmDialog, not the browser)',
+);
+await confirmEnd.getByRole('button', { name: 'Terminer la partie' }).click();
 await frame.locator('.drawer-right [aria-label="Fermer"]').click();
 check(
   await until(async () => (await frame.locator('.hd-results li').count()) === 4, 15000),
