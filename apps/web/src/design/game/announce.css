@@ -1,0 +1,64 @@
+/* Announce: an announcement over the stage (.announce-box), its small lines and its gold pill (.ann-bid); it pops up,
+   then fades (announce-pop), unless still (.is-still). Its own colours (the card table's veil and gold, the same in both
+   themes) and its sizes: the custom properties below, set again on a feature's own class to change them. */
+:root {
+  --announce-bg: rgb(12 18 15 / 0.82);
+  --announce-mark-bg: #ffd34d;
+  --announce-mark-ink: #3d2f00;
+  --announce-size: var(--text-2xl);
+  --announce-mark-size: 16px;
+  --announce-gap: var(--space-2);
+  --announce-pad: var(--space-7) 26px;
+  --announce-shadow: 0 12px 40px var(--shade-45);
+  --announce-time: 2s;
+}
+.announce-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--announce-gap);
+  padding: var(--announce-pad);
+  border-radius: var(--radius-2xl);
+  background: var(--announce-bg);
+  color: var(--on-color);
+  font-size: var(--announce-size);
+  font-weight: 800;
+  text-align: center;
+  box-shadow: var(--announce-shadow);
+  animation: announce-pop var(--announce-time) ease forwards;
+}
+.announce-box.is-still {
+  animation: none;
+}
+.announce-box small {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  opacity: 0.8;
+}
+.announce-box .ann-bid {
+  padding: var(--space-1) var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--announce-mark-bg);
+  color: var(--announce-mark-ink);
+  font-size: var(--announce-mark-size);
+}
+@keyframes announce-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  12% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  20% {
+    transform: scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.97);
+    opacity: 0;
+  }
+}

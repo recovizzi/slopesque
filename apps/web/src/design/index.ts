@@ -59,3 +59,7 @@ export { useNow } from './clock';
 export { Countdown, type CountdownProps } from './composites/Countdown';
 export { Elapsed, type ElapsedProps } from './composites/Elapsed';
 export { Meter, type MeterProps, type MeterTone } from './primitives/Meter';
+export { Announce, type AnnounceProps } from './game/Announce';
+export { HostNext, type HostNextProps } from './game/HostNext';
+export { ResultsPanel, ScoreRow, type ResultsPanelProps, type ScoreRowProps } from './game/ResultsPanel';
+export { RulesModal, RulesSection, type RulesModalProps } from './game/RulesModal';

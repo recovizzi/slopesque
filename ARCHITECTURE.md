@@ -188,7 +188,9 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               ConfirmDialog, Drawer, Popover / Menu, Floating (fenêtre près de son bouton : emoji, GIF), Toast /
               Toaster, HoverTip (l'infobulle des noms), Card, Timer (sur Meter), Countdown / Elapsed (temps restant,
               temps écoulé), RichText, Who
-  game/       les pièces partagées par les activités (à venir)
+  game/       les pièces partagées par les activités : ResultsPanel / ScoreRow (résultats d'une manche, l'apparence
+              des jeux de cartes partout), HostNext (« Nouvelle manche » ou « L'hôte lance… »), Announce, RulesModal /
+              RulesSection
   cls.ts (cls, cssVars), hooks.ts, clock.ts (useNow) : sous toutes les couches ; index.ts : tout, réexporté
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
             chat/ (messages/ composer/ gifs/ emoji/)  poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
@@ -257,8 +259,8 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 ajoutée à `app/styles.ts`, la scène branchée dans `app/Stage.tsx`, ses réglages dans `app/settings/`.
 
 **Ajouter un jeu de cartes (interface)** : `features/cards/<jeu>/` — `<Jeu>Table` (sur les pièces communes de
-`cards/` : `TableHead`, `SeatPill` / `Seats`, `Hand`, `PlayingCard`), `<Jeu>Rules` (une `Modal`), `model.ts` (libellés
-et calculs, testés), ses annonces, et si besoin `<jeu>-step.tsx` (ses étapes dans la file des vues, avec les outils
+`cards/` : `TableHead`, `SeatPill` / `Seats`, `Hand`, `PlayingCard`, `TableCard`, `LeaveTableButton`, `WatchBar`),
+`<Jeu>Rules` (une `RulesModal`), `model.ts` (libellés et calculs, testés), ses annonces, et si besoin `<jeu>-step.tsx` (ses étapes dans la file des vues, avec les outils
 de `queue.ts`) ; puis une ligne dans `CardsStage.tsx` (la table, les règles) et, s'il a des étapes, dans
 `useCardsQueue.tsx`.
 

@@ -35,10 +35,10 @@ body.kit #app {
   margin: 0;
   font-size: var(--kit-title);
 }
-.kit section {
+.kit section[data-kit] {
   margin: 0 0 var(--space-11);
 }
-.kit h2 {
+.kit section[data-kit] > h2 {
   margin: 0 0 var(--space-4);
   font-size: var(--text-md);
   text-transform: uppercase;
@@ -190,4 +190,8 @@ body.kit #app {
 }
 .kit-list > dd {
   margin: 0;
+}
+/* the game pieces: results and announcements side by side, from their top */
+.kit-results {
+  align-items: flex-start;
 }
