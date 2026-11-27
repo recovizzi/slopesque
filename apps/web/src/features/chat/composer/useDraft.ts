@@ -4,7 +4,7 @@
 import type { KeyboardEvent, RefObject } from 'react';
 import { useStore } from '../../../app/store';
 import { argSuggestions, isComplete } from '../../../lib/commands';
-import { COMMANDS, suggest, type CustomEmoji, type Suggestion } from '../../../lib/emoji';
+import { COMMANDS, applyEmojiSuggestion, suggest, type CustomEmoji, type Suggestion } from '../../../lib/emoji';
 import type { Suggestions } from './Suggestions';
 
 interface DraftDeps {
@@ -65,7 +65,7 @@ export function useDraft(d: DraftDeps) {
       onType(`/${s.code} `);
       return caret();
     }
-    const before = draft.slice(0, at).replace(/:([a-z0-9_+-]*)$/, `:${s.code}: `);
+    const before = applyEmojiSuggestion(draft.slice(0, at), s);
     d.setDraft(before + draft.slice(at));
     sg.hide();
     caret(before.length);

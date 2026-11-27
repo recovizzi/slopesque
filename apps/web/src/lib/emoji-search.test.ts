@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { suggest, type CustomEmoji } from './emoji';
+import { applyEmojiSuggestion, suggest, type CustomEmoji } from './emoji';
 
 const custom = (names: string[]): CustomEmoji[] => names.map(name => ({ name, url: `/media/${name}` }) as CustomEmoji);
 
@@ -17,5 +17,15 @@ describe('suggest (the :code: search)', () => {
     const many = custom(Array.from({ length: 10 }, (_, i) => `x${i}`));
     expect(suggest('x', many)).toHaveLength(6);
     expect(suggest('x', many, 3).map(s => s.code)).toEqual(['x0', 'x1', 'x2']);
+  });
+});
+
+describe('applyEmojiSuggestion (a suggestion taken)', () => {
+  test('a standard emoji replaces the typed code with the emoji itself', () => {
+    expect(applyEmojiSuggestion('ok :rir', { code: 'rire', emoji: '😂' })).toBe('ok 😂');
+    expect(applyEmojiSuggestion(':rir', { code: 'rire', emoji: '😂' })).toBe('😂');
+  });
+  test('a custom emoji stays its :name: (shown as its picture)', () => {
+    expect(applyEmojiSuggestion('ok :pa', { code: 'pain', url: '/media/pain' })).toBe('ok :pain: ');
   });
 });

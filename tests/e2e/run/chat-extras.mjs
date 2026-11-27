@@ -16,8 +16,8 @@ export async function chatExtras({ a, b }) {
   );
   await field.press('Enter');
   check(
-    await until(async () => (await field.inputValue()) === ':rire: '),
-    'emoji codes: Entrée writes « :rire: » in place of « :rir » (nothing sent)',
+    await until(async () => (await field.inputValue()) === '😂'),
+    'emoji codes: Entrée replaces « :rir » with 😂 itself (nothing sent)',
   );
   await field.fill('');
   await say(a.frame, 'ok :yes: :inconnu:');

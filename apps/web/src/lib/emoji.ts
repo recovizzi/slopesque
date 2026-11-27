@@ -85,6 +85,11 @@ export interface Suggestion {
   fill?: string;
   arg?: boolean;
 }
+/** The text before the caret with its trailing `:par` replaced by the suggestion taken: a standard emoji is written
+ *  itself (« :rir » → 😂), a custom one stays its `:name: ` (it is shown as its picture). */
+export function applyEmojiSuggestion(before: string, s: Suggestion) {
+  return before.replace(/:([a-z0-9_+-]*)$/, s.emoji ?? `:${s.code}: `);
+}
 /** The chat's commands (typed `/` at the start of a message). */
 export const COMMANDS: Suggestion[] = [
   { code: 'activity', cmd: "changer d'activité (/activity cartes tarot ; vote si tu n'es pas l'hôte)" },
