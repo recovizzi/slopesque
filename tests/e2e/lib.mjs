@@ -23,10 +23,14 @@ const compose = [
   '--env-file',
   path.resolve(import.meta.dirname, '../../infra/.env'),
 ];
+// a Redis database of its own per port (E2E_REDIS_DB to choose it): suites run at once (worktrees) share one address,
+// and the server counts wrong account codes per address in Redis — one suite's tries would lock the other's
+const REDIS_DB = Number(process.env.E2E_REDIS_DB ?? 1 + (Math.floor(PORT / 100) % 15));
 const env = {
   ...process.env,
   PORT: String(PORT),
   PUBLIC_URL: SERVER,
+  REDIS_URL: `${process.env.E2E_REDIS_URL ?? 'redis://localhost:23379'}/${REDIS_DB}`,
   LOG_LEVEL: 'warn',
   CODE_ATTEMPTS_PER_MINUTE: '1000',
   ROBOT_DELAY_MS: process.env.ROBOT_DELAY_MS ?? '60',
