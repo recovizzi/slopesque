@@ -52,6 +52,23 @@ async function pick(format, game, players) {
   await until(async () => (await drawer.getByLabel('Joueurs').inputValue()) === String(players)); // taken by the server
   await frame.locator('.drawer-right [aria-label="Fermer"]').click();
 }
+/** A card of my hand I can click (the first of `cards` that shows a point), and that point in its box — the fan turns
+ *  the cards and each one covers most of the one before it: a fixed point of a card's box (its left edge) may fall on
+ *  its neighbour or on the felt, and the click then waits in vain while the table waits for me. Null: none shows. */
+const clickable = cards =>
+  cards.evaluateAll(els => {
+    for (const [k, el] of els.entries()) {
+      const r = el.getBoundingClientRect();
+      for (let y = 0.4; y <= 0.8; y += 0.1)
+        for (let x = 0.04; x <= 0.96; x += 0.04) {
+          const px = r.left + r.width * x,
+            py = r.top + r.height * y;
+          if (document.elementFromPoint(px, py)?.closest('.pcard') === el)
+            return { k, position: { x: px - r.left, y: py - r.top } };
+        }
+    }
+    return null;
+  });
 const snap = async name => {
   if (await until(async () => (await frame.locator('.card-fly').count()) > 0, 6000)) await shot(page, name);
 };
@@ -117,18 +134,22 @@ let passed = false,
   viewed = false;
 for (let k = 0; k < 500 && !(viewed && passed && playedMine); k++) {
   const deal = frame.locator('[data-action="cards-deal"]:not([disabled])');
-  if (await deal.count()) await deal.click().catch(() => {});
+  if (await deal.count()) await deal.click({ timeout: 1500 }).catch(() => {});
   const pass = frame.locator('[data-action="tarot-bid"][data-v="pass"]:not([disabled])');
   if (await pass.count()) {
-    await pass.click().catch(() => {});
-    passed = true;
+    await pass.click({ timeout: 1500 }).catch(() => {});
+    passed = await until(async () => !(await pass.count()), 3000); // said: no longer my turn to bid
   }
   const mine = frame.locator('.cards-game.my-turn .cg-hand .in-hand:not(.is-off)');
   if (!(await frame.locator('[data-action="tarot-bid"]').count()) && (await mine.count())) {
-    await mine
-      .first()
-      .click({ timeout: 1500, position: { x: 8, y: 30 } }) // its left edge: the next card of the fan covers the rest
-      .catch(() => {});
+    await page.mouse.move(1, 1); // no card of the fan lifted by the pointer while the point is chosen
+    await page.waitForTimeout(250);
+    const at = await clickable(mine);
+    if (at)
+      await mine
+        .nth(at.k)
+        .click({ timeout: 1500, position: at.position })
+        .catch(() => {});
     if (await frame.locator('[data-action="cards-play"]:not([disabled])').count())
       await frame
         .locator('[data-action="cards-play"]')
@@ -138,7 +159,10 @@ for (let k = 0; k < 500 && !(viewed && passed && playedMine); k++) {
   }
   const won = frame.locator('[data-won]');
   if (!viewed && (await won.count())) {
-    await won.first().hover();
+    await won
+      .first()
+      .hover({ timeout: 1500 })
+      .catch(() => {});
     viewed = await until(async () => (await frame.locator('.tricks-view').count()) === 1, 1500);
     if (viewed) await shot(page, '23-tarot-tricks-view');
     await frame
@@ -148,6 +172,7 @@ for (let k = 0; k < 500 && !(viewed && passed && playedMine); k++) {
   }
   await page.waitForTimeout(300);
 }
+if (!passed) console.log(`  (the table: ${await frame.locator('.cg-head .cg-info').textContent()})`);
 check(passed, 'Tarot: my turn to bid — I pass');
 check(playedMine >= 1, `Tarot: a card chosen then played with « Jouer » (${playedMine})`);
 check(viewed, "Tarot: a player's tricks shown over the table, his pile or pill hovered");
