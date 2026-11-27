@@ -14,7 +14,6 @@ export const RESTYLE = {
   'features/cards/hand.css': 1,
   'features/cards/holdem/controls.css': 2,
   'features/cards/tarot/tarot.css': 2,
-  'features/cards/won.css': 3,
   'features/chat/gif.css': 3,
   'features/chat/stage.css': 1,
   'features/credit/credit.css': 7,

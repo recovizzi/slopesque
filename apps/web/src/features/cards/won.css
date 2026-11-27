@@ -1,4 +1,4 @@
-/* Won tricks pile, the rules window, Trou du cul late state and kick button. */
+/* Won tricks pile, the rules' examples, Trou du cul late state and kick button. */
 /* my pile of won tricks, printed on the felt when empty; the others' tricks count on their chip */
 .won-pile {
   position: absolute;
@@ -57,21 +57,7 @@
   position: relative;
   z-index: var(--z-raised);
 } /* above the tricks shown: the chips stay hoverable */
-/* the rules window */
-.modal.rules section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4) 0;
-  border-top: 1px solid var(--border);
-}
-.modal.rules h3 {
-  margin: 0;
-  font-size: var(--text-base);
-}
-.modal.rules p {
-  margin: 0;
-}
+/* the rules window's examples (the window and its sections: design/game/rules.css) */
 .rule-cards {
   display: inline-flex;
   flex-wrap: wrap;

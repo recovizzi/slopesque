@@ -2,6 +2,7 @@
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
 import { KickButton, SeatPill } from './SeatPill';
+import { LeaveTableButton, TableCard, WatchBar } from './TablePieces';
 import { CardBack, PlayingCard } from './PlayingCard';
 import { MiniCard, TrumpCard } from './tarot/TarotCard';
 import { suitCard, trumpCard } from './tarot/model';
@@ -67,4 +68,39 @@ describe('a seat', () => {
     );
     expect(html(<KickButton late={null} onKick={() => {}} />)).toBe('');
   });
+});
+
+describe('sitting, watching, a card on the table', () => {
+  const none = () => {};
+  test('« Quitter la table »: small at the start of my actions while playing; full size before the deal', () => {
+    expect(html(<LeaveTableButton onLeave={none} />)).toBe(
+      '<button class="btn ghost sm cg-leave" type="button" data-action="table-leave" ' +
+        'title="Un robot joue ta main à ta place">Quitter la table</button>',
+    );
+    expect(html(<LeaveTableButton onLeave={none} title="Avec tes jetons" />)).toContain('title="Avec tes jetons"');
+    expect(html(<LeaveTableButton onLeave={none} when="before" />)).toBe(
+      '<button class="btn ghost" type="button" data-action="table-leave">Quitter la table</button>',
+    );
+  });
+  test('watching: why, then « Prendre une place » (a full table: in red, invalid); or other controls', () => {
+    expect(html(<WatchBar text="Tu regardes la partie." onJoin={none} />)).toBe(
+      '<div class="cg-watch"><p class="note">Tu regardes la partie.</p>' +
+        '<button class="btn cg-join" type="button" data-action="table-join">Prendre une place</button></div>',
+    );
+    const full = html(<WatchBar text="x" label="Table complète (4/4)" icon full onJoin={none} />);
+    expect(full).toContain(
+      '<button class="btn cg-join is-error" type="button" data-action="table-join" aria-invalid="true">',
+    );
+    expect(full).toContain('<svg');
+    expect(full).toContain('Table complète (4/4)</button>');
+    expect(html(<WatchBar>{<i>leave</i>}</WatchBar>)).toBe('<div class="cg-watch"><i>leave</i></div>');
+  });
+  test('a card on the table: found by its id', () =>
+    expect(
+      html(
+        <TableCard id="12H" className="game-mark">
+          <b>face</b>
+        </TableCard>,
+      ),
+    ).toBe('<span class="pcard on-table game-mark" data-card="12H"><b>face</b></span>'));
 });

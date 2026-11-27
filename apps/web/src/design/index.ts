@@ -64,3 +64,7 @@ export { StageHead, type StageHeadProps, type StageHeadVariant } from './game/St
 export { Presence, type PresenceInfo, type PresenceProps } from './game/Presence';
 export { PlayerName, type PlayerNameProps } from './game/PlayerName';
 export { PlayerRow, type PlayerRowProps } from './game/PlayerRow';
+export { Announce, type AnnounceProps } from './game/Announce';
+export { HostNext, type HostNextProps } from './game/HostNext';
+export { ResultsPanel, ScoreRow, type ResultsPanelProps, type ScoreRowProps } from './game/ResultsPanel';
+export { RulesModal, RulesSection, type RulesModalProps } from './game/RulesModal';

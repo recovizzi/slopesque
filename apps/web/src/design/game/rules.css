@@ -1,0 +1,16 @@
+/* RulesModal and RulesSection: the rules of a game in a window (.modal.rules), one section per part, a line above
+   each one. Custom properties: those of Modal. */
+.modal.rules section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border);
+}
+.modal.rules h3 {
+  margin: 0;
+  font-size: var(--text-base);
+}
+.modal.rules p {
+  margin: 0;
+}
