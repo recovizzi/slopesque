@@ -1,6 +1,7 @@
 // Secret scan (the repository is public): gitleaks if installed, else its Docker image, else a small built-in check
 // of the usual key formats. `--staged` scans what is about to be committed (git hook), otherwise the whole history.
 import { execFileSync, spawnSync } from 'node:child_process';
+import { dirname, resolve } from 'node:path';
 
 const staged = process.argv.includes('--staged');
 const has = cmd => spawnSync(cmd, ['--version'], { stdio: 'ignore' }).status === 0;
@@ -19,11 +20,16 @@ if (has('docker') && spawnSync('docker', ['info'], { stdio: 'ignore' }).status =
   const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
     encoding: 'utf8',
   }).trim();
-  const mounts = [cwd, ...(common.startsWith(`${cwd}/`) ? [] : [common])].flatMap(p => ['-v', `${p}:${p}`]);
+  // `git commit -a` (and `git commit <file>`) stage into a temporary index named by GIT_INDEX_FILE: the container must
+  // read that one (the real index is empty then: « scanned ~0 bytes »), so it is passed in and its folder mounted
+  const index = process.env.GIT_INDEX_FILE ? resolve(cwd, process.env.GIT_INDEX_FILE) : null;
+  const dirs = new Set([cwd, common, ...(index ? [dirname(index)] : [])]);
+  const mounts = [...dirs].filter(p => p === cwd || !p.startsWith(`${cwd}/`)).flatMap(p => ['-v', `${p}:${p}`]);
   run('docker', [
     'run',
     '--rm',
     ...mounts,
+    ...(index ? ['-e', `GIT_INDEX_FILE=${index}`] : []),
     '-w',
     cwd,
     IMAGE,
