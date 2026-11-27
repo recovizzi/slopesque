@@ -3,7 +3,6 @@ import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { ENV, type Env } from '../config/config.module.js';
 import * as schema from './schema.js';
-import { AdminLog } from './admin-log.service.js';
 import { runMigrations } from './migrate.js';
 
 export const DB = Symbol('DB');
@@ -32,9 +31,8 @@ export type Db = PostgresJsDatabase<typeof schema>;
       },
     },
     { provide: DB, inject: [SQL], useFactory: (sql: postgres.Sql) => drizzle(sql, { schema }) },
-    AdminLog,
   ],
-  exports: [DB, SQL, AdminLog],
+  exports: [DB, SQL],
 })
 export class DbModule implements OnApplicationShutdown {
   constructor(@Inject(SQL) private readonly sql: postgres.Sql) {}
