@@ -11,7 +11,6 @@ export const RESTYLE = {
   'features/cards/holdem/controls.css': 2,
   'features/cards/tarot/tarot.css': 1,
   'features/rooms/rooms.css': 4,
-  'features/vote/vote.css': 2,
   'features/wheel/wheel.css': 1,
 };
 
@@ -57,7 +56,7 @@ export const LAYOUT_VALUES = {
   'features/palmares/palmares.css': 1,
   'features/poll/answer.css': 5,
   'features/rooms/rooms.css': 3,
-  'features/vote/vote.css': 2,
+  'features/vote/vote.css': 1,
   'features/wheel/wheel.css': 7,
   'fx/fx.css': 5,
 };

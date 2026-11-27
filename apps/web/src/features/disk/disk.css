@@ -69,13 +69,6 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-/* leftover for Hold'em's results (.hd-results .rank-n), until they move onto ResultsPanel (9.16): delete then */
-.rank-n {
-  width: 18px;
-  text-align: right;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
 /* the semicircular disk (disk.ts) */
 .board {
   display: block;
