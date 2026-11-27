@@ -167,6 +167,22 @@
   justify-content: center;
   row-gap: var(--space-2);
 }
+/* the bidding: a row of chips (the values, the capot's stack), a row of cards (the trumps) and « Passer », then
+   « Coincher » and « Annoncer » (a row of their own: choosing never moves them); room above each row of toggles for a
+   chosen one's lift and mark */
+.co-chips,
+.co-trumps {
+  gap: var(--space-2);
+}
+.co-chips {
+  padding-top: var(--space-3);
+}
+.co-trumps {
+  display: inline-flex;
+  padding-top: var(--space-3);
+}
+/* the bidding bar before the chips (plain buttons): kept for the ?kit comparison (app/kit/cards/BidCompare.tsx) while
+   the choice between them is open */
 .co-values {
   gap: 3px;
 }
@@ -215,5 +231,11 @@
 @container stage (max-width: 480px) {
   .co-best {
     font-size: 20px;
+  }
+}
+@container stage (max-width: 400px) {
+  .co-chips,
+  .co-trumps {
+    gap: var(--space-1);
   }
 }

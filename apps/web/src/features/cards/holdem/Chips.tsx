@@ -1,25 +1,15 @@
-// The Hold'em's chips and cards: a chip seen from above (its colour, the marks on its edge, its value), a pile of one
-// value (the chips on top of each other, the count beyond), an amount in piles side by side (a bet, the pot), the
-// icon of a bank, the crown of the biggest bank, a card. Their look: holdem.css.
+// The Hold'em's chips and cards: a chip of a value (the table's ChipFace, ../Chip.tsx), a pile of one value (the
+// chips on top of each other, the count beyond), an amount in piles side by side (a bet, the pot), the icon of a bank,
+// the crown of the biggest bank, a card. Their look: the table's chips.css, holdem.css.
 import { memo } from 'react';
 import { Holdem as H } from '@slopesque/engines';
 import { cls, cssVars } from '../../../design';
+import { ChipFace } from '../Chip';
 import { PlayingCard } from '../PlayingCard';
 import { chipLabel, chipLook, pileOf } from './model';
 
-export const ChipSvg = memo(function ChipSvg({ v }: { v: number }) {
-  const k = chipLook(v);
-  return (
-    <svg className={`chip-svg chip-${k.name}`} viewBox="0 0 24 24" aria-hidden="true">
-      <circle className="chip-body" cx="12" cy="12" r="11.3" strokeWidth=".7" />
-      <circle className="chip-marks" cx="12" cy="12" r="9.6" strokeWidth="2.6" strokeDasharray="3.2 4.34" />
-      <circle className="chip-core" cx="12" cy="12" r="6.4" strokeWidth=".8" />
-      <text x="12" y="14.4" textAnchor="middle" className="chip-v">
-        {chipLabel(v)}
-      </text>
-    </svg>
-  );
-});
+/** A chip of the Hold'em: its value's colour, its value written in the middle. */
+export const ChipSvg = ({ v }: { v: number }) => <ChipFace tone={chipLook(v).name} label={chipLabel(v)} />;
 
 /** A pile of one value: up to `max` chips drawn on top of each other, the count beyond. */
 export function ChipPile({ v, n, max = 8 }: { v: number; n: number; max?: number }) {

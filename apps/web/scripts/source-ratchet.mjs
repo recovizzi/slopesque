@@ -45,7 +45,7 @@ export const LAYOUT_VALUES = {
   'features/cards/faces.css': 1,
   'features/cards/hand.css': 1,
   'features/cards/holdem/controls.css': 4,
-  'features/cards/holdem/holdem.css': 2,
+  'features/cards/holdem/holdem.css': 1,
   'features/cards/holdem/seats.css': 6,
   'features/cards/holdem/table.css': 2,
   'features/cards/seats.css': 8,

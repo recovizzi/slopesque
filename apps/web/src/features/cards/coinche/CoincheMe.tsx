@@ -1,28 +1,17 @@
 // My side of the Coinche's table: the trump of the deal (readable under the table), my hand in a fan (in the bidding
 // to look at; in play the legal cards, the others greyed, the trumps marked), leave the table, then what I can do: the
-// bidding bar (a value, a trump, pass, coinche, surcoinche) or play the card I chose. Watching: take a robot's seat.
+// bidding bar (CoincheBid.tsx: a value, a trump, pass, coinche, surcoinche) or play the card I chose. Watching: take a robot's seat.
 import { Coinche as CO } from '@slopesque/engines';
-import { Button, cls } from '../../../design';
-import { Hand, useKeyed, useSelection } from '../Hand';
+import { Button } from '../../../design';
+import { Hand, useSelection } from '../Hand';
 import type { TableActions } from '../model';
 import { LeaveTableButton, WatchBar } from '../TablePieces';
+import { BidBar } from './CoincheBid';
 import { CoincheCard, Sign, TeamBadge } from './CoincheCard';
-import {
-  bidReady,
-  handState,
-  multWord,
-  myTeam,
-  pick,
-  playHint,
-  suitTitle,
-  trumpOf,
-  valueName,
-  type BidChoice,
-} from './model';
+import { handState, multWord, myTeam, pick, playHint, trumpOf } from './model';
 
 type G = CO.Coinche;
 type Name = (seat: string) => string;
-const NO_BID: BidChoice = { value: null, suit: null };
 
 /** The trump of the deal and its contract, under the table (once the bidding is over). */
 export function TrumpBar({ g, name }: { g: G; name: Name }) {
@@ -72,99 +61,6 @@ export function CoincheMe({ g, me, name, act }: { g: G; me: string; name: Name; 
       ) : (
         <PlayBar g={g} me={me} sel={mine.find(cd => chosen.has(cd.id))} active={active} act={act} />
       )}
-    </>
-  );
-}
-
-/** The bidding: surcoinche or pass when my team is coinched; else a value, a trump, pass, coinche, bid. */
-function BidBar({ g, me, name, act }: { g: G; me: string; name: Name; act: TableActions }) {
-  const [bid, setBid] = useKeyed(`${g.deal}:${g.turn}`, NO_BID),
-    o = g.turn === me ? CO.options(g, me) : null;
-  const say = (kind: 'pass' | 'coinche' | 'surcoinche') => act.send('coinche:say', { kind });
-  const pass = (
-    <Button variant="ghost" data-action="co-pass" onClick={() => say('pass')}>
-      Passer
-    </Button>
-  );
-  if (!o)
-    return (
-      <div className="cg-actions">
-        <span className="cg-hint">{g.turn ? `${name(g.turn)} parle…` : ''}</span>
-      </div>
-    );
-  if (g.coincheBy)
-    return (
-      <div className="cg-actions co-actions">
-        <span className="cg-hint">{`${name(g.coincheBy)} coinche ton équipe : surcoincher (×4) ?`}</span>
-        {pass}
-        <Button variant="danger" data-action="co-surcoinche" disabled={!o.surcoinche} onClick={() => say('surcoinche')}>
-          Surcoincher
-        </Button>
-      </div>
-    );
-  const ready = bidReady(bid, o.values);
-  return (
-    <>
-      <div className="cg-actions co-actions co-values">
-        {CO.VALUES.map(x => (
-          <Button
-            key={x}
-            variant="ghost"
-            size="xs"
-            className="co-value"
-            data-action="co-value"
-            data-v={x}
-            disabled={!o.values.includes(x)}
-            pressed={bid.value === x}
-            onClick={() => setBid({ ...bid, value: x })}
-          >
-            {valueName(x)}
-          </Button>
-        ))}
-      </div>
-      <div className="cg-actions co-actions">
-        <span className="co-suits">
-          {CO.TRUMPS.map(x => (
-            <Button
-              key={x}
-              variant="ghost"
-              className={cls('co-suit-btn', !CO.isSuit(x) && 'co-word')}
-              data-action="co-suit"
-              data-v={x}
-              pressed={bid.suit === x}
-              title={suitTitle(x)}
-              onClick={() => setBid({ ...bid, suit: x })}
-            >
-              {CO.isSuit(x) ? <Sign suit={x} /> : x === 'SA' ? 'Sans atout' : 'Tout atout'}
-            </Button>
-          ))}
-        </span>
-        {pass}
-        {o.coinche && (
-          <Button
-            variant="danger"
-            data-action="co-coinche"
-            title="L'annonce adverse compte double ; les enchères s'arrêtent"
-            onClick={() => say('coinche')}
-          >
-            Coincher
-          </Button>
-        )}
-        <Button
-          data-action="co-bid"
-          disabled={!ready}
-          onClick={() => ready && act.send('coinche:say', { kind: 'bid', value: bid.value!, suit: bid.suit! })}
-        >
-          {ready ? (
-            <>
-              {`Annoncer ${valueName(bid.value!)} `}
-              <Sign suit={bid.suit!} />
-            </>
-          ) : (
-            'Choisis une valeur et un atout'
-          )}
-        </Button>
-      </div>
     </>
   );
 }

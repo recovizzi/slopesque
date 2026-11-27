@@ -1,0 +1,68 @@
+/* The chips of the card table (Chip.tsx: ChipFace, the Hold'em's piles and bank, the Coinche's bid chips): a chip
+   seen from above, a band of a pile seen from the side, their colours (the same in both themes). */
+:root {
+  --chip-rim: #0007;
+  --chip-band-rim: #0009;
+  --chip-v-text: 6.4px; /* a chip's value, in the units of its 24 × 24 drawing */
+}
+.chip-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.chip-svg .chip-v {
+  font:
+    800 var(--chip-v-text) system-ui,
+    sans-serif;
+  fill: var(--chip-ink);
+}
+/* a chip's colours: its body, the marks on its edge, the ink of its value (the same in both themes) */
+.chip-blanc {
+  --chip-fill: #f4f1e8;
+  --chip-edge: #2f6fd0;
+  --chip-ink: #1c1b19;
+}
+.chip-rouge {
+  --chip-fill: #c62828;
+  --chip-edge: #fff;
+  --chip-ink: #fff;
+}
+.chip-noir {
+  --chip-fill: #232323;
+  --chip-edge: #fff;
+  --chip-ink: #fff;
+}
+.chip-violet {
+  --chip-fill: #6a3fb5;
+  --chip-edge: #fff;
+  --chip-ink: #fff;
+}
+.chip-jaune {
+  --chip-fill: #e6b800;
+  --chip-edge: #fffbe6;
+  --chip-ink: #3d2f00;
+}
+.chip-bleu {
+  --chip-fill: #1e6fd9;
+  --chip-edge: #fff;
+  --chip-ink: #fff;
+}
+.chip-body {
+  fill: var(--chip-fill);
+  stroke: var(--chip-rim);
+}
+.chip-marks {
+  fill: none;
+  stroke: var(--chip-edge);
+}
+.chip-core {
+  fill: var(--chip-fill);
+  stroke: var(--chip-edge);
+}
+.band-body {
+  fill: var(--chip-fill);
+  stroke: var(--chip-band-rim);
+}
+.band-marks {
+  stroke: var(--chip-edge);
+}
