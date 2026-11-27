@@ -1,5 +1,5 @@
-/* DropZone: the hint over an element while a file is dragged over it (.drop-hint). The chat sets it visible on its
-   own element (.is-drop) until it uses DropZone. Custom properties, set on the zone's class: --drop-inset (6px),
+/* DropZone: the hint over an element while a file is dragged over it (.drop-hint, shown while the zone is .is-drop).
+   Custom properties, set on the zone's class: --drop-inset (6px),
    --drop-text (the hint's text size; unset: the zone's). */
 .drop-zone {
   position: relative;

@@ -49,7 +49,7 @@ export async function games({ a, b }) {
     'every candidate validated: the results at once',
   );
   check(
-    await until(async () => (await b.frame.locator('.results .perfect, .results .result b').count()) >= 1),
+    await until(async () => (await b.frame.locator('.results .perfect, .results .result .pts').count()) >= 1),
     'the host sees the results',
   );
   await shot(a.page, '10-disk-reveal');

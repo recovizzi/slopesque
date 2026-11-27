@@ -1,5 +1,5 @@
-// ?kit: PageCard, and Card its former name (a page's card) — plain, offline, pending.
-import { Button, Card, PageCard } from '../../../design';
+// ?kit: PageCard, and Card its former name (a page's card) — plain, offline, pending, loading (a LoadingState in it).
+import { Button, Card, LoadingState, PageCard } from '../../../design';
 
 export const title = 'Card';
 export const order = 70;
@@ -19,6 +19,9 @@ export default function Cards() {
       </Card>
       <PageCard title="Salon en attente" tone="pending">
         <p>Un admin doit le créer.</p>
+      </PageCard>
+      <PageCard>
+        <LoadingState>Connexion au salon…</LoadingState>
       </PageCard>
     </div>
   );

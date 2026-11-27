@@ -11,10 +11,10 @@ test('every kind, its picture, the current one', () => {
   const s = html(
     <ActivityPicker kind={null} current="lowtide" host busy={false} onKind={noop} onPick={noop} onClose={noop} />,
   );
-  expect(count(s, /class="act-tile/g)).toBe(6);
+  expect(count(s, /class="choice tile with-media act-tile"/g)).toBe(6);
   expect(count(s, /<svg class="act-art"/g)).toBe(6);
-  expect(s).toContain('class="act-tile is-current"');
-  expect(s).toContain('<span class="act-now">en cours</span>');
+  expect(count(s, /aria-current="true"/g)).toBe(1);
+  expect(s).toContain('<span class="tag act-now">en cours</span>');
   expect(s).toContain(
     'class="modal lg act-picker" role="dialog" aria-modal="true" aria-label="Changer d&#x27;activité"',
   );
@@ -25,7 +25,7 @@ test("a kind's formats; locked for a player while a vote runs", () => {
   const s = html(
     <ActivityPicker kind="cards" current="chat" host={false} busy onKind={noop} onPick={noop} onClose={noop} />,
   );
-  expect(count(s, /class="act-format"/g)).toBe(4);
+  expect(count(s, /class="choice act-format"/g)).toBe(4);
   expect(count(s, /disabled=""/g)).toBe(4);
   expect(s).toContain('class="note act-how is-busy"');
   expect(s).toContain('← Toutes les activités');

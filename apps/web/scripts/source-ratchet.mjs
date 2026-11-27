@@ -7,14 +7,10 @@
 export const RESTYLE = {
   'app/settings.css': 2,
   'app/shell.css': 3,
-  'features/account/account.css': 2,
   'features/cards/coinche/pile.css': 1,
   'features/cards/holdem/controls.css': 2,
   'features/cards/tarot/tarot.css': 1,
-  'features/disk/disk.css': 1,
-  'features/rooms/rooms.css': 5,
-  'features/vote/vote.css': 2,
-  'features/web/web.css': 1,
+  'features/rooms/rooms.css': 4,
   'features/wheel/wheel.css': 1,
 };
 
@@ -22,13 +18,12 @@ export const RESTYLE = {
 export const CROSS_FEATURE = {
   'features/cards/coinche/CoincheTable.tsx': 2,
   'features/cards/holdem/HoldemMe.tsx': 1,
-  'features/palmares/Palmares.tsx': 1,
   'features/poll/ChoiceRow.tsx': 2,
 };
 
 /** Gap, padding, margin, radius, text size, z-index or shadow written by hand (no exact token), per stylesheet. */
 export const LAYOUT_VALUES = {
-  'app/settings.css': 6,
+  'app/settings.css': 4,
   'app/shell.css': 1,
   'app/stage.css': 1,
   'design/composites/drawer.css': 2,
@@ -37,8 +32,7 @@ export const LAYOUT_VALUES = {
   'design/primitives/badge.css': 1,
   'design/primitives/button.css': 2,
   'design/primitives/chip.css': 1,
-  'features/account/account.css': 2,
-  'features/activity-picker/activity-picker.css': 2,
+  'features/account/account.css': 1,
   'features/cards/cards.css': 2,
   'features/cards/coinche/coinche.css': 9,
   'features/cards/coinche/pile.css': 7,
@@ -62,7 +56,7 @@ export const LAYOUT_VALUES = {
   'features/palmares/palmares.css': 1,
   'features/poll/answer.css': 5,
   'features/rooms/rooms.css': 3,
-  'features/vote/vote.css': 2,
+  'features/vote/vote.css': 1,
   'features/wheel/wheel.css': 7,
   'fx/fx.css': 5,
 };
@@ -93,24 +87,13 @@ export const NO_TEST = {
 export const NATIVE_DIALOGS = {};
 
 /** `as CSSProperties` outside design/, per file. */
-export const STYLE_CASTS = {
-  'app/settings/Profile.tsx': 2,
-  'features/disk/AmphiBoard.tsx': 2,
-  'features/disk/DiskActions.tsx': 1,
-  'features/disk/DiskBoard.tsx': 1,
-  'features/disk/Ranking.tsx': 1,
-  'features/palmares/Palmares.tsx': 1,
-};
+export const STYLE_CASTS = {};
 
 /** Rules whose whole block (4 declarations or more) repeats a rule of another stylesheet, per stylesheet. */
 export const DUPLICATE_BLOCKS = {
   'app/stage.css': 1,
   'design/primitives/avatar.css': 1,
-  'features/account/account.css': 1,
-  'features/activity-picker/activity-picker.css': 1,
   'features/cards/won.css': 1,
   'features/poll/answer.css': 3,
-  'features/poll/poll.css': 1,
-  'features/vote/vote.css': 1,
   'fx/fx.css': 1,
 };

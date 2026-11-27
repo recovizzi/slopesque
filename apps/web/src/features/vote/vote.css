@@ -1,6 +1,4 @@
-/* A vote in the chat (Vote.tsx). The poll continued in the chat (poll/PollCard.tsx) reads .vote-card, .vote-head,
-   .vote-q, .vote-left, .vote-count and .vote-actions until it moves to Panel (9.13): the rules marked « PollCard » are
-   then dead. */
+/* A vote in the chat (Vote.tsx). */
 /* a vote: a Panel — what is proposed, the time left, yes / no in green and red, the count; over: its result */
 .msg.vote {
   list-style: none;
@@ -12,20 +10,6 @@
 }
 .msg.vote.is-open .vote-panel {
   --panel-line: color-mix(in srgb, var(--accent) 55%, var(--border));
-}
-/* PollCard */
-.vote-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
-  background: var(--surface);
-}
-/* PollCard */
-.msg.vote.is-open .vote-card {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
 }
 .vote-head {
   display: flex;
@@ -106,18 +90,4 @@
 }
 .vote-result.ko {
   color: var(--danger);
-}
-/* PollCard: its buttons (Valider ma réponse, Terminer le sondage) */
-.vote-actions {
-  display: flex;
-  gap: var(--space-3);
-}
-.vote-actions .btn {
-  flex: 1;
-  padding: 5px var(--space-5);
-  font-size: var(--text-md);
-  border: 2px solid transparent;
-}
-.vote-actions .btn:not(.on) {
-  opacity: 0.78;
 }

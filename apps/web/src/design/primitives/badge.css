@@ -1,11 +1,12 @@
 /* Badge: a small label (.tag), and its tones.
    Custom properties, set on a feature's own class on the badge: --badge-bg, --badge-fg (tone custom: its colours);
    at size sm, its geometry: --badge-pad (1px 7px), --badge-text (--text-xs), --badge-weight (700), --badge-ring (an
-   outline as a box-shadow, none: a pill on a card's corner, cut out of what is under it). */
+   outline as a box-shadow, none: a pill on a card's corner, cut out of what is under it); at any size, --badge-radius
+   (the pill's, --radius-pill: a long value on several lines). */
 .tag {
   flex: none;
   padding: var(--badge-pad, 1px 7px);
-  border-radius: var(--radius-pill);
+  border-radius: var(--badge-radius, var(--radius-pill));
   font-size: var(--badge-text, var(--text-xs));
   font-weight: var(--badge-weight, 700);
   background: var(--accent);

@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { CODE_MIN_LEN, codeStrength, newCode, tidyCode, type Strength } from '@slopesque/engines';
 import { useStore } from '../../app/store';
-import { Button, Checkbox, Choice, Field, Icon, ModalButtons, Note, TextInput } from '../../design';
+import { Button, Checkbox, Choice, Field, Icon, Meter, ModalButtons, Note, Stack, TextInput } from '../../design';
 import { OldCode } from './CodeBox';
 import { SAMPLE_HINT, type CodeMode } from './model';
 
@@ -11,7 +11,7 @@ export function ChooseStep({ onChoose, back }: { onChoose: (m: CodeMode) => void
   return (
     <>
       <Note>Ton code ouvre ton compte : garde ton compte avec un nouveau code, ou passe à un autre compte.</Note>
-      <div className="code-choices">
+      <Stack gap={3}>
         <Choice
           title="Renouveler mon code"
           help="Même compte, nouveau code : tout est gardé. L'ancien code ne marchera plus, nulle part."
@@ -27,20 +27,21 @@ export function ChooseStep({ onChoose, back }: { onChoose: (m: CodeMode) => void
           help="Un nouveau code, un compte vide : pseudo, couleur, photos et résultats repartent de rien."
           onClick={() => onChoose('new')}
         />
-      </div>
+      </Stack>
       <ModalButtons>{back}</ModalButtons>
     </>
   );
 }
 
-/** How hard the code is to guess: three bars, and why. */
-const Meter = ({ s }: { s: Strength }) => (
+/** How hard the code is to guess: three blocks (red, amber, green as it gets harder), and why. */
+const LEVELS = [
+  { from: 0, tone: 'danger' },
+  { from: 0.5, tone: 'warn' },
+  { from: 1, tone: 'ok' },
+] as const;
+const StrengthMeter = ({ s }: { s: Strength }) => (
   <>
-    <div className={`code-meter lv-${s.level}`} aria-hidden="true">
-      <span />
-      <span />
-      <span />
-    </div>
+    <Meter className="code-meter" size="xs" steps={3} value={s.level / 3} thresholds={[...LEVELS]} />
     <Note tone={s.level < 2 ? 'alert' : 'note'} className="code-reason">
       {s.reason}
     </Note>
@@ -75,7 +76,7 @@ export function EditStep({ mode, code, error, onCode, buttons }: EditProps) {
         <Note>{SAMPLE_HINT}</Note>
       ) : (
         <>
-          <Meter s={codeStrength(code)} />
+          <StrengthMeter s={codeStrength(code)} />
           <Button variant="ghost" size="sm" icon="reset" className="code-draw" onClick={() => onCode(newCode())}>
             Tirer un code au hasard
           </Button>

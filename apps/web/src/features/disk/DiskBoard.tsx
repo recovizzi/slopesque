@@ -2,8 +2,8 @@
 // its tolerance, the players' as lines ending with a dot, mine on top), the outline and the hub. While I may pick,
 // a dashed ray follows the pointer (or the keyboard: ← → , Shift by 5, Home / End, Enter) and a click places mine.
 // The geometry is model.ts; this component only draws it and turns the pointer into a value.
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { cls } from '../../design';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { cls, cssVars } from '../../design';
 import { CX, CY, drawOrder, OUTLINE, rayKey, rayShape, spoke, TICKS, valueAt, VIEWBOX, wedge, type Ray } from './model';
 import { svgPoint } from './svg-point';
 
@@ -18,19 +18,22 @@ interface DiskBoardProps {
   onPick: (value: number) => void;
 }
 
-const tint = (color: string) => ({ '--c': color }) as CSSProperties;
+const tint = (color: string) => cssVars({ c: color });
 
 export function DiskBoard({ rays, tolerance, interactive, hidden, onPick }: DiskBoardProps) {
   const svg = useRef<SVGSVGElement>(null);
   const [ghost, setGhost] = useState<number | null>(null);
+  // no ghost once I may not pick any more (derived during the render, not by an effect)
+  const [wasInteractive, setWasInteractive] = useState(interactive);
+  if (wasInteractive !== interactive) {
+    setWasInteractive(interactive);
+    if (!interactive) setGhost(null);
+  }
   const current = useRef<number | null>(null); // the keyboard's position: mine, or the last one picked
   const mine = rays.find(r => r.kind === 'mine')?.value;
   useEffect(() => {
     if (mine !== undefined) current.current = mine;
   }, [mine]);
-  useEffect(() => {
-    if (!interactive) setGhost(null);
-  }, [interactive]);
 
   const at = (e: { clientX: number; clientY: number }) => {
     const p = svg.current && svgPoint(svg.current, e);

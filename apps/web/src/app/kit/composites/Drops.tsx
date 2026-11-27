@@ -1,7 +1,7 @@
 // ?kit: DropZone (an image dragged over it, shown here as forced states), Thumb (sizes, shapes, with its remove
-// button) and the states of an empty (framed or not) or loading list.
+// button, around an Avatar: the profile photo) and the states of an empty (framed or not) or loading list.
 import { useState } from 'react';
-import { Button, DropZone, EmptyState, LoadingState, Thumb, cls, useFileDrop } from '../../../design';
+import { Avatar, Button, DropZone, EmptyState, LoadingState, Thumb, cls, useFileDrop } from '../../../design';
 import { KitItem } from '../parts';
 
 export const title = 'DropZone, Thumb, EmptyState, LoadingState';
@@ -50,6 +50,11 @@ export default function Drops() {
         </KitItem>
         <KitItem label="round">
           <Thumb src={PIC} size="lg" shape="round" onRemove={none} />
+        </KitItem>
+        <KitItem label="Avatar (photo de profil)">
+          <Thumb className="kit-photo" onRemove={none} removeLabel="Retirer la photo">
+            <Avatar name="Léa" hue={222} photo={PIC} size="lg" />
+          </Thumb>
         </KitItem>
       </div>
       <EmptyState icon="users" action={<Button size="sm">Créer un salon</Button>}>

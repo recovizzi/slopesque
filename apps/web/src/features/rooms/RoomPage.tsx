@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { RoomStatus } from '../../app/store';
 import { join } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Button, Card, Note } from '../../design';
+import { Button, Card, LoadingState, Note } from '../../design';
 import { KeyBadge } from './KeyBadge';
 import { blockedText, retryNote, roomName } from './model';
 import { saveRooms } from './save';
@@ -17,7 +17,7 @@ export function RoomPage({ status, onList }: { status: Exclude<RoomStatus, 'ok'>
   if (status === 'loading')
     return (
       <Card>
-        <Note>Connexion au salon {saved ? roomName(saved) : key}…</Note>
+        <LoadingState>Connexion au salon {saved ? roomName(saved) : key}…</LoadingState>
       </Card>
     );
   if (status === 'none')

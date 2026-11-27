@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { ACTIVITY_NAMES, CARD_GAME_NAMES, DISK_MODE_NAMES, cardGameOf, type RoomState } from '@slopesque/shared';
 import { useStore } from '../store';
 import { ACT_HELP, GAME_HELP, LEVEL_NAMES } from './texts';
-import { Avatar, Note } from '../../design';
+import { Avatar, Badge, Note } from '../../design';
 import { TrumpArt } from '../../features/cards/tarot/TrumpArt';
 
 type Row = [label: string, help: string, value: ReactNode];
@@ -126,7 +126,9 @@ export function GameInfo() {
         {rows.map(([label, help, value]) => (
           <li key={label} className={typeof value !== 'string' || value.length > 16 ? 'is-long' : ''}>
             <span className="ro-label">{label}</span>
-            <span className="ro-value">{value}</span>
+            <Badge tone="soft" className="ro-value">
+              {value}
+            </Badge>
             <small className="ro-help">{help}</small>
           </li>
         ))}

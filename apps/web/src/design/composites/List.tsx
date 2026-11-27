@@ -1,26 +1,30 @@
 // A list of rows (`.list`, `.list-row`): a player, a room, a score, an activity. `List` props: `as` (ul, ol),
-// `divided` (rows in one framed block, separated by lines, instead of apart), `plain` (rows without frame nor
-// background, closer together: a drawer's players), `className`. `ListRow` props: `media` (an avatar, a thumbnail, an
-// icon, before), `title`, `help` (small, under the title), `aside` (at the end: a badge, a button), `selected` (the row
-// chosen among the others, controlled by the parent: needs `onClick`), `current` (the row that is current:
-// `aria-current`), `onClick` (the row becomes a button), `disabled`, `tooltip` (the row's `title`: why it is disabled),
-// `className`.
-// CSS custom properties (list.css; set on the list's own class, they reach its rows): --list-gap (between the rows),
-// --list-row-pad (a row's padding), --list-row-gap (between its parts), --list-row-radius, --list-row-weight (the
-// title's weight). Sheet: list.css.
+// `variant` (the rows' form: `framed` by default, each row apart in its frame; `divided`, the rows in one framed block,
+// separated by lines; `bare`, the rows apart without frame nor background, tinted only when mine or chosen: a
+// ranking, a drawer's players), `className`. `ListRow` props: `media` (an avatar, a thumbnail, an icon, before),
+// `title` (one line, cut with « … »), `help` (small, under the title), `aside` (at the end: a badge, a button),
+// `selected` (the row chosen among the others, controlled by the parent: needs `onClick`), `current` (the row that is
+// current: `aria-current`), `onClick` (the row becomes a button), `disabled`, `tooltip` (the row's `title`: why it is
+// disabled), `className`.
+// CSS custom properties, set on the feature's own class of the List (they reach every row) or of a row: --list-gap
+// (between the rows apart, --space-3), --list-row-bg (--surface), --list-row-pad (--space-4 --space-5), --list-row-gap
+// (between media, text and aside, --space-5), --list-row-min-height (none), --list-row-radius (a row apart's,
+// --radius-md), --list-row-leading (the text's line height, 1.3), --list-row-weight (the title's, 700),
+// --list-row-aside-gap (--space-3), --list-row-aside-color (--muted), --list-row-aside-text (--text-sm). Sheet: list.css.
 import type { ReactNode } from 'react';
 import { cls } from '../cls';
 
+export type ListVariant = 'framed' | 'divided' | 'bare';
+
 export interface ListProps {
   as?: 'ul' | 'ol';
-  divided?: boolean;
-  plain?: boolean;
+  variant?: ListVariant;
   className?: string;
   children: ReactNode;
 }
 
-export function List({ as: Tag = 'ul', divided, plain, className, children }: ListProps) {
-  return <Tag className={cls('list', divided && 'divided', plain && 'plain', className)}>{children}</Tag>;
+export function List({ as: Tag = 'ul', variant = 'framed', className, children }: ListProps) {
+  return <Tag className={cls('list', variant !== 'framed' && variant, className)}>{children}</Tag>;
 }
 
 export interface ListRowProps {

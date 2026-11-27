@@ -1,4 +1,4 @@
-/* An integration (WebStage.tsx): an external page framed in the game area, a thin bar above it. */
+/* An integration (WebStage.tsx): an external page framed in the game area, a thin bar above it (a StageHead bar). */
 .web-stage {
   display: none;
 }
@@ -12,32 +12,21 @@ body.activity-web:not(.room-blocked) .web-stage {
   padding: var(--space-4) var(--space-5) var(--space-5);
   gap: var(--space-3);
 }
-.web-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  min-height: 28px;
-  font-size: var(--text-md);
-}
-.web-bar b {
-  flex: none;
-  white-space: nowrap;
-}
-.web-bar .web-host {
-  font:
-    var(--text-xs) ui-monospace,
-    monospace;
-  color: var(--muted);
+/* the bar above the frame (a StageHead bar): the host of the page (its sub-line), in monospace, cut with « … »; the
+   ngrok tip */
+.web-host {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  font: var(--text-xs) var(--font-mono);
+}
+.web-tip {
   min-width: 0;
-}
-.web-bar .note {
-  font-size: var(--text-xs);
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  color: var(--muted);
 }
 .web-frame {
   flex: 1;
