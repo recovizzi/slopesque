@@ -148,13 +148,9 @@
 .wheel-head span:last-child {
   text-align: right;
 }
+/* the propositions: a List (bare) */
 .wheel-items {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  --list-gap: var(--space-2);
 }
 .wheel-items input {
   min-width: 0;
@@ -175,13 +171,9 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+/* the legend: a List (bare) */
 .wheel-legend {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  --list-gap: var(--space-1);
 }
 .wheel-legend li {
   display: grid;
