@@ -31,7 +31,7 @@ export function ReactBar({ recent, custom, left, onReact, onMore, onReply, ref }
       className="react-bar"
       role="toolbar"
       aria-label="Réagir au message"
-      style={left === null ? undefined : ({ left } as CSSProperties)}
+      style={left === null ? undefined : ({ '--bar-left': `${left}px` } as CSSProperties)}
     >
       {recent.map(e => (
         <Pressable key={e} onClick={() => onReact(e)} title={`Réagir ${e}`} aria-label={`Réagir ${e}`}>

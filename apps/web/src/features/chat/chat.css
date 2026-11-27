@@ -91,6 +91,7 @@
 .msg.is-reacting .react-bar {
   visibility: visible;
   opacity: 1;
+  left: var(--bar-left, auto); /* only shown: a hidden bar keeps its right-aligned slot, so it never widens the list */
 }
 .react-bar button {
   display: grid;
