@@ -15,10 +15,9 @@ export async function chatExtras({ a, b }) {
     'emoji codes: « :rir » proposes 😂 first',
   );
   await field.press('Enter');
-  // (the spec says 😂 itself; the field gets its code, made 😂 on sending — the same before the refactor)
   check(
-    await until(async () => (await field.inputValue()) === ':rire: '),
-    'emoji codes: Entrée writes « :rire: » in place of « :rir » (nothing sent)',
+    await until(async () => (await field.inputValue()) === '😂'),
+    'emoji codes: Entrée replaces « :rir » with 😂 itself (nothing sent)',
   );
   await field.fill('');
   await say(a.frame, 'ok :yes: :inconnu:');
@@ -140,6 +139,12 @@ export async function chatExtras({ a, b }) {
   await a.frame.locator('.chat-panel.stickers [aria-label="Fermer"]').click();
 
   // ---- a file that is not a picture: an error in the preview, nothing to choose
+  // (before it, the last message's right part is hovered then left: its hidden bar must not widen the list once the
+  // upload panel narrows it with a vertical scrollbar)
+  const last = a.frame.locator('.msg:not(.sys)').last().locator('.msg-body');
+  const box = await last.boundingBox();
+  await last.hover({ position: { x: Math.max(1, box.width - 4), y: 4 } });
+  await field.hover();
   await a.frame.locator('[aria-label="Fichier, sticker, GIF, emoji"]').click();
   const [chooser] = await Promise.all([
     a.page.waitForEvent('filechooser'),
@@ -153,6 +158,22 @@ export async function chatExtras({ a, b }) {
         (await a.frame.locator('.chat-panel.upload .upload-choice').count()) === 0,
     ),
     'a file that is not a picture: an error in the preview, no Sticker / Image / Emoji',
+  );
+  const list = a.frame.locator('.chat-box .chat');
+  const probe = () =>
+    list.evaluate(el => ({
+      scrollW: el.scrollWidth,
+      clientW: el.clientWidth,
+      wide: [...el.querySelectorAll('*')]
+        .filter(e => e.getBoundingClientRect().right > el.getBoundingClientRect().left + el.clientWidth)
+        .slice(0, 4)
+        .map(e => `${e.tagName}.${e.className}`),
+    }));
+  let r = await probe();
+  await until(async () => (r = await probe()).scrollW <= r.clientW, 2000);
+  check(
+    r.scrollW <= r.clientW,
+    `chat list: no horizontal scrollbar after a hover and the upload panel (${r.scrollW} <= ${r.clientW}; ${r.wide})`,
   );
   await a.frame.locator('.chat-panel.upload [aria-label="Annuler"]').click();
 }

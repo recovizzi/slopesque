@@ -6,7 +6,7 @@ import { raw, type NextFunction, type Request, type Response } from 'express';
 import { AppModule } from './app.module.js';
 import { MediaService } from './media/media.service.js';
 import { SlopesqueIoAdapter } from './realtime/io-adapter.js';
-import { isInsecureUrl, originAllowed } from '@slopesque/shared';
+import { devPublicUrlWarning, isInsecureUrl, originAllowed } from '@slopesque/shared';
 import { ENV, type Env } from './config/config.module.js';
 
 const levels = {
@@ -49,3 +49,5 @@ await app.listen(env.PORT, '0.0.0.0');
 new Logger('Slopesque').log(
   `prêt sur ${env.PUBLIC_URL} (port ${env.PORT}, ${env.NODE_ENV})${isInsecureUrl(env.PUBLIC_URL) ? ' — connexion non chiffrée' : ''}`,
 );
+const devWarning = devPublicUrlWarning(env.NODE_ENV, env.PUBLIC_URL);
+if (devWarning) new Logger('Slopesque').warn(devWarning);
