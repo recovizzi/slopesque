@@ -42,7 +42,7 @@ export const CROSS_FEATURE = {
 export const LAYOUT_VALUES = {
   'app/settings.css': 6,
   'app/shell.css': 1,
-  'app/stage.css': 2,
+  'app/stage.css': 1,
   'design/composites/drawer.css': 2,
   'design/composites/segmented.css': 2,
   'design/composites/tip.css': 1,
