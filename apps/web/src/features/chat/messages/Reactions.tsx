@@ -1,8 +1,8 @@
 // Reactions (openspec: chat-activity, Réactions): the bar under a hovered message — my 4 last reactions, « + » for the
 // picker, « Répondre » — and the reactions given, each with its count and who (hovered: the names, design/HoverTip).
-import type { CSSProperties, Ref } from 'react';
+import type { Ref } from 'react';
 import type { MemberView } from '@slopesque/shared';
-import { cls, Icon, Pressable, RichText } from '../../../design';
+import { cls, cssVars, Icon, Pressable, RichText } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { reactionLabel, reactionNames } from '../model';
 
@@ -31,7 +31,7 @@ export function ReactBar({ recent, custom, left, onReact, onMore, onReply, ref }
       className="react-bar"
       role="toolbar"
       aria-label="Réagir au message"
-      style={left === null ? undefined : ({ '--bar-left': `${left}px` } as CSSProperties)}
+      style={left === null ? undefined : cssVars({ 'bar-left': `${left}px` })}
     >
       {recent.map(e => (
         <Pressable key={e} onClick={() => onReact(e)} title={`Réagir ${e}`} aria-label={`Réagir ${e}`}>

@@ -1,7 +1,7 @@
-// Above the chat's field: the picture waiting to be sent (with a text, alone, or as a screamer), and the message being
-// answered (✕: no longer a reply).
+// Above the chat's field: the picture waiting to be sent (with a text, alone, or as a screamer; its Thumb's corner
+// button takes it back), and the message being answered (✕: no longer a reply).
 import type { MemberView, MessageView } from '@slopesque/shared';
-import { cls, Icon, IconButton } from '../../../design';
+import { cls, Icon, IconButton, Thumb } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { quoteParts } from '../model';
 import { Author, QuoteText } from '../messages/Reply';
@@ -13,16 +13,13 @@ const thumb = (a: Attach) => (a.kind === 'gif' ? a.gif.url : a.kind === 'image' 
 export function AttachBar({ attach, sending, onDrop }: { attach: Attach; sending: boolean; onDrop: () => void }) {
   return (
     <div className={cls('attach-bar', sending && 'is-sending')}>
-      <span className="attach-thumb">
-        <img src={thumb(attach)} alt="" draggable={false} />
-      </span>
+      <Thumb className="attach-thumb" src={thumb(attach)} fit="contain" onRemove={onDrop} />
       <span className="attach-text">
         <b>{KIND[attach.kind]}</b>
         <small>
           {sending ? 'Envoi…' : "Écris un texte pour l'accompagner (facultatif), puis Entrée — ou /effet screamer"}
         </small>
       </span>
-      <IconButton icon="close" label="Retirer l'image" title="Retirer" size="sm" onClick={onDrop} />
     </div>
   );
 }
