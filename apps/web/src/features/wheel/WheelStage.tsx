@@ -2,16 +2,23 @@
 // optional weight; everyone watches it being built. On the draw, the server draws an angle and the needle stops on
 // it: the sector under the needle wins. The panel shows and sends intents.
 import { ACTIVITY_NAMES } from '@slopesque/shared';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Wheel as Rules } from '@slopesque/engines';
 import { useClockSkew } from '../../app/hooks';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Button, Note } from '../../design';
+import { Button, Note, StageHead, StageLayout } from '../../design';
 import { winnerText, type WheelItem } from './model';
 import { Wheel } from './Wheel';
 import { WheelEditor } from './WheelEditor';
 import { WheelLegend } from './WheelLegend';
+
+/** A hint under the actions, at the size of the text around it. */
+const Hint = ({ children }: { children: string }) => (
+  <Note align="center" size="inherit">
+    {children}
+  </Note>
+);
 
 export function WheelStage() {
   const room = useStore(s => s.room)!,
@@ -22,14 +29,13 @@ export function WheelStage() {
     host = room.members.find(m => m.id === room.hostId);
   const writing = wv.phase === 'writing',
     building = hosting && writing; // my edits are shown before the server sends them back
-  const [items, setItems] = useState(wv.items);
-  useEffect(() => {
-    if (!building) setItems(wv.items);
-  }, [wv.items, building]);
+  // my edits belong to one building of the wheel (each one has its round): a new one starts from the server's wheel
+  const [edit, setEdit] = useState<{ round: number; items: WheelItem[] } | null>(null);
+  const items = building && edit?.round === wv.round ? edit.items : wv.items;
   const [note, setNote] = useState('');
 
   const change = (next: WheelItem[]) => {
-    setItems(next);
+    setEdit({ round: wv.round, items: next });
     void request('wheel:set', { items: next });
   };
   const spin = async () => {
@@ -47,17 +53,17 @@ export function WheelStage() {
         <Button size="big" disabled={!!Rules.problem(items)} onClick={() => void spin()}>
           Lancer la roue
         </Button>
-        <p className="hint">Les autres joueurs voient la roue se construire.</p>
+        <Hint>Les autres joueurs voient la roue se construire.</Hint>
       </div>
     ) : (
       <div className="actions">
-        <p className="hint">{`${hostName} construit la roue…`}</p>
+        <Hint>{`${hostName} construit la roue…`}</Hint>
       </div>
     );
   else if (wv.phase === 'spinning')
     actions = (
       <div className="actions">
-        <p className="hint spinning">La roue tourne…</p>
+        <Hint>La roue tourne…</Hint>
       </div>
     );
   else {
@@ -65,7 +71,7 @@ export function WheelStage() {
     actions = (
       <div className="actions">
         <div className="word" data-winner>{`« ${w.label} »`}</div>
-        <p className="hint">{`${w.share} % de chances · aiguille arrêtée à ${w.angle}°`}</p>
+        <Hint>{`${w.share} % de chances · aiguille arrêtée à ${w.angle}°`}</Hint>
         {hosting ? (
           <div className="row">
             <Button size="big" onClick={() => void spin()}>
@@ -76,38 +82,34 @@ export function WheelStage() {
             </Button>
           </div>
         ) : (
-          <p className="hint">{`${hostName} prépare le prochain tirage…`}</p>
+          <Hint>{`${hostName} prépare le prochain tirage…`}</Hint>
         )}
       </div>
     );
   }
 
   return (
-    <div className="stage-grid">
-      <div className="stage-head">
-        <div>
-          <h1 className="topic">{ACTIVITY_NAMES.wheel}</h1>
-          <p className="sub">{`Tirage ${wv.round} · hôte ${host?.name ?? '—'}`}</p>
+    <StageLayout
+      head={<StageHead title={ACTIVITY_NAMES.wheel} sub={`Tirage ${wv.round} · hôte ${host?.name ?? '—'}`} />}
+      actions={
+        <>
+          {actions}
+          {note && <Note tone="alert">{note}</Note>}
+        </>
+      }
+    >
+      <div className="wheel-box">
+        <div className="wheel-holder">
+          <Wheel items={building ? items : (drawn?.items ?? wv.items)} winner={winner} spin={drawn} skew={skew} />
+        </div>
+        <div className="wheel-side">
+          {building ? (
+            <WheelEditor items={items} onChange={change} />
+          ) : (
+            <WheelLegend items={drawn?.items ?? wv.items} winner={winner} />
+          )}
         </div>
       </div>
-      <div className="disk-area">
-        <div className="wheel-box">
-          <div className="wheel-holder">
-            <Wheel items={building ? items : (drawn?.items ?? wv.items)} winner={winner} spin={drawn} skew={skew} />
-          </div>
-          <div className="wheel-side">
-            {building ? (
-              <WheelEditor items={items} onChange={change} />
-            ) : (
-              <WheelLegend items={drawn?.items ?? wv.items} winner={winner} />
-            )}
-          </div>
-        </div>
-      </div>
-      <div className="stage-actions">
-        {actions}
-        {note && <Note tone="alert">{note}</Note>}
-      </div>
-    </div>
+    </StageLayout>
   );
 }
