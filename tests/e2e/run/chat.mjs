@@ -1,5 +1,6 @@
-// Jalon 2: first launch, a room made by the admin, text chat (link, reply, reaction), presence.
+// Jalon 2: first launch, a room made by the admin, text chat (link, reply, reaction), presence; the draft kept.
 import { SERVER, check, player, shot, until } from '../lib.mjs';
+import { say } from './helpers.mjs';
 
 async function enter(p, name, key) {
   const { page, frame } = await p.open();
@@ -103,5 +104,42 @@ export async function chat({ key }) {
   );
   await shot(a.page, '02-chat-light');
   await shot(b.page, '03-chat-dark');
-  return { A, B, a, b, key };
+  return { A, B, a, b: await draftKept({ B, a, b }), key };
+}
+
+// The message being written (openspec: panel-persistence, Brouillon du chat gardé): kept when the chat moves from the
+// stage to the drawer and back (A, the host, changes the activity), and when the panel is closed and opened again;
+// gone once sent. Returns B's new panel (and his code).
+async function draftKept({ B, a, b }) {
+  const DRAFT = 'à tout à l’heure, brouillon';
+  const field = (frame, where = '') => frame.locator(`${where} [name="text"]`.trim());
+  const shows = async (frame, text, where) =>
+    until(
+      async () =>
+        (await field(frame, where)
+          .inputValue()
+          .catch(() => null)) === text,
+      8000,
+    );
+  await field(b.frame).fill(DRAFT);
+  await say(a.frame, '/activity sondage');
+  check(await shows(b.frame, DRAFT, '.drawer-left'), 'draft: kept when the chat moves from the stage to the drawer');
+  await say(a.frame, '/activity chat');
+  check(await shows(b.frame, DRAFT, '.chat-stage'), 'draft: kept when the chat moves from the drawer to the stage');
+  const reopen = async p => {
+    await p.page.close();
+    const again = await B.open();
+    await again.frame.locator('.chat-stage .chat').waitFor({ timeout: 15000 });
+    return { ...again, code: p.code };
+  };
+  b = await reopen(b);
+  check(await shows(b.frame, DRAFT), 'draft: kept when the panel is closed and opened again');
+  await field(b.frame).press('Enter');
+  check(
+    await until(async () => (await a.frame.locator('.msg', { hasText: DRAFT }).count()) === 1, 8000),
+    'draft: sent from the panel opened again',
+  );
+  b = await reopen(b);
+  check(await shows(b.frame, ''), 'draft: sent, the field is empty when the panel opens again');
+  return b;
 }
