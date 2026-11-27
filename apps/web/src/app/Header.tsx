@@ -1,5 +1,6 @@
-// The panel's header: the players' drawer, the logo, the connection's state (reconnecting, not encrypted), the room's
-// key, my avatar (Profil and settings), the close button of the embedded panel.
+// The panel's header: the players' drawer (its button counts the chat's new messages: EXT-001, 0 for now), the logo,
+// the connection's state (reconnecting, not encrypted), the room's key, my avatar (Profil and settings), the close
+// button of the embedded panel.
 import { useStore } from './store';
 import { APP_NAME } from './version';
 import { Avatar, Badge, IconButton } from '../design';
@@ -27,12 +28,21 @@ interface HeaderProps {
   onProfile: () => void;
 }
 
+/** The chat's messages arrived while its drawer was closed: counted by EXT-001 (.ai-docs), 0 until then. */
+const unread = 0;
+
 export function Header({ first, embed, onPlayers, onProfile }: HeaderProps) {
   const { device, conn, insecure, account, room } = useStore();
   const me = room && account ? room.members.find(m => m.id === account.id) : null;
   return (
     <header className="bar">
-      <IconButton icon="sidebar" label="Joueurs" onClick={onPlayers} />
+      <IconButton
+        icon="sidebar"
+        label="Joueurs"
+        count={unread}
+        countLabel={`${unread} nouveau${unread > 1 ? 'x' : ''} message${unread > 1 ? 's' : ''}`}
+        onClick={onPlayers}
+      />
       <div className="brand">
         <Logo />
         {APP_NAME}

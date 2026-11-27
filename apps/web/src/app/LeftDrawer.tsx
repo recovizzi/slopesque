@@ -34,7 +34,7 @@ export function LeftDrawer({ tab, onTab, onClose, blocked }: LeftDrawerProps) {
     scored = act === 'disk' || act === 'cards'; // the others have no points: their players
   const giveHost = async (m: MemberView) => {
     const r = await request('host:give', { to: m.id });
-    if (!r.ok) useStore.getState().set({ note: r.error });
+    if (!r.ok) useStore.getState().fail(r.error);
   };
   const close = <IconButton icon="close" label="Fermer le panneau" title="Fermer" onClick={onClose} />;
   if (!room || !account) return <Drawer side="left" />;

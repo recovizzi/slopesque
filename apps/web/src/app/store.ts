@@ -11,6 +11,7 @@ import type {
   SequencedEvent,
   ServerVersions,
 } from '@slopesque/shared';
+import type { ToastItem } from '../design';
 import { saveDevice, type Device } from '../lib/device';
 
 type Conn = 'idle' | 'connecting' | 'ok' | 'reconnecting' | 'offline';
@@ -27,9 +28,14 @@ interface State {
   roomStatus: RoomStatus;
   clockSkew: number; // server time − my time (ms)
   versions: ServerVersions | null; // the server's version, the oldest extension it accepts, where to update
-  note: string; // a short message under the chat (an error of mine)
+  note: string; // a short message under the chat, to me only: a command's answer, an error of an action in the chat
+  toasts: ToastItem[]; // the Toasts at the bottom of the panel: errors of my actions outside the chat (fail())
   setDevice(p: Partial<Device>): void;
-  set(p: Partial<Omit<State, 'set' | 'setDevice' | 'apply' | 'prependPage'>>): void;
+  set(p: Partial<Omit<State, 'set' | 'setDevice' | 'apply' | 'prependPage' | 'fail' | 'dropToast'>>): void;
+  /** An error the server gave to an action made outside the chat (settings, account, the host's role): a Toast,
+   *  seen wherever the panel is (openspec refactor-architecture, ui-library: « Erreurs visibles là où l'on agit »). */
+  fail(error: string): void;
+  dropToast(id: ToastItem['id']): void;
   apply(e: SequencedEvent): 'ok' | 'gap';
   prependPage(p: ChatPage): void;
 }
@@ -38,6 +44,7 @@ const upsertMember = (list: MemberView[], m: MemberView) =>
   list.some(x => x.id === m.id) ? list.map(x => (x.id === m.id ? m : x)) : [...list, m];
 const mapMessage = (list: MessageView[], id: number, f: (m: MessageView) => MessageView) =>
   list.map(m => (m.id === id ? f(m) : m));
+let toastId = 0;
 
 export const useStore = create<State>((set, get) => ({
   device: { code: '', server: '', theme: 'auto', roomKey: '', recent: [], gifRecent: [] },
@@ -50,12 +57,17 @@ export const useStore = create<State>((set, get) => ({
   clockSkew: 0,
   versions: null,
   note: '',
+  toasts: [],
   setDevice: p => {
     const device = { ...get().device, ...p };
     set({ device });
     void saveDevice(device);
   },
   set: p => set(p),
+  fail: error => {
+    if (error) set({ toasts: [...get().toasts, { id: ++toastId, message: error, tone: 'danger' }] });
+  },
+  dropToast: id => set({ toasts: get().toasts.filter(t => t.id !== id) }),
   apply: e => {
     const room = get().room;
     if (!room || e.seq <= room.seq) return 'ok';
