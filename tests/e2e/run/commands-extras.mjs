@@ -44,9 +44,8 @@ export async function commandsExtras({ a, b, key }) {
   check(
     await until(
       async () =>
-        (await modal.locator('.credit-row button:disabled').count()) === 1 &&
-        (await modal.locator('.credit-row button:disabled').getAttribute('title')) ===
-          'Impossible de se donner du crédit',
+        (await modal.locator('.credit-row:disabled').count()) === 1 &&
+        (await modal.locator('.credit-row:disabled').getAttribute('title')) === 'Impossible de se donner du crédit',
     ),
     '/credit-social: my own row greyed, not to be chosen',
   );

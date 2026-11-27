@@ -1,11 +1,12 @@
-// The /credit-social window (openspec: chat-activity, Crédit social): the players and their credit (PlayerRow); one
-// chosen (never oneself); − or + the amount typed, its hieroglyph on the button (coloured by --btn-bg).
+// The /credit-social window (openspec: chat-activity, Crédit social): the players and their credit (my row: my name and
+// « (toi) », PlayerName); one chosen (never oneself); − or + the amount typed, its hieroglyph on the button (coloured
+// by --btn-bg). Its rows keep their own look: ListRow's states (hover, chosen, mine, disabled) differ from it.
 import { useState } from 'react';
 import { amountOf, fmtCredit, MAX_CHANGE } from '@slopesque/engines';
 import type { MemberView } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { usePlayers } from '../../app/players';
-import { Button, cls, List, Modal, Note, PlayerRow, TextInput } from '../../design';
+import { Avatar, Button, cls, Modal, Note, PlayerName, Pressable, TextInput } from '../../design';
 import { CreditBadge, Glyph } from './Credit';
 
 export function CreditModal({
@@ -48,26 +49,26 @@ export function CreditModal({
         Une valeur à part, sans effet sur les jeux, visible dans l'activité Chat. Chaque changement est dit dans le
         chat. On ne peut pas s'en donner soi-même.
       </Note>
-      <List className="credit-list">
+      <ul className="credit-list">
         {members.map(p => (
-          <PlayerRow
-            key={p.id}
-            className="credit-row"
-            name={p.name}
-            hue={p.hue}
-            photo={p.photo}
-            me={isMe(p.id)}
-            selected={p.id === to}
-            disabled={isMe(p.id)}
-            tooltip={isMe(p.id) ? 'Impossible de se donner du crédit' : undefined}
-            onClick={() => {
-              setTo(p.id);
-              setError('');
-            }}
-            aside={<CreditBadge v={p.credit} />}
-          />
+          <li key={p.id}>
+            <Pressable
+              className={cls('credit-row', p.id === to && 'on')}
+              disabled={isMe(p.id)}
+              title={isMe(p.id) ? 'Impossible de se donner du crédit' : undefined}
+              aria-pressed={p.id === to}
+              onClick={() => {
+                setTo(p.id);
+                setError('');
+              }}
+            >
+              <Avatar name={p.name} hue={p.hue} photo={p.photo} />
+              <PlayerName className="credit-name" name={p.name} me={isMe(p.id)} />
+              <CreditBadge v={p.credit} />
+            </Pressable>
+          </li>
         ))}
-      </List>
+      </ul>
       <div className="credit-change">
         {change(-1)}
         <label className="credit-amount">

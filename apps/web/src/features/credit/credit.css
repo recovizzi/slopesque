@@ -94,18 +94,48 @@
   font-style: italic;
   text-align: center;
 }
-/* the /credit-social window: its players (a List of PlayerRow), − or + and the amount */
+/* the /credit-social window: its players (their own rows), − or + and the amount */
 .credit-modal {
   --modal-width: 420px;
 }
 .credit-list {
-  --list-gap: var(--space-2);
-  --list-row-pad: var(--credit-row-pad);
-  --list-row-gap: var(--space-4);
-  --list-row-radius: var(--radius-lg);
-  --list-row-weight: 600;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   max-height: 260px;
   overflow: auto;
+}
+.credit-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--credit-row-pad);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+.credit-row:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.credit-row.on {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  box-shadow: var(--ring-select);
+}
+.credit-row:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.credit-name {
+  flex: 1;
+  font-weight: 600;
 }
 .credit-change {
   display: flex;
