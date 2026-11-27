@@ -19,3 +19,39 @@
   color: var(--muted);
   font-size: var(--text-xs);
 }
+.choice:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  box-shadow: var(--ring-select);
+}
+.choice.with-media {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-5);
+}
+.choice-media {
+  flex: none;
+  display: inline-flex;
+}
+.choice-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.choice.tile {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+.choice.tile .choice-text {
+  align-items: center;
+}
+.choice.tile:hover:not(:disabled) {
+  background: var(--accent-soft);
+}

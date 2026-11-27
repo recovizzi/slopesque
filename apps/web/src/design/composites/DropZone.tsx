@@ -1,0 +1,30 @@
+// An element that takes an image file dropped on it, and shows a dashed hint over itself while one is dragged over
+// (`.drop-hint`, the class the chat and the Poll style today). Props: `onFile`, `label` (the hint's text: « Dépose ton
+// image »), `icon`, `enabled`, `contain` (stops the events: a zone inside another one wins), `accept` (an image by
+// default), `as` (div, li), `className`, children. CSS custom properties: `--drop-inset` (the hint's distance to the
+// edge). The drop logic is `useFileDrop` (hooks.ts). Sheet: drop-zone.css.
+import type { ReactNode } from 'react';
+import { cls } from '../cls';
+import { useFileDrop, type FileDropOptions } from '../hooks';
+import { Icon, type IconName } from '../primitives/Icon';
+
+export interface DropZoneProps extends FileDropOptions {
+  label: string;
+  icon?: IconName;
+  as?: 'div' | 'li' | 'section';
+  className?: string;
+  children?: ReactNode;
+}
+
+export function DropZone({ label, icon, as: Tag = 'div', className, children, ...options }: DropZoneProps) {
+  const { over, bind } = useFileDrop(options);
+  return (
+    <Tag className={cls('drop-zone', over && 'is-drop', className)} data-dropzone {...bind}>
+      {children}
+      <span className="drop-hint" aria-hidden="true">
+        {icon && <Icon name={icon} />}
+        {label}
+      </span>
+    </Tag>
+  );
+}

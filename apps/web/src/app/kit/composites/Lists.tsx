@@ -1,0 +1,43 @@
+// ?kit: List and ListRow (plain, divided, selectable, current, disabled), and Choice's media, tile and selected.
+import { useState } from 'react';
+import { Avatar, Choice, List, ListRow } from '../../../design';
+
+export const title = 'List, ListRow, Choice (tuile)';
+export const order = 81;
+const none = () => undefined;
+
+export default function Lists() {
+  const [sel, setSel] = useState('b');
+  const [pick, setPick] = useState('poll');
+  return (
+    <div className="kit-col">
+      <List>
+        <ListRow media={<Avatar name="Léa" hue={222} />} title="Léa" help="hôte" aside="12 pts" />
+        <ListRow media={<Avatar name="Tom" hue={12} />} title="Tom" current aside="8 pts" />
+      </List>
+      <List divided>
+        {['a', 'b', 'c'].map(k => (
+          <ListRow key={k} title={`Salon ${k}`} help="3 joueurs" selected={sel === k} onClick={() => setSel(k)} />
+        ))}
+        <ListRow title="Salon fermé" disabled onClick={none} />
+      </List>
+      <Choice title="Choisi" help="selected" selected onClick={none} />
+      <Choice title="Avec média" help="media" media={<Avatar name="Zoé" hue={140} />} onClick={none} />
+      <div className="kit-row">
+        {[
+          ['poll', 'Sondage'],
+          ['wheel', 'Roulette'],
+        ].map(([k, name]) => (
+          <Choice
+            key={k}
+            layout="tile"
+            title={name}
+            media={<Avatar name={name} hue={k === 'poll' ? 30 : 200} size="lg" />}
+            selected={pick === k}
+            onClick={() => setPick(k)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}

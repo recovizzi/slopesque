@@ -1,0 +1,62 @@
+/* Thumb: a picture thumbnail (.thumb) and its round remove button in the corner (.thumb-remove). */
+.thumb {
+  --thumb-size: 40px;
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+}
+.thumb.sm {
+  --thumb-size: 32px;
+}
+.thumb.lg {
+  --thumb-size: 64px;
+}
+.thumb-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.thumb-img.contain {
+  object-fit: contain;
+}
+.thumb.round .thumb-img {
+  border-radius: 50%;
+}
+.thumb-remove {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  line-height: 0;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--surface);
+  cursor: pointer;
+}
+.thumb-remove::after {
+  content: '';
+  position: absolute;
+  inset: -2px; /* a 24 px target */
+}
+.thumb-remove svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 3;
+}
+.thumb-remove:hover,
+.thumb-remove:focus-visible {
+  background: var(--danger);
+  color: var(--on-color);
+  outline: none;
+}

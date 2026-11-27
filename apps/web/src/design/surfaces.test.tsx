@@ -1,0 +1,162 @@
+// @vitest-environment happy-dom
+// The surfaces and lists: markup, the one remove control of Thumb, the controlled ListRow and Choice, the file drop.
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderToStaticMarkup as html } from 'react-dom/server';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import {
+  Card,
+  Choice,
+  DropZone,
+  EmptyState,
+  List,
+  ListRow,
+  LoadingState,
+  Note,
+  PageCard,
+  Panel,
+  PanelHead,
+  Thumb,
+  useFileDrop,
+} from '.';
+import { dragHasFiles, isImage, pickDropped } from './hooks';
+
+afterEach(cleanup);
+const file = (name: string, type: string) => new File(['x'], name, { type });
+
+describe('markup', () => {
+  test('Panel and PanelHead', () => {
+    expect(html(<Panel>x</Panel>)).toBe('<div class="panel">x</div>');
+    expect(html(<Panel as="section" tone="danger" pad="lg" elevated />)).toBe(
+      '<section class="panel danger pad-lg elevated"></section>',
+    );
+    expect(html(<PanelHead title="Vote" aside="2/4" />)).toBe(
+      '<div class="panel-head"><b class="panel-title">Vote</b><span class="panel-aside">2/4</span></div>',
+    );
+  });
+  test('PageCard keeps its alias Card', () => {
+    expect(Card).toBe(PageCard);
+    expect(html(<PageCard title="Oups" tone="offline" />)).toBe('<div class="room-card offline"><h1>Oups</h1></div>');
+  });
+  test('Note align, EmptyState, LoadingState', () => {
+    expect(html(<Note align="center">x</Note>)).toBe('<p class="note align-center">x</p>');
+    expect(html(<EmptyState action={<i />}>Rien</EmptyState>)).toBe(
+      '<div class="empty-state"><p class="note align-center">Rien</p><i></i></div>',
+    );
+    expect(html(<LoadingState>Connexion…</LoadingState>)).toContain('role="status" aria-busy="true"');
+  });
+  test('Choice keeps its markup, and gains media, tile and selected', () => {
+    expect(html(<Choice title="A" help="b" onClick={() => undefined} />)).toBe(
+      '<button class="choice" type="button"><b>A</b><small>b</small></button>',
+    );
+    const m = html(<Choice title="A" media={<i />} layout="tile" selected onClick={() => undefined} />);
+    expect(m).toContain('class="choice tile with-media"');
+    expect(m).toContain('aria-pressed="true"');
+    expect(m).toContain('<span class="choice-media"><i></i></span>');
+  });
+});
+
+describe('List and ListRow', () => {
+  test('a plain row is not a button; current says so', () => {
+    render(
+      <List>
+        <ListRow title="Léa" current />
+      </List>,
+    );
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByRole('listitem').getAttribute('aria-current')).toBe('true');
+  });
+  test('a clickable row is controlled: a click asks, selected says', async () => {
+    const onClick = vi.fn();
+    const { rerender } = render(
+      <List>
+        <ListRow title="Salon" onClick={onClick} />
+      </List>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Salon' }));
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button').getAttribute('aria-pressed')).toBe('false');
+    rerender(
+      <List>
+        <ListRow title="Salon" selected onClick={onClick} />
+      </List>,
+    );
+    expect(screen.getByRole('button').getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('Thumb', () => {
+  test('one remove button, labelled, only when asked', async () => {
+    const onRemove = vi.fn();
+    const { rerender } = render(<Thumb src="a.png" />);
+    expect(screen.queryByRole('button')).toBeNull();
+    rerender(<Thumb src="a.png" onRemove={onRemove} />);
+    await userEvent.click(screen.getByRole('button', { name: "Retirer l'image" }));
+    expect(onRemove).toHaveBeenCalledOnce();
+    rerender(<Thumb src="a.png" onRemove={onRemove} removeLabel="Retirer la photo" />);
+    expect(screen.getByRole('button', { name: 'Retirer la photo' }).title).toBe('Retirer la photo');
+  });
+});
+
+describe('file drop', () => {
+  test('pure rules: files only, images by default', () => {
+    expect(dragHasFiles(['Files'])).toBe(true);
+    expect(dragHasFiles(['text/plain'])).toBe(false);
+    expect(isImage(file('a.png', 'image/png'))).toBe(true);
+    expect(pickDropped([file('a.txt', 'text/plain'), file('b.png', 'image/png')])?.name).toBe('b.png');
+    expect(pickDropped([file('a.txt', 'text/plain')])).toBeUndefined();
+    expect(pickDropped([file('a.txt', 'text/plain')], () => true)?.name).toBe('a.txt');
+  });
+  test('DropZone: hint while a file is over, the image given on drop', () => {
+    const onFile = vi.fn();
+    const { container } = render(
+      <DropZone label="Dépose" onFile={onFile}>
+        x
+      </DropZone>,
+    );
+    const zone = container.firstElementChild as HTMLElement;
+    const png = file('a.png', 'image/png');
+    fireEvent.dragOver(zone, { dataTransfer: { types: ['Files'], files: [png] } });
+    expect(zone.classList.contains('is-drop')).toBe(true);
+    fireEvent.drop(zone, { dataTransfer: { types: ['Files'], files: [png] } });
+    expect(onFile).toHaveBeenCalledWith(png);
+    expect(zone.classList.contains('is-drop')).toBe(false);
+  });
+  test('useFileDrop: the hook gives over and the handlers', () => {
+    const onFile = vi.fn();
+    function Zone() {
+      const { over, bind } = useFileDrop({ onFile });
+      return (
+        <div data-testid="z" data-over={over} {...bind}>
+          z
+        </div>
+      );
+    }
+    render(<Zone />);
+    const zone = screen.getByTestId('z');
+    fireEvent.dragOver(zone, { dataTransfer: { types: ['Files'], files: [] } });
+    expect(zone.dataset.over).toBe('true');
+    fireEvent.dragLeave(zone, { relatedTarget: null });
+    expect(zone.dataset.over).toBe('false');
+  });
+  test('DropZone ignores text, a non-image, and a disabled zone', () => {
+    const onFile = vi.fn();
+    const { container, rerender } = render(
+      <DropZone label="Dépose" onFile={onFile}>
+        x
+      </DropZone>,
+    );
+    const zone = container.firstElementChild as HTMLElement;
+    fireEvent.dragOver(zone, { dataTransfer: { types: ['text/plain'], files: [] } });
+    expect(zone.classList.contains('is-drop')).toBe(false);
+    fireEvent.drop(zone, { dataTransfer: { types: ['Files'], files: [file('a.txt', 'text/plain')] } });
+    expect(onFile).not.toHaveBeenCalled();
+    rerender(
+      <DropZone label="Dépose" onFile={onFile} enabled={false}>
+        x
+      </DropZone>,
+    );
+    fireEvent.dragOver(zone, { dataTransfer: { types: ['Files'], files: [] } });
+    expect(zone.classList.contains('is-drop')).toBe(false);
+  });
+});

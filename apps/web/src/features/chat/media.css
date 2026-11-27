@@ -187,21 +187,6 @@
   height: 16px;
   color: var(--muted);
 }
-.drop-hint {
-  position: absolute;
-  inset: 6px;
-  z-index: var(--z-raised);
-  display: none;
-  place-items: center;
-  align-content: center;
-  gap: var(--space-3);
-  pointer-events: none;
-  border: 2px dashed var(--accent);
-  border-radius: var(--radius);
-  background: var(--accent-tint);
-  color: var(--accent);
-  font-weight: 700;
-}
 .chat-box.is-drop .drop-hint {
   display: grid;
 }

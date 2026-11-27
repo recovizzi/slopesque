@@ -87,7 +87,6 @@ export const NO_KIT = {
   Floating: 1,
   HoverTip: 1,
   buttonClass: 1,
-  cls: 1,
   useDismiss: 1,
   useEscape: 1,
   useNow: 1,
@@ -95,11 +94,9 @@ export const NO_KIT = {
 
 /** Exports of design/index.ts that no test of design/ uses yet. */
 export const NO_TEST = {
-  Choice: 1,
   Dot: 1,
   Drawer: 1,
   DrawerBody: 1,
-  EmptyState: 1,
   HoverTip: 1,
   RichText: 1,
   Select: 1,

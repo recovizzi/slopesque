@@ -1,4 +1,4 @@
-/* Card: a page card centred in the stage (.room-card), and its tones. */
+/* PageCard (Card): a page card centred in the stage (.room-card), and its tones. */
 .room-card {
   width: min(100%, 440px);
   display: flex;

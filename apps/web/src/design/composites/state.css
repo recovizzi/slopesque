@@ -1,0 +1,16 @@
+/* EmptyState (.empty-state) and LoadingState (.loading-state): what a list shows with nothing in it, or on its way. */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-8);
+}
+.empty-state svg {
+  width: 24px;
+  height: 24px;
+  color: var(--muted);
+}
+.loading-state {
+  padding: var(--space-8);
+}

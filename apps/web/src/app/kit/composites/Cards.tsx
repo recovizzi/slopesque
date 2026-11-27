@@ -1,5 +1,5 @@
-// ?kit: Card (a page's card) — plain, offline, pending.
-import { Button, Card } from '../../../design';
+// ?kit: PageCard, and Card its former name (a page's card) — plain, offline, pending.
+import { Button, Card, PageCard } from '../../../design';
 
 export const title = 'Card';
 export const order = 70;
@@ -14,9 +14,12 @@ export default function Cards() {
       <Card title="Serveur injoignable" tone="offline">
         <p>Aucune réponse.</p>
       </Card>
-      <Card title="Salon en attente" tone="pending">
-        <p>Un admin doit le créer.</p>
+      <Card title="Ancien nom" tone="pending">
+        <p>Card reste valable.</p>
       </Card>
+      <PageCard title="Salon en attente" tone="pending">
+        <p>Un admin doit le créer.</p>
+      </PageCard>
     </div>
   );
 }

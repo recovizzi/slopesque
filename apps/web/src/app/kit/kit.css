@@ -148,3 +148,20 @@ body.kit #app {
   flex: none;
   align-items: stretch;
 }
+.kit-panels .kit-item {
+  width: 200px;
+}
+.kit-drop {
+  width: 260px;
+  min-height: 90px;
+  padding: var(--space-8);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.kit-drop-on > .drop-hint {
+  display: grid;
+}
+.kit-drop.is-over {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}

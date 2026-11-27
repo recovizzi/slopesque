@@ -1,0 +1,61 @@
+// ?kit: DropZone (an image dragged over it, shown here as forced states), Thumb (sizes, shapes, with its remove
+// button) and the states of an empty or loading list.
+import { useState } from 'react';
+import { Button, DropZone, EmptyState, LoadingState, Thumb, cls, useFileDrop } from '../../../design';
+import { KitItem } from '../parts';
+
+export const title = 'DropZone, Thumb, EmptyState, LoadingState';
+export const order = 82;
+const none = () => undefined;
+const PIC =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect width='64' height='64' fill='%238b8bf0'/><circle cx='32' cy='32' r='16' fill='%23fff'/></svg>";
+
+function HookZone() {
+  const [name, setName] = useState('aucune image');
+  const { over, bind } = useFileDrop({ onFile: f => setName(f.name) });
+  return (
+    <div className={cls('kit-drop', over && 'is-over')} {...bind}>
+      useFileDrop : {over ? 'relâche pour déposer' : name}
+    </div>
+  );
+}
+
+export default function Drops() {
+  return (
+    <div className="kit-col">
+      <div className="kit-row">
+        <KitItem label="DropZone">
+          <DropZone className="kit-drop" label="Dépose ton image" icon="file" onFile={none}>
+            Glisse une image ici.
+          </DropZone>
+        </KitItem>
+        <KitItem label="useFileDrop">
+          <HookZone />
+        </KitItem>
+        <KitItem label="au survol">
+          <DropZone className="kit-drop kit-drop-on" label="Dépose ton image" icon="file" onFile={none}>
+            Glisse une image ici.
+          </DropZone>
+        </KitItem>
+      </div>
+      <div className="kit-row">
+        <KitItem label="sm">
+          <Thumb src={PIC} size="sm" />
+        </KitItem>
+        <KitItem label="md, retirer">
+          <Thumb src={PIC} onRemove={none} />
+        </KitItem>
+        <KitItem label="lg, contain">
+          <Thumb src={PIC} size="lg" fit="contain" onRemove={none} />
+        </KitItem>
+        <KitItem label="round">
+          <Thumb src={PIC} size="lg" shape="round" onRemove={none} />
+        </KitItem>
+      </div>
+      <EmptyState icon="users" action={<Button size="sm">Créer un salon</Button>}>
+        Aucun salon : ajoute une clé, ou crée un salon.
+      </EmptyState>
+      <LoadingState>Connexion…</LoadingState>
+    </div>
+  );
+}

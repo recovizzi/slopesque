@@ -1,0 +1,24 @@
+/* DropZone: the hint over an element while a file is dragged over it (.drop-hint). The chat and the Poll set it
+   visible on their own element (.is-drop) until they use DropZone. */
+.drop-zone {
+  position: relative;
+}
+.drop-hint {
+  --drop-inset: 6px;
+  position: absolute;
+  inset: var(--drop-inset);
+  z-index: var(--z-raised);
+  display: none;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-3);
+  pointer-events: none;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-weight: 700;
+}
+.drop-zone.is-drop > .drop-hint {
+  display: grid;
+}
