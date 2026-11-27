@@ -129,10 +129,12 @@ for (let k = 0; k < 500 && !(viewed && passed && playedMine); k++) {
       .first()
       .click({ timeout: 1500, position: { x: 8, y: 30 } }) // its left edge: the next card of the fan covers the rest
       .catch(() => {});
-    if (await frame.locator('[data-action="cards-play"]:not([disabled])').count()) {
-      await frame.locator('[data-action="cards-play"]').click();
-      playedMine++;
-    }
+    if (await frame.locator('[data-action="cards-play"]:not([disabled])').count())
+      await frame
+        .locator('[data-action="cards-play"]')
+        .click({ timeout: 1500 })
+        .then(() => playedMine++)
+        .catch(() => {}); // the table moved on meanwhile (a robot's card, the trick gathered)
   }
   const won = frame.locator('[data-won]');
   if (!viewed && (await won.count())) {
