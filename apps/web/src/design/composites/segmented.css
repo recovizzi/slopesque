@@ -1,4 +1,5 @@
-/* Segmented: a choice among a few, side by side (.seg-group of .seg, the chosen one .on; sizes .xs and .lg, .wrap).
+/* Segmented: a choice among a few, side by side (.seg-group of .seg, the chosen one .on; sizes .xs and .lg, .wrap,
+   .fill: the row's width, shared equally).
    Custom properties: none for a feature. */
 :root {
   /* the lg size's own geometry: an odd value without a token */
@@ -36,6 +37,12 @@
 }
 .seg-group.wrap .seg {
   flex: 1 0 auto;
+}
+.seg-group.fill {
+  display: flex;
+}
+.seg-group.fill .seg {
+  flex: 1;
 }
 .seg-group.wrap .seg + .seg {
   border-left: 0;

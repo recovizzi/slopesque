@@ -2,9 +2,9 @@
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import type { ReactNode } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
-import { Modal, Note } from '../../../design';
+import { Note, RulesModal, RulesSection } from '../../../design';
 import { RuleCards } from '../PlayingCard';
-import { RoleBadge } from '../SeatPill';
+import { TableBadge } from '../SeatPill';
 import { suitCard as S, trumpCard as T } from './model';
 import { TarotCard } from './TarotCard';
 
@@ -27,17 +27,15 @@ const Line = ({ what, why, much }: { what: ReactNode; why?: string; much: string
 
 export function TarotRules({ onClose }: { onClose: () => void }) {
   return (
-    <Modal title={`${CARD_GAME_NAMES.tarot} — les règles`} className="rules" size="lg" closeButton onClose={onClose}>
-      <section>
-        <h3>But</h3>
+    <RulesModal title={`${CARD_GAME_NAMES.tarot} — les règles`} onClose={onClose}>
+      <RulesSection title="But">
         <p>
           À 4 joueurs, celui qui prend (le <b>preneur</b>) joue seul contre les trois autres (la <b>défense</b>) ; à 5,
           avec un partenaire qu'il appelle. Il doit faire assez de points dans ses plis, selon son contrat et ses bouts.
           Des robots prennent les places libres.
         </p>
-      </section>
-      <section>
-        <h3>Les 78 cartes</h3>
+      </RulesSection>
+      <RulesSection title="Les 78 cartes">
         <p>
           4 couleurs de 14 cartes (1 à 10, Valet, Cavalier, Dame, Roi), <b>21 atouts</b> — numérotés dans les coins, sur
           leur image — et l'<b>Excuse</b> (★).
@@ -53,9 +51,8 @@ export function TarotRules({ onClose }: { onClose: () => void }) {
           , comme à table : les plis et l'écart ramassés, coupés, distribués 3 par 3 avec le chien carte par carte —
           plus de mains déséquilibrées.
         </Note>
-      </section>
-      <section>
-        <h3>Valeur des cartes (91 en tout)</h3>
+      </RulesSection>
+      <RulesSection title="Valeur des cartes (91 en tout)">
         <ol className="rule-roles">
           <Line what="Bout ou Roi" much="4,5" />
           <Line what="Dame" much="3,5" />
@@ -63,24 +60,22 @@ export function TarotRules({ onClose }: { onClose: () => void }) {
           <Line what="Valet" much="1,5" />
           <Line what="Autre carte" much="0,5" />
         </ol>
-      </section>
-      <section>
-        <h3>Enchères</h3>
+      </RulesSection>
+      <RulesSection title="Enchères">
         <p>Chacun parle une fois, plus haut que le précédent, ou passe. Si tous passent, on redonne.</p>
         <ol className="rule-roles">
           <Line
-            what={<RoleBadge>Prise</RoleBadge>}
+            what={<TableBadge>Prise</TableBadge>}
             why="le chien est montré, le preneur le prend et écarte 6 cartes"
             much="× 1"
           />
-          <Line what={<RoleBadge>Garde</RoleBadge>} why="pareil" much="× 2" />
-          <Line what={<RoleBadge>Garde sans</RoleBadge>} why="le chien va au preneur sans être vu" much="× 4" />
-          <Line what={<RoleBadge>Garde contre</RoleBadge>} why="le chien va à la défense" much="× 6" />
+          <Line what={<TableBadge>Garde</TableBadge>} why="pareil" much="× 2" />
+          <Line what={<TableBadge>Garde sans</TableBadge>} why="le chien va au preneur sans être vu" much="× 4" />
+          <Line what={<TableBadge>Garde contre</TableBadge>} why="le chien va à la défense" much="× 6" />
         </ol>
         <Note>Écart : ni Roi ni bout ; un atout seulement si on ne peut pas faire autrement.</Note>
-      </section>
-      <section>
-        <h3>Les plis</h3>
+      </RulesSection>
+      <RulesSection title="Les plis">
         <p>
           Il faut <b>fournir</b> la couleur demandée ; sinon <b>couper</b> (jouer un atout), et <b>surcouper</b> si un
           atout est déjà posé ; à l'atout demandé, <b>monter</b> si on peut. Sans la couleur ni d'atout, on défausse ce
@@ -96,9 +91,8 @@ export function TarotRules({ onClose }: { onClose: () => void }) {
         <p>
           L'<b>Excuse</b> se joue à tout moment, ne gagne jamais le pli et reste à son camp.
         </p>
-      </section>
-      <section>
-        <h3>À 5 joueurs</h3>
+      </RulesSection>
+      <RulesSection title="À 5 joueurs">
         <p>
           15 cartes chacun, un chien de 3 (donc un écart de 3). Après les enchères, le preneur <b>appelle un Roi</b>{' '}
           (une Dame s'il a les 4 Rois, un Cavalier s'il a aussi les 4 Dames) : celui qui l'a devient son partenaire, en
@@ -113,18 +107,16 @@ export function TarotRules({ onClose }: { onClose: () => void }) {
           Marques : le preneur × 2, son partenaire × 1, chaque défenseur × 1 dans l'autre sens. S'il s'est appelé
           lui-même ou si le Roi est au chien, il joue seul contre 4 : × 4.
         </p>
-      </section>
-      <section>
-        <h3>Le compte</h3>
+      </RulesSection>
+      <RulesSection title="Le compte">
         <p>
           Points à faire selon les bouts du preneur : 0 bout <b>{NEED[0]}</b>, 1 bout <b>{NEED[1]}</b>, 2 bouts{' '}
           <b>{NEED[2]}</b>, 3 bouts <b>{NEED[3]}</b>. Marque = (25 + l'écart) × le contrat ; le preneur la gagne 3 fois
           (ou la perd), chaque défenseur la perd une fois (ou la gagne).
         </p>
         <Note>{`Exemple : Garde, 2 bouts, 47 points faits pour ${NEED[2]} → (25 + 6) × 2 = 62 : le preneur +186, chaque défenseur −62.`}</Note>
-      </section>
-      <section>
-        <h3>Les primes</h3>
+      </RulesSection>
+      <RulesSection title="Les primes">
         <p>
           <b>Petit au bout</b> : le Petit dans le dernier pli rapporte 10 × le contrat au camp qui gagne ce pli, que la
           donne soit gagnée ou non.
@@ -139,7 +131,7 @@ export function TarotRules({ onClose }: { onClose: () => void }) {
           −200 manqué ; réussi sans annonce : +200. Dans un chelem, l'Excuse menée au dernier pli le gagne.
         </p>
         <Note>Marque = ((25 + l'écart) ± Petit au bout) × le contrat ± poignées ± chelem.</Note>
-      </section>
-    </Modal>
+      </RulesSection>
+    </RulesModal>
   );
 }

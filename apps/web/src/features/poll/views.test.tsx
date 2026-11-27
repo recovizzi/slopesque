@@ -95,11 +95,12 @@ describe('PollResults', () => {
     const r = html(<PollResults {...props} secret={false} />);
     expect(r).toMatch(/^<div class="poll-results"><p class="note">1 réponse<\/p><ol class="poll-bars">/);
     expect(r).toContain('<li class="bar-row win" data-names="Léa"><span class="bar-label"><span class="bar-pic"><img');
-    expect(r).toContain('<span class="crown" title="Numéro 1"><svg');
+    expect(r).toContain('<span class="crown poll-crown" role="img" aria-label="Numéro 1" title="Numéro 1"><svg');
     expect(r).toContain('<li class="bar-row"><span class="bar-label"><span class="bar-pic empty"></span>Chien</span>');
     expect(r).toContain(
-      '<span class="bar-fill" style="width:100%"></span></span><span class="bar-count">100 % · 1</span>',
+      '<div class="meter bar-meter" aria-hidden="true"><span class="meter-fill" style="--p:1"></span></div><span class="bar-count">100 % · 1</span>',
     );
+    expect(r).toContain('<div class="meter soft bar-meter" aria-hidden="true"><span class="meter-fill" style="--p:0">');
   });
 
   test('secret: nobody named', () => {
@@ -122,8 +123,8 @@ describe('PollResults', () => {
         secret={false}
       />,
     );
-    expect(r).toContain('<li class="answer-card win" data-names="Léa, Hugo"><span class="crown"');
-    expect(r).toContain('Pizza !<span class="mult" title="2 joueurs">×2</span></li>');
+    expect(r).toContain('<li class="answer-card win" data-names="Léa, Hugo"><span class="crown poll-crown"');
+    expect(r).toContain('Pizza !<span class="tag mult" title="2 joueurs">×2</span></li>');
     expect(r).toMatch(/<\/div><p class="host-edge">Avantage hôte<\/p>$/);
   });
 
@@ -150,10 +151,10 @@ describe('PollResults', () => {
     expect(r).toContain('clip-path="url(#g-clip-2)"');
     expect(r).toContain('data-names="Léa"');
     expect(r).toContain(
-      '<li class="temp win"><span class="temp-badge" style="--t:hsl(0 72% 48%)">94°</span><span class="crown"',
+      '<li class="temp win"><span class="tag custom temp-badge" style="--badge-bg:hsl(0 72% 48%)">94°</span><span class="crown poll-crown"',
     );
     expect(r).toContain(
-      '<li class="temp"><span class="temp-badge" style="--t:hsl(215 72% 48%)">6°</span><span>Mer</span></li>',
+      '<li class="temp"><span class="tag custom temp-badge" style="--badge-bg:hsl(215 72% 48%)">6°</span><span>Mer</span></li>',
     );
   });
 });

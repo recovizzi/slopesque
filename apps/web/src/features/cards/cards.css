@@ -1,5 +1,5 @@
-/* The card table (CardsStage and its pieces: PlayingCard, SeatPill, Hand, TableHead, PreDeal) shared by every card
-   game: seats, hand, cards, announcements, won tricks, rules; the Trou du cul (tdc/). */
+/* The card table (CardsStage and its pieces: PlayingCard, SeatPill, Hand, TableHead — a StageHead `compact` —,
+   PreDeal) shared by every card game: seats, hand, cards, won tricks, rules; the Trou du cul (tdc/). */
 /* The card table's own colours (shared by every card game; the theme's are in design/tokens/tokens.css): the felt, the
    cards, the gold of a turn, the roles. */
 :root {
@@ -32,7 +32,7 @@
   --cg-overlay: rgb(12 18 15 / 0.82);
   --cg-robot: #8a8f98;
 }
-/* card games (CardsStage): the table instead of the game area — a header (game, info, clock, rules), the other players,
+/* card games (CardsStage): the table instead of the game area — a header (TableHead), the other players,
    the trick, my hand in a fan */
 .cards-stage {
   display: none;
@@ -59,36 +59,6 @@ body.activity-cards:not(.room-blocked) .cards-stage {
     --cw: 48px;
     --ch: 68px;
   }
-}
-.cg-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  padding: var(--space-3) var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-}
-.cg-title {
-  font-size: var(--text-lg);
-  white-space: nowrap;
-}
-.cg-info {
-  color: var(--muted);
-  font-size: var(--text-sm);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cg-info b {
-  color: var(--accent);
-}
-.cg-clock {
-  font:
-    700 var(--text-md) ui-monospace,
-    monospace;
-  font-variant-numeric: tabular-nums;
 }
 .cg-rules {
   color: var(--accent);
@@ -133,14 +103,6 @@ body.activity-cards:not(.room-blocked) .cards-stage {
     border-color 0.2s,
     opacity 0.2s;
 }
-.cg-seat .avatar.sm {
-  width: 24px;
-  height: 24px;
-  font-size: var(--text-xs);
-}
-.cg-seat.is-robot .avatar {
-  background: var(--cg-robot);
-} /* no player behind the seat: the robots' grey */
 .seat-name {
   font-weight: 700;
 }

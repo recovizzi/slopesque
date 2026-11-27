@@ -78,11 +78,11 @@
   flex-direction: column;
   gap: var(--space-5);
 }
-.poll-results .crown svg {
-  width: 13px;
-  height: 13px;
+/* the number 1's crown: 13 px (no token), a line lower */
+.poll-crown {
+  --crown-size: 13px;
+  --crown-shift: -1px;
   margin-right: var(--space-2);
-  vertical-align: -1px;
 }
 .poll-bars {
   list-style: none;
@@ -92,8 +92,55 @@
   flex-direction: column;
   gap: var(--space-2);
 }
-.win .bar-fill {
-  background: var(--accent);
+/* a choice's line: its picture and name, its share (a Meter: soft, the number 1's in the accent), its count */
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(70px, 32%) 1fr auto;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+}
+.bar-row.win {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.bar-label {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.bar-pic {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.bar-pic.empty {
+  background: none;
+}
+.bar-pic .choice-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.bar-pic .pic-sticker {
+  object-fit: contain;
+}
+.bar-meter {
+  --meter-fill-radius: var(--radius-pill);
+}
+.bar-count {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .poll-cards {
   list-style: none;
@@ -115,19 +162,16 @@
 .answer-card.win {
   border-color: var(--accent);
 }
+/* ×n on an identical answer (a Badge): on the card's top right corner, cut out of the background */
 .mult {
   position: absolute;
   top: -9px;
   right: -9px;
   min-width: 22px;
-  padding: 1px var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--accent-text);
-  font-size: var(--text-xs);
-  font-weight: 800;
   text-align: center;
-  box-shadow: 0 0 0 2px var(--bg);
+  --badge-pad: 1px var(--space-3);
+  --badge-weight: 800;
+  --badge-ring: 0 0 0 2px var(--bg);
 }
 .poll-temps {
   list-style: none;
@@ -152,13 +196,12 @@
 .temp.win {
   border-color: var(--accent);
 }
+/* a proposition's temperature (a Badge, its colour from cold to hot) */
 .temp-badge {
-  padding: var(--space-1) 7px;
-  border-radius: var(--radius-pill);
-  background: var(--t);
-  color: var(--on-color);
-  font-size: var(--text-sm);
-  font-weight: 800;
+  --badge-fg: var(--on-color);
+  --badge-pad: var(--space-1) 7px;
+  --badge-text: var(--text-sm);
+  --badge-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 .host-edge {
@@ -174,10 +217,40 @@
   font-size: var(--text-sm);
   font-weight: 700;
 }
-/* a poll continued in the chat (PollCard.tsx): the Sondage's views, smaller */
-.chat-poll .vote-q small {
+/* a poll continued in the chat (PollCard.tsx): a message in a Panel (the frame in the accent while it is open), its
+   head (a Stack: the icon, the question, the time left), the Sondage's views smaller, the count, the actions */
+.msg.chat-poll {
+  list-style: none;
+  margin: var(--space-2) 0;
+}
+.chat-poll-panel {
+  --panel-gap: var(--space-3);
+  --panel-pad: var(--space-4) var(--space-5);
+}
+.msg.chat-poll.is-open .chat-poll-panel {
+  --panel-line: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+.chat-poll-head {
+  font-size: var(--text-md);
+}
+.chat-poll-head > svg {
+  margin-top: 1px;
+  color: var(--accent);
+}
+.chat-poll-q {
+  flex: 1;
+  min-width: 0;
+}
+.chat-poll-q small {
   color: var(--muted);
   font-weight: 400;
+}
+.chat-poll-left {
+  flex: none;
+  font:
+    700 var(--text-sm) ui-monospace,
+    monospace;
+  color: var(--muted);
 }
 .chat-poll-body {
   min-width: min(100%, 320px);
@@ -202,8 +275,14 @@
   color: var(--muted);
   font-size: 12.5px;
 }
-.msg.chat-poll .vote-actions {
-  display: flex;
-  gap: var(--space-3);
-  flex-wrap: wrap;
+.chat-poll-count {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+/* its buttons (Button sm) share the row; dimmed, a 2 px frame: the look they had (the vote's yes / no) */
+.chat-poll-actions .chat-poll-action {
+  flex: 1;
+  border: 2px solid transparent;
+  opacity: 0.78;
 }

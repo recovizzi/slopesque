@@ -7,7 +7,7 @@ import type { MemberView, PollAnswer as Answer, PollView } from '@slopesque/shar
 import { useServerNow } from '../../app/hooks';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Note, Timer } from '../../design';
+import { EmptyState, Note, StageHead, StageLayout, Timer } from '../../design';
 import { formatDuration } from '../../lib/time';
 import { emptyDraft, publishBody } from './model';
 import { PollActions, type Role } from './PollActions';
@@ -43,7 +43,9 @@ export function PollStage() {
       role === 'host' ? (
         <PollCompose draft={draft} onDraft={setDraft} note={note} onNote={setNote} />
       ) : (
-        <p className="poll-wait">Le sondage arrive…</p>
+        <EmptyState framed className="poll-wait">
+          Le sondage arrive…
+        </EmptyState>
       );
   else if (pv.poll && pv.phase === 'open')
     view = (
@@ -82,29 +84,31 @@ export function PollStage() {
     e.dataTransfer.dropEffect = 'none';
   };
   return (
-    <div className="stage-grid">
-      <PollHead pv={pv} host={host} />
-      <div className="disk-area" onDragOver={refuse} onDrop={e => e.preventDefault()}>
-        <div className="poll-box">{view}</div>
-      </div>
-      <div className="stage-actions">
-        <PollActions
-          pv={pv}
-          role={role}
-          host={host}
-          players={room.members.filter(p => p.playing && p.id !== room.hostId)}
-          canPublish={Poll.ready(draft)}
-          canValidate={answer !== null && answer !== ''}
-          onPublish={async () => say(await request('poll:publish', publishBody(draft)))}
-          onValidate={validate}
-          onNext={() => {
-            setDraft(emptyDraft(draft.kind));
-            void request('poll:next');
-          }}
-        />
-        {note && pv.phase !== 'writing' && <Note tone="alert">{note}</Note>}
-      </div>
-    </div>
+    <StageLayout
+      head={<PollHead pv={pv} host={host} />}
+      areaProps={{ onDragOver: refuse, onDrop: e => e.preventDefault() }}
+      actions={
+        <>
+          <PollActions
+            pv={pv}
+            role={role}
+            host={host}
+            players={room.members.filter(p => p.playing && p.id !== room.hostId)}
+            canPublish={Poll.ready(draft)}
+            canValidate={answer !== null && answer !== ''}
+            onPublish={async () => say(await request('poll:publish', publishBody(draft)))}
+            onValidate={validate}
+            onNext={() => {
+              setDraft(emptyDraft(draft.kind));
+              void request('poll:next');
+            }}
+          />
+          {note && pv.phase !== 'writing' && <Note tone="alert">{note}</Note>}
+        </>
+      }
+    >
+      <div className="poll-box">{view}</div>
+    </StageLayout>
   );
 }
 
@@ -121,18 +125,16 @@ function PollHead({ pv, host }: { pv: PollView; host: MemberView | undefined }) 
   const shown = pv.phase !== 'writing' ? pv.poll : null;
   const left = deadline ? Math.max(0, deadline - now) : 0;
   return (
-    <div className="stage-head">
-      <div>
-        <h1 className="topic">{shown ? shown.question : 'Sondage'}</h1>
-        <p className="sub">
-          {`Sondage ${pv.round}${shown ? ` · ${Poll.POLL_KINDS[shown.kind].name}` : ''} · hôte ${host?.name ?? '—'}`}
-        </p>
-      </div>
-      {deadline && (
-        <Timer ratio={left / (pv.seconds * 1000)} urgent={left < 10_000}>
-          {formatDuration(left, 'long')}
-        </Timer>
-      )}
-    </div>
+    <StageHead
+      title={shown ? shown.question : 'Sondage'}
+      sub={`Sondage ${pv.round}${shown ? ` · ${Poll.POLL_KINDS[shown.kind].name}` : ''} · hôte ${host?.name ?? '—'}`}
+      timer={
+        deadline && (
+          <Timer ratio={left / (pv.seconds * 1000)} urgent={left < 10_000}>
+            {formatDuration(left, 'long')}
+          </Timer>
+        )
+      }
+    />
   );
 }

@@ -34,7 +34,7 @@ export async function gradient3({ h, g }) {
   );
   await hc.getByRole('button', { name: 'Terminer le sondage' }).click();
   check(
-    (await closed(gc)) && (await gc.locator('.vote-count').textContent()).includes('1 réponse'),
+    (await closed(gc)) && (await gc.locator('.chat-poll-count').textContent()).includes('1 réponse'),
     'gradient 2D: ended by its host, 1 answer',
   );
   check(

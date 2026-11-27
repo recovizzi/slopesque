@@ -1,4 +1,5 @@
-// ?kit: Badge (its tones, sizes, round, mono, custom colours, padding, text and outline) and Chip (a player's colour, done).
+// ?kit: Badge (its tones, sizes, round, mono, custom colours, its geometry by its custom properties) and Chip (a
+// player's colour, done).
 import { Badge, Chip, colorOf, cssVars } from '../../../design';
 
 export const title = 'Badge, Chip';
@@ -20,6 +21,12 @@ export default function Badges() {
         <Badge tone="custom" style={cssVars({ 'badge-bg': colorOf(140), 'badge-fg': 'var(--on-color)' })}>
           Couleurs propres
         </Badge>
+        <Badge
+          tone="custom"
+          style={cssVars({ 'badge-pad': '0 var(--space-3)', 'badge-text': 'var(--text-2xs)', 'badge-weight': 800 })}
+        >
+          Marges et texte propres
+        </Badge>
       </div>
       <div className="kit-row">
         <Badge size="xs">xs</Badge>
@@ -37,20 +44,14 @@ export default function Badges() {
         <Badge mono round tone="ok">
           42
         </Badge>
-      </div>
-      <div className="kit-row">
         <Badge
-          tone="custom"
           style={cssVars({
-            'badge-bg': 'var(--cg-paper)',
-            'badge-fg': 'var(--ink)',
-            'badge-pad': '0 var(--space-3)',
-            'badge-size': 'var(--text-2xs)',
+            'badge-pad': '1px var(--space-3)',
             'badge-weight': 800,
-            'badge-ring': '0 0 0 1.5px var(--ink)',
+            'badge-ring': '0 0 0 2px var(--bg)',
           })}
         >
-          D
+          ×2
         </Badge>
       </div>
       <ul className="chips">

@@ -62,6 +62,14 @@ export function useCardsQueue(box: RefObject<HTMLDivElement | null>, me: string)
     setTimeout(() => setAnnounce(x => (x === a ? null : x)), ms);
   };
 
+  const show = (v: CardsView, last = false) => {
+    // Hold'em: the hands just turned over (they flip, once)
+    if (v.holdem && v.game === 'holdem') setFresh(turnedOver(shown.current.holdem, v.holdem, seatOf(v, me)));
+    shown.current = v;
+    setShown(v);
+    setShowLast(last);
+  };
+
   const tools: QueueTools = {
     me,
     nameIn: v => nameIn(v, me),
@@ -74,22 +82,8 @@ export function useCardsQueue(box: RefObject<HTMLDivElement | null>, me: string)
     hideSel,
   };
 
-  // a new view: queued, and played unless the queue is already playing (play() reads the latest render)
-  const playQueue = useEffectEvent(() => void play());
-  useEffect(() => {
-    queue.current.push(cards);
-    playQueue();
-  }, [cards]);
-
-  const show = (v: CardsView, last = false) => {
-    // Hold'em: the hands just turned over (they flip, once)
-    if (v.holdem && v.game === 'holdem') setFresh(turnedOver(shown.current.holdem, v.holdem, seatOf(v, me)));
-    shown.current = v;
-    setShown(v);
-    setShowLast(last);
-  };
-
-  async function play() {
+  // declared before the effect that calls it (React Compiler: no function used before its declaration)
+  const play = async () => {
     if (busy.current) return;
     busy.current = true;
     try {
@@ -146,7 +140,14 @@ export function useCardsQueue(box: RefObject<HTMLDivElement | null>, me: string)
     } finally {
       busy.current = false;
     }
-  }
+  };
+
+  // a new view: queued, and played unless the queue is already playing (play() reads the latest render)
+  const playQueue = useEffectEvent(() => void play());
+  useEffect(() => {
+    queue.current.push(cards);
+    playQueue();
+  }, [cards]);
 
   useLayoutEffect(() => {
     // the pieces on their way (cards, the Hold'em's chips) stay hidden at their place until they land

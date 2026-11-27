@@ -77,7 +77,7 @@ export async function freePolls({ h, g }) {
     await until(
       async () =>
         (await hc.locator('.chat-poll-done').count()) === 1 &&
-        (await gc.locator('.vote-count').textContent()).startsWith('1 réponse'),
+        (await gc.locator('.chat-poll-count').textContent()).startsWith('1 réponse'),
     ),
     'free: the host answers too; the others see 1 answer, not what',
   );
@@ -91,7 +91,7 @@ export async function freePolls({ h, g }) {
   );
   check(
     (await gc.locator('[data-names]').count()) === 0 &&
-      (await gc.locator('.vote-count').textContent()).includes('résultats secrets'),
+      (await gc.locator('.chat-poll-count').textContent()).includes('résultats secrets'),
     "free: secret — nobody's name in the results",
   );
   await shot(g.page, '41-chat-poll-free-secret');

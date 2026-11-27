@@ -1,6 +1,7 @@
 // The host's crown (and the biggest bank's at the Hold'em): one piece in place of the copies each feature made.
 // Props: `label` (what it says, « Hôte » by default; also its tooltip), `glyph` — `icon` (the line icon, the default)
-// or `emoji` (👑, larger: the mark on a seat); `className`. CSS custom property: `--crown` (its colour, a token).
+// or `emoji` (👑, larger: the mark on a seat); `className`. CSS custom properties: `--crown` (its colour, a token),
+// `--crown-size` (the icon's size: 14px), `--crown-shift` (the icon's vertical-align in its line: baseline).
 // Class: `.crown` (icon.css).
 import type { ComponentProps } from 'react';
 import { cls } from '../cls';

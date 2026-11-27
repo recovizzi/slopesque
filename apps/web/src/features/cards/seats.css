@@ -95,6 +95,40 @@
 .cg-seat.is-out {
   opacity: 0.6;
 }
+/* the table's pills (TableBadge, a Badge `custom`): a role, a bid, a bonus, the tricks won — smaller and bolder than
+   the app's badges, in the table's colours (the Tarot's own: tarot.css) */
+.cg-badge {
+  --badge-pad: 0 var(--space-3);
+  --badge-text: 10.5px;
+  --badge-weight: 800;
+  --badge-bg: var(--cg-neutral);
+  --badge-fg: var(--cg-neutral-ink);
+}
+.cg-badge-president {
+  --badge-bg: var(--cg-gold);
+  --badge-fg: var(--cg-gold-ink);
+}
+.cg-badge-vice {
+  --badge-bg: var(--cg-gold-pale);
+  --badge-fg: var(--cg-gold-ink);
+}
+.cg-badge-vtdc {
+  --badge-bg: var(--cg-copper);
+  --badge-fg: var(--cg-copper-ink);
+}
+.cg-badge-tdc {
+  --badge-bg: var(--cg-bronze);
+  --badge-fg: var(--on-color);
+}
+.cg-badge-tricks {
+  --badge-weight: 700;
+  --badge-bg: var(--cg-green-tint);
+  --badge-fg: var(--cg-green);
+}
+.cg-seat .seat-sub .cg-badge-tricks {
+  flex: none;
+} /* the tricks' count is never cut (the other pills of the line are) */
+/* the Hold'em's and the Coinche's pills (RoleBadge), hand-made until they use TableBadge (9.16) */
 .role-badge {
   padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
@@ -107,16 +141,4 @@
 .role-president {
   background: var(--cg-gold);
   color: var(--cg-gold-ink);
-}
-.role-vice {
-  background: var(--cg-gold-pale);
-  color: var(--cg-gold-ink);
-}
-.role-vtdc {
-  background: var(--cg-copper);
-  color: var(--cg-copper-ink);
-}
-.role-tdc {
-  background: var(--cg-bronze);
-  color: var(--on-color);
 }

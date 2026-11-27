@@ -1,11 +1,11 @@
 // A choice (or a proposition of the gradient) being written: its field and its remove button; in « Choix définis »,
-// its picture too (optional): a thumbnail, the "+" menu (image, GIF, sticker, emoji) opening downwards, and an image
-// file dropped on the row.
-import { useRef, useState, type DragEvent } from 'react';
+// its picture too (optional): a thumbnail (its round ✕ removes it), the "+" menu (image, GIF, sticker, emoji) opening
+// downwards, and a file dropped on the row (the server says when it is not an image).
+import { useRef } from 'react';
 import type { StickerView } from '@slopesque/shared';
 import {
   Button,
-  cls,
+  DropZone,
   Icon,
   IconButton,
   Menu,
@@ -14,9 +14,9 @@ import {
   Popover,
   Pressable,
   TextInput,
+  Thumb,
   useDismiss,
 } from '../../design';
-import { ChoicePic } from './ChoiceParts';
 import type { DraftPic, PollKind } from './model';
 
 export type MediaKind = 'file' | 'gif' | 'sticker' | 'emoji';
@@ -42,55 +42,38 @@ interface ChoiceRowProps {
   onRemove: () => void;
 }
 
-const hasFiles = (e: DragEvent) => e.dataTransfer.types.includes('Files');
+const anyFile = () => true; // the server checks it, and says when it is not an image
 
 export function ChoiceRow(p: ChoiceRowProps) {
   const input = useRef<HTMLInputElement>(null),
     plus = useRef<HTMLButtonElement>(null);
-  const [over, setOver] = useState(false); // an image dragged over the row
   const withPics = p.kind === 'choices';
-  const media = (kind: MediaKind) => () => {
+  const pickMedia = (kind: MediaKind) => {
     p.onMenu(false);
     p.onMedia(kind, { anchor: plus.current!, input: input.current! });
   };
-  // the row takes an image file (the stage around refuses it: dropEffect none)
-  const drop = {
-    onDragOver: (e: DragEvent) => {
-      if (!hasFiles(e)) return;
-      e.preventDefault();
-      e.stopPropagation();
-      e.dataTransfer.dropEffect = 'copy';
-      setOver(true);
-    },
-    onDragLeave: (e: DragEvent) => {
-      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
-    },
-    onDrop: (e: DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setOver(false);
-      const f = e.dataTransfer.files[0];
-      if (f) p.onFile(f);
-    },
-  };
+  // the row takes a dropped file (contained: the stage around refuses it, dropEffect none)
   return (
-    <li className={cls('choice-row', over && 'is-drop')} {...(withPics ? drop : {})}>
+    <DropZone
+      as="li"
+      className="choice-row"
+      label="Dépose l'image"
+      enabled={withPics}
+      contain
+      accept={anyFile}
+      onFile={p.onFile}
+    >
       {withPics &&
         (p.pic ? (
-          <span className="choice-thumb">
-            <ChoicePic pic={p.pic} />
-            <Pressable
-              className="thumb-del"
-              title="Retirer l'image"
-              aria-label="Retirer l'image"
-              onClick={p.onRemovePic}
-            >
-              <Icon name="close" />
-            </Pressable>
-          </span>
+          <Thumb
+            className="choice-thumb"
+            src={p.pic.src}
+            fit={p.pic.kind === 'sticker' ? 'contain' : 'cover'}
+            onRemove={p.onRemovePic}
+          />
         ) : (
           <Pressable
-            className="choice-thumb empty"
+            className="choice-add"
             title="Ajouter une image (facultatif)"
             aria-label="Ajouter une image"
             onClick={() => p.onMenu(true)}
@@ -128,28 +111,23 @@ export function ChoiceRow(p: ChoiceRowProps) {
           }
         >
           <Menu side="bottom" className="choice-menu">
-            <MenuItem icon="file" onClick={media('file')}>
+            <MenuItem icon="file" onClick={() => pickMedia('file')}>
               Image
             </MenuItem>
-            <MenuItem icon="gif" onClick={media('gif')}>
+            <MenuItem icon="gif" onClick={() => pickMedia('gif')}>
               GIF
             </MenuItem>
-            <MenuItem icon="sticker" onClick={media('sticker')}>
+            <MenuItem icon="sticker" onClick={() => pickMedia('sticker')}>
               Sticker
             </MenuItem>
-            <MenuItem icon="smile" onClick={media('emoji')}>
+            <MenuItem icon="smile" onClick={() => pickMedia('emoji')}>
               Emoji
             </MenuItem>
           </Menu>
         </Popover>
       )}
       {p.removable && <IconButton icon="close" size="sm" label="Retirer" onClick={p.onRemove} />}
-      {withPics && (
-        <span className="drop-hint" aria-hidden="true">
-          Dépose l'image
-        </span>
-      )}
-    </li>
+    </DropZone>
   );
 }
 

@@ -114,7 +114,7 @@ export async function restart({ A, a, b, key }) {
     await until(
       async () =>
         (await a.frame.locator('.chat-poll.is-over').count()) === 1 &&
-        (await a.frame.locator('.chat-poll .vote-count').textContent()).includes('Terminé'),
+        (await a.frame.locator('.chat-poll .chat-poll-count').textContent()).includes('Terminé'),
       8000,
     ),
     'the poll in the chat: answered there, closed when everyone answered, its results in the message',
