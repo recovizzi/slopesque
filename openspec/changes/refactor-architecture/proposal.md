@@ -22,6 +22,13 @@ l'utilisateur demande (2026-11-26) de refondre maintenant l'architecture, en lar
 - **Tailles** : fichiers d'environ 300 lignes au plus (exception justifiée en tête de fichier), un composant par
   responsabilité.
 - **Rendu** : identique ou meilleur ; aucun changement de règle de jeu, de protocole sur le fil ou de données.
+- **Repris le 2026-11-26 (utilisateur : « profiter au maximum de nestjs pour avoir un back propre »)** : un noyau
+  de salon qui ne nomme aucune activité (activités et jeux de cartes trouvés par la découverte de Nest,
+  `@RoomActivity()` / `@TableGame()`), le hub réduit à l'entrée dans un salon, un module par domaine, aucun câblage
+  caché ; dans l'interface, les contrôles de la bibliothèque partout et les couleurs en jetons, vérifiés par le lint.
+- **Ajouté pendant la revue finale (2026-11-26, 2026-11-27)** : aucun minuteur ni aucune promesse détachée ne peut
+  faire tomber le serveur ; chaque table est écrite par un seul service ; aucun élément construit à la main dans
+  l'interface hors exceptions nommées.
 - **Élargi le 2026-11-26 (utilisateur : « un refactor de nettoyage et de révision complet »)** :
   - `packages/shared` découpé par domaine (`protocol/` : poignée de main, salon, chat, chaque activité, chaque jeu
     de cartes, intentions), réexporté par `protocol.ts` : mêmes noms d'intentions et d'événements, mêmes formes de
@@ -38,19 +45,31 @@ l'utilisateur demande (2026-11-26) de refondre maintenant l'architecture, en lar
 ## Capabilities
 
 ### New Capabilities
-- `code-architecture` : l'organisation du code exigée (modules d'activité côté serveur, vues React sans HTML
-  texte, bibliothèque de composants, tailles de fichiers, vérification par les e2e et les captures).
+- `code-architecture` : l'organisation du code exigée et durable — sens des dépendances entre paquets, règles et
+  vues dans les moteurs, protocole par domaine figé par un instantané, catalogue unique des activités et des jeux,
+  noyau des salons sans activité, activités inscrites par la découverte de Nest, un module par domaine, un service
+  par table, minuteurs sûrs, couches de l'interface sans HTML texte ni élément construit à la main, contrôles de la
+  bibliothèque, feuilles et couleurs, tailles de fichiers, garde-fous de `pnpm check`, tests du serveur et e2e.
 
 ### Modified Capabilities
-<!-- aucune : les règles de jeu, le protocole et les données ne changent pas -->
+- `platform-architecture` (de `plan-slopesque-v1`) : l'exigence « Un monorepo » décrit maintenant la structure
+  refondue (passerelles par module, noyau sans activité, couches de l'interface, protocole par domaine, sens des
+  dépendances, `tests/e2e` et `tools/`) et ce que vérifie `pnpm check` (formatage, taille des fichiers, contrôles de
+  source, instantané du protocole). Aucune règle de jeu, aucun comportement du produit, ni le protocole sur le fil
+  ni les données ne changent : seules des exigences de structure ou d'outillage sont reprises.
 
 ## Impact
 
 - `apps/server/src/rooms`, `apps/server/src/realtime` (découpés en `apps/server/src/activities/*`), `app.module.ts`.
 - `apps/web/src` presque entier (`ui/`, `lib/*-view.ts`, `lib/poll.ts`, `lib/wheel.ts`, `lib/gif.ts`, `style.css`
-  → `design/`, `features/`, `app/`).
-- `tests/e2e` : mêmes scénarios (sélecteurs gardés), port réglable pour lancer plusieurs suites ; captures
-  comparées avant / après.
+  → `design/`, `features/`, `app/` ; toutes les feuilles listées dans `app/styles.ts`).
+- Outillage : `tools/check-size.mjs` (taille de tout fichier, dans chaque paquet et `tools/`),
+  `apps/web/scripts/check-source.mjs` et `source-allowlist.mjs`, `eslint.config.js` (no-any, pas de
+  `as unknown as`, hooks), `.prettierrc.json` et `pnpm format:check` en tête de `pnpm check` ; `ARCHITECTURE.md` à
+  la racine.
+- `tests/e2e` : mêmes scénarios (sélecteurs gardés), port réglable (`E2E_PORT`) pour lancer plusieurs suites ;
+  captures comparées avant / après ; `run.mjs` découpé par jalon (`run/`). Tests du serveur : ports décalés par
+  `TEST_PORT_OFFSET`, tests du noyau avec `@nestjs/testing` (`test/core/`).
 - `packages/shared` réorganisé (même protocole sur le fil, mêmes exports) ; `packages/engines` découpé sans
   changement de règle ; aucun changement de base de données. L'extension 0.1.0 publiée reste compatible.
 - Pas de release pendant la refonte (décision de l'utilisateur du 2026-11-26).
