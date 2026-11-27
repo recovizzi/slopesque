@@ -14,13 +14,12 @@
   -webkit-mask: var(--src) center / contain no-repeat;
   mask: var(--src) center / contain no-repeat;
 }
-/* a player's credit (a Badge, tone custom): its colours, and the face and size it had before the library */
+/* a player's credit (a Badge, tone custom, mono): its colours, and the size it had before the library */
 .credit-badge {
   --badge-bg: var(--surface-2);
   --badge-fg: var(--muted);
   min-width: 34px;
   padding: 0 var(--space-3);
-  font-family: var(--font-mono);
   font-size: var(--credit-text);
   line-height: normal;
   text-align: center;

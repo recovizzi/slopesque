@@ -1,4 +1,5 @@
-/* Field (.field: label, control, help), TextInput and Select (input, select: border, focus ring), Range (no box), .mono. */
+/* Field (.field: label, control, help), TextInput and Select (input, select: border, focus ring), Range (no box),
+   TextInput mono (input.mono: only the input, a Badge mono has its own rule). */
 input,
 select {
   padding: var(--space-4) var(--space-5);
@@ -36,12 +37,12 @@ input[type='range']:focus {
 .field > span small {
   font-weight: 400;
 }
-.mono {
+input.mono {
   font-family: var(--font-mono) !important;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
-.mono::placeholder {
+input.mono::placeholder {
   text-transform: none;
   letter-spacing: 0;
 }
