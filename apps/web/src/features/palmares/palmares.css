@@ -59,7 +59,7 @@
 }
 .pal-who small {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: var(--text-2xs);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

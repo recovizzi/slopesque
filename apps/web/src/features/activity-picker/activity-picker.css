@@ -23,14 +23,13 @@
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: var(--space-4);
 }
-/* a kind: a Choice tile (its own padding, radius, gaps and help size); the current one marked by Choice */
+/* a kind: a Choice tile (its own padding, radius, gap and help size); the current one marked by Choice */
 .act-tile {
   width: 100%;
   height: 100%;
   --choice-pad: var(--space-5) var(--space-4);
   --choice-radius: var(--radius);
-  --choice-gap: 3px;
-  --choice-text-gap: 3px;
+  --choice-gap: var(--space-1);
   --choice-help-text: var(--text-sm);
 }
 .act-art {
@@ -56,7 +55,7 @@
   top: 6px;
   right: 6px;
   --badge-pad: 0 var(--space-3);
-  --badge-text: 10.5px;
+  --badge-text: var(--text-2xs);
 }
 .act-back {
   align-self: flex-start;

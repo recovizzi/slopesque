@@ -35,7 +35,7 @@
   padding: var(--space-4) var(--space-4) var(--space-4) var(--space-7);
 }
 .welcome .code-text {
-  font-size: 18px;
+  font-size: var(--text-xl);
 }
 .code-box.is-old {
   background: var(--surface);
