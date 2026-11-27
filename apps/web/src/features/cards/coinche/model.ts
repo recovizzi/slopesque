@@ -160,6 +160,3 @@ export function nextDeal(next: CardsView['next'], seats: CardsView['seats']) {
   return { at: next.at, ready, waiting: waiting.map(s => s.id) };
 }
 export type NextDeal = NonNullable<ReturnType<typeof nextDeal>>;
-
-/** The seconds left until `at` (the server's time; `skew`: the server's time − mine). */
-export const secondsLeft = (at: number, now: number, skew: number) => Math.max(0, Math.ceil((at - now - skew) / 1000));

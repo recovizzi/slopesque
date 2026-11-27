@@ -22,7 +22,6 @@ import {
   pileTitle,
   playHint,
   seatTeam,
-  secondsLeft,
   suitTitle,
   teamNames,
   trumpOf,
@@ -286,13 +285,5 @@ describe('the next deal', () => {
       waiting: ['a', 'c', 'd'],
     });
     expect(nextDeal({ at: 1, ready: [] }, seats)!.ready).toEqual([]);
-  });
-
-  test("secondsLeft: rounded up, the skew is the server's time minus mine, never negative", () => {
-    expect(secondsLeft(10_000, 4_000, 0)).toBe(6);
-    expect(secondsLeft(10_000, 4_100, 0)).toBe(6); // 5.9 s
-    expect(secondsLeft(10_000, 4_000, 1_000)).toBe(5); // the server is a second ahead of me
-    expect(secondsLeft(10_000, 4_000, -1_000)).toBe(7);
-    expect(secondsLeft(1_000, 5_000, 0)).toBe(0);
   });
 });

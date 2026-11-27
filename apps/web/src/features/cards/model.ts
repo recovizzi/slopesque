@@ -134,15 +134,6 @@ export function fanOf(n: number, w: number, cw: number, ch: number): Fan {
 /** The i-th card's angle in a fan of n (radians, as the CSS custom property --a takes it). */
 export const handAngle = (i: number, n: number, step: number) => ((i - (n - 1) / 2) * step).toFixed(4);
 
-/** The game's clock: mm:ss, h:mm:ss after an hour. */
-export function fmtClock(ms: number) {
-  const s = Math.floor(Math.max(0, ms) / 1000),
-    h = Math.floor(s / 3600),
-    m = Math.floor((s % 3600) / 60),
-    p = (n: number) => String(n).padStart(2, '0');
-  return h ? `${h}:${p(m)}:${p(s % 60)}` : `${p(m)}:${p(s % 60)}`;
-}
-
 /** « 1 joueur », « 2 joueurs »: a count and its word, in the plural from 2. */
 export const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 

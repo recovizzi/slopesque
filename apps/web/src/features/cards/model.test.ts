@@ -1,7 +1,7 @@
 // The card table's pure logic: who plays a seat, the pills' columns, my hand's fan, the clock.
 import { describe, expect, test } from 'vitest';
 import type { CardSeatView, MemberView } from '@slopesque/shared';
-import { fanOf, fmtClock, handAngle, paidWho, plural, preDealTitle, ROBOT_COLOR, seatCols, seatWho } from './model';
+import { fanOf, handAngle, paidWho, plural, preDealTitle, ROBOT_COLOR, seatCols, seatWho } from './model';
 
 const member = (id: string, name: string, hue: number, photo: string | null = null): MemberView => ({
   id,
@@ -72,13 +72,6 @@ describe('the fan', () => {
   test('the angles, centred, as --a takes them', () => {
     expect([0, 1, 2].map(i => handAngle(i, 3, 0.05))).toEqual(['-0.0500', '0.0000', '0.0500']);
   });
-});
-
-test('fmtClock: mm:ss, then h:mm:ss', () => {
-  expect(fmtClock(0)).toBe('00:00');
-  expect(fmtClock(-400)).toBe('00:00');
-  expect(fmtClock(65_900)).toBe('01:05');
-  expect(fmtClock(3_725_000)).toBe('1:02:05');
 });
 
 test('plural', () => {

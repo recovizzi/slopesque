@@ -3,9 +3,11 @@
 // the panel only shows and sends intents; what the board shows to me is round-model.ts.
 import { useEffect, useEffectEvent, useState } from 'react';
 import { hueColor, TOLERANCE } from '@slopesque/engines';
+import { useServerNow } from '../../app/hooks';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Dot, Note, Timer, useNow } from '../../design';
+import { Dot, Note, Timer } from '../../design';
+import { formatDuration } from '../../lib/time';
 import { AmphiBoard } from './AmphiBoard';
 import { DiskActions, type Send } from './DiskActions';
 import { DiskBoard } from './DiskBoard';
@@ -13,8 +15,7 @@ import { amphiMarks, canPick, diskRays, modeOf, roleOf, seatLost, type Painter }
 
 export function DiskStage() {
   const room = useStore(s => s.room)!,
-    me = useStore(s => s.account)!.id,
-    skew = useStore(s => s.clockSkew);
+    me = useStore(s => s.account)!.id;
   const d = room.disk;
   const members = new Map(room.members.map(m => [m.id, m]));
   const host = room.hostId ? members.get(room.hostId) : undefined;
@@ -40,8 +41,8 @@ export function DiskStage() {
   }
 
   // the answer time, from the server's deadline (my clock corrected)
-  const now = useNow(200, d.phase === 'guessing');
-  const left = d.deadline ? Math.max(0, d.deadline - (now + skew)) : 0,
+  const now = useServerNow(200, d.phase === 'guessing');
+  const left = d.deadline ? Math.max(0, d.deadline - now) : 0,
     total = d.rules.roundSeconds * 1000;
 
   const send: Send = async (name, body = {}) => {
@@ -76,7 +77,7 @@ export function DiskStage() {
         </div>
         {d.phase === 'guessing' && (
           <Timer ratio={left / total} urgent={left < 5000}>
-            {Math.ceil(left / 1000)} s
+            {formatDuration(left, 'seconds')}
           </Timer>
         )}
       </div>

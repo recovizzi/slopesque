@@ -4,6 +4,7 @@
 import { ACTIVITY_NAMES } from '@slopesque/shared';
 import { useEffect, useState } from 'react';
 import { Wheel as Rules } from '@slopesque/engines';
+import { useClockSkew } from '../../app/hooks';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { Button, Note } from '../../design';
@@ -15,7 +16,7 @@ import { WheelLegend } from './WheelLegend';
 export function WheelStage() {
   const room = useStore(s => s.room)!,
     me = useStore(s => s.account)!.id,
-    skew = useStore(s => s.clockSkew);
+    skew = useClockSkew();
   const wv = room.wheel,
     hosting = room.hostId === me,
     host = room.members.find(m => m.id === room.hostId);

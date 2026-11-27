@@ -4,10 +4,12 @@
 import { useState, type DragEvent } from 'react';
 import { Poll, hueColor } from '@slopesque/engines';
 import type { MemberView, PollAnswer as Answer, PollView } from '@slopesque/shared';
+import { useServerNow } from '../../app/hooks';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Note, Timer, useNow } from '../../design';
-import { emptyDraft, fmtLeft, publishBody } from './model';
+import { Note, Timer } from '../../design';
+import { formatDuration } from '../../lib/time';
+import { emptyDraft, publishBody } from './model';
 import { PollActions, type Role } from './PollActions';
 import { PollAnswer } from './PollAnswer';
 import { PollCompose } from './PollCompose';
@@ -114,11 +116,10 @@ interface Chosen {
 
 /** The question (« Sondage » while it is written), its kind and host, and the answer time left while it is open. */
 function PollHead({ pv, host }: { pv: PollView; host: MemberView | undefined }) {
-  const skew = useStore(s => s.clockSkew),
-    deadline = pv.phase === 'open' ? pv.deadline : null;
-  const now = useNow(500, !!deadline);
+  const deadline = pv.phase === 'open' ? pv.deadline : null;
+  const now = useServerNow(500, !!deadline);
   const shown = pv.phase !== 'writing' ? pv.poll : null;
-  const left = deadline ? Math.max(0, deadline - (now + skew)) : 0;
+  const left = deadline ? Math.max(0, deadline - now) : 0;
   return (
     <div className="stage-head">
       <div>
@@ -129,7 +130,7 @@ function PollHead({ pv, host }: { pv: PollView; host: MemberView | undefined }) 
       </div>
       {deadline && (
         <Timer ratio={left / (pv.seconds * 1000)} urgent={left < 10_000}>
-          {fmtLeft(left)}
+          {formatDuration(left, 'long')}
         </Timer>
       )}
     </div>
