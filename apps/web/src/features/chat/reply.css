@@ -1,4 +1,8 @@
 /* Replies, quote popup, reply bar, expired messages, back-to-bottom tab, attachment bar. */
+:root {
+  /* the back-to-bottom tab's shadow, cast up and right from the chat's bottom-left corner */
+  --to-bottom-shadow: 2px -2px 8px var(--shade-08);
+}
 /* reply: in the reaction bar; above a reply, the quote (one line, cut), a click goes to it, hovering shows it whole */
 .react-bar .react-reply {
   color: var(--muted);
@@ -10,14 +14,14 @@
 .reply-ref {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-2);
   max-width: calc(100% - 20px);
   margin: var(--space-1) var(--space-3) 0 var(--space-7);
   padding: 0;
   border: 0;
   background: none;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   text-align: left;
   cursor: pointer;
 }
@@ -61,7 +65,7 @@
 }
 .quote-pop {
   position: fixed;
-  z-index: 56;
+  z-index: var(--z-pop);
   max-width: 280px;
   padding: var(--space-2);
   border-radius: var(--radius);
@@ -83,7 +87,7 @@
   height: auto;
   border-radius: var(--radius-md);
   display: block;
-  margin-top: 3px;
+  margin-top: var(--space-1);
 }
 /* the message being answered, above the field (✕: no longer a reply) */
 .reply-bar {
@@ -146,13 +150,13 @@
   position: absolute;
   left: 0;
   bottom: 0;
-  z-index: 6;
+  z-index: var(--z-raised); /* over a reaction bar (z-raised too), after it in the page */
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   height: 32px;
   min-width: 36px;
-  padding: 0 var(--space-5) 0 9px;
+  padding: 0 var(--space-5) 0 var(--space-4);
   border: 1px solid var(--border);
   border-left: 0;
   border-bottom: 0;
@@ -160,7 +164,7 @@
   background: var(--surface);
   color: var(--muted);
   cursor: pointer;
-  box-shadow: 2px -2px 8px var(--shade-08);
+  box-shadow: var(--to-bottom-shadow);
 }
 .to-bottom:hover,
 .to-bottom:focus-visible {
@@ -202,7 +206,7 @@
 }
 .attach-text small {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   line-height: 1.3;
 }
 .msg-caption {

@@ -2,7 +2,7 @@
 /* the :code: suggestions above the chat's field */
 .emoji-suggest {
   position: fixed;
-  z-index: 55;
+  z-index: var(--z-pop);
   margin: 0;
   padding: var(--space-2);
   list-style: none;
@@ -18,8 +18,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-5);
-  padding: 5px var(--space-4);
-  border-radius: 7px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 .emoji-suggest li.on {
@@ -28,7 +28,7 @@
 .sg-emoji {
   width: 22px;
   text-align: center;
-  font-size: 18px;
+  font-size: var(--chat-glyph-size);
   line-height: 1;
 }
 .sg-code {
