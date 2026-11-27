@@ -14,7 +14,7 @@ export default function PlayerNameDemo() {
           <PlayerName name="Léa" />
         </KitItem>
         <KitItem label="me">
-          <PlayerName name="Toi" me />
+          <PlayerName name="Léa" me />
         </KitItem>
         <KitItem label="host">
           <PlayerName name="Tom" host />

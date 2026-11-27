@@ -39,7 +39,7 @@ export default function PlayerRowDemo() {
         ].map(([id, n, hue]) => (
           <PlayerRow key={id} name={`${n}`} hue={+hue} selected={to === id} onClick={() => setTo(`${id}`)} />
         ))}
-        <PlayerRow name="Toi" hue={222} me disabled onClick={none} />
+        <PlayerRow name="Léa" hue={222} me disabled onClick={none} />
       </List>
     </div>
   );
