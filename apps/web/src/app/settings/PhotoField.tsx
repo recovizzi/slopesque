@@ -1,9 +1,9 @@
-// Profil: my photo in this room (or my letter), a small ✕ to remove it, a button to choose one (cut square by the
-// server; the old one deleted).
+// Profil: my photo in this room (or my letter), the Thumb's round ✕ to remove it, a button to choose one (cut square
+// by the server; the old one deleted).
 import { useRef, useState } from 'react';
 import { request, upload } from '../net';
 import { useStore } from '../store';
-import { Avatar, Button, Field, FileInput, Icon, Pressable } from '../../design';
+import { Avatar, Button, Field, FileInput, Thumb } from '../../design';
 
 export function PhotoField() {
   const account = useStore(s => s.account),
@@ -37,19 +37,13 @@ export function PhotoField() {
       }
     >
       <div className="photo-row">
-        <span className="photo-wrap">
+        <Thumb
+          className="photo-wrap"
+          onRemove={me.photo ? () => void request('photo:set', { mediaId: null }) : undefined}
+          removeLabel="Retirer la photo : ta lettre sur ta couleur revient"
+        >
           <Avatar name={me.name} hue={me.hue} photo={me.photo} size="lg" />
-          {me.photo && (
-            <Pressable
-              className="photo-del"
-              onClick={() => void request('photo:set', { mediaId: null })}
-              title="Retirer la photo : ta lettre sur ta couleur revient"
-              aria-label="Retirer la photo"
-            >
-              <Icon name="close" />
-            </Pressable>
-          )}
-        </span>
+        </Thumb>
         <Button variant="ghost" size="sm" icon="camera" disabled={busy} onClick={() => file.current?.click()}>
           {busy ? 'Envoi…' : me.photo ? 'Changer de photo' : 'Ajouter une photo'}
         </Button>

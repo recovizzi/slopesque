@@ -56,24 +56,12 @@ button.key-badge:hover {
   font-weight: 600;
   color: var(--muted);
 }
+/* my rooms: a divided List, its rows set to their look (8 px between the parts, the text's line height); the key in
+   monospace under the name; the current one tinted */
 .room-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
-.room-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-}
-.room-row + .room-row {
-  border-top: 1px solid var(--border);
+  --list-row-gap: var(--space-4);
+  --list-row-line: 1.45;
+  --list-row-aside-gap: var(--space-4);
 }
 .room-row.is-current {
   background: color-mix(in srgb, var(--accent) 8%, transparent);
@@ -85,23 +73,9 @@ button.key-badge:hover {
   flex: none;
   accent-color: var(--accent);
 }
-.room-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.room-main b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.room-main code,
-.modal code,
-.modal-list code {
-  font:
-    var(--text-xs) ui-monospace,
-    monospace;
+.room-row code {
+  display: block;
+  font: var(--text-xs) var(--font-mono);
   color: var(--muted);
 }
 .room-row .btn.sm {

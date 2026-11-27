@@ -23,39 +23,15 @@
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: var(--space-4);
 }
+/* a kind: a Choice tile (its own padding, radius, gaps and help size); the current one marked by Choice */
 .act-tile {
-  position: relative;
   width: 100%;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: var(--space-5) var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-  text-align: center;
-}
-.act-tile:hover:not(:disabled),
-.act-format:hover:not(:disabled) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-.act-tile:disabled,
-.act-format:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.act-tile.is-current {
-  border-color: var(--accent-line);
-}
-.act-tile small,
-.act-format small {
-  color: var(--muted);
-  font-size: var(--text-sm);
+  --choice-pad: var(--space-5) var(--space-4);
+  --choice-radius: var(--radius);
+  --choice-gap: 3px;
+  --choice-text-gap: 3px;
+  --choice-help-text: var(--text-sm);
 }
 .act-art {
   width: 80px;
@@ -74,16 +50,13 @@
   --act-web-dark: #1b4b6e;
   --act-web-light: #2a6f97;
 }
+/* « en cours »: a Badge in the tile's corner, smaller */
 .act-now {
   position: absolute;
   top: 6px;
   right: 6px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--accent-text);
-  font-size: 10.5px;
-  font-weight: 700;
+  --badge-pad: 0 var(--space-3);
+  --badge-text: 10.5px;
 }
 .act-back {
   align-self: flex-start;
@@ -105,21 +78,12 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
 }
+/* a format: a Choice row, its own padding, radius and help size; the accent's tint under the pointer */
 .act-format {
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  padding: var(--space-4) var(--space-6);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-  text-align: left;
+  --choice-pad: var(--space-4) var(--space-6);
+  --choice-radius: var(--radius-lg);
+  --choice-help-text: var(--text-sm);
+  --choice-hover-bg: var(--accent-soft);
 }

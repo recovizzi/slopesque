@@ -105,33 +105,9 @@
   align-items: center;
   gap: var(--space-6);
 }
+/* my photo (an Avatar in a Thumb, its round ✕ in the corner): the Avatar's size */
 .photo-wrap {
-  position: relative;
-  display: inline-flex;
-}
-.photo-del {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 2px solid var(--surface);
-  border-radius: 50%;
-  background: var(--text);
-  color: var(--surface);
-  cursor: pointer;
-}
-.photo-del svg {
-  width: 11px;
-  height: 11px;
-  stroke-width: 3;
-}
-.photo-del:hover {
-  background: var(--danger);
-  color: var(--on-color);
+  --thumb-size: 56px;
 }
 /* Partie, read only (not the host): one setting per line, what it is on the left, the host's choice on the right */
 .ro-head {
@@ -181,15 +157,12 @@
   font-weight: 600;
   font-size: var(--text-md);
 }
+/* the host's choice: a Badge, a little bigger */
 .ro-value {
   grid-area: value;
   justify-self: end;
-  padding: 3px var(--space-5);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--accent);
-  font-weight: 700;
-  font-size: var(--text-md);
+  --badge-pad: 3px var(--space-5);
+  --badge-text: var(--text-md);
   white-space: nowrap;
 }
 .ro-settings li.is-long {
@@ -199,7 +172,7 @@
   justify-self: start;
   white-space: normal;
   overflow-wrap: anywhere;
-  border-radius: var(--radius-lg);
+  --badge-radius: var(--radius-lg);
 }
 .ro-help {
   grid-area: help;
@@ -222,7 +195,7 @@
 .drawer-body > .ro-head {
   flex-shrink: 0;
 }
-/* the Extension tab's bottom: the version in a bubble */
+/* the Extension tab's bottom: the version in a bubble (a Badge) */
 .versions {
   margin-top: auto;
   padding-top: var(--space-5);
@@ -234,11 +207,8 @@
   color: var(--muted);
 }
 .version-bubble {
-  padding: 3px var(--space-5);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--accent);
-  font-weight: 700;
+  --badge-pad: 3px var(--space-5);
+  --badge-text: var(--text-sm);
 }
 .version-new {
   color: var(--accent);

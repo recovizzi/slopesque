@@ -7,7 +7,6 @@
 export const RESTYLE = {
   'app/settings.css': 2,
   'app/shell.css': 3,
-  'features/account/account.css': 2,
   'features/cards/cards.css': 2,
   'features/cards/coinche/coinche.css': 2,
   'features/cards/coinche/pile.css': 2,
@@ -19,9 +18,8 @@ export const RESTYLE = {
   'features/credit/credit.css': 7,
   'features/poll/answer.css': 1,
   'features/poll/poll.css': 2,
-  'features/rooms/rooms.css': 5,
+  'features/rooms/rooms.css': 4,
   'features/vote/vote.css': 5,
-  'features/web/web.css': 1,
   'features/wheel/wheel.css': 2,
 };
 
@@ -37,7 +35,7 @@ export const CROSS_FEATURE = {
 
 /** Gap, padding, margin, radius, text size, z-index or shadow written by hand (no exact token), per stylesheet. */
 export const LAYOUT_VALUES = {
-  'app/settings.css': 6,
+  'app/settings.css': 4,
   'app/shell.css': 1,
   'app/stage.css': 1,
   'design/composites/drawer.css': 2,
@@ -46,8 +44,7 @@ export const LAYOUT_VALUES = {
   'design/primitives/badge.css': 1,
   'design/primitives/button.css': 2,
   'design/primitives/chip.css': 1,
-  'features/account/account.css': 2,
-  'features/activity-picker/activity-picker.css': 2,
+  'features/account/account.css': 1,
   'features/cards/cards.css': 2,
   'features/cards/coinche/coinche.css': 11,
   'features/cards/coinche/pile.css': 8,
@@ -104,7 +101,6 @@ export const NATIVE_DIALOGS = {};
 
 /** `as CSSProperties` outside design/, per file. */
 export const STYLE_CASTS = {
-  'app/settings/Profile.tsx': 2,
   'features/cards/Hand.tsx': 2,
   'features/cards/SeatPill.tsx': 2,
   'features/cards/coinche/CoincheTable.tsx': 1,
@@ -131,10 +127,8 @@ export const DUPLICATE_BLOCKS = {
   'app/shell.css': 1,
   'app/stage.css': 1,
   'design/primitives/avatar.css': 1,
-  'features/account/account.css': 1,
-  'features/activity-picker/activity-picker.css': 1,
   'features/cards/cards.css': 1,
-  'features/cards/holdem/controls.css': 2,
+  'features/cards/holdem/controls.css': 1,
   'features/cards/holdem/seats.css': 1,
   'features/cards/seats.css': 1,
   'features/cards/won.css': 2,
@@ -142,8 +136,6 @@ export const DUPLICATE_BLOCKS = {
   'features/chat/media.css': 1,
   'features/poll/answer.css': 3,
   'features/poll/poll.css': 2,
-  'features/rooms/rooms.css': 1,
-  'features/vote/vote.css': 1,
   'features/wheel/wheel.css': 1,
   'fx/fx.css': 1,
 };
