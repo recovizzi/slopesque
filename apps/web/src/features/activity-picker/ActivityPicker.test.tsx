@@ -15,7 +15,9 @@ test('every kind, its picture, the current one', () => {
   expect(count(s, /<svg class="act-art"/g)).toBe(6);
   expect(s).toContain('class="act-tile is-current"');
   expect(s).toContain('<span class="act-now">en cours</span>');
-  expect(s).toContain('class="modal act-picker" role="dialog" aria-modal="true" aria-label="Changer d&#x27;activité"');
+  expect(s).toContain(
+    'class="modal lg act-picker" role="dialog" aria-modal="true" aria-label="Changer d&#x27;activité"',
+  );
   expect(s).toContain('aria-label="Fermer"');
 });
 
