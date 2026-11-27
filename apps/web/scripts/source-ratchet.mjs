@@ -103,21 +103,12 @@ export const NO_TEST = {
   Drawer: 1,
   DrawerBody: 1,
   EmptyState: 1,
-  Floating: 1,
   HoverTip: 1,
-  Menu: 1,
-  MenuItem: 1,
-  Modal: 1,
-  ModalButtons: 1,
-  Popover: 1,
   RichText: 1,
   Select: 1,
   Who: 1,
   buttonClass: 1,
   colorOf: 1,
-  useDismiss: 1,
-  useEscape: 1,
-  useNow: 1,
 };
 
 /** The browser's confirm() / alert() / prompt(), per file. */
