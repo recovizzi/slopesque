@@ -2,12 +2,12 @@
 // just won, the button and the blinds, or out and its place), and under it, on the felt, its cards (backs, or turned
 // over at the showdown) and its bet in chips, with its last move or its hand named. A seat's place keeps its
 // `data-seat` and `data-bet`: the flights read where they are.
-import { memo, type CSSProperties, type ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import { Holdem as H } from '@slopesque/engines';
-import { cls } from '../../../design';
+import { Badge, cls, cssVars } from '../../../design';
 import { sameProps, type Late, type Seated, type WhoOf } from '../model';
 import { CardBack } from '../PlayingCard';
-import { KickButton, SeatPill, Seats } from '../SeatPill';
+import { KickButton, SeatPill, Seats, TableBadge } from '../SeatPill';
 import { Chips, Crown, HoldemCard, PileIcon } from './Chips';
 import { fmt, grouped, placeName, seatLook, sum, type HoleLook, type SeatLook } from './model';
 
@@ -78,7 +78,7 @@ const HoldemSeat = memo(function HoldemSeat(props: HoldemSeatProps) {
           ) : (
             <>
               <Stack amount={bank} />
-              {won > 0 && <span className="hd-won">{`+${fmt(won)}`}</span>}
+              {won > 0 && <Won amount={won} />}
             </>
           )
         }
@@ -109,25 +109,29 @@ const Stack = ({ amount }: { amount: number }) => (
   </span>
 );
 
+/** What a seat just won. */
+export const Won = ({ amount }: { amount: number }) => (
+  <Badge tone="custom" className="hd-won">{`+${fmt(amount)}`}</Badge>
+);
+
+/** The button (the dealer of this hand, `D`) or a blind (`PB`, `GB`), as the rules show it too. */
+export const PositionMark = ({ mark, title }: { mark: string; title?: string }) => (
+  <Badge tone="custom" className={cls('hd-pos', mark === 'D' && 'dealer')} title={title}>
+    {mark}
+  </Badge>
+);
+
 /** The button (the dealer of this hand) and the blinds. */
 export const Position = ({ dealer, blind }: { dealer: boolean; blind: string | null }) => (
   <>
-    {dealer && (
-      <b className="hd-pos dealer" title="Le bouton : le donneur de cette main">
-        D
-      </b>
-    )}
-    {blind && (
-      <b className="hd-pos" title={blind === 'PB' ? 'Petite blinde' : 'Grosse blinde'}>
-        {blind}
-      </b>
-    )}
+    {dealer && <PositionMark mark="D" title="Le bouton : le donneur de cette main" />}
+    {blind && <PositionMark mark={blind} title={blind === 'PB' ? 'Petite blinde' : 'Grosse blinde'} />}
   </>
 );
 
-/** A seat's last move, on the felt by its bet. */
+/** A seat's last move, on the felt by its bet (a fold in italics). */
 export const Act = ({ kind, label }: { kind: H.Act; label: string }) => (
-  <span className={`hd-act act-${kind}`}>{label}</span>
+  <TableBadge className={`hd-act act-${kind}`}>{kind === 'fold' ? <i>{label}</i> : label}</TableBadge>
 );
 
 /** A seat's two cards: mine big (`pcard`), the others' small; the backs until they are turned over. */
@@ -136,7 +140,7 @@ export function HoleCards({ seat, holes, big }: { seat: string; holes: HoleLook[
     <span
       key={h.key}
       className={cls('hd-card', big ? 'pcard' : 'mini', h.turned && 'is-turned', h.look)}
-      style={{ '--i': i } as CSSProperties}
+      style={cssVars({ i })}
       data-hole={`${seat}:${i}`}
       data-card={h.card?.id ?? ''}
     >

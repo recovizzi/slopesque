@@ -20,9 +20,9 @@ const BotMark = ({ corner }: { corner?: boolean }) => (
 
 /** A seat's name, the robot's icon after it if a robot plays it (the results' lines: a space between them, unseen in a
  *  flex row). */
-export const SeatLabel = ({ p, className = 'seat-name' }: { p: Pick<Seated, 'name' | 'bot'>; className?: string }) => (
+export const SeatLabel = ({ p }: { p: Pick<Seated, 'name' | 'bot'> }) => (
   <>
-    <span className={className}>{p.name}</span>
+    <span className="seat-name">{p.name}</span>
     {p.bot && (
       <>
         {' '}
@@ -104,21 +104,4 @@ export function KickButton({ late, onKick }: { late: Pick<Late, 'secs' | 'vote'>
  *  its colour (`president`, `vice`, `vtdc`, `tdc`, `handful`, `chelem`, `tricks`, `trumps`; none: the table's grey). */
 export const TableBadge = ({ kind, className, ...rest }: Omit<BadgeProps, 'tone'> & { kind?: string }) => (
   <Badge tone="custom" className={cls('cg-badge', kind && `cg-badge-${kind}`, className)} {...rest} />
-);
-
-/** The Hold'em's and the Coinche's pill (`role`: its colour, `role-president`…), until they use `TableBadge` (9.16). */
-export const RoleBadge = ({
-  role,
-  className,
-  title,
-  children,
-}: {
-  role?: string;
-  className?: string;
-  title?: string;
-  children: ReactNode;
-}) => (
-  <span className={cls('role-badge', role && `role-${role}`, className)} title={title}>
-    {children}
-  </span>
 );

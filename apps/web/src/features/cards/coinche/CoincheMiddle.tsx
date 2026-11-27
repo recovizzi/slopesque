@@ -3,10 +3,9 @@
 // in the foreground (once its last trick is gathered) — made or fallen, each team's points, the score sheet, then the
 // next deal (« Continuer », who is ready, the time left) or the game's winner.
 import { Coinche as CO } from '@slopesque/engines';
-import { useServerNow } from '../../../app/hooks';
-import { Button, cls, Note } from '../../../design';
-import { formatDuration } from '../../../lib/time';
-import { RoleBadge } from '../SeatPill';
+import { useClockSkew } from '../../../app/hooks';
+import { Badge, Button, cls, Countdown, HostNext, Note, ResultsPanel, ScoreRow } from '../../../design';
+import { TableBadge } from '../SeatPill';
 import { CoincheCard, Contract } from './CoincheCard';
 import { closedTrick, countLine, madeWords, trumpOf, winWords, type NextDeal } from './model';
 
@@ -59,11 +58,7 @@ export function CoincheMiddle({ g, name, showLast, count }: { g: G; name: Name; 
     return <Trick g={g} plays={closed ? g.lastTrick : g.trick} name={name} closed={closed} />;
   }
   if (g.result) return count ? null : <Trick g={g} plays={g.lastTrick} name={name} closed />;
-  return (
-    <div className="cg-results">
-      <h3>{g.note}</h3>
-    </div>
-  );
+  return <ResultsPanel className="cg-results" title={g.note} />;
 }
 
 interface CoincheCountProps {
@@ -86,38 +81,46 @@ export function CoincheCount({ g, me, host, name, teamName: tn, next, onNext, on
     d = (1 - a) as 0 | 1;
   return (
     <div className="co-overlay" role="dialog" aria-label="Fin de la donne">
-      <div className="co-overlay-card cg-results co-results">
-        <h3>
-          {`${madeWords(tn(a), r.made)} `}
-          <Contract k={r.contract} />
-        </h3>
-        <Note>{countLine(r)}</Note>
-        <ol>
-          {([a, d] as (0 | 1)[]).map(t => (
-            <li key={t}>
-              <b>{tn(t)}</b>
-              <RoleBadge>{t === a ? 'Preneurs' : 'Défense'}</RoleBadge>
-              <span>{`${r.points[t]} pts`}</span>
-              <span className="pts">{`+${r.score[t]}`}</span>
-            </li>
-          ))}
-        </ol>
-        <Sheet g={g} teamName={tn} />
-        {g.over ? (
+      <ResultsPanel
+        className="co-overlay-card co-results"
+        title={
           <>
-            <h3 className="co-winner">{winWords(g, tn(g.winner!))}</h3>
-            {host ? (
-              <Button size="big" data-action="cards-deal" onClick={onDeal}>
-                Nouvelle partie
-              </Button>
+            {`${madeWords(tn(a), r.made)} `}
+            <Contract k={r.contract} />
+          </>
+        }
+        note={countLine(r)}
+        footer={
+          <>
+            <Sheet g={g} teamName={tn} />
+            {g.over ? (
+              <>
+                <h3 className="co-winner">{winWords(g, tn(g.winner!))}</h3>
+                <HostNext
+                  host={host}
+                  onNext={onDeal}
+                  label="Nouvelle partie"
+                  waiting="L'hôte lance la partie suivante."
+                  size="big"
+                  action="cards-deal"
+                />
+              </>
             ) : (
-              <Note>L'hôte lance la partie suivante.</Note>
+              next && <Next next={next} me={me} name={name} onNext={onNext} />
             )}
           </>
-        ) : (
-          next && <Next next={next} me={me} name={name} onNext={onNext} />
-        )}
-      </div>
+        }
+      >
+        {([a, d] as (0 | 1)[]).map(t => (
+          <ScoreRow
+            key={t}
+            who={tn(t)}
+            badge={<TableBadge>{t === a ? 'Preneurs' : 'Défense'}</TableBadge>}
+            extra={`${r.points[t]} pts`}
+            points={r.score[t]}
+          />
+        ))}
+      </ResultsPanel>
     </div>
   );
 }
@@ -157,10 +160,11 @@ function Sheet({ g, teamName: tn }: { g: G; teamName: (t: 0 | 1) => string }) {
   );
 }
 
-/** The next deal: « Continuer » (or ready), who is ready, the seconds left. */
+/** The next deal: « Continuer » (or ready), who is ready, the seconds left (the server's time). */
 function Next({ next, me, name, onNext }: { next: NextDeal; me: string; name: Name; onNext: () => void }) {
   const ready = new Set(next.ready),
-    mine = !!me && next.waiting.includes(me);
+    mine = !!me && next.waiting.includes(me),
+    skew = useClockSkew();
   return (
     <div className="co-next">
       {mine &&
@@ -175,25 +179,23 @@ function Next({ next, me, name, onNext }: { next: NextDeal; me: string; name: Na
         ))}
       <ul className="co-ready">
         {next.waiting.map(s => (
-          <li key={s} className={ready.has(s) ? 'is-ready' : undefined}>
-            {`${name(s)}${ready.has(s) ? ' ✓' : ''}`}
+          <li key={s}>
+            <Badge tone="custom" className={cls('co-ready-who', ready.has(s) && 'is-ready')}>
+              {`${name(s)}${ready.has(s) ? ' ✓' : ''}`}
+            </Badge>
           </li>
         ))}
       </ul>
-      <Note>
+      <Note align="center">
         {next.waiting.length
           ? 'La donne suivante part quand tous ont cliqué « Continuer », ou'
           : 'La donne suivante part'}
         {' dans '}
-        <Countdown at={next.at} />
+        <b>
+          <Countdown deadline={next.at} skew={skew} format="seconds" unit={false} data-countdown={next.at} />
+        </b>
         {' s.'}
       </Note>
     </div>
   );
-}
-
-/** The seconds left until the next deal (the server's time). */
-function Countdown({ at }: { at: number }) {
-  const now = useServerNow(1000);
-  return <b data-countdown={at}>{formatDuration(at - now, 'seconds', { unit: false })}</b>;
 }

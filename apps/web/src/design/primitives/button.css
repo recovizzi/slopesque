@@ -1,10 +1,13 @@
-/* Button (.btn: primary, ghost, danger, danger-fill; xs, sm, big; pressed at xs) and IconButton (.icon-btn).
+/* Button (.btn: primary, ghost, danger, danger-fill; xs, sm, big; pressed at xs) and IconButton (.icon-btn). The xs
+   size is still a 24 × 24 px target (--btn-xs-min).
    Custom properties, set on a feature's own class on the button: --btn-bg (background), --btn-ink (text). No outer
    margin at any size. */
 :root {
   /* the xs size's own geometry: odd values without a token */
   --btn-xs-padding: 3px 7px;
   --btn-xs-text: 11.5px;
+  /* the smallest clickable target (openspec ui-library, « Accessibilité des composants »: 24 × 24 px) */
+  --btn-xs-min: 24px;
 }
 /* a feature's colours stay on the button they are set on (a ghost button inside it keeps its own) */
 @property --btn-bg {
@@ -51,6 +54,8 @@
   font-size: var(--text-lg);
 }
 .btn.xs {
+  min-width: var(--btn-xs-min);
+  min-height: var(--btn-xs-min);
   padding: var(--btn-xs-padding);
   font-size: var(--btn-xs-text);
 }

@@ -6,8 +6,8 @@ import { Coinche as CO } from '@slopesque/engines';
 import { cls } from '../../../design';
 import { sameProps, type Late, type Seated, type WhoOf } from '../model';
 import { CardBack } from '../PlayingCard';
-import { KickButton, RoleBadge, SeatPill, Seats } from '../SeatPill';
-import { Word } from './CoincheCard';
+import { KickButton, SeatPill, Seats, TableBadge } from '../SeatPill';
+import { TeamBadge, Word } from './CoincheCard';
 import { around, lastBy, lastWord, myTeam, pileTitle, seatTeam } from './model';
 
 interface CoincheSeatsProps {
@@ -78,13 +78,12 @@ const CoincheSeat = memo(function CoincheSeat(props: CoincheSeatProps) {
   const late = lateSecs !== null;
   const role = (
     <>
-      {said ? <Word w={said} /> : taker && <RoleBadge role="president">Preneur</RoleBadge>}
-      {belote > 0 && <RoleBadge className="co-belote">{belote > 1 ? 'Rebelote' : 'Belote'}</RoleBadge>}
+      {said ? <Word w={said} /> : taker && <TableBadge kind="president">Preneur</TableBadge>}
+      {belote > 0 && <TableBadge className="co-belote">{belote > 1 ? 'Rebelote' : 'Belote'}</TableBadge>}
     </>
   );
   // the team: the pill's underline (the partner also named)
-  const sub =
-    said || taker || belote > 0 ? role : (partner || watching) && <span className={`co-team ${side}`}>{word}</span>;
+  const sub = said || taker || belote > 0 ? role : (partner || watching) && <TeamBadge side={side}>{word}</TeamBadge>;
   return (
     <SeatPill
       p={{ name, color, hue, bot, photo }}

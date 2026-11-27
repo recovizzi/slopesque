@@ -1,9 +1,9 @@
 // The Hold'em's chips and cards: a chip seen from above (its colour, the marks on its edge, its value), a pile of one
 // value (the chips on top of each other, the count beyond), an amount in piles side by side (a bet, the pot), the
 // icon of a bank, the crown of the biggest bank, a card. Their look: holdem.css.
-import { memo, type CSSProperties } from 'react';
+import { memo } from 'react';
 import { Holdem as H } from '@slopesque/engines';
-import { cls } from '../../../design';
+import { cls, cssVars } from '../../../design';
 import { PlayingCard } from '../PlayingCard';
 import { chipLabel, chipLook, pileOf } from './model';
 
@@ -25,9 +25,9 @@ export const ChipSvg = memo(function ChipSvg({ v }: { v: number }) {
 export function ChipPile({ v, n, max = 8 }: { v: number; n: number; max?: number }) {
   const { shown, more, title } = pileOf(v, n, max);
   return (
-    <span className="hd-pile" style={{ '--n': shown } as CSSProperties} title={title}>
+    <span className="hd-pile" style={cssVars({ n: shown })} title={title}>
       {Array.from({ length: shown }, (_, k) => (
-        <i key={k} style={{ '--k': k } as CSSProperties}>
+        <i key={k} style={cssVars({ k })}>
           <ChipSvg v={v} />
         </i>
       ))}

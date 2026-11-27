@@ -3,7 +3,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { afterEach, describe, expect, test } from 'vitest';
-import { Avatar, Badge, Counter, Crown, IconButton, Stack, Tabs } from '..';
+import { Avatar, Badge, Counter, Crown, cssVars, IconButton, Stack, Tabs } from '..';
 
 afterEach(cleanup);
 
@@ -55,6 +55,18 @@ describe('Badge, Avatar, Crown, Stack markup', () => {
         </Badge>,
       ),
     ).toBe('<span class="tag ok xs round mono">1</span>');
+  });
+  test("Badge takes a feature's colours, geometry and outline through its custom properties", () => {
+    const style = cssVars({ 'badge-bg': 'gold', 'badge-pad': '0 6px', 'badge-weight': 800, 'badge-ring': 'none' });
+    expect(
+      html(
+        <Badge tone="custom" style={style}>
+          Relance
+        </Badge>,
+      ),
+    ).toBe(
+      '<span class="tag custom" style="--badge-bg:gold;--badge-pad:0 6px;--badge-weight:800;--badge-ring:none">Relance</span>',
+    );
   });
   test('Avatar: md has no size class, className passes, robot has its icon', () => {
     expect(html(<Avatar name="Tom" hue={1} size="md" className="x" />)).toContain('class="avatar x"');

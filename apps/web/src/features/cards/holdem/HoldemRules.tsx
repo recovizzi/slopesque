@@ -1,10 +1,11 @@
 // The rules of the Texas Hold'em, with the chips and the hands drawn.
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Holdem as H } from '@slopesque/engines';
-import { Modal, Note } from '../../../design';
+import { Note, RulesModal, RulesSection, Stack } from '../../../design';
 import { RuleCards } from '../PlayingCard';
-import { RoleBadge } from '../SeatPill';
+import { TableBadge } from '../SeatPill';
 import { ChipSvg, HoldemCard } from './Chips';
+import { PositionMark } from './HoldemSeats';
 import { CHIP_LOOK, fmt } from './model';
 
 /** A row of cards, by their ids (« S14 H13 »). */
@@ -18,7 +19,7 @@ const Row = ({ ids }: { ids: string }) => (
 /** A line of the rules' lists: the move, what it does. */
 const Line = ({ what, why }: { what: string; why: string }) => (
   <li>
-    <RoleBadge>{what}</RoleBadge>
+    <TableBadge>{what}</TableBadge>
     <span>{why}</span>
     <b></b>
   </li>
@@ -38,9 +39,8 @@ const HANDS: [string, string, string][] = [
 
 export function HoldemRules({ onClose }: { onClose: () => void }) {
   return (
-    <Modal title={`${CARD_GAME_NAMES.holdem} — les règles`} className="rules" size="lg" closeButton onClose={onClose}>
-      <section>
-        <h3>But</h3>
+    <RulesModal title={`${CARD_GAME_NAMES.holdem} — les règles`} onClose={onClose}>
+      <RulesSection title="But">
         <p>
           Une partie se joue en <b>tournoi</b> avec des <b>jetons fictifs</b> : tout le monde commence avec la même
           banque ; qui n'a plus de jetons est <b>éliminé</b> ; le dernier à en avoir gagne. Chaque main, on remporte le{' '}
@@ -51,9 +51,8 @@ export function HoldemRules({ onClose }: { onClose: () => void }) {
           Points au classement selon la place : 10 × (nombre de places − sa place). À 6 : le 1er +50, le 2e +40… le
           dernier 0. Les robots ne marquent pas.
         </Note>
-      </section>
-      <section>
-        <h3>Les jetons</h3>
+      </RulesSection>
+      <RulesSection title="Les jetons">
         <p className="hd-rule-chips">
           {H.CHIP_VALUES.map(v => (
             <span key={v}>
@@ -72,9 +71,8 @@ export function HoldemRules({ onClose }: { onClose: () => void }) {
           Les mises de chacun restent devant lui pendant le tour, puis glissent au pot ; à la fin de la main, le pot
           part au gagnant.
         </Note>
-      </section>
-      <section>
-        <h3>Une main</h3>
+      </RulesSection>
+      <RulesSection title="Une main">
         <p>
           Chacun reçoit <b>2 cartes cachées</b>. Puis viennent, entre quatre tours de mises, les <b>cartes communes</b>{' '}
           au milieu, pour tous :
@@ -93,22 +91,20 @@ export function HoldemRules({ onClose }: { onClose: () => void }) {
           À l'abattage, chacun fait sa <b>meilleure combinaison de 5 cartes</b> parmi ses 2 et les 5 communes (même sans
           utiliser les siennes). Ici : double paire, As et Rois.
         </p>
-      </section>
-      <section>
-        <h3>Le bouton et les blindes</h3>
+      </RulesSection>
+      <RulesSection title="Le bouton et les blindes">
         <p>
-          Le <b className="hd-pos dealer">D</b> (le bouton, le donneur) avance d'une place à chaque main. À sa gauche,
-          la <b className="hd-pos">PB</b> (petite blinde) et la <b className="hd-pos">GB</b> (grosse blinde) misent
-          d'office avant de voir leurs cartes : il y a toujours quelque chose à gagner.
+          Le <PositionMark mark="D" /> (le bouton, le donneur) avance d'une place à chaque main. À sa gauche, la{' '}
+          <PositionMark mark="PB" /> (petite blinde) et la <PositionMark mark="GB" /> (grosse blinde) misent d'office
+          avant de voir leurs cartes : il y a toujours quelque chose à gagner.
         </p>
         <p>
           Avant le flop, le joueur à gauche de la grosse blinde parle le premier, la grosse blinde la dernière. Après,
           le premier joueur à gauche du bouton. <b>À deux</b>, le bouton est la petite blinde : il parle le premier
           avant le flop, le dernier ensuite.
         </p>
-      </section>
-      <section>
-        <h3>Parler</h3>
+      </RulesSection>
+      <RulesSection title="Parler">
         <ol className="rule-roles">
           <Line what="Se coucher" why="abandonner la main (et ce qu'on a déjà misé)" />
           <Line what="Parler" why="ne rien miser, quand personne n'a misé ce tour-ci" />
@@ -125,13 +121,11 @@ export function HoldemRules({ onClose }: { onClose: () => void }) {
           Un tapis plus petit qu'une relance complète ne rouvre pas les enchères : ceux qui avaient déjà parlé suivent
           ou se couchent.
         </Note>
-      </section>
-      <section>
-        <h3>Les combinaisons, de la plus forte à la plus faible</h3>
-        <ol className="hd-ranks">
-          {HANDS.map(([n, ids, help], i) => (
+      </RulesSection>
+      <RulesSection title="Les combinaisons, de la plus forte à la plus faible">
+        <Stack as="ol" gap={3} className="hd-ranks">
+          {HANDS.map(([n, ids, help]) => (
             <li key={n}>
-              <span className="rank-n">{i + 1}</span>
               <span className="hd-rank-name">
                 <b>{n}</b>
                 <small>{help}</small>
@@ -139,7 +133,7 @@ export function HoldemRules({ onClose }: { onClose: () => void }) {
               <Row ids={ids} />
             </li>
           ))}
-        </ol>
+        </Stack>
         <p>
           À combinaison égale, la plus haute gagne (paire d'As contre paire de Rois), puis les cartes restantes, les{' '}
           <b>kickers</b> :
@@ -154,9 +148,8 @@ export function HoldemRules({ onClose }: { onClose: () => void }) {
           Les couleurs ne départagent jamais : à égalité parfaite, le pot est partagé (le jeton de 5 en trop au premier
           gagnant à gauche du bouton).
         </Note>
-      </section>
-      <section>
-        <h3>Tapis et pots annexes</h3>
+      </RulesSection>
+      <RulesSection title="Tapis et pots annexes">
         <p>
           Un joueur à tapis ne peut gagner que ce qu'il a pu suivre de chaque adversaire. Le reste forme un{' '}
           <b>pot annexe</b>, joué entre les autres.
@@ -169,9 +162,8 @@ export function HoldemRules({ onClose }: { onClose: () => void }) {
         <p>
           Quand plus personne ne peut miser, les mains sont retournées et les cartes communes sortent jusqu'au bout.
         </p>
-      </section>
-      <section>
-        <h3>Les blindes montent</h3>
+      </RulesSection>
+      <RulesSection title="Les blindes montent">
         <p>
           Selon le réglage de l'hôte, toutes les 5, 10 ou 20 mains : 10 / 20, 20 / 40, 30 / 60, 40 / 80, 60 / 120, 80 /
           160, 100 / 200, 150 / 300… La partie accélère, les banques courtes doivent oser.
@@ -180,7 +172,7 @@ export function HoldemRules({ onClose }: { onClose: () => void }) {
           Une mise que personne n'a suivie revient à son joueur. Un joueur seul en jeu (les autres couchés) gagne sans
           abattage ; ses cartes sont quand même montrées à la fin, pour comprendre la main.
         </Note>
-      </section>
-    </Modal>
+      </RulesSection>
+    </RulesModal>
   );
 }

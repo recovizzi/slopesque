@@ -47,10 +47,14 @@
 .seg-group.wrap .seg + .seg {
   border-left: 0;
 }
-/* xs: Button's xs size (button.css) */
-.seg-group.xs .seg {
-  padding: var(--btn-xs-padding);
+/* xs: Button's xs size (button.css): its text on the group (the options inherit it), each option a 24 × 24 px target */
+.seg-group.xs {
   font-size: var(--btn-xs-text);
+}
+.seg-group.xs .seg {
+  min-width: var(--btn-xs-min);
+  min-height: var(--btn-xs-min);
+  padding: var(--btn-xs-padding);
 }
 .seg-group.lg .seg {
   padding: var(--seg-lg-padding);

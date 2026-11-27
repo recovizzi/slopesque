@@ -85,43 +85,39 @@
 .co-score.them b {
   color: var(--co-them-light);
 }
+/* a team's badge (Badge): its colours and geometry */
 .co-team {
-  padding: 0 5px;
-  border-radius: var(--radius-pill);
-  font-size: 9.5px;
-  font-weight: 800;
-  white-space: nowrap;
-  background: var(--cg-neutral);
-  color: var(--cg-neutral-ink);
+  --badge-pad: 0 5px;
+  --badge-text: 9.5px;
+  --badge-weight: 800;
+  --badge-bg: var(--cg-neutral);
+  --badge-fg: var(--cg-neutral-ink);
 }
 .co-team.us {
-  background: var(--co-us-bg);
-  color: var(--co-us-ink);
+  --badge-bg: var(--co-us-bg);
+  --badge-fg: var(--co-us-ink);
 }
-.co-team.them {
-  background: var(--co-them-bg);
-  color: var(--co-them-ink);
-}
+.co-team.them,
 .co-team.t1 {
-  background: var(--co-them-bg);
-  color: var(--co-them-ink);
+  --badge-bg: var(--co-them-bg);
+  --badge-fg: var(--co-them-ink);
 }
+/* the bidding's words (TableBadge): a bid on paper, a pass in grey italics, a coinche in red; the belote in gold */
 .co-say {
-  background: var(--cg-paper);
-  box-shadow: 0 0 0 1px var(--co-say-edge);
+  --badge-bg: var(--cg-paper);
+  --badge-ring: 0 0 0 1px var(--co-say-edge);
 }
 .co-say.pass {
-  color: var(--co-pass);
-  font-style: italic;
+  --badge-fg: var(--co-pass);
 }
 .co-say.coinche {
-  background: var(--cg-red);
-  color: var(--on-color);
-  box-shadow: none;
+  --badge-bg: var(--cg-red);
+  --badge-fg: var(--on-color);
+  --badge-ring: none;
 }
 .co-belote {
-  background: var(--cg-gold);
-  color: var(--cg-gold-ink);
+  --badge-bg: var(--cg-gold);
+  --badge-fg: var(--cg-gold-ink);
 }
 .co-bidding {
   display: flex;
@@ -145,18 +141,9 @@
   font-size: var(--text-sm);
   opacity: 0.85;
 }
-.co-results {
-  max-width: min(94%, 400px);
-  gap: var(--space-3);
-}
-.co-results li {
-  gap: var(--space-4);
-}
-.co-results li span:not(.role-badge):not(.pts) {
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
 .co-winner {
+  margin: 0;
+  font-size: var(--text-base);
   color: var(--accent);
 }
 .co-sheet {
@@ -183,7 +170,7 @@
 .co-values {
   gap: 3px;
 }
-.co-values .btn.xs {
+.co-values .co-value {
   min-width: 2.6em;
 }
 .co-suits {
@@ -195,8 +182,7 @@
   font-size: var(--text-xl);
   line-height: 1;
 }
-.co-suit-btn[aria-pressed='true'],
-.co-values .btn[aria-pressed='true'] {
+.co-suit-btn[aria-pressed='true'] {
   background: var(--accent);
   border-color: var(--accent);
 }
