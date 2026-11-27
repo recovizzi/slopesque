@@ -117,15 +117,13 @@ describe('the bidding and the trump', () => {
 });
 
 describe('the line under the middle', () => {
-  test('bidding, with and without a coinche', () => {
+  test('bidding, with and without a coinche: one short line (the chips say the values)', () => {
     const g = CO.newGame(['a', 'b', 'c', 'd']);
-    expect(pileText(g, name, false)).toBe(
-      "Enchères : de 80 à 160, ou le capot, avec une couleur d'atout — plus haut que le précédent, ou passe",
-    );
+    expect(pileText(g, name, false)).toBe('Enchères : annonce plus haut, ou passe');
     CO.bid(g, 'a', { kind: 'bid', value: 100, suit: 'H' });
     CO.bid(g, 'b', { kind: 'coinche' });
     expect(g.coincheBy).toBe('b');
-    expect(pileText(g, name, false)).toBe('Coinché : les preneurs peuvent surcoincher (×4), ou passer');
+    expect(pileText(g, name, false)).toBe('Coinché : surcoinche (×4) ou passe');
   });
 
   test('play: who leads, what is asked, who took the trick', () => {

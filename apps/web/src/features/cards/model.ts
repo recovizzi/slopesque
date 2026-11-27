@@ -8,6 +8,10 @@ export type Suit = 'S' | 'H' | 'D' | 'C';
 export const SUIT_EMOJI: Record<Suit, string> = { S: '♠️', H: '♥️', D: '♦️', C: '♣️' };
 export const SUIT_NAME: Record<Suit, string> = { S: 'pique', H: 'cœur', D: 'carreau', C: 'trèfle' };
 export const isRed = (s: Suit) => s === 'H' || s === 'D';
+/** A trump as a card-shaped toggle shows it (TrumpToggle): a suit, « sans atout », « tout atout ». */
+export type TrumpKind = Suit | 'SA' | 'TA';
+/** A chip's colour: the `.chip-<tone>` classes of chips.css. */
+export type ChipTone = 'blanc' | 'rouge' | 'noir' | 'violet' | 'jaune' | 'bleu';
 
 /** A seat no player is behind (a robot from the start): the table's grey (cards.css). */
 export const ROBOT_COLOR = 'var(--cg-robot)';

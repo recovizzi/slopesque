@@ -4,6 +4,7 @@
 // Coinche.
 import { Coinche as CO } from '@slopesque/engines';
 import type { CardsView } from '@slopesque/shared';
+import type { ChipTone } from '../model';
 
 type G = CO.Coinche;
 type Trump = CO.Trump;
@@ -63,9 +64,7 @@ export const closedTrick = (g: G, showLast: boolean) => !g.trick.length && g.las
 /** The line under the middle of the table: the bidding, then who leads, what is asked, who took the trick. */
 export function pileText(g: G, name: (seat: string) => string, showLast: boolean) {
   if (g.phase === 'bid')
-    return g.coincheBy
-      ? 'Coinché : les preneurs peuvent surcoincher (×4), ou passer'
-      : "Enchères : de 80 à 160, ou le capot, avec une couleur d'atout — plus haut que le précédent, ou passe";
+    return g.coincheBy ? 'Coinché : surcoinche (×4) ou passe' : 'Enchères : annonce plus haut, ou passe';
   if (g.phase !== 'play') return '';
   if (closedTrick(g, showLast)) return `${name(g.lastWinner!)} remporte le pli`;
   if (!g.trick.length) return `${name(g.turn!)} entame`;
@@ -109,6 +108,16 @@ export interface BidChoice {
 /** The bid can be said: a value still open and a suit chosen. */
 export const bidReady = (b: BidChoice, values: number[]) =>
   b.value !== null && b.suit !== null && values.includes(b.value);
+/** A trump's name on its button, for a screen reader: « Atout cœur », « Sans atout », « Tout atout ». */
+export const trumpLabel = (x: Trump) =>
+  isSuit(x) ? `Atout ${TRUMP_NAME[x]}` : x === 'SA' ? 'Sans atout' : 'Tout atout';
+/** A bid value's name on its chip, for a screen reader: « 100 points », « Capot ». */
+export const valueLabel = (v: number) => (v === CAPOT ? 'Capot' : `${v} points`);
+const TONES: ChipTone[] = ['blanc', 'rouge', 'bleu', 'noir', 'violet'];
+/** A bid value's chip: a colour for two values, darker as they rise (80 and 90 white, 100 and 110 red, 120 and 130
+ *  blue, 140 and 150 black, 160 purple); the capot, a stack of gold. */
+export const valueTone = (v: number): ChipTone =>
+  v === CAPOT ? 'jaune' : TONES[Math.max(0, Math.min(TONES.length - 1, Math.floor((v - 80) / 20)))]!;
 /** A trump's button: its title. */
 export const suitTitle = (x: Trump) =>
   isSuit(x)

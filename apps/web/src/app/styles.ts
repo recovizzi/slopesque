@@ -54,6 +54,8 @@ import '../features/cards/cards.css';
 import '../features/cards/seats.css';
 import '../features/cards/hand.css';
 import '../features/cards/faces.css';
+import '../features/cards/chips.css';
+import '../features/cards/table-toggles.css';
 import '../features/cards/won.css';
 import '../features/cards/tarot/tarot.css';
 import '../features/palmares/palmares.css';

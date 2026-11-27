@@ -2,7 +2,7 @@
 // of a raise, what my clicked chips make), what I hold, the banks and the crown, the lines of the table (its header,
 // under the middle, the pot, my hint), the hand's end, the watcher's way in. The rules of the game: engines' Holdem.
 import { Holdem as H } from '@slopesque/engines';
-import { joinLabel, type JoinSeats } from '../model';
+import { joinLabel, type ChipTone, type JoinSeats } from '../model';
 
 type G = H.Holdem;
 type C = H.HCard;
@@ -33,8 +33,8 @@ export const sum = (vs: number[]) => vs.reduce((x, y) => x + y, 0);
 
 // ------------------------------------------------------------------ chips
 /** The chips: 5 white, 25 red, 100 black, 500 purple, 1 000 yellow, 5 000 blue. Their colours are the `.chip-<name>`
- *  classes of holdem.css (`name` is also the class suffix). */
-export const CHIP_LOOK: Record<number, { name: string }> = {
+ *  classes of the table's chips.css (`name` is also the class suffix). */
+export const CHIP_LOOK: Record<number, { name: ChipTone }> = {
   5: { name: 'blanc' },
   25: { name: 'rouge' },
   100: { name: 'noir' },

@@ -1,0 +1,142 @@
+/* The card table's toggles (TableToggles.tsx): a chip, a stack of chips with a word, a card. Chosen, a toggle rises,
+   is ringed with the accent and marked with a ✓ (more than a colour); focused from the keyboard, a ring of the text's
+   colour around it; disabled, greyed. Smaller on a narrow table (all of them still 24 × 24 px or more). */
+:root {
+  --toggle-chip: 28px; /* a chip's diameter, the stack's height */
+  --toggle-stack: 42px; /* the stack's width */
+  --toggle-trump: 24px; /* a card's width (its height: a card's ratio): the smallest target */
+  --toggle-lift: -4px;
+  --toggle-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+  --toggle-drop: drop-shadow(0 1px 1px var(--shade-35));
+  --toggle-drop-up: drop-shadow(0 4px 3px var(--shade-30));
+  --toggle-mark: 13px;
+  --toggle-mark-at: -6px;
+  --toggle-mark-edge: 0 0 0 2px var(--surface);
+  --toggle-edge: 0 0 0 1px color-mix(in srgb, var(--text) 30%, transparent); /* a chip's edge (a black one on dark) */
+  --toggle-chip-text: 7.6px; /* a chip's value, in its 24 × 24 drawing */
+  --toggle-trump-word: 24px; /* « SA », « TA », in the 60 × 84 card */
+  --toggle-trump-corner: 15px; /* a corner's suit, in the 60 × 84 card */
+}
+.table-toggle {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  line-height: 0;
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
+}
+.table-toggle > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: var(--toggle-drop);
+}
+.table-toggle:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+.table-toggle:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 5px;
+}
+.table-toggle[aria-pressed='true'] {
+  z-index: var(--z-raised); /* its ring over its neighbours */
+  transform: translateY(var(--toggle-lift));
+  box-shadow: var(--toggle-ring);
+}
+.table-toggle[aria-pressed='true'] > svg {
+  filter: var(--toggle-drop-up);
+}
+.table-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+.table-toggle:disabled > svg {
+  filter: grayscale(1);
+}
+/* the ✓ of a chosen toggle, in a disc of the accent at its top right */
+.table-toggle-mark {
+  position: absolute;
+  top: var(--toggle-mark-at);
+  right: var(--toggle-mark-at);
+  display: none;
+  place-items: center;
+  width: var(--toggle-mark);
+  height: var(--toggle-mark);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: var(--toggle-mark-edge);
+}
+.table-toggle[aria-pressed='true'] .table-toggle-mark {
+  display: grid;
+}
+.table-toggle-mark svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* a chip */
+.toggle-chip {
+  --chip-v-text: var(--toggle-chip-text);
+  width: var(--toggle-chip);
+  height: var(--toggle-chip);
+  border-radius: 50%;
+  box-shadow: var(--toggle-edge);
+}
+/* a stack of chips, its word on a paper label */
+.toggle-stack {
+  width: var(--toggle-stack);
+  height: var(--toggle-chip);
+  border-radius: var(--radius-sm);
+}
+.toggle-stack-word {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  transform: translate(-50%, 50%);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--cg-paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  font: 800 var(--text-2xs) / 1 system-ui;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+/* a card */
+.toggle-trump {
+  width: var(--toggle-trump);
+  aspect-ratio: 60 / 84;
+  border-radius: var(--radius-xs);
+}
+/* a card's mark above its middle, between its corners (« tout atout » has a suit in each) */
+.toggle-trump .table-toggle-mark {
+  top: calc(var(--toggle-mark) * -0.6);
+  right: auto;
+  left: calc(50% - var(--toggle-mark) / 2);
+}
+.toggle-trump-corner {
+  font-size: var(--toggle-trump-corner);
+  dominant-baseline: middle;
+}
+.toggle-trump-word {
+  font: 800 var(--toggle-trump-word) system-ui;
+  letter-spacing: 0.02em;
+  fill: var(--ink);
+}
+@container stage (max-width: 400px) {
+  .table-toggle {
+    --toggle-chip: 26px;
+    --toggle-stack: 40px;
+  }
+}
