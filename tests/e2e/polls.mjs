@@ -5,6 +5,7 @@
 import { admin, failures, startServer, stopServer } from './lib.mjs';
 import { png } from './run/helpers.mjs';
 import { picturePolls, freePolls } from './polls/choices.mjs';
+import { chatGif } from './polls/gif.mjs';
 import { gradient1d, gradient3, gradient8 } from './polls/gradients.mjs';
 import { openPlayers } from './polls/setup.mjs';
 
@@ -12,6 +13,7 @@ await startServer();
 const key = admin('rooms:create', '--name', 'Sondages (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
 
 const { H, G, h, g } = await openPlayers(key);
+await chatGif({ h, g });
 await picturePolls({ h, g, png });
 await freePolls({ h, g });
 await gradient1d({ h, g });

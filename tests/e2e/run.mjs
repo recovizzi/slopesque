@@ -3,25 +3,41 @@
 import { admin, failures, prepareShots, startServer, stopServer } from './lib.mjs';
 import { cards } from './run/cards.mjs';
 import { chat } from './run/chat.mjs';
+import { chatExtras } from './run/chat-extras.mjs';
+import { commandsExtras } from './run/commands-extras.mjs';
 import { commands } from './run/commands.mjs';
 import { games } from './run/games.mjs';
+import { gamesExtras } from './run/games-extras.mjs';
 import { lowtideEffects } from './run/lowtide-effects.mjs';
 import { persistent } from './run/persistent.mjs';
 import { pictures } from './run/pictures.mjs';
+import { picturesExtras } from './run/pictures-extras.mjs';
 import { restart } from './run/restart.mjs';
+import { colour, roomsAccount } from './run/rooms-account.mjs';
+import { webDown } from './run/web-down.mjs';
 
 prepareShots();
 await startServer();
 const key = admin('rooms:create', '--name', 'Les pays (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
 
 const { A, B, a, b } = await chat({ key });
+await chatExtras({ a, b });
 await pictures({ a, b });
+await picturesExtras({ a, b });
 await commands({ a, b });
+await commandsExtras({ a, b, key });
+await colour({ a, b });
 await games({ a, b });
+await gamesExtras({ a, b });
 await cards({ a, b });
 await lowtideEffects({ a, b });
+await webDown({ A, B, a, b });
 await restart({ A, a, b, key });
 await persistent();
+const D = await roomsAccount({
+  key: admin('rooms:create', '--name', 'Autre salon (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0],
+});
+await D.close();
 
 await A.close();
 await B.close();

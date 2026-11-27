@@ -1,4 +1,4 @@
-/* Icon: the host's crown (.crown). */
+/* Icon: the host's crown (.crown, Crown; .emoji: the 👑 glyph). */
 .crown {
   color: var(--crown);
   vertical-align: -2px;
@@ -6,4 +6,9 @@
 .crown svg {
   width: 14px;
   height: 14px;
+}
+.crown.emoji {
+  font-size: var(--text-xl);
+  line-height: 1;
+  vertical-align: 0;
 }

@@ -1,0 +1,23 @@
+// The host's crown (and the biggest bank's at the Hold'em): one piece in place of the copies each feature made.
+// Props: `label` (what it says, « Hôte » by default; also its tooltip), `glyph` — `icon` (the line icon, the default)
+// or `emoji` (👑, larger: the mark on a seat); `className`. CSS custom property: `--crown` (its colour, a token).
+// Class: `.crown` (icon.css).
+import type { ComponentProps } from 'react';
+import { cls } from '../cls';
+import { Icon } from './Icon';
+
+export type CrownProps = Omit<ComponentProps<'span'>, 'children'> & { label?: string; glyph?: 'icon' | 'emoji' };
+
+export function Crown({ label = 'Hôte', glyph = 'icon', className, ...rest }: CrownProps) {
+  return (
+    <span
+      className={cls('crown', glyph === 'emoji' && 'emoji', className)}
+      role="img"
+      aria-label={label}
+      title={label}
+      {...rest}
+    >
+      {glyph === 'emoji' ? '👑' : <Icon name="crown" />}
+    </span>
+  );
+}
