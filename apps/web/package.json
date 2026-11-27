@@ -9,7 +9,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . && node scripts/check-source.mjs && node ../../tools/check-size.mjs",
     "test": "vitest run --passWithNoTests",
-    "gen:shortcodes": "node scripts/shortcodes.mjs"
+    "gen:shortcodes": "node scripts/shortcodes.mjs",
+    "ratchet": "node scripts/check-source.mjs --ratchet"
   },
   "dependencies": {
     "@slopesque/engines": "workspace:*",

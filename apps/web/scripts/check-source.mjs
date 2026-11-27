@@ -14,12 +14,20 @@
 //   8. a function returned by useEffectEvent is never called from a useLayoutEffect callback (eslint-plugin-react-hooks
 //      does not enforce it): the effect event is for useEffect and listeners only.
 //   9. the layers of design/ (tokens → primitives → composites → game: each imports only the layers above it), and
-//      design/ reads neither the store nor the network (scripts/design-layers.mjs).
+//      design/ reads neither the store nor the network (scripts/design-layers.mjs);
+//  10. the component library's guardrails, counted by scripts/library-rules.mjs, as a ratchet (scripts/ratchet.mjs:
+//      the counts recorded in scripts/source-ratchet.mjs may only go down; `pnpm --filter @slopesque/web ratchet`
+//      writes them again): no root class of the library styled outside design/, no class styled only by another
+//      feature, layout values through tokens (one that has an exact token: always an error), every export of
+//      design/index.ts in the ?kit page and in a test, no confirm( / alert( / prompt(, `as CSSProperties` only in
+//      design/, no block of declarations repeated in two stylesheets.
 // Provisional exceptions: scripts/source-allowlist.mjs (each with its owner; the list only shrinks).
 import fs from 'node:fs';
 import path from 'node:path';
 import { designLayerProblems } from './design-layers.mjs';
 import { effectEventCalls } from './effect-events.mjs';
+import { LIBRARY_CLASSES, measures } from './library-rules.mjs';
+import { ratchetProblems, recorded, writeRatchet } from './ratchet.mjs';
 import { COLOURS_TS, CONTROLS, CSS_IMPORTS, DOM_BUILD, HTML } from './source-allowlist.mjs';
 
 const SRC = path.resolve(import.meta.dirname, '../src');
@@ -126,13 +134,7 @@ checkTsSources(errors);
 function checkControls(list) {
   const out = [];
   const RAW = /<(button|input|select|textarea)\b/g;
-  // the root classes of design/'s pieces (their modifiers — on, sm, ghost… — are free words)
-  const LIBRARY = new Set(
-    (
-      'btn icon-btn tabs tab-list tab tab-label seg-group seg choice check field chip dot tag room-card avatar modal ' +
-      'modal-backdrop modal-buttons drawer drawer-body timer timer-fill timer-text note alert ok-note danger-note'
-    ).split(' '),
-  );
+  const LIBRARY = new Set(LIBRARY_CLASSES.split(' '));
   const found = {};
   for (const f of list) {
     if (!f.endsWith('.tsx') || f.startsWith('design/') || /\.test\.tsx$/.test(f)) continue;
@@ -232,10 +234,19 @@ for (const f of files)
 // ---- the layers of design/ (9)
 errors.push(...designLayerProblems(SRC, files));
 
+// ---- the library's guardrails (10), as a ratchet; `--ratchet` writes the counts again (lowered, never raised)
+const library = measures(SRC, files);
+if (process.argv.includes('--ratchet')) {
+  const refused = writeRatchet(library.lists, await recorded());
+  if (refused.length) errors.push(...refused);
+  else console.log('✓ scripts/source-ratchet.mjs written');
+}
+errors.push(...library.strict, ...ratchetProblems(library.lists, await recorded()));
+
 if (errors.length) {
   console.error(errors.map(e => `✗ ${e}`).join('\n'));
   process.exit(1);
 }
 console.log(
-  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand, effect events, design/'s layers)`,
+  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand, effect events, design/'s layers, the library's guardrails)`,
 );

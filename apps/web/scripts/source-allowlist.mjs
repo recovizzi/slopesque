@@ -1,6 +1,7 @@
 // Exceptions to the source checks (check-source.mjs), openspec refactor-architecture (4.1, 7.1).
 // A real exception goes here with its reason, and the file that holds it; a number is how many occurrences the file
-// may keep (it may only go down).
+// may keep (it may only go down). The component library's guardrails (check 10) start from generated counts instead:
+// scripts/source-ratchet.mjs (`pnpm --filter @slopesque/web ratchet`), which may only go down too.
 
 /** innerHTML / insertAdjacentHTML / dangerouslySetInnerHTML: HTML built as text. */
 export const HTML = {};

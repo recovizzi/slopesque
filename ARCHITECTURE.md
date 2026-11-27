@@ -207,6 +207,16 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   le store ni le réseau (ses valeurs lui viennent par ses props ; de `@slopesque/shared`, des types seulement).
 - **Couleurs** : un jeton de `tokens.css`, ou une propriété nommée en tête de la feuille de la fonctionnalité
   (`--cg-*`, `--hd-*`, `--co-*`, `--tarot-*`). Aucune couleur en dur dans une règle.
+- **Jetons de mise en page** : une valeur qui a un jeton exact (espacement, rayon, taille de texte, profondeur
+  `--z-*`, teinte) s'écrit avec lui (`gap: var(--space-3)`, jamais `gap: 6px`) ; une propriété CSS en ligne passe par
+  `cssVars()` (`design/cls.ts`), jamais par `as CSSProperties` hors de `design/`.
+- **Garde-fous de la bibliothèque, en cliquet** (`scripts/library-rules.mjs`) : aucune classe racine de la
+  bibliothèque re-stylée hors de `design/`, aucune classe stylée seulement par une autre fonctionnalité, les valeurs
+  de mise en page par les jetons, chaque export de `design/index.ts` dans la page `?kit` et dans un test, ni
+  `confirm(` ni `alert(`, `as CSSProperties` seulement dans `design/`, aucun bloc de déclarations répété d'une feuille
+  à l'autre. Les comptes de départ sont dans `scripts/source-ratchet.mjs` (généré par
+  `pnpm --filter @slopesque/web ratchet`) : ils ne peuvent que baisser ; la vérification échoue quand l'un monte, et
+  demande de régénérer le fichier quand l'un baisse (la génération refuse de monter un compte).
 - **Styles** : une feuille par composant ou fonctionnalité, à côté de son code, ajoutée à `app/styles.ts` à son
   niveau (jetons → base → design → app → features → fx → infobulle → page ?kit, dont chaque règle est sous ses propres
   classes) ; jamais d'`import` CSS dans un composant.
