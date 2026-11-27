@@ -41,7 +41,7 @@ export interface PanelHeadProps {
 export function PanelHead({ icon, title, aside, className }: PanelHeadProps) {
   return (
     <div className={cls('panel-head', className)}>
-      {icon && <Icon name={icon} />}
+      {icon && <Icon name={icon} size={16} className="panel-icon" />}
       <b className="panel-title">{title}</b>
       {aside !== undefined && <span className="panel-aside">{aside}</span>}
     </div>
