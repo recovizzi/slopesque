@@ -1,4 +1,4 @@
-/* Links in the chat and their previews (design/RichText.tsx, messages/LinkPreview.tsx). */
+/* Links in the chat and their previews (design/composites/RichText.tsx, messages/LinkPreview.tsx). */
 /* The previews' own colours: a video's thumbnail and player. */
 :root {
   --lp-thumb-top: #1b4b6e;

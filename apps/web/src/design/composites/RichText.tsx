@@ -2,7 +2,7 @@
 // (`.emoji-custom` pictures), standard emoji, the rest as text. The segments come from lib/rich-text.ts parseRich.
 // A fragment: the caller wraps it (`<span className="msg-caption"><RichText …/></span>`).
 import { Fragment } from 'react';
-import { parseRich, type RichOptions } from '../lib/rich-text';
+import { parseRich, type RichOptions } from '../../lib/rich-text';
 
 export type RichTextProps = RichOptions & { text: string };
 

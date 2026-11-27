@@ -2,9 +2,9 @@
 // close button in its head if asked (`.rules-head`), closed by Escape (useEscape: the drawer behind stays open) and
 // by a click on the backdrop. `as="form"`: a window whose buttons submit it. Its buttons: <ModalButtons>.
 import type { FormEventHandler, ReactNode } from 'react';
-import { cls } from './cls';
-import { useEscape } from './hooks';
-import { IconButton } from './IconButton';
+import { cls } from '../cls';
+import { useEscape } from '../hooks';
+import { IconButton } from '../primitives/IconButton';
 
 export interface ModalProps {
   title: string;

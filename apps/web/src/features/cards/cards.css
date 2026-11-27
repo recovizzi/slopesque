@@ -1,6 +1,6 @@
 /* The card table (CardsStage and its pieces: PlayingCard, SeatPill, Hand, TableHead, PreDeal) shared by every card
    game: seats, hand, cards, announcements, won tricks, rules; the Trou du cul (tdc/). */
-/* The card table's own colours (shared by every card game; the theme's are in design/tokens.css): the felt, the
+/* The card table's own colours (shared by every card game; the theme's are in design/tokens/tokens.css): the felt, the
    cards, the gold of a turn, the roles. */
 :root {
   --cg-felt: #2f7d55;

@@ -20,7 +20,7 @@
 .gif-search {
   width: 100%;
 }
-/* Tabs (design/tabs.css) of their own size: as wide as the window, the text centred, no colour on hover */
+/* Tabs (design/composites/tabs.css) of their own size: as wide as the window, the text centred, no colour on hover */
 .gif-tabs {
   align-items: stretch;
   gap: 2px;

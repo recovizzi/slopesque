@@ -5,7 +5,7 @@
 // on `onClose`). `portal`: rendered in <body>, out of a drawer's transform and stacking.
 import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type Ref } from 'react';
 import { createPortal } from 'react-dom';
-import { floatingBox } from '../lib/floating';
+import { floatingBox } from '../../lib/floating';
 
 export interface FloatingProps extends HTMLAttributes<HTMLDivElement> {
   anchor: Element;

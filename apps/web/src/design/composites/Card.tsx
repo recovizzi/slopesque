@@ -1,7 +1,7 @@
 // A card centred in the stage (`.room-card`): a page instead of the game (no room, a server down, the first launch,
 // an integration that doesn't answer). `tone` colours the title: `offline` and `unknown` red, `pending` amber.
 import type { ReactNode } from 'react';
-import { cls } from './cls';
+import { cls } from '../cls';
 
 export interface CardProps {
   title?: ReactNode;

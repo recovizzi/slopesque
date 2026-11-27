@@ -1,14 +1,14 @@
 // ?kit: what shows things — Badge, Chip, Avatar, Who, Note, EmptyState, Choice, Timer, Card, RichText.
-import { Avatar, colorOf } from '../Avatar';
-import { Badge } from '../Badge';
-import { Button } from '../Button';
-import { Card } from '../Card';
-import { Chip } from '../Chip';
-import { Choice } from '../Choice';
-import { EmptyState, Note } from '../Note';
-import { RichText } from '../RichText';
-import { Timer } from '../Timer';
-import { Who } from '../Who';
+import { Avatar, colorOf } from '../primitives/Avatar';
+import { Badge } from '../primitives/Badge';
+import { Button } from '../primitives/Button';
+import { Card } from '../composites/Card';
+import { Chip } from '../primitives/Chip';
+import { Choice } from '../composites/Choice';
+import { EmptyState, Note } from '../composites/Note';
+import { RichText } from '../composites/RichText';
+import { Timer } from '../composites/Timer';
+import { Who } from '../composites/Who';
 import { Section } from './Section';
 
 // a custom emoji's picture (a URL, shown by <img>: it cannot read a token): a glyph, with no colour of its own

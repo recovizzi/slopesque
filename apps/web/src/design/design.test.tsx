@@ -19,8 +19,8 @@ import {
   TextInput,
   Timer,
 } from '.';
-import { Icon } from './Icon';
-import { ICONS, type IconName } from './icons';
+import { Icon } from './primitives/Icon';
+import { ICONS, type IconName } from './primitives/icons';
 
 describe('components keep the classes of the app', () => {
   test('Button, LinkButton, IconButton', () => {

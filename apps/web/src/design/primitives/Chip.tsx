@@ -1,7 +1,7 @@
 // A player's pill (`.chip`, in `.chips`): dashed while waiting, `done` (✓) in the player's colour; and the coloured
 // dot (`.dot`) that marks a player in lists.
 import type { CSSProperties, ReactNode } from 'react';
-import { cls } from './cls';
+import { cls } from '../cls';
 
 const tint = (color?: string) => (color ? ({ '--c': color } as CSSProperties) : undefined);
 

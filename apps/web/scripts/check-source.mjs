@@ -1,7 +1,7 @@
 // Source checks of the web app (run by `pnpm lint`, so by `pnpm check`), openspec refactor-architecture:
 //   1. no HTML built as text: innerHTML, insertAdjacentHTML, dangerouslySetInnerHTML (React renders the views);
 //   2. (file sizes: tools/check-size.mjs, for every package of the monorepo, also run by `lint`)
-//   3. no colour literal in a stylesheet outside a custom property: theme colours are tokens (design/tokens.css),
+//   3. no colour literal in a stylesheet outside a custom property: theme colours are tokens (design/tokens/tokens.css),
 //      a feature's own colours (felt, chips, suits) are named custom properties at the top of its file;
 //   4. no colour literal in a .ts/.tsx file (tests aside): a colour is a token or a feature's custom property, used from
 //      CSS (a class, `var(--…)`); a canvas colour lives in fx/palette.ts; `hsl(${hue} …)` computed from a hue is fine;
@@ -48,14 +48,14 @@ for (const f of files) {
         );
     }
   }
-  if (f.endsWith('.css') && f !== 'design/tokens.css') {
+  if (f.endsWith('.css') && f !== 'design/tokens/tokens.css') {
     const bare = text.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')); // comments out, offsets kept
     for (const m of bare.matchAll(/(?<=^|[;{}\s])(-?[a-z][\w-]*)\s*:\s*([^;{}]+)/g)) {
       const value = m[2].replace(/\b(?:rgba?|hsla?)\([^()]*var\([^()]*\)[^()]*\)/g, ''); // computed from a variable: not a literal
       if (m[1].startsWith('--') || !COLOR.test(value)) continue;
       const line = bare.slice(0, m.index).split('\n').length;
       errors.push(
-        `${f}:${line}: colour literal in « ${m[1]}: ${m[2].trim().replace(/\s+/g, ' ')} »: use a token (design/tokens.css) or a named custom property of the feature`,
+        `${f}:${line}: colour literal in « ${m[1]}: ${m[2].trim().replace(/\s+/g, ' ')} »: use a token (design/tokens/tokens.css) or a named custom property of the feature`,
       );
     }
   }

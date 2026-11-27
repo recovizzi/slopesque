@@ -2,8 +2,8 @@
 // pointer down outside it, or Escape, closes it (useDismiss). The wrapper's class places the content (e.g.
 // `.plus-wrap` relative, `.plus-menu` absolute above it).
 import { useRef, type ReactNode } from 'react';
-import { useDismiss } from './hooks';
-import { Icon, type IconName } from './Icon';
+import { useDismiss } from '../hooks';
+import { Icon, type IconName } from '../primitives/Icon';
 
 export interface PopoverProps {
   open: boolean;

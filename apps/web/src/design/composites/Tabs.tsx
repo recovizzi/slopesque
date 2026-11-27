@@ -3,8 +3,8 @@
 // shows only the icon of the tabs not chosen). `children` come after the tablist, outside it (a close button…). A
 // feature's own look goes on `className` (the GIF window's tabs: `.gif-tabs`).
 import type { ReactNode } from 'react';
-import { cls } from './cls';
-import { Icon, type IconName } from './Icon';
+import { cls } from '../cls';
+import { Icon, type IconName } from '../primitives/Icon';
 
 export interface TabItem<T extends string> {
   id: T;
