@@ -68,6 +68,6 @@
 
 ## 8. Reprise : vérification complète, bibliothèque de composants, écarts de la spec (2026-11-27)
 
-- [ ] 8.1 [web] Le brouillon du chat gardé par salon : tiroir ↔ page du chat, fermeture et réouverture du panneau ; stockage local qui expire 24 h après la dernière modification (spec `panel-persistence`)
+- [x] 8.1 [web] Le brouillon du chat gardé par salon : tiroir ↔ page du chat, fermeture et réouverture du panneau ; stockage local qui expire 24 h après la dernière modification (spec `panel-persistence`)
 - [ ] 8.2 [all] Campagne de non-régression contre `origin/main` : inventaire de toutes les fonctionnalités et de tous les jeux, couverture par test, trous couverts par des e2e (tous les usages d'envoi d'image), comparaison des captures
 - [ ] 8.3 [server, outillage] Écarts entre le code et `code-architecture` : `room_members.hue` écrit par `RoomMembers` seulement ; `admin_log` écrit par un seul service ; minuteurs du Demi-disque, du Sondage, du sondage du chat et de la Roulette arrêtés à l'arrêt ; une vérification refuse l'appel d'une fonction `useEffectEvent` depuis un `useLayoutEffect`
