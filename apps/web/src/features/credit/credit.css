@@ -1,4 +1,9 @@
-/* The social credit (Credit.tsx): hieroglyphs, a change in the chat, the /credit-social window. */
+/* The social credit (Credit.tsx): hieroglyphs, a player's badge, a change in the chat, the /credit-social window. */
+:root {
+  /* odd values without a token */
+  --credit-text: 11.5px; /* the badge, the line under a change */
+  --credit-row-pad: 5px var(--space-4); /* a row of the window */
+}
 /* a hieroglyph (a PNG mask, in the colour around it) */
 .hiero {
   display: inline-block;
@@ -9,25 +14,23 @@
   -webkit-mask: var(--src) center / contain no-repeat;
   mask: var(--src) center / contain no-repeat;
 }
+/* a player's credit (a Badge, tone custom, mono): its colours, and the size it had before the library */
 .credit-badge {
-  flex: none;
+  --badge-bg: var(--surface-2);
+  --badge-fg: var(--muted);
   min-width: 34px;
   padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  color: var(--muted);
-  font:
-    700 11.5px ui-monospace,
-    monospace;
+  font-size: var(--credit-text);
+  line-height: normal;
   text-align: center;
 }
 .credit-badge.pos {
-  color: var(--ok);
-  background: var(--ok-tint);
+  --badge-bg: var(--ok-tint);
+  --badge-fg: var(--ok);
 }
 .credit-badge.neg {
-  color: var(--danger);
-  background: var(--danger-tint);
+  --badge-bg: var(--danger-tint);
+  --badge-fg: var(--danger);
 }
 /* a change in the chat: who → the hieroglyph and the amount → to whom; then in words */
 .msg.credit {
@@ -86,61 +89,22 @@
 .credit-line {
   margin: 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--credit-text);
   font-style: italic;
   text-align: center;
 }
-/* the /credit-social window */
+/* the /credit-social window: its players (a List of PlayerRow), − or + and the amount */
 .credit-modal {
   --modal-width: 420px;
 }
-.credit-modal > .note {
-  margin: 0;
-}
 .credit-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  --list-gap: var(--space-2);
+  --list-row-pad: var(--credit-row-pad);
+  --list-row-gap: var(--space-4);
+  --list-row-radius: var(--radius-lg);
+  --list-row-weight: 600;
   max-height: 260px;
   overflow: auto;
-}
-.credit-row {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: 5px var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-  text-align: left;
-}
-.credit-row:hover:not(:disabled) {
-  border-color: var(--accent);
-}
-.credit-row.on {
-  border-color: var(--accent);
-  background: var(--accent-tint);
-  box-shadow: var(--ring-select);
-}
-.credit-row:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-.credit-name {
-  flex: 1;
-  min-width: 0;
-  font-weight: 600;
-}
-.credit-name i {
-  color: var(--muted);
-  font-weight: 400;
-  font-size: var(--text-sm);
 }
 .credit-change {
   display: flex;
@@ -157,29 +121,22 @@
     700 16px ui-monospace,
     monospace;
 }
-.btn.credit-apply {
-  display: inline-flex;
-  align-items: center;
+/* − and +: a Button in red or green (--btn-bg), its hieroglyph large */
+.credit-apply {
+  --btn-ink: var(--on-color);
   gap: var(--space-2);
   min-width: 76px;
-  justify-content: center;
+  padding: var(--space-2) var(--space-6);
   font-size: 20px;
   font-weight: 800;
-  padding: var(--space-2) var(--space-6);
 }
-.btn.credit-apply .hiero {
+.credit-apply.is-take {
+  --btn-bg: var(--danger);
+}
+.credit-apply.is-give {
+  --btn-bg: var(--ok);
+}
+.credit-apply .hiero {
   width: 26px;
   height: 26px;
-}
-.btn.credit-apply.is-take {
-  background: var(--danger);
-  color: var(--on-color);
-}
-.btn.credit-apply.is-give {
-  background: var(--ok);
-  color: var(--on-color);
-}
-.credit-modal .alert,
-.credit-modal .note:last-child {
-  margin: 0;
 }
