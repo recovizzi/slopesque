@@ -6,7 +6,7 @@
   --announce-mark-bg: #ffd34d;
   --announce-mark-ink: #3d2f00;
   --announce-size: var(--text-2xl);
-  --announce-mark-size: 16px;
+  --announce-mark-size: var(--text-lg);
   --announce-gap: var(--space-2);
   --announce-pad: var(--space-7) 26px;
   --announce-shadow: 0 12px 40px var(--shade-45);
