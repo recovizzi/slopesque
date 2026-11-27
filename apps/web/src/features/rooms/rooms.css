@@ -59,6 +59,7 @@ button.key-badge:hover {
 /* my rooms: a divided List, its rows set to their look (8 px between the parts, the text's line height); the key in
    monospace under the name; the current one tinted */
 .room-list {
+  --list-row-bg: transparent;
   --list-row-gap: var(--space-4);
   --list-row-line: 1.45;
   --list-row-aside-gap: var(--space-4);
