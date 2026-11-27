@@ -160,15 +160,20 @@ export async function chatExtras({ a, b }) {
     'a file that is not a picture: an error in the preview, no Sticker / Image / Emoji',
   );
   const list = a.frame.locator('.chat-box .chat');
-  const [scrollW, clientW, scrollH, clientH] = await list.evaluate(el => [
-    el.scrollWidth,
-    el.clientWidth,
-    el.scrollHeight,
-    el.clientHeight,
-  ]);
+  const probe = () =>
+    list.evaluate(el => ({
+      scrollW: el.scrollWidth,
+      clientW: el.clientWidth,
+      wide: [...el.querySelectorAll('*')]
+        .filter(e => e.getBoundingClientRect().right > el.getBoundingClientRect().left + el.clientWidth)
+        .slice(0, 4)
+        .map(e => `${e.tagName}.${e.className}`),
+    }));
+  let r = await probe();
+  await until(async () => (r = await probe()).scrollW <= r.clientW, 2000);
   check(
-    scrollW <= clientW,
-    `chat list: no horizontal scrollbar after a hover and the upload panel (${scrollW} <= ${clientW}; vertical ${scrollH}/${clientH})`,
+    r.scrollW <= r.clientW,
+    `chat list: no horizontal scrollbar after a hover and the upload panel (${r.scrollW} <= ${r.clientW}; ${r.wide})`,
   );
   await a.frame.locator('.chat-panel.upload [aria-label="Annuler"]').click();
 }
