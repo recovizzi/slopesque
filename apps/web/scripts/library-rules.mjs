@@ -180,7 +180,7 @@ export function untried(sources) {
     .filter(s => s && !s.startsWith('type '));
   const text = test =>
     [...sources.keys()]
-      .filter(f => (test ? /^design\/.*\.test\.tsx?$/.test(f) : /^(design|app)\/kit\/.*\.tsx$/.test(f)))
+      .filter(f => (test ? /^design\/.*\.test\.tsx?$/.test(f) : /^app\/kit\/.*\.tsx$/.test(f)))
       .map(code)
       .join('\n');
   const [kit, tests] = [text(false), text(true)];

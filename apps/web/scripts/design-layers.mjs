@@ -1,12 +1,12 @@
 // Check 9 of check-source.mjs: the layers of the component library (openspec refactor-architecture, decision 18).
 // design/ is tokens/ → primitives/ → composites/ → game/: a file imports only its own layer and the layers above it;
-// cls.ts and hooks.ts (under all of them) import no layer; kit/ (the ?kit page) and index.ts may import every layer.
+// cls.ts and hooks.ts (under all of them) import no layer; index.ts may import every layer (the ?kit page is app/kit/).
 // And design/ reads neither the store nor the network: no zustand, no socket.io-client, no app/store or app/net, no
 // lib/ module that calls the network, no fetch / WebSocket of its own; from @slopesque/shared, types only.
 import fs from 'node:fs';
 import path from 'node:path';
 
-const RANK = { tokens: 0, primitives: 1, composites: 2, game: 3, kit: 4 };
+const RANK = { tokens: 0, primitives: 1, composites: 2, game: 3 };
 const ROOT_RANK = { 'cls.ts': 0, 'hooks.ts': 0, 'index.ts': 4 };
 /** The rank of a file of design/ in its layers (undefined: not in design/, null: in a folder that is no layer). */
 function rank(f) {
@@ -46,7 +46,7 @@ export function designLayerProblems(src, files) {
     const code = strip(fs.readFileSync(path.join(src, f), 'utf8'));
     const at = i => code.slice(0, i).split('\n').length;
     if (rank(f) === null)
-      out.push(`${f}: design/${f.split('/')[1]}/ is not a layer (tokens, primitives, composites, game, kit)`);
+      out.push(`${f}: design/${f.split('/')[1]}/ is not a layer (tokens, primitives, composites, game)`);
     const nc = NETWORK_CALL.exec(code);
     if (nc) out.push(`${f}:${at(nc.index)}: « ${nc[0]} » calls the network: design/ gets its values through props`);
     for (const m of code.matchAll(IMPORT)) {

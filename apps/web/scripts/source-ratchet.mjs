@@ -47,7 +47,6 @@ export const LAYOUT_VALUES = {
   'design/composites/drawer.css': 2,
   'design/composites/segmented.css': 2,
   'design/composites/tip.css': 1,
-  'design/kit/kit.css': 1,
   'design/primitives/badge.css': 1,
   'design/primitives/button.css': 2,
   'design/primitives/chip.css': 1,
