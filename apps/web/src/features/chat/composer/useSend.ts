@@ -1,7 +1,7 @@
 // What the chat's field sends (openspec: chat-activity): a message (its `:codes:` as emoji, the message it answers,
 // the picture waiting with it), or a command — /activity, /hote, /credit-social, /kick, /effet — that is not a message
 // to everyone: what fails is said to me only (the store's note).
-import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
+import type { FormEvent, RefObject } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { request, upload } from '../../../app/net';
 import { useStore } from '../../../app/store';
@@ -17,7 +17,7 @@ export type ChatModal = { kind: 'activity'; at: string | null } | { kind: 'credi
 
 interface SendDeps {
   draft: string;
-  setDraft: Dispatch<SetStateAction<string>>;
+  setDraft: (text: string) => void;
   replyTo: MessageView | null;
   setReplyTo: (m: MessageView | null) => void;
   files: Attachments;

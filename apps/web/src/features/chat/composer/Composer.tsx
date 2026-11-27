@@ -1,9 +1,12 @@
 // The bottom of the chat: the picture waiting and the message answered (above the field), the field (its suggestions
 // above it), « Envoyer », the « + » and the windows it opens (GIF, emoji). A picture can also be dropped on the chat.
+// The text being written is kept on the device (lib/chat-draft.ts): the chat moving between the drawer and the stage,
+// or the panel opened again, finds it in its field.
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
 import { FileInput, IconButton, TextInput } from '../../../design';
+import { loadDraft, saveDraft } from '../../../lib/chat-draft';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { EmojiPicker } from '../emoji/EmojiPicker';
 import { pickerOpen } from '../emoji/picker';
@@ -28,7 +31,7 @@ interface ComposerProps {
 export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal }: ComposerProps) {
   const roomMembers = useStore(s => s.room!.members),
     me = useStore(s => s.account)!.id;
-  const [draft, setDraft] = useState(''),
+  const [draft, setDraft] = useKeptDraft(me),
     [menu, setMenu] = useState(false);
   const [gif, setGif] = useState<Element | null>(null),
     [emoji, setEmoji] = useState<Element | null>(null); // the windows open, next to the « + »
@@ -110,6 +113,20 @@ export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal
       {emoji && <EmojiPicker anchor={emoji} keepOpen onPick={typing.insert} onClose={() => setEmoji(null)} />}
     </>
   );
+}
+
+/** The field's text, kept on the device for this server, room and player: read when the field is created (the chat
+ *  moved, the panel opened again), written at each change — also after the field is gone (a message sent while the
+ *  chat moved), so a message sent is never found again. Composer is keyed by the room: another room, another draft. */
+function useKeptDraft(me: string) {
+  const server = useStore(s => s.device.server),
+    room = useStore(s => s.room!.room.key);
+  const [draft, setDraft] = useState(() => loadDraft(server, room, me));
+  const keep = (text: string) => {
+    setDraft(text);
+    saveDraft(server, room, me, text);
+  };
+  return [draft, keep] as const;
 }
 
 /** Escape closes, one at a time, the file being sent, the stickers, then the picture waiting (from the field) — on
