@@ -1,5 +1,5 @@
 // ?kit: PlayerRow — a players' list (me, host, away, aside), a ranking (rank and dot), a row to choose, a drawer's
-// plain list (the role at the end, crown={false}).
+// bare list, set closer (the role at the end, crown={false}).
 import { useState } from 'react';
 import { Badge, Crown, IconButton, List, PlayerRow } from '../../../design';
 
@@ -23,7 +23,7 @@ export default function PlayerRowDemo() {
         />
         <PlayerRow name="Robot 1" hue={0} bot help="robot" />
       </List>
-      <List divided>
+      <List variant="divided">
         {[
           ['Tom', 145, 31],
           ['Léa', 222, 24],
@@ -42,7 +42,7 @@ export default function PlayerRowDemo() {
         ))}
         <PlayerRow name="Léa" hue={222} me disabled tooltip="Pas soi-même" onClick={none} />
       </List>
-      <List plain>
+      <List variant="bare" className="kit-close">
         <PlayerRow
           name="Léa"
           hue={222}

@@ -1,20 +1,19 @@
 // The windows of my list of rooms: add a key (checked by the server first), create a room (a new key, pending until
-// an admin creates it), rename one (the name is mine only), remove some from my list (not from the server).
+// an admin creates it), rename one (the name is mine only); remove some from my list (not from the server), confirmed.
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { normalizeKey } from '@slopesque/engines';
 import type { SavedRoom } from '@slopesque/shared';
 import { join, request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Button, Field, Modal, ModalButtons, Note, TextInput } from '../../design';
+import { Button, ConfirmDialog, Field, Modal, ModalButtons, Note, TextInput } from '../../design';
 import { KeyBadge } from './KeyBadge';
 import { keyToAdd, roomName } from './model';
 import { saveRooms } from './save';
 
 export interface RoomModalState {
-  kind: 'add' | 'create' | 'rename' | 'delete';
+  kind: 'add' | 'create' | 'rename';
   key: string;
   name: string;
-  keys: string[];
 }
 
 const TITLES = { add: 'Ajouter un salon', create: 'Créer un salon', rename: 'Renommer le salon' };
@@ -46,10 +45,8 @@ export function RoomModal({ m: start, onClose }: { m: RoomModalState; onClose: (
     } else if (m.kind === 'create') {
       await saveRooms([...rooms, { key: m.key, name: m.name.trim(), pending: true }]);
       void join(m.key);
-    } else if (m.kind === 'rename') {
-      await saveRooms(rooms.map(r => (r.key === m.key ? { ...r, name: m.name.trim() } : r)));
     } else {
-      await saveRooms(rooms.filter(r => !m.keys.includes(r.key)));
+      await saveRooms(rooms.map(r => (r.key === m.key ? { ...r, name: m.name.trim() } : r)));
     }
     onClose();
   }
@@ -67,24 +64,79 @@ export function RoomModal({ m: start, onClose }: { m: RoomModalState; onClose: (
       />
     </Field>
   );
-  const buttons = (ok: string, danger = false) => (
+  const buttons = (ok: string) => (
     <ModalButtons>
       <Button variant="ghost" onClick={onClose}>
         Annuler
       </Button>
-      <Button type="submit" variant={danger ? 'danger-fill' : 'primary'} disabled={busy}>
+      <Button type="submit" disabled={busy}>
         {busy ? 'Vérification…' : ok}
       </Button>
     </ModalButtons>
   );
   const err = error && <Note tone="alert">{error}</Note>;
 
-  let title: string, body: ReactNode;
-  if (m.kind === 'delete') {
-    const list = m.keys.map(k => rooms.find(r => r.key === k)).filter(Boolean) as SavedRoom[];
-    title = list.length > 1 ? `Retirer ${list.length} salons de ta liste ?` : 'Retirer ce salon de ta liste ?';
-    body = (
+  const body: ReactNode =
+    m.kind === 'add' ? (
       <>
+        <Field label="Clé du salon">
+          <TextInput
+            mono
+            name="roomKey"
+            value={m.key}
+            onChange={e => setM({ ...m, key: e.target.value })}
+            maxLength={9}
+            placeholder="XXXX-XXXX"
+            autoComplete="off"
+            spellCheck={false}
+            autoFocus
+          />
+        </Field>
+        {nameField(normalizeKey(m.key) ?? 'La clé, si tu ne mets rien')}
+        {err}
+        {buttons('Ajouter')}
+      </>
+    ) : m.kind === 'create' ? (
+      <>
+        <Field as="div" label="Clé du nouveau salon">
+          <KeyBadge k={m.key} big />
+        </Field>
+        {nameField(m.key)}
+        <Note>
+          Un salon est créé par un admin : après « Créer », envoie-lui cette clé. En attendant, le salon reste en
+          attente dans ta liste.
+        </Note>
+        {err}
+        {buttons('Créer')}
+      </>
+    ) : (
+      <>
+        <Note>
+          Clé : <code>{m.key}</code>. Le nom n'est que pour toi.
+        </Note>
+        {nameField(m.key)}
+        {err}
+        {buttons('Enregistrer')}
+      </>
+    );
+  return (
+    <Modal as="form" title={TITLES[m.kind]} onClose={onClose} onSubmit={submit}>
+      {body}
+    </Modal>
+  );
+}
+
+/** « Retirer » the rooms ticked, from my list only: confirmed first (ConfirmDialog). */
+export function RemoveRooms({ keys, onClose }: { keys: string[]; onClose: () => void }) {
+  const rooms = useStore(s => s.account?.rooms ?? []);
+  const [busy, setBusy] = useState(false);
+  const list = keys.map(k => rooms.find(r => r.key === k)).filter(Boolean) as SavedRoom[];
+  return (
+    <ConfirmDialog
+      title={list.length > 1 ? `Retirer ${list.length} salons de ta liste ?` : 'Retirer ce salon de ta liste ?'}
+      confirm="Retirer"
+      busy={busy}
+      subject={
         <ul className="modal-list">
           {list.map(r => (
             <li key={r.key}>
@@ -92,59 +144,15 @@ export function RoomModal({ m: start, onClose }: { m: RoomModalState; onClose: (
             </li>
           ))}
         </ul>
-        <Note>Ils ne sont pas supprimés du serveur : tu pourras les rajouter avec leur clé.</Note>
-        {buttons('Retirer', true)}
-      </>
-    );
-  } else {
-    title = TITLES[m.kind];
-    body =
-      m.kind === 'add' ? (
-        <>
-          <Field label="Clé du salon">
-            <TextInput
-              mono
-              name="roomKey"
-              value={m.key}
-              onChange={e => setM({ ...m, key: e.target.value })}
-              maxLength={9}
-              placeholder="XXXX-XXXX"
-              autoComplete="off"
-              spellCheck={false}
-              autoFocus
-            />
-          </Field>
-          {nameField(normalizeKey(m.key) ?? 'La clé, si tu ne mets rien')}
-          {err}
-          {buttons('Ajouter')}
-        </>
-      ) : m.kind === 'create' ? (
-        <>
-          <Field as="div" label="Clé du nouveau salon">
-            <KeyBadge k={m.key} big />
-          </Field>
-          {nameField(m.key)}
-          <Note>
-            Un salon est créé par un admin : après « Créer », envoie-lui cette clé. En attendant, le salon reste en
-            attente dans ta liste.
-          </Note>
-          {err}
-          {buttons('Créer')}
-        </>
-      ) : (
-        <>
-          <Note>
-            Clé : <code>{m.key}</code>. Le nom n'est que pour toi.
-          </Note>
-          {nameField(m.key)}
-          {err}
-          {buttons('Enregistrer')}
-        </>
-      );
-  }
-  return (
-    <Modal as="form" title={title} onClose={onClose} onSubmit={submit}>
-      {body}
-    </Modal>
+      }
+      onCancel={onClose}
+      onConfirm={async () => {
+        setBusy(true);
+        await saveRooms(rooms.filter(r => !keys.includes(r.key)));
+        onClose();
+      }}
+    >
+      Ils ne sont pas supprimés du serveur : tu pourras les rajouter avec leur clé.
+    </ConfirmDialog>
   );
 }

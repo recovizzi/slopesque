@@ -2,7 +2,7 @@
 // (where there is one) its exact format. The host launches it at once; another player proposes it to a vote. An
 // activity the V1 can't play yet is shown greyed (« bientôt »).
 import type { ActivityChoice } from '@slopesque/shared';
-import { Button, cls, Icon, Modal, Note, Pressable } from '../../design';
+import { Badge, Button, Choice, cls, Icon, Modal, Note, Stack } from '../../design';
 import { ActivityArt } from './ActivityArt';
 import { howText, kindOf, kindOff, KINDS, ready, type Kind } from './kinds';
 
@@ -35,16 +35,18 @@ export function ActivityPicker({ kind, current, host, busy, onKind, onPick, onCl
               on = kindOf(current) === x.id;
             return (
               <li key={x.id}>
-                <Pressable
-                  className={cls('act-tile', on && 'is-current')}
+                <Choice
+                  layout="tile"
+                  className="act-tile"
+                  current={on}
+                  media={<ActivityArt kind={x.id} />}
+                  title={x.name}
+                  help={off ? 'Bientôt dans la V1' : x.help}
                   disabled={(!host && busy) || (!!x.choice && off)}
                   onClick={() => (x.formats ? onKind(x.id) : onPick(x.choice!))}
                 >
-                  <ActivityArt kind={x.id} />
-                  <b>{x.name}</b>
-                  <small>{off ? 'Bientôt dans la V1' : x.help}</small>
-                  {on && <span className="act-now">en cours</span>}
-                </Pressable>
+                  {on && <Badge className="act-now">en cours</Badge>}
+                </Choice>
               </li>
             );
           })}
@@ -80,19 +82,22 @@ function Formats({
           </small>
         </div>
       </div>
-      <ul className="act-formats">
+      <Stack as="ul" gap={3} className="act-formats">
         {k.formats!.map(f => {
           const off = f.soon || !ready(f.choice);
           return (
             <li key={f.label}>
-              <Pressable className="act-format" disabled={off || locked} onClick={() => onPick(f.choice)}>
-                <b>{f.label}</b>
-                <small>{off && !f.soon ? 'Bientôt dans la V1' : f.help}</small>
-              </Pressable>
+              <Choice
+                className="act-format"
+                title={f.label}
+                help={off && !f.soon ? 'Bientôt dans la V1' : f.help}
+                disabled={off || locked}
+                onClick={() => onPick(f.choice)}
+              />
             </li>
           );
         })}
-      </ul>
+      </Stack>
     </>
   );
 }

@@ -57,8 +57,6 @@
 }
 .welcome-points svg {
   flex: none;
-  width: 16px;
-  height: 16px;
   margin-top: 1px;
   color: var(--accent);
 }
@@ -78,38 +76,11 @@
   margin: 0;
   font-size: var(--text-base);
 }
-.btn.code-change-btn {
+.code-change-btn {
   align-self: stretch;
 }
 .code-modal {
   --modal-gap: var(--space-5);
-}
-.code-choices {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-.code-choices .choice b {
-  font-size: var(--text-base);
-}
-.code-meter {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-2);
-}
-.code-meter span {
-  height: 5px;
-  border-radius: 3px;
-  background: var(--surface-2);
-}
-.code-meter.lv-1 span:nth-child(1) {
-  background: var(--danger);
-}
-.code-meter.lv-2 span:nth-child(-n + 2) {
-  background: var(--warn);
-}
-.code-meter.lv-3 span {
-  background: var(--ok);
 }
 .code-warn {
   display: flex;

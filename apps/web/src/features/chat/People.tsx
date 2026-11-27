@@ -12,7 +12,7 @@ export function People({ onGiveHost }: { onGiveHost: (m: MemberView) => void }) 
   const list = [...room.members].sort((a, b) => Number(isHost(b.id)) - Number(isHost(a.id)) || a.joinedAt - b.joinedAt);
   return (
     <>
-      <List as="ol" plain className="people">
+      <List as="ol" variant="bare" className="people">
         {list.map(p => (
           <PlayerRow
             key={p.id}

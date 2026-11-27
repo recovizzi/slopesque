@@ -127,6 +127,22 @@ describe('ConfirmDialog', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annuler' }));
     expect(screen.getByRole('button', { name: 'Terminer la partie' }).className).toBe('btn danger-fill');
   });
+  test('subject: what the action acts on, above the consequence', () => {
+    render(
+      <ConfirmDialog
+        title="Retirer ce salon de ta liste ?"
+        confirm="Retirer"
+        subject={<ul className="modal-list">{<li>Les amis</li>}</ul>}
+        onConfirm={() => undefined}
+        onCancel={() => undefined}
+      >
+        Il n'est pas supprimé du serveur.
+      </ConfirmDialog>,
+    );
+    const list = document.querySelector('.modal-list')!;
+    expect(list.nextElementSibling?.className).toBe('modal-text');
+    expect(list.previousElementSibling?.tagName).toBe('H2');
+  });
   test('the action confirms', async () => {
     const { onConfirm, onCancel } = ask();
     await userEvent.click(screen.getByRole('button', { name: 'Terminer la partie' }));

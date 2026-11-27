@@ -67,17 +67,21 @@ describe('markup', () => {
     expect(m).toContain('class="choice tile with-media"');
     expect(m).toContain('aria-pressed="true"');
     expect(m).toContain('<span class="choice-media"><i></i></span>');
+    const c = html(
+      <Choice title="A" layout="tile" current className="act-tile" onClick={() => undefined}>
+        <i>en cours</i>
+      </Choice>,
+    );
+    expect(c).toBe(
+      '<button class="choice tile act-tile" type="button" aria-current="true"><b>A</b><i>en cours</i></button>',
+    );
   });
 });
 
 describe('List and ListRow', () => {
-  test('plain; a tooltip on the row', () => {
-    const list = html(
-      <List plain as="ol" className="people">
-        {null}
-      </List>,
-    );
-    expect(list).toBe('<ol class="list plain people"></ol>');
+  test('the variant is a class (none when framed); a tooltip on the row', () => {
+    expect(html(<List>{null}</List>)).toBe('<ul class="list"></ul>');
+    expect(html(<List variant="divided">{null}</List>)).toBe('<ul class="list divided"></ul>');
     const row = html(<ListRow title="Léa" tooltip="Pas toi" disabled onClick={() => undefined} />);
     expect(row).toContain(
       '<button class="list-row-body" type="button" disabled="" aria-pressed="false" title="Pas toi">',
@@ -109,6 +113,15 @@ describe('List and ListRow', () => {
     );
     expect(screen.getByRole('button').getAttribute('aria-pressed')).toBe('true');
   });
+  test('bare: rows apart without a frame', () => {
+    expect(
+      html(
+        <List as="ol" variant="bare" className="ranking">
+          <ListRow title="Léa" />
+        </List>,
+      ),
+    ).toContain('<ol class="list bare ranking">');
+  });
 });
 
 describe('Thumb', () => {
@@ -121,6 +134,16 @@ describe('Thumb', () => {
     expect(onRemove).toHaveBeenCalledOnce();
     rerender(<Thumb src="a.png" onRemove={onRemove} removeLabel="Retirer la photo" />);
     expect(screen.getByRole('button', { name: 'Retirer la photo' }).title).toBe('Retirer la photo');
+  });
+  test('children instead of the image: the profile photo', () => {
+    const { container } = render(
+      <Thumb onRemove={() => undefined} className="photo-wrap">
+        <b>L</b>
+      </Thumb>,
+    );
+    expect(container.querySelector('.thumb.photo-wrap > b')).not.toBeNull();
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByRole('button', { name: "Retirer l'image" })).toBeTruthy();
   });
   test('its picture is not draggable (dropped back on its zone, it would be sent again)', () => {
     expect(html(<Thumb src="a.png" fit="contain" />)).toContain(

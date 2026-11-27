@@ -3,7 +3,7 @@
 import { ACTIVITY_NAMES } from '@slopesque/shared';
 import { useEffect, useState } from 'react';
 import { useStore } from '../../app/store';
-import { Button, Card, IconButton, LinkButton, Note } from '../../design';
+import { Button, Card, IconButton, LinkButton, LoadingState, StageHead } from '../../design';
 import * as I from './integrations';
 
 export function WebStage({ onSettings }: { onSettings: () => void }) {
@@ -24,24 +24,34 @@ export function WebStage({ onSettings }: { onSettings: () => void }) {
   const h = new URL(url).host;
   return (
     <div className="web-stage">
-      <div className="web-bar">
-        <b>{ACTIVITY_NAMES.lowtide}</b>
-        <span className="web-host" title={url}>
-          {h}
-        </span>
-        {h.endsWith('ngrok-free.app') && <Note as="span">ngrok : clique « Visit Site » la première fois</Note>}
-        <span className="spacer" />
-        <IconButton
-          icon="reset"
-          size="sm"
-          label="Recharger"
-          title="Recharger la page"
-          onClick={() => setReload(reload + 1)}
-        />
-        <LinkButton variant="ghost" size="sm" href={url} external>
-          Ouvrir dans un onglet
-        </LinkButton>
-      </div>
+      <StageHead
+        variant="bar"
+        className="web-bar"
+        title={ACTIVITY_NAMES.lowtide}
+        sub={
+          <span className="web-host" title={url}>
+            {h}
+          </span>
+        }
+        tools={
+          <>
+            <IconButton
+              icon="reset"
+              size="sm"
+              label="Recharger"
+              title="Recharger la page"
+              onClick={() => setReload(reload + 1)}
+            />
+            <LinkButton variant="ghost" size="sm" href={url} external>
+              Ouvrir dans un onglet
+            </LinkButton>
+          </>
+        }
+      >
+        {h.endsWith('ngrok-free.app') && (
+          <span className="web-tip">ngrok : clique « Visit Site » la première fois</span>
+        )}
+      </StageHead>
       {state === 'ok' ? (
         <iframe
           key={reload}
@@ -56,7 +66,7 @@ export function WebStage({ onSettings }: { onSettings: () => void }) {
         <div className="web-state">
           {state === 'checking' ? (
             <Card>
-              <Note>Connexion à Low Tide…</Note>
+              <LoadingState>Connexion à Low Tide…</LoadingState>
             </Card>
           ) : (
             <Card tone="offline" className="web-down-card" title="Low Tide ne répond pas">

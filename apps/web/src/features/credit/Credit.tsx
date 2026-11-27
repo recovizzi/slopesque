@@ -39,11 +39,11 @@ export function Glyph({ delta }: { delta: number }) {
   );
 }
 
-/** A player's credit: a Badge, green above 0, red below (its colours, face and size: .credit-badge; not `mono`, whose
- *  class also takes field.css's .mono: spaced capitals). */
+/** A player's credit: a Badge in monospace, green above 0, red below (its colours and size: .credit-badge). */
 export const CreditBadge = ({ v }: { v: number }) => (
   <Badge
     tone="custom"
+    mono
     className={cls('credit-badge', v < 0 && 'neg', v > 0 && 'pos')}
     title="Crédit social (/credit-social pour le changer)"
   >

@@ -18,19 +18,19 @@ export function Welcome({ code, onChange }: { code: string; onChange: (mode: 're
       <ServerField />
       <ul className="welcome-points">
         <li>
-          <Icon name="key" />
+          <Icon name="key" size={16} />
           <span>
             <b>Note-le</b> : sur un autre appareil, ce code te rend ton compte.
           </span>
         </li>
         <li>
-          <Icon name="lock" />
+          <Icon name="lock" size={16} />
           <span>
             <b>Garde-le pour toi</b> : qui le connaît prend ton compte.
           </span>
         </li>
         <li>
-          <Icon name="reset" />
+          <Icon name="reset" size={16} />
           <span>Tu pourras le changer à tout moment : Profil → Compte.</span>
         </li>
       </ul>

@@ -4,7 +4,8 @@
 // (it submits the window) calls `onConfirm`; the owner closes it in both cases. The focus opens on « Annuler » (the
 // safe choice) and goes back to the button that opened it.
 // Props: title, children, confirm (the action's label: « Terminer la partie »), tone (`danger`, the default: a red
-// button; `primary`), busy (the action waits for the server: disabled), onConfirm, onCancel, className (placement, e2e).
+// button; `primary`), busy (the action waits for the server: disabled), subject (what the action acts on, above the
+// consequence: the rooms to remove, in a `.modal-list`), onConfirm, onCancel, className (placement, e2e).
 // CSS custom properties: those of Modal.
 import type { ReactNode } from 'react';
 import { Button } from '../primitives/Button';
@@ -16,6 +17,7 @@ export interface ConfirmDialogProps {
   confirm: string;
   tone?: 'danger' | 'primary';
   busy?: boolean;
+  subject?: ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
   className?: string;
@@ -27,6 +29,7 @@ export function ConfirmDialog({
   confirm,
   tone = 'danger',
   busy,
+  subject,
   onConfirm,
   onCancel,
   className,
@@ -43,6 +46,7 @@ export function ConfirmDialog({
         if (!busy) onConfirm();
       }}
     >
+      {subject}
       <p className="modal-text">{children}</p>
       <ModalButtons>
         <Button variant="ghost" onClick={onCancel}>

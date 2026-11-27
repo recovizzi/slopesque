@@ -37,6 +37,11 @@
 .pal-row.is-me {
   background: var(--surface-2);
 }
+.pal-rank {
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
 .pal-who {
   min-width: 0;
   display: flex;

@@ -3,8 +3,8 @@
 // (host) or the free seat (candidate) under the pointer lights up — or under the keyboard: ← → columns, ↑ ↓ rows,
 // Home / End, Enter. The geometry is amphi-model.ts; this component only draws it and turns the pointer into a seat.
 import { DISK_MODE_NAMES } from '@slopesque/shared';
-import { memo, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { cls } from '../../design';
+import { memo, useRef, useState, type KeyboardEvent } from 'react';
+import { cls, cssVars } from '../../design';
 import {
   columnBand,
   inColumn,
@@ -34,9 +34,8 @@ interface AmphiBoardProps {
 }
 
 const Seat = memo(function Seat(p: { n: number; className: string; color?: string; hc?: string; label?: string }) {
-  const style = { ...(p.color && { '--c': p.color }), ...(p.hc && { '--hc': p.hc }) } as CSSProperties;
   return (
-    <path d={SEAT_PATHS[p.n]} className={p.className} data-seat={p.n} style={style}>
+    <path d={SEAT_PATHS[p.n]} className={p.className} data-seat={p.n} style={cssVars({ c: p.color, hc: p.hc })}>
       {p.label && <title>{p.label}</title>}
     </path>
   );
@@ -45,9 +44,12 @@ const Seat = memo(function Seat(p: { n: number; className: string; color?: strin
 export function AmphiBoard({ pick: mode, column, marks, hidden, onPick }: AmphiBoardProps) {
   const svg = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<number | null>(null); // the seat under the pointer, or the keyboard's
-  useEffect(() => {
+  // nothing lit once I may not pick any more (derived during the render, not by an effect)
+  const [wasMode, setWasMode] = useState(mode);
+  if (wasMode !== mode) {
+    setWasMode(mode);
     if (!mode) setHover(null);
-  }, [mode]);
+  }
   const taken = new Set(marks.filter(m => m.kind === 'player').map(m => m.seat));
   const bySeat = new Map(marks.map(m => [m.seat, m]));
 
@@ -88,7 +90,7 @@ export function AmphiBoard({ pick: mode, column, marks, hidden, onPick }: AmphiB
       onKeyDown={onKeyDown}
     >
       <path d={TRIBUNE} className="tribune" />
-      <g className="col-band" style={band ? ({ '--hc': column!.color } as CSSProperties) : undefined}>
+      <g className="col-band" style={band ? cssVars({ hc: column!.color }) : undefined}>
         {band && (
           <>
             <path d={band.band} className="band" />

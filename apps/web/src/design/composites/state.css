@@ -1,5 +1,5 @@
 /* EmptyState (.empty-state; .framed: in a dashed frame) and LoadingState (.loading-state): what a list shows with
-   nothing in it, or on its way. */
+   nothing in it, or on its way; in a PageCard, the card's own padding is enough. */
 :root {
   /* the frame's own geometry: 20 px has no token */
   --empty-framed-padding: var(--space-14) 20px;
@@ -23,4 +23,7 @@
 }
 .loading-state {
   padding: var(--space-8);
+}
+.room-card > .loading-state {
+  padding: 0;
 }

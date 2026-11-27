@@ -6,7 +6,8 @@
 // `icon` before the text; the other attributes go to the <span>.
 // CSS custom properties (set on the feature's own class): `--badge-bg`, `--badge-fg` (tone `custom`: its colours); at
 // size `sm`, its geometry: `--badge-pad`, `--badge-text`, `--badge-weight`, `--badge-ring` (an outline: the Poll's ×2 on
-// an answer's corner). The historical class `.tag` stays (features use it).
+// an answer's corner); at any size, `--badge-radius` (the pill's: a long value on several lines). The historical class
+// `.tag` stays (features use it).
 import type { ComponentProps } from 'react';
 import { cls } from '../cls';
 import { Icon, type IconName } from './Icon';

@@ -1,34 +1,35 @@
 // Profil: my photo in this room, my pseudo, my colour (a rainbow slider: applied 3 s after the last move, refused too
 // close to another player's), my double-click reaction, then Compte (the user code).
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState } from 'react';
 import { hueColor, hueDistance, MIN_HUE_GAP, RAINBOW } from '@slopesque/engines';
 import type { MemberView } from '@slopesque/shared';
 import { request } from '../net';
+import { usePlayers } from '../players';
 import { useStore } from '../store';
 import { PhotoField } from './PhotoField';
-import { Field, Pressable, Range, RichText, TextInput } from '../../design';
+import { cssVars, Field, Pressable, Range, RichText, TextInput } from '../../design';
 import { AccountSection } from '../../features/account/AccountSection';
 import { EmojiPicker } from '../../features/chat/emoji/EmojiPicker';
 import { codeOf, THUMBS_UP } from '../../lib/emoji';
 
 type Changes = { name?: string; hue?: number; quick?: string };
 
+/** The changes sent; true when the server took them. */
 async function save(p: Changes) {
   const r = await request('profile:update', p);
   if (r.ok) useStore.getState().set({ account: r.value });
   else useStore.getState().fail(r.error);
+  return r.ok;
 }
 
 export function Profile({ onCode }: { onCode: () => void }) {
   const account = useStore(s => s.account),
-    room = useStore(s => s.room);
-  const [name, setName] = useState(account?.name ?? '');
-  useEffect(() => {
-    // the account arrives after
-    if (document.activeElement?.getAttribute('name') !== 'pseudo') setName(account?.name ?? '');
-  }, [account?.name]);
+    room = useStore(s => s.room),
+    players = usePlayers();
+  // the pseudo being typed (kept until the server took it); else the account's, which may arrive after
+  const [draft, setDraft] = useState<string | null>(null);
   if (!account) return null;
-  const me = room?.members.find(m => m.id === account.id);
+  const name = draft ?? account.name;
   const others = room?.members.filter(m => m.id !== account.id) ?? [];
   return (
     <>
@@ -38,16 +39,18 @@ export function Profile({ onCode }: { onCode: () => void }) {
           name="pseudo"
           value={name}
           maxLength={20}
-          onChange={e => setName(e.target.value)}
+          onChange={e => setDraft(e.target.value)}
           onBlur={() => {
-            if (name.trim() && name.trim() !== account.name) void save({ name: name.trim() });
+            if (name.trim() && name.trim() !== account.name)
+              void save({ name: name.trim() }).then(ok => ok && setDraft(null));
+            else setDraft(null);
           }}
           onKeyDown={e => {
             if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
           }}
         />
       </Field>
-      <HueField hue={me?.hue ?? account.hue ?? 222} others={others} />
+      <HueField hue={players.hue(account.id)} others={others} />
       <QuickField quick={account.quick || THUMBS_UP} />
       <AccountSection onChange={onCode} />
     </>
@@ -79,7 +82,7 @@ function HueField({ hue, others }: { hue: number; others: MemberView[] }) {
   };
   return (
     <Field as="div" label="Couleur" help={note}>
-      <div className="hue" style={{ '--h': shown } as CSSProperties}>
+      <div className="hue" style={cssVars({ h: shown })}>
         <Range
           className="hue-range"
           min={0}
@@ -95,7 +98,7 @@ function HueField({ hue, others }: { hue: number; others: MemberView[] }) {
             <span
               key={m.id}
               className="hue-mark"
-              style={{ left: pos(m.hue), '--c': hueColor(m.hue) } as CSSProperties}
+              style={cssVars({ c: hueColor(m.hue) }, { left: pos(m.hue) })}
               title={m.name}
             />
           ))}

@@ -1,11 +1,11 @@
-// ?kit: Modal (sizes sm, md, lg; a form window and its buttons) and ConfirmDialog (danger, primary).
+// ?kit: Modal (sizes sm, md, lg; a form window and its buttons) and ConfirmDialog (danger, primary, a subject).
 import { useState } from 'react';
 import { Button, ConfirmDialog, Field, Modal, ModalButtons, TextInput, type ModalSize } from '../../../design';
 
 export const title = 'Modal, ConfirmDialog';
 export const order = 91;
 
-type Open = ModalSize | 'form' | 'danger' | 'primary' | null;
+type Open = ModalSize | 'form' | 'danger' | 'primary' | 'subject' | null;
 
 export default function Modals() {
   const [open, setOpen] = useState<Open>(null);
@@ -26,6 +26,9 @@ export default function Modals() {
         </Button>
         <Button variant="ghost" onClick={() => setOpen('primary')}>
           Confirmer (primary)
+        </Button>
+        <Button variant="ghost" onClick={() => setOpen('subject')}>
+          Confirmer (une liste)
         </Button>
       </div>
       {(open === 'sm' || open === 'md' || open === 'lg') && (
@@ -67,6 +70,26 @@ export default function Modals() {
           {open === 'danger'
             ? 'Les joueurs encore en jeu sont classés selon leurs jetons.'
             : 'Les réponses de cette manche sont gardées.'}
+        </ConfirmDialog>
+      )}
+      {open === 'subject' && (
+        <ConfirmDialog
+          title="Retirer 2 salons de ta liste ?"
+          confirm="Retirer"
+          subject={
+            <ul className="modal-list">
+              <li>
+                <b>Les amis</b> <code>AB12-CD34</code>
+              </li>
+              <li>
+                <b>Le bureau</b> <code>EF56-GH78</code>
+              </li>
+            </ul>
+          }
+          onConfirm={close}
+          onCancel={close}
+        >
+          Ils ne sont pas supprimés du serveur : tu pourras les rajouter avec leur clé.
         </ConfirmDialog>
       )}
     </>

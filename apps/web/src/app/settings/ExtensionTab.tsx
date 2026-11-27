@@ -4,7 +4,7 @@ import { isInsecureUrl, versionBelow } from '@slopesque/shared';
 import { connect } from '../net';
 import { useStore } from '../store';
 import { EXT_VERSION } from '../version';
-import { Button, Checkbox, Field, Note, Select, TextInput } from '../../design';
+import { Badge, Button, Checkbox, Field, Note, Select, TextInput } from '../../design';
 import * as X from '../../lib/ext';
 import type { Device } from '../../lib/device';
 import { RoomList } from '../../features/rooms/RoomList';
@@ -45,9 +45,9 @@ function Versions() {
   const behind = v && v.minExtension !== '?' && v.version !== '?' && versionBelow(EXT_VERSION, v.version);
   return (
     <div className="versions">
-      <span className="version-bubble" title="Version de l'extension">
+      <Badge tone="soft" className="version-bubble" title="Version de l'extension">
         Slopesque {EXT_VERSION}
-      </span>
+      </Badge>
       {v && <span className="version-server">serveur {v.version}</span>}
       {behind && (
         <a className="version-new" href={v.download} target="_blank" rel="noopener noreferrer">
