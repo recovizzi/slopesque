@@ -59,6 +59,12 @@ export class ChatPolls {
     this.events.emit(rt, { type: 'message', message: row.message });
   }
 
+  /** The server stops: no chat poll's clock runs any more. */
+  onModuleDestroy() {
+    for (const rt of this.rooms.all())
+      for (const e of rt.slots.chatPolls?.values() ?? []) clearTimeout(e.timer ?? undefined);
+  }
+
   private arm(rt: RoomRt, id: number, cp: StoredChatPoll, ms = Math.max(0, cp.deadline - Date.now())) {
     const timer = setTimeout(() => void this.closeFromTimer(rt, id), ms);
     rt.slots.chatPolls.set(id, { cp, timer });

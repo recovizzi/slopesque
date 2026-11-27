@@ -97,6 +97,11 @@ export class DiskActivity implements Activity {
     return 'le tour du Demi-disque';
   }
 
+  /** The server stops: no round's clock runs any more. */
+  onModuleDestroy() {
+    for (const rt of this.rooms.all()) if (rt.slots.disk?.timer) clearTimeout(rt.slots.disk.timer);
+  }
+
   /** The format chosen with the activity: its voting mode. */
   async choose(rt: RoomRt, to: ActivityChoice) {
     const d = rt.slots.disk;

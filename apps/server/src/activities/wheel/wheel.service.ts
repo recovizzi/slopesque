@@ -114,6 +114,11 @@ export class WheelActivity implements Activity {
     this.emit(rt);
   }
 
+  /** The server stops: no spin's clock runs any more. */
+  onModuleDestroy() {
+    for (const rt of this.rooms.all()) if (rt.slots.wheel?.timer) clearTimeout(rt.slots.wheel.timer);
+  }
+
   /** The spin's end, from its timer: a failure is logged, and the result (already set) is still shown. */
   private stopSafely(rt: RoomRt) {
     return safely(
