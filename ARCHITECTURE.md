@@ -178,7 +178,8 @@ montent les fournisseurs du noyau avec `@nestjs/testing`, la base et Socket.IO s
 ```
 app/        la coque : App (état partagé de la coque), Header, LeftDrawer, Stage, hooks, store (zustand), net
             (Socket.IO : état complet puis événements numérotés), settings/ (onglets), pages/ (hors ligne, fatale,
-            avis), styles.ts (LA liste ordonnée des feuilles de style), kit/ (la page ?kit : une section par fichier,
+            avis), players.ts (usePlayers() : nom ou « Toi », teinte et couleur d'un joueur, une seule teinte de secours
+            DEFAULT_HUE), styles.ts (LA liste ordonnée des feuilles de style), kit/ (la page ?kit : une section par fichier,
             dans le dossier de sa couche — tokens/ primitives/ composites/ game/ cards/ —, trouvée sans liste)
 design/     la bibliothèque de composants, en couches (chacune n'importe que celles au-dessus d'elle) :
   tokens/     tokens.css (les jetons : couleurs, espacements, rayons, textes, profondeurs --z-*, teintes, durées), base.css
@@ -188,7 +189,10 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               ConfirmDialog, Drawer, Popover / Menu, Floating (fenêtre près de son bouton : emoji, GIF), Toast /
               Toaster, HoverTip (l'infobulle des noms), Card, Timer (sur Meter), Countdown / Elapsed (temps restant,
               temps écoulé), RichText, Who
-  game/       les pièces partagées par les activités (à venir)
+  game/       les pièces partagées par les activités et les applications : StageLayout (la scène : en-tête, zone,
+              actions) et StageHead (titre, sous-ligne, minuteur, outils ; variantes compact et bar), PlayerName (le nom
+              et ses marques : « (toi) », hôte, absence, spectateur, robot), Presence (l'absence), PlayerRow
+              (sur ListRow)
   cls.ts (cls, cssVars), hooks.ts, clock.ts (useNow) : sous toutes les couches ; index.ts : tout, réexporté
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
             chat/ (messages/ composer/ gifs/ emoji/)  poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
