@@ -91,9 +91,8 @@
   text-align: center;
 }
 /* the /credit-social window */
-.modal.credit-modal {
-  width: min(420px, calc(100vw - 32px));
-  gap: var(--space-4);
+.credit-modal {
+  --modal-width: 420px;
 }
 .credit-modal > .note {
   margin: 0;

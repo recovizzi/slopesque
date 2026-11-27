@@ -36,7 +36,7 @@ const ORDER = [
 
 export function TdcRules({ onClose }: { onClose: () => void }) {
   return (
-    <Modal title={`${CARD_GAME_NAMES.tdc} — les règles`} className="rules" closeButton onClose={onClose}>
+    <Modal title={`${CARD_GAME_NAMES.tdc} — les règles`} className="rules" size="lg" closeButton onClose={onClose}>
       <section>
         <h3>But</h3>
         <p>

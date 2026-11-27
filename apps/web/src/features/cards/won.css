@@ -58,10 +58,6 @@
   z-index: var(--z-raised);
 } /* above the tricks shown: the chips stay hoverable */
 /* the rules window */
-.modal.rules {
-  width: min(560px, calc(100vw - 32px));
-  gap: var(--space-3);
-}
 .modal.rules section {
   display: flex;
   flex-direction: column;

@@ -134,7 +134,7 @@ export function CodeModal({ first, start, onClose, onDone }: CodeModalProps) {
       />
     );
   return (
-    <Modal as="form" className="code-modal" title={codeTitle(mode, first)} onClose={onClose} onSubmit={next}>
+    <Modal as="form" className="code-modal" size="md" title={codeTitle(mode, first)} onClose={onClose} onSubmit={next}>
       {body}
     </Modal>
   );

@@ -1,4 +1,4 @@
-/* The chat's pictures, panels, sticker grid, + menu and drop hint. */
+/* The chat's pictures, panels, sticker grid and drop hint (its « + » menu: design/composites/menu.css). */
 /* a picture's size is known before it loads (no jump): the largest that fits --maxw × --maxh and the column, its
    proportions kept, never above its own size */
 .msg-sticker,
@@ -147,45 +147,6 @@
 .sticker-del svg {
   width: 10px;
   height: 10px;
-}
-.plus-wrap {
-  position: relative;
-}
-.plus-menu {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 6px);
-  z-index: 6;
-  min-width: 150px;
-  padding: var(--space-2);
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-}
-.plus-menu button {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 7px var(--space-5);
-  border: 0;
-  border-radius: 7px;
-  background: none;
-  cursor: pointer;
-  text-align: left;
-  font-weight: 600;
-}
-.plus-menu button:hover,
-.plus-menu button:focus-visible {
-  background: var(--surface-2);
-  outline: none;
-}
-.plus-menu svg {
-  width: 16px;
-  height: 16px;
-  color: var(--muted);
 }
 .drop-hint {
   position: absolute;

@@ -127,7 +127,7 @@ export function ChoiceRow(p: ChoiceRowProps) {
             />
           }
         >
-          <Menu className="plus-menu choice-menu">
+          <Menu side="bottom" className="choice-menu">
             <MenuItem icon="file" onClick={media('file')}>
               Image
             </MenuItem>

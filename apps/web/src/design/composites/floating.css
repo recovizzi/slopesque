@@ -1,0 +1,13 @@
+/* Floating: the surface of a window next to its button (.pop): fixed (its component sets top, left, width and
+   height), at the floating windows' depth, rounded, shadowed and clipped; hidden by `hidden`. Its background and
+   border are its content's. No custom property. */
+.pop {
+  position: fixed;
+  z-index: var(--z-pop);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.pop[hidden] {
+  display: none;
+}

@@ -29,3 +29,11 @@ export function useDismiss(ref: RefObject<Element | null>, onClose: () => void, 
     return () => removeEventListener('pointerdown', down);
   }, [ref, onClose, on]);
 }
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), ' +
+  'textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+
+/** The controls inside `root` that Tab reaches, in document order (those under a `hidden` element left out). */
+export const focusables = (root: Element) =>
+  [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(e => !e.closest('[hidden], [inert]'));

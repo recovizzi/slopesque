@@ -43,7 +43,7 @@ const TRUMP_ORDER = [11, 9, 14, 10, 13, 12, 8, 7],
 
 export function CoincheRules({ onClose }: { onClose: () => void }) {
   return (
-    <Modal title={`${CARD_GAME_NAMES.coinche} — les règles`} className="rules" closeButton onClose={onClose}>
+    <Modal title={`${CARD_GAME_NAMES.coinche} — les règles`} className="rules" size="lg" closeButton onClose={onClose}>
       <section>
         <h3>But</h3>
         <p>

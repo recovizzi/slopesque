@@ -21,7 +21,7 @@ interface ActivityPickerProps {
 export function ActivityPicker({ kind, current, host, busy, onKind, onPick, onClose }: ActivityPickerProps) {
   const k = KINDS.find(x => x.id === kind);
   return (
-    <Modal title="Changer d'activité" className="act-picker" closeButton onClose={onClose}>
+    <Modal title="Changer d'activité" className="act-picker" size="lg" closeButton onClose={onClose}>
       <Note className={cls('act-how', !host && busy && 'is-busy')}>
         {!host && <Icon name="vote" />}
         {howText(host, busy)}

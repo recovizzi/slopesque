@@ -3,9 +3,13 @@
 // closed by a pointer down outside it and its button, Escape (on the document: before the windows and the drawers
 // behind, which listen on `window`) or a resize of the panel. Rendered only while open (its owner stops rendering it
 // on `onClose`). `portal`: rendered in <body>, out of a drawer's transform and stacking.
+// Its surface: `.pop` (floating.css: fixed, at the floating windows' depth --z-pop, rounded, shadowed, clipped; hidden
+// with `hidden`); its background and border are its content's (the GIF window draws them, the emoji picker its own).
+// Props: anchor, onClose, maxW, maxH, portal, onPlace, ref, className (its own look: `.gif-pop`), the div's attributes.
 import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { floatingBox } from '../../lib/floating';
+import { cls } from '../cls';
 
 export interface FloatingProps extends HTMLAttributes<HTMLDivElement> {
   anchor: Element;
@@ -18,7 +22,17 @@ export interface FloatingProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
 }
 
-export function Floating({ anchor, onClose, maxW = 352, maxH = 380, portal, onPlace, ref, ...rest }: FloatingProps) {
+export function Floating({
+  anchor,
+  onClose,
+  maxW = 352,
+  maxH = 380,
+  portal,
+  onPlace,
+  ref,
+  className,
+  ...rest
+}: FloatingProps) {
   const el = useRef<HTMLDivElement>(null);
   const latest = useRef({ onClose, onPlace });
   useLayoutEffect(() => {
@@ -60,6 +74,6 @@ export function Floating({ anchor, onClose, maxW = 352, maxH = 380, portal, onPl
     if (typeof ref === 'function') ref(node);
     else if (ref) ref.current = node;
   };
-  const win = <div ref={setRef} {...rest} />;
+  const win = <div ref={setRef} className={cls('pop', className)} {...rest} />;
   return portal ? createPortal(win, document.body) : win;
 }

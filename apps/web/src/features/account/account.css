@@ -80,9 +80,8 @@
 .btn.code-change-btn {
   align-self: stretch;
 }
-.modal.code-modal {
-  width: min(440px, calc(100vw - 32px));
-  gap: var(--space-5);
+.code-modal {
+  --modal-gap: var(--space-5);
 }
 .code-choices {
   display: flex;

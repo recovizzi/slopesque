@@ -1,9 +1,5 @@
 /* The /activity window (ActivityPicker.tsx). */
 /* the /activity window: the kinds with a picture, then a kind's formats */
-.modal.act-picker {
-  width: min(560px, calc(100vw - 32px));
-  gap: var(--space-5);
-}
 .act-how {
   margin: 0;
   display: flex;
