@@ -1,0 +1,19 @@
+/* Dot (.dot): a player's colour mark. */
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  flex: none;
+  vertical-align: 0;
+  margin-right: var(--space-2);
+}
+.dot.xs {
+  width: 8px;
+  height: 8px;
+}
+.dot.md {
+  width: 12px;
+  height: 12px;
+}

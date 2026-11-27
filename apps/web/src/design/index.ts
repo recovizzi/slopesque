@@ -6,8 +6,8 @@
 // the activities share); cls.ts and hooks.ts serve them all. Their styles sit next to them (one file per piece,
 // imported in the order of app/styles.ts), on the tokens of tokens/tokens.css. Features import this file only.
 // Dev: `pnpm dev`, then http://localhost:23173/?kit shows every piece, light and dark.
-export { Avatar, colorOf, type AvatarProps } from './primitives/Avatar';
-export { Badge, type BadgeProps, type BadgeTone } from './primitives/Badge';
+export { Avatar, colorOf, type AvatarProps, type AvatarSize } from './primitives/Avatar';
+export { Badge, type BadgeProps, type BadgeSize, type BadgeTone } from './primitives/Badge';
 export {
   Button,
   buttonClass,
@@ -19,7 +19,10 @@ export {
 } from './primitives/Button';
 export { Card, type CardProps } from './composites/Card';
 export { Checkbox, type CheckboxProps } from './primitives/Checkbox';
-export { Chip, Dot, type ChipProps } from './primitives/Chip';
+export { Chip, type ChipProps } from './primitives/Chip';
+export { Counter, type CounterProps, type CounterTone } from './primitives/Counter';
+export { Crown, type CrownProps } from './primitives/Crown';
+export { Dot, type DotProps } from './primitives/Dot';
 export { Choice, type ChoiceProps } from './composites/Choice';
 export { cls, cssVars } from './cls';
 export { Drawer, DrawerBody, type DrawerProps } from './composites/Drawer';
@@ -37,6 +40,7 @@ export { Pressable, type PressableProps } from './primitives/Pressable';
 export { Range, type RangeProps } from './primitives/Range';
 export { RichText, type RichTextProps } from './composites/RichText';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './composites/Segmented';
+export { Stack, type StackGap, type StackProps } from './primitives/Stack';
 export { Select, type SelectOption, type SelectProps } from './primitives/Select';
 export { Tabs, type TabItem, type TabsProps } from './composites/Tabs';
 export { TextInput, type TextInputProps } from './primitives/TextInput';

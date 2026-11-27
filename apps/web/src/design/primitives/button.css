@@ -68,6 +68,9 @@
   background: var(--surface-2);
   color: var(--text);
 }
+.icon-btn.has-count {
+  position: relative;
+}
 .icon-btn.sm {
   width: 26px;
   height: 26px;

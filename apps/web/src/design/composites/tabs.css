@@ -35,3 +35,6 @@
   background: var(--surface-2);
   color: var(--text);
 }
+.tab.has-count {
+  position: relative;
+}
