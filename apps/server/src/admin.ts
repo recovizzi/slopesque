@@ -6,7 +6,7 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ConsoleModule } from './console.module.js';
 import { DB, type Db } from './db/db.module.js';
-import { adminLog } from './db/schema.js';
+import { AdminLog } from './db/admin-log.service.js';
 import { AccountsService } from './accounts/accounts.service.js';
 import { RoomsService } from './rooms/rooms.service.js';
 import { UserError } from './errors.js';
@@ -41,9 +41,9 @@ Logger.overrideLogger(['error']);
 const app = await NestFactory.createApplicationContext(ConsoleModule, { logger: ['error'] });
 const db = app.get<Db>(DB),
   rooms = app.get(RoomsService),
-  accts = app.get(AccountsService);
-const log = (target: string | null, details?: Record<string, unknown>) =>
-  db.insert(adminLog).values({ command, target, details });
+  accts = app.get(AccountsService),
+  adminLog = app.get(AdminLog);
+const log = (target: string | null, details?: Record<string, unknown>) => adminLog.write(command, target, details);
 const date = (d: string | Date) => new Date(d).toLocaleString('fr-FR');
 let code = 0;
 

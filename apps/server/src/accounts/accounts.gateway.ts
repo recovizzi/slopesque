@@ -4,6 +4,7 @@ import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from
 import type { Socket } from 'socket.io';
 import { IntentRunner } from '../realtime/intent-runner.js';
 import { SocketServer } from '../realtime/socket-server.js';
+import { RoomMembers } from '../rooms/room-members.service.js';
 import { Presence } from '../rooms/presence.service.js';
 import type { SocketData } from '../rooms/room-rt.js';
 import { AccountsService } from './accounts.service.js';
@@ -14,6 +15,7 @@ export class AccountsGateway {
     private readonly intents: IntentRunner,
     private readonly accounts: AccountsService,
     private readonly presence: Presence,
+    private readonly members: RoomMembers,
     private readonly sockets: SocketServer,
   ) {}
 
@@ -21,6 +23,7 @@ export class AccountsGateway {
   profile(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.run('profile:update', b, async v => {
       const a = await this.accounts.updateProfile(this.intents.me(s).id, v);
+      if (v.hue != null) await this.members.setHue(a.id, v.hue); // my colour in every room
       (s.data as SocketData).account = a;
       await this.presence.profileChanged(a.id);
       return this.accounts.view(a);

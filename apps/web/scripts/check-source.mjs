@@ -10,9 +10,12 @@
 //      (`btn`…) outside design/;
 //   7. no element built by hand: no document.createElement, createRoot( or new DOMParser outside named exceptions
 //      (the app's root, canvas effects, flying pieces…); and lib/, design/ import nothing from features/ or app/.
+//   8. a function returned by useEffectEvent is never called from a useLayoutEffect callback (eslint-plugin-react-hooks
+//      does not enforce it): the effect event is for useEffect and listeners only.
 // Provisional exceptions: scripts/source-allowlist.mjs (each with its owner; the list only shrinks).
 import fs from 'node:fs';
 import path from 'node:path';
+import { effectEventCalls } from './effect-events.mjs';
 import { COLOURS_TS, CONTROLS, CSS_IMPORTS, DOM_BUILD, HTML } from './source-allowlist.mjs';
 
 const SRC = path.resolve(import.meta.dirname, '../src');
@@ -217,10 +220,15 @@ function checkDomBuild(list) {
 }
 errors.push(...checkDomBuild(files));
 
+// ---- useEffectEvent from a layout effect (8)
+for (const f of files)
+  if (/\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
+    for (const p of effectEventCalls(fs.readFileSync(path.join(SRC, f), 'utf8'))) errors.push(`${f}:${p}`);
+
 if (errors.length) {
   console.error(errors.map(e => `✗ ${e}`).join('\n'));
   process.exit(1);
 }
 console.log(
-  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand)`,
+  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand, effect events)`,
 );
