@@ -69,6 +69,8 @@ else warn('GIF', 'aucune clé : la fenêtre GIF le dit (voir MANQUES.md)');
 const insecure = !/^https:/.test(env.PUBLIC_URL) && !/\/\/(localhost|127\.)/.test(env.PUBLIC_URL);
 if (insecure) warn('Chiffrement', `${env.PUBLIC_URL} : connexion non chiffrée`);
 else ok('Chiffrement', /^https:/.test(env.PUBLIC_URL) ? 'https' : 'local (pas besoin)');
+if (env.NODE_ENV !== 'production' && !/^https?:\/\/(localhost|127\.|\[::1\])/.test(env.PUBLIC_URL))
+  warn('PUBLIC_URL', "adresse publique en développement : les envois d'images y partent et sont refusés (403)");
 warn('Sauvegardes', 'aucune : une base, un disque ou un salon supprimés ne se récupèrent pas');
 if (env.WEB_EXT_API_KEY && env.WEB_EXT_API_SECRET) ok('Signature Firefox', 'clés AMO en local');
 else warn('Signature Firefox', 'clés AMO absentes en local (la CI a les siennes, voir MANQUES.md)');
