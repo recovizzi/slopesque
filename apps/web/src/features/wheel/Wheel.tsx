@@ -3,8 +3,8 @@
 // stops on the drawn angle, from where the last draw left it: the same motion for everyone (the start is the server's
 // time, whatever this device's clock). The motion is drawn outside React, on the needle's transform, each frame.
 import { ACTIVITY_NAMES } from '@slopesque/shared';
-import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react';
-import { cls } from '../../design';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { cls, cssVars } from '../../design';
 import { C, f, itemColor, needleAt, needleTip, NEEDLE, R, sectors, type Spin, type WheelItem } from './model';
 
 interface WheelProps {
@@ -60,7 +60,7 @@ export function Wheel({ items, winner, spin, skew }: WheelProps) {
           <g
             key={s.i}
             className={cls('sector', s.i === winner && 'is-winner')}
-            style={{ '--c': itemColor(s.i) } as CSSProperties}
+            style={cssVars({ c: itemColor(s.i) })}
             data-i={s.i}
           >
             {s.path ? <path d={s.path} /> : <circle cx={C} cy={C} r={R} />}

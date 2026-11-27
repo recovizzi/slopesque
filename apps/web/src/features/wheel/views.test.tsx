@@ -51,13 +51,15 @@ describe('WheelLegend', () => {
   test('each proposition, its weight and share; the winner crowned', () => {
     const out = html(<WheelLegend items={[...items, { label: '', weight: '0' }]} winner={0} />);
     expect(out).toContain(
-      '<li class="win" style="--c:hsl(200 62% 62%)"><span class="swatch"></span><span class="legend-label"><span class="crown"><svg',
+      '<li class="win" style="--c:hsl(200 62% 62%)"><span class="swatch"></span><span class="legend-label"><span class="crown wheel-crown" role="img" aria-label="Gagnant" title="Gagnant"><svg',
     );
     expect(out).toContain('<span class="legend-label is-empty">Proposition 3</span><small>poids 0</small><b>0 %</b>');
     expect(out).toContain('<li style="--c:hsl(338 62% 62%)">');
   });
 
   test('an empty wheel', () => {
-    expect(html(<WheelLegend items={[]} />)).toBe('<p class="poll-wait">La roue est vide pour l&#x27;instant.</p>');
+    expect(html(<WheelLegend items={[]} />)).toBe(
+      '<div class="empty-state framed"><p class="note align-center inherit">La roue est vide pour l&#x27;instant.</p></div>',
+    );
   });
 });

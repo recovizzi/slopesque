@@ -1,4 +1,5 @@
-// ?kit: Segmented — in a Field; its sizes (xs, md, lg); a disabled option; options that wrap.
+// ?kit: Segmented — in a Field; its sizes (xs, md, lg); the width of its row (fill); a disabled option; options that
+// wrap.
 import { useState } from 'react';
 import { Field, Segmented } from '../../../design';
 import { KitItem } from '../parts';
@@ -25,6 +26,9 @@ export default function SegmentedDemo() {
       <KitItem label="lg">
         <Segmented size="lg" value={kind} onChange={setKind} label="Type de réponse" options={[...KINDS]} />
       </KitItem>
+      <Field as="div" label="lg, fill : la largeur de sa ligne">
+        <Segmented size="lg" fill value={kind} onChange={setKind} label="Type de réponse" options={[...KINDS]} />
+      </Field>
       <KitItem label="xs, wrap, 80 désactivé">
         <Segmented size="xs" wrap value={value} onChange={setValue} label="Valeur" options={values} />
       </KitItem>

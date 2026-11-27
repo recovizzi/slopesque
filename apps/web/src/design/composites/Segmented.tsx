@@ -5,7 +5,8 @@
 // Props: `options` ({ value, label, title?, disabled?, and any `data-*` attribute, set on its button: the e2e read
 // them }), `value`, `onChange(value)`, `label` (what is chosen, for screen readers), `size` (`xs`: small values side by
 // side; `md`, the default; `lg`: a form's main choice, wider and bold), `wrap` (the options go to the next line when
-// the row is full), `className` (placement). CSS custom properties: none.
+// the row is full), `fill` (the group takes the width of its row, its options share it equally: a form's main
+// choice), `className` (placement). CSS custom properties: none.
 import type { ReactNode } from 'react';
 import { cls } from '../cls';
 import { onArrowKey, tabStop } from './arrows';
@@ -25,6 +26,8 @@ export interface SegmentedProps<T extends string> {
   size?: 'xs' | 'md' | 'lg';
   /** The options wrap to the next line when the row is full. */
   wrap?: boolean;
+  /** The group takes its row's width, the options share it equally. */
+  fill?: boolean;
   className?: string;
 }
 
@@ -35,6 +38,7 @@ export function Segmented<T extends string>({
   label,
   size = 'md',
   wrap,
+  fill,
   className,
 }: SegmentedProps<T>) {
   const disabled = options.map(o => !!o.disabled),
@@ -42,7 +46,7 @@ export function Segmented<T extends string>({
     stop = tabStop(chosen, disabled);
   return (
     <span
-      className={cls('seg-group', size !== 'md' && size, wrap && 'wrap', className)}
+      className={cls('seg-group', size !== 'md' && size, wrap && 'wrap', fill && 'fill', className)}
       role="group"
       aria-label={label}
       onKeyDown={e => onArrowKey(e, '.seg', chosen, disabled, i => onChange(options[i]!.value))}

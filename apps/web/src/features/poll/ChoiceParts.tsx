@@ -1,7 +1,7 @@
 // The small pieces a choice is shown with, while writing, answering and in the results: its picture, its name, and
 // the crown of the poll's number 1.
 import type { PollPicView } from '@slopesque/shared';
-import { Icon, RichText } from '../../design';
+import { Crown, RichText } from '../../design';
 
 export type CustomEmoji = readonly { name: string; url: string }[];
 
@@ -22,8 +22,5 @@ export const ChoicePic = ({ pic }: { pic: PollPicView }) => (
 export const ChoiceLabel = ({ text, i, custom }: { text: string; i: number; custom: CustomEmoji }) =>
   text.trim() ? <RichText text={text} custom={custom} links={false} /> : <i>{`Choix ${i + 1}`}</i>;
 
-export const Crown = () => (
-  <span className="crown" title="Numéro 1">
-    <Icon name="crown" />
-  </span>
-);
+/** The crown of the poll's number 1 (13 px, poll-crown). */
+export const FirstCrown = () => <Crown label="Numéro 1" className="poll-crown" />;

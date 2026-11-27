@@ -38,11 +38,25 @@ describe('markup', () => {
     expect(Card).toBe(PageCard);
     expect(html(<PageCard title="Oups" tone="offline" />)).toBe('<div class="room-card offline"><h1>Oups</h1></div>');
   });
-  test('Note align, EmptyState, LoadingState', () => {
+  test('Note align and size, EmptyState (framed), LoadingState', () => {
     expect(html(<Note align="center">x</Note>)).toBe('<p class="note align-center">x</p>');
+    expect(
+      html(
+        <Note align="center" size="inherit">
+          x
+        </Note>,
+      ),
+    ).toBe('<p class="note align-center inherit">x</p>');
     expect(html(<EmptyState action={<i />}>Rien</EmptyState>)).toBe(
       '<div class="empty-state"><p class="note align-center">Rien</p><i></i></div>',
     );
+    expect(
+      html(
+        <EmptyState framed className="x">
+          Rien
+        </EmptyState>,
+      ),
+    ).toBe('<div class="empty-state framed x"><p class="note align-center inherit">Rien</p></div>');
     expect(html(<LoadingState>Connexion…</LoadingState>)).toContain('role="status" aria-busy="true"');
   });
   test('Choice keeps its markup, and gains media, tile and selected', () => {
@@ -95,6 +109,11 @@ describe('Thumb', () => {
     expect(onRemove).toHaveBeenCalledOnce();
     rerender(<Thumb src="a.png" onRemove={onRemove} removeLabel="Retirer la photo" />);
     expect(screen.getByRole('button', { name: 'Retirer la photo' }).title).toBe('Retirer la photo');
+  });
+  test('its picture is not draggable (dropped back on its zone, it would be sent again)', () => {
+    expect(html(<Thumb src="a.png" fit="contain" />)).toContain(
+      '<img class="thumb-img contain" src="a.png" alt="" draggable="false"/>',
+    );
   });
 });
 

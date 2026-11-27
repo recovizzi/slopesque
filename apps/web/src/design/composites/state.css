@@ -1,4 +1,9 @@
-/* EmptyState (.empty-state) and LoadingState (.loading-state): what a list shows with nothing in it, or on its way. */
+/* EmptyState (.empty-state; .framed: in a dashed frame) and LoadingState (.loading-state): what a list shows with
+   nothing in it, or on its way. */
+:root {
+  /* the frame's own geometry: 20 px has no token */
+  --empty-framed-padding: var(--space-14) 20px;
+}
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -10,6 +15,11 @@
   width: 24px;
   height: 24px;
   color: var(--muted);
+}
+.empty-state.framed {
+  padding: var(--empty-framed-padding);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
 }
 .loading-state {
   padding: var(--space-8);

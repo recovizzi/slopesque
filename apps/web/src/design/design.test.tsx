@@ -147,6 +147,9 @@ describe('components keep the classes of the app', () => {
       '<span class="seg-group xs wrap" role="group"><button type="button" class="seg" aria-pressed="false" tabindex="-1" disabled="" data-v="a">80</button><button type="button" class="seg on" aria-pressed="true" tabindex="0" data-v="b">90</button></span>',
     );
     expect(
+      html(<Segmented value="a" size="lg" fill onChange={() => undefined} options={[{ value: 'a', label: 'A' }]} />),
+    ).toContain('<span class="seg-group lg fill" role="group">');
+    expect(
       html(<Tabs variant="pills" value="a" onChange={() => undefined} tabs={[{ id: 'a', label: 'Tendances' }]} />),
     ).toMatch(/^<div class="tabs pills"><div class="tab-list" role="tablist">/);
     expect(

@@ -2,8 +2,9 @@
 // converted for the poll), a GIF (a link to its provider, as in the chat: the GIF window with the recent ones and
 // favourites shared with the chat), a sticker of the room; or an emoji, written in the choice's text at the caret.
 // The GIF and emoji windows are the chat's (<GifPicker>, <EmojiPicker>), rendered by PollCompose while `gif` / `emoji`
-// say which choice they are for.
-import { useRef, useState, type Dispatch, type SetStateAction } from 'react';
+// say which choice they are for; so is the hidden file field (`file`, its ref: given, not returned, the object
+// returned holds no ref and is read while rendering).
+import { useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import type { StickerView } from '@slopesque/shared';
 import { upload } from '../../app/net';
 import { useStore } from '../../app/store';
@@ -13,9 +14,12 @@ import { atRow, insertAt, setChoice, setPic, type Draft, type DraftPic } from '.
 
 const MAX_TEXT = 40; // a choice's field (maxLength)
 
-export function useChoiceMedia(onDraft: Dispatch<SetStateAction<Draft>>, onNote: (s: string) => void) {
-  const file = useRef<HTMLInputElement>(null),
-    fileFor = useRef<number | null>(null);
+export function useChoiceMedia(
+  file: RefObject<HTMLInputElement | null>,
+  onDraft: Dispatch<SetStateAction<Draft>>,
+  onNote: (s: string) => void,
+) {
+  const fileFor = useRef<number | null>(null);
   // the windows open, with the choice (its row's key) and the "+" they are next to
   const [gif, setGif] = useState<({ key: number } & MediaTarget) | null>(null),
     [emoji, setEmoji] = useState<({ key: number } & MediaTarget) | null>(null);
@@ -34,8 +38,7 @@ export function useChoiceMedia(onDraft: Dispatch<SetStateAction<Draft>>, onNote:
   }
 
   return {
-    /** The hidden file field (+ → Image) and its change. */
-    file,
+    /** The hidden file field's change (+ → Image). */
     async onFile(f: File | undefined) {
       const key = fileFor.current;
       if (f && key !== null) await sendFile(key, f);

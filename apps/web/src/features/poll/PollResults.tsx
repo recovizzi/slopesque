@@ -2,10 +2,9 @@
 // free answers as cards (identical ones grouped, ×n), or the gradient's heatmap and each proposition's temperature.
 // The number 1 crowned; a tie for it said (or broken by the host's answer). Not secret: hovering a result shows who
 // gave it (data-names, read by the hover tip).
-import type { CSSProperties } from 'react';
 import type { PollAnswer, PollView } from '@slopesque/shared';
-import { cls, Note } from '../../design';
-import { ChoiceLabel, ChoicePic, Crown, type CustomEmoji } from './ChoiceParts';
+import { Badge, cls, cssVars, Meter, Note } from '../../design';
+import { ChoiceLabel, ChoicePic, FirstCrown, type CustomEmoji } from './ChoiceParts';
 import { Gradient, type Dot } from './Gradient';
 import { answers as answersText, percent, picOf, tempColor, type Point } from './model';
 import type { ShownPoll } from './PollAnswer';
@@ -46,12 +45,10 @@ export function PollResults({ poll, answers, outcome, who, secret, custom }: Pol
                 ) : (
                   anyPic && <span className="bar-pic empty" />
                 )}
-                {won(r.key) && <Crown />}
+                {won(r.key) && <FirstCrown />}
                 <ChoiceLabel text={r.label} i={+r.key} custom={custom} />
               </span>
-              <span className="bar-track">
-                <span className="bar-fill" style={{ width: `${pct}%` }} />
-              </span>
+              <Meter className="bar-meter" value={pct / 100} tone={won(r.key) ? 'accent' : 'soft'} />
               <span className="bar-count">{`${pct} % · ${r.value}`}</span>
             </li>
           );
@@ -63,12 +60,12 @@ export function PollResults({ poll, answers, outcome, who, secret, custom }: Pol
       <ul className="poll-cards">
         {outcome.ranked.map(r => (
           <li key={r.key} className={cls('answer-card', won(r.key) && 'win')} data-names={names(r.ids)}>
-            {won(r.key) && <Crown />}
+            {won(r.key) && <FirstCrown />}
             {r.label}
             {r.value > 1 && (
-              <span className="mult" title={`${r.value} joueurs`}>
+              <Badge className="mult" title={`${r.value} joueurs`}>
                 {`×${r.value}`}
-              </span>
+              </Badge>
             )}
           </li>
         ))}
@@ -91,10 +88,12 @@ export function PollResults({ poll, answers, outcome, who, secret, custom }: Pol
         <ol className="poll-temps">
           {outcome.ranked.map(r => (
             <li key={r.key} className={cls('temp', won(r.key) && 'win')}>
-              <span className="temp-badge" style={{ '--t': tempColor(r.value, values) } as CSSProperties}>
-                {`${r.value}°`}
-              </span>
-              {won(r.key) && <Crown />}
+              <Badge
+                tone="custom"
+                className="temp-badge"
+                style={cssVars({ 'badge-bg': tempColor(r.value, values) })}
+              >{`${r.value}°`}</Badge>
+              {won(r.key) && <FirstCrown />}
               <span>{r.label}</span>
             </li>
           ))}
