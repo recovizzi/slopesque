@@ -27,7 +27,7 @@ const Line = ({ what, why, much }: { what: ReactNode; why?: string; much: string
 
 export function TarotRules({ onClose }: { onClose: () => void }) {
   return (
-    <Modal title={`${CARD_GAME_NAMES.tarot} — les règles`} className="rules" closeButton onClose={onClose}>
+    <Modal title={`${CARD_GAME_NAMES.tarot} — les règles`} className="rules" size="lg" closeButton onClose={onClose}>
       <section>
         <h3>But</h3>
         <p>

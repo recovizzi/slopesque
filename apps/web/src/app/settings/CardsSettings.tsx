@@ -1,8 +1,9 @@
 // Partie, cards: moved here from App.tsx unchanged (the cards' own rewrite, task 3.2/3.3, takes it over).
 import { CARD_GAMES, CARD_PLAYERS, COINCHE_TARGETS, HOLDEM_EVERY, HOLDEM_STACKS, cardGameOf } from '@slopesque/shared';
+import { useState } from 'react';
 import { request } from '../net';
 import { useStore } from '../store';
-import { Button, Checkbox, Field, Note, Select } from '../../design';
+import { Button, Checkbox, ConfirmDialog, Field, Note, Select } from '../../design';
 import { TrumpArt } from '../../features/cards/tarot/TrumpArt';
 import { GAME_HELP } from './texts';
 
@@ -31,6 +32,7 @@ export function CardsSettings() {
     me = useStore(s => s.account)?.id,
     set = useStore(s => s.set),
     host = room.hostId === me;
+  const [ending, setEnding] = useState(false);
   const game = cardGameOf(room.activity),
     players = room.cards.settings[game] ?? CARD_PLAYERS[game][0];
   const hr = room.cards.settings.holdemRules ?? { stack: 1000, every: 10 },
@@ -167,15 +169,22 @@ export function CardsSettings() {
           {bots}
           {host && holdemOn && (
             <>
-              <Button
-                variant="danger"
-                onClick={async () => {
-                  if (confirm('Terminer la partie ? Les joueurs encore en jeu sont classés selon leurs jetons.'))
-                    ack(await request('holdem:end'));
-                }}
-              >
+              <Button variant="danger" onClick={() => setEnding(true)}>
                 Terminer la partie
               </Button>
+              {ending && (
+                <ConfirmDialog
+                  title="Terminer la partie ?"
+                  confirm="Terminer la partie"
+                  onCancel={() => setEnding(false)}
+                  onConfirm={async () => {
+                    setEnding(false);
+                    ack(await request('holdem:end'));
+                  }}
+                >
+                  Les joueurs encore en jeu sont classés selon leurs jetons.
+                </ConfirmDialog>
+              )}
               <Note>
                 Les joueurs encore en jeu sont classés selon leurs jetons ; chacun reçoit les points de sa place.
               </Note>

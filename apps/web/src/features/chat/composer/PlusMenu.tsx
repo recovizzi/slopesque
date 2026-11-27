@@ -23,7 +23,6 @@ export function PlusMenu({ open, onOpen, plusRef, onFile, onSticker, onGif, onEm
     <Popover
       open={open}
       onClose={() => onOpen(false)}
-      className="plus-wrap"
       trigger={
         <IconButton
           ref={plusRef}
@@ -35,7 +34,7 @@ export function PlusMenu({ open, onOpen, plusRef, onFile, onSticker, onGif, onEm
         />
       }
     >
-      <Menu className="plus-menu">
+      <Menu>
         <MenuItem icon="file" onClick={item(onFile)}>
           Fichier
         </MenuItem>

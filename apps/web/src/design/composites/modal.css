@@ -1,5 +1,7 @@
 /* Modal: a window over the whole panel (.modal above .modal-backdrop), its head with a close button (.rules-head),
-   its buttons (.modal-buttons). */
+   its buttons (.modal-buttons), a line of text (.modal-text); sizes .md and .lg (sm: none).
+   Custom properties, set on a feature's own class: --modal-width (a width outside the sizes: 380px for sm),
+   --modal-gap (the space between the parts of a form window: --space-6). */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -12,15 +14,24 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: min(380px, calc(100vw - 32px));
+  width: min(var(--modal-width, 380px), calc(100vw - 32px));
   max-height: calc(100vh - 32px);
   overflow: auto;
   padding: var(--space-9);
-  gap: var(--space-6);
+  gap: var(--modal-gap, var(--space-6));
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow);
+}
+.modal.md {
+  --modal-width: 440px;
+}
+.modal.lg {
+  --modal-width: 560px;
+}
+.modal:focus {
+  outline: none; /* focused only when it holds no control: the window itself is the frame */
 }
 .modal h2 {
   margin: 0;
@@ -36,6 +47,9 @@
   justify-content: flex-end;
   gap: var(--space-4);
   margin-top: var(--space-2);
+}
+.modal-text {
+  margin: 0;
 }
 .modal-list {
   margin: 0;

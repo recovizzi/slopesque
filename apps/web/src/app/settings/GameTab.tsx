@@ -1,12 +1,13 @@
 // Partie: the activity first (the host changes it, the others read it: GameInfo.tsx), then its settings — each
 // activity's own — and the reset of its ranking.
 import { ACTIVITY_NAMES, READY_ACTIVITIES, SCORE_NAMES, scoreKey, type ActivityChoice } from '@slopesque/shared';
+import { useState } from 'react';
 import { request } from '../net';
 import { useStore } from '../store';
 import { CardsSettings } from './CardsSettings';
 import { GameInfo } from './GameInfo';
 import { ACT_HELP, SETTINGS_TITLES } from './texts';
-import { Button, Field, Note, Select } from '../../design';
+import { Button, ConfirmDialog, Field, Note, Select } from '../../design';
 import { DiskSettings } from '../../features/disk/DiskSettings';
 import { PollSettings } from '../../features/poll/PollWheel';
 import { WebSettings } from '../../features/web/WebSettings';
@@ -34,6 +35,7 @@ export function GameTab() {
   const room = useStore(s => s.room),
     me = useStore(s => s.account)?.id,
     set = useStore(s => s.set);
+  const [resetting, setResetting] = useState(false);
   if (!room) return <Note>Entre dans un salon pour voir sa partie.</Note>;
   if (room.hostId !== me) return <GameInfo />;
   const act = room.activity.activity,
@@ -65,9 +67,23 @@ export function GameTab() {
       {key && (
         <>
           <hr />
-          <Button variant="danger" icon="reset" onClick={async () => ack(await request('game:reset'))}>
+          <Button variant="danger" icon="reset" onClick={() => setResetting(true)}>
             Réinitialiser la partie
           </Button>
+          {resetting && (
+            <ConfirmDialog
+              title="Réinitialiser la partie ?"
+              confirm="Réinitialiser"
+              onCancel={() => setResetting(false)}
+              onConfirm={async () => {
+                setResetting(false);
+                ack(await request('game:reset'));
+              }}
+            >
+              Les scores du classement {SCORE_NAMES[key]} sont effacés : tout le monde repart de zéro. Le palmarès est
+              gardé.
+            </ConfirmDialog>
+          )}
           <Note>
             Remet le classement {SCORE_NAMES[key]} à zéro (les autres jeux gardent le leur). Le palmarès est toujours
             gardé.

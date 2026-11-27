@@ -1,0 +1,46 @@
+/* Popover and Menu: the wrapper of a button and what it opens (.popover), the menu itself (.menu, above its button;
+   .menu.bottom below it) and its items (buttons, an icon and a text). No custom property. */
+.popover {
+  position: relative;
+}
+.menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-3));
+  z-index: var(--z-pop);
+  min-width: 150px;
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.menu.bottom {
+  top: calc(100% + var(--space-2));
+  bottom: auto;
+}
+/* 9 and 7 px, kept exact (no token): rounded to their neighbour token with the other odd values (9.17) */
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-4) + 1px);
+  padding: calc(var(--space-3) + 1px) var(--space-5);
+  border: 0;
+  border-radius: calc(var(--radius-sm) + 1px);
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font-weight: 600;
+}
+.menu button:hover,
+.menu button:focus-visible {
+  background: var(--surface-2);
+  outline: none;
+}
+.menu svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}

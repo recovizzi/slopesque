@@ -38,7 +38,7 @@ const HANDS: [string, string, string][] = [
 
 export function HoldemRules({ onClose }: { onClose: () => void }) {
   return (
-    <Modal title={`${CARD_GAME_NAMES.holdem} — les règles`} className="rules" closeButton onClose={onClose}>
+    <Modal title={`${CARD_GAME_NAMES.holdem} — les règles`} className="rules" size="lg" closeButton onClose={onClose}>
       <section>
         <h3>But</h3>
         <p>

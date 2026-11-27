@@ -33,7 +33,7 @@ export { useDismiss, useEscape, useFileDrop, type FileDropOptions } from './hook
 export { HoverTip } from './composites/HoverTip';
 export { Icon, type IconName, type IconProps } from './primitives/Icon';
 export { IconButton, type IconButtonProps } from './primitives/IconButton';
-export { Modal, ModalButtons, type ModalProps } from './composites/Modal';
+export { Modal, ModalButtons, type ModalProps, type ModalSize } from './composites/Modal';
 export { DropZone, type DropZoneProps } from './composites/DropZone';
 export { EmptyState, type EmptyStateProps } from './composites/EmptyState';
 export { List, ListRow, type ListProps, type ListRowProps } from './composites/List';
@@ -41,7 +41,7 @@ export { LoadingState, type LoadingStateProps } from './composites/LoadingState'
 export { Note, type NoteProps, type NoteTone } from './composites/Note';
 export { Panel, PanelHead, type PanelHeadProps, type PanelProps, type PanelTone } from './composites/Panel';
 export { Thumb, type ThumbProps } from './primitives/Thumb';
-export { Menu, MenuItem, Popover, type PopoverProps } from './composites/Popover';
+export { Popover, type PopoverProps } from './composites/Popover';
 export { Pressable, type PressableProps } from './primitives/Pressable';
 export { Range, type RangeProps } from './primitives/Range';
 export { RichText, type RichTextProps } from './composites/RichText';
@@ -52,3 +52,6 @@ export { Tabs, type TabItem, type TabsProps } from './composites/Tabs';
 export { TextInput, type TextInputProps } from './primitives/TextInput';
 export { Timer, useNow, type TimerProps } from './composites/Timer';
 export { Who } from './composites/Who';
+export { ConfirmDialog, type ConfirmDialogProps } from './composites/ConfirmDialog';
+export { Menu, MenuItem, type MenuProps } from './composites/Menu';
+export { Toast, Toaster, type ToastItem, type ToastProps, type ToasterProps } from './composites/Toast';

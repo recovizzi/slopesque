@@ -185,8 +185,8 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
   primitives/ un élément sans logique d'application : Button, IconButton, Pressable, TextInput, Select, Checkbox,
               Range, FileInput, Icon (+ icons.tsx), Avatar, Badge, Chip / Dot
   composites/ plusieurs primitives et un comportement : Field, Note, EmptyState, Choice, Segmented, Tabs, Modal,
-              Drawer, Popover / Menu, Floating (fenêtre près de son bouton : emoji, GIF), HoverTip (l'infobulle des
-              noms), Card, Timer, RichText, Who
+              ConfirmDialog, Drawer, Popover / Menu, Floating (fenêtre près de son bouton : emoji, GIF), Toast /
+              Toaster, HoverTip (l'infobulle des noms), Card, Timer, RichText, Who
   game/       les pièces partagées par les activités (à venir)
   cls.ts (cls, cssVars), hooks.ts : sous toutes les couches ; index.ts : tout, réexporté
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)

@@ -1,18 +1,10 @@
 /* The GIF window (gifs/GifPicker.tsx). */
 /* the GIF window: search, tabs, two columns loaded by pages while scrolling */
 .gif-pop {
-  position: fixed;
-  z-index: var(--z-pop);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-.gif-pop[hidden] {
-  display: none;
 }
 .gif-head {
   padding: var(--space-4) var(--space-4) var(--space-2);

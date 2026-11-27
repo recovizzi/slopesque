@@ -73,6 +73,7 @@
   --z-drag: 65; /* a card in flight */
   --z-modal-backdrop: 70; /* behind a window */
   --z-modal: 71; /* a window */
+  --z-toast: 80; /* a toast: over everything, a window included */
 
   /* radii */
   --radius-xs: 4px;
