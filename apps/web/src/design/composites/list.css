@@ -8,8 +8,10 @@
   gap: var(--list-gap, var(--space-3));
   margin: 0;
   padding: 0;
-  min-width: 0;
   list-style: none;
+}
+:where(.list) {
+  min-width: 0; /* without weight: a List in the left drawer keeps the drawer's minimum width (drawer.css) */
 }
 .list.divided {
   gap: 0;
