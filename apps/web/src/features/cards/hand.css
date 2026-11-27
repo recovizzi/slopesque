@@ -46,9 +46,13 @@
   text-align: center;
   min-height: 16px;
 }
+/* the results over the pile (a ResultsPanel: its look is the library's) */
 .cg-results {
   position: absolute;
   z-index: 3;
+}
+/* the Hold'em's and the Coinche's results, hand-made until they use ResultsPanel (9.16): the same look */
+.cg-results:where(:not(.results-panel)) {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -59,11 +63,11 @@
   box-shadow: var(--shadow);
   min-width: 220px;
 }
-.cg-results h3 {
+.cg-results:where(:not(.results-panel)) h3 {
   margin: 0;
   font-size: var(--text-base);
 }
-.cg-results ol {
+.cg-results:where(:not(.results-panel)) ol {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -72,13 +76,13 @@
   gap: var(--space-2);
   width: 100%;
 }
-.cg-results li {
+.cg-results:where(:not(.results-panel)) li {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   font-size: var(--text-md);
 }
-.cg-results .pts {
+.cg-results:where(:not(.results-panel)) .pts {
   font-weight: 800;
   color: var(--accent);
 }
@@ -138,8 +142,7 @@
   text-align: center;
   padding: var(--space-2) 0 var(--space-4);
 }
-.cg-watch .note {
-  margin: 0;
+.cg-watch-text {
   max-width: 46ch;
 }
 .cg-join svg {
@@ -173,18 +176,18 @@
   width: 15px;
   height: 15px;
 }
-.cg-results li b,
-.cg-results .res-name {
+.cg-results:where(:not(.results-panel)) li b,
+.cg-results:where(:not(.results-panel)) .res-name {
   flex: 1;
   font-weight: 700;
 }
-.cg-results li .seat-bot {
+.cg-results:where(:not(.results-panel)) li .seat-bot {
   margin-left: -3px;
 }
-.cg-results li.is-bot {
+.cg-results:where(:not(.results-panel)) li.is-bot {
   color: var(--muted);
 }
-.cg-results li.is-bot .pts {
+.cg-results:where(:not(.results-panel)) li.is-bot .pts {
   color: var(--muted);
 }
 .card-fly {

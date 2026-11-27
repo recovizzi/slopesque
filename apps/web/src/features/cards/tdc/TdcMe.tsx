@@ -1,10 +1,11 @@
 // My side of the Trou du cul's table: my hand in a fan (cards of one value chosen together), leave the table (a robot
 // plays my hand), my role, the hint, pass or play — or, watching, the way to a seat: mine back, a robot's, or none.
 import { Tdc as T } from '@slopesque/engines';
-import { Button, cls, Note } from '../../../design';
+import { Button } from '../../../design';
 import { Hand, useSelection } from '../Hand';
 import type { JoinSeats, TableActions } from '../model';
-import { RoleBadge } from '../SeatPill';
+import { TableBadge } from '../SeatPill';
+import { LeaveTableButton, WatchBar } from '../TablePieces';
 import { hint, joinText, pick } from './model';
 import { TdcCard } from './TdcCard';
 
@@ -21,17 +22,8 @@ export function TdcMe({ t, me, act }: { t: T.Tdc; me: string; act: TableActions 
         onPick={id => choose(pick(mine, chosen, id))}
       />
       <div className="cg-actions">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="cg-leave"
-          data-action="table-leave"
-          title="Un robot joue ta main à ta place"
-          onClick={() => act.send('table:leave')}
-        >
-          Quitter la table
-        </Button>
-        {role && <RoleBadge role={role}>{T.ROLES[role].name}</RoleBadge>}
+        <LeaveTableButton onLeave={() => act.send('table:leave')} />
+        {role && <TableBadge kind={role}>{T.ROLES[role].name}</TableBadge>}
         <span className="cg-hint">{hint(t, me, sel)}</span>
         <Button
           variant="ghost"
@@ -56,18 +48,5 @@ export function TdcMe({ t, me, act }: { t: T.Tdc; me: string; act: TableActions 
 /** Watching: join the table, at a seat a robot plays (my own first); a full table: the error on the button. */
 export function TdcWatch({ seats, over, act }: { seats: JoinSeats; over: boolean; act: TableActions }) {
   const { label, why } = joinText(seats, over);
-  return (
-    <div className="cg-watch">
-      <Note>{`Tu regardes la partie. ${why}`}</Note>
-      <Button
-        className={cls('cg-join', seats.full && 'is-error')}
-        icon="users"
-        data-action="table-join"
-        aria-invalid={seats.full || undefined}
-        onClick={act.join}
-      >
-        {label}
-      </Button>
-    </div>
-  );
+  return <WatchBar text={`Tu regardes la partie. ${why}`} label={label} icon full={seats.full} onJoin={act.join} />;
 }

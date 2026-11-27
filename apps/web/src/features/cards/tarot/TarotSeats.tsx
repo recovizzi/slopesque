@@ -5,7 +5,7 @@ import { memo } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
 import { cls } from '../../../design';
 import type { Seated, WhoOf } from '../model';
-import { RoleBadge, SeatPill, Seats } from '../SeatPill';
+import { SeatPill, Seats, TableBadge } from '../SeatPill';
 import { bidName } from './model';
 
 const { BIDS, HANDFUL_NAMES } = TA;
@@ -72,25 +72,25 @@ const TarotSeat = memo(function TarotSeat(props: TarotSeatProps) {
   const sub = (taker || partner || bid || handful || chelem || won > 0) && (
     <>
       {taker ? (
-        <RoleBadge role="president" title={`Preneur : ${taker}`}>
+        <TableBadge kind="president" title={`Preneur : ${taker}`}>
           Preneur
-        </RoleBadge>
+        </TableBadge>
       ) : partner ? (
-        <RoleBadge role="vice">Partenaire</RoleBadge>
+        <TableBadge kind="vice">Partenaire</TableBadge>
       ) : (
-        bid && <RoleBadge>{bid}</RoleBadge>
+        bid && <TableBadge>{bid}</TableBadge>
       )}
       {handful && (
-        <RoleBadge role="handful" title={`${handfulCards} atouts montrés`}>
+        <TableBadge kind="handful" title={`${handfulCards} atouts montrés`}>
           {handful}
-        </RoleBadge>
+        </TableBadge>
       )}
-      {chelem && <RoleBadge role="chelem">Chelem annoncé</RoleBadge>}
+      {chelem && <TableBadge kind="chelem">Chelem annoncé</TableBadge>}
       {won > 0 && (
-        <span
-          className="seat-tricks"
+        <TableBadge
+          kind="tricks"
           title={showTricks ? 'Survoler pour voir ses plis' : "Plis cachés : l'hôte a désactivé leur consultation"}
-        >{`${won} pli${won > 1 ? 's' : ''}`}</span>
+        >{`${won} pli${won > 1 ? 's' : ''}`}</TableBadge>
       )}
     </>
   );

@@ -1,9 +1,10 @@
 // The middle of the Tarot's table: the chien shown, the trick (each card above its player's name; the trick just
 // taken stays until it goes to its winner), or the deal's count — each player's mark, the next deal.
 import { Tarot as TA } from '@slopesque/engines';
-import { Button, Dot, Note } from '../../../design';
+import { HostNext, ResultsPanel, ScoreRow } from '../../../design';
 import type { WhoOf } from '../model';
-import { RoleBadge } from '../SeatPill';
+import { TableBadge } from '../SeatPill';
+import { TableCard } from '../TablePieces';
 import { closedTrick, resultLine, resultTitle } from './model';
 import { TarotCard } from './TarotCard';
 
@@ -23,9 +24,9 @@ export function TarotPile({ t, host, who, name, showLast, onDeal }: TarotPilePro
     return (
       <div className="tarot-trick dog">
         {t.chien.map(cd => (
-          <span key={cd.id} className="pcard on-table" data-card={cd.id}>
+          <TableCard key={cd.id} id={cd.id}>
             <TarotCard card={cd} />
-          </span>
+          </TableCard>
         ))}
       </div>
     );
@@ -34,51 +35,45 @@ export function TarotPile({ t, host, who, name, showLast, onDeal }: TarotPilePro
       <div className="tarot-trick">
         {(closedTrick(t, showLast) ? t.lastTrick : t.trick).map(p => (
           <span key={p.card.id} className="trick-card">
-            <span className="pcard on-table" data-card={p.card.id}>
+            <TableCard id={p.card.id}>
               <TarotCard card={p.card} />
-            </span>
+            </TableCard>
             <small>{name(p.by)}</small>
           </span>
         ))}
       </div>
     );
   if (t.phase !== 'done') return null;
-  const deal = host && (
-    <Button data-action="cards-deal" onClick={onDeal}>
-      Donne suivante
-    </Button>
+  const next = (waiting: string | null) => (
+    <HostNext host={host} label="Donne suivante" waiting={waiting} action="cards-deal" onNext={onDeal} />
   );
-  if (!t.result)
-    return (
-      <div className="cg-results">
-        <h3>{t.note}</h3>
-        {deal}
-      </div>
-    );
+  if (!t.result) return <ResultsPanel title={t.note} className="cg-results" footer={next(null)} />;
   const r = t.result;
   return (
-    <div className="cg-results tarot-results">
-      <h3>{resultTitle(t, name)}</h3>
-      <Note>{resultLine(t)}</Note>
-      <ol>
-        {t.seats.map(id => (
-          <li key={id}>
-            <Dot color={who(id).color} />
-            <b>{name(id)}</b>
-            {id === r.taker ? (
-              <RoleBadge role="president">Preneur</RoleBadge>
+    <ResultsPanel
+      title={resultTitle(t, name)}
+      note={resultLine(t)}
+      className="cg-results tarot-results"
+      footer={next("L'hôte lance la donne suivante.")}
+    >
+      {t.seats.map(id => (
+        <ScoreRow
+          key={id}
+          color={who(id).color}
+          who={name(id)}
+          badge={
+            id === r.taker ? (
+              <TableBadge kind="president">Preneur</TableBadge>
             ) : id === r.partner ? (
-              <RoleBadge role="vice">Partenaire</RoleBadge>
+              <TableBadge kind="vice">Partenaire</TableBadge>
             ) : (
-              <RoleBadge>Défense</RoleBadge>
-            )}
-            <span
-              className={r.marks[id]! < 0 ? 'pts neg' : 'pts'}
-            >{`${r.marks[id]! > 0 ? '+' : ''}${r.marks[id]}`}</span>
-          </li>
-        ))}
-      </ol>
-      {deal || <Note>L'hôte lance la donne suivante.</Note>}
-    </div>
+              <TableBadge>Défense</TableBadge>
+            )
+          }
+          points={r.marks[id]!}
+          zero="0"
+        />
+      ))}
+    </ResultsPanel>
   );
 }

@@ -8,7 +8,7 @@ import { Tdc as T } from '@slopesque/engines';
 import { cls } from '../../../design';
 import type { JoinSeats, Late, Seated, TableActions, WhoOf } from '../model';
 import { CardBack } from '../PlayingCard';
-import { KickButton, RoleBadge, SeatPill, Seats } from '../SeatPill';
+import { KickButton, SeatPill, Seats, TableBadge } from '../SeatPill';
 import { TableHead } from '../TableHead';
 import { pileText, seatState } from './model';
 import { TdcMe, TdcWatch } from './TdcMe';
@@ -113,7 +113,7 @@ const TdcSeat = memo(function TdcSeat({
       sub={
         (role || state) && (
           <>
-            {role && <RoleBadge role={role}>{ROLES[role].name}</RoleBadge>}
+            {role && <TableBadge kind={role}>{ROLES[role].name}</TableBadge>}
             {state && <span className="seat-state">{state}</span>}
           </>
         )
