@@ -24,7 +24,8 @@
   width: 270px;
   border-right-color: var(--border);
 }
-.drawer-left > * {
+/* its content keeps its width while it opens (.drawer: above a List's own min-width) */
+.drawer.drawer-left > * {
   min-width: 270px;
 }
 @media (max-width: 640px) {
