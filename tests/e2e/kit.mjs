@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { fontEnv } from './visual/font.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const DIST = path.join(ROOT, 'tests/e2e/.cache/kit'),
@@ -26,27 +27,10 @@ if (!args.includes('--no-build')) {
 }
 if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error(`${DIST} has no build: run without --no-build`);
 
-/** The emoji font the e2e suites give their browser (lib.mjs downloads it into tests/e2e/.cache/fonts/), if there. */
-function fontEnv() {
-  const dir = path.join(ROOT, 'tests/e2e/.cache/fonts');
-  if (process.platform !== 'linux' || !fs.existsSync(path.join(dir, 'NotoColorEmoji.ttf'))) {
-    console.warn(
-      'no colour emoji font in tests/e2e/.cache/fonts (an e2e suite downloads it): emoji drawn by the system',
-    );
-    return undefined;
-  }
-  const conf = path.join(dir, 'fonts.conf');
-  fs.writeFileSync(
-    conf,
-    `<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include><dir>${dir}</dir><cachedir>${path.join(dir, 'cache')}</cachedir></fontconfig>`,
-  );
-  return { ...process.env, FONTCONFIG_FILE: conf };
-}
-
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ env: fontEnv() });
+const browser = await chromium.launch({ env: await fontEnv() });
 let shots = 0,
   errors = 0;
 const sections = new Set();
