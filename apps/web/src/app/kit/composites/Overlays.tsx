@@ -1,4 +1,4 @@
-// ?kit: what opens next to its button — a Popover holding a Menu (below its button, open; above it), a Floating window.
+// ?kit: what opens next to its button — a Floating window, a Popover holding a Menu (above its button; below it, open).
 import { useState } from 'react';
 import { Button, Floating, IconButton, Menu, MenuItem, Note, Popover } from '../../../design';
 
@@ -33,7 +33,7 @@ function MenuDemo({ side, start = false }: { side: 'top' | 'bottom'; start?: boo
           GIF
         </MenuItem>
         <MenuItem icon="smile" disabled onClick={close}>
-          Emoji (désactivé)
+          Emoji
         </MenuItem>
       </Menu>
     </Popover>
@@ -44,8 +44,6 @@ export default function Overlays() {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   return (
     <div className="kit-row kit-pops">
-      <MenuDemo side="bottom" start />
-      <MenuDemo side="top" />
       <Button variant="ghost" onClick={e => setAnchor(anchor ? null : e.currentTarget)} aria-expanded={!!anchor}>
         Ouvrir une fenêtre flottante
       </Button>
@@ -54,6 +52,8 @@ export default function Overlays() {
           <Note>Une fenêtre près de son bouton : Échap, un clic dehors ou un redimensionnement la ferment.</Note>
         </Floating>
       )}
+      <MenuDemo side="top" />
+      <MenuDemo side="bottom" start />
     </div>
   );
 }

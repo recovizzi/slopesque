@@ -150,8 +150,9 @@ body.kit #app {
 }
 /* Popover, Menu, Floating: room under the menu shown open below its button; the floating window's own frame */
 .kit-pops {
+  justify-content: flex-end;
   align-items: flex-start;
-  min-height: 190px;
+  min-height: 230px;
 }
 .kit-floating {
   padding: var(--space-6);
