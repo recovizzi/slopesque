@@ -2,7 +2,7 @@
 // photo, presence, social credit (in the Chat activity) and role; the host can hand over the role.
 import type { MemberView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
-import { Avatar, cls, Icon, IconButton, Note, useNow } from '../../design';
+import { Avatar, cls, Icon, IconButton, Note, Presence } from '../../design';
 import { CreditBadge } from '../credit/Credit';
 
 export function People({ onGiveHost }: { onGiveHost: (m: MemberView) => void }) {
@@ -25,7 +25,7 @@ export function People({ onGiveHost }: { onGiveHost: (m: MemberView) => void }) 
                   <i>(toi)</i>
                 </>
               )}
-              <PresenceIcon m={p} host={p.id === room.hostId} />
+              <Presence state={p.presence} since={p.awaySince} host={p.id === room.hostId} />
             </span>
             {room.activity.activity === 'chat' && <CreditBadge v={p.credit} />}
             <span className="role">
@@ -58,25 +58,6 @@ export function People({ onGiveHost }: { onGiveHost: (m: MemberView) => void }) 
         Pas de classement dans cette activité : les scores sont gardés tels quels jusqu'à une réinitialisation de la
         partie (onglet Partie).
       </Note>
-    </>
-  );
-}
-
-/** Away (the window or the extension closed): a moon, with the minutes; 5 min or more, the moon and its z. */
-export function PresenceIcon({ m, host }: { m: MemberView; host: boolean }) {
-  const now = useNow(30_000, m.presence !== 'here');
-  if (m.presence === 'here' || m.awaySince === null) return null;
-  const mins = Math.max(1, Math.floor((now - m.awaySince) / 60_000)),
-    gone = mins >= 5;
-  return (
-    <>
-      {' '}
-      <span
-        className={`presence ${gone ? 'gone' : 'away'}`}
-        title={`Absence : ${mins} min${gone && host ? " · /hote donne le rôle d'hôte sans vote" : ''}`}
-      >
-        <Icon name={gone ? 'gone' : 'away'} />
-      </span>
     </>
   );
 }

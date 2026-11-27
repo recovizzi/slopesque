@@ -14,7 +14,7 @@ import type { ChatModal } from './composer/useSend';
 import { setPickerCustom } from './emoji/picker';
 import { MessageList } from './messages/MessageList';
 
-export { People, PresenceIcon } from './People';
+export { People } from './People';
 
 const NOTE_MS = 8000;
 

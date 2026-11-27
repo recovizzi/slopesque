@@ -27,6 +27,7 @@
   --wait: #b07400; /* waiting, pending */
   --wait-tint: #e0a020; /* … its background, mixed */
   --crown: #c99a06; /* the host's crown */
+  --presence-gone: #d97706; /* away for 5 min or more (Presence's moon and its z) */
   --star: #ffc93c; /* a favourite */
   /* black at an opacity: shadows, scrims over a picture, backdrops */
   --shade-08: rgb(0 0 0 / 0.08);

@@ -1,9 +1,5 @@
 /* The chat (Chat.tsx, messages/, composer/, People.tsx): messages, reactions, replies, pictures, panels (upload,
    stickers), the + menu, the players' list. */
-/* The chat's own colours. */
-:root {
-  --presence-gone: #d97706;
-}
 .chat {
   list-style: none;
   margin: 0;

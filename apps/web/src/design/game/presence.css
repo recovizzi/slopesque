@@ -1,0 +1,13 @@
+/* Presence: a player's absence after the name (.presence; .gone from 5 min on). Moved from the chat's reply.css. */
+.presence {
+  display: inline-flex;
+  vertical-align: -2px;
+  color: var(--muted);
+}
+.presence svg {
+  width: 14px;
+  height: 14px;
+}
+.presence.gone {
+  color: var(--presence-gone);
+}
