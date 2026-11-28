@@ -19,29 +19,8 @@ export type {
   Holdem,
   HoldemView,
 } from './holdem/types.js';
-export {
-  STACKS,
-  EVERY,
-  DEFAULT_SETTINGS,
-  BLINDS,
-  MAX_SEATS,
-  CHIP_VALUES,
-  UNIT,
-  chipsOf,
-  rackOf,
-} from './holdem/chips.js';
-export {
-  deck,
-  card,
-  rankLabel,
-  rankName,
-  SUIT_NAME,
-  cardName,
-  HAND_NAMES,
-  evaluate,
-  handName,
-  type Eval,
-} from './holdem/cards.js';
+export { STACKS, EVERY, DEFAULT_SETTINGS, BLINDS, CHIP_VALUES, UNIT, chipsOf, rackOf } from './holdem/chips.js';
+export { deck, card, rankLabel, rankName, SUIT_NAME, cardName, evaluate, handName, type Eval } from './holdem/cards.js';
 export { alive, active, pot } from './holdem/seats.js';
 export { newGame, dealHand, options, act, type Options } from './holdem/game.js';
 export { pots, finish } from './holdem/showdown.js';

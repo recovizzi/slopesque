@@ -20,7 +20,7 @@ import { MediaService, type MediaRow } from '../media/media.service.js';
 import { RoomsService } from '../rooms/rooms.service.js';
 import { chatPollView, quote, type CreditData, type Row, type StoredChatPoll } from './message-views.js';
 
-export { chatPollView, type CreditData, type StoredChatPoll } from './message-views.js';
+export type { StoredChatPoll } from './message-views.js';
 
 @Injectable()
 export class ChatService implements OnModuleInit, OnModuleDestroy {

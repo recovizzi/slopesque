@@ -3,7 +3,6 @@ import type { Tarot } from '@slopesque/engines';
 import { z } from 'zod';
 import type { CardGameEntry, DealMode } from './table.js';
 
-export type TarotCardView = Tarot.TCard;
 /** The Tarot's deal as a seat sees it (engines' tarotView: the others' hands as backs, the partner once revealed). */
 export type TarotDealView = ReturnType<typeof Tarot.tarotView>;
 

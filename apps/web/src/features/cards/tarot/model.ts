@@ -54,7 +54,6 @@ export const CORNER_BOX = `M${I} ${I}H${I + W + F}A${F} ${F} 0 0 0 ${I + W} ${I 
 /** The number's place in its box. */
 export const CORNER_TEXT = { x: I + W / 2, y: I + H / 2 + 0.5 };
 
-export const BID_ORDER: Bid[] = ['pass', 'prise', 'garde', 'sans', 'contre'];
 export const bidName = (b: Bid) => (b === 'pass' ? 'Passe' : BIDS[b].name);
 /** What the player whose turn it is has to do, by phase. */
 export const DOING: Record<Tarot['phase'], string> = {
