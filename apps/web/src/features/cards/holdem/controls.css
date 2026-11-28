@@ -122,6 +122,10 @@ button.hd-rack-pile:disabled {
 .hd-table.is-many .hd-seat {
   padding-left: 7px;
 }
+/* no avatar (many seats, or a narrow panel): a narrower pill still reads its name */
+.hd-table.is-many .cg-seats {
+  --seat-min: 92px;
+}
 .hd-table.is-many .hd-card.mini {
   width: 16px;
   height: 23px;
@@ -147,6 +151,9 @@ button.hd-rack-pile:disabled {
   }
   .hd-seat .avatar {
     display: none;
+  }
+  .hd-table .cg-seats {
+    --seat-min: 92px;
   }
   .hd-rack {
     --chip: 18px;

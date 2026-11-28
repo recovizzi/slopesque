@@ -47,7 +47,7 @@ describe('a seat', () => {
     expect(li).toContain('<span class="seat-bot corner" title="Un robot joue cette place">');
     expect(li).not.toContain('seat-sub');
     expect(li).toContain('<span class="seat-name" title="Biscotte">Biscotte</span>');
-    expect(li).toContain('<span class="avatar xs" style="--c:var(--cg-robot)">B</span>'); // its initial, on its grey
+    expect(li).toContain('<span class="avatar xs seat-avatar" style="--c:var(--cg-robot)">B</span>'); // its initial, on its grey
   });
   test("a player's photo; what goes under and beside the name", () => {
     const li = html(
@@ -57,7 +57,7 @@ describe('a seat', () => {
         side={<b>3</b>}
       />,
     );
-    expect(li).toContain('class="avatar xs has-photo"');
+    expect(li).toContain('class="avatar xs has-photo seat-avatar"');
     expect(li).toContain('<span class="seat-sub">passe</span>');
     expect(li).toContain('<span class="seat-side"><b>3</b></span>');
   });

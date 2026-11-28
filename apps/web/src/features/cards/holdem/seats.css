@@ -9,9 +9,6 @@
   align-items: center;
   gap: 3px;
 }
-.hd-place {
-  min-width: 0;
-}
 .hd-place > .cg-seat {
   width: 100%;
 }
