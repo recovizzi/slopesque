@@ -9,6 +9,7 @@ import { commands } from './run/commands.mjs';
 import { games } from './run/games.mjs';
 import { gamesExtras } from './run/games-extras.mjs';
 import { lowtideEffects } from './run/lowtide-effects.mjs';
+import { narrowOffline } from './run/narrow.mjs';
 import { persistent } from './run/persistent.mjs';
 import { pictures } from './run/pictures.mjs';
 import { picturesExtras } from './run/pictures-extras.mjs';
@@ -34,6 +35,7 @@ await unread({ A, a, b });
 await cards({ a, b });
 await lowtideEffects({ a, b });
 await webDown({ A, B, a, b });
+await narrowOffline({ A, a, b });
 await restart({ A, a, b, key });
 await persistent();
 const D = await roomsAccount({

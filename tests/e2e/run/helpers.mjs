@@ -1,5 +1,5 @@
 // Helpers shared by the steps of the end-to-end run: a generated picture, a message sent, a file chosen in the chat menu,
-// the library's tooltip read, the chat's bottom, a second panel at 360 px.
+// the library's tooltip read, the chat's bottom, a second panel at 360 px, what overflows a narrow panel.
 import { check, until } from '../lib.mjs';
 
 export const png = async (frame, w, h, color) =>
@@ -73,4 +73,40 @@ export async function smallPanel(P) {
 export async function closeSmall(small, p) {
   await small.page.close();
   await p.page.bringToFront();
+}
+/** What reaches past the panel's width in `frame`: the page wider than the panel, the box `sel` (the stage) scrolled
+ *  sideways, each element of it beyond its sides (unless a box inside it clips it: a line cut with « … »). [] when
+ *  nothing does. */
+export const overflows = (frame, sel = '.stage') =>
+  frame.evaluate(sel => {
+    const out = [],
+      page = document.documentElement,
+      box = document.querySelector(sel);
+    if (page.scrollWidth > page.clientWidth) out.push(`the page: ${page.scrollWidth} > ${page.clientWidth} px`);
+    if (!box) return out;
+    if (box.scrollWidth > box.clientWidth) out.push(`${sel}: ${box.scrollWidth} > ${box.clientWidth} px`);
+    const r = box.getBoundingClientRect();
+    const clipped = e => {
+      for (let p = e.parentElement; p && p !== box; p = p.parentElement)
+        if (getComputedStyle(p).overflowX !== 'visible') return true;
+      return false;
+    };
+    for (const e of box.querySelectorAll('*')) {
+      const b = e.getBoundingClientRect();
+      if (b.width && (b.left < r.left - 1 || b.right > r.right + 1) && !clipped(e))
+        out.push(`${e.tagName.toLowerCase()}.${e.classList[0] ?? ''} ${Math.round(b.left)}..${Math.round(b.right)}`);
+    }
+    return out;
+  }, sel);
+/** The element is whole inside the panel's width, and seen (not hidden, not of zero size). */
+export const inside = el =>
+  el.evaluate(e => {
+    const b = e.getBoundingClientRect();
+    return b.width > 0 && b.height > 0 && b.left >= 0 && b.right <= innerWidth;
+  });
+/** The page `p` in the colour scheme `colorScheme` (light, dark), once its panel follows. */
+export async function scheme(p, colorScheme) {
+  await p.page.emulateMedia({ colorScheme });
+  const dark = colorScheme === 'dark';
+  return until(async () => (await p.frame.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches)) === dark);
 }
