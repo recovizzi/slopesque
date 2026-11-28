@@ -200,8 +200,9 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
   game/       les pièces partagées par les activités et les applications : StageLayout (la scène : en-tête, zone,
               actions) et StageHead (titre, sous-ligne, minuteur, outils ; variantes compact et bar), PlayerName (le nom
               et ses marques : « (toi) », hôte, absence, spectateur, robot), Presence (l'absence), PlayerRow
-              (sur ListRow) ; ResultsPanel / ScoreRow (résultats d'une manche, l'apparence
-              des jeux de cartes partout), HostNext (« Nouvelle manche » ou « L'hôte lance… »), Announce, RulesModal /
+              (sur ListRow) ; ResultsPanel / ScoreRow / ResultSteps (résultats d'une manche, l'apparence
+              des jeux de cartes partout : l'issue, les points, un court détail en étapes nommées, le calcul à la
+              demande), HostNext (« Nouvelle manche » ou « L'hôte lance… »), Announce, RulesModal /
               RulesSection
   cls.ts (cls, cssVars), hooks.ts, clock.ts (useNow) : sous toutes les couches ; index.ts : tout, réexporté
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
@@ -303,7 +304,7 @@ kit (`pnpm --filter @slopesque/e2e kit`) montrent sa nouvelle section.
 ajoutée à `app/styles.ts`, la scène branchée dans `app/Stage.tsx`, ses réglages dans `app/settings/`.
 
 **Ajouter un jeu de cartes (interface)** : `features/cards/<jeu>/` — `<Jeu>Table` (sur les pièces communes de
-`cards/` : `TableHead` (un `StageHead` compact), `SeatPill` / `Seats`, `TableBadge` (un `Badge` aux couleurs de la table), `Hand`, `PlayingCard`, `TableCard`, `LeaveTableButton`, `WatchBar`, `PreDeal` (avant la donne), `ChoiceCard` / `ChoiceHand` (des cartes-boutons, demi-cartes de détail au survol) et `Stamp` (DEAL / CANCEL), `ChipFace` et les pièces à bascule de `TableToggles.tsx` (`ChipToggle`, `ChipStackToggle`, `TrumpToggle`) ; ses résultats en `ResultsPanel` / `ScoreRow` / `HostNext`, ses annonces en `Announce`),
+`cards/` : `TableHead` (un `StageHead` compact), `SeatPill` / `Seats`, `TableBadge` (un `Badge` aux couleurs de la table), `Hand`, `PlayingCard`, `TableCard`, `LeaveTableButton`, `WatchBar`, `PreDeal` (avant la donne), `ChoiceCard` / `ChoiceHand` (des cartes-boutons, demi-cartes de détail au survol) et `Stamp` (DEAL / CANCEL), `ChipFace` et les pièces à bascule de `TableToggles.tsx` (`ChipToggle`, `ChipStackToggle`, `TrumpToggle`) ; ses résultats en `ResultsPanel` / `ScoreRow` / `ResultSteps` / `HostNext` dans `TableResults` (au premier plan, enfant direct de `.cards-game` : couches de la table `--cg-z-*` dans `cards.css`), leurs mots dans `<jeu>/results.ts` ou `model.ts` (chaque nombre tiré du moteur), ses annonces en `Announce`),
 `<Jeu>Rules` (une `RulesModal` et ses `RulesSection`), `model.ts` (libellés et calculs, testés), ses annonces, et si besoin `<jeu>-step.tsx` (ses étapes dans la file des vues, avec les outils
 de `queue.ts`) ; puis une ligne dans `CardsStage.tsx` (la table, les règles) et, s'il a des étapes, dans
 `useCardsQueue.tsx`.
