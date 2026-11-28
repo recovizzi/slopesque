@@ -62,6 +62,7 @@ import '../features/cards/stamp.css';
 import '../features/cards/won.css';
 import '../features/cards/tarot/tarot.css';
 import '../features/cards/tarot/bid.css';
+import '../features/cards/tarot/announces.css';
 import '../features/palmares/palmares.css';
 import '../features/web/web.css';
 import '../features/disk/disk.css';

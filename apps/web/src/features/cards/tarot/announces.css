@@ -1,0 +1,244 @@
+/* The Tarot's announcements and écart (TarotAnnounces.tsx, TarotEcart.tsx): a poignée as a golden piece of the table
+   whose trumps fan out above it (hovered, focused), the card to call that is mine (« seul »), the pile of my écart at
+   the left of my hand. Short moves; none with `prefers-reduced-motion`. */
+:root {
+  --tarot-alone-bg: #2d2a26; /* « seul » on a card to call: dark ink on the paper */
+  --tarot-alone-ink: #fffdf8;
+  --tarot-gold-shade: #b8932f66; /* a poignée's fan of trumps: their shadow */
+  --tarot-peek-shadow: 0 1px 3px var(--tarot-gold-shade);
+  --tarot-alone-edge: 0 0 0 2px var(--cg-paper); /* « seul »: a paper rim over the card's edge */
+}
+/* The pieces' geometry: a poignée's sign and the trumps of its fan; the pile of the écart (its places, a card in it, its
+   place under my trumps' pill and its width, the hand's fan beside it) */
+:root {
+  --tarot-sign-w: 22px;
+  --tarot-sign-h: 18px;
+  --tarot-peek-w: 24px;
+  --tarot-peek-h: 34px;
+  --tarot-peek-step: 13px; /* each trump over the one before */
+  --tarot-peek-tilt: 1.6deg;
+  --tarot-peek-drop: 14px; /* hidden lower, toward the piece */
+  --tarot-ecart-cw: 28px;
+  --tarot-ecart-ch: 39px;
+  --tarot-ecart-top: 24px; /* under my trumps' pill */
+  --tarot-ecart-tilt: 4deg;
+  --tarot-ecart-cw-narrow: 24px;
+  --tarot-ecart-ch-narrow: 34px;
+}
+/* a poignée: a golden piece (the colours of my trumps' pill), its sign, name, trumps and bonus chip */
+.handful-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--space-14);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border: 1px solid var(--tarot-gold-edge);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--cg-gold-pale), var(--cg-copper));
+  color: var(--cg-gold-ink);
+  font: inherit;
+  line-height: 1.15;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: translate var(--duration-fast) ease;
+}
+.handful-btn:hover,
+.handful-btn:focus-visible {
+  translate: 0 calc(var(--space-1) * -1);
+  z-index: var(--z-raised);
+}
+.handful-btn:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.handful-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  white-space: nowrap;
+}
+.handful-name {
+  font-weight: 800;
+  font-size: var(--text-xs);
+}
+.handful-count {
+  font-size: var(--text-2xs);
+}
+.handful-btn > .chip-svg {
+  flex: none;
+  width: var(--space-12);
+  height: var(--space-12);
+}
+.handful-sign {
+  flex: none;
+  width: var(--tarot-sign-w);
+  height: var(--tarot-sign-h);
+}
+.handful-sign-card {
+  fill: var(--cg-gold);
+  stroke: var(--tarot-gold-edge);
+  stroke-width: 1;
+}
+/* its trumps fan out above it while it is hovered or focused (from its left edge; the last piece's from its right
+   edge: they stay on the stage); never in the way of a click */
+.handful-peek {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  display: flex;
+  padding: 0 var(--space-4) var(--space-3); /* the outer trumps, turned, stay over the piece's edges */
+  pointer-events: none;
+}
+.handful-btn:last-child:not(:first-child) .handful-peek {
+  left: auto;
+  right: 0;
+}
+.handful-peek-card {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  width: var(--tarot-peek-w);
+  height: var(--tarot-peek-h);
+  padding: var(--space-1) var(--space-1) 0;
+  overflow: hidden;
+  border: 1px solid var(--tarot-gold-edge);
+  border-radius: var(--radius-xs);
+  background: var(--cg-paper);
+  color: var(--ink);
+  box-shadow: var(--tarot-peek-shadow);
+  font-size: var(--text-2xs);
+  opacity: 0;
+  transform-origin: 50% 300%;
+  transform: rotate(calc(var(--k) * var(--tarot-peek-tilt)));
+  translate: 0 var(--tarot-peek-drop);
+  transition:
+    translate var(--duration) ease,
+    opacity var(--duration-fast) ease;
+}
+.handful-peek-card + .handful-peek-card {
+  margin-left: calc(var(--tarot-peek-step) - var(--tarot-peek-w));
+}
+.handful-peek-card b {
+  font-weight: 800;
+  line-height: 1;
+}
+.handful-peek-card img {
+  width: 100%;
+  height: var(--space-8);
+  border-radius: var(--radius-xs);
+  object-fit: cover;
+}
+.handful-btn:hover .handful-peek-card,
+.handful-btn:focus-visible .handful-peek-card {
+  opacity: 1;
+  translate: 0 0;
+}
+/* the cards to call at 5 (TarotCard small), the one in my hand marked « seul » on its bottom edge */
+.call-card {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+.call-card .card-svg.small {
+  width: 40px;
+  height: 56px;
+}
+.call-card:hover .cbg,
+.call-card:focus-visible .cbg {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.call-card:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.call-alone {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--space-3) * -1);
+  translate: -50% 0;
+  box-shadow: var(--tarot-alone-edge);
+}
+.cg-badge-alone {
+  --badge-bg: var(--tarot-alone-bg);
+  --badge-fg: var(--tarot-alone-ink);
+}
+/* the pile of my écart, under my trumps' pill: its count, its places (dashed while free), the cards in it a little
+   turned; my hand's fan beside it */
+.tarot-hand {
+  --tarot-ecart-w: calc(3 * var(--tarot-ecart-cw) + 2 * var(--space-2)); /* its own cards' width (narrow: smaller) */
+}
+.tarot-hand.has-ecart .cg-hand {
+  margin-left: calc(var(--tarot-ecart-w) + var(--space-2));
+}
+.tarot-ecart {
+  position: absolute;
+  top: var(--tarot-ecart-top);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: var(--tarot-ecart-w);
+}
+.tarot-ecart-count {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.tarot-ecart-count b {
+  color: var(--text);
+}
+.tarot-ecart-places {
+  display: grid;
+  grid-template-columns: repeat(3, var(--tarot-ecart-cw));
+  gap: var(--space-2);
+}
+.tarot-ecart-free,
+.tarot-ecart-card {
+  width: var(--tarot-ecart-cw);
+  height: var(--tarot-ecart-ch);
+  border-radius: var(--radius-xs);
+}
+.tarot-ecart-free {
+  border: 1.5px dashed var(--border);
+}
+.tarot-ecart-card {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+  rotate: calc(var(--tilt, 0) * var(--tarot-ecart-tilt));
+  transition: translate var(--duration-fast) ease;
+}
+.tarot-ecart-card .card-svg.small {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 2px var(--shade-35));
+}
+.tarot-ecart-card:hover {
+  translate: 0 calc(var(--space-2) * -1);
+}
+.tarot-ecart-card:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+@container stage (max-width: 400px) {
+  .tarot-hand {
+    --tarot-ecart-cw: var(--tarot-ecart-cw-narrow);
+    --tarot-ecart-ch: var(--tarot-ecart-ch-narrow);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .handful-btn,
+  .handful-peek-card,
+  .tarot-ecart-card {
+    transition: none;
+  }
+}

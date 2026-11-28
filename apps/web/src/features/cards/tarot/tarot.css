@@ -114,22 +114,6 @@
   width: 9px;
   height: 9px;
 }
-/* the King called at 5 (Tarot) */
-.call-card {
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.call-card .card-svg.small {
-  width: 40px;
-  height: 56px;
-}
-.call-card:hover .cbg,
-.call-card:focus-visible .cbg {
-  stroke: var(--accent);
-  stroke-width: 3;
-}
 /* Tarot: the called card in the header (letter + suit), the announcements, the won tricks */
 .mini-card {
   display: inline-flex;

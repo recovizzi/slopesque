@@ -1,48 +1,61 @@
 // My side of the Tarot's table: my hand in a fan (in the bids, to look at; for the écart, what can go — no King, no
-// bout — chosen; in play, the legal cards, the others greyed; the chien just taken glows), my trumps and bouts in a
-// pill at its top left (under the felt, for the whole deal: out of the actions' way), then what I can do now: bid (the
-// contracts as cards: TarotBid.tsx), call a King (at 5), make the écart, announce a chelem or show a poignée, play.
-// Watching: take a robot's seat. Leaving the table: in its header.
+// bout —, a card chosen going to the pile of my écart at its left; in play, the legal cards, the others greyed; the
+// chien just taken glows), my trumps and bouts in a pill at its top left (under the felt, for the whole deal: out of the
+// actions' way), then what I can do now: bid (the contracts as cards: TarotBid.tsx), call a King (at 5), make the
+// écart (TarotEcart.tsx), announce a chelem or show a poignée (TarotAnnounces.tsx), play. Watching: take a robot's
+// seat. Leaving the table: in its header.
+import { useRef } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
-import { Button, Pressable } from '../../../design';
-import { Hand, useSelection } from '../Hand';
+import { Button, cls } from '../../../design';
+import { Hand, useKeyed } from '../Hand';
 import { plural, type TableActions } from '../model';
 import { TableBadge } from '../SeatPill';
 import { WatchBar } from '../TablePieces';
 import { handState, pick, trumpCount } from './model';
+import { CallCards, ChelemButton, HandfulButton } from './TarotAnnounces';
 import { TarotBidBar } from './TarotBid';
 import { TarotCard } from './TarotCard';
+import { EcartPile, useFlight } from './TarotEcart';
 
 type Tarot = TA.Tarot;
-const { HANDFUL_NAMES, HANDFUL_POINTS } = TA;
+const NONE: readonly string[] = [];
 
 export function TarotMe({
   t,
   me,
   name,
   act,
+  picked = NONE,
 }: {
   t: Tarot;
   me: string;
   /** A seat's name (« Toi » for mine). */
   name: (seat: string) => string;
   act: TableActions;
+  /** The cards chosen at first (the ?kit page: an écart begun). */
+  picked?: readonly string[];
 }) {
-  const [chosen, choose] = useSelection(`${t.deal}:${t.phase}`);
+  const [chosen, choose] = useKeyed<ReadonlySet<string>>(`${t.deal}:${t.phase}`, new Set(picked)),
+    box = useRef<HTMLDivElement>(null),
+    fly = useFlight(box);
   const mine = t.hands[me] ?? [],
     { ok, active } = handState(t, me),
     chien = new Set(t.phase === 'dog' ? t.chien.map(cd => cd.id) : []),
+    ecart = t.phase === 'dog' && t.taker === me,
     { trumps, bouts } = trumpCount(mine);
   const onPick = (id: string) => {
-    // a card chosen, then clicked again: played
+    // a card chosen, then clicked again: played; in the écart, to the pile and back
     const r = pick(t, me, chosen, id);
     if (!r) return;
-    if ('play' in r) act.send('cards:play', { cards: [r.play] });
-    else choose(r.chosen);
+    if ('play' in r) return act.send('cards:play', { cards: [r.play] });
+    if (ecart)
+      if (r.chosen.has(id)) fly(`.cg-hand [data-card="${id}"]`, `[data-ecart="${id}"]`, true);
+      else fly(`[data-ecart="${id}"]`, `.cg-hand [data-card="${id}"]`, false);
+    choose(r.chosen);
   };
   return (
     <>
-      <div className="tarot-hand">
+      <div className={cls('tarot-hand', ecart && 'has-ecart')} ref={box}>
         <TableBadge
           kind="trumps"
           className="tarot-trumps"
@@ -50,14 +63,23 @@ export function TarotMe({
         >
           {`Atouts ${trumps} · ${plural(bouts, 'bout')}`}
         </TableBadge>
+        {ecart && (
+          <EcartPile
+            cards={[...chosen].flatMap(id => mine.filter(cd => cd.id === id))}
+            size={TA.ecartSize(t)}
+            onBack={onPick}
+          />
+        )}
         <Hand
-          cards={mine.map(cd => ({
-            id: cd.id,
-            face: <TarotCard card={cd} />,
-            selected: chosen.has(cd.id),
-            off: active && !ok.has(cd.id),
-            fresh: chien.has(cd.id),
-          }))}
+          cards={mine
+            .filter(cd => !(ecart && chosen.has(cd.id)))
+            .map(cd => ({
+              id: cd.id,
+              face: <TarotCard card={cd} />,
+              selected: chosen.has(cd.id),
+              off: active && !ok.has(cd.id),
+              fresh: chien.has(cd.id),
+            }))}
           onPick={onPick}
         />
       </div>
@@ -85,33 +107,22 @@ function TarotActions({
     myTurn = t.turn === me;
   if (t.phase === 'call' && t.taker === me)
     return (
-      <div className="cg-actions call">
-        <span className="cg-hint">Appelle :</span>
-        {TA.callable(t).map(cd => (
-          <Pressable
-            key={cd.id}
-            className="call-card"
-            data-action="tarot-call"
-            data-v={cd.id}
-            title={`Appeler ${TA.cardName(cd)}${mine.some(x => x.id === cd.id) ? ' (le tien : tu joues seul)' : ''}`}
-            onClick={() => act.send('tarot:call', { card: cd.id })}
-          >
-            <TarotCard card={cd} className="small" />
-          </Pressable>
-        ))}
-      </div>
+      <CallCards
+        cards={TA.callable(t)}
+        hand={mine}
+        players={t.seats.length}
+        onCall={card => act.send('tarot:call', { card })}
+      />
     );
   if (t.phase === 'dog' && t.taker === me) {
-    const n = mine.filter(cd => chosen.has(cd.id)).length,
-      k = TA.ecartSize(t);
+    // the count is on the pile of my écart (TarotEcart.tsx), the rule under the felt
+    const n = mine.filter(cd => chosen.has(cd.id)).length;
     return (
       <div className="cg-actions">
-        <span className="cg-hint" title="Ni Roi ni bout ; un atout seulement si tu n'as pas le choix">
-          {`Écart : ${n} / ${k}`}
-        </span>
+        <span className="cg-hint" />
         <Button
           data-action="tarot-ecart"
-          disabled={n !== k}
+          disabled={n !== TA.ecartSize(t)}
           onClick={() => act.send('tarot:discard', { cards: [...chosen] })}
         >
           Faire l'écart
@@ -120,36 +131,20 @@ function TarotActions({
     );
   }
   const sel = mine.find(cd => chosen.has(cd.id)),
-    play = t.phase === 'play',
-    sizes = TA.handfulSizes(t.seats.length);
+    play = t.phase === 'play';
   const announces = [
     ...(play && t.taker === me && !t.chelem && !(t.started ?? []).length && !t.trick.length
-      ? [
-          <Button
-            key="chelem"
-            variant="ghost"
-            size="sm"
-            data-action="tarot-chelem"
-            title="Tous les plis : +400 réussi, −200 manqué ; tu entames"
-            onClick={() => act.send('tarot:chelem')}
-          >
-            Annoncer un chelem
-          </Button>,
-        ]
+      ? [<ChelemButton key="chelem" onAnnounce={() => act.send('tarot:chelem')} />]
       : []),
     ...(play && myTurn
       ? TA.handfulLevels(t, me).map(lv => (
-          <Button
+          <HandfulButton
             key={lv}
-            variant="ghost"
-            size="sm"
-            data-action="tarot-handful"
-            data-v={lv}
-            title={`Montrer ${sizes[lv - 1]} atouts : ${HANDFUL_POINTS[lv - 1]} points pour le camp qui gagne la donne`}
-            onClick={() => act.send('tarot:handful', { level: lv })}
-          >
-            {`Montrer une ${HANDFUL_NAMES[lv - 1]} (${sizes[lv - 1]})`}
-          </Button>
+            hand={mine}
+            players={t.seats.length}
+            level={lv}
+            onShow={() => act.send('tarot:handful', { level: lv })}
+          />
         ))
       : []),
   ];
