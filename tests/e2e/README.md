@@ -19,8 +19,12 @@ forcée : une table neuve (un autre jeu choisi entre deux annule la manche) me p
 entame la première ; les tables se suivent jusqu'à l'état voulu (une Garde que les robots ne dépassent pas, un Roi
 dans ma main, une enchère adverse à coincher).
 
-Les résultats des quatre jeux et les plis revus sont vérifiés au premier plan par `onTop(frame, sélecteur)` (`lib.mjs` :
-l'élément est le plus haut, par `document.elementFromPoint`, en son centre et près de son haut).
+Les résultats des quatre jeux et les plis revus sont vérifiés au premier plan par `onTop(frame, sélecteur)`
+(`layers.mjs` : en une grille de points sur tout l'élément — près de ses coins, sur ses bords, en son centre —,
+`document.elementFromPoint` ne trouve aucune pièce de la table par-dessus, chaque pièce rendue touchable pour la mesure,
+cartes et jetons en vol compris, les annonces mises à part) ; pour les résultats, `{ watch, wait }` mesure à chaque
+image dès leur apparition, lancé avant la fin de la donne : la dernière carte qui arrive encore sur la pile passe
+dessous.
 
 Variables d'environnement des suites : `E2E_PORT` (un autre port pour le serveur construit, pour lancer deux suites à
 la fois depuis deux worktrees), `E2E_DOM=<dossier>` (chaque capture garde aussi le DOM du panneau, sa taille et son

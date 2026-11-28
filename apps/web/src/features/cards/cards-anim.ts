@@ -2,7 +2,7 @@
 // after the other — a card flies from its seat (or my hand) to the pile, a Tarot trick stays a moment then goes to its
 // winner, the take and the called card are announced. Too far behind (a hidden tab), it jumps to the last view.
 // Imperative (outside React): a flight is a copy of the card already drawn (its nodes cloned), the card itself hidden
-// at its place until it lands.
+// at its place until it lands. A flight flies in the table's own layers (`launch`), under its results.
 import type { CardsView } from '@slopesque/shared';
 
 type Play = { by: string; cards: { id: string }[] };
@@ -66,8 +66,20 @@ export function diff(a: CardsView, b: CardsView): Step {
 }
 
 const centre = (r: DOMRect) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+
+/** A flying piece (`.card-fly`) put in the table (`.cards-game`, isolated: its layer `--cg-z-fly`, cards.css), never on
+ *  the page — there it would pass over the results (and over the drawer covering a narrow panel); its top left corner
+ *  at (x, y) in the window, whatever box holds it. The cards and chips of every game fly through here. */
+export function launch(box: HTMLElement, f: HTMLElement, x: number, y: number) {
+  const layer = box.querySelector<HTMLElement>('.cards-game') ?? box;
+  if (f.parentNode !== layer) layer.append(f); // placed again (sized first): not added twice
+  Object.assign(f.style, { left: `${x}px`, top: `${y}px` });
+  const r = f.getBoundingClientRect(); // a box between it and the window would move it: moved back by as much
+  Object.assign(f.style, { left: `${2 * x - r.left}px`, top: `${2 * y - r.top}px` });
+}
+
 let flights = 0;
-/** A copy of a card on the table, over the page, for a flight: its SVG cloned (the same picture, no HTML written).
+/** A copy of a card on the table, for a flight: its SVG cloned (the same picture, no HTML written).
  *  The ids in it (a trump's clip and gradient) are renamed, the copy pointing to its own: the card itself is hidden
  *  while it flies, and a clip read in a hidden element hides everything. */
 function flyer(el: HTMLElement, cls: string) {
@@ -116,13 +128,8 @@ export function flyIn(box: HTMLElement, from: From) {
       const r = el.getBoundingClientRect(),
         to = centre(r),
         c = flyer(el, `card-fly ${f.hand ? 'from-hand' : 'from-seat'}`);
-      Object.assign(c.style, {
-        left: `${f.x - r.width / 2}px`,
-        top: `${f.y - r.height / 2}px`,
-        width: `${r.width}px`,
-        height: `${r.height}px`,
-      });
-      document.body.append(c);
+      Object.assign(c.style, { width: `${r.width}px`, height: `${r.height}px` });
+      launch(box, c, f.x - r.width / 2, f.y - r.height / 2);
       el.style.visibility = 'hidden';
       return c
         .animate(
@@ -158,13 +165,8 @@ export function gather(box: HTMLElement, winner: string, me: boolean) {
     els.map((el, i) => {
       const r = el.getBoundingClientRect(),
         f = flyer(el, 'card-fly gather');
-      Object.assign(f.style, {
-        left: `${r.left}px`,
-        top: `${r.top}px`,
-        width: `${r.width}px`,
-        height: `${r.height}px`,
-      });
-      document.body.append(f);
+      Object.assign(f.style, { width: `${r.width}px`, height: `${r.height}px` });
+      launch(box, f, r.left, r.top);
       el.style.visibility = 'hidden';
       const o = centre(r);
       return f

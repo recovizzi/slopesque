@@ -153,6 +153,7 @@ check(
 await shot(page, '41c-coinche-score');
 
 // I play to the end of the deal: its count in the foreground, « Continuer » for the next one
+const countTop = onTop(frame, '.co-results', { watch: 2500, wait: 600000 }); // over the last trick and its flights
 for (let k = 0; k < 120 && !(await frame.locator('.cg-overlay').count()); k++) {
   const c = frame.locator('.cards-game.coinche.my-turn .cg-hand .in-hand:not(.is-off)');
   if (await c.count()) {
@@ -176,7 +177,10 @@ check(
     (await until(async () => /^\d+$/.test((await frame.locator('[data-countdown]').textContent()) ?? ''), 2500)),
   'its « Continuer » and the time left',
 );
-check(await onTop(frame, '.co-results'), 'the count in front of the seats, at its centre and top');
+check(
+  await countTop,
+  'the count in front of the seats, the pile and the cards in flight, all over its panel, from the first frame',
+);
 check(
   (await frame.locator('.co-results .seat-bot').count()) === 3 &&
     (await frame.locator('.co-results .results-panel-outcome').count()) === 1,

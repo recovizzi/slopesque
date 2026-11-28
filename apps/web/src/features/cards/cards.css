@@ -38,20 +38,23 @@
    (--cg-tricks-pad), and the table's layers inside .cards-game (isolated), from the bottom up, each one set from the
    one under it (openspec card-games, « Résultats d'une donne au premier plan »): a seat's corner marks; what floats
    over the felt (the kick button, a note); the seats' row, my pile of won tricks, the Coinche's score (the app's
-   --z-raised: over the plays, hoverable); the tricks seen again, over the seats (the pointer goes through them);
-   then the results over all the table (the app's --z-overlay). The announcements float over the whole stage, outside
-   the table (faces.css: .announce-layer). */
+   --z-raised: over the plays, hoverable); the cards and chips in flight (cards-anim.ts, holdem-anim.tsx: put in the
+   table, never on the page); the tricks seen again, over the seats and the flights (the pointer goes through them);
+   then the results over all the table, flights included (the app's --z-overlay, kept over the others by max()). The
+   announcements float over the whole stage, outside the table (faces.css: .announce-layer). */
 :root {
   --cg-felt-shadow: inset 0 0 0 3px var(--cg-felt-line), inset 0 0 30px var(--shade-35);
   --cg-ring-turn: 0 0 0 3px var(--cg-gold-glow);
   --cg-ring-viewed: 0 0 0 3px var(--cg-gold);
   --cg-pile-empty: inset 0 0 0 2px var(--cg-felt-glow);
   --cg-bot-mark: 0 0 0 1.5px var(--cg-bot), 0 1px 3px var(--shade-30);
+  --cg-panel-shadow: 0 14px 44px var(--shade-50); /* a panel over the darkened table: the results, the tricks seen again */
   --cg-z-mark: 2;
   --cg-z-over: calc(var(--cg-z-mark) + 1);
   --cg-z-seats: var(--z-raised);
-  --cg-z-view: calc(var(--cg-z-seats) + 1);
-  --cg-z-results: var(--z-overlay);
+  --cg-z-fly: calc(var(--cg-z-seats) + 1);
+  --cg-z-view: calc(var(--cg-z-fly) + 1);
+  --cg-z-results: max(var(--z-overlay), calc(var(--cg-z-view) + 1));
   --cg-tricks-pad: 54px var(--space-7) 62px;
 }
 /* card games (CardsStage): the table instead of the game area — a header (TableHead), the other players,

@@ -60,8 +60,10 @@ export function CoincheTable({ g, me, host, who, late, showLast, wonView, count,
         {me && seated && <MyPile g={g} me={me} />}
         {wonView && wonView === lastBy(g) && (
           <div className="tricks-view co-last">
-            <p className="tv-head">{`Dernier pli, remporté par ${name(wonView)}`}</p>
-            <Trick g={g} plays={g.lastTrick} name={name} plain />
+            <div className="tv-panel">
+              <p className="tv-head">{`Dernier pli, remporté par ${name(wonView)}`}</p>
+              <Trick g={g} plays={g.lastTrick} name={name} plain />
+            </div>
           </div>
         )}
       </div>

@@ -289,7 +289,9 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   un `Floating` ; l'élément web du sélecteur d'emoji (`features/chat/emoji/picker.ts`, un seul pour le panneau) est
   pris dans la fenêtre React qui le montre.
 - **Animations** (cartes, jetons) : impératives, hors React, en clonant les nœuds déjà rendus (une pièce qui vole
-  sans modèle sur la table, comme les jetons du Hold'em, est dessinée par React dans sa propre petite racine).
+  sans modèle sur la table, comme les jetons du Hold'em, est dessinée par React dans sa propre petite racine) ; une
+  pièce en vol est posée dans la table (`launch` de `cards-anim.ts`, couche `--cg-z-fly`), jamais sur la page : elle
+  passe sous les plis revus et les résultats.
 
 **Ajouter un composant à la bibliothèque** : un fichier PascalCase dans sa couche de `design/` (`primitives/`,
 `composites/` ou `game/` : il n'importe que les couches au-dessus), sa feuille à côté (ajoutée à `app/styles.ts` avec

@@ -49,8 +49,9 @@
   position: relative;
   z-index: var(--cg-z-seats);
 } /* over the plays (under the tricks seen again: the pointer goes through them to the pills) */
-/* tricks seen again over the darkened table while hovering (.tricks-view, .tv-head: the Tarot's won tricks, the
-   Coinche's last trick), in front of the seats; its fade (tv-in) also brings in the results (hand.css) */
+/* tricks seen again over the darkened table while hovering (.tricks-view: the Tarot's won tricks, the Coinche's last
+   trick), in front of the seats, on a panel (.tv-panel, .tv-head) of the results' surface (hand.css: .cg-results): the
+   pills dimmed behind it never show through the tricks; its fade (tv-in) also brings in the results */
 .tricks-view {
   position: absolute;
   inset: 0;
@@ -73,9 +74,21 @@
     opacity: 1;
   }
 }
+.tv-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--cg-panel-shadow);
+}
 .tv-head {
   margin: 0;
-  color: var(--on-color);
   font-weight: 800;
   font-size: var(--text-md);
   text-align: center;

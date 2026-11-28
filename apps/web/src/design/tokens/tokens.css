@@ -68,10 +68,9 @@
   --z-raised: 5; /* over its neighbours: a badge, a drop hint, the right drawer */
   --z-table: 30; /* an announcement over the card table */
   --z-fx: 32; /* the effects' layer (fx/) */
-  --z-overlay: 40; /* over the whole table: the Coinche's count */
+  --z-overlay: 40; /* over the whole table: a card game's results */
   --z-tip: 50; /* the hover tip */
   --z-pop: 60; /* a floating window, a menu */
-  --z-drag: 65; /* a card in flight */
   --z-modal-backdrop: 70; /* behind a window */
   --z-modal: 71; /* a window */
   --z-toast: 80; /* a toast: over everything, a window included */

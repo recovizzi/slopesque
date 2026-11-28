@@ -255,10 +255,12 @@ Les résultats d'une donne ou d'une partie de cartes SHALL s'afficher au premier
 jeu sous l'en-tête de la table (le tapis et la zone du bas ; pour un spectateur, le tapis seul : « Prendre une place »
 reste utilisable dessous), sur un fond qui assombrit la table : Trou du cul, Tarot, Texas Hold'em, Coinche, et la
 donne où tout le monde a passé. Ils MUST passer devant les pastilles des joueurs, leurs
-marques de coin, la pile de mes plis, le score de la Coinche et les plis revus (les annonces, brèves, flottent
-au-dessus de toute la scène) : l'ordre des couches de la table MUST être
+marques de coin, la pile du milieu, la pile de mes plis, le score de la Coinche, ma main, les plis revus, et les
+cartes et jetons en vol (la dernière carte jouée qui arrive encore sur la pile quand les résultats s'affichent, le pli
+ramassé, le pot payé) : une pièce en vol vole dans la table, jamais par-dessus la page (les annonces, brèves, flottent
+au-dessus de toute la scène) ; l'ordre des couches de la table MUST être
 écrit par des propriétés nommées en tête de la feuille de la table (`--cg-z-*` : marques, recouvrements, places,
-plis revus, résultats), chacune placée par rapport aux autres, jamais par un nombre écrit dans une règle. L'en-tête
+vols, plis revus, résultats), chacune placée par rapport aux autres, jamais par un nombre écrit dans une règle. L'en-tête
 de la table (ⓘ des règles, « Quitter la table ») MUST rester visible et utilisable pendant les résultats. Le panneau
 MUST tenir dans la zone à toute largeur (360 px compris), sans déborder horizontalement ; trop haut, il défile en
 lui-même. Il MUST apparaître par un fondu court (0,3 s au plus), et sans mouvement avec `prefers-reduced-motion`.
@@ -267,6 +269,13 @@ lui-même. Il MUST apparaître par un fondu court (0,3 s au plus), et sans mouve
 - **WHEN** une donne de Tarot à 5 se termine, au panneau le plus étroit (360 px)
 - **THEN** les résultats sont centrés sur le tapis et la zone du bas, devant les deux rangées de pastilles, et
   `document.elementFromPoint` au centre du panneau donne un élément des résultats ; l'en-tête reste au-dessus du fond
+
+#### Scenario: La dernière carte arrive sous les résultats
+- **WHEN** la dernière carte d'une manche du Trou du cul (ou d'une donne de Tarot) vole encore vers la pile au moment
+  où les résultats s'affichent
+- **THEN** elle passe sous le fond des résultats, assombrie avec la table ; à chaque image, de l'apparition des
+  résultats à la fin des vols, `document.elementFromPoint` en plusieurs points du panneau des résultats (ses coins,
+  ses bords, son centre) donne un élément des résultats, chaque pièce de la table rendue touchable pour la mesure
 
 #### Scenario: Le décompte de la Coinche
 - **WHEN** le dernier pli d'une donne de Coinche est ramassé
@@ -304,14 +313,22 @@ change pas.
   ouvert dit « Défense : 160 », « Contrat 100 ♥ : 100 », sans signe « = »
 
 ### Requirement: Plis revus au premier plan
-Les plis revus au survol SHALL s'afficher devant les pastilles des joueurs et la pile de mes plis, sur toute la
-table : tous les plis gagnés par un joueur (Tarot) et le dernier pli ramassé (Coinche, où seul le dernier pli se
-revoit). La vue MUST laisser survoler les pastilles (le survol la traverse) ; elle reste sous les résultats.
+Les plis revus au survol SHALL s'afficher devant les pastilles des joueurs, la pile de mes plis et les cartes en vol
+(le pli ramassé qui part vers son gagnant passe dessous), sur toute la table : tous les plis gagnés par un joueur (Tarot) et le dernier pli ramassé (Coinche, où seul le dernier pli se
+revoit). La table s'assombrit derrière la vue, et ses plis reposent sur un panneau de la surface des résultats (le
+même fond, le même arrondi, la même ombre, en clair comme en sombre) : aucune pastille assombrie ne se devine sous
+les plis. La vue MUST laisser survoler les pastilles (le survol la traverse) ; elle reste sous les résultats.
 
 #### Scenario: Revoir les plis d'un joueur
 - **WHEN** je survole la pastille de Zoé au Tarot, à 360 px
-- **THEN** ses plis s'affichent par-dessus les pastilles ; `document.elementFromPoint` au centre de la vue donne un
-  élément de la vue, et la vue reste tant que le pointeur est sur la pastille
+- **THEN** ses plis s'affichent par-dessus les pastilles, sur leur panneau, la deuxième rangée de pastilles cachée
+  dessous ; `document.elementFromPoint` en plusieurs points de la vue donne un élément de la vue, et la vue reste
+  tant que le pointeur est sur la pastille
+
+#### Scenario: Revoir le dernier pli de la Coinche
+- **WHEN** je survole la pile du dernier pli à la Coinche, à 360 px, en clair ou en sombre
+- **THEN** le dernier pli et le nom de chaque joueur sous sa carte s'affichent sur le panneau, lisibles, sans
+  pastille visible au travers
 
 ### Requirement: Marque du robot dans les résultats
 Dans les résultats de chaque jeu de cartes, chaque place jouée par un robot SHALL porter l'icône du robot de la
