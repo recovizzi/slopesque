@@ -15,6 +15,8 @@ import '../design/composites/drawer.css';
 import '../design/composites/modal.css';
 import '../design/primitives/chip.css';
 import '../design/primitives/dot.css';
+import '../design/primitives/divider.css';
+import '../design/primitives/timestamp.css';
 import '../design/primitives/badge.css';
 import '../design/primitives/counter.css';
 import '../design/primitives/stack.css';

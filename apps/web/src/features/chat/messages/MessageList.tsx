@@ -1,11 +1,14 @@
-// The chat's lines (openspec: chat-activity, data-retention): from the start of what is kept (30 days) or a button for
-// the older ones, then each line — a player's message, a line of the room, a vote, a poll continued here, a change of
-// social credit — and the button back to the bottom. Hovering a reply's quote shows it whole; a click goes to it.
-import { useRef, useState } from 'react';
+// The chat's lines (openspec: chat-activity, data-retention, add-message-times): from the start of what is kept (30
+// days) or a button for the older ones, then each line — a player's message, a line of the room, a vote, a poll
+// continued here, a change of social credit — a separator before the first line of each period (« Aujourd'hui »,
+// « Hier »…), the time under the last message of a player's group (lib/chat-times.ts), and the button back to the
+// bottom. Hovering a reply's quote shows it whole; a click goes to it.
+import { Fragment, useRef, useState } from 'react';
 import type { ChatPollView, MessageView } from '@slopesque/shared';
 import type { Vote } from '@slopesque/engines';
 import { useStore } from '../../../app/store';
-import { Button, Icon, Pressable, RichText } from '../../../design';
+import { Button, Divider, Icon, Pressable, RichText } from '../../../design';
+import { markLines, PERIOD_LABELS } from '../../../lib/chat-times';
 import { DEFAULT_REACTIONS, THUMBS_UP, type CustomEmoji } from '../../../lib/emoji';
 import { CreditCard } from '../../credit/Credit';
 import { PollCard } from '../../poll/PollCard';
@@ -16,6 +19,7 @@ import { inScope, lineKind, unreadCount, unreadTitle } from '../model';
 import { Message } from './Message';
 import { QuotePop } from './Reply';
 import { useChatScroll } from './useChatScroll';
+import { useToday } from './useToday';
 
 const NONE: never[] = [];
 
@@ -29,12 +33,18 @@ export function MessageList({ custom, onReply }: { custom: CustomEmoji[]; onRepl
   const favorites = account.gifFavorites ?? NONE;
   const listRef = useRef<HTMLUListElement>(null);
   const scroll = useChatScroll(listRef);
+  const today = useToday();
   const [playing, setPlaying] = useState<number | null>(null); // the message whose link's video plays
   const [reacting, setReacting] = useState<{ id: number; anchor: Element } | null>(null); // the picker, for a message
   const [quote, setQuote] = useState<{ id: number; at: DOMRect } | null>(null);
   const members = new Map(roomMembers.map(m => [m.id, m])),
     me = account.id;
   const recent = recentUsed.length ? recentUsed : DEFAULT_REACTIONS;
+  const shown = messages.filter(m => inScope(m, scope));
+  const marks = markLines(
+    shown.map(m => ({ at: m.at, author: lineKind(m) === 'message' ? m.from : null })),
+    today,
+  );
 
   /** To a message quoted: in the middle of the list, flashed. */
   function jump(id: number) {
@@ -46,7 +56,7 @@ export function MessageList({ custom, onReply }: { custom: CustomEmoji[]; onRepl
     el.classList.add('is-flash');
   }
 
-  function line(m: MessageView) {
+  function line(m: MessageView, time: boolean) {
     switch (lineKind(m)) {
       case 'vote':
         return <VoteCard key={m.id} id={m.id} v={m.data!.vote as Vote} members={members} me={me} />;
@@ -81,6 +91,7 @@ export function MessageList({ custom, onReply }: { custom: CustomEmoji[]; onRepl
             recent={recent}
             quick={account.quick || THUMBS_UP}
             favorite={!!m.media?.gif && favorites.some(f => f.id === m.media!.gif!.id)}
+            time={time}
             reacting={reacting?.id === m.id}
             playing={playing === m.id}
             onPlay={() => setPlaying(m.id)}
@@ -116,7 +127,19 @@ export function MessageList({ custom, onReply }: { custom: CustomEmoji[]; onRepl
             </li>
           )
         )}
-        {messages.filter(m => inScope(m, scope)).map(line)}
+        {shown.map((m, i) => {
+          const period = marks[i]!.separator;
+          return (
+            <Fragment key={m.id}>
+              {period && (
+                <li className="chat-period">
+                  <Divider label={PERIOD_LABELS[period]} />
+                </li>
+              )}
+              {line(m, marks[i]!.time)}
+            </Fragment>
+          );
+        })}
       </ul>
       {scroll.away && (
         <div className="to-bottom-anchor">

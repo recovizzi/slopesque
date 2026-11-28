@@ -1,0 +1,21 @@
+/* Divider (.divider): a thin line across, its label (.divider-label) in the middle, small and muted. */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
+.divider:empty {
+  gap: 0; /* no label: one unbroken line */
+}
+.divider-label {
+  flex: none;
+}
