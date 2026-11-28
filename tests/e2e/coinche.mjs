@@ -99,9 +99,17 @@ for (let k = 0; k < 60 && !played; k++) {
   await page.waitForTimeout(400);
 }
 check(played || (await frame.locator('.co-results').count()) > 0, 'I play a legal card (or the deal ended)');
+// the trick on the table — or already gathered: the refused move's Toast takes up to 3 s, time enough for the robots
+// to finish the trick; if I won it, it's my lead and the table stays empty until I play (or the deal ended)
 check(
-  await until(async () => (await frame.locator('.tarot-trick .on-table').count()) >= 1, 15000),
-  'the trick on the table',
+  await until(
+    async () =>
+      (await frame.locator('.tarot-trick .on-table').count()) >= 1 ||
+      (await frame.locator('.cards-game.coinche.my-turn').count()) > 0 ||
+      (await frame.locator('.co-results').count()) > 0,
+    15000,
+  ),
+  'the trick on the table (or gathered, my lead next)',
 );
 await shot(page, '41-coinche-trick');
 
