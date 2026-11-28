@@ -1,5 +1,6 @@
 // Under the Sondage, the actions of my role in each phase: the host publishes, ends, then starts the next poll; a
-// candidate validates an answer; a spectator may join while it is open. Who answered already, while it is open.
+// candidate validates an answer; a spectator may join while it is open. Who answered already, while it is open. A row
+// of buttons wraps, centred: nothing wider than a 360 px panel.
 import { hueColor } from '@slopesque/engines';
 import type { MemberView, PollView } from '@slopesque/shared';
 import { request } from '../../app/net';
@@ -74,7 +75,7 @@ export function PollActions({ pv, role, host, players, canPublish, canValidate, 
       </div>
     ) : (
       <div className="actions">
-        <div className="row">
+        <Stack dir="row" wrap justify="center">
           {pv.mine === null && (
             <Button size="big" disabled={!canValidate} onClick={on.onValidate}>
               Valider ma réponse
@@ -85,7 +86,7 @@ export function PollActions({ pv, role, host, players, canPublish, canValidate, 
               Terminer le sondage
             </Button>
           )}
-        </div>
+        </Stack>
         <Note align="center" size="inherit">
           {pv.mine !== null
             ? `Réponse envoyée.${role === 'host' ? '' : ' En attente des autres…'}`

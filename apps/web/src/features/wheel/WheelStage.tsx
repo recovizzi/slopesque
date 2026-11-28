@@ -7,7 +7,7 @@ import { Wheel as Rules } from '@slopesque/engines';
 import { useClockSkew } from '../../app/hooks';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Button, Note, StageHead, StageLayout } from '../../design';
+import { Button, Note, Stack, StageHead, StageLayout } from '../../design';
 import { winnerText, type WheelItem } from './model';
 import { Wheel } from './Wheel';
 import { WheelEditor } from './WheelEditor';
@@ -73,14 +73,14 @@ export function WheelStage() {
         <div className="word" data-winner>{`« ${w.label} »`}</div>
         <Hint>{`${w.share} % de chances · aiguille arrêtée à ${w.angle}°`}</Hint>
         {hosting ? (
-          <div className="row">
+          <Stack dir="row" wrap justify="center">
             <Button size="big" onClick={() => void spin()}>
               Relancer
             </Button>
             <Button variant="ghost" size="big" onClick={() => void request('wheel:edit')}>
               Modifier la roue
             </Button>
-          </div>
+          </Stack>
         ) : (
           <Hint>{`${hostName} prépare le prochain tirage…`}</Hint>
         )}

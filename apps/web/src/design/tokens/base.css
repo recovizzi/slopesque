@@ -20,6 +20,7 @@ body.popup {
   height: 100%;
   display: grid;
   grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr); /* never wider than the panel: what overflows shrinks or scrolls inside */
 }
 button,
 input,

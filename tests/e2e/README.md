@@ -12,7 +12,7 @@ développement (`pnpm services:up`). Tout se lance depuis la racine ou depuis ce
 | `pnpm --filter @slopesque/e2e visual …` | la preuve visuelle d'un changement (plus bas) |
 
 Chaque suite range ses étapes dans le dossier de son nom : `run/` (celles de `run.mjs`, une par jalon, et
-`helpers.mjs`), `polls/` (celles de `polls.mjs`), `run/away.mjs` (l'icône d'absence : durée arrondie dans l'infobulle de la bibliothèque, pseudo de 20 lettres à 360 px), `run/chat-times.mjs` (l'heure des messages, sa date complète dans l'infobulle), `run/chat-bottom.mjs` (le chat reste en bas quand une réaction s'ajoute au dernier message), `cards/` (`hand.mjs` : la carte de ma main à cliquer ;
+`helpers.mjs`), `polls/` (celles de `polls.mjs`), `run/away.mjs` (l'icône d'absence : durée arrondie dans l'infobulle de la bibliothèque, pseudo de 20 lettres à 360 px), `run/chat-times.mjs` (l'heure des messages, sa date complète dans l'infobulle), `run/chat-bottom.mjs` (le chat reste en bas quand une réaction s'ajoute au dernier message), `run/narrow.mjs` (un panneau ouvert à 360 px hors ligne : rien de plus large que lui, l'en-tête et les réglages compris), `polls/narrow.mjs` (la réponse au Sondage à 360 px : les boutons passent à la ligne, rien de plus large que la scène), `cards/` (`hand.mjs` : la carte de ma main à cliquer ;
 `toast.mjs` : le coup refusé du Hold'em et de la Coinche — « Ce n'est pas ton tour. » dans un `Toast` en verre sombre qui ne
 croise ni mon côté de la table ni sa ligne du bas, parti en 3 s ; `tarot-take.mjs` : le Tarot où je prends — sceau DEAL, chien, pile de l'écart, chelem confirmé, Roi appelé à 5 et
 « seul », poignée quand une main en a une), `coinche/` (`bids.mjs` : le capot et la coinche). Aucune donne n'est
