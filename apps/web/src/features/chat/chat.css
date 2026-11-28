@@ -24,6 +24,15 @@
   font-size: var(--text-sm);
   font-style: italic;
 }
+/* the time under a group's last message, aligned with its text (openspec: add-message-times) */
+.msg-time {
+  display: block;
+  margin: var(--space-1) var(--space-3) 0;
+}
+/* a separator before the first line of a period (« Aujourd'hui »), a little apart from the lines around it */
+.chat-period {
+  margin: var(--space-2) 0;
+}
 /* « Messages plus anciens », and the buttons that name an emoji: a little lower */
 .chat-more,
 .emoji-name-actions {

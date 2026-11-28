@@ -2,6 +2,7 @@
 // the emoji window, a reaction clicked by another player, a reply let go, the « + » menu's Emoji, an empty sticker
 // library, a file that is not a picture.
 import { check, shot, until } from '../lib.mjs';
+import { times } from './chat-times.mjs';
 import { say } from './helpers.mjs';
 
 const text = loc => loc.textContent().catch(() => '');
@@ -43,6 +44,7 @@ export async function chatExtras({ a, b }) {
     (await until(async () => (await plain.count()) === 1)) && (await plain.locator('a').count()) === 0,
     'links: « photo.png » and « M.Dupont » are not links',
   );
+  await times(b);
 
   // ---- the reaction bar's « + »: the emoji window, a search, a pick; my recent reactions start with it
   const msg = a.frame.locator('.msg', { hasText: ':inconnu:' });
