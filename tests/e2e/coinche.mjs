@@ -5,6 +5,7 @@ process.env.ROBOT_DELAY_MS ??= '300';
 const { admin, check, failures, onTop, player, shot, shown, startServer, stopServer, until } =
   await import('./lib.mjs');
 const { coincheBids } = await import('./coinche/bids.mjs');
+const { refusedToast } = await import('./cards/toast.mjs');
 
 await startServer();
 const key = admin('rooms:create', '--name', 'Coinche (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
@@ -81,16 +82,18 @@ for (let k = 0; k < 40; k++) {
 }
 check(bidSeen, 'the bidding bar on my turn');
 
-// the play: my legal card clicked twice
+// the play: my legal card chosen, then played by a second click and by « Jouer » at once — the second refused, its
+// Toast above my side, opaque, gone in 3 s (cards/toast.mjs)
 let played = false;
 for (let k = 0; k < 60 && !played; k++) {
   if (
     (await frame.locator('.cards-game.coinche.my-turn .cg-hand .in-hand:not(.is-off)').count()) &&
     !(await frame.locator('[data-action="co-pass"]').count())
   ) {
-    const c = frame.locator('.cg-hand .in-hand:not(.is-off)').first();
-    await c.click();
-    await c.click();
+    await frame.locator('.cg-hand .in-hand:not(.is-off)').first().click();
+    await until(async () => (await frame.locator('.cg-hand .in-hand.is-selected').count()) === 1, 2000);
+    const chosen = '.cg-hand .in-hand.is-selected';
+    await refusedToast({ page, frame }, 'Coinche', '40b-coinche-refused', chosen, '[data-action="cards-play"]');
     played = true;
   }
   await page.waitForTimeout(400);

@@ -13,7 +13,8 @@ développement (`pnpm services:up`). Tout se lance depuis la racine ou depuis ce
 
 Chaque suite range ses étapes dans le dossier de son nom : `run/` (celles de `run.mjs`, une par jalon, et
 `helpers.mjs`), `polls/` (celles de `polls.mjs`), `run/away.mjs` (l'icône d'absence : durée arrondie dans l'infobulle de la bibliothèque, pseudo de 20 lettres à 360 px), `run/chat-times.mjs` (l'heure des messages, sa date complète dans l'infobulle), `run/chat-bottom.mjs` (le chat reste en bas quand une réaction s'ajoute au dernier message), `cards/` (`hand.mjs` : la carte de ma main à cliquer ;
-`tarot-take.mjs` : le Tarot où je prends — sceau DEAL, chien, pile de l'écart, chelem confirmé, Roi appelé à 5 et
+`toast.mjs` : le coup refusé du Hold'em et de la Coinche — « Ce n'est pas ton tour. » dans un `Toast` opaque qui ne
+croise ni mon côté de la table ni sa ligne du bas, parti en 3 s ; `tarot-take.mjs` : le Tarot où je prends — sceau DEAL, chien, pile de l'écart, chelem confirmé, Roi appelé à 5 et
 « seul », poignée quand une main en a une), `coinche/` (`bids.mjs` : le capot et la coinche). Aucune donne n'est
 forcée : une table neuve (un autre jeu choisi entre deux annule la manche) me place à la première place, qui parle et
 entame la première ; les tables se suivent jusqu'à l'état voulu (une Garde que les robots ne dépassent pas, un Roi

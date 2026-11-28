@@ -7,6 +7,7 @@
 process.env.ROBOT_DELAY_MS ??= '900';
 const { admin, check, failures, onTop, player, shot, shown, startServer, stopServer, until } =
   await import('./lib.mjs');
+const { refusedToast } = await import('./cards/toast.mjs');
 
 await startServer();
 const key = admin('rooms:create', '--name', 'Poker (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
@@ -130,6 +131,18 @@ if (sawFlop) {
   await page.waitForTimeout(1200);
   await shot(page, '32-holdem-flop');
 }
+
+// my move sent twice (check, else fold), the second refused: its Toast above my side, opaque, gone in 3 s; best on a
+// turn with my hand named on the bottom line (« Tu as : … »)
+const mine = '.hd-actions[data-mine]',
+  myTurn = async () => (await frame.locator(mine).count()) > 0;
+const atTurn =
+  (await playing(async () => (await myTurn()) && (await frame.locator('.hd-holding').count()) > 0, 40000)) ||
+  (await playing(myTurn));
+if (atTurn) {
+  const move = (await frame.locator(`${mine} [data-action="holdem-check"]`).count()) ? 'check' : 'fold';
+  await refusedToast({ page, frame }, "Hold'em", '32b-holdem-refused', `${mine} [data-action="holdem-${move}"]`);
+} else check(false, "Hold'em: my turn, for a move sent twice");
 
 // the showdown or a hand won: the pots and who took them
 check(
