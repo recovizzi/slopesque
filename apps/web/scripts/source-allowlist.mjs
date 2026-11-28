@@ -45,9 +45,6 @@ export const RESTYLE = {
     '.kit-drop-on > .drop-hint':
       "the ?kit page shows DropZone's hint as it looks while a file is dragged over (a capture drags nothing)",
   },
-  'features/cards/tarot/tarot.css': {
-    '.btn.sm-bid': 'refonte des enchères du Tarot en cours: the bid buttons are redone on their own branch',
-  },
   'features/wheel/wheel.css': {
     '.wheel-items .icon-btn.sm':
       "a proposition's ✕ 22 px wide (26 high) so that its row fits: under the 24 px target, widened by a visible change",

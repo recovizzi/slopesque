@@ -1,6 +1,17 @@
 // Tarot deal and bidding: dealing (random or « classic »), bids, the call at 5, poignées and chelem announcements.
 import { cut, shuffle, type DealMode } from '../deck.js';
-import { ORDER, SUITS, deck, handfulSizes, sortHand, type Bid, type Kind, type TCard, type Tarot } from './cards.js';
+import {
+  BIDS,
+  ORDER,
+  SUITS,
+  deck,
+  handfulSizes,
+  sortHand,
+  type Bid,
+  type Kind,
+  type TCard,
+  type Tarot,
+} from './cards.js';
 
 /** A new deal for these 4 or 5 seats; with the same players as before, the seats turn (the first player bids and
  *  leads; next deal, the next one). */
@@ -111,7 +122,7 @@ export function bid(t: Tarot, id: string, b: Bid) {
 }
 
 function afterCall(t: Tarot) {
-  if (t.bid === 'sans' || t.bid === 'contre') {
+  if (BIDS[t.bid!].dog !== 'taken') {
     t.ecart = t.chien;
     t.phase = 'play';
     t.turn = t.seats[0];

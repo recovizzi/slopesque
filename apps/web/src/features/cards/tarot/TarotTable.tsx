@@ -93,7 +93,7 @@ export function TarotTable({ t, me, host, who, showLast, wonView, showTricks, ac
         {viewed?.length ? <TricksView tricks={viewed} name={name(wonView!)} /> : null}
       </div>
       <div className="cg-me">
-        {me ? <TarotMe t={t} me={me} act={act} /> : <TarotWatch seats={t.seats.length} act={act} />}
+        {me ? <TarotMe t={t} me={me} name={name} act={act} /> : <TarotWatch seats={t.seats.length} act={act} />}
       </div>
     </div>
   );

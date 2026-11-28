@@ -10,11 +10,14 @@ export interface TCard {
   s?: Suit;
 }
 export type Bid = 'pass' | 'prise' | 'garde' | 'sans' | 'contre';
-export const BIDS: Record<Exclude<Bid, 'pass'>, { name: string; mult: number }> = {
-  prise: { name: 'Prise', mult: 1 },
-  garde: { name: 'Garde', mult: 2 },
-  sans: { name: 'Garde sans', mult: 4 },
-  contre: { name: 'Garde contre', mult: 6 },
+/** What a contract does with the chien: shown to all and taken by the taker, who makes his écart (`taken`); not seen,
+ *  counted in the taker's tricks (`counted`); not seen, counted in the defence's (`defence`). */
+export type DogFate = 'taken' | 'counted' | 'defence';
+export const BIDS: Record<Exclude<Bid, 'pass'>, { name: string; mult: number; dog: DogFate }> = {
+  prise: { name: 'Prise', mult: 1, dog: 'taken' },
+  garde: { name: 'Garde', mult: 2, dog: 'taken' },
+  sans: { name: 'Garde sans', mult: 4, dog: 'counted' },
+  contre: { name: 'Garde contre', mult: 6, dog: 'defence' },
 };
 export const ORDER: Bid[] = ['pass', 'prise', 'garde', 'sans', 'contre'];
 export const NEED = [56, 51, 41, 36]; // points to make, by the number of bouts

@@ -1,0 +1,69 @@
+/* The ?kit page's card-table sections (app/kit/cards/): the bidding bars at a panel's width, the Tarot's contracts
+   shown hovered or focused. Every rule under the kit's classes. */
+/* the card table's toggles and La Coinche's bidding bar (cards/Toggles.tsx, cards/CoincheBid.tsx): a box the `stage`
+   size container at a panel's width (--w), on the stage's background; a row per state */
+.kit-bid {
+  container: stage / inline-size;
+  width: var(--w, 336px);
+  padding: var(--space-4) 0;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+.kit-bids,
+.kit-bids-width {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.kit-bids-width h3 {
+  margin: 0;
+  font-size: var(--text-base);
+}
+.kit-bids-row {
+  display: grid;
+  grid-template-columns: 110px var(--w);
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--text-sm);
+}
+/* the Tarot's contracts to play with (cards/TarotContracts.tsx): room above for the half-cards, the tools under */
+.kit-live {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: calc(var(--space-16) * 2); /* the half-cards slide out above the cards */
+}
+.kit-live-tools {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+}
+/* the Tarot's contracts shown hovered or focused (cards/TarotContracts.tsx; a capture does neither): the card up, its
+   half-cards out at once (a card out of play: nothing, as when hovered) */
+.kit-focus-garde .choice-card[data-v='garde'] {
+  --lift: var(--choice-lift);
+  z-index: var(--z-raised);
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.kit-peek-garde .choice-card[data-v='garde'],
+.kit-peek-prise .choice-card[data-v='prise']:not(:disabled) {
+  --lift: var(--choice-lift);
+  z-index: var(--z-raised);
+  transition: none;
+}
+.kit-peek-garde .choice-hand .choice-card[data-v='garde'] .choice-detail,
+.kit-focus-garde .choice-hand .choice-card[data-v='garde'] .choice-detail,
+.kit-peek-prise .choice-hand .choice-card[data-v='prise'] .choice-detail {
+  opacity: 1;
+  transition: none;
+  translate: var(--kit-peek-x, -50%) calc((var(--k) + 1) * var(--choice-detail-step) * -1);
+}
+.kit-peek-prise .choice-hand .choice-card:first-child .choice-detail {
+  --kit-peek-x: 0;
+}
+.kit-bid.kit-peek-garde,
+.kit-bid.kit-focus-garde {
+  padding-top: calc(var(--space-16) * 2); /* room for the half-cards */
+}

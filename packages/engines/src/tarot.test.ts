@@ -148,3 +148,28 @@ describe('Tarot', () => {
     expect(T.handfulLevels(t, 'c')).toEqual([]); // after one's first card: too late
   });
 });
+
+describe('Tarot: the contracts', () => {
+  it('each one: its name, its multiplier, what it does with the chien; the points to make by bouts', () => {
+    expect(Object.values(T.BIDS).map(b => [b.name, b.mult, b.dog])).toEqual([
+      ['Prise', 1, 'taken'],
+      ['Garde', 2, 'taken'],
+      ['Garde sans', 4, 'counted'],
+      ['Garde contre', 6, 'defence'],
+    ]);
+    expect(T.NEED).toEqual([56, 51, 41, 36]);
+  });
+  it('Garde and Garde sans, Garde contre: the chien shown and taken, or not seen and set aside', () => {
+    for (const [b, shown] of [
+      ['garde', true],
+      ['sans', false],
+      ['contre', false],
+    ] as const) {
+      const t = T.deal(['a', 'b', 'c', 'd'], null),
+        chien = t.chien.map(c => c.id);
+      for (const id of t.seats) T.bid(t, id, id === 'a' ? b : 'pass');
+      expect([t.phase, t.shownChien.length > 0]).toEqual([shown ? 'dog' : 'play', shown]);
+      if (!shown) expect(t.ecart.map(c => c.id)).toEqual(chien);
+    }
+  });
+});
