@@ -59,7 +59,6 @@ export const LAYOUT_VALUES = {};
 
 /** An export of design/index.ts the ?kit page does not show: { export: why }. */
 export const NO_KIT = {
-  HoverTip: "the app's one hover tip, mounted once by App: it shows only while a [data-names] is hovered (tested)",
   useDismiss: 'a hook, no view: Popover, Menu and a Poll choice’s stickers close with it (tested)',
   useNow: 'a hook, no view: the clock under Countdown and Elapsed, which the ?kit page shows (tested)',
 };

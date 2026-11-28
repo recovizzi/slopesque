@@ -8,9 +8,11 @@ une suite de messages consécutifs d'un même joueur, chacun envoyé **moins de 
 une ligne du salon, un vote, un sondage continué dans le chat ou un changement de crédit social placé entre deux
 messages, et un séparateur de période (un groupe ne passe jamais d'une période à l'autre). Les lignes du salon, les
 votes, les sondages du chat et le crédit social n'ont pas d'heure. Quand un nouveau message rejoint le dernier groupe,
-l'heure passe sous lui. L'heure ne porte jamais la date (les séparateurs de période la donnent) ; au survol, une
-infobulle MUST donner la date et l'heure complètes (« samedi 28 novembre 2026 à 14:32 »), et l'heure MUST être un
-élément `<time>` portant l'instant exact (`datetime`). L'heure ne décale rien d'autre : réponses, réactions, images,
+l'heure passe sous lui. L'heure ne porte jamais la date (les séparateurs de période la donnent) ; au survol, et au
+clavier quand l'heure a le focus, l'infobulle de la bibliothèque (pas celle du navigateur) MUST donner la date et
+l'heure complètes (« samedi 28 novembre 2026 à 14:32 »), au-dessus de l'heure et dans le panneau, à 360 px de large
+comme à la largeur habituelle ; le lecteur d'écran MUST recevoir le même texte (description de l'heure). L'heure MUST
+être un élément `<time>` portant l'instant exact (`datetime`). L'heure ne décale rien d'autre : réponses, réactions, images,
 barre de réactions au survol restent à leur place.
 
 #### Scenario: Trois messages d'affilée
@@ -28,6 +30,10 @@ barre de réactions au survol restent à leur place.
 #### Scenario: Survol de l'heure
 - **WHEN** je survole « 14:34 »
 - **THEN** une infobulle dit « samedi 28 novembre 2026 à 14:34 »
+
+#### Scenario: L'heure au clavier
+- **WHEN** j'atteins « 14:34 » avec Tab
+- **THEN** la même infobulle s'affiche, le lecteur d'écran lit la date complète ; Échap la cache
 
 ### Requirement: Séparateurs de période
 Le chat MUST placer une ligne de séparation horizontale, avec son libellé, avant la première ligne affichée de chaque

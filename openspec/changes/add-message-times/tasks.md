@@ -16,3 +16,12 @@
       séparateur « Aujourd'hui »
 - [x] 3.2 [e2e] Captures avant / après du chat (tiroir et plein écran, 360 px et largeur habituelle, clair et
       sombre) ; suites `run` et `polls` vertes
+
+## 4. Retouches (2026-11-28)
+
+- [x] 4.1 [spec] Le chat reste en bas quand une ligne grandit (`define-game-concept`, `chat-activity`, « Défilement et
+      chargement du chat » : bogue antérieur, vu sur l'écran e2e `02b`) ; l'infobulle de l'heure, au clavier aussi
+- [x] 4.2 [web] `useChatScroll` : chaque ligne observée (`ResizeObserver`), suivie seulement en bas ; test de composant
+- [x] 4.3 [web] `Timestamp` : l'infobulle de la bibliothèque (`HoverTip`, `data-tip`) au survol et au focus, la même
+      date pour le lecteur d'écran (`aria-describedby`), `<time datetime>` gardé ; section du kit, tests
+- [x] 4.4 [e2e] `run` : une réaction sur le dernier message, le chat reste en bas ; l'heure lue dans l'infobulle

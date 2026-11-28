@@ -7,7 +7,7 @@ import { say } from './helpers.mjs';
 
 const text = loc => loc.textContent().catch(() => '');
 
-export async function chatExtras({ a, b }) {
+export async function chatExtras({ A, B, a, b }) {
   // ---- emoji codes: « :rir » completed by Entrée; on sending, a known code becomes its emoji, an unknown one stays
   const field = a.frame.locator('[name="text"]');
   await field.fill(':rir');
@@ -44,7 +44,7 @@ export async function chatExtras({ a, b }) {
     (await until(async () => (await plain.count()) === 1)) && (await plain.locator('a').count()) === 0,
     'links: « photo.png » and « M.Dupont » are not links',
   );
-  await times(b);
+  await times({ A, B, a, b });
 
   // ---- the reaction bar's « + »: the emoji window, a search, a pick; my recent reactions start with it
   const msg = a.frame.locator('.msg', { hasText: ':inconnu:' });

@@ -22,7 +22,7 @@ await startServer();
 const key = admin('rooms:create', '--name', 'Les pays (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
 
 const { A, B, a, b } = await chat({ key });
-await chatExtras({ a, b });
+await chatExtras({ A, B, a, b });
 await pictures({ a, b });
 await picturesExtras({ a, b });
 await commands({ a, b });

@@ -1,9 +1,11 @@
 ## ADDED Requirements
 
 ### Requirement: Durée d'absence lisible
-Quand un joueur est absent, l'icône d'absence de la liste des joueurs SHALL porter, **au survol seulement**, une
-infobulle « Absence : <durée> » où la durée est arrondie vers le bas et écrite dans une seule unité, sans jamais
-valoir 0 :
+Quand un joueur est absent, l'icône d'absence de la liste des joueurs SHALL porter, **au survol seulement** (ou au
+clavier quand l'icône a le focus ; rien de plus à côté du nom), l'infobulle de la bibliothèque (pas celle du
+navigateur) « Absence : <durée> », suivie pour l'hôte de « · /hote donne le rôle d'hôte sans vote » à partir de 5 min,
+dans le panneau à 360 px de large comme à la largeur habituelle ; le lecteur d'écran MUST recevoir le même texte (le nom
+de l'icône). La durée est arrondie vers le bas et écrite dans une seule unité, sans jamais valoir 0 :
 
 | Durée écoulée | Écriture | Exemples |
 |---|---|---|
@@ -28,6 +30,10 @@ serveur de `/hote` n'est pas concerné.
 #### Scenario: Absent depuis cinq heures vingt
 - **WHEN** un joueur est absent depuis 5 h 20
 - **THEN** l'infobulle dit « Absence : 5 h »
+
+#### Scenario: L'icône au clavier
+- **WHEN** j'atteins l'icône d'absence d'un joueur avec Tab
+- **THEN** la même infobulle s'affiche, et le lecteur d'écran lit « Absence : <durée> »
 
 ### Requirement: Pseudo long et marques de présence
 Un pseudo SHALL faire 20 caractères au plus (serveur). Partout où un nom est suivi de ses marques (absence, « (toi) »,

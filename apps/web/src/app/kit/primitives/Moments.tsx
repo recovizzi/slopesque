@@ -1,4 +1,5 @@
-// ?kit: Timestamp (a moment's time, its full date in its tip) and Divider (a line across, with or without a label), as
+// ?kit: Timestamp (a moment's time, its full date in the library's tooltip: hovered or focused, with the page's
+// HoverTip, composites/Tips.tsx) and Divider (a line across, with or without a label), as
 // the chat shows them between its days. Fixed local moments: the page's screenshots stay the same.
 import { Fragment, type ReactNode } from 'react';
 import { Divider, Timestamp } from '../../../design';
@@ -13,6 +14,7 @@ export default function Moments() {
   const rows: [string, ReactNode][] = [
     ['Timestamp', <Timestamp at={AT} />],
     ['Timestamp, matin', <Timestamp at={MORNING} />],
+    ['Timestamp, autre infobulle', <Timestamp at={AT} tip="envoyé samedi" />],
     ['Divider', <Divider label="Aujourd'hui" />],
     ['Divider, long', <Divider label="La semaine dernière" />],
     ['Divider, sans texte', <Divider />],

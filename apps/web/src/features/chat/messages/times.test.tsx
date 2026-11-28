@@ -94,7 +94,10 @@ test('each period once, the times under each group, the boundaries', () => {
   ]);
   const time = container.querySelector('time.msg-time')!;
   expect(time.getAttribute('dateTime')).toBe(new Date(at(19, 10, 0)).toISOString());
-  expect(time.getAttribute('title')).toBe('jeudi 19 novembre 2026 à 10:00');
+  expect(time.getAttribute('data-tip')).toBe('jeudi 19 novembre 2026 à 10:00');
+  expect(document.getElementById(time.getAttribute('aria-describedby')!)?.textContent).toBe(
+    'jeudi 19 novembre 2026 à 10:00',
+  );
 });
 
 test('at midnight the labels follow, the list open; a new message starts « Aujourd’hui »', () => {

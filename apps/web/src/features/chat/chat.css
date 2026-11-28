@@ -24,9 +24,11 @@
   font-size: var(--text-sm);
   font-style: italic;
 }
-/* the time under a group's last message, aligned with its text (openspec: add-message-times) */
+/* the time under a group's last message, aligned with its text (openspec: add-message-times); as wide as its text:
+   its tooltip above it */
 .msg-time {
   display: block;
+  width: fit-content;
   margin: var(--space-1) var(--space-3) 0;
 }
 /* a separator before the first line of a period (« Aujourd'hui »), a little apart from the lines around it */
