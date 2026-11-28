@@ -1,10 +1,10 @@
 // A player's message: the quote it answers, who and what (its text with links and the room's emoji, a picture and its
-// text, a link's preview), the reaction bar that shows under its text while hovered, the reactions given. A double
-// click reacts with my quick reaction.
+// text, a link's preview), the reaction bar that shows under its text while hovered, the reactions given, and its time
+// when it ends its group (openspec: add-message-times). A double click reacts with my quick reaction.
 import { useRef, useState, type MouseEvent } from 'react';
 import type { MemberView, MessageView } from '@slopesque/shared';
 import { toggleGifFavorite } from '../../../app/net';
-import { cls, RichText } from '../../../design';
+import { cls, RichText, Timestamp } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { LinkPreview } from './LinkPreview';
 import { MediaBox } from './MediaBox';
@@ -19,6 +19,8 @@ interface MessageProps {
   /** My recent reactions (the bar), and my double-click one. */
   recent: string[];
   quick: string;
+  /** It ends its group: its time under it. */
+  time: boolean;
   /** Its GIF is one of my favourites. */
   favorite: boolean;
   /** The picker is open for it: its bar stays. */
@@ -93,6 +95,7 @@ export function Message(p: MessageProps) {
         onReply={p.onReply}
       />
       <Reactions reactions={m.reactions} members={p.members} me={p.me} custom={p.custom} onReact={p.onReact} />
+      {p.time && <Timestamp at={m.at} className="msg-time" />}
     </li>
   );
 }
