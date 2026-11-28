@@ -37,3 +37,46 @@ du panneau (les jetons ; les cartes, puis Passer, Coincher et Annoncer) et ne d�
 - **WHEN** le panneau a sa largeur minimale (360 px)
 - **THEN** les jetons et la pile du capot tiennent sur une rangée, les cartes et Passer sur la suivante, Annoncer en
   dessous ; rien ne déborde et chaque cible mesure au moins 24 × 24 px
+
+### Requirement: Quitter la table depuis l'en-tête
+Pendant une partie de cartes (après la première donne), un joueur assis à la table SHALL la quitter avec un bouton
+icône (une porte de sortie) à une place fixe de l'en-tête de la table : juste après le bouton des règles (ⓘ), dans
+les outils de l'en-tête, pour les quatre jeux (Trou du cul, Tarot, Texas Hold'em, Coinche). Le bouton MUST avoir le
+nom accessible « Quitter la table » et une infobulle qui dit ce qui se passe : « Quitter la table — un robot joue ta
+main à ta place » (Trou du cul, Tarot, Coinche) ; au Hold'em, « Quitter la table — un robot joue à ta place avec tes
+jetons ; ta place à la fin reste la tienne ». Il MUST mesurer au moins 24 × 24 px et n'apparaître que pour un joueur
+assis : un spectateur ne le voit pas. Aucun autre bouton « Quitter la table » ne s'affiche dans la zone du bas
+pendant la partie : la main, les annonces et les actions y gardent toute la place. Le comportement reste celui de
+« Regarder, rejoindre ou quitter une table » : un robot joue la place.
+
+Avant la première donne, la zone du bas d'un joueur assis garde un bouton pleine taille « Quitter la table », à la
+place de « Prendre une place » qu'il remplace : à ce moment, prendre ou libérer sa place est l'action principale de
+la table (l'hôte distribue quand les joueurs sont assis), le bouton en est le pendant, au même endroit ; et il n'y a
+encore ni main à confier à un robot ni bouton des règles dans l'en-tête. L'en-tête n'a donc pas de bouton de sortie
+avant la donne.
+
+#### Scenario: Quitter en pleine manche
+- **WHEN** je suis assis au Tarot, la donne en cours, et je survole l'icône de sortie à droite du ⓘ de l'en-tête
+- **THEN** l'infobulle dit « Quitter la table — un robot joue ta main à ta place » ; au clic, je regarde la partie et
+  un robot joue ma place, mon nom gardé avec l'icône robot jusqu'à la fin de la manche
+
+#### Scenario: Un spectateur
+- **WHEN** je regarde une partie sans place
+- **THEN** l'en-tête montre le ⓘ des règles sans bouton de sortie, et la zone du bas propose de prendre une place
+
+#### Scenario: Avant la donne
+- **WHEN** j'ai pris une place et l'hôte n'a pas encore distribué
+- **THEN** la zone du bas montre le bouton « Quitter la table » à la place de « Prendre une place », et l'en-tête n'a
+  ni ⓘ ni bouton de sortie
+
+### Requirement: Places autour de la table à toute largeur
+Les pastilles des autres joueurs autour de la table (avatar, nom, ligne d'état) SHALL garder une largeur lisible à
+toute largeur du panneau, dans les quatre jeux : quand la rangée n'a plus assez de place pour une pastille d'au moins
+la largeur de l'avatar et d'un nom court lisible, les pastilles MUST passer à la ligne suivante plutôt que de
+rétrécir ; l'avatar MUST n'être jamais écrasé ni rogné. La rangée des places MUST ne pas chevaucher le tapis ni la
+pile, et la table MUST ne pas déborder horizontalement du panneau.
+
+#### Scenario: Panneau le plus étroit
+- **WHEN** le panneau a sa largeur minimale (360 px) et que je joue au Hold'em à 8 ou au Tarot à 5
+- **THEN** les pastilles se répartissent sur plusieurs lignes, chacune assez large pour son avatar et le début du nom,
+  et la page ne défile pas horizontalement
