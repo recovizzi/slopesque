@@ -1,9 +1,11 @@
 // The panel's header: the players' drawer (its button counts the chat's new messages while it is closed — open on
 // another tab, its Chat tab does: openspec add-unread-badge), the logo, the connection's state (reconnecting, not encrypted), the room's key, my avatar (Profil
-// and settings), the close button of the embedded panel.
+// and settings), the close button of the embedded panel. On a narrow panel, the brand gives way to the reconnection's
+// badge, cut with « … » if still too long: the key, the avatar and the close button stay whole (shell.css; openspec
+// refactor-architecture, ui-library « Aucun débordement horizontal à 360 px »).
 import { useStore } from './store';
 import { APP_NAME } from './version';
-import { Avatar, Badge, IconButton } from '../design';
+import { Avatar, Badge, cls, IconButton } from '../design';
 import { unreadLabel } from '../lib/unread';
 import { KeyBadge } from '../features/rooms/KeyBadge';
 
@@ -36,7 +38,7 @@ export function Header({ first, embed, unread, onPlayers, onProfile }: HeaderPro
   const { device, conn, insecure, account, room } = useStore();
   const me = room && account ? room.members.find(m => m.id === account.id) : null;
   return (
-    <header className="bar">
+    <header className={cls('bar', conn === 'reconnecting' && 'is-reconnecting')}>
       <IconButton icon="sidebar" label="Joueurs" count={unread} countLabel={unreadLabel(unread)} onClick={onPlayers} />
       <div className="brand">
         <Logo />
@@ -48,8 +50,13 @@ export function Header({ first, embed, unread, onPlayers, onProfile }: HeaderPro
         </Badge>
       )}
       {insecure && (
-        <Badge tone="insecure" icon="lock" title={`${device.server} : le code et les messages circulent en clair`}>
-          Connexion non chiffrée
+        <Badge
+          tone="insecure"
+          icon="lock"
+          className="conn-insecure"
+          title={`${device.server} : le code et les messages circulent en clair`}
+        >
+          <span className="conn-text">Connexion non chiffrée</span>
         </Badge>
       )}
       <div className="spacer" />

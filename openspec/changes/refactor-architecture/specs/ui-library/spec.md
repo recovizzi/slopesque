@@ -235,3 +235,21 @@ l'ouverture du détail au clavier.
 #### Scenario: Le détail à la demande
 - **WHEN** un joueur tabule jusqu'à « Le détail du calcul » et appuie sur Entrée
 - **THEN** les étapes du calcul s'affichent sous le libellé ; Entrée de nouveau les referme
+
+### Requirement: Aucun débordement horizontal à 360 px
+Un panneau de 360 px de large, le plus étroit, SHALL tout tenir dans sa largeur : ni la page ni une scène d'activité
+ne défilent de côté. L'application MUST garder la largeur du panneau quel que soit le contenu de son
+en-tête ; dans l'en-tête, hors ligne compris, la clé du salon, l'avatar et le bouton de fermeture SHALL rester entiers
+et atteignables : le badge « Reconnexion… » prend la place du logo et se coupe d'un « … » s'il manque encore de place.
+Une rangée de boutons sous une scène (Sondage, Roulette) SHALL passer à la ligne, centrée (`Stack` `wrap`), plutôt que
+de déborder.
+
+#### Scenario: En-tête hors ligne à 360 px
+- **WHEN** la connexion tombe dans un panneau de 360 px, puis que le joueur ouvre ses réglages
+- **THEN** « Reconnexion… » s'affiche dans l'en-tête, la page n'est pas plus large que le panneau, la clé, l'avatar et
+  le bouton de fermeture sont dans le panneau, et rien ne défile de côté
+
+#### Scenario: Les boutons du Sondage à 360 px
+- **WHEN** l'hôte d'un Sondage ouvert le voit dans un panneau de 360 px, « Valider ma réponse » et « Terminer le
+  sondage » à montrer
+- **THEN** les deux boutons passent sur deux lignes, centrés, et aucun élément n'est plus large que la scène

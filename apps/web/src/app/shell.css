@@ -85,11 +85,41 @@ body.install #app {
 }
 .header-tools {
   display: flex;
+  flex: none;
   align-items: center;
   gap: var(--space-4);
 }
+/* the connection's badges give way on a narrow panel (cut with « … »), never the key, the avatar nor the close button;
+   reconnecting at 480 px or less, the brand gives way to the badge, in a smaller text, the bar a little tighter */
 .conn-state {
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--text-sm);
+}
+.conn-insecure {
+  min-width: 0;
+  flex-shrink: 1;
+}
+.conn-text {
+  overflow: hidden; /* its least width 0, in its badge's flex row */
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .bar.is-reconnecting {
+    gap: var(--space-3);
+  }
+  .bar.is-reconnecting .brand,
+  .bar.is-reconnecting .spacer {
+    display: none;
+  }
+  .bar.is-reconnecting .conn-state {
+    margin-right: auto;
+    font-size: var(--text-xs);
+  }
 }
 .outdated-note {
   margin-top: var(--space-5);
