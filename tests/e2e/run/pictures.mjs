@@ -1,4 +1,4 @@
-// Jalon 3: pictures (image, sticker, custom emoji), GIF window without a key, profile photo, taking an account back.
+// Jalon 3: pictures (image, sticker, custom emoji), profile photo, taking an account back (the GIFs: gifs.mjs).
 import { check, shot, until } from '../lib.mjs';
 import { chooseFile, png, say } from './helpers.mjs';
 
@@ -79,14 +79,6 @@ export async function pictures({ a, b }) {
     ),
     'emoji: :super_chat: shown as its picture',
   );
-
-  await a.frame.locator('[aria-label="Fichier, sticker, GIF, emoji"]').click();
-  await a.frame.getByRole('menuitem', { name: 'GIF' }).click();
-  check(
-    await until(async () => (await a.frame.locator('.gif-pop .gif-status').textContent()).includes('aucune clé')),
-    'GIF: without a key, the window says why',
-  );
-  await a.page.keyboard.press('Escape');
 
   await a.frame.locator('.bar .avatar').click();
   const [ph] = await Promise.all([

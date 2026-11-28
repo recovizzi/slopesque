@@ -9,22 +9,25 @@ import { chromium } from 'playwright';
 
 export const ROOT = path.resolve(import.meta.dirname, '../..');
 export const OUT = path.join(ROOT, 'tests/e2e/shots');
-// E2E_STACK=1: against the production stack running on this Docker (`pnpm stack:up`, port 23180) instead of dist/;
-// infra/.env then needs CODE_ATTEMPTS_PER_MINUTE=1000 (the test makes many accounts from one address) and
-// ROBOT_DELAY_MS=60 (the card robots play fast enough for the test's waits)
+// E2E_STACK=1: against the production stack running on this Docker (`pnpm stack:up`, port 23180) instead of dist/,
+// with infra/.env as it is (the default limit of wrong codes, the GIF keys if any); stack.override.yml only gives the
+// server each suite's ROBOT_DELAY_MS (startServer() recreates it when the value changes)
 export const STACK = process.env.E2E_STACK === '1';
 // E2E_PORT: another port for the built server, to run several suites at once (worktrees)
 export const PORT = STACK ? 23180 : Number(process.env.E2E_PORT ?? 23198),
   SERVER = `http://localhost:${PORT}`;
-const compose = [
+export const compose = [
   'compose',
   '-f',
   path.resolve(import.meta.dirname, '../../infra/docker-compose.prod.yml'),
+  '-f',
+  path.resolve(import.meta.dirname, 'stack.override.yml'),
   '--env-file',
   path.resolve(import.meta.dirname, '../../infra/.env'),
 ];
 // a Redis database of its own per port (E2E_REDIS_DB to choose it): suites run at once (worktrees) share one address,
 // and the server counts wrong account codes per address in Redis — one suite's tries would lock the other's
+const ROBOT_DELAY = process.env.ROBOT_DELAY_MS ?? '60';
 const REDIS_DB = Number(process.env.E2E_REDIS_DB ?? 1 + (Math.floor(PORT / 100) % 15));
 const env = {
   ...process.env,
@@ -33,7 +36,7 @@ const env = {
   REDIS_URL: `${process.env.E2E_REDIS_URL ?? 'redis://localhost:23379'}/${REDIS_DB}`,
   LOG_LEVEL: 'warn',
   CODE_ATTEMPTS_PER_MINUTE: '1000',
-  ROBOT_DELAY_MS: process.env.ROBOT_DELAY_MS ?? '60',
+  ROBOT_DELAY_MS: ROBOT_DELAY,
   KLIPY_API_KEY: '',
   GIPHY_API_KEY: '',
   KLIPY_API_KEY_WITH_AD: '',
@@ -87,7 +90,10 @@ const portFree = () =>
   });
 export async function startServer() {
   if (STACK) {
-    execFileSync('docker', [...compose, 'start', 'server'], { stdio: 'ignore' });
+    execFileSync('docker', [...compose, 'up', '-d', '--no-deps', '--no-build', 'server'], {
+      stdio: 'ignore',
+      env: { ...process.env, ROBOT_DELAY_MS: ROBOT_DELAY },
+    });
     if (!(await until(async () => (await fetch(`${SERVER}/api/health`)).ok, 60000)))
       throw new Error("the stack's server did not start");
     return;
