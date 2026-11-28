@@ -1,5 +1,6 @@
-// The chat's scrolling (openspec: chat-activity, Chargement du chat): it opens at its bottom and follows the last
-// message when it was there (or when I just wrote); shown again, resized or a picture loaded, it stays at its bottom.
+// The chat's scrolling (openspec: chat-activity, Défilement et chargement du chat): it opens at its bottom and follows
+// the last message when it was there (or when I just wrote); shown again, resized, or a line grown (a picture, a
+// preview, a reaction, a poll), it stays at its bottom.
 // Higher up, a button brings it back down, with the number of messages arrived since; at its top, the older messages
 // are asked for (the place kept).
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject, type UIEvent, type WheelEvent } from 'react';
@@ -35,17 +36,26 @@ export function useChatScroll(listRef: RefObject<HTMLUListElement | null>) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deliberate: keyed on the last message's id
   }, [count, last?.id, me]);
 
+  // At the bottom, it stays there when the list or a line changes size: the panel resized, a picture or a link's
+  // preview loaded, a reaction added, a poll updated. Each line is watched (new ones as they come); higher up, nothing
+  // moves.
   useEffect(() => {
     const el = listRef.current!;
-    const stay = () => {
+    const ro = new ResizeObserver(() => {
       if (atBottom.current) el.scrollTop = el.scrollHeight;
-    };
-    const ro = new ResizeObserver(stay);
+    });
     ro.observe(el);
-    el.addEventListener('load', stay, true);
+    for (const line of el.children) ro.observe(line);
+    const lines = new MutationObserver(changes => {
+      for (const c of changes) {
+        for (const n of c.addedNodes) if (n instanceof Element) ro.observe(n);
+        for (const n of c.removedNodes) if (n instanceof Element) ro.unobserve(n);
+      }
+    });
+    lines.observe(el, { childList: true });
     return () => {
       ro.disconnect();
-      el.removeEventListener('load', stay, true);
+      lines.disconnect();
     };
   }, [listRef]);
 
