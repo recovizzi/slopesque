@@ -149,4 +149,19 @@ describe('the Tarot: a contract played', () => {
     fireEvent.click(document.querySelector('[data-v="pass"]')!); // disabled: nothing
     expect(send).toHaveBeenCalledTimes(1);
   });
+  test('reduced motion: sent at once; Passe always at once', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const { TarotBidBar } = await import('./tarot/TarotBid');
+    const { Tarot: TA } = await import('@slopesque/engines');
+    const send = vi.fn(),
+      table = { send, join: vi.fn(), kick: vi.fn(), rules: vi.fn() };
+    render(<TarotBidBar t={TA.deal(['me', 'b', 'c', 'd'], null)} me="me" bouts={1} name={s => s} act={table} />);
+    fireEvent.click(document.querySelector('[data-v="sans"]')!);
+    expect(send).toHaveBeenCalledWith('tarot:bid', { bid: 'sans' });
+    cleanup();
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    render(<TarotBidBar t={TA.deal(['me', 'b', 'c', 'd'], null)} me="me" bouts={1} name={s => s} act={table} />);
+    fireEvent.click(document.querySelector('[data-v="pass"]')!);
+    expect(send).toHaveBeenLastCalledWith('tarot:bid', { bid: 'pass' });
+  });
 });
