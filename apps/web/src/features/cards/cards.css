@@ -37,7 +37,7 @@
    the robot's corner mark (seats.css), the tricks seen again clear of the table's head and of my hand
    (--cg-tricks-pad), and the table's layers inside .cards-game (isolated), from the bottom up, each one set from the
    one under it (openspec card-games, « Résultats d'une donne au premier plan »): a seat's corner marks; what floats
-   over the felt (the kick button, a note); the seats' row, my pile of won tricks, the Coinche's score (the app's
+   over the felt (the kick button); the seats' row, my pile of won tricks, the Coinche's score (the app's
    --z-raised: over the plays, hoverable); the cards and chips in flight (cards-anim.ts, holdem-anim.tsx: put in the
    table, never on the page); the tricks seen again, over the seats and the flights (the pointer goes through them);
    then the results over all the table, flights included (the app's --z-overlay, kept over the others by max()). The

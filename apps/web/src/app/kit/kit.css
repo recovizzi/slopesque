@@ -225,6 +225,16 @@ body.kit #app {
   width: 560px;
   height: 300px;
 }
+/* the Toasts' stage (composites/Toasts.tsx): a tall stage whose actions are the toasts' floor, and the containing
+   block of its own Toaster (contain: layout), so the page's other floors are not its anchors */
+.kit-toast-stage {
+  container: stage / size;
+  contain: layout;
+  width: 420px;
+  height: 480px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
 .kit-stage-area {
   display: grid;
   place-items: center;

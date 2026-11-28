@@ -32,7 +32,8 @@ interface State {
   toasts: ToastItem[]; // the Toasts at the bottom of the panel: errors of my actions outside the chat (fail())
   setDevice(p: Partial<Device>): void;
   set(p: Partial<Omit<State, 'set' | 'setDevice' | 'apply' | 'prependPage' | 'fail' | 'dropToast'>>): void;
-  /** An error the server gave to an action made outside the chat (settings, account, the host's role): a Toast,
+  /** An error the server gave to an action made outside the chat (settings, account, the host's role, a move at a
+   *  card table): a Toast (3 s; the same message again replaces it),
    *  seen wherever the panel is (openspec refactor-architecture, ui-library: « Erreurs visibles là où l'on agit »). */
   fail(error: string): void;
   dropToast(id: ToastItem['id']): void;
@@ -65,7 +66,11 @@ export const useStore = create<State>((set, get) => ({
   },
   set: p => set(p),
   fail: error => {
-    if (error) set({ toasts: [...get().toasts, { id: ++toastId, message: error, tone: 'danger' }] });
+    // the same error again (a move clicked twice): one Toast, its 3 s started anew
+    if (error)
+      set({
+        toasts: [...get().toasts.filter(t => t.message !== error), { id: ++toastId, message: error, tone: 'danger' }],
+      });
   },
   dropToast: id => set({ toasts: get().toasts.filter(t => t.id !== id) }),
   apply: e => {

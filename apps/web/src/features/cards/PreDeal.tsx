@@ -46,7 +46,7 @@ export function PreDeal({ game, c, seated, host, who, full, act }: PreDealProps)
           {`${plural(seats.length - free, 'joueur')} sur ${plural(n, 'place')}${host ? '' : " · l'hôte distribue"}`}
         </p>
       </div>
-      <div className="cg-me">
+      <div className="cg-me" data-toast-floor="">
         {seated ? (
           <WatchBar>
             <LeaveTableButton when="before" onLeave={() => act.send('table:leave')} />

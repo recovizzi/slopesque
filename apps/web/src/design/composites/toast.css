@@ -1,20 +1,42 @@
 /* Toast and Toaster: the column of messages at the bottom of the panel (.toaster, above everything; it lets the
    pointer through between them), one message (.toast: its text, .toast-text, and its ✕), tones .ok and .danger.
-   Custom properties: --toast-bg, --toast-ink, --toast-line (its border). */
+   Readable over anything (openspec ui-library, « Un Toast lisible, jamais sur l'information d'une scène »): an opaque
+   surface (each tone's tint is mixed into --surface), and never over a stage's bottom band, the element the stage
+   marks `data-toast-floor` (StageLayout's actions, my side of a card table, the chat's field when it is the stage):
+   the toaster stands just above it, centred on it inside the panel (CSS anchor positioning; the last floor laid out
+   wins). With no floor shown, it stays at the bottom of the panel. No feature restyles it.
+   Custom properties: --toast-bg, --toast-ink, --toast-line (its border; opaque colours only). */
+[data-toast-floor] {
+  anchor-name: --toast-floor;
+}
+/* a band of several siblings (the chat's panel, its note, its field): its first one shown is its top */
+[data-toast-floor] ~ [data-toast-floor] {
+  anchor-name: none;
+}
 .toaster {
+  --toast-w: min(360px, calc(100vw - 32px));
   position: fixed;
-  left: 50%;
-  bottom: var(--space-8);
+  position-anchor: --toast-floor;
+  /* centred on the floor, kept 16 px inside the panel */
+  left: clamp(
+    calc(var(--toast-w) / 2 + var(--space-8)),
+    anchor(--toast-floor center, 50%),
+    calc(100vw - var(--toast-w) / 2 - var(--space-8))
+  );
+  bottom: calc(anchor(--toast-floor top, var(--space-4)) + var(--space-4));
   transform: translateX(-50%);
   z-index: var(--z-toast);
-  width: min(360px, calc(100vw - 32px));
+  width: var(--toast-w);
   display: flex;
   flex-direction: column;
+  align-items: center; /* each toast as wide as its text, no wider than the column: it hides as little as it can */
   gap: var(--space-3);
   pointer-events: none;
 }
 .toast {
   pointer-events: auto;
+  max-width: 100%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--space-4);

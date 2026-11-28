@@ -50,7 +50,7 @@ export function Stage({ blocked, onGameSettings, ...page }: StageProps) {
       <div className="room-page">
         <Page {...page} />
       </div>
-      <div className="chat-stage">{on('chat') && <Chat />}</div>
+      <div className="chat-stage">{on('chat') && <Chat stage />}</div>
       {on('disk') && <DiskStage />}
       {on('poll') && <PollStage />}
       {on('wheel') && <WheelStage />}

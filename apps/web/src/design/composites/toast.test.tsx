@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
-// Toast and Toaster (openspec ui-library, « Accessibilité des composants », « Erreurs visibles là où l'on agit »):
-// announced (role status, or alert for an error), gone by itself after its duration (simulated clock) or by its ✕.
+// Toast and Toaster (openspec ui-library, « Accessibilité des composants », « Erreurs visibles là où l'on agit », « Un
+// Toast lisible, jamais sur l'information d'une scène »): announced (role status, or alert for an error), gone by
+// itself after its duration, 3 s at most (simulated clock), or by its ✕; its sheet: opaque, above the stage's floor.
+import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -33,21 +35,25 @@ describe('Toast', () => {
     ]);
     expect(screen.getByRole('alert').className).toBe('toast danger');
   });
-  test('it goes by itself after its duration (5 s by default), not before', () => {
+  test('it goes by itself after its duration (3 s by default), not before', () => {
     const onClose = vi.fn();
     render(<Toast onClose={onClose}>Info</Toast>);
-    act(() => vi.advanceTimersByTime(4999));
+    act(() => vi.advanceTimersByTime(2999));
     expect(onClose).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(1));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
-  test('its own duration; 0: it stays', () => {
+  test('its own duration, 3 s at most; 0 (a sample shown alone): it stays', () => {
     const short = vi.fn(),
+      long = vi.fn(),
       stays = vi.fn();
     render(
       <>
         <Toast duration={1500} onClose={short}>
           Vite
+        </Toast>
+        <Toast duration={8000} onClose={long}>
+          Long
         </Toast>
         <Toast duration={0} onClose={stays}>
           Reste
@@ -56,6 +62,10 @@ describe('Toast', () => {
     );
     act(() => vi.advanceTimersByTime(1500));
     expect(short).toHaveBeenCalledTimes(1);
+    act(() => vi.advanceTimersByTime(1499));
+    expect(long).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(1));
+    expect(long).toHaveBeenCalledTimes(1);
     act(() => vi.advanceTimersByTime(60_000));
     expect(stays).not.toHaveBeenCalled();
   });
@@ -72,24 +82,51 @@ describe('Toaster', () => {
     const [toasts, setToasts] = useState(start);
     return <Toaster toasts={toasts} onClose={id => setToasts(t => t.filter(x => x.id !== id))} />;
   }
-  test('its toasts in order; each one leaves at its time or by its ✕', () => {
+  test('its toasts in order; each one leaves at its time (3 s at most, none kept) or by its ✕', () => {
     render(
       <Owner
         start={[
           { id: 1, message: 'Premier', duration: 1000 },
           { id: 2, message: 'Erreur', tone: 'danger' },
           { id: 3, message: 'Troisième', duration: 0 },
+          { id: 4, message: 'Long', duration: 8000 },
         ]}
       />,
     );
     const texts = () => [...document.querySelectorAll('.toaster .toast-text')].map(t => t.textContent);
-    expect(texts()).toEqual(['Premier', 'Erreur', 'Troisième']);
+    expect(texts()).toEqual(['Premier', 'Erreur', 'Troisième', 'Long']);
     act(() => vi.advanceTimersByTime(1000));
-    expect(texts()).toEqual(['Erreur', 'Troisième']);
-    act(() => vi.advanceTimersByTime(4000));
-    expect(texts()).toEqual(['Troisième']);
-    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    expect(texts()).toEqual(['Erreur', 'Troisième', 'Long']);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Fermer' })[1]!);
+    expect(texts()).toEqual(['Erreur', 'Long']);
+    act(() => vi.advanceTimersByTime(2000));
     expect(texts()).toEqual([]);
     expect(document.querySelector('.toaster')).not.toBeNull();
+  });
+});
+
+describe('toast.css', () => {
+  // read from the package's folder, where the tests run
+  const sheet = readFileSync('src/design/composites/toast.css', 'utf8'),
+    tokens = readFileSync('src/design/tokens/tokens.css', 'utf8');
+  const rule = (sel: string) =>
+    sheet.match(new RegExp(`(?:^|\\n)${sel.replace(/[.[\]]/g, '\\$&')} \\{([^}]*)\\}`))?.[1] ?? '';
+  test('a stage declares its floor; the toaster stands above it, centred, inside the panel; at the bottom without one', () => {
+    expect(rule('[data-toast-floor]')).toContain('anchor-name: --toast-floor;');
+    expect(rule('[data-toast-floor] ~ [data-toast-floor]')).toContain('anchor-name: none;');
+    const toaster = rule('.toaster');
+    expect(toaster).toContain('position: fixed;');
+    expect(toaster).toContain('position-anchor: --toast-floor;');
+    expect(toaster).toContain('bottom: calc(anchor(--toast-floor top, var(--space-4)) + var(--space-4));');
+    expect(toaster).toMatch(
+      /left: clamp\(\s*calc\(var\(--toast-w\) \/ 2 \+ var\(--space-8\)\),\s*anchor\(--toast-floor center, 50%\),/,
+    );
+  });
+  test('an opaque surface in every tone: the surface, or a tint mixed into it', () => {
+    expect(rule('.toast')).toContain('background: var(--toast-bg, var(--surface));');
+    expect(rule('.toast.ok')).toContain('--toast-bg: var(--ok-tint);');
+    expect(rule('.toast.danger')).toContain('--toast-bg: var(--danger-tint);');
+    for (const t of ['ok', 'danger'])
+      expect(tokens).toContain(`--${t}-tint: color-mix(in srgb, var(--${t}) 14%, var(--surface));`);
   });
 });

@@ -1,13 +1,20 @@
-// A short message that comes and goes (`.toast`), shown by a Toaster (`.toaster`: fixed at the bottom of the panel,
-// above everything, a window included; the newest last). Said by a screen reader as it appears: role="status" for an
-// information or a success, role="alert" for an error (tone="danger"). It disappears by itself after `duration` ms
-// (5 s by default; 0: until closed) or by its ✕ (« Fermer »): both call `onClose`, and its owner drops it.
-// Toast props: tone (`neutral`, the default; `ok`; `danger`), duration, onClose, className (placement), children.
+// A short message that comes and goes (`.toast`), shown by a Toaster (`.toaster`: fixed above everything, a window
+// included, the newest last; just above the stage's bottom band, the element marked `data-toast-floor`, else at the
+// bottom of the panel: toast.css). Opaque, readable over anything. Said by a screen reader as it appears:
+// role="status" for an information or a success, role="alert" for an error (tone="danger"). It disappears by itself
+// after `duration` ms, 3 s at most (3 s by default) or by its ✕ (« Fermer »): both call `onClose`, and its owner
+// drops it. A Toast shown alone (the ?kit's still samples) may take duration 0: until closed; a Toaster never does.
+// Toast props: tone (`neutral`, the default; `ok`; `danger`), duration, onClose, className, children.
 // Toaster props: toasts (ToastItem[], held by the owner: a crochet of app/ fed by the store), onClose(id).
-// CSS custom properties (toast.css): --toast-bg, --toast-ink, --toast-line (its border).
+// CSS custom properties (toast.css): --toast-bg, --toast-ink, --toast-line (its border; opaque colours only).
 import { useEffect, useEffectEvent, type ReactNode } from 'react';
 import { cls } from '../cls';
 import { IconButton } from '../primitives/IconButton';
+
+/** The longest a Toast stays (openspec ui-library, « Un Toast lisible, jamais sur l'information d'une scène »). */
+const MAX_MS = 3000;
+/** A Toaster's toast: its own duration, at most 3 s; none (or 0) is 3 s. */
+const inToaster = (ms: number | undefined) => Math.min(ms || MAX_MS, MAX_MS);
 
 export type ToastTone = 'neutral' | 'ok' | 'danger';
 export interface ToastProps {
@@ -18,11 +25,11 @@ export interface ToastProps {
   children: ReactNode;
 }
 
-export function Toast({ tone = 'neutral', duration = 5000, onClose, className, children }: ToastProps) {
+export function Toast({ tone = 'neutral', duration = MAX_MS, onClose, className, children }: ToastProps) {
   const close = useEffectEvent(onClose);
   useEffect(() => {
     if (!duration) return;
-    const timer = setTimeout(() => close(), duration);
+    const timer = setTimeout(() => close(), Math.min(duration, MAX_MS));
     return () => clearTimeout(timer);
   }, [duration]);
   return (
@@ -47,7 +54,7 @@ export interface ToasterProps {
 export const Toaster = ({ toasts, onClose }: ToasterProps) => (
   <div className="toaster">
     {toasts.map(t => (
-      <Toast key={t.id} tone={t.tone} duration={t.duration} onClose={() => onClose(t.id)}>
+      <Toast key={t.id} tone={t.tone} duration={inToaster(t.duration)} onClose={() => onClose(t.id)}>
         {t.message}
       </Toast>
     ))}

@@ -1,7 +1,7 @@
 // The panels above the chat's field (a Panel, sunken): a file chosen or dropped (its preview, then Sticker, Image or
 // Emoji with its name), or the room's sticker library (a click puts one above the field, its cross removes it from
 // the room).
-import type { ReactNode } from 'react';
+import { createContext, use, type ReactNode } from 'react';
 import type { StickerView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
 import { Button, Choice, Field, IconButton, ImageGrid, Note, Panel, PanelHead, TextInput } from '../../../design';
@@ -9,14 +9,24 @@ import { removeSticker } from '../actions';
 import { fmtSize } from '../model';
 import type { Attachments } from './useAttachments';
 
+// the chat is the stage: a panel is the top of the stage's bottom band while it shows (the Toasts stand above it)
+const FloorContext = createContext(false);
 const ChatPanel = ({ kind, children }: { kind: 'upload' | 'stickers'; children: ReactNode }) => (
-  <Panel tone="sunken" pad="sm" className={`chat-panel ${kind}`}>
+  <Panel tone="sunken" pad="sm" className={`chat-panel ${kind}`} data-toast-floor={use(FloorContext) ? '' : undefined}>
     {children}
   </Panel>
 );
 
-/** The upload panel while a file is there, else the stickers when asked. */
-export function ChatPanels({ files }: { files: Attachments }) {
+/** The upload panel while a file is there, else the stickers when asked. `floor`: the chat is the stage. */
+export function ChatPanels({ files, floor = false }: { files: Attachments; floor?: boolean }) {
+  return (
+    <FloorContext value={floor}>
+      <Panels files={files} />
+    </FloorContext>
+  );
+}
+
+function Panels({ files }: { files: Attachments }) {
   if (files.picked) return <UploadPanel files={files} />;
   if (files.stickers)
     return (

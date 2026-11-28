@@ -73,7 +73,7 @@ export function HoldemTable({ g, me, host, who, late, seats, fresh, pay, act }: 
           />
         )}
       </div>
-      <div className="cg-me">
+      <div className="cg-me" data-toast-floor="">
         {myself ? (
           <HoldemMe
             g={g}

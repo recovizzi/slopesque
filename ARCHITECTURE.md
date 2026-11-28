@@ -276,9 +276,14 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   et des options pour garder l'écriture de chaque écran), jamais par un formateur de la fonctionnalité ; l'heure du
   serveur (mon horloge corrigée du décalage mesuré à la connexion) par `useServerNow()` / `useClockSkew()`
   (`app/hooks.ts`), jamais en lisant `clockSkew` dans le store.
-- **Erreurs** : l'erreur qu'une action faite hors du chat reçoit du serveur (réglages, compte, rôle d'hôte) passe par
-  `fail()` du store et s'affiche en `Toast` (le `Toaster` de `App`), où que l'on soit dans le panneau ; une commande
-  du chat ou une action dans le chat (réaction, vote) répond sous le chat (`note` du store) ; une scène garde sa ligne.
+- **Erreurs** : l'erreur qu'une action faite hors du chat reçoit du serveur (réglages, compte, rôle d'hôte, coup refusé
+  à une table de cartes) passe par `fail()` du store et s'affiche en `Toast` (le `Toaster` de `App`), où que l'on soit
+  dans le panneau : opaque, 3 s au plus, la même erreur répétée en un seul `Toast` ; une commande du chat ou une action
+  dans le chat (réaction, vote) répond sous le chat (`note` du store) ; une scène garde sa ligne.
+- **La bande du bas d'une scène** : l'élément qui porte ses actions et sa ligne d'information est marqué
+  `data-toast-floor` (les actions de `StageLayout` le sont d'office ; une table de cartes marque `.cg-me`, le chat en
+  scène sa note, son panneau et son champ — de plusieurs frères, le premier affiché compte) ; le `Toaster` se pose
+  au-dessus, centré sur elle (ancre CSS, `toast.css`), jamais dessus. Aucune fonctionnalité ne place le `Toast`.
 - **Logique pure à part** : calculs, géométrie, tris et libellés dans `model.ts` (testés par Vitest) ; les
   composants affichent. Un rayon du Demi-disque est une valeur 0 → 100 ; seul le composant du disque parle en
   coordonnées SVG.
