@@ -260,6 +260,17 @@ export async function shot(page, name) {
   return page.screenshot({ path: path.join(OUT, `${name}.png`) });
 }
 
+/** The element `sel` has faded in (its opacity 1: a screenshot taken after its short fade). */
+export const shown = (frame, sel) =>
+  until(
+    async () =>
+      (await frame
+        .locator(sel)
+        .first()
+        .evaluate(e => getComputedStyle(e).opacity)) === '1',
+    2000,
+  );
+
 /** The element `sel` is the topmost one at its centre and near its top (the results over the seats, the tricks seen
  *  again): a view the pointer goes through is made hit-testable for the measure only, in the same task (no pointer
  *  event in between). None found: false. */

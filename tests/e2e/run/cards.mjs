@@ -1,5 +1,5 @@
 // Jalon 7: the Trou du cul (A plays, robots on the free seats), then the Tarot at 5.
-import { check, onTop, shot, until } from '../lib.mjs';
+import { check, onTop, shot, shown, until } from '../lib.mjs';
 import { png, say } from './helpers.mjs';
 
 export async function cards({ a, b }) {
@@ -59,6 +59,7 @@ export async function cards({ a, b }) {
     (await a.frame.locator('.cg-results .seat-bot[aria-label="Robot"]').count()) >= 1,
     "cards: a robot's icon after its name in the results",
   );
+  await shown(a.frame, '.cg-overlay');
   await shot(a.page, '14-cards-results');
   await a.frame.locator('[data-action="table-join"]').click();
   check(
@@ -126,13 +127,14 @@ export async function cards({ a, b }) {
   check(
     (await a.frame.locator('.tarot-results .seat-bot').count()) >= 1 &&
       (await a.frame.locator('.tarot-results .results-panel-outcome').count()) === 1 &&
-      (await a.frame.locator('.tarot-results .result-step').count()) === 3,
+      (await a.frame.locator('.tarot-results > .result-steps > .result-step').count()) === 3,
     "Tarot à 5: the robots' icons, the outcome, the short breakdown (contract, to make, made)",
   );
   check(
     !/\(25 \+|=/.test((await a.frame.locator('.tarot-results').textContent()) ?? ''),
     'Tarot à 5: no formula in the results',
   );
+  await shown(a.frame, '.cg-overlay');
   await shot(a.page, '14c-tarot-done');
   await say(b.frame, '/activity');
   await b.frame.locator('.act-tile', { hasText: 'Cartes' }).click();

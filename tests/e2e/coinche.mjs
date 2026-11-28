@@ -2,7 +2,8 @@
 // hand only, the bidding bar (a value, a suit), the contract announced, a card played, the trick sent to its winner,
 // the deal's count, the rules with the cards drawn; then the capot and a coinche (coinche/bids.mjs).
 process.env.ROBOT_DELAY_MS ??= '300';
-const { admin, check, failures, onTop, player, shot, startServer, stopServer, until } = await import('./lib.mjs');
+const { admin, check, failures, onTop, player, shot, shown, startServer, stopServer, until } =
+  await import('./lib.mjs');
 const { coincheBids } = await import('./coinche/bids.mjs');
 
 await startServer();
@@ -129,7 +130,7 @@ for (let k = 0; k < 60 && !lastSeen; k++) {
     lastSeen = await until(async () => (await frame.locator('.co-last .pcard').count()) === 4, 2000);
     if (lastSeen) {
       check(await onTop(frame, '.co-last'), 'the last trick seen again in front of the seats');
-      await until(async () => (await frame.locator('.co-last').evaluate(e => getComputedStyle(e).opacity)) === '1');
+      await shown(frame, '.co-last');
       await shot(page, '41b-coinche-last-trick');
     }
     await frame
@@ -181,7 +182,7 @@ check(
     (await frame.locator('.co-results .results-panel-outcome').count()) === 1,
   "each team's players, the robots' icons; the outcome (by how much)",
 );
-await until(async () => (await frame.locator('.cg-overlay').evaluate(e => getComputedStyle(e).opacity)) === '1', 2000);
+await shown(frame, '.cg-overlay');
 await shot(page, '42-coinche-count');
 const summary = frame.locator('.co-results .results-panel-summary');
 await summary.focus();
