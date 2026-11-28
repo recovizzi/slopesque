@@ -155,6 +155,9 @@ body.kit #app {
 .kit-panels .kit-item {
   width: 200px;
 }
+.kit-grid {
+  width: 280px;
+}
 .kit-drop {
   width: 260px;
   min-height: 90px;

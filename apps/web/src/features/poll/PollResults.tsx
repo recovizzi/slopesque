@@ -3,7 +3,7 @@
 // The number 1 crowned; a tie for it said (or broken by the host's answer). Not secret: hovering a result shows who
 // gave it (data-names, read by the hover tip).
 import type { PollAnswer, PollView } from '@slopesque/shared';
-import { Badge, cls, cssVars, Meter, Note } from '../../design';
+import { Badge, cls, cssVars, Meter, Note, Stack } from '../../design';
 import { ChoiceLabel, ChoicePic, FirstCrown, type CustomEmoji } from './ChoiceParts';
 import { Gradient, type Dot } from './Gradient';
 import { answers as answersText, percent, picOf, tempColor, type Point } from './model';
@@ -31,7 +31,7 @@ export function PollResults({ poll, answers, outcome, who, secret, custom }: Pol
   if (poll.kind === 'choices') {
     const anyPic = poll.choices.some((_, i) => picOf(poll, i)); // the labels stay aligned
     body = (
-      <ol className="poll-bars">
+      <Stack as="ol" gap={2} className="poll-bars">
         {outcome.ranked.map(r => {
           const pct = percent(r.value, total),
             pic = picOf(poll, +r.key);
@@ -53,7 +53,7 @@ export function PollResults({ poll, answers, outcome, who, secret, custom }: Pol
             </li>
           );
         })}
-      </ol>
+      </Stack>
     );
   } else if (poll.kind === 'free') {
     body = (
@@ -85,7 +85,7 @@ export function PollResults({ poll, answers, outcome, who, secret, custom }: Pol
         <div className="poll-heat">
           <Gradient choices={poll.choices} dots={dots} heat={entries.map(([, p]) => p)} />
         </div>
-        <ol className="poll-temps">
+        <Stack as="ol" dir="row" wrap gap={3} justify="center" className="poll-temps">
           {outcome.ranked.map(r => (
             <li key={r.key} className={cls('temp', won(r.key) && 'win')}>
               <Badge
@@ -97,7 +97,7 @@ export function PollResults({ poll, answers, outcome, who, secret, custom }: Pol
               <span>{r.label}</span>
             </li>
           ))}
-        </ol>
+        </Stack>
       </>
     );
   }

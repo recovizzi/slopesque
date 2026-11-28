@@ -171,7 +171,7 @@ function BetBar(props: { g: G; me: string; pending: number[]; setPending: (c: nu
   );
   return (
     <>
-      <div className="cg-actions hd-actions is-mine">
+      <div className="cg-actions hd-actions" data-mine="">
         {hold}
         <Button
           variant="ghost"

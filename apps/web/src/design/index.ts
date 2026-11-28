@@ -30,6 +30,7 @@ export { FileInput, type FileInputProps } from './primitives/FileInput';
 export { Floating, type FloatingProps } from './composites/Floating';
 export { useDismiss, type FileDropOptions } from './hooks';
 export { HoverTip } from './composites/HoverTip';
+export { ImageGrid, type ImageGridItem, type ImageGridProps } from './composites/ImageGrid';
 export { Icon, type IconName, type IconProps } from './primitives/Icon';
 export { IconButton, type IconButtonProps } from './primitives/IconButton';
 export { Modal, ModalButtons, type ModalProps, type ModalSize } from './composites/Modal';

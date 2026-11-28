@@ -28,7 +28,7 @@
 .co-suit.red {
   color: var(--cg-red);
 }
-.announce-box .co-suit,
+.co-announce .co-suit,
 .co-board .co-suit {
   text-shadow: 0 0 2px var(--paper);
 }

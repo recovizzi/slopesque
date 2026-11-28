@@ -1,7 +1,6 @@
 /* The shell's stage (<main class="stage">, app/Stage.tsx): the size container named `stage` that the activities lay
-   out in (design/game/stage.css: StageLayout, StageHead). Then the helpers the activities still use: the actions'
-   column (the Sondage, the Roulette), the word (the Demi-disque, the Roulette), the hints (the Demi-disque), the chips
-   (the Sondage; the ?kit's Chip); and the Demi-disque's word field. */
+   out in (design/game/stage.css: StageLayout, StageHead). Then the helpers two activities use: the actions' column
+   (the Sondage, the Roulette), the word (the Demi-disque, the Roulette) and its field. */
 .stage {
   position: relative;
   flex: 1;
@@ -24,18 +23,4 @@
 .word {
   font-size: var(--text-2xl);
   font-weight: 700;
-}
-.hint {
-  margin: 0;
-  color: var(--muted);
-  text-align: center;
-}
-.chips {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  justify-content: center;
 }
