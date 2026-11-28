@@ -73,7 +73,7 @@
 .cg-results {
   --results-pad: var(--space-7) var(--space-8);
   --results-radius: var(--radius-xl);
-  --results-shadow: 0 14px 44px var(--shade-50);
+  --results-shadow: var(--cg-panel-shadow);
   --results-row-gap: var(--space-4);
   margin: auto;
   width: min(100%, 440px);
@@ -181,9 +181,9 @@
 }
 .card-fly {
   position: fixed;
-  z-index: var(--z-drag);
+  z-index: var(--cg-z-fly);
   pointer-events: none;
-} /* under a dialog (70) */
+} /* in the table (cards-anim.ts: launch): over the seats, under the tricks seen again and the results */
 .card-fly .card-svg {
   width: 100%;
   height: 100%;

@@ -54,6 +54,9 @@
   width: 52px;
   height: 73px;
 }
+.co-last .trick-card small {
+  color: var(--muted); /* on the view's panel (won.css: .tv-panel), not on the felt */
+}
 /* the trump, under the table */
 .co-trump {
   align-self: center;

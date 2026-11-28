@@ -9,7 +9,7 @@ import type { ReactElement } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import type { CardsView } from '@slopesque/shared';
-import { painted, wait } from '../cards-anim';
+import { launch, painted, wait } from '../cards-anim';
 import { CardBack } from '../PlayingCard';
 import { Chips } from './Chips';
 
@@ -21,8 +21,10 @@ export const T = { chips: 380, gather: 450, card: 380, cardGap: 260, deal: 90, t
 /** An amount in chips, for a flight. */
 const chips = (amount: number) => <Chips amount={amount} />;
 
-/** A piece flies over everything from a place to another (cards at the target's size, chips at theirs). */
+/** A piece flies over the table (under its results: `launch`) from a place to another (cards at the target's size,
+ *  chips at theirs). */
 export function fly(
+  box: HTMLElement,
   piece: ReactElement,
   from: DOMRect,
   to: DOMRect,
@@ -34,11 +36,12 @@ export function fly(
   flushSync(() => root.render(piece));
   f.style.visibility = 'hidden';
   if (o.sized) Object.assign(f.style, { width: `${to.width}px`, height: `${to.height}px` });
-  document.body.append(f);
+  launch(box, f, 0, 0); // in the table, to read its size
   const r = f.getBoundingClientRect(),
     a = centre(from),
     b = centre(to);
-  Object.assign(f.style, { left: `${a.x - r.width / 2}px`, top: `${a.y - r.height / 2}px`, visibility: '' });
+  launch(box, f, a.x - r.width / 2, a.y - r.height / 2);
+  f.style.visibility = '';
   return f
     .animate([{ transform: 'translate(0, 0)' }, { transform: `translate(${b.x - a.x}px, ${b.y - a.y}px)` }], {
       duration: o.ms ?? T.chips,
@@ -105,7 +108,7 @@ export function plan(
               show(betSel(s));
               return;
             }
-            return fly(chips((b.bets[s] ?? 0) - (a.bets[s] ?? 0)), from, to).then(() => show(betSel(s)));
+            return fly(box, chips((b.bets[s] ?? 0) - (a.bets[s] ?? 0)), from, to).then(() => show(betSel(s)));
           }),
         );
       });
@@ -120,8 +123,8 @@ export function plan(
               const old = a.bets[s] ?? 0,
                 more = (b.paid[s] ?? 0) - (a.paid[s] ?? 0),
                 out = [];
-              if (old && was.bet[s]) out.push(fly(chips(old), was.bet[s]!, pot, { ms: T.gather }));
-              if (more > 0 && was.seat[s]) out.push(fly(chips(more), was.seat[s]!, pot, { ms: T.gather }));
+              if (old && was.bet[s]) out.push(fly(box, chips(old), was.bet[s]!, pot, { ms: T.gather }));
+              if (more > 0 && was.seat[s]) out.push(fly(box, chips(more), was.seat[s]!, pot, { ms: T.gather }));
               return out;
             }),
           );
@@ -142,7 +145,7 @@ export function plan(
               show(sel);
               return;
             }
-            return fly(<CardBack />, deck, to, { ms: T.card, delay: i * T.cardGap, sized: true }).then(() => {
+            return fly(box, <CardBack />, deck, to, { ms: T.card, delay: i * T.cardGap, sized: true }).then(() => {
               show(sel);
               box.querySelector(sel)?.classList.add('is-turned');
             });
@@ -161,7 +164,9 @@ export function plan(
             r.awards.flatMap(aw =>
               aw.winners.map(w => {
                 const to = at(seatSel(w));
-                return to ? fly(chips(r.won[w] ?? aw.amount / aw.winners.length), pot, to, { ms: T.pay }) : undefined;
+                return to
+                  ? fly(box, chips(r.won[w] ?? aw.amount / aw.winners.length), pot, to, { ms: T.pay })
+                  : undefined;
               }),
             ),
           );
@@ -186,12 +191,14 @@ export function plan(
             show(sel);
             return undefined;
           }
-          return fly(<CardBack />, deck, to, { ms: T.card, delay: (k * deal.length + i) * T.deal, sized: true }).then(
-            () => {
-              show(sel);
-              if (s === me) box.querySelector(sel)?.classList.add('is-turned');
-            },
-          );
+          return fly(box, <CardBack />, deck, to, {
+            ms: T.card,
+            delay: (k * deal.length + i) * T.deal,
+            sized: true,
+          }).then(() => {
+            show(sel);
+            if (s === me) box.querySelector(sel)?.classList.add('is-turned');
+          });
         }),
       );
       await Promise.all(flights);
@@ -203,7 +210,7 @@ export function plan(
             show(betSel(s));
             return;
           }
-          return fly(chips(b.bets[s] ?? 0), from, to).then(() => show(betSel(s)));
+          return fly(box, chips(b.bets[s] ?? 0), from, to).then(() => show(betSel(s)));
         }),
       );
     });
