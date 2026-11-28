@@ -1,10 +1,12 @@
 // The shell's behaviours (App.tsx): the theme, the classes on <body> that the CSS lays the panel out with, Escape,
-// the chat opened on a vote that starts outside the Chat activity; and the server's time, for every feature.
-import { useEffect, useEffectEvent, useRef } from 'react';
+// the chat opened on a vote that starts outside the Chat activity, the chat's unread count on the drawer's button; and
+// the server's time, for every feature.
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { RoomState } from '@slopesque/shared';
 import { useNow } from '../design';
 import { setPickerTheme } from '../features/chat/emoji/picker';
 import type { Device } from '../lib/device';
+import { lastMessageId, shownUnread, unreadCount } from '../lib/unread';
 import { useStore } from './store';
 
 /** The server's time − this device's (ms), measured at the handshake: for a piece that keeps its own time (a
@@ -84,4 +86,19 @@ export function useVoteOpensChat(room: RoomState | null, activity: string, openC
     seen.current = open;
     if (activity !== 'chat') onVote();
   }, [open, activity]);
+}
+
+/** The players' messages I haven't seen (openspec add-unread-badge), as the drawer's button shows them under the
+ *  device's setting: 0 while the chat is `seen` (the drawer open, or the Chat activity: the chat is the page). The
+ *  last message seen is kept while it is, per room (another room's messages never count). */
+export function useUnreadChat(seen: boolean) {
+  const room = useStore(s => s.room),
+    mode = useStore(s => s.device.notify);
+  const key = room?.room.key ?? '',
+    last = lastMessageId(room?.chat.messages ?? []);
+  const [mark, setMark] = useState({ key, since: last });
+  // adjusted while rendering (not in an effect): the mark follows the chat while it is seen, and a new room starts seen
+  if (mark.key !== key || (seen && mark.since !== last)) setMark({ key, since: last });
+  if (seen || !room || mark.key !== key) return 0;
+  return shownUnread(unreadCount(room.chat.messages, room.me, mark.since), mode);
 }

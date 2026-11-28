@@ -14,6 +14,7 @@ import { pictures } from './run/pictures.mjs';
 import { picturesExtras } from './run/pictures-extras.mjs';
 import { restart } from './run/restart.mjs';
 import { colour, roomsAccount } from './run/rooms-account.mjs';
+import { unread } from './run/unread.mjs';
 import { webDown } from './run/web-down.mjs';
 
 prepareShots();
@@ -29,6 +30,7 @@ await commandsExtras({ a, b, key });
 await colour({ a, b });
 await games({ a, b });
 await gamesExtras({ a, b });
+await unread({ A, a, b });
 await cards({ a, b });
 await lowtideEffects({ a, b });
 await webDown({ A, B, a, b });

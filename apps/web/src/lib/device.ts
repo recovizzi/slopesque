@@ -1,11 +1,14 @@
 // What stays on this device only (openspec: player-account, Sauvegarde liée au code): the user code, the server's
-// address, the theme, the recent reactions, the room open. chrome.storage.local in the extension, localStorage on a page.
+// address, the theme, the notifications (openspec add-unread-badge), the recent reactions, the room open.
+// chrome.storage.local in the extension (the service worker reads it too), localStorage on a page.
 import type { GifRef } from '@slopesque/shared';
+import { NOTIFY_MODES, type NotifyMode } from './unread';
 
 export interface Device {
   code: string; // '' before the first launch is done
   server: string;
   theme: 'auto' | 'light' | 'dark';
+  notify: NotifyMode; // the chat's unread badges: off, mentions only, every player's message
   roomKey: string; // the room open last
   recent: string[]; // my last reactions
   gifRecent: GifRef[]; // the GIFs I sent last (50 at most)
@@ -13,7 +16,15 @@ export interface Device {
 
 /** The server proposed at the first launch: the release's (VITE_SERVER_URL, the repository's variable PUBLIC_URL), else a local one. */
 export const DEFAULT_SERVER = (import.meta.env.VITE_SERVER_URL as string | undefined) || 'http://localhost:23100';
-const DEFAULTS: Device = { code: '', server: DEFAULT_SERVER, theme: 'auto', roomKey: '', recent: [], gifRecent: [] };
+const DEFAULTS: Device = {
+  code: '',
+  server: DEFAULT_SERVER,
+  theme: 'auto',
+  notify: 'all',
+  roomKey: '',
+  recent: [],
+  gifRecent: [],
+};
 const KEY = 'slp-device';
 const ext = () => typeof chrome !== 'undefined' && !!chrome.storage?.local;
 
@@ -22,7 +33,8 @@ export async function loadDevice(): Promise<Device> {
     const raw = ext()
       ? (await chrome.storage.local.get({ [KEY]: null }))[KEY]
       : JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    return { ...DEFAULTS, ...(raw ?? {}) };
+    const d: Device = { ...DEFAULTS, ...(raw ?? {}) };
+    return NOTIFY_MODES.includes(d.notify) ? d : { ...d, notify: DEFAULTS.notify };
   } catch {
     return { ...DEFAULTS };
   }

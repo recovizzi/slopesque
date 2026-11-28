@@ -108,8 +108,8 @@ porter un libellé accessible qui dit le nombre et ce qu'il compte. `IconButton`
 prop.
 
 #### Scenario: Le bouton du tiroir du chat
-- **WHEN** le tiroir du chat est fermé et que son compte de messages non lus vaut 2 (le compte vient d'EXT-001 ;
-  d'ici là il vaut 0 et rien n'est montré)
+- **WHEN** le tiroir du chat est fermé et que son compte de messages non lus vaut 2 (le compte : changement
+  `add-unread-badge`, « Pastille du tiroir du chat »)
 - **THEN** le bouton qui le rouvre porte une pastille rouge « 2 », lue « 2 nouveaux messages »
 
 #### Scenario: Rien à compter
