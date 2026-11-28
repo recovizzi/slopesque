@@ -11,7 +11,8 @@
 //   spectator   « (spectateur) » after it
 //   bot         a robot plays (the robot's icon after it)
 // The other attributes go to the <span> (`className` to place it, `title`, `data-*`). No CSS custom property.
-// Sheet: player-name.css. The marks in <i> are muted and smaller, as the chat's and the ranking's were.
+// The name alone is cut (`.player-name-text`): its marks keep their place after it, so the absence's icon stays visible
+// whatever the name's length. Sheet: player-name.css. The marks in <i> are muted and smaller, as the chat's and the ranking's were.
 import type { ComponentProps, ReactNode } from 'react';
 import { cls } from '../cls';
 import { Crown } from '../primitives/Crown';
@@ -34,7 +35,7 @@ export function PlayerName(props: PlayerNameProps) {
   const { name, me, host, presence, spectator, bot, crown = true, className, ...rest } = props;
   return (
     <span className={cls('player-name', className)} {...rest}>
-      {name}
+      <span className="player-name-text">{name}</span>
       {me && (
         <>
           {' '}

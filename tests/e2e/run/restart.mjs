@@ -1,6 +1,7 @@
 // Jalon 9: the Extension tab, then a server restart during a poll, a poll left open by an activity change, presence.
 import { admin, check, shot, startServer, stopServer, until } from '../lib.mjs';
 import { say } from './helpers.mjs';
+import { awayChecks } from './away.mjs';
 
 export async function restart({ A, a, b, key }) {
   // ---- jalon 9: the shortcut, shown in the Extension tab; « Rester ouvert sur toutes les pages » off by default
@@ -127,16 +128,21 @@ export async function restart({ A, a, b, key }) {
     'after the restart, messages go through again',
   );
 
-  // B closes his panel: after the 15 s grace, A sees him away
+  // B takes a 20-letter wide pseudo, then closes his panel: after the 15 s grace, A sees him away
+  const LONG = 'W'.repeat(20);
+  await b.frame.locator('.bar .avatar').click();
+  await b.frame.locator('.drawer-right [name="pseudo"]').fill(LONG);
+  await b.frame.locator('.drawer-right [name="pseudo"]').press('Enter');
+  await b.frame.locator('.drawer-right [aria-label="Fermer"]').click();
+  const wide = a.frame.locator('.person', { hasText: LONG });
+  check(await until(async () => (await wide.count()) === 1), 'the 20-letter pseudo reaches the players list');
   await b.page.close();
   check(
-    await until(
-      async () => (await a.frame.locator('.person', { hasText: 'Hugo' }).locator('.presence').count()) === 1,
-      25000,
-    ),
+    await until(async () => (await wide.locator('.presence').count()) === 1, 25000),
     'B gone: away for A after the 15 s grace',
   );
   await shot(a.page, '04-presence');
+  await awayChecks({ a, wide, LONG });
 
   admin('rooms:delete', key, '--yes');
   check(
