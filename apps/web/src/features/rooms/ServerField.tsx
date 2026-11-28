@@ -2,7 +2,7 @@
 // typed, checked (GET /api/health), kept on the device. The Extension tab has the same field.
 import { useState } from 'react';
 import { useStore } from '../../app/store';
-import { Button, Field, TextInput } from '../../design';
+import { Button, cls, Field, TextInput } from '../../design';
 import { DEFAULT_SERVER } from '../../lib/device';
 
 async function ping(server: string) {
@@ -14,7 +14,7 @@ async function ping(server: string) {
   }
 }
 
-export function ServerField({ onSaved }: { onSaved?: () => void }) {
+export function ServerField({ onSaved, onPage }: { onSaved?: () => void; onPage?: boolean }) {
   const device = useStore(s => s.device),
     setDevice = useStore(s => s.setDevice);
   const [v, setV] = useState(device.server || DEFAULT_SERVER),
@@ -31,7 +31,7 @@ export function ServerField({ onSaved }: { onSaved?: () => void }) {
   return (
     <Field
       as="div"
-      className="server-field"
+      className={cls('server-field', onPage && 'on-page')}
       label="Serveur"
       error={state === 'down' && `Aucune réponse de ${v.trim()} : vérifie l'adresse (et le port).`}
       help={

@@ -31,6 +31,10 @@
   letter-spacing: 0.12em;
   user-select: none;
 }
+.welcome {
+  --page-card-width: 460px;
+  --page-card-gap: var(--space-7);
+}
 .welcome .code-box {
   padding: var(--space-4) var(--space-4) var(--space-4) var(--space-7);
 }

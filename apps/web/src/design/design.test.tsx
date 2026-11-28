@@ -4,7 +4,6 @@ import { describe, expect, test } from 'vitest';
 import {
   Badge,
   Button,
-  Card,
   Checkbox,
   Chip,
   Field,
@@ -12,6 +11,7 @@ import {
   IconButton,
   LinkButton,
   Note,
+  PageCard,
   Pressable,
   Range,
   Segmented,
@@ -115,7 +115,7 @@ describe('components keep the classes of the app', () => {
     );
   });
 
-  test('Segmented, Tabs, Badge, Chip, Card, Timer', () => {
+  test('Segmented, Tabs, Badge, Chip, PageCard, Timer', () => {
     expect(
       html(
         <Segmented
@@ -186,9 +186,9 @@ describe('components keep the classes of the app', () => {
     ).toBe('<li class="chip done" style="--c:red"><span class="dot" style="--c:red"></span>Léa ✓</li>');
     expect(
       html(
-        <Card tone="offline" title="Serveur injoignable">
+        <PageCard tone="offline" title="Serveur injoignable">
           <p>…</p>
-        </Card>,
+        </PageCard>,
       ),
     ).toBe('<div class="room-card offline"><h1>Serveur injoignable</h1><p>…</p></div>');
     expect(

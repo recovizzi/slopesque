@@ -79,8 +79,8 @@ button.key-badge:hover {
   font: var(--text-xs) var(--font-mono);
   color: var(--muted);
 }
-.room-row .btn.sm {
-  padding: var(--space-2) var(--space-4);
+.room-join {
+  --btn-pad: var(--space-2) var(--space-4);
 }
 .room-actions {
   display: flex;
@@ -96,13 +96,6 @@ button.key-badge:hover {
   font-weight: 600;
   color: var(--text) !important;
 }
-.room-card.welcome {
-  width: min(100%, 460px);
-  gap: var(--space-7);
-}
-.room-card.welcome h1 {
-  color: var(--accent);
-}
 .server-field {
   width: 100%;
   text-align: left;
@@ -114,6 +107,7 @@ button.key-badge:hover {
 .server-check {
   align-self: flex-start;
 }
-.room-card .server-field {
+/* on a page card (the welcome, the offline page) */
+.server-field.on-page {
   max-width: 380px;
 }

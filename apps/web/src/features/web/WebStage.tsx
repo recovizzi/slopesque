@@ -3,7 +3,7 @@
 import { ACTIVITY_NAMES } from '@slopesque/shared';
 import { useEffect, useState } from 'react';
 import { useStore } from '../../app/store';
-import { Button, Card, IconButton, LinkButton, LoadingState, StageHead } from '../../design';
+import { Button, PageCard, IconButton, LinkButton, LoadingState, StageHead } from '../../design';
 import * as I from './integrations';
 
 export function WebStage({ onSettings }: { onSettings: () => void }) {
@@ -65,11 +65,11 @@ export function WebStage({ onSettings }: { onSettings: () => void }) {
       ) : (
         <div className="web-state">
           {state === 'checking' ? (
-            <Card>
+            <PageCard>
               <LoadingState>Connexion à Low Tide…</LoadingState>
-            </Card>
+            </PageCard>
           ) : (
-            <Card tone="offline" className="web-down-card" title="Low Tide ne répond pas">
+            <PageCard tone="offline" className="web-down-card" title="Low Tide ne répond pas">
               <p>
                 Aucune réponse de <code>{url}</code>. Le jeu est peut-être arrêté, ou son adresse a changé.
               </p>
@@ -91,7 +91,7 @@ export function WebStage({ onSettings }: { onSettings: () => void }) {
               >
                 Réessayer
               </Button>
-            </Card>
+            </PageCard>
           )}
         </div>
       )}

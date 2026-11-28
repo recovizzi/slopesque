@@ -1,4 +1,4 @@
-/* Tabs: a row of tabs (.tabs of .tab, in .tab-list: the tablist, which takes no room; variant .pills).
+/* Tabs: a row of tabs (.tabs of .tab, in .tab-list: the tablist, which takes no room; variants .pills, .icons).
    Custom properties: none for a feature. */
 .tabs {
   display: flex;
@@ -38,6 +38,13 @@
 }
 .tab.has-count {
   position: relative;
+}
+/* icons: the tabs not chosen show only their icon (their name in their bubble), a little tighter: the left drawer's */
+.tabs.icons .tab {
+  padding: var(--space-3) var(--space-4);
+}
+.tabs.icons .tab:not(.on) .tab-label {
+  display: none;
 }
 /* pills: as wide as the row, the text centred, rounded, no colour on hover */
 .tabs.pills {

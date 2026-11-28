@@ -2,16 +2,17 @@
 // look: the roles and a robot (Trou du cul), a note, negative marks and an unsigned 0 (Tarot), the places (Hold'em),
 // teams and a column (Coinche), a line under the name and a badge (Demi-disque), shares (Roulette); the host's button,
 // the others' line. Static data.
-import { Badge, colorOf, Crown, HostNext, Icon, ResultsPanel, ScoreRow } from '../../../design';
+import { hueColor } from '@slopesque/engines';
+import { Badge, Crown, HostNext, Icon, ResultsPanel, ScoreRow } from '../../../design';
 import { KitItem } from '../parts';
 
 export const title = 'ResultsPanel, ScoreRow, HostNext';
 export const order = 60;
 
-const LEA = colorOf(222),
-  TOM = colorOf(12),
-  ZOE = colorOf(140),
-  MAX = colorOf(280),
+const LEA = hueColor(222),
+  TOM = hueColor(12),
+  ZOE = hueColor(140),
+  MAX = hueColor(280),
   ROBOT = 'var(--muted)';
 const none = () => undefined;
 const Bot = ({ name }: { name: string }) => (
