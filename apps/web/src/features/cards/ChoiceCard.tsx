@@ -11,13 +11,13 @@ import { cls, cssVars, Pressable, type PressableProps } from '../../design';
 import { Stamp } from './Stamp';
 
 /** A detail of a choice: an icon (a chip, a small drawing) and a few words, or one of them. */
-export interface ChoiceDetail {
+interface ChoiceDetail {
   id: string;
   icon?: ReactNode;
   text?: ReactNode;
 }
 
-export type ChoiceCardProps = Omit<PressableProps, 'children' | 'aria-label' | 'title'> & {
+type ChoiceCardProps = Omit<PressableProps, 'children' | 'aria-label' | 'title'> & {
   /** Its name (« Garde sans »), in its top left corner. */
   name: string;
   /** Its name for a screen reader, in French: its state and all its details. */

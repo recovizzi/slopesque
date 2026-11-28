@@ -43,7 +43,7 @@ export function shares(items: WheelItem[]): number[] {
   return total > 0 ? raw.map(v => (v / total) * 100) : items.map(() => 100 / items.length);
 }
 
-export type Problem = 'over' | 'invalid' | 'empty' | 'zero' | null;
+type Problem = 'over' | 'invalid' | 'empty' | 'zero' | null;
 /** Why the wheel can't be launched yet (null: it can). */
 export function problem(items: WheelItem[]): Problem {
   if (items.some(i => Number.isNaN(weightOf(i.weight)))) return 'invalid';

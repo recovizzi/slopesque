@@ -19,7 +19,7 @@ interface TimedTable {
 /** Failures in a row (steps and recoveries) before the table stops. */
 export const MAX_FAILURES = 3;
 /** The pause before the table looks again at whose turn it is, after the n-th failure in a row: n × RETRY_MS. */
-export const RETRY_MS = 1000;
+const RETRY_MS = 1000;
 
 export class TableTimers {
   /** Each room's failures in a row (a step that succeeds, not a recovery, starts the count again). */

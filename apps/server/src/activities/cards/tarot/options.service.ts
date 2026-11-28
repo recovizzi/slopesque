@@ -12,7 +12,7 @@ import type { RoomRt } from '../../../rooms/room-rt.js';
 import { requireHost } from '../../../rooms/room-rules.js';
 import { CardsTable } from '../table.service.js';
 
-export interface TarotOptionsRt {
+interface TarotOptionsRt {
   /** The won tricks can be looked at (the host's choice, not saved: shown when the room starts being played). */
   showTricks: boolean;
   /** The room's pictures of the trumps (« 0 » the Excuse … « 21 »), their media. */

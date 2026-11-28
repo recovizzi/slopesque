@@ -9,7 +9,7 @@ import { useStore } from './store';
 /** The hue of a player the room doesn't know (and mine before I have one): the first default hue, a blue. */
 export const DEFAULT_HUE = DEFAULT_HUES[0];
 
-export interface Players {
+interface Players {
   /** My account's id ('' before the account is known). */
   me: string;
   hostId: string | null;

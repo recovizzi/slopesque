@@ -18,7 +18,6 @@ import { remember } from './coinche-ai/memory.js';
 import { playByRules } from './coinche-ai/rules.js';
 
 export type { Level } from './coinche-ai/base.js';
-export { strength } from './coinche-ai/bidding.js';
 
 /** A robot's move on its seat's view: a word in the bidding, or a card. */
 export function decide(

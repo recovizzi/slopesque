@@ -21,7 +21,7 @@ export function win(g: Holdem, s: string) {
 }
 
 /** The pots by levels of what was put in: each pot, and who may win it (folded players pay, never win). */
-export function pots(g: Pick<Holdem, 'inHand' | 'folded' | 'paid'>) {
+function pots(g: Pick<Holdem, 'inHand' | 'folded' | 'paid'>) {
   const live = g.inHand.filter(s => !g.folded.includes(s));
   const levels = [...new Set(live.map(s => g.paid[s] ?? 0))].filter(x => x > 0).sort((a, b) => a - b);
   const out: { amount: number; seats: string[] }[] = [];

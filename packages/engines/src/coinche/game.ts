@@ -80,7 +80,7 @@ function gathered(c: Coinche): CCard[] | null {
   return hands.length === 32 && hands.every(x => x.r > 0) ? hands : null;
 }
 /** The tricks in the order they were taken. */
-export function allTricks(c: Pick<Coinche, 'winners' | 'tricks'>): CPlay[][] {
+function allTricks(c: Pick<Coinche, 'winners' | 'tricks'>): CPlay[][] {
   const seen: Record<string, number> = {};
   return (c.winners ?? []).map(w => {
     const k = seen[w] ?? 0;

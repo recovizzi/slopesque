@@ -1,5 +1,4 @@
-import { SUIT_NAME, type DealMode, type Suit } from '../deck.js';
-export type { DealMode };
+import { SUIT_NAME, type Suit } from '../deck.js';
 
 /** A card: r 7 … 14 (11 Valet, 12 Dame, 13 Roi, 14 As). */
 export interface CCard {

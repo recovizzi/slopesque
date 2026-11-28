@@ -23,7 +23,7 @@ const chips = (amount: number) => <Chips amount={amount} />;
 
 /** A piece flies over the table (under its results: `launch`) from a place to another (cards at the target's size,
  *  chips at theirs). */
-export function fly(
+function fly(
   box: HTMLElement,
   piece: ReactElement,
   from: DOMRect,
@@ -57,7 +57,7 @@ export function fly(
 }
 
 /** Where things are on the table drawn now (read before the next view is drawn). */
-export function places(box: HTMLElement, v: View) {
+function places(box: HTMLElement, v: View) {
   const r = (sel: string) => box.querySelector(sel)?.getBoundingClientRect() ?? null;
   return {
     seat: Object.fromEntries(v.seats.map(s => [s, r(`[data-seat="${CSS.escape(s)}"]`)])),

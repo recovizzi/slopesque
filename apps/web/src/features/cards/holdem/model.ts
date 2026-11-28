@@ -123,9 +123,9 @@ export function waitWhy(g: G, me: string) {
 }
 
 // ------------------------------------------------------------------ the seats
-export const winners = (g: G) => g.result?.awards.flatMap(a => a.winners) ?? [];
+const winners = (g: G) => g.result?.awards.flatMap(a => a.winners) ?? [];
 /** The hands turned over at the end (not when the others folded). */
-export const showdown = (g: G) => g.street === 'showdown' && !!g.result && !g.result.uncontested;
+const showdown = (g: G) => g.street === 'showdown' && !!g.result && !g.result.uncontested;
 /** A bank on the table: during the payment (`pay`), without what the pot is bringing it. */
 export const bank = (g: G, s: string, pay: boolean) => (g.stacks[s] ?? 0) - (pay ? (g.result?.won[s] ?? 0) : 0);
 /** The biggest bank (not when all are equal): its crown. */

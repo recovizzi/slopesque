@@ -49,7 +49,7 @@ function avatarFace(w: Who): Node {
   img.draggable = false;
   return img;
 }
-export const colorOf = (hue: number) => hueColor(hue);
+const colorOf = (hue: number) => hueColor(hue);
 
 export class FxLayer {
   readonly el = make('fx-layer');

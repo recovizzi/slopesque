@@ -7,7 +7,7 @@ import { daysBetween } from './moments';
 /** Under this gap (ms) after the previous one, a message of the same player joins its group. */
 export const GROUP_GAP = 5 * 60_000;
 
-export type Period = 'today' | 'yesterday' | 'lastWeek' | 'lastMonth';
+type Period = 'today' | 'yesterday' | 'lastWeek' | 'lastMonth';
 export const PERIOD_LABELS: Record<Period, string> = {
   today: "Aujourd'hui",
   yesterday: 'Hier',
@@ -29,7 +29,7 @@ export interface TimedLine {
   author: string | null;
 }
 /** What a line shows besides itself: the separator before it (its period, when it starts one), its time under it. */
-export interface LineMarks {
+interface LineMarks {
   separator: Period | null;
   time: boolean;
 }

@@ -8,7 +8,7 @@ import { Pressable, cls, type PressableProps } from '../../design';
 import { ChipFace } from './Chip';
 import { isRed, SUIT_EMOJI, type ChipTone, type Suit, type TrumpKind } from './model';
 
-export type TableToggleProps = Omit<PressableProps, 'aria-pressed' | 'aria-label' | 'children'> & {
+type TableToggleProps = Omit<PressableProps, 'aria-pressed' | 'aria-label' | 'children'> & {
   /** Chosen: `aria-pressed`, a ring, a lift and a mark. */
   pressed: boolean;
   /** Its name for a screen reader, in French: « 100 points », « Capot », « Atout cœur ». */

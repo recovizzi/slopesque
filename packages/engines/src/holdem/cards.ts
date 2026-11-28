@@ -7,7 +7,7 @@ export function deck(): HCard[] {
   return SUITS.flatMap(s => Array.from({ length: 13 }, (_, i) => ({ id: `${s}${i + 2}`, r: i + 2, s })));
 }
 export const card: (id: string) => HCard = cardFromId;
-export { SUIT_NAME, rankLabel, rankName };
+export { rankLabel, rankName };
 const RANKS = { 11: 'Valets', 12: 'Dames', 13: 'Rois', 14: 'As' } as Record<number, string>;
 const of = (r: number, plural = true) => {
   const w = plural ? (RANKS[r] ?? String(r)) : rankName(r);
@@ -17,7 +17,7 @@ const au = (r: number) =>
   r === 14 ? "à l'As" : r === 11 ? 'au Valet' : r === 12 ? 'à la Dame' : r === 13 ? 'au Roi' : `au ${r}`;
 export const cardName = (c: HCard) => `${rankName(c.r)} de ${SUIT_NAME[c.s]}`;
 
-export interface Eval {
+interface Eval {
   score: number;
   cat: number;
   five: HCard[];

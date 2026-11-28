@@ -3,7 +3,7 @@
 // exception that matches nothing any more fails too (remove it).
 
 /** Each list: how to fix one of its findings (the error), and how its exceptions are keyed in source-allowlist.mjs. */
-export const LISTS = {
+const LISTS = {
   RESTYLE: [
     'styles a root class of the library outside design/: adapt the component by its props (variant, tone, size…) or by the custom properties its stylesheet documents, set on your own class',
     '{ stylesheet: { selector: why } }',

@@ -10,7 +10,7 @@
 // The robots are simple; they play on what their seat may see (tarotView): at 5 they don't « know » the partner.
 // The module is a barrel over ./tarot/*: cards.ts (types, deck, points), deal.ts (deal, bids, call, poignées),
 // score.ts (the count), play.ts (écart, legal cards, tricks), bots.ts (robots), view.ts (a seat's view).
-export type { Kind, TCard, Bid, DogFate, TPlay, TResult, Tarot } from './tarot/cards.js';
+export type { TCard, Bid, DogFate, TPlay, TResult, Tarot } from './tarot/cards.js';
 export {
   BIDS,
   NEED,

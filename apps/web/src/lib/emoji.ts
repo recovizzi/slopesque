@@ -14,7 +14,7 @@ export interface CustomEmoji {
 
 export const THUMBS_UP = '\u{1F44D}\u{FE0F}'; // as in the picker's data (with VS16), so both give the same reaction
 export const DEFAULT_REACTIONS = [THUMBS_UP, '😂', '😢', '😡']; // thumbs up, laughing, tear, anger
-export const RECENT_REACTIONS = 4;
+const RECENT_REACTIONS = 4;
 /** A reaction used goes first; the oldest drops out of the four. */
 export const pushRecent = (list: string[], e: string) => [e, ...list.filter(x => x !== e)].slice(0, RECENT_REACTIONS);
 

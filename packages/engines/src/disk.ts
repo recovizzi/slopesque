@@ -5,10 +5,10 @@
 
 // ---------------------------------------------------------------- scoring (draft values: design.md question 6)
 export const TOLERANCE = 3; // ± around the host's ray: its thickness, and the « perfect » zone
-export const MAX_DISTANCE = 30; // at or beyond: 0 point
-export const MAX_POINTS = 100;
-export const PERFECT_BONUS = 50;
-export const MAX_COLUMNS = 8; // Amphithéâtre: at or beyond this many columns, 0 point
+const MAX_DISTANCE = 30; // at or beyond: 0 point
+const MAX_POINTS = 100;
+const PERFECT_BONUS = 50;
+const MAX_COLUMNS = 8; // Amphithéâtre: at or beyond this many columns, 0 point
 export const COLS = 25,
   ROWS = 7; // Amphithéâtre: columns of seats, rows
 export const seatOf = (col: number, row: number) => col * ROWS + row;
@@ -39,7 +39,7 @@ export function scoreSeat(col: number, target: number): Result {
 }
 
 /** The host's points: how close the candidates came on average, 100 on the answer down to 0 at `max`. */
-export function hostScore(distances: number[], max: number): number {
+function hostScore(distances: number[], max: number): number {
   if (!distances.length) return 0;
   return Math.round((MAX_POINTS * distances.reduce((s, d) => s + Math.max(0, 1 - d / max), 0)) / distances.length);
 }

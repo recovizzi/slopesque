@@ -13,7 +13,7 @@ import { useChoiceMedia } from './useChoiceMedia';
 
 const KINDS = (Object.keys(Poll.POLL_KINDS) as M.PollKind[]).map(k => ({ value: k, label: Poll.POLL_KINDS[k].name }));
 
-export interface PollComposeProps {
+interface PollComposeProps {
   draft: M.Draft;
   onDraft: Dispatch<SetStateAction<M.Draft>>;
   /** A problem to say (a file that isn't an image, the poll refused…). */

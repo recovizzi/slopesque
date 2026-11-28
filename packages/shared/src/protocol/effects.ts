@@ -2,7 +2,7 @@
 import { z } from 'zod';
 
 /** /effet: a visual effect on everyone's screen (not kept). On a player's photo: hit, tomato, hammer. */
-export const EFFECTS = ['firework', 'confetti', 'hit', 'tomato', 'hammer', 'screamer'] as const;
+const EFFECTS = ['firework', 'confetti', 'hit', 'tomato', 'hammer', 'screamer'] as const;
 export type EffectKind = (typeof EFFECTS)[number];
 export const ON_PHOTO: readonly EffectKind[] = ['hit', 'tomato', 'hammer'];
 /** How long each effect plays (ms): the server counts the ones running; 3 at a time for these two, else 1. */

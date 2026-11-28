@@ -10,7 +10,7 @@ import type { ActivityChoice, MemberView } from '@slopesque/shared';
 import type { Suggestion } from './emoji';
 
 /** Lower case, no accents, spaces for - and _: « Trou-du-Cul » → « trou du cul ». */
-export const norm = (s: string) =>
+const norm = (s: string) =>
   s
     .toLowerCase()
     .normalize('NFD')
@@ -33,7 +33,7 @@ interface Act {
   formats?: Format[];
 }
 // the names shown come from the protocol's catalogue; the codes and the aliases typed are the commands' own
-export const ACTS: Act[] = [
+const ACTS: Act[] = [
   { code: 'chat', label: ACT.chat, kind: 'chat', names: ['chat'], choice: { activity: 'chat' } },
   {
     code: 'demi-disque',

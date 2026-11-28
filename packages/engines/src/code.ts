@@ -14,8 +14,8 @@ export const canonicalCode = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g
 export const tidyCode = (s: string) =>
   s.toUpperCase().trim().replace(/\s+/g, '-').replace(/-{2,}/g, '-').replace(/^-|-$/g, '');
 
-export const CODE_MIN_LEN = 12,
-  CODE_MAX_LEN = 32,
+export const CODE_MIN_LEN = 12;
+const CODE_MAX_LEN = 32,
   CODE_MIN_BITS = 60,
   CODE_GOOD_BITS = 75;
 const COMMON = [

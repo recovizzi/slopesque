@@ -4,7 +4,7 @@ import { Inject, Injectable, Logger, type OnApplicationShutdown, type OnModuleIn
 import { Redis } from 'ioredis';
 import { ENV, type Env } from '../config/config.module.js';
 
-export type CacheState = 'ok' | 'down' | 'off';
+type CacheState = 'ok' | 'down' | 'off';
 
 @Injectable()
 export class CacheService implements OnModuleInit, OnApplicationShutdown {

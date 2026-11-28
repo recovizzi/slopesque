@@ -15,10 +15,8 @@ import { chen } from './holdem-ai/chen.js';
 import { draws, equity, keeper } from './holdem-ai/equity.js';
 import { PROFILES, type Profile } from './holdem-ai/profiles.js';
 
-export { LEVELS, type Level } from './ai-levels.js';
+export type { Level } from './ai-levels.js';
 export { chen } from './holdem-ai/chen.js';
-export { equity } from './holdem-ai/equity.js';
-export { PROFILES, type Profile } from './holdem-ai/profiles.js';
 
 const round = (x: number, bb: number) => Math.max(bb, Math.round(x / (bb / 2)) * (bb / 2));
 

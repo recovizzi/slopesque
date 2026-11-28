@@ -25,13 +25,13 @@ export const LIBRARY_CLASSES = [
 const LIBRARY_PARTS = 'modal-text modal-list';
 const ROOTS = new Set([...LIBRARY_CLASSES.split(' '), ...LIBRARY_PARTS.split(' ')]);
 
-export const stripCss = text => text.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')); // lines kept
-export const stripTs = code =>
+const stripCss = text => text.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')); // lines kept
+const stripTs = code =>
   code.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|\s)\/\/.*$/gm, '$1');
 const lineOf = (text, i) => text.slice(0, i).split('\n').length;
 
 /** The innermost rules of a stylesheet: their selectors, declarations ([property, value]) and line. */
-export function cssRules(text) {
+function cssRules(text) {
   const bare = stripCss(text),
     out = [];
   for (const m of bare.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
@@ -52,7 +52,7 @@ export function cssRules(text) {
 }
 
 /** Every class word written in a .tsx: in className="…" / {…} (strings and templates of the expression) and cls(…). */
-export function classWords(code) {
+function classWords(code) {
   const out = [];
   for (const m of code.matchAll(/\bclassName=(?:"([^"]*)"|'([^']*)'|\{)|\bcls\(/g)) {
     let values = [m[1] ?? m[2]];
@@ -76,7 +76,7 @@ export function classWords(code) {
 const add = (found, key, at, detail = '') => ((found[key] ??= {})[detail] ??= []).push(at);
 
 // ---- no restyling of a library root class outside design/ (its props, or its documented custom properties)
-export function restyles(sheets) {
+function restyles(sheets) {
   const found = {};
   for (const [f, text] of sheets) {
     if (f.startsWith('design/')) continue;
@@ -95,7 +95,7 @@ const area = f =>
   f.startsWith('features/')
     ? (/^features\/(cards\/(?:tarot|tdc|holdem|coinche)|[^/]+)\//.exec(f)?.[1] ?? f)
     : f.split('/')[0];
-export function crossFeature(sheets, sources) {
+function crossFeature(sheets, sources) {
   const owners = new Map(); // class → { area → first sheet:line }
   for (const [f, text] of sheets)
     for (const r of cssRules(text))
@@ -165,7 +165,7 @@ function layoutValue(file, prop, value) {
   const exact = lengths.map(m => token(m) && `${m[0]} → ${token(m)}`).filter(Boolean);
   return { exact: exact.join(', ') };
 }
-export function layoutValues(sheets) {
+function layoutValues(sheets) {
   const found = {},
     strict = [];
   for (const [f, text] of sheets) {
@@ -189,7 +189,7 @@ const exportsOf = code =>
     .flatMap(m => m[1].split(','))
     .map(s => s.trim())
     .filter(s => s && !s.startsWith('type '));
-export function unused(sources) {
+function unused(sources) {
   const used = new Set();
   for (const [f, raw] of sources) {
     if (/^(design|app\/kit)\//.test(f) || /\.test\.tsx?$/.test(f)) continue;
@@ -210,7 +210,7 @@ export function unused(sources) {
       add(found, n, `design/index.ts: ${n} is imported by no file of the app (outside design/ and ?kit)`);
   return found;
 }
-export function untried(sources) {
+function untried(sources) {
   const code = f => stripTs(sources.get(f) ?? '');
   const names = exportsOf(code('design/index.ts'));
   const text = test =>
@@ -230,7 +230,7 @@ export function untried(sources) {
 }
 
 // ---- no confirm( / alert( / prompt( of the browser (a window of the library), and `as CSSProperties` only in design/
-export function nativeDialogs(sources) {
+function nativeDialogs(sources) {
   const found = {};
   for (const [f, raw] of sources) {
     if (!/\.tsx?$/.test(f) || /\.test\.tsx?$/.test(f)) continue;
@@ -242,7 +242,7 @@ export function nativeDialogs(sources) {
   }
   return found;
 }
-export function styleCasts(sources) {
+function styleCasts(sources) {
   const found = {};
   for (const [f, raw] of sources) {
     if (!/\.tsx?$/.test(f) || /\.test\.tsx?$/.test(f) || f.startsWith('design/')) continue;
@@ -254,7 +254,7 @@ export function styleCasts(sources) {
 }
 
 // ---- duplicated declaration blocks: the same 4 declarations or more (a whole block) in two stylesheets or more
-export function duplicates(sheets) {
+function duplicates(sheets) {
   const blocks = new Map(); // the declarations, sorted → the rules that hold exactly them
   for (const [f, text] of sheets)
     for (const r of cssRules(text)) {
