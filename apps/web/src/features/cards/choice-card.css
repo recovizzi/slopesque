@@ -5,8 +5,8 @@
    moves (dealt in, played, stamped) are short, and none with `prefers-reduced-motion` (the state still shown). */
 :root {
   --choice-out-bg: #d8d4ca; /* a card out of play: its paper greyed */
-  --choice-w: 62px; /* a card: its two corners */
-  --choice-h: 82px;
+  --choice-w: 56px; /* a card: its two corners */
+  --choice-h: 74px;
   --choice-tilt: 2.5deg; /* each step from the hand's middle */
   --choice-drop: 3px;
   --choice-lift: -8px;
@@ -23,7 +23,6 @@
   display: flex;
   align-items: flex-end;
   gap: var(--space-3);
-  padding-top: var(--space-4);
 }
 .choice-card {
   position: relative;
