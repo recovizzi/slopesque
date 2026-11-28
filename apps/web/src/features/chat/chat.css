@@ -1,5 +1,11 @@
 /* The chat (Chat.tsx, messages/, composer/, People.tsx): messages, reactions, replies, pictures, panels (upload,
    stickers), the + menu, the players' list. */
+:root {
+  /* an emoji drawn as a glyph (the reaction bar, the :code: suggestions): its own size, over the text's */
+  --chat-glyph-size: 18px;
+  /* the room kept under the last message for its reaction bar */
+  --chat-end-room: 40px;
+}
 .chat {
   list-style: none;
   margin: 0;
@@ -47,18 +53,18 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: var(--space-1);
 }
 /* a message: hovering its text (only) darkens it and shows the reaction bar just below the text, floating (nothing
    moves: no jump in the chat), where the pointer entered the message (Message.tsx sets its left); it touches the text, so
    the pointer reaches it, and stays while hovered or while the picker is open for the message (is-reacting). Hidden,
    it is invisible to the pointer. The chat keeps room at its bottom for the last message's bar. */
 .chat-box .chat {
-  padding-bottom: 40px;
+  padding-bottom: var(--chat-end-room);
 }
 .msg:not(.sys) {
   position: relative;
-  margin: 0 -6px;
+  margin: 0 calc(-1 * var(--space-3));
 }
 .msg-body {
   padding: var(--space-1) var(--space-3);
@@ -74,11 +80,11 @@
   z-index: var(--z-raised);
   right: 8px;
   width: fit-content;
-  margin-top: -3px;
+  margin-top: calc(-1 * var(--space-1));
   display: flex;
   align-items: center;
   gap: 1px;
-  padding: 3px;
+  padding: var(--space-1);
   visibility: hidden;
   opacity: 0;
   transition: opacity 0.1s;
@@ -104,7 +110,7 @@
   border-radius: 50%;
   background: none;
   cursor: pointer;
-  font-size: 18px;
+  font-size: var(--chat-glyph-size);
   line-height: 1;
   transition: transform 0.12s;
 }
@@ -130,7 +136,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin: 3px var(--space-3) 0;
+  margin: var(--space-1) var(--space-3) 0;
 }
 .reaction {
   display: inline-flex;

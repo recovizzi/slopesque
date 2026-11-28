@@ -1,4 +1,8 @@
 /* The settings drawer: Profil (photo, colour, quick reaction), Partie read only, Extension (versions). */
+:root {
+  /* the hue slider's thumb, focused: a plain accent ring, on a thumb in any colour */
+  --hue-thumb-ring: 0 0 0 2px var(--accent);
+}
 /* Profil: the quick reaction */
 .quick-btn {
   display: flex;
@@ -65,7 +69,7 @@
   box-shadow: var(--shadow-thumb);
 }
 .hue-range:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: var(--hue-thumb-ring);
 }
 .hue-marks {
   position: absolute;
@@ -77,7 +81,7 @@
   top: 0;
   width: 8px;
   height: 8px;
-  margin-left: -4px;
+  margin-left: calc(-1 * var(--space-2)); /* half its width: centred on its hue */
   border-radius: 50%;
   background: var(--c);
   box-shadow: 0 0 0 1px var(--surface);
@@ -146,8 +150,8 @@
   grid-template-areas: 'label value' 'help help';
   align-items: center;
   column-gap: var(--space-6);
-  row-gap: 3px;
-  padding: 9px var(--space-6);
+  row-gap: var(--space-1);
+  padding: var(--space-4) var(--space-6);
 }
 .ro-settings li + li {
   border-top: 1px solid var(--border);
@@ -161,7 +165,7 @@
 .ro-value {
   grid-area: value;
   justify-self: end;
-  --badge-pad: 3px var(--space-5);
+  --badge-pad: var(--space-1) var(--space-5);
   --badge-text: var(--text-md);
   white-space: nowrap;
 }
@@ -207,7 +211,7 @@
   color: var(--muted);
 }
 .version-bubble {
-  --badge-pad: 3px var(--space-5);
+  --badge-pad: var(--space-1) var(--space-5);
   --badge-text: var(--text-sm);
 }
 .version-new {

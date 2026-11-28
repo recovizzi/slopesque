@@ -21,14 +21,13 @@
   top: calc(100% + var(--space-2));
   bottom: auto;
 }
-/* 9 and 7 px, kept exact (no token): rounded to their neighbour token with the other odd values (9.17) */
 .menu button {
   display: flex;
   align-items: center;
-  gap: calc(var(--space-4) + 1px);
-  padding: calc(var(--space-3) + 1px) var(--space-5);
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
   border: 0;
-  border-radius: calc(var(--radius-sm) + 1px);
+  border-radius: var(--radius-sm);
   background: none;
   cursor: pointer;
   text-align: left;

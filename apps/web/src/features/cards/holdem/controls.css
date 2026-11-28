@@ -44,7 +44,7 @@ button.hd-rack-pile:disabled {
 }
 .hd-sizes {
   display: inline-flex;
-  gap: 3px;
+  gap: var(--space-1);
 }
 .hd-go {
   min-width: 10em;
@@ -76,7 +76,7 @@ button.hd-rack-pile:disabled {
 }
 .hd-rank-name small {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--text-xs);
 }
 .hd-rule-chips {
   display: flex;
@@ -120,7 +120,7 @@ button.hd-rack-pile:disabled {
   display: none;
 }
 .hd-table.is-many .hd-seat {
-  padding-left: 7px;
+  padding-left: var(--space-3);
 }
 .hd-table.is-many .hd-card.mini {
   width: 16px;
@@ -140,7 +140,7 @@ button.hd-rack-pile:disabled {
     height: 64px;
   }
   .hd-board {
-    gap: 3px;
+    gap: var(--space-1);
   }
   .hd-felt {
     gap: var(--space-3);

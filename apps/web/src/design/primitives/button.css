@@ -3,9 +3,9 @@
    Custom properties, set on a feature's own class on the button: --btn-bg (background), --btn-ink (text). No outer
    margin at any size. */
 :root {
-  /* the xs size's own geometry: odd values without a token */
-  --btn-xs-padding: 3px 7px;
-  --btn-xs-text: 11.5px;
+  /* the xs size, shared with Segmented's xs (segmented.css) */
+  --btn-xs-padding: var(--space-1) var(--space-3);
+  --btn-xs-text: var(--text-xs);
   /* the smallest clickable target (openspec ui-library, « Accessibilité des composants »: 24 × 24 px) */
   --btn-xs-min: 24px;
 }
@@ -46,11 +46,11 @@
   height: 15px;
 }
 .btn.sm {
-  padding: 5px var(--space-5);
+  padding: var(--space-3) var(--space-5);
   font-size: var(--text-md);
 }
 .btn.big {
-  padding: 11px var(--space-11);
+  padding: var(--space-5) var(--space-11);
   font-size: var(--text-lg);
 }
 .btn.xs {

@@ -38,9 +38,9 @@
   align-items: center;
 }
 /* Choix définis: a picture per choice (optional: a Thumb, or the dashed button that adds one), its "+" menu (a Menu
-   side="bottom"), an image dropped on the row (a DropZone: its hint over the row, 3 px out) */
+   side="bottom"), an image dropped on the row (a DropZone: its hint over the row, 2 px out) */
 .choice-row {
-  --drop-inset: -3px;
+  --drop-inset: calc(-1 * var(--space-1));
   --drop-text: var(--text-md);
   border-radius: var(--radius-lg);
 }

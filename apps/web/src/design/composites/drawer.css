@@ -32,7 +32,7 @@
   .drawer-left {
     position: absolute;
     inset: 0 auto 0 0;
-    z-index: 3;
+    z-index: calc(var(--z-raised) - 2); /* under the backdrop and the right drawer */
     box-shadow: var(--shadow);
   }
   .left-open .drawer-left {
@@ -63,7 +63,7 @@ body:not(.right-open) .drawer-right {
 .backdrop {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: calc(var(--z-raised) - 1); /* just under the right drawer */
   background: var(--backdrop-soft);
   opacity: 0;
   pointer-events: none;

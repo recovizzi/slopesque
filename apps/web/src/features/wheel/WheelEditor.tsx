@@ -2,7 +2,7 @@
 // each one gets, and why it can't be launched yet (weights above 100, not a number…). Each change is sent at once:
 // the others watch the wheel being built.
 import { Wheel } from '@slopesque/engines';
-import { Button, cls, cssVars, IconButton, Note, TextInput } from '../../design';
+import { Button, cls, cssVars, IconButton, List, Note, TextInput } from '../../design';
 import { editorNote, itemColor, pct, type WheelItem } from './model';
 
 export function WheelEditor({ items, onChange }: { items: WheelItem[]; onChange: (items: WheelItem[]) => void }) {
@@ -17,7 +17,7 @@ export function WheelEditor({ items, onChange }: { items: WheelItem[]; onChange:
         <span>Poids</span>
         <span>Part</span>
       </div>
-      <ol className="wheel-items">
+      <List as="ol" variant="bare" className="wheel-items">
         {items.map((it, i) => (
           <li key={i} style={cssVars({ c: itemColor(i) })}>
             <span className="swatch" />
@@ -56,7 +56,7 @@ export function WheelEditor({ items, onChange }: { items: WheelItem[]; onChange:
             )}
           </li>
         ))}
-      </ol>
+      </List>
       {items.length < Wheel.MAX_ITEMS && (
         <Button
           variant="ghost"

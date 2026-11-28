@@ -2,7 +2,7 @@
 .key-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-2);
   padding: var(--space-1) var(--space-4);
   border-radius: var(--radius-pill);
   background: var(--surface-2);
@@ -33,7 +33,7 @@ button.key-badge:hover {
 }
 .key-badge.big {
   padding: var(--space-3) var(--space-7);
-  font-size: 16px;
+  font-size: var(--text-lg);
   gap: var(--space-4);
   min-width: 150px;
   align-self: center;
@@ -80,7 +80,7 @@ button.key-badge:hover {
   color: var(--muted);
 }
 .room-row .btn.sm {
-  padding: var(--space-2) 9px;
+  padding: var(--space-2) var(--space-4);
 }
 .room-actions {
   display: flex;

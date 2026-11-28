@@ -36,7 +36,7 @@
   place-items: center;
   color: var(--on-color);
   font-weight: 800;
-  font-size: 18px;
+  font-size: var(--text-xl);
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   background: color-mix(in srgb, var(--c) 85%, transparent);
 }

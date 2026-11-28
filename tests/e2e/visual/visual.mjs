@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { cssOf, extensionCss, ROOT } from './builds.mjs';
+import { runNames } from './names.mjs';
 import { mergeNoise } from './noise.mjs';
 import { doms, renderDoms } from './render.mjs';
 
@@ -47,12 +48,13 @@ function compare(before, after, diff, ignore) {
   return r.status === 0;
 }
 
-/** A recorded run's folders, checked. */
-function run(dir) {
+/** A recorded run's folders, checked; `name`: its own folder under <out> (names.mjs: unique, even for two runs with
+ *  the same basename). */
+function run(dir, name) {
   const d = path.resolve(dir);
   if (!fs.existsSync(path.join(d, 'shots')))
     fail(`${dir}: not a recorded run (no shots/): node visual/visual.mjs record`);
-  return { dir: d, shots: path.join(d, 'shots'), dom: path.join(d, 'dom'), name: path.basename(d) };
+  return { dir: d, shots: path.join(d, 'shots'), dom: path.join(d, 'dom'), name };
 }
 
 async function record() {
@@ -107,8 +109,11 @@ async function css() {
 
 async function runs() {
   if (!args.length || !fresh) fail(USAGE);
-  const bases = args.map(run),
-    now = run(fresh);
+  const dirs = [...args, fresh],
+    names = runNames(dirs),
+    all = dirs.map((d, i) => run(d, names[i]));
+  const bases = all.slice(0, -1),
+    now = all.at(-1);
   const [base, ...others] = bases;
   /** Compares `pick(base)` with `pick(now)`, outside the noise between `pick(base)` and each other base run. */
   const proof = (label, pick) => {

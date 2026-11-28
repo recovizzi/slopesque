@@ -32,6 +32,19 @@
   --cg-overlay: rgb(12 18 15 / 0.82);
   --cg-robot: #8a8f98;
 }
+/* The card table's own geometry: the felt's rim and depth, the rings of a seat (its turn, its tricks shown: won.css),
+   the robot's corner mark (seats.css), and the table's stacking, under the won pile (--z-raised): a seat's corner
+   marks, then what covers the seats (the kick button, the results, a note), then the Tarot's tricks seen again. */
+:root {
+  --cg-felt-shadow: inset 0 0 0 3px var(--cg-felt-line), inset 0 0 30px var(--shade-35);
+  --cg-ring-turn: 0 0 0 3px var(--cg-gold-glow);
+  --cg-ring-viewed: 0 0 0 3px var(--cg-gold);
+  --cg-pile-empty: inset 0 0 0 2px var(--cg-felt-glow);
+  --cg-bot-mark: 0 0 0 1.5px var(--cg-bot), 0 1px 3px var(--shade-30);
+  --cg-z-mark: 2;
+  --cg-z-over: 3;
+  --cg-z-view: 4;
+}
 /* card games (CardsStage): the table instead of the game area — a header (TableHead), the other players,
    the trick, my hand in a fan */
 .cards-stage {
@@ -75,9 +88,7 @@ body.activity-cards:not(.room-blocked) .cards-stage {
   padding: var(--space-4);
   border-radius: var(--radius-2xl);
   background: radial-gradient(ellipse at center, var(--cg-felt), var(--cg-felt-dark));
-  box-shadow:
-    inset 0 0 0 3px var(--cg-felt-line),
-    inset 0 0 30px var(--shade-35);
+  box-shadow: var(--cg-felt-shadow);
 }
 .cg-seats {
   list-style: none;
@@ -93,7 +104,7 @@ body.activity-cards:not(.room-blocked) .cards-stage {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 3px 9px 3px 3px;
+  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1);
   border-radius: var(--radius-pill);
   background: var(--cg-pill);
   color: var(--ink);

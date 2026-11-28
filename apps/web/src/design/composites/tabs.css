@@ -1,10 +1,5 @@
 /* Tabs: a row of tabs (.tabs of .tab, in .tab-list: the tablist, which takes no room; variant .pills).
    Custom properties: none for a feature. */
-:root {
-  /* the pills' own geometry: odd values without a token */
-  --tab-pill-padding: 5px var(--space-3);
-  --tab-pill-radius: 7px;
-}
 .tabs {
   display: flex;
   align-items: center;
@@ -51,8 +46,8 @@
 .tabs.pills .tab {
   display: block;
   flex: 1;
-  padding: var(--tab-pill-padding);
-  border-radius: var(--tab-pill-radius);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
 }
 .tabs.pills .tab:hover {
   color: var(--muted);

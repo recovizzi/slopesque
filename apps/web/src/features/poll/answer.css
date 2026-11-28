@@ -64,14 +64,14 @@
 }
 .poll-free {
   width: 100%;
-  font-size: 16px !important;
+  font-size: var(--text-lg) !important;
   padding: var(--space-6) var(--space-7);
 }
 .poll-mine {
   margin: 0;
   text-align: center;
   font-weight: 700;
-  font-size: 18px;
+  font-size: var(--text-xl);
 }
 .poll-results {
   display: flex;
@@ -186,7 +186,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 3px var(--space-5) 3px 3px;
+  padding: var(--space-1) var(--space-5) var(--space-1) var(--space-1);
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -199,7 +199,7 @@
 /* a proposition's temperature (a Badge, its colour from cold to hot) */
 .temp-badge {
   --badge-fg: var(--on-color);
-  --badge-pad: var(--space-1) 7px;
+  --badge-pad: var(--space-1) var(--space-3);
   --badge-text: var(--text-sm);
   --badge-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -273,11 +273,11 @@
 .chat-poll-done {
   margin: 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
 }
 .chat-poll-count {
   margin: 0;
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   color: var(--muted);
 }
 /* its buttons (Button sm) share the row; dimmed, a 2 px frame: the look they had (the vote's yes / no) */
