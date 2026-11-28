@@ -11,3 +11,9 @@
 ## 3. Vérification
 
 - [x] 3.1 `pnpm check` et la suite e2e `run`
+
+## 4. Retouches (2026-11-28)
+
+- [x] 4.1 [spec] L'infobulle de la bibliothèque, au survol et au clavier, le même texte pour le lecteur d'écran
+- [x] 4.2 [web] `Presence` : `HoverTip` (`data-tip`), une image nommée par sa durée, atteinte avec Tab ; kit, tests
+- [x] 4.3 [e2e] `run/away.mjs` : la durée lue dans l'infobulle affichée, à 360 px et à la largeur habituelle

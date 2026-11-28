@@ -1,5 +1,7 @@
-/* The hover tip (design/composites/HoverTip.tsx): the names behind a count. Last of the list: its cursor overrides
-   the components'. */
+/* The library's tooltip (design/composites/HoverTip.tsx): a piece's tip ([data-tip]: a message's full date, an
+   absence's duration) or the names behind a count ([data-names]). Last of the list: its cursor overrides the
+   components'. */
+[data-tip],
 [data-names] {
   cursor: help;
 }

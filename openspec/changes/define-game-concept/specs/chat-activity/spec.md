@@ -69,7 +69,10 @@ formats ; les joueurs puis des valeurs) ; Tab ou Entrée prend la proposition, E
 
 ### Requirement: Défilement et chargement du chat
 Le chat MUST s'ouvrir **en bas** (dernier message visible), à chaque ouverture du panneau ou retour sur le chat, et y
-rester quand un message ou une image arrive si on y était. Plus haut, un **bouton** MUST ramener en bas : dans l'angle
+rester quand un message ou une image arrive si on y était. Il MUST aussi y rester quand une ligne déjà affichée grandit
+(une réaction ajoutée, une image ou l'aperçu d'un lien chargé, un sondage ou un vote du chat mis à jour), le dernier
+message ou un plus ancien : la dernière ligne n'est jamais coupée. Ce suivi ne vaut qu'en bas : remonté lire plus haut,
+le joueur n'est jamais ramené en bas par une ligne qui grandit. Plus haut, un **bouton** MUST ramener en bas : dans l'angle
 en bas à gauche des messages, collé au bord et à la partie écriture, seul son coin haut droit arrondi, avec le nombre
 de messages arrivés depuis. Le chat MUST se charger **par morceaux** : le dernier (50 messages) à l'entrée, les
 précédents en remontant, jusqu'au début du salon ou à la limite des 30 jours. Ce qui est chargé MUST rester tant que le
@@ -80,6 +83,14 @@ recharger à chaque page ni à chaque ouverture.
 #### Scenario: Retour en bas
 - **WHEN** je remonte lire et que deux messages arrivent
 - **THEN** le bouton en bas à gauche affiche 2 ; un clic me ramène au dernier message
+
+#### Scenario: Une réaction sur le dernier message
+- **WHEN** je suis en bas du chat et qu'une réaction est ajoutée au dernier message
+- **THEN** le chat reste en bas : le dernier message et sa réaction sont entiers
+
+#### Scenario: Une ligne grandit pendant que je lis plus haut
+- **WHEN** je suis remonté lire et qu'une image se charge ou qu'une réaction est ajoutée
+- **THEN** le chat ne bouge pas ; le bouton en bas à gauche reste là
 
 #### Scenario: Changer de page
 - **WHEN** le panneau reste ouvert et que je change de page

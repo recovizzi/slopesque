@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 // The pieces the other tests leave out: Dot, Select, Who, RichText, Drawer and DrawerBody (their markup), HoverTip (the
-// names of a [data-names] in its tip while hovered), ImageGrid (pick a picture, remove one).
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+// names of a [data-names] in its tip while hovered; a [data-tip] focused with the keyboard), ImageGrid (pick a picture,
+// remove one).
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { Dot, Drawer, DrawerBody, HoverTip, ImageGrid, RichText, Select, Who } from '.';
+import { Dot, Drawer, DrawerBody, HoverTip, ImageGrid, Presence, RichText, Select, Timestamp, Who } from '.';
 
 afterEach(cleanup);
 
@@ -81,6 +82,36 @@ describe('behaviour', () => {
     expect(tip.hidden).toBe(false);
     expect(tip.textContent).toBe('Léa, Tom');
     fireEvent.pointerOver(screen.getByText('rien'));
+    expect(tip.hidden).toBe(true);
+  });
+  test('HoverTip: a [data-tip] focused with the keyboard, its text followed, Escape and the focus gone hide it', async () => {
+    render(
+      <>
+        <HoverTip />
+        <Timestamp at={new Date(2026, 10, 28, 14, 32).getTime()} />
+        <Presence state="away" since={Date.now() - 2 * 60_000} />
+        <button type="button">après</button>
+      </>,
+    );
+    const tip = screen.getByRole('tooltip', { hidden: true });
+    await userEvent.tab();
+    expect(document.activeElement?.tagName).toBe('TIME');
+    expect([tip.hidden, tip.textContent]).toEqual([false, 'samedi 28 novembre 2026 à 14:32']);
+    const shell = vi.fn((e: KeyboardEvent) => e.defaultPrevented); // the panel's own Escape (app/hooks.ts)
+    addEventListener('keydown', shell);
+    await userEvent.keyboard('{Escape}');
+    expect(tip.hidden).toBe(true);
+    expect(shell).toHaveLastReturnedWith(true); // handled: the panel stays open
+    await userEvent.keyboard('{Escape}');
+    expect(shell).toHaveLastReturnedWith(false); // no tip shown: the next Escape is the panel's
+    removeEventListener('keydown', shell);
+    await userEvent.tab();
+    expect(tip.textContent).toBe('Absence : 2 min');
+    expect(screen.getByRole('img', { name: 'Absence : 2 min' })).toBe(document.activeElement);
+    act(() => document.activeElement!.setAttribute('data-tip', 'Absence : 3 min'));
+    await act(async () => {}); // the MutationObserver's records
+    expect(tip.textContent).toBe('Absence : 3 min');
+    await userEvent.tab();
     expect(tip.hidden).toBe(true);
   });
   test('ImageGrid: a picture picked, one removed, the e2e marks on each button', async () => {

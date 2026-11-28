@@ -193,7 +193,7 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               Stack, Thumb, Meter (valeur, parts empilées, paliers)
   composites/ plusieurs primitives et un comportement : Field, Note, EmptyState, Choice, Segmented, Tabs, Modal,
               ConfirmDialog, Drawer, Popover / Menu / MenuItem, Floating (fenêtre près de son bouton : emoji, GIF), Toast /
-              Toaster, HoverTip (l'infobulle des noms), PageCard, Panel / PanelHead, List / ListRow, DropZone (un
+              Toaster, HoverTip (l'infobulle de la bibliothèque, au survol et au focus : `data-tip`, la date d'un message, une absence ; `data-names`, les noms derrière un compte), PageCard, Panel / PanelHead, List / ListRow, DropZone (un
               fichier déposé), LoadingState, ImageGrid (une grille d'images à choisir : les
               stickers du salon), Timer (sur Meter), Countdown / Elapsed (temps restant,
               temps écoulé), RichText, Who

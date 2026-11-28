@@ -75,7 +75,14 @@ describe('PlayerName', () => {
     render(<PlayerName name="Léa" me host presence={{ state: 'away', since: T0 - 6 * 60_000 }} />);
     const moon = document.querySelector('.player-name .presence')!;
     expect(moon.className).toBe('presence gone');
-    expect(moon.getAttribute('title')).toBe("Absence : 6 min · /hote donne le rôle d'hôte");
+    expect(moon.getAttribute('data-tip')).toBe("Absence : 6 min · /hote donne le rôle d'hôte");
+    // the library's tooltip (HoverTip): it takes the focus, its text the image's label for screen readers
+    expect(moon.getAttribute('title')).toBeNull();
+    expect([moon.getAttribute('role'), moon.getAttribute('aria-label'), moon.getAttribute('tabindex')]).toEqual([
+      'img',
+      "Absence : 6 min · /hote donne le rôle d'hôte",
+      '0',
+    ]);
     expect(moon.previousElementSibling?.textContent).toBe('(toi)');
   });
 });
@@ -94,15 +101,15 @@ describe('Presence', () => {
     render(<Presence state="away" since={T0 - 4 * 60_000} data-p="" />);
     const moon = () => document.querySelector('[data-p]')!;
     expect(moon().className).toBe('presence away');
-    expect(moon().getAttribute('title')).toBe('Absence : 4 min');
+    expect(moon().getAttribute('data-tip')).toBe('Absence : 4 min');
     act(() => void vi.advanceTimersByTime(60_000));
     expect(moon().className).toBe('presence gone');
-    expect(moon().getAttribute('title')).toBe('Absence : 5 min');
+    expect(moon().getAttribute('data-tip')).toBe('Absence : 5 min');
   });
   test('a long absence is rounded, never a count of minutes', () => {
     expect(awayFor(T0 - 3 * 86_400_000, T0).text).toBe('3 j');
     render(<Presence state="away" since={T0 - (5 * 3_600_000 + 20 * 60_000)} host data-p="" />);
-    expect(document.querySelector('[data-p]')!.getAttribute('title')).toBe(
+    expect(document.querySelector('[data-p]')!.getAttribute('data-tip')).toBe(
       "Absence : 5 h · /hote donne le rôle d'hôte",
     );
   });

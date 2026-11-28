@@ -1,13 +1,14 @@
 // The chat's details (openspec: chat-activity): emoji codes and their completion, links, the reaction bar's « + » and
 // the emoji window, a reaction clicked by another player, a reply let go, the « + » menu's Emoji, an empty sticker
-// library, a file that is not a picture.
+// library, a file that is not a picture; the chat kept at its bottom when a line grows (a reaction).
 import { check, shot, until } from '../lib.mjs';
+import { bottomAfterReactions } from './chat-bottom.mjs';
 import { times } from './chat-times.mjs';
-import { say } from './helpers.mjs';
+import { atBottom, say } from './helpers.mjs';
 
 const text = loc => loc.textContent().catch(() => '');
 
-export async function chatExtras({ a, b }) {
+export async function chatExtras({ A, B, a, b }) {
   // ---- emoji codes: « :rir » completed by Entrée; on sending, a known code becomes its emoji, an unknown one stays
   const field = a.frame.locator('[name="text"]');
   await field.fill(':rir');
@@ -44,7 +45,7 @@ export async function chatExtras({ a, b }) {
     (await until(async () => (await plain.count()) === 1)) && (await plain.locator('a').count()) === 0,
     'links: « photo.png » and « M.Dupont » are not links',
   );
-  await times(b);
+  await times({ A, B, a, b });
 
   // ---- the reaction bar's « + »: the emoji window, a search, a pick; my recent reactions start with it
   const msg = a.frame.locator('.msg', { hasText: ':inconnu:' });
@@ -92,7 +93,12 @@ export async function chatExtras({ a, b }) {
     ),
     'a reaction clicked by B: A sees 2',
   );
+  check(
+    await until(() => atBottom(a.frame.locator('.msg', { hasText: ':inconnu:' }))),
+    "a reaction on an older message: A's chat still at its bottom, its last line whole",
+  );
   await shot(a.page, '02b-chat-reactions');
+  await bottomAfterReactions({ A, B, a, b });
 
   // ---- a reply let go: Échap
   await field.hover(); // the bar of the message hovered before floats over the next one
