@@ -72,7 +72,7 @@ async function withKeys({ a, b }) {
   const w = await openWindow(a.frame);
   check(
     (await until(async () => (await w.tab()) === 'Tendances' && (await w.answered()), ANSWER)) && (await w.count()) > 0,
-    `GIF with keys: the trending GIFs listed (« ${await w.status()} » under them)`,
+    `GIF with keys: the trending GIFs listed (${await w.count()})`,
   );
   check(
     await until(async () => (await w.loaded()) >= 0, IMAGE),
