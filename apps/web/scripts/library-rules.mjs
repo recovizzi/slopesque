@@ -9,7 +9,7 @@ export const LIBRARY_CLASSES = [
   // controls and windows (9.3)
   'btn icon-btn tabs tab-list tab tab-label seg-group seg choice choice-media choice-text check field chip dot tag',
   'room-card avatar modal modal-backdrop modal-buttons drawer drawer-body timer timer-fill',
-  'timer-text timer-bar note alert ok-note danger-note',
+  'timer-text timer-bar note alert ok-note danger-note timestamp divider divider-label',
   // primitives and composites of waves 1 to 3 (9.5 → 9.9)
   'counter crown meter meter-fill meter-step stack thumb thumb-img thumb-remove panel panel-head panel-icon',
   'panel-title panel-aside list list-row list-row-media list-row-body list-row-text list-row-aside menu popover pop',
@@ -19,7 +19,6 @@ export const LIBRARY_CLASSES = [
   'player-name player-name-bot player-row player-row-rank presence results-panel results-panel-title',
   'results-panel-list score-row score-row-rank score-row-who score-row-detail score-row-extra score-row-points',
   'announce-box rules-head results-panel-outcome results-panel-details results-panel-summary result-steps result-step',
-  'timestamp divider divider-label', // a message's time, a separator (add-message-times)
 ].join(' ');
 // the classes of a piece's content, set by its user as its comment says (`<p className="modal-text">` in a Modal):
 // never restyled outside design/ either
