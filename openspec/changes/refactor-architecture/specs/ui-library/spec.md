@@ -190,11 +190,45 @@ capture avant / après.
 ### Requirement: Erreurs visibles là où l'on agit
 Une erreur rendue par le serveur à une action faite hors du chat (réglages, actions des jeux, compte) SHALL s'afficher
 dans un `Toast` de la bibliothèque, visible quel que soit l'endroit du panneau, au lieu de la seule ligne sous le chat.
-Un `Toast` d'erreur MUST être annoncé (`role="alert"`) et disparaître de lui-même ou à la fermeture.
+Un `Toast` d'erreur MUST être annoncé (`role="alert"`) et disparaître de lui-même ou à la fermeture. Un coup refusé à
+une table de cartes (« Ce n'est pas ton tour. ») est une telle erreur : un `Toast`, pas une note posée sur la table. La
+même erreur répétée (un coup cliqué deux fois) MUST rester un seul `Toast`, dont les 3 s repartent.
 
 #### Scenario: Une erreur dans les réglages
 - **WHEN** le joueur change un réglage, le chat étant hors de vue, et que le serveur refuse
 - **THEN** un `Toast` d'erreur apparaît dans le panneau avec le message du serveur
+
+#### Scenario: Un coup joué hors de son tour
+- **WHEN** le joueur joue une carte ou parle au Hold'em alors que ce n'est plus son tour
+- **THEN** « Ce n'est pas ton tour. » s'affiche dans un `Toast` d'erreur, et disparaît au bout de 3 s
+
+### Requirement: Un Toast lisible, jamais sur l'information d'une scène
+Un `Toast` SHALL rester lisible sur n'importe quel fond : sa surface MUST être un verre sombre, le même en clair et en
+sombre (l'encre à 66 % sur la page floutée — `backdrop-filter` — qui n'en laisse passer que la couleur, jamais un texte
+ou une carte lisible), son texte blanc, d'un contraste d'au moins 4,5:1 sur le pire fond ; le ton (erreur, succès) MUST
+être une barre de sa couleur à gauche, jamais un fond teinté. Sans `backdrop-filter`, la surface MUST être opaque. Il MUST disparaître de lui-même
+au bout de 3 s au plus (3 s par défaut ; une durée plus longue est ramenée à 3 s ; seule une démonstration de la page
+`?kit` le garde jusqu'à sa fermeture), ou à sa fermeture par son ✕.
+Il MUST NOT couvrir la bande du bas d'une scène, celle qui porte ses actions et sa ligne d'information : chaque scène
+la déclare (`data-toast-floor` sur l'élément : les actions de `StageLayout`, mon côté d'une table de cartes — ma main et
+sa ligne du bas —, le champ du chat quand il est la scène, avec la note ou le panneau posés au-dessus), et le `Toaster`
+se place juste au-dessus d'elle, centré sur elle et gardé dans le panneau (positionnement par ancre CSS, dans
+`toast.css`). Sans bande déclarée (une page à la place du salon), il reste en bas du panneau. Aucune fonctionnalité ne
+place ni ne re-style le `Toast` elle-même : la règle est celle de la bibliothèque.
+
+#### Scenario: Un coup refusé au Texas Hold'em
+- **WHEN** « Ce n'est pas ton tour. » s'affiche pendant que la ligne du bas dit « Tu as : Double paire, As et 6 · Main
+  suivante dans un instant »
+- **THEN** la boîte du `Toast` ne croise ni cette ligne ni ma main : elle est au-dessus de mon côté de la table, et
+  son fond est un verre sombre qui ne laisse passer que la couleur du tapis
+
+#### Scenario: Le panneau à 360 px, le tiroir ouvert
+- **WHEN** un `Toast` s'affiche dans un panneau de 360 px dont le tiroir des joueurs est ouvert
+- **THEN** il est entier dans le panneau, à 16 px de ses bords, au-dessus de la bande du bas de la scène
+
+#### Scenario: Une durée trop longue
+- **WHEN** un `Toast` est donné au `Toaster` avec une durée de 8 s
+- **THEN** il disparaît au bout de 3 s
 
 ### Requirement: Une seule façon de retirer une image
 Une image qu'on peut retirer (photo de profil, image d'un choix du Sondage, image jointe d'un message du chat) SHALL

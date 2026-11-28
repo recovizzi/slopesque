@@ -75,7 +75,7 @@ export function TdcTable({ t, me, host, who, paid, late, seats, act }: TdcTableP
         </div>
         <p className="cg-pile-text">{pileText(t, me, id => who(id).name)}</p>
       </div>
-      <div className="cg-me">
+      <div className="cg-me" data-toast-floor="">
         {me ? <TdcMe t={t} me={me} act={act} /> : <TdcWatch seats={seats} over={over} act={act} />}
       </div>
       {over && <TdcResults t={t} me={me} host={host} paid={paid} onDeal={() => act.send('cards:deal')} />}

@@ -26,9 +26,12 @@ interface ComposerProps {
   setReplyTo: (m: MessageView | null) => void;
   custom: CustomEmoji[];
   onModal: (m: ChatModal) => void;
+  /** The chat is the stage: its field (with the bars above it) is the stage's bottom band, the Toasts stand above it
+   *  (design's toast.css: data-toast-floor). */
+  floor?: boolean;
 }
 
-export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal }: ComposerProps) {
+export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal, floor }: ComposerProps) {
   const roomMembers = useStore(s => s.room!.members),
     me = useStore(s => s.account)!.id;
   const [draft, setDraft, storeDraft] = useKeptDraft(me),
@@ -74,40 +77,44 @@ export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal
 
   return (
     <>
-      {files.attach && <AttachBar attach={files.attach} sending={files.sending} onDrop={files.dropAttach} />}
-      {replyTo && <ReplyBar m={replyTo} members={members} me={me} custom={custom} onCancel={() => setReplyTo(null)} />}
-      <form className="chat-form" data-form="chat" onSubmit={e => void send(e)}>
-        <TextInput
-          ref={inputRef}
-          name="text"
-          placeholder={
-            files.attach
-              ? "Un texte avec l'image (facultatif)…"
-              : replyTo
-                ? 'Ta réponse…'
-                : 'Écrire un message… (/ pour les commandes)'
-          }
-          autoComplete="off"
-          maxLength={500}
-          value={draft}
-          onChange={e => typing.onType(e.target.value)}
-          onKeyDown={typing.onKey}
-          onBlur={suggestions.hide}
-        />
-        <IconButton icon="send" label="Envoyer" type="submit" />
-        <PlusMenu
-          open={menu}
-          onOpen={setMenu}
-          plusRef={plusRef}
-          onFile={() => fileRef.current?.click()}
-          onSticker={() => {
-            files.cancelPick();
-            files.setStickers(!files.stickers);
-          }}
-          onGif={() => setGif(plusRef.current)}
-          onEmoji={() => setEmoji(plusRef.current)}
-        />
-      </form>
+      <div className="chat-compose" data-toast-floor={floor ? '' : undefined}>
+        {files.attach && <AttachBar attach={files.attach} sending={files.sending} onDrop={files.dropAttach} />}
+        {replyTo && (
+          <ReplyBar m={replyTo} members={members} me={me} custom={custom} onCancel={() => setReplyTo(null)} />
+        )}
+        <form className="chat-form" data-form="chat" onSubmit={e => void send(e)}>
+          <TextInput
+            ref={inputRef}
+            name="text"
+            placeholder={
+              files.attach
+                ? "Un texte avec l'image (facultatif)…"
+                : replyTo
+                  ? 'Ta réponse…'
+                  : 'Écrire un message… (/ pour les commandes)'
+            }
+            autoComplete="off"
+            maxLength={500}
+            value={draft}
+            onChange={e => typing.onType(e.target.value)}
+            onKeyDown={typing.onKey}
+            onBlur={suggestions.hide}
+          />
+          <IconButton icon="send" label="Envoyer" type="submit" />
+          <PlusMenu
+            open={menu}
+            onOpen={setMenu}
+            plusRef={plusRef}
+            onFile={() => fileRef.current?.click()}
+            onSticker={() => {
+              files.cancelPick();
+              files.setStickers(!files.stickers);
+            }}
+            onGif={() => setGif(plusRef.current)}
+            onEmoji={() => setEmoji(plusRef.current)}
+          />
+        </form>
+      </div>
       <FileInput ref={fileRef} accept="image/*" onFiles={([f]) => void files.choose(f!)} />
       <SuggestionList list={suggestions} onChoose={typing.complete} />
       {gif && <GifPicker anchor={gif} onPick={chooseGif} onClose={() => setGif(null)} />}

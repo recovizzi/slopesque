@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 describe('StageLayout and StageHead', () => {
-  test('the layout: head, area (its attributes), actions only when given', () => {
+  test('the layout: head, area (its attributes), actions only when given (the Toasts stand above them)', () => {
     expect(html(<StageLayout head={<i />} areaProps={{ className: 'x', 'data-a': '1' } as object} />)).toBe(
       '<div class="stage-grid"><i></i><div class="disk-area x" data-a="1"></div></div>',
     );
@@ -26,7 +26,8 @@ describe('StageLayout and StageHead', () => {
         </StageLayout>,
       ),
     ).toBe(
-      '<div class="stage-grid" data-s=""><div class="disk-area">area</div><div class="stage-actions">go</div></div>',
+      '<div class="stage-grid" data-s=""><div class="disk-area">area</div>' +
+        '<div class="stage-actions" data-toast-floor="">go</div></div>',
     );
   });
   test('full: the title in .topic, the sub-line in .sub, the timer unwrapped, the tools in a row', () => {

@@ -86,7 +86,7 @@ export function TarotTable({ t, me, host, who, showLast, wonView, showTricks, ac
         {me && <MyPile count={t.tricks[me]?.length ?? 0} me={me} look={showTricks} />}
         {viewed?.length ? <TricksView tricks={viewed} name={name(wonView!)} /> : null}
       </div>
-      <div className="cg-me">
+      <div className="cg-me" data-toast-floor="">
         {me ? <TarotMe t={t} me={me} name={name} act={act} /> : <TarotWatch seats={t.seats.length} act={act} />}
       </div>
       {t.phase === 'done' && (

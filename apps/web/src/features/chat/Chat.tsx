@@ -20,7 +20,8 @@ export { People } from './People';
 const NOTE_MS = 8000;
 const anyFile = () => true;
 
-export function Chat() {
+/** `stage`: the chat fills the stage (its field is then where the Toasts stand above); else it is in the drawer. */
+export function Chat({ stage = false }: { stage?: boolean }) {
   const emoji = useStore(s => s.room!.emoji),
     roomKey = useStore(s => s.room!.room.key),
     note = useStore(s => s.note),
@@ -56,8 +57,13 @@ export function Chat() {
           inputRef.current?.focus();
         }}
       />
-      <ChatPanels files={files} />
-      {note && <Note className="chat-note">{note}</Note>}
+      <ChatPanels files={files} floor={stage} />
+      {note && (
+        // the note is the top of the stage's bottom band while it shows (the Toasts stand above it)
+        <div data-toast-floor={stage ? '' : undefined}>
+          <Note className="chat-note">{note}</Note>
+        </div>
+      )}
       <Composer
         key={roomKey} // another room: its own draft
         inputRef={inputRef}
@@ -66,6 +72,7 @@ export function Chat() {
         setReplyTo={setReplyTo}
         custom={custom}
         onModal={setModal}
+        floor={stage}
       />
       <ChatModals modal={modal} onModal={setModal} />
     </DropZone>

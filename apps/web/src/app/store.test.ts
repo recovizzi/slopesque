@@ -27,3 +27,14 @@ test('dropToast: only that one goes', () => {
   useStore.getState().dropToast(a!.id);
   expect(useStore.getState().toasts.map(t => t.message)).toEqual(['B']);
 });
+
+test('fail: the same error again is one Toast, a new one (its time starts anew), last', () => {
+  const { fail } = useStore.getState();
+  fail("Ce n'est pas ton tour.");
+  fail('Nom déjà pris.');
+  const first = useStore.getState().toasts[0]!.id;
+  fail("Ce n'est pas ton tour.");
+  const { toasts } = useStore.getState();
+  expect(toasts.map(t => t.message)).toEqual(['Nom déjà pris.', "Ce n'est pas ton tour."]);
+  expect(toasts[1]!.id).not.toBe(first);
+});

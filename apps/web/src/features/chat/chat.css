@@ -40,6 +40,11 @@
 .emoji-name-actions {
   margin-top: var(--space-2);
 }
+/* the chat's bottom band: the bars above the field, the field (a column, as when they were the chat's own rows) */
+.chat-compose {
+  display: flex;
+  flex-direction: column;
+}
 .chat-form {
   display: flex;
   flex-direction: row;

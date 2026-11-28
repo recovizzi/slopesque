@@ -1,13 +1,13 @@
 // The card table (openspec: card-games) instead of the game area: the game the host chose — before its first deal the
 // seats (PreDeal), then the Trou du cul (tdc/), the Tarot (tarot/), the Texas Hold'em (holdem/) or the Coinche
 // (coinche/) — drawn from the server's views one after the other with their animations (useCardsQueue), the
-// announcements over the table, a refused move's reason under it, the rules. The server deals, checks every move,
-// makes the robots play, and only ever sends me my own hand.
+// announcements over the table, the rules. A refused move's reason is the store's Toast (fail: 3 s, opaque, above my
+// side of the table, which each table marks `data-toast-floor`). The server deals, checks every move, makes the
+// robots play, and only ever sends me my own hand.
 import { useMemo, useRef, useState } from 'react';
 import { cardGameOf, type CardGameKey } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Note } from '../../design';
 import { CoincheRules } from './coinche/CoincheRules';
 import { CoincheTable } from './coinche/CoincheTable';
 import { nextDeal } from './coinche/model';
@@ -29,7 +29,6 @@ export function CardsStage() {
     { c, showLast, announce, countFor, pay, fresh } = useCardsQueue(box, me);
   const [rules, setRules] = useState(false),
     [full, setFull] = useState(false),
-    [note, setNote] = useState(''),
     [wonView, setWonView] = useState<string | null>(null);
   const want = cardGameOf(room.activity); // the game the host chose (the table may still hold the other)
   const t = c.game === 'tdc' && want === 'tdc' ? c.tdc : null,
@@ -49,7 +48,9 @@ export function CardsStage() {
     art = useMemo(() => JSON.parse(artKey) as Record<string, string>, [artKey]); // the same object while unchanged
 
   const act = useMemo<TableActions>(() => {
-    const ack = (r: { ok: boolean; error?: string }) => setNote(r.ok ? '' : (r.error ?? ''));
+    const ack = (r: { ok: boolean; error?: string }) => {
+      if (!r.ok) useStore.getState().fail(r.error ?? '');
+    };
     return {
       send: (name, body) => void request(name, body ?? {}).then(ack),
       join: () =>
@@ -133,11 +134,6 @@ export function CardsStage() {
     >
       <TrumpArtContext.Provider value={art}>
         {table}
-        {note && (
-          <Note tone="alert" className="cards-note">
-            {note}
-          </Note>
-        )}
         {announce && <div className="announce-layer">{announce}</div>}
         {rules && <Rules game={want} onClose={closeRules} />}
       </TrumpArtContext.Provider>

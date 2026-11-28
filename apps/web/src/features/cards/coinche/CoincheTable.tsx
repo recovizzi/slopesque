@@ -67,7 +67,7 @@ export function CoincheTable({ g, me, host, who, late, showLast, wonView, count,
           </div>
         )}
       </div>
-      <div className="cg-me">
+      <div className="cg-me" data-toast-floor="">
         <TrumpBar g={g} name={name} />
         {me ? <CoincheMe g={g} me={me} name={name} act={act} /> : <CoincheWatch act={act} />}
       </div>
