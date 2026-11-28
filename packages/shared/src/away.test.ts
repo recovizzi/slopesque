@@ -1,6 +1,6 @@
 // formatAway: the rounded unit of an absence, and its boundaries.
 import { describe, expect, test } from 'vitest';
-import { formatAway } from './away';
+import { formatAway } from './away.js';
 
 const min = (n: number) => n * 60_000;
 const hour = (n: number) => n * 3_600_000;

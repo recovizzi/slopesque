@@ -1,5 +1,5 @@
-// Commands over the real server: /hote by a vote (accepted when everyone voted), /activity by the host, the social
-// credit (never to oneself, said in the chat), the votes left open by a restart cancelled.
+// Commands over the real server: /hote refused while the host is here, a vote (accepted when everyone voted), /activity
+// by the host, the social credit (never to oneself, said in the chat), the votes left open by a restart cancelled.
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
 import net from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -78,19 +78,38 @@ describe.skipIf(!up)('commands and votes', () => {
     await stop();
   });
 
-  it('/hote: a vote; accepted when everyone voted', async () => {
+  it('/hote while the host is here: refused, to the asker only; the host gives the role', async () => {
+    const said = nextEvent(c, 'message');
+    expect(await ask(b, 'host:ask')).toEqual({
+      ok: false,
+      error: "L'hôte est là : tu pourras prendre sa place s'il est absent depuis 5 min.",
+    });
+    expect(await ask(a, 'host:ask')).toEqual({ ok: true, value: 'already' });
+    const host = nextEvent(c, 'host');
+    expect((await ask(a, 'host:give', { to: ids[1] })).ok).toBe(true);
+    expect((await host).hostId).toBe(ids[1]);
+    // the first line the room sees is the role given: /hote wrote nothing
+    expect((await said).message).toMatchObject({ kind: 'system', text: expect.stringMatching(/ devient l'hôte\.$/) });
+  });
+
+  it('/activity by another player: a vote; accepted when everyone voted', async () => {
     const opened = nextEvent(a, 'message', e => e.message.kind === 'vote');
-    expect(await ask(b, 'host:ask')).toMatchObject({ ok: true, value: 'vote' });
+    expect(await ask(a, 'activity:choose', { choice: { activity: 'chat' } })).toMatchObject({
+      ok: true,
+      value: 'vote',
+    });
     const vote = (await opened).message;
-    expect(vote.data).toMatchObject({ vote: { kind: 'host', yes: [ids[1]], voters: ids } });
-    expect(await ask(c, 'host:ask')).toMatchObject({
+    expect(vote.data).toMatchObject({ vote: { kind: 'activity', yes: [ids[0]], voters: ids } });
+    expect(await ask(c, 'activity:choose', { choice: { activity: 'chat' } })).toMatchObject({
       ok: false,
       error: 'Un vote est déjà en cours dans le chat : attends sa fin.',
     });
-    const host = nextEvent(a, 'host');
-    await ask(a, 'vote:cast', { id: vote.id, yes: true });
+    const decided = (d: Record<string, unknown> | null | undefined) =>
+      !!(d?.vote as { result?: string } | undefined)?.result;
+    const result = nextEvent(c, 'message-updated', e => e.message.id === vote.id && decided(e.message.data));
+    await ask(b, 'vote:cast', { id: vote.id, yes: true });
     await ask(c, 'vote:cast', { id: vote.id, yes: false });
-    expect((await host).hostId).toBe(ids[1]);
+    expect((await result).message.data).toMatchObject({ vote: { result: 'yes' } });
   });
 
   it('/activity: a ready activity applied by the host (all the card games now); an unknown one refused', async () => {
@@ -123,7 +142,7 @@ describe.skipIf(!up)('commands and votes', () => {
 
   it('a vote left open by a restart is cancelled, and said', async () => {
     const opened = nextEvent(b, 'message', e => e.message.kind === 'vote');
-    await ask(a, 'host:ask');
+    await ask(a, 'activity:choose', { choice: { activity: 'chat' } });
     const id = (await opened).message.id as number;
     for (const s of [a, b, c]) s.close();
     await stop();

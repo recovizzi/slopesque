@@ -79,6 +79,7 @@ export function useSend(d: SendDeps) {
       if (e.kind === 'screamer') return scream(screamEmoji(arg));
       fail(await request('effect:play', { kind: e.kind, target: e.target?.id ?? null }));
     } else if (name === 'host') {
+      // refused while the host is here or away for less than 5 min: the server writes why, and when it will work
       const r = await request('host:ask');
       note(!r.ok ? r.error : r.value === 'already' ? "Tu es déjà l'hôte." : '');
     } else if (name === 'kick') fail(await request('kick:ask', arg ? { name: arg } : {}));

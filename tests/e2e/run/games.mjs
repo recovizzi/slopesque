@@ -1,9 +1,9 @@
-// Jalons 5 and 6: the Demi-disque, the Sondage and the Roulette (B is the host since the /hote vote).
+// Jalons 5 and 6: the Demi-disque, the Sondage and the Roulette (B is the host since A gave it the role, in commands).
 import { check, shot, until } from '../lib.mjs';
 import { say } from './helpers.mjs';
 
 export async function games({ a, b }) {
-  // ---- jalon 5: the Demi-disque (B is the host since the /hote vote)
+  // ---- jalon 5: the Demi-disque (B is the host since A gave it the role, in commands)
   const clickBoard = async (page, frame, fx, fy) => {
     const box = await frame.locator('.board:not([hidden])').boundingBox();
     await page.mouse.click(box.x + box.width * fx, box.y + box.height * fy);

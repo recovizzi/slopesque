@@ -24,7 +24,7 @@ export const RETENTION = {
 /** Presence (openspec: realtime-sync, game-session). */
 export const PRESENCE = {
   graceMs: 15_000, // no connection for this long: away
-  goneMs: 5 * MINUTE, // away this long: /hote without a vote
+  goneMs: 5 * MINUTE, // away this long: /hote gives the host's role
   hiddenTabMs: 30_000, // a hidden tab disconnects after this
 } as const;
 

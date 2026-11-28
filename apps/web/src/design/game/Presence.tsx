@@ -1,7 +1,7 @@
 // A player's absence (`.presence`), after the name: the window or the extension closed. A moon with the rounded
 // duration (« 40 min », « 5 h », « 3 j », « 2 sem. »: lib/away.ts) in its tooltip; from 5 min on, the moon and its z
-// (`.gone`, in --presence-gone), and the host's tooltip adds that /hote then gives the role without a vote. Nothing while the player is here. Drawn again every 30 s while away. It comes with
-// the space before it (it follows a name).
+// (`.gone`, in --presence-gone), and the host's tooltip adds that /hote then gives the role. Nothing while the player
+// is here. Drawn again every 30 s while away. It comes with the space before it (it follows a name).
 //   state     the member's presence (MemberView.presence): 'here' shows nothing
 //   since     when the absence started (MemberView.awaySince, ms); null shows nothing
 //   host      the player is the host (the tooltip's hint)
@@ -38,7 +38,7 @@ export function Presence({ state, since, host, className, ...rest }: PresencePro
       {' '}
       <span
         className={cls('presence', gone ? 'gone' : 'away', className)}
-        title={`Absence : ${text}${gone && host ? " · /hote donne le rôle d'hôte sans vote" : ''}`}
+        title={`Absence : ${text}${gone && host ? " · /hote donne le rôle d'hôte" : ''}`}
         {...rest}
       >
         <Icon name={gone ? 'gone' : 'away'} />

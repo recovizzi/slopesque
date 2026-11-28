@@ -5,13 +5,12 @@ import { describe, expect, it, vi } from 'vitest';
 import type { MemberView } from '@slopesque/shared';
 import { ChatService } from '../../src/chat/chat.service.js';
 import { RoomEvents } from '../../src/rooms/room-events.js';
-import { RoomHost } from '../../src/rooms/room-host.service.js';
+import { hostStays, RoomHost } from '../../src/rooms/room-host.service.js';
 import { RoomMembers } from '../../src/rooms/room-members.service.js';
 import type { RoomRt } from '../../src/rooms/room-rt.js';
 import { RoomsService } from '../../src/rooms/rooms.service.js';
 import { RoomVoice } from '../../src/rooms/room-voice.service.js';
 import { SocialCredit } from '../../src/rooms/social-credit.service.js';
-import { Votes } from '../../src/rooms/votes.service.js';
 import { account, playing, room } from './fixtures.js';
 
 const member = (id: string, name: string, over: Partial<MemberView> = {}): MemberView => ({
@@ -31,7 +30,6 @@ const member = (id: string, name: string, over: Partial<MemberView> = {}): Membe
 async function setup(list: MemberView[], inRoom = true) {
   const events = { emit: vi.fn() },
     voice = { say: vi.fn(async (_rt: RoomRt, _t: string, _g?: boolean) => {}) };
-  const votes = { on: vi.fn(), launch: vi.fn(async () => {}) };
   const chat = { sendCredit: vi.fn(async (_room: string, data: object) => ({ id: 1, kind: 'credit', data })) };
   const members = {
     list: vi.fn(async (_rt: RoomRt, only?: string) => list.filter(m => !only || m.id === only)),
@@ -47,11 +45,10 @@ async function setup(list: MemberView[], inRoom = true) {
       { provide: RoomEvents, useValue: events },
       { provide: RoomMembers, useValue: members },
       { provide: RoomVoice, useValue: voice },
-      { provide: Votes, useValue: votes },
       { provide: ChatService, useValue: chat },
     ],
   }).compile();
-  return { host: module.get(RoomHost), credit: module.get(SocialCredit), rows, events, voice, votes, chat, members };
+  return { host: module.get(RoomHost), credit: module.get(SocialCredit), rows, events, voice, chat, members };
 }
 
 describe('RoomHost', () => {
@@ -67,31 +64,59 @@ describe('RoomHost', () => {
     expect(voice.say).toHaveBeenCalledWith(rt, "Bob devient l'hôte.", true);
   });
 
-  it('/hote: the role at once from a host gone for 5 min or more, else a vote', async () => {
+  it('/hote: the role at once from a host away for 5 min or more, said in the chat', async () => {
     const ana = account('Ana'),
       rt = playing(room({ hostId: 'h' }));
     const awaySince = Date.now() - 6 * 60_000;
     const gone = await setup([member('h', 'Hugo', { presence: 'gone', awaySince })]);
     expect(await gone.host.ask(rt, ana)).toBe('taken');
     expect(rt.room.hostId).toBe(ana.id);
-    expect(gone.voice.say).toHaveBeenCalledWith(rt, "Ana devient l'hôte : Hugo n'était plus là depuis 6 min.", true);
+    expect(gone.events.emit).toHaveBeenCalledWith(rt, { type: 'host', hostId: ana.id });
+    expect(gone.voice.say).toHaveBeenCalledWith(rt, "Ana a pris la place d'hôte du salon.", true);
+    expect(gone.voice.say).toHaveBeenCalledTimes(1);
     expect(await gone.host.ask(rt, ana)).toBe('already');
 
-    const other = playing(room({ hostId: 'h' }));
-    const here = await setup([member('h', 'Hugo')]);
-    expect(await here.host.ask(other, ana)).toBe('vote');
-    expect(here.votes.launch).toHaveBeenCalledWith(other, {
-      kind: 'host',
-      by: ana.id,
-      target: ana.id,
-      label: "demande à devenir l'hôte, à la place de Hugo",
-    });
+    // the host no longer in the room: the same
+    const left = playing(room({ hostId: 'h' }));
+    expect(await (await setup([])).host.ask(left, ana)).toBe('taken');
   });
 
-  it('registers what an accepted host vote does', async () => {
-    const { host, votes } = await setup([]);
-    host.onModuleInit();
-    expect(votes.on).toHaveBeenCalledWith('host', expect.any(Function));
+  it('/hote refused, to the asker only, while the host is here or away for less than 5 min', async () => {
+    const ana = account('Ana');
+    for (const [hugo, error] of [
+      [member('h', 'Hugo'), "L'hôte est là : tu pourras prendre sa place s'il est absent depuis 5 min."],
+      [
+        member('h', 'Hugo', { presence: 'away', awaySince: Date.now() - 2 * 60_000 - 30_000 }),
+        "L'hôte est absent depuis 2 min : tu pourras prendre sa place dans 3 min.",
+      ],
+    ] as const) {
+      const rt = playing(room({ hostId: 'h' })),
+        { host, voice, events, rows } = await setup([hugo]);
+      await expect(host.ask(rt, ana)).rejects.toThrow(error);
+      expect(rt.room.hostId).toBe('h');
+      expect(voice.say).not.toHaveBeenCalled();
+      expect(events.emit).not.toHaveBeenCalled();
+      expect(rows.setHost).not.toHaveBeenCalled();
+    }
+  });
+});
+
+describe('hostStays', () => {
+  const now = 1_000_000_000,
+    away = (ms: number) => ({ presence: 'away' as const, awaySince: now - ms });
+  it('the absence as the players list writes it, the wait rounded up', () => {
+    expect(hostStays({ presence: 'here', awaySince: null }, now)).toBe(
+      "L'hôte est là : tu pourras prendre sa place s'il est absent depuis 5 min.",
+    );
+    expect(hostStays(away(2 * 60_000), now)).toBe(
+      "L'hôte est absent depuis 2 min : tu pourras prendre sa place dans 3 min.",
+    );
+    expect(hostStays(away(10_000), now)).toBe(
+      "L'hôte est absent depuis 1 min : tu pourras prendre sa place dans 5 min.",
+    );
+    expect(hostStays(away(4 * 60_000 + 59_000), now)).toBe(
+      "L'hôte est absent depuis 4 min : tu pourras prendre sa place dans 1 min.",
+    );
   });
 });
 
