@@ -20,7 +20,7 @@ const ROBOT_NAMES = [
   'Zinzin',
   'Grelot',
 ];
-export function robotName(seats: CardSeat[]) {
+function robotName(seats: CardSeat[]) {
   const free = ROBOT_NAMES.filter(n => !seats.some(s => s.bot === n));
   return free[crypto.getRandomValues(new Uint32Array(1))[0]! % Math.max(1, free.length)] ?? 'Robot';
 }

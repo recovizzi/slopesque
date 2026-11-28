@@ -16,7 +16,7 @@ const LINK =
   /(?:https?:\/\/)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,24})(?::\d{2,5})?(?:[/?#][^\s<>"]*)?/gi;
 const TRAIL = /[.,;:!?…»"')\]]+$/;
 
-export interface Found {
+interface Found {
   start: number;
   end: number;
   text: string;

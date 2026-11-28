@@ -34,9 +34,9 @@ export const points = (c: CCard, trump: Trump) =>
       : c.s === trump
         ? (TRUMP_PTS[c.r] ?? 0)
         : (PLAIN_PTS[c.r] ?? 0);
-export { rankLabel, rankName };
+export { rankLabel };
 export const cardName = (c: CCard) => `${rankName(c.r)} de ${SUIT_NAME[c.s]}`;
-export const trumpLabel = (t: Trump) => (isSuit(t) ? SUIT_SIGN[t] : TRUMP_NAME[t]);
+const trumpLabel = (t: Trump) => (isSuit(t) ? SUIT_SIGN[t] : TRUMP_NAME[t]);
 export const contractName = (k: Pick<Contract, 'value' | 'suit' | 'mult'>) =>
   `${k.value === CAPOT ? 'Capot' : k.value} ${trumpLabel(k.suit)}${k.mult === 4 ? ' surcoinché' : k.mult === 2 ? ' coinché' : ''}`;
 /** The suits in a hand's order: the trump first once known, then the colours alternating (♥ ♠ ♦ ♣ for a heart trump). */

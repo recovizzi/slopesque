@@ -13,7 +13,7 @@ import {
 import { SUITS, is21, isPetit, pts, type Level, type Rng } from './base.js';
 
 /** A hand's strength by the usual count (bouts, trumps, Kings, long suits, cuts). */
-export function strength(hand: TCard[]) {
+function strength(hand: TCard[]) {
   const trumps = hand.filter(c => c.kind === 'trump'),
     n = trumps.length;
   let s = n * 2 + trumps.filter(c => c.r >= 16).length;

@@ -7,21 +7,10 @@
 // with chips wins. The robots play on what their seat may see (holdemView).
 // The module is a barrel over ./holdem/*: types.ts, chips.ts (constants, chips), cards.ts (names, evaluator), seats.ts
 // (who is in), game.ts (the flow), showdown.ts (pots, awards, the end), view.ts (a seat's view).
-export type {
-  HCard,
-  Street,
-  Act,
-  Move,
-  Settings,
-  Award,
-  HandResult,
-  LogLine,
-  Holdem,
-  HoldemView,
-} from './holdem/types.js';
-export { STACKS, EVERY, DEFAULT_SETTINGS, BLINDS, CHIP_VALUES, UNIT, chipsOf, rackOf } from './holdem/chips.js';
-export { deck, card, rankLabel, rankName, SUIT_NAME, cardName, evaluate, handName, type Eval } from './holdem/cards.js';
-export { alive, active, pot } from './holdem/seats.js';
+export type { HCard, Street, Act, Move, Settings, Award, HandResult, Holdem } from './holdem/types.js';
+export { STACKS, EVERY, DEFAULT_SETTINGS, CHIP_VALUES, UNIT, chipsOf, rackOf } from './holdem/chips.js';
+export { deck, card, rankLabel, rankName, cardName, evaluate, handName } from './holdem/cards.js';
+export { alive, pot } from './holdem/seats.js';
 export { newGame, dealHand, options, act, type Options } from './holdem/game.js';
-export { pots, finish } from './holdem/showdown.js';
+export { finish } from './holdem/showdown.js';
 export { placePoints, holdemView } from './holdem/view.js';

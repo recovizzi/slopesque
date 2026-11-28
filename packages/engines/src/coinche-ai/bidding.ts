@@ -23,7 +23,7 @@ import { playByRules } from './rules.js';
 
 /** A hand's strength with this trump: about the points it brings (its team's, with an average partner). Sans atout:
  *  the Aces, the 10s behind them, a long suit led by its Ace; tout atout: the Jacks, the 9s behind them, the Aces. */
-export function strength(hand: CCard[], trump: Trump) {
+function strength(hand: CCard[], trump: Trump) {
   const has0 = (r: number, s: Suit) => hand.some(cd => cd.s === s && cd.r === r);
   if (trump === 'SA')
     return SUITS.reduce((v, s) => {

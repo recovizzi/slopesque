@@ -4,9 +4,9 @@
 // it) the last one to play takes the trick and leads. Finishing order → roles → points; at the next round the Trou du
 // cul gives his 2 best cards to the Président (who gives back 2), the Vice-trou 1 to the Vice-président, and the Trou
 // du cul leads. The V1 will reuse an existing implementation (bots, variants): openspec … card-games/spec.md.
-import { cut, rankLabel as label, rankName as name, shuffle, type DealMode, type Suit } from './deck.js';
+import { rankLabel as label, rankName as name, shuffle, type Suit } from './deck.js';
 
-export { cut, shuffle, type DealMode, type Suit };
+export type { Suit };
 export interface Card {
   id: string;
   r: number;
@@ -39,7 +39,7 @@ export interface Tdc {
   exchanges: string[]; // what was exchanged at the start of this round (said in the chat)
 }
 
-export const RANKS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+const RANKS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 const SUITS: Suit[] = ['C', 'D', 'H', 'S'];
 const TWO = { 15: '2' }; // the 2 is the highest rank
 export const rankLabel = (r: number) => label(r, TWO);

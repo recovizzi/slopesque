@@ -13,8 +13,8 @@ import { playByLooking } from './tarot-ai/look.js';
 import { remember } from './tarot-ai/memory.js';
 import { playByRules } from './tarot-ai/rules.js';
 
-export { LEVELS, type Level, type Rng } from './tarot-ai/base.js';
-export { aiBid, aiCall, aiChelem, aiDiscard, aiHandful, strength } from './tarot-ai/bidding.js';
+export type { Level } from './tarot-ai/base.js';
+export { aiChelem } from './tarot-ai/bidding.js';
 
 // ------------------------------------------------------------------ the decision
 /** What a robot does now (its seat's view, its level): a bid, a call, an écart or a card (with a poignée shown before

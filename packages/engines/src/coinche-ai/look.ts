@@ -40,7 +40,7 @@ function sample(m: Memory, rng: Rng): Coinche | null {
   return null;
 }
 /** The deal played to its end by the rules: what it is worth to my team (its points, the contract made or not). */
-export function rollout(w: Coinche, me: string, rng: Rng) {
+function rollout(w: Coinche, me: string, rng: Rng) {
   for (let k = 0; k < 40 && w.phase === 'play'; k++) {
     const x = w.turn!;
     play(w, x, playByRules(remember(w, x), rng));

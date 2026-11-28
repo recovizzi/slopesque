@@ -45,7 +45,7 @@ export const ready = (d: PollDraft) =>
   !!d.question.trim() &&
   (d.kind === 'free' || d.choices.every((c, i) => c.trim() || (d.kind === 'choices' && d.pics?.[i])));
 /** Free answers are grouped regardless of case, accents, spaces and final punctuation. */
-export const normalize = (s: string) =>
+const normalize = (s: string) =>
   s
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
@@ -70,7 +70,7 @@ export function corners(n: number): Point[] {
 }
 const dist = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-export const r3 = (v: number) => Math.round(v * 1000) / 1000;
+const r3 = (v: number) => Math.round(v * 1000) / 1000;
 
 function inside(p: Point, poly: Point[]) {
   // convex polygon
@@ -106,7 +106,7 @@ function barycentric(p: Point, cs: Point[]): number[] {
   return w.map(v => v / sum);
 }
 
-export const SHARPNESS = 2;
+const SHARPNESS = 2;
 /** How one answer splits its 100 points between the propositions: its barycentric weights raised to SHARPNESS,
  *  then normalised (sum 1), so that closeness counts more than linearly and a point leans clearly to its nearest
  *  corner. Halfway from the centre to a corner of a square: 80 % to it, 9 % to each neighbour, 1 % to the opposite;
@@ -120,7 +120,7 @@ export function shares(p: Point, cs: Point[]): number[] {
 /** Temperature of each proposition: every player hands out the same 100 points according to their position
  *  (shares), the temperature is the mean, in ° (the temperatures add up to about 100). A crowd halfway to a corner
  *  outweighs a single player stuck on another. */
-export function temperatures(poll: Poll): number[] {
+function temperatures(poll: Poll): number[] {
   const cs = corners(poll.choices.length),
     pts = Object.values(poll.answers) as Point[];
   if (!pts.length) return cs.map(() => 0);
@@ -146,13 +146,13 @@ export function fromSvg(n: number, x: number, y: number): Point | null {
 }
 
 // ------------------------------------------------------------------ outcome
-export interface Ranked {
+interface Ranked {
   key: string;
   label: string;
   ids: string[];
   value: number;
 }
-export interface Outcome {
+interface Outcome {
   ranked: Ranked[];
   winner: string | null;
   hostEdge: boolean;
