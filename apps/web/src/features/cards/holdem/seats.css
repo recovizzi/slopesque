@@ -8,11 +8,13 @@
 .cg-seats.cg-seats {
   align-items: flex-start;
 }
+/* a place: the pill, its cards and its bet under it; as wide as a seat of the row (seats.css), never narrower */
 .hd-place {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-1);
+  min-width: var(--seat-min);
 }
 .hd-place > .cg-seat {
   width: 100%;
