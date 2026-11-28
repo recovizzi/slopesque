@@ -2,9 +2,11 @@
 // `label`, which says the number and what it counts (« 2 nouveaux messages »): required, in French, composed by the
 // caller. Props: `count`; `tone` — `danger` (red, the default) or `accent` (blue); `label`; `corner` (placed on the
 // top-right corner of its parent, which must be `position: relative`: IconButton and Tabs do it). Used by `IconButton`
-// (`count`) and `Tabs` (`count` of a tab); ready for the chat drawer's button (EXT-001).
+// (`count`) and `Tabs` (`count` of a tab), and so by the chat drawer's button (openspec add-unread-badge); its text
+// (« 9+ ») is the unread rule's (lib/unread.ts), shared with the extension icon's badge.
 // CSS custom properties: none. Class: `.counter`.
 import type { ComponentProps } from 'react';
+import { countText } from '../../lib/unread';
 import { cls } from '../cls';
 
 export type CounterTone = 'danger' | 'accent';
@@ -15,14 +17,11 @@ export type CounterProps = Omit<ComponentProps<'span'>, 'children' | 'aria-label
   corner?: boolean;
 };
 
-/** What the pill shows: the number, « 9+ » above 9. */
-export const counterText = (count: number) => (count > 9 ? '9+' : String(count));
-
 export function Counter({ count, label, tone = 'danger', corner, className, ...rest }: CounterProps) {
   if (!(count > 0)) return null;
   return (
     <span className={cls('counter', tone, corner && 'corner', className)} role="img" aria-label={label} {...rest}>
-      {counterText(count)}
+      {countText(count)}
     </span>
   );
 }

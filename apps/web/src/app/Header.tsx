@@ -1,9 +1,10 @@
-// The panel's header: the players' drawer (its button counts the chat's new messages: EXT-001, 0 for now), the logo,
-// the connection's state (reconnecting, not encrypted), the room's key, my avatar (Profil and settings), the close
-// button of the embedded panel.
+// The panel's header: the players' drawer (its button counts the chat's new messages while it is closed: openspec
+// add-unread-badge), the logo, the connection's state (reconnecting, not encrypted), the room's key, my avatar (Profil
+// and settings), the close button of the embedded panel.
 import { useStore } from './store';
 import { APP_NAME } from './version';
 import { Avatar, Badge, IconButton } from '../design';
+import { unreadLabel } from '../lib/unread';
 import { KeyBadge } from '../features/rooms/KeyBadge';
 
 /** The logo: a speech bubble holding four tiles, the same colours in both themes. */
@@ -24,25 +25,18 @@ interface HeaderProps {
   /** The first launch: no room, no settings yet. */
   first: boolean;
   embed: boolean;
+  /** The chat's messages arrived while its drawer was closed (useUnreadChat): a red Counter on its button. */
+  unread: number;
   onPlayers: () => void;
   onProfile: () => void;
 }
 
-/** The chat's messages arrived while its drawer was closed: counted by EXT-001 (.ai-docs), 0 until then. */
-const unread = 0;
-
-export function Header({ first, embed, onPlayers, onProfile }: HeaderProps) {
+export function Header({ first, embed, unread, onPlayers, onProfile }: HeaderProps) {
   const { device, conn, insecure, account, room } = useStore();
   const me = room && account ? room.members.find(m => m.id === account.id) : null;
   return (
     <header className="bar">
-      <IconButton
-        icon="sidebar"
-        label="Joueurs"
-        count={unread}
-        countLabel={`${unread} nouveau${unread > 1 ? 'x' : ''} message${unread > 1 ? 's' : ''}`}
-        onClick={onPlayers}
-      />
+      <IconButton icon="sidebar" label="Joueurs" count={unread} countLabel={unreadLabel(unread)} onClick={onPlayers} />
       <div className="brand">
         <Logo />
         {APP_NAME}

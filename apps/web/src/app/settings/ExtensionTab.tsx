@@ -1,4 +1,5 @@
-// Extension: the server, my rooms, the shortcut and « Rester ouvert sur toutes les pages », the theme, the versions.
+// Extension: the server, my rooms, the shortcut and « Rester ouvert sur toutes les pages », the theme, the
+// notifications (openspec add-unread-badge), the versions.
 import { useEffect, useState } from 'react';
 import { isInsecureUrl, versionBelow } from '@slopesque/shared';
 import { connect } from '../net';
@@ -7,6 +8,7 @@ import { EXT_VERSION } from '../version';
 import { Badge, Button, Checkbox, Field, Note, Select, TextInput } from '../../design';
 import * as X from '../../lib/ext';
 import type { Device } from '../../lib/device';
+import type { NotifyMode } from '../../lib/unread';
 import { RoomList } from '../../features/rooms/RoomList';
 import { ServerField } from '../../features/rooms/ServerField';
 
@@ -31,6 +33,20 @@ export function ExtensionTab() {
             { value: 'auto', label: 'Système' },
             { value: 'light', label: 'Clair' },
             { value: 'dark', label: 'Sombre' },
+          ]}
+        />
+      </Field>
+      <Field
+        label="Notifications"
+        help="Pendant un jeu, une pastille sur le bouton du chat fermé compte les messages des joueurs. Les mentions arrivent plus tard : d'ici là, « Uniquement les mentions » ne montre rien."
+      >
+        <Select
+          value={device.notify}
+          onChange={v => setDevice({ notify: v as NotifyMode })}
+          options={[
+            { value: 'off', label: 'Désactivées' },
+            { value: 'mentions', label: 'Uniquement les mentions' },
+            { value: 'all', label: 'Complètes' },
           ]}
         />
       </Field>
