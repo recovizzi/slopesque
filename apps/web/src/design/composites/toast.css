@@ -9,7 +9,8 @@
    --toast-backdrop (the backdrop-filter that, below 100%, blurs the page behind into a wash of colour, never text or
    cards); a browser without backdrop-filter keeps it opaque.
    Custom properties: --toast-bg, --toast-ink, --toast-line (its border; opaque colours only), --toast-opacity,
-   --toast-backdrop. */
+   --toast-backdrop, --toast-shadow (its box-shadow: --shadow) and --toast-tone (the tone's colour, set by .ok and
+   .danger, none for a neutral toast; its border's by default). */
 .toaster {
   --toast-w: min(360px, calc(100vw - 32px));
   position: fixed;
@@ -48,6 +49,7 @@
 .toast {
   --toast-opacity: 100%;
   --toast-backdrop: none;
+  --toast-shadow: var(--shadow);
   pointer-events: auto;
   max-width: 100%;
   box-sizing: border-box;
@@ -60,16 +62,18 @@
   color: var(--toast-ink, var(--text));
   border: 1px solid var(--toast-line, var(--border));
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
+  box-shadow: var(--toast-shadow);
   font-size: var(--text-md);
 }
 .toast.ok {
+  --toast-tone: var(--ok);
   --toast-bg: var(--ok-tint);
-  --toast-line: var(--ok);
+  --toast-line: var(--toast-tone);
 }
 .toast.danger {
+  --toast-tone: var(--danger);
   --toast-bg: var(--danger-tint);
-  --toast-line: var(--danger);
+  --toast-line: var(--toast-tone);
 }
 /* no blur behind it: opaque, whatever its opacity says */
 @supports not (backdrop-filter: blur(1px)) {

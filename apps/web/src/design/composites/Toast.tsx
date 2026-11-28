@@ -7,7 +7,8 @@
 // Toast props: tone (`neutral`, the default; `ok`; `danger`), duration, onClose, className, children.
 // Toaster props: toasts (ToastItem[], held by the owner: a crochet of app/ fed by the store), onClose(id).
 // CSS custom properties (toast.css): --toast-bg, --toast-ink, --toast-line (its border; opaque colours only),
-// --toast-opacity and --toast-backdrop (a translucent surface over a blurred page).
+// --toast-opacity and --toast-backdrop (a translucent surface over a blurred page), --toast-shadow (its box-shadow)
+// and --toast-tone (the tone's colour, set by tone).
 import { useEffect, useEffectEvent, type ReactNode } from 'react';
 import { cls } from '../cls';
 import { IconButton } from '../primitives/IconButton';
