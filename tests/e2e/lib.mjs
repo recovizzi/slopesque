@@ -259,3 +259,19 @@ export async function shot(page, name) {
   }
   return page.screenshot({ path: path.join(OUT, `${name}.png`) });
 }
+
+/** The element `sel` is the topmost one at its centre and near its top (the results over the seats, the tricks seen
+ *  again): a view the pointer goes through is made hit-testable for the measure only, in the same task (no pointer
+ *  event in between). None found: false. */
+export const onTop = (frame, sel) =>
+  frame.evaluate(sel => {
+    const el = document.querySelector(sel);
+    if (!el) return false;
+    const was = el.style.pointerEvents;
+    el.style.pointerEvents = 'auto';
+    const r = el.getBoundingClientRect(),
+      x = r.x + r.width / 2,
+      hits = [r.y + 6, r.y + r.height / 4, r.y + r.height / 2].map(y => document.elementFromPoint(x, y));
+    el.style.pointerEvents = was;
+    return hits.every(h => el.contains(h));
+  }, sel);

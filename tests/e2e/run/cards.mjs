@@ -1,5 +1,5 @@
 // Jalon 7: the Trou du cul (A plays, robots on the free seats), then the Tarot at 5.
-import { check, shot, until } from '../lib.mjs';
+import { check, onTop, shot, until } from '../lib.mjs';
 import { png, say } from './helpers.mjs';
 
 export async function cards({ a, b }) {
@@ -53,6 +53,11 @@ export async function cards({ a, b }) {
   check(
     await until(async () => (await a.frame.locator('.cg-results li', { hasText: 'Toi' }).count()) === 1),
     "cards: the round's points stay A's (last player of his seat)",
+  );
+  check(await onTop(a.frame, '.cg-results'), 'cards: the results in front of the seats, at their centre and top');
+  check(
+    (await a.frame.locator('.cg-results .seat-bot[aria-label="Robot"]').count()) >= 1,
+    "cards: a robot's icon after its name in the results",
   );
   await shot(a.page, '14-cards-results');
   await a.frame.locator('[data-action="table-join"]').click();
@@ -116,6 +121,17 @@ export async function cards({ a, b }) {
   check(
     await until(async () => (await a.frame.locator('.cg-results').count()) === 1, 40000),
     'Tarot à 5: the robots finish the deal (honest: on what their seat may see)',
+  );
+  check(await onTop(a.frame, '.tarot-results'), 'Tarot à 5: the count in front of the two rows of seats');
+  check(
+    (await a.frame.locator('.tarot-results .seat-bot').count()) >= 1 &&
+      (await a.frame.locator('.tarot-results .results-panel-outcome').count()) === 1 &&
+      (await a.frame.locator('.tarot-results .result-step').count()) === 3,
+    "Tarot à 5: the robots' icons, the outcome, the short breakdown (contract, to make, made)",
+  );
+  check(
+    !/\(25 \+|=/.test((await a.frame.locator('.tarot-results').textContent()) ?? ''),
+    'Tarot à 5: no formula in the results',
   );
   await shot(a.page, '14c-tarot-done');
   await say(b.frame, '/activity');

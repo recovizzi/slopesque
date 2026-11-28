@@ -2,7 +2,7 @@
 // A card flies to the pile (from a seat, from my hand), a Tarot trick stays on the table then goes to its winner, the
 // take is announced; then the Tarot where I take (cards/tarot-take.mjs). Run after run.mjs (`pnpm e2e`), on the same port.
 process.env.ROBOT_DELAY_MS ??= '400';
-const { admin, check, failures, player, shot, startServer, stopServer, until } = await import('./lib.mjs');
+const { admin, check, failures, onTop, player, shot, startServer, stopServer, until } = await import('./lib.mjs');
 const { clickable } = await import('./cards/hand.mjs');
 const { tarotTake } = await import('./cards/tarot-take.mjs');
 
@@ -149,7 +149,11 @@ for (let k = 0; k < 500 && !(viewed && passed && playedMine); k++) {
       .hover({ timeout: 1500 })
       .catch(() => {});
     viewed = await until(async () => (await frame.locator('.tricks-view').count()) === 1, 1500);
-    if (viewed) await shot(page, '23-tarot-tricks-view');
+    if (viewed) {
+      check(await onTop(frame, '.tricks-view'), "a player's tricks seen again in front of the seats");
+      await until(async () => (await frame.locator('.tricks-view').evaluate(e => getComputedStyle(e).opacity)) === '1');
+      await shot(page, '23-tarot-tricks-view');
+    }
     await frame
       .locator('.cg-hand')
       .hover()
