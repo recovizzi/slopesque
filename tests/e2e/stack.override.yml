@@ -1,0 +1,6 @@
+# E2E_STACK=1 only (lib.mjs): the stack's server with the robots' pace of the suite running (ROBOT_DELAY_MS, set by
+# lib.mjs from the suite's own default), nothing else changed from infra/.env.
+services:
+  server:
+    environment:
+      ROBOT_DELAY_MS: ${ROBOT_DELAY_MS:-60}
