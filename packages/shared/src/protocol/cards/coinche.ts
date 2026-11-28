@@ -4,8 +4,6 @@ import { z } from 'zod';
 import { same } from '../common.js';
 import type { CardGameEntry, DealMode } from './table.js';
 
-/** A Coinche contract's trump: a suit, « SA » (sans atout) or « TA » (tout atout). */
-export type CoincheTrump = Coinche.Trump;
 /** The Coinche's deal as a seat sees it (engines' coincheView: the others' hands as backs). */
 export type CoincheView = ReturnType<typeof Coinche.coincheView>;
 /** The scores a game can be played to: the engines' (Coinche.TARGETS). */

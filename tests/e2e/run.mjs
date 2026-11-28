@@ -36,6 +36,7 @@ await restart({ A, a, b, key });
 await persistent();
 const D = await roomsAccount({
   key: admin('rooms:create', '--name', 'Autre salon (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0],
+  other: b.code,
 });
 await D.close();
 

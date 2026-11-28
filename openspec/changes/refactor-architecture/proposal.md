@@ -51,9 +51,17 @@ l'utilisateur demande (2026-11-26) de refondre maintenant l'architecture, en lar
   par table, minuteurs sûrs, couches de l'interface sans HTML texte ni élément construit à la main, contrôles de la
   bibliothèque, feuilles et couleurs, tailles de fichiers, garde-fous de `pnpm check`, tests du serveur et e2e.
 
-- `card-games` (de `define-game-concept`), une exigence ajoutée le 2026-11-27 (l'utilisateur, après un prototype
-  comparé) : la barre d'enchères de la Coinche en pièces de la table — jetons pour les valeurs, pile de jetons pour
-  le capot, cartes pour les atouts —, accessible et compacte. Aucune règle de jeu ne change.
+- `ui-library` : la bibliothèque de composants en couches (`design/` : jetons, primitives, composites, pièces de
+  jeu), ses conventions d'API et de styles, son accessibilité, sa page `?kit`, ses tests et ses garde-fous.
+
+- `panel-persistence` : le brouillon du chat gardé sur l'appareil, par salon, 24 h après sa dernière modification.
+
+- `card-games` (de `define-game-concept`), des exigences ajoutées les 2026-11-27 et 28 (l'utilisateur, après des
+  prototypes comparés) : la barre d'enchères de la Coinche en pièces de la table — jetons pour les valeurs, pile de
+  jetons pour le capot, cartes pour les atouts —, accessible et compacte ; celle du Tarot en cartes de contrat ; les
+  atouts et les bouts sous le tapis ; le chelem confirmé ; la poignée en pièce de la table ; le Roi appelé dans ma
+  main ; l'écart sous le tapis ; quitter la table depuis l'en-tête ; les places à toute largeur. Aucune règle de jeu
+  ne change.
 
 ### Modified Capabilities
 - `platform-architecture` (de `plan-slopesque-v1`) : l'exigence « Un monorepo » décrit maintenant la structure

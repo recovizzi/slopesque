@@ -17,20 +17,6 @@ const au = (r: number) =>
   r === 14 ? "à l'As" : r === 11 ? 'au Valet' : r === 12 ? 'à la Dame' : r === 13 ? 'au Roi' : `au ${r}`;
 export const cardName = (c: HCard) => `${rankName(c.r)} de ${SUIT_NAME[c.s]}`;
 
-/** The hands, from the weakest (0) to the strongest (8; 9: the royal straight flush, a name only). */
-export const HAND_NAMES = [
-  'Carte haute',
-  'Paire',
-  'Double paire',
-  'Brelan',
-  'Quinte',
-  'Couleur',
-  'Full',
-  'Carré',
-  'Quinte flush',
-  'Quinte flush royale',
-];
-
 export interface Eval {
   score: number;
   cat: number;

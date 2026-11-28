@@ -18,7 +18,6 @@ export function versionBelow(a: string, b: string) {
   }
   return false;
 }
-export type Handshake = z.infer<typeof handshakeSchema>;
 
 /** Why the server refuses or ends a connection (the panel shows the French text it maps to). */
 export type FatalReason = 'protocol' | 'outdated' | 'code' | 'retired' | 'limited' | 'replaced'; // outdated: the extension is older than the server accepts

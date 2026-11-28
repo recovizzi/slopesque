@@ -1,8 +1,9 @@
 // End-to-end, la Coinche in the extension's panel (openspec: card-games, Coinche): one player and three robots. My
 // hand only, the bidding bar (a value, a suit), the contract announced, a card played, the trick sent to its winner,
-// the deal's count, the rules with the cards drawn.
+// the deal's count, the rules with the cards drawn; then the capot and a coinche (coinche/bids.mjs).
 process.env.ROBOT_DELAY_MS ??= '300';
 const { admin, check, failures, player, shot, startServer, stopServer, until } = await import('./lib.mjs');
+const { coincheBids } = await import('./coinche/bids.mjs');
 
 await startServer();
 const key = admin('rooms:create', '--name', 'Coinche (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
@@ -191,6 +192,9 @@ check(
 );
 await shot(page, '43-coinche-rules');
 await frame.locator('.rules [aria-label="Fermer"]').click();
+
+// ---- the bidding bar to its last words: the capot, a coinche (coinche/bids.mjs)
+await coincheBids(page, frame);
 
 await A.close();
 await stopServer();

@@ -11,7 +11,6 @@ export const BLINDS = [
   20, 40, 60, 80, 120, 160, 200, 300, 400, 600, 800, 1000, 1500, 2000, 3000, 4000, 6000, 8000, 10000, 15000, 20000,
   30000, 40000, 60000, 80000, 100000,
 ];
-export const MAX_SEATS = 8;
 /** The chips: every amount is a multiple of the smallest (5), so that it is paid in chips. */
 export const CHIP_VALUES = [5, 25, 100, 500, 1000, 5000];
 export const UNIT = 5;

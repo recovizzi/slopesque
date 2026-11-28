@@ -6,7 +6,7 @@
 // Excuse before the end. Levels: « facile » makes mistakes and bids shy; « moyen » plays these rules with a little
 // chance; « fort » also plays the rest of the deal on several possible deals of the cards it can't see (consistent with
 // what it saw) and keeps the card that does best on average (perfect-information Monte Carlo).
-import { BIDS, isBout, legal, type Bid, type TCard, type Tarot } from './tarot.js';
+import { isBout, legal, type Bid, type TCard, type Tarot } from './tarot.js';
 import type { Level, Rng } from './tarot-ai/base.js';
 import { aiBid, aiCall, aiDiscard, aiHandful } from './tarot-ai/bidding.js';
 import { playByLooking } from './tarot-ai/look.js';
@@ -40,5 +40,3 @@ export function decide(
   const card = level === 'fort' ? playByLooking(m, rng, play) : playByRules(m, rng);
   return { play: card, handful };
 }
-
-export const mult = (b: Exclude<Bid, 'pass'>) => BIDS[b].mult;

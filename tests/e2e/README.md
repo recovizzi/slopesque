@@ -11,9 +11,20 @@ développement (`pnpm services:up`). Tout se lance depuis la racine ou depuis ce
 | `node compare-shots.mjs <avant> <après>` | deux dossiers de captures comparés au pixel ; `--ignore <bruit>` |
 | `pnpm --filter @slopesque/e2e visual …` | la preuve visuelle d'un changement (plus bas) |
 
+Chaque suite range ses étapes dans le dossier de son nom : `run/` (celles de `run.mjs`, une par jalon, et
+`helpers.mjs`), `polls/` (celles de `polls.mjs`), `cards/` (`hand.mjs` : la carte de ma main à cliquer ;
+`tarot-take.mjs` : le Tarot où je prends — sceau DEAL, chien, pile de l'écart, chelem confirmé, Roi appelé à 5 et
+« seul », poignée quand une main en a une), `coinche/` (`bids.mjs` : le capot et la coinche). Aucune donne n'est
+forcée : une table neuve (un autre jeu choisi entre deux annule la manche) me place à la première place, qui parle et
+entame la première ; les tables se suivent jusqu'à l'état voulu (une Garde que les robots ne dépassent pas, un Roi
+dans ma main, une enchère adverse à coincher).
+
 Variables d'environnement des suites : `E2E_PORT` (un autre port pour le serveur construit, pour lancer deux suites à
 la fois depuis deux worktrees), `E2E_DOM=<dossier>` (chaque capture garde aussi le DOM du panneau, sa taille et son
-thème : `<écran>.json`), `E2E_STACK=1` (contre la pile de production locale), `ROBOT_DELAY_MS`.
+thème : `<écran>.json`), `E2E_STACK=1` (contre la pile de production locale), `E2E_REDIS_URL` (le Redis des suites,
+`redis://localhost:23379` par défaut) et `E2E_REDIS_DB` (sa base, une par port par défaut : deux suites à la fois ne se
+bloquent pas), `ROBOT_DELAY_MS` (60 ms par défaut ; 400 pour `cards.mjs`, 900 pour `holdem.mjs`, 300 pour
+`coinche.mjs`).
 
 `run.mjs` vide `shots/` en commençant, captures du kit comprises : lancer `kit` après les suites, pas pendant.
 
@@ -90,7 +101,8 @@ commande, son nom et une empreinte de son chemin (`1-final-3fa2c1`) : deux passe
    voisin) est signalé avec ses captures avant / après ; tout autre écart est un défaut. Un écart qui tombe dans le
    bruit (le texte de la clé du salon, un compte à rebours) n'est pas vu : le dire si la tâche touche ces endroits.
    Les tables de cartes (donnes, robots et jetons au hasard) dépassent presque toujours le bruit : leurs écrans
-   (13, 14, 20 à 22, 30 à 43) se regardent à l'œil, côte à côte, et la part de CSS se prouve par `css`.
+   (13, 14 à 14c, 20 à 27, 30 à 35, 39 à 43 de la Coinche) se regardent à l'œil, côte à côte, et la part de CSS se
+   prouve par `css`.
 
 5. **Le kit** : `pnpm --filter @slopesque/e2e kit` sur `main` puis sur la branche, `compare-shots.mjs` entre les
    deux dossiers `shots/kit/` ; une nouvelle section apparaît comme « only in ».

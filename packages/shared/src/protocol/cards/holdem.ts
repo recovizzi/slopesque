@@ -7,7 +7,6 @@ import type { CardGameEntry } from './table.js';
 /** The Hold'em's game as a seat sees it (engines' holdemView: the others' cards as backs until turned over, the deck
  *  always empty). */
 export type HoldemView = ReturnType<typeof Holdem.holdemView>;
-export type HoldemAct = Holdem.Act;
 /** The Hold'em's game: the starting chips, the blinds up every N hands (0: never). */
 export type HoldemRules = Holdem.Settings;
 /** The starting stacks and the blinds' rises the host can choose: the engines' (Holdem.STACKS, Holdem.EVERY). */

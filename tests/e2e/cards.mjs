@@ -1,8 +1,10 @@
 // End-to-end, the card table's animations (as the maquette): robots at a human pace (ROBOT_DELAY_MS=400), one player.
 // A card flies to the pile (from a seat, from my hand), a Tarot trick stays on the table then goes to its winner, the
-// take is announced. Run after run.mjs (`pnpm e2e`), on the same port.
+// take is announced; then the Tarot where I take (cards/tarot-take.mjs). Run after run.mjs (`pnpm e2e`), on the same port.
 process.env.ROBOT_DELAY_MS ??= '400';
 const { admin, check, failures, player, shot, startServer, stopServer, until } = await import('./lib.mjs');
+const { clickable } = await import('./cards/hand.mjs');
+const { tarotTake } = await import('./cards/tarot-take.mjs');
 
 await startServer();
 const key = admin('rooms:create', '--name', 'Cartes (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
@@ -52,23 +54,6 @@ async function pick(format, game, players) {
   await until(async () => (await drawer.getByLabel('Joueurs').inputValue()) === String(players)); // taken by the server
   await frame.locator('.drawer-right [aria-label="Fermer"]').click();
 }
-/** A card of my hand I can click (the first of `cards` that shows a point), and that point in its box — the fan turns
- *  the cards and each one covers most of the one before it: a fixed point of a card's box (its left edge) may fall on
- *  its neighbour or on the felt, and the click then waits in vain while the table waits for me. Null: none shows. */
-const clickable = cards =>
-  cards.evaluateAll(els => {
-    for (const [k, el] of els.entries()) {
-      const r = el.getBoundingClientRect();
-      for (let y = 0.4; y <= 0.8; y += 0.1)
-        for (let x = 0.04; x <= 0.96; x += 0.04) {
-          const px = r.left + r.width * x,
-            py = r.top + r.height * y;
-          if (document.elementFromPoint(px, py)?.closest('.pcard') === el)
-            return { k, position: { x: px - r.left, y: py - r.top } };
-        }
-    }
-    return null;
-  });
 const snap = async name => {
   if (await until(async () => (await frame.locator('.card-fly').count()) > 0, 6000)) await shot(page, name);
 };
@@ -183,6 +168,9 @@ await frame
   .locator('[data-action="table-leave"]')
   .click()
   .catch(() => {});
+
+// ---- the Tarot where I take: the contract's seal, the chien, the écart's pile, the chelem; at 5, the King called
+await tarotTake(page, frame);
 
 await A.close();
 await stopServer();

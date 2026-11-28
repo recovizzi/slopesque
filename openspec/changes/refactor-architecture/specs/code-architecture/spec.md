@@ -3,8 +3,8 @@
 ### Requirement: Sens des dépendances entre paquets
 Les dépendances internes du monorepo SHALL aller dans un seul sens : `packages/engines` ne dépend d'aucun paquet du
 dépôt ; `packages/shared` dépend de `packages/engines` seulement (des types pour les vues, et quelques valeurs qu'il
-réexporte ou dont il tire ses constantes : `KEY_ALPHABET`, `Holdem.STACKS`, `Holdem.EVERY`, `Coinche.TARGETS`, les
-niveaux des robots) ; les applications (`apps/server`, `apps/web`) dépendent de `packages/shared` et de
+réexporte ou dont il tire ses constantes : `KEY_ALPHABET`, `Holdem.STACKS`, `Holdem.EVERY`, `Coinche.TARGETS`,
+`Coinche.VALUES`, `Coinche.CAPOT`, `Coinche.TRUMPS`, les niveaux des robots) ; les applications (`apps/server`, `apps/web`) dépendent de `packages/shared` et de
 `packages/engines` ; `apps/extension` dépend de `apps/web`, qu'elle embarque ; les tests de bout en bout dépendent des
 moteurs. Aucun paquet ne MUST importer un paquet placé au-dessus de lui.
 
@@ -86,7 +86,8 @@ minimale de l'extension).
 
 ### Requirement: Noyau des salons sans activité
 Le noyau du serveur (`apps/server/src/rooms`, `apps/server/src/realtime`) SHALL ne nommer aucune activité ni aucun
-jeu : il ne les connaît que par le contrat `Activity` (`rooms/activity.ts`) et par les catalogues du protocole. L'état
+jeu : il ne les connaît que par le contrat `Activity` (`rooms/activity.ts`) et par les catalogues du protocole — seule
+l'activité d'un salon où rien n'est choisi, le chat (`activityOf`, `rooms/room-rules.ts`), y est nommée. L'état
 d'un salon en mémoire (`RoomRt`) MUST garder l'état de chaque module dans `rt.slots.<clé>`, déclaré par le module
 lui-même par augmentation de l'interface vide `RoomSlots` (`declare module '…/rooms/room-rt.js'`). De même, la table
 commune des cartes (`activities/cards/`) MUST ne nommer aucun jeu ni aucun de leurs réglages : chaque jeu ajoute sa
@@ -96,7 +97,7 @@ l'état de sa manche dans son propre emplacement.
 #### Scenario: Le noyau relu
 - **WHEN** on cherche dans `rooms/` et `realtime/` une clé d'activité ou de jeu (`'disk'`, `'poll'`, `'tarot'`…) ou un
   import de `activities/`
-- **THEN** on n'en trouve aucun
+- **THEN** on n'en trouve aucun, hors l'activité par défaut d'un salon (`{ activity: 'chat' }`, `room-rules.ts`)
 
 #### Scenario: Ajouter une activité
 - **WHEN** un développeur ajoute une activité
@@ -162,7 +163,8 @@ que par le service de son domaine : `accounts`, `account_names` et `retired_code
 `RoomsService`, sauf sa colonne `rules` (les règles d'un salon joué) par `RoomRegistry.saveRules` ; `room_members`
 par `RoomMembers` (points, crédit, photo, couleur, présence) ; `messages` et `reactions` par `ChatService` (aussi les
 lignes des votes, du sondage continué dans le chat et du crédit social) ; `stickers` et `custom_emoji` par
-`RoomLibrary` ; `media` par `MediaService` ; `trump_art` par `TarotOptions` ; `palmares` par `Palmares`. Les autres
+`RoomLibrary` ; `media` par `MediaService` ; `trump_art` par `TarotOptions` ; `palmares` par `Palmares` ;
+`admin_log` par `AdminLog` (le renouvellement d'un code par son joueur, chaque commande de la console). Les autres
 services MUST passer par eux. La console d'admin (`admin.ts`, un processus à part qui ne joue aucun salon) MAY écrire
 directement ; chacune de ses commandes est inscrite dans `admin_log`, et le serveur en marche l'apprend par ses avis
 (`LISTEN`, `AdminNotices`).
@@ -246,7 +248,7 @@ un jeu reste dans sa fonctionnalité.
 Chaque feuille de style SHALL vivre à côté de son composant ou de sa fonctionnalité et être importée par
 `app/styles.ts` seulement, la liste ordonnée de la cascade (jetons → base → `design/` → `app/` → fonctionnalités →
 effets → infobulle → page `?kit`) ; aucun composant ne MUST importer sa propre feuille. Une couleur MUST être un jeton
-de `design/tokens.css` ou une propriété nommée en tête de la feuille de sa fonctionnalité, en CSS comme dans un
+de `design/tokens/tokens.css` ou une propriété nommée en tête de la feuille de sa fonctionnalité, en CSS comme dans un
 `.ts` / `.tsx` (qui l'utilise par une classe ou `var(--…)`) ; une couleur calculée d'une teinte (`hsl(${hue} …)`) est
 permise ; les couleurs des effets sur canvas vivent dans `fx/palette.ts` seulement.
 
@@ -309,7 +311,8 @@ un `useLayoutEffect`. Une règle du lint ne MUST être désactivée que pour une
 - **THEN** le lint échoue (`react-hooks/rules-of-hooks`)
 
 ### Requirement: Tests du serveur
-Les tests du serveur SHALL être de deux sortes : les tests du noyau (`apps/server/test/core/*.test.ts`), qui montent
+Les tests du serveur SHALL être de deux sortes : les tests sans base — du noyau (`apps/server/test/core/*.test.ts`)
+et de la table de cartes et de ses robots (`apps/server/test/cards/*.test.ts`) —, qui montent
 les fournisseurs avec `@nestjs/testing`, la base et Socket.IO simulés (registre et émission, `IntentRunner`,
 découverte des activités, aiguillage d'activité, présence et grâce en temps simulé, hôte, crédit, points, votes,
 chargement d'un salon, minuteurs sûrs) ; et les tests d'intégration (`apps/server/test/*.test.ts`), qui lancent le

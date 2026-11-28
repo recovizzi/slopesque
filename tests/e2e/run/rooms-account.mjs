@@ -1,12 +1,13 @@
 // Rooms and account (openspec: game-session, player-account, game-panels): a fourth player creates a room (pending
 // until the admin validates it), adds an unknown key (refused), renames a room, goes from one room to the other,
 // renews his code (the old one then refused), changes the theme. `key`: a room of his own (votes and polls of the
-// others' room are not his). Then a player's colour, seen by another player.
+// others' room are not his); `other`: another player's code, to end on a right one. Then a player's colour, seen by
+// another player.
 import { admin, check, player, shot, until } from '../lib.mjs';
 
 const text = loc => loc.textContent().catch(() => '');
 
-export async function roomsAccount({ key }) {
+export async function roomsAccount({ key, other }) {
   const D = await player('light');
   const { page, frame } = await D.open();
   const welcome = frame.locator('.room-card.welcome');
@@ -105,6 +106,15 @@ export async function roomsAccount({ key }) {
   check(
     await until(async () => (await text(frame.locator('.code-modal'))).includes('Ce code a été remplacé')),
     'the old code: « Ce code a été remplacé »',
+  );
+  // then a right one (another player's: not confirmed): the address's count of wrong codes back to zero — else this
+  // old code would still count for 5 min (Redis keeps it), and a run started within them would find 2 tries left, not
+  // 3 (pictures.mjs)
+  await frame.locator('[name="codeInput"]').fill(other);
+  await frame.locator('.code-modal').getByRole('button', { name: 'Continuer' }).click();
+  check(
+    await until(async () => (await text(frame.locator('.code-modal'))).includes('Tu reprends le compte')),
+    'a right code then: found (the count of wrong codes back to zero)',
   );
   await page.keyboard.press('Escape');
   return D;
