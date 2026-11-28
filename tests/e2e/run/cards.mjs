@@ -45,6 +45,8 @@ export async function cards({ a, b }) {
   );
   await b.page.waitForTimeout(3200);
   await shot(a.page, '13-cards');
+  // the results over the whole table from their first frame: the last cards still landing on the pile under them
+  const tdcTop = onTop(a.frame, '.cg-results', { watch: 2500, wait: 60000 });
   await a.frame.getByRole('button', { name: 'Quitter la table' }).click();
   check(
     await until(async () => (await a.frame.locator('.cg-results').count()) === 1, 30000),
@@ -54,7 +56,10 @@ export async function cards({ a, b }) {
     await until(async () => (await a.frame.locator('.cg-results li', { hasText: 'Toi' }).count()) === 1),
     "cards: the round's points stay A's (last player of his seat)",
   );
-  check(await onTop(a.frame, '.cg-results'), 'cards: the results in front of the seats, at their centre and top');
+  check(
+    await tdcTop,
+    'cards: the results in front of the seats, the pile and the cards in flight, all over their panel, from the first frame',
+  );
   check(
     (await a.frame.locator('.cg-results .seat-bot[aria-label="Robot"]').count()) >= 1,
     "cards: a robot's icon after its name in the results",
@@ -118,12 +123,16 @@ export async function cards({ a, b }) {
     'Tarot à 5: A sees his 15 cards',
   );
   await shot(a.page, '14b-tarot');
+  const tarotTop = onTop(a.frame, '.tarot-results', { watch: 3000, wait: 80000 }); // the last trick gathered under it
   await a.frame.getByRole('button', { name: 'Quitter la table' }).click();
   check(
     await until(async () => (await a.frame.locator('.cg-results').count()) === 1, 40000),
     'Tarot à 5: the robots finish the deal (honest: on what their seat may see)',
   );
-  check(await onTop(a.frame, '.tarot-results'), 'Tarot à 5: the count in front of the two rows of seats');
+  check(
+    await tarotTop,
+    'Tarot à 5: the count in front of the two rows of seats, the last trick and its flights, from the first frame',
+  );
   check(
     (await a.frame.locator('.tarot-results .seat-bot').count()) >= 1 &&
       (await a.frame.locator('.tarot-results .results-panel-outcome').count()) === 1 &&

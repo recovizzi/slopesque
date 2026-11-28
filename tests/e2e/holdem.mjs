@@ -167,6 +167,7 @@ check(
   await until(async () => (await confirmEnd.count()) === 1),
   'the end of the game asks for confirmation (ConfirmDialog, not the browser)',
 );
+const endTop = onTop(frame, '.hd-results', { watch: 4000, wait: 30000 }); // the last flights under the results
 await confirmEnd.getByRole('button', { name: 'Terminer la partie' }).click();
 await frame.locator('.drawer-right [aria-label="Fermer"]').click();
 check(
@@ -182,7 +183,11 @@ await until(
     (await frame.locator('.announce-box').count()) === 0 && (await frame.locator('.drawer-right').count()) === 0,
   6000,
 );
-check(await onTop(frame, '.hd-results'), 'the places in front of the seats, at their centre and top');
+check(
+  await endTop,
+  'the places in front of the seats and the chips in flight, all over their panel, from the first frame',
+);
+check(await onTop(frame, '.hd-results'), 'the places in front of the seats, the announcements gone');
 check(
   (await frame.locator('.hd-results .seat-bot').count()) === 3 &&
     (await frame.locator('.hd-results .results-panel-outcome', { hasText: /^Partie en \d+ mains?$/ }).count()) === 1,
