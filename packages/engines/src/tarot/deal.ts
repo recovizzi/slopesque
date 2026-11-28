@@ -5,6 +5,7 @@ import {
   ORDER,
   SUITS,
   deck,
+  handfulCards,
   handfulSizes,
   sortHand,
   type Bid,
@@ -146,11 +147,7 @@ export function handfulLevels(t: Tarot, id: string): (1 | 2 | 3)[] {
 /** A poignée shown: exactly its number of trumps (the lowest ones; the Excuse only if no other trump is left hidden). */
 export function declareHandful(t: Tarot, id: string, level: 1 | 2 | 3) {
   if (!handfulLevels(t, id).includes(level)) return false;
-  const size = handfulSizes(t.seats.length)[level - 1]!,
-    trumps = t.hands[id].filter(c => c.kind === 'trump').sort((a, b) => a.r - b.r);
-  const cards =
-    trumps.length >= size ? trumps.slice(0, size) : [...trumps, t.hands[id].find(c => c.kind === 'excuse')!];
-  t.handfuls[id] = { level, cards };
+  t.handfuls[id] = { level, cards: handfulCards(t.hands[id], t.seats.length, level) };
   return true;
 }
 

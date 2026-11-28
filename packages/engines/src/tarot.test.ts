@@ -147,6 +147,19 @@ describe('Tarot', () => {
     t.started.push('c');
     expect(T.handfulLevels(t, 'c')).toEqual([]); // after one's first card: too late
   });
+
+  it("a poignée's cards: the lowest trumps, the Excuse only when it completes it; the chelem's points", () => {
+    const deck = new Map(T.deck().map(c => [c.id, c])),
+      hand = (ids: string) => ids.split(' ').map(id => deck.get(id)!);
+    const twelve = hand('S2 H3 T2 T5 T7 T9 T11 T12 T14 T16 T18 T19 T20 T21');
+    expect(T.handfulCards(twelve, 4, 1).map(c => c.id)).toEqual('T2 T5 T7 T9 T11 T12 T14 T16 T18 T19'.split(' ')); // the lowest ten: the player doesn't choose
+    expect(T.handfulCards(twelve, 4, 2)).toEqual([]); // 12 trumps: no double
+    expect(T.handfulCards(hand('T1 T2 T3 T4 T5 T6 T7 EX S1'), 5, 1).map(c => c.id)).toEqual(
+      'T1 T2 T3 T4 T5 T6 T7 EX'.split(' '),
+    ); // at 5, 7 trumps and the Excuse: a simple poignée of 8
+    expect(T.handfulCards(hand('T1 T2 T3 T4 T5 T6 T7 T8 T9 EX'), 5, 1)).not.toContainEqual(deck.get('EX'));
+    expect(T.CHELEM).toEqual({ announced: 400, made: 200, missed: -200, lost: -200 });
+  });
 });
 
 describe('Tarot: the contracts', () => {

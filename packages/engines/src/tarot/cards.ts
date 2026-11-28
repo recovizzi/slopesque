@@ -44,6 +44,18 @@ export interface TResult {
 export const handfulSizes = (players: number) => (players === 5 ? [8, 10, 13] : [10, 13, 15]);
 export const HANDFUL_POINTS = [20, 30, 40];
 export const HANDFUL_NAMES = ['simple poignée', 'double poignée', 'triple poignée'];
+/** The poignée shown at this level from this hand: exactly its number of trumps, the lowest ones (the player doesn't
+ *  choose them); the Excuse only if no other trump is left hidden. Empty if the hand doesn't reach it. */
+export function handfulCards(hand: TCard[], players: number, level: 1 | 2 | 3): TCard[] {
+  const size = handfulSizes(players)[level - 1]!,
+    trumps = hand.filter(c => c.kind === 'trump').sort((a, b) => a.r - b.r),
+    excuse = hand.find(c => c.kind === 'excuse');
+  if (trumps.length >= size) return trumps.slice(0, size);
+  return excuse && trumps.length === size - 1 ? [...trumps, excuse] : [];
+}
+/** The chelem (FFT): announced and made, made without announcing, announced and missed; and against the taker when
+ *  the defence takes every trick. Not multiplied by the contract. */
+export const CHELEM = { announced: 400, made: 200, missed: -200, lost: -200 } as const;
 export interface Tarot {
   seats: string[]; // 4 or 5 players; the dealer is the last, the first bids and leads
   hands: Record<string, TCard[]>;
