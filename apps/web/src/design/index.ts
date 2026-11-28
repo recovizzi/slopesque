@@ -66,5 +66,12 @@ export { PlayerName, type PlayerNameProps } from './game/PlayerName';
 export { PlayerRow, type PlayerRowProps } from './game/PlayerRow';
 export { Announce, type AnnounceProps } from './game/Announce';
 export { HostNext, type HostNextProps } from './game/HostNext';
-export { ResultsPanel, ScoreRow, type ResultsPanelProps, type ScoreRowProps } from './game/ResultsPanel';
+export {
+  ResultsPanel,
+  ResultSteps,
+  ScoreRow,
+  type ResultsPanelProps,
+  type ResultStep,
+  type ScoreRowProps,
+} from './game/ResultsPanel';
 export { RulesModal, RulesSection, type RulesModalProps } from './game/RulesModal';

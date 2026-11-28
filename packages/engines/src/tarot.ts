@@ -30,4 +30,5 @@ export {
 export { deal, bidsFor, bid, handfulLevels, declareHandful, announceChelem, callable, call } from './tarot/deal.js';
 export { ecartSize, canDiscard, discard, legal, winner, play } from './tarot/play.js';
 export { botBid, botCall, botDiscard, botPlay } from './tarot/bots.js';
+export { scoreSteps, markShares } from './tarot/score.js';
 export { tarotView } from './tarot/view.js';

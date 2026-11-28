@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { Announce, Badge, HostNext, ResultsPanel, RulesModal, RulesSection, ScoreRow } from '..';
+import { Announce, Badge, HostNext, ResultsPanel, ResultSteps, RulesModal, RulesSection, ScoreRow } from '..';
 import { pointsText } from './ResultsPanel';
 
 afterEach(cleanup);
@@ -62,6 +62,63 @@ describe('results', () => {
     expect(bot).toMatch(/^<li class="score-row is-bot">/);
     expect(bot).toContain('title="Un robot : pas de points">—</span>');
     expect(html(<ScoreRow who="Nous" points={null} />)).not.toContain('title=');
+  });
+});
+
+describe('the results in three steps', () => {
+  test('the outcome under the title, toned; the breakdown after the rows; the details closed, then the footer', () => {
+    expect(
+      html(
+        <ResultsPanel
+          title="Léa gagne sa Garde"
+          outcome="Contrat rempli de 12 points"
+          tone="ok"
+          breakdown={<b>étapes</b>}
+          details={<i>calcul</i>}
+          footer={<u>suite</u>}
+        >
+          <li>x</li>
+        </ResultsPanel>,
+      ),
+    ).toBe(
+      '<div class="results-panel"><h3 class="results-panel-title">Léa gagne sa Garde</h3>' +
+        '<p class="results-panel-outcome is-ok">Contrat rempli de 12 points</p><ol class="results-panel-list"><li>x</li></ol>' +
+        '<b>étapes</b><details class="results-panel-details"><summary class="results-panel-summary">Le détail du calcul' +
+        '</summary><i>calcul</i></details><u>suite</u></div>',
+    );
+    expect(html(<ResultsPanel title="t" outcome="Chute de 2 points" tone="danger" />)).toContain(
+      '<p class="results-panel-outcome is-danger">Chute de 2 points</p>',
+    );
+    expect(html(<ResultsPanel title="t" outcome="Manche 3" details="d" detailsLabel="La feuille" />)).toContain(
+      '<p class="results-panel-outcome">Manche 3</p><details class="results-panel-details"><summary class="results-panel-summary">La feuille</summary>',
+    );
+  });
+  test('the steps: a label and a value each, a total apart', () => {
+    expect(
+      html(
+        <ResultSteps
+          steps={[
+            { label: 'À faire', value: '41 points' },
+            { label: 'Valeur', value: '+94', total: true },
+          ]}
+        />,
+      ),
+    ).toBe(
+      '<dl class="result-steps"><div class="result-step"><dt>À faire</dt><dd>41 points</dd></div>' +
+        '<div class="result-step is-total"><dt>Valeur</dt><dd>+94</dd></div></dl>',
+    );
+  });
+  test('the details: reached from the keyboard, a native disclosure (Enter or a click opens it, again closes it)', async () => {
+    render(<ResultsPanel title="t" details={<p>Prime du contrat</p>} />);
+    const summary = screen.getByText('Le détail du calcul'),
+      box = summary.closest('details')!;
+    expect(box.open).toBe(false);
+    await userEvent.tab();
+    expect(document.activeElement).toBe(summary); // a <summary>: focusable, Enter and Space act on it (the browser's)
+    await userEvent.click(summary);
+    expect(box.open).toBe(true);
+    await userEvent.click(summary);
+    expect(box.open).toBe(false);
   });
 });
 

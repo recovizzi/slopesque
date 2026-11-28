@@ -40,5 +40,5 @@ export {
 export { team, partnerOf } from './coinche/seats.js';
 export { newGame, dealHand, allTricks, options, bid } from './coinche/game.js';
 export { winner, legal, play } from './coinche/play.js';
-export { round10, passedOut } from './coinche/score.js';
+export { round10, needOf, margin, scoreParts, passedOut, type ScorePart } from './coinche/score.js';
 export { coincheView } from './coinche/view.js';

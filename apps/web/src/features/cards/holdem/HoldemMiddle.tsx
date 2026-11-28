@@ -1,15 +1,17 @@
 // The middle of the Hold'em's table: the pot in chips (after the showdown, the pots and who took them), the deck the
 // cards come from and the board (its empty places printed on the felt; at the showdown the winning cards brought
-// forward); at the game's end, the places and their points. The pot and the deck keep `data-pot` and `data-deck`:
+// forward); at the game's end, over the table, the places and their points. The pot and the deck keep `data-pot` and `data-deck`:
 // the flights go from and to them.
 import { Holdem as H } from '@slopesque/engines';
-import { cls, cssVars, HostNext, ResultsPanel, ScoreRow } from '../../../design';
+import { cls, cssVars, HostNext, ResultsPanel, ResultSteps, ScoreRow } from '../../../design';
 import type { WhoOf } from '../model';
 import { CardBack } from '../PlayingCard';
 import { SeatLabel } from '../SeatPill';
 import { TableCard } from '../TablePieces';
+import { TableResults } from '../TableResults';
 import { Chips, HoldemCard } from './Chips';
 import { boardBest, byPlace, fmt, potName, potState, sidePots } from './model';
+import { holdemOutcome, holdemSteps, holdemTitle } from './results';
 
 type G = H.Holdem;
 
@@ -90,38 +92,43 @@ export function Felt({ g, pay }: { g: G; pay: boolean }) {
   );
 }
 
-/** The game's end: the places, each one's points (the robots: none); the host starts the next game. */
+/** The game's end over the table: who won and in how many hands, the places, each one's points (a robot's icon and
+ *  none); the host starts the next game. */
 export function HoldemResults(props: { g: G; me: string; host: boolean; who: WhoOf; onDeal: () => void }) {
   const { g, me, host, who, onDeal } = props,
     name = (s: string) => (s === me ? 'Toi' : who(s).name),
     order = byPlace(g);
   return (
-    <ResultsPanel
-      className="cg-results hd-results"
-      title={`${order[0] === me ? 'Tu gagnes' : `${name(order[0]!)} gagne`} la partie`}
-      footer={
-        <HostNext
-          host={host}
-          onNext={onDeal}
-          label="Nouvelle partie"
-          waiting="L'hôte lance la partie suivante."
-          action="cards-deal"
-        />
-      }
-    >
-      {order.map(s => {
-        const p = who(s);
-        return (
-          <ScoreRow
-            key={s}
-            rank={g.places[s] ?? ''}
-            color={p.color}
-            who={<SeatLabel p={{ ...p, name: name(s) }} />}
-            bot={p.bot}
-            points={p.bot ? null : H.placePoints(g.places[s] ?? g.seats.length, g.seats.length)}
+    <TableResults label="Fin de la partie">
+      <ResultsPanel
+        className="cg-results hd-results"
+        title={holdemTitle(g, me, name)}
+        outcome={holdemOutcome(g)}
+        breakdown={<ResultSteps steps={holdemSteps(order.some(s => who(s).bot))} />}
+        footer={
+          <HostNext
+            host={host}
+            onNext={onDeal}
+            label="Nouvelle partie"
+            waiting="L'hôte lance la partie suivante."
+            action="cards-deal"
           />
-        );
-      })}
-    </ResultsPanel>
+        }
+      >
+        {order.map(s => {
+          const p = who(s);
+          return (
+            <ScoreRow
+              key={s}
+              rank={g.places[s] ?? ''}
+              color={p.color}
+              who={<SeatLabel p={{ ...p, name: name(s) }} />}
+              bot={p.bot}
+              points={p.bot ? null : H.placePoints(g.places[s] ?? g.seats.length, g.seats.length)}
+            />
+          );
+        })}
+      </ResultsPanel>
+    </TableResults>
   );
 }

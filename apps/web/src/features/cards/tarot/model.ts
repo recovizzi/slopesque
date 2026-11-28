@@ -1,6 +1,6 @@
 // The Tarot's table in words and shapes (no DOM): the trumps' default dressing and their corner box, the bids, what
-// the middle of the table says, the count's line, which of my cards can be chosen, my choice. The rules of the game
-// themselves: engines' Tarot.
+// the middle of the table says, which of my cards can be chosen, my choice (the count in words: results.ts). The
+// rules of the game themselves: engines' Tarot.
 import { Tarot as TA } from '@slopesque/engines';
 import { SUIT_EMOJI } from '../model';
 
@@ -94,30 +94,6 @@ export function pileText(t: Tarot, me: string, name: (seat: string) => string, s
   return lead.kind === 'trump'
     ? 'Atout demandé : monte si tu peux'
     : `${SUIT_EMOJI[lead.s!]} demandé : fournis, sinon coupe (et surcoupe)`;
-}
-
-/** The deal's end: who won or fell. */
-export function resultTitle(t: Tarot, name: (seat: string) => string) {
-  const r = t.result!;
-  const verb = r.won ? (r.partner ? 'gagnent' : 'gagne') : r.partner ? 'chutent' : 'chute';
-  return `Donne ${t.deal} : ${name(r.taker)}${r.partner ? ` et ${name(r.partner)}` : ''} ${verb}`;
-}
-
-/** The deal's count in one line: contract, bouts, points to make and made, then the mark and how it is computed. */
-export function resultLine(t: Tarot) {
-  const r = t.result!,
-    alone = t.seats.length === 5 && !r.partner;
-  const sign = (n: number) => (n > 0 ? '+' : '−');
-  return (
-    `${BIDS[r.bid].name} · ${r.bouts} bout${r.bouts > 1 ? 's' : ''} → ${r.need} points à faire · ${String(r.made).replace('.', ',')} faits` +
-    ` → ${r.won ? '' : '−'}(25 + ${Math.round(Math.abs(r.made - r.need))})` +
-    (r.petit ? ` ${r.petit === 'taker' ? '+' : '−'} 10 (Petit au bout)` : '') +
-    ` × ${BIDS[r.bid].mult}` +
-    (r.handfuls ? ` ${sign(r.handfuls)} ${Math.abs(r.handfuls)} (poignée)` : '') +
-    (r.chelem ? ` ${sign(r.chelem)} ${Math.abs(r.chelem)} (chelem)` : '') +
-    ` = ${r.score}` +
-    (t.seats.length === 5 ? (alone ? ' · seul contre 4 : × 4' : ' · preneur × 2, partenaire × 1') : '')
-  );
 }
 
 /** My hand now: `active` when I choose (my card to play, my écart), `ok` the cards I may choose (all of them else). */

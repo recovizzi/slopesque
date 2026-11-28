@@ -8,7 +8,6 @@ import {
   around,
   bidReady,
   closedTrick,
-  countLine,
   handState,
   lastBy,
   lastWord,
@@ -205,57 +204,6 @@ describe('the piles', () => {
 });
 
 describe('the count', () => {
-  const result = (o: Partial<CO.DealResult> & { value?: number; mult?: 1 | 2 | 4 }): CO.DealResult => ({
-    attack: 0,
-    contract: { by: 'a', value: o.value ?? 100, suit: 'H', mult: o.mult ?? 1 },
-    points: [110, 52],
-    belote: null,
-    made: true,
-    score: [0, 0],
-    capot: null,
-    ...o,
-  });
-
-  test('made, with and without belote', () => {
-    expect(countLine(result({}))).toBe('110 ≥ 100 : 110 + 100');
-    expect(countLine(result({ points: [85, 77], value: 80 }))).toBe('85 ≥ 82 : 90 + 80'); // 82 is the least to make
-    expect(countLine(result({ points: [100, 62], belote: 0 }))).toBe('100 + belote 20 ≥ 100 : 100 + 100 + belote 20');
-  });
-
-  test('fallen: the defense scores, coinched multiplier, belote of the defense', () => {
-    expect(countLine(result({ points: [70, 92], made: false }))).toBe('70 < 100 : la défense marque 160 + 100');
-    expect(countLine(result({ points: [70, 92], made: false, mult: 2 }))).toBe(
-      '70 < 100 : la défense marque 160 + 100 × 2',
-    );
-    expect(countLine(result({ points: [70, 92], made: false, mult: 4, belote: 1 }))).toBe(
-      '70 < 100 : la défense marque 160 + 100 × 4 + belote 20',
-    );
-    expect(countLine(result({ attack: 1, points: [92, 70], made: false, belote: 0 }))).toBe(
-      '70 < 100 : la défense marque 160 + 100 + belote 20',
-    );
-  });
-
-  test('capot contract and all the tricks taken', () => {
-    expect(countLine(result({ value: CO.CAPOT, points: [250, 0], capot: 0 }))).toBe(
-      'capot réussi : 500 · capot : 250 points de plis',
-    );
-    expect(countLine(result({ value: CO.CAPOT, made: false }))).toBe('capot manqué : 500 pour la défense');
-    expect(countLine(result({ points: [0, 250], made: false, capot: 1 }))).toBe(
-      '0 < 100 : la défense marque 160 + 100 · capot : 250 points de plis',
-    );
-  });
-
-  test('a whole deal played by the engine: the line follows its result', () => {
-    const fresh = CO.newGame(['a', 'b', 'c', 'd']);
-    CO.bid(fresh, 'a', { kind: 'bid', value: 80, suit: 'S' });
-    for (const s of ['b', 'c', 'd']) CO.bid(fresh, s, { kind: 'pass' });
-    while (fresh.phase === 'play') expect(CO.play(fresh, fresh.turn!, CO.legal(fresh, fresh.turn!)[0]!)).toBe(true);
-    const r = fresh.result!;
-    expect(r.made).toBe(r.points[0] + (r.belote === 0 ? 20 : 0) >= 82);
-    expect(countLine(r).startsWith(`${r.points[0]}`)).toBe(true);
-    expect(countLine(r)).toContain(r.made ? '≥ 82' : '< 82');
-  });
-
   test('madeWords and winWords', () => {
     expect([madeWords('Nous', true), madeWords('Nous', false)]).toEqual(['Nous remplissons', 'Nous chutons']);
     expect([madeWords('Eux', true), madeWords('Léa et Zoé', false)]).toEqual(['Eux remplissent', 'Léa et Zoé chutent']);

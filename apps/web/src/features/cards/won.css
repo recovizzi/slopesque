@@ -4,7 +4,7 @@
   position: absolute;
   right: 10px;
   bottom: 10px;
-  z-index: var(--z-raised);
+  z-index: var(--cg-z-seats);
   width: 34px;
   height: 48px;
   border-radius: var(--radius-xs);
@@ -47,10 +47,10 @@
 }
 .cg-seats {
   position: relative;
-  z-index: var(--z-raised);
-} /* above the tricks shown: the chips stay hoverable */
+  z-index: var(--cg-z-seats);
+} /* over the plays (under the tricks seen again: the pointer goes through them to the pills) */
 /* tricks seen again over the darkened table while hovering (.tricks-view, .tv-head: the Tarot's won tricks, the
-   Coinche's last trick); its fade (tv-in) also brings in the Coinche's count */
+   Coinche's last trick), in front of the seats; its fade (tv-in) also brings in the results (hand.css) */
 .tricks-view {
   position: absolute;
   inset: 0;

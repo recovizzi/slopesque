@@ -46,10 +46,51 @@
   text-align: center;
   min-height: 16px;
 }
-/* the results over the pile (a ResultsPanel: its look is the library's) */
-.cg-results {
+/* the results (TableResults: .cg-overlay, then a ResultsPanel .cg-results, its look the library's) over the felt and
+   my side (watching: the felt only), under the table's header: the table is then a grid of its three parts (as in
+   its column) and the overlay covers the felt's and my side's rows; the panel centred, scrolled inside when too tall; a short fade, none with
+   prefers-reduced-motion */
+.cards-game:has(> .cg-overlay) {
+  position: relative;
+  display: grid;
+  grid-template: 'head' auto 'felt' minmax(0, 1fr) 'me' auto / minmax(0, 1fr); /* 'head': the StageHead's own area */
+}
+.cg-overlay {
   position: absolute;
-  z-index: var(--cg-z-over);
+  inset: 0;
+  grid-area: felt-start / 1 / me-end / 2;
+  z-index: var(--cg-z-results);
+  display: flex;
+  padding: var(--space-4);
+  border-radius: var(--radius-2xl);
+  background: var(--cg-overlay);
+  animation: tv-in var(--duration-slow) ease;
+}
+/* watching: the felt only, my side's « Prendre une place » usable under the results */
+.cards-game:has(> .cg-me .cg-watch) > .cg-overlay {
+  grid-area: felt;
+}
+.cg-results {
+  --results-pad: var(--space-7) var(--space-8);
+  --results-radius: var(--radius-xl);
+  --results-shadow: 0 14px 44px var(--shade-50);
+  --results-row-gap: var(--space-4);
+  margin: auto;
+  width: min(100%, 440px);
+  max-height: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@container stage (max-width: 480px) {
+  .cg-results {
+    --results-pad: var(--space-6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cg-overlay {
+    animation: none;
+  }
 }
 .cg-me {
   display: flex;

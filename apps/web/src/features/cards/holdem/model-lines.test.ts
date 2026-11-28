@@ -110,7 +110,7 @@ describe('the lines of the table', () => {
     g.revealed = true;
     expect(pileText(g, 'c', name, false)).toBe('Tapis : plus personne ne peut miser, les cartes sortent');
     g.over = true;
-    expect(pileText(g, 'c', name, false)).toBe('Points : 10 × (places − sa place)');
+    expect(pileText(g, 'c', name, false)).toBe('Points : 10 par joueur devancé');
   });
 
   test('pileText at the end of a hand: folded, or a showdown with its hand', () => {

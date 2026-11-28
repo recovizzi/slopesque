@@ -2,7 +2,8 @@
 // hand only, the bidding bar (a value, a suit), the contract announced, a card played, the trick sent to its winner,
 // the deal's count, the rules with the cards drawn; then the capot and a coinche (coinche/bids.mjs).
 process.env.ROBOT_DELAY_MS ??= '300';
-const { admin, check, failures, player, shot, startServer, stopServer, until } = await import('./lib.mjs');
+const { admin, check, failures, onTop, player, shot, shown, startServer, stopServer, until } =
+  await import('./lib.mjs');
 const { coincheBids } = await import('./coinche/bids.mjs');
 
 await startServer();
@@ -127,7 +128,11 @@ for (let k = 0; k < 60 && !lastSeen; k++) {
   if ((await taken()) >= 2 && (await frame.locator('[data-won]').count())) {
     await frame.locator('[data-won]').first().hover();
     lastSeen = await until(async () => (await frame.locator('.co-last .pcard').count()) === 4, 2000);
-    if (lastSeen) await shot(page, '41b-coinche-last-trick');
+    if (lastSeen) {
+      check(await onTop(frame, '.co-last'), 'the last trick seen again in front of the seats');
+      await shown(frame, '.co-last');
+      await shot(page, '41b-coinche-last-trick');
+    }
     await frame
       .locator('.cg-hand')
       .hover()
@@ -148,7 +153,7 @@ check(
 await shot(page, '41c-coinche-score');
 
 // I play to the end of the deal: its count in the foreground, « Continuer » for the next one
-for (let k = 0; k < 120 && !(await frame.locator('.co-overlay').count()); k++) {
+for (let k = 0; k < 120 && !(await frame.locator('.cg-overlay').count()); k++) {
   const c = frame.locator('.cards-game.coinche.my-turn .cg-hand .in-hand:not(.is-off)');
   if (await c.count()) {
     await c
@@ -163,21 +168,37 @@ for (let k = 0; k < 120 && !(await frame.locator('.co-overlay').count()); k++) {
   await page.waitForTimeout(400);
 }
 check(
-  (await frame.locator('.co-overlay .co-results').count()) === 1,
+  (await frame.locator('.cg-overlay .co-results').count()) === 1,
   "the deal's count in the foreground: contract made or fallen, each team's points, the score sheet",
 );
 check(
-  (await frame.locator('.co-overlay [data-action="co-next"]').count()) === 1 &&
+  (await frame.locator('.cg-overlay [data-action="co-next"]').count()) === 1 &&
     (await until(async () => /^\d+$/.test((await frame.locator('[data-countdown]').textContent()) ?? ''), 2500)),
   'its « Continuer » and the time left',
 );
+check(await onTop(frame, '.co-results'), 'the count in front of the seats, at its centre and top');
+check(
+  (await frame.locator('.co-results .seat-bot').count()) === 3 &&
+    (await frame.locator('.co-results .results-panel-outcome').count()) === 1,
+  "each team's players, the robots' icons; the outcome (by how much)",
+);
+await shown(frame, '.cg-overlay');
 await shot(page, '42-coinche-count');
+const summary = frame.locator('.co-results .results-panel-summary');
+await summary.focus();
+await summary.press('Enter');
+check(
+  await until(async () => await frame.locator('.co-results .results-panel-details').evaluate(e => e.open)),
+  'the computation opened from the keyboard (Enter on « Le détail du calcul »)',
+);
+await shot(page, '42b-coinche-count-details');
+await summary.press('Enter');
 const dealBefore = await frame.locator('.cg-head .cg-info').textContent();
 await frame.locator('[data-action="co-next"]').click();
 check(
   await until(
     async () =>
-      (await frame.locator('.co-overlay').count()) === 0 &&
+      (await frame.locator('.cg-overlay').count()) === 0 &&
       (await frame.locator('.cg-head .cg-info').textContent()) !== dealBefore,
     10000,
   ),

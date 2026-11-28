@@ -215,7 +215,7 @@ export function takes(ws: string[], amount: number, me: string, name: (s: string
 
 /** The line under the middle (shown at the game's end, or when the cards run out): the hand's end, the street. */
 export function pileText(g: G, me: string, name: (s: string) => string, pay: boolean) {
-  if (g.over) return 'Points : 10 × (places − sa place)';
+  if (g.over) return `Points : ${perPlace()}`;
   const r = g.result;
   if (g.street === 'showdown' && r) {
     if (pay) return r.uncontested ? 'Les autres se sont couchés' : 'Abattage : les mains sont retournées';
@@ -259,6 +259,8 @@ export function handWho(award: H.Award, me: string, name: (s: string) => string)
   return award.winners[0] === me ? 'Tu remportes' : `${name(award.winners[0]!)} remporte`;
 }
 
+/** The room's points of a place, in words: « 10 par joueur devancé » (the engine's step between two places). */
+export const perPlace = () => `${H.placePoints(1, 2)} par joueur devancé`;
 /** The seats by final place, the winner first. */
 export const byPlace = (g: G) => [...g.seats].sort((a, b) => (g.places[a] ?? 99) - (g.places[b] ?? 99));
 

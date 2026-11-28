@@ -72,13 +72,13 @@ export function TdcTable({ t, me, host, who, paid, late, seats, act }: TdcTableP
         </Seats>
         <div className="cg-pile" data-pile="">
           <TdcPlays t={t} />
-          {over && <TdcResults t={t} host={host} paid={paid} onDeal={() => act.send('cards:deal')} />}
         </div>
         <p className="cg-pile-text">{pileText(t, me, id => who(id).name)}</p>
       </div>
       <div className="cg-me">
         {me ? <TdcMe t={t} me={me} act={act} /> : <TdcWatch seats={seats} over={over} act={act} />}
       </div>
+      {over && <TdcResults t={t} me={me} host={host} paid={paid} onDeal={() => act.send('cards:deal')} />}
     </div>
   );
 }

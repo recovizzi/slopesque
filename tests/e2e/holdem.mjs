@@ -5,7 +5,8 @@
 // The robots at the real pace (the default 900 ms): the server's pauses then last as long as the table's animations
 // (× ROBOT_DELAY_MS / 900); faster, the table falls behind and goes on to the next hand without showing who took the pot.
 process.env.ROBOT_DELAY_MS ??= '900';
-const { admin, check, failures, player, shot, startServer, stopServer, until } = await import('./lib.mjs');
+const { admin, check, failures, onTop, player, shot, shown, startServer, stopServer, until } =
+  await import('./lib.mjs');
 
 await startServer();
 const key = admin('rooms:create', '--name', 'Poker (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
@@ -181,6 +182,13 @@ await until(
     (await frame.locator('.announce-box').count()) === 0 && (await frame.locator('.drawer-right').count()) === 0,
   6000,
 );
+check(await onTop(frame, '.hd-results'), 'the places in front of the seats, at their centre and top');
+check(
+  (await frame.locator('.hd-results .seat-bot').count()) === 3 &&
+    (await frame.locator('.hd-results .results-panel-outcome', { hasText: /^Partie en \d+ mains?$/ }).count()) === 1,
+  "the robots' icons after their names; the outcome: the hands played",
+);
+await shown(frame, '.cg-overlay');
 await shot(page, '35-holdem-end');
 
 await A.close();

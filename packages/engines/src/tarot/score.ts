@@ -1,5 +1,6 @@
-// Tarot scoring: the taker's side, the Petit au bout, the count of the deal (marks, poignées, chelem).
-import { BIDS, CHELEM, HANDFUL_POINTS, NEED, isBout, points, type Tarot, type TPlay } from './cards.js';
+// Tarot scoring: the taker's side, the Petit au bout, the count of the deal (marks, poignées, chelem), and the count
+// step by step (what the results show: the same steps make the mark).
+import { BIDS, CHELEM, HANDFUL_POINTS, NEED, isBout, points, type Tarot, type TPlay, type TResult } from './cards.js';
 
 /** The taker's side (himself, his partner) or the defence: true for the taker's. */
 export const sideOf = (t: Tarot) => (x: string) => x === t.taker || (!!t.partner && x === t.partner);
@@ -19,11 +20,41 @@ function petitAuBout(t: Tarot): 'taker' | 'defense' | null {
   return null;
 }
 
+/** The deal's value step by step, signed for the taker (negative when he fell): the contract's base (25) and the gap
+ *  to the points to make (rounded), the Petit au bout (±10), all of them × the contract's multiplier (`deal`); then the
+ *  poignées and the chelem, not multiplied. `score` is their sum: the result's `score`. */
+export function scoreSteps(r: Pick<TResult, 'bid' | 'won' | 'made' | 'need' | 'petit' | 'handfuls' | 'chelem'>) {
+  const sign = r.won ? 1 : -1,
+    gap = Math.round(Math.abs(r.made - r.need)),
+    mult = BIDS[r.bid].mult,
+    base = sign * 25,
+    ecart = sign * gap,
+    petit = r.petit === 'taker' ? 10 : r.petit === 'defense' ? -10 : 0,
+    deal = (base + ecart + petit) * mult;
+  return {
+    gap,
+    base,
+    ecart,
+    petit,
+    mult,
+    deal,
+    handfuls: r.handfuls,
+    chelem: r.chelem,
+    score: deal + r.handfuls + r.chelem,
+  };
+}
+
+/** How many times each one gets the deal's score (the marks add up to 0): each defender −1; the partner +1; the taker
+ *  the rest (at 4: 3; at 5 with a partner: 2; at 5 alone: 4). */
+export function markShares(players: number, partner: boolean) {
+  const defenders = players - 1 - (partner ? 1 : 0);
+  return { taker: defenders - (partner ? 1 : 0), partner: partner ? 1 : 0, defender: -1, defenders };
+}
+
 export function count(t: Tarot) {
   const taker = t.taker!,
     bidT = t.bid!,
-    partner = t.partner && t.partner !== taker ? t.partner : null,
-    mult = BIDS[bidT].mult;
+    partner = t.partner && t.partner !== taker ? t.partner : null;
   const mine = [...t.won[taker], ...(partner ? t.won[partner] : []), ...(BIDS[bidT].dog === 'defence' ? [] : t.ecart)];
   const bouts = mine.filter(isBout).length,
     need = NEED[bouts],
@@ -40,14 +71,10 @@ export function count(t: Tarot) {
       ? CHELEM.announced
       : CHELEM.made
     : (t.chelem ? CHELEM.missed : 0) + (none ? CHELEM.lost : 0);
-  const score =
-    (sign * (25 + Math.round(Math.abs(made - need))) + (petit === 'taker' ? 10 : petit === 'defense' ? -10 : 0)) *
-      mult +
-    handfuls +
-    chelem;
-  const defenders = t.seats.length - 1 - (partner ? 1 : 0); // the marks add up to 0
+  const { score } = scoreSteps({ bid: bidT, won, made, need, petit, handfuls, chelem }),
+    shares = markShares(t.seats.length, !!partner);
   const marks = Object.fromEntries(
-    t.seats.map(id => [id, id === taker ? (defenders - (partner ? 1 : 0)) * score : id === partner ? score : -score]),
+    t.seats.map(id => [id, (id === taker ? shares.taker : id === partner ? shares.partner : shares.defender) * score]),
   );
   t.result = { taker, partner, bid: bidT, bouts, need, made, won, score, marks, petit, handfuls, chelem };
   t.phase = 'done';
