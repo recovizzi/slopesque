@@ -1,11 +1,11 @@
 // My side of the Hold'em's table: my two cards (the crown on the biggest bank), my bank, the button and the blinds,
 // what I won or my hand named, my chips in piles by colour (clicked on my turn: they go to my bet); the betting bar
-// (fold, check or call, all-in — the buttons say the amounts — the sizes of a raise, my clicked chips bet or cleared);
-// leave the table. Watching: take a seat (mine back, a robot's).
+// (fold, check or call, all-in — the buttons say the amounts — the sizes of a raise, my clicked chips bet or cleared).
+// Watching: take a seat (mine back, a robot's). Leaving the table: in its header (HOLDEM_LEAVE, its tooltip).
 import { Holdem as H } from '@slopesque/engines';
 import { Button, cls, cssVars, Pressable } from '../../../design';
 import type { JoinSeats, Seated, TableActions } from '../model';
-import { LeaveTableButton, WatchBar } from '../TablePieces';
+import { WatchBar } from '../TablePieces';
 import { ChipPile, Crown } from './Chips';
 import { HoleCards, Position, Won } from './HoldemSeats';
 import {
@@ -26,6 +26,9 @@ import {
 } from './model';
 
 type G = H.Holdem;
+
+/** What leaving the Hold'em's table does (the header's button, after « Quitter la table — »). */
+export const HOLDEM_LEAVE = 'un robot joue à ta place avec tes jetons ; ta place à la fin reste la tienne';
 
 interface HoldemMeProps {
   g: G;
@@ -86,10 +89,6 @@ export function HoldemMe({ g, me, p, crown, pay, fresh, pending, setPending, act
         </div>
       </div>
       {!g.over && <BetBar g={g} me={me} pending={pending} setPending={setPending} act={act} />}
-      <LeaveTableButton
-        title="Un robot joue ta place à ta place, avec tes jetons ; ta place à la fin reste la tienne"
-        onLeave={() => act.send('table:leave')}
-      />
     </>
   );
 }

@@ -10,7 +10,7 @@ import { cls } from '../../../design';
 import { useKeyed } from '../Hand';
 import type { JoinSeats, Late, TableActions, WhoOf } from '../model';
 import { TableHead } from '../TableHead';
-import { HoldemMe, HoldemWatch } from './HoldemMe';
+import { HOLDEM_LEAVE, HoldemMe, HoldemWatch } from './HoldemMe';
 import { Felt, HoldemResults, Pot } from './HoldemMiddle';
 import { Act, BetSpot, HoldemSeats } from './HoldemSeats';
 import { blinds, lastAct, leaders, pileText } from './model';
@@ -49,6 +49,8 @@ export function HoldemTable({ g, me, host, who, late, seats, fresh, pay, act }: 
         info={<Info g={g} me={me} name={name} />}
         start={g.startedAt}
         onRules={act.rules}
+        onLeave={myself ? () => act.send('table:leave') : undefined}
+        leaveTip={HOLDEM_LEAVE}
       />
       <div className={cls('cg-table hd-table', g.seats.length - (myself ? 1 : 0) >= 4 && 'is-many')}>
         <HoldemSeats g={g} me={me} who={who} crown={crown} late={late} pay={pay} fresh={fresh} onKick={act.kick} />

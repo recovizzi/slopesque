@@ -1,13 +1,13 @@
 // My side of the Tarot's table: my hand in a fan (in the bids, to look at; for the écart, what can go — no King, no
-// bout — chosen; in play, the legal cards, the others greyed; the chien just taken glows), leave the table, my trumps,
-// then what I can do now: bid, call a King (at 5), make the écart, announce a chelem or show a poignée, play.
-// Watching: take a robot's seat.
+// bout — chosen; in play, the legal cards, the others greyed; the chien just taken glows), my trumps, then what I can
+// do now: bid, call a King (at 5), make the écart, announce a chelem or show a poignée, play. Watching: take a robot's
+// seat. Leaving the table: in its header.
 import { Tarot as TA } from '@slopesque/engines';
 import { Button, Pressable } from '../../../design';
 import { Hand, useSelection } from '../Hand';
 import type { TableActions } from '../model';
 import { TableBadge } from '../SeatPill';
-import { LeaveTableButton, WatchBar } from '../TablePieces';
+import { WatchBar } from '../TablePieces';
 import { BID_ORDER, bidName, handState, pick, trumpCount } from './model';
 import { TarotCard } from './TarotCard';
 
@@ -38,7 +38,6 @@ export function TarotMe({ t, me, act }: { t: Tarot; me: string; act: TableAction
         }))}
         onPick={onPick}
       />
-      <LeaveTableButton onLeave={() => act.send('table:leave')} />
       <TarotActions t={t} me={me} chosen={chosen} act={act} />
     </>
   );

@@ -74,12 +74,14 @@ describe('a seat', () => {
 
 describe('sitting, watching, a card on the table', () => {
   const none = () => {};
-  test('« Quitter la table »: small at the start of my actions while playing; full size before the deal', () => {
-    expect(html(<LeaveTableButton onLeave={none} />)).toBe(
-      '<button class="btn ghost sm cg-leave" type="button" data-action="table-leave" ' +
-        'title="Un robot joue ta main à ta place">Quitter la table</button>',
+  test('« Quitter la table »: an icon button while playing, its tooltip saying what happens; full size before the deal', () => {
+    const icon = html(<LeaveTableButton onLeave={none} />);
+    expect(icon).toMatch(
+      /^<button class="icon-btn sm cg-leave" type="button" title="Quitter la table — un robot joue ta main à ta place" aria-label="Quitter la table" data-action="table-leave"><svg/,
     );
-    expect(html(<LeaveTableButton onLeave={none} title="Avec tes jetons" />)).toContain('title="Avec tes jetons"');
+    expect(html(<LeaveTableButton onLeave={none} tip="avec tes jetons" />)).toContain(
+      'title="Quitter la table — avec tes jetons"',
+    );
     expect(html(<LeaveTableButton onLeave={none} when="before" />)).toBe(
       '<button class="btn ghost" type="button" data-action="table-leave">Quitter la table</button>',
     );
@@ -115,9 +117,16 @@ describe('the table: its header, its pills, a name in the results', () => {
     expect(head).toContain('<span class="stage-head-sub"><span class="cg-info"><b>à toi</b></span></span>');
     expect(head).toContain('<span role="timer" class="elapsed" title="Temps de jeu">');
     expect(head).toContain('data-action="cards-rules"');
+    expect(head).not.toContain('table-leave');
+    const seated = html(<TableHead title="Tarot à 4" info="x" start={0} onRules={() => {}} onLeave={() => {}} />);
+    expect(seated.indexOf('data-action="table-leave"')).toBeGreaterThan(seated.indexOf('data-action="cards-rules"'));
+    expect(html(<TableHead title="Hold'em" info="x" onLeave={() => {}} leaveTip="avec tes jetons" />)).toContain(
+      'title="Quitter la table — avec tes jetons"',
+    );
     const before = html(<TableHead title="Tarot à 4" info="Avant la donne" />);
     expect(before).not.toContain('timer');
     expect(before).not.toContain('cards-rules');
+    expect(before).not.toContain('table-leave');
   });
   test("a pill: a custom Badge in the table's colours", () => {
     expect(html(<TableBadge kind="president">Preneur</TableBadge>)).toBe(

@@ -47,6 +47,7 @@ export function CoincheTable({ g, me, host, who, late, showLast, wonView, count,
         info={<Info g={g} me={me} name={name} />}
         start={g.startedAt}
         onRules={act.rules}
+        onLeave={me ? () => act.send('table:leave') : undefined}
       />
       <div className="cg-table">
         <CoincheSeats g={g} me={me} who={who} late={late} wonView={wonView} onKick={act.kick} />
