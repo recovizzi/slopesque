@@ -12,7 +12,7 @@ développement (`pnpm services:up`). Tout se lance depuis la racine ou depuis ce
 | `pnpm --filter @slopesque/e2e visual …` | la preuve visuelle d'un changement (plus bas) |
 
 Chaque suite range ses étapes dans le dossier de son nom : `run/` (celles de `run.mjs`, une par jalon, et
-`helpers.mjs`), `polls/` (celles de `polls.mjs`), `cards/` (`hand.mjs` : la carte de ma main à cliquer ;
+`helpers.mjs`), `polls/` (celles de `polls.mjs`), `run/away.mjs` (l'icône d'absence : durée arrondie, pseudo de 20 lettres à 360 px), `cards/` (`hand.mjs` : la carte de ma main à cliquer ;
 `tarot-take.mjs` : le Tarot où je prends — sceau DEAL, chien, pile de l'écart, chelem confirmé, Roi appelé à 5 et
 « seul », poignée quand une main en a une), `coinche/` (`bids.mjs` : le capot et la coinche). Aucune donne n'est
 forcée : une table neuve (un autre jeu choisi entre deux annule la manche) me place à la première place, qui parle et

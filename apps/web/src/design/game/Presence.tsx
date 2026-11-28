@@ -1,6 +1,6 @@
-// A player's absence (`.presence`), after the name: the window or the extension closed. A moon with the minutes in its
-// tooltip; from 5 min on, the moon and its z (`.gone`, in --presence-gone), and the host's tooltip adds that /hote then
-// gives the role without a vote. Nothing while the player is here. Drawn again every 30 s while away. It comes with
+// A player's absence (`.presence`), after the name: the window or the extension closed. A moon with the rounded
+// duration (« 40 min », « 5 h », « 3 j », « 2 sem. »: lib/away.ts) in its tooltip; from 5 min on, the moon and its z
+// (`.gone`, in --presence-gone), and the host's tooltip adds that /hote then gives the role without a vote. Nothing while the player is here. Drawn again every 30 s while away. It comes with
 // the space before it (it follows a name).
 //   state     the member's presence (MemberView.presence): 'here' shows nothing
 //   since     when the absence started (MemberView.awaySince, ms); null shows nothing
@@ -9,6 +9,7 @@
 // Class: .presence (read by the e2e), .away / .gone. Sheet: presence.css. Moved from the chat (PresenceIcon).
 import type { Presence as PresenceState } from '@slopesque/shared';
 import type { ComponentProps } from 'react';
+import { formatAway } from '../../lib/away';
 import { useNow } from '../clock';
 import { cls } from '../cls';
 import { Icon } from '../primitives/Icon';
@@ -23,22 +24,21 @@ export interface PresenceProps extends Omit<ComponentProps<'span'>, 'children'>,
   host?: boolean;
 }
 
-/** The minutes since `since` (at least 1), and whether it is long (5 min or more). */
+/** The rounded duration since `since` (lib/away.ts), and whether it is long (5 min or more). */
 export function awayFor(since: number, now: number) {
-  const mins = Math.max(1, Math.floor((now - since) / 60_000));
-  return { mins, gone: mins >= 5 };
+  return { text: formatAway(now - since), gone: now - since >= 5 * 60_000 };
 }
 
 export function Presence({ state, since, host, className, ...rest }: PresenceProps) {
   const now = useNow(30_000, state !== 'here');
   if (state === 'here' || since === null) return null;
-  const { mins, gone } = awayFor(since, now);
+  const { text, gone } = awayFor(since, now);
   return (
     <>
       {' '}
       <span
         className={cls('presence', gone ? 'gone' : 'away', className)}
-        title={`Absence : ${mins} min${gone && host ? " · /hote donne le rôle d'hôte sans vote" : ''}`}
+        title={`Absence : ${text}${gone && host ? " · /hote donne le rôle d'hôte sans vote" : ''}`}
         {...rest}
       >
         <Icon name={gone ? 'gone' : 'away'} />

@@ -1,0 +1,13 @@
+## 1. Règle
+
+- [x] 1.1 `formatAway` (`lib/away.ts`) et ses tests, bornes comprises
+- [x] 1.2 `Presence` s'en sert pour l'infobulle
+
+## 2. Pseudo long
+
+- [x] 2.1 `PlayerName` : le nom seul est coupé, les marques restent visibles
+- [x] 2.2 Test e2e : pseudo de 20 « W », icône et infobulle visibles à 360 px et à la largeur habituelle
+
+## 3. Vérification
+
+- [x] 3.1 `pnpm check` et la suite e2e `run`
