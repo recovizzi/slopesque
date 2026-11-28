@@ -6,7 +6,8 @@ de gauche à la scène (ou l'inverse, au changement d'activité ou d'onglet du t
 rouvert, sur la même page ou une autre. Il MUST être gardé sur l'appareil seulement (stockage local du navigateur, jamais
 envoyé au serveur), **un par salon** (et par serveur et par compte) : le brouillon d'un salon n'apparaît jamais dans un
 autre. Seul le texte est gardé (ni le message auquel on répond, ni l'image en attente, ni les suggestions ouvertes).
-Envoyer le message (ou la commande) MUST vider le brouillon ; un champ vidé ne garde rien. Un brouillon MUST expirer
+Envoyer le message (ou la commande) MUST vider le brouillon ; un champ vidé ne garde rien. Ce qui est écrit dans
+le champ pendant que le serveur répond à un envoi MUST être gardé (la réponse ne vide que le texte parti). Un brouillon MUST expirer
 **24 heures** après sa dernière modification : passé ce délai, il n'est plus proposé et il est effacé de l'appareil. Un
 stockage refusé ou plein (navigation privée) MUST laisser le champ fonctionner normalement, sans brouillon gardé.
 
@@ -21,6 +22,10 @@ stockage refusé ou plein (navigation privée) MUST laisser le champ fonctionner
 #### Scenario: Message envoyé
 - **WHEN** le joueur envoie le message, puis ferme et rouvre le panneau
 - **THEN** le champ du chat est vide
+
+#### Scenario: Message suivant écrit pendant l'envoi
+- **WHEN** le joueur envoie « salut » puis écrit « ça va ? » avant que le serveur ait répondu pour « salut »
+- **THEN** la réponse du serveur ne vide pas le champ : « ça va ? » y reste et peut partir à son tour
 
 #### Scenario: Un autre salon
 - **WHEN** le joueur a un brouillon dans un salon et entre dans un autre salon
