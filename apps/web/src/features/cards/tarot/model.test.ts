@@ -63,9 +63,7 @@ test('the bids', () => {
 
 describe('the line under the middle', () => {
   test('bids, call, chien', () => {
-    expect(pileText(deal(), 'a', name, false)).toBe(
-      'Enchères : chacun parle une fois, plus haut que le précédent, ou passe',
-    );
+    expect(pileText(deal(), 'a', name, false)).toBe('Chacun parle une fois : plus haut, ou passe');
     expect(pileText(deal({ bids: { b: 'prise' } }), 'a', name, false)).toBe('Enchère la plus haute : Prise');
     expect(pileText(deal({ phase: 'call', taker: 'b' }), 'a', name, false)).toBe('Biscotte appelle un Roi…');
     expect(pileText(deal({ phase: 'dog', taker: 'a' }), 'a', name, false)).toBe(

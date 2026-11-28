@@ -79,9 +79,7 @@ export const closedTrick = (t: Tarot, showLast: boolean) =>
 export function pileText(t: Tarot, me: string, name: (seat: string) => string, showLast: boolean) {
   if (t.phase === 'bid') {
     const best = bestBid(t);
-    return best
-      ? `Enchère la plus haute : ${bidName(best)}`
-      : 'Enchères : chacun parle une fois, plus haut que le précédent, ou passe';
+    return best ? `Enchère la plus haute : ${bidName(best)}` : 'Chacun parle une fois : plus haut, ou passe';
   }
   if (t.phase === 'call')
     return t.taker === me
