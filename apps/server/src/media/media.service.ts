@@ -15,7 +15,7 @@ import { StorageService } from '../storage/storage.service.js';
 import { CacheService } from '../cache/cache.service.js';
 import { UserError } from '../errors.js';
 
-export type Usage = 'emoji' | 'sticker' | 'photo' | 'chat' | 'poll' | 'trump' | 'preview';
+type Usage = 'emoji' | 'sticker' | 'photo' | 'chat' | 'poll' | 'trump' | 'preview';
 /** By usage (media-storage, Formats d'image): the longest side in pixels (the photo: a square cut in the middle), the
  *  starting quality, and the weight aimed at — small things light, a chat image large with a lighter compression. Any
  *  file is accepted: the server converts it until it fits (quality first, then the size), and keeps only that. */

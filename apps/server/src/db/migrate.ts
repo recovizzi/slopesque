@@ -6,7 +6,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
 
-export const MIGRATIONS = join(dirname(fileURLToPath(import.meta.url)), '../../drizzle');
+const MIGRATIONS = join(dirname(fileURLToPath(import.meta.url)), '../../drizzle');
 const LOCK = 7_272_741;
 
 /** On a client of its own with one connection: the advisory lock belongs to that connection. */

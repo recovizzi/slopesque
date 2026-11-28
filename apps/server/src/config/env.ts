@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { parseEnv, type Env } from '@slopesque/shared';
 
 /** The repository's root (where pnpm-workspace.yaml is), from the current folder up. */
-export function repoRoot(from = process.cwd()): string | null {
+function repoRoot(from = process.cwd()): string | null {
   for (let d = from; ; d = dirname(d)) {
     if (existsSync(join(d, 'pnpm-workspace.yaml'))) return d;
     if (dirname(d) === d) return null;
