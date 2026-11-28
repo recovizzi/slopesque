@@ -74,6 +74,7 @@ export function TarotTable({ t, me, host, who, showLast, wonView, showTricks, ac
         info={info}
         start={t.startedAt}
         onRules={act.rules}
+        onLeave={me ? () => act.send('table:leave') : undefined}
       />
       <div className="cg-table">
         <TarotSeats t={t} me={me} who={who} wonView={wonView} showTricks={showTricks} />

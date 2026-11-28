@@ -122,6 +122,11 @@ button.hd-rack-pile:disabled {
 .hd-table.is-many .hd-seat {
   padding-left: var(--space-3);
 }
+/* no avatar (many seats, or a narrow panel): a narrower pill still reads its name — four a row at the narrowest
+   panel, so the felt keeps its room on my turn */
+.hd-table.is-many .cg-seats {
+  --seat-min: 72px;
+}
 .hd-table.is-many .hd-card.mini {
   width: 16px;
   height: 23px;
@@ -147,6 +152,9 @@ button.hd-rack-pile:disabled {
   }
   .hd-seat .avatar {
     display: none;
+  }
+  .hd-table .cg-seats {
+    --seat-min: 72px;
   }
   .hd-rack {
     --chip: 18px;

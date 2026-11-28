@@ -1,8 +1,8 @@
 // The players around the table: a seat's pill (the avatar, the name cut with « … », a line under it, what goes on the
 // right; a robot's icon on the top-right corner, a mark on the top-left one), the button to propose a kick that
-// floats under it, the row of pills (all on one row up to 4, else two rows), the table's badges (a role, a bid, a bonus,
-// the tricks won). Their look: cards.css, seats.css. A seat no player is behind (`hue` null) has the robots' grey avatar
-// (its colour, `ROBOT_COLOR`), its initial kept.
+// floats under it, the row of pills (all on one row up to 4, else two rows; more rows when the panel is too narrow for
+// them, seats.css), the table's badges (a role, a bid, a bonus, the tricks won). Their look: cards.css, seats.css. A
+// seat no player is behind (`hue` null) has the robots' grey avatar (its colour, `ROBOT_COLOR`), its initial kept.
 import { Children, type HTMLAttributes, type ReactNode } from 'react';
 import { Avatar, Badge, cls, cssVars, Icon, Pressable, type BadgeProps } from '../../design';
 import { seatCols, type Late, type Seated } from './model';
@@ -62,6 +62,7 @@ export function SeatPill({ p, as: Tag = 'li', className, sub, side, mark, extra,
         color={p.hue === null ? p.color : undefined}
         photo={p.bot ? null : p.photo}
         size="xs"
+        className="seat-avatar"
       />
       <span className="seat-main">
         <span className="seat-name" title={p.name}>

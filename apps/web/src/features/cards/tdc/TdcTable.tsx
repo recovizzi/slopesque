@@ -44,7 +44,13 @@ export function TdcTable({ t, me, host, who, paid, late, seats, act }: TdcTableP
   );
   return (
     <div className={cls('cards-game', myTurn && 'my-turn')}>
-      <TableHead title={CARD_GAME_NAMES.tdc} info={info} start={t.startedAt} onRules={act.rules} />
+      <TableHead
+        title={CARD_GAME_NAMES.tdc}
+        info={info}
+        start={t.startedAt}
+        onRules={act.rules}
+        onLeave={me ? () => act.send('table:leave') : undefined}
+      />
       <div className="cg-table">
         <Seats n={others.length}>
           {others.map(id => (

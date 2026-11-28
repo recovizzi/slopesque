@@ -1,11 +1,12 @@
 // My side of the Coinche's table: the trump of the deal (readable under the table), my hand in a fan (in the bidding
-// to look at; in play the legal cards, the others greyed, the trumps marked), leave the table, then what I can do: the
-// bidding bar (CoincheBid.tsx: a value, a trump, pass, coinche, surcoinche) or play the card I chose. Watching: take a robot's seat.
+// to look at; in play the legal cards, the others greyed, the trumps marked), then what I can do: the bidding bar
+// (CoincheBid.tsx: a value, a trump, pass, coinche, surcoinche) or play the card I chose. Watching: take a robot's
+// seat. Leaving the table: in its header.
 import { Coinche as CO } from '@slopesque/engines';
 import { Button } from '../../../design';
 import { Hand, useSelection } from '../Hand';
 import type { TableActions } from '../model';
-import { LeaveTableButton, WatchBar } from '../TablePieces';
+import { WatchBar } from '../TablePieces';
 import { BidBar } from './CoincheBid';
 import { CoincheCard, Sign, TeamBadge } from './CoincheCard';
 import { handState, multWord, myTeam, pick, playHint, trumpOf } from './model';
@@ -55,7 +56,6 @@ export function CoincheMe({ g, me, name, act }: { g: G; me: string; name: Name; 
         }))}
         onPick={onPick}
       />
-      <LeaveTableButton onLeave={() => act.send('table:leave')} />
       {g.phase === 'bid' ? (
         <BidBar g={g} me={me} name={name} act={act} />
       ) : (

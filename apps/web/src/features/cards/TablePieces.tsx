@@ -1,40 +1,47 @@
 // Three pieces of the card table that every game wrote again (openspec ui-library: they stay in features/cards/, the
 // common table, until another feature needs them):
-// - LeaveTableButton: « Quitter la table » (`data-action="table-leave"`). `when` — `playing` (the default: small, at
-//   the start of my actions' row, `.cg-leave`; its tooltip says a robot plays my hand, `title` to say it otherwise:
-//   the Hold'em's chips) or `before` (before the first deal, my seat freed: a full-size button, no tooltip);
+// - LeaveTableButton: « Quitter la table » (`data-action="table-leave"`). `when` — `playing` (the default: an icon
+//   button of the table's header, right after the rules' ⓘ, `.cg-leave`; its tooltip says what happens — a robot
+//   plays my hand —, `tip` to say it otherwise: the Hold'em's chips) or `before` (before the first deal, in my seat's
+//   bar instead of « Prendre une place »: a full-size button, no tooltip);
 // - WatchBar: watching (`.cg-watch`): why (`text`, a `Note`), then « Prendre une place » (`label`; `icon`: the users'
 //   icon before it; `full`: the table is full, the button says so in red, `.cg-join.is-error`, and `aria-invalid`) —
 //   or other controls in its place (`children`: my seat's « Quitter la table » before the deal);
 // - TableCard: a card played on the table (`.pcard.on-table`, `data-card`: the flights find it by its id), its face
 //   as `children`, `className` for the game's own marks (`hd-card is-best`).
 import type { ReactNode } from 'react';
-import { Button, cls, Note } from '../../design';
+import { Button, cls, IconButton, Note } from '../../design';
 
 export interface LeaveTableButtonProps {
   onLeave: () => void;
   when?: 'playing' | 'before';
-  title?: string;
+  /** While playing: what leaving does, in the tooltip after « Quitter la table — ». */
+  tip?: string;
 }
 
-export function LeaveTableButton({ onLeave, when = 'playing', title }: LeaveTableButtonProps) {
+const LEAVE = 'Quitter la table';
+
+export function LeaveTableButton({
+  onLeave,
+  when = 'playing',
+  tip = 'un robot joue ta main à ta place',
+}: LeaveTableButtonProps) {
   if (when === 'before')
     return (
-      <Button variant="ghost" data-action="table-leave" title={title} onClick={onLeave}>
-        Quitter la table
+      <Button variant="ghost" data-action="table-leave" onClick={onLeave}>
+        {LEAVE}
       </Button>
     );
   return (
-    <Button
-      variant="ghost"
+    <IconButton
+      icon="leave"
+      label={LEAVE}
+      title={`${LEAVE} — ${tip}`}
       size="sm"
       className="cg-leave"
       data-action="table-leave"
-      title={title ?? 'Un robot joue ta main à ta place'}
       onClick={onLeave}
-    >
-      Quitter la table
-    </Button>
+    />
   );
 }
 

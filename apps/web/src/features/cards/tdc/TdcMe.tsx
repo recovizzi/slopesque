@@ -1,11 +1,11 @@
-// My side of the Trou du cul's table: my hand in a fan (cards of one value chosen together), leave the table (a robot
-// plays my hand), my role, the hint, pass or play — or, watching, the way to a seat: mine back, a robot's, or none.
+// My side of the Trou du cul's table: my hand in a fan (cards of one value chosen together), my role, the hint, pass or
+// play — or, watching, the way to a seat: mine back, a robot's, or none. Leaving the table: in its header.
 import { Tdc as T } from '@slopesque/engines';
 import { Button } from '../../../design';
 import { Hand, useSelection } from '../Hand';
 import type { JoinSeats, TableActions } from '../model';
 import { TableBadge } from '../SeatPill';
-import { LeaveTableButton, WatchBar } from '../TablePieces';
+import { WatchBar } from '../TablePieces';
 import { hint, joinText, pick } from './model';
 import { TdcCard } from './TdcCard';
 
@@ -22,7 +22,6 @@ export function TdcMe({ t, me, act }: { t: T.Tdc; me: string; act: TableActions 
         onPick={id => choose(pick(mine, chosen, id))}
       />
       <div className="cg-actions">
-        <LeaveTableButton onLeave={() => act.send('table:leave')} />
         {role && <TableBadge kind={role}>{T.ROLES[role].name}</TableBadge>}
         <span className="cg-hint">{hint(t, me, sel)}</span>
         <Button

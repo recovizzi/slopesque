@@ -1,10 +1,23 @@
 /* The card table's seat pills: name, bot badge, crown, kick, roles, turn state. */
+/* the row of pills (.cg-seats, cards.css): `--cols` pills a row (SeatPill's Seats), the same width for all, 210 px at
+   most; never narrower than --seat-min (the avatar, a readable name, the count on the right): the pills then wrap to
+   the next line, centred, instead of squashing the avatar and cutting the name to a letter or two */
+.cg-seats {
+  --seat-min: 124px;
+}
+.cg-seats > * {
+  flex: 0 1 calc((100% - (var(--cols, 4) - 1) * var(--seats-gap)) / var(--cols, 4));
+  min-width: var(--seat-min);
+  max-width: 210px;
+}
 /* the pills around the table: the same size for all, the name cut with « … », a line under it; corners: robot, crown */
 .cg-seat {
   position: relative;
-  min-width: 0;
   height: 40px;
   box-sizing: border-box;
+}
+.cg-seat .seat-avatar {
+  flex: none;
 }
 .cg-seat .seat-main {
   flex: 1;
