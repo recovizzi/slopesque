@@ -21,6 +21,7 @@ export { Checkbox, type CheckboxProps } from './primitives/Checkbox';
 export { Chip, type ChipProps } from './primitives/Chip';
 export { Counter, type CounterProps, type CounterTone } from './primitives/Counter';
 export { Crown, type CrownProps } from './primitives/Crown';
+export { Divider, type DividerProps } from './primitives/Divider';
 export { Dot, type DotProps } from './primitives/Dot';
 export { Choice, type ChoiceProps } from './composites/Choice';
 export { cls, cssVars } from './cls';
@@ -51,6 +52,7 @@ export { Select, type SelectOption, type SelectProps } from './primitives/Select
 export { Tabs, type TabItem, type TabsProps } from './composites/Tabs';
 export { TextInput, type TextInputProps } from './primitives/TextInput';
 export { Timer, type TimerProps } from './composites/Timer';
+export { Timestamp, type TimestampProps } from './primitives/Timestamp';
 export { Who } from './composites/Who';
 export { ConfirmDialog, type ConfirmDialogProps } from './composites/ConfirmDialog';
 export { Menu, MenuItem, type MenuProps } from './composites/Menu';

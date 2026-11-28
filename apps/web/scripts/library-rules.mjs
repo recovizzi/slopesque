@@ -18,7 +18,7 @@ export const LIBRARY_CLASSES = [
   'stage-head stage-head-title stage-head-sub stage-head-text stage-head-timer stage-head-tools stage-actions',
   'player-name player-name-bot player-row player-row-rank presence results-panel results-panel-title',
   'results-panel-list score-row score-row-rank score-row-who score-row-detail score-row-extra score-row-points',
-  'announce-box rules-head',
+  'announce-box rules-head timestamp divider divider-label', // + a message's time, a separator (add-message-times)
 ].join(' ');
 // the classes of a piece's content, set by its user as its comment says (`<p className="modal-text">` in a Modal):
 // never restyled outside design/ either
