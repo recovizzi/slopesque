@@ -1,9 +1,10 @@
-// ?kit: ResultsPanel, ScoreRow and HostNext — the results of a round as each activity shows them, in the card games'
-// look: the roles and a robot (Trou du cul), a note, negative marks and an unsigned 0 (Tarot), the places (Hold'em),
-// teams and a column (Coinche), a line under the name and a badge (Demi-disque), shares (Roulette); the host's button,
-// the others' line. Static data.
+// ?kit: ResultsPanel, ScoreRow, ResultSteps and HostNext — the results of a round as each activity shows them, in the
+// card games' look: the outcome and the roles, a robot (Trou du cul); the outcome toned, negative marks and an unsigned
+// 0, the breakdown in steps and the computation opened (Tarot); the places (Hold'em); teams, their players, a fall
+// and a note, the computation closed (Coinche); a line under the name and a badge (Demi-disque), shares (Roulette);
+// the host's button, the others' line. Static data.
 import { hueColor } from '@slopesque/engines';
-import { Badge, Crown, HostNext, Icon, ResultsPanel, ScoreRow } from '../../../design';
+import { Badge, Crown, HostNext, Icon, ResultsPanel, ResultSteps, ScoreRow } from '../../../design';
 import { KitItem } from '../parts';
 
 export const title = 'ResultsPanel, ScoreRow, HostNext';
@@ -15,6 +16,18 @@ const LEA = hueColor(222),
   MAX = hueColor(280),
   ROBOT = 'var(--muted)';
 const none = () => undefined;
+const STEPS = [
+  { label: 'Contrat', value: 'Garde (× 2)' },
+  { label: 'À faire', value: '41 points (2 bouts)' },
+  { label: 'Faits', value: '53 points' },
+];
+const COUNT = [
+  { label: 'Prime du contrat', value: '+25' },
+  { label: 'Écart au contrat', value: '+12' },
+  { label: 'Petit au bout (preneur)', value: '+10' },
+  { label: 'Garde', value: '× 2' },
+  { label: 'Valeur, pour le preneur', value: '+94', total: true },
+];
 const Bot = ({ name }: { name: string }) => (
   <>
     {`${name} `}
@@ -25,8 +38,13 @@ const Bot = ({ name }: { name: string }) => (
 export default function Results() {
   return (
     <div className="kit-row kit-results">
-      <KitItem label="rôles, robot · hôte">
-        <ResultsPanel title="Manche 3" footer={<HostNext host onNext={none} />}>
+      <KitItem label="issue, rôles, robot · hôte">
+        <ResultsPanel
+          title="Tu es Président"
+          outcome="Manche 3 terminée"
+          breakdown={<ResultSteps steps={[{ label: 'Robots', value: 'ne marquent pas' }]} />}
+          footer={<HostNext host onNext={none} />}
+        >
           <ScoreRow color={LEA} who="Toi" badge={<Badge tone="ok">Président</Badge>} points={3} />
           <ScoreRow color={TOM} who="Tom" badge={<Badge tone="soft">Vice-président</Badge>} points={2} />
           <ScoreRow
@@ -39,16 +57,26 @@ export default function Results() {
           <ScoreRow color={ZOE} who="Zoé" badge={<Badge tone="danger">Trou du cul</Badge>} points={0} />
         </ResultsPanel>
       </KitItem>
-      <KitItem label="note, points négatifs, 0 sans signe · les autres">
+      <KitItem label="issue (ok), étapes, calcul ouvert, 0 sans signe · les autres">
         <ResultsPanel
-          title="Léa gagne sa garde"
-          note="Garde faite de 12 points, petit au bout"
+          title="Léa gagne sa Garde"
+          outcome="Contrat rempli de 12 points"
+          tone="ok"
+          breakdown={<ResultSteps steps={STEPS} />}
+          details={<ResultSteps steps={COUNT} />}
+          detailsOpen
           footer={<HostNext host={false} waiting="L'hôte lance la donne suivante." />}
         >
-          <ScoreRow color={LEA} who="Léa" badge={<Badge>Preneur</Badge>} points={100} zero="0" />
-          <ScoreRow color={TOM} who="Tom" badge={<Badge tone="neutral">Défense</Badge>} points={-50} zero="0" />
-          <ScoreRow color={ZOE} who="Zoé" badge={<Badge tone="neutral">Défense</Badge>} points={-50} zero="0" />
-          <ScoreRow color={MAX} who="Max" badge={<Badge tone="neutral">Défense</Badge>} points={0} zero="0" />
+          <ScoreRow color={LEA} who="Léa" badge={<Badge>Preneur</Badge>} points={282} zero="0" />
+          <ScoreRow color={TOM} who="Tom" badge={<Badge tone="neutral">Défense</Badge>} points={-94} zero="0" />
+          <ScoreRow color={ZOE} who="Zoé" badge={<Badge tone="neutral">Défense</Badge>} points={-94} zero="0" />
+          <ScoreRow
+            color={ROBOT}
+            who={<Bot name="Max" />}
+            badge={<Badge tone="neutral">Défense</Badge>}
+            points={-94}
+            zero="0"
+          />
         </ResultsPanel>
       </KitItem>
       <KitItem label="places">
@@ -58,10 +86,36 @@ export default function Results() {
           <ScoreRow rank={3} color={TOM} who="Tom" points={2} />
         </ResultsPanel>
       </KitItem>
-      <KitItem label="équipes, colonne">
-        <ResultsPanel title="Nous chutons 110 ♥" note="Défense : 92 points, belote comprise">
-          <ScoreRow who="Nous" badge={<Badge tone="neutral">Preneurs</Badge>} extra="70 pts" points={0} />
-          <ScoreRow who="Eux" badge={<Badge tone="neutral">Défense</Badge>} extra="92 pts" points={270} />
+      <KitItem label="issue (danger), équipes et joueurs, note, colonne, calcul fermé">
+        <ResultsPanel
+          title="Nous chutons 110 ♥"
+          outcome="Chute de 18 points"
+          tone="danger"
+          note="Score de la partie : Nous 340, Eux 610"
+          breakdown={
+            <ResultSteps
+              steps={[
+                { label: 'À faire', value: '110 points' },
+                { label: 'Faits par Nous', value: '92 points' },
+              ]}
+            />
+          }
+          details={<ResultSteps steps={[{ label: 'Total Eux', value: '+270', total: true }]} />}
+        >
+          <ScoreRow
+            who="Nous"
+            detail="Toi et Zoé"
+            badge={<Badge tone="neutral">Preneurs</Badge>}
+            extra="92 pts"
+            points={0}
+          />
+          <ScoreRow
+            who="Eux"
+            detail={<Bot name="Biscotte et Tom" />}
+            badge={<Badge tone="neutral">Défense</Badge>}
+            extra="70 pts"
+            points={270}
+          />
         </ResultsPanel>
       </KitItem>
       <KitItem label="ligne sous le nom, badge">
