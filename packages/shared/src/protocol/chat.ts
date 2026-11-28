@@ -80,7 +80,7 @@ export interface GifPage {
   error: 'no-key' | 'refused' | 'down' | null;
 }
 
-export const MAX_TEXT = 500;
+const MAX_TEXT = 500;
 export const chatIntents = {
   'chat:history': z.object({ before: z.number().int().positive() }),
   'chat:send': z.object({
