@@ -170,7 +170,7 @@
   align-items: baseline;
   gap: var(--space-2);
 }
-/* dealt in (my turn), one after the other; played (chosen), a pop toward the table */
+/* dealt in (my turn), one after the other, down from my hand; played (chosen), a pop toward the table */
 .choice-hand.is-arriving .choice-card {
   animation: choice-in var(--duration-slow) ease-out both;
   animation-delay: calc(var(--i) * 50ms);
@@ -178,7 +178,7 @@
 @keyframes choice-in {
   from {
     opacity: 0;
-    transform: translateY(26px) scale(0.85);
+    transform: translateY(-22px) scale(0.85); /* from my hand above: nothing goes past the stage's bottom */
   }
 }
 .choice-hand .choice-card.is-playing {

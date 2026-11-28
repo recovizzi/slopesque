@@ -20,6 +20,7 @@
 /* up into the free bottom of my hand's box (under its fan): the table keeps its height for the felt */
 .tarot-hand + .tarot-bid {
   margin-top: calc(var(--space-6) * -1);
+  padding-bottom: var(--space-5); /* the outer cards lower, the waiting or cancelled ones lower still: no scroll */
 }
 .tarot-bid-side {
   display: flex;
