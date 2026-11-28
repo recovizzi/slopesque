@@ -1,5 +1,10 @@
 /* Texas Hold'em seats: places, win banner, bet spot, stacks, positions, actions. The badges (positions, a move, a win)
    are Badge's: their colours and geometry through its custom properties. */
+/* The seats' own geometry: the « + » between the winning cards, drawn large; the winner's ring */
+:root {
+  --hd-win-plus-size: 20px;
+  --hd-ring-winner: 0 0 0 3px var(--hd-winner-glow);
+}
 .cg-seats.cg-seats {
   align-items: flex-start;
 }
@@ -7,14 +12,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: var(--space-1);
 }
 .hd-place > .cg-seat {
   width: 100%;
 }
 /* the hand's end (Announce): bigger, longer, its gold ring */
 .hd-win {
-  --announce-size: 18px;
+  --announce-size: var(--text-xl);
   --announce-gap: var(--space-3);
   --announce-pad: var(--space-7) var(--space-11);
   --announce-bg: var(--hd-win-bg);
@@ -32,7 +37,7 @@
 .hd-win-hole,
 .hd-win-board {
   display: flex;
-  gap: 3px;
+  gap: var(--space-1);
 }
 .hd-win-card {
   width: 40px;
@@ -54,7 +59,7 @@
   filter: brightness(0.55);
 }
 .hd-win-plus {
-  font-size: 20px;
+  font-size: var(--hd-win-plus-size);
   opacity: 0.8;
 }
 .hd-win-none {
@@ -88,7 +93,7 @@
 .hd-stack {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: var(--space-1);
   font-size: var(--text-xs);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -109,8 +114,8 @@
   place-items: center;
   min-width: 18px;
   height: 18px;
-  --badge-pad: 0 3px;
-  --badge-text: 9.5px;
+  --badge-pad: 0 var(--space-1);
+  --badge-text: var(--text-2xs);
   --badge-weight: 800;
   --badge-bg: var(--cg-green);
   --badge-fg: var(--on-color);
@@ -137,7 +142,7 @@
   --badge-weight: 600;
 }
 .hd-won {
-  --badge-pad: 0 7px;
+  --badge-pad: 0 var(--space-3);
   --badge-weight: 800;
   --badge-bg: var(--cg-green);
   --badge-fg: var(--on-color);
@@ -145,7 +150,7 @@
 .hd-hand {
   flex-basis: 100%;
   text-align: center;
-  font-size: 10.5px;
+  font-size: var(--text-2xs);
   font-weight: 700;
   color: var(--cg-green);
 }
@@ -165,5 +170,5 @@
 }
 .cg-seat.is-winner {
   border-color: var(--cg-green);
-  box-shadow: 0 0 0 3px var(--hd-winner-glow);
+  box-shadow: var(--hd-ring-winner);
 }

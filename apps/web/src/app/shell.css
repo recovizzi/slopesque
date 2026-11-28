@@ -43,7 +43,7 @@
   display: none;
 }
 .drawer-left .tabs .tab {
-  padding: var(--space-3) 9px;
+  padding: var(--space-3) var(--space-4);
 }
 /* a room that can't be entered: its page instead of the game (no drawer, no chat: the room isn't there) */
 .room-page {

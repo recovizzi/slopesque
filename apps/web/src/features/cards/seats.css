@@ -35,11 +35,11 @@
 .cg-seat .seat-sub {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: var(--space-1);
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
-  font-size: 10.5px;
+  font-size: var(--text-2xs);
 }
 .cg-seat .seat-sub:empty {
   display: none;
@@ -48,11 +48,11 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: var(--space-1);
 }
 .seat-bot.corner {
   position: absolute;
-  z-index: 2;
+  z-index: var(--cg-z-mark);
   top: -8px;
   right: -6px;
   width: 20px;
@@ -61,9 +61,7 @@
   display: grid;
   place-items: center;
   background: var(--paper);
-  box-shadow:
-    0 0 0 1.5px var(--cg-bot),
-    0 1px 3px var(--shade-30);
+  box-shadow: var(--cg-bot-mark);
 }
 .seat-bot.corner svg {
   width: 13px;
@@ -71,7 +69,7 @@
 }
 .seat-crown {
   position: absolute;
-  z-index: 2;
+  z-index: var(--cg-z-mark);
   top: -13px;
   left: -6px;
   font-size: var(--text-xl);
@@ -81,7 +79,7 @@
 }
 .cg-seat .seat-kick {
   position: absolute;
-  z-index: 3;
+  z-index: var(--cg-z-over);
   left: 50%;
   bottom: -11px;
   transform: translateX(-50%);
@@ -102,7 +100,7 @@
 }
 .cg-seat.is-turn {
   border-color: var(--cg-gold);
-  box-shadow: 0 0 0 3px var(--cg-gold-glow);
+  box-shadow: var(--cg-ring-turn);
 }
 .cg-seat.has-passed,
 .cg-seat.is-out {
@@ -112,7 +110,7 @@
    the app's badges, in the table's colours (the Tarot's own: tarot.css) */
 .cg-badge {
   --badge-pad: 0 var(--space-3);
-  --badge-text: 10.5px;
+  --badge-text: var(--text-2xs);
   --badge-weight: 800;
   --badge-bg: var(--cg-neutral);
   --badge-fg: var(--cg-neutral-ink);

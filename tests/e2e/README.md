@@ -45,6 +45,9 @@ Options : `--out <dossier>` (par défaut `.cache/visual/<commande>/`, non versio
 diffèrent avec leur nombre de pixels, et une image de chaque différence (les pixels changés en rouge sur l'écran
 estompé) dans `<out>/diff/` (`css`) ou `<out>/shots/diff/` et `<out>/dom/diff/` (`runs`). Code de sortie 1 si un écran
 diffère.
+Sous `<out>`, chaque passe de `runs` a son dossier (`render/<passe>`, `noise-<passe>`) nommé par sa place sur la ligne de
+commande, son nom et une empreinte de son chemin (`1-final-3fa2c1`) : deux passes du même nom ne s'écrasent plus
+(`visual/names.mjs`, testé par `pnpm --filter @slopesque/e2e test`).
 
 ### La procédure d'une tâche (vagues 1 à 3)
 

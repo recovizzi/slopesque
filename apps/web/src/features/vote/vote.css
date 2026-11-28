@@ -54,7 +54,7 @@
 }
 .vote-count {
   margin: 0;
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   color: var(--muted);
 }
 /* Oui / Non: a Button sm in green or red (--btn-bg), framed when chosen, dimmed when not */

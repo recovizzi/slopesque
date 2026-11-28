@@ -1,8 +1,7 @@
 /* The shell's stage (<main class="stage">, app/Stage.tsx): the size container named `stage` that the activities lay
    out in (design/game/stage.css: StageLayout, StageHead). Then the helpers the activities still use: the actions'
    column (the Sondage, the Roulette), the word (the Demi-disque, the Roulette), the hints (the Demi-disque), the chips
-   (the Sondage; the ?kit's Chip); and the Demi-disque's word field (its 16 px, no text token, stays counted here:
-   scripts/source-ratchet.mjs). */
+   (the Sondage; the ?kit's Chip); and the Demi-disque's word field. */
 .stage {
   position: relative;
   flex: 1;
@@ -20,7 +19,7 @@
 .word-input {
   flex: 1;
   min-width: 0;
-  font-size: 16px !important;
+  font-size: var(--text-lg) !important;
 }
 .word {
   font-size: var(--text-2xl);

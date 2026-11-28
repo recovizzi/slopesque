@@ -14,6 +14,15 @@
   --fx-drip-top: #c1121f;
   --fx-drip-bottom: #a4161a;
 }
+/* The effects' own geometry: a player's face lifted in the middle, or ringed on its seat; a screamed picture's shadow;
+   a screamed emoji and a still one, drawn far over the text's sizes. */
+:root {
+  --fx-avatar-lift: 0 10px 30px var(--shade-35);
+  --fx-avatar-ring: 0 0 0 2px var(--paper), 0 2px 8px var(--shade-35);
+  --fx-scream-shadow: 0 20px 60px var(--shade-55);
+  --fx-scream-size: min(40vmin, 200px);
+  --fx-still-size: 72px;
+}
 .fx-layer {
   position: fixed;
   z-index: var(--z-fx);
@@ -70,13 +79,11 @@
 }
 .fx-spot.in-middle .fx-avatar {
   box-shadow:
-    0 10px 30px var(--shade-35),
+    var(--fx-avatar-lift),
     0 0 0 calc(var(--s) * 0.045) var(--paper);
 }
 .fx-spot.on-seat .fx-avatar {
-  box-shadow:
-    0 0 0 2px var(--paper),
-    0 2px 8px var(--shade-35);
+  box-shadow: var(--fx-avatar-ring);
 }
 .fx-avatar img {
   width: 100%;
@@ -184,10 +191,10 @@
   max-height: 100%;
   object-fit: contain;
   border-radius: var(--radius-lg);
-  box-shadow: 0 20px 60px var(--shade-55);
+  box-shadow: var(--fx-scream-shadow);
 }
 .fx-scream.emoji {
-  font-size: min(40vmin, 200px);
+  font-size: var(--fx-scream-size);
   line-height: 1;
   filter: drop-shadow(0 12px 30px var(--shade-50));
 }
@@ -196,6 +203,6 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 72px;
+  font-size: var(--fx-still-size);
   opacity: 0;
 }

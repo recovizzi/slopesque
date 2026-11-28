@@ -1,5 +1,9 @@
 /* Card faces and backs, tricks, the announcements' layer (each one an Announce: design/game/announce.css) and the
    card flip. */
+:root {
+  /* a card's centre suit, in the card's SVG units (viewBox 60 × 84) */
+  --card-centre-size: 24px;
+}
 /* a card (PlayingCard): a light face in both themes, like a real card; red or black values, emoji suits */
 .cbg {
   fill: var(--cg-paper);
@@ -21,7 +25,7 @@
   font-size: var(--text-sm);
 }
 .cc {
-  font-size: 24px;
+  font-size: var(--card-centre-size);
   dominant-baseline: middle;
 }
 .cbk {

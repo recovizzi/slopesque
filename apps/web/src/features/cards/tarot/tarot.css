@@ -11,6 +11,15 @@
   --tarot-chelem-bg: #ffd0d6;
   --tarot-chelem-ink: #7a0019;
 }
+/* The Tarot's own geometry: a trump's number and picture in the card's SVG units (viewBox 60 × 84); the tricks seen
+   again, clear of the table's head and of my hand, each card over half of the one before (narrow: smaller cards). */
+:root {
+  --tarot-number-size: 10.5px;
+  --tarot-picture-size: 30px;
+  --tarot-tricks-pad: 54px var(--space-7) 62px;
+  --tarot-trick-overlap: -16px;
+  --tarot-trick-overlap-narrow: -13px;
+}
 /* the Tarot (TarotCard): a trump — white card and inner border, golden edge, its picture, the number on a white
    corner box flowing into the border; the cards that can't be played greyed; the chien's cards just taken glow */
 .tbg {
@@ -31,7 +40,7 @@
 }
 .tv {
   font:
-    800 10.5px system-ui,
+    800 var(--tarot-number-size) system-ui,
     sans-serif;
   fill: var(--ink);
   dominant-baseline: middle;
@@ -40,7 +49,7 @@
   fill: var(--tarot-excuse);
 }
 .temoji {
-  font-size: 30px;
+  font-size: var(--tarot-picture-size);
   dominant-baseline: middle;
 }
 .tarot-results {
@@ -57,7 +66,7 @@
   row-gap: var(--space-2);
 }
 .btn.sm-bid {
-  padding: var(--space-3) 9px;
+  padding: var(--space-3) var(--space-4);
   font-size: var(--text-sm);
 }
 /* a chelem or a poignée to announce, among the actions: at the top of the row */
@@ -134,7 +143,7 @@
   display: inline-flex;
   align-items: center;
   gap: 1px;
-  padding: 0 5px;
+  padding: 0 var(--space-2);
   border-radius: var(--radius-xs);
   background: var(--cg-paper);
   border: 1px solid var(--tarot-mini-edge);
@@ -154,7 +163,7 @@
 /* the called card's announcement (an Announce): longer, its main line smaller */
 .tarot-call {
   --announce-time: 2.8s;
-  --announce-size: 18px;
+  --announce-size: var(--text-xl);
 }
 .tarot-call .mini-card {
   font-size: var(--text-lg);
@@ -164,11 +173,11 @@
 .tricks-view {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: var(--cg-z-view);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: 54px var(--space-7) 62px;
+  padding: var(--tarot-tricks-pad);
   overflow: hidden;
   border-radius: var(--radius-2xl);
   background: var(--tarot-view-bg);
@@ -208,7 +217,7 @@
   transform: rotate(calc((var(--k) - var(--m)) * 9deg));
 }
 .tv-card + .tv-card {
-  margin-left: -16px;
+  margin-left: var(--tarot-trick-overlap);
 }
 .tv-card .card-svg {
   width: 100%;
@@ -225,7 +234,7 @@
     height: 34px;
   }
   .tv-card + .tv-card {
-    margin-left: -13px;
+    margin-left: var(--tarot-trick-overlap-narrow);
   }
 }
 .trump-view .card-svg {
