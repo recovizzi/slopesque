@@ -18,7 +18,8 @@ export interface TabItem<T extends string> {
   label: ReactNode;
   icon?: IconName;
   title?: string;
-  /** A counter on the tab's corner (nothing at 0), read with `countLabel` (« 2 demandes »). */
+  /** A counter on the tab's corner (nothing at 0), read after the tab's name with `countLabel` (« Chat, 2 nouveaux
+   *  messages »: the name is the label, or the title when the label is not text). */
   count?: number;
   countLabel?: string;
   countTone?: CounterTone;
@@ -31,6 +32,13 @@ export interface TabsProps<T extends string> {
   className?: string;
   children?: ReactNode;
 }
+
+/** A counted tab's name, its counter read after it (« Chat, 2 nouveaux messages »): an icon tab not chosen hides its
+ *  label, so its content alone would say only the count. Undefined: no counter, the content names the tab. */
+const countedName = <T extends string>(t: TabItem<T>) => {
+  const name = typeof t.label === 'string' ? t.label : t.title;
+  return (t.count ?? 0) > 0 && name ? `${name}, ${t.countLabel ?? String(t.count)}` : undefined;
+};
 
 export function Tabs<T extends string>({ tabs, value, onChange, variant = 'line', className, children }: TabsProps<T>) {
   const none = tabs.map(() => false),
@@ -51,6 +59,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, variant = 'line'
             aria-selected={t.id === value}
             className={cls('tab', t.id === value && 'on', (t.count ?? 0) > 0 && 'has-count')}
             title={t.title}
+            aria-label={countedName(t)}
             tabIndex={i === stop ? 0 : -1}
             onClick={() => onChange(t.id)}
           >

@@ -1,5 +1,5 @@
-// The panel's header: the players' drawer (its button counts the chat's new messages while it is closed: openspec
-// add-unread-badge), the logo, the connection's state (reconnecting, not encrypted), the room's key, my avatar (Profil
+// The panel's header: the players' drawer (its button counts the chat's new messages while it is closed — open on
+// another tab, its Chat tab does: openspec add-unread-badge), the logo, the connection's state (reconnecting, not encrypted), the room's key, my avatar (Profil
 // and settings), the close button of the embedded panel.
 import { useStore } from './store';
 import { APP_NAME } from './version';
@@ -25,7 +25,8 @@ interface HeaderProps {
   /** The first launch: no room, no settings yet. */
   first: boolean;
   embed: boolean;
-  /** The chat's messages arrived while its drawer was closed (useUnreadChat): a red Counter on its button. */
+  /** The chat's messages arrived while its drawer was closed (useUnreadChat, unreadPlaces): a red Counter on its
+   *  button; 0 while the drawer is open (its Chat tab counts them). */
   unread: number;
   onPlayers: () => void;
   onProfile: () => void;

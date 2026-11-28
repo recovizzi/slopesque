@@ -1,5 +1,6 @@
 // The left drawer: in the Chat activity, its players and the Palmarès; in a game, the chat beside the stage, the
-// ranking (a game with points) or the players, and the Palmarès kept for every game.
+// ranking (a game with points) or the players, and the Palmarès kept for every game. In a game, the Chat tab counts
+// the chat's new messages while another tab is chosen (openspec add-unread-badge).
 import type { MemberView } from '@slopesque/shared';
 import { request } from './net';
 import { useStore } from './store';
@@ -7,6 +8,7 @@ import { Drawer, IconButton, Tabs, type TabItem } from '../design';
 import { Chat, People } from '../features/chat/Chat';
 import { Ranking } from '../features/disk/Ranking';
 import { Palmares } from '../features/palmares/Palmares';
+import { unreadLabel } from '../lib/unread';
 
 export type LeftTab = 'chat' | 'ranking' | 'palmares';
 const CHAT_TAB: TabItem<LeftTab> = { id: 'chat', label: 'Chat', icon: 'chat', title: 'Chat' };
@@ -25,9 +27,12 @@ interface LeftDrawerProps {
   onClose: () => void;
   /** A room that can't be entered: no chat. */
   blocked: boolean;
+  /** The chat's messages not seen while another tab is chosen (useUnreadChat, unreadPlaces): a red Counter on the
+   *  Chat tab. */
+  unread: number;
 }
 
-export function LeftDrawer({ tab, onTab, onClose, blocked }: LeftDrawerProps) {
+export function LeftDrawer({ tab, onTab, onClose, blocked, unread }: LeftDrawerProps) {
   const room = useStore(s => s.room),
     account = useStore(s => s.account);
   const act = room?.activity.activity ?? 'chat',
@@ -58,7 +63,11 @@ export function LeftDrawer({ tab, onTab, onClose, blocked }: LeftDrawerProps) {
         variant="icons"
         value={tab}
         onChange={onTab}
-        tabs={[CHAT_TAB, scored ? RANKING_TAB : PLAYERS_TAB, PALMARES_TAB]}
+        tabs={[
+          { ...CHAT_TAB, count: unread, countLabel: unreadLabel(unread) },
+          scored ? RANKING_TAB : PLAYERS_TAB,
+          PALMARES_TAB,
+        ]}
       >
         {close}
       </Tabs>

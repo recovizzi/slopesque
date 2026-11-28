@@ -88,8 +88,9 @@ export function useVoteOpensChat(room: RoomState | null, activity: string, openC
   }, [open, activity]);
 }
 
-/** The players' messages I haven't seen (openspec add-unread-badge), as the drawer's button shows them under the
- *  device's setting: 0 while the chat is `seen` (the drawer open, or the Chat activity: the chat is the page). The
+/** The players' messages I haven't seen (openspec add-unread-badge), as the drawer's button or its Chat tab shows them
+ *  under the device's setting: 0 while the chat is `seen` (lib/unread.ts, chatSeen: the drawer open on its Chat tab,
+ *  or the Chat activity: the chat is the page). The
  *  last message seen is kept while it is, per room (another room's messages never count). */
 export function useUnreadChat(seen: boolean) {
   const room = useStore(s => s.room),

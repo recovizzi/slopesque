@@ -1,0 +1,107 @@
+// @vitest-environment happy-dom
+// The chat's unread count on the left drawer's Chat tab (openspec add-unread-badge, « Chat vu »): the drawer open on
+// another tab counts on its Chat tab, not on the header's button; choosing Chat clears it; closed, the button counts;
+// the Chat activity counts nowhere; the device's setting rules both places. Wired as App.tsx does.
+import { act, cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { afterEach, expect, test } from 'vitest';
+import type { AccountView, MessageView, RoomState } from '@slopesque/shared';
+import { useUnreadChat } from './hooks';
+import { LeftDrawer, type LeftTab } from './LeftDrawer';
+import { useStore } from './store';
+import { chatSeen, unreadPlaces } from '../lib/unread';
+
+afterEach(() => {
+  cleanup();
+  useStore.setState({ room: null, account: null });
+  useStore.getState().setDevice({ notify: 'all' });
+});
+
+const msg = (id: number, from: string): MessageView => ({
+  id,
+  from,
+  kind: 'text',
+  text: `m${id}`,
+  at: id,
+  reply: null,
+  reactions: {},
+});
+const enter = (activity: RoomState['activity']['activity'], messages: MessageView[] = []) => {
+  const room: Partial<RoomState> = {
+    room: { key: 'AAAA', name: 'AAAA', createdAt: 0 },
+    me: 'me',
+    hostId: 'me',
+    members: [],
+    activity: { activity } as RoomState['activity'],
+    chat: { messages, hasMore: false, start: null },
+  };
+  act(() => useStore.setState({ account: { id: 'me', name: 'Léa', hue: 30 } as AccountView, room: room as RoomState }));
+};
+const say = (...more: MessageView[]) =>
+  act(() => {
+    const r = useStore.getState().room!;
+    useStore.setState({ room: { ...r, chat: { ...r.chat, messages: [...r.chat.messages, ...more] } } });
+  });
+
+/** The drawer and the header's count, as App.tsx wires them (`blocked`: the Chat tab's chat itself is not drawn). */
+function Panel({ open, first = 'ranking' }: { open: boolean; first?: LeftTab }) {
+  const [tab, setTab] = useState<LeftTab>(first);
+  const act = useStore(s => s.room?.activity.activity ?? 'chat');
+  const unread = unreadPlaces(useUnreadChat(chatSeen(act === 'chat', open, tab)), open);
+  return (
+    <>
+      <p>button {unread.button}</p>
+      <LeftDrawer tab={tab} onTab={setTab} onClose={() => {}} blocked unread={unread.tab} />
+    </>
+  );
+}
+const counters = () => [...document.querySelectorAll('.tab .counter')].map(c => c.textContent);
+
+test('open on Joueurs: the Chat tab counts, not the button; choosing Chat clears it', async () => {
+  enter('wheel', [msg(1, 'mia')]);
+  render(<Panel open />);
+  say(msg(2, 'mia'), msg(3, 'mia'));
+  expect(screen.getByRole('tab', { name: 'Chat, 2 nouveaux messages' }).querySelector('.counter')?.textContent).toBe(
+    '2',
+  );
+  expect(screen.getByText('button 0')).toBeTruthy();
+  await userEvent.click(screen.getByRole('tab', { name: /^Chat/ }));
+  expect(counters()).toEqual([]);
+  expect(screen.getByRole('tab', { name: 'Chat' }).getAttribute('aria-selected')).toBe('true');
+  await userEvent.click(screen.getByRole('tab', { name: 'Joueurs' })); // what was read stays read
+  expect(counters()).toEqual([]);
+  say(msg(4, 'mia'));
+  expect(counters()).toEqual(['1']);
+});
+
+test('closed: the button counts, the Chat tab does not', () => {
+  enter('disk');
+  render(<Panel open={false} first="chat" />);
+  say(msg(1, 'mia'), msg(2, 'mia'), msg(3, 'mia'));
+  expect(screen.getByText('button 3')).toBeTruthy();
+  expect(counters()).toEqual([]);
+});
+
+test('the Chat activity: no count anywhere, the drawer open on Joueurs or closed', () => {
+  enter('chat');
+  const { rerender } = render(<Panel open />);
+  say(msg(1, 'mia'), msg(2, 'mia'));
+  expect(screen.getByText('button 0')).toBeTruthy();
+  expect(counters()).toEqual([]);
+  rerender(<Panel open={false} />);
+  say(msg(3, 'mia'));
+  expect(screen.getByText('button 0')).toBeTruthy();
+});
+
+test('« Désactivées » and « Uniquement les mentions »: nothing on the Chat tab either', () => {
+  enter('wheel');
+  render(<Panel open />);
+  for (const notify of ['off', 'mentions'] as const) {
+    act(() => useStore.getState().setDevice({ notify }));
+    say(msg(notify === 'off' ? 1 : 2, 'mia'));
+    expect(counters()).toEqual([]);
+  }
+  act(() => useStore.getState().setDevice({ notify: 'all' }));
+  expect(counters()).toEqual(['2']);
+});

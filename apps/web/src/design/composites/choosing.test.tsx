@@ -110,4 +110,21 @@ describe('Tabs', () => {
     expect(screen.getByRole('tablist').contains(screen.getByRole('button', { name: 'Fermer' }))).toBe(false);
     expect(screen.getAllByRole('tab')).toHaveLength(2);
   });
+  test('a counted tab is read by its name then its count, even an icon tab not chosen (its label hidden)', () => {
+    render(
+      <Tabs
+        variant="icons"
+        value="ranking"
+        onChange={() => {}}
+        tabs={[
+          { id: 'chat', label: 'Chat', icon: 'chat', count: 2, countLabel: '2 nouveaux messages' },
+          { id: 'ranking', label: 'Joueurs', icon: 'users', count: 0, countLabel: '0 message' },
+        ]}
+      />,
+    );
+    const chat = screen.getByRole('tab', { name: 'Chat, 2 nouveaux messages' });
+    expect(chat.querySelector('.counter')?.textContent).toBe('2');
+    expect(chat.classList.contains('has-count')).toBe(true);
+    expect(screen.getByRole('tab', { name: 'Joueurs' }).querySelector('.counter')).toBeNull(); // nothing at 0
+  });
 });
