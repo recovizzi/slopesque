@@ -1,0 +1,277 @@
+/* A choice drawn as a card (ChoiceCard.tsx) in a small hand (ChoiceHand), and its stamps (Stamp.tsx). The card turns
+   by its place in the hand (--tilt, --drop: from its middle); hovered or focused it rises (a compact card's details
+   slide out from under it, on half-cards); taken, it rises a little and bears DEAL; no longer available, it settles
+   lower, greyed, CANCEL across it, and nothing happens on hover (the stamps: stamp.css). Its moves (dealt in, played,
+   stamped) are short, and none with `prefers-reduced-motion` (the state still shown). */
+:root {
+  --choice-out-bg: #d8d4ca; /* a card out of play: its paper greyed */
+  --choice-w: 78px; /* a full card */
+  --choice-h: 118px;
+  --choice-compact-w: 62px; /* a compact card: its two corners */
+  --choice-compact-h: 82px;
+  --choice-tilt: 2.5deg; /* each step from the hand's middle */
+  --choice-drop: 3px;
+  --choice-lift: -8px;
+  --choice-shadow: 0 2px 4px var(--shade-30);
+  --choice-shadow-up: 0 8px 14px var(--shade-30);
+  --choice-frame: inset 0 0 0 3px var(--cg-paper), inset 0 0 0 4px var(--cg-edge); /* a card's inner line */
+  --choice-wait: 5px; /* waiting for my turn: the cards lower */
+  --choice-detail-h: 24px; /* a half-card */
+  --choice-detail-step: 21px; /* each one out from under the one before */
+  --choice-z-face: 1; /* in the card: the half-cards under its face, the stamps over it */
+  --choice-z-stamp: 2;
+}
+.choice-hand {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+}
+.choice-card {
+  position: relative;
+  flex: none;
+  width: var(--choice-w);
+  height: var(--choice-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.15;
+  cursor: pointer;
+  rotate: calc(var(--tilt, 0) * var(--choice-tilt));
+  translate: 0 calc(var(--drop, 0) * var(--choice-drop) + var(--lift, 0px));
+  scale: var(--scale, 1);
+  transition:
+    translate var(--duration) ease,
+    scale var(--duration) ease;
+}
+.choice-card.is-compact {
+  width: var(--choice-compact-w);
+  height: var(--choice-compact-h);
+}
+.choice-card:disabled {
+  cursor: default;
+}
+.choice-card:not(:disabled):hover,
+.choice-card:focus-visible {
+  --lift: var(--choice-lift);
+  z-index: var(--z-raised);
+}
+.choice-card:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.choice-card.is-dealt {
+  --lift: calc(var(--choice-lift) * 0.6);
+}
+.choice-card.is-cancelled {
+  --lift: 6px;
+  --scale: 0.94;
+}
+/* the face: paper, the table's edge; out of play, greyed */
+.choice-card-face {
+  position: absolute;
+  inset: 0;
+  z-index: var(--choice-z-face);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-2) var(--space-3);
+  border: 1px solid var(--cg-edge);
+  border-radius: var(--radius-md);
+  background: var(--cg-paper);
+  box-shadow: var(--choice-frame), var(--choice-shadow);
+  transition: box-shadow var(--duration) ease;
+}
+.choice-card:not(:disabled):hover .choice-card-face,
+.choice-card:focus-visible .choice-card-face,
+.choice-card.is-dealt .choice-card-face {
+  box-shadow: var(--choice-frame), var(--choice-shadow-up);
+}
+/* not my turn: the cards wait lower (they rise when it comes) */
+.choice-card:disabled:not(.is-dealt, .is-cancelled) {
+  --lift: var(--choice-wait);
+}
+.choice-card.is-cancelled .choice-card-face {
+  background: var(--choice-out-bg);
+  filter: grayscale(1);
+}
+.choice-card.is-cancelled .choice-card-face > * {
+  opacity: 0.5;
+}
+.choice-card-name {
+  font-weight: 800;
+  font-size: var(--text-sm);
+  text-align: center;
+  text-wrap: balance;
+}
+.choice-card-points {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-2xs);
+}
+.choice-point {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.choice-point > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.choice-point .chip-svg {
+  width: 20px;
+  height: 20px;
+}
+.choice-point b,
+.choice-detail b {
+  font-size: var(--text-sm);
+}
+.choice-point b {
+  line-height: 1;
+}
+.choice-card small {
+  font-size: var(--text-2xs);
+}
+.choice-mult {
+  font-weight: 800;
+  font-size: var(--text-sm);
+}
+.is-full .choice-card-face {
+  gap: var(--space-2);
+}
+/* compact: the name in the top left corner, the figure in the bottom right one */
+.is-compact .choice-card-face {
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.is-compact .choice-card-name {
+  font-size: var(--text-xs);
+  text-align: left;
+}
+.choice-card-corner {
+  align-self: flex-end;
+  font-weight: 800;
+  font-size: var(--text-xs);
+}
+/* compact: the half-cards, hidden under the card, slide out above it (the first card's to the right, the last one's
+   to the left: on the stage); never in the way of a click */
+.choice-details {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.choice-detail {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: calc(3 - var(--k));
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 100%;
+  height: var(--choice-detail-h);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--cg-edge);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--cg-paper);
+  box-shadow: var(--choice-shadow);
+  font-size: var(--text-2xs);
+  white-space: nowrap;
+  opacity: 0;
+  translate: -50% 0;
+  transition:
+    translate var(--duration) ease calc(var(--k) * 30ms),
+    opacity var(--duration-fast) ease calc(var(--k) * 30ms);
+}
+.choice-card:first-child .choice-detail {
+  left: 0;
+  translate: 0 0;
+}
+.choice-card:last-child .choice-detail {
+  left: auto;
+  right: 0;
+  translate: 0 0;
+}
+.choice-card:hover .choice-detail,
+.choice-card:focus-visible .choice-detail {
+  opacity: 1;
+  translate: -50% calc((var(--k) + 1) * var(--choice-detail-step) * -1);
+}
+.choice-card:first-child:hover .choice-detail,
+.choice-card:first-child:focus-visible .choice-detail,
+.choice-card:last-child:hover .choice-detail,
+.choice-card:last-child:focus-visible .choice-detail {
+  translate: 0 calc((var(--k) + 1) * var(--choice-detail-step) * -1);
+}
+.choice-detail .chip-svg {
+  width: 18px;
+  height: 18px;
+}
+.choice-detail > span {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+/* dealt in (my turn), one after the other; played (chosen), a pop toward the table */
+.choice-hand.is-arriving .choice-card {
+  animation: choice-in var(--duration-slow) ease-out both;
+  animation-delay: calc(var(--i) * 50ms);
+}
+@keyframes choice-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.85);
+  }
+}
+.choice-hand .choice-card.is-playing {
+  animation: choice-play 260ms ease-out both;
+}
+@keyframes choice-play {
+  45% {
+    transform: translateY(-16px) scale(1.08);
+  }
+  to {
+    transform: translateY(-8px) scale(1.03);
+  }
+}
+/* a stamp pressed: the card gives a little under it */
+.choice-card.is-dealt .choice-card-face,
+.choice-card.is-cancelled .choice-card-face {
+  animation: choice-press 280ms ease-out;
+}
+@keyframes choice-press {
+  55% {
+    transform: scale(0.96);
+  }
+}
+@container stage (max-width: 400px) {
+  .choice-hand {
+    gap: var(--space-2);
+  }
+  .choice-card {
+    --choice-w: 72px;
+    --choice-h: 114px;
+    --choice-tilt: 2deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .choice-card,
+  .choice-card-face,
+  .choice-detail {
+    transition: none;
+  }
+  .choice-hand.is-arriving .choice-card,
+  .choice-hand .choice-card.is-playing,
+  .choice-card.is-dealt .choice-card-face,
+  .choice-card.is-cancelled .choice-card-face {
+    animation: none;
+  }
+}

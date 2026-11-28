@@ -38,6 +38,82 @@ du panneau (les jetons ; les cartes, puis Passer, Coincher et Annoncer) et ne d�
 - **THEN** les jetons et la pile du capot tiennent sur une rangée, les cartes et Passer sur la suivante, Annoncer en
   dessous ; rien ne déborde et chaque cible mesure au moins 24 × 24 px
 
+### Requirement: Barre d'enchères du Tarot
+Quand vient l'enchère au Tarot, le joueur SHALL voir les quatre contrats comme des **cartes de contrat** du jeu,
+posées en petite main de la plus faible à la plus forte (Prise, Garde, Garde sans, Garde contre), chacune un vrai
+bouton ; « Passe » reste un bouton simple. Ce que prendre un contrat implique vient des règles du moteur
+(`packages/engines`, Tarot : multiplicateur, points à faire selon les bouts, sort du chien), jamais recopié :
+- la carte **compacte** (celle de la table) porte son nom dans le coin haut gauche et les **points à faire avec mes
+  bouts du moment** dans le coin bas droit (« 51 pts »), comme les index d'une carte ;
+- au **survol** ou au **focus du clavier**, des **demi-cartes** sortent de sous la carte (environ 200 ms) et donnent
+  le détail, quelques mots ou une icône chacune : le **multiplicateur** (un jeton et « ×2 »), les **points avec mes
+  bouts** (« 51 pts · 1 bout »), le **sort du chien** (une petite pile : face visible, « chien pris » ; face cachée,
+  « chien pour toi » ; face cachée qui s'éloigne, « chien à la défense ») ; elles rentrent quand le survol ou le focus
+  part, restent sur la scène à 360 px (celles de la première carte vers la droite, de la dernière vers la gauche) et
+  n'interceptent aucun clic ;
+- le **nom accessible** de chaque carte MUST porter tout le détail, visible ou non : « Garde : multiplie par 2,
+  51 points avec 1 bout, tu prends le chien ».
+
+Choisir un contrat le **joue** : la carte saute vers la table et reçoit un **tampon rond rouge « DEAL »**, puis
+l'enchère part (environ 260 ms). Un contrat qui ne se prend plus (sous l'enchère la plus haute, ou celle-ci dite par
+un autre) est **grisé**, se pose plus bas et porte un **tampon « CANCEL »** en travers ; s'il était le mien, dépassé,
+il garde son DEAL et le CANCEL passe par-dessus. Une carte hors jeu n'a aucun effet au survol (ni levée ni
+demi-cartes), est désactivée (hors de la tabulation) et dit son état dans son nom (« Prise — prise par toi, dépassée
+par la Garde de Léa », « Prise — dépassée par la Garde de Léa, plus disponible »). Les tampons sont décoratifs
+(`aria-hidden`), à l'encre d'une propriété nommée, lisibles en clair et en sombre, sans bloquer le pointeur.
+
+Mouvements courts (150 à 300 ms) : les cartes arrivent l'une après l'autre quand vient mon tour, se lèvent au survol
+ou au focus, sautent quand on les joue ; les tampons se pressent (plus grands, un petit tour, puis posés) ; une carte
+hors jeu se pose. Avec `prefers-reduced-motion`, aucun mouvement : l'état se voit tout de suite et l'enchère part sans
+attendre. Pas mon tour : les cartes attendent plus bas, désactivées, et l'on lit qui parle (« Malo parle… », « Tu as
+passé · Malo parle… »). Chaque cible mesure au moins 24 × 24 px ; le focus se voit ; un état ne se dit jamais par la
+seule couleur (tampon, texte, position, désactivation). La barre MUST tenir à 360 px sans déborder (« Passe » passe
+sous les cartes) ; les attributs lus par les tests de bout en bout restent `data-action="tarot-bid"` et
+`data-v` (`pass`, `prise`, `garde`, `sans`, `contre`).
+
+#### Scenario: Mon tour, rien d'annoncé
+- **WHEN** c'est à moi de parler, personne n'a pris, et j'ai 1 bout
+- **THEN** les quatre cartes arrivent, chacune avec son nom et « 51 pts » ; un lecteur d'écran lit « Garde sans :
+  multiplie par 4, 51 points avec 1 bout, le chien compte pour toi sans être vu »
+
+#### Scenario: Le détail au survol et au clavier
+- **WHEN** je survole la Garde, ou j'y arrive avec Tab
+- **THEN** trois demi-cartes sortent au-dessus d'elle : « ×2 », « 51 pts · 1 bout », « chien pris » ; elles
+  rentrent quand je la quitte
+
+#### Scenario: Je prends
+- **WHEN** je clique la Garde
+- **THEN** elle saute vers la table et reçoit le tampon « DEAL », les autres cartes et « Passe » ne se cliquent plus,
+  puis l'enchère part ; tant que les autres parlent, ma Garde garde son DEAL
+
+#### Scenario: Dépassé
+- **WHEN** j'ai dit Prise et que Léa dit Garde
+- **THEN** ma Prise, grisée, posée plus bas, garde son DEAL et reçoit « CANCEL » par-dessus ; ma Garde reçoit aussi
+  « CANCEL » ; un lecteur d'écran lit « Prise — prise par toi, dépassée par la Garde de Léa… »
+
+#### Scenario: Après une Garde sans d'un autre
+- **WHEN** Léa a dit Garde sans et c'est à moi
+- **THEN** Prise, Garde et Garde sans portent « CANCEL », grisées et désactivées ; les survoler ne montre rien ; seules
+  la Garde contre et « Passe » se cliquent
+
+#### Scenario: Panneau le plus étroit
+- **WHEN** le panneau a sa largeur minimale (360 px), au Tarot à 4 ou à 5
+- **THEN** les quatre cartes tiennent sur une rangée, « Passe » dessous ; les demi-cartes de la première et de la
+  dernière carte restent sur la scène ; rien ne déborde
+
+### Requirement: Atouts et bouts sous le tapis
+Au Tarot, la pastille de mes atouts et de mes bouts (« Atouts 5 · 1 bout ») SHALL se tenir sous le tapis, au-dessus
+de ma main, à gauche, pendant toute la donne (enchères, appel, écart, jeu) : elle dit d'où viennent les points à faire
+des contrats et sert au jeu (poignée, coupe). Elle MUST rester hors des barres d'action (ni dans les enchères, ni à
+l'écart, ni au jeu), ne couvrir aucune carte de la main au repos (une carte levée passe devant elle) et dire dans son
+infobulle ce que sont les bouts. Les annonces du jeu (chelem, poignée) MUST avoir leur propre rangée au-dessus de
+« Jouer », et l'aide de l'écart tenir en une ligne (« Écart : 2 / 6 », la règle dans l'infobulle et sous le tapis).
+
+#### Scenario: Pendant l'écart
+- **WHEN** je fais mon écart à 360 px
+- **THEN** la pastille est en haut à gauche de ma main ; la barre montre « Écart : 0 / 6 » et « Faire l'écart » sur
+  une ligne
+
 ### Requirement: Quitter la table depuis l'en-tête
 Pendant une partie de cartes (après la première donne), un joueur assis à la table SHALL la quitter avec un bouton
 icône (une porte de sortie) à une place fixe de l'en-tête de la table : juste après le bouton des règles (ⓘ), dans

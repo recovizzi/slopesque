@@ -9,7 +9,6 @@ export const RESTYLE = {
   'app/shell.css': 3,
   'features/cards/coinche/pile.css': 1,
   'features/cards/holdem/controls.css': 2,
-  'features/cards/tarot/tarot.css': 1,
   'features/rooms/rooms.css': 4,
   'features/wheel/wheel.css': 1,
 };

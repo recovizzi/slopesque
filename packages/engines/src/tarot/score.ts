@@ -24,7 +24,7 @@ export function count(t: Tarot) {
     bidT = t.bid!,
     partner = t.partner && t.partner !== taker ? t.partner : null,
     mult = BIDS[bidT].mult;
-  const mine = [...t.won[taker], ...(partner ? t.won[partner] : []), ...(bidT === 'contre' ? [] : t.ecart)];
+  const mine = [...t.won[taker], ...(partner ? t.won[partner] : []), ...(BIDS[bidT].dog === 'defence' ? [] : t.ecart)];
   const bouts = mine.filter(isBout).length,
     need = NEED[bouts],
     made = points(mine),

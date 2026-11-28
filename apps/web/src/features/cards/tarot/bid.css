@@ -1,0 +1,56 @@
+/* The Tarot's bidding (TarotBid.tsx: the contracts as cards, on ChoiceCard) and my trumps' pill (TarotMe.tsx). */
+/* my trumps and bouts (a TableBadge): at the top left of my hand, under the felt, for the whole deal (the fan's edge
+   cards are lower: it covers none; a card lifted passes over it) */
+.cg-badge-trumps {
+  --badge-bg: linear-gradient(90deg, var(--cg-gold-pale), var(--cg-copper));
+  --badge-fg: var(--cg-gold-ink);
+}
+.tarot-hand {
+  position: relative;
+}
+.tarot-trumps {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+/* the bidding (TarotBid.tsx): the contracts' cards, then « Passe » and who speaks (under them on a narrow table) */
+.cards-game.tarot .tarot-bid {
+  gap: var(--space-2) var(--space-8);
+}
+.tarot-bid.is-compact {
+  padding-top: var(--space-4);
+}
+.tarot-bid-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+.tarot-bid-side .cg-hint {
+  flex: none;
+}
+/* the chien on a contract: a small stack, face up (taken), face down (counted for me), face down going away */
+.dog-mark {
+  flex: none;
+  width: 22px;
+  height: 15px;
+}
+.dog-card {
+  stroke-width: 0.8;
+}
+.dog-card.up {
+  fill: var(--cg-paper);
+  stroke: var(--ink);
+}
+.dog-card.down {
+  fill: var(--cg-back);
+  stroke: var(--cg-paper);
+}
+.dog-away {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

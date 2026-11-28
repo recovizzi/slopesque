@@ -55,24 +55,18 @@
 .tarot-results {
   --results-max-width: min(94%, 380px);
 }
-/* my trumps' count among my actions (a TableBadge) */
-.cg-badge-trumps {
-  --badge-bg: linear-gradient(90deg, var(--cg-gold-pale), var(--cg-copper));
-  --badge-fg: var(--cg-gold-ink);
-}
 .cards-game.tarot .cg-actions {
   flex-wrap: wrap;
   justify-content: center;
   row-gap: var(--space-2);
 }
-.btn.sm-bid {
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--text-sm);
-}
-/* a chelem or a poignée to announce, among the actions: at the top of the row */
-.tarot-announce {
-  align-self: flex-start;
-  margin-top: var(--space-2);
+/* a chelem or a poignée to announce: a row of their own, above « Jouer » */
+.tarot-announces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  flex-basis: 100%;
 }
 .trump-grid {
   display: grid;

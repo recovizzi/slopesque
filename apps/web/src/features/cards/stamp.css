@@ -1,0 +1,74 @@
+/* An ink stamp pressed on a card of the table (Stamp.tsx, on a ChoiceCard): a seal in its middle (DEAL), a band across
+   it (CANCEL, over the seal; outbid, the seal a little higher so that both read). Red ink, the same in both themes (it
+   is pressed on the card's paper); pressed when it appears (scaled down from bigger, a small turn, a settle), still
+   with `prefers-reduced-motion`. */
+:root {
+  --stamp-ink: #c8161d;
+  --stamp-word: 15px; /* in the stamps' SVG units */
+  --stamp-star: 7px;
+  --stamp-seal: 46px;
+}
+.stamp {
+  position: absolute;
+  z-index: var(--choice-z-stamp);
+  pointer-events: none;
+  color: var(--stamp-ink);
+  opacity: 0.9;
+  mix-blend-mode: multiply;
+  animation: stamp-press 280ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+.stamp svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.stamp-round {
+  inset: 0;
+  width: var(--stamp-seal);
+  height: var(--stamp-seal);
+  margin: auto;
+  rotate: -14deg;
+}
+/* outbid: the seal a little higher, the band crossing its foot (both read) */
+.is-cancelled .stamp-round {
+  translate: 0 -16%;
+}
+.stamp-band {
+  top: 50%;
+  left: -8%;
+  right: -8%;
+  translate: 0 -50%;
+  rotate: -24deg;
+}
+.stamp-line {
+  fill: none;
+  stroke: currentColor;
+}
+.stamp-word {
+  fill: currentColor;
+  font: 900 var(--stamp-word) system-ui;
+  letter-spacing: 0.08em;
+}
+.stamp-star {
+  fill: currentColor;
+  font-size: var(--stamp-star);
+}
+@keyframes stamp-press {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(10deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-2deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp {
+    animation: none;
+  }
+}
