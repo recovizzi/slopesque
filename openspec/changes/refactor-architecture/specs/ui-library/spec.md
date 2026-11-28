@@ -215,3 +215,17 @@ avant et après.
 #### Scenario: Un espacement de 5 px
 - **WHEN** une feuille contient `gap: 5px`
 - **THEN** il devient le jeton voisin, et la capture de l'écran touché est jointe à la tâche
+
+### Requirement: Résultats en trois temps
+`ResultsPanel` SHALL porter, en plus de son titre, de sa note, de ses lignes et de son pied : `outcome` (la ligne de
+l'issue sous le titre, en gras, avec `tone` `ok` ou `danger` : une pastille teintée, le sens dit aussi par les mots),
+`breakdown` (le court détail, après les lignes) et `details` (ce qui s'ouvre à la demande : un `<details>` natif,
+fermé par défaut, dont le libellé est `detailsLabel`, « Le détail du calcul » par défaut). `ResultSteps` SHALL
+montrer des étapes nommées (une étiquette, une valeur ; `total` : une ligne de total séparée), dans une liste de
+définitions. Le titre MUST être plus grand que le texte des lignes, et les points d'un `ScoreRow` plus grands que son
+nom, en chiffres de largeur fixe. Leur section du kit MUST montrer chaque partie, et leurs tests le balisage et
+l'ouverture du détail au clavier.
+
+#### Scenario: Le détail à la demande
+- **WHEN** un joueur tabule jusqu'à « Le détail du calcul » et appuie sur Entrée
+- **THEN** les étapes du calcul s'affichent sous le libellé ; Entrée de nouveau les referme

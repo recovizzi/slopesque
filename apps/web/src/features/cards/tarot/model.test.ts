@@ -1,4 +1,4 @@
-// The Tarot's table in words: the bids, the middle's line, the count, my hand's cards that can be chosen, my choice.
+// The Tarot's table in words: the bids, the middle's line, my hand's cards that can be chosen, my choice.
 import { describe, expect, test } from 'vitest';
 import { Tarot as TA } from '@slopesque/engines';
 import {
@@ -8,8 +8,6 @@ import {
   handState,
   pick,
   pileText,
-  resultLine,
-  resultTitle,
   suitCard as S,
   trumpCard as T,
   trumpColors,
@@ -98,35 +96,6 @@ describe('the line under the middle', () => {
       '♦️ demandé : fournis, sinon coupe (et surcoupe)',
     );
   });
-});
-
-test("the deal's count", () => {
-  const result: TA.TResult = {
-    taker: 'b',
-    partner: null,
-    bid: 'garde',
-    bouts: 2,
-    need: 41,
-    made: 47.5,
-    won: true,
-    score: 62,
-    marks: { a: -62, b: 186, c: -62, d: -62 },
-    petit: 'defense',
-    handfuls: -20,
-    chelem: 0,
-  };
-  const t = deal({ phase: 'done', result });
-  expect(resultTitle(t, name)).toBe('Donne 3 : Biscotte gagne');
-  expect(resultLine(t)).toBe(
-    'Garde · 2 bouts → 41 points à faire · 47,5 faits → (25 + 7) − 10 (Petit au bout) × 2 − 20 (poignée) = 62',
-  );
-  const five = deal({
-    seats: ['a', 'b', 'c', 'd', 'e'],
-    phase: 'done',
-    result: { ...result, partner: 'a', won: false, bouts: 1 },
-  });
-  expect(resultTitle(five, name)).toBe('Donne 3 : Biscotte et Toi chutent');
-  expect(resultLine(five)).toMatch(/^Garde · 1 bout → .* → −\(25 \+ 7\).* · preneur × 2, partenaire × 1$/);
 });
 
 describe('my hand', () => {

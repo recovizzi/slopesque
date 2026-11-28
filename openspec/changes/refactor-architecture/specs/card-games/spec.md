@@ -249,3 +249,77 @@ pile, et la table MUST ne pas déborder horizontalement du panneau.
 - **WHEN** le panneau a sa largeur minimale (360 px) et que je joue au Tarot à 5 ou à la Coinche
 - **THEN** les pastilles se répartissent sur deux lignes (2 + 2, 2 + 1), chacune assez large pour son avatar et le
   début du nom, et la page ne défile pas horizontalement
+
+### Requirement: Résultats d'une donne au premier plan
+Les résultats d'une donne ou d'une partie de cartes SHALL s'afficher au premier plan, centrés sur toute la zone de
+jeu sous l'en-tête de la table (le tapis et la zone du bas ; pour un spectateur, le tapis seul : « Prendre une place »
+reste utilisable dessous), sur un fond qui assombrit la table : Trou du cul, Tarot, Texas Hold'em, Coinche, et la
+donne où tout le monde a passé. Ils MUST passer devant les pastilles des joueurs, leurs
+marques de coin, la pile de mes plis, le score de la Coinche et les plis revus (les annonces, brèves, flottent
+au-dessus de toute la scène) : l'ordre des couches de la table MUST être
+écrit par des propriétés nommées en tête de la feuille de la table (`--cg-z-*` : marques, recouvrements, places,
+plis revus, résultats), chacune placée par rapport aux autres, jamais par un nombre écrit dans une règle. L'en-tête
+de la table (ⓘ des règles, « Quitter la table ») MUST rester visible et utilisable pendant les résultats. Le panneau
+MUST tenir dans la zone à toute largeur (360 px compris), sans déborder horizontalement ; trop haut, il défile en
+lui-même. Il MUST apparaître par un fondu court (0,3 s au plus), et sans mouvement avec `prefers-reduced-motion`.
+
+#### Scenario: Fin d'une donne de Tarot à 5
+- **WHEN** une donne de Tarot à 5 se termine, au panneau le plus étroit (360 px)
+- **THEN** les résultats sont centrés sur le tapis et la zone du bas, devant les deux rangées de pastilles, et
+  `document.elementFromPoint` au centre du panneau donne un élément des résultats ; l'en-tête reste au-dessus du fond
+
+#### Scenario: Le décompte de la Coinche
+- **WHEN** le dernier pli d'une donne de Coinche est ramassé
+- **THEN** le décompte s'affiche de la même façon que les résultats des autres jeux, au même niveau, avec
+  « Continuer », qui est prêt et le temps restant
+
+### Requirement: Résultats lisibles d'un coup d'œil
+Les résultats d'un jeu de cartes SHALL se lire en trois temps, sans formule :
+1. **L'issue d'abord** : un titre qui dit qui gagne (« Léa gagne sa Garde », « Nous chutons 100 ♥ », « Tu gagnes la
+   partie », « Tu es Président ») et, dessous, une ligne qui dit de combien, colorée selon le sens (« Contrat rempli
+   de 12 points », « Chute de 15 points », « Capot réussi », « Partie en 12 mains »), jamais par la couleur seule ;
+2. **Les points de chaque joueur**, en grand, signés, alignés à droite, avec son rôle (preneur, partenaire, défense,
+   équipe, place, rôle du Trou du cul) ;
+3. **Un court détail en étapes nommées**, en français : une étiquette et une valeur par ligne (« À faire : 41 points
+   (2 bouts) », « Faits : 53 points », « Barème : … »), jamais une chaîne de calcul comme « (25 + 7) × 2 ». Le calcul
+   complet (prime, écart, Petit au bout, multiplicateur du contrat, poignée, chelem, partage entre les joueurs au
+   Tarot ; points des plis arrondis, contrat, belote, 160 de la défense à la Coinche ; la feuille de marque de la
+   Coinche) MAY s'ouvrir à la demande (« Le détail du calcul »), au clavier comme à la souris, fermé par défaut.
+
+Chaque nombre MUST venir du moteur (`packages/engines` : le compte du Tarot et de la Coinche donnent leurs étapes, et
+leur total est celui de la marque) ou de la vue reçue ; l'interface MUST NOT refaire une règle. Le protocole ne
+change pas.
+
+#### Scenario: Une Garde gagnée
+- **WHEN** Léa, à 4, gagne une Garde avec 2 bouts et 53 points, le Petit au bout pour elle
+- **THEN** le titre dit « Léa gagne sa Garde », la ligne dessous « Contrat rempli de 12 points » ; les lignes donnent
+  Léa +282 (Preneur) et −94 à chaque défenseur ; le détail dit « Contrat : Garde (× 2) », « À faire : 41 points
+  (2 bouts) », « Faits : 53 points » ; « Le détail du calcul » ouvert montre la prime 25, l'écart 12, le Petit au
+  bout 10, « Garde × 2 », la valeur de la donne 94 et « Chaque défenseur paie 94 au preneur »
+
+#### Scenario: Une chute à la Coinche
+- **WHEN** nous chutons 100 ♥ avec 98 points
+- **THEN** le titre dit « Nous chutons 100 ♥ », la ligne dessous « Chute de 2 points » ; chaque équipe montre ses
+  joueurs et ses points (+0, +260) ; le détail donne « À faire : 100 points », « Faits : 98 points » ; le calcul
+  ouvert dit « Défense : 160 », « Contrat 100 ♥ : 100 », sans signe « = »
+
+### Requirement: Plis revus au premier plan
+Les plis revus au survol SHALL s'afficher devant les pastilles des joueurs et la pile de mes plis, sur toute la
+table : tous les plis gagnés par un joueur (Tarot) et le dernier pli ramassé (Coinche, où seul le dernier pli se
+revoit). La vue MUST laisser survoler les pastilles (le survol la traverse) ; elle reste sous les résultats.
+
+#### Scenario: Revoir les plis d'un joueur
+- **WHEN** je survole la pastille de Zoé au Tarot, à 360 px
+- **THEN** ses plis s'affichent par-dessus les pastilles ; `document.elementFromPoint` au centre de la vue donne un
+  élément de la vue, et la vue reste tant que le pointeur est sur la pastille
+
+### Requirement: Marque du robot dans les résultats
+Dans les résultats de chaque jeu de cartes, chaque place jouée par un robot SHALL porter l'icône du robot de la
+bibliothèque (`Icon name="bot"`, celle du coin des pastilles, dans la couleur du robot de la table) juste après son
+nom, avec un nom accessible (« Robot ») et l'infobulle « Un robot joue cette place ». À la Coinche, chaque équipe
+montre ses deux joueurs sous son nom, chacun avec sa marque s'il est joué par un robot. L'information MUST venir de
+ce que le client reçoit déjà (les places de la table), sans changer le protocole.
+
+#### Scenario: Une table avec des robots
+- **WHEN** une donne de Tarot se termine avec trois robots à la table
+- **THEN** leurs trois lignes portent l'icône du robot après le nom, la mienne non

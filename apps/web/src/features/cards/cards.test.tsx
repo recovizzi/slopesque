@@ -44,7 +44,9 @@ describe('a seat', () => {
   test('a robot: its grey, its icon, no empty line under its name', () => {
     const li = html(<SeatPill p={robot} data-seat="s3" sub={false} />);
     expect(li).toMatch(/^<li class="cg-seat is-robot" style="--c:var\(--cg-robot\)" data-seat="s3">/);
-    expect(li).toContain('<span class="seat-bot corner" title="Un robot joue cette place">');
+    expect(li).toContain(
+      '<span class="seat-bot corner" role="img" aria-label="Robot" title="Un robot joue cette place">',
+    );
     expect(li).not.toContain('seat-sub');
     expect(li).toContain('<span class="seat-name" title="Biscotte">Biscotte</span>');
     expect(li).toContain('<span class="avatar xs seat-avatar" style="--c:var(--cg-robot)">B</span>'); // its initial, on its grey

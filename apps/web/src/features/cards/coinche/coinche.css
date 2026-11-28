@@ -13,7 +13,6 @@
   --co-trump-bg: #fff7d6;
   --co-trump-ink: #6b5a20;
   --co-tout-atout: #b8860b;
-  --co-overlay: rgb(8 14 11 / 0.62);
 }
 /* The Coinche's own geometry: the best bid's figure (wide, narrow table), the trump's ring. */
 :root {
@@ -41,7 +40,7 @@
   left: 0;
   top: 50%;
   transform: translateY(-50%);
-  z-index: var(--z-raised);
+  z-index: var(--cg-z-seats);
   display: flex;
   align-items: stretch;
   border-radius: 0 var(--radius-lg) var(--radius-lg) 0;

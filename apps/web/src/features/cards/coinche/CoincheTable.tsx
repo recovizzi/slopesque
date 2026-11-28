@@ -1,7 +1,7 @@
 // La Coinche's table (openspec: card-games, Coinche): the header (the deal, the contract, whose turn), the three other
 // seats (my left opponent, my partner across, my right opponent), the score of both teams in a drawer on the felt's
 // edge, the middle and the line under it, my pile of won tricks, the last trick while its winner's pile is hovered;
-// then my side — or, watching, the way to a seat; the deal's count in the foreground. The server deals, checks every
+// then my side — or, watching, the way to a seat; the deal's count in the foreground, over all of it but the header. The server deals, checks every
 // card, makes the robots play and only ever sends me my own hand.
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Coinche as CO } from '@slopesque/engines';
@@ -11,7 +11,8 @@ import { CardBack } from '../PlayingCard';
 import { TableHead } from '../TableHead';
 import { Contract } from './CoincheCard';
 import { CoincheMe, CoincheWatch, TrumpBar } from './CoincheMe';
-import { CoincheCount, CoincheMiddle, Trick } from './CoincheMiddle';
+import { CoincheCount } from './CoincheCount';
+import { CoincheMiddle, Trick } from './CoincheMiddle';
 import { CoincheSeats } from './CoincheSeats';
 import { DOING, lastBy, myPileTitle, myTeam, pileText, teamNames, type NextDeal } from './model';
 
@@ -68,11 +69,12 @@ export function CoincheTable({ g, me, host, who, late, showLast, wonView, count,
         <TrumpBar g={g} name={name} />
         {me ? <CoincheMe g={g} me={me} name={name} act={act} /> : <CoincheWatch act={act} />}
       </div>
-      {count && g.result && (
+      {g.phase === 'done' && (count || !g.result) && (
         <CoincheCount
           g={g}
           me={me}
           host={host}
+          who={who}
           name={name}
           teamName={tn}
           next={next}

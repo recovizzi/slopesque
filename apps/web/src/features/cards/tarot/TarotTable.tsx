@@ -1,6 +1,6 @@
 // The Tarot's table (openspec: card-games, Tarot): the header (the deal, the contract and, at 5, the called card then
-// the partner, whose turn), the other players around, the middle (chien, trick, count) and the line under it, my pile
-// of won tricks and a player's tricks while hovered, then my side. The server deals, checks every card, makes the
+// the partner, whose turn), the other players around, the middle (chien, trick) and the line under it, my pile of won
+// tricks and a player's tricks while hovered, then my side; the deal's count over all of it but the header. The server deals, checks every card, makes the
 // robots play and only ever sends me my own hand.
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Tarot as TA } from '@slopesque/engines';
@@ -11,6 +11,7 @@ import { DOING, handState, pileText } from './model';
 import { MiniCard } from './TarotCard';
 import { TarotMe, TarotWatch } from './TarotMe';
 import { TarotPile } from './TarotPile';
+import { TarotResults } from './TarotResults';
 import { TarotSeats } from './TarotSeats';
 import { MyPile, TricksView } from './TarotTricks';
 
@@ -79,14 +80,7 @@ export function TarotTable({ t, me, host, who, showLast, wonView, showTricks, ac
       <div className="cg-table">
         <TarotSeats t={t} me={me} who={who} wonView={wonView} showTricks={showTricks} />
         <div className="cg-pile" data-pile="">
-          <TarotPile
-            t={t}
-            host={host}
-            who={who}
-            name={name}
-            showLast={showLast}
-            onDeal={() => act.send('cards:deal')}
-          />
+          <TarotPile t={t} name={name} showLast={showLast} />
         </div>
         <p className="cg-pile-text">{pileText(t, me, name, showLast)}</p>
         {me && <MyPile count={t.tricks[me]?.length ?? 0} me={me} look={showTricks} />}
@@ -95,6 +89,9 @@ export function TarotTable({ t, me, host, who, showLast, wonView, showTricks, ac
       <div className="cg-me">
         {me ? <TarotMe t={t} me={me} name={name} act={act} /> : <TarotWatch seats={t.seats.length} act={act} />}
       </div>
+      {t.phase === 'done' && (
+        <TarotResults t={t} me={me} host={host} who={who} name={name} onDeal={() => act.send('cards:deal')} />
+      )}
     </div>
   );
 }

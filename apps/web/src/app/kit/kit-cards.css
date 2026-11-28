@@ -78,3 +78,16 @@
 .kit-bid.kit-peek-handful-2 {
   padding-top: var(--space-16);
 }
+/* a whole card table (cards/TableLayers.tsx): a stage of the panel — the `stage` size container at its width (--w)
+   and height (--h), padded and laid out as the cards stage is */
+.kit-stage {
+  container: stage / inline-size;
+  display: flex;
+  width: var(--w, 486px);
+  height: var(--h, 560px);
+  box-sizing: border-box;
+  padding: var(--space-4) var(--space-6) var(--space-5);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}

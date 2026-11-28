@@ -2,7 +2,7 @@
 // seat's state, my hint, my choice of cards (one value), how a watcher takes a seat, the rules' roles. The rules of
 // the game themselves: engines' Tdc.
 import { Tdc as T } from '@slopesque/engines';
-import { joinLabel, SUIT_NAME, type JoinSeats } from '../model';
+import { joinLabel, SUIT_NAME, type JoinSeats, type Step } from '../model';
 
 type Card = T.Card;
 type Tdc = T.Tdc;
@@ -78,3 +78,17 @@ export const ROLE_WHEN: Record<T.Role, string> = {
   vtdc: 'avant-dernier',
   tdc: 'dernier',
 };
+
+/** The round's end, who leads it: « Tu es Président », « Léa est Président » (the seat's name for its points). */
+export function tdcTitle(t: Tdc, me: string, name: (seat: string) => string) {
+  const p = t.out.find(id => t.roles[id] === 'president') ?? t.out[0]!;
+  return p === me ? `Tu es ${T.ROLES.president.name}` : `${name(p)} est ${T.ROLES.president.name}`;
+}
+/** The short breakdown: the points by role (the highest, the lowest), the robots' none. */
+export function tdcSteps(bots: boolean): Step[] {
+  const { president: hi, tdc: lo } = T.ROLES;
+  return [
+    { label: 'Points', value: `selon le rôle : ${hi.name} +${hi.points}, ${lo.name} ${lo.points}` },
+    ...(bots ? [{ label: 'Robots', value: 'ne marquent pas' }] : []),
+  ];
+}

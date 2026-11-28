@@ -148,3 +148,14 @@ export function preDealTitle(game: CardGameKey, settings: CardsView['settings'])
   if (game === 'coinche') return `${CARD_GAME_NAMES.coinche}, 2 contre 2`;
   return `${CARD_GAME_NAMES.tdc} à ${settings.tdc}`;
 }
+
+/** A step of a game's results (ResultSteps): its name and its value, in words — never a formula. */
+export interface Step {
+  label: string;
+  value: string;
+  total?: boolean;
+}
+/** « 36,5 »; « 1 point », « 41 points »; « +12 », « −10 », « 0 ». */
+export const num = (n: number) => String(n).replace('.', ',');
+export const pts = (n: number) => `${num(n)} point${Math.abs(n) >= 2 ? 's' : ''}`;
+export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
