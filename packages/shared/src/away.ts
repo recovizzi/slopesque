@@ -1,5 +1,6 @@
-// How long a player has been away, as the player list writes it (the tooltip of the absence icon): a rounded value in
-// one unit, never a count of minutes that grows past an hour (« 4320 min »). No React, no DOM (away.test.ts).
+// How long a player has been away, as the app writes it (the tooltip of the absence icon) and the server too (/hote
+// refused: « L'hôte est absent depuis 2 min… »): a rounded value in one unit, never a count of minutes that grows past
+// an hour (« 4320 min »). Pure (away.test.ts).
 //   under 1 h   « 12 min »   (at least « 1 min »: never « 0 »)
 //   under 1 d   « 5 h »      (« 5 h 20 » reads « 5 h »)
 //   under 1 w   « 3 j »
@@ -7,9 +8,8 @@
 //   under 1 y   « 5 mois »   (a month is 30 days; at most « 11 mois »)
 //   else        « 1 an », « 2 ans »
 // Every value rounds down: the absence is at least what is written.
-const MIN = 60_000;
-const HOUR = 60 * MIN;
-const DAY = 24 * HOUR;
+import { DAY, HOUR, MINUTE as MIN } from './constants.js';
+
 const WEEK = 7 * DAY;
 const MONTH = 30 * DAY;
 const YEAR = 365 * DAY;

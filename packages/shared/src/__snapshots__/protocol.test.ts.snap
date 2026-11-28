@@ -32,6 +32,7 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "cardGameOf",
   "devPublicUrlWarning",
   "envSchema",
+  "formatAway",
   "gifUrl",
   "handshakeSchema",
   "intents",

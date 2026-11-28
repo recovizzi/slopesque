@@ -75,7 +75,7 @@ describe('PlayerName', () => {
     render(<PlayerName name="Léa" me host presence={{ state: 'away', since: T0 - 6 * 60_000 }} />);
     const moon = document.querySelector('.player-name .presence')!;
     expect(moon.className).toBe('presence gone');
-    expect(moon.getAttribute('title')).toBe("Absence : 6 min · /hote donne le rôle d'hôte sans vote");
+    expect(moon.getAttribute('title')).toBe("Absence : 6 min · /hote donne le rôle d'hôte");
     expect(moon.previousElementSibling?.textContent).toBe('(toi)');
   });
 });
@@ -103,7 +103,7 @@ describe('Presence', () => {
     expect(awayFor(T0 - 3 * 86_400_000, T0).text).toBe('3 j');
     render(<Presence state="away" since={T0 - (5 * 3_600_000 + 20 * 60_000)} host data-p="" />);
     expect(document.querySelector('[data-p]')!.getAttribute('title')).toBe(
-      "Absence : 5 h · /hote donne le rôle d'hôte sans vote",
+      "Absence : 5 h · /hote donne le rôle d'hôte",
     );
   });
 });

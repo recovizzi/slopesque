@@ -1,4 +1,4 @@
-// Jalon 4: commands, votes, social credit.
+// Jalon 4: commands (/hote refused while the host is here, the role given), a vote accepted, social credit.
 import { check, shot, until } from '../lib.mjs';
 import { say } from './helpers.mjs';
 
@@ -10,25 +10,52 @@ export async function commands({ a, b }) {
     'commands: « / » lists /activity, /hote, /credit-social, /kick, /effet',
   );
   await b.frame.locator('[name="text"]').fill('');
+  // ---- /hote while A, the host, is here: said to B only, nothing in the chat; then A gives B the role
+  const lines = frame => frame.locator('.msg').count();
+  const [aLines, bLines] = [await lines(a.frame), await lines(b.frame)];
   await say(b.frame, '/hote');
-  const vote = a.frame.locator('.msg.vote.is-open');
-  check(
-    (await until(async () => (await vote.count()) === 1, 8000)) &&
-      (await vote.textContent()).includes("demande à devenir l'hôte"),
-    '/hote: a vote in the chat, for A too',
-  );
-  await shot(a.page, '07-vote');
-  await vote.getByRole('button', { name: 'Oui' }).click();
   check(
     await until(
-      async () => (await a.frame.locator('.person', { hasText: 'Hugo' }).getByText('hôte').count()) === 1,
+      async () =>
+        (
+          await b.frame
+            .locator('.chat-note')
+            .textContent()
+            .catch(() => '')
+        ).includes("L'hôte est là : tu pourras prendre sa place s'il est absent depuis 5 min."),
       8000,
     ),
-    'vote: everyone voted yes, B becomes the host',
+    '/hote while the host is here: why, said to B only',
+  );
+  check((await lines(b.frame)) === bLines, '/hote refused: nothing in the chat');
+  await shot(b.page, '07-host-refused');
+  await a.frame.locator('.person', { hasText: 'Hugo' }).getByRole('button', { name: "Donner le rôle d'hôte" }).click();
+  check(
+    await until(
+      async () =>
+        (await a.frame.locator('.person', { hasText: 'Hugo' }).getByText('hôte').count()) === 1 &&
+        (await lines(a.frame)) > aLines,
+      8000,
+    ),
+    'A gives the role: B becomes the host',
   );
   check(
+    (await lines(a.frame)) === aLines + 1 &&
+      /devient l'hôte\.$/.test(await a.frame.locator('.msg').last().textContent()),
+    "the room's only new line: the role given (nothing from /hote)",
+  );
+  // ---- a vote accepted: A (no longer the host) proposes the Chat, B votes yes
+  await say(a.frame, '/activity chat');
+  const vote = b.frame.locator('.msg.vote.is-open');
+  check(
+    (await until(async () => (await vote.count()) === 1, 8000)) && /propose/.test(await vote.textContent()),
+    '/activity by a player: a vote in the chat, for B too',
+  );
+  await shot(b.page, '07-vote');
+  await vote.getByRole('button', { name: 'Oui' }).click();
+  check(
     await until(async () => (await a.frame.locator('.msg.vote .vote-result.ok').count()) === 1),
-    'vote: « Accepté »',
+    'vote: everyone voted yes, « Accepté »',
   );
   await say(a.frame, '/credit-social');
   const modal = a.frame.locator('.modal.credit-modal');

@@ -93,7 +93,7 @@ export function applyEmojiSuggestion(before: string, s: Suggestion) {
 /** The chat's commands (typed `/` at the start of a message). */
 export const COMMANDS: Suggestion[] = [
   { code: 'activity', cmd: "changer d'activité (/activity cartes tarot ; vote si tu n'es pas l'hôte)" },
-  { code: 'hote', cmd: "devenir l'hôte (vote ; direct s'il est absent depuis 5 min)" },
+  { code: 'hote', cmd: "prendre la place de l'hôte (absent depuis 5 min)" },
   { code: 'credit-social', cmd: 'donner ou retirer du crédit social à un joueur (/credit-social Léa +100)' },
   { code: 'kick', cmd: 'faire quitter la table au joueur qui ne joue plus depuis 30 s (vote)' },
   { code: 'effet', cmd: 'un effet chez tous : firework, confetti, hit, tomato, hammer, screamer' },

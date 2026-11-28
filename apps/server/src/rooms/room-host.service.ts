@@ -1,6 +1,7 @@
-// The host of a room (openspec: game-session): the first player of a new room; the role given by the host, taken
-// with /hote when the host is gone, or by a vote of the room (its outcome registered here).
-import { Injectable, type OnModuleInit } from '@nestjs/common';
+// The host of a room (openspec: game-session): the first player of a new room; the role given by the host, or taken
+// with /hote when the host has been away for 5 min (else refused, to the asker only: no vote).
+import { Injectable } from '@nestjs/common';
+import { formatAway, MINUTE, PRESENCE, type MemberView } from '@slopesque/shared';
 import type { Account } from '../accounts/accounts.service.js';
 import { UserError } from '../errors.js';
 import { RoomEvents } from './room-events.js';
@@ -8,25 +9,15 @@ import { RoomMembers } from './room-members.service.js';
 import type { RoomRt } from './room-rt.js';
 import { RoomsService } from './rooms.service.js';
 import { RoomVoice } from './room-voice.service.js';
-import { Votes } from './votes.service.js';
 
 @Injectable()
-export class RoomHost implements OnModuleInit {
+export class RoomHost {
   constructor(
     private readonly rooms: RoomsService,
     private readonly events: RoomEvents,
     private readonly members: RoomMembers,
     private readonly voice: RoomVoice,
-    private readonly votes: Votes,
   ) {}
-
-  onModuleInit() {
-    this.votes.on('host', async (rt, v) => {
-      if (!v.target) return;
-      await this.set(rt, v.target);
-      await this.voice.say(rt, `${await this.members.nameOf(rt, v.target)} devient l'hôte (vote accepté).`, true);
-    });
-  }
 
   async set(rt: RoomRt, to: string) {
     await this.rooms.setHost(rt.room.id, to);
@@ -42,23 +33,25 @@ export class RoomHost implements OnModuleInit {
     await this.voice.say(rt, `${target.name} devient l'hôte.`, true);
   }
 
-  /** /hote: the host already; the host away for 5 min or more (or gone): the role at once; else a vote. */
-  async ask(rt: RoomRt, me: Account): Promise<'already' | 'taken' | 'vote'> {
+  /** /hote: the host already; the host away for 5 min or more (or gone from the room): the role at once, said in the
+   *  chat; else refused, to me only (hostStays). */
+  async ask(rt: RoomRt, me: Account): Promise<'already' | 'taken'> {
     if (rt.room.hostId === me.id) return 'already';
     const [host] = rt.room.hostId ? await this.members.list(rt, rt.room.hostId) : [];
-    if (!host || host.presence === 'gone') {
-      await this.set(rt, me.id);
-      const mins = host?.awaySince ? Math.floor((Date.now() - host.awaySince) / 60_000) : 0;
-      const why = host ? `${host.name} n'était plus là depuis ${mins} min` : "l'hôte avait quitté le salon";
-      await this.voice.say(rt, `${me.name} devient l'hôte : ${why}.`, true);
-      return 'taken';
-    }
-    await this.votes.launch(rt, {
-      kind: 'host',
-      by: me.id,
-      target: me.id,
-      label: `demande à devenir l'hôte, à la place de ${host.name}`,
-    });
-    return 'vote';
+    if (host && host.presence !== 'gone') throw new UserError(hostStays(host, Date.now()));
+    await this.set(rt, me.id);
+    await this.voice.say(rt, `${me.name} a pris la place d'hôte du salon.`, true);
+    return 'taken';
   }
+}
+
+/** Why /hote is refused while the host is here, or away for less than 5 min: when it will work (the absence written
+ *  as the players list writes it, the wait rounded up: never come back too early). */
+export function hostStays(host: Pick<MemberView, 'presence' | 'awaySince'>, now: number) {
+  const gone = formatAway(PRESENCE.goneMs);
+  if (host.presence === 'here' || host.awaySince === null)
+    return `L'hôte est là : tu pourras prendre sa place s'il est absent depuis ${gone}.`;
+  const away = Math.max(0, now - host.awaySince),
+    wait = Math.max(1, Math.ceil((PRESENCE.goneMs - away) / MINUTE));
+  return `L'hôte est absent depuis ${formatAway(away)} : tu pourras prendre sa place dans ${wait} min.`;
 }
