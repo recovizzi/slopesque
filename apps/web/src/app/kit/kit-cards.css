@@ -67,3 +67,14 @@
 .kit-bid.kit-focus-garde {
   padding-top: calc(var(--space-16) * 2); /* room for the half-cards */
 }
+/* a Tarot's poignée shown hovered (cards/TarotPhases.tsx): its trumps out at once, room above for them */
+.kit-peek-handful-1 .handful-btn[data-v='1'] .handful-peek-card,
+.kit-peek-handful-2 .handful-btn[data-v='2'] .handful-peek-card {
+  opacity: 1;
+  transition: none;
+  translate: 0 0;
+}
+.kit-bid.kit-peek-handful-1,
+.kit-bid.kit-peek-handful-2 {
+  padding-top: var(--space-16);
+}

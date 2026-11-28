@@ -52,8 +52,14 @@ export function tarotAt(s: TarotState): Tarot {
   return t;
 }
 
+/** At 5, my hand with the chien taken (18 cards). */
+export const CHIEN_5 = 'S1 D12 C6';
 /** At 4, ten trumps: a simple poignée to show before my first card. */
 export const HAND_POIGNEE = 'S3 S7 H1 H5 D2 D9 C4 C11 T1 T2 T4 T6 T8 T11 T13 T15 T17 T20';
+/** At 4, thirteen trumps and the Excuse: a simple or a double poignée. */
+export const HAND_POIGNEE_2 = 'S3 H5 D9 C4 T1 T2 T3 T5 T6 T8 T10 T11 T13 T14 T16 T18 T21 EX';
+/** At 5, seven trumps and the Excuse: a simple poignée of 8, the Excuse in it. */
+export const HAND_POIGNEE_5 = 'S3 S7 H5 D2 D9 C4 C11 T2 T4 T7 T9 T12 T15 T18 EX';
 
 /** The two widths of a stage: the panel's usual one, its narrowest. */
 export const KIT_WIDTHS = [

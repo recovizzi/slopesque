@@ -1,5 +1,5 @@
 // Tarot scoring: the taker's side, the Petit au bout, the count of the deal (marks, poignées, chelem).
-import { BIDS, HANDFUL_POINTS, NEED, isBout, points, type Tarot, type TPlay } from './cards.js';
+import { BIDS, CHELEM, HANDFUL_POINTS, NEED, isBout, points, type Tarot, type TPlay } from './cards.js';
 
 /** The taker's side (himself, his partner) or the defence: true for the taker's. */
 export const sideOf = (t: Tarot) => (x: string) => x === t.taker || (!!t.partner && x === t.partner);
@@ -35,7 +35,11 @@ export function count(t: Tarot) {
   const handfuls = Object.values(t.handfuls).reduce((n, h) => n + HANDFUL_POINTS[h.level - 1]!, 0) * sign; // to the side that won
   const all = t.winners.every(side),
     none = t.winners.every(x => !side(x));
-  const chelem = all ? (t.chelem ? 400 : 200) : (t.chelem ? -200 : 0) + (none ? -200 : 0);
+  const chelem = all
+    ? t.chelem
+      ? CHELEM.announced
+      : CHELEM.made
+    : (t.chelem ? CHELEM.missed : 0) + (none ? CHELEM.lost : 0);
   const score =
     (sign * (25 + Math.round(Math.abs(made - need))) + (petit === 'taker' ? 10 : petit === 'defense' ? -10 : 0)) *
       mult +

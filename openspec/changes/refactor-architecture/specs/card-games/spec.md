@@ -118,12 +118,92 @@ de ma main, à gauche, pendant toute la donne (enchères, appel, écart, jeu) : 
 des contrats et sert au jeu (poignée, coupe). Elle MUST rester hors des barres d'action (ni dans les enchères, ni à
 l'écart, ni au jeu), ne couvrir aucune carte de la main au repos (une carte levée passe devant elle) et dire dans son
 infobulle ce que sont les bouts. Les annonces du jeu (chelem, poignée) MUST avoir leur propre rangée au-dessus de
-« Jouer », et l'aide de l'écart tenir en une ligne (« Écart : 2 / 6 », la règle dans l'infobulle et sous le tapis).
+« Jouer », et la barre de l'écart tenir en une ligne (« Faire l'écart » ; le compte, « 2 / 6 », sur la pile de l'écart
+sous la pastille ; la règle sous le tapis).
 
 #### Scenario: Pendant l'écart
 - **WHEN** je fais mon écart à 360 px
-- **THEN** la pastille est en haut à gauche de ma main ; la barre montre « Écart : 0 / 6 » et « Faire l'écart » sur
-  une ligne
+- **THEN** la pastille est en haut à gauche de ma main, la pile de l'écart (« 0 / 6 ») sous elle ; la barre montre
+  « Faire l'écart » sur une ligne
+
+### Requirement: Confirmer un chelem
+Au Tarot, le preneur qui annonce un chelem (avant la première carte) SHALL d'abord le confirmer dans la fenêtre de
+confirmation de la bibliothèque (`ConfirmDialog`) : son titre, « Annoncer un chelem ? » ; la conséquence en une ligne,
+ses valeurs tirées du moteur (`packages/engines`, Tarot : `CHELEM`), jamais recopiées : « Tous les plis : +400 si tu
+les fais, −200 sinon. Tu entames. » ; « Annuler », puis l'action « Annoncer le chelem » en rouge (`danger`).
+L'annonce MUST ne partir qu'à la confirmation ; Échap, le fond ou « Annuler » referment la fenêtre sans rien envoyer.
+Le focus s'ouvre sur « Annuler » et revient ensuite au bouton « Annoncer un chelem ». L'attribut lu par les tests de
+bout en bout reste `data-action="tarot-chelem"` sur le bouton qui ouvre la fenêtre ; la fenêtre porte la classe
+`tarot-chelem-confirm`.
+
+#### Scenario: Annoncer puis confirmer
+- **WHEN** je suis le preneur, avant la première carte, et je clique « Annoncer un chelem »
+- **THEN** une fenêtre demande « Annoncer un chelem ? » et dit « Tous les plis : +400 si tu les fais, −200 sinon. Tu
+  entames. » ; rien n'est encore envoyé ; « Annoncer le chelem » l'annonce
+
+#### Scenario: Renoncer
+- **WHEN** la fenêtre du chelem est ouverte et j'appuie sur Échap (ou « Annuler »)
+- **THEN** elle se ferme, aucun chelem n'est annoncé, et le focus revient sur « Annoncer un chelem »
+
+### Requirement: Montrer une poignée
+Avant sa première carte, un joueur qui a assez d'atouts SHALL voir chaque poignée qu'il peut montrer comme une
+**pièce de la table**, compacte, à côté des autres annonces (un vrai bouton, au moins 24 × 24 px, son focus visible) :
+un petit éventail d'atouts dorés, son nom (« Simple poignée », « Double poignée », « Triple poignée »), son nombre
+d'atouts (« 10 atouts ») et sa prime sur un jeton (« +20 »). Les atouts montrés ne se choisissent pas : le moteur les
+prend (`handfulCards` : exactement leur nombre, les plus petits ; l'Excuse seulement si elle complète la poignée, aucun
+autre atout ne restant caché), et la pièce montre **ceux-là** : au survol ou au focus du clavier, un éventail de ces
+atouts (le numéro et l'image de chacun) sort au-dessus d'elle, comme les demi-cartes des contrats (environ 200 ms),
+sans intercepter de clic, et rentre quand le survol ou le focus part. Son nom accessible MUST tout dire : « Montrer une
+simple poignée : 20 points pour le camp qui gagne la donne ; 10 atouts montrés : 2, 5, 7, 9, 11, 12, 14, 16, 18 et
+19 ». Rien ne bouge avec `prefers-reduced-motion` (l'éventail apparaît). À 360 px, les pièces et le chelem passent à la
+ligne sans déborder, et l'éventail reste sur la scène. Les attributs lus par les tests de bout en bout restent
+`data-action="tarot-handful"` et `data-v` (1, 2, 3). La page `?kit` montre une poignée au repos, survolée, et deux
+poignées possibles.
+
+#### Scenario: La poignée et ses atouts
+- **WHEN** j'ai 12 atouts à 4, c'est ma première carte, et je survole la simple poignée
+- **THEN** la pièce dit « Simple poignée », « 10 atouts », « +20 » ; un éventail de mes 10 plus petits atouts sort
+  au-dessus d'elle ; au clic, ce sont eux que la table voit
+
+#### Scenario: L'Excuse complète la poignée
+- **WHEN** à 5, j'ai 7 atouts et l'Excuse
+- **THEN** la simple poignée dit « 8 atouts », et son éventail montre mes 7 atouts et l'Excuse
+
+### Requirement: Le Roi appelé dans ma main
+À 5, la carte à appeler que le preneur a lui-même en main SHALL porter une marque lisible sur la carte, un badge
+« seul » (pas une couleur seule) — un Roi, une Dame s'il a les 4 Rois, un Cavalier s'il a aussi les 4 Dames —, et son
+nom accessible MUST le dire : « Appeler le Roi de cœur — il est dans ta main : tu joues seul contre 4 » (les autres :
+« Appeler le Roi de pique »). Chaque carte reste un vrai bouton d'au moins 24 × 24 px au focus visible ; les attributs
+lus par les tests de bout en bout restent `data-action="tarot-call"` et `data-v`.
+
+#### Scenario: Mon propre Roi
+- **WHEN** je prends à 5 avec le Roi de cœur en main
+- **THEN** parmi les quatre Rois à appeler, celui de cœur porte « seul » ; un lecteur d'écran lit « Appeler le Roi de
+  cœur — il est dans ta main : tu joues seul contre 4 »
+
+### Requirement: L'écart sous le tapis
+Pendant son écart, le preneur SHALL voir son écart se faire : une carte choisie quitte l'éventail de sa main pour une
+**petite pile** à gauche, sous le tapis, sous la pastille des atouts, faite d'autant de places que l'écart (6 à 4, 3 à
+5) — vides, en pointillé, puis remplies l'une après l'autre — avec son compte (« 2 / 6 »). Une carte de la pile, cliquée,
+revient dans la main ; chacune est un vrai bouton d'au moins 24 × 24 px, nommé « Reprendre le 7 de pique », dans un
+groupe nommé « Ton écart : 2 cartes sur 6 ». Ce que l'écart accepte reste la règle du moteur (`canDiscard` : ni Roi ni
+bout ; un atout seulement sans autre choix) : ces cartes restent grisées dans la main, et la pile ne prend pas plus de
+cartes que l'écart. Une carte qui va à la pile (ou en revient) glisse depuis sa place (environ 250 ms) ; avec
+`prefers-reduced-motion`, elle y est aussitôt. L'éventail se resserre à droite de la pile ; rien ne déborde à 360 px.
+La barre garde « Faire l'écart », possible quand la pile est pleine (`data-action="tarot-ecart"`).
+
+#### Scenario: L'écart se fait
+- **WHEN** à 4, après une Garde, je clique le 7 de pique puis le Valet de trèfle dans ma main
+- **THEN** chacun glisse de l'éventail à la pile, sous la pastille ; la pile montre deux cartes, quatre places vides et
+  « 2 / 6 » ; « Faire l'écart » reste désactivé
+
+#### Scenario: Reprendre une carte
+- **WHEN** je clique le 7 de pique dans la pile
+- **THEN** il revient dans ma main, à sa place ; la pile dit « 1 / 6 »
+
+#### Scenario: À 5
+- **WHEN** je fais mon écart à 5, à 360 px
+- **THEN** la pile a trois places, l'éventail se tient à sa droite, et rien ne déborde
 
 ### Requirement: Quitter la table depuis l'en-tête
 Pendant une partie de cartes (après la première donne), un joueur assis à la table SHALL la quitter avec un bouton
