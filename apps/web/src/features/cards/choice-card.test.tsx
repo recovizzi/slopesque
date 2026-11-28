@@ -18,30 +18,22 @@ describe('a choice card', () => {
     { id: 'a', text: '×2' },
     { id: 'b', text: '51 pts' },
   ];
-  test('full: a button named by `label`, its name and points on it', () => {
-    render(<ChoiceCard name="Garde" label="Garde : tout" details={details} at={{ i: 1, n: 4 }} onClick={vi.fn()} />);
-    const b = screen.getByRole('button', { name: 'Garde : tout' });
-    expect(b.className).toBe('choice-card is-full');
-    expect(b.getAttribute('style')).toContain('--tilt: -0.5');
-    expect([...b.querySelectorAll('.choice-point')].map(p => p.textContent)).toEqual(['×2', '51 pts']);
-    expect(b.querySelector('.choice-details')).toBeNull();
-  });
-  test('compact: its two corners; the details on half-cards, hidden from a reader, never clicked', () => {
+  test('a button named by `label`: its two corners; its details on half-cards, hidden from a reader', () => {
     render(
-      <ChoiceCard layout="compact" name="Garde" corner="51 pts" label="x" details={details} at={{ i: 0, n: 4 }} />,
+      <ChoiceCard name="Garde" corner="51 pts" label="x" details={details} at={{ i: 1, n: 4 }} onClick={vi.fn()} />,
     );
     const b = screen.getByRole('button', { name: 'x' });
+    expect(b.className).toBe('choice-card');
+    expect(b.getAttribute('style')).toContain('--tilt: -0.5');
     expect(b.querySelector('.choice-card-name')?.textContent).toBe('Garde');
     expect(b.querySelector('.choice-card-corner')?.textContent).toBe('51 pts');
     expect(b.querySelector('.choice-details')?.getAttribute('aria-hidden')).toBe('true');
-    expect(b.querySelectorAll('.choice-detail')).toHaveLength(2);
+    expect([...b.querySelectorAll('.choice-detail')].map(d => d.textContent)).toEqual(['×2', '51 pts']);
   });
   test('cancelled: CANCEL over DEAL, no half-cards', () => {
-    render(
-      <ChoiceCard layout="compact" name="P" label="x" details={details} at={{ i: 0, n: 1 }} dealt cancelled disabled />,
-    );
+    render(<ChoiceCard name="P" corner="1" label="x" details={details} at={{ i: 0, n: 1 }} dealt cancelled disabled />);
     const b = screen.getByRole('button', { name: 'x' });
-    expect(b.className).toBe('choice-card is-compact is-dealt is-cancelled');
+    expect(b.className).toBe('choice-card is-dealt is-cancelled');
     expect([...b.querySelectorAll('.stamp')].map(s => s.className)).toEqual(['stamp stamp-round', 'stamp stamp-band']);
     expect(b.querySelector('.choice-details')).toBeNull();
   });
@@ -93,6 +85,16 @@ describe('the Tarot: the contracts as cards', () => {
       'Garde contre : multiplie par 6, 51 points avec 1 bout, le chien va à la défense sans être vu',
       null,
     ]);
+    const garde = bids()[1]!;
+    expect([
+      garde.querySelector('.choice-card-name')?.textContent,
+      garde.querySelector('.choice-card-corner')?.textContent,
+    ]).toEqual(['Garde', '51 pts']);
+    expect([...garde.querySelectorAll('.choice-detail')].map(d => d.textContent)).toEqual([
+      '×2',
+      '51 pts1 bout',
+      'chien pris',
+    ]);
     expect(screen.getByRole('button', { name: 'Passe' }).className).toContain('btn');
     expect(document.querySelector('.choice-hand')?.className).toBe('choice-hand is-arriving');
   });
@@ -139,7 +141,7 @@ describe('the Tarot: a contract played', () => {
     fireEvent.click(document.querySelector('[data-v="garde"]')!);
     const garde = document.querySelector<HTMLButtonElement>('[data-v="garde"]')!;
     expect([garde.className, !!garde.querySelector('.stamp-round'), send.mock.calls.length]).toEqual([
-      'choice-card is-compact is-dealt is-playing',
+      'choice-card is-dealt is-playing',
       true,
       0,
     ]);

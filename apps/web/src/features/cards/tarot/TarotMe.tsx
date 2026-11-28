@@ -21,15 +21,12 @@ export function TarotMe({
   me,
   name,
   act,
-  bidLayout,
 }: {
   t: Tarot;
   me: string;
   /** A seat's name (« Toi » for mine). */
   name: (seat: string) => string;
   act: TableActions;
-  /** The contracts' cards: compact (the table's) or full (the ?kit page compares them). */
-  bidLayout?: 'full' | 'compact';
 }) {
   const [chosen, choose] = useSelection(`${t.deal}:${t.phase}`);
   const mine = t.hands[me] ?? [],
@@ -65,7 +62,7 @@ export function TarotMe({
         />
       </div>
       {t.phase === 'bid' ? (
-        <TarotBidBar t={t} me={me} bouts={bouts} name={name} act={act} layout={bidLayout} />
+        <TarotBidBar t={t} me={me} bouts={bouts} name={name} act={act} />
       ) : (
         <TarotActions t={t} me={me} chosen={chosen} act={act} />
       )}

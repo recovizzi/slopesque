@@ -1,6 +1,7 @@
-// The Tarot's bidding bar (TarotBidBar): the four contracts as cards in a small hand, weakest first, each with its
-// multiplier (a chip), the points to make with my bouts and what happens to the chien (a small stack: face up, taken;
-// face down, counted for me; face down sent away, to the defence); « Passe » a plain button. On my turn the cards are
+// The Tarot's bidding bar (TarotBidBar): the four contracts as cards in a small hand, weakest first, each with its name
+// and the points to make with my bouts in two corners; hovered or focused, half-cards slide out with its multiplier (a
+// chip), the points and my bouts, what happens to the chien (a small stack: face up, taken; face down, counted for me;
+// face down sent away, to the defence); « Passe » a plain button. On my turn the cards are
 // dealt in; one chosen is played (a short pop and its DEAL seal) before the bid goes; a contract below the best bid is
 // greyed with a CANCEL stamp (over the DEAL of mine, outbid). BidCards draws it from its props alone (the ?kit page shows
 // it without a game). Spec: openspec refactor-architecture, card-games « Barre d'enchères du Tarot ».
@@ -19,7 +20,6 @@ import {
   contractState,
   DOG_LINE,
   DOG_TITLE,
-  DOG_WORD,
   terms,
   type Best,
   type Contract,
@@ -65,26 +65,14 @@ export interface BidCardsProps {
   waiting?: string;
   /** The contract I just played, its bid not yet sent (its pop, its seal). */
   playing?: Contract | null;
-  /** `compact` (the table's): the name and the points to make on the card, the rest on half-cards on hover and focus;
-   *  `full`: every detail on the card. */
-  layout?: 'full' | 'compact';
   onBid: (b: Bid) => void;
 }
 
 /** The contracts' cards and « Passe ». */
-export function BidCards({
-  bouts,
-  open,
-  said,
-  best,
-  waiting,
-  playing = null,
-  layout = 'compact',
-  onBid,
-}: BidCardsProps) {
+export function BidCards({ bouts, open, said, best, waiting, playing = null, onBid }: BidCardsProps) {
   const mine = open.length > 0;
   return (
-    <div className={`cg-actions tarot-bid is-${layout}`}>
+    <div className="cg-actions tarot-bid">
       <ChoiceHand label="Contrats" arriving={mine}>
         {CONTRACTS.map((c, i) => {
           const s = contractState(c, { open, said: playing ?? said, best }),
@@ -93,7 +81,6 @@ export function BidCards({
             <ChoiceCard
               key={c}
               at={{ i, n: CONTRACTS.length }}
-              layout={layout}
               name={t.name}
               corner={`${t.need} pts`}
               label={contractLabel(c, bouts, s, best)}
@@ -112,7 +99,7 @@ export function BidCards({
                 {
                   id: 'dog',
                   icon: <DogMark fate={t.dog} />,
-                  text: layout === 'compact' ? DOG_LINE[t.dog] : DOG_WORD[t.dog],
+                  text: DOG_LINE[t.dog],
                 },
               ]}
               dealt={s.dealt}
@@ -158,14 +145,12 @@ export function TarotBidBar({
   bouts,
   name,
   act,
-  layout,
 }: {
   t: TA.Tarot;
   me: string;
   bouts: number;
   name: (seat: string) => string;
   act: TableActions;
-  layout?: 'full' | 'compact';
 }) {
   const [playing, setPlaying] = useKeyed<Contract | null>(`${t.deal}:${t.turn}`, null),
     b = bidding(t, me, name);
@@ -181,7 +166,6 @@ export function TarotBidBar({
       {...b}
       waiting={t.turn && t.turn !== me ? name(t.turn) : undefined}
       playing={playing}
-      layout={layout}
       onBid={say}
     />
   );

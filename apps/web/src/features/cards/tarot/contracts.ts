@@ -20,9 +20,7 @@ export const CONTRACT_TONE: Record<Contract, ChipTone> = {
   contre: 'noir',
 };
 
-/** The chien: in a word on a full card, in two or three on a half-card, in a line for the tooltip, in a few words for a
- *  screen reader. */
-export const DOG_WORD: Record<TA.DogFate, string> = { taken: 'pris', counted: 'pour toi', defence: 'défense' };
+/** The chien: in a few words on a half-card, in a line for the tooltip, for a screen reader. */
 export const DOG_LINE: Record<TA.DogFate, string> = {
   taken: 'chien pris',
   counted: 'chien pour toi',

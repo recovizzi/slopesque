@@ -1,14 +1,12 @@
-/* A choice drawn as a card (ChoiceCard.tsx) in a small hand (ChoiceHand), and its stamps (Stamp.tsx). The card turns
-   by its place in the hand (--tilt, --drop: from its middle); hovered or focused it rises (a compact card's details
-   slide out from under it, on half-cards); taken, it rises a little and bears DEAL; no longer available, it settles
-   lower, greyed, CANCEL across it, and nothing happens on hover (the stamps: stamp.css). Its moves (dealt in, played,
-   stamped) are short, and none with `prefers-reduced-motion` (the state still shown). */
+/* A choice drawn as a card (ChoiceCard.tsx) in a small hand (ChoiceHand): its name in the top left corner, a figure in
+   the bottom right one. The card turns by its place in the hand (--tilt, --drop: from its middle); hovered or focused
+   it rises and its details slide out from under it, on half-cards; taken, it rises a little and bears DEAL; no longer
+   available, it settles lower, greyed, CANCEL across it, and nothing happens on hover (the stamps: stamp.css). Its
+   moves (dealt in, played, stamped) are short, and none with `prefers-reduced-motion` (the state still shown). */
 :root {
   --choice-out-bg: #d8d4ca; /* a card out of play: its paper greyed */
-  --choice-w: 78px; /* a full card */
-  --choice-h: 118px;
-  --choice-compact-w: 62px; /* a compact card: its two corners */
-  --choice-compact-h: 82px;
+  --choice-w: 62px; /* a card: its two corners */
+  --choice-h: 82px;
   --choice-tilt: 2.5deg; /* each step from the hand's middle */
   --choice-drop: 3px;
   --choice-lift: -8px;
@@ -47,10 +45,6 @@
     translate var(--duration) ease,
     scale var(--duration) ease;
 }
-.choice-card.is-compact {
-  width: var(--choice-compact-w);
-  height: var(--choice-compact-h);
-}
 .choice-card:disabled {
   cursor: default;
 }
@@ -70,16 +64,16 @@
   --lift: 6px;
   --scale: 0.94;
 }
-/* the face: paper, the table's edge; out of play, greyed */
+/* the face: paper, the table's edge, the name and the figure in two corners; out of play, greyed */
 .choice-card-face {
   position: absolute;
   inset: 0;
   z-index: var(--choice-z-face);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-2) var(--space-3);
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-3) var(--space-2);
   border: 1px solid var(--cg-edge);
   border-radius: var(--radius-md);
   background: var(--cg-paper);
@@ -104,64 +98,15 @@
 }
 .choice-card-name {
   font-weight: 800;
-  font-size: var(--text-sm);
-  text-align: center;
-  text-wrap: balance;
-}
-.choice-card-points {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-2xs);
-}
-.choice-point {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.choice-point > span {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.choice-point .chip-svg {
-  width: 20px;
-  height: 20px;
-}
-.choice-point b,
-.choice-detail b {
-  font-size: var(--text-sm);
-}
-.choice-point b {
-  line-height: 1;
-}
-.choice-card small {
-  font-size: var(--text-2xs);
-}
-.choice-mult {
-  font-weight: 800;
-  font-size: var(--text-sm);
-}
-.is-full .choice-card-face {
-  gap: var(--space-2);
-}
-/* compact: the name in the top left corner, the figure in the bottom right one */
-.is-compact .choice-card-face {
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: var(--space-3) var(--space-3) var(--space-2);
-}
-.is-compact .choice-card-name {
   font-size: var(--text-xs);
-  text-align: left;
+  text-wrap: balance;
 }
 .choice-card-corner {
   align-self: flex-end;
   font-weight: 800;
   font-size: var(--text-xs);
 }
-/* compact: the half-cards, hidden under the card, slide out above it (the first card's to the right, the last one's
+/* the half-cards, hidden under the card, slide out above it (the first card's to the right, the last one's
    to the left: on the stage); never in the way of a click */
 .choice-details {
   position: absolute;
@@ -215,6 +160,12 @@
   width: 18px;
   height: 18px;
 }
+.choice-detail b {
+  font-size: var(--text-sm);
+}
+.choice-detail small {
+  font-size: var(--text-2xs);
+}
 .choice-detail > span {
   display: flex;
   align-items: baseline;
@@ -257,8 +208,6 @@
     gap: var(--space-2);
   }
   .choice-card {
-    --choice-w: 72px;
-    --choice-h: 114px;
     --choice-tilt: 2deg;
   }
 }

@@ -43,8 +43,8 @@ Quand vient l'enchère au Tarot, le joueur SHALL voir les quatre contrats comme 
 posées en petite main de la plus faible à la plus forte (Prise, Garde, Garde sans, Garde contre), chacune un vrai
 bouton ; « Passe » reste un bouton simple. Ce que prendre un contrat implique vient des règles du moteur
 (`packages/engines`, Tarot : multiplicateur, points à faire selon les bouts, sort du chien), jamais recopié :
-- la carte **compacte** (celle de la table) porte son nom dans le coin haut gauche et les **points à faire avec mes
-  bouts du moment** dans le coin bas droit (« 51 pts »), comme les index d'une carte ;
+- chaque carte porte seulement son **nom** dans le coin haut gauche et les **points à faire avec mes bouts du
+  moment** dans le coin bas droit (« 51 pts »), comme les index d'une carte ;
 - au **survol** ou au **focus du clavier**, des **demi-cartes** sortent de sous la carte (environ 200 ms) et donnent
   le détail, quelques mots ou une icône chacune : le **multiplicateur** (un jeton et « ×2 »), les **points avec mes
   bouts** (« 51 pts · 1 bout »), le **sort du chien** (une petite pile : face visible, « chien pris » ; face cachée,
@@ -69,7 +69,8 @@ attendre. Pas mon tour : les cartes attendent plus bas, désactivées, et l'on l
 passé · Malo parle… »). Chaque cible mesure au moins 24 × 24 px ; le focus se voit ; un état ne se dit jamais par la
 seule couleur (tampon, texte, position, désactivation). La barre MUST tenir à 360 px sans déborder (« Passe » passe
 sous les cartes) ; les attributs lus par les tests de bout en bout restent `data-action="tarot-bid"` et
-`data-v` (`pass`, `prise`, `garde`, `sans`, `contre`).
+`data-v` (`pass`, `prise`, `garde`, `sans`, `contre`). La page `?kit` montre ces états : au repos, survolée, au
+clavier, DEAL, CANCEL sur DEAL, CANCEL jamais prise et survolée, pas mon tour, avec ma main à 4 et à 5.
 
 #### Scenario: Mon tour, rien d'annoncé
 - **WHEN** c'est à moi de parler, personne n'a pris, et j'ai 1 bout
@@ -95,6 +96,16 @@ sous les cartes) ; les attributs lus par les tests de bout en bout restent `data
 - **WHEN** Léa a dit Garde sans et c'est à moi
 - **THEN** Prise, Garde et Garde sans portent « CANCEL », grisées et désactivées ; les survoler ne montre rien ; seules
   la Garde contre et « Passe » se cliquent
+
+#### Scenario: Pas mon tour
+- **WHEN** Malo parle et j'ai passé
+- **THEN** les cartes attendent plus bas, désactivées, « Passe » aussi, et la barre dit « Tu as passé · Malo
+  parle… » ; survoler une carte encore en jeu montre ses demi-cartes
+
+#### Scenario: Mouvement réduit
+- **WHEN** le système demande moins de mouvement (`prefers-reduced-motion`) et je clique la Garde contre
+- **THEN** rien ne bouge : le DEAL est là tout de suite, l'enchère part aussitôt, et les demi-cartes apparaissent
+  sans glisser au survol
 
 #### Scenario: Panneau le plus étroit
 - **WHEN** le panneau a sa largeur minimale (360 px), au Tarot à 4 ou à 5
