@@ -14,7 +14,7 @@ import { bidReady, suitTitle, trumpLabel, valueLabel, valueName, valueTone, type
 type G = CO.Coinche;
 const NO_BID: BidChoice = { value: null, suit: null };
 
-export interface BidFormProps {
+interface BidFormProps {
   /** The values I may still bid (above the last bid); the others are shown disabled. */
   open: number[];
   bid: BidChoice;

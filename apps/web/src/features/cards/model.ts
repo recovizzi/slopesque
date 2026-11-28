@@ -156,6 +156,6 @@ export interface Step {
   total?: boolean;
 }
 /** « 36,5 »; « 1 point », « 41 points »; « +12 », « −10 », « 0 ». */
-export const num = (n: number) => String(n).replace('.', ',');
+const num = (n: number) => String(n).replace('.', ',');
 export const pts = (n: number) => `${num(n)} point${Math.abs(n) >= 2 ? 's' : ''}`;
 export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');

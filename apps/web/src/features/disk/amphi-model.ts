@@ -56,7 +56,7 @@ export function seatPath(col: number, row: number) {
 export const SEAT_PATHS: string[] = Array.from({ length: COLS * ROWS }, (_, s) => seatPath(colOf(s), rowOf(s)));
 
 /** A plain annular sector between two values and two radii. */
-export function sector(a: number, b: number, r0: number, r1: number) {
+function sector(a: number, b: number, r0: number, r1: number) {
   return `M${P(a, r0)} L${P(a, r1)} A${r1} ${r1} 0 0 1 ${P(b, r1)} L${P(b, r0)} A${r0} ${r0} 0 0 0 ${P(a, r0)} Z`;
 }
 

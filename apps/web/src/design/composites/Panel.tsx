@@ -10,7 +10,7 @@ import { cls } from '../cls';
 import { Icon, type IconName } from '../primitives/Icon';
 
 export type PanelTone = 'plain' | 'sunken' | 'accent' | 'ok' | 'danger' | 'dashed';
-export type PanelPad = 'xs' | 'sm' | 'md' | 'lg';
+type PanelPad = 'xs' | 'sm' | 'md' | 'lg';
 export type PanelProps = Omit<ComponentProps<'div'>, 'title'> & {
   as?: 'div' | 'section' | 'aside' | 'article';
   tone?: PanelTone;

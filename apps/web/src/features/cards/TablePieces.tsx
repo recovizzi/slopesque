@@ -12,7 +12,7 @@
 import type { ReactNode } from 'react';
 import { Button, cls, IconButton, Note } from '../../design';
 
-export interface LeaveTableButtonProps {
+interface LeaveTableButtonProps {
   onLeave: () => void;
   when?: 'playing' | 'before';
   /** While playing: what leaving does, in the tooltip after « Quitter la table — ». */
@@ -45,7 +45,7 @@ export function LeaveTableButton({
   );
 }
 
-export interface WatchBarProps {
+interface WatchBarProps {
   text?: ReactNode;
   label?: ReactNode;
   icon?: boolean;

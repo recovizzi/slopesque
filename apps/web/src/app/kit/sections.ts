@@ -14,14 +14,14 @@ export const LAYERS = [
   { id: 'game', title: 'Pièces de jeu' },
   { id: 'cards', title: 'Table de cartes' },
 ] as const;
-export type KitLayer = (typeof LAYERS)[number]['id'];
+type KitLayer = (typeof LAYERS)[number]['id'];
 
 interface SectionModule {
   title: string;
   order?: number;
   default: ComponentType;
 }
-export interface KitSection {
+interface KitSection {
   id: string;
   layer: KitLayer;
   title: string;

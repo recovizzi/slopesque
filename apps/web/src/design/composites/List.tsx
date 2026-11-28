@@ -14,7 +14,7 @@
 import type { ReactNode } from 'react';
 import { cls } from '../cls';
 
-export type ListVariant = 'framed' | 'divided' | 'bare';
+type ListVariant = 'framed' | 'divided' | 'bare';
 
 export interface ListProps {
   as?: 'ul' | 'ol';

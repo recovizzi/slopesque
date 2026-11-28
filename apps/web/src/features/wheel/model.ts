@@ -21,7 +21,7 @@ const TURNS = 6; // full turns before stopping on the drawn angle
 /** A coordinate as written in the SVG (two decimals). */
 export const f = (n: number) => n.toFixed(2);
 /** The point at `deg` degrees clockwise from the top, `r` from the centre. */
-export const at = (deg: number, r: number): [number, number] => [
+const at = (deg: number, r: number): [number, number] => [
   C + r * Math.sin((deg * Math.PI) / 180),
   C - r * Math.cos((deg * Math.PI) / 180),
 ];

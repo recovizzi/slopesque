@@ -7,7 +7,7 @@ import { Drawer, DrawerBody, IconButton, Tabs } from '../../design';
 
 export type SettingsTab = 'profile' | 'extension' | 'game';
 
-export interface SettingsDrawerProps {
+interface SettingsDrawerProps {
   open: boolean;
   tab: SettingsTab;
   onTab: (t: SettingsTab) => void;

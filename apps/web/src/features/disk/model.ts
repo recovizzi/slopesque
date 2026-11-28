@@ -38,7 +38,7 @@ export function valueAt(x: number, y: number): number | null {
 /** The half disk's outline (its fill, and its stroke on top of the rays). */
 export const OUTLINE = `M${CX - R} ${CY} A${R} ${R} 0 0 1 ${CX + R} ${CY} Z`;
 
-export interface Segment {
+interface Segment {
   x1: string | number;
   y1: string | number;
   x2: string | number;

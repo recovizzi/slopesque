@@ -9,8 +9,6 @@ import { Button, Modal, ModalButtons } from '../../design';
 import { checkError, codeReady, codeTitle, sameCode, type CodeMode } from './model';
 import { ChooseStep, ConfirmStep, EditStep } from './CodeSteps';
 
-export type { CodeMode } from './model';
-
 interface CodeModalProps {
   first: boolean;
   start: CodeMode | null;

@@ -9,7 +9,7 @@ import { seatCols, type Late, type Seated } from './model';
 
 const BOT_TITLE = 'Un robot joue cette place';
 /** Something to show (not only null, false or empty lists). */
-export const filled = (node: ReactNode) => Children.toArray(node).length > 0;
+const filled = (node: ReactNode) => Children.toArray(node).length > 0;
 
 /** The robot's icon: a robot plays the seat (for a player who left: until the end of the round); its name for a
  *  screen reader, « Robot ». */

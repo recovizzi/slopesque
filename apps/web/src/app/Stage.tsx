@@ -13,7 +13,7 @@ import { PollStage, WheelStage } from '../features/poll/PollWheel';
 import { RoomPage } from '../features/rooms/RoomPage';
 import { WebStage } from '../features/web/WebStage';
 
-export interface StageProps {
+interface StageProps {
   /** The code drawn at the first launch (kept only after « Continuer »). */
   welcomeCode: string;
   blocked: boolean;

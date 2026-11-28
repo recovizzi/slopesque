@@ -4,7 +4,7 @@
 // The order of the old HTML helpers is kept (links first, then the emoji in the text between them).
 import { findLinks } from './links';
 
-export type Segment =
+type Segment =
   | { kind: 'text'; text: string }
   | { kind: 'link'; text: string; href: string }
   | { kind: 'emoji'; text: string; code: string }

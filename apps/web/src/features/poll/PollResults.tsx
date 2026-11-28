@@ -10,7 +10,7 @@ import { answers as answersText, percent, picOf, tempColor, type Point } from '.
 import type { ShownPoll } from './PollAnswer';
 
 export type Outcome = NonNullable<PollView['outcome']>;
-export interface Who {
+interface Who {
   name: (id: string) => string;
   color: (id: string) => string;
 }
