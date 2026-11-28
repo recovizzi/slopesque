@@ -7,19 +7,27 @@ import { Contract } from './CoincheCard';
 type K = { value: number; suit: CO.Trump; mult: number };
 
 export const ContractAnnounce = ({ name, k }: { name: string; k: K }) => (
-  <Announce className="take" kicker="Fin des enchères" highlight={<Contract k={k} />}>
+  <Announce className="take co-announce" kicker="Fin des enchères" highlight={<Contract k={k} />}>
     {`${name} prend`}
   </Announce>
 );
 
 export const CoincheAnnounce = ({ name, sur }: { name: string; sur: boolean }) => (
-  <Announce className="take co-coinche" kicker={sur ? '×4' : '×2'} highlight={sur ? 'Surcoinche !' : 'Coinche !'}>
+  <Announce
+    className="take co-announce co-coinche"
+    kicker={sur ? '×4' : '×2'}
+    highlight={sur ? 'Surcoinche !' : 'Coinche !'}
+  >
     {name}
   </Announce>
 );
 
 export const BeloteAnnounce = ({ name, said }: { name: string; said: number }) => (
-  <Announce className="take" kicker="Roi et Dame d'atout : 20 points" highlight={said > 1 ? 'Rebelote !' : 'Belote !'}>
+  <Announce
+    className="take co-announce"
+    kicker="Roi et Dame d'atout : 20 points"
+    highlight={said > 1 ? 'Rebelote !' : 'Belote !'}
+  >
     {name}
   </Announce>
 );

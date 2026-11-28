@@ -116,7 +116,7 @@ button.hd-rack-pile:disabled {
 .hd-bet-spot .hd-act {
   align-self: center;
 }
-.hd-table.is-many .hd-seat .avatar {
+.hd-table.is-many .hd-seat .seat-avatar {
   display: none;
 }
 .hd-table.is-many .hd-seat {
@@ -150,7 +150,7 @@ button.hd-rack-pile:disabled {
   .hd-felt {
     gap: var(--space-3);
   }
-  .hd-seat .avatar {
+  .hd-seat .seat-avatar {
     display: none;
   }
   .hd-table .cg-seats {

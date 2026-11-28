@@ -1,5 +1,5 @@
 /* Drawer: the side panels (.drawer-left, .drawer-right + .backdrop), open while an ancestor has .left-open /
-   .right-open (App puts them on <body>). */
+   .right-open (App puts them on <body>). Its body (.drawer-body) scrolls: its children keep their height. */
 .drawer {
   background: var(--surface);
   display: flex;
@@ -12,6 +12,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+}
+.drawer-body > * {
+  flex-shrink: 0;
 }
 
 .drawer-left {

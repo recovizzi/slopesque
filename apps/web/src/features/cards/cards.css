@@ -31,10 +31,12 @@
   --cg-muted: #6b6860;
   --cg-overlay: rgb(12 18 15 / 0.82);
   --cg-robot: #8a8f98;
+  --cg-view-bg: rgb(6 18 12 / 0.8);
 }
 /* The card table's own geometry: the felt's rim and depth, the rings of a seat (its turn, its tricks shown: won.css),
    the robot's corner mark (seats.css), and the table's stacking, under the won pile (--z-raised): a seat's corner
-   marks, then what covers the seats (the kick button, the results, a note), then the Tarot's tricks seen again. */
+   marks, then what covers the seats (the kick button, the results, a note), then the tricks seen again (their view
+   clear of the table's head and of my hand: --cg-tricks-pad). */
 :root {
   --cg-felt-shadow: inset 0 0 0 3px var(--cg-felt-line), inset 0 0 30px var(--shade-35);
   --cg-ring-turn: 0 0 0 3px var(--cg-gold-glow);
@@ -44,6 +46,7 @@
   --cg-z-mark: 2;
   --cg-z-over: 3;
   --cg-z-view: 4;
+  --cg-tricks-pad: 54px var(--space-7) 62px;
 }
 /* card games (CardsStage): the table instead of the game area — a header (TableHead), the other players,
    the trick, my hand in a fan */

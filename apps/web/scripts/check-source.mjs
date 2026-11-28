@@ -15,20 +15,20 @@
 //      does not enforce it): the effect event is for useEffect and listeners only.
 //   9. the layers of design/ (tokens → primitives → composites → game: each imports only the layers above it), and
 //      design/ reads neither the store nor the network (scripts/design-layers.mjs);
-//  10. the component library's guardrails, counted by scripts/library-rules.mjs, as a ratchet (scripts/ratchet.mjs:
-//      the counts recorded in scripts/source-ratchet.mjs may only go down; `pnpm --filter @slopesque/web ratchet`
-//      writes them again): no root class of the library styled outside design/, no class styled only by another
-//      feature, layout values through tokens (one that has an exact token: always an error), every export of
-//      design/index.ts in the ?kit page and in a test, no confirm( / alert( / prompt(, `as CSSProperties` only in
-//      design/, no block of declarations repeated in two stylesheets.
-// Provisional exceptions: scripts/source-allowlist.mjs (each with its owner; the list only shrinks).
+//  10. the component library's guardrails, found by scripts/library-rules.mjs, strict (scripts/library-check.mjs): no
+//      root class of the library styled outside design/, no class styled only by another feature, layout values
+//      through tokens, every export of design/index.ts in the ?kit page, in a test and used by the app, no confirm( /
+//      alert( / prompt(, `as CSSProperties` only in design/, no block of declarations repeated in two stylesheets.
+// Exceptions: scripts/source-allowlist.mjs, each one named with its reason (the lists only shrink).
 import fs from 'node:fs';
 import path from 'node:path';
 import { designLayerProblems } from './design-layers.mjs';
 import { effectEventCalls } from './effect-events.mjs';
+import { libraryProblems } from './library-check.mjs';
 import { LIBRARY_CLASSES, measures } from './library-rules.mjs';
-import { ratchetProblems, recorded, writeRatchet } from './ratchet.mjs';
-import { COLOURS_TS, CONTROLS, CSS_IMPORTS, DOM_BUILD, HTML } from './source-allowlist.mjs';
+import * as allowlist from './source-allowlist.mjs';
+
+const { COLOURS_TS, CONTROLS, CSS_IMPORTS, DOM_BUILD, HTML } = allowlist;
 
 const SRC = path.resolve(import.meta.dirname, '../src');
 const files = [];
@@ -234,14 +234,9 @@ for (const f of files)
 // ---- the layers of design/ (9)
 errors.push(...designLayerProblems(SRC, files));
 
-// ---- the library's guardrails (10), as a ratchet; `--ratchet` writes the counts again (lowered, never raised)
+// ---- the library's guardrails (10): every finding is an error, unless it is a named exception
 const library = measures(SRC, files);
-if (process.argv.includes('--ratchet')) {
-  const refused = writeRatchet(library.lists, await recorded());
-  if (refused.length) errors.push(...refused);
-  else console.log('✓ scripts/source-ratchet.mjs written');
-}
-errors.push(...library.strict, ...ratchetProblems(library.lists, await recorded()));
+errors.push(...library.strict, ...libraryProblems(library.lists, allowlist));
 
 if (errors.length) {
   console.error(errors.map(e => `✗ ${e}`).join('\n'));

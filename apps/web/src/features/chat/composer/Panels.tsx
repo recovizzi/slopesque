@@ -4,7 +4,7 @@
 import type { ReactNode } from 'react';
 import type { StickerView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
-import { Button, Choice, Field, Icon, IconButton, Note, Panel, PanelHead, Pressable, TextInput } from '../../../design';
+import { Button, Choice, Field, IconButton, ImageGrid, Note, Panel, PanelHead, TextInput } from '../../../design';
 import { removeSticker } from '../actions';
 import { fmtSize } from '../model';
 import type { Attachments } from './useAttachments';
@@ -140,27 +140,14 @@ function StickerPanel({ onClose, onPick }: { onClose: () => void; onPick: (st: S
   return (
     <ChatPanel kind="stickers">
       {head}
-      <ul className="sticker-grid">
-        {list.map(st => (
-          <li key={st.id}>
-            <Pressable
-              className="sticker-item"
-              title="Choisir (il attend au-dessus du champ)"
-              onClick={() => onPick(st)}
-            >
-              <img src={st.src} width={st.w} height={st.h} alt="Sticker" />
-            </Pressable>
-            <Pressable
-              className="sticker-del"
-              title="Retirer des stickers du salon"
-              aria-label="Retirer"
-              onClick={() => void removeSticker(st.id)}
-            >
-              <Icon name="close" />
-            </Pressable>
-          </li>
-        ))}
-      </ul>
+      <ImageGrid
+        items={list}
+        alt="Sticker"
+        title="Choisir (il attend au-dessus du champ)"
+        onPick={onPick}
+        onRemove={st => void removeSticker(st.id)}
+        removeTitle="Retirer des stickers du salon"
+      />
     </ChatPanel>
   );
 }

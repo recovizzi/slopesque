@@ -1,17 +1,16 @@
 // A card centred in the stage (`.room-card`): a page instead of the game (no room, a server down, the first launch,
-// an integration that doesn't answer). `tone` colours the title: `offline` and `unknown` red, `pending` amber.
-// Props: `title`, `tone`, `className`, children. `Card` is its former name, kept. Its sheet: page-card.css.
+// an integration that doesn't answer). `tone` colours the title: `offline` and `unknown` red, `pending` amber,
+// `accent` (the welcome page). Props: `title`, `tone`, `className`, children. CSS custom properties, set on the
+// feature's own class: --page-card-width (440px), --page-card-gap (between its parts, --space-6). Sheet: page-card.css.
 import type { ReactNode } from 'react';
 import { cls } from '../cls';
 
 export interface PageCardProps {
   title?: ReactNode;
-  tone?: 'offline' | 'unknown' | 'pending';
+  tone?: 'offline' | 'unknown' | 'pending' | 'accent';
   className?: string;
   children?: ReactNode;
 }
-/** The former name of `PageCardProps`. */
-export type CardProps = PageCardProps;
 
 export function PageCard({ title, tone, className, children }: PageCardProps) {
   return (
@@ -21,6 +20,3 @@ export function PageCard({ title, tone, className, children }: PageCardProps) {
     </div>
   );
 }
-
-/** The former name of `PageCard`: its users do not change. */
-export const Card = PageCard;

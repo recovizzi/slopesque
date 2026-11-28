@@ -1,0 +1,120 @@
+// @vitest-environment happy-dom
+// The pieces the other tests leave out: Dot, Select, Who, RichText, Drawer and DrawerBody (their markup), HoverTip (the
+// names of a [data-names] in its tip while hovered), ImageGrid (pick a picture, remove one).
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderToStaticMarkup as html } from 'react-dom/server';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { Dot, Drawer, DrawerBody, HoverTip, ImageGrid, RichText, Select, Who } from '.';
+
+afterEach(cleanup);
+
+describe('markup', () => {
+  test('Dot: its colour and size', () => {
+    expect(html(<Dot color="red" />)).toBe('<span class="dot" style="--c:red"></span>');
+    expect(html(<Dot color="red" size="md" className="x" />)).toBe('<span class="dot md x" style="--c:red"></span>');
+  });
+  test('Who: a name in its colour', () => {
+    expect(html(<Who name="Léa" hue={222} />)).toMatch(/^<b style="color:[^"]+">Léa<\/b>$/);
+  });
+  test('RichText: no HTML, a link, a custom emoji, a shortcode', () => {
+    const out = html(
+      <RichText
+        text="<b>x</b> exemple.org :kit: :rire:"
+        custom={[{ name: 'kit', url: 'k.png' }]}
+        codes={c => (c === 'rire' ? '😂' : undefined)}
+      />,
+    );
+    expect(out).toContain('&lt;b&gt;x&lt;/b&gt;');
+    expect(out).toMatch(/<a class="msg-link" href="https:\/\/exemple\.org"[^>]*target="_blank"/);
+    expect(out).toContain('<img class="emoji-custom" src="k.png" alt=":kit:" title=":kit:"');
+    expect(out).toContain('😂');
+  });
+  test('Drawer: the left one alone, the right one after its backdrop; DrawerBody', () => {
+    expect(html(<Drawer side="left">x</Drawer>)).toBe('<aside class="drawer drawer-left">x</aside>');
+    expect(
+      html(
+        <Drawer side="right">
+          <DrawerBody>y</DrawerBody>
+        </Drawer>,
+      ),
+    ).toBe('<div class="backdrop"></div><aside class="drawer drawer-right"><div class="drawer-body">y</div></aside>');
+  });
+});
+
+describe('behaviour', () => {
+  test('Select: its options, the value chosen', async () => {
+    const onChange = vi.fn();
+    render(
+      <Select
+        aria-label="Jeu"
+        value="a"
+        onChange={onChange}
+        options={[
+          { value: 'a', label: 'A' },
+          { value: 'b', label: 'B' },
+          { value: 'c', label: 'C', disabled: true },
+        ]}
+      />,
+    );
+    expect(screen.getByRole('option', { name: 'C' })).toHaveProperty('disabled', true);
+    await userEvent.selectOptions(screen.getByLabelText('Jeu'), 'b');
+    expect(onChange).toHaveBeenCalledWith('b');
+  });
+  test('Drawer: a click on the right one’s backdrop closes it', async () => {
+    const onClose = vi.fn();
+    const { container } = render(<Drawer side="right" onClose={onClose} />);
+    await userEvent.click(container.querySelector('.backdrop')!);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+  test('HoverTip: the names of what is hovered, then nothing', () => {
+    render(
+      <>
+        <HoverTip />
+        <span data-names="Léa, Tom">2</span>
+        <span>rien</span>
+      </>,
+    );
+    const tip = document.querySelector<HTMLElement>('.tip')!;
+    expect(tip.hidden).toBe(true);
+    fireEvent.pointerOver(screen.getByText('2'));
+    expect(tip.hidden).toBe(false);
+    expect(tip.textContent).toBe('Léa, Tom');
+    fireEvent.pointerOver(screen.getByText('rien'));
+    expect(tip.hidden).toBe(true);
+  });
+  test('ImageGrid: a picture picked, one removed, the e2e marks on each button', async () => {
+    const onPick = vi.fn(),
+      onRemove = vi.fn();
+    const items = [
+      { id: 'a', src: 'a.png', w: 10, h: 10 },
+      { id: 'b', src: 'b.png' },
+    ];
+    const { container } = render(
+      <ImageGrid
+        items={items}
+        alt="Sticker"
+        title="Choisir"
+        onPick={onPick}
+        itemProps={it => ({ 'data-id': it.id })}
+        onRemove={onRemove}
+        removeTitle="Retirer du salon"
+      />,
+    );
+    expect(container.querySelector('ul.sticker-grid')?.children).toHaveLength(2);
+    await userEvent.click(container.querySelector('[data-id="b"]')!);
+    expect(onPick).toHaveBeenCalledWith(items[1]);
+    const remove = screen.getAllByRole('button', { name: 'Retirer' });
+    expect(remove[0].className).toBe('sticker-del');
+    expect(remove[0].title).toBe('Retirer du salon');
+    await userEvent.click(remove[0]);
+    expect(onRemove).toHaveBeenCalledWith(items[0]);
+  });
+  test('ImageGrid: no ✕ without onRemove', () => {
+    const { container } = render(
+      <ImageGrid items={[{ id: 'a', src: 'a.png' }]} alt="Sticker" title="Mettre" onPick={() => undefined} />,
+    );
+    expect(container.querySelector('.sticker-del')).toBeNull();
+    expect(container.querySelector('.sticker-item img')?.getAttribute('alt')).toBe('Sticker');
+  });
+});

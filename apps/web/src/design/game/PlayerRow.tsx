@@ -1,6 +1,6 @@
 // A player's row in a list (`.player-row`, a ListRow in a List): the rank, the avatar (or a dot of the player's
 // colour), the name with its marks (PlayerName), a line under it, and what goes at the end (a score, a badge, the
-// host's « donner l'hôte »). The players' list, the ranking, the social credit's window and the Palmarès build on it.
+// host's « donner l'hôte »). The players' list, the ranking and the social credit's window build on it.
 //   name, hue, photo                   the player (Avatar; the hue gives --c)
 //   me, host, presence, spectator, bot, crown   PlayerName's marks (`me` also tints the row: .is-me; `bot`: the robot's
 //              avatar; `crown` false: the host's crown not after the name)

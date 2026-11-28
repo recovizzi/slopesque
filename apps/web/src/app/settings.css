@@ -195,10 +195,6 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.drawer-body > .field,
-.drawer-body > .ro-head {
-  flex-shrink: 0;
-}
 /* the Extension tab's bottom: the version in a bubble (a Badge) */
 .versions {
   margin-top: auto;

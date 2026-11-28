@@ -4,22 +4,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import {
-  Card,
-  Choice,
-  DropZone,
-  EmptyState,
-  List,
-  ListRow,
-  LoadingState,
-  Note,
-  PageCard,
-  Panel,
-  PanelHead,
-  Thumb,
-  useFileDrop,
-} from '.';
-import { dragHasFiles, isImage, pickDropped } from './hooks';
+import { Choice, DropZone, EmptyState, List, ListRow, LoadingState, Note, PageCard, Panel, PanelHead, Thumb } from '.';
+import { dragHasFiles, isImage, pickDropped, useFileDrop } from './hooks';
 
 afterEach(cleanup);
 const file = (name: string, type: string) => new File(['x'], name, { type });
@@ -34,9 +20,11 @@ describe('markup', () => {
       '<div class="panel-head"><b class="panel-title">Vote</b><span class="panel-aside">2/4</span></div>',
     );
   });
-  test('PageCard keeps its alias Card', () => {
-    expect(Card).toBe(PageCard);
+  test('PageCard: its tones', () => {
     expect(html(<PageCard title="Oups" tone="offline" />)).toBe('<div class="room-card offline"><h1>Oups</h1></div>');
+    expect(html(<PageCard title="Bienvenue" tone="accent" />)).toBe(
+      '<div class="room-card accent"><h1>Bienvenue</h1></div>',
+    );
   });
   test('Note align and size, EmptyState (framed), LoadingState', () => {
     expect(html(<Note align="center">x</Note>)).toBe('<p class="note align-center">x</p>');

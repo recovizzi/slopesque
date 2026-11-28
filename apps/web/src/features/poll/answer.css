@@ -84,14 +84,6 @@
   --crown-shift: -1px;
   margin-right: var(--space-2);
 }
-.poll-bars {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
 /* a choice's line: its picture and name, its share (a Meter: soft, the number 1's in the accent), its count */
 .bar-row {
   display: grid;
@@ -172,15 +164,6 @@
   --badge-pad: 1px var(--space-3);
   --badge-weight: 800;
   --badge-ring: 0 0 0 2px var(--bg);
-}
-.poll-temps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  justify-content: center;
 }
 .temp {
   display: flex;

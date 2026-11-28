@@ -60,7 +60,7 @@ function HostWord({ mode, pick, send }: Props) {
           Lancer le tour
         </Button>
       </div>
-      <p className="hint">
+      <p className="disk-hint">
         {mode === 'amphi'
           ? 'Écris un mot, puis clique sur une colonne de sièges pour placer ta réponse.'
           : 'Écris un mot, puis clique dans le demi-disque pour placer ton rayon.'}
@@ -72,7 +72,7 @@ function HostWord({ mode, pick, send }: Props) {
 function Waiting({ role, host, send }: Props) {
   return (
     <Stack align="center" className="disk-actions">
-      <p className="hint">
+      <p className="disk-hint">
         {host ? (
           <>
             <Who name={host.name} hue={host.hue} /> choisit un mot…
@@ -111,7 +111,7 @@ function Guessing(p: Props) {
     return (
       <Stack align="center" className="disk-actions">
         {word}
-        <p className="hint">Les candidats choisissent leur {thing}…</p>
+        <p className="disk-hint">Les candidats choisissent leur {thing}…</p>
         <Chips {...p} />
         {role === 'spectator' && <Join send={send} />}
       </Stack>
@@ -120,13 +120,13 @@ function Guessing(p: Props) {
     <Stack align="center" className="disk-actions">
       {word}
       {me in d.guesses ? (
-        <p className="hint">{mode === 'amphi' ? 'Siège validé' : 'Rayon validé'}. En attente des autres…</p>
+        <p className="disk-hint">{mode === 'amphi' ? 'Siège validé' : 'Rayon validé'}. En attente des autres…</p>
       ) : (
         <>
           <Button size="big" disabled={pick === null} onClick={() => void send('disk:guess', { value: pick })}>
             Valider mon {thing}
           </Button>
-          <p className="hint">
+          <p className="disk-hint">
             {mode === 'amphi'
               ? 'Clique sur un siège libre : où places-tu ce mot ?'
               : 'Clique dans le demi-disque : où places-tu ce mot ?'}

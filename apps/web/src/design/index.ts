@@ -6,18 +6,17 @@
 // the activities share); cls.ts and hooks.ts serve them all. Their styles sit next to them (one file per piece,
 // imported in the order of app/styles.ts), on the tokens of tokens/tokens.css. Features import this file only.
 // Dev: `pnpm dev`, then http://localhost:23173/?kit shows every piece, light and dark.
-export { Avatar, colorOf, type AvatarProps, type AvatarSize } from './primitives/Avatar';
+export { Avatar, type AvatarProps, type AvatarSize } from './primitives/Avatar';
 export { Badge, type BadgeProps, type BadgeSize, type BadgeTone } from './primitives/Badge';
 export {
   Button,
-  buttonClass,
   LinkButton,
   type ButtonProps,
   type ButtonSize,
   type ButtonVariant,
   type LinkButtonProps,
 } from './primitives/Button';
-export { Card, PageCard, type CardProps, type PageCardProps } from './composites/PageCard';
+export { PageCard, type PageCardProps } from './composites/PageCard';
 export { Checkbox, type CheckboxProps } from './primitives/Checkbox';
 export { Chip, type ChipProps } from './primitives/Chip';
 export { Counter, type CounterProps, type CounterTone } from './primitives/Counter';
@@ -29,8 +28,9 @@ export { Drawer, DrawerBody, type DrawerProps } from './composites/Drawer';
 export { Field, type FieldProps } from './composites/Field';
 export { FileInput, type FileInputProps } from './primitives/FileInput';
 export { Floating, type FloatingProps } from './composites/Floating';
-export { useDismiss, useEscape, useFileDrop, type FileDropOptions } from './hooks';
+export { useDismiss, type FileDropOptions } from './hooks';
 export { HoverTip } from './composites/HoverTip';
+export { ImageGrid, type ImageGridItem, type ImageGridProps } from './composites/ImageGrid';
 export { Icon, type IconName, type IconProps } from './primitives/Icon';
 export { IconButton, type IconButtonProps } from './primitives/IconButton';
 export { Modal, ModalButtons, type ModalProps, type ModalSize } from './composites/Modal';

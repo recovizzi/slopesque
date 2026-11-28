@@ -41,7 +41,12 @@ export function LeftDrawer({ tab, onTab, onClose, blocked }: LeftDrawerProps) {
   if (act === 'chat')
     return (
       <Drawer side="left">
-        <Tabs value={tab === 'palmares' ? 'palmares' : 'ranking'} onChange={onTab} tabs={[PLAYERS_TAB, PALMARES_TAB]}>
+        <Tabs
+          variant="icons"
+          value={tab === 'palmares' ? 'palmares' : 'ranking'}
+          onChange={onTab}
+          tabs={[PLAYERS_TAB, PALMARES_TAB]}
+        >
           {close}
         </Tabs>
         {tab === 'palmares' ? <Palmares /> : <People onGiveHost={giveHost} />}
@@ -49,7 +54,12 @@ export function LeftDrawer({ tab, onTab, onClose, blocked }: LeftDrawerProps) {
     );
   return (
     <Drawer side="left">
-      <Tabs value={tab} onChange={onTab} tabs={[CHAT_TAB, scored ? RANKING_TAB : PLAYERS_TAB, PALMARES_TAB]}>
+      <Tabs
+        variant="icons"
+        value={tab}
+        onChange={onTab}
+        tabs={[CHAT_TAB, scored ? RANKING_TAB : PLAYERS_TAB, PALMARES_TAB]}
+      >
         {close}
       </Tabs>
       {tab === 'chat' ? (

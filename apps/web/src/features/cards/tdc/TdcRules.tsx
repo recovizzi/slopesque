@@ -1,7 +1,7 @@
 // The rules of the Trou du cul, with examples drawn with the same cards.
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Tdc as T } from '@slopesque/engines';
-import { Note, RulesModal, RulesSection } from '../../../design';
+import { Note, RulesModal, RulesSection, Stack } from '../../../design';
 import type { Suit } from '../model';
 import { RuleCards } from '../PlayingCard';
 import { TableBadge } from '../SeatPill';
@@ -75,7 +75,7 @@ export function TdcRules({ onClose }: { onClose: () => void }) {
         </p>
       </RulesSection>
       <RulesSection title="Rôles et points">
-        <ol className="rule-roles">
+        <Stack as="ol" gap={2} className="rule-roles">
           {(Object.keys(ROLES) as T.Role[]).map(r => (
             <li key={r}>
               <Role r={r} />
@@ -83,7 +83,7 @@ export function TdcRules({ onClose }: { onClose: () => void }) {
               <b>{`+${ROLES[r].points}`}</b>
             </li>
           ))}
-        </ol>
+        </Stack>
         <Note>À 3 joueurs : Président, Neutre, Trou du cul.</Note>
       </RulesSection>
       <RulesSection title="Échanges à la manche suivante">

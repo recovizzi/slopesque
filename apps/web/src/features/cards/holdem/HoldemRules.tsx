@@ -105,13 +105,13 @@ export function HoldemRules({ onClose }: { onClose: () => void }) {
         </p>
       </RulesSection>
       <RulesSection title="Parler">
-        <ol className="rule-roles">
+        <Stack as="ol" gap={2} className="rule-roles">
           <Line what="Se coucher" why="abandonner la main (et ce qu'on a déjà misé)" />
           <Line what="Parler" why="ne rien miser, quand personne n'a misé ce tour-ci" />
           <Line what="Suivre" why="mettre autant que la plus grosse mise" />
           <Line what="Miser / Relancer" why="mettre plus : les autres devront suivre" />
           <Line what="Tapis" why="miser tous ses jetons" />
-        </ol>
+        </Stack>
         <p>
           <b>No Limit</b> : on peut miser jusqu'à toute sa banque. Une relance vaut au moins la relance précédente :
           blindes 10 / 20, Zoé relance à 60 (+40) → la suivante au moins à 100 (+40). La première mise d'un tour : au

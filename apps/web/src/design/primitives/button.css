@@ -1,7 +1,8 @@
-/* Button (.btn: primary, ghost, danger, danger-fill; xs, sm, big; pressed at xs) and IconButton (.icon-btn). The xs
-   size is still a 24 × 24 px target (--btn-xs-min).
-   Custom properties, set on a feature's own class on the button: --btn-bg (background), --btn-ink (text). No outer
-   margin at any size. */
+/* Button (.btn: primary, ghost, danger, danger-fill; xs, sm, big; pressed: filled at xs, framed above; done) and
+   IconButton (.icon-btn). The xs size is still a 24 × 24 px target (--btn-xs-min).
+   Custom properties, set on a feature's own class on the button: --btn-bg (background), --btn-ink (text), and its
+   geometry at any size: --btn-pad (padding), --btn-text (font size), --btn-weight (600), --btn-gap (between the icon
+   and the text, --space-3). No outer margin at any size. */
 :root {
   /* the xs size, shared with Segmented's xs (segmented.css) */
   --btn-xs-padding: var(--space-1) var(--space-3);
@@ -18,17 +19,34 @@
   syntax: '*';
   inherits: false;
 }
+@property --btn-pad {
+  syntax: '*';
+  inherits: false;
+}
+@property --btn-text {
+  syntax: '*';
+  inherits: false;
+}
+@property --btn-weight {
+  syntax: '*';
+  inherits: false;
+}
+@property --btn-gap {
+  syntax: '*';
+  inherits: false;
+}
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-7);
+  gap: var(--btn-gap, var(--space-3));
+  padding: var(--btn-pad, var(--space-4) var(--space-7));
   border: 0;
   border-radius: var(--radius-md);
   background: var(--btn-bg, var(--accent));
   color: var(--btn-ink, var(--accent-text));
-  font-weight: 600;
+  font-size: var(--btn-text); /* unset: the font around it (base.css) */
+  font-weight: var(--btn-weight, 600);
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
@@ -46,18 +64,18 @@
   height: 15px;
 }
 .btn.sm {
-  padding: var(--space-3) var(--space-5);
-  font-size: var(--text-md);
+  padding: var(--btn-pad, var(--space-3) var(--space-5));
+  font-size: var(--btn-text, var(--text-md));
 }
 .btn.big {
-  padding: var(--space-5) var(--space-11);
-  font-size: var(--text-lg);
+  padding: var(--btn-pad, var(--space-5) var(--space-11));
+  font-size: var(--btn-text, var(--text-lg));
 }
 .btn.xs {
   min-width: var(--btn-xs-min);
   min-height: var(--btn-xs-min);
-  padding: var(--btn-xs-padding);
-  font-size: var(--btn-xs-text);
+  padding: var(--btn-pad, var(--btn-xs-padding));
+  font-size: var(--btn-text, var(--btn-xs-text));
 }
 .btn.ghost {
   background: var(--btn-bg, var(--surface-2));
@@ -76,6 +94,21 @@
   background: var(--accent);
   color: var(--on-color);
   border-color: var(--accent);
+}
+/* pressed above xs (Oui / Non): the chosen one framed in the text's colour, the others dimmed */
+.btn:not(.xs)[aria-pressed] {
+  border: 2px solid transparent;
+}
+.btn:not(.xs)[aria-pressed='false'] {
+  opacity: 0.78;
+}
+.btn:not(.xs)[aria-pressed='true'] {
+  border-color: var(--text);
+}
+/* done: a step already taken (« Prêt ✓ »), disabled but less faded */
+.btn.is-done:disabled {
+  opacity: 0.7;
+  cursor: default;
 }
 .danger-text {
   color: var(--danger) !important;

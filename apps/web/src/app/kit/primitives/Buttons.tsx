@@ -1,5 +1,5 @@
 // ?kit: Button (its variants in each size, with an icon, disabled), its states (pressed, busy), a feature's colours
-// (--btn-bg / --btn-ink) and LinkButton.
+// (--btn-bg / --btn-ink), its geometry (--btn-pad, --btn-text, --btn-weight, --btn-gap), done, and LinkButton.
 import { useState } from 'react';
 import { Button, cssVars, LinkButton } from '../../../design';
 import { KitItem } from '../parts';
@@ -50,6 +50,22 @@ export default function Buttons() {
         <KitItem label="busy, busyText">
           <Button variant="ghost" size="sm" icon="camera" busy busyText="Envoi…">
             Changer de photo
+          </Button>
+        </KitItem>
+        <KitItem label="done">
+          <Button done>Prêt ✓</Button>
+        </KitItem>
+        <KitItem label="--btn-pad, --btn-text, --btn-weight, --btn-gap">
+          <Button
+            icon="plus"
+            style={cssVars({
+              'btn-pad': 'var(--space-3) var(--space-4)',
+              'btn-text': 'var(--text-sm)',
+              'btn-weight': 800,
+              'btn-gap': 'var(--space-2)',
+            })}
+          >
+            Plus serré
           </Button>
         </KitItem>
         <KitItem label="--btn-bg, --btn-ink">
