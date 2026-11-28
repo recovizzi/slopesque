@@ -8,7 +8,7 @@ import type { ChipTone } from '../model';
 
 type G = CO.Coinche;
 type Trump = CO.Trump;
-const { CAPOT, SUIT_SIGN, TRUMP_NAME, isSuit, legal, round10, team } = CO;
+const { CAPOT, SUIT_SIGN, TRUMP_NAME, isSuit, legal, team } = CO;
 
 /** A contract's value: « 100 », « Capot ». */
 export const valueName = (v: number) => (v === CAPOT ? 'Capot' : String(v));
@@ -136,24 +136,6 @@ export const pileTitle = (n: number, last: boolean) => (n ? `${tricks(n)}${last 
 export const myPileTitle = (n: number, last: boolean) =>
   n ? `Tes plis : ${n}${last ? AGAIN : ''}` : 'Tes plis viendront ici';
 
-/** The deal's count: how it was made or fell, in one line. */
-export function countLine(r: NonNullable<G['result']>) {
-  const k = r.contract,
-    a = r.attack,
-    d = (1 - a) as 0 | 1,
-    bel = (t: 0 | 1) => (r.belote === t ? ' + belote 20' : ''),
-    mult = k.mult > 1 ? ` × ${k.mult}` : '',
-    need = Math.max(k.value, 82);
-  const why =
-    k.value === CAPOT
-      ? r.made
-        ? 'capot réussi : 500'
-        : 'capot manqué : 500 pour la défense'
-      : r.made
-        ? `${r.points[a]}${bel(a)} ≥ ${need} : ${round10(r.points[a])} + ${k.value}${mult}${bel(a)}`
-        : `${r.points[a]}${bel(a)} < ${need} : la défense marque 160 + ${k.value}${mult}${bel(d)}`;
-  return `${why}${r.capot !== null ? ' · capot : 250 points de plis' : ''}`;
-}
 /** The bidders made it or fell: « Nous remplissons », « Léa et Malo chutent ». */
 export const madeWords = (team: string, made: boolean) =>
   `${team} ${made ? (team === 'Nous' ? 'remplissons' : 'remplissent') : team === 'Nous' ? 'chutons' : 'chutent'}`;

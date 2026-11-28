@@ -74,7 +74,7 @@
 .co-trump span {
   color: var(--co-trump-ink);
 }
-/* Coinche: sans atout, tout atout; the deal's count in the foreground, « Continuer » */
+/* Coinche: sans atout, tout atout; the deal's count (TableResults, hand.css): « Continuer », who is ready */
 .co-suit.co-sa,
 .co-suit.co-ta {
   display: inline-block;
@@ -91,27 +91,6 @@
 }
 .cards-game.coinche {
   position: relative;
-}
-.co-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: var(--z-overlay);
-  display: grid;
-  place-items: center;
-  padding: var(--space-5);
-  background: var(--co-overlay);
-  animation: tv-in 0.25s ease;
-}
-/* the count's card (ResultsPanel): its look through its custom properties, its size in the overlay */
-.co-overlay-card {
-  --results-pad: var(--space-7) var(--space-8);
-  --results-radius: var(--radius-xl);
-  --results-shadow: 0 14px 44px var(--shade-50);
-  --results-max-width: min(94%, 400px);
-  --results-row-gap: var(--space-4);
-  max-height: 100%;
-  overflow: auto;
-  width: min(100%, 440px);
 }
 .co-next {
   display: flex;
@@ -146,9 +125,6 @@
   --badge-fg: var(--co-us-ink);
 }
 @container stage (max-width: 480px) {
-  .co-overlay-card {
-    --results-pad: var(--space-5);
-  }
   .co-sheet {
     font-size: var(--text-2xs);
   }

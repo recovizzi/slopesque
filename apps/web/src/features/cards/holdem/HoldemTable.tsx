@@ -55,9 +55,7 @@ export function HoldemTable({ g, me, host, who, late, seats, fresh, pay, act }: 
       <div className={cls('cg-table hd-table', g.seats.length - (myself ? 1 : 0) >= 4 && 'is-many')}>
         <HoldemSeats g={g} me={me} who={who} crown={crown} late={late} pay={pay} fresh={fresh} onKick={act.kick} />
         <div className="cg-pile hd-middle" data-pile="">
-          {g.over ? (
-            <HoldemResults g={g} me={me} host={host} who={who} onDeal={() => act.send('cards:deal')} />
-          ) : (
+          {!g.over && (
             <>
               <Pot g={g} pay={pay} name={name} />
               <Felt g={g} pay={pay} />
@@ -92,6 +90,7 @@ export function HoldemTable({ g, me, host, who, late, seats, fresh, pay, act }: 
           <HoldemWatch seats={seats} act={act} />
         )}
       </div>
+      {g.over && <HoldemResults g={g} me={me} host={host} who={who} onDeal={() => act.send('cards:deal')} />}
     </div>
   );
 }
