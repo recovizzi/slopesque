@@ -107,8 +107,7 @@ describe('Toaster', () => {
 
 describe('toast.css', () => {
   // read from the package's folder, where the tests run
-  const sheet = readFileSync('src/design/composites/toast.css', 'utf8'),
-    tokens = readFileSync('src/design/tokens/tokens.css', 'utf8');
+  const sheet = readFileSync('src/design/composites/toast.css', 'utf8');
   const ruleIn = (text: string, sel: string) =>
     text.match(new RegExp(`(?:^|\\n)\\s*${sel.replace(/[.[\]]/g, '\\$&')} \\{([^}]*)\\}`))?.[1] ?? '';
   const rule = (sel: string) => ruleIn(sheet, sel),
@@ -129,26 +128,23 @@ describe('toast.css', () => {
       /left: clamp\(\s*calc\(var\(--toast-w\) \/ 2 \+ var\(--space-8\)\),\s*anchor\(--toast-floor center, 50%\),/,
     );
   });
-  test('an opaque surface in every tone: the surface, or a tint mixed into it', () => {
+  test('dark glass in every tone: ink over the blurred page, white text, the tone a bar; opaque without blur', () => {
     const toast = rule('.toast');
-    expect(toast).toContain(
-      'background: color-mix(in srgb, var(--toast-bg, var(--surface)) var(--toast-opacity), transparent);',
-    );
+    expect(toast).toContain('background: color-mix(in srgb, var(--toast-bg) var(--toast-opacity), transparent);');
     expect(toast).toContain('backdrop-filter: var(--toast-backdrop);');
-    // opaque by default, and wherever the page behind could not be blurred
-    expect(toast).toContain('--toast-opacity: 100%;');
-    expect(toast).toContain('--toast-backdrop: none;');
+    expect(toast).toContain('--toast-bg: var(--ink);');
+    expect(toast).toContain('--toast-ink: var(--on-color);');
+    expect(toast).toContain('--toast-opacity: 66%;');
+    expect(toast).toContain('--toast-backdrop: blur(18px) saturate(1.6) brightness(0.6);');
+    expect(toast).toContain('inset 3px 0 0 var(--toast-tone, transparent)');
+    expect(toast).toContain('box-shadow: var(--toast-shadow);');
+    // wherever the page behind cannot be blurred: opaque (no tone overrides the opacity)
     const noBlur = sheet.slice(sheet.indexOf('@supports not (backdrop-filter: blur(1px))'));
     expect(ruleIn(noBlur, '.toast')).toContain('--toast-opacity: 100%;');
-    // its shadow and its tone's colour as custom properties (a surface's look applied in a few lines)
-    expect(toast).toContain('--toast-shadow: var(--shadow);');
-    expect(toast).toContain('box-shadow: var(--toast-shadow);');
     for (const t of ['ok', 'danger']) {
       expect(rule(`.toast.${t}`)).toContain(`--toast-tone: var(--${t});`);
-      expect(rule(`.toast.${t}`)).toContain(`--toast-bg: var(--${t}-tint);`);
-      expect(rule(`.toast.${t}`)).toContain('--toast-line: var(--toast-tone);');
+      expect(rule(`.toast.${t}`)).not.toContain('--toast-opacity');
+      expect(rule(`.toast.${t}`)).not.toContain('--toast-bg');
     }
-    for (const t of ['ok', 'danger'])
-      expect(tokens).toContain(`--${t}-tint: color-mix(in srgb, var(--${t}) 14%, var(--surface));`);
   });
 });

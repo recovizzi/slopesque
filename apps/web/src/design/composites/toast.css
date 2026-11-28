@@ -1,16 +1,16 @@
 /* Toast and Toaster: the column of messages at the bottom of the panel (.toaster, above everything; it lets the
    pointer through between them), one message (.toast: its text, .toast-text, and its ✕), tones .ok and .danger.
-   Readable over anything (openspec ui-library, « Un Toast lisible, jamais sur l'information d'une scène »): an opaque
-   surface (each tone's tint is mixed into --surface), and never over a stage's bottom band, the element the stage
+   Readable over anything (openspec ui-library, « Un Toast lisible, jamais sur l'information d'une scène »): dark glass
+   (ink at 66 % over the page blurred into colour, white text; opaque without backdrop-filter), and never over a stage's bottom band, the element the stage
    marks `data-toast-floor` (StageLayout's actions, my side of a card table, the chat's field when it is the stage):
    the toaster stands just above it, centred on it inside the panel (CSS anchor positioning; the last floor laid out
    wins). With no floor shown, it stays at the bottom of the panel. No feature restyles it.
    Its surface's opacity is two values on .toast: --toast-opacity (the share of --toast-bg, 100% = opaque) and
    --toast-backdrop (the backdrop-filter that, below 100%, blurs the page behind into a wash of colour, never text or
    cards); a browser without backdrop-filter keeps it opaque.
-   Custom properties: --toast-bg, --toast-ink, --toast-line (its border; opaque colours only), --toast-opacity,
-   --toast-backdrop, --toast-shadow (its box-shadow: --shadow) and --toast-tone (the tone's colour, set by .ok and
-   .danger, none for a neutral toast; its border's by default). */
+   Custom properties: --toast-bg, --toast-ink, --toast-line (its border), --toast-opacity, --toast-backdrop,
+   --toast-shadow (its box-shadow: the tone's bar, a light rim, --shadow-pop) and --toast-tone (the tone's colour, set
+   by .ok and .danger, none for a neutral toast). */
 .toaster {
   --toast-w: min(360px, calc(100vw - 32px));
   position: fixed;
@@ -47,9 +47,19 @@
   }
 }
 .toast {
-  --toast-opacity: 100%;
-  --toast-backdrop: none;
-  --toast-shadow: var(--shadow);
+  /* dark glass: ink over the page blurred into a wash of its colour (the felt's green, the chat's surface), white
+     text, the same in both themes; a tone is a bar on its left (--toast-tone), never a tinted fill */
+  --toast-bg: var(--ink);
+  --toast-ink: var(--on-color);
+  --toast-opacity: 66%;
+  --toast-backdrop: blur(18px) saturate(1.6) brightness(0.6);
+  --toast-line: color-mix(in srgb, var(--on-color) 14%, transparent);
+  --toast-shadow:
+    inset 3px 0 0 var(--toast-tone, transparent), inset 0 1px 0 color-mix(in srgb, var(--on-color) 12%, transparent),
+    var(--shadow-pop);
+  /* its ✕ (IconButton) on the glass */
+  --muted: color-mix(in srgb, var(--on-color) 70%, transparent);
+  --surface-2: color-mix(in srgb, var(--on-color) 14%, transparent);
   pointer-events: auto;
   max-width: 100%;
   box-sizing: border-box;
@@ -57,23 +67,19 @@
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
-  background: color-mix(in srgb, var(--toast-bg, var(--surface)) var(--toast-opacity), transparent);
+  background: color-mix(in srgb, var(--toast-bg) var(--toast-opacity), transparent);
   backdrop-filter: var(--toast-backdrop);
-  color: var(--toast-ink, var(--text));
-  border: 1px solid var(--toast-line, var(--border));
+  color: var(--toast-ink);
+  border: 1px solid var(--toast-line);
   border-radius: var(--radius-lg);
   box-shadow: var(--toast-shadow);
   font-size: var(--text-md);
 }
 .toast.ok {
   --toast-tone: var(--ok);
-  --toast-bg: var(--ok-tint);
-  --toast-line: var(--toast-tone);
 }
 .toast.danger {
   --toast-tone: var(--danger);
-  --toast-bg: var(--danger-tint);
-  --toast-line: var(--toast-tone);
 }
 /* no blur behind it: opaque, whatever its opacity says */
 @supports not (backdrop-filter: blur(1px)) {

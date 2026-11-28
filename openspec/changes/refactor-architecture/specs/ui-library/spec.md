@@ -203,8 +203,10 @@ même erreur répétée (un coup cliqué deux fois) MUST rester un seul `Toast`,
 - **THEN** « Ce n'est pas ton tour. » s'affiche dans un `Toast` d'erreur, et disparaît au bout de 3 s
 
 ### Requirement: Un Toast lisible, jamais sur l'information d'une scène
-Un `Toast` SHALL rester lisible sur n'importe quel fond : sa surface MUST être opaque (alpha calculé égal à 1, dans
-chaque ton, en clair et en sombre), son texte à la couleur du texte de l'application. Il MUST disparaître de lui-même
+Un `Toast` SHALL rester lisible sur n'importe quel fond : sa surface MUST être un verre sombre, le même en clair et en
+sombre (l'encre à 66 % sur la page floutée — `backdrop-filter` — qui n'en laisse passer que la couleur, jamais un texte
+ou une carte lisible), son texte blanc, d'un contraste d'au moins 4,5:1 sur le pire fond ; le ton (erreur, succès) MUST
+être une barre de sa couleur à gauche, jamais un fond teinté. Sans `backdrop-filter`, la surface MUST être opaque. Il MUST disparaître de lui-même
 au bout de 3 s au plus (3 s par défaut ; une durée plus longue est ramenée à 3 s ; seule une démonstration de la page
 `?kit` le garde jusqu'à sa fermeture), ou à sa fermeture par son ✕.
 Il MUST NOT couvrir la bande du bas d'une scène, celle qui porte ses actions et sa ligne d'information : chaque scène
@@ -218,7 +220,7 @@ place ni ne re-style le `Toast` elle-même : la règle est celle de la biblioth�
 - **WHEN** « Ce n'est pas ton tour. » s'affiche pendant que la ligne du bas dit « Tu as : Double paire, As et 6 · Main
   suivante dans un instant »
 - **THEN** la boîte du `Toast` ne croise ni cette ligne ni ma main : elle est au-dessus de mon côté de la table, et
-  son fond est opaque
+  son fond est un verre sombre qui ne laisse passer que la couleur du tapis
 
 #### Scenario: Le panneau à 360 px, le tiroir ouvert
 - **WHEN** un `Toast` s'affiche dans un panneau de 360 px dont le tiroir des joueurs est ouvert

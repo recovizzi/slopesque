@@ -2,7 +2,8 @@
 // scène », « Erreurs visibles là où l'on agit »): a move sent twice in the same task — the second one reaches the
 // server after the turn moved on: « Ce n'est pas ton tour. » — then its Toast measured: its box crosses neither my
 // side of the table (.cg-me, the floor the table declares) nor its bottom line (the information line: « Tu as : … »,
-// « Attends ton tour… »), it is whole inside the panel, its background is opaque (computed alpha 1), and it is gone
+// « Attends ton tour… »), it is whole inside the panel, its background is glass (translucent ink over a blur; opaque where blur is
+// missing), and it is gone
 // within 3 s (running time: a frozen host doesn't count).
 import { check, shot, until } from '../lib.mjs';
 
@@ -40,6 +41,8 @@ export async function refusedToast({ page, frame }, label, name, first, second =
       inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0,
       bg,
       alpha: Number(a),
+      blur: getComputedStyle(t).backdropFilter,
+      blurs: CSS.supports('backdrop-filter', 'blur(1px)'),
     };
   });
   check(m.role === 'alert', `${label}: « ${TEXT} » in an error Toast (role alert)`);
@@ -47,7 +50,10 @@ export async function refusedToast({ page, frame }, label, name, first, second =
     !m.line && !m.mine && m.gap >= 0 && m.inside,
     `${label}: the Toast crosses neither the bottom line (« ${m.lineText} ») nor my side: ${m.gap} px above it, whole in the panel`,
   );
-  check(m.alpha === 1, `${label}: the Toast's background is opaque (${m.bg})`);
+  check(
+    m.blurs ? m.alpha < 1 && m.alpha >= 0.6 && m.blur.includes('blur(') : m.alpha === 1,
+    `${label}: the Toast's background is glass over a blur (${m.bg}, ${m.blur}), opaque without one`,
+  );
   await shot(page, name);
   check(await until(async () => (await toast.count()) === 0, 3500), `${label}: the Toast gone within 3 s`);
 }
