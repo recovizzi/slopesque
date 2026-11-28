@@ -5,7 +5,11 @@
    marks `data-toast-floor` (StageLayout's actions, my side of a card table, the chat's field when it is the stage):
    the toaster stands just above it, centred on it inside the panel (CSS anchor positioning; the last floor laid out
    wins). With no floor shown, it stays at the bottom of the panel. No feature restyles it.
-   Custom properties: --toast-bg, --toast-ink, --toast-line (its border; opaque colours only). */
+   Its surface's opacity is two values on .toast: --toast-opacity (the share of --toast-bg, 100% = opaque) and
+   --toast-backdrop (the backdrop-filter that, below 100%, blurs the page behind into a wash of colour, never text or
+   cards); a browser without backdrop-filter keeps it opaque.
+   Custom properties: --toast-bg, --toast-ink, --toast-line (its border; opaque colours only), --toast-opacity,
+   --toast-backdrop. */
 .toaster {
   --toast-w: min(360px, calc(100vw - 32px));
   position: fixed;
@@ -42,6 +46,8 @@
   }
 }
 .toast {
+  --toast-opacity: 100%;
+  --toast-backdrop: none;
   pointer-events: auto;
   max-width: 100%;
   box-sizing: border-box;
@@ -49,7 +55,8 @@
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
-  background: var(--toast-bg, var(--surface));
+  background: color-mix(in srgb, var(--toast-bg, var(--surface)) var(--toast-opacity), transparent);
+  backdrop-filter: var(--toast-backdrop);
   color: var(--toast-ink, var(--text));
   border: 1px solid var(--toast-line, var(--border));
   border-radius: var(--radius-lg);
@@ -63,6 +70,12 @@
 .toast.danger {
   --toast-bg: var(--danger-tint);
   --toast-line: var(--danger);
+}
+/* no blur behind it: opaque, whatever its opacity says */
+@supports not (backdrop-filter: blur(1px)) {
+  .toast {
+    --toast-opacity: 100%;
+  }
 }
 .toast-text {
   flex: 1;

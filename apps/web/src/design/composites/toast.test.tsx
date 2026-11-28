@@ -130,7 +130,16 @@ describe('toast.css', () => {
     );
   });
   test('an opaque surface in every tone: the surface, or a tint mixed into it', () => {
-    expect(rule('.toast')).toContain('background: var(--toast-bg, var(--surface));');
+    const toast = rule('.toast');
+    expect(toast).toContain(
+      'background: color-mix(in srgb, var(--toast-bg, var(--surface)) var(--toast-opacity), transparent);',
+    );
+    expect(toast).toContain('backdrop-filter: var(--toast-backdrop);');
+    // opaque by default, and wherever the page behind could not be blurred
+    expect(toast).toContain('--toast-opacity: 100%;');
+    expect(toast).toContain('--toast-backdrop: none;');
+    const noBlur = sheet.slice(sheet.indexOf('@supports not (backdrop-filter: blur(1px))'));
+    expect(ruleIn(noBlur, '.toast')).toContain('--toast-opacity: 100%;');
     expect(rule('.toast.ok')).toContain('--toast-bg: var(--ok-tint);');
     expect(rule('.toast.danger')).toContain('--toast-bg: var(--danger-tint);');
     for (const t of ['ok', 'danger'])
