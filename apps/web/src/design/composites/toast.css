@@ -6,24 +6,12 @@
    the toaster stands just above it, centred on it inside the panel (CSS anchor positioning; the last floor laid out
    wins). With no floor shown, it stays at the bottom of the panel. No feature restyles it.
    Custom properties: --toast-bg, --toast-ink, --toast-line (its border; opaque colours only). */
-[data-toast-floor] {
-  anchor-name: --toast-floor;
-}
-/* a band of several siblings (the chat's panel, its note, its field): its first one shown is its top */
-[data-toast-floor] ~ [data-toast-floor] {
-  anchor-name: none;
-}
 .toaster {
   --toast-w: min(360px, calc(100vw - 32px));
   position: fixed;
-  position-anchor: --toast-floor;
-  /* centred on the floor, kept 16 px inside the panel */
-  left: clamp(
-    calc(var(--toast-w) / 2 + var(--space-8)),
-    anchor(--toast-floor center, 50%),
-    calc(100vw - var(--toast-w) / 2 - var(--space-8))
-  );
-  bottom: calc(anchor(--toast-floor top, var(--space-4)) + var(--space-4));
+  /* without anchor positioning (Firefox before it, the extension accepting 142+): the bottom of the panel */
+  left: 50%;
+  bottom: var(--space-8);
   transform: translateX(-50%);
   z-index: var(--z-toast);
   width: var(--toast-w);
@@ -32,6 +20,26 @@
   align-items: center; /* each toast as wide as its text, no wider than the column: it hides as little as it can */
   gap: var(--space-3);
   pointer-events: none;
+}
+
+/* with anchor positioning: just above the stage's bottom band, centred on it, kept 16 px inside the panel */
+@supports (anchor-name: --toast-floor) {
+  [data-toast-floor] {
+    anchor-name: --toast-floor;
+  }
+  /* a band of several siblings (the chat's panel, its note, its field): its first one shown is its top */
+  [data-toast-floor] ~ [data-toast-floor] {
+    anchor-name: none;
+  }
+  .toaster {
+    position-anchor: --toast-floor;
+    left: clamp(
+      calc(var(--toast-w) / 2 + var(--space-8)),
+      anchor(--toast-floor center, 50%),
+      calc(100vw - var(--toast-w) / 2 - var(--space-8))
+    );
+    bottom: calc(anchor(--toast-floor top, var(--space-4)) + var(--space-4));
+  }
 }
 .toast {
   pointer-events: auto;

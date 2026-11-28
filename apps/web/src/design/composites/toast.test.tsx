@@ -109,16 +109,23 @@ describe('toast.css', () => {
   // read from the package's folder, where the tests run
   const sheet = readFileSync('src/design/composites/toast.css', 'utf8'),
     tokens = readFileSync('src/design/tokens/tokens.css', 'utf8');
-  const rule = (sel: string) =>
-    sheet.match(new RegExp(`(?:^|\\n)${sel.replace(/[.[\]]/g, '\\$&')} \\{([^}]*)\\}`))?.[1] ?? '';
+  const ruleIn = (text: string, sel: string) =>
+    text.match(new RegExp(`(?:^|\\n)\\s*${sel.replace(/[.[\]]/g, '\\$&')} \\{([^}]*)\\}`))?.[1] ?? '';
+  const rule = (sel: string) => ruleIn(sheet, sel),
+    anchored = sheet.slice(sheet.indexOf('@supports (anchor-name: --toast-floor)'));
   test('a stage declares its floor; the toaster stands above it, centred, inside the panel; at the bottom without one', () => {
-    expect(rule('[data-toast-floor]')).toContain('anchor-name: --toast-floor;');
-    expect(rule('[data-toast-floor] ~ [data-toast-floor]')).toContain('anchor-name: none;');
+    // without anchor positioning (Firefox before it): the bottom of the panel
     const toaster = rule('.toaster');
     expect(toaster).toContain('position: fixed;');
-    expect(toaster).toContain('position-anchor: --toast-floor;');
-    expect(toaster).toContain('bottom: calc(anchor(--toast-floor top, var(--space-4)) + var(--space-4));');
-    expect(toaster).toMatch(
+    expect(toaster).toContain('left: 50%;');
+    expect(toaster).toContain('bottom: var(--space-8);');
+    // with it: above the stage's floor
+    expect(ruleIn(anchored, '[data-toast-floor]')).toContain('anchor-name: --toast-floor;');
+    expect(ruleIn(anchored, '[data-toast-floor] ~ [data-toast-floor]')).toContain('anchor-name: none;');
+    const above = ruleIn(anchored, '.toaster');
+    expect(above).toContain('position-anchor: --toast-floor;');
+    expect(above).toContain('bottom: calc(anchor(--toast-floor top, var(--space-4)) + var(--space-4));');
+    expect(above).toMatch(
       /left: clamp\(\s*calc\(var\(--toast-w\) \/ 2 \+ var\(--space-8\)\),\s*anchor\(--toast-floor center, 50%\),/,
     );
   });
