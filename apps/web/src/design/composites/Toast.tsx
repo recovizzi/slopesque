@@ -1,12 +1,12 @@
 // A short message that comes and goes (`.toast`), shown by a Toaster (`.toaster`: fixed above everything, a window
 // included, the newest last; just above the stage's bottom band, the element marked `data-toast-floor`, else at the
-// bottom of the panel: toast.css). Opaque by default, readable over anything. Said by a screen reader as it appears:
+// bottom of the panel: toast.css). Dark glass, readable over anything (its tone a bar on its left). Said by a screen reader as it appears:
 // role="status" for an information or a success, role="alert" for an error (tone="danger"). It disappears by itself
 // after `duration` ms, 3 s at most (3 s by default) or by its ✕ (« Fermer »): both call `onClose`, and its owner
 // drops it. A Toast shown alone (the ?kit's still samples) may take duration 0: until closed; a Toaster never does.
 // Toast props: tone (`neutral`, the default; `ok`; `danger`), duration, onClose, className, children.
 // Toaster props: toasts (ToastItem[], held by the owner: a crochet of app/ fed by the store), onClose(id).
-// CSS custom properties (toast.css): --toast-bg, --toast-ink, --toast-line (its border; opaque colours only),
+// CSS custom properties (toast.css): --toast-bg, --toast-ink, --toast-line (its border),
 // --toast-opacity and --toast-backdrop (a translucent surface over a blurred page), --toast-shadow (its box-shadow)
 // and --toast-tone (the tone's colour, set by tone).
 import { useEffect, useEffectEvent, type ReactNode } from 'react';
