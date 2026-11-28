@@ -140,7 +140,8 @@ export function useSend(d: SendDeps) {
       d.storeDraft(d.draft); // not sent: kept again, as it still is in the field
       return note(r.error ?? '');
     }
-    d.setDraft('');
+    // emptied only if it still holds what left: a next message typed while the server answered is kept
+    if ((d.inputRef.current?.value ?? '').trim() === text) d.setDraft('');
     d.setReplyTo(null);
     d.files.dropAttach();
     note('');
