@@ -73,10 +73,12 @@ avant la donne.
 Les pastilles des autres joueurs autour de la table (avatar, nom, ligne d'état) SHALL garder une largeur lisible à
 toute largeur du panneau, dans les quatre jeux : quand la rangée n'a plus assez de place pour une pastille d'au moins
 la largeur de l'avatar et d'un nom court lisible, les pastilles MUST passer à la ligne suivante plutôt que de
-rétrécir ; l'avatar MUST n'être jamais écrasé ni rogné. La rangée des places MUST ne pas chevaucher le tapis ni la
+rétrécir ; l'avatar MUST n'être jamais écrasé ni rogné. Au Hold'em, où les pastilles perdent leur avatar quand les
+places sont nombreuses ou le panneau étroit, le minimum est celui d'un nom court et du tapis (quatre pastilles par
+ligne au plus étroit, pour laisser au tapis sa place). La rangée des places MUST ne pas chevaucher le tapis ni la
 pile, et la table MUST ne pas déborder horizontalement du panneau.
 
 #### Scenario: Panneau le plus étroit
-- **WHEN** le panneau a sa largeur minimale (360 px) et que je joue au Hold'em à 8 ou au Tarot à 5
-- **THEN** les pastilles se répartissent sur plusieurs lignes, chacune assez large pour son avatar et le début du nom,
-  et la page ne défile pas horizontalement
+- **WHEN** le panneau a sa largeur minimale (360 px) et que je joue au Tarot à 5 ou à la Coinche
+- **THEN** les pastilles se répartissent sur deux lignes (2 + 2, 2 + 1), chacune assez large pour son avatar et le
+  début du nom, et la page ne défile pas horizontalement
