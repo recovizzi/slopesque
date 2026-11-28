@@ -17,7 +17,7 @@
   gap: var(--space-3);
   font-size: var(--text-md);
 }
-.vote-head > svg {
+.vote-head .vote-icon {
   flex: none;
   width: 16px;
   height: 16px;
@@ -64,13 +64,6 @@
 }
 .vote-choice {
   flex: 1;
-  border: 2px solid transparent;
-}
-.vote-choice[aria-pressed='false'] {
-  opacity: 0.78;
-}
-.vote-choice[aria-pressed='true'] {
-  border-color: var(--text);
 }
 .vote-yes {
   --btn-bg: var(--ok);

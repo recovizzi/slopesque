@@ -120,10 +120,6 @@
   gap: var(--space-3);
   width: 100%;
 }
-.co-next .btn.is-done {
-  opacity: 0.7;
-  cursor: default;
-}
 .co-ready {
   list-style: none;
   margin: 0;

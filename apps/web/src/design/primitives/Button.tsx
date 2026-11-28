@@ -4,12 +4,15 @@
 //   `danger-fill` (filled red: a final step);
 // - `size`: `xs` (a toggle among small choices: amounts, values), `sm`, `md` (default), `big` (a page's main action);
 // - `icon`: an icon before the text;
-// - `pressed` (Button): a toggle, rendered as `aria-pressed`; at size `xs`, pressed is filled with the accent;
+// - `pressed` (Button): a toggle, rendered as `aria-pressed`; at size `xs`, pressed is filled with the accent; above,
+//   the pressed one is framed in the text's colour and the others dimmed (Oui / Non);
+// - `done` (Button): a step already taken (« Prêt ✓ »): disabled, less faded than a disabled button (`.is-done`);
 // - `busy` (Button): waiting for the server — disabled, `aria-busy`, and `busyText` ("Vérification…" by default) in
 //   place of its text;
 // - `type` is "button" unless given ("submit" in a form); LinkButton: `href`, `external` (a new tab).
 // CSS custom properties (button.css; set on the feature's own class, on the button itself): `--btn-bg` (its
-// background) and `--btn-ink` (its text), for a button coloured by its feature (Oui in green, Non in red).
+// background) and `--btn-ink` (its text), for a button coloured by its feature (Oui in green, Non in red); its
+// geometry at any size: `--btn-pad` (padding), `--btn-text` (font size), `--btn-weight`, `--btn-gap` (icon to text).
 // No outer margin, at any size: the space around a button is its parent's `gap`, or the feature's placement class.
 import type { ComponentProps, ReactNode } from 'react';
 import { cls } from '../cls';
@@ -33,6 +36,8 @@ export type ButtonProps = Look &
     busy?: boolean;
     /** The text while busy ("Vérification…" by default). */
     busyText?: ReactNode;
+    /** A step already taken: disabled, less faded. */
+    done?: boolean;
   };
 export type LinkButtonProps = Look &
   ComponentProps<'a'> & {
@@ -42,7 +47,7 @@ export type LinkButtonProps = Look &
   };
 
 /** The classes of a button: for an element that must stay something else (a <label> that opens a file…). */
-export const buttonClass = (variant: ButtonVariant = 'primary', size: ButtonSize = 'md', className?: string) =>
+const buttonClass = (variant: ButtonVariant = 'primary', size: ButtonSize = 'md', className?: string) =>
   cls('btn', variant !== 'primary' && variant, size !== 'md' && size, className);
 
 export function Button({
@@ -54,14 +59,16 @@ export function Button({
   pressed,
   busy,
   busyText = 'Vérification…',
+  done,
   ...rest
 }: ButtonProps) {
   return (
     <button
-      className={buttonClass(variant, size, className)}
+      className={buttonClass(variant, size, cls(done && 'is-done', className))}
       type="button"
       aria-pressed={pressed}
       {...rest}
+      {...(done && { disabled: true })}
       {...(busy && { disabled: true, 'aria-busy': true })}
     >
       {icon && <Icon name={icon} />}
