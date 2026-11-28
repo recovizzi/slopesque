@@ -4,7 +4,7 @@
 // hover tip of the names behind a count and the Toasts (the errors of my actions outside the chat: the store's fail).
 import { useState } from 'react';
 import { newCode } from '@slopesque/engines';
-import { useBodyClasses, useShellEscape, useTheme, useVoteOpensChat } from './hooks';
+import { useBodyClasses, useShellEscape, useTheme, useUnreadChat, useVoteOpensChat } from './hooks';
 import { Header } from './Header';
 import { LeftDrawer, type LeftTab } from './LeftDrawer';
 import { NoticeModal } from './pages/NoticeModal';
@@ -45,6 +45,8 @@ export function App() {
     setLeftTab('chat');
   });
 
+  const unread = useUnreadChat(leftOpen || act === 'chat' || blocked);
+
   const openSettings = (t: SettingsTab) => {
     setRightOpen(true);
     setTab(t);
@@ -54,6 +56,7 @@ export function App() {
       <Header
         first={first}
         embed={EMBED}
+        unread={unread}
         onPlayers={() => setLeftOpen(!leftOpen)}
         onProfile={() => {
           setRightOpen(!rightOpen);
