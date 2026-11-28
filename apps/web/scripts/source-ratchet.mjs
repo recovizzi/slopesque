@@ -22,11 +22,7 @@ export const CROSS_FEATURE = {
 };
 
 /** Gap, padding, margin, radius, text size, z-index or shadow written by hand (no exact token), per stylesheet. */
-export const LAYOUT_VALUES = {
-  'features/cards/coinche/coinche.css': 6,
-  'features/cards/coinche/pile.css': 7,
-  'features/cards/holdem/holdem.css': 1,
-};
+export const LAYOUT_VALUES = {};
 
 /** Exports of design/index.ts that the ?kit page does not show yet. */
 export const NO_KIT = {

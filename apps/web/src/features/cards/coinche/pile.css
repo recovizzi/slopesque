@@ -1,7 +1,9 @@
 /* The Coinche's team seats, piles of won tricks, trump and end-of-deal overlay. */
-/* the teams: the pills' colour (mine green, the opponents' orange) */
+/* the teams: the pills' colour (mine green, the opponents' orange), a band at their foot (--co-team-band), under the
+   table's rings of a turn and of tricks shown */
 .cg-seat.co-seat {
-  box-shadow: inset 0 -4px 0 var(--team);
+  --co-team-band: inset 0 -4px 0 var(--team);
+  box-shadow: var(--co-team-band);
 }
 .cg-seat.co-us,
 .cg-seat.co-t0 {
@@ -12,14 +14,10 @@
   --team: #d9692e;
 }
 .cg-seat.co-seat.is-turn {
-  box-shadow:
-    inset 0 -4px 0 var(--team),
-    0 0 0 3px var(--cg-gold-glow);
+  box-shadow: var(--co-team-band), var(--cg-ring-turn);
 }
 .cg-seat.co-seat.is-viewed {
-  box-shadow:
-    inset 0 -4px 0 var(--team),
-    0 0 0 3px var(--cg-gold);
+  box-shadow: var(--co-team-band), var(--cg-ring-viewed);
 }
 /* each player's pile of won tricks (the trick flies there; the last one shown again when hovered) */
 .co-pile {
@@ -46,7 +44,7 @@
   cursor: zoom-in;
 }
 .won-pile[data-won] {
-  box-shadow: 0 0 0 3px var(--cg-gold);
+  box-shadow: var(--cg-ring-viewed);
   border-radius: var(--radius-sm);
 }
 .co-last .tarot-trick {
@@ -62,11 +60,11 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 3px var(--space-7);
+  padding: var(--space-1) var(--space-7);
   border-radius: var(--radius-pill);
   background: var(--co-trump-bg);
   color: var(--cg-gold-deep);
-  box-shadow: 0 0 0 2px var(--co-trump-line);
+  box-shadow: var(--co-trump-ring);
   font-size: var(--text-md);
 }
 .co-trump .co-suit {
@@ -156,6 +154,6 @@
     --results-pad: var(--space-5);
   }
   .co-sheet {
-    font-size: 10.5px;
+    font-size: var(--text-2xs);
   }
 }

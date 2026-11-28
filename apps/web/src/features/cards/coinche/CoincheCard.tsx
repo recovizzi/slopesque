@@ -73,7 +73,7 @@ export function Word({ w }: { w: CO.Speech }) {
 
 /** A team's badge (`us`: mine, green; `them`: the opponents', orange; `t0` / `t1`: watching; none: neutral). */
 export const TeamBadge = ({ side, children }: { side?: string; children: ReactNode }) => (
-  <Badge tone="custom" className={cls('co-team', side)}>
+  <Badge tone="custom" size="xs" className={cls('co-team', side)}>
     {children}
   </Badge>
 );
