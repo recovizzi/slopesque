@@ -112,6 +112,12 @@ prop.
   `add-unread-badge`, « Pastille du tiroir du chat »)
 - **THEN** le bouton qui le rouvre porte une pastille rouge « 2 », lue « 2 nouveaux messages »
 
+#### Scenario: L'onglet Chat du tiroir
+- **WHEN** le tiroir est ouvert sur un autre onglet que le Chat et que le compte de messages non lus vaut 2 (changement
+  `add-unread-badge`, « Pastille de l'onglet Chat »)
+- **THEN** l'onglet Chat porte une pastille rouge « 2 », et l'onglet se lit « Chat, 2 nouveaux messages » même quand
+  son nom est caché (onglet `icons` non choisi)
+
 #### Scenario: Rien à compter
 - **WHEN** le compteur vaut 0
 - **THEN** aucune pastille n'est rendue

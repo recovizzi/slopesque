@@ -4,6 +4,8 @@
 - [x] 1.2 [web] Réglage des notifications sur l'appareil (`Device.notify`), onglet Extension (« Désactivées », « Uniquement les mentions », « Complètes »)
 - [x] 1.3 [web] `useUnreadChat` : le dernier message vu, tenu tant que le chat se voit ; la pastille `Counter` rouge sur le bouton du tiroir, test de comportement
 - [x] 1.4 [e2e] Étape `run/unread.mjs` : tiroir fermé, 2 messages de B → « 2 » ; ligne système et mon message non comptés ; rouvert → vide ; « Désactivées » → rien
+- [x] 1.5 [web] L'onglet Chat (décision du 2026-11-28) : « vu » = activité Chat, ou tiroir ouvert sur l'onglet Chat (`chatSeen`) ; le compte sur l'onglet Chat tiroir ouvert, sur le bouton tiroir fermé (`unreadPlaces`) ; un onglet compté lu « Chat, 2 nouveaux messages » (`Tabs`) ; tests unitaires et de composant
+- [x] 1.6 [e2e] `run/unread.mjs` : tiroir ouvert sur Joueurs, 2 messages de B → l'onglet Chat « 2 », le bouton rien ; choisir Chat le vide ; activité Chat → aucune pastille
 
 ## 2. La suite d'EXT-001 (en attente)
 

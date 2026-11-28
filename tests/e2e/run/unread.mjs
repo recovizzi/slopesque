@@ -1,6 +1,7 @@
-// The chat's unread count on the drawer's button (openspec add-unread-badge): during a game, A closes the chat's
-// drawer; B's messages are counted on its button, not a system line nor A's own message (written from A's second
-// panel); reopening clears it; « Désactivées » hides it. Run after gamesExtras() (B hosts, a game on, A's drawer open).
+// The chat's unread count (openspec add-unread-badge): during a game, A closes the chat's drawer; B's messages are
+// counted on its button, not a system line nor A's own message (written from A's second panel); reopening clears it;
+// « Désactivées » hides it. The drawer open on Joueurs: the count is on its Chat tab, not on the button; choosing Chat
+// clears it. The Chat activity: no badge anywhere. Run after gamesExtras() (B hosts, a game on, A's drawer open).
 import { check, shot, until } from '../lib.mjs';
 import { say } from './helpers.mjs';
 
@@ -74,4 +75,125 @@ export async function unread({ A, a, b }) {
   await openDrawer();
   check(await shows(''), 'unread: the drawer open, no badge');
   await a.frame.locator('.drawer-left .tab', { hasText: 'Chat' }).click();
+  await unreadTab({ A, a, b, counter });
+  await chatActivity({ a, b, counter, closeDrawer, openDrawer });
+}
+
+/** B writes `text`, written again while the server refuses it for its rate (« Doucement : trop de messages. »): this
+ *  step sends many messages in a short time. True once B sees it. */
+const sent = async (b, text) => {
+  const field = b.frame.locator('[name="text"]');
+  await say(b.frame, text);
+  let tried = Date.now();
+  return until(async () => {
+    if ((await b.frame.locator('.msg', { hasText: text }).count()) > 0) return true;
+    if (Date.now() - tried > 1500 && (await field.inputValue()) === text) {
+      tried = Date.now();
+      await field.press('Enter');
+    }
+    return false;
+  }, 20000);
+};
+
+/** The drawer open on another tab (Joueurs): the Chat tab counts, the header's button doesn't, light and dark; at
+ *  360 px in a second panel of A's (a panel keeps its narrowed width when the page grows back); choosing Chat clears
+ *  it. */
+async function unreadTab({ A, a, b, counter }) {
+  const tabCounter = frame => frame.locator('.drawer-left .tab .counter'),
+    bar = frame => frame.locator('.bar .icon-btn .counter');
+  const tabShows = async (frame, text, ms = 8000) =>
+    until(
+      async () => (text ? (await tabCounter(frame).textContent()) === text : (await tabCounter(frame).count()) === 0),
+      ms,
+    );
+  const players = async frame => {
+    await frame.locator('.drawer-left .tab', { hasText: 'Joueurs' }).click();
+    await until(async () => (await frame.getByRole('tab', { name: 'Joueurs', selected: true }).count()) === 1);
+  };
+  const scheme = async (p, colorScheme) => {
+    await p.page.emulateMedia({ colorScheme });
+    const dark = colorScheme === 'dark';
+    check(
+      await until(
+        async () => (await p.frame.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches)) === dark,
+      ),
+      `unread tab: the panel in the ${colorScheme} theme`,
+    );
+  };
+
+  await players(a.frame);
+  await sent(b, 'Tu regardes les joueurs ?');
+  await sent(b, 'Deux messages, le tiroir sur Joueurs');
+  check(await tabShows(a.frame, '2'), 'unread tab: the drawer open on Joueurs, B writes 2: the Chat tab shows « 2 »');
+  check((await counter.count()) === 0, "unread tab: the header's button shows nothing (the tab only)");
+  check(
+    (await a.frame.locator('.drawer-left').getByRole('tab', { name: 'Chat, 2 nouveaux messages' }).count()) === 1,
+    'unread tab: the Chat tab is read « Chat, 2 nouveaux messages »',
+  );
+  await shot(a.page, '10f-unread-tab');
+  await scheme(a, 'dark');
+  await shot(a.page, '10f-unread-tab-dark');
+  await scheme(a, 'light');
+
+  // the narrowest panel (360 px): its drawer, opened over the stage on Joueurs, counts on its Chat tab
+  const narrow = await A.open({ w: 360, h: 620 });
+  check(
+    await until(async () => (await narrow.frame.evaluate(() => innerWidth)) === 360, 15000),
+    'unread tab: a second panel, 360 px',
+  );
+  await until(async () => (await narrow.frame.locator('body.activity-wheel').count()) === 1, 15000);
+  if (!(await narrow.frame.locator('body.left-open').count()))
+    await narrow.frame
+      .locator('.bar')
+      .getByRole('button', { name: /^Joueurs/ })
+      .click();
+  await players(narrow.frame);
+  await sent(b, 'Et sur un panneau étroit');
+  await sent(b, 'Deux de plus');
+  check(await tabShows(narrow.frame, '2'), 'unread tab: 360 px, the drawer on Joueurs: the Chat tab shows « 2 »');
+  check((await bar(narrow.frame).count()) === 0, "unread tab: 360 px, the header's button shows nothing");
+  await shot(narrow.page, '10g-unread-tab-360');
+  await scheme(narrow, 'dark');
+  await shot(narrow.page, '10g-unread-tab-360-dark');
+  await narrow.page.close();
+  await a.page.bringToFront();
+
+  check(await tabShows(a.frame, '4', 15000), 'unread tab: the first panel counts the 4 on its Chat tab');
+  await a.frame.locator('.drawer-left .tab', { hasText: 'Chat' }).click();
+  check(await tabShows(a.frame, ''), 'unread tab: choosing the Chat tab clears it');
+  check((await counter.count()) === 0, "unread tab: and the header's button still shows nothing");
+}
+
+/** The Chat activity: the chat is the stage, no badge anywhere, the drawer closed or open (on Joueurs). */
+async function chatActivity({ a, b, counter, closeDrawer, openDrawer }) {
+  const tabCounter = a.frame.locator('.drawer-left .tab .counter');
+  await say(b.frame, '/activity chat');
+  check(
+    await until(async () => (await a.frame.locator('body.activity-chat').count()) === 1, 8000),
+    'unread: the host goes back to the Chat activity',
+  );
+  // B's field moves from the drawer to the stage: written once it is there alone
+  await until(
+    async () =>
+      (await b.frame.locator('body.activity-chat').count()) === 1 &&
+      (await b.frame.locator('[name="text"]').count()) === 1,
+    8000,
+  );
+  await closeDrawer();
+  await sent(b, 'Le chat est la scène');
+  check(
+    await until(async () => (await a.frame.locator('.msg', { hasText: 'Le chat est la scène' }).count()) === 1, 8000),
+    'unread: in the Chat activity, A sees B’s message on the stage',
+  );
+  check((await counter.count()) === 0, "unread: the Chat activity, the drawer closed: no badge on the header's button");
+  await openDrawer();
+  await sent(b, 'Toujours sur la scène');
+  check(
+    await until(async () => (await a.frame.locator('.msg', { hasText: 'Toujours sur la scène' }).count()) === 1, 8000),
+    'unread: in the Chat activity, A sees B’s second message',
+  );
+  check(
+    (await counter.count()) === 0 && (await tabCounter.count()) === 0,
+    'unread: the Chat activity, the drawer open on Joueurs: no badge anywhere',
+  );
 }

@@ -1,12 +1,14 @@
 // The chat's unread count (unread.ts): which messages count, after the last seen, « 9+ », the setting.
 import { describe, expect, test } from 'vitest';
 import {
+  chatSeen,
   countText,
   isPlayerMessage,
   lastMessageId,
   shownUnread,
   unreadCount,
   unreadLabel,
+  unreadPlaces,
   type CountedMessage,
 } from './unread';
 
@@ -66,5 +68,25 @@ describe('the setting and the writing', () => {
   test('the label, singular and plural', () => {
     expect(unreadLabel(1)).toBe('1 nouveau message');
     expect(unreadLabel(12)).toBe('12 nouveaux messages');
+  });
+});
+
+describe('seen, and where the count shows', () => {
+  test('seen: the Chat activity whatever the drawer; in a game, only the drawer open on its Chat tab', () => {
+    for (const [open, tab] of [
+      [false, 'chat'],
+      [true, 'ranking'],
+      [true, 'palmares'],
+    ] as const)
+      expect(chatSeen(true, open, tab)).toBe(true);
+    expect(chatSeen(false, true, 'chat')).toBe(true);
+    expect(chatSeen(false, false, 'chat')).toBe(false); // closed
+    expect(chatSeen(false, true, 'ranking')).toBe(false); // Joueurs or Classement
+    expect(chatSeen(false, true, 'palmares')).toBe(false);
+  });
+  test("one place: the drawer's button while it is closed, its Chat tab while it is open", () => {
+    expect(unreadPlaces(2, false)).toEqual({ button: 2, tab: 0 });
+    expect(unreadPlaces(2, true)).toEqual({ button: 0, tab: 2 });
+    expect(unreadPlaces(0, true)).toEqual({ button: 0, tab: 0 });
   });
 });

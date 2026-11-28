@@ -14,6 +14,7 @@ import { useStore } from './store';
 import { HoverTip, Toaster } from '../design';
 import { CodeModal } from '../features/account/CodeModal';
 import type { CodeMode } from '../features/account/model';
+import { chatSeen, unreadPlaces } from '../lib/unread';
 
 const EMBED = new URLSearchParams(location.search).has('embed');
 
@@ -45,7 +46,8 @@ export function App() {
     setLeftTab('chat');
   });
 
-  const unread = useUnreadChat(leftOpen || act === 'chat' || blocked);
+  // the chat's new messages: on the drawer's button while it is closed, on its Chat tab while it is open on another tab
+  const unread = unreadPlaces(useUnreadChat(blocked || chatSeen(act === 'chat', leftOpen, leftTab)), leftOpen);
 
   const openSettings = (t: SettingsTab) => {
     setRightOpen(true);
@@ -56,7 +58,7 @@ export function App() {
       <Header
         first={first}
         embed={EMBED}
-        unread={unread}
+        unread={unread.button}
         onPlayers={() => setLeftOpen(!leftOpen)}
         onProfile={() => {
           setRightOpen(!rightOpen);
@@ -64,7 +66,13 @@ export function App() {
         }}
       />
       <div className="main">
-        <LeftDrawer tab={leftTab} onTab={setLeftTab} onClose={() => setLeftOpen(false)} blocked={blocked} />
+        <LeftDrawer
+          tab={leftTab}
+          onTab={setLeftTab}
+          onClose={() => setLeftOpen(false)}
+          blocked={blocked}
+          unread={unread.tab}
+        />
         <Stage
           welcomeCode={welcomeCode}
           blocked={blocked}

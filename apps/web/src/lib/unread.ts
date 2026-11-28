@@ -1,7 +1,7 @@
 // The chat's unread count (openspec add-unread-badge, « Messages comptés comme non lus »): the players' messages
 // (not mine, not a system line nor a command's result) after the last one seen, written « 9+ » above 9. One rule for
-// two places: the chat drawer's button (EXT-001.1) and, later, the extension icon's badge (its service worker) — so
-// no DOM, no React, no store: plain values in, plain values out.
+// two places: the chat drawer (its button, or its Chat tab: EXT-001.1) and, later, the extension icon's badge (its
+// service worker) — so no DOM, no React, no store: plain values in, plain values out.
 
 /** The notifications setting (kept on the device): off, mentions only, or every player's message. */
 export type NotifyMode = 'off' | 'mentions' | 'all';
@@ -35,3 +35,13 @@ export const countText = (count: number) => (count > 9 ? '9+' : count > 0 ? Stri
 
 /** How the count is read: « 1 nouveau message », « 12 nouveaux messages ». */
 export const unreadLabel = (count: number) => (count > 1 ? `${count} nouveaux messages` : `${count} nouveau message`);
+
+/** Whether the chat is seen (« Chat vu »): in the Chat activity (the chat is the page, it can't be put aside), or with
+ *  the left drawer open on its Chat tab — not closed, nor open on another tab (Joueurs, Classement, Palmarès). */
+export const chatSeen = (chatActivity: boolean, drawerOpen: boolean, tab: string) =>
+  chatActivity || (drawerOpen && tab === 'chat');
+
+/** Where the count shows, in one place only: the drawer's button while the drawer is closed; its Chat tab while it is
+ *  open on another tab (the button would close it, away from the messages). */
+export const unreadPlaces = (count: number, drawerOpen: boolean) =>
+  drawerOpen ? { button: 0, tab: count } : { button: count, tab: 0 };
