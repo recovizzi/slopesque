@@ -38,6 +38,11 @@ export default function PlayerNameDemo() {
             <PlayerName name="Maximilien-Alexandre" me host />
           </span>
         </KitItem>
+        <KitItem label="coupé, absent depuis 3 j : l'icône reste">
+          <span className="kit-narrow">
+            <PlayerName name="WWWWWWWWWWWWWWWWWWWW" presence={{ state: 'gone', since: NOW - 3 * 86_400_000 }} />
+          </span>
+        </KitItem>
         <KitItem label="Presence seule">
           <span>
             Hugo

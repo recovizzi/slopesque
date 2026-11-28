@@ -58,14 +58,18 @@ describe('StageLayout and StageHead', () => {
 
 describe('PlayerName', () => {
   test('the name alone, then its marks in order', () => {
-    expect(html(<PlayerName name="Léa" />)).toBe('<span class="player-name">Léa</span>');
+    expect(html(<PlayerName name="Léa" />)).toBe(
+      '<span class="player-name"><span class="player-name-text">Léa</span></span>',
+    );
     const all = html(<PlayerName name="Tom" me host spectator bot />);
-    expect(all).toMatch(/^<span class="player-name">Tom <i>\(toi\)<\/i> <span class="crown"[^>]*aria-label="Hôte"/);
+    expect(all).toMatch(
+      /^<span class="player-name"><span class="player-name-text">Tom<\/span> <i>\(toi\)<\/i> <span class="crown"[^>]*aria-label="Hôte"/,
+    );
     expect(all).toContain(' <i>(spectateur)</i> <span class="player-name-bot" role="img" aria-label="Robot"');
   });
   test("crown false: the host without the crown (its role is said elsewhere), the absence still the host's", () => {
     const m = html(<PlayerName name="Léa" host crown={false} />);
-    expect(m).toBe('<span class="player-name">Léa</span>');
+    expect(m).toBe('<span class="player-name"><span class="player-name-text">Léa</span></span>');
   });
   test('away: the moon after « (toi) », the host hint in its tooltip from 5 min', () => {
     render(<PlayerName name="Léa" me host presence={{ state: 'away', since: T0 - 6 * 60_000 }} />);
@@ -82,9 +86,9 @@ describe('Presence', () => {
     expect(html(<Presence state="away" since={null} />)).toBe('');
   });
   test('the minutes (at least 1), gone from 5', () => {
-    expect(awayFor(T0, T0 + 10_000)).toEqual({ mins: 1, gone: false });
-    expect(awayFor(T0, T0 + 4 * 60_000 + 59_000)).toEqual({ mins: 4, gone: false });
-    expect(awayFor(T0, T0 + 5 * 60_000)).toEqual({ mins: 5, gone: true });
+    expect(awayFor(T0, T0 + 10_000)).toEqual({ text: '1 min', gone: false });
+    expect(awayFor(T0, T0 + 4 * 60_000 + 59_000)).toEqual({ text: '4 min', gone: false });
+    expect(awayFor(T0, T0 + 5 * 60_000)).toEqual({ text: '5 min', gone: true });
   });
   test('drawn again every 30 s while away; no host hint for another player', () => {
     render(<Presence state="away" since={T0 - 4 * 60_000} data-p="" />);
@@ -95,6 +99,13 @@ describe('Presence', () => {
     expect(moon().className).toBe('presence gone');
     expect(moon().getAttribute('title')).toBe('Absence : 5 min');
   });
+  test('a long absence is rounded, never a count of minutes', () => {
+    expect(awayFor(T0 - 3 * 86_400_000, T0).text).toBe('3 j');
+    render(<Presence state="away" since={T0 - (5 * 3_600_000 + 20 * 60_000)} host data-p="" />);
+    expect(document.querySelector('[data-p]')!.getAttribute('title')).toBe(
+      "Absence : 5 h · /hote donne le rôle d'hôte sans vote",
+    );
+  });
 });
 
 describe('PlayerRow', () => {
@@ -102,7 +113,9 @@ describe('PlayerRow', () => {
     const m = html(<PlayerRow name="Léa" hue={222} me help="hôte" aside="12" className="person" />);
     expect(m).toMatch(/^<li class="list-row player-row is-me person">/);
     expect(m).toContain('<span class="list-row-media"><span class="avatar sm"');
-    expect(m).toContain('<b><span class="player-name">Léa <i>(toi)</i></span></b><small>hôte</small>');
+    expect(m).toContain(
+      '<b><span class="player-name"><span class="player-name-text">Léa</span> <i>(toi)</i></span></b><small>hôte</small>',
+    );
     expect(m).toContain('<span class="list-row-aside">12</span>');
   });
   test('a ranking: the rank, then a dot; a robot: its avatar', () => {
