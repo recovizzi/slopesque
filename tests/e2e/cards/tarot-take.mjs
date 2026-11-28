@@ -84,6 +84,10 @@ export async function tarotTake(page, frame) {
         /4 \/ 6/.test(await text('.tarot-ecart-count')),
       'Tarot: a card clicked in my hand goes to the pile, counted (4 / 6)',
     );
+    // the last card's slide to the pile over (only the endless glows left) before the picture
+    await until(() =>
+      frame.evaluate(() => document.getAnimations().every(a => a.effect?.getTiming().iterations === Infinity)),
+    );
     await shot(page, '24-tarot-ecart');
     const back = await pile.locator('[data-ecart]').first().getAttribute('data-ecart');
     await pile.locator('[data-ecart]').first().click();
