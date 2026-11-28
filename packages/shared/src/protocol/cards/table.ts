@@ -33,7 +33,7 @@ export const CARD_PLAYERS = Object.fromEntries(CARD_GAMES.map(g => [g.key, g.pla
   [G in Entry as G['key']]: G['players'];
 };
 /** Each game's round as a seat sees it: every game's domain file adds its own (`declare module './table.js'`). */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- an interface augmented by each game
 export interface CardGameViews {}
 
 export interface CardSeatView {

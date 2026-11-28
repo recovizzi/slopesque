@@ -18,7 +18,7 @@ Une règle de jeu vit dans `packages/engines` (pure, testée) ; le serveur l'app
 l'affiche. Le protocole ne bouge qu'avec `packages/shared`, des deux côtés à la fois.
 
 **Sens des dépendances** : `packages/engines` ne dépend d'aucun paquet du dépôt ; `packages/shared` dépend de
-`packages/engines` (des types pour les vues, et quelques valeurs : `KEY_ALPHABET`, `STACKS`, `EVERY`, `TARGETS`) ; les
+`packages/engines` (des types pour les vues, et quelques valeurs : `KEY_ALPHABET`, `Holdem.STACKS` / `EVERY`, `Coinche.TARGETS` / `VALUES` / `CAPOT` / `TRUMPS`, `Bots.LEVELS`) ; les
 applications (`apps/*`) dépendent de `packages/shared` et de `packages/engines`. Jamais dans l'autre sens.
 
 **Les moteurs, ce qu'ils partagent** (`packages/engines/src`) : `deck.ts` (`Suit`, `DealMode`, `shuffle`, `cut`,
@@ -29,7 +29,8 @@ exporte) + `<jeu>/` (règles) ; ses robots = `<jeu>-ai.ts` (la décision) + `<je
 ## Serveur (`apps/server/src`)
 
 ```
-rooms/        le noyau des salons : il ne nomme aucune activité ni aucun jeu
+rooms/        le noyau des salons : il ne nomme aucune activité ni aucun jeu (sauf l'activité par défaut d'un salon,
+              le chat : `activityOf`, `room-rules.ts`)
   room-registry.ts   salons en mémoire, joueurs connectés, règles enregistrées (saveRules, setLive, wasLive)
   room-events.ts     événements numérotés : à tout le salon (emit) ou à chacun ce qu'il peut voir (emitEach) ;
                      le canal du salon (to)
@@ -54,7 +55,8 @@ rooms/        le noyau des salons : il ne nomme aucune activité ni aucun jeu
   room-state.service.ts l'état complet (RoomState) d'un joueur
   admin-notices.service.ts les avis de la console (LISTEN : salon supprimé, code remplacé, message retiré, resync)
   rooms.gateway.ts   les intentions des salons, chacune droit à son service
-activities/   une activité = un module : <nom>.service.ts (l'Activity) + <nom>.gateway.ts (ses intentions)
+activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/ et cards/ : <nom>.activity.ts) + au
+              besoin <nom>.gateway.ts (ses intentions ; le chat n'en a pas : ses intentions sont dans chat/)
   chat/ disk/ poll/ wheel/ web/      les activités (chat/ : le salon sans autre activité, son seul nom)
   effects/ palmares/                 des modules, pas des activités : personne ne les choisit, aucune manche à annuler
   cards/      la table commune (places, robots, rythme, exclusion) + tdc/ tarot/ holdem/ coinche/ (chacun ses options)
@@ -64,6 +66,7 @@ realtime/     connexion (handshake, hello), IntentRunner (validation zod, accus�
               SocketServer (le serveur Socket.IO, injecté ; fin des connexions d'un compte), SERVER_PACKAGE (la
               version, lue une fois au démarrage)
 accounts/ media/ cache/ storage/ health/   un module par domaine (service, contrôleur HTTP, exports explicites)
+admin/        les commandes de la console (admin.ts) : salons, comptes, modération, exploitation
 external/ db/ config/   GIF et aperçus (dans ChatModule), Postgres et configuration (modules globaux)
 console.module.ts   ce qu'utilise la console d'admin (admin.ts) : comptes, lignes des salons, messages, images…
 ```
@@ -77,8 +80,8 @@ HubModule      RoomStore, Messages, Socket, Realtime, Chat
 ChatModule     Messages, Media, Accounts, Cache, Realtime
 RealtimeModule Cache, Rooms (réexporté : le module d'une passerelle n'importe que lui)
 RoomsModule    Messages, Media, Discovery, Socket
-MessagesModule Media, RoomStore  MediaModule  Storage, Cache       AccountsModule  Cache
-RoomStoreModule, CacheModule, StorageModule, SocketModule : aucun
+MessagesModule Media, RoomStore  MediaModule  Storage, Cache       AccountsModule  Cache, AdminLog
+RoomStoreModule, CacheModule, StorageModule, SocketModule, AdminLogModule : aucun
 ConsoleModule  Config, Db, Cache, Storage, Media, Accounts, Messages, RoomStore (la console ne joue aucun salon)
 ```
 
@@ -98,7 +101,7 @@ et tous les salons) ; leur pas passe par `safely` (`rooms/safely.ts` ; `TableTim
 l'échec (salon, action) et passe sous silence un salon supprimé entre-temps, et `main.ts` journalise en dernier recours
 les rejets non gérés sans arrêter le processus.
 
-**Le contrat d'activité** (`rooms/activity.ts`) : `label` (son nom et son format, pour le chat : « Tarot à 5 »),
+**Le contrat d'activité** (`rooms/activity.ts`) : `key` (l'activité qu'il joue), `label` (son nom et son format, pour le chat : « Tarot à 5 »),
 `ready` (ce format peut-il être choisi), `session` (deux choix de l'activité dont la session diffère sont un changement
 d'activité : le jeu de cartes), `init` (son état depuis les règles enregistrées), `restore` / `forget` (après un
 redémarrage : ce qui est perdu), `view` (sa part de l'état complet), `cancel` (au changement d'activité : annulé, ou
@@ -112,9 +115,9 @@ intentions en sont tirés (`activityChoice` : les clés d'`ACTIVITY_NAMES` et de
 `TAROT_GAME.players` ; `cards:players` depuis les places de `CARD_GAMES` ; `coinche:say` depuis les valeurs et atouts
 des moteurs), sans changer leur JSON (les empreintes de `protocol.test.ts`) ; une liste qui doit rester écrite telle
 que la version publiée la lit est liée à son type par une preuve à la compilation (`same<A, B>(true)`,
-`protocol/common.ts` : `holdem:act` et les coups des moteurs, `coinche:say` et `Coinche.Say`).
+`protocol/common.ts` : `holdem:act` et les coups des moteurs, `coinche:say` et `Coinche.Say`, les modes du Demi-disque).
 
-**Le contrat d'un jeu de cartes** (`activities/cards/table.ts`, `CardGame`) : ses mots (`name`, `round` — ce qu'un
+**Le contrat d'un jeu de cartes** (`activities/cards/table.ts`, `CardGame`) : ses mots (`key`, `name`, `round` — ce qu'un
 changement ou un redémarrage annule —, `nextRound`, `seatsRule`), `defaultPlayers`, `classicDeal` (il se distribue « à
 l'ancienne » : `cards:deal-mode` le concerne), `label` / `choose` (son format dans un choix d'activité : le Tarot à 4
 ou à 5), puis sa manche (`init`, `restore`, `clear`, `inRound`, `turn`, `view`, `deal`, `move`, `after`, `out`). La
@@ -171,7 +174,9 @@ avant).
 
 **Tests du serveur** : `test/*.test.ts` lancent le vrai serveur (`dist/`) contre Postgres ; `test/core/*.test.ts`
 montent les fournisseurs du noyau avec `@nestjs/testing`, la base et Socket.IO simulés (registre et émission,
-`IntentRunner`, découverte des activités, présence et grâce en temps simulé, hôte, crédit, chargement d'un salon).
+`IntentRunner`, découverte des activités, aiguillage d'activité, présence et grâce en temps simulé, hôte, crédit,
+points, votes, chargement d'un salon, minuteurs sûrs) ; `test/cards/*.test.ts` de même pour la table de cartes et ses
+robots (minuteurs, coups refusés).
 
 ## Interface (`apps/web/src`)
 
@@ -183,11 +188,13 @@ app/        la coque : App (état partagé de la coque), Header, LeftDrawer, Sta
             dans le dossier de sa couche — tokens/ primitives/ composites/ game/ cards/ —, trouvée sans liste)
 design/     la bibliothèque de composants, en couches (chacune n'importe que celles au-dessus d'elle) :
   tokens/     tokens.css (les jetons : couleurs, espacements, rayons, textes, profondeurs --z-*, teintes, durées), base.css
-  primitives/ un élément sans logique d'application : Button, IconButton, Pressable, TextInput, Select, Checkbox,
-              Range, FileInput, Icon (+ icons.tsx), Avatar, Badge, Chip / Dot, Meter (valeur, parts empilées, paliers)
+  primitives/ un élément sans logique d'application : Button / LinkButton, IconButton, Pressable, TextInput,
+              Select, Checkbox, Range, FileInput, Icon (+ icons.tsx), Avatar, Badge, Counter, Crown, Chip / Dot,
+              Stack, Thumb, Meter (valeur, parts empilées, paliers)
   composites/ plusieurs primitives et un comportement : Field, Note, EmptyState, Choice, Segmented, Tabs, Modal,
-              ConfirmDialog, Drawer, Popover / Menu, Floating (fenêtre près de son bouton : emoji, GIF), Toast /
-              Toaster, HoverTip (l'infobulle des noms), PageCard, ImageGrid (une grille d'images à choisir : les
+              ConfirmDialog, Drawer, Popover / Menu / MenuItem, Floating (fenêtre près de son bouton : emoji, GIF), Toast /
+              Toaster, HoverTip (l'infobulle des noms), PageCard, Panel / PanelHead, List / ListRow, DropZone (un
+              fichier déposé), LoadingState, ImageGrid (une grille d'images à choisir : les
               stickers du salon), Timer (sur Meter), Countdown / Elapsed (temps restant,
               temps écoulé), RichText, Who
   game/       les pièces partagées par les activités et les applications : StageLayout (la scène : en-tête, zone,
@@ -228,14 +235,15 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   (`CROSS_FEATURE`), les valeurs de mise en page par les jetons (`LAYOUT_VALUES` ; une géométrie propre : une propriété
   nommée en tête de la feuille), chaque export de `design/index.ts` dans la page `?kit` (`NO_KIT`), dans un test
   (`NO_TEST`) et importé par l'application hors de `design/` et du kit (`UNUSED` : une pièce qui ne sert qu'à une
-  autre pièce n'est pas exportée), ni `confirm(` ni `alert(` (`NATIVE_DIALOGS`), `as CSSProperties` seulement dans
+  autre pièce n'est pas exportée), ni `confirm(`, ni `alert(`, ni `prompt(` (`NATIVE_DIALOGS`), `as CSSProperties` seulement dans
   `design/` (`STYLE_CASTS`), aucun bloc de 4 déclarations ou plus répété d'une feuille à l'autre
   (`DUPLICATE_BLOCKS`). Chaque écart fait échouer `pnpm check`, sauf une exception nommée.
 - **Ajouter une exception justifiée** : dans `scripts/source-allowlist.mjs`, sous la liste qui la signale, l'écart
   précis et sa raison en une ligne, comme les entrées de `DOM_BUILD` — `RESTYLE`, `DUPLICATE_BLOCKS` :
   `{ '<feuille>': { '<sélecteur>': '<raison>' } }` ; `CROSS_FEATURE` : `{ '<composant>': { '<classe>': … } }` ;
   `LAYOUT_VALUES` : `{ '<feuille>': { '<propriété>: <valeur>': … } }` ; `NO_KIT`, `NO_TEST`, `UNUSED` :
-  `{ <export>: … }` ; `NATIVE_DIALOGS`, `STYLE_CASTS` : `{ '<fichier>': … }`. Une exception qui ne correspond plus à
+  `{ <export>: … }` ; `NATIVE_DIALOGS`, `STYLE_CASTS`, `CSS_IMPORTS` : `{ '<fichier>': … }` ; `HTML`, `COLOURS_TS`, `CONTROLS` :
+   `{ '<fichier>': [<nombre permis>, '<raison>'] }` (le nombre ne fait que baisser). Une exception qui ne correspond plus à
   rien, ou sans raison, fait échouer la vérification : la liste ne fait que rétrécir. Une exception est un dernier
   recours (une refonte en cours, une cible sous 24 px gardée faute de changement visible accepté…), jamais un
   raccourci.
@@ -295,7 +303,7 @@ kit (`pnpm --filter @slopesque/e2e kit`) montrent sa nouvelle section.
 ajoutée à `app/styles.ts`, la scène branchée dans `app/Stage.tsx`, ses réglages dans `app/settings/`.
 
 **Ajouter un jeu de cartes (interface)** : `features/cards/<jeu>/` — `<Jeu>Table` (sur les pièces communes de
-`cards/` : `TableHead` (un `StageHead` compact), `SeatPill` / `Seats`, `TableBadge` (un `Badge` aux couleurs de la table), `Hand`, `PlayingCard`, `TableCard`, `LeaveTableButton`, `WatchBar` ; ses résultats en `ResultsPanel` / `ScoreRow` / `HostNext`, ses annonces en `Announce`),
+`cards/` : `TableHead` (un `StageHead` compact), `SeatPill` / `Seats`, `TableBadge` (un `Badge` aux couleurs de la table), `Hand`, `PlayingCard`, `TableCard`, `LeaveTableButton`, `WatchBar`, `PreDeal` (avant la donne), `ChoiceCard` / `ChoiceHand` (des cartes-boutons, demi-cartes de détail au survol) et `Stamp` (DEAL / CANCEL), `ChipFace` et les pièces à bascule de `TableToggles.tsx` (`ChipToggle`, `ChipStackToggle`, `TrumpToggle`) ; ses résultats en `ResultsPanel` / `ScoreRow` / `HostNext`, ses annonces en `Announce`),
 `<Jeu>Rules` (une `RulesModal` et ses `RulesSection`), `model.ts` (libellés et calculs, testés), ses annonces, et si besoin `<jeu>-step.tsx` (ses étapes dans la file des vues, avec les outils
 de `queue.ts`) ; puis une ligne dans `CardsStage.tsx` (la table, les règles) et, s'il a des étapes, dans
 `useCardsQueue.tsx`.

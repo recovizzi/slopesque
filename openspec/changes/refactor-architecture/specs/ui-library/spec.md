@@ -79,7 +79,8 @@ est une propriété nommée en tête de sa feuille.
 
 ### Requirement: Conventions des composants
 Chaque composant SHALL suivre les mêmes conventions : un fichier PascalCase et sa feuille à côté ; `variant` pour la
-forme, `tone` pour la couleur de sens, `size` parmi `xs`, `sm`, `md`, `lg` ; des états booléens nommés comme l'ARIA
+forme, `tone` pour la couleur de sens, `size` parmi `xs`, `sm`, `md`, `lg` (le grand bouton d'action garde
+sa classe historique, `big` ; une icône se mesure en pixels ; un texte qui suit son parent : `inherit`) ; des états booléens nommés comme l'ARIA
 qu'ils rendent (`selected`, `pressed`, `current`, `busy`, `disabled`, `invalid`) ; des événements qui donnent une
 valeur (`onChange(value)`) ; les autres attributs (`data-*`, `aria-*`, `ref`) passés à l'élément racine. Un composant
 qui fait choisir (`Segmented`, `Tabs`, `Choice`, `ListRow`) MUST être contrôlé par son parent. Un état visible MUST
@@ -94,7 +95,7 @@ Les composants SHALL être utilisables au clavier et lisibles par un lecteur d'�
 `Counter` MUST avoir un libellé ; une `Modal` MUST donner le focus à son premier contrôle à l'ouverture, le garder
 en elle et le rendre à son déclencheur à la fermeture ; `Segmented`, `Tabs` et `Menu` MUST se parcourir avec les
 flèches ; un `Toast` MUST être annoncé (`role="status"`, ou `"alert"` pour une erreur) ; une cible cliquable MUST
-mesurer au moins 24 × 24 px.
+mesurer au moins 24 × 24 px, sauf exception nommée avec sa raison dans `apps/web/scripts/source-allowlist.mjs`.
 
 #### Scenario: Fermer une fenêtre au clavier
 - **WHEN** un joueur ouvre les règles d'un jeu avec le bouton « Règles du jeu », puis appuie sur Échap
@@ -107,7 +108,8 @@ porter un libellé accessible qui dit le nombre et ce qu'il compte. `IconButton`
 prop.
 
 #### Scenario: Le bouton du tiroir du chat
-- **WHEN** le tiroir du chat est fermé et que deux messages d'autres joueurs arrivent
+- **WHEN** le tiroir du chat est fermé et que son compte de messages non lus vaut 2 (le compte vient d'EXT-001 ;
+  d'ici là il vaut 0 et rien n'est montré)
 - **THEN** le bouton qui le rouvre porte une pastille rouge « 2 », lue « 2 nouveaux messages »
 
 #### Scenario: Rien à compter
@@ -141,7 +143,8 @@ Chaque composant exporté par la bibliothèque SHALL avoir sa démonstration dan
 ses tailles et ses états (désactivé, choisi, occupé, vide), en thème clair et sombre ; les pièces de la table de
 cartes y ont leur section. Le commentaire en tête de chaque composant MUST dire à quoi il sert, ses props, ses
 propriétés CSS et ses classes historiques. `pnpm check` MUST échouer si un export de `design/index.ts` manque à la
-page `?kit`.
+page `?kit`, sauf exception nommée avec sa raison (`NO_KIT`, `source-allowlist.mjs` : une infobulle et deux
+hooks).
 
 #### Scenario: Un nouveau composant sans démonstration
 - **WHEN** un développeur exporte un composant de `design/index.ts` sans l'ajouter à la page `?kit`
@@ -149,7 +152,7 @@ page `?kit`.
 
 #### Scenario: Captures de la bibliothèque
 - **WHEN** les captures du kit sont prises (`?kit=light`, `?kit=dark`)
-- **THEN** chaque section a sa capture dans `tests/e2e/shots/`, comparable à la référence
+- **THEN** chaque section a sa capture dans `tests/e2e/shots/kit/`, comparable à la référence
 
 ### Requirement: Tests de la bibliothèque
 Chaque composant SHALL avoir un test de balisage (les classes et attributs dont dépendent l'apparence et les tests
@@ -196,8 +199,9 @@ porter la même commande de retrait : le bouton rond en coin de la vignette (`Th
 - **THEN** il clique le bouton rond en coin de la vignette, comme pour sa photo de profil ou une image jointe du chat
 
 ### Requirement: Résultats des manches identiques d'une activité à l'autre
-Les résultats d'une manche (jeux de cartes, Demi-disque, Roulette) SHALL utiliser le même `ResultsPanel`, avec
-l'apparence actuelle des jeux de cartes ; le Demi-disque abandonne ses lignes teintées en grille.
+Les résultats d'une manche (jeux de cartes, Demi-disque) SHALL utiliser le même `ResultsPanel`, avec l'apparence
+actuelle des jeux de cartes ; le Demi-disque abandonne ses lignes teintées en grille. La Roulette, sans points, montre
+seulement le mot tiré.
 
 #### Scenario: Fin d'une manche de Demi-disque
 - **WHEN** une manche de Demi-disque se termine

@@ -117,8 +117,8 @@ Jetons dans `design/tokens.css` (couleurs claires / sombres, rayons, espacements
 bibliothèque externe (poids dans l'extension, autre apparence).
 
 > **Complété (bilan du 2026-11-27)** : la bibliothèque compte aussi `Pressable` (zone cliquable nue), `FileInput`,
-> `Range`, `Choice`, `Floating`, `HoverTip`, `RichText` et `LinkButton` ; `Menu` est dans `Popover.tsx`, `EmptyState`
-> dans `Note.tsx` ; tout est exporté par `design/index.ts`. Le catalogue des pièces et leur évolution relèvent de la
+> `Range`, `Choice`, `Floating`, `HoverTip`, `RichText` et `LinkButton` ; `Menu` était dans `Popover.tsx`, `EmptyState`
+> dans `Note.tsx` (depuis 9.8 et 9.9 : `composites/Menu.tsx`, `composites/EmptyState.tsx`) ; tout est exporté par `design/index.ts`. Le catalogue des pièces et leur évolution relèvent de la
 > capacité `ui-library` ; `code-architecture` n'en garde que la règle (« Contrôles de la bibliothèque de composants »).
 
 ### 4. Styles à côté des composants
@@ -186,7 +186,7 @@ Les vues du protocole (`TdcRoundView`, `TarotDealView`, `HoldemView`, `CoincheVi
 types des moteurs (ce que voit une place), au lieu d'être recopiées : l'interface et le serveur n'ont plus besoin
 de `as unknown as`. `packages/shared` dépend alors de `packages/engines` : surtout pour des types (`import type`), mais aussi pour quelques
 valeurs d'exécution qu'il réexporte ou dont il dérive ses constantes (`KEY_ALPHABET`, `Holdem.STACKS`, `Holdem.EVERY`,
-`Coinche.TARGETS`).
+`Coinche.TARGETS`, `Coinche.VALUES`, `Coinche.CAPOT`, `Coinche.TRUMPS`, `Bots.LEVELS`).
 
 ### 10. Garde-fous de qualité sur tout le monorepo
 - `check-source` (taille ≤ 300 lignes, exception `size-exception:` justifiée) étendu au serveur, aux paquets et à
@@ -204,7 +204,8 @@ valeurs d'exécution qu'il réexporte ou dont il dérive ses constantes (`KEY_AL
 > (`no-restricted-syntax`) et, pour le web, met `react-hooks/exhaustive-deps` en erreur : une valeur laissée hors des
 > dépendances exprès se lit par `useEffectEvent`, appelé depuis un `useEffect` ou un écouteur (jamais un
 > `useLayoutEffect` : une régression du compteur du chat l'a montré). Les règles du React Compiler
-> (`eslint-plugin-react-hooks` v7) ne sont pas activées (voir Open Questions). `pnpm check` lance dans l'ordre
+> (`eslint-plugin-react-hooks` v7) ne sont pas activées (voir Open Questions) — elles le sont, en erreur, depuis la
+> tâche 9.18 (décision 19). `pnpm check` lance dans l'ordre
 > `format:check`, `lint:tools`, puis `typecheck`, `lint` et `test` de chaque paquet. L'extension : `checkJs` et
 > `// @ts-check` sur `src/*.js`, son lint (dont `web-ext lint`) après son build.
 
@@ -241,7 +242,7 @@ L'audit de reprise montre un noyau qui nomme encore les activités et un hub qui
 > connectés et les règles enregistrées : l'émission est à `RoomEvents`, et le registre n'a plus aucun raccourci
 > (tâches 6.9, 7.8). `CoreModule` a laissé place à `RoomsModule` (noyau), `RoomStoreModule`, `MessagesModule`,
 > `ChatModule`, `HubModule`, `RealtimeModule`, `SocketModule`, `AccountsModule`, `MediaModule`, `StorageModule`,
-> `CacheModule`, `HealthModule` et `ConsoleModule` (la console). Le serveur Socket.IO est `SocketServer`, la version
+> `CacheModule`, `HealthModule`, `AdminLogModule` (le journal de la console) et `ConsoleModule` (la console). Le serveur Socket.IO est `SocketServer`, la version
 > `SERVER_PACKAGE`. Les tests du noyau (`test/core/`) couvrent aussi l'aiguillage d'activité, les points, les votes,
 > le chargement, la présence et les minuteurs. Les réglages propres à un jeu et sa vue sont ajoutés à la table par
 > augmentation de types (`CardTableSettings`, `CardGameViews`) depuis son fichier du protocole (tâche 7.3).
@@ -259,7 +260,7 @@ L'audit de reprise montre un noyau qui nomme encore les activités et un hub qui
 
 ### 14. Sens des dépendances entre paquets
 `packages/engines` ne dépend d'aucun autre paquet du dépôt (`KEY_ALPHABET` y déménage ; `packages/shared` le
-réexporte) ; `packages/shared` importe les moteurs (décision 9 : des types, et quelques valeurs d'exécution : `KEY_ALPHABET`, `STACKS`, `EVERY`, `TARGETS`) ; les applications importent les deux.
+réexporte) ; `packages/shared` importe les moteurs (décision 9 : des types, et quelques valeurs d'exécution : `KEY_ALPHABET`, `Holdem.STACKS` / `EVERY`, `Coinche.TARGETS` / `VALUES` / `CAPOT` / `TRUMPS`, `Bots.LEVELS`) ; les applications importent les deux.
 Sens unique : engines → aucun paquet ; shared → engines ; applications → shared + engines. Sans cela, la décision 9
 crée un cycle entre paquets.
 

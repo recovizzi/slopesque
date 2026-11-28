@@ -13,7 +13,7 @@ export interface MemberRt {
 /** Each module's state in a room (an activity's round, the effects running…), under its own name. Empty here: every
  *  module adds its slot by augmenting this interface (`declare module '…/rooms/room-rt.js' { interface RoomSlots … }`),
  *  so the core never names an activity. An activity fills its slot in its `init`, when the room is loaded. */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- an interface augmented by each module
 export interface RoomSlots {}
 
 export interface RoomRt {
