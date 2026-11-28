@@ -1,5 +1,5 @@
-// ?kit: Tabs — text, with something after them (a close button), with icons (the left drawer's), pills (the GIF
-// window's).
+// ?kit: Tabs — text, with something after them (a close button), with icons, icons only for the tabs not chosen (the
+// left drawer's), pills (the GIF window's).
 import { useState } from 'react';
 import { IconButton, Tabs } from '../../../design';
 
@@ -30,6 +30,16 @@ export default function TabsDemo() {
           { id: 'chat', label: 'Chat', icon: 'chat' },
           { id: 'ranking', label: 'Classement', icon: 'trophy' },
           { id: 'palmares', label: 'Palmarès', icon: 'chart' },
+        ]}
+      />
+      <Tabs
+        variant="icons"
+        value={left}
+        onChange={setLeft}
+        tabs={[
+          { id: 'chat', label: 'Chat', icon: 'chat', title: 'Chat' },
+          { id: 'ranking', label: 'Classement', icon: 'trophy', title: 'Classement' },
+          { id: 'palmares', label: 'Palmarès', icon: 'chart', title: 'Palmarès' },
         ]}
       />
       <Tabs

@@ -3,7 +3,7 @@
 import { useStore } from './store';
 import { FatalPage } from './pages/FatalPage';
 import { OfflinePage } from './pages/OfflinePage';
-import { Card, Note } from '../design';
+import { PageCard, Note } from '../design';
 import type { CodeMode } from '../features/account/model';
 import { Welcome } from '../features/account/Welcome';
 import { CardsStage } from '../features/cards/CardsStage';
@@ -33,9 +33,9 @@ function Page({ welcomeCode, onCode, onRooms }: Pick<StageProps, 'welcomeCode' |
   if (!account && conn === 'offline') return <OfflinePage />;
   if (!account)
     return (
-      <Card>
+      <PageCard>
         <Note>Connexion au serveur…</Note>
-      </Card>
+      </PageCard>
     );
   if (roomStatus !== 'ok' || !room)
     return <RoomPage status={roomStatus === 'ok' ? 'loading' : roomStatus} onList={onRooms} />;

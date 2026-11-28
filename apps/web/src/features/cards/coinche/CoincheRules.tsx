@@ -1,7 +1,7 @@
 // The rules of the Coinche, with the cards drawn (each card's points under each kind of contract).
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Coinche as CO } from '@slopesque/engines';
-import { Note, RulesModal, RulesSection } from '../../../design';
+import { Note, RulesModal, RulesSection, Stack } from '../../../design';
 import { RuleCards } from '../PlayingCard';
 import { TableBadge } from '../SeatPill';
 import { CoincheCard, Say, Sign } from './CoincheCard';
@@ -117,13 +117,13 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
       </RulesSection>
       <RulesSection title="Jouer">
         <p>Le joueur à gauche du donneur entame ; qui remporte un pli entame le suivant. Il faut :</p>
-        <ol className="rule-roles">
+        <Stack as="ol" gap={2} className="rule-roles">
           <Line what="Fournir" why="jouer la couleur demandée si on l'a (sans obligation de monter)" />
           <Line what="Monter à l'atout" why="l'atout demandé, jouer plus fort si on peut" />
           <Line what="Couper" why="sans la couleur, jouer atout…" />
           <Line what="Surcouper / pisser" why="…plus fort qu'un atout adverse déjà posé, sinon un atout plus faible" />
           <Line what="Partenaire maître" why="si ton partenaire gagne le pli, tu joues ce que tu veux" />
-        </ol>
+        </Stack>
         <div className="rule-example">
           <Row ids="S14" />
           <span className="rule-arrow">sans pique, atout cœur :</span>
@@ -145,7 +145,7 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
           Le contrat est <b>rempli</b> si les preneurs font au moins leur annonce (et au moins 82, plus de la moitié),
           belote comprise. Les points se comptent à la dizaine la plus proche.
         </p>
-        <ol className="rule-roles">
+        <Stack as="ol" gap={2} className="rule-roles">
           <Line
             what="Rempli"
             kind="president"
@@ -154,7 +154,7 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
           <Line what="Chuté" why="les preneurs ne marquent rien (sauf leur belote), la défense 160 + l'annonce" />
           <Line what="Coinché" coinche why="l'annonce compte double ; surcoinché, quadruple" />
           <Line what="Capot" why="annoncé : 500 réussi, 500 pour la défense s'il chute" />
-        </ol>
+        </Stack>
         <p>
           Après le décompte, il s'affiche au premier plan : chaque joueur clique « Continuer » quand il l'a lu ; la
           donne suivante part quand tous sont prêts (ou au bout d'une minute).

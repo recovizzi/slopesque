@@ -1,8 +1,8 @@
 // ?kit: the seats around the table (features/cards/SeatPill.tsx) — a player whose turn it is, his role and his cards;
 // a robot that passed; a player a robot replaced, out of the round; a player late (« Exclure ? »), then the vote
 // running; the crown of the Hold'em's biggest bank; the roles' badges. Static data: nothing is dealt.
+import { hueColor } from '@slopesque/engines';
 import type { ReactNode } from 'react';
-import { colorOf } from '../../../design';
 import { Crown } from '../../../features/cards/holdem/Chips';
 import { ROBOT_COLOR, type Seated } from '../../../features/cards/model';
 import { CardBack } from '../../../features/cards/PlayingCard';
@@ -11,7 +11,7 @@ import { KickButton, SeatPill, Seats, TableBadge } from '../../../features/cards
 export const title = 'Places';
 export const order = 30;
 
-const player = (name: string, hue: number): Seated => ({ name, hue, color: colorOf(hue), bot: false, photo: null });
+const player = (name: string, hue: number): Seated => ({ name, hue, color: hueColor(hue), bot: false, photo: null });
 const ROBOT: Seated = { name: 'Biscotte', hue: null, color: ROBOT_COLOR, bot: true, photo: null };
 const none = () => undefined;
 

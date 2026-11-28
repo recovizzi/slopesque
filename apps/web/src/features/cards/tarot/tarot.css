@@ -5,18 +5,16 @@
   --tarot-excuse: #7a4fb8;
   --tarot-line: #0000002e;
   --tarot-mini-edge: #00000038;
-  --tarot-view-bg: rgb(6 18 12 / 0.8);
   --tarot-handful-bg: #c7f0d8;
   --tarot-handful-ink: #0d4a2a;
   --tarot-chelem-bg: #ffd0d6;
   --tarot-chelem-ink: #7a0019;
 }
 /* The Tarot's own geometry: a trump's number and picture in the card's SVG units (viewBox 60 × 84); the tricks seen
-   again, clear of the table's head and of my hand, each card over half of the one before (narrow: smaller cards). */
+   again, each card over half of the one before (narrow: smaller cards). */
 :root {
   --tarot-number-size: 10.5px;
   --tarot-picture-size: 30px;
-  --tarot-tricks-pad: 54px var(--space-7) 62px;
   --tarot-trick-overlap: -16px;
   --tarot-trick-overlap-narrow: -13px;
 }
@@ -163,36 +161,8 @@
   font-size: var(--text-lg);
   line-height: 22px;
 }
-/* the won tricks of a player, over the darkened table while hovering: each trick a small fan, in a grid */
-.tricks-view {
-  position: absolute;
-  inset: 0;
-  z-index: var(--cg-z-view);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--tarot-tricks-pad);
-  overflow: hidden;
-  border-radius: var(--radius-2xl);
-  background: var(--tarot-view-bg);
-  pointer-events: none;
-  animation: tv-in 0.18s ease;
-}
-@keyframes tv-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.tv-head {
-  margin: 0;
-  color: var(--on-color);
-  font-weight: 800;
-  font-size: var(--text-md);
-  text-align: center;
-}
+/* the won tricks of a player, over the darkened table while hovering (.tricks-view: won.css): each trick a small fan,
+   in a grid */
 .tv-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));

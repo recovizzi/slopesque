@@ -32,10 +32,11 @@ export default tseslint.config(
     languageOptions: { globals: globals.webextensions },
   },
   {
-    // the rules of hooks, and every value an effect reads in its dependencies (a value left out on purpose: read it
-    // through useEffectEvent)
+    // the rules of hooks, every value an effect reads in its dependencies (a value left out on purpose: read it
+    // through useEffectEvent), and the React Compiler's rules (refs, purity, immutability, set-state-in-effect…):
+    // every rule of the plugin's `recommended-latest`, as errors (openspec refactor-architecture, decision 19)
     files: ['apps/web/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },
-    rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'error' },
+    rules: Object.fromEntries(Object.keys(reactHooks.configs['recommended-latest'].rules).map(rule => [rule, 'error'])),
   },
 );

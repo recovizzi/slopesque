@@ -8,17 +8,21 @@
   --hd-winner-glow: rgb(44 107 72 / 0.35);
   --hd-slot-line: rgb(255 255 255 / 0.22);
 }
+/* Texas Hold'em's own geometry: a pile's step (each chip that much higher than the one under it). */
+:root {
+  --hd-pile-step: 3px;
+}
 /* a pile: chips seen from above, each one a little higher */
 .hd-pile {
   position: relative;
   display: inline-block;
   width: var(--chip, 20px);
-  height: calc(var(--chip, 20px) + (var(--n) - 1) * 3px);
+  height: calc(var(--chip, 20px) + (var(--n) - 1) * var(--hd-pile-step));
 }
 .hd-pile i {
   position: absolute;
   left: 0;
-  bottom: calc(var(--k) * 3px);
+  bottom: calc(var(--k) * var(--hd-pile-step));
   width: var(--chip, 20px);
   height: var(--chip, 20px);
   filter: drop-shadow(0 1px 0 var(--shade-45));
@@ -28,7 +32,7 @@
   left: 50%;
   top: -13px;
   transform: translateX(-50%);
-  font-size: 9.5px;
+  font-size: var(--text-2xs);
   font-weight: 800;
   color: var(--on-color);
   text-shadow: 0 1px 2px var(--hd-ink-shadow);

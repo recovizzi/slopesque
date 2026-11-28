@@ -1,6 +1,7 @@
 // ?kit: Badge (its tones, sizes, round, mono, custom colours, its geometry by its custom properties: padding, text,
 // weight, ring, radius) and Chip (a player's colour, done).
-import { Badge, Chip, colorOf, cssVars } from '../../../design';
+import { hueColor } from '@slopesque/engines';
+import { Badge, Chip, cssVars, Stack } from '../../../design';
 
 export const title = 'Badge, Chip';
 export const order = 50;
@@ -18,7 +19,7 @@ export default function Badges() {
         <Badge tone="insecure" icon="lock">
           Connexion non chiffrée
         </Badge>
-        <Badge tone="custom" style={cssVars({ 'badge-bg': colorOf(140), 'badge-fg': 'var(--on-color)' })}>
+        <Badge tone="custom" style={cssVars({ 'badge-bg': hueColor(140), 'badge-fg': 'var(--on-color)' })}>
           Couleurs propres
         </Badge>
         <Badge
@@ -60,13 +61,13 @@ export default function Badges() {
           ×2
         </Badge>
       </div>
-      <ul className="chips">
-        <Chip color={colorOf(222)}>Léa</Chip>
-        <Chip color={colorOf(12)} done>
+      <Stack as="ul" dir="row" wrap gap={3} justify="center">
+        <Chip color={hueColor(222)}>Léa</Chip>
+        <Chip color={hueColor(12)} done>
           Tom
         </Chip>
-        <Chip color={colorOf(140)}>Zoé</Chip>
-      </ul>
+        <Chip color={hueColor(140)}>Zoé</Chip>
+      </Stack>
     </>
   );
 }

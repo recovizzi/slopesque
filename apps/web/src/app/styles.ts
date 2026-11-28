@@ -26,6 +26,7 @@ import '../design/composites/choice.css';
 import '../design/composites/panel.css';
 import '../design/composites/list.css';
 import '../design/primitives/thumb.css';
+import '../design/composites/image-grid.css';
 import '../design/composites/drop-zone.css';
 import '../design/composites/state.css';
 import '../design/primitives/icon.css';

@@ -8,6 +8,7 @@ import {
   DropZone,
   Icon,
   IconButton,
+  ImageGrid,
   Menu,
   MenuItem,
   Note,
@@ -148,21 +149,13 @@ export function ChoiceStickers({
   return (
     <li ref={ref} className="choice-stickers">
       {stickers.length ? (
-        <ul className="sticker-grid">
-          {stickers.map(s => (
-            <li key={s.id}>
-              <Pressable
-                className="sticker-item"
-                data-action="choice-sticker-pick"
-                data-i={i}
-                title="Mettre ce sticker"
-                onClick={() => onPick(s)}
-              >
-                <img src={s.src} width={s.w} height={s.h} alt="Sticker" />
-              </Pressable>
-            </li>
-          ))}
-        </ul>
+        <ImageGrid
+          items={stickers}
+          alt="Sticker"
+          title="Mettre ce sticker"
+          onPick={onPick}
+          itemProps={() => ({ 'data-action': 'choice-sticker-pick', 'data-i': i })}
+        />
       ) : (
         <Note tone="alert">
           Aucun sticker dans ce salon pour l'instant : ajoutes-en depuis le chat (+ → Fichier → Sticker).

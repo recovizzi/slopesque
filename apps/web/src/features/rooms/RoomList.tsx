@@ -56,7 +56,7 @@ export function RoomList() {
                   <>
                     <Badge>Actuel</Badge>
                     {status !== 'ok' && (
-                      <Button size="sm" onClick={() => void join(r.key)}>
+                      <Button size="sm" className="room-join" onClick={() => void join(r.key)}>
                         Réessayer
                       </Button>
                     )}
@@ -64,7 +64,7 @@ export function RoomList() {
                 ) : (
                   <>
                     {r.pending && <Badge tone="wait">En attente</Badge>}
-                    <Button size="sm" onClick={() => void join(r.key)}>
+                    <Button size="sm" className="room-join" onClick={() => void join(r.key)}>
                       Rejoindre
                     </Button>
                   </>

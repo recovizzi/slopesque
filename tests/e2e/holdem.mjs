@@ -74,7 +74,7 @@ check(
 // a player out of chips would end the game (no seat left to a player), and the host ends it below
 const num = t => Number((t ?? '').replace(/\D/g, '')) || 0;
 async function myMove() {
-  const bar = frame.locator('.hd-actions.is-mine');
+  const bar = frame.locator('.hd-actions[data-mine]');
   if (!(await bar.count())) return;
   const check = bar.locator('[data-action="holdem-check"]'),
     call = bar.locator('[data-action="holdem-call"]');
@@ -98,7 +98,7 @@ const playing = (cond, ms = 60000) =>
 const chips = frame.locator('[data-action="holdem-chip"]:not([disabled])'),
   bet = frame.locator('[data-action="holdem-bet"]');
 const sawBar = await playing(
-  async () => (await frame.locator('.hd-actions.is-mine').count()) > 0 && (await chips.count()) >= 2,
+  async () => (await frame.locator('.hd-actions[data-mine]').count()) > 0 && (await chips.count()) >= 2,
 );
 check(sawBar, 'my chips in piles, clickable on my turn');
 if (sawBar) {

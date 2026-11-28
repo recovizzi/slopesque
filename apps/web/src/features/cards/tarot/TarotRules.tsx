@@ -2,7 +2,7 @@
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import type { ReactNode } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
-import { Note, RulesModal, RulesSection } from '../../../design';
+import { Note, RulesModal, RulesSection, Stack } from '../../../design';
 import { RuleCards } from '../PlayingCard';
 import { TableBadge } from '../SeatPill';
 import { suitCard as S, trumpCard as T } from './model';
@@ -53,17 +53,17 @@ export function TarotRules({ onClose }: { onClose: () => void }) {
         </Note>
       </RulesSection>
       <RulesSection title="Valeur des cartes (91 en tout)">
-        <ol className="rule-roles">
+        <Stack as="ol" gap={2} className="rule-roles">
           <Line what="Bout ou Roi" much="4,5" />
           <Line what="Dame" much="3,5" />
           <Line what="Cavalier" much="2,5" />
           <Line what="Valet" much="1,5" />
           <Line what="Autre carte" much="0,5" />
-        </ol>
+        </Stack>
       </RulesSection>
       <RulesSection title="Enchères">
         <p>Chacun parle une fois, plus haut que le précédent, ou passe. Si tous passent, on redonne.</p>
-        <ol className="rule-roles">
+        <Stack as="ol" gap={2} className="rule-roles">
           <Line
             what={<TableBadge>Prise</TableBadge>}
             why="le chien est montré, le preneur le prend et écarte 6 cartes"
@@ -72,7 +72,7 @@ export function TarotRules({ onClose }: { onClose: () => void }) {
           <Line what={<TableBadge>Garde</TableBadge>} why="pareil" much="× 2" />
           <Line what={<TableBadge>Garde sans</TableBadge>} why="le chien va au preneur sans être vu" much="× 4" />
           <Line what={<TableBadge>Garde contre</TableBadge>} why="le chien va à la défense" much="× 6" />
-        </ol>
+        </Stack>
         <Note>Écart : ni Roi ni bout ; un atout seulement si on ne peut pas faire autrement.</Note>
       </RulesSection>
       <RulesSection title="Les plis">

@@ -2,20 +2,20 @@
 // « Continuer avec ce code », or a code I already have, or one I choose.
 import { connect } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Button, Card, Icon } from '../../design';
+import { Button, PageCard, Icon } from '../../design';
 import { ServerField } from '../rooms/ServerField';
 import { CodeBox } from './CodeBox';
 
 export function Welcome({ code, onChange }: { code: string; onChange: (mode: 'resume' | 'new') => void }) {
   const setDevice = useStore(s => s.setDevice);
   return (
-    <Card className="welcome" title="Bienvenue sur Slopesque">
+    <PageCard tone="accent" className="welcome" title="Bienvenue sur Slopesque">
       <p>
         Voici ton <b>code utilisateur</b>. Il remplace compte et mot de passe : il relie ton pseudo, ta couleur, tes
         photos et tes résultats.
       </p>
       <CodeBox code={code} />
-      <ServerField />
+      <ServerField onPage />
       <ul className="welcome-points">
         <li>
           <Icon name="key" size={16} />
@@ -51,6 +51,6 @@ export function Welcome({ code, onChange }: { code: string; onChange: (mode: 're
           Choisir mon code
         </Button>
       </div>
-    </Card>
+    </PageCard>
   );
 }

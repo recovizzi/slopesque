@@ -38,13 +38,6 @@
   min-height: 0;
   overflow: clip;
 } /* never scrolled (a focus can't reveal a closed drawer) */
-/* three tabs in the left drawer: the active one with its name, the others as icons (their name in a bubble) */
-.drawer-left .tabs .tab:not(.on) .tab-label {
-  display: none;
-}
-.drawer-left .tabs .tab {
-  padding: var(--space-3) var(--space-4);
-}
 /* a room that can't be entered: its page instead of the game (no drawer, no chat: the room isn't there) */
 .room-page {
   display: none;
@@ -98,6 +91,6 @@ body.install #app {
 .conn-state {
   font-size: var(--text-sm);
 }
-.outdated .note {
+.outdated-note {
   margin-top: var(--space-5);
 }

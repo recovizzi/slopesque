@@ -55,7 +55,7 @@ export function VoteCard({
     <li className={`msg vote ${v.result ? `is-over is-${v.result}` : 'is-open'}`} data-msg={id}>
       <Panel className="vote-panel">
         <div className="vote-head">
-          <Icon name="vote" size={16} />
+          <Icon name="vote" size={16} className="vote-icon" />
           <span className="vote-q">
             {by ? <Who name={v.by === me ? 'Toi' : by.name} hue={by.hue} /> : '?'} {v.label}
           </span>

@@ -17,9 +17,8 @@
 .credit-badge {
   --badge-bg: var(--surface-2);
   --badge-fg: var(--muted);
+  --badge-pad: 0 var(--space-3);
   min-width: 34px;
-  padding: 0 var(--space-3);
-  font-size: var(--text-xs);
   line-height: normal;
   text-align: center;
 }
@@ -153,11 +152,11 @@
 /* − and +: a Button in red or green (--btn-bg), its hieroglyph large */
 .credit-apply {
   --btn-ink: var(--on-color);
-  gap: var(--space-2);
+  --btn-gap: var(--space-2);
+  --btn-pad: var(--space-2) var(--space-6);
+  --btn-text: var(--credit-apply-size);
+  --btn-weight: 800;
   min-width: 76px;
-  padding: var(--space-2) var(--space-6);
-  font-size: var(--credit-apply-size);
-  font-weight: 800;
 }
 .credit-apply.is-take {
   --btn-bg: var(--danger);

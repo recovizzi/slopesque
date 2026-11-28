@@ -93,7 +93,9 @@ describe('PollResults', () => {
 
   test('bars: the winner crowned, who gave it on hover, the pictures aligned', () => {
     const r = html(<PollResults {...props} secret={false} />);
-    expect(r).toMatch(/^<div class="poll-results"><p class="note">1 réponse<\/p><ol class="poll-bars">/);
+    expect(r).toMatch(
+      /^<div class="poll-results"><p class="note">1 réponse<\/p><ol class="stack poll-bars" style="--stack-gap:var\(--space-2\)">/,
+    );
     expect(r).toContain('<li class="bar-row win" data-names="Léa"><span class="bar-label"><span class="bar-pic"><img');
     expect(r).toContain('<span class="crown poll-crown" role="img" aria-label="Numéro 1" title="Numéro 1"><svg');
     expect(r).toContain('<li class="bar-row"><span class="bar-label"><span class="bar-pic empty"></span>Chien</span>');

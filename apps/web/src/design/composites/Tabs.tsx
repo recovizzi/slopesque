@@ -5,7 +5,8 @@
 // only the current tab is in the Tab order.
 // Props: `tabs` ({ id, label, icon?, title? }), `value`, `onChange(id)`, `variant` (`line`, the default: tabs on a
 // line, the current one on a grey ground; `pills`: tabs as wide as the row, the text centred, rounded, no colour on
-// hover — the GIF window's), `className` (placement; the GIF window's `.gif-tabs`). CSS custom properties: none.
+// hover — the GIF window's; `icons`: a line whose tabs not chosen show only their icon, their name in a bubble — the
+// left drawer's), `className` (placement; the GIF window's `.gif-tabs`). CSS custom properties: none.
 import type { ReactNode } from 'react';
 import { cls } from '../cls';
 import { Counter, type CounterTone } from '../primitives/Counter';
@@ -26,7 +27,7 @@ export interface TabsProps<T extends string> {
   tabs: TabItem<T>[];
   value: T;
   onChange: (id: T) => void;
-  variant?: 'line' | 'pills';
+  variant?: 'line' | 'pills' | 'icons';
   className?: string;
   children?: ReactNode;
 }

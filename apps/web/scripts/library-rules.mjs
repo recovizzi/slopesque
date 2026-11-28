@@ -1,14 +1,29 @@
-// The library's guardrails of check-source.mjs (openspec refactor-architecture, decision 18, task 9.3), each one
-// measured here as { key (a file, or an export of design/): { n, at: its places } }; check-source.mjs compares the
-// counts with the ones recorded in source-ratchet.mjs, which may only go down (ratchet.mjs).
+// The library's guardrails of check-source.mjs (openspec refactor-architecture, decision 18, tasks 9.3 and 9.18), each
+// one measured here as { key (a file, or an export of design/): { detail (a selector, a class, a declaration; '' for
+// none): its places } }; library-check.mjs fails on each one that is not a named exception of source-allowlist.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
 
 // the root classes of design/'s pieces (their modifiers — on, sm, ghost… — are free words), set by their component
-export const LIBRARY_CLASSES =
-  'btn icon-btn tabs tab-list tab tab-label seg-group seg choice check field chip dot tag room-card avatar modal ' +
-  'modal-backdrop modal-buttons drawer drawer-body timer timer-fill timer-text note alert ok-note danger-note';
-const ROOTS = new Set([...LIBRARY_CLASSES.split(' '), 'crown']); // .crown: a class of design/ without its component yet
+export const LIBRARY_CLASSES = [
+  // controls and windows (9.3)
+  'btn icon-btn tabs tab-list tab tab-label seg-group seg choice choice-media choice-text check field chip dot tag',
+  'room-card avatar modal modal-backdrop modal-buttons drawer drawer-body timer timer-fill',
+  'timer-text timer-bar note alert ok-note danger-note',
+  // primitives and composites of waves 1 to 3 (9.5 → 9.9)
+  'counter crown meter meter-fill meter-step stack thumb thumb-img thumb-remove panel panel-head panel-icon',
+  'panel-title panel-aside list list-row list-row-media list-row-body list-row-text list-row-aside menu popover pop',
+  'drop-zone drop-hint empty-state loading-state toast toaster toast-text tip countdown elapsed',
+  // the pieces of the game layer (9.10, 9.11)
+  'stage-head stage-head-title stage-head-sub stage-head-text stage-head-timer stage-head-tools stage-actions',
+  'player-name player-name-bot player-row player-row-rank presence results-panel results-panel-title',
+  'results-panel-list score-row score-row-rank score-row-who score-row-detail score-row-extra score-row-points',
+  'announce-box rules-head',
+].join(' ');
+// the classes of a piece's content, set by its user as its comment says (`<p className="modal-text">` in a Modal):
+// never restyled outside design/ either
+const LIBRARY_PARTS = 'modal-text modal-list';
+const ROOTS = new Set([...LIBRARY_CLASSES.split(' '), ...LIBRARY_PARTS.split(' ')]);
 
 export const stripCss = text => text.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')); // lines kept
 export const stripTs = code =>
@@ -58,11 +73,7 @@ export function classWords(code) {
   return out;
 }
 
-const add = (found, key, at, n = 1) => {
-  const e = (found[key] ??= { n: 0, at: [] });
-  e.n += n;
-  e.at.push(at);
-};
+const add = (found, key, at, detail = '') => ((found[key] ??= {})[detail] ??= []).push(at);
 
 // ---- no restyling of a library root class outside design/ (its props, or its documented custom properties)
 export function restyles(sheets) {
@@ -72,7 +83,7 @@ export function restyles(sheets) {
     for (const r of cssRules(text))
       for (const s of r.selectors) {
         const root = [...s.matchAll(/\.([\w-]+)/g)].map(m => m[1]).find(c => ROOTS.has(c));
-        if (root) add(found, f, `${f}:${r.line}: « ${s} » styles the library's .${root}`);
+        if (root) add(found, f, `${f}:${r.line}: « ${s} » styles the library's .${root}`, s);
       }
   }
   return found;
@@ -103,7 +114,7 @@ export function crossFeature(sheets, sources) {
       const o = owners.get(w);
       if (seen.has(w) || !o || [...o.keys()].some(a => allowed.has(a))) continue;
       seen.add(w);
-      add(found, f, `${f}:${lineOf(code, i)}: class « ${w} » is styled by another feature (${[...o.values()][0]})`);
+      add(found, f, `${f}:${lineOf(code, i)}: class « ${w} » is styled by another feature (${[...o.values()][0]})`, w);
     }
   }
   return found;
@@ -165,19 +176,43 @@ export function layoutValues(sheets) {
         if (!v) continue;
         const where = `${f}:${r.line}: « ${prop}: ${value} »`;
         if (v.exact) strict.push(`${where} has an exact token: ${v.exact}`);
-        else add(found, f, `${where} written by hand`);
+        else add(found, f, `${where} written by hand`, `${prop}: ${value}`);
       }
   }
   return { found, strict };
 }
 
-// ---- every export of design/index.ts in the ?kit page and in a test of design/
-export function untried(sources) {
-  const code = f => stripTs(sources.get(f) ?? '');
-  const names = [...code('design/index.ts').matchAll(/export\s*\{([^}]*)\}\s*from/g)]
+// ---- every export of design/index.ts in the ?kit page, in a test of design/, and imported by the app (outside design/
+// and the ?kit page): no piece of the library left unused
+const exportsOf = code =>
+  [...code.matchAll(/export\s*\{([^}]*)\}\s*from/g)]
     .flatMap(m => m[1].split(','))
     .map(s => s.trim())
     .filter(s => s && !s.startsWith('type '));
+export function unused(sources) {
+  const used = new Set();
+  for (const [f, raw] of sources) {
+    if (/^(design|app\/kit)\//.test(f) || /\.test\.tsx?$/.test(f)) continue;
+    for (const m of stripTs(raw).matchAll(
+      /import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*['"](?:\.\.?\/)+(?:[\w-]+\/)*design['"]/g,
+    ))
+      for (const n of m[1].split(','))
+        used.add(
+          n
+            .trim()
+            .replace(/^type\s+/, '')
+            .split(/\s+as\s+/)[0],
+        );
+  }
+  const found = {};
+  for (const n of exportsOf(stripTs(sources.get('design/index.ts') ?? '')))
+    if (!used.has(n))
+      add(found, n, `design/index.ts: ${n} is imported by no file of the app (outside design/ and ?kit)`);
+  return found;
+}
+export function untried(sources) {
+  const code = f => stripTs(sources.get(f) ?? '');
+  const names = exportsOf(code('design/index.ts'));
   const text = test =>
     [...sources.keys()]
       .filter(f => (test ? /^design\/.*\.test\.tsx?$/.test(f) : /^app\/kit\/.*\.tsx$/.test(f)))
@@ -235,7 +270,7 @@ export function duplicates(sheets) {
     if (new Set(same.map(x => x.f)).size < 2) continue;
     for (const { f, r } of same) {
       const other = same.find(x => x.f !== f);
-      add(found, f, `${f}:${r.line}: « ${r.sel} » repeats the block of ${other.f}:${other.r.line}`);
+      add(found, f, `${f}:${r.line}: « ${r.sel} » repeats the block of ${other.f}:${other.r.line}`, r.sel);
     }
   }
   return found;
@@ -256,6 +291,7 @@ export function measures(src, files) {
       LAYOUT_VALUES: layout.found,
       NO_KIT: tried.kitless,
       NO_TEST: tried.testless,
+      UNUSED: unused(sources),
       NATIVE_DIALOGS: nativeDialogs(sources),
       STYLE_CASTS: styleCasts(sources),
       DUPLICATE_BLOCKS: duplicates(sheets),

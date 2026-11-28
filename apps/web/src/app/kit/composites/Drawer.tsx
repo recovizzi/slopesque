@@ -12,6 +12,7 @@ export default function DrawerDemo() {
       <div className="main">
         <Drawer side="left">
           <Tabs
+            variant="icons"
             value={tab}
             onChange={setTab}
             tabs={[

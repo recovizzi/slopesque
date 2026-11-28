@@ -1,4 +1,5 @@
-// A room's key in a pill (the header, a room's page, the window to create one): a click copies it.
+// A room's key in a pill (the header, a room's page, the window to create one): a click copies it. A button (Pressable)
+// with its own pill (rooms.css), not a Badge: a Badge is a static label, this one is clicked and says « Copiée ✓ ».
 import { useState } from 'react';
 import { cls, Icon, Pressable } from '../../design';
 import { copyText } from '../../lib/clipboard';

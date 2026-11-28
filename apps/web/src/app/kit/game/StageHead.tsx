@@ -1,5 +1,6 @@
 // ?kit: StageHead — full (title, sub-line, timer, tools), compact (the card table's band) and bar (an integration's).
-import { Button, Dot, Elapsed, IconButton, LinkButton, Note, StageHead, Timer, colorOf } from '../../../design';
+import { hueColor } from '@slopesque/engines';
+import { Button, Dot, Elapsed, IconButton, LinkButton, Note, StageHead, Timer } from '../../../design';
 
 export const title = 'StageHead (en-tête de scène)';
 export const order = 10;
@@ -13,7 +14,7 @@ export default function StageHeadDemo() {
         title="Le meilleur fromage ?"
         sub={
           <>
-            Tour 2 · hôte <Dot color={colorOf(222)} />
+            Tour 2 · hôte <Dot color={hueColor(222)} />
             Léa
           </>
         }

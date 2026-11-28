@@ -3,7 +3,7 @@
 import { hueColor } from '@slopesque/engines';
 import type { MemberView, PollView } from '@slopesque/shared';
 import { request } from '../../app/net';
-import { Button, Chip, Note, Who } from '../../design';
+import { Button, Chip, Note, Stack, Who } from '../../design';
 import { fmtDuration } from './model';
 
 export type Role = 'host' | 'candidate' | 'spectator';
@@ -28,13 +28,13 @@ export function PollActions({ pv, role, host, players, canPublish, canValidate, 
     </Button>
   );
   const chips = (
-    <ul className="chips">
+    <Stack as="ul" dir="row" wrap gap={3} justify="center">
       {players.map(p => (
         <Chip key={p.id} color={hueColor(p.hue)} done={pv.answered.includes(p.id)}>
           {p.name}
         </Chip>
       ))}
-    </ul>
+    </Stack>
   );
 
   if (pv.phase === 'writing')

@@ -1,7 +1,8 @@
 // ?kit: DropZone (an image dragged over it, shown here as forced states), Thumb (sizes, shapes, with its remove
 // button, around an Avatar: the profile photo) and the states of an empty (framed or not) or loading list.
 import { useState } from 'react';
-import { Avatar, Button, DropZone, EmptyState, LoadingState, Thumb, cls, useFileDrop } from '../../../design';
+import { Avatar, Button, DropZone, EmptyState, LoadingState, Thumb, cls } from '../../../design';
+import { useFileDrop } from '../../../design/hooks';
 import { KitItem } from '../parts';
 
 export const title = 'DropZone, Thumb, EmptyState, LoadingState';

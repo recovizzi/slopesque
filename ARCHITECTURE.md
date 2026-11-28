@@ -187,7 +187,8 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               Range, FileInput, Icon (+ icons.tsx), Avatar, Badge, Chip / Dot, Meter (valeur, parts empilées, paliers)
   composites/ plusieurs primitives et un comportement : Field, Note, EmptyState, Choice, Segmented, Tabs, Modal,
               ConfirmDialog, Drawer, Popover / Menu, Floating (fenêtre près de son bouton : emoji, GIF), Toast /
-              Toaster, HoverTip (l'infobulle des noms), Card, Timer (sur Meter), Countdown / Elapsed (temps restant,
+              Toaster, HoverTip (l'infobulle des noms), PageCard, ImageGrid (une grille d'images à choisir : les
+              stickers du salon), Timer (sur Meter), Countdown / Elapsed (temps restant,
               temps écoulé), RichText, Who
   game/       les pièces partagées par les activités et les applications : StageLayout (la scène : en-tête, zone,
               actions) et StageHead (titre, sous-ligne, minuteur, outils ; variantes compact et bar), PlayerName (le nom
@@ -219,20 +220,38 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 - **Jetons de mise en page** : une valeur qui a un jeton exact (espacement, rayon, taille de texte, profondeur
   `--z-*`, teinte) s'écrit avec lui (`gap: var(--space-3)`, jamais `gap: 6px`) ; une propriété CSS en ligne passe par
   `cssVars()` (`design/cls.ts`), jamais par `as CSSProperties` hors de `design/`.
-- **Garde-fous de la bibliothèque, en cliquet** (`scripts/library-rules.mjs`) : aucune classe racine de la
-  bibliothèque re-stylée hors de `design/`, aucune classe stylée seulement par une autre fonctionnalité, les valeurs
-  de mise en page par les jetons, chaque export de `design/index.ts` dans la page `?kit` et dans un test, ni
-  `confirm(` ni `alert(`, `as CSSProperties` seulement dans `design/`, aucun bloc de déclarations répété d'une feuille
-  à l'autre. Les comptes de départ sont dans `scripts/source-ratchet.mjs` (généré par
-  `pnpm --filter @slopesque/web ratchet`) : ils ne peuvent que baisser ; la vérification échoue quand l'un monte, et
-  demande de régénérer le fichier quand l'un baisse (la génération refuse de monter un compte).
+- **Garde-fous de la bibliothèque, stricts** (`scripts/library-rules.mjs` les mesure, `scripts/library-check.mjs`
+  les juge) : aucune classe de la bibliothèque re-stylée hors de `design/` (`RESTYLE` : ses racines et leurs parties,
+  `LIBRARY_CLASSES` — `btn`, `tag`, `panel`, `list-row`, `results-panel`, `stage-head`, `toast`… ; un composant
+  s'adapte par ses props ou par les propriétés CSS documentées en tête de sa feuille, posées sur la classe de la
+  fonctionnalité, comme `--btn-pad` ou `--badge-pad`), aucune classe stylée seulement par une autre fonctionnalité
+  (`CROSS_FEATURE`), les valeurs de mise en page par les jetons (`LAYOUT_VALUES` ; une géométrie propre : une propriété
+  nommée en tête de la feuille), chaque export de `design/index.ts` dans la page `?kit` (`NO_KIT`), dans un test
+  (`NO_TEST`) et importé par l'application hors de `design/` et du kit (`UNUSED` : une pièce qui ne sert qu'à une
+  autre pièce n'est pas exportée), ni `confirm(` ni `alert(` (`NATIVE_DIALOGS`), `as CSSProperties` seulement dans
+  `design/` (`STYLE_CASTS`), aucun bloc de 4 déclarations ou plus répété d'une feuille à l'autre
+  (`DUPLICATE_BLOCKS`). Chaque écart fait échouer `pnpm check`, sauf une exception nommée.
+- **Ajouter une exception justifiée** : dans `scripts/source-allowlist.mjs`, sous la liste qui la signale, l'écart
+  précis et sa raison en une ligne, comme les entrées de `DOM_BUILD` — `RESTYLE`, `DUPLICATE_BLOCKS` :
+  `{ '<feuille>': { '<sélecteur>': '<raison>' } }` ; `CROSS_FEATURE` : `{ '<composant>': { '<classe>': … } }` ;
+  `LAYOUT_VALUES` : `{ '<feuille>': { '<propriété>: <valeur>': … } }` ; `NO_KIT`, `NO_TEST`, `UNUSED` :
+  `{ <export>: … }` ; `NATIVE_DIALOGS`, `STYLE_CASTS` : `{ '<fichier>': … }`. Une exception qui ne correspond plus à
+  rien, ou sans raison, fait échouer la vérification : la liste ne fait que rétrécir. Une exception est un dernier
+  recours (une refonte en cours, une cible sous 24 px gardée faute de changement visible accepté…), jamais un
+  raccourci.
 - **Styles** : une feuille par composant ou fonctionnalité, à côté de son code, ajoutée à `app/styles.ts` à son
   niveau (jetons → base → design → app → features → fx → infobulle → page ?kit, dont chaque règle est sous ses propres
   classes) ; jamais d'`import` CSS dans un composant.
 - **Taille** : 300 lignes au plus par fichier (sinon un commentaire `size-exception:` dit pourquoi en tête), vérifiée
   dans tous les paquets (et dans `tools/`, par `pnpm lint:tools`) par `tools/check-size.mjs`.
-- **Hooks** : les règles des hooks et des dépendances complètes (ESLint `react-hooks`) ; une valeur qu'un effet lit
-  sans devoir le relancer passe par `useEffectEvent`.
+- **Hooks et React Compiler** : les règles des hooks et des dépendances complètes, et toutes celles du React Compiler
+  de `recommended-latest` (`refs`, `purity`, `immutability`, `set-state-in-effect`, `static-components`, `use-memo`,
+  `preserve-manual-memoization`, `globals`…), en erreur (ESLint `eslint-plugin-react-hooks`, `eslint.config.js`) :
+  pas de ref lue au rendu, pas de `Date.now()` au rendu (`useNow`, `useServerNow`), pas d'état recopié d'une prop par
+  un effet (le calculer au rendu, ou une `key`). Une valeur qu'un effet lit sans devoir le relancer passe par
+  `useEffectEvent`. Une règle ne se désactive que pour une ligne, sa raison à côté
+  (`eslint-disable-next-line <règle> -- <raison>`), pour un vrai faux positif : aujourd'hui seulement
+  `useChatScroll` (un effet de mise en page relancé par l'identifiant du dernier message, exprès).
 - **La page `?kit`** (`app/kit/`) : chaque fichier `.tsx` d'un dossier de couche (`tokens/`, `primitives/`,
   `composites/`, `game/`, `cards/` pour la table de cartes) est une section : il exporte `title`, sa démonstration en
   `default` (variantes, tailles, états) et, s'il le faut, `order` (son rang dans la couche, 50 par défaut). Aucune
@@ -261,6 +280,16 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   pris dans la fenêtre React qui le montre.
 - **Animations** (cartes, jetons) : impératives, hors React, en clonant les nœuds déjà rendus (une pièce qui vole
   sans modèle sur la table, comme les jetons du Hold'em, est dessinée par React dans sa propre petite racine).
+
+**Ajouter un composant à la bibliothèque** : un fichier PascalCase dans sa couche de `design/` (`primitives/`,
+`composites/` ou `game/` : il n'importe que les couches au-dessus), sa feuille à côté (ajoutée à `app/styles.ts` avec
+les autres feuilles de `design/`, sur les jetons, aucune valeur en dur), le commentaire en tête (à quoi il sert, ses
+props, ses propriétés CSS, ses classes historiques) ; son export dans `design/index.ts` (avec ses types) ; ses racine
+et parties ajoutées à `LIBRARY_CLASSES` (`scripts/library-rules.mjs`) ; sa section du kit, `app/kit/<couche>/<Nom>.tsx`
+(`title`, `order`, sa démonstration en `default` : variantes, tailles, états, données statiques), et ses tests dans
+`design/` (balisage par `renderToStaticMarkup` ; comportement — clavier, Échap, clic dehors, temps — avec Testing
+Library sous `// @vitest-environment happy-dom`). Il sert aussitôt à une fonctionnalité (`UNUSED`) ; les captures du
+kit (`pnpm --filter @slopesque/e2e kit`) montrent sa nouvelle section.
 
 **Ajouter une fonctionnalité** : `features/<nom>/` (composants, `<nom>.css`, `model.ts` + tests), la feuille
 ajoutée à `app/styles.ts`, la scène branchée dans `app/Stage.tsx`, ses réglages dans `app/settings/`.

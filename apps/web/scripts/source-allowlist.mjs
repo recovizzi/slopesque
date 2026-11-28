@@ -1,7 +1,8 @@
-// Exceptions to the source checks (check-source.mjs), openspec refactor-architecture (4.1, 7.1).
-// A real exception goes here with its reason, and the file that holds it; a number is how many occurrences the file
-// may keep (it may only go down). The component library's guardrails (check 10) start from generated counts instead:
-// scripts/source-ratchet.mjs (`pnpm --filter @slopesque/web ratchet`), which may only go down too.
+// Exceptions to the source checks (check-source.mjs), openspec refactor-architecture (4.1, 7.1, 9.18).
+// A real exception goes here with its reason, in one line, and the file that holds it; a number is how many
+// occurrences the file may keep (it may only go down). An exception that matches nothing any more fails the check:
+// remove it. The component library's guardrails (check 10, library-rules.mjs) are strict: the lists from RESTYLE on
+// name each exception (a selector, a class, an export…) with its reason.
 
 /** innerHTML / insertAdjacentHTML / dangerouslySetInnerHTML: HTML built as text. */
 export const HTML = {};
@@ -34,4 +35,55 @@ export const DOM_BUILD = {
   'features/poll/heatmap.ts': "the gradient's heat map: drawn on a canvas, made into a picture",
   'features/web/integrations.ts':
     'a fetched page parsed (DOMParser) for the names it declares (title, manifest): never shown, scripts never run',
+};
+
+// ---- the component library's guardrails (check 10: library-rules.mjs, library-check.mjs)
+
+/** A root class of the library styled outside design/: { stylesheet: { selector: why } }. */
+export const RESTYLE = {
+  'app/kit/kit.css': {
+    '.kit-drop-on > .drop-hint':
+      "the ?kit page shows DropZone's hint as it looks while a file is dragged over (a capture drags nothing)",
+  },
+  'features/wheel/wheel.css': {
+    '.wheel-items .icon-btn.sm':
+      "a proposition's ✕ 22 px wide (26 high) so that its row fits: under the 24 px target, widened by a visible change",
+  },
+};
+
+/** A class a feature's component sets but only another feature's stylesheet styles: { component: { class: why } }. */
+export const CROSS_FEATURE = {};
+
+/** A gap, padding, margin, radius, text size, z-index or shadow written by hand: { stylesheet: { 'prop: value': why } }. */
+export const LAYOUT_VALUES = {};
+
+/** An export of design/index.ts the ?kit page does not show: { export: why }. */
+export const NO_KIT = {
+  HoverTip: "the app's one hover tip, mounted once by App: it shows only while a [data-names] is hovered (tested)",
+  useDismiss: 'a hook, no view: Popover, Menu and a Poll choice’s stickers close with it (tested)',
+  useNow: 'a hook, no view: the clock under Countdown and Elapsed, which the ?kit page shows (tested)',
+};
+
+/** An export of design/index.ts no test of design/ uses: { export: why }. */
+export const NO_TEST = {};
+
+/** An export of design/index.ts no file of the app imports (outside design/ and ?kit): { export: why }. */
+export const UNUSED = {
+  Counter: "drawn by IconButton's and Tabs' `count`; on its own for EXT-001's bubble on a tile or the icon",
+  Presence: "drawn by PlayerName (a player's absence after the name), which every list of players uses",
+  Toast: 'drawn by Toaster, the one place toasts appear (App); its props are the toasts given to Toaster',
+};
+
+/** The browser's confirm() / alert() / prompt(): { file: why }. */
+export const NATIVE_DIALOGS = {};
+
+/** `as CSSProperties` outside design/: { file: why }. */
+export const STYLE_CASTS = {};
+
+/** A block of 4 declarations or more repeated in another stylesheet: { stylesheet: { selector: why } }. */
+const COVER = 'a picture that covers its frame (the same four declarations, on its own element)';
+export const DUPLICATE_BLOCKS = {
+  'design/primitives/avatar.css': { '.avatar img': `${COVER}: an avatar's photo` },
+  'features/poll/answer.css': { '.bar-pic .choice-img': `${COVER}: a choice's picture in the results` },
+  'fx/fx.css': { '.fx-avatar img': `${COVER}: an effect's flying avatar, built outside React` },
 };
