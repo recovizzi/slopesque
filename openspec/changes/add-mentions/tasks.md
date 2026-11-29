@@ -1,0 +1,31 @@
+## 1. Recherche et spécification
+
+- [x] 1.1 [spec] Ce que l'identifiant de compte expose aujourd'hui, comparaison (A) identifiant public, (B) numéro
+      de membre, (C) dérivé non réversible, (D) identifiant actuel ; choix (D) (`design.md`, décision 1)
+- [x] 1.2 [spec] Exigences « Mentionner un joueur », « Mentions vérifiées par le serveur », « Affichage d'une
+      mention », « Mentions et extension publiée » (`chat-activity`)
+
+## 2. Protocole et serveur
+
+- [x] 2.1 [shared] `mentions.ts` : `MAX_MENTIONS`, `findMentions`, `checkMentions`, `mentionsOf` (tests) ; champ
+      facultatif `mentions` dans `chat:send`, `chat:media`, `chat:gif`, `sticker:send` ; empreintes du protocole
+      mises à jour (ajouts seulement)
+- [x] 2.2 [server] `ChatRoom.mentions` : membres du salon, refus d'un inconnu, mentions gardées dans `messages.data`
+      (aucune migration) ; `test/mentions.test.ts` (identifiant inventé, joueur d'un autre salon, place fausse,
+      renommage, aucun code ni HMAC envoyé)
+
+## 3. Interface
+
+- [x] 3.1 [web] `lib/mentions.ts` `mentionsMe` (tests) ; `lib/rich-text.ts` et `RichText` : le segment mention
+      (`.msg-mention`, `is-me`, `is-gone`), section du kit
+- [x] 3.2 [web] Le champ : « @ » dans les suggestions, Tab / Entrée, le membre choisi l'emporte ; l'envoi porte
+      `mentions` (test de composant)
+- [x] 3.3 [web] La liste : pseudo actuel et couleur, compte supprimé grisé, `is-mention` pour moi (test de
+      composant) ; le chat gardé sur l'appareil garde les mentions (test)
+
+## 4. Vérification
+
+- [x] 4.1 [e2e] `run` : A tape « @ », choisit B, envoie ; B voit le message marqué ; B se renomme, A voit le nouveau
+      pseudo ; aucun identifiant ni code dans le texte ; captures (suggestions, mention, mention de moi, après
+      renommage ; 360 px et largeur habituelle, clair et sombre)
+- [x] 4.2 [check] `pnpm check` et les cinq suites e2e vertes
