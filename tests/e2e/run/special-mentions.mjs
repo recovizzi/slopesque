@@ -36,15 +36,15 @@ export async function specialMentions({ B, a, b }) {
   // ---- A sends « @everyone »: B sees it marked, in the accent; A's own message is not marked
   await field.press('Tab');
   check(await taken(field, '@everyone '), 'special mentions: Tab writes « @everyone »');
-  await field.pressSequentially('ce soir ?');
+  await field.pressSequentially('qui est partant ?');
   await field.press('Enter');
-  const everyoneB = msg(b.frame, 'ce soir ?');
+  const everyoneB = msg(b.frame, 'qui est partant ?');
   check(
     (await until(() => marked(everyoneB), 8000)) &&
       (await text(everyoneB.locator('.msg-mention.is-special.is-me'))) === '@everyone',
     'special mentions: B sees « @everyone » marked as mentioning him, in the accent',
   );
-  const everyoneA = msg(a.frame, 'ce soir ?');
+  const everyoneA = msg(a.frame, 'qui est partant ?');
   await until(async () => (await everyoneA.locator('.msg-mention.is-special').count()) === 1);
   check(
     !(await marked(everyoneA)) &&
