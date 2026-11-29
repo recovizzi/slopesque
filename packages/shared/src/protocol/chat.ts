@@ -28,6 +28,8 @@ export interface MessageView {
   preview?: LinkPreview | null; // the first link's preview, read by the server (arrives after the message)
   data?: Record<string, unknown> | null; // a player's message: `mentions`, `participants` (mentions.ts, mentionsOf)
   scope?: string | null; // a game's system line: shown only during that activity's session (RoomState.scope)
+  /** When its author last edited its text (ms, the server's clock; openspec: add-message-edit); never edited: absent. */
+  editedAt?: number | null;
 }
 /** A picture in a message: src null once it is gone (a chat image after 7 days, a sticker removed). A GIF is a link
  *  to its provider (not stored): `gif` says which. */
@@ -100,6 +102,13 @@ export const chatIntents = {
     replyTo: z.number().int().positive().nullable().optional(),
     mentions,
   }),
+  /** My message's new text (openspec: add-message-edit): a text, or a picture's text; the server checks who, which
+   *  message, and its 5 minutes (message-edit.ts editCheck), and checks the mentions again. */
+  'chat:edit': z.object({
+    id: z.number().int().positive(),
+    text: z.string().trim().max(MAX_TEXT), // empty: refused by the server in words (« Le message ne peut pas être vide. »)
+    mentions,
+  }),
   'chat:react': z.object({ id: z.number().int().positive(), emoji: z.string().min(1).max(64) }),
   'media:ticket': z.object({ usage: z.enum(['chat', 'sticker', 'emoji', 'photo', 'poll', 'trump']) }),
   'chat:media': z.object({
@@ -139,6 +148,7 @@ export const chatIntents = {
 export interface ChatResults {
   'chat:history': ChatPage;
   'chat:send': null;
+  'chat:edit': null;
   'chat:react': null;
   'media:ticket': { ticket: string; url: string };
   'chat:media': null;

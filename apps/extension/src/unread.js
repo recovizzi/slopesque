@@ -2,7 +2,7 @@
 // The badge on the extension's icon (openspec add-unread-badge, « Bulle de l'icône »): while the panel is closed, the
 // players' messages of the room open last that the panel hasn't shown — the native corner badge, red, blue when one of
 // them mentions me, « 1 » to « 9 », « 9+ », nothing at 0; under the setting, maybe only the mentions (always, or in a
-// game). Once a minute an alarm wakes the service worker, which asks the server (POST /api/unread: the
+// game). Every 30 s an alarm wakes the service worker, which asks the server (POST /api/unread: the
 // device's code in the body) how many came after the last one the panel saw (`slp-seen`, written by the panel while it
 // is open and visible), how many of them mention me, and whether the room is in a game. The panel writing a new mark empties the badge: opening it clears it. The rule, the setting
 // and the writing are the shared ones (`@slopesque/shared/unread`), as on the drawer's button. Whatever fails (no
@@ -10,7 +10,7 @@
 import { countText, notifyMode, unreadBadge } from '@slopesque/shared/unread';
 
 const ALARM = 'slp-unread',
-  EVERY = 1; // minutes: Chrome's floor is 30 s (1 min before Chrome 120); Firefox's alarms take 1 min alike
+  EVERY = 0.5; // minutes: 30 s, Chrome's floor (Chrome 120+; older ones round it up to 1 min)
 const DEVICE = 'slp-device',
   SEEN = 'slp-seen';
 /** The badge's colours, by tone, the panel's Counter's: red for the players' messages, blue when one mentions me. They

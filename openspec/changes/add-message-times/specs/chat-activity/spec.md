@@ -13,7 +13,9 @@ clavier quand l'heure a le focus, l'infobulle de la bibliothèque (pas celle du 
 l'heure complètes (« samedi 28 novembre 2026 à 14:32 »), au-dessus de l'heure et dans le panneau, à 360 px de large
 comme à la largeur habituelle ; le lecteur d'écran MUST recevoir le même texte (description de l'heure). L'heure MUST
 être un élément `<time>` portant l'instant exact (`datetime`). L'heure ne décale rien d'autre : réponses, réactions, images,
-barre de réactions au survol restent à leur place.
+barre de réactions au survol restent à leur place. L'heure reste celle de l'**envoi** même après une modification
+(`add-message-edit`) : un message modifié montre en plus, à sa fin, « (modifié à 14:35) », petit et gris, l'heure de la
+modification écrite de la même façon, avec la même infobulle (date et heure complètes) et le même élément `<time>`.
 
 #### Scenario: Trois messages d'affilée
 - **WHEN** Léa écrit à 14:30, 14:32 puis 14:34
@@ -30,6 +32,10 @@ barre de réactions au survol restent à leur place.
 #### Scenario: Survol de l'heure
 - **WHEN** je survole « 14:34 »
 - **THEN** une infobulle dit « samedi 28 novembre 2026 à 14:34 »
+
+#### Scenario: Un message modifié
+- **WHEN** Léa écrit à 14:34 puis modifie son message à 14:36
+- **THEN** l'heure sous le groupe reste « 14:34 », et le message finit par « (modifié à 14:36) »
 
 #### Scenario: L'heure au clavier
 - **WHEN** j'atteins « 14:34 » avec Tab

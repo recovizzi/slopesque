@@ -33,7 +33,9 @@ MUST être retirée et le message gardé ; le serveur MUST mesurer lui-même la 
 mentions qui se chevauchent. Au-delà de 10 mentions, ou un identifiant mal formé, la demande MUST être refusée. Les
 mentions gardées MUST être enregistrées avec le message et renvoyées avec lui (historique, reprise du chat), et MUST
 NOT porter autre chose que l'identifiant de membre, la place et la longueur ; aucun code ni rien de son empreinte
-n'est envoyé à un joueur.
+n'est envoyé à un joueur. Une **modification** du message (`add-message-edit`) MUST revérifier de la même façon les
+mentions de son nouveau texte, avec les membres et les pseudos du moment, et MUST remplacer la liste : un membre ajouté
+est mentionné, un membre retiré ne l'est plus, et ce qui en dépend (la marque de la mention de moi, les citations) suit.
 
 #### Scenario: Un identifiant inventé
 - **WHEN** un client envoie « @Zoé » avec la mention d'un identifiant qui n'est membre d'aucun salon, ou d'un joueur
@@ -43,6 +45,11 @@ n'est envoyé à un joueur.
 #### Scenario: Une place fausse
 - **WHEN** un client envoie « bonjour @Hugo » avec la mention de Hugo à la place 0
 - **THEN** le message part sans mention
+
+#### Scenario: Une mention ajoutée par une modification
+- **WHEN** Léa modifie « on joue ? » en « on joue @Hugo ? » dans les 5 minutes
+- **THEN** le serveur vérifie la mention de Hugo et la garde ; chez Hugo, le message devient marqué comme le
+  mentionnant
 
 ### Requirement: Affichage d'une mention
 Une mention MUST s'afficher « @ » suivi du pseudo **actuel** du joueur mentionné, dans sa couleur, sur une teinte de

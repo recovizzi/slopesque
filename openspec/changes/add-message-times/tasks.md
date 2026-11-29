@@ -25,3 +25,8 @@
 - [x] 4.3 [web] `Timestamp` : l'infobulle de la bibliothèque (`HoverTip`, `data-tip`) au survol et au focus, la même
       date pour le lecteur d'écran (`aria-describedby`), `<time datetime>` gardé ; section du kit, tests
 - [x] 4.4 [e2e] `run` : une réaction sur le dernier message, le chat reste en bas ; l'heure lue dans l'infobulle
+
+## 5. Modification d'un message (`add-message-edit`, 2026-11-29)
+
+- [x] 5.1 [spec] « Heure des messages » : l'heure reste celle de l'envoi ; la marque « (modifié à 14:35) », même
+      écriture et même infobulle (faite dans `add-message-edit`)

@@ -29,7 +29,7 @@ et la couleur bleue des mentions (tâche 2.2, après CHAT-001) suivent.
 - **Bulle de l'icône** (tâche 2.1 ; l'utilisateur, 2026-11-29 : « à la manière du bouton du volet de gauche, sur
   l'icône de l'extension une notification avec dans un angle […] un rond rouge avec un compteur de messages reçus
   jusqu'à 9+ ») : la bulle native du navigateur (`action.setBadgeText`), rouge, « 1 » à « 9+ », panneau fermé. Le
-  service worker se réveille par une alarme toutes les minutes (permission `alarms`) et demande au serveur le compte
+  service worker se réveille par une alarme toutes les 30 s (permission `alarms`) et demande au serveur le compte
   depuis le dernier message vu (`POST /api/unread`, nouvelle route HTTP, le code dans le corps) ; le panneau ouvert et
   visible écrit ce « vu » (`slp-seen`), ce qui vide la bulle. La règle de comptage passe dans `packages/shared`
   (`@slopesque/shared/unread`, sans import : le service worker l'embarque seule), avec le ton (rouge, bleu pour la
@@ -74,7 +74,7 @@ ancienne du réglage gardé sur l'appareil vaut « Complètes ».
   cela, une mention venue après dix messages ordinaires serait hors de la limite et « Uniquement les mentions » ne la
   verrait pas. Le tri lit tous les messages du salon depuis le dernier vu (gardés 30 jours au plus), sur l'index du
   salon ; seule la liste `data.mentions` de chaque ligne est renvoyée au serveur, le compte reste celui de la règle
-  partagée. La réponse gardée 20 s l'est par compte (ses mentions), salon et dernier vu.
+  partagée. La réponse gardée 10 s l'est par compte (ses mentions), salon et dernier vu.
 - **La bulle de l'icône compte quelle que soit l'activité** (2026-11-29, tâche 2.1, confirmé par l'utilisateur le
   2026-11-29, sauf sous « Hors jeux ») : la clause « pas de notification quand l'activité du salon n'est pas le Chat »
   (tâche EXT-001, 2026-11-24) ne s'applique pas telle quelle. Les mots
@@ -85,10 +85,11 @@ ancienne du réglage gardé sur l'appareil vaut « Complètes ».
   de bruit à la bulle. La clause est devenue le réglage « Hors jeux », avec l'activité dans la réponse du serveur.
 - **Le panneau ouvert vaut « vu » pour l'icône** : la bulle de l'icône sert quand le panneau est fermé ; ouvert, la
   pastille du tiroir prend le relais. Le « vu » de l'icône n'est écrit que le panneau visible et entré dans son salon.
-- **Une alarme d'une minute plutôt qu'une connexion** : un service worker ne garde pas de WebSocket (arrêté après
+- **Une alarme de 30 s plutôt qu'une connexion** : un service worker ne garde pas de WebSocket (arrêté après
   ~30 s de repos), et une connexion par navigateur ouvert toute la journée pèserait sur le serveur ; une question d'une
-  requête indexée par minute et par navigateur, limitée et gardée 20 s, suffit à « voir d'un coup d'œil ». Chrome
-  accepte 30 s au plus court (1 min avant Chrome 120) ; une minute vaut pour Chrome et Firefox.
+  requête indexée toutes les 30 s par navigateur, limitée et gardée 10 s, suffit à « voir d'un coup d'œil ». Chrome
+  accepte 30 s au plus court (1 min avant Chrome 120) ; 30 s plutôt qu'une minute à la demande de l'utilisateur
+  (2026-11-29 : la bulle doit réagir vite, le bleu d'une mention compris).
 - **Le tiroir ouvert sur un autre onglet** (2026-11-28, l'utilisateur) : il ne vaut plus « vu » ; le compte va sur
   l'onglet Chat. Le bouton de l'en-tête ne le porte pas en même temps : tiroir ouvert, l'onglet Chat est à côté des
   messages et un clic dessus les montre, alors qu'un clic sur le bouton fermerait le tiroir ; deux pastilles pour un

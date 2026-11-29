@@ -40,6 +40,15 @@ export class ChatGateway {
     });
   }
 
+  @SubscribeMessage('chat:edit')
+  edit(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+    return this.intents.inRoom(s, 'chat:edit', b, async (v, rt, me) => {
+      await this.intents.limit(s, 'messages');
+      await this.room.edit(rt, me.id, v.id, v.text, v.mentions);
+      return null;
+    });
+  }
+
   @SubscribeMessage('chat:react')
   react(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'chat:react', b, async (v, rt, me) => {

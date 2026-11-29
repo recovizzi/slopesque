@@ -157,6 +157,9 @@ l'extension ouverte pour les activités communautaires comme le Demi-disque. »
   répètent pas, la donnée reste petite et bornée (10 mentions de quelques champs, 50 identifiants). Rejeté : `ids`
   dans chaque mention (répété), `kind` ajouté à la mention de membre (change sans raison la forme que lisent déjà
   l'édition et les citations). La citation ne porte que les mentions (en texte : pas besoin des participants).
+- **Une modification** (`add-message-edit`) : les mentions sont revérifiées, mais un message qui avait déjà figé ses
+  participants les garde (figés à l'envoi) ; une modification qui ajoute le premier « @activity » les fige alors ; une
+  modification qui retire tout « @activity » retire la liste.
 - **L'intention** : `mentions` accepte `{ id, at }` ou `{ special, at }` ; le serveur vérifie la place (« @everyone »
   ou « @activity » seul) comme pour un pseudo, retire un `@activity` sans participant. `checkMentions` reçoit les
   participants en 4ᵉ argument facultatif (sans lui, aucun `@activity` n'est gardé) et rend `participants` avec les

@@ -1,8 +1,19 @@
 // A room's chat as it is played (openspec: chat-activity): a player's message, picture or GIF sent to everyone, its
 // first link's preview after it, the reactions; who its text mentions (openspec: add-mentions), checked against the
-// room's members and kept in its data, with the participants of the activity frozen for an « @activity ». The room's own lines (system) are RoomVoice's `say`.
+// room's members and kept in its data, with the participants of the activity frozen for an « @activity »; its
+// author's edits within 5 minutes (openspec: add-message-edit). The room's own lines (system) are RoomVoice's `say`.
 import { Injectable, Logger } from '@nestjs/common';
-import { checkMentions, type GifRef, type MentionClaim } from '@slopesque/shared';
+import { findLinks } from '@slopesque/engines';
+import {
+  checkMentions,
+  editCheck,
+  mentionsOf,
+  participantsOf,
+  type GifRef,
+  type Mention,
+  type MentionClaim,
+  type MentionData,
+} from '@slopesque/shared';
 import type { MessageData } from '../db/schema.js';
 import type { MediaRow } from '../media/media.service.js';
 import { PreviewService } from '../external/preview.service.js';
@@ -38,12 +49,26 @@ export class ChatRoom {
     text: string,
     claims: readonly MentionClaim[] = [],
   ): Promise<MessageData | null> {
-    if (!claims.length || !text) return null;
+    const r = await this.checked(rt, from, text, claims);
+    return r.mentions.length ? { ...r } : null;
+  }
+  /** The mentions checked, and the participants frozen for an « @activity »: `frozen`, those an edited message froze
+   *  when it was sent (kept: frozen at send time), else those of now. */
+  private async checked(
+    rt: RoomRt,
+    from: string,
+    text: string,
+    claims: readonly MentionClaim[] = [],
+    frozen: readonly string[] = [],
+  ): Promise<MentionData> {
+    if (!claims.length || !text) return { mentions: [] };
     const names = new Map((await this.members.list(rt)).map(m => [m.id, m.name]));
-    const participants = this.activities.participants(rt).filter(id => id !== from && names.has(id));
+    const participants = frozen.length
+      ? frozen
+      : this.activities.participants(rt).filter(id => id !== from && names.has(id));
     const r = checkMentions(text, claims, names, participants);
     if ('stranger' in r) throw new UserError("Ce joueur n'est pas dans le salon.");
-    return r.mentions.length ? { ...r } : null;
+    return r;
   }
 
   /** A player's message (and the message it answers). */
@@ -85,6 +110,33 @@ export class ChatRoom {
     this.preview(rt, message.id, text);
   }
 
+  /** My message's text edited (openspec: add-message-edit): mine, a text or a picture's text, less than 5 minutes after
+   *  it was sent by the server's clock; its mentions checked again and replaced (an « @activity » keeps the participants
+   *  frozen when it was sent, or freezes those of now when the edit adds the first one); its preview kept for the same first
+   *  link, else looked for again. Everyone gets the message in its place and the quote its replies now show. The same
+   *  text and mentions: nothing changes. */
+  async edit(rt: RoomRt, me: string, id: number, text: string, claims?: MentionClaim[]) {
+    const m = await this.chat.find(rt.room.id, id);
+    if (!m) throw new UserError("Ce message n'existe plus.");
+    const check = editCheck(
+      { from: m.authorId, kind: m.kind, text: m.text, at: m.createdAt.getTime() },
+      me,
+      Date.now(),
+    );
+    if (check === 'not-mine') throw new UserError('Tu ne peux modifier que tes messages.');
+    if (check === 'kind') throw new UserError('Ce message ne peut pas être modifié.');
+    if (check === 'late') throw new UserError('Ce message ne peut plus être modifié.');
+    if (!text) throw new UserError('Le message ne peut pas être vide.');
+    const mentioned = await this.checked(rt, me, text, claims, participantsOf(m.data));
+    const same = (a: Mention[], b: Mention[]) => JSON.stringify(a) === JSON.stringify(b);
+    if (text === m.text && same(mentioned.mentions, mentionsOf(m.data))) return;
+    const link = (t: string) => findLinks(t)[0]?.href ?? null;
+    const keepPreview = link(text) === link(m.text);
+    const { message, quote } = await this.chat.edit(m, text, mentioned, keepPreview);
+    this.events.emit(rt, { type: 'message-edited', message, quote });
+    if (!keepPreview) this.preview(rt, id, text);
+  }
+
   /** My reaction added, or removed when I had it. */
   async react(rt: RoomRt, me: string, id: number, emoji: string) {
     const r = await this.chat.react(rt.room.id, id, me, emoji);
@@ -98,7 +150,7 @@ export class ChatRoom {
     void safely(this.log, this.rooms, rt, `the link preview of message ${id}`, async () => {
       const p = await this.previews.forText(text);
       if (!p) return;
-      const updated = await this.chat.setPreview(id, p);
+      const updated = await this.chat.setPreview(id, p, text);
       if (updated && this.rooms.isLive(rt)) this.events.emit(rt, { type: 'message-updated', message: updated });
     });
   }

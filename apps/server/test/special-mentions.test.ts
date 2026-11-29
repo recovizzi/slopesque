@@ -1,7 +1,7 @@
 // « @everyone » and « @activity » (openspec: add-mentions, decision 7), against the built server (dist/): the server
 // checks their place, keeps « @everyone » with no list, and freezes the participants of an « @activity » when it is
 // sent — the players seated at a card table (no robot, no spectator), the members present in any other activity —,
-// the author left out; an « @activity » with no participant is dropped.
+// the author left out; an « @activity » with no participant is dropped; an edit keeps the participants frozen when sent.
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
 import net from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -152,5 +152,18 @@ describe.skipIf(!up)('special mentions', () => {
     const kept = page.value.chat.messages.find((m: MessageView) => m.id === sent.message!.id)!;
     expect(mentionsMe(kept, d.id)).toBe(false);
     expect(mentionsMe(kept, b.id)).toBe(true);
+    // Léa edits it (openspec: add-message-edit): its participants stay those frozen when it was sent, Zoé still out
+    const edited = nextEvent(b.s, 'message-edited', e => e.message.id === sent.message!.id);
+    expect(
+      (await ask(a.s, 'chat:edit', { id: sent.message!.id, text: '@activity votez vite', mentions: ACTIVITY })).ok,
+    ).toBe(true);
+    expect(participantsOf((await edited).message.data)).toEqual([b.id]);
+    // a message edited to add its first « @activity »: those present now, Zoé with them
+    const plain = await send(a, b, 'votez', []);
+    const added = nextEvent(b.s, 'message-edited', e => e.message.id === plain.message!.id);
+    expect(
+      (await ask(a.s, 'chat:edit', { id: plain.message!.id, text: '@activity votez', mentions: ACTIVITY })).ok,
+    ).toBe(true);
+    expect(participantsOf((await added).message.data).sort()).toEqual([b.id, d.id].sort());
   }, 30_000);
 });

@@ -1,5 +1,14 @@
-// The pure parts of a chat message: what a reply quotes, what a chat poll shows, the credit line's data.
-import { mentionsOf, RETENTION, type ChatPollView, type PollAnswer, type Quote } from '@slopesque/shared';
+// The pure parts of a chat message: its view, what a reply quotes, what a chat poll shows, the credit line's data.
+import {
+  mentionsOf,
+  RETENTION,
+  type ChatPollView,
+  type LinkPreview,
+  type MediaView,
+  type MessageView,
+  type PollAnswer,
+  type Quote,
+} from '@slopesque/shared';
 import type { messages } from '../db/schema.js';
 
 export type Row = typeof messages.$inferSelect;
@@ -27,6 +36,50 @@ export function quote(id: number, m: Row | undefined): Quote {
     mentions,
     ...(expired ? { expired: true } : {}),
   };
+}
+
+/** A stored picture as a message shows it: its address and size. */
+export type StoredPic = { src: string; w: number; h: number };
+
+/** A message as everyone sees it: its reactions, the quote it answers, its picture (`pic`: our stored one, when found). */
+export function messageView(
+  m: Row,
+  reactions: Record<string, string[]>,
+  reply: Quote | null,
+  pic?: StoredPic,
+): MessageView {
+  const { preview, ...data } = (m.data ?? {}) as { preview?: LinkPreview; chatPoll?: unknown };
+  if (m.kind === 'poll' && data.chatPoll) data.chatPoll = chatPollView(data.chatPoll as StoredChatPoll);
+  // a link's preview older than a week: its text stays, its picture (deleted after a week) no longer shown
+  const old = Date.now() - m.createdAt.getTime() > RETENTION.linkPreviews;
+  return {
+    id: m.id,
+    from: m.authorId,
+    kind: m.kind as MessageView['kind'],
+    text: m.text,
+    at: m.createdAt.getTime(),
+    reply,
+    reactions,
+    data: Object.keys(data).length ? data : null,
+    preview: preview ? (old ? { ...preview, image: null } : preview) : null,
+    media: mediaView(m, pic),
+    scope: m.scope,
+    ...(m.editedAt ? { editedAt: m.editedAt.getTime() } : {}),
+  };
+}
+
+/** A message's picture: a GIF's link, or our stored picture; gone (src null) once deleted, or for a chat image more
+ *  than 7 days after this message (even when the same picture was sent again since). */
+function mediaView(m: Row, pic?: StoredPic): MediaView | null {
+  if (!m.mediaKind) return null;
+  if (m.mediaKind === 'gif' && m.gif) {
+    const g = m.gif;
+    return { kind: 'gif', src: g.url, w: g.w, h: g.h, gif: g };
+  }
+  const expired = m.mediaKind === 'image' && Date.now() - m.createdAt.getTime() > RETENTION.chatImages;
+  return pic && !expired
+    ? { kind: m.mediaKind as 'image', ...pic }
+    : { kind: m.mediaKind as 'image', src: null, w: 0, h: 0 };
 }
 
 /** A poll continued in the chat, as kept in its message (all the answers). */

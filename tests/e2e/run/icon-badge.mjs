@@ -14,7 +14,7 @@ export async function iconBadge({ A, a, b, key }) {
   const seen = () => A.sw.evaluate(async () => (await chrome.storage.local.get('slp-seen'))['slp-seen'] ?? null);
   // the alarm fired now (a one-off alarm of the same name: the service worker makes its periodic one again after it)
   const wake = () => A.sw.evaluate(() => chrome.alarms.create('slp-unread', { when: Date.now() }));
-  /** The badge reads `text`; the alarm fired again every `every` ms meanwhile (the server keeps an answer 20 s, and
+  /** The badge reads `text`; the alarm fired again every `every` ms meanwhile (the server keeps an answer 10 s, and
    *  counts 10 questions a minute per account: a refused one shows no badge until the next). */
   const shows = async (text, ms = 30000, every = 5000) => {
     let woke = 0;
@@ -81,7 +81,7 @@ const red = ([r, g, b]) => r > 200 && g < 80 && b < 80;
 const blue = ([r, g, b]) => r === 0x5b && g === 0x5b && b === 0xd6;
 
 /** EXT-001 2.2 on the icon: a mention turns it blue; « Uniquement les mentions » counts the mentions only; « Hors jeux »
- *  counts all in the Chat activity, only the mentions during a game. Each answer is kept 20 s by the server, and an
+ *  counts all in the Chat activity, only the mentions during a game. Each answer is kept 10 s by the server, and an
  *  account asks 10 times a minute at most: the alarm is fired again only once the answer is no longer kept, and a
  *  refused question waited out. */
 async function mentions({ A, a, b, badge, colour, shows: showsEvery, closePanel, sent }) {

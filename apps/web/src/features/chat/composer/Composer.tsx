@@ -1,7 +1,9 @@
 // The bottom of the chat: the picture waiting and the message answered (above the field), the field (its suggestions
 // above it), « Envoyer », the « + » and the windows it opens (GIF, emoji). A picture can also be dropped on the chat.
 // The text being written is kept on the device (lib/chat-draft.ts): the chat moving between the drawer and the stage,
-// or the panel opened again, finds it in its field.
+// or the panel opened again, finds it in its field. Editing my message (openspec: add-message-edit): the bar above the
+// field shows it as it is now, the field holds its new text (the draft set aside, untouched, back after), no « + » nor
+// picture waiting meanwhile; Entrée replaces the message.
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
@@ -12,18 +14,21 @@ import { EmojiPicker } from '../emoji/EmojiPicker';
 import { pickerOpen } from '../emoji/picker';
 import { GifPicker } from '../gifs/GifPicker';
 import { pushRecentGif, type Gif } from '../gifs/model';
-import { AttachBar, ReplyBar } from './Bars';
+import { AttachBar, EditBar, ReplyBar } from './Bars';
 import { PlusMenu } from './PlusMenu';
 import { SuggestionList, useSuggestions } from './Suggestions';
 import type { Attachments } from './useAttachments';
 import { useDraft } from './useDraft';
-import { useSend, type ChatModal } from './useSend';
+import { useSend, type ChatModal, type Editing } from './useSend';
 
 interface ComposerProps {
   inputRef: RefObject<HTMLInputElement | null>;
   files: Attachments;
   replyTo: MessageView | null;
   setReplyTo: (m: MessageView | null) => void;
+  /** My message being edited, and its new text. */
+  edit: Editing | null;
+  setEdit: (e: Editing | null) => void;
   custom: CustomEmoji[];
   onModal: (m: ChatModal) => void;
   /** The chat is the stage: its field (with the bars above it) is the stage's bottom band, the Toasts stand above it
@@ -31,11 +36,17 @@ interface ComposerProps {
   floor?: boolean;
 }
 
-export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal, floor }: ComposerProps) {
+export function Composer(props: ComposerProps) {
+  const { inputRef, files, replyTo, setReplyTo, edit, setEdit, custom, onModal, floor } = props;
   const roomMembers = useStore(s => s.room!.members),
     me = useStore(s => s.account)!.id;
-  const [draft, setDraft, storeDraft] = useKeptDraft(me),
-    [menu, setMenu] = useState(false),
+  // the message being edited, as it is now (a message gone: no longer an edit)
+  const editing = useStore(s => (edit && s.room!.chat.messages.find(m => m.id === edit.id)) || null);
+  const [kept, setKept, storeDraft] = useKeptDraft(me);
+  // the field: the edit's text while editing, else the draft (kept on the device)
+  const draft = editing ? edit!.text : kept,
+    setDraft = editing ? (text: string) => setEdit({ id: edit!.id, text }) : setKept;
+  const [menu, setMenu] = useState(false),
     [picked, setPicked] = useState<{ id: string; name: string }[]>([]); // members taken after « @ », this message
   const [gif, setGif] = useState<Element | null>(null),
     [emoji, setEmoji] = useState<Element | null>(null); // the windows open, next to the « + »
@@ -55,6 +66,8 @@ export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal
     hideSuggestions: suggestions.hide,
     picked,
     clearPicked: () => setPicked([]),
+    edit: editing && edit,
+    endEdit: () => setEdit(null),
   });
   const typing = useDraft({
     draft,
@@ -63,11 +76,13 @@ export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal
     custom,
     suggestions,
     command,
-    cancelReply: () => {
-      if (!replyTo) return false;
-      setReplyTo(null);
+    cancel: () => {
+      if (editing) setEdit(null);
+      else if (replyTo) setReplyTo(null);
+      else return false;
       return true;
     },
+    editing: !!editing,
     onMention: who => setPicked(list => [who, ...list.filter(x => x.name !== who.name)]),
   });
   useEscapeChain(files, inputRef, menu || !!gif || !!emoji);
@@ -82,20 +97,25 @@ export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal
   return (
     <>
       <div className="chat-compose" data-toast-floor={floor ? '' : undefined}>
-        {files.attach && <AttachBar attach={files.attach} sending={files.sending} onDrop={files.dropAttach} />}
-        {replyTo && (
+        {files.attach && !editing && (
+          <AttachBar attach={files.attach} sending={files.sending} onDrop={files.dropAttach} />
+        )}
+        {replyTo && !editing && (
           <ReplyBar m={replyTo} members={members} me={me} custom={custom} onCancel={() => setReplyTo(null)} />
         )}
+        {editing && <EditBar m={editing} members={members} me={me} custom={custom} onCancel={() => setEdit(null)} />}
         <form className="chat-form" data-form="chat" onSubmit={e => void send(e)}>
           <TextInput
             ref={inputRef}
             name="text"
             placeholder={
-              files.attach
-                ? "Un texte avec l'image (facultatif)…"
-                : replyTo
-                  ? 'Ta réponse…'
-                  : 'Écrire un message… (/ pour les commandes)'
+              editing
+                ? 'Modifier ton message…'
+                : files.attach
+                  ? "Un texte avec l'image (facultatif)…"
+                  : replyTo
+                    ? 'Ta réponse…'
+                    : 'Écrire un message… (/ pour les commandes)'
             }
             autoComplete="off"
             maxLength={500}
@@ -105,18 +125,20 @@ export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal
             onBlur={suggestions.hide}
           />
           <IconButton icon="send" label="Envoyer" type="submit" />
-          <PlusMenu
-            open={menu}
-            onOpen={setMenu}
-            plusRef={plusRef}
-            onFile={() => fileRef.current?.click()}
-            onSticker={() => {
-              files.cancelPick();
-              files.setStickers(!files.stickers);
-            }}
-            onGif={() => setGif(plusRef.current)}
-            onEmoji={() => setEmoji(plusRef.current)}
-          />
+          {!editing && (
+            <PlusMenu
+              open={menu}
+              onOpen={setMenu}
+              plusRef={plusRef}
+              onFile={() => fileRef.current?.click()}
+              onSticker={() => {
+                files.cancelPick();
+                files.setStickers(!files.stickers);
+              }}
+              onGif={() => setGif(plusRef.current)}
+              onEmoji={() => setEmoji(plusRef.current)}
+            />
+          )}
         </form>
       </div>
       <FileInput ref={fileRef} accept="image/*" onFiles={([f]) => void files.choose(f!)} />

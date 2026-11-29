@@ -58,7 +58,18 @@ afterEach(() => {
 function Field() {
   const ref = useRef<HTMLInputElement>(null),
     files = useAttachments(ref, []);
-  return <Composer inputRef={ref} files={files} replyTo={null} setReplyTo={() => {}} custom={[]} onModal={() => {}} />;
+  return (
+    <Composer
+      inputRef={ref}
+      files={files}
+      replyTo={null}
+      setReplyTo={() => {}}
+      edit={null}
+      setEdit={() => {}}
+      custom={[]}
+      onModal={() => {}}
+    />
+  );
 }
 
 test('« @ » suggests the members but me; Tab writes the one chosen; the message carries who it mentions', async () => {

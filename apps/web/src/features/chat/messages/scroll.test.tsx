@@ -91,7 +91,7 @@ afterEach(() => {
 
 test('at the bottom, the last message grown by a reaction: still at the bottom', () => {
   seed([msg('un'), msg('deux'), msg('trois')]);
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} />);
+  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
   const list = container.querySelector<HTMLElement>('ul.chat')!;
   const box = layout(list, 1000);
   box.top = 700; // at the bottom
@@ -109,7 +109,7 @@ test('at the bottom, the last message grown by a reaction: still at the bottom',
 
 test('scrolled up to read: a line that grows moves nothing, a new message is counted, then followed', async () => {
   seed([msg('un'), msg('deux'), msg('trois')]);
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} />);
+  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
   const list = container.querySelector<HTMLElement>('ul.chat')!;
   const box = layout(list, 1000);
   box.top = 400;
