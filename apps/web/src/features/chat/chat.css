@@ -26,6 +26,12 @@
 }
 /* the time under a group's last message, aligned with its text (openspec: add-message-times); as wide as its text:
    its tooltip above it */
+/* an edited message's mark at its end, « (modifié à 14:35) »: small and grey as the time (add-message-edit) */
+.msg-edited {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
 .msg-time {
   display: block;
   width: fit-content;
@@ -74,7 +80,8 @@
 /* a message: hovering its text (only) darkens it and shows the reaction bar just below the text, floating (nothing
    moves: no jump in the chat), where the pointer entered the message (Message.tsx sets its left); it touches the text, so
    the pointer reaches it, and stays while hovered or while the picker is open for the message (is-reacting). Hidden,
-   it is invisible to the pointer. The chat keeps room at its bottom for the last message's bar. */
+   it is invisible to the pointer. The chat keeps room at its bottom for the last message's bar. The keyboard's focus
+   inside the message (its time, a reaction, a link, a button of the bar) shows the bar too, its buttons then reachable. */
 .chat-box .chat {
   padding-bottom: var(--chat-end-room);
 }
@@ -111,6 +118,7 @@
 }
 .msg-body:hover + .react-bar,
 .react-bar:hover,
+.msg:has(:focus-visible) > .react-bar,
 .msg.is-reacting .react-bar {
   visibility: visible;
   opacity: 1;

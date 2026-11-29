@@ -1,7 +1,8 @@
 // A player's message: the quote it answers, who and what (its text with links and the room's emoji, a picture and its
 // text, a link's preview), the reaction bar that shows under its text while hovered, the reactions given, and its time
 // when it ends its group (openspec: add-message-times). A double click reacts with my quick reaction. Its mentions
-// show each player's current name in his colour; a message that mentions me is marked (openspec: add-mentions).
+// show each player's current name in his colour; a message that mentions me is marked (openspec: add-mentions). My
+// message I may still edit has the pencil in its bar; an edited one ends with « (modifié à 14:35) » (add-message-edit).
 import { useRef, useState, type MouseEvent } from 'react';
 import type { MemberView, MessageView } from '@slopesque/shared';
 import { toggleGifFavorite } from '../../../app/net';
@@ -30,6 +31,9 @@ interface MessageProps {
   reacting: boolean;
   /** Its link's video plays. */
   playing: boolean;
+  /** Mine, still editable: the pencil in its bar. */
+  editable: boolean;
+  onEdit: () => void;
   onPlay: () => void;
   onReact: (emoji: string) => void;
   onMore: (anchor: Element) => void;
@@ -56,6 +60,14 @@ export function Message(p: MessageProps) {
   const text = (
     <>
       <RichText text={m.text} custom={p.custom} mentions={mentionMarks(m, p.members, p.me)} />
+      {m.editedAt && (
+        <>
+          {' '}
+          <span className="msg-edited">
+            (modifié à <Timestamp at={m.editedAt} />)
+          </span>
+        </>
+      )}
       {m.preview && <LinkPreview p={m.preview} playing={p.playing} onPlay={p.onPlay} />}
     </>
   );
@@ -102,6 +114,7 @@ export function Message(p: MessageProps) {
         onReact={p.onReact}
         onMore={p.onMore}
         onReply={p.onReply}
+        onEdit={p.editable ? p.onEdit : undefined}
       />
       <Reactions reactions={m.reactions} members={p.members} me={p.me} custom={p.custom} onReact={p.onReact} />
       {p.time && <Timestamp at={m.at} className="msg-time" />}

@@ -1,9 +1,11 @@
 // The store's errors (store.ts): an error of an action outside the chat becomes a Toast (fail), the chat's note stays
-// apart; a Toast closed is dropped.
+// apart; a Toast closed is dropped. A message edited (openspec: add-message-edit) replaces it in its place, and the
+// quote over its replies.
 import { afterEach, expect, test } from 'vitest';
+import type { MessageView, Quote, RoomState } from '@slopesque/shared';
 import { useStore } from './store';
 
-afterEach(() => useStore.setState({ toasts: [], note: '' }));
+afterEach(() => useStore.setState({ toasts: [], note: '', room: null }));
 
 test('fail: one danger Toast per error, in order, none for an empty one; the note untouched', () => {
   const { fail } = useStore.getState();
@@ -37,4 +39,33 @@ test('fail: the same error again is one Toast, a new one (its time starts anew),
   const { toasts } = useStore.getState();
   expect(toasts.map(t => t.message)).toEqual(['Nom déjà pris.', "Ce n'est pas ton tour."]);
   expect(toasts[1]!.id).not.toBe(first);
+});
+
+test('message-edited: the message in its place (same id), the new quote over each reply to it, the rest untouched', () => {
+  const msg = (id: number, text: string, reply: Quote | null = null): MessageView => ({
+    id,
+    from: 'lea',
+    kind: 'text',
+    text,
+    at: id,
+    reply,
+    reactions: {},
+  });
+  const quote = (text: string): Quote => ({ id: 1, from: 'lea', text, kind: 'text', gone: false, mentions: [] });
+  const other = msg(4, 'autre', { ...quote('ailleurs'), id: 9 });
+  const room = {
+    seq: 1,
+    chat: { messages: [msg(1, 'on jou ?'), msg(2, 'oui', quote('on jou ?')), msg(3, 'x'), other] },
+  };
+  useStore.setState({ room: room as Partial<RoomState> as RoomState });
+  const edited = { ...msg(1, 'on joue ?'), editedAt: 5 };
+  expect(
+    useStore.getState().apply({ seq: 2, type: 'message-edited', message: edited, quote: quote('on joue ?') }),
+  ).toBe('ok');
+  const list = useStore.getState().room!.chat.messages;
+  expect(list.map(m => m.id)).toEqual([1, 2, 3, 4]);
+  expect(list[0]).toEqual(edited);
+  expect(list[1]!.reply).toEqual(quote('on joue ?'));
+  expect(list[2]).toBe(room.chat.messages[2]);
+  expect(list[3]).toBe(other);
 });

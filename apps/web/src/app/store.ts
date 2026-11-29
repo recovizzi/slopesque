@@ -96,7 +96,16 @@ export const useStore = create<State>((set, get) => ({
     else if (e.type === 'host') next.hostId = e.hostId;
     else if (e.type === 'message-updated')
       next.chat = { ...room.chat, messages: mapMessage(room.chat.messages, e.message.id, () => e.message) };
-    else if (e.type === 'stickers') next.stickers = e.stickers;
+    else if (e.type === 'message-edited') {
+      // in its place (the same id: any count drawn from the list follows), and the new quote over its replies
+      const { message, quote } = e;
+      next.chat = {
+        ...room.chat,
+        messages: room.chat.messages.map(m =>
+          m.id === message.id ? message : m.reply?.id === message.id ? { ...m, reply: quote } : m,
+        ),
+      };
+    } else if (e.type === 'stickers') next.stickers = e.stickers;
     else if (e.type === 'emoji') next.emoji = e.emoji;
     else if (e.type === 'activity') {
       next.activity = e.activity;

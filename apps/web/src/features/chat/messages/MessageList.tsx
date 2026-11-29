@@ -2,7 +2,8 @@
 // days) or a button for the older ones, then each line — a player's message, a line of the room, a vote, a poll
 // continued here, a change of social credit — a separator before the first line of each period (« Aujourd'hui »,
 // « Hier »…), the time under the last message of a player's group (lib/chat-times.ts), and the button back to the
-// bottom. Hovering a reply's quote shows it whole; a click goes to it.
+// bottom. Hovering a reply's quote shows it whole; a click goes to it. My messages I may still edit have the pencil
+// (openspec: add-message-edit), one timer for the list (useEditable).
 import { Fragment, useRef, useState } from 'react';
 import type { ChatPollView, MessageView } from '@slopesque/shared';
 import type { Vote } from '@slopesque/engines';
@@ -19,11 +20,19 @@ import { inScope, lineKind, unreadCount, unreadTitle } from '../model';
 import { Message } from './Message';
 import { QuotePop } from './Reply';
 import { useChatScroll } from './useChatScroll';
+import { useEditable } from './useEditable';
 import { useToday } from './useToday';
 
 const NONE: never[] = [];
 
-export function MessageList({ custom, onReply }: { custom: CustomEmoji[]; onReply: (m: MessageView) => void }) {
+interface MessageListProps {
+  custom: CustomEmoji[];
+  onReply: (m: MessageView) => void;
+  /** The pencil of my message clicked: the field edits it. */
+  onEdit: (m: MessageView) => void;
+}
+
+export function MessageList({ custom, onReply, onEdit }: MessageListProps) {
   // the room's parts the lines show (not the whole room: a game's moves don't draw the chat again)
   const messages = useStore(s => s.room!.chat.messages),
     scope = useStore(s => s.room!.scope),
@@ -39,6 +48,7 @@ export function MessageList({ custom, onReply }: { custom: CustomEmoji[]; onRepl
   const [quote, setQuote] = useState<{ id: number; at: DOMRect } | null>(null);
   const members = new Map(roomMembers.map(m => [m.id, m])),
     me = account.id;
+  const editable = useEditable(messages, me);
   const recent = recentUsed.length ? recentUsed : DEFAULT_REACTIONS;
   const shown = messages.filter(m => inScope(m, scope));
   const marks = markLines(
@@ -98,6 +108,8 @@ export function MessageList({ custom, onReply }: { custom: CustomEmoji[]; onRepl
             onReact={e => void react(m.id, e)}
             onMore={anchor => setReacting({ id: m.id, anchor })}
             onReply={() => onReply(m)}
+            editable={editable.has(m.id)}
+            onEdit={() => onEdit(m)}
             onJump={jump}
             onQuote={setQuote}
           />

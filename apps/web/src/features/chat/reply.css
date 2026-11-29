@@ -3,11 +3,14 @@
   /* the back-to-bottom tab's shadow, cast up and right from the chat's bottom-left corner */
   --to-bottom-shadow: 2px -2px 8px var(--shade-08);
 }
-/* reply: in the reaction bar; above a reply, the quote (one line, cut), a click goes to it, hovering shows it whole */
-.react-bar .react-reply {
+/* reply, and edit my message (add-message-edit): in the reaction bar; above a reply, the quote (one line, cut), a click
+   goes to it, hovering shows it whole */
+.react-bar .react-reply,
+.react-bar .react-edit {
   color: var(--muted);
 }
-.react-bar .react-reply svg {
+.react-bar .react-reply svg,
+.react-bar .react-edit svg {
   width: 16px;
   height: 16px;
 }
@@ -89,7 +92,7 @@
   display: block;
   margin-top: var(--space-1);
 }
-/* the message being answered, above the field (✕: no longer a reply) */
+/* the message being answered, or mine being edited (.edit-bar), above the field (✕: no longer a reply, or an edit) */
 .reply-bar {
   display: flex;
   align-items: center;

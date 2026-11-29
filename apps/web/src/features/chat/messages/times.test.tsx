@@ -73,7 +73,7 @@ test('each period once, the times under each group, the boundaries', () => {
     msg(null, at(28, 14, 42), 'Léa passe à Sondage.'),
     msg('hugo', at(28, 14, 43), 'après la ligne du salon'),
   ]);
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} />);
+  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
   expect(lines(container)).toEqual([
     'Début de la conversation',
     '— Le mois dernier',
@@ -103,7 +103,7 @@ test('each period once, the times under each group, the boundaries', () => {
 test('at midnight the labels follow, the list open; a new message starts « Aujourd’hui »', () => {
   seed([msg('lea', at(28, 23, 58), 'tard')]);
   vi.setSystemTime(at(28, 23, 58, 30));
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} />);
+  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
   expect(lines(container)).toEqual(['Début de la conversation', "— Aujourd'hui", 'tard @23:58']);
   act(() => void vi.advanceTimersByTime(3 * 60_000)); // 00:01:30
   expect(lines(container)).toEqual(['Début de la conversation', '— Hier', 'tard @23:58']);

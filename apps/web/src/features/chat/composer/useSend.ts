@@ -1,6 +1,7 @@
 // What the chat's field sends (openspec: chat-activity): a message (its `:codes:` as emoji, the message it answers,
 // the picture waiting with it, who it mentions — openspec: add-mentions), or a command — /activity, /hote, /credit-social, /kick, /effet — that is not a message
-// to everyone: what fails is said to me only (the store's note).
+// to everyone: what fails is said to me only (the store's note). While editing my message (openspec: add-message-edit),
+// its new text replaces it instead: text only, no command, no picture.
 import type { FormEvent, RefObject } from 'react';
 import { findMentions, type MessageView } from '@slopesque/shared';
 import { request, upload } from '../../../app/net';
@@ -14,6 +15,11 @@ import type { Attachments } from './useAttachments';
 
 /** A window opened by a command: /activity (on a kind, or the kinds), /credit-social (for a player, or the list). */
 export type ChatModal = { kind: 'activity'; at: string | null } | { kind: 'credit'; to?: string } | null;
+/** My message being edited: its id, and its text in the field (the draft set aside meanwhile). */
+export interface Editing {
+  id: number;
+  text: string;
+}
 
 interface SendDeps {
   draft: string;
@@ -30,6 +36,9 @@ interface SendDeps {
   /** The members taken from the suggestions after « @ » (the latest first): they win over a namesake. */
   picked: readonly { id: string; name: string }[];
   clearPicked: () => void;
+  /** My message being edited (the field's text is its new text), and the end of the edit (the draft back). */
+  edit: Editing | null;
+  endEdit: () => void;
 }
 
 export function useSend(d: SendDeps) {
@@ -111,8 +120,35 @@ export function useSend(d: SendDeps) {
     d.files.dropAttach();
   }
 
+  /** The field's text and its mentions as they leave: `:codes:` as emoji, each « @name » of a member (the one taken
+   *  from the suggestions first; the server checks each one). */
+  function written(text: string) {
+    const sent = expandCodes(text, d.custom),
+      st = useStore.getState(),
+      me = st.account?.id ?? '';
+    const mentions = findMentions(sent, [...d.picked, ...(st.room?.members ?? []).filter(m => m.id !== me)]);
+    return { text: sent, ...(mentions.length ? { mentions } : {}) };
+  }
+
+  /** My message's new text: it replaces the message (never a new one); refused, the edit stays as it is. */
+  async function saveEdit(edit: Editing) {
+    const text = edit.text.trim();
+    if (!text) return note('Le message ne peut pas être vide.');
+    d.hideSuggestions();
+    await loadCodes();
+    if (useStore.getState().conn !== 'ok')
+      return note('Reconnexion en cours : réessaie quand le salon sera de retour.');
+    const r = await request('chat:edit', { id: edit.id, ...written(text) });
+    if (!r.ok) return note(r.error);
+    d.endEdit();
+    d.clearPicked();
+    note('');
+    refocus();
+  }
+
   async function send(e: FormEvent) {
     e.preventDefault();
+    if (d.edit) return saveEdit(d.edit);
     const text = d.draft.trim(),
       a = d.files.attach;
     if ((!text && !a) || d.files.sending) return;
@@ -125,12 +161,7 @@ export function useSend(d: SendDeps) {
     await loadCodes();
     if (useStore.getState().conn !== 'ok')
       return note('Reconnexion en cours : ton message partira quand le salon sera de retour.');
-    const sent = expandCodes(text, d.custom),
-      st = useStore.getState(),
-      me = st.account?.id ?? '';
-    // « @name » of a member, the one taken from the suggestions first; the server checks each one
-    const mentions = findMentions(sent, [...d.picked, ...(st.room?.members ?? []).filter(m => m.id !== me)]);
-    const body = { text: sent, replyTo: d.replyTo?.id ?? null, ...(mentions.length ? { mentions } : {}) };
+    const body = { ...written(text), replyTo: d.replyTo?.id ?? null };
     // gone from the device as it leaves: the panel closed before the server answers must not find it again (sent twice)
     d.storeDraft('');
     let r: { ok: boolean; error?: string };

@@ -1,0 +1,93 @@
+// @vitest-environment happy-dom
+// The pencil and the marker of an edited message (openspec: add-message-edit): « Modifier » in the bar of my messages I
+// may still edit (a text, a picture's text), never on another's nor on a picture without text; it goes when the
+// 5 minutes are past, by the one timer of the list; an edited message ends with « (modifié à HH:MM) », its full date in
+// the library's tooltip.
+import { EDIT_WINDOW, type AccountView, type MemberView, type MessageView, type RoomState } from '@slopesque/shared';
+import { act, cleanup, render } from '@testing-library/react';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { useStore } from '../../../app/store';
+import { clockTime, fullDateTime } from '../../../lib/moments';
+import { MessageList } from './MessageList';
+
+const NOW = new Date(2026, 10, 28, 14, 35).getTime();
+const msg = (id: number, from: string, text: string, ago: number, more: Partial<MessageView> = {}) =>
+  ({ id, from, kind: 'text', text, at: NOW - ago, reply: null, reactions: {}, ...more }) as MessageView;
+
+function seed(messages: MessageView[]) {
+  const room: Pick<RoomState, 'room' | 'members' | 'emoji' | 'scope' | 'chat'> = {
+    room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
+    members: [{ id: 'lea', name: 'Léa', hue: 200 } as MemberView, { id: 'hugo', name: 'Hugo', hue: 30 } as MemberView],
+    emoji: [],
+    scope: '',
+    chat: { messages, hasMore: false, start: 'begin' },
+  };
+  useStore.setState({ account: { id: 'lea', name: 'Léa' } as AccountView, room: room as RoomState, clockSkew: 0 });
+}
+const pencilOf = (c: HTMLElement, id: number) =>
+  c.querySelector(`[data-msg="${id}"] .react-bar [aria-label="Modifier"]`);
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] });
+  vi.setSystemTime(NOW);
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  useStore.setState({ room: null, account: null, clockSkew: 0 });
+});
+
+test('the pencil, right of « Répondre », on my messages I may still edit only', () => {
+  seed([
+    msg(3, 'lea', 'trop vieux', EDIT_WINDOW + 1000),
+    msg(1, 'lea', 'on jou ?', 60_000),
+    msg(2, 'hugo', 'salut', 50_000),
+    msg(4, 'lea', '', 30_000, { kind: 'media', media: { kind: 'sticker', src: null, w: 0, h: 0 } }),
+    msg(5, 'lea', 'avec une image', 20_000, { kind: 'media', media: { kind: 'sticker', src: null, w: 0, h: 0 } }),
+  ]);
+  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  const bar = container.querySelector('[data-msg="1"] .react-bar')!;
+  expect([...bar.children].slice(-2).map(b => b.getAttribute('aria-label'))).toEqual(['Répondre', 'Modifier']);
+  expect(pencilOf(container, 1)!.getAttribute('title')).toBe('Modifier');
+  expect(pencilOf(container, 2)).toBeNull(); // Hugo's
+  expect(pencilOf(container, 3)).toBeNull(); // 5 min 1 s old
+  expect(pencilOf(container, 4)).toBeNull(); // a sticker without text
+  expect(pencilOf(container, 5)).not.toBeNull(); // a picture's text
+});
+
+test('the pencil goes when the 5 minutes are past, live; a click asks to edit that message', () => {
+  seed([msg(1, 'lea', 'bientôt', EDIT_WINDOW - 2000), msg(2, 'lea', 'plus tard', EDIT_WINDOW - 60_000)]);
+  const onEdit = vi.fn();
+  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={onEdit} />);
+  act(() => pencilOf(container, 1)!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
+  act(() => vi.advanceTimersByTime(1000));
+  expect(pencilOf(container, 1)).not.toBeNull(); // 4 min 59 s
+  act(() => vi.advanceTimersByTime(1000));
+  expect(pencilOf(container, 1)).toBeNull(); // 5 min
+  expect(pencilOf(container, 2)).not.toBeNull();
+  act(() => vi.advanceTimersByTime(60_000));
+  expect(pencilOf(container, 2)).toBeNull();
+});
+
+test('my clock behind the server’s: the skew counts', () => {
+  seed([msg(1, 'lea', 'bientôt', EDIT_WINDOW - 30_000)]);
+  useStore.setState({ clockSkew: 31_000 }); // the server is 31 s ahead: the message is 5 min 1 s old
+  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  expect(pencilOf(container, 1)).toBeNull();
+});
+
+test('an edited message ends with « (modifié à HH:MM) », small and grey, its full date in the tooltip', () => {
+  const at = NOW - 60_000;
+  seed([msg(1, 'hugo', 'on joue ?', 120_000, { editedAt: at }), msg(2, 'hugo', 'jamais modifié', 0)]);
+  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
+  const edited = container.querySelector('[data-msg="1"] .msg-body .msg-edited')!;
+  // the time's full date is in a hidden span after it (read by screen readers)
+  expect(edited.textContent).toBe(`(modifié à ${clockTime(at)}${fullDateTime(at)})`);
+  const time = edited.querySelector('time')!;
+  expect(time.textContent).toBe(clockTime(at));
+  expect(time.getAttribute('datetime')).toBe(new Date(at).toISOString());
+  expect(time.getAttribute('data-tip')).toBe(fullDateTime(at));
+  expect(container.querySelector('[data-msg="1"] .msg-body')!.textContent).toMatch(/on joue \? \(modifié à/);
+  expect(container.querySelector('[data-msg="2"] .msg-edited')).toBeNull();
+});
