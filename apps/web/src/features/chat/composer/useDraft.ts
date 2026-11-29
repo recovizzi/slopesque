@@ -1,11 +1,12 @@
 // The message being written: what is suggested as it is typed — the emoji of a `:co` (lib/emoji.ts suggest), the
-// commands after « / », a command's arguments (lib/commands.ts), the members after « @ » (openspec: add-mentions) —
+// commands after « / », a command's arguments (lib/commands.ts), « @everyone », « @activity » and the members after
+// « @ » (openspec: add-mentions) —
 // and taken with the keyboard (↑ ↓, Entrée or Tab, Échap) or a click; an emoji of the picker written at the caret.
 import type { KeyboardEvent, RefObject } from 'react';
 import { useStore } from '../../../app/store';
 import { argSuggestions, isComplete } from '../../../lib/commands';
 import { COMMANDS, applyEmojiSuggestion, suggest, type CustomEmoji, type Suggestion } from '../../../lib/emoji';
-import { applyMention, mentionQuery, mentionSuggestions } from '../model';
+import { activityHint, applyMention, mentionQuery, mentionSuggestions, specialSuggestions } from '../model';
 import type { Suggestions } from './Suggestions';
 
 interface DraftDeps {
@@ -46,7 +47,10 @@ export function useDraft(d: DraftDeps) {
     const before = v.slice(0, input.selectionStart ?? v.length);
     const q = v.startsWith('/') ? null : mentionQuery(before);
     if (q !== null) {
-      const items = mentionSuggestions(q, st.room?.members ?? [], st.account?.id ?? '');
+      const me = st.account?.id ?? '';
+      const items = st.room
+        ? [...specialSuggestions(q, activityHint(st.room, me)), ...mentionSuggestions(q, st.room.members, me)]
+        : [];
       if (items.length) return sg.show(items, input);
     }
     const m = before.match(/(?:^|\s):([a-z0-9_+-]{2,})$/);
@@ -75,7 +79,10 @@ export function useDraft(d: DraftDeps) {
       return caret();
     }
     if (s.who) d.onMention({ id: s.who.id, name: s.code });
-    const before = s.who ? applyMention(draft.slice(0, at), s.code) : applyEmojiSuggestion(draft.slice(0, at), s);
+    const before =
+      s.who || s.special !== undefined
+        ? applyMention(draft.slice(0, at), s.code)
+        : applyEmojiSuggestion(draft.slice(0, at), s);
     d.setDraft(before + draft.slice(at));
     sg.hide();
     caret(before.length);

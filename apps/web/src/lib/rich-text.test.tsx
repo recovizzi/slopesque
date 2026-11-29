@@ -166,4 +166,21 @@ describe('mentions', () => {
     );
     expect(out).toContain(' &lt;b&gt; <span class="msg-mention is-gone">@Zoé</span>');
   });
+  test('« @everyone » and « @activity »: special, no player colour, mine when they include me, plain in a quote', () => {
+    const marks = [
+      { at: 0, len: 9, name: 'everyone', hue: null, me: true, special: true },
+      { at: 10, len: 9, name: 'activity', hue: null, special: true },
+    ];
+    expect(parseRich('@everyone @activity', { mentions: marks })).toEqual([
+      { kind: 'mention', name: 'everyone', hue: null, me: true, special: true },
+      { kind: 'text', text: ' ' },
+      { kind: 'mention', name: 'activity', hue: null, me: false, special: true },
+    ]);
+    expect(renderToStaticMarkup(<RichText text="@everyone @activity" mentions={marks} />)).toBe(
+      '<span class="msg-mention is-me is-special">@everyone</span> <span class="msg-mention is-special">@activity</span>',
+    );
+    expect(renderToStaticMarkup(<RichText text="@everyone !" mentions={marks.slice(0, 1)} plainMentions />)).toBe(
+      '@everyone !',
+    );
+  });
 });

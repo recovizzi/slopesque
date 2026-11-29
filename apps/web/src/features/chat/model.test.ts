@@ -1,6 +1,7 @@
-import type { MemberView, MessageView } from '@slopesque/shared';
+import type { CardsView, MemberView, MessageView, RoomState } from '@slopesque/shared';
 import { describe, expect, test } from 'vitest';
 import {
+  activityHint,
   applyMention,
   cssUrl,
   fmtSize,
@@ -17,6 +18,7 @@ import {
   quoteParts,
   reactionLabel,
   reactionNames,
+  specialSuggestions,
   unreadCount,
   unreadTitle,
 } from './model';
@@ -168,6 +170,52 @@ describe('mentions', () => {
       code: 'Hugo',
       who: { id: 'hugo', hue: 30, photo: null },
     });
+  });
+  test('« @everyone » and « @activity » as shown: the word written, special, mine when they include me', () => {
+    const byId = new Map(members.map(x => [x.id, x]));
+    const m = msg({
+      from: 'lea',
+      text: '@everyone @activity',
+      data: {
+        mentions: [
+          { special: 'everyone', at: 0, len: 9 },
+          { special: 'activity', at: 10, len: 9 },
+        ],
+        participants: ['hugo'],
+      },
+    });
+    expect(mentionMarks(m, byId, 'hugo')).toEqual([
+      { at: 0, len: 9, name: 'everyone', hue: null, special: true, me: true },
+      { at: 10, len: 9, name: 'activity', hue: null, special: true, me: true },
+    ]);
+    expect(mentionMarks(m, byId, 'leo').map(x => x.me)).toEqual([true, false]);
+    expect(mentionMarks(m, byId, 'lea').map(x => x.me)).toEqual([false, false]); // my own message
+  });
+  test('suggested first: « @everyone », then « @activity » when it has someone, filtered by what is typed', () => {
+    expect(specialSuggestions('', 'les membres présents')).toEqual([
+      { code: 'everyone', special: 'tout le salon' },
+      { code: 'activity', special: 'les membres présents' },
+    ]);
+    expect(specialSuggestions('', null).map(s => s.code)).toEqual(['everyone']);
+    expect(specialSuggestions('Act', 'x').map(s => s.code)).toEqual(['activity']);
+    expect(specialSuggestions('hu', 'x')).toEqual([]);
+  });
+  test('who « @activity » targets: the seated players at a card table, else the members present; not me', () => {
+    const seat = (user: string | null) => ({ id: `s-${user}`, user, credit: null, bot: 'Pixel' });
+    const room = (
+      activity: RoomState['activity'],
+      present: string[],
+      seats: CardsView['seats'] = [],
+    ): Pick<RoomState, 'activity' | 'members' | 'cards'> => ({
+      activity,
+      members: members.map(x => ({ ...x, presence: present.includes(x.id) ? 'here' : 'away' })),
+      cards: { seats } as CardsView,
+    });
+    expect(activityHint(room({ activity: 'disk' }, ['lea', 'hugo']), 'lea')).toBe('les membres présents');
+    expect(activityHint(room({ activity: 'chat' }, ['lea']), 'lea')).toBeNull();
+    const cards = { activity: 'cards' } as const;
+    expect(activityHint(room(cards, ['lea', 'hugo'], [seat('leo'), seat(null)]), 'lea')).toBe('les joueurs à la table');
+    expect(activityHint(room(cards, ['lea', 'hugo'], [seat('lea'), seat(null)]), 'lea')).toBeNull(); // Hugo watches
   });
   test('taken: the « @… » before the caret becomes « @name »', () => {
     expect(applyMention('salut @hu', 'Hugo')).toBe('salut @Hugo ');
