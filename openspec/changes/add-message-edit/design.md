@@ -87,7 +87,10 @@ la disparition d'un crayon. Rejeté : un minuteur par message (autant de minuteu
 serveur à la seconde pour toute la liste (`useServerNow`, un rendu de la liste par seconde).
 
 Accessibilité : la barre s'affiche aussi quand le focus est dans le message (son heure, une réaction, un lien) ou dans
-la barre ; le crayon a son libellé et le focus visible des autres boutons de la barre.
+la barre ; le crayon a son libellé et le focus visible des autres boutons de la barre. La barre peut prendre le focus dès que le focus est n'importe où dans le
+message (`:focus-within`, invisible et sans clic tant qu'elle n'est pas montrée) : montrée seulement par
+`:has(:focus-visible)`, elle était cachée l'instant du passage du focus vers elle, et Chrome lâchait le focus du bouton
+(Maj+Tab depuis l'heure d'un message tombait sur la page ; corrigé le 2026-11-29).
 
 ### 6. Le mode modification du champ
 
