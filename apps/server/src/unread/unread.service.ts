@@ -1,6 +1,6 @@
 // The extension icon's badge (openspec add-unread-badge, « Bulle de l'icône »): how many players' messages a device
 // hasn't seen in its room while its panel is closed, how many of them mention its account, and whether the room is in
-// a game (the « Hors jeux » setting). Asked by the service worker about once a minute, so it stays cheap: limited per IP
+// a game (the « Hors jeux » setting). Asked by the service worker every 30 s, so it stays cheap: limited per IP
 // and per account, the answer cached a few seconds, the room found by its key (unique), then one query on the room's
 // index of at most UNREAD_CAP rows, counted by the shared rule. It never creates an account, never touches « last
 // seen », never returns a message; a room the account isn't a member of counts 0 (nothing told about it).
@@ -15,7 +15,7 @@ import { DB, type Db } from '../db/db.module.js';
 import { accounts, messages, roomMembers, rooms } from '../db/schema.js';
 import { UserError } from '../errors.js';
 
-const CACHE_MS = 20_000; // the same question again within 20 s (two browsers, a retry): the same answer
+const CACHE_MS = 10_000; // the same question again within 10 s (two browsers, a retry): the same answer
 const NOTHING: UnreadAnswer = { count: 0, mentions: 0, inGame: false };
 
 @Injectable()

@@ -202,7 +202,7 @@ panneau a montré de ce salon ; rien n'est compté pour un salon que le panneau 
 
 ### Requirement: Compte de la bulle par le serveur
 Le service worker de l'extension SHALL se réveiller par une alarme (`chrome.alarms`, permission `alarms`, sans
-avertissement à l'installation sous Chrome ni sous Firefox) toutes les minutes, et demander au serveur le compte par
+avertissement à l'installation sous Chrome ni sous Firefox) toutes les 30 s, et demander au serveur le compte par
 `POST /api/unread` (`{ code, room, since }` : le code de l'appareil dans le corps, jamais dans l'adresse ni un
 journal ; réponse `{ ok: true, value: { count, mentions, inGame } }` ou `{ ok: false, error }`). La route ne change
 pas le protocole temps réel. Le serveur MUST compter avec la règle partagée les messages du salon après `since`
@@ -214,7 +214,7 @@ compte (les mentions sont les siennes), salon et dernier message vu ; MUST NOT c
 compte, ni toucher à la présence ou au « vu », ni renvoyer un message ; un salon dont le compte n'est pas membre, ou
 inconnu, MUST compter 0 (rien n'est dit de lui). Un code inconnu MUST être refusé et compté comme un essai de code
 faux de l'adresse (la même limite qu'à la connexion). La route MUST être limitée par adresse (60 par minute) et par
-compte (10 par minute : chaque navigateur demande une fois par minute), et garder la même réponse 20 s (Redis). Sans
+compte (10 par minute : chaque navigateur demande deux fois par minute), et garder la même réponse 10 s (Redis). Sans
 serveur, sans réseau, sur un refus ou une erreur, le service worker MUST NOT montrer de bulle ni journaliser d'erreur ;
 sans Redis, les limites se comptent en mémoire et rien n'est gardé : la bulle marche encore.
 

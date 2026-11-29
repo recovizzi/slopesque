@@ -11,9 +11,9 @@
 
 - [x] 2.1 [extension] La bulle de l'icône, panneau fermé (service worker, `chrome.alarms`, route de comptage du serveur), sur la même règle
   - [x] 2.1.1 [shared] La règle dans `packages/shared/src/unread.ts` (compte, réglage et ton `unreadBadge`, « 9+ »), tests ; `lib/unread.ts` la réexporte
-  - [x] 2.1.2 [server] `POST /api/unread` (code dans le corps, compte sans création, salon dont je suis membre, au plus 10, limites par adresse et par compte, réponse gardée 20 s), tests
+  - [x] 2.1.2 [server] `POST /api/unread` (code dans le corps, compte sans création, salon dont je suis membre, au plus 10, limites par adresse et par compte, réponse gardée 10 s), tests
   - [x] 2.1.3 [web] « Vu » de l'icône : `slp-seen` écrit par le panneau visible et entré dans son salon (`useIconSeen`), test
-  - [x] 2.1.4 [extension] Alarme d'une minute, bulle native rouge, vidée par `slp-seen`, réglage lu aussitôt, permission `alarms`
+  - [x] 2.1.4 [extension] Alarme de 30 s, bulle native rouge, vidée par `slp-seen`, réglage lu aussitôt, permission `alarms`
   - [x] 2.1.5 [e2e] `run/icon-badge.mjs` : panneau fermé, 2 messages de B → « 2 » rouge ; rouvert → vide ; « Désactivées » → rien ; « Complètes » → « 1 »
 - [x] 2.2 [web] Les mentions en bleu (après CHAT-001) aux trois endroits, et le réglage en vrai : « Uniquement les mentions », « Hors jeux »
   - [x] 2.2.1 [spec] La règle par réglage (« Complètes », « Uniquement les mentions » = le nombre de mentions, « Hors jeux » qui remplace la clause de l'activité, « Désactivées »), libellés, réponse de la route
