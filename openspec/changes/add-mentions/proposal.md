@@ -24,8 +24,9 @@ joueurs du salon remplit ce rôle.
 - **Affichage** : la mention montre le pseudo **actuel** du joueur dans sa couleur, sur une teinte de celle-ci ; après
   un renommage, le nouveau pseudo ; un compte supprimé (plus membre) : le pseudo écrit à l'envoi, grisé en italique.
   Un message qui me mentionne est marqué (le bleu des mentions, l'accent, le long de son bord gauche et en fond).
-- **Bulle à venir** : `mentionsMe(message, moi)` (`apps/web/src/lib/mentions.ts`), pure, pour la suite d'EXT-001
-  (les pastilles bleues).
+- **Bulle à venir** : `mentionsMe(message, moi)`, pure, pour la suite d'EXT-001 (les pastilles bleues) ; d'abord dans
+  `apps/web/src/lib/mentions.ts`, passée dans `packages/shared/src/mentions.ts` par EXT-001 2.2 (le serveur la lit
+  aussi pour la bulle de l'icône).
 - **Compatibilité** : aucun changement de `PROTOCOL_VERSION` ; tout est additif. L'extension 0.1.0 ne lit pas les
   événements par zod (des types seulement) : elle ignore `data.mentions` et montre « @Pseudo » tel qu'écrit ; le
   serveur accepte un message sans `mentions` comme avant.
