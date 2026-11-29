@@ -137,3 +137,19 @@ en texte, sans couleur, comme les mentions de membres.
 - **WHEN** Léa, seule présente, tape « @ »
 - **THEN** la liste propose « @everyone » mais pas « @activity » ; si elle envoie « @activity » tapé à la main, le
   message part sans cette mention
+
+### Requirement: Une réponse à mon message me mentionne
+Une réponse d'un autre joueur à l'un de mes messages MUST compter comme une mention de moi (décision de l'utilisateur,
+2026-11-29 : quelqu'un me répond) : la même fonction pure qui dit si un message me mentionne (mentions de membre,
+« @everyone », « @activity ») MUST répondre oui quand le message cité est le mien, et non pour ma propre réponse, une
+réponse à un autre joueur ou à un message effacé. Le chat MUST la marquer comme un message qui me mentionne (le bleu
+des mentions le long de son bord gauche et en fond), et les pastilles MUST la compter comme une mention
+(`add-unread-badge`).
+
+#### Scenario: Léa répond à Hugo
+- **WHEN** Hugo a écrit « qui joue ? » et que Léa y répond « moi ! »
+- **THEN** chez Hugo, la réponse de Léa est marquée comme une mention ; chez Léa, elle ne l'est pas
+
+#### Scenario: Une réponse à un autre
+- **WHEN** Léa répond à un message de Zoé
+- **THEN** chez Hugo, la réponse n'est pas marquée

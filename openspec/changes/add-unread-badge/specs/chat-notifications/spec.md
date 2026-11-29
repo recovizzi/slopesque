@@ -8,8 +8,11 @@ MUST NOT compter. Le compte MUST s'écrire « 9+ » au-delà de 9 et se lire « 
 SHALL être une fonction pure, sans DOM ni réseau ni import, dans `packages/shared` (`@slopesque/shared/unread`),
 partagée par la pastille du tiroir, le compte du serveur pour la bulle de l'icône et le service worker de l'extension :
 une seule règle, trois endroits. Parmi ces messages, la règle MUST compter aussi ceux qui me mentionnent (CHAT-001 :
-`data.mentions` vise mon compte ; savoir si un message me mentionne est la même fonction pure que le marquage du chat,
-`mentionsMe`, dans `packages/shared`). Elle SHALL donner ensuite ce que montre une pastille selon le réglage (« Réglage
+`data.mentions` vise mon compte, ou « @everyone », ou « @activity » dont les participants figés me comptent ; et **une
+réponse à mon message compte comme une mention** : quelqu'un me répond — décision de l'utilisateur, 2026-11-29 ;
+savoir si un message me mentionne est la même fonction pure que le marquage du chat, `mentionsMe`, dans
+`packages/shared`). La bulle de l'icône MUST trouver ces mentions comme les autres : la requête du serveur, limitée à
+10 lignes, range d'abord les messages qui me mentionnent, réponses à mes messages comprises. Elle SHALL donner ensuite ce que montre une pastille selon le réglage (« Réglage
 des notifications ») : son nombre, son ton — rouge (`danger`) pour les messages de joueurs, bleu (`accent`) quand l'un
 d'eux me mentionne — et son libellé, pour les deux pastilles du panneau et la bulle de l'icône.
 
@@ -26,6 +29,14 @@ d'eux me mentionne — et son libellé, pour les deux pastilles du panneau et la
 - **WHEN** après le dernier message vu, Mia écrit deux messages, puis un troisième « @Léa tu viens ? » qui me mentionne
 - **THEN** trois messages sont non lus, dont un qui me mentionne ; un message qui mentionne Tom ne compte pas comme une
   mention de moi
+
+#### Scenario: Une réponse à mon message
+- **WHEN** après le dernier message vu, Mia répond à un de mes messages, et Tom répond à un message de Mia
+- **THEN** deux messages sont non lus, dont un qui me mentionne (la réponse de Mia) ; la pastille est bleue
+
+#### Scenario: Une réponse après dix messages, panneau fermé
+- **WHEN** le panneau fermé, Mia et Tom écrivent dix messages, puis Mia répond à un de mes messages
+- **THEN** la bulle de l'icône montre « 9+ » en bleu : la réponse est trouvée malgré la limite de 10 lignes
 
 ### Requirement: Chat vu
 Les messages du chat MUST valoir « vus » quand l'activité du salon est le Chat (le chat est alors la scène : il ne

@@ -56,3 +56,9 @@
       figé, rangés d'abord comme une mention de moi (avant la limite de 10 lignes) ; `test/unread.test.ts`
 - [x] 6.5 [e2e] `run/special-mentions.mjs` (à la suite de `run/mentions.mjs`) : « @everyone » marqué chez B ; « @activity » pendant une partie de cartes, B assis
       marqué ; captures (clair et sombre, 360 px et largeur habituelle)
+
+## 7. Une réponse à mon message me mentionne (décision de l'utilisateur, 2026-11-29)
+
+- [x] 7.1 [spec] Exigence « Une réponse à mon message me mentionne » (`design.md`, décision 8) ; `add-unread-badge`
+- [x] 7.2 [shared] `mentionsMe` : `reply.from === moi` (tests) ; [server] `POST /api/unread` joint l'auteur cité, rangé
+      d'abord (test) ; [web] le marquage `is-mention` (test de composant) ; [e2e] `run/unread.mjs`

@@ -171,6 +171,15 @@ l'extension ouverte pour les activités communautaires comme le Demi-disque. »
 - **L'affichage** : surligné comme une mention, dans l'accent (le bleu des mentions) plutôt qu'une couleur de joueur,
   plus appuyé quand il me vise ; en texte dans une citation.
 
+### 8. Une réponse à mon message me mentionne (décision de l'utilisateur, 2026-11-29)
+
+Quelqu'un me répond : les pastilles passent au bleu, et le message est marqué comme une mention. `mentionsMe` lit
+l'auteur du message cité (`MessageView.reply.from`, la citation que le serveur joint déjà ; `null` quand il est
+effacé) : vrai quand c'est moi, jamais pour mon propre message. Aucune donnée de plus dans le message. `POST
+/api/unread` joint le message cité par `reply_to` (dans le même salon) pour lire son auteur, et range ces réponses
+d'abord avec les mentions, avant la limite de 10 lignes. Rejeté : recopier l'auteur cité dans `data` à l'envoi (une
+donnée en double, et rien pour les réponses déjà envoyées).
+
 ## Risks / Trade-offs
 
 - **Liaison d'un salon à l'autre** : inchangée (déjà vraie aujourd'hui). Si l'utilisateur veut l'empêcher, il faut un
