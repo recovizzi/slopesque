@@ -4,12 +4,12 @@
 export const VOTE_MS = 2 * 60_000;
 export const KICK_AFTER_MS = 30_000;
 
-export type VoteKind = 'activity' | 'host' | 'kick';
+export type VoteKind = 'activity' | 'kick';
 export type VoteResult = 'yes' | 'no' | 'quorum' | 'cancelled';
 export interface Vote {
   kind: VoteKind;
   by: string;
-  target?: string; // host: who asks for the role; kick: the player to make leave the table
+  target?: string; // kick: the player to make leave the table
   choice?: Record<string, unknown>; // activity: what is proposed
   label: string; // after the name of who launched it: « propose de passer au Tarot à 5 »
   yes: string[];

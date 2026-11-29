@@ -167,7 +167,7 @@ describe('a vote’s time', () => {
     }).compile();
     await module
       .get(Votes)
-      .launch(rt, { kind: 'host', by: 'a', target: 'a', label: 'demande' } satisfies Omit<
+      .launch(rt, { kind: 'activity', by: 'a', label: 'propose' } satisfies Omit<
         Vote,
         'yes' | 'no' | 'voters' | 'ends'
       >);

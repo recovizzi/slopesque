@@ -3,7 +3,7 @@ import { castVote, closeVote, needed, startVote } from './votes.js';
 import { amountOf, tierOf } from './credit.js';
 
 describe('votes', () => {
-  const base = { kind: 'host' as const, by: 'a', target: 'a', label: "demande à devenir l'hôte" };
+  const base = { kind: 'activity' as const, by: 'a', label: 'propose de passer au Tarot à 5' };
   it('the launcher votes yes; the target of a kick does not vote', () => {
     expect(startVote(base, ['a', 'b', 'c']).yes).toEqual(['a']);
     expect(startVote({ ...base, kind: 'kick', target: 'c' }, ['a', 'b', 'c']).voters).toEqual(['a', 'b']);
