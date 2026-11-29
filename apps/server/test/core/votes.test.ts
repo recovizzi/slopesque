@@ -38,11 +38,11 @@ async function setup(connected: string[]) {
     outcome = vi.fn(async (_rt: RoomRt, _v: Vote) => {
       order.push('outcome');
     });
-  votes.on('host', outcome);
+  votes.on('activity', outcome);
   return { votes, chat, rooms, emitted, order, outcome };
 }
 
-const ask = { kind: 'host', by: 'a', target: 'a', label: 'demande' } as const;
+const ask = { kind: 'activity', by: 'a', label: 'propose' } as const;
 
 describe('Votes', () => {
   beforeEach(() => vi.useFakeTimers());

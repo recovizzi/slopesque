@@ -28,6 +28,11 @@ const msg = (id: number, from: string): MessageView => ({
   at: id,
   reply: null,
   reactions: {},
+  media: null,
+  preview: null,
+  data: null,
+  scope: null,
+  editedAt: null,
 });
 /** A message of `from` that mentions me (« @Léa … »). */
 const mention = (id: number, from: string): MessageView => ({

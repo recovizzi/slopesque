@@ -61,11 +61,11 @@ type Player = Awaited<ReturnType<typeof player>>;
 /** `from` sends `text`: the message as the other player got it. */
 async function send(from: Player, to: Player, text: string, extra: object = {}) {
   const got = nextEvent(to.s, 'message', e => e.message.text === text);
-  expect((await ask(from.s, 'chat:send', { text, ...extra })).ok).toBe(true);
+  expect((await ask(from.s, 'chat:send', { text, mentions: [], ...extra })).ok).toBe(true);
   return (await got).message;
 }
-const edit = (p: Player, id: number, text: string, mentions?: unknown) =>
-  ask(p.s, 'chat:edit', { id, text, ...(mentions ? { mentions } : {}) });
+const edit = (p: Player, id: number, text: string, mentions: unknown = []) =>
+  ask(p.s, 'chat:edit', { id, text, mentions });
 /** The room as `p` gets it when joining again (the history), `after`: with the device's last message. */
 const join = async (p: Player, key: string, after?: number) =>
   ((await ask<RoomState>(p.s, 'room:join', { key, ...(after ? { after } : {}) })) as { value: RoomState }).value;
@@ -104,7 +104,7 @@ describe.skipIf(!up)('message edit', () => {
 
   it('the author edits her message, as many times as she wants: everyone gets it in its place', async () => {
     const m = await send(a, b, 'on jou ?');
-    expect(m.editedAt ?? null).toBeNull();
+    expect(m.editedAt).toBeNull();
     let got = nextEvent(b.s, 'message-edited', e => e.message.id === m.id);
     expect(await edit(a, m.id, 'on joue ?')).toEqual({ ok: true, value: null });
     const first = (await got).message;
@@ -131,7 +131,7 @@ describe.skipIf(!up)('message edit', () => {
     const m = await send(a, b, 'un');
     for (let i = 0; i < 9; i++) expect((await edit(a, m.id, `un ${i}`)).ok).toBe(true);
     expect(await edit(a, m.id, 'de trop')).toEqual({ ok: false, error: 'Doucement : trop de messages.' });
-    expect(await ask(a.s, 'chat:send', { text: 'de trop' })).toEqual({
+    expect(await ask(a.s, 'chat:send', { text: 'de trop', mentions: [] })).toEqual({
       ok: false,
       error: 'Doucement : trop de messages.',
     });
@@ -140,7 +140,7 @@ describe.skipIf(!up)('message edit', () => {
   it('the same text and mentions change nothing: no edit time', async () => {
     const m = await send(a, b, 'pareil');
     expect((await edit(a, m.id, '  pareil  ')).ok).toBe(true); // trimmed: the same text
-    expect((await join(a, key)).chat.messages.find(x => x.id === m.id)!.editedAt ?? null).toBeNull();
+    expect((await join(a, key)).chat.messages.find(x => x.id === m.id)!.editedAt).toBeNull();
   });
 
   it('within 5 minutes of sending by the server’s clock, never after', async () => {
@@ -177,6 +177,8 @@ describe.skipIf(!up)('message edit', () => {
       text: 'qui vient, @Hugo ?',
       kind: 'text',
       gone: false,
+      expired: false,
+      removed: false,
       mentions: [{ id: b.id, at: 11, len: 5 }],
     });
     const again = (await join(b, key)).chat.messages.find((x: MessageView) => x.id === reply.id)!;

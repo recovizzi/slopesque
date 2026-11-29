@@ -21,6 +21,11 @@ const msg = (from: string | null, when: number, text: string): MessageView => ({
   at: when,
   reply: null,
   reactions: {},
+  media: null,
+  preview: null,
+  data: null,
+  scope: null,
+  editedAt: null,
 });
 const member = (mid: string, name: string) => ({ id: mid, name, hue: 30 }) as MemberView;
 

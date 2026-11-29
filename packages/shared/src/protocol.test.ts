@@ -4,7 +4,8 @@ import * as shared from './index.js';
 import { intents } from './protocol.js';
 
 // Pins the wire protocol: the intents' names and schemas, and the package's runtime exports. A change here is
-// a protocol change (the published extension depends on it), never a side effect of a refactor.
+// a protocol change, never a side effect of a refactor: one an installed extension can't follow raises
+// PROTOCOL_VERSION (openspec: update-protocol-v2).
 // Snapshots live in __snapshots__/protocol.test.ts.snap.
 const fingerprint = (schema: z.ZodType) =>
   JSON.stringify(z.toJSONSchema(schema, { unrepresentable: 'any', io: 'input' }));
@@ -20,8 +21,8 @@ describe('protocol registry', () => {
   it('exports the pinned runtime names', () => {
     expect(Object.keys(shared).sort()).toMatchSnapshot();
   });
-  // PROTOCOL_VERSION and every exported constant (limits, durations, catalogues, names…): the server and the published
-  // extension read the same values; a change is deliberate. Functions and schemas are pinned above.
+  // PROTOCOL_VERSION and every exported constant (limits, durations, catalogues, names…): the server and the extension
+  // read the same values; a change is deliberate. Functions and schemas are pinned above.
   it('has the pinned protocol version and constants', () => {
     const values = Object.entries(shared)
       .filter(([k, v]) => typeof v !== 'function' && !(v instanceof z.ZodType) && k !== 'intents')

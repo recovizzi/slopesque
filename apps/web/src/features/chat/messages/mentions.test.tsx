@@ -19,6 +19,10 @@ const msg = (id: number, from: string, text: string, mentions: Mention[], partic
     at: Date.now(),
     reply: null,
     reactions: {},
+    media: null,
+    preview: null,
+    scope: null,
+    editedAt: null,
     data: { mentions, ...(participants ? { participants } : {}) },
   }) as MessageView;
 const member = (id: string, name: string, hue: number) => ({ id, name, hue }) as MemberView;
@@ -145,7 +149,16 @@ test('a reply to my message is marked like a mention of me; a reply to someone e
   const answer = (id: number, from: string, quotedFrom: string) =>
     ({
       ...msg(id, from, `réponse ${id}`, []),
-      reply: { id: 1, from: quotedFrom, text: 'qui joue ?', kind: 'text', gone: false, mentions: [] },
+      reply: {
+        id: 1,
+        from: quotedFrom,
+        text: 'qui joue ?',
+        kind: 'text',
+        gone: false,
+        expired: false,
+        removed: false,
+        mentions: [],
+      },
     }) as MessageView;
   seed(
     [member('lea', 'Léa', 200), member('hugo', 'Hugo', 30)],

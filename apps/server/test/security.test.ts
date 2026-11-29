@@ -90,11 +90,11 @@ describe.skipIf(!up)('closed holes', () => {
   });
 
   it('a reply never shows a message of another room', async () => {
-    await ask(a, 'chat:send', { text: 'secret de la salle A' });
+    await ask(a, 'chat:send', { text: 'secret de la salle A', mentions: [] });
     const idA = (
       (await ask<RoomState>(a, 'room:join', { key: keyA })) as { value: RoomState }
     ).value.chat.messages.find(m => m.text === 'secret de la salle A')!.id;
-    expect((await ask(b, 'chat:send', { text: 'curieux', replyTo: idA })).ok).toBe(true);
+    expect((await ask(b, 'chat:send', { text: 'curieux', replyTo: idA, mentions: [] })).ok).toBe(true);
     const seen = (
       (await ask<RoomState>(b, 'room:join', { key: keyB })) as { value: RoomState }
     ).value.chat.messages.find(m => m.text === 'curieux')!;
@@ -112,9 +112,10 @@ describe.skipIf(!up)('closed holes', () => {
 
   it('a GIF is a https link to KLIPY or GIPHY only', async () => {
     for (const url of ['javascript:alert(1)', 'data:image/svg+xml,<svg/>', 'https://tracker.example/x.gif'])
-      expect((await ask(b, 'chat:gif', { gif: { id: '1', provider: 'X', url, w: 1, h: 1, title: 'x' } })).ok, url).toBe(
-        false,
-      );
+      expect(
+        (await ask(b, 'chat:gif', { gif: { id: '1', provider: 'X', url, w: 1, h: 1, title: 'x' }, mentions: [] })).ok,
+        url,
+      ).toBe(false);
   });
 
   it('a new account is never made under a weak code', async () => {

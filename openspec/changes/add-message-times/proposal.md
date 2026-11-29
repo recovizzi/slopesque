@@ -2,7 +2,8 @@
 
 Le chat n'affiche aucune heure : impossible de savoir quand un message a été écrit, ni de suivre une conversation
 reprise le lendemain. La donnée existe déjà : chaque message arrive avec son heure d'envoi (`MessageView.at`, en
-millisecondes, posée par le serveur), sans changement du protocole (l'extension 0.1.0 est publiée). Demande de
+millisecondes, posée par le serveur) : rien à ajouter au protocole. (La raison donnée d'abord, « l'extension 0.1.0 est
+publiée », ne tient plus : la compatibilité avec elle est levée depuis le 2026-11-29, `update-protocol-v2`.) Demande de
 l'utilisateur (2026-11-24, tâche CHAT-002), décisions du 2026-11-28.
 
 ## What Changes

@@ -129,10 +129,10 @@ function marks(
 /** A message's mentions as shown (its list, the reply bar, the bubble over a quote when it is loaded). */
 export const mentionMarks = (m: MessageView, members: ReadonlyMap<string, MemberView>, me: string) =>
   marks(m.text, mentionsOf(m.data), members, me, m.from === me, participantsOf(m.data));
-/** A quote's mentions as shown, the same way: those the server kept within its text (Quote.mentions), read as
- *  warily as a message's (a quote may come from the device's cache); a mention past the text stays text (parseRich). */
+/** A quote's mentions as shown, the same way: those the server kept within its text (Quote.mentions; the device's
+ *  cache holds this protocol's quotes only: lib/chat-cache.ts); a mention past the text stays text (parseRich). */
 export const quoteMarks = (q: Quote, members: ReadonlyMap<string, MemberView>, me: string) =>
-  marks(q.text, mentionsOf(q), members, me, q.from === me, []);
+  marks(q.text, q.mentions, members, me, q.from === me, []);
 
 /** What is typed after an « @ » right before the caret (at the start, or after a space or a sign), or null. */
 export function mentionQuery(before: string) {

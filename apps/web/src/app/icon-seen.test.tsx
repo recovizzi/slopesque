@@ -30,6 +30,11 @@ const msg = (id: number): MessageView => ({
   at: id,
   reply: null,
   reactions: {},
+  media: null,
+  preview: null,
+  data: null,
+  scope: null,
+  editedAt: null,
 });
 const room = (key: string, messages: MessageView[]) =>
   ({ room: { key, name: key, createdAt: 0 }, me: 'me', chat: { messages, hasMore: false, start: null } }) as RoomState;

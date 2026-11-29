@@ -23,7 +23,7 @@ const QUOTE_LENGTH = 200;
  *  come along, so the quote shows each player's current name even when the quoted message is not loaded: those that
  *  end within the text kept, a mention cut by it dropped (its « @… » then stays text). */
 export function quote(id: number, m: Row | undefined): Quote {
-  if (!m) return { id, from: null, text: '', kind: 'text', gone: true, mentions: [] };
+  if (!m) return { id, from: null, text: '', kind: 'text', gone: true, expired: false, removed: false, mentions: [] };
   const removed = m.kind === 'removed';
   // a chat image older than a week is gone: the quote says it (« Image expirée »)
   const expired = !removed && m.mediaKind === 'image' && Date.now() - m.createdAt.getTime() > RETENTION.chatImages;
@@ -35,9 +35,9 @@ export function quote(id: number, m: Row | undefined): Quote {
     text,
     kind: m.mediaKind ?? m.kind,
     gone: false,
+    expired,
+    removed,
     mentions,
-    ...(expired ? { expired: true } : {}),
-    ...(removed ? { removed: true } : {}),
   };
 }
 
@@ -67,7 +67,7 @@ export function messageView(
     preview: preview ? (old ? { ...preview, image: null } : preview) : null,
     media: mediaView(m, pic),
     scope: m.scope,
-    ...(m.editedAt ? { editedAt: m.editedAt.getTime() } : {}),
+    editedAt: m.editedAt?.getTime() ?? null,
   };
 }
 
@@ -76,15 +76,16 @@ export function messageView(
  *  it off (a message of kind `removed`). */
 function mediaView(m: Row, pic?: StoredPic): MediaView | null {
   if (!m.mediaKind) return null;
-  if (m.kind === 'removed') return { kind: m.mediaKind as 'image', src: null, w: 0, h: 0, removed: true };
+  const kind = m.mediaKind as MediaView['kind'];
+  if (m.kind === 'removed') return { kind, src: null, w: 0, h: 0, gif: null, removed: true };
   if (m.mediaKind === 'gif' && m.gif) {
     const g = m.gif;
-    return { kind: 'gif', src: g.url, w: g.w, h: g.h, gif: g };
+    return { kind: 'gif', src: g.url, w: g.w, h: g.h, gif: g, removed: false };
   }
   const expired = m.mediaKind === 'image' && Date.now() - m.createdAt.getTime() > RETENTION.chatImages;
   return pic && !expired
-    ? { kind: m.mediaKind as 'image', ...pic }
-    : { kind: m.mediaKind as 'image', src: null, w: 0, h: 0 };
+    ? { kind, ...pic, gif: null, removed: false }
+    : { kind, src: null, w: 0, h: 0, gif: null, removed: false };
 }
 
 /** A poll continued in the chat, as kept in its message (all the answers). */

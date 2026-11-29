@@ -69,7 +69,15 @@ describe('LinkPreview', () => {
 
 describe('MediaBox', () => {
   test('gone: what it was and why', () => {
-    expect(html(<MediaBox m={{ kind: 'sticker', src: null, w: 0, h: 0 }} favorite={false} onStar={none} />)).toBe(
+    expect(
+      html(
+        <MediaBox
+          m={{ kind: 'sticker', src: null, w: 0, h: 0, gif: null, removed: false }}
+          favorite={false}
+          onStar={none}
+        />,
+      ),
+    ).toBe(
       `<span class="msg-expired">${icon('imageOff')}<span>Sticker plus disponible` +
         '<small>Il a été retiré de la bibliothèque du salon.</small></span></span>',
     );
@@ -77,7 +85,9 @@ describe('MediaBox', () => {
 
   test('a GIF: its size known before it loads, its badge, the star of my favourites', () => {
     const gif = { id: 'g', provider: 'KLIPY', url: 'https://g.test/g.gif', w: 160, h: 120, title: 'lapin' };
-    expect(html(<MediaBox m={{ kind: 'gif', src: gif.url, w: 160, h: 120, gif }} favorite onStar={none} />)).toBe(
+    expect(
+      html(<MediaBox m={{ kind: 'gif', src: gif.url, w: 160, h: 120, gif, removed: false }} favorite onStar={none} />),
+    ).toBe(
       '<span class="msg-gif-box" style="--w:160;--h:120"><img class="msg-gif" src="https://g.test/g.gif" width="160" ' +
         'height="120" style="--w:160;--h:120" alt="GIF" loading="lazy" draggable="false"/><span class="gif-badge" ' +
         'aria-hidden="true">GIF</span><button type="button" class="gif-fav msg-gif-fav on" ' +
@@ -97,7 +107,7 @@ describe('replies and reactions', () => {
   });
 
   test('a quote past 30 days: « supprimé », not a button', () => {
-    const q = { id: 3, from: null, text: '', kind: 'text', gone: true, mentions: [] };
+    const q = { id: 3, from: null, text: '', kind: 'text', gone: true, expired: false, removed: false, mentions: [] };
     expect(html(<ReplyRef q={q} members={new Map()} me="" custom={[]} onJump={none} onHover={none} />)).toBe(
       `<span class="reply-ref is-gone">${icon('replied')}<span class="reply-quote">` +
         '<i>Message de plus de 30 jours, supprimé</i></span></span>',

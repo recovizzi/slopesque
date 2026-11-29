@@ -83,5 +83,6 @@ l'utilisateur demande (2026-11-26) de refondre maintenant l'architecture, en lar
   captures comparées avant / après ; `run.mjs` découpé par jalon (`run/`). Tests du serveur : ports décalés par
   `TEST_PORT_OFFSET`, tests du noyau avec `@nestjs/testing` (`test/core/`).
 - `packages/shared` réorganisé (même protocole sur le fil, mêmes exports) ; `packages/engines` découpé sans
-  changement de règle ; aucun changement de base de données. L'extension 0.1.0 publiée reste compatible.
+  changement de règle ; aucun changement de base de données. L'extension 0.1.0 publiée reste compatible (exigence
+  levée par l'utilisateur le 2026-11-29 : `update-protocol-v2`, protocole 2).
 - Pas de release pendant la refonte (décision de l'utilisateur du 2026-11-26).

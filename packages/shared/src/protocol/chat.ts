@@ -12,8 +12,8 @@ export interface Quote {
   text: string;
   kind: string;
   gone: boolean;
-  expired?: boolean; // a chat image past its week
-  removed?: boolean;
+  expired: boolean; // a chat image past its week
+  removed: boolean;
   /** The quoted message's mentions that fit whole in `text` (add-mentions), as in a message's `data.mentions` (its
    *  frozen participants left out: a quote shows its mentions as text). */
   mentions: Mention[];
@@ -28,12 +28,12 @@ export interface MessageView {
   at: number;
   reply: Quote | null;
   reactions: Record<string, string[]>;
-  media?: MediaView | null;
-  preview?: LinkPreview | null; // the first link's preview, read by the server (arrives after the message)
-  data?: Record<string, unknown> | null; // a player's message: `mentions`, `participants` (mentions.ts, mentionsOf)
-  scope?: string | null; // a game's system line: shown only during that activity's session (RoomState.scope)
-  /** When its author last edited its text (ms, the server's clock; openspec: add-message-edit); never edited: absent. */
-  editedAt?: number | null;
+  media: MediaView | null;
+  preview: LinkPreview | null; // the first link's preview, read by the server (arrives after the message)
+  data: Record<string, unknown> | null; // a player's message: `mentions`, `participants` (mentions.ts, mentionsOf)
+  scope: string | null; // a game's system line: shown only during that activity's session (RoomState.scope)
+  /** When its author last edited its text (ms, the server's clock; openspec: add-message-edit); never edited: null. */
+  editedAt: number | null;
 }
 /** A picture in a message: src null once it is gone (a chat image after 7 days, a sticker removed), or `removed` by
  *  its author (a message of kind `removed`). A GIF is a link to its provider (not stored): `gif` says which. */
@@ -42,8 +42,8 @@ export interface MediaView {
   src: string | null;
   w: number;
   h: number;
-  gif?: GifRef | null;
-  removed?: boolean;
+  gif: GifRef | null;
+  removed: boolean;
 }
 export interface GifRef {
   id: string;
@@ -94,12 +94,12 @@ export interface GifPage {
 const MAX_TEXT = 500;
 /** Who a message mentions (openspec: add-mentions): each member's id, or a special word (« @everyone »,
  *  « @activity »), and where its « @ » is in the text sent; the server checks each one (mentions.ts checkMentions)
- *  and keeps them in the message's `data.mentions` (with `data.participants`, frozen, for « @activity »). */
+ *  and keeps them in the message's `data.mentions` (with `data.participants`, frozen, for « @activity »). Always
+ *  sent with a text, empty when it mentions nobody. */
 const at = z.number().int().min(0).max(MAX_TEXT);
 const mentions = z
   .array(z.union([z.object({ id: z.string().uuid(), at }), z.object({ special: z.enum(SPECIAL_MENTIONS), at })]))
-  .max(MAX_MENTIONS)
-  .optional();
+  .max(MAX_MENTIONS);
 export const chatIntents = {
   'chat:history': z.object({ before: z.number().int().positive() }),
   'chat:send': z.object({

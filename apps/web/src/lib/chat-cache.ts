@@ -1,10 +1,24 @@
 // The chat kept on this device (openspec: chat-activity, Chargement du chat): the panel is created again on every page
 // and every opening, so the room's last messages are kept here and a join only asks for what came after them (with a
 // refresh of the last ones). What was loaded is never dropped while the panel lives; the device keeps the 300 last.
-import { RETENTION, type ChatPage, type MessageView } from '@slopesque/shared';
+// Kept under the protocol's version (openspec: update-protocol-v2): a chat another version wrote may have another shape,
+// so it is never read, and dropped from the device.
+import { PROTOCOL_VERSION, RETENTION, type ChatPage, type MessageView } from '@slopesque/shared';
 
 const KEEP = 300;
-const keyOf = (server: string, room: string, me: string) => `slp-chat:${server}|${room}|${me}`;
+const ANY = 'slp-chat:',
+  PREFIX = `${ANY}v${PROTOCOL_VERSION}:`;
+const keyOf = (server: string, room: string, me: string) => `${PREFIX}${server}|${room}|${me}`;
+
+/** The chats another protocol's version kept on this device, dropped. */
+function dropOthers() {
+  const others: string[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k?.startsWith(ANY) && !k.startsWith(PREFIX)) others.push(k);
+  }
+  for (const k of others) localStorage.removeItem(k);
+}
 
 /** A page from the server merged into what the device has: `since` (only what follows it is new), a page that overlaps
  *  what we have (the older ones kept), or a page after a gap (it replaces everything). */
@@ -29,6 +43,7 @@ export function mergeChat(had: ChatPage | null, page: ChatPage): ChatPage {
 
 export function loadChat(server: string, room: string, me: string): ChatPage | null {
   try {
+    dropOthers();
     const raw = localStorage.getItem(keyOf(server, room, me));
     if (!raw) return null;
     const c = JSON.parse(raw) as ChatPage,

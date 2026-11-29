@@ -79,7 +79,7 @@ const counted = (count: number, more: Partial<UnreadAnswer> = {}) => ({
   value: { count, mentions: 0, inGame: true, ...more },
 });
 const NOTHING = counted(0, { inGame: false });
-const say = async (p: Player, text: string, mentions?: unknown[]) => {
+const say = async (p: Player, text: string, mentions: unknown[] = []) => {
   const r = await ask<null>(p.s, 'chat:send', { text, mentions });
   if (!r.ok) throw new Error(r.error);
 };
@@ -200,7 +200,7 @@ describe.skipIf(!up)('the icon badge’s count', () => {
     const mine = await lastId(j, key);
     for (let n = 0; n < 6; n++) await say(k, `k${n}`);
     for (let n = 0; n < 4; n++) await say(l, `l${n}`);
-    const r = await ask<null>(k.s, 'chat:send', { text: 'moi !', replyTo: mine });
+    const r = await ask<null>(k.s, 'chat:send', { text: 'moi !', replyTo: mine, mentions: [] });
     expect(r.ok).toBe(true);
     expect(await unread({ code: j.code, room: key, since: mine })).toEqual(counted(UNREAD_CAP, { mentions: 1 }));
     // K's reply mentions J only: L, who wrote nothing quoted, is not mentioned

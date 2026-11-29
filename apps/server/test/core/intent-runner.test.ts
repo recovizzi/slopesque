@@ -65,7 +65,7 @@ describe('IntentRunner', () => {
     const intents = await runner({ roomOf: () => rt });
     const s = socket(ana);
     expect(
-      await intents.inRoom(s, 'host:ask', {}, async (_v, r, me) => (r === rt && me === ana ? 'already' : 'vote')),
+      await intents.inRoom(s, 'host:ask', {}, async (_v, r, me) => (r === rt && me === ana ? 'already' : 'taken')),
     ).toEqual({ ok: true, value: 'already' });
     const none = await runner({
       roomOf: () => {

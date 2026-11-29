@@ -124,14 +124,14 @@ export function useSend(d: SendDeps) {
     d.files.dropAttach();
   }
 
-  /** The field's text and its mentions as they leave: `:codes:` as emoji, each « @name » of a member (the one taken
-   *  from the suggestions first; the server checks each one). */
+  /** The field's text and its mentions as they leave (always a list, empty when none): `:codes:` as emoji, each
+   *  « @name » of a member (the one taken from the suggestions first; the server checks each one). */
   function written(text: string) {
     const sent = expandCodes(text, d.custom),
       st = useStore.getState(),
       me = st.account?.id ?? '';
     const mentions = findMentions(sent, [...d.picked, ...(st.room?.members ?? []).filter(m => m.id !== me)]);
-    return { text: sent, ...(mentions.length ? { mentions } : {}) };
+    return { text: sent, mentions };
   }
 
   /** My message's new text (and its picture taken off): it replaces the message (never a new one); refused, the edit

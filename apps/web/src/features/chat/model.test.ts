@@ -34,6 +34,11 @@ const msg = (p: Partial<MessageView>): MessageView => ({
   at: 0,
   reply: null,
   reactions: {},
+  media: null,
+  preview: null,
+  data: null,
+  scope: null,
+  editedAt: null,
   ...p,
 });
 
@@ -110,14 +115,20 @@ describe('quotes', () => {
 
   test('a message of the list as a quote reads it: its picture’s kind, taken off or not', () => {
     const base = { id: 1, from: 'lea', at: 0, reply: null, reactions: {} };
-    const sticker = { kind: 'sticker', src: 's', w: 1, h: 1 } as const;
-    expect(quoted({ ...base, kind: 'media', text: 'yo', media: sticker })).toEqual({ kind: 'sticker', text: 'yo' });
-    expect(quoted({ ...base, kind: 'removed', text: '', media: { ...sticker, src: null, removed: true } })).toEqual({
+    const none = { media: null, preview: null, data: null, scope: null, editedAt: null };
+    const sticker = { kind: 'sticker', src: 's', w: 1, h: 1, gif: null, removed: false } as const;
+    expect(quoted({ ...base, ...none, kind: 'media', text: 'yo', media: sticker })).toEqual({
+      kind: 'sticker',
+      text: 'yo',
+    });
+    expect(
+      quoted({ ...base, ...none, kind: 'removed', text: '', media: { ...sticker, src: null, removed: true } }),
+    ).toEqual({
       kind: 'sticker',
       text: '',
       removed: true,
     });
-    expect(quoted({ ...base, kind: 'text', text: 'a' })).toEqual({ kind: 'text', text: 'a' });
+    expect(quoted({ ...base, ...none, kind: 'text', text: 'a' })).toEqual({ kind: 'text', text: 'a' });
   });
 
   test('the bubble: a text whole, even marked expired; a picture as in a quote', () => {
@@ -165,12 +176,20 @@ describe('mentions', () => {
     byId.set('hugo', { ...byId.get('hugo')!, name: 'Hugues' });
     expect(mentionMarks(m, byId, 'lea')[0]).toEqual({ at: 0, len: 5, name: 'Hugues', hue: 30, me: false });
     expect(mentionMarks(msg({ text: 'rien' }), byId, 'lea')).toEqual([]);
-    // a quote, the same way: from the mentions it kept, anything malformed ignored
-    const q = { id: 1, from: 'lea', text: '@Hugo et @Zoé', kind: 'text', gone: false, mentions: [] };
+    // a quote, the same way: from the mentions it kept
+    const q = {
+      id: 1,
+      from: 'lea',
+      text: '@Hugo et @Zoé',
+      kind: 'text',
+      gone: false,
+      expired: false,
+      removed: false,
+      mentions: [],
+    };
     const kept = [
       { id: 'hugo', at: 0, len: 5 },
       { id: 'zoe', at: 9, len: 4 },
-      { id: 'x', at: -1, len: 2 },
     ];
     expect(quoteMarks({ ...q, mentions: kept }, byId, 'lea')).toEqual([
       { at: 0, len: 5, name: 'Hugues', hue: 30, me: false },

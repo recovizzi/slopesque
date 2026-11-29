@@ -138,7 +138,7 @@ test('an empty text is not sent; « / » is text while editing', async () => {
   expect(useStore.getState().note).toBe('Le message ne peut pas être vide.');
   await user.type(field(), '/hote{Enter}');
   await vi.waitFor(() => expect(sent).toHaveLength(1));
-  expect(sent[0]).toEqual({ ev: 'chat:edit', body: { id: 1, text: '/hote' } });
+  expect(sent[0]).toEqual({ ev: 'chat:edit', body: { id: 1, text: '/hote', mentions: [] } });
 });
 
 /** Léa's picture without text (`kind`), added to the chat: its id. */
@@ -188,7 +188,7 @@ test('a picture alone: editable, taken off (put back by the arrow in the same co
   click(screen.getByRole('button', { name: "Retirer l'image" }));
   await user.keyboard('{Enter}'); // the field focused: an empty text, the picture taken off
   await vi.waitFor(() => expect(sent).toHaveLength(1));
-  expect(sent[0]).toEqual({ ev: 'chat:edit', body: { id, text: '', removeMedia: true } });
+  expect(sent[0]).toEqual({ ev: 'chat:edit', body: { id, text: '', mentions: [], removeMedia: true } });
   await vi.waitFor(() => expect(editBar()).toBeNull());
 });
 
@@ -200,7 +200,7 @@ test('a picture’s text added, the picture kept: no removal sent; a sticker and
   expect(screen.getByRole('button', { name: 'Retirer le sticker' })).not.toBeNull();
   await user.type(field(), 'bravo{Enter}');
   await vi.waitFor(() => expect(sent).toHaveLength(1));
-  expect(sent[0]).toEqual({ ev: 'chat:edit', body: { id, text: 'bravo' } });
+  expect(sent[0]).toEqual({ ev: 'chat:edit', body: { id, text: 'bravo', mentions: [] } });
   cleanup();
   render(<Chat />);
   const room = useStore.getState().room!;

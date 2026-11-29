@@ -343,7 +343,7 @@ après mesure.
 ## Migration Plan
 
 Pas de migration de données ni de protocole : un client et un serveur refondus parlent au même protocole que
-v0.1.0. Retour arrière : `git revert` du commit fautif (chaque étape est un commit vert).
+v0.1.0 (la compatibilité avec v0.1.0 est levée depuis, le 2026-11-29 : `update-protocol-v2`). Retour arrière : `git revert` du commit fautif (chaque étape est un commit vert).
 
 ## Open Questions
 

@@ -19,12 +19,14 @@ qui reste, et rien n'est écrit dans le chat ; réussie, elle laisse une seule l
   déjà) ; la durée d'absence s'y écrit avec la règle arrondie de l'infobulle d'absence (`formatAway`, change
   `add-away-duration`), déplacée de `apps/web/src/lib/away.ts` vers `packages/shared` pour servir aux deux côtés sans
   la recopier (`lib/away.ts` la réexporte pour `design/`, qui ne lit que des types de `packages/shared`). Le temps qui reste s'arrondit vers le haut (jamais revenir trop tôt).
-- **Protocole inchangé** : `host:ask` répond toujours `{ ok: true, value: 'already' | 'taken' }` ou
-  `{ ok: false, error }` ; la valeur `'vote'` n'est plus renvoyée. L'extension 0.1.0 publiée affiche déjà `error` dans
-  la note et ignore `'taken'` : elle montre les nouveaux messages sans mise à jour.
+- **Protocole** : `host:ask` répond `{ ok: true, value: 'already' | 'taken' }` ou `{ ok: false, error }` ; la valeur
+  `'vote'` n'est plus renvoyée. D'abord gardée dans le type pour l'extension 0.1.0 publiée (qui affichait déjà `error`
+  dans la note), elle en est retirée, avec le type de vote `'host'` des moteurs, depuis que la compatibilité avec
+  0.1.0 est levée (2026-11-29, `update-protocol-v2`).
 - L'infobulle de l'icône d'absence de l'hôte (5 min et plus) dit « /hote donne le rôle d'hôte » (sans « sans vote ») ;
   l'aide de la commande dans la liste « / » : « prendre la place de l'hôte (absent depuis 5 min) ».
-- Les anciens messages de vote d'hôte (`kind: 'host'`) restent lisibles dans l'historique ; aucun n'est plus lancé.
+- Les anciens messages de vote d'hôte (`kind: 'host'`) restent lisibles dans l'historique (leur carte se lit par son
+  libellé et son résultat, jusqu'à la purge des 30 jours) ; aucun n'est plus lancé.
 
 ## Questions ouvertes
 
@@ -40,7 +42,8 @@ qui reste, et rien n'est écrit dans le chat ; réussie, elle laisse une seule l
 - `apps/server` : `rooms/room-host.service.ts` (plus de vote, `hostStays`), `rooms/votes.service.ts` (commentaire),
   tests `test/core/host-credit.test.ts` et `test/votes.test.ts`.
 - `packages/shared` : `away.ts` (`formatAway`, déplacé) et son test ; un nom exporté de plus dans l'instantané des
-  exports (`formatAway`, une fonction pure) ; intentions, schémas, constantes et version du protocole inchangés.
+  exports (`formatAway`, une fonction pure) ; intentions, schémas, constantes et version du protocole inchangés (le
+  type de la réponse de `host:ask` et `VoteKind` nettoyés ensuite par `update-protocol-v2`).
 - `apps/web` : `lib/away.ts` (réexport), `design/game/Presence.tsx` (infobulle), `lib/emoji.ts` (aide de /hote), `useSend.ts`
   (commentaire).
 - Change `add-away-duration` : sa règle (`formatAway`) vit désormais dans `packages/shared` ; son « hors périmètre »
