@@ -15,12 +15,18 @@ import {
 } from '@slopesque/shared';
 import type { Vote } from '@slopesque/engines';
 import { DB, type Db } from '../db/db.module.js';
-import { media, messages, reactions } from '../db/schema.js';
+import { media, messages, reactions, type MessageData } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
 import { RoomsService } from '../rooms/rooms.service.js';
 import { chatPollView, quote, type CreditData, type Row, type StoredChatPoll } from './message-views.js';
 
 export type { StoredChatPoll } from './message-views.js';
+/** What a player writes with a picture or a GIF: the message it answers, the text, its data (the mentions). */
+export interface Post {
+  replyTo: number | null;
+  text: string;
+  data: MessageData | null;
+}
 
 @Injectable()
 export class ChatService implements OnModuleInit, OnModuleDestroy {
@@ -164,26 +170,16 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** A picture sent in the chat (an image or a sticker), or a GIF (a link to its provider). */
-  async sendMedia(
-    roomId: string,
-    authorId: string,
-    kind: 'image' | 'sticker',
-    pic: MediaRow,
-    replyTo: number | null = null,
-    text = '',
-  ) {
-    const [m] = await this.db
-      .insert(messages)
-      .values({ roomId, authorId, kind: 'media', mediaId: pic.id, mediaKind: kind, replyTo, text })
-      .returning();
-    return this.withQuote(roomId, m!, pic);
+  async sendMedia(roomId: string, authorId: string, kind: 'image' | 'sticker', pic: MediaRow, p: Post) {
+    const m = await this.insert({ roomId, authorId, kind: 'media', mediaId: pic.id, mediaKind: kind, ...p });
+    return this.withQuote(roomId, m, pic);
   }
-  async sendGif(roomId: string, authorId: string, gif: GifRef, replyTo: number | null = null, text = '') {
-    const [m] = await this.db
-      .insert(messages)
-      .values({ roomId, authorId, kind: 'media', mediaKind: 'gif', gif, replyTo, text })
-      .returning();
-    return this.withQuote(roomId, m!);
+  async sendGif(roomId: string, authorId: string, gif: GifRef, p: Post) {
+    return this.withQuote(roomId, await this.insert({ roomId, authorId, kind: 'media', mediaKind: 'gif', gif, ...p }));
+  }
+  /** A message written: its row. */
+  private async insert(values: typeof messages.$inferInsert) {
+    return (await this.db.insert(messages).values(values).returning())[0]!;
   }
   private async withQuote(roomId: string, m: Row, pic?: MediaRow) {
     await this.rooms.touch(roomId);
@@ -217,25 +213,21 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     replyTo: number | null = null,
     kind: MessageView['kind'] = 'text',
     scope: string | null = null,
+    data: MessageData | null = null,
   ) {
-    const [m] = await this.db.insert(messages).values({ roomId, authorId, text, replyTo, kind, scope }).returning();
-    return this.withQuote(roomId, m!);
+    return this.withQuote(roomId, await this.insert({ roomId, authorId, text, replyTo, kind, scope, data }));
   }
 
   /** A /credit-social line: no author, no text, the change in its data (who gave it, to whom, how much, its tier and
    *  words). */
   async sendCredit(roomId: string, credit: CreditData) {
-    const [m] = await this.db
-      .insert(messages)
-      .values({ roomId, authorId: null, kind: 'credit', data: credit })
-      .returning();
-    return this.view(m!);
+    return this.view(await this.insert({ roomId, authorId: null, kind: 'credit', data: credit }));
   }
 
   /** A vote's message, in the name of who launched it: its id (the vote rewrites it) and its view. */
   async sendVote(roomId: string, authorId: string, vote: Vote) {
-    const [m] = await this.db.insert(messages).values({ roomId, authorId, kind: 'vote', data: { vote } }).returning();
-    return { id: m!.id, message: this.view(m!) };
+    const m = await this.insert({ roomId, authorId, kind: 'vote', data: { vote } });
+    return { id: m.id, message: this.view(m) };
   }
 
   /** A vote's message rewritten (its votes, then its result): its view. */
@@ -268,11 +260,14 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
 
   /** A poll continued in the chat: its message, in its host's name, the question as its text. */
   async sendPoll(roomId: string, cp: StoredChatPoll) {
-    const [m] = await this.db
-      .insert(messages)
-      .values({ roomId, authorId: cp.host, kind: 'poll', text: cp.poll.question, data: { chatPoll: cp } })
-      .returning();
-    return { id: m!.id, message: this.view(m!) };
+    const m = await this.insert({
+      roomId,
+      authorId: cp.host,
+      kind: 'poll',
+      text: cp.poll.question,
+      data: { chatPoll: cp },
+    });
+    return { id: m.id, message: this.view(m) };
   }
 
   /** Adds my reaction, or removes it when I had it; the message's reactions after. */
