@@ -1,12 +1,13 @@
 // The extension icon's badge (openspec add-unread-badge, « Bulle de l'icône »): how many players' messages a device
-// hasn't seen in its room while its panel is closed. Asked by the service worker about once a minute, so it stays
-// cheap: limited per IP and per account, the answer cached a few seconds, one indexed query of at most UNREAD_CAP rows,
-// counted by the shared rule. It never creates an account, never touches « last seen », never returns a message; a
-// room the account isn't a member of counts 0 (nothing told about it).
+// hasn't seen in its room while its panel is closed, how many of them mention its account, and whether the room is in
+// a game (the « Hors jeux » setting). Asked by the service worker about once a minute, so it stays cheap: limited per IP
+// and per account, the answer cached a few seconds, the room found by its key (unique), then one query on the room's
+// index of at most UNREAD_CAP rows, counted by the shared rule. It never creates an account, never touches « last
+// seen », never returns a message; a room the account isn't a member of counts 0 (nothing told about it).
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, gt, inArray, isNotNull, ne } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNotNull, ne, sql } from 'drizzle-orm';
 import { canonicalCode, CODE_MIN_LEN } from '@slopesque/engines';
-import { COUNTED_KINDS, LIMITS, UNREAD_CAP, unreadCount, type UnreadQuery } from '@slopesque/shared';
+import { COUNTED_KINDS, LIMITS, UNREAD_CAP, unreadTally, type UnreadAnswer, type UnreadQuery } from '@slopesque/shared';
 import { AccountsService } from '../accounts/accounts.service.js';
 import { CacheService } from '../cache/cache.service.js';
 import { ENV, type Env } from '../config/config.module.js';
@@ -15,6 +16,7 @@ import { accounts, messages, roomMembers, rooms } from '../db/schema.js';
 import { UserError } from '../errors.js';
 
 const CACHE_MS = 20_000; // the same question again within 20 s (two browsers, a retry): the same answer
+const NOTHING: UnreadAnswer = { count: 0, mentions: 0, inGame: false };
 
 @Injectable()
 export class UnreadService {
@@ -25,7 +27,7 @@ export class UnreadService {
     private readonly cache: CacheService,
   ) {}
 
-  async count({ code, room, since }: UnreadQuery, ip: string): Promise<number> {
+  async count({ code, room, since }: UnreadQuery, ip: string): Promise<UnreadAnswer> {
     const { unread, unreadIp, codeAttempts } = LIMITS;
     if (!(await this.cache.allow(`unread-ip:${ip}`, unreadIp.count, unreadIp.perMs)))
       throw new UserError('Trop de demandes : attends une minute.');
@@ -38,8 +40,9 @@ export class UnreadService {
     }
     if (!(await this.cache.allow(`unread:${me}`, unread.count, unread.perMs)))
       throw new UserError('Trop de demandes : attends une minute.');
-    const key = `unread:${me}:${room}:${since}`,
-      cached = await this.cache.get<number>(key);
+    // per account (its mentions are its own), room and mark; not the `unread:` of the count alone, cached before
+    const key = `unread-badge:${me}:${room}:${since}`,
+      cached = await this.cache.get<UnreadAnswer>(key);
     if (cached !== null) return cached;
     const n = await this.unread(me, room, since);
     await this.cache.set(key, n, CACHE_MS);
@@ -56,25 +59,42 @@ export class UnreadService {
     return a?.id ?? null;
   }
 
-  /** The players' messages after `since` in the room `key`, if `me` is one of its members (up to UNREAD_CAP). The query
-   *  narrows by the rule's own kinds and author (messages_room: room, id); the shared rule counts what it found. */
-  private async unread(me: string, key: string, since: number) {
+  /** The players' messages after `since` in the room `key`, if `me` is one of its members, and those of them that
+   *  mention `me` (up to UNREAD_CAP of each); the room in a game when its activity is not the Chat. The query narrows by
+   *  the rule's own kinds and author (messages_room: room, id), and takes the messages that mention `me` first: the
+   *  first UNREAD_CAP rows hold every mention up to the cap, and still UNREAD_CAP rows when there are as many messages
+   *  (« 9+ »). The shared rule counts what it found, each row's current `data` read by its one predicate of a mention
+   *  (mentionsMe): the SQL order is only a hint for which rows come first. */
+  private async unread(me: string, key: string, since: number): Promise<UnreadAnswer> {
+    const [room] = await this.db
+      .select({ id: rooms.id, activity: sql<string | null>`${rooms.rules} -> 'activity' ->> 'activity'` })
+      .from(rooms)
+      .innerJoin(roomMembers, and(eq(roomMembers.roomId, rooms.id), eq(roomMembers.accountId, me)))
+      .where(eq(rooms.key, key))
+      .limit(1);
+    if (!room) return NOTHING;
+    // the rows that name `me` in data.mentions first (a hint for the cap; a new kind of mention belongs here too)
+    const mentioned = sql<boolean>`coalesce(${messages.data} -> 'mentions' @> ${JSON.stringify([{ id: me }])}::jsonb, false)`;
     const rows = await this.db
-      .select({ id: messages.id, from: messages.authorId, kind: messages.kind })
+      .select({
+        id: messages.id,
+        from: messages.authorId,
+        kind: messages.kind,
+        data: messages.data,
+      })
       .from(messages)
-      .innerJoin(rooms, eq(rooms.id, messages.roomId))
-      .innerJoin(roomMembers, and(eq(roomMembers.roomId, messages.roomId), eq(roomMembers.accountId, me)))
       .where(
         and(
-          eq(rooms.key, key),
+          eq(messages.roomId, room.id),
           gt(messages.id, since),
           inArray(messages.kind, [...COUNTED_KINDS]),
           isNotNull(messages.authorId),
           ne(messages.authorId, me),
         ),
       )
-      .orderBy(messages.id)
+      .orderBy(desc(mentioned), messages.id)
       .limit(UNREAD_CAP);
-    return unreadCount(rows, me, since);
+    const { count, mentions } = unreadTally(rows, me, since);
+    return { count, mentions, inGame: (room.activity ?? 'chat') !== 'chat' };
   }
 }
