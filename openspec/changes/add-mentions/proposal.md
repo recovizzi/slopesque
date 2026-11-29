@@ -65,3 +65,8 @@ joueurs du salon remplit ce rôle.
   `messages/Message.tsx` (`is-mention`), `features/chat/mentions.css`, `lib/emoji.ts` (`Suggestion.who`), section du
   kit `RichText` ; tests.
 - `tests/e2e` : `run/mentions.mjs` dans la suite `run`.
+- Mentions spéciales (décision 7) : `packages/shared` `mentions.ts` (`SPECIAL_MENTIONS`, `MAX_PARTICIPANTS`,
+  `participantsOf`, `mentionTargets`, `mentionsMember`) ; `apps/server` `rooms/activity.ts` (`participants`),
+  `rooms/activities.service.ts`, `activities/cards/cards.activity.ts`, `chat/chat-room.service.ts`,
+  `test/special-mentions.test.ts` ; `apps/web` `features/chat/model.ts` (`activityHint`, `specialSuggestions`),
+  `composer/Suggestions.tsx`, `RichText` (`is-special`) ; `tests/e2e` `run/special-mentions.mjs`.
