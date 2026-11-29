@@ -56,6 +56,17 @@ vX.Y.Z ──▶ plan ──┬─▶ extension   zip Chrome, .crx Linux, .xpi s
 - **major** : un changement incompatible. Avec `--min-extension`, le serveur refuse les extensions plus anciennes
   (page bloquante avec le lien de la dernière release) : à faire quand le protocole change.
 
+Le protocole a une version (`PROTOCOL_VERSION`, `packages/shared/src/constants.ts`) : un changement qu'une extension
+installée ne peut pas suivre l'augmente, et rien n'est gardé pour l'ancienne. Le serveur refuse alors toute extension
+d'une autre version du protocole, même sans `--min-extension` ; l'option fait seulement dire à la page quelle version
+télécharger (sans elle, la page cite la version minimale actuelle). Donc : **protocole changé → `major
+--min-extension`**, portée « tout ».
+
+> **La prochaine release** porte le protocole 2 (openspec `update-protocol-v2`, 2026-11-29 : l'extension 0.1.0 n'est
+> plus suivie). La faire avec `pnpm release major --min-extension` (portée « tout » ; `major` donne 1.0.0, ou une
+> version précise : `pnpm release 0.2.0 --min-extension`) : l'extension 0.1.0 est refusée et sa page dit quelle
+> version installer.
+
 ## Déployer à la main : `pnpm deploy:prod`
 
 Depuis ton poste, **dans un terminal**. La machine n'est nommée que dans ton `.env` (non versionné) :
