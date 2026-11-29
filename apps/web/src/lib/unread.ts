@@ -1,40 +1,24 @@
-// The chat's unread count (openspec add-unread-badge, « Messages comptés comme non lus »): the players' messages
-// (not mine, not a system line nor a command's result) after the last one seen, written « 9+ » above 9. One rule for
-// two places: the chat drawer (its button, or its Chat tab: EXT-001.1) and, later, the extension icon's badge (its
-// service worker) — so no DOM, no React, no store: plain values in, plain values out.
+// The chat's unread count (openspec add-unread-badge, « Messages comptés comme non lus »): the rule itself (which
+// messages count, the setting, « 9+ », the label) is `@slopesque/shared`'s, shared with the server's count and the
+// extension icon's badge; re-exported here for the panel. What only the panel decides stays here: the last id seen,
+// when the chat counts as seen, and where the count shows. No DOM, no React, no store: plain values in, plain values out.
+import { unreadBadge, type CountedMessage, type NotifyMode } from '@slopesque/shared';
 
-/** The notifications setting (kept on the device): off, mentions only, or every player's message. */
-export type NotifyMode = 'off' | 'mentions' | 'all';
-export const NOTIFY_MODES: readonly NotifyMode[] = ['off', 'mentions', 'all'];
-
-/** What the rule reads of a message (a `MessageView` fits). */
-export interface CountedMessage {
-  id: number;
-  from: string | null; // null: the room's system line
-  kind: string;
-}
-
-/** A message a player wrote (text, picture, sticker, GIF) — not mine, not the room's, not a vote, a poll or a credit. */
-export const isPlayerMessage = (m: CountedMessage, me: string) =>
-  m.from !== null && m.from !== me && (m.kind === 'text' || m.kind === 'media');
+export {
+  NOTIFY_MODES,
+  countText,
+  unreadCount,
+  unreadLabel,
+  type CountedMessage,
+  type NotifyMode,
+} from '@slopesque/shared';
 
 /** The last message's id (0: none): what « seen » remembers. */
 export const lastMessageId = (messages: readonly CountedMessage[]) =>
   messages.reduce((top, m) => (m.id > top ? m.id : top), 0);
 
-/** The players' messages after `since` (the last id seen). */
-export const unreadCount = (messages: readonly CountedMessage[], me: string, since: number) =>
-  messages.filter(m => m.id > since && isPlayerMessage(m, me)).length;
-
-/** What the badge shows under the setting: the count with « all »; nothing with « off », nor with « mentions » until
- *  mentions exist (CHAT-001 adds them, and the blue badge). */
-export const shownUnread = (count: number, mode: NotifyMode) => (mode === 'all' ? count : 0);
-
-/** The badge's text: the number, « 9+ » above 9 ('' at 0: no badge). */
-export const countText = (count: number) => (count > 9 ? '9+' : count > 0 ? String(count) : '');
-
-/** How the count is read: « 1 nouveau message », « 12 nouveaux messages ». */
-export const unreadLabel = (count: number) => (count > 1 ? `${count} nouveaux messages` : `${count} nouveau message`);
+/** What the drawer's badge shows under the setting (red: mentions come with CHAT-001). */
+export const shownUnread = (count: number, mode: NotifyMode) => unreadBadge(count, mode).count;
 
 /** Whether the chat is seen (« Chat vu »): in the Chat activity (the chat is the page, it can't be put aside), or with
  *  the left drawer open on its Chat tab — not closed, nor open on another tab (Joueurs, Classement, Palmarès). */
