@@ -18,13 +18,15 @@ export type CreditData = { by: string; to: string; delta: number; tier: string; 
 /** How much of the quoted message's text a quote keeps. */
 const QUOTE_LENGTH = 200;
 
-/** What a reply shows of the message it answers; `gone` once it is deleted (more than 30 days old). Its mentions
- *  (openspec: add-mentions) come along, so the quote shows each player's current name even when the quoted message
- *  is not loaded: those that end within the text kept, a mention cut by it dropped (its « @… » then stays text). */
+/** What a reply shows of the message it answers; `gone` once it is deleted (more than 30 days old), `removed` once its
+ *  author took its picture off with no text left (openspec: add-message-edit). Its mentions (openspec: add-mentions)
+ *  come along, so the quote shows each player's current name even when the quoted message is not loaded: those that
+ *  end within the text kept, a mention cut by it dropped (its « @… » then stays text). */
 export function quote(id: number, m: Row | undefined): Quote {
   if (!m) return { id, from: null, text: '', kind: 'text', gone: true, mentions: [] };
+  const removed = m.kind === 'removed';
   // a chat image older than a week is gone: the quote says it (« Image expirée »)
-  const expired = m.mediaKind === 'image' && Date.now() - m.createdAt.getTime() > RETENTION.chatImages;
+  const expired = !removed && m.mediaKind === 'image' && Date.now() - m.createdAt.getTime() > RETENTION.chatImages;
   const text = m.text.slice(0, QUOTE_LENGTH);
   const mentions = mentionsOf(m.data)
     .filter(x => x.at + x.len <= text.length)
@@ -37,6 +39,7 @@ export function quote(id: number, m: Row | undefined): Quote {
     gone: false,
     mentions,
     ...(expired ? { expired: true } : {}),
+    ...(removed ? { removed: true } : {}),
   };
 }
 
@@ -71,9 +74,11 @@ export function messageView(
 }
 
 /** A message's picture: a GIF's link, or our stored picture; gone (src null) once deleted, or for a chat image more
- *  than 7 days after this message (even when the same picture was sent again since). */
+ *  than 7 days after this message (even when the same picture was sent again since); what it was once its author took
+ *  it off (a message of kind `removed`). */
 function mediaView(m: Row, pic?: StoredPic): MediaView | null {
   if (!m.mediaKind) return null;
+  if (m.kind === 'removed') return { kind: m.mediaKind as 'image', src: null, w: 0, h: 0, removed: true };
   if (m.mediaKind === 'gif' && m.gif) {
     const g = m.gif;
     return { kind: 'gif', src: g.url, w: g.w, h: g.h, gif: g };

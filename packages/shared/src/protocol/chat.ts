@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { MAX_MENTIONS, type Mention } from '../mentions.js';
 import { gifRef } from './common.js';
 
-/** A quoted message: what a reply shows above itself; `gone` once the quoted one is deleted (30 days). */
+/** A quoted message: what a reply shows above itself; `gone` once the quoted one is deleted (30 days); `removed`: its
+ *  picture (`kind`) taken off by its author with no text left (« Image retirée »; openspec: add-message-edit). */
 export interface Quote {
   id: number;
   from: string | null;
@@ -12,13 +13,16 @@ export interface Quote {
   kind: string;
   gone: boolean;
   expired?: boolean; // a chat image past its week
+  removed?: boolean;
   /** The quoted message's mentions that fit whole in `text` (add-mentions), as in a message's `data.mentions`. */
   mentions: Mention[];
 }
 export interface MessageView {
   id: number;
   from: string | null; // null: the room (system)
-  kind: 'text' | 'system' | 'media' | 'vote' | 'credit' | 'poll'; // poll: a poll continued in the chat (data.chatPoll)
+  // poll: a poll continued in the chat (data.chatPoll); removed: a picture its author took off, no text left (its
+  // `media` says what it was: « Image retirée »; openspec: add-message-edit)
+  kind: 'text' | 'system' | 'media' | 'vote' | 'credit' | 'poll' | 'removed';
   text: string;
   at: number;
   reply: Quote | null;
@@ -30,14 +34,15 @@ export interface MessageView {
   /** When its author last edited its text (ms, the server's clock; openspec: add-message-edit); never edited: absent. */
   editedAt?: number | null;
 }
-/** A picture in a message: src null once it is gone (a chat image after 7 days, a sticker removed). A GIF is a link
- *  to its provider (not stored): `gif` says which. */
+/** A picture in a message: src null once it is gone (a chat image after 7 days, a sticker removed), or `removed` by
+ *  its author (a message of kind `removed`). A GIF is a link to its provider (not stored): `gif` says which. */
 export interface MediaView {
   kind: 'image' | 'sticker' | 'gif';
   src: string | null;
   w: number;
   h: number;
   gif?: GifRef | null;
+  removed?: boolean;
 }
 export interface GifRef {
   id: string;
@@ -99,12 +104,15 @@ export const chatIntents = {
     replyTo: z.number().int().positive().nullable().optional(),
     mentions,
   }),
-  /** My message's new text (openspec: add-message-edit): a text, or a picture's text; the server checks who, which
-   *  message, and its 5 minutes (message-edit.ts editCheck), and checks the mentions again. */
+  /** My message's new text (openspec: add-message-edit): a text, or a picture's text; `removeMedia`: its picture taken
+   *  off with it (never replaced). The server checks who, which message, and its 5 minutes (message-edit.ts
+   *  editCheck), and checks the mentions again. */
   'chat:edit': z.object({
     id: z.number().int().positive(),
-    text: z.string().trim().max(MAX_TEXT), // empty: refused by the server in words (« Le message ne peut pas être vide. »)
+    // empty: refused by the server in words without a picture (« Le message ne peut pas être vide. »)
+    text: z.string().trim().max(MAX_TEXT),
     mentions,
+    removeMedia: z.boolean().optional(),
   }),
   'chat:react': z.object({ id: z.number().int().positive(), emoji: z.string().min(1).max(64) }),
   'media:ticket': z.object({ usage: z.enum(['chat', 'sticker', 'emoji', 'photo', 'poll', 'trump']) }),

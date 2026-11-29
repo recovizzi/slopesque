@@ -44,7 +44,7 @@ export class ChatGateway {
   edit(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'chat:edit', b, async (v, rt, me) => {
       await this.intents.limit(s, 'messages');
-      await this.room.edit(rt, me.id, v.id, v.text, v.mentions);
+      await this.room.edit(rt, me.id, v.id, v.text, v.mentions, v.removeMedia ?? false);
       return null;
     });
   }

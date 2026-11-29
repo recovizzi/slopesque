@@ -1,6 +1,6 @@
 // Admin commands: moderation (credit:reset, messages:delete, media:delete).
 import { and, eq, sql } from 'drizzle-orm';
-import { customEmoji, media, messages, roomMembers, stickers, trumpArt } from '../db/schema.js';
+import { customEmoji, messages, roomMembers, stickers, trumpArt } from '../db/schema.js';
 import { MediaService } from '../media/media.service.js';
 import { UserError } from '../errors.js';
 import type { Command } from './context.js';
@@ -68,11 +68,7 @@ export const moderationCommands: Record<string, Command> = {
     await db.delete(customEmoji).where(eq(customEmoji.mediaId, row.id));
     await db.delete(trumpArt).where(eq(trumpArt.mediaId, row.id));
     await db.update(roomMembers).set({ photoId: null }).where(eq(roomMembers.photoId, row.id));
-    await db
-      .update(media)
-      .set({ expiresAt: new Date(0), usage: 'chat' })
-      .where(eq(media.id, row.id));
-    await app.get(MediaService).sweep([row.id]);
+    await app.get(MediaService).discard(row.id);
     for (const roomId of affected) await rooms.notify({ type: 'members-changed', roomId });
     await log(row.id, { usage: row.usage });
     console.log('Image retirée.');

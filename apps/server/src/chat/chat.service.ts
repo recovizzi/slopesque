@@ -208,16 +208,22 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
 
   /** A player's message edited by its author (openspec: add-message-edit): its new text and mentions replace the old
    *  ones (no earlier version kept), its preview kept only when `keepPreview` (the same first link), the edit's time
-   *  set. Its view, and the quote a reply now shows of it. */
-  async edit(m: Row, text: string, mentions: Mention[], keepPreview: boolean) {
+   *  set. `removeMedia`: its picture taken off — a text, or with no text the line `removed` (`media_kind` kept); a chat
+   *  image no other message shows (one per file) deleted, row and file; a sticker or a GIF detached. Its view, and the
+   *  quote a reply now shows of it. */
+  async edit(m: Row, text: string, mentions: Mention[], keepPreview: boolean, removeMedia = false) {
     const { mentions: _old, preview, ...rest } = m.data ?? {};
     const data: MessageData = { ...rest, ...(mentions.length ? { mentions } : {}) };
     if (keepPreview && preview) data.preview = preview;
+    const kind = text ? 'text' : 'removed',
+      removal = removeMedia ? { kind, mediaId: null, gif: null, mediaKind: text ? null : m.mediaKind } : {};
     const [u] = await this.db
       .update(messages)
-      .set({ text, data: Object.keys(data).length ? data : null, editedAt: new Date() })
+      .set({ text, data: Object.keys(data).length ? data : null, editedAt: new Date(), ...removal })
       .where(eq(messages.id, m.id))
       .returning();
+    const pic = removeMedia && m.mediaKind === 'image' ? m.mediaId : null;
+    if (pic && !(await this.db.$count(messages, eq(messages.mediaId, pic)))) await this.media.discard(pic);
     return { message: (await this.views([u!]))[0]!, quote: quote(u!.id, u) };
   }
 
