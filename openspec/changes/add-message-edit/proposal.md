@@ -45,8 +45,9 @@ protocole prend la forme la plus nette, sans repli (la version du protocole chan
 - `apps/web` : `app/store.ts`, `features/chat/` (le crayon, `useEditable`, la barre de modification, le mode du champ,
   la marque), l'icône `pencil` ; tests.
 - `tests/e2e` : `run/message-edit.mjs` dans la suite `run`.
-- La bulle de l'icône et les pastilles (`add-unread-badge`) : rien à changer ici ; une modification garde
-  l'identifiant du message, donc rien n'est compté deux fois (`design.md`, décision 7).
+- La bulle de l'icône et les pastilles bleues (`add-unread-badge`) : rien à changer ici ; une modification garde
+  l'identifiant du message (rien n'est compté deux fois) et remplace ses mentions dans le store et en base, que les
+  comptes relisent (`design.md`, décision 7).
 
 ## Questions ouvertes
 

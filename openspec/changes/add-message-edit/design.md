@@ -107,12 +107,12 @@ la barre ; le crayon a son libellé et le focus visible des autres boutons de la
 ### 7. Les pastilles et la bulle de l'icône
 
 Une modification **garde l'identifiant** du message et n'en crée aucun : le compte des non-lus (identifiants plus
-grands que le dernier vu) ne bouge pas, rien n'est compté deux fois. Le store remplace le message à sa place : tout
-compte tiré du store (pastilles du tiroir, marque de mention) se recalcule seul. Pour le ton bleu des mentions
-(suite d'EXT-001) : lire les mentions **actuelles** du message (store, ou `messages.data` en base pour
-`POST /api/unread`, qui lit la ligne telle qu'elle est) ; une mention ajoutée à un message encore non lu le fait
-compter comme mention, une mention retirée ne compte plus. Une mention ajoutée à un message **déjà vu** ne rallume
-aucune pastille (question ouverte du `proposal.md`). La route `POST /api/unread` ne change pas.
+grands que le dernier vu) ne bouge pas, rien n'est compté deux fois. Les pastilles bleues (`add-unread-badge`,
+`unreadTally` et `mentionsMe` de `packages/shared`) comptent depuis les messages du store, que l'événement remplace à
+leur place, et la route `POST /api/unread` lit les `data` actuelles de chaque message en base : sans rien changer de
+leur côté, une mention **ajoutée** à un message encore non lu le fait compter comme mention (la pastille passe au
+bleu), une mention **retirée** ne compte plus. Une mention ajoutée à un message **déjà vu** ne rallume aucune pastille
+(question ouverte du `proposal.md`) ; elle marque le message dans le chat. La route `POST /api/unread` ne change pas.
 
 ## Risks / Trade-offs
 

@@ -2,7 +2,7 @@
 // apart; a Toast closed is dropped. A message edited (openspec: add-message-edit) replaces it in its place, and the
 // quote over its replies.
 import { afterEach, expect, test } from 'vitest';
-import type { MessageView, Quote, RoomState } from '@slopesque/shared';
+import { unreadTally, type MessageView, type Quote, type RoomState } from '@slopesque/shared';
 import { useStore } from './store';
 
 afterEach(() => useStore.setState({ toasts: [], note: '', room: null }));
@@ -68,4 +68,17 @@ test('message-edited: the message in its place (same id), the new quote over eac
   expect(list[1]!.reply).toEqual(quote('on joue ?'));
   expect(list[2]).toBe(room.chat.messages[2]);
   expect(list[3]).toBe(other);
+});
+
+test('message-edited: the unread tally drawn from the list follows the edit (a mention added, then removed)', () => {
+  const m: MessageView = { id: 7, from: 'lea', kind: 'text', text: 'on joue ?', at: 1, reply: null, reactions: {} };
+  useStore.setState({ room: { seq: 1, chat: { messages: [m] } } as Partial<RoomState> as RoomState });
+  const tally = () => unreadTally(useStore.getState().room!.chat.messages, 'hugo', 0);
+  expect(tally()).toEqual({ count: 1, mentions: 0 });
+  const quote: Quote = { id: 7, from: 'lea', text: '', kind: 'text', gone: false, mentions: [] };
+  const mentioned = { ...m, text: 'on joue @Hugo ?', data: { mentions: [{ id: 'hugo', at: 8, len: 5 }] }, editedAt: 2 };
+  useStore.getState().apply({ seq: 2, type: 'message-edited', message: mentioned, quote });
+  expect(tally()).toEqual({ count: 1, mentions: 1 }); // the same message: counted once, now a mention
+  useStore.getState().apply({ seq: 3, type: 'message-edited', message: { ...m, editedAt: 3 }, quote });
+  expect(tally()).toEqual({ count: 1, mentions: 0 });
 });
