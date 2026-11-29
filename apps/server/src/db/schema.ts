@@ -127,6 +127,7 @@ export const messages = pgTable(
     data: jsonb('data').$type<MessageData>(),
     scope: text('scope'), // a game's system line: the activity's session (« cards#12 »), shown only during it
     createdAt: at('created_at'),
+    editedAt: timestamp('edited_at', { withTimezone: true }), // its text's last edit by its author (add-message-edit)
   },
   t => [index('messages_room').on(t.roomId, t.id), index('messages_created').on(t.createdAt)],
 );

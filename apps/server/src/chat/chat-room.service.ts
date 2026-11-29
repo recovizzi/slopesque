@@ -1,8 +1,10 @@
 // A room's chat as it is played (openspec: chat-activity): a player's message, picture or GIF sent to everyone, its
 // first link's preview after it, the reactions; who its text mentions (openspec: add-mentions), checked against the
-// room's members and kept in its data. The room's own lines (system) are RoomVoice's `say`.
+// room's members and kept in its data; its author's edits within 5 minutes (openspec: add-message-edit). The room's own
+// lines (system) are RoomVoice's `say`.
 import { Injectable, Logger } from '@nestjs/common';
-import { checkMentions, type GifRef, type MentionClaim } from '@slopesque/shared';
+import { findLinks } from '@slopesque/engines';
+import { checkMentions, editCheck, mentionsOf, type GifRef, type Mention, type MentionClaim } from '@slopesque/shared';
 import type { MessageData } from '../db/schema.js';
 import type { MediaRow } from '../media/media.service.js';
 import { PreviewService } from '../external/preview.service.js';
@@ -30,11 +32,15 @@ export class ChatRoom {
    *  at their place (the client's offsets are only a hint); a claim of someone who is not a member of the room refuses
    *  the message. Null when none is kept. */
   async mentions(rt: RoomRt, text: string, claims: readonly MentionClaim[] = []): Promise<MessageData | null> {
-    if (!claims.length || !text) return null;
+    const mentions = await this.checked(rt, text, claims);
+    return mentions.length ? { mentions } : null;
+  }
+  private async checked(rt: RoomRt, text: string, claims: readonly MentionClaim[] = []): Promise<Mention[]> {
+    if (!claims.length || !text) return [];
     const names = new Map((await this.members.list(rt)).map(m => [m.id, m.name]));
     const r = checkMentions(text, claims, names);
     if ('stranger' in r) throw new UserError("Ce joueur n'est pas dans le salon.");
-    return r.mentions.length ? { mentions: r.mentions } : null;
+    return r.mentions;
   }
 
   /** A player's message (and the message it answers). */
@@ -76,6 +82,32 @@ export class ChatRoom {
     this.preview(rt, message.id, text);
   }
 
+  /** My message's text edited (openspec: add-message-edit): mine, a text or a picture's text, less than 5 minutes after
+   *  it was sent by the server's clock; its mentions checked again and replaced; its preview kept for the same first
+   *  link, else looked for again. Everyone gets the message in its place and the quote its replies now show. The same
+   *  text and mentions: nothing changes. */
+  async edit(rt: RoomRt, me: string, id: number, text: string, claims?: MentionClaim[]) {
+    const m = await this.chat.find(rt.room.id, id);
+    if (!m) throw new UserError("Ce message n'existe plus.");
+    const check = editCheck(
+      { from: m.authorId, kind: m.kind, text: m.text, at: m.createdAt.getTime() },
+      me,
+      Date.now(),
+    );
+    if (check === 'not-mine') throw new UserError('Tu ne peux modifier que tes messages.');
+    if (check === 'kind') throw new UserError('Ce message ne peut pas être modifié.');
+    if (check === 'late') throw new UserError('Ce message ne peut plus être modifié.');
+    if (!text) throw new UserError('Le message ne peut pas être vide.');
+    const mentions = await this.checked(rt, text, claims);
+    const same = (a: Mention[], b: Mention[]) => JSON.stringify(a) === JSON.stringify(b);
+    if (text === m.text && same(mentions, mentionsOf(m.data))) return;
+    const link = (t: string) => findLinks(t)[0]?.href ?? null;
+    const keepPreview = link(text) === link(m.text);
+    const { message, quote } = await this.chat.edit(m, text, mentions, keepPreview);
+    this.events.emit(rt, { type: 'message-edited', message, quote });
+    if (!keepPreview) this.preview(rt, id, text);
+  }
+
   /** My reaction added, or removed when I had it. */
   async react(rt: RoomRt, me: string, id: number, emoji: string) {
     const r = await this.chat.react(rt.room.id, id, me, emoji);
@@ -89,7 +121,7 @@ export class ChatRoom {
     void safely(this.log, this.rooms, rt, `the link preview of message ${id}`, async () => {
       const p = await this.previews.forText(text);
       if (!p) return;
-      const updated = await this.chat.setPreview(id, p);
+      const updated = await this.chat.setPreview(id, p, text);
       if (updated && this.rooms.isLive(rt)) this.events.emit(rt, { type: 'message-updated', message: updated });
     });
   }
