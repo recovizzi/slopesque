@@ -132,6 +132,18 @@ test('« @activity »: the members present, or the players seated at a card tabl
   expect(sent[0]!.body).toEqual({ text: '@everyone go', replyTo: null, mentions: [{ special: 'everyone', at: 0 }] });
 });
 
+test('Tab puts the caret after the name taken at once, not a frame later: the next key lands there', async () => {
+  const user = userEvent.setup();
+  render(<Field />);
+  const field = screen.getByPlaceholderText<HTMLInputElement>(/Écrire un message/);
+  await user.type(field, 'à ce soir');
+  await user.type(field, '@z', { initialSelectionStart: 2, initialSelectionEnd: 2 });
+  fireEvent.keyDown(field, { key: 'Tab' }); // no frame runs between this key and the next
+  expect(field.value).toBe('à @Zoé ce soir');
+  expect(field.selectionStart).toBe('à @Zoé '.length);
+  await user.clear(field); // the draft is kept on the device: none left for the next test
+});
+
 test("a message without a member's name sends no mentions", async () => {
   const user = userEvent.setup();
   render(<Field />);

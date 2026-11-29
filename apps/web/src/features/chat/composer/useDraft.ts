@@ -28,13 +28,22 @@ interface DraftDeps {
 
 export function useDraft(d: DraftDeps) {
   const sg = d.suggestions;
-  /** The caret at `at` in the field, focused (after React wrote the new value). */
-  const caret = (at?: number) =>
+  /** The field's text written and its caret put at `at` (default: the end) at once, before the next key: a key typed
+   *  right after Tab or Entrée lands after what was taken, not where the caret was a frame earlier (React then finds
+   *  the same value, and leaves the caret). The focus comes back a frame later if a closing menu took it. */
+  const write = (text: string, at = text.length) => {
+    const input = d.inputRef.current;
+    if (input) {
+      input.value = text;
+      input.focus();
+      input.setSelectionRange(at, at);
+    }
+    d.setDraft(text);
     requestAnimationFrame(() => {
-      const input = d.inputRef.current;
-      input?.focus();
-      if (at !== undefined) input?.setSelectionRange(at, at);
+      const field = d.inputRef.current;
+      if (field && field.ownerDocument.activeElement !== field) field.focus();
     });
+  };
 
   function onType(v: string) {
     d.setDraft(v);
@@ -75,20 +84,19 @@ export function useDraft(d: DraftDeps) {
         return;
       }
       onType(s.fill);
-      return caret(s.fill.length);
+      return write(s.fill);
     }
     if (draft.startsWith('/') && !d.editing) {
       onType(`/${s.code} `);
-      return caret();
+      return write(`/${s.code} `);
     }
     if (s.who) d.onMention({ id: s.who.id, name: s.code });
     const before =
       s.who || s.special !== undefined
         ? applyMention(draft.slice(0, at), s.code)
         : applyEmojiSuggestion(draft.slice(0, at), s);
-    d.setDraft(before + draft.slice(at));
     sg.hide();
-    caret(before.length);
+    write(before + draft.slice(at), before.length);
   }
 
   function onKey(e: KeyboardEvent) {
@@ -128,8 +136,7 @@ export function useDraft(d: DraftDeps) {
       v = input.value,
       a = input.selectionStart ?? v.length,
       b = input.selectionEnd ?? a;
-    d.setDraft(v.slice(0, a) + emoji + v.slice(b));
-    caret(a + emoji.length);
+    write(v.slice(0, a) + emoji + v.slice(b), a + emoji.length);
   }
 
   return { onType, complete, onKey, insert };
