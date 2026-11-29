@@ -5,8 +5,13 @@
 import { check, shot, until } from '../lib.mjs';
 
 export async function replyBadge({ a, b, sent, pillIs, openDrawer, closeDrawer }) {
-  await openDrawer();
-  check(await pillIs(a.frame, false, ''), 'reply badge: the drawer open, nothing unread');
+  /** The drawer open on its Chat tab: everything seen. */
+  const openChat = async () => {
+    await openDrawer();
+    await a.frame.locator('.drawer-left .tab', { hasText: 'Chat' }).click();
+    return pillIs(a.frame, true, '');
+  };
+  check(await openChat(), 'reply badge: the drawer open on the Chat tab, nothing unread');
   await closeDrawer();
   await sent(b, 'Un message avant la réponse');
   check(await pillIs(a.frame, false, '1 red'), 'reply badge: B writes, the button red « 1 »');
@@ -28,7 +33,7 @@ export async function replyBadge({ a, b, sent, pillIs, openDrawer, closeDrawer }
     'reply badge: read « Joueurs, 2 nouveaux messages, dont une mention »',
   );
   await shot(a.page, '10l-unread-reply-blue');
-  await openDrawer();
+  await openChat();
   const reply = a.frame.locator('.msg.is-reply', { hasText: 'Je te réponds' }).last();
   check(
     await until(async () => (await reply.getAttribute('class'))?.includes('is-mention')),
