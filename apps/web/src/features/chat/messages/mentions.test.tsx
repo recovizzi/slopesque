@@ -2,7 +2,7 @@
 // Mentions in the chat's list (openspec: add-mentions): « @name » in the player's colour, his current name after a
 // rename, the name written once he is gone; a message that mentions me is marked, not one that mentions another. In a
 // quote (a reply's, the reply bar's), the same names as plain text, with no colour. « @everyone » and « @activity »
-// in the accent, marking the message when they include me (decision 7).
+// in the accent, marking the message when they include me (decision 7); a reply to my message marked too.
 import type { AccountView, MemberView, Mention, MessageView, RoomState } from '@slopesque/shared';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
@@ -139,4 +139,19 @@ test('a quote that kept no mention shows its text as written; the reply bar reso
   ).container.querySelector('.reply-quote')!;
   expect(bar.textContent).toBe('salut @Hugues !');
   expect(bar.querySelector('.msg-mention, [style]')).toBeNull();
+});
+
+test('a reply to my message is marked like a mention of me; a reply to someone else, or my own reply, is not', () => {
+  const answer = (id: number, from: string, quotedFrom: string) =>
+    ({
+      ...msg(id, from, `réponse ${id}`, []),
+      reply: { id: 1, from: quotedFrom, text: 'qui joue ?', kind: 'text', gone: false, mentions: [] },
+    }) as MessageView;
+  seed(
+    [member('lea', 'Léa', 200), member('hugo', 'Hugo', 30)],
+    [answer(2, 'lea', 'hugo'), answer(3, 'lea', 'zoe'), answer(4, 'hugo', 'hugo')],
+  );
+  const { container } = render(<MessageList custom={[]} onReply={() => {}} />);
+  const lines = [...container.querySelectorAll('li.msg:not(.sys)')];
+  expect(lines.map(li => li.classList.contains('is-mention'))).toEqual([true, false, false]);
 });
