@@ -1,20 +1,25 @@
 // @ts-check
 // The badge on the extension's icon (openspec add-unread-badge, « Bulle de l'icône »): while the panel is closed, the
-// players' messages of the room open last that the panel hasn't shown — the native corner badge, red, « 1 » to « 9 »,
-// « 9+ », nothing at 0. Once a minute an alarm wakes the service worker, which asks the server (POST /api/unread: the
+// players' messages of the room open last that the panel hasn't shown — the native corner badge, red, blue when one of
+// them mentions me, « 1 » to « 9 », « 9+ », nothing at 0; under the setting, maybe only the mentions (always, or in a
+// game). Once a minute an alarm wakes the service worker, which asks the server (POST /api/unread: the
 // device's code in the body) how many came after the last one the panel saw (`slp-seen`, written by the panel while it
-// is open and visible). The panel writing a new mark empties the badge: opening it clears it. The rule, the setting
+// is open and visible), how many of them mention me, and whether the room is in a game. The panel writing a new mark empties the badge: opening it clears it. The rule, the setting
 // and the writing are the shared ones (`@slopesque/shared/unread`), as on the drawer's button. Whatever fails (no
 // server, no network, a refusal): no badge, nothing logged.
-import { countText, unreadBadge } from '@slopesque/shared/unread';
+import { countText, notifyMode, unreadBadge } from '@slopesque/shared/unread';
 
 const ALARM = 'slp-unread',
   EVERY = 1; // minutes: Chrome's floor is 30 s (1 min before Chrome 120); Firefox's alarms take 1 min alike
 const DEVICE = 'slp-device',
   SEEN = 'slp-seen';
-/** The badge's colours, by tone: the panel's Counter (tokens --danger, --accent of the light theme: a toolbar badge
- *  follows no theme) — red for the players' messages; the mention's (CHAT-001) to settle with it. */
-const COLORS = { danger: '#d93d42', accent: '#5b5bd6' };
+/** The badge's colours, by tone, the panel's Counter's: red for the players' messages, blue when one mentions me. They
+ *  mirror the light theme's tokens (apps/web/src/design/tokens/tokens.css, `:root`): a toolbar badge follows no
+ *  theme, and a service worker reads no CSS. */
+const COLORS = {
+  danger: '#d93d42', // --danger
+  accent: '#5b5bd6', // --accent
+};
 const WHITE = '#ffffff';
 
 /**
@@ -39,11 +44,10 @@ async function read() {
 /** Asks the server, then shows the count under the setting. */
 async function poll() {
   const { device: d, seen } = await read();
-  const mode = d?.notify ?? 'all';
+  const mode = notifyMode(d?.notify); // an unknown value (another version's): the default
   // nothing to count: no account, no room, nothing seen in this room yet (the panel never showed it), or the setting
   // shows nothing whatever comes (« Désactivées »)
-  if (!d?.code || !d.server || !d.roomKey || seen?.room !== d.roomKey || !unreadBadge(1, mode, true).count)
-    return show(0);
+  if (!d?.code || !d.server || !d.roomKey || seen?.room !== d.roomKey || mode === 'off') return show(0);
   try {
     const r = await fetch(`${d.server.replace(/\/+$/, '')}/api/unread`, {
       method: 'POST',
@@ -56,8 +60,8 @@ async function poll() {
     const now = (await read()).seen;
     if (now?.room !== seen.room || now.id !== seen.id) return; // the panel saw more meanwhile (it emptied the badge)
     if (!answer?.ok) return show(0);
-    const mention = /** @type {{ mention?: boolean }} */ (answer.value).mention === true; // CHAT-001, later
-    const badge = unreadBadge(answer.value.count, mode, mention);
+    const { count, mentions, inGame } = answer.value;
+    const badge = unreadBadge({ count, mentions }, mode, inGame);
     await show(badge.count, badge.tone);
   } catch {
     await show(0); // the server stopped, no network, a timeout: no badge, and no error
