@@ -39,7 +39,8 @@ const manifest = {
   background: { service_worker: 'background.js' },
   // explicit: Firefox's MV3 default adds upgrade-insecure-requests, which would block a server without TLS (decision 15)
   content_security_policy: { extension_pages: "script-src 'self'; object-src 'self'" },
-  permissions: ['storage', 'activeTab', 'scripting'],
+  // alarms: the icon's badge, counted once a minute while the panel is closed (no install warning, Chrome nor Firefox)
+  permissions: ['storage', 'activeTab', 'scripting', 'alarms'],
   // the shortcut (changed in the browser's shortcuts page; Firefox: in the Extension tab too)
   commands: { 'toggle-panel': { suggested_key: { default: 'Alt+Shift+S' }, description: `Ouvrir ou fermer ${name}` } },
   // integrations: reading a site's page to check it declares the expected app (asked to the host, site by site)

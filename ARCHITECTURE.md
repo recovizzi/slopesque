@@ -66,6 +66,7 @@ realtime/     connexion (handshake, hello), IntentRunner (validation zod, accus�
               SocketServer (le serveur Socket.IO, injecté ; fin des connexions d'un compte), SERVER_PACKAGE (la
               version, lue une fois au démarrage)
 accounts/ media/ cache/ storage/ health/   un module par domaine (service, contrôleur HTTP, exports explicites)
+unread/       POST /api/unread : le compte de la bulle de l'icône de l'extension, panneau fermé (add-unread-badge)
 admin/        les commandes de la console (admin.ts) : salons, comptes, modération, exploitation
 external/ db/ config/   GIF et aperçus (dans ChatModule), Postgres et configuration (modules globaux)
 console.module.ts   ce qu'utilise la console d'admin (admin.ts) : comptes, lignes des salons, messages, images…
@@ -74,13 +75,14 @@ console.module.ts   ce qu'utilise la console d'admin (admin.ts) : comptes, ligne
 **Les modules** (un par domaine, `exports` explicites, aucun `forwardRef`, aucun cycle) :
 
 ```
-AppModule      Config, Db (globaux), Health, Accounts, Media, Socket, Realtime, Hub, Activities
+AppModule      Config, Db (globaux), Health, Accounts, Media, Socket, Realtime, Hub, Activities, Unread
                + ConnectionGateway, AccountsGateway (ils touchent aux salons joués)
 HubModule      RoomStore, Messages, Socket, Realtime, Chat
 ChatModule     Messages, Media, Accounts, Cache, Realtime
 RealtimeModule Cache, Rooms (réexporté : le module d'une passerelle n'importe que lui)
 RoomsModule    Messages, Media, Discovery, Socket
 MessagesModule Media, RoomStore  MediaModule  Storage, Cache       AccountsModule  Cache, AdminLog
+UnreadModule   Accounts, Cache
 RoomStoreModule, CacheModule, StorageModule, SocketModule, AdminLogModule : aucun
 ConsoleModule  Config, Db, Cache, Storage, Media, Accounts, Messages, RoomStore (la console ne joue aucun salon)
 ```

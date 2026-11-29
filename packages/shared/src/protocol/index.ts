@@ -14,6 +14,7 @@ export type * from './intents.js';
 export type * from './palmares.js';
 export type * from './poll.js';
 export type * from './room.js';
+export type * from './unread.js';
 export type * from './wheel.js';
 
 export { COINCHE_TARGETS } from './cards/coinche.js';
@@ -26,3 +27,4 @@ export { intents } from './intents.js';
 export { SCORE_NAMES, scoreKey } from './palmares.js';
 export { POLL_DURATIONS } from './poll.js';
 export { ACTIVITY_NAMES, READY_ACTIVITIES, activityChoice } from './room.js';
+export { unreadQuerySchema } from './unread.js';

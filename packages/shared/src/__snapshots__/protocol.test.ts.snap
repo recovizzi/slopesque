@@ -7,6 +7,7 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "CARD_GAME_NAMES",
   "CARD_PLAYERS",
   "COINCHE_TARGETS",
+  "COUNTED_KINDS",
   "DAY",
   "DISK_MODE_NAMES",
   "EFFECT_MS",
@@ -17,6 +18,7 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "KEY_ALPHABET",
   "LIMITS",
   "MINUTE",
+  "NOTIFY_MODES",
   "ON_PHOTO",
   "POLL_DURATIONS",
   "PRESENCE",
@@ -26,8 +28,10 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "RETENTION",
   "SCORE_NAMES",
   "STORAGE",
+  "UNREAD_CAP",
   "activityChoice",
   "cardGameOf",
+  "countText",
   "devPublicUrlWarning",
   "envSchema",
   "formatAway",
@@ -35,9 +39,14 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "intents",
   "isInsecureUrl",
   "isLocalUrl",
+  "isPlayerMessage",
   "originAllowed",
   "parseEnv",
   "scoreKey",
+  "unreadBadge",
+  "unreadCount",
+  "unreadLabel",
+  "unreadQuerySchema",
   "versionBelow",
 ]
 `;
@@ -208,6 +217,10 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
     1500,
     2000,
   ],
+  "COUNTED_KINDS": [
+    "text",
+    "media",
+  ],
   "DAY": 86400000,
   "DISK_MODE_NAMES": {
     "amphi": "Amphithéâtre",
@@ -304,12 +317,25 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
       "count": 20,
       "perMs": 10000,
     },
+    "unread": {
+      "count": 10,
+      "perMs": 60000,
+    },
+    "unreadIp": {
+      "count": 60,
+      "perMs": 60000,
+    },
     "uploads": {
       "count": 30,
       "perMs": 60000,
     },
   },
   "MINUTE": 60000,
+  "NOTIFY_MODES": [
+    "off",
+    "mentions",
+    "all",
+  ],
   "ON_PHOTO": [
     "hit",
     "tomato",
@@ -362,6 +388,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
     "refuseRatio": 0.98,
     "warnRatio": 0.9,
   },
+  "UNREAD_CAP": 10,
 }
 `;
 
