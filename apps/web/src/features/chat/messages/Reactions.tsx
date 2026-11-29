@@ -1,5 +1,5 @@
 // Reactions (openspec: chat-activity, Réactions): the bar under a hovered message — my 4 last reactions, « + » for the
-// picker, « Répondre » — and the reactions given, each with its count and who (hovered: the names, design/HoverTip).
+// picker, « Répondre », and « Modifier » on my message I may still edit (openspec: add-message-edit) — and the reactions given, each with its count and who (hovered: the names, design/HoverTip).
 import type { Ref } from 'react';
 import type { MemberView } from '@slopesque/shared';
 import { cls, cssVars, Icon, Pressable, RichText } from '../../../design';
@@ -21,10 +21,12 @@ interface BarProps {
   onReact: (e: string) => void;
   onMore: (anchor: Element) => void;
   onReply: () => void;
+  /** My message, still editable: the pencil, right of « Répondre ». */
+  onEdit?: () => void;
   ref?: Ref<HTMLDivElement>;
 }
 
-export function ReactBar({ recent, custom, left, onReact, onMore, onReply, ref }: BarProps) {
+export function ReactBar({ recent, custom, left, onReact, onMore, onReply, onEdit, ref }: BarProps) {
   return (
     <div
       ref={ref}
@@ -49,6 +51,11 @@ export function ReactBar({ recent, custom, left, onReact, onMore, onReply, ref }
       <Pressable className="react-reply" title="Répondre" aria-label="Répondre" onClick={onReply}>
         <Icon name="reply" />
       </Pressable>
+      {onEdit && (
+        <Pressable className="react-edit" title="Modifier" aria-label="Modifier" onClick={onEdit}>
+          <Icon name="pencil" />
+        </Pressable>
+      )}
     </div>
   );
 }

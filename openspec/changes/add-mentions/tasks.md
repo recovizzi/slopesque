@@ -40,3 +40,8 @@
       réponse en cours (tests de composant, section du kit)
 - [x] 5.4 [e2e] `run/mentions.mjs` : Hugo répond, se renomme ; les deux voient le nouveau pseudo dans le message et,
       sans couleur, dans la citation ; captures (clair et sombre)
+
+## 6. Modification d'un message (`add-message-edit`, 2026-11-29)
+
+- [x] 6.1 [spec] « Mentions vérifiées par le serveur » : une modification revérifie et remplace les mentions ; scénario
+      « Une mention ajoutée par une modification » (fait dans `add-message-edit`)

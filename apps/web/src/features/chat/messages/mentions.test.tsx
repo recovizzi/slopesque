@@ -44,7 +44,7 @@ test('a mention of me marks the message; the names follow a rename; a gone playe
       { id: 'zoe', at: 15, len: 4 },
     ]),
   ]);
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} />);
+  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
   const [first, second] = [...container.querySelectorAll('li.msg:not(.sys)')];
   expect(first!.classList.contains('is-mention')).toBe(true);
   expect(second!.classList.contains('is-mention')).toBe(false); // mine, and not about me
@@ -76,7 +76,7 @@ test('a quote follows a rename too: the current name, or the name written once g
     [member('lea', 'Léa', 200), member('hugo', 'Hugues', 30)],
     [reply(5, 'hugo', 4, 'salut @Hugo et @Zoé', [mention('hugo', 6, 5), mention('zoe', 15, 4)])],
   );
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} />);
+  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
   const q = quoteIn(container.querySelector('li.msg.is-reply')!);
   expect(q.textContent).toBe('salut @Hugues et @Zoé');
   expect(q.querySelector('.msg-mention, [style]')).toBeNull(); // no colour, no mark: a quote
@@ -90,7 +90,7 @@ test('a quote follows a rename too: the current name, or the name written once g
 test('a quote that kept no mention shows its text as written; the reply bar resolves its message', () => {
   const members = [member('lea', 'Léa', 200), member('hugo', 'Hugues', 30)];
   seed(members, [reply(5, 'hugo', 4, 'salut @Hugo')]);
-  const { container } = render(<MessageList custom={[]} onReply={() => {}} />);
+  const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
   expect(quoteIn(container.querySelector('li.msg.is-reply')!).textContent).toBe('salut @Hugo');
   cleanup();
   const m = msg(4, 'lea', 'salut @Hugo !', [mention('hugo', 6, 5)]);

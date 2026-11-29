@@ -1,7 +1,7 @@
 // The room: its full state, members, accounts, the numbered events, the activity choice, and the intents that act on
 // the room itself (join, profile, host, votes, credit, activity).
 import { z } from 'zod';
-import type { ChatPage, EmojiView, GifRef, MessageView, StickerView } from './chat.js';
+import type { ChatPage, EmojiView, GifRef, MessageView, Quote, StickerView } from './chat.js';
 import { TAROT_GAME } from './cards/tarot.js';
 import { CARD_GAME_KEYS, type CardsView } from './cards/table.js';
 import { keysOf, literals } from './common.js';
@@ -65,6 +65,9 @@ export type RoomEvent =
   | { type: 'member'; member: MemberView }
   | { type: 'host'; hostId: string | null }
   | { type: 'message-updated'; message: MessageView }
+  /** A message edited by its author (openspec: add-message-edit): the message in its place (same id), and its new quote,
+   *  for every reply that quotes it (`reply.id`). */
+  | { type: 'message-edited'; message: MessageView; quote: Quote }
   | { type: 'stickers'; stickers: StickerView[] }
   | { type: 'emoji'; emoji: EmojiView[] }
   | { type: 'activity'; activity: ActivityChoice; scope: string }

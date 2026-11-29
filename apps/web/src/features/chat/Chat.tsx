@@ -1,7 +1,8 @@
 // The chat (openspec: chat-activity, data-retention): its lines (messages/), the panels and the field at its bottom
 // (composer/), a file dropped on it (a DropZone: any file, the upload panel says when it is not a picture), the
 // windows its commands open. In the left drawer, or filling the stage in the Chat activity. A note under it answers a
-// command or says what failed in the chat (to me only), 8 s; what fails elsewhere is a Toast (app/store.ts).
+// command or says what failed in the chat (to me only), 8 s; what fails elsewhere is a Toast (app/store.ts). Answering
+// a message and editing mine (openspec: add-message-edit) exclude each other; a file dropped ends an edit.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
@@ -11,7 +12,7 @@ import { ChatModals } from './ChatModals';
 import { Composer } from './composer/Composer';
 import { ChatPanels } from './composer/Panels';
 import { useAttachments } from './composer/useAttachments';
-import type { ChatModal } from './composer/useSend';
+import type { ChatModal, Editing } from './composer/useSend';
 import { setPickerCustom } from './emoji/picker';
 import { MessageList } from './messages/MessageList';
 
@@ -30,6 +31,7 @@ export function Chat({ stage = false }: { stage?: boolean }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const files = useAttachments(inputRef, custom);
   const [replyTo, setReplyTo] = useState<MessageView | null>(null);
+  const [edit, setEdit] = useState<Editing | null>(null);
   const [modal, setModal] = useState<ChatModal>(null);
 
   useEffect(() => {
@@ -48,13 +50,27 @@ export function Chat({ stage = false }: { stage?: boolean }) {
       label="Dépose ton image"
       icon="file"
       accept={anyFile}
-      onFile={f => void files.choose(f)}
+      onFile={f => {
+        setEdit(null); // a picture waits for a new message: no longer an edit
+        void files.choose(f);
+      }}
     >
       <MessageList
         custom={custom}
         onReply={m => {
+          setEdit(null);
           setReplyTo(m);
           inputRef.current?.focus();
+        }}
+        onEdit={m => {
+          setReplyTo(null);
+          setEdit({ id: m.id, text: m.text });
+          // the field holds the text once drawn: focused, the caret at its end
+          requestAnimationFrame(() => {
+            const input = inputRef.current;
+            input?.focus();
+            input?.setSelectionRange(m.text.length, m.text.length);
+          });
         }}
       />
       <ChatPanels files={files} floor={stage} />
@@ -70,6 +86,8 @@ export function Chat({ stage = false }: { stage?: boolean }) {
         files={files}
         replyTo={replyTo}
         setReplyTo={setReplyTo}
+        edit={edit}
+        setEdit={setEdit}
         custom={custom}
         onModal={setModal}
         floor={stage}

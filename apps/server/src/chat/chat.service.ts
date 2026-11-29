@@ -3,13 +3,14 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { and, desc, eq, gt, inArray, lt, lte, sql } from 'drizzle-orm';
 import {
+  EDIT_WINDOW,
   HOUR,
   LIMITS,
   RETENTION,
   type ChatPage,
   type GifRef,
   type LinkPreview,
-  type MediaView,
+  type Mention,
   type MessageView,
   type Quote,
 } from '@slopesque/shared';
@@ -18,7 +19,7 @@ import { DB, type Db } from '../db/db.module.js';
 import { media, messages, reactions, type MessageData } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
 import { RoomsService } from '../rooms/rooms.service.js';
-import { chatPollView, quote, type CreditData, type Row, type StoredChatPoll } from './message-views.js';
+import { messageView, quote, type CreditData, type Row, type StoredChatPoll } from './message-views.js';
 
 export type { StoredChatPoll } from './message-views.js';
 /** What a player writes with a picture or a GIF: the message it answers, the text, its data (the mentions). */
@@ -78,8 +79,10 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     return { messages: views, hasMore, start: hasMore ? null : old ? 'purged' : 'begin' };
   }
 
-  /** A join with the device's last message: what came after it and its last `chatRefresh` messages refreshed, or the
-   *  last page when too much came since (the device starts again from there). */
+  /** A join with the device's last message: what came after it, and the messages it kept refreshed — its last
+   *  `chatRefresh` ones (reactions, votes), and all those written within EDIT_WINDOW before its last one (openspec:
+   *  add-message-edit: only these can have been edited, or quote one that was, since the device last heard of them) —,
+   *  or the last page when too much came since or lies in that window (the device starts again from there). */
   async since(roomId: string, roomCreatedAt: Date, after: number): Promise<ChatPage> {
     const fresh = await this.db
       .select()
@@ -93,9 +96,14 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
       .from(messages)
       .where(and(eq(messages.roomId, roomId), lte(messages.id, after)))
       .orderBy(desc(messages.id))
-      .limit(LIMITS.chatRefresh);
-    const list = [...fresh, ...kept].reverse();
-    const since = kept.length === LIMITS.chatRefresh ? kept[kept.length - 1]!.id - 1 : 0; // fewer: the room's whole chat
+      .limit(LIMITS.chatPage + 1);
+    const last = kept[0]?.createdAt.getTime() ?? 0;
+    const editable = kept.filter(m => m.createdAt.getTime() > last - EDIT_WINDOW).length;
+    if (editable > LIMITS.chatPage) return this.page(roomId, roomCreatedAt);
+    const refreshed = kept.slice(0, Math.max(LIMITS.chatRefresh, editable));
+    const list = [...fresh, ...refreshed].reverse();
+    // fewer than asked for: the room's whole chat
+    const since = refreshed.length < kept.length ? refreshed[refreshed.length - 1]!.id - 1 : 0;
     return { messages: await this.views(list), hasMore: false, start: null, since };
   }
 
@@ -136,37 +144,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   }
 
   view(m: Row, reactions: Record<string, string[]> = {}, reply: Quote | null = null, pic?: MediaRow): MessageView {
-    const { preview, ...data } = (m.data ?? {}) as { preview?: LinkPreview; chatPoll?: unknown };
-    if (m.kind === 'poll' && data.chatPoll) data.chatPoll = chatPollView(data.chatPoll as StoredChatPoll);
-    // a link's preview older than a week: its text stays, its picture (deleted after a week) no longer shown
-    const old = Date.now() - m.createdAt.getTime() > RETENTION.linkPreviews;
-    return {
-      id: m.id,
-      from: m.authorId,
-      kind: m.kind as MessageView['kind'],
-      text: m.text,
-      at: m.createdAt.getTime(),
-      reply,
-      reactions,
-      data: Object.keys(data).length ? data : null,
-      preview: preview ? (old ? { ...preview, image: null } : preview) : null,
-      media: this.mediaView(m, pic),
-      scope: m.scope,
-    };
-  }
-
-  /** A message's picture: a GIF's link, or our stored picture; gone (src null) once deleted, or for a chat image more
-   *  than 7 days after this message (even when the same picture was sent again since). */
-  private mediaView(m: Row, pic?: MediaRow): MediaView | null {
-    if (!m.mediaKind) return null;
-    if (m.mediaKind === 'gif' && m.gif) {
-      const g = m.gif;
-      return { kind: 'gif', src: g.url, w: g.w, h: g.h, gif: g };
-    }
-    const expired = m.mediaKind === 'image' && Date.now() - m.createdAt.getTime() > RETENTION.chatImages;
-    return pic && !expired
-      ? { kind: m.mediaKind as 'image', src: this.media.url(pic.id), w: pic.width, h: pic.height }
-      : { kind: m.mediaKind as 'image', src: null, w: 0, h: 0 };
+    return messageView(m, reactions, reply, pic && { src: this.media.url(pic.id), w: pic.width, h: pic.height });
   }
 
   /** A picture sent in the chat (an image or a sticker), or a GIF (a link to its provider). */
@@ -194,10 +172,11 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     return this.view(m, {}, q, pic);
   }
 
-  /** The link preview arrived: kept in the message. */
-  async setPreview(id: number, preview: LinkPreview) {
+  /** The link preview of `text` arrived: kept in the message, unless its text was edited meanwhile (a preview of
+   *  another link). */
+  async setPreview(id: number, preview: LinkPreview, text: string) {
     const [m] = await this.db.select().from(messages).where(eq(messages.id, id));
-    if (!m) return null;
+    if (!m || m.text !== text) return null;
     const [u] = await this.db
       .update(messages)
       .set({ data: { ...(m.data ?? {}), preview } })
@@ -216,6 +195,30 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     data: MessageData | null = null,
   ) {
     return this.withQuote(roomId, await this.insert({ roomId, authorId, text, replyTo, kind, scope, data }));
+  }
+
+  /** A message of this room, as stored (undefined: none, or another room's). */
+  async find(roomId: string, id: number): Promise<Row | undefined> {
+    const [m] = await this.db
+      .select()
+      .from(messages)
+      .where(and(eq(messages.id, id), eq(messages.roomId, roomId)));
+    return m;
+  }
+
+  /** A player's message edited by its author (openspec: add-message-edit): its new text and mentions replace the old
+   *  ones (no earlier version kept), its preview kept only when `keepPreview` (the same first link), the edit's time
+   *  set. Its view, and the quote a reply now shows of it. */
+  async edit(m: Row, text: string, mentions: Mention[], keepPreview: boolean) {
+    const { mentions: _old, preview, ...rest } = m.data ?? {};
+    const data: MessageData = { ...rest, ...(mentions.length ? { mentions } : {}) };
+    if (keepPreview && preview) data.preview = preview;
+    const [u] = await this.db
+      .update(messages)
+      .set({ text, data: Object.keys(data).length ? data : null, editedAt: new Date() })
+      .where(eq(messages.id, m.id))
+      .returning();
+    return { message: (await this.views([u!]))[0]!, quote: quote(u!.id, u) };
   }
 
   /** A /credit-social line: no author, no text, the change in its data (who gave it, to whom, how much, its tier and

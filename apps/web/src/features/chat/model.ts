@@ -1,7 +1,17 @@
 // The chat's rules of display, without React or DOM (model.test.ts): which lines are shown and what each is, when the
 // list counts as « at its bottom » (followed) or « at its top » (older messages asked for), what the button back to
-// the bottom, a reaction and a quote say; the mentions (openspec: add-mentions) as shown, and as suggested after « @ ».
-import { mentionsOf, type MemberView, type Mention, type MessageView, type Quote } from '@slopesque/shared';
+// the bottom, a reaction and a quote say; the mentions (openspec: add-mentions) as shown, and as suggested after « @ »;
+// which of my messages I may still edit (openspec: add-message-edit).
+import {
+  EDIT_WINDOW,
+  editCheck,
+  mentionsOf,
+  MINUTE,
+  type MemberView,
+  type Mention,
+  type MessageView,
+  type Quote,
+} from '@slopesque/shared';
 import type { Suggestion } from '../../lib/emoji';
 import type { MentionMark } from '../../lib/rich-text';
 
@@ -113,3 +123,16 @@ export function mentionSuggestions(q: string, members: readonly MemberView[], me
 }
 /** The text before the caret with its trailing « @…» replaced by the member's « @name » and a space. */
 export const applyMention = (before: string, name: string) => before.replace(/@[^@\n]*$/u, `@${name} `);
+
+/** My messages I may still edit at `now` (the server's time): `editCheck`, the server's rule, from the newest back to
+ *  the first one sent well before the window (the older ones can't be; a minute more for two messages written at once,
+ *  whose times may come a little out of order). Their ids, oldest first. */
+export function editableIds(list: readonly MessageView[], me: string, now: number): number[] {
+  const out: number[] = [];
+  for (let i = list.length - 1; i >= 0; i--) {
+    const m = list[i]!;
+    if (now - m.at >= EDIT_WINDOW + MINUTE) break;
+    if (editCheck(m, me, now) === 'ok') out.unshift(m.id);
+  }
+  return out;
+}

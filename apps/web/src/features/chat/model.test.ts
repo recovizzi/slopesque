@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import {
   applyMention,
   cssUrl,
+  editableIds,
   fmtSize,
   freshCount,
   fullQuoteParts,
@@ -172,5 +173,32 @@ describe('mentions', () => {
   test('taken: the « @… » before the caret becomes « @name »', () => {
     expect(applyMention('salut @hu', 'Hugo')).toBe('salut @Hugo ');
     expect(applyMention('@', 'Léa')).toBe('@Léa ');
+  });
+});
+
+describe('editableIds (openspec: add-message-edit)', () => {
+  const m = (id: number, from: string, at: number, kind: MessageView['kind'] = 'text', text = 'x') =>
+    ({ id, from, kind, text, at, reply: null, reactions: {} }) as MessageView;
+  const now = 10 * 60_000;
+  test('my texts and pictures with text, sent less than 5 minutes ago, oldest first', () => {
+    const list = [
+      m(1, 'lea', now - 5 * 60_000), // 5 min: no longer
+      m(2, 'lea', now - 5 * 60_000 + 1000), // 4 min 59 s
+      m(3, 'hugo', now - 1000),
+      m(4, 'lea', now - 900, 'vote'),
+      m(5, 'lea', now - 800, 'media', ''),
+      m(6, 'lea', now - 700, 'media'),
+      m(7, 'lea', now),
+    ];
+    expect(editableIds(list, 'lea', now)).toEqual([2, 6, 7]);
+    expect(editableIds(list, 'hugo', now)).toEqual([3]);
+    expect(editableIds([], 'lea', now)).toEqual([]);
+  });
+  test('stops at the messages well past the window: the older ones are never read', () => {
+    const old = m(1, 'lea', now - 7 * 60_000);
+    const list = [old, m(2, 'lea', now - 6 * 60_000 - 1), m(3, 'lea', now - 1000)];
+    expect(editableIds(list, 'lea', now)).toEqual([3]);
+    // a message written at once with another, a little out of order, is still read
+    expect(editableIds([m(1, 'lea', now - 1000), m(2, 'lea', now - 5 * 60_000 - 30_000)], 'lea', now)).toEqual([1]);
   });
 });
