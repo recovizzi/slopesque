@@ -146,7 +146,7 @@ describe.skipIf(!up)('message edit: pictures', () => {
     expect((await ask(b.s, 'chat:send', { text: 'jolie', replyTo: m.id, mentions: [] })).ok).toBe(true);
     const quoted = (await reply).message.reply!;
     expect(quoted.kind).toBe('image');
-    expect(quoted.removed).toBeUndefined();
+    expect(quoted.removed).toBe(false);
     expect(await fileServed(pic.url)).toBe(200);
     const { r, edited } = await edit(a, b, m.id, { text: '', removeMedia: true });
     expect(r).toEqual({ ok: true, value: null });
