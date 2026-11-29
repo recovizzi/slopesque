@@ -8,7 +8,7 @@ import { Drawer, IconButton, Tabs, type TabItem } from '../design';
 import { Chat, People } from '../features/chat/Chat';
 import { Ranking } from '../features/disk/Ranking';
 import { Palmares } from '../features/palmares/Palmares';
-import { unreadLabel } from '../lib/unread';
+import type { UnreadBadge } from '../lib/unread';
 
 export type LeftTab = 'chat' | 'ranking' | 'palmares';
 const CHAT_TAB: TabItem<LeftTab> = { id: 'chat', label: 'Chat', icon: 'chat', title: 'Chat' };
@@ -27,9 +27,9 @@ interface LeftDrawerProps {
   onClose: () => void;
   /** A room that can't be entered: no chat. */
   blocked: boolean;
-  /** The chat's messages not seen while another tab is chosen (useUnreadChat, unreadPlaces): a red Counter on the
-   *  Chat tab. */
-  unread: number;
+  /** The chat's messages not seen while another tab is chosen (useUnreadChat, unreadPlaces): a Counter on the Chat
+   *  tab, red, blue when one mentions me. */
+  unread: UnreadBadge;
 }
 
 export function LeftDrawer({ tab, onTab, onClose, blocked, unread }: LeftDrawerProps) {
@@ -64,7 +64,7 @@ export function LeftDrawer({ tab, onTab, onClose, blocked, unread }: LeftDrawerP
         value={tab}
         onChange={onTab}
         tabs={[
-          { ...CHAT_TAB, count: unread, countLabel: unreadLabel(unread) },
+          { ...CHAT_TAB, count: unread.count, countLabel: unread.label, countTone: unread.tone },
           scored ? RANKING_TAB : PLAYERS_TAB,
           PALMARES_TAB,
         ]}

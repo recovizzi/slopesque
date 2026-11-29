@@ -110,3 +110,25 @@ export async function scheme(p, colorScheme) {
   const dark = colorScheme === 'dark';
   return until(async () => (await p.frame.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches)) === dark);
 }
+/** In `frame`, the player mentions `name` (« @ » and its first letters, the suggestion taken by Tab) then writes `rest`;
+ *  sent again while the server refuses it for its rate (« Doucement : trop de messages. »). True once he sees it. */
+export async function mention(frame, name, rest) {
+  const field = frame.locator('[name="text"]');
+  await field.fill(`@${name.slice(0, 2)}`);
+  const first = frame.locator('.emoji-suggest li').first();
+  await until(async () => ((await first.textContent().catch(() => '')) ?? '').includes(`@${name}`));
+  await field.press('Tab');
+  // typed once the name is written and the caret after it (a key sent earlier lands where the caret was)
+  await until(() => field.evaluate((e, v) => e.value === v && e.selectionStart === v.length, `@${name} `));
+  await field.pressSequentially(rest);
+  await field.press('Enter');
+  let tried = Date.now();
+  return until(async () => {
+    if ((await frame.locator('.msg', { hasText: rest }).count()) > 0) return true;
+    if (Date.now() - tried > 1500 && (await field.inputValue()).endsWith(rest)) {
+      tried = Date.now();
+      await field.press('Enter');
+    }
+    return false;
+  }, 30000);
+}

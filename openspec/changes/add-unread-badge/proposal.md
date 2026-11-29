@@ -3,8 +3,8 @@
 Pendant un jeu, le chat vit dans le tiroir de gauche ; un joueur qui le ferme (place pour la table, panneau étroit)
 ne sait plus si les autres écrivent. L'utilisateur demande (2026-11-27, tâche EXT-001) que le bouton qui rouvre le
 tiroir porte la même bulle que la future bulle de l'icône de l'extension : le nombre de messages de joueurs arrivés
-depuis la fermeture. Sous-tâche EXT-001.1, validée le 2026-11-28 ; la bulle de l'icône (service worker) et la bulle
-bleue des mentions (après CHAT-001) restent pour la suite d'EXT-001.
+depuis la fermeture. Sous-tâche EXT-001.1, validée le 2026-11-28 ; la bulle de l'icône (service worker, tâche 2.1)
+et la couleur bleue des mentions (tâche 2.2, après CHAT-001) suivent.
 
 ## What Changes
 
@@ -22,8 +22,8 @@ bleue des mentions (après CHAT-001) restent pour la suite d'EXT-001.
   le compte.
 - **Aucune pastille pendant l'activité Chat** : le chat y est la scène et ne peut pas être mis de côté.
 - **Réglage** (onglet Extension, gardé sur l'appareil avec le thème) : notifications « Désactivées », « Uniquement
-  les mentions », « Complètes » (par défaut). Seul « Complètes » montre la pastille tant que les mentions n'existent
-  pas, au bouton comme à l'onglet Chat.
+  les mentions », « Hors jeux (mentions pendant un jeu) » (tâche 2.2), « Complètes » (par défaut), le même aux trois
+  endroits (le bouton, l'onglet Chat, l'icône).
 - Le tiroir : aucun changement du protocole, du serveur ni de l'extension ; le compte se fait dans le client, à partir
   des messages déjà reçus.
 - **Bulle de l'icône** (tâche 2.1 ; l'utilisateur, 2026-11-29 : « à la manière du bouton du volet de gauche, sur
@@ -34,23 +34,55 @@ bleue des mentions (après CHAT-001) restent pour la suite d'EXT-001.
   visible écrit ce « vu » (`slp-seen`), ce qui vide la bulle. La règle de comptage passe dans `packages/shared`
   (`@slopesque/shared/unread`, sans import : le service worker l'embarque seule), avec le ton (rouge, bleu pour la
   mention à venir) ; `apps/web/src/lib/unread.ts` la réexporte et garde ce qui n'est qu'au panneau.
+- **Les mentions en bleu** (tâche 2.2 ; l'utilisateur, 2026-11-29 : « si dans les messages non ouverts il y a une
+  mention de l'utilisateur alors ce dernier aura une couleur bleue, le tout doit fonctionner en fonction du paramètre
+  en dropdown sur les notifications ») : les deux pastilles du panneau et la bulle de l'icône passent au bleu (jeton
+  `--accent`) dès qu'un message non lu me mentionne (CHAT-001). La règle partagée compte, parmi les messages non lus,
+  ceux qui me mentionnent (`unreadTally` ; `mentionsMe` passe de `apps/web/src/lib/mentions.ts` à
+  `packages/shared/src/mentions.ts`, pour le serveur aussi), puis donne nombre, ton et libellé selon le réglage
+  (`unreadBadge`) :
+  - « Complètes » : tous les messages non lus, bleus si l'un d'eux me mentionne, rouges sinon ;
+  - « Uniquement les mentions » : le nombre de messages qui me mentionnent, en bleu ; rien sans mention ;
+  - « Hors jeux » (l'utilisateur, 2026-11-29 : « un entre-deux ») : comme « Complètes » pendant l'activité Chat, comme
+    « Uniquement les mentions » pendant un jeu ou toute autre activité ;
+  - « Désactivées » : rien.
+
+  Le libellé accessible le dit : « 3 nouveaux messages, dont une mention », « 1 nouvelle mention ». La réponse de
+  `POST /api/unread` devient `{ count, mentions, inGame }` : `mentions` au plus 10, `inGame` quand l'activité actuelle
+  du salon n'est pas le Chat ; le service worker applique la règle au réglage de l'appareil. La compatibilité avec
+  l'extension 0.1.0 (publiée pour l'essai) n'est plus demandée (l'utilisateur, 2026-11-29) : aucun champ gardé pour
+  elle.
 
 ## Questions ouvertes
 
-- « Pas de notification quand l'activité du salon n'est pas le Chat » : tranchée pour la bulle de l'icône (décision
-  ci-dessous), à confirmer par l'utilisateur ; un réglage à part (« muet pendant un jeu ») resterait possible.
-- Le réglage par défaut : « Complètes » (la pastille se voit sans rien régler).
+Aucune. Le réglage par défaut reste « Complètes » (la pastille se voit sans rien régler) ; une valeur inconnue ou
+ancienne du réglage gardé sur l'appareil vaut « Complètes ».
 
 ## Décisions
 
-- **La bulle de l'icône compte quelle que soit l'activité** (2026-11-29, tâche 2.1, à confirmer) : la clause « pas de
-  notification quand l'activité du salon n'est pas le Chat » (tâche EXT-001, 2026-11-24) ne s'applique pas. Les mots
+- **« Hors jeux » remplace la clause « pas de notification quand l'activité du salon n'est pas le Chat »** (tâche
+  EXT-001, 2026-11-24 ; l'utilisateur, 2026-11-29, tâche 2.2) : cette clause ambiguë n'est pas une règle ; qui ne veut
+  pas être dérangé pendant une partie choisit « Hors jeux », et une mention le joint encore. L'activité lue est
+  l'activité actuelle du salon (celle que le serveur garde dans les règles du salon), pas celle du moment où le message
+  est arrivé : la bulle dit ce qui attend le joueur maintenant.
+- **« Uniquement les mentions » compte les mentions** (recommandé, confirmé par l'utilisateur le 2026-11-29) : le
+  nombre de messages non lus qui me mentionnent, et non tous les messages non lus dès qu'une mention s'y trouve. Qui
+  choisit ce réglage dit que le reste ne l'intéresse pas ; un « 7 » bleu pour une mention parmi six bavardages lui
+  ferait chercher sept choses, quand « 1 » dit exactement ce qui l'attend. Sous « Complètes », le nombre reste celui de
+  tous les messages, et le bleu dit qu'une mention s'y trouve.
+- **Le serveur prend les mentions d'abord** : la requête limitée à 10 lignes les trie en tête (puis par id) ; sans
+  cela, une mention venue après dix messages ordinaires serait hors de la limite et « Uniquement les mentions » ne la
+  verrait pas. Le tri lit tous les messages du salon depuis le dernier vu (gardés 30 jours au plus), sur l'index du
+  salon ; seule la liste `data.mentions` de chaque ligne est renvoyée au serveur, le compte reste celui de la règle
+  partagée. La réponse gardée 20 s l'est par compte (ses mentions), salon et dernier vu.
+- **La bulle de l'icône compte quelle que soit l'activité** (2026-11-29, tâche 2.1, confirmé par l'utilisateur le
+  2026-11-29, sauf sous « Hors jeux ») : la clause « pas de notification quand l'activité du salon n'est pas le Chat »
+  (tâche EXT-001, 2026-11-24) ne s'applique pas telle quelle. Les mots
   les plus récents de l'utilisateur décrivent la bulle « à la manière du bouton du volet de gauche », qui compte
   justement pendant les jeux (il n'existe que hors de l'activité Chat) ; appliquer la clause rendrait l'icône muette
   dans les moments mêmes où ce bouton compte, et un joueur qui a fermé le panneau ne sait pas quelle activité tourne.
   Les messages comptés restent ceux des joueurs (ni lignes du salon ni résultats de commande), donc un jeu n'ajoute pas
-  de bruit à la bulle. Si l'utilisateur veut la clause, elle deviendra un réglage, avec l'activité dans la réponse du
-  serveur.
+  de bruit à la bulle. La clause est devenue le réglage « Hors jeux », avec l'activité dans la réponse du serveur.
 - **Le panneau ouvert vaut « vu » pour l'icône** : la bulle de l'icône sert quand le panneau est fermé ; ouvert, la
   pastille du tiroir prend le relais. Le « vu » de l'icône n'est écrit que le panneau visible et entré dans son salon.
 - **Une alarme d'une minute plutôt qu'une connexion** : un service worker ne garde pas de WebSocket (arrêté après
@@ -70,6 +102,11 @@ bleue des mentions (après CHAT-001) restent pour la suite d'EXT-001.
   `lib/unread.ts`), `design/composites/Tabs.tsx` (un onglet compté se lit « Chat, 2 nouveaux messages », même quand
   son nom est caché).
 - `tests/e2e` : une étape `run/unread.mjs` dans la suite `run` ; la bulle de l'icône : `run/icon-badge.mjs`.
+- Mentions en bleu et « Hors jeux » (2.2) : `packages/shared` (`mentions.ts` : `mentionsMe` ; `unread.ts` :
+  `unreadTally`, `unreadBadge`, `notifyMode` ; `protocol/unread.ts` : `UnreadAnswer`), `apps/server/src/unread/`
+  (mentions et activité, `test/unread.test.ts`), `apps/extension/src/unread.js` (bleu, réglage), `apps/web`
+  (`useUnreadChat`, `Header`, `LeftDrawer`, `ExtensionTab` ; `lib/mentions.ts` supprimé), `tests/e2e/run/unread.mjs`
+  et `run/icon-badge.mjs`.
 - Bulle de l'icône : `packages/shared` (`unread.ts` : la règle, le ton, « 9+ » ; `protocol/unread.ts` : la requête ;
   `LIMITS.unread` / `unreadIp`), `apps/server/src/unread/` (route, limites, cache ; `test/unread.test.ts`),
   `apps/extension/src/unread.js` (alarme, bulle) et `tools/build.mjs` (permission `alarms`), `apps/web`

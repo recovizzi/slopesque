@@ -27,7 +27,7 @@ export class UnreadController {
           ?.trim()) ||
       ip;
     try {
-      return { ok: true, value: { count: await this.unread.count(q.data, from) } };
+      return { ok: true, value: await this.unread.count(q.data, from) };
     } catch (e) {
       if (e instanceof UserError) return { ok: false, error: e.message };
       throw e;

@@ -27,8 +27,9 @@ joueurs du salon remplit ce rôle.
 - **Citations** (décision de l'utilisateur, 2026-11-29) : une citation montre aussi le pseudo actuel de chaque joueur
   mentionné, sans sa couleur ; le serveur joint à la citation les mentions qui tiennent dans son texte
   (`Quote.mentions`).
-- **Bulle à venir** : `mentionsMe(message, moi)` (`apps/web/src/lib/mentions.ts`), pure, pour la suite d'EXT-001
-  (les pastilles bleues).
+- **Bulle à venir** : `mentionsMe(message, moi)`, pure, pour la suite d'EXT-001 (les pastilles bleues) ; d'abord dans
+  `apps/web/src/lib/mentions.ts`, passée dans `packages/shared/src/mentions.ts` par EXT-001 2.2 (le serveur la lit
+  aussi pour la bulle de l'icône).
 - **Compatibilité** : aucun changement de `PROTOCOL_VERSION` ; tout est additif. L'extension 0.1.0 ne lit pas les
   événements par zod (des types seulement) : elle ignore `data.mentions` et montre « @Pseudo » tel qu'écrit ; le
   serveur accepte un message sans `mentions` comme avant.

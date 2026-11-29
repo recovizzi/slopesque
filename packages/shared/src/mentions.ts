@@ -3,7 +3,8 @@
 // already receives in every message's `from`, usable for nothing but naming a member), where it starts in the text
 // and its length. The client finds them as it sends (findMentions); the server keeps only those it checks
 // (checkMentions: a member of the room, « @ » and his current name at that place); everyone reads them back with
-// mentionsOf, which trusts nothing in `data`.
+// mentionsOf, which trusts nothing in `data`; and mentionsMe says whether a message mentions me (the chat's mark, the
+// blue unread badges). No import: the extension's service worker bundles it with unread.ts.
 
 /** At most this many mentions in one message (more are refused by the intent's schema). */
 export const MAX_MENTIONS = 10;
@@ -83,3 +84,14 @@ export function mentionsOf(data: unknown): Mention[] {
       (m as Mention).len > 1,
   );
 }
+
+/** What is read of a message to know whether it mentions me (a `MessageView` fits, and a row of the server's). */
+export interface MentioningMessage {
+  from: string | null;
+  data?: unknown;
+}
+
+/** The message mentions me (`me`: my account's id, the id the room shows for me) and is not mine: the chat's mark, and
+ *  the blue unread badges (unread.ts: the drawer's, and the extension icon's, counted by the server). */
+export const mentionsMe = (m: MentioningMessage, me: string) =>
+  !!me && m.from !== me && mentionsOf(m.data).some(x => x.id === me);
