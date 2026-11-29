@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkMentions, findMentions, MAX_MENTIONS, mentionsOf } from './mentions.js';
+import { checkMentions, findMentions, MAX_MENTIONS, mentionsMe, mentionsOf } from './mentions.js';
 
 const LEA = { id: 'a1', name: 'Léa' },
   LEANDRE = { id: 'a2', name: 'Léandre' },
@@ -73,5 +73,22 @@ describe('mentionsOf', () => {
         mentions: [{ id: 'a1', at: 0, len: 4 }, { id: 3, at: 0, len: 4 }, { id: 'a2', at: -1, len: 2 }, null],
       }),
     ).toEqual([{ id: 'a1', at: 0, len: 4 }]);
+  });
+});
+
+describe('mentionsMe', () => {
+  const at = (id: string) => ({ mentions: [{ id, at: 0, len: 4 }] });
+  it("another player's message that mentions me", () => {
+    expect(mentionsMe({ from: 'mia', data: at('me') }, 'me')).toBe(true);
+  });
+  it('not when it mentions someone else, mentions nobody, or is mine', () => {
+    expect(mentionsMe({ from: 'mia', data: at('leo') }, 'me')).toBe(false);
+    expect(mentionsMe({ from: 'mia', data: null }, 'me')).toBe(false);
+    expect(mentionsMe({ from: 'mia' }, 'me')).toBe(false);
+    expect(mentionsMe({ from: 'me', data: at('me') }, 'me')).toBe(false);
+  });
+  it('not before my account is known, nor from malformed data', () => {
+    expect(mentionsMe({ from: 'mia', data: at('') }, '')).toBe(false);
+    expect(mentionsMe({ from: 'mia', data: { mentions: [{ id: 'me' }] } }, 'me')).toBe(false);
   });
 });

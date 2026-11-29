@@ -11,5 +11,12 @@ export const unreadQuerySchema = z.object({
 });
 export type UnreadQuery = z.infer<typeof unreadQuerySchema>;
 
-/** The players' messages after `since` that are not mine (up to UNREAD_CAP). */
-export type UnreadResult = Ack<{ count: number }>;
+/** The players' messages after `since` that are not mine (`count`), those of them that mention the asking account
+ *  (`mentions`), each up to UNREAD_CAP, and whether the room's activity is not the Chat (`inGame`, read by the « Hors
+ *  jeux » setting). The badge itself is the shared rule's, applied by the service worker (unread.ts, unreadBadge). */
+export interface UnreadAnswer {
+  count: number;
+  mentions: number;
+  inGame: boolean;
+}
+export type UnreadResult = Ack<UnreadAnswer>;
