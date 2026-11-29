@@ -1,8 +1,12 @@
 // A player's text, rendered by React (no HTML string): links (`.msg-link`, opened in a new tab), custom emoji
-// (`.emoji-custom` pictures), standard emoji, the rest as text. The segments come from lib/rich-text.ts parseRich.
-// A fragment: the caller wraps it (`<span className="msg-caption"><RichText …/></span>`).
+// (`.emoji-custom` pictures), standard emoji, mentions (`.msg-mention`: « @ » and the name in the player's colour,
+// `--mention-color`; `is-me` when it names me, `is-gone` once the player is no longer in the room), the rest as text.
+// The segments come from lib/rich-text.ts parseRich. A fragment: the caller wraps it
+// (`<span className="msg-caption"><RichText …/></span>`).
 import { Fragment } from 'react';
 import { parseRich, type RichOptions } from '../../lib/rich-text';
+import { cls, cssVars } from '../cls';
+import { colorOf } from '../primitives/Avatar';
 
 export type RichTextProps = RichOptions & { text: string };
 
@@ -30,6 +34,14 @@ export function RichText({ text, ...o }: RichTextProps) {
             title={`:${s.name}:`}
             draggable={false}
           />
+        ) : s.kind === 'mention' ? (
+          <span
+            key={i}
+            className={cls('msg-mention', s.me && 'is-me', s.hue === null && 'is-gone')}
+            style={cssVars({ 'mention-color': s.hue === null ? null : colorOf(s.hue) })}
+          >
+            @{s.name}
+          </span>
         ) : (
           <Fragment key={i}>{s.text}</Fragment>
         ),

@@ -1,8 +1,9 @@
-// The suggestions above the chat's field, while typing `:co` (emoji), `/` (the commands) or a command's arguments:
+// The suggestions above the chat's field, while typing `:co` (emoji), `/` (the commands), a command's arguments or
+// `@` (the members to mention: their picture and name in their colour):
 // ↑ ↓ to choose, Entrée or Tab to write it, Échap to leave (useDraft.ts), a click to take one (the focus stays in the
 // field). Fixed above the field, as wide as it (320 px at most).
 import { useState, type CSSProperties } from 'react';
-import { cls } from '../../../design';
+import { Avatar, cls, Who } from '../../../design';
 import type { Suggestion } from '../../../lib/emoji';
 
 interface Shown {
@@ -50,7 +51,16 @@ export function SuggestionList({ list, onChoose }: { list: Suggestions; onChoose
             onChoose(it);
           }}
         >
-          {it.cmd !== undefined ? (
+          {it.who ? (
+            <>
+              <span className="sg-emoji">
+                <Avatar name={it.code} hue={it.who.hue} photo={it.who.photo} size="xs" />
+              </span>
+              <span className="sg-code">
+                @<Who name={it.code} hue={it.who.hue} />
+              </span>
+            </>
+          ) : it.cmd !== undefined ? (
             <>
               <span className="sg-code">
                 {it.arg ? '' : '/'}

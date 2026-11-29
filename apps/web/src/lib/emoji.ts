@@ -76,7 +76,8 @@ export function expandCodes(text: string, custom: CustomEmoji[]) {
 }
 
 /** A line of the suggestions above the field: an emoji (`emoji`, or a custom one's `url`), a chat command (`cmd`:
- *  what it does), or one of its arguments (`arg`; `fill`: the message once chosen). */
+ *  what it does), one of its arguments (`arg`; `fill`: the message once chosen), or a member to mention (`who`; his
+ *  name in `code`). */
 export interface Suggestion {
   code: string;
   emoji?: string;
@@ -84,6 +85,7 @@ export interface Suggestion {
   cmd?: string;
   fill?: string;
   arg?: boolean;
+  who?: { id: string; hue: number; photo: string | null };
 }
 /** The text before the caret with its trailing `:par` replaced by the suggestion taken: a standard emoji is written
  *  itself (« :rir » → 😂), a custom one stays its `:name: ` (it is shown as its picture). */

@@ -35,7 +35,8 @@ export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal
   const roomMembers = useStore(s => s.room!.members),
     me = useStore(s => s.account)!.id;
   const [draft, setDraft, storeDraft] = useKeptDraft(me),
-    [menu, setMenu] = useState(false);
+    [menu, setMenu] = useState(false),
+    [picked, setPicked] = useState<{ id: string; name: string }[]>([]); // members taken after « @ », this message
   const [gif, setGif] = useState<Element | null>(null),
     [emoji, setEmoji] = useState<Element | null>(null); // the windows open, next to the « + »
   const plusRef = useRef<HTMLButtonElement>(null),
@@ -52,6 +53,8 @@ export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal
     inputRef,
     onModal,
     hideSuggestions: suggestions.hide,
+    picked,
+    clearPicked: () => setPicked([]),
   });
   const typing = useDraft({
     draft,
@@ -65,6 +68,7 @@ export function Composer({ inputRef, files, replyTo, setReplyTo, custom, onModal
       setReplyTo(null);
       return true;
     },
+    onMention: who => setPicked(list => [who, ...list.filter(x => x.name !== who.name)]),
   });
   useEscapeChain(files, inputRef, menu || !!gif || !!emoji);
 

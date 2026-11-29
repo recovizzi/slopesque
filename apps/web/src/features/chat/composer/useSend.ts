@@ -1,8 +1,8 @@
 // What the chat's field sends (openspec: chat-activity): a message (its `:codes:` as emoji, the message it answers,
-// the picture waiting with it), or a command — /activity, /hote, /credit-social, /kick, /effet — that is not a message
+// the picture waiting with it, who it mentions — openspec: add-mentions), or a command — /activity, /hote, /credit-social, /kick, /effet — that is not a message
 // to everyone: what fails is said to me only (the store's note).
 import type { FormEvent, RefObject } from 'react';
-import type { MessageView } from '@slopesque/shared';
+import { findMentions, type MessageView } from '@slopesque/shared';
 import { request, upload } from '../../../app/net';
 import { useStore } from '../../../app/store';
 import { expandCodes, loadCodes, type CustomEmoji } from '../../../lib/emoji';
@@ -27,6 +27,9 @@ interface SendDeps {
   inputRef: RefObject<HTMLInputElement | null>;
   hideSuggestions: () => void;
   onModal: (m: ChatModal) => void;
+  /** The members taken from the suggestions after « @ » (the latest first): they win over a namesake. */
+  picked: readonly { id: string; name: string }[];
+  clearPicked: () => void;
 }
 
 export function useSend(d: SendDeps) {
@@ -122,7 +125,12 @@ export function useSend(d: SendDeps) {
     await loadCodes();
     if (useStore.getState().conn !== 'ok')
       return note('Reconnexion en cours : ton message partira quand le salon sera de retour.');
-    const body = { text: expandCodes(text, d.custom), replyTo: d.replyTo?.id ?? null };
+    const sent = expandCodes(text, d.custom),
+      st = useStore.getState(),
+      me = st.account?.id ?? '';
+    // « @name » of a member, the one taken from the suggestions first; the server checks each one
+    const mentions = findMentions(sent, [...d.picked, ...(st.room?.members ?? []).filter(m => m.id !== me)]);
+    const body = { text: sent, replyTo: d.replyTo?.id ?? null, ...(mentions.length ? { mentions } : {}) };
     // gone from the device as it leaves: the panel closed before the server answers must not find it again (sent twice)
     d.storeDraft('');
     let r: { ok: boolean; error?: string };
@@ -144,6 +152,7 @@ export function useSend(d: SendDeps) {
     // emptied only if it still holds what left: a next message typed while the server answered is kept
     if ((d.inputRef.current?.value ?? '').trim() === text) d.setDraft('');
     d.setReplyTo(null);
+    d.clearPicked();
     d.files.dropAttach();
     note('');
     refocus();

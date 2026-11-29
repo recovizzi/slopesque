@@ -147,3 +147,22 @@ describe('suggestions', () => {
     );
   });
 });
+
+describe('mention suggestions', () => {
+  test('a member: his picture (or letter) and « @name » in his colour', () => {
+    const items = [{ code: 'Hugo', who: { id: 'h', hue: 30, photo: null } }];
+    const shown: Suggestions = {
+      shown: { items, index: 0, style: {} },
+      isOpen: true,
+      current: undefined,
+      show: none,
+      hide: none,
+      move: none,
+    };
+    const out = html(<SuggestionList list={shown} onChoose={none} />);
+    expect(out).toContain(
+      '<li role="option" class="on" aria-selected="true"><span class="sg-emoji"><span class="avatar',
+    );
+    expect(out).toMatch(/<span class="sg-code">@<b style="color:[^"]+">Hugo<\/b><\/span><\/li>/);
+  });
+});

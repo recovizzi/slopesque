@@ -74,6 +74,15 @@ describe('loadChat / saveChat', () => {
     expect(c.hasMore).toBe(true);
     expect(c.start).toBeNull();
   });
+  test("a message's mentions are kept with it", () => {
+    const mentions = [{ id: 'b', at: 0, len: 4 }];
+    saveChat('s', 'r', 'me', {
+      messages: [{ ...msg(1), text: '@Léa', data: { mentions } }],
+      hasMore: false,
+      start: null,
+    });
+    expect(loadChat('s', 'r', 'me')!.messages[0]!.data).toEqual({ mentions });
+  });
   test('the messages the server deleted (past the retention) are left out', () => {
     const old = msg(1, Date.now() - RETENTION.messages - 1000);
     saveChat('s', 'r', 'me', { messages: [old, msg(2)], hasMore: false, start: 'begin' });
