@@ -10,6 +10,7 @@ import { games } from './run/games.mjs';
 import { gifs } from './run/gifs.mjs';
 import { gamesExtras } from './run/games-extras.mjs';
 import { lowtideEffects } from './run/lowtide-effects.mjs';
+import { mentions } from './run/mentions.mjs';
 import { narrowOffline } from './run/narrow.mjs';
 import { persistent } from './run/persistent.mjs';
 import { pictures } from './run/pictures.mjs';
@@ -25,6 +26,7 @@ const key = admin('rooms:create', '--name', 'Les pays (e2e)').match(/[A-Z0-9]{4}
 
 const { A, B, a, b } = await chat({ key });
 await chatExtras({ A, B, a, b });
+await mentions({ A, B, a, b });
 await pictures({ a, b });
 await gifs({ a, b });
 await picturesExtras({ a, b });
