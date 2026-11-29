@@ -6,6 +6,7 @@
 // seen », never returns a message; a room the account isn't a member of counts 0 (nothing told about it).
 import { Inject, Injectable } from '@nestjs/common';
 import { and, desc, eq, gt, inArray, isNotNull, ne, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { canonicalCode, CODE_MIN_LEN } from '@slopesque/engines';
 import { COUNTED_KINDS, LIMITS, UNREAD_CAP, unreadTally, type UnreadAnswer, type UnreadQuery } from '@slopesque/shared';
 import { AccountsService } from '../accounts/accounts.service.js';
@@ -17,6 +18,8 @@ import { UserError } from '../errors.js';
 
 const CACHE_MS = 20_000; // the same question again within 20 s (two browsers, a retry): the same answer
 const NOTHING: UnreadAnswer = { count: 0, mentions: 0, inGame: false };
+/** The message a reply answers (its author: a reply to `me` is a mention of `me`). */
+const quoted = alias(messages, 'quoted');
 
 @Injectable()
 export class UnreadService {
@@ -64,7 +67,8 @@ export class UnreadService {
    *  the rule's own kinds and author (messages_room: room, id), and takes the messages that mention `me` first: the
    *  first UNREAD_CAP rows hold every mention up to the cap, and still UNREAD_CAP rows when there are as many messages
    *  (« 9+ »). The shared rule counts what it found, each row's current `data` read by its one predicate of a mention
-   *  (mentionsMe): the SQL order is only a hint for which rows come first. */
+   *  (mentionsMe, with the quoted message's author for a reply): the SQL order is only a hint for which rows come
+   *  first. */
   private async unread(me: string, key: string, since: number): Promise<UnreadAnswer> {
     const [room] = await this.db
       .select({ id: rooms.id, activity: sql<string | null>`${rooms.rules} -> 'activity' ->> 'activity'` })
@@ -73,20 +77,23 @@ export class UnreadService {
       .where(eq(rooms.key, key))
       .limit(1);
     if (!room) return NOTHING;
-    // the rows that mention `me` first (a hint for the cap), the three forms mentionsMe reads (add-mentions, decision
-    // 7): `me` in data.mentions, an « @everyone », an « @activity » whose frozen data.participants hold `me`
+    // the rows that mention `me` first (a hint for the cap), the forms mentionsMe reads (add-mentions, decision 7):
+    // `me` in data.mentions, an « @everyone », an « @activity » whose frozen data.participants hold `me`, a reply to
+    // one of `me`'s messages (its author read from the quoted row, in the same room)
     const has = (x: unknown) => sql`${messages.data} -> 'mentions' @> ${JSON.stringify([x])}::jsonb`;
     const mentioned = sql<boolean>`coalesce(${has({ id: me })} or ${has({ special: 'everyone' })} or (${has({
       special: 'activity',
-    })} and ${messages.data} -> 'participants' @> ${JSON.stringify([me])}::jsonb), false)`;
+    })} and ${messages.data} -> 'participants' @> ${JSON.stringify([me])}::jsonb) or ${quoted.authorId} = ${me}, false)`;
     const rows = await this.db
       .select({
         id: messages.id,
         from: messages.authorId,
         kind: messages.kind,
         data: messages.data,
+        quotedFrom: quoted.authorId,
       })
       .from(messages)
+      .leftJoin(quoted, and(eq(quoted.id, messages.replyTo), eq(quoted.roomId, messages.roomId)))
       .where(
         and(
           eq(messages.roomId, room.id),
@@ -98,7 +105,8 @@ export class UnreadService {
       )
       .orderBy(desc(mentioned), messages.id)
       .limit(UNREAD_CAP);
-    const { count, mentions } = unreadTally(rows, me, since);
+    const read = rows.map(({ quotedFrom, ...m }) => ({ ...m, reply: { from: quotedFrom } }));
+    const { count, mentions } = unreadTally(read, me, since);
     return { count, mentions, inGame: (room.activity ?? 'chat') !== 'chat' };
   }
 }
