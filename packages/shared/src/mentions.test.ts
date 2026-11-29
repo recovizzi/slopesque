@@ -113,6 +113,17 @@ describe('checkMentions: the special words', () => {
   });
 });
 
+describe('mentionsMe: a reply to my message', () => {
+  it('counts as a mention of me, never my own reply, nor a reply to someone else or to a gone message', () => {
+    expect(mentionsMe({ from: 'mia', data: null, reply: { from: 'me' } }, 'me')).toBe(true);
+    expect(mentionsMe({ from: 'me', data: null, reply: { from: 'me' } }, 'me')).toBe(false);
+    expect(mentionsMe({ from: 'mia', data: null, reply: { from: 'leo' } }, 'me')).toBe(false);
+    expect(mentionsMe({ from: 'mia', data: null, reply: { from: null } }, 'me')).toBe(false);
+    expect(mentionsMe({ from: 'mia', reply: null }, 'me')).toBe(false);
+    expect(mentionsMe({ from: 'mia', reply: { from: '' } }, '')).toBe(false);
+  });
+});
+
 describe('mentionsMe: members, « @everyone », « @activity »', () => {
   const msg = (from: string | null, data: unknown) => ({ from, data });
   it('a mention of the member, not of another', () => {

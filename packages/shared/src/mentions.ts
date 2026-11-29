@@ -7,7 +7,8 @@
 // (findMentions); the server keeps only those it checks (checkMentions: a member of the room, « @ » and his current
 // name at that place; a special word at its place, an « @activity » with participants); everyone reads them back
 // with mentionsOf and participantsOf, which trust nothing in `data`; and mentionsMe says whether a message mentions
-// me (the chat's mark, the blue unread badges): the one place that knows a special mention includes me. No import:
+// me (the chat's mark, the blue unread badges), a reply to my message included: the one place that knows a special
+// mention or a reply includes me. No import:
 // the extension's service worker bundles it with unread.ts.
 
 /** At most this many mentions in one message (more are refused by the intent's schema). */
@@ -139,19 +140,22 @@ export function participantsOf(data: unknown): string[] {
 export const mentionTargets = (m: Mention, memberId: string, participants: readonly string[]) =>
   'id' in m ? m.id === memberId : m.special === 'everyone' || participants.includes(memberId);
 
-/** What is read of a message to know whether it mentions me: its author (null: the room) and its data (a
- *  `MessageView` fits; a row of the server's as `{ from: authorId, data }`). */
+/** What is read of a message to know whether it mentions me: its author (null: the room), its data, and the author
+ *  of the message it answers (a `MessageView` fits, its `reply` a Quote; a row of the server's as
+ *  `{ from: authorId, data, reply: { from: quoted's authorId } }`). */
 export interface MentioningMessage {
   from: string | null;
   data?: unknown;
+  reply?: { from: string | null } | null;
 }
 
 /** The message mentions me (`me`: my account's id, the id the room shows for me) and is not mine: a mention of me, an
- *  « @everyone », or an « @activity » whose frozen participants hold me. Everything is in the message: no list of
- *  members nor activity is needed. The chat's mark, and the blue unread badges (unread.ts: the drawer's, and the
- *  extension icon's, counted by the server). */
+ *  « @everyone », an « @activity » whose frozen participants hold me, or a reply to one of my messages (someone
+ *  answers me). Everything is in the message: no list of members nor activity is needed. The chat's mark, and the
+ *  blue unread badges (unread.ts: the drawer's, and the extension icon's, counted by the server). */
 export function mentionsMe(m: MentioningMessage, me: string): boolean {
   if (!me || m.from === me) return false;
+  if (m.reply?.from === me) return true;
   const participants = participantsOf(m.data);
   return mentionsOf(m.data).some(x => mentionTargets(x, me, participants));
 }
