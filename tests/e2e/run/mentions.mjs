@@ -1,7 +1,9 @@
 // Mentions (openspec: add-mentions): A (Léa) types « @ », the room's members are suggested, Tab takes Hugo, the message
 // leaves; B (Hugo) sees it marked as mentioning him, A sees « @Hugo » in Hugo's colour, unmarked; B answers with
-// « @Léa » taken by Entrée. B renames himself « Hugues »: A's old message shows « @Hugues ». No account id nor code in
-// any message's text. Captures at the usual width and at 360 px, light and dark; Hugo gets his pseudo back after.
+// « @Léa » taken by Entrée, then replies to A's message (the reply bar shows « @Hugo » without colour). B renames
+// himself « Hugues »: A's old message shows « @Hugues » in his colour, and at both A and B the reply's quote shows
+// « @Hugues » without colour (as does the bubble over it). No account id nor code in any message's text. Captures at
+// the usual width and at 360 px, light and dark; Hugo gets his pseudo back after.
 import { check, shot, until } from '../lib.mjs';
 import { closeSmall, scheme, smallPanel } from './helpers.mjs';
 
@@ -16,8 +18,13 @@ async function rename(p, name) {
   await p.frame.locator('.drawer-right [aria-label="Fermer"]').click();
 }
 
-/** The last message of `frame` that holds `words`. */
-const msg = (frame, words) => frame.locator('.msg:not(.sys)', { hasText: words }).last();
+/** The last message of `frame` that holds `words` (not a reply: its quote may hold them too). */
+const msg = (frame, words) => frame.locator('.msg:not(.sys):not(.is-reply)', { hasText: words }).last();
+/** The reply `words` in `frame`, and its quote. */
+const replyIn = (frame, words) => frame.locator('.msg.is-reply', { hasText: words }).last();
+const quoteOf = reply => reply.locator('.reply-ref .reply-quote');
+/** A quote's mention shown with no member colour: no mention mark nor colour set inside it. */
+const uncoloured = async loc => (await loc.locator('.msg-mention, [style*="--mention-color"]').count()) === 0;
 
 /** Captures of the panel `P` at 360 px, light then dark (its usual scheme back after); `prepare` readies the view. */
 async function narrow(P, p, name, prepare = async () => {}) {
@@ -104,6 +111,21 @@ export async function mentions({ A, B, a, b }) {
     await small.frame.locator('[name="text"]').fill('');
   });
 
+  // ---- B replies to A's message that mentions him: the reply bar quotes « @Hugo », without colour
+  await atB.locator('.msg-body').hover();
+  await atB.locator('.react-reply').click();
+  const bar = b.frame.locator('.reply-bar .reply-quote');
+  check(
+    (await until(async () => (await text(bar)) === 'Coucou @Hugo on joue ?')) && (await uncoloured(bar)),
+    'mentions: the reply bar quotes « @Hugo », without colour',
+  );
+  await fieldB.fill('je réponds');
+  await fieldB.press('Enter');
+  check(
+    await until(async () => (await text(quoteOf(replyIn(a.frame, 'je réponds')))) === 'Coucou @Hugo on joue ?'),
+    'mentions: Léa sees Hugo’s reply quoting « @Hugo »',
+  );
+
   // ---- no account id nor code in any message's text
   const all = (await a.frame.locator('.msg').allTextContents()).join('\n');
   check(
@@ -125,6 +147,30 @@ export async function mentions({ A, B, a, b }) {
     await until(async () => (await text(atB.locator('.msg-mention.is-me'))) === '@Hugues'),
     'mentions: Hugues sees his new pseudo in the old message',
   );
+  // ---- the reply's quote follows the rename too, at both: « @Hugues », without colour (the message keeps his)
+  for (const [p, who] of [
+    [a, 'Léa'],
+    [b, 'Hugues'],
+  ]) {
+    const quote = quoteOf(replyIn(p.frame, 'je réponds'));
+    check(
+      (await until(async () => (await text(quote)) === 'Coucou @Hugues on joue ?', 8000)) && (await uncoloured(quote)),
+      `mentions: ${who} sees « @Hugues » in the reply’s quote, without colour`,
+    );
+    check(
+      (await quote.evaluate(e => getComputedStyle(e).color)) !== color,
+      `mentions: ${who}: the quote is not in Hugo’s colour`,
+    );
+  }
+  await replyIn(a.frame, 'je réponds').locator('.reply-ref').hover();
+  const pop = a.frame.locator('.quote-pop:not([hidden]) .msg-body');
+  check(
+    (await until(async () => (await text(pop)).includes('Coucou @Hugues on joue ?'))) && (await uncoloured(pop)),
+    'mentions: the bubble over the quote shows « @Hugues », without colour',
+  );
+  await a.frame.locator('[name="text"]').hover();
+  await shot(a.page, '02q-mention-quote-renamed');
+  await shot(b.page, '02q-mention-quote-renamed-dark');
   await shot(a.page, '02p-mention-renamed');
   await shot(b.page, '02p-mention-renamed-dark');
   await narrow(A, a, '02p-mention-renamed', small =>
