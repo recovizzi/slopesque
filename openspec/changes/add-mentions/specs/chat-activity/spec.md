@@ -85,15 +85,6 @@ MUST garder les mentions.
 - **WHEN** Hugo a mentionné « @Zoé » et que le compte de Zoé a été supprimé depuis
 - **THEN** le message montre « @Zoé » grisé en italique
 
-### Requirement: Mentions et extension publiée
-Les mentions MUST NOT changer la version du protocole : le champ des mentions est facultatif dans les intentions et
-rangé dans les données du message ; une extension qui ne les connaît pas MUST montrer le texte tel qu'écrit
-(« @Hugo ») et MUST pouvoir envoyer un message sans mention comme avant.
-
-#### Scenario: L'extension 0.1.0
-- **WHEN** un joueur sur l'extension 0.1.0 reçoit « salut @Hugo » qui mentionne Hugo
-- **THEN** il voit « salut @Hugo » en texte, sans erreur
-
 ### Requirement: Mentions spéciales @everyone et @activity
 Un joueur SHALL pouvoir mentionner tout un groupe par deux mots réservés, écrits tels quels dans le texte : « @everyone »
 vise **tous les membres du salon** ; « @activity » vise **les participants de l'activité en cours**, figés par le serveur

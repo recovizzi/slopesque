@@ -14,7 +14,7 @@ condition : l'hôte est **absent depuis 5 min ou plus** (ou a quitté le salon).
     « 1 min » au moins) et <reste> est le temps jusqu'aux 5 min, arrondi vers le haut (1 au moins).
   - le demandeur est déjà l'hôte : « Tu es déjà l'hôte. »
 
-Le serveur MUST écrire ces refus (la réponse d'erreur de la commande) : un client plus ancien les affiche tels quels.
+Le serveur MUST écrire ces refus (la réponse d'erreur de la commande) ; le panneau les affiche tels quels.
 Le rôle ne MUST jamais changer de main tout seul : cela remplace la reprise automatique par le plus ancien joueur,
 jugée peu claire.
 

@@ -5,7 +5,8 @@ Une faute de frappe, une mention oubliée, un mot de trop : aujourd'hui un messa
 **5 minutes** qui suivent l'envoi, autant de fois qu'il le veut dans ce délai ; un crayon dans la barre du message, le
 champ du chat qui passe en mode modification, et la nouvelle version vue de tous, en direct, jusque dans les
 citations et les mentions. L'exigence de compatibilité avec l'extension publiée 0.1.0 est levée (2026-11-29) : le
-protocole prend la forme la plus nette, sans repli (la version du protocole change à part).
+protocole prend la forme la plus nette, sans repli (la version du protocole change à part : `update-protocol-v2`,
+protocole 2).
 
 ## What Changes
 
@@ -28,7 +29,7 @@ protocole prend la forme la plus nette, sans repli (la version du protocole chan
   texte, une ligne grise « Image retirée » (« Sticker retiré », « GIF retiré ») avec la marque, qui ne compte plus
   parmi les non-lus, ses citations disant les mêmes mots. Une image du chat retirée est supprimée (base et stockage)
   sauf si un autre message la montre ; un sticker reste dans la bibliothèque ; un GIF est seulement détaché.
-- **Protocole** : l'intention `chat:edit { id, text, mentions?, removeMedia? }` (limitée comme l'envoi) et l'événement
+- **Protocole** : l'intention `chat:edit { id, text, mentions, removeMedia? }` (limitée comme l'envoi) et l'événement
   `message-edited { message, quote }` : le message remplacé à sa place (même identifiant), et la citation nouvelle des
   réponses qui le citent. `MessageView.editedAt` (l'heure de la dernière modification). Refus en clair : « Ce message
   ne peut plus être modifié. », « Tu ne peux modifier que tes messages. », « Le message ne peut pas être vide. »,

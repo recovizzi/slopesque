@@ -3,13 +3,14 @@
 - [x] 1.1 [spec] Ce que l'identifiant de compte expose aujourd'hui, comparaison (A) identifiant public, (B) numéro
       de membre, (C) dérivé non réversible, (D) identifiant actuel ; choix (D) (`design.md`, décision 1)
 - [x] 1.2 [spec] Exigences « Mentionner un joueur », « Mentions vérifiées par le serveur », « Affichage d'une
-      mention », « Mentions et extension publiée » (`chat-activity`)
+      mention », « Mentions et extension publiée » (`chat-activity` ; cette dernière retirée le 2026-11-29 avec la
+      compatibilité avec 0.1.0 : `update-protocol-v2`)
 
 ## 2. Protocole et serveur
 
 - [x] 2.1 [shared] `mentions.ts` : `MAX_MENTIONS`, `findMentions`, `checkMentions`, `mentionsOf` (tests) ; champ
       facultatif `mentions` dans `chat:send`, `chat:media`, `chat:gif`, `sticker:send` ; empreintes du protocole
-      mises à jour (ajouts seulement)
+      mises à jour (ajouts seulement) ; obligatoire depuis le 2026-11-29 (`update-protocol-v2`)
 - [x] 2.2 [server] `ChatRoom.mentions` : membres du salon, refus d'un inconnu, mentions gardées dans `messages.data`
       (aucune migration) ; `test/mentions.test.ts` (identifiant inventé, joueur d'un autre salon, place fausse,
       renommage, aucun code ni HMAC envoyé)

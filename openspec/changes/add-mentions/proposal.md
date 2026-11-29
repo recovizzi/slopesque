@@ -15,8 +15,9 @@ joueurs du salon remplit ce rôle.
   « @Pseudo » tapé à la main vaut aussi mention ; un joueur choisi dans la liste l'emporte sur un homonyme.
 - **Message** : le texte garde « @Pseudo » lisible tel qu'écrit à l'envoi ; le message porte en plus, dans
   `data.mentions`, la liste de qui est mentionné (`id` du membre, place `at` et longueur `len` dans le texte), au plus
-  10. L'intention (`chat:send`, et le texte d'une image, d'un sticker ou d'un GIF) accepte un champ facultatif
-  `mentions` : `{ id, at }[]`.
+  10. L'intention (`chat:send`, et le texte d'une image, d'un sticker ou d'un GIF) porte un champ `mentions` :
+  `{ id, at }[]` (facultatif d'abord, pour l'extension 0.1.0 ; obligatoire depuis le 2026-11-29, vide sans mention :
+  `update-protocol-v2`).
 - **Serveur** : chaque mention est vérifiée (`checkMentions`, `packages/shared`) : un membre du salon, sinon le
   message est refusé (« Ce joueur n'est pas dans le salon. ») ; à sa place, « @ » et son pseudo actuel, sinon la
   mention est retirée (le message part) ; la longueur est mesurée par le serveur. Gardé en base dans `messages.data`
@@ -33,16 +34,18 @@ joueurs du salon remplit ce rôle.
 - **Bulle à venir** : `mentionsMe(message, moi)`, pure, pour la suite d'EXT-001 (les pastilles bleues) ; d'abord dans
   `apps/web/src/lib/mentions.ts`, passée dans `packages/shared/src/mentions.ts` par EXT-001 2.2 (le serveur la lit
   aussi pour la bulle de l'icône) ; elle sait aussi qu'« @everyone » et « @activity » me visent (décision 7).
-- **Compatibilité** : aucun changement de `PROTOCOL_VERSION` ; tout est additif. L'extension 0.1.0 ne lit pas les
-  événements par zod (des types seulement) : elle ignore `data.mentions` et montre « @Pseudo » tel qu'écrit ; le
-  serveur accepte un message sans `mentions` comme avant.
+- **Compatibilité** (levée le 2026-11-29 par l'utilisateur, `update-protocol-v2` : protocole 2, l'extension publiée
+  doit être mise à jour ; ce qui suit était le raisonnement d'origine) : aucun changement de `PROTOCOL_VERSION` ; tout
+  était additif. L'extension 0.1.0 ne lisait pas les événements par zod (des types seulement) : elle ignorait
+  `data.mentions` et montrait « @Pseudo » tel qu'écrit ; le serveur acceptait un message sans `mentions`.
 
 ## Questions ouvertes
 
 - **Liaison d'un salon à l'autre** : l'identifiant d'un joueur est le même dans tous ses salons (il l'est déjà
   aujourd'hui, dans chaque message, réaction et membre). Deux joueurs qui partagent deux salons peuvent donc savoir
   qu'il s'agit du même compte, même renommé. Ni l'identifiant public (A) ni l'identifiant actuel (D) n'y changent
-  rien ; seul un alias propre à chaque salon, partout dans le protocole, l'empêcherait (rupture avec 0.1.0, un
+  rien ; seul un alias propre à chaque salon, partout dans le protocole, l'empêcherait (une nouvelle version du
+  protocole — la compatibilité avec 0.1.0 n'est plus demandée depuis le 2026-11-29 —, un
   changement à part). À trancher par l'utilisateur s'il le souhaite.
 - `@hôte` : non demandé, non fait. `@everyone` et `@activity` : demandés le 2026-11-29 (`design.md`, décision 7).
 - La notification hors du chat (pastilles bleues, bulle de l'icône) : suite d'EXT-001, qui lit `mentionsMe`.
@@ -57,8 +60,8 @@ joueurs du salon remplit ce rôle.
 ## Impact
 
 - `packages/shared` : `mentions.ts` (`MAX_MENTIONS`, `findMentions`, `checkMentions`, `mentionsOf`) + tests ;
-  `protocol/chat.ts` (`mentions` facultatif dans `chat:send`, `chat:media`, `chat:gif`, `sticker:send`) ; empreintes
-  de `protocol.test.ts` mises à jour (ajouts seulement).
+  `protocol/chat.ts` (`mentions` dans `chat:send`, `chat:media`, `chat:gif`, `sticker:send` : facultatif, puis
+  obligatoire avec `update-protocol-v2`) ; empreintes de `protocol.test.ts` mises à jour.
 - `apps/server` : `chat/chat-room.service.ts` (vérification), `chat/chat.service.ts` (`data` à l'insertion),
   `chat/chat.gateway.ts`, `chat/library.service.ts` ; `test/mentions.test.ts`.
 - `apps/web` : `lib/mentions.ts` (`mentionsMe`), `lib/rich-text.ts` et `design/composites/RichText.tsx` (le segment

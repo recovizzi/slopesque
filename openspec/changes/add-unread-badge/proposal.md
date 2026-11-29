@@ -50,8 +50,8 @@ et la couleur bleue des mentions (tâche 2.2, après CHAT-001) suivent.
   Le libellé accessible le dit : « 3 nouveaux messages, dont une mention », « 1 nouvelle mention ». La réponse de
   `POST /api/unread` devient `{ count, mentions, inGame }` : `mentions` au plus 10, `inGame` quand l'activité actuelle
   du salon n'est pas le Chat ; le service worker applique la règle au réglage de l'appareil. La compatibilité avec
-  l'extension 0.1.0 (publiée pour l'essai) n'est plus demandée (l'utilisateur, 2026-11-29) : aucun champ gardé pour
-  elle.
+  l'extension 0.1.0 (publiée pour l'essai) n'est plus demandée (l'utilisateur, 2026-11-29 ; protocole 2 :
+  `update-protocol-v2`) : aucun champ gardé pour elle.
 
 ## Questions ouvertes
 

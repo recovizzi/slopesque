@@ -38,7 +38,8 @@ Conclusion : l'identifiant de compte n'est pas un secret et ne donne aucun pouvo
 **Goals:**
 - Une mention vise toujours la bonne personne, même renommée ; aucun secret ni rien d'utilisable dans le message.
 - Le pseudo actuel et la couleur à l'affichage ; un joueur parti lisible (« @ancien pseudo », grisé).
-- Une extension 0.1.0 montre un texte lisible ; aucun changement de `PROTOCOL_VERSION`.
+- ~~Une extension 0.1.0 montre un texte lisible ; aucun changement de `PROTOCOL_VERSION`.~~ Levé le 2026-11-29
+  (`update-protocol-v2`) : protocole 2, l'extension publiée doit être mise à jour.
 - Une fonction pure `mentionsMe` pour les pastilles d'EXT-001.
 
 **Non-Goals:**
@@ -66,16 +67,16 @@ l'identifiant de compte, un identifiant de plus pour la mention ne cache rien de
 l'identifiant actuel avec un nom différent ; son seul avantage, que l'UUID interne ne serve plus qu'au serveur (la
 console d'admin), ne pèse pas : la console n'est pas accessible aux joueurs. (B) et (C) par salon n'empêcheraient la
 liaison d'un salon à l'autre que si **tout** le protocole passait à cet alias (`from`, réactions, `me`, places…) :
-une rupture avec l'extension 0.1.0, un changement à part s'il est voulu (Risques). La mention vise donc `MemberView.id`,
+une nouvelle version du protocole (la compatibilité avec 0.1.0 n'étant plus demandée depuis le 2026-11-29), un
+changement à part s'il est voulu (Risques). La mention vise donc `MemberView.id`,
 « le même identifiant que le salon voit déjà » : pas de fuite, toujours la bonne personne.
 
 ### 2. Le format : texte lisible + `data.mentions` mesuré par le serveur
 
-- Le texte garde « @Pseudo » tel qu'écrit (un client 0.1.0 le lit tel quel, la citation aussi). Rejeté : un jeton
-  dans le texte (`<@n>`), illisible pour 0.1.0 et pour la citation.
+- Le texte garde « @Pseudo » tel qu'écrit (lisible tel quel partout, la citation aussi, l'aperçu d'une notification
+  et la console d'admin). Rejeté : un jeton dans le texte (`<@n>`), illisible sans résolution, et pour la citation.
 - Le message porte `data.mentions: { id, at, len }[]` (`messages.data`, jsonb déjà là : aucune migration). Rejeté : un
-  champ `MessageView.mentions` de premier niveau, qui ne change rien pour 0.1.0 mais demande une colonne ou une
-  recopie ; `data` porte déjà les données propres à un message (vote, crédit, sondage, aperçu).
+  champ `MessageView.mentions` de premier niveau, qui demande une colonne ou une recopie ; `data` porte déjà les données propres à un message (vote, crédit, sondage, aperçu).
 - Le client envoie `mentions: { id, at }[]` (au plus 10, `id` en UUID). Le serveur ne fait pas confiance à `at` :
   il vérifie qu'à cette place se lisent « @ » et le pseudo **actuel** du membre, seul, et mesure `len` lui-même
   (`checkMentions`). Un identifiant qui n'est pas membre du salon refuse le message (« Ce joueur n'est pas dans le
@@ -117,17 +118,18 @@ retrouver le message cité dans l'historique du client par son identifiant — i
 message plus ancien que la page chargée, ou que les 300 gardés sur l'appareil), la citation montrerait alors l'ancien
 pseudo. Ce champ est obligatoire, sans repli pour un client ou un serveur qui ne le connaîtrait pas : l'utilisateur a
 levé l'exigence de compatibilité avec l'extension 0.1.0 (2026-11-29, une version d'essai), la version du protocole
-étant changée à part. Le client lit la liste par `mentionsOf`, comme celle d'un message, parce qu'une citation peut
-venir du chat gardé sur l'appareil, qu'il ne valide pas.
+étant changée à part (`update-protocol-v2`, protocole 2). Le client lit `Quote.mentions` tel quel : le chat gardé sur
+l'appareil est rangé sous la version du protocole (`update-protocol-v2`, décision 4), une citation gardée a donc
+toujours ce champ. (D'abord, il la relisait par `mentionsOf`, parce qu'une citation gardée pouvait être d'avant.)
 
-### 5. Compatibilité avec l'extension 0.1.0
+### 5. ~~Compatibilité avec l'extension 0.1.0~~ (levée le 2026-11-29)
 
-- Le panneau ne valide pas les événements du serveur (des types TypeScript, pas de zod) : un champ de plus dans
-  `data` est ignoré ; le texte « @Pseudo » s'affiche.
-- Les schémas zod du serveur (`z.object`) ignorent les clés inconnues : une extension plus récente contre un serveur
-  plus ancien envoie `mentions`, le serveur l'enlève, le message part sans mention.
-- `PROTOCOL_VERSION` ne change pas ; les empreintes de `protocol.test.ts` changent par ajout seulement (`mentions`
-  facultatif, hors de `required`, dans quatre intentions ; `MAX_MENTIONS` et trois fonctions exportées).
+Raisonnement d'origine, remplacé par `update-protocol-v2` (protocole 2 ; l'extension publiée doit être mise à jour,
+le serveur refuse l'ancienne) : le panneau 0.1.0 ignorait `data.mentions` et montrait « @Pseudo » en texte ; le
+serveur acceptait un message sans `mentions` ; `PROTOCOL_VERSION` ne changeait pas, les empreintes de
+`protocol.test.ts` changeaient par ajout seulement. Désormais `mentions` est obligatoire dans les cinq intentions qui
+envoient un texte (`chat:send`, `chat:media`, `chat:gif`, `sticker:send`, `chat:edit`), vide sans mention, et
+l'exigence « Mentions et extension publiée » est retirée.
 
 ### 7. Les mentions spéciales `@everyone` et `@activity` (demande de l'utilisateur, 2026-11-29)
 

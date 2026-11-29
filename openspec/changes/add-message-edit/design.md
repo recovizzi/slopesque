@@ -31,9 +31,10 @@ règles écrites à part (serveur, interface), qui finiraient par différer d'un
 
 ### 2. Protocole : `chat:edit` et `message-edited`
 
-- `chat:edit { id, text, mentions?, removeMedia? }` → `null`. `text` : 0 à 500 caractères après `trim` ; vide, il est
+- `chat:edit { id, text, mentions, removeMedia? }` → `null`. `text` : 0 à 500 caractères après `trim` ; vide, il est
   refusé en clair (« Le message ne peut pas être vide. ») sur un message sans image (décision 8) ; `removeMedia: true`
-  retire l'image du message (décision 8) ; `mentions` comme `chat:send`. Limité par le même débit que l'envoi
+  retire l'image du message (décision 8) ; `mentions` comme `chat:send` (obligatoire, vide sans mention, depuis
+  `update-protocol-v2`). Limité par le même débit que l'envoi
   (`LIMITS.messages`) : modifier en boucle coûte comme écrire.
 - Refus, dans cet ordre : message absent du salon (« Ce message n'existe plus. ») ; pas l'auteur (« Tu ne peux modifier
   que tes messages. ») ; sorte non modifiable (« Ce message ne peut pas être modifié. ») ; délai passé (« Ce message
@@ -44,8 +45,8 @@ règles écrites à part (serveur, interface), qui finiraient par différer d'un
 - `{ type: 'message-edited', message, quote }` à tout le salon : `message`, la vue complète du message (même
   `id`, réactions, citation, image), que chacun remplace à sa place ; `quote`, la citation nouvelle de ce message
   (`quote()`, la même fonction que la lecture), que chacun pose sur chaque réponse qui le cite (`reply.id`).
-- `MessageView.editedAt?: number | null` : l'heure de la dernière modification (ms, serveur), absente ou nulle pour un
-  message jamais modifié.
+- `MessageView.editedAt: number | null` : l'heure de la dernière modification (ms, serveur), nulle pour un message
+  jamais modifié (d'abord facultatif, toujours présent depuis `update-protocol-v2`).
 
 Rejeté : réutiliser `message-updated` (l'aperçu, les votes) — il ne dit pas que c'est une modification et ne porte pas
 les citations ; envoyer à part chaque réponse réécrite — autant d'événements que de réponses, et les réponses non
