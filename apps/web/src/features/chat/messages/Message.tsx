@@ -3,11 +3,10 @@
 // when it ends its group (openspec: add-message-times). A double click reacts with my quick reaction. Its mentions
 // show each player's current name in his colour; a message that mentions me is marked (openspec: add-mentions).
 import { useRef, useState, type MouseEvent } from 'react';
-import type { MemberView, MessageView } from '@slopesque/shared';
+import { mentionsMe, type MemberView, type MessageView } from '@slopesque/shared';
 import { toggleGifFavorite } from '../../../app/net';
 import { cls, RichText, Timestamp } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
-import { mentionsMe } from '../../../lib/mentions';
 import { mentionMarks } from '../model';
 import { LinkPreview } from './LinkPreview';
 import { MediaBox } from './MediaBox';

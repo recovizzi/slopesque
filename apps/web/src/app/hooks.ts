@@ -7,7 +7,7 @@ import { useNow } from '../design';
 import { setPickerTheme } from '../features/chat/emoji/picker';
 import type { Device } from '../lib/device';
 import { markIconSeen } from '../lib/icon-seen';
-import { lastMessageId, shownUnread, unreadCount } from '../lib/unread';
+import { lastMessageId, NO_BADGE, unreadBadge, unreadTally } from '../lib/unread';
 import { useStore } from './store';
 
 /** The server's time − this device's (ms), measured at the handshake: for a piece that keeps its own time (a
@@ -90,10 +90,11 @@ export function useVoteOpensChat(room: RoomState | null, activity: string, openC
 }
 
 /** The players' messages I haven't seen (openspec add-unread-badge), as the drawer's button or its Chat tab shows them
- *  under the device's setting: 0 while the chat is `seen` (lib/unread.ts, chatSeen: the drawer open on its Chat tab,
- *  or the Chat activity: the chat is the page). The
- *  last message seen is kept while it is, per room (another room's messages never count). */
-export function useUnreadChat(seen: boolean) {
+ *  under the device's setting (the shared rule: their number, blue when one mentions me; `inGame`, the room's activity
+ *  not the Chat, for « Hors jeux »): no badge while the chat is `seen` (lib/unread.ts, chatSeen: the drawer open on
+ *  its Chat tab, or the Chat activity: the chat is the page). The last message seen is kept while it is, per room
+ *  (another room's messages never count). */
+export function useUnreadChat(seen: boolean, inGame: boolean) {
   const room = useStore(s => s.room),
     mode = useStore(s => s.device.notify);
   const key = room?.room.key ?? '',
@@ -101,8 +102,8 @@ export function useUnreadChat(seen: boolean) {
   const [mark, setMark] = useState({ key, since: last });
   // adjusted while rendering (not in an effect): the mark follows the chat while it is seen, and a new room starts seen
   if (mark.key !== key || (seen && mark.since !== last)) setMark({ key, since: last });
-  if (seen || !room || mark.key !== key) return 0;
-  return shownUnread(unreadCount(room.chat.messages, room.me, mark.since), mode);
+  if (seen || !room || mark.key !== key) return NO_BADGE;
+  return unreadBadge(unreadTally(room.chat.messages, room.me, mark.since), mode, inGame);
 }
 
 const onVisibility = (changed: () => void) => {

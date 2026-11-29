@@ -47,7 +47,10 @@ export function App() {
   });
 
   // the chat's new messages: on the drawer's button while it is closed, on its Chat tab while it is open on another tab
-  const unread = unreadPlaces(useUnreadChat(blocked || chatSeen(act === 'chat', leftOpen, leftTab)), leftOpen);
+  const unread = unreadPlaces(
+    useUnreadChat(blocked || chatSeen(act === 'chat', leftOpen, leftTab), act !== 'chat'),
+    leftOpen,
+  );
   useIconSeen(); // and the extension icon's badge: the panel open is « seen »
 
   const openSettings = (t: SettingsTab) => {
