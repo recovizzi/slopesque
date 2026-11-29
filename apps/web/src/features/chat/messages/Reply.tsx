@@ -9,7 +9,7 @@ import { Icon, Pressable, RichText, Who } from '../../../design';
 import { bubbleAt } from '../../../lib/floating';
 import type { CustomEmoji } from '../../../lib/emoji';
 import type { MentionMark } from '../../../lib/rich-text';
-import { fullQuoteParts, mentionMarks, quoteMarks, quoteParts, type QuotePart } from '../model';
+import { fullQuoteParts, mentionMarks, quoteMarks, quoteParts, removedLabel, type QuotePart } from '../model';
 
 /** A quote's pieces: the player's text with the room's emoji and its mentions (the current name, as plain text: no
  *  colour in a quote; no link: it is one line), what a picture was. The player's text is the quoted text whole
@@ -101,6 +101,8 @@ export function QuotePop({ id, at, custom }: { id: number; at: DOMRect; custom: 
             custom={custom}
             mentions={m ? mentionMarks(m, members, me) : kept ? quoteMarks(kept, members, me) : undefined}
           />
+        ) : media.removed ? (
+          <i>{removedLabel(media.kind)}</i>
         ) : media.src ? (
           <img src={media.src} width={media.w} height={media.h} alt="" />
         ) : media.kind === 'sticker' ? (

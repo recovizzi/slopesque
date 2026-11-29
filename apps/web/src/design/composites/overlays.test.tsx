@@ -94,6 +94,9 @@ describe('Popover and Menu', () => {
             <MenuItem disabled onClick={() => onPick('Sticker')}>
               Sticker
             </MenuItem>
+            <MenuItem icon="file" disabled tip="Pas pendant une modification." onClick={() => onPick('Fichier')}>
+              Fichier
+            </MenuItem>
           </Menu>
         </Popover>
       </div>
@@ -132,6 +135,24 @@ describe('Popover and Menu', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: 'GIF' }));
     expect(onPick).toHaveBeenCalledWith('GIF');
     expect(menu()).toBeNull();
+  });
+  test('a disabled item with a tip says why: focusable, described, its click ignored', async () => {
+    const onPick = vi.fn();
+    render(<Plus onPick={onPick} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
+    const file = screen.getByRole('menuitem', { name: 'Fichier' });
+    expect(file.getAttribute('aria-disabled')).toBe('true');
+    expect(file.dataset.tip).toBe('Pas pendant une modification.');
+    expect(document.getElementById(file.getAttribute('aria-describedby')!)!.textContent).toBe(
+      'Pas pendant une modification.',
+    );
+    await userEvent.click(file);
+    expect(onPick).not.toHaveBeenCalled();
+    expect(menu()).not.toBeNull();
+    // the arrows reach it (the tip shows on focus), not the item disabled without a reason
+    screen.getByRole('menuitem', { name: 'GIF' }).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(file);
   });
 });
 

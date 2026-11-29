@@ -15,9 +15,11 @@ import {
   nearBottom,
   nearTop,
   quoteMarks,
+  quoted,
   quoteParts,
   reactionLabel,
   reactionNames,
+  removedLabel,
   unreadCount,
   unreadTitle,
 } from './model';
@@ -94,6 +96,26 @@ describe('quotes', () => {
       plain(' · '),
       text('vue'),
     ]);
+  });
+
+  test('a picture taken off by its author: « Image retirée », « Sticker retiré », « GIF retiré »', () => {
+    const em = (t: string) => [{ kind: 'em', text: t }];
+    expect(quoteParts({ kind: 'image', text: '', removed: true })).toEqual(em('Image retirée'));
+    expect(quoteParts({ kind: 'sticker', text: '', removed: true })).toEqual(em('Sticker retiré'));
+    expect(fullQuoteParts({ kind: 'gif', text: '', removed: true })).toEqual(em('GIF retiré'));
+    expect(removedLabel('image')).toBe('Image retirée');
+  });
+
+  test('a message of the list as a quote reads it: its picture’s kind, taken off or not', () => {
+    const base = { id: 1, from: 'lea', at: 0, reply: null, reactions: {} };
+    const sticker = { kind: 'sticker', src: 's', w: 1, h: 1 } as const;
+    expect(quoted({ ...base, kind: 'media', text: 'yo', media: sticker })).toEqual({ kind: 'sticker', text: 'yo' });
+    expect(quoted({ ...base, kind: 'removed', text: '', media: { ...sticker, src: null, removed: true } })).toEqual({
+      kind: 'sticker',
+      text: '',
+      removed: true,
+    });
+    expect(quoted({ ...base, kind: 'text', text: 'a' })).toEqual({ kind: 'text', text: 'a' });
   });
 
   test('the bubble: a text whole, even marked expired; a picture as in a quote', () => {
@@ -180,7 +202,7 @@ describe('editableIds (openspec: add-message-edit)', () => {
   const m = (id: number, from: string, at: number, kind: MessageView['kind'] = 'text', text = 'x') =>
     ({ id, from, kind, text, at, reply: null, reactions: {} }) as MessageView;
   const now = 10 * 60_000;
-  test('my texts and pictures with text, sent less than 5 minutes ago, oldest first', () => {
+  test('my texts and pictures (with or without text), sent less than 5 minutes ago, oldest first', () => {
     const list = [
       m(1, 'lea', now - 5 * 60_000), // 5 min: no longer
       m(2, 'lea', now - 5 * 60_000 + 1000), // 4 min 59 s
@@ -189,8 +211,9 @@ describe('editableIds (openspec: add-message-edit)', () => {
       m(5, 'lea', now - 800, 'media', ''),
       m(6, 'lea', now - 700, 'media'),
       m(7, 'lea', now),
+      m(8, 'lea', now, 'removed', ''), // a picture taken off: nothing left to edit
     ];
-    expect(editableIds(list, 'lea', now)).toEqual([2, 6, 7]);
+    expect(editableIds(list, 'lea', now)).toEqual([2, 5, 6, 7]);
     expect(editableIds(list, 'hugo', now)).toEqual([3]);
     expect(editableIds([], 'lea', now)).toEqual([]);
   });

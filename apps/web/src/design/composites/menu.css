@@ -1,5 +1,6 @@
 /* Popover and Menu: the wrapper of a button and what it opens (.popover), the menu itself (.menu, above its button;
-   .menu.bottom below it) and its items (buttons, an icon and a text). No custom property. */
+   .menu.bottom below it) and its items (buttons, an icon and a text; disabled: faded, its tip saying why). No custom
+   property. */
 .popover {
   position: relative;
 }
@@ -37,6 +38,14 @@
 .menu button:focus-visible {
   background: var(--surface-2);
   outline: none;
+}
+.menu button:disabled,
+.menu button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.menu button[aria-disabled='true']:hover:not(:focus-visible) {
+  background: none;
 }
 .menu svg {
   width: 16px;

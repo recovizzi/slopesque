@@ -1,12 +1,13 @@
 // Above the chat's field: the picture waiting to be sent (with a text, alone, or as a screamer; its Thumb's corner
 // button takes it back), the message being answered (✕: no longer a reply) or the message of mine being edited (✕: the
 // edit cancelled; openspec: add-message-edit), each as it is now, its mentions with their current name, as plain text
-// (a quote).
+// (a quote). Editing a picture's message, its picture too: its Thumb's corner button takes it off when the edit is
+// sent (« Remettre » until then) — never replaced.
 import type { ReactNode } from 'react';
-import type { MemberView, MessageView } from '@slopesque/shared';
-import { cls, Icon, IconButton, Thumb, type IconName } from '../../../design';
+import type { MediaView, MemberView, MessageView } from '@slopesque/shared';
+import { Button, cls, Icon, IconButton, Thumb, type IconName } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
-import { mentionMarks, quoteParts } from '../model';
+import { mentionMarks, quoted, quoteParts, removedLabel } from '../model';
 import { Author, QuoteText } from '../messages/Reply';
 import type { Attach } from './useAttachments';
 
@@ -35,15 +36,19 @@ interface BarProps {
   onCancel: () => void;
 }
 
-/** A message quoted above the field: what the bar is for (its icon, its words, its ✕), the message as it is now. */
-function QuoteBar(p: BarProps & { className: string; icon: IconName; who: ReactNode; cancel: string }) {
+/** A message quoted above the field: what the bar is for (its icon, its words, its ✕), the message as it is now, and
+ *  what the bar adds before its ✕ (`children`). */
+function QuoteBar(
+  p: BarProps & { className: string; icon: IconName; who: ReactNode; cancel: string; children?: ReactNode },
+) {
   return (
     <div className={p.className}>
       <Icon name={p.icon} />
       <span className="reply-who">{p.who}</span>
       <span className="reply-quote">
-        <QuoteText parts={quoteParts(p.m)} custom={p.custom} mentions={mentionMarks(p.m, p.members, p.me)} />
+        <QuoteText parts={quoteParts(quoted(p.m))} custom={p.custom} mentions={mentionMarks(p.m, p.members, p.me)} />
       </span>
+      {p.children}
       <IconButton icon="close" label={p.cancel} size="sm" onClick={p.onCancel} />
     </div>
   );
@@ -63,12 +68,56 @@ export const ReplyBar = (p: BarProps) => (
   />
 );
 
-export const EditBar = (p: BarProps) => (
+const REMOVE = { image: "Retirer l'image", sticker: 'Retirer le sticker', gif: 'Retirer le GIF' };
+
+/** `removed`: its picture taken off when the edit is sent; `onRemove` marks it so, or puts it back. */
+export const EditBar = ({
+  removed,
+  onRemove,
+  ...p
+}: BarProps & { removed: boolean; onRemove: (r: boolean) => void }) => (
   <QuoteBar
     {...p}
     className="reply-bar edit-bar"
     icon="pencil"
     who="Modifier ton message"
     cancel="Annuler la modification"
-  />
+  >
+    {p.m.media && !p.m.media.removed && <EditPicture media={p.m.media} removed={removed} onRemove={onRemove} />}
+  </QuoteBar>
 );
+
+/** The edited message's picture: its Thumb, whose corner button takes it off (a picture already gone: its icon), or
+ *  « Image retirée » and « Remettre » once taken off, until the edit is sent. */
+function EditPicture({
+  media,
+  removed,
+  onRemove,
+}: {
+  media: MediaView;
+  removed: boolean;
+  onRemove: (r: boolean) => void;
+}) {
+  if (removed)
+    return (
+      <span className="edit-removed">
+        <i>{removedLabel(media.kind)}</i>
+        <Button variant="ghost" size="sm" onClick={() => onRemove(false)}>
+          Remettre
+        </Button>
+      </span>
+    );
+  const thumb = {
+    className: 'edit-thumb',
+    size: 'sm',
+    removeLabel: REMOVE[media.kind],
+    onRemove: () => onRemove(true),
+  } as const;
+  return media.src ? (
+    <Thumb {...thumb} src={media.src} fit="contain" />
+  ) : (
+    <Thumb {...thumb}>
+      <Icon name="imageOff" />
+    </Thumb>
+  );
+}

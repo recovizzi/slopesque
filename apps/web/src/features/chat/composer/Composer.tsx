@@ -2,8 +2,8 @@
 // above it), « Envoyer », the « + » and the windows it opens (GIF, emoji). A picture can also be dropped on the chat.
 // The text being written is kept on the device (lib/chat-draft.ts): the chat moving between the drawer and the stage,
 // or the panel opened again, finds it in its field. Editing my message (openspec: add-message-edit): the bar above the
-// field shows it as it is now, the field holds its new text (the draft set aside, untouched, back after), no « + » nor
-// picture waiting meanwhile; Entrée replaces the message.
+// field shows it as it is now (its picture, which it can take off), the field holds its new text (the draft set aside,
+// untouched, back after), the « + » adds emoji only and no picture waits meanwhile; Entrée replaces the message.
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
@@ -45,7 +45,7 @@ export function Composer(props: ComposerProps) {
   const [kept, setKept, storeDraft] = useKeptDraft(me);
   // the field: the edit's text while editing, else the draft (kept on the device)
   const draft = editing ? edit!.text : kept,
-    setDraft = editing ? (text: string) => setEdit({ id: edit!.id, text }) : setKept;
+    setDraft = editing ? (text: string) => setEdit({ ...edit!, text }) : setKept;
   const [menu, setMenu] = useState(false),
     [picked, setPicked] = useState<{ id: string; name: string }[]>([]); // members taken after « @ », this message
   const [gif, setGif] = useState<Element | null>(null),
@@ -67,6 +67,7 @@ export function Composer(props: ComposerProps) {
     picked,
     clearPicked: () => setPicked([]),
     edit: editing && edit,
+    editPicture: !!editing?.media,
     endEdit: () => setEdit(null),
   });
   const typing = useDraft({
@@ -103,7 +104,17 @@ export function Composer(props: ComposerProps) {
         {replyTo && !editing && (
           <ReplyBar m={replyTo} members={members} me={me} custom={custom} onCancel={() => setReplyTo(null)} />
         )}
-        {editing && <EditBar m={editing} members={members} me={me} custom={custom} onCancel={() => setEdit(null)} />}
+        {editing && (
+          <EditBar
+            m={editing}
+            members={members}
+            me={me}
+            custom={custom}
+            onCancel={() => setEdit(null)}
+            removed={!!edit!.removeMedia}
+            onRemove={removeMedia => setEdit({ ...edit!, removeMedia })}
+          />
+        )}
         <form className="chat-form" data-form="chat" onSubmit={e => void send(e)}>
           <TextInput
             ref={inputRef}
@@ -125,20 +136,19 @@ export function Composer(props: ComposerProps) {
             onBlur={suggestions.hide}
           />
           <IconButton icon="send" label="Envoyer" type="submit" />
-          {!editing && (
-            <PlusMenu
-              open={menu}
-              onOpen={setMenu}
-              plusRef={plusRef}
-              onFile={() => fileRef.current?.click()}
-              onSticker={() => {
-                files.cancelPick();
-                files.setStickers(!files.stickers);
-              }}
-              onGif={() => setGif(plusRef.current)}
-              onEmoji={() => setEmoji(plusRef.current)}
-            />
-          )}
+          <PlusMenu
+            open={menu}
+            onOpen={setMenu}
+            plusRef={plusRef}
+            onFile={() => fileRef.current?.click()}
+            onSticker={() => {
+              files.cancelPick();
+              files.setStickers(!files.stickers);
+            }}
+            onGif={() => setGif(plusRef.current)}
+            onEmoji={() => setEmoji(plusRef.current)}
+            editing={!!editing}
+          />
         </form>
       </div>
       <FileInput ref={fileRef} accept="image/*" onFiles={([f]) => void files.choose(f!)} />

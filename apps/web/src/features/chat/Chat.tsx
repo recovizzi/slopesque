@@ -2,7 +2,8 @@
 // (composer/), a file dropped on it (a DropZone: any file, the upload panel says when it is not a picture), the
 // windows its commands open. In the left drawer, or filling the stage in the Chat activity. A note under it answers a
 // command or says what failed in the chat (to me only), 8 s; what fails elsewhere is a Toast (app/store.ts). Answering
-// a message and editing mine (openspec: add-message-edit) exclude each other; a file dropped ends an edit.
+// a message and editing mine (openspec: add-message-edit) exclude each other; a file dropped while editing is refused
+// (a note): an edit adds emoji only, a picture goes in a new message.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
@@ -51,8 +52,12 @@ export function Chat({ stage = false }: { stage?: boolean }) {
       icon="file"
       accept={anyFile}
       onFile={f => {
-        setEdit(null); // a picture waits for a new message: no longer an edit
-        void files.choose(f);
+        // never added to (nor replacing) the picture of the message being edited: the edit goes on, untouched
+        if (edit)
+          set({
+            note: "Pendant une modification, seuls les emoji s'ajoutent : envoie l'image dans un nouveau message.",
+          });
+        else void files.choose(f);
       }}
     >
       <MessageList

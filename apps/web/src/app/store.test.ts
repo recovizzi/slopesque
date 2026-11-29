@@ -82,3 +82,16 @@ test('message-edited: the unread tally drawn from the list follows the edit (a m
   useStore.getState().apply({ seq: 3, type: 'message-edited', message: { ...m, editedAt: 3 }, quote });
   expect(tally()).toEqual({ count: 1, mentions: 0 });
 });
+
+test('message-edited: a picture taken off with no text left (« Image retirée ») no longer counts as unread', () => {
+  const pic = { kind: 'image' as const, src: 'x', w: 1, h: 1 };
+  const m: MessageView = { id: 8, from: 'lea', kind: 'media', text: '', at: 1, reply: null, reactions: {}, media: pic };
+  useStore.setState({ room: { seq: 1, chat: { messages: [m] } } as Partial<RoomState> as RoomState });
+  const tally = () => unreadTally(useStore.getState().room!.chat.messages, 'hugo', 0);
+  expect(tally()).toEqual({ count: 1, mentions: 0 });
+  const quote: Quote = { id: 8, from: 'lea', text: '', kind: 'image', gone: false, mentions: [], removed: true };
+  const removed = { ...m, kind: 'removed' as const, media: { ...pic, src: null, removed: true }, editedAt: 2 };
+  useStore.getState().apply({ seq: 2, type: 'message-edited', message: removed, quote });
+  expect(tally()).toEqual({ count: 0, mentions: 0 });
+  expect(useStore.getState().room!.chat.messages).toEqual([removed]);
+});
