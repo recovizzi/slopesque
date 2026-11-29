@@ -27,7 +27,10 @@ joueurs du salon remplit ce rôle.
 - **Citations** (décision de l'utilisateur, 2026-11-29) : une citation montre aussi le pseudo actuel de chaque joueur
   mentionné, sans sa couleur ; le serveur joint à la citation les mentions qui tiennent dans son texte
   (`Quote.mentions`).
-- **Bulle à venir** : `mentionsMe(message, moi)` (`apps/web/src/lib/mentions.ts`), pure, pour la suite d'EXT-001
+- **Mentions spéciales** (demande de l'utilisateur, 2026-11-29) : « @everyone » vise tout le salon, « @activity » les
+  participants de l'activité (les joueurs assis à une table de cartes ; sinon les membres présents), figés par le
+  serveur à l'envoi ; proposés en tête de la liste de « @ », surlignés dans la couleur d'accent.
+- **Bulle à venir** : `mentionsMember(message, membre)` (`packages/shared/src/mentions.ts`, `mentionsMe` côté interface), pure, pour la suite d'EXT-001
   (les pastilles bleues).
 - **Compatibilité** : aucun changement de `PROTOCOL_VERSION` ; tout est additif. L'extension 0.1.0 ne lit pas les
   événements par zod (des types seulement) : elle ignore `data.mentions` et montre « @Pseudo » tel qu'écrit ; le
@@ -40,8 +43,8 @@ joueurs du salon remplit ce rôle.
   qu'il s'agit du même compte, même renommé. Ni l'identifiant public (A) ni l'identifiant actuel (D) n'y changent
   rien ; seul un alias propre à chaque salon, partout dans le protocole, l'empêcherait (rupture avec 0.1.0, un
   changement à part). À trancher par l'utilisateur s'il le souhaite.
-- `@tout le monde`, `@hôte` : non demandés, non faits.
-- La notification hors du chat (pastilles bleues, bulle de l'icône) : suite d'EXT-001, qui lit `mentionsMe`.
+- `@hôte` : non demandé, non fait. `@everyone` et `@activity` : demandés le 2026-11-29 (`design.md`, décision 7).
+- La notification hors du chat (pastilles bleues, bulle de l'icône) : suite d'EXT-001, qui lit `mentionsMember`.
 
 ## Décisions
 

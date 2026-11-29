@@ -40,3 +40,17 @@
       réponse en cours (tests de composant, section du kit)
 - [x] 5.4 [e2e] `run/mentions.mjs` : Hugo répond, se renomme ; les deux voient le nouveau pseudo dans le message et,
       sans couleur, dans la citation ; captures (clair et sombre)
+
+## 6. Mentions spéciales @everyone et @activity (demande de l'utilisateur, 2026-11-29)
+
+- [ ] 6.1 [spec] Exigence « Mentions spéciales @everyone et @activity » : les participants par activité, figés à l'envoi
+      (`design.md`, décision 7)
+- [ ] 6.2 [shared] `mentions.ts` : `{ special, at, len }`, `data.participants`, `findMentions` / `checkMentions` (4ᵉ
+      argument facultatif) / `mentionsOf` / `participantsOf`, et le prédicat unique `mentionsMember` (tests) ; le schéma
+      des intentions accepte `{ special, at }`
+- [ ] 6.3 [server] `Activity.participants` (les places tenues d'une table de cartes ; sinon les présents), figés par
+      `ChatRoom.mentions` sans l'auteur ; `test/mentions.test.ts` (validation, table de cartes, activité commune)
+- [ ] 6.4 [web] Les suggestions (« @everyone », « @activity » et leur aide, en tête), le surlignage en couleur d'accent,
+      `is-mention` par `mentionsMember` ; tests, section du kit
+- [ ] 6.5 [e2e] `run/mentions.mjs` : « @everyone » marqué chez B ; « @activity » pendant une partie de cartes, B assis
+      marqué ; captures (clair et sombre, 360 px et largeur habituelle)

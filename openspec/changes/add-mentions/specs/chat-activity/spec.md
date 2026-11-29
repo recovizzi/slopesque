@@ -86,3 +86,54 @@ rangé dans les données du message ; une extension qui ne les connaît pas MUST
 #### Scenario: L'extension 0.1.0
 - **WHEN** un joueur sur l'extension 0.1.0 reçoit « salut @Hugo » qui mentionne Hugo
 - **THEN** il voit « salut @Hugo » en texte, sans erreur
+
+### Requirement: Mentions spéciales @everyone et @activity
+Un joueur SHALL pouvoir mentionner tout un groupe par deux mots réservés, écrits tels quels dans le texte : « @everyone »
+vise **tous les membres du salon** ; « @activity » vise **les participants de l'activité en cours**, figés par le serveur
+**au moment de l'envoi**. Les participants MUST être, d'après ce que sait le serveur à cet instant :
+- **jeu de cartes** (Trou du cul, Tarot, Texas Hold'em, Coinche) : les joueurs **assis à la table** (une place tenue par
+  un joueur, qu'il soit connecté ou non), ni les spectateurs ni les robots ;
+- **toute autre activité** (Demi-disque, Sondage, Roulette, Low Tide et les autres intégrations, et le **chat** seul) :
+  les membres **présents** — panneau ouvert et connecté, ou dans les 15 s de grâce d'un changement de page —, ceux que
+  le salon montre présents ;
+- dans les deux cas, **sans l'auteur** du message.
+
+Taper « @ » MUST proposer en tête de la liste « @everyone » (avec l'aide « tout le salon ») puis « @activity » (« les
+joueurs à la table » pendant un jeu de cartes, « les membres présents » sinon), avant les membres, filtrés comme eux par
+ce qui suit « @ » ; « @activity » MUST NOT être proposé quand l'activité n'a aucun participant hormis moi. Un
+« @everyone » ou un « @activity » tapé à la main, seul (ni dans une adresse ni début d'un mot plus long), MUST valoir
+mention comme s'il était pris dans la liste ; ces deux mots MUST l'emporter sur un membre qui porterait ce pseudo.
+
+Le serveur MUST vérifier chacune comme une mention de membre : à la place annoncée, « @everyone » ou « @activity »
+seul, sinon la mention est retirée ; elles comptent dans les 10 mentions d'un message. Une mention « @activity » sans
+aucun participant MUST être retirée (le texte reste). Le message MUST garder, avec ses mentions (le mot visé, la place
+et la longueur), **une seule liste** des participants figés, d'au plus 50 identifiants de membres, quel que soit le
+nombre de « @activity » ; une arrivée, un départ, une place prise ou quittée à la table après l'envoi MUST NOT changer
+qui le message mentionne. « @everyone » ne garde aucune liste : il vise chaque membre du salon.
+
+Un message d'un autre joueur MUST être marqué pour moi (comme une mention de moi, et pour les pastilles bleues) quand il
+contient « @everyone », ou « @activity » et que je suis dans ses participants figés ; mon propre message ne me mentionne
+jamais. Savoir si un message mentionne un membre SHALL être **une seule fonction pure** du paquet partagé, sans DOM ni
+réseau, lue par le chat et par les pastilles. À l'affichage, « @everyone » et « @activity » MUST être surlignés comme
+une mention, dans la couleur d'accent (jamais celle d'un joueur), plus appuyés quand ils me visent ; dans une citation,
+en texte, sans couleur, comme les mentions de membres.
+
+#### Scenario: @everyone
+- **WHEN** Léa envoie « @everyone on joue ? » dans un salon où sont Hugo et Zoé (Zoé absente)
+- **THEN** le message est marqué chez Hugo et chez Zoé, pas chez Léa ; « @everyone » est surligné dans la couleur
+  d'accent
+
+#### Scenario: @activity à une table de cartes
+- **WHEN** pendant un Tarot où Léa et Hugo sont assis, avec trois robots, et que Zoé regarde, Léa envoie « @activity à
+  vous »
+- **THEN** le message est marqué chez Hugo, pas chez Zoé ; les participants gardés sont [Hugo]
+
+#### Scenario: @activity figé à l'envoi
+- **WHEN** Léa a envoyé « @activity » pendant un Demi-disque où Hugo était présent et Zoé absente, puis Hugo ferme son
+  panneau et Zoé ouvre le sien
+- **THEN** le message reste marqué chez Hugo et ne l'est pas chez Zoé
+
+#### Scenario: @activity sans participant
+- **WHEN** Léa, seule présente, tape « @ »
+- **THEN** la liste propose « @everyone » mais pas « @activity » ; si elle envoie « @activity » tapé à la main, le
+  message part sans cette mention

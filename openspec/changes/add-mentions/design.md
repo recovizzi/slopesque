@@ -43,7 +43,7 @@ Conclusion : l'identifiant de compte n'est pas un secret et ne donne aucun pouvo
 
 **Non-Goals:**
 - Empêcher la liaison d'un même compte d'un salon à l'autre (voir Risques).
-- `@tout le monde`, `@hôte`, notification du navigateur, son.
+- `@hôte`, notification du navigateur, son. (`@everyone` et `@activity` : décision 7.)
 - Les mentions dans les aperçus de lien.
 
 ## Decisions
@@ -129,6 +129,46 @@ venir du chat gardé sur l'appareil, qu'il ne valide pas.
 - `PROTOCOL_VERSION` ne change pas ; les empreintes de `protocol.test.ts` changent par ajout seulement (`mentions`
   facultatif, hors de `required`, dans quatre intentions ; `MAX_MENTIONS` et trois fonctions exportées).
 
+### 7. Les mentions spéciales `@everyone` et `@activity` (demande de l'utilisateur, 2026-11-29)
+
+« il faut dans les mentions un @everyone qui vise tous les utilisateurs du salon et un @activity qui vise tous les
+utilisateurs qui participent à l'activité : présence dans la partie, par exemple pour les cartes, ou présence avec
+l'extension ouverte pour les activités communautaires comme le Demi-disque. »
+
+- **Les mots** : ceux de l'utilisateur, `@everyone` et `@activity`, écrits tels quels ; le sens en français dans l'aide
+  de la suggestion (« tout le salon », « les joueurs à la table » ou « les membres présents »). Rejeté : `@tous` /
+  `@partie`, qui ne sont pas les mots demandés et qu'un pseudo courant (« Tous ») rendrait ambigus.
+- **Les participants, d'après le serveur** : chaque activité dit qui y participe (`Activity.participants`, facultatif) ;
+  la table de cartes répond ses places tenues par un joueur (`seats[].user`), connecté ou non — il garde sa place
+  jusqu'au `/kick` et c'est à lui de jouer —, sans les robots ni les spectateurs. Sans réponse, les membres présents
+  (`RoomRegistry.connected` : une connexion ouverte, ou la grâce de 15 s), exactement ceux que le salon montre présents
+  (`MemberView.presence === 'here'`). L'auteur est retiré.
+- **Le chat seul** : `@activity` y vaut les membres présents, comme une activité commune (l'équivalent de `@here`).
+  Une seule règle sans cas à part (le chat est l'activité commune la plus simple : la présence suffit), et un usage
+  réel : prévenir ceux qui sont là maintenant sans réveiller tout le salon. Rejeté : ne pas le proposer, un cas de plus
+  dans le serveur et le client pour retirer une mention utile.
+- **Figés à l'envoi** : le serveur résout les participants à l'envoi et les garde dans le message ; ni le chat ni les
+  pastilles ne les recalculent. `@everyone`, lui, ne garde rien : « tous les membres » est vrai de quiconque lit le
+  message dans le salon, et une liste de tout le salon ne serait pas bornée (aucune limite de membres).
+- **Le format** (la compatibilité avec 0.1.0 levée par l'utilisateur le 2026-11-29) : une mention de membre reste
+  `{ id, at, len }` ; une mention spéciale est `{ special: 'everyone' | 'activity', at, len }` ; le message porte, à
+  côté de `data.mentions`, **une seule** liste `data.participants` (au plus 50 identifiants), présente seulement quand
+  une mention `@activity` est gardée. Une liste par message plutôt que par mention : plusieurs « @activity » ne la
+  répètent pas, la donnée reste petite et bornée (10 mentions de quelques champs, 50 identifiants). Rejeté : `ids`
+  dans chaque mention (répété), `kind` ajouté à la mention de membre (change sans raison la forme que lisent déjà
+  l'édition et les citations). La citation ne porte que les mentions (en texte : pas besoin des participants).
+- **L'intention** : `mentions` accepte `{ id, at }` ou `{ special, at }` ; le serveur vérifie la place (« @everyone »
+  ou « @activity » seul) comme pour un pseudo, retire un `@activity` sans participant. `checkMentions` reçoit les
+  participants en 4ᵉ argument facultatif (sans lui, aucun `@activity` n'est gardé) et rend `participants` avec les
+  mentions quand il en faut.
+- **Le prédicat unique** : `mentionsMember(message, memberId)` (`packages/shared/src/mentions.ts`) : faux pour son
+  propre message ; vrai pour une mention du membre, pour `@everyone`, et pour `@activity` s'il est dans les
+  participants figés. Tout est dans le message : aucun contexte (liste des membres, activité) n'est nécessaire, ce que
+  demandent le service worker de l'extension et `POST /api/unread`. `mentionsMe` (`apps/web/src/lib/mentions.ts`)
+  n'en est que le nom côté interface.
+- **L'affichage** : surligné comme une mention, dans l'accent (le bleu des mentions) plutôt qu'une couleur de joueur,
+  plus appuyé quand il me vise ; en texte dans une citation.
+
 ## Risks / Trade-offs
 
 - **Liaison d'un salon à l'autre** : inchangée (déjà vraie aujourd'hui). Si l'utilisateur veut l'empêcher, il faut un
@@ -138,3 +178,7 @@ venir du chat gardé sur l'appareil, qu'il ne valide pas.
 - **Pseudo contenant un `:code:`** : le code devient un emoji à l'envoi (`expandCodes`) avant la recherche des
   mentions ; un tel pseudo ne se mentionne pas. Rare, accepté.
 - **Citations** : faites (décision 6).
+- **Plus de 50 présents** : `@activity` ne garde que les 50 premiers (dans l'ordre d'arrivée dans le salon) ; un
+  salon d'amis n'en approche pas.
+- **Un membre nommé « everyone » ou « activity »** : le mot réservé l'emporte, ce membre ne se mentionne pas par son
+  pseudo. Rare, accepté.
