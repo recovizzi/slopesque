@@ -43,4 +43,8 @@ export interface Activity {
   /** A player is away (his last connection gone, after the grace). None reacts yet: a seated card player keeps his
    *  seat until /kick. */
   left?(rt: RoomRt, id: string): Promise<void>;
+  /** Who takes part in it now (openspec: add-mentions, decision 7), frozen for a message's « @activity »: e.g. the
+   *  card table's seated players. None: the members present (RoomRegistry.connected), as the chat and every
+   *  community activity. */
+  participants?(rt: RoomRt): readonly string[];
 }

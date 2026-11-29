@@ -1,12 +1,13 @@
 // A room's chat as it is played (openspec: chat-activity): a player's message, picture or GIF sent to everyone, its
 // first link's preview after it, the reactions; who its text mentions (openspec: add-mentions), checked against the
-// room's members and kept in its data. The room's own lines (system) are RoomVoice's `say`.
+// room's members and kept in its data, with the participants of the activity frozen for an « @activity ». The room's own lines (system) are RoomVoice's `say`.
 import { Injectable, Logger } from '@nestjs/common';
 import { checkMentions, type GifRef, type MentionClaim } from '@slopesque/shared';
 import type { MessageData } from '../db/schema.js';
 import type { MediaRow } from '../media/media.service.js';
 import { PreviewService } from '../external/preview.service.js';
 import { UserError } from '../errors.js';
+import { Activities } from '../rooms/activities.service.js';
 import { RoomEvents } from '../rooms/room-events.js';
 import { RoomMembers } from '../rooms/room-members.service.js';
 import { RoomRegistry } from '../rooms/room-registry.js';
@@ -24,22 +25,30 @@ export class ChatRoom {
     private readonly events: RoomEvents,
     private readonly previews: PreviewService,
     private readonly members: RoomMembers,
+    private readonly activities: Activities,
   ) {}
 
-  /** What a player's message keeps of the mentions claimed with it: those that read « @ » and a member's current name
-   *  at their place (the client's offsets are only a hint); a claim of someone who is not a member of the room refuses
-   *  the message. Null when none is kept. */
-  async mentions(rt: RoomRt, text: string, claims: readonly MentionClaim[] = []): Promise<MessageData | null> {
+  /** What `from`'s message keeps of the mentions claimed with it: those that read « @ » and a member's current name,
+   *  or « @everyone » / « @activity », at their place (the client's offsets are only a hint); a claim of someone who
+   *  is not a member of the room refuses the message. An « @activity » freezes who takes part in the activity now,
+   *  `from` left out (none: it is dropped). Null when none is kept. */
+  async mentions(
+    rt: RoomRt,
+    from: string,
+    text: string,
+    claims: readonly MentionClaim[] = [],
+  ): Promise<MessageData | null> {
     if (!claims.length || !text) return null;
     const names = new Map((await this.members.list(rt)).map(m => [m.id, m.name]));
-    const r = checkMentions(text, claims, names);
+    const participants = this.activities.participants(rt).filter(id => id !== from && names.has(id));
+    const r = checkMentions(text, claims, names, participants);
     if ('stranger' in r) throw new UserError("Ce joueur n'est pas dans le salon.");
-    return r.mentions.length ? { mentions: r.mentions } : null;
+    return r.mentions.length ? { ...r } : null;
   }
 
   /** A player's message (and the message it answers). */
   async post(rt: RoomRt, from: string, text: string, replyTo: number | null = null, claims?: MentionClaim[]) {
-    const data = await this.mentions(rt, text, claims);
+    const data = await this.mentions(rt, from, text, claims);
     const message = await this.chat.send(rt.room.id, from, text, replyTo, 'text', null, data);
     this.events.emit(rt, { type: 'message', message });
     this.preview(rt, message.id, text);
@@ -56,7 +65,7 @@ export class ChatRoom {
     text = '',
     claims?: MentionClaim[],
   ) {
-    const data = await this.mentions(rt, text, claims);
+    const data = await this.mentions(rt, from, text, claims);
     const message = await this.chat.sendMedia(rt.room.id, from, kind, pic, { replyTo, text, data });
     this.events.emit(rt, { type: 'message', message });
     this.preview(rt, message.id, text);
@@ -70,7 +79,7 @@ export class ChatRoom {
     text = '',
     claims?: MentionClaim[],
   ) {
-    const data = await this.mentions(rt, text, claims);
+    const data = await this.mentions(rt, from, text, claims);
     const message = await this.chat.sendGif(rt.room.id, from, gif, { replyTo, text, data });
     this.events.emit(rt, { type: 'message', message });
     this.preview(rt, message.id, text);
