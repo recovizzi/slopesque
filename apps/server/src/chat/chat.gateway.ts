@@ -35,7 +35,7 @@ export class ChatGateway {
   send(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'chat:send', b, async (v, rt, me) => {
       await this.intents.limit(s, 'messages');
-      await this.room.post(rt, me.id, v.text, v.replyTo ?? null);
+      await this.room.post(rt, me.id, v.text, v.replyTo ?? null, v.mentions);
       return null;
     });
   }
@@ -67,6 +67,7 @@ export class ChatGateway {
         pic,
         v.replyTo ?? null,
         v.text ?? '',
+        v.mentions,
       );
       return null;
     });
@@ -76,7 +77,14 @@ export class ChatGateway {
   chatGif(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.run('chat:gif', b, async v => {
       await this.intents.limit(s, 'messages');
-      await this.room.sendGif(this.rooms.roomOf(s), this.intents.me(s).id, v.gif, v.replyTo ?? null, v.text ?? '');
+      await this.room.sendGif(
+        this.rooms.roomOf(s),
+        this.intents.me(s).id,
+        v.gif,
+        v.replyTo ?? null,
+        v.text ?? '',
+        v.mentions,
+      );
       return null;
     });
   }
@@ -99,6 +107,7 @@ export class ChatGateway {
         v.id,
         v.replyTo ?? null,
         v.text ?? '',
+        v.mentions,
       );
       return null;
     });

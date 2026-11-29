@@ -212,7 +212,7 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             rooms/  account/  palmares/  credit/  vote/  activity-picker/  web/
 lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), durées (time.ts), liens, emoji, appareil,
             caches, géométrie, messages non lus (unread.ts : la règle des pastilles, partagée avec la future bulle de
-            l'icône)
+            l'icône), mentions (mentions.ts : un message me mentionne-t-il, pour les mêmes pastilles)
             (sans DOM, sauf la copie de secours clipboard.ts et l'image allégée light-image.ts) ; comme design/,
             n'importe rien de features/ ni d'app/
 fx/         effets plein écran (canvas, éléments construits par le DOM)

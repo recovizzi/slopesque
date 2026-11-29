@@ -2,7 +2,7 @@
 // picture nothing uses any more is deleted at once (MediaService.sweep).
 import { Inject, Injectable } from '@nestjs/common';
 import { and, desc, eq, inArray } from 'drizzle-orm';
-import type { EmojiView, StickerView } from '@slopesque/shared';
+import type { EmojiView, MentionClaim, StickerView } from '@slopesque/shared';
 import type { Account } from '../accounts/accounts.service.js';
 import { DB, type Db } from '../db/db.module.js';
 import { customEmoji, media, stickers } from '../db/schema.js';
@@ -76,7 +76,14 @@ export class RoomLibrary {
     return lib.find(x => x.src === this.media.url(pic.id)) ?? lib[0]!;
   }
 
-  async sendSticker(rt: RoomRt, me: string, id: string, replyTo: number | null = null, text = '') {
+  async sendSticker(
+    rt: RoomRt,
+    me: string,
+    id: string,
+    replyTo: number | null = null,
+    text = '',
+    claims?: MentionClaim[],
+  ) {
     const [s] = await this.db
       .select()
       .from(stickers)
@@ -84,7 +91,7 @@ export class RoomLibrary {
     if (!s) throw new UserError("Ce sticker n'existe plus.");
     await this.db.update(stickers).set({ usedAt: new Date() }).where(eq(stickers.id, id));
     this.events.emit(rt, { type: 'stickers', stickers: await this.stickers(rt) });
-    await this.chat.sendPicture(rt, me, 'sticker', (await this.media.get(s.mediaId))!, replyTo, text);
+    await this.chat.sendPicture(rt, me, 'sticker', (await this.media.get(s.mediaId))!, replyTo, text, claims);
   }
 
   /** Removed from the library: deleted (and its picture, if no other room uses it). */

@@ -1,0 +1,124 @@
+## Context
+
+Une mention doit viser un joueur précis, survivre à ses renommages, et ne rien révéler d'utilisable. L'utilisateur
+propose (2026-11-28) un identifiant public dédié par compte, créé à l'inscription, qui ne sert qu'à cela, et demande
+de « tester l'hypothèse et chercher mieux si cela est possible ». Avant de choisir, ce que le serveur envoie déjà.
+
+### Ce qui est exposé aujourd'hui (lu dans le code le 2026-11-29)
+
+- **Deux identifiants par compte** (`apps/server/src/db/schema.ts`, `accounts`) : le **code utilisateur** (16
+  caractères, secret ; la base n'en garde que le HMAC, `code_hmac`) et l'**identifiant de compte** (`id`, UUID v4
+  tiré par Postgres, `gen_random_uuid()`).
+- **Le code** ne quitte jamais le serveur : la connexion le reçoit dans `auth` (Socket.IO), `POST /api/account/check`
+  aussi ; aucune vue ne le porte (`AccountView`, `MemberView`, `MessageView` : vérifié par
+  `apps/server/test/mentions.test.ts`, qui cherche le code et son HMAC dans tout ce que reçoivent deux joueurs).
+- **L'identifiant de compte**, lui, est déjà envoyé à **chaque joueur du salon**, partout : `MemberView.id`,
+  `MessageView.from`, les réactions (`reactions: { emoji: [id…] }`), `Quote.from`, `hostId`, `me`, les données d'un
+  crédit social (`by`, `to`), d'un sondage continué dans le chat (`answered`, hors sondage secret), d'un vote, les
+  places à une table de cartes. Il est stable d'un renommage à l'autre, et le même dans tous les salons du joueur.
+- **Ce qu'un tiers peut en faire** :
+  - **Connexion, reprise de compte** : rien. La seule entrée est le code (`AccountsService.authenticate` et `find`,
+    par `code_hmac`) ; aucune route HTTP (`/api/account/check`, `/api/media`, `/media/:id`, `/api/health`) ni
+    aucune intention ne prend un identifiant de compte pour identifier quelqu'un.
+  - **Intentions qui visent un joueur** : `host:give` (l'hôte seulement), `credit:give`, `effect:play` (`target`). Toutes
+    passent par `IntentRunner.inRoom` (le salon de la socket) et vérifient que la cible est membre de **ce** salon
+    (`RoomMembers.list(rt, id)`) : elles ne permettent que ce que l'interface permet déjà à un membre, sur un
+    membre qu'il voit déjà. `kick:ask` prend un pseudo, pas un identifiant.
+  - **Console d'admin** (`accounts:show`, `accounts:reset-code`, `accounts:delete` prennent l'UUID) : seulement sur
+    la machine du serveur (CLI, ou `pnpm prod:admin` par SSH) ; un joueur n'y a pas accès.
+  - **Ce qu'il révèle** : seulement que deux apparitions sont le même compte — dans un salon (déjà visible : le nom
+    et la couleur) et **d'un salon à l'autre** (deux joueurs qui partagent deux salons savent qu'il s'agit du même
+    compte, même renommé).
+
+Conclusion : l'identifiant de compte n'est pas un secret et ne donne aucun pouvoir ; il est déjà, de fait,
+« l'identifiant public dédié » que propose l'utilisateur, sauf qu'il sert aussi de clé interne au serveur.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Une mention vise toujours la bonne personne, même renommée ; aucun secret ni rien d'utilisable dans le message.
+- Le pseudo actuel et la couleur à l'affichage ; un joueur parti lisible (« @ancien pseudo », grisé).
+- Une extension 0.1.0 montre un texte lisible ; aucun changement de `PROTOCOL_VERSION`.
+- Une fonction pure `mentionsMe` pour les pastilles d'EXT-001.
+
+**Non-Goals:**
+- Empêcher la liaison d'un même compte d'un salon à l'autre (voir Risques).
+- `@tout le monde`, `@hôte`, notification du navigateur, son.
+- Les mentions dans les citations (réponses), les aperçus de lien.
+
+## Decisions
+
+### 1. L'identifiant visé : l'identifiant de compte déjà envoyé (D)
+
+| Critère | (A) identifiant public par compte | (B) numéro de membre du salon | (C) HMAC(id, secret), par salon ou global | (D) identifiant de compte |
+|---|---|---|---|---|
+| Fuite d'un élément utilisable | aucune | aucune | aucune | aucune (voir Context) |
+| Ce qu'il apprend de plus | rien : `id` reste envoyé partout | rien : `id` reste envoyé partout | rien : `id` reste envoyé partout | rien |
+| Stable au renommage | oui | oui | oui | oui |
+| Résolu au pseudo et à la couleur actuels | table de correspondance à envoyer | idem, par salon | idem (ou HMAC recalculé) | direct : `members` par `id` |
+| Compte supprimé, membre parti | colonne à garder | numéro à garder | idem | le texte écrit suffit ; un membre parti reste membre |
+| Comptes existants | migration (colonne + remplissage) | migration (`room_members.number`) | aucune (calcul) ; un secret de plus à garder | aucune |
+| Liaison d'un salon à l'autre | identique à aujourd'hui (global) | évitée pour la mention seule | évitée par salon pour la mention seule | identique à aujourd'hui |
+| Coût | colonne, migration, nouveau champ dans `MemberView`, deux identifiants à tenir | colonne, migration, attribution | secret, calcul à chaque vue | aucun |
+
+**Choix : (D).** Les trois autres n'ôtent rien : tant que `from`, les réactions, `MemberView.id`, `hostId`… portent
+l'identifiant de compte, un identifiant de plus pour la mention ne cache rien de neuf. (A) ne fait que dupliquer
+l'identifiant actuel avec un nom différent ; son seul avantage, que l'UUID interne ne serve plus qu'au serveur (la
+console d'admin), ne pèse pas : la console n'est pas accessible aux joueurs. (B) et (C) par salon n'empêcheraient la
+liaison d'un salon à l'autre que si **tout** le protocole passait à cet alias (`from`, réactions, `me`, places…) :
+une rupture avec l'extension 0.1.0, un changement à part s'il est voulu (Risques). La mention vise donc `MemberView.id`,
+« le même identifiant que le salon voit déjà » : pas de fuite, toujours la bonne personne.
+
+### 2. Le format : texte lisible + `data.mentions` mesuré par le serveur
+
+- Le texte garde « @Pseudo » tel qu'écrit (un client 0.1.0 le lit tel quel, la citation aussi). Rejeté : un jeton
+  dans le texte (`<@n>`), illisible pour 0.1.0 et pour la citation.
+- Le message porte `data.mentions: { id, at, len }[]` (`messages.data`, jsonb déjà là : aucune migration). Rejeté : un
+  champ `MessageView.mentions` de premier niveau, qui ne change rien pour 0.1.0 mais demande une colonne ou une
+  recopie ; `data` porte déjà les données propres à un message (vote, crédit, sondage, aperçu).
+- Le client envoie `mentions: { id, at }[]` (au plus 10, `id` en UUID). Le serveur ne fait pas confiance à `at` :
+  il vérifie qu'à cette place se lisent « @ » et le pseudo **actuel** du membre, seul, et mesure `len` lui-même
+  (`checkMentions`). Un identifiant qui n'est pas membre du salon refuse le message (« Ce joueur n'est pas dans le
+  salon. ») ; une place qui ne lit pas le pseudo (renommé entre-temps, décalage) retire la mention sans perdre le
+  message ; les mentions qui se chevauchent sont ramenées à une. Rejeté : que le serveur cherche lui-même les
+  pseudos dans le texte, ambigu entre deux homonymes.
+- « Membre » = une ligne de `room_members` : un joueur qui a quitté le salon reste membre (il est montré parti), et
+  peut être mentionné ; un compte supprimé n'est plus membre.
+
+### 3. La saisie : la liste de « @ », et les pseudos tapés
+
+« @ » au début ou après un espace ou un signe ouvre la liste des membres (moi exclu, sans pseudo exclus), ceux dont
+le pseudo commence par ce qui suit, puis ceux qui le contiennent, sans tenir compte des accents ni de la casse ; la
+liste est celle des suggestions (`Suggestions.tsx`). À l'envoi, `findMentions` relève chaque « @Pseudo » d'un membre,
+le plus long d'abord (« @Léandre » n'est pas « @Léa »), seul (pas dans `lea@exemple.fr`) ; un joueur choisi dans la
+liste passe avant un homonyme. Un « @Pseudo » tapé sans la liste vaut donc mention : le brouillon gardé sur
+l'appareil retrouve ses mentions, et taper le pseudo suffit. Rejeté : seulement les choix de la liste (perdus avec le
+brouillon, surprenants pour qui tape le pseudo).
+
+### 4. L'affichage : résolu à chaque rendu
+
+`mentionMarks` (`features/chat/model.ts`) donne pour chaque mention le pseudo actuel et la teinte du membre (lus dans
+`members` par `id`), ou, s'il n'est plus membre, le pseudo écrit (le texte, de `at + 1` à `at + len`) sans teinte.
+`RichText` (bibliothèque) les découpe avant les liens et les emoji, et rend `<span class="msg-mention">@Pseudo</span>`
+par React (jamais de HTML), la couleur par `--mention-color`. Un message qui me mentionne (`mentionsMe`) porte
+`is-mention` : le bleu des mentions (l'accent, réservé à la mention par `add-unread-badge`) le long de son bord gauche
+et en fond.
+
+### 5. Compatibilité avec l'extension 0.1.0
+
+- Le panneau ne valide pas les événements du serveur (des types TypeScript, pas de zod) : un champ de plus dans
+  `data` est ignoré ; le texte « @Pseudo » s'affiche.
+- Les schémas zod du serveur (`z.object`) ignorent les clés inconnues : une extension plus récente contre un serveur
+  plus ancien envoie `mentions`, le serveur l'enlève, le message part sans mention.
+- `PROTOCOL_VERSION` ne change pas ; les empreintes de `protocol.test.ts` changent par ajout seulement (`mentions`
+  facultatif, hors de `required`, dans quatre intentions ; `MAX_MENTIONS` et trois fonctions exportées).
+
+## Risks / Trade-offs
+
+- **Liaison d'un salon à l'autre** : inchangée (déjà vraie aujourd'hui). Si l'utilisateur veut l'empêcher, il faut un
+  alias propre à chaque salon pour **tous** les champs qui portent un identifiant (`from`, réactions, `me`, membres,
+  places, votes, sondages), avec une version de protocole et une extension nouvelles : un changement à part.
+- **Renommage entre la suggestion et l'envoi** : la mention est retirée par le serveur, le texte reste lisible.
+- **Pseudo contenant un `:code:`** : le code devient un emoji à l'envoi (`expandCodes`) avant la recherche des
+  mentions ; un tel pseudo ne se mentionne pas. Rare, accepté.
+- **Citations** : le texte cité garde le pseudo écrit (pas de résolution) ; à faire plus tard si demandé.

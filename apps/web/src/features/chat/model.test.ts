@@ -1,12 +1,16 @@
 import type { MemberView, MessageView } from '@slopesque/shared';
 import { describe, expect, test } from 'vitest';
 import {
+  applyMention,
   cssUrl,
   fmtSize,
   freshCount,
   fullQuoteParts,
   inScope,
   lineKind,
+  mentionMarks,
+  mentionQuery,
+  mentionSuggestions,
   nearBottom,
   nearTop,
   quoteParts,
@@ -107,5 +111,53 @@ describe('formats', () => {
     expect(cssUrl('https://i.test/a.jpg')).toBe('url("https://i.test/a.jpg")');
     expect(cssUrl('https://i.test/a").jpg')).toBe('url("https://i.test/a\\").jpg")');
     expect(cssUrl('a\\b\nc')).toBe('url("a\\\\b\\a c")');
+  });
+});
+
+describe('mentions', () => {
+  const members = [
+    { id: 'lea', name: 'Léa', hue: 200, photo: null },
+    { id: 'hugo', name: 'Hugo', hue: 30, photo: null },
+    { id: 'leo', name: 'Léon', hue: 90, photo: null },
+    { id: 'anon', name: '', hue: 10, photo: null },
+  ] as MemberView[];
+  test('as shown: the current name and hue, the name written once gone, mine marked', () => {
+    const m = msg({
+      text: '@Hugo et @Zoé',
+      data: {
+        mentions: [
+          { id: 'hugo', at: 0, len: 5 },
+          { id: 'zoe', at: 9, len: 4 },
+        ],
+      },
+    });
+    const byId = new Map(members.map(x => [x.id, x]));
+    expect(mentionMarks(m, byId, 'hugo')).toEqual([
+      { at: 0, len: 5, name: 'Hugo', hue: 30, me: true },
+      { at: 9, len: 4, name: 'Zoé', hue: null, me: false },
+    ]);
+    byId.set('hugo', { ...byId.get('hugo')!, name: 'Hugues' });
+    expect(mentionMarks(m, byId, 'lea')[0]).toEqual({ at: 0, len: 5, name: 'Hugues', hue: 30, me: false });
+    expect(mentionMarks(msg({ text: 'rien' }), byId, 'lea')).toEqual([]);
+  });
+  test('what is typed after « @ », at the start or after a space or a sign only', () => {
+    expect(mentionQuery('@')).toBe('');
+    expect(mentionQuery('salut @lé')).toBe('lé');
+    expect(mentionQuery('(@Hu')).toBe('Hu');
+    expect(mentionQuery('lea@exemple')).toBeNull();
+    expect(mentionQuery('salut')).toBeNull();
+  });
+  test('suggested: the names that start with it, then those that hold it, accents and case aside; not me', () => {
+    expect(mentionSuggestions('le', members, 'lea').map(s => s.code)).toEqual(['Léon']);
+    expect(mentionSuggestions('', members, 'lea').map(s => s.code)).toEqual(['Hugo', 'Léon']);
+    expect(mentionSuggestions('o', members, 'x').map(s => s.code)).toEqual(['Hugo', 'Léon']);
+    expect(mentionSuggestions('ug', members, 'lea')[0]).toEqual({
+      code: 'Hugo',
+      who: { id: 'hugo', hue: 30, photo: null },
+    });
+  });
+  test('taken: the « @… » before the caret becomes « @name »', () => {
+    expect(applyMention('salut @hu', 'Hugo')).toBe('salut @Hugo ');
+    expect(applyMention('@', 'Léa')).toBe('@Léa ');
   });
 });

@@ -108,3 +108,47 @@ describe('RichText', () => {
     expect(html('<img src=x onerror=alert(1)>')).toBe('<p>&lt;img src=x onerror=alert(1)&gt;</p>');
   });
 });
+
+describe('mentions', () => {
+  test('cut out first, at their place; the text around them parsed as usual', () => {
+    expect(
+      parseRich('@Hugo vois example.com @Zoé', {
+        mentions: [
+          { at: 0, len: 5, name: 'Hugues', hue: 30, me: true },
+          { at: 23, len: 4, name: 'Zoé', hue: null },
+        ],
+      }),
+    ).toEqual([
+      { kind: 'mention', name: 'Hugues', hue: 30, me: true },
+      { kind: 'text', text: ' vois ' },
+      { kind: 'link', text: 'example.com', href: 'https://example.com' },
+      { kind: 'text', text: ' ' },
+      { kind: 'mention', name: 'Zoé', hue: null, me: false },
+    ]);
+  });
+  test('a mark out of order or past the text stays text', () => {
+    expect(
+      parseRich('@Léa', {
+        mentions: [
+          { at: 0, len: 9, name: 'Léa', hue: 1 },
+          { at: 0, len: 4, name: 'Léa', hue: 1 },
+        ],
+      }),
+    ).toEqual([{ kind: 'mention', name: 'Léa', hue: 1, me: false }]);
+  });
+  test('rendered: « @name » in its colour, mine and gone marked, never HTML', () => {
+    const out = renderToStaticMarkup(
+      <RichText
+        text="@a <b> @b"
+        mentions={[
+          { at: 0, len: 2, name: '<i>Léa</i>', hue: 200, me: true },
+          { at: 7, len: 2, name: 'Zoé', hue: null },
+        ]}
+      />,
+    );
+    expect(out).toMatch(
+      /^<span class="msg-mention is-me" style="--mention-color:[^"]+">@&lt;i&gt;Léa&lt;\/i&gt;<\/span>/,
+    );
+    expect(out).toContain(' &lt;b&gt; <span class="msg-mention is-gone">@Zoé</span>');
+  });
+});

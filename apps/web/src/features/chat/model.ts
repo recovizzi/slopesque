@@ -1,7 +1,9 @@
 // The chat's rules of display, without React or DOM (model.test.ts): which lines are shown and what each is, when the
 // list counts as « at its bottom » (followed) or « at its top » (older messages asked for), what the button back to
-// the bottom, a reaction and a quote say.
-import type { MemberView, MessageView } from '@slopesque/shared';
+// the bottom, a reaction and a quote say; the mentions (openspec: add-mentions) as shown, and as suggested after « @ ».
+import { mentionsOf, type MemberView, type MessageView } from '@slopesque/shared';
+import type { Suggestion } from '../../lib/emoji';
+import type { MentionMark } from '../../lib/rich-text';
 
 /** Under this distance (px) from an end of the list: at its bottom, or at its top. */
 const EDGE = 40;
@@ -65,3 +67,42 @@ export const fmtSize = (n: number) =>
 /** A CSS `url()` of an address (a preview's picture): quoted, its quotes and backslashes escaped. */
 export const cssUrl = (s: string) =>
   `url("${s.replace(/["\\\n\r]/g, c => `\\${c === '\n' ? 'a ' : c === '\r' ? 'd ' : c}`)}")`;
+
+/** A message's mentions as shown: the member's current name and hue (he renamed: his new name), or the name written
+ *  when he is no longer in the room (his account deleted), with no hue. */
+export function mentionMarks(m: MessageView, members: ReadonlyMap<string, MemberView>, me: string): MentionMark[] {
+  return mentionsOf(m.data).map(x => {
+    const who = members.get(x.id);
+    return {
+      at: x.at,
+      len: x.len,
+      name: who?.name || m.text.slice(x.at + 1, x.at + x.len),
+      hue: who ? who.hue : null,
+      me: x.id === me,
+    };
+  });
+}
+
+/** What is typed after an « @ » right before the caret (at the start, or after a space or a sign), or null. */
+export function mentionQuery(before: string) {
+  const q = before.match(/(?:^|[^\p{L}\p{N}_])@([^@\n]{0,20})$/u);
+  return q ? q[1]! : null;
+}
+const fold = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+/** The members to mention for what is typed after « @ » (accents and case aside): those whose name starts with it,
+ *  then those whose name holds it; me and nameless members left out. */
+export function mentionSuggestions(q: string, members: readonly MemberView[], me: string, limit = 6): Suggestion[] {
+  const f = fold(q),
+    named = members.filter(m => m.id !== me && m.name);
+  const starts = named.filter(m => fold(m.name).startsWith(f)),
+    holds = named.filter(m => !starts.includes(m) && fold(m.name).includes(f));
+  return [...starts, ...holds]
+    .slice(0, limit)
+    .map(m => ({ code: m.name, who: { id: m.id, hue: m.hue, photo: m.photo } }));
+}
+/** The text before the caret with its trailing « @…» replaced by the member's « @name » and a space. */
+export const applyMention = (before: string, name: string) => before.replace(/@[^@\n]*$/u, `@${name} `);

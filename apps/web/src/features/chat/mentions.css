@@ -1,0 +1,30 @@
+/* Mentions (openspec: add-mentions; design/composites/RichText.tsx, messages/Message.tsx): « @name » in the player's
+   colour (`--mention-color`, set by RichText) on a tint of it, stronger when it names me, greyed in italics once the
+   player is no longer in the room. A message that mentions me: the mentions' blue (the accent) along its left side and
+   a tint behind it, hovered too. */
+:root {
+  --mention-edge: inset 3px 0 0 var(--accent); /* the left side of a message that mentions me */
+}
+.msg-mention {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-xs);
+  color: var(--mention-color, var(--muted));
+  background: color-mix(in srgb, var(--mention-color, var(--muted)) 14%, transparent);
+  font-weight: 700;
+}
+.msg-mention.is-me {
+  background: color-mix(in srgb, var(--mention-color, var(--accent)) 28%, transparent);
+}
+.msg-mention.is-gone {
+  font-style: italic;
+  font-weight: 400;
+}
+.msg.is-mention .msg-body {
+  background: var(--accent-tint);
+  box-shadow: var(--mention-edge);
+}
+.msg.is-mention .msg-body:hover,
+.msg.is-mention:has(.react-bar:hover) .msg-body,
+.msg.is-mention.is-reacting .msg-body {
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface));
+}

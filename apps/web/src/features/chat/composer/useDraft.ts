@@ -1,10 +1,11 @@
 // The message being written: what is suggested as it is typed — the emoji of a `:co` (lib/emoji.ts suggest), the
-// commands after « / », a command's arguments (lib/commands.ts) — and taken with the keyboard (↑ ↓, Entrée or Tab,
-// Échap) or a click; an emoji of the picker written at the caret.
+// commands after « / », a command's arguments (lib/commands.ts), the members after « @ » (openspec: add-mentions) —
+// and taken with the keyboard (↑ ↓, Entrée or Tab, Échap) or a click; an emoji of the picker written at the caret.
 import type { KeyboardEvent, RefObject } from 'react';
 import { useStore } from '../../../app/store';
 import { argSuggestions, isComplete } from '../../../lib/commands';
 import { COMMANDS, applyEmojiSuggestion, suggest, type CustomEmoji, type Suggestion } from '../../../lib/emoji';
+import { applyMention, mentionQuery, mentionSuggestions } from '../model';
 import type { Suggestions } from './Suggestions';
 
 interface DraftDeps {
@@ -17,6 +18,8 @@ interface DraftDeps {
   command: (text: string) => Promise<void>;
   /** Escape with nothing suggested: no longer a reply (true when there was one). */
   cancelReply: () => boolean;
+  /** A member taken from the suggestions after « @ »: he is the one meant by that name when the message is sent. */
+  onMention: (who: { id: string; name: string }) => void;
 }
 
 export function useDraft(d: DraftDeps) {
@@ -40,7 +43,13 @@ export function useDraft(d: DraftDeps) {
       const items = COMMANDS.filter(x => x.code.startsWith(c[1]!.toLowerCase()));
       if (items.length) return sg.show(items, input);
     }
-    const m = v.slice(0, input.selectionStart ?? v.length).match(/(?:^|\s):([a-z0-9_+-]{2,})$/);
+    const before = v.slice(0, input.selectionStart ?? v.length);
+    const q = v.startsWith('/') ? null : mentionQuery(before);
+    if (q !== null) {
+      const items = mentionSuggestions(q, st.room?.members ?? [], st.account?.id ?? '');
+      if (items.length) return sg.show(items, input);
+    }
+    const m = before.match(/(?:^|\s):([a-z0-9_+-]{2,})$/);
     if (m) {
       const items = suggest(m[1]!, d.custom);
       if (items.length) return sg.show(items, input);
@@ -65,7 +74,8 @@ export function useDraft(d: DraftDeps) {
       onType(`/${s.code} `);
       return caret();
     }
-    const before = applyEmojiSuggestion(draft.slice(0, at), s);
+    if (s.who) d.onMention({ id: s.who.id, name: s.code });
+    const before = s.who ? applyMention(draft.slice(0, at), s.code) : applyEmojiSuggestion(draft.slice(0, at), s);
     d.setDraft(before + draft.slice(at));
     sg.hide();
     caret(before.length);

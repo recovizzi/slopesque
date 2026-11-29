@@ -1,14 +1,27 @@
 // A message's text as segments, for <RichText> (design/composites/RichText.tsx) — never as HTML: plain text (rendered as text by
 // React, « <b> » included), links (findLinks: a known domain or http(s)://), the room's custom emoji (`:name:`, shown
 // as their picture) and, when a lookup is given, standard emoji still written as a `:code:` (`:rire:` → 😂).
-// The order of the old HTML helpers is kept (links first, then the emoji in the text between them).
+// The order of the old HTML helpers is kept (links first, then the emoji in the text between them). Mentions
+// (openspec: add-mentions) come before all: their place in the text is given, resolved by the caller (the member's
+// current name and hue), and the text between them is parsed as above.
 import { findLinks } from './links';
 
 type Segment =
   | { kind: 'text'; text: string }
   | { kind: 'link'; text: string; href: string }
   | { kind: 'emoji'; text: string; code: string }
-  | { kind: 'custom'; name: string; url: string };
+  | { kind: 'custom'; name: string; url: string }
+  | { kind: 'mention'; name: string; hue: number | null; me: boolean };
+
+/** A mention resolved for the view: its place in the text (`at`, `len`: « @ » and the name written), the name to
+ *  show (the member's current name, or the one written when he is gone) and his hue (null: no longer in the room). */
+export interface MentionMark {
+  at: number;
+  len: number;
+  name: string;
+  hue: number | null;
+  me?: boolean;
+}
 
 export interface RichOptions {
   /** The room's custom emoji. */
@@ -17,6 +30,8 @@ export interface RichOptions {
   links?: boolean;
   /** A standard emoji's `:code:` → the emoji (lib/emoji.ts, once its codes are loaded). */
   codes?: (code: string) => string | undefined;
+  /** The mentions in the text, in order, not overlapping (features/chat/model.ts mentionMarks). */
+  mentions?: readonly MentionMark[];
 }
 
 const CUSTOM = /:([a-z0-9_]{2,24}):/g; // a custom emoji's name (lib/emoji.ts NAME)
@@ -42,6 +57,20 @@ function scan(
 }
 
 export function parseRich(text: string, o: RichOptions = {}): Segment[] {
+  if (!o.mentions?.length) return parseText(text, o);
+  const out: Segment[] = [];
+  let at = 0;
+  for (const m of o.mentions) {
+    if (m.at < at || m.at + m.len > text.length) continue; // out of order, or past the text: left as text
+    if (m.at > at) out.push(...parseText(text.slice(at, m.at), o));
+    out.push({ kind: 'mention', name: m.name, hue: m.hue, me: !!m.me });
+    at = m.at + m.len;
+  }
+  if (at < text.length) out.push(...parseText(text.slice(at), o));
+  return out;
+}
+
+function parseText(text: string, o: RichOptions): Segment[] {
   const out: Segment[] = [];
   const byName = new Map((o.custom ?? []).map(c => [c.name, c]));
   const plain = (t: string) => {
