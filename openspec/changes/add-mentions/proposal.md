@@ -24,6 +24,9 @@ joueurs du salon remplit ce rôle.
 - **Affichage** : la mention montre le pseudo **actuel** du joueur dans sa couleur, sur une teinte de celle-ci ; après
   un renommage, le nouveau pseudo ; un compte supprimé (plus membre) : le pseudo écrit à l'envoi, grisé en italique.
   Un message qui me mentionne est marqué (le bleu des mentions, l'accent, le long de son bord gauche et en fond).
+- **Citations** (décision de l'utilisateur, 2026-11-29) : une citation montre aussi le pseudo actuel de chaque joueur
+  mentionné, sans sa couleur ; le serveur joint à la citation les mentions qui tiennent dans son texte
+  (`Quote.mentions`).
 - **Bulle à venir** : `mentionsMe(message, moi)` (`apps/web/src/lib/mentions.ts`), pure, pour la suite d'EXT-001
   (les pastilles bleues).
 - **Compatibilité** : aucun changement de `PROTOCOL_VERSION` ; tout est additif. L'extension 0.1.0 ne lit pas les
@@ -37,8 +40,6 @@ joueurs du salon remplit ce rôle.
   qu'il s'agit du même compte, même renommé. Ni l'identifiant public (A) ni l'identifiant actuel (D) n'y changent
   rien ; seul un alias propre à chaque salon, partout dans le protocole, l'empêcherait (rupture avec 0.1.0, un
   changement à part). À trancher par l'utilisateur s'il le souhaite.
-- **Citations** : une réponse cite le texte tel qu'écrit (« @Hugo » même après un renommage) ; résoudre les mentions
-  dans la citation est laissé pour plus tard.
 - `@tout le monde`, `@hôte` : non demandés, non faits.
 - La notification hors du chat (pastilles bleues, bulle de l'icône) : suite d'EXT-001, qui lit `mentionsMe`.
 

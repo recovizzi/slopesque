@@ -98,6 +98,24 @@ describe.skipIf(!up)('mentions', () => {
     expect(mentionsOf(message!.data)).toEqual([{ id: b.id, at: 6, len: 5 }]);
   });
 
+  it('a reply quotes the mentions that fit in its quote, a mention cut by it dropped', async () => {
+    const long = `@Hugo ${'x'.repeat(190)} @Hugo`; // the second one starts at 197: cut by the quote's 200 characters
+    const quoted = await send(a, b, long, [
+      { id: b.id, at: 0 },
+      { id: b.id, at: 197 },
+    ]);
+    expect(mentionsOf(quoted.message!.data)).toHaveLength(2);
+    const got = nextEvent(a.s, 'message', e => e.message.reply?.id === quoted.message!.id);
+    expect((await ask(b.s, 'chat:send', { text: 'moi ?', replyTo: quoted.message!.id })).ok).toBe(true);
+    const reply = (await got).message.reply!;
+    expect(reply.text).toHaveLength(200);
+    expect(reply.mentions).toEqual([{ id: b.id, at: 0, len: 5 }]);
+    // the history sends the same quote
+    const page = (await ask<RoomState>(a.s, 'room:join', { key })) as { value: RoomState };
+    const again = page.value.chat.messages.find((m: MessageView) => m.reply?.id === quoted.message!.id)!;
+    expect(again.reply!.mentions).toEqual([{ id: b.id, at: 0, len: 5 }]);
+  });
+
   it('refuses a forged id and a player of another room', async () => {
     for (const id of ['00000000-0000-4000-8000-000000000000', c.id]) {
       const r = await ask(a.s, 'chat:send', { text: '@Zoé tu es là ?', mentions: [{ id, at: 0 }] });

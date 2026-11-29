@@ -49,13 +49,26 @@ Une mention MUST s'afficher « @ » suivi du pseudo **actuel** du joueur mention
 celle-ci (rendu par React, jamais en HTML) : après un renommage, le message ancien montre le nouveau pseudo. Un
 joueur qui n'est plus membre du salon (compte supprimé) MUST s'afficher avec le pseudo écrit à l'envoi, grisé en
 italique. Un message d'un autre joueur qui me mentionne MUST être marqué pour moi (le bleu des mentions, l'accent,
-le long de son bord gauche et en fond), et la mention de moi plus appuyée. Savoir si un message me mentionne SHALL
+le long de son bord gauche et en fond), et la mention de moi plus appuyée. Une citation (au-dessus d'une réponse, dans
+la bulle qui la montre entière, dans la barre de la réponse en cours au-dessus du champ) MUST montrer chaque mention
+qu'elle contient avec le pseudo **actuel** du joueur, comme le message cité aujourd'hui, mais **sans sa couleur** ni
+marque : le texte de la citation, de la même graisse et de la même couleur que le reste ; un joueur qui n'est plus
+membre, le pseudo écrit à l'envoi, sans couleur non plus. Pour cela, le serveur MUST joindre à la citation qu'il
+construit les mentions du message cité qui tiennent entières dans son texte coupé (200 caractères) — une mention
+coupée est laissée en texte —, dans un champ de la citation (`{ id, at, len }[]`, vide quand il n'y en a pas) : la
+citation suit le joueur même quand le message cité n'est plus chargé chez le client. Savoir si un message me mentionne SHALL
 être une fonction pure, sans DOM ni réseau, pour les pastilles bleues à venir (EXT-001). Le chat gardé sur l'appareil
 MUST garder les mentions.
 
 #### Scenario: Hugo se renomme
 - **WHEN** Léa a écrit « salut @Hugo » en mentionnant Hugo, puis Hugo prend le pseudo « Hugues »
 - **THEN** chez Léa comme chez Hugo, le message montre « salut @Hugues », dans la couleur de Hugo
+
+#### Scenario: Un renommage suivi jusque dans les citations
+- **WHEN** Léa a écrit « salut @Hugo » en mentionnant Hugo, que Hugo y a répondu, puis que Hugo prend le pseudo
+  « Hugues »
+- **THEN** chez Léa comme chez Hugo, le message montre « salut @Hugues » dans la couleur de Hugo, et la citation au-dessus
+  de la réponse montre « salut @Hugues » sans couleur, comme le reste de la citation
 
 #### Scenario: La mention de moi
 - **WHEN** Léa écrit « salut @Hugo » en mentionnant Hugo

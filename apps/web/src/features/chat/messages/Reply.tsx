@@ -1,5 +1,6 @@
 // Replies (openspec: chat-activity, Réponses): above a reply, the quote of the message it answers (one line, cut by
-// CSS; a click goes to it, hovering shows it whole in a bubble above it), or « supprimé » past 30 days.
+// CSS; a click goes to it, hovering shows it whole in a bubble above it), or « supprimé » past 30 days. Its mentions
+// show each player's current name, as in the list, but as plain text: a quote, no colour (openspec: add-mentions).
 import { useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { MemberView, Quote } from '@slopesque/shared';
@@ -7,17 +8,20 @@ import { useStore } from '../../../app/store';
 import { Icon, Pressable, RichText, Who } from '../../../design';
 import { bubbleAt } from '../../../lib/floating';
 import type { CustomEmoji } from '../../../lib/emoji';
-import { fullQuoteParts, quoteParts, type QuotePart } from '../model';
+import type { MentionMark } from '../../../lib/rich-text';
+import { fullQuoteParts, mentionMarks, quoteMarks, quoteParts, type QuotePart } from '../model';
 
-/** A quote's pieces: the player's text with the room's emoji (no link: it is one line), what a picture was. */
-export function QuoteText({ parts, custom }: { parts: QuotePart[]; custom: CustomEmoji[] }) {
-  return parts.map((p, i) =>
-    p.kind === 'em' ? (
-      <i key={i}>{p.text}</i>
-    ) : p.kind === 'text' ? (
-      <RichText key={i} text={p.text} custom={custom} links={false} />
+/** A quote's pieces: the player's text with the room's emoji and its mentions (the current name, as plain text: no
+ *  colour in a quote; no link: it is one line), what a picture was. The player's text is the quoted text whole
+ *  (quoteParts), where the mentions' places are read. */
+export function QuoteText(p: { parts: QuotePart[]; custom: CustomEmoji[]; mentions?: MentionMark[] }) {
+  return p.parts.map((x, i) =>
+    x.kind === 'em' ? (
+      <i key={i}>{x.text}</i>
+    ) : x.kind === 'text' ? (
+      <RichText key={i} text={x.text} custom={p.custom} links={false} mentions={p.mentions} plainMentions />
     ) : (
-      p.text
+      x.text
     ),
   );
 }
@@ -62,13 +66,13 @@ export function ReplyRef({ q, members, me, custom, onJump, onHover }: ReplyRefPr
         <Author id={q.from} members={members} me={me} />
       </span>
       <span className="reply-quote">
-        <QuoteText parts={quoteParts(q)} custom={custom} />
+        <QuoteText parts={quoteParts(q)} custom={custom} mentions={quoteMarks(q, members, me)} />
       </span>
     </Pressable>
   );
 }
 
-/** The message quoted, whole (or what the reply kept of it), in a bubble above its quote. */
+/** The message quoted, whole (or what the reply kept of it, with the mentions it kept), in a bubble above its quote. */
 export function QuotePop({ id, at, custom }: { id: number; at: DOMRect; custom: CustomEmoji[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const room = useStore(s => s.room),
@@ -80,7 +84,8 @@ export function QuotePop({ id, at, custom }: { id: number; at: DOMRect; custom: 
   });
   const list = room?.chat.messages ?? [],
     m = list.find(x => x.id === id);
-  const q = m ?? list.find(x => x.reply?.id === id)?.reply;
+  const kept = list.find(x => x.reply?.id === id)?.reply,
+    q = m ?? kept;
   const members = new Map((room?.members ?? []).map(x => [x.id, x]));
   let body;
   if (!q || ('gone' in q && q.gone)) body = <i>Ce message n'existe plus.</i>;
@@ -91,7 +96,11 @@ export function QuotePop({ id, at, custom }: { id: number; at: DOMRect; custom: 
       <>
         {who && <>{who} </>}
         {!media ? (
-          <QuoteText parts={fullQuoteParts(q)} custom={custom} />
+          <QuoteText
+            parts={fullQuoteParts(q)}
+            custom={custom}
+            mentions={m ? mentionMarks(m, members, me) : kept ? quoteMarks(kept, members, me) : undefined}
+          />
         ) : media.src ? (
           <img src={media.src} width={media.w} height={media.h} alt="" />
         ) : media.kind === 'sticker' ? (

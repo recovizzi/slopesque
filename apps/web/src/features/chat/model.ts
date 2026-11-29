@@ -1,7 +1,7 @@
 // The chat's rules of display, without React or DOM (model.test.ts): which lines are shown and what each is, when the
 // list counts as « at its bottom » (followed) or « at its top » (older messages asked for), what the button back to
 // the bottom, a reaction and a quote say; the mentions (openspec: add-mentions) as shown, and as suggested after « @ ».
-import { mentionsOf, type MemberView, type MessageView } from '@slopesque/shared';
+import { mentionsOf, type MemberView, type Mention, type MessageView, type Quote } from '@slopesque/shared';
 import type { Suggestion } from '../../lib/emoji';
 import type { MentionMark } from '../../lib/rich-text';
 
@@ -68,20 +68,27 @@ export const fmtSize = (n: number) =>
 export const cssUrl = (s: string) =>
   `url("${s.replace(/["\\\n\r]/g, c => `\\${c === '\n' ? 'a ' : c === '\r' ? 'd ' : c}`)}")`;
 
-/** A message's mentions as shown: the member's current name and hue (he renamed: his new name), or the name written
- *  when he is no longer in the room (his account deleted), with no hue. */
-export function mentionMarks(m: MessageView, members: ReadonlyMap<string, MemberView>, me: string): MentionMark[] {
-  return mentionsOf(m.data).map(x => {
+/** Mentions as shown: the member's current name and hue (he renamed: his new name), or the name written when he is
+ *  no longer in the room (his account deleted), with no hue. `text` holds them (a message's, or a quote's). */
+function marks(text: string, list: Mention[], members: ReadonlyMap<string, MemberView>, me: string): MentionMark[] {
+  return list.map(x => {
     const who = members.get(x.id);
     return {
       at: x.at,
       len: x.len,
-      name: who?.name || m.text.slice(x.at + 1, x.at + x.len),
+      name: who?.name || text.slice(x.at + 1, x.at + x.len),
       hue: who ? who.hue : null,
       me: x.id === me,
     };
   });
 }
+/** A message's mentions as shown (its list, the reply bar, the bubble over a quote when it is loaded). */
+export const mentionMarks = (m: MessageView, members: ReadonlyMap<string, MemberView>, me: string) =>
+  marks(m.text, mentionsOf(m.data), members, me);
+/** A quote's mentions as shown, the same way: those the server kept within its text (Quote.mentions), read as
+ *  warily as a message's (a quote may come from the device's cache); a mention past the text stays text (parseRich). */
+export const quoteMarks = (q: Quote, members: ReadonlyMap<string, MemberView>, me: string) =>
+  marks(q.text, mentionsOf(q), members, me);
 
 /** What is typed after an « @ » right before the caret (at the start, or after a space or a sign), or null. */
 export function mentionQuery(before: string) {

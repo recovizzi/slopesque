@@ -97,7 +97,7 @@ describe('replies and reactions', () => {
   });
 
   test('a quote past 30 days: « supprimé », not a button', () => {
-    const q = { id: 3, from: null, text: '', kind: 'text', gone: true };
+    const q = { id: 3, from: null, text: '', kind: 'text', gone: true, mentions: [] };
     expect(html(<ReplyRef q={q} members={new Map()} me="" custom={[]} onJump={none} onHover={none} />)).toBe(
       `<span class="reply-ref is-gone">${icon('replied')}<span class="reply-quote">` +
         '<i>Message de plus de 30 jours, supprimé</i></span></span>',

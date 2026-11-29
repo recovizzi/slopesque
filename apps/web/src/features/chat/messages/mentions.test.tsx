@@ -1,15 +1,18 @@
 // @vitest-environment happy-dom
 // Mentions in the chat's list (openspec: add-mentions): « @name » in the player's colour, his current name after a
-// rename, the name written once he is gone; a message that mentions me is marked, not one that mentions another.
-import type { AccountView, MemberView, MessageView, RoomState } from '@slopesque/shared';
+// rename, the name written once he is gone; a message that mentions me is marked, not one that mentions another. In a
+// quote (a reply's, the reply bar's), the same names as plain text, with no colour.
+import type { AccountView, MemberView, Mention, MessageView, RoomState } from '@slopesque/shared';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { useStore } from '../../../app/store';
+import { ReplyBar } from '../composer/Bars';
 import { MessageList } from './MessageList';
 
 const msg = (id: number, from: string, text: string, mentions: { id: string; at: number; len: number }[]) =>
   ({ id, from, kind: 'text', text, at: Date.now(), reply: null, reactions: {}, data: { mentions } }) as MessageView;
 const member = (id: string, name: string, hue: number) => ({ id, name, hue }) as MemberView;
+const mention = (id: string, at: number, len: number): Mention => ({ id, at, len });
 
 function seed(members: MemberView[], messages: MessageView[]) {
   const room: Pick<RoomState, 'room' | 'members' | 'emoji' | 'scope' | 'chat'> = {
@@ -57,4 +60,43 @@ test('a mention of me marks the message; the names follow a rename; a gone playe
   });
   expect(mentionsIn(container.querySelector('li.msg:not(.sys)')!)).toEqual(['@Hugues (moi)']);
   expect(container.querySelector('li.msg:not(.sys) .msg-body')!.textContent).toContain('salut @Hugues !');
+});
+
+const reply = (id: number, from: string, quoted: number, text: string, mentions: Mention[] = []) =>
+  ({
+    ...msg(id, from, 'moi ?', []),
+    data: null,
+    reply: { id: quoted, from: 'lea', text, kind: 'text', gone: false, mentions },
+  }) as MessageView;
+const quoteIn = (li: Element) => li.querySelector('.reply-ref .reply-quote')!;
+
+test('a quote follows a rename too: the current name, or the name written once gone, as plain text (no colour)', () => {
+  // the quoted message is not loaded: the quote's own mentions (kept by the server) are read
+  seed(
+    [member('lea', 'Léa', 200), member('hugo', 'Hugues', 30)],
+    [reply(5, 'hugo', 4, 'salut @Hugo et @Zoé', [mention('hugo', 6, 5), mention('zoe', 15, 4)])],
+  );
+  const { container } = render(<MessageList custom={[]} onReply={() => {}} />);
+  const q = quoteIn(container.querySelector('li.msg.is-reply')!);
+  expect(q.textContent).toBe('salut @Hugues et @Zoé');
+  expect(q.querySelector('.msg-mention, [style]')).toBeNull(); // no colour, no mark: a quote
+  act(() => {
+    const room = useStore.getState().room!;
+    useStore.setState({ room: { ...room, members: [member('lea', 'Léa', 200), member('hugo', 'Hugo B', 30)] } });
+  });
+  expect(quoteIn(container.querySelector('li.msg.is-reply')!).textContent).toBe('salut @Hugo B et @Zoé');
+});
+
+test('a quote that kept no mention shows its text as written; the reply bar resolves its message', () => {
+  const members = [member('lea', 'Léa', 200), member('hugo', 'Hugues', 30)];
+  seed(members, [reply(5, 'hugo', 4, 'salut @Hugo')]);
+  const { container } = render(<MessageList custom={[]} onReply={() => {}} />);
+  expect(quoteIn(container.querySelector('li.msg.is-reply')!).textContent).toBe('salut @Hugo');
+  cleanup();
+  const m = msg(4, 'lea', 'salut @Hugo !', [mention('hugo', 6, 5)]);
+  const bar = render(
+    <ReplyBar m={m} members={new Map(members.map(x => [x.id, x]))} me="hugo" custom={[]} onCancel={() => {}} />,
+  ).container.querySelector('.reply-quote')!;
+  expect(bar.textContent).toBe('salut @Hugues !');
+  expect(bar.querySelector('.msg-mention, [style]')).toBeNull();
 });
