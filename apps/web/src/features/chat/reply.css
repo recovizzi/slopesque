@@ -116,16 +116,15 @@
 .reply-bar + .chat-form {
   border-top: 0;
 }
-/* the edited message's picture (add-message-edit): its Thumb (its button takes it off), or what taking it off leaves
-   until the edit is sent, with « Remettre » */
+/* the edited message's picture (add-message-edit): its Thumb (its button takes it off), or, taken off until the edit
+   is sent, an empty picture (its button puts it back) */
 .edit-thumb > svg {
   margin: auto;
 }
-.edit-removed {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+.edit-thumb.is-removed {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
 }
 .msg-expired {
   display: inline-flex;

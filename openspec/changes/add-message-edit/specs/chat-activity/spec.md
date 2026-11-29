@@ -69,9 +69,12 @@ Pendant les 5 minutes où son message est modifiable, son auteur SHALL pouvoir e
 GIF (une image envoyée par erreur ne reste pas, faute de pouvoir supprimer un message), mais jamais le **remplacer** :
 une autre image part dans un nouveau message. Quand le message modifié a une image, un sticker ou un GIF, la barre de
 modification MUST le montrer (une vignette ; une image déjà partie : son icône) avec un ✕ nommé « Retirer l'image »,
-« Retirer le sticker » ou « Retirer le GIF ». Le ✕ ne retire rien tout de suite : la barre MUST dire « Image retirée »
-(« Sticker retiré », « GIF retiré ») avec un bouton « Remettre » qui l'annule ; le retrait part avec le texte, à Entrée
-ou « Envoyer », et Échap ou ✕ « Annuler la modification » abandonnent les deux.
+« Retirer le sticker » ou « Retirer le GIF », dans son coin. Le ✕ ne retire rien tout de suite : la vignette MUST
+devenir une image vide (l'icône d'image barrée, cadre en pointillés) et, au même coin, une flèche de retour nommée
+« Remettre l'image » (« Remettre le sticker », « Remettre le GIF »), son nom dans l'infobulle de la bibliothèque au
+survol et au focus, l'annule : retirer et remettre se font au même endroit, sans texte qui élargisse la barre, dont le
+✕ « Annuler la modification » MUST rester visible, panneau à 360 px compris. Le retrait part avec le texte, à Entrée ou
+« Envoyer », et Échap ou ✕ « Annuler la modification » abandonnent les deux.
 
 Le message ainsi modifié garde son identifiant, sa place, ses réactions et la marque « (modifié à …) » :
 - **avec un texte** : il devient un message de texte (son texte, ses mentions, son aperçu de lien), toujours
@@ -90,8 +93,14 @@ le texte d'une image le laisse avec son image seule.
   dit « Image retirée »
 
 #### Scenario: Remettre avant d'envoyer
-- **WHEN** Léa clique « Retirer le sticker » dans la barre de modification, puis « Remettre », puis Entrée
+- **WHEN** Léa clique « Retirer le sticker » dans la barre de modification, puis la flèche « Remettre le sticker », puis
+  Entrée
 - **THEN** le sticker reste dans le message
+
+#### Scenario: Dans le volet, à 360 px
+- **WHEN** Léa retire l'image de son message dans le panneau large de 360 px
+- **THEN** la barre de modification montre l'image vide et sa flèche « Remettre l'image », et son ✕ « Annuler la
+  modification » reste visible
 
 #### Scenario: Retirer l'image, garder le texte
 - **WHEN** Léa a envoyé une image avec « la vue », la modifie et retire l'image

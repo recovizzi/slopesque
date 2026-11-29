@@ -2,12 +2,12 @@
 // button takes it back), the message being answered (✕: no longer a reply) or the message of mine being edited (✕: the
 // edit cancelled; openspec: add-message-edit), each as it is now, its mentions with their current name, as plain text
 // (a quote). Editing a picture's message, its picture too: its Thumb's corner button takes it off when the edit is
-// sent (« Remettre » until then) — never replaced.
+// sent (put back by the arrow in its corner until then) — never replaced.
 import type { ReactNode } from 'react';
 import type { MediaView, MemberView, MessageView } from '@slopesque/shared';
-import { Button, cls, Icon, IconButton, Thumb, type IconName } from '../../../design';
+import { cls, Icon, IconButton, Thumb, type IconName } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
-import { mentionMarks, quoted, quoteParts, removedLabel } from '../model';
+import { mentionMarks, quoted, quoteParts } from '../model';
 import { Author, QuoteText } from '../messages/Reply';
 import type { Attach } from './useAttachments';
 
@@ -69,6 +69,7 @@ export const ReplyBar = (p: BarProps) => (
 );
 
 const REMOVE = { image: "Retirer l'image", sticker: 'Retirer le sticker', gif: 'Retirer le GIF' };
+const RESTORE = { image: "Remettre l'image", sticker: 'Remettre le sticker', gif: 'Remettre le GIF' };
 
 /** `removed`: its picture taken off when the edit is sent; `onRemove` marks it so, or puts it back. */
 export const EditBar = ({
@@ -87,8 +88,9 @@ export const EditBar = ({
   </QuoteBar>
 );
 
-/** The edited message's picture: its Thumb, whose corner button takes it off (a picture already gone: its icon), or
- *  « Image retirée » and « Remettre » once taken off, until the edit is sent. */
+/** The edited message's picture: its Thumb, whose corner button takes it off (a picture already gone: its icon); taken
+ *  off, an empty picture in its place and, in the same corner, an arrow back that puts it back — until the edit is sent.
+ *  The edit's own ✕ stays beside it, whatever the panel's width. */
 function EditPicture({
   media,
   removed,
@@ -100,12 +102,14 @@ function EditPicture({
 }) {
   if (removed)
     return (
-      <span className="edit-removed">
-        <i>{removedLabel(media.kind)}</i>
-        <Button variant="ghost" size="sm" onClick={() => onRemove(false)}>
-          Remettre
-        </Button>
-      </span>
+      <Thumb
+        className="edit-thumb is-removed"
+        size="sm"
+        restoreLabel={RESTORE[media.kind]}
+        onRestore={() => onRemove(false)}
+      >
+        <Icon name="imageOff" />
+      </Thumb>
     );
   const thumb = {
     className: 'edit-thumb',

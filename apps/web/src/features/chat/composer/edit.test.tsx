@@ -168,7 +168,7 @@ test('the « + » while editing: Emoji only, Fichier / Sticker / GIF disabled, s
   expect(editBar()).not.toBeNull();
 });
 
-test('a picture alone: editable, taken off (« Remettre » until sent) and sent with the text', async () => {
+test('a picture alone: editable, taken off (put back by the arrow in the same corner until sent) and sent with the text', async () => {
   const user = userEvent.setup();
   const id = withPicture();
   render(<Chat />);
@@ -177,9 +177,14 @@ test('a picture alone: editable, taken off (« Remettre » until sent) and sent 
   const take = screen.getByRole('button', { name: "Retirer l'image" });
   expect(editBar()!.querySelector('.edit-thumb img')!.getAttribute('src')).toBe('https://x.test/media/3');
   click(take);
-  expect(editBar()!.querySelector('.edit-removed')!.textContent).toContain('Image retirée');
-  click(screen.getByRole('button', { name: 'Remettre' }));
-  expect(editBar()!.querySelector('.edit-removed')).toBeNull();
+  // an empty picture in its place, the arrow back in the same corner (its name in the tooltip), the edit's ✕ beside
+  const back = screen.getByRole('button', { name: "Remettre l'image" });
+  expect(back.closest('.edit-thumb.is-removed')).not.toBeNull();
+  expect(back.getAttribute('data-tip')).toBe("Remettre l'image");
+  expect(editBar()!.querySelector('.edit-thumb img')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Annuler la modification' })).not.toBeNull();
+  click(back);
+  expect(editBar()!.querySelector('.edit-thumb.is-removed')).toBeNull();
   click(screen.getByRole('button', { name: "Retirer l'image" }));
   await user.keyboard('{Enter}'); // the field focused: an empty text, the picture taken off
   await vi.waitFor(() => expect(sent).toHaveLength(1));

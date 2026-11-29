@@ -40,7 +40,17 @@ export const tipOf = frame =>
   frame.locator('body > .tip').evaluate(t => {
     if (t.hidden) return null;
     const r = t.getBoundingClientRect();
-    return { text: t.textContent, inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0, width: innerWidth };
+    // drawn over what lies under it (a menu, a window): at its centre, the tip itself is what is hit (made hit-testable
+    // for the measure only)
+    t.style.pointerEvents = 'auto';
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    t.style.pointerEvents = '';
+    return {
+      text: t.textContent,
+      inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0,
+      over: !!hit && t.contains(hit),
+      width: innerWidth,
+    };
   });
 /** Waits for the tooltip that says what `ok(text)` accepts; the last one seen (null: none). */
 export async function tipSaying(frame, ok, ms) {

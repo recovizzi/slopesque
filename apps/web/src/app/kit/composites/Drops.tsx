@@ -1,7 +1,7 @@
 // ?kit: DropZone (an image dragged over it, shown here as forced states), Thumb (sizes, shapes, with its remove
-// button, around an Avatar: the profile photo) and the states of an empty (framed or not) or loading list.
+// button or its arrow back, around an Avatar: the profile photo) and the states of an empty (framed or not) or loading list.
 import { useState } from 'react';
-import { Avatar, Button, DropZone, EmptyState, LoadingState, Thumb, cls } from '../../../design';
+import { Avatar, Button, DropZone, EmptyState, Icon, LoadingState, Thumb, cls } from '../../../design';
 import { useFileDrop } from '../../../design/hooks';
 import { KitItem } from '../parts';
 
@@ -45,6 +45,11 @@ export default function Drops() {
         </KitItem>
         <KitItem label="md, retirer">
           <Thumb src={PIC} onRemove={none} />
+        </KitItem>
+        <KitItem label="sm, remettre">
+          <Thumb size="sm" onRestore={none}>
+            <Icon name="imageOff" />
+          </Thumb>
         </KitItem>
         <KitItem label="lg, contain">
           <Thumb src={PIC} size="lg" fit="contain" onRemove={none} />

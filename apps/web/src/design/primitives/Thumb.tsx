@@ -2,7 +2,9 @@
 // Props: either `src` (the picture), `alt` (empty by default: decorative) and `fit` (`cover`, or `contain` for a
 // sticker), or `children` (shown instead of a picture: a player's Avatar, for the profile photo); then `size` (`sm`
 // 32 px, `md` 40 px, `lg` 64 px), `shape` (`square`, `round`), `onRemove` (shows the button), `removeLabel` (its
-// accessible label and title, « Retirer l'image » by default), `className`. CSS custom properties: `--thumb-size`.
+// accessible label and tooltip, « Retirer l'image » by default), or `onRestore` (the same button, an arrow back: what
+// was taken off put back) and `restoreLabel` (« Remettre l'image » by default), `className`. CSS custom properties:
+// `--thumb-size`.
 // The picture is not draggable: dropped back on its own drop zone, it would be sent again.
 // Sheet: thumb.css.
 import type { ReactNode } from 'react';
@@ -14,6 +16,8 @@ interface ThumbBase {
   shape?: 'square' | 'round';
   onRemove?: () => void;
   removeLabel?: string;
+  onRestore?: () => void;
+  restoreLabel?: string;
   className?: string;
 }
 
@@ -31,6 +35,8 @@ export function Thumb({
   shape = 'square',
   onRemove,
   removeLabel = "Retirer l'image",
+  onRestore,
+  restoreLabel = "Remettre l'image",
   className,
   children,
 }: ThumbProps) {
@@ -39,9 +45,15 @@ export function Thumb({
       {children ?? (
         <img className={cls('thumb-img', fit === 'contain' && 'contain')} src={src} alt={alt} draggable={false} />
       )}
-      {onRemove && (
-        <button className="thumb-remove" type="button" title={removeLabel} aria-label={removeLabel} onClick={onRemove}>
-          <Icon name="close" />
+      {(onRestore ?? onRemove) && (
+        <button
+          className={cls('thumb-remove', onRestore && 'restore')}
+          type="button"
+          data-tip={onRestore ? restoreLabel : removeLabel}
+          aria-label={onRestore ? restoreLabel : removeLabel}
+          onClick={onRestore ?? onRemove}
+        >
+          <Icon name={onRestore ? 'undo' : 'close'} />
         </button>
       )}
     </span>
