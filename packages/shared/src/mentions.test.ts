@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { checkMentions, findMentions, MAX_MENTIONS, mentionsOf } from './mentions.js';
+import {
+  checkMentions,
+  findMentions,
+  MAX_MENTIONS,
+  MAX_PARTICIPANTS,
+  mentionsMember,
+  mentionsOf,
+  participantsOf,
+} from './mentions.js';
 
 const LEA = { id: 'a1', name: 'Léa' },
   LEANDRE = { id: 'a2', name: 'Léandre' },
@@ -23,6 +31,14 @@ describe('findMentions', () => {
       { id: 'picked', at: 0 },
     ]);
     expect(findMentions('@ seul', [{ id: 'x', name: '' }])).toEqual([]);
+  });
+  it('finds « @everyone » and « @activity », standing alone, before a member of that name', () => {
+    expect(findMentions('@everyone et @activity, @Léa', [LEA, { id: 'x', name: 'everyone' }])).toEqual([
+      { special: 'everyone', at: 0 },
+      { special: 'activity', at: 13 },
+      { id: 'a1', at: 24 },
+    ]);
+    expect(findMentions('a@everyone @everyones @Everyone', [])).toEqual([]);
   });
   it('stops at MAX_MENTIONS', () => {
     expect(findMentions('@Léa '.repeat(MAX_MENTIONS + 3), [LEA])).toHaveLength(MAX_MENTIONS);
@@ -64,7 +80,79 @@ describe('checkMentions', () => {
   });
 });
 
+describe('checkMentions: the special words', () => {
+  const names = new Map([['a1', 'Léa']]);
+  it('keeps « @everyone » at its place, with no participants', () => {
+    expect(checkMentions('@everyone go', [{ special: 'everyone', at: 0 }], names, ['a1'])).toEqual({
+      mentions: [{ special: 'everyone', at: 0, len: 9 }],
+    });
+  });
+  it('keeps « @activity » with the participants frozen once, without doubles', () => {
+    const claims = [
+      { special: 'activity', at: 0 },
+      { special: 'activity', at: 10 },
+    ] as const;
+    expect(checkMentions('@activity @activity', claims, names, ['a1', 'a2', 'a1'])).toEqual({
+      mentions: [
+        { special: 'activity', at: 0, len: 9 },
+        { special: 'activity', at: 10, len: 9 },
+      ],
+      participants: ['a1', 'a2'],
+    });
+  });
+  it('drops « @activity » with no participant (none given too), and a special word not at its place', () => {
+    expect(checkMentions('@activity', [{ special: 'activity', at: 0 }], names, [])).toEqual({ mentions: [] });
+    expect(checkMentions('@activity', [{ special: 'activity', at: 0 }], names)).toEqual({ mentions: [] });
+    expect(checkMentions('@everyone', [{ special: 'activity', at: 0 }], names, ['a1'])).toEqual({ mentions: [] });
+    expect(checkMentions('x @everyone', [{ special: 'everyone', at: 0 }], names)).toEqual({ mentions: [] });
+  });
+  it('keeps MAX_PARTICIPANTS at most', () => {
+    const many = Array.from({ length: MAX_PARTICIPANTS + 5 }, (_, i) => `p${i}`);
+    const r = checkMentions('@activity', [{ special: 'activity', at: 0 }], names, many);
+    expect('participants' in r && r.participants).toEqual(many.slice(0, MAX_PARTICIPANTS));
+  });
+});
+
+describe('mentionsMember', () => {
+  const msg = (from: string | null, data: unknown) => ({ from, data });
+  it('a mention of the member, not of another', () => {
+    const m = msg('lea', { mentions: [{ id: 'hugo', at: 0, len: 5 }] });
+    expect(mentionsMember(m, 'hugo')).toBe(true);
+    expect(mentionsMember(m, 'zoe')).toBe(false);
+  });
+  it('« @everyone »: every member but the author', () => {
+    const m = msg('lea', { mentions: [{ special: 'everyone', at: 0, len: 9 }] });
+    expect(mentionsMember(m, 'hugo')).toBe(true);
+    expect(mentionsMember(m, 'zoe')).toBe(true);
+    expect(mentionsMember(m, 'lea')).toBe(false);
+  });
+  it('« @activity »: only the participants frozen in the message', () => {
+    const m = msg('lea', { mentions: [{ special: 'activity', at: 0, len: 9 }], participants: ['hugo'] });
+    expect(mentionsMember(m, 'hugo')).toBe(true);
+    expect(mentionsMember(m, 'zoe')).toBe(false);
+    expect(mentionsMember(msg('lea', { mentions: [{ special: 'activity', at: 0, len: 9 }] }), 'hugo')).toBe(false);
+  });
+  it('participants without « @activity » mention no one; my own message never mentions me; no id, no mention', () => {
+    expect(mentionsMember(msg('lea', { mentions: [], participants: ['hugo'] }), 'hugo')).toBe(false);
+    expect(mentionsMember(msg('hugo', { mentions: [{ id: 'hugo', at: 0, len: 5 }] }), 'hugo')).toBe(false);
+    expect(mentionsMember(msg('lea', { mentions: [{ special: 'everyone', at: 0, len: 9 }] }), '')).toBe(false);
+    expect(mentionsMember(msg(null, null), 'hugo')).toBe(false);
+  });
+});
+
 describe('mentionsOf', () => {
+  it('reads the special words, their fields only, and no unknown word', () => {
+    expect(
+      mentionsOf({
+        mentions: [
+          { special: 'everyone', at: 0, len: 9, extra: 1 },
+          { special: 'here', at: 0, len: 5 },
+        ],
+      }),
+    ).toEqual([{ special: 'everyone', at: 0, len: 9 }]);
+    expect(participantsOf({ participants: ['a', 3, null, 'b'] })).toEqual(['a', 'b']);
+    expect(participantsOf({ participants: 'a' })).toEqual([]);
+  });
   it('reads well-formed mentions only', () => {
     expect(mentionsOf(null)).toEqual([]);
     expect(mentionsOf({ mentions: 'x' })).toEqual([]);

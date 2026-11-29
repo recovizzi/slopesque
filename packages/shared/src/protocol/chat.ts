@@ -1,7 +1,7 @@
 // The chat: messages, quotes, pictures, link previews, stickers, custom emoji, GIFs, and the intents that send, react
 // and manage them.
 import { z } from 'zod';
-import { MAX_MENTIONS, type Mention } from '../mentions.js';
+import { MAX_MENTIONS, SPECIAL_MENTIONS, type Mention } from '../mentions.js';
 import { gifRef } from './common.js';
 
 /** A quoted message: what a reply shows above itself; `gone` once the quoted one is deleted (30 days). */
@@ -12,7 +12,8 @@ export interface Quote {
   kind: string;
   gone: boolean;
   expired?: boolean; // a chat image past its week
-  /** The quoted message's mentions that fit whole in `text` (add-mentions), as in a message's `data.mentions`. */
+  /** The quoted message's mentions that fit whole in `text` (add-mentions), as in a message's `data.mentions` (its
+   *  frozen participants left out: a quote shows its mentions as text). */
   mentions: Mention[];
 }
 export interface MessageView {
@@ -25,7 +26,7 @@ export interface MessageView {
   reactions: Record<string, string[]>;
   media?: MediaView | null;
   preview?: LinkPreview | null; // the first link's preview, read by the server (arrives after the message)
-  data?: Record<string, unknown> | null; // a player's message: `mentions` (mentions.ts, read by mentionsOf)
+  data?: Record<string, unknown> | null; // a player's message: `mentions`, `participants` (mentions.ts, mentionsOf)
   scope?: string | null; // a game's system line: shown only during that activity's session (RoomState.scope)
 }
 /** A picture in a message: src null once it is gone (a chat image after 7 days, a sticker removed). A GIF is a link
@@ -84,10 +85,12 @@ export interface GifPage {
 }
 
 const MAX_TEXT = 500;
-/** Who a message mentions (openspec: add-mentions): each member's id and where its « @ » is in the text sent; the
- *  server checks each one (mentions.ts checkMentions) and keeps them in the message's `data.mentions`. */
+/** Who a message mentions (openspec: add-mentions): each member's id, or a special word (« @everyone »,
+ *  « @activity »), and where its « @ » is in the text sent; the server checks each one (mentions.ts checkMentions)
+ *  and keeps them in the message's `data.mentions` (with `data.participants`, frozen, for « @activity »). */
+const at = z.number().int().min(0).max(MAX_TEXT);
 const mentions = z
-  .array(z.object({ id: z.string().uuid(), at: z.number().int().min(0).max(MAX_TEXT) }))
+  .array(z.union([z.object({ id: z.string().uuid(), at }), z.object({ special: z.enum(SPECIAL_MENTIONS), at })]))
   .max(MAX_MENTIONS)
   .optional();
 export const chatIntents = {
