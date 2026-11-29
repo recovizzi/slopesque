@@ -6,7 +6,7 @@
 // his « @activity » marks B, seated. B leaves the table, A goes back to the chat. Captures at the usual width and at
 // 360 px, light and dark.
 import { check, shot, until } from '../lib.mjs';
-import { closeSmall, say, scheme, smallPanel } from './helpers.mjs';
+import { closeSmall, say, scheme, smallPanel, taken } from './helpers.mjs';
 
 const text = loc => loc.textContent().catch(() => '');
 const options = frame => frame.locator('.emoji-suggest li');
@@ -35,10 +35,7 @@ export async function specialMentions({ B, a, b }) {
 
   // ---- A sends « @everyone »: B sees it marked, in the accent; A's own message is not marked
   await field.press('Tab');
-  check(
-    await until(async () => (await field.inputValue()) === '@everyone '),
-    'special mentions: Tab writes « @everyone »',
-  );
+  check(await taken(field, '@everyone '), 'special mentions: Tab writes « @everyone »');
   await field.pressSequentially('ce soir ?');
   await field.press('Enter');
   const everyoneB = msg(b.frame, 'ce soir ?');

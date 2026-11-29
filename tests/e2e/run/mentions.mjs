@@ -5,7 +5,7 @@
 // « @Hugues » without colour (as does the bubble over it). No account id nor code in any message's text. Captures at
 // the usual width and at 360 px, light and dark; Hugo gets his pseudo back after.
 import { check, shot, until } from '../lib.mjs';
-import { closeSmall, scheme, smallPanel } from './helpers.mjs';
+import { closeSmall, scheme, smallPanel, taken } from './helpers.mjs';
 
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 const text = loc => loc.textContent().catch(() => '');
@@ -58,7 +58,7 @@ export async function mentions({ A, B, a, b }) {
   await field.pressSequentially('H'); // « @everyone » first: « @H » leaves Hugo first
   await until(async () => (await text(options(a.frame).first())).includes('@Hugo'));
   await field.press('Tab');
-  check(await until(async () => (await field.inputValue()) === 'Coucou @Hugo '), 'mentions: Tab writes « @Hugo »');
+  check(await taken(field, 'Coucou @Hugo '), 'mentions: Tab writes « @Hugo »');
   await field.pressSequentially('on joue ?');
   await field.press('Enter');
 
@@ -90,7 +90,7 @@ export async function mentions({ A, B, a, b }) {
   await fieldB.fill('Oui @lé');
   await until(async () => (await text(options(b.frame).first())).includes('@Léa'));
   await fieldB.press('Enter');
-  check(await until(async () => (await fieldB.inputValue()) === 'Oui @Léa '), 'mentions: Entrée writes « @Léa »');
+  check(await taken(fieldB, 'Oui @Léa '), 'mentions: Entrée writes « @Léa »');
   await fieldB.pressSequentially('avec plaisir');
   await fieldB.press('Enter');
   check(
