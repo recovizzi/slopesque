@@ -1,5 +1,5 @@
 // ?kit: RichText — what a player wrote: no HTML, a link, the room's emoji, a shortcode; mentions (a player, me, a player
-// gone).
+// gone), and the same mentions in a quote (plain: the current name, no colour).
 import { RichText } from '../../../design';
 
 export const title = 'RichText';
@@ -25,6 +25,9 @@ export default function RichTextDemo() {
       </p>
       <p className="msg">
         <RichText text={MENTIONS} mentions={MARKS} />
+      </p>
+      <p className="msg">
+        <RichText text={MENTIONS} mentions={MARKS} plainMentions />
       </p>
     </>
   );

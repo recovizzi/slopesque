@@ -3,7 +3,8 @@
 // as their picture) and, when a lookup is given, standard emoji still written as a `:code:` (`:rire:` → 😂).
 // The order of the old HTML helpers is kept (links first, then the emoji in the text between them). Mentions
 // (openspec: add-mentions) come before all: their place in the text is given, resolved by the caller (the member's
-// current name and hue), and the text between them is parsed as above.
+// current name and hue), and the text between them is parsed as above. In a quote they are plain text (the current
+// name, no colour: `plainMentions`).
 import { findLinks } from './links';
 
 type Segment =
@@ -32,6 +33,8 @@ export interface RichOptions {
   codes?: (code: string) => string | undefined;
   /** The mentions in the text, in order, not overlapping (features/chat/model.ts mentionMarks). */
   mentions?: readonly MentionMark[];
+  /** The mentions as plain text, « @ » and the name given, with no colour nor mark (a quote). */
+  plainMentions?: boolean;
 }
 
 const CUSTOM = /:([a-z0-9_]{2,24}):/g; // a custom emoji's name (lib/emoji.ts NAME)
@@ -63,7 +66,10 @@ export function parseRich(text: string, o: RichOptions = {}): Segment[] {
   for (const m of o.mentions) {
     if (m.at < at || m.at + m.len > text.length) continue; // out of order, or past the text: left as text
     if (m.at > at) out.push(...parseText(text.slice(at, m.at), o));
-    out.push({ kind: 'mention', name: m.name, hue: m.hue, me: !!m.me });
+    const last = out.at(-1);
+    if (!o.plainMentions) out.push({ kind: 'mention', name: m.name, hue: m.hue, me: !!m.me });
+    else if (last?.kind === 'text') last.text += `@${m.name}`;
+    else out.push({ kind: 'text', text: `@${m.name}` });
     at = m.at + m.len;
   }
   if (at < text.length) out.push(...parseText(text.slice(at), o));

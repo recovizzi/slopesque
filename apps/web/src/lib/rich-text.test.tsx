@@ -136,6 +136,21 @@ describe('mentions', () => {
       }),
     ).toEqual([{ kind: 'mention', name: 'Léa', hue: 1, me: false }]);
   });
+  test('plain in a quote: the name given as text, no colour, no mark, and its name never parsed', () => {
+    const marks = [
+      { at: 0, len: 5, name: 'Hugues', hue: 30, me: true },
+      { at: 10, len: 4, name: ':pepe:', hue: null },
+    ];
+    expect(parseRich('@Hugo et  @Zoé :pepe:', { mentions: marks, plainMentions: true, custom })).toEqual([
+      { kind: 'text', text: '@Hugues' },
+      { kind: 'text', text: ' et  @:pepe:' },
+      { kind: 'text', text: ' ' },
+      { kind: 'custom', name: 'pepe', url: 'https://cdn.test/pepe.png' },
+    ]);
+    expect(renderToStaticMarkup(<RichText text="@Hugo !" mentions={marks.slice(0, 1)} plainMentions />)).toBe(
+      '@Hugues !',
+    );
+  });
   test('rendered: « @name » in its colour, mine and gone marked, never HTML', () => {
     const out = renderToStaticMarkup(
       <RichText

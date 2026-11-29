@@ -13,6 +13,7 @@ import {
   mentionSuggestions,
   nearBottom,
   nearTop,
+  quoteMarks,
   quoteParts,
   reactionLabel,
   reactionNames,
@@ -139,6 +140,18 @@ describe('mentions', () => {
     byId.set('hugo', { ...byId.get('hugo')!, name: 'Hugues' });
     expect(mentionMarks(m, byId, 'lea')[0]).toEqual({ at: 0, len: 5, name: 'Hugues', hue: 30, me: false });
     expect(mentionMarks(msg({ text: 'rien' }), byId, 'lea')).toEqual([]);
+    // a quote, the same way: from the mentions it kept, anything malformed ignored
+    const q = { id: 1, from: 'lea', text: '@Hugo et @Zoé', kind: 'text', gone: false, mentions: [] };
+    const kept = [
+      { id: 'hugo', at: 0, len: 5 },
+      { id: 'zoe', at: 9, len: 4 },
+      { id: 'x', at: -1, len: 2 },
+    ];
+    expect(quoteMarks({ ...q, mentions: kept }, byId, 'lea')).toEqual([
+      { at: 0, len: 5, name: 'Hugues', hue: 30, me: false },
+      { at: 9, len: 4, name: 'Zoé', hue: null, me: false },
+    ]);
+    expect(quoteMarks(q, byId, 'lea')).toEqual([]);
   });
   test('what is typed after « @ », at the start or after a space or a sign only', () => {
     expect(mentionQuery('@')).toBe('');

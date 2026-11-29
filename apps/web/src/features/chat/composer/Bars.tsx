@@ -1,9 +1,10 @@
 // Above the chat's field: the picture waiting to be sent (with a text, alone, or as a screamer; its Thumb's corner
-// button takes it back), and the message being answered (✕: no longer a reply).
+// button takes it back), and the message being answered (✕: no longer a reply), its mentions with their
+// current name, as plain text (a quote).
 import type { MemberView, MessageView } from '@slopesque/shared';
 import { cls, Icon, IconButton, Thumb } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
-import { quoteParts } from '../model';
+import { mentionMarks, quoteParts } from '../model';
 import { Author, QuoteText } from '../messages/Reply';
 import type { Attach } from './useAttachments';
 
@@ -38,7 +39,7 @@ export function ReplyBar(p: {
         Réponse à <Author id={p.m.from} members={p.members} me={p.me} />
       </span>
       <span className="reply-quote">
-        <QuoteText parts={quoteParts(p.m)} custom={p.custom} />
+        <QuoteText parts={quoteParts(p.m)} custom={p.custom} mentions={mentionMarks(p.m, p.members, p.me)} />
       </span>
       <IconButton icon="close" label="Ne plus répondre" size="sm" onClick={p.onCancel} />
     </div>
