@@ -7,6 +7,7 @@
 // the usual width and at 360 px, light and dark.
 import { check, shot, until } from '../lib.mjs';
 import { closeSmall, say, scheme, smallPanel, tipSaying } from './helpers.mjs';
+import { editPicture } from './message-edit-picture.mjs';
 
 const text = loc => loc.textContent().catch(() => '');
 /** The last message of `frame` that holds `words`, not a reply (its quote may hold them too). */
@@ -62,8 +63,8 @@ export async function messageEdit({ A, B, a, b }) {
     'edit: the edit bar shows the message, the field holds its text',
   );
   check(
-    (await a.frame.locator('[aria-label="Fichier, sticker, GIF, emoji"]').count()) === 0,
-    'edit: no « + » while editing',
+    (await a.frame.locator('[aria-label="Fichier, sticker, GIF, emoji"]').count()) === 1,
+    'edit: the « + » stays while editing (emoji only: message-edit-picture.mjs)',
   );
   await shot(a.page, '02s-edit-bar');
   await field.fill('on joue ce soir ?');
@@ -118,18 +119,29 @@ export async function messageEdit({ A, B, a, b }) {
 
   // ---- the keyboard reaches the pencil: Shift+Tab from the field, back through the chat (a message's bar shows while
   // the focus is in it)
+  // the pointer off the messages: the keyboard alone shows the bar (a bar shown by the pointer would hide a focus lost
+  // on the way, as it once was)
+  await field.hover();
   await field.focus();
   let reached = false;
+  const trail = [];
   for (let i = 0; i < 40 && !reached; i++) {
     await a.page.keyboard.press('Shift+Tab');
-    reached = await a.frame.evaluate(() => {
-      const e = document.activeElement;
-      return e?.getAttribute('aria-label') === 'Modifier' && !!e.closest('.msg')?.textContent.includes('ce soir');
+    const at = await a.frame.evaluate(() => {
+      const e = document.activeElement,
+        m = e?.closest('.msg');
+      return {
+        reached: e?.getAttribute('aria-label') === 'Modifier' && !!m?.textContent.includes('ce soir'),
+        what: `${e?.tagName}.${e?.className}[${e?.getAttribute('aria-label') ?? ''}]@${m?.dataset.msg ?? '-'}`,
+        hasFocus: document.hasFocus(),
+      };
     });
+    reached = at.reached;
+    trail.push(`${at.what}${at.hasFocus ? '' : '(no focus)'}`);
   }
   check(
     reached && (await pencil(atA).isVisible()),
-    'edit: Shift+Tab from the field reaches « Modifier », its bar shown',
+    `edit: Shift+Tab from the field reaches « Modifier », its bar shown${reached ? '' : ` — ${trail.join(' → ')}`}`,
   );
   await shot(a.page, '02u-edit-keyboard');
   await field.focus();
@@ -151,6 +163,9 @@ export async function messageEdit({ A, B, a, b }) {
   await narrow(B, b, '02u-edit-quote', small =>
     until(async () => MARK.test(await text(msg(small.frame, 'ce soir').locator('.msg-edited')))),
   );
+
+  // ---- a picture sent by mistake, taken off within the 5 minutes; the « + » adds emoji only while editing
+  await editPicture({ A, B, a, b, narrow });
 
   // ---- 5 minutes later (A's clock moved ahead): the pencil is gone, live
   await a.frame.evaluate(skew => {
