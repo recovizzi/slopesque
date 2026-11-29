@@ -10,7 +10,7 @@ import {
   type ChatPage,
   type GifRef,
   type LinkPreview,
-  type Mention,
+  type MentionData,
   type MessageView,
   type Quote,
 } from '@slopesque/shared';
@@ -207,13 +207,12 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** A player's message edited by its author (openspec: add-message-edit): its new text and mentions replace the old
-   *  ones (no earlier version kept), its preview kept only when `keepPreview` (the same first link), the edit's time
-   *  set. `removeMedia`: its picture taken off — a text, or with no text the line `removed` (`media_kind` kept); a chat
-   *  image no other message shows (one per file) deleted, row and file; a sticker or a GIF detached. Its view, and the
-   *  quote a reply now shows of it. */
-  async edit(m: Row, text: string, mentions: Mention[], keepPreview: boolean, removeMedia = false) {
-    const { mentions: _old, preview, ...rest } = m.data ?? {};
-    const data: MessageData = { ...rest, ...(mentions.length ? { mentions } : {}) };
+   *  ones, with the participants frozen for an « @activity » (no earlier version kept), its preview kept only when
+   *  `keepPreview` (the same first link), the edit's time set. `removeMedia`: its picture taken off — a text, or with no
+   *  text the line `removed`; a chat image no other message shows deleted, row and file; a sticker or a GIF detached. */
+  async edit(m: Row, text: string, mentioned: MentionData, keepPreview: boolean, removeMedia = false) {
+    const { mentions: _old, participants: _frozen, preview, ...rest } = m.data ?? {};
+    const data: MessageData = { ...rest, ...(mentioned.mentions.length ? mentioned : {}) };
     if (keepPreview && preview) data.preview = preview;
     const kind = text ? 'text' : 'removed',
       removal = removeMedia ? { kind, mediaId: null, gif: null, mediaKind: text ? null : m.mediaKind } : {};

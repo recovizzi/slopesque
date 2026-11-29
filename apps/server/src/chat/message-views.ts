@@ -28,9 +28,7 @@ export function quote(id: number, m: Row | undefined): Quote {
   // a chat image older than a week is gone: the quote says it (« Image expirée »)
   const expired = !removed && m.mediaKind === 'image' && Date.now() - m.createdAt.getTime() > RETENTION.chatImages;
   const text = m.text.slice(0, QUOTE_LENGTH);
-  const mentions = mentionsOf(m.data)
-    .filter(x => x.at + x.len <= text.length)
-    .map(({ id: who, at, len }) => ({ id: who, at, len }));
+  const mentions = mentionsOf(m.data).filter(x => x.at + x.len <= text.length);
   return {
     id,
     from: m.authorId,

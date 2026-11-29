@@ -86,6 +86,8 @@ export interface Suggestion {
   fill?: string;
   arg?: boolean;
   who?: { id: string; hue: number; photo: string | null };
+  /** A special mention (« @everyone », « @activity »): its meaning, shown as its hint. */
+  special?: string;
 }
 /** The text before the caret with its trailing `:par` replaced by the suggestion taken: a standard emoji is written
  *  itself (« :rir » → 😂), a custom one stays its `:name: ` (it is shown as its picture). */

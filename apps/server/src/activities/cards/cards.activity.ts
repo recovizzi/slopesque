@@ -67,6 +67,12 @@ export class CardsActivity implements Activity, OnModuleInit {
     return { cards: this.table.view(rt, me) };
   }
 
+  /** « @activity »: the players seated at the table, connected or not (a seat is kept until /kick), no robot, no
+   *  spectator. */
+  participants(rt: RoomRt) {
+    return rt.slots.cards.seats.flatMap(s => (s.user ? [s.user] : []));
+  }
+
   async cancel(rt: RoomRt, to: ActivityChoice) {
     const c = rt.slots.cards;
     if (!this.table.inRound(rt) || (to.activity === 'cards' && cardGameOf(to) === c.game)) return null;

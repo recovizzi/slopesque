@@ -8,6 +8,9 @@ import { DiscoveryService } from '@nestjs/core';
 import { activityChoice, READY_ACTIVITIES, type ActivityChoice } from '@slopesque/shared';
 import { discovered } from '../discovered.js';
 import { RoomActivity, type Activity } from './activity.js';
+import { RoomRegistry } from './room-registry.js';
+import type { RoomRt } from './room-rt.js';
+import { activityOf } from './room-rules.js';
 
 const isActivity = (x: unknown): x is Activity =>
   typeof x === 'object' && x !== null && 'key' in x && 'label' in x && 'view' in x;
@@ -20,7 +23,10 @@ const ORDER: readonly string[] = activityChoice.shape.activity.options;
 export class Activities implements OnModuleInit {
   private list: readonly Activity[] | null = null;
 
-  constructor(private readonly discovery: DiscoveryService) {}
+  constructor(
+    private readonly discovery: DiscoveryService,
+    private readonly rooms: RoomRegistry,
+  ) {}
 
   onModuleInit() {
     const found = discovered(this.discovery, RoomActivity, isActivity, 'an Activity');
@@ -49,6 +55,11 @@ export class Activities implements OnModuleInit {
   /** The activity can be played now (READY_ACTIVITIES) and its format too. */
   ready(choice: ActivityChoice) {
     return READY_ACTIVITIES.includes(choice.activity) && (this.of(choice.activity)?.ready?.(choice) ?? true);
+  }
+
+  /** Who takes part in the activity played now (« @activity »): its own answer, else the members present. */
+  participants(rt: RoomRt): readonly string[] {
+    return this.of(activityOf(rt).activity)?.participants?.(rt) ?? this.rooms.connected(rt);
   }
 
   /** Two choices are the same session (no round cancelled between them): the same activity, the same session in it. */

@@ -1,5 +1,6 @@
 // ?kit: RichText — what a player wrote: no HTML, a link, the room's emoji, a shortcode; mentions (a player, me, a player
-// gone), and the same mentions in a quote (plain: the current name, no colour).
+// gone, « @everyone » that includes me, « @activity » that doesn't), and the same mentions in a quote (plain: the
+// current name, no colour).
 import { RichText } from '../../../design';
 
 export const title = 'RichText';
@@ -16,6 +17,11 @@ const MARKS = [
   { at: 7, len: 4, name: 'Léa', hue: 222, me: true },
   { at: 15, len: 4, name: 'Zoé', hue: null },
 ];
+const GROUPS = '@everyone ce soir, @activity à vous';
+const GROUP_MARKS = [
+  { at: 0, len: 9, name: 'everyone', hue: null, me: true, special: true },
+  { at: 19, len: 9, name: 'activity', hue: null, special: true },
+];
 
 export default function RichTextDemo() {
   return (
@@ -25,6 +31,9 @@ export default function RichTextDemo() {
       </p>
       <p className="msg">
         <RichText text={MENTIONS} mentions={MARKS} />
+      </p>
+      <p className="msg">
+        <RichText text={GROUPS} mentions={GROUP_MARKS} />
       </p>
       <p className="msg">
         <RichText text={MENTIONS} mentions={MARKS} plainMentions />

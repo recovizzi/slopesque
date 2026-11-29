@@ -1,5 +1,6 @@
 // The activities found by Nest's discovery (Activities), with @nestjs/testing: a provider marked @RoomActivity() is
-// listed (in the protocol's order), two playing the same key are refused, a marked provider that isn't one too.
+// listed (in the protocol's order), two playing the same key are refused, a marked provider that isn't one too; who
+// takes part in the activity played now (« @activity »): its own answer, else the members present.
 import { Injectable } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
@@ -7,6 +8,8 @@ import { describe, expect, it } from 'vitest';
 import type { ActivityChoice } from '@slopesque/shared';
 import { Activities } from '../../src/rooms/activities.service.js';
 import { RoomActivity, type Activity } from '../../src/rooms/activity.js';
+import { RoomRegistry } from '../../src/rooms/room-registry.js';
+import { playing, room } from './fixtures.js';
 
 @RoomActivity()
 @Injectable()
@@ -49,12 +52,31 @@ class OtherDisk implements Activity {
 
 @RoomActivity()
 @Injectable()
+class FakeCards implements Activity {
+  readonly key = 'cards';
+  label() {
+    return 'Cartes';
+  }
+  view() {
+    return {};
+  }
+  participants() {
+    return ['seated'];
+  }
+}
+
+@RoomActivity()
+@Injectable()
 class NotAnActivity {}
+
+/** The room's present members, as the registry says them. */
+const registry = { provide: RoomRegistry, useValue: { connected: () => ['here-1', 'here-2'] } };
+const at = (activity: string) => playing(room({ rules: { activity: { activity } } }));
 
 async function activities(...found: (new () => object)[]) {
   const module = await Test.createTestingModule({
     imports: [DiscoveryModule],
-    providers: [Activities, ...found],
+    providers: [Activities, registry, ...found],
   }).compile();
   module.useLogger(false);
   await module.init();
@@ -72,6 +94,13 @@ describe('Activities', () => {
     expect(list.ready({ activity: 'disk' })).toBe(false);
   });
 
+  it('says who takes part in the activity played now: its own answer, else the members present', async () => {
+    const list = await activities(FakeCards, FakeDisk);
+    expect(list.participants(at('cards'))).toEqual(['seated']);
+    expect(list.participants(at('disk'))).toEqual(['here-1', 'here-2']);
+    expect(list.participants(playing())).toEqual(['here-1', 'here-2']); // the chat
+  });
+
   it('refuses two activities playing the same key', async () => {
     await expect(activities(FakeDisk, OtherDisk)).rejects.toThrow('Two activities play « disk ».');
   });
@@ -81,7 +110,10 @@ describe('Activities', () => {
   });
 
   it('says it when asked before the modules are initialised', async () => {
-    const module = await Test.createTestingModule({ imports: [DiscoveryModule], providers: [Activities] }).compile();
+    const module = await Test.createTestingModule({
+      imports: [DiscoveryModule],
+      providers: [Activities, registry],
+    }).compile();
     expect(() => module.get(Activities).all()).toThrow('onModuleInit');
   });
 });

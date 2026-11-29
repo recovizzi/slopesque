@@ -12,16 +12,18 @@ type Segment =
   | { kind: 'link'; text: string; href: string }
   | { kind: 'emoji'; text: string; code: string }
   | { kind: 'custom'; name: string; url: string }
-  | { kind: 'mention'; name: string; hue: number | null; me: boolean };
+  | { kind: 'mention'; name: string; hue: number | null; me: boolean; special?: true };
 
 /** A mention resolved for the view: its place in the text (`at`, `len`: « @ » and the name written), the name to
- *  show (the member's current name, or the one written when he is gone) and his hue (null: no longer in the room). */
+ *  show (the member's current name, or the one written when he is gone) and his hue (null: no longer in the room);
+ *  `special`: « @everyone » or « @activity » (no player, the accent colour). */
 export interface MentionMark {
   at: number;
   len: number;
   name: string;
   hue: number | null;
   me?: boolean;
+  special?: boolean;
 }
 
 export interface RichOptions {
@@ -67,7 +69,8 @@ export function parseRich(text: string, o: RichOptions = {}): Segment[] {
     if (m.at < at || m.at + m.len > text.length) continue; // out of order, or past the text: left as text
     if (m.at > at) out.push(...parseText(text.slice(at, m.at), o));
     const last = out.at(-1);
-    if (!o.plainMentions) out.push({ kind: 'mention', name: m.name, hue: m.hue, me: !!m.me });
+    if (!o.plainMentions)
+      out.push({ kind: 'mention', name: m.name, hue: m.hue, me: !!m.me, ...(m.special ? { special: true } : {}) });
     else if (last?.kind === 'text') last.text += `@${m.name}`;
     else out.push({ kind: 'text', text: `@${m.name}` });
     at = m.at + m.len;

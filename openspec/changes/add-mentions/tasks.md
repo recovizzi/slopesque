@@ -45,3 +45,25 @@
 
 - [x] 6.1 [spec] « Mentions vérifiées par le serveur » : une modification revérifie et remplace les mentions ; scénario
       « Une mention ajoutée par une modification » (fait dans `add-message-edit`)
+
+## 7. Mentions spéciales @everyone et @activity (demande de l'utilisateur, 2026-11-29)
+
+- [x] 7.1 [spec] Exigence « Mentions spéciales @everyone et @activity » : les participants par activité, figés à l'envoi
+      (`design.md`, décision 7)
+- [x] 7.2 [shared] `mentions.ts` : `{ special, at, len }`, `data.participants`, `findMentions` / `checkMentions` (4ᵉ
+      argument facultatif) / `mentionsOf` / `participantsOf`, et le prédicat unique `mentionsMe`, étendu (tests) ; le schéma
+      des intentions accepte `{ special, at }`
+- [x] 7.3 [server] `Activity.participants` (les places tenues d'une table de cartes ; sinon les présents), figés par
+      `ChatRoom.mentions` sans l'auteur ; `test/mentions.test.ts` (validation, table de cartes, activité commune)
+- [x] 7.4 [web] Les suggestions (« @everyone », « @activity » et leur aide, en tête), le surlignage en couleur d'accent,
+      `is-mention` par `mentionsMe` ; tests, section du kit
+- [x] 7.5 [e2e] `run/special-mentions.mjs` (à la suite de `run/mentions.mjs`) : « @everyone » marqué chez B ; « @activity » pendant une partie de cartes, B assis
+      marqué ; captures (clair et sombre, 360 px et largeur habituelle)
+- [x] 7.6 [server] `POST /api/unread` : les messages à « @everyone », ou à « @activity » dont je suis un participant
+      figé, rangés d'abord comme une mention de moi (avant la limite de 10 lignes) ; `test/unread.test.ts`
+
+## 8. Une réponse à mon message me mentionne (décision de l'utilisateur, 2026-11-29)
+
+- [x] 8.1 [spec] Exigence « Une réponse à mon message me mentionne » (`design.md`, décision 8) ; `add-unread-badge`
+- [x] 8.2 [shared] `mentionsMe` : `reply.from === moi` (tests) ; [server] `POST /api/unread` joint l'auteur cité, rangé
+      d'abord (test) ; [web] le marquage `is-mention` (test de composant) ; [e2e] `run/unread.mjs`

@@ -27,9 +27,12 @@ joueurs du salon remplit ce rôle.
 - **Citations** (décision de l'utilisateur, 2026-11-29) : une citation montre aussi le pseudo actuel de chaque joueur
   mentionné, sans sa couleur ; le serveur joint à la citation les mentions qui tiennent dans son texte
   (`Quote.mentions`).
+- **Mentions spéciales** (demande de l'utilisateur, 2026-11-29) : « @everyone » vise tout le salon, « @activity » les
+  participants de l'activité (les joueurs assis à une table de cartes ; sinon les membres présents), figés par le
+  serveur à l'envoi ; proposés en tête de la liste de « @ », surlignés dans la couleur d'accent.
 - **Bulle à venir** : `mentionsMe(message, moi)`, pure, pour la suite d'EXT-001 (les pastilles bleues) ; d'abord dans
   `apps/web/src/lib/mentions.ts`, passée dans `packages/shared/src/mentions.ts` par EXT-001 2.2 (le serveur la lit
-  aussi pour la bulle de l'icône).
+  aussi pour la bulle de l'icône) ; elle sait aussi qu'« @everyone » et « @activity » me visent (décision 7).
 - **Compatibilité** : aucun changement de `PROTOCOL_VERSION` ; tout est additif. L'extension 0.1.0 ne lit pas les
   événements par zod (des types seulement) : elle ignore `data.mentions` et montre « @Pseudo » tel qu'écrit ; le
   serveur accepte un message sans `mentions` comme avant.
@@ -41,7 +44,7 @@ joueurs du salon remplit ce rôle.
   qu'il s'agit du même compte, même renommé. Ni l'identifiant public (A) ni l'identifiant actuel (D) n'y changent
   rien ; seul un alias propre à chaque salon, partout dans le protocole, l'empêcherait (rupture avec 0.1.0, un
   changement à part). À trancher par l'utilisateur s'il le souhaite.
-- `@tout le monde`, `@hôte` : non demandés, non faits.
+- `@hôte` : non demandé, non fait. `@everyone` et `@activity` : demandés le 2026-11-29 (`design.md`, décision 7).
 - La notification hors du chat (pastilles bleues, bulle de l'icône) : suite d'EXT-001, qui lit `mentionsMe`.
 
 ## Décisions
@@ -63,3 +66,8 @@ joueurs du salon remplit ce rôle.
   `messages/Message.tsx` (`is-mention`), `features/chat/mentions.css`, `lib/emoji.ts` (`Suggestion.who`), section du
   kit `RichText` ; tests.
 - `tests/e2e` : `run/mentions.mjs` dans la suite `run`.
+- Mentions spéciales (décision 7) : `packages/shared` `mentions.ts` (`SPECIAL_MENTIONS`, `MAX_PARTICIPANTS`,
+  `participantsOf`, `mentionTargets`, `mentionsMe` étendu) ; `apps/server` `rooms/activity.ts` (`participants`),
+  `rooms/activities.service.ts`, `activities/cards/cards.activity.ts`, `chat/chat-room.service.ts`,
+  `test/special-mentions.test.ts` ; `apps/web` `features/chat/model.ts` (`activityHint`, `specialSuggestions`),
+  `composer/Suggestions.tsx`, `RichText` (`is-special`) ; `tests/e2e` `run/special-mentions.mjs`.
