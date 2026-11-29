@@ -2,10 +2,12 @@
 // counted on its button, not a system line nor A's own message (written from A's second panel); reopening clears it;
 // « Désactivées » hides it. The drawer open on Joueurs: the count is on its Chat tab, not on the button; choosing Chat
 // clears it. A mention of A turns the badge blue, on the button as on the Chat tab, at the usual width and at 360 px,
-// light and dark; « Uniquement les mentions » and « Hors jeux » (in a game) count only the mentions. The Chat activity:
-// no badge anywhere. Run after gamesExtras() (B hosts, a game on, A's drawer open).
+// light and dark; « Uniquement les mentions » and « Hors jeux » (in a game) count only the mentions; a reply to A's
+// message is a mention too (unread-reply.mjs). The Chat activity: no badge anywhere. Run after gamesExtras() (B hosts,
+// a game on, A's drawer open).
 import { check, shot, until } from '../lib.mjs';
 import { mention, say, scheme } from './helpers.mjs';
+import { replyBadge } from './unread-reply.mjs';
 
 export async function unread({ A, a, b }) {
   const counter = a.frame.locator('.bar .icon-btn .counter');
@@ -75,6 +77,7 @@ export async function unread({ A, a, b }) {
   await a.frame.locator('.drawer-right [aria-label="Fermer"]').click();
   check(await shows('2'), '« Complètes » again: the 2 messages since the drawer closed');
   await mentionBadges({ A, a, b, shows, openDrawer, closeDrawer });
+  await replyBadge({ a, b, sent, pillIs, openDrawer, closeDrawer }); // a reply to A's message: blue too
   await openDrawer();
   check(await shows(''), 'unread: the drawer open, no badge');
   await a.frame.locator('.drawer-left .tab', { hasText: 'Chat' }).click();

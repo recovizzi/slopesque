@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // « @ » in the chat's field (openspec: add-mentions): the room's members suggested by their current name (not me), Tab
 // or Entrée writes « @name », and the message leaves with who it mentions — the member taken, over a namesake.
-import type { AccountView, MemberView, RoomState } from '@slopesque/shared';
+// « @everyone » and « @activity » first, with their meaning; « @activity » only when the activity has participants.
+import type { AccountView, CardsView, MemberView, Presence, RoomState } from '@slopesque/shared';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useRef } from 'react';
@@ -24,11 +25,12 @@ const { useStore } = await import('../../../app/store');
 const { Composer } = await import('./Composer');
 const { useAttachments } = await import('./useAttachments');
 
-const member = (id: string, name: string, hue: number) => ({ id, name, hue, photo: null }) as MemberView;
+const member = (id: string, name: string, hue: number, presence: Presence = 'away') =>
+  ({ id, name, hue, photo: null, presence }) as MemberView;
 
 beforeEach(() => {
   sent.length = 0;
-  const room: Pick<RoomState, 'room' | 'members' | 'emoji' | 'scope' | 'chat'> = {
+  const room: Pick<RoomState, 'room' | 'members' | 'emoji' | 'scope' | 'chat' | 'activity' | 'cards'> = {
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
     members: [
       member('lea', 'Léa', 200),
@@ -39,6 +41,8 @@ beforeEach(() => {
     emoji: [],
     scope: '',
     chat: { messages: [], hasMore: false, start: 'begin' },
+    activity: { activity: 'chat' },
+    cards: { seats: [] as CardsView['seats'] } as CardsView,
   };
   useStore.setState({
     account: { id: 'lea', name: 'Léa' } as AccountView,
@@ -74,7 +78,7 @@ test('« @ » suggests the members but me; Tab writes the one chosen; the messag
   const field = screen.getByPlaceholderText(/Écrire un message/);
   await user.type(field, 'salut @');
   const options = () => screen.getAllByRole('option').map(o => o.textContent);
-  expect(options()).toEqual(['H@Hugo', 'H@Hugo', 'Z@Zoé']);
+  expect(options()).toEqual(['@everyonetout le salon', 'H@Hugo', 'H@Hugo', 'Z@Zoé']); // no one present: no @activity
   await user.type(field, 'z');
   expect(options()).toEqual(['Z@Zoé']);
   await user.keyboard('{Tab}');
@@ -96,6 +100,36 @@ test('« @ » suggests the members but me; Tab writes the one chosen; the messag
       ],
     },
   });
+});
+
+test('« @activity »: the members present, or the players seated at a card table; « @everyone » sent', async () => {
+  const user = userEvent.setup();
+  const set = (patch: Partial<RoomState>) => useStore.setState({ room: { ...useStore.getState().room!, ...patch } });
+  set({ members: [member('lea', 'Léa', 200, 'here'), member('zoe', 'Zoé', 120, 'here')] });
+  render(<Field />);
+  const field = screen.getByPlaceholderText(/Écrire un message/);
+  const options = () => screen.getAllByRole('option').map(o => o.textContent);
+  await user.type(field, '@');
+  expect(options()).toEqual(['@everyonetout le salon', '@activityles membres présents', 'Z@Zoé']);
+  await user.clear(field);
+  // a card table: Zoé watches, Hugo is seated (away, he keeps his seat), a robot on the other
+  const seat = (user: string | null) => ({ id: `s-${user}`, user, credit: null, bot: 'Pixel' });
+  set({
+    activity: { activity: 'cards', cardGame: 'tdc' },
+    cards: { seats: [seat('hugo'), seat(null)] } as CardsView,
+  });
+  await user.type(field, '@');
+  expect(options().slice(0, 2)).toEqual(['@everyonetout le salon', '@activityles joueurs à la table']);
+  await user.clear(field);
+  set({ cards: { seats: [seat('lea'), seat(null)] } as CardsView }); // only me seated: no @activity
+  await user.type(field, '@');
+  expect(options()[0]).toBe('@everyonetout le salon');
+  expect(options()).not.toContain('@activityles joueurs à la table');
+  await user.type(field, 'ev{Tab}go');
+  expect(field).toHaveProperty('value', '@everyone go');
+  fireEvent.submit(field.closest('form')!);
+  await vi.waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0]!.body).toEqual({ text: '@everyone go', replyTo: null, mentions: [{ special: 'everyone', at: 0 }] });
 });
 
 test("a message without a member's name sends no mentions", async () => {

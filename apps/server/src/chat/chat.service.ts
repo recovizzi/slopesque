@@ -10,7 +10,7 @@ import {
   type ChatPage,
   type GifRef,
   type LinkPreview,
-  type Mention,
+  type MentionData,
   type MessageView,
   type Quote,
 } from '@slopesque/shared';
@@ -207,11 +207,11 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** A player's message edited by its author (openspec: add-message-edit): its new text and mentions replace the old
-   *  ones (no earlier version kept), its preview kept only when `keepPreview` (the same first link), the edit's time
+   *  ones, with the participants frozen for an « @activity » (no earlier version kept), its preview kept only when `keepPreview` (the same first link), the edit's time
    *  set. Its view, and the quote a reply now shows of it. */
-  async edit(m: Row, text: string, mentions: Mention[], keepPreview: boolean) {
-    const { mentions: _old, preview, ...rest } = m.data ?? {};
-    const data: MessageData = { ...rest, ...(mentions.length ? { mentions } : {}) };
+  async edit(m: Row, text: string, mentioned: MentionData, keepPreview: boolean) {
+    const { mentions: _old, participants: _frozen, preview, ...rest } = m.data ?? {};
+    const data: MessageData = { ...rest, ...(mentioned.mentions.length ? mentioned : {}) };
     if (keepPreview && preview) data.preview = preview;
     const [u] = await this.db
       .update(messages)

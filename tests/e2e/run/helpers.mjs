@@ -110,6 +110,15 @@ export async function scheme(p, colorScheme) {
   const dark = colorScheme === 'dark';
   return until(async () => (await p.frame.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches)) === dark);
 }
+/** A suggestion taken in `field` (Tab or Entrée): its value is `value` and the caret after it, once the frame where the
+ *  composer puts the caret back has run (requestAnimationFrame: a key typed before it lands where the caret was put). */
+export const taken = (field, value) =>
+  until(() =>
+    field.evaluate(
+      (e, v) => new Promise(r => requestAnimationFrame(() => r(e.value === v && e.selectionStart === v.length))),
+      value,
+    ),
+  );
 /** In `frame`, the player mentions `name` (« @ » and its first letters, the suggestion taken by Tab) then writes `rest`;
  *  sent again while the server refuses it for its rate (« Doucement : trop de messages. »). True once he sees it. */
 export async function mention(frame, name, rest) {
@@ -119,7 +128,7 @@ export async function mention(frame, name, rest) {
   await until(async () => ((await first.textContent().catch(() => '')) ?? '').includes(`@${name}`));
   await field.press('Tab');
   // typed once the name is written and the caret after it (a key sent earlier lands where the caret was)
-  await until(() => field.evaluate((e, v) => e.value === v && e.selectionStart === v.length, `@${name} `));
+  await taken(field, `@${name} `);
   await field.pressSequentially(rest);
   await field.press('Enter');
   let tried = Date.now();

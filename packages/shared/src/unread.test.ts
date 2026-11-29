@@ -54,6 +54,20 @@ describe('unreadTally', () => {
       mentions: 0,
     });
   });
+  test('a reply to my message, an « @everyone », an « @activity » that holds me: each a mention of me', () => {
+    const special = (w: string, participants?: string[]) => ({
+      mentions: [{ special: w, at: 0, len: 9 }],
+      participants,
+    });
+    const replies = [
+      { ...msg(1, MIA), reply: { from: ME } },
+      { ...msg(2, MIA), reply: { from: 'leo' } },
+      { ...msg(3, MIA), data: special('everyone') },
+      { ...msg(4, MIA), data: special('activity', [ME]) },
+      { ...msg(5, MIA), data: special('activity', ['leo']) },
+    ];
+    expect(unreadTally(replies, ME, 0)).toEqual({ count: 5, mentions: 3 });
+  });
   test('malformed mentions are no mention', () => {
     expect(unreadTally([{ ...msg(1, MIA), data: { mentions: [{ id: ME }] } }], ME, 0)).toEqual({
       count: 1,

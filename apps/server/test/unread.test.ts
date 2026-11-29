@@ -1,6 +1,7 @@
 // POST /api/unread, the extension icon's badge (openspec add-unread-badge, « Bulle de l'icône »): the players' messages
 // after the last one seen, not mine, not the room's lines, and those of them that mention the asking account (up to the
-// cap, even after many plain ones); whether the room is in a game; 0 outside my rooms; an unknown code refused and
+// cap, even after many plain ones: a member's mention, « @everyone », an « @activity » that holds it, a reply to its
+// message); whether the room is in a game; 0 outside my rooms; an unknown code refused and
 // counted as a wrong try; limited per account; the same question answered from the cache, per account. Addresses
 // simulated (TRUST_PROXY).
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
@@ -78,7 +79,7 @@ const counted = (count: number, more: Partial<UnreadAnswer> = {}) => ({
   value: { count, mentions: 0, inGame: true, ...more },
 });
 const NOTHING = counted(0, { inGame: false });
-const say = async (p: Player, text: string, mentions?: { id: string; at: number }[]) => {
+const say = async (p: Player, text: string, mentions?: unknown[]) => {
   const r = await ask<null>(p.s, 'chat:send', { text, mentions });
   if (!r.ok) throw new Error(r.error);
 };
@@ -175,6 +176,35 @@ describe.skipIf(!up)('the icon badge’s count', () => {
     await mention(f, a, 'et maintenant ?');
     expect(await unread({ code: a.code, room: key, since: top - 1 })).toEqual(counted(UNREAD_CAP, { mentions: 2 }));
     expect(await unread({ code: e.code, room: key, since: plain })).toEqual(counted(7)); // F's 7, not his own
+  });
+
+  it('« @everyone », and « @activity » whose frozen participants hold me: found after more plain messages than the cap', async () => {
+    const g = await player(),
+      h = await player(),
+      i = await player();
+    for (const p of [g, h, i]) expect((await ask(p.s, 'room:join', { key })).ok).toBe(true);
+    const top = await lastId(g, key); // in the Roulette (a community activity): the participants are those present
+    for (let n = 0; n < 6; n++) await say(h, `h${n}`);
+    for (let n = 0; n < 4; n++) await say(i, `i${n}`);
+    await say(h, '@everyone ça commence', [{ special: 'everyone', at: 0 }]);
+    await say(i, '@activity à vous', [{ special: 'activity', at: 0 }]); // G present: frozen among its participants
+    expect(await unread({ code: g.code, room: key, since: top })).toEqual(counted(UNREAD_CAP, { mentions: 2 }));
+  });
+
+  it('a reply to my message is a mention of me: found after more plain messages than the cap', async () => {
+    const j = await player(),
+      k = await player(),
+      l = await player();
+    for (const p of [j, k, l]) expect((await ask(p.s, 'room:join', { key })).ok).toBe(true);
+    await say(j, 'qui joue ?');
+    const mine = await lastId(j, key);
+    for (let n = 0; n < 6; n++) await say(k, `k${n}`);
+    for (let n = 0; n < 4; n++) await say(l, `l${n}`);
+    const r = await ask<null>(k.s, 'chat:send', { text: 'moi !', replyTo: mine });
+    expect(r.ok).toBe(true);
+    expect(await unread({ code: j.code, room: key, since: mine })).toEqual(counted(UNREAD_CAP, { mentions: 1 }));
+    // K's reply mentions J only: L, who wrote nothing quoted, is not mentioned
+    expect(await unread({ code: l.code, room: key, since: mine })).toEqual(counted(7));
   });
 
   it('refuses a bad request, and an unknown code counts as a wrong try', async () => {

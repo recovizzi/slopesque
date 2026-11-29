@@ -22,3 +22,8 @@
   - [x] 2.2.4 [web] `useUnreadChat` (ton, libellé, jeu), le bouton du tiroir et l'onglet Chat rouge ou bleu, le réglage « Hors jeux (mentions pendant un jeu) » ; tests de composant
   - [x] 2.2.5 [extension] Le service worker : bleu (`--accent` du thème clair), « Hors jeux » par `inGame`, réglage inconnu → « Complètes »
   - [x] 2.2.6 [e2e] `run/unread.mjs` : rouge « 1 » puis bleu « 2 » à la mention, au bouton puis à l'onglet Chat (habituel et 360 px, clair et sombre), « Uniquement les mentions » et « Hors jeux » en jeu : les mentions seules, en bleu ; `run/icon-badge.mjs` : la même chose sur l'icône (`getBadgeText`, `getBadgeBackgroundColor`), « Hors jeux » pendant le Chat et pendant un jeu
+- [x] 2.3 Une réponse à mon message compte comme une mention (décision de l'utilisateur, 2026-11-29 ; `add-mentions`, décision 8)
+  - [x] 2.3.1 [spec] « Messages comptés comme non lus » : la réponse à mon message, scénarios
+  - [x] 2.3.2 [shared] `mentionsMe` : `reply.from === moi`, jamais mon propre message ; tests (`mentions.test.ts`, `unread.test.ts`)
+  - [x] 2.3.3 [server] `POST /api/unread` : l'auteur du message cité joint (`reply_to`, même salon), rangé d'abord ; test après dix messages
+  - [x] 2.3.4 [e2e] `run/unread.mjs` : B répond au message de A, tiroir fermé → la pastille bleue
