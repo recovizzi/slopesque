@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { RETENTION, type ChatPage, type MessageView } from '@slopesque/shared';
+import { PROTOCOL_VERSION, RETENTION, type ChatPage, type MessageView } from '@slopesque/shared';
 import { loadChat, mergeChat, saveChat } from './chat-cache';
 
 const NOW = Date.now();
@@ -58,6 +58,11 @@ describe('loadChat / saveChat', () => {
     vi.stubGlobal('localStorage', {
       getItem: (k: string) => store.get(k) ?? null,
       setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+      key: (i: number) => [...store.keys()][i] ?? null,
+      get length() {
+        return store.size;
+      },
     });
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -88,6 +93,16 @@ describe('loadChat / saveChat', () => {
     });
     expect(loadChat('s', 'r', 'me')!.messages[0]!.data).toEqual({ mentions });
   });
+  test("another protocol's chat is never read, and dropped from the device; the other keys stay", () => {
+    const kept = JSON.stringify({ messages: [msg(1)], hasMore: false, start: 'begin' });
+    store.set('slp-chat:s|r|me', kept); // before the chats were kept by version (protocol 1, the extension 0.1.0)
+    store.set(`slp-chat:v${PROTOCOL_VERSION + 1}:s|r|me`, kept);
+    store.set('slp-draft:s|r|me', '{}');
+    expect(loadChat('s', 'r', 'me')).toBeNull();
+    expect([...store.keys()]).toEqual(['slp-draft:s|r|me']);
+    saveChat('s', 'r', 'me', page([2]));
+    expect(ids(loadChat('s', 'r', 'me')!)).toEqual([2]);
+  });
   test('the messages the server deleted (past the retention) are left out', () => {
     const old = msg(1, Date.now() - RETENTION.messages - 1000);
     saveChat('s', 'r', 'me', { messages: [old, msg(2)], hasMore: false, start: 'begin' });
@@ -96,7 +111,7 @@ describe('loadChat / saveChat', () => {
     expect(loadChat('s', 'r', 'me')).toBeNull();
   });
   test('a broken entry is null, a refused write is silent', () => {
-    store.set('slp-chat:s|r|me', '{nope');
+    store.set(`slp-chat:v${PROTOCOL_VERSION}:s|r|me`, '{nope');
     expect(loadChat('s', 'r', 'me')).toBeNull();
     vi.stubGlobal('localStorage', {
       getItem: () => null,
