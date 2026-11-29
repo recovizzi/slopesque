@@ -1,7 +1,7 @@
 // The chat: messages, quotes, pictures, link previews, stickers, custom emoji, GIFs, and the intents that send, react
 // and manage them.
 import { z } from 'zod';
-import { MAX_MENTIONS } from '../mentions.js';
+import { MAX_MENTIONS, type Mention } from '../mentions.js';
 import { gifRef } from './common.js';
 
 /** A quoted message: what a reply shows above itself; `gone` once the quoted one is deleted (30 days). */
@@ -11,8 +11,10 @@ export interface Quote {
   text: string;
   kind: string;
   gone: boolean;
-  expired?: boolean;
-} // expired: a chat image past its week
+  expired?: boolean; // a chat image past its week
+  /** The quoted message's mentions that fit whole in `text` (add-mentions), as in a message's `data.mentions`. */
+  mentions: Mention[];
+}
 export interface MessageView {
   id: number;
   from: string | null; // null: the room (system)
