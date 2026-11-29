@@ -108,7 +108,8 @@ export const roomMembers = pgTable(
   t => [primaryKey({ columns: [t.roomId, t.accountId] })],
 );
 
-/** The chat (30 days). kind: text, system, media, vote, credit, poll; `data` holds a vote's, a credit change's or a poll
+/** The chat (30 days). kind: text, system, media, vote, credit, poll, removed (a picture its author took off, no text
+ *  left: `media_kind` says what it was; add-message-edit); `data` holds a vote's, a credit change's or a poll
  *  continued in the chat (its answers: the server shows them only once it is closed). */
 export const messages = pgTable(
   'messages',

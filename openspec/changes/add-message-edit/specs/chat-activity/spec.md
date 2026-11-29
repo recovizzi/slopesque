@@ -3,8 +3,10 @@
 ### Requirement: Modifier son message
 Un joueur SHALL pouvoir modifier le texte de son propre message **moins de 5 minutes après l'avoir envoyé**, autant de
 fois qu'il le veut dans ce délai, compté depuis l'envoi (une modification ne le prolonge pas). Est modifiable : un
-message de texte, ou le texte d'une image, d'un sticker ou d'un GIF qui en a un ; jamais l'image elle-même, ni un vote,
-un sondage continué dans le chat, un crédit social ou une ligne du salon. La barre au survol d'un message MUST avoir, à
+message de texte, ou une image, un sticker ou un GIF, avec ou sans texte (son texte s'ajoute, change ou s'efface ; son
+image peut être **retirée**, jamais remplacée : exigence « Retirer l'image de son message ») ; jamais un vote, un
+sondage continué dans le chat, un crédit social, une ligne du salon, ni un message dont l'image a été retirée sans
+qu'il reste de texte. La barre au survol d'un message MUST avoir, à
 droite de « Répondre », un bouton **Modifier** (icône crayon, libellé « Modifier »), sur mes messages encore
 modifiables seulement ; il MUST disparaître en direct quand le délai passe, sans recharger. La barre MUST aussi
 s'afficher quand le focus est dans le message ou dans la barre, pour que le crayon s'atteigne au clavier.
@@ -18,8 +20,14 @@ la modification ») et Échap pour annuler ; le champ prend le texte du message,
   sur l'appareil (fermer le panneau annule la modification) ;
 - la **réponse** et la modification MUST s'exclure : le crayon ferme la réponse en cours, « Répondre » ferme la
   modification ;
-- ni le « + » ni une image en attente ne sont montrés : seul le texte change ; une image déjà en attente revient après
-  la modification ; une image déposée sur le chat termine la modification ;
+- le **« + »** reste, mais seuls les **emoji** s'y ajoutent au texte (« Emoji » : les emoji et ceux du salon, écrits
+  au curseur comme d'habitude) ; « Fichier », « Sticker » et « GIF » MUST être grisés, et leur infobulle (celle de la
+  bibliothèque, au survol et au focus) MUST dire pourquoi : « Pendant une modification, seuls les emoji s'ajoutent :
+  une image, un sticker ou un GIF part dans un nouveau message. » ; une image ne s'ajoute ni ne remplace jamais celle
+  du message ;
+- une image déjà en attente au-dessus du champ n'est pas montrée et revient après la modification ; une image
+  **déposée** sur le chat MUST être refusée sans rien remplacer ni terminer la modification, et une note sous le chat
+  dit : « Pendant une modification, seuls les emoji s'ajoutent : envoie l'image dans un nouveau message. » ;
 - aucune commande : le texte, même commençant par « / », est celui du message.
 
 Une modification refusée MUST garder le mode et le texte, et dire pourquoi sous le chat.
@@ -46,16 +54,65 @@ Une modification refusée MUST garder le mode et le texte, et dire pourquoi sous
 - **WHEN** Léa répond à Hugo puis clique le crayon de son propre message
 - **THEN** la barre de réponse disparaît, la barre de modification la remplace
 
+#### Scenario: Des emoji, pas d'image
+- **WHEN** Léa modifie son message et ouvre le « + »
+- **THEN** « Emoji » ajoute un emoji au texte ; « Fichier », « Sticker » et « GIF » sont grisés, leur infobulle dit
+  qu'une image, un sticker ou un GIF part dans un nouveau message
+
+#### Scenario: Une image déposée pendant la modification
+- **WHEN** Léa modifie son message et dépose une image sur le chat
+- **THEN** l'image n'est pas prise, la modification continue avec son texte, et la note dit d'envoyer l'image dans un
+  nouveau message
+
+### Requirement: Retirer l'image de son message
+Pendant les 5 minutes où son message est modifiable, son auteur SHALL pouvoir en **retirer** l'image, le sticker ou le
+GIF (une image envoyée par erreur ne reste pas, faute de pouvoir supprimer un message), mais jamais le **remplacer** :
+une autre image part dans un nouveau message. Quand le message modifié a une image, un sticker ou un GIF, la barre de
+modification MUST le montrer (une vignette ; une image déjà partie : son icône) avec un ✕ nommé « Retirer l'image »,
+« Retirer le sticker » ou « Retirer le GIF ». Le ✕ ne retire rien tout de suite : la barre MUST dire « Image retirée »
+(« Sticker retiré », « GIF retiré ») avec un bouton « Remettre » qui l'annule ; le retrait part avec le texte, à Entrée
+ou « Envoyer », et Échap ou ✕ « Annuler la modification » abandonnent les deux.
+
+Le message ainsi modifié garde son identifiant, sa place, ses réactions et la marque « (modifié à …) » :
+- **avec un texte** : il devient un message de texte (son texte, ses mentions, son aperçu de lien), toujours
+  modifiable jusqu'à la fin des 5 minutes ;
+- **sans texte** : il n'est pas supprimé (il n'y a pas de suppression des messages) ; il reste une ligne discrète,
+  grise, « Image retirée » (« Sticker retiré », « GIF retiré »), suivie de la marque, qui ne se modifie plus et ne
+  compte plus parmi les messages non lus (pastilles, bulle de l'icône) ; une citation de ce message dit les mêmes mots.
+
+Un message d'image sans texte MUST être modifiable : y ajouter un texte (et des emoji), ou en retirer l'image ; effacer
+le texte d'une image le laisse avec son image seule.
+
+#### Scenario: Une image envoyée par erreur
+- **WHEN** Léa envoie une image sans texte, clique « Modifier » moins de 5 minutes après, clique « Retirer l'image »
+  puis appuie sur Entrée
+- **THEN** chez tous, le message devient « Image retirée (modifié à 14:35) », et la citation d'une réponse à ce message
+  dit « Image retirée »
+
+#### Scenario: Remettre avant d'envoyer
+- **WHEN** Léa clique « Retirer le sticker » dans la barre de modification, puis « Remettre », puis Entrée
+- **THEN** le sticker reste dans le message
+
+#### Scenario: Retirer l'image, garder le texte
+- **WHEN** Léa a envoyé une image avec « la vue », la modifie et retire l'image
+- **THEN** le message devient le texte « la vue », marqué « (modifié à …) »
+
 ### Requirement: Modification vérifiée par le serveur
 Le serveur MUST accepter une modification seulement de l'**auteur** du message, pour un message modifiable (texte, ou
-texte d'une image), dans le salon du joueur, et **moins de 5 minutes** après l'heure d'envoi qu'il a posée, selon sa
+image, sticker, GIF), dans le salon du joueur, et **moins de 5 minutes** après l'heure d'envoi qu'il a posée, selon sa
 propre horloge (4 min 59 s : acceptée ; 5 min tout juste : refusée). Il MUST refuser, en clair : « Ce message ne peut
-plus être modifié. » (délai passé), « Tu ne peux modifier que tes messages. », « Le message ne peut pas être vide. »,
-« Ce message ne peut pas être modifié. » (un vote, un sondage, une image sans texte…), « Ce message n'existe plus. ».
-La modification MUST être limitée par le même débit que l'envoi. Le serveur MUST remplacer le texte et les mentions du
-message (vérifiées de nouveau, comme à l'envoi), garder l'heure de la modification, et MUST NOT garder les versions
-précédentes. Un texte et des mentions inchangés ne changent rien. L'aperçu de lien MUST suivre le premier lien du
-nouveau texte (gardé s'il est le même, sinon cherché de nouveau).
+plus être modifié. » (délai passé), « Tu ne peux modifier que tes messages. », « Le message ne peut pas être vide. »
+(un texte vide sur un message sans image), « Ce message n'a pas d'image à retirer. », « Ce message ne peut pas être
+modifié. » (un vote, un sondage, une image déjà retirée sans texte…), « Ce message n'existe plus. ». La modification
+MUST être limitée par le même débit que l'envoi. Le serveur MUST remplacer le texte et les mentions du message
+(vérifiées de nouveau, comme à l'envoi), garder l'heure de la modification, et MUST NOT garder les versions
+précédentes. Un texte et des mentions inchangés, sans retrait, ne changent rien. L'aperçu de lien MUST suivre le
+premier lien du nouveau texte (gardé s'il est le même, sinon cherché de nouveau).
+
+Le **retrait** d'une image MUST la détacher du message, et rien d'autre : il ne remplace jamais l'image. Une **image du
+chat** retirée MUST être supprimée pour de bon, sa ligne en base et son fichier stocké, sauf si un autre message la
+montre encore (le même fichier envoyé deux fois est la même image) ; un **sticker** n'est que détaché (il reste dans
+la bibliothèque du salon et dans les autres messages) ; un **GIF** est un lien chez son fournisseur, détaché.
 
 La modification MUST être envoyée à tout le salon, en direct : le message garde son identifiant et sa place, et
 chaque **citation** de ce message au-dessus d'une réponse MUST montrer le nouveau texte (ses mentions résolues au
@@ -77,6 +134,15 @@ version modifiée, y compris pour un joueur qui était hors ligne pendant la mod
 #### Scenario: Une mention ajoutée, une mention retirée
 - **WHEN** Léa modifie « salut @Hugo » en « salut @Zoé »
 - **THEN** le message mentionne Zoé (marqué chez elle) et ne mentionne plus Hugo (plus marqué chez lui)
+
+#### Scenario: Une image retirée est supprimée
+- **WHEN** Léa retire de son message une image que personne d'autre n'a envoyée
+- **THEN** l'image n'existe plus sur le serveur (ni en base ni dans le stockage) ; envoyée aussi dans un autre
+  message, elle y reste
+
+#### Scenario: Un sticker retiré reste dans la bibliothèque
+- **WHEN** Léa retire un sticker de son message
+- **THEN** le sticker reste dans la bibliothèque du salon et dans les autres messages qui l'ont envoyé
 
 #### Scenario: Hors ligne pendant la modification
 - **WHEN** Hugo ferme le panneau, Léa modifie un message, puis Hugo rouvre le panneau

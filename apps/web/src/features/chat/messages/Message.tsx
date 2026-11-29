@@ -2,13 +2,14 @@
 // text, a link's preview), the reaction bar that shows under its text while hovered, the reactions given, and its time
 // when it ends its group (openspec: add-message-times). A double click reacts with my quick reaction. Its mentions
 // show each player's current name in his colour; a message that mentions me is marked (openspec: add-mentions). My
-// message I may still edit has the pencil in its bar; an edited one ends with « (modifié à 14:35) » (add-message-edit).
+// message I may still edit has the pencil in its bar; an edited one ends with « (modifié à 14:35) », and a picture its
+// author took off with no text left is a grey line, « Image retirée » (add-message-edit).
 import { useRef, useState, type MouseEvent } from 'react';
 import { mentionsMe, type MemberView, type MessageView } from '@slopesque/shared';
 import { toggleGifFavorite } from '../../../app/net';
 import { cls, RichText, Timestamp } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
-import { mentionMarks } from '../model';
+import { mentionMarks, removedLabel } from '../model';
 import { LinkPreview } from './LinkPreview';
 import { MediaBox } from './MediaBox';
 import { ReactBar, Reactions } from './Reactions';
@@ -56,26 +57,39 @@ export function Message(p: MessageProps) {
     setLeft(Math.round(Math.max(0, Math.min(r.width - w, e.clientX - r.left - w / 2))));
   }
 
+  const mark = m.editedAt ? (
+    <>
+      {m.text && ' '}
+      <span className="msg-edited">
+        (modifié à <Timestamp at={m.editedAt} />)
+      </span>
+    </>
+  ) : null;
   const text = (
     <>
       <RichText text={m.text} custom={p.custom} mentions={mentionMarks(m, p.members, p.me)} />
-      {m.editedAt && (
-        <>
-          {' '}
-          <span className="msg-edited">
-            (modifié à <Timestamp at={m.editedAt} />)
-          </span>
-        </>
-      )}
+      {mark}
       {m.preview && <LinkPreview p={m.preview} playing={p.playing} onPlay={p.onPlay} />}
     </>
+  );
+  const picture = m.media?.removed ? (
+    <span className="msg-removed">
+      <i>{removedLabel(m.media.kind)}</i> {mark}
+    </span>
+  ) : (
+    m.media && (
+      <>
+        <MediaBox m={m.media} favorite={p.favorite} onStar={toggleGifFavorite} />
+        {(m.text || mark) && <span className="msg-caption">{text}</span>}
+      </>
+    )
   );
   return (
     <li
       ref={li}
       className={cls(
         'msg',
-        m.media && 'has-media',
+        m.media && !m.media.removed && 'has-media',
         m.reply && 'is-reply',
         p.reacting && 'is-reacting',
         mentionsMe(m, p.me) && 'is-mention',
@@ -95,15 +109,7 @@ export function Message(p: MessageProps) {
           if (e.detail > 1) e.preventDefault(); // a double click reacts: it doesn't select the text
         }}
       >
-        <Author id={m.from} members={p.members} me={p.me} />{' '}
-        {m.media ? (
-          <>
-            <MediaBox m={m.media} favorite={p.favorite} onStar={toggleGifFavorite} />
-            {m.text && <span className="msg-caption">{text}</span>}
-          </>
-        ) : (
-          <span>{text}</span>
-        )}
+        <Author id={m.from} members={p.members} me={p.me} /> {picture || <span>{text}</span>}
       </div>
       <ReactBar
         ref={bar}

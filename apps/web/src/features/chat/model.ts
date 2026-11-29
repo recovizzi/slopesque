@@ -61,17 +61,30 @@ const plain = (text: string): QuotePart => ({ kind: 'plain', text }),
   said = (text: string): QuotePart => ({ kind: 'text', text });
 const PICTURES = ['image', 'media', 'sticker', 'gif'];
 
+/** What a quote reads of a message: its text, what its picture is (or was), whether it was taken off. */
+type Quoted = { text: string; kind: string; expired?: boolean; removed?: boolean };
+/** A message of the list as a quote reads it (the bars above the field): its picture's kind, not « media ». */
+export const quoted = (m: MessageView): Quoted => ({
+  text: m.text,
+  kind: m.media?.kind ?? m.kind,
+  ...(m.media?.removed ? { removed: true } : {}),
+});
+
+/** What a picture its author took off leaves (openspec: add-message-edit): « Image retirée », « Sticker retiré »… */
+export const removedLabel = (kind: string) =>
+  kind === 'sticker' ? 'Sticker retiré' : kind === 'gif' ? 'GIF retiré' : 'Image retirée';
+
 /** A message in short, for a quote (one line, cut by CSS): its text, or what its picture was. */
-export function quoteParts(q: { text: string; kind: string; expired?: boolean }): QuotePart[] {
+export function quoteParts(q: Quoted): QuotePart[] {
   const tail = q.text ? [plain(' · '), said(q.text)] : [];
+  if (q.removed) return [{ kind: 'em', text: removedLabel(q.kind) }];
   if (q.expired) return [plain('📷 '), { kind: 'em', text: 'Image expirée' }, ...tail]; // a week old: deleted
   if (q.kind === 'image' || q.kind === 'media') return q.text ? [plain('📷 '), said(q.text)] : [plain('📷 Image')];
   if (q.kind === 'sticker' || q.kind === 'gif') return [plain(q.kind === 'gif' ? 'GIF' : 'Sticker'), ...tail];
   return [said(q.text)];
 }
 /** The quoted message whole (the bubble over a reply's quote): a picture's message as in a quote, a text as is. */
-export const fullQuoteParts = (q: { text: string; kind: string; expired?: boolean }) =>
-  PICTURES.includes(q.kind) ? quoteParts(q) : [said(q.text)];
+export const fullQuoteParts = (q: Quoted) => (PICTURES.includes(q.kind) ? quoteParts(q) : [said(q.text)]);
 
 /** A file's size, in French units. */
 export const fmtSize = (n: number) =>

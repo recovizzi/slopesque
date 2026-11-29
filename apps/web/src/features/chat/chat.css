@@ -116,12 +116,20 @@
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-pop);
 }
+/* the focus anywhere in the message: its bar can take the focus (still unseen, untouchable), so the focus moving into
+   it from the message is never lost — shown by :has(:focus-visible) alone, the bar is hidden for the instant between the
+   two and Chrome drops the button's focus: Shift+Tab from a message's time fell on the page's body, never on its bar */
+:where(.msg:focus-within) > .react-bar {
+  visibility: visible;
+  pointer-events: none; /* under the rules that show it (lower specificity) */
+}
 .msg-body:hover + .react-bar,
 .react-bar:hover,
 .msg:has(:focus-visible) > .react-bar,
 .msg.is-reacting .react-bar {
   visibility: visible;
   opacity: 1;
+  pointer-events: auto;
   left: var(--bar-left, auto); /* only shown: a hidden bar keeps its right-aligned slot, so it never widens the list */
 }
 .react-bar button {

@@ -10,8 +10,9 @@ protocole prend la forme la plus nette, sans repli (la version du protocole chan
 ## What Changes
 
 - **Qui et quand** : l'auteur seul, moins de 5 minutes après l'envoi (l'horloge du serveur et l'heure d'envoi qu'il a
-  posée), autant de fois que voulu dans ce délai ; ensuite plus jamais. Seul le texte change : celui d'un message, ou
-  le texte d'une image, d'un sticker ou d'un GIF quand il en a un ; jamais l'image elle-même, ni un vote, un sondage,
+  posée), autant de fois que voulu dans ce délai ; ensuite plus jamais. Le texte change (celui d'un message, ou d'une
+  image, d'un sticker ou d'un GIF, avec ou sans texte) ; l'image peut être **retirée**, jamais remplacée (demande du
+  2026-11-29 : retirer une image envoyée par erreur, faute de suppression des messages) ; jamais un vote, un sondage,
   un crédit social ou une ligne du salon. Une seule règle pure, partagée par le serveur et l'interface
   (`packages/shared`, `editCheck`).
 - **Le crayon** : dans la barre du message au survol, à droite de « Répondre », un bouton « Modifier » (icône crayon),
@@ -20,12 +21,19 @@ protocole prend la forme la plus nette, sans repli (la version du protocole chan
 - **Le mode modification** : au-dessus du champ, une barre (comme celle de la réponse) montre le message tel qu'il est,
   avec ✕ (et Échap) pour annuler ; le champ prend son texte ; Entrée ou « Envoyer » remplace le message au lieu d'en
   envoyer un nouveau. Le brouillon gardé sur l'appareil est mis de côté puis rendu ; réponse et modification
-  s'excluent ; ni image ni « + » pendant la modification.
-- **Protocole** : l'intention `chat:edit { id, text, mentions? }` (limitée comme l'envoi) et l'événement
+  s'excluent ; pendant la modification, le « + » n'ajoute que des emoji (« Fichier », « Sticker », « GIF » grisés, la
+  raison dans l'infobulle), une image déposée est refusée par une note.
+- **Retirer l'image** : la barre de modification montre l'image, le sticker ou le GIF du message avec ✕ (« Retirer
+  l'image »…) ; le retrait attend l'envoi (« Remettre » l'annule). Après : avec un texte, un message de texte ; sans
+  texte, une ligne grise « Image retirée » (« Sticker retiré », « GIF retiré ») avec la marque, qui ne compte plus
+  parmi les non-lus, ses citations disant les mêmes mots. Une image du chat retirée est supprimée (base et stockage)
+  sauf si un autre message la montre ; un sticker reste dans la bibliothèque ; un GIF est seulement détaché.
+- **Protocole** : l'intention `chat:edit { id, text, mentions?, removeMedia? }` (limitée comme l'envoi) et l'événement
   `message-edited { message, quote }` : le message remplacé à sa place (même identifiant), et la citation nouvelle des
   réponses qui le citent. `MessageView.editedAt` (l'heure de la dernière modification). Refus en clair : « Ce message
   ne peut plus être modifié. », « Tu ne peux modifier que tes messages. », « Le message ne peut pas être vide. »,
-  « Ce message ne peut pas être modifié. », « Ce message n'existe plus. ».
+  « Ce message ne peut pas être modifié. », « Ce message n'existe plus. », « Ce message n'a pas d'image à retirer. ».
+  Une sorte de message `removed` (l'image retirée sans texte), `MediaView.removed` et `Quote.removed`.
 - **La cascade** : les citations du message (lues à chaque chargement depuis le message cité, et mises à jour en direct
   par l'événement) montrent le nouveau texte, mentions résolues comme aujourd'hui ; les mentions sont vérifiées de
   nouveau (`checkMentions`), un joueur ajouté est mentionné, un joueur retiré ne l'est plus ; l'aperçu de lien suit le

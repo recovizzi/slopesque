@@ -29,7 +29,7 @@ function MenuDemo({ side, start = false }: { side: 'top' | 'bottom'; start?: boo
         <MenuItem icon="sticker" onClick={close}>
           Sticker
         </MenuItem>
-        <MenuItem icon="gif" onClick={close}>
+        <MenuItem icon="gif" disabled tip="Grisé, avec sa raison dans l'infobulle." onClick={close}>
           GIF
         </MenuItem>
         <MenuItem icon="smile" disabled onClick={close}>

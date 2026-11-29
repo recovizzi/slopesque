@@ -24,7 +24,8 @@ export interface CountedMessage extends MentioningMessage {
   kind: string;
 }
 
-/** The kinds a player writes: text, and a picture (image, sticker, GIF). Not a vote, a poll nor a social credit line. */
+/** The kinds a player writes: text, and a picture (image, sticker, GIF). Not a vote, a poll nor a social credit line,
+ *  nor what a picture taken off by its author leaves without a text (`removed`, « Image retirée »: add-message-edit). */
 export const COUNTED_KINDS = ['text', 'media'] as const;
 
 /** A message a player wrote (text, picture, sticker, GIF) — not mine, not the room's, not a vote, a poll or a credit. */

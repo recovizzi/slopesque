@@ -110,29 +110,28 @@ export class ChatRoom {
     this.preview(rt, message.id, text);
   }
 
-  /** My message's text edited (openspec: add-message-edit): mine, a text or a picture's text, less than 5 minutes after
-   *  it was sent by the server's clock; its mentions checked again and replaced (an « @activity » keeps the participants
-   *  frozen when it was sent, or freezes those of now when the edit adds the first one); its preview kept for the same first
-   *  link, else looked for again. Everyone gets the message in its place and the quote its replies now show. The same
-   *  text and mentions: nothing changes. */
-  async edit(rt: RoomRt, me: string, id: number, text: string, claims?: MentionClaim[]) {
+  /** My message edited (openspec: add-message-edit): mine, a text or a picture (with or without a text), less than 5
+   *  minutes after it was sent by the server's clock; its mentions checked again and replaced (an « @activity » keeps
+   *  the participants frozen when it was sent, or freezes those of now when the edit adds the first one); its preview
+   *  kept for the same first link, else looked for again; `removeMedia`: its picture taken off (never replaced), the
+   *  message left without a text then the line « Image retirée ». Empty only with a picture. Everyone gets the message
+   *  in its place and the quote its replies now show. The same text and mentions, nothing taken off: nothing changes. */
+  async edit(rt: RoomRt, me: string, id: number, text: string, claims?: MentionClaim[], removeMedia = false) {
     const m = await this.chat.find(rt.room.id, id);
     if (!m) throw new UserError("Ce message n'existe plus.");
-    const check = editCheck(
-      { from: m.authorId, kind: m.kind, text: m.text, at: m.createdAt.getTime() },
-      me,
-      Date.now(),
-    );
+    const check = editCheck({ from: m.authorId, kind: m.kind, at: m.createdAt.getTime() }, me, Date.now());
     if (check === 'not-mine') throw new UserError('Tu ne peux modifier que tes messages.');
     if (check === 'kind') throw new UserError('Ce message ne peut pas être modifié.');
     if (check === 'late') throw new UserError('Ce message ne peut plus être modifié.');
-    if (!text) throw new UserError('Le message ne peut pas être vide.');
+    const picture = m.kind === 'media';
+    if (removeMedia && !picture) throw new UserError("Ce message n'a pas d'image à retirer.");
+    if (!text && !picture) throw new UserError('Le message ne peut pas être vide.');
     const mentioned = await this.checked(rt, me, text, claims, participantsOf(m.data));
     const same = (a: Mention[], b: Mention[]) => JSON.stringify(a) === JSON.stringify(b);
-    if (text === m.text && same(mentioned.mentions, mentionsOf(m.data))) return;
+    if (!removeMedia && text === m.text && same(mentioned.mentions, mentionsOf(m.data))) return;
     const link = (t: string) => findLinks(t)[0]?.href ?? null;
     const keepPreview = link(text) === link(m.text);
-    const { message, quote } = await this.chat.edit(m, text, mentioned, keepPreview);
+    const { message, quote } = await this.chat.edit(m, text, mentioned, keepPreview, removeMedia);
     this.events.emit(rt, { type: 'message-edited', message, quote });
     if (!keepPreview) this.preview(rt, id, text);
   }

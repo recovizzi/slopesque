@@ -192,6 +192,16 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         .where(inArray(media.id, ids));
   }
 
+  /** Deletes this picture now, row and file, wherever it is used (what uses it goes with it, or loses it: schema.ts):
+   *  an admin's media:delete, a chat image its author took off (ChatService.edit, when no other message shows it). */
+  async discard(id: string) {
+    await this.db
+      .update(media)
+      .set({ expiresAt: new Date(0), usage: 'chat' })
+      .where(eq(media.id, id));
+    return this.sweep([id]);
+  }
+
   /** Deletes pictures nothing uses any more (or expired), rows and files; `only`: just these ones, now. */
   async sweep(only?: string[]) {
     const ids = only?.length

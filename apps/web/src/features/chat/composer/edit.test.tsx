@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 // Editing my message in the chat (openspec: add-message-edit): the pencil puts the field in edit mode — the bar above
-// it shows the message as it is now, the field holds its text, no « + » —; Entrée sends `chat:edit` (never a new
-// message) and the draft set aside comes back; ✕ or Échap cancels; answering and editing exclude each other; a refusal
-// keeps the edit and says why under the chat.
+// it shows the message as it is now, the field holds its text, the « + » adds emoji only —; Entrée sends `chat:edit`
+// (never a new message) and the draft set aside comes back; ✕ or Échap cancels; answering and editing exclude each
+// other; a refusal keeps the edit and says why under the chat; a picture's message: its picture taken off (« Remettre »
+// until sent), never replaced; a file dropped meanwhile refused.
 import type { AccountView, MemberView, MessageView, RoomState } from '@slopesque/shared';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -25,6 +26,7 @@ vi.mock('../../../lib/emoji', async orig => ({
 
 const { useStore } = await import('../../../app/store');
 const { Chat } = await import('../Chat');
+const { ONLY_EMOJI } = await import('./PlusMenu');
 
 const msg = (id: number, from: string, text: string) =>
   ({ id, from, kind: 'text', text, at: Date.now() - 10_000, reply: null, reactions: {} }) as MessageView;
@@ -69,7 +71,6 @@ test('the pencil: the bar shows the message, the field its text; Entrée replace
   expect(field().placeholder).toBe('Modifier ton message…');
   expect(editBar()!.textContent).toContain('Modifier ton message');
   expect(editBar()!.querySelector('.reply-quote')!.textContent).toBe('on jou ?');
-  expect(screen.queryByLabelText('Fichier, sticker, GIF, emoji')).toBeNull(); // no « + »
   await user.clear(field());
   await user.type(field(), 'on joue @Hugo ?{Enter}');
   await vi.waitFor(() => expect(sent).toHaveLength(1));
@@ -138,4 +139,85 @@ test('an empty text is not sent; « / » is text while editing', async () => {
   await user.type(field(), '/hote{Enter}');
   await vi.waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]).toEqual({ ev: 'chat:edit', body: { id: 1, text: '/hote' } });
+});
+
+/** Léa's picture without text (`kind`), added to the chat: its id. */
+function withPicture(kind: 'image' | 'sticker' | 'gif' = 'image') {
+  const room = useStore.getState().room!;
+  const pic = { ...msg(3, 'lea', ''), kind: 'media', media: { kind, src: 'https://x.test/media/3', w: 4, h: 3 } };
+  useStore.setState({
+    room: { ...room, chat: { ...room.chat, messages: [...room.chat.messages, pic as MessageView] } },
+  });
+  return 3;
+}
+
+test('the « + » while editing: Emoji only, Fichier / Sticker / GIF disabled, saying why', async () => {
+  const user = userEvent.setup();
+  render(<Chat />);
+  pencil();
+  await user.click(screen.getByLabelText('Fichier, sticker, GIF, emoji'));
+  for (const name of ['Fichier', 'Sticker', 'GIF']) {
+    const item = screen.getByRole('menuitem', { name });
+    expect(item.getAttribute('aria-disabled')).toBe('true');
+    expect(item.dataset.tip).toBe(ONLY_EMOJI);
+  }
+  const emoji = screen.getByRole('menuitem', { name: 'Emoji' });
+  expect(emoji.getAttribute('aria-disabled')).toBeNull();
+  await user.click(screen.getByRole('menuitem', { name: 'Sticker' }));
+  expect(document.querySelector('.chat-panel.stickers')).toBeNull(); // nothing opened
+  expect(editBar()).not.toBeNull();
+});
+
+test('a picture alone: editable, taken off (« Remettre » until sent) and sent with the text', async () => {
+  const user = userEvent.setup();
+  const id = withPicture();
+  render(<Chat />);
+  click(barOf(id).querySelector('[aria-label="Modifier"]')!);
+  expect(field().value).toBe('');
+  const take = screen.getByRole('button', { name: "Retirer l'image" });
+  expect(editBar()!.querySelector('.edit-thumb img')!.getAttribute('src')).toBe('https://x.test/media/3');
+  click(take);
+  expect(editBar()!.querySelector('.edit-removed')!.textContent).toContain('Image retirée');
+  click(screen.getByRole('button', { name: 'Remettre' }));
+  expect(editBar()!.querySelector('.edit-removed')).toBeNull();
+  click(screen.getByRole('button', { name: "Retirer l'image" }));
+  await user.keyboard('{Enter}'); // the field focused: an empty text, the picture taken off
+  await vi.waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0]).toEqual({ ev: 'chat:edit', body: { id, text: '', removeMedia: true } });
+  await vi.waitFor(() => expect(editBar()).toBeNull());
+});
+
+test('a picture’s text added, the picture kept: no removal sent; a sticker and a GIF are named so', async () => {
+  const user = userEvent.setup();
+  const id = withPicture('sticker');
+  render(<Chat />);
+  click(barOf(id).querySelector('[aria-label="Modifier"]')!);
+  expect(screen.getByRole('button', { name: 'Retirer le sticker' })).not.toBeNull();
+  await user.type(field(), 'bravo{Enter}');
+  await vi.waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0]).toEqual({ ev: 'chat:edit', body: { id, text: 'bravo' } });
+  cleanup();
+  render(<Chat />);
+  const room = useStore.getState().room!;
+  const messages = room.chat.messages.map(m =>
+    m.id === id ? { ...m, media: { ...m.media!, kind: 'gif' as const } } : m,
+  );
+  act(() => useStore.setState({ room: { ...room, chat: { ...room.chat, messages } } }));
+  click(barOf(id).querySelector('[aria-label="Modifier"]')!);
+  expect(screen.getByRole('button', { name: 'Retirer le GIF' })).not.toBeNull();
+});
+
+test('a file dropped while editing is refused: the edit goes on, nothing waits', () => {
+  render(<Chat />);
+  pencil();
+  const file = new File(['x'], 'photo.png', { type: 'image/png' });
+  act(() => {
+    fireEvent.drop(document.querySelector('[data-dropzone]')!, { dataTransfer: { types: ['Files'], files: [file] } });
+  });
+  expect(useStore.getState().note).toBe(
+    "Pendant une modification, seuls les emoji s'ajoutent : envoie l'image dans un nouveau message.",
+  );
+  expect(editBar()).not.toBeNull();
+  expect(field().value).toBe('on jou ?');
+  expect(document.querySelector('.chat-panel.upload')).toBeNull();
 });

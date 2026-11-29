@@ -29,3 +29,19 @@
       la citation d'une réponse suit ; « @Hugo » ajouté le marque chez B ; pas de crayon sur les messages de B ; l'horloge
       de A avancée de 5 minutes : plus de crayon ; captures (360 px et largeur habituelle, clair et sombre)
 - [x] 4.2 [check] `pnpm check`, `pnpm build`, les cinq suites e2e vertes
+
+## 5. Retirer l'image, des emoji pendant la modification (2026-11-29)
+
+- [x] 5.1 [spec] « Retirer l'image de son message », le « + » des emoji, l'image déposée refusée, la suppression en
+      base et dans le stockage ; décision 8 de `design.md`
+- [x] 5.2 [shared] `editCheck` (une image sans texte modifiable, pas `removed`) ; `chat:edit.removeMedia`, la sorte
+      `removed`, `MediaView.removed`, `Quote.removed` ; empreintes ; tests (dont `COUNTED_KINDS` sans `removed`)
+- [x] 5.3 [server] `ChatRoom.edit` / `ChatService.edit` : le retrait (texte gardé : `text` ; sinon `removed`), le texte
+      vide refusé sans image ; `MediaService.discard` (extrait de `media:delete`) ; l'image du chat supprimée si plus
+      aucun message ne la montre, le sticker et le GIF détachés ; `test/message-edit-media.test.ts`
+- [x] 5.4 [web] `MenuItem.tip` (kit, test) ; le « + » pendant la modification (Emoji seul) ; l'image déposée refusée ;
+      la barre de modification avec l'image, ✕ et « Remettre » ; « Image retirée » dans la liste et les citations ;
+      tests
+- [x] 5.5 [e2e] `run/message-edit.mjs` : une image envoyée, retirée dans les 5 minutes, « Image retirée » chez B et
+      dans la citation ; le « + » : Emoji actif, Fichier / Sticker / GIF grisés ; captures
+- [ ] 5.6 [check] `pnpm check`, `pnpm build`, la suite e2e `run`

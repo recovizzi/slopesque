@@ -29,6 +29,7 @@ describe('isPlayerMessage', () => {
     expect(isPlayerMessage(msg(1, null, 'credit'), ME)).toBe(false);
     expect(isPlayerMessage(msg(1, MIA, 'vote'), ME)).toBe(false);
     expect(isPlayerMessage(msg(1, MIA, 'poll'), ME)).toBe(false);
+    expect(isPlayerMessage(msg(1, MIA, 'removed'), ME)).toBe(false); // « Image retirée »: no longer counted
   });
 });
 
