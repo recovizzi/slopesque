@@ -38,7 +38,7 @@ export function ExtensionTab() {
       </Field>
       <Field
         label="Notifications"
-        help="Pendant un jeu, une pastille sur le bouton du chat fermé compte les messages des joueurs. Les mentions arrivent plus tard : d'ici là, « Uniquement les mentions » ne montre rien."
+        help="Pendant un jeu, le bouton du chat fermé compte les messages des joueurs ; le panneau fermé, l'icône de l'extension aussi. En bleu quand l'un d'eux te mentionne. « Hors jeux » : tout pendant le Chat, seulement les mentions pendant un jeu."
       >
         <Select
           value={device.notify}
@@ -46,6 +46,7 @@ export function ExtensionTab() {
           options={[
             { value: 'off', label: 'Désactivées' },
             { value: 'mentions', label: 'Uniquement les mentions' },
+            { value: 'outside-games', label: 'Hors jeux (mentions pendant un jeu)' },
             { value: 'all', label: 'Complètes' },
           ]}
         />

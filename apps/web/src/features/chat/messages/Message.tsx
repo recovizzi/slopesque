@@ -4,11 +4,10 @@
 // show each player's current name in his colour; a message that mentions me is marked (openspec: add-mentions). My
 // message I may still edit has the pencil in its bar; an edited one ends with « (modifié à 14:35) » (add-message-edit).
 import { useRef, useState, type MouseEvent } from 'react';
-import type { MemberView, MessageView } from '@slopesque/shared';
+import { mentionsMe, type MemberView, type MessageView } from '@slopesque/shared';
 import { toggleGifFavorite } from '../../../app/net';
 import { cls, RichText, Timestamp } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
-import { mentionsMe } from '../../../lib/mentions';
 import { mentionMarks } from '../model';
 import { LinkPreview } from './LinkPreview';
 import { MediaBox } from './MediaBox';

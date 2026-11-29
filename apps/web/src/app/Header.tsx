@@ -6,7 +6,7 @@
 import { useStore } from './store';
 import { APP_NAME } from './version';
 import { Avatar, Badge, cls, IconButton } from '../design';
-import { unreadLabel } from '../lib/unread';
+import type { UnreadBadge } from '../lib/unread';
 import { KeyBadge } from '../features/rooms/KeyBadge';
 
 /** The logo: a speech bubble holding four tiles, the same colours in both themes. */
@@ -27,9 +27,9 @@ interface HeaderProps {
   /** The first launch: no room, no settings yet. */
   first: boolean;
   embed: boolean;
-  /** The chat's messages arrived while its drawer was closed (useUnreadChat, unreadPlaces): a red Counter on its
-   *  button; 0 while the drawer is open (its Chat tab counts them). */
-  unread: number;
+  /** The chat's messages arrived while its drawer was closed (useUnreadChat, unreadPlaces): a Counter on its button,
+   *  red, blue when one mentions me; none while the drawer is open (its Chat tab counts them). */
+  unread: UnreadBadge;
   onPlayers: () => void;
   onProfile: () => void;
 }
@@ -39,7 +39,14 @@ export function Header({ first, embed, unread, onPlayers, onProfile }: HeaderPro
   const me = room && account ? room.members.find(m => m.id === account.id) : null;
   return (
     <header className={cls('bar', conn === 'reconnecting' && 'is-reconnecting')}>
-      <IconButton icon="sidebar" label="Joueurs" count={unread} countLabel={unreadLabel(unread)} onClick={onPlayers} />
+      <IconButton
+        icon="sidebar"
+        label="Joueurs"
+        count={unread.count}
+        countLabel={unread.label}
+        countTone={unread.tone}
+        onClick={onPlayers}
+      />
       <div className="brand">
         <Logo />
         {APP_NAME}

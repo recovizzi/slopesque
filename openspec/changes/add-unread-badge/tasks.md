@@ -15,4 +15,10 @@
   - [x] 2.1.3 [web] « Vu » de l'icône : `slp-seen` écrit par le panneau visible et entré dans son salon (`useIconSeen`), test
   - [x] 2.1.4 [extension] Alarme d'une minute, bulle native rouge, vidée par `slp-seen`, réglage lu aussitôt, permission `alarms`
   - [x] 2.1.5 [e2e] `run/icon-badge.mjs` : panneau fermé, 2 messages de B → « 2 » rouge ; rouvert → vide ; « Désactivées » → rien ; « Complètes » → « 1 »
-- [ ] 2.2 [web] La bulle bleue des mentions (après CHAT-001) et le réglage « Uniquement les mentions » en vrai
+- [x] 2.2 [web] Les mentions en bleu (après CHAT-001) aux trois endroits, et le réglage en vrai : « Uniquement les mentions », « Hors jeux »
+  - [x] 2.2.1 [spec] La règle par réglage (« Complètes », « Uniquement les mentions » = le nombre de mentions, « Hors jeux » qui remplace la clause de l'activité, « Désactivées »), libellés, réponse de la route
+  - [x] 2.2.2 [shared] `mentionsMe` dans `packages/shared` ; `unreadTally` (messages et mentions), `unreadBadge` (nombre, ton, libellé selon le réglage et le jeu), `notifyMode` (valeur inconnue → « Complètes »), tests de chaque réglage × mention × jeu
+  - [x] 2.2.3 [server] `POST /api/unread` : `{ count, mentions, inGame }`, les mentions d'abord dans la requête limitée, réponse gardée par compte ; tests
+  - [x] 2.2.4 [web] `useUnreadChat` (ton, libellé, jeu), le bouton du tiroir et l'onglet Chat rouge ou bleu, le réglage « Hors jeux (mentions pendant un jeu) » ; tests de composant
+  - [x] 2.2.5 [extension] Le service worker : bleu (`--accent` du thème clair), « Hors jeux » par `inGame`, réglage inconnu → « Complètes »
+  - [x] 2.2.6 [e2e] `run/unread.mjs` : rouge « 1 » puis bleu « 2 » à la mention, au bouton puis à l'onglet Chat (habituel et 360 px, clair et sombre), « Uniquement les mentions » et « Hors jeux » en jeu : les mentions seules, en bleu ; `run/icon-badge.mjs` : la même chose sur l'icône (`getBadgeText`, `getBadgeBackgroundColor`), « Hors jeux » pendant le Chat et pendant un jeu
