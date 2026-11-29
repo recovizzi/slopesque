@@ -26,6 +26,12 @@ export const ICONS = {
       <path d="M17 6h3a3 3 0 0 1-3 4M7 6H4a3 3 0 0 0 3 4" />
     </>
   ),
+  undo: (
+    <>
+      <path d="M9 14 4 9l5-5" />
+      <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+    </>
+  ),
   reset: (
     <>
       <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />

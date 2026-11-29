@@ -1,7 +1,8 @@
 // Editing a picture's message (openspec: add-message-edit, « Retirer l'image de son message »): A (Léa) sends a picture
 // without text by mistake, Hugo replies to it; within the 5 minutes, A's pencil on it; the edit bar shows the picture
-// and « Retirer l'image »; the « + » adds emoji only (Fichier, Sticker, GIF disabled, the tooltip saying why; Emoji
-// opens its window); taken off, then « Remettre », then taken off again and sent: B sees « Image retirée (modifié à …) »
+// and « Retirer l'image »; the « + » adds emoji only (Fichier, Sticker, GIF disabled, the tooltip saying why, over the
+// menu; Emoji opens its window); taken off — an empty picture, the arrow « Remettre l'image » in the same corner, the
+// bar's ✕ in view —, put back, then taken off again and sent: B sees « Image retirée (modifié à …) »
 // in its place, and his reply's quote says « Image retirée »; nothing left to edit. Captures, 360 px included.
 import { check, shot, until } from '../lib.mjs';
 import { chooseFile, png, say, tipSaying } from './helpers.mjs';
@@ -61,6 +62,7 @@ export async function editPicture({ B, a, b, narrow }) {
   await item('Fichier').hover();
   const tip = await tipSaying(a.frame, t => ONLY_EMOJI.test(t));
   check(!!tip?.inside, `edit picture: the disabled entries say why (« ${tip?.text} »)`);
+  check(!!tip?.over, 'edit picture: the tooltip drawn over the « + » menu, readable');
   await shot(a.page, '02w-edit-plus-emoji-only');
   await item('Sticker').click({ force: true }); // a real click: Playwright waits for nothing (aria-disabled)
   check(
@@ -77,18 +79,32 @@ export async function editPicture({ B, a, b, narrow }) {
     'edit picture: Échap closes the emoji window, the edit stays',
   );
 
-  // ---- taken off, put back, taken off again, sent
+  // ---- taken off: an empty picture, the arrow back in the same corner (its name in the tooltip), the bar's ✕ still in
+  // the panel, the players' drawer open; put back, taken off again, sent
   await take.click();
-  const removed = bar.locator('.edit-removed');
+  const back = bar.getByRole('button', { name: "Remettre l'image" });
+  const cancel = bar.getByRole('button', { name: 'Annuler la modification' });
+  const fits = () =>
+    bar.evaluate(el => {
+      const r = el.getBoundingClientRect(),
+        x = el.querySelector('[aria-label="Annuler la modification"]').getBoundingClientRect();
+      return el.scrollWidth <= el.clientWidth && x.left >= r.left && x.right <= r.right && x.right <= innerWidth;
+    });
   check(
-    (await until(async () => (await text(removed)).includes('Image retirée'))) &&
-      (await bar.getByRole('button', { name: 'Remettre' }).count()) === 1 &&
+    (await until(async () => (await back.count()) === 1)) &&
+      (await bar.locator('.edit-thumb.is-removed').count()) === 1 &&
+      (await bar.locator('.edit-thumb img').count()) === 0 &&
+      (await cancel.isVisible()) &&
+      (await fits()) &&
       (await atB.locator('img.msg-image').count()) === 1,
-    'edit picture: « Image retirée » and « Remettre » in the bar, nothing sent yet',
+    'edit picture: an empty picture and « Remettre l’image » in its corner, the bar’s ✕ in view, nothing sent yet',
   );
+  await back.hover();
+  const backTip = await tipSaying(a.frame, t => t === "Remettre l'image");
+  check(!!backTip?.over, 'edit picture: « Remettre l’image » in the tooltip');
   await shot(a.page, '02x-edit-picture-removed');
-  await bar.getByRole('button', { name: 'Remettre' }).click();
-  check(await until(async () => (await take.count()) === 1), 'edit picture: « Remettre » puts it back');
+  await back.click();
+  check(await until(async () => (await take.count()) === 1), 'edit picture: the arrow puts it back');
   await take.click();
   await field.press('Enter');
   check(await until(async () => (await bar.count()) === 0), 'edit picture: sent, the edit bar gone');

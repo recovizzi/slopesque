@@ -132,7 +132,9 @@ des messages, à revoir selon les retours), sans jamais la remplacer (la citatio
 
 - **L'interface** : `Editing` gagne `removeMedia`. La barre de modification montre l'image du message (`Thumb`, son
   bouton du coin : « Retirer l'image », « Retirer le sticker », « Retirer le GIF » ; une image déjà partie : l'icône
-  `imageOff`) ; le clic ne fait que marquer le retrait en attente : « Image retirée » et « Remettre » à sa place.
+  `imageOff`) ; le clic ne fait que marquer le retrait en attente : la vignette devient une image vide, et le même bouton de coin
+  devient une flèche de retour « Remettre l'image » (infobulle de la bibliothèque) — retirer et remettre au même endroit,
+  sans texte qui pousse le ✕ de la barre hors du panneau étroit (retour de l'utilisateur, 2026-11-29).
   Entrée envoie le texte et le retrait ensemble ; Échap / ✕ abandonnent tout. Un message d'image sans texte se
   modifie comme un autre (le champ vide, prêt pour un texte).
 - **Le protocole** : `chat:edit { …, removeMedia: true }` (un seul envoi : texte et retrait sont une même

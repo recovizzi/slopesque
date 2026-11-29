@@ -1,4 +1,5 @@
-/* Thumb: a picture thumbnail (.thumb) and its round remove button in the corner (.thumb-remove). */
+/* Thumb: a picture thumbnail (.thumb) and its round button in the corner (.thumb-remove): it takes the picture off,
+   or puts it back (.restore). */
 .thumb {
   --thumb-size: 40px;
   position: relative;
@@ -59,4 +60,11 @@
   background: var(--danger);
   color: var(--on-color);
   outline: none;
+}
+.thumb-remove.restore:hover,
+.thumb-remove.restore:focus-visible {
+  background: var(--accent);
+}
+.thumb-remove[data-tip] {
+  cursor: pointer; /* a button, over the tooltip's « help » */
 }

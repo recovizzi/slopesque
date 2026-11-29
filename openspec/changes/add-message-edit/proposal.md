@@ -24,7 +24,7 @@ protocole prend la forme la plus nette, sans repli (la version du protocole chan
   s'excluent ; pendant la modification, le « + » n'ajoute que des emoji (« Fichier », « Sticker », « GIF » grisés, la
   raison dans l'infobulle), une image déposée est refusée par une note.
 - **Retirer l'image** : la barre de modification montre l'image, le sticker ou le GIF du message avec ✕ (« Retirer
-  l'image »…) ; le retrait attend l'envoi (« Remettre » l'annule). Après : avec un texte, un message de texte ; sans
+  l'image »…) ; le retrait attend l'envoi (la flèche « Remettre l'image », au même coin, l'annule). Après : avec un texte, un message de texte ; sans
   texte, une ligne grise « Image retirée » (« Sticker retiré », « GIF retiré ») avec la marque, qui ne compte plus
   parmi les non-lus, ses citations disant les mêmes mots. Une image du chat retirée est supprimée (base et stockage)
   sauf si un autre message la montre ; un sticker reste dans la bibliothèque ; un GIF est seulement détaché.

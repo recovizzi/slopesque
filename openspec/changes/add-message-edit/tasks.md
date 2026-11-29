@@ -40,8 +40,11 @@
       vide refusé sans image ; `MediaService.discard` (extrait de `media:delete`) ; l'image du chat supprimée si plus
       aucun message ne la montre, le sticker et le GIF détachés ; `test/message-edit-media.test.ts`
 - [x] 5.4 [web] `MenuItem.tip` (kit, test) ; le « + » pendant la modification (Emoji seul) ; l'image déposée refusée ;
-      la barre de modification avec l'image, ✕ et « Remettre » ; « Image retirée » dans la liste et les citations ;
+      la barre de modification avec l'image, ✕ puis la flèche « Remettre l'image » ; « Image retirée » dans la liste et les citations ;
       tests
 - [x] 5.5 [e2e] `run/message-edit.mjs` : une image envoyée, retirée dans les 5 minutes, « Image retirée » chez B et
       dans la citation ; le « + » : Emoji actif, Fichier / Sticker / GIF grisés ; captures
+- [x] 5.7 [web] retours de l'utilisateur : l'infobulle au-dessus des menus et des fenêtres (`--z-tip` après `--z-modal`) ;
+      la pièce retirée : une image vide et, au même coin, la flèche « Remettre l'image » (`Thumb.onRestore`, icône
+      `undo`, infobulle de la bibliothèque), le ✕ de la barre toujours visible à 360 px ; tests, kit, e2e
 - [ ] 5.6 [check] `pnpm check`, `pnpm build`, la suite e2e `run`
