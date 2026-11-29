@@ -106,7 +106,7 @@ describe.skipIf(!up)('mentions', () => {
     ]);
     expect(mentionsOf(quoted.message!.data)).toHaveLength(2);
     const got = nextEvent(a.s, 'message', e => e.message.reply?.id === quoted.message!.id);
-    expect((await ask(b.s, 'chat:send', { text: 'moi ?', replyTo: quoted.message!.id })).ok).toBe(true);
+    expect((await ask(b.s, 'chat:send', { text: 'moi ?', replyTo: quoted.message!.id, mentions: [] })).ok).toBe(true);
     const reply = (await got).message.reply!;
     expect(reply.text).toHaveLength(200);
     expect(reply.mentions).toEqual([{ id: b.id, at: 0, len: 5 }]);

@@ -144,11 +144,11 @@ test('Tab puts the caret after the name taken at once, not a frame later: the ne
   await user.clear(field); // the draft is kept on the device: none left for the next test
 });
 
-test("a message without a member's name sends no mentions", async () => {
+test("a message without a member's name sends an empty list of mentions", async () => {
   const user = userEvent.setup();
   render(<Field />);
   const field = screen.getByPlaceholderText(/Écrire un message/);
   await user.type(field, 'écris à lea@exemple.fr{Enter}');
   await vi.waitFor(() => expect(sent).toHaveLength(1));
-  expect(sent[0]!.body).toEqual({ text: 'écris à lea@exemple.fr', replyTo: null });
+  expect(sent[0]!.body).toEqual({ text: 'écris à lea@exemple.fr', mentions: [], replyTo: null });
 });

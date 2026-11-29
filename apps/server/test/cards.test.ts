@@ -119,7 +119,7 @@ describe.skipIf(!up)('Trou du cul', () => {
     const during = ((await ask<RoomState>(a, 'room:join', { key: keyOf })) as { value: RoomState }).value;
     expect(during.scope).toMatch(/^cards#\d+$/);
     expect(during.chat.messages.find(m => m.text.startsWith('Manche'))?.scope).toMatch(/^cards#\d+$/); // a session of the cards
-    await ask(a, 'chat:send', { text: 'bien joué' });
+    await ask(a, 'chat:send', { text: 'bien joué', mentions: [] });
     await ask(host, 'activity:choose', { choice: { activity: 'chat' } });
     const after = ((await ask<RoomState>(a, 'room:join', { key: keyOf })) as { value: RoomState }).value;
     expect(after.scope).toMatch(/^chat#\d+$/);

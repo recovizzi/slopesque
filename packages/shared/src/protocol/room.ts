@@ -141,7 +141,7 @@ export interface RoomResults {
   'account:renew': null;
   'host:give': null;
   'vote:cast': null;
-  'host:ask': 'already' | 'taken' | 'vote';
+  'host:ask': 'already' | 'taken';
   'activity:choose': 'applied' | 'vote';
   'credit:give': null;
   'kick:ask': 'vote';

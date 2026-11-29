@@ -11,6 +11,11 @@ const msg = (id: number, at = NOW): MessageView => ({
   at,
   reply: null,
   reactions: {},
+  media: null,
+  preview: null,
+  data: null,
+  scope: null,
+  editedAt: null,
 });
 const page = (ids: number[], extra: Partial<ChatPage> = {}): ChatPage => ({
   messages: ids.map(i => msg(i)),

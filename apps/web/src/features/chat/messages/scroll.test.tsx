@@ -40,6 +40,11 @@ const msg = (text: string): MessageView => ({
   at: Date.now(),
   reply: null,
   reactions: {},
+  media: null,
+  preview: null,
+  data: null,
+  scope: null,
+  editedAt: null,
 });
 
 /** The parts of the room the list reads (the rest of a RoomState is no business of the chat's). */

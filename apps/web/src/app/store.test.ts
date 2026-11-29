@@ -50,8 +50,22 @@ test('message-edited: the message in its place (same id), the new quote over eac
     at: id,
     reply,
     reactions: {},
+    media: null,
+    preview: null,
+    data: null,
+    scope: null,
+    editedAt: null,
   });
-  const quote = (text: string): Quote => ({ id: 1, from: 'lea', text, kind: 'text', gone: false, mentions: [] });
+  const quote = (text: string): Quote => ({
+    id: 1,
+    from: 'lea',
+    text,
+    kind: 'text',
+    gone: false,
+    expired: false,
+    removed: false,
+    mentions: [],
+  });
   const other = msg(4, 'autre', { ...quote('ailleurs'), id: 9 });
   const room = {
     seq: 1,
@@ -70,12 +84,16 @@ test('message-edited: the message in its place (same id), the new quote over eac
   expect(list[3]).toBe(other);
 });
 
+/** What a plain message and an empty quote carry besides their own fields. */
+const EMPTY = { reply: null, reactions: {}, media: null, preview: null, data: null, scope: null, editedAt: null };
+const QUOTE = { text: '', gone: false, expired: false, removed: false, mentions: [] };
+
 test('message-edited: the unread tally drawn from the list follows the edit (a mention added, then removed)', () => {
-  const m: MessageView = { id: 7, from: 'lea', kind: 'text', text: 'on joue ?', at: 1, reply: null, reactions: {} };
+  const m: MessageView = { ...EMPTY, id: 7, from: 'lea', kind: 'text', text: 'on joue ?', at: 1 };
   useStore.setState({ room: { seq: 1, chat: { messages: [m] } } as Partial<RoomState> as RoomState });
   const tally = () => unreadTally(useStore.getState().room!.chat.messages, 'hugo', 0);
   expect(tally()).toEqual({ count: 1, mentions: 0 });
-  const quote: Quote = { id: 7, from: 'lea', text: '', kind: 'text', gone: false, mentions: [] };
+  const quote: Quote = { ...QUOTE, id: 7, from: 'lea', kind: 'text' };
   const mentioned = { ...m, text: 'on joue @Hugo ?', data: { mentions: [{ id: 'hugo', at: 8, len: 5 }] }, editedAt: 2 };
   useStore.getState().apply({ seq: 2, type: 'message-edited', message: mentioned, quote });
   expect(tally()).toEqual({ count: 1, mentions: 1 }); // the same message: counted once, now a mention
@@ -84,12 +102,12 @@ test('message-edited: the unread tally drawn from the list follows the edit (a m
 });
 
 test('message-edited: a picture taken off with no text left (« Image retirée ») no longer counts as unread', () => {
-  const pic = { kind: 'image' as const, src: 'x', w: 1, h: 1 };
-  const m: MessageView = { id: 8, from: 'lea', kind: 'media', text: '', at: 1, reply: null, reactions: {}, media: pic };
+  const pic = { kind: 'image' as const, src: 'x', w: 1, h: 1, gif: null, removed: false };
+  const m: MessageView = { ...EMPTY, id: 8, from: 'lea', kind: 'media', text: '', at: 1, media: pic };
   useStore.setState({ room: { seq: 1, chat: { messages: [m] } } as Partial<RoomState> as RoomState });
   const tally = () => unreadTally(useStore.getState().room!.chat.messages, 'hugo', 0);
   expect(tally()).toEqual({ count: 1, mentions: 0 });
-  const quote: Quote = { id: 8, from: 'lea', text: '', kind: 'image', gone: false, mentions: [], removed: true };
+  const quote: Quote = { ...QUOTE, id: 8, from: 'lea', kind: 'image', removed: true };
   const removed = { ...m, kind: 'removed' as const, media: { ...pic, src: null, removed: true }, editedAt: 2 };
   useStore.getState().apply({ seq: 2, type: 'message-edited', message: removed, quote });
   expect(tally()).toEqual({ count: 0, mentions: 0 });

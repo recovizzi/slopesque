@@ -1,7 +1,9 @@
 // Values shared by the server, the app and the extension. Durations in milliseconds unless said otherwise.
 
-/** The WebSocket protocol's version: a client with another one is asked to update the extension. */
-export const PROTOCOL_VERSION = 1;
+/** The WebSocket protocol's version: a client with another one is asked to update the extension. Raised whenever an
+ *  installed extension can't follow a change (nothing is kept for an older one; openspec: update-protocol-v2). 2: the
+ *  published 0.1.0's compromises dropped (required mentions, every message field always present). */
+export const PROTOCOL_VERSION = 2;
 
 /** Room keys and drawn user codes: no I, L, O, 0 or 1 (they look alike). Defined by the engines (which depend on no
  *  other package of the repository), re-exported here for the server and the app. */

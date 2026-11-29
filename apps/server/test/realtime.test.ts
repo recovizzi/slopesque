@@ -105,13 +105,13 @@ describe.skipIf(!up)('realtime', () => {
     expect((await seen).type).toBe('member');
 
     const got = nextEvent(b, 'message');
-    expect((await ask(a, 'chat:send', { text: 'salut, va sur example.com' })).ok).toBe(true);
+    expect((await ask(a, 'chat:send', { text: 'salut, va sur example.com', mentions: [] })).ok).toBe(true);
     const m = (await got) as Extract<SequencedEvent, { type: 'message' }>;
     expect(m.message.text).toBe('salut, va sur example.com');
     expect(m.message.from).toBe(helloA.account.id);
 
     const reply = nextEvent(a, 'message');
-    await ask(b, 'chat:send', { text: 'ok', replyTo: m.message.id });
+    await ask(b, 'chat:send', { text: 'ok', replyTo: m.message.id, mentions: [] });
     const r = (await reply) as Extract<SequencedEvent, { type: 'message' }>;
     expect(r.message.reply).toMatchObject({ id: m.message.id, gone: false });
 
@@ -144,7 +144,7 @@ describe.skipIf(!up)('realtime', () => {
 
     // sending limit: 10 messages per 10 s (2 already sent by a and b: a has sent 1)
     const results = [];
-    for (let i = 0; i < 11; i++) results.push(await ask(a, 'chat:send', { text: `m${i}` }));
+    for (let i = 0; i < 11; i++) results.push(await ask(a, 'chat:send', { text: `m${i}`, mentions: [] }));
     expect(results.filter(x => !x.ok).map(x => !x.ok && x.error)).toContain('Doucement : trop de messages.');
 
     // the admin deletes the room: the players hear it

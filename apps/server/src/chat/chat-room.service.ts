@@ -43,12 +43,7 @@ export class ChatRoom {
    *  or « @everyone » / « @activity », at their place (the client's offsets are only a hint); a claim of someone who
    *  is not a member of the room refuses the message. An « @activity » freezes who takes part in the activity now,
    *  `from` left out (none: it is dropped). Null when none is kept. */
-  async mentions(
-    rt: RoomRt,
-    from: string,
-    text: string,
-    claims: readonly MentionClaim[] = [],
-  ): Promise<MessageData | null> {
+  async mentions(rt: RoomRt, from: string, text: string, claims: readonly MentionClaim[]): Promise<MessageData | null> {
     const r = await this.checked(rt, from, text, claims);
     return r.mentions.length ? { ...r } : null;
   }
@@ -58,7 +53,7 @@ export class ChatRoom {
     rt: RoomRt,
     from: string,
     text: string,
-    claims: readonly MentionClaim[] = [],
+    claims: readonly MentionClaim[],
     frozen: readonly string[] = [],
   ): Promise<MentionData> {
     if (!claims.length || !text) return { mentions: [] };
@@ -72,7 +67,7 @@ export class ChatRoom {
   }
 
   /** A player's message (and the message it answers). */
-  async post(rt: RoomRt, from: string, text: string, replyTo: number | null = null, claims?: MentionClaim[]) {
+  async post(rt: RoomRt, from: string, text: string, replyTo: number | null, claims: readonly MentionClaim[]) {
     const data = await this.mentions(rt, from, text, claims);
     const message = await this.chat.send(rt.room.id, from, text, replyTo, 'text', null, data);
     this.events.emit(rt, { type: 'message', message });
@@ -86,9 +81,9 @@ export class ChatRoom {
     from: string,
     kind: 'image' | 'sticker',
     pic: MediaRow,
-    replyTo: number | null = null,
-    text = '',
-    claims?: MentionClaim[],
+    replyTo: number | null,
+    text: string,
+    claims: readonly MentionClaim[],
   ) {
     const data = await this.mentions(rt, from, text, claims);
     const message = await this.chat.sendMedia(rt.room.id, from, kind, pic, { replyTo, text, data });
@@ -100,9 +95,9 @@ export class ChatRoom {
     rt: RoomRt,
     from: string,
     gif: GifRef,
-    replyTo: number | null = null,
-    text = '',
-    claims?: MentionClaim[],
+    replyTo: number | null,
+    text: string,
+    claims: readonly MentionClaim[],
   ) {
     const data = await this.mentions(rt, from, text, claims);
     const message = await this.chat.sendGif(rt.room.id, from, gif, { replyTo, text, data });
@@ -116,7 +111,7 @@ export class ChatRoom {
    *  kept for the same first link, else looked for again; `removeMedia`: its picture taken off (never replaced), the
    *  message left without a text then the line « Image retirée ». Empty only with a picture. Everyone gets the message
    *  in its place and the quote its replies now show. The same text and mentions, nothing taken off: nothing changes. */
-  async edit(rt: RoomRt, me: string, id: number, text: string, claims?: MentionClaim[], removeMedia = false) {
+  async edit(rt: RoomRt, me: string, id: number, text: string, claims: readonly MentionClaim[], removeMedia: boolean) {
     const m = await this.chat.find(rt.room.id, id);
     if (!m) throw new UserError("Ce message n'existe plus.");
     const check = editCheck({ from: m.authorId, kind: m.kind, at: m.createdAt.getTime() }, me, Date.now());

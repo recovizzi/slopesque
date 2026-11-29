@@ -72,7 +72,7 @@ export class RoomLibrary {
     }
     const lib = await this.stickers(rt);
     this.events.emit(rt, { type: 'stickers', stickers: lib });
-    if (send) await this.chat.sendPicture(rt, me, 'sticker', pic);
+    if (send) await this.chat.sendPicture(rt, me, 'sticker', pic, null, '', []);
     return lib.find(x => x.src === this.media.url(pic.id)) ?? lib[0]!;
   }
 
@@ -80,9 +80,9 @@ export class RoomLibrary {
     rt: RoomRt,
     me: string,
     id: string,
-    replyTo: number | null = null,
-    text = '',
-    claims?: MentionClaim[],
+    replyTo: number | null,
+    text: string,
+    claims: readonly MentionClaim[],
   ) {
     const [s] = await this.db
       .select()

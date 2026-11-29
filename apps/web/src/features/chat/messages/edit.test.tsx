@@ -42,9 +42,18 @@ test('the pencil, right of « Répondre », on my messages I may still edit only
     msg(3, 'lea', 'trop vieux', EDIT_WINDOW + 1000),
     msg(1, 'lea', 'on jou ?', 60_000),
     msg(2, 'hugo', 'salut', 50_000),
-    msg(4, 'lea', '', 30_000, { kind: 'media', media: { kind: 'sticker', src: null, w: 0, h: 0 } }),
-    msg(5, 'lea', 'avec une image', 20_000, { kind: 'media', media: { kind: 'sticker', src: null, w: 0, h: 0 } }),
-    msg(6, 'lea', '', 10_000, { kind: 'removed', media: { kind: 'image', src: null, w: 0, h: 0, removed: true } }),
+    msg(4, 'lea', '', 30_000, {
+      kind: 'media',
+      media: { kind: 'sticker', src: null, w: 0, h: 0, gif: null, removed: false },
+    }),
+    msg(5, 'lea', 'avec une image', 20_000, {
+      kind: 'media',
+      media: { kind: 'sticker', src: null, w: 0, h: 0, gif: null, removed: false },
+    }),
+    msg(6, 'lea', '', 10_000, {
+      kind: 'removed',
+      media: { kind: 'image', src: null, w: 0, h: 0, gif: null, removed: true },
+    }),
   ]);
   const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
   const bar = container.querySelector('[data-msg="1"] .react-bar')!;
@@ -96,12 +105,16 @@ test('an edited message ends with « (modifié à HH:MM) », small and grey, its
 
 test('a picture taken off with no text left: « Image retirée », grey, its mark after it; a picture alone edited, its mark', () => {
   const at = NOW - 60_000;
-  const gone = (kind: 'image' | 'sticker' | 'gif') => ({ kind, src: null, w: 0, h: 0, removed: true });
+  const gone = (kind: 'image' | 'sticker' | 'gif') => ({ kind, src: null, w: 0, h: 0, gif: null, removed: true });
   seed([
     msg(1, 'hugo', '', 120_000, { kind: 'removed', media: gone('image'), editedAt: at }),
     msg(2, 'hugo', '', 110_000, { kind: 'removed', media: gone('sticker'), editedAt: at }),
     msg(3, 'hugo', '', 100_000, { kind: 'removed', media: gone('gif'), editedAt: at }),
-    msg(4, 'hugo', '', 90_000, { kind: 'media', media: { kind: 'image', src: 'x.webp', w: 4, h: 3 }, editedAt: at }),
+    msg(4, 'hugo', '', 90_000, {
+      kind: 'media',
+      media: { kind: 'image', src: 'x.webp', w: 4, h: 3, gif: null, removed: false },
+      editedAt: at,
+    }),
   ]);
   const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
   const line = (id: number) => container.querySelector(`[data-msg="${id}"] .msg-removed`);
