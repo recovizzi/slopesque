@@ -161,11 +161,13 @@ l'extension ouverte pour les activités communautaires comme le Demi-disque. »
   ou « @activity » seul) comme pour un pseudo, retire un `@activity` sans participant. `checkMentions` reçoit les
   participants en 4ᵉ argument facultatif (sans lui, aucun `@activity` n'est gardé) et rend `participants` avec les
   mentions quand il en faut.
-- **Le prédicat unique** : `mentionsMember(message, memberId)` (`packages/shared/src/mentions.ts`) : faux pour son
-  propre message ; vrai pour une mention du membre, pour `@everyone`, et pour `@activity` s'il est dans les
-  participants figés. Tout est dans le message : aucun contexte (liste des membres, activité) n'est nécessaire, ce que
-  demandent le service worker de l'extension et `POST /api/unread`. `mentionsMe` (`apps/web/src/lib/mentions.ts`)
-  n'en est que le nom côté interface.
+- **Le prédicat unique** : `mentionsMe(message, moi)` (`packages/shared/src/mentions.ts`, celui des pastilles
+  d'EXT-001 2.2) : faux pour mon propre message ; vrai pour une mention de moi, pour `@everyone`, et pour `@activity`
+  si je suis dans les participants figés. Tout est dans le message : aucun contexte (liste des membres, activité)
+  n'est nécessaire, ce que demandent le service worker de l'extension et `POST /api/unread` (`unreadTally`). La
+  requête de `POST /api/unread`, qui range d'abord les messages qui me mentionnent avant de n'en garder que 10, lit
+  les trois formes en SQL (`data.mentions[].id`, `special = 'everyone'`, `special = 'activity'` et
+  `data.participants`).
 - **L'affichage** : surligné comme une mention, dans l'accent (le bleu des mentions) plutôt qu'une couleur de joueur,
   plus appuyé quand il me vise ; en texte dans une citation.
 

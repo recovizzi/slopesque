@@ -1,9 +1,11 @@
 // The chat's unread count (openspec add-unread-badge): during a game, A closes the chat's drawer; B's messages are
 // counted on its button, not a system line nor A's own message (written from A's second panel); reopening clears it;
 // « Désactivées » hides it. The drawer open on Joueurs: the count is on its Chat tab, not on the button; choosing Chat
-// clears it. The Chat activity: no badge anywhere. Run after gamesExtras() (B hosts, a game on, A's drawer open).
+// clears it. A mention of A turns the badge blue, on the button as on the Chat tab, at the usual width and at 360 px,
+// light and dark; « Uniquement les mentions » and « Hors jeux » (in a game) count only the mentions. The Chat activity:
+// no badge anywhere. Run after gamesExtras() (B hosts, a game on, A's drawer open).
 import { check, shot, until } from '../lib.mjs';
-import { say } from './helpers.mjs';
+import { mention, say, scheme } from './helpers.mjs';
 
 export async function unread({ A, a, b }) {
   const counter = a.frame.locator('.bar .icon-btn .counter');
@@ -72,11 +74,104 @@ export async function unread({ A, a, b }) {
   await notify('all');
   await a.frame.locator('.drawer-right [aria-label="Fermer"]').click();
   check(await shows('2'), '« Complètes » again: the 2 messages since the drawer closed');
+  await mentionBadges({ A, a, b, shows, openDrawer, closeDrawer });
   await openDrawer();
   check(await shows(''), 'unread: the drawer open, no badge');
   await a.frame.locator('.drawer-left .tab', { hasText: 'Chat' }).click();
   await unreadTab({ A, a, b, counter });
   await chatActivity({ a, b, counter, closeDrawer, openDrawer });
+}
+
+/** The badge's text and tone in `frame`: on the header's button (`tab` false) or the Chat tab. */
+const pill = async (frame, tab) => {
+  const c = frame.locator(tab ? '.drawer-left .tab .counter' : '.bar .icon-btn .counter');
+  if (!(await c.count())) return '';
+  return `${await c.textContent()} ${(await c.getAttribute('class')).includes('accent') ? 'blue' : 'red'}`;
+};
+const pillIs = (frame, tab, want, ms = 10000) => until(async () => (await pill(frame, tab)) === want, ms);
+
+/** The setting chosen in A's Extension tab. */
+async function setNotify(a, v) {
+  await a.frame.locator('.bar .avatar').click();
+  await a.frame.locator('.drawer-right .tab', { hasText: 'Extension' }).click();
+  await a.frame.locator('.drawer-right').getByLabel('Notifications').selectOption(v);
+  await a.frame.locator('.drawer-right [aria-label="Fermer"]').click();
+}
+
+/** The mentions in blue (EXT-001 2.2), in a game, A's drawer closed with nothing unread: B writes → the button red
+ *  « 1 »; B mentions A → blue « 2 ». The drawer open on Joueurs, the same on the Chat tab. At the usual width, then in a
+ *  second panel of 360 px, light and dark. Then the settings: « Uniquement les mentions » and « Hors jeux » (in a
+ *  game) count the mentions only, blue. */
+async function mentionBadges({ A, a, b, shows, openDrawer, closeDrawer }) {
+  const tabOf = (frame, name) => frame.locator('.drawer-left .tab', { hasText: name });
+  const toggle = frame => frame.locator('.bar').getByRole('button', { name: /^Joueurs/ });
+  const shots = async (p, name) => {
+    for (const s of ['light', 'dark']) {
+      check(await scheme(p, s), `mention badges: the panel in the ${s} theme`);
+      await shot(p.page, `${name}-${s}`);
+    }
+    await scheme(p, 'light');
+  };
+  const read = async (p, tab, name, w) =>
+    check(
+      (await p.frame.getByRole(tab ? 'tab' : 'button', { name }).count()) === 1,
+      `mention badges (${w}): read « ${name} »`,
+    );
+  /** One pass in the panel `p`, its drawer closed with nothing unread; `w` the width's name. */
+  const pass = async (p, w) => {
+    await sent(b, `Un message ordinaire (${w})`);
+    check(await pillIs(p.frame, false, '1 red'), `mention badges (${w}): B writes, the button red « 1 »`);
+    await shots(p, `10h-unread-button-red-${w}`);
+    check(await mention(b.frame, 'Léa', `à toi de jouer (${w})`), `mention badges (${w}): B mentions A`);
+    check(await pillIs(p.frame, false, '2 blue'), `mention badges (${w}): the button blue « 2 »`);
+    await read(p, false, 'Joueurs, 2 nouveaux messages, dont une mention', w);
+    await shots(p, `10k-unread-button-blue-${w}`);
+    // the drawer open: the Chat tab read (cleared), then Joueurs
+    await toggle(p.frame).click();
+    await tabOf(p.frame, 'Chat').click();
+    check(await pillIs(p.frame, true, ''), `mention badges (${w}): the Chat tab chosen, cleared`);
+    await tabOf(p.frame, 'Joueurs').click();
+    await sent(b, `Un autre message ordinaire (${w})`);
+    check(await pillIs(p.frame, true, '1 red'), `mention badges (${w}): the drawer on Joueurs, the Chat tab red « 1 »`);
+    await shots(p, `10i-unread-tab-red-${w}`);
+    check(await mention(b.frame, 'Léa', `encore à toi (${w})`), `mention badges (${w}): B mentions A again`);
+    check(await pillIs(p.frame, true, '2 blue'), `mention badges (${w}): the Chat tab blue « 2 »`);
+    await read(p, true, 'Chat, 2 nouveaux messages, dont une mention', w);
+    await shots(p, `10j-unread-tab-blue-${w}`);
+    await p.frame.locator('.drawer-left [aria-label="Fermer le panneau"]').click();
+    check(await pillIs(p.frame, false, '2 blue'), `mention badges (${w}): closed, the button blue « 2 »`);
+  };
+
+  await openDrawer();
+  check(await shows(''), 'mention badges: the drawer reopened, nothing unread');
+  await closeDrawer();
+  await pass(a, 'usual');
+  const narrow = await A.open({ w: 360, h: 620 });
+  check(await until(async () => (await narrow.frame.evaluate(() => innerWidth)) === 360, 15000), 'a 360 px panel');
+  await until(async () => (await narrow.frame.locator('body.activity-wheel').count()) === 1, 15000);
+  if (await narrow.frame.locator('body.left-open').count()) await toggle(narrow.frame).click();
+  check(await pillIs(narrow.frame, false, ''), 'mention badges (360): the drawer closed, nothing unread');
+  await pass(narrow, '360');
+  await narrow.page.close();
+  await a.page.bringToFront();
+  // the first panel: its 2 since the drawer closed, and the 4 of the second pass (2 mentions)
+  check(await pillIs(a.frame, false, '6 blue', 15000), 'mention badges: the first panel counts 6, blue');
+
+  // the settings, in a game: the mentions only (3 of the 6), blue; a plain message adds nothing
+  await setNotify(a, 'mentions');
+  check(await pillIs(a.frame, false, '3 blue'), '« Uniquement les mentions »: blue « 3 », the mentions only');
+  check(
+    (await toggle(a.frame).getAttribute('aria-label')) === 'Joueurs, 3 nouvelles mentions',
+    '« Uniquement les mentions »: read « Joueurs, 3 nouvelles mentions »',
+  );
+  await setNotify(a, 'outside-games');
+  check(await pillIs(a.frame, false, '3 blue'), '« Hors jeux », in a game: blue « 3 », the mentions only');
+  await sent(b, 'Encore un message ordinaire');
+  check(await pillIs(a.frame, false, '3 blue'), '« Hors jeux », in a game: a plain message is not counted');
+  check(await mention(b.frame, 'Léa', 'et une dernière mention'), 'mention badges: B mentions A once more');
+  check(await pillIs(a.frame, false, '4 blue'), '« Hors jeux », in a game: a mention is, blue « 4 »');
+  await setNotify(a, 'all');
+  check(await pillIs(a.frame, false, '8 blue'), '« Complètes » again: all 8, blue');
 }
 
 /** B writes `text`, written again while the server refuses it for its rate (« Doucement : trop de messages. »): this

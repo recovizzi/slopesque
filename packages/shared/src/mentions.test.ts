@@ -4,7 +4,7 @@ import {
   findMentions,
   MAX_MENTIONS,
   MAX_PARTICIPANTS,
-  mentionsMember,
+  mentionsMe,
   mentionsOf,
   participantsOf,
 } from './mentions.js';
@@ -113,30 +113,30 @@ describe('checkMentions: the special words', () => {
   });
 });
 
-describe('mentionsMember', () => {
+describe('mentionsMe: members, « @everyone », « @activity »', () => {
   const msg = (from: string | null, data: unknown) => ({ from, data });
   it('a mention of the member, not of another', () => {
     const m = msg('lea', { mentions: [{ id: 'hugo', at: 0, len: 5 }] });
-    expect(mentionsMember(m, 'hugo')).toBe(true);
-    expect(mentionsMember(m, 'zoe')).toBe(false);
+    expect(mentionsMe(m, 'hugo')).toBe(true);
+    expect(mentionsMe(m, 'zoe')).toBe(false);
   });
   it('« @everyone »: every member but the author', () => {
     const m = msg('lea', { mentions: [{ special: 'everyone', at: 0, len: 9 }] });
-    expect(mentionsMember(m, 'hugo')).toBe(true);
-    expect(mentionsMember(m, 'zoe')).toBe(true);
-    expect(mentionsMember(m, 'lea')).toBe(false);
+    expect(mentionsMe(m, 'hugo')).toBe(true);
+    expect(mentionsMe(m, 'zoe')).toBe(true);
+    expect(mentionsMe(m, 'lea')).toBe(false);
   });
   it('« @activity »: only the participants frozen in the message', () => {
     const m = msg('lea', { mentions: [{ special: 'activity', at: 0, len: 9 }], participants: ['hugo'] });
-    expect(mentionsMember(m, 'hugo')).toBe(true);
-    expect(mentionsMember(m, 'zoe')).toBe(false);
-    expect(mentionsMember(msg('lea', { mentions: [{ special: 'activity', at: 0, len: 9 }] }), 'hugo')).toBe(false);
+    expect(mentionsMe(m, 'hugo')).toBe(true);
+    expect(mentionsMe(m, 'zoe')).toBe(false);
+    expect(mentionsMe(msg('lea', { mentions: [{ special: 'activity', at: 0, len: 9 }] }), 'hugo')).toBe(false);
   });
   it('participants without « @activity » mention no one; my own message never mentions me; no id, no mention', () => {
-    expect(mentionsMember(msg('lea', { mentions: [], participants: ['hugo'] }), 'hugo')).toBe(false);
-    expect(mentionsMember(msg('hugo', { mentions: [{ id: 'hugo', at: 0, len: 5 }] }), 'hugo')).toBe(false);
-    expect(mentionsMember(msg('lea', { mentions: [{ special: 'everyone', at: 0, len: 9 }] }), '')).toBe(false);
-    expect(mentionsMember(msg(null, null), 'hugo')).toBe(false);
+    expect(mentionsMe(msg('lea', { mentions: [], participants: ['hugo'] }), 'hugo')).toBe(false);
+    expect(mentionsMe(msg('hugo', { mentions: [{ id: 'hugo', at: 0, len: 5 }] }), 'hugo')).toBe(false);
+    expect(mentionsMe(msg('lea', { mentions: [{ special: 'everyone', at: 0, len: 9 }] }), '')).toBe(false);
+    expect(mentionsMe(msg(null, null), 'hugo')).toBe(false);
   });
 });
 
@@ -161,5 +161,22 @@ describe('mentionsOf', () => {
         mentions: [{ id: 'a1', at: 0, len: 4 }, { id: 3, at: 0, len: 4 }, { id: 'a2', at: -1, len: 2 }, null],
       }),
     ).toEqual([{ id: 'a1', at: 0, len: 4 }]);
+  });
+});
+
+describe('mentionsMe', () => {
+  const at = (id: string) => ({ mentions: [{ id, at: 0, len: 4 }] });
+  it("another player's message that mentions me", () => {
+    expect(mentionsMe({ from: 'mia', data: at('me') }, 'me')).toBe(true);
+  });
+  it('not when it mentions someone else, mentions nobody, or is mine', () => {
+    expect(mentionsMe({ from: 'mia', data: at('leo') }, 'me')).toBe(false);
+    expect(mentionsMe({ from: 'mia', data: null }, 'me')).toBe(false);
+    expect(mentionsMe({ from: 'mia' }, 'me')).toBe(false);
+    expect(mentionsMe({ from: 'me', data: at('me') }, 'me')).toBe(false);
+  });
+  it('not before my account is known, nor from malformed data', () => {
+    expect(mentionsMe({ from: 'mia', data: at('') }, '')).toBe(false);
+    expect(mentionsMe({ from: 'mia', data: { mentions: [{ id: 'me' }] } }, 'me')).toBe(false);
   });
 });

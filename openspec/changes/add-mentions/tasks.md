@@ -46,11 +46,13 @@
 - [x] 6.1 [spec] Exigence « Mentions spéciales @everyone et @activity » : les participants par activité, figés à l'envoi
       (`design.md`, décision 7)
 - [x] 6.2 [shared] `mentions.ts` : `{ special, at, len }`, `data.participants`, `findMentions` / `checkMentions` (4ᵉ
-      argument facultatif) / `mentionsOf` / `participantsOf`, et le prédicat unique `mentionsMember` (tests) ; le schéma
+      argument facultatif) / `mentionsOf` / `participantsOf`, et le prédicat unique `mentionsMe`, étendu (tests) ; le schéma
       des intentions accepte `{ special, at }`
 - [x] 6.3 [server] `Activity.participants` (les places tenues d'une table de cartes ; sinon les présents), figés par
       `ChatRoom.mentions` sans l'auteur ; `test/mentions.test.ts` (validation, table de cartes, activité commune)
 - [x] 6.4 [web] Les suggestions (« @everyone », « @activity » et leur aide, en tête), le surlignage en couleur d'accent,
-      `is-mention` par `mentionsMember` ; tests, section du kit
+      `is-mention` par `mentionsMe` ; tests, section du kit
+- [x] 6.6 [server] `POST /api/unread` : les messages à « @everyone », ou à « @activity » dont je suis un participant
+      figé, rangés d'abord comme une mention de moi (avant la limite de 10 lignes) ; `test/unread.test.ts`
 - [x] 6.5 [e2e] `run/special-mentions.mjs` (à la suite de `run/mentions.mjs`) : « @everyone » marqué chez B ; « @activity » pendant une partie de cartes, B assis
       marqué ; captures (clair et sombre, 360 px et largeur habituelle)

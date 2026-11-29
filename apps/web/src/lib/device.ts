@@ -2,13 +2,13 @@
 // address, the theme, the notifications (openspec add-unread-badge), the recent reactions, the room open.
 // chrome.storage.local in the extension (the service worker reads it too), localStorage on a page.
 import type { GifRef } from '@slopesque/shared';
-import { NOTIFY_MODES, type NotifyMode } from './unread';
+import { notifyMode, type NotifyMode } from './unread';
 
 export interface Device {
   code: string; // '' before the first launch is done
   server: string;
   theme: 'auto' | 'light' | 'dark';
-  notify: NotifyMode; // the chat's unread badges: off, mentions only, every player's message
+  notify: NotifyMode; // the chat's unread badges: off, mentions only, all but only mentions in a game, all
   roomKey: string; // the room open last
   recent: string[]; // my last reactions
   gifRecent: GifRef[]; // the GIFs I sent last (50 at most)
@@ -34,7 +34,7 @@ export async function loadDevice(): Promise<Device> {
       ? (await chrome.storage.local.get({ [KEY]: null }))[KEY]
       : JSON.parse(localStorage.getItem(KEY) ?? 'null');
     const d: Device = { ...DEFAULTS, ...(raw ?? {}) };
-    return NOTIFY_MODES.includes(d.notify) ? d : { ...d, notify: DEFAULTS.notify };
+    return { ...d, notify: notifyMode(d.notify) }; // an unknown or old value: the default
   } catch {
     return { ...DEFAULTS };
   }

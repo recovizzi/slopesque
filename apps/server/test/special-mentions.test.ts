@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { io, type Socket } from 'socket.io-client';
 import { newCode } from '@slopesque/engines';
 import {
-  mentionsMember,
+  mentionsMe,
   mentionsOf,
   participantsOf,
   PROTOCOL_VERSION,
@@ -102,8 +102,8 @@ describe.skipIf(!up)('special mentions', () => {
     const { r, message } = await send(a, b, '@everyone on joue ?', EVERYONE);
     expect(r.ok).toBe(true);
     expect(message!.data).toEqual({ mentions: [{ special: 'everyone', at: 0, len: 9 }] });
-    for (const who of [b.id, d.id]) expect(mentionsMember(message!, who)).toBe(true);
-    expect(mentionsMember(message!, a.id)).toBe(false);
+    for (const who of [b.id, d.id]) expect(mentionsMe(message!, who)).toBe(true);
+    expect(mentionsMe(message!, a.id)).toBe(false);
   });
 
   it('drops a special word not at its place, refuses an unknown one, counts them in the 10', async () => {
@@ -126,8 +126,8 @@ describe.skipIf(!up)('special mentions', () => {
       mentions: [{ special: 'activity', at: 0, len: 9 }],
       participants: [b.id],
     });
-    expect(mentionsMember(sent.message!, b.id)).toBe(true);
-    expect(mentionsMember(sent.message!, d.id)).toBe(false);
+    expect(mentionsMe(sent.message!, b.id)).toBe(true);
+    expect(mentionsMe(sent.message!, d.id)).toBe(false);
     // Hugo is the only one seated: his own « @activity » has no participant, dropped (the text stays)
     const alone = await send(b, a, '@activity seul', ACTIVITY);
     expect(alone.r.ok).toBe(true);
@@ -150,7 +150,7 @@ describe.skipIf(!up)('special mentions', () => {
     d = await player('Zoé', key, d.code);
     const page = (await ask<RoomState>(d.s, 'room:join', { key })) as { value: RoomState };
     const kept = page.value.chat.messages.find((m: MessageView) => m.id === sent.message!.id)!;
-    expect(mentionsMember(kept, d.id)).toBe(false);
-    expect(mentionsMember(kept, b.id)).toBe(true);
+    expect(mentionsMe(kept, d.id)).toBe(false);
+    expect(mentionsMe(kept, b.id)).toBe(true);
   }, 30_000);
 });

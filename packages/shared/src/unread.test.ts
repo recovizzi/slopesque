@@ -1,14 +1,17 @@
 // The unread rule (unread.ts), shared by the panel's drawer, the server's count and the extension icon's badge: which
-// messages count after the last seen, the setting and the tone, « 9+ », the label.
+// messages count after the last seen and which of them mention me, the setting (four, « Hors jeux » reading the room's
+// activity) and the tone, « 9+ », the label.
 import { describe, expect, test } from 'vitest';
 import {
   countText,
   isPlayerMessage,
+  notifyMode,
+  NOTIFY_MODES,
+  UNREAD_CAP,
   unreadBadge,
-  unreadCount,
   unreadLabel,
+  unreadTally,
   type CountedMessage,
-  type NotifyMode,
 } from './unread.js';
 
 const ME = 'me',
@@ -29,38 +32,87 @@ describe('isPlayerMessage', () => {
   });
 });
 
-describe('unreadCount', () => {
+describe('unreadTally', () => {
+  const at = (id: string) => ({ mentions: [{ id, at: 0, len: 4 }] });
   const chat = [
     msg(4, MIA),
     msg(5, null, 'system'),
-    msg(6, MIA),
-    msg(7, ME),
-    msg(8, MIA, 'media'),
-    msg(9, MIA, 'vote'),
+    { ...msg(6, MIA), data: at(ME) },
+    { ...msg(7, ME), data: at(ME) }, // mine: never counted, even if I name myself
+    { ...msg(8, MIA, 'media'), data: at('leo') }, // mentions someone else
+    { ...msg(9, MIA, 'vote'), data: at(ME) }, // not a player's message
   ];
-  test('only the players’ messages after the last seen', () => {
-    expect(unreadCount(chat, ME, 5)).toBe(2); // 6 and 8
-    expect(unreadCount(chat, ME, 3)).toBe(3);
-    expect(unreadCount(chat, ME, 9)).toBe(0);
+  test('only the players’ messages after the last seen, and those of them that mention me', () => {
+    expect(unreadTally(chat, ME, 5)).toEqual({ count: 2, mentions: 1 }); // 6 (mentions me) and 8
+    expect(unreadTally(chat, ME, 3)).toEqual({ count: 3, mentions: 1 });
+    expect(unreadTally(chat, ME, 6)).toEqual({ count: 1, mentions: 0 });
+    expect(unreadTally(chat, ME, 9)).toEqual({ count: 0, mentions: 0 });
   });
   test('any order: an older page prepended does not count', () => {
-    expect(unreadCount([msg(1, MIA), msg(2, MIA), ...chat], ME, 7)).toBe(1);
+    expect(unreadTally([msg(1, MIA), { ...msg(2, MIA), data: at(ME) }, ...chat], ME, 7)).toEqual({
+      count: 1,
+      mentions: 0,
+    });
+  });
+  test('malformed mentions are no mention', () => {
+    expect(unreadTally([{ ...msg(1, MIA), data: { mentions: [{ id: ME }] } }], ME, 0)).toEqual({
+      count: 1,
+      mentions: 0,
+    });
   });
 });
 
-describe('the setting and the tone (unreadBadge)', () => {
-  test('« all » shows the count, red; « off » and « mentions » (no mentions yet) show nothing', () => {
-    expect(unreadBadge(3, 'all')).toEqual({ count: 3, tone: 'danger' });
-    expect(unreadBadge(3, 'off').count).toBe(0);
-    expect(unreadBadge(3, 'mentions').count).toBe(0);
+describe('the setting, the tone and the label (unreadBadge)', () => {
+  const plain = { count: 3, mentions: 0 },
+    one = { count: 3, mentions: 1 },
+    two = { count: 3, mentions: 2 };
+  const shown = (b: { count: number; tone: string }) => [b.count, b.tone];
+  test('« Complètes »: every player’s message, red; blue when one mentions me; in a game as in the Chat', () => {
+    for (const inGame of [false, true]) {
+      expect(unreadBadge(plain, 'all', inGame)).toEqual({ count: 3, tone: 'danger', label: '3 nouveaux messages' });
+      expect(unreadBadge(one, 'all', inGame)).toEqual({
+        count: 3,
+        tone: 'accent',
+        label: '3 nouveaux messages, dont une mention',
+      });
+      expect(unreadBadge(two, 'all', inGame).label).toBe('3 nouveaux messages, dont 2 mentions');
+    }
   });
-  test('a mention (CHAT-001, later) turns it blue, and is what « mentions » shows; « off » still shows nothing', () => {
-    expect(unreadBadge(3, 'all', true)).toEqual({ count: 3, tone: 'accent' });
-    expect(unreadBadge(3, 'mentions', true)).toEqual({ count: 3, tone: 'accent' });
-    expect(unreadBadge(3, 'off', true).count).toBe(0);
+  test('« Uniquement les mentions »: the messages that mention me, blue; nothing without one; in a game alike', () => {
+    for (const inGame of [false, true]) {
+      expect(unreadBadge(plain, 'mentions', inGame).count).toBe(0);
+      expect(unreadBadge(one, 'mentions', inGame)).toEqual({ count: 1, tone: 'accent', label: '1 nouvelle mention' });
+      expect(unreadBadge(two, 'mentions', inGame)).toEqual({ count: 2, tone: 'accent', label: '2 nouvelles mentions' });
+    }
+  });
+  test('« Hors jeux »: as « Complètes » in the Chat activity, as « Uniquement les mentions » in a game', () => {
+    expect(shown(unreadBadge(plain, 'outside-games'))).toEqual([3, 'danger']);
+    expect(shown(unreadBadge(one, 'outside-games'))).toEqual([3, 'accent']);
+    expect(unreadBadge(plain, 'outside-games', true).count).toBe(0);
+    expect(unreadBadge(one, 'outside-games', true)).toEqual({ count: 1, tone: 'accent', label: '1 nouvelle mention' });
+  });
+  test('« Désactivées »: nothing, mention or not, game or not', () => {
+    for (const t of [plain, one, two])
+      for (const inGame of [false, true]) expect(unreadBadge(t, 'off', inGame).count).toBe(0);
   });
   test('nothing to show at 0, whatever the setting', () => {
-    for (const mode of ['off', 'mentions', 'all'] as NotifyMode[]) expect(unreadBadge(0, mode, true).count).toBe(0);
+    for (const mode of NOTIFY_MODES)
+      for (const inGame of [false, true]) expect(unreadBadge({ count: 0, mentions: 0 }, mode, inGame).count).toBe(0);
+  });
+  test('the cap counts both: « 9+ » of messages, « 9+ » of mentions', () => {
+    const capped = { count: UNREAD_CAP, mentions: UNREAD_CAP };
+    expect(countText(unreadBadge(capped, 'all').count)).toBe('9+');
+    expect(countText(unreadBadge(capped, 'mentions').count)).toBe('9+');
+  });
+});
+
+describe('the setting kept on a device (notifyMode)', () => {
+  test('the four settings, in the order of the list', () => {
+    expect(NOTIFY_MODES).toEqual(['off', 'mentions', 'outside-games', 'all']);
+    for (const mode of NOTIFY_MODES) expect(notifyMode(mode)).toBe(mode);
+  });
+  test('an unknown, old or missing value: « Complètes »', () => {
+    for (const v of [undefined, null, '', 'some', 3]) expect(notifyMode(v)).toBe('all');
   });
 });
 

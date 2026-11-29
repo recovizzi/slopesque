@@ -9,6 +9,7 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "COINCHE_TARGETS",
   "COUNTED_KINDS",
   "DAY",
+  "DEFAULT_NOTIFY",
   "DISK_MODE_NAMES",
   "EFFECT_MS",
   "EFFECT_PARALLEL",
@@ -46,16 +47,17 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "isLocalUrl",
   "isPlayerMessage",
   "mentionTargets",
-  "mentionsMember",
+  "mentionsMe",
   "mentionsOf",
+  "notifyMode",
   "originAllowed",
   "parseEnv",
   "participantsOf",
   "scoreKey",
   "unreadBadge",
-  "unreadCount",
   "unreadLabel",
   "unreadQuerySchema",
+  "unreadTally",
   "versionBelow",
 ]
 `;
@@ -231,6 +233,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
     "media",
   ],
   "DAY": 86400000,
+  "DEFAULT_NOTIFY": "all",
   "DISK_MODE_NAMES": {
     "amphi": "Amphithéâtre",
     "ray": "Rayon libre",
@@ -345,6 +348,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
   "NOTIFY_MODES": [
     "off",
     "mentions",
+    "outside-games",
     "all",
   ],
   "ON_PHOTO": [
