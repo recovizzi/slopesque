@@ -29,3 +29,14 @@
       pseudo ; aucun identifiant ni code dans le texte ; captures (suggestions, mention, mention de moi, après
       renommage ; 360 px et largeur habituelle, clair et sombre)
 - [x] 4.2 [check] `pnpm check` et les cinq suites e2e vertes
+
+## 5. Citations (décision de l'utilisateur, 2026-11-29)
+
+- [x] 5.1 [spec] « Affichage d'une mention » : les citations, le pseudo actuel sans couleur ; scénario « Un renommage
+      suivi jusque dans les citations » (`design.md`, décision 6)
+- [x] 5.2 [server] `quote()` joint `Quote.mentions` (celles qui tiennent dans les 200 caractères) ;
+      `test/mentions.test.ts`
+- [x] 5.3 [web] `quoteMarks`, `RichText` `plainMentions` ; la citation d'une réponse, sa bulle et la barre de la
+      réponse en cours (tests de composant, section du kit)
+- [x] 5.4 [e2e] `run/mentions.mjs` : Hugo répond, se renomme ; les deux voient le nouveau pseudo dans le message et,
+      sans couleur, dans la citation ; captures (clair et sombre)

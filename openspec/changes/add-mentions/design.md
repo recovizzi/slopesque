@@ -44,7 +44,7 @@ Conclusion : l'identifiant de compte n'est pas un secret et ne donne aucun pouvo
 **Non-Goals:**
 - Empêcher la liaison d'un même compte d'un salon à l'autre (voir Risques).
 - `@tout le monde`, `@hôte`, notification du navigateur, son.
-- Les mentions dans les citations (réponses), les aperçus de lien.
+- Les mentions dans les aperçus de lien.
 
 ## Decisions
 
@@ -104,6 +104,22 @@ par React (jamais de HTML), la couleur par `--mention-color`. Un message qui me 
 `is-mention` : le bleu des mentions (l'accent, réservé à la mention par `add-unread-badge`) le long de son bord gauche
 et en fond.
 
+### 6. Les citations : les mentions jointes par le serveur, le pseudo actuel sans couleur
+
+Décision de l'utilisateur (2026-11-29) : au renommage, la mention change directement dans le chat, citations
+comprises ; dans une citation, le pseudo actuel, mais sans la couleur du joueur (c'est une citation : le texte comme le
+reste de la citation). `quote()` (`apps/server/src/chat/message-views.ts`) joint à la citation (`Quote.mentions`, un
+champ à part entière, vide quand il n'y en a pas) les mentions du message cité qui tiennent entières dans les 200
+caractères gardés : les places restent justes dans le texte coupé, une mention coupée reste du texte. Le client les résout comme
+celles d'un message (`quoteMarks`, `features/chat/model.ts`) et `RichText` les rend en texte (`plainMentions`). La barre
+de la réponse en cours et la bulle d'une citation dont le message est chargé lisent le message lui-même. Rejeté :
+retrouver le message cité dans l'historique du client par son identifiant — il n'y est pas toujours (une réponse à un
+message plus ancien que la page chargée, ou que les 300 gardés sur l'appareil), la citation montrerait alors l'ancien
+pseudo. Ce champ est obligatoire, sans repli pour un client ou un serveur qui ne le connaîtrait pas : l'utilisateur a
+levé l'exigence de compatibilité avec l'extension 0.1.0 (2026-11-29, une version d'essai), la version du protocole
+étant changée à part. Le client lit la liste par `mentionsOf`, comme celle d'un message, parce qu'une citation peut
+venir du chat gardé sur l'appareil, qu'il ne valide pas.
+
 ### 5. Compatibilité avec l'extension 0.1.0
 
 - Le panneau ne valide pas les événements du serveur (des types TypeScript, pas de zod) : un champ de plus dans
@@ -121,4 +137,4 @@ et en fond.
 - **Renommage entre la suggestion et l'envoi** : la mention est retirée par le serveur, le texte reste lisible.
 - **Pseudo contenant un `:code:`** : le code devient un emoji à l'envoi (`expandCodes`) avant la recherche des
   mentions ; un tel pseudo ne se mentionne pas. Rare, accepté.
-- **Citations** : le texte cité garde le pseudo écrit (pas de résolution) ; à faire plus tard si demandé.
+- **Citations** : faites (décision 6).
