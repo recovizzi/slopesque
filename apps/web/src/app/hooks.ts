@@ -1,11 +1,12 @@
 // The shell's behaviours (App.tsx): the theme, the classes on <body> that the CSS lays the panel out with, Escape,
-// the chat opened on a vote that starts outside the Chat activity, the chat's unread count on the drawer's button; and
-// the server's time, for every feature.
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+// the chat opened on a vote that starts outside the Chat activity, the chat's unread count on the drawer's button, the
+// last message seen for the extension icon's badge; and the server's time, for every feature.
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
 import type { RoomState } from '@slopesque/shared';
 import { useNow } from '../design';
 import { setPickerTheme } from '../features/chat/emoji/picker';
 import type { Device } from '../lib/device';
+import { markIconSeen } from '../lib/icon-seen';
 import { lastMessageId, shownUnread, unreadCount } from '../lib/unread';
 import { useStore } from './store';
 
@@ -102,4 +103,21 @@ export function useUnreadChat(seen: boolean) {
   if (mark.key !== key || (seen && mark.since !== last)) setMark({ key, since: last });
   if (seen || !room || mark.key !== key) return 0;
   return shownUnread(unreadCount(room.chat.messages, room.me, mark.since), mode);
+}
+
+const onVisibility = (changed: () => void) => {
+  document.addEventListener('visibilitychange', changed);
+  return () => document.removeEventListener('visibilitychange', changed);
+};
+
+/** The extension icon's badge counts from what the panel showed last (openspec add-unread-badge, « Bulle de l'icône »):
+ *  while the panel is open, visible and in its room, the room's last message is written as seen (lib/icon-seen.ts) —
+ *  not while its tab is hidden (it stays connected 30 s), nor before the room is joined. */
+export function useIconSeen() {
+  const key = useStore(s => (s.conn === 'ok' && s.roomStatus === 'ok' ? (s.room?.room.key ?? '') : '')),
+    last = useStore(s => lastMessageId(s.room?.chat.messages ?? []));
+  const visible = useSyncExternalStore(onVisibility, () => !document.hidden);
+  useEffect(() => {
+    if (key && visible) markIconSeen(key, last);
+  }, [key, last, visible]);
 }

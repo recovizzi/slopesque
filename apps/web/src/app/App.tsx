@@ -4,7 +4,7 @@
 // hover tip of the names behind a count and the Toasts (the errors of my actions outside the chat: the store's fail).
 import { useState } from 'react';
 import { newCode } from '@slopesque/engines';
-import { useBodyClasses, useShellEscape, useTheme, useUnreadChat, useVoteOpensChat } from './hooks';
+import { useBodyClasses, useIconSeen, useShellEscape, useTheme, useUnreadChat, useVoteOpensChat } from './hooks';
 import { Header } from './Header';
 import { LeftDrawer, type LeftTab } from './LeftDrawer';
 import { NoticeModal } from './pages/NoticeModal';
@@ -48,6 +48,7 @@ export function App() {
 
   // the chat's new messages: on the drawer's button while it is closed, on its Chat tab while it is open on another tab
   const unread = unreadPlaces(useUnreadChat(blocked || chatSeen(act === 'chat', leftOpen, leftTab)), leftOpen);
+  useIconSeen(); // and the extension icon's badge: the panel open is « seen »
 
   const openSettings = (t: SettingsTab) => {
     setRightOpen(true);

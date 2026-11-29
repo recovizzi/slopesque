@@ -46,6 +46,9 @@ importers:
 
   apps/extension:
     devDependencies:
+      '@slopesque/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       '@slopesque/web':
         specifier: workspace:*
         version: link:../web
