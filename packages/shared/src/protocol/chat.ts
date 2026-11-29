@@ -1,6 +1,7 @@
 // The chat: messages, quotes, pictures, link previews, stickers, custom emoji, GIFs, and the intents that send, react
 // and manage them.
 import { z } from 'zod';
+import { MAX_MENTIONS } from '../mentions.js';
 import { gifRef } from './common.js';
 
 /** A quoted message: what a reply shows above itself; `gone` once the quoted one is deleted (30 days). */
@@ -22,7 +23,7 @@ export interface MessageView {
   reactions: Record<string, string[]>;
   media?: MediaView | null;
   preview?: LinkPreview | null; // the first link's preview, read by the server (arrives after the message)
-  data?: Record<string, unknown> | null;
+  data?: Record<string, unknown> | null; // a player's message: `mentions` (mentions.ts, read by mentionsOf)
   scope?: string | null; // a game's system line: shown only during that activity's session (RoomState.scope)
 }
 /** A picture in a message: src null once it is gone (a chat image after 7 days, a sticker removed). A GIF is a link
@@ -81,11 +82,18 @@ export interface GifPage {
 }
 
 const MAX_TEXT = 500;
+/** Who a message mentions (openspec: add-mentions): each member's id and where its « @ » is in the text sent; the
+ *  server checks each one (mentions.ts checkMentions) and keeps them in the message's `data.mentions`. */
+const mentions = z
+  .array(z.object({ id: z.string().uuid(), at: z.number().int().min(0).max(MAX_TEXT) }))
+  .max(MAX_MENTIONS)
+  .optional();
 export const chatIntents = {
   'chat:history': z.object({ before: z.number().int().positive() }),
   'chat:send': z.object({
     text: z.string().trim().min(1).max(MAX_TEXT),
     replyTo: z.number().int().positive().nullable().optional(),
+    mentions,
   }),
   'chat:react': z.object({ id: z.number().int().positive(), emoji: z.string().min(1).max(64) }),
   'media:ticket': z.object({ usage: z.enum(['chat', 'sticker', 'emoji', 'photo', 'poll', 'trump']) }),
@@ -93,17 +101,20 @@ export const chatIntents = {
     mediaId: z.string().uuid(),
     text: z.string().trim().max(MAX_TEXT).optional(),
     replyTo: z.number().int().positive().nullable().optional(),
+    mentions,
   }), // text: what is written with the picture
   'chat:gif': z.object({
     gif: gifRef,
     text: z.string().trim().max(MAX_TEXT).optional(),
     replyTo: z.number().int().positive().nullable().optional(),
+    mentions,
   }),
   'sticker:add': z.object({ mediaId: z.string().uuid(), send: z.boolean() }),
   'sticker:send': z.object({
     id: z.string().uuid(),
     text: z.string().trim().max(MAX_TEXT).optional(),
     replyTo: z.number().int().positive().nullable().optional(),
+    mentions,
   }),
   'sticker:remove': z.object({ id: z.string().uuid() }),
   'emoji:add': z.object({ name: z.string().regex(/^[a-z0-9_]{2,24}$/), mediaId: z.string().uuid() }),
