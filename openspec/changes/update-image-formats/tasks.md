@@ -39,4 +39,4 @@
 - [x] 4.1 [e2e] `run/image-formats.mjs` : un HEIC envoyé et vu par B ; un SVG refusé, son format nommé ; une image
       collée ; une grande image réduite avant l'envoi ; un GIF animé téléchargé en GIF depuis la visionneuse ;
       `run/image-viewer-actions.mjs` : PNG et WebP par la route, nom du serveur ; captures
-- [ ] 4.2 [check] `pnpm check`, `pnpm build`, les cinq suites e2e ; `openspec validate update-image-formats --strict`
+- [x] 4.2 [check] `pnpm check`, `pnpm build`, les cinq suites e2e ; `openspec validate update-image-formats --strict`
