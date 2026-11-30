@@ -15,7 +15,7 @@ export async function coincheBids(page, frame) {
   };
   /** A fresh Coinche table, me seated, dealt. */
   async function fresh() {
-    await say('/activity cartes tdc'); // another game: the Coinche's round cancelled
+    await say('/activity cartes tdc 4'); // another game: the Coinche's round cancelled
     await until(async () => (await text('.cg-head .cg-title')).startsWith('Trou du cul'), 8000);
     await say('/activity cartes coinche');
     await until(

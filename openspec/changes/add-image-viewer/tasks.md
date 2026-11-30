@@ -47,3 +47,14 @@
       coin tiré qui zoome, copie à angle libre (dimensions relues), nom du fichier, emoji déjà mis → réponse
 - [x] 5.7 [check] `openspec validate add-image-viewer --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e
 
+## 6. Second tour des retours (2026-11-30) : les contrôles aux coins de l'image
+
+- [x] 6.1 [spec] Le placement aux coins de la taille maximale de l'image (E), la règle de l'image étroite, le ✕ hors
+      de l'encart ; `design.md` (décision 3)
+- [x] 6.2 [web] `model.ts` : `maxFit`, `places` d'après l'image (droite), `CONTROLS_MIN` déduit des contrôles ;
+      l'encart mesuré ; tests (`places.test.ts`)
+- [x] 6.3 [captures] E et D (grande photo, image en hauteur, petite image ; sombre), E à 360 px et en clair ; D gardé
+      hors de la branche
+- [x] 6.4 [e2e] `run/image-viewer-places.mjs` : les contrôles aux coins d'une photo et d'une image en hauteur (la
+      rangée de sa largeur minimale, centrée), ceux d'une petite image à sa taille maximale
+- [x] 6.5 [check] `openspec validate add-image-viewer --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e

@@ -3,16 +3,20 @@
 // launches it at once; another player proposes it to a vote, which carries the number. The activity played and its
 // format are marked « en cours »; choosing them again with the same settings would change nothing: greyed, the reason
 // in their help (openspec: update-chat-commands, decisions 8 and 9). An activity the V1 can't play yet is shown greyed
-// (« bientôt »).
-import { useState } from 'react';
+// (« bientôt »). Opened on a card game (`/activity cartes tarot`, no number written), its row is marked and its number
+// of players focused, to choose one. The games' cards share one width, their numbers in a column of their own (under
+// them in a narrow window).
+import { useEffect, useRef, useState } from 'react';
 import type { ActivityChoice, CardGameKey, PlayedFormats } from '@slopesque/shared';
-import { Badge, Button, Choice, cls, Icon, Modal, Note, Segmented, Stack } from '../../design';
+import { Badge, Button, Choice, cls, Icon, Modal, Note, Segmented } from '../../design';
 import { ActivityArt } from './ActivityArt';
 import { formatView, howText, kindOf, kindOff, KINDS, ready, severalSeats, type Format, type Kind } from './kinds';
 
 interface ActivityPickerProps {
   /** The kind whose formats are shown, or null: every kind. */
   kind: string | null;
+  /** The card game asked (its row marked, its number of players focused), or null. */
+  game?: CardGameKey | null;
   /** The activity played, with its format. */
   activity: ActivityChoice;
   /** What the room plays beyond it: each card game's seats, the Demi-disque's mode. */
@@ -26,7 +30,7 @@ interface ActivityPickerProps {
 }
 
 export function ActivityPicker(props: ActivityPickerProps) {
-  const { kind, activity, played, host, busy, onKind, onPick, onClose } = props;
+  const { kind, game = null, activity, played, host, busy, onKind, onPick, onClose } = props;
   const k = KINDS.find(x => x.id === kind);
   return (
     <Modal title="Changer d'activité" className="act-picker" size="lg" closeButton onClose={onClose}>
@@ -39,6 +43,7 @@ export function ActivityPicker(props: ActivityPickerProps) {
           k={k}
           activity={activity}
           played={played}
+          game={game}
           locked={!host && busy}
           onBack={() => onKind(null)}
           onPick={onPick}
@@ -78,6 +83,7 @@ function Formats(p: {
   k: Kind;
   activity: ActivityChoice;
   played: PlayedFormats;
+  game: CardGameKey | null;
   locked: boolean;
   onBack: () => void;
   onPick: (c: ActivityChoice) => void;
@@ -100,7 +106,7 @@ function Formats(p: {
           </small>
         </div>
       </div>
-      <Stack as="ul" gap={3} className="act-formats">
+      <ul className="act-formats">
         {p.k.formats!.map(f => (
           <FormatRow
             key={f.label}
@@ -108,6 +114,7 @@ function Formats(p: {
             activity={p.activity}
             played={p.played}
             locked={p.locked}
+            asked={f.choice.activity === 'cards' && f.choice.cardGame === p.game}
             onPick={p.onPick}
             seats={f.choice.activity === 'cards' && severalSeats(f) ? seats[f.choice.cardGame] : null}
             onSeats={n => {
@@ -118,18 +125,19 @@ function Formats(p: {
             }}
           />
         ))}
-      </Stack>
+      </ul>
     </>
   );
 }
 
 /** A format: its choice (marked « en cours » when played; greyed, its reason said, when it would change nothing), and
- *  a card game's numbers of players beside it. */
+ *  a card game's numbers of players beside it. Asked by the command: marked, its number chosen focused. */
 function FormatRow(p: {
   f: Format;
   activity: ActivityChoice;
   played: PlayedFormats;
   locked: boolean;
+  asked: boolean;
   seats: number | null;
   onSeats: (n: number) => void;
   onPick: (c: ActivityChoice) => void;
@@ -137,8 +145,15 @@ function FormatRow(p: {
   const { f, seats } = p,
     off = f.soon || !ready(f.choice),
     v = formatView(f.choice, p.activity, p.played, seats);
+  const row = useRef<HTMLLIElement>(null);
+  const asked = p.asked;
+  useEffect(() => {
+    if (!asked) return;
+    row.current?.scrollIntoView({ block: 'nearest' });
+    row.current?.querySelector<HTMLButtonElement>('.act-seats [aria-pressed="true"]')?.focus();
+  }, [asked]);
   return (
-    <li className="act-format-row">
+    <li ref={row} className={cls('act-format-row', p.asked && 'is-asked')}>
       <Choice
         className="act-format"
         title={

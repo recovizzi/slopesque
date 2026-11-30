@@ -34,7 +34,7 @@ export async function tarotTake(page, frame) {
 
   /** A fresh Tarot table at `n`, me in the first seat, dealt: true once my turn to bid comes. */
   async function fresh(n) {
-    await say('/activity cartes tdc'); // another game: the Tarot's round cancelled
+    await say('/activity cartes tdc 3'); // another game (the table's 3 seats): the Tarot's round cancelled
     await until(async () => (await text('.cg-head .cg-title')).startsWith('Trou du cul'), 8000);
     await say(`/activity cartes tarot ${n}`);
     await until(

@@ -77,6 +77,10 @@
   list-style: none;
   margin: 0;
   padding: 0;
+  /* the games' cards in one column (one width for all), their numbers of players in a second one */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-4) var(--space-5);
 }
 /* a format: a Choice row, its own padding, radius and help size; the accent's tint under the pointer */
 .act-format {
@@ -86,15 +90,21 @@
   --choice-help-text: var(--text-sm);
   --choice-hover-bg: var(--accent-soft);
 }
-/* a format and, for a card game, its numbers of players beside it (under it when the window is narrow) */
+/* a format and, for a card game, its numbers of players in the second column (under it when the window is narrow) */
 .act-format-row {
-  display: flex;
-  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: var(--space-3) var(--space-5);
+  row-gap: var(--space-3);
+  border-radius: var(--radius-lg);
 }
 .act-format-row .act-format {
-  flex: 1 1 240px;
+  grid-column: 1;
+}
+/* the game a command asked for (/activity cartes tarot): its row ringed like a chosen row */
+.act-format-row.is-asked {
+  box-shadow: var(--ring-select);
 }
 /* « en cours » after the format's name */
 .act-format-now {
@@ -104,10 +114,20 @@
   --badge-text: var(--text-2xs);
 }
 .act-seats {
+  grid-column: 2;
   display: flex;
   align-items: center;
   gap: var(--space-3);
 }
 .act-seats small {
   color: var(--muted);
+}
+@media (max-width: 560px) {
+  .act-formats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .act-seats {
+    grid-column: 1;
+    padding-left: var(--space-6);
+  }
 }

@@ -10,8 +10,9 @@ jeux de cartes MUST donner des points au classement du salon, comme le Demi-disq
 le dernier jeu choisi dans le salon (le Tarot avec ses places), le Trou du cul pour un salon qui n'en a jamais choisi —
 comme le Demi-disque y garde son mode. Le jeu de la table MUST être gardé avec le salon : après un redémarrage du
 serveur, la table montre le jeu gardé, pas le Trou du cul. Un jeu **nommé** — la fenêtre `/activity` et ses
-commandes (`/activity cartes tarot`, `/activity poker`), la liste « Jeu », « Distribuer », un vote accepté — MUST être
-celui joué ; `/activity cartes` ouvre la fenêtre sur les jeux.
+commandes (`/activity cartes tarot 5`, `/activity coinche`), la liste « Jeu », « Distribuer », un vote accepté — MUST
+être celui joué ; `/activity cartes` ouvre la fenêtre sur les jeux, et un jeu à plusieurs nombres de joueurs écrit
+sans nombre (`/activity cartes tarot`, `/activity poker`) l'ouvre sur ce jeu, son nombre à choisir.
 
 Un jeu choisi **avec son nombre de joueurs** (la fenêtre `/activity`, qui en donne toujours un, `/activity cartes
 tarot 5`, un vote accepté qui le portait) MUST fixer le nombre de places de ce jeu comme le réglage « Joueurs » de

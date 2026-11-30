@@ -1,8 +1,9 @@
 // What the image viewer shows over its backdrop (openspec: add-image-viewer): the area (measured: everything is placed
-// in its pixels), the picture and its view, the ✕ above the largest box's top right corner and the controls under its
-// bottom edge — placed from that box, never from the picture shown: the same places for a small picture and a large
-// one, zoomed or turned (it passes under them) —, the info box at the top left, the reply bar at the bottom. Keys + -
-// 0 (outside the reply field) zoom in, out, back to rest.
+// in its pixels), the picture and its view, the ✕ above the top right corner of the picture's largest size and the
+// controls under its bottom corners — placed from that size, never from the picture shown: a small picture's where its
+// largest size puts them, the same while it is zoomed or turned (it passes under them) —, the info box at the top left
+// (measured: the ✕ never covers it), the reply bar at the bottom. Keys + - 0 (outside the reply field) zoom in, out,
+// back to rest.
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { usePlayers } from '../../../app/players';
@@ -53,8 +54,25 @@ function useAreaSize() {
   return [ref, size] as const;
 }
 
+/** The info box's right and bottom edges in the area, followed (its text, its name's length). */
+function useInfoEdges() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState<{ right: number; bottom: number } | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const watch = new ResizeObserver(() =>
+      setEdges({ right: el.offsetLeft + el.offsetWidth, bottom: el.offsetTop + el.offsetHeight }),
+    );
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  return [ref, edges] as const;
+}
+
 export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: ViewerContentProps) {
   const [areaRef, area] = useAreaSize();
+  const [infoRef, info] = useInfoEdges();
   const [natural, setNatural] = useState<Size | null>(null);
   const [view, setView] = useState<View>(START);
   const link = useRef<HTMLAnchorElement>(null);
@@ -87,7 +105,7 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
     return () => document.removeEventListener('keydown', k);
   }, []);
 
-  const at = area ? places(area) : null;
+  const at = area && size ? places(size, area, info) : null;
   return (
     <>
       <div ref={areaRef} className="viewer-area" />
@@ -106,7 +124,7 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
           from={from}
         />
       )}
-      <InfoBox m={m} custom={custom} />
+      <InfoBox ref={infoRef} m={m} custom={custom} />
       {at && fit && (
         <>
           <div className="viewer-close" style={cssVars({ x: at.close.x, y: at.close.y })}>

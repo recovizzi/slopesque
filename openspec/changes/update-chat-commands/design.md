@@ -30,7 +30,7 @@ Les commandes du chat sont lues seulement par le panneau : le serveur ne reçoit
 | Chemin | Avant | Après |
 |---|---|---|
 | Fenêtre `/activity` (`ActivityPicker`, tout joueur ; l'hôte : tout de suite, un autre : un vote) | Cartes → la liste des jeux, un jeu nommé | inchangé |
-| `/activity <activité> [format]` (`/activity cartes tarot 5`, `/activity poker`…) | le choix nommé | inchangé |
+| `/activity <activité> [format]` (`/activity cartes tarot 5`, `/activity coinche`…) | le choix nommé | inchangé ; un jeu à plusieurs nombres écrit sans nombre (`/activity poker`) : la fenêtre sur ce jeu (décision 12) |
 | `/activity cartes` (sans jeu), `/activity demi-disque` (sans mode) | la fenêtre ouverte sur les jeux / les modes | inchangé (décision 3) |
 | `/activity` seule | la fenêtre | inchangé ; `/activity menu` aussi (décision 4) |
 | Paramètres → Partie, liste « Activité » (l'hôte) | Demi-disque : `mode: null` (garde son mode) ; **Cartes : toujours le Trou du cul** | **Cartes : le jeu de la table** (décision 2) |
@@ -133,7 +133,7 @@ pour tous les jeux ou d'une partie à l'autre : ils restent dans Partie (questio
   le réglage de la table choisi d'abord ; un clic sur le jeu le lance (l'hôte) ou le propose (un autre), avec le
   nombre affiché — toujours un nombre, jamais `null`. Un seul clic, comme avant, et le nombre se voit avant.
 - **Commande** : `/activity cartes holdem 4` (comme `/activity cartes tarot 5`) ; les suggestions proposent les
-  nombres de tout jeu qui en a plusieurs ; sans nombre, `null` (le nombre de la table).
+  nombres de tout jeu qui en a plusieurs ; sans nombre, la fenêtre sur ce jeu (troisième tour, décision 12).
 
 Rejeté : une troisième étape (le jeu, puis le nombre) — un clic de plus à chaque choix, et le nombre ne se voit pas
 avant ; tous les réglages de la table dans la fenêtre — ce ne sont pas ceux d'une activité ; garder `tarotPlayers` et
@@ -189,6 +189,24 @@ qui enverrait `cards:pass` au Tarot, une autre intention au Hold'em, et ne servi
 « /passe ne sert que pendant une partie de cartes. »). Un besoin nouveau du contexte s'ajoute à `CommandContext` et à
 `contextOf`, lu dans l'état du salon reçu (jamais une information cachée), et les tests du registre donnent un
 contexte par cas (`registry.test.ts`, `context.test.ts`).
+
+### 12. Un jeu sans son nombre : la fenêtre sur ce jeu (troisième tour)
+
+Retour de l'utilisateur (2026-11-30) : un jeu qui a plusieurs nombres de joueurs, écrit sans nombre
+(`/activity cartes tarot`, `/activity poker`, `/activity trou du cul`), **ouvre la fenêtre sur ce jeu** au lieu de
+garder en silence le nombre de la table. `parseActivity` rend alors `{ kind: 'cards', game }` ; la fenêtre
+(`CommandWindow.game`) s'ouvre sur les jeux de cartes, la ligne du jeu marquée (l'anneau d'une ligne choisie,
+`--ring-select`) et le bouton de son nombre choisi (le réglage de la table) en focus : les flèches changent le nombre,
+un clic sur le jeu le lance ou le propose. Entrée ouvre la fenêtre même avec les suggestions des nombres affichées (la
+commande est complète). Avec un nombre (`/activity cartes tarot 5`) ou pour un jeu à un seul nombre (la Coinche), la
+commande agit tout de suite, comme avant. Le jeu en cours écrit sans nombre ouvre aussi la fenêtre (le même nombre y
+est grisé, un autre se choisit) plutôt que la note « Déjà en cours ».
+
+**Les jeux alignés** : dans la fenêtre, la liste des jeux est une grille de deux colonnes (`subgrid` par ligne) : les
+jeux dans la première, tous de la même largeur ; leurs nombres de joueurs dans la seconde, de la largeur des plus
+longs, alignés à gauche (la Coinche, sans choix, la laisse vide). Sous 560 px de large (le panneau à 360 px), une
+seule colonne : les nombres passent sous leur jeu, en retrait. Rejeté : une largeur fixe pour les nombres (fragile,
+au gré des polices) ; les nombres toujours sous le jeu (une ligne de plus par jeu à la largeur habituelle).
 
 ## Risks / Trade-offs
 

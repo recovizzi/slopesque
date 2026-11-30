@@ -6,6 +6,7 @@
 // the room's state) is neither suggested nor run: its reason is said instead. Pure: no store, no network.
 import type {
   ActivityChoice,
+  CardGameKey,
   CardsView,
   Intent,
   IntentName,
@@ -45,9 +46,11 @@ export interface CommandContext {
   played: PlayedFormats;
 }
 
-/** A window a command opens: /activity's (on a kind's formats, or every kind), /credit-social's (on a player, or the
- *  list). A new window: its variant here, and its component in ChatModals. */
-export type CommandWindow = { kind: 'activity'; at: string | null } | { kind: 'credit'; to: string | null };
+/** A window a command opens: /activity's (on a kind's formats, or every kind; `game`: on a card game's row, its
+ *  number of players to choose), /credit-social's (on a player, or the list). A new window: its variant here, and its
+ *  component in ChatModals. */
+export type CommandWindow =
+  { kind: 'activity'; at: string | null; game: CardGameKey | null } | { kind: 'credit'; to: string | null };
 
 /** An intent a command sends (its body typed by the protocol), and what its answer says to me (without: nothing; a
  *  refusal is always said). */

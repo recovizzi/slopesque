@@ -21,11 +21,12 @@ function Modals({ modal, onModal }: Props) {
     return (
       <ActivityPicker
         kind={modal.at}
+        game={modal.game}
         activity={ctx.activity}
         played={ctx.played}
         host={ctx.host}
         busy={ctx.voting}
-        onKind={k => onModal({ kind: 'activity', at: k })}
+        onKind={k => onModal({ kind: 'activity', at: k, game: null })}
         onPick={c => {
           close();
           void chooseActivity(c);

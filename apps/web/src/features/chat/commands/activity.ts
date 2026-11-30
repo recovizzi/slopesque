@@ -1,6 +1,7 @@
 // /activity (openspec: chat-activity, Commandes du chat): the window of the activities (alone, or « menu », its first
-// suggestion), the window on a kind's formats (`/activity cartes`), or a choice written out (`/activity cartes tarot
-// 5`, `/activity poker`; a card game with its number of players, or the table's). The host's choice applies at once,
+// suggestion), the window on a kind's formats (`/activity cartes`), the window on a card game's row when it has several
+// numbers of players and none is written (`/activity cartes tarot`, `/activity poker`), or a choice written out
+// (`/activity cartes tarot 5`, `/activity coinche`, `/activity sondage`). The host's choice applies at once,
 // another player's is a vote (none while one runs); the choice that would change nothing is said, not sent
 // (update-chat-commands, decisions 9 and 10). The server decides.
 import {
@@ -98,27 +99,35 @@ const several = (f: Format) => f.seats.length > 1;
 const starts = (n: string, name: string) => n === name || n.startsWith(`${name} `);
 const rest = (n: string, name: string) => n.slice(name.length).trim();
 
-/** `/activity …`: a choice, the window opened on a kind (its format missing), or not understood. */
-export function parseActivity(arg: string): { choice: ActivityChoice } | { kind: string } | null {
+/** What `/activity …` means: a choice, the window opened on a kind (its format missing) or on a card game (its number
+ *  of players missing), or nothing understood. */
+type Parsed = { choice: ActivityChoice } | { kind: string; game: CardGameKey | null } | null;
+
+/** `/activity …`: a choice, the window opened on a kind (its format missing) or a card game's row, or not understood. */
+export function parseActivity(arg: string): Parsed {
   const n = norm(arg);
   for (const a of ACTS) {
     const name = a.names.find(x => starts(n, x));
     if (name !== undefined) {
       const r = rest(n, name);
       if (!a.formats) return r ? null : { choice: a.choice! };
-      if (!r) return { kind: a.activity };
+      if (!r) return { kind: a.activity, game: null };
       return format(a.formats, r);
     }
     for (const f of a.formats ?? []) if (f.names.some(x => starts(n, x))) return format(a.formats!, n); // « /activity tarot »
   }
   return null;
 }
-function format(formats: Format[], r: string): { choice: ActivityChoice } | null {
+function format(formats: Format[], r: string): Parsed {
   for (const f of formats) {
     const name = f.names.find(x => starts(r, x));
     if (name === undefined) continue;
     const more = rest(r, name);
-    if (!more) return { choice: f.choice };
+    // a card game with several numbers of players, none written: its row in the window, to choose one
+    if (!more)
+      return several(f) && f.choice.activity === 'cards'
+        ? { kind: 'cards', game: f.choice.cardGame }
+        : { choice: f.choice };
     const seats = several(f) ? f.seats.find(k => String(k) === more) : undefined;
     return seats && f.choice.activity === 'cards' ? { choice: cardsChoice(f.choice.cardGame, seats) } : null;
   }
@@ -126,7 +135,10 @@ function format(formats: Format[], r: string): { choice: ActivityChoice } | null
 }
 
 const item = (label: string, hint: string, arg: string): ArgSuggestion => ({ label, hint, arg });
-const open = (at: string | null): CommandOutcome => ({ do: 'open', window: { kind: 'activity', at } });
+const open = (at: string | null, game: CardGameKey | null = null): CommandOutcome => ({
+  do: 'open',
+  window: { kind: 'activity', at, game },
+});
 
 /** The choice changes something (the activity played in the same format is not suggested). */
 const fresh = (c: ActivityChoice, ctx: CommandContext) => !sameChoice(ctx.activity, c, ctx.played);
@@ -187,7 +199,9 @@ export const activity: Command = {
             '/activity demi-disque amphitheatre.',
         ),
       };
-    if ('kind' in a) return { complete: false, outcome: open(a.kind) };
+    // a kind without its format: the window on it (Enter takes a suggestion first); a card game without its number:
+    // the window on its row (Enter opens it)
+    if ('kind' in a) return { complete: a.game !== null, outcome: open(a.kind, a.game) };
     if (!fresh(a.choice, ctx))
       return { complete: true, outcome: say(`Déjà en cours : ${choiceLabel(resolveChoice(a.choice, ctx.played))}.`) };
     return { complete: true, outcome: send('activity:choose', { choice: a.choice }) };

@@ -10,7 +10,8 @@ moi seul ; une commande inconnue MUST le dire, avec la liste des commandes qui s
   MUST donner le **format exact** : Demi-disque → Rayon libre ou Amphithéâtre ; Cartes → Trou du cul, Tarot, Texas
   Hold'em, Coinche, chacun avec son **nombre de joueurs** à choisir à côté de lui (3 à 8 au Trou du cul, 4 ou 5 au
   Tarot, 2 à 8 au Texas Hold'em ; 4 à la Coinche, sans choix ; le réglage de la table choisi d'abord ; des robots
-  complètent les places libres) ; Jeux web → Low Tide. L'hôte MUST lancer l'activité choisie tout de suite, avec ce
+  complètent les places libres) ; Jeux web → Low Tide. Les jeux MUST avoir tous la **même largeur**, leurs nombres de
+  joueurs alignés dans une colonne à part (sous le jeu dans une fenêtre étroite, à 360 px sans débordement). L'hôte MUST lancer l'activité choisie tout de suite, avec ce
   nombre ; un autre joueur MUST la proposer au **vote**, qui porte le nombre et le dit sur sa carte (« propose de
   passer à Tarot à 5 ») — le joueur règle ainsi le jeu sans passer par l'onglet Partie de l'hôte.
   Dans la fenêtre, l'activité en cours et, parmi ses formats, le format en cours (le jeu de la table, le mode du
@@ -20,9 +21,12 @@ moi seul ; une commande inconnue MUST le dire, avec la liste des commandes qui s
   raison (« En cours à 5 joueurs : choisis un autre nombre pour changer. », « En cours : rien à changer. ») ; écrit en
   commande, une note le dit (« Déjà en cours : Tarot à 5. ») et le serveur le refuse de même.
   Écrite avec sa suite, elle MUST agir sans fenêtre : `/activity chat`, `/activity sondage`,
-  `/activity cartes tarot` (ou `cartes tarot 5`, `cartes holdem 4`), `/activity demi-disque amphitheatre` (accents,
-  majuscules et tirets indifférents ; un jeu sans nombre garde celui de la table) ; une activité sans son format
-  (`/activity cartes`) ouvre la fenêtre sur ses formats. `/activity menu` MUST ouvrir la fenêtre, comme `/activity`
+  `/activity cartes tarot 5` (ou `cartes holdem 4`, `poker 6`), `/activity cartes coinche` (un seul nombre de
+  joueurs), `/activity demi-disque amphitheatre` (accents, majuscules et tirets indifférents) ; une activité sans son
+  format (`/activity cartes`) ouvre la fenêtre sur ses formats. Un jeu de cartes qui a **plusieurs nombres de
+  joueurs**, écrit **sans nombre** (`/activity cartes tarot`, `/activity poker`), MUST ouvrir la fenêtre sur ce jeu :
+  la liste des jeux, sa ligne marquée et son choix du nombre de joueurs en focus (le réglage de la table choisi
+  d'abord) — le nombre n'est jamais pris en silence. `/activity menu` MUST ouvrir la fenêtre, comme `/activity`
   seule, avec les mêmes droits.
 - **/hote** : prendre la place d'un hôte absent (voir « Rôle d'hôte » dans game-session).
 - **/credit-social** (ou /credit-score) : changer le crédit social d'un joueur (voir « Crédit social ») ; écrite avec sa
@@ -65,8 +69,22 @@ commande tel qu'il est tapé.
 - **THEN** la Roulette commence tout de suite, sans vote
 
 #### Scenario: Commande écrite en entier
-- **WHEN** l'hôte écrit « /activity carte tarot » puis Entrée
-- **THEN** le Tarot commence, sans fenêtre
+- **WHEN** l'hôte écrit « /activity carte tarot 5 » puis Entrée
+- **THEN** le Tarot à 5 commence, sans fenêtre
+
+#### Scenario: Un jeu sans son nombre de joueurs
+- **WHEN** j'écris « /activity poker » puis Entrée
+- **THEN** la fenêtre s'ouvre sur les jeux de cartes, la ligne du Texas Hold'em marquée, son nombre de joueurs en
+  focus ; rien n'est envoyé avant que je choisisse le jeu
+
+#### Scenario: Un jeu à un seul nombre
+- **WHEN** l'hôte écrit « /activity coinche » puis Entrée
+- **THEN** la Coinche commence, sans fenêtre
+
+#### Scenario: Les jeux alignés
+- **WHEN** j'ouvre /activity cartes, à la largeur habituelle puis à 360 px
+- **THEN** les quatre jeux ont la même largeur, leurs nombres de joueurs dans une colonne à part ; à 360 px, les
+  nombres passent sous chaque jeu, sans débordement
 
 #### Scenario: Le jeu en cours, d'autres réglages
 - **WHEN** la table joue au Tarot à 5 et j'ouvre /activity cartes
@@ -75,7 +93,8 @@ commande tel qu'il est tapé.
 
 #### Scenario: Le même choix écrit
 - **WHEN** la table joue au Tarot à 5 et j'écris « /activity cartes tarot 5 » puis Entrée
-- **THEN** sous le chat, à moi seul : « Déjà en cours : Tarot à 5. » ; rien n'est envoyé
+- **THEN** sous le chat, à moi seul : « Déjà en cours : Tarot à 5. » ; rien n'est envoyé ; « /activity cartes tarot »
+  ouvre la fenêtre sur le Tarot, où 5 est grisé et 4 se choisit
 
 #### Scenario: Complétion
 - **WHEN** j'écris « /credit-social hu »

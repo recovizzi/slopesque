@@ -45,3 +45,13 @@
 - [x] 6.6 [e2e] `run/commands.mjs` : `/kick` hors d'une partie (pas proposé, refusé par une note), `/hote` absent pour
   l'hôte ; `run/cards.mjs` : le Tarot à 5 marqué « en cours », grisé à 5, choisi à 4 ; captures
 - [x] 6.7 [check] `pnpm check`, `pnpm build`, les cinq suites e2e, `openspec validate update-chat-commands --strict`
+
+## 7. Troisième tour (2026-11-30) : un jeu sans son nombre, les jeux alignés
+
+- [x] 7.1 [spec] « Commandes du chat » (un jeu sans nombre ouvre la fenêtre sur lui ; les jeux alignés), « Activité
+  Cartes et liste des jeux » ; décision 12
+- [x] 7.2 [web] `parseActivity` (`{ kind, game }`), `CommandWindow.game`, la fenêtre sur le jeu (ligne marquée, nombre
+  en focus) ; la grille des jeux (une colonne pour les nombres, sous le jeu à moins de 560 px) ; tests
+- [x] 7.3 [e2e] `run/commands-extras.mjs` : `/activity poker` ouvre la fenêtre sur le Texas Hold'em, son nombre en
+  focus ; les jeux de même largeur, à la largeur habituelle et à 360 px ; captures
+- [x] 7.4 [check] `pnpm check`, `pnpm build`, les cinq suites e2e, `openspec validate update-chat-commands --strict`
