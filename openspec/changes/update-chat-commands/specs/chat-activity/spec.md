@@ -100,6 +100,6 @@ commande tel qu'il est tapé.
 - **THEN** la liste ne propose pas /hote ; écrite en entier, elle répond « Tu es déjà l'hôte. »
 
 #### Scenario: Une commande inconnue
-- **WHEN** l'hôte, seul joueur avec Hugo dans un salon au Chat, écrit « /nimporte » puis Entrée
-- **THEN** sous le chat, à lui seul : « Commande inconnue : /nimporte. Commandes : /activity, /credit-social,
+- **WHEN** dans un salon au Chat dont Hugo est l'hôte, présent, j'écris « /nimporte » puis Entrée
+- **THEN** sous le chat, à moi seul : « Commande inconnue : /nimporte. Commandes : /activity, /credit-social,
   /effet. » ; rien n'est envoyé
