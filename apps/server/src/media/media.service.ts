@@ -52,9 +52,11 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
   url(id: string) {
     return `${this.env.PUBLIC_URL.replace(/\/+$/, '')}/media/${id}`;
   }
-  /** A chat image's large version (the viewer's), null without one. */
-  fullUrl(row: MediaRow) {
-    return row.fullKey ? `${this.url(row.id)}/full` : null;
+  /** A picture as a message shows it: its address and size, its large version's (the viewer's; null without one),
+   *  whether it is animated. */
+  shown(row: MediaRow) {
+    const full = row.fullKey ? `${this.url(row.id)}/full` : null;
+    return { src: this.url(row.id), w: row.width, h: row.height, full, animated: row.animated };
   }
 
   /** A single-use upload ticket (2 min), given over the WebSocket: the code never goes in an HTTP request. */
