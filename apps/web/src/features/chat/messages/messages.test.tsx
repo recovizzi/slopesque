@@ -74,7 +74,7 @@ describe('MediaBox', () => {
     expect(
       html(
         <MediaBox
-          m={{ kind: 'sticker', src: null, w: 0, h: 0, gif: null, removed: false }}
+          m={{ kind: 'sticker', src: null, full: null, w: 0, h: 0, gif: null, removed: false }}
           favorite={false}
           onStar={none}
         />,
@@ -86,9 +86,23 @@ describe('MediaBox', () => {
   });
 
   test('a GIF: its size known before it loads, its badge, the star of my favourites', () => {
-    const gif = { id: 'g', provider: 'KLIPY', url: 'https://g.test/g.gif', w: 160, h: 120, title: 'lapin' };
+    const gif = {
+      id: 'g',
+      provider: 'KLIPY',
+      url: 'https://g.test/g.gif',
+      w: 160,
+      h: 120,
+      title: 'lapin',
+      original: null,
+    };
     expect(
-      html(<MediaBox m={{ kind: 'gif', src: gif.url, w: 160, h: 120, gif, removed: false }} favorite onStar={none} />),
+      html(
+        <MediaBox
+          m={{ kind: 'gif', src: gif.url, full: null, w: 160, h: 120, gif, removed: false }}
+          favorite
+          onStar={none}
+        />,
+      ),
     ).toBe(
       '<span class="msg-gif-box" style="--w:160;--h:120"><img class="msg-gif" src="https://g.test/g.gif" width="160" ' +
         'height="120" style="--w:160;--h:120" alt="GIF" loading="lazy" draggable="false"/><span class="gif-badge" ' +

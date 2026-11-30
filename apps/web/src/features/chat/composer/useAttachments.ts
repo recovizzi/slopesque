@@ -1,46 +1,50 @@
-// Pictures in the chat (openspec: chat-activity, Images et stickers): a file chosen (+ → Fichier) or dropped becomes
-// an image (sent with the message), a sticker (kept in the room's library) or a custom emoji of the room (its name
-// asked); a sticker of the library or a GIF chosen. The picture then waits above the field, to go with a text or
-// alone (or as a screamer).
+// Pictures in the chat (openspec: chat-activity, Images et stickers): a file chosen (+ → Fichier), dropped or pasted
+// (update-image-formats: its format read from its bytes, refused by name) becomes an image (sent with the message), a
+// sticker (kept in the room's library) or a custom emoji of the room (its name asked); a sticker of the library or a
+// GIF chosen. The picture then waits above the field, to go with a text or alone (or as a screamer).
 import { useState, type RefObject } from 'react';
-import type { GifRef } from '@slopesque/shared';
+import { IMAGE_ERRORS, type GifRef } from '@slopesque/shared';
 import { request, upload } from '../../../app/net';
 import { useStore } from '../../../app/store';
 import { NAME, suggestName, type CustomEmoji } from '../../../lib/emoji';
+import { refusal, sniffFile } from '../../../lib/image-file';
 
 interface Picked {
   file: File;
   url: string;
   w: number;
   h: number;
+  /** The browser shows it (a HEIC or a TIFF can't be: sent as it is, the server reads it). */
+  preview: boolean;
   error: string;
 }
 /** A picture waiting above the field: an image not sent yet (sent with the message), a sticker of the room, a GIF. */
 export type Attach =
-  | { kind: 'image'; file: File; url: string; w: number; h: number }
+  | { kind: 'image'; file: File; url: string; w: number; h: number; preview: boolean }
   | { kind: 'sticker'; id: string; src: string; w: number; h: number }
   | { kind: 'gif'; gif: GifRef };
 
-/** A file read as a picture (its size), or why it can't be one. */
+/** A dropped or pasted picture while editing a message: refused (openspec add-message-edit, update-image-formats). */
+export const EDITING_PICTURE_NOTE =
+  "Pendant une modification, seuls les emoji s'ajoutent : envoie l'image dans un nouveau message.";
+
+/** A file read as a picture (its format from its bytes, its size), or why it can't be one. */
 async function read(file: File): Promise<Picked> {
   const url = URL.createObjectURL(file);
-  if (!file.type.startsWith('image/'))
-    return {
-      file,
-      url,
-      w: 0,
-      h: 0,
-      error:
-        "Ce fichier n'est pas une image : seules les images peuvent être envoyées (en sticker, en image ou en emoji).",
-    };
+  const sniffed = await sniffFile(file);
+  const refused = refusal(sniffed);
+  if (refused || !sniffed || 'refused' in sniffed)
+    return { file, url, w: 0, h: 0, preview: false, error: refused ?? '' };
   const img = new Image();
   img.src = url;
   try {
     await img.decode();
   } catch {
-    return { file, url, w: 0, h: 0, error: 'Cette image ne peut pas être lue.' };
+    // a format the browser can't show goes without its preview; any other, unreadable, is broken
+    const unseen = sniffed.format === 'heic' || sniffed.format === 'tiff';
+    return { file, url, w: 0, h: 0, preview: false, error: unseen ? '' : IMAGE_ERRORS.unreadable };
   }
-  return { file, url, w: img.naturalWidth, h: img.naturalHeight, error: '' };
+  return { file, url, w: img.naturalWidth, h: img.naturalHeight, preview: true, error: '' };
 }
 
 export function useAttachments(inputRef: RefObject<HTMLInputElement | null>, custom: CustomEmoji[]) {
@@ -94,7 +98,7 @@ export function useAttachments(inputRef: RefObject<HTMLInputElement | null>, cus
     const p = picked;
     if (as === 'image') {
       cancelPick();
-      attachIt({ kind: 'image', file: p.file, url: p.url, w: p.w, h: p.h }); // sent with the message
+      attachIt({ kind: 'image', file: p.file, url: p.url, w: p.w, h: p.h, preview: p.preview }); // sent with the message
       return;
     }
     setPicked('loading');

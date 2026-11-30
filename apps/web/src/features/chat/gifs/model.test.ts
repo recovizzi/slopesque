@@ -5,6 +5,7 @@ const gif = (id: string, w = 100, h = 100): Gif => ({
   id,
   provider: 'KLIPY',
   url: `https://g.test/${id}.gif`,
+  original: null,
   w,
   h,
   title: id,

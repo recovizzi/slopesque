@@ -75,9 +75,13 @@ function UploadPanel({ files }: { files: Attachments }) {
   return (
     <ChatPanel kind="upload">
       {head}
-      <div className={`upload-preview ${naming !== null ? 'is-emoji' : ''}`}>
-        <img src={p.url} alt="Aperçu" />
-      </div>
+      {p.preview ? (
+        <div className={`upload-preview ${naming !== null ? 'is-emoji' : ''}`}>
+          <img src={p.url} alt="Aperçu" />
+        </div>
+      ) : (
+        <Note>Pas d'aperçu dans le navigateur pour ce format : le serveur la convertira à l'envoi.</Note>
+      )}
       {naming !== null ? (
         <form
           className="emoji-name"

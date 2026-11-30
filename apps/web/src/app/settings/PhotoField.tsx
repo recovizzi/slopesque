@@ -48,7 +48,7 @@ export function PhotoField() {
           {busy ? 'Envoi…' : me.photo ? 'Changer de photo' : 'Ajouter une photo'}
         </Button>
       </div>
-      <FileInput ref={file} accept="image/*" onFiles={([f]) => void choose(f!)} />
+      <FileInput ref={file} accept="image/*,.heic,.heif" onFiles={([f]) => void choose(f!)} />
     </Field>
   );
 }

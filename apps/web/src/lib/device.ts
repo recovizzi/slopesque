@@ -1,7 +1,7 @@
 // What stays on this device only (openspec: player-account, Sauvegarde liée au code): the user code, the server's
 // address, the theme, the notifications (openspec add-unread-badge), the recent reactions, the room open.
 // chrome.storage.local in the extension (the service worker reads it too), localStorage on a page.
-import type { GifRef } from '@slopesque/shared';
+import { gifRefOf, type GifRef } from '@slopesque/shared';
 import { notifyMode, type NotifyMode } from './unread';
 
 export interface Device {
@@ -34,7 +34,8 @@ export async function loadDevice(): Promise<Device> {
       ? (await chrome.storage.local.get({ [KEY]: null }))[KEY]
       : JSON.parse(localStorage.getItem(KEY) ?? 'null');
     const d: Device = { ...DEFAULTS, ...(raw ?? {}) };
-    return { ...d, notify: notifyMode(d.notify) }; // an unknown or old value: the default
+    // an unknown or old value: the default; a GIF kept before it had its `original`: null
+    return { ...d, notify: notifyMode(d.notify), gifRecent: d.gifRecent.map(gifRefOf) };
   } catch {
     return { ...DEFAULTS };
   }
