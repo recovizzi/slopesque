@@ -29,7 +29,7 @@ export function InfoBox({ m, custom }: { m: MessageView; custom: CustomEmoji[] }
         <Timestamp at={m.at} />
         {text && (
           <IconButton
-            icon="down"
+            icon="chevronDown"
             size="sm"
             className="viewer-info-pin"
             label={pinned ? 'Replier le message' : 'Afficher tout le message'}

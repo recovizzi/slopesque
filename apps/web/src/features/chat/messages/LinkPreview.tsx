@@ -61,7 +61,7 @@ export function LinkPreview({ p, playing, onPlay, onOpen }: LinkPreviewProps) {
         {p.text && <p className="lp-desc">{p.text}</p>}
       </div>
       {p.image && (
-        <Pressable className="lp-open" aria-label="Image de l'aperçu : ouvrir en grand" onClick={onOpen}>
+        <Pressable className="lp-open" aria-label="Ouvrir l'image de l'aperçu en grand" onClick={onOpen}>
           <img className="lp-image" src={p.image} alt="" loading="lazy" draggable={false} />
         </Pressable>
       )}

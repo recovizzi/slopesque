@@ -177,22 +177,19 @@ export const ICONS = {
   fit: <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" />,
   rotateLeft: (
     <>
-      <path d="M3 12a9 9 0 1 0 9-9 9.8 9.8 0 0 0-6.7 2.7L3 8" />
-      <path d="M3 3v5h5" />
+      <path d="M20 9V7a2 2 0 0 0-2-2h-6" />
+      <path d="m15 2-3 3 3 3" />
+      <path d="M20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2" />
     </>
   ),
   rotateRight: (
     <>
-      <path d="M21 12a9 9 0 1 1-9-9 9.8 9.8 0 0 1 6.7 2.7L21 8" />
-      <path d="M21 3v5h-5" />
+      <path d="M12 5H6a2 2 0 0 0-2 2v3" />
+      <path d="m9 8 3-3-3-3" />
+      <path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
     </>
   ),
-  upright: (
-    <>
-      <rect x="6" y="4" width="12" height="16" rx="2" />
-      <path d="M12 8v8M9.5 10.5 12 8l2.5 2.5" />
-    </>
-  ),
+  chevronDown: <path d="M6 9l6 6 6-6" />,
   copy: (
     <>
       <rect x="9" y="9" width="12" height="12" rx="2" />

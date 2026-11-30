@@ -38,7 +38,7 @@ describe('LinkPreview', () => {
     expect(html(<LinkPreview p={card} playing={false} onPlay={none} onOpen={none} />)).toBe(
       `<div class="link-preview is-card has-image"><div class="lp-text">${head('Wikipédia', card.url, card.title)}` +
         '<p class="lp-desc">Le tarot &lt;b&gt;est&lt;/b&gt; un jeu</p></div>' +
-        '<button type="button" class="lp-open" aria-label="Image de l&#x27;aperçu : ouvrir en grand">' +
+        '<button type="button" class="lp-open" aria-label="Ouvrir l&#x27;image de l&#x27;aperçu en grand">' +
         '<img class="lp-image" src="https://i.test/t.png" alt="" loading="lazy" draggable="false"/></button></div>',
     );
     expect(
@@ -102,7 +102,7 @@ describe('MediaBox', () => {
       ),
     ).toBe(
       '<span class="msg-gif-box" style="--w:160;--h:120"><button type="button" class="msg-open" ' +
-        'aria-label="GIF : ouvrir en grand"><img class="msg-gif" src="https://g.test/g.gif" width="160" ' +
+        'aria-label="Ouvrir le GIF en grand"><img class="msg-gif" src="https://g.test/g.gif" width="160" ' +
         'height="120" style="--w:160;--h:120" alt="GIF" loading="lazy" draggable="false"/></button><span class="gif-badge" ' +
         'aria-hidden="true">GIF</span><button type="button" class="gif-fav msg-gif-fav on" ' +
         `title="Retirer de mes GIF favoris" aria-pressed="true">${icon('star')}</button></span>`,

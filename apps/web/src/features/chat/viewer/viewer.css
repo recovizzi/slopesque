@@ -173,14 +173,15 @@
   overflow-wrap: anywhere;
 }
 .viewer-info:hover .viewer-info-text,
-.viewer-info:focus-within .viewer-info-text,
+.viewer-info:has(:focus-visible) .viewer-info-text,
 .viewer-info.is-pinned .viewer-info-text {
   display: block;
 }
 .viewer-reply {
-  left: 50%;
+  /* centred without a transform: the Toasts' anchor (data-toast-floor) is its box as laid out */
+  inset-inline: 0;
+  margin-inline: auto;
   bottom: var(--space-4);
-  transform: translateX(-50%);
   width: min(520px, calc(100% - 16px));
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;

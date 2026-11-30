@@ -61,7 +61,11 @@ export function MediaBox({ m, favorite, onStar, onOpen }: MediaBoxProps) {
     m.kind === 'sticker' ? (
       picture
     ) : (
-      <Pressable className="msg-open" aria-label={`${ALT[m.kind]} : ouvrir en grand`} onClick={onOpen}>
+      <Pressable
+        className="msg-open"
+        aria-label={m.kind === 'gif' ? 'Ouvrir le GIF en grand' : "Ouvrir l'image en grand"}
+        onClick={onOpen}
+      >
         {picture}
       </Pressable>
     );

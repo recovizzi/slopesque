@@ -46,7 +46,7 @@ export function Controls({ style, pic, animated, quarter, act, setView, size, li
       <Toolbar label="Rotation" tone="glass">
         <IconButton icon="rotateLeft" label="Tourner de 90° à gauche" tip onClick={() => turnBy(-1)} />
         <IconButton icon="rotateRight" label="Tourner de 90° à droite" tip onClick={() => turnBy(1)} />
-        <IconButton icon="upright" label="Remettre droit" tip onClick={() => setView(upright)} />
+        <IconButton icon="reset" label="Remettre droit" tip onClick={() => setView(upright)} />
       </Toolbar>
       <span className="viewer-gap" />
       <IconButton
