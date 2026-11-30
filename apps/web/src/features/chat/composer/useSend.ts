@@ -1,20 +1,19 @@
 // What the chat's field sends (openspec: chat-activity): a message (its `:codes:` as emoji, the message it answers,
-// the picture waiting with it, who it mentions — openspec: add-mentions), or a command — /activity, /hote, /credit-social, /kick, /effet — that is not a message
-// to everyone: what fails is said to me only (the store's note). While editing my message (openspec: add-message-edit),
-// its new text replaces it instead (no command, no picture added), its picture taken off with it when asked.
+// the picture waiting with it, who it mentions — openspec: add-mentions), or a command (features/chat/commands: what it
+// does, run here) that is not a message to everyone: what fails is said to me only (the store's note). While editing
+// my message (openspec: add-message-edit), its new text replaces it instead (no command, no picture added), its
+// picture taken off with it when asked.
 import type { FormEvent, RefObject } from 'react';
-import { findMentions, type MessageView } from '@slopesque/shared';
+import { findMentions, type IntentName, type MessageView } from '@slopesque/shared';
 import { request, upload } from '../../../app/net';
 import { useStore } from '../../../app/store';
 import { expandCodes, loadCodes, type CustomEmoji } from '../../../lib/emoji';
-import { parseActivity, parseCredit, parseEffect } from '../../../lib/commands';
 import { lightImage } from '../../../lib/light-image';
-import { chooseActivity } from '../actions';
-import { parseCommand, screamEmoji } from '../commands';
+import { contextOf, runCommand, type CommandWindow, type Sending } from '../commands';
 import type { Attachments } from './useAttachments';
 
-/** A window opened by a command: /activity (on a kind, or the kinds), /credit-social (for a player, or the list). */
-export type ChatModal = { kind: 'activity'; at: string | null } | { kind: 'credit'; to?: string } | null;
+/** A window opened by a command (/activity, /credit-social), or none. */
+export type ChatModal = CommandWindow | null;
 /** My message being edited: its id, its text in the field (the draft set aside meanwhile), and whether its picture is
  *  taken off when it is sent. */
 export interface Editing {
@@ -47,7 +46,6 @@ interface SendDeps {
 
 export function useSend(d: SendDeps) {
   const note = (text: string) => useStore.getState().set({ note: text });
-  const fail = (r: { ok: boolean; error?: string }) => !r.ok && note(r.error ?? '');
   /** The field focused again once sent (from the field or « Envoyer »), unless the player went on elsewhere while
    *  the server answered — into the first field of the activity a command opened: a late answer must not take it. */
   const refocus = () => {
@@ -56,50 +54,22 @@ export function useSend(d: SendDeps) {
     if (input && (!at || at === input.ownerDocument.body || input.form?.contains(at))) input.focus();
   };
 
+  /** A command (from the field, or a suggestion that runs it): what its outcome says — a note, a window, an intent
+   *  sent (a refusal said, or what its answer says), or the screamer's picture. */
   async function command(text: string) {
-    const { name, word, arg } = parseCommand(text);
-    const room = useStore.getState().room!,
-      me = useStore.getState().account!.id;
+    const st = useStore.getState(),
+      o = runCommand(text, contextOf(st.room!, st.account!.id));
     d.setDraft('');
     note('');
-    if (name === 'activity') {
-      if (!arg) return d.onModal({ kind: 'activity', at: null });
-      const a = parseActivity(arg);
-      if (!a)
-        note(
-          `Activité inconnue : « ${arg} ». Par exemple : /activity chat, /activity sondage, /activity cartes tarot, ` +
-            '/activity demi-disque amphitheatre.',
-        );
-      else if ('kind' in a) d.onModal({ kind: 'activity', at: a.kind });
-      else await chooseActivity(a.choice);
-    } else if (name === 'credit') {
-      if (!arg) return d.onModal({ kind: 'credit' });
-      const c = parseCredit(
-        arg,
-        room.members.filter(m => m.id !== me),
-      );
-      if (!c.to)
-        return note(
-          `Joueur inconnu : « ${c.name} ». Par exemple : /credit-social ${room.members.find(m => m.id !== me)?.name ?? 'Léa'} +100.`,
-        );
-      if (c.delta === null || c.delta === 0) return d.onModal({ kind: 'credit', to: c.to.id });
-      fail(await request('credit:give', { to: c.to.id, delta: c.delta }));
-    } else if (name === 'effect') {
-      if (!arg)
-        return note(
-          'Effets : /effet firework, /effet confetti (ou confetti Léa), /effet hit Léa, /effet tomato Léa, ' +
-            '/effet hammer Léa, /effet screamer.',
-        );
-      const e = parseEffect(arg, room.members);
-      if ('error' in e) return note(e.error);
-      if (e.kind === 'screamer') return scream(screamEmoji(arg));
-      fail(await request('effect:play', { kind: e.kind, target: e.target?.id ?? null, pic: null }));
-    } else if (name === 'host') {
-      // refused while the host is here or away for less than 5 min: the server writes why, and when it will work
-      const r = await request('host:ask');
-      note(!r.ok ? r.error : r.value === 'already' ? "Tu es déjà l'hôte." : '');
-    } else if (name === 'kick') fail(await request('kick:ask', { name: arg || null }));
-    else note(`Commande inconnue : /${word}. Commandes : /activity, /hote, /kick, /credit-social, /effet.`);
+    if (o.do === 'note') note(o.text);
+    else if (o.do === 'open') d.onModal(o.window);
+    else if (o.do === 'scream') await scream(o.emoji);
+    else await sent(o);
+  }
+  async function sent<N extends IntentName>(o: Sending<N>) {
+    const r = await request(o.intent, o.body);
+    if (!r.ok) note(r.error);
+    else if (o.said) note(o.said(r.value));
   }
 
   /** /effet screamer: the picture waiting above the field (an image goes once, made light, never stored), or an emoji. */

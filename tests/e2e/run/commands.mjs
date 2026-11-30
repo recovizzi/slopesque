@@ -120,6 +120,32 @@ export async function commands({ a, b }) {
     ),
     '/activity: the activities suggested as I type',
   );
+  // « menu » first after « /activity »: taken with Entrée, the window at once (A is not the host: his choice, a vote)
+  await a.frame.locator('[name="text"]').fill('/activity ');
+  check(
+    await until(async () =>
+      /^menu/.test(
+        await a.frame
+          .locator('.emoji-suggest li')
+          .first()
+          .textContent()
+          .catch(() => ''),
+      ),
+    ),
+    '/activity : « menu » suggested first',
+  );
+  await shot(a.page, '08-activity-menu-suggested');
+  await a.frame.locator('[name="text"]').press('Enter');
+  check(
+    await until(async () => (await a.frame.locator('.act-tile').count()) === 6),
+    '/activity menu: Entrée opens the window of the activities',
+  );
+  check(
+    (await a.frame.locator('[name="text"]').inputValue()) === '' &&
+      /proposé au vote/.test(await a.frame.locator('.act-how').textContent()),
+    '/activity menu: the field emptied; not the host, his choice goes to a vote',
+  );
+  await a.frame.locator('.act-picker [aria-label="Fermer"]').click();
   await a.frame.locator('[name="text"]').fill('');
   await say(a.frame, '/activity');
   check(
