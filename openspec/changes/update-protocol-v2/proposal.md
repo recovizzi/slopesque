@@ -27,6 +27,17 @@ de forme : une version majeure du protocole, et l'extension publiée doit être 
   - le client lit les mentions d'une citation directement (`Quote.mentions`), sans relecture prudente.
 - **Chat gardé sur l'appareil** : rangé sous la version du protocole ; celui d'une autre version n'est plus relu (il
   pouvait avoir l'ancienne forme) et il est effacé de l'appareil.
+- **Suites décidées le 2026-11-30** (tâche ARCH-003) :
+  - **une valeur toujours envoyée n'est jamais facultative** : `replyTo` et `text` des intentions obligatoires
+    (`null` / `''`), et chaque champ facultatif du protocole et des vues des moteurs revu (`design.md`, décision 5) ;
+    les paroles de la Coinche et les coups du Hold'em en unions discriminées ; le panneau type le corps de chaque
+    intention ;
+  - **la version minimale de l'extension toujours juste** sur la page de mise à jour : `MIN_EXTENSION_VERSION`
+    (configuration, vide permis) sur la valeur gravée à la release ; un refus de protocole nomme la première version
+    incompatible après celle de l'extension (0.1.0 → « 0.2.0 ») ; `pnpm release` refuse un protocole changé sans
+    portée « tout », `--min-extension` et une version incompatible (décision 6) ;
+  - **la prochaine release est la 0.2.0** : `pnpm release 0.2.0 --min-extension` (pas `major` : le projet est loin de
+    1.0).
 - **Raisonnements corrigés** dans les changements qui s'appuyaient sur la compatibilité : `add-mentions`,
   `add-message-times`, `add-unread-badge`, `update-host-command`, `add-message-edit`, `refactor-architecture`.
 
@@ -44,18 +55,25 @@ Aucune.
 
 ## Questions ouvertes
 
-- **Le texte du refus avant la release** : tant que la version minimale du serveur reste « 0.1.0 » (rien n'est publié
-  avant la prochaine release), l'extension 0.1.0 refusée pour son protocole lit « il demande la 0.1.0 ou plus
-  récente ». La release avec `--min-extension` corrige ce texte ; un serveur de cette branche n'est déployé que par
-  elle. À trancher par l'utilisateur s'il veut, en plus, qu'un refus de protocole donne toujours la version du serveur
-  comme minimum.
+- ~~**Le texte du refus avant la release**~~ : tranché le 2026-11-30 (décision 6) — un refus de protocole nomme la
+  première version incompatible après celle de l'extension (0.1.0 → 0.2.0), jamais une version qu'elle a déjà.
+- **Le serveur en retard** : une extension d'un protocole plus récent que le serveur (une construction de
+  développement contre la production) lit « Mets l'extension à jour », à tort. Lui dire que le serveur doit être mis à
+  jour demanderait d'envoyer la version du protocole du serveur dans le refus et un texte de plus (à décider).
+- **`ActivityChoice` en union par activité** (`mode` du Demi-disque, `cardGame` et `tarotPlayers` des cartes) : plus
+  juste que trois champs facultatifs, mais le choix est aussi gardé dans les règles et les votes (jsonb) ; à décider.
 - **Alias par salon** (CHAT-001, `add-mentions`) : devenu possible sans contrainte de compatibilité ; l'utilisateur a
   validé l'identifiant de compte actuel, à rouvrir seulement s'il le souhaite.
 
 ## Impact
 
 - `packages/shared` : `constants.ts` (`PROTOCOL_VERSION = 2`), `protocol/chat.ts`, `protocol/room.ts` ; instantané
-  `protocol.test.ts` (la version, les cinq schémas où `mentions` devient obligatoire).
+  `protocol.test.ts` (la version, les cinq schémas où `mentions` devient obligatoire). Le 2026-11-30 : `env.ts`
+  (`MIN_EXTENSION_VERSION` vide permis), `protocol/handshake.ts` (`protocolMinimum`), `protocol/intents.ts`
+  (`IntentArgs`), les domaines du protocole (décision 5) ; instantané (14 intentions, `protocolMinimum`).
+- `packages/engines` (2026-11-30) : `Holdem.Move` en union.
+- `tools` (2026-11-30) : `release-guard.mjs` et son test (`pnpm test:tools`, dans `pnpm check`), `release.mjs`.
+- `.env.example` (2026-11-30) : `MIN_EXTENSION_VERSION`.
 - `packages/engines` : `votes.ts` (`VoteKind` sans `'host'`) et son test.
 - `apps/server` : `chat/message-views.ts` (tous les champs posés), `chat/chat.gateway.ts`,
   `chat/chat-room.service.ts`, `chat/library.service.ts` (les mentions toujours reçues), `rooms/votes.service.ts`
@@ -63,6 +81,6 @@ Aucune.
 - `apps/web` : `lib/chat-cache.ts` (clé par version, les autres effacées), `features/chat/composer/useSend.ts` (les
   mentions toujours envoyées), `features/chat/model.ts` (`Quote.mentions` lu tel quel) ; fixtures des tests.
 - Données : aucune migration (voir `design.md`, décision 4).
-- Docs : `RELEASE.md` (la prochaine release : `major --min-extension`).
-- Release : la prochaine, décidée par l'utilisateur, doit être `pnpm release major --min-extension` ; rien n'est
+- Docs : `RELEASE.md` (la prochaine release : `0.2.0 --min-extension` ; le garde-fou ; d'où vient la version minimale).
+- Release : la prochaine, décidée par l'utilisateur, doit être `pnpm release 0.2.0 --min-extension` ; rien n'est
   publié par ce changement.
