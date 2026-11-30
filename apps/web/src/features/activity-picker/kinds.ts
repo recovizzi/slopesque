@@ -80,6 +80,11 @@ export const KINDS: Kind[] = [
 ];
 
 export const ready = (c: ActivityChoice) => READY_ACTIVITIES.includes(c.activity);
+/** An activity chosen without its format (the host's « Activité » list in Partie), in the table's format: the
+ *  Demi-disque keeps its mode, the cards resume the game the table plays or last played (`CardsView.game`: the Trou du
+ *  cul for a table that never played; the Tarot with the table's seats) (openspec: update-chat-commands). */
+export const activityAlone = (a: ActivityChoice['activity'], table: CardGameKey): ActivityChoice =>
+  a === 'disk' ? { activity: 'disk', mode: null } : a === 'cards' ? cardsChoice(table) : { activity: a };
 /** The kind an activity belongs to (Low Tide: the web games). */
 export const kindOf = (activity: string) => (activity === 'lowtide' ? 'web' : activity);
 /** A kind none of whose formats can be played yet. */
