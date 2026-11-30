@@ -94,7 +94,7 @@ export class StorageService implements OnModuleInit {
   /** Room taken by Postgres and the stored pictures, against STORAGE_QUOTA_GB (data-retention, Place disponible). */
   async usage(): Promise<Usage> {
     const [row] = await this.db.execute<{ db: string; files: string | null }>(
-      sql`select pg_database_size(current_database())::text as db, (select sum(bytes)::text from media) as files`,
+      sql`select pg_database_size(current_database())::text as db, (select sum(bytes + coalesce(full_bytes, 0))::text from media) as files`,
     );
     const usedBytes = Number(row?.db ?? 0) + Number(row?.files ?? 0),
       quotaBytes = this.env.STORAGE_QUOTA_GB * 1024 ** 3;

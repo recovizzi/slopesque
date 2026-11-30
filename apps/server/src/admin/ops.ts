@@ -13,7 +13,7 @@ export const opsCommands: Record<string, Command> = {
       n: number;
       bytes: string;
       soon: number;
-    }>(sql`select usage, count(*)::int as n, sum(bytes)::text as bytes,
+    }>(sql`select usage, count(*)::int as n, sum(bytes + coalesce(full_bytes, 0))::text as bytes,
       count(*) filter (where expires_at < now() + interval '24 hours')::int as soon from media group by usage order by usage`);
     const u = await app.get(StorageService).usage();
     for (const r of rows) {

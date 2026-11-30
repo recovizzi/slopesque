@@ -81,6 +81,10 @@ export const media = pgTable(
     width: integer('width').notNull(),
     height: integer('height').notNull(),
     bytes: integer('bytes').notNull(),
+    // a chat image's large version, for the viewer (openspec update-image-formats); null: none (other usages, a small
+    // picture already whole in the version shown)
+    fullKey: text('full_key'),
+    fullBytes: integer('full_bytes'),
     createdAt: at('created_at'),
     expiresAt: timestamp('expires_at', { withTimezone: true }), // chat images: 7 days after the last sending
   },

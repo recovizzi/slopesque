@@ -106,7 +106,7 @@ describe.skipIf(!up)('pictures', () => {
     if (!a.ok || !b.ok || !c.ok) throw new Error('upload failed');
     expect(a.value.id).toBe(b.value.id);
     expect(c.value.id).not.toBe(a.value.id);
-    expect([a.value.w, a.value.h]).toEqual([1600, 1067]);
+    expect([a.value.w, a.value.h]).toEqual([800, 533]); // the version shown (its large one: image-formats.test.ts)
     expect(Math.max(c.value.w, c.value.h)).toBe(320);
     const img = await fetch(a.value.url);
     expect(img.headers.get('content-type')).toBe('image/webp');
@@ -118,8 +118,8 @@ describe.skipIf(!up)('pictures', () => {
   });
 
   it('any size is taken and compressed to the weight of its usage (noise: the hardest to compress)', async () => {
-    const w = 5000,
-      h = 3500,
+    const w = 4000,
+      h = 3000, // under 50 MB as a PNG (the most the server takes)
       noise = randomBytes(w * h * 3);
     const big = await sharp(noise, { raw: { width: w, height: h, channels: 3 } })
       .png({ compressionLevel: 1 })
@@ -137,7 +137,7 @@ describe.skipIf(!up)('pictures', () => {
       if (!r.ok) throw new Error(r.error);
       sizes[usage] = (await (await fetch(r.value.url)).arrayBuffer()).byteLength;
     }
-    expect(sizes.chat!).toBeLessThanOrEqual(450_000);
+    expect(sizes.chat!).toBeLessThanOrEqual(150_000);
     expect(sizes.sticker!).toBeLessThanOrEqual(90_000);
     expect(sizes.emoji!).toBeLessThanOrEqual(24_000);
     expect(sizes.photo!).toBeLessThanOrEqual(32_000);

@@ -1,0 +1,107 @@
+// A received file read as a picture (openspec: media-storage, Formats reçus): its format told by its bytes
+// (@slopesque/shared sniffImage), refused by name when it is not one we take; decoded by sharp, by libheif-js for a HEIC
+// (LGPL-3.0, WebAssembly: sharp's prebuilt libheif reads AVIF only), by bmp-ts for a BMP. In memory only: the file is
+// never written anywhere. A still picture is decoded once (oriented, reduced to the largest size kept) into raw
+// pixels that every try of the conversion starts from; an animation is read again by sharp at each try.
+import sharp, { type Sharp } from 'sharp';
+import { decode as decodeBmp } from 'bmp-ts';
+import { IMAGE_ERRORS, sniffImage, unsupportedFormat, type ImageFormat } from '@slopesque/shared';
+import { UserError } from '../errors.js';
+import { MAX_PIXELS } from './formats.js';
+
+export interface Decoded {
+  format: ImageFormat;
+  /** Its size, oriented (one picture of an animation). */
+  width: number;
+  height: number;
+  animated: boolean;
+  /** A new pipeline on the picture, oriented, at most the `side` asked for decode(). */
+  make: () => Sharp;
+}
+interface Pixels {
+  data: Buffer;
+  width: number;
+  height: number;
+  channels: 3 | 4;
+}
+
+const unreadable = () => new UserError(IMAGE_ERRORS.unreadable);
+
+/** A HEIC's main picture as RGBA pixels (the WebAssembly module is loaded at the first one). */
+async function heic(body: Buffer): Promise<Pixels> {
+  const { default: libheif } = await import('libheif-js/wasm-bundle.js');
+  const decoder = new libheif.HeifDecoder();
+  const images = decoder.decode(body);
+  try {
+    const image = images.find(i => i.is_primary()) ?? images[0];
+    if (!image) throw unreadable();
+    const width = image.get_width(),
+      height = image.get_height();
+    if (!width || !height || width * height > MAX_PIXELS) throw unreadable();
+    const data = await new Promise<Uint8ClampedArray>((ok, ko) =>
+      image.display({ data: new Uint8ClampedArray(width * height * 4), width, height }, r =>
+        r ? ok(r.data) : ko(unreadable()),
+      ),
+    );
+    return { data: Buffer.from(data.buffer, data.byteOffset, data.byteLength), width, height, channels: 4 };
+  } finally {
+    for (const i of images) i.free();
+    decoder.decoder.delete();
+  }
+}
+
+/** A BMP as pixels: RGBA when it has a real alpha channel (32 bits, not all transparent), else RGB. */
+function bmp(body: Buffer): Pixels {
+  const d = decodeBmp(body, { toRGBA: true, maxResolutionInMP: MAX_PIXELS / 1_000_000 });
+  let alpha = false;
+  if (d.bitPP === 32) for (let i = 3; i < d.data.length && !alpha; i += 4) alpha = d.data[i] !== 0;
+  if (alpha) return { data: d.data, width: d.width, height: d.height, channels: 4 };
+  const rgb = Buffer.alloc(d.width * d.height * 3);
+  for (let i = 0, j = 0; j < rgb.length; i += 4, j += 3) d.data.copy(rgb, j, i, i + 3);
+  return { data: rgb, width: d.width, height: d.height, channels: 3 };
+}
+
+/** The format of a file, by its bytes, or why it is refused (`heic`: HEIC turned on). */
+export function formatOf(body: Buffer, heic: boolean) {
+  const sniffed = sniffImage(body.subarray(0, 65_536));
+  if (!sniffed) throw unreadable();
+  if ('refused' in sniffed) throw new UserError(unsupportedFormat(sniffed.refused, heic));
+  if (sniffed.format === 'heic' && !heic) throw new UserError(IMAGE_ERRORS.heicOff);
+  return sniffed;
+}
+
+/** Reads a file for a conversion. `side`: the largest size that will be asked (`square`: its short side). */
+export async function decode(
+  body: Buffer,
+  o: { heic: boolean; animated: boolean; side: number; square: boolean },
+): Promise<Decoded> {
+  const sniffed = formatOf(body, o.heic);
+  const { format } = sniffed;
+  try {
+    let input: Sharp, width: number, height: number;
+    if (format === 'heic' || format === 'bmp') {
+      const p = format === 'heic' ? await heic(body) : bmp(body);
+      ({ width, height } = p);
+      input = sharp(p.data, { raw: { width, height, channels: p.channels } });
+    } else {
+      const animated = o.animated && sniffed.animated;
+      const open = () => sharp(body, { animated, limitInputPixels: MAX_PIXELS, failOn: 'none' }).rotate();
+      const meta = await sharp(body, { animated, limitInputPixels: MAX_PIXELS, failOn: 'none' }).metadata();
+      width = meta.autoOrient.width;
+      height = meta.pageHeight && (meta.pages ?? 1) > 1 ? meta.pageHeight : meta.autoOrient.height;
+      if ((meta.pages ?? 1) > 1) return { format, width, height, animated: true, make: open };
+      input = open();
+    }
+    // a still picture: decoded once, at the largest size that will be kept
+    const { data, info } = await input
+      .resize(o.side, o.side, { fit: o.square ? 'outside' : 'inside', withoutEnlargement: true })
+      .toColourspace('srgb')
+      .raw({ depth: 'uchar' })
+      .toBuffer({ resolveWithObject: true });
+    const raw = { width: info.width, height: info.height, channels: info.channels };
+    return { format, width, height, animated: false, make: () => sharp(data, { raw }) };
+  } catch (e) {
+    if (e instanceof UserError) throw e;
+    throw unreadable();
+  }
+}
