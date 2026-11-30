@@ -53,4 +53,4 @@
 - [x] 6.5 [shared] `activityChoice` en union ; instantané ; `cardGameOf`, `scoreKey`
 - [x] 6.6 [server] Les activités sur l'union ; la migration `0005` des règles (test) ; tests
 - [x] 6.7 [web] Les producteurs du choix (le choix « Activité » de l'hôte : `mode: null`, le premier jeu) ; tests ; e2e
-- [ ] 6.8 [check] `pnpm check`, `pnpm build`, les cinq suites e2e, `openspec validate --strict`
+- [x] 6.8 [check] `pnpm check` (21/21, `pnpm test:tools`), `pnpm build`, les cinq suites e2e (574 vérifications), `openspec validate --strict`
