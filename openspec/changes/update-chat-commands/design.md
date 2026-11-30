@@ -204,8 +204,9 @@ est grisé, un autre se choisit) plutôt que la note « Déjà en cours ».
 
 **Les jeux alignés** : dans la fenêtre, la liste des jeux est une grille de deux colonnes (`subgrid` par ligne) : les
 jeux dans la première, tous de la même largeur ; leurs nombres de joueurs dans la seconde, de la largeur des plus
-longs, alignés à gauche (la Coinche, sans choix, la laisse vide). Sous 560 px de large (le panneau à 360 px), une
-seule colonne : les nombres passent sous leur jeu, en retrait. Rejeté : une largeur fixe pour les nombres (fragile,
+longs, alignés à gauche (la Coinche, sans choix, la laisse vide), le libellé « Joueurs » au-dessus d'eux (retour du
+2026-11-30 : la description du jeu gagne en largeur). Sous 560 px de large (le panneau à 360 px), une
+seule colonne : les nombres passent sous leur jeu, en retrait, le libellé à leur gauche (les nombres tiennent). Rejeté : une largeur fixe pour les nombres (fragile,
 au gré des polices) ; les nombres toujours sous le jeu (une ligne de plus par jeu à la largeur habituelle).
 
 ## Risks / Trade-offs

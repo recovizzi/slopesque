@@ -17,11 +17,12 @@ converti ; ce changement les affiche et s'en sert.
   l'activité en cours, comme le screamer ; l'en-tête reste visible. Transitions : l'image grandit depuis sa vignette à
   l'ouverture, tout s'efface à la fermeture ; rien ne bouge avec « Animations réduites » (`prefers-reduced-motion`).
 - **Fermer** : un clic sur le fond (jamais sur l'image, même agrandie au-delà de sa place, ni sur un contrôle), le ✕
-  rond au-dessus du coin haut droit de la plus grande boîte, Échap. Le focus reste dans la visionneuse et revient à la vignette.
+  rond au-dessus du coin haut droit de la boîte de référence, Échap. Le focus reste dans la visionneuse et revient à la vignette.
 - **Contrôles** (boutons ronds sombres éclaircis, effet verre ; pastilles carrées arrondies pour les groupes), placés
-  d'après la **plus grande boîte** de la zone (jamais d'après l'image montrée : les mêmes places pour une petite image
-  et une grande, retour du 2026-11-30), sous son bord bas : à gauche la pastille **zoom** (−, +, « Recentrer ») et à sa droite la pastille **rotation** (⟲ 90°, ⟳ 90°,
-  « Remettre droit ») ; à droite **Copier l'image**, **Télécharger** (un petit menu : « WebP (tel quel) » et « PNG »
+  d'après une **boîte de référence paysage** (3:2, la plus grande qui tient dans la zone, jamais d'après l'image :
+  les mêmes places pour toute image, retour du 2026-11-30) : les pastilles **zoom** (−, +, « Recentrer ») et
+  **rotation** (⟲ 90°, ⟳ 90°, « Remettre droit »), verticales, en colonne au bord gauche de la zone ; sous le coin bas
+  droit de la boîte **Copier l'image**, **Télécharger** (un petit menu : « WebP (tel quel) » et « PNG »
   pour une image fixe, « WebP (tel quel) » et « GIF » pour une image animée d'au plus 60 images — au-delà le WebP
   seul, avec une note —, « GIF » seul pour un GIF d'un fournisseur ; le fichier nommé
   `slopesque-<auteur>-<date>.<ext>` par le panneau) et **Ouvrir dans un nouvel onglet** (la grande version).

@@ -65,29 +65,31 @@ toute la zone assombrie, centrée. Une **poignée de coin** tirée tourne l'imag
 et la zoome du rapport des distances au centre (fin / début), borné comme la molette (jamais sous l'ajustement) : le
 coin suit le pointeur.
 
-**Les contrôles et le ✕ sont placés aux coins de la taille maximale de l'image** (`maxFit`, `places` ; retour de
-l'utilisateur, 2026-11-30, second tour : « taille max = taille maximum d'image avec le placement dans les angles en
-haut et en bas, et non taille max de la fenêtre de l'extension (taille max avant zoom) »). La taille maximale est
-l'image droite, ses proportions gardées, agrandie ou réduite pour tenir dans la plus grande boîte, centrée : le ✕
-au-dessus de son coin haut droit, la rangée des contrôles sous son bord bas, de sa largeur (les pastilles sous le coin
-bas gauche, les boutons ronds sous le coin bas droit). Une petite image montrée à sa taille (la taille minimale) garde
-les places de sa taille maximale : les contrôles ne se resserrent pas au milieu. Ni le zoom ni la rotation ne les
-déplacent (calculés d'après l'image droite : un quart de tour ne fait pas fuir la pastille sous le pointeur) ; l'image
-passe dessous, d'où leur verre.
-
-**Règle de l'image étroite** : la rangée a une **largeur minimale** (`CONTROLS_MIN` = 338 px : deux pastilles de
-106 px — trois boutons de 32 px, 2 px entre eux et à l'intérieur, la bordure — séparées de 6 px, trois boutons ronds
-de 32 px séparés de 6 px, et 12 px entre les deux groupes). Une taille maximale plus étroite (une image en hauteur, un
-panneau de 360 px) : la rangée prend cette largeur, **centrée sur l'image**, puis ramenée dans la zone à 8 px de ses
-bords. Les groupes ne se chevauchent jamais et restent dans la zone assombrie ; centrée plutôt qu'alignée à gauche,
-la rangée reste sous l'image. Le ✕ reste au-dessus du coin haut droit de l'image ; s'il couvrirait l'encart (une image
-en hauteur à 360 px, un long texte), il passe juste à droite de l'encart (mesuré), à la même hauteur.
+**Le ✕ et les contrôles sont placés d'après une boîte de référence paysage, jamais d'après l'image** (`reference`,
+`places` ; retours de l'utilisateur du 2026-11-30 : second tour, « taille max = taille maximum d'image avec le
+placement dans les angles », puis, ayant choisi la variante D : « le placement des boutons doit être similaire que
+l'image soit portrait ou paysage, mais en gardant la dimension max de paysage, pour avoir un placement toujours
+cohérent et responsive avec le format de la fenêtre »). La **boîte de référence** est la plus grande boîte de
+proportions **3:2** qui tient dans la plus grande boîte (`maxBox`), centrée : toute sa hauteur à 3:2 quand la zone est
+plus large, toute sa largeur sinon. 3:2 plutôt que 16:9 : c'est la photo usuelle, et la boîte reste plus étroite que celle
+du panneau habituel (environ 1,7), ce qui garde ses coins (le ✕, les boutons ronds) bien à l'intérieur, loin de la
+colonne des pastilles, y compris dans une fenêtre étroite. Le ✕ est au-dessus de son coin haut droit, la rangée des
+boutons ronds (copier, télécharger, ouvrir : 108 px) sous son coin bas droit ; les pastilles de zoom et de rotation,
+**verticales** (`Toolbar orientation="vertical"` : l'orientation est une propriété de la bibliothèque, pas un re-style
+de `.toolbar`), l'une sous l'autre, en colonne collée au bord gauche de la zone (8 px), centrée sur la hauteur de la
+boîte. Les marges latérales de la plus grande boîte passent à 56 px (8 px, 38 px de pastille, 8 px) pour que l'image
+ne passe pas sous la colonne ; la boîte est ainsi centrée. L'image s'ouvre à sa propre taille ajustée (la taille
+minimale d'une petite image comprise), indépendante des contrôles. Ni le zoom ni la rotation ne déplacent les
+contrôles ; l'image passe dessous, d'où leur verre. Les contrôles restent dans la zone (à 360 px, la boîte de
+référence fait 232 × 155 px). Le ✕ qui couvrirait l'encart (un long texte) passe juste à sa droite (mesuré), à la même
+hauteur ; la colonne qui le couvrirait descend sous lui.
 
 Placements montrés en captures pour comparer : A (la rangée sous la plus grande boîte entière, premier tour), B (les
 pastilles collées aux bords gauche et droit de la zone, en colonne), C (une rangée de boutons au-dessus de la barre de
-réponse), retirés du code ; D (second tour : les pastilles en colonne collées au bord gauche de la zone, les boutons
-ronds sous le coin bas droit de l'image comme ici), gardé hors de la branche en attendant le choix de l'utilisateur
-entre D et E. E, celui-ci, est le placement par défaut. Rejeté : un zoom du
+réponse), E (les pastilles en rangée sous le coin bas gauche de l'image, les boutons ronds sous son coin bas droit,
+d'après l'image : une rangée de 338 px centrée sous une image en hauteur), retirés du code ; D (les pastilles en colonne
+sur le bord gauche) est le placement choisi. Remplacé : la règle de l'image étroite de E (`CONTROLS_MIN`, la rangée
+centrée sous l'image). Rejeté : un zoom du
 navigateur ou de la page (le panneau entier grandirait) ; `<img>` en taille réelle dans un défilement (pas de
 rotation, pas de zoom au pointeur) ; placer les contrôles d'après l'image montrée (ils se resserraient au milieu sur
 une petite image).
