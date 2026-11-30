@@ -1,6 +1,14 @@
 // Partie: the activity first (the host changes it, the others read it: GameInfo.tsx), then its settings — each
 // activity's own — and the reset of its ranking.
-import { ACTIVITY_NAMES, READY_ACTIVITIES, SCORE_NAMES, scoreKey, type ActivityChoice } from '@slopesque/shared';
+import {
+  ACTIVITY_NAMES,
+  CARD_GAMES,
+  READY_ACTIVITIES,
+  SCORE_NAMES,
+  cardsChoice,
+  scoreKey,
+  type ActivityChoice,
+} from '@slopesque/shared';
 import { useState } from 'react';
 import { request } from '../net';
 import { useStore } from '../store';
@@ -11,6 +19,11 @@ import { Button, ConfirmDialog, Field, Note, Select } from '../../design';
 import { DiskSettings } from '../../features/disk/DiskSettings';
 import { PollSettings } from '../../features/poll/PollWheel';
 import { WebSettings } from '../../features/web/WebSettings';
+
+/** The activity alone, as « Activité » picks it: the Demi-disque keeps its mode, the cards start with the first game
+ *  (the Tarot's seats: the table's). */
+const choiceOf = (a: ActivityChoice['activity']): ActivityChoice =>
+  a === 'disk' ? { activity: 'disk', mode: null } : a === 'cards' ? cardsChoice(CARD_GAMES[0].key) : { activity: a };
 
 /** The settings of the activity, for the host. */
 function ActivitySettings({ act }: { act: string }) {
@@ -44,7 +57,7 @@ export function GameTab() {
     if (!r.ok) fail(r.error ?? '');
   };
   const choose = async (a: ActivityChoice['activity']) =>
-    ack(await request('activity:choose', { choice: { activity: a } }));
+    ack(await request('activity:choose', { choice: choiceOf(a) }));
   return (
     <>
       <Field label="Activité">

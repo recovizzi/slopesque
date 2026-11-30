@@ -5,7 +5,7 @@
 // may inject the core's services, the ActivitySwitch included).
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
-import { activityChoice, READY_ACTIVITIES, type ActivityChoice } from '@slopesque/shared';
+import { ACTIVITY_NAMES, READY_ACTIVITIES, type ActivityChoice } from '@slopesque/shared';
 import { discovered } from '../discovered.js';
 import { RoomActivity, type Activity } from './activity.js';
 import { RoomRegistry } from './room-registry.js';
@@ -17,7 +17,7 @@ const isActivity = (x: unknown): x is Activity =>
 
 /** The protocol's order of the activities (chat, disk, poll, wheel, cards, lowtide): the hub runs them in it, so the
  *  rounds a switch cancels are said in it (« le tour du Demi-disque et la manche du Trou du cul sont annulés »). */
-const ORDER: readonly string[] = activityChoice.shape.activity.options;
+const ORDER: readonly string[] = Object.keys(ACTIVITY_NAMES);
 
 @Injectable()
 export class Activities implements OnModuleInit {

@@ -57,7 +57,9 @@ export class DiskActivity implements Activity {
 
   /** « Demi-disque », or with its mode (« Demi-disque · Amphithéâtre »). */
   label(c: ActivityChoice) {
-    return c.mode ? `${ACTIVITY_NAMES.disk} · ${DISK_MODE_NAMES[c.mode]}` : ACTIVITY_NAMES.disk;
+    return c.activity === 'disk' && c.mode
+      ? `${ACTIVITY_NAMES.disk} · ${DISK_MODE_NAMES[c.mode]}`
+      : ACTIVITY_NAMES.disk;
   }
 
   init(rt: RoomRt) {
@@ -102,7 +104,7 @@ export class DiskActivity implements Activity {
     for (const rt of this.rooms.all()) if (rt.slots.disk?.timer) clearTimeout(rt.slots.disk.timer);
   }
 
-  /** The format chosen with the activity: its voting mode. */
+  /** The format chosen with the activity: its voting mode (null: the one it has). */
   async choose(rt: RoomRt, to: ActivityChoice) {
     const d = rt.slots.disk;
     if (to.activity !== 'disk' || !to.mode || to.mode === { ...d.state.rules, ...d.state.pending }.mode) return;

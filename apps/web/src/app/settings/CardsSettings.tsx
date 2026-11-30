@@ -1,5 +1,14 @@
 // Partie, cards: moved here from App.tsx unchanged (the cards' own rewrite, task 3.2/3.3, takes it over).
-import { CARD_GAMES, CARD_PLAYERS, COINCHE_TARGETS, HOLDEM_EVERY, HOLDEM_STACKS, cardGameOf } from '@slopesque/shared';
+import {
+  CARD_GAMES,
+  CARD_PLAYERS,
+  COINCHE_TARGETS,
+  HOLDEM_EVERY,
+  HOLDEM_STACKS,
+  cardGameOf,
+  cardsChoice,
+  type CardGameKey,
+} from '@slopesque/shared';
 import { useState } from 'react';
 import { request } from '../net';
 import { useStore } from '../store';
@@ -85,9 +94,7 @@ export function CardsSettings() {
         <Select
           value={game}
           disabled={!host}
-          onChange={async v =>
-            ack(await request('activity:choose', { choice: { activity: 'cards', cardGame: v as 'tdc' } }))
-          }
+          onChange={async v => ack(await request('activity:choose', { choice: cardsChoice(v as CardGameKey) }))}
           options={CARD_GAMES.map(g => ({ value: g.key, label: g.name }))}
         />
       </Field>

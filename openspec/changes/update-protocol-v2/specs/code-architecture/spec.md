@@ -80,8 +80,9 @@ l'efface de l'appareil.
   l'extension installée
 
 #### Scenario: Un sondage avec un jeu de cartes
-- **WHEN** le panneau envoie `activity:choose` avec `{ activity: 'poll', cardGame: 'tarot' }`, ou des Cartes sans jeu
-- **THEN** le serveur refuse la demande (« Demande invalide ») ; le code qui la construirait ne compile pas
+- **WHEN** du code construit le choix `{ activity: 'poll', cardGame: 'tarot' }`, ou des Cartes sans jeu
+- **THEN** il ne compile pas ; envoyé quand même, le serveur refuse des Cartes sans jeu (« Demande invalide ») et ne
+  garde d'un Sondage que sa variante (le champ d'une autre retiré à la lecture, comme pour tout schéma du protocole)
 
 #### Scenario: Les règles d'un salon d'avant l'union
 - **WHEN** le serveur démarre sur une base dont un salon joue un Demi-disque choisi sans mode, ou des Cartes sans jeu

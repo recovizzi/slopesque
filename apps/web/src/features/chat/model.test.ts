@@ -253,9 +253,9 @@ describe('mentions', () => {
       members: members.map(x => ({ ...x, presence: present.includes(x.id) ? 'here' : 'away' })),
       cards: { seats } as CardsView,
     });
-    expect(activityHint(room({ activity: 'disk' }, ['lea', 'hugo']), 'lea')).toBe('les membres présents');
+    expect(activityHint(room({ activity: 'disk', mode: null }, ['lea', 'hugo']), 'lea')).toBe('les membres présents');
     expect(activityHint(room({ activity: 'chat' }, ['lea']), 'lea')).toBeNull();
-    const cards = { activity: 'cards' } as const;
+    const cards = { activity: 'cards', cardGame: 'tdc' } as const;
     expect(activityHint(room(cards, ['lea', 'hugo'], [seat('leo'), seat(null)]), 'lea')).toBe('les joueurs à la table');
     expect(activityHint(room(cards, ['lea', 'hugo'], [seat('lea'), seat(null)]), 'lea')).toBeNull(); // Hugo watches
   });

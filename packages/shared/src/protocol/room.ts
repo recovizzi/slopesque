@@ -3,8 +3,8 @@
 import { z } from 'zod';
 import type { ChatPage, EmojiView, GifRef, MessageView, Quote, StickerView } from './chat.js';
 import { TAROT_GAME } from './cards/tarot.js';
-import { CARD_GAME_KEYS, type CardsView } from './cards/table.js';
-import { keysOf, literals } from './common.js';
+import { CARD_GAME_KEYS, type CardGameKey, type CardsView } from './cards/table.js';
+import { keysOf, literals, same } from './common.js';
 import { DISK_MODES, type DiskView } from './disk.js';
 import type { PollView } from './poll.js';
 import type { WheelView } from './wheel.js';
@@ -88,17 +88,36 @@ export const ACTIVITY_NAMES = {
   lowtide: 'Low Tide',
 } as const;
 const ACTIVITIES = keysOf(ACTIVITY_NAMES);
-/** An activity and its format (/activity, the host's choice): the Demi-disque's mode, the card game (the Tarot: at 4
- *  or 5, its catalogue's seats). Only the activities in READY_ACTIVITIES can be chosen. */
-export const activityChoice = z.object({
-  activity: z.enum(ACTIVITIES),
-  mode: z.enum(DISK_MODES).optional(),
-  cardGame: z.enum(CARD_GAME_KEYS).optional(),
-  tarotPlayers: literals(TAROT_GAME.players).optional(),
-});
+/** An activity and its format (/activity, the host's choice; the activity played, kept in the room's rules): one
+ *  variant per activity, each with exactly its own fields (openspec: update-protocol-v2, decision 9). The Demi-disque's
+ *  mode (null: the one it has); the card game, always one (the Tarot: at 4 or 5, its catalogue's seats; null: the
+ *  table's). Only the activities in READY_ACTIVITIES can be chosen. */
+export const activityChoice = z.discriminatedUnion('activity', [
+  z.object({ activity: z.literal('chat') }),
+  z.object({ activity: z.literal('disk'), mode: z.enum(DISK_MODES).nullable() }),
+  z.object({ activity: z.literal('poll') }),
+  z.object({ activity: z.literal('wheel') }),
+  z.discriminatedUnion('cardGame', [
+    z.object({ activity: z.literal('cards'), cardGame: z.enum(CARD_GAME_KEYS).exclude([TAROT_GAME.key]) }),
+    z.object({
+      activity: z.literal('cards'),
+      cardGame: z.literal(TAROT_GAME.key),
+      tarotPlayers: literals(TAROT_GAME.players).nullable(),
+    }),
+  ]),
+  z.object({ activity: z.literal('lowtide') }),
+]);
 export type ActivityChoice = z.infer<typeof activityChoice>;
+same<ActivityChoice['activity'], (typeof ACTIVITIES)[number]>(true); // one variant per activity of the catalogue
 /** The activities the V1 can play now (grows with the milestones): all of them. */
 export const READY_ACTIVITIES: ActivityChoice['activity'][] = [...ACTIVITIES];
+/** The cards with this game, in its format as the table has it (the Tarot: its seats unchanged). */
+export const cardsChoice = (game: CardGameKey): ActivityChoice =>
+  game === TAROT_GAME.key
+    ? { activity: 'cards', cardGame: game, tarotPlayers: null }
+    : { activity: 'cards', cardGame: game };
+/** The card game an activity plays: the cards' own; another activity: the first game, the Trou du cul. */
+export const cardGameOf = (a: ActivityChoice): CardGameKey => (a.activity === 'cards' ? a.cardGame : CARD_GAME_KEYS[0]);
 export type SequencedEvent = RoomEvent & { seq: number };
 
 export const roomIntents = {

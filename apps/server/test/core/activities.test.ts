@@ -89,9 +89,9 @@ describe('Activities', () => {
     expect(list.all().map(a => a.key)).toEqual(['disk', 'poll']);
     expect(list.of('poll')).toBeInstanceOf(FakePoll);
     expect(list.of('wheel')).toBeUndefined();
-    expect(list.label({ activity: 'disk' })).toBe('Demi-disque');
+    expect(list.label({ activity: 'disk', mode: null })).toBe('Demi-disque');
     expect(list.label({ activity: 'wheel' })).toBe('wheel');
-    expect(list.ready({ activity: 'disk' })).toBe(false);
+    expect(list.ready({ activity: 'disk', mode: null })).toBe(false);
   });
 
   it('says who takes part in the activity played now: its own answer, else the members present', async () => {

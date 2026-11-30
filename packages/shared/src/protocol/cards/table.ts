@@ -17,14 +17,13 @@ export interface CardGameEntry {
   readonly players: readonly number[];
   readonly score: string;
 }
-/** The card games the table plays, in this order (the first: an activity choice's default). A new game: its domain
+/** The card games the table plays, in this order (the first: the cards' game when none is said, the table's first). A new game: its domain
  *  file declares its entry and its view (CardGameViews), and one line here. */
 export const CARD_GAMES = [TDC_GAME, TAROT_GAME, HOLDEM_GAME, COINCHE_GAME] as const;
 type Entry = (typeof CARD_GAMES)[number];
 export type CardGameKey = Entry['key'];
 /** The games' keys, for the intents' schemas (the activity choice, cards:players). */
 export const CARD_GAME_KEYS = CARD_GAMES.map(g => g.key) as [CardGameKey, ...CardGameKey[]];
-const isCardGame = (k: string | undefined): k is CardGameKey => CARD_GAME_KEYS.some(g => g === k);
 /** Every number of seats a game can have (cards:players: from the fewest to the most). */
 const SEATS = CARD_GAMES.flatMap(g => g.players);
 
@@ -71,9 +70,6 @@ export interface CardsTableView {
 }
 export type CardsView = CardsTableView & { [G in CardGameKey]: CardGameViews[G] | null };
 export const READY_CARD_GAMES: string[] = [...CARD_GAME_KEYS];
-/** The card game an activity choice plays (the first game, the Trou du cul, by default). */
-export const cardGameOf = (a: { cardGame?: string }): CardGameKey =>
-  isCardGame(a.cardGame) ? a.cardGame : CARD_GAME_KEYS[0];
 /** Each game's name (« Texas Hold'em »), as the server says it and the interface shows it. */
 export const CARD_GAME_NAMES = Object.fromEntries(CARD_GAMES.map(g => [g.key, g.name])) as {
   [G in Entry as G['key']]: G['name'];

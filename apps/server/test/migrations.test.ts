@@ -1,0 +1,67 @@
+// The data migrations, run on rows of the shape they convert: in a temporary table of the same name (it hides the real
+// one for this connection only, which stays untouched). Needs the development services (`pnpm services:up`); skipped
+// with a message when Postgres can't be reached.
+import { readFileSync } from 'node:fs';
+import net from 'node:net';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import postgres from 'postgres';
+import { activityChoice } from '@slopesque/shared';
+import { loadEnv } from '../src/config/env.js';
+
+const up = await new Promise<boolean>(res => {
+  const s = net
+    .connect(23432, 'localhost')
+    .on('connect', () => {
+      s.destroy();
+      res(true);
+    })
+    .on('error', () => res(false));
+});
+const migration = (name: string) => readFileSync(new URL(`../drizzle/${name}.sql`, import.meta.url), 'utf8');
+
+describe.skipIf(!up)('data migrations', () => {
+  let sql: postgres.Sql;
+  beforeAll(() => {
+    sql = postgres(loadEnv().DATABASE_URL, { max: 1, onnotice: () => {} });
+  });
+  afterAll(() => sql.end());
+
+  it('0005: each room’s activity in its variant of the union, nothing lost (twice: the same)', async () => {
+    const before: [object, object][] = [
+      [{ activity: 'chat' }, { activity: 'chat' }],
+      [{ activity: 'poll', mode: 'ray', cardGame: 'tarot' }, { activity: 'poll' }],
+      [{ activity: 'disk' }, { activity: 'disk', mode: null }],
+      [
+        { activity: 'disk', mode: 'amphi' },
+        { activity: 'disk', mode: 'amphi' },
+      ],
+      [{ activity: 'cards' }, { activity: 'cards', cardGame: 'tdc' }],
+      [
+        { activity: 'cards', cardGame: 'holdem', tarotPlayers: 5 },
+        { activity: 'cards', cardGame: 'holdem' },
+      ],
+      [
+        { activity: 'cards', cardGame: 'tarot' },
+        { activity: 'cards', cardGame: 'tarot', tarotPlayers: null },
+      ],
+      [
+        { activity: 'cards', cardGame: 'tarot', tarotPlayers: 5 },
+        { activity: 'cards', cardGame: 'tarot', tarotPlayers: 5 },
+      ],
+      [{ activity: 'lowtide' }, { activity: 'lowtide' }],
+      [{ activity: 'quiz' }, { activity: 'chat' }],
+    ];
+    await sql.begin(async tx => {
+      await tx`create temporary table rooms (id serial primary key, rules jsonb not null) on commit drop`;
+      for (const [activity] of before) await tx`insert into rooms (rules) values (${tx.json({ activity, scope: 4 })})`;
+      await tx`insert into rooms (rules) values (${tx.json({ cards: { bots: 'fort' } })})`; // no activity: untouched
+      for (let i = 0; i < 2; i++) await tx.unsafe(migration('0005_activity_choice_union'));
+      const rows = await tx<{ rules: Record<string, unknown> }[]>`select rules from rooms order by id`;
+      expect(rows.map(r => r.rules)).toEqual([
+        ...before.map(([, activity]) => ({ activity, scope: 4 })),
+        { cards: { bots: 'fort' } },
+      ]);
+      for (const [, activity] of before) expect(activityChoice.parse(activity)).toEqual(activity); // the wire's shape
+    });
+  });
+});

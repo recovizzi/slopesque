@@ -5,6 +5,7 @@ import {
   CARD_GAMES,
   DISK_MODE_NAMES,
   READY_ACTIVITIES,
+  cardsChoice,
   type ActivityChoice,
   type CardGameKey,
 } from '@slopesque/shared';
@@ -65,7 +66,7 @@ export const KINDS: Kind[] = [
     formats: CARD_GAMES.map(g => ({
       label: g.name,
       help: CARD_HELP[g.key],
-      choice: { activity: 'cards', cardGame: g.key },
+      choice: cardsChoice(g.key),
     })),
   },
   {
