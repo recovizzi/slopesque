@@ -52,7 +52,7 @@
 ## 6. La flèche du haut (2026-11-30)
 
 - [x] 6.1 [spec] « Modifier son message » : ↑ dans le champ vide modifie mon dernier message encore modifiable
-- [ ] 6.2 [web] `useDraft` : ↑ (champ vide, pas de suggestions, ni modification ni réponse) → le dernier de
+- [x] 6.2 [web] `useDraft` : ↑ (champ vide, pas de suggestions, ni modification ni réponse) → le dernier de
       `editableIds` ; tests
-- [ ] 6.3 [e2e] `run/message-edit.mjs` : ↑ ouvre la modification du dernier message, Entrée l'enregistre ; ↑ sans
+- [x] 6.3 [e2e] `run/message-edit.mjs` : ↑ ouvre la modification du dernier message, Entrée l'enregistre ; ↑ sans
       message modifiable ne fait rien

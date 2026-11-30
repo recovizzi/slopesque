@@ -32,16 +32,16 @@
 - [x] 6.1 [spec] Proposition, décisions 8 à 11 (`design.md`), « Commandes du chat » (le nombre de joueurs, « en
   cours », la règle de contexte de chaque commande, pas de `/aide`), « Activité Cartes et liste des jeux »,
   « Commandes du chat déclarées une fois » (le contexte) ; `update-protocol-v2` (décision 9) corrigé en place
-- [ ] 6.2 [shared] `ActivityChoice` : `players` pour chaque jeu de cartes (remplace `tarotPlayers`) ;
+- [x] 6.2 [shared] `ActivityChoice` : `players` pour chaque jeu de cartes (remplace `tarotPlayers`) ;
   `CardsTableView.round` ; `sameChoice` ; `hostStays` déplacé du serveur ; empreintes ; tests
-- [ ] 6.3 [server] migration `0008` (`tarotPlayers` → `players`) et son test ; `CardsActivity` (le nombre gardé comme
+- [x] 6.3 [server] migration `0008` (`tarotPlayers` → `players`) et son test ; `CardsActivity` (le nombre gardé comme
   « Joueurs », le libellé « Trou du cul à 6 ») ; `ActivitySwitch.choose` refuse le même choix ; `askKick` (texte) ;
   `round` dans la vue ; tests
-- [ ] 6.4 [web] La fenêtre : le nombre de joueurs de chaque jeu (`Segmented`, le réglage de la table d'abord), « en
+- [x] 6.4 [web] La fenêtre : le nombre de joueurs de chaque jeu (`Segmented`, le réglage de la table d'abord), « en
   cours » sur le format en cours, le même choix grisé avec sa raison ; tests
-- [ ] 6.5 [web] Le registre : `CommandContext` complet (`contextOf`), `when` de `/activity`, `/hote`,
+- [x] 6.5 [web] Le registre : `CommandContext` complet (`contextOf`), `when` de `/activity`, `/hote`,
   `/credit-social`, `/kick` ; la liste « / », la suite et la note « Commande inconnue » filtrées ; le même choix refusé
   par `/activity` ; les nombres de tout jeu dans la suite ; tests
-- [ ] 6.6 [e2e] `run/commands.mjs` : `/kick` hors d'une partie (pas proposé, refusé par une note), `/hote` absent pour
+- [x] 6.6 [e2e] `run/commands.mjs` : `/kick` hors d'une partie (pas proposé, refusé par une note), `/hote` absent pour
   l'hôte ; `run/cards.mjs` : le Tarot à 5 marqué « en cours », grisé à 5, choisi à 4 ; captures
-- [ ] 6.7 [check] `pnpm check`, `pnpm build`, les cinq suites e2e, `openspec validate update-chat-commands --strict`
+- [x] 6.7 [check] `pnpm check`, `pnpm build`, les cinq suites e2e, `openspec validate update-chat-commands --strict`

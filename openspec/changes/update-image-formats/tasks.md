@@ -45,7 +45,7 @@
 
 - [x] 5.1 [spec] « Réduction par le navigateur » : la compression sur l'appareil au-delà de 50 Mo, le refus pour le
       poids ; le texte et l'image collés ensemble (confirmé) ; décision 12 de `design.md`
-- [ ] 5.2 [web] `lib/image-file.ts` : les pas de compression, `heavyRefusal` (le message avec le poids) ; l'aperçu
+- [x] 5.2 [web] `lib/image-file.ts` : les pas de compression, `heavyRefusal` (le message avec le poids) ; l'aperçu
       refuse une animation ou un HEIC trop lourd ; `upload()` ; tests (canvas simulé), mesures dans `design.md`
-- [ ] 5.3 [e2e] `run/image-formats.mjs` : un BMP de plus de 50 Mo allégé et envoyé ; un HEIC de plus de 50 Mo refusé
+- [x] 5.3 [e2e] `run/image-formats.mjs` : un BMP de plus de 50 Mo allégé et envoyé ; un HEIC de plus de 50 Mo refusé
       dès l'aperçu
