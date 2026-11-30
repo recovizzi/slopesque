@@ -40,4 +40,4 @@
   les réglages de la table avec leurs défauts ; tests serveur (chaque champ envoyé)
 - [x] 5.6 [web] `request` typé par intention (`IntentArgs`), les producteurs corrigés ; les défauts des réglages de
   la table retirés du panneau ; fixtures des tests
-- [ ] 5.7 [check] `pnpm check`, `pnpm build`, les cinq suites e2e
+- [x] 5.7 [check] `pnpm check` (21/21 et `pnpm test:tools`), `pnpm build`, les cinq suites e2e (574 vérifications)
