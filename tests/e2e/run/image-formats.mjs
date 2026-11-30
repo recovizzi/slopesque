@@ -55,7 +55,11 @@ export async function imageFormats({ a, b }) {
   await shot(a.page, '05h-heic-no-preview');
   await a.frame.getByRole('button', { name: /^Image/ }).click();
   check(
-    await until(async () => (await a.frame.locator('.attach-bar .attach-thumb svg').count()) === 1),
+    await until(
+      async () =>
+        (await a.frame.locator('.attach-bar .attach-thumb').count()) === 1 &&
+        (await a.frame.locator('.attach-bar img').count()) === 0,
+    ),
     'formats: the HEIC waits above the field (a file icon)',
   );
   await say(a.frame, 'photo de mon iPhone');
