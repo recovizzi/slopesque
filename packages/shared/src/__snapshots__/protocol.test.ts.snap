@@ -35,6 +35,7 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "STORAGE",
   "UNREAD_CAP",
   "activityChoice",
+  "behindSide",
   "cardGameOf",
   "checkMentions",
   "countText",

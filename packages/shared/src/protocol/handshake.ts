@@ -39,14 +39,20 @@ export type FatalReason = 'protocol' | 'outdated' | 'code' | 'retired' | 'limite
 /** What the server says right after a connection is accepted. */
 export interface Hello {
   account: AccountView;
-  protocol: number;
   serverTime: number;
   insecure: boolean;
   server: ServerVersions;
 }
-/** What the server says of the versions: its own, the oldest extension it accepts, the latest release to download. */
+/** What the server says of the versions, in `hello` and with a refusal for the extension's version (`outdated`,
+ *  `protocol`): its own, its protocol's, the oldest extension it accepts, the latest release to download. */
 export interface ServerVersions {
   version: string;
+  protocol: number;
   minExtension: string;
   download: string;
 }
+/** After a refusal for another protocol, which side is behind (openspec: update-protocol-v2, decision 7): the server
+ *  when its protocol is older than mine (« Le serveur n'est pas encore à jour »), else this extension (« Mets
+ *  l'extension à jour »). */
+export const behindSide = (server: number, mine: number): 'server' | 'extension' =>
+  server < mine ? 'server' : 'extension';

@@ -22,7 +22,7 @@ export { HOLDEM_EVERY, HOLDEM_STACKS } from './cards/holdem.js';
 export { CARD_GAMES, CARD_GAME_NAMES, CARD_PLAYERS, READY_CARD_GAMES, cardGameOf } from './cards/table.js';
 export { DISK_MODE_NAMES } from './disk.js';
 export { EFFECT_MS, EFFECT_PARALLEL, ON_PHOTO } from './effects.js';
-export { handshakeSchema, protocolMinimum, versionBelow } from './handshake.js';
+export { behindSide, handshakeSchema, protocolMinimum, versionBelow } from './handshake.js';
 export { intents } from './intents.js';
 export { SCORE_NAMES, scoreKey } from './palmares.js';
 export { POLL_DURATIONS } from './poll.js';

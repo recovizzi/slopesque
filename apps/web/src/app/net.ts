@@ -49,12 +49,13 @@ export function connect() {
       set({
         versions: {
           version: e.data.version ?? '?',
+          protocol: e.data.protocol ?? 1, // unsaid: the published 0.1.0 server, protocol 1, the only one without it
           minExtension: e.data.minExtension ?? '?',
           download: e.data.download,
         },
-      }); // where to update
+      }); // where to update, or the server that is behind
     if (reason && FATAL.includes(reason)) {
-      s.close();
+      s.close(); // no retry on its own: the page says why (« Réessayer » there tries once)
       set({ conn: 'idle', fatal: reason });
       return;
     }

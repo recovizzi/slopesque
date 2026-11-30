@@ -1,8 +1,15 @@
 // Values shared by the server, the app and the extension. Durations in milliseconds unless said otherwise.
 
-/** The WebSocket protocol's version: a client with another one is asked to update the extension. Raised whenever an
- *  installed extension can't follow a change (nothing is kept for an older one; openspec: update-protocol-v2). 2: the
- *  published 0.1.0's compromises dropped (required mentions, every message field always present). */
+/** The WebSocket protocol's version: a client with another one is refused (an older one: « Mets l'extension à jour »;
+ *  a newer one: « Le serveur n'est pas encore à jour »). Nothing is kept for an older one (openspec: update-protocol-v2,
+ *  decision 8). 2: the published 0.1.0's compromises dropped (required mentions, every message field always present).
+ *  Can an extension already installed still work right with the new server?
+ *  - No → raise it: a field removed, renamed or now required in what the server reads (an intent's body, the
+ *    handshake) — a field added to an intent and always sent is one, never made optional to spare old extensions;
+ *    a changed meaning or type; an intent or a value the server now refuses; an event or a field the extension reads
+ *    removed or changed; a new value of a closed set it reads and couldn't show (an activity, an event type).
+ *  - Yes → leave it: a new event, field or intent it ignores or doesn't use; an optional server capability; a
+ *    server-only fix. No new minimum then: `pnpm release`'s guard reacts to this value only (tools/release-guard.mjs). */
 export const PROTOCOL_VERSION = 2;
 
 /** Room keys and drawn user codes: no I, L, O, 0 or 1 (they look alike). Defined by the engines (which depend on no
