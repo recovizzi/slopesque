@@ -160,8 +160,19 @@ Une animation, un HEIC ou une image que le navigateur ne lit pas, de plus de 50 
 (rien à alléger : le joueur le sait avant de choisir Image ou Sticker) ; une image fixe lisible l'est à l'envoi,
 seulement si la compression échoue. La règle vaut pour tous les usages de `upload()` (chat, sticker, emoji, photo).
 
-Mesures (Chromium de Playwright, ce poste, `MEASURES` ci-dessous) : voir la fin de la section, remplie avec les cas
-mesurés.
+Mesures (`reduceImage` dans le Chromium de Playwright, sur ce poste, images générées) :
+
+| Image choisie | Poids | Envoyée | Poids envoyé | Temps |
+|---|---|---|---|---|
+| BMP 3800 × 3800, dégradé lisse | 55,1 Mo | WebP 3800 × 3800 (1er pas) | 0,11 Mo | 2,2 s |
+| BMP 3800 × 3800, dégradé avec grain (une photo) | 55,1 Mo | WebP 3800 × 3800 (1er pas) | 8,0 Mo | 4,7 s |
+| PNG 4300 × 4300, bruit pur (le pire cas) | 55,9 Mo | WebP 4096 × 4096 (1er pas) | 12,3 Mo | 6,5 s |
+| PNG 8000 × 6000, bruit pur | 145 Mo | WebP 4096 × 3072 (1er pas) | 8,1 Mo | 5,1 s |
+| GIF animé ou HEIC de plus de 50 Mo | — | refusé dès l'aperçu | — | — |
+
+Le premier pas suffit toujours quand le navigateur écrit le WebP (Chrome, Firefox) : même du bruit pur à 4096 px tient
+sous 13 Mo. Les pas suivants servent au repli PNG (un navigateur sans encodeur WebP) et à un éventuel cas extrême ;
+les tests (`lib/image-file.test.ts`, canvas simulé) les parcourent tous.
 
 Rejeté : compresser sur le serveur au-delà de 50 Mo — le fichier devrait d'abord y arriver (la limite protège la
 mémoire du serveur, `express.raw`) ; relever la limite — même raison.
