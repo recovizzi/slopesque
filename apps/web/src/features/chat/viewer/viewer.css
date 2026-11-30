@@ -179,3 +179,42 @@
     font-size: var(--text-sm);
   }
 }
+
+/* COMPARISON ONLY (removed after the captures): layouts B and C */
+.viewer-controls.is-b {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  align-items: center;
+  justify-items: center;
+  row-gap: var(--space-3);
+  height: calc(var(--h) * 1px);
+}
+.viewer-controls.is-b > :nth-child(1) {
+  grid-area: 1 / 1;
+}
+.viewer-controls.is-b > :nth-child(2) {
+  grid-area: 2 / 1;
+}
+.viewer-controls.is-b > .viewer-gap {
+  grid-area: 1 / 2 / 4 / 3;
+}
+.viewer-controls.is-b > :nth-child(4) {
+  grid-area: 1 / 3;
+}
+.viewer-controls.is-b .popover {
+  grid-area: 2 / 3;
+}
+.viewer-controls.is-b > :last-child {
+  grid-area: 3 / 3;
+}
+.viewer-controls.is-b .toolbar {
+  flex-direction: column;
+}
+.viewer-controls.is-c {
+  justify-content: center;
+}
+.viewer-controls.is-c > .viewer-gap {
+  flex: 0 0 var(--space-3);
+}

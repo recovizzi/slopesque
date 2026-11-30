@@ -21,6 +21,17 @@ export type ViewerPart = 'media' | 'preview';
 
 /** The space kept around the largest box: above (the ✕, the info box), below (the controls, the reply bar). */
 export const MARGIN = { top: 56, bottom: 128, side: 16 };
+// COMPARISON ONLY (removed after the captures): the layouts B and C, chosen by localStorage 'slp-viewer-layout'
+export type Layout = 'a' | 'b' | 'c';
+export const layoutNow = (): Layout => {
+  try {
+    const v = localStorage.getItem('slp-viewer-layout');
+    return v === 'b' || v === 'c' ? v : 'a';
+  } catch {
+    return 'a';
+  }
+};
+const MARGINS = { a: MARGIN, b: { top: 56, bottom: 76, side: 64 }, c: MARGIN };
 /** A small picture opens enlarged until its long side is this share of the largest box's short side (never beyond the
  *  box): half — about 195 px in the usual panel, readable, at most ×3 for the usual small pictures. */
 export const MIN_SHARE = 0.5;
@@ -90,10 +101,10 @@ export function pictureOf(m: MessageView | undefined, part: ViewerPart): Picture
 /** The largest box a picture takes at rest, in the area. */
 export function maxBox(area: Size) {
   return {
-    x: MARGIN.side,
-    y: MARGIN.top,
-    w: Math.max(1, area.w - 2 * MARGIN.side),
-    h: Math.max(1, area.h - MARGIN.top - MARGIN.bottom),
+    x: MARGINS[layoutNow()].side,
+    y: MARGINS[layoutNow()].top,
+    w: Math.max(1, area.w - 2 * MARGINS[layoutNow()].side),
+    h: Math.max(1, area.h - MARGINS[layoutNow()].top - MARGINS[layoutNow()].bottom),
   };
 }
 
@@ -114,11 +125,26 @@ const GAP = 8,
  *  as wide (CONTROLS_MIN at least, kept in the area). */
 export function places(area: Size) {
   const box = maxBox(area),
+    l = layoutNow();
+  if (l === 'b')
+    return {
+      close: { x: area.w - GAP - BUTTON, y: GAP },
+      row: { x: GAP, y: box.y, w: area.w - 2 * GAP, h: box.h },
+      layout: l,
+    };
+  if (l === 'c')
+    return {
+      close: { x: area.w - GAP - BUTTON, y: GAP },
+      row: { x: (area.w - CONTROLS_MIN) / 2, y: area.h - 76 - 44, w: CONTROLS_MIN, h: 40 },
+      layout: l,
+    };
+  const
     w = Math.min(Math.max(box.w, CONTROLS_MIN), area.w - 2 * GAP);
   const inside = (x: number, width: number) => Math.max(GAP, Math.min(x, area.w - GAP - width));
   return {
     close: { x: inside(box.x + box.w - BUTTON, BUTTON), y: Math.max(GAP, box.y - GAP - BUTTON) },
-    row: { x: inside(box.x + (box.w - w) / 2, w), y: box.y + box.h + GAP, w },
+    row: { x: inside(box.x + (box.w - w) / 2, w), y: box.y + box.h + GAP, w, h: 40 },
+    layout: l,
   };
 }
 

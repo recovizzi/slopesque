@@ -113,7 +113,8 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
             <IconButton icon="close" label="Fermer" shape="round" tone="glass" tip onClick={onClose} />
           </div>
           <Controls
-            style={cssVars({ x: at.row.x, y: at.row.y, w: at.row.w })}
+            style={cssVars({ x: at.row.x, y: at.row.y, w: at.row.w, h: at.row.h })}
+            layout={at.layout}
             pic={pic}
             angle={angleOf(shown)}
             act={act}

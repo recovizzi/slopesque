@@ -37,9 +37,10 @@ interface ControlsProps {
   /** The downloaded file's name, given its extension. */
   name: (ext: DownloadAs) => string;
   link: RefObject<HTMLAnchorElement | null>;
+  layout: string;
 }
 
-export function Controls({ style, pic, angle, act, setView, size, name, link }: ControlsProps) {
+export function Controls({ style, pic, angle, act, setView, size, name, link, layout }: ControlsProps) {
   const [menu, setMenu] = useState(false);
   const turnBy = (dir: 1 | -1) => act((v, _, area) => (size ? turn(v, dir, size, area) : v));
   const { choices, note } = downloadChoices(pic);
@@ -51,7 +52,7 @@ export function Controls({ style, pic, angle, act, setView, size, name, link }: 
     setMenu(false);
   };
   return (
-    <div className="viewer-controls" style={style}>
+    <div className={`viewer-controls is-${layout}`} style={style}>
       <Toolbar label="Zoom" tone="glass">
         <IconButton icon="zoomOut" label="Dézoomer" tip onClick={() => act((v, f, a) => step(v, -1, f, a))} />
         <IconButton icon="zoomIn" label="Zoomer" tip onClick={() => act((v, f, a) => step(v, 1, f, a))} />
