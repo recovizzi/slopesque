@@ -259,3 +259,40 @@ body.kit #app {
   --list-row-gap: var(--space-4);
   --list-row-aside-gap: var(--space-4);
 }
+/* the glass pieces over a dark sample (IconButton, Toolbar), and a Lightbox over a framed area */
+.kit-dark {
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--shade-72);
+}
+.kit-dark figcaption {
+  color: var(--on-color);
+}
+.kit-lightbox-frame {
+  position: relative;
+  height: 260px;
+  max-width: 480px;
+  padding: var(--space-8);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.kit-lightbox-pic {
+  position: absolute;
+  left: 25%;
+  top: 22%;
+  width: 50%;
+  height: 50%;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent), var(--ok));
+}
+.kit-lightbox-close {
+  position: absolute;
+  right: calc(25% - var(--space-4));
+  top: var(--space-6);
+}
+.kit-lightbox-tools {
+  position: absolute;
+  left: 25%;
+  bottom: var(--space-6);
+}

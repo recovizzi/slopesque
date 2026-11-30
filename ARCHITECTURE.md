@@ -194,7 +194,8 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               Select, Checkbox, Range, FileInput, Icon (+ icons.tsx), Avatar, Badge, Counter, Crown, Chip / Dot,
               Stack, Thumb, Meter (valeur, parts empilées, paliers)
   composites/ plusieurs primitives et un comportement : Field, Note, EmptyState, Choice, Segmented, Tabs, Modal,
-              ConfirmDialog, Drawer, Popover / Menu / MenuItem, Floating (fenêtre près de son bouton : emoji, GIF), Toast /
+              ConfirmDialog, Drawer, Popover / Menu / MenuItem, Toolbar (une pastille de boutons, ← →), Lightbox (le
+              calque assombri et modal de la visionneuse, sur la zone de son parent), Floating (fenêtre près de son bouton : emoji, GIF), Toast /
               Toaster, HoverTip (l'infobulle de la bibliothèque, au survol et au focus : `data-tip`, la date d'un message, une absence ; `data-names`, les noms derrière un compte), PageCard, Panel / PanelHead, List / ListRow, DropZone (un
               fichier déposé), LoadingState, ImageGrid (une grille d'images à choisir : les
               stickers du salon), Timer (sur Meter), Countdown / Elapsed (temps restant,
@@ -208,7 +209,8 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               RulesSection
   cls.ts (cls, cssVars), hooks.ts, clock.ts (useNow) : sous toutes les couches ; index.ts : tout, réexporté
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
-            chat/ (messages/ composer/ gifs/ emoji/ commands/ : chaque commande déclarée une fois, registry.ts)
+            chat/ (messages/ composer/ gifs/ emoji/ commands/ : chaque commande déclarée une fois, registry.ts ;
+            viewer/ : la visionneuse d'image)
             poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
             rooms/  account/  palmares/  credit/  vote/  activity-picker/  web/
 lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), durées (time.ts), liens, emoji, appareil,

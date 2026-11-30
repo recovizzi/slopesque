@@ -2,7 +2,8 @@
 // commands after « / » and their arguments (features/chat/commands: « menu » after /activity runs it at once),
 // « @everyone », « @activity » and the members after « @ » (openspec: add-mentions) — and taken with the keyboard
 // (↑ ↓, Entrée or Tab, Échap) or a click; an emoji of the picker written at the caret.
-// While editing my message (openspec: add-message-edit), no command: « / » is text, Échap cancels the edit.
+// While editing my message (openspec: add-message-edit), no command (`plain`): « / » is text, Échap cancels the edit;
+// the image viewer's reply (add-image-viewer) has no command either.
 import type { KeyboardEvent, RefObject } from 'react';
 import { useStore } from '../../../app/store';
 import { applyEmojiSuggestion, suggest, type CustomEmoji, type Suggestion } from '../../../lib/emoji';
@@ -20,8 +21,8 @@ interface DraftDeps {
   command: (text: string) => Promise<void>;
   /** Escape with nothing suggested: no longer an edit, or a reply (true when there was one). */
   cancel: () => boolean;
-  /** My message is being edited: its text, never a command. */
-  editing: boolean;
+  /** No command: « / » is text (my message being edited, a reply from the image viewer). */
+  plain: boolean;
   /** A member taken from the suggestions after « @ »: he is the one meant by that name when the message is sent. */
   onMention: (who: { id: string; name: string }) => void;
 }
@@ -49,13 +50,13 @@ export function useDraft(d: DraftDeps) {
     d.setDraft(v);
     const input = d.inputRef.current!,
       st = useStore.getState();
-    const ctx = st.room && !d.editing ? contextOf(st.room, st.account?.id ?? '') : null;
+    const ctx = st.room && !d.plain ? contextOf(st.room, st.account?.id ?? '') : null;
     const args = ctx && argSuggestions(v, ctx);
     if (args) return args.length ? sg.show(args, input) : sg.hide();
-    const commands = d.editing ? null : commandSuggestions(v);
+    const commands = d.plain ? null : commandSuggestions(v);
     if (commands?.length) return sg.show(commands, input);
     const before = v.slice(0, input.selectionStart ?? v.length);
-    const q = v.startsWith('/') && !d.editing ? null : mentionQuery(before);
+    const q = v.startsWith('/') && !d.plain ? null : mentionQuery(before);
     if (q !== null) {
       const me = st.account?.id ?? '';
       const items = st.room
@@ -85,7 +86,7 @@ export function useDraft(d: DraftDeps) {
       onType(s.fill);
       return write(s.fill);
     }
-    if (draft.startsWith('/') && !d.editing) {
+    if (draft.startsWith('/') && !d.plain) {
       onType(`/${s.code} `);
       return write(`/${s.code} `);
     }

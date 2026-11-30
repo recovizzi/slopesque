@@ -1,12 +1,20 @@
 // The preview of a message's first link, read by the server (openspec: chat-activity, Aperçu des liens): a card (site,
-// title, description, picture), or a video — its thumbnail and a play button, the player loaded only after a click.
+// title, description, picture — a click opens it big, openspec: add-image-viewer), or a video — its thumbnail and a play button, the player loaded only after a click.
 import type { LinkPreview as Preview } from '@slopesque/shared';
 import { cls, cssVars, Icon, Pressable } from '../../../design';
 import { cssUrl } from '../model';
 
 const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer nofollow' } as const;
 
-export function LinkPreview({ p, playing, onPlay }: { p: Preview; playing: boolean; onPlay: () => void }) {
+interface LinkPreviewProps {
+  p: Preview;
+  playing: boolean;
+  onPlay: () => void;
+  /** A card's picture opens the image viewer (openspec: add-image-viewer). */
+  onOpen: () => void;
+}
+
+export function LinkPreview({ p, playing, onPlay, onOpen }: LinkPreviewProps) {
   const head = (
     <>
       <span className="lp-site">
@@ -52,7 +60,11 @@ export function LinkPreview({ p, playing, onPlay }: { p: Preview; playing: boole
         {head}
         {p.text && <p className="lp-desc">{p.text}</p>}
       </div>
-      {p.image && <img className="lp-image" src={p.image} alt="" loading="lazy" draggable={false} />}
+      {p.image && (
+        <Pressable className="lp-open" aria-label="Ouvrir l'image de l'aperçu en grand" onClick={onOpen}>
+          <img className="lp-image" src={p.image} alt="" loading="lazy" draggable={false} />
+        </Pressable>
+      )}
     </div>
   );
 }

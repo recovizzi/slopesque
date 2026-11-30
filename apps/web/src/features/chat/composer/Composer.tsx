@@ -83,7 +83,7 @@ export function Composer(props: ComposerProps) {
       else return false;
       return true;
     },
-    editing: !!editing,
+    plain: !!editing,
     onMention: who => setPicked(list => [who, ...list.filter(x => x.name !== who.name)]),
   });
   useEscapeChain(files, inputRef, menu || !!gif || !!emoji);
