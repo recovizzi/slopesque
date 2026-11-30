@@ -130,9 +130,9 @@ Toast et garde le texte. Le texte de ce champ n'est pas gardé sur l'appareil.
 - **THEN** 😍 s'ajoute aux réactions de la photo, aucun message n'est envoyé, un Toast dit « Réaction ajoutée »
 
 ### Requirement: Image retirée pendant la visionneuse
-Si l'image regardée disparaît (son auteur la retire en modifiant son message, le message n'est plus là, l'aperçu perd
-son image), la visionneuse MUST se fermer et un Toast MUST dire « L'image que tu regardais vient d'être retirée : elle
-n'est plus disponible. ». Changer de salon la ferme sans message.
+La visionneuse MUST se fermer si l'image regardée disparaît (son auteur la retire en modifiant son message, le
+message n'est plus là, l'aperçu perd son image), et un Toast MUST dire « L'image que tu regardais vient d'être
+retirée : elle n'est plus disponible. ». Changer de salon la ferme sans message.
 
 #### Scenario: Léa retire sa photo
 - **WHEN** Hugo regarde la photo de Léa et Léa la retire de son message
