@@ -34,9 +34,12 @@ export class ActivitySwitch implements OnModuleInit {
   }
 
   /** /activity: the host changes it at once; another player proposes it to a vote. Said with its name and format
-   *  (« Tarot à 5 »), as its activity says it. */
+   *  (« Tarot à 5 »), as its activity says it. The choice that would change nothing is refused (« Déjà en cours :
+   *  Tarot à 5. »): the panel greys it first. */
   async choose(rt: RoomRt, me: Account, choice: ActivityChoice): Promise<'applied' | 'vote'> {
     if (!this.activities.ready(choice)) throw new UserError('Cette activité arrive bientôt.');
+    const unchanged = this.activities.unchanged(rt, choice);
+    if (unchanged) throw new UserError(`Déjà en cours : ${unchanged}.`);
     const label = this.activities.label(choice);
     if (rt.room.hostId === me.id) {
       await this.to(rt, choice);

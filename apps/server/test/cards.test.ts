@@ -107,7 +107,7 @@ describe.skipIf(!up)('Trou du cul', () => {
     expect(await score()).toEqual(before); // taking a seat after the round doesn't count its points again
 
     // « Réinitialiser la partie »: the Trou du cul's ranking back to zero, the Palmarès kept
-    await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tdc' } });
+    await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tdc', players: null } });
     const kept = (await ask<unknown[]>(a, 'palmares:get')) as { value: unknown[] };
     expect(kept.value.length).toBeGreaterThan(0);
     expect((await ask(a, 'game:reset')).ok).toBe(false); // the host only

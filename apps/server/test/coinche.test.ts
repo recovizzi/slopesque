@@ -65,7 +65,9 @@ describe.skipIf(!up)('Coinche', () => {
       if (!j.ok) throw new Error(j.error);
       if (s === a) me = j.value.me;
     }
-    expect((await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'coinche' } })).ok).toBe(true);
+    expect(
+      (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'coinche', players: null } })).ok,
+    ).toBe(true);
     expect((await ask(a, 'coinche:target', { target: 1500 })).ok).toBe(false); // the host only
     expect((await ask(host, 'coinche:target', { target: 1500 })).ok).toBe(true);
     expect((await ask(host, 'coinche:target', { target: 1234 })).ok).toBe(false);

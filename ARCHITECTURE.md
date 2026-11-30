@@ -117,7 +117,7 @@ noyau sait d'autre vient des catalogues du protocole (`packages/shared`) : `READ
 de ce que déclare chaque domaine. L'interface lit les mêmes noms (réglages, fenêtre /activity, commandes, palmarès) :
 un nom d'activité, de jeu ou de mode du Demi-disque (`DISK_MODE_NAMES`) ne s'écrit qu'une fois. Les schémas des
 intentions en sont tirés (`activityChoice` : les clés d'`ACTIVITY_NAMES` et de `DISK_MODE_NAMES`, `players` depuis
-`TAROT_GAME.players` ; `cards:players` depuis les places de `CARD_GAMES` ; `coinche:say` depuis les valeurs et atouts
+les places de chaque jeu de `CARD_GAMES` ; `cards:players` depuis les places de `CARD_GAMES` ; `coinche:say` depuis les valeurs et atouts
 des moteurs), sans changer leur JSON (les empreintes de `protocol.test.ts`) ; une liste qui doit rester écrite telle
 que la version publiée la lit est liée à son type par une preuve à la compilation (`same<A, B>(true)`,
 `protocol/common.ts` : `holdem:act` et les coups des moteurs, `coinche:say` et `Coinche.Say`, les modes du Demi-disque).

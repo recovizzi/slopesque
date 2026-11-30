@@ -111,7 +111,8 @@ describe.skipIf(!up)('Sondage and Roulette', () => {
     if ((await ask(host, 'poll:next')).ok === false) {
       /* already blank */
     }
-    expect((await ask(host, 'activity:choose', { choice: { activity: 'poll' } })).ok).toBe(true);
+    const chosen = await ask(host, 'activity:choose', { choice: { activity: 'poll' } });
+    expect(chosen.ok || chosen.error === 'Déjà en cours : Sondage.').toBe(true); // the Sondage already played
     expect(
       (
         await ask(host, 'poll:publish', {

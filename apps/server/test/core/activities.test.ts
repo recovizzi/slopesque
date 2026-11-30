@@ -1,6 +1,7 @@
 // The activities found by Nest's discovery (Activities), with @nestjs/testing: a provider marked @RoomActivity() is
 // listed (in the protocol's order), two playing the same key are refused, a marked provider that isn't one too; who
-// takes part in the activity played now (« @activity »): its own answer, else the members present.
+// takes part in the activity played now (« @activity »): its own answer, else the members present; a choice that would
+// change nothing.
 import { Injectable } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
@@ -63,6 +64,9 @@ class FakeCards implements Activity {
   participants() {
     return ['seated'];
   }
+  played() {
+    return { seats: { tdc: 4, tarot: 5, holdem: 6, coinche: 4 } };
+  }
 }
 
 @RoomActivity()
@@ -99,6 +103,16 @@ describe('Activities', () => {
     expect(list.participants(at('cards'))).toEqual(['seated']);
     expect(list.participants(at('disk'))).toEqual(['here-1', 'here-2']);
     expect(list.participants(playing())).toEqual(['here-1', 'here-2']); // the chat
+  });
+
+  it('says a choice that would change nothing, with what is played (update-chat-commands, decision 9)', async () => {
+    const list = await activities(FakeCards, FakePoll),
+      tarot = playing(room({ rules: { activity: { activity: 'cards', cardGame: 'tarot', players: null } } }));
+    expect(list.unchanged(tarot, { activity: 'cards', cardGame: 'tarot', players: 5 })).toBe('Cartes');
+    expect(list.unchanged(tarot, { activity: 'cards', cardGame: 'tarot', players: null })).toBe('Cartes');
+    expect(list.unchanged(tarot, { activity: 'cards', cardGame: 'tarot', players: 4 })).toBeNull();
+    expect(list.unchanged(tarot, { activity: 'poll' })).toBeNull();
+    expect(list.unchanged(at('poll'), { activity: 'poll' })).toBe('Sondage');
   });
 
   it('refuses two activities playing the same key', async () => {

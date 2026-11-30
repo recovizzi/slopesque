@@ -2,7 +2,7 @@
 // écart, the poignées and the chelem, the tricks, each mark to the seat's last player; robots on the free seats.
 import { Injectable, Logger } from '@nestjs/common';
 import { Table, Tarot, TarotAI } from '@slopesque/engines';
-import { CARD_GAME_NAMES, type ActivityChoice } from '@slopesque/shared';
+import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
 import { Scores } from '../../../rooms/scores.service.js';
@@ -45,19 +45,6 @@ export class TarotGame implements CardGame {
     private readonly palmares: Palmares,
     private readonly options: TarotOptions,
   ) {}
-
-  /** « Tarot », or with its number of players (« Tarot à 5 »). */
-  label(c: ActivityChoice) {
-    return this.seats(c) ? `${this.name} à ${this.seats(c)}` : this.name;
-  }
-  /** Chosen at 4 or 5: the table's number of seats for the Tarot (null: the table's, unchanged). */
-  choose(rt: RoomRt, to: ActivityChoice) {
-    const seats = this.seats(to);
-    if (seats) rt.slots.cards.settings = { ...rt.slots.cards.settings, tarot: seats };
-  }
-  private seats(c: ActivityChoice) {
-    return c.activity === 'cards' && c.cardGame === 'tarot' ? c.tarotPlayers : null;
-  }
 
   init(rt: RoomRt) {
     rt.slots.tarot = null;

@@ -2,7 +2,7 @@
 // round cancelled when another activity or game is chosen, players taking a robot's seat or leaving it, /kick.
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { Table } from '@slopesque/engines';
-import { ACTIVITY_NAMES, cardGameOf, READY_CARD_GAMES, type ActivityChoice } from '@slopesque/shared';
+import { cardGameOf, choiceLabel, READY_CARD_GAMES, type ActivityChoice } from '@slopesque/shared';
 import type { Account } from '../../accounts/accounts.service.js';
 import { UserError } from '../../errors.js';
 import { RoomActivity, type Activity } from '../../rooms/activity.js';
@@ -37,10 +37,14 @@ export class CardsActivity implements Activity, OnModuleInit {
     });
   }
 
-  /** The game chosen, as it says itself (« Tarot à 5 »); « Cartes » without one. */
+  /** The game chosen, with its number of players when it has several and one was chosen (« Tarot à 5 », « Trou du
+   *  cul à 6 », « Coinche »). */
   label(c: ActivityChoice) {
-    const game = c.activity === 'cards' ? this.table.find(c.cardGame) : undefined;
-    return game ? (game.label?.(c) ?? game.name) : ACTIVITY_NAMES.cards;
+    return choiceLabel(c);
+  }
+  /** What the table plays beyond the activity: each game's number of seats (the host's, or chosen with the game). */
+  played(rt: RoomRt) {
+    return { seats: rt.slots.cards.settings };
   }
   /** Only the games the V1 plays (READY_CARD_GAMES). */
   ready(c: ActivityChoice) {
@@ -93,12 +97,14 @@ export class CardsActivity implements Activity, OnModuleInit {
     return lost;
   }
 
-  /** The game chosen, with its format (the Tarot with its number of players): its table; the game kept with the room
+  /** The game chosen, with its number of players (null: the table's), kept as the host's « Joueurs » of Partie: its
+   *  table, prepared at once (from the next deal while one of this game is played); the game kept with the room
    *  (`cardGame`, written when it changes), for « Cartes » chosen without a game, even after a restart (openspec:
-   *  update-chat-commands). */
+   *  update-chat-commands, decisions 4 and 8). */
   async choose(rt: RoomRt, to: ActivityChoice) {
     if (to.activity !== 'cards') return;
-    this.table.find(to.cardGame)?.choose?.(rt, to);
+    if (to.players !== null && rt.slots.cards.settings[to.cardGame] !== to.players)
+      await this.table.saveSettings(rt, { [to.cardGame]: to.players });
     this.table.prepare(rt, to.cardGame);
     if (rt.room.rules.cardGame !== to.cardGame) await this.rooms.saveRules(rt, 'cardGame', to.cardGame);
   }
@@ -155,7 +161,7 @@ export class CardsActivity implements Activity, OnModuleInit {
   /** /kick (or the button on his seat): a vote to make the late player leave the table. */
   async askKick(rt: RoomRt, me: string, name: string | null): Promise<'vote'> {
     const playing = activityOf(rt).activity === 'cards' && this.table.inRound(rt);
-    if (!playing) throw new UserError('/kick sert pendant une partie de cartes.');
+    if (!playing) throw new UserError('/kick ne sert que pendant une partie de cartes.');
     const late = this.table.lateSeat(rt);
     const lateName = late ? await this.members.nameOf(rt, late.user) : '';
     if (name && (!late || lateName.toLowerCase() !== name.toLowerCase())) {

@@ -62,6 +62,12 @@ export class DiskActivity implements Activity {
       : ACTIVITY_NAMES.disk;
   }
 
+  /** What it plays beyond the activity: its mode (the one pending first, as `choose` reads it). */
+  played(rt: RoomRt) {
+    const d = rt.slots.disk;
+    return { diskMode: { ...d.state.rules, ...d.state.pending }.mode };
+  }
+
   init(rt: RoomRt) {
     const saved = (rt.room.rules.disk ?? {}) as { rules?: D.DiskRules; round?: number };
     const round = saved.round ?? 1;

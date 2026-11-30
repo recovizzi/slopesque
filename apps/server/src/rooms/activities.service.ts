@@ -5,7 +5,14 @@
 // may inject the core's services, the ActivitySwitch included).
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
-import { ACTIVITY_NAMES, READY_ACTIVITIES, type ActivityChoice } from '@slopesque/shared';
+import {
+  ACTIVITY_NAMES,
+  READY_ACTIVITIES,
+  resolveChoice,
+  sameChoice,
+  type ActivityChoice,
+  type PlayedFormats,
+} from '@slopesque/shared';
 import { discovered } from '../discovered.js';
 import { RoomActivity, type Activity } from './activity.js';
 import { RoomRegistry } from './room-registry.js';
@@ -66,5 +73,14 @@ export class Activities implements OnModuleInit {
   same(a: ActivityChoice, b: ActivityChoice) {
     const of = this.of(a.activity);
     return a.activity === b.activity && of?.session?.(a) === of?.session?.(b);
+  }
+
+  /** The choice would change nothing (openspec: update-chat-commands, decision 9): the activity played now in the same
+   *  format, as every activity says what it plays (`played`). Its label then, as the chat says it (« Tarot à 5 »). */
+  unchanged(rt: RoomRt, choice: ActivityChoice): string | null {
+    const now = activityOf(rt);
+    if (now.activity !== choice.activity) return null;
+    const played = Object.assign({}, ...this.all().map(a => a.played?.(rt) ?? {})) as PlayedFormats;
+    return sameChoice(now, choice, played) ? this.label(resolveChoice(choice, played)) : null;
   }
 }

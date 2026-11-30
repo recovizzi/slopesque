@@ -61,6 +61,51 @@ describe.skipIf(!up)('data migrations', () => {
         ...before.map(([, activity]) => ({ activity, scope: 4 })),
         { cards: { bots: 'fort' } },
       ]);
+    });
+  });
+
+  it('0007: every card game with its number of players, the Tarot keeping its own (twice: the same)', async () => {
+    const before: [object, object][] = [
+      [{ activity: 'chat' }, { activity: 'chat' }],
+      [
+        { activity: 'disk', mode: 'amphi' },
+        { activity: 'disk', mode: 'amphi' },
+      ],
+      [
+        { activity: 'cards', cardGame: 'tdc' },
+        { activity: 'cards', cardGame: 'tdc', players: null },
+      ],
+      [
+        { activity: 'cards', cardGame: 'holdem' },
+        { activity: 'cards', cardGame: 'holdem', players: null },
+      ],
+      [
+        { activity: 'cards', cardGame: 'coinche' },
+        { activity: 'cards', cardGame: 'coinche', players: null },
+      ],
+      [
+        { activity: 'cards', cardGame: 'tarot', tarotPlayers: null },
+        { activity: 'cards', cardGame: 'tarot', players: null },
+      ],
+      [
+        { activity: 'cards', cardGame: 'tarot', tarotPlayers: 5 },
+        { activity: 'cards', cardGame: 'tarot', players: 5 },
+      ],
+      [
+        { activity: 'cards', cardGame: 'holdem', players: 3 },
+        { activity: 'cards', cardGame: 'holdem', players: 3 },
+      ],
+      [
+        { activity: 'cards', cardGame: 'coinche', players: 6 },
+        { activity: 'cards', cardGame: 'coinche', players: null },
+      ],
+    ];
+    await sql.begin(async tx => {
+      await tx`create temporary table rooms (id serial primary key, rules jsonb not null) on commit drop`;
+      for (const [activity] of before) await tx`insert into rooms (rules) values (${tx.json({ activity, scope: 2 })})`;
+      for (let i = 0; i < 2; i++) await tx.unsafe(migration('0007_activity_choice_players'));
+      const rows = await tx<{ rules: Record<string, unknown> }[]>`select rules from rooms order by id`;
+      expect(rows.map(r => r.rules)).toEqual(before.map(([, activity]) => ({ activity, scope: 2 })));
       for (const [, activity] of before) expect(activityChoice.parse(activity)).toEqual(activity); // the wire's shape
     });
   });

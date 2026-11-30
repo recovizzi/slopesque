@@ -1,6 +1,6 @@
-// formatAway: the rounded unit of an absence, and its boundaries.
-import { describe, expect, test } from 'vitest';
-import { formatAway } from './away.js';
+// formatAway: the rounded unit of an absence, and its boundaries; /hote refused (hostStays) or possible (hostGone).
+import { describe, expect, it, test } from 'vitest';
+import { formatAway, hostGone, hostStays } from './away.js';
 
 const min = (n: number) => n * 60_000;
 const hour = (n: number) => n * 3_600_000;
@@ -43,5 +43,35 @@ describe('formatAway', () => {
   });
   test('never a long count of minutes', () => {
     expect(formatAway(min(4320))).toBe('3 j');
+  });
+});
+
+describe('hostStays', () => {
+  const now = 1_000_000_000,
+    away = (ms: number) => ({ presence: 'away' as const, awaySince: now - ms });
+  it('the absence as the players list writes it, the wait rounded up', () => {
+    expect(hostStays({ presence: 'here', awaySince: null }, now)).toBe(
+      "L'hôte est là : tu pourras prendre sa place s'il est absent depuis 5 min.",
+    );
+    expect(hostStays(away(2 * 60_000), now)).toBe(
+      "L'hôte est absent depuis 2 min : tu pourras prendre sa place dans 3 min.",
+    );
+    expect(hostStays(away(10_000), now)).toBe(
+      "L'hôte est absent depuis 1 min : tu pourras prendre sa place dans 5 min.",
+    );
+    expect(hostStays(away(4 * 60_000 + 59_000), now)).toBe(
+      "L'hôte est absent depuis 4 min : tu pourras prendre sa place dans 1 min.",
+    );
+  });
+});
+
+describe('hostGone', () => {
+  const now = 1_000_000_000;
+  it('away for 5 min or more, gone, or no longer a member', () => {
+    expect(hostGone(undefined, now)).toBe(true);
+    expect(hostGone({ presence: 'gone', awaySince: now - 1000 }, now)).toBe(true);
+    expect(hostGone({ presence: 'away', awaySince: now - 5 * 60_000 }, now)).toBe(true);
+    expect(hostGone({ presence: 'away', awaySince: now - 5 * 60_000 + 1 }, now)).toBe(false);
+    expect(hostGone({ presence: 'here', awaySince: null }, now)).toBe(false);
   });
 });

@@ -2,7 +2,7 @@
 // the points of each role to the seat's last player, the robots on the free seats.
 import { Injectable } from '@nestjs/common';
 import { Table, Tdc } from '@slopesque/engines';
-import { CARD_GAME_NAMES } from '@slopesque/shared';
+import { CARD_GAME_NAMES, cardsChoice } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
@@ -77,7 +77,7 @@ export class TdcGame implements CardGame {
     await this.rooms.setLive(rt, 'cards', 'tdc');
     c.settled = false;
     c.turnSince = Date.now();
-    await this.switcher.enter(rt, { activity: 'cards', cardGame: 'tdc' });
+    await this.switcher.enter(rt, cardsChoice('tdc'));
     const robots = c.seats.filter(s => !s.user).length,
       t = rt.slots.tdc!;
     await this.voice.say(
