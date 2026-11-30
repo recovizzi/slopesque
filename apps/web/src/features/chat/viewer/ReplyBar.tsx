@@ -1,11 +1,12 @@
 // The image viewer's reply bar, at the bottom of its area (openspec: add-image-viewer): a field with the chat field's
 // suggestions (`:co` emoji, « @ » mentions; no command: « / » is text), « + » for the emoji only (the chat's emoji
 // picker) and « Envoyer ». It answers the picture's message (its quote above the reply), or reacts to it with a single
-// emoji; the viewer stays open, the field empties, a Toast confirms. Its text is not kept on the device. The Toasts
-// stand above it (data-toast-floor).
+// emoji (one I already gave: a reply); the viewer stays open, the field empties, a Toast confirms. Its text is not
+// kept on the device. On the glass surface of the round buttons (a dark field, light text). The Toasts stand above it
+// (data-toast-floor).
 import { useRef, useState, type FormEvent } from 'react';
 import type { MessageView } from '@slopesque/shared';
-import { IconButton, TextInput } from '../../../design';
+import { Glass, IconButton, TextInput } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { SuggestionList, useSuggestions } from '../composer/Suggestions';
 import { useDraft } from '../composer/useDraft';
@@ -61,7 +62,7 @@ export function ReplyBar({ m, custom, onBusy }: ReplyBarProps) {
 
   return (
     <>
-      <form className="viewer-reply" data-toast-floor="" onSubmit={e => void send(e)}>
+      <Glass as="form" className="viewer-reply" data-toast-floor="" onSubmit={(e: FormEvent) => void send(e)}>
         <TextInput
           ref={inputRef}
           name="viewer-reply"
@@ -82,7 +83,7 @@ export function ReplyBar({ m, custom, onBusy }: ReplyBarProps) {
           onClick={e => openEmoji(emoji ? null : e.currentTarget)}
         />
         <IconButton icon="send" label="Envoyer" tip type="submit" disabled={sending} />
-      </form>
+      </Glass>
       <SuggestionList list={suggestions} onChoose={typing.complete} />
       {emoji && <EmojiPicker anchor={emoji} keepOpen onPick={typing.insert} onClose={() => openEmoji(null)} />}
     </>

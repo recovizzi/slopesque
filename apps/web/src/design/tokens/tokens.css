@@ -21,6 +21,11 @@
   --on-color: #fff; /* text and icons on a coloured background (a player's colour, a filled button) */
   --paper: #fff; /* a white surface in both themes (a framed page, a trump, a badge on the felt) */
   --ink: #1c1b19; /* dark text on such a surface (a card's values, the wheel's labels) */
+  --glass-tint: color-mix(
+    in srgb,
+    var(--ink) 82%,
+    var(--on-color)
+  ); /* the glass surface's ink (glass.css), both themes */
   --ok: #1f9d55; /* yes, given, strong */
   --ok-text: #2c8a4b; /* a success said in a line */
   --warn: #d88a00; /* medium (a code's strength) */

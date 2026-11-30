@@ -1,24 +1,28 @@
 import type { MessageView } from '@slopesque/shared';
 import { describe, expect, test } from 'vitest';
 import {
+  angleOf,
   bounds,
   clampPan,
   cover,
   downloadChoices,
+  downloadName,
   downloadUrl,
   dragAngle,
-  fileName,
+  dragCorner,
   fitPicture,
+  LONG_ANIMATION,
   MARGIN,
-  mediaId,
+  maxBox,
   pan,
   pictureOf,
+  places,
   rest,
+  rotatedCanvas,
   START,
   step,
   toggleCover,
   turn,
-  turnedCanvas,
   upright,
   wheelFactor,
   zoomAt,
@@ -45,9 +49,36 @@ describe('the rest fit', () => {
     near(f.w, box); // its width stands upright: the box's height
     near(f.w / f.h, 1600 / 900);
   });
-  test('never above its own size', () => {
-    const f = fitPicture({ w: 100, h: 50 }, AREA, 0);
-    expect([f.w, f.h]).toEqual([100, 50]);
+  test('a picture between the minimum and the box: its own size', () => {
+    const f = fitPicture({ w: 300, h: 200 }, AREA, 0);
+    expect([f.w, f.h]).toEqual([300, 200]);
+  });
+  test('a small picture: enlarged until its long side is half the box’s short side, never beyond the box', () => {
+    const box = maxBox(AREA),
+      least = Math.min(box.w, box.h) / 2;
+    const f = fitPicture({ w: 120, h: 80 }, AREA, 0);
+    near(f.w, least);
+    near(f.h, (least * 80) / 120);
+    const strip = fitPicture({ w: 200, h: 4 }, AREA, 0); // its long side counts: not stretched to the box's height
+    near(strip.w, least);
+    // the usual panel's box (the reference capture: 748 × 387): a 120 × 80 picture at 193.5 × 129
+    const usual = { w: 748 + 2 * MARGIN.side, h: 387 + MARGIN.top + MARGIN.bottom };
+    near(fitPicture({ w: 120, h: 80 }, usual, 0).h, 129);
+  });
+});
+
+describe('the controls’ places', () => {
+  test('from the largest box, never from the picture: the ✕ above its top right corner, the row under it', () => {
+    const area = { w: 780, h: 571 },
+      box = maxBox(area),
+      at = places(area);
+    expect(at.close).toEqual({ x: box.x + box.w - 32, y: box.y - 8 - 32 });
+    expect(at.row).toEqual({ x: box.x, y: box.y + box.h + 8, w: box.w });
+  });
+  test('at 360 px: the row at least as wide as its controls, kept in the area', () => {
+    const at = places({ w: 344, h: 500 });
+    expect(at.row.w).toBe(328);
+    expect(at.row.x).toBe(8);
   });
 });
 
@@ -108,12 +139,32 @@ describe('pan and cover', () => {
 });
 
 describe('rotation', () => {
-  test('a quarter turn each way, the free angle dropped; upright again', () => {
+  test('a quarter turn each way, always 90° its own way: the quarters cumulate across a full turn', () => {
     const v: View = { ...START, free: 17 };
-    expect(turn(v, 1, PIC, AREA)).toMatchObject({ quarter: 1, free: 0 });
-    expect(turn(START, -1, PIC, AREA).quarter).toBe(3);
-    expect(turn({ ...START, quarter: 3 }, 1, PIC, AREA).quarter).toBe(0);
-    expect(upright({ ...v, quarter: 2 })).toMatchObject({ quarter: 0, free: 17 - 17 });
+    expect(turn(v, 1, PIC, AREA)).toMatchObject({ quarter: 1, free: 17 });
+    expect(turn(START, -1, PIC, AREA).quarter).toBe(-1);
+    const full = turn({ ...START, quarter: 3 }, 1, PIC, AREA);
+    expect(angleOf(full)).toBe(360); // 270° → 360°, never back to 0° (−270°)
+    expect(angleOf(turn(full, 1, PIC, AREA))).toBe(450);
+  });
+  test('upright: the nearest multiple of 360°, the shortest way', () => {
+    expect(upright({ ...START, quarter: 2, free: 17 })).toMatchObject({ quarter: 4, free: 0 }); // 197° → 360°
+    expect(upright({ ...START, quarter: 1, free: 60 })).toMatchObject({ quarter: 0, free: 0 }); // 150° → 0°
+    expect(upright({ ...START, quarter: 7 })).toMatchObject({ quarter: 8 }); // 630° → 720°
+    expect(upright({ ...START, quarter: -1 }).quarter).toBe(0); // −90° → 0° (never −0)
+    expect(Object.is(upright({ ...START, quarter: -1 }).quarter, -0)).toBe(false);
+  });
+  test('a corner dragged: turned by the pointer’s angle, zoomed by its distance to the centre, never below rest', () => {
+    const fit = fitPicture(PIC, AREA, 0),
+      c = { x: 300, y: 300 };
+    const out = dragCorner(START, 30, c, { x: 400, y: 300 }, { x: 500, y: 300 }, fit, AREA);
+    expect(out).toMatchObject({ free: 30, scale: 2 });
+    const zoomed = { ...START, scale: 2 };
+    expect(dragCorner(zoomed, 0, c, { x: 400, y: 300 }, { x: 350, y: 300 }, fit, AREA).scale).toBe(1);
+    expect(dragCorner(zoomed, -10, c, { x: 400, y: 300 }, { x: 310, y: 300 }, fit, AREA)).toMatchObject({
+      scale: 1,
+      free: -10,
+    });
   });
   test('a corner dragged round the centre: its angle', () => {
     const c = { x: 0, y: 0 };
@@ -121,10 +172,14 @@ describe('rotation', () => {
     near(dragAngle(c, { x: 10, y: 0 }, { x: 0, y: -10 }), -90);
     near(dragAngle(c, { x: -10, y: 1 }, { x: -10, y: -1 }), (2 * (Math.atan2(1, 10) * 180)) / Math.PI);
   });
-  test('the copy: its canvas turned by its quarter turns', () => {
-    expect(turnedCanvas(400, 300, 0)).toEqual({ width: 400, height: 300, angle: 0 });
-    expect(turnedCanvas(400, 300, 1)).toEqual({ width: 300, height: 400, angle: Math.PI / 2 });
-    expect(turnedCanvas(400, 300, -1)).toEqual({ width: 300, height: 400, angle: (3 * Math.PI) / 2 });
+  test('the copy: its canvas the box of the picture turned by any angle', () => {
+    expect(rotatedCanvas(400, 300, 0)).toEqual({ width: 400, height: 300, angle: 0 });
+    expect(rotatedCanvas(400, 300, 90)).toEqual({ width: 300, height: 400, angle: Math.PI / 2 });
+    expect(rotatedCanvas(400, 300, -90)).toEqual({ width: 300, height: 400, angle: (3 * Math.PI) / 2 });
+    expect(rotatedCanvas(400, 300, 450)).toMatchObject({ width: 300, height: 400 });
+    // 120°: 1200 × 800 → 1200 cos 60 + 800 sin 60 = 1292.8, 1200 sin 60 + 800 cos 60 = 1439.2 (rounded up)
+    expect(rotatedCanvas(1200, 800, 120)).toMatchObject({ width: 1293, height: 1440 });
+    expect(rotatedCanvas(100, 100, 45)).toMatchObject({ width: 142, height: 142 });
   });
 });
 
@@ -135,6 +190,7 @@ describe('the picture and its files', () => {
     src: 'http://s/media/abc',
     full: null,
     animated: false,
+    frames: 1,
     w: 800,
     h: 600,
     gif: null,
@@ -148,6 +204,7 @@ describe('the picture and its files', () => {
       provider: false,
       original: null,
       animated: false,
+      frames: 1,
     });
     expect(pictureOf(msg({ media: { ...media, kind: 'gif', src: 'https://gif/x.gif' } }), 'media')?.provider).toBe(
       true,
@@ -178,18 +235,35 @@ describe('the picture and its files', () => {
     const p = pictureOf(msg({ media: { ...media, kind: 'gif', src: gif.url, animated: true, gif } }), 'media')!;
     expect([p.provider, p.original, p.large]).toEqual([true, 'https://g/x.gif', 'https://g/x.webp']);
   });
-  test('the download: its choices, the server’s address, the file’s name', () => {
-    const ours = { src: 'x', large: 'x', size: null, provider: false, original: null, animated: false };
-    expect(downloadChoices(ours).map(c => c.label)).toEqual(['WebP (tel quel)', 'PNG']);
-    expect(downloadChoices({ ...ours, animated: true }).map(c => c.as)).toEqual(['webp', 'gif']);
-    const provider = { ...ours, provider: true, animated: true };
-    expect(downloadChoices({ ...provider, original: 'https://g/x.gif' })).toEqual([{ as: 'gif', label: 'GIF' }]);
-    expect(downloadChoices(provider)).toEqual([{ as: 'webp', label: 'WebP (tel quel)' }]);
+  test('the download: its choices (a long animation: WebP only, and why), the server’s address', () => {
+    const ours = { src: 'x', large: 'x', size: null, provider: false, original: null, animated: false, frames: 1 };
+    const labels = (p: typeof ours) => downloadChoices(p).choices.map(c => c.label);
+    expect(labels(ours)).toEqual(['WebP (tel quel)', 'PNG']);
+    expect(downloadChoices({ ...ours, animated: true, frames: 60 })).toEqual({
+      choices: [
+        { as: 'webp', label: 'WebP (tel quel)' },
+        { as: 'gif', label: 'GIF' },
+      ],
+      note: null,
+    });
+    expect(downloadChoices({ ...ours, animated: true, frames: 61 })).toEqual({
+      choices: [{ as: 'webp', label: 'WebP (tel quel)' }],
+      note: LONG_ANIMATION,
+    });
+    const provider = { ...ours, provider: true, animated: true, frames: 0 };
+    expect(downloadChoices({ ...provider, original: 'https://g/x.gif' }).choices).toEqual([
+      { as: 'gif', label: 'GIF' },
+    ]);
+    expect(labels(provider)).toEqual(['WebP (tel quel)']);
     expect(downloadUrl('https://s.test/media/abc', 'png')).toBe('https://s.test/media/abc/download?as=png');
     expect(downloadUrl('https://s.test/media/abc.webp', 'webp')).toBe('https://s.test/media/abc/download?as=webp');
     expect(downloadUrl('https://media.giphy.com/x.gif', 'gif')).toBeNull();
-    expect(mediaId('https://s.test/media/abc')).toBe('abc');
-    expect(fileName('attachment; filename="la-vue.png"', 'abc', 'png')).toBe('la-vue.png');
-    expect(fileName(null, 'abc', 'webp')).toBe('slopesque-abc.webp');
+  });
+  test('the file’s name: the author slugged, the message’s date and time in the player’s time zone', () => {
+    const at = new Date(2026, 10, 30, 13, 17).getTime(); // local time
+    expect(downloadName('Léa', at, 'webp')).toBe('slopesque-lea-2026-11-30-1317.webp');
+    expect(downloadName('  Zoé & Ånders_42 ', at, 'png')).toBe('slopesque-zoe-anders-42-2026-11-30-1317.png');
+    expect(downloadName('🦊', new Date(2026, 0, 5, 9, 3).getTime(), 'gif')).toBe('slopesque-2026-01-05-0903.gif');
+    expect(downloadName('x'.repeat(40), at, 'gif')).toBe(`slopesque-${'x'.repeat(32)}-2026-11-30-1317.gif`);
   });
 });

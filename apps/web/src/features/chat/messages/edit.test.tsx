@@ -44,15 +44,35 @@ test('the pencil, right of « Répondre », on my messages I may still edit only
     msg(2, 'hugo', 'salut', 50_000),
     msg(4, 'lea', '', 30_000, {
       kind: 'media',
-      media: { kind: 'sticker', src: null, full: null, animated: false, w: 0, h: 0, gif: null, removed: false },
+      media: {
+        kind: 'sticker',
+        src: null,
+        full: null,
+        animated: false,
+        frames: 1,
+        w: 0,
+        h: 0,
+        gif: null,
+        removed: false,
+      },
     }),
     msg(5, 'lea', 'avec une image', 20_000, {
       kind: 'media',
-      media: { kind: 'sticker', src: null, full: null, animated: false, w: 0, h: 0, gif: null, removed: false },
+      media: {
+        kind: 'sticker',
+        src: null,
+        full: null,
+        animated: false,
+        frames: 1,
+        w: 0,
+        h: 0,
+        gif: null,
+        removed: false,
+      },
     }),
     msg(6, 'lea', '', 10_000, {
       kind: 'removed',
-      media: { kind: 'image', src: null, full: null, animated: false, w: 0, h: 0, gif: null, removed: true },
+      media: { kind: 'image', src: null, full: null, animated: false, frames: 1, w: 0, h: 0, gif: null, removed: true },
     }),
   ]);
   const { container } = render(<MessageList custom={[]} onReply={() => {}} onEdit={() => {}} />);
@@ -110,6 +130,7 @@ test('a picture taken off with no text left: « Image retirée », grey, its mar
     src: null,
     full: null,
     animated: false,
+    frames: 1,
     w: 0,
     h: 0,
     gif: null,
@@ -121,7 +142,17 @@ test('a picture taken off with no text left: « Image retirée », grey, its mar
     msg(3, 'hugo', '', 100_000, { kind: 'removed', media: gone('gif'), editedAt: at }),
     msg(4, 'hugo', '', 90_000, {
       kind: 'media',
-      media: { kind: 'image', src: 'x.webp', full: null, animated: false, w: 4, h: 3, gif: null, removed: false },
+      media: {
+        kind: 'image',
+        src: 'x.webp',
+        full: null,
+        animated: false,
+        frames: 1,
+        w: 4,
+        h: 3,
+        gif: null,
+        removed: false,
+      },
       editedAt: at,
     }),
   ]);

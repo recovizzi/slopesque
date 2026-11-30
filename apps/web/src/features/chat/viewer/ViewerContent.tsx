@@ -1,22 +1,25 @@
 // What the image viewer shows over its backdrop (openspec: add-image-viewer): the area (measured: everything is placed
-// in its pixels), the picture and its view, the ✕ above the picture's top right corner and the controls under it —
-// placed from its rest place, so they stay put while it is zoomed, and it passes under them —, the info box at the
-// top left, the reply bar at the bottom. Keys + - 0 (outside the reply field) zoom in, out, back to rest.
+// in its pixels), the picture and its view, the ✕ above the largest box's top right corner and the controls under its
+// bottom edge — placed from that box, never from the picture shown: the same places for a small picture and a large
+// one, zoomed or turned (it passes under them) —, the info box at the top left, the reply bar at the bottom. Keys + -
+// 0 (outside the reply field) zoom in, out, back to rest.
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { MessageView } from '@slopesque/shared';
+import { usePlayers } from '../../../app/players';
 import { cssVars, IconButton } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { Controls } from './Controls';
 import { InfoBox } from './InfoBox';
 import {
-  bounds,
+  angleOf,
   clampPan,
-  CONTROLS_MIN,
+  downloadName,
   fitPicture,
+  places,
   rest,
   START,
   step,
-  type Fit,
+  type DownloadAs,
   type Picture as Pic,
   type Size,
   type View,
@@ -50,25 +53,14 @@ function useAreaSize() {
   return [ref, size] as const;
 }
 
-const GAP = 8,
-  BUTTON = 32;
-
-/** Where the ✕ and the controls' row go: from the picture at rest (turned by its quarter turns). */
-function places(fit: Fit, view: View, area: Size) {
-  const b = bounds(fit, 1, view.quarter * 90),
-    row = Math.min(Math.max(b.w, CONTROLS_MIN), area.w - 2 * GAP);
-  const clampX = (x: number, w: number) => Math.max(GAP, Math.min(x, area.w - GAP - w));
-  return {
-    close: { x: clampX(fit.cx + b.w / 2 - BUTTON, BUTTON), y: Math.max(GAP, fit.cy - b.h / 2 - GAP - BUTTON) },
-    row: { x: clampX(fit.cx - row / 2, row), y: fit.cy + b.h / 2 + GAP, w: row },
-  };
-}
-
 export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: ViewerContentProps) {
   const [areaRef, area] = useAreaSize();
   const [natural, setNatural] = useState<Size | null>(null);
   const [view, setView] = useState<View>(START);
   const link = useRef<HTMLAnchorElement>(null);
+  const p = usePlayers();
+  // the file's name: its author's name as it is now (never « Toi »), the message's time
+  const name = (ext: DownloadAs) => downloadName(p.members.get(m.from ?? '')?.name ?? '', m.at, ext);
   const size = natural ?? pic.size;
   const fit = size && area ? fitPicture(size, area, view.quarter) : null;
   const shown = fit && area ? clampPan(view, fit, area) : view;
@@ -95,7 +87,7 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
     return () => document.removeEventListener('keydown', k);
   }, []);
 
-  const at = fit && area ? places(fit, shown, area) : null;
+  const at = area ? places(area) : null;
   return (
     <>
       <div ref={areaRef} className="viewer-area" />
@@ -110,13 +102,12 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
           view={shown}
           areaAt={() => areaRef.current?.getBoundingClientRect() ?? null}
           act={act}
-          onFree={free => setView(v => ({ ...v, free }))}
           onSize={s => setNatural(n => (n && n.w === s.w && n.h === s.h ? n : s))}
           from={from}
         />
       )}
       <InfoBox m={m} custom={custom} />
-      {at && (
+      {at && fit && (
         <>
           <div className="viewer-close" style={cssVars({ x: at.close.x, y: at.close.y })}>
             <IconButton icon="close" label="Fermer" shape="round" tone="glass" tip onClick={onClose} />
@@ -124,10 +115,11 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
           <Controls
             style={cssVars({ x: at.row.x, y: at.row.y, w: at.row.w })}
             pic={pic}
-            quarter={shown.quarter}
+            angle={angleOf(shown)}
             act={act}
             setView={setView}
             size={size}
+            name={name}
             link={link}
           />
         </>

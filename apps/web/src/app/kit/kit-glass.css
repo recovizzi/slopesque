@@ -1,0 +1,136 @@
+/* The ?kit page's samples for Glass (app/kit/primitives/Glass.tsx): a busy background like a picture, a box and a bar
+   on the glass. Under the kit's own classes only. */
+.kit-photo {
+  --thumb-size: 56px;
+}
+/* Popover, Menu, Floating: room under the menu shown open below its button; the floating window's own frame */
+.kit-pops {
+  justify-content: flex-end;
+  align-items: flex-start;
+  min-height: 230px;
+}
+.kit-floating {
+  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+/* pieces that take the width they are given (Meter, Timer), each one after its name */
+.kit-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 340px);
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  margin: 0;
+}
+.kit-list > dt {
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+.kit-list > dd {
+  margin: 0;
+}
+/* the game pieces: a wider column (the stage's heads), a box that is the `stage` size container (StageLayout, as in
+   the shell's <main class="stage">), narrow and tall or wide and short, and a narrow cell (a name cut with « … ») */
+.kit-wide {
+  max-width: 560px;
+}
+.kit-stage {
+  container: stage / size;
+  width: 300px;
+  height: 380px;
+  overflow: auto;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+.kit-stage.wide {
+  width: 560px;
+  height: 300px;
+}
+/* the Toasts' stage (composites/Toasts.tsx): a tall stage whose actions are the toasts' floor, and the containing
+   block of its own Toaster (contain: layout), so the page's other floors are not its anchors */
+.kit-toast-stage {
+  container: stage / size;
+  contain: layout;
+  width: 420px;
+  height: 480px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+.kit-stage-area {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.kit-narrow {
+  display: flex;
+  width: 120px;
+}
+/* the game pieces: results and announcements side by side, from their top */
+.kit-results {
+  align-items: flex-start;
+}
+/* a bare List set closer by its custom properties, as the left drawer's players (chat/stage.css .people) */
+.kit-close {
+  --list-gap: var(--space-1);
+  --list-row-pad: var(--space-3);
+  --list-row-gap: var(--space-4);
+  --list-row-aside-gap: var(--space-4);
+}
+/* the glass pieces over a dark sample (IconButton, Toolbar), and a Lightbox over a framed area */
+.kit-dark {
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--shade-72);
+}
+.kit-dark figcaption {
+  color: var(--on-color);
+}
+.kit-lightbox-frame {
+  position: relative;
+  height: 260px;
+  max-width: 480px;
+  padding: var(--space-8);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.kit-lightbox-pic {
+  position: absolute;
+  left: 25%;
+  top: 22%;
+  width: 50%;
+  height: 50%;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent), var(--ok));
+}
+.kit-lightbox-close {
+  position: absolute;
+  right: calc(25% - var(--space-4));
+  top: var(--space-6);
+}
+.kit-lightbox-tools {
+  position: absolute;
+  left: 25%;
+  bottom: var(--space-6);
+}
+.kit-photo {
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(120deg, var(--surface) 0 30%, var(--accent) 30% 60%, var(--warn) 60%);
+}
+.kit-glass-box {
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-lg);
+}
+.kit-glass-bar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-xl);
+}
