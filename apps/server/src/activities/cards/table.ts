@@ -6,7 +6,7 @@
 // and written by its service; the table keeps them with the others, unread (CardsTable.saveSettings).
 import { DiscoveryService } from '@nestjs/core';
 import type { Table } from '@slopesque/engines';
-import type { ActivityChoice, CardGameKey, CardsView, CardTableSettings } from '@slopesque/shared';
+import type { CardGameKey, CardsView, CardTableSettings } from '@slopesque/shared';
 import type { RoomRt } from '../../rooms/room-rt.js';
 
 export interface TableRt {
@@ -57,10 +57,6 @@ export interface CardGame {
   /** It can be dealt « à l'ancienne » (cards:deal-mode): it reads the host's way of dealing (its `dealMode` setting)
    *  at each deal. */
   readonly classicDeal?: true;
-  /** Its name with the format of an activity choice (« Tarot à 5 »); default: its name. */
-  label?(choice: ActivityChoice): string;
-  /** An activity choice names it, before its table is prepared: its format (the Tarot: its number of players). */
-  choose?(rt: RoomRt, to: ActivityChoice): void;
   /** Its slot in a room that starts being played: no round. */
   init(rt: RoomRt): void;
   /** Right after init: what it takes back from the database (the Tarot: the trumps' pictures). */

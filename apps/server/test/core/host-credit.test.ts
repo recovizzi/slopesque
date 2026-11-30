@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { MemberView } from '@slopesque/shared';
 import { ChatService } from '../../src/chat/chat.service.js';
 import { RoomEvents } from '../../src/rooms/room-events.js';
-import { hostStays, RoomHost } from '../../src/rooms/room-host.service.js';
+import { RoomHost } from '../../src/rooms/room-host.service.js';
 import { RoomMembers } from '../../src/rooms/room-members.service.js';
 import type { RoomRt } from '../../src/rooms/room-rt.js';
 import { RoomsService } from '../../src/rooms/rooms.service.js';
@@ -98,25 +98,6 @@ describe('RoomHost', () => {
       expect(events.emit).not.toHaveBeenCalled();
       expect(rows.setHost).not.toHaveBeenCalled();
     }
-  });
-});
-
-describe('hostStays', () => {
-  const now = 1_000_000_000,
-    away = (ms: number) => ({ presence: 'away' as const, awaySince: now - ms });
-  it('the absence as the players list writes it, the wait rounded up', () => {
-    expect(hostStays({ presence: 'here', awaySince: null }, now)).toBe(
-      "L'hôte est là : tu pourras prendre sa place s'il est absent depuis 5 min.",
-    );
-    expect(hostStays(away(2 * 60_000), now)).toBe(
-      "L'hôte est absent depuis 2 min : tu pourras prendre sa place dans 3 min.",
-    );
-    expect(hostStays(away(10_000), now)).toBe(
-      "L'hôte est absent depuis 1 min : tu pourras prendre sa place dans 5 min.",
-    );
-    expect(hostStays(away(4 * 60_000 + 59_000), now)).toBe(
-      "L'hôte est absent depuis 4 min : tu pourras prendre sa place dans 1 min.",
-    );
   });
 });
 

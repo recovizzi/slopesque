@@ -66,6 +66,7 @@ function Field() {
       setReplyTo={() => {}}
       edit={null}
       setEdit={() => {}}
+      startEdit={() => {}}
       custom={[]}
       onModal={() => {}}
     />
@@ -115,7 +116,7 @@ test('« @activity »: the members present, or the players seated at a card tabl
   // a card table: Zoé watches, Hugo is seated (away, he keeps his seat), a robot on the other
   const seat = (user: string | null) => ({ id: `s-${user}`, user, credit: null, bot: 'Pixel' });
   set({
-    activity: { activity: 'cards', cardGame: 'tdc' },
+    activity: { activity: 'cards', cardGame: 'tdc', players: null },
     cards: { seats: [seat('hugo'), seat(null)] } as CardsView,
   });
   await user.type(field, '@');

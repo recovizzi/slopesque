@@ -1,15 +1,33 @@
-// Jalon 4: commands (/hote refused while the host is here, the role given), a vote accepted, social credit.
+// Jalon 4: commands (only those serving here: /hote refused while the host is here, /kick outside a card round — openspec
+// update-chat-commands, decision 10), the role given, a vote accepted that carries the game's number of players,
+// social credit.
 import { check, shot, until } from '../lib.mjs';
 import { say } from './helpers.mjs';
+
+const note = frame =>
+  frame
+    .locator('.chat-note')
+    .textContent()
+    .catch(() => '');
 
 export async function commands({ a, b }) {
   // ---- jalon 4: commands, votes, social credit
   await b.frame.locator('[name="text"]').fill('/');
+  const listed = () => b.frame.locator('.emoji-suggest li .sg-code').allTextContents();
   check(
-    await until(async () => (await b.frame.locator('.emoji-suggest li').count()) === 5),
-    'commands: « / » lists /activity, /hote, /credit-social, /kick, /effet',
+    await until(async () => (await listed()).join(' ') === '/activity /credit-social /effet'),
+    'commands: « / » lists only what serves here — /activity, /credit-social, /effet (no /hote: A hosts, here; no /kick)',
   );
+  await shot(b.page, '07-commands-here');
   await b.frame.locator('[name="text"]').fill('');
+  const silent = await b.frame.locator('.msg').count();
+  await say(b.frame, '/kick');
+  check(
+    await until(async () => (await note(b.frame)).includes('/kick ne sert que pendant une partie de cartes.'), 8000),
+    '/kick outside a card round: refused with its reason, to B only',
+  );
+  check((await b.frame.locator('.msg').count()) === silent, '/kick refused: nothing in the chat');
+  await shot(b.page, '07-kick-refused');
   // ---- /hote while A, the host, is here: said to B only, nothing in the chat; then A gives B the role
   const lines = frame => frame.locator('.msg').count();
   const [aLines, bLines] = [await lines(a.frame), await lines(b.frame)];
@@ -44,18 +62,50 @@ export async function commands({ a, b }) {
       /devient l'hôte\.$/.test(await a.frame.locator('.msg').last().textContent()),
     "the room's only new line: the role given (nothing from /hote)",
   );
-  // ---- a vote accepted: A (no longer the host) proposes the Chat, B votes yes
+  // ---- the Chat, played: choosing it again changes nothing — said to A, no vote
   await say(a.frame, '/activity chat');
+  check(
+    await until(async () => (await note(a.frame)).includes('Déjà en cours : Chat.'), 8000),
+    '/activity chat at the Chat: « Déjà en cours », no vote',
+  );
+  // ---- a vote accepted: A (no longer the host) proposes the Texas Hold'em at 4 from the window, B votes yes
+  await say(a.frame, '/activity');
+  await a.frame.locator('.act-tile', { hasText: 'Cartes' }).click();
+  const holdem = a.frame.locator('.act-format-row', { hasText: "Texas Hold'em" });
+  await holdem.locator('[data-seats="4"]').click();
+  await shot(a.page, '07-activity-seats');
+  await holdem.locator('.act-format').click();
   const vote = b.frame.locator('.msg.vote.is-open');
   check(
-    (await until(async () => (await vote.count()) === 1, 8000)) && /propose/.test(await vote.textContent()),
-    '/activity by a player: a vote in the chat, for B too',
+    (await until(async () => (await vote.count()) === 1, 8000)) &&
+      /propose de passer à Texas Hold'em à 4/.test(await vote.textContent()),
+    "/activity by a player: a vote in the chat, for B too, with the game's number of players (Texas Hold'em à 4)",
   );
   await shot(b.page, '07-vote');
   await vote.getByRole('button', { name: 'Oui' }).click();
   check(
     await until(async () => (await a.frame.locator('.msg.vote .vote-result.ok').count()) === 1),
     'vote: everyone voted yes, « Accepté »',
+  );
+  check(
+    await until(
+      async () =>
+        (await b.frame
+          .locator('.cg-title')
+          .textContent()
+          .catch(() => '')) === "Texas Hold'em à 4",
+    ),
+    "vote accepted: the Texas Hold'em's table at 4",
+  );
+  await b.frame.locator('[name="text"]').fill('/');
+  check(
+    await until(async () => (await listed()).join(' ') === '/activity /credit-social /effet'),
+    'commands: B, the host now, is not offered /hote',
+  );
+  await say(b.frame, '/activity chat');
+  check(
+    await until(async () => (await b.frame.locator('.chat-stage .chat').count()) === 1, 8000),
+    'the host goes back to the Chat at once',
   );
   await say(a.frame, '/credit-social');
   const modal = a.frame.locator('.modal.credit-modal');
@@ -157,13 +207,8 @@ export async function commands({ a, b }) {
   await say(a.frame, '/nimporte');
   check(
     await until(async () =>
-      (
-        await a.frame
-          .locator('.chat-note')
-          .textContent()
-          .catch(() => '')
-      ).includes('Commande inconnue'),
+      (await note(a.frame)).includes('Commande inconnue : /nimporte. Commandes : /activity, /credit-social, /effet.'),
     ),
-    'an unknown command: said to me only',
+    'an unknown command: said to me only, with the commands serving here',
   );
 }

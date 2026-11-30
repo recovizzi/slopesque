@@ -83,7 +83,7 @@ describe.skipIf(!up)('Tarot', () => {
     }
     await ask(a, 'disk:join');
     expect(
-      (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', tarotPlayers: 5 } })).ok,
+      (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', players: 5 } })).ok,
     ).toBe(true);
     expect((await ask(a, 'table:join')).ok).toBe(true);
   }, 20_000);
@@ -131,7 +131,9 @@ describe.skipIf(!up)('Tarot', () => {
     const dressed = cards(a, v => !!v.art['7']);
     expect((await ask(host, 'tarot:art', { card: 7, mediaId: id })).ok).toBe(true);
     expect((await dressed).art['7']).toMatch(new RegExp(`/media/${id}`));
-    expect((await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tdc' } })).ok).toBe(true);
+    expect(
+      (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tdc', players: null } })).ok,
+    ).toBe(true);
     const other = await ask<RoomState>(a, 'room:join', { key, after: null });
     if (!other.ok) throw new Error(other.error);
     expect(other.value.cards.art['7']).toMatch(new RegExp(`/media/${id}`)); // another game: still sent

@@ -65,6 +65,8 @@ export interface CardsTableView {
   settings: { [G in CardGameKey]: number } & CardTableSettings;
   seats: CardSeatView[];
   paid: Record<string, string | null>; // the last round: who got each seat's points (null: a robot)
+  /** A deal (or a game, at the Hold'em and the Coinche) is being played: /kick serves (openspec: update-chat-commands). */
+  round: boolean;
   turnSince: number;
   late: { seat: string; user: string; secs: number } | null; // a player's turn has lasted 30 s: /kick possible
 }

@@ -3,7 +3,7 @@
 // server waits for the tables' animations (ui/holdem-anim.ts) before the robots go on.
 import { Injectable } from '@nestjs/common';
 import { Holdem, HoldemAI, Table } from '@slopesque/engines';
-import { CARD_GAME_NAMES, type HoldemRules } from '@slopesque/shared';
+import { CARD_GAME_NAMES, cardsChoice, type HoldemRules } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
@@ -104,7 +104,7 @@ export class HoldemGame implements CardGame {
     );
     await this.rooms.setLive(rt, 'cards', 'holdem');
     c.turnSince = Date.now();
-    await this.switcher.enter(rt, { activity: 'cards', cardGame: 'holdem' });
+    await this.switcher.enter(rt, cardsChoice('holdem'));
     const names = [];
     for (const s of h.game!.seats) names.push(await this.table.seatName(rt, s));
     const blinds = rules.every ? `, qui montent toutes les ${rules.every} mains` : '';

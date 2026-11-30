@@ -32,6 +32,8 @@ async function setup(over: { ready?: boolean } = {}) {
     ready: () => over.ready ?? true,
     label: (c: ActivityChoice) => c.activity,
     same: (a: ActivityChoice, b: ActivityChoice) => a.activity === b.activity,
+    unchanged: (rt: RoomRt, c: ActivityChoice) =>
+      ((rt.room.rules.activity as ActivityChoice | undefined)?.activity ?? 'chat') === c.activity ? c.activity : null,
   };
   const registry = {
     saveRules: vi.fn(async (rt: RoomRt, key: string, value: unknown) => {
@@ -99,6 +101,9 @@ describe('ActivitySwitch', () => {
     expect(votes.launch).toHaveBeenCalledWith(rt, expect.objectContaining({ kind: 'activity', by: bob.id }));
     const closed = await setup({ ready: false });
     await expect(closed.sw.choose(rt, host, wheel)).rejects.toThrow('Cette activité arrive bientôt.');
+    // the activity played, in the same format: refused, for the host as for a vote (update-chat-commands, decision 9)
+    await expect(sw.choose(rt, host, wheel)).rejects.toThrow('Déjà en cours : wheel.');
+    await expect(sw.choose(rt, bob, wheel)).rejects.toThrow('Déjà en cours : wheel.');
   });
 
   it('an accepted activity vote switches', async () => {

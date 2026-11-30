@@ -4,7 +4,7 @@
 // stays in its own module, which depends on the RoomRegistry, never on the RoomHub. The core names no activity: it
 // knows them only through this contract, listed by Nest's discovery (Activities).
 import { DiscoveryService } from '@nestjs/core';
-import type { ActivityChoice, RoomState } from '@slopesque/shared';
+import type { ActivityChoice, PlayedFormats, RoomState } from '@slopesque/shared';
 import type { RoomRt } from './room-rt.js';
 
 /** Marks an Activity provider: Nest's discovery lists it (rooms/activities.service.ts) once its module is imported
@@ -18,6 +18,9 @@ export interface Activity {
   label(choice: ActivityChoice): string;
   /** Whether this format can be chosen now (default: yes); the activity itself must be in READY_ACTIVITIES. */
   ready?(choice: ActivityChoice): boolean;
+  /** Its part of what the room plays now beyond the activity (sameChoice: a choice that would change nothing is
+   *  refused): the card table's seats for each game, the Demi-disque's mode. */
+  played?(rt: RoomRt): Partial<PlayedFormats>;
   /** Its session within the activity (default: one): two choices of it whose sessions differ are a change of activity
    *  (its round cancelled). E.g. the card game. */
   session?(choice: ActivityChoice): string;

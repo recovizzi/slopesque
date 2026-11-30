@@ -152,6 +152,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
       ...games,
       paid: c.paid,
       turnSince: c.turnSince,
+      round: this.inRound(rt),
       late: this.lateSeat(rt),
     } as CardsView;
   }

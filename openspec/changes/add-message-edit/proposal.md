@@ -39,6 +39,8 @@ protocole 2).
   par l'événement) montrent le nouveau texte, mentions résolues comme aujourd'hui ; les mentions sont vérifiées de
   nouveau (`checkMentions`), un joueur ajouté est mentionné, un joueur retiré ne l'est plus ; l'aperçu de lien suit le
   premier lien ; l'historique et le chat gardé sur l'appareil ont la version modifiée.
+- **La flèche du haut** (2026-11-30, comme Slack ou Discord) : ↑ dans le champ vide (sans suggestions, ni
+  modification ni réponse en cours) ouvre la modification de mon dernier message encore modifiable ; sinon rien.
 - **La marque** : à la fin du message modifié, petit et gris, « (modifié à 14:35) », l'heure écrite comme celle des
   messages, la date complète dans l'infobulle de la bibliothèque.
 - **Données** : `messages.edited_at` (migration) ; aucun historique des versions, seul le dernier texte est gardé.

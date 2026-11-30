@@ -44,6 +44,13 @@ interface SendDeps {
   endEdit: () => void;
 }
 
+/** The commands' context now (features/chat/commands, contextOf): the room as the store has it, at the server's time
+ *  (my clock corrected by the measured skew); null outside a room. */
+export function commandContext() {
+  const st = useStore.getState();
+  return st.room ? contextOf(st.room, st.account?.id ?? '', Date.now() + st.clockSkew) : null;
+}
+
 /** A message's text and its mentions as they leave (always a list, empty when none): `:codes:` as emoji, each « @name »
  *  of a member (the ones taken from the suggestions after « @ » first; the server checks each one). The chat's field,
  *  and the image viewer's reply (openspec: add-image-viewer). */
@@ -68,8 +75,7 @@ export function useSend(d: SendDeps) {
   /** A command (from the field, or a suggestion that runs it): what its outcome says — a note, a window, an intent
    *  sent (a refusal said, or what its answer says), or the screamer's picture. */
   async function command(text: string) {
-    const st = useStore.getState(),
-      o = runCommand(text, contextOf(st.room!, st.account!.id));
+    const o = runCommand(text, commandContext()!);
     d.setDraft('');
     note('');
     if (o.do === 'note') note(o.text);

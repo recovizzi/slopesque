@@ -65,7 +65,9 @@ describe.skipIf(!up)("Texas Hold'em", () => {
       if (!j.ok) throw new Error(j.error);
       if (s === a) me = j.value.me;
     }
-    expect((await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'holdem' } })).ok).toBe(true);
+    expect(
+      (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'holdem', players: null } })).ok,
+    ).toBe(true);
     expect((await ask(host, 'cards:players', { game: 'holdem', players: 3 })).ok).toBe(true);
     expect((await ask(a, 'holdem:rules', { stack: 500 })).ok).toBe(false); // the host only
     expect((await ask(host, 'holdem:rules', { stack: 500, every: 5 })).ok).toBe(true);

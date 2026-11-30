@@ -3,7 +3,7 @@
 // points or the host's target; after a deal's count, the next one when every seated player is ready.
 import { Injectable, Logger } from '@nestjs/common';
 import { Coinche, CoincheAI, Table } from '@slopesque/engines';
-import { CARD_GAME_NAMES } from '@slopesque/shared';
+import { CARD_GAME_NAMES, cardsChoice } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
@@ -106,7 +106,7 @@ export class CoincheGame implements CardGame {
     );
     await this.rooms.setLive(rt, 'cards', 'coinche');
     c.turnSince = Date.now();
-    await this.switcher.enter(rt, { activity: 'cards', cardGame: 'coinche' });
+    await this.switcher.enter(rt, cardsChoice('coinche'));
     const n = await Promise.all(k.game!.seats.map(s => this.table.seatName(rt, s)));
     await this.voice.say(rt, `Coinche en ${k.game!.target} points : ${n[0]} et ${n[2]} contre ${n[1]} et ${n[3]}.`);
     await this.after(rt);

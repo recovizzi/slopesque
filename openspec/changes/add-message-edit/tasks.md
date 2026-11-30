@@ -48,3 +48,11 @@
       la pièce retirée : une image vide et, au même coin, la flèche « Remettre l'image » (`Thumb.onRestore`, icône
       `undo`, infobulle de la bibliothèque), le ✕ de la barre toujours visible à 360 px ; tests, kit, e2e
 - [ ] 5.6 [check] `pnpm check`, `pnpm build`, la suite e2e `run`
+
+## 6. La flèche du haut (2026-11-30)
+
+- [x] 6.1 [spec] « Modifier son message » : ↑ dans le champ vide modifie mon dernier message encore modifiable
+- [x] 6.2 [web] `useDraft` : ↑ (champ vide, pas de suggestions, ni modification ni réponse) → le dernier de
+      `editableIds` ; tests
+- [x] 6.3 [e2e] `run/message-edit.mjs` : ↑ ouvre la modification du dernier message, Entrée l'enregistre ; ↑ sans
+      message modifiable ne fait rien

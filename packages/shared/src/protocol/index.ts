@@ -28,5 +28,14 @@ export { behindSide, handshakeSchema, protocolMinimum, versionBelow } from './ha
 export { intents } from './intents.js';
 export { SCORE_NAMES, scoreKey } from './palmares.js';
 export { POLL_DURATIONS } from './poll.js';
-export { ACTIVITY_NAMES, READY_ACTIVITIES, activityChoice, cardGameOf, cardsChoice } from './room.js';
+export {
+  ACTIVITY_NAMES,
+  READY_ACTIVITIES,
+  activityChoice,
+  cardGameOf,
+  cardsChoice,
+  choiceLabel,
+  resolveChoice,
+  sameChoice,
+} from './room.js';
 export { unreadQuerySchema } from './unread.js';

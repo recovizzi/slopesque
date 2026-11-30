@@ -1,15 +1,29 @@
 // /activity (openspec: chat-activity, Commandes du chat): the window of the activities (alone, or « menu », its first
 // suggestion), the window on a kind's formats (`/activity cartes`), or a choice written out (`/activity cartes tarot
-// 5`, `/activity poker`). The host's choice applies at once, another player's is a vote: the server decides.
+// 5`, `/activity poker`; a card game with its number of players, or the table's). The host's choice applies at once,
+// another player's is a vote (none while one runs); the choice that would change nothing is said, not sent
+// (update-chat-commands, decisions 9 and 10). The server decides.
 import {
   ACTIVITY_NAMES as ACT,
   CARD_GAME_NAMES as GAME,
   CARD_PLAYERS,
   DISK_MODE_NAMES as MODE,
   cardsChoice,
+  choiceLabel,
+  resolveChoice,
+  sameChoice,
 } from '@slopesque/shared';
 import type { ActivityChoice, CardGameKey, DiskMode } from '@slopesque/shared';
-import { norm, say, send, type ArgSuggestion, type Command, type CommandOutcome } from './registry';
+import {
+  norm,
+  say,
+  send,
+  type ArgSuggestion,
+  type Command,
+  type CommandContext,
+  type CommandOutcome,
+} from './registry';
+import { VOTE_BUSY } from './room';
 
 type Activity = ActivityChoice['activity'];
 interface Format {
@@ -17,6 +31,8 @@ interface Format {
   label: string;
   names: string[];
   choice: ActivityChoice;
+  /** A card game's numbers of players (none: a format without one). */
+  seats: readonly number[];
 }
 interface Act {
   /** The activity, and the window's kind when it has formats. */
@@ -57,8 +73,14 @@ const FORMATS: Partial<Record<Activity, Format[]>> = {
     ...MODES[m],
     label: MODE[m],
     choice: { activity: 'disk', mode: m },
+    seats: [],
   })),
-  cards: (Object.keys(GAMES) as CardGameKey[]).map(g => ({ ...GAMES[g], label: GAME[g], choice: cardsChoice(g) })),
+  cards: (Object.keys(GAMES) as CardGameKey[]).map(g => ({
+    ...GAMES[g],
+    label: GAME[g],
+    choice: cardsChoice(g),
+    seats: CARD_PLAYERS[g],
+  })),
 };
 const ACTS: Act[] = (Object.keys(NAMES) as Activity[]).map(a => ({
   activity: a,
@@ -70,7 +92,8 @@ const ACTS: Act[] = (Object.keys(NAMES) as Activity[]).map(a => ({
 
 /** The first suggestion: the window of the activities (openspec: update-chat-commands). */
 const MENU = 'menu';
-const TAROT = 'tarot';
+/** A card game with a choice of players: its numbers follow it. */
+const several = (f: Format) => f.seats.length > 1;
 
 const starts = (n: string, name: string) => n === name || n.startsWith(`${name} `);
 const rest = (n: string, name: string) => n.slice(name.length).trim();
@@ -96,8 +119,8 @@ function format(formats: Format[], r: string): { choice: ActivityChoice } | null
     if (name === undefined) continue;
     const more = rest(r, name);
     if (!more) return { choice: f.choice };
-    const seats = f.code === TAROT ? CARD_PLAYERS.tarot.find(k => String(k) === more) : undefined;
-    return seats ? { choice: { activity: 'cards', cardGame: 'tarot', tarotPlayers: seats } } : null;
+    const seats = several(f) ? f.seats.find(k => String(k) === more) : undefined;
+    return seats && f.choice.activity === 'cards' ? { choice: cardsChoice(f.choice.cardGame, seats) } : null;
   }
   return null;
 }
@@ -105,28 +128,36 @@ function format(formats: Format[], r: string): { choice: ActivityChoice } | null
 const item = (label: string, hint: string, arg: string): ArgSuggestion => ({ label, hint, arg });
 const open = (at: string | null): CommandOutcome => ({ do: 'open', window: { kind: 'activity', at } });
 
-/** « menu » first, then the activities; an activity with formats: its formats (the Tarot: its seats). */
-function suggest(arg: string): ArgSuggestion[] {
+/** The choice changes something (the activity played in the same format is not suggested). */
+const fresh = (c: ActivityChoice, ctx: CommandContext) => !sameChoice(ctx.activity, c, ctx.played);
+
+/** « menu » first, then the activities; an activity with formats: its formats (a card game with several numbers of
+ *  players: its numbers). What would change nothing is left out. */
+function suggest(arg: string, ctx: CommandContext): ArgSuggestion[] {
   const n = norm(arg),
     done = /\s$/.test(arg);
   const a = ACTS.find(x => x.names.some(name => starts(n, name) && (n !== name || done)));
   if (a?.formats) {
     const name = a.names.find(x => starts(n, x))!,
       r = rest(n, name);
-    const f = a.formats.find(x => x.code === TAROT && x.names.some(y => starts(r, y) && (r !== y || done)));
-    if (f)
-      return CARD_PLAYERS.tarot.map(k => item(`${a.code} tarot ${k}`, `${GAME.tarot} à ${k}`, `${a.code} tarot ${k}`));
+    const f = a.formats.find(x => several(x) && x.names.some(y => starts(r, y) && (r !== y || done)));
+    if (f?.choice.activity === 'cards') {
+      const g = f.choice.cardGame;
+      return f.seats
+        .filter(k => fresh(cardsChoice(g, k), ctx))
+        .map(k => item(`${a.code} ${f.code} ${k}`, `${GAME[g]} à ${k}`, `${a.code} ${f.code} ${k}`));
+    }
     return a.formats
-      .filter(x => !r || x.names.some(y => y.startsWith(r)))
-      .map(x =>
-        item(`${a.code} ${x.code}`, `${a.label} : ${x.label}`, `${a.code} ${x.code}${x.code === TAROT ? ' ' : ''}`),
-      );
+      .filter(x => (!r || x.names.some(y => y.startsWith(r))) && (several(x) || fresh(x.choice, ctx)))
+      .map(x => item(`${a.code} ${x.code}`, `${a.label} : ${x.label}`, `${a.code} ${x.code}${several(x) ? ' ' : ''}`));
   }
   if (a || (starts(n, MENU) && (n !== MENU || done))) return [];
   const menu = MENU.startsWith(n) ? [{ ...item(MENU, 'ouvrir le menu des activités', MENU), run: true }] : [];
   return [
     ...menu,
-    ...ACTS.filter(x => !n || x.names.some(y => y.startsWith(n)) || x.code.startsWith(n)).map(x =>
+    ...ACTS.filter(
+      x => (!n || x.names.some(y => y.startsWith(n)) || x.code.startsWith(n)) && (!x.choice || fresh(x.choice, ctx)),
+    ).map(x =>
       item(
         x.code,
         x.formats ? `${x.label} : ${x.formats.map(f => f.label).join(', ')}` : x.label,
@@ -141,8 +172,10 @@ export const activity: Command = {
   code: 'activity',
   names: ['activity', 'activite'],
   hint: "changer d'activité (/activity cartes tarot ; vote si tu n'es pas l'hôte)",
+  /** The host always; another player: not while a vote runs (the server's Votes.launch). */
+  when: ({ host, voting }) => (host || !voting ? null : VOTE_BUSY),
   suggest,
-  read(arg) {
+  read(arg, ctx) {
     if (!arg) return { complete: false, outcome: open(null) };
     if (norm(arg) === MENU) return { complete: true, outcome: open(null) };
     const a = parseActivity(arg);
@@ -155,6 +188,8 @@ export const activity: Command = {
         ),
       };
     if ('kind' in a) return { complete: false, outcome: open(a.kind) };
+    if (!fresh(a.choice, ctx))
+      return { complete: true, outcome: say(`Déjà en cours : ${choiceLabel(resolveChoice(a.choice, ctx.played))}.`) };
     return { complete: true, outcome: send('activity:choose', { choice: a.choice }) };
   },
 };

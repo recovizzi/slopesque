@@ -1,13 +1,17 @@
 // The kinds of activity of the /activity window (openspec: chat-activity), and their exact formats where there are
-// several. An activity the V1 can't play yet (not in READY_ACTIVITIES) is shown greyed, « bientôt ».
+// several — a card game with its numbers of players. An activity the V1 can't play yet (not in READY_ACTIVITIES) is
+// shown greyed, « bientôt »; the one played is marked « en cours », and greyed with its reason when choosing it again
+// would change nothing (openspec: update-chat-commands, decisions 8 and 9).
 import {
   ACTIVITY_NAMES,
   CARD_GAMES,
   DISK_MODE_NAMES,
   READY_ACTIVITIES,
   cardsChoice,
+  sameChoice,
   type ActivityChoice,
   type CardGameKey,
+  type PlayedFormats,
 } from '@slopesque/shared';
 import type { ArtKind } from './ActivityArt';
 
@@ -16,6 +20,8 @@ export interface Format {
   help: string;
   choice: ActivityChoice;
   soon?: boolean;
+  /** A card game's numbers of players (several: chosen with it). */
+  seats?: readonly number[];
 }
 export interface Kind {
   id: ArtKind;
@@ -67,6 +73,7 @@ export const KINDS: Kind[] = [
       label: g.name,
       help: CARD_HELP[g.key],
       choice: cardsChoice(g.key),
+      seats: g.players,
     })),
   },
   {
@@ -89,6 +96,27 @@ export const activityAlone = (a: ActivityChoice['activity'], table: CardGameKey)
 export const kindOf = (activity: string) => (activity === 'lowtide' ? 'web' : activity);
 /** A kind none of whose formats can be played yet. */
 export const kindOff = (k: Kind) => (k.choice ? !ready(k.choice) : !k.formats!.some(f => ready(f.choice)));
+
+/** A format with a choice of players (the card games but the Coinche). */
+export const severalSeats = (f: Format) => (f.seats?.length ?? 0) > 1;
+
+/** A format (or a kind without one) as the window shows it, the number of players `seats` chosen for a card game: its
+ *  choice; whether it is the one played (« en cours »: the game of the table, whatever its number); why it can't be
+ *  chosen — it would change nothing (the same choice: sameChoice) —, or null. */
+export function formatView(choice: ActivityChoice, now: ActivityChoice, played: PlayedFormats, seats: number | null) {
+  const c = choice.activity === 'cards' && seats !== null ? cardsChoice(choice.cardGame, seats) : choice;
+  const current =
+    now.activity === c.activity &&
+    (c.activity === 'cards'
+      ? now.activity === 'cards' && now.cardGame === c.cardGame
+      : c.activity !== 'disk' || now.activity !== 'disk' || (now.mode ?? played.diskMode) === c.mode);
+  const why = !sameChoice(now, c, played)
+    ? null
+    : seats !== null
+      ? `En cours à ${seats} joueurs : choisis un autre nombre pour changer.`
+      : 'En cours : rien à changer.';
+  return { choice: c, current, why };
+}
 
 /** What a choice does: at once (the host), a vote in the chat (the others), or nothing while a vote runs. */
 export function howText(host: boolean, busy: boolean) {

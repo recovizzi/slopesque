@@ -32,11 +32,27 @@ la modification ») et Échap pour annuler ; le champ prend le texte du message,
 
 Une modification refusée MUST garder le mode et le texte, et dire pourquoi sous le chat.
 
+**La flèche du haut** (comme Slack ou Discord, décision de l'utilisateur du 2026-11-30) : la touche ↑ dans le champ du
+chat **vide**, quand aucune liste de suggestions n'est ouverte et que je ne suis ni en train de modifier un message ni
+de répondre, MUST ouvrir la modification de **mon message le plus récent encore modifiable** (la même règle que le
+crayon : `editCheck`, moins de 5 minutes, à l'heure du serveur), exactement comme son crayon (la barre, le texte dans
+le champ, le curseur à la fin) ; sans message modifiable, ↑ ne fait rien. Un champ qui contient du texte garde la
+flèche pour le curseur ; une liste de suggestions ouverte la garde pour se déplacer.
+
 #### Scenario: Corriger une faute
 - **WHEN** Léa envoie « on jou ? », survole son message, clique « Modifier », corrige en « on joue ? » et appuie sur
   Entrée
 - **THEN** son message devient « on joue ? » chez tous les joueurs, aucun nouveau message n'est envoyé, et le champ de
   Léa retrouve ce qu'il contenait avant
+
+#### Scenario: La flèche du haut
+- **WHEN** Léa a envoyé « on jou ? » il y a 1 min, puis appuie sur ↑ dans le champ vide
+- **THEN** la barre de modification s'ouvre sur « on jou ? », le champ le contient, le curseur à la fin ; Entrée
+  enregistre la correction
+
+#### Scenario: La flèche du haut sans message modifiable
+- **WHEN** le dernier message de Léa a 6 minutes (ou le champ contient déjà du texte) et elle appuie sur ↑
+- **THEN** rien ne s'ouvre
 
 #### Scenario: Le crayon disparaît
 - **WHEN** Léa a envoyé un message il y a 4 min 58 s et laisse le chat ouvert

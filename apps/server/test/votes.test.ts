@@ -95,12 +95,16 @@ describe.skipIf(!up)('commands and votes', () => {
   it('/activity by another player: a vote; accepted when everyone voted', async () => {
     const opened = nextEvent(a, 'message', e => e.message.kind === 'vote');
     expect(await ask(a, 'activity:choose', { choice: { activity: 'chat' } })).toMatchObject({
+      ok: false,
+      error: 'Déjà en cours : Chat.', // the activity played, in the same format: nothing to vote for
+    });
+    expect(await ask(a, 'activity:choose', { choice: { activity: 'wheel' } })).toMatchObject({
       ok: true,
       value: 'vote',
     });
     const vote = (await opened).message;
     expect(vote.data).toMatchObject({ vote: { kind: 'activity', yes: [ids[0]], voters: ids } });
-    expect(await ask(c, 'activity:choose', { choice: { activity: 'chat' } })).toMatchObject({
+    expect(await ask(c, 'activity:choose', { choice: { activity: 'poll' } })).toMatchObject({
       ok: false,
       error: 'Un vote est déjà en cours dans le chat : attends sa fin.',
     });
@@ -117,11 +121,38 @@ describe.skipIf(!up)('commands and votes', () => {
       ok: true,
       value: 'applied',
     });
-    expect(await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'coinche' } })).toMatchObject({
+    expect(
+      await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'coinche', players: null } }),
+    ).toMatchObject({
       ok: true,
       value: 'applied',
     });
     expect((await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'bridge' } })).ok).toBe(false);
+    // the game played at other settings: applied; at the same: refused, said with the table's number of players
+    expect(
+      await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'coinche', players: 4 } }),
+    ).toMatchObject({
+      ok: false,
+      error: 'Déjà en cours : Coinche.',
+    });
+    expect(
+      await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', players: 5 } }),
+    ).toMatchObject({
+      ok: true,
+      value: 'applied',
+    });
+    expect(
+      await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', players: null } }),
+    ).toMatchObject({
+      ok: false,
+      error: 'Déjà en cours : Tarot à 5.',
+    });
+    expect(
+      await ask(b, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tarot', players: 4 } }),
+    ).toMatchObject({
+      ok: true,
+      value: 'applied',
+    });
     expect(await ask(b, 'activity:choose', { choice: { activity: 'chat' } })).toMatchObject({
       ok: true,
       value: 'applied',
@@ -142,7 +173,7 @@ describe.skipIf(!up)('commands and votes', () => {
 
   it('a vote left open by a restart is cancelled, and said', async () => {
     const opened = nextEvent(b, 'message', e => e.message.kind === 'vote');
-    await ask(a, 'activity:choose', { choice: { activity: 'chat' } });
+    await ask(a, 'activity:choose', { choice: { activity: 'wheel' } });
     const id = (await opened).message.id as number;
     for (const s of [a, b, c]) s.close();
     await stop();

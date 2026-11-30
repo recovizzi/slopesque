@@ -13,6 +13,10 @@ coller.
 - **WHEN** un joueur fait une capture d'écran puis Ctrl+V dans le champ du chat
 - **THEN** l'aperçu de la capture s'ouvre au-dessus du champ avec « Sticker », « Image » et « Emoji »
 
+#### Scenario: Du texte et une image collés ensemble
+- **WHEN** un joueur colle une cellule de tableur (le presse-papiers porte son texte et son image)
+- **THEN** seul le texte s'écrit dans le champ ; aucune image n'est proposée
+
 #### Scenario: Du texte collé
 - **WHEN** un joueur colle un texte copié d'une page
 - **THEN** le texte s'écrit dans le champ, comme avant

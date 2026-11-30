@@ -20,7 +20,7 @@ import { useStore } from './store';
 import { EXT_VERSION } from './version';
 import { playEffect } from '../fx';
 import { loadChat, mergeChat, saveChat } from '../lib/chat-cache';
-import { reduceImage, refusal, sniffFile, tooBig } from '../lib/image-file';
+import { fits, heavyAsItIs, heavyRefusal, reduceImage, refusal, sniffFile } from '../lib/image-file';
 
 let socket: Socket | null = null;
 const FATAL: FatalReason[] = ['protocol', 'outdated', 'code', 'retired', 'replaced'];
@@ -154,16 +154,17 @@ export async function checkCode(
 }
 
 type Usage = 'chat' | 'sticker' | 'emoji' | 'photo' | 'poll' | 'trump';
-/** Sends a picture: its format read from its bytes (refused by name), a still picture above 4096 px reduced
- *  (lib/image-file.ts), a ticket over the WebSocket, then the file as the body of POST /api/media (the server converts
+/** Sends a picture: its format read from its bytes (refused by name), a still picture above 4096 px reduced and one
+ *  above 50 MB compressed on the device (lib/image-file.ts; refused for its weight when it can't be), a ticket over the WebSocket, then the file as the body of POST /api/media (the server converts
  *  it for its usage and keeps one copy per file). */
 export async function upload(usage: Usage, file: Blob): Promise<UploadResult> {
   const sniffed = await sniffFile(file);
   const refused = refusal(sniffed);
   if (refused) return { ok: false, error: refused };
-  const body = await reduceImage(file, sniffed);
-  const heavy = tooBig(body);
-  if (heavy) return { ok: false, error: heavy };
+  const asItIs = heavyAsItIs(file, sniffed);
+  if (asItIs) return { ok: false, error: asItIs };
+  const body = await reduceImage(file, sniffed); // reduced, compressed past the limit (update-image-formats)
+  if (!fits(body)) return { ok: false, error: heavyRefusal(file.size) };
   const t = await request('media:ticket', { usage });
   if (!t.ok) return t;
   try {

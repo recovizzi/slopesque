@@ -117,7 +117,9 @@ describe.skipIf(!up)('special mentions', () => {
   });
 
   it('a card table: the seated players only, the author left out, frozen when sent', async () => {
-    expect((await ask(a.s, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tdc' } })).ok).toBe(true);
+    expect(
+      (await ask(a.s, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tdc', players: null } })).ok,
+    ).toBe(true);
     expect((await ask(a.s, 'cards:players', { game: 'tdc', players: 3 })).ok).toBe(true);
     const seated = waitFor(a.s, e => (e.type === 'cards' && e.cards.seats.some(s => s.user === b.id)) || undefined);
     expect(await ask(b.s, 'table:join')).toMatchObject({ ok: true, value: 'ok' });

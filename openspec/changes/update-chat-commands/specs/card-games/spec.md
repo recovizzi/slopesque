@@ -13,6 +13,17 @@ serveur, la table montre le jeu gardé, pas le Trou du cul. Un jeu **nommé** �
 commandes (`/activity cartes tarot`, `/activity poker`), la liste « Jeu », « Distribuer », un vote accepté — MUST être
 celui joué ; `/activity cartes` ouvre la fenêtre sur les jeux.
 
+Un jeu choisi **avec son nombre de joueurs** (la fenêtre `/activity`, qui en donne toujours un, `/activity cartes
+tarot 5`, un vote accepté qui le portait) MUST fixer le nombre de places de ce jeu comme le réglage « Joueurs » de
+Partie : tout de suite hors d'une donne, à la donne (ou la partie) suivante pendant une donne de ce jeu. Tout joueur
+peut ainsi choisir ou proposer un jeu et son nombre de joueurs ; les autres réglages de la table restent à l'hôte,
+dans Partie.
+
+#### Scenario: Le nombre de joueurs choisi avec le jeu
+- **WHEN** Hugo, qui n'est pas l'hôte, propose le Texas Hold'em à 4 depuis la fenêtre `/activity`, et le vote est
+  accepté
+- **THEN** la ligne du chat dit « Texas Hold'em à 4 », la table a 4 places, et Partie montre 4 joueurs
+
 #### Scenario: Choisir le jeu
 - **WHEN** l'hôte ouvre Paramètres → Partie avec l'activité Cartes
 - **THEN** la liste Jeu propose Trou du cul, Tarot, Texas Hold'em et Coinche
