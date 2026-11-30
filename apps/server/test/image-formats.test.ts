@@ -134,8 +134,9 @@ function bmp(w: number, h: number) {
 /** An animated GIF of `frames` pictures, new each time. */
 async function animated(w = 120, h = 90, frames = 6) {
   const data = Buffer.alloc(w * h * 3 * frames);
-  for (let f = 0; f < frames; f++)
-    data.fill(Math.floor(Math.random() * 200) + f * 9, f * w * h * 3, (f + 1) * w * h * 3);
+  const seed = Math.floor(Math.random() * 256);
+  // each picture unlike the one before (the GIF encoder merges two alike in a row)
+  for (let f = 0; f < frames; f++) data.fill((seed + f * 37) % 256, f * w * h * 3, (f + 1) * w * h * 3);
   return sharp(data, { raw: { width: w, height: h * frames, channels: 3, pageHeight: h } })
     .gif({ delay: 100 })
     .toBuffer();
