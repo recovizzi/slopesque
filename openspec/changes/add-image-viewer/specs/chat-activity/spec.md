@@ -97,8 +97,8 @@ le fichier lui-même, le PNG est converti sur l'appareil, le GIF d'une image env
 - **THEN** le navigateur télécharge la photo d'origine en `.png`
 
 ### Requirement: Encart de l'auteur dans la visionneuse
-En haut à gauche de la zone assombrie (pas de l'image), un encart vitré au fond assez plein pour rester lisible quand
-l'image passe dessous MUST montrer l'**auteur** (son nom à sa couleur, « Toi » pour moi, comme dans le chat), l'**heure**
+Un encart MUST montrer, en haut à gauche de la zone assombrie (pas de l'image), vitré au fond assez plein pour rester
+lisible quand l'image passe dessous, l'**auteur** (son nom à sa couleur, « Toi » pour moi, comme dans le chat), l'**heure**
 du message (`Timestamp` : la date complète dans l'infobulle) et, s'il en a un, le **texte** du message (liens, emoji,
 mentions comme dans le chat). Replié, il MUST tenir sur une ligne (auteur · heure) ; au survol (et au focus) il se
 déplie et montre le texte ; un clic MUST l'**épingler** déplié, un autre le replier (un bouton le fait au clavier,
@@ -110,8 +110,8 @@ déplie et montre le texte ; un clic MUST l'**épingler** déplié, un autre le 
   après un clic
 
 ### Requirement: Répondre depuis la visionneuse
-En bas au centre de la zone assombrie, une **barre de réponse** vitrée au fond opaque, de la largeur du champ du chat,
-MUST offrir un champ, à sa droite un « + » (les **emoji** seulement : la fenêtre d'emoji du chat) et « Envoyer ».
+Une **barre de réponse** MUST être en bas au centre de la zone assombrie, vitrée au fond opaque, de la largeur du champ
+du chat ; elle offre un champ, à sa droite un « + » (les **emoji** seulement : la fenêtre d'emoji du chat) et « Envoyer ».
 Entrée ou « Envoyer » MUST envoyer une **réponse au message de l'image** (comme « Répondre » dans le chat : sa
 citation au-dessus), avec les suggestions et les mentions du champ du chat (`@`, `:code:`) ; aucune commande (« / »
 est du texte), aucune pièce jointe. Si le texte est **un seul emoji** (et rien d'autre), il MUST être ajouté en
