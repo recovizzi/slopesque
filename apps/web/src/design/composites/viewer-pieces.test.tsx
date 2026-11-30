@@ -102,6 +102,30 @@ describe('Toolbar', () => {
   });
 });
 
+describe('Toolbar, vertical', () => {
+  test('a column: aria-orientation, ↑ ↓ (not ← →) go from one button to the next', async () => {
+    render(
+      <Toolbar label="Rotation" orientation="vertical">
+        <IconButton icon="rotateLeft" label="Tourner à gauche" />
+        <IconButton icon="rotateRight" label="Tourner à droite" />
+        <IconButton icon="reset" label="Remettre droit" />
+      </Toolbar>,
+    );
+    const bar = screen.getByRole('toolbar', { name: 'Rotation' });
+    expect(bar.getAttribute('aria-orientation')).toBe('vertical');
+    expect(bar.className).toBe('toolbar vertical');
+    screen.getByRole('button', { name: 'Tourner à gauche' }).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Tourner à gauche' }));
+    await userEvent.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Tourner à droite' }));
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remettre droit' }));
+    await userEvent.keyboard('{Home}');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Tourner à gauche' }));
+  });
+});
+
 describe('IconButton variants', () => {
   test('round, glass, its label in the library tooltip (no title)', () => {
     const html = renderToStaticMarkup(<IconButton icon="copy" label="Copier l'image" shape="round" tone="glass" tip />);

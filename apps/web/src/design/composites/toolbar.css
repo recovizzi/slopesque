@@ -12,3 +12,6 @@
 .toolbar.glass {
   border-color: transparent;
 }
+.toolbar.vertical {
+  flex-direction: column;
+}
