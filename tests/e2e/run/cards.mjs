@@ -167,8 +167,25 @@ export async function cards({ a, b }) {
     await until(async () => (await b.frame.locator('.cg-title').textContent()) === 'Tarot à 5'),
     "Cartes alone: the Tarot's table at 5",
   );
-  await say(b.frame, '/activity');
-  await b.frame.locator('.act-tile', { hasText: 'Cartes' }).click();
+  // the window on the cards (openspec: update-chat-commands, decisions 8 and 9): the Tarot played, marked « en cours »,
+  // greyed at 5 with its reason; at 4 it can be chosen again
+  await say(b.frame, '/activity cartes');
+  const tarotRow = b.frame.locator('.act-format-row', { hasText: 'Tarot' });
+  check(
+    await until(
+      async () =>
+        (await tarotRow.locator('.act-format-now').count()) === 1 &&
+        (await tarotRow.locator('.act-format').isDisabled()) &&
+        (await tarotRow.textContent()).includes('En cours à 5 joueurs : choisis un autre nombre pour changer.'),
+    ),
+    'the window: the Tarot played marked « en cours », greyed at 5 with its reason',
+  );
+  await shot(b.page, '14e-tarot-en-cours');
+  await tarotRow.locator('[data-seats="4"]').click();
+  check(
+    await until(async () => !(await tarotRow.locator('.act-format').isDisabled())),
+    'the window: the Tarot at 4 can be chosen while the Tarot at 5 is played',
+  );
   await b.frame.locator('.act-format', { hasText: 'Trou du cul' }).click();
   check(
     await until(async () => (await b.frame.locator('.msg.sys', { hasText: 'Manche 1 :' }).count()) === 0),

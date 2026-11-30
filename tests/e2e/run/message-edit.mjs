@@ -4,7 +4,8 @@
 // with its full date in the library's tooltip. B replies; A edits again adding « @Hugo »: B sees the message marked as
 // mentioning him and the reply's quote with the new text. The keyboard reaches the pencil. A's clock 5 minutes ahead:
 // the pencil goes, live (the server's refusal past 5 minutes is in apps/server/test/message-edit.test.ts). Captures at
-// the usual width and at 360 px, light and dark.
+// the usual width and at 360 px, light and dark. ↑ in the empty field edits A's last message (like Slack or Discord);
+// 5 minutes later, ↑ opens nothing.
 import { check, shot, until } from '../lib.mjs';
 import { closeSmall, say, scheme, smallPanel, tipSaying } from './helpers.mjs';
 import { editPicture } from './message-edit-picture.mjs';
@@ -117,6 +118,29 @@ export async function messageEdit({ A, B, a, b }) {
   await shot(a.page, '02u-edit-quote');
   await shot(b.page, '02u-edit-quote-dark');
 
+  // ---- ↑ in the empty field: the edit of my last message still editable, the caret at its end (add-message-edit,
+  // « La flèche du haut »)
+  await field.fill('');
+  await field.press('ArrowUp');
+  check(
+    await until(
+      async () =>
+        (await field.inputValue()) === 'on joue ce soir @Hugo ?' &&
+        (await text(bar.locator('.reply-quote'))).startsWith('on joue ce soir'),
+    ),
+    'edit: ↑ in the empty field opens the edit of my last message',
+  );
+  check(
+    await field.evaluate(f => f.selectionStart === f.value.length && document.activeElement === f),
+    'edit: ↑ — the field focused, the caret at the end',
+  );
+  await shot(a.page, '02u-edit-arrow-up');
+  await field.press('Escape');
+  check(
+    await until(async () => (await bar.count()) === 0 && (await field.inputValue()) === ''),
+    'edit: Échap after ↑, nothing changed',
+  );
+
   // ---- the keyboard reaches the pencil: Shift+Tab from the field, back through the chat (a message's bar shows while
   // the focus is in it)
   // the pointer off the messages: the keyboard alone shows the bar (a bar shown by the pointer would hide a focus lost
@@ -178,6 +202,10 @@ export async function messageEdit({ A, B, a, b }) {
     await until(async () => (await pencil(atA).count()) === 0, 8000),
     'edit: 5 minutes after sending, the pencil is gone without a reload',
   );
+  await field.fill('');
+  await field.press('ArrowUp');
+  await a.page.waitForTimeout(300);
+  check((await bar.count()) === 0, 'edit: 5 minutes later, ↑ in the empty field opens nothing');
   await atA.locator('.msg-body').hover();
   await shot(a.page, '02v-edit-too-late');
   await a.frame.evaluate(() => (Date.now = window.__realNow));
