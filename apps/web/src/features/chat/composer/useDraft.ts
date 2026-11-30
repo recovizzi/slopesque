@@ -1,6 +1,7 @@
 // The message being written: what is suggested as it is typed — the emoji of a `:co` (lib/emoji.ts suggest), the
 // commands after « / » and their arguments (features/chat/commands: « menu » after /activity runs it at once),
-// « @everyone », « @activity » and the members after « @ » (openspec: add-mentions) — and taken with the keyboard (↑ ↓, Entrée or Tab, Échap) or a click; an emoji of the picker written at the caret.
+// « @everyone », « @activity » and the members after « @ » (openspec: add-mentions) — and taken with the keyboard
+// (↑ ↓, Entrée or Tab, Échap) or a click; an emoji of the picker written at the caret.
 // While editing my message (openspec: add-message-edit), no command: « / » is text, Échap cancels the edit.
 import type { KeyboardEvent, RefObject } from 'react';
 import { useStore } from '../../../app/store';
