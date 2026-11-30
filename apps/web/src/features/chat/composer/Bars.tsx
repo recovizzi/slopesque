@@ -17,7 +17,13 @@ const thumb = (a: Attach) => (a.kind === 'gif' ? a.gif.url : a.kind === 'image' 
 export function AttachBar({ attach, sending, onDrop }: { attach: Attach; sending: boolean; onDrop: () => void }) {
   return (
     <div className={cls('attach-bar', sending && 'is-sending')}>
-      <Thumb className="attach-thumb" src={thumb(attach)} fit="contain" onRemove={onDrop} />
+      {attach.kind === 'image' && !attach.preview ? (
+        <Thumb className="attach-thumb" onRemove={onDrop}>
+          <Icon name="file" />
+        </Thumb>
+      ) : (
+        <Thumb className="attach-thumb" src={thumb(attach)} fit="contain" onRemove={onDrop} />
+      )}
       <span className="attach-text">
         <b>{KIND[attach.kind]}</b>
         <small>

@@ -82,8 +82,8 @@ rotation libre et le zoom ignorés) ; un Toast MUST dire « Image copiée » ou,
 « **Télécharger** » MUST ouvrir un petit menu : « WebP (tel quel) » et « PNG » pour une image fixe ; « WebP (tel quel) »
 et « GIF » pour une image animée envoyée ; « GIF » seul pour le GIF d'un fournisseur. Le fichier MUST être l'image
 d'origine, sans la rotation ni le zoom : demandé au serveur (`GET /media/:id/download?as=webp|png|gif`), sauf le GIF
-d'un fournisseur, pris directement chez lui. Un serveur sans cette route MUST ne pas casser le panneau : le WebP est
-le fichier lui-même, le PNG est converti sur l'appareil, le GIF d'une image envoyée est dit indisponible (Toast).
+d'un fournisseur, pris directement chez lui (son GIF standard). Le fichier MUST porter le nom donné par le serveur
+(`slopesque-<id>.<ext>`) ; un refus du serveur MUST être dit tel quel dans un Toast. Le menu suit `MediaView.animated`.
 
 « **Ouvrir dans un nouvel onglet** » MUST ouvrir la grande version (ou le lien du GIF) dans un nouvel onglet.
 

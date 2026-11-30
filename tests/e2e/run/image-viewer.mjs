@@ -33,7 +33,7 @@ const offsetOf = async frame => {
   return { x: b.x, y: b.y };
 };
 export const open = async (b, msg) => {
-  await msg.locator('.msg-open').click();
+  await msg.locator('.msg-open > img').click(); // the picture (its button takes the width, only the picture clicks)
   return until(async () => (await b.frame.locator(`${VIEWER}:not(.is-leaving) .viewer-pic`).count()) === 1);
 };
 export const closed = b => until(async () => (await b.frame.locator(VIEWER).count()) === 0);

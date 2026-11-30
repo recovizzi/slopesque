@@ -4,7 +4,7 @@
 // trending 15 min) for every player; a failing provider is skipped 5 min. Without any key the window says so.
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
-import { RETENTION, type GifPage, type GifRef } from '@slopesque/shared';
+import { gifRefOf, isGifUrl, RETENTION, type GifPage, type GifRef } from '@slopesque/shared';
 import { ENV, type Env } from '../config/config.module.js';
 import { CacheService } from '../cache/cache.service.js';
 
@@ -62,6 +62,10 @@ const GiphyItem = z
           .looseObject({ url: loose(z.string()), webp: loose(z.string()), width: maybe, height: maybe })
           .nullish()
           .catch(undefined),
+        original: z
+          .looseObject({ url: loose(z.string()) })
+          .nullish()
+          .catch(undefined),
       })
       .nullish()
       .catch(undefined),
@@ -116,9 +120,13 @@ const klipyItem = (x: KlipyItem): GifRef | null => {
         w: Number(pick.width) || 240,
         h: Number(pick.height) || 180,
         title: String(x?.title ?? 'GIF'),
+        original: gifOriginal(x?.file?.hd?.gif?.url ?? x?.file?.md?.gif?.url ?? x?.file?.sm?.gif?.url),
       }
     : null;
 };
+/** A provider's standard GIF, at its best size (the viewer's download, openspec update-image-formats): null when it
+ *  gives none, or a link we would not take back in an intent. */
+const gifOriginal = (u: string | undefined) => (u && isGifUrl(u) ? u : null);
 type RawPage = (q: string | null, page: number) => Promise<{ list: KlipyItem[]; hasNext: boolean }>;
 
 /** KLIPY with ads: PER_PAGE results without the flagged ads, from as many KLIPY pages as needed. */
@@ -196,6 +204,7 @@ const giphy = (key: string): Provider => ({
               w: Number(f.width) || 200,
               h: Number(f.height) || 150,
               title: String(x?.title || 'GIF'),
+              original: gifOriginal(x?.images?.original?.url),
             }
           : null;
       })
@@ -245,7 +254,7 @@ export class GifService {
       if (await this.cache.get(`gif:down:${p.name}`)) continue;
       const key = `gif:${p.name}:${norm ?? '#trending'}:${page}`;
       const hit = await this.cache.get<GifPage>(key);
-      if (hit) return hit;
+      if (hit) return { ...hit, items: hit.items.map(gifRefOf) }; // a page cached before `original` existed
       try {
         const r = await p.fetch(norm, page);
         const out: GifPage = { items: r.items, next: r.next, provider: p.name, error: null };

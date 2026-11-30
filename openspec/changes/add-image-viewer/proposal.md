@@ -50,11 +50,11 @@ converti ; ce changement les affiche et s'en sert.
 - Specs : `chat-activity` (exigences ajoutées : la visionneuse, ses gestes, ses actions, l'encart, la réponse,
   l'image retirée) ; `ui-library` (`Lightbox`, `Toolbar`, le bouton rond vitré).
 - `apps/web` : `features/chat/viewer/` (la visionneuse, son `model.ts` testé : ajustement, zoom autour d'un point,
-  déplacement borné, couverture, rotation, plan du canevas de copie, détection d'une image animée), le déclencheur
+  déplacement borné, couverture, rotation, plan du canevas de copie, choix du téléchargement), le déclencheur
   dans `MediaBox` et `LinkPreview`, `app/store.ts` (`viewer`, `toast`), `app/App.tsx` ; `design/` (`Lightbox`,
   `Toolbar`, `IconButton`, `glass.css`, jetons) et leurs sections `?kit` et tests ; `lib/emoji.ts` (`singleEmoji`).
-- `packages/shared` : rien ici ; `MediaView.full` (la grande version) vient d'`update-image-formats` — tant qu'il
-  manque, la visionneuse montre `src`.
+- `packages/shared` : rien ici ; `MediaView.full` (la grande version), `MediaView.animated` et `GifRef.original`
+  viennent d'`update-image-formats`.
 - `apps/extension` : rien à changer (le cadre du panneau a déjà `allow="clipboard-write"`, décision 6).
 - `tests/e2e` : `run/image-viewer.mjs` dans la suite `run`.
 

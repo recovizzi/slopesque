@@ -134,7 +134,7 @@ export function PollCompose({ draft, onDraft, note, onNote }: PollComposeProps) 
           <Note>{n === 2 ? 'Curseur entre les deux propositions.' : `Forme à ${n} coins (2D).`}</Note>
         </div>
       )}
-      <FileInput ref={file} accept="image/*" onFiles={([f]) => void media.onFile(f)} />
+      <FileInput ref={file} accept="image/*,.heic,.heif" onFiles={([f]) => void media.onFile(f)} />
       {gif && (
         <GifPicker
           key={gif.key}

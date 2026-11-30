@@ -102,7 +102,7 @@ test('message-edited: the unread tally drawn from the list follows the edit (a m
 });
 
 test('message-edited: a picture taken off with no text left (« Image retirée ») no longer counts as unread', () => {
-  const pic = { kind: 'image' as const, src: 'x', w: 1, h: 1, gif: null, removed: false };
+  const pic = { kind: 'image' as const, src: 'x', full: null, animated: false, w: 1, h: 1, gif: null, removed: false };
   const m: MessageView = { ...EMPTY, id: 8, from: 'lea', kind: 'media', text: '', at: 1, media: pic };
   useStore.setState({ room: { seq: 1, chat: { messages: [m] } } as Partial<RoomState> as RoomState });
   const tally = () => unreadTally(useStore.getState().room!.chat.messages, 'hugo', 0);

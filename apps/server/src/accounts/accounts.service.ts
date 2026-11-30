@@ -5,6 +5,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { eq, sql } from 'drizzle-orm';
 import { canonicalCode, codeStrength, CODE_MIN_LEN } from '@slopesque/engines';
 import {
+  gifRefOf,
   KEY_ALPHABET,
   LIMITS,
   type AccountView,
@@ -78,7 +79,8 @@ export class AccountsService {
       hue: a.hue,
       quick: a.quick,
       rooms: a.rooms,
-      gifFavorites: a.gifFavorites as AccountView['gifFavorites'],
+      // kept before a GIF had its `original`: null
+      gifFavorites: (a.gifFavorites as AccountView['gifFavorites']).map(gifRefOf),
     };
   }
 

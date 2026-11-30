@@ -58,12 +58,12 @@ React pose `wheel` en passif : `preventDefault` n'y empêche rien. L'écouteur e
 de page (Ctrl + molette, le pincement du pavé tactile). Le zoom du navigateur au clavier (Ctrl + / Ctrl −) n'est pas
 intercepté : accepté par l'utilisateur (2026-11-30).
 
-### 5. Image animée ou fixe, lue dans ses octets
+### 5. Image animée ou fixe : le serveur le dit
 
-`MediaView` ne dit pas si une image envoyée est animée (un GIF envoyé devient un WebP animé). La visionneuse lit la
-grande version une fois (`fetch`, CORS) et regarde son en-tête : WebP `VP8X` avec le drapeau d'animation, GIF, PNG
-avec `acTL`. Le même fichier sert à la copie. Rejeté : un champ de plus dans le protocole pour ce seul menu (possible
-plus tard dans `update-image-formats`).
+`MediaView.animated` (toujours envoyé, posé par le serveur à la conversion : plus d'une image ; un GIF d'un
+fournisseur l'est toujours) choisit le menu « Télécharger » (« GIF » ou « PNG »). La visionneuse ne lit plus l'en-tête
+du fichier (réconciliation avec `update-image-formats`, 2026-11-30). L'image d'un aperçu de lien est dite fixe : si
+elle était animée, le serveur refuse le PNG en clair et le Toast le dit.
 
 ### 6. Copier : `ClipboardItem` avec une promesse, sans permission nouvelle
 
@@ -75,12 +75,14 @@ un avertissement à la mise à jour et désactiverait l'extension publiée jusqu
 suffit. Une page hôte qui interdit le presse-papiers à ses cadres (`Permissions-Policy`) fait échouer la copie : le
 Toast le dit (« Le navigateur a refusé la copie… »). Rejeté : `document.execCommand('copy')` (texte seulement).
 
-### 7. Télécharger : le serveur d'abord, un repli sinon
+### 7. Télécharger : le fichier du serveur, son nom
 
-`fetch(GET /media/:id/download?as=…)` puis un lien `download` sur l'objet reçu (le nom : celui du serveur s'il est
-lisible, sinon `slopesque-<id>.<ext>`). Un serveur sans cette route (plus ancien que l'extension, ou
-`update-image-formats` pas encore là) : « WebP (tel quel) » télécharge le fichier lu, « PNG » le dessine sur un
-canevas ; « GIF » d'une image envoyée le dit impossible. Le GIF d'un fournisseur se télécharge chez lui. Rejeté :
+`fetch(GET /media/:id/download?as=…)` (l'identifiant pris dans `src` : la route rend la grande version, sinon la
+seule) puis un lien `download` sur l'objet reçu, nommé comme le serveur le dit (`Content-Disposition`, lisible depuis
+le panneau : `Access-Control-Expose-Headers`). Un refus du serveur (400 : format qui ne convient pas ; 429 : trop de
+téléchargements) est dit tel quel dans un Toast. Tous les serveurs du protocole 2 ont la route : aucun repli sur
+l'appareil (le PNG dessiné sur un canevas et le Toast « ce serveur ne convertit pas » sont retirés). Le GIF d'un
+fournisseur se télécharge chez lui (`GifRef.original`, son GIF standard ; sans lui, le fichier montré). Rejeté :
 naviguer vers la route (une erreur remplacerait le panneau dans son cadre).
 
 ### 8. La réponse réutilise le champ du chat

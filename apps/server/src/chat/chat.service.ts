@@ -144,7 +144,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   }
 
   view(m: Row, reactions: Record<string, string[]> = {}, reply: Quote | null = null, pic?: MediaRow): MessageView {
-    return messageView(m, reactions, reply, pic && { src: this.media.url(pic.id), w: pic.width, h: pic.height });
+    return messageView(m, reactions, reply, pic && this.media.shown(pic));
   }
 
   /** A picture sent in the chat (an image or a sticker), or a GIF (a link to its provider). */

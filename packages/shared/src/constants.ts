@@ -50,7 +50,8 @@ export const LIMITS = {
   codeResumeAlone: 3 * MINUTE, // … without Redis: 3 min after each unknown code
   unread: { count: 10, perMs: MINUTE }, // the icon's badge (POST /api/unread), per account: each browser asks once a minute
   unreadIp: { count: 60, perMs: MINUTE }, // … per IP, whatever the code (friends behind one address)
-  maxUploadBytes: 200 * 1024 * 1024, // not a limit on pictures (any size is compressed), a guard against non-images
+  downloads: { count: 30, perMs: MINUTE }, // GET /media/:id/download, per IP (a PNG or a GIF is converted on the way)
+  maxUploadBytes: 50 * 1024 * 1024, // not a limit on pixels (any size is compressed, the panel reduces first): a guard
   chatPage: 50, // a join (or a scroll to the top) loads 50 messages
   chatRefresh: 30, // a join with the device's messages: its last 30 refreshed (reactions, votes)
 } as const;

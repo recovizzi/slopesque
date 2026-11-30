@@ -1,14 +1,17 @@
 // The bottom of the chat: the picture waiting and the message answered (above the field), the field (its suggestions
-// above it), « Envoyer », the « + » and the windows it opens (GIF, emoji). A picture can also be dropped on the chat.
+// above it), « Envoyer », the « + » and the windows it opens (GIF, emoji). A picture can also be dropped on the chat,
+// or pasted in the field (openspec update-image-formats: the same as a dropped one; a text pasted stays a text).
 // The text being written is kept on the device (lib/chat-draft.ts): the chat moving between the drawer and the stage,
 // or the panel opened again, finds it in its field. Editing my message (openspec: add-message-edit): the bar above the
 // field shows it as it is now (its picture, which it can take off), the field holds its new text (the draft set aside,
-// untouched, back after), the « + » adds emoji only and no picture waits meanwhile; Entrée replaces the message.
+// untouched, back after), the « + » adds emoji only and no picture waits meanwhile (a pasted one refused by a note);
+// Entrée replaces the message.
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
 import { FileInput, IconButton, TextInput } from '../../../design';
 import { loadDraft, saveDraft } from '../../../lib/chat-draft';
+import { pastedFile } from '../../../lib/image-file';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { EmojiPicker } from '../emoji/EmojiPicker';
 import { pickerOpen } from '../emoji/picker';
@@ -17,7 +20,7 @@ import { pushRecentGif, type Gif } from '../gifs/model';
 import { AttachBar, EditBar, ReplyBar } from './Bars';
 import { PlusMenu } from './PlusMenu';
 import { SuggestionList, useSuggestions } from './Suggestions';
-import type { Attachments } from './useAttachments';
+import { EDITING_PICTURE_NOTE, type Attachments } from './useAttachments';
 import { useDraft } from './useDraft';
 import { useSend, type ChatModal, type Editing } from './useSend';
 
@@ -39,7 +42,8 @@ interface ComposerProps {
 export function Composer(props: ComposerProps) {
   const { inputRef, files, replyTo, setReplyTo, edit, setEdit, custom, onModal, floor } = props;
   const roomMembers = useStore(s => s.room!.members),
-    me = useStore(s => s.account)!.id;
+    me = useStore(s => s.account)!.id,
+    setNote = useStore(s => s.set);
   // the message being edited, as it is now (a message gone: no longer an edit)
   const editing = useStore(s => (edit && s.room!.chat.messages.find(m => m.id === edit.id)) || null);
   const [kept, setKept, storeDraft] = useKeptDraft(me);
@@ -133,6 +137,13 @@ export function Composer(props: ComposerProps) {
             value={draft}
             onChange={e => typing.onType(e.target.value)}
             onKeyDown={typing.onKey}
+            onPaste={e => {
+              const file = pastedFile(e.clipboardData);
+              if (!file) return; // a text: pasted as always
+              e.preventDefault();
+              if (editing) setNote({ note: EDITING_PICTURE_NOTE });
+              else void files.choose(file);
+            }}
             onBlur={suggestions.hide}
           />
           <IconButton icon="send" label="Envoyer" type="submit" />
@@ -151,7 +162,7 @@ export function Composer(props: ComposerProps) {
           />
         </form>
       </div>
-      <FileInput ref={fileRef} accept="image/*" onFiles={([f]) => void files.choose(f!)} />
+      <FileInput ref={fileRef} accept="image/*,.heic,.heif" onFiles={([f]) => void files.choose(f!)} />
       <SuggestionList list={suggestions} onChoose={typing.complete} />
       {gif && <GifPicker anchor={gif} onPick={chooseGif} onClose={() => setGif(null)} />}
       {emoji && <EmojiPicker anchor={emoji} keepOpen onPick={typing.insert} onClose={() => setEmoji(null)} />}

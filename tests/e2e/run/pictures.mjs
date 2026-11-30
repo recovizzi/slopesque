@@ -3,7 +3,9 @@ import { check, shot, until } from '../lib.mjs';
 import { chooseFile, png, say } from './helpers.mjs';
 
 export async function pictures({ a, b }) {
-  await chooseFile(a.frame, 'paysage.png', await png(a.frame, 1400, 900, '#2a6f97'));
+  // a new file at each run (its blue a hair apart): the same file is one stored copy, reused as it was converted then
+  const blue = `#2a6f${(0x90 + Math.floor(Math.random() * 16)).toString(16)}`;
+  await chooseFile(a.frame, 'paysage.png', await png(a.frame, 1400, 900, blue));
   await a.frame.getByRole('button', { name: /^Image/ }).click();
   check(
     await until(async () => (await a.frame.locator('.attach-bar img').count()) === 1),
@@ -30,10 +32,10 @@ export async function pictures({ a, b }) {
   );
   check(
     await until(
-      async () => await pic.evaluate(i => i.complete && i.naturalWidth === 1400 && i.src.includes('/media/')),
+      async () => await pic.evaluate(i => i.complete && i.naturalWidth === 800 && i.src.includes('/media/')),
       8000,
     ),
-    'image: served by our server (/media), 1400 px kept under 1600',
+    'image: served by our server (/media), shown at 800 px (its large version for the viewer)',
   );
 
   await chooseFile(a.frame, 'Bravo Léa.png', await png(a.frame, 400, 400, '#ef476f'));

@@ -6,7 +6,6 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { cssVars, IconButton } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
-import { animatedFile } from './actions';
 import { Controls } from './Controls';
 import { InfoBox } from './InfoBox';
 import {
@@ -69,7 +68,6 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
   const [areaRef, area] = useAreaSize();
   const [natural, setNatural] = useState<Size | null>(null);
   const [view, setView] = useState<View>(START);
-  const [animated, setAnimated] = useState(pic.provider);
   const link = useRef<HTMLAnchorElement>(null);
   const size = natural ?? pic.size;
   const fit = size && area ? fitPicture(size, area, view.quarter) : null;
@@ -78,16 +76,6 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
   const act: Act = f => {
     if (size && area) setView(v => f(v, fitPicture(size, area, v.quarter), area));
   };
-
-  useEffect(() => {
-    let on = true;
-    void animatedFile(pic).then(a => {
-      if (on) setAnimated(a);
-    });
-    return () => {
-      on = false;
-    };
-  }, [pic]);
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     const t = e.target as Element | null;
@@ -136,7 +124,6 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
           <Controls
             style={cssVars({ x: at.row.x, y: at.row.y, w: at.row.w })}
             pic={pic}
-            animated={animated}
             quarter={shown.quarter}
             act={act}
             setView={setView}

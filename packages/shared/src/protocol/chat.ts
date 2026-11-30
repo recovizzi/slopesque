@@ -36,15 +36,23 @@ export interface MessageView {
   editedAt: number | null;
 }
 /** A picture in a message: src null once it is gone (a chat image after 7 days, a sticker removed), or `removed` by
- *  its author (a message of kind `removed`). A GIF is a link to its provider (not stored): `gif` says which. */
+ *  its author (a message of kind `removed`). A GIF is a link to its provider (not stored): `gif` says which. `src` is
+ *  the version shown in the chat; `full` the large one, for the image viewer (openspec: update-image-formats, Deux
+ *  tailles), null without one (a sticker, a GIF, a small picture already whole in `src`, or gone). Both are served
+ *  by our server under the same id: `GET /media/<id>/download?as=webp|png|gif` gives the large one as a file. */
 export interface MediaView {
   kind: 'image' | 'sticker' | 'gif';
   src: string | null;
+  full: string | null;
+  /** More than one picture (a GIF, an animated WebP): the viewer offers a GIF download, else a PNG. */
+  animated: boolean;
   w: number;
   h: number;
   gif: GifRef | null;
   removed: boolean;
 }
+/** A GIF of a provider: `url` what the chat shows (often a WebP), `original` its standard GIF at its best size (the
+ *  viewer's download; null when the provider gives none). */
 export interface GifRef {
   id: string;
   provider: string;
@@ -52,7 +60,14 @@ export interface GifRef {
   w: number;
   h: number;
   title: string;
+  original: string | null;
 }
+/** A GIF kept before `original` existed (a message, the favourites, a cached page, the device's recent ones): with
+ *  `original` set (null: unknown). */
+export const gifRefOf = (g: Omit<GifRef, 'original'> & { original?: string | null }): GifRef => ({
+  ...g,
+  original: g.original ?? null,
+});
 export interface LinkPreview {
   kind: 'card' | 'video';
   url: string;

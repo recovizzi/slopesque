@@ -116,7 +116,8 @@ describe('quotes', () => {
   test('a message of the list as a quote reads it: its picture’s kind, taken off or not', () => {
     const base = { id: 1, from: 'lea', at: 0, reply: null, reactions: {} };
     const none = { media: null, preview: null, data: null, scope: null, editedAt: null };
-    const sticker = { kind: 'sticker', src: 's', w: 1, h: 1, gif: null, removed: false } as const;
+    const still = { full: null, animated: false, w: 1, h: 1, gif: null } as const;
+    const sticker = { kind: 'sticker', src: 's', ...still, removed: false } as const;
     expect(quoted({ ...base, ...none, kind: 'media', text: 'yo', media: sticker })).toEqual({
       kind: 'sticker',
       text: 'yo',

@@ -103,7 +103,7 @@ export function TrumpArt({ edit }: { edit: boolean }) {
         Une image par atout, pour tout le salon (facultatif ; sinon l'habillage par défaut, en emoji). Le numéro reste
         dans un coin blanc. Plusieurs fichiers : d'après le numéro dans leur nom (atout-7.png), sinon dans l'ordre.
       </Note>
-      <FileInput ref={file} accept="image/*" onFiles={fs => void put(fs)} />
+      <FileInput ref={file} accept="image/*,.heic,.heif" onFiles={fs => void put(fs)} />
     </Field>
   );
 }

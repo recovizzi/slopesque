@@ -77,7 +77,7 @@ describe('MediaBox', () => {
     expect(
       html(
         <MediaBox
-          m={{ kind: 'sticker', src: null, w: 0, h: 0, gif: null, removed: false }}
+          m={{ kind: 'sticker', src: null, full: null, animated: false, w: 0, h: 0, gif: null, removed: false }}
           favorite={false}
           onStar={none}
           onOpen={none}
@@ -90,11 +90,19 @@ describe('MediaBox', () => {
   });
 
   test('a GIF: its size known before it loads, its badge, the star of my favourites', () => {
-    const gif = { id: 'g', provider: 'KLIPY', url: 'https://g.test/g.gif', w: 160, h: 120, title: 'lapin' };
+    const gif = {
+      id: 'g',
+      provider: 'KLIPY',
+      url: 'https://g.test/g.gif',
+      w: 160,
+      h: 120,
+      title: 'lapin',
+      original: null,
+    };
     expect(
       html(
         <MediaBox
-          m={{ kind: 'gif', src: gif.url, w: 160, h: 120, gif, removed: false }}
+          m={{ kind: 'gif', src: gif.url, full: null, animated: true, w: 160, h: 120, gif, removed: false }}
           favorite
           onStar={none}
           onOpen={none}

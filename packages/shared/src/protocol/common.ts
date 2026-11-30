@@ -4,9 +4,8 @@
 import { z } from 'zod';
 
 /** A GIF sent or kept: a link to its provider, https on KLIPY or GIPHY only (never javascript:, data:, nor a tracker). */
-const gifUrl = z
-  .url()
-  .refine(u => /^https:\/\/([a-z0-9-]+\.)*(klipy\.com|giphy\.com)\//i.test(u), 'Lien de GIF refusé.');
+export const isGifUrl = (u: string) => /^https:\/\/([a-z0-9-]+\.)*(klipy\.com|giphy\.com)\//i.test(u);
+const gifUrl = z.url().refine(isGifUrl, 'Lien de GIF refusé.');
 /** A GIF as an intent carries it. */
 export const gifRef = z.object({
   id: z.string().max(64),
@@ -15,6 +14,7 @@ export const gifRef = z.object({
   w: z.number().int(),
   h: z.number().int(),
   title: z.string().max(200),
+  original: gifUrl.nullable(),
 });
 
 /** Two types are the same (each assignable to the other). */

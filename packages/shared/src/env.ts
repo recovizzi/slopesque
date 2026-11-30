@@ -2,10 +2,12 @@
 import { z } from 'zod';
 import { isInsecureUrl } from './url.js';
 
-const bool = z
-  .enum(['true', 'false', '1', '0', ''])
-  .default('false')
-  .transform(v => v === 'true' || v === '1');
+const flag = (on: boolean) =>
+  z
+    .enum(['true', 'false', '1', '0', ''])
+    .default(on ? 'true' : 'false')
+    .transform(v => (v === '' ? on : v === 'true' || v === '1'));
+const bool = flag(false);
 const optional = z
   .string()
   .trim()
@@ -39,6 +41,8 @@ export const envSchema = z.object({
   S3_BUCKET_DURABLE: z.string().default('slopesque-durable'),
   S3_BUCKET_CHAT: z.string().default('slopesque-chat'),
   STORAGE_QUOTA_GB: z.coerce.number().positive().default(50),
+  // HEIC photos (iPhone) decoded by the server; false turns them off (HEVC patents: openspec update-image-formats)
+  IMAGES_HEIC: flag(true),
   // the oldest extension accepted (an older one: « Mets l'extension à jour »); empty: the one engraved at the release
   // (apps/server/package.json « slopesque.minExtension », written by pnpm release --min-extension), else 0.1.0
   MIN_EXTENSION_VERSION: optional.refine(v => v === null || /^\d+(\.\d+)*$/.test(v), 'une version X.Y.Z, ou vide'),

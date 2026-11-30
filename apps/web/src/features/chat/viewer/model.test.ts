@@ -9,7 +9,6 @@ import {
   dragAngle,
   fileName,
   fitPicture,
-  isAnimated,
   MARGIN,
   mediaId,
   pan,
@@ -131,13 +130,24 @@ describe('rotation', () => {
 
 describe('the picture and its files', () => {
   const msg = (p: Partial<MessageView>) => ({ id: 1, media: null, preview: null, ...p }) as MessageView;
-  const media = { kind: 'image', src: 'http://s/media/abc', w: 800, h: 600, gif: null, removed: false } as const;
+  const media = {
+    kind: 'image',
+    src: 'http://s/media/abc',
+    full: null,
+    animated: false,
+    w: 800,
+    h: 600,
+    gif: null,
+    removed: false,
+  } as const;
   test('an image, a provider GIF, a preview card; not a sticker, nor what is gone', () => {
     expect(pictureOf(msg({ media }), 'media')).toEqual({
       src: media.src,
       large: media.src,
       size: { w: 800, h: 600 },
       provider: false,
+      original: null,
+      animated: false,
     });
     expect(pictureOf(msg({ media: { ...media, kind: 'gif', src: 'https://gif/x.gif' } }), 'media')?.provider).toBe(
       true,
@@ -154,23 +164,27 @@ describe('the picture and its files', () => {
     const full = { ...media, full: 'http://s/media/big' };
     expect(pictureOf(msg({ media: full }), 'media')?.large).toBe('http://s/media/big');
   });
-  test('animated bytes: GIF, a WebP whose header says so, an APNG', () => {
-    const bytes = (s: string, extra: number[] = []) => Uint8Array.from([...s].map(c => c.charCodeAt(0)).concat(extra));
-    expect(isAnimated(bytes('GIF89a'))).toBe(true);
-    const webp = (flags: number) => bytes('RIFF\0\0\0\0WEBPVP8X\0\0\0\0', [flags, 0, 0, 0]);
-    expect(isAnimated(webp(0x02))).toBe(true);
-    expect(isAnimated(webp(0x10))).toBe(false);
-    expect(isAnimated(bytes('RIFF\0\0\0\0WEBPVP8 '))).toBe(false);
-    const chunk = (type: string) => [0, 0, 0, 0, ...[...type].map(c => c.charCodeAt(0)), 0, 0, 0, 0];
-    const png = (...types: string[]) => Uint8Array.from([0x89, 80, 78, 71, 13, 10, 26, 10, ...types.flatMap(chunk)]);
-    expect(isAnimated(png('IHDR', 'acTL', 'IDAT'))).toBe(true);
-    expect(isAnimated(png('IHDR', 'IDAT'))).toBe(false);
+  test('animated as the server says; a provider GIF: its standard GIF for the download', () => {
+    expect(pictureOf(msg({ media: { ...media, animated: true } }), 'media')?.animated).toBe(true);
+    const gif = {
+      id: 'g',
+      provider: 'GIPHY',
+      url: 'https://g/x.webp',
+      w: 1,
+      h: 1,
+      title: 't',
+      original: 'https://g/x.gif',
+    };
+    const p = pictureOf(msg({ media: { ...media, kind: 'gif', src: gif.url, animated: true, gif } }), 'media')!;
+    expect([p.provider, p.original, p.large]).toEqual([true, 'https://g/x.gif', 'https://g/x.webp']);
   });
   test('the download: its choices, the server’s address, the file’s name', () => {
-    const ours = { src: 'x', large: 'x', size: null, provider: false };
-    expect(downloadChoices(ours, false).map(c => c.label)).toEqual(['WebP (tel quel)', 'PNG']);
-    expect(downloadChoices(ours, true).map(c => c.as)).toEqual(['webp', 'gif']);
-    expect(downloadChoices({ ...ours, provider: true }, true)).toEqual([{ as: 'gif', label: 'GIF' }]);
+    const ours = { src: 'x', large: 'x', size: null, provider: false, original: null, animated: false };
+    expect(downloadChoices(ours).map(c => c.label)).toEqual(['WebP (tel quel)', 'PNG']);
+    expect(downloadChoices({ ...ours, animated: true }).map(c => c.as)).toEqual(['webp', 'gif']);
+    const provider = { ...ours, provider: true, animated: true };
+    expect(downloadChoices({ ...provider, original: 'https://g/x.gif' })).toEqual([{ as: 'gif', label: 'GIF' }]);
+    expect(downloadChoices(provider)).toEqual([{ as: 'webp', label: 'WebP (tel quel)' }]);
     expect(downloadUrl('https://s.test/media/abc', 'png')).toBe('https://s.test/media/abc/download?as=png');
     expect(downloadUrl('https://s.test/media/abc.webp', 'webp')).toBe('https://s.test/media/abc/download?as=webp');
     expect(downloadUrl('https://media.giphy.com/x.gif', 'gif')).toBeNull();

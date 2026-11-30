@@ -1,24 +1,15 @@
 // What the image viewer does (openspec: add-image-viewer): open on a message's picture, fade out, close; read the
-// picture's file once (is it animated? the copy, a download without the server's route); copy it as a PNG turned by
-// its quarter turns; download it (the server's file, GET /media/:id/download, update-image-formats; a fallback with
-// an older server); open it in a new tab; reply to its message, or react to it with a single emoji. Errors and
-// confirmations are Toasts (the viewer hides the chat's note).
+// picture's file once (for the copy); copy it as a PNG turned by its quarter turns; download it (our picture: the
+// server's file and name, GET /media/:id/download, update-image-formats — its refusal said as it is; a provider's GIF:
+// its standard GIF from the provider); open it in a new tab; reply to its message, or react to it with a single emoji.
+// Errors and confirmations are Toasts (the viewer hides the chat's note).
 import { request } from '../../../app/net';
 import { useStore } from '../../../app/store';
 import { loadCodes, singleEmoji, type CustomEmoji } from '../../../lib/emoji';
 import { localGif } from '../../../lib/gif-cache';
 import { react } from '../actions';
 import { outgoing } from '../composer/useSend';
-import {
-  downloadUrl,
-  fileName,
-  isAnimated,
-  mediaId,
-  turnedCanvas,
-  type DownloadAs,
-  type Picture,
-  type ViewerPart,
-} from './model';
+import { downloadUrl, fileName, mediaId, turnedCanvas, type DownloadAs, type Picture, type ViewerPart } from './model';
 
 export const REMOVED = "L'image que tu regardais vient d'être retirée : elle n'est plus disponible.";
 
@@ -54,13 +45,6 @@ export function fileOf(pic: Picture) {
   }
   return p;
 }
-/** Whether the picture is animated (a provider's GIF always is; ours: its bytes say). */
-export async function animatedFile(pic: Picture) {
-  if (pic.provider) return true;
-  const f = await fileOf(pic);
-  return !!f && isAnimated(new Uint8Array(await f.slice(0, 4096).arrayBuffer()));
-}
-
 /** The picture as a PNG, turned by `quarter` quarter turns (its first frame when animated). */
 async function turnedPng(file: Blob, quarter: number) {
   const bmp = await createImageBitmap(file);
@@ -101,35 +85,35 @@ export async function copyPicture(pic: Picture, quarter: number) {
   }
 }
 
-/** The file to download: the server's (its route, its name), else — an older server — the picture as it is (WebP) or
- *  drawn as a PNG here; a provider's GIF from the provider. */
-async function download(pic: Picture, as: DownloadAs): Promise<{ blob: Blob; name: string } | null> {
-  const id = mediaId(pic.src);
-  if (pic.provider || !id) {
+const UNREACHABLE = "L'image n'a pas pu être téléchargée : réessaie plus tard.";
+/** The file to download, or why not: our picture from the server (its route, its name; a refusal or the limit said
+ *  as the server says it); a provider's GIF from the provider (else the file shown, kept on this device). */
+async function download(pic: Picture, as: DownloadAs): Promise<{ blob: Blob; name: string } | { error: string }> {
+  const get = (url: string) => fetch(url, { mode: 'cors', credentials: 'omit' });
+  if (pic.provider) {
+    try {
+      const r = pic.original && as === 'gif' ? await get(pic.original) : null;
+      if (r?.ok) return { blob: await r.blob(), name: 'slopesque-gif.gif' };
+    } catch {
+      /* the provider refused: the file shown, below */
+    }
     const blob = await fileOf(pic);
-    return blob && { blob, name: `slopesque-gif.${as}` };
+    return blob
+      ? { blob, name: `slopesque-gif.${blob.type === 'image/gif' ? 'gif' : 'webp'}` }
+      : { error: UNREACHABLE };
   }
-  try {
-    const r = await fetch(downloadUrl(pic.src, as)!, { mode: 'cors', credentials: 'omit' });
-    if (r.ok) return { blob: await r.blob(), name: fileName(r.headers.get('content-disposition'), id, as) };
-  } catch {
-    /* the server's route is missing or down: below */
-  }
-  const own = await fileOf(pic);
-  if (!own || as === 'gif') return null;
-  return { blob: as === 'webp' ? own : await turnedPng(own, 0), name: `slopesque-${id}.${as}` };
+  const id = mediaId(pic.src),
+    url = downloadUrl(pic.src, as);
+  if (!id || !url) return { error: UNREACHABLE };
+  const r = await get(url);
+  if (r.status === 400 || r.status === 429) return { error: await r.text() };
+  if (!r.ok) return { error: UNREACHABLE };
+  return { blob: await r.blob(), name: fileName(r.headers.get('content-disposition'), id, as) };
 }
 /** Downloads the picture as `as` (never turned nor zoomed), through the viewer's hidden link. */
 export async function downloadPicture(pic: Picture, as: DownloadAs, link: HTMLAnchorElement | null) {
-  const got = await download(pic, as).catch(() => null);
-  if (!got || !link)
-    return useStore
-      .getState()
-      .fail(
-        as === 'gif' && !pic.provider
-          ? 'Ce serveur ne convertit pas encore les images en GIF : télécharge le WebP.'
-          : "L'image n'a pas pu être téléchargée : réessaie plus tard.",
-      );
+  const got = await download(pic, as).catch(() => ({ error: UNREACHABLE }));
+  if ('error' in got || !link) return useStore.getState().fail('error' in got ? got.error : UNREACHABLE);
   const href = URL.createObjectURL(got.blob);
   link.href = href;
   link.download = got.name;
