@@ -129,6 +129,12 @@
   background: var(--surface-2);
   color: var(--text);
 }
+.icon-btn.round {
+  border-radius: var(--radius-pill);
+}
+.icon-btn[data-tip] {
+  cursor: pointer; /* a button, even with the library's tooltip (tip.css gives [data-tip] the help cursor) */
+}
 .icon-btn.has-count {
   position: relative;
 }

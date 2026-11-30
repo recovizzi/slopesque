@@ -110,3 +110,15 @@
   border-radius: var(--radius-sm);
   background: var(--lp-player-bg);
 }
+/* a card's picture opens the image viewer (openspec: add-image-viewer) */
+.lp-open {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--radius-sm);
+  cursor: zoom-in;
+}
+.lp-open > .lp-image {
+  display: block;
+}

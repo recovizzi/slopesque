@@ -8,9 +8,9 @@
 // closing, the focus goes back to what had it before (its trigger), unless it has moved elsewhere meanwhile.
 // CSS custom properties (set on the feature's own class): --modal-width (a width outside the sizes), --modal-gap (the
 // space between the parts of a form window, --space-6).
-import { useLayoutEffect, useRef, useState, type FormEventHandler, type KeyboardEvent, type ReactNode } from 'react';
+import type { FormEventHandler, ReactNode } from 'react';
 import { cls } from '../cls';
-import { focusables, useEscape } from '../hooks';
+import { focusables, useEscape, useFocusTrap } from '../hooks';
 import { IconButton } from '../primitives/IconButton';
 
 export type ModalSize = 'sm' | 'md' | 'lg';
@@ -37,25 +37,6 @@ function firstControl(box: HTMLElement) {
   return all.find(e => !head?.contains(e)) ?? all[0] ?? box;
 }
 
-/** Tab past the last control comes back to the first, Shift+Tab before the first goes to the last. */
-function trapTab(e: KeyboardEvent<HTMLElement>) {
-  const box = e.currentTarget;
-  // React events cross portals: a window opened from this one (in <body>) keeps its own Tab
-  if (e.key !== 'Tab' || !box.contains(e.target as Node)) return;
-  const all = focusables(box),
-    at = document.activeElement;
-  if (!all.length) {
-    e.preventDefault();
-    box.focus();
-  } else if (e.shiftKey && (at === all[0] || at === box)) {
-    e.preventDefault();
-    all.at(-1)!.focus();
-  } else if (!e.shiftKey && at === all.at(-1)) {
-    e.preventDefault();
-    all[0].focus();
-  }
-}
-
 export function Modal({
   title,
   onClose,
@@ -69,18 +50,7 @@ export function Modal({
   escape = true,
 }: ModalProps) {
   useEscape(onClose, escape);
-  const box = useRef<HTMLElement | null>(null);
-  // what had the focus when it opened: read at the first render, before an `autoFocus` inside takes it
-  const [trigger] = useState(() => (typeof document === 'undefined' ? null : document.activeElement));
-  useLayoutEffect(() => {
-    const el = box.current!;
-    if (!el.contains(document.activeElement)) firstControl(el).focus();
-    return () => {
-      const now = document.activeElement;
-      const lost = !now || now === document.body || el.contains(now);
-      if (lost && trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
-    };
-  }, [trigger]);
+  const [hold, trapTab] = useFocusTrap(firstControl);
 
   const head = closeButton ? (
     <div className="rules-head">
@@ -91,9 +61,7 @@ export function Modal({
     <h2>{title}</h2>
   );
   const props = {
-    ref: (node: HTMLElement | null) => {
-      box.current = node;
-    },
+    ref: hold,
     className: cls('modal', size !== 'sm' && size, className),
     role,
     'aria-modal': true,

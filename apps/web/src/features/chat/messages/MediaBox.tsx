@@ -8,7 +8,15 @@ import { localGif } from '../../../lib/gif-cache';
 
 const ALT = { sticker: 'Sticker', image: 'Image', gif: 'GIF' };
 
-export function MediaBox({ m, favorite, onStar }: { m: MediaView; favorite: boolean; onStar: (g: GifRef) => void }) {
+interface MediaBoxProps {
+  m: MediaView;
+  favorite: boolean;
+  onStar: (g: GifRef) => void;
+  /** An image or a GIF opens the image viewer (openspec: add-image-viewer); a sticker doesn't. */
+  onOpen: () => void;
+}
+
+export function MediaBox({ m, favorite, onStar, onOpen }: MediaBoxProps) {
   const [kept, setKept] = useState<string | null>(null);
   useEffect(() => {
     let on = true;
@@ -36,7 +44,7 @@ export function MediaBox({ m, favorite, onStar }: { m: MediaView; favorite: bool
       </span>
     );
   const style = cssVars({ w: m.w, h: m.h });
-  const img = (
+  const picture = (
     <img
       className={`msg-${m.kind}`}
       src={kept ?? m.src}
@@ -48,6 +56,19 @@ export function MediaBox({ m, favorite, onStar }: { m: MediaView; favorite: bool
       draggable={false}
     />
   );
+  // the picture is a button that opens it big (focusable: Entrée opens it too); a sticker is only a picture
+  const img =
+    m.kind === 'sticker' ? (
+      picture
+    ) : (
+      <Pressable
+        className="msg-open"
+        aria-label={m.kind === 'gif' ? 'Ouvrir le GIF en grand' : "Ouvrir l'image en grand"}
+        onClick={onOpen}
+      >
+        {picture}
+      </Pressable>
+    );
   const gif = m.kind === 'gif' ? m.gif : null;
   if (!gif) return img;
   return (
