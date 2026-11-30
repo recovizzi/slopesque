@@ -68,7 +68,7 @@ describe.skipIf(!up)('commands and votes', () => {
     )![0];
     [a, b, c] = (await Promise.all(codes.map(connect))) as [Socket, Socket, Socket];
     for (const s of [a, b, c]) {
-      const j = await ask<RoomState>(s, 'room:join', { key });
+      const j = await ask<RoomState>(s, 'room:join', { key, after: null });
       if (!j.ok) throw new Error(j.error);
       ids.push(j.value.me);
     }
@@ -148,7 +148,7 @@ describe.skipIf(!up)('commands and votes', () => {
     await stop();
     await start();
     a = await connect(codes[0]!);
-    const j = await ask<RoomState>(a, 'room:join', { key });
+    const j = await ask<RoomState>(a, 'room:join', { key, after: null });
     if (!j.ok) throw new Error(j.error);
     expect(j.value.chat.messages.find(m => m.id === id)?.data).toMatchObject({ vote: { result: 'cancelled' } });
     expect(j.value.chat.messages.at(-1)?.text).toBe('Le serveur a redémarré : vote annulé.');

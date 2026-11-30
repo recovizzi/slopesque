@@ -83,6 +83,7 @@ export class PreviewService {
         url: href,
         site: 'YouTube',
         title,
+        text: null,
         image: await this.image(`https://i.ytimg.com/vi/${encodeURIComponent(yt)}/hqdefault.jpg`),
         embed: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?autoplay=1`,
       };
@@ -98,8 +99,9 @@ export class PreviewService {
       url: href,
       site: m['og:site_name'] ?? new URL(page.url).hostname.replace(/^www\./, ''),
       title: title.slice(0, 200),
-      text: (m['og:description'] ?? m['twitter:description'] ?? m.description)?.slice(0, 300),
+      text: (m['og:description'] ?? m['twitter:description'] ?? m.description)?.slice(0, 300) ?? null,
       image: imageUrl ? await this.image(new URL(imageUrl, page.url).toString()) : null,
+      embed: null,
     };
   }
 

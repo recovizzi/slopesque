@@ -10,6 +10,7 @@ import {
   type AccountView,
   type FatalReason,
   type GifRef,
+  type IntentResults,
   type SavedRoom,
 } from '@slopesque/shared';
 import { ENV, type Env } from '../config/config.module.js';
@@ -83,7 +84,7 @@ export class AccountsService {
 
   /** « Reprendre un compte » / « Repartir de zéro »: does an account have this code (limited like unknown codes)? Taking an
    *  account back (resume): 3 wrong codes from an address, then 5 min to wait — even a right code waits. */
-  async find(code: string, ip: string, resume = false) {
+  async find(code: string, ip: string, resume: boolean): Promise<IntentResults['account:find']> {
     const key = `code-resume:${ip}`,
       now = Date.now();
     if (resume && this.cache.state !== 'ok') return this.findSlowly(code, ip, now);
@@ -98,7 +99,7 @@ export class AccountsService {
     }
     const h = this.hmac(code);
     const a = await this.db.query.accounts.findFirst({ where: eq(accounts.codeHmac, h) });
-    const found = { exists: !!a, retired: !a && (await this.isRetired(h)), name: a?.name ?? null };
+    const found = await this.found(a, h);
     // locked: a free code can still be checked, an existing one isn't told
     if (locked) {
       if (a || found.retired) throw new UserError(lockedMsg);
@@ -119,6 +120,17 @@ export class AccountsService {
     return { ...found, triesLeft: tries - n };
   }
 
+  /** What a check says of a code (its account, or a retired code), no try counted nor wait. */
+  private async found(a: { name: string } | undefined, h: string): Promise<IntentResults['account:find']> {
+    return {
+      exists: !!a,
+      retired: !a && (await this.isRetired(h)),
+      name: a?.name ?? null,
+      triesLeft: null,
+      retryIn: null,
+    };
+  }
+
   /** Without Redis: each unknown code makes the address wait 3 min (LIMITS.codeResumeAlone), the right one never does. */
   private async findSlowly(code: string, ip: string, now: number) {
     const until = this.slow.get(ip) ?? 0;
@@ -126,7 +138,7 @@ export class AccountsService {
     for (const [k, v] of this.slow) if (v < now) this.slow.delete(k); // the old ones go
     const h = this.hmac(code),
       a = await this.db.query.accounts.findFirst({ where: eq(accounts.codeHmac, h) });
-    const found = { exists: !!a, retired: !a && (await this.isRetired(h)), name: a?.name ?? null };
+    const found = await this.found(a, h);
     if (!a) {
       this.slow.set(ip, now + LIMITS.codeResumeAlone);
       return { ...found, retryIn: LIMITS.codeResumeAlone };

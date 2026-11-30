@@ -49,7 +49,7 @@ export interface RoomState {
   emoji: EmojiView[];
   activity: ActivityChoice;
   scope: string; // the activity's session (« cards#12 »): its system lines are shown during it only
-  notice?: { id: string; title: string; text: string } | null; // the server restarted during a game: it is lost (a window, once)
+  notice: { id: string; title: string; text: string } | null; // the server restarted during a game: it is lost (a window, once)
   disk: DiskView;
   poll: PollView;
   wheel: WheelView;
@@ -103,7 +103,8 @@ export type SequencedEvent = RoomEvent & { seq: number };
 
 export const roomIntents = {
   'room:check': z.object({ key: z.string().max(16) }),
-  'room:join': z.object({ key: z.string().max(16), after: z.number().int().nonnegative().optional() }),
+  // after: the last message the device kept (only what follows is sent: ChatPage.since); null: none kept
+  'room:join': z.object({ key: z.string().max(16), after: z.number().int().nonnegative().nullable() }),
   'room:leave': z.object({}),
   'profile:update': z.object({
     name: z.string().trim().max(20).optional(),
@@ -113,7 +114,7 @@ export const roomIntents = {
   'rooms:save': z.object({
     rooms: z.array(z.object({ key: z.string().max(16), name: z.string().max(40), pending: z.boolean() })).max(100),
   }),
-  'account:find': z.object({ code: z.string().max(64), resume: z.boolean().optional() }), // resume: taking an account back (its wrong codes count)
+  'account:find': z.object({ code: z.string().max(64), resume: z.boolean() }), // resume: taking an account back (its wrong codes count)
   'account:renew': z.object({ code: z.string().max(64) }),
   'host:give': z.object({ to: z.string().uuid() }),
   'vote:cast': z.object({ id: z.number().int().positive(), yes: z.boolean() }),
@@ -128,7 +129,7 @@ export const roomIntents = {
       .max(1000)
       .refine(n => n !== 0),
   }),
-  'kick:ask': z.object({ name: z.string().max(20).optional() }),
+  'kick:ask': z.object({ name: z.string().max(20).nullable() }), // null: the player whose turn has lasted (cards)
 } as const;
 
 export interface RoomResults {
@@ -137,7 +138,14 @@ export interface RoomResults {
   'room:leave': null;
   'profile:update': AccountView;
   'rooms:save': null;
-  'account:find': { exists: boolean; retired: boolean; name: string | null; triesLeft?: number; retryIn?: number }; // retryIn: the next try waits (ms)
+  // triesLeft: a wrong code counted (null: not counted); retryIn: the next try waits (ms; null: it doesn't)
+  'account:find': {
+    exists: boolean;
+    retired: boolean;
+    name: string | null;
+    triesLeft: number | null;
+    retryIn: number | null;
+  };
   'account:renew': null;
   'host:give': null;
   'vote:cast': null;

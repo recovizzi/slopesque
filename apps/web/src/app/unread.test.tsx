@@ -36,7 +36,11 @@ const mention = (id: number, from: string): MessageView => ({
   data: { mentions: [{ id: 'me', at: 0, len: 4 }] },
 });
 const room = (key: string, messages: MessageView[]) =>
-  ({ room: { key, name: key, createdAt: 0 }, me: 'me', chat: { messages, hasMore: false, start: null } }) as RoomState;
+  ({
+    room: { key, name: key, createdAt: 0 },
+    me: 'me',
+    chat: { messages, hasMore: false, start: null, since: null },
+  }) as RoomState;
 const say = (...more: MessageView[]) =>
   act(() => {
     const r = useStore.getState().room!;

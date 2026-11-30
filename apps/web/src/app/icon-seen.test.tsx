@@ -37,7 +37,11 @@ const msg = (id: number): MessageView => ({
   editedAt: null,
 });
 const room = (key: string, messages: MessageView[]) =>
-  ({ room: { key, name: key, createdAt: 0 }, me: 'me', chat: { messages, hasMore: false, start: null } }) as RoomState;
+  ({
+    room: { key, name: key, createdAt: 0 },
+    me: 'me',
+    chat: { messages, hasMore: false, start: null, since: null },
+  }) as RoomState;
 const written = () => set.mock.calls.map(([items]) => items['slp-seen']);
 
 function Panel() {

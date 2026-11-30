@@ -26,8 +26,8 @@ export function CreditModal({
     target = members.find(p => p.id === to),
     ready = !!target && n !== null;
   const apply = async (sign: 1 | -1) => {
-    if (!ready) return;
-    const r = await request('credit:give', { to, delta: sign * n! });
+    if (!target || n === null) return;
+    const r = await request('credit:give', { to: target.id, delta: sign * n });
     if (r.ok) onClose();
     else setError(r.error);
   };

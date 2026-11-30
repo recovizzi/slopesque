@@ -57,7 +57,7 @@ async function player(name: string, key: string) {
   s.onAny((_ev, ...args: unknown[]) => seen.push(JSON.stringify(args)));
   const hello = await new Promise<Hello>(r => s.once('hello', r));
   await ask(s, 'profile:update', { name });
-  const joined = await ask<RoomState>(s, 'room:join', { key });
+  const joined = await ask<RoomState>(s, 'room:join', { key, after: null });
   seen.push(JSON.stringify(joined));
   return { s, code, id: hello.account.id, seen };
 }
@@ -66,7 +66,7 @@ type Player = Awaited<ReturnType<typeof player>>;
 /** `from` sends `text` with `mentions`: the server's answer, and the message the other player received (when sent). */
 async function send(from: Player, to: Player, text: string, mentions: unknown) {
   const got = nextEvent(to.s, 'message', e => e.message.text === text);
-  const r = await ask(from.s, 'chat:send', { text, mentions });
+  const r = await ask(from.s, 'chat:send', { replyTo: null, text, mentions });
   return { r, message: r.ok ? (await got).message : null };
 }
 
@@ -111,19 +111,21 @@ describe.skipIf(!up)('mentions', () => {
     expect(reply.text).toHaveLength(200);
     expect(reply.mentions).toEqual([{ id: b.id, at: 0, len: 5 }]);
     // the history sends the same quote
-    const page = (await ask<RoomState>(a.s, 'room:join', { key })) as { value: RoomState };
+    const page = (await ask<RoomState>(a.s, 'room:join', { key, after: null })) as { value: RoomState };
     const again = page.value.chat.messages.find((m: MessageView) => m.reply?.id === quoted.message!.id)!;
     expect(again.reply!.mentions).toEqual([{ id: b.id, at: 0, len: 5 }]);
   });
 
   it('refuses a forged id and a player of another room', async () => {
     for (const id of ['00000000-0000-4000-8000-000000000000', c.id]) {
-      const r = await ask(a.s, 'chat:send', { text: '@Zoé tu es là ?', mentions: [{ id, at: 0 }] });
+      const r = await ask(a.s, 'chat:send', { replyTo: null, text: '@Zoé tu es là ?', mentions: [{ id, at: 0 }] });
       expect(r).toEqual({ ok: false, error: "Ce joueur n'est pas dans le salon." });
     }
-    expect((await ask(a.s, 'chat:send', { text: '@Hugo', mentions: [{ id: 'pas-un-id', at: 0 }] })).ok).toBe(false);
+    expect(
+      (await ask(a.s, 'chat:send', { replyTo: null, text: '@Hugo', mentions: [{ id: 'pas-un-id', at: 0 }] })).ok,
+    ).toBe(false);
     const many = Array.from({ length: MAX_MENTIONS + 1 }, () => ({ id: b.id, at: 0 }));
-    expect((await ask(a.s, 'chat:send', { text: '@Hugo', mentions: many })).ok).toBe(false);
+    expect((await ask(a.s, 'chat:send', { replyTo: null, text: '@Hugo', mentions: many })).ok).toBe(false);
   });
 
   it('never trusts an offset: a claim that does not read the name is dropped, the message kept', async () => {
@@ -137,7 +139,7 @@ describe.skipIf(!up)('mentions', () => {
     const renamed = nextEvent(a.s, 'member', e => e.member.id === b.id && e.member.name === 'Hugues');
     await ask(b.s, 'profile:update', { name: 'Hugues' });
     await renamed;
-    const page = await ask<RoomState>(a.s, 'room:join', { key });
+    const page = await ask<RoomState>(a.s, 'room:join', { key, after: null });
     expect(page.ok).toBe(true);
     const state = (page as { value: RoomState }).value;
     const first = state.chat.messages.find((m: MessageView) => m.text === 'salut @Hugo !')!;

@@ -75,7 +75,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
   }
   /** The robots' level, whatever the game (the host's, else « moyen »). */
   botLevel(rt: RoomRt): BotLevel {
-    return rt.slots.cards.settings.bots ?? 'moyen';
+    return rt.slots.cards.settings.bots;
   }
 
   /** The table of a room that starts being played: each game's seats as the host chose them (saved), else its default;
@@ -85,7 +85,14 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
       CardGameKey,
       number
     >;
-    const settings = { ...defaults, ...((rt.room.rules.cards as object | undefined) ?? {}) };
+    // every setting there (the view sends them all), the host's saved choices (open jsonb) over the defaults
+    const settings = {
+      ...defaults,
+      bots: 'moyen',
+      dealMode: 'random',
+      ...Object.assign({}, ...[...this.games.values()].map(g => g.defaultSettings ?? {})),
+      ...((rt.room.rules.cards as object | undefined) ?? {}),
+    } as TableRt['settings'];
     const game = cardGameOf({});
     rt.slots.cards = {
       game,

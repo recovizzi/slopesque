@@ -60,14 +60,15 @@ export const pollIntents = {
     kind: z.enum(['choices', 'free', 'gradient']),
     question: z.string().trim().min(1).max(120),
     choices: z.array(z.string().trim().max(40)).max(8),
+    // a choice's picture, found one way: an image uploaded for the poll, a sticker of the room, a GIF's link
     pics: z
       .array(
         z
-          .object({
-            mediaId: z.string().uuid().optional(),
-            stickerId: z.string().uuid().optional(),
-            gif: gifRef.optional(),
-          })
+          .union([
+            z.object({ mediaId: z.string().uuid() }),
+            z.object({ stickerId: z.string().uuid() }),
+            z.object({ gif: gifRef }),
+          ])
           .nullable(),
       )
       .max(8),

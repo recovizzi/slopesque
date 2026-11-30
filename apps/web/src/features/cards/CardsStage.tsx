@@ -52,7 +52,7 @@ export function CardsStage() {
       if (!r.ok) useStore.getState().fail(r.error ?? '');
     };
     return {
-      send: (name, body) => void request(name, body ?? {}).then(ack),
+      send: (name, ...body) => void request(name, ...body).then(ack),
       join: () =>
         void request('table:join').then(r => {
           if (r.ok && r.value === 'full') {
@@ -60,7 +60,7 @@ export function CardsStage() {
             setTimeout(() => setFull(false), 2600);
           } else ack(r);
         }),
-      kick: () => void request('kick:ask').then(ack),
+      kick: () => void request('kick:ask', { name: null }).then(ack),
       rules: () => setRules(true),
     };
   }, []);

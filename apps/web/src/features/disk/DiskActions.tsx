@@ -2,13 +2,16 @@
 // launches the round once his answer is placed; a candidate validates his ray or seat; a spectator may join; then
 // everyone sees the results (the host's points: the candidates' average), in the card games' look.
 import { useState } from 'react';
-import type { DiskView, MemberView } from '@slopesque/shared';
+import type { DiskView, IntentArgs, MemberView } from '@slopesque/shared';
 import { usePlayers } from '../../app/players';
 import { Badge, Button, Chip, HostNext, PlayerName, ResultsPanel, ScoreRow, Stack, TextInput, Who } from '../../design';
 import { gapText, rankedResults, type Mode, type Role } from './round-model';
 
 /** An intent of the Demi-disque, its error shown under the actions; true when accepted. */
-export type Send = (name: 'disk:start' | 'disk:guess' | 'disk:join' | 'disk:next', body?: object) => Promise<boolean>;
+export type Send = <N extends 'disk:start' | 'disk:guess' | 'disk:join' | 'disk:next'>(
+  name: N,
+  ...body: IntentArgs<N>
+) => Promise<boolean>;
 
 interface Props {
   d: DiskView;
@@ -123,7 +126,11 @@ function Guessing(p: Props) {
         <p className="disk-hint">{mode === 'amphi' ? 'Siège validé' : 'Rayon validé'}. En attente des autres…</p>
       ) : (
         <>
-          <Button size="big" disabled={pick === null} onClick={() => void send('disk:guess', { value: pick })}>
+          <Button
+            size="big"
+            disabled={pick === null}
+            onClick={() => void (pick !== null && send('disk:guess', { value: pick }))}
+          >
             Valider mon {thing}
           </Button>
           <p className="disk-hint">

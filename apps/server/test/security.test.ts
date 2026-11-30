@@ -80,8 +80,8 @@ describe.skipIf(!up)('closed holes', () => {
     )![0];
     a = await connect();
     b = await connect();
-    await ask(a, 'room:join', { key: keyA });
-    await ask(b, 'room:join', { key: keyB });
+    await ask(a, 'room:join', { key: keyA, after: null });
+    await ask(b, 'room:join', { key: keyB, after: null });
   }, 20_000);
   afterAll(() => {
     a?.close();
@@ -90,13 +90,13 @@ describe.skipIf(!up)('closed holes', () => {
   });
 
   it('a reply never shows a message of another room', async () => {
-    await ask(a, 'chat:send', { text: 'secret de la salle A', mentions: [] });
+    await ask(a, 'chat:send', { replyTo: null, text: 'secret de la salle A', mentions: [] });
     const idA = (
-      (await ask<RoomState>(a, 'room:join', { key: keyA })) as { value: RoomState }
+      (await ask<RoomState>(a, 'room:join', { key: keyA, after: null })) as { value: RoomState }
     ).value.chat.messages.find(m => m.text === 'secret de la salle A')!.id;
     expect((await ask(b, 'chat:send', { text: 'curieux', replyTo: idA, mentions: [] })).ok).toBe(true);
     const seen = (
-      (await ask<RoomState>(b, 'room:join', { key: keyB })) as { value: RoomState }
+      (await ask<RoomState>(b, 'room:join', { key: keyB, after: null })) as { value: RoomState }
     ).value.chat.messages.find(m => m.text === 'curieux')!;
     expect(seen.reply?.text ?? '').not.toContain('secret');
   });
@@ -113,7 +113,14 @@ describe.skipIf(!up)('closed holes', () => {
   it('a GIF is a https link to KLIPY or GIPHY only', async () => {
     for (const url of ['javascript:alert(1)', 'data:image/svg+xml,<svg/>', 'https://tracker.example/x.gif'])
       expect(
-        (await ask(b, 'chat:gif', { gif: { id: '1', provider: 'X', url, w: 1, h: 1, title: 'x' }, mentions: [] })).ok,
+        (
+          await ask(b, 'chat:gif', {
+            text: '',
+            replyTo: null,
+            gif: { id: '1', provider: 'X', url, w: 1, h: 1, title: 'x' },
+            mentions: [],
+          })
+        ).ok,
         url,
       ).toBe(false);
   });

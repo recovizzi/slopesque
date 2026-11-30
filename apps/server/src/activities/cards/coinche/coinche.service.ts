@@ -41,6 +41,7 @@ export class CoincheGame implements CardGame {
   readonly nextRound = 'la donne suivante';
   readonly seatsRule = 'La Coinche se joue à 4 (deux équipes de deux).';
   readonly defaultPlayers = 4;
+  readonly defaultSettings = { coincheTarget: Coinche.TARGETS[0] };
   readonly classicDeal = true;
   private readonly log = new Logger('Coinche');
 
@@ -78,9 +79,9 @@ export class CoincheGame implements CardGame {
     if ('play' in move) await this.act(rt, me, { play: move.play[0]! });
   }
 
-  /** The host's target (its own setting, coincheTarget), else 1 000. */
+  /** The host's target (its own setting, coincheTarget; default 1 000). */
   private target(rt: RoomRt) {
-    return rt.slots.cards.settings.coincheTarget ?? 1000;
+    return rt.slots.cards.settings.coincheTarget;
   }
 
   /** « Distribuer »: a new game (two teams facing each other: seats 1 & 3, 2 & 4; robots on the free seats); a game
@@ -118,7 +119,7 @@ export class CoincheGame implements CardGame {
       g = k.game;
     if (!g || g.over) return;
     c.robot = null;
-    Coinche.dealHand(g, true, c.settings.dealMode ?? 'random');
+    Coinche.dealHand(g, true, c.settings.dealMode);
     this.table.credit(rt);
     c.settled = false;
     c.paid = {};

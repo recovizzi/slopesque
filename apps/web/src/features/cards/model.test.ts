@@ -1,6 +1,6 @@
 // The card table's pure logic: who plays a seat, the pills' columns, my hand's fan, the clock.
 import { describe, expect, test } from 'vitest';
-import type { CardSeatView, MemberView } from '@slopesque/shared';
+import type { CardSeatView, CardsView, MemberView } from '@slopesque/shared';
 import { fanOf, handAngle, paidWho, plural, preDealTitle, ROBOT_COLOR, seatCols, seatWho } from './model';
 
 const member = (id: string, name: string, hue: number, photo: string | null = null): MemberView => ({
@@ -80,7 +80,10 @@ test('plural', () => {
 });
 
 test('preDealTitle: the game and its seats', () => {
-  const s = { tdc: 5, tarot: 4, holdem: 6, coinche: 4 };
+  const s: CardsView['settings'] = {
+    ...{ tdc: 5, tarot: 4, holdem: 6, coinche: 4 },
+    ...{ bots: 'moyen', dealMode: 'random', holdemRules: { stack: 1000, every: 10 }, coincheTarget: 1000 },
+  };
   expect(['tdc', 'tarot', 'holdem', 'coinche'].map(g => preDealTitle(g as 'tdc', s))).toEqual([
     'Trou du cul à 5',
     'Tarot à 4',

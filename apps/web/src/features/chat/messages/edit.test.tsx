@@ -20,7 +20,7 @@ function seed(messages: MessageView[]) {
     members: [{ id: 'lea', name: 'Léa', hue: 200 } as MemberView, { id: 'hugo', name: 'Hugo', hue: 30 } as MemberView],
     emoji: [],
     scope: '',
-    chat: { messages, hasMore: false, start: 'begin' },
+    chat: { messages, hasMore: false, start: 'begin', since: null },
   };
   useStore.setState({ account: { id: 'lea', name: 'Léa' } as AccountView, room: room as RoomState, clockSkew: 0 });
 }

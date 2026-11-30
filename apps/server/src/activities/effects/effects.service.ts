@@ -27,7 +27,7 @@ export class Effects {
     private readonly members: RoomMembers,
   ) {}
 
-  async play(rt: RoomRt, me: string, v: { kind: EffectKind; target?: string | null; pic?: EffectPic }) {
+  async play(rt: RoomRt, me: string, v: { kind: EffectKind; target: string | null; pic: EffectPic | null }) {
     const now = Date.now(),
       fx = (rt.slots.fx ??= {});
     const photo = ON_PHOTO.includes(v.kind),
@@ -60,7 +60,7 @@ export class Effects {
   }
 
   /** A screamer's picture: an image (relayed once, never stored), a sticker or an emoji of the room, a GIF of KLIPY or GIPHY. */
-  private async screamer(rt: RoomRt, p: EffectPic | undefined): Promise<EffectView['pic']> {
+  private async screamer(rt: RoomRt, p: EffectPic | null): Promise<EffectView['pic']> {
     if (!p) throw new UserError('Choisis une image, un sticker, un GIF ou un emoji.');
     if (p.kind === 'image') {
       if (!/^data:image\/(webp|png|jpeg|gif);base64,[A-Za-z0-9+/=]+$/.test(p.value) || p.value.length > 700_000) {

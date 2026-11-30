@@ -21,7 +21,7 @@ export class RoomHub {
     private readonly states: RoomStates,
   ) {}
 
-  async join(socket: Connection, key: string, after?: number): Promise<RoomState> {
+  async join(socket: Connection, key: string, after: number | null): Promise<RoomState> {
     const room = await this.store.byKey(key);
     if (!room) throw new UserError('unknown');
     const data = socket.data as SocketData;

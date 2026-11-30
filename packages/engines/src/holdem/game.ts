@@ -165,7 +165,7 @@ export function act(g: Holdem, s: string, m: Move) {
     put(g, s, o.call);
     kind = g.stacks[s] === 0 ? 'allin' : 'call';
   } else {
-    const to = m.act === 'allin' ? o.allin : Math.floor(m.to ?? 0);
+    const to = m.act === 'raise' ? Math.floor(m.to) : o.allin;
     if (!to || to > bet + g.stacks[s]! || (to % UNIT && to !== bet + g.stacks[s]!)) return false; // in chips (an all-in: whatever is left)
     if (to > g.current) {
       if (!o.raise || (to < o.raise.min && to !== o.raise.max)) return false; // under the minimum: only an all-in

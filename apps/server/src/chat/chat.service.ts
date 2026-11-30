@@ -76,7 +76,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     const list = rows.slice(0, LIMITS.chatPage).reverse();
     const views = await this.views(list);
     const old = Date.now() - roomCreatedAt.getTime() > RETENTION.messages;
-    return { messages: views, hasMore, start: hasMore ? null : old ? 'purged' : 'begin' };
+    return { messages: views, hasMore, start: hasMore ? null : old ? 'purged' : 'begin', since: null };
   }
 
   /** A join with the device's last message: what came after it, and the messages it kept refreshed — its last

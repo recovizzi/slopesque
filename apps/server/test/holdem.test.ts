@@ -61,7 +61,7 @@ describe.skipIf(!up)("Texas Hold'em", () => {
     host = await connect();
     a = await connect();
     for (const s of [host, a]) {
-      const j = await ask<RoomState>(s, 'room:join', { key });
+      const j = await ask<RoomState>(s, 'room:join', { key, after: null });
       if (!j.ok) throw new Error(j.error);
       if (s === a) me = j.value.me;
     }

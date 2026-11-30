@@ -53,7 +53,7 @@ async function player(name: string, key: string) {
   });
   const hello = await new Promise<Hello>(r => s.once('hello', r));
   await ask(s, 'profile:update', { name });
-  await ask<RoomState>(s, 'room:join', { key });
+  await ask<RoomState>(s, 'room:join', { key, after: null });
   return { s, id: hello.account.id };
 }
 type Player = Awaited<ReturnType<typeof player>>;
@@ -61,14 +61,14 @@ type Player = Awaited<ReturnType<typeof player>>;
 /** `from` sends `text`: the message as the other player got it. */
 async function send(from: Player, to: Player, text: string, extra: object = {}) {
   const got = nextEvent(to.s, 'message', e => e.message.text === text);
-  expect((await ask(from.s, 'chat:send', { text, mentions: [], ...extra })).ok).toBe(true);
+  expect((await ask(from.s, 'chat:send', { replyTo: null, text, mentions: [], ...extra })).ok).toBe(true);
   return (await got).message;
 }
 const edit = (p: Player, id: number, text: string, mentions: unknown = []) =>
-  ask(p.s, 'chat:edit', { id, text, mentions });
+  ask(p.s, 'chat:edit', { removeMedia: false, id, text, mentions });
 /** The room as `p` gets it when joining again (the history), `after`: with the device's last message. */
 const join = async (p: Player, key: string, after?: number) =>
-  ((await ask<RoomState>(p.s, 'room:join', { key, ...(after ? { after } : {}) })) as { value: RoomState }).value;
+  ((await ask<RoomState>(p.s, 'room:join', { key, after: after ?? null })) as { value: RoomState }).value;
 
 describe.skipIf(!up)('message edit', () => {
   let a: Player, b: Player, key: string, db: postgres.Sql;
@@ -131,7 +131,7 @@ describe.skipIf(!up)('message edit', () => {
     const m = await send(a, b, 'un');
     for (let i = 0; i < 9; i++) expect((await edit(a, m.id, `un ${i}`)).ok).toBe(true);
     expect(await edit(a, m.id, 'de trop')).toEqual({ ok: false, error: 'Doucement : trop de messages.' });
-    expect(await ask(a.s, 'chat:send', { text: 'de trop', mentions: [] })).toEqual({
+    expect(await ask(a.s, 'chat:send', { replyTo: null, text: 'de trop', mentions: [] })).toEqual({
       ok: false,
       error: 'Doucement : trop de messages.',
     });

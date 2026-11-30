@@ -21,6 +21,7 @@ const page = (ids: number[], extra: Partial<ChatPage> = {}): ChatPage => ({
   messages: ids.map(i => msg(i)),
   hasMore: false,
   start: 'begin',
+  since: null,
   ...extra,
 });
 const ids = (p: ChatPage) => p.messages.map(m => m.id);
@@ -90,6 +91,7 @@ describe('loadChat / saveChat', () => {
       messages: [{ ...msg(1), text: '@Léa', data: { mentions } }],
       hasMore: false,
       start: null,
+      since: null,
     });
     expect(loadChat('s', 'r', 'me')!.messages[0]!.data).toEqual({ mentions });
   });
@@ -105,9 +107,9 @@ describe('loadChat / saveChat', () => {
   });
   test('the messages the server deleted (past the retention) are left out', () => {
     const old = msg(1, Date.now() - RETENTION.messages - 1000);
-    saveChat('s', 'r', 'me', { messages: [old, msg(2)], hasMore: false, start: 'begin' });
+    saveChat('s', 'r', 'me', { messages: [old, msg(2)], hasMore: false, start: 'begin', since: null });
     expect(ids(loadChat('s', 'r', 'me')!)).toEqual([2]);
-    saveChat('s', 'r', 'me', { messages: [old], hasMore: false, start: 'begin' });
+    saveChat('s', 'r', 'me', { messages: [old], hasMore: false, start: 'begin', since: null });
     expect(loadChat('s', 'r', 'me')).toBeNull();
   });
   test('a broken entry is null, a refused write is silent', () => {

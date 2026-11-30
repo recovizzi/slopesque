@@ -37,6 +37,7 @@ export class HoldemGame implements CardGame {
   readonly nextRound = 'la partie suivante';
   readonly seatsRule = "Le Texas Hold'em se joue de 2 à 8.";
   readonly defaultPlayers = 6;
+  readonly defaultSettings = { holdemRules: Holdem.DEFAULT_SETTINGS };
 
   constructor(
     private readonly table: CardsTable,
@@ -73,7 +74,7 @@ export class HoldemGame implements CardGame {
     throw new UserError("Au Hold'em, utilise les boutons de mise.");
   }
 
-  /** The host's rules (its own setting, holdemRules), else the engines' defaults. */
+  /** The host's rules (its own setting, holdemRules; a rule missing from the saved ones: the engines' default). */
   private rules(rt: RoomRt): HoldemRules {
     return { ...Holdem.DEFAULT_SETTINGS, ...rt.slots.cards.settings.holdemRules };
   }

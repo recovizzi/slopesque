@@ -19,7 +19,7 @@ export class RoomStates {
     private readonly activities: Activities,
   ) {}
 
-  async of(rt: RoomRt, me: string, after?: number): Promise<RoomState> {
+  async of(rt: RoomRt, me: string, after: number | null = null): Promise<RoomState> {
     const r = rt.room;
     return {
       seq: rt.seq,

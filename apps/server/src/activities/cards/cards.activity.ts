@@ -149,7 +149,7 @@ export class CardsActivity implements Activity, OnModuleInit {
   }
 
   /** /kick (or the button on his seat): a vote to make the late player leave the table. */
-  async askKick(rt: RoomRt, me: string, name?: string): Promise<'vote'> {
+  async askKick(rt: RoomRt, me: string, name: string | null): Promise<'vote'> {
     const playing = activityOf(rt).activity === 'cards' && this.table.inRound(rt);
     if (!playing) throw new UserError('/kick sert pendant une partie de cartes.');
     const late = this.table.lateSeat(rt);

@@ -30,6 +30,10 @@ export const intents = {
 } as const;
 export type IntentName = keyof typeof intents;
 export type Intent<N extends IntentName> = z.infer<(typeof intents)[N]>;
+/** What a client passes after an intent's name: its body (every field it requires), optional for an intent without
+ *  any (`request('host:ask')`). */
+export type IntentArgs<N extends IntentName> =
+  Record<never, never> extends Intent<N> ? [body?: Intent<N>] : [body: Intent<N>];
 
 /** Every acknowledgement: ok with a value, or an error said to this player only (French). */
 export type Ack<T = null> = { ok: true; value: T } | { ok: false; error: string };

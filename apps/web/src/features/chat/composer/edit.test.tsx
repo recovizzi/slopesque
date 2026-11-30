@@ -40,7 +40,12 @@ beforeEach(() => {
     emoji: [],
     stickers: [],
     scope: '',
-    chat: { messages: [msg(1, 'lea', 'on jou ?'), msg(2, 'hugo', 'salut @Léa')], hasMore: false, start: 'begin' },
+    chat: {
+      messages: [msg(1, 'lea', 'on jou ?'), msg(2, 'hugo', 'salut @Léa')],
+      hasMore: false,
+      start: 'begin',
+      since: null,
+    },
   };
   useStore.setState({
     account: { id: 'lea', name: 'Léa' } as AccountView,
@@ -76,7 +81,7 @@ test('the pencil: the bar shows the message, the field its text; Entrée replace
   await vi.waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]).toEqual({
     ev: 'chat:edit',
-    body: { id: 1, text: 'on joue @Hugo ?', mentions: [{ id: 'hugo', at: 8 }] },
+    body: { id: 1, text: 'on joue @Hugo ?', mentions: [{ id: 'hugo', at: 8 }], removeMedia: false },
   });
   await vi.waitFor(() => expect(editBar()).toBeNull());
   expect(field().value).toBe('à plus'); // the draft, untouched meanwhile
@@ -138,7 +143,7 @@ test('an empty text is not sent; « / » is text while editing', async () => {
   expect(useStore.getState().note).toBe('Le message ne peut pas être vide.');
   await user.type(field(), '/hote{Enter}');
   await vi.waitFor(() => expect(sent).toHaveLength(1));
-  expect(sent[0]).toEqual({ ev: 'chat:edit', body: { id: 1, text: '/hote', mentions: [] } });
+  expect(sent[0]).toEqual({ ev: 'chat:edit', body: { id: 1, text: '/hote', mentions: [], removeMedia: false } });
 });
 
 /** Léa's picture without text (`kind`), added to the chat: its id. */
@@ -192,7 +197,7 @@ test('a picture alone: editable, taken off (put back by the arrow in the same co
   await vi.waitFor(() => expect(editBar()).toBeNull());
 });
 
-test('a picture’s text added, the picture kept: no removal sent; a sticker and a GIF are named so', async () => {
+test('a picture’s text added, the picture kept: no removal (false); a sticker and a GIF are named so', async () => {
   const user = userEvent.setup();
   const id = withPicture('sticker');
   render(<Chat />);
@@ -200,7 +205,7 @@ test('a picture’s text added, the picture kept: no removal sent; a sticker and
   expect(screen.getByRole('button', { name: 'Retirer le sticker' })).not.toBeNull();
   await user.type(field(), 'bravo{Enter}');
   await vi.waitFor(() => expect(sent).toHaveLength(1));
-  expect(sent[0]).toEqual({ ev: 'chat:edit', body: { id, text: 'bravo', mentions: [] } });
+  expect(sent[0]).toEqual({ ev: 'chat:edit', body: { id, text: 'bravo', mentions: [], removeMedia: false } });
   cleanup();
   render(<Chat />);
   const room = useStore.getState().room!;

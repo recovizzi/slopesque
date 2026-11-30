@@ -129,6 +129,7 @@ export const useStore = create<State>((set, get) => ({
           messages: [...p.messages.filter(m => !known.has(m.id)), ...room.chat.messages],
           hasMore: p.hasMore,
           start: p.start,
+          since: null,
         },
       },
     });
