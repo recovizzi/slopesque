@@ -27,6 +27,12 @@ fait l'entrée des images : réception, conversion, stockage, téléchargement.
 - **Le navigateur réduit avant l'envoi** : une image fixe de plus de 4096 px (côté le plus long) est réduite à
   4096 px dans le panneau et réencodée en WebP (repli JPEG ou PNG) de haute qualité ; une animation (GIF, WebP animé,
   PNG animé) et un HEIC (que Chrome et Firefox ne lisent pas) partent tels quels.
+- **Alléger sur l'appareil avant de refuser** (décision de l'utilisateur du 2026-11-30) : une image qui dépasse
+  50 Mo (ou les dépasserait après la réduction) est d'abord compressée par le panneau — dimensions et qualité
+  abaissées pas à pas jusqu'à tenir, pour toute image fixe que le navigateur lit. Seulement si c'est impossible (une
+  animation, un HEIC ou un TIFF que le navigateur ne lit pas, ou encore trop lourde) elle est refusée pour son poids :
+  « Image trop lourde (73 Mo) : elle n'a pas pu être allégée sous 50 Mo. ». Un presse-papiers qui porte du texte et
+  une image colle le texte seul (confirmé le même jour : rien à changer).
 - **Télécharger** : `GET /media/:id/download?as=webp|png|gif`, en pièce jointe (`slopesque-<id>.<ext>`) : WebP tel
   que gardé (la grande version, sinon la seule), PNG converti par le serveur (image fixe), GIF converti (image
   animée) ; les refus en clair ; débit limité par adresse.

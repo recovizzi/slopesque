@@ -101,7 +101,9 @@ secondes, d'où le cache.
 Le corps de `POST /api/media` est lu en mémoire (`express.raw`, `LIMITS.maxUploadBytes` = 50 Mo), passé au décodeur
 et oublié ; rien n'est écrit sur le disque (sharp lit les tampons en mémoire, en lecture séquentielle par défaut ;
 libheif-js et bmp-ts travaillent en mémoire). Le panneau refuse avant l'envoi un fichier encore trop lourd après sa
-réduction (« Fichier trop lourd : 50 Mo au plus. »). La garde des 100 mégapixels décodés reste (une animation compte
+réduction ~~(« Fichier trop lourd : 50 Mo au plus. »)~~ et sa compression (décision 12 : « Image trop lourde (73 Mo) :
+elle n'a pas pu être allégée sous 50 Mo. ») ; le serveur garde « Fichier trop lourd : 50 Mo au plus. » pour ce qui lui
+arrive quand même. La garde des 100 mégapixels décodés reste (une animation compte
 toutes ses images) : « toute taille acceptée » vaut pour les photos (48 Mpx), pas pour une image piège.
 
 ### 8. Le téléchargement
@@ -138,6 +140,32 @@ données gardées avant (messages, favoris, pages de GIF en cache, GIF récents 
 sont complétées à la lecture (`gifRefOf`, `null` ; `animated` vrai pour un GIF). Protocole 2 inchangé : rien n'a été
 publié depuis 0.1.0 (décision de l'utilisateur).
 
+### 12. Alléger sur l'appareil ce qui dépasse 50 Mo (2026-11-30)
+
+Décision de l'utilisateur : une image trop lourde est d'abord compressée par l'extension, sur l'appareil ; refusée
+pour son poids seulement si c'est impossible. `reduceImage` (`lib/image-file.ts`) :
+
+1. ce qui ne se réencode pas part tel quel, comme avant : une animation (jamais réencodée : elle perdrait ses images),
+   un HEIC, ce que le navigateur ne décode pas (TIFF) ;
+2. une image fixe décodée de plus de 4096 px est réduite à 4096 px en WebP 0,92, comme avant ; une image de 4096 px
+   ou moins qui tient sous 50 Mo part telle quelle, comme avant ;
+3. **nouveau** : si le fichier à envoyer (l'original, ou sa réduction) dépasse 50 Mo, le panneau le réencode par pas,
+   la qualité puis les dimensions abaissées (WebP 0,92 à la taille de l'étape 2, puis 0,8 ; puis 0,75 à 75 %, 0,7 à
+   50 %, 0,7 à 35 %, 0,65 à 25 % du côté), et garde le premier qui tient ; le même repli qu'avant quand le navigateur
+   n'écrit pas le WebP (JPEG pour une photo JPEG, PNG sinon) ;
+4. ce qui dépasse encore 50 Mo n'est pas envoyé : « Image trop lourde (73 Mo) : elle n'a pas pu être allégée sous
+   50 Mo. » (le poids de l'original, en Mo arrondis au-dessus : jamais « 50 Mo » pour un fichier qui les dépasse).
+
+Une animation, un HEIC ou une image que le navigateur ne lit pas, de plus de 50 Mo, est refusée **dès l'aperçu**
+(rien à alléger : le joueur le sait avant de choisir Image ou Sticker) ; une image fixe lisible l'est à l'envoi,
+seulement si la compression échoue. La règle vaut pour tous les usages de `upload()` (chat, sticker, emoji, photo).
+
+Mesures (Chromium de Playwright, ce poste, `MEASURES` ci-dessous) : voir la fin de la section, remplie avec les cas
+mesurés.
+
+Rejeté : compresser sur le serveur au-delà de 50 Mo — le fichier devrait d'abord y arriver (la limite protège la
+mémoire du serveur, `express.raw`) ; relever la limite — même raison.
+
 ## Risks / Trade-offs
 
 - Une image animée du chat stockée avant la migration est dite fixe (`animated` à faux) : elle expire en 7 jours ; un
@@ -150,5 +178,6 @@ publié depuis 0.1.0 (décision de l'utilisateur).
 
 - Le téléchargement en GIF d'une longue animation (20 s et plus) : garder, limiter (une durée, un nombre d'images),
   ou ne proposer que le WebP pour les animations au-delà d'une taille ?
-- Coller du texte et une image ensemble : le texte gagne (règle choisie ici) ; à confirmer à l'usage.
+- ~~Coller du texte et une image ensemble : le texte gagne (règle choisie ici) ; à confirmer à l'usage.~~ Confirmé par
+  l'utilisateur le 2026-11-30 : le texte seul.
 - La garde des 100 mégapixels décodés (un panorama de 200 Mpx en HEIC serait refusé) : à relever ?

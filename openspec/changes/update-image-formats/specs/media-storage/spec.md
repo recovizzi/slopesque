@@ -112,9 +112,24 @@ WebP animé, PNG animé : jamais réencodée), un HEIC (que Chrome et Firefox ne
 image de 4096 px ou moins, et toute image qu'il n'arrive pas à lire. Le serveur ne se fie pas à cette réduction : il
 convertit tout ce qu'il reçoit.
 
+Une image qui dépasse **50 Mo** (ou les dépasserait après cette réduction) MUST d'abord être **compressée sur
+l'appareil** quand le navigateur la lit et qu'elle est fixe : qualité puis dimensions abaissées pas à pas jusqu'à
+tenir sous 50 Mo. Seulement si c'est impossible — une animation, un HEIC ou une image que le navigateur ne lit pas, ou
+encore trop lourde après le dernier pas — elle MUST être refusée pour son poids, sans rien envoyer : « Image trop
+lourde (73 Mo) : elle n'a pas pu être allégée sous 50 Mo. » (le poids du fichier choisi, en Mo arrondis au-dessus) ;
+dès l'aperçu quand rien ne peut l'alléger (une animation, un HEIC…), à l'envoi sinon.
+
 #### Scenario: Une photo de 8000 px
 - **WHEN** un joueur envoie une photo de 8000 × 6000
 - **THEN** le panneau envoie une image WebP de 4096 × 3072, que le serveur convertit comme les autres
+
+#### Scenario: Une image fixe de plus de 50 Mo
+- **WHEN** un joueur envoie une image BMP de 3800 × 3800 (55 Mo, sans compression)
+- **THEN** le panneau l'envoie en WebP de quelques Mo, à ses dimensions, et elle s'affiche chez tous
+
+#### Scenario: Une animation trop lourde
+- **WHEN** un joueur choisit un GIF animé de 73 Mo
+- **THEN** l'aperçu dit « Image trop lourde (73 Mo) : elle n'a pas pu être allégée sous 50 Mo. » et rien ne part
 
 #### Scenario: Un GIF animé géant
 - **WHEN** un joueur envoie un GIF animé de 5000 px

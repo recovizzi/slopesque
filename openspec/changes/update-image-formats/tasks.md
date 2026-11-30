@@ -40,3 +40,12 @@
       collée ; une grande image réduite avant l'envoi ; un GIF animé téléchargé en GIF depuis la visionneuse ;
       `run/image-viewer-actions.mjs` : PNG et WebP par la route, nom du serveur ; captures
 - [x] 4.2 [check] `pnpm check`, `pnpm build`, les cinq suites e2e ; `openspec validate update-image-formats --strict`
+
+## 5. Alléger avant de refuser (2026-11-30)
+
+- [x] 5.1 [spec] « Réduction par le navigateur » : la compression sur l'appareil au-delà de 50 Mo, le refus pour le
+      poids ; le texte et l'image collés ensemble (confirmé) ; décision 12 de `design.md`
+- [ ] 5.2 [web] `lib/image-file.ts` : les pas de compression, `heavyRefusal` (le message avec le poids) ; l'aperçu
+      refuse une animation ou un HEIC trop lourd ; `upload()` ; tests (canvas simulé), mesures dans `design.md`
+- [ ] 5.3 [e2e] `run/image-formats.mjs` : un BMP de plus de 50 Mo allégé et envoyé ; un HEIC de plus de 50 Mo refusé
+      dès l'aperçu
