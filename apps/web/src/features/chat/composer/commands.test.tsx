@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // The chat's commands in its field (openspec: chat-activity, Commandes du chat): « / » lists them; after « /activity »,
 // « menu » comes first and, taken (Entrée or a click), opens the window of the activities at once, the field emptied,
-// nothing sent; a command written out leaves with Entrée although a suggestion shows; an unknown one is said to me.
+// nothing sent; a command written out leaves with Entrée although a suggestion shows; an unknown one is said to me;
+// one that doesn't serve here is not listed, and refused with its reason (openspec: update-chat-commands, decision 10).
 import type { AccountView, CardsView, MemberView, RoomState } from '@slopesque/shared';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -29,15 +30,28 @@ const onModal = vi.fn();
 beforeEach(() => {
   sent.length = 0;
   onModal.mockReset();
-  const room: Pick<RoomState, 'room' | 'members' | 'emoji' | 'scope' | 'chat' | 'activity' | 'cards' | 'hostId'> = {
+  const here = { presence: 'here', awaySince: null } as const;
+  const room: Pick<
+    RoomState,
+    'room' | 'members' | 'emoji' | 'scope' | 'chat' | 'activity' | 'cards' | 'hostId' | 'disk'
+  > = {
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
-    members: [{ id: 'lea', name: 'Léa', hue: 200 } as MemberView, { id: 'hugo', name: 'Hugo', hue: 30 } as MemberView],
+    members: [
+      { id: 'lea', name: 'Léa', hue: 200, ...here } as MemberView,
+      { id: 'hugo', name: 'Hugo', hue: 30, ...here } as MemberView,
+    ],
     hostId: 'hugo',
     emoji: [],
     scope: '',
     chat: { messages: [], hasMore: false, start: 'begin', since: null },
     activity: { activity: 'chat' },
-    cards: { seats: [] as CardsView['seats'] } as CardsView,
+    cards: {
+      seats: [] as CardsView['seats'],
+      round: false,
+      late: null,
+      settings: { tdc: 4, tarot: 4, holdem: 6, coinche: 4 },
+    } as CardsView,
+    disk: { rules: { mode: 'ray' }, pending: null } as RoomState['disk'],
   };
   useStore.setState({
     account: { id: 'lea', name: 'Léa' } as AccountView,
@@ -63,6 +77,7 @@ function Field() {
       setReplyTo={() => {}}
       edit={null}
       setEdit={() => {}}
+      startEdit={() => {}}
       custom={[]}
       onModal={onModal}
     />
@@ -71,11 +86,25 @@ function Field() {
 const field = () => screen.getByPlaceholderText<HTMLInputElement>(/Écrire un message/);
 const options = () => screen.queryAllByRole('option').map(o => o.textContent);
 
-test('« / » lists the commands with what they do', async () => {
+test('« / » lists the commands serving here with what they do: no /hote (Hugo hosts, here), no /kick', async () => {
   render(<Field />);
   await userEvent.setup().type(field(), '/');
   const codes = screen.getAllByRole('option').map(o => o.querySelector('.sg-code')?.textContent);
-  expect(codes).toEqual(['/activity', '/hote', '/credit-social', '/kick', '/effet']);
+  expect(codes).toEqual(['/activity', '/credit-social', '/effet']);
+});
+
+test('a command that does not serve here, written out: its reason said to me, nothing sent', async () => {
+  const user = userEvent.setup();
+  render(<Field />);
+  await user.type(field(), '/k');
+  expect(options()).toEqual([]);
+  await user.type(field(), 'ick{Enter}');
+  await vi.waitFor(() => expect(useStore.getState().note).toBe('/kick ne sert que pendant une partie de cartes.'));
+  await user.type(field(), '/hote{Enter}');
+  await vi.waitFor(() =>
+    expect(useStore.getState().note).toBe("L'hôte est là : tu pourras prendre sa place s'il est absent depuis 5 min."),
+  );
+  expect(sent).toEqual([]);
 });
 
 test('« /activity » then a space: « menu » first; Entrée opens the window at once, the field emptied, nothing sent', async () => {
@@ -83,7 +112,8 @@ test('« /activity » then a space: « menu » first; Entrée opens the window a
   render(<Field />);
   await user.type(field(), '/activity ');
   expect(options()[0]).toBe('menuouvrir le menu des activités');
-  expect(options().slice(1, 3)).toEqual(['chatChat', 'demi-disqueDemi-disque : Rayon libre, Amphithéâtre']);
+  // the Chat, played now, is not suggested: choosing it would change nothing
+  expect(options().slice(1, 3)).toEqual(['demi-disqueDemi-disque : Rayon libre, Amphithéâtre', 'sondageSondage']);
   await user.keyboard('{Enter}');
   expect(onModal).toHaveBeenCalledWith({ kind: 'activity', at: null });
   expect(field().value).toBe('');
@@ -122,7 +152,7 @@ test('an unknown command: said to me, with the commands; nothing sent', async ()
   await user.type(field(), '/nimporte{Enter}');
   await vi.waitFor(() =>
     expect(useStore.getState().note).toBe(
-      'Commande inconnue : /nimporte. Commandes : /activity, /hote, /credit-social, /kick, /effet.',
+      'Commande inconnue : /nimporte. Commandes : /activity, /credit-social, /effet.',
     ),
   );
   expect(sent).toEqual([]);

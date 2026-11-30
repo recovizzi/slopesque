@@ -1,9 +1,10 @@
-// The windows the chat's commands open: /activity (the kinds of activity, then their format) and /credit-social.
-import type { Vote } from '@slopesque/engines';
+// The windows the chat's commands open: /activity (the kinds of activity, then their format, as the commands read the
+// room: what is played, a vote running) and /credit-social.
 import { useStore } from '../../app/store';
 import { ActivityPicker } from '../activity-picker/ActivityPicker';
 import { CreditModal } from '../credit/CreditModal';
 import { chooseActivity } from './actions';
+import { contextOf } from './commands';
 import type { ChatModal } from './composer/useSend';
 
 type Props = { modal: ChatModal; onModal: (m: ChatModal) => void };
@@ -15,13 +16,15 @@ function Modals({ modal, onModal }: Props) {
   const room = useStore(s => s.room)!,
     me = useStore(s => s.account)!.id;
   const close = () => onModal(null);
-  if (modal?.kind === 'activity')
+  if (modal?.kind === 'activity') {
+    const ctx = contextOf(room, me, 0); // what is played, a vote running (no time read)
     return (
       <ActivityPicker
         kind={modal.at}
-        current={room.activity.activity}
-        host={room.hostId === me}
-        busy={room.chat.messages.some(m => m.kind === 'vote' && !(m.data?.vote as Vote | undefined)?.result)}
+        activity={ctx.activity}
+        played={ctx.played}
+        host={ctx.host}
+        busy={ctx.voting}
         onKind={k => onModal({ kind: 'activity', at: k })}
         onPick={c => {
           close();
@@ -30,6 +33,7 @@ function Modals({ modal, onModal }: Props) {
         onClose={close}
       />
     );
+  }
   if (modal?.kind === 'credit') return <CreditModal members={room.members} initial={modal.to} onClose={close} />;
   return null;
 }

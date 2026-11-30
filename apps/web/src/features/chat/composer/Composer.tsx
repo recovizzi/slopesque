@@ -5,7 +5,7 @@
 // or the panel opened again, finds it in its field. Editing my message (openspec: add-message-edit): the bar above the
 // field shows it as it is now (its picture, which it can take off), the field holds its new text (the draft set aside,
 // untouched, back after), the « + » adds emoji only and no picture waits meanwhile (a pasted one refused by a note);
-// Entrée replaces the message.
+// Entrée replaces the message; ↑ in the empty field edits my last message still editable.
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
@@ -17,6 +17,7 @@ import { EmojiPicker } from '../emoji/EmojiPicker';
 import { pickerOpen } from '../emoji/picker';
 import { GifPicker } from '../gifs/GifPicker';
 import { pushRecentGif, type Gif } from '../gifs/model';
+import { editableIds } from '../model';
 import { AttachBar, EditBar, ReplyBar } from './Bars';
 import { PlusMenu } from './PlusMenu';
 import { SuggestionList, useSuggestions } from './Suggestions';
@@ -29,9 +30,10 @@ interface ComposerProps {
   files: Attachments;
   replyTo: MessageView | null;
   setReplyTo: (m: MessageView | null) => void;
-  /** My message being edited, and its new text. */
+  /** My message being edited, and its new text; an edit started (the pencil, ↑). */
   edit: Editing | null;
   setEdit: (e: Editing | null) => void;
+  startEdit: (m: MessageView) => void;
   custom: CustomEmoji[];
   onModal: (m: ChatModal) => void;
   /** The chat is the stage: its field (with the bars above it) is the stage's bottom band, the Toasts stand above it
@@ -40,7 +42,7 @@ interface ComposerProps {
 }
 
 export function Composer(props: ComposerProps) {
-  const { inputRef, files, replyTo, setReplyTo, edit, setEdit, custom, onModal, floor } = props;
+  const { inputRef, files, replyTo, setReplyTo, edit, setEdit, startEdit, custom, onModal, floor } = props;
   const roomMembers = useStore(s => s.room!.members),
     me = useStore(s => s.account)!.id,
     setNote = useStore(s => s.set);
@@ -89,6 +91,15 @@ export function Composer(props: ComposerProps) {
     },
     plain: !!editing,
     onMention: who => setPicked(list => [who, ...list.filter(x => x.name !== who.name)]),
+    editLast: () => {
+      if (editing || replyTo) return false;
+      const st = useStore.getState(),
+        list = st.room!.chat.messages,
+        id = editableIds(list, me, Date.now() + st.clockSkew).at(-1),
+        m = id === undefined ? undefined : list.find(x => x.id === id);
+      if (m) startEdit(m);
+      return !!m;
+    },
   });
   useEscapeChain(files, inputRef, menu || !!gif || !!emoji);
 

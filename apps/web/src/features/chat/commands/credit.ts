@@ -29,6 +29,9 @@ export const credit: Command = {
   code: 'credit-social',
   names: ['credit social', 'credit', 'creditsocial', 'credit score'],
   hint: 'donner ou retirer du crédit social à un joueur (/credit-social Léa +100)',
+  /** Another player in the room: never to myself (the server's SocialCredit.give). */
+  when: ({ members, me }) =>
+    members.some(p => p.id !== me) ? null : '/credit-social sert avec un autre joueur : tu es seul dans le salon.',
   /** The other players as the name is typed, then values for the one written out. */
   suggest(arg, { members, me }) {
     const others = members.filter(p => p.id !== me),

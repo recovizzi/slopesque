@@ -86,3 +86,28 @@
   --choice-help-text: var(--text-sm);
   --choice-hover-bg: var(--accent-soft);
 }
+/* a format and, for a card game, its numbers of players beside it (under it when the window is narrow) */
+.act-format-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+.act-format-row .act-format {
+  flex: 1 1 240px;
+}
+/* « en cours » after the format's name */
+.act-format-now {
+  margin-left: var(--space-3);
+  vertical-align: middle;
+  --badge-pad: 0 var(--space-3);
+  --badge-text: var(--text-2xs);
+}
+.act-seats {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.act-seats small {
+  color: var(--muted);
+}

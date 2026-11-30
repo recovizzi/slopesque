@@ -1,16 +1,31 @@
-// The /activity window: six kinds with their picture, the current one marked, a kind's formats, what a choice does.
+// The /activity window: six kinds with their picture, the current one marked, a kind's formats (a card game with its
+// numbers of players, the table's chosen; the game played marked « en cours », greyed with its reason at the same
+// number), what a choice does.
+import { cardsChoice, type ActivityChoice } from '@slopesque/shared';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { ActivityPicker } from './ActivityPicker';
-import { howText, kindOf, kindOff, KINDS } from './kinds';
+import { formatView, howText, kindOf, kindOff, KINDS } from './kinds';
 
 const noop = () => {};
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;
+const played = { seats: { tdc: 4, tarot: 5, holdem: 6, coinche: 4 }, diskMode: 'ray' as const };
+const picker = (kind: string | null, activity: ActivityChoice, host = true, busy = false) =>
+  html(
+    <ActivityPicker
+      kind={kind}
+      activity={activity}
+      played={played}
+      host={host}
+      busy={busy}
+      onKind={noop}
+      onPick={noop}
+      onClose={noop}
+    />,
+  );
 
 test('every kind, its picture, the current one', () => {
-  const s = html(
-    <ActivityPicker kind={null} current="lowtide" host busy={false} onKind={noop} onPick={noop} onClose={noop} />,
-  );
+  const s = picker(null, { activity: 'lowtide' });
   expect(count(s, /class="choice tile with-media act-tile"/g)).toBe(6);
   expect(count(s, /<svg class="act-art"/g)).toBe(6);
   expect(count(s, /aria-current="true"/g)).toBe(1);
@@ -22,11 +37,9 @@ test('every kind, its picture, the current one', () => {
 });
 
 test("a kind's formats; locked for a player while a vote runs", () => {
-  const s = html(
-    <ActivityPicker kind="cards" current="chat" host={false} busy onKind={noop} onPick={noop} onClose={noop} />,
-  );
+  const s = picker('cards', { activity: 'chat' }, false, true);
   expect(count(s, /class="choice act-format"/g)).toBe(4);
-  expect(count(s, /disabled=""/g)).toBe(4);
+  expect(count(s, /<button class="choice act-format" type="button" disabled=""/g)).toBe(4);
   expect(s).toContain('class="note act-how is-busy"');
   expect(s).toContain('← Toutes les activités');
 });
@@ -37,4 +50,43 @@ test('the kinds', () => {
   expect(KINDS.some(kindOff)).toBe(false);
   expect(howText(true, true)).toBe("Tu es l'hôte : l'activité change tout de suite.");
   expect(howText(false, true)).toBe('Un vote est déjà en cours dans le chat : attends sa fin.');
+});
+
+test("the card games with their numbers of players, the table's chosen; the game played marked, the same greyed", () => {
+  const s = picker('cards', cardsChoice('tarot', 5));
+  expect(count(s, /class="seg-group xs wrap"/g)).toBe(3); // not the Coinche: 4 only
+  expect(s).toContain('aria-label="Nombre de joueurs : Tarot"');
+  expect(s).toMatch(/aria-pressed="true"[^>]*data-seats="5"/); // the table's number for the Tarot
+  expect(s).toMatch(/aria-pressed="true"[^>]*data-seats="6"/); // and for the Hold'em
+  expect(count(s, /aria-current="true"/g)).toBe(1);
+  expect(s).toContain('Tarot<span class="tag act-format-now">en cours</span>');
+  expect(s).toContain('En cours à 5 joueurs : choisis un autre nombre pour changer.');
+  expect(count(s, /<button class="choice act-format" type="button" disabled=""/g)).toBe(1);
+  expect(s).toContain('Choisis le nombre de joueurs, puis le jeu');
+});
+
+test('a kind without a format, played: marked and greyed with its reason', () => {
+  const s = picker(null, { activity: 'poll' });
+  expect(s).toContain('En cours : rien à changer.');
+  expect(count(s, /disabled=""/g)).toBe(1);
+});
+
+test('formatView: the choice at the number chosen, the format played, why it would change nothing', () => {
+  const tarot = cardsChoice('tarot'),
+    now = cardsChoice('tarot', 5);
+  expect(formatView(tarot, now, played, 4)).toEqual({ choice: cardsChoice('tarot', 4), current: true, why: null });
+  expect(formatView(tarot, now, played, 5).why).toBe('En cours à 5 joueurs : choisis un autre nombre pour changer.');
+  expect(formatView(cardsChoice('holdem'), now, played, 3)).toMatchObject({ current: false, why: null });
+  expect(formatView(cardsChoice('coinche'), cardsChoice('coinche'), played, null).why).toBe(
+    'En cours : rien à changer.',
+  );
+  const amphi = { activity: 'disk', mode: 'amphi' } as const;
+  expect(formatView(amphi, { activity: 'disk', mode: null }, played, null)).toMatchObject({
+    current: false,
+    why: null,
+  });
+  expect(formatView({ activity: 'disk', mode: 'ray' }, { activity: 'disk', mode: null }, played, null)).toMatchObject({
+    current: true,
+    why: 'En cours : rien à changer.',
+  });
 });

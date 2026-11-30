@@ -231,3 +231,31 @@ test('a file dropped while editing is refused: the edit goes on, nothing waits',
   expect(field().value).toBe('on jou ?');
   expect(document.querySelector('.chat-panel.upload')).toBeNull();
 });
+
+test('↑ in the empty field edits my last message still editable; not with a text, a reply open, or none left', async () => {
+  const user = userEvent.setup();
+  const setMessages = (messages: MessageView[]) =>
+    act(() => {
+      const room = useStore.getState().room!;
+      useStore.setState({ room: { ...room, chat: { ...room.chat, messages } } });
+    });
+  setMessages([msg(1, 'lea', 'on jou ?'), msg(3, 'lea', 'deuxième'), msg(2, 'hugo', 'salut @Léa')]);
+  render(<Chat />);
+  await user.click(field());
+  await user.keyboard('{ArrowUp}');
+  expect(editBar()!.querySelector('.reply-quote')!.textContent).toBe('deuxième'); // mine, the latest
+  expect(field().value).toBe('deuxième');
+  await user.keyboard('{Escape}');
+  await user.type(field(), 'x{ArrowUp}');
+  expect(editBar()).toBeNull(); // a text in the field: the caret's arrow
+  await user.clear(field());
+  click(barOf(2).querySelector('[aria-label="Répondre"]')!);
+  await user.click(field());
+  await user.keyboard('{ArrowUp}');
+  expect(editBar()).toBeNull(); // a reply open
+  await user.keyboard('{Escape}');
+  setMessages([{ ...msg(1, 'lea', 'on jou ?'), at: Date.now() - 6 * 60_000 }, msg(2, 'hugo', 'salut')]);
+  await user.keyboard('{ArrowUp}');
+  expect(editBar()).toBeNull(); // 6 minutes old: none left
+  expect(sent).toEqual([]);
+});

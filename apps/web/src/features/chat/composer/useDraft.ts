@@ -1,15 +1,18 @@
 // The message being written: what is suggested as it is typed — the emoji of a `:co` (lib/emoji.ts suggest), the
 // commands after « / » and their arguments (features/chat/commands: « menu » after /activity runs it at once),
 // « @everyone », « @activity » and the members after « @ » (openspec: add-mentions) — and taken with the keyboard
-// (↑ ↓, Entrée or Tab, Échap) or a click; an emoji of the picker written at the caret.
+// (↑ ↓, Entrée or Tab, Échap) or a click; an emoji of the picker written at the caret. Only the commands that serve
+// here are suggested (openspec: update-chat-commands, decision 10). ↑ in the empty field, nothing suggested, edits my
+// last message still editable (openspec: add-message-edit, « La flèche du haut »).
 // While editing my message (openspec: add-message-edit), no command (`plain`): « / » is text, Échap cancels the edit;
 // the image viewer's reply (add-image-viewer) has no command either.
 import type { KeyboardEvent, RefObject } from 'react';
 import { useStore } from '../../../app/store';
 import { applyEmojiSuggestion, suggest, type CustomEmoji, type Suggestion } from '../../../lib/emoji';
-import { argSuggestions, commandSuggestions, contextOf, isComplete } from '../commands';
+import { argSuggestions, commandSuggestions, isComplete } from '../commands';
 import { activityHint, applyMention, mentionQuery, mentionSuggestions, specialSuggestions } from '../model';
 import type { Suggestions } from './Suggestions';
+import { commandContext } from './useSend';
 
 interface DraftDeps {
   draft: string;
@@ -25,6 +28,9 @@ interface DraftDeps {
   plain: boolean;
   /** A member taken from the suggestions after « @ »: he is the one meant by that name when the message is sent. */
   onMention: (who: { id: string; name: string }) => void;
+  /** ↑ in the empty field: my last message still editable is edited (true), unless none or an edit or a reply is
+   *  already open (false). None: ↑ is the field's (the image viewer's reply). */
+  editLast?: () => boolean;
 }
 
 export function useDraft(d: DraftDeps) {
@@ -50,10 +56,10 @@ export function useDraft(d: DraftDeps) {
     d.setDraft(v);
     const input = d.inputRef.current!,
       st = useStore.getState();
-    const ctx = st.room && !d.plain ? contextOf(st.room, st.account?.id ?? '') : null;
+    const ctx = d.plain || !v.startsWith('/') ? null : commandContext();
     const args = ctx && argSuggestions(v, ctx);
     if (args) return args.length ? sg.show(args, input) : sg.hide();
-    const commands = d.plain ? null : commandSuggestions(v);
+    const commands = ctx && commandSuggestions(v, ctx);
     if (commands?.length) return sg.show(commands, input);
     const before = v.slice(0, input.selectionStart ?? v.length);
     const q = v.startsWith('/') && !d.plain ? null : mentionQuery(before);
@@ -100,8 +106,7 @@ export function useDraft(d: DraftDeps) {
   }
 
   function onKey(e: KeyboardEvent) {
-    const cur = sg.current,
-      st = useStore.getState();
+    const cur = sg.current;
     if (sg.isOpen) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
@@ -111,11 +116,7 @@ export function useDraft(d: DraftDeps) {
       // a command, or its arguments, written out: Entrée sends it
       if (e.key === 'Enter' && cur?.cmd !== undefined && !cur.arg && draft.toLowerCase() === `/${cur.code}`)
         return sg.hide();
-      if (
-        e.key === 'Enter' &&
-        cur?.arg &&
-        (cur.fill?.trim() === draft || (!!st.room && isComplete(d.draft, contextOf(st.room, st.account?.id ?? ''))))
-      )
+      if (e.key === 'Enter' && cur?.arg && (cur.fill?.trim() === draft || isComplete(d.draft, commandContext()!)))
         return sg.hide();
       if (e.key === 'Enter' || e.key === 'Tab') {
         e.preventDefault();
@@ -128,6 +129,8 @@ export function useDraft(d: DraftDeps) {
       }
     }
     if (e.key === 'Escape' && d.cancel()) e.stopPropagation();
+    if (e.key === 'ArrowUp' && !d.draft && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && d.editLast?.())
+      e.preventDefault();
   }
 
   /** An emoji from the picker: at the caret (replacing the selection), the caret after it. */

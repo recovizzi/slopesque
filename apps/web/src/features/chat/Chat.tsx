@@ -34,6 +34,17 @@ export function Chat({ stage = false }: { stage?: boolean }) {
   const [replyTo, setReplyTo] = useState<MessageView | null>(null);
   const [edit, setEdit] = useState<Editing | null>(null);
   const [modal, setModal] = useState<ChatModal>(null);
+  /** My message edited (its pencil, or ↑ in the empty field): no longer a reply. */
+  const startEdit = (m: MessageView) => {
+    setReplyTo(null);
+    setEdit({ id: m.id, text: m.text });
+    // the field holds the text once drawn: focused, the caret at its end
+    requestAnimationFrame(() => {
+      const input = inputRef.current;
+      input?.focus();
+      input?.setSelectionRange(m.text.length, m.text.length);
+    });
+  };
 
   useEffect(() => {
     void loadCodes();
@@ -64,16 +75,7 @@ export function Chat({ stage = false }: { stage?: boolean }) {
           setReplyTo(m);
           inputRef.current?.focus();
         }}
-        onEdit={m => {
-          setReplyTo(null);
-          setEdit({ id: m.id, text: m.text });
-          // the field holds the text once drawn: focused, the caret at its end
-          requestAnimationFrame(() => {
-            const input = inputRef.current;
-            input?.focus();
-            input?.setSelectionRange(m.text.length, m.text.length);
-          });
-        }}
+        onEdit={startEdit}
       />
       <ChatPanels files={files} floor={stage} />
       {note && (
@@ -90,6 +92,7 @@ export function Chat({ stage = false }: { stage?: boolean }) {
         setReplyTo={setReplyTo}
         edit={edit}
         setEdit={setEdit}
+        startEdit={startEdit}
         custom={custom}
         onModal={setModal}
         floor={stage}
