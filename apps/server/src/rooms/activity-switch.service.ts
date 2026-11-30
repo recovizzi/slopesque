@@ -28,6 +28,7 @@ export class ActivitySwitch implements OnModuleInit {
 
   onModuleInit() {
     this.votes.on('activity', async (rt, v) => {
+      // the vote in memory, launched by this server with a choice checked by the protocol (never read from its row)
       if (v.choice) await this.to(rt, v.choice as ActivityChoice);
     });
   }

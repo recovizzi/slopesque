@@ -131,7 +131,7 @@ une variante est une union discriminée, pas un champ facultatif. Le panneau typ
 | `profile:update`, `disk:rules`, `poll:settings`, `holdem:rules` | gardés | changements partiels : absent = inchangé (`hue`/`quick` : `null` efface) |
 | `DiskView.pending` (`Partial`) | gardé | les règles en attente, partielles par nature |
 | `handshake.version` | gardé | décision 3 |
-| `ActivityChoice` → `mode`, `cardGame`, `tarotPlayers` | gardés | le format d'une seule activité, gardé aussi dans les règles et les votes (jsonb) ; une union par activité serait plus juste (question ouverte) |
+| `ActivityChoice` → `mode`, `cardGame`, `tarotPlayers` | union par activité (décision 9, 2026-11-30) | le format d'une seule activité ; d'abord gardés (règles et votes en jsonb), puis tranché par l'utilisateur |
 | `PalmaresEvent` → `pts`, `perfect`, `role`, `taker`, `partner`, `place`, `of`, `humans` | gardés | les champs de chaque jeu, enregistrés tels quels (jsonb) et relus pour les anciennes lignes |
 | `MentionData.participants` | gardé | seulement avec « @activity », dans `data` (jsonb) |
 | `MentioningMessage.data`, `reply` | gardés | pas un message du fil : ce que `mentionsMe` lit d'une vue ou d'une ligne du serveur |
@@ -158,6 +158,90 @@ une variante est une union discriminée, pas un champ facultatif. Le panneau typ
   une release `--only server` elle nommerait une extension jamais publiée ; une **nouvelle raison** de refus avec son
   texte — l'extension 0.1.0 publiée ne la connaît pas.
 
+### 7. La compatibilité vérifiée dans les deux sens (2026-11-30)
+
+L'utilisateur : « il doit y avoir une cohérence dans les deux sens : si on a une extension trop en avance sur le
+serveur, alors l'extension doit afficher une erreur de compatibilité avec un serveur outdated en refusant de s'y
+connecter pour cette raison. »
+
+- **Le serveur dit son protocole** : `ServerVersions` (ce que portent `hello` et les refus `outdated` et `protocol`)
+  gagne `protocol`, la version du protocole du serveur ; `Hello.protocol`, qui le disait seul, est retiré (une seule
+  place). Un refus `protocol` d'une extension **plus récente** nomme la version minimale configurée telle quelle
+  (`protocolMinimum` ne vaut que pour une extension plus ancienne, décision 6).
+- **Le panneau compare** : un refus `protocol` dont le protocole est plus ancien que le sien → page bloquante « Le
+  serveur n'est pas encore à jour » : la version de l'extension et celle du serveur, « un admin du serveur doit le
+  mettre à jour », ni lien de téléchargement ni « Mets l'extension à jour ». Sinon (le protocole du serveur plus récent,
+  ou `outdated`) → « Mets l'extension à jour », comme avant.
+- **Pas de reconnexion en boucle** : comme toute page bloquante (`fatal`), le panneau ferme sa connexion au refus et
+  ne réessaie pas seul (Socket.IO ne relance pas une connexion fermée) ; un bouton « Réessayer » tente une fois, à la
+  demande, une fois le serveur mis à jour.
+- **Le serveur 0.1.0** (protocole 1, en production jusqu'au déploiement de la 0.2.0) refuse sans `protocol` : un refus
+  sans ce champ est lu comme le protocole 1 — le seul serveur qui ne l'envoie pas. C'est le cas réel le plus proche :
+  l'extension 0.2.0 publiée avant que le déploiement du serveur soit approuvé, ou une construction de développement
+  contre la production.
+- **Rejeté** : une nouvelle raison (`server-outdated`) — un serveur déjà déployé ne la connaît pas (le 0.1.0 dit
+  `protocol`), le panneau devrait comparer de toute façon ; une seule règle, la comparaison, couvre tous les serveurs.
+- **Pas de version minimale du serveur côté extension** : le protocole est le seul contrat entre les deux. Une
+  version du serveur ne dit pas ce qu'il parle (une release `--only extension` passe la version de l'extension devant
+  celle du serveur sans rien changer au fil ; une construction de développement n'a pas de numéro significatif), et la
+  décision 8 relève le protocole pour tout ce qu'une extension installée ne peut pas suivre. Reste un cas que le
+  numéro ne voit pas : une extension plus récente, du **même** protocole, qui utilise une intention que le serveur
+  pas encore déployé ne connaît pas — sa réponse ne vient pas (« Le serveur ne répond pas. ») le temps d'approuver le
+  déploiement d'une release « tout » (question ouverte).
+
+### 8. Quand relever `PROTOCOL_VERSION` (2026-11-30)
+
+L'utilisateur demande si le garde-fou doit être nuancé : un ajout ou un correctif du serveur qui touche le protocole
+n'appelle pas toujours une nouvelle version minimale. La règle :
+
+- **La question** : une extension déjà installée, de ce protocole, fonctionne-t-elle encore correctement avec le
+  nouveau serveur ? Non → `PROTOCOL_VERSION` augmente ; oui → elle ne bouge pas.
+- **On relève** : un champ retiré, renommé, ou devenu obligatoire dans ce que le serveur lit (le corps d'une
+  intention, la poignée de main) ; une valeur dont le sens ou le type change ; une intention, ou une valeur d'une
+  intention, que le serveur refuse désormais ; un événement ou un champ que l'extension lit, retiré, renommé ou changé
+  de sens ; une nouvelle valeur d'un ensemble fermé qu'elle lit et ne saurait pas afficher (une activité, un type
+  d'événement qu'elle doit appliquer pour rester juste).
+- **On ne relève pas** : un nouvel événement, un nouveau champ d'une vue ou une nouvelle intention qu'elle ignore ou
+  n'utilise pas ; une capacité facultative du serveur ; un correctif du serveur seul ; un nouveau champ facultatif d'un
+  changement partiel (absent : inchangé, décision 5).
+- **Avec la décision 5** : une valeur toujours envoyée est obligatoire, donc **un champ ajouté à une intention et
+  toujours envoyé est un changement incompatible** — on relève. Il n'est jamais rendu facultatif « pour ne rien
+  casser » (l'artefact que la décision 5 interdit) : soit le protocole augmente, soit le changement attend le
+  prochain qui l'augmente.
+- **Conséquence** : un changement qui ne relève pas le protocole n'a pas de nouvelle version minimale ; le garde-fou
+  (`tools/release-guard.mjs`) ne réagit qu'à la **valeur** de `PROTOCOL_VERSION` (celle du dernier tag contre celle de
+  l'arbre), vérifié le 2026-11-30 : une release patch ou minor sans ce changement passe, `--min-extension` reste un
+  choix. Rien n'est publié depuis la 0.1.0 : les changements de ce changement restent dans le protocole 2.
+- Une liste de contrôle courte en commentaire de `PROTOCOL_VERSION` (`constants.ts`) ; la règle dans `RELEASE.md`.
+
+### 9. `ActivityChoice` en union par activité (2026-11-30)
+
+Décision de l'utilisateur : une union discriminée par `activity`, chaque variante avec exactement ses champs, plutôt
+que trois champs facultatifs qui laissent passer « un sondage avec un jeu de cartes ».
+
+| Variante | Champs | `null` |
+|---|---|---|
+| `chat`, `poll`, `wheel`, `lowtide` | `activity` seul | — |
+| `disk` | `mode` : `DiskMode \| null` | le Demi-disque garde son mode (le choix « Activité » de l'hôte, qui ne dit pas de mode) |
+| `cards` (Trou du cul, Hold'em, Coinche) | `cardGame`, obligatoire | — (une table de cartes joue toujours un jeu ; le choix « Activité » de l'hôte envoie le premier, le Trou du cul, comme le défaut d'avant) |
+| `cards` + `cardGame: 'tarot'` | `tarotPlayers` : `4 \| 5 \| null` | la table garde son nombre de places pour le Tarot |
+
+Le choix est le même type partout : l'intention `activity:choose`, l'activité jouée (`RoomState.activity`,
+l'événement `activity`), les règles du salon (`rooms.rules.activity`, jsonb), le choix d'un vote (`data.vote.choice`).
+`cardGameOf` et `scoreKey` lisent l'union (le jeu d'une autre activité : le premier, comme avant).
+
+**Données gardées** :
+- **Règles des salons** : la migration `0005` réécrit `rooms.rules.activity` dans sa variante — un Demi-disque sans
+  mode prend `mode: null`, des Cartes sans jeu `cardGame: 'tdc'` (ce qu'elles jouaient), un Tarot sans places
+  `tarotPlayers: null`, les champs d'une autre variante sont retirés, une activité inconnue devient le Chat. **Rien
+  n'est perdu** : chaque salon garde l'activité et le format qu'il jouait. Aucune lecture prudente ne reste : le
+  serveur lit les règles telles que la migration les laisse.
+- **Votes** (`messages.data.vote.choice`) : non migrés. Le choix d'un vote accepté est lu dans le vote en mémoire,
+  lancé par ce serveur (un vote ouvert au redémarrage est annulé, décision 4) ; la carte d'un vote clos ne lit que son
+  libellé et son résultat. Les anciens disparaissent avec la purge des 30 jours.
+- Rejeté : remettre les règles au Chat (plus simple, mais perd l'activité de chaque salon sans raison, la conversion
+  tenant en une requête).
+
 ## Risks / Trade-offs
 
 - [0.1.0 bloquée jusqu'à sa mise à jour] → voulu ; la page donne le lien, et « Ton compte et tes salons sont gardés sur
@@ -165,7 +249,9 @@ une variante est une union discriminée, pas un champ facultatif. Le panneau typ
 - [Le texte du refus avant `--min-extension`] → résolu le 2026-11-30 (décision 6) : la page nomme la 0.2.0, et la
   release ne peut plus oublier `--min-extension` quand le protocole change.
 - [Une extension d'un protocole **plus récent** que le serveur (une construction de développement contre la
-  production)] → la page lui dit de se mettre à jour, à tort : c'est le serveur qui est en retard (question ouverte).
+  production)] → résolu le 2026-11-30 (décision 7) : « Le serveur n'est pas encore à jour ».
+- [Une extension plus récente du même protocole qui utilise une intention que le serveur déployé n'a pas encore] →
+  « Le serveur ne répond pas. » le temps du déploiement (décision 7, question ouverte).
 - [Un champ devenu obligatoire oublié par un producteur] → refusé (« Demande invalide ») ; le panneau est vérifié à la
   compilation (`IntentArgs`), les tests serveur envoient chaque champ.
 - [Un test ou un client qui envoie sans `mentions`] → refusé (« Demande invalide ») : les tests serveur envoient
@@ -173,10 +259,13 @@ une variante est une union discriminée, pas un champ facultatif. Le panneau typ
 
 ## Migration Plan
 
-Aucune migration de données. À la prochaine release (décidée par l'utilisateur, 2026-11-30 : la 0.2.0, pas 1.0.0) :
+Une migration de données (2026-11-30, décision 9) : `0005`, les règles des salons dans la forme de l'union, rien de
+perdu. À la prochaine release (décidée par l'utilisateur, 2026-11-30 : la 0.2.0, pas 1.0.0) :
 `pnpm release 0.2.0 --min-extension`, portée « tout » (le serveur et l'extension changent ensemble). Retour arrière : le tag précédent
-(l'image du serveur de chaque version reste sur GHCR) — l'extension 0.1.0 rejoue alors.
+(l'image du serveur de chaque version reste sur GHCR) — l'extension 0.1.0 rejoue alors ; les règles migrées restent
+lisibles par le serveur 0.1.0 (un `null` y vaut l'absence).
 
 ## Open Questions
 
-Voir la proposition (l'alias par salon ; le serveur en retard sur l'extension ; `ActivityChoice` en union).
+Voir la proposition (l'alias par salon ; une extension plus récente du même protocole contre un serveur pas encore
+déployé). Tranchés le 2026-11-30 : le serveur en retard (décision 7), `ActivityChoice` en union (décision 9).

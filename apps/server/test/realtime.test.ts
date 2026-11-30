@@ -6,7 +6,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { io, type Socket } from 'socket.io-client';
 import postgres from 'postgres';
 import { newCode } from '@slopesque/engines';
-import { PRESENCE, PROTOCOL_VERSION, type Ack, type RoomState, type SequencedEvent } from '@slopesque/shared';
+import {
+  behindSide,
+  PRESENCE,
+  PROTOCOL_VERSION,
+  type Ack,
+  type RoomState,
+  type SequencedEvent,
+} from '@slopesque/shared';
 import { loadEnv } from '../src/config/env.js';
 const PORT = 23199 + Number(process.env.TEST_PORT_OFFSET ?? 0),
   URL = `http://localhost:${PORT}`;
@@ -68,11 +75,19 @@ describe.skipIf(!up)('realtime', () => {
     server?.kill();
   });
 
-  it('refuses an old protocol and a code too short', async () => {
-    // another protocol from an extension the minimum (0.1.0) accepts: the page names a version it doesn't have
-    const a = connect(newCode(), PROTOCOL_VERSION + 1);
-    const p = (await once<Error & { data: { reason: string; minExtension: string } }>(a, 'connect_error')).data;
-    expect(p).toMatchObject({ reason: 'protocol', minExtension: '0.2.0' });
+  it('refuses another protocol both ways, an old extension and a code too short', async () => {
+    type Refusal = Error & { data: { reason: string; protocol: number; version: string; minExtension: string } };
+    // an older protocol from an extension the minimum (0.1.0) accepts: the page names a version it doesn't have
+    const a = connect(newCode(), PROTOCOL_VERSION - 1);
+    const p = (await once<Refusal>(a, 'connect_error')).data;
+    expect(p).toMatchObject({ reason: 'protocol', protocol: PROTOCOL_VERSION, minExtension: '0.2.0' });
+    expect(behindSide(p.protocol, PROTOCOL_VERSION - 1)).toBe('extension');
+    // a newer protocol: the refusal says this server's protocol and version (it is the one behind), its minimum as is
+    const n = connect(newCode(), PROTOCOL_VERSION + 1, '9.0.0');
+    const q = (await once<Refusal>(n, 'connect_error')).data;
+    expect(q).toMatchObject({ reason: 'protocol', protocol: PROTOCOL_VERSION, minExtension: '0.1.0' });
+    expect(q.version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(behindSide(q.protocol, PROTOCOL_VERSION + 1)).toBe('server');
     const b = connect('ABC');
     expect((await once<Error & { data: { reason: string } }>(b, 'connect_error')).data.reason).toBe('code');
     // an extension older than the server accepts (or saying no version): refused, with where to update
@@ -81,7 +96,7 @@ describe.skipIf(!up)('realtime', () => {
       const e = (
         await once<Error & { data: { reason: string; download: string; minExtension: string } }>(c, 'connect_error')
       ).data;
-      expect(e).toMatchObject({ reason: 'outdated', minExtension: '0.1.0' });
+      expect(e).toMatchObject({ reason: 'outdated', minExtension: '0.1.0', protocol: PROTOCOL_VERSION });
       expect(e.download).toMatch(/^https:\/\//);
     }
   });

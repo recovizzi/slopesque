@@ -4,7 +4,7 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
 import { KICK_AFTER_MS, Table } from '@slopesque/engines';
-import { CARD_PLAYERS, cardGameOf, type BotLevel, type CardGameKey, type CardsView } from '@slopesque/shared';
+import { CARD_GAMES, CARD_PLAYERS, type BotLevel, type CardGameKey, type CardsView } from '@slopesque/shared';
 import { ENV, type Env } from '../../config/config.module.js';
 import { discovered } from '../../discovered.js';
 import { RoomEvents } from '../../rooms/room-events.js';
@@ -79,7 +79,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
   }
 
   /** The table of a room that starts being played: each game's seats as the host chose them (saved), else its default;
-   *  the protocol's default game (cardGameOf). */
+   *  the protocol's first game (CARD_GAMES). */
   init(rt: RoomRt) {
     const defaults = Object.fromEntries([...this.games.values()].map(g => [g.key, g.defaultPlayers])) as Record<
       CardGameKey,
@@ -93,7 +93,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
       ...Object.assign({}, ...[...this.games.values()].map(g => g.defaultSettings ?? {})),
       ...((rt.room.rules.cards as object | undefined) ?? {}),
     } as TableRt['settings'];
-    const game = cardGameOf({});
+    const game: CardGameKey = CARD_GAMES[0].key;
     rt.slots.cards = {
       game,
       players: defaults[game],

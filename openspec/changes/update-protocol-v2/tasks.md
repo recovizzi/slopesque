@@ -41,3 +41,16 @@
 - [x] 5.6 [web] `request` typé par intention (`IntentArgs`), les producteurs corrigés ; les défauts des réglages de
   la table retirés du panneau ; fixtures des tests
 - [x] 5.7 [check] `pnpm check` (21/21 et `pnpm test:tools`), `pnpm build`, les cinq suites e2e (574 vérifications)
+
+## 6. Troisième série (2026-11-30)
+
+- [x] 6.1 [spec] Décisions 7 (les deux sens), 8 (quand relever `PROTOCOL_VERSION`) et 9 (`ActivityChoice` en union) ;
+  exigences `code-architecture` et `realtime-sync` ; `RELEASE.md`
+- [x] 6.2 [shared] La liste de contrôle de `PROTOCOL_VERSION` ; `ServerVersions.protocol` (`Hello` sans `protocol`)
+- [x] 6.3 [server] Les refus portent le protocole du serveur ; une extension plus récente : la version minimale telle
+  quelle (test `realtime.test.ts`)
+- [x] 6.4 [web] La page « Le serveur n'est pas encore à jour » (un refus sans protocole : le 1) ; test des deux pages
+- [x] 6.5 [shared] `activityChoice` en union ; instantané ; `cardGameOf`, `scoreKey`
+- [x] 6.6 [server] Les activités sur l'union ; la migration `0005` des règles (test) ; tests
+- [x] 6.7 [web] Les producteurs du choix (le choix « Activité » de l'hôte : `mode: null`, le premier jeu) ; tests ; e2e
+- [x] 6.8 [check] `pnpm check` (21/21, `pnpm test:tools`), `pnpm build`, les cinq suites e2e (574 vérifications), `openspec validate --strict`

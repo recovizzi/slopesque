@@ -5,6 +5,7 @@ import {
   CARD_PLAYERS,
   CARD_GAME_NAMES as GAME,
   DISK_MODE_NAMES as MODE,
+  cardsChoice,
 } from '@slopesque/shared';
 import type { ActivityChoice, MemberView } from '@slopesque/shared';
 import type { Suggestion } from './emoji';
@@ -73,20 +74,20 @@ const ACTS: Act[] = [
         code: 'trou-du-cul',
         label: GAME.tdc,
         names: ['trou du cul', 'tdc', 'president'],
-        choice: { activity: 'cards', cardGame: 'tdc' },
+        choice: cardsChoice('tdc'),
       },
-      { code: 'tarot', label: GAME.tarot, names: ['tarot'], choice: { activity: 'cards', cardGame: 'tarot' } },
+      { code: 'tarot', label: GAME.tarot, names: ['tarot'], choice: cardsChoice('tarot') },
       {
         code: 'coinche',
         label: GAME.coinche,
         names: ['coinche', 'belote coinchee', 'belote', 'contree', 'couinche'],
-        choice: { activity: 'cards', cardGame: 'coinche' },
+        choice: cardsChoice('coinche'),
       },
       {
         code: 'holdem',
         label: GAME.holdem,
         names: ['texas holdem', 'texasholdem', "texas hold'em", 'texas hold em', "hold'em", 'holdem', 'texas', 'poker'],
-        choice: { activity: 'cards', cardGame: 'holdem' },
+        choice: cardsChoice('holdem'),
       },
     ],
   },
@@ -124,7 +125,7 @@ function format(a: Act, r: string): { choice: ActivityChoice } | null {
     const more = rest(r, name);
     if (!more) return { choice: f.choice };
     if (f.code === 'tarot' && (more === '4' || more === '5'))
-      return { choice: { ...f.choice, tarotPlayers: +more as 4 | 5 } };
+      return { choice: { activity: 'cards', cardGame: 'tarot', tarotPlayers: more === '4' ? 4 : 5 } };
     return null;
   }
   return null;

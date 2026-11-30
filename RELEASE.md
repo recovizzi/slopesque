@@ -68,6 +68,25 @@ installée ne peut pas suivre l'augmente, et rien n'est gardé pour l'ancienne. 
 d'une autre version du protocole, même sans `--min-extension`. Donc : **protocole changé → une version incompatible
 avec `--min-extension`**, portée « tout » (le garde-fou de `pnpm release` refuse le reste).
 
+### Quand augmenter `PROTOCOL_VERSION`
+
+La question : **une extension déjà installée fonctionne-t-elle encore correctement avec le nouveau serveur ?**
+
+- **Non → on l'augmente** : un champ retiré, renommé ou devenu obligatoire dans ce que le serveur lit (le corps d'une
+  intention, la connexion) ; un sens ou un type changé ; une intention ou une valeur que le serveur refuse désormais ;
+  un événement ou un champ que l'extension lit, retiré ou changé ; une nouvelle valeur qu'elle ne saurait pas afficher
+  (une activité, un type d'événement à appliquer). **Un champ ajouté à une intention et toujours envoyé en est un** :
+  il est obligatoire (jamais facultatif « pour ne rien casser »), donc le protocole augmente — ou le changement attend
+  le prochain qui l'augmente.
+- **Oui → on n'y touche pas** : un nouvel événement, un nouveau champ ou une nouvelle intention qu'elle ignore ou
+  n'utilise pas ; une capacité facultative du serveur ; un correctif du serveur seul. Pas de nouvelle version minimale :
+  une release patch ou minor ordinaire, `--min-extension` reste un choix.
+
+Le garde-fou ne regarde que la **valeur** de `PROTOCOL_VERSION` (celle du dernier tag contre celle d'aujourd'hui) :
+tant qu'elle ne change pas, il ne bloque rien. Dans l'autre sens, une extension d'un protocole plus récent que le
+serveur affiche « Le serveur n'est pas encore à jour » (sans lien) : c'est le serveur qu'il faut déployer — par exemple
+l'extension 0.2.0 publiée avant que tu approuves le déploiement de son serveur.
+
 ### La version minimale de l'extension
 
 La page « Mets l'extension à jour » dit « il demande la X ou plus récente ». X vient, dans cet ordre :

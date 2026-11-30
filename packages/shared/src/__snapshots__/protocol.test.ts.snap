@@ -35,7 +35,9 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "STORAGE",
   "UNREAD_CAP",
   "activityChoice",
+  "behindSide",
   "cardGameOf",
+  "cardsChoice",
   "checkMentions",
   "countText",
   "devPublicUrlWarning",
@@ -420,7 +422,7 @@ exports[`protocol registry > has the pinned schema of each intent 1`] = `
 {
   "account:find": "{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"code":{"type":"string","maxLength":64},"resume":{"type":"boolean"}},"required":["code","resume"]}",
   "account:renew": "{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"code":{"type":"string","maxLength":64}},"required":["code"]}",
-  "activity:choose": "{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"choice":{"type":"object","properties":{"activity":{"type":"string","enum":["chat","disk","poll","wheel","cards","lowtide"]},"mode":{"type":"string","enum":["ray","amphi"]},"cardGame":{"type":"string","enum":["tdc","tarot","holdem","coinche"]},"tarotPlayers":{"anyOf":[{"type":"number","const":4},{"type":"number","const":5}]}},"required":["activity"]}},"required":["choice"]}",
+  "activity:choose": "{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"choice":{"oneOf":[{"type":"object","properties":{"activity":{"type":"string","const":"chat"}},"required":["activity"]},{"type":"object","properties":{"activity":{"type":"string","const":"disk"},"mode":{"anyOf":[{"type":"string","enum":["ray","amphi"]},{"type":"null"}]}},"required":["activity","mode"]},{"type":"object","properties":{"activity":{"type":"string","const":"poll"}},"required":["activity"]},{"type":"object","properties":{"activity":{"type":"string","const":"wheel"}},"required":["activity"]},{"oneOf":[{"type":"object","properties":{"activity":{"type":"string","const":"cards"},"cardGame":{"type":"string","enum":["tdc","holdem","coinche"]}},"required":["activity","cardGame"]},{"type":"object","properties":{"activity":{"type":"string","const":"cards"},"cardGame":{"type":"string","const":"tarot"},"tarotPlayers":{"anyOf":[{"anyOf":[{"type":"number","const":4},{"type":"number","const":5}]},{"type":"null"}]}},"required":["activity","cardGame","tarotPlayers"]}]},{"type":"object","properties":{"activity":{"type":"string","const":"lowtide"}},"required":["activity"]}]}},"required":["choice"]}",
   "cards:bots": "{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"level":{"type":"string","enum":["facile","moyen","fort"]}},"required":["level"]}",
   "cards:deal": "{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{}}",
   "cards:deal-mode": "{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"mode":{"type":"string","enum":["random","classic"]}},"required":["mode"]}",

@@ -32,7 +32,7 @@ async function setup() {
 describe('Scores', () => {
   it('reset: the game being played cleared for the room, its activity restarted, all members sent, said', async () => {
     const { scores, reset, members, voice } = await setup();
-    const rt = playing(room({ hostId: 'h', rules: { activity: { activity: 'disk', mode: 'amphitheatre' } } }));
+    const rt = playing(room({ hostId: 'h', rules: { activity: { activity: 'disk', mode: 'amphi' } } }));
     await scores.reset(rt, 'h');
     expect(members.clearScores).toHaveBeenCalledWith(rt.room.id, 'disk');
     expect(reset).toHaveBeenCalledWith(rt);
@@ -42,7 +42,7 @@ describe('Scores', () => {
 
   it('reset: host only, and only for a game with a ranking', async () => {
     const { scores, members } = await setup();
-    const rt = playing(room({ hostId: 'h', rules: { activity: { activity: 'disk', mode: 'amphitheatre' } } }));
+    const rt = playing(room({ hostId: 'h', rules: { activity: { activity: 'disk', mode: 'amphi' } } }));
     await expect(scores.reset(rt, 'b')).rejects.toThrow("Seul l'hôte peut faire ça.");
     const chat = playing(room({ hostId: 'h' }));
     await expect(scores.reset(chat, 'h')).rejects.toThrow("Cette activité n'a pas de classement.");

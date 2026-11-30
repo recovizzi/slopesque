@@ -44,10 +44,11 @@ export class ConnectionGateway implements OnGatewayInit, OnGatewayConnection, On
     private readonly sockets: SocketServer,
   ) {}
 
-  /** The server's version (its package), the oldest extension it accepts, where to get the latest. */
+  /** The server's version (its package) and its protocol's, the oldest extension it accepts, where to get the latest. */
   versions(): ServerVersions {
     return {
       version: this.pkg.version,
+      protocol: PROTOCOL_VERSION,
       minExtension: this.env.MIN_EXTENSION_VERSION ?? this.pkg.slopesque?.minExtension ?? '0.1.0',
       download: this.env.EXTENSION_DOWNLOAD_URL,
     };
@@ -65,10 +66,12 @@ export class ConnectionGateway implements OnGatewayInit, OnGatewayConnection, On
       if (!h.data.version || versionBelow(h.data.version, versions.minExtension)) {
         return fail('outdated', { ...versions, yours: h.data.version ?? null });
       }
-      // another protocol: the minimum named is one this extension doesn't have (its page reads « il demande la … »)
-      if (h.data.protocol !== PROTOCOL_VERSION) {
+      // another protocol, said with this server's: an older extension is named a minimum it doesn't have (its page
+      // reads « il demande la … »); a newer one sees that this server is behind (« Le serveur n'est pas encore à jour »)
+      if (h.data.protocol < PROTOCOL_VERSION) {
         return fail('protocol', { ...versions, minExtension: protocolMinimum(h.data.version, versions.minExtension) });
       }
+      if (h.data.protocol > PROTOCOL_VERSION) return fail('protocol', versions);
       const ip = ipOf(socket, this.env.TRUST_PROXY);
       try {
         const r = await this.accounts.authenticate(h.data.code, ip);
@@ -87,7 +90,6 @@ export class ConnectionGateway implements OnGatewayInit, OnGatewayConnection, On
     if (!data?.account) return;
     const hello: Hello = {
       account: this.accounts.view(data.account),
-      protocol: PROTOCOL_VERSION,
       serverTime: Date.now(),
       insecure: isInsecureUrl(this.env.PUBLIC_URL),
       server: this.versions(),

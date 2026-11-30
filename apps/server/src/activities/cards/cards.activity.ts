@@ -39,7 +39,7 @@ export class CardsActivity implements Activity, OnModuleInit {
 
   /** The game chosen, as it says itself (« Tarot à 5 »); « Cartes » without one. */
   label(c: ActivityChoice) {
-    const game = c.cardGame ? this.table.find(c.cardGame) : undefined;
+    const game = c.activity === 'cards' ? this.table.find(c.cardGame) : undefined;
     return game ? (game.label?.(c) ?? game.name) : ACTIVITY_NAMES.cards;
   }
   /** Only the games the V1 plays (READY_CARD_GAMES). */
@@ -75,7 +75,7 @@ export class CardsActivity implements Activity, OnModuleInit {
 
   async cancel(rt: RoomRt, to: ActivityChoice) {
     const c = rt.slots.cards;
-    if (!this.table.inRound(rt) || (to.activity === 'cards' && cardGameOf(to) === c.game)) return null;
+    if (!this.table.inRound(rt) || (to.activity === 'cards' && to.cardGame === c.game)) return null;
     if (c.robot) {
       clearTimeout(c.robot);
       c.robot = null;
@@ -95,8 +95,9 @@ export class CardsActivity implements Activity, OnModuleInit {
 
   /** The game chosen, with its format (the Tarot with its number of players): its table. */
   async choose(rt: RoomRt, to: ActivityChoice) {
-    if (to.cardGame) this.table.find(to.cardGame)?.choose?.(rt, to);
-    if (to.activity === 'cards') this.table.prepare(rt, cardGameOf(to));
+    if (to.activity !== 'cards') return;
+    this.table.find(to.cardGame)?.choose?.(rt, to);
+    this.table.prepare(rt, to.cardGame);
   }
   async chosen(rt: RoomRt, to: ActivityChoice) {
     if (to.activity === 'cards') await this.table.emit(rt);

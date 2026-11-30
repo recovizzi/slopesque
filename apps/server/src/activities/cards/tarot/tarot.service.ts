@@ -48,11 +48,15 @@ export class TarotGame implements CardGame {
 
   /** « Tarot », or with its number of players (« Tarot à 5 »). */
   label(c: ActivityChoice) {
-    return c.tarotPlayers ? `${this.name} à ${c.tarotPlayers}` : this.name;
+    return this.seats(c) ? `${this.name} à ${this.seats(c)}` : this.name;
   }
-  /** Chosen at 4 or 5: the table's number of seats for the Tarot. */
+  /** Chosen at 4 or 5: the table's number of seats for the Tarot (null: the table's, unchanged). */
   choose(rt: RoomRt, to: ActivityChoice) {
-    if (to.tarotPlayers) rt.slots.cards.settings = { ...rt.slots.cards.settings, tarot: to.tarotPlayers };
+    const seats = this.seats(to);
+    if (seats) rt.slots.cards.settings = { ...rt.slots.cards.settings, tarot: seats };
+  }
+  private seats(c: ActivityChoice) {
+    return c.activity === 'cards' && c.cardGame === 'tarot' ? c.tarotPlayers : null;
   }
 
   init(rt: RoomRt) {

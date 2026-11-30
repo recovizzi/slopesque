@@ -1,12 +1,13 @@
 // The Palmares (the rankings kept with the room): one result per round, the ranking key of an activity, and the reset.
 import type { Tdc } from '@slopesque/engines';
 import { z } from 'zod';
-import { CARD_SCORE_NAMES, cardGameOf, type CardGameKey } from './cards/table.js';
+import { CARD_SCORE_NAMES, type CardGameKey } from './cards/table.js';
 import { DISK_SCORE_NAME } from './disk.js';
+import type { ActivityChoice } from './room.js';
 
 /** The ranking an activity shows (and resets): each game its own; null: an activity without points. */
-export const scoreKey = (a: { activity: string; cardGame?: string }) =>
-  a.activity === 'disk' ? 'disk' : a.activity === 'cards' ? cardGameOf(a) : null;
+export const scoreKey = (a: ActivityChoice) =>
+  a.activity === 'disk' ? 'disk' : a.activity === 'cards' ? a.cardGame : null;
 /** Each ranking's name, as its domain declares it (« Le classement du Tarot… »). */
 export const SCORE_NAMES: Record<string, string> = { disk: DISK_SCORE_NAME, ...CARD_SCORE_NAMES };
 /** One player's result in one round (the Palmarès, kept with the room). */

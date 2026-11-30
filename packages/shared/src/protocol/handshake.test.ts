@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextIncompatible, protocolMinimum, versionBelow } from './handshake.js';
+import { behindSide, nextIncompatible, protocolMinimum, versionBelow } from './handshake.js';
 
 describe('versions at the handshake', () => {
   it('compares versions number by number', () => {
@@ -22,5 +22,10 @@ describe('versions at the handshake', () => {
       ['0.1.0', '0.3.0'],
     ] as const)
       expect(versionBelow(yours, protocolMinimum(yours, min))).toBe(true);
+  });
+  it('tells which side is behind after a refusal for another protocol, both ways', () => {
+    expect(behindSide(3, 2)).toBe('extension'); // a newer server: update the extension
+    expect(behindSide(2, 3)).toBe('server'); // an older server: it must be updated, not the extension
+    expect(behindSide(2, 2)).toBe('extension');
   });
 });
