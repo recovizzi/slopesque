@@ -101,7 +101,7 @@ describe('the activity played, chosen again', () => {
   const tarot5 = at({ activity: cardsChoice('tarot', 5) });
   test.each<[string, CommandContext, string]>([
     ['/activity cartes tarot 5', tarot5, 'Déjà en cours : Tarot à 5.'],
-    ['/activity cartes tarot', tarot5, 'Déjà en cours : Tarot à 5.'], // the table's number: the same
+    ['/activity cartes tarot', tarot5, 'open'], // no number: the window on its row, another number to choose
     ['/activity cartes tarot 4', tarot5, 'send'], // the game played, other settings
     ['/activity cartes coinche', at({ activity: cardsChoice('coinche') }), 'Déjà en cours : Coinche.'],
     ['/activity sondage', at({ activity: { activity: 'poll' } }), 'Déjà en cours : Sondage.'],

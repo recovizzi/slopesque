@@ -97,7 +97,7 @@ describe('what follows a command', () => {
 
   test.each([
     ['/activity menu', true],
-    ['/activity cartes tarot', true],
+    ['/activity cartes tarot', true], // Enter opens the window on the Tarot
     ['/activity cartes', false],
     ['/activity xyz', false],
     ['/activity ', false],
@@ -116,11 +116,11 @@ describe('running a command', () => {
   const open = (window: registry.CommandWindow) => ({ do: 'open', window });
   const note = (text: string) => ({ do: 'note', text });
   test.each([
-    ['/activity', open({ kind: 'activity', at: null })],
-    ['/activity menu', open({ kind: 'activity', at: null })],
-    ['/activité MENU', open({ kind: 'activity', at: null })],
-    ['/activity cartes', open({ kind: 'activity', at: 'cards' })],
-    ['/activity demi-disque', open({ kind: 'activity', at: 'disk' })],
+    ['/activity', open({ kind: 'activity', at: null, game: null })],
+    ['/activity menu', open({ kind: 'activity', at: null, game: null })],
+    ['/activité MENU', open({ kind: 'activity', at: null, game: null })],
+    ['/activity cartes', open({ kind: 'activity', at: 'cards', game: null })],
+    ['/activity demi-disque', open({ kind: 'activity', at: 'disk', game: null })],
     [
       '/activity cartes tarot 5',
       {
@@ -133,7 +133,12 @@ describe('running a command', () => {
       '/activity cartes holdem 4',
       { do: 'send', intent: 'activity:choose', body: { choice: cardsChoice('holdem', 4) } },
     ],
-    ['/activity poker', { do: 'send', intent: 'activity:choose', body: { choice: cardsChoice('holdem') } }],
+    // a card game with several numbers of players, none written: the window on its row
+    ['/activity poker', open({ kind: 'activity', at: 'cards', game: 'holdem' })],
+    ['/activity cartes tarot', open({ kind: 'activity', at: 'cards', game: 'tarot' })],
+    ['/activity trou du cul', open({ kind: 'activity', at: 'cards', game: 'tdc' })],
+    // one number only (the Coinche): at once
+    ['/activity cartes coinche', { do: 'send', intent: 'activity:choose', body: { choice: cardsChoice('coinche') } }],
     ['/activity Low Tide', { do: 'send', intent: 'activity:choose', body: { choice: { activity: 'lowtide' } } }],
     ['/credit-social', open({ kind: 'credit', to: null })],
     ['/credit-social hu', open({ kind: 'credit', to: 'h' })],

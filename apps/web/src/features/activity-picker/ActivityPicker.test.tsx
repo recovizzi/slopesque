@@ -10,10 +10,17 @@ import { formatView, howText, kindOf, kindOff, KINDS } from './kinds';
 const noop = () => {};
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;
 const played = { seats: { tdc: 4, tarot: 5, holdem: 6, coinche: 4 }, diskMode: 'ray' as const };
-const picker = (kind: string | null, activity: ActivityChoice, host = true, busy = false) =>
+const picker = (
+  kind: string | null,
+  activity: ActivityChoice,
+  host = true,
+  busy = false,
+  game: 'tarot' | null = null,
+) =>
   html(
     <ActivityPicker
       kind={kind}
+      game={game}
       activity={activity}
       played={played}
       host={host}
@@ -89,4 +96,12 @@ test('formatView: the choice at the number chosen, the format played, why it wou
     current: true,
     why: 'En cours : rien à changer.',
   });
+});
+
+test('opened on a card game (/activity cartes tarot): its row marked, the others not; the games in one list', () => {
+  const s = picker('cards', { activity: 'chat' }, true, false, 'tarot');
+  expect(count(s, /class="act-format-row is-asked"/g)).toBe(1);
+  expect(s).toMatch(/class="act-format-row is-asked"><button class="choice act-format"[^>]*><b>Tarot/);
+  expect(s).toContain('<ul class="act-formats">');
+  expect(count(picker('cards', { activity: 'chat' }), /is-asked/g)).toBe(0);
 });

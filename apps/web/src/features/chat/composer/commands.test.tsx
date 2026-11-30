@@ -115,7 +115,7 @@ test('« /activity » then a space: « menu » first; Entrée opens the window a
   // the Chat, played now, is not suggested: choosing it would change nothing
   expect(options().slice(1, 3)).toEqual(['demi-disqueDemi-disque : Rayon libre, Amphithéâtre', 'sondageSondage']);
   await user.keyboard('{Enter}');
-  expect(onModal).toHaveBeenCalledWith({ kind: 'activity', at: null });
+  expect(onModal).toHaveBeenCalledWith({ kind: 'activity', at: null, game: null });
   expect(field().value).toBe('');
   expect(sent).toEqual([]);
   expect(options()).toEqual([]);
@@ -127,7 +127,7 @@ test('« menu » clicked (by a player who is not the host): the same window, its
   await user.type(field(), '/activité m');
   expect(options()).toEqual(['menuouvrir le menu des activités']);
   fireEvent.mouseDown(screen.getByRole('option'));
-  await vi.waitFor(() => expect(onModal).toHaveBeenCalledWith({ kind: 'activity', at: null }));
+  await vi.waitFor(() => expect(onModal).toHaveBeenCalledWith({ kind: 'activity', at: null, game: null }));
   expect(field().value).toBe('');
   expect(sent).toEqual([]);
 });

@@ -55,6 +55,14 @@ tests de noms), l'exécution (`useSend.ts`) et la liste de la note « Commande i
   n'est envoyé ; le serveur garde ses propres refus. La règle de chaque commande est dans la spec « Commandes du
   chat ». Pas de commande `/aide`.
 
+**Troisième tour (retours de l'utilisateur du 2026-11-30)** :
+
+- **Un jeu sans son nombre de joueurs** : `/activity cartes tarot`, `/activity poker` (un jeu qui a plusieurs nombres,
+  écrit sans nombre) ouvrent la fenêtre sur ce jeu, son nombre de joueurs à choisir, au lieu de garder en silence celui
+  de la table ; avec un nombre, ou pour la Coinche (un seul), la commande agit tout de suite.
+- **Les jeux alignés dans la fenêtre** : tous de la même largeur, leurs nombres de joueurs dans une colonne à part
+  (sous le jeu dans une fenêtre étroite).
+
 ## Capabilities
 
 ### New Capabilities
