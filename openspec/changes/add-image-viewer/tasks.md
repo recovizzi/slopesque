@@ -45,5 +45,5 @@
       360 px ; B et C retirés du code ensuite
 - [x] 5.6 [e2e] Places identiques (petite, grande image), taille minimale, encart ouvert, un tour complet sans retour,
       coin tiré qui zoome, copie à angle libre (dimensions relues), nom du fichier, emoji déjà mis → réponse
-- [ ] 5.7 [check] `openspec validate add-image-viewer --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e
+- [x] 5.7 [check] `openspec validate add-image-viewer --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e
 
