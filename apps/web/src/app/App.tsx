@@ -1,7 +1,8 @@
 // The panel: the header (Header.tsx), the left drawer (the players, the chat in a game: LeftDrawer.tsx), the stage
 // (the activity, or a page instead of it: Stage.tsx, pages/), the right drawer (the settings: settings/). This file
 // holds what they share: which drawer and tab are open, the window to change my code; and, once for the panel, the
-// hover tip of the names behind a count and the Toasts (the errors of my actions outside the chat: the store's fail).
+// hover tip of the names behind a count and the Toasts (the errors of my actions outside the chat: the store's fail),
+// and the image viewer, over everything under the header (openspec: add-image-viewer).
 import { useState } from 'react';
 import { newCode } from '@slopesque/engines';
 import { useBodyClasses, useIconSeen, useShellEscape, useTheme, useUnreadChat, useVoteOpensChat } from './hooks';
@@ -13,6 +14,7 @@ import { Stage } from './Stage';
 import { useStore } from './store';
 import { HoverTip, Toaster } from '../design';
 import { CodeModal } from '../features/account/CodeModal';
+import { ImageViewer } from '../features/chat/viewer/ImageViewer';
 import type { CodeMode } from '../features/account/model';
 import { chatSeen, unreadPlaces } from '../lib/unread';
 
@@ -92,6 +94,7 @@ export function App() {
           first={first}
           onCode={() => setCodeModal({ first: false, start: null })}
         />
+        <ImageViewer />
       </div>
       {room?.notice && <NoticeModal notice={room.notice} />}
       {codeModal && (

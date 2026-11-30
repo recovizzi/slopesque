@@ -42,7 +42,7 @@ export function Lightbox({
   className,
   children,
 }: LightboxProps) {
-  const trap = useFocusTrap(itself);
+  const [hold, trapTab] = useFocusTrap(itself);
   const dismiss = useEffectEvent(onDismiss),
     closed = useEffectEvent(() => onClosed?.());
   const fromScrim = useRef(false); // the press started on the backdrop
@@ -63,13 +63,13 @@ export function Lightbox({
   }, [leaving]);
   return (
     <div
-      ref={trap.ref}
+      ref={hold}
       className={cls('lightbox', leaving && 'is-leaving', className)}
       role="dialog"
       aria-modal="true"
       aria-label={label}
       tabIndex={-1}
-      onKeyDown={trap.onKeyDown}
+      onKeyDown={trapTab}
       onPointerDownCapture={() => {
         fromScrim.current = false;
       }}

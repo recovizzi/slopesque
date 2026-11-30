@@ -120,3 +120,15 @@ export function suggest(q: string, custom: CustomEmoji[], limit = 6): Suggestion
   for (const c of codes) if (out.length < limit && c.code.includes(q)) push({ code: c.code, emoji: c.emoji }, c.emoji);
   return out;
 }
+
+const PICTURE = /\p{Extended_Pictographic}|\p{Regional_Indicator}|⃣/u;
+/** The text is a single emoji and nothing else (spaces around it): that emoji — a standard one (one grapheme, its
+ *  `:code:` already written as the emoji: expandCodes), or one of the room's `:name:` —, else null (openspec:
+ *  add-image-viewer: a single emoji sent from the image viewer is a reaction). */
+export function singleEmoji(text: string, custom: CustomEmoji[]) {
+  const t = text.trim(),
+    mine = t.match(/^:([a-z0-9_]{2,24}):$/);
+  if (mine) return custom.some(c => c.name === mine[1]) ? t : null;
+  const graphemes = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(t)];
+  return graphemes.length === 1 && PICTURE.test(t) ? t : null;
+}

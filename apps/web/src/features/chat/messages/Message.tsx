@@ -3,13 +3,15 @@
 // when it ends its group (openspec: add-message-times). A double click reacts with my quick reaction. Its mentions
 // show each player's current name in his colour; a message that mentions me is marked (openspec: add-mentions). My
 // message I may still edit has the pencil in its bar; an edited one ends with « (modifié à 14:35) », and a picture its
-// author took off with no text left is a grey line, « Image retirée » (add-message-edit).
+// author took off with no text left is a grey line, « Image retirée » (add-message-edit). A click on its picture (not a
+// sticker) or its link preview's opens the image viewer (add-image-viewer).
 import { useRef, useState, type MouseEvent } from 'react';
 import { mentionsMe, type MemberView, type MessageView } from '@slopesque/shared';
 import { toggleGifFavorite } from '../../../app/net';
 import { cls, RichText, Timestamp } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { mentionMarks, removedLabel } from '../model';
+import { openViewer } from '../viewer/actions';
 import { LinkPreview } from './LinkPreview';
 import { MediaBox } from './MediaBox';
 import { ReactBar, Reactions } from './Reactions';
@@ -69,7 +71,9 @@ export function Message(p: MessageProps) {
     <>
       <RichText text={m.text} custom={p.custom} mentions={mentionMarks(m, p.members, p.me)} />
       {mark}
-      {m.preview && <LinkPreview p={m.preview} playing={p.playing} onPlay={p.onPlay} />}
+      {m.preview && (
+        <LinkPreview p={m.preview} playing={p.playing} onPlay={p.onPlay} onOpen={() => openViewer(m.id, 'preview')} />
+      )}
     </>
   );
   const picture = m.media?.removed ? (
@@ -79,7 +83,12 @@ export function Message(p: MessageProps) {
   ) : (
     m.media && (
       <>
-        <MediaBox m={m.media} favorite={p.favorite} onStar={toggleGifFavorite} />
+        <MediaBox
+          m={m.media}
+          favorite={p.favorite}
+          onStar={toggleGifFavorite}
+          onOpen={() => openViewer(m.id, 'media')}
+        />
         {(m.text || mark) && <span className="msg-caption">{text}</span>}
       </>
     )

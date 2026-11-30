@@ -50,7 +50,7 @@ export function Modal({
   escape = true,
 }: ModalProps) {
   useEscape(onClose, escape);
-  const trap = useFocusTrap(firstControl);
+  const [hold, trapTab] = useFocusTrap(firstControl);
 
   const head = closeButton ? (
     <div className="rules-head">
@@ -61,13 +61,13 @@ export function Modal({
     <h2>{title}</h2>
   );
   const props = {
-    ref: trap.ref,
+    ref: hold,
     className: cls('modal', size !== 'sm' && size, className),
     role,
     'aria-modal': true,
     'aria-label': title,
     tabIndex: -1,
-    onKeyDown: trap.onKeyDown,
+    onKeyDown: trapTab,
   };
   return (
     <>

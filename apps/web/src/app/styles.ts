@@ -57,6 +57,7 @@ import '../features/chat/emoji.css';
 import '../features/chat/gif.css';
 import '../features/chat/links.css';
 import '../features/chat/mentions.css';
+import '../features/chat/viewer/viewer.css';
 import '../features/cards/cards.css';
 import '../features/cards/seats.css';
 import '../features/cards/hand.css';

@@ -114,8 +114,8 @@ function trapTab(e: ReactKeyboardEvent<HTMLElement>) {
 
 /** A window's focus (openspec ui-library, « Accessibilité des composants »; Modal, Lightbox): on opening, `first(box)`
  *  takes it (a control already focused inside by `autoFocus` keeps it); Tab and Shift+Tab go round inside the box; on
- *  closing, the focus goes back to what had it before (its trigger), unless it has moved elsewhere meanwhile. Spread
- *  `ref` and `onKeyDown` on the box; `first` must be stable (a function of the module). */
+ *  closing, the focus goes back to what had it before (its trigger), unless it has moved elsewhere meanwhile. Its two values
+ *  go on the box: `ref` and `onKeyDown`; `first` must be stable (a function of the module). */
 export function useFocusTrap(first: (box: HTMLElement) => HTMLElement) {
   const box = useRef<HTMLElement | null>(null);
   // what had the focus when it opened: read at the first render, before an `autoFocus` inside takes it
@@ -129,10 +129,8 @@ export function useFocusTrap(first: (box: HTMLElement) => HTMLElement) {
       if (lost && trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
     };
   }, [trigger, first]);
-  return {
-    ref: (node: HTMLElement | null) => {
-      box.current = node;
-    },
-    onKeyDown: trapTab,
+  const hold = (node: HTMLElement | null) => {
+    box.current = node;
   };
+  return [hold, trapTab] as const;
 }

@@ -11,16 +11,14 @@ export const LIBRARY_CLASSES = [
   'room-card avatar modal modal-backdrop modal-buttons drawer drawer-body timer timer-fill',
   'timer-text timer-bar note alert ok-note danger-note timestamp divider divider-label',
   // primitives and composites of waves 1 to 3 (9.5 → 9.9)
-  'counter crown meter meter-fill meter-step stack thumb thumb-img thumb-remove panel panel-head panel-icon',
+  'counter crown meter meter-fill meter-step stack thumb thumb-img thumb-remove panel panel-head panel-icon toolbar glass',
   'panel-title panel-aside list list-row list-row-media list-row-body list-row-text list-row-aside menu popover pop',
-  'drop-zone drop-hint empty-state loading-state toast toaster toast-text tip countdown elapsed',
+  'drop-zone drop-hint empty-state loading-state toast toaster toast-text tip countdown elapsed lightbox lightbox-scrim',
   // the pieces of the game layer (9.10, 9.11)
   'stage-head stage-head-title stage-head-sub stage-head-text stage-head-timer stage-head-tools stage-actions',
   'player-name player-name-bot player-row player-row-rank presence results-panel results-panel-title',
   'results-panel-list score-row score-row-rank score-row-who score-row-detail score-row-extra score-row-points',
   'announce-box rules-head results-panel-outcome results-panel-details results-panel-summary result-steps result-step',
-  // the image viewer's pieces (add-image-viewer)
-  'lightbox lightbox-scrim toolbar glass',
 ].join(' ');
 // the classes of a piece's content, set by its user as its comment says (`<p className="modal-text">` in a Modal):
 // never restyled outside design/ either

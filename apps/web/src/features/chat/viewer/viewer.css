@@ -1,0 +1,197 @@
+/* The image viewer (features/chat/viewer/, openspec add-image-viewer), in its Lightbox: the measured area, the picture
+   (placed at its rest centre --cx, --cy, its rest size --w × --h, moved by --x, --y, turned by --a degrees, zoomed by
+   --s; its corners' handles kept at their size by --inv), the ✕ and the controls' row (--x, --y, --w: from the rest
+   place), the info box at the top left and the reply bar at the bottom — panels of the theme, nearly opaque over the
+   picture blurred. Its own colours: --viewer-panel (the panels' surface), --viewer-handle (a handle) and its ring. */
+.viewer {
+  --viewer-panel: color-mix(in srgb, var(--surface) 92%, transparent);
+  --viewer-handle: var(--on-color);
+  --viewer-handle-ring: 0 0 0 2px var(--accent); /* a handle's ring, its own geometry */
+}
+.viewer-area {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.viewer-preload {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* the picture */
+.viewer-pic {
+  position: absolute;
+  left: calc(var(--cx) * 1px);
+  top: calc(var(--cy) * 1px);
+  width: calc(var(--w) * 1px);
+  height: calc(var(--h) * 1px);
+  transform: translate(-50%, -50%) translate(calc(var(--x) * 1px), calc(var(--y) * 1px)) rotate(calc(var(--a) * 1deg))
+    scale(var(--s));
+  transition: transform var(--duration) ease-out;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+.viewer-pic.is-moving {
+  transition: none;
+}
+.viewer-pic.is-zoomed {
+  cursor: grab;
+}
+.viewer-pic.is-zoomed.is-moving {
+  cursor: grabbing;
+}
+.viewer-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+.viewer-pic:focus-visible img {
+  outline: 2px solid var(--viewer-handle);
+  outline-offset: 2px;
+}
+/* a corner's handle: grabbed, it turns the picture; shown on hover, on focus, while turning */
+.viewer-handle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--viewer-handle);
+  box-shadow: var(--viewer-handle-ring), var(--shadow-pop);
+  transform: translate(-50%, -50%) scale(var(--inv));
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+  cursor: grab;
+}
+.viewer-handle::before {
+  content: '';
+  position: absolute;
+  inset: -8px; /* a 30 px target around its 14 px dot */
+}
+.viewer-handle.nw,
+.viewer-handle.sw {
+  left: 0;
+}
+.viewer-handle.ne,
+.viewer-handle.se {
+  left: 100%;
+}
+.viewer-handle.nw,
+.viewer-handle.ne {
+  top: 0;
+}
+.viewer-handle.sw,
+.viewer-handle.se {
+  top: 100%;
+}
+.viewer-pic:hover .viewer-handle,
+.viewer-pic:focus-visible .viewer-handle,
+.viewer-pic.is-moving .viewer-handle {
+  opacity: 1;
+}
+
+/* the ✕ and the controls, from the picture's rest place */
+.viewer-close,
+.viewer-controls {
+  position: absolute;
+  left: calc(var(--x) * 1px);
+  top: calc(var(--y) * 1px);
+}
+.viewer-controls {
+  width: calc(var(--w) * 1px);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  pointer-events: none; /* its gaps are the backdrop's */
+}
+.viewer-controls > :not(.viewer-gap) {
+  pointer-events: auto;
+}
+.viewer-gap {
+  flex: 1;
+}
+.viewer-download-wrap {
+  display: contents;
+}
+
+/* the info box and the reply bar: panels of the theme, nearly opaque over the picture */
+.viewer-info,
+.viewer-reply {
+  position: absolute;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--viewer-panel);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: var(--shadow-pop);
+  color: var(--text);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .viewer {
+    --viewer-panel: var(--surface);
+  }
+}
+.viewer-info {
+  left: var(--space-4);
+  top: var(--space-4);
+  max-width: min(360px, calc(100% - 64px));
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-5);
+  font-size: var(--text-md);
+}
+.viewer-info.has-text {
+  cursor: pointer;
+}
+.viewer-info-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 26px;
+  white-space: nowrap;
+}
+.viewer-info-head b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.viewer-info-dot {
+  color: var(--muted);
+}
+.viewer-info-pin svg {
+  transition: transform var(--duration);
+}
+.viewer-info.is-pinned .viewer-info-pin svg {
+  transform: rotate(180deg);
+}
+.viewer-info-text {
+  display: none;
+  max-height: 40vh;
+  overflow: auto;
+  padding: 0 var(--space-3) var(--space-3) 0;
+  overflow-wrap: anywhere;
+}
+.viewer-info:hover .viewer-info-text,
+.viewer-info:focus-within .viewer-info-text,
+.viewer-info.is-pinned .viewer-info-text {
+  display: block;
+}
+.viewer-reply {
+  left: 50%;
+  bottom: var(--space-4);
+  transform: translateX(-50%);
+  width: min(520px, calc(100% - 16px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-xl);
+}
+@media (max-width: 420px) {
+  .viewer-info {
+    max-width: calc(100% - 56px);
+    font-size: var(--text-sm);
+  }
+}

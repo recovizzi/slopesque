@@ -9,12 +9,15 @@ const say = (r: { ok: true } | { ok: false; error: string }) => {
   if (!r.ok) useStore.getState().set({ note: r.error });
 };
 
-/** A reaction to a message (again: taken back); it goes first in my recent ones. */
-export async function react(id: number, emoji: string) {
+/** A reaction to a message (again: taken back); it goes first in my recent ones. What fails is said under the chat,
+ *  unless `quiet` (the image viewer says it in a Toast): the error, or null. */
+export async function react(id: number, emoji: string, quiet = false) {
   const st = useStore.getState(),
     recent = st.device.recent;
   st.setDevice({ recent: pushRecent(recent.length ? recent : DEFAULT_REACTIONS, emoji) });
-  say(await request('chat:react', { id, emoji }));
+  const r = await request('chat:react', { id, emoji });
+  if (!quiet) say(r);
+  return r.ok ? null : r.error;
 }
 
 export async function removeSticker(id: string) {

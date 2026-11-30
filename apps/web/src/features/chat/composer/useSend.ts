@@ -45,6 +45,17 @@ interface SendDeps {
   endEdit: () => void;
 }
 
+/** A message's text and its mentions as they leave (always a list, empty when none): `:codes:` as emoji, each « @name »
+ *  of a member (the ones taken from the suggestions after « @ » first; the server checks each one). The chat's field,
+ *  and the image viewer's reply (openspec: add-image-viewer). */
+export function outgoing(text: string, custom: CustomEmoji[], picked: readonly { id: string; name: string }[]) {
+  const sent = expandCodes(text, custom),
+    st = useStore.getState(),
+    me = st.account?.id ?? '';
+  const mentions = findMentions(sent, [...picked, ...(st.room?.members ?? []).filter(m => m.id !== me)]);
+  return { text: sent, mentions };
+}
+
 export function useSend(d: SendDeps) {
   const note = (text: string) => useStore.getState().set({ note: text });
   const fail = (r: { ok: boolean; error?: string }) => !r.ok && note(r.error ?? '');
@@ -124,15 +135,7 @@ export function useSend(d: SendDeps) {
     d.files.dropAttach();
   }
 
-  /** The field's text and its mentions as they leave (always a list, empty when none): `:codes:` as emoji, each
-   *  « @name » of a member (the one taken from the suggestions first; the server checks each one). */
-  function written(text: string) {
-    const sent = expandCodes(text, d.custom),
-      st = useStore.getState(),
-      me = st.account?.id ?? '';
-    const mentions = findMentions(sent, [...d.picked, ...(st.room?.members ?? []).filter(m => m.id !== me)]);
-    return { text: sent, mentions };
-  }
+  const written = (text: string) => outgoing(text, d.custom, d.picked);
 
   /** My message's new text (and its picture taken off): it replaces the message (never a new one); refused, the edit
    *  stays as it is. Empty only with a picture: it stays alone, or « Image retirée » when taken off. */
