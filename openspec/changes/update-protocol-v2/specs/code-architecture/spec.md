@@ -12,10 +12,17 @@ l'instantané dans le même commit.
 Décision de l'utilisateur (2026-11-29) : la compatibilité avec une extension déjà publiée n'est plus une contrainte de
 forme. Le protocole MUST NOT garder pour elle de champ facultatif « pour ne rien casser », de valeur que le serveur ne
 renvoie plus ni de type mort, et un changement qu'une extension installée ne peut pas suivre MUST augmenter
+`PROTOCOL_VERSION` — un champ retiré, renommé ou devenu obligatoire dans ce que le serveur lit (un champ ajouté à une
+intention et toujours envoyé en est un), un sens ou un type changé, une intention ou une valeur que le serveur refuse
+désormais, un événement ou un champ que l'extension lit retiré ou changé, une valeur d'un ensemble fermé qu'elle ne
+saurait pas afficher. Un changement qu'elle suit — un événement, un champ ou une intention qu'elle ignore ou n'utilise
+pas, une capacité facultative du serveur, un correctif du serveur seul — MUST NOT l'augmenter (2026-11-30) : il
+n'appelle ni nouvelle version minimale ni le garde-fou de `pnpm release`, qui ne réagit qu'à la valeur de
 `PROTOCOL_VERSION`. **Une valeur toujours envoyée n'est jamais facultative** (2026-11-30) : un champ MUST être
 obligatoire — `null`, `''`, `false` ou `[]` quand il est vide de sens — sauf si son absence dit ce qu'aucune valeur ne
 dit (un changement partiel, une façon parmi plusieurs, la version d'un client d'avant les versions, une donnée ouverte
-lue sans confiance) ; un champ propre à une variante MUST passer par une union discriminée. Le serveur MUST refuser un
+lue sans confiance) ; un champ propre à une variante MUST passer par une union discriminée — ainsi le choix d'une
+activité (`ActivityChoice`), une variante par activité, gardé sous cette forme dans les règles des salons. Le serveur MUST refuser un
 client d'une autre version (« Mets l'extension à jour », realtime-sync) et MUST NOT y nommer une version minimale que
 l'extension refusée a déjà : la version minimale configurée (`MIN_EXTENSION_VERSION`, sinon celle gravée à la release)
 quand elle la dépasse, sinon la première version incompatible après la sienne (avant 1.0 la mineure suivante, ensuite
@@ -61,3 +68,22 @@ l'efface de l'appareil.
 #### Scenario: Une enchère de Coinche sans valeur
 - **WHEN** le panneau envoie `coinche:say` avec `kind: 'bid'` sans `value` ni `suit`
 - **THEN** le serveur refuse la demande (« Demande invalide ») au lieu de la compléter
+
+#### Scenario: Un ajout que l'extension installée ignore
+- **WHEN** le serveur gagne un événement ou une intention que l'extension publiée n'utilise pas, ou un correctif seul
+- **THEN** `PROTOCOL_VERSION` ne change pas, et `pnpm release patch` (ou `minor`) passe le garde-fou sans
+  `--min-extension`
+
+#### Scenario: Un champ ajouté à une intention
+- **WHEN** une intention gagne un champ que le panneau envoie toujours
+- **THEN** le champ est obligatoire et `PROTOCOL_VERSION` augmente : il n'est jamais rendu facultatif pour garder
+  l'extension installée
+
+#### Scenario: Un sondage avec un jeu de cartes
+- **WHEN** le panneau envoie `activity:choose` avec `{ activity: 'poll', cardGame: 'tarot' }`, ou des Cartes sans jeu
+- **THEN** le serveur refuse la demande (« Demande invalide ») ; le code qui la construirait ne compile pas
+
+#### Scenario: Les règles d'un salon d'avant l'union
+- **WHEN** le serveur démarre sur une base dont un salon joue un Demi-disque choisi sans mode, ou des Cartes sans jeu
+- **THEN** la migration les réécrit dans leur variante (`mode: null` ; `cardGame: 'tdc'`) et le salon joue la même
+  activité qu'avant

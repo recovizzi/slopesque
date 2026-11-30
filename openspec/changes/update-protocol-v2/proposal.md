@@ -38,6 +38,14 @@ de forme : une version majeure du protocole, et l'extension publiée doit être 
     portée « tout », `--min-extension` et une version incompatible (décision 6) ;
   - **la prochaine release est la 0.2.0** : `pnpm release 0.2.0 --min-extension` (pas `major` : le projet est loin de
     1.0).
+- **Troisième série, décidée le 2026-11-30** (tâche ARCH-003) :
+  - **la compatibilité vérifiée dans les deux sens** : le refus du serveur porte la version de son protocole ; une
+    extension d'un protocole plus récent que le serveur affiche « Le serveur n'est pas encore à jour » (sa version,
+    un admin doit le mettre à jour), sans lien de téléchargement, et ne s'y connecte pas (`design.md`, décision 7) ;
+  - **quand relever `PROTOCOL_VERSION`** : seulement pour un changement qu'une extension installée ne peut pas suivre
+    (un champ ajouté et toujours envoyé dans une intention en est un) ; un ajout qu'elle ignore ou un correctif du
+    serveur ne le relève pas, donc pas de nouvelle version minimale ni de garde-fou (décision 8, `RELEASE.md`) ;
+  - **`ActivityChoice` en union par activité**, les règles des salons migrées sans perte (décision 9).
 - **Raisonnements corrigés** dans les changements qui s'appuyaient sur la compatibilité : `add-mentions`,
   `add-message-times`, `add-unread-badge`, `update-host-command`, `add-message-edit`, `refactor-architecture`.
 
@@ -57,11 +65,11 @@ Aucune.
 
 - ~~**Le texte du refus avant la release**~~ : tranché le 2026-11-30 (décision 6) — un refus de protocole nomme la
   première version incompatible après celle de l'extension (0.1.0 → 0.2.0), jamais une version qu'elle a déjà.
-- **Le serveur en retard** : une extension d'un protocole plus récent que le serveur (une construction de
-  développement contre la production) lit « Mets l'extension à jour », à tort. Lui dire que le serveur doit être mis à
-  jour demanderait d'envoyer la version du protocole du serveur dans le refus et un texte de plus (à décider).
-- **`ActivityChoice` en union par activité** (`mode` du Demi-disque, `cardGame` et `tarotPlayers` des cartes) : plus
-  juste que trois champs facultatifs, mais le choix est aussi gardé dans les règles et les votes (jsonb) ; à décider.
+- ~~**Le serveur en retard**~~ : tranché le 2026-11-30 (décision 7) — « Le serveur n'est pas encore à jour ».
+- ~~**`ActivityChoice` en union par activité**~~ : tranché le 2026-11-30 (décision 9) — l'union, les règles migrées.
+- **Une extension plus récente du même protocole** qui utilise une intention que le serveur pas encore déployé ne
+  connaît pas : « Le serveur ne répond pas. » le temps d'approuver le déploiement (décision 7). Le voir à la connexion
+  demanderait que le serveur annonce ce qu'il sait faire (à décider, si le cas se présente).
 - **Alias par salon** (CHAT-001, `add-mentions`) : devenu possible sans contrainte de compatibilité ; l'utilisateur a
   validé l'identifiant de compte actuel, à rouvrir seulement s'il le souhaite.
 
@@ -78,9 +86,15 @@ Aucune.
 - `apps/server` : `chat/message-views.ts` (tous les champs posés), `chat/chat.gateway.ts`,
   `chat/chat-room.service.ts`, `chat/library.service.ts` (les mentions toujours reçues), `rooms/votes.service.ts`
   (commentaire) ; tests serveur (`mentions: []` dans les envois, `host:ask`).
+- 2026-11-30 (troisième série) : `packages/shared` (`ServerVersions.protocol`, `Hello` sans `protocol`,
+  `activityChoice` en union, `cardGameOf` et `scoreKey` sur l'union, la liste de contrôle de `PROTOCOL_VERSION`) ;
+  `apps/server` (`connection.gateway.ts`, les activités et leurs tests, la migration `0005`) ; `apps/web`
+  (`pages/FatalPage.tsx` : la page « Le serveur n'est pas encore à jour », `net.ts`, les producteurs du choix) ;
+  instantané (le schéma de `activity:choose`).
 - `apps/web` : `lib/chat-cache.ts` (clé par version, les autres effacées), `features/chat/composer/useSend.ts` (les
   mentions toujours envoyées), `features/chat/model.ts` (`Quote.mentions` lu tel quel) ; fixtures des tests.
-- Données : aucune migration (voir `design.md`, décision 4).
+- Données : aucune migration des messages (voir `design.md`, décision 4) ; les règles des salons migrées (`0005`,
+  décision 9).
 - Docs : `RELEASE.md` (la prochaine release : `0.2.0 --min-extension` ; le garde-fou ; d'où vient la version minimale).
 - Release : la prochaine, décidée par l'utilisateur, doit être `pnpm release 0.2.0 --min-extension` ; rien n'est
   publié par ce changement.
