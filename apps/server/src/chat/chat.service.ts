@@ -144,7 +144,13 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   }
 
   view(m: Row, reactions: Record<string, string[]> = {}, reply: Quote | null = null, pic?: MediaRow): MessageView {
-    const stored = pic && { src: this.media.url(pic.id), w: pic.width, h: pic.height, full: this.media.fullUrl(pic) };
+    const stored = pic && {
+      src: this.media.url(pic.id),
+      w: pic.width,
+      h: pic.height,
+      full: this.media.fullUrl(pic),
+      animated: pic.animated,
+    };
     return messageView(m, reactions, reply, stored);
   }
 

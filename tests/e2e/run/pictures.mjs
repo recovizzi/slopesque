@@ -30,10 +30,10 @@ export async function pictures({ a, b }) {
   );
   check(
     await until(
-      async () => await pic.evaluate(i => i.complete && i.naturalWidth === 1400 && i.src.includes('/media/')),
+      async () => await pic.evaluate(i => i.complete && i.naturalWidth === 800 && i.src.includes('/media/')),
       8000,
     ),
-    'image: served by our server (/media), 1400 px kept under 1600',
+    'image: served by our server (/media), shown at 800 px (its large version for the viewer)',
   );
 
   await chooseFile(a.frame, 'Bravo Léa.png', await png(a.frame, 400, 400, '#ef476f'));

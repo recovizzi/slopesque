@@ -45,6 +45,7 @@ app.use('/api/media', raw({ type: () => true, limit: LIMITS.maxUploadBytes }));
 app.enableCors({
   origin: (o: string | undefined, cb: (e: Error | null, ok?: boolean) => void) =>
     cb(null, originAllowed(env.ALLOWED_ORIGINS, o)),
+  exposedHeaders: ['Content-Disposition'], // a download's name, read by the panel (openspec update-image-formats)
 });
 await app.listen(env.PORT, '0.0.0.0');
 new Logger('Slopesque').log(

@@ -33,8 +33,10 @@ fait l'entrée des images : réception, conversion, stockage, téléchargement.
 - **Coller une image** dans le champ du chat = la même suite qu'un fichier déposé (aperçu, choix Sticker / Image /
   Emoji) ; le texte collé ne change pas ; pendant une modification, refusée comme une image déposée.
 - **Protocole** (version 2, rien n'a été publié depuis 0.1.0 : elle ne change pas) : `MediaView.full` (l'adresse de
-  la grande version, `null` sans elle : sticker, GIF, image sans grande version) et `GifRef.original` (le lien GIF
-  standard du fournisseur, pour le téléchargement, `null` s'il n'en donne pas) ; empreintes mises à jour exprès.
+  la grande version, `null` sans elle : sticker, GIF, image sans grande version), `MediaView.animated` (posé à la
+  conversion : la visionneuse choisit GIF ou PNG sans lire le fichier) et `GifRef.original` (le lien GIF standard du
+  fournisseur, pour le téléchargement, `null` s'il n'en donne pas) ; empreintes mises à jour exprès. La visionneuse
+  (`add-image-viewer`) suit : plus de lecture d'en-tête ni de repli sur l'appareil pour le téléchargement.
 
 ## Impact
 
@@ -43,9 +45,11 @@ fait l'entrée des images : réception, conversion, stockage, téléchargement.
 - `packages/shared` : `images.ts` (formats lus dans les octets, messages), `constants.ts` (`maxUploadBytes`,
   `LIMITS.downloads`), `env.ts` (`IMAGES_HEIC`), `protocol/chat.ts` et `common.ts` (`MediaView.full`,
   `GifRef.original`) ; empreintes.
-- `apps/server` : `media/` (décodage, conversion, téléchargement), migration `media.full_key` / `full_bytes`, GIF des
+- `apps/server` : `media/` (décodage, conversion, téléchargement), migration `media.full_key` / `full_bytes` /
+  `animated`, GIF des
   fournisseurs (`original`), `scripts/bench-images.mjs` (banc d'essai, non livré) ; dépendances `libheif-js`, `bmp-ts`.
-- `apps/web` : `lib/reduce-image.ts` (réduction), `app/net.ts` (envoi), le champ du chat (collage), l'aperçu d'un
-  HEIC ; tests.
-- `tests/e2e` : `run/image-formats.mjs` (HEIC, SVG refusé, image collée, grande image réduite).
+- `apps/web` : `lib/image-file.ts` (format lu dans les octets, réduction, collage), `app/net.ts` (envoi), le champ du
+  chat (collage), l'aperçu d'un HEIC, `features/chat/viewer/` (le contrat suivi) ; tests.
+- `tests/e2e` : `run/image-formats.mjs` (HEIC, SVG refusé, image collée, grande image réduite, GIF téléchargé) ;
+  `run/image-viewer-actions.mjs` (le téléchargement passe par la route, nom du serveur).
 - `.env.example` : `IMAGES_HEIC`.

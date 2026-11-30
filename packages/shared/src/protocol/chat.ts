@@ -38,11 +38,14 @@ export interface MessageView {
 /** A picture in a message: src null once it is gone (a chat image after 7 days, a sticker removed), or `removed` by
  *  its author (a message of kind `removed`). A GIF is a link to its provider (not stored): `gif` says which. `src` is
  *  the version shown in the chat; `full` the large one, for the image viewer (openspec: update-image-formats, Deux
- *  tailles), null without one (a sticker, a GIF, a small picture already whole in `src`, or gone). */
+ *  tailles), null without one (a sticker, a GIF, a small picture already whole in `src`, or gone). Both are served
+ *  by our server under the same id: `GET /media/<id>/download?as=webp|png|gif` gives the large one as a file. */
 export interface MediaView {
   kind: 'image' | 'sticker' | 'gif';
   src: string | null;
   full: string | null;
+  /** More than one picture (a GIF, an animated WebP): the viewer offers a GIF download, else a PNG. */
+  animated: boolean;
   w: number;
   h: number;
   gif: GifRef | null;

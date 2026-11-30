@@ -5,8 +5,9 @@ Les images envoyées au serveur MUST être acceptées **quelle que soit leur tai
 seulement ce qui n'est pas une image d'un format reçu, un fichier de plus de **50 Mo**, ou plus de 100 mégapixels,
 toutes les images d'une animation comptées) et stockées (RustFS, compatible S3) en **WebP**, seul format de travail
 (transparence et animation gardées), dans une taille choisie selon leur **usage**, avec un **poids visé** : le serveur
-MUST recompresser l'image reçue (qualité d'abord, par paliers de 10 jusqu'à 40, puis la taille, par paliers de 80 %,
-six fois au plus) jusqu'à tenir dans ce poids, sans se fier au client, et retirer les métadonnées (EXIF : lieu,
+MUST recompresser l'image reçue (qualité d'abord, par paliers de 10 jusqu'à 40 — d'un coup à 40 quand un essai pèse
+plus du double du poids visé —, puis la taille, par paliers de 80 % au moins, plus quand le dernier essai en est loin,
+six tailles au plus, en partant de la taille de l'image si elle est plus petite) jusqu'à tenir dans ce poids, sans se fier au client, et retirer les métadonnées (EXIF : lieu,
 appareil), l'image tournée selon son orientation. La boucle MUST toujours rendre une image : au bout de ses paliers,
 la dernière est gardée même un peu plus lourde que visé (jamais un envoi bloqué). La taille d'origine n'est jamais
 gardée, ni le fichier reçu : il MUST vivre en mémoire le temps de la conversion seulement, jamais écrit sur le disque.
@@ -89,7 +90,11 @@ PNG d'une image animée (« Cette image est animée : télécharge-la en GIF ou 
 (« Cette image n'est pas animée : télécharge-la en PNG ou en WebP. ») et un autre format (« Format de téléchargement
 inconnu : webp, png ou gif. »). Les téléchargements MUST être limités par adresse (30 par minute : « Doucement : trop
 de téléchargements, attends une minute. », 429). Un GIF d'un fournisseur se télécharge chez lui :
-`GifRef.original`, son lien GIF standard (`null` s'il n'en donne pas).
+`GifRef.original`, son lien GIF standard (`null` s'il n'en donne pas). Le nom du fichier MUST être lisible par le
+panneau (`Access-Control-Expose-Headers: Content-Disposition`). Une conversion MUST être gardée quelques minutes en
+mémoire (64 Mo au plus) : la même image demandée de nouveau n'est pas reconvertie. Chaque image d'un message MUST dire
+si elle est animée (`MediaView.animated`, posé à la conversion ; un GIF d'un fournisseur l'est toujours) : la
+visionneuse propose « GIF » ou « PNG » sans lire le fichier.
 
 #### Scenario: Une photo en PNG
 - **WHEN** la visionneuse demande `/media/<id>/download?as=png` pour une photo du chat
@@ -101,8 +106,8 @@ de téléchargements, attends une minute. », 429). Un GIF d'un fournisseur se t
 
 ### Requirement: Réduction par le navigateur
 Avant l'envoi, le panneau MUST réduire une **image fixe** dont le côté le plus long dépasse **4096 px** à 4096 px
-(proportions et orientation gardées) et la réencoder en WebP de haute qualité (0,92 ; repli JPEG, ou PNG pour une
-image qui a de la transparence, si le navigateur n'encode pas le WebP). Il MUST envoyer tels quels une animation (GIF,
+(proportions et orientation gardées) et la réencoder en WebP de haute qualité (0,92 ; si le navigateur n'encode pas le
+WebP : JPEG pour une photo JPEG, PNG sinon, pour garder la transparence). Il MUST envoyer tels quels une animation (GIF,
 WebP animé, PNG animé : jamais réencodée), un HEIC (que Chrome et Firefox ne lisent pas : le serveur le décode), une
 image de 4096 px ou moins, et toute image qu'il n'arrive pas à lire. Le serveur ne se fie pas à cette réduction : il
 convertit tout ce qu'il reçoit.

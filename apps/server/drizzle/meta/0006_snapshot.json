@@ -1,5 +1,5 @@
 {
-  "id": "6921a511-72e4-449e-a510-261c1051ebae",
+  "id": "d444289c-4d3d-401a-8532-b80fc180d07f",
   "prevId": "46a0f4a8-da5a-406b-8b4d-fca9a0c8bd91",
   "version": "7",
   "dialect": "postgresql",
@@ -374,6 +374,13 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "animated": {
+          "name": "animated",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "created_at": {
           "name": "created_at",

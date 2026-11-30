@@ -57,23 +57,29 @@ export async function viewerActions({ B, a, b, msg, id }) {
     `viewer: the clipboard holds the picture as a PNG turned a quarter (${copied.join(' ')})`,
   );
 
-  // ---- download: the original (not turned), as PNG and as WebP
-  for (const [label, ext] of [
-    ['PNG', '.png'],
-    ['WebP (tel quel)', '.webp'],
+  // ---- download: the server's file (GET /media/:id/download, update-image-formats) and its name, read cross-origin —
+  // the large version (not turned), as PNG and as WebP
+  for (const [label, as] of [
+    ['PNG', 'png'],
+    ['WebP (tel quel)', 'webp'],
   ]) {
     await button(b.frame, 'Télécharger').click();
-    const [file] = await Promise.all([
+    const [file, answer] = await Promise.all([
       b.page.waitForEvent('download', { timeout: 15000 }),
+      b.page.waitForResponse(r => r.url().includes(`/download?as=${as}`), { timeout: 15000 }),
       b.frame.getByRole('menuitem', { name: label }).click(),
     ]);
     const name = file.suggestedFilename(),
       data = fs.readFileSync(await file.path());
-    const size = ext === '.png' ? pngSize(data) : null;
+    const size = as === 'png' ? pngSize(data) : null;
+    const served = (await answer.headerValue('content-disposition')) ?? '';
     check(
-      name.endsWith(ext) &&
-        (ext === '.png' ? size?.[0] === 1200 && size?.[1] === 800 : data.subarray(8, 12).toString() === 'WEBP'),
-      `viewer: « Télécharger » → « ${label} » gives ${name}, the original${size ? ` (${size.join(' × ')})` : ''}`,
+      answer.status() === 200 &&
+        served.includes(`filename="${name}"`) &&
+        /^slopesque-[0-9a-f-]{36}\.(png|webp)$/.test(name) &&
+        name.endsWith(`.${as}`) &&
+        (as === 'png' ? size?.[0] === 1200 && size?.[1] === 800 : data.subarray(8, 12).toString() === 'WEBP'),
+      `viewer: « Télécharger » → « ${label} » gives the server's ${name}, the large version${size ? ` (${size.join(' × ')})` : ''}`,
     );
   }
   await button(b.frame, 'Remettre droit').click();

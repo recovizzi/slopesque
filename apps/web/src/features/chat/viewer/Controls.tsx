@@ -18,7 +18,6 @@ import type { Act } from './Picture';
 interface ControlsProps {
   style: CSSProperties;
   pic: Picture;
-  animated: boolean;
   quarter: number;
   act: Act;
   setView: Dispatch<SetStateAction<View>>;
@@ -26,7 +25,7 @@ interface ControlsProps {
   link: RefObject<HTMLAnchorElement | null>;
 }
 
-export function Controls({ style, pic, animated, quarter, act, setView, size, link }: ControlsProps) {
+export function Controls({ style, pic, quarter, act, setView, size, link }: ControlsProps) {
   const [menu, setMenu] = useState(false);
   const turnBy = (dir: 1 | -1) => act((v, _, area) => (size ? turn(v, dir, size, area) : v));
   // Escape closes the menu only (handled here: the viewer, listening on the document, then leaves it)
@@ -75,7 +74,7 @@ export function Controls({ style, pic, animated, quarter, act, setView, size, li
           }
         >
           <Menu label="Télécharger">
-            {downloadChoices(pic, animated).map(c => (
+            {downloadChoices(pic).map(c => (
               <MenuItem
                 key={c.as}
                 icon="download"

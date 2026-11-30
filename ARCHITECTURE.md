@@ -65,7 +65,10 @@ chat/         messages.module.ts (ChatService : les messages en base, sous le no
 realtime/     connexion (handshake, hello), IntentRunner (validation zod, accusé { ok, value | error }, débit),
               SocketServer (le serveur Socket.IO, injecté ; fin des connexions d'un compte), SERVER_PACKAGE (la
               version, lue une fois au démarrage)
-accounts/ media/ cache/ storage/ health/   un module par domaine (service, contrôleur HTTP, exports explicites)
+accounts/ media/ cache/ storage/ health/   un module par domaine (service, contrôleur HTTP, exports explicites) ;
+              media/ : decode.ts (le format lu dans les octets — `sniffImage` de @slopesque/shared —, HEIC par
+              libheif-js, BMP par bmp-ts), convert.ts (la boucle qualité puis taille), formats.ts (les usages, les
+              deux tailles du chat), download.ts (WebP, PNG, GIF) ; banc d'essai : scripts/bench-images.mjs
 unread/       POST /api/unread : le compte de la bulle de l'icône de l'extension, panneau fermé (add-unread-badge)
 admin/        les commandes de la console (admin.ts) : salons, comptes, modération, exploitation
 external/ db/ config/   GIF et aperçus (dans ChatModule), Postgres et configuration (modules globaux)
@@ -216,7 +219,8 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
 lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), durées (time.ts), liens, emoji, appareil,
             caches, géométrie, messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
             mentions, réglage, ton — est celle de @slopesque/shared, partagée avec la bulle de l'icône)
-            (sans DOM, sauf la copie de secours clipboard.ts et l'image allégée light-image.ts) ; comme design/,
+            (sans DOM, sauf la copie de secours clipboard.ts, l'image allégée light-image.ts et image-file.ts : le
+            format d'un fichier, sa réduction avant l'envoi sur un OffscreenCanvas, l'image collée) ; comme design/,
             n'importe rien de features/ ni d'app/
 fx/         effets plein écran (canvas, éléments construits par le DOM)
 ```

@@ -2,8 +2,8 @@
 // area left free between the info box and the controls), its view — zoom (relative to its rest size, never below),
 // pan (bounded: inside the area while smaller, covering it once larger), quarter turns and a free angle —, the zoom
 // around a point, « couvrir », a corner dragged round its centre, the canvas of a copy turned by its quarter turns,
-// an animated picture read from its bytes, the download's address and choices. In the area's pixels, y down.
-import type { MediaView, MessageView } from '@slopesque/shared';
+// the download's address and choices. In the area's pixels, y down.
+import type { MessageView } from '@slopesque/shared';
 
 export interface Size {
   w: number;
@@ -47,28 +47,34 @@ export interface Fit {
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 export const angleOf = (v: View) => v.quarter * 90 + v.free;
 
-/** The picture of a message the viewer shows: its address in the chat and its large one (`MediaView.full`, from
- *  update-image-formats; the chat's own while it is missing), its size if known, whether it is a provider's GIF. Null
- *  when there is none (any more): no message, a picture taken off or gone, a sticker, a preview without image. */
+/** The picture of a message the viewer shows: its address in the chat and its large one (`MediaView.full`; the chat's
+ *  own without one), its size if known, whether it is a provider's GIF (`original`: its standard GIF, for the
+ *  download), whether it is animated (the server says so: `MediaView.animated`; a preview's picture: still). Null when
+ *  there is none (any more): no message, a picture taken off or gone, a sticker, a preview without image. */
 export interface Picture {
   src: string;
   large: string;
   size: Size | null;
   provider: boolean;
+  original: string | null;
+  animated: boolean;
 }
 export function pictureOf(m: MessageView | undefined, part: ViewerPart): Picture | null {
   if (!m) return null;
   if (part === 'preview') {
     const img = m.preview?.kind === 'card' ? m.preview.image : null;
-    return img ? { src: img, large: img, size: null, provider: false } : null;
+    return img ? { src: img, large: img, size: null, provider: false, original: null, animated: false } : null;
   }
   const md = m.media;
   if (!md || md.removed || !md.src || md.kind === 'sticker') return null;
-  return { src: md.src, large: largeOf(md) ?? md.src, size: { w: md.w, h: md.h }, provider: md.kind === 'gif' };
-}
-/** The large version (`full`), read without depending on the field: absent until update-image-formats. */
-function largeOf(md: MediaView): string | null {
-  return 'full' in md && typeof md.full === 'string' ? md.full : null;
+  return {
+    src: md.src,
+    large: md.full ?? md.src,
+    size: { w: md.w, h: md.h },
+    provider: md.kind === 'gif',
+    original: md.gif?.original ?? null,
+    animated: md.animated,
+  };
 }
 
 /** The box where the picture rests, in the area. */
@@ -169,30 +175,14 @@ export function turnedCanvas(w: number, h: number, quarter: number) {
   return { width: odd ? h : w, height: odd ? w : h, angle: (q * Math.PI) / 2 };
 }
 
-/** Whether a picture's bytes are animated: a GIF, a WebP whose VP8X header says so, a PNG with an `acTL` chunk. */
-export function isAnimated(b: Uint8Array) {
-  const text = (at: number, n: number) => String.fromCharCode(...b.subarray(at, at + n));
-  if (text(0, 4) === 'GIF8') return true;
-  if (text(0, 4) === 'RIFF' && text(8, 4) === 'WEBP') return text(12, 4) === 'VP8X' && (b[20]! & 0x02) !== 0;
-  if (b[0] === 0x89 && text(1, 3) === 'PNG')
-    for (let at = 8; at + 8 <= b.length;) {
-      const len = ((b[at]! << 24) | (b[at + 1]! << 16) | (b[at + 2]! << 8) | b[at + 3]!) >>> 0,
-        type = text(at + 4, 4);
-      if (type === 'acTL') return true;
-      if (type === 'IDAT') return false;
-      at += 12 + len;
-    }
-  return false;
-}
-
 export type DownloadAs = 'webp' | 'png' | 'gif';
-/** The download menu's entries: a provider's GIF as it is; our picture as it is (WebP), or converted by the server (PNG
- *  for a still one, GIF for an animated one). `animated` unknown (its bytes not read): still. */
-export function downloadChoices(pic: Picture, animated: boolean): { as: DownloadAs; label: string }[] {
-  if (pic.provider) return [{ as: 'gif', label: 'GIF' }];
+/** The download menu's entries: a provider's GIF from the provider (its standard GIF; without one, the file shown);
+ *  our picture as it is (WebP), or converted by the server (PNG for a still one, GIF for an animated one). */
+export function downloadChoices(pic: Picture): { as: DownloadAs; label: string }[] {
+  if (pic.provider) return [pic.original ? { as: 'gif', label: 'GIF' } : { as: 'webp', label: 'WebP (tel quel)' }];
   return [
     { as: 'webp', label: 'WebP (tel quel)' },
-    animated ? { as: 'gif', label: 'GIF' } : { as: 'png', label: 'PNG' },
+    pic.animated ? { as: 'gif', label: 'GIF' } : { as: 'png', label: 'PNG' },
   ];
 }
 const OURS = /^(.*\/media\/)([A-Za-z0-9_-]+)(?:\.webp)?(?:[?#].*)?$/;

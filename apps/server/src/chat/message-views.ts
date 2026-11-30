@@ -43,7 +43,7 @@ export function quote(id: number, m: Row | undefined): Quote {
 }
 
 /** A stored picture as a message shows it: its address and size, its large version's address (null without one). */
-export type StoredPic = { src: string; w: number; h: number; full: string | null };
+export type StoredPic = { src: string; w: number; h: number; full: string | null; animated: boolean };
 
 /** A message as everyone sees it: its reactions, the quote it answers, its picture (`pic`: our stored one, when found). */
 export function messageView(
@@ -92,15 +92,16 @@ export function previewView(p: LinkPreview, old: boolean): LinkPreview {
 function mediaView(m: Row, pic?: StoredPic): MediaView | null {
   if (!m.mediaKind) return null;
   const kind = m.mediaKind as MediaView['kind'];
-  if (m.kind === 'removed') return { kind, src: null, full: null, w: 0, h: 0, gif: null, removed: true };
+  if (m.kind === 'removed')
+    return { kind, src: null, full: null, animated: false, w: 0, h: 0, gif: null, removed: true };
   if (m.mediaKind === 'gif' && m.gif) {
     const g = gifRefOf(m.gif); // kept before `original` existed: null
-    return { kind: 'gif', src: g.url, full: null, w: g.w, h: g.h, gif: g, removed: false };
+    return { kind: 'gif', src: g.url, full: null, animated: true, w: g.w, h: g.h, gif: g, removed: false };
   }
   const expired = m.mediaKind === 'image' && Date.now() - m.createdAt.getTime() > RETENTION.chatImages;
   return pic && !expired
     ? { kind, ...pic, gif: null, removed: false }
-    : { kind, src: null, full: null, w: 0, h: 0, gif: null, removed: false };
+    : { kind, src: null, full: null, animated: false, w: 0, h: 0, gif: null, removed: false };
 }
 
 /** A poll continued in the chat, as kept in its message (all the answers). */

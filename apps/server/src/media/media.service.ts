@@ -136,6 +136,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         bytes: shown.data.length,
         fullKey,
         fullBytes: full?.data.length ?? null,
+        animated: shown.animated,
         expiresAt: EXPIRING.includes(usage) ? this.expiry() : null,
       })
       .onConflictDoNothing()

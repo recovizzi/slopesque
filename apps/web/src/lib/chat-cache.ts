@@ -58,9 +58,20 @@ export function loadChat(server: string, room: string, me: string): ChatPage | n
   }
 }
 
-/** A message kept before its picture had `full` and its GIF `original` (openspec update-image-formats): null. */
+/** A message kept before its picture had `full` and `animated`, its GIF `original` (openspec update-image-formats):
+ *  null, and animated for a GIF only. */
 const kept = (m: MessageView): MessageView =>
-  m.media ? { ...m, media: { ...m.media, full: m.media.full ?? null, gif: m.media.gif && gifRefOf(m.media.gif) } } : m;
+  m.media
+    ? {
+        ...m,
+        media: {
+          ...m.media,
+          full: m.media.full ?? null,
+          animated: m.media.animated ?? m.media.kind === 'gif',
+          gif: m.media.gif && gifRefOf(m.media.gif),
+        },
+      }
+    : m;
 
 export function saveChat(server: string, room: string, me: string, c: ChatPage) {
   const messages: MessageView[] = c.messages.slice(-KEEP);

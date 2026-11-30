@@ -153,7 +153,16 @@ describe.skipIf(!up)('message edit: pictures', () => {
     expect(r).toEqual({ ok: true, value: null });
     const after: MessageView = edited!.message;
     expect(after).toMatchObject({ id: m.id, kind: 'removed', text: '', from: a.id, at: m.at });
-    expect(after.media).toEqual({ kind: 'image', src: null, full: null, w: 0, h: 0, gif: null, removed: true });
+    expect(after.media).toEqual({
+      kind: 'image',
+      src: null,
+      full: null,
+      animated: false,
+      w: 0,
+      h: 0,
+      gif: null,
+      removed: true,
+    });
     expect(after.editedAt).toBeGreaterThan(0);
     expect(edited!.quote).toMatchObject({ id: m.id, kind: 'image', text: '', removed: true, gone: false });
     // the row and the stored file gone

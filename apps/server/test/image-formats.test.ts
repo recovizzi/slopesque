@@ -211,8 +211,12 @@ describe.skipIf(!up)('picture formats', () => {
     const still = await send(s, 'chat', await (await photo(3000, 2000)).jpeg().toBuffer());
     const anim = await send(s, 'chat', await animated());
     if (!still.ok || !anim.ok) throw new Error('upload failed');
+    // the message says which is animated (the viewer offers GIF or PNG)
+    expect((await post(s, still.value.id)).media).toMatchObject({ animated: false });
+    expect((await post(s, anim.value.id)).media).toMatchObject({ animated: true, full: null });
     const get = (u: { value: { url: string } }, as: string) => load(`${u.value.url}/download?as=${as}`);
-    const webp = await get(still, 'webp');
+    const webp = await load(`${still.value.url}/download?as=webp`, { headers: { origin: 'chrome-extension://x' } });
+    expect(webp.headers.get('access-control-expose-headers')).toMatch(/Content-Disposition/i); // read by the panel
     expect(webp.headers.get('content-disposition')).toBe(`attachment; filename="slopesque-${still.value.id}.webp"`);
     expect(await sharp(Buffer.from(await webp.arrayBuffer())).metadata()).toMatchObject({
       format: 'webp',
