@@ -93,11 +93,14 @@ export class CardsActivity implements Activity, OnModuleInit {
     return lost;
   }
 
-  /** The game chosen, with its format (the Tarot with its number of players): its table. */
+  /** The game chosen, with its format (the Tarot with its number of players): its table; the game kept with the room
+   *  (`cardGame`, written when it changes), for « Cartes » chosen without a game, even after a restart (openspec:
+   *  update-chat-commands). */
   async choose(rt: RoomRt, to: ActivityChoice) {
     if (to.activity !== 'cards') return;
     this.table.find(to.cardGame)?.choose?.(rt, to);
     this.table.prepare(rt, to.cardGame);
+    if (rt.room.rules.cardGame !== to.cardGame) await this.rooms.saveRules(rt, 'cardGame', to.cardGame);
   }
   async chosen(rt: RoomRt, to: ActivityChoice) {
     if (to.activity === 'cards') await this.table.emit(rt);

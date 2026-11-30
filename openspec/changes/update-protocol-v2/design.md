@@ -223,7 +223,7 @@ que trois champs facultatifs qui laissent passer « un sondage avec un jeu de ca
 |---|---|---|
 | `chat`, `poll`, `wheel`, `lowtide` | `activity` seul | — |
 | `disk` | `mode` : `DiskMode \| null` | le Demi-disque garde son mode (le choix « Activité » de l'hôte, qui ne dit pas de mode) |
-| `cards` (Trou du cul, Hold'em, Coinche) | `cardGame`, obligatoire | — (une table de cartes joue toujours un jeu ; le choix « Activité » de l'hôte envoie le premier, le Trou du cul, comme le défaut d'avant) |
+| `cards` (Trou du cul, Hold'em, Coinche) | `cardGame`, obligatoire | — (une table de cartes joue toujours un jeu ; le choix « Activité » de l'hôte envoie ~~le premier, le Trou du cul, comme le défaut d'avant~~ le jeu de la table depuis le 2026-11-30, `update-chat-commands`) |
 | `cards` + `cardGame: 'tarot'` | `tarotPlayers` : `4 \| 5 \| null` | la table garde son nombre de places pour le Tarot |
 
 Le choix est le même type partout : l'intention `activity:choose`, l'activité jouée (`RoomState.activity`,

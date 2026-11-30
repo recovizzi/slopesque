@@ -1,6 +1,6 @@
 import { ACTIVITY_NAMES, CARD_GAMES, READY_ACTIVITIES } from '@slopesque/shared';
 import { describe, expect, test } from 'vitest';
-import { howText, kindOf, kindOff, KINDS, ready } from './kinds';
+import { activityAlone, howText, kindOf, kindOff, KINDS, ready } from './kinds';
 
 describe('activity kinds', () => {
   test('Low Tide belongs to the web kind, any other activity to its own', () => {
@@ -33,5 +33,12 @@ describe('activity kinds', () => {
     expect(howText(false, true)).toMatch(/déjà en cours/);
     expect(howText(false, false)).toMatch(/proposé au vote/);
     expect(howText(true, true)).toBe(howText(true, false));
+  });
+  test("an activity alone: the table's format — the cards resume the table's game, the Demi-disque its mode", () => {
+    expect(activityAlone('cards', 'holdem')).toEqual({ activity: 'cards', cardGame: 'holdem' });
+    expect(activityAlone('cards', 'tdc')).toEqual({ activity: 'cards', cardGame: 'tdc' }); // a table that never played
+    expect(activityAlone('cards', 'tarot')).toEqual({ activity: 'cards', cardGame: 'tarot', tarotPlayers: null });
+    expect(activityAlone('disk', 'holdem')).toEqual({ activity: 'disk', mode: null });
+    expect(activityAlone('poll', 'holdem')).toEqual({ activity: 'poll' });
   });
 });

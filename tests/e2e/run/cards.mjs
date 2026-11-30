@@ -145,6 +145,28 @@ export async function cards({ a, b }) {
   );
   await shown(a.frame, '.cg-overlay');
   await shot(a.page, '14c-tarot-done');
+  // « Cartes » chosen alone (Partie → Activité) resumes the table's game, not the Trou du cul (openspec:
+  // update-chat-commands)
+  await b.frame.locator('.bar .avatar').click();
+  await b.frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
+  const activity = b.frame.locator('.drawer-right').getByRole('combobox', { name: 'Activité', exact: true });
+  await activity.selectOption('poll');
+  check(await until(async () => (await activity.inputValue()) === 'poll'), 'Partie → Activité: the Sondage');
+  await activity.selectOption('cards');
+  check(
+    await until(
+      async () =>
+        (await b.frame.locator('.drawer-right').getByRole('combobox', { name: 'Jeu', exact: true }).inputValue()) ===
+          'tarot' && (await b.frame.locator('.drawer-right').getByLabel('Joueurs').inputValue()) === '5',
+    ),
+    "Partie → Activité → Cartes: the table's game back (the Tarot at 5), not the Trou du cul",
+  );
+  await shot(b.page, '14d-cards-resumed');
+  await b.frame.locator('.drawer-right [aria-label="Fermer"]').click();
+  check(
+    await until(async () => (await b.frame.locator('.cg-title').textContent()) === 'Tarot à 5'),
+    "Cartes alone: the Tarot's table at 5",
+  );
   await say(b.frame, '/activity');
   await b.frame.locator('.act-tile', { hasText: 'Cartes' }).click();
   await b.frame.locator('.act-format', { hasText: 'Trou du cul' }).click();

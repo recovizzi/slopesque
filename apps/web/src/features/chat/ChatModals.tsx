@@ -30,7 +30,6 @@ function Modals({ modal, onModal }: Props) {
         onClose={close}
       />
     );
-  if (modal?.kind === 'credit')
-    return <CreditModal members={room.members} initial={modal.to ?? null} onClose={close} />;
+  if (modal?.kind === 'credit') return <CreditModal members={room.members} initial={modal.to} onClose={close} />;
   return null;
 }
