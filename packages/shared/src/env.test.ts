@@ -34,6 +34,13 @@ describe('parseEnv', () => {
     expect(parseEnv({ ...base, MIN_EXTENSION_VERSION: '0.2.0' }).env?.MIN_EXTENSION_VERSION).toBe('0.2.0');
     expect(parseEnv({ ...base, MIN_EXTENSION_VERSION: 'v0.2' }).problems[0]).toMatch(/^MIN_EXTENSION_VERSION/);
   });
+  it('turns HEIC on by default, off with false', () => {
+    expect(parseEnv(base).env?.IMAGES_HEIC).toBe(true);
+    expect(parseEnv({ ...base, IMAGES_HEIC: '' }).env?.IMAGES_HEIC).toBe(true);
+    expect(parseEnv({ ...base, IMAGES_HEIC: 'false' }).env?.IMAGES_HEIC).toBe(false);
+    expect(parseEnv({ ...base, IMAGES_HEIC: '0' }).env?.IMAGES_HEIC).toBe(false);
+    expect(parseEnv({ ...base, ALLOW_INSECURE: '' }).env?.ALLOW_INSECURE).toBe(false);
+  });
   it('says which variable is wrong', () => {
     const { problems } = parseEnv({ CODE_HMAC_SECRET: 'short', DATABASE_URL: 'mysql://x' });
     expect(problems.some(p => p.startsWith('CODE_HMAC_SECRET'))).toBe(true);
