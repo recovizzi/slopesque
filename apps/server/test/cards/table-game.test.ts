@@ -1,0 +1,79 @@
+// The game of a room's table (openspec: update-chat-commands, « Cartes » sans jeu): kept with the room when it changes,
+// read back when the room is loaded — the activity kept when it is Cartes, else the game last played, else the Trou du
+// cul — so that « Cartes » chosen without a game (the host's « Activité » list) resumes it, even after a restart.
+import 'reflect-metadata';
+import { Test } from '@nestjs/testing';
+import type { ActivityChoice } from '@slopesque/shared';
+import { describe, expect, it, vi } from 'vitest';
+import { CardsActivity } from '../../src/activities/cards/cards.activity.js';
+import { CardsTable } from '../../src/activities/cards/table.service.js';
+import { RoomMembers } from '../../src/rooms/room-members.service.js';
+import { RoomRegistry } from '../../src/rooms/room-registry.js';
+import type { RoomRt } from '../../src/rooms/room-rt.js';
+import { RoomVoice } from '../../src/rooms/room-voice.service.js';
+import { Votes } from '../../src/rooms/votes.service.js';
+import { playing, room } from '../core/fixtures.js';
+import { cardTable } from './fixture.js';
+
+describe("the table's game when a room is loaded", () => {
+  const loaded = async (rules: Record<string, unknown>) => {
+    const t = await cardTable(),
+      rt = playing(room({ rules }));
+    t.table.init(rt);
+    await t.module.close();
+    return rt.slots.cards.game;
+  };
+  const holdem: ActivityChoice = { activity: 'cards', cardGame: 'holdem' };
+
+  it.each([
+    ['a new room: the Trou du cul', {}, 'tdc'],
+    ["the Cartes kept: the activity's game (it showed the Trou du cul)", { activity: holdem }, 'holdem'],
+    ['another activity: the game last played', { activity: { activity: 'poll' }, cardGame: 'coinche' }, 'coinche'],
+    ['the activity wins over an older game', { activity: holdem, cardGame: 'coinche' }, 'holdem'],
+    ['an unknown game kept: the Trou du cul', { activity: { activity: 'poll' }, cardGame: 'bridge' }, 'tdc'],
+    ['not a game: the Trou du cul', { cardGame: 4 }, 'tdc'],
+  ])('%s', async (_, rules, game) => {
+    expect(await loaded(rules)).toBe(game);
+  });
+});
+
+describe('the game chosen, kept with the room', () => {
+  async function setup(rules: Record<string, unknown>) {
+    const saveRules = vi.fn(async (rt: RoomRt, key: string, value: unknown) => {
+      rt.room = { ...rt.room, rules: { ...rt.room.rules, [key]: value } };
+    });
+    const table = { find: vi.fn(() => undefined), prepare: vi.fn() };
+    const module = await Test.createTestingModule({
+      providers: [
+        CardsActivity,
+        { provide: RoomRegistry, useValue: { saveRules } },
+        { provide: RoomVoice, useValue: { say: vi.fn() } },
+        { provide: RoomMembers, useValue: {} },
+        { provide: CardsTable, useValue: table },
+        { provide: Votes, useValue: { on: vi.fn() } },
+      ],
+    }).compile();
+    return { cards: module.get(CardsActivity), saveRules, table, rt: playing(room({ rules })) };
+  }
+
+  it('another game: its table prepared, the game saved', async () => {
+    const t = await setup({ cardGame: 'tdc' });
+    await t.cards.choose(t.rt, { activity: 'cards', cardGame: 'coinche' });
+    expect(t.table.prepare).toHaveBeenCalledWith(t.rt, 'coinche');
+    expect(t.saveRules).toHaveBeenCalledWith(t.rt, 'cardGame', 'coinche');
+    expect(t.rt.room.rules.cardGame).toBe('coinche');
+  });
+
+  it('the same game: nothing written', async () => {
+    const t = await setup({ cardGame: 'tarot' });
+    await t.cards.choose(t.rt, { activity: 'cards', cardGame: 'tarot', tarotPlayers: 5 });
+    expect(t.saveRules).not.toHaveBeenCalled();
+  });
+
+  it('another activity: the game kept as it was', async () => {
+    const t = await setup({ cardGame: 'holdem' });
+    await t.cards.choose(t.rt, { activity: 'poll' });
+    expect(t.table.prepare).not.toHaveBeenCalled();
+    expect(t.saveRules).not.toHaveBeenCalled();
+  });
+});

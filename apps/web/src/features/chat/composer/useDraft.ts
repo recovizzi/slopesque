@@ -1,13 +1,13 @@
 // The message being written: what is suggested as it is typed — the emoji of a `:co` (lib/emoji.ts suggest), the
-// commands after « / », a command's arguments (lib/commands.ts), « @everyone », « @activity » and the members after
-// « @ » (openspec: add-mentions) —
-// and taken with the keyboard (↑ ↓, Entrée or Tab, Échap) or a click; an emoji of the picker written at the caret.
+// commands after « / » and their arguments (features/chat/commands: « menu » after /activity runs it at once),
+// « @everyone », « @activity » and the members after « @ » (openspec: add-mentions) — and taken with the keyboard
+// (↑ ↓, Entrée or Tab, Échap) or a click; an emoji of the picker written at the caret.
 // While editing my message (openspec: add-message-edit), no command (`plain`): « / » is text, Échap cancels the edit;
 // the image viewer's reply (add-image-viewer) has no command either.
 import type { KeyboardEvent, RefObject } from 'react';
 import { useStore } from '../../../app/store';
-import { argSuggestions, isComplete } from '../../../lib/commands';
-import { COMMANDS, applyEmojiSuggestion, suggest, type CustomEmoji, type Suggestion } from '../../../lib/emoji';
+import { applyEmojiSuggestion, suggest, type CustomEmoji, type Suggestion } from '../../../lib/emoji';
+import { argSuggestions, commandSuggestions, contextOf, isComplete } from '../commands';
 import { activityHint, applyMention, mentionQuery, mentionSuggestions, specialSuggestions } from '../model';
 import type { Suggestions } from './Suggestions';
 
@@ -50,13 +50,11 @@ export function useDraft(d: DraftDeps) {
     d.setDraft(v);
     const input = d.inputRef.current!,
       st = useStore.getState();
-    const args = d.plain ? null : argSuggestions(v, st.room?.members ?? [], st.account?.id ?? '');
+    const ctx = st.room && !d.plain ? contextOf(st.room, st.account?.id ?? '') : null;
+    const args = ctx && argSuggestions(v, ctx);
     if (args) return args.length ? sg.show(args, input) : sg.hide();
-    const c = d.plain ? null : v.match(/^\/([a-z-]*)$/i);
-    if (c) {
-      const items = COMMANDS.filter(x => x.code.startsWith(c[1]!.toLowerCase()));
-      if (items.length) return sg.show(items, input);
-    }
+    const commands = d.plain ? null : commandSuggestions(v);
+    if (commands?.length) return sg.show(commands, input);
     const before = v.slice(0, input.selectionStart ?? v.length);
     const q = v.startsWith('/') && !d.plain ? null : mentionQuery(before);
     if (q !== null) {
@@ -74,14 +72,15 @@ export function useDraft(d: DraftDeps) {
     sg.hide();
   }
 
-  /** A suggestion taken: an argument (the message so far, then what can follow it), a command, or an emoji's code. */
+  /** A suggestion taken: an argument (the message so far, then what can follow it; one that runs its command, or the
+   *  command written out: sent), a command, or an emoji's code. */
   function complete(s: Suggestion) {
     const draft = d.draft,
       at = d.inputRef.current?.selectionStart ?? draft.length;
     if (s.fill !== undefined) {
-      if (s.fill === draft) {
+      if (s.fill === draft || s.run) {
         sg.hide();
-        void d.command(draft);
+        void d.command(s.fill);
         return;
       }
       onType(s.fill);
@@ -115,7 +114,7 @@ export function useDraft(d: DraftDeps) {
       if (
         e.key === 'Enter' &&
         cur?.arg &&
-        (cur.fill?.trim() === draft || isComplete(d.draft, st.room?.members ?? [], st.account?.id ?? ''))
+        (cur.fill?.trim() === draft || (!!st.room && isComplete(d.draft, contextOf(st.room, st.account?.id ?? ''))))
       )
         return sg.hide();
       if (e.key === 'Enter' || e.key === 'Tab') {

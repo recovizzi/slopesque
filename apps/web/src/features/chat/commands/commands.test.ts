@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { parseCommand, screamEmoji } from './commands';
+import { parseCommand, screamEmoji } from './index';
 
 describe('parseCommand', () => {
   test('the command and its argument; case and accents left out', () => {

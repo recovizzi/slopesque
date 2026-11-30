@@ -1,7 +1,7 @@
 // `/activity …` read into an activity choice (openspec: chat-activity, Commandes): each activity's own variant of the
 // union (openspec: update-protocol-v2, decision 9).
 import { describe, expect, test } from 'vitest';
-import { parseActivity } from './commands';
+import { parseActivity } from './activity';
 
 describe('parseActivity', () => {
   test('an activity without a format', () => {
