@@ -1,7 +1,7 @@
 // What the image viewer shows over its backdrop (openspec: add-image-viewer): the area (measured: everything is placed
-// in its pixels), the picture and its view, the ✕ above the top right corner of the picture's largest size and the
-// controls under its bottom corners — placed from that size, never from the picture shown: a small picture's where its
-// largest size puts them, the same while it is zoomed or turned (it passes under them) —, the info box at the top left
+// in its pixels), the picture and its view, the ✕ above the top right corner of the reference box, the actions under
+// its bottom right corner and the pills in a column on the left edge — placed from the window only, never from the
+// picture: the same for every picture, while it is zoomed or turned (it passes under them) —, the info box at the top left
 // (measured: the ✕ never covers it), the reply bar at the bottom. Keys + - 0 (outside the reply field) zoom in, out,
 // back to rest.
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
@@ -105,7 +105,7 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
     return () => document.removeEventListener('keydown', k);
   }, []);
 
-  const at = area && size ? places(size, area, info) : null;
+  const at = area && size ? places(area, info) : null;
   return (
     <>
       <div ref={areaRef} className="viewer-area" />
@@ -131,7 +131,8 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
             <IconButton icon="close" label="Fermer" shape="round" tone="glass" tip onClick={onClose} />
           </div>
           <Controls
-            style={cssVars({ x: at.row.x, y: at.row.y, w: at.row.w })}
+            pills={cssVars({ x: at.pills.x, y: at.pills.y })}
+            actions={cssVars({ x: at.actions.x, y: at.actions.y })}
             pic={pic}
             angle={angleOf(shown)}
             act={act}

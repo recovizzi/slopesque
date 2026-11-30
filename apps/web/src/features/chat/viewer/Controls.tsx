@@ -27,7 +27,9 @@ import {
 import type { Act } from './Picture';
 
 interface ControlsProps {
-  style: CSSProperties;
+  /** The pills' column (--x, --y) and the actions' row (--x, --y). */
+  pills: CSSProperties;
+  actions: CSSProperties;
   pic: Picture;
   /** The angle shown (°): the copy's. */
   angle: number;
@@ -39,7 +41,7 @@ interface ControlsProps {
   link: RefObject<HTMLAnchorElement | null>;
 }
 
-export function Controls({ style, pic, angle, act, setView, size, name, link }: ControlsProps) {
+export function Controls({ pills, actions, pic, angle, act, setView, size, name, link }: ControlsProps) {
   const [menu, setMenu] = useState(false);
   const turnBy = (dir: 1 | -1) => act((v, _, area) => (size ? turn(v, dir, size, area) : v));
   const { choices, note } = downloadChoices(pic);
@@ -51,77 +53,80 @@ export function Controls({ style, pic, angle, act, setView, size, name, link }: 
     setMenu(false);
   };
   return (
-    <div className="viewer-controls" style={style}>
-      <Toolbar label="Zoom" tone="glass">
-        <IconButton icon="zoomOut" label="Dézoomer" tip onClick={() => act((v, f, a) => step(v, -1, f, a))} />
-        <IconButton icon="zoomIn" label="Zoomer" tip onClick={() => act((v, f, a) => step(v, 1, f, a))} />
-        <IconButton icon="fit" label="Recentrer" tip onClick={() => setView(rest)} />
-      </Toolbar>
-      <Toolbar label="Rotation" tone="glass">
-        <IconButton icon="rotateLeft" label="Tourner de 90° à gauche" tip onClick={() => turnBy(-1)} />
-        <IconButton icon="rotateRight" label="Tourner de 90° à droite" tip onClick={() => turnBy(1)} />
-        <IconButton icon="reset" label="Remettre droit" tip onClick={() => setView(upright)} />
-      </Toolbar>
-      <span className="viewer-gap" />
-      <IconButton
-        icon="copy"
-        label="Copier l'image"
-        shape="round"
-        tone="glass"
-        tip
-        onClick={() => void copyPicture(pic, angle)}
-      />
-      <div className="viewer-download-wrap" onKeyDown={escape}>
-        <Popover
-          open={menu}
-          onClose={() => setMenu(false)}
-          trigger={
-            <IconButton
-              icon="download"
-              label="Télécharger"
-              shape="round"
-              tone="glass"
-              tip
-              aria-haspopup="menu"
-              aria-expanded={menu}
-              onClick={() => setMenu(!menu)}
-            />
-          }
-        >
-          <Menu label="Télécharger">
-            {choices.map(c => (
-              <MenuItem
-                key={c.as}
-                icon="download"
-                onClick={() => {
-                  setMenu(false);
-                  void downloadPicture(pic, c.as, name, link.current);
-                }}
-              >
-                {c.label}
-              </MenuItem>
-            ))}
-            {note && (
-              <>
-                <MenuItem icon="download" disabled tip={note} onClick={() => {}}>
-                  GIF
-                </MenuItem>
-                <p className="viewer-menu-note" aria-hidden="true">
-                  {note}
-                </p>
-              </>
-            )}
-          </Menu>
-        </Popover>
+    <>
+      <div className="viewer-pills" style={pills}>
+        <Toolbar label="Zoom" tone="glass" orientation="vertical">
+          <IconButton icon="zoomOut" label="Dézoomer" tip onClick={() => act((v, f, a) => step(v, -1, f, a))} />
+          <IconButton icon="zoomIn" label="Zoomer" tip onClick={() => act((v, f, a) => step(v, 1, f, a))} />
+          <IconButton icon="fit" label="Recentrer" tip onClick={() => setView(rest)} />
+        </Toolbar>
+        <Toolbar label="Rotation" tone="glass" orientation="vertical">
+          <IconButton icon="rotateLeft" label="Tourner de 90° à gauche" tip onClick={() => turnBy(-1)} />
+          <IconButton icon="rotateRight" label="Tourner de 90° à droite" tip onClick={() => turnBy(1)} />
+          <IconButton icon="reset" label="Remettre droit" tip onClick={() => setView(upright)} />
+        </Toolbar>
       </div>
-      <IconButton
-        icon="external"
-        label="Ouvrir dans un nouvel onglet"
-        shape="round"
-        tone="glass"
-        tip
-        onClick={() => openInTab(pic)}
-      />
-    </div>
+      <div className="viewer-actions" style={actions}>
+        <IconButton
+          icon="copy"
+          label="Copier l'image"
+          shape="round"
+          tone="glass"
+          tip
+          onClick={() => void copyPicture(pic, angle)}
+        />
+        <div className="viewer-download-wrap" onKeyDown={escape}>
+          <Popover
+            open={menu}
+            onClose={() => setMenu(false)}
+            trigger={
+              <IconButton
+                icon="download"
+                label="Télécharger"
+                shape="round"
+                tone="glass"
+                tip
+                aria-haspopup="menu"
+                aria-expanded={menu}
+                onClick={() => setMenu(!menu)}
+              />
+            }
+          >
+            <Menu label="Télécharger">
+              {choices.map(c => (
+                <MenuItem
+                  key={c.as}
+                  icon="download"
+                  onClick={() => {
+                    setMenu(false);
+                    void downloadPicture(pic, c.as, name, link.current);
+                  }}
+                >
+                  {c.label}
+                </MenuItem>
+              ))}
+              {note && (
+                <>
+                  <MenuItem icon="download" disabled tip={note} onClick={() => {}}>
+                    GIF
+                  </MenuItem>
+                  <p className="viewer-menu-note" aria-hidden="true">
+                    {note}
+                  </p>
+                </>
+              )}
+            </Menu>
+          </Popover>
+        </div>
+        <IconButton
+          icon="external"
+          label="Ouvrir dans un nouvel onglet"
+          shape="round"
+          tone="glass"
+          tip
+          onClick={() => openInTab(pic)}
+        />
+      </div>
+    </>
   );
 }
