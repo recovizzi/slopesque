@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "node tools/dev.mjs",
     "build": "turbo run build",
-    "check": "pnpm format:check && pnpm lint:tools && turbo run typecheck lint test",
+    "check": "pnpm format:check && pnpm lint:tools && pnpm test:tools && turbo run typecheck lint test",
     "typecheck": "turbo run typecheck",
     "lint": "pnpm lint:tools && turbo run lint",
     "lint:tools": "eslint tools eslint.config.js && cd tools && node check-size.mjs",
@@ -34,7 +34,8 @@
     "release": "node tools/release.mjs",
     "tarot:duel": "pnpm --filter @slopesque/engines build && node packages/engines/tools/duel.mjs",
     "holdem:duel": "pnpm --filter @slopesque/engines build && node packages/engines/tools/holdem-duel.mjs",
-    "coinche:duel": "pnpm --filter @slopesque/engines build && node packages/engines/tools/coinche-duel.mjs"
+    "coinche:duel": "pnpm --filter @slopesque/engines build && node packages/engines/tools/coinche-duel.mjs",
+    "test:tools": "node --test \"tools/*.test.mjs\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

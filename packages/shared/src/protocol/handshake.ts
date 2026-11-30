@@ -19,6 +19,20 @@ export function versionBelow(a: string, b: string) {
   return false;
 }
 
+/** The first version after `v` that may break what `v` speaks (semver: before 1.0, the next minor: 0.1.4 → 0.2.0;
+ *  from 1.0, the next major: 1.4.2 → 2.0.0). A protocol change is released at such a version (pnpm release refuses
+ *  less), so no extension below it speaks a protocol `v` doesn't. */
+export function nextIncompatible(v: string) {
+  const [major = 0, minor = 0] = v.split('.').map(n => parseInt(n, 10) || 0);
+  return major === 0 ? `0.${minor + 1}.0` : `${major + 1}.0.0`;
+}
+/** The minimum a refusal for another protocol names to the extension `yours` (openspec: update-protocol-v2): never a
+ *  version it already has. The configured minimum when it is above `yours` (never at the protocol's check: an older
+ *  extension is refused as `outdated` first), else the first incompatible version after `yours` (the earliest that can
+ *  speak another protocol). Before the release that raises the minimum, the published 0.1.0 reads « 0.2.0 ». */
+export const protocolMinimum = (yours: string, configured: string) =>
+  versionBelow(yours, configured) ? configured : nextIncompatible(yours);
+
 /** Why the server refuses or ends a connection (the panel shows the French text it maps to). */
 export type FatalReason = 'protocol' | 'outdated' | 'code' | 'retired' | 'limited' | 'replaced'; // outdated: the extension is older than the server accepts
 

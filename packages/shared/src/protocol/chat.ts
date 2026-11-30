@@ -58,9 +58,9 @@ export interface LinkPreview {
   url: string;
   site: string;
   title: string;
-  text?: string;
-  image?: string | null;
-  embed?: string | null;
+  text: string | null; // a card's description
+  image: string | null; // ours (a picture stored for a week)
+  embed: string | null; // a video's player, loaded after a click
 }
 export interface StickerView {
   id: string;
@@ -79,8 +79,8 @@ export interface ChatPage {
   /** At the top of the chat when nothing older remains: « Début de la conversation », or older messages deleted. */
   start: 'begin' | 'purged' | null;
   /** A join with the last message the device kept (`after`): only what follows `since` is sent (the new messages and a
-   *  refresh of the last ones kept); the device keeps the rest. Absent: the page replaces what the device had. */
-  since?: number | null;
+   *  refresh of the last ones kept); the device keeps the rest. Null: the page replaces what the device had. */
+  since: number | null;
 }
 
 /** GIF results: the provider that answered, or why there is none (no key, key refused, no answer). */
@@ -104,7 +104,7 @@ export const chatIntents = {
   'chat:history': z.object({ before: z.number().int().positive() }),
   'chat:send': z.object({
     text: z.string().trim().min(1).max(MAX_TEXT),
-    replyTo: z.number().int().positive().nullable().optional(),
+    replyTo: z.number().int().positive().nullable(),
     mentions,
   }),
   /** My message's new text (openspec: add-message-edit): a text, or a picture's text; `removeMedia`: its picture taken
@@ -115,27 +115,27 @@ export const chatIntents = {
     // empty: refused by the server in words without a picture (« Le message ne peut pas être vide. »)
     text: z.string().trim().max(MAX_TEXT),
     mentions,
-    removeMedia: z.boolean().optional(),
+    removeMedia: z.boolean(),
   }),
   'chat:react': z.object({ id: z.number().int().positive(), emoji: z.string().min(1).max(64) }),
   'media:ticket': z.object({ usage: z.enum(['chat', 'sticker', 'emoji', 'photo', 'poll', 'trump']) }),
   'chat:media': z.object({
     mediaId: z.string().uuid(),
-    text: z.string().trim().max(MAX_TEXT).optional(),
-    replyTo: z.number().int().positive().nullable().optional(),
+    text: z.string().trim().max(MAX_TEXT),
+    replyTo: z.number().int().positive().nullable(),
     mentions,
-  }), // text: what is written with the picture
+  }), // text: what is written with the picture ('' : none)
   'chat:gif': z.object({
     gif: gifRef,
-    text: z.string().trim().max(MAX_TEXT).optional(),
-    replyTo: z.number().int().positive().nullable().optional(),
+    text: z.string().trim().max(MAX_TEXT),
+    replyTo: z.number().int().positive().nullable(),
     mentions,
   }),
   'sticker:add': z.object({ mediaId: z.string().uuid(), send: z.boolean() }),
   'sticker:send': z.object({
     id: z.string().uuid(),
-    text: z.string().trim().max(MAX_TEXT).optional(),
-    replyTo: z.number().int().positive().nullable().optional(),
+    text: z.string().trim().max(MAX_TEXT),
+    replyTo: z.number().int().positive().nullable(),
     mentions,
   }),
   'sticker:remove': z.object({ id: z.string().uuid() }),
@@ -144,11 +144,11 @@ export const chatIntents = {
   'gif:search': z.object({
     q: z.string().trim().min(1).max(60),
     page: z.number().int().min(0).max(100_000),
-    provider: z.string().max(16).nullable().optional(),
+    provider: z.string().max(16).nullable(),
   }),
   'gif:trending': z.object({
     page: z.number().int().min(0).max(100_000),
-    provider: z.string().max(16).nullable().optional(),
+    provider: z.string().max(16).nullable(),
   }),
   'gif:favorites': z.object({ favorites: z.array(gifRef).max(200) }),
 } as const;

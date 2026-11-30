@@ -35,12 +35,12 @@ export function CardsSettings() {
   const [ending, setEnding] = useState(false);
   const game = cardGameOf(room.activity),
     players = room.cards.settings[game] ?? CARD_PLAYERS[game][0];
-  const hr = room.cards.settings.holdemRules ?? { stack: 1000, every: 10 },
+  const hr = room.cards.settings.holdemRules,
     holdemOn = room.cards.game === 'holdem' && !!room.cards.holdem && !room.cards.holdem.over;
   const ack = (r: { ok: boolean; error?: string }) => {
     if (!r.ok) fail(r.error ?? '');
   };
-  const deal = room.cards.settings.dealMode ?? 'random';
+  const deal = room.cards.settings.dealMode;
   const dealMode = (
     <>
       <Field label="Distribution">
@@ -67,7 +67,7 @@ export function CardsSettings() {
     <>
       <Field label="Niveau des robots">
         <Select
-          value={room.cards.settings.bots ?? 'moyen'}
+          value={room.cards.settings.bots}
           disabled={!host}
           onChange={async v => ack(await request('cards:bots', { level: v as 'moyen' }))}
           options={(['facile', 'moyen', 'fort'] as const).map((v, i) => ({ value: v, label: levels[i] }))}
@@ -125,7 +125,7 @@ export function CardsSettings() {
         <>
           <Field label="Objectif">
             <Select
-              value={room.cards.settings.coincheTarget ?? 1000}
+              value={room.cards.settings.coincheTarget}
               disabled={!host}
               onChange={async v => ack(await request('coinche:target', { target: Number(v) }))}
               options={COINCHE_TARGETS.map(n => ({

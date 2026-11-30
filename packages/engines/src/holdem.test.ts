@@ -26,7 +26,8 @@ function table(
   return g;
 }
 const play = (g: H.Holdem, ...moves: [string, H.Move['act'], number?][]) => {
-  for (const [s, act, to] of moves) expect(H.act(g, s, { act, to }), `${s} ${act} ${to ?? ''}`).toBe(true);
+  for (const [s, act, to] of moves)
+    expect(H.act(g, s, act === 'raise' ? { act, to: to ?? 0 } : { act }), `${s} ${act} ${to ?? ''}`).toBe(true);
 };
 
 describe("Hold'em hands", () => {

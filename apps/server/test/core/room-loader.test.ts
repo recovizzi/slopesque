@@ -61,7 +61,7 @@ describe('RoomHub and RoomLoader', () => {
       rooms = module.get(RoomRegistry);
     const ana = account('Ana'),
       bob = account('Bob');
-    const joins = [hub.join(socket(ana), r.key), hub.join(socket(bob), r.key)];
+    const joins = [hub.join(socket(ana), r.key, null), hub.join(socket(bob), r.key, null)];
     await vi.waitFor(() => expect(poll.restore).toHaveBeenCalled());
     restored();
     await Promise.all(joins);
@@ -76,7 +76,7 @@ describe('RoomHub and RoomLoader', () => {
     expect([...rt.members.keys()]).toEqual([ana.id, bob.id]);
     expect(rt.notice?.title).toBe('Partie perdue');
     // in memory now: no other load
-    await hub.join(socket(account('Cleo')), r.key);
+    await hub.join(socket(account('Cleo')), r.key, null);
     expect(poll.init).toHaveBeenCalledTimes(1);
   });
 });

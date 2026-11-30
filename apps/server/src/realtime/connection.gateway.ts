@@ -13,6 +13,7 @@ import {
   handshakeSchema,
   isInsecureUrl,
   PROTOCOL_VERSION,
+  protocolMinimum,
   versionBelow,
   type Hello,
   type ServerVersions,
@@ -64,7 +65,10 @@ export class ConnectionGateway implements OnGatewayInit, OnGatewayConnection, On
       if (!h.data.version || versionBelow(h.data.version, versions.minExtension)) {
         return fail('outdated', { ...versions, yours: h.data.version ?? null });
       }
-      if (h.data.protocol !== PROTOCOL_VERSION) return fail('protocol', versions);
+      // another protocol: the minimum named is one this extension doesn't have (its page reads « il demande la … »)
+      if (h.data.protocol !== PROTOCOL_VERSION) {
+        return fail('protocol', { ...versions, minExtension: protocolMinimum(h.data.version, versions.minExtension) });
+      }
       const ip = ipOf(socket, this.env.TRUST_PROXY);
       try {
         const r = await this.accounts.authenticate(h.data.code, ip);

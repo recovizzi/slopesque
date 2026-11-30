@@ -11,11 +11,17 @@ l'instantané dans le même commit.
 
 Décision de l'utilisateur (2026-11-29) : la compatibilité avec une extension déjà publiée n'est plus une contrainte de
 forme. Le protocole MUST NOT garder pour elle de champ facultatif « pour ne rien casser », de valeur que le serveur ne
-renvoie plus ni de type mort : un champ que chaque message porte est obligatoire (nul quand il est vide de sens), et un
-changement qu'une extension installée ne peut pas suivre MUST augmenter `PROTOCOL_VERSION`. Le serveur MUST refuser un
-client d'une autre version (« Mets l'extension à jour », realtime-sync) ; la release qui publie le changement MUST
-relever la version minimale de l'extension (`pnpm release major --min-extension`), pour que la page dise quelle
-version télécharger. Ce que le panneau garde du fil sur l'appareil (le chat gardé, ses 300 derniers messages) MUST
+renvoie plus ni de type mort, et un changement qu'une extension installée ne peut pas suivre MUST augmenter
+`PROTOCOL_VERSION`. **Une valeur toujours envoyée n'est jamais facultative** (2026-11-30) : un champ MUST être
+obligatoire — `null`, `''`, `false` ou `[]` quand il est vide de sens — sauf si son absence dit ce qu'aucune valeur ne
+dit (un changement partiel, une façon parmi plusieurs, la version d'un client d'avant les versions, une donnée ouverte
+lue sans confiance) ; un champ propre à une variante MUST passer par une union discriminée. Le serveur MUST refuser un
+client d'une autre version (« Mets l'extension à jour », realtime-sync) et MUST NOT y nommer une version minimale que
+l'extension refusée a déjà : la version minimale configurée (`MIN_EXTENSION_VERSION`, sinon celle gravée à la release)
+quand elle la dépasse, sinon la première version incompatible après la sienne (avant 1.0 la mineure suivante, ensuite
+la majeure). La release qui publie un changement de protocole MUST publier l'extension et le serveur ensemble, relever
+la version minimale de l'extension (`--min-extension`) et porter une version incompatible ; `pnpm release` MUST la
+refuser sinon (la prochaine : `pnpm release 0.2.0 --min-extension`). Ce que le panneau garde du fil sur l'appareil (le chat gardé, ses 300 derniers messages) MUST
 être rangé sous la version du protocole : une autre version ne le relit pas, la recharge depuis le serveur, et
 l'efface de l'appareil.
 
@@ -29,9 +35,18 @@ l'efface de l'appareil.
   dernière release
 
 #### Scenario: La release qui publie le protocole 2
-- **WHEN** la version qui porte le protocole 2 est publiée avec `--min-extension`
-- **THEN** le serveur refuse les extensions plus anciennes qu'elle, et la page dit « il demande la <cette version> ou
-  plus récente »
+- **WHEN** la version qui porte le protocole 2 est publiée avec `pnpm release 0.2.0 --min-extension`
+- **THEN** le serveur refuse les extensions plus anciennes qu'elle, et la page dit « il demande la 0.2.0 ou plus
+  récente »
+
+#### Scenario: Le refus de protocole avant la release
+- **WHEN** l'extension 0.1.0 se connecte à un serveur en protocole 2 dont la version minimale est encore 0.1.0
+- **THEN** le refus nomme la 0.2.0 (la première version incompatible après la sienne), jamais la 0.1.0
+
+#### Scenario: Une release qui oublie le changement de protocole
+- **WHEN** `PROTOCOL_VERSION` a changé depuis le dernier tag et je lance `pnpm release patch`, `--only extension` ou
+  une version sans `--min-extension` (même avec `--dry-run`)
+- **THEN** la commande refuse avant le plan, dit pourquoi et donne la commande à relancer
 
 #### Scenario: Le chat gardé sous une autre version
 - **WHEN** j'ouvre le panneau après la mise à jour de l'extension vers un nouveau protocole
@@ -39,6 +54,10 @@ l'efface de l'appareil.
   messages depuis le serveur
 
 #### Scenario: Un champ que chaque message porte
-- **WHEN** le serveur envoie un message jamais modifié, sans image ni aperçu
+- **WHEN** le serveur envoie un message jamais modifié, sans image ni aperçu, qui ne répond à rien
 - **THEN** `editedAt`, `media`, `preview` et `data` y sont présents et nuls, et l'intention qui l'a envoyé portait sa
-  liste de mentions, vide
+  liste de mentions, vide, et `replyTo: null`
+
+#### Scenario: Une enchère de Coinche sans valeur
+- **WHEN** le panneau envoie `coinche:say` avec `kind: 'bid'` sans `value` ni `suit`
+- **THEN** le serveur refuse la demande (« Demande invalide ») au lieu de la compléter

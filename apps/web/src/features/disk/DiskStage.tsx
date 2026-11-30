@@ -45,8 +45,8 @@ export function DiskStage() {
   const left = d.deadline ? Math.max(0, d.deadline - now) : 0,
     total = d.rules.roundSeconds * 1000;
 
-  const send: Send = async (name, body = {}) => {
-    const r = await request(name, body);
+  const send: Send = async (name, ...body) => {
+    const r = await request(name, ...body);
     setNote(r.ok ? '' : r.error);
     return r.ok;
   };

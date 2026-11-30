@@ -12,7 +12,10 @@ serveur refuse, dans cet ordre, une extension sans version ou plus ancienne que 
 un protocole différent du sien (`protocol`) ; les deux refus portent ses versions et le lien de téléchargement, et le
 panneau — 0.1.0 compris — montre pour l'un comme pour l'autre la page bloquante « Mets l'extension à jour ». La version
 minimale vient de `MIN_EXTENSION_VERSION` (`.env`), sinon de `apps/server/package.json` (`slopesque.minExtension`,
-écrite par `pnpm release --min-extension`), sinon « 0.1.0 ».
+écrite par `pnpm release --min-extension`), sinon « 0.1.0 ». La chaîne vérifiée le 2026-11-30 : la valeur écrite par
+`pnpm release` est commitée avec la version et étiquetée ; le workflow Release construit l'image depuis le tag, et
+`pnpm deploy --legacy` (Dockerfile) garde le champ dans `/app/package.json`, lu au démarrage ; `pnpm deploy:prod`
+construit depuis l'arbre de travail, qui l'a aussi ; `MIN_EXTENSION_VERSION` de `infra/.env` (machine) la remplace.
 
 ## Goals / Non-Goals
 
@@ -23,9 +26,10 @@ minimale vient de `MIN_EXTENSION_VERSION` (`.env`), sinon de `apps/server/packag
 - Les données gardées (base, Redis, appareil) lues sans surprise sous la nouvelle forme.
 
 **Non-Goals:**
-- Publier, étiqueter ou déployer : la release est celle de l'utilisateur (`pnpm release major --min-extension`).
-- Revoir les conventions d'origine du protocole qui ne doivent rien à 0.1.0 (`replyTo` et `text` facultatifs dans
-  les intentions, `ChatPage.since`, `RoomState.notice`, les champs facultatifs d'un aperçu de lien).
+- Publier, étiqueter ou déployer : la release est celle de l'utilisateur (`pnpm release 0.2.0 --min-extension`).
+- ~~Revoir les conventions d'origine du protocole qui ne doivent rien à 0.1.0 (`replyTo` et `text` facultatifs dans
+  les intentions, `ChatPage.since`, `RoomState.notice`, les champs facultatifs d'un aperçu de lien).~~ Revu le
+  2026-11-30 à la demande de l'utilisateur (décision 5).
 - L'alias par salon (CHAT-001) : possible désormais, mais non demandé.
 
 ## Decisions
@@ -50,8 +54,10 @@ Les formes changent (des champs deviennent obligatoires, une valeur disparaît) 
 qu'elle. Une construction de développement (`pnpm build`) et le serveur de développement lisent la même constante :
 ils restent d'accord.
 
-`--min-extension` reste nécessaire à la release : sans lui, la version minimale reste « 0.1.0 » et la page de 0.1.0
-dirait « il demande la 0.1.0 ou plus récente » ; avec lui, elle nomme la version publiée. Rejeté : se passer de la
+`--min-extension` reste nécessaire à la release : sans lui, la version minimale reste « 0.1.0 » ; avec lui, elle est la
+version publiée et l'extension 0.1.0 est refusée comme `outdated`, sa page nommant cette version. Depuis le
+2026-11-30, `pnpm release` l'exige quand le protocole a changé (décision 6) et la page n'est jamais fausse avant la
+release (décision 6). Rejeté : se passer de la
 version du protocole et compter seulement sur `--min-extension` — une construction de développement n'a pas de
 numéro de version significatif, et la version du protocole est ce qui dit qu'un client ne peut pas suivre, quelle que
 soit la numérotation. Rejeté aussi : écrire dès maintenant `slopesque.minExtension` dans `package.json`, la version de
@@ -92,21 +98,85 @@ la prochaine release n'étant pas connue (c'est `pnpm release` qui l'écrit).
   Une mise à jour recharge donc une page du serveur. Rejeté : relire chaque message gardé avec un schéma, une
   relecture prudente de plus pour un cas qui ne se présente qu'une fois par appareil.
 
+### 5. Une valeur toujours envoyée n'est jamais facultative (2026-11-30)
+
+L'utilisateur : « si c'est logique et long terme et que la valeur est toujours envoyée, de ne pas la rendre optionnelle
+dans les jeux de données car ce serait créer un artefact — corrige-le dès maintenant ». La règle, pour tout le
+protocole (`packages/shared/src/protocol/**`) et les vues des moteurs : **un champ n'est facultatif que si son absence
+dit ce qu'aucune valeur ne dit** — un changement partiel (absent : inchangé), une seule façon parmi plusieurs, la
+version d'un client d'avant les versions, une donnée ouverte (jsonb) lue sans confiance. Sinon il est toujours envoyé,
+et « rien » s'écrit `null`, `''`, `false` ou `[]` : une seule façon de le dire. Une forme dont un champ n'existe que pour
+une variante est une union discriminée, pas un champ facultatif. Le panneau type désormais le corps de chaque intention
+(`request(name, body)`, `IntentArgs`) : un producteur qui oublie un champ ne compile plus. Toujours `PROTOCOL_VERSION`
+2 (rien n'est publié depuis).
+
+| Élément | Décision | Raison |
+|---|---|---|
+| `replyTo` (`chat:send`, `chat:media`, `chat:gif`, `sticker:send`) | obligatoire, `null` sans réponse | toujours envoyé ; était `nullable` **et** facultatif |
+| `text` (`chat:media`, `chat:gif`, `sticker:send`) | obligatoire, `''` sans texte | toujours envoyé |
+| `gif:search`, `gif:trending` → `provider` | obligatoire, `null` | toujours envoyé ; deux façons de dire « aucun » |
+| `chat:edit` → `removeMedia` | `boolean` obligatoire | un drapeau : `false` plutôt qu'absent |
+| `account:find` → `resume` | `boolean` obligatoire | toujours envoyé (HTTP et WebSocket) |
+| `room:join` → `after` | obligatoire, `null` sans chat gardé | « rien de gardé » est une valeur |
+| `kick:ask` → `name` | obligatoire, `null` : le joueur en retard | idem |
+| `effect:play` → `target`, `pic` | obligatoires, `null` | `target` était `nullable` et facultatif ; `pic` : celle du screamer |
+| `coinche:say` → `value`, `suit` | union discriminée (`Coinche.Say` tel quel) | n'existent que pour une enchère ; le serveur ne comble plus un oubli par 0 / ♠ |
+| `holdem:act` → `to` | union discriminée ; `Holdem.Move` (moteurs) aussi | n'existe que pour une relance |
+| `poll:publish` → `pics[]` (`mediaId`, `stickerId`, `gif`) | union : une seule des trois | une image se trouve d'une seule façon |
+| `ChatPage.since` | `number \| null` | posé par le serveur à chaque page ; le chat fusionné du panneau : `null` |
+| `RoomState.notice` | `… \| null` | toujours posé par le serveur |
+| `LinkPreview.text`, `image`, `embed` | `string \| null` | un aperçu gardé (base, Redis) d'avant est relu champ par champ (`previewView`) |
+| `account:find` → `triesLeft`, `retryIn` | `number \| null` | « pas compté », « pas d'attente » sont des valeurs |
+| Réglages de la table (`bots`, `dealMode`, `holdemRules`, `coincheTarget`) | toujours là | le serveur pose les défauts une fois (`CardGame.defaultSettings`) ; le panneau ne les répète plus |
+| `profile:update`, `disk:rules`, `poll:settings`, `holdem:rules` | gardés | changements partiels : absent = inchangé (`hue`/`quick` : `null` efface) |
+| `DiskView.pending` (`Partial`) | gardé | les règles en attente, partielles par nature |
+| `handshake.version` | gardé | décision 3 |
+| `ActivityChoice` → `mode`, `cardGame`, `tarotPlayers` | gardés | le format d'une seule activité, gardé aussi dans les règles et les votes (jsonb) ; une union par activité serait plus juste (question ouverte) |
+| `PalmaresEvent` → `pts`, `perfect`, `role`, `taker`, `partner`, `place`, `of`, `humans` | gardés | les champs de chaque jeu, enregistrés tels quels (jsonb) et relus pour les anciennes lignes |
+| `MentionData.participants` | gardé | seulement avec « @activity », dans `data` (jsonb) |
+| `MentioningMessage.data`, `reply` | gardés | pas un message du fil : ce que `mentionsMe` lit d'une vue ou d'une ligne du serveur |
+| Moteurs : `Vote.target`, `choice`, `result` | gardés | `data.vote` (jsonb) : la cible d'un /kick, le choix d'un vote d'activité, le résultat une fois clos |
+| Moteurs : `TCard.s` | gardé | un atout et l'Excuse n'ont pas de couleur (la variante est `kind`) |
+
+### 6. La version minimale : configuration, gravée à la release, jamais fausse (2026-11-30)
+
+- **Configuration** : `MIN_EXTENSION_VERSION` (schéma de l'environnement, `.env.example`) remplace la valeur gravée ;
+  vide = pas de forçage (elle était refusée par le schéma).
+- **Gravée à la release** : `slopesque.minExtension`, comme avant (contexte).
+- **Garde-fou** (`tools/release-guard.mjs`, testé par `pnpm test:tools`, lancé par `pnpm check`) : si
+  `PROTOCOL_VERSION` diffère de celle du dernier tag, `pnpm release` refuse sans portée « tout » (l'extension seule
+  parlerait un protocole que le serveur déployé refuse ; le serveur seul refuserait toutes les extensions sans plus
+  récente à télécharger), sans `--min-extension`, ou à une version compatible (avant 1.0 : la mineure suivante, 0.1.x →
+  0.2.0 ; ensuite la majeure). `--dry-run` fait la même vérification.
+- **Le refus de protocole** ne nomme jamais une version que l'extension refusée a déjà (`protocolMinimum`,
+  `handshake.ts`) : la version minimale configurée si elle la dépasse (jamais le cas à ce contrôle, `outdated` passant
+  avant), sinon la première version incompatible après la sienne (0.1.0 → 0.2.0). Le garde-fou garantit qu'un
+  protocole change à une telle version : aucune extension plus ancienne ne le parle. Avant la release, l'extension
+  0.1.0 lit donc « il demande la 0.2.0 ou plus récente » ; après `pnpm release 0.2.0 --min-extension`, la même phrase,
+  par le refus `outdated`.
+- Rejetés : nommer **la version du serveur** — avant la release elle vaut 0.1.0 (la page resterait fausse), et après
+  une release `--only server` elle nommerait une extension jamais publiée ; une **nouvelle raison** de refus avec son
+  texte — l'extension 0.1.0 publiée ne la connaît pas.
+
 ## Risks / Trade-offs
 
 - [0.1.0 bloquée jusqu'à sa mise à jour] → voulu ; la page donne le lien, et « Ton compte et tes salons sont gardés sur
   le serveur ».
-- [Le texte du refus avant `--min-extension`] → la release de ce changement doit relever la version minimale
-  (`RELEASE.md`, tâche 4.1) ; question ouverte dans la proposition.
+- [Le texte du refus avant `--min-extension`] → résolu le 2026-11-30 (décision 6) : la page nomme la 0.2.0, et la
+  release ne peut plus oublier `--min-extension` quand le protocole change.
+- [Une extension d'un protocole **plus récent** que le serveur (une construction de développement contre la
+  production)] → la page lui dit de se mettre à jour, à tort : c'est le serveur qui est en retard (question ouverte).
+- [Un champ devenu obligatoire oublié par un producteur] → refusé (« Demande invalide ») ; le panneau est vérifié à la
+  compilation (`IntentArgs`), les tests serveur envoient chaque champ.
 - [Un test ou un client qui envoie sans `mentions`] → refusé (« Demande invalide ») : les tests serveur envoient
   `mentions: []`, le panneau toujours sa liste.
 
 ## Migration Plan
 
-Aucune migration de données. À la prochaine release (décidée par l'utilisateur) : `pnpm release major
---min-extension`, portée « tout » (le serveur et l'extension changent ensemble). Retour arrière : le tag précédent
+Aucune migration de données. À la prochaine release (décidée par l'utilisateur, 2026-11-30 : la 0.2.0, pas 1.0.0) :
+`pnpm release 0.2.0 --min-extension`, portée « tout » (le serveur et l'extension changent ensemble). Retour arrière : le tag précédent
 (l'image du serveur de chaque version reste sur GHCR) — l'extension 0.1.0 rejoue alors.
 
 ## Open Questions
 
-Voir la proposition (le texte du refus avant la release ; l'alias par salon).
+Voir la proposition (l'alias par salon ; le serveur en retard sur l'extension ; `ActivityChoice` en union).

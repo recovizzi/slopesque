@@ -20,7 +20,7 @@ export function PollSettings() {
           value={pv.seconds}
           disabled={!host}
           options={DURATIONS}
-          onChange={v => void request('poll:settings', { seconds: Number(v) })}
+          onChange={v => void request('poll:settings', { seconds: Number(v) as (typeof POLL_DURATIONS)[number] })}
         />
       </Field>
       <Note>

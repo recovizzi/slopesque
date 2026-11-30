@@ -9,10 +9,8 @@ export interface HCard {
 }
 export type Street = 'preflop' | 'flop' | 'turn' | 'river' | 'showdown';
 export type Act = 'fold' | 'check' | 'call' | 'bet' | 'raise' | 'allin' | 'sb' | 'bb';
-export interface Move {
-  act: 'fold' | 'check' | 'call' | 'raise' | 'allin';
-  to?: number;
-}
+/** A player's move: a raise says to how much (the total bet), the others nothing. */
+export type Move = { act: 'fold' | 'check' | 'call' | 'allin' } | { act: 'raise'; to: number };
 export interface Settings {
   stack: number;
   every: number;

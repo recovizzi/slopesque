@@ -108,7 +108,7 @@ export function useAttachments(inputRef: RefObject<HTMLInputElement | null>, cus
       attachIt({ kind: 'sticker', id: r.value.id, src: r.value.src, w: r.value.w, h: r.value.h });
       return;
     }
-    const r = await request('emoji:add', { name: naming, mediaId: up.value.id });
+    const r = await request('emoji:add', { name: naming ?? '', mediaId: up.value.id });
     if (!r.ok) return setPicked({ ...p, error: r.error });
     URL.revokeObjectURL(p.url);
     cancelPick();

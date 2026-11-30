@@ -22,6 +22,22 @@
 
 ## 4. Release et vérification
 
-- [ ] 4.1 [release] La prochaine release (décidée par l'utilisateur) : `pnpm release major --min-extension`, portée
-  « tout » (`RELEASE.md`)
+- [ ] 4.1 [release] La prochaine release (décidée par l'utilisateur, 2026-11-30 : la 0.2.0) :
+  `pnpm release 0.2.0 --min-extension`, portée « tout » (`RELEASE.md`)
 - [x] 4.2 [check] `pnpm check`, `pnpm build`, les cinq suites e2e
+
+## 5. Suites (2026-11-30)
+
+- [x] 5.1 [spec] Décisions 5 (« une valeur toujours envoyée n'est jamais facultative », l'inventaire) et 6 (la version
+  minimale, le garde-fou) ; la prochaine release est la 0.2.0 (proposition, `RELEASE.md`)
+- [x] 5.2 [shared] `MIN_EXTENSION_VERSION` vide permis (test), documenté dans `.env.example` ; `protocolMinimum` (test) ;
+  le refus `protocol` du serveur nomme une version que l'extension n'a pas (test serveur)
+- [x] 5.3 [tools] `release-guard.mjs` : protocole changé → portée « tout », `--min-extension`, version incompatible ;
+  `pnpm test:tools` (dans `pnpm check`) ; la ligne « protocole » du plan, `--dry-run` compris
+- [x] 5.4 [shared] Les champs toujours envoyés obligatoires, les unions de la Coinche, du Hold'em et des images d'un
+  sondage ; instantané mis à jour (14 intentions)
+- [x] 5.5 [server] Les producteurs : aperçu relu champ par champ, `since` et `notice` posés, `triesLeft`/`retryIn` nuls,
+  les réglages de la table avec leurs défauts ; tests serveur (chaque champ envoyé)
+- [x] 5.6 [web] `request` typé par intention (`IntentArgs`), les producteurs corrigés ; les défauts des réglages de
+  la table retirés du panneau ; fixtures des tests
+- [x] 5.7 [check] `pnpm check` (21/21 et `pnpm test:tools`), `pnpm build`, les cinq suites e2e (574 vérifications)

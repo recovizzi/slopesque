@@ -180,12 +180,12 @@ export class PollActivity implements Activity {
       for (let i = 0; i < choices.length; i++) {
         const p = v.pics[i];
         let pic: PollPicView | null = null;
-        if (p?.gif)
+        if (p && 'gif' in p)
           pic = { kind: 'gif', src: p.gif.url, w: p.gif.w, h: p.gif.h }; // a link to its provider, as in the chat
-        else if (p?.mediaId) {
+        else if (p && 'mediaId' in p) {
           const m = await this.media.picture(p.mediaId, 'poll');
           pic = { kind: 'image', src: this.media.url(m.id), w: m.width, h: m.height };
-        } else if (p?.stickerId) {
+        } else if (p) {
           const st = await this.library.sticker(rt, p.stickerId);
           if (st) pic = { kind: 'sticker', ...st };
         }
@@ -208,7 +208,7 @@ export class PollActivity implements Activity {
     };
     rt.slots.poll.timer = setTimeout(() => void this.closeSafely(rt), seconds * 1000);
     await this.rooms.setLive(rt, 'poll', v.question);
-    const pictures = v.pics.flatMap(x => (x?.mediaId ? [x.mediaId] : []));
+    const pictures = v.pics.flatMap(x => (x && 'mediaId' in x ? [x.mediaId] : []));
     await this.media.keepFor(pictures, rt.slots.poll.seconds * 1000); // not swept before the poll's end
     await this.voice.say(rt, `Sondage ${rt.slots.poll.round} : « ${v.question} »`);
     await this.emit(rt);

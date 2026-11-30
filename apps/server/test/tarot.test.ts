@@ -77,7 +77,7 @@ describe.skipIf(!up)('Tarot', () => {
     host = await connect(hostCode);
     a = await connect();
     for (const s of [host, a]) {
-      const j = await ask<RoomState>(s, 'room:join', { key });
+      const j = await ask<RoomState>(s, 'room:join', { key, after: null });
       if (!j.ok) throw new Error(j.error);
       if (s === a) me = j.value.me;
     }
@@ -132,7 +132,7 @@ describe.skipIf(!up)('Tarot', () => {
     expect((await ask(host, 'tarot:art', { card: 7, mediaId: id })).ok).toBe(true);
     expect((await dressed).art['7']).toMatch(new RegExp(`/media/${id}`));
     expect((await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tdc' } })).ok).toBe(true);
-    const other = await ask<RoomState>(a, 'room:join', { key });
+    const other = await ask<RoomState>(a, 'room:join', { key, after: null });
     if (!other.ok) throw new Error(other.error);
     expect(other.value.cards.art['7']).toMatch(new RegExp(`/media/${id}`)); // another game: still sent
     // a restart: the picture read back from the database (trump_art), the tricks shown again (not saved)
@@ -142,7 +142,7 @@ describe.skipIf(!up)('Tarot', () => {
     await new Promise(r => server.once('exit', r));
     await start();
     host = await connect(hostCode);
-    const j = await ask<RoomState>(host, 'room:join', { key });
+    const j = await ask<RoomState>(host, 'room:join', { key, after: null });
     if (!j.ok) throw new Error(j.error);
     expect(j.value.cards.art['7']).toMatch(new RegExp(`/media/${id}`));
     expect(j.value.cards.showTricks).toBe(true);

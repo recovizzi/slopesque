@@ -27,8 +27,8 @@ declare module './table.js' {
   }
   /** The Coinche's settings: its target score (coinche:target; default 1 000), its way of dealing (cards:deal-mode). */
   interface CardTableSettings {
-    coincheTarget?: number;
-    dealMode?: DealMode;
+    coincheTarget: number;
+    dealMode: DealMode;
   }
   /** Sent with the table whatever the game: the deal's count shown, the next deal (null: none, or another game). */
   interface CardsTableView {
@@ -37,16 +37,21 @@ declare module './table.js' {
 }
 
 export const coincheIntents = {
-  'coinche:say': z.object({
-    kind: z.enum(['pass', 'bid', 'coinche', 'surcoinche']),
-    value: z
-      .number()
-      .int()
-      .min(Math.min(...Coinche.VALUES))
-      .max(Coinche.CAPOT)
-      .optional(),
-    suit: z.enum(Coinche.TRUMPS).optional(),
-  }),
+  /** The engines' words (Coinche.Say): a bid names its value and its trump, the others nothing. */
+  'coinche:say': z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('pass') }),
+    z.object({
+      kind: z.literal('bid'),
+      value: z
+        .number()
+        .int()
+        .min(Math.min(...Coinche.VALUES))
+        .max(Coinche.CAPOT),
+      suit: z.enum(Coinche.TRUMPS),
+    }),
+    z.object({ kind: z.literal('coinche') }),
+    z.object({ kind: z.literal('surcoinche') }),
+  ]),
   'coinche:next': z.object({}),
   'coinche:target': z.object({
     target: z
@@ -55,10 +60,8 @@ export const coincheIntents = {
       .refine(n => (COINCHE_TARGETS as readonly number[]).includes(n)),
   }),
 } as const;
-// coinche:say's words are the engines' (Coinche.Say), its suits their trumps
-type SayIntent = z.infer<(typeof coincheIntents)['coinche:say']>;
-same<SayIntent['kind'], Coinche.Say['kind']>(true);
-same<NonNullable<SayIntent['suit']>, Coinche.Trump>(true);
+// coinche:say is the engines' Coinche.Say, as is
+same<z.infer<(typeof coincheIntents)['coinche:say']>, Coinche.Say>(true);
 
 export interface CoincheResults {
   'coinche:say': null;

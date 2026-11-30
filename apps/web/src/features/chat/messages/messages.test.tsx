@@ -28,6 +28,7 @@ describe('LinkPreview', () => {
     title: 'Tarot — Wikipédia',
     text: 'Le tarot <b>est</b> un jeu',
     image: 'https://i.test/t.png',
+    embed: null,
   };
   const head = (site: string, url: string, title: string) =>
     `<span class="lp-site">${icon('link')}${site}</span>` +
@@ -39,7 +40,7 @@ describe('LinkPreview', () => {
         '<p class="lp-desc">Le tarot &lt;b&gt;est&lt;/b&gt; un jeu</p></div>' +
         '<img class="lp-image" src="https://i.test/t.png" alt="" loading="lazy" draggable="false"/></div>',
     );
-    expect(html(<LinkPreview p={{ ...card, image: null, text: undefined }} playing={false} onPlay={none} />)).toBe(
+    expect(html(<LinkPreview p={{ ...card, image: null, text: null }} playing={false} onPlay={none} />)).toBe(
       `<div class="link-preview is-card"><div class="lp-text">${head('Wikipédia', card.url, card.title)}</div></div>`,
     );
   });
@@ -50,6 +51,7 @@ describe('LinkPreview', () => {
       url: 'https://youtu.be/x',
       site: 'YouTube',
       title: 'Big "Buck"',
+      text: null,
       image: 'https://i.ytimg.com/vi/x/hq.jpg',
       embed: 'https://www.youtube-nocookie.com/embed/x?autoplay=1',
     };

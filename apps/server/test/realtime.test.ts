@@ -69,8 +69,10 @@ describe.skipIf(!up)('realtime', () => {
   });
 
   it('refuses an old protocol and a code too short', async () => {
+    // another protocol from an extension the minimum (0.1.0) accepts: the page names a version it doesn't have
     const a = connect(newCode(), PROTOCOL_VERSION + 1);
-    expect((await once<Error & { data: { reason: string } }>(a, 'connect_error')).data.reason).toBe('protocol');
+    const p = (await once<Error & { data: { reason: string; minExtension: string } }>(a, 'connect_error')).data;
+    expect(p).toMatchObject({ reason: 'protocol', minExtension: '0.2.0' });
     const b = connect('ABC');
     expect((await once<Error & { data: { reason: string } }>(b, 'connect_error')).data.reason).toBe('code');
     // an extension older than the server accepts (or saying no version): refused, with where to update
@@ -93,19 +95,21 @@ describe.skipIf(!up)('realtime', () => {
     expect(helloA.account.name).toMatch(/^Joueur /);
 
     expect(((await ask(a, 'room:check', { key: 'ZZZZ-ZZZZ' })) as { value: string }).value).toBe('unknown');
-    const ja = await ask<RoomState>(a, 'room:join', { key: key.toLowerCase() });
+    const ja = await ask<RoomState>(a, 'room:join', { key: key.toLowerCase(), after: null });
     if (!ja.ok) throw new Error(ja.error);
     expect(ja.value.hostId).toBe(helloA.account.id);
     expect(ja.value.chat.start).toBe('begin');
     expect(ja.value.chat.messages.at(-1)?.text).toMatch(/rejoint le salon/);
 
     const seen = nextEvent(a, 'member');
-    const jb = await ask<RoomState>(b, 'room:join', { key });
+    const jb = await ask<RoomState>(b, 'room:join', { key, after: null });
     expect(jb.ok && jb.value.members.length).toBe(2);
     expect((await seen).type).toBe('member');
 
     const got = nextEvent(b, 'message');
-    expect((await ask(a, 'chat:send', { text: 'salut, va sur example.com', mentions: [] })).ok).toBe(true);
+    expect((await ask(a, 'chat:send', { replyTo: null, text: 'salut, va sur example.com', mentions: [] })).ok).toBe(
+      true,
+    );
     const m = (await got) as Extract<SequencedEvent, { type: 'message' }>;
     expect(m.message.text).toBe('salut, va sur example.com');
     expect(m.message.from).toBe(helloA.account.id);
@@ -123,8 +127,8 @@ describe.skipIf(!up)('realtime', () => {
     const again = await ask<RoomState>(b, 'room:join', { key, after: r.message.id });
     expect(again.ok && again.value.chat.since).toBe(0); // fewer than 30 messages: the whole chat refreshed
     expect(again.ok && again.value.chat.messages.find(x => x.id === m.message.id)?.reactions['👍']).toHaveLength(1);
-    const full = await ask<RoomState>(b, 'room:join', { key });
-    expect(full.ok && full.value.chat.since).toBeUndefined();
+    const full = await ask<RoomState>(b, 'room:join', { key, after: null });
+    expect(full.ok && full.value.chat.since).toBeNull(); // the page replaces what the device had
 
     // renew: the same account under a new code; the old one is refused for ever
     const renewed = newCode();
@@ -135,7 +139,7 @@ describe.skipIf(!up)('realtime', () => {
     expect((await once<{ account: { id: string } }>(back, 'hello')).account.id).toBe(helloA.account.id);
     expect(
       (
-        (await ask<{ exists: boolean; retired: boolean }>(b, 'account:find', { code: codeA })) as {
+        (await ask<{ exists: boolean; retired: boolean }>(b, 'account:find', { code: codeA, resume: false })) as {
           value: { retired: boolean };
         }
       ).value.retired,
@@ -144,7 +148,8 @@ describe.skipIf(!up)('realtime', () => {
 
     // sending limit: 10 messages per 10 s (2 already sent by a and b: a has sent 1)
     const results = [];
-    for (let i = 0; i < 11; i++) results.push(await ask(a, 'chat:send', { text: `m${i}`, mentions: [] }));
+    for (let i = 0; i < 11; i++)
+      results.push(await ask(a, 'chat:send', { replyTo: null, text: `m${i}`, mentions: [] }));
     expect(results.filter(x => !x.ok).map(x => !x.ok && x.error)).toContain('Doucement : trop de messages.');
 
     // the admin deletes the room: the players hear it
@@ -159,7 +164,7 @@ describe.skipIf(!up)('realtime', () => {
     const room = admin('rooms:create', '--name', 'seen').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)![0];
     const a = connect(newCode());
     const hello = await once<{ account: { id: string } }>(a, 'hello');
-    expect((await ask(a, 'room:join', { key: room })).ok).toBe(true);
+    expect((await ask(a, 'room:join', { key: room, after: null })).ok).toBe(true);
     const sql = postgres(loadEnv().DATABASE_URL, { max: 1, onnotice: () => {} });
     const seenAt = async () =>
       (

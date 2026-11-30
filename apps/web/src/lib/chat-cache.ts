@@ -21,7 +21,8 @@ function dropOthers() {
 }
 
 /** A page from the server merged into what the device has: `since` (only what follows it is new), a page that overlaps
- *  what we have (the older ones kept), or a page after a gap (it replaces everything). */
+ *  what we have (the older ones kept), or a page after a gap (it replaces everything). The chat merged is whole
+ *  (`since` null). */
 export function mergeChat(had: ChatPage | null, page: ChatPage): ChatPage {
   const old = had?.messages ?? [];
   if (page.since != null && had)
@@ -29,6 +30,7 @@ export function mergeChat(had: ChatPage | null, page: ChatPage): ChatPage {
       messages: [...old.filter(m => m.id <= page.since!), ...page.messages],
       hasMore: had.hasMore,
       start: had.start,
+      since: null,
     };
   const first = page.messages[0],
     last = old.at(-1);
@@ -37,8 +39,9 @@ export function mergeChat(had: ChatPage | null, page: ChatPage): ChatPage {
       messages: [...old.filter(m => m.id < first.id), ...page.messages],
       hasMore: had.hasMore,
       start: had.start,
+      since: null,
     };
-  return { messages: page.messages, hasMore: page.hasMore, start: page.start };
+  return { messages: page.messages, hasMore: page.hasMore, start: page.start, since: null };
 }
 
 export function loadChat(server: string, room: string, me: string): ChatPage | null {
@@ -49,7 +52,7 @@ export function loadChat(server: string, room: string, me: string): ChatPage | n
     const c = JSON.parse(raw) as ChatPage,
       limit = Date.now() - RETENTION.messages;
     const messages = c.messages.filter(m => m.at > limit); // the server deleted these (30 days)
-    return messages.length ? { ...c, messages } : null;
+    return messages.length ? { ...c, messages, since: null } : null; // kept whole (never a `since`)
   } catch {
     return null;
   }

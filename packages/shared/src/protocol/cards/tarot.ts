@@ -19,7 +19,7 @@ declare module './table.js' {
   }
   /** The Tarot's way of dealing (cards:deal-mode), from the next deal. */
   interface CardTableSettings {
-    dealMode?: DealMode;
+    dealMode: DealMode;
   }
   /** The Tarot's options, sent with the table whatever the game (the host's settings show them). */
   interface CardsTableView {

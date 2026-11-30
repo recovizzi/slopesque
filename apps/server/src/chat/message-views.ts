@@ -64,10 +64,24 @@ export function messageView(
     reply,
     reactions,
     data: Object.keys(data).length ? data : null,
-    preview: preview ? (old ? { ...preview, image: null } : preview) : null,
+    preview: preview ? previewView(preview, old) : null,
     media: mediaView(m, pic),
     scope: m.scope,
     editedAt: m.editedAt?.getTime() ?? null,
+  };
+}
+
+/** A link's preview as kept in the message's data (open jsonb, and the Redis cache of a week: kept before each field
+ *  was always written), every field set; its picture dropped after a week (deleted with the « preview » pictures). */
+export function previewView(p: LinkPreview, old: boolean): LinkPreview {
+  return {
+    kind: p.kind,
+    url: p.url,
+    site: p.site,
+    title: p.title,
+    text: p.text ?? null,
+    image: old ? null : (p.image ?? null),
+    embed: p.embed ?? null,
   };
 }
 

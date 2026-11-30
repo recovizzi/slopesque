@@ -64,7 +64,15 @@ export const publishBody = (d: Draft) => ({
   choices: d.kind === 'free' ? [] : d.choices,
   pics:
     d.kind === 'choices'
-      ? d.pics.map(p => (p ? { mediaId: p.mediaId, stickerId: p.stickerId, gif: p.gif } : null))
+      ? d.pics.map(p =>
+          p?.gif
+            ? { gif: p.gif }
+            : p?.stickerId
+              ? { stickerId: p.stickerId }
+              : p?.mediaId
+                ? { mediaId: p.mediaId }
+                : null,
+        )
       : [],
 });
 

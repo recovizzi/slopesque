@@ -39,10 +39,9 @@ export const envSchema = z.object({
   S3_BUCKET_DURABLE: z.string().default('slopesque-durable'),
   S3_BUCKET_CHAT: z.string().default('slopesque-chat'),
   STORAGE_QUOTA_GB: z.coerce.number().positive().default(50),
-  MIN_EXTENSION_VERSION: z
-    .string()
-    .regex(/^\d+(\.\d+)*$/)
-    .optional(), // an older extension is refused (default: apps/server/package.json « slopesque.minExtension », set by pnpm release --min-extension)
+  // the oldest extension accepted (an older one: « Mets l'extension à jour »); empty: the one engraved at the release
+  // (apps/server/package.json « slopesque.minExtension », written by pnpm release --min-extension), else 0.1.0
+  MIN_EXTENSION_VERSION: optional.refine(v => v === null || /^\d+(\.\d+)*$/.test(v), 'une version X.Y.Z, ou vide'),
   EXTENSION_DOWNLOAD_URL: z.url().default('https://github.com/recovizzi/slopesque/releases/latest'),
   ROBOT_DELAY_MS: z.coerce.number().int().min(0).default(900), // a card robot's thinking time (tests lower it)
   CODE_ATTEMPTS_PER_MINUTE: z.coerce.number().int().positive().default(10), // unknown codes per IP (tests raise it)

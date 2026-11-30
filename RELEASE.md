@@ -7,7 +7,7 @@ pnpm release              # demande tout : la version, ce qu'il faut publier
 pnpm release minor        # une nouveauté (patch : un correctif, major : un changement incompatible, ou X.Y.Z)
 pnpm release patch --only extension   # un petit changement de l'extension seulement (visuel…) : le serveur ne bouge pas
 pnpm release patch --only server      # le serveur seulement : son image et son déploiement
-pnpm release major --min-extension    # le serveur refusera les extensions plus anciennes (« Mets l'extension à jour »)
+pnpm release 0.2.0 --min-extension    # le serveur refusera les extensions plus anciennes (« Mets l'extension à jour »)
 pnpm release minor --dry-run          # les vérifications et le plan, sans rien changer
 ```
 
@@ -21,7 +21,12 @@ pnpm release minor --dry-run          # les vérifications et le plan, sans rien
 3. **Demande** ce qui manque :
    - le type de version : patch, minor, major, ou une version précise ;
    - ce qu'il faut publier : tout, l'extension, ou le serveur ;
-   - pour une majeure qui touche le serveur : s'il doit refuser les anciennes extensions.
+   - pour une majeure, ou quand le protocole a changé, qui touche le serveur : s'il doit refuser les anciennes
+     extensions.
+   - **Garde-fou du protocole** : si `PROTOCOL_VERSION` a changé depuis la dernière version (son tag), elle refuse
+     de continuer, avec la raison et la commande à relancer, sauf si tout est réuni : portée « tout »,
+     `--min-extension`, et une version incompatible (avant 1.0 la mineure suivante : 0.1.x → 0.2.0 ; ensuite la
+     majeure). `--dry-run` fait la même vérification et montre la ligne « protocole » du plan.
 4. **Affiche le plan** et attend **une** confirmation.
 5. **Publie** :
    - une seule version pour tout le projet : tous les `package.json` à `X.Y.Z` ;
@@ -54,18 +59,35 @@ vX.Y.Z ──▶ plan ──┬─▶ extension   zip Chrome, .crx Linux, .xpi s
 - **patch** : un correctif, rien ne change pour les joueurs.
 - **minor** : une nouveauté, compatible avec les extensions déjà installées.
 - **major** : un changement incompatible. Avec `--min-extension`, le serveur refuse les extensions plus anciennes
-  (page bloquante avec le lien de la dernière release) : à faire quand le protocole change.
+  (page bloquante avec le lien de la dernière release) : à faire quand le protocole change. **Avant 1.0**, un
+  changement incompatible est la mineure suivante (0.1.x → 0.2.0, la règle de semver pour 0.x) : `major` donnerait
+  1.0.0, réservé à une décision à part.
 
 Le protocole a une version (`PROTOCOL_VERSION`, `packages/shared/src/constants.ts`) : un changement qu'une extension
 installée ne peut pas suivre l'augmente, et rien n'est gardé pour l'ancienne. Le serveur refuse alors toute extension
-d'une autre version du protocole, même sans `--min-extension` ; l'option fait seulement dire à la page quelle version
-télécharger (sans elle, la page cite la version minimale actuelle). Donc : **protocole changé → `major
---min-extension`**, portée « tout ».
+d'une autre version du protocole, même sans `--min-extension`. Donc : **protocole changé → une version incompatible
+avec `--min-extension`**, portée « tout » (le garde-fou de `pnpm release` refuse le reste).
 
-> **La prochaine release** porte le protocole 2 (openspec `update-protocol-v2`, 2026-11-29 : l'extension 0.1.0 n'est
-> plus suivie). La faire avec `pnpm release major --min-extension` (portée « tout » ; `major` donne 1.0.0, ou une
-> version précise : `pnpm release 0.2.0 --min-extension`) : l'extension 0.1.0 est refusée et sa page dit quelle
-> version installer.
+### La version minimale de l'extension
+
+La page « Mets l'extension à jour » dit « il demande la X ou plus récente ». X vient, dans cet ordre :
+
+1. de `MIN_EXTENSION_VERSION` dans la configuration du serveur (`.env`, ou `infra/.env` sur la machine ; vide : pas de
+   forçage) — pour corriger à la main sans nouvelle version ;
+2. sinon de la version **gravée à la release** : `--min-extension` écrit `slopesque.minExtension` dans
+   `apps/server/package.json`, commité et étiqueté avec la version ; l'image du serveur construite depuis le tag le
+   garde (`/app/package.json`), le serveur le lit au démarrage ;
+3. sinon 0.1.0 (la première version publiée).
+
+Une extension plus ancienne que X est refusée (`outdated`) et la page nomme X. Une extension refusée pour son
+**protocole** n'est jamais renvoyée vers une version qu'elle a déjà : quand X ne la dépasse pas (avant la release qui le
+relève), la page nomme la première version incompatible après la sienne (0.1.0 → 0.2.0), la plus ancienne qui puisse
+parler un autre protocole.
+
+> **La prochaine release est la 0.2.0** et porte le protocole 2 (openspec `update-protocol-v2`, 2026-11-29 : l'extension
+> 0.1.0 n'est plus suivie ; 2026-11-30 : 0.2.0, pas 1.0.0). La faire avec **`pnpm release 0.2.0 --min-extension`**
+> (portée « tout ») : l'extension 0.1.0 est refusée et sa page dit « il demande la 0.2.0 ou plus récente » — ce
+> qu'elle dit déjà face à un serveur de cette branche avant la release.
 
 ## Déployer à la main : `pnpm deploy:prod`
 

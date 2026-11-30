@@ -2,7 +2,7 @@
 // may take, the pills' columns, my hand's fan, the clock. The components (PlayingCard, SeatPill, Hand, TableHead…) draw from it.
 import { hueColor } from '@slopesque/engines';
 import { CARD_GAME_NAMES } from '@slopesque/shared';
-import type { CardGameKey, CardSeatView, CardsView, Intent, IntentName, MemberView } from '@slopesque/shared';
+import type { CardGameKey, CardSeatView, CardsView, IntentArgs, IntentName, MemberView } from '@slopesque/shared';
 
 export type Suit = 'S' | 'H' | 'D' | 'C';
 export const SUIT_EMOJI: Record<Suit, string> = { S: '♠️', H: '♥️', D: '♦️', C: '♣️' };
@@ -84,7 +84,7 @@ export interface Late {
 /** What a table can ask (CardsStage answers): an intent to the server (its refusal shown under the table), take a
  *  seat (a full table: said on the button), propose a kick, open the rules. */
 export interface TableActions {
-  send: <N extends IntentName>(name: N, body?: Intent<N>) => void;
+  send: <N extends IntentName>(name: N, ...body: IntentArgs<N>) => void;
   join: () => void;
   kick: () => void;
   rules: () => void;

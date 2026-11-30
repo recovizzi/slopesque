@@ -61,7 +61,7 @@ describe.skipIf(!up)('Coinche', () => {
     host = await connect();
     a = await connect();
     for (const s of [host, a]) {
-      const j = await ask<RoomState>(s, 'room:join', { key });
+      const j = await ask<RoomState>(s, 'room:join', { key, after: null });
       if (!j.ok) throw new Error(j.error);
       if (s === a) me = j.value.me;
     }
@@ -95,6 +95,8 @@ describe.skipIf(!up)('Coinche', () => {
         .filter(([s]) => s !== seat)
         .every(([, h]) => h.every(x => x.r === 0)),
     ).toBe(true);
+    // a bid names its value and its trump (the engines' Coinche.Say): never completed by the server
+    expect(await ask(a, 'coinche:say', { kind: 'bid' })).toEqual({ ok: false, error: 'Demande invalide.' });
     if (g.contract)
       expect((await ask(a, 'coinche:say', { kind: 'bid', value: 80, suit: 'S' })).ok).toBe(g.contract.value < 80);
     const done = cards(host, v => !!v.coinche?.result || (v.coinche?.note !== '' && v.coinche?.phase === 'done'));

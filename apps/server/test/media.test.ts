@@ -86,7 +86,7 @@ describe.skipIf(!up)('pictures', () => {
       forceNew: true,
     });
     await new Promise(r => s.once('hello', r));
-    const j = await ask<RoomState>(s, 'room:join', { key });
+    const j = await ask<RoomState>(s, 'room:join', { key, after: null });
     expect(j.ok).toBe(true);
   }, 20_000);
   afterAll(() => {
@@ -112,7 +112,7 @@ describe.skipIf(!up)('pictures', () => {
     expect(img.headers.get('content-type')).toBe('image/webp');
     expect(img.headers.get('cache-control')).toMatch(/immutable/);
     const msg = nextEvent(s, 'message');
-    expect((await ask(s, 'chat:media', { mediaId: a.value.id, mentions: [] })).ok).toBe(true);
+    expect((await ask(s, 'chat:media', { text: '', replyTo: null, mediaId: a.value.id, mentions: [] })).ok).toBe(true);
     const m = (await msg) as Extract<SequencedEvent, { type: 'message' }>;
     expect(m.message.media).toMatchObject({ kind: 'image', src: a.value.url });
   });
@@ -147,7 +147,7 @@ describe.skipIf(!up)('pictures', () => {
   it('an upload is good only for the usage of its ticket; a ticket is used once', async () => {
     const r = await send(s, 'photo', await png(1, 2, 3));
     if (!r.ok) throw new Error(r.error);
-    expect((await ask(s, 'chat:media', { mediaId: r.value.id, mentions: [] })).ok).toBe(false);
+    expect((await ask(s, 'chat:media', { text: '', replyTo: null, mediaId: r.value.id, mentions: [] })).ok).toBe(false);
     const t = await ask<{ ticket: string; url: string }>(s, 'media:ticket', { usage: 'chat' });
     if (!t.ok) throw new Error(t.error);
     const once = async () =>
@@ -190,7 +190,7 @@ describe.skipIf(!up)('pictures', () => {
   });
 
   it('GIFs without a key: the reason, no crash', async () => {
-    const r = await ask<GifPage>(s, 'gif:search', { q: 'bravo', page: 0 });
+    const r = await ask<GifPage>(s, 'gif:search', { q: 'bravo', page: 0, provider: null });
     expect(r).toMatchObject({ ok: true, value: { items: [], error: 'no-key' } });
   });
 });

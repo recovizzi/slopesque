@@ -28,10 +28,10 @@ export interface EffectView {
 export const effectsIntents = {
   'effect:play': z.object({
     kind: z.enum(EFFECTS),
-    target: z.string().uuid().nullable().optional(),
+    target: z.string().uuid().nullable(), // a player's photo (hit, tomato, hammer); null: the whole screen
     pic: z
       .object({ kind: z.enum(['image', 'sticker', 'gif', 'emoji']), value: z.string().min(1).max(700_000) })
-      .optional(),
+      .nullable(), // the screamer's picture; null for the others
   }),
 } as const;
 

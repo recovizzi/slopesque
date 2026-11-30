@@ -6,7 +6,7 @@
 // and written by its service; the table keeps them with the others, unread (CardsTable.saveSettings).
 import { DiscoveryService } from '@nestjs/core';
 import type { Table } from '@slopesque/engines';
-import type { ActivityChoice, CardGameKey, CardsView } from '@slopesque/shared';
+import type { ActivityChoice, CardGameKey, CardsView, CardTableSettings } from '@slopesque/shared';
 import type { RoomRt } from '../../rooms/room-rt.js';
 
 export interface TableRt {
@@ -52,6 +52,8 @@ export interface CardGame {
   readonly seatsRule: string;
   /** Its number of seats until the host chooses. */
   readonly defaultPlayers: number;
+  /** Its own settings until the host chooses (the Hold'em's rules, the Coinche's target): the view always has them. */
+  readonly defaultSettings?: Partial<CardTableSettings>;
   /** It can be dealt « à l'ancienne » (cards:deal-mode): it reads the host's way of dealing (its `dealMode` setting)
    *  at each deal. */
   readonly classicDeal?: true;

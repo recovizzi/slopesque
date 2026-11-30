@@ -67,7 +67,7 @@ describe.skipIf(!up)('Demi-disque', () => {
     a = await connect();
     b = await connect();
     for (const s of [host, a, b]) {
-      const j = await ask<RoomState>(s, 'room:join', { key });
+      const j = await ask<RoomState>(s, 'room:join', { key, after: null });
       if (!j.ok) throw new Error(j.error);
       ids.push(j.value.me);
     }

@@ -55,7 +55,7 @@ async function player(name: string, key: string, code = newCode()) {
   });
   const hello = await new Promise<Hello>(r => s.once('hello', r));
   await ask(s, 'profile:update', { name });
-  const joined = await ask<RoomState>(s, 'room:join', { key });
+  const joined = await ask<RoomState>(s, 'room:join', { key, after: null });
   if (!joined.ok) throw new Error(joined.error);
   return { s, id: hello.account.id, code };
 }
@@ -64,7 +64,7 @@ type Player = Awaited<ReturnType<typeof player>>;
 /** `from` sends `text` claiming `mentions`: the server's answer, and the message `to` received (when sent). */
 async function send(from: Player, to: Player, text: string, mentions: unknown) {
   const got = nextEvent(to.s, 'message', e => e.message.text === text);
-  const r = await ask(from.s, 'chat:send', { text, mentions });
+  const r = await ask(from.s, 'chat:send', { replyTo: null, text, mentions });
   return { r, message: r.ok ? (await got).message : null };
 }
 const EVERYONE = [{ special: 'everyone', at: 0 }],
@@ -109,9 +109,11 @@ describe.skipIf(!up)('special mentions', () => {
   it('drops a special word not at its place, refuses an unknown one, counts them in the 10', async () => {
     const { message } = await send(a, b, 'salut @everyone', EVERYONE);
     expect(mentionsOf(message!.data)).toEqual([]);
-    expect((await ask(a.s, 'chat:send', { text: '@here', mentions: [{ special: 'here', at: 0 }] })).ok).toBe(false);
+    expect(
+      (await ask(a.s, 'chat:send', { replyTo: null, text: '@here', mentions: [{ special: 'here', at: 0 }] })).ok,
+    ).toBe(false);
     const many = Array.from({ length: 11 }, () => EVERYONE[0]);
-    expect((await ask(a.s, 'chat:send', { text: '@everyone', mentions: many })).ok).toBe(false);
+    expect((await ask(a.s, 'chat:send', { replyTo: null, text: '@everyone', mentions: many })).ok).toBe(false);
   });
 
   it('a card table: the seated players only, the author left out, frozen when sent', async () => {
@@ -135,7 +137,7 @@ describe.skipIf(!up)('special mentions', () => {
     // Hugo leaves the table, Léa sits: the message sent before still mentions Hugo only
     expect((await ask(b.s, 'table:leave')).ok).toBe(true);
     expect(await ask(a.s, 'table:join')).toMatchObject({ ok: true, value: 'ok' });
-    const page = (await ask<RoomState>(b.s, 'room:join', { key })) as { value: RoomState };
+    const page = (await ask<RoomState>(b.s, 'room:join', { key, after: null })) as { value: RoomState };
     const kept = page.value.chat.messages.find((m: MessageView) => m.id === sent.message!.id)!;
     expect(participantsOf(kept.data)).toEqual([b.id]);
     expect((await ask(a.s, 'table:leave')).ok).toBe(true);
@@ -148,21 +150,35 @@ describe.skipIf(!up)('special mentions', () => {
     expect(participantsOf(sent.message!.data)).toEqual([b.id]);
     // Zoé opens her panel again: the message still doesn't mention her, and still mentions Hugo
     d = await player('Zoé', key, d.code);
-    const page = (await ask<RoomState>(d.s, 'room:join', { key })) as { value: RoomState };
+    const page = (await ask<RoomState>(d.s, 'room:join', { key, after: null })) as { value: RoomState };
     const kept = page.value.chat.messages.find((m: MessageView) => m.id === sent.message!.id)!;
     expect(mentionsMe(kept, d.id)).toBe(false);
     expect(mentionsMe(kept, b.id)).toBe(true);
     // Léa edits it (openspec: add-message-edit): its participants stay those frozen when it was sent, Zoé still out
     const edited = nextEvent(b.s, 'message-edited', e => e.message.id === sent.message!.id);
     expect(
-      (await ask(a.s, 'chat:edit', { id: sent.message!.id, text: '@activity votez vite', mentions: ACTIVITY })).ok,
+      (
+        await ask(a.s, 'chat:edit', {
+          removeMedia: false,
+          id: sent.message!.id,
+          text: '@activity votez vite',
+          mentions: ACTIVITY,
+        })
+      ).ok,
     ).toBe(true);
     expect(participantsOf((await edited).message.data)).toEqual([b.id]);
     // a message edited to add its first « @activity »: those present now, Zoé with them
     const plain = await send(a, b, 'votez', []);
     const added = nextEvent(b.s, 'message-edited', e => e.message.id === plain.message!.id);
     expect(
-      (await ask(a.s, 'chat:edit', { id: plain.message!.id, text: '@activity votez', mentions: ACTIVITY })).ok,
+      (
+        await ask(a.s, 'chat:edit', {
+          removeMedia: false,
+          id: plain.message!.id,
+          text: '@activity votez',
+          mentions: ACTIVITY,
+        })
+      ).ok,
     ).toBe(true);
     expect(participantsOf((await added).message.data).sort()).toEqual([b.id, d.id].sort());
   }, 30_000);

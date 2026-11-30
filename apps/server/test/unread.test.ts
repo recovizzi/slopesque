@@ -80,14 +80,14 @@ const counted = (count: number, more: Partial<UnreadAnswer> = {}) => ({
 });
 const NOTHING = counted(0, { inGame: false });
 const say = async (p: Player, text: string, mentions: unknown[] = []) => {
-  const r = await ask<null>(p.s, 'chat:send', { text, mentions });
+  const r = await ask<null>(p.s, 'chat:send', { replyTo: null, text, mentions });
   if (!r.ok) throw new Error(r.error);
 };
 /** `p` mentions `who` at the start of a message. */
 const mention = (p: Player, who: Player, text: string) => say(p, `@${who.name} ${text}`, [{ id: who.id, at: 0 }]);
 /** The room's last message id, as `p` sees it. */
 const lastId = async (p: Player, key: string) => {
-  const r = await ask<RoomState>(p.s, 'room:join', { key });
+  const r = await ask<RoomState>(p.s, 'room:join', { key, after: null });
   if (!r.ok) throw new Error(r.error);
   return r.value.chat.messages.at(-1)!.id;
 };
@@ -110,8 +110,8 @@ describe.skipIf(!up)('the icon badge’s count', () => {
     key = admin('rooms:create', '--name', 'unread').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)![0];
     a = await player();
     b = await player();
-    expect((await ask(a.s, 'room:join', { key })).ok).toBe(true); // A first: the host
-    const jb = await ask<RoomState>(b.s, 'room:join', { key });
+    expect((await ask(a.s, 'room:join', { key, after: null })).ok).toBe(true); // A first: the host
+    const jb = await ask<RoomState>(b.s, 'room:join', { key, after: null });
     if (!jb.ok) throw new Error(jb.error);
     since = jb.value.chat.messages.at(-1)!.id; // « B a rejoint le salon. »: what A's panel saw last
   }, 20_000);
@@ -134,7 +134,7 @@ describe.skipIf(!up)('the icon badge’s count', () => {
     const top = await lastId(a, key);
     expect(await unread({ code: a.code, room: key, since: top })).toEqual(counted(0));
     const c = await player();
-    expect((await ask(c.s, 'room:join', { key })).ok).toBe(true);
+    expect((await ask(c.s, 'room:join', { key, after: null })).ok).toBe(true);
     for (let i = 0; i < 9; i++) await say(c, `c${i}`); // under the chat's limit (10 in 10 s)
     expect(await unread({ code: a.code, room: key, since: top - 1 })).toEqual(counted(9)); // C's
     // from before B's arrival: B's 2 and C's 9, 11, counted up to the cap (« 9+ »)
@@ -157,7 +157,7 @@ describe.skipIf(!up)('the icon badge’s count', () => {
   it('the messages that mention me, the room in the Chat or in a game; another member is not mentioned', async () => {
     const e = await player(),
       f = await player();
-    for (const p of [e, f]) expect((await ask(p.s, 'room:join', { key })).ok).toBe(true);
+    for (const p of [e, f]) expect((await ask(p.s, 'room:join', { key, after: null })).ok).toBe(true);
     expect((await ask(a.s, 'activity:choose', { choice: { activity: 'chat' } })).ok).toBe(true);
     const top = await lastId(a, key);
     await say(e, 'rien pour toi');
@@ -182,7 +182,7 @@ describe.skipIf(!up)('the icon badge’s count', () => {
     const g = await player(),
       h = await player(),
       i = await player();
-    for (const p of [g, h, i]) expect((await ask(p.s, 'room:join', { key })).ok).toBe(true);
+    for (const p of [g, h, i]) expect((await ask(p.s, 'room:join', { key, after: null })).ok).toBe(true);
     const top = await lastId(g, key); // in the Roulette (a community activity): the participants are those present
     for (let n = 0; n < 6; n++) await say(h, `h${n}`);
     for (let n = 0; n < 4; n++) await say(i, `i${n}`);
@@ -195,7 +195,7 @@ describe.skipIf(!up)('the icon badge’s count', () => {
     const j = await player(),
       k = await player(),
       l = await player();
-    for (const p of [j, k, l]) expect((await ask(p.s, 'room:join', { key })).ok).toBe(true);
+    for (const p of [j, k, l]) expect((await ask(p.s, 'room:join', { key, after: null })).ok).toBe(true);
     await say(j, 'qui joue ?');
     const mine = await lastId(j, key);
     for (let n = 0; n < 6; n++) await say(k, `k${n}`);

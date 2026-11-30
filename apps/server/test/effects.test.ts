@@ -60,7 +60,7 @@ describe.skipIf(!up)('/effet', () => {
     b = await connect();
     c = await connect();
     for (const s of [a, b, c]) {
-      const j = await ask<RoomState>(s, 'room:join', { key });
+      const j = await ask<RoomState>(s, 'room:join', { key, after: null });
       if (!j.ok) throw new Error(j.error);
       if (s === b) idB = j.value.me;
     }
@@ -72,44 +72,57 @@ describe.skipIf(!up)('/effet', () => {
 
   it('fireworks for everyone, three at once at most', async () => {
     const seen = fx(b);
-    for (let i = 0; i < 3; i++) expect((await ask(a, 'effect:play', { kind: 'firework' })).ok).toBe(true);
+    for (let i = 0; i < 3; i++)
+      expect((await ask(a, 'effect:play', { kind: 'firework', target: null, pic: null })).ok).toBe(true);
     expect((await seen).kind).toBe('firework');
-    expect(await ask(a, 'effect:play', { kind: 'firework' })).toMatchObject({
+    expect(await ask(a, 'effect:play', { kind: 'firework', target: null, pic: null })).toMatchObject({
       ok: false,
       error: "3 feux d'artifice sont déjà en cours : attends un instant.",
     });
   });
 
   it('on a photo: a player of the room, one at a time; confetti in his colour', async () => {
-    expect(await ask(c, 'effect:play', { kind: 'tomato' })).toMatchObject({ ok: false });
+    expect(await ask(c, 'effect:play', { kind: 'tomato', target: null, pic: null })).toMatchObject({ ok: false });
     expect(
-      await ask(c, 'effect:play', { kind: 'tomato', target: '00000000-0000-4000-8000-000000000000' }),
+      await ask(c, 'effect:play', { kind: 'tomato', target: '00000000-0000-4000-8000-000000000000', pic: null }),
     ).toMatchObject({ ok: false, error: "Ce joueur n'est pas dans le salon." });
     const seen = fx(b);
-    expect((await ask(c, 'effect:play', { kind: 'tomato', target: idB })).ok).toBe(true);
+    expect((await ask(c, 'effect:play', { kind: 'tomato', target: idB, pic: null })).ok).toBe(true);
     expect(await seen).toMatchObject({ kind: 'tomato', target: idB });
-    expect(await ask(c, 'effect:play', { kind: 'hammer', target: idB })).toMatchObject({
+    expect(await ask(c, 'effect:play', { kind: 'hammer', target: idB, pic: null })).toMatchObject({
       ok: false,
       error: 'Un effet est déjà en cours sur une photo : attends sa fin.',
     });
     const colour = fx(a);
-    expect((await ask(c, 'effect:play', { kind: 'confetti', target: idB })).ok).toBe(true);
+    expect((await ask(c, 'effect:play', { kind: 'confetti', target: idB, pic: null })).ok).toBe(true);
     expect(typeof (await colour).hue).toBe('number');
   });
 
   it('a screamer: an emoji, or an image relayed as it is; anything else refused', async () => {
     expect(
-      await ask(b, 'effect:play', { kind: 'screamer', pic: { kind: 'image', value: 'https://example.com/x.png' } }),
+      await ask(b, 'effect:play', {
+        kind: 'screamer',
+        target: null,
+        pic: { kind: 'image', value: 'https://example.com/x.png' },
+      }),
     ).toMatchObject({ ok: false });
     expect(
-      await ask(b, 'effect:play', { kind: 'screamer', pic: { kind: 'gif', value: 'https://evil.example/x.gif' } }),
+      await ask(b, 'effect:play', {
+        kind: 'screamer',
+        target: null,
+        pic: { kind: 'gif', value: 'https://evil.example/x.gif' },
+      }),
     ).toMatchObject({ ok: false });
     const png =
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
     const seen = fx(a);
-    expect((await ask(b, 'effect:play', { kind: 'screamer', pic: { kind: 'image', value: png } })).ok).toBe(true);
+    expect(
+      (await ask(b, 'effect:play', { kind: 'screamer', target: null, pic: { kind: 'image', value: png } })).ok,
+    ).toBe(true);
     expect((await seen).pic).toEqual({ kind: 'image', src: png });
-    expect(await ask(b, 'effect:play', { kind: 'screamer', pic: { kind: 'emoji', value: '😱' } })).toMatchObject({
+    expect(
+      await ask(b, 'effect:play', { kind: 'screamer', target: null, pic: { kind: 'emoji', value: '😱' } }),
+    ).toMatchObject({
       ok: false,
       error: 'Un screamer est déjà affiché : attends sa fin.',
     });

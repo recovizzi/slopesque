@@ -10,6 +10,7 @@ import {
   type ServerVersions,
   type GifRef,
   type Hello,
+  type IntentArgs,
   type IntentName,
   type IntentResults,
   type RoomState,
@@ -90,10 +91,11 @@ export function disconnect() {
   socket = null;
 }
 
-export async function request<N extends IntentName>(name: N, body: unknown = {}): Promise<Ack<IntentResults[N]>> {
+/** An intent, its body typed by the protocol (every field it requires), and its answer. */
+export async function request<N extends IntentName>(name: N, ...[body]: IntentArgs<N>): Promise<Ack<IntentResults[N]>> {
   if (!socket?.connected) return { ok: false, error: 'Pas de connexion au serveur.' };
   try {
-    return await socket.timeout(10_000).emitWithAck(name, body);
+    return await socket.timeout(10_000).emitWithAck(name, body ?? {});
   } catch {
     return { ok: false, error: 'Le serveur ne répond pas.' };
   }
@@ -109,7 +111,7 @@ export async function join(key: string, again = false) {
     me = useStore.getState().account?.id ?? '',
     server = useStore.getState().device.server;
   const had = cur?.room.key === key ? cur.chat : loadChat(server, key, me);
-  const r = await request('room:join', { key, ...(had?.messages.length ? { after: had.messages.at(-1)!.id } : {}) });
+  const r = await request('room:join', { key, after: had?.messages.at(-1)?.id ?? null });
   if (useStore.getState().device.roomKey !== key) return; // another room asked since
   if (r.ok) {
     const st = useStore.getState(),

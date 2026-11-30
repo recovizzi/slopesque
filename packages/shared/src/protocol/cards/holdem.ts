@@ -26,15 +26,16 @@ declare module './table.js' {
   }
   /** The Hold'em's rules chosen by the host (holdem:rules; default: the engines' DEFAULT_SETTINGS). */
   interface CardTableSettings {
-    holdemRules?: HoldemRules;
+    holdemRules: HoldemRules;
   }
 }
 
 export const holdemIntents = {
-  'holdem:act': z.object({
-    act: z.enum(['fold', 'check', 'call', 'raise', 'allin']),
-    to: z.number().int().min(1).max(100_000_000).optional(),
-  }),
+  /** The engines' moves (Holdem.Move): a raise says to how much, the others nothing. */
+  'holdem:act': z.discriminatedUnion('act', [
+    z.object({ act: z.enum(['fold', 'check', 'call', 'allin']) }),
+    z.object({ act: z.literal('raise'), to: z.number().int().min(1).max(100_000_000) }),
+  ]),
   'holdem:rules': z.object({
     stack: z
       .number()
@@ -50,7 +51,7 @@ export const holdemIntents = {
   'holdem:end': z.object({}),
 } as const;
 // holdem:act's moves are the engines' player moves (a blind or a bet is the server's, never an intent's)
-same<z.infer<(typeof holdemIntents)['holdem:act']>['act'], Holdem.Move['act']>(true);
+same<z.infer<(typeof holdemIntents)['holdem:act']>, Holdem.Move>(true);
 
 export interface HoldemResults {
   'holdem:act': null;

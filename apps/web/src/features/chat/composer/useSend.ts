@@ -93,12 +93,12 @@ export function useSend(d: SendDeps) {
       const e = parseEffect(arg, room.members);
       if ('error' in e) return note(e.error);
       if (e.kind === 'screamer') return scream(screamEmoji(arg));
-      fail(await request('effect:play', { kind: e.kind, target: e.target?.id ?? null }));
+      fail(await request('effect:play', { kind: e.kind, target: e.target?.id ?? null, pic: null }));
     } else if (name === 'host') {
       // refused while the host is here or away for less than 5 min: the server writes why, and when it will work
       const r = await request('host:ask');
       note(!r.ok ? r.error : r.value === 'already' ? "Tu es déjà l'hôte." : '');
-    } else if (name === 'kick') fail(await request('kick:ask', arg ? { name: arg } : {}));
+    } else if (name === 'kick') fail(await request('kick:ask', { name: arg || null }));
     else note(`Commande inconnue : /${word}. Commandes : /activity, /hote, /kick, /credit-social, /effet.`);
   }
 
@@ -119,7 +119,7 @@ export function useSend(d: SendDeps) {
       return note(
         "Ajoute d'abord une image (+ → Fichier, Sticker ou GIF) : elle partira en screamer. Ou /effet screamer 😱.",
       );
-    const r = await request('effect:play', { kind: 'screamer', pic });
+    const r = await request('effect:play', { kind: 'screamer', target: null, pic });
     if (!r.ok) return note(r.error);
     d.files.dropAttach();
   }
@@ -146,7 +146,7 @@ export function useSend(d: SendDeps) {
     const r = await request('chat:edit', {
       id: edit.id,
       ...written(text),
-      ...(edit.removeMedia ? { removeMedia: true } : {}),
+      removeMedia: !!edit.removeMedia,
     });
     if (!r.ok) return note(r.error);
     d.endEdit();

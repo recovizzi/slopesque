@@ -46,7 +46,7 @@ const enter = (activity: RoomState['activity']['activity'], messages: MessageVie
     hostId: 'me',
     members: [],
     activity: { activity } as RoomState['activity'],
-    chat: { messages, hasMore: false, start: null },
+    chat: { messages, hasMore: false, start: null, since: null },
   };
   act(() => useStore.setState({ account: { id: 'me', name: 'Léa', hue: 30 } as AccountView, room: room as RoomState }));
 };

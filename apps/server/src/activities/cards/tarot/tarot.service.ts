@@ -98,7 +98,7 @@ export class TarotGame implements CardGame {
     const t = (rt.slots.tarot = Tarot.deal(
       c.seats.map(s => s.id),
       rt.slots.tarot,
-      c.settings.dealMode ?? 'random',
+      c.settings.dealMode,
     ));
     await this.rooms.setLive(rt, 'cards', 'tarot');
     c.turnSince = Date.now();

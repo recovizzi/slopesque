@@ -63,7 +63,7 @@ describe.skipIf(!up)('Trou du cul', () => {
     host = await connect();
     a = await connect();
     for (const s of [host, a]) {
-      const j = await ask<RoomState>(s, 'room:join', { key });
+      const j = await ask<RoomState>(s, 'room:join', { key, after: null });
       if (!j.ok) throw new Error(j.error);
       if (s === a) me = j.value.me;
     }
@@ -99,7 +99,7 @@ describe.skipIf(!up)('Trou du cul', () => {
     expect(Object.values(end.tdc!.roles).sort()).toEqual(['neutre', 'president', 'tdc']);
     expect(end.seats.find(s => s.id === mine.id)?.credit).toBeNull();
     const score = async () =>
-      ((await ask<RoomState>(a, 'room:join', { key: keyOf })) as { value: RoomState }).value.members.find(
+      ((await ask<RoomState>(a, 'room:join', { key: keyOf, after: null })) as { value: RoomState }).value.members.find(
         m => m.id === me,
       )!.scores;
     const before = await score();
@@ -116,12 +116,12 @@ describe.skipIf(!up)('Trou du cul', () => {
     expect(((await ask<unknown[]>(a, 'palmares:get')) as { value: unknown[] }).value).toHaveLength(kept.value.length);
 
     // the game's lines belong to its session: back in the Chat, they are no longer this activity's (the clients hide them)
-    const during = ((await ask<RoomState>(a, 'room:join', { key: keyOf })) as { value: RoomState }).value;
+    const during = ((await ask<RoomState>(a, 'room:join', { key: keyOf, after: null })) as { value: RoomState }).value;
     expect(during.scope).toMatch(/^cards#\d+$/);
     expect(during.chat.messages.find(m => m.text.startsWith('Manche'))?.scope).toMatch(/^cards#\d+$/); // a session of the cards
-    await ask(a, 'chat:send', { text: 'bien joué', mentions: [] });
+    await ask(a, 'chat:send', { replyTo: null, text: 'bien joué', mentions: [] });
     await ask(host, 'activity:choose', { choice: { activity: 'chat' } });
-    const after = ((await ask<RoomState>(a, 'room:join', { key: keyOf })) as { value: RoomState }).value;
+    const after = ((await ask<RoomState>(a, 'room:join', { key: keyOf, after: null })) as { value: RoomState }).value;
     expect(after.scope).toMatch(/^chat#\d+$/);
     expect(after.chat.messages.find(m => m.text.startsWith('Manche'))?.scope).toMatch(/^cards#/); // not the Chat's session: hidden now
     expect(after.chat.messages.find(m => m.text === 'bien joué')?.scope ?? null).toBeNull(); // a player's message stays

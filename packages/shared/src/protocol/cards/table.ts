@@ -53,9 +53,9 @@ export type DealMode = (typeof DEAL_MODES)[number];
 
 /** The host's settings whatever the game: the robots' level. A game's own settings are added by its domain file
  *  (`declare module './table.js' { interface CardTableSettings { … } }`: the Hold'em's rules, the Coinche's target, the
- *  deal mode of the games dealt « à l'ancienne »). */
+ *  deal mode of the games dealt « à l'ancienne »). Each one always there: the default until the host chooses. */
 export interface CardTableSettings {
-  bots?: BotLevel;
+  bots: BotLevel;
 }
 /** The table, whatever the game, then each game's round (null: none). A game's own fields sent with the table
  *  whatever the game played are added by its domain file (the Tarot's `showTricks`, `art`; the Coinche's `next`). */

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// `pnpm release [patch|minor|major|X.Y.Z] [--only extension|server] [--min-extension] [--yes]` — a new version of
+// `pnpm release [patch|minor|major|X.Y.Z] [--only extension|server] [--min-extension] [--dry-run] [--yes]` — a new version of
 // Slopesque, from main, in one command (the principle of inspare's release script, for GitHub). See RELEASE.md.
 //   1. checks: clean working directory, on main up to date with origin, the CI green on its last commit;
 //   2. shows the commits since the last version, asks what is missing (the bump, what to release), shows the plan and
@@ -11,16 +11,20 @@
 // --only extension : a change of the extension only (a visual fix…): its packages, the server untouched.
 // --only server    : the server only: its image and its deployment, the extension unchanged.
 // --min-extension  : the server refuses the extensions older than this version (a change they can't follow).
+//                    Required when PROTOCOL_VERSION changed since the last release (release-guard.mjs), with everything
+//                    released together, at an incompatible version (0.1.x → 0.2.0).
 // --dry-run        : the checks and the plan only, nothing changed.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { join } from 'node:path';
+import { guardMessage, protocolGuard, protocolIn } from './release-guard.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const MANIFESTS = ['apps/extension', 'apps/server', 'apps/web', 'packages/engines', 'packages/shared', 'tests/e2e'].map(
   d => join(ROOT, d, 'package.json'),
 );
+const CONSTANTS = 'packages/shared/src/constants.ts'; // PROTOCOL_VERSION
 const SCOPES = { tout: 'tout', all: 'tout', extension: 'extension', serveur: 'serveur', server: 'serveur' };
 const fail = msg => {
   console.error(`\n✖ ${msg}`);
@@ -118,6 +122,16 @@ console.log(
     : 'Aucun commit depuis la dernière version.',
 );
 if (lastTag && !log) fail('rien de nouveau depuis la dernière version');
+const protocol = {
+  lastTag,
+  before: lastTag ? protocolIn(gitTry('show', `${lastTag}:${CONSTANTS}`)) : null,
+  now: protocolIn(readFileSync(join(ROOT, CONSTANTS), 'utf8')) ?? fail(`PROTOCOL_VERSION illisible dans ${CONSTANTS}`),
+};
+const protocolChanged = Boolean(lastTag) && protocol.before !== protocol.now;
+if (protocolChanged)
+  console.log(
+    `\n⚠ Le protocole a changé depuis ${lastTag} (${protocol.before ?? '?'} → ${protocol.now}) : voir RELEASE.md.`,
+  );
 
 let type = positional;
 if (!type)
@@ -139,13 +153,17 @@ if (!scope)
     SCOPES[(await ask('Que publier ? tout / extension / serveur [tout] : ', 'tout')).toLowerCase()] ??
     fail('réponse attendue : tout, extension ou serveur');
 let minExt = flag('min-extension');
-if (!minExt && type === 'major' && scope !== 'extension')
+if (!minExt && (type === 'major' || protocolChanged) && scope !== 'extension')
   minExt = /^o(ui)?$/i.test(
     await ask(
       `Le serveur doit-il refuser les extensions plus anciennes que ${tag} (changement incompatible) ? o / N [N] : `,
       'n',
     ),
   );
+// a protocol change goes out whole, with --min-extension, at an incompatible version (release-guard.mjs)
+const guard = protocolGuard({ ...protocol, scope, minExt, version });
+const refusal = guardMessage(guard, { ...protocol, version });
+if (refusal) fail(refusal);
 
 // ---- 3. the plan, one confirmation
 const parts = {
@@ -157,7 +175,7 @@ console.log(`\nPlan :
   version     v${current} → ${tag}  (tous les package.json)
   commit      chore(release): ${tag}
   tag         ${tag} (annoté, portée : ${scope})
-  publie      ${parts}${minExt ? `\n  serveur     refuse les extensions plus anciennes que ${tag}` : ''}
+  publie      ${parts}${minExt ? `\n  serveur     refuse les extensions plus anciennes que ${tag}` : ''}${guard.changed ? `\n  protocole   ${protocol.before} → ${protocol.now} (changé depuis ${lastTag})` : ''}
   ensuite     GitHub Actions → Release${scope === 'extension' ? '' : ' ; le déploiement attend ton approbation (environnement « production »)'}`);
 if (flag('dry-run')) {
   console.log("\n(--dry-run : rien n'a changé)");
