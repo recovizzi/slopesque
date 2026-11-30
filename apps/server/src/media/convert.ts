@@ -15,6 +15,8 @@ export interface Converted {
   /** The quality it was written at (the target's own: no loss beyond the first try). */
   quality: number;
   animated: boolean;
+  /** Its pictures (as decoded: the conversion keeps them all). */
+  frames: number;
   /** How many encodings it took. */
   tries: number;
 }
@@ -36,7 +38,7 @@ export async function convert(src: Decoded, t: Target): Promise<Converted> {
       .toBuffer({ resolveWithObject: true });
     tries++;
     if (data.length <= t.maxBytes || (quality === MIN_QUALITY && ++step >= SIZE_STEPS))
-      return done(data, info, quality, src.animated, tries);
+      return done(data, info, quality, src, tries);
     if (quality > MIN_QUALITY)
       quality = data.length > 2 * t.maxBytes ? MIN_QUALITY : Math.max(MIN_QUALITY, quality - 10);
     else
@@ -44,12 +46,13 @@ export async function convert(src: Decoded, t: Target): Promise<Converted> {
   }
 }
 
-const done = (data: Buffer, info: OutputInfo, quality: number, animated: boolean, tries: number): Converted => ({
+const done = (data: Buffer, info: OutputInfo, quality: number, src: Decoded, tries: number): Converted => ({
   data,
   width: info.width,
   height: info.pageHeight ?? info.height,
   quality,
-  animated,
+  animated: src.animated,
+  frames: src.frames,
   tries,
 });
 

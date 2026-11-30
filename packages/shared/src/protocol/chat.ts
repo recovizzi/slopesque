@@ -46,6 +46,9 @@ export interface MediaView {
   full: string | null;
   /** More than one picture (a GIF, an animated WebP): the viewer offers a GIF download, else a PNG. */
   animated: boolean;
+  /** Its pictures as stored (1: still; more: animated; 0: not ours — a provider's GIF — or gone): the viewer offers a
+   *  GIF download up to LIMITS.gifFrames (openspec add-image-viewer, Le GIF d'une longue animation). */
+  frames: number;
   w: number;
   h: number;
   gif: GifRef | null;
@@ -63,11 +66,21 @@ export interface GifRef {
   original: string | null;
 }
 /** A GIF kept before `original` existed (a message, the favourites, a cached page, the device's recent ones): with
- *  `original` set (null: unknown). */
+ *  `original` set — deduced from its link when the provider's links say it (openspec add-image-viewer, decision 11):
+ *  GIPHY's standard GIF is `giphy.gif` next to any of its renditions; a link that is already a GIF is its own —, else
+ *  null. */
 export const gifRefOf = (g: Omit<GifRef, 'original'> & { original?: string | null }): GifRef => ({
   ...g,
-  original: g.original ?? null,
+  original: g.original ?? standardGif(g.url),
 });
+const GIPHY_RENDITION =
+  /^(https:\/\/media\d*\.giphy\.com\/media\/(?:[\w.-]+\/)*[\w-]+\/)[\w.-]+\.(?:gif|webp)(?:\?.*)?$/i;
+/** The standard GIF of a provider's link, when it can be told from it. */
+function standardGif(url: string) {
+  const giphy = url.match(GIPHY_RENDITION);
+  if (giphy) return `${giphy[1]}giphy.gif`;
+  return /^https:\/\/([a-z0-9-]+\.)*klipy\.com\/[^?#]+\.gif(?:[?#].*)?$/i.test(url) ? url : null;
+}
 export interface LinkPreview {
   kind: 'card' | 'video';
   url: string;
