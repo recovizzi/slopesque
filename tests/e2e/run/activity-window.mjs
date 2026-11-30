@@ -15,7 +15,14 @@ const rows = frame =>
         return { left: b.left, top: b.top, width: b.width, bottom: b.bottom };
       };
       const seats = li.querySelector('.act-seats');
-      return { card: r(li.querySelector('.act-format')), seats: seats && r(seats) };
+      const label = li.querySelector('.act-seats small'),
+        counts = li.querySelector('.act-seats [role]');
+      return {
+        card: r(li.querySelector('.act-format')),
+        seats: seats && r(seats),
+        label: label && r(label),
+        counts: counts && r(counts),
+      };
     }),
   );
 const oneWidth = all => all.every(x => Math.abs(x.card.width - all[0].card.width) < 0.5);
@@ -50,6 +57,10 @@ export async function activityWindow({ A, a, b }) {
       ),
     `the games' cards one width (${usual.map(x => x.card.width.toFixed(0)).join(', ')} px), their numbers in a column beside them`,
   );
+  check(
+    seated.every(x => x.label && x.counts && x.label.bottom <= x.counts.top + 0.5 && x.label.top < x.counts.top),
+    '« Joueurs » above the counts of each game (the description keeps the width)',
+  );
   await shot(a.page, '07-activity-asked');
   await a.frame.locator('.act-picker [aria-label="Fermer"]').click();
 
@@ -61,8 +72,11 @@ export async function activityWindow({ A, a, b }) {
   check(
     oneWidth(narrow) &&
       narrow.filter(x => x.seats).every(x => x.seats.top >= x.card.bottom - 0.5) &&
+      narrow
+        .filter(x => x.seats)
+        .every(x => x.label.left < x.counts.left && Math.abs(x.label.top - x.counts.top) < x.counts.height) &&
       (await overflows(small.frame, '.act-picker')).length === 0,
-    `360 px: the games one width (${narrow[0].card.width.toFixed(0)} px), their numbers under them, nothing overflows`,
+    `360 px: the games one width (${narrow[0].card.width.toFixed(0)} px), their numbers under them, « Joueurs » beside the counts, nothing overflows`,
   );
   await shot(small.page, '07-activity-seats-360');
   await small.frame.locator('.act-picker [aria-label="Fermer"]').click();
