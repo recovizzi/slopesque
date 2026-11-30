@@ -67,11 +67,17 @@ tour complet (l'angle se cumule : 270° puis ⟳ va à 360°, pas à 0° par −
 au multiple de 360° le plus proche, par le plus court chemin. Zoom et rotation servent à regarder : jamais enregistrés,
 ni envoyés.
 
-Les contrôles MUST être placés d'après la **plus grande boîte**, jamais d'après l'image montrée : à gauche sous son coin
-bas gauche la pastille de **zoom** (« Dézoomer », « Zoomer », « Recentrer » : ajustée et centrée) et à sa droite la
-pastille de **rotation** ; sous son coin bas droit des boutons ronds : « Copier l'image », « Télécharger », « Ouvrir
-dans un nouvel onglet » ; le ✕ au-dessus de son coin haut droit. Ils sont donc à la même place pour une petite image
-et une grande, tournée ou zoomée (l'image passe dessous). Les contrôles MUST être des boutons ronds sombres éclaircis
+Les contrôles MUST être placés aux coins de la **taille maximale de l'image** : l'image droite, ses proportions
+gardées, aussi grande que la plus grande boîte le permet (au-delà de sa taille réelle pour une petite image), centrée
+dans la boîte — sa taille avant tout zoom. Sous son coin bas gauche la pastille de **zoom** (« Dézoomer », « Zoomer »,
+« Recentrer » : ajustée et centrée) et à sa droite la pastille de **rotation** ; sous son coin bas droit des boutons
+ronds : « Copier l'image », « Télécharger », « Ouvrir dans un nouvel onglet » ; le ✕ au-dessus de son coin haut droit,
+décalé vers la droite au-delà de l'encart s'il le couvrirait. Une petite image, montrée à sa taille (avec la taille
+minimale), garde ses contrôles aux coins de sa taille maximale : ils ne se resserrent jamais au milieu. Ils ne bougent
+ni quand l'image est zoomée, ni quand elle est tournée (l'image passe dessous). Quand la taille maximale est plus
+étroite que les contrôles (une image en hauteur, un panneau étroit), leur rangée MUST prendre sa **largeur minimale**
+(les deux pastilles, les trois boutons ronds et l'écart entre les deux groupes : 338 px), centrée sous l'image,
+gardée dans la zone assombrie : les deux groupes ne se chevauchent jamais. Les contrôles MUST être des boutons ronds sombres éclaircis
 (lisibles sur le fond assombri), les groupes une pastille arrondie, sur la surface de **verre** (flou, translucide ;
 opaque sans `backdrop-filter`). Chaque bouton d'icône MUST avoir un libellé accessible, l'infobulle de la
 bibliothèque, un anneau de focus visible et une cible d'au moins 32 × 32 px.
@@ -81,9 +87,20 @@ bibliothèque, un anneau de focus visible et une cible d'au moins 32 × 32 px.
 - **THEN** la photo grandit autour de ce visage, qui reste sous le pointeur ; le chat dessous ne défile pas et la page
   ne zoome pas
 
-#### Scenario: Les contrôles ne bougent pas
+#### Scenario: Les contrôles aux coins de l'image
+- **WHEN** Hugo ouvre une photo de 1200 × 800
+- **THEN** le ✕ est au-dessus de son coin haut droit, les pastilles sous son coin bas gauche, les boutons ronds sous
+  son coin bas droit ; zoomée ou tournée, rien ne bouge
+
+#### Scenario: Une petite image, les contrôles de sa taille maximale
 - **WHEN** Hugo ouvre une petite image de 120 × 80, puis une photo de 1200 × 800
-- **THEN** le ✕, les pastilles et les boutons ronds sont exactement à la même place dans les deux cas
+- **THEN** la petite est plus petite que la photo, mais le ✕, les pastilles et les boutons ronds sont exactement à la
+  même place dans les deux cas (les mêmes proportions : la même taille maximale)
+
+#### Scenario: Une image en hauteur
+- **WHEN** Hugo ouvre une image de 600 × 900, moins large que les contrôles
+- **THEN** le ✕ est au-dessus de son coin haut droit ; les pastilles et les boutons ronds forment une rangée de 338 px
+  centrée sous l'image, sans se chevaucher
 
 #### Scenario: Couvrir et revenir
 - **WHEN** Hugo double-clique sur la photo, puis double-clique encore

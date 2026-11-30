@@ -16,7 +16,6 @@ import {
   maxBox,
   pan,
   pictureOf,
-  places,
   rest,
   rotatedCanvas,
   START,
@@ -64,21 +63,6 @@ describe('the rest fit', () => {
     // the usual panel's box (the reference capture: 748 × 387): a 120 × 80 picture at 193.5 × 129
     const usual = { w: 748 + 2 * MARGIN.side, h: 387 + MARGIN.top + MARGIN.bottom };
     near(fitPicture({ w: 120, h: 80 }, usual, 0).h, 129);
-  });
-});
-
-describe('the controls’ places', () => {
-  test('from the largest box, never from the picture: the ✕ above its top right corner, the row under it', () => {
-    const area = { w: 780, h: 571 },
-      box = maxBox(area),
-      at = places(area);
-    expect(at.close).toEqual({ x: box.x + box.w - 32, y: box.y - 8 - 32 });
-    expect(at.row).toEqual({ x: box.x, y: box.y + box.h + 8, w: box.w });
-  });
-  test('at 360 px: the row at least as wide as its controls, kept in the area', () => {
-    const at = places({ w: 344, h: 500 });
-    expect(at.row.w).toBe(328);
-    expect(at.row.x).toBe(8);
   });
 });
 

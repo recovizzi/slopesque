@@ -65,13 +65,29 @@ toute la zone assombrie, centrée. Une **poignée de coin** tirée tourne l'imag
 et la zoome du rapport des distances au centre (fin / début), borné comme la molette (jamais sous l'ajustement) : le
 coin suit le pointeur.
 
-**Les contrôles et le ✕ sont placés d'après la plus grande boîte** (`places`), jamais d'après l'image montrée (retour
-de l'utilisateur, 2026-11-30, capture de référence : une image à sa taille la plus grande) : le ✕ au-dessus de son coin
-haut droit, la rangée des contrôles sous son bord bas, de sa largeur (au moins 328 px, centrée et ramenée dans la zone
-à 360 px). Ils ne bougent ni avec la taille de l'image, ni avec son zoom, ni avec sa rotation : elle passe dessous (d'où
-leur verre). Deux autres placements ont été montrés en captures pour comparer (B : les pastilles collées aux bords
-gauche et droit de la zone, en colonne ; C : une rangée de boutons au-dessus de la barre de réponse ; le ✕ en haut à
-droite de la zone) puis retirés du code ; le placement A est celui de la capture de référence. Rejeté : un zoom du
+**Les contrôles et le ✕ sont placés aux coins de la taille maximale de l'image** (`maxFit`, `places` ; retour de
+l'utilisateur, 2026-11-30, second tour : « taille max = taille maximum d'image avec le placement dans les angles en
+haut et en bas, et non taille max de la fenêtre de l'extension (taille max avant zoom) »). La taille maximale est
+l'image droite, ses proportions gardées, agrandie ou réduite pour tenir dans la plus grande boîte, centrée : le ✕
+au-dessus de son coin haut droit, la rangée des contrôles sous son bord bas, de sa largeur (les pastilles sous le coin
+bas gauche, les boutons ronds sous le coin bas droit). Une petite image montrée à sa taille (la taille minimale) garde
+les places de sa taille maximale : les contrôles ne se resserrent pas au milieu. Ni le zoom ni la rotation ne les
+déplacent (calculés d'après l'image droite : un quart de tour ne fait pas fuir la pastille sous le pointeur) ; l'image
+passe dessous, d'où leur verre.
+
+**Règle de l'image étroite** : la rangée a une **largeur minimale** (`CONTROLS_MIN` = 338 px : deux pastilles de
+106 px — trois boutons de 32 px, 2 px entre eux et à l'intérieur, la bordure — séparées de 6 px, trois boutons ronds
+de 32 px séparés de 6 px, et 12 px entre les deux groupes). Une taille maximale plus étroite (une image en hauteur, un
+panneau de 360 px) : la rangée prend cette largeur, **centrée sur l'image**, puis ramenée dans la zone à 8 px de ses
+bords. Les groupes ne se chevauchent jamais et restent dans la zone assombrie ; centrée plutôt qu'alignée à gauche,
+la rangée reste sous l'image. Le ✕ reste au-dessus du coin haut droit de l'image ; s'il couvrirait l'encart (une image
+en hauteur à 360 px, un long texte), il passe juste à droite de l'encart (mesuré), à la même hauteur.
+
+Placements montrés en captures pour comparer : A (la rangée sous la plus grande boîte entière, premier tour), B (les
+pastilles collées aux bords gauche et droit de la zone, en colonne), C (une rangée de boutons au-dessus de la barre de
+réponse), retirés du code ; D (second tour : les pastilles en colonne collées au bord gauche de la zone, les boutons
+ronds sous le coin bas droit de l'image comme ici), gardé hors de la branche en attendant le choix de l'utilisateur
+entre D et E. E, celui-ci, est le placement par défaut. Rejeté : un zoom du
 navigateur ou de la page (le panneau entier grandirait) ; `<img>` en taille réelle dans un défilement (pas de
 rotation, pas de zoom au pointeur) ; placer les contrôles d'après l'image montrée (ils se resserraient au milieu sur
 une petite image).

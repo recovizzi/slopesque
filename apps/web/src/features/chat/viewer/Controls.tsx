@@ -1,6 +1,6 @@
-// The image viewer's controls, under the largest box (openspec: add-image-viewer): on the left the zoom pill (out, in,
-// « Recentrer ») and the rotation pill (a quarter turn each way, « Remettre droit »); on the right round buttons —
-// « Copier l'image » (turned by the angle shown), « Télécharger » (its small menu: WebP as it is, PNG or GIF — a long
+// The image viewer's controls, under the picture's largest size (openspec: add-image-viewer): under its bottom left
+// corner the zoom pill (out, in, « Recentrer ») and the rotation pill (a quarter turn each way, « Remettre droit »);
+// under its bottom right corner round buttons — « Copier l'image » (turned by the angle shown), « Télécharger » (its small menu: WebP as it is, PNG or GIF — a long
 // animation: WebP only, a note says why) and « Ouvrir dans un nouvel onglet ». Glass: the picture zoomed or turned
 // passes under them. Each says its name in the library's tooltip.
 import {

@@ -1,6 +1,7 @@
 // The image viewer's logic, pure (openspec: add-image-viewer): which picture a message shows in it, the largest box it
 // may take (the area minus the info box's and the controls' margins) and where it rests in it (a small picture
-// enlarged to a minimum), where the controls go (from that box, never from the picture shown), its view — zoom
+// enlarged to a minimum), where the controls go (at the corners of the picture's largest size, never from the picture
+// shown), its view — zoom
 // (relative to its rest size, never below), pan (bounded: inside the area while smaller, covering it once larger),
 // quarter turns (cumulated: never back across a full turn) and a free angle —, the zoom around a point, « couvrir », a
 // corner dragged round its centre (turning and zooming), the canvas of a copy turned by any angle, the download's
@@ -24,8 +25,15 @@ export const MARGIN = { top: 56, bottom: 128, side: 16 };
 /** A small picture opens enlarged until its long side is this share of the largest box's short side (never beyond the
  *  box): half — about 195 px in the usual panel, readable, at most ×3 for the usual small pictures. */
 export const MIN_SHARE = 0.5;
-/** The controls' row under the picture: at least this wide (two pills, three round buttons, at 360 px). */
-export const CONTROLS_MIN = 328;
+const GAP = 8,
+  BUTTON = 32,
+  /** A pill of three buttons (zoom, rotation): three 32 px buttons, 2 px apart, 2 px inside, its 1 px border. */
+  PILL = 3 * BUTTON + 2 * 2 + 2 * 2 + 2,
+  /** Between the controls (the row's gap, --space-3). */
+  SPACE = 6;
+/** The controls' row at its narrowest: the two pills, the three round buttons, and between the two groups twice the
+ *  row's gap (338 px: it holds in a 360 px panel, 8 px from each side). */
+export const CONTROLS_MIN = 2 * PILL + SPACE + 2 * SPACE + 3 * BUTTON + 2 * SPACE;
 /** The most the picture is zoomed (relative to its rest size), unless « couvrir » needs more. */
 export const MAX_ZOOM = 8;
 /** One step of the zoom buttons and keys. */
@@ -107,17 +115,40 @@ export function fitPicture(pic: Size, area: Size, quarter: number): Fit {
   return { w: pic.w * k, h: pic.h * k, cx: box.x + box.w / 2, cy: box.y + box.h / 2 };
 }
 
-const GAP = 8,
-  BUTTON = 32;
-/** Where the ✕ and the controls' row go: from the largest box, never from the picture shown (the same places for a
- *  small picture and a large one, turned or zoomed) — the ✕ above its top right corner, the row under its bottom edge,
- *  as wide (CONTROLS_MIN at least, kept in the area). */
-export function places(area: Size) {
+/** A box of the area: its top left corner, its size. */
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** The picture at its largest size before any zoom: upright, its proportions kept, as large as the largest box allows
+ *  (beyond its own size: a small picture's too), centred in it. The controls sit at its corners. */
+export function maxFit(pic: Size, area: Size): Box {
   const box = maxBox(area),
+    k = Math.min(box.w / pic.w, box.h / pic.h),
+    w = pic.w * k,
+    h = pic.h * k;
+  return { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h };
+}
+
+/** Where the ✕ and the controls' row go: at the corners of the picture's largest size (maxFit; the picture upright,
+ *  never its turn, its zoom nor the size it is shown at: a small picture's controls are where its largest size puts
+ *  them, and nothing moves while it is turned or zoomed). The ✕ above the box's top right corner — moved right past the
+ *  info box (`info`: its right and bottom edges in the area) when it would cover it. The row under its bottom edge, as
+ *  wide: the zoom and rotation pills under its bottom left corner, the round buttons under its bottom right one. A box
+ *  narrower than the controls (CONTROLS_MIN: a portrait picture, a narrow panel): the row that wide, centred on the box
+ *  — the groups never overlap —, kept in the area. */
+export function places(pic: Size, area: Size, info: { right: number; bottom: number } | null = null) {
+  const box = maxFit(pic, area),
     w = Math.min(Math.max(box.w, CONTROLS_MIN), area.w - 2 * GAP);
   const inside = (x: number, width: number) => Math.max(GAP, Math.min(x, area.w - GAP - width));
+  const y = Math.max(GAP, box.y - GAP - BUTTON);
+  let x = box.x + box.w - BUTTON;
+  if (info && y < info.bottom + GAP && x < info.right + GAP) x = info.right + GAP;
   return {
-    close: { x: inside(box.x + box.w - BUTTON, BUTTON), y: Math.max(GAP, box.y - GAP - BUTTON) },
+    close: { x: inside(x, BUTTON), y },
     row: { x: inside(box.x + (box.w - w) / 2, w), y: box.y + box.h + GAP, w },
   };
 }
