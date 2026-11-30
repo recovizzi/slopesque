@@ -14,7 +14,8 @@ l'ouvrir ailleurs, voir qui l'a envoyée, y répondre ou y réagir sans la quitt
 clair et en sombre ; à 360 px.
 
 **Non-Goals :** une galerie (défiler les images du salon) ; enregistrer un zoom ou une rotation ; modifier l'image ;
-le pincement à deux doigts (question ouverte) ; intercepter le zoom du navigateur (Ctrl + / Ctrl −).
+le pincement à deux doigts (plus tard, avec un format mobile du panneau) ; intercepter le zoom du navigateur (Ctrl + /
+Ctrl −).
 
 ## Decisions
 
@@ -42,14 +43,38 @@ d'emoji est ouverte (elle se ferme d'abord).
 ### 3. Une géométrie pure : ajustement, zoom, déplacement, couverture, rotation
 
 L'état de vue : `scale` (≥ 1, relatif à l'ajustement), `x`, `y` (le décalage du centre de l'image), `quarter`
-(quarts de tour des boutons) et `free` (degrés de la rotation libre). L'ajustement de base contient l'image tournée de
-ses quarts de tour dans la zone laissée libre (une marge en haut pour le ✕ et l'encart, en bas pour les contrôles et
-la barre de réponse), sans dépasser sa taille réelle. Le zoom autour d'un point garde ce point sous le pointeur ; le
-déplacement est borné (plus petite que la zone : l'image y reste entière ; plus grande : elle la couvre, sans bord
-vide) ; « couvrir » met l'image à l'échelle qui remplit toute la zone assombrie, centrée. Les contrôles et le ✕ sont
-placés d'après l'ajustement de base, pas d'après le zoom : ils ne bougent pas quand l'image grandit, elle passe dessous
-(d'où leur verre). Rejeté : un zoom du navigateur ou de la page (le panneau entier grandirait) ; `<img>` en taille
-réelle dans un défilement (pas de rotation, pas de zoom au pointeur).
+(quarts de tour des boutons, **cumulés** : jamais ramenés entre 0 et 3) et `free` (degrés de la rotation libre).
+L'angle montré est `quarter × 90 + free` : passer un tour complet ne fait jamais repartir l'image en arrière (270° puis
+⟳ = 360°, la transition CSS va de 270 à 360) ; « Remettre droit » va au multiple de 360° le plus proche de l'angle
+(`quarter` = 4 × arrondi(angle / 360), `free` = 0), par le plus court chemin. Un quart de tour garde la rotation libre
+(⟳ tourne toujours de 90° exactement).
+
+La **plus grande boîte** (`maxBox`) est la zone moins ses marges (en haut 56 px pour l'encart et le ✕, en bas 128 px
+pour les contrôles et la barre de réponse, 16 px sur les côtés). L'ajustement de base contient l'image tournée de ses
+quarts de tour dans cette boîte, sans dépasser sa taille réelle ; une petite image est agrandie jusqu'à ce que son plus
+grand côté atteigne la **moitié du plus petit côté de la boîte** (`MIN_SHARE` = 0,5), jamais au-delà de la boîte.
+Pourquoi la moitié : à la largeur habituelle (une boîte d'environ 750 × 390 px), une image de 64 à 190 px s'affiche à
+≈ 195 px, assez pour la lire sans la confondre avec la vignette (300 × 220 px au plus dans le chat) ; au-delà d'un
+agrandissement de 3 environ, une petite image devient floue, et la moitié le limite pour les images courantes
+(une icône de 32 px reste un cas rare). Le grand côté plutôt que le petit : une bande de 400 × 20 n'est pas étirée
+à 4 000 px avant d'être ramenée à la boîte.
+
+Le zoom autour d'un point garde ce point sous le pointeur ; le déplacement est borné (plus petite que la zone : l'image
+y reste entière ; plus grande : elle la couvre, sans bord vide) ; « couvrir » met l'image à l'échelle qui remplit
+toute la zone assombrie, centrée. Une **poignée de coin** tirée tourne l'image (l'angle du pointeur autour du centre)
+et la zoome du rapport des distances au centre (fin / début), borné comme la molette (jamais sous l'ajustement) : le
+coin suit le pointeur.
+
+**Les contrôles et le ✕ sont placés d'après la plus grande boîte** (`places`), jamais d'après l'image montrée (retour
+de l'utilisateur, 2026-11-30, capture de référence : une image à sa taille la plus grande) : le ✕ au-dessus de son coin
+haut droit, la rangée des contrôles sous son bord bas, de sa largeur (au moins 328 px, centrée et ramenée dans la zone
+à 360 px). Ils ne bougent ni avec la taille de l'image, ni avec son zoom, ni avec sa rotation : elle passe dessous (d'où
+leur verre). Deux autres placements ont été montrés en captures pour comparer (B : les pastilles collées aux bords
+gauche et droit de la zone, en colonne ; C : une rangée de boutons au-dessus de la barre de réponse ; le ✕ en haut à
+droite de la zone) puis retirés du code ; le placement A est celui de la capture de référence. Rejeté : un zoom du
+navigateur ou de la page (le panneau entier grandirait) ; `<img>` en taille réelle dans un défilement (pas de
+rotation, pas de zoom au pointeur) ; placer les contrôles d'après l'image montrée (ils se resserraient au milieu sur
+une petite image).
 
 ### 4. La molette en écouteur non passif
 
@@ -67,7 +92,11 @@ elle était animée, le serveur refuse le PNG en clair et le Toast le dit.
 
 ### 6. Copier : `ClipboardItem` avec une promesse, sans permission nouvelle
 
-Copier lit l'image, la dessine sur un `OffscreenCanvas` tournée du quart de tour en cours et en fait un PNG.
+Copier lit l'image, la dessine sur un `OffscreenCanvas` tournée de l'**angle en cours** (quarts de tour et rotation
+libre ; `rotatedCanvas` : le canevas a la taille de la boîte de l'image tournée, ses coins transparents) et en fait un
+PNG. Une image animée envoyée donne sa première image (`createImageBitmap`), et le Toast le dit. Le GIF d'un
+fournisseur n'est pas redessiné (son fichier vient d'ailleurs, et seule sa première image partirait) : son **lien**
+(son GIF standard, sinon le fichier montré) est copié en texte, « Lien du GIF copié ».
 `navigator.clipboard.write([new ClipboardItem({ 'image/png': promesse })])` est appelé tout de suite dans le clic
 (la promesse se résout après) : l'activation par le geste n'expire pas pendant la lecture. Le cadre du panneau a déjà
 `allow="clipboard-write"` (`panel-core.js`) ; aucune permission `clipboardWrite` dans le manifeste : elle afficherait
@@ -75,28 +104,58 @@ un avertissement à la mise à jour et désactiverait l'extension publiée jusqu
 suffit. Une page hôte qui interdit le presse-papiers à ses cadres (`Permissions-Policy`) fait échouer la copie : le
 Toast le dit (« Le navigateur a refusé la copie… »). Rejeté : `document.execCommand('copy')` (texte seulement).
 
-### 7. Télécharger : le fichier du serveur, son nom
+### 7. Télécharger : le fichier du serveur, le nom du panneau
 
 `fetch(GET /media/:id/download?as=…)` (l'identifiant pris dans `src` : la route rend la grande version, sinon la
-seule) puis un lien `download` sur l'objet reçu, nommé comme le serveur le dit (`Content-Disposition`, lisible depuis
-le panneau : `Access-Control-Expose-Headers`). Un refus du serveur (400 : format qui ne convient pas ; 429 : trop de
-téléchargements) est dit tel quel dans un Toast. Tous les serveurs du protocole 2 ont la route : aucun repli sur
-l'appareil (le PNG dessiné sur un canevas et le Toast « ce serveur ne convertit pas » sont retirés). Le GIF d'un
-fournisseur se télécharge chez lui (`GifRef.original`, son GIF standard ; sans lui, le fichier montré). Rejeté :
-naviguer vers la route (une erreur remplacerait le panneau dans son cadre).
+seule) puis un lien `download` sur l'objet reçu. Le **nom** est donné par le panneau, qui connaît le message :
+`slopesque-<auteur>-<AAAA-MM-JJ-HHmm>.<ext>` (`downloadName` : le nom actuel de l'auteur décomposé en NFD, ses accents
+retirés, en minuscules, tout autre signe remplacé par `-`, 32 signes au plus ; sans rien d'utilisable, pas d'auteur ;
+l'heure du message dans le fuseau du joueur). Le serveur garde son `Content-Disposition`
+(`slopesque-<id>.<ext>`) pour un lien direct (ouvert hors du panneau). Un refus du serveur (400 : format qui ne
+convient pas, animation trop longue ; 429 : trop de téléchargements) est dit tel quel dans un Toast. Tous les serveurs
+du protocole 2 ont la route : aucun repli sur l'appareil. Le GIF d'un fournisseur se télécharge chez lui
+(`GifRef.original`, son GIF standard ; sans lui, le fichier montré) sous le même nom. Rejeté : naviguer vers la route
+(une erreur remplacerait le panneau dans son cadre) ; le nom du serveur (il ne connaît que l'identifiant de l'image,
+pas le message ni le fuseau du joueur).
 
 ### 8. La réponse réutilise le champ du chat
 
 La barre de réponse prend les pièces du champ : `TextInput`, `useSuggestions` / `SuggestionList` et `useDraft` (les
 suggestions d'emoji `:co` et de mentions `@`, sans commande : `plain`), `outgoing()` (le texte et ses mentions tels
 qu'ils partent, extrait d'`useSend`), la fenêtre d'emoji. Un seul emoji (après les `:codes:`, un graphème emoji ou un
-emoji du salon `:nom:`) part en réaction (`chat:react`) ; sinon `chat:send` avec `replyTo`. Rejeté : monter le
+emoji du salon `:nom:`) part en réaction (`chat:react`), sauf si je l'ai déjà mis (une réaction ne se met qu'une fois :
+il part alors en réponse, retour du 2026-11-30, plutôt qu'un Toast « déjà mise ») ; sinon `chat:send` avec `replyTo`. Rejeté : monter le
 `Composer` entier (commandes, pièces jointes, brouillon gardé, barres de réponse et de modification : tout ce que la
 visionneuse ne veut pas).
 
-### 9. Verre
+### 9. Verre : une seule surface
 
-Une surface `glass` (`design/primitives/glass.css`) : encre sombre translucide sur la page floutée, texte blanc, la
-même dans les deux thèmes, opaque sans `backdrop-filter` ; prise par `IconButton tone="glass"` et `Toolbar
-tone="glass"`. L'encart et la barre de réponse sont des panneaux du thème, presque opaques et floutés, pour rester
-lisibles quand l'image passe dessous.
+Une surface `glass` (`design/primitives/glass.css`) : encre sombre translucide sur la page floutée, texte et icônes
+clairs, la même dans les deux thèmes, opaque sans `backdrop-filter` ; prise par `IconButton tone="glass"`, `Toolbar
+tone="glass"` et `Glass` (un bloc : l'encart et la barre de réponse de la visionneuse, retour de l'utilisateur du
+2026-11-30 : une seule surface, celle des boutons ronds, qu'il aime). Dedans, un champ (`TextInput`) est sombre, son
+texte clair, son texte indicatif à la couleur atténuée de la surface. Les poignées de rotation sont de petits points
+de la même encre (`--glass-tint`, un jeton), cerclés de clair. L'encart est toujours ouvert (auteur · heure, puis le
+texte) : plus de repli au survol ni d'épingle. Rejeté : les panneaux du thème (clairs en thème clair, une deuxième
+surface à côté des boutons sombres).
+
+### 10. Une longue animation n'est pas convertie en GIF
+
+`MediaView.frames` (toujours envoyé) : le nombre d'images du fichier gardé, posé à la conversion (`media.frames`,
+migration ; 1 pour une image fixe, 0 pour ce qui n'est pas à nous ou plus là). La conversion en GIF ne se fait que
+jusqu'à `LIMITS.gifFrames` = **60 images** : le banc d'essai (sharp, un fil, WSL2) mesure ≈ 50 ms par image d'un mème
+480 × 270 (30 images : 1,5 s ; 60 : 2,9 s ; 90 : 4,0 s ; 120 : 5,7 s) et ≈ 80 ms en 640 × 360 (60 : 4,7 s ; 90 :
+7,5 s ; 150 : 23 s). 60 images (2 à 3 s d'un mème à 20–25 images par seconde) gardent l'attente sous 5 s pour les
+tailles courantes. Au-delà, le menu ne propose que le WebP, avec la note « GIF indisponible pour une longue animation :
+télécharge-la en WebP. », et le serveur refuse `as=gif` (400) en comptant les images du vrai fichier. Rejeté :
+`gifDownload: boolean` (une décision plutôt qu'un fait ; le nombre d'images sert aussi au panneau pour dire pourquoi).
+
+### 11. Le GIF d'un fournisseur sans `original`
+
+Cause du « pas de GIF » vu sur un GIF d'un fournisseur (2026-11-30) : la chaîne est juste quand `original` est là
+(GIPHY `images.original.url`, KLIPY `file.hd.gif.url`, vérifié par des tests sur des réponses réalistes), mais un GIF
+gardé **avant** ce champ — les GIF récents de l'appareil, les favoris du compte, un ancien message, une page en cache —
+est complété par `gifRefOf` à `original: null`, et le menu ne proposait alors que « WebP (tel quel) ». `gifRefOf`
+déduit désormais le GIF standard d'un lien GIPHY (`https://mediaN.giphy.com/media/<…>/<id>/<rendu>.<ext>` →
+`…/<id>/giphy.gif`, le nom que GIPHY donne à l'original) ; un lien KLIPY déjà en `.gif` est son propre GIF. Un GIF
+KLIPY en WebP sans `original` garde « WebP (tel quel) » (le nom de ses autres tailles ne se déduit pas de son lien).

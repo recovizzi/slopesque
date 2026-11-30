@@ -1,9 +1,10 @@
 // A stored picture as a download (openspec: media-storage, Télécharger une image): the WebP as kept, a still picture
-// converted to PNG, an animated one to a standard GIF; refused in clear otherwise. Orientation as stored. A conversion
+// converted to PNG, an animated one to a standard GIF (LIMITS.gifFrames pictures at most: a longer one takes too
+// long, openspec add-image-viewer); refused in clear otherwise. Orientation as stored. A conversion
 // is kept a few minutes in memory (a GIF of a long animation takes seconds: the same meme downloaded by several
 // players, or twice, is converted once; two asks at the same time share the one conversion).
 import sharp from 'sharp';
-import { MINUTE } from '@slopesque/shared';
+import { LIMITS, MINUTE } from '@slopesque/shared';
 import { UserError } from '../errors.js';
 
 export type DownloadAs = 'webp' | 'png' | 'gif';
@@ -23,6 +24,10 @@ export async function convertDownload(webp: Buffer, as: 'png' | 'gif'): Promise<
     return sharp(webp).png().toBuffer();
   }
   if (pages < 2) throw new UserError("Cette image n'est pas animée : télécharge-la en PNG ou en WebP.");
+  if (pages > LIMITS.gifFrames)
+    throw new UserError(
+      `Animation trop longue pour un GIF (${pages} images, ${LIMITS.gifFrames} au plus) : télécharge-la en WebP.`,
+    );
   // the fastest palette, no dithering: a download waits on it (about 60 ms a picture on one core)
   return sharp(webp, { animated: true }).gif({ effort: 1, dither: 0 }).toBuffer();
 }

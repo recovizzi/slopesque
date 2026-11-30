@@ -1,13 +1,15 @@
-/* The glass surface (`.glass`: IconButton tone="glass", Toolbar tone="glass"): a lightened ink, translucent over the
-   page blurred behind it, light text and icons, the same in both themes (it lies over a dark backdrop or a picture:
-   the image viewer's controls). A browser without backdrop-filter shows it opaque. The pieces inside read their
-   colours from it (--muted, --text, --surface-2: an IconButton in a glass Toolbar). Its focus ring is light.
-   Custom properties: --glass-opacity (the share of its tint, 72%; 100% = opaque). */
+/* The glass surface (`.glass`: IconButton tone="glass", Toolbar tone="glass", Glass): a lightened ink (the token
+   --glass-tint), translucent over the page blurred behind it, light text and icons, the same in both themes (it lies
+   over a dark backdrop or a picture: the image viewer's controls, info box and reply bar). A browser without
+   backdrop-filter shows it opaque. The pieces inside read their colours from it (--muted, --text, --surface-2: an
+   IconButton in a glass Toolbar; --bg, --border: a TextInput in a Glass, dark, its placeholder light enough). Its
+   focus ring is light. Custom properties: --glass-opacity (the share of its tint, 72%; 100% = opaque). */
 .glass {
-  --glass-tint: color-mix(in srgb, var(--ink) 82%, var(--on-color));
   --muted: color-mix(in srgb, var(--on-color) 86%, transparent);
   --text: var(--on-color);
   --surface-2: color-mix(in srgb, var(--on-color) 18%, transparent);
+  --bg: color-mix(in srgb, var(--on-color) 10%, transparent);
+  --border: color-mix(in srgb, var(--on-color) 24%, transparent);
   background: color-mix(in srgb, var(--glass-tint) var(--glass-opacity, 72%), transparent);
   backdrop-filter: blur(12px) saturate(1.4);
   color: var(--on-color);
@@ -17,6 +19,10 @@
 }
 .icon-btn.glass:hover {
   background: color-mix(in srgb, var(--glass-tint), var(--on-color) 22%);
+}
+.glass ::placeholder {
+  color: color-mix(in srgb, var(--on-color) 62%, transparent);
+  opacity: 1;
 }
 .glass:focus-visible,
 .glass .icon-btn:focus-visible {

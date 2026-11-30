@@ -1,7 +1,8 @@
-// The image viewer's controls, under the picture (openspec: add-image-viewer): on the left the zoom pill (out, in,
+// The image viewer's controls, under the largest box (openspec: add-image-viewer): on the left the zoom pill (out, in,
 // « Recentrer ») and the rotation pill (a quarter turn each way, « Remettre droit »); on the right round buttons —
-// « Copier l'image », « Télécharger » (its small menu: WebP as it is, PNG or GIF), « Ouvrir dans un nouvel onglet ».
-// Glass: the picture zoomed or turned passes under them. Each says its name in the library's tooltip.
+// « Copier l'image » (turned by the angle shown), « Télécharger » (its small menu: WebP as it is, PNG or GIF — a long
+// animation: WebP only, a note says why) and « Ouvrir dans un nouvel onglet ». Glass: the picture zoomed or turned
+// passes under them. Each says its name in the library's tooltip.
 import {
   useState,
   type CSSProperties,
@@ -12,22 +13,36 @@ import {
 } from 'react';
 import { IconButton, Menu, MenuItem, Popover, Toolbar } from '../../../design';
 import { copyPicture, downloadPicture, openInTab } from './actions';
-import { downloadChoices, rest, step, turn, upright, type Picture, type Size, type View } from './model';
+import {
+  downloadChoices,
+  rest,
+  step,
+  turn,
+  upright,
+  type DownloadAs,
+  type Picture,
+  type Size,
+  type View,
+} from './model';
 import type { Act } from './Picture';
 
 interface ControlsProps {
   style: CSSProperties;
   pic: Picture;
-  quarter: number;
+  /** The angle shown (°): the copy's. */
+  angle: number;
   act: Act;
   setView: Dispatch<SetStateAction<View>>;
   size: Size | null;
+  /** The downloaded file's name, given its extension. */
+  name: (ext: DownloadAs) => string;
   link: RefObject<HTMLAnchorElement | null>;
 }
 
-export function Controls({ style, pic, quarter, act, setView, size, link }: ControlsProps) {
+export function Controls({ style, pic, angle, act, setView, size, name, link }: ControlsProps) {
   const [menu, setMenu] = useState(false);
   const turnBy = (dir: 1 | -1) => act((v, _, area) => (size ? turn(v, dir, size, area) : v));
+  const { choices, note } = downloadChoices(pic);
   // Escape closes the menu only (handled here: the viewer, listening on the document, then leaves it)
   const escape = (e: KeyboardEvent) => {
     if (e.key !== 'Escape' || !menu) return;
@@ -54,7 +69,7 @@ export function Controls({ style, pic, quarter, act, setView, size, link }: Cont
         shape="round"
         tone="glass"
         tip
-        onClick={() => void copyPicture(pic, quarter)}
+        onClick={() => void copyPicture(pic, angle)}
       />
       <div className="viewer-download-wrap" onKeyDown={escape}>
         <Popover
@@ -74,18 +89,28 @@ export function Controls({ style, pic, quarter, act, setView, size, link }: Cont
           }
         >
           <Menu label="Télécharger">
-            {downloadChoices(pic).map(c => (
+            {choices.map(c => (
               <MenuItem
                 key={c.as}
                 icon="download"
                 onClick={() => {
                   setMenu(false);
-                  void downloadPicture(pic, c.as, link.current);
+                  void downloadPicture(pic, c.as, name, link.current);
                 }}
               >
                 {c.label}
               </MenuItem>
             ))}
+            {note && (
+              <>
+                <MenuItem icon="download" disabled tip={note} onClick={() => {}}>
+                  GIF
+                </MenuItem>
+                <p className="viewer-menu-note" aria-hidden="true">
+                  {note}
+                </p>
+              </>
+            )}
           </Menu>
         </Popover>
       </div>

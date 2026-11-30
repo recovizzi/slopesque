@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
 // The image viewer (openspec: add-image-viewer): a click on a chat picture opens it (a dialog named after its author),
 // not on a sticker; Escape closes it (fading out); a reply from its bar is a `chat:send` answering the picture's
-// message, a single emoji a `chat:react`, each confirmed by a Toast, the viewer still open; the picture taken off while
-// it is open closes it with a Toast.
+// message, a single emoji a `chat:react` (one already given: a reply), each confirmed by a Toast, the viewer still
+// open; the info box always open; the picture taken off while it is open closes it with a Toast. A provider's GIF
+// (realistic GIPHY data, kept before `original` too) offers « GIF » and copies its link; a long animation offers WebP
+// only, with the note.
 import type { AccountView, MemberView, MessageView, RoomState } from '@slopesque/shared';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -27,7 +29,27 @@ const { MessageList } = await import('../messages/MessageList');
 const { ImageViewer } = await import('./ImageViewer');
 const { REMOVED } = await import('./actions');
 
-const media = { kind: 'image', src: 'http://s.test/media/abc', w: 800, h: 600, gif: null, removed: false } as const;
+const media = {
+  kind: 'image',
+  src: 'http://s.test/media/abc',
+  full: null,
+  animated: false,
+  frames: 1,
+  w: 800,
+  h: 600,
+  gif: null,
+  removed: false,
+} as const;
+const G = 'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExcWZ4/3o7aCSPqXE5C6T8tBC';
+const giphy = {
+  id: '3o7aCSPqXE5C6T8tBC',
+  provider: 'GIPHY',
+  url: `${G}/200w.webp?cid=790b7611qfx&ep=v1_gifs_search&rid=200w.webp&ct=g`,
+  w: 200,
+  h: 113,
+  title: 'Cat GIF',
+  original: `${G}/giphy.gif?cid=790b7611qfx&ep=v1_gifs_search&rid=giphy.gif&ct=g`,
+};
 const picture = (id: number, kind: 'image' | 'sticker' = 'image') =>
   ({
     id,
@@ -43,6 +65,17 @@ const picture = (id: number, kind: 'image' | 'sticker' = 'image') =>
 beforeEach(() => {
   sent.length = 0;
   vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')));
+  // the viewer's area measured as in the usual panel (happy-dom lays nothing out)
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(private readonly seen: (e: { contentRect: { width: number; height: number } }[]) => void) {}
+      observe() {
+        this.seen([{ contentRect: { width: 780, height: 571 } }]);
+      }
+      disconnect() {}
+    },
+  );
   const room: Partial<RoomState> = {
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
     members: [{ id: 'lea', name: 'Léa', hue: 200 } as MemberView, { id: 'hugo', name: 'Hugo', hue: 30 } as MemberView],
@@ -65,6 +98,16 @@ afterEach(() => {
   useStore.setState({ room: null, account: null, viewer: null, toasts: [] });
 });
 
+const withMedia = (m: Partial<MessageView['media'] & object>, reactions: Record<string, string[]> = {}) => {
+  const room = useStore.getState().room!;
+  const one = { ...picture(1), reactions, media: { ...media, ...m } } as MessageView;
+  useStore.setState({ room: { ...room, chat: { ...room.chat, messages: [one] } } });
+};
+const openMenu = async () => {
+  await userEvent.click(screen.getByRole('button', { name: /^Ouvrir (l'image|le GIF) en grand$/ }));
+  await userEvent.click(screen.getByRole('button', { name: 'Télécharger' }));
+  return screen.getAllByRole('menuitem').map(i => [i.textContent, i.getAttribute('aria-disabled') === 'true']);
+};
 const view = () =>
   render(
     <>
@@ -119,4 +162,50 @@ test('the picture taken off while it is open: it closes, a Toast says why', asyn
   await vi.waitFor(() => expect(toasts()).toContain(REMOVED));
   expect(useStore.getState().viewer?.leaving).toBe(true);
   fireEvent.keyDown(document, { key: 'Escape' }); // nothing more to close
+});
+
+test('a single emoji I already gave goes as a reply; the info box is always open, its text shown', async () => {
+  withMedia({}, { '😍': ['hugo'] });
+  view();
+  await userEvent.click(screen.getByRole('button', { name: "Ouvrir l'image en grand" }));
+  const info = document.querySelector('.viewer-info')!;
+  expect(info.className).toBe('glass viewer-info');
+  expect(info.querySelector('.viewer-info-text')?.textContent).toBe('la vue');
+  expect(info.querySelector('button')).toBeNull(); // no chevron, nothing to pin
+  await userEvent.type(screen.getByRole('textbox', { name: "Répondre à l'image" }), '😍{Enter}');
+  await vi.waitFor(() => expect(toasts()).toContain('Réponse envoyée'));
+  expect(sent.at(-1)).toEqual({ ev: 'chat:send', body: { text: '😍', mentions: [], replyTo: 1 } });
+});
+
+test('a GIPHY GIF: « GIF » to download, its link copied', async () => {
+  const write = vi.fn(() => Promise.resolve());
+  vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText: write } });
+  withMedia({ kind: 'gif', src: giphy.url, animated: true, frames: 0, gif: giphy });
+  view();
+  expect(await openMenu()).toEqual([['GIF', false]]);
+  await userEvent.keyboard('{Escape}');
+  await userEvent.click(screen.getByRole('button', { name: "Copier l'image" }));
+  await vi.waitFor(() => expect(toasts()).toContain('Lien du GIF copié'));
+  expect(write).toHaveBeenCalledWith(giphy.original);
+});
+
+test('a GIPHY GIF kept before `original` (a recent one, a favourite): its standard GIF deduced, « GIF » offered', async () => {
+  const { gifRefOf } = await import('@slopesque/shared');
+  const { original: _, ...before } = giphy;
+  withMedia({ kind: 'gif', src: giphy.url, animated: true, frames: 0, gif: gifRefOf(before) });
+  view();
+  expect(await openMenu()).toEqual([['GIF', false]]);
+  expect(useStore.getState().room!.chat.messages[0]!.media!.gif!.original).toBe(`${G}/giphy.gif`);
+});
+
+test('a long animation: WebP only, « GIF » unavailable and the note saying why', async () => {
+  withMedia({ animated: true, frames: 150 });
+  view();
+  expect(await openMenu()).toEqual([
+    ['WebP (tel quel)', false],
+    ['GIF', true],
+  ]);
+  expect(document.querySelector('.viewer-menu-note')?.textContent).toBe(
+    'GIF indisponible pour une longue animation : télécharge-la en WebP.',
+  );
 });

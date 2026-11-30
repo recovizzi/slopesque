@@ -27,3 +27,23 @@
       relue, téléchargements (png, webp), encart, réponse (B la voit citer l'image) et la visionneuse restée ouverte,
       un emoji en réaction, l'image retirée par son auteur ; captures clair et sombre, largeur habituelle et 360 px
 - [x] 4.2 [check] `openspec validate add-image-viewer --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e
+
+## 5. Retours de l'utilisateur (2026-11-30)
+
+- [x] 5.1 [spec] Les exigences amendées (placement d'après la plus grande boîte, taille minimale, encart toujours
+      ouvert, verre unique, poignées sombres, angle cumulé, coin qui zoome, copie à tout angle et des animations, nom du
+      fichier, emoji déjà mis, GIF d'une longue animation, pincement plus tard) ; `design.md` (décisions 3, 6, 7, 9, 10,
+      11) ; `media-storage` (le GIF d'une longue animation)
+- [x] 5.2 [shared][server] `MediaView.frames`, `LIMITS.gifFrames`, `media.frames` (migration), le refus du GIF au-delà
+      de 60 images ; `gifRefOf` (le GIF standard de GIPHY déduit) ; les réponses réalistes de KLIPY et GIPHY testées
+- [x] 5.3 [web] `model.ts` : la plus grande boîte, les places des contrôles, la taille minimale, l'angle cumulé et la
+      remise droite au plus court, le coin qui tourne et zoome, le canevas tourné de tout angle, le nom du fichier, les
+      choix du téléchargement (frames) ; tests
+- [x] 5.4 [web] `Glass` (bibliothèque : kit, tests) ; l'encart toujours ouvert et la barre de réponse dessus ; poignées
+      sombres ; copie (angle, animation, lien d'un GIF) ; téléchargement nommé ; emoji déjà mis → réponse
+- [x] 5.5 [captures] Placements A, B et C (petite et grande image), encart avec et sans texte, poignées, clair et sombre,
+      360 px ; B et C retirés du code ensuite
+- [x] 5.6 [e2e] Places identiques (petite, grande image), taille minimale, encart ouvert, un tour complet sans retour,
+      coin tiré qui zoome, copie à angle libre (dimensions relues), nom du fichier, emoji déjà mis → réponse
+- [x] 5.7 [check] `openspec validate add-image-viewer --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e
+

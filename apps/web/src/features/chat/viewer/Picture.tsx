@@ -1,7 +1,8 @@
 // The picture in the image viewer (openspec: add-image-viewer): at its rest place, zoomed, panned and turned by its
 // view (model.ts); the wheel and the touchpad's pinch (ctrl + wheel) zoom it around the pointer — a listener that is
 // not passive, so neither the chat under it scrolls nor the page zooms —; a drag pans it once zoomed (mouse, finger);
-// a corner's handle (shown on hover and focus) turns it freely; a double click covers the area or puts it back. It
+// a corner's handle (a small dark dot, shown on hover and focus), dragged, turns it freely round its centre and zooms
+// it by its distance to the centre (one gesture for both); a double click covers the area or puts it back. It
 // grows from its thumbnail when it opens (nothing moves under prefers-reduced-motion). A click on it never closes the
 // viewer: it is the picture, not the backdrop.
 import { useEffect, useEffectEvent, useRef, useState, type PointerEvent } from 'react';
@@ -9,6 +10,7 @@ import { cls, cssVars } from '../../../design';
 import {
   angleOf,
   dragAngle,
+  dragCorner,
   pan,
   toggleCover,
   wheelFactor,
@@ -34,17 +36,19 @@ interface PictureProps {
   /** Where the area is on the page (the pointer's coordinates into the area's). */
   areaAt: () => DOMRect | null;
   act: Act;
-  /** The free angle set by a corner's drag. */
-  onFree: (deg: number) => void;
   /** Its own size, once loaded. */
   onSize: (s: Size) => void;
   /** The thumbnail it opened from (it grows from there). */
   from: Element | null;
 }
 
-type Drag = { kind: 'pan'; last: Point } | { kind: 'turn'; centre: Point; start: Point; free: number };
+/** A drag: panning (its last point), or a corner (the picture's centre, where it was grabbed, the view then, the
+ *  angle followed so far — summed move by move, so a full turn of the pointer turns it a full turn). */
+type Drag =
+  | { kind: 'pan'; last: Point }
+  | { kind: 'corner'; centre: Point; from: Point; last: Point; start: View; turned: number };
 
-export function Picture({ src, label, fit, view, areaAt, act, onFree, onSize, from }: PictureProps) {
+export function Picture({ src, label, fit, view, areaAt, act, onSize, from }: PictureProps) {
   const el = useRef<HTMLDivElement>(null),
     drag = useRef<Drag | null>(null);
   const [moving, setMoving] = useState(false);
@@ -100,8 +104,9 @@ export function Picture({ src, label, fit, view, areaAt, act, onFree, onSize, fr
     const corner = (e.target as Element).closest('.viewer-handle');
     if (corner) {
       const r = e.currentTarget.getBoundingClientRect();
-      const centre = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      drag.current = { kind: 'turn', centre, start: { x: e.clientX, y: e.clientY }, free: view.free };
+      const centre = { x: r.left + r.width / 2, y: r.top + r.height / 2 },
+        at = { x: e.clientX, y: e.clientY };
+      drag.current = { kind: 'corner', centre, from: at, last: at, start: view, turned: 0 };
     } else if (zoomed(view)) drag.current = { kind: 'pan', last: { x: e.clientX, y: e.clientY } };
     else return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -111,7 +116,12 @@ export function Picture({ src, label, fit, view, areaAt, act, onFree, onSize, fr
     const d = drag.current;
     if (!d) return;
     const now = { x: e.clientX, y: e.clientY };
-    if (d.kind === 'turn') return onFree(d.free + dragAngle(d.centre, d.start, now));
+    if (d.kind === 'corner') {
+      d.turned += dragAngle(d.centre, d.last, now);
+      d.last = now;
+      const { start, turned, centre, from } = d;
+      return act((_, fit, area) => dragCorner(start, turned, centre, from, now, fit, area));
+    }
     const dx = now.x - d.last.x,
       dy = now.y - d.last.y;
     d.last = now;
