@@ -69,8 +69,10 @@ describe.skipIf(!up)('realtime', () => {
   });
 
   it('refuses an old protocol and a code too short', async () => {
+    // another protocol from an extension the minimum (0.1.0) accepts: the page names a version it doesn't have
     const a = connect(newCode(), PROTOCOL_VERSION + 1);
-    expect((await once<Error & { data: { reason: string } }>(a, 'connect_error')).data.reason).toBe('protocol');
+    const p = (await once<Error & { data: { reason: string; minExtension: string } }>(a, 'connect_error')).data;
+    expect(p).toMatchObject({ reason: 'protocol', minExtension: '0.2.0' });
     const b = connect('ABC');
     expect((await once<Error & { data: { reason: string } }>(b, 'connect_error')).data.reason).toBe('code');
     // an extension older than the server accepts (or saying no version): refused, with where to update

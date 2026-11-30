@@ -55,6 +55,7 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "originAllowed",
   "parseEnv",
   "participantsOf",
+  "protocolMinimum",
   "scoreKey",
   "unreadBadge",
   "unreadLabel",

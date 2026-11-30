@@ -29,6 +29,11 @@ describe('parseEnv', () => {
     });
     expect(problems).toEqual([]);
   });
+  it('reads the minimum extension version: empty is none (the one engraved at the release), else a version', () => {
+    expect(parseEnv({ ...base, MIN_EXTENSION_VERSION: '' }).env?.MIN_EXTENSION_VERSION).toBeNull();
+    expect(parseEnv({ ...base, MIN_EXTENSION_VERSION: '0.2.0' }).env?.MIN_EXTENSION_VERSION).toBe('0.2.0');
+    expect(parseEnv({ ...base, MIN_EXTENSION_VERSION: 'v0.2' }).problems[0]).toMatch(/^MIN_EXTENSION_VERSION/);
+  });
   it('says which variable is wrong', () => {
     const { problems } = parseEnv({ CODE_HMAC_SECRET: 'short', DATABASE_URL: 'mysql://x' });
     expect(problems.some(p => p.startsWith('CODE_HMAC_SECRET'))).toBe(true);
