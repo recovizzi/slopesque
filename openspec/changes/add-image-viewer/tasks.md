@@ -34,16 +34,16 @@
       ouvert, verre unique, poignées sombres, angle cumulé, coin qui zoome, copie à tout angle et des animations, nom du
       fichier, emoji déjà mis, GIF d'une longue animation, pincement plus tard) ; `design.md` (décisions 3, 6, 7, 9, 10,
       11) ; `media-storage` (le GIF d'une longue animation)
-- [ ] 5.2 [shared][server] `MediaView.frames`, `LIMITS.gifFrames`, `media.frames` (migration), le refus du GIF au-delà
+- [x] 5.2 [shared][server] `MediaView.frames`, `LIMITS.gifFrames`, `media.frames` (migration), le refus du GIF au-delà
       de 60 images ; `gifRefOf` (le GIF standard de GIPHY déduit) ; les réponses réalistes de KLIPY et GIPHY testées
-- [ ] 5.3 [web] `model.ts` : la plus grande boîte, les places des contrôles, la taille minimale, l'angle cumulé et la
+- [x] 5.3 [web] `model.ts` : la plus grande boîte, les places des contrôles, la taille minimale, l'angle cumulé et la
       remise droite au plus court, le coin qui tourne et zoome, le canevas tourné de tout angle, le nom du fichier, les
       choix du téléchargement (frames) ; tests
-- [ ] 5.4 [web] `Glass` (bibliothèque : kit, tests) ; l'encart toujours ouvert et la barre de réponse dessus ; poignées
+- [x] 5.4 [web] `Glass` (bibliothèque : kit, tests) ; l'encart toujours ouvert et la barre de réponse dessus ; poignées
       sombres ; copie (angle, animation, lien d'un GIF) ; téléchargement nommé ; emoji déjà mis → réponse
-- [ ] 5.5 [captures] Placements A, B et C (petite et grande image), encart avec et sans texte, poignées, clair et sombre,
+- [x] 5.5 [captures] Placements A, B et C (petite et grande image), encart avec et sans texte, poignées, clair et sombre,
       360 px ; B et C retirés du code ensuite
-- [ ] 5.6 [e2e] Places identiques (petite, grande image), taille minimale, encart ouvert, un tour complet sans retour,
+- [x] 5.6 [e2e] Places identiques (petite, grande image), taille minimale, encart ouvert, un tour complet sans retour,
       coin tiré qui zoome, copie à angle libre (dimensions relues), nom du fichier, emoji déjà mis → réponse
 - [ ] 5.7 [check] `openspec validate add-image-viewer --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e
 
