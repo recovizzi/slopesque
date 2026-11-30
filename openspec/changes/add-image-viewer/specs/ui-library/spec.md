@@ -20,8 +20,15 @@ La bibliothèque SHALL fournir `Toolbar` : une pastille arrondie de boutons (`ro
 `tone="glass"` (la surface de verre : encre sombre translucide sur la page floutée, texte clair, la même dans les deux
 thèmes, opaque sans `backdrop-filter`) et `tip` (son libellé dans l'infobulle de la bibliothèque, au survol et au
 focus, au lieu de l'infobulle du navigateur). Une cible de 32 × 32 px au moins ; un anneau de focus visible sur le
-verre.
+verre. La bibliothèque SHALL fournir aussi `Glass` : la même surface de verre pour un bloc (`as` : `div`, `form`…), sans
+second style — un encart ou une barre posés sur une image ; dedans, le texte et les icônes sont clairs, un champ
+(`TextInput`) est sombre, son texte clair et son texte indicatif lisible.
 
 #### Scenario: Parcourir la pastille au clavier
 - **WHEN** le focus est sur « Dézoomer » et le joueur appuie sur →
 - **THEN** le focus passe à « Zoomer »
+
+#### Scenario: Une barre de verre sur une image
+- **WHEN** une `Glass` en `form` porte un `TextInput` et deux `IconButton`, posée sur une photo claire
+- **THEN** la barre est sombre et floutée comme les boutons ronds, le champ sombre, son texte et son texte indicatif
+  clairs

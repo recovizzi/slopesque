@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 // The image viewer's pieces (openspec add-image-viewer, ui-library): Lightbox (a named modal layer: its focus, Escape,
 // a click on its backdrop only, fading out then onClosed), Toolbar (← → between its buttons) and IconButton's round,
-// glass and tooltip variants.
+// glass and tooltip variants, Glass (a block on that same surface).
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { IconButton, Lightbox, Toolbar } from '..';
+import { Glass, IconButton, Lightbox, TextInput, Toolbar } from '..';
 
 afterEach(cleanup);
 
@@ -114,5 +114,17 @@ describe('IconButton variants', () => {
     expect(html).toContain('class="icon-btn"');
     expect(html).toContain('title="Fermer"');
     expect(html).not.toContain('data-tip');
+  });
+});
+
+describe('Glass', () => {
+  test('a block on the glass surface, as the element asked, its own class kept', () => {
+    const html = renderToStaticMarkup(
+      <Glass as="form" className="viewer-reply" aria-label="Répondre">
+        <TextInput placeholder="Répondre à l'image…" />
+      </Glass>,
+    );
+    expect(html).toMatch(/^<form class="glass viewer-reply" aria-label="Répondre"><input placeholder=/);
+    expect(renderToStaticMarkup(<Glass>la vue</Glass>)).toBe('<div class="glass">la vue</div>');
   });
 });

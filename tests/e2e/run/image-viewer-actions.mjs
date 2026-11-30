@@ -1,15 +1,28 @@
-// The image viewer's actions (openspec: add-image-viewer), Hugo (B) looking at Léa's picture (1200 × 800): a quarter
-// turn and back upright, a corner dragged turns it freely; « Copier l'image » after a quarter turn and a free one puts
-// a PNG turned a quarter (800 × 1200) in the clipboard (read back by the page, permission granted); « Télécharger »
-// gives the original as PNG and as WebP (never turned); the info box unfolds on hover and pins on a click; a reply
-// from the viewer (zoom kept, the field emptied, a Toast) reaches Léa quoting the picture; a single emoji is a reaction;
-// Léa takes another picture off while Hugo looks at it: his viewer closes and a Toast says why.
+// The image viewer's actions (openspec: add-image-viewer), Hugo (B) looking at Léa's picture (1200 × 800): quarter
+// turns cumulate (four ⟳: 360°, the computed transform never going back across the full turn), « Remettre droit » the
+// shortest way; a corner dragged turns it freely and, pulled outward, zooms it; « Copier l'image » after a quarter turn
+// and a free one puts a PNG turned by that very angle in the clipboard (the box of the turned picture, read back by
+// the page, permission granted); « Télécharger » gives the original as PNG and as WebP (never turned), named
+// slopesque-lea-<date of the message>.<ext>; a reply from the viewer (zoom kept, the field emptied, a Toast) reaches
+// Léa quoting the picture; a single emoji is a reaction, the same one again a reply; Léa takes another picture off
+// while Hugo looks at it: his viewer closes and a Toast says why.
 import fs from 'node:fs';
 import { check, shot, until } from '../lib.mjs';
 import { chooseFile, png, say } from './helpers.mjs';
 import { closed, open } from './image-viewer.mjs';
 
 const angle = frame => frame.locator('.viewer-pic').evaluate(e => Number(e.style.getPropertyValue('--a')));
+/** The picture's turn finished (its transition run: the computed transform still for two frames). */
+const settledTurn = frame =>
+  until(() =>
+    frame.locator('.viewer-pic').evaluate(
+      e =>
+        new Promise(done => {
+          const t = getComputedStyle(e).transform;
+          requestAnimationFrame(() => requestAnimationFrame(() => done(getComputedStyle(e).transform === t)));
+        }),
+    ),
+  );
 const scale = frame => frame.locator('.viewer-pic').evaluate(e => Number(e.style.getPropertyValue('--s')));
 const button = (frame, name) => frame.locator('.lightbox').getByRole('button', { name, exact: true });
 const toastSays = (frame, text) =>
@@ -19,30 +32,81 @@ const pngSize = buf => (buf.subarray(1, 4).toString() === 'PNG' ? [buf.readUInt3
 
 export async function viewerActions({ B, a, b, msg, id }) {
   await open(b, msg);
-  // ---- rotation: a quarter turn, upright again; a corner dragged turns it freely
-  await button(b.frame, 'Tourner de 90° à droite').click();
+  // ---- rotation: quarter turns cumulate (no spin back across a full turn), upright the shortest way
+  const right = () => button(b.frame, 'Tourner de 90° à droite').click();
+  await right();
   check(await until(async () => (await angle(b.frame)) === 90), 'viewer: ⟳ turns it a quarter right');
   await button(b.frame, 'Tourner de 90° à gauche').click();
   await button(b.frame, 'Tourner de 90° à gauche').click();
-  check(await until(async () => (await angle(b.frame)) === 270), 'viewer: ⟲ turns it left');
+  check(await until(async () => (await angle(b.frame)) === -90), 'viewer: ⟲ turns it left (−90°)');
   await button(b.frame, 'Remettre droit').click();
   check(await until(async () => (await angle(b.frame)) === 0), 'viewer: « Remettre droit » puts it upright');
-  await button(b.frame, 'Tourner de 90° à droite').click();
-  await until(async () => (await angle(b.frame)) === 90);
+  for (let i = 0; i < 3; i++) await right();
+  await until(async () => (await angle(b.frame)) === 270);
+  await settledTurn(b.frame);
+  // the fourth: the computed transform read while it turns — always between 270° and 360°, never back through 180°
+  await right();
+  const seen = await b.frame.locator('.viewer-pic').evaluate(
+    e =>
+      new Promise(done => {
+        const out = [],
+          t0 = performance.now();
+        const tick = () => {
+          const m = new DOMMatrix(getComputedStyle(e).transform);
+          out.push(((((Math.atan2(m.b, m.a) * 180) / Math.PI) % 360) + 360) % 360);
+          if (performance.now() - t0 < 400) requestAnimationFrame(tick);
+          else done(out);
+        };
+        tick();
+      }),
+  );
+  const between = seen.every(d => d >= 269.5 || d <= 0.5);
+  check(
+    (await angle(b.frame)) === 360 && between && seen.some(d => d > 275 && d < 355),
+    `viewer: a fourth ⟳ goes from 270° to 360° turning right, no spin back (${seen.length} frames, ${Math.min(...seen.filter(d => d > 1)).toFixed(0)}° → ${Math.max(...seen).toFixed(0)}°)`,
+  );
+  await button(b.frame, 'Remettre droit').click();
+  check(
+    await until(async () => (await angle(b.frame)) === 360),
+    'viewer: upright from 360°: stays at 360° (the shortest way)',
+  );
+  await right();
+  await until(async () => (await angle(b.frame)) === 450);
+  await settledTurn(b.frame);
+
+  // ---- a corner dragged round and outward: it turns and zooms; back inward, never below the rest size
   const pic = b.frame.locator('.viewer-pic');
   await pic.hover();
   const handle = b.frame.locator('.viewer-handle.se');
   await until(async () => (await handle.evaluate(h => getComputedStyle(h).opacity)) === '1');
-  const h = await handle.boundingBox();
-  await b.page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+  const h = await handle.boundingBox(),
+    c = await pic.boundingBox();
+  const hx = h.x + h.width / 2,
+    hy = h.y + h.height / 2,
+    cx = c.x + c.width / 2,
+    cy = c.y + c.height / 2;
+  await b.page.mouse.move(hx, hy);
   await b.page.mouse.down();
-  await b.page.mouse.move(h.x + h.width / 2 - 40, h.y + h.height / 2 + 40, { steps: 8 });
+  // 30° further round the centre, 1.3 times as far
+  const turnTo = (deg, k) => {
+    const a0 = Math.atan2(hy - cy, hx - cx) + (deg * Math.PI) / 180,
+      r = Math.hypot(hx - cx, hy - cy) * k;
+    return [cx + r * Math.cos(a0), cy + r * Math.sin(a0)];
+  };
+  await b.page.mouse.move(...turnTo(30, 1.3), { steps: 10 });
+  const outward = { a: await angle(b.frame), s: await scale(b.frame) };
+  await b.page.mouse.move(...turnTo(30, 0.6), { steps: 6 });
+  const inward = await scale(b.frame);
+  await b.page.mouse.move(...turnTo(30, 1.3), { steps: 6 });
   await b.page.mouse.up();
   const free = await angle(b.frame);
-  check(free !== 90 && Math.abs(free - 90) < 60, `viewer: a corner dragged turns it freely (${free.toFixed(1)}°)`);
+  check(
+    Math.abs(outward.a - 480) < 3 && Math.abs(outward.s - 1.3) < 0.08 && inward === 1,
+    `viewer: a corner dragged 30° round and outward turns it (${outward.a.toFixed(1)}°) and zooms it (×${outward.s.toFixed(2)}); inward, never below the rest size (×${inward})`,
+  );
   await shot(b.page, '02z-viewer-turned-dark');
 
-  // ---- copy: a PNG turned a quarter (the free angle and the zoom ignored), read back by the page
+  // ---- copy: a PNG turned by the angle shown (any angle: the box of the turned picture, its corners transparent)
   await b.page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await button(b.frame, "Copier l'image").click();
   check(await toastSays(b.frame, 'Image copiée'), 'viewer: « Copier l’image » — a Toast « Image copiée »');
@@ -50,15 +114,27 @@ export async function viewerActions({ B, a, b, msg, id }) {
     const items = await navigator.clipboard.read();
     const blob = await items[0].getType('image/png');
     const bmp = await createImageBitmap(blob);
-    return [blob.type, bmp.width, bmp.height];
+    const g = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d');
+    g.drawImage(bmp, 0, 0);
+    return [blob.type, bmp.width, bmp.height, g.getImageData(0, 0, 1, 1).data[3]];
   });
+  const rad = (free * Math.PI) / 180,
+    co = Math.abs(Math.cos(rad)),
+    si = Math.abs(Math.sin(rad));
+  const want = [Math.ceil(1200 * co + 800 * si), Math.ceil(1200 * si + 800 * co)];
   check(
-    copied[0] === 'image/png' && copied[1] === 800 && copied[2] === 1200,
-    `viewer: the clipboard holds the picture as a PNG turned a quarter (${copied.join(' ')})`,
+    copied[0] === 'image/png' &&
+      Math.abs(copied[1] - want[0]) <= 1 &&
+      Math.abs(copied[2] - want[1]) <= 1 &&
+      copied[3] === 0,
+    `viewer: the clipboard holds the picture turned by ${free.toFixed(1)}° (${copied[1]} × ${copied[2]}, ${want.join(' × ')} expected, a transparent corner)`,
   );
+  await button(b.frame, 'Remettre droit').click();
 
-  // ---- download: the server's file (GET /media/:id/download, update-image-formats) and its name, read cross-origin —
-  // the large version (not turned), as PNG and as WebP
+  // ---- download: the server's file (GET /media/:id/download, update-image-formats), named by the panel
+  // (slopesque-lea-<the message's date and time>; the server's own name stays a direct link's) — the large version
+  // (not turned), as PNG and as WebP
+  const hhmm = (await b.frame.locator('.viewer-info time').textContent()).replace(':', ''); // the message's time
   for (const [label, as] of [
     ['PNG', 'png'],
     ['WebP (tel quel)', 'webp'],
@@ -75,42 +151,16 @@ export async function viewerActions({ B, a, b, msg, id }) {
     const served = (await answer.headerValue('content-disposition')) ?? '';
     check(
       answer.status() === 200 &&
-        served.includes(`filename="${name}"`) &&
-        /^slopesque-[0-9a-f-]{36}\.(png|webp)$/.test(name) &&
-        name.endsWith(`.${as}`) &&
+        /^attachment; filename="slopesque-[0-9a-f-]{36}\.(png|webp)"$/.test(served) &&
+        new RegExp(`^slopesque-lea-\\d{4}-\\d{2}-\\d{2}-${hhmm}\\.${as}$`).test(name) &&
         (as === 'png' ? size?.[0] === 1200 && size?.[1] === 800 : data.subarray(8, 12).toString() === 'WEBP'),
-      `viewer: « Télécharger » → « ${label} » gives the server's ${name}, the large version${size ? ` (${size.join(' × ')})` : ''}`,
+      `viewer: « Télécharger » → « ${label} » gives the server's file named ${name}, the large version${size ? ` (${size.join(' × ')})` : ''}`,
     );
   }
   await button(b.frame, 'Remettre droit').click();
 
-  // ---- the info box: one line, unfolded on hover, pinned by a click
-  // the pointer elsewhere in the panel (moved out of the panel's frame, it would stay « over » the box)
-  const away = () => b.frame.locator('.viewer-reply').hover({ position: { x: 8, y: 8 } });
-  const info = b.frame.locator('.viewer-info'),
-    text = info.locator('.viewer-info-text');
-  await away();
-  check(
-    (await info.locator('b').textContent()) === 'Léa' &&
-      (await info.locator('time').count()) === 1 &&
-      !(await text.isVisible()),
-    'viewer: the info box — Léa · her time, folded on one line',
-  );
-  await info.hover();
-  check(
-    await until(async () => (await text.isVisible()) && (await text.textContent()) === 'la vue depuis le col'),
-    'viewer: the info box unfolds on hover: the message’s text',
-  );
-  await info.click();
-  await away();
-  check(await text.isVisible(), 'viewer: a click pins it open');
-  await shot(b.page, '02z-viewer-info-dark');
-  await info.click();
-  await away();
-  check(await until(async () => !(await text.isVisible())), 'viewer: a click again folds it');
-
   // ---- a reply from the viewer (zoomed: the zoom stays), then a single emoji: a reaction
-  await pic.focus();
+  await b.frame.locator('.viewer-pic').focus();
   await b.page.keyboard.press('+');
   await until(async () => (await scale(b.frame)) > 1);
   const field = b.frame.locator('[name="viewer-reply"]');
@@ -146,6 +196,15 @@ export async function viewerActions({ B, a, b, msg, id }) {
   check(
     (await a.frame.locator('.msg', { hasText: /^\s*Hugo\s*😍\s*$/ }).count()) === 0,
     'viewer: no message sent for it',
+  );
+  // ---- the same emoji again (already given): a reply quoting the picture
+  await field.fill('😍');
+  await field.press('Enter');
+  check(await toastSays(b.frame, 'Réponse envoyée'), 'viewer: the same emoji again — a Toast « Réponse envoyée »');
+  const again = a.frame.locator('.msg.is-reply', { hasText: '😍' }).last();
+  check(
+    await until(async () => (await again.count()) === 1 && /📷/.test((await again.textContent()) ?? ''), 8000),
+    'viewer: an emoji already given goes as a reply quoting the picture, at Léa',
   );
   await b.page.keyboard.press('Escape'); // the field focused: Escape closes the viewer
   await closed(b);

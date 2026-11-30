@@ -77,7 +77,17 @@ describe('MediaBox', () => {
     expect(
       html(
         <MediaBox
-          m={{ kind: 'sticker', src: null, full: null, animated: false, w: 0, h: 0, gif: null, removed: false }}
+          m={{
+            kind: 'sticker',
+            src: null,
+            full: null,
+            animated: false,
+            frames: 1,
+            w: 0,
+            h: 0,
+            gif: null,
+            removed: false,
+          }}
           favorite={false}
           onStar={none}
           onOpen={none}
@@ -102,7 +112,7 @@ describe('MediaBox', () => {
     expect(
       html(
         <MediaBox
-          m={{ kind: 'gif', src: gif.url, full: null, animated: true, w: 160, h: 120, gif, removed: false }}
+          m={{ kind: 'gif', src: gif.url, full: null, animated: true, frames: 1, w: 160, h: 120, gif, removed: false }}
           favorite
           onStar={none}
           onOpen={none}

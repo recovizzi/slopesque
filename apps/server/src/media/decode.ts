@@ -15,6 +15,8 @@ export interface Decoded {
   width: number;
   height: number;
   animated: boolean;
+  /** Its pictures (1: still; more: an animation). */
+  frames: number;
   /** A new pipeline on the picture, oriented, at most the `side` asked for decode(). */
   make: () => Sharp;
 }
@@ -89,7 +91,7 @@ export async function decode(
       const meta = await sharp(body, { animated, limitInputPixels: MAX_PIXELS, failOn: 'none' }).metadata();
       width = meta.autoOrient.width;
       height = meta.pageHeight && (meta.pages ?? 1) > 1 ? meta.pageHeight : meta.autoOrient.height;
-      if ((meta.pages ?? 1) > 1) return { format, width, height, animated: true, make: open };
+      if ((meta.pages ?? 1) > 1) return { format, width, height, animated: true, frames: meta.pages!, make: open };
       input = open();
     }
     // a still picture: decoded once, at the largest size that will be kept
@@ -99,7 +101,7 @@ export async function decode(
       .raw({ depth: 'uchar' })
       .toBuffer({ resolveWithObject: true });
     const raw = { width: info.width, height: info.height, channels: info.channels };
-    return { format, width, height, animated: false, make: () => sharp(data, { raw }) };
+    return { format, width, height, animated: false, frames: 1, make: () => sharp(data, { raw }) };
   } catch (e) {
     if (e instanceof UserError) throw e;
     throw unreadable();

@@ -64,7 +64,7 @@ describe.skipIf(!up)('data migrations', () => {
     });
   });
 
-  it('0007: every card game with its number of players, the Tarot keeping its own (twice: the same)', async () => {
+  it('0008: every card game with its number of players, the Tarot keeping its own (twice: the same)', async () => {
     const before: [object, object][] = [
       [{ activity: 'chat' }, { activity: 'chat' }],
       [
@@ -103,7 +103,7 @@ describe.skipIf(!up)('data migrations', () => {
     await sql.begin(async tx => {
       await tx`create temporary table rooms (id serial primary key, rules jsonb not null) on commit drop`;
       for (const [activity] of before) await tx`insert into rooms (rules) values (${tx.json({ activity, scope: 2 })})`;
-      for (let i = 0; i < 2; i++) await tx.unsafe(migration('0007_activity_choice_players'));
+      for (let i = 0; i < 2; i++) await tx.unsafe(migration('0008_activity_choice_players'));
       const rows = await tx<{ rules: Record<string, unknown> }[]>`select rules from rooms order by id`;
       expect(rows.map(r => r.rules)).toEqual(before.map(([, activity]) => ({ activity, scope: 2 })));
       for (const [, activity] of before) expect(activityChoice.parse(activity)).toEqual(activity); // the wire's shape

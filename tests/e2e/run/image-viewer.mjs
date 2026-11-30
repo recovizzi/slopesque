@@ -2,12 +2,14 @@
 // the dimmed backdrop over the drawer and the stage, not the header —; the wheel zooms around the pointer (the chat
 // under it doesn't scroll, the page doesn't zoom; ctrl + wheel neither), a drag pans it, a click on the picture beyond
 // its rest place doesn't close, a double click covers the area then puts it back; the backdrop, Escape (opened with
-// Entrée) and the ✕ close it, the focus back on the thumbnail. Then (image-viewer-actions.mjs) rotation, copy,
-// download, the info box, a reply and a reaction, the picture removed while Hugo looks at it. Captures: dark (Hugo),
-// light, 360 px.
+// Entrée) and the ✕ close it, the focus back on the thumbnail. Then the places of its controls for a small and a large
+// picture, the minimum size, the info box always open (image-viewer-places.mjs); rotation, copy, download, a reply and
+// reactions, the picture removed while Hugo looks at it (image-viewer-actions.mjs). Captures: dark (Hugo), light,
+// 360 px.
 import { check, shot, until } from '../lib.mjs';
 import { chooseFile, png, say, scheme, smallPanel, closeSmall, overflows, tipSaying } from './helpers.mjs';
 import { viewerActions } from './image-viewer-actions.mjs';
+import { viewerPlaces } from './image-viewer-places.mjs';
 
 const VIEWER = '.lightbox.viewer';
 const rectOf = (frame, sel) =>
@@ -16,7 +18,7 @@ const rectOf = (frame, sel) =>
     return { left: r.left, top: r.top, width: r.width, height: r.height };
   });
 /** The rect of `sel` once it stops moving (its transition run). */
-async function settled(frame, sel) {
+export async function settled(frame, sel) {
   let last = null,
     now = null;
   await until(async () => {
@@ -175,10 +177,10 @@ export async function imageViewer({ A, B, a, b }) {
   await settled(small.frame, '.viewer-pic');
   const narrow = await overflows(small.frame, VIEWER);
   check(narrow.length === 0, `viewer at 360 px: nothing overflows (${narrow.join(', ')})`);
-  await small.frame.locator('.viewer-info').hover();
   await shot(small.page, '02z-viewer-360-dark');
   await small.page.keyboard.press('Escape');
   await closeSmall(small, b);
 
+  await viewerPlaces({ a, b, msg, open, closed, settled });
   await viewerActions({ A, B, a, b, msg, id });
 }

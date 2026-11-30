@@ -195,7 +195,8 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
   tokens/     tokens.css (les jetons : couleurs, espacements, rayons, textes, profondeurs --z-*, teintes, durées), base.css
   primitives/ un élément sans logique d'application : Button / LinkButton, IconButton, Pressable, TextInput,
               Select, Checkbox, Range, FileInput, Icon (+ icons.tsx), Avatar, Badge, Counter, Crown, Chip / Dot,
-              Stack, Thumb, Meter (valeur, parts empilées, paliers)
+              Stack, Thumb, Meter (valeur, parts empilées, paliers), Glass (un bloc sur la surface de verre des boutons
+              ronds : l'encart et la barre de réponse de la visionneuse)
   composites/ plusieurs primitives et un comportement : Field, Note, EmptyState, Choice, Segmented, Tabs, Modal,
               ConfirmDialog, Drawer, Popover / Menu / MenuItem, Toolbar (une pastille de boutons, ← →), Lightbox (le
               calque assombri et modal de la visionneuse, sur la zone de son parent), Floating (fenêtre près de son bouton : emoji, GIF), Toast /

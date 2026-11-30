@@ -86,6 +86,7 @@ export const media = pgTable(
     fullKey: text('full_key'),
     fullBytes: integer('full_bytes'),
     animated: boolean('animated').notNull().default(false), // more than one picture (a GIF, an animated WebP)
+    frames: integer('frames').notNull().default(1), // its pictures (a GIF download only up to LIMITS.gifFrames)
     createdAt: at('created_at'),
     expiresAt: timestamp('expires_at', { withTimezone: true }), // chat images: 7 days after the last sending
   },

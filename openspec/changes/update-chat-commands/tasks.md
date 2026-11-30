@@ -34,7 +34,7 @@
   « Commandes du chat déclarées une fois » (le contexte) ; `update-protocol-v2` (décision 9) corrigé en place
 - [ ] 6.2 [shared] `ActivityChoice` : `players` pour chaque jeu de cartes (remplace `tarotPlayers`) ;
   `CardsTableView.round` ; `sameChoice` ; `hostStays` déplacé du serveur ; empreintes ; tests
-- [ ] 6.3 [server] migration `0007` (`tarotPlayers` → `players`) et son test ; `CardsActivity` (le nombre gardé comme
+- [ ] 6.3 [server] migration `0008` (`tarotPlayers` → `players`) et son test ; `CardsActivity` (le nombre gardé comme
   « Joueurs », le libellé « Trou du cul à 6 ») ; `ActivitySwitch.choose` refuse le même choix ; `askKick` (texte) ;
   `round` dans la vue ; tests
 - [ ] 6.4 [web] La fenêtre : le nombre de joueurs de chaque jeu (`Segmented`, le réglage de la table d'abord), « en

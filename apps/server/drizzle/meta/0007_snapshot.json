@@ -1,5 +1,5 @@
 {
-  "id": "5a6b8df9-b70d-453f-9ab6-f014abd2c9be",
+  "id": "71c8a384-aa2a-4097-8dfb-bf6221743faa",
   "prevId": "d444289c-4d3d-401a-8532-b80fc180d07f",
   "version": "7",
   "dialect": "postgresql",
@@ -46,9 +46,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "account_names_name": {
           "name": "account_names_name",
@@ -61,24 +61,24 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "account_names_account_id_accounts_id_fk": {
           "name": "account_names_account_id_accounts_id_fk",
           "tableFrom": "account_names",
+          "tableTo": "accounts",
           "columnsFrom": [
             "account_id"
           ],
-          "tableTo": "accounts",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -158,10 +158,10 @@
       "uniqueConstraints": {
         "accounts_code_hmac_unique": {
           "name": "accounts_code_hmac_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "code_hmac"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -253,41 +253,41 @@
         "custom_emoji_room_id_rooms_id_fk": {
           "name": "custom_emoji_room_id_rooms_id_fk",
           "tableFrom": "custom_emoji",
+          "tableTo": "rooms",
           "columnsFrom": [
             "room_id"
           ],
-          "tableTo": "rooms",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "custom_emoji_media_id_media_id_fk": {
           "name": "custom_emoji_media_id_media_id_fk",
           "tableFrom": "custom_emoji",
+          "tableTo": "media",
           "columnsFrom": [
             "media_id"
           ],
-          "tableTo": "media",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "custom_emoji_added_by_accounts_id_fk": {
           "name": "custom_emoji_added_by_accounts_id_fk",
           "tableFrom": "custom_emoji",
+          "tableTo": "accounts",
           "columnsFrom": [
             "added_by"
           ],
-          "tableTo": "accounts",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -382,6 +382,13 @@
           "notNull": true,
           "default": false
         },
+        "frames": {
+          "name": "frames",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -414,9 +421,9 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -529,9 +536,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "messages_created": {
           "name": "messages_created",
@@ -544,50 +551,50 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "messages_room_id_rooms_id_fk": {
           "name": "messages_room_id_rooms_id_fk",
           "tableFrom": "messages",
+          "tableTo": "rooms",
           "columnsFrom": [
             "room_id"
           ],
-          "tableTo": "rooms",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "messages_author_id_accounts_id_fk": {
           "name": "messages_author_id_accounts_id_fk",
           "tableFrom": "messages",
+          "tableTo": "accounts",
           "columnsFrom": [
             "author_id"
           ],
-          "tableTo": "accounts",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         },
         "messages_media_id_media_id_fk": {
           "name": "messages_media_id_media_id_fk",
           "tableFrom": "messages",
+          "tableTo": "media",
           "columnsFrom": [
             "media_id"
           ],
-          "tableTo": "media",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -650,24 +657,24 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "palmares_room_id_rooms_id_fk": {
           "name": "palmares_room_id_rooms_id_fk",
           "tableFrom": "palmares",
+          "tableTo": "rooms",
           "columnsFrom": [
             "room_id"
           ],
-          "tableTo": "rooms",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -711,28 +718,28 @@
         "reactions_message_id_messages_id_fk": {
           "name": "reactions_message_id_messages_id_fk",
           "tableFrom": "reactions",
+          "tableTo": "messages",
           "columnsFrom": [
             "message_id"
           ],
-          "tableTo": "messages",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "reactions_account_id_accounts_id_fk": {
           "name": "reactions_account_id_accounts_id_fk",
           "tableFrom": "reactions",
+          "tableTo": "accounts",
           "columnsFrom": [
             "account_id"
           ],
-          "tableTo": "accounts",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -845,41 +852,41 @@
         "room_members_room_id_rooms_id_fk": {
           "name": "room_members_room_id_rooms_id_fk",
           "tableFrom": "room_members",
+          "tableTo": "rooms",
           "columnsFrom": [
             "room_id"
           ],
-          "tableTo": "rooms",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "room_members_account_id_accounts_id_fk": {
           "name": "room_members_account_id_accounts_id_fk",
           "tableFrom": "room_members",
+          "tableTo": "accounts",
           "columnsFrom": [
             "account_id"
           ],
-          "tableTo": "accounts",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "room_members_photo_id_media_id_fk": {
           "name": "room_members_photo_id_media_id_fk",
           "tableFrom": "room_members",
+          "tableTo": "media",
           "columnsFrom": [
             "photo_id"
           ],
-          "tableTo": "media",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -953,25 +960,25 @@
         "rooms_host_id_accounts_id_fk": {
           "name": "rooms_host_id_accounts_id_fk",
           "tableFrom": "rooms",
+          "tableTo": "accounts",
           "columnsFrom": [
             "host_id"
           ],
-          "tableTo": "accounts",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "rooms_key_unique": {
           "name": "rooms_key_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "key"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -1027,50 +1034,50 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "stickers_room_id_rooms_id_fk": {
           "name": "stickers_room_id_rooms_id_fk",
           "tableFrom": "stickers",
+          "tableTo": "rooms",
           "columnsFrom": [
             "room_id"
           ],
-          "tableTo": "rooms",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "stickers_media_id_media_id_fk": {
           "name": "stickers_media_id_media_id_fk",
           "tableFrom": "stickers",
+          "tableTo": "media",
           "columnsFrom": [
             "media_id"
           ],
-          "tableTo": "media",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "stickers_added_by_accounts_id_fk": {
           "name": "stickers_added_by_accounts_id_fk",
           "tableFrom": "stickers",
+          "tableTo": "accounts",
           "columnsFrom": [
             "added_by"
           ],
-          "tableTo": "accounts",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "set null"
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1107,28 +1114,28 @@
         "trump_art_room_id_rooms_id_fk": {
           "name": "trump_art_room_id_rooms_id_fk",
           "tableFrom": "trump_art",
+          "tableTo": "rooms",
           "columnsFrom": [
             "room_id"
           ],
-          "tableTo": "rooms",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         },
         "trump_art_media_id_media_id_fk": {
           "name": "trump_art_media_id_media_id_fk",
           "tableFrom": "trump_art",
+          "tableTo": "media",
           "columnsFrom": [
             "media_id"
           ],
-          "tableTo": "media",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -1148,10 +1155,10 @@
   },
   "enums": {},
   "schemas": {},
-  "views": {},
   "sequences": {},
   "roles": {},
   "policies": {},
+  "views": {},
   "_meta": {
     "columns": {},
     "schemas": {},

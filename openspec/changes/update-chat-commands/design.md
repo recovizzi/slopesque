@@ -122,7 +122,7 @@ pour tous les jeux ou d'une partie à l'autre : ils restent dans Partie (questio
   places du jeu (son catalogue, `CARD_PLAYERS`), ou `null` (celui de la table, inchangé). Il remplace `tarotPlayers`,
   qui ne servait qu'au Tarot. Toujours envoyé (jamais facultatif) ; `cardsChoice(jeu)` donne `players: null`.
   `PROTOCOL_VERSION` reste 2 (rien de publié depuis 0.1.0) ; empreintes mises à jour exprès.
-- **Données** : la migration `0007` réécrit `rooms.rules.activity` des salons aux Cartes (`tarotPlayers` → `players`,
+- **Données** : la migration `0008` réécrit `rooms.rules.activity` des salons aux Cartes (`tarotPlayers` → `players`,
   `null` pour les autres jeux), rejouable sans effet. Les votes gardés en base ne sont pas lus (décision 9 de
   `update-protocol-v2`).
 - **Serveur** : `CardsActivity.choose` garde le nombre choisi comme le réglage « Joueurs » de Partie (`saveSettings`,
@@ -204,6 +204,8 @@ contexte par cas (`registry.test.ts`, `context.test.ts`).
 
 ## Migration Plan
 
-Premier tour : aucune (la clé `rules.cardGame` est lue quand elle existe). Second tour : `0007_activity_choice_players`
+Premier tour : aucune (la clé `rules.cardGame` est lue quand elle existe). Second tour : `0008_activity_choice_players`
 réécrit `rules.activity` des salons aux Cartes (`tarotPlayers` → `players`, `null` ailleurs), rejouable ; le serveur
-lit ensuite les règles telles quelles.
+lit ensuite les règles telles quelles. Numérotée `0008` après `0007_media_frames` (`add-image-viewer`, arrivé en même temps) ;
+une base de développement qui l'avait déjà appliquée sous le numéro `0007` la rejoue sans effet (requête
+rejouable, testée deux fois de suite).

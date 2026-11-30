@@ -205,8 +205,9 @@ export async function imageFormats({ a, b }) {
   ]);
   const data = fs.readFileSync(await file.path());
   check(
-    /^slopesque-[0-9a-f-]{36}\.gif$/.test(file.suggestedFilename()) && data.subarray(0, 4).toString() === 'GIF8',
-    `formats: « GIF » gives the server's ${file.suggestedFilename()}, a standard GIF`,
+    /^slopesque-lea-\d{4}-\d{2}-\d{2}-\d{4}\.gif$/.test(file.suggestedFilename()) &&
+      data.subarray(0, 4).toString() === 'GIF8',
+    `formats: « GIF » gives the server's GIF, named ${file.suggestedFilename()} by the panel, a standard GIF`,
   );
   await b.page.keyboard.press('Escape');
   await closed(b);

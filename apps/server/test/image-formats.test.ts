@@ -11,7 +11,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { io, type Socket } from 'socket.io-client';
 import sharp from 'sharp';
 import { newCode } from '@slopesque/engines';
-import { PROTOCOL_VERSION, type Ack, type MessageView, type RoomState, type UploadResult } from '@slopesque/shared';
+import {
+  LIMITS,
+  PROTOCOL_VERSION,
+  type Ack,
+  type MessageView,
+  type RoomState,
+  type UploadResult,
+} from '@slopesque/shared';
 import { nextEvent } from './helpers.js';
 
 const OFFSET = Number(process.env.TEST_PORT_OFFSET ?? 0);
@@ -124,12 +131,12 @@ function bmp(w: number, h: number) {
   b.fill(Math.floor(Math.random() * 256), 54);
   return b;
 }
-/** An animated GIF of 6 pictures, new each time. */
-async function animated(w = 120, h = 90) {
-  const frames = 6,
-    data = Buffer.alloc(w * h * 3 * frames);
-  for (let f = 0; f < frames; f++)
-    data.fill(Math.floor(Math.random() * 200) + f * 9, f * w * h * 3, (f + 1) * w * h * 3);
+/** An animated GIF of `frames` pictures, new each time. */
+async function animated(w = 120, h = 90, frames = 6) {
+  const data = Buffer.alloc(w * h * 3 * frames);
+  const seed = Math.floor(Math.random() * 256);
+  // each picture unlike the one before (the GIF encoder merges two alike in a row)
+  for (let f = 0; f < frames; f++) data.fill((seed + f * 37) % 256, f * w * h * 3, (f + 1) * w * h * 3);
   return sharp(data, { raw: { width: w, height: h * frames, channels: 3, pageHeight: h } })
     .gif({ delay: 100 })
     .toBuffer();
@@ -210,10 +217,12 @@ describe.skipIf(!up)('picture formats', () => {
     const s = await srv.player();
     const still = await send(s, 'chat', await (await photo(3000, 2000)).jpeg().toBuffer());
     const anim = await send(s, 'chat', await animated());
-    if (!still.ok || !anim.ok) throw new Error('upload failed');
-    // the message says which is animated (the viewer offers GIF or PNG)
-    expect((await post(s, still.value.id)).media).toMatchObject({ animated: false });
-    expect((await post(s, anim.value.id)).media).toMatchObject({ animated: true, full: null });
+    const long = await send(s, 'chat', await animated(40, 30, LIMITS.gifFrames + 1));
+    if (!still.ok || !anim.ok || !long.ok) throw new Error('upload failed');
+    // the message says which is animated and its pictures (the viewer offers GIF or PNG, a GIF up to 60 pictures)
+    expect((await post(s, still.value.id)).media).toMatchObject({ animated: false, frames: 1 });
+    expect((await post(s, anim.value.id)).media).toMatchObject({ animated: true, frames: 6, full: null });
+    expect((await post(s, long.value.id)).media).toMatchObject({ animated: true, frames: 61 });
     const get = (u: { value: { url: string } }, as: string) => load(`${u.value.url}/download?as=${as}`);
     const webp = await load(`${still.value.url}/download?as=webp`, { headers: { origin: 'chrome-extension://x' } });
     expect(webp.headers.get('access-control-expose-headers')).toMatch(/Content-Disposition/i); // read by the panel
@@ -240,6 +249,10 @@ describe.skipIf(!up)('picture formats', () => {
     await refused(await get(anim, 'png'), 'Cette image est animée : télécharge-la en GIF ou en WebP.');
     await refused(await get(still, 'gif'), "Cette image n'est pas animée : télécharge-la en PNG ou en WebP.");
     await refused(await get(still, 'avif'), 'Format de téléchargement inconnu : webp, png ou gif.');
+    await refused(
+      await get(long, 'gif'),
+      'Animation trop longue pour un GIF (61 images, 60 au plus) : télécharge-la en WebP.',
+    );
     expect((await load(`${srv.url}/media/00000000-0000-0000-0000-000000000000/download?as=webp`)).status).toBe(404);
     // 30 a minute per address (the server converts on the way)
     let last: Response | null = null;
