@@ -54,4 +54,4 @@
   en focus) ; la grille des jeux (une colonne pour les nombres, sous le jeu à moins de 560 px) ; tests
 - [x] 7.3 [e2e] `run/commands-extras.mjs` : `/activity poker` ouvre la fenêtre sur le Texas Hold'em, son nombre en
   focus ; les jeux de même largeur, à la largeur habituelle et à 360 px ; captures
-- [ ] 7.4 [check] `pnpm check`, `pnpm build`, les cinq suites e2e, `openspec validate update-chat-commands --strict`
+- [x] 7.4 [check] `pnpm check`, `pnpm build`, les cinq suites e2e, `openspec validate update-chat-commands --strict`

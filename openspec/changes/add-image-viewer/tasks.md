@@ -57,4 +57,4 @@
       hors de la branche
 - [x] 6.4 [e2e] `run/image-viewer-places.mjs` : les contrôles aux coins d'une photo et d'une image en hauteur (la
       rangée de sa largeur minimale, centrée), ceux d'une petite image à sa taille maximale
-- [ ] 6.5 [check] `openspec validate add-image-viewer --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e
+- [x] 6.5 [check] `openspec validate add-image-viewer --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e
