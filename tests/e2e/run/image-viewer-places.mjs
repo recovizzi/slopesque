@@ -29,7 +29,8 @@ const same = (p, q) =>
 const CONTROLS_MIN = 338;
 const close1 = (a, b) => Math.abs(a - b) < 1;
 /** The ✕ and the controls at the corners of `box` (the picture's largest size): the ✕ 8 px above its top right
- *  corner, the row 8 px under it — as wide as the box, or CONTROLS_MIN wide centred on it when the box is narrower. */
+ *  corner, the row 8 px under it (the pills on its top, the round buttons centred on the pills' height) — as wide as
+ *  the box, or CONTROLS_MIN wide centred on it when the box is narrower. */
 function atCorners(p, box) {
   const w = Math.max(box.width, CONTROLS_MIN),
     left = box.left + (box.width - w) / 2,
@@ -40,7 +41,7 @@ function atCorners(p, box) {
     close1(p.zoom.left, left) &&
     close1(p.zoom.top, bottom + 8) &&
     close1(p.open.left + p.open.width, left + w) &&
-    close1(p.open.top, bottom + 8)
+    close1(p.open.top + p.open.height / 2, p.zoom.top + p.zoom.height / 2)
   );
 }
 const where = p =>
