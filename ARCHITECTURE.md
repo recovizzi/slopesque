@@ -208,7 +208,8 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               RulesSection
   cls.ts (cls, cssVars), hooks.ts, clock.ts (useNow) : sous toutes les couches ; index.ts : tout, réexporté
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
-            chat/ (messages/ composer/ gifs/ emoji/)  poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
+            chat/ (messages/ composer/ gifs/ emoji/ commands/ : chaque commande déclarée une fois, registry.ts)
+            poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
             rooms/  account/  palmares/  credit/  vote/  activity-picker/  web/
 lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), durées (time.ts), liens, emoji, appareil,
             caches, géométrie, messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
