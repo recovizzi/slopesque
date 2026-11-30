@@ -1,0 +1,38 @@
+/* Lightbox: a layer over its positioned parent (.lightbox), its backdrop (.lightbox-scrim), fading in and, while
+   .is-leaving, out; still under prefers-reduced-motion. Custom properties: --lightbox-scrim (the backdrop's colour,
+   --shade-72). */
+.lightbox {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-viewer);
+  overflow: hidden;
+  animation: lightbox-in var(--duration) ease-out;
+}
+.lightbox:focus {
+  outline: none; /* the layer itself takes the focus on opening: its controls show theirs */
+}
+.lightbox.is-leaving {
+  animation: lightbox-out var(--duration) ease-in forwards;
+  pointer-events: none;
+}
+.lightbox-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--lightbox-scrim, var(--shade-72));
+}
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lightbox-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lightbox,
+  .lightbox.is-leaving {
+    animation: none;
+  }
+}

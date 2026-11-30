@@ -1,5 +1,13 @@
 // Behaviours shared by the windows, menus and popovers of the library.
-import { useEffect, useState, type DragEvent, type RefObject } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type DragEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type RefObject,
+} from 'react';
 
 /** Calls `onClose` on Escape, unless a window above already handled it (the event is then marked as handled: the
  *  drawer or the panel behind stays open). */
@@ -84,3 +92,47 @@ const FOCUSABLE =
 /** The controls inside `root` that Tab reaches, in document order (those under a `hidden` element left out). */
 export const focusables = (root: Element) =>
   [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(e => !e.closest('[hidden], [inert]'));
+
+/** Tab past the last control comes back to the first, Shift+Tab before the first goes to the last. */
+function trapTab(e: ReactKeyboardEvent<HTMLElement>) {
+  const box = e.currentTarget;
+  // React events cross portals: a window opened from this one (in <body>) keeps its own Tab
+  if (e.key !== 'Tab' || !box.contains(e.target as Node)) return;
+  const all = focusables(box),
+    at = document.activeElement;
+  if (!all.length) {
+    e.preventDefault();
+    box.focus();
+  } else if (e.shiftKey && (at === all[0] || at === box)) {
+    e.preventDefault();
+    all.at(-1)!.focus();
+  } else if (!e.shiftKey && at === all.at(-1)) {
+    e.preventDefault();
+    all[0].focus();
+  }
+}
+
+/** A window's focus (openspec ui-library, « Accessibilité des composants »; Modal, Lightbox): on opening, `first(box)`
+ *  takes it (a control already focused inside by `autoFocus` keeps it); Tab and Shift+Tab go round inside the box; on
+ *  closing, the focus goes back to what had it before (its trigger), unless it has moved elsewhere meanwhile. Spread
+ *  `ref` and `onKeyDown` on the box; `first` must be stable (a function of the module). */
+export function useFocusTrap(first: (box: HTMLElement) => HTMLElement) {
+  const box = useRef<HTMLElement | null>(null);
+  // what had the focus when it opened: read at the first render, before an `autoFocus` inside takes it
+  const [trigger] = useState(() => (typeof document === 'undefined' ? null : document.activeElement));
+  useLayoutEffect(() => {
+    const el = box.current!;
+    if (!el.contains(document.activeElement)) first(el).focus();
+    return () => {
+      const now = document.activeElement;
+      const lost = !now || now === document.body || el.contains(now);
+      if (lost && trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+    };
+  }, [trigger, first]);
+  return {
+    ref: (node: HTMLElement | null) => {
+      box.current = node;
+    },
+    onKeyDown: trapTab,
+  };
+}

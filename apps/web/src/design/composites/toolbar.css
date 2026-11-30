@@ -1,0 +1,14 @@
+/* Toolbar: a pill of buttons (.toolbar), its tone .glass (glass.css). No custom property. */
+.toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-pop);
+}
+.toolbar.glass {
+  border-color: transparent;
+}
