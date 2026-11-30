@@ -81,7 +81,7 @@ export function sniffImage(b: Uint8Array): SniffedImage {
   if (starts(b, [0x1a, 0x45, 0xdf, 0xa3])) return { refused: 'WebM' };
   // an SVG is text: markup (after a byte-order mark, spaces, an XML declaration or comments) with an <svg> element
   const text = ascii(b, 0, 4096)
-    .replace(/^﻿|^ï»¿/, '')
+    .replace(/^\u00ef\u00bb\u00bf/, '') // a UTF-8 byte-order mark, read byte by byte
     .trimStart();
   if (text.startsWith('<') && /<svg[\s>]/i.test(text)) return { refused: 'SVG' };
   return null;
