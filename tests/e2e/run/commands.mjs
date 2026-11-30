@@ -1,7 +1,8 @@
 // Jalon 4: commands (only those serving here: /hote refused while the host is here, /kick outside a card round — openspec
-// update-chat-commands, decision 10), the role given, a vote accepted that carries the game's number of players,
-// social credit.
+// update-chat-commands, decision 10), the role given, the window on a game written without its number (decision 12),
+// a vote accepted that carries the game's number of players, social credit.
 import { check, shot, until } from '../lib.mjs';
+import { activityWindow } from './activity-window.mjs';
 import { say } from './helpers.mjs';
 
 const note = frame =>
@@ -10,7 +11,7 @@ const note = frame =>
     .textContent()
     .catch(() => '');
 
-export async function commands({ a, b }) {
+export async function commands({ A, a, b }) {
   // ---- jalon 4: commands, votes, social credit
   await b.frame.locator('[name="text"]').fill('/');
   const listed = () => b.frame.locator('.emoji-suggest li .sg-code').allTextContents();
@@ -68,6 +69,8 @@ export async function commands({ a, b }) {
     await until(async () => (await note(a.frame)).includes('Déjà en cours : Chat.'), 8000),
     '/activity chat at the Chat: « Déjà en cours », no vote',
   );
+  // ---- /activity poker: the window on the game, its number to choose; the games aligned (activity-window.mjs)
+  await activityWindow({ A, a, b });
   // ---- a vote accepted: A (no longer the host) proposes the Texas Hold'em at 4 from the window, B votes yes
   await say(a.frame, '/activity');
   await a.frame.locator('.act-tile', { hasText: 'Cartes' }).click();

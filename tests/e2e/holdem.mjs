@@ -26,8 +26,8 @@ await frame
   .click({ force: true })
   .catch(() => {});
 
-// /activity cartes holdem, 4 seats, 1 000 chips
-await frame.locator('[name="text"]').fill('/activity cartes holdem');
+// /activity cartes holdem 4 (a number written: at once, no window), 1 000 chips
+await frame.locator('[name="text"]').fill('/activity cartes holdem 4');
 await frame.locator('[name="text"]').press('Enter');
 await frame.locator('.bar .avatar').click();
 await frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();

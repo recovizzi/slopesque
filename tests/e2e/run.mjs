@@ -39,7 +39,7 @@ await gifs({ a, b });
 await picturesExtras({ a, b });
 await imageViewer({ A, B, a, b });
 await imageFormats({ a, b });
-await commands({ a, b });
+await commands({ A, a, b });
 await commandsExtras({ a, b, key });
 await colour({ a, b });
 await games({ a, b });
