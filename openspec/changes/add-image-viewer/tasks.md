@@ -26,4 +26,4 @@
       zoom de page, glisser, double-clic, clic sur l'image agrandie, fond, Échap, ✕, rotation et remise droite, copie
       relue, téléchargements (png, webp), encart, réponse (B la voit citer l'image) et la visionneuse restée ouverte,
       un emoji en réaction, l'image retirée par son auteur ; captures clair et sombre, largeur habituelle et 360 px
-- [ ] 4.2 [check] `openspec validate add-image-viewer --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e
+- [x] 4.2 [check] `openspec validate add-image-viewer --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e
