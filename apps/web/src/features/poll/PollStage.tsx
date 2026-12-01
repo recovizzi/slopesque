@@ -73,6 +73,7 @@ export function PollStage() {
         who={{ name, color }}
         secret={pv.secret}
         custom={room.emoji}
+        edge="Avantage hôte"
       />
     );
   }

@@ -75,6 +75,8 @@ import '../features/web/web.css';
 import '../features/disk/disk.css';
 import '../features/poll/poll.css';
 import '../features/poll/answer.css';
+import '../features/poll/chat-poll.css';
+import '../features/poll/compose/composer.css';
 import '../features/wheel/wheel.css';
 import '../features/vote/vote.css';
 import '../features/activity-picker/activity-picker.css';

@@ -1,6 +1,6 @@
 // A poll's results, in its format (openspec: poll-activity, Résultats): bars per choice (with their pictures), the
 // free answers as cards (identical ones grouped, ×n), or the gradient's heatmap and each proposition's temperature.
-// The number 1 crowned; a tie for it said (or broken by the host's answer). Not secret: hovering a result shows who
+// The number 1 crowned; a tie for it said (or broken by the host's answer, the author's in the chat: `edge`). Not secret: hovering a result shows who
 // gave it (data-names, read by the hover tip).
 import type { PollAnswer, PollView } from '@slopesque/shared';
 import { Badge, cls, cssVars, Meter, Note, Stack } from '../../design';
@@ -21,9 +21,11 @@ interface PollResultsProps {
   who: Who;
   secret: boolean;
   custom: CustomEmoji;
+  /** What a tie broken says: « Avantage hôte » (the activity), « Départagé par l'auteur » (the chat). */
+  edge: string;
 }
 
-export function PollResults({ poll, answers, outcome, who, secret, custom }: PollResultsProps) {
+export function PollResults({ poll, answers, outcome, who, secret, custom, edge }: PollResultsProps) {
   const total = Object.keys(answers).length;
   const names = (ids: string[]) => (secret || !ids.length ? undefined : ids.map(who.name).join(', '));
   const won = (key: string) => key === outcome.winner;
@@ -107,11 +109,7 @@ export function PollResults({ poll, answers, outcome, who, secret, custom }: Pol
         <Note>{answersText(total)}</Note>
         {body}
       </div>
-      {outcome.hostEdge ? (
-        <p className="host-edge">Avantage hôte</p>
-      ) : (
-        outcome.tie && <p className="host-edge">Égalité</p>
-      )}
+      {outcome.hostEdge ? <p className="host-edge">{edge}</p> : outcome.tie && <p className="host-edge">Égalité</p>}
     </>
   );
 }

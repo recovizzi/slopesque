@@ -176,3 +176,36 @@ export const fmtDuration = (s: number) => (s < 3600 ? `${s / 60} min` : `${s / 3
 export const answers = (n: number) => `${n} réponse${n > 1 ? 's' : ''}`;
 /** A choice's share of the answers, in whole %. */
 export const percent = (value: number, total: number) => (total ? Math.round((100 * value) / total) : 0);
+
+// ------------------------------------------------------------------ the gradient at the keyboard
+/** The arrow keys' directions (the SVG's y goes down). */
+export const ARROWS: Record<string, [number, number]> = {
+  ArrowRight: [1, 0],
+  ArrowLeft: [-1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+/** What a screen reader says of a point (aria-valuenow / aria-valuetext): on the slider, its share of each end
+ *  (« Mer 20 % · Montagne 80 % »); in the shape, the nearest proposition and its share (« Est : 62 % »). */
+export function pointValue(choices: string[], p: Point | null) {
+  if (!p) return { now: 0, text: 'Aucun point placé' };
+  const n = choices.length,
+    s = Poll.shares(p, Poll.corners(n)).map(v => Math.round(v * 100));
+  if (n === 2)
+    return { now: s[1], text: `${propositionName(choices, 0)} ${s[0]} % · ${propositionName(choices, 1)} ${s[1]} %` };
+  const best = s.indexOf(Math.max(...s));
+  return { now: s[best], text: `${propositionName(choices, best)} : ${s[best]} %` };
+}
+
+// ------------------------------------------------------------------ a poll of the chat
+/** « 1 vote », « 3 votes ». */
+export const votes = (n: number) => `${n} vote${n > 1 ? 's' : ''}`;
+/** The players online now (the default minimum's half). */
+export const onlineCount = (members: readonly { presence: string }[]) =>
+  members.filter(m => m.presence === 'here').length;
+/** A closed poll's last line: « Terminé · 4 réponses · validé (minimum 3 atteint) », or the votes it missed. */
+export function closedVerdict(cp: { count: number; min: number; validated: boolean }) {
+  return cp.validated
+    ? { ok: true, text: `validé (minimum ${cp.min} atteint)` }
+    : { ok: false, text: `non validé : il a manqué des votes (${cp.count} sur ${cp.min})` };
+}
