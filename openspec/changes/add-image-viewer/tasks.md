@@ -58,3 +58,15 @@
 - [x] 6.4 [e2e] `run/image-viewer-places.mjs` : les contrôles aux coins d'une photo et d'une image en hauteur (la
       rangée de sa largeur minimale, centrée), ceux d'une petite image à sa taille maximale
 - [x] 6.5 [check] `openspec validate add-image-viewer --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e
+
+## 7. Troisième tour (2026-11-30) : la variante D, la boîte de référence
+
+- [x] 7.1 [spec] Placement D : la boîte de référence paysage 3:2 (indépendante de l'image), le ✕ et les boutons ronds à
+      ses coins, les pastilles verticales au bord gauche ; `Toolbar orientation` (ui-library) ; `design.md` (décision 3) ;
+      « Joueurs » au-dessus des nombres dans la fenêtre d'activité (`update-chat-commands`)
+- [x] 7.2 [web] `Toolbar orientation="vertical"` (kit, test) ; `model.ts` : `reference`, `places(area, info)`, marges
+      latérales de 56 px ; le code de E (`maxFit`, `CONTROLS_MIN`, la rangée centrée) retiré ; tests (`places.test.ts`)
+- [x] 7.3 [web] La fenêtre d'activité : « Joueurs » au-dessus des nombres, à leur gauche sous 560 px
+- [x] 7.4 [e2e] `image-viewer-places.mjs` : mêmes places pour une photo, une image en hauteur et une petite image, la
+      colonne au bord gauche, tout dans la zone à 360 px ; `activity-window.mjs` : « Joueurs » au-dessus / à gauche
+- [x] 7.5 [check] `openspec validate add-image-viewer --strict`, `pnpm check`, `pnpm build`, la suite e2e `run`

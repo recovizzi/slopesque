@@ -113,11 +113,13 @@
   --badge-pad: 0 var(--space-3);
   --badge-text: var(--text-2xs);
 }
+/* « Joueurs » above the counts (the description keeps the width); beside them when the window is narrow */
 .act-seats {
   grid-column: 2;
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
 }
 .act-seats small {
   color: var(--muted);
@@ -128,6 +130,9 @@
   }
   .act-seats {
     grid-column: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3);
     padding-left: var(--space-6);
   }
 }

@@ -9,7 +9,7 @@
 import { check, shot, until } from '../lib.mjs';
 import { chooseFile, png, say, scheme, smallPanel, closeSmall, overflows, tipSaying } from './helpers.mjs';
 import { viewerActions } from './image-viewer-actions.mjs';
-import { viewerPlaces } from './image-viewer-places.mjs';
+import { controlsPlaced, viewerPlaces } from './image-viewer-places.mjs';
 
 const VIEWER = '.lightbox.viewer';
 const rectOf = (frame, sel) =>
@@ -72,7 +72,7 @@ export async function imageViewer({ A, B, a, b }) {
     rest.width > 300 && Math.abs(rest.width / rest.height - 1.5) < 0.02,
     'viewer: the picture big, its proportions kept',
   );
-  await b.frame.locator('.viewer-controls [aria-label="Copier l\'image"]').hover();
+  await b.frame.locator('.viewer-actions [aria-label="Copier l\'image"]').hover();
   const tip = await tipSaying(b.frame, t => t === "Copier l'image");
   check(!!tip?.inside, 'viewer: its buttons say their name in the library’s tooltip');
   await b.frame.locator('.lightbox-scrim').hover({ position: { x: 4, y: 200 } }); // the pointer on the backdrop
@@ -146,7 +146,7 @@ export async function imageViewer({ A, B, a, b }) {
   check(Math.abs((await settled(b.frame, '.viewer-pic')).width - rest.width) < 1, 'viewer: again: back at rest');
 
   // ---- closing: the backdrop (the focus back on the thumbnail), Escape (opened with Entrée), the ✕
-  await b.page.mouse.click(o.x + drawer.left + 20, o.y + drawer.top + drawer.height * 0.6);
+  await b.page.mouse.click(o.x + drawer.left + 3, o.y + drawer.top + drawer.height * 0.6);
   check(await closed(b), 'viewer: a click on the backdrop closes it');
   check(
     await until(() => b.frame.evaluate(() => document.activeElement?.classList.contains('msg-open'))),
@@ -177,6 +177,10 @@ export async function imageViewer({ A, B, a, b }) {
   await settled(small.frame, '.viewer-pic');
   const narrow = await overflows(small.frame, VIEWER);
   check(narrow.length === 0, `viewer at 360 px: nothing overflows (${narrow.join(', ')})`);
+  check(
+    await controlsPlaced(small.frame),
+    'viewer at 360 px: the ✕, the actions and the pills inside the area, placed from the reference box',
+  );
   await shot(small.page, '02z-viewer-360-dark');
   await small.page.keyboard.press('Escape');
   await closeSmall(small, b);

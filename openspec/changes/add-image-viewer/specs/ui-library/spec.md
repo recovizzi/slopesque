@@ -16,7 +16,8 @@ fini sur lui) MUST appeler `onDismiss` ; Échap déjà traité par un autre (inf
 
 ### Requirement: Pastille d'outils et bouton rond vitré
 La bibliothèque SHALL fournir `Toolbar` : une pastille arrondie de boutons (`role="toolbar"`, nommée), parcourue avec
-← → (Début, Fin), en ton `plain` (surface du thème) ou `glass`. `IconButton` SHALL prendre `shape="round"`,
+← → (Début, Fin), en ton `plain` (surface du thème) ou `glass`, en rangée ou — `orientation="vertical"` — en colonne
+(`aria-orientation`, ↑ ↓ au lieu de ← →). `IconButton` SHALL prendre `shape="round"`,
 `tone="glass"` (la surface de verre : encre sombre translucide sur la page floutée, texte clair, la même dans les deux
 thèmes, opaque sans `backdrop-filter`) et `tip` (son libellé dans l'infobulle de la bibliothèque, au survol et au
 focus, au lieu de l'infobulle du navigateur). Une cible de 32 × 32 px au moins ; un anneau de focus visible sur le

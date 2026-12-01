@@ -1,7 +1,7 @@
 /* The image viewer (features/chat/viewer/, openspec add-image-viewer), in its Lightbox: the measured area, the picture
    (placed at its rest centre --cx, --cy, its rest size --w × --h, moved by --x, --y, turned by --a degrees, zoomed by
-   --s; its corners' handles kept at their size by --inv), the ✕ and the controls' row (--x, --y, --w: at the
-   corners of the picture's largest size), the info box at the top left and the reply bar at the bottom — on the glass surface of the round
+   --s; its corners' handles kept at their size by --inv), the ✕ and the controls' row (--x, --y: from the
+   reference box), the info box at the top left and the reply bar at the bottom — on the glass surface of the round
    buttons (Glass). Its own colours: --viewer-handle (a handle: a small dot of the glass's ink) and its ring. */
 .viewer {
   --viewer-handle: color-mix(in srgb, var(--glass-tint) 88%, transparent);
@@ -96,25 +96,23 @@
   opacity: 1;
 }
 
-/* the ✕ and the controls, at the corners of the picture's largest size (model.ts: places) */
+/* the ✕, the actions' row and the pills' column, placed from the reference box and the area (model.ts: places) */
 .viewer-close,
-.viewer-controls {
+.viewer-actions,
+.viewer-pills {
   position: absolute;
   left: calc(var(--x) * 1px);
   top: calc(var(--y) * 1px);
 }
-.viewer-controls {
-  width: calc(var(--w) * 1px);
+.viewer-actions {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  pointer-events: none; /* its gaps are the backdrop's */
 }
-.viewer-controls > :not(.viewer-gap) {
-  pointer-events: auto;
-}
-.viewer-gap {
-  flex: 1;
+.viewer-pills {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 .viewer-download-wrap {
   display: contents;

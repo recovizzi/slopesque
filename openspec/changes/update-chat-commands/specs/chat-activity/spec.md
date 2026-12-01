@@ -11,7 +11,9 @@ moi seul ; une commande inconnue MUST le dire, avec la liste des commandes qui s
   Hold'em, Coinche, chacun avec son **nombre de joueurs** à choisir à côté de lui (3 à 8 au Trou du cul, 4 ou 5 au
   Tarot, 2 à 8 au Texas Hold'em ; 4 à la Coinche, sans choix ; le réglage de la table choisi d'abord ; des robots
   complètent les places libres) ; Jeux web → Low Tide. Les jeux MUST avoir tous la **même largeur**, leurs nombres de
-  joueurs alignés dans une colonne à part (sous le jeu dans une fenêtre étroite, à 360 px sans débordement). L'hôte MUST lancer l'activité choisie tout de suite, avec ce
+  joueurs alignés dans une colonne à part, le libellé « Joueurs » **au-dessus** des nombres (pour laisser sa largeur à la
+  description du jeu) ; dans une fenêtre étroite les nombres passent sous le jeu, le libellé à leur gauche, à 360 px sans
+  débordement. L'hôte MUST lancer l'activité choisie tout de suite, avec ce
   nombre ; un autre joueur MUST la proposer au **vote**, qui porte le nombre et le dit sur sa carte (« propose de
   passer à Tarot à 5 ») — le joueur règle ainsi le jeu sans passer par l'onglet Partie de l'hôte.
   Dans la fenêtre, l'activité en cours et, parmi ses formats, le format en cours (le jeu de la table, le mode du
@@ -83,8 +85,8 @@ commande tel qu'il est tapé.
 
 #### Scenario: Les jeux alignés
 - **WHEN** j'ouvre /activity cartes, à la largeur habituelle puis à 360 px
-- **THEN** les quatre jeux ont la même largeur, leurs nombres de joueurs dans une colonne à part ; à 360 px, les
-  nombres passent sous chaque jeu, sans débordement
+- **THEN** les quatre jeux ont la même largeur, leurs nombres de joueurs dans une colonne à part, « Joueurs » au-dessus des
+  nombres ; à 360 px, les nombres passent sous chaque jeu, « Joueurs » à leur gauche, sans débordement
 
 #### Scenario: Le jeu en cours, d'autres réglages
 - **WHEN** la table joue au Tarot à 5 et j'ouvre /activity cartes

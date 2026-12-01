@@ -16,7 +16,7 @@ pour ne pas paraître minuscule ; c'est l'**ajustement de base**. La grande vers
 quand elle existe, sinon l'image du chat.
 
 La visionneuse MUST se fermer par un clic sur le fond assombri, par le **✕** (rond, au-dessus du coin haut droit de la
-plus grande boîte) et par **Échap** ; jamais par un clic sur l'image (même zoomée au-delà de sa place : c'est alors
+boîte de référence) et par **Échap** ; jamais par un clic sur l'image (même zoomée au-delà de sa place : c'est alors
 l'image, pas le fond) ni sur un contrôle. Une fenêtre ouverte depuis elle (les emoji, le menu de téléchargement) se
 ferme d'abord par Échap. Tant qu'elle est ouverte, le focus MUST rester en elle (Tab, Maj+Tab) ; à la fermeture il
 MUST revenir à la vignette. Elle MUST être un dialogue modal nommé (`role="dialog"`, `aria-modal`, « Image de Léa »).
@@ -29,7 +29,7 @@ Elle MUST tenir dans le thème clair et le sombre, à la largeur habituelle et �
   jusqu'au milieu
 
 #### Scenario: Une petite image
-- **WHEN** Hugo ouvre une image de 120 × 80 px dans une plus grande boîte de 748 × 387 px
+- **WHEN** Hugo ouvre une image de 120 × 80 px dans une plus grande boîte de 668 × 387 px
 - **THEN** elle s'affiche agrandie à 194 × 129 px (son grand côté : la moitié de 387), centrée ; le zoom et le
   déplacement marchent comme pour une grande
 
@@ -67,17 +67,18 @@ tour complet (l'angle se cumule : 270° puis ⟳ va à 360°, pas à 0° par −
 au multiple de 360° le plus proche, par le plus court chemin. Zoom et rotation servent à regarder : jamais enregistrés,
 ni envoyés.
 
-Les contrôles MUST être placés aux coins de la **taille maximale de l'image** : l'image droite, ses proportions
-gardées, aussi grande que la plus grande boîte le permet (au-delà de sa taille réelle pour une petite image), centrée
-dans la boîte — sa taille avant tout zoom. Sous son coin bas gauche la pastille de **zoom** (« Dézoomer », « Zoomer »,
-« Recentrer » : ajustée et centrée) et à sa droite la pastille de **rotation** ; sous son coin bas droit des boutons
-ronds : « Copier l'image », « Télécharger », « Ouvrir dans un nouvel onglet » ; le ✕ au-dessus de son coin haut droit,
-décalé vers la droite au-delà de l'encart s'il le couvrirait. Une petite image, montrée à sa taille (avec la taille
-minimale), garde ses contrôles aux coins de sa taille maximale : ils ne se resserrent jamais au milieu. Ils ne bougent
-ni quand l'image est zoomée, ni quand elle est tournée (l'image passe dessous). Quand la taille maximale est plus
-étroite que les contrôles (une image en hauteur, un panneau étroit), leur rangée MUST prendre sa **largeur minimale**
-(les deux pastilles, les trois boutons ronds et l'écart entre les deux groupes : 338 px), centrée sous l'image,
-gardée dans la zone assombrie : les deux groupes ne se chevauchent jamais. Les contrôles MUST être des boutons ronds sombres éclaircis
+Les contrôles MUST être placés d'après une **boîte de référence qui ne dépend pas de l'image** : la plus grande boîte
+**paysage** de proportions **3:2** qui tient dans la plus grande boîte (la zone assombrie moins ses marges, les marges
+latérales laissant la place de la colonne des pastilles), centrée dans celle-ci — toute sa hauteur quand la zone est plus
+large que 3:2, toute sa largeur sinon. Elle ne change qu'avec la taille de la fenêtre : la même pour une image en
+hauteur, en largeur ou petite. Le **✕** est au-dessus de son coin haut droit, décalé vers la droite au-delà de l'encart
+s'il le couvrirait ; la rangée des **boutons ronds** (« Copier l'image », « Télécharger », « Ouvrir dans un nouvel
+onglet ») sous son coin bas droit ; les pastilles de **zoom** (« Dézoomer », « Zoomer », « Recentrer ») et de
+**rotation** (« Tourner de 90° à gauche », « … à droite », « Remettre droit ») sont **verticales**, l'une sous l'autre,
+en colonne collée au **bord gauche** de la zone assombrie, centrée sur la hauteur de la boîte (descendue sous l'encart
+s'il la couvrirait). L'image elle-même s'ouvre toujours à sa propre taille ajustée (taille minimale comprise), dans la
+plus grande boîte. Les contrôles ne bougent ni quand l'image est zoomée, ni quand elle est tournée (l'image passe
+dessous), et restent entiers dans la zone, aussi à 360 px. Les contrôles MUST être des boutons ronds sombres éclaircis
 (lisibles sur le fond assombri), les groupes une pastille arrondie, sur la surface de **verre** (flou, translucide ;
 opaque sans `backdrop-filter`). Chaque bouton d'icône MUST avoir un libellé accessible, l'infobulle de la
 bibliothèque, un anneau de focus visible et une cible d'au moins 32 × 32 px.
@@ -87,20 +88,17 @@ bibliothèque, un anneau de focus visible et une cible d'au moins 32 × 32 px.
 - **THEN** la photo grandit autour de ce visage, qui reste sous le pointeur ; le chat dessous ne défile pas et la page
   ne zoome pas
 
-#### Scenario: Les contrôles aux coins de l'image
+#### Scenario: Les contrôles d'après la boîte de référence
 - **WHEN** Hugo ouvre une photo de 1200 × 800
-- **THEN** le ✕ est au-dessus de son coin haut droit, les pastilles sous son coin bas gauche, les boutons ronds sous
-  son coin bas droit ; zoomée ou tournée, rien ne bouge
+- **THEN** le ✕ est au-dessus du coin haut droit de la boîte de référence, les boutons ronds sous son coin bas droit,
+  les pastilles verticales en colonne au bord gauche de la zone, centrée sur sa hauteur ; zoomée ou tournée, rien ne
+  bouge
 
-#### Scenario: Une petite image, les contrôles de sa taille maximale
-- **WHEN** Hugo ouvre une petite image de 120 × 80, puis une photo de 1200 × 800
-- **THEN** la petite est plus petite que la photo, mais le ✕, les pastilles et les boutons ronds sont exactement à la
-  même place dans les deux cas (les mêmes proportions : la même taille maximale)
-
-#### Scenario: Une image en hauteur
-- **WHEN** Hugo ouvre une image de 600 × 900, moins large que les contrôles
-- **THEN** le ✕ est au-dessus de son coin haut droit ; les pastilles et les boutons ronds forment une rangée de 338 px
-  centrée sous l'image, sans se chevaucher
+#### Scenario: La même place pour toutes les images
+- **WHEN** Hugo ouvre successivement une photo de 1200 × 800, une image en hauteur de 600 × 900 et une petite image de
+  120 × 80, dans la même fenêtre
+- **THEN** le ✕, les boutons ronds et les pastilles sont exactement aux mêmes places dans les trois cas ; ils ne
+  changent qu'avec la taille de la fenêtre, et restent dans la zone à 360 px
 
 #### Scenario: Couvrir et revenir
 - **WHEN** Hugo double-clique sur la photo, puis double-clique encore

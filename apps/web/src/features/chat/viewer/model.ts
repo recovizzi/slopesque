@@ -1,7 +1,7 @@
 // The image viewer's logic, pure (openspec: add-image-viewer): which picture a message shows in it, the largest box it
 // may take (the area minus the info box's and the controls' margins) and where it rests in it (a small picture
-// enlarged to a minimum), where the controls go (at the corners of the picture's largest size, never from the picture
-// shown), its view — zoom
+// enlarged to a minimum), where the controls go (the ✕ and the actions at the corners of a landscape reference box, the
+// pills in a column on the left edge: never from the picture), its view — zoom
 // (relative to its rest size, never below), pan (bounded: inside the area while smaller, covering it once larger),
 // quarter turns (cumulated: never back across a full turn) and a free angle —, the zoom around a point, « couvrir », a
 // corner dragged round its centre (turning and zooming), the canvas of a copy turned by any angle, the download's
@@ -20,20 +20,28 @@ export interface Point {
 /** What the viewer shows: the picture's message and which of its pictures (its own, or its link's preview). */
 export type ViewerPart = 'media' | 'preview';
 
-/** The space kept around the largest box: above (the ✕, the info box), below (the controls, the reply bar). */
-export const MARGIN = { top: 56, bottom: 128, side: 16 };
+/** The space kept around the largest box: above (the ✕, the info box), below (the controls, the reply bar), at the
+ *  sides (the pills' column on the left: 8 px, 38 px of pill, 8 px; the same on the right, to keep the box centred). */
+export const MARGIN = { top: 56, bottom: 128, side: 56 };
 /** A small picture opens enlarged until its long side is this share of the largest box's short side (never beyond the
  *  box): half — about 195 px in the usual panel, readable, at most ×3 for the usual small pictures. */
 export const MIN_SHARE = 0.5;
 const GAP = 8,
   BUTTON = 32,
-  /** A pill of three buttons (zoom, rotation): three 32 px buttons, 2 px apart, 2 px inside, its 1 px border. */
+  /** A pill of three buttons (zoom, rotation), tall when vertical: three 32 px buttons, 2 px apart, 2 px inside, its
+   *  1 px border. */
   PILL = 3 * BUTTON + 2 * 2 + 2 * 2 + 2,
-  /** Between the controls (the row's gap, --space-3). */
+  /** Between the controls (the gap, --space-3). */
   SPACE = 6;
-/** The controls' row at its narrowest: the two pills, the three round buttons, and between the two groups twice the
- *  row's gap (338 px: it holds in a 360 px panel, 8 px from each side). */
-export const CONTROLS_MIN = 2 * PILL + SPACE + 2 * SPACE + 3 * BUTTON + 2 * SPACE;
+/** The pills' column: the two pills one above the other. */
+export const COLUMN = 2 * PILL + SPACE;
+/** The actions' row: three round buttons. */
+export const ACTIONS = 3 * BUTTON + 2 * SPACE;
+/** The reference box's proportions (width / height): 3:2, the usual photo's. Landscape, so that the ✕ and the actions
+ *  sit the same for a portrait picture as for a landscape one; 3:2 rather than 16:9 because it stays narrower than the
+ *  usual panel's box (about 1.7), keeping the corners — the ✕, the actions — well inside it, away from the pills'
+ *  column, in a narrow window too. */
+export const REFERENCE_RATIO = 3 / 2;
 /** The most the picture is zoomed (relative to its rest size), unless « couvrir » needs more. */
 export const MAX_ZOOM = 8;
 /** One step of the zoom buttons and keys. */
@@ -123,33 +131,37 @@ export interface Box {
   h: number;
 }
 
-/** The picture at its largest size before any zoom: upright, its proportions kept, as large as the largest box allows
- *  (beyond its own size: a small picture's too), centred in it. The controls sit at its corners. */
-export function maxFit(pic: Size, area: Size): Box {
+/** The reference box the controls are placed from: the largest landscape box (REFERENCE_RATIO) that fits the largest
+ *  box (the area minus its margins), centred in it — its full height when the box is wider than the ratio, its full
+ *  width when narrower. It depends on the window only, never on the picture: the same for a portrait, a landscape and
+ *  a small picture. */
+export function reference(area: Size): Box {
   const box = maxBox(area),
-    k = Math.min(box.w / pic.w, box.h / pic.h),
-    w = pic.w * k,
-    h = pic.h * k;
+    w = Math.min(box.w, box.h * REFERENCE_RATIO),
+    h = w / REFERENCE_RATIO;
   return { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h };
 }
 
-/** Where the ✕ and the controls' row go: at the corners of the picture's largest size (maxFit; the picture upright,
- *  never its turn, its zoom nor the size it is shown at: a small picture's controls are where its largest size puts
- *  them, and nothing moves while it is turned or zoomed). The ✕ above the box's top right corner — moved right past the
- *  info box (`info`: its right and bottom edges in the area) when it would cover it. The row under its bottom edge, as
- *  wide: the zoom and rotation pills under its bottom left corner, the round buttons under its bottom right one. A box
- *  narrower than the controls (CONTROLS_MIN: a portrait picture, a narrow panel): the row that wide, centred on the box
- *  — the groups never overlap —, kept in the area. */
-export function places(pic: Size, area: Size, info: { right: number; bottom: number } | null = null) {
-  const box = maxFit(pic, area),
-    w = Math.min(Math.max(box.w, CONTROLS_MIN), area.w - 2 * GAP);
-  const inside = (x: number, width: number) => Math.max(GAP, Math.min(x, area.w - GAP - width));
+/** Where the controls go, from the reference box (never the picture, its turn nor its zoom: nothing moves while it is
+ *  turned or zoomed, and it passes under them). The ✕ 8 px above the box's top right corner — moved right past the info
+ *  box (`info`: its right and bottom edges in the area) when it would cover it. The actions' row (copy, download, open)
+ *  8 px under its bottom right corner. The pills (zoom, rotation) in a column stuck to the area's left edge (8 px),
+ *  centred on the box's height — moved down under the info box when it would cover them. All kept in the area. */
+export function places(area: Size, info: { right: number; bottom: number } | null = null) {
+  const box = reference(area);
+  const inside = (v: number, size: number, room: number) => Math.max(GAP, Math.min(v, room - GAP - size));
   const y = Math.max(GAP, box.y - GAP - BUTTON);
   let x = box.x + box.w - BUTTON;
   if (info && y < info.bottom + GAP && x < info.right + GAP) x = info.right + GAP;
+  let top = box.y + box.h / 2 - COLUMN / 2;
+  if (info) top = Math.max(top, info.bottom + GAP);
   return {
-    close: { x: inside(x, BUTTON), y },
-    row: { x: inside(box.x + (box.w - w) / 2, w), y: box.y + box.h + GAP, w },
+    close: { x: inside(x, BUTTON, area.w), y },
+    actions: {
+      x: inside(box.x + box.w - ACTIONS, ACTIONS, area.w),
+      y: Math.min(box.y + box.h + GAP, area.h - GAP - BUTTON),
+    },
+    pills: { x: GAP, y: inside(top, COLUMN, area.h) },
   };
 }
 
