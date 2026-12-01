@@ -165,6 +165,11 @@
     opacity: 0;
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .app-bubble.is-leaving {
+    animation: none;
+  }
+}
 
 /* a narrow panel: smaller bubbles without their names (still their accessible names and tooltips) */
 @media (max-width: 560px) {
