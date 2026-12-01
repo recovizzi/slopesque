@@ -9,17 +9,28 @@ export interface PollPicView {
   w: number;
   h: number;
 }
-/** A poll continued in the chat (the activity changed while it was open): answered there, its results shown there.
- *  While open, who answered (not what); closed, the answers (anonymous when secret) and the outcome. */
+/** A poll of the chat (openspec: add-poll-app): posted by any player (or continued from the activity), answered there,
+ *  its results shown there. As each player sees it: always how many answered and my own answer; who answered while it
+ *  is open (not when secret); closed, the answers (anonymous when secret) and the outcome. */
 export interface ChatPollView {
   poll: NonNullable<PollView['poll']>;
-  round: number;
-  host: string | null;
+  /** Who posted it (the activity's host for a poll continued from it); null: an account deleted since. */
+  author: string | null;
   secret: boolean;
+  /** Its duration, as chosen (POLL_DURATIONS). */
   seconds: number;
   deadline: number;
+  /** The answers it needs to be validated, fixed when it was posted. */
+  min: number;
+  /** How many answered. */
+  count: number;
+  /** Who answered (not what): empty when secret. */
   answered: string[];
+  /** My own answer, null before I answer. */
+  mine: PollAnswer | null;
   closed: boolean;
+  /** Its minimum reached (count ≥ min): final once closed. */
+  validated: boolean;
   answers: Record<string, PollAnswer> | null;
   outcome: PollView['outcome'];
 }
@@ -49,29 +60,47 @@ export interface PollView {
 }
 export const POLL_DURATIONS = [180, 300, 900, 1800, 3600, 10800] as const;
 
+/** A poll's minimum of votes, at most (a room has fewer members). */
+const MAX_POLL_MIN = 100;
+const pollSeconds = z.union([
+  z.literal(180),
+  z.literal(300),
+  z.literal(900),
+  z.literal(1800),
+  z.literal(3600),
+  z.literal(10800),
+]);
+/** What a poll is made of, from the activity (`poll:publish`) or into the chat (`poll:post`). */
+const pollDraft = {
+  kind: z.enum(['choices', 'free', 'gradient']),
+  question: z.string().trim().min(1).max(120),
+  choices: z.array(z.string().trim().max(40)).max(8),
+  // a choice's picture, found one way: an image uploaded for the poll, a sticker of the room, a GIF's link
+  pics: z
+    .array(
+      z
+        .union([
+          z.object({ mediaId: z.string().uuid() }),
+          z.object({ stickerId: z.string().uuid() }),
+          z.object({ gif: gifRef }),
+        ])
+        .nullable(),
+    )
+    .max(8),
+};
+
 export const pollIntents = {
   'poll:settings': z.object({
-    seconds: z
-      .union([z.literal(180), z.literal(300), z.literal(900), z.literal(1800), z.literal(3600), z.literal(10800)])
-      .optional(),
+    seconds: pollSeconds.optional(),
     secret: z.boolean().optional(),
   }),
-  'poll:publish': z.object({
-    kind: z.enum(['choices', 'free', 'gradient']),
-    question: z.string().trim().min(1).max(120),
-    choices: z.array(z.string().trim().max(40)).max(8),
-    // a choice's picture, found one way: an image uploaded for the poll, a sticker of the room, a GIF's link
-    pics: z
-      .array(
-        z
-          .union([
-            z.object({ mediaId: z.string().uuid() }),
-            z.object({ stickerId: z.string().uuid() }),
-            z.object({ gif: gifRef }),
-          ])
-          .nullable(),
-      )
-      .max(8),
+  'poll:publish': z.object(pollDraft),
+  // any player posts a poll straight into the chat: its own duration, secret, minimum (null: the default one)
+  'poll:post': z.object({
+    ...pollDraft,
+    seconds: pollSeconds,
+    secret: z.boolean(),
+    min: z.number().int().min(1).max(MAX_POLL_MIN).nullable(),
   }),
   'poll:answer': z.object({
     answer: z.union([
@@ -96,6 +125,8 @@ export const pollIntents = {
 export interface PollResults {
   'poll:settings': null;
   'poll:publish': null;
+  /** The poll's message. */
+  'poll:post': { id: number };
   'poll:answer': null;
   'poll:end': null;
   'poll:chat-answer': null;

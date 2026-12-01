@@ -44,6 +44,10 @@ export const emptyDraft = (kind: PollKind = 'choices'): PollDraft => ({
 export const ready = (d: PollDraft) =>
   !!d.question.trim() &&
   (d.kind === 'free' || d.choices.every((c, i) => c.trim() || (d.kind === 'choices' && d.pics?.[i])));
+/** A chat poll's minimum of votes (openspec: add-poll-app), fixed when it is posted: the one asked for, by default half
+ *  of the players online rounded up (its author among them), never more than the room's members nor less than 1. */
+export const minVotes = (asked: number | null, online: number, members: number) =>
+  Math.max(1, Math.min(asked ?? Math.ceil(online / 2), members));
 /** Free answers are grouped regardless of case, accents, spaces and final punctuation. */
 const normalize = (s: string) =>
   s

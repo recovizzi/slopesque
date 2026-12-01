@@ -2,6 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { Poll, Wheel } from './index.js';
 
 describe('Sondage', () => {
+  it('the minimum of votes: half of the players online rounded up, at most the members, at least 1', () => {
+    expect(Poll.minVotes(null, 5, 6)).toBe(3);
+    expect(Poll.minVotes(null, 4, 6)).toBe(2);
+    expect(Poll.minVotes(null, 1, 1)).toBe(1);
+    expect(Poll.minVotes(null, 0, 3)).toBe(1);
+    expect(Poll.minVotes(9, 5, 6)).toBe(6); // asked for more than the room has
+    expect(Poll.minVotes(4, 2, 6)).toBe(4); // asked: not tied to who is online
+  });
   it('groups free answers whatever the case, accents and final punctuation', () => {
     const p = {
       kind: 'free' as const,
