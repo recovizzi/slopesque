@@ -49,6 +49,8 @@ import './shell.css';
 import './stage.css';
 import './settings.css';
 import '../features/rooms/rooms.css';
+import '../features/apps/rail.css';
+import '../features/apps/launcher.css';
 import '../features/chat/chat.css';
 import '../features/chat/media.css';
 import '../features/chat/stage.css';

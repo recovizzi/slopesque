@@ -1,12 +1,15 @@
 // The panel's header: the players' drawer (its button counts the chat's new messages while it is closed — open on
-// another tab, its Chat tab does: openspec add-unread-badge), the logo, the connection's state (reconnecting, not encrypted), the room's key, my avatar (Profil
-// and settings), the close button of the embedded panel. On a narrow panel, the brand gives way to the reconnection's
+// another tab, its Chat tab does: openspec add-unread-badge), the logo, the bubbles of the room and the personal apps
+// (features/apps/Rail.tsx, openspec add-personal-apps), the connection's state (reconnecting, not encrypted), the
+// room's key, my avatar (Profil and settings), the close button of the embedded panel. On a narrow panel, the brand gives way to the reconnection's
 // badge, cut with « … » if still too long: the key, the avatar and the close button stay whole (shell.css; openspec
 // refactor-architecture, ui-library « Aucun débordement horizontal à 360 px »).
 import { useStore } from './store';
 import { APP_NAME } from './version';
 import { Avatar, Badge, cls, IconButton } from '../design';
 import type { UnreadBadge } from '../lib/unread';
+import { Rail } from '../features/apps/Rail';
+import { activityIcon, roomTip } from '../features/apps/room-info';
 import { KeyBadge } from '../features/rooms/KeyBadge';
 
 /** The logo: a speech bubble holding four tiles, the same colours in both themes. */
@@ -30,11 +33,13 @@ interface HeaderProps {
   /** The chat's messages arrived while its drawer was closed (useUnreadChat, unreadPlaces): a Counter on its button,
    *  red, blue when one mentions me; none while the drawer is open (its Chat tab counts them). */
   unread: UnreadBadge;
+  /** The bubbles of the room and the apps (a room entered), and why the room needs me while I'm in an app. */
+  rail?: { call: string | null } | null;
   onPlayers: () => void;
   onProfile: () => void;
 }
 
-export function Header({ first, embed, unread, onPlayers, onProfile }: HeaderProps) {
+export function Header({ first, embed, unread, rail, onPlayers, onProfile }: HeaderProps) {
   const { device, conn, insecure, account, room } = useStore();
   const me = room && account ? room.members.find(m => m.id === account.id) : null;
   return (
@@ -49,8 +54,9 @@ export function Header({ first, embed, unread, onPlayers, onProfile }: HeaderPro
       />
       <div className="brand">
         <Logo />
-        {APP_NAME}
+        <span className="brand-name">{APP_NAME}</span>
       </div>
+      {rail && room && <Rail roomIcon={activityIcon(room)} roomTip={roomTip(room, rail.call)} roomCall={rail.call} />}
       {conn === 'reconnecting' && (
         <Badge tone="wait" className="conn-state" role="status">
           Reconnexion…

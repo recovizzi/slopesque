@@ -1,9 +1,10 @@
-// The panel: the header (Header.tsx), the left drawer (the players, the chat in a game: LeftDrawer.tsx), the stage
-// (the activity, or a page instead of it: Stage.tsx, pages/), the right drawer (the settings: settings/). This file
-// holds what they share: which drawer and tab are open, the window to change my code; and, once for the panel, the
+// The panel: the header (Header.tsx), the left drawer (the players, the chat in a game or beside a personal app:
+// LeftDrawer.tsx), the stage (the activity, a personal app, or a page instead of it: Stage.tsx, pages/), the right
+// drawer (the settings: settings/). This file holds what they share: which drawer and tab are open, the window to
+// change my code, the personal app shown (features/apps/store.ts, openspec add-personal-apps); and, once for the panel, the
 // hover tip of the names behind a count and the Toasts (the errors of my actions outside the chat: the store's fail),
 // and the image viewer, over everything under the header (openspec: add-image-viewer).
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { newCode } from '@slopesque/engines';
 import { useBodyClasses, useIconSeen, useShellEscape, useTheme, useUnreadChat, useVoteOpensChat } from './hooks';
 import { Header } from './Header';
@@ -14,8 +15,12 @@ import { Stage } from './Stage';
 import { useStore } from './store';
 import { HoverTip, Toaster } from '../design';
 import { CodeModal } from '../features/account/CodeModal';
+import { AppDialogs } from '../features/apps/AppDialogs';
+import { roomCall } from '../features/apps/room-info';
+import { useApps } from '../features/apps/store';
 import { ImageViewer } from '../features/chat/viewer/ImageViewer';
 import type { CodeMode } from '../features/account/model';
+import { appsScope } from '../lib/app-memory';
 import { chatSeen, unreadPlaces } from '../lib/unread';
 
 const EMBED = new URLSearchParams(location.search).has('embed');
@@ -33,7 +38,22 @@ export function App() {
   const first = !device.code;
   const blocked = first || !!fatal || roomStatus !== 'ok' || !room || !account;
   const act = room?.activity.activity ?? 'chat';
-  useBodyClasses({ activity: room?.activity.activity, room: !!room, left: leftOpen, right: rightOpen, blocked, first });
+  // the personal apps of this server and account, found again on the device; one shown: the chat goes to the drawer
+  const scope = appsScope(device.server, account?.id ?? '');
+  useLayoutEffect(() => useApps.getState().load(scope), [scope]);
+  const shown = useApps(s => s.active),
+    launcher = useApps(s => s.launcher) && !blocked,
+    app = !blocked && !!shown;
+  useBodyClasses({
+    activity: room?.activity.activity,
+    app,
+    launcher,
+    room: !!room,
+    left: leftOpen,
+    right: rightOpen,
+    blocked,
+    first,
+  });
   useShellEscape(
     {
       codeModal: !!codeModal,
@@ -43,16 +63,16 @@ export function App() {
     },
     EMBED,
   );
-  useVoteOpensChat(room, act, () => {
+  useVoteOpensChat(room, app ? 'app' : act, () => {
     setLeftOpen(true);
     setLeftTab('chat');
   });
 
   // the chat's new messages: on the drawer's button while it is closed, on its Chat tab while it is open on another tab
-  const unread = unreadPlaces(
-    useUnreadChat(blocked || chatSeen(act === 'chat', leftOpen, leftTab), act !== 'chat'),
-    leftOpen,
-  );
+  const badge = useUnreadChat(blocked || chatSeen(act === 'chat' && !app, leftOpen, leftTab), act !== 'chat' || app);
+  const unread = unreadPlaces(badge, leftOpen);
+  // the room needs me while I'm in an app: a red dot on the Salon bubble
+  const call = app && room ? roomCall(room, badge.count > 0 && badge.tone === 'accent') : null;
   useIconSeen(); // and the extension icon's badge: the panel open is « seen »
 
   const openSettings = (t: SettingsTab) => {
@@ -65,6 +85,7 @@ export function App() {
         first={first}
         embed={EMBED}
         unread={unread.button}
+        rail={blocked ? null : { call }}
         onPlayers={() => setLeftOpen(!leftOpen)}
         onProfile={() => {
           setRightOpen(!rightOpen);
@@ -78,10 +99,13 @@ export function App() {
           onClose={() => setLeftOpen(false)}
           blocked={blocked}
           unread={unread.tab}
+          app={app}
         />
         <Stage
           welcomeCode={welcomeCode}
           blocked={blocked}
+          app={app}
+          launcher={launcher}
           onCode={mode => setCodeModal({ first: true, start: mode })}
           onRooms={() => openSettings('extension')}
           onGameSettings={() => openSettings('game')}
@@ -97,6 +121,7 @@ export function App() {
         <ImageViewer />
       </div>
       {room?.notice && <NoticeModal notice={room.notice} />}
+      <AppDialogs />
       {codeModal && (
         <CodeModal
           first={codeModal.first}

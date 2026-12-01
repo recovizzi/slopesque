@@ -1,0 +1,63 @@
+import { describe, expect, test } from 'vitest';
+import type { CardGameKey, MessageView, RoomState } from '@slopesque/shared';
+import { activityIcon, activityLabel, roomCall, roomTip, type RoomLike } from './room-info';
+
+const vote = (v: object): Pick<MessageView, 'kind' | 'data'> => ({ kind: 'vote', data: { vote: v } });
+
+function room(o: {
+  activity?: RoomState['activity'];
+  game?: CardGameKey;
+  players?: number;
+  turn?: string | null;
+  messages?: Pick<MessageView, 'kind' | 'data'>[];
+}): RoomLike {
+  const game = o.game ?? 'tdc';
+  return {
+    me: 'lea',
+    activity: o.activity ?? { activity: 'chat' },
+    chat: { messages: o.messages ?? [] },
+    cards: {
+      game,
+      players: o.players ?? 4,
+      seats: [
+        { id: 's1', user: 'hugo', credit: null, bot: '' },
+        { id: 's2', user: 'lea', credit: null, bot: '' },
+      ],
+      [game]: o.turn === undefined ? null : { turn: o.turn },
+    },
+  };
+}
+
+describe('the room as the Salon bubble says it', () => {
+  test('its activity: icon and label', () => {
+    expect(activityIcon(null)).toBe('chat');
+    expect(activityIcon(room({ activity: { activity: 'wheel' } }))).toBe('wheel');
+    expect(activityLabel(room({}))).toBe('Chat');
+    expect(activityLabel(room({ activity: { activity: 'disk', mode: 'amphi' } }))).toBe('Demi-disque · Amphithéâtre');
+    expect(activityLabel(room({ activity: { activity: 'disk', mode: null } }))).toBe('Demi-disque');
+    const tarot = { activity: 'cards', cardGame: 'tarot', players: null } as RoomState['activity'];
+    expect(activityLabel(room({ activity: tarot, game: 'tarot', players: 5 }))).toBe('Tarot à 5');
+    const coinche = { activity: 'cards', cardGame: 'coinche', players: null } as RoomState['activity'];
+    expect(activityLabel(room({ activity: coinche, game: 'coinche' }))).toBe('Coinche');
+  });
+  test('my turn at the table', () => {
+    const cards = { activity: 'cards', cardGame: 'tdc', players: null } as RoomState['activity'];
+    expect(roomCall(room({ activity: cards, turn: 's2' }), false)).toBe('à toi de jouer');
+    expect(roomCall(room({ activity: cards, turn: 's1' }), false)).toBeNull();
+    expect(roomCall(room({ activity: cards, turn: null }), false)).toBeNull();
+    // the cards' view kept while another activity is played: not a turn
+    expect(roomCall(room({ turn: 's2' }), false)).toBeNull();
+  });
+  test('a vote I can still cast', () => {
+    const v = { voters: ['lea', 'hugo'], yes: ['hugo'], no: [] };
+    expect(roomCall(room({ messages: [vote(v)] }), false)).toBe('un vote t’attend');
+    expect(roomCall(room({ messages: [vote({ ...v, yes: ['hugo', 'lea'] })] }), false)).toBeNull();
+    expect(roomCall(room({ messages: [vote({ ...v, result: 'yes' })] }), false)).toBeNull();
+    expect(roomCall(room({ messages: [vote({ ...v, voters: ['hugo'] })] }), false)).toBeNull();
+  });
+  test('a mention, and the tooltip', () => {
+    expect(roomCall(room({}), true)).toBe('on te mentionne');
+    expect(roomTip(room({}), null)).toBe('Salon · Chat');
+    expect(roomTip(room({}), 'on te mentionne')).toBe('Salon · Chat : on te mentionne');
+  });
+});

@@ -29,9 +29,12 @@ export function useTheme(theme: Device['theme']) {
   }, [theme, dark]);
 }
 
-/** The classes on <body>: the activity (its stage), the drawers open, a room that can't be entered, the first launch. */
+/** The classes on <body>: the activity (its stage), a personal app shown, the apps' launcher open, the drawers open, a
+ *  room that can't be entered, the first launch. */
 export function useBodyClasses(o: {
   activity?: string;
+  app: boolean;
+  launcher: boolean;
   room: boolean;
   left: boolean;
   right: boolean;
@@ -45,11 +48,13 @@ export function useBodyClasses(o: {
     b.toggle('activity-wheel', o.activity === 'wheel');
     b.toggle('activity-cards', o.activity === 'cards');
     b.toggle('activity-web', o.activity === 'lowtide');
+    b.toggle('app-on', o.app);
+    b.toggle('launcher-open', o.launcher);
     b.toggle('left-open', o.left);
     b.toggle('right-open', o.right);
     b.toggle('room-blocked', o.blocked);
     b.toggle('is-welcome', o.first);
-  }, [o.activity, o.room, o.left, o.right, o.blocked, o.first]);
+  }, [o.activity, o.app, o.launcher, o.room, o.left, o.right, o.blocked, o.first]);
 }
 
 /** Escape, when no window above handled it: the code window, else the settings, else the panel itself (embedded). */

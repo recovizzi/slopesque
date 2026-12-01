@@ -25,6 +25,10 @@
 .brand-logo .logo-blue {
   fill: var(--logo-blue);
 }
+/* with the bubbles of the room and the apps (features/apps/rail.css): the bar a little tighter, the bubbles tall */
+.bar:has(.app-rail) {
+  padding-block: var(--space-1);
+}
 .brand {
   display: flex;
   align-items: center;
@@ -107,6 +111,15 @@ body.install #app {
   overflow: hidden; /* its least width 0, in its badge's flex row */
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* a narrow panel: the logo without the name, beside the bubbles */
+@media (max-width: 560px) {
+  .bar:has(.app-rail) {
+    gap: var(--space-3);
+  }
+  .bar:has(.app-rail) .brand-name {
+    display: none;
+  }
 }
 @media (max-width: 480px) {
   .bar.is-reconnecting {

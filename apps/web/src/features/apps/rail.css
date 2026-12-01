@@ -1,0 +1,177 @@
+/* The applications mode's bubbles in the header (features/apps/Rail.tsx, openspec add-personal-apps): Salon, Applis,
+   the open apps' row that scrolls sideways; an app's disc (`.app-ico`, also in the launcher and the confirmations:
+   launcher.css). Its own geometry: the properties below; an app's colour comes in `--c` (its hue, as a player's). */
+.app-rail {
+  --app-ico: 30px; /* a bubble's disc */
+  --app-bubble-w: 52px;
+  --app-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); /* the shown one */
+  --app-dot-ring: 0 0 0 2px var(--surface);
+}
+
+/* ——— the header's bubbles ——— */
+.app-rail {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.app-rail-sep {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 34px;
+  margin: 0 var(--space-2);
+  background: var(--border);
+}
+/* the open apps: they alone scroll (the wheel, a drag: motion.ts); a thin scrollbar under them, its room always kept
+   (the header never changes height) */
+.app-open {
+  position: relative; /* the bubbles' offsetLeft, for their moves */
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.app-bubble {
+  position: relative;
+  flex: none;
+  width: var(--app-bubble-w);
+}
+.app-bubble-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-3) 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.app-bubble-btn:hover {
+  background: var(--accent-soft);
+}
+.app-bubble-btn:focus-visible,
+.app-x:focus-visible,
+.app-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.app-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--app-ico);
+  height: var(--app-ico);
+  border-radius: 50%;
+  background: var(--c, var(--surface-2));
+  color: var(--on-color);
+}
+.app-ico svg {
+  width: 55%;
+  height: 55%;
+}
+.app-bubble.neutral .app-ico {
+  color: var(--text);
+}
+.app-bubble.room .app-ico {
+  --c: var(--accent-tint);
+  color: var(--accent);
+}
+.app-name {
+  max-width: 100%;
+  padding: 0 var(--space-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-2xs);
+  line-height: 1.2;
+}
+.app-bubble.is-on .app-ico {
+  box-shadow: var(--app-ring);
+}
+.app-bubble.is-on .app-name {
+  color: var(--text);
+  font-weight: 700;
+}
+/* the ✕: always there, a small round button at the top right (its target wider than its look) */
+.app-x {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+.app-x::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.app-x:hover {
+  color: var(--text);
+}
+.app-x svg {
+  width: 9px;
+  height: 9px;
+  stroke-width: 3;
+}
+/* the red dot: at the top left, clear of the ✕ */
+.app-dot {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+  box-shadow: var(--app-dot-ring);
+  pointer-events: none;
+}
+.app-bubble.is-leaving {
+  animation: app-leave var(--duration-slow) ease-in forwards;
+}
+@keyframes app-leave {
+  to {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+/* a narrow panel: smaller bubbles without their names (still their accessible names and tooltips) */
+@media (max-width: 560px) {
+  .app-rail {
+    --app-bubble-w: 34px;
+    gap: var(--space-1);
+  }
+  .app-name {
+    display: none;
+  }
+  .app-bubble-btn {
+    padding: var(--space-3) 0;
+  }
+  .app-x {
+    right: -2px;
+  }
+  .app-dot {
+    left: 0;
+  }
+  .app-rail-sep {
+    height: 26px;
+    margin: 0 var(--space-1);
+  }
+}
+
