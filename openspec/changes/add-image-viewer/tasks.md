@@ -69,4 +69,4 @@
 - [x] 7.3 [web] La fenêtre d'activité : « Joueurs » au-dessus des nombres, à leur gauche sous 560 px
 - [x] 7.4 [e2e] `image-viewer-places.mjs` : mêmes places pour une photo, une image en hauteur et une petite image, la
       colonne au bord gauche, tout dans la zone à 360 px ; `activity-window.mjs` : « Joueurs » au-dessus / à gauche
-- [ ] 7.5 [check] `openspec validate add-image-viewer --strict`, `pnpm check`, `pnpm build`, la suite e2e `run`
+- [x] 7.5 [check] `openspec validate add-image-viewer --strict`, `pnpm check`, `pnpm build`, la suite e2e `run`
