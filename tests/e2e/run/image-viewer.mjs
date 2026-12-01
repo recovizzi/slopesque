@@ -146,7 +146,7 @@ export async function imageViewer({ A, B, a, b }) {
   check(Math.abs((await settled(b.frame, '.viewer-pic')).width - rest.width) < 1, 'viewer: again: back at rest');
 
   // ---- closing: the backdrop (the focus back on the thumbnail), Escape (opened with Entrée), the ✕
-  await b.page.mouse.click(o.x + drawer.left + 20, o.y + drawer.top + drawer.height * 0.6);
+  await b.page.mouse.click(o.x + drawer.left + 3, o.y + drawer.top + drawer.height * 0.6);
   check(await closed(b), 'viewer: a click on the backdrop closes it');
   check(
     await until(() => b.frame.evaluate(() => document.activeElement?.classList.contains('msg-open'))),
