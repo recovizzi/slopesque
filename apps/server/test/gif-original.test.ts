@@ -113,10 +113,10 @@ describe("a provider's GIF and its standard GIF", () => {
     const gif = (await service({ GIPHY_API_KEY: 'k' }).page('chat', 0)).items[0]!;
     const row = (g: object) =>
       ({ id: 1, authorId: 'lea', kind: 'media', text: '', createdAt: new Date(), mediaKind: 'gif', gif: g }) as never;
-    expect(messageView(row(gif), {}, null).media).toMatchObject({ kind: 'gif', frames: 0 });
-    expect(messageView(row(gif), {}, null).media?.gif?.original).toBe(gif.original);
+    expect(messageView(row(gif), {}, null, undefined, null).media).toMatchObject({ kind: 'gif', frames: 0 });
+    expect(messageView(row(gif), {}, null, undefined, null).media?.gif?.original).toBe(gif.original);
     const { original: _, ...before } = gif;
-    expect(messageView(row(before), {}, null).media?.gif?.original).toBe(`${G}/giphy.gif`);
+    expect(messageView(row(before), {}, null, undefined, null).media?.gif?.original).toBe(`${G}/giphy.gif`);
   });
   it('a page cached before the field: GIPHY’s deduced', async () => {
     const m = memory();

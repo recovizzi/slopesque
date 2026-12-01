@@ -65,7 +65,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** The page of messages before `before` (the most recent ones without it), oldest first. */
-  async page(roomId: string, roomCreatedAt: Date, before?: number): Promise<ChatPage> {
+  async page(roomId: string, roomCreatedAt: Date, me: string, before?: number): Promise<ChatPage> {
     const rows = await this.db
       .select()
       .from(messages)
@@ -74,7 +74,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
       .limit(LIMITS.chatPage + 1);
     const hasMore = rows.length > LIMITS.chatPage;
     const list = rows.slice(0, LIMITS.chatPage).reverse();
-    const views = await this.views(list);
+    const views = await this.views(list, me);
     const old = Date.now() - roomCreatedAt.getTime() > RETENTION.messages;
     return { messages: views, hasMore, start: hasMore ? null : old ? 'purged' : 'begin', since: null };
   }
@@ -83,14 +83,14 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
    *  `chatRefresh` ones (reactions, votes), and all those written within EDIT_WINDOW before its last one (openspec:
    *  add-message-edit: only these can have been edited, or quote one that was, since the device last heard of them) —,
    *  or the last page when too much came since or lies in that window (the device starts again from there). */
-  async since(roomId: string, roomCreatedAt: Date, after: number): Promise<ChatPage> {
+  async since(roomId: string, roomCreatedAt: Date, me: string, after: number): Promise<ChatPage> {
     const fresh = await this.db
       .select()
       .from(messages)
       .where(and(eq(messages.roomId, roomId), gt(messages.id, after)))
       .orderBy(desc(messages.id))
       .limit(LIMITS.chatPage + 1);
-    if (fresh.length > LIMITS.chatPage) return this.page(roomId, roomCreatedAt);
+    if (fresh.length > LIMITS.chatPage) return this.page(roomId, roomCreatedAt, me);
     const kept = await this.db
       .select()
       .from(messages)
@@ -99,15 +99,16 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
       .limit(LIMITS.chatPage + 1);
     const last = kept[0]?.createdAt.getTime() ?? 0;
     const editable = kept.filter(m => m.createdAt.getTime() > last - EDIT_WINDOW).length;
-    if (editable > LIMITS.chatPage) return this.page(roomId, roomCreatedAt);
+    if (editable > LIMITS.chatPage) return this.page(roomId, roomCreatedAt, me);
     const refreshed = kept.slice(0, Math.max(LIMITS.chatRefresh, editable));
     const list = [...fresh, ...refreshed].reverse();
     // fewer than asked for: the room's whole chat
     const since = refreshed.length < kept.length ? refreshed[refreshed.length - 1]!.id - 1 : 0;
-    return { messages: await this.views(list), hasMore: false, start: null, since };
+    return { messages: await this.views(list, me), hasMore: false, start: null, since };
   }
 
-  async views(list: Row[]): Promise<MessageView[]> {
+  /** The messages as `me` sees them (his own answer to a chat poll); null: a view sent to everyone, never a poll's. */
+  async views(list: Row[], me: string | null): Promise<MessageView[]> {
     if (!list.length) return [];
     const ids = list.map(m => m.id);
     const reacts = await this.db
@@ -134,17 +135,14 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     return list.map(m => {
       const r: Record<string, string[]> = {};
       for (const x of reacts) if (x.messageId === m.id) (r[x.emoji] ??= []).push(x.accountId);
-      return this.view(
-        m,
-        r,
-        m.replyTo === null ? null : quote(m.replyTo, byId.get(m.replyTo)),
-        m.mediaId ? pics.get(m.mediaId) : undefined,
-      );
+      const pic = m.mediaId ? pics.get(m.mediaId) : undefined,
+        reply = m.replyTo === null ? null : quote(m.replyTo, byId.get(m.replyTo));
+      return messageView(m, r, reply, pic && this.media.shown(pic), me);
     });
   }
 
   view(m: Row, reactions: Record<string, string[]> = {}, reply: Quote | null = null, pic?: MediaRow): MessageView {
-    return messageView(m, reactions, reply, pic && this.media.shown(pic));
+    return messageView(m, reactions, reply, pic && this.media.shown(pic), null);
   }
 
   /** A picture sent in the chat (an image or a sticker), or a GIF (a link to its provider). */
@@ -182,7 +180,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
       .set({ data: { ...(m.data ?? {}), preview } })
       .where(eq(messages.id, id))
       .returning();
-    return (await this.views([u!]))[0]!;
+    return (await this.views([u!], null))[0]!;
   }
 
   async send(
@@ -223,7 +221,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
       .returning();
     const pic = removeMedia && m.mediaKind === 'image' ? m.mediaId : null;
     if (pic && !(await this.db.$count(messages, eq(messages.mediaId, pic)))) await this.media.discard(pic);
-    return { message: (await this.views([u!]))[0]!, quote: quote(u!.id, u) };
+    return { message: (await this.views([u!], null))[0]!, quote: quote(u!.id, u) };
   }
 
   /** A /credit-social line: no author, no text, the change in its data (who gave it, to whom, how much, its tier and
@@ -260,17 +258,18 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  /** A chat poll's message rewritten (its answers kept): its view, null when the message is gone. */
+  /** A chat poll's message rewritten (its answers kept): its view for everyone (reactions, quote; its poll as nobody's
+   *  own: see pollMessageFor), null when the message is gone. */
   async updatePoll(id: number, cp: StoredChatPoll) {
     const row = await this.rewrite(id, { chatPoll: cp });
-    return row ? this.view(row) : null;
+    return row ? (await this.views([row], null))[0]! : null;
   }
 
-  /** A poll continued in the chat: its message, in its host's name, the question as its text. */
+  /** A poll of the chat: its message, in its author's name, the question as its text. */
   async sendPoll(roomId: string, cp: StoredChatPoll) {
     const m = await this.insert({
       roomId,
-      authorId: cp.host,
+      authorId: cp.author,
       kind: 'poll',
       text: cp.poll.question,
       data: { chatPoll: cp },

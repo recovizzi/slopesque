@@ -37,7 +37,15 @@ export class PollGateway {
     return this.intents.inRoom(s, 'poll:next', b, (_v, rt, me) => this.poll.next(rt, me.id));
   }
 
-  // ---------------------------------------------------------------- a poll continued in the chat
+  // ---------------------------------------------------------------- the polls of the chat (openspec: add-poll-app)
+  @SubscribeMessage('poll:post')
+  post(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+    return this.intents.inRoom(s, 'poll:post', b, async (v, rt, me) => {
+      await this.intents.limit(s, 'polls');
+      return this.chatPolls.post(rt, me.id, v);
+    });
+  }
+
   @SubscribeMessage('poll:chat-answer')
   chatAnswer(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'poll:chat-answer', b, (v, rt, me) =>

@@ -32,16 +32,15 @@ describe('onModuleDestroy', () => {
     expect(fired).not.toHaveBeenCalled();
   });
 
-  it('clears every chat poll timer, and skips a room that never had the activity', () => {
-    const fired = vi.fn(),
-      rt = playing();
-    Object.assign(rt.slots, {
-      chatPolls: new Map([
-        [1, { cp: {}, timer: setTimeout(fired, 1000) }],
-        [2, { cp: {}, timer: setTimeout(fired, 1000) }],
+  it('clears every chat poll timer (kept by the service, whatever the room), and skips a room without the activity', () => {
+    const fired = vi.fn();
+    const service = Object.create(ChatPolls.prototype) as ChatPolls;
+    Object.assign(service, {
+      open: new Map([
+        [1, { roomId: 'r1', cp: {}, timer: setTimeout(fired, 1000) }],
+        [2, { roomId: 'r2', cp: {}, timer: setTimeout(fired, 1000) }],
       ]),
     });
-    const service = bare(ChatPolls, [rt, playing()]);
     service.onModuleDestroy();
     vi.advanceTimersByTime(2000);
     expect(fired).not.toHaveBeenCalled();

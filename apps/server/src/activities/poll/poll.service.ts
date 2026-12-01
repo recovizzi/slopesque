@@ -1,18 +1,10 @@
 // The Sondage (openspec: define-game-concept, Sondage): the host publishes a question (choices with a picture, free
 // answers, a gradient in 1D or 2D), the players answer within its time, the results for everyone (anonymous when
-// secret). An open poll is not lost when the activity changes: it goes on in the chat (ChatPolls).
+// secret). An open poll is not lost when the activity changes: it goes on in the chat, a chat poll like any other
+// (ChatPolls, openspec: add-poll-app).
 import { Injectable, Logger } from '@nestjs/common';
 import { Poll } from '@slopesque/engines';
-import {
-  ACTIVITY_NAMES,
-  type ActivityChoice,
-  type Intent,
-  type PollAnswer,
-  type PollPicView,
-  type PollView,
-} from '@slopesque/shared';
-import { MediaService } from '../../media/media.service.js';
-import { RoomLibrary } from '../../chat/library.service.js';
+import { ACTIVITY_NAMES, type ActivityChoice, type Intent, type PollAnswer, type PollView } from '@slopesque/shared';
 import { UserError } from '../../errors.js';
 import { RoomActivity, type Activity } from '../../rooms/activity.js';
 import { ActivitySwitch } from '../../rooms/activity-switch.service.js';
@@ -25,6 +17,7 @@ import { requireHost } from '../../rooms/room-rules.js';
 import { safely } from '../../rooms/safely.js';
 import { validAnswer } from './answers.js';
 import { ChatPolls } from './chat-poll.service.js';
+import { PollDrafts } from './poll-drafts.service.js';
 
 interface PollRt {
   phase: PollView['phase'];
@@ -54,8 +47,7 @@ export class PollActivity implements Activity {
     private readonly rooms: RoomRegistry,
     private readonly events: RoomEvents,
     private readonly chatPolls: ChatPolls,
-    private readonly media: MediaService,
-    private readonly library: RoomLibrary,
+    private readonly drafts: PollDrafts,
     private readonly switcher: ActivitySwitch,
     private readonly members: RoomMembers,
     private readonly voice: RoomVoice,
@@ -78,11 +70,9 @@ export class PollActivity implements Activity {
       deadline: null,
       timer: null,
     };
-    this.chatPolls.init(rt);
   }
 
   async restore(rt: RoomRt) {
-    await this.chatPolls.restore(rt);
     return this.rooms.wasLive(rt, 'poll') ? 'le sondage' : null;
   }
 
@@ -90,24 +80,24 @@ export class PollActivity implements Activity {
     return { poll: this.pollView(rt, me) };
   }
 
-  /** Not lost: the open poll becomes a message of the chat (its time and its answers kept), answered there; the
-   *  Sondage starts again from a blank page. */
+  /** Not lost: the open poll becomes a poll of the chat (its time and its answers kept; its host its author, a minimum
+   *  of 1), answered there; the Sondage starts again from a blank page. */
   async cancel(rt: RoomRt, to: ActivityChoice) {
     const p = rt.slots.poll;
     if (p.phase !== 'open' || to.activity === 'poll') return null;
     if (p.timer) clearTimeout(p.timer);
     const cp = {
       poll: p.poll!,
-      round: p.round,
-      host: p.host,
+      author: p.host,
       secret: p.secret,
       seconds: p.seconds,
       deadline: p.deadline ?? Date.now(),
+      min: 1,
       answers: { ...p.answers },
       closed: false,
       outcome: null,
     };
-    await this.chatPolls.open(rt, cp);
+    await this.chatPolls.start(rt, cp);
     rt.slots.poll = {
       ...p,
       phase: 'writing',
@@ -174,27 +164,7 @@ export class PollActivity implements Activity {
   async publish(rt: RoomRt, me: string, v: Intent<'poll:publish'>) {
     requireHost(rt, me);
     if (rt.slots.poll.phase === 'open') throw new UserError('Un sondage est déjà ouvert.');
-    const choices = v.kind === 'free' ? [] : v.choices;
-    const pics: (PollPicView | null)[] = [];
-    if (v.kind === 'choices')
-      for (let i = 0; i < choices.length; i++) {
-        const p = v.pics[i];
-        let pic: PollPicView | null = null;
-        if (p && 'gif' in p)
-          pic = { kind: 'gif', src: p.gif.url, w: p.gif.w, h: p.gif.h }; // a link to its provider, as in the chat
-        else if (p && 'mediaId' in p) {
-          const m = await this.media.picture(p.mediaId, 'poll');
-          pic = { kind: 'image', src: this.media.url(m.id), w: m.width, h: m.height };
-        } else if (p) {
-          const st = await this.library.sticker(rt, p.stickerId);
-          if (st) pic = { kind: 'sticker', ...st };
-        }
-        pics.push(pic);
-      }
-    const draft = { kind: v.kind, question: v.question, choices, pics };
-    if (!Poll.ready(draft as Poll.PollDraft) || (v.kind !== 'free' && choices.length < Poll.MIN_CHOICES)) {
-      throw new UserError('Il manque la question ou un choix.');
-    }
+    const draft = await this.drafts.build(rt, v);
     await this.switcher.enter(rt, { activity: 'poll' });
     const seconds = rt.slots.poll.seconds;
     rt.slots.poll = {
@@ -208,8 +178,7 @@ export class PollActivity implements Activity {
     };
     rt.slots.poll.timer = setTimeout(() => void this.closeSafely(rt), seconds * 1000);
     await this.rooms.setLive(rt, 'poll', v.question);
-    const pictures = v.pics.flatMap(x => (x && 'mediaId' in x ? [x.mediaId] : []));
-    await this.media.keepFor(pictures, rt.slots.poll.seconds * 1000); // not swept before the poll's end
+    await this.drafts.keep(v, seconds * 1000);
     await this.voice.say(rt, `Sondage ${rt.slots.poll.round} : « ${v.question} »`);
     await this.emit(rt);
   }
