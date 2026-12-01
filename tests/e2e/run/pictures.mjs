@@ -3,8 +3,10 @@ import { check, shot, until } from '../lib.mjs';
 import { chooseFile, png, say } from './helpers.mjs';
 
 export async function pictures({ a, b }) {
-  // a new file at each run (its blue a hair apart): the same file is one stored copy, reused as it was converted then
-  const blue = `#2a6f${(0x90 + Math.floor(Math.random() * 16)).toString(16)}`;
+  // a new file at each run (its blue a hair apart, 2048 shades): the same file is one stored copy, reused as it was
+  // converted then — a green byte from 0x70 never meets the copies stored before the two sizes (« #2a6f… »)
+  const hex = (from, span) => (from + Math.floor(Math.random() * span)).toString(16);
+  const blue = `#2a${hex(0x70, 16)}${hex(0x80, 128)}`;
   await chooseFile(a.frame, 'paysage.png', await png(a.frame, 1400, 900, blue));
   await a.frame.getByRole('button', { name: /^Image/ }).click();
   check(
