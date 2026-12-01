@@ -72,6 +72,8 @@ export async function apps({ A, a, b }) {
     await until(async () => (await f.locator('.app-pane[data-app="poll"]:not([hidden])').count()) === 1, 8000),
     'apps: the Sondage opens on the stage (its chunk loaded)',
   );
+  // the drawer as in a game: its tabs Chat, Joueurs, Palmarès (the one chosen before kept: Chat chosen here)
+  if (wasOpen) await f.locator('.drawer-left .tab', { hasText: 'Chat' }).click();
   check(
     (await until(async () => (await f.getByText('Le Sondage arrive…').count()) === 1, 8000)) &&
       (await bubble(f, 'Sondage').getAttribute('aria-current')) === 'true' &&
