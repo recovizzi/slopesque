@@ -52,7 +52,13 @@ describe('opening, showing, closing', () => {
 describe('restore (what the device kept)', () => {
   const ok = (id: string) => id !== 'gone';
   test('the open apps and the one shown', () => {
-    const kept = { open: [{ id: 'b', at: 2 }, { id: 'a', at: 1 }], active: 'a' };
+    const kept = {
+      open: [
+        { id: 'b', at: 2 },
+        { id: 'a', at: 1 },
+      ],
+      active: 'a',
+    };
     expect(restore(kept, ok)).toEqual(kept);
   });
   test('unknown, repeated, broken entries left out; the one shown only if still open', () => {

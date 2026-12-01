@@ -37,7 +37,8 @@ export const activityIcon = (room: Pick<RoomLike, 'activity'> | null): IconName 
 /** The room's activity as the tooltip says it: « Chat », « Demi-disque · Amphithéâtre », « Tarot à 4 ». */
 export function activityLabel(room: Pick<RoomLike, 'activity' | 'cards'>): string {
   const a = room.activity;
-  if (a.activity === 'disk') return a.mode ? `${ACTIVITY_NAMES.disk} · ${DISK_MODE_NAMES[a.mode]}` : ACTIVITY_NAMES.disk;
+  if (a.activity === 'disk')
+    return a.mode ? `${ACTIVITY_NAMES.disk} · ${DISK_MODE_NAMES[a.mode]}` : ACTIVITY_NAMES.disk;
   if (a.activity !== 'cards') return ACTIVITY_NAMES[a.activity];
   const game = room.cards.game;
   return game === 'coinche' ? CARD_GAME_NAMES.coinche : `${CARD_GAME_NAMES[game]} à ${room.cards.players}`;
@@ -60,9 +61,7 @@ export function roomCall(room: RoomLike, mentioned: boolean): string | null {
   }
   const vote = room.chat.messages.some(m => {
     const v = m.kind === 'vote' ? (m.data?.vote as OpenVote | undefined) : undefined;
-    return (
-      !!v && !v.result && !!v.voters?.includes(room.me) && !v.yes?.includes(room.me) && !v.no?.includes(room.me)
-    );
+    return !!v && !v.result && !!v.voters?.includes(room.me) && !v.yes?.includes(room.me) && !v.no?.includes(room.me);
   });
   if (vote) return 'un vote t’attend';
   return mentioned ? 'on te mentionne' : null;

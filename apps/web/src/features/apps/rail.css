@@ -3,9 +3,10 @@
    launcher.css). Its own geometry: the properties below; an app's colour comes in `--c` (its hue, as a player's). */
 .app-rail {
   --app-ico: 30px; /* a bubble's disc */
-  --app-bubble-w: 52px;
+  --app-bubble-w: 56px;
   --app-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); /* the shown one */
   --app-dot-ring: 0 0 0 2px var(--surface);
+  --app-thumb: color-mix(in srgb, var(--muted) 45%, transparent); /* the open apps' scrollbar */
 }
 
 /* ——— the header's bubbles ——— */
@@ -23,17 +24,31 @@
   margin: 0 var(--space-2);
   background: var(--border);
 }
-/* the open apps: they alone scroll (the wheel, a drag: motion.ts); a thin scrollbar under them, its room always kept
-   (the header never changes height) */
+/* the open apps: they alone scroll (the wheel, a drag: motion.ts), under a thin bar of their own (useScrollThumb: the
+   native one hidden — no arrows, no room taken: the header never changes height) */
+.app-open-box {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
 .app-open {
   position: relative; /* the bubbles' offsetLeft, for their moves */
   display: flex;
   gap: var(--space-2);
   min-width: 0;
-  overflow-x: scroll;
+  overflow-x: auto;
   overflow-y: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+  scrollbar-width: none;
+}
+.app-thumb {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--x) * 100%);
+  width: calc(var(--w) * 100%);
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--app-thumb);
+  pointer-events: none;
 }
 .app-bubble {
   position: relative;
@@ -174,4 +189,3 @@
     margin: 0 var(--space-1);
   }
 }
-

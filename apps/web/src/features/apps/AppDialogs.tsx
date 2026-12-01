@@ -55,8 +55,8 @@ export function AppDialogs() {
       onConfirm={accept}
       onCancel={cancel}
     >
-      Fermer « {old.name} », la plus ancienne, pour ouvrir « {app.name} » ? 5 applications restent ouvertes au plus :
-      ce qu’elle garde sera perdu.
+      Fermer « {old.name} », la plus ancienne, pour ouvrir « {app.name} » ? 5 applications restent ouvertes au plus : ce
+      qu’elle garde sera perdu.
     </ConfirmDialog>
   );
 }

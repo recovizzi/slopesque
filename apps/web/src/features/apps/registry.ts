@@ -43,7 +43,16 @@ export const APPS: readonly AppDef[] = [
     load: () => import('../poll/PollApp').then(m => ({ default: m.PollApp })),
   },
   { id: 'web', name: 'Navigateur', icon: 'globe', hue: 200, status: 'soon', memory: 'device', lost: LOST, load: soon },
-  { id: 'text', name: 'Texte riche', icon: 'richText', hue: 28, status: 'soon', memory: 'device', lost: LOST, load: soon },
+  {
+    id: 'text',
+    name: 'Texte riche',
+    icon: 'richText',
+    hue: 28,
+    status: 'soon',
+    memory: 'device',
+    lost: LOST,
+    load: soon,
+  },
   { id: 'draw', name: 'Dessin', icon: 'palette', hue: 330, status: 'soon', memory: 'device', lost: LOST, load: soon },
   {
     id: 'decks',
