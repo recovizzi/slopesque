@@ -34,8 +34,8 @@ export interface ChatPollView {
   answers: Record<string, PollAnswer> | null;
   outcome: PollView['outcome'];
 }
-/** The Sondage as a player sees it: during the poll, only who answered and my own answer; then everything (names
- *  hidden when secret). */
+/** The Sondage as a player sees it: during the poll, who answered (nobody when secret) and my own answer; then
+ *  everything (names hidden when secret). */
 export interface PollView {
   phase: 'writing' | 'open' | 'results';
   round: number;

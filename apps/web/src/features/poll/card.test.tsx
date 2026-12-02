@@ -67,7 +67,7 @@ test('open: its settings as pills, who posted it, the way to its minimum; no « 
     'Nominatif',
     'Minimum 2 votes',
   ]);
-  expect(text('.chat-poll-goal')).toBe('1 / 2 votes pour valider · 2 en ligne');
+  expect(text('.chat-poll-goal')).toBe('1 / 2 votes pour valider · 2 attendus');
   expect(text('.chat-poll-who')).toBe('Hugo ✓');
   expect(screen.getByRole('button', { name: 'Valider ma réponse' })).toHaveProperty('disabled', true);
   expect(screen.queryByRole('button', { name: 'Terminer le sondage' })).toBeNull();
@@ -139,4 +139,23 @@ test('closed: validated, or the votes it missed, the results still shown', () =>
   expect(text('.chat-poll-count')).toBe('Terminé · 2 réponses · non validé : il a manqué des votes (2 sur 3)');
   expect(document.querySelector('.chat-poll-verdict.is-missed')).not.toBeNull();
   expect(document.querySelectorAll('.bar-row')).toHaveLength(3);
+});
+
+test('closed and secret: no chip, no name, not even for its author', () => {
+  const outcome = {
+    ranked: [
+      { key: '1', label: 'Japonais', ids: [], value: 2 },
+      { key: '0', label: 'Pizzeria', ids: [], value: 0 },
+      { key: '2', label: 'Crêperie', ids: [], value: 0 },
+    ],
+    winner: '1',
+    hostEdge: false,
+    tie: false,
+  };
+  card(cp({ author: 'lea', secret: true, closed: true, count: 2, answers: { r0: 1, r1: 1 }, outcome, mine: 1 }));
+  expect(document.querySelectorAll('.bar-row')).toHaveLength(3);
+  expect(document.querySelector('[data-names]')).toBeNull();
+  expect(document.querySelector('.chat-poll-who')).toBeNull();
+  const shown = document.querySelector('.chat-poll')!.textContent;
+  expect(shown).not.toMatch(/Hugo|Tom/);
 });

@@ -44,3 +44,15 @@ export const hostGone = (host: Pick<MemberView, 'presence' | 'awaySince'> | unde
   !host ||
   host.presence === 'gone' ||
   (host.presence !== 'here' && host.awaySince !== null && now - host.awaySince >= PRESENCE.goneMs);
+
+/** An active member of a room: connected now, or last seen less than a week ago (`PRESENCE.activeMs`). The one
+ *  definition of « still around », e.g. the voters a chat poll waits for (openspec: add-poll-app). `now`: the server's
+ *  time. */
+export const isActive = (m: Pick<MemberView, 'presence' | 'awaySince'>, now: number) =>
+  m.presence === 'here' || (m.awaySince !== null && now - m.awaySince < PRESENCE.activeMs);
+
+/** The ids of the active members among `members`. */
+export const activeIds = (
+  members: readonly (Pick<MemberView, 'presence' | 'awaySince'> & { id: string })[],
+  now: number,
+) => members.filter(m => isActive(m, now)).map(m => m.id);

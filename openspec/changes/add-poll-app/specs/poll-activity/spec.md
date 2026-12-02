@@ -34,30 +34,51 @@ joueur ne MUST pas en envoyer plus de 5 par minute (« Doucement : trop de sonda
 - **THEN** les deux cartes sont ouvertes, chacune avec son temps et ses réponses
 
 ### Requirement: Minimum de votes
-Un sondage du chat MUST porter un **minimum de votes** pour être validé, fixé à l'envoi : par défaut la **moitié des
-joueurs en ligne, arrondie au-dessus** (l'auteur compris), au plus le nombre de membres du salon, au moins 1 ; un
-minimum choisi par l'auteur MUST être borné de même. Le vote de l'auteur compte. Fermé avec au moins ce nombre de
-réponses, le sondage est **validé** ; en dessous, il MUST être fermé quand même, ses résultats visibles, marqué
-**non validé** (« Il a manqué des votes : 2 sur 4 »).
+Un sondage du chat MUST porter un **minimum de votes** pour être **validé**, fixé à l'envoi : par défaut la **moitié
+des joueurs en ligne, arrondie au-dessus** (l'auteur compris), au plus le nombre de **membres actifs** du salon, au
+moins 1 ; un minimum choisi par l'auteur MUST être borné de même. Est **actif** un membre connecté, ou vu pour la
+dernière fois il y a **moins de 7 jours** ; un membre absent depuis plus d'une semaine n'est pas compté. Le vote de
+l'auteur compte. Le minimum **ne ferme jamais** le sondage : il le marque seulement validé. Fermé avec au moins ce
+nombre de réponses, le sondage est **validé** ; en dessous, il MUST être fermé quand même (à son échéance, ou par son
+auteur), ses résultats visibles, marqué **non validé** (« Il a manqué des votes : 2 sur 4 »).
 
 #### Scenario: Minimum par défaut
 - **WHEN** 5 joueurs sont en ligne dans un salon de 6 membres et Léa envoie un sondage sans toucher au minimum
 - **THEN** son minimum est 3
+
+#### Scenario: Minimum borné aux membres actifs
+- **WHEN** un salon compte 6 membres dont 2 absents depuis plus de 7 jours, et Léa demande un minimum de 6
+- **THEN** son minimum est 4
 
 #### Scenario: Échéance sous le minimum
 - **WHEN** un sondage au minimum 4 arrive à la fin de son temps avec 2 réponses
 - **THEN** il se ferme, ses résultats s'affichent et la carte dit « non validé : il a manqué des votes (2 sur 4) »
 
 ### Requirement: Fin d'un sondage du chat
-Un sondage du chat MUST se fermer à la fin de son temps, quand **tous les membres connectés** ont répondu (spectateurs
-et auteur compris), ou quand son **auteur** clique « Terminer le sondage » ; ni l'hôte du salon ni un autre joueur ne
-MUST pouvoir le terminer. Chacun MUST répondre une seule fois, sans changer sa réponse. Une égalité pour la première
-place MUST être **départagée par la réponse de l'auteur** (en gradient : la proposition à égalité la plus proche de
-son point), dit « Départagé par l'auteur » ; sans réponse de l'auteur parmi les ex æquo, « Égalité ».
+Un sondage du chat MUST se fermer à la fin de son temps, quand **tous les votants attendus** ont répondu, ou quand
+son **auteur** clique « Terminer le sondage » ; ni l'hôte du salon ni un autre joueur ne MUST pouvoir le terminer.
+Les **votants attendus** sont les membres **actifs** du salon (connectés, ou vus il y a moins de 7 jours), **l'auteur
+compris**, spectateurs compris ; un membre qui se reconnecte alors que le sondage est ouvert devient attendu et peut y
+répondre. Atteindre le minimum de votes ne le ferme **pas**. Chacun MUST répondre une seule fois, sans changer sa
+réponse. Une égalité pour la première place MUST être **départagée par la réponse de l'auteur** (en gradient : la
+proposition à égalité la plus proche de son point), dit « Départagé par l'auteur » ; sans réponse de l'auteur parmi
+les ex æquo, « Égalité ».
 
 #### Scenario: L'hôte ne termine pas le sondage d'un autre
 - **WHEN** l'hôte du salon essaie de terminer le sondage de Léa
 - **THEN** il est refusé ; seule Léa voit « Terminer le sondage »
+
+#### Scenario: Le minimum atteint ne ferme pas
+- **WHEN** 3 des 4 membres actifs ont répondu, le minimum étant 3
+- **THEN** le sondage est validé mais reste ouvert ; il se ferme quand le 4e répond, ou à son échéance
+
+#### Scenario: Un membre absent depuis plus d'une semaine n'est pas attendu
+- **WHEN** 3 membres sont actifs et un quatrième est absent depuis 8 jours ; les 3 répondent
+- **THEN** le sondage se ferme aussitôt
+
+#### Scenario: Un membre qui revient est attendu
+- **WHEN** ce quatrième membre se reconnecte alors que le sondage est ouvert
+- **THEN** il est attendu et peut répondre ; le sondage se ferme quand il a répondu
 
 #### Scenario: L'auteur départage
 - **WHEN** « Pizza » et « Sushi » ont 2 réponses chacune et Léa, l'auteur, a répondu « Sushi »
@@ -67,8 +88,10 @@ son point), dit « Départagé par l'auteur » ; sans réponse de l'auteur parmi
 La carte d'un sondage du chat MUST montrer dès l'ouverture : sa question, « Ton sondage » ou « Sondage de <auteur> »
 et son type, son temps restant, et **tous ses réglages en pastilles** : sa durée, « Nominatif » ou « Résultats
 secrets », « Minimum N votes ». Ouvert, une **jauge** MUST montrer l'avancée vers le minimum (« 2 / 4 votes pour
-valider · 5 en ligne ») et, hors résultats secrets, **qui a répondu** (pastilles des joueurs, pas leur réponse) ;
-en résultats secrets, seulement le nombre. Après ma réponse, **ma réponse** MUST rester visible dans la carte (mon
+valider · 5 attendus ») et, hors résultats secrets, **qui a répondu** (pastilles des joueurs, pas leur réponse) ;
+en résultats secrets, seulement le nombre. Les résultats secrets MUST cacher **qui a voté**, ouvert comme fermé, pour
+tout le monde, **l'auteur compris** : ni pastilles, ni noms (infobulles comprises), ni identifiants dans ce que le
+serveur envoie (vues, événements, historique) ; seule ma propre réponse m'est rendue. Après ma réponse, **ma réponse** MUST rester visible dans la carte (mon
 choix coché, mon texte, mon point) jusqu'aux résultats. « Terminer le sondage » MUST n'apparaître que pour son auteur.
 Fermé, la carte MUST montrer les résultats selon le type et « validé (minimum N atteint) » ou « non validé : il a
 manqué des votes (n sur N) », la pastille du minimum en vert une fois atteint.
@@ -98,3 +121,23 @@ actuels du Sondage de l'hôte (Profil → Partie).
 #### Scenario: Envoyer deux sondages de suite
 - **WHEN** Léa choisit 15 min et « Résultats secrets », envoie un sondage, puis en écrit un autre
 - **THEN** le deuxième part aussi pour 15 min, secret, avec une question et des choix vides au départ
+
+### Requirement: Réordonner les choix
+Dans le compositeur, chaque choix (ou proposition du gradient) MUST avoir à **gauche** une **poignée** (icône de prise)
+pour le saisir et le monter ou le descendre : au pointeur (souris, tactile) la ligne suit le doigt et les autres
+glissent doucement pour lui faire place. Au clavier, la poignée MUST être un bouton focalisable (« Déplacer le choix »)
+dont **↑ / ↓** (ou Alt + ↑ / ↓) déplacent la ligne d'un cran, le focus restant sur elle, le nouveau rang annoncé au
+lecteur d'écran (« Choix 2 sur 4 »). Les images d'un choix MUST le suivre ; l'ordre choisi est celui du sondage envoyé.
+
+#### Scenario: Réordonner au clavier
+- **WHEN** Léa met le focus sur la poignée du choix 3 et appuie sur ↑
+- **THEN** ce choix, son image comprise, devient le choix 2 et la poignée garde le focus
+
+### Requirement: Défilement discret du compositeur
+La page de l'application Sondage MUST défiler verticalement avec une **barre fine et discrète**, la même que celle des
+applications ouvertes du panneau (sa piste invisible, son pouce fin) ; le défilement natif (molette, pavé tactile,
+clavier, tactile) MUST rester inchangé.
+
+#### Scenario: Défiler la page du Sondage
+- **WHEN** le formulaire dépasse la hauteur du panneau et Léa fait tourner la molette
+- **THEN** la page défile comme avant, une fine barre indiquant sa position, sans barre native épaisse

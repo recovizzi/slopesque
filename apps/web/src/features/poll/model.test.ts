@@ -148,6 +148,8 @@ describe('a poll of the chat (add-poll-app)', () => {
   });
   test('the votes, the players online, the closing verdict', () => {
     expect([M.votes(1), M.votes(4)]).toEqual(['1 vote', '4 votes']);
+    expect(M.expectedVoters(4, 2)).toBe(4);
+    expect(M.expectedVoters(1, 3)).toBe(3);
     expect(M.onlineCount([{ presence: 'here' }, { presence: 'away' }, { presence: 'here' }])).toBe(2);
     expect(M.closedVerdict({ count: 3, min: 3, validated: true })).toEqual({
       ok: true,
@@ -158,4 +160,17 @@ describe('a poll of the chat (add-poll-app)', () => {
       text: 'non validé : il a manqué des votes (2 sur 4)',
     });
   });
+});
+
+test('moveChoice: a row goes to its place with its picture and its key; out of range changes nothing', () => {
+  const pic: M.DraftPic = { src: 'a.png', kind: 'image', w: 4, h: 3 };
+  let d = M.addChoice(M.addChoice(M.emptyDraft()));
+  d = { ...d, choices: ['A', 'B', 'C', ''], pics: [null, pic, null, null] };
+  const keys = d.keys;
+  const m = M.moveChoice(d, 1, 3);
+  expect(m.choices).toEqual(['A', 'C', '', 'B']);
+  expect(m.pics[3]).toBe(pic);
+  expect(m.keys).toEqual([keys[0], keys[2], keys[3], keys[1]]);
+  expect(M.moveChoice(d, 1, 1)).toBe(d);
+  expect(M.moveChoice(d, 1, 9)).toBe(d);
 });

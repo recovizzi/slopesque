@@ -2,7 +2,7 @@
 // changed their order, each bubble that moved starts from its old place and slides to its new one; a new one rises
 // from below; one closing stays a moment (Rail.tsx keeps it, `.is-leaving`: rail.css slides it down) then goes. Nothing
 // moves under prefers-reduced-motion. And the row's scrolling: the wheel scrolls it sideways, a mouse drags it.
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 
 export const MOVE_MS = 300; // --duration-slow: a bubble leaving (rail.css)
 export const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -87,28 +87,4 @@ export function useSideScroll(box: RefObject<HTMLElement | null>) {
       el.removeEventListener('click', click, true);
     };
   }, [box]);
-}
-
-/** The row's own thin scrollbar (the native one hidden: the same everywhere, no arrows, no room taken): its thumb's
- *  width and start as parts of the row's width; null while everything fits. Measured again when the row resizes, scrolls
- *  or `order` changes. */
-export function useScrollThumb(box: RefObject<HTMLElement | null>, order: string) {
-  const [thumb, setThumb] = useState<{ w: number; x: number } | null>(null);
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const measure = () => {
-      const { scrollWidth: sw, clientWidth: cw, scrollLeft: sl } = el;
-      const next = sw > cw + 1 ? { w: cw / sw, x: sl / sw } : null;
-      setThumb(t => (t?.w === next?.w && t?.x === next?.x ? t : next));
-    };
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure); // told once at once
-    ro?.observe(el);
-    el.addEventListener('scroll', measure, { passive: true });
-    return () => {
-      ro?.disconnect();
-      el.removeEventListener('scroll', measure);
-    };
-  }, [box, order]);
-  return thumb;
 }

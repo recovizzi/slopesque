@@ -11,9 +11,11 @@
 //   onSent                 the poll is in the chat (its message's id): e.g. to say it, or go back to the room
 import { useState, type Dispatch, type DragEvent, type SetStateAction } from 'react';
 import { Poll } from '@slopesque/engines';
+import { activeIds } from '@slopesque/shared';
+import { useServerNow } from '../../../app/hooks';
 import { request } from '../../../app/net';
 import { useStore } from '../../../app/store';
-import { Button, Note, StageHead, StageLayout } from '../../../design';
+import { Button, Note, ScrollArea, StageHead, StageLayout } from '../../../design';
 import { emptyDraft, onlineCount, type Draft } from '../model';
 import { PollCompose } from '../PollCompose';
 import { canSend, postBody, summary, type SendSettings } from './send';
@@ -37,7 +39,8 @@ export function PollComposer({
   const room = useStore(s => s.room)!;
   const [note, setNote] = useState(''),
     [busy, setBusy] = useState(false);
-  const members = room.members.length,
+  const now = useServerNow(60_000),
+    members = activeIds(room.members, now).length, // the most the minimum can be: the members active within the week
     online = onlineCount(room.members);
   const min = Poll.minVotes(settings.min, online, members);
 
@@ -90,7 +93,7 @@ export function PollComposer({
         </div>
       }
     >
-      <div className="poll-composer-body">
+      <ScrollArea className="poll-composer-body" viewClassName="poll-composer-form">
         <PollCompose draft={draft} onDraft={setDraft} note={note} onNote={setNote} />
         <SendSettingsBlock
           value={settings}
@@ -99,7 +102,7 @@ export function PollComposer({
           members={members}
           online={online}
         />
-      </div>
+      </ScrollArea>
     </StageLayout>
   );
 }

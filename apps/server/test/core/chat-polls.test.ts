@@ -2,114 +2,17 @@
 // minimum closed at its time and marked not validated, its author alone ends it and breaks a tie, each player's own
 // view (his answer), a room nobody is in still has its polls closed on time, a failing close is retried, the open
 // polls armed again when the server starts. @nestjs/testing, fake timers.
-import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ChatPollView, Intent, MessageView, RoomEvent } from '@slopesque/shared';
-import { ChatPolls, closedLine } from '../../src/activities/poll/chat-poll.service.js';
-import { PollDrafts } from '../../src/activities/poll/poll-drafts.service.js';
-import { ChatService } from '../../src/chat/chat.service.js';
-import type { StoredChatPoll } from '../../src/chat/message-views.js';
-import { DB } from '../../src/db/db.module.js';
-import { RoomEvents } from '../../src/rooms/room-events.js';
-import { RoomMembers } from '../../src/rooms/room-members.service.js';
-import { RoomRegistry } from '../../src/rooms/room-registry.js';
-import type { RoomRt } from '../../src/rooms/room-rt.js';
-import { RoomVoice } from '../../src/rooms/room-voice.service.js';
+import { closedLine } from '../../src/activities/poll/chat-poll.service.js';
+import { playing } from './fixtures.js';
 import { loggedErrors } from '../cards/fixture.js';
-import { playing, room } from './fixtures.js';
+import { last, post, setup } from './chat-poll-fixture.js';
 
 beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] }));
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
-
-const post = (over: Partial<Intent<'poll:post'>> = {}): Intent<'poll:post'> => ({
-  kind: 'choices',
-  question: 'On mange où ?',
-  choices: ['Pizza', 'Sushi'],
-  pics: [null, null],
-  seconds: 180,
-  secret: false,
-  min: null,
-  ...over,
-});
-
-async function setup(opts: { online?: string[]; members?: number; rows?: unknown[] } = {}) {
-  const rt = playing(room({ hostId: 'h' }));
-  const state = { live: true as boolean, online: opts.online ?? ['h', 'a', 'b', 'c', 'd'] };
-  let next = 1;
-  const stored = new Map<number, StoredChatPoll>();
-  /** A poll's message as ChatService gives it (only its id is read: its view is set per player). */
-  const message = (id: number): MessageView => ({
-    id,
-    from: null,
-    kind: 'poll',
-    text: '',
-    at: 0,
-    reply: null,
-    reactions: {},
-    data: null,
-    preview: null,
-    media: null,
-    scope: null,
-    editedAt: null,
-  });
-  const chat = {
-    sendPoll: vi.fn(async (_room: string, cp: StoredChatPoll) => {
-      const id = next++;
-      stored.set(id, structuredClone(cp));
-      return { id, message: message(id) };
-    }),
-    updatePoll: vi.fn(async (id: number, cp: StoredChatPoll): Promise<MessageView | null> => {
-      stored.set(id, structuredClone(cp));
-      return message(id);
-    }),
-    send: vi.fn(async () => ({})),
-  };
-  const sent: { type: string; view: (me: string) => ChatPollView }[] = [];
-  const events = {
-    emitEach: vi.fn(async (_rt: RoomRt, f: (me: string) => RoomEvent) => {
-      const type = f('x').type;
-      sent.push({
-        type,
-        view: me => {
-          const e = f(me);
-          return (e as { message: MessageView }).message.data!.chatPoll as ChatPollView;
-        },
-      });
-    }),
-  };
-  const voice = { say: vi.fn(async () => ({})) };
-  const rows = opts.rows ?? [];
-  const db = { select: () => ({ from: () => ({ where: async () => rows }) }) };
-  const module = await Test.createTestingModule({
-    providers: [
-      ChatPolls,
-      { provide: DB, useValue: db },
-      { provide: ChatService, useValue: chat },
-      {
-        provide: RoomRegistry,
-        useValue: {
-          get: (id: string) => (state.live && id === rt.room.id ? rt : undefined),
-          connected: () => state.online,
-        },
-      },
-      { provide: RoomEvents, useValue: events },
-      { provide: RoomVoice, useValue: voice },
-      { provide: RoomMembers, useValue: { list: async () => Array.from({ length: opts.members ?? 6 }) } },
-      {
-        provide: PollDrafts,
-        useValue: {
-          build: async (_rt: RoomRt, v: Intent<'poll:post'>) => ({ ...v, pics: v.pics.map(() => null) }),
-          keep: async () => {},
-        },
-      },
-    ],
-  }).compile();
-  return { rt, state, chat, sent, voice, stored, polls: module.get(ChatPolls) };
-}
-const last = (sent: { view: (me: string) => ChatPollView }[], me = 'x') => sent[sent.length - 1]!.view(me);
 
 describe('a poll posted in the chat', () => {
   it('its minimum: half of the players online rounded up by default, an asked one at most the members', async () => {
@@ -164,15 +67,6 @@ describe('a poll posted in the chat', () => {
     const v = last(sent);
     expect([v.closed, v.validated, v.outcome?.winner, v.outcome?.hostEdge]).toEqual([true, false, '1', true]);
     await expect(polls.end(rt, 'a', id)).rejects.toThrow('Ce sondage est déjà fermé.');
-  });
-
-  it('closed when every connected member answered, its author too', async () => {
-    const { rt, polls, sent } = await setup({ online: ['a', 'b'] });
-    const { id } = await polls.post(rt, 'a', post());
-    await polls.answer(rt, 'b', id, 0);
-    expect(last(sent).closed).toBe(false); // its author may still answer
-    await polls.answer(rt, 'a', id, 0);
-    expect(last(sent)).toMatchObject({ closed: true, validated: true });
   });
 
   it('several polls at once, each its own; never answered from another room', async () => {

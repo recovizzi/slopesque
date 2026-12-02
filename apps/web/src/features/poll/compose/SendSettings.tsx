@@ -13,7 +13,7 @@ interface SendSettingsProps {
   onChange: (v: Partial<SendSettings>) => void;
   /** The minimum it will be sent with (the one chosen, else the default one). */
   min: number;
-  /** The room's members (the most the minimum can be) and the players online (the default's half). */
+  /** The room's members active within the week (the most the minimum can be) and the players online (the default's half). */
   members: number;
   online: number;
 }
@@ -38,7 +38,7 @@ export function SendSettingsBlock({ value, onChange, min, members, online }: Sen
         <Field
           as="div"
           label="Minimum de votes"
-          help={`Par défaut : la moitié des ${online} joueur${online > 1 ? 's' : ''} en ligne. En dessous, le sondage n'est pas validé.`}
+          help={`Par défaut : la moitié des ${online} joueur${online > 1 ? 's' : ''} en ligne. En dessous, le sondage n'est pas validé ; il reste ouvert jusqu'à la fin du temps ou jusqu'à ce que tous les joueurs attendus aient répondu.`}
         >
           <div className="poll-min">
             <IconButton

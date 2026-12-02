@@ -1,6 +1,6 @@
 // The polls of the chat (openspec: add-poll-app, poll-activity « Sondage continué dans le chat »): posted by any player
 // (`poll:post`: its own duration, secret and minimum of votes), or continued from the activity; answered there once by
-// any member of the room; closed by its clock, by every connected member's answer, or by its author (him only, who
+// any member of the room; closed by its clock, by every expected voter's answer (the members active within the week), or by its author (him only, who
 // also breaks a tie); validated when its minimum is reached. Kept with their message: the open ones are armed again
 // when the server starts — not tied to the activity, nor to the room being in memory (a room nobody came back to has
 // its polls closed on time). Each player gets his own view of a poll's message (his own answer).
@@ -30,9 +30,11 @@ interface OpenPoll {
   timer: NodeJS.Timeout | null;
 }
 
-/** Every connected member answered (spectators and its author too): nobody else is there to answer. */
-export const everyoneAnswered = (connected: readonly string[], answers: Record<string, PollAnswer>) =>
-  connected.length > 0 && connected.every(id => id in answers);
+/** Every expected voter answered: the members active within the week (connected, or seen less than 7 days ago; its
+ *  author and the spectators among them). Reaching the minimum does not close a poll: only this, the clock, or its
+ *  author. */
+export const everyoneAnswered = (expected: readonly string[], answers: Record<string, PollAnswer>) =>
+  expected.length > 0 && expected.every(id => id in answers);
 
 /** « Sondage « … » terminé : 3 réponses, validé… », or the votes it missed. */
 export function closedLine(cp: StoredChatPoll) {
@@ -75,8 +77,8 @@ export class ChatPolls implements OnApplicationBootstrap, OnModuleDestroy {
   /** A player posts a poll in the chat: its minimum fixed now (by default half of the players online, rounded up). */
   async post(rt: RoomRt, me: string, v: Intent<'poll:post'>) {
     const poll = await this.drafts.build(rt, v);
-    const members = (await this.members.list(rt)).length;
-    const min = Poll.minVotes(v.min, this.rooms.connected(rt).length, members);
+    const active = (await this.members.active(rt)).length;
+    const min = Poll.minVotes(v.min, this.rooms.connected(rt).length, active);
     await this.drafts.keep(v, v.seconds * 1000);
     const deadline = Date.now() + v.seconds * 1000;
     const cp = { poll, author: me, secret: v.secret, seconds: v.seconds, deadline, min, answers: {} };
@@ -91,7 +93,8 @@ export class ChatPolls implements OnApplicationBootstrap, OnModuleDestroy {
     return id;
   }
 
-  /** An answer: any member of the room, once; closed when every connected member answered. */
+  /** An answer: any member of the room, once; closed when every expected voter answered (members active within the
+   *  week, read now: one who came back is expected). */
   async answer(rt: RoomRt, me: string, id: number, answer: PollAnswer) {
     const e = this.of(rt, id);
     if (!e || e.cp.closed) throw new UserError('Ce sondage est fermé.');
@@ -99,7 +102,7 @@ export class ChatPolls implements OnApplicationBootstrap, OnModuleDestroy {
     if (!validAnswer(e.cp.poll, answer)) throw new UserError('Réponse invalide.');
     e.cp.answers[me] = answer;
     await this.save(id, e);
-    if (everyoneAnswered(this.rooms.connected(rt), e.cp.answers)) await this.close(id);
+    if (everyoneAnswered(await this.members.active(rt), e.cp.answers)) await this.close(id);
   }
 
   /** Its author ends it now (nobody else, not even the room's host). */

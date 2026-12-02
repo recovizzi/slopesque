@@ -1,0 +1,46 @@
+/* ScrollArea (composites/ScrollArea.tsx): the browser's scrollbar hidden, a thin thumb over the edge instead.
+   Custom property: --scroll-thumb (the thumb's colour). */
+.scroll-area {
+  --scroll-thumb: color-mix(in srgb, var(--muted) 45%, transparent);
+  --scroll-thumb-size: 3px;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.scroll-area-view {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  max-height: inherit; /* the root's limit: the view is what scrolls */
+  scrollbar-width: none;
+}
+.scroll-area-view::-webkit-scrollbar {
+  display: none;
+}
+.scroll-area.vertical > .scroll-area-view {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.scroll-area.horizontal > .scroll-area-view {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.scroll-thumb {
+  position: absolute;
+  border-radius: var(--radius-pill);
+  background: var(--scroll-thumb);
+  pointer-events: none;
+}
+.scroll-area.vertical > .scroll-thumb {
+  top: calc(var(--at) * 100%);
+  right: 0;
+  width: var(--scroll-thumb-size);
+  height: calc(var(--len) * 100%);
+}
+.scroll-area.horizontal > .scroll-thumb {
+  bottom: 0;
+  left: calc(var(--at) * 100%);
+  height: var(--scroll-thumb-size);
+  width: calc(var(--len) * 100%);
+}

@@ -3,7 +3,7 @@
 import { Fragment, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Poll } from '@slopesque/engines';
 import { useStore } from '../../app/store';
-import { Button, Field, FileInput, Note, Segmented, TextInput } from '../../design';
+import { Button, Field, FileInput, Note, Segmented, TextInput, useSortable } from '../../design';
 import { EmojiPicker } from '../chat/emoji/EmojiPicker';
 import { GifPicker } from '../chat/gifs/GifPicker';
 import { ChoiceRow, ChoiceStickers, type MediaKind, type MediaTarget } from './ChoiceRow';
@@ -30,6 +30,15 @@ export function PollCompose({ draft, onDraft, note, onNote }: PollComposeProps) 
   const { gif, emoji } = media,
     n = draft.choices.length,
     withPics = draft.kind === 'choices';
+  const { attach, handleProps, live } = useSortable({
+    count: n,
+    onMove: (from, to) => onDraft(d => M.moveChoice(d, from, to)),
+    describe: (to, count) => `${draft.kind === 'gradient' ? 'Proposition' : 'Choix'} ${to + 1} sur ${count}`,
+    onGrab: () => {
+      setMenu(null);
+      setStickersFor(null);
+    },
+  });
   const alert = note ? <Note tone="alert">{note}</Note> : null;
 
   const onMedia = (i: number, kind: MediaKind, at: MediaTarget) => {
@@ -71,7 +80,7 @@ export function PollCompose({ draft, onDraft, note, onNote }: PollComposeProps) 
         alert
       ) : (
         <Field as="div" label={draft.kind === 'gradient' ? 'Propositions' : 'Choix'}>
-          <ol className="poll-inputs">
+          <ol className="poll-inputs" ref={attach}>
             {draft.choices.map((c, i) => (
               <Fragment key={draft.keys[i]}>
                 <ChoiceRow
@@ -93,6 +102,7 @@ export function PollCompose({ draft, onDraft, note, onNote }: PollComposeProps) 
                   onFile={f => void media.sendFile(draft.keys[i], f)}
                   onRemovePic={() => onDraft(d => M.setPic(d, i, null))}
                   onRemove={() => remove(i)}
+                  handle={handleProps(i)}
                 />
                 {stickersFor === i && (
                   <ChoiceStickers
@@ -108,6 +118,7 @@ export function PollCompose({ draft, onDraft, note, onNote }: PollComposeProps) 
               </Fragment>
             ))}
           </ol>
+          {live}
           {n < Poll.MAX_CHOICES && (
             <Button
               variant="ghost"

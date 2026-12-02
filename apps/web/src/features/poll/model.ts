@@ -55,6 +55,16 @@ export const removeChoice = (d: Draft, i: number): Draft => ({
   pics: d.pics.filter((_, k) => k !== i),
   keys: d.keys.filter((_, k) => k !== i),
 });
+/** The row `from` moved to the place `to`, with its picture and its key (the other rows keep their order). */
+export function moveChoice(d: Draft, from: number, to: number): Draft {
+  if (from === to || from < 0 || to < 0 || from >= d.choices.length || to >= d.choices.length) return d;
+  const move = <T>(a: T[]) => {
+    const out = a.filter((_, k) => k !== from);
+    out.splice(to, 0, a[from]!);
+    return out;
+  };
+  return { ...d, choices: move(d.choices), pics: move(d.pics), keys: move(d.keys) };
+}
 /** `f` applied to the row named `key`, if it is still there (a picture arrives after its row was removed…). */
 export const atRow = (d: Draft, key: number, f: (d: Draft, i: number) => Draft) => {
   const i = d.keys.indexOf(key);
@@ -217,6 +227,9 @@ export function pointValue(choices: string[], p: Point | null) {
 // ------------------------------------------------------------------ a poll of the chat
 /** « 1 vote », « 3 votes ». */
 export const votes = (n: number) => `${n} vote${n > 1 ? 's' : ''}`;
+/** The voters a chat poll expects, shown: the active members (connected, or seen within the week), at least the
+ *  answers already in (a member who answered then fell out of the count still counts). */
+export const expectedVoters = (active: number, answers: number) => Math.max(active, answers);
 /** The players online now (the default minimum's half). */
 export const onlineCount = (members: readonly { presence: string }[]) =>
   members.filter(m => m.presence === 'here').length;

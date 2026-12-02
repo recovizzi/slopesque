@@ -94,10 +94,14 @@ describe.skipIf(!up)('Sondage and Roulette', () => {
       ).ok,
     ).toBe(true);
     expect((await open).poll?.question).toBe('Où ?');
-    const seen = poll(b, p => p.answered.length === 1);
+    const seenByB: PollView[] = [];
+    b.on('event', e => e.type === 'poll' && seenByB.push(e.poll));
+    const seenByA = poll(a, p => p.mine === 0);
     await ask(a, 'poll:answer', { answer: 0 });
-    const v = await seen;
-    expect([v.mine, v.answers]).toEqual([null, null]);
+    await seenByA;
+    const v = await poll(b, () => true); // the next view b gets, after a's answer
+    expect([v.mine, v.answers, v.answered]).toEqual([null, null, []]); // not even who answered
+    expect(seenByB.every(p => p.answered.length === 0)).toBe(true);
     const done = poll(host, p => p.phase === 'results');
     await ask(b, 'poll:answer', { answer: 0 });
     const r = await done;
