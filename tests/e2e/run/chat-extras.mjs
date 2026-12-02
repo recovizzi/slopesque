@@ -9,6 +9,11 @@ import { atBottom, say } from './helpers.mjs';
 const text = loc => loc.textContent().catch(() => '');
 
 export async function chatExtras({ A, B, a, b }) {
+  // the panel's frame delegates fullscreen (a YouTube player in the chat or the Navigateur's site may take it)
+  check(
+    await a.frame.evaluate(() => document.fullscreenEnabled),
+    'panel: fullscreen allowed inside it (a player in the chat, the Navigateur)',
+  );
   // ---- emoji codes: « :rir » completed by Entrée; on sending, a known code becomes its emoji, an unknown one stays
   const field = a.frame.locator('[name="text"]');
   await field.fill(':rir');
