@@ -140,6 +140,12 @@ describe('a poll of the chat (add-poll-app)', () => {
     expect(M.pointValue(['N', 'E', 'S', 'O'], [1, 0])).toEqual({ now: 100, text: 'E : 100 %' });
     expect(M.pointValue(['N', '', 'S', 'O'], [0.9, 0]).text).toMatch(/^Proposition 2 : \d+ %$/);
   });
+  test("a label's room: less on the shape's sides, 16 characters at most", () => {
+    const rooms = M.labelPlaces(8).map(M.labelRoom);
+    expect(rooms[0]).toBe(16); // the top one, centred
+    expect(rooms[2]).toBe(11); // the right side's: from x 224 to the drawing's edge
+    expect(M.labelPlaces(2).map(M.labelRoom)).toEqual([16, 16]);
+  });
   test('the votes, the players online, the closing verdict', () => {
     expect([M.votes(1), M.votes(4)]).toEqual(['1 vote', '4 votes']);
     expect(M.onlineCount([{ presence: 'here' }, { presence: 'away' }, { presence: 'here' }])).toBe(2);

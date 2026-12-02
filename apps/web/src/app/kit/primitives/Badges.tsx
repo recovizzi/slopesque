@@ -19,6 +19,12 @@ export default function Badges() {
         <Badge tone="insecure" icon="lock">
           Connexion non chiffrée
         </Badge>
+        <Badge tone="neutral" icon="clock">
+          Durée 5 min
+        </Badge>
+        <Badge tone="ok" icon="users">
+          Minimum 3 votes
+        </Badge>
         <Badge tone="custom" style={cssVars({ 'badge-bg': hueColor(140), 'badge-fg': 'var(--on-color)' })}>
           Couleurs propres
         </Badge>

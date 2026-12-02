@@ -109,6 +109,18 @@ interface Label {
   y: number;
   anchor: 'start' | 'middle' | 'end';
 }
+/** A label's character, in the drawing's units (11 px, semi-bold: the widest of the fonts in use). */
+const CHAR = 6.8;
+/** How many characters of a proposition's name fit at its place without leaving the drawing's 300 units (a corner on
+ *  the side of the shape has less room than the top one; openspec: add-poll-app, 360 px), 16 at most. */
+export const labelRoom = (l: Label) =>
+  Math.max(
+    6,
+    Math.min(
+      16,
+      Math.floor((l.anchor === 'end' ? l.x : l.anchor === 'start' ? 300 - l.x : 2 * Math.min(l.x, 300 - l.x)) / CHAR),
+    ),
+  );
 /** Where each proposition's name goes: under the ends of the slider; around the polygon, a little outside its corner
  *  (below the low corners, above the top one), anchored away from the centre. */
 export function labelPlaces(n: number): Label[] {

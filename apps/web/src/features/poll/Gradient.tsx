@@ -12,6 +12,7 @@ import {
   dotRadius,
   fx,
   labelPlaces,
+  labelRoom,
   LINE,
   pointValue,
   polygonPoints,
@@ -71,7 +72,7 @@ export function Gradient({ choices, dots = [], heat, onPick, at = null, onEnter 
   const value = pointValue(choices, at);
   const labels = labelPlaces(n).map((l, i) => (
     <text key={`label-${i}`} className="g-label" x={fx(l.x)} y={fx(l.y)} textAnchor={l.anchor} data-label={i}>
-      {short(propositionName(choices, i))}
+      {short(propositionName(choices, i), labelRoom(l))}
       <title>{choices[i]}</title>
     </text>
   ));

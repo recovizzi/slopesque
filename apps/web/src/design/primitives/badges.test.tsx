@@ -55,6 +55,13 @@ describe('Badge, Avatar, Crown, Stack markup', () => {
         </Badge>,
       ),
     ).toBe('<span class="tag ok xs round mono">1</span>');
+    expect(
+      html(
+        <Badge tone="neutral" icon="clock">
+          Durée 5 min
+        </Badge>,
+      ),
+    ).toMatch(/^<span class="tag neutral has-icon"><svg [^>]*>.*<\/svg>Durée 5 min<\/span>$/);
   });
   test("Badge takes a feature's colours, geometry and outline through its custom properties", () => {
     const style = cssVars({ 'badge-bg': 'gold', 'badge-pad': '0 6px', 'badge-weight': 800, 'badge-ring': 'none' });
