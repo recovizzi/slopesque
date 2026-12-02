@@ -1,7 +1,7 @@
 // The Navigateur app (openspec: add-browser-app), on test sites served by the harness (lib.mjs SITES, no network). A,
 // the tracking given (webNavigation, in its test profile): its default background; a text that is no address: its
 // Google search; a site opened (https:// added, the lock-only pill, green; red when http), a link followed inside it
-// (the address follows); a bookmark as a suggestion — Entrée opens the text, never it, Tab fills the field with it;
+// (the address follows); Précédent and Suivant (browser-history.mjs); a bookmark as a suggestion — Entrée opens the text, never it, Tab fills the field with it;
 // Partager posts the address in the chat (B sees the link); a site refusing the frame, the access to every site and
 // http addresses (browser-bypass.mjs). A link of the chat: its menu (at the keyboard too: Escape gives the focus back)
 // opens it in the Navigateur. B, without the tracking, the app opened by `/apps navigateur`: the floating card and
@@ -10,6 +10,7 @@
 // no card offering it. Light and dark. Run after apps() (the Chat activity, no app open); leaves no app open.
 import { SITES, check, shot, until } from '../lib.mjs';
 import { bypassRuleGone, bypassRuleIn, noSitesCard, refusedAndHttp, search } from './browser-bypass.mjs';
+import { backForward } from './browser-history.mjs';
 import { say, scheme } from './helpers.mjs';
 
 const rail = frame => frame.locator('.app-rail');
@@ -25,7 +26,7 @@ async function closeBrowser(frame) {
   await until(async () => (await frame.locator('.app-pane[data-app="web"]').count()) === 0);
 }
 
-export async function browser({ a, b }) {
+export async function browser({ A, a, b }) {
   const f = a.frame,
     pane = f.locator('.app-pane[data-app="web"]'),
     field = pane.getByRole('combobox', { name: 'Adresse du site' }),
@@ -38,8 +39,10 @@ export async function browser({ a, b }) {
   check(
     (await pane.getByRole('heading', { name: 'Ouvre un site' }).count()) === 1 &&
       (await site.count()) === 0 &&
-      (await pane.locator('.input-addon').count()) === 0,
-    'browser: its default background (« Ouvre un site »), no site, no pill',
+      (await pane.locator('.input-addon').count()) === 0 &&
+      (await pane.getByRole('button', { name: 'Précédent', exact: true }).getAttribute('aria-disabled')) === 'true' &&
+      (await pane.getByRole('button', { name: 'Suivant', exact: true }).getAttribute('aria-disabled')) === 'true',
+    'browser: its default background (« Ouvre un site »), no site, no pill, Précédent and Suivant greyed',
   );
   await shot(a.page, '45a-browser-home');
 
@@ -131,6 +134,7 @@ export async function browser({ a, b }) {
     'browser: Partager posts the address in the chat (B sees it)',
   );
 
+  await backForward({ A, a, pane, field, site, go });
   await refusedAndHttp({ a, pane, field, site, go });
   await scheme(a, 'dark');
   await shot(a.page, '45e-browser-http-dark');
