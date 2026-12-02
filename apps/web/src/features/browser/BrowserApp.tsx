@@ -5,7 +5,8 @@
 // webNavigation permission (tracking.ts), asked at the first opening of an address; without it, a note says so and
 // sharing is blocked, said by a floating card over the site (TrackingCard; « Fermer » kept as `hidden`, Partager brings
 // it back). Its memory (useAppMemory, on the device, freed when the app closes): the last address, `asked`, `hidden`; the bookmarks
-// are kept apart (bookmarks.ts), never freed.
+// are kept apart (bookmarks.ts), never freed. A site refusing frames shown anyway, given the bypass (bypass.ts): a
+// refusal met by a link followed inside the site (not matched by the rule) opens that address again, once.
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
@@ -17,8 +18,9 @@ import { useBookmarks, MAX_BOOKMARKS } from './bookmarks';
 import { AddressField } from './AddressField';
 import { BrowserFailure, BrowserHome, type Failure } from './BrowserParts';
 import { TrackingCard } from './TrackingCard';
+import { askBypass, useBypass } from './bypass';
 import { APP, askOnce, onOpenRequest } from './open';
-import { secureAbove, useTrackState, watchFrame } from './tracking';
+import { secureAbove, usePanelTab, useTrackState, watchFrame } from './tracking';
 
 const SANDBOX =
   'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-pointer-lock';
@@ -34,7 +36,9 @@ export function shareBlocked(track: string, inRoom: boolean, shown: string | nul
 
 export function BrowserApp() {
   const track = useTrackState(),
-    inRoom = useStore(s => !!s.room);
+    inRoom = useStore(s => !!s.room),
+    bypass = useBypass(usePanelTab());
+  const retried = useRef<string | null>(null); // the address opened again after a refusal
   const [bookmarks, setBookmarks] = useBookmarks(),
     [last, setLast] = useAppMemory<string | null>(APP, 'url', null),
     [asked, setAsked] = useAppMemory(APP, 'asked', false),
@@ -72,11 +76,16 @@ export function BrowserApp() {
   };
 
   const followed = useEffectEvent((url: string) => {
+    retried.current = null;
     setShown(url);
     setLast(url);
     setFailure(null);
   });
-  const failed = useEffectEvent((f: Failure) => setFailure(f));
+  const failed = useEffectEvent((f: Failure) => {
+    if (f.kind !== 'refused' || !bypass || retried.current === f.url) return setFailure(f);
+    retried.current = f.url; // reached by a link inside the site, or before the rule was in place: opened by the panel
+    load(f.url);
+  });
   const given = useEffectEvent(() => frame.src);
   useEffect(() => {
     if (track !== 'on') return;
@@ -162,7 +171,11 @@ export function BrowserApp() {
         {!frame.src ? (
           <BrowserHome bookmarks={bookmarks} onOpen={url => void open(url)} />
         ) : failure ? (
-          <BrowserFailure failure={failure} onRetry={reload} />
+          <BrowserFailure
+            failure={failure}
+            onRetry={reload}
+            onBypass={bypass || track !== 'on' ? undefined : () => void askBypass().then(on => on && reload())}
+          />
         ) : (
           <iframe
             key={`${frame.n}-${track}`}

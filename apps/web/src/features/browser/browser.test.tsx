@@ -20,6 +20,7 @@ const { NO_APPS } = await import('../apps/model');
 const { BrowserApp, shareBlocked } = await import('./BrowserApp');
 const { openInBrowser } = await import('./open');
 const { resetBookmarks } = await import('./bookmarks');
+const { BrowserFailure } = await import('./BrowserParts');
 
 beforeEach(() => {
   localStorage.clear();
@@ -209,4 +210,16 @@ test('bookmarks left in the app memory by an earlier version are moved once', ()
   render(<BrowserApp />);
   expect(screen.getByRole('group', { name: 'Tes signets' }).textContent).toBe('vieux.example');
   expect(JSON.parse(localStorage.getItem('slp-bookmarks:http://s|me') ?? 'null')).toEqual(['https://vieux.example/']);
+});
+
+test('a site refusing the frame: « Afficher quand même » only while the bypass can be asked', async () => {
+  const onBypass = vi.fn();
+  const failure = { kind: 'refused' as const, url: 'https://a.fr/', detail: '' };
+  const { rerender } = render(<BrowserFailure failure={failure} onRetry={() => undefined} onBypass={onBypass} />);
+  await userEvent.click(screen.getByRole('button', { name: 'Afficher quand même' }));
+  expect(onBypass).toHaveBeenCalledOnce();
+  rerender(<BrowserFailure failure={failure} onRetry={() => undefined} />);
+  expect(screen.queryByRole('button', { name: 'Afficher quand même' })).toBeNull();
+  rerender(<BrowserFailure failure={{ ...failure, kind: 'mixed' }} onRetry={() => undefined} onBypass={onBypass} />);
+  expect(screen.queryByRole('button', { name: 'Afficher quand même' })).toBeNull();
 });

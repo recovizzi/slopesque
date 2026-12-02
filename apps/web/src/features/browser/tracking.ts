@@ -5,12 +5,18 @@
 // a page http under an https one, a site that doesn't load). `chrome` is only defined in the extension: every use
 // checks it first. Without it (`pnpm dev`, a page out of a tab): `none`, nothing followed.
 import { useSyncExternalStore } from 'react';
+import { BYPASS_PERM } from './bypass';
 
 /** `none`: no tracking possible here; `off`: the permission not given; `on`: given, the tab known. */
 export type TrackState = 'none' | 'off' | 'on';
 export type FrameError = 'refused' | 'mixed' | 'failed';
 
 const PERM: chrome.permissions.Permissions = { permissions: ['webNavigation'] };
+// asked with the frame's bypass (bypass.ts): one prompt for both
+const ASK: chrome.permissions.Permissions = {
+  permissions: ['webNavigation', ...BYPASS_PERM.permissions],
+  origins: BYPASS_PERM.origins,
+};
 const ext = () => (typeof chrome !== 'undefined' && typeof chrome.permissions?.contains === 'function' ? chrome : null);
 
 let granted = false,
@@ -61,14 +67,22 @@ function subscribe(l: () => void) {
 
 /** The tracking's state, kept up to date. */
 export const useTrackState = () => useSyncExternalStore(subscribe, state, () => 'none' as const);
+/** The panel's tab (null: none, or not known yet). */
+export const usePanelTab = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => tab ?? null,
+    () => null,
+  );
 /** The same, outside a component (a chat link opened in the app). */
 export const trackState = (): TrackState => (start(), state());
 
-/** Asks the browser for the permission. Call it first in a click's handler, before any `await`. */
+/** Asks the browser for the permission (and the frame's bypass with it). Call it first in a click's handler, before
+ *  any `await`. */
 export function askTracking(): Promise<boolean> {
   const c = ext();
   if (!c) return Promise.resolve(false);
-  return c.permissions.request(PERM).then(
+  return c.permissions.request(ASK).then(
     on => {
       granted = on;
       changed();

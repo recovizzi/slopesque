@@ -1,7 +1,8 @@
 // What the Navigateur shows instead of a site (openspec: add-browser-app): its default background — the app's icon on
 // a soft halo of its colour, a line of help, the bookmarks to open with a click — and the card of a site it can't show
 // (« Site incompatible ou injoignable »): a site refusing the frame, a page http under an https one, a site that
-// didn't load; each with « Ouvrir dans un nouvel onglet ».
+// didn't load; each with « Ouvrir dans un nouvel onglet » — a site refusing the frame, with « Afficher quand même » too
+// while the bypass isn't given (bypass.ts).
 import { Button, Icon, LinkButton, Note, PageCard, ScrollArea, Stack } from '../../design';
 import { hostOf } from '../../lib/address';
 import type { FrameError } from './tracking';
@@ -47,7 +48,16 @@ const TITLES: Record<FrameError, string> = {
   failed: 'Ce site ne s’est pas chargé',
 };
 
-export function BrowserFailure({ failure, onRetry }: { failure: Failure; onRetry: () => void }) {
+export function BrowserFailure({
+  failure,
+  onRetry,
+  onBypass,
+}: {
+  failure: Failure;
+  onRetry: () => void;
+  /** A site refusing the frame, the bypass not given (bypass.ts): asks for it. */
+  onBypass?: () => void;
+}) {
   const { kind, url, detail } = failure;
   return (
     <ScrollArea className="browser-failure-scroll" viewClassName="browser-failure">
@@ -66,7 +76,12 @@ export function BrowserFailure({ failure, onRetry }: { failure: Failure; onRetry
               Réessayer
             </Button>
           )}
-          <LinkButton variant={kind === 'failed' ? 'ghost' : 'primary'} icon="external" href={url} external>
+          {kind === 'refused' && onBypass && (
+            <Button variant="primary" icon="eye" onClick={onBypass}>
+              Afficher quand même
+            </Button>
+          )}
+          <LinkButton variant={kind === 'failed' || onBypass ? 'ghost' : 'primary'} icon="external" href={url} external>
             Ouvrir dans un nouvel onglet
           </LinkButton>
         </Stack>
