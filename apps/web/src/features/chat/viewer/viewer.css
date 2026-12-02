@@ -145,9 +145,10 @@
 .viewer-info-dot {
   color: var(--muted);
 }
+.viewer-info-scroll {
+  max-height: 30vh; /* a ScrollArea: .viewer-info-text is its view */
+}
 .viewer-info-text {
-  max-height: 30vh;
-  overflow: auto;
   padding-bottom: var(--space-1);
   overflow-wrap: anywhere;
 }

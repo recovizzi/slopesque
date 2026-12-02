@@ -47,8 +47,7 @@
   --list-row-gap: var(--space-4);
   --list-row-aside-gap: var(--space-4);
   --list-row-weight: 600;
-  padding: var(--space-4);
-  overflow: auto;
+  padding: var(--space-4); /* in a ScrollArea */
 }
 .role {
   display: inline-flex;

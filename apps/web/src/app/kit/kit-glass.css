@@ -34,11 +34,13 @@
 .kit-wide {
   max-width: 560px;
 }
-.kit-stage {
+/* a ScrollArea: .kit-stage-view, the stage that scrolls */
+.kit-stage-view {
   container: stage / size;
+}
+.kit-stage {
   width: 300px;
   height: 380px;
-  overflow: auto;
   border: 1px dashed var(--border);
   border-radius: var(--radius-lg);
 }

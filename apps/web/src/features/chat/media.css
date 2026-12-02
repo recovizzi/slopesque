@@ -43,12 +43,20 @@
 .chat-note {
   margin: 0 var(--space-5) var(--space-3);
 }
-/* a panel above the field (a Panel, sunken): the file chosen, the stickers */
+/* a panel above the field (a Panel, sunken): the file chosen, the stickers; what it holds scrolls (a ScrollArea, its
+   view .chat-panel-body: the panel's padding and gap) */
 .chat-panel {
+  --panel-pad: 0;
   margin: 0 var(--space-4) var(--space-3);
   max-height: 60%;
-  overflow: auto;
+  overflow: hidden;
   flex: none;
+}
+.chat-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
 }
 .upload-name {
   display: block;

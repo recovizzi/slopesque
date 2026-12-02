@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ServerGifs, toggleGifFavorite } from '../../../app/net';
 import { useStore } from '../../../app/store';
-import { cls, Floating, Icon, Pressable, Tabs, TextInput } from '../../../design';
+import { cls, Floating, Icon, Pressable, ScrollArea, Tabs, TextInput } from '../../../design';
 import { gifColumns, gifCredit, gifStatus, SEARCH_DELAY, type Gif, type GifSource, type GifTab } from './model';
 import { useGifFeed } from './useGifFeed';
 
@@ -84,7 +84,13 @@ export function GifPicker({ anchor, onPick, onClose, source: given }: GifPickerP
           tab('favorites', 'Favoris', favorites.length),
         ]}
       />
-      <div className="gif-grid" tabIndex={-1} ref={grid} onScroll={() => void feed.more()}>
+      <ScrollArea
+        className="gif-scroll"
+        viewClassName="gif-grid"
+        tabIndex={-1}
+        ref={grid}
+        onScroll={() => void feed.more()}
+      >
         <div className="gif-cols">
           {gifColumns(items).map((col, i) => (
             <div key={i} className="gif-col">
@@ -105,7 +111,7 @@ export function GifPicker({ anchor, onPick, onClose, source: given }: GifPickerP
         <p className="gif-status" hidden={!status}>
           {status}
         </p>
-      </div>
+      </ScrollArea>
       <p className="gif-credit">{gifCredit(feed.provider)}</p>
     </Floating>
   );

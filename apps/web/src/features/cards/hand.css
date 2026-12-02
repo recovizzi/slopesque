@@ -70,17 +70,24 @@
 .cards-game:has(> .cg-me .cg-watch) > .cg-overlay {
   grid-area: felt;
 }
-.cg-results {
-  --results-pad: var(--space-7) var(--space-8);
-  --results-radius: var(--radius-xl);
-  --results-shadow: var(--cg-panel-shadow);
-  --results-row-gap: var(--space-4);
+/* the panel's frame is its ScrollArea's (.cg-results-box: centred, its shadow and corners; .cg-results-view scrolls) */
+.cg-results-box {
   margin: auto;
   width: min(100%, 440px);
   max-height: 100%;
-  box-sizing: border-box;
-  overflow: auto;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--cg-panel-shadow);
+  overflow: hidden;
+}
+.cg-results-view {
   overscroll-behavior: contain;
+}
+.cg-results {
+  --results-pad: var(--space-7) var(--space-8);
+  --results-radius: var(--radius-xl);
+  --results-shadow: none;
+  --results-row-gap: var(--space-4);
+  box-sizing: border-box;
 }
 @container stage (max-width: 480px) {
   .cg-results {

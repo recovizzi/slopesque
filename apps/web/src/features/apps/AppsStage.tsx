@@ -3,7 +3,7 @@
 // one shown — they keep their state. Each app's code is its own chunk, loaded on its first opening (React.lazy, kept
 // once loaded), « Chargement… » meanwhile.
 import { createElement, lazy, Suspense } from 'react';
-import { LoadingState } from '../../design';
+import { LoadingState, ScrollArea } from '../../design';
 import { byOpening } from './model';
 import { APPS, appOf, type AppDef } from './registry';
 import { useApps } from './store';
@@ -15,7 +15,9 @@ function Pane({ app, shown }: { app: AppDef; shown: boolean }) {
   const view = VIEWS.get(app.id);
   return (
     <section className="app-pane" hidden={!shown} aria-label={app.name} data-app={app.id}>
-      <Suspense fallback={<LoadingState>Chargement…</LoadingState>}>{view && createElement(view)}</Suspense>
+      <ScrollArea className="app-pane-scroll" viewClassName="app-pane-body">
+        <Suspense fallback={<LoadingState>Chargement…</LoadingState>}>{view && createElement(view)}</Suspense>
+      </ScrollArea>
     </section>
   );
 }

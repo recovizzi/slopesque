@@ -48,11 +48,13 @@
   display: none;
 }
 body.room-blocked .room-page {
+  display: flex; /* a ScrollArea: .room-page-view is its view */
+  height: 100%;
+}
+.room-page-view {
   display: grid;
   place-items: center;
-  height: 100%;
   padding: var(--space-8);
-  overflow: auto;
 }
 body.room-blocked .stage-grid,
 body.room-blocked .chat-stage,

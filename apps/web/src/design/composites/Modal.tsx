@@ -7,11 +7,13 @@
 // there is no other; a control already focused by `autoFocus` keeps it); Tab and Shift+Tab go round inside it; on
 // closing, the focus goes back to what had it before (its trigger), unless it has moved elsewhere meanwhile.
 // CSS custom properties (set on the feature's own class): --modal-width (a width outside the sizes), --modal-gap (the
-// space between the parts of a form window, --space-6).
+// space between the parts of a form window, --space-6). What it holds scrolls in a ScrollArea (`.modal-body`), the
+// window's frame around it.
 import type { FormEventHandler, ReactNode } from 'react';
 import { cls } from '../cls';
 import { focusables, useEscape, useFocusTrap } from '../hooks';
 import { IconButton } from '../primitives/IconButton';
+import { ScrollArea } from './ScrollArea';
 
 export type ModalSize = 'sm' | 'md' | 'lg';
 export interface ModalProps {
@@ -60,6 +62,12 @@ export function Modal({
   ) : (
     <h2>{title}</h2>
   );
+  const body = (
+    <ScrollArea viewClassName={cls('modal-body', as === 'form' && 'form')}>
+      {head}
+      {children}
+    </ScrollArea>
+  );
   const props = {
     ref: hold,
     className: cls('modal', size !== 'sm' && size, className),
@@ -74,14 +82,10 @@ export function Modal({
       <div className="modal-backdrop" onClick={onClose} />
       {as === 'form' ? (
         <form {...props} onSubmit={onSubmit}>
-          {head}
-          {children}
+          {body}
         </form>
       ) : (
-        <div {...props}>
-          {head}
-          {children}
-        </div>
+        <div {...props}>{body}</div>
       )}
     </>
   );

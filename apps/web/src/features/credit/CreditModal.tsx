@@ -6,7 +6,7 @@ import { amountOf, fmtCredit, MAX_CHANGE } from '@slopesque/engines';
 import type { MemberView } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { usePlayers } from '../../app/players';
-import { Avatar, Button, cls, Modal, Note, PlayerName, Pressable, TextInput } from '../../design';
+import { Avatar, Button, cls, Modal, Note, PlayerName, Pressable, ScrollArea, TextInput } from '../../design';
 import { CreditBadge, Glyph } from './Credit';
 
 export function CreditModal({
@@ -49,7 +49,7 @@ export function CreditModal({
         Une valeur à part, sans effet sur les jeux, visible dans l'activité Chat. Chaque changement est dit dans le
         chat. On ne peut pas s'en donner soi-même.
       </Note>
-      <ul className="credit-list">
+      <ScrollArea as="ul" className="credit-scroll" viewClassName="credit-list">
         {members.map(p => (
           <li key={p.id}>
             <Pressable
@@ -68,7 +68,7 @@ export function CreditModal({
             </Pressable>
           </li>
         ))}
-      </ul>
+      </ScrollArea>
       <div className="credit-change">
         {change(-1)}
         <label className="credit-amount">

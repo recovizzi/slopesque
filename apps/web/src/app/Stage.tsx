@@ -5,7 +5,7 @@
 import { useStore } from './store';
 import { FatalPage } from './pages/FatalPage';
 import { OfflinePage } from './pages/OfflinePage';
-import { PageCard, Note } from '../design';
+import { PageCard, Note, ScrollArea } from '../design';
 import type { CodeMode } from '../features/account/model';
 import { Welcome } from '../features/account/Welcome';
 import { CardsStage } from '../features/cards/CardsStage';
@@ -54,10 +54,10 @@ export function Stage({ blocked, app, launcher, onGameSettings, ...page }: Stage
   const act = useStore(s => s.room?.activity.activity ?? 'chat');
   const on = (a: string) => !blocked && act === a;
   return (
-    <main className="stage">
-      <div className="room-page">
+    <ScrollArea as="main" className="stage-scroll" viewClassName="stage">
+      <ScrollArea className="room-page" viewClassName="room-page-view">
         <Page {...page} />
-      </div>
+      </ScrollArea>
       <div className="room-stage">
         <div className="chat-stage">{on('chat') && !app && <Chat stage />}</div>
         {on('disk') && <DiskStage />}
@@ -68,6 +68,6 @@ export function Stage({ blocked, app, launcher, onGameSettings, ...page }: Stage
       </div>
       <AppsStage />
       {launcher && !blocked && <Launcher />}
-    </main>
+    </ScrollArea>
   );
 }

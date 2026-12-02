@@ -4,7 +4,7 @@
 import { scoreKey, type MemberView } from '@slopesque/shared';
 import { usePlayers } from '../../app/players';
 import { useStore } from '../../app/store';
-import { Avatar, cls, cssVars, IconButton, List, PlayerRow } from '../../design';
+import { Avatar, cls, cssVars, IconButton, List, PlayerRow, ScrollArea } from '../../design';
 
 export function Ranking({ onGiveHost }: { onGiveHost: (m: MemberView) => void }) {
   const room = useStore(s => s.room)!,
@@ -30,38 +30,40 @@ export function Ranking({ onGiveHost }: { onGiveHost: (m: MemberView) => void })
           );
         })}
       </div>
-      <List as="ol" variant="bare" className="ranking">
-        {ranked.map((p, i) => {
-          const host = players.isHost(p.id);
-          return (
-            <PlayerRow
-              key={p.id}
-              className={cls('rank-row', players.isMe(p.id) && 'is-me')}
-              mark="dot"
-              rank={i + 1}
-              name={p.name}
-              hue={p.hue}
-              host={host}
-              presence={{ state: p.presence, since: p.awaySince }}
-              spectator={!p.playing && !host}
-              aside={
-                <>
-                  <span className="rank-score">{pts(p)}</span>
-                  {players.isHost(players.me) && !players.isMe(p.id) && (
-                    <IconButton
-                      icon="crown"
-                      size="sm"
-                      label="Donner le rôle d'hôte"
-                      title={`Donner le rôle d'hôte à ${p.name}`}
-                      onClick={() => onGiveHost(p)}
-                    />
-                  )}
-                </>
-              }
-            />
-          );
-        })}
-      </List>
+      <ScrollArea className="ranking-scroll">
+        <List as="ol" variant="bare" className="ranking">
+          {ranked.map((p, i) => {
+            const host = players.isHost(p.id);
+            return (
+              <PlayerRow
+                key={p.id}
+                className={cls('rank-row', players.isMe(p.id) && 'is-me')}
+                mark="dot"
+                rank={i + 1}
+                name={p.name}
+                hue={p.hue}
+                host={host}
+                presence={{ state: p.presence, since: p.awaySince }}
+                spectator={!p.playing && !host}
+                aside={
+                  <>
+                    <span className="rank-score">{pts(p)}</span>
+                    {players.isHost(players.me) && !players.isMe(p.id) && (
+                      <IconButton
+                        icon="crown"
+                        size="sm"
+                        label="Donner le rôle d'hôte"
+                        title={`Donner le rôle d'hôte à ${p.name}`}
+                        onClick={() => onGiveHost(p)}
+                      />
+                    )}
+                  </>
+                }
+              />
+            );
+          })}
+        </List>
+      </ScrollArea>
     </>
   );
 }

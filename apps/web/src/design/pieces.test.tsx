@@ -39,7 +39,9 @@ describe('markup', () => {
           <DrawerBody>y</DrawerBody>
         </Drawer>,
       ),
-    ).toBe('<div class="backdrop"></div><aside class="drawer drawer-right"><div class="drawer-body">y</div></aside>');
+    ).toBe(
+      '<div class="backdrop"></div><aside class="drawer drawer-right"><div class="scroll-area vertical"><div class="scroll-area-view drawer-body">y</div></div></aside>',
+    );
   });
 });
 

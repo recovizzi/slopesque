@@ -3,7 +3,7 @@
 import { ACTIVITY_NAMES } from '@slopesque/shared';
 import { useEffect, useState } from 'react';
 import { useStore } from '../../app/store';
-import { Button, PageCard, IconButton, LinkButton, LoadingState, StageHead } from '../../design';
+import { Button, PageCard, IconButton, LinkButton, LoadingState, ScrollArea, StageHead } from '../../design';
 import * as I from './integrations';
 
 export function WebStage({ onSettings }: { onSettings: () => void }) {
@@ -63,7 +63,7 @@ export function WebStage({ onSettings }: { onSettings: () => void }) {
           allow="fullscreen; autoplay; gamepad; clipboard-write"
         />
       ) : (
-        <div className="web-state">
+        <ScrollArea className="web-state-scroll" viewClassName="web-state">
           {state === 'checking' ? (
             <PageCard>
               <LoadingState>Connexion à Low Tide…</LoadingState>
@@ -93,7 +93,7 @@ export function WebStage({ onSettings }: { onSettings: () => void }) {
               </Button>
             </PageCard>
           )}
-        </div>
+        </ScrollArea>
       )}
     </div>
   );

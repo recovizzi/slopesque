@@ -5,7 +5,7 @@
 import type { Ref } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { usePlayers } from '../../../app/players';
-import { Glass, RichText, Timestamp, Who } from '../../../design';
+import { Glass, RichText, ScrollArea, Timestamp, Who } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { mentionMarks } from '../model';
 
@@ -21,9 +21,9 @@ export function InfoBox({ m, custom, ref }: { m: MessageView; custom: CustomEmoj
         <Timestamp at={m.at} />
       </div>
       {m.text && (
-        <div className="viewer-info-text">
+        <ScrollArea className="viewer-info-scroll" viewClassName="viewer-info-text">
           <RichText text={m.text} custom={custom} mentions={mentionMarks(m, p.members, p.me)} />
-        </div>
+        </ScrollArea>
       )}
     </Glass>
   );
