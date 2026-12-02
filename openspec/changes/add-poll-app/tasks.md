@@ -44,3 +44,8 @@
 - `Badge` : son icône centrée et à 12 px dans tous les tons (`.has-icon`), pour les pastilles de la carte.
 - Gradient : les noms des propositions coupés selon la place à leur coin (`labelRoom`), en 11 px, pour la carte à
   360 px.
+- Branché dans la coque (`add-personal-apps`, fusionnée) : `PollApp` est le compositeur, contrôlé ; son brouillon et
+  ses réglages vivent dans la mémoire de l'application (`useAppMemory('poll', 'draft' | 'settings')`) : un panneau
+  rouvert les retrouve, la fermeture de l'application les oublie ; sans salon, un mot à la place. e2e : `run/apps-poll.mjs`
+  envoie un sondage depuis l'application. Une activité ne cache plus que la mise en page de sa propre scène
+  (`.room-stage .stage-grid`), pas celle d'une application.

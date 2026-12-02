@@ -1,8 +1,7 @@
-// The poll as a personal application (openspec: add-poll-app): any player posts one straight into the chat. The
-// composer has no place in the panel yet (the applications' shell mounts it: add-personal-apps), so Léa — not the
-// host — posts through the intent itself, `poll:post`, over a Socket.IO connection of her own account (her code, read
-// from her device's storage): the very intent the composer sends (its form is tested in apps/web,
-// compose/composer.test.tsx). Everything else happens in the panels: the card's pills, its author, the way to its
+// The poll as a personal application (openspec: add-poll-app): any player posts one straight into the chat. Sending
+// from the app's composer is run/apps-poll.mjs (the run suite); here Léa — not the host — posts several polls through
+// the intent itself, `poll:post`, over a Socket.IO connection of her own account (her code, read from her device's
+// storage): the very intent the composer sends, its settings set exactly. Everything else happens in the panels: the card's pills, its author, the way to its
 // minimum, my answer kept in view, who answered (not when secret), « Terminer » for its author only (not the host),
 // closed validated or not; the choices and the gradient answered at the keyboard; two polls open at once; a 2D
 // gradient of 8 long propositions in a panel 360 px wide.
