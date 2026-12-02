@@ -169,7 +169,8 @@ const PAGE = `<!doctype html><html lang="fr"><body style="margin:0;font:16px sys
   <div style="padding:40px;max-width:620px;color:#556"><h1>Une page quelconque</h1>${'<p>Lorem ipsum dolor sit amet. '.repeat(12)}</p></div></body></html>`;
 
 // The Navigateur's test sites (openspec: add-browser-app), served here (no network): a site of two pages, a site that
-// refuses the frame (X-Frame-Options), a page http (under the https test page: mixed content, blocked)
+// refuses the frame (X-Frame-Options), a page http (under the https test page: mixed content, blocked; its https
+// version refuses the connection), Google's search (a stand-in)
 export const SITES = { ok: 'https://site.test', refuse: 'https://refuse.test', plain: 'http://plain.test' };
 const site = (title, bg, body) => `<!doctype html><html lang="fr"><head><title>${title}</title></head>
   <body style="margin:0;padding:32px;font:18px system-ui;background:${bg};color:#fff"><h1>${title}</h1>${body}</body></html>`;
@@ -212,6 +213,15 @@ export async function player(scheme = 'light', { presetServer = true, allSites =
   );
   await ctx.route(`${SITES.plain}/**`, r =>
     r.fulfill({ contentType: 'text/html', body: site('Page http', '#555', '') }),
+  );
+  // the http-only site: its https version doesn't answer (the Navigateur then tries http)
+  await ctx.route(`${SITES.plain.replace('http:', 'https:')}/**`, r => r.abort('connectionrefused'));
+  // the Navigateur's search (a text that is no address): a stand-in for Google's results
+  await ctx.route('https://www.google.com/**', r =>
+    r.fulfill({
+      contentType: 'text/html',
+      body: site('Recherche (test)', '#3c4a5c', `<p>${new URL(r.request().url()).searchParams.get('q')}</p>`),
+    }),
   );
   const sw = ctx.serviceWorkers()[0] ?? (await ctx.waitForEvent('serviceworker'));
   for (let k = 0; k < 40 && !(await sw.evaluate(() => !!globalThis.chrome?.storage?.local)); k++)

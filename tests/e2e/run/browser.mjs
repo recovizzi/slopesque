@@ -1,15 +1,15 @@
 // The Navigateur app (openspec: add-browser-app), on test sites served by the harness (lib.mjs SITES, no network). A,
-// the tracking given (webNavigation, in its test profile): its default background; a text that is no address refused,
-// no search; a site opened (https:// added, the lock-only pill, green; red when http), a link followed inside it (the address follows); a
-// bookmark as a suggestion — Entrée opens the text, never it, Tab fills the field with it; Partager posts the address
-// in the chat (B sees the link); a site refusing the frame and a page http under the https page: the compatibility
-// card (« Afficher quand même »: A hasn't the frame bypass). A link of the chat: its menu (at the keyboard too: Escape gives the focus back) opens it in the Navigateur. B,
-// without the tracking, the app opened by `/apps navigateur`: the floating card and « Autoriser le suivi », « Fermer »
-// (the frame at its full height, not back at the next address), Partager blocked and bringing the card back; B has the
-// frame bypass (declarativeNetRequest): its session rule while the app is open, removed with it.
-// Light and dark. Run after apps() (the Chat activity, no app open); leaves no app open.
+// the tracking given (webNavigation, in its test profile): its default background; a text that is no address: its
+// Google search; a site opened (https:// added, the lock-only pill, green; red when http), a link followed inside it
+// (the address follows); a bookmark as a suggestion — Entrée opens the text, never it, Tab fills the field with it;
+// Partager posts the address in the chat (B sees the link); a site refusing the frame, the access to every site and
+// http addresses (browser-bypass.mjs). A link of the chat: its menu (at the keyboard too: Escape gives the focus back)
+// opens it in the Navigateur. B, without the tracking, the app opened by `/apps navigateur`: the floating card and
+// « Autoriser le suivi », « Fermer » (the frame at its full height, not back at the next address), Partager blocked and
+// bringing the card back; B has the access to every site: its session rule while the app is open, removed with it, and
+// no card offering it. Light and dark. Run after apps() (the Chat activity, no app open); leaves no app open.
 import { SITES, check, shot, until } from '../lib.mjs';
-import { bypassRuleGone, bypassRuleIn } from './browser-bypass.mjs';
+import { bypassRuleGone, bypassRuleIn, noSitesCard, refusedAndHttp, search } from './browser-bypass.mjs';
 import { say, scheme } from './helpers.mjs';
 
 const rail = frame => frame.locator('.app-rail');
@@ -45,16 +45,11 @@ export async function browser({ a, b }) {
 
   await go('tarot règles');
   check(
-    await until(async () =>
-      (
-        (await pane
-          .getByRole('alert')
-          .textContent()
-          .catch(() => '')) ?? ''
-      ).startsWith("« tarot règles » n'est pas une adresse"),
-    ),
-    'browser: a text that is no address refused, no search',
+    (await until(async () => (await site.getAttribute('src').catch(() => '')) === search('tarot règles'))) &&
+      (await field.inputValue()) === search('tarot règles'),
+    'browser: a text that is no address: its Google search in the frame (igu=1)',
   );
+  await shot(a.page, '45a2-browser-search');
   await go('site.test');
   check(
     (await until(async () => (await site.getAttribute('src').catch(() => '')) === `${SITES.ok}/`)) &&
@@ -116,15 +111,8 @@ export async function browser({ a, b }) {
   await shot(a.page, '45c-browser-suggestions');
   await field.press('Enter');
   check(
-    await until(async () =>
-      (
-        (await pane
-          .getByRole('alert')
-          .textContent()
-          .catch(() => '')) ?? ''
-      ).startsWith('« page »'),
-    ),
-    'browser: Entrée opens the text, not the suggestion',
+    await until(async () => (await site.getAttribute('src').catch(() => '')) === search('page')),
+    'browser: Entrée opens the text (its search), not the suggestion',
   );
   await field.fill('');
   await field.pressSequentially('page');
@@ -143,37 +131,7 @@ export async function browser({ a, b }) {
     'browser: Partager posts the address in the chat (B sees it)',
   );
 
-  // a site refusing the frame; a page http under the https page
-  await go('refuse.test');
-  const card = pane.locator('.browser-failure-card');
-  check(
-    (await until(
-      async () => ((await card.textContent().catch(() => '')) ?? '').includes('Ce site refuse d’être affiché ici'),
-      8000,
-    )) &&
-      (await site.count()) === 0 &&
-      (await card.getByRole('link', { name: 'Ouvrir dans un nouvel onglet' }).getAttribute('href')) ===
-        `${SITES.refuse}/` &&
-      (await card.getByRole('button', { name: 'Afficher quand même' }).count()) === 1,
-    'browser: a site refusing the frame (X-Frame-Options): the compatibility card, « Ouvrir dans un nouvel onglet », « Afficher quand même » (the bypass not given)',
-  );
-  await shot(a.page, '45d-browser-refused');
-  await go(`${SITES.plain}/`);
-  check(
-    (await until(async () =>
-      ((await card.textContent().catch(() => '')) ?? '').includes('Une page http ne s’affiche pas ici'),
-    )) && (await pane.getByRole('img', { name: 'Connexion non sécurisée (http)' }).count()) === 1,
-    'browser: a page http under the https page: said (mixed content), the open lock pill',
-  );
-  const [hr, hg, hb] = await rgb('.input-addon');
-  check(hr > hg + 60 && hr > hb + 60, `browser: the http pill is on a red background (${hr},${hg},${hb})`);
-  check(
-    (await pane
-      .getByRole('button', { name: 'Ajouter aux signets' })
-      .locator('svg')
-      .evaluate(e => getComputedStyle(e).fill)) === 'none',
-    'browser: the ribbon is an outline when the address is not bookmarked',
-  );
+  await refusedAndHttp({ a, pane, field, site, go });
   await scheme(a, 'dark');
   await shot(a.page, '45e-browser-http-dark');
   await scheme(a, 'light');
@@ -253,6 +211,7 @@ export async function browser({ a, b }) {
       (await shareB.getAttribute('aria-disabled')) === 'true',
     'browser without tracking: the floating card, « Autoriser le suivi », Partager blocked',
   );
+  check(await noSitesCard(paneB), 'browser with the access to every site: its card not offered');
   const open = await heights();
   const over = await cardB.evaluate(e => {
     const c = e.getBoundingClientRect(),
