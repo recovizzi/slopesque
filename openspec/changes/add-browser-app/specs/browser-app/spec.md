@@ -31,18 +31,22 @@ son état.
 - **WHEN** la page actuelle est en `http://`
 - **THEN** la pastille est un cadenas ouvert sur fond rouge, nommé « Connexion non sécurisée (http) »
 
-### Requirement: Adresse saisie, sans recherche
-Entrée dans le champ SHALL ouvrir ce qui est écrit. Une adresse `http://` ou `https://` MUST s'ouvrir telle quelle ;
-sans schéma, un nom de domaine (un point suivi d'une extension de lettres), `localhost` ou une adresse IPv4, avec un
-port et un chemin éventuels, MUST s'ouvrir en `https://`. Un autre schéma MUST être refusé (« Seules les adresses
-http:// et https:// s'ouvrent ici. »). Un texte qui n'est pas une adresse (un espace, aucun point…) MUST être refusé
-avec un message clair sous la barre, sans recherche : « « … » n'est pas une adresse (ex. fr.wikipedia.org). La
-recherche n'est pas disponible pour l'instant. » Rien ne change alors dans le cadre.
+### Requirement: Adresse saisie ou recherche Google
+Entrée dans le champ SHALL ouvrir ce qui est écrit. Une adresse `https://` MUST s'ouvrir telle quelle ; une adresse
+`http://`, et sans schéma un nom de domaine (un point suivi d'une extension de lettres), `localhost` ou une adresse
+IPv4, avec un port et un chemin éventuels, MUST s'ouvrir en `https://` d'abord (voir « Adresses http : https
+d'abord »). Un autre schéma MUST être refusé (« Seules les adresses http:// et https:// s'ouvrent ici. »), rien ne
+change alors dans le cadre. Tout autre texte (un espace, aucun point…) MUST lancer une **recherche Google** de ce texte
+dans le Navigateur : `https://www.google.com/search?q=<texte>&igu=1` (`igu=1` : Google accepte alors d'être affiché
+dans un cadre, sans l'affichage forcé).
 
 #### Scenario: Un mot
 - **WHEN** Léa écrit « tarot règles » et appuie sur Entrée
-- **THEN** un message dit que ce n'est pas une adresse et que la recherche n'est pas disponible ; le site affiché ne
-  change pas
+- **THEN** le Navigateur affiche la recherche Google de « tarot règles » ; le champ montre son adresse
+
+#### Scenario: Un autre schéma
+- **WHEN** Léa écrit « javascript:alert(1) » et appuie sur Entrée
+- **THEN** un message dit que seules les adresses http:// et https:// s'ouvrent ici ; le site affiché ne change pas
 
 ### Requirement: Signets et suggestions
 Le bouton Signet SHALL ajouter l'adresse actuelle aux signets, ou l'en retirer si elle y est (bouton enfoncé, marque-page plein). Au
@@ -50,11 +54,11 @@ focus du champ, les signets MUST s'afficher en suggestions sous lui, filtrés à
 sans tenir compte de la casse), chacun avec une ✕ qui le retire. ↑ et ↓ MUST choisir une suggestion ; **Tab** MUST
 appliquer la suggestion choisie (la première dès que le texte filtre) en remplissant le champ, sans l'ouvrir ; sans
 suggestion choisie, Tab passe au contrôle suivant. Un **clic** sur une suggestion MUST l'ouvrir. **Entrée** MUST
-ouvrir le texte du champ, jamais une suggestion. Échap MUST fermer la liste.
+ouvrir le texte du champ (une adresse, ou sa recherche Google), jamais une suggestion. Échap MUST fermer la liste.
 
 #### Scenario: Tab applique, Entrée non
 - **WHEN** Léa a le signet `https://jeux.example/regles`, écrit « jeux » puis appuie sur Entrée
-- **THEN** « jeux » est refusé (pas une adresse) : la suggestion n'a pas été prise
+- **THEN** « jeux » est cherché sur Google (pas une adresse) : la suggestion n'a pas été prise
 - **WHEN** elle écrit « jeux » puis appuie sur Tab, puis Entrée
 - **THEN** Tab remplit le champ de `https://jeux.example/regles`, Entrée l'ouvre
 
@@ -63,7 +67,7 @@ ouvrir le texte du champ, jamais une suggestion. Échap MUST fermer la liste.
 - **THEN** le signet est retiré, la liste reste ouverte sans lui
 
 ### Requirement: Mémoire du Navigateur
-La dernière adresse ouverte (et l'état de la vignette du suivi) SHALL être gardée dans la mémoire de l'application sur
+La dernière adresse ouverte (et l'état des vignettes du suivi et de l'accès à tous les sites) SHALL être gardée dans la mémoire de l'application sur
 l'appareil, partagée entre les salons : le panneau rouvert retrouve le site. Fermer l'application (à la main, ou
 d'elle-même après une semaine sans premier plan) MUST effacer cette mémoire et le site ouvert ; sa confirmation le dit
 (« La dernière adresse sera perdue ; tes signets sont gardés. »).
@@ -95,23 +99,88 @@ fr.wikipedia.org. ») et, s'il y en a, les signets à ouvrir d'un clic.
 - **THEN** la scène montre le fond par défaut, le champ est vide
 
 ### Requirement: Site incompatible ou injoignable
-Un site qui refuse d'être affiché dans un cadre (`X-Frame-Options`, CSP `frame-ancestors`) SHALL être remplacé,
-quand le suivi de navigation est accordé, par une **erreur de compatibilité** : « Ce site refuse d'être affiché ici »,
-son adresse, l'invitation à changer d'adresse et « Ouvrir dans un nouvel onglet ». Une page `http://` bloquée parce
-que la page visitée est en `https://` MUST le dire de même (« Une page http ne s'affiche pas ici quand la page ouverte
-est en https »). Un site qui ne se charge pas pour une autre raison MUST montrer « Ce site ne s'est pas chargé », la
+Le Navigateur SHALL remplacer par une **erreur de compatibilité** un site qui refuse d'être affiché dans un cadre
+(`X-Frame-Options`, CSP `frame-ancestors`) et que l'affichage forcé ne montre pas, quand le suivi de navigation est
+accordé : « Ce site refuse d'être affiché ici », son adresse, l'invitation à changer d'adresse, **« Afficher quand même »** et « Ouvrir
+dans un nouvel onglet ». « Afficher quand même » MUST demander l'accès à tous les sites (depuis ce clic) puis, accordé,
+rouvrir la page ; l'accès déjà accordé (la page refusée malgré lui), il MUST ne pas être montré, la carte le disant
+(« même avec l'accès à tous les sites »). Une page `http://` bloquée parce que la page visitée est en `https://` MUST
+le dire de même (« Une page http ne s'affiche pas ici quand la page ouverte est en https »), avec « Ouvrir dans un
+nouvel onglet ». Un site qui ne se charge pas pour une autre raison MUST montrer « Ce site ne s'est pas chargé », la
 raison du navigateur, « Réessayer » et « Ouvrir dans un nouvel onglet ». Sans suivi, le navigateur montre sa propre
 page d'erreur dans le cadre.
 
 #### Scenario: Un site qui refuse le cadre
-- **WHEN** Léa ouvre l'adresse d'un site qui envoie `X-Frame-Options: DENY`
-- **THEN** une carte « Ce site refuse d'être affiché ici » remplace le cadre ; elle écrit une autre adresse et ce site
-  s'affiche
+- **WHEN** Léa, sans l'accès à tous les sites, ouvre l'adresse d'un site qui envoie `X-Frame-Options: DENY`
+- **THEN** une carte « Ce site refuse d'être affiché ici » remplace le cadre, avec « Afficher quand même » ; elle écrit
+  une autre adresse et ce site s'affiche
+
+#### Scenario: Afficher quand même
+- **WHEN** Léa clique sur « Afficher quand même » et accepte l'accès à tous les sites
+- **THEN** la page s'ouvre de nouveau, affichée cette fois
+
+#### Scenario: Refusé malgré l'accès
+- **WHEN** l'accès à tous les sites est accordé et une page est encore refusée après sa réouverture
+- **THEN** la carte de refus n'a pas « Afficher quand même » ; « Ouvrir dans un nouvel onglet » est son action
+
+### Requirement: Affichage forcé des sites qui refusent le cadre
+Avec l'accès à tous les sites accordé, tant que l'application est ouverte, le Navigateur SHALL afficher un site qui
+refuse d'être affiché dans un cadre, en retirant `X-Frame-Options` et `Content-Security-Policy` des réponses des seuls
+cadres que le panneau ouvre lui-même dans son onglet (une règle de session `declarativeNetRequest`, retirée à la
+fermeture de l'application ou de l'onglet). Les cadres de la page visitée et ceux qu'un site s'imbrique MUST ne pas être
+touchés. Une page refusée après un lien suivi dans le site (que la règle ne prend pas) MUST être rouverte une fois par
+l'application. Une page `http` sous une page `https` reste bloquée (contenu mixte). Le site y est un tiers (ses cookies,
+la connexion à un compte ne suivent pas).
+
+L'accès à tous les sites MUST être demandé **à part** du suivi de navigation, par une **vignette flottante** du même
+format que celle du suivi (posée sur le site, dans un coin du cadre, sans lui prendre de hauteur), qui dit ce qu'il
+permet et ce que le navigateur va demander, avec **« Fermer »** et **« Autoriser tous les sites »** (la demande, depuis
+ce clic). Elle MUST apparaître d'elle-même, sans prendre le focus, au premier des deux moments : le premier refus du
+cadre détecté, ou juste après la réponse à la demande du suivi (accordé ou refusé) ; jamais quand l'accès est déjà
+accordé ou impossible ici (hors d'un onglet, hors de l'extension). « Fermer » (ou Échap) MUST la masquer et ce choix
+MUST être gardé dans la mémoire de l'application : elle ne revient plus d'elle-même. Refuser l'accès MUST garder le
+suivi, et refuser le suivi MUST garder la possibilité de l'accès. Accordé, une carte de refus affichée MUST rouvrir sa
+page. Désactiver « Rester ouvert sur toutes les pages » MUST garder l'accès quand il a été accordé depuis le Navigateur.
+
+#### Scenario: Après la réponse au suivi
+- **WHEN** Léa ouvre sa première adresse et répond à la demande du suivi (qu'elle l'accepte ou non)
+- **THEN** la vignette de l'accès à tous les sites apparaît sur le site, avec « Fermer » et « Autoriser tous les sites »
+
+#### Scenario: Au premier refus
+- **WHEN** Léa, le suivi déjà accordé, ouvre un site qui refuse le cadre
+- **THEN** la carte de refus s'affiche et la vignette de l'accès apparaît
+
+#### Scenario: Accès accordé
+- **WHEN** Léa clique sur « Autoriser tous les sites » et accepte
+- **THEN** la vignette disparaît et un site qui refusait le cadre s'affiche dans le Navigateur
+
+#### Scenario: Fermer la vignette de l'accès
+- **WHEN** Léa clique sur « Fermer » dans la vignette de l'accès
+- **THEN** elle disparaît et ne revient pas d'elle-même, au refus suivant non plus ; « Afficher quand même » reste
+
+### Requirement: Adresses http, https d'abord
+Le Navigateur SHALL ouvrir d'abord en `https://` une adresse `http://` (saisie, signet, suggestion ou lien du chat
+ouvert dans le Navigateur) et une adresse sans schéma. Si cette ouverture échoue (refusée, réseau, certificat, nom inconnu…),
+l'adresse `http://` MUST être essayée ; si elle échoue aussi, la carte d'erreur MUST s'afficher avec « Ouvrir dans un
+nouvel onglet » (sur l'adresse `http`), en disant que la version `https` n'a pas répondu. Une version `https` refusée
+par le site garde sa carte de refus (« Afficher quand même »). Sans le suivi de navigation (aucun signal d'erreur),
+l'adresse MUST s'ouvrir en `https://` seulement. Une adresse `https://` n'a pas de repli.
+
+#### Scenario: Une version https
+- **WHEN** Léa ouvre `http://www.humanite.fr/`
+- **THEN** le Navigateur ouvre `https://www.humanite.fr/`, la pastille est verte
+
+#### Scenario: Un site seulement en http
+- **WHEN** Léa, le suivi accordé et le panneau sur une page `https`, ouvre `http://neverssl.com/` dont la version
+  `https` ne répond pas
+- **THEN** la carte « Une page http ne s'affiche pas ici… » s'affiche, avec « Ouvrir dans un nouvel onglet » sur
+  `http://neverssl.com/`
 
 ### Requirement: Suivi de navigation
 Le Navigateur SHALL suivre l'adresse du site pendant la navigation (le champ et la pastille suivent les liens
 cliqués) grâce à la permission **facultative** `webNavigation` du navigateur, absente à l'installation (aucun
-avertissement). Elle MUST être demandée à la première ouverture d'une adresse, depuis ce geste. Refusée (ou retirée,
+avertissement). Elle MUST être demandée seule (sans l'accès à tous les sites) à la première ouverture d'une adresse,
+depuis ce geste. Refusée (ou retirée,
 ou hors d'un onglet), le site s'affiche quand même mais une **vignette flottante** MUST se poser sur le site, dans un
 coin de la zone du cadre (elle ne décale pas le cadre et ne lui prend aucune hauteur), pour dire que l'adresse n'est pas
 suivie et que le partage est bloqué ; elle porte deux boutons, **« Autoriser le suivi »** qui redemande la permission
