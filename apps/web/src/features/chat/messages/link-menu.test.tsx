@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // A link of a message (openspec: add-browser-app; chat-activity, « Liens dans les messages »): its menu's two choices —
 // the Navigateur opened on it, or a new tab (noopener, noreferrer).
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useApps } from '../../apps/store';
@@ -58,8 +58,6 @@ test('the preview card’s title: a plain click asks where; Ctrl keeps the brows
   await userEvent.click(title);
   expect(onLink).toHaveBeenCalledWith('https://exemple.org/page', title);
   onLink.mockClear();
-  await userEvent.keyboard('{Control>}');
-  await userEvent.click(title);
-  await userEvent.keyboard('{/Control}');
+  fireEvent.click(title, { ctrlKey: true });
   expect(onLink).not.toHaveBeenCalled();
 });

@@ -1,6 +1,6 @@
 // The Navigateur app (openspec: add-browser-app), on test sites served by the harness (lib.mjs SITES, no network). A,
 // the tracking given (webNavigation, in its test profile): its default background; a text that is no address refused,
-// no search; a site opened (https:// added, the green pill), a link followed inside it (the address follows); a
+// no search; a site opened (https:// added, the lock-only pill, green; red when http), a link followed inside it (the address follows); a
 // bookmark as a suggestion — Entrée opens the text, never it, Tab fills the field with it; Partager posts the address
 // in the chat (B sees the link); a site refusing the frame and a page http under the https page: the compatibility
 // card. A link of the chat: its menu (at the keyboard too: Escape gives the focus back) opens it in the Navigateur. B,
@@ -56,10 +56,16 @@ export async function browser({ a, b }) {
   await go('site.test');
   check(
     (await until(async () => (await site.getAttribute('src').catch(() => '')) === `${SITES.ok}/`)) &&
-      (await pane.locator('.input-addon.ok').textContent()) === 'https' &&
+      (await pane.locator('.input-addon.ok').textContent()) === '' &&
+      (await pane.getByRole('img', { name: 'Connexion sécurisée (https)' }).count()) === 1 &&
       (await field.inputValue()) === `${SITES.ok}/`,
-    'browser: the site opened, https:// added, the green pill',
+    'browser: the site opened, https:// added, the pill a closed lock alone (no text)',
   );
+  const rgb = async sel =>
+    (await pane.locator(sel).evaluate(e => getComputedStyle(e).backgroundColor)).match(/\d+/g).map(Number);
+  const [gr, gg, gb] = await rgb('.input-addon');
+  check(gg > gr && gg > gb, `browser: the https pill is on a green background (${gr},${gg},${gb})`);
+  await shot(a.page, '45b0-browser-https-light');
   await f.frameLocator('iframe.browser-frame').locator('#next').click();
   check(
     await until(async () => (await field.inputValue()) === `${SITES.ok}/page-2`, 8000),
@@ -80,7 +86,20 @@ export async function browser({ a, b }) {
   await pane.getByRole('button', { name: 'Ajouter aux signets' }).click();
   check(
     (await pane.getByRole('button', { name: 'Retirer des signets' }).getAttribute('aria-pressed')) === 'true',
-    'browser: the page bookmarked (the star pressed)',
+    'browser: the page bookmarked (the ribbon pressed)',
+  );
+  check(
+    (await pane
+      .getByRole('button', { name: 'Retirer des signets' })
+      .locator('svg')
+      .evaluate(e => getComputedStyle(e).fill)) !== 'none',
+    'browser: the bookmark ribbon is filled once bookmarked',
+  );
+  await field.fill('brouillon');
+  await pane.getByRole('button', { name: 'Recharger' }).click();
+  check(
+    await until(async () => (await field.inputValue()) === `${SITES.ok}/page-2`),
+    'browser: Recharger puts the page address back in the field',
   );
   await field.click();
   await field.fill('');
@@ -140,8 +159,17 @@ export async function browser({ a, b }) {
   check(
     (await until(async () =>
       ((await card.textContent().catch(() => '')) ?? '').includes('Une page http ne s’affiche pas ici'),
-    )) && (await pane.locator('.input-addon:not(.ok)').textContent()) === 'http',
-    'browser: a page http under the https page: said (mixed content), the grey pill',
+    )) && (await pane.getByRole('img', { name: 'Connexion non sécurisée (http)' }).count()) === 1,
+    'browser: a page http under the https page: said (mixed content), the open lock pill',
+  );
+  const [hr, hg, hb] = await rgb('.input-addon');
+  check(hr > hg + 60 && hr > hb + 60, `browser: the http pill is on a red background (${hr},${hg},${hb})`);
+  check(
+    (await pane
+      .getByRole('button', { name: 'Ajouter aux signets' })
+      .locator('svg')
+      .evaluate(e => getComputedStyle(e).fill)) === 'none',
+    'browser: the ribbon is an outline when the address is not bookmarked',
   );
   await scheme(a, 'dark');
   await shot(a.page, '45e-browser-http-dark');
@@ -184,6 +212,16 @@ export async function browser({ a, b }) {
     ),
     'chat link: « Ouvrir dans le navigateur intégré » shows the Navigateur on it',
   );
+  await closeBrowser(f);
+  // the bookmarks outlive the app: closed, reopened, they are still there (the last address is not)
+  await openBrowser(f);
+  check(
+    (await site.count()) === 0 &&
+      (await pane.getByRole('group', { name: 'Tes signets' }).getByRole('button').count()) >= 1 &&
+      (await pane.getByRole('group', { name: 'Tes signets' }).textContent()).includes('site.test'),
+    'browser: the app closed and reopened keeps its bookmarks, not its last address',
+  );
+  await shot(a.page, '45f2-browser-bookmarks-reopened');
   await closeBrowser(f);
 
   // B, without the tracking, opens it by the chat's command: the note, « Autoriser le suivi », Partager blocked
