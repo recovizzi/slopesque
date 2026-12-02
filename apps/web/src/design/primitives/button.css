@@ -135,6 +135,14 @@
 .icon-btn[data-tip] {
   cursor: pointer; /* a button, even with the library's tooltip (tip.css gives [data-tip] the help cursor) */
 }
+/* disabled, or aria-disabled (kept in the keyboard's order): greyed, no hover (after [data-tip]: its cursor) */
+.icon-btn:disabled,
+.icon-btn[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: none;
+  color: var(--muted);
+}
 .icon-btn.has-count {
   position: relative;
 }
