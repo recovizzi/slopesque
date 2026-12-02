@@ -35,7 +35,7 @@ export const freshCount = (list: MessageView[], seen: number, scope: string | nu
   list.filter(m => m.id > seen && inScope(m, scope)).length;
 
 type LineKind = 'vote' | 'poll' | 'credit' | 'system' | 'message';
-/** What a line of the chat is: a vote, a poll continued here, a change of social credit, a line of the room, or a
+/** What a line of the chat is: a vote, a poll of the chat, a change of social credit, a line of the room, or a
  *  player's message. */
 export function lineKind(m: MessageView): LineKind {
   if (m.kind === 'vote' && m.data?.vote) return 'vote';

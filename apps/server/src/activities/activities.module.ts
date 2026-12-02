@@ -2,8 +2,9 @@
 // @RoomActivity() and each card game a module whose CardGame is marked @TableGame(); Nest's discovery lists them
 // (rooms/activities.service.ts, cards/table.service.ts). Importing a module here is its only registration; the order
 // of the activities is the protocol's (activityChoice), not this list's.
-// The Effects and the Palmarès are modules without being activities: nobody chooses them with /activity, they have no
-// round a switch cancels — an effect plays over any activity, the Palmarès records the rounds of several.
+// The Effects, the Palmarès and the Sondage are modules without being activities: nobody chooses them with /activity,
+// they have no round a switch cancels — an effect plays over any activity, the Palmarès records the rounds of several,
+// a poll of the chat lives in its message (openspec: remove-poll-activity).
 import { Module } from '@nestjs/common';
 import { CardsModule } from './cards/cards.module.js';
 import { CoincheModule } from './cards/coinche/coinche.module.js';

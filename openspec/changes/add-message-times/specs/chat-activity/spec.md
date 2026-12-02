@@ -5,7 +5,7 @@ Le chat MUST montrer l'heure d'envoi des messages des joueurs (« 14:32 » : heu
 du joueur, l'heure posée par le serveur), **une fois par groupe**, sous le dernier message du groupe. Un **groupe** est
 une suite de messages consécutifs d'un même joueur, chacun envoyé **moins de 5 minutes** après le précédent (4 min 59 s
 : même groupe ; 5 min tout juste : nouveau groupe). Commencent aussi un nouveau groupe : un message d'un autre joueur,
-une ligne du salon, un vote, un sondage continué dans le chat ou un changement de crédit social placé entre deux
+une ligne du salon, un vote, un sondage du chat ou un changement de crédit social placé entre deux
 messages, et un séparateur de période (un groupe ne passe jamais d'une période à l'autre). Les lignes du salon, les
 votes, les sondages du chat et le crédit social n'ont pas d'heure. Quand un nouveau message rejoint le dernier groupe,
 l'heure passe sous lui. L'heure ne porte jamais la date (les séparateurs de période la donnent) ; au survol, et au

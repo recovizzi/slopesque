@@ -34,10 +34,12 @@ maintenant.
 
 - Specs : `poll-activity` (quatre exigences de l'activité retirées, l'égalité départagée par l'hôte retirée au profit
   du départage par l'auteur, cinq exigences récrites sans l'activité ni l'hôte) ; `game-panels` (« Tiroir droit Profil
-  / Extension / Partie » sans le Sondage). Mentions corrigées sur place, sans changer de règle : `define-game-concept`
-  (`roulette-activity`, `chat-activity`), `plan-slopesque-v1` (`platform-architecture`), `update-chat-commands`
-  (exemples de `/activity` et de la table de cartes), `refactor-architecture` (`ui-library`, `code-architecture`),
-  `openspec/config.yaml` (le contexte).
+  / Extension / Partie » sans le Sondage). Mentions corrigées sur place, sans changer de règle (un exemple ou une
+  liste qui citait l'activité) : `define-game-concept` (`roulette-activity`, `chat-activity`), `update-chat-commands`
+  (`chat-activity`, `card-games`, `code-architecture`), `update-protocol-v2` (`code-architecture`),
+  `refactor-architecture` (`ui-library`, `code-architecture`), `add-mentions`, `add-message-edit`, `add-message-times`,
+  `add-unread-badge` (« sondage continué » → « sondage du chat »), `openspec/config.yaml` (le contexte).
+  `plan-slopesque-v1` ne cite le Sondage que comme règles pures et réponses secrètes : toujours vrai.
 - `packages/shared` : `protocol/poll.ts`, `protocol/room.ts`, l'instantané des exports et des schémas.
 - `apps/server` : `activities/poll/` n'est plus une activité (`poll.service.ts` supprimé ; restent les sondages du chat
   : `ChatPolls`, `PollDrafts`, la passerelle de `poll:post`, `poll:answer`, `poll:end`), migration `0009`, tests.

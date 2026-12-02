@@ -91,7 +91,7 @@ vise **tous les membres du salon** ; « @activity » vise **les participants de 
 **au moment de l'envoi**. Les participants MUST être, d'après ce que sait le serveur à cet instant :
 - **jeu de cartes** (Trou du cul, Tarot, Texas Hold'em, Coinche) : les joueurs **assis à la table** (une place tenue par
   un joueur, qu'il soit connecté ou non), ni les spectateurs ni les robots ;
-- **toute autre activité** (Demi-disque, Sondage, Roulette, Low Tide et les autres intégrations, et le **chat** seul) :
+- **toute autre activité** (Demi-disque, Roulette, Low Tide et les autres intégrations, et le **chat** seul) :
   les membres **présents** — panneau ouvert et connecté, ou dans les 15 s de grâce d'un changement de page —, ceux que
   le salon montre présents ;
 - dans les deux cas, **sans l'auteur** du message.
