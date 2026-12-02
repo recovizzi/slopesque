@@ -41,10 +41,10 @@
 
 ## 6. Retours d'usage (2026-12-02)
 
-- [ ] 6.1 [spec] Pastille cadenas seul (rouge ouvert pour http) ; signets gardés hors de la mémoire de l'application ;
+- [x] 6.1 [spec] Pastille cadenas seul (rouge ouvert pour http) ; signets gardés hors de la mémoire de l'application ;
       marque-page ; Recharger rétablit l'adresse ; le choix sur tous les liens web du chat
-- [ ] 6.2 [web] `design/` : icônes `unlock` et `bookmark` ; `InputGroup` ton `danger`
-- [ ] 6.3 [web] Signets : clé d'appareil propre (`slp-bookmarks:`), reprise unique ; Recharger ; marque-page ; pastille
-- [ ] 6.4 [web] Menu des liens sur la carte d'aperçu, la visionneuse
-- [ ] 6.5 [e2e] `run/browser.mjs` ; captures
-- [ ] 6.6 [check] `openspec validate --all --strict`, `pnpm check`, `pnpm build`, la suite `run`
+- [x] 6.2 [web] `design/` : icônes `unlock` et `bookmark` ; `InputGroup` ton `danger`
+- [x] 6.3 [web] Signets : clé d'appareil propre (`slp-bookmarks:`), reprise unique ; Recharger ; marque-page ; pastille
+- [x] 6.4 [web] Menu des liens sur la carte d'aperçu, la visionneuse
+- [x] 6.5 [e2e] `run/browser.mjs` ; captures
+- [x] 6.6 [check] `openspec validate --all --strict`, `pnpm check`, `pnpm build`, la suite `run`
