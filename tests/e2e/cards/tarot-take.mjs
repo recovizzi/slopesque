@@ -152,12 +152,16 @@ export async function tarotTake(page, frame) {
   if (call) {
     const cards = frame.locator('[data-action="tarot-call"]'),
       mine = frame.locator('[data-action="tarot-call"][data-mine]');
-    const alone =
-      (await cards.count()) === 4 &&
-      (await mine.count()) >= 1 &&
-      (await mine.locator('.call-alone').count()) === (await mine.count()) &&
-      (await frame.locator('[data-action="tarot-call"]:not([data-mine]) .call-alone').count()) === 0 &&
-      /est dans ta main : tu joues seul contre 4/.test((await mine.first().getAttribute('aria-label')) ?? '');
+    // waited for: the four Kings come in one by one (a one-shot read once caught them still rendering)
+    const alone = await until(
+      async () =>
+        (await cards.count()) === 4 &&
+        (await mine.count()) >= 1 &&
+        (await mine.locator('.call-alone').count()) === (await mine.count()) &&
+        (await frame.locator('[data-action="tarot-call"]:not([data-mine]) .call-alone').count()) === 0 &&
+        /est dans ta main : tu joues seul contre 4/.test((await mine.first().getAttribute('aria-label')) ?? ''),
+      4000,
+    );
     check(alone, 'Tarot at 5: four Kings to call, « seul » on mine (and in its name) only');
     await shot(page, '26-tarot-call');
     await frame.locator('[data-action="tarot-call"]:not([data-mine])').first().click();
