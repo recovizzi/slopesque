@@ -1,6 +1,7 @@
 // End-to-end: two players with the real extension, the real server and its services (`pnpm services:up`, `pnpm build`).
 // The steps (one file per milestone, in `run/`) are run in order, the players and pages passed explicitly.
 import { admin, failures, prepareShots, startServer, stopServer } from './lib.mjs';
+import { appsCommand } from './run/apps-command.mjs';
 import { apps } from './run/apps.mjs';
 import { browser } from './run/browser.mjs';
 import { cards } from './run/cards.mjs';
@@ -51,6 +52,7 @@ await unread({ A, a, b });
 await iconBadge({ A, a, b, key });
 await cards({ a, b });
 await effects({ a, b });
+await appsCommand({ a });
 await apps({ A, a, b });
 await browser({ a, b });
 await narrowOffline({ A, a, b });

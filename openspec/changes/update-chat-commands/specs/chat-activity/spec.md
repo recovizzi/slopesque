@@ -30,6 +30,13 @@ moi seul ; une commande inconnue MUST le dire, avec la liste des commandes qui s
   la liste des jeux, sa ligne marquée et son choix du nombre de joueurs en focus (le réglage de la table choisi
   d'abord) — le nombre n'est jamais pris en silence. `/activity menu` MUST ouvrir la fenêtre, comme `/activity`
   seule, avec les mêmes droits.
+- **/apps** (ou /applis, /applications) : ouvre le lanceur d'applications, exactement comme la bulle « Applis » de
+  l'en-tête (`/apps menu` de même, « menu » en première suggestion). Écrite avec le nom d'une application,
+  `/apps sondage` (accents, majuscules et tirets indifférents ; le nom vient du registre des applications, une
+  nouvelle application est donc écrite sans rien ajouter à la commande), elle MUST ouvrir cette application, la
+  ramener à gauche des bulles si elle l'est déjà, comme un clic du lanceur (avec sa confirmation à la 6e). Une
+  application « Bientôt » MUST être dite (« Dessin arrive bientôt : pas encore ouvrable. ») et non ouverte ; un nom
+  inconnu MUST le dire. La commande sert partout et n'envoie rien au serveur (voir `add-personal-apps`).
 - **/hote** : prendre la place d'un hôte absent (voir « Rôle d'hôte » dans game-session).
 - **/credit-social** (ou /credit-score) : changer le crédit social d'un joueur (voir « Crédit social ») ; écrite avec sa
   suite, `/credit-social Léa +100` (ou `+ 100`, `-20`) MUST l'appliquer sans fenêtre, un nom seul ouvre la fenêtre sur

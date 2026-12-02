@@ -4,10 +4,10 @@
 // bookmark as a suggestion — Entrée opens the text, never it, Tab fills the field with it; Partager posts the address
 // in the chat (B sees the link); a site refusing the frame and a page http under the https page: the compatibility
 // card. A link of the chat: its menu (at the keyboard too: Escape gives the focus back) opens it in the Navigateur. B,
-// without the tracking: the note and « Autoriser le suivi », Partager blocked. Light and dark. Run after apps() (the
-// Chat activity, no app open); leaves no app open.
+// without the tracking, the app opened by `/apps navigateur`: the note and « Autoriser le suivi », Partager blocked.
+// Light and dark. Run after apps() (the Chat activity, no app open); leaves no app open.
 import { SITES, check, shot, until } from '../lib.mjs';
-import { scheme } from './helpers.mjs';
+import { say, scheme } from './helpers.mjs';
 
 const rail = frame => frame.locator('.app-rail');
 async function openBrowser(frame) {
@@ -176,10 +176,14 @@ export async function browser({ a, b }) {
   );
   await closeBrowser(f);
 
-  // B, without the tracking: the note, « Autoriser le suivi », Partager blocked
+  // B, without the tracking, opens it by the chat's command: the note, « Autoriser le suivi », Partager blocked
   const g = b.frame,
     paneB = g.locator('.app-pane[data-app="web"]');
-  await openBrowser(g);
+  await say(g, '/apps navigateur');
+  check(
+    await until(async () => (await g.locator('.app-pane[data-app="web"]:not([hidden]) .browser').count()) === 1, 8000),
+    '/apps navigateur: the Navigateur opens on the stage',
+  );
   const fieldB = paneB.getByRole('combobox', { name: 'Adresse du site' });
   await fieldB.fill('site.test');
   await fieldB.press('Enter');

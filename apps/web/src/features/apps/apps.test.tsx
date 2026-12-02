@@ -3,7 +3,8 @@
 // app's chunk loaded on its first opening), the confirmations (closing, the 6th), the apps' memory and red dot.
 import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { memoryKey } from '../../lib/app-memory';
 import { useAppDot, useAppMemory } from './api';
 import { AppDialogs } from './AppDialogs';
 import { AppsStage } from './AppsStage';
@@ -131,4 +132,54 @@ test('the Salon bubble: its dot and its reason', () => {
   const salon = screen.getByRole('button', { name: 'Salon, à toi de jouer' });
   expect(salon.dataset.tip).toBe('Salon · Tarot à 4 : à toi de jouer');
   expect(document.querySelector('.app-bubble.room .app-dot')).toBeTruthy();
+});
+
+test('an app out of the foreground for a week closes by itself, its memory freed; the one shown stays', async () => {
+  const WEEK = 7 * 24 * 60 * 60 * 1000;
+  const T0 = 1_000_000;
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(T0);
+    useApps.getState().launch('poll');
+    useApps.getState().toRoom();
+    vi.setSystemTime(T0 + WEEK - 1);
+    useApps.getState().sweep();
+    expect(ids()).toEqual(['poll']);
+    useApps.getState().launch('poll'); // shown again: the week starts over
+    useApps.getState().toRoom();
+    vi.setSystemTime(T0 + 2 * WEEK - 2);
+    useApps.getState().sweep();
+    expect(ids()).toEqual(['poll']);
+    localStorage.setItem(memoryKey(SCOPE, 'poll', null, 'draft'), '{}');
+    vi.setSystemTime(T0 + 2 * WEEK);
+    useApps.getState().sweep();
+    expect(ids()).toEqual([]);
+    expect(localStorage.getItem(memoryKey(SCOPE, 'poll', null, 'draft'))).toBeNull();
+    // loaded again a week later: the app kept on the device, never shown since, is closed at load
+    useApps.getState().launch('poll');
+    useApps.getState().toRoom();
+    vi.setSystemTime(T0 + 3 * WEEK);
+    useApps.setState({ scope: '' });
+    useApps.getState().load(SCOPE);
+    expect(ids()).toEqual([]);
+    // the one on the stage is in the foreground: a panel left open on it keeps it
+    useApps.getState().launch('poll');
+    vi.setSystemTime(T0 + 5 * WEEK);
+    useApps.getState().sweep();
+    expect(ids()).toEqual(['poll']);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('the Sondage keeps its settings and draft while the app stays open, even through a reload', () => {
+  useApps.getState().launch('poll');
+  const { result } = renderHook(() => useAppMemory('poll', 'draft', { q: '' }));
+  act(() => result.current[1]({ q: 'Pizza ?' }));
+  cleanup();
+  useApps.setState({ ...NO_APPS, scope: '', dots: {} }); // the panel reloads: only the device remembers
+  useApps.getState().load(SCOPE);
+  expect(ids()).toEqual(['poll']);
+  const again = renderHook(() => useAppMemory('poll', 'draft', { q: '' }));
+  expect(again.result.current[0]).toEqual({ q: 'Pizza ?' });
 });

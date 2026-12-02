@@ -4,6 +4,7 @@ import type { Vote } from '@slopesque/engines';
 import type { MessageView, RoomState } from '@slopesque/shared';
 import type { Suggestion } from '../../../lib/emoji';
 import { activity } from './activity';
+import { apps } from './apps';
 import { credit } from './credit';
 import { effect } from './effect';
 import * as registry from './registry';
@@ -13,7 +14,7 @@ import { host, kick } from './room';
 export type { CommandOutcome, CommandWindow, Sending } from './registry';
 export { screamEmoji } from './effect';
 
-export const COMMANDS: readonly registry.Command[] = [activity, host, credit, kick, effect];
+export const COMMANDS: readonly registry.Command[] = [activity, apps, host, credit, kick, effect];
 
 /** A vote is running in the chat (its card has no result yet): another can't start (the server's Votes.launch). */
 export const voteRunning = (messages: readonly MessageView[]) =>

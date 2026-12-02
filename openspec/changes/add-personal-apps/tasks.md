@@ -18,3 +18,11 @@
       rechargement, défilement à 360 px, point du Salon (une mention ; mon tour et un vote : tests de `room-info`) ; captures clair et sombre
 - [x] 3.2 [check] `openspec validate add-personal-apps --strict`, `pnpm check`, `pnpm build` (morceaux séparés), la
       suite `run`
+
+## 4. Commande /apps et fermeture après une semaine (2026-12-02)
+
+- [x] 4.1 [spec] `/apps` (aussi dans `update-chat-commands`), fermeture après une semaine hors du premier plan,
+  mémoire gardée tant que l'application est ouverte
+- [x] 4.2 [web] `features/chat/commands/apps.ts` (nom tiré du registre) ; `seen` par application ouverte, `idle`,
+  `sweep` (au chargement, puis toutes les 10 min) ; tests avec une horloge simulée
+- [x] 4.3 [e2e] `run/apps.mjs` : `/apps menu` ouvre le lanceur, `/apps sondage` le Sondage
