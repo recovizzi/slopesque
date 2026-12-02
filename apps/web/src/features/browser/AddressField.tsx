@@ -1,10 +1,10 @@
 // The Navigateur's address field (openspec: add-browser-app, « Signets et suggestions »; design.md, decision 6): a
 // combobox whose list holds the bookmarks — all of them on focus, those containing the text once typed. ↑ ↓ choose;
 // Tab applies the one chosen (the first once the text filters): it fills the field, never opens; Tab without one moves
-// on. A click on one opens it. Entrée opens the text, never a suggestion. Its ✕ (or Maj+Suppr on the one chosen)
+// on. A click on one opens it. Entrée opens the text (an address, or its Google search), never a suggestion. Its ✕ (or Maj+Suppr on the one chosen)
 // removes the bookmark. Échap closes the list; a click in the field opens it again. The field follows the page shown
 // while it isn't being edited. Its protocol — a lock alone, closed on green (https) or open on red (http), no text — is the prefix fused to it.
-import { useId, useState, type KeyboardEvent } from 'react';
+import { useId, useState, type KeyboardEvent, type Ref } from 'react';
 import { cls, IconButton, InputGroup, TextInput } from '../../design';
 import { protocolOf } from '../../lib/address';
 
@@ -20,13 +20,15 @@ export interface AddressFieldProps {
   onRemove: (url: string) => void;
   /** Changes each time Recharger is pressed: the field shows the page's address again, what was typed discarded. */
   reset?: number;
+  /** The field itself (the focus given back to it). */
+  fieldRef?: Ref<HTMLInputElement>;
 }
 
 /** The suggestions for `text`: every bookmark before anything is typed, else those containing it. */
 export const suggestionsFor = (bookmarks: readonly string[], text: string, typed: boolean) =>
   typed ? bookmarks.filter(b => b.toLowerCase().includes(text.trim().toLowerCase())) : [...bookmarks];
 
-export function AddressField({ address, bookmarks, onOpen, onRemove, reset = 0 }: AddressFieldProps) {
+export function AddressField({ address, bookmarks, onOpen, onRemove, reset = 0, fieldRef }: AddressFieldProps) {
   const id = useId();
   const [text, setText] = useState(address ?? ''),
     [seen, setSeen] = useState(address),
@@ -93,6 +95,7 @@ export function AddressField({ address, bookmarks, onOpen, onRemove, reset = 0 }
         addonTitle={protocol === 'https' ? SECURE : INSECURE}
       >
         <TextInput
+          ref={fieldRef}
           type="text"
           name="address"
           className="browser-address"
@@ -102,7 +105,7 @@ export function AddressField({ address, bookmarks, onOpen, onRemove, reset = 0 }
           aria-expanded={items.length > 0}
           aria-controls={`${id}-list`}
           aria-activedescendant={at >= 0 ? `${id}-${at}` : undefined}
-          placeholder="Adresse du site (ex. fr.wikipedia.org)"
+          placeholder="Adresse ou recherche Google"
           autoComplete="off"
           spellCheck={false}
           value={text}

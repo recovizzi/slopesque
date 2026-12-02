@@ -46,8 +46,8 @@ export async function setPersistent(on: boolean): Promise<string> {
     return '';
   }
   await chrome.storage.local.set({ 'slp-persist': false });
-  // kept while the Navigateur uses them (its frame's bypass, given with its tracking: features/browser/bypass.ts)
-  if (!(await chrome.permissions.contains({ permissions: ['webNavigation'] }).catch(() => false)))
-    await chrome.permissions.remove({ origins: SITES }).catch(() => {});
+  // kept when the Navigateur asked for them (its frame's bypass, features/browser/bypass.ts: marked `slp-frame-sites`)
+  const { 'slp-frame-sites': forBrowser } = await chrome.storage.local.get({ 'slp-frame-sites': false });
+  if (!forBrowser) await chrome.permissions.remove({ origins: SITES }).catch(() => {});
   return '';
 }
