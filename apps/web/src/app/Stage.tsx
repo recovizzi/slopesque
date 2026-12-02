@@ -1,4 +1,4 @@
-// The stage: the activity of the room (the chat, the Demi-disque, the Roulette, the cards, Low Tide), or
+// The stage: the activity of the room (the chat, the Demi-disque, the Roulette, the cards), or
 // a page instead of it — the first launch, a refused code, a server down, a room that can't be entered; or a personal
 // app (openspec add-personal-apps): the room's activity then stays mounted, hidden (`.room-stage`), but for the Chat,
 // in the left drawer meanwhile; the open apps stay mounted too (AppsStage), and the launcher goes over it all.
@@ -12,7 +12,6 @@ import { CardsStage } from '../features/cards/CardsStage';
 import { Chat } from '../features/chat/Chat';
 import { DiskStage } from '../features/disk/DiskStage';
 import { RoomPage } from '../features/rooms/RoomPage';
-import { WebStage } from '../features/web/WebStage';
 import { WheelStage } from '../features/wheel/WheelStage';
 import { AppsStage } from '../features/apps/AppsStage';
 import { Launcher } from '../features/apps/Launcher';
@@ -29,8 +28,6 @@ interface StageProps {
   onCode: (mode: CodeMode) => void;
   /** Extension → Salons. */
   onRooms: () => void;
-  /** Partie (Low Tide's address). */
-  onGameSettings: () => void;
 }
 
 /** What replaces the room, if anything. */
@@ -50,7 +47,7 @@ function Page({ welcomeCode, onCode, onRooms }: Pick<StageProps, 'welcomeCode' |
   return null;
 }
 
-export function Stage({ blocked, app, launcher, onGameSettings, ...page }: StageProps) {
+export function Stage({ blocked, app, launcher, ...page }: StageProps) {
   const act = useStore(s => s.room?.activity.activity ?? 'chat');
   const on = (a: string) => !blocked && act === a;
   return (
@@ -63,7 +60,6 @@ export function Stage({ blocked, app, launcher, onGameSettings, ...page }: Stage
         {on('disk') && <DiskStage />}
         {on('wheel') && <WheelStage />}
         {on('cards') && <CardsStage />}
-        {on('lowtide') && <WebStage onSettings={onGameSettings} />}
       </div>
       <AppsStage />
       {launcher && !blocked && <Launcher />}

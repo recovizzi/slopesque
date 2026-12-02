@@ -1,48 +1,9 @@
-// Jalon 9: Low Tide (its address checked by the host), the chat's scroll button, /effet, the Palmarès and the read-only Partie tab.
-import { WEB, check, shot, until } from '../lib.mjs';
+// Jalon 9: back to the Chat, the chat's scroll button, /effet, the Palmarès and the read-only Partie tab.
+import { check, shot, until } from '../lib.mjs';
 import { chooseFile, png, say } from './helpers.mjs';
 
-export async function lowtideEffects({ a, b }) {
-  // ---- jalon 9: Low Tide, its address checked by the host
-  await say(b.frame, '/activity');
-  await b.frame.locator('.act-tile', { hasText: 'Jeux web' }).click();
-  await b.frame.locator('.act-format', { hasText: 'Low Tide' }).click();
-  await b.frame.locator('.bar .avatar').click();
-  await b.frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
-  await b.frame.locator('[name="webUrl"]').fill(`${WEB.other}/`);
-  await b.frame.getByRole('button', { name: 'Vérifier et enregistrer' }).click();
-  check(
-    await until(
-      async () =>
-        (
-          await b.frame
-            .locator('.drawer-right .alert')
-            .textContent()
-            .catch(() => '')
-        ).includes('Autre jeu'),
-      10000,
-    ),
-    'Low Tide: a page declaring another name is refused',
-  );
-  await b.frame.locator('[name="webUrl"]').fill(`${WEB.ok}/`);
-  await b.frame.getByRole('button', { name: 'Vérifier et enregistrer' }).click();
-  check(
-    await until(async () => (await b.frame.locator('.ok-note').count()) === 1, 10000),
-    'Low Tide: the right page is saved for the room',
-  );
-  await b.frame.locator('.drawer-right [aria-label="Fermer"]').click();
-  check(
-    await until(
-      async () =>
-        (await a.frame
-          .locator('iframe.web-frame')
-          .getAttribute('src')
-          .catch(() => '')) === `${WEB.ok}/`,
-      10000,
-    ),
-    'Low Tide: A plays it in the game area',
-  );
-  await shot(a.page, '16-lowtide');
+export async function effects({ a, b }) {
+  // ---- back to the Chat (from the cards)
   await say(b.frame, '/activity');
   await b.frame.locator('.act-tile', { hasText: 'Chat' }).click();
   check(await until(async () => await a.frame.locator('.chat-stage .chat').isVisible()), 'back to the Chat activity');

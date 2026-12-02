@@ -1,7 +1,7 @@
 // A narrow panel offline (openspec: refactor-architecture, ui-library « Aucun débordement horizontal à 360 px »): a
 // second panel of A's opened at 360 px (a panel keeps its narrowed width when the page grows back: opened so at once),
 // the server stopped: « Reconnexion… » in the header, the page no wider than the panel, the key, the avatar and the
-// close button inside it; the settings drawer opened, nothing scrolls sideways. Light and dark. Run after webDown()
+// close button inside it; the settings drawer opened, nothing scrolls sideways. Light and dark. Run after effects()
 // (the Chat activity, nothing to lose on a restart).
 import { check, shot, startServer, stopServer, until } from '../lib.mjs';
 import { inside, overflows, scheme } from './helpers.mjs';

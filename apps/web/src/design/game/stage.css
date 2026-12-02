@@ -1,5 +1,5 @@
 /* StageLayout and StageHead (StageLayout.tsx, StageHead.tsx): an activity's stage — its head (title, sub-line, timer,
-   tools), its central area, its actions — and the head alone as a band (a card table's) or a bar (an integration's).
+   tools), its central area, its actions — and the head alone as a band (a card table's).
    Historic classes (moved from app/stage.css, the e2e reads `.stage-head .topic`): .stage-grid (the layout),
    .stage-head, .topic, .sub, .disk-area (the area, whatever it holds), .stage-actions.
    The stage fits the panel without scrolling: the area takes the room the head and the actions leave (a size
@@ -68,22 +68,14 @@
   gap: var(--space-3);
 }
 
-/* one line: the card table's band (.compact, framed), an integration's bar (.stage-bar, bare; not .bar: the shell's) */
-.stage-head.compact,
-.stage-head.stage-bar {
-  flex-direction: row;
-}
+/* one line: the card table's band (.compact, framed) */
 .stage-head.compact {
+  flex-direction: row;
   gap: var(--space-5);
   padding: var(--space-3) var(--space-5);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
-}
-.stage-head.stage-bar {
-  gap: var(--space-4);
-  min-height: 28px;
-  font-size: var(--text-md);
 }
 .stage-head-title {
   flex: none;
@@ -102,9 +94,6 @@
 .stage-head.compact .stage-head-sub {
   font-size: var(--text-sm);
 }
-.stage-head.stage-bar .stage-head-sub {
-  font-size: var(--text-xs);
-}
 .stage-head.compact .stage-head-sub b {
   color: var(--accent);
 }
@@ -112,7 +101,6 @@
   font: 700 var(--text-md) var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
-.stage-head.compact .stage-head-tools,
-.stage-head.stage-bar .stage-head-tools {
+.stage-head.compact .stage-head-tools {
   display: contents;
 }

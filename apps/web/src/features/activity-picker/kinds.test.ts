@@ -1,13 +1,8 @@
 import { ACTIVITY_NAMES, CARD_GAMES, READY_ACTIVITIES } from '@slopesque/shared';
 import { describe, expect, test } from 'vitest';
-import { activityAlone, howText, kindOf, kindOff, KINDS, ready } from './kinds';
+import { activityAlone, howText, kindOff, KINDS, ready } from './kinds';
 
 describe('activity kinds', () => {
-  test('Low Tide belongs to the web kind, any other activity to its own', () => {
-    expect(kindOf('lowtide')).toBe('web');
-    expect(kindOf('cards')).toBe('cards');
-    expect(kindOf('disk')).toBe('disk');
-  });
   test('ready: the activities the V1 plays', () => {
     for (const a of READY_ACTIVITIES) expect(ready({ activity: a } as never)).toBe(true);
     expect(ready({ activity: 'nope' } as never)).toBe(false);

@@ -108,7 +108,6 @@ export function App() {
           launcher={launcher}
           onCode={mode => setCodeModal({ first: true, start: mode })}
           onRooms={() => openSettings('extension')}
-          onGameSettings={() => openSettings('game')}
         />
         <SettingsDrawer
           open={rightOpen}

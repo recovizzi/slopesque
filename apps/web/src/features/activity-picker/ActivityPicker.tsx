@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ActivityChoice, CardGameKey, PlayedFormats } from '@slopesque/shared';
 import { Badge, Button, Choice, cls, Icon, Modal, Note, Segmented } from '../../design';
 import { ActivityArt } from './ActivityArt';
-import { formatView, howText, kindOf, kindOff, KINDS, ready, severalSeats, type Format, type Kind } from './kinds';
+import { formatView, howText, kindOff, KINDS, ready, severalSeats, type Format, type Kind } from './kinds';
 
 interface ActivityPickerProps {
   /** The kind whose formats are shown, or null: every kind. */
@@ -52,7 +52,7 @@ export function ActivityPicker(props: ActivityPickerProps) {
         <ul className="act-grid">
           {KINDS.map(x => {
             const off = kindOff(x),
-              on = kindOf(activity.activity) === x.id,
+              on = activity.activity === x.id,
               why = x.choice ? formatView(x.choice, activity, played, null).why : null;
             return (
               <li key={x.id}>

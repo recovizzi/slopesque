@@ -43,8 +43,7 @@ const manifest = {
   permissions: ['storage', 'activeTab', 'scripting', 'alarms'],
   // the shortcut (changed in the browser's shortcuts page; Firefox: in the Extension tab too)
   commands: { 'toggle-panel': { suggested_key: { default: 'Alt+Shift+S' }, description: `Ouvrir ou fermer ${name}` } },
-  // integrations: reading a site's page to check it declares the expected app (asked to the host, site by site)
-  // asked only when « Rester ouvert sur toutes les pages » is turned on (panel-persistence), and for integrations
+  // asked only when « Rester ouvert sur toutes les pages » is turned on (panel-persistence)
   optional_host_permissions: ['https://*/*', 'http://*/*'],
   web_accessible_resources: [{ resources: ['app/*'], matches: ['<all_urls>'] }], // framed by the panel
   browser_specific_settings: {

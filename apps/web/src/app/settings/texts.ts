@@ -8,7 +8,6 @@ export const ACT_HELP: Record<string, string> = {
   chat: 'Pas de jeu : le chat en plein écran, la liste des joueurs à gauche. Les scores sont gardés.',
   cards:
     "Des jeux de cartes à plusieurs : le Trou du cul, le Tarot, le Texas Hold'em et la Coinche. Les manches donnent des points au classement.",
-  lowtide: 'Le jeu Low Tide, sur sa propre page, dans la zone de jeu. Pas de points.',
 };
 
 /** The heading of the host's settings, by activity. */
@@ -16,7 +15,6 @@ export const SETTINGS_TITLES: Record<string, string> = {
   disk: 'Paramètres du demi-disque',
   wheel: 'Paramètres de la roulette',
   chat: 'Paramètres du chat',
-  lowtide: 'Paramètres de Low Tide',
   cards: 'Paramètres des cartes',
 };
 

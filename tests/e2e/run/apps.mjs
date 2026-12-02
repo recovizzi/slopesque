@@ -4,7 +4,7 @@
 // « Bientôt » apps made openable (the development build's device key, design.md decision 6) opens 5 apps — one shown
 // again moves to the left —, then a 6th: the confirmation closes the one opened first; a ✕ asks then closes, the one
 // shown brings the Salon back; the open apps found again in another panel; at 360 px the open apps alone scroll; B
-// mentions A while A is in an app: a red dot on Salon. Light and dark. Run after webDown() (the Chat activity, B hosts).
+// mentions A while A is in an app: a red dot on Salon. Light and dark. Run after effects() (the Chat activity, B hosts).
 import { check, shot, until } from '../lib.mjs';
 import { appPoll } from './apps-poll.mjs';
 import { inside, mention, overflows, scheme, tipSaying } from './helpers.mjs';

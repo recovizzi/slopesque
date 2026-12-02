@@ -75,14 +75,6 @@ export const KINDS: Kind[] = [
       seats: g.players,
     })),
   },
-  {
-    id: 'web',
-    name: 'Jeux web',
-    help: "Le jeu d'un autre site, dans le salon",
-    formats: [
-      { label: ACTIVITY_NAMES.lowtide, help: 'Course de bateaux, sur sa propre page', choice: { activity: 'lowtide' } },
-    ],
-  },
 ];
 
 export const ready = (c: ActivityChoice) => READY_ACTIVITIES.includes(c.activity);
@@ -91,8 +83,6 @@ export const ready = (c: ActivityChoice) => READY_ACTIVITIES.includes(c.activity
  *  cul for a table that never played; the Tarot with the table's seats) (openspec: update-chat-commands). */
 export const activityAlone = (a: ActivityChoice['activity'], table: CardGameKey): ActivityChoice =>
   a === 'disk' ? { activity: 'disk', mode: null } : a === 'cards' ? cardsChoice(table) : { activity: a };
-/** The kind an activity belongs to (Low Tide: the web games). */
-export const kindOf = (activity: string) => (activity === 'lowtide' ? 'web' : activity);
 /** A kind none of whose formats can be played yet. */
 export const kindOff = (k: Kind) => (k.choice ? !ready(k.choice) : !k.formats!.some(f => ready(f.choice)));
 
