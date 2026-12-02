@@ -76,8 +76,8 @@
 .scroll-area.horizontal[data-grip] > .scroll-track > .scroll-thumb {
   height: var(--scroll-thumb-grown);
 }
-@media (hover: none) {
-  /* a finger: no strip, the view scrolls under it */
+@media (hover: none) and (pointer: coarse) {
+  /* a finger: no strip, the view scrolls under it (a device without any pointer, as a headless browser, keeps it) */
   .scroll-track {
     pointer-events: none;
   }

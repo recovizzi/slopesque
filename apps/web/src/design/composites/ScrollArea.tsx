@@ -6,7 +6,7 @@
 // With a mouse: a strip along the edge (`.scroll-track`, a little wider than the thumb, over the content) grows the
 // thumb when the pointer comes onto it, without moving anything; the thumb is grabbed and dragged (the scroll follows
 // while the button is held, even outside the area); a press on the strip outside the thumb scrolls a page towards
-// it; the wheel over the strip scrolls the area. No strip for a finger (`hover: none`): it scrolls the view.
+// it; the wheel over the strip scrolls the area. No strip for a finger (`hover: none` and `pointer: coarse`): it scrolls the view.
 //   orientation   `vertical` (the default) or `horizontal`
 //   as            the scrolling element's tag: `div` (the default), `ul` / `ol` (a list's lines), `main`
 //   className     the root (placement, size: `flex`, `max-height`, `width`…; the view is stretched to its height)
