@@ -81,14 +81,6 @@ function rowsOf(room: RoomState): Row[] {
       ['Tirage', 'Le numéro du tirage en cours', `n° ${room.wheel.round}`],
     ];
   if (act === 'cards') return cardsRows(room);
-  if (act === 'lowtide')
-    return [
-      [
-        'Adresse',
-        "La page du jeu, vérifiée par l'hôte",
-        <span className="ro-url">{Object.values(room.web)[0] ?? '—'}</span>,
-      ],
-    ];
   return [];
 }
 

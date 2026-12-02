@@ -57,7 +57,7 @@ export { Timer, type TimerProps } from './composites/Timer';
 export { Timestamp, type TimestampProps } from './primitives/Timestamp';
 export { Who } from './composites/Who';
 export { ConfirmDialog, type ConfirmDialogProps } from './composites/ConfirmDialog';
-export { Menu, MenuItem, type MenuProps } from './composites/Menu';
+export { FloatingMenu, Menu, MenuItem, type FloatingMenuProps, type MenuProps } from './composites/Menu';
 export { Toolbar, type ToolbarProps } from './composites/Toolbar';
 export { SortHandle, useSortable, type SortableOptions, type SortHandleProps } from './composites/Sortable';
 export { ScrollArea, type ScrollAreaProps } from './composites/ScrollArea';

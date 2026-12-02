@@ -1,5 +1,5 @@
 /* Popover and Menu: the wrapper of a button and what it opens (.popover), the menu itself (.menu, above its button;
-   .menu.bottom below it) and its items (buttons, an icon and a text; disabled: faded, its tip saying why). No custom
+   .menu.bottom below it; .menu.free placed by its owner: in a FloatingMenu, .floating-menu) and its items (buttons, an icon and a text; disabled: faded, its tip saying why). No custom
    property. */
 .popover {
   position: relative;
@@ -17,6 +17,9 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
+}
+.menu.free {
+  position: static;
 }
 .menu.bottom {
   top: calc(100% + var(--space-2));

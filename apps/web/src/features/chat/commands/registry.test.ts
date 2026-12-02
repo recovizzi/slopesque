@@ -59,7 +59,7 @@ describe('the registry', () => {
 
 describe('what follows a command', () => {
   test.each([
-    ['/activity ', ['menu', 'chat', 'demi-disque', 'roulette', 'cartes', 'low-tide']],
+    ['/activity ', ['menu', 'chat', 'demi-disque', 'roulette', 'cartes']],
     ['/activity m', ['menu']],
     ['/activity menu ', []],
     ['/activity car', ['cartes']],
@@ -139,7 +139,6 @@ describe('running a command', () => {
     ['/activity trou du cul', open({ kind: 'activity', at: 'cards', game: 'tdc' })],
     // one number only (the Coinche): at once
     ['/activity cartes coinche', { do: 'send', intent: 'activity:choose', body: { choice: cardsChoice('coinche') } }],
-    ['/activity Low Tide', { do: 'send', intent: 'activity:choose', body: { choice: { activity: 'lowtide' } } }],
     ['/credit-social', open({ kind: 'credit', to: null })],
     ['/credit-social hu', open({ kind: 'credit', to: 'h' })],
     ['/credit_social Hugo + 5', { do: 'send', intent: 'credit:give', body: { to: 'h', delta: 5 } }],

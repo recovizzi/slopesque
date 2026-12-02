@@ -66,7 +66,6 @@ const NAMES: Record<Activity, { code: string; names: string[] }> = {
   disk: { code: 'demi-disque', names: ['demi disque', 'disque', 'disk'] },
   wheel: { code: 'roulette', names: ['roulette', 'roue', 'wheel'] },
   cards: { code: 'cartes', names: ['cartes', 'carte', 'cards'] },
-  lowtide: { code: 'low-tide', names: ['low tide', 'lowtide', 'jeux web', 'web'] },
 };
 const FORMATS: Partial<Record<Activity, Format[]>> = {
   disk: (Object.keys(MODES) as DiskMode[]).map(m => ({

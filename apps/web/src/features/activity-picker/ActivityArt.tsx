@@ -2,7 +2,7 @@
 // picture, not the interface: its colours are its own, the `--act-*` properties of activity-picker.css).
 import type { ReactNode } from 'react';
 
-export type ArtKind = 'disk' | 'wheel' | 'chat' | 'cards' | 'web';
+export type ArtKind = 'disk' | 'wheel' | 'chat' | 'cards';
 
 /** A playing card, tilted, with its suit in the middle. */
 const Card = ({ x, angle, at, suit, color }: { x: number; angle: number; at: string; suit: string; color: string }) => (
@@ -77,15 +77,6 @@ const ART: Record<ArtKind, ReactNode> = {
     <>
       <Card x={18} angle={-12} at="34 28" suit="♠" color="var(--act-ink)" />
       <Card x={36} angle={10} at="48 28" suit="♥" color="var(--act-heart)" />
-    </>
-  ),
-  web: (
-    <>
-      <rect x="8" y="6" width="64" height="40" rx="5" fill="var(--act-web-dark)" />
-      <rect x="8" y="6" width="64" height="9" rx="4" fill="var(--act-web-light)" />
-      <circle cx="14" cy="10.5" r="1.8" fill="var(--act-white)" />
-      <circle cx="20" cy="10.5" r="1.8" fill="var(--act-white)" />
-      <path d="M34 22v16l13-8z" fill="var(--act-yellow)" />
     </>
   ),
 };

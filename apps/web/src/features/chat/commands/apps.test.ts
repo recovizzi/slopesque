@@ -23,6 +23,7 @@ test('alone or « menu »: the launcher; « sondage »: the Sondage app', () => 
   expect(run('/Applis MENU')).toEqual({ do: 'apps', app: null });
   expect(run('/apps sondage')).toEqual({ do: 'apps', app: 'poll' });
   expect(run('/apps Sondage')).toEqual({ do: 'apps', app: 'poll' });
+  expect(run('/apps navigateur')).toEqual({ do: 'apps', app: 'web' }); // openspec add-browser-app
 });
 
 test('every app of the registry by its slug (accents, case, hyphens left out), soon ones said', () => {

@@ -10,14 +10,14 @@ moi seul ; une commande inconnue MUST le dire, avec la liste des commandes qui s
   MUST donner le **format exact** : Demi-disque → Rayon libre ou Amphithéâtre ; Cartes → Trou du cul, Tarot, Texas
   Hold'em, Coinche, chacun avec son **nombre de joueurs** à choisir à côté de lui (3 à 8 au Trou du cul, 4 ou 5 au
   Tarot, 2 à 8 au Texas Hold'em ; 4 à la Coinche, sans choix ; le réglage de la table choisi d'abord ; des robots
-  complètent les places libres) ; Jeux web → Low Tide. Les jeux MUST avoir tous la **même largeur**, leurs nombres de
+  complètent les places libres). Les jeux MUST avoir tous la **même largeur**, leurs nombres de
   joueurs alignés dans une colonne à part, le libellé « Joueurs » **au-dessus** des nombres (pour laisser sa largeur à la
   description du jeu) ; dans une fenêtre étroite les nombres passent sous le jeu, le libellé à leur gauche, à 360 px sans
   débordement. L'hôte MUST lancer l'activité choisie tout de suite, avec ce
   nombre ; un autre joueur MUST la proposer au **vote**, qui porte le nombre et le dit sur sa carte (« propose de
   passer à Tarot à 5 ») — le joueur règle ainsi le jeu sans passer par l'onglet Partie de l'hôte.
   Dans la fenêtre, l'activité en cours et, parmi ses formats, le format en cours (le jeu de la table, le mode du
-  Demi-disque, Low Tide) MUST être marqués « en cours » (un texte, lu aussi par un lecteur d'écran). Le jeu en cours
+  Demi-disque) MUST être marqués « en cours » (un texte, lu aussi par un lecteur d'écran). Le jeu en cours
   MUST rester choisissable avec un autre nombre de joueurs (le Tarot à 4 pendant un Tarot à 5 : à la donne suivante
   si une donne est en cours) ; le même choix avec les mêmes réglages, qui ne changerait rien, MUST être grisé avec sa
   raison (« En cours à 5 joueurs : choisis un autre nombre pour changer. », « En cours : rien à changer. ») ; écrit en

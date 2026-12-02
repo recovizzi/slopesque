@@ -188,13 +188,6 @@
   opacity: 0.7;
   font-weight: 400;
 }
-.ro-url {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
 /* the Extension tab's bottom: the version in a bubble (a Badge) */
 .versions {
   margin-top: auto;

@@ -26,7 +26,6 @@ const ICON: Record<Activity, IconName> = {
   disk: 'halfDisk',
   wheel: 'wheel',
   cards: 'cards',
-  lowtide: 'globe',
 };
 
 /** The room's activity's icon (the chat's before a room is open). */

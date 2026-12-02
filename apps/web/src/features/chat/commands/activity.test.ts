@@ -8,7 +8,7 @@ import { parseActivity } from './activity';
 describe('parseActivity', () => {
   test('an activity without a format', () => {
     expect(parseActivity('roulette')).toEqual({ choice: { activity: 'wheel' } });
-    expect(parseActivity('Low Tide')).toEqual({ choice: { activity: 'lowtide' } });
+    expect(parseActivity('Chat')).toEqual({ choice: { activity: 'chat' } });
   });
   test('an activity with formats: its window without one, else the format chosen', () => {
     expect(parseActivity('cartes')).toEqual({ kind: 'cards', game: null });
@@ -26,7 +26,9 @@ describe('parseActivity', () => {
     expect(parseActivity('holdem 9')).toBeNull();
     expect(parseActivity('coinche 4')).toBeNull(); // one number only: none to write
   });
-  test('the Sondage is no activity any more (openspec: remove-poll-activity): unknown', () => {
+  test('the Sondage and Low Tide are no activities any more (openspec: remove-poll-activity, add-browser-app): unknown', () => {
     expect(parseActivity('sondage')).toBeNull();
+    expect(parseActivity('low tide')).toBeNull();
+    expect(parseActivity('jeux web')).toBeNull();
   });
 });

@@ -46,7 +46,6 @@ export function useBodyClasses(o: {
     b.toggle('activity-chat', !o.room || o.activity === 'chat');
     b.toggle('activity-wheel', o.activity === 'wheel');
     b.toggle('activity-cards', o.activity === 'cards');
-    b.toggle('activity-web', o.activity === 'lowtide');
     b.toggle('app-on', o.app);
     b.toggle('launcher-open', o.launcher);
     b.toggle('left-open', o.left);

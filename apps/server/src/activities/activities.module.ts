@@ -16,7 +16,6 @@ import { DiskModule } from './disk/disk.module.js';
 import { EffectsModule } from './effects/effects.module.js';
 import { PalmaresModule } from './palmares/palmares.module.js';
 import { PollModule } from './poll/poll.module.js';
-import { WebModule } from './web/web.module.js';
 import { WheelModule } from './wheel/wheel.module.js';
 
 @Module({
@@ -25,7 +24,6 @@ import { WheelModule } from './wheel/wheel.module.js';
     DiskModule,
     PollModule,
     WheelModule,
-    WebModule,
     CardsModule,
     TdcModule,
     TarotModule,

@@ -1,8 +1,9 @@
-// ?kit: what opens next to its button — a Floating window, a Popover holding a Menu (above its button; below it, open).
+// ?kit: what opens next to its button — a Floating window, a Popover holding a Menu (above its button; below it, open)
+// — and a FloatingMenu against a link of a text (RichText's onLink: the chat's links).
 import { useState } from 'react';
-import { Button, Floating, IconButton, Menu, MenuItem, Note, Popover } from '../../../design';
+import { Button, Floating, FloatingMenu, IconButton, Menu, MenuItem, Note, Popover, RichText } from '../../../design';
 
-export const title = 'Popover, Menu, Floating';
+export const title = 'Popover, Menu, Floating, FloatingMenu';
 export const order = 90;
 
 function MenuDemo({ side, start = false }: { side: 'top' | 'bottom'; start?: boolean }) {
@@ -40,6 +41,26 @@ function MenuDemo({ side, start = false }: { side: 'top' | 'bottom'; start?: boo
   );
 }
 
+function LinkMenuDemo() {
+  const [at, setAt] = useState<HTMLAnchorElement | null>(null);
+  const close = () => setAt(null);
+  return (
+    <p className="msg">
+      <RichText text="Un lien : fr.wikipedia.org/wiki/Tarot" onLink={(_, link) => setAt(link)} />
+      {at && (
+        <FloatingMenu anchor={at} onClose={close} label="Ouvrir le lien">
+          <MenuItem icon="globe" onClick={close}>
+            Ouvrir dans le navigateur intégré
+          </MenuItem>
+          <MenuItem icon="external" onClick={close}>
+            Ouvrir dans un nouvel onglet
+          </MenuItem>
+        </FloatingMenu>
+      )}
+    </p>
+  );
+}
+
 export default function Overlays() {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   return (
@@ -54,6 +75,7 @@ export default function Overlays() {
       )}
       <MenuDemo side="top" />
       <MenuDemo side="bottom" start />
+      <LinkMenuDemo />
     </div>
   );
 }

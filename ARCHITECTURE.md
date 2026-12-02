@@ -57,7 +57,7 @@ rooms/        le noyau des salons : il ne nomme aucune activité ni aucun jeu (s
   rooms.gateway.ts   les intentions des salons, chacune droit à son service
 activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/ et cards/ : <nom>.activity.ts) + au
               besoin <nom>.gateway.ts (ses intentions ; le chat n'en a pas : ses intentions sont dans chat/)
-  chat/ disk/ wheel/ web/      les activités (chat/ : le salon sans autre activité, son seul nom)
+  chat/ disk/ wheel/           les activités (chat/ : le salon sans autre activité, son seul nom)
   effects/ palmares/ poll/     des modules, pas des activités : personne ne les choisit, aucune manche à annuler ;
               poll/ : les sondages du chat (`ChatPolls`, add-poll-app : `poll:post` de n'importe quel joueur, gardés
               par message, réarmés au démarrage du serveur, une vue par joueur par `emitEach` et
@@ -221,7 +221,8 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             chat/ (messages/ composer/ gifs/ emoji/ commands/ : chaque commande déclarée une fois, registry.ts ;
             viewer/ : la visionneuse d'image)
             poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
-            rooms/  account/  palmares/  credit/  vote/  activity-picker/  web/
+            rooms/  account/  palmares/  credit/  vote/  activity-picker/
+            browser/ (le Navigateur, une application : barre d'adresse, signets, suivi par webNavigation)
             apps/ (le mode applications, openspec add-personal-apps : registre des applications — une entrée chacune,
             son point d'entrée chargé à la demande par import() —, bulles de l'en-tête, lanceur, scène des
             applications, confirmations ; leur API : useAppMemory, useAppDot dans api.ts)
@@ -313,7 +314,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 - **Pas d'élément construit à la main** : ni `document.createElement`, ni `createRoot(`, ni `new DOMParser` hors des
   exceptions nommées de `scripts/source-allowlist.mjs` (`DOM_BUILD`, chacune avec sa raison) : la racine de l'app
   (`main.tsx`), les effets (`fx/`), les vols de cartes et de jetons, la copie de secours, les canvas (image allégée,
-  carte de chaleur), la page lue par `DOMParser` (`features/web/integrations.ts`). Une fenêtre près de son bouton est
+  carte de chaleur). Une fenêtre près de son bouton est
   un `Floating` ; l'élément web du sélecteur d'emoji (`features/chat/emoji/picker.ts`, un seul pour le panneau) est
   pris dans la fenêtre React qui le montre.
 - **Animations** (cartes, jetons) : impératives, hors React, en clonant les nœuds déjà rendus (une pièce qui vole

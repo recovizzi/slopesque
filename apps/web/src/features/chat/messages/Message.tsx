@@ -4,7 +4,8 @@
 // show each player's current name in his colour; a message that mentions me is marked (openspec: add-mentions). My
 // message I may still edit has the pencil in its bar; an edited one ends with « (modifié à 14:35) », and a picture its
 // author took off with no text left is a grey line, « Image retirée » (add-message-edit). A click on its picture (not a
-// sticker) or its link preview's opens the image viewer (add-image-viewer).
+// sticker) or its link preview's opens the image viewer (add-image-viewer). A plain click on a link of its text asks
+// where to open it: the Navigateur or a new tab (add-browser-app, LinkMenu).
 import { useRef, useState, type MouseEvent } from 'react';
 import { mentionsMe, type MemberView, type MessageView } from '@slopesque/shared';
 import { toggleGifFavorite } from '../../../app/net';
@@ -12,6 +13,7 @@ import { cls, RichText, Timestamp } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { mentionMarks, removedLabel } from '../model';
 import { openViewer } from '../viewer/actions';
+import { LinkMenu, type LinkTarget } from './LinkMenu';
 import { LinkPreview } from './LinkPreview';
 import { MediaBox } from './MediaBox';
 import { ReactBar, Reactions } from './Reactions';
@@ -49,6 +51,7 @@ export function Message(p: MessageProps) {
   const li = useRef<HTMLLIElement>(null),
     bar = useRef<HTMLDivElement>(null);
   const [left, setLeft] = useState<number | null>(null);
+  const [link, setLink] = useState<LinkTarget | null>(null);
 
   /** The bar goes under the text where the pointer came in (not when it comes back from the bar). */
   function place(e: MouseEvent) {
@@ -69,7 +72,13 @@ export function Message(p: MessageProps) {
   ) : null;
   const text = (
     <>
-      <RichText text={m.text} custom={p.custom} mentions={mentionMarks(m, p.members, p.me)} />
+      <RichText
+        text={m.text}
+        custom={p.custom}
+        mentions={mentionMarks(m, p.members, p.me)}
+        onLink={(href, link) => setLink({ href, link })}
+      />
+      {link && <LinkMenu target={link} onClose={() => setLink(null)} />}
       {mark}
       {m.preview && (
         <LinkPreview p={m.preview} playing={p.playing} onPlay={p.onPlay} onOpen={() => openViewer(m.id, 'preview')} />

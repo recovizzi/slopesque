@@ -224,3 +224,23 @@ test('Floating: its surface .pop, with its own class', () => {
   expect(screen.getByRole('dialog', { name: 'GIF' }).className).toBe('pop gif-pop');
   anchor.remove();
 });
+
+test("Floating fit: its height its content's, at most maxH", () => {
+  const anchor = document.body.appendChild(document.createElement('button'));
+  const tall = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(90);
+  const { unmount } = render(
+    <Floating anchor={anchor} onClose={vi.fn()} fit maxW={200} maxH={300} role="menu">
+      x
+    </Floating>,
+  );
+  expect(screen.getByRole('menu').style.height).toBe('90px');
+  unmount();
+  render(
+    <Floating anchor={anchor} onClose={vi.fn()} fit maxW={200} maxH={60} role="menu">
+      x
+    </Floating>,
+  );
+  expect(screen.getByRole('menu').style.height).toBe('60px');
+  tall.mockRestore();
+  anchor.remove();
+});

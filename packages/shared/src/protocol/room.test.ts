@@ -23,7 +23,7 @@ describe('the activity choice', () => {
       { activity: 'cards', cardGame: 'coinche', players: 4 },
       { activity: 'cards', cardGame: 'tarot', players: 5 },
       { activity: 'cards', cardGame: 'tarot', players: null },
-      { activity: 'lowtide' },
+      { activity: 'wheel' },
     ])
       expect(activityChoice.parse(c)).toEqual(c);
   });
@@ -31,6 +31,7 @@ describe('the activity choice', () => {
     for (const c of [
       { activity: 'cards' },
       { activity: 'disk' },
+      { activity: 'lowtide' }, // no web games any more (add-browser-app)
       { activity: 'cards', cardGame: 'tarot' },
       { activity: 'cards', cardGame: 'holdem' },
       { activity: 'cards', cardGame: 'tarot', tarotPlayers: 5 },
@@ -89,6 +90,6 @@ describe('the same choice, and how the chat says one', () => {
     expect(choiceLabel(cardsChoice('coinche', 4))).toBe('Coinche');
     expect(choiceLabel({ activity: 'disk', mode: 'amphi' })).toBe('Demi-disque · Amphithéâtre');
     expect(choiceLabel({ activity: 'disk', mode: null })).toBe('Demi-disque');
-    expect(choiceLabel({ activity: 'lowtide' })).toBe('Low Tide');
+    expect(choiceLabel({ activity: 'wheel' })).toBe('Roulette');
   });
 });

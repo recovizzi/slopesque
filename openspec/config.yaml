@@ -2,8 +2,8 @@ schema: spec-driven
 
 context: |
   Slopesque : jeux entre amis dans un panneau flottant d'extension de navigateur (MV3). Un salon s'ouvre sur le Chat ;
-  activités : Demi-disque (et Amphithéâtre), Roulette, Cartes (Trou du cul, Tarot, Texas Hold'em, Coinche), intégrations
-  web ; applications personnelles, dont le Sondage (envoyé dans le chat).
+  activités : Demi-disque (et Amphithéâtre), Roulette, Cartes (Trou du cul, Tarot, Texas Hold'em, Coinche) ;
+  applications personnelles, dont le Sondage (envoyé dans le chat) et le Navigateur.
   Identité par code utilisateur, sans mot de passe. Monorepo pnpm + Turborepo :
     - apps/server : NestJS 12 (ESM), Socket.IO, Drizzle + Postgres, Redis (cache facultatif), RustFS (images, S3).
     - apps/web : React + Vite, construit dans l'extension.

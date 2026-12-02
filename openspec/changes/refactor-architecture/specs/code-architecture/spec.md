@@ -217,7 +217,7 @@ L'interface SHALL rendre toutes ses vues par des composants React. Elle MUST NOT
 texte par React (un message passe par `RichText` : liens, emoji, codes `:rire:` et emoji du salon, en segments). Elle
 MUST NOT construire d'élément à la main (`document.createElement`, `createRoot(`, `new DOMParser`) hors des exceptions
 nommées de `scripts/source-allowlist.mjs` (`DOM_BUILD` : la racine de l'app, les effets de `fx/`, les vols de cartes
-et de jetons, la copie de secours, les canvas, la page lue d'une intégration). Une fenêtre près de son bouton est un
+et de jetons, la copie de secours, les canvas). Une fenêtre près de son bouton est un
 `Floating` ; l'élément web du sélecteur d'emoji est pris dans la fenêtre React qui le montre.
 
 #### Scenario: Un message avec un lien et un emoji

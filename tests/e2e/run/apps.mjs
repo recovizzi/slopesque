@@ -4,7 +4,7 @@
 // « Bientôt » apps made openable (the development build's device key, design.md decision 6) opens 5 apps — one shown
 // again moves to the left —, then a 6th: the confirmation closes the one opened first; a ✕ asks then closes, the one
 // shown brings the Salon back; the open apps found again in another panel; at 360 px the open apps alone scroll; B
-// mentions A while A is in an app: a red dot on Salon. Light and dark. Run after webDown() (the Chat activity, B hosts).
+// mentions A while A is in an app: a red dot on Salon. Light and dark. Run after effects() (the Chat activity, B hosts).
 import { check, shot, until } from '../lib.mjs';
 import { appPoll } from './apps-poll.mjs';
 import { inside, mention, overflows, scheme, tipSaying } from './helpers.mjs';
@@ -44,9 +44,10 @@ export async function apps({ A, a, b }) {
   check(
     (await tiles.count()) === 8 &&
       (await launcher.getByRole('button', { name: 'Sondage', exact: true }).isEnabled()) &&
+      (await launcher.getByRole('button', { name: 'Navigateur', exact: true }).isEnabled()) &&
       (await launcher.getByRole('button', { name: 'Dessin, bientôt' }).isDisabled()) &&
-      (await launcher.locator('.tag', { hasText: 'Bientôt' }).count()) === 7,
-    'apps: 8 apps in the launcher, the Sondage ready, the 7 others « Bientôt » and disabled',
+      (await launcher.locator('.tag', { hasText: 'Bientôt' }).count()) === 6,
+    'apps: 8 apps in the launcher, the Sondage and the Navigateur ready, the 6 others « Bientôt » and disabled',
   );
   check(
     await launcher.evaluate(l => {

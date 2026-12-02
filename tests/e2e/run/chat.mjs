@@ -48,7 +48,7 @@ async function enter(p, name, key) {
 
 // Opens both players on the room `key`; returns the players and their pages, to pass to the next steps.
 export async function chat({ key }) {
-  const A = await player('light', { presetServer: false }),
+  const A = await player('light', { presetServer: false, tracking: true }),
     B = await player('dark');
   const a = await enter(A, 'A', key);
   check(

@@ -33,8 +33,6 @@ export const DOM_BUILD = {
   'lib/clipboard.ts': 'the copy fallback without the Clipboard API: a hidden textarea selected for execCommand',
   'lib/light-image.ts': "a screamer's image made lighter (WebP) before it is sent: drawn on a canvas, never shown",
   'features/poll/heatmap.ts': "the gradient's heat map: drawn on a canvas, made into a picture",
-  'features/web/integrations.ts':
-    'a fetched page parsed (DOMParser) for the names it declares (title, manifest): never shown, scripts never run',
 };
 
 // ---- the component library's guardrails (check 10: library-rules.mjs, library-check.mjs)

@@ -1,5 +1,5 @@
 // A card centred in the stage (`.room-card`): a page instead of the game (no room, a server down, the first launch,
-// an integration that doesn't answer). `tone` colours the title: `offline` and `unknown` red, `pending` amber,
+// a site the Navigateur can't show). `tone` colours the title: `offline` and `unknown` red, `pending` amber,
 // `accent` (the welcome page). Props: `title`, `tone`, `className`, children. CSS custom properties, set on the
 // feature's own class: --page-card-width (440px), --page-card-gap (between its parts, --space-6). Sheet: page-card.css.
 import type { ReactNode } from 'react';

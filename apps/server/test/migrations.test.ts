@@ -139,4 +139,33 @@ describe.skipIf(!up)('data migrations', () => {
       expect(rows.map(r => r.rules)).toEqual(before.map(([, rules]) => rules));
     });
   });
+
+  it("0010: a room left on Low Tide back to the Chat, the integrations' addresses dropped (twice: the same)", async () => {
+    const before: [object, object][] = [
+      [
+        { activity: { activity: 'lowtide' }, web: { lowtide: 'https://lowtide.example/' }, scope: 7 },
+        { activity: { activity: 'chat' }, scope: 7 },
+      ],
+      [
+        { activity: { activity: 'wheel' }, web: { lowtide: 'https://lowtide.example/' } },
+        { activity: { activity: 'wheel' } },
+      ],
+      [
+        { activity: { activity: 'cards', cardGame: 'tarot', players: 5 }, scope: 3 },
+        { activity: { activity: 'cards', cardGame: 'tarot', players: 5 }, scope: 3 },
+      ],
+      [{ cards: { bots: 'fort' } }, { cards: { bots: 'fort' } }],
+    ];
+    await sql.begin(async tx => {
+      await tx`create temporary table rooms (id serial primary key, rules jsonb not null) on commit drop`;
+      for (const [rules] of before) await tx`insert into rooms (rules) values (${tx.json(rules)})`;
+      for (let i = 0; i < 2; i++) await tx.unsafe(migration('0010_remove_lowtide_activity'));
+      const rows = await tx<{ rules: Record<string, unknown> }[]>`select rules from rooms order by id`;
+      expect(rows.map(r => r.rules)).toEqual(before.map(([, rules]) => rules));
+      for (const [, rules] of before) {
+        const a = (rules as { activity?: unknown }).activity;
+        if (a) expect(activityChoice.parse(a)).toEqual(a); // the wire's shape
+      }
+    });
+  });
 });

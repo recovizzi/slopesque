@@ -6,7 +6,7 @@ Hold'em, Coinche) ou une page web intégrée ; chacun peut aussi envoyer un **So
 applications. Pas de compte ni de mot de passe : un **code utilisateur** relie la sauvegarde d'un
 joueur sur ses appareils.
 
-> Statut : **V1 jouable en local** (chat, Demi-disque, Roulette, Trou du cul, Tarot à 4 et 5, Texas Hold'em de 2 à 8, Coinche, Low Tide, palmarès ; l'application Sondage). Le concept et ses décisions sont dans [`openspec/`](openspec/) ; la maquette de
+> Statut : **V1 jouable en local** (chat, Demi-disque, Roulette, Trou du cul, Tarot à 4 et 5, Texas Hold'em de 2 à 8, Coinche, palmarès ; les applications Sondage et Navigateur). Le concept et ses décisions sont dans [`openspec/`](openspec/) ; la maquette de
 > référence vit dans le dépôt `semicirculardisk`.
 
 ## Monorepo

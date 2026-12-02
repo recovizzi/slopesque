@@ -11,7 +11,6 @@ import { effectsIntents, type EffectsResults } from './effects.js';
 import { palmaresIntents, type PalmaresResults } from './palmares.js';
 import { pollIntents, type PollResults } from './poll.js';
 import { roomIntents, type RoomResults } from './room.js';
-import { webIntents, type WebResults } from './web.js';
 import { wheelIntents, type WheelResults } from './wheel.js';
 
 export const intents = {
@@ -21,7 +20,6 @@ export const intents = {
   ...pollIntents,
   ...wheelIntents,
   ...palmaresIntents,
-  ...webIntents,
   ...cardsIntents,
   ...tarotIntents,
   ...holdemIntents,
@@ -47,7 +45,6 @@ export interface IntentResults
     PollResults,
     WheelResults,
     PalmaresResults,
-    WebResults,
     CardsResults,
     TarotResults,
     HoldemResults,
