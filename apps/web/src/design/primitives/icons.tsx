@@ -205,6 +205,65 @@ export const ICONS = {
   ),
   download: <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />,
   external: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+  apps: (
+    <>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.6" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" />
+    </>
+  ),
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+    </>
+  ),
+  richText: (
+    <>
+      <path d="M4 6h16M4 11h10M4 16h6" />
+      <path d="M14 20.5l.8-3.3 5-5 2.5 2.5-5 5z" />
+    </>
+  ),
+  palette: (
+    <>
+      <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z" />
+      <circle cx="7.5" cy="11" r="1" />
+      <circle cx="10" cy="7.3" r="1" />
+      <circle cx="14.6" cy="7.3" r="1" />
+    </>
+  ),
+  cards: (
+    <>
+      <rect x="3.5" y="6.5" width="10" height="14" rx="1.8" transform="rotate(-12 8.5 13.5)" />
+      <rect x="10.5" y="3.5" width="10" height="14" rx="1.8" transform="rotate(10 15.5 10.5)" />
+    </>
+  ),
+  music: (
+    <>
+      <path d="M9 18V5l11-2v13" />
+      <circle cx="6.5" cy="18" r="2.5" />
+      <circle cx="17.5" cy="16" r="2.5" />
+    </>
+  ),
+  building: (
+    <>
+      <rect x="4" y="3" width="10" height="18" rx="1" />
+      <path d="M14 9h6v12h-6M7.5 7h.01M10.5 7h.01M7.5 11h.01M10.5 11h.01M7.5 15h.01M10.5 15h.01" />
+    </>
+  ),
+  halfDisk: (
+    <>
+      <path d="M3 18a9 9 0 0 1 18 0z" />
+      <path d="M12 18l5-6" />
+    </>
+  ),
+  wheel: (
+    <>
+      <circle cx="12" cy="13" r="8" />
+      <path d="M12 13V5M12 13l6.9 4M12 13l-6.9 4M12 2v3" />
+    </>
+  ),
 } satisfies Record<string, ReactElement>;
 
 export type IconName = keyof typeof ICONS;

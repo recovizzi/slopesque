@@ -1,0 +1,127 @@
+## ADDED Requirements
+
+### Requirement: Registre des applications
+Le panneau SHALL tenir un registre des applications personnelles, les mêmes pour tous les joueurs. Chaque application
+MUST déclarer : un identifiant, un nom, un nom court pour sa bulle quand le nom est long (« Paquets » pour « Paquets de
+cartes »), une icône de la bibliothèque, une couleur (une teinte, dessinée comme la couleur d'un joueur), un état
+(`ready` : ouvrable ; `soon` : « Bientôt », visible mais jamais ouvrable), sa mémoire (`device` : partagée entre les
+salons ; `room` : propre à chaque salon, pour une application à données serveur) et son chargement. Le code d'une
+application MUST être un morceau séparé, chargé seulement à sa première ouverture (rien au démarrage du panneau),
+pendant laquelle sa scène dit « Chargement… ».
+
+Le registre MUST inscrire **Sondage** (prête) et, en « Bientôt » : Navigateur, Texte riche, Dessin, Paquets de cartes,
+Stickers et emoji, Mon ESN, Paroles.
+
+#### Scenario: Rien chargé avant l'ouverture
+- **WHEN** Léa ouvre le panneau et n'ouvre aucune application
+- **THEN** le code du Sondage n'est pas chargé ; il l'est à sa première ouverture
+
+### Requirement: Bulles du salon et des applications dans l'en-tête
+Dès qu'un salon est ouvert, l'en-tête SHALL montrer, entre la marque et la clé du salon : la bulle **Salon**, un
+séparateur vertical, la bulle **Applis**, puis les bulles des **applications ouvertes** (5 au plus), chacune son
+nom en petit dessous (le nom court s'il existe, coupé « … » au-delà de la bulle). Chaque bulle MUST être un bouton
+nommé (« Salon », « Applications », le nom de l'application).
+
+- **Salon** : toujours nommée « Salon », l'icône de l'activité du salon (le chat, les cartes, le Demi-disque…), une
+  infobulle de la bibliothèque qui dit l'activité (« Salon · Tarot à 4 ») et, s'il y en a, la raison de son point.
+  Elle MUST être active (anneau d'accent, nom en gras) quand aucune application n'est affichée et que le lanceur est
+  fermé ; un clic ramène l'activité du salon.
+- **Applis** : nommée « Applis », infobulle « Applications » ; active tant que le lanceur est ouvert ; un clic
+  l'ouvre ou le ferme.
+- **Une application ouverte** : un disque à sa couleur, son icône en blanc ; active quand elle est affichée ; une
+  petite **✕** toujours visible (« Fermer <nom> ») en haut à droite, un point rouge éventuel en haut à gauche.
+
+Les ouvertes MUST être rangées de la plus récemment ouverte ou affichée (à gauche) à la moins récente. Afficher une
+application déjà ouverte MUST la ramener à gauche, les autres glissant à droite ; une nouvelle MUST arriver par le
+bas, à gauche, les autres glissant à droite ; une fermée MUST descendre et disparaître. Sous
+`prefers-reduced-motion`, rien ne bouge. Quand elles ne tiennent pas, **seules les ouvertes** MUST défiler
+horizontalement (molette, glisser au pointeur, un ascenseur fin en bas) ; Salon et Applis restent fixes et visibles ;
+une bulle qui porte un point rouge et que le défilement cache reporte son point sur Applis.
+
+#### Scenario: Rouvrir une application ouverte
+- **WHEN** Léa a ouvert Sondage puis Dessin (Dessin à gauche) et clique sur la bulle Sondage
+- **THEN** Sondage glisse à gauche, Dessin à droite, et la scène montre le Sondage
+
+#### Scenario: Beaucoup d'applications dans un panneau étroit
+- **WHEN** cinq applications sont ouvertes dans un panneau de 360 px
+- **THEN** Salon et Applis restent en place ; les bulles des applications défilent seules, sans élargir la page
+
+### Requirement: Lanceur d'applications
+La bulle Applis SHALL ouvrir le lanceur : un voile de verre dépoli clair sur **la scène seulement** (le volet de
+gauche et son chat restent visibles et utilisables, l'en-tête aussi), la scène floutée dessous. Il MUST montrer le
+titre « Applications », une ligne (« Pour toi : le salon continue sans toi, rien n'est montré aux autres avant
+l'envoi. »), une ✕ « Fermer les applications », et la grille des applications : leur icône dans un disque à leur
+couleur, leur nom dessous ; autant par ligne que la largeur le permet ; la grille défile verticalement. Une
+application ouverte MUST porter un point sous son nom ; une application « Bientôt » MUST être grisée (disque en
+pointillés), marquée « Bientôt » et désactivée. Échap, un clic sur le voile hors d'une application, la ✕ et la bulle
+Applis MUST le fermer. Un clic sur une application prête MUST l'ouvrir (ou l'afficher si elle l'est déjà) et fermer
+le lanceur.
+
+#### Scenario: Ouvrir le Sondage
+- **WHEN** Léa ouvre le lanceur pendant un Tarot et clique sur « Sondage »
+- **THEN** le lanceur se ferme, la scène montre le Sondage, le chat est dans le volet de gauche, la bulle Sondage
+  apparaît à gauche des ouvertes, active
+
+#### Scenario: Une application pas encore faite
+- **WHEN** Léa clique sur « Dessin » (« Bientôt »)
+- **THEN** rien ne s'ouvre
+
+### Requirement: Mode applications et mode salon
+Quand une application est affichée, la scène SHALL la montrer à la place de l'activité du salon et le chat SHALL
+passer dans le volet de gauche, exactement comme pendant une activité de groupe (mêmes onglets, même compteur de
+messages non lus, un vote qui s'ouvre l'y montre). La bulle Salon MUST ramener l'activité du salon (et le chat sur la
+scène pendant le Chat). Pendant ce temps le salon MUST continuer de vivre : événements, chat, tours, minuteurs, à jour
+au retour ; l'activité du salon reste montée, masquée. Les applications ouvertes MUST rester montées, masquées quand
+une autre est affichée, et garder leur état. Rien de ce mode n'est montré aux autres joueurs.
+
+#### Scenario: Revenir au salon
+- **WHEN** Léa prépare un sondage dans l'application pendant qu'Hugo joue au Demi-disque, puis clique sur Salon
+- **THEN** la scène montre le Demi-disque à jour ; en rouvrant le Sondage, son brouillon est là
+
+### Requirement: Fermer une application
+La ✕ d'une bulle SHALL ouvrir une confirmation (`ConfirmDialog`, rouge) « Fermer « <nom> » ? » avec l'icône de
+l'application et ce qui sera perdu (« Ce qu'elle garde (brouillon, réglages) sera perdu. ») ; « Fermer » MUST la
+fermer, démonter son contenu et effacer sa mémoire ; « Annuler » et Échap ne changent rien. Fermer l'application
+affichée MUST ramener au Salon.
+
+Ouvrir une **6e** application SHALL d'abord demander (`ConfirmDialog`, accent) « Ouvrir « <nouvelle> » ? » : la plus
+**anciennement ouverte** barrée → la nouvelle, et « Fermer « <ancienne> », la plus ancienne, pour ouvrir
+« <nouvelle> » ? » ; « Fermer et ouvrir » MUST fermer la plus ancienne (mémoire effacée) puis ouvrir la nouvelle ;
+« Annuler » ne change rien.
+
+#### Scenario: Une 6e application
+- **WHEN** Léa a ouvert, dans l'ordre, A, B, C, D, E, a réaffiché A, puis ouvre F
+- **THEN** la confirmation propose de fermer A (la plus anciennement ouverte) ; acceptée, A est fermée et F s'ouvre à
+  gauche
+
+### Requirement: API des applications
+Une application SHALL disposer de :
+- `useAppMemory(appId, key, initial)` : comme `useState`, une valeur (JSON) gardée sur l'appareil, partagée entre
+  les salons ou propre au salon selon sa déclaration, relue au rechargement du panneau, effacée à la fermeture de
+  l'application ;
+- `useAppDot(appId)` : une fonction qui pose (ou retire) le point rouge de sa bulle ; ignorée quand l'application est
+  affichée ; le point MUST s'effacer quand elle s'affiche.
+
+#### Scenario: Un point sur une application cachée
+- **WHEN** l'application Sondage, masquée derrière une autre, pose son point
+- **THEN** sa bulle porte un point rouge, qui s'efface quand Léa l'affiche
+
+### Requirement: Point rouge du Salon
+Pendant qu'une application est affichée, la bulle Salon SHALL porter un point rouge quand le salon me demande
+quelque chose : c'est mon tour à la table de cartes, un vote du chat est ouvert où je peux voter et ne l'ai pas fait,
+ou un message non lu me mentionne (selon le réglage des notifications). Son infobulle MUST dire la raison (« à toi de
+jouer », « un vote t'attend », « on te mentionne »). Le point disparaît avec sa raison ou au retour au salon.
+
+#### Scenario: Mon tour pendant une application
+- **WHEN** Léa est dans l'application Sondage et son tour vient au Trou du cul
+- **THEN** la bulle Salon porte un point rouge, son infobulle dit « à toi de jouer »
+
+### Requirement: Applications dans un panneau étroit
+Sous 560 px de largeur de panneau, les bulles SHALL passer à 34 px, sans nom visible (leur nom reste leur nom
+accessible et leur infobulle) ; la marque perd son nom, la clé du salon se réduit à son icône (copie au clic, la clé
+dans son nom accessible). Les règles restent les mêmes : Salon et Applis fixes, les ouvertes défilent, une ✕ sur
+chacune. Rien ne déborde de la largeur du panneau.
+
+#### Scenario: À 360 px
+- **WHEN** Léa ouvre le panneau à 360 px avec deux applications ouvertes
+- **THEN** l'en-tête tient sur une ligne, sans débordement horizontal, la clé et l'avatar visibles

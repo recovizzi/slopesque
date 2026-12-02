@@ -1,4 +1,5 @@
-// The left drawer: in the Chat activity, its players and the Palmarès; in a game, the chat beside the stage, the
+// The left drawer: in the Chat activity, its players and the Palmarès; in a game (or while a personal app is shown:
+// openspec add-personal-apps), the chat beside the stage, the
 // ranking (a game with points) or the players, and the Palmarès kept for every game. In a game, the Chat tab counts
 // the chat's new messages while another tab is chosen (openspec add-unread-badge).
 import type { MemberView } from '@slopesque/shared';
@@ -30,9 +31,11 @@ interface LeftDrawerProps {
   /** The chat's messages not seen while another tab is chosen (useUnreadChat, unreadPlaces): a Counter on the Chat
    *  tab, red, blue when one mentions me. */
   unread: UnreadBadge;
+  /** A personal app is shown: the chat is here, as in a game. */
+  app?: boolean;
 }
 
-export function LeftDrawer({ tab, onTab, onClose, blocked, unread }: LeftDrawerProps) {
+export function LeftDrawer({ tab, onTab, onClose, blocked, unread, app = false }: LeftDrawerProps) {
   const room = useStore(s => s.room),
     account = useStore(s => s.account);
   const act = room?.activity.activity ?? 'chat',
@@ -43,7 +46,7 @@ export function LeftDrawer({ tab, onTab, onClose, blocked, unread }: LeftDrawerP
   };
   const close = <IconButton icon="close" label="Fermer le panneau" title="Fermer" onClick={onClose} />;
   if (!room || !account) return <Drawer side="left" />;
-  if (act === 'chat')
+  if (act === 'chat' && !app)
     return (
       <Drawer side="left">
         <Tabs

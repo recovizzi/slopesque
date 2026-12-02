@@ -220,6 +220,9 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             viewer/ : la visionneuse d'image)
             poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
             rooms/  account/  palmares/  credit/  vote/  activity-picker/  web/
+            apps/ (le mode applications, openspec add-personal-apps : registre des applications — une entrée chacune,
+            son point d'entrée chargé à la demande par import() —, bulles de l'en-tête, lanceur, scène des
+            applications, confirmations ; leur API : useAppMemory, useAppDot dans api.ts)
 lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), durées (time.ts), liens, emoji, appareil,
             caches, géométrie, messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
             mentions, réglage, ton — est celle de @slopesque/shared, partagée avec la bulle de l'icône)

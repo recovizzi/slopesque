@@ -1,0 +1,96 @@
+// The personal apps (openspec add-personal-apps, « Registre des applications »): the same for every player. Each one
+// says its name (and a short one for its bubble), its icon, its colour (a hue, drawn as a player's colour), whether it
+// can be opened yet, where its memory lives (useAppMemory: shared by the rooms, or per room for an app with server
+// data), what closing it loses, and its entry point — a dynamic import(): its own chunk, loaded on its first opening.
+// A new app: one entry here, its folder in features/.
+import type { ComponentType } from 'react';
+import { hueColor } from '@slopesque/engines';
+import type { IconName } from '../../design';
+import { trySoon } from '../../lib/app-memory';
+
+/** An app's entry point, as React.lazy takes it. */
+export type AppModule = Promise<{ default: ComponentType }>;
+
+export interface AppDef {
+  id: string;
+  name: string;
+  /** The bubble's label when the name is long (« Paquets »). */
+  short?: string;
+  icon: IconName;
+  /** Its colour's hue (hueColor: the players' formula). */
+  hue: number;
+  /** `soon`: shown in the launcher, « Bientôt », never opened. */
+  status: 'ready' | 'soon';
+  /** `device`: one memory for every room; `room`: one per room (an app with server data). */
+  memory: 'device' | 'room';
+  /** What closing it loses (the confirmation says it). */
+  lost: string;
+  load: () => AppModule;
+}
+
+const soon = () => import('./SoonApp').then(m => ({ default: m.SoonApp }));
+const LOST = 'Ce qu’elle garde sera perdu.';
+
+export const APPS: readonly AppDef[] = [
+  {
+    id: 'poll',
+    name: 'Sondage',
+    icon: 'vote',
+    hue: 236,
+    status: 'ready',
+    memory: 'device',
+    lost: 'Ton brouillon de sondage sera perdu ; les sondages déjà envoyés restent dans le chat.',
+    load: () => import('../poll/PollApp').then(m => ({ default: m.PollApp })),
+  },
+  { id: 'web', name: 'Navigateur', icon: 'globe', hue: 200, status: 'soon', memory: 'device', lost: LOST, load: soon },
+  {
+    id: 'text',
+    name: 'Texte riche',
+    icon: 'richText',
+    hue: 28,
+    status: 'soon',
+    memory: 'device',
+    lost: LOST,
+    load: soon,
+  },
+  { id: 'draw', name: 'Dessin', icon: 'palette', hue: 330, status: 'soon', memory: 'device', lost: LOST, load: soon },
+  {
+    id: 'decks',
+    name: 'Paquets de cartes',
+    short: 'Paquets',
+    icon: 'cards',
+    hue: 150,
+    status: 'soon',
+    memory: 'device',
+    lost: LOST,
+    load: soon,
+  },
+  {
+    id: 'stickers',
+    name: 'Stickers et emoji',
+    short: 'Stickers',
+    icon: 'smile',
+    hue: 44,
+    status: 'soon',
+    memory: 'room',
+    lost: LOST,
+    load: soon,
+  },
+  { id: 'esn', name: 'Mon ESN', icon: 'building', hue: 178, status: 'soon', memory: 'room', lost: LOST, load: soon },
+  { id: 'lyrics', name: 'Paroles', icon: 'music', hue: 280, status: 'soon', memory: 'room', lost: LOST, load: soon },
+];
+
+const BY_ID = new Map(APPS.map(a => [a.id, a]));
+export const appOf = (id: string) => BY_ID.get(id);
+
+/** Whether `id` can be opened: a ready app (or, in the development build when the device says so, a « Bientôt » one,
+ *  as an empty shell: lib/app-memory.ts trySoon). */
+export const openable = (id: string) => {
+  const a = BY_ID.get(id);
+  return !!a && (a.status === 'ready' || trySoon());
+};
+
+/** The app's colour. */
+export const appColor = (a: AppDef) => hueColor(a.hue);
+/** Its bubble's label. */
+export const shortName = (a: AppDef) => a.short ?? a.name;
