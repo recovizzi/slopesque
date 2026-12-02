@@ -51,11 +51,7 @@ qui n'existait que pour lui. Un lien partagé dans le chat peut désormais s'ouv
 
 ## Questions ouvertes
 
-- Les signets sont dans la mémoire de l'application : fermer le Navigateur (ou sa fermeture automatique après une
-  semaine, `feat/apps-commands`) les efface, ce que dit la confirmation. Faut-il les garder au-delà de la fermeture ?
 - Une page `http` ne s'affiche pas quand le panneau est ouvert sur une page `https` (le navigateur bloque le contenu
   mixte) : seul « Ouvrir dans un nouvel onglet » reste. Acceptable ?
-- L'aperçu d'un lien (sa carte, sous le message) garde l'ouverture dans un nouvel onglet ; seul le lien du texte
-  propose le choix. Faut-il le choix sur la carte aussi ?
 - Sous Firefox, le suivi (et donc la détection du refus) n'a pas pu être vérifié automatiquement : à vérifier à la
   main (`design.md`, décision 4).
