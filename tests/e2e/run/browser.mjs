@@ -3,11 +3,13 @@
 // no search; a site opened (https:// added, the lock-only pill, green; red when http), a link followed inside it (the address follows); a
 // bookmark as a suggestion — Entrée opens the text, never it, Tab fills the field with it; Partager posts the address
 // in the chat (B sees the link); a site refusing the frame and a page http under the https page: the compatibility
-// card. A link of the chat: its menu (at the keyboard too: Escape gives the focus back) opens it in the Navigateur. B,
+// card (« Afficher quand même »: A hasn't the frame bypass). A link of the chat: its menu (at the keyboard too: Escape gives the focus back) opens it in the Navigateur. B,
 // without the tracking, the app opened by `/apps navigateur`: the floating card and « Autoriser le suivi », « Fermer »
-// (the frame at its full height, not back at the next address), Partager blocked and bringing the card back.
+// (the frame at its full height, not back at the next address), Partager blocked and bringing the card back; B has the
+// frame bypass (declarativeNetRequest): its session rule while the app is open, removed with it.
 // Light and dark. Run after apps() (the Chat activity, no app open); leaves no app open.
 import { SITES, check, shot, until } from '../lib.mjs';
+import { bypassRuleGone, bypassRuleIn } from './browser-bypass.mjs';
 import { say, scheme } from './helpers.mjs';
 
 const rail = frame => frame.locator('.app-rail');
@@ -151,8 +153,9 @@ export async function browser({ a, b }) {
     )) &&
       (await site.count()) === 0 &&
       (await card.getByRole('link', { name: 'Ouvrir dans un nouvel onglet' }).getAttribute('href')) ===
-        `${SITES.refuse}/`,
-    'browser: a site refusing the frame (X-Frame-Options): the compatibility card, « Ouvrir dans un nouvel onglet »',
+        `${SITES.refuse}/` &&
+      (await card.getByRole('button', { name: 'Afficher quand même' }).count()) === 1,
+    'browser: a site refusing the frame (X-Frame-Options): the compatibility card, « Ouvrir dans un nouvel onglet », « Afficher quand même » (the bypass not given)',
   );
   await shot(a.page, '45d-browser-refused');
   await go(`${SITES.plain}/`);
@@ -232,6 +235,8 @@ export async function browser({ a, b }) {
     await until(async () => (await g.locator('.app-pane[data-app="web"]:not([hidden]) .browser').count()) === 1, 8000),
     '/apps navigateur: the Navigateur opens on the stage',
   );
+  // B has the frame bypass: its session rule, only the frames the panel navigates in its tab, while the app is open
+  check(await bypassRuleIn(g), 'browser with the bypass: its rule (the frames the panel navigates, in its tab)');
   const fieldB = paneB.getByRole('combobox', { name: 'Adresse du site' });
   await fieldB.fill('site.test');
   await fieldB.press('Enter');
@@ -286,4 +291,5 @@ export async function browser({ a, b }) {
     'browser without tracking: Partager, blocked, brings the card back (focus on « Autoriser le suivi »)',
   );
   await closeBrowser(g);
+  check(await bypassRuleGone(g), 'browser with the bypass: the rule removed with the app');
 }

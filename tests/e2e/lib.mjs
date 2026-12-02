@@ -176,7 +176,10 @@ const site = (title, bg, body) => `<!doctype html><html lang="fr"><head><title>$
 
 /** A browser with the extension (a copy allowed on the test page), as a new player. `tracking`: the Navigateur's
  *  optional permission (webNavigation) already given (the browser's prompt can't be clicked headless). */
-export async function player(scheme = 'light', { presetServer = true, allSites = false, tracking = false } = {}) {
+export async function player(
+  scheme = 'light',
+  { presetServer = true, allSites = false, tracking = false, permissions = [] } = {},
+) {
   const ext = fs.mkdtempSync(path.join(os.tmpdir(), 'slp-ext-'));
   fs.cpSync(path.join(ROOT, 'apps/extension/dist/extension'), ext, { recursive: true });
   const mf = JSON.parse(fs.readFileSync(path.join(ext, 'manifest.json'), 'utf8'));
@@ -186,7 +189,7 @@ export async function player(scheme = 'light', { presetServer = true, allSites =
     JSON.stringify({
       ...mf,
       host_permissions: allSites ? ['<all_urls>'] : ['https://example.org/*'],
-      permissions: tracking ? [...mf.permissions, 'webNavigation'] : mf.permissions,
+      permissions: [...mf.permissions, ...(tracking ? ['webNavigation'] : []), ...permissions],
     }),
   );
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'slp-profile-'));
