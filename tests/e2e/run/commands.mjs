@@ -190,7 +190,7 @@ export async function commands({ A, a, b }) {
   await shot(a.page, '08-activity-menu-suggested');
   await a.frame.locator('[name="text"]').press('Enter');
   check(
-    await until(async () => (await a.frame.locator('.act-tile').count()) === 6),
+    await until(async () => (await a.frame.locator('.act-tile').count()) === 5),
     '/activity menu: Entrée opens the window of the activities',
   );
   check(
@@ -202,8 +202,8 @@ export async function commands({ A, a, b }) {
   await a.frame.locator('[name="text"]').fill('');
   await say(a.frame, '/activity');
   check(
-    await until(async () => (await a.frame.locator('.act-tile').count()) === 6),
-    '/activity: the six kinds of activity',
+    await until(async () => (await a.frame.locator('.act-tile').count()) === 5),
+    '/activity: the five kinds of activity',
   );
   await shot(a.page, '08-activity');
   await a.frame.locator('.act-picker [aria-label="Fermer"]').click();
