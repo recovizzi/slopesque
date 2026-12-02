@@ -19,9 +19,11 @@ const { useApps } = await import('../apps/store');
 const { NO_APPS } = await import('../apps/model');
 const { BrowserApp, shareBlocked } = await import('./BrowserApp');
 const { openInBrowser } = await import('./open');
+const { resetBookmarks } = await import('./bookmarks');
 
 beforeEach(() => {
   localStorage.clear();
+  resetBookmarks();
   sent.length = 0;
   useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
   useApps.getState().load('http://s|me');
@@ -52,11 +54,15 @@ test('the default background, then an address opened: https:// added, its pill, 
   expect(frame()?.getAttribute('src')).toBe('https://fr.wikipedia.org/');
   expect(frame()?.getAttribute('sandbox')).not.toContain('allow-top-navigation');
   expect(field().value).toBe('https://fr.wikipedia.org/');
-  expect(document.querySelector('.input-addon')?.textContent).toBe('https');
-  expect(document.querySelector('.input-addon')?.classList.contains('ok')).toBe(true);
+  const pill = () => screen.getByRole('img', { name: /^Connexion/ });
+  expect(pill().getAttribute('aria-label')).toBe('Connexion sécurisée (https)');
+  expect(pill().textContent).toBe(''); // a lock alone, no text
+  expect(pill().classList.contains('ok')).toBe(true);
   await go('http://plain.example');
-  expect(document.querySelector('.input-addon')?.textContent).toBe('http');
-  expect(document.querySelector('.input-addon')?.classList.contains('ok')).toBe(false);
+  expect(pill().getAttribute('aria-label')).toBe('Connexion non sécurisée (http)');
+  expect(pill().getAttribute('title')).toBe('Connexion non sécurisée (http)');
+  expect(pill().textContent).toBe('');
+  expect(pill().classList.contains('danger')).toBe(true); // open lock on red
   unmount();
   render(<BrowserApp />);
   expect(frame()?.getAttribute('src')).toBe('http://plain.example/');
@@ -142,4 +148,65 @@ test('an address asked from elsewhere (a chat link): the app opened on it, or th
   expect(frame()?.getAttribute('src')).toBe('https://lien.example/page');
   act(() => openInBrowser('https://autre.example/'));
   expect(frame()?.getAttribute('src')).toBe('https://autre.example/');
+});
+
+test('the bookmark button: a ribbon, pressed (filled) once the address is bookmarked', async () => {
+  render(<BrowserApp />);
+  await go('jeux.example');
+  const button = () => screen.getByRole('button', { name: /signets$/ });
+  expect(button().getAttribute('aria-pressed')).toBe('false');
+  expect(button().classList.contains('is-marked')).toBe(false);
+  await userEvent.click(button());
+  expect(button().getAttribute('aria-pressed')).toBe('true');
+  expect(button().classList.contains('is-marked')).toBe(true);
+});
+
+test('Recharger puts the page address back in the field, what was typed discarded', async () => {
+  render(<BrowserApp />);
+  await go('jeux.example');
+  await userEvent.clear(field());
+  await userEvent.type(field(), 'brouillon');
+  expect(field().value).toBe('brouillon');
+  await userEvent.click(screen.getByRole('button', { name: 'Recharger' }));
+  expect(field().value).toBe('https://jeux.example/');
+});
+
+test('bookmarks survive the app closing, by hand or after a week; the last address does not', async () => {
+  const { unmount } = render(<BrowserApp />);
+  await go('jeux.example');
+  await userEvent.click(screen.getByRole('button', { name: 'Ajouter aux signets' }));
+  unmount();
+  const reopen = () => {
+    resetBookmarks(); // as a new panel page: read again from the device
+    return render(<BrowserApp />);
+  };
+  // by hand
+  useApps.getState().askClose('web');
+  useApps.getState().accept();
+  let r = reopen();
+  expect(frame()).toBeNull();
+  expect(screen.getByRole('group', { name: 'Tes signets' }).textContent).toBe('jeux.example');
+  r.unmount();
+  // after a week without foreground
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(new Date('2026-12-01T10:00:00Z'));
+    act(() => useApps.getState().launch('web'));
+    act(() => useApps.getState().toRoom());
+    vi.setSystemTime(new Date('2026-12-09T10:00:00Z'));
+    act(() => useApps.getState().sweep());
+    expect(useApps.getState().open.map(o => o.id)).toEqual([]);
+  } finally {
+    vi.useRealTimers();
+  }
+  r = reopen();
+  expect(screen.getByRole('group', { name: 'Tes signets' }).textContent).toBe('jeux.example');
+  r.unmount();
+});
+
+test('bookmarks left in the app memory by an earlier version are moved once', () => {
+  localStorage.setItem('slp-app:web|http://s|me|*|bookmarks', JSON.stringify(['https://vieux.example/']));
+  render(<BrowserApp />);
+  expect(screen.getByRole('group', { name: 'Tes signets' }).textContent).toBe('vieux.example');
+  expect(JSON.parse(localStorage.getItem('slp-bookmarks:http://s|me') ?? 'null')).toEqual(['https://vieux.example/']);
 });

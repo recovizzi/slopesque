@@ -51,7 +51,7 @@ export const APPS: readonly AppDef[] = [
     hue: 200,
     status: 'ready',
     memory: 'device',
-    lost: 'Tes signets et la dernière adresse seront perdus.',
+    lost: 'La dernière adresse sera perdue ; tes signets sont gardés.',
     layout: 'fill',
     load: () => import('../browser/BrowserApp').then(m => ({ default: m.BrowserApp })),
   },

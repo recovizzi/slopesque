@@ -35,14 +35,22 @@ describe('LinkPreview', () => {
     `<a class="lp-title" href="${url}" target="_blank" rel="noopener noreferrer nofollow">${title}</a>`;
 
   test('a card: its site, title, description (as text) and picture', () => {
-    expect(html(<LinkPreview p={card} playing={false} onPlay={none} onOpen={none} />)).toBe(
+    expect(html(<LinkPreview p={card} playing={false} onPlay={none} onLink={none} onOpen={none} />)).toBe(
       `<div class="link-preview is-card has-image"><div class="lp-text">${head('Wikipédia', card.url, card.title)}` +
         '<p class="lp-desc">Le tarot &lt;b&gt;est&lt;/b&gt; un jeu</p></div>' +
         '<button type="button" class="lp-open" aria-label="Ouvrir l&#x27;image de l&#x27;aperçu en grand">' +
         '<img class="lp-image" src="https://i.test/t.png" alt="" loading="lazy" draggable="false"/></button></div>',
     );
     expect(
-      html(<LinkPreview p={{ ...card, image: null, text: null }} playing={false} onPlay={none} onOpen={none} />),
+      html(
+        <LinkPreview
+          p={{ ...card, image: null, text: null }}
+          playing={false}
+          onPlay={none}
+          onLink={none}
+          onOpen={none}
+        />,
+      ),
     ).toBe(
       `<div class="link-preview is-card"><div class="lp-text">${head('Wikipédia', card.url, card.title)}</div></div>`,
     );
@@ -59,12 +67,12 @@ describe('LinkPreview', () => {
       embed: 'https://www.youtube-nocookie.com/embed/x?autoplay=1',
     };
     const top = `<div class="link-preview is-video">${head('YouTube', video.url, 'Big &quot;Buck&quot;')}`;
-    expect(html(<LinkPreview p={video} playing={false} onPlay={none} onOpen={none} />)).toBe(
+    expect(html(<LinkPreview p={video} playing={false} onPlay={none} onLink={none} onOpen={none} />)).toBe(
       `${top}<button type="button" class="lp-thumb" style="--img:url(&quot;https://i.ytimg.com/vi/x/hq.jpg&quot;)" ` +
         'title="Lire la vidéo ici" aria-label="Lire la vidéo Big &quot;Buck&quot;">' +
         `<span class="lp-play">${icon('play')}</span></button></div>`,
     );
-    expect(html(<LinkPreview p={video} playing onPlay={none} onOpen={none} />)).toBe(
+    expect(html(<LinkPreview p={video} playing onPlay={none} onLink={none} onOpen={none} />)).toBe(
       `${top}<iframe class="lp-player" src="${video.embed}" title="Big &quot;Buck&quot;" ` +
         'allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen="" ' +
         'referrerPolicy="strict-origin-when-cross-origin"></iframe></div>', // attribute names: any case in HTML

@@ -7,6 +7,7 @@ declare const __RELEASE__: boolean; // vite.config.ts: SLOPESQUE_RELEASE=1 at th
 
 const OPEN = 'slp-apps:';
 const MEMORY = 'slp-app:';
+const BOOKMARKS = 'slp-bookmarks:'; // the Navigateur's bookmarks: not the app's memory, kept when it closes
 /** The development build only (never in the released one, __RELEASE__): « Bientôt » apps open as an empty shell, for
  *  the end-to-end tests of the rule of 5 while one app only is ready (design.md, decision 6). */
 const TRY_SOON = 'slp-apps-try-soon';
@@ -80,3 +81,31 @@ export function trySoon(): boolean {
     return false;
   }
 }
+
+/** The Navigateur's bookmarks kept for `scope` (a list of addresses; none or broken: []). Apart from the app's memory:
+ *  closing the app, by hand or after a week, never frees them. */
+export function loadBookmarks(scope: string): string[] {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(BOOKMARKS + scope) ?? 'null');
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveBookmarks(scope: string, list: readonly string[]) {
+  try {
+    localStorage.setItem(BOOKMARKS + scope, JSON.stringify(list));
+  } catch {
+    /* full or refused: kept in memory only */
+  }
+}
+
+/** Whether bookmarks were ever kept apart for `scope` (the one-time move from the app's memory is done). */
+export const hasBookmarks = (scope: string) => {
+  try {
+    return localStorage.getItem(BOOKMARKS + scope) !== null;
+  } catch {
+    return true; // storage refused: nothing to move
+  }
+};

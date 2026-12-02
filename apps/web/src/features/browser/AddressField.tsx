@@ -3,10 +3,13 @@
 // Tab applies the one chosen (the first once the text filters): it fills the field, never opens; Tab without one moves
 // on. A click on one opens it. Entrée opens the text, never a suggestion. Its ✕ (or Maj+Suppr on the one chosen)
 // removes the bookmark. Échap closes the list; a click in the field opens it again. The field follows the page shown
-// while it isn't being edited. Its protocol (http grey, https green with a lock) is the prefix fused to it.
+// while it isn't being edited. Its protocol — a lock alone, closed on green (https) or open on red (http), no text — is the prefix fused to it.
 import { useId, useState, type KeyboardEvent } from 'react';
 import { cls, IconButton, InputGroup, TextInput } from '../../design';
 import { protocolOf } from '../../lib/address';
+
+const SECURE = 'Connexion sécurisée (https)';
+const INSECURE = 'Connexion non sécurisée (http)';
 
 export interface AddressFieldProps {
   /** The address shown (the page's), null: none. */
@@ -15,16 +18,19 @@ export interface AddressFieldProps {
   /** Opens what is written: the address opened (the field then shows it), or null (refused, said by the app). */
   onOpen: (text: string) => string | null;
   onRemove: (url: string) => void;
+  /** Changes each time Recharger is pressed: the field shows the page's address again, what was typed discarded. */
+  reset?: number;
 }
 
 /** The suggestions for `text`: every bookmark before anything is typed, else those containing it. */
 export const suggestionsFor = (bookmarks: readonly string[], text: string, typed: boolean) =>
   typed ? bookmarks.filter(b => b.toLowerCase().includes(text.trim().toLowerCase())) : [...bookmarks];
 
-export function AddressField({ address, bookmarks, onOpen, onRemove }: AddressFieldProps) {
+export function AddressField({ address, bookmarks, onOpen, onRemove, reset = 0 }: AddressFieldProps) {
   const id = useId();
   const [text, setText] = useState(address ?? ''),
     [seen, setSeen] = useState(address),
+    [seenReset, setSeenReset] = useState(reset),
     [editing, setEditing] = useState(false),
     [open, setOpen] = useState(false),
     [typed, setTyped] = useState(false),
@@ -33,6 +39,12 @@ export function AddressField({ address, bookmarks, onOpen, onRemove }: AddressFi
   if (address !== seen) {
     setSeen(address);
     if (!editing) setText(address ?? '');
+  }
+  if (reset !== seenReset) {
+    setSeenReset(reset);
+    setEditing(false);
+    setText(address ?? '');
+    setOpen(false);
   }
   const protocol = address ? protocolOf(address) : null;
   const items = open ? suggestionsFor(bookmarks, text, typed) : [];
@@ -74,10 +86,11 @@ export function AddressField({ address, bookmarks, onOpen, onRemove }: AddressFi
   return (
     <div className="browser-field">
       <InputGroup
-        addon={protocol}
-        tone={protocol === 'https' ? 'ok' : 'neutral'}
-        icon={protocol === 'https' ? 'lock' : undefined}
-        addonTitle={protocol === 'https' ? 'Connexion chiffrée (https)' : 'Connexion non chiffrée (http)'}
+        addon={protocol ? '' : null}
+        tone={protocol === 'https' ? 'ok' : 'danger'}
+        icon={protocol === 'https' ? 'lock' : 'unlock'}
+        addonLabel={protocol === 'https' ? SECURE : INSECURE}
+        addonTitle={protocol === 'https' ? SECURE : INSECURE}
       >
         <TextInput
           type="text"

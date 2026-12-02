@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useApps } from '../../apps/store';
 import { NO_APPS } from '../../apps/model';
 import { LinkMenu } from './LinkMenu';
+import { LinkPreview } from './LinkPreview';
 
 let link: HTMLAnchorElement;
 beforeEach(() => {
@@ -39,4 +40,26 @@ test('« Ouvrir dans un nouvel onglet »: a new tab, without the opener', async 
   expect(open).toHaveBeenCalledWith('https://exemple.org/page', '_blank', 'noopener,noreferrer');
   expect(useApps.getState().active).toBeNull();
   open.mockRestore();
+});
+
+test('the preview card’s title: a plain click asks where; Ctrl keeps the browser’s tab', async () => {
+  const onLink = vi.fn();
+  const card = {
+    kind: 'card' as const,
+    url: 'https://exemple.org/page',
+    site: 'Exemple',
+    title: 'Une page',
+    text: null,
+    image: null,
+    embed: null,
+  };
+  render(<LinkPreview p={card} playing={false} onPlay={vi.fn()} onLink={onLink} onOpen={vi.fn()} />);
+  const title = screen.getByRole('link', { name: 'Une page' });
+  await userEvent.click(title);
+  expect(onLink).toHaveBeenCalledWith('https://exemple.org/page', title);
+  onLink.mockClear();
+  await userEvent.keyboard('{Control>}');
+  await userEvent.click(title);
+  await userEvent.keyboard('{/Control}');
+  expect(onLink).not.toHaveBeenCalled();
 });

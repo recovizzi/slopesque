@@ -7,10 +7,23 @@ import type { MessageView } from '@slopesque/shared';
 import { usePlayers } from '../../../app/players';
 import { Glass, RichText, ScrollArea, Timestamp, Who } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
+import { useLinkMenu } from '../messages/LinkMenu';
 import { mentionMarks } from '../model';
 
-export function InfoBox({ m, custom, ref }: { m: MessageView; custom: CustomEmoji[]; ref?: Ref<HTMLDivElement> }) {
-  const p = usePlayers();
+export function InfoBox({
+  m,
+  custom,
+  ref,
+  onBrowser,
+}: {
+  m: MessageView;
+  custom: CustomEmoji[];
+  ref?: Ref<HTMLDivElement>;
+  /** The Navigateur chosen for a link of the text: the viewer closes to show it. */
+  onBrowser: () => void;
+}) {
+  const p = usePlayers(),
+    links = useLinkMenu(onBrowser);
   return (
     <Glass ref={ref} className="viewer-info">
       <div className="viewer-info-head">
@@ -22,7 +35,8 @@ export function InfoBox({ m, custom, ref }: { m: MessageView; custom: CustomEmoj
       </div>
       {m.text && (
         <ScrollArea className="viewer-info-scroll" viewClassName="viewer-info-text">
-          <RichText text={m.text} custom={custom} mentions={mentionMarks(m, p.members, p.me)} />
+          <RichText text={m.text} custom={custom} mentions={mentionMarks(m, p.members, p.me)} onLink={links.ask} />
+          {links.menu}
         </ScrollArea>
       )}
     </Glass>
