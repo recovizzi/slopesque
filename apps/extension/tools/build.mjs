@@ -41,6 +41,10 @@ const manifest = {
   content_security_policy: { extension_pages: "script-src 'self'; object-src 'self'" },
   // alarms: the icon's badge, counted once a minute while the panel is closed (no install warning, Chrome nor Firefox)
   permissions: ['storage', 'activeTab', 'scripting', 'alarms'],
+  // the Navigateur app follows the address of the site it frames and sees a site refuse the frame (openspec:
+  // add-browser-app, design.md decisions 3 and 4): asked at its first use, from a click — no warning at install
+  // (Chrome and Firefox MV3 both take webNavigation as an optional permission)
+  optional_permissions: ['webNavigation'],
   // the shortcut (changed in the browser's shortcuts page; Firefox: in the Extension tab too)
   commands: { 'toggle-panel': { suggested_key: { default: 'Alt+Shift+S' }, description: `Ouvrir ou fermer ${name}` } },
   // asked only when « Rester ouvert sur toutes les pages » is turned on (panel-persistence)
