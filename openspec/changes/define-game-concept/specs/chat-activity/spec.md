@@ -241,7 +241,7 @@ d'adresse interne (IP privée, `localhost`, après chaque redirection), 3 s et 1
 - **THEN** le message montre le lien, sans carte
 
 ### Requirement: Liste des joueurs hors jeu
-Dans une activité sans points (Roulette, Chat, intégrations), l'onglet Classement MUST devenir une liste des joueurs
+Dans une activité sans points (Roulette, Chat), l'onglet Classement MUST devenir une liste des joueurs
 (« Joueurs ») : chaque joueur avec sa couleur, l'hôte en premier avec sa couronne, et pour l'hôte un bouton pour
 donner son rôle. Le classement et le podium MUST ne pas s'afficher. Les scores MUST rester tels quels et ne MUST être
 remis à zéro que lorsque l'hôte clique explicitement « Réinitialiser la partie » dans l'onglet Partie.
