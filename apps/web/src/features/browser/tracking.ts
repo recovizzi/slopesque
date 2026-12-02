@@ -1,10 +1,12 @@
 // The Navigateur's tracking (openspec: add-browser-app, « Suivi de navigation », « Site incompatible ou injoignable »;
 // design.md, decisions 3 and 4): the optional `webNavigation` permission, read ahead (asking must be the first thing a
 // click does: Firefox refuses it outside the user's gesture) and followed (granted, removed); the tab the panel is in;
-// and, granted, the events of the site's frame — its address while browsing, its failures (a site refusing the frame,
-// a page http under an https one, a site that doesn't load). `chrome` is only defined in the extension: every use
+// and, granted, the events of the site's frame — its address while browsing and how the browser took it (a new entry
+// or the current one replaced: Précédent and Suivant, history.ts), its failures (a site refusing the frame, a page http
+// under an https one, a site that doesn't load). `chrome` is only defined in the extension: every use
 // checks it first. Without it (`pnpm dev`, a page out of a tab): `none`, nothing followed.
 import { useSyncExternalStore } from 'react';
+import type { Move } from './history';
 
 /** `none`: no tracking possible here; `off`: the permission not given; `on`: given, the tab known. */
 export type TrackState = 'none' | 'off' | 'on';
@@ -101,12 +103,30 @@ export function classify(error: string, url: string, secure: boolean): FrameErro
   return 'failed';
 }
 
+/** How the browser took a navigation of the site's frame (design.md, decision 14, measured in Chrome):
+ *  `manual_subframe` added an entry to its history (a link, a form, pushState, an anchor), any other transition
+ *  replaced the current one (replaceState, location.replace, the tab's own Back: no `forward_back` seen there);
+ *  `link` and `form_submit`: Firefox's words, assumed. */
+export function moveOf(d: { transitionType?: string; transitionQualifiers?: readonly string[] }): Move {
+  const q = d.transitionQualifiers ?? [];
+  if (q.includes('forward_back')) return 'traverse';
+  if (q.includes('client_redirect')) return 'replace';
+  return ['manual_subframe', 'link', 'form_submit'].includes(d.transitionType ?? '') ? 'push' : 'replace';
+}
+
 export interface FrameSink {
-  /** The address the site's frame shows now. */
-  url(url: string): void;
+  /** The address the site's frame shows now, and how it took the place of the one before. */
+  url(url: string, move: Move): void;
   error(kind: FrameError, url: string, detail: string): void;
 }
-type Nav = { tabId: number; frameId: number; parentFrameId?: number; url: string };
+type Nav = {
+  tabId: number;
+  frameId: number;
+  parentFrameId?: number;
+  url: string;
+  transitionType?: string;
+  transitionQualifiers?: string[];
+};
 
 /** Follows the site's frame: `expect(url)` before the frame is given an address (or made again); its first event in
  *  this tab with that address names it (its frameId, kept while it browses; its parent, the panel's frame). */
@@ -134,10 +154,10 @@ export function watchFrame(sink: FrameSink): { expect(url: string): void; stop()
   const commit = (d: Nav) => {
     if (!mine(d)) return;
     committed = true;
-    sink.url(d.url);
+    sink.url(d.url, moveOf(d));
   };
   const moved = (d: Nav) => {
-    if (mine(d)) sink.url(d.url);
+    if (mine(d)) sink.url(d.url, moveOf(d));
   };
   const failed = (d: Nav & { error: string }) => {
     if (!mine(d) || committed) return;
