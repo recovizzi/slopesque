@@ -48,3 +48,16 @@
 - [x] 6.4 [web] Menu des liens sur la carte d'aperçu, la visionneuse
 - [x] 6.5 [e2e] `run/browser.mjs` ; captures
 - [x] 6.6 [check] `openspec validate --all --strict`, `pnpm check`, `pnpm build`, la suite `run`
+
+## 7. Affichage forcé, recherche, http (2026-12-02)
+
+- [x] 7.1 [spec] Affichage forcé adopté (décision 4 réécrite avec les mesures) ; l'accès à tous les sites à part du
+      suivi, sa vignette (décision 12) ; « Afficher quand même » ; `http` → `https` d'abord (décision 13) ; recherche
+      Google `igu=1` (décision 5)
+- [x] 7.2 [extension] `declarativeNetRequestWithHostAccess` (sans avertissement), la règle d'un onglet fermé retirée
+- [x] 7.3 [web] `bypass.ts` (la règle de session, l'accès demandé seul), `attempt.ts` (réouverture, repli `http`),
+      `lib/address.ts` (recherche), la vignette de l'accès, « Afficher quand même » ; « Rester ouvert sur toutes les
+      pages » désactivé garde l'accès ; tests
+- [x] 7.4 [e2e] `run/browser.mjs` : recherche, `http` → `https`, repli et contenu mixte, vignette de l'accès, règle de
+      session ; scripts `spike/` sur le réseau réel (hors des suites), captures
+- [x] 7.5 [check] `openspec validate add-browser-app --strict`, `pnpm check`, `pnpm build`, la suite `run`

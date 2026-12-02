@@ -43,7 +43,8 @@ qui ne dit pas où il est allé). Seule l'API `webNavigation` la donne : `onComm
 `onReferenceFragmentUpdated` du cadre du site. Le manifeste la déclare dans **`optional_permissions`** (Chrome et
 Firefox MV3 l'acceptent) : aucun avertissement à l'installation ; demandée par `permissions.request`, elle montre à ce
 moment l'invite du navigateur (Chrome : « Lire votre historique de navigation » ; Firefox : « Accéder à l'activité du
-navigateur pendant la navigation »).
+navigateur pendant la navigation »). Elle est demandée **seule** : l'accès à tous les sites de l'affichage forcé
+(décision 4) a sa propre demande (décision 12) ; refuser l'une ne fait pas perdre l'autre.
 
 - **Quand** : à la première ouverture d'une adresse de l'application (Entrée, une suggestion, un signet, « Ouvrir dans
   le navigateur intégré » d'un lien du chat), si elle n'est pas accordée et pas encore demandée (`asked` dans la
@@ -62,21 +63,49 @@ navigateur pendant la navigation »).
   Hors d'un onglet (la fenêtre surgissante de secours) ou hors de l'extension (`pnpm dev`) : pas de suivi, comme refusé.
 
 Rejeté : écouter dans le service worker et relayer au panneau (un aller-retour de plus, pour la même API) ;
-`declarativeNetRequest` ou `webRequest` (permissions plus larges, des avertissements à l'installation).
+`webRequest` pour le suivi (une permission plus large, un avertissement à l'installation, pour ce que
+`webNavigation` donne déjà).
 
-### 4. Le refus du cadre détecté par `onErrorOccurred`
+### 4. Le refus du cadre : détecté par `onErrorOccurred`, contourné par `declarativeNetRequest`
 
-Avec le suivi, `onErrorOccurred` du cadre du site classe l'échec :
+**Détection.** Avec le suivi, `onErrorOccurred` du cadre du site classe l'échec :
 - `net::ERR_BLOCKED_BY_RESPONSE` (`X-Frame-Options`, CSP `frame-ancestors`, mesuré) → **« Ce site refuse d'être
   affiché ici »** ;
 - `net::ERR_ABORTED` sur une adresse `http://` sans `onCommitted` → **contenu mixte** (une page `http` dans le panneau
   posé sur une page `https`, bloquée par le navigateur, mesuré) ; prévu aussi d'avance par `location.ancestorOrigins`
   (Chrome) : une page `https` au-dessus du panneau ;
 - `net::ERR_ABORTED` sinon : une navigation remplacée par une autre, ignorée ;
-- toute autre erreur → **« Ce site ne s'est pas chargé »** avec son code.
+- toute autre erreur → **« Ce site ne s'est pas chargé »** avec son code (une adresse `http` saisie essaie d'abord
+  `https`, décision 13).
 
 Une carte remplace alors le cadre (le nom du site, la raison, « Ouvrir dans un nouvel onglet », « Réessayer » pour un
-site injoignable) ; l'utilisateur change l'adresse dans la barre.
+site injoignable, « Afficher quand même » pour un refus) ; l'utilisateur change l'adresse dans la barre. Sans le suivi,
+le refus n'est pas détecté : le navigateur montre sa propre page d'erreur dans le cadre (la vignette du suivi refusé
+le dit) — l'affichage forcé, lui, marche sans le suivi.
+
+**Affichage forcé (adopté le 2026-12-02, mesuré dans Chromium sur le réseau réel, `tests/e2e/spike/frame-*.mjs`).**
+Tant que l'application est ouverte (montée) et que l'accès à tous les sites est accordé, une **règle de session**
+`declarativeNetRequest` (`features/browser/bypass.ts`) retire `X-Frame-Options` et `Content-Security-Policy` des
+réponses des cadres :
+- `condition` : `resourceTypes: ['sub_frame']`, **`tabIds`** : le seul onglet du panneau, **`initiatorDomains`** : la
+  seule extension (le cadre dont le panneau donne l'adresse) ; son identifiant est celui de l'onglet ; retirée à la
+  fermeture de l'application, et par le service worker quand l'onglet se ferme (`frame-rules.js`) ;
+- portée mesurée : la première ouverture (l'adresse donnée par le panneau) est prise ; les cadres de la page visitée
+  elle-même (leur initiateur : la page) et ceux qu'un site s'imbrique ne sont **pas** touchés ; un lien suivi dans le
+  site a le site pour initiateur (pas pris) : refusé, l'application rouvre elle-même cette adresse, une fois par
+  adresse (vu par le suivi) ;
+- le site affiché **perd toute sa CSP** (l'en-tête ne se retire qu'entier : `frame-ancestors` et le reste, ses
+  protections contre l'injection de script comprises), pour cette page, dans ce cadre seulement ;
+- `declarativeNetRequestWithHostAccess` est dans `permissions` : **aucun avertissement à l'installation** (Chrome et
+  Firefox, où elle ne peut pas être facultative) ; elle n'agit que sur les sites accordés : l'accès à tous les sites
+  (`optional_host_permissions`, celui de « Rester ouvert sur toutes les pages »), dont l'invite de Chrome dit « Lire et
+  modifier toutes vos données sur tous les sites » (Firefox : « Accéder à vos données pour tous les sites web ») ;
+- le site est un tiers dans le cadre : ses cookies sont ceux d'un tiers (bloqués ou cloisonnés selon le navigateur),
+  on y est **déconnecté**, un choix de cookies n'y est pas repris de l'onglet ;
+- une page `http` sous une page `https` reste **impossible** (le contenu mixte est bloqué avant toute requête, même avec
+  une règle `upgradeScheme`) : accepté par l'utilisateur ;
+- une réponse servie par le harnais e2e (`route.fulfill`) n'est pas touchée par les règles : les e2e vérifient la
+  règle elle-même, l'effet sur de vrais sites est mesuré par les scripts `spike/` (hors des suites).
 
 Rejetés :
 - l'événement `load` plus une vérification de même origine : `load` arrive aussi pour un cadre refusé (mesuré), et
@@ -85,24 +114,30 @@ Rejetés :
 - lire les en-têtes par une requête (`fetch` HEAD, du panneau ou du service worker) : une lecture d'un autre site
   demande la permission de ce site (une invite par site), les en-têtes peuvent changer selon les cookies, les
   redirections ou l'agent, HEAD est parfois refusé, et chaque ouverture coûterait une requête de plus ;
-- retirer ces en-têtes (`declarativeNetRequest`) : contournerait la protection voulue par le site.
+- une règle sur tout l'onglet sans `initiatorDomains` (mesuré : elle exposait aussi les cadres de la page visitée) ;
+- `webRequest` bloquant (absent de Chrome MV3) ; une règle statique ou dynamique (gardée hors de l'application ouverte).
 
-Sans le suivi, le refus n'est pas détecté : le navigateur montre sa propre page d'erreur dans le cadre (la note du
-suivi refusé le dit).
+Firefox : `optional_permissions: ['webNavigation']`, `permissions.request` depuis le cadre du panneau,
+`tabs.getCurrent()` et les règles de session (`modifyHeaders`, `initiatorDomains`, `tabIds`) y sont documentés, mais
+les e2e ne tournent que sous Chromium ; les codes d'erreur de Firefox diffèrent (`NS_ERROR_*`) : une erreur inconnue
+tombe dans « Ce site ne s'est pas chargé ». À vérifier à la main.
 
-Firefox : `optional_permissions: ['webNavigation']`, `permissions.request` depuis le cadre du panneau et
-`tabs.getCurrent()` y sont documentés, mais les e2e ne tournent que sous Chromium ; les codes d'erreur de Firefox
-diffèrent (`NS_ERROR_*`) : une erreur inconnue tombe dans « Ce site ne s'est pas chargé ». À vérifier à la main.
+### 5. Une adresse, sinon une recherche Google
 
-### 5. Une adresse ou rien (pas de recherche)
-
-`lib/address.ts` (sans DOM, testé) lit le champ : vide → rien ; `http://` ou `https://` → l'adresse ; un autre
-schéma (`javascript:`, `file:`, `chrome:`, `data:`…) → « Seules les adresses http:// et https:// s'ouvrent ici. » ;
-sans schéma, un hôte (lettres, chiffres, tirets, points) suivi d'un point et d'une extension de lettres, `localhost`
-ou une IPv4, avec un port et un chemin éventuels → `https://` devant ; sinon « « … » n'est pas une adresse
-(ex. fr.wikipedia.org). La recherche n'est pas disponible pour l'instant. » Rejeté : la liste de l'IANA des liens du
-chat (`lib/links.ts`) — une adresse saisie exprès peut avoir une extension récente ; un texte avec espace ou sans
-point n'est jamais une adresse.
+`lib/address.ts` (sans DOM, testé) lit le champ : vide → rien ; un autre schéma que `http`/`https` sans espace
+(`javascript:`, `file:`, `chrome:`, `data:`…) → « Seules les adresses http:// et https:// s'ouvrent ici. » ;
+`https://…` → l'adresse ; `http://…` → l'adresse en `https`, l'adresse `http` en repli (décision 13) ; sans schéma, un
+hôte (lettres, chiffres, tirets, points) suivi d'un point et d'une extension de lettres, `localhost` ou une IPv4, avec
+un port et un chemin éventuels → `https://` devant, `http://` en repli ; **tout autre texte** (un espace, aucun
+point…) → une **recherche Google** de ce texte dans le Navigateur :
+`https://www.google.com/search?q=<texte>&igu=1`. Google refuse d'être affiché dans un cadre (`X-Frame-Options:
+SAMEORIGIN`), sauf avec `igu=1` (le paramètre des navigateurs intégrés) : mesuré le 2026-12-02 : avec lui, ni
+l'accueil ni la recherche n'envoient `X-Frame-Options`, et l'accueil s'affiche dans le cadre sans l'affichage forcé. Le mur de consentement européen ne s'est pas montré dans
+le cadre ; un navigateur piloté par les tests reçoit la page « trafic exceptionnel » de Google (un captcha, affiché
+lui aussi dans le cadre) : les résultats se vérifient à la main. Rejeté : la liste de l'IANA des liens du chat
+(`lib/links.ts`) — une adresse saisie exprès peut avoir une extension récente ; un texte avec espace ou sans point
+n'est jamais une adresse ; un autre moteur (Google est celui que l'utilisateur a demandé) ; une recherche sans
+`igu=1` (refusée sans l'affichage forcé).
 
 ### 6. Les suggestions des signets
 
@@ -117,7 +152,8 @@ de plus pour l'usage le plus courant) ; Tab qui ouvre (Tab sert à se déplacer 
 ### 7. La mémoire de l'application
 
 `useAppMemory('web', …)` (mémoire `device`) : `bookmarks` (les adresses, la plus récente en tête, 50 au plus), `url`
-(la dernière ouverte, rouverte au rechargement du panneau), `asked` (la permission déjà demandée). Effacées à la
+(la dernière ouverte, rouverte au rechargement du panneau), `asked` (la permission déjà demandée), `trackingCardHidden` (la vignette du suivi fermée), `bypassOffered` et
+`bypassCardHidden` (la vignette de l'affichage forcé : due, fermée ; décision 12). Effacées à la
 fermeture de l'application, ce que dit sa confirmation (question ouverte).
 
 ### 8. Partager
@@ -153,3 +189,49 @@ sert. `PROTOCOL_VERSION` reste 2 (rien publié depuis ; prochaine version 0.2.0 
 La pastille du protocole est le préfixe d'un champ, pas un élément à côté : `design/` gagne `InputGroup` (un préfixe
 soudé à un `TextInput` : même hauteur, sans espace, bordure et coins extérieurs partagés ; le préfixe porte un ton
 `neutral` ou `ok`), au lieu de restyler une classe de `design/` depuis la fonctionnalité.
+
+### 12. L'accès à tous les sites : sa propre vignette
+
+L'affichage forcé (décision 4) demande l'accès à tous les sites, une invite lourde (« Lire et modifier toutes vos
+données ») : il est demandé **à part** du suivi, par une **vignette flottante** du même format que celle du suivi
+(posée sur le site, dans le coin du cadre ; « Fermer » et « Autoriser tous les sites » ; elle s'ouvre sans prendre le
+focus, Échap la ferme), qui dit ce que l'accès permet et ce que le navigateur va demander. `permissions.request` doit
+venir d'un geste : le bouton de la vignette le donne (premier appel du clic).
+
+- **Quand** : au premier des deux moments — (a) le premier refus du cadre détecté (la carte « Ce site refuse d'être
+  affiché ici ») ; (b) juste après la réponse à la demande du suivi (accordé ou refusé, depuis l'ouverture d'une
+  adresse, un lien du chat ou « Autoriser le suivi ») —, si l'accès n'est pas accordé et que la règle est possible ici
+  (dans un onglet, dans l'extension). `bypassOffered` (mémoire de l'application) le retient.
+- **« Fermer »** masque la vignette et c'est gardé (`bypassCardHidden`, comme `trackingCardHidden`) : elle ne revient
+  plus d'elle-même tant que l'application reste ouverte ; « Afficher quand même » reste le moyen de demander.
+- **Les deux vignettes** à la fois (le suivi refusé puis l'accès proposé) : l'une au-dessus de l'autre, dans le même
+  coin.
+- **Accordé** : la règle se pose aussitôt ; une carte de refus affichée à ce moment rouvre la page.
+- **« Afficher quand même »** (carte de refus) : l'accès pas accordé, il le redemande (premier appel du clic) puis,
+  accordé, rouvre la page. Déjà accordé et la page toujours refusée (après la réouverture automatique) : le bouton
+  n'est **pas montré** — un refus que la règle n'enlève pas (un autre en-tête, `Cross-Origin-*`…) —, la carte le dit
+  (« même avec l'accès à tous les sites ») et « Ouvrir dans un nouvel onglet » devient l'action principale.
+- **« Rester ouvert sur toutes les pages »** donne le même accès (l'affichage forcé en profite). La désactiver retirait
+  l'accès : il est désormais **gardé** quand il a été accordé depuis le Navigateur (`slp-frame-sites` dans le stockage
+  de l'extension, posé à l'accord, effacé quand l'accès est retiré).
+
+Rejeté : une seule invite pour le suivi et l'accès (l'essai) — refuser l'accès, trop large pour certains, faisait
+perdre le suivi ; demander l'accès à l'installation (avertissement à l'installation, contraire à
+`panel-persistence`).
+
+### 13. Une adresse `http` : `https` d'abord
+
+Une adresse saisie en `http://` (ou sans schéma) s'ouvre d'abord en **`https`** ; si cette ouverture échoue
+(`onErrorOccurred` : refusée, réseau, certificat, nom inconnu…), l'adresse **`http`** est essayée ; si elle échoue aussi
+— sous une page `https`, toujours : contenu mixte, vu d'avance par `ancestorOrigins` sans même l'ouvrir —, la carte
+d'erreur la montre avec « Ouvrir dans un nouvel onglet » (sur l'adresse `http`), en disant que la version `https` n'a
+pas répondu. Exception : une version `https` **refusée** (le site existe en `https` mais refuse le cadre) garde sa
+carte de refus, avec « Afficher quand même » et la vignette de l'accès, plus utiles qu'un contenu mixte. Avec
+l'affichage forcé, la réouverture automatique d'une page refusée vient avant le repli. Une adresse `https://` saisie
+n'a pas de repli. Pareil pour un lien du chat ouvert dans le Navigateur, un signet, une suggestion. La logique
+(`features/browser/attempt.ts`) est pure et testée.
+
+**Sans le suivi** (refusé, impossible) : aucun signal d'erreur. L'adresse est ouverte en `https` seulement, sans
+repli : la page d'erreur du navigateur s'affiche dans le cadre si cette version n'existe pas (la vignette du suivi
+refusé dit que les erreurs ne sont pas vues). Rejeté : ouvrir l'adresse `http` telle quelle sans le suivi (sous une
+page `https`, bloquée à tout coup) ; un délai pour deviner l'échec (une page lente passerait pour absente).

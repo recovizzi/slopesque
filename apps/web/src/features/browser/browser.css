@@ -38,13 +38,19 @@
   display: flex;
   flex-direction: column;
 }
-/* the card of a tracking missing: over the site, in the frame's bottom corner (it takes none of its height) */
-.browser-untracked {
-  --panel-gap: var(--space-3);
+/* the floating cards (a tracking, the access to every site, missing): over the site, in the frame's bottom corner,
+   one above the other (they take none of its height) */
+.browser-notices {
   position: absolute;
   right: var(--space-4);
   bottom: var(--space-4);
   width: min(320px, calc(100% - 2 * var(--space-4)));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.browser-notice {
+  --panel-gap: var(--space-3);
 }
 /* the bookmarks as suggestions, under the field */
 .browser-suggest {

@@ -10,6 +10,7 @@ import { useSyncExternalStore } from 'react';
 export type TrackState = 'none' | 'off' | 'on';
 export type FrameError = 'refused' | 'mixed' | 'failed';
 
+// asked alone: the access to every site (the frame's bypass, bypass.ts) has its own card (design.md, decision 12)
 const PERM: chrome.permissions.Permissions = { permissions: ['webNavigation'] };
 const ext = () => (typeof chrome !== 'undefined' && typeof chrome.permissions?.contains === 'function' ? chrome : null);
 
@@ -61,10 +62,17 @@ function subscribe(l: () => void) {
 
 /** The tracking's state, kept up to date. */
 export const useTrackState = () => useSyncExternalStore(subscribe, state, () => 'none' as const);
+/** The panel's tab (null: none, or not known yet). */
+export const usePanelTab = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => tab ?? null,
+    () => null,
+  );
 /** The same, outside a component (a chat link opened in the app). */
 export const trackState = (): TrackState => (start(), state());
 
-/** Asks the browser for the permission. Call it first in a click's handler, before any `await`. */
+/** Asks the browser for the permission, alone. Call it first in a click's handler, before any `await`. */
 export function askTracking(): Promise<boolean> {
   const c = ext();
   if (!c) return Promise.resolve(false);
