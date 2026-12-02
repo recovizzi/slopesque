@@ -91,6 +91,24 @@ describe('PollComposer', () => {
     expect(document.querySelector('.poll-composer-summary')?.textContent).toMatch(/validé à partir de 1 vote ·/);
   });
 
+  test('the choices reordered at the keyboard (↑ ↓ on the handle): the sent poll follows the new order', async () => {
+    render(<Kept />);
+    await userEvent.type(field('question'), 'Où on mange ?');
+    await userEvent.type(choice(0), 'Pizzeria');
+    await userEvent.type(choice(1), 'Japonais');
+    await userEvent.click(screen.getByRole('button', { name: '+ Ajouter un choix' }));
+    await userEvent.type(choice(2), 'Crêperie');
+    const handles = () => screen.getAllByRole('button', { name: 'Déplacer le choix' });
+    expect(handles()).toHaveLength(3);
+    handles()[2]!.focus();
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}');
+    expect([0, 1, 2].map(i => choice(i).value)).toEqual(['Crêperie', 'Pizzeria', 'Japonais']);
+    expect(document.activeElement).toBe(handles()[0]);
+    expect(screen.getByRole('status').textContent).toBe('Choix 1 sur 3');
+    await userEvent.click(screen.getByRole('button', { name: 'Envoyer dans le chat' }));
+    expect((sent[0]!.body as { choices: string[] }).choices).toEqual(['Crêperie', 'Pizzeria', 'Japonais']);
+  });
+
   test('sent into the chat, then blank again: duration and secret kept, the minimum back to its default', async () => {
     const onSent = vi.fn();
     render(<Kept onSent={onSent} />);

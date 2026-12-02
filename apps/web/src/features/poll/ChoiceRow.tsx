@@ -1,6 +1,7 @@
 // A choice (or a proposition of the gradient) being written: its field and its remove button; in « Choix définis »,
 // its picture too (optional): a thumbnail (its round ✕ removes it), the "+" menu (image, GIF, sticker, emoji) opening
-// downwards, and a file dropped on the row (the server says when it is not an image).
+// downwards, and a file dropped on the row (the server says when it is not an image). On its left, a handle moves
+// the row (pointer drag, or ↑ ↓ on the focused handle: PollCompose's useSortable).
 import { useRef } from 'react';
 import type { StickerView } from '@slopesque/shared';
 import {
@@ -14,6 +15,7 @@ import {
   Note,
   Popover,
   Pressable,
+  SortHandle,
   TextInput,
   Thumb,
   useDismiss,
@@ -41,6 +43,8 @@ interface ChoiceRowProps {
   onFile: (f: File) => void;
   onRemovePic: () => void;
   onRemove: () => void;
+  /** The handle's props (design's `useSortable`): the grip on the row's left moves it. */
+  handle: { 'data-sort-handle': number };
 }
 
 const anyFile = () => true; // the server checks it, and says when it is not an image
@@ -64,6 +68,7 @@ export function ChoiceRow(p: ChoiceRowProps) {
       accept={anyFile}
       onFile={p.onFile}
     >
+      <SortHandle {...p.handle} label="Déplacer le choix" />
       {withPics &&
         (p.pic ? (
           <Thumb

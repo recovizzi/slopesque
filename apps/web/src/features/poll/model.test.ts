@@ -161,3 +161,16 @@ describe('a poll of the chat (add-poll-app)', () => {
     });
   });
 });
+
+test('moveChoice: a row goes to its place with its picture and its key; out of range changes nothing', () => {
+  const pic: M.DraftPic = { src: 'a.png', kind: 'image', w: 4, h: 3 };
+  let d = M.addChoice(M.addChoice(M.emptyDraft()));
+  d = { ...d, choices: ['A', 'B', 'C', ''], pics: [null, pic, null, null] };
+  const keys = d.keys;
+  const m = M.moveChoice(d, 1, 3);
+  expect(m.choices).toEqual(['A', 'C', '', 'B']);
+  expect(m.pics[3]).toBe(pic);
+  expect(m.keys).toEqual([keys[0], keys[2], keys[3], keys[1]]);
+  expect(M.moveChoice(d, 1, 1)).toBe(d);
+  expect(M.moveChoice(d, 1, 9)).toBe(d);
+});

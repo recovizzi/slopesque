@@ -200,3 +200,22 @@ body.kit #app {
   padding-bottom: var(--space-3);
   white-space: nowrap;
 }
+
+/* Sortable demonstration (composites/Sortables.tsx) */
+.kit-sortable {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 240px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kit-sortable-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}

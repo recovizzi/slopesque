@@ -37,6 +37,7 @@ import '../design/composites/floating.css';
 import '../design/composites/toast.css';
 import '../design/composites/toolbar.css';
 import '../design/composites/scroll-area.css';
+import '../design/composites/sortable.css';
 import '../design/primitives/glass.css';
 import '../design/composites/lightbox.css';
 import '../design/game/stage.css';
