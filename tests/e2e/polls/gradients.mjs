@@ -10,7 +10,16 @@ export async function gradient1d({ h, g }) {
   await clickGradient(gc, 2, [0.8, 0]);
   check((await gc.locator('.g-dot.is-pending').count()) === 1, 'gradient 1D: my point placed before validating');
   await gc.getByRole('button', { name: 'Valider ma réponse' }).click();
-  check(await closed(hc), 'gradient 1D: closed when everyone answered');
+  // the host answers at the keyboard: the slider's point from its middle, → twice, Entrée
+  await hc.getByRole('slider').focus();
+  await h.page.keyboard.press('ArrowRight');
+  await h.page.keyboard.press('ArrowRight');
+  check(
+    (await hc.getByRole('slider').getAttribute('aria-valuenow')) !== '0',
+    'gradient 1D: the host moves his point with the arrows',
+  );
+  await h.page.keyboard.press('Enter');
+  check(await closed(hc), "gradient 1D: closed when everyone answered (Entrée sent the host's point)");
   const temps = await hc.locator('.poll-temps li').allTextContents();
   check(
     temps.length === 2 && (await hc.locator('.poll-temps li.win').textContent()).includes('Montagne'),
@@ -30,12 +39,12 @@ export async function gradient3({ h, g }) {
   await until(async () => (await hc.locator('.chat-poll-done').count()) === 1);
   check(
     (await gc.getByRole('button', { name: 'Terminer le sondage' }).count()) === 0,
-    'gradient 2D: only its host can end it',
+    'gradient 2D: only its author (the host who published it) can end it',
   );
   await hc.getByRole('button', { name: 'Terminer le sondage' }).click();
   check(
     (await closed(gc)) && (await gc.locator('.chat-poll-count').textContent()).includes('1 réponse'),
-    'gradient 2D: ended by its host, 1 answer',
+    'gradient 2D: ended by its author, 1 answer',
   );
   check(
     (await gc.getByRole('button', { name: 'Valider ma réponse' }).count()) === 0,
@@ -77,7 +86,9 @@ export async function gradient8({ h, g }) {
   check((await gc.locator('svg.gradient.g2 .g-corner').count()) === 8, 'gradient 2D: an octagon (8 corners)');
   await clickGradient(gc, 8, [0.62, 0]); // towards « Est »
   await gc.getByRole('button', { name: 'Valider ma réponse' }).click();
-  check(await closed(hc), 'gradient 8 corners: closed when everyone answered');
+  await until(async () => (await gc.locator('.chat-poll-done').count()) === 1);
+  await hc.getByRole('button', { name: 'Terminer le sondage' }).click();
+  check(await closed(hc), 'gradient 8 corners: ended by its author once Léa answered');
   check(
     (await hc.locator('.poll-temps li').count()) === 8 &&
       (await hc.locator('.poll-temps li.win').textContent()).includes('Est'),
