@@ -35,6 +35,7 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "SPECIAL_MENTIONS",
   "STORAGE",
   "UNREAD_CAP",
+  "activeIds",
   "activityChoice",
   "behindSide",
   "cardGameOf",
@@ -52,6 +53,7 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "hostGone",
   "hostStays",
   "intents",
+  "isActive",
   "isGifUrl",
   "isInsecureUrl",
   "isLocalUrl",
@@ -397,6 +399,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
     10800,
   ],
   "PRESENCE": {
+    "activeMs": 604800000,
     "goneMs": 300000,
     "graceMs": 15000,
     "hiddenTabMs": 30000,
