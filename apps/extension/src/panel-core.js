@@ -53,7 +53,8 @@ export function panel() {
     const card = document.createElement('div'),
       frame = document.createElement('iframe');
     card.className = 'card';
-    frame.allow = 'clipboard-write';
+    // fullscreen delegated: without it no frame inside the panel (a YouTube player, the Navigateur's site) may take it
+    frame.allow = 'clipboard-write; fullscreen';
     frame.title = 'Slopesque';
     card.append(frame);
     const grips = [-1, 1].map(dir => {
