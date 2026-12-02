@@ -210,7 +210,9 @@ export async function commands({ A, a, b }) {
   await say(a.frame, '/nimporte');
   check(
     await until(async () =>
-      (await note(a.frame)).includes('Commande inconnue : /nimporte. Commandes : /activity, /apps, /credit-social, /effet.'),
+      (await note(a.frame)).includes(
+        'Commande inconnue : /nimporte. Commandes : /activity, /apps, /credit-social, /effet.',
+      ),
     ),
     'an unknown command: said to me only, with the commands serving here',
   );
