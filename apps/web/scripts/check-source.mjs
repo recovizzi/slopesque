@@ -18,7 +18,8 @@
 //  10. the component library's guardrails, found by scripts/library-rules.mjs, strict (scripts/library-check.mjs): no
 //      root class of the library styled outside design/, no class styled only by another feature, layout values
 //      through tokens, every export of design/index.ts in the ?kit page, in a test and used by the app, no confirm( /
-//      alert( / prompt(, `as CSSProperties` only in design/, no block of declarations repeated in two stylesheets.
+//      alert( / prompt(, `as CSSProperties` only in design/, no block of declarations repeated in two stylesheets, no
+//      zone that scrolls by itself outside the ScrollArea (scripts/raw-scrolls.mjs).
 // Exceptions: scripts/source-allowlist.mjs, each one named with its reason (the lists only shrink).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +27,7 @@ import { designLayerProblems } from './design-layers.mjs';
 import { effectEventCalls } from './effect-events.mjs';
 import { libraryProblems } from './library-check.mjs';
 import { LIBRARY_CLASSES, measures } from './library-rules.mjs';
+import { rawScrolls } from './raw-scrolls.mjs';
 import * as allowlist from './source-allowlist.mjs';
 
 const { COLOURS_TS, CONTROLS, CSS_IMPORTS, DOM_BUILD, HTML } = allowlist;
@@ -236,7 +238,8 @@ errors.push(...designLayerProblems(SRC, files));
 
 // ---- the library's guardrails (10): every finding is an error, unless it is a named exception
 const library = measures(SRC, files);
-errors.push(...library.strict, ...libraryProblems(library.lists, allowlist));
+const RAW_SCROLL = rawScrolls(files, f => fs.readFileSync(path.join(SRC, f), 'utf8'));
+errors.push(...library.strict, ...libraryProblems({ ...library.lists, RAW_SCROLL }, allowlist));
 
 if (errors.length) {
   console.error(errors.map(e => `✗ ${e}`).join('\n'));
