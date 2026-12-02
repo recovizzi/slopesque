@@ -22,7 +22,7 @@ import { activityOf } from './room-rules.js';
 const isActivity = (x: unknown): x is Activity =>
   typeof x === 'object' && x !== null && 'key' in x && 'label' in x && 'view' in x;
 
-/** The protocol's order of the activities (chat, disk, poll, wheel, cards, lowtide): the hub runs them in it, so the
+/** The protocol's order of the activities (chat, disk, wheel, cards, lowtide): the hub runs them in it, so the
  *  rounds a switch cancels are said in it (« le tour du Demi-disque et la manche du Trou du cul sont annulés »). */
 const ORDER: readonly string[] = Object.keys(ACTIVITY_NAMES);
 

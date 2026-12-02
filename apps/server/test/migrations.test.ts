@@ -109,4 +109,34 @@ describe.skipIf(!up)('data migrations', () => {
       for (const [, activity] of before) expect(activityChoice.parse(activity)).toEqual(activity); // the wire's shape
     });
   });
+
+  it('0009: a room left on the Sondage back to the Chat, its settings and its running poll dropped (twice: the same)', async () => {
+    const before: [object, object][] = [
+      [
+        {
+          activity: { activity: 'poll' },
+          poll: { seconds: 900, secret: true, round: 3 },
+          live: { poll: 'Où ?' },
+          scope: 5,
+        },
+        { activity: { activity: 'chat' }, live: {}, scope: 5 },
+      ],
+      [
+        { activity: { activity: 'wheel' }, poll: { seconds: 300 }, live: { cards: 'tarot' } },
+        { activity: { activity: 'wheel' }, live: { cards: 'tarot' } },
+      ],
+      [
+        { activity: { activity: 'disk', mode: 'ray' }, scope: 2 },
+        { activity: { activity: 'disk', mode: 'ray' }, scope: 2 },
+      ],
+      [{ cards: { bots: 'fort' } }, { cards: { bots: 'fort' } }],
+    ];
+    await sql.begin(async tx => {
+      await tx`create temporary table rooms (id serial primary key, rules jsonb not null) on commit drop`;
+      for (const [rules] of before) await tx`insert into rooms (rules) values (${tx.json(rules)})`;
+      for (let i = 0; i < 2; i++) await tx.unsafe(migration('0009_remove_poll_activity'));
+      const rows = await tx<{ rules: Record<string, unknown> }[]>`select rules from rooms order by id`;
+      expect(rows.map(r => r.rules)).toEqual(before.map(([, rules]) => rules));
+    });
+  });
 });

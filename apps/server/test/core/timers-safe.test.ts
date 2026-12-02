@@ -1,17 +1,12 @@
-// A room's timers never crash the server (safely.ts): a dependency that throws inside the Roulette's spin, the poll's
-// time, a vote's time or a presence grace is logged (room, what failed), never an unhandled rejection, and the room's
+// A room's timers never crash the server (safely.ts): a dependency that throws inside the Roulette's spin, a vote's
+// time or a presence grace is logged (room, what failed), never an unhandled rejection, and the room's
 // state stays sensible; a room deleted meanwhile is skipped quietly. @nestjs/testing, fake timers, no database.
 import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PRESENCE } from '@slopesque/shared';
 import { VOTE_MS, type Vote } from '@slopesque/engines';
-import { PollActivity } from '../../src/activities/poll/poll.service.js';
-import { ChatPolls } from '../../src/activities/poll/chat-poll.service.js';
-import { PollDrafts } from '../../src/activities/poll/poll-drafts.service.js';
 import { WheelActivity } from '../../src/activities/wheel/wheel.service.js';
-import { MediaService } from '../../src/media/media.service.js';
-import { RoomLibrary } from '../../src/chat/library.service.js';
 import { ChatService } from '../../src/chat/chat.service.js';
 import { Activities } from '../../src/rooms/activities.service.js';
 import { ActivitySwitch } from '../../src/rooms/activity-switch.service.js';
@@ -100,53 +95,6 @@ describe('the Roulette’s spin', () => {
     expect(await unhandledDuring(async () => void (await vi.advanceTimersByTimeAsync(60_000)))).toEqual([]);
     expect(errors).not.toHaveBeenCalled();
     expect(info.mock.calls.map(c => String(c[0])).some(l => l.includes('skipped, the room was deleted'))).toBe(true);
-  });
-});
-
-describe('the poll’s time', () => {
-  it('a failing close is logged, nothing unhandled, the results still shown', async () => {
-    const rt = playing(room({ hostId: 'a' })),
-      reg = registry(rt);
-    let lives = 0;
-    const events = { emitEach: vi.fn(async () => {}) };
-    const module = await Test.createTestingModule({
-      providers: [
-        PollActivity,
-        PollDrafts,
-        {
-          provide: RoomRegistry,
-          useValue: {
-            ...reg.value,
-            saveRules: async () => {},
-            setLive: async () => {
-              if (lives++) throw new Error('the database is gone'); // the opening goes, the closing fails
-            },
-          },
-        },
-        { provide: RoomEvents, useValue: events },
-        { provide: ChatPolls, useValue: {} },
-        { provide: MediaService, useValue: { keepFor: async () => {} } },
-        { provide: RoomLibrary, useValue: {} },
-        { provide: ActivitySwitch, useValue: { enter: async () => {} } },
-        { provide: RoomMembers, useValue: { playing: async () => new Set<string>() } },
-        { provide: RoomVoice, useValue: { say: async () => {} } },
-      ],
-    }).compile();
-    const poll = module.get(PollActivity);
-    poll.init(rt);
-    await poll.publish(rt, 'a', { kind: 'free', question: 'Q ?', choices: [], pics: [] });
-    expect(rt.slots.poll.phase).toBe('open');
-    const errors = loggedErrors();
-    events.emitEach.mockClear();
-    const unhandled = await unhandledDuring(async () => {
-      await vi.advanceTimersByTimeAsync(rt.slots.poll.seconds * 1000 + 1);
-    });
-    expect(unhandled).toEqual([]);
-    expect(errors.mock.calls.map(c => String(c[0]))).toEqual([
-      `${where(rt)}the poll close failed: the database is gone`,
-    ]);
-    expect(rt.slots.poll.phase).toBe('results');
-    expect(events.emitEach).toHaveBeenCalledOnce();
   });
 });
 

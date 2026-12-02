@@ -91,8 +91,8 @@ describe('RoomRegistry', () => {
     const rt = playing(room({ hostId: 'h' }));
     expect(activityOf(rt)).toEqual({ activity: 'chat' });
     expect(scopeOf(rt)).toBe('chat#0');
-    rt.room = { ...rt.room, rules: { activity: { activity: 'poll' }, scope: 3 } };
-    expect(scopeOf(rt)).toBe('poll#3');
+    rt.room = { ...rt.room, rules: { activity: { activity: 'wheel' }, scope: 3 } };
+    expect(scopeOf(rt)).toBe('wheel#3');
     expect(() => requireHost(rt, 'x')).toThrow("Seul l'hôte peut faire ça.");
     expect(() => requireHost(rt, 'h')).not.toThrow();
   });

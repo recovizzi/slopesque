@@ -39,11 +39,12 @@ describe('the activity choice', () => {
       { activity: 'cards', cardGame: 'holdem', players: 9 },
       { activity: 'cards', cardGame: 'bridge', players: null },
       { activity: 'quiz' },
+      { activity: 'poll' }, // the Sondage is no activity any more (openspec: remove-poll-activity)
     ])
       expect(activityChoice.safeParse(c).success).toBe(false);
   });
   it("keeps none of another activity's fields", () => {
-    expect(activityChoice.parse({ activity: 'poll', cardGame: 'tarot', mode: 'ray' })).toEqual({ activity: 'poll' });
+    expect(activityChoice.parse({ activity: 'wheel', cardGame: 'tarot', mode: 'ray' })).toEqual({ activity: 'wheel' });
     expect(activityChoice.parse({ activity: 'cards', cardGame: 'tdc', players: 5, mode: 'ray' })).toEqual({
       activity: 'cards',
       cardGame: 'tdc',
@@ -54,7 +55,7 @@ describe('the activity choice', () => {
     expect(cardsChoice('tarot')).toEqual({ activity: 'cards', cardGame: 'tarot', players: null });
     expect(cardsChoice('holdem', 4)).toEqual({ activity: 'cards', cardGame: 'holdem', players: 4 });
     expect(cardGameOf(cardsChoice('holdem'))).toBe('holdem');
-    expect(cardGameOf({ activity: 'poll' })).toBe('tdc');
+    expect(cardGameOf({ activity: 'wheel' })).toBe('tdc');
     expect(scoreKey({ activity: 'disk', mode: null })).toBe('disk');
     expect(scoreKey(cardsChoice('tarot'))).toBe('tarot');
     expect(scoreKey({ activity: 'wheel' })).toBeNull();
@@ -67,7 +68,7 @@ describe('the same choice, and how the chat says one', () => {
   it('resolves a format left to the table', () => {
     expect(resolveChoice(cardsChoice('tarot'), table)).toEqual(tarot5);
     expect(resolveChoice({ activity: 'disk', mode: null }, table)).toEqual({ activity: 'disk', mode: 'amphi' });
-    expect(resolveChoice({ activity: 'poll' }, table)).toEqual({ activity: 'poll' });
+    expect(resolveChoice({ activity: 'wheel' }, table)).toEqual({ activity: 'wheel' });
   });
   it('the same game at the same number of players, the same mode, an activity without format: the same', () => {
     const same = (now: ActivityChoice, to: ActivityChoice) => sameChoice(now, to, table);
@@ -75,11 +76,11 @@ describe('the same choice, and how the chat says one', () => {
     expect(same(tarot5, cardsChoice('tarot'))).toBe(true);
     expect(same(tarot5, cardsChoice('tarot', 4))).toBe(false); // the game played, other settings: a change
     expect(same(tarot5, cardsChoice('holdem', 6))).toBe(false);
-    expect(same({ activity: 'poll' }, tarot5)).toBe(false);
+    expect(same({ activity: 'wheel' }, tarot5)).toBe(false);
     expect(same({ activity: 'disk', mode: 'amphi' }, { activity: 'disk', mode: null })).toBe(true);
     expect(same({ activity: 'disk', mode: 'amphi' }, { activity: 'disk', mode: 'ray' })).toBe(false);
-    expect(same({ activity: 'poll' }, { activity: 'poll' })).toBe(true);
-    expect(same({ activity: 'chat' }, { activity: 'poll' })).toBe(false);
+    expect(same({ activity: 'wheel' }, { activity: 'wheel' })).toBe(true);
+    expect(same({ activity: 'chat' }, { activity: 'wheel' })).toBe(false);
   });
   it('names a game with its number of players when it has several', () => {
     expect(choiceLabel(tarot5)).toBe('Tarot à 5');
