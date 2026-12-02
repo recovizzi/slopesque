@@ -4,7 +4,7 @@
 // change my code, the personal app shown (features/apps/store.ts, openspec add-personal-apps); and, once for the panel, the
 // hover tip of the names behind a count and the Toasts (the errors of my actions outside the chat: the store's fail),
 // and the image viewer, over everything under the header (openspec: add-image-viewer).
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { newCode } from '@slopesque/engines';
 import { useBodyClasses, useIconSeen, useShellEscape, useTheme, useUnreadChat, useVoteOpensChat } from './hooks';
 import { Header } from './Header';
@@ -41,6 +41,11 @@ export function App() {
   // the personal apps of this server and account, found again on the device; one shown: the chat goes to the drawer
   const scope = appsScope(device.server, account?.id ?? '');
   useLayoutEffect(() => useApps.getState().load(scope), [scope]);
+  // an app left out of the foreground for a week closes by itself: checked at load (above), then every ten minutes
+  useEffect(() => {
+    const t = setInterval(() => useApps.getState().sweep(), 10 * 60_000);
+    return () => clearInterval(t);
+  }, []);
   const shown = useApps(s => s.active),
     launcher = useApps(s => s.launcher) && !blocked,
     app = !blocked && !!shown;

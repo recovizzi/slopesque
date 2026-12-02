@@ -5,7 +5,7 @@
 import { create } from 'zustand';
 import { loadOpenApps, saveOpenApps } from '../../lib/app-memory';
 import { forget } from './memory';
-import { close, NO_APPS, opening, restore, show, toRoom, type AppsState } from './model';
+import { close, idle, NO_APPS, opening, restore, show, toRoom, type AppsState } from './model';
 import { openable } from './registry';
 
 export type AppsAsk = { kind: 'close'; id: string } | { kind: 'sixth'; id: string; oldest: string };
@@ -20,6 +20,9 @@ interface AppsStore extends AppsState {
   load(scope: string): void;
   /** Show `id`: moved to the left, or opened — after a confirmation when 5 are open. Closes the launcher. */
   launch(id: string): void;
+  /** Closes the open apps left out of the foreground for a week (memory freed, no confirmation); the one shown
+   *  counts as in the foreground. Run when the apps are loaded and now and then. */
+  sweep(now?: number): void;
   /** Back to the room's activity (the apps stay open). */
   toRoom(): void;
   setLauncher(open: boolean): void;
@@ -60,6 +63,7 @@ export const useApps = create<AppsStore>((set, get) => {
     load: scope => {
       if (scope === get().scope) return;
       set({ ...restore(scope ? loadOpenApps(scope) : null, openable), scope, dots: {}, ask: null, launcher: false });
+      get().sweep();
     },
     launch: id => {
       if (!openable(id)) return;
@@ -68,7 +72,17 @@ export const useApps = create<AppsStore>((set, get) => {
       if (o.kind === 'full') set({ ask: { kind: 'sixth', id, oldest: o.oldest } });
       else commit(show(s, id, Date.now()), { launcher: false });
     },
-    toRoom: () => commit(toRoom(get()), { launcher: false }),
+    sweep: (now = Date.now()) => {
+      const s = get();
+      // the app shown is in the foreground: a panel left open on it keeps it
+      let next: AppsState = { ...s, open: s.open.map(o => (o.id === s.active ? { ...o, seen: now } : o)) };
+      const gone = idle(next, now);
+      for (const id of gone) next = close(next, id);
+      const dots = gone.reduce((d, id) => undot(d, id), s.dots);
+      commit(next, gone.length ? { dots, ask: null } : {});
+      if (s.scope) for (const id of gone) forget(s.scope, id);
+    },
+    toRoom: () => commit(toRoom(get(), Date.now()), { launcher: false }),
     setLauncher: launcher => set({ launcher }),
     askClose: id => set({ ask: { kind: 'close', id } }),
     accept: () => {
