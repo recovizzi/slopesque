@@ -3,9 +3,10 @@
 // Tab applies the one chosen (the first once the text filters): it fills the field, never opens; Tab without one moves
 // on. A click on one opens it. Entrée opens the text, never a suggestion. Its ✕ (or Maj+Suppr on the one chosen)
 // removes the bookmark. Échap closes the list; a click in the field opens it again. The field follows the page shown
-// while it isn't being edited.
+// while it isn't being edited. Its protocol (http grey, https green with a lock) is the prefix fused to it.
 import { useId, useState, type KeyboardEvent } from 'react';
-import { cls, IconButton, TextInput } from '../../design';
+import { cls, IconButton, InputGroup, TextInput } from '../../design';
+import { protocolOf } from '../../lib/address';
 
 export interface AddressFieldProps {
   /** The address shown (the page's), null: none. */
@@ -33,6 +34,7 @@ export function AddressField({ address, bookmarks, onOpen, onRemove }: AddressFi
     setSeen(address);
     if (!editing) setText(address ?? '');
   }
+  const protocol = address ? protocolOf(address) : null;
   const items = open ? suggestionsFor(bookmarks, text, typed) : [];
   const at = chosen < items.length ? chosen : -1;
   const close = () => {
@@ -71,40 +73,47 @@ export function AddressField({ address, bookmarks, onOpen, onRemove }: AddressFi
   };
   return (
     <div className="browser-field">
-      <TextInput
-        type="text"
-        name="address"
-        className="browser-address"
-        role="combobox"
-        aria-label="Adresse du site"
-        aria-autocomplete="list"
-        aria-expanded={items.length > 0}
-        aria-controls={`${id}-list`}
-        aria-activedescendant={at >= 0 ? `${id}-${at}` : undefined}
-        placeholder="Adresse du site (ex. fr.wikipedia.org)"
-        autoComplete="off"
-        spellCheck={false}
-        value={text}
-        onChange={e => {
-          setText(e.target.value);
-          setEditing(true);
-          setTyped(true);
-          setOpen(true);
-          setChosen(0);
-        }}
-        onFocus={e => {
-          setEditing(true);
-          setOpen(true);
-          setTyped(false);
-          e.currentTarget.select();
-        }}
-        onClick={() => setOpen(true)}
-        onBlur={() => {
-          setEditing(false);
-          close();
-        }}
-        onKeyDown={key}
-      />
+      <InputGroup
+        addon={protocol}
+        tone={protocol === 'https' ? 'ok' : 'neutral'}
+        icon={protocol === 'https' ? 'lock' : undefined}
+        addonTitle={protocol === 'https' ? 'Connexion chiffrée (https)' : 'Connexion non chiffrée (http)'}
+      >
+        <TextInput
+          type="text"
+          name="address"
+          className="browser-address"
+          role="combobox"
+          aria-label="Adresse du site"
+          aria-autocomplete="list"
+          aria-expanded={items.length > 0}
+          aria-controls={`${id}-list`}
+          aria-activedescendant={at >= 0 ? `${id}-${at}` : undefined}
+          placeholder="Adresse du site (ex. fr.wikipedia.org)"
+          autoComplete="off"
+          spellCheck={false}
+          value={text}
+          onChange={e => {
+            setText(e.target.value);
+            setEditing(true);
+            setTyped(true);
+            setOpen(true);
+            setChosen(0);
+          }}
+          onFocus={e => {
+            setEditing(true);
+            setOpen(true);
+            setTyped(false);
+            e.currentTarget.select();
+          }}
+          onClick={() => setOpen(true)}
+          onBlur={() => {
+            setEditing(false);
+            close();
+          }}
+          onKeyDown={key}
+        />
+      </InputGroup>
       <ul className="browser-suggest" id={`${id}-list`} role="listbox" aria-label="Signets" hidden={!items.length}>
         {items.map((b, i) => (
           <li

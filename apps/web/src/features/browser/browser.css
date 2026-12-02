@@ -1,4 +1,4 @@
-/* The Navigateur (BrowserApp.tsx, AddressField.tsx, BrowserParts.tsx): its bar (the pill, the address field and its
+/* The Navigateur (BrowserApp.tsx, AddressField.tsx, BrowserParts.tsx): its bar (the address field and its
    suggestions, the buttons), its notes, the site's frame, its default background and its failure card. It fills its
    pane (the registry's layout: 'fill'). `--browser-tint` (set on .browser: the app's colour) tints the halo. */
 /* on .browser, not :root: the halo reads --browser-tint, set there */
@@ -20,9 +20,6 @@
   align-items: center;
   gap: var(--space-3);
 }
-.browser-pill {
-  flex: none;
-}
 .browser-field {
   position: relative;
   flex: 1;
@@ -32,6 +29,22 @@
   width: 100%;
   font-family: var(--font-mono);
   font-size: var(--text-sm);
+}
+.browser-stage {
+  position: relative;
+  isolation: isolate; /* the card above the site, in its own stacking context */
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* the card of a tracking missing: over the site, in the frame's bottom corner (it takes none of its height) */
+.browser-untracked {
+  --panel-gap: var(--space-3);
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  width: min(320px, calc(100% - 2 * var(--space-4)));
 }
 /* the bookmarks as suggestions, under the field */
 .browser-suggest {

@@ -17,7 +17,7 @@ vi.mock('../../app/net', () => ({
 const { useStore } = await import('../../app/store');
 const { useApps } = await import('../apps/store');
 const { NO_APPS } = await import('../apps/model');
-const { BrowserApp, NO_TRACKING, shareBlocked } = await import('./BrowserApp');
+const { BrowserApp, shareBlocked } = await import('./BrowserApp');
 const { openInBrowser } = await import('./open');
 
 beforeEach(() => {
@@ -52,11 +52,11 @@ test('the default background, then an address opened: https:// added, its pill, 
   expect(frame()?.getAttribute('src')).toBe('https://fr.wikipedia.org/');
   expect(frame()?.getAttribute('sandbox')).not.toContain('allow-top-navigation');
   expect(field().value).toBe('https://fr.wikipedia.org/');
-  expect(document.querySelector('.browser-pill')?.textContent).toBe('https');
-  expect(document.querySelector('.browser-pill')?.classList.contains('ok')).toBe(true);
+  expect(document.querySelector('.input-addon')?.textContent).toBe('https');
+  expect(document.querySelector('.input-addon')?.classList.contains('ok')).toBe(true);
   await go('http://plain.example');
-  expect(document.querySelector('.browser-pill')?.textContent).toBe('http');
-  expect(document.querySelector('.browser-pill')?.classList.contains('neutral')).toBe(true);
+  expect(document.querySelector('.input-addon')?.textContent).toBe('http');
+  expect(document.querySelector('.input-addon')?.classList.contains('ok')).toBe(false);
   unmount();
   render(<BrowserApp />);
   expect(frame()?.getAttribute('src')).toBe('http://plain.example/');
@@ -100,14 +100,35 @@ test('bookmarks: toggled; suggestions on focus, filtered as typed; Tab applies, 
   expect(options()).toEqual(['https://jeux.example/regles']);
 });
 
-test('Partager blocked without tracking, its reason said; the reasons in order', async () => {
+test('the pill is the prefix of the field: inside its group, before it', async () => {
+  render(<BrowserApp />);
+  expect(document.querySelector('.input-addon')).toBeNull();
+  await go('fr.wikipedia.org');
+  const addon = document.querySelector('.input-addon');
+  expect(addon?.nextElementSibling).toBe(field());
+  expect(addon?.parentElement?.classList.contains('input-group')).toBe(true);
+});
+
+test('Partager blocked without tracking, its reason said; the floating card closed, kept, brought back', async () => {
   render(<BrowserApp />);
   await go('fr.wikipedia.org');
   const share = screen.getByRole('button', { name: 'Partager dans le chat' });
   expect(share.getAttribute('aria-disabled')).toBe('true');
-  await userEvent.click(share);
-  expect(screen.getByRole('alert').textContent).toBe(NO_TRACKING);
   expect(sent).toEqual([]);
+  // no `chrome` here: the tracking is impossible, so the card says so (no « Autoriser le suivi »)
+  const card = () => screen.queryByRole('group', { name: 'Suivi de navigation' });
+  expect(card()?.textContent).toContain('pas possible ici');
+  expect(card()?.closest('.browser-stage')?.contains(frame())).toBe(true); // over the frame's area
+  await userEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+  expect(card()).toBeNull();
+  expect(document.activeElement).toBe(share);
+  await go('autre.example'); // not back at each address
+  expect(card()).toBeNull();
+  await userEvent.click(share);
+  expect(card()).not.toBeNull();
+  expect(sent).toEqual([]);
+  await userEvent.keyboard('{Escape}');
+  expect(card()).toBeNull();
   expect(shareBlocked('on', false, 'https://a.fr/', false)).toBe('Rejoins un salon pour partager une adresse.');
   expect(shareBlocked('on', true, null, false)).toBe('Ouvre un site pour partager son adresse.');
   expect(shareBlocked('on', true, 'https://a.fr/', true)).toBe('Ouvre un site pour partager son adresse.');

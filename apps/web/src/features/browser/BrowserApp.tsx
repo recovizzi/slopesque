@@ -1,18 +1,20 @@
 // The Navigateur, a personal app (openspec: add-browser-app): a site opened by its address in a restricted frame, the
-// bar above it — its protocol's pill, the address field (AddressField: the bookmarks as suggestions), Recharger,
+// bar above it — the address field (AddressField: its protocol's pill as prefix, the bookmarks as suggestions), Recharger,
 // Partager (the address in the chat), Signet —, its default background (BrowserHome) or the card of a site it can't
 // show (BrowserFailure). The address followed while browsing, and a site refusing the frame seen, through the optional
 // webNavigation permission (tracking.ts), asked at the first opening of an address; without it, a note says so and
-// sharing is blocked. Its memory (useAppMemory, on the device): the bookmarks, the last address, `asked`.
+// sharing is blocked, said by a floating card over the site (TrackingCard; « Fermer » kept as `hidden`, Partager brings
+// it back). Its memory (useAppMemory, on the device): the bookmarks, the last address, `asked`, `hidden`.
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Badge, Button, cssVars, IconButton, Note, Stack } from '../../design';
+import { cssVars, IconButton, Note } from '../../design';
 import { hostOf, protocolOf, readAddress } from '../../lib/address';
 import { useAppMemory } from '../apps/api';
 import { appColor, appOf } from '../apps/registry';
 import { AddressField } from './AddressField';
 import { BrowserFailure, BrowserHome, type Failure } from './BrowserParts';
+import { TrackingCard } from './TrackingCard';
 import { APP, askOnce, onOpenRequest } from './open';
 import { secureAbove, useTrackState, watchFrame } from './tracking';
 
@@ -34,7 +36,10 @@ export function BrowserApp() {
     inRoom = useStore(s => !!s.room);
   const [bookmarks, setBookmarks] = useAppMemory<string[]>(APP, 'bookmarks', []),
     [last, setLast] = useAppMemory<string | null>(APP, 'url', null),
-    [asked, setAsked] = useAppMemory(APP, 'asked', false);
+    [asked, setAsked] = useAppMemory(APP, 'asked', false),
+    [hidden, setHidden] = useAppMemory(APP, 'trackingCardHidden', false);
+  const [recalled, setRecalled] = useState(false); // the card asked for by Partager, blocked
+  const shareButton = useRef<HTMLButtonElement>(null);
   // the frame: its address as given (a new one, or Recharger: made again, `n`); `shown`: the page's, followed
   const [frame, setFrame] = useState(() => ({ src: last, n: 0 })),
     [shown, setShown] = useState(last),
@@ -87,6 +92,10 @@ export function BrowserApp() {
 
   const why = shareBlocked(track, inRoom, shown, !!failure);
   const share = async () => {
+    if (track !== 'on') {
+      setHidden(false);
+      return setRecalled(true);
+    }
     if (why || !shown) return setMessage(why);
     const r = await request('chat:send', { text: shown, replyTo: null, mentions: [] });
     if (r.ok) useStore.getState().toast('Adresse partagée dans le chat', 'ok');
@@ -99,22 +108,18 @@ export function BrowserApp() {
   };
   const reload = () => load(shown ?? frame.src ?? '');
   const app = appOf(APP);
-  // the note of a tracking missing: refused (once asked), or impossible here
+  // the card of a tracking missing: refused (once asked), or impossible here; hidden by « Fermer », until Partager
   const untracked = !!frame.src && (track === 'none' || (track === 'off' && asked));
+  const card = track !== 'on' && ((untracked && !hidden) || recalled);
+  const closeCard = () => {
+    setHidden(true);
+    setRecalled(false);
+    shareButton.current?.focus();
+  };
 
   return (
     <div className="browser" style={cssVars({ 'browser-tint': app ? appColor(app) : null })}>
       <div className="browser-bar">
-        {shown && (
-          <Badge
-            tone={protocolOf(shown) === 'https' ? 'ok' : 'neutral'}
-            icon={protocolOf(shown) === 'https' ? 'lock' : undefined}
-            className="browser-pill"
-            title={protocolOf(shown) === 'https' ? 'Connexion chiffrée (https)' : 'Connexion non chiffrée (http)'}
-          >
-            {protocolOf(shown)}
-          </Badge>
-        )}
         <AddressField
           address={shown}
           bookmarks={bookmarks}
@@ -127,6 +132,7 @@ export function BrowserApp() {
           label="Partager dans le chat"
           title={why ?? 'Partager l’adresse dans le chat'}
           tip
+          ref={shareButton}
           aria-disabled={why ? true : undefined}
           className={why ? 'is-blocked' : undefined}
           onClick={() => void share()}
@@ -146,35 +152,31 @@ export function BrowserApp() {
           {message}
         </Note>
       )}
-      {untracked && (
-        <Stack dir="row" wrap align="center" gap={3} className="browser-untracked">
-          <Note as="span">
-            {track === 'none'
-              ? 'Le suivi de navigation n’est pas possible ici : l’adresse n’est pas suivie, le partage est bloqué.'
-              : 'Suivi de navigation non autorisé : l’adresse affichée ne suit pas tes clics dans le site, le partage est bloqué, et un site qui refuse l’affichage ici montre la page d’erreur du navigateur.'}
-          </Note>
-          {track === 'off' && (
-            <Button variant="ghost" size="sm" onClick={() => void askOnce(false, setAsked)}>
-              Autoriser le suivi
-            </Button>
-          )}
-        </Stack>
-      )}
-      {!frame.src ? (
-        <BrowserHome bookmarks={bookmarks} onOpen={url => void open(url)} />
-      ) : failure ? (
-        <BrowserFailure failure={failure} onRetry={reload} />
-      ) : (
-        <iframe
-          key={`${frame.n}-${track}`}
-          className="browser-frame"
-          src={frame.src}
-          title={`Site : ${hostOf(shown ?? frame.src)}`}
-          sandbox={SANDBOX}
-          referrerPolicy="no-referrer"
-          allow="fullscreen; autoplay; clipboard-write"
-        />
-      )}
+      <div className="browser-stage">
+        {!frame.src ? (
+          <BrowserHome bookmarks={bookmarks} onOpen={url => void open(url)} />
+        ) : failure ? (
+          <BrowserFailure failure={failure} onRetry={reload} />
+        ) : (
+          <iframe
+            key={`${frame.n}-${track}`}
+            className="browser-frame"
+            src={frame.src}
+            title={`Site : ${hostOf(shown ?? frame.src)}`}
+            sandbox={SANDBOX}
+            referrerPolicy="no-referrer"
+            allow="fullscreen; autoplay; clipboard-write"
+          />
+        )}
+        {card && (
+          <TrackingCard
+            track={track === 'none' ? 'none' : 'off'}
+            focus={recalled}
+            onAllow={() => void askOnce(false, setAsked)}
+            onClose={closeCard}
+          />
+        )}
+      </div>
     </div>
   );
 }
