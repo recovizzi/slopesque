@@ -9,6 +9,7 @@ import { request, upload } from '../../../app/net';
 import { useStore } from '../../../app/store';
 import { expandCodes, loadCodes, type CustomEmoji } from '../../../lib/emoji';
 import { lightImage } from '../../../lib/light-image';
+import { useApps } from '../../apps/store';
 import { contextOf, runCommand, type CommandWindow, type Sending } from '../commands';
 import type { Attachments } from './useAttachments';
 
@@ -62,6 +63,13 @@ export function outgoing(text: string, custom: CustomEmoji[], picked: readonly {
   return { text: sent, mentions };
 }
 
+/** /apps: the launcher open (as the « Applis » bubble does), or an app shown. */
+function openApps(app: string | null) {
+  const { setLauncher, launch } = useApps.getState();
+  if (app) launch(app);
+  else setLauncher(true);
+}
+
 export function useSend(d: SendDeps) {
   const note = (text: string) => useStore.getState().set({ note: text });
   /** The field focused again once sent (from the field or « Envoyer »), unless the player went on elsewhere while
@@ -80,6 +88,7 @@ export function useSend(d: SendDeps) {
     note('');
     if (o.do === 'note') note(o.text);
     else if (o.do === 'open') d.onModal(o.window);
+    else if (o.do === 'apps') openApps(o.app);
     else if (o.do === 'scream') await scream(o.emoji);
     else await sent(o);
   }

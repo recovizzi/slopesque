@@ -45,7 +45,7 @@ describe('the registry', () => {
   });
 
   test.each([
-    ['/', ['activity', 'hote', 'credit-social', 'kick', 'effet']],
+    ['/', ['activity', 'apps', 'hote', 'credit-social', 'kick', 'effet']],
     ['/c', ['credit-social']],
     ['/ACT', ['activity']],
     ['/x', []],
@@ -158,7 +158,7 @@ describe('running a command', () => {
     ['/kick Hugo', { do: 'send', intent: 'kick:ask', body: { name: 'Hugo' } }],
     [
       '/nimporte quoi',
-      note('Commande inconnue : /nimporte. Commandes : /activity, /hote, /credit-social, /kick, /effet.'),
+      note('Commande inconnue : /nimporte. Commandes : /activity, /apps, /hote, /credit-social, /kick, /effet.'),
     ],
   ])('%j', (text, outcome) => {
     expect(runCommand(text, ctx)).toMatchObject(outcome);
