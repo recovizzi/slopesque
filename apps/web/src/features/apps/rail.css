@@ -25,6 +25,10 @@
 }
 /* the open apps: they alone scroll (the wheel, a drag: motion.ts), in a ScrollArea (its thin bar: no arrows, no room
    taken, the header never changes height) */
+/* its strip (where the thumb grows and is grabbed) narrower than elsewhere: the bubbles' names are just above it */
+.app-open-scroll {
+  --scroll-hit: 6px;
+}
 .app-open {
   position: relative; /* the bubbles' offsetLeft, for their moves */
   display: flex;
