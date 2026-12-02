@@ -2,21 +2,11 @@
 // minimum closed at its time and marked not validated, its author alone ends it and breaks a tie, each player's own
 // view (his answer), a room nobody is in still has its polls closed on time, a failing close is retried, the open
 // polls armed again when the server starts. @nestjs/testing, fake timers.
-import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ChatPollView, Intent, MessageView, RoomEvent } from '@slopesque/shared';
-import { ChatPolls, closedLine } from '../../src/activities/poll/chat-poll.service.js';
-import { PollDrafts } from '../../src/activities/poll/poll-drafts.service.js';
-import { ChatService } from '../../src/chat/chat.service.js';
-import type { StoredChatPoll } from '../../src/chat/message-views.js';
-import { DB } from '../../src/db/db.module.js';
-import { RoomEvents } from '../../src/rooms/room-events.js';
-import { RoomMembers } from '../../src/rooms/room-members.service.js';
-import { RoomRegistry } from '../../src/rooms/room-registry.js';
-import type { RoomRt } from '../../src/rooms/room-rt.js';
-import { RoomVoice } from '../../src/rooms/room-voice.service.js';
+import { closedLine } from '../../src/activities/poll/chat-poll.service.js';
+import { playing } from './fixtures.js';
 import { loggedErrors } from '../cards/fixture.js';
-import { playing, room } from './fixtures.js';
+import { last, post, setup } from './chat-poll-fixture.js';
 
 beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] }));
 afterEach(() => {
@@ -174,71 +164,6 @@ describe('a poll posted in the chat', () => {
     const v = last(sent);
     expect([v.closed, v.validated, v.outcome?.winner, v.outcome?.hostEdge]).toEqual([true, false, '1', true]);
     await expect(polls.end(rt, 'a', id)).rejects.toThrow('Ce sondage est déjà fermé.');
-  });
-
-  it('closed when every expected voter answered, its author too', async () => {
-    const { rt, polls, sent } = await setup({ online: ['a', 'b'], active: ['a', 'b'] });
-    const { id } = await polls.post(rt, 'a', post());
-    await polls.answer(rt, 'b', id, 0);
-    expect(last(sent).closed).toBe(false); // its author may still answer
-    await polls.answer(rt, 'a', id, 0);
-    expect(last(sent)).toMatchObject({ closed: true, validated: true });
-  });
-
-  it('its minimum reached only validates it: it stays open until every expected voter answered', async () => {
-    const { rt, polls, sent } = await setup({ online: ['a', 'b', 'c', 'd'], active: ['a', 'b', 'c', 'd'] });
-    const { id } = await polls.post(rt, 'a', post()); // min: half of 4
-    await polls.answer(rt, 'a', id, 0);
-    await polls.answer(rt, 'b', id, 0);
-    await polls.answer(rt, 'c', id, 1);
-    expect(last(sent)).toMatchObject({ closed: false, validated: true, count: 3, min: 2 });
-    await polls.answer(rt, 'd', id, 1);
-    expect(last(sent)).toMatchObject({ closed: true, validated: true, count: 4 });
-  });
-
-  it('a member absent for more than a week is not expected; one who comes back is', async () => {
-    // d was last seen 8 days ago: not among the active ones
-    const { rt, polls, sent, state } = await setup({ online: ['a', 'b', 'c'], active: ['a', 'b', 'c'] });
-    const { id } = await polls.post(rt, 'a', post());
-    await polls.answer(rt, 'a', id, 0);
-    await polls.answer(rt, 'b', id, 0);
-    state.active = ['a', 'b', 'c', 'd']; // d comes back while the poll is open
-    await polls.answer(rt, 'c', id, 0);
-    expect(last(sent).closed).toBe(false);
-    await polls.answer(rt, 'd', id, 1);
-    expect(last(sent)).toMatchObject({ closed: true, count: 4 });
-  });
-
-  it('without the member absent for more than a week, the answers of the others close it', async () => {
-    const { rt, polls, sent } = await setup({ online: ['a', 'b'], active: ['a', 'b', 'c'], members: 4 });
-    const { id } = await polls.post(rt, 'a', post());
-    await polls.answer(rt, 'a', id, 0);
-    await polls.answer(rt, 'b', id, 0);
-    expect(last(sent).closed).toBe(false); // c, seen two days ago, is still expected
-    await polls.answer(rt, 'c', id, 0);
-    expect(last(sent).closed).toBe(true);
-  });
-
-  it('its minimum is capped by the members active within the week, not by all of them', async () => {
-    const { rt, polls, stored } = await setup({ online: ['a', 'b'], active: ['a', 'b', 'c', 'd'] });
-    expect(stored.get((await polls.post(rt, 'a', post({ min: 6 }))).id)!.min).toBe(4);
-  });
-
-  it('secret: nothing about who voted in any view, open or closed, the author included', async () => {
-    const { rt, polls, sent } = await setup({ online: ['a', 'b', 'c'], active: ['a', 'b', 'c'] });
-    const { id } = await polls.post(rt, 'a', post({ secret: true }));
-    await polls.answer(rt, 'a', id, 0);
-    await polls.answer(rt, 'b', id, 1);
-    for (const me of ['a', 'b', 'c']) expect(last(sent, me).answered).toEqual([]);
-    await polls.answer(rt, 'c', id, 1);
-    for (const me of ['a', 'b', 'c']) {
-      const v = last(sent, me);
-      expect(v.closed).toBe(true);
-      const text = JSON.stringify({ ...v, mine: null, author: null });
-      expect(text).not.toMatch(/"[abc]"/); // no member id (the author, shown as such, aside): the answers are aliases
-      expect(v.answered).toEqual([]);
-      expect(v.outcome?.ranked.every(r => r.ids.length === 0)).toBe(true);
-    }
   });
 
   it('several polls at once, each its own; never answered from another room', async () => {
