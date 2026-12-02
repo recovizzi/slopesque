@@ -2,20 +2,27 @@
 // lib/floating.ts floatingBox (above the button when there is room, else below; its right edge on the button's),
 // closed by a pointer down outside it and its button, Escape (on the document: before the windows and the drawers
 // behind, which listen on `window`) or a resize of the panel. Rendered only while open (its owner stops rendering it
-// on `onClose`). `portal`: rendered in <body>, out of a drawer's transform and stacking.
+// on `onClose`). `portal`: rendered in <body>, out of a drawer's transform and stacking. `fit`: its height its
+// content's, at most `maxH` (a small menu next to a link: FloatingMenu), else `maxH` (within the view).
 // Its surface: `.pop` (floating.css: fixed, at the floating windows' depth --z-pop, rounded, shadowed, clipped; hidden
 // with `hidden`); its background and border are its content's (the GIF window draws them, the emoji picker its own).
-// Props: anchor, onClose, maxW, maxH, portal, onPlace, ref, className (its own look: `.gif-pop`), the div's attributes.
+// Props: anchor, onClose, maxW, maxH, fit, portal, onPlace, ref, className (its own look: `.gif-pop`), the div's
+// attributes.
 import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { floatingBox } from '../../lib/floating';
 import { cls } from '../cls';
+
+/** The view's sides kept free (lib/floating.ts: 8 px each). */
+const FIT_MARGIN = 16;
 
 export interface FloatingProps extends HTMLAttributes<HTMLDivElement> {
   anchor: Element;
   onClose: () => void;
   maxW?: number;
   maxH?: number;
+  /** Its height its content's (at most maxH). */
+  fit?: boolean;
   portal?: boolean;
   /** Its size once placed (for what it holds). */
   onPlace?: (size: { width: number; height: number }) => void;
@@ -27,6 +34,7 @@ export function Floating({
   onClose,
   maxW = 352,
   maxH = 380,
+  fit = false,
   portal,
   onPlace,
   ref,
@@ -39,15 +47,22 @@ export function Floating({
     latest.current = { onClose, onPlace };
   });
   useLayoutEffect(() => {
-    const b = floatingBox(anchor.getBoundingClientRect(), { width: innerWidth, height: innerHeight }, maxW, maxH);
-    Object.assign(el.current!.style, {
+    const node = el.current!;
+    let h = maxH;
+    if (fit) {
+      // its content's height at the width it will have
+      Object.assign(node.style, { width: `${Math.min(maxW, innerWidth - FIT_MARGIN)}px`, height: 'auto' });
+      h = Math.min(maxH, node.scrollHeight);
+    }
+    const b = floatingBox(anchor.getBoundingClientRect(), { width: innerWidth, height: innerHeight }, maxW, h);
+    Object.assign(node.style, {
       width: `${b.width}px`,
       height: `${b.height}px`,
       top: `${b.top}px`,
       left: `${b.left}px`,
     });
     latest.current.onPlace?.({ width: b.width, height: b.height });
-  }, [anchor, maxW, maxH]);
+  }, [anchor, maxW, maxH, fit]);
   useEffect(() => {
     const close = () => latest.current.onClose();
     const down = (e: PointerEvent) => {

@@ -4,14 +4,20 @@
 // a text; `disabled`; `tip`: its tooltip — the library's, HoverTip — and its description for screen readers: a disabled
 // item with a tip says why, and stays reachable by the pointer and the keyboard (`aria-disabled`, its click ignored)).
 // Props: label (its accessible name), side, className (placement, a hook for the e2e: `.choice-menu`), children.
+// `side="free"`: placed by its owner (FloatingMenu).
+// FloatingMenu: a Menu next to an element that is no button of its own (a link in a text): in a Floating rendered in
+// <body> (never cut by a scrolling list), its height its items'; its first item focused when it opens; Escape gives
+// the focus back to the element, Escape or a click outside closes it (the Floating's). Props: anchor, onClose, label,
+// className, children (MenuItem: each one closes it as it acts — its owner's onClick).
 // CSS: menu.css (no custom property). Historical class: `.plus-menu` (the chat's « + », chat/media.css until 9.8).
-import { useId, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { cls } from '../cls';
 import { Icon, type IconName } from '../primitives/Icon';
+import { Floating } from './Floating';
 
 export interface MenuProps {
   label?: string;
-  side?: 'top' | 'bottom';
+  side?: 'top' | 'bottom' | 'free';
   className?: string;
   children: ReactNode;
 }
@@ -33,12 +39,7 @@ function arrows(e: KeyboardEvent<HTMLDivElement>) {
 }
 
 export const Menu = ({ label, side = 'top', className, children }: MenuProps) => (
-  <div
-    className={cls('menu', side === 'bottom' && 'bottom', className)}
-    role="menu"
-    aria-label={label}
-    onKeyDown={arrows}
-  >
+  <div className={cls('menu', side !== 'top' && side, className)} role="menu" aria-label={label} onKeyDown={arrows}>
     {children}
   </div>
 );
@@ -79,5 +80,39 @@ export function MenuItem({
         </span>
       )}
     </>
+  );
+}
+
+export interface FloatingMenuProps {
+  anchor: HTMLElement;
+  onClose: () => void;
+  label: string;
+  className?: string;
+  children: ReactNode;
+}
+
+export function FloatingMenu({ anchor, onClose, label, className, children }: FloatingMenuProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')?.focus();
+  }, []);
+  return (
+    <Floating
+      ref={ref}
+      anchor={anchor}
+      onClose={onClose}
+      portal
+      fit
+      maxW={280}
+      maxH={240}
+      className={cls('floating-menu', className)}
+      onKeyDown={e => {
+        if (e.key === 'Escape') anchor.focus(); // before the Floating closes it
+      }}
+    >
+      <Menu label={label} side="free">
+        {children}
+      </Menu>
+    </Floating>
   );
 }
