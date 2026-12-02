@@ -105,7 +105,7 @@ function OpenApps({ onHiddenDot }: { onHiddenDot: (hidden: boolean) => void }) {
   }, [dotted, onHiddenDot]);
 
   return (
-    <ScrollArea orientation="horizontal" viewClassName="app-open" ref={box}>
+    <ScrollArea orientation="horizontal" className="app-open-scroll" viewClassName="app-open" ref={box}>
       {shown.map(({ id, gone }) => {
         const a = appOf(id);
         if (!a) return null;

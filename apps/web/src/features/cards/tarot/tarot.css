@@ -50,8 +50,8 @@
   font-size: var(--tarot-picture-size);
   dominant-baseline: middle;
 }
-.tarot-results {
-  --results-max-width: min(94%, 380px);
+.cg-results-box:has(.tarot-results) {
+  width: min(94%, 380px);
 }
 .cards-game.tarot .cg-actions {
   flex-wrap: wrap;

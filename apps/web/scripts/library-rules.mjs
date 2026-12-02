@@ -8,8 +8,8 @@ import path from 'node:path';
 export const LIBRARY_CLASSES = [
   // controls and windows (9.3)
   'btn icon-btn tabs tab-list tab tab-label seg-group seg choice choice-media choice-text check field chip dot tag',
-  'room-card avatar modal modal-backdrop modal-buttons drawer drawer-body timer timer-fill',
-  'timer-text timer-bar note alert ok-note danger-note timestamp divider divider-label',
+  'room-card avatar modal modal-backdrop modal-buttons drawer drawer-body timer timer-fill timer-text timer-bar note',
+  'alert ok-note danger-note timestamp divider divider-label scroll-area scroll-area-view scroll-track scroll-thumb',
   // primitives and composites of waves 1 to 3 (9.5 → 9.9)
   'counter crown meter meter-fill meter-step stack thumb thumb-img thumb-remove panel panel-head panel-icon toolbar glass',
   'panel-title panel-aside list list-row list-row-media list-row-body list-row-text list-row-aside menu popover pop',
@@ -31,7 +31,7 @@ const stripTs = code =>
 const lineOf = (text, i) => text.slice(0, i).split('\n').length;
 
 /** The innermost rules of a stylesheet: their selectors, declarations ([property, value]) and line. */
-function cssRules(text) {
+export function cssRules(text) {
   const bare = stripCss(text),
     out = [];
   for (const m of bare.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {

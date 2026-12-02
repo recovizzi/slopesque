@@ -30,6 +30,10 @@ const LISTS = {
     '`as CSSProperties` outside design/: write the custom properties with cssVars() (design/cls.ts)',
     '{ file: why }',
   ],
+  RAW_SCROLL: [
+    'a zone that scrolls by itself (overflow: auto | scroll): make it a ScrollArea of design/ (className: its place, viewClassName: its layout)',
+    "{ file: { selector or 'style written': why } }",
+  ],
   DUPLICATE_BLOCKS: [
     'a block of declarations repeated in another stylesheet: share it (a piece of design/, or one class)',
     '{ stylesheet: { selector: why } }',

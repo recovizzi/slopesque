@@ -4,7 +4,7 @@
 // Escape (not while a confirmation is asked: the window closes first), a click on the veil, its ✕ close it; an app
 // clicked opens (or shows) and closes it. Look: launcher.css.
 import { useEffect, useRef, type MouseEvent } from 'react';
-import { Badge, cls, cssVars, Icon, IconButton, Pressable } from '../../design';
+import { Badge, cls, cssVars, Icon, IconButton, Pressable, ScrollArea } from '../../design';
 import { APPS, appColor, openable } from './registry';
 import { useApps } from './store';
 
@@ -41,7 +41,7 @@ export function Launcher() {
         </div>
         <IconButton icon="close" shape="round" label="Fermer les applications" onClick={() => setLauncher(false)} />
       </div>
-      <ul className="launcher-grid" onClick={closeOnVeil}>
+      <ScrollArea as="ul" className="launcher-scroll" viewClassName="launcher-grid" onClick={closeOnVeil}>
         {APPS.map(a => {
           const ready = openable(a.id),
             isOpen = open.some(o => o.id === a.id);
@@ -66,7 +66,7 @@ export function Launcher() {
             </li>
           );
         })}
-      </ul>
+      </ScrollArea>
     </div>
   );
 }

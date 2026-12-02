@@ -4,7 +4,7 @@
 // width and at its narrowest (openspec card-games, « Résultats d'une donne au premier plan », « Plis revus au premier
 // plan »). Static data (table-states.ts).
 import type { ReactNode } from 'react';
-import { cssVars } from '../../../design';
+import { cssVars, ScrollArea } from '../../../design';
 import { CoincheTable } from '../../../features/cards/coinche/CoincheTable';
 import { HoldemTable } from '../../../features/cards/holdem/HoldemTable';
 import { TarotTable } from '../../../features/cards/tarot/TarotTable';
@@ -103,9 +103,14 @@ export default function TableLayers() {
           <div className="kit-row">
             {TABLES.map(tb => (
               <KitItem key={tb.id} label={tb.name}>
-                <div className="kit-stage" style={cssVars({ w: `${width.w}px` })} data-shot={`${tb.id}-${width.id}`}>
+                <ScrollArea
+                  className="kit-stage"
+                  viewClassName="kit-stage-view"
+                  style={cssVars({ w: `${width.w}px` })}
+                  data-shot={`${tb.id}-${width.id}`}
+                >
                   {tb.table}
-                </div>
+                </ScrollArea>
               </KitItem>
             ))}
           </div>

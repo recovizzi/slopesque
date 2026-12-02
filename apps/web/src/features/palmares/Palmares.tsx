@@ -6,7 +6,7 @@ import { hueColor } from '@slopesque/engines';
 import { cardGameOf, type PalmaresEvent } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { cls, Dot, Field, Note, Select, useNow } from '../../design';
+import { cls, Dot, Field, Note, ScrollArea, Select, useNow } from '../../design';
 import * as S from './model';
 
 export function Palmares() {
@@ -49,7 +49,7 @@ export function Palmares() {
     );
   };
   return (
-    <div className="palmares">
+    <ScrollArea className="palmares-scroll" viewClassName="palmares">
       <Filters filter={f} sort={sort.key} onChange={setFilter} />
       {ranked.length || unranked.length ? (
         <>
@@ -71,7 +71,7 @@ export function Palmares() {
         {S.GAMES[f.game].name} : on compte les {S.GAMES[f.game].win}. Le palmarès garde tout, même après une
         réinitialisation des scores, et les joueurs partis.
       </Note>
-    </div>
+    </ScrollArea>
   );
 }
 

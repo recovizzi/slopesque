@@ -4,7 +4,18 @@
 import { createContext, use, type ReactNode } from 'react';
 import type { StickerView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
-import { Button, Choice, Field, IconButton, ImageGrid, Note, Panel, PanelHead, TextInput } from '../../../design';
+import {
+  Button,
+  Choice,
+  Field,
+  IconButton,
+  ImageGrid,
+  Note,
+  Panel,
+  PanelHead,
+  ScrollArea,
+  TextInput,
+} from '../../../design';
 import { removeSticker } from '../actions';
 import { fmtSize } from '../model';
 import type { Attachments } from './useAttachments';
@@ -13,7 +24,7 @@ import type { Attachments } from './useAttachments';
 const FloorContext = createContext(false);
 const ChatPanel = ({ kind, children }: { kind: 'upload' | 'stickers'; children: ReactNode }) => (
   <Panel tone="sunken" pad="sm" className={`chat-panel ${kind}`} data-toast-floor={use(FloorContext) ? '' : undefined}>
-    {children}
+    <ScrollArea viewClassName="chat-panel-body">{children}</ScrollArea>
   </Panel>
 );
 

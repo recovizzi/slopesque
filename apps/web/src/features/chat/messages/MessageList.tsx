@@ -8,7 +8,7 @@ import { Fragment, useRef, useState } from 'react';
 import type { ChatPollView, MessageView } from '@slopesque/shared';
 import type { Vote } from '@slopesque/engines';
 import { useStore } from '../../../app/store';
-import { Button, Divider, Icon, Pressable, RichText } from '../../../design';
+import { Button, Divider, Icon, Pressable, RichText, ScrollArea } from '../../../design';
 import { markLines, PERIOD_LABELS } from '../../../lib/chat-times';
 import { DEFAULT_REACTIONS, THUMBS_UP, type CustomEmoji } from '../../../lib/emoji';
 import { CreditCard } from '../../credit/Credit';
@@ -119,7 +119,15 @@ export function MessageList({ custom, onReply, onEdit }: MessageListProps) {
 
   return (
     <>
-      <ul className="chat" ref={listRef} data-chat onScroll={scroll.onScroll} onWheel={scroll.onWheel}>
+      <ScrollArea
+        as="ul"
+        className="chat-scroll"
+        viewClassName="chat"
+        ref={listRef}
+        data-chat
+        onScroll={scroll.onScroll}
+        onWheel={scroll.onWheel}
+      >
         {scroll.hasMore ? (
           <li className="msg sys chat-start">
             {scroll.loadingMore ? (
@@ -152,7 +160,7 @@ export function MessageList({ custom, onReply, onEdit }: MessageListProps) {
             </Fragment>
           );
         })}
-      </ul>
+      </ScrollArea>
       {scroll.away && (
         <div className="to-bottom-anchor">
           <Pressable

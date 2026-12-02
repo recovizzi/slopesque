@@ -1,5 +1,5 @@
 // ?kit: StageLayout — a head, the area that takes the room left, the actions; in a box that is the `stage` container.
-import { Button, Note, StageHead, StageLayout } from '../../../design';
+import { Button, Note, ScrollArea, StageHead, StageLayout } from '../../../design';
 
 export const title = 'StageLayout (scène)';
 export const order = 20;
@@ -9,7 +9,7 @@ export default function StageLayoutDemo() {
   return (
     <div className="kit-row">
       {['kit-stage', 'kit-stage wide'].map(box => (
-        <div key={box} className={box}>
+        <ScrollArea key={box} className={box} viewClassName="kit-stage-view">
           <StageLayout
             head={<StageHead title="Sondage" sub="Sondage 1 · hôte Léa" />}
             actions={
@@ -20,7 +20,7 @@ export default function StageLayoutDemo() {
           >
             <div className="kit-stage-area">zone centrale</div>
           </StageLayout>
-        </div>
+        </ScrollArea>
       ))}
       <Note>À droite, une scène large et basse : la zone à gauche, le reste à droite.</Note>
     </div>

@@ -20,10 +20,11 @@
   color: var(--muted);
   font-weight: 400;
 }
-.gif-grid {
+/* the grid scrolls (a ScrollArea: .gif-scroll its place, .gif-grid the view) */
+.gif-scroll {
   flex: 1;
-  min-height: 0;
-  overflow-y: auto;
+}
+.gif-grid {
   padding: var(--space-3);
   outline: none;
 }

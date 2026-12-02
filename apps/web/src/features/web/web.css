@@ -37,12 +37,12 @@ body.activity-web:not(.room-blocked) .web-stage {
   background: var(--paper);
 }
 /* while the page is checked, or when it doesn't answer: an explanation instead of the frame */
+.web-state-scroll {
+  flex: 1; /* a ScrollArea: .web-state is its view */
+}
 .web-state {
   display: grid;
   place-items: center;
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
 }
 .web-down-card code {
   font:

@@ -7,7 +7,7 @@ import { Wheel as Rules } from '@slopesque/engines';
 import { useClockSkew } from '../../app/hooks';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Button, Note, Stack, StageHead, StageLayout } from '../../design';
+import { Button, Note, ScrollArea, Stack, StageHead, StageLayout } from '../../design';
 import { winnerText, type WheelItem } from './model';
 import { Wheel } from './Wheel';
 import { WheelEditor } from './WheelEditor';
@@ -102,13 +102,13 @@ export function WheelStage() {
         <div className="wheel-holder">
           <Wheel items={building ? items : (drawn?.items ?? wv.items)} winner={winner} spin={drawn} skew={skew} />
         </div>
-        <div className="wheel-side">
+        <ScrollArea className="wheel-side" viewClassName="wheel-side-view">
           {building ? (
             <WheelEditor items={items} onChange={change} />
           ) : (
             <WheelLegend items={drawn?.items ?? wv.items} winner={winner} />
           )}
-        </div>
+        </ScrollArea>
       </div>
     </StageLayout>
   );

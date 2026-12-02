@@ -1,5 +1,6 @@
-// ?kit: ScrollArea — a column and a row that scroll under a thin bar of their own (the native one hidden; a thumb over the
-// edge, only when the content overflows).
+// ?kit: ScrollArea — the scrolling of every zone of the app: a column, a row and a list (`as="ul"`) that scroll under
+// a thin bar of their own (the native one hidden; a thumb over the edge, only when the content overflows). With a
+// mouse, the thumb grows near the edge (nothing moves) and is dragged; a press beside it turns a page.
 import { ScrollArea } from '../../../design';
 import { KitItem } from '../parts';
 
@@ -20,6 +21,13 @@ export default function ScrollAreas() {
         >
           {LINES.map(l => (
             <p key={l}>{l}</p>
+          ))}
+        </ScrollArea>
+      </KitItem>
+      <KitItem label="liste (as=ul)">
+        <ScrollArea as="ul" className="kit-scroll-v" viewClassName="kit-scroll-list" aria-label="Une liste de lignes">
+          {LINES.map(l => (
+            <li key={l}>{l}</li>
           ))}
         </ScrollArea>
       </KitItem>

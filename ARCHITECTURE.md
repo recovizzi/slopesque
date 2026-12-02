@@ -207,7 +207,8 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               Toaster, HoverTip (l'infobulle de la bibliothèque, au survol et au focus : `data-tip`, la date d'un message, une absence ; `data-names`, les noms derrière un compte), PageCard, Panel / PanelHead, List / ListRow, DropZone (un
               fichier déposé), LoadingState, ImageGrid (une grille d'images à choisir : les
               stickers du salon), Timer (sur Meter), Countdown / Elapsed (temps restant,
-              temps écoulé), RichText, Who
+              temps écoulé), RichText, Who, ScrollArea (LA zone qui défile : sa barre fine sur le bord, qui grossit
+              au survol et se saisit)
   game/       les pièces partagées par les activités et les applications : StageLayout (la scène : en-tête, zone,
               actions) et StageHead (titre, sous-ligne, minuteur, outils ; variantes compact et bar), PlayerName (le nom
               et ses marques : « (toi) », hôte, absence, spectateur, robot), Presence (l'absence), PlayerRow
@@ -256,10 +257,11 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   (`NO_TEST`) et importé par l'application hors de `design/` et du kit (`UNUSED` : une pièce qui ne sert qu'à une
   autre pièce n'est pas exportée), ni `confirm(`, ni `alert(`, ni `prompt(` (`NATIVE_DIALOGS`), `as CSSProperties` seulement dans
   `design/` (`STYLE_CASTS`), aucun bloc de 4 déclarations ou plus répété d'une feuille à l'autre
-  (`DUPLICATE_BLOCKS`). Chaque écart fait échouer `pnpm check`, sauf une exception nommée.
+  (`DUPLICATE_BLOCKS`), aucune zone qui défile seule — `overflow: auto | scroll` hors de la `ScrollArea`
+  (`RAW_SCROLL`, `scripts/raw-scrolls.mjs`). Chaque écart fait échouer `pnpm check`, sauf une exception nommée.
 - **Ajouter une exception justifiée** : dans `scripts/source-allowlist.mjs`, sous la liste qui la signale, l'écart
   précis et sa raison en une ligne, comme les entrées de `DOM_BUILD` — `RESTYLE`, `DUPLICATE_BLOCKS` :
-  `{ '<feuille>': { '<sélecteur>': '<raison>' } }` ; `CROSS_FEATURE` : `{ '<composant>': { '<classe>': … } }` ;
+  `{ '<feuille>': { '<sélecteur>': '<raison>' } }` (`RAW_SCROLL` aussi) ; `CROSS_FEATURE` : `{ '<composant>': { '<classe>': … } }` ;
   `LAYOUT_VALUES` : `{ '<feuille>': { '<propriété>: <valeur>': … } }` ; `NO_KIT`, `NO_TEST`, `UNUSED` :
   `{ <export>: … }` ; `NATIVE_DIALOGS`, `STYLE_CASTS`, `CSS_IMPORTS` : `{ '<fichier>': … }` ; `HTML`, `COLOURS_TS`, `CONTROLS` :
    `{ '<fichier>': [<nombre permis>, '<raison>'] }` (le nombre ne fait que baisser). Une exception qui ne correspond plus à
@@ -269,6 +271,10 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 - **Styles** : une feuille par composant ou fonctionnalité, à côté de son code, ajoutée à `app/styles.ts` à son
   niveau (jetons → base → design → app → features → fx → infobulle → page ?kit, dont chaque règle est sous ses propres
   classes) ; jamais d'`import` CSS dans un composant.
+- **Défilement** : toute zone qui défile est une `ScrollArea` (openspec `update-scroll-area`) — `className` pour sa
+  place (`flex`, `max-height`, bordure qui ne défile pas), `viewClassName` pour sa mise en page (la vue qui défile,
+  `as="ul"` pour une liste), `ref` pour l'élément qui défile ; la barre fine est dessinée sur le contenu, elle ne prend
+  aucune place. Exceptions nommées : le document d'une page dans son propre onglet (`?kit`, installation).
 - **Taille** : 300 lignes au plus par fichier (sinon un commentaire `size-exception:` dit pourquoi en tête), vérifiée
   dans tous les paquets (et dans `tools/`, par `pnpm lint:tools`) par `tools/check-size.mjs`.
 - **Hooks et React Compiler** : les règles des hooks et des dépendances complètes, et toutes celles du React Compiler

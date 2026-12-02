@@ -51,10 +51,11 @@
 }
 /* the ranking: a bare List of PlayerRows, set to the look of its rows (6 px around, 8 px between, 36 px high, the
    name in plain weight, the score in bold) */
+.ranking-scroll {
+  border-top: 1px solid var(--border); /* the list scrolls under it */
+}
 .ranking {
   padding: var(--space-4);
-  overflow: auto;
-  border-top: 1px solid var(--border);
   --list-gap: 0;
   --list-row-pad: var(--space-3);
   --list-row-gap: var(--space-4);

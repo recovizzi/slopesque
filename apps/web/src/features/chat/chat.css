@@ -6,12 +6,14 @@
   /* the room kept under the last message for its reaction bar */
   --chat-end-room: 40px;
 }
+/* the lines, in a ScrollArea (.chat-scroll: its place; .chat: the list that scrolls) */
+.chat-scroll {
+  flex: 1;
+}
 .chat {
   list-style: none;
   margin: 0;
   padding: var(--space-5) var(--space-6);
-  flex: 1;
-  overflow: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);

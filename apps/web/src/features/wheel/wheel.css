@@ -33,12 +33,13 @@
   height: min(100cqw, 100cqh);
   overflow: visible;
 }
+/* the propositions or the legend, in a ScrollArea (.wheel-side its place, .wheel-side-view the list that scrolls) */
 .wheel-side {
   flex: 0 1 auto;
   width: min(100%, 440px);
   max-height: 60%;
-  min-height: 0;
-  overflow: auto;
+}
+.wheel-side-view {
   padding: var(--space-1);
 }
 @container (min-width: 400px) {

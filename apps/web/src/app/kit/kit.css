@@ -191,6 +191,10 @@ body.kit #app {
 .kit-scroll-lines p {
   margin: 0 0 var(--space-2);
 }
+.kit-scroll-list {
+  margin: 0;
+  padding: 0 var(--space-3) 0 var(--space-8);
+}
 .kit-scroll-h {
   width: 240px;
 }

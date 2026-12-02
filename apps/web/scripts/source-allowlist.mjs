@@ -79,6 +79,17 @@ export const NATIVE_DIALOGS = {};
 /** `as CSSProperties` outside design/: { file: why }. */
 export const STYLE_CASTS = {};
 
+/** A zone that scrolls by itself (overflow: auto | scroll) instead of a ScrollArea: { file: { selector: why } }. */
+export const RAW_SCROLL = {
+  'app/kit/kit.css': {
+    'body.kit':
+      "the ?kit page, in a tab of its own: the document scrolls (each section's capture scrolls the page to it)",
+  },
+  'app/shell.css': {
+    'body.install': 'the install page, in a tab of its own: the document scrolls (no panel, no element to hold it)',
+  },
+};
+
 /** A block of 4 declarations or more repeated in another stylesheet: { stylesheet: { selector: why } }. */
 const COVER = 'a picture that covers its frame (the same four declarations, on its own element)';
 export const DUPLICATE_BLOCKS = {
