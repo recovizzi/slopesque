@@ -243,10 +243,13 @@ export async function browser({ a, b }) {
     'browser without tracking: another address, the card does not come back',
   );
   await shareB.click({ force: true }); // aria-disabled: Playwright waits for it, the click must go through
+  // waited for: the focus goes to the card's button once it is shown (a one-shot read once came before it)
   check(
-    (await until(async () => (await cardB.count()) === 1)) &&
-      (await cardB.getByRole('button', { name: 'Autoriser le suivi' }).evaluate(e => e === document.activeElement)) &&
-      (await shareB.getAttribute('aria-disabled')) === 'true',
+    (await until(
+      async () =>
+        (await cardB.count()) === 1 &&
+        (await cardB.getByRole('button', { name: 'Autoriser le suivi' }).evaluate(e => e === document.activeElement)),
+    )) && (await shareB.getAttribute('aria-disabled')) === 'true',
     'browser without tracking: Partager, blocked, brings the card back (focus on « Autoriser le suivi »)',
   );
   await closeBrowser(g);
