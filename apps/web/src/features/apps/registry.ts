@@ -1,7 +1,7 @@
 // The personal apps (openspec add-personal-apps, « Registre des applications »): the same for every player. Each one
 // says its name (and a short one for its bubble), its icon, its colour (a hue, drawn as a player's colour), whether it
 // can be opened yet, where its memory lives (useAppMemory: shared by the rooms, or per room for an app with server
-// data), what closing it loses, and its entry point — a dynamic import(): its own chunk, loaded on its first opening.
+// data), what closing it loses, whether it fills its pane (a framed site: no padding, no scroll), and its entry point — a dynamic import(): its own chunk, loaded on its first opening.
 // A new app: one entry here, its folder in features/.
 import type { ComponentType } from 'react';
 import { hueColor } from '@slopesque/engines';
@@ -25,6 +25,8 @@ export interface AppDef {
   memory: 'device' | 'room';
   /** What closing it loses (the confirmation says it). */
   lost: string;
+  /** `fill`: it takes its whole pane and scrolls itself (the Navigateur's framed site); else centred in a ScrollArea. */
+  layout?: 'fill';
   load: () => AppModule;
 }
 
@@ -42,7 +44,17 @@ export const APPS: readonly AppDef[] = [
     lost: 'Ton brouillon de sondage sera perdu ; les sondages déjà envoyés restent dans le chat.',
     load: () => import('../poll/PollApp').then(m => ({ default: m.PollApp })),
   },
-  { id: 'web', name: 'Navigateur', icon: 'globe', hue: 200, status: 'soon', memory: 'device', lost: LOST, load: soon },
+  {
+    id: 'web',
+    name: 'Navigateur',
+    icon: 'globe',
+    hue: 200,
+    status: 'ready',
+    memory: 'device',
+    lost: 'Tes signets et la dernière adresse seront perdus.',
+    layout: 'fill',
+    load: () => import('../browser/BrowserApp').then(m => ({ default: m.BrowserApp })),
+  },
   {
     id: 'text',
     name: 'Texte riche',

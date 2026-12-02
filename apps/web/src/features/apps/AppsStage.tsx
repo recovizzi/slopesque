@@ -1,7 +1,7 @@
 // The open apps on the stage (openspec add-personal-apps, « Mode applications et mode salon »): each one mounted in its
 // pane, in the order they were opened (a pane never moves: an iframe moved in the DOM would reload), hidden but for the
 // one shown — they keep their state. Each app's code is its own chunk, loaded on its first opening (React.lazy, kept
-// once loaded), « Chargement… » meanwhile.
+// once loaded), « Chargement… » meanwhile. An app that fills its pane (`layout: 'fill'`) has no ScrollArea around it.
 import { createElement, lazy, Suspense } from 'react';
 import { LoadingState, ScrollArea } from '../../design';
 import { byOpening } from './model';
@@ -13,11 +13,16 @@ const VIEWS = new Map(APPS.map(a => [a.id, lazy(a.load)]));
 
 function Pane({ app, shown }: { app: AppDef; shown: boolean }) {
   const view = VIEWS.get(app.id);
+  const body = <Suspense fallback={<LoadingState>Chargement…</LoadingState>}>{view && createElement(view)}</Suspense>;
   return (
     <section className="app-pane" hidden={!shown} aria-label={app.name} data-app={app.id}>
-      <ScrollArea className="app-pane-scroll" viewClassName="app-pane-body">
-        <Suspense fallback={<LoadingState>Chargement…</LoadingState>}>{view && createElement(view)}</Suspense>
-      </ScrollArea>
+      {app.layout === 'fill' ? (
+        <div className="app-pane-fill">{body}</div>
+      ) : (
+        <ScrollArea className="app-pane-scroll" viewClassName="app-pane-body">
+          {body}
+        </ScrollArea>
+      )}
     </section>
   );
 }

@@ -37,6 +37,13 @@ body.app-on:not(.room-blocked) .apps-stage {
   justify-content: safe center;
   padding: var(--space-8);
 }
+/* an app that fills its pane (layout: 'fill'): it scrolls itself */
+.app-pane-fill {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
 .app-pane[hidden] {
   display: none;
 }
