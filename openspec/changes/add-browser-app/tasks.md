@@ -5,14 +5,14 @@
 
 ## 2. Retrait de Low Tide
 
-- [ ] 2.1 [shared] Retirer le choix `lowtide`, `ACTIVITY_NAMES.lowtide`, `RoomState.web`, l'événement `web`,
+- [x] 2.1 [shared] Retirer le choix `lowtide`, `ACTIVITY_NAMES.lowtide`, `RoomState.web`, l'événement `web`,
       `protocol/web.ts` (`web:set`) ; instantanés mis à jour exprès
-- [ ] 2.2 [server] `activities/web/` supprimé ; migration `0010_remove_lowtide_activity` (salon sur Low Tide → Chat,
+- [x] 2.2 [server] `activities/web/` supprimé ; migration `0010_remove_lowtide_activity` (salon sur Low Tide → Chat,
       `rules.web` retiré) et son test ; tests du cœur sans Low Tide
-- [ ] 2.3 [web] `features/web/` supprimé ; la scène, l'onglet Partie, la tuile « Jeux web », `/activity`, le store,
+- [x] 2.3 [web] `features/web/` supprimé ; la scène, l'onglet Partie, la tuile « Jeux web », `/activity`, le store,
       le kit ; l'exception `DOM_BUILD` de la page lue par `DOMParser`
-- [ ] 2.4 [e2e] `run` sans Low Tide (`lowtide-effects` → `effects`, `web-down` supprimé)
-- [ ] 2.5 [docs] `CLAUDE.md`, `README.md`, `ARCHITECTURE.md`, `openspec/config.yaml`
+- [x] 2.4 [e2e] `run` sans Low Tide (`lowtide-effects` → `effects`, `web-down` supprimé)
+- [x] 2.5 [docs] `CLAUDE.md`, `README.md`, `ARCHITECTURE.md`, `openspec/config.yaml`
 
 ## 3. Le Navigateur
 
