@@ -1,6 +1,6 @@
 // The Navigateur, a personal app (openspec: add-browser-app): a site opened by its address — or a Google search of a
 // text that is none — in a restricted frame (site-frame.ts: an http address opened in https first), the bar above it
-// — the address field (AddressField: its protocol's pill as prefix, the bookmarks as suggestions), Recharger, Partager
+// — Précédent and Suivant (its own stack of pages, history.ts; Alt+← / Alt+→ out of the field), the address field (AddressField: its protocol's pill as prefix, the bookmarks as suggestions), Recharger, Partager
 // (the address in the chat), Signet —, its default background (BrowserHome) or the card of a site it can't show
 // (BrowserFailure). The address followed while browsing, and a site refusing the frame seen, through the optional
 // webNavigation permission (tracking.ts), asked at the first opening of an address; without it, a floating card says
@@ -8,8 +8,8 @@
 // shown anyway with the access to every site (bypass.ts), asked apart by its own floating card (SitesCard) — due once
 // the tracking's request is answered or at the first refusal (`bypassOffered`), « Fermer » kept (`bypassCardHidden`)
 // — and by the refused card's « Afficher quand même ». Its memory (useAppMemory, on the device, freed when the app
-// closes): the last address, `asked`, those cards; the bookmarks are kept apart (bookmarks.ts), never freed.
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+// closes): the stack of pages (its current entry: the last address), `asked`, those cards; the bookmarks are kept apart (bookmarks.ts), never freed.
+import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from 'react';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { cssVars, IconButton, Note } from '../../design';
@@ -21,6 +21,7 @@ import { AddressField } from './AddressField';
 import { BrowserFailure, BrowserHome } from './BrowserParts';
 import { SitesCard, TrackingCard } from './BrowserNotices';
 import { askBypass, bypassReady, useBypass } from './bypass';
+import { canBack, canForward, EMPTY_STACK, readStack, type NavStack } from './history';
 import { APP, askOnce, onOpenRequest } from './open';
 import { useSiteFrame } from './site-frame';
 import { usePanelTab, useTrackState } from './tracking';
@@ -45,7 +46,7 @@ export function BrowserApp() {
   // the access to every site: `none` where its rule can't be (out of a tab, out of the extension)
   const sites = track === 'none' ? 'none' : bypass ? 'on' : 'off';
   const [bookmarks, setBookmarks] = useBookmarks(),
-    [last, setLast] = useAppMemory<string | null>(APP, 'url', null),
+    [kept, setHistory] = useAppMemory<NavStack>(APP, 'history', EMPTY_STACK),
     [asked, setAsked] = useAppMemory(APP, 'asked', false),
     [hidden, setHidden] = useAppMemory(APP, 'trackingCardHidden', false),
     [offered, setOffered] = useAppMemory(APP, 'bypassOffered', false),
@@ -55,11 +56,12 @@ export function BrowserApp() {
   const [message, setMessage] = useState<string | null>(null);
   const shareButton = useRef<HTMLButtonElement>(null),
     addressField = useRef<HTMLInputElement>(null);
-  const { frame, shown, failure, begin, reload } = useSiteFrame({
+  const history = readStack(kept);
+  const { frame, shown, failure, begin, reload, go } = useSiteFrame({
     track,
     bypass,
-    last,
-    remember: setLast,
+    history,
+    setHistory,
     onRefused: () => setOffered(true),
   });
 
@@ -121,10 +123,35 @@ export function BrowserApp() {
     setSitesHidden(true);
     addressField.current?.focus();
   };
+  // Alt+← / Alt+→ out of the address field (macOS moves word by word there): never the tab's own Back
+  const keys = (e: KeyboardEvent) => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target instanceof HTMLInputElement) return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    go(e.key === 'ArrowLeft' ? -1 : 1);
+  };
+  const back = canBack(history),
+    forward = canForward(history);
 
   return (
-    <div className="browser" style={cssVars({ 'browser-tint': app ? appColor(app) : null })}>
+    <div className="browser" style={cssVars({ 'browser-tint': app ? appColor(app) : null })} onKeyDown={keys}>
       <div className="browser-bar">
+        <IconButton
+          icon="chevronLeft"
+          label="Précédent"
+          title="Page précédente (Alt+←)"
+          tip
+          aria-disabled={!back}
+          onClick={() => go(-1)}
+        />
+        <IconButton
+          icon="chevronRight"
+          label="Suivant"
+          title="Page suivante (Alt+→)"
+          tip
+          aria-disabled={!forward}
+          onClick={() => go(1)}
+        />
         <AddressField
           address={shown}
           bookmarks={bookmarks}
@@ -150,7 +177,6 @@ export function BrowserApp() {
           tip
           ref={shareButton}
           aria-disabled={why ? true : undefined}
-          className={why ? 'is-blocked' : undefined}
           onClick={() => void share()}
         />
         <IconButton

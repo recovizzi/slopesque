@@ -2,7 +2,8 @@
 // The Navigateur in the extension (a fake `chrome`: its permissions, its tab, webNavigation's events, the session
 // rules): the tracking asked alone, then the card of the access to every site (« Fermer » kept); a refused page — its
 // card, « Afficher quand même » asking the access then opening it again, and without it once given; an http address
-// opened in https first, then in http, then the card saying both failed. The failure card's variants.
+// opened in https first, then in http, then the card saying both failed. The failure card's variants. Précédent and
+// Suivant with the tracking: a link stacked, a replacement not, the tab's own Back followed, a link's failure stacked.
 import type { AccountView, RoomState } from '@slopesque/shared';
 import { cleanup, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -174,4 +175,38 @@ test('the failure card: « Afficher quand même » only for a refusal while the 
     />,
   );
   expect(screen.getByText(/n’a répondu ni en https ni en http \(net::ERR_TIMED_OUT\)/)).toBeTruthy();
+});
+
+test('Précédent and Suivant with the tracking: a link stacked, a replacement not, the tab’s own Back followed', async () => {
+  given.track = true;
+  given.sites = false;
+  act(() => added.fire());
+  render(<BrowserApp />);
+  await flush();
+  const usable = () =>
+    ['Précédent', 'Suivant'].map(n => screen.getByRole('button', { name: n }).getAttribute('aria-disabled') !== 'true');
+  const on = { tabId: 7, frameId: ++frameId, parentFrameId: 1 };
+  const commit = (url: string, transitionType: string, ev: 'onCommitted' | 'onHistoryStateUpdated' = 'onCommitted') =>
+    act(() => nav[ev].fire({ ...on, url, transitionType, transitionQualifiers: [] }));
+  await go('a.example');
+  act(() => nav.onBeforeNavigate.fire({ ...on, url: 'https://a.example/' }));
+  commit('https://a.example/accueil', 'auto_subframe'); // its own load, redirected by the server: replaced
+  expect([field().value, ...usable()]).toEqual(['https://a.example/accueil', false, false]);
+  commit('https://a.example/page-2', 'manual_subframe'); // a link: a new entry
+  expect([field().value, ...usable()]).toEqual(['https://a.example/page-2', true, false]);
+  commit('https://a.example/page-3', 'auto_subframe', 'onHistoryStateUpdated'); // replaceState: replaced
+  commit('https://a.example/accueil', 'auto_subframe'); // the tab's own Back: a move, the frame not made again
+  expect([field().value, src(), ...usable()]).toEqual(['https://a.example/accueil', 'https://a.example/', false, true]);
+  await userEvent.click(screen.getByRole('button', { name: 'Suivant' }));
+  expect([src(), ...usable()]).toEqual(['https://a.example/page-3', true, false]);
+  // a link of that page failing: its card, a new entry
+  const next = { tabId: 7, frameId: ++frameId, parentFrameId: 1 };
+  act(() => nav.onBeforeNavigate.fire({ ...next, url: 'https://a.example/page-3' }));
+  act(() => nav.onCommitted.fire({ ...next, url: 'https://a.example/page-3', transitionType: 'auto_subframe' }));
+  act(() => nav.onBeforeNavigate.fire({ ...next, url: 'https://ailleurs.example/' }));
+  act(() => failed.fire({ ...next, url: 'https://ailleurs.example/', error: 'net::ERR_NAME_NOT_RESOLVED' }));
+  expect(screen.getByRole('heading', { name: 'Ce site ne s’est pas chargé' })).toBeTruthy();
+  expect([field().value, ...usable()]).toEqual(['https://ailleurs.example/', true, false]);
+  await userEvent.click(screen.getByRole('button', { name: 'Précédent' }));
+  expect([src(), ...usable()]).toEqual(['https://a.example/page-3', true, true]);
 });
