@@ -51,6 +51,16 @@ le changement voisin `add-poll-app` (son contenu et son serveur), branché ici p
 - `tests/e2e` : `run/apps.mjs` dans la suite `run`.
 - Ni le serveur, ni le protocole, ni l'extension.
 
+## Décisions de l'utilisateur (2026-12-02)
+
+- Une application affichée mais pas remise au premier plan depuis une semaine est fermée à l'ouverture suivante du
+  panneau, comme les autres : confirmé.
+- `/apps` reste disponible pendant un vote : confirmé.
+- `/activity sondage` répond « Activité inconnue » (le Sondage n'est plus une activité de groupe) : confirmé, gardé tel
+  quel.
+- Publier dans le chat : toute application peut techniquement en avoir la possibilité (flux serveur dédiés, le
+  serveur publie lui-même) ; ce qu'elle publie et ses limites se décident application par application.
+
 ## Questions ouvertes
 
 - **Applications ouvertes par appareil ou par salon** : par appareil (et par compte) ici ; un changement de salon

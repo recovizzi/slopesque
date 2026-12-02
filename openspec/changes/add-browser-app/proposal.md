@@ -70,10 +70,11 @@ Précédent et Suivant : les choix de la décision 14 (`design.md`) sont validé
 la pile gardée dans la mémoire de l'application (retrouvée au panneau rouvert, effacée à la fermeture, manuelle ou
 après une semaine, 50 pages au plus), Alt+← / Alt+→ hors du champ d'adresse, boutons grisés qui gardent le focus.
 
-
 - Sous Firefox, le suivi (et donc la détection du refus) et l'affichage forcé n'ont pas pu être vérifiés
   automatiquement : à vérifier à la main (`design.md`, décision 4).
 - Les connexions gardées dans le cadre (observé par l'utilisateur dans Chrome) : à vérifier sous Firefox (`design.md`,
   décision 4).
-- Les résultats de la recherche Google dans le cadre : un navigateur piloté par les tests reçoit le captcha « trafic
-  exceptionnel » de Google ; à vérifier à la main dans un vrai Chrome (`design.md`, décision 5).
+
+Vérifié à la main par l'utilisateur dans Chrome (2026-12-02) : les sites auparavant refusés, YouTube (un plantage
+parfois, réglé en rechargeant), les deux demandes d'autorisation, Précédent et Suivant, la recherche Google (aucun
+captcha reçu ; s'il apparaît un jour, à traiter alors).
