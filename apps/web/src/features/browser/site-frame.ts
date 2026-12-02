@@ -33,6 +33,8 @@ export function useSiteFrame({ track, bypass, last, remember, onRefused }: Optio
       load(next.reopen);
     } else if ('load' in next) load(next.load);
     else {
+      setShown(next.show.url); // the address failed (the https one when its refusal is shown after the http try)
+      remember(next.show.url);
       setFailure(next.show);
       if (next.show.kind === 'refused') onRefused();
     }

@@ -116,6 +116,7 @@ test('a refused page: its card, the access offered; « Afficher quand même » a
   expect(screen.getByRole('link', { name: 'Ouvrir dans un nouvel onglet' }).getAttribute('href')).toBe(
     'https://refuse.example/',
   );
+  expect(field().value).toBe('https://refuse.example/'); // the address refused, not the http one tried
   expect(sitesCard()).toBeTruthy(); // the first refusal: the access offered
   await userEvent.click(screen.getByRole('button', { name: 'Afficher quand même' }));
   await flush();

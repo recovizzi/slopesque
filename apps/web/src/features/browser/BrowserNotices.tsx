@@ -12,7 +12,7 @@ const TRACKING = {
   off: 'Suivi de navigation non autorisé : l’adresse affichée ne suit pas tes clics dans le site, le partage est bloqué, et un site qui refuse l’affichage ici ou ne répond pas montre la page d’erreur du navigateur.',
 };
 export const SITES_TEXT =
-  'Certains sites refusent de s’afficher ici. Autorise l’accès à tous les sites pour les afficher quand même : ton navigateur dira « Lire et modifier toutes vos données sur tous les sites ». Il ne sert qu’à ce cadre, tant que le Navigateur est ouvert ; tu n’y es pas connecté à tes comptes.';
+  'Certains sites refusent de s’afficher ici. Pour les afficher quand même, autorise l’accès à tous les sites : ton navigateur dira « Lire et modifier toutes vos données sur tous les sites ». Il ne sert qu’à ce cadre, où tu n’es pas connecté à tes comptes.';
 
 interface NoticeProps {
   label: string;
