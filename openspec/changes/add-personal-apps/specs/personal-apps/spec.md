@@ -94,11 +94,45 @@ Ouvrir une **6e** application SHALL d'abord demander (`ConfirmDialog`, accent) �
 - **THEN** la confirmation propose de fermer A (la plus anciennement ouverte) ; acceptée, A est fermée et F s'ouvre à
   gauche
 
+### Requirement: Fermeture après une semaine hors du premier plan
+Une application ouverte qui n'a pas été amenée au premier plan depuis **une semaine** (7 jours) MUST se fermer
+d'elle-même, comme une fermeture à la main : son contenu démonté, sa mémoire sur l'appareil effacée, la bulle retirée,
+**sans confirmation**. Le panneau MUST garder sur l'appareil, pour chaque application ouverte, la date de son dernier
+passage au premier plan (son affichage sur la scène, ou son départ de la scène) ; l'application affichée est au premier
+plan. La règle MUST être appliquée quand les applications sont chargées (ouverture du panneau, changement de compte ou
+de serveur) et ensuite toutes les dix minutes, panneau ouvert. Une application dont la date manque (gardée avant cette
+règle) compte depuis sa date d'ouverture.
+
+#### Scenario: Une application oubliée
+- **WHEN** Léa a ouvert Dessin, l'a quittée pour le salon et n'y est pas revenue pendant 7 jours
+- **THEN** à l'ouverture suivante du panneau, la bulle Dessin n'est plus là et ce qu'elle gardait est effacé
+
+#### Scenario: Revenir avant la semaine
+- **WHEN** Léa réaffiche Sondage au bout de 6 jours
+- **THEN** le délai repart de zéro : Sondage reste ouverte une semaine de plus
+
+### Requirement: Commande /apps
+La commande du chat **/apps** SHALL ouvrir le lanceur (seule, ou `/apps menu`, « menu » en première suggestion),
+exactement comme la bulle Applis ; `/apps <application>` MUST ouvrir directement cette application (affichée, ajoutée
+aux bulles si elle ne l'était pas, avec la confirmation de la 6e). Le nom écrit est celui de l'application dans le
+registre, sans accents ni majuscules, les espaces en tirets (`/apps sondage`, `/apps texte-riche`), ou son
+identifiant : toute application du registre est ainsi atteinte sans code de plus. Une application « Bientôt » MUST être
+dite et non ouverte ; un nom inconnu MUST le dire. Les suggestions listent « menu » puis les applications.
+
+#### Scenario: Ouvrir le Sondage au clavier
+- **WHEN** Léa écrit `/apps sondage` dans le chat
+- **THEN** la scène montre le Sondage et sa bulle est à gauche des ouvertes
+
+#### Scenario: Le lanceur
+- **WHEN** Léa écrit `/apps menu`
+- **THEN** le lanceur s'ouvre comme au clic sur la bulle Applis
+
 ### Requirement: API des applications
 Une application SHALL disposer de :
 - `useAppMemory(appId, key, initial)` : comme `useState`, une valeur (JSON) gardée sur l'appareil, partagée entre
   les salons ou propre au salon selon sa déclaration, relue au rechargement du panneau, effacée à la fermeture de
-  l'application ;
+  l'application (à la main, ou après une semaine hors du premier plan) ; le brouillon et les réglages du Sondage
+  (durée, secret, minimum…) sont ainsi gardés tant que l'application reste ouverte ;
 - `useAppDot(appId)` : une fonction qui pose (ou retire) le point rouge de sa bulle ; ignorée quand l'application est
   affichée ; le point MUST s'effacer quand elle s'affiche.
 

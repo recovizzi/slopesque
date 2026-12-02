@@ -35,9 +35,9 @@ const VOTE = 'Un vote est déjà en cours dans le chat : attends sa fin.';
 
 describe('where each command serves', () => {
   test('a player at the Chat, the host here: /activity, /credit-social, /effet', () => {
-    expect(list(base)).toEqual(['activity', 'credit-social', 'effet']);
+    expect(list(base)).toEqual(['activity', 'apps', 'credit-social', 'effet']);
     expect(said('/nimporte', base)).toBe(
-      'Commande inconnue : /nimporte. Commandes : /activity, /credit-social, /effet.',
+      'Commande inconnue : /nimporte. Commandes : /activity, /apps, /credit-social, /effet.',
     );
   });
 
@@ -79,7 +79,7 @@ describe('where each command serves', () => {
   test('/credit-social: another player in the room', () => {
     const alone = at({ members: [member('me', 'Toi')], hostId: 'me', host: true });
     expect(said('/credit-social', alone)).toBe('/credit-social sert avec un autre joueur : tu es seul dans le salon.');
-    expect(list(alone)).toEqual(['activity', 'effet']);
+    expect(list(alone)).toEqual(['activity', 'apps', 'effet']);
     expect(argSuggestions('/credit-social ', alone)).toEqual([]);
   });
 
@@ -88,7 +88,7 @@ describe('where each command serves', () => {
     expect(said('/activity', voting)).toBe(VOTE);
     expect(said('/activity cartes tarot 5', voting)).toBe(VOTE);
     expect(argSuggestions('/activity ', voting)).toEqual([]);
-    expect(list(voting)).toEqual(['credit-social', 'effet']);
+    expect(list(voting)).toEqual(['apps', 'credit-social', 'effet']);
     expect(said('/activity', at({ voting: true, host: true, hostId: 'me' }))).toBe('open');
   });
 

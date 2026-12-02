@@ -3,11 +3,15 @@
 // the one opened first, not the one shown least recently (design.md, decision 2).
 
 export const MAX_OPEN = 5;
+/** An open app not brought to the foreground for this long closes by itself (a week). */
+export const IDLE_CLOSE_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface OpenApp {
   id: string;
   /** When it was opened (ms): the oldest goes first at the 6th. */
   at: number;
+  /** When it was last in the foreground (ms): the week without it closes the app. */
+  seen: number;
 }
 export interface AppsState {
   /** Most recently shown first. */
@@ -39,7 +43,7 @@ export function show(s: AppsState, id: string, now: number): AppsState {
     const old = oldest({ open: rest, active: null });
     rest = rest.filter(o => o.id !== old);
   }
-  return { open: [was ?? { id, at: now }, ...rest], active: id };
+  return { open: [{ id, at: was?.at ?? now, seen: now }, ...rest], active: id };
 }
 
 /** `id` closed: the room is shown again if it was on the stage. */
@@ -47,8 +51,15 @@ export function close(s: AppsState, id: string): AppsState {
   return { open: s.open.filter(o => o.id !== id), active: s.active === id ? null : s.active };
 }
 
-/** Back to the room: the apps stay open. */
-export const toRoom = (s: AppsState): AppsState => ({ ...s, active: null });
+/** Back to the room: the apps stay open (the one leaving the stage was in the foreground until `now`). */
+export const toRoom = (s: AppsState, now: number): AppsState => ({
+  open: s.open.map(o => (o.id === s.active ? { ...o, seen: now } : o)),
+  active: null,
+});
+
+/** The apps not in the foreground for IDLE_CLOSE_MS (the one on the stage never: it is in the foreground). */
+export const idle = (s: AppsState, now: number, limit = IDLE_CLOSE_MS) =>
+  s.open.filter(o => o.id !== s.active && now - o.seen >= limit).map(o => o.id);
 
 /** What was kept on the device, checked: the known apps that can be opened (`ok`), each once, 5 at most; the one shown
  *  if it is still open. */
@@ -58,10 +69,10 @@ export function restore(raw: unknown, ok: (id: string) => boolean): AppsState {
   const seen = new Set<string>(),
     open: OpenApp[] = [];
   for (const o of Array.isArray(r.open) ? (r.open as unknown[]) : []) {
-    const e = o as { id?: unknown; at?: unknown } | null;
+    const e = o as { id?: unknown; at?: unknown; seen?: unknown } | null;
     if (!e || typeof e.id !== 'string' || typeof e.at !== 'number' || seen.has(e.id) || !ok(e.id)) continue;
     seen.add(e.id);
-    if (open.length < MAX_OPEN) open.push({ id: e.id, at: e.at });
+    if (open.length < MAX_OPEN) open.push({ id: e.id, at: e.at, seen: typeof e.seen === 'number' ? e.seen : e.at });
   }
   const active = typeof r.active === 'string' && seen.has(r.active) ? r.active : null;
   return { open, active: open.some(o => o.id === active) ? active : null };

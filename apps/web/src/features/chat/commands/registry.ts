@@ -58,10 +58,11 @@ export type Sending<N extends IntentName> = { intent: N; body: Intent<N>; said?(
 type AnySending = { [N in IntentName]: Sending<N> }[IntentName];
 
 /** What running a command does: a note to me only, a window, an intent sent, or the screamer's picture (local: the
- *  picture waiting above the field). A new kind: its variant here, and its case in useSend's `command`. */
+ *  picture waiting above the field), or the apps mode (`apps`: an app shown, null: the launcher). A new kind: its variant here, and its case in useSend's `command`. */
 export type CommandOutcome =
   | { do: 'note'; text: string }
   | { do: 'open'; window: CommandWindow }
+  | { do: 'apps'; app: string | null }
   | ({ do: 'send' } & AnySending)
   | { do: 'scream'; emoji: string | null };
 

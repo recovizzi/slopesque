@@ -90,7 +90,7 @@ test('« / » lists the commands serving here with what they do: no /hote (Hugo 
   render(<Field />);
   await userEvent.setup().type(field(), '/');
   const codes = screen.getAllByRole('option').map(o => o.querySelector('.sg-code')?.textContent);
-  expect(codes).toEqual(['/activity', '/credit-social', '/effet']);
+  expect(codes).toEqual(['/activity', '/apps', '/credit-social', '/effet']);
 });
 
 test('a command that does not serve here, written out: its reason said to me, nothing sent', async () => {
@@ -152,7 +152,7 @@ test('an unknown command: said to me, with the commands; nothing sent', async ()
   await user.type(field(), '/nimporte{Enter}');
   await vi.waitFor(() =>
     expect(useStore.getState().note).toBe(
-      'Commande inconnue : /nimporte. Commandes : /activity, /credit-social, /effet.',
+      'Commande inconnue : /nimporte. Commandes : /activity, /apps, /credit-social, /effet.',
     ),
   );
   expect(sent).toEqual([]);
