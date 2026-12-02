@@ -27,6 +27,7 @@ export { Choice, type ChoiceProps } from './composites/Choice';
 export { cls, cssVars } from './cls';
 export { Drawer, DrawerBody, type DrawerProps } from './composites/Drawer';
 export { Field, type FieldProps } from './composites/Field';
+export { InputGroup, type InputGroupProps } from './composites/InputGroup';
 export { FileInput, type FileInputProps } from './primitives/FileInput';
 export { Glass, type GlassProps } from './primitives/Glass';
 export { Floating, type FloatingProps } from './composites/Floating';
