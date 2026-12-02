@@ -24,6 +24,10 @@ export interface Draft extends Poll.PollDraft {
 
 let lastKey = 0;
 const newKey = () => ++lastKey;
+/** A draft found again (an app's memory, after a reload): its rows' keys are not given again. */
+const above = (keys: number[]) => {
+  lastKey = Math.max(lastKey, ...keys);
+};
 
 export const emptyDraft = (kind: PollKind = 'choices'): Draft => ({
   ...Poll.emptyDraft(kind),
@@ -40,10 +44,11 @@ export const setPic = (d: Draft, i: number, pic: DraftPic | null): Draft => ({
   ...d,
   pics: d.choices.map((_, k) => (k === i ? pic : (d.pics[k] ?? null))),
 });
-export const addChoice = (d: Draft): Draft =>
-  d.choices.length >= Poll.MAX_CHOICES
-    ? d
-    : { ...d, choices: [...d.choices, ''], pics: [...d.pics, null], keys: [...d.keys, newKey()] };
+export const addChoice = (d: Draft): Draft => {
+  if (d.choices.length >= Poll.MAX_CHOICES) return d;
+  above(d.keys);
+  return { ...d, choices: [...d.choices, ''], pics: [...d.pics, null], keys: [...d.keys, newKey()] };
+};
 export const removeChoice = (d: Draft, i: number): Draft => ({
   ...d,
   choices: d.choices.filter((_, k) => k !== i),

@@ -1,6 +1,9 @@
 /* The Sondage's composer (compose/PollComposer.tsx, openspec: add-poll-app): a StageLayout whose area scrolls — the
    composition (poll.css: .poll-compose) then « Envoi dans le chat » (its two settings side by side, one column when
    narrow), the button and its summary in the actions. */
+.poll-composer {
+  width: 100%;
+}
 .poll-composer-body {
   display: flex;
   flex-direction: column;

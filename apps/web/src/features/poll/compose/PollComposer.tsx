@@ -2,30 +2,40 @@
 // content, never the activity's stage — any player writes a poll (PollCompose: the question, the kind, the choices and
 // their pictures, the gradient's propositions and its shape) and sends it into the chat with its own settings
 // (« Envoi dans le chat »: duration, minimum of votes, secret), the button's line summing them up. Once sent, the form
-// starts again blank (the kind kept, as the activity's « Nouveau sondage ») but keeps the duration and the secret for
-// as long as it stays mounted (the applications' shell keeps it mounted, hidden, while the application is open);
-// their first values are the room's Sondage settings (Profil → Partie). Laid out as a stage (StageLayout): it follows
-// the size container `stage` it is mounted in.
-//   onSent   the poll is in the chat (its message's id): e.g. to say it, or go back to the room
-import { useState, type DragEvent } from 'react';
+// starts again blank (the kind kept, as the activity's « Nouveau sondage ») but keeps the duration and the secret.
+// Controlled: its user keeps the draft and the settings (PollApp: in the app's memory, for as long as the app is open;
+// the settings' first values are the room's Sondage settings, Profil → Partie: firstSettings). Laid out as a stage
+// (StageLayout): it follows the size container `stage` it is mounted in.
+//   draft, onDraft         the poll being written (emptyDraft() at first)
+//   settings, onSettings   its own settings (firstSettings(room.poll) at first)
+//   onSent                 the poll is in the chat (its message's id): e.g. to say it, or go back to the room
+import { useState, type Dispatch, type DragEvent, type SetStateAction } from 'react';
 import { Poll } from '@slopesque/engines';
 import { request } from '../../../app/net';
 import { useStore } from '../../../app/store';
 import { Button, Note, StageHead, StageLayout } from '../../../design';
-import { emptyDraft, onlineCount } from '../model';
+import { emptyDraft, onlineCount, type Draft } from '../model';
 import { PollCompose } from '../PollCompose';
-import { canSend, firstSettings, postBody, summary, type SendSettings } from './send';
+import { canSend, postBody, summary, type SendSettings } from './send';
 import { SendSettingsBlock } from './SendSettings';
 
 export interface PollComposerProps {
+  draft: Draft;
+  onDraft: Dispatch<SetStateAction<Draft>>;
+  settings: SendSettings;
+  onSettings: Dispatch<SetStateAction<SendSettings>>;
   onSent?: (id: number) => void;
 }
 
-export function PollComposer({ onSent }: PollComposerProps) {
+export function PollComposer({
+  draft,
+  onDraft: setDraft,
+  settings,
+  onSettings: setSettings,
+  onSent,
+}: PollComposerProps) {
   const room = useStore(s => s.room)!;
-  const [draft, setDraft] = useState(() => emptyDraft()),
-    [note, setNote] = useState(''),
-    [settings, setSettings] = useState<SendSettings>(() => firstSettings(room.poll)),
+  const [note, setNote] = useState(''),
     [busy, setBusy] = useState(false);
   const members = room.members.length,
     online = onlineCount(room.members);

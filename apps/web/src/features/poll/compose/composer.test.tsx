@@ -6,6 +6,7 @@
 import type { AccountView, MemberView, RoomState } from '@slopesque/shared';
 import { cleanup, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const sent: { ev: string; body: unknown }[] = [];
@@ -22,6 +23,13 @@ const { useStore } = await import('../../../app/store');
 const { PollComposer } = await import('./PollComposer');
 const { asDuration, firstSettings, postBody, summary } = await import('./send');
 const { emptyDraft } = await import('../model');
+
+/** The composer as an app keeps it: its draft and settings held by its user (the room's settings first). */
+function Kept({ onSent }: { onSent?: (id: number) => void }) {
+  const [draft, setDraft] = useState(() => emptyDraft()),
+    [settings, setSettings] = useState(() => firstSettings(useStore.getState().room!.poll));
+  return <PollComposer draft={draft} onDraft={setDraft} settings={settings} onSettings={setSettings} onSent={onSent} />;
+}
 
 const here = { presence: 'here', awaySince: null } as const;
 const member = (id: string, presence: 'here' | 'away' = 'here') =>
@@ -51,7 +59,7 @@ const choice = (i: number) => document.querySelector<HTMLInputElement>(`[data-po
 
 describe('PollComposer', () => {
   test("its first settings: the room's Sondage settings, the default minimum, the summary", () => {
-    render(<PollComposer />);
+    render(<Kept />);
     expect(screen.getByRole('heading', { name: 'Nouveau sondage' })).toBeTruthy();
     expect(field('seconds').value).toBe('900');
     expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Résultats secrets' }).checked).toBe(true);
@@ -65,7 +73,7 @@ describe('PollComposer', () => {
   });
 
   test('the minimum: − and + within 1 and the members', async () => {
-    render(<PollComposer />);
+    render(<Kept />);
     const plus = screen.getByRole('button', { name: 'Un vote de plus' }),
       minus = screen.getByRole('button', { name: 'Un vote de moins' });
     for (let i = 0; i < 5; i++) await userEvent.click(plus);
@@ -77,7 +85,7 @@ describe('PollComposer', () => {
 
   test('sent into the chat, then blank again: duration and secret kept, the minimum back to its default', async () => {
     const onSent = vi.fn();
-    render(<PollComposer onSent={onSent} />);
+    render(<Kept onSent={onSent} />);
     await userEvent.type(field('question'), 'Où on mange ?');
     await userEvent.type(choice(0), 'Pizzeria');
     await userEvent.type(choice(1), 'Japonais');
@@ -106,7 +114,7 @@ describe('PollComposer', () => {
 
   test('a refusal is said, the poll kept', async () => {
     answer = { ok: false, error: 'Doucement : trop de sondages.' };
-    render(<PollComposer />);
+    render(<Kept />);
     await userEvent.type(field('question'), 'Encore ?');
     await userEvent.type(choice(0), 'Oui');
     await userEvent.type(choice(1), 'Non');
