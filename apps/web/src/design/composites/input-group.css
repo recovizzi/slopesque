@@ -21,8 +21,12 @@
   font-weight: 700;
 }
 .input-addon.ok {
-  background: var(--ok-tint);
-  color: var(--ok-text);
+  background: var(--ok);
+  color: var(--on-color);
+}
+.input-addon.danger {
+  background: var(--danger);
+  color: var(--on-color);
 }
 .input-addon svg {
   flex: none;

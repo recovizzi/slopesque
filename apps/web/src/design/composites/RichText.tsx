@@ -7,6 +7,7 @@
 // it) is its owner's — the chat offers where to open it —; a click with Ctrl, Maj, Alt or Méta, or the middle button,
 // stays the browser's (a new tab).
 import { Fragment, type MouseEvent } from 'react';
+import { isPlainClick } from '../../lib/links';
 import { parseRich, type RichOptions } from '../../lib/rich-text';
 import { cls, cssVars } from '../cls';
 import { colorOf } from '../primitives/Avatar';
@@ -16,8 +17,6 @@ export type RichTextProps = RichOptions & {
   /** A plain click on a link, its own (the browser's new tab not opened). */
   onLink?: (href: string, link: HTMLAnchorElement) => void;
 };
-
-const plain = (e: MouseEvent) => e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
 
 export function RichText({ text, onLink, ...o }: RichTextProps) {
   return (
@@ -34,7 +33,7 @@ export function RichText({ text, onLink, ...o }: RichTextProps) {
             onClick={
               onLink &&
               ((e: MouseEvent<HTMLAnchorElement>) => {
-                if (!plain(e)) return;
+                if (!isPlainClick(e)) return;
                 e.preventDefault();
                 onLink(s.href, e.currentTarget);
               })
