@@ -6,7 +6,8 @@
 export type Address = { ok: true; url: string } | { ok: false; error: string };
 
 const SCHEME = /^([a-z][a-z0-9+.-]*):/i;
-const HOST = /^(?:(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}|localhost|(?:\d{1,3}\.){3}\d{1,3})(?::\d{1,5})?$/i;
+const HOST =
+  /^(?:(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}|localhost|(?:\d{1,3}\.){3}\d{1,3})(?::\d{1,5})?$/i;
 
 const notAddress = (text: string) =>
   `« ${text.length > 40 ? `${text.slice(0, 39)}…` : text} » n'est pas une adresse (ex. fr.wikipedia.org). ` +
