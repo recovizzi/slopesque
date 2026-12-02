@@ -302,5 +302,5 @@ Alt+← dans le panneau fait reculer l'onglet entier (le raccourci du navigateur
 `aria-disabled` (gardés dans l'ordre du clavier) : arrivé au bout, le focus reste sur le bouton, et le raccourci suivant
 n'échappe pas au Navigateur.
 
-**Par défaut, à valider par l'utilisateur** : la pile vit avec l'application (gardée dans sa mémoire comme la dernière
+**Validé par l'utilisateur (2026-12-02)** : la pile vit avec l'application (gardée dans sa mémoire comme la dernière
 adresse, retrouvée au panneau rouvert, effacée à la fermeture manuelle ou automatique) ; les raccourcis Alt+← / Alt+→.

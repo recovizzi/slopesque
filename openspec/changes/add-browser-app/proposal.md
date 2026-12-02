@@ -66,11 +66,13 @@ qui n'existait que pour lui. Un lien partagé dans le chat peut désormais s'ouv
 
 ## Questions ouvertes
 
+Précédent et Suivant : les choix de la décision 14 (`design.md`) sont validés par l'utilisateur (2026-12-02) —
+la pile gardée dans la mémoire de l'application (retrouvée au panneau rouvert, effacée à la fermeture, manuelle ou
+après une semaine, 50 pages au plus), Alt+← / Alt+→ hors du champ d'adresse, boutons grisés qui gardent le focus.
+
+
 - Sous Firefox, le suivi (et donc la détection du refus) et l'affichage forcé n'ont pas pu être vérifiés
   automatiquement : à vérifier à la main (`design.md`, décision 4).
-- Précédent et Suivant, choix par défaut à valider (`design.md`, décision 14) : la pile gardée dans la mémoire de
-  l'application (retrouvée au panneau rouvert, effacée à la fermeture, manuelle ou après une semaine) ; Alt+← / Alt+→
-  dans le Navigateur hors du champ d'adresse.
 - Les connexions gardées dans le cadre (observé par l'utilisateur dans Chrome) : à vérifier sous Firefox (`design.md`,
   décision 4).
 - Les résultats de la recherche Google dans le cadre : un navigateur piloté par les tests reçoit le captcha « trafic
