@@ -10,6 +10,9 @@ qui n'existait que pour lui. Un lien partagé dans le chat peut désormais s'ouv
 
 - **Application Navigateur** (prête dans le registre) : une barre — pastille `http` (grise) / `https` (verte), champ
   d'adresse, Recharger, Partager, Signet — au-dessus du site, affiché dans un cadre ; on y navigue normalement.
+- **Précédent et Suivant** : deux chevrons à gauche du champ, grisés au bout, dans la pile propre au Navigateur (les
+  adresses qu'il ouvre et, avec le suivi, les pages où le site va) ; une page rouverte est rechargée ; l'historique de
+  l'onglet n'est jamais touché.
 - **Signets en suggestions** : au focus du champ, les signets s'affichent sous lui, filtrés à la frappe, chacun avec
   sa ✕ ; une suggestion ne s'applique que par **Tab** (elle remplit le champ) ou un **clic** (elle s'ouvre) ; **Entrée**
   ouvre ce qui est écrit, jamais une suggestion.
@@ -65,5 +68,10 @@ qui n'existait que pour lui. Un lien partagé dans le chat peut désormais s'ouv
 
 - Sous Firefox, le suivi (et donc la détection du refus) et l'affichage forcé n'ont pas pu être vérifiés
   automatiquement : à vérifier à la main (`design.md`, décision 4).
+- Précédent et Suivant, choix par défaut à valider (`design.md`, décision 14) : la pile gardée dans la mémoire de
+  l'application (retrouvée au panneau rouvert, effacée à la fermeture, manuelle ou après une semaine) ; Alt+← / Alt+→
+  dans le Navigateur hors du champ d'adresse.
+- Les connexions gardées dans le cadre (observé par l'utilisateur dans Chrome) : à vérifier sous Firefox (`design.md`,
+  décision 4).
 - Les résultats de la recherche Google dans le cadre : un navigateur piloté par les tests reçoit le captcha « trafic
   exceptionnel » de Google ; à vérifier à la main dans un vrai Chrome (`design.md`, décision 5).

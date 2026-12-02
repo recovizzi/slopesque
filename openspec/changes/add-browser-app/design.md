@@ -100,8 +100,11 @@ réponses des cadres :
   Firefox, où elle ne peut pas être facultative) ; elle n'agit que sur les sites accordés : l'accès à tous les sites
   (`optional_host_permissions`, celui de « Rester ouvert sur toutes les pages »), dont l'invite de Chrome dit « Lire et
   modifier toutes vos données sur tous les sites » (Firefox : « Accéder à vos données pour tous les sites web ») ;
-- le site est un tiers dans le cadre : ses cookies sont ceux d'un tiers (bloqués ou cloisonnés selon le navigateur),
-  on y est **déconnecté**, un choix de cookies n'y est pas repris de l'onglet ;
+- le site est un tiers dans le cadre : ses cookies sont ceux d'un tiers. **Observé par l'utilisateur dans son Chrome
+  (2026-12-02)** : les sites affichés dans le Navigateur **gardent les connexions** de sa navigation habituelle. L'essai
+  (`spike/frame-cookies.mjs`), dans le Chromium de Playwright (un profil neuf, sans aucune connexion), y voyait au
+  contraire un site déconnecté et un choix de cookies non repris de l'onglet : une mesure de ce profil, pas de Chrome.
+  Firefox (cookies tiers cloisonnés par défaut) : à vérifier à la main ;
 - une page `http` sous une page `https` reste **impossible** (le contenu mixte est bloqué avant toute requête, même avec
   une règle `upgradeScheme`) : accepté par l'utilisateur ;
 - une réponse servie par le harnais e2e (`route.fulfill`) n'est pas touchée par les règles : les e2e vérifient la
@@ -151,8 +154,9 @@ de plus pour l'usage le plus courant) ; Tab qui ouvre (Tab sert à se déplacer 
 
 ### 7. La mémoire de l'application
 
-`useAppMemory('web', …)` (mémoire `device`) : `bookmarks` (les adresses, la plus récente en tête, 50 au plus), `url`
-(la dernière ouverte, rouverte au rechargement du panneau), `asked` (la permission déjà demandée), `trackingCardHidden` (la vignette du suivi fermée), `bypassOffered` et
+`useAppMemory('web', …)` (mémoire `device`) : `bookmarks` (les adresses, la plus récente en tête, 50 au plus),
+`history` (la pile de Précédent et Suivant, décision 14 : son entrée actuelle est la dernière adresse ouverte, rouverte
+au rechargement du panneau ; elle remplace la clé `url`, jamais publiée), `asked` (la permission déjà demandée), `trackingCardHidden` (la vignette du suivi fermée), `bypassOffered` et
 `bypassCardHidden` (la vignette de l'affichage forcé : due, fermée ; décision 12). Effacées à la
 fermeture de l'application, ce que dit sa confirmation (question ouverte).
 
@@ -235,3 +239,68 @@ n'a pas de repli. Pareil pour un lien du chat ouvert dans le Navigateur, un sign
 repli : la page d'erreur du navigateur s'affiche dans le cadre si cette version n'existe pas (la vignette du suivi
 refusé dit que les erreurs ne sont pas vues). Rejeté : ouvrir l'adresse `http` telle quelle sans le suivi (sous une
 page `https`, bloquée à tout coup) ; un délai pour deviner l'échec (une page lente passerait pour absente).
+
+### 14. Précédent et Suivant : la pile du Navigateur, jamais l'historique de l'onglet
+
+**Le piège.** Le panneau est lui-même un cadre de la page visitée : l'onglet n'a qu'**un** historique, commun à la page,
+au panneau et au site (l'historique de session conjoint). `history.back()` / `forward()` depuis le panneau marchent dans
+cet historique-là : sans page du site avant, ils feraient reculer **la page visitée elle-même**. Ils ne sont jamais
+appelés. Le site est d'une autre origine : son historique ne se lit pas. Le Navigateur tient donc **sa propre pile**
+(`features/browser/history.ts`, sans React, testé) : `{ entries, at }`, 50 entrées au plus (les plus anciennes
+oubliées).
+
+**Mesuré** (Chromium de Playwright, l'extension construite, le suivi accordé ; une page de test, le panneau dessus, le
+cadre du site enfant du panneau ; `history.length` lu sur la page visitée) :
+
+| Navigation du cadre du site | `onCommitted` / `onHistoryStateUpdated` : `transitionType` | `history.length` de l'onglet |
+|---|---|---|
+| cadre créé par le panneau (une adresse ouverte, `key` changée) | `auto_subframe` | inchangé |
+| un lien cliqué dans le site | `manual_subframe` | +1 |
+| `location.href = …` (clic ou minuteur) | `manual_subframe` | +1 |
+| page qui se redirige par script au chargement | deux `manual_subframe`, sans `client_redirect` | +2 |
+| une ancre (`#…`), `pushState` | `manual_subframe` | +1 |
+| `replaceState`, `location.replace` | `auto_subframe` | inchangé |
+| Précédent / Suivant **de l'onglet** (le site recule) | `auto_subframe`, sans `forward_back` | inchangé |
+| `iframe.src` changé par le panneau | `manual_subframe` | +1 |
+| `contentWindow.location.replace` par le panneau | `auto_subframe` | inchangé |
+
+`transitionType` dit donc exactement si le navigateur a ajouté une entrée (`manual_subframe`) ou remplacé l'actuelle :
+la pile fait de même.
+
+**Ouvrir une adresse n'ajoute rien à l'historique de l'onglet** (mesuré) : chaque adresse ouverte crée un cadre neuf
+(sa `key`, décision 2), dont le premier chargement remplace le document vide initial. Précédent et Suivant rouvrent
+l'entrée de la même façon : la page est **rechargée** (état et défilement perdus, accepté), l'onglet ne bouge pas.
+Rejetés : changer `src` (une entrée de plus dans l'onglet, mesuré) ; `contentWindow.location.replace` (sans entrée,
+mesuré, et le cadre gardé) : un chemin de plus à côté de celui de toute ouverture (le cadre neuf, reconnu par le suivi
+à son premier événement, la règle de l'affichage forcé) pour un gain mince.
+
+**Les règles** :
+- une adresse ouverte par l'application (champ, suggestion, signet, recherche, lien du chat) : **ajoutée** (rien si
+  c'est la page actuelle ; les entrées suivantes effacées) ;
+- le cadre que l'application vient de donner (une ouverture, Précédent, Suivant, Recharger, le repli `http`, la
+  réouverture d'une page refusée) : son premier `onCommitted`, ou son échec, **remplace** l'entrée actuelle — une
+  redirection du serveur n'a qu'un `onCommitted`, à l'adresse d'arrivée ;
+- ensuite, avec le suivi : `manual_subframe` (ou `link` / `form_submit`, Firefox) **ajoute**, toute autre transition
+  **remplace** ; `client_redirect` remplace, `forward_back` est un déplacement ; un échec d'une page atteinte dans le
+  site (un lien) ajoute sa carte ;
+- un remplacement dont l'adresse est celle de l'entrée d'avant (ou d'après) est **un déplacement** : le Précédent de
+  l'onglet a fait reculer le site (mesuré : `auto_subframe`, sans `forward_back`) ; la pile le suit ;
+- une page ajoutée qui est exactement l'entrée suivante y **avance** (les suivantes gardées) : revenir sur une page qui
+  se redirige par script (Chrome l'empile, mesuré) ne fait pas perdre la page d'après.
+
+**Sans le suivi**, aucun événement : la pile ne garde que les adresses ouvertes par l'application ; un lien suivi dans le
+site n'y est pas, Précédent revient à l'adresse ouverte avant (dit par la spécification).
+
+**Un défaut d'avant, inchangé** (mesuré) : un lien suivi dans le site ajoute une entrée à l'historique **de l'onglet**
+(on n'y peut rien : c'est la navigation du site). Le Précédent de l'onglet fait alors reculer le site (la pile suit) ;
+et quand le cadre est recréé (une autre adresse), ces entrées restent dans l'onglet sans plus mener nulle part : son
+Précédent semble ne rien faire autant de fois.
+
+**Raccourcis** : Alt+← et Alt+→ dans le Navigateur (`keydown` sur sa racine, `preventDefault`), hors du champ
+d'adresse (macOS y déplace le curseur mot par mot) ; le site, d'une autre origine, garde ses touches. Sans eux,
+Alt+← dans le panneau fait reculer l'onglet entier (le raccourci du navigateur). Les boutons grisés le sont par
+`aria-disabled` (gardés dans l'ordre du clavier) : arrivé au bout, le focus reste sur le bouton, et le raccourci suivant
+n'échappe pas au Navigateur.
+
+**Par défaut, à valider par l'utilisateur** : la pile vit avec l'application (gardée dans sa mémoire comme la dernière
+adresse, retrouvée au panneau rouvert, effacée à la fermeture manuelle ou automatique) ; les raccourcis Alt+← / Alt+→.
