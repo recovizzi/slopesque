@@ -17,6 +17,7 @@ import {
   Segmented,
   Tabs,
   TextInput,
+  InputGroup,
   Timer,
   cls,
   cssVars,
@@ -72,6 +73,35 @@ describe('components keep the classes of the app', () => {
     expect(html(<IconButton icon="close" label="Fermer" size="sm" />)).toMatch(
       /^<button class="icon-btn sm" type="button" title="Fermer" aria-label="Fermer"><svg /,
     );
+  });
+
+  test('InputGroup: the prefix before the field, its tone, its icon', () => {
+    expect(
+      html(
+        <InputGroup addon="http" addonTitle="Non chiffrée">
+          <TextInput name="url" />
+        </InputGroup>,
+      ),
+    ).toBe(
+      '<div class="input-group"><span class="input-addon" title="Non chiffrée">http</span><input name="url"/></div>',
+    );
+    expect(
+      html(
+        <InputGroup addon="https" tone="ok" icon="lock">
+          <TextInput />
+        </InputGroup>,
+      ),
+    ).toMatch(/^<div class="input-group"><span class="input-addon ok"><svg .*<\/svg>https<\/span><input\/><\/div>$/);
+  });
+
+  test('InputGroup without a prefix: the field alone', () => {
+    expect(
+      html(
+        <InputGroup addon={null}>
+          <TextInput />
+        </InputGroup>,
+      ),
+    ).toBe('<div class="input-group"><input/></div>');
   });
 
   test('Field, TextInput, Checkbox, Note', () => {

@@ -50,8 +50,10 @@ navigateur pendant la navigation »).
   mémoire de l'application). L'appel MUST être le **premier** du gestionnaire du geste, avant tout `await` : Firefox
   refuse `permissions.request` hors d'un geste de l'utilisateur, et l'état (accordée ou non) est donc lu d'avance
   (`permissions.contains` au montage, puis `permissions.onAdded` / `onRemoved`).
-- **Refusée** : le site s'affiche quand même ; une note sous la barre dit que l'adresse n'est pas suivie et que le
-  partage est bloqué, avec « Autoriser le suivi » (une nouvelle demande, depuis ce clic). Partager est désactivé avec
+- **Refusée** : le site s'affiche quand même ; une vignette flottante posée sur le site (dans un coin du cadre, sans lui prendre de
+  hauteur ; `Panel` élevé) dit que l'adresse n'est pas suivie et que le partage est bloqué, avec « Autoriser le suivi »
+  (une nouvelle demande, depuis ce clic) et « Fermer » (gardé dans la mémoire de l'application ; Partager, bloqué, la
+  rappelle). Partager est désactivé avec
   sa raison. Une permission retirée ensuite (Firefox : `about:addons`) est vue par `onRemoved`.
 - **Quel cadre** : l'onglet par `tabs.getCurrent()` ; le cadre du site est le premier `onBeforeNavigate` de cet onglet
   dont l'adresse est celle que l'application vient de donner au cadre (normalisée par `new URL`) ; son `frameId`
@@ -145,3 +147,9 @@ Comme pour le Sondage (`remove-poll-activity`, décision 4), une migration plut�
 `0010_remove_lowtide_activity.sql` remet au Chat un salon dont `rules.activity` est Low Tide et retire `rules.web`.
 La permission facultative des sites (`optional_host_permissions`) reste : « Rester ouvert sur toutes les pages » s'en
 sert. `PROTOCOL_VERSION` reste 2 (rien publié depuis ; prochaine version 0.2.0 avec `--min-extension`).
+
+### 11. La pastille, préfixe soudé du champ
+
+La pastille du protocole est le préfixe d'un champ, pas un élément à côté : `design/` gagne `InputGroup` (un préfixe
+soudé à un `TextInput` : même hauteur, sans espace, bordure et coins extérieurs partagés ; le préfixe porte un ton
+`neutral` ou `ok`), au lieu de restyler une classe de `design/` depuis la fonctionnalité.

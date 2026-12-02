@@ -1,8 +1,8 @@
 // ?kit: Field around a TextInput or a Select — with a help, with an error, mono.
 import { useState } from 'react';
-import { Field, Select, TextInput } from '../../../design';
+import { Field, InputGroup, Select, TextInput } from '../../../design';
 
-export const title = 'Field, TextInput, Select';
+export const title = 'Field, TextInput, InputGroup, Select';
 export const order = 10;
 
 const THEMES = [
@@ -24,6 +24,14 @@ export default function Fields() {
       </Field>
       <Field as="div" label="Clé du salon" error="Une clé a la forme XXXX-XXXX.">
         <TextInput mono placeholder="XXXX-XXXX" />
+      </Field>
+      <Field as="div" label="Adresse, préfixe soudé">
+        <InputGroup addon="https" tone="ok" icon="lock" addonTitle="Connexion chiffrée (https)">
+          <TextInput placeholder="fr.wikipedia.org" />
+        </InputGroup>
+        <InputGroup addon="http" addonTitle="Connexion non chiffrée (http)">
+          <TextInput placeholder="exemple.test" />
+        </InputGroup>
       </Field>
       <Field label="Thème">
         <Select value={theme} onChange={setTheme} options={THEMES} />

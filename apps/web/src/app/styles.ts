@@ -7,6 +7,7 @@ import '../design/tokens/tokens.css';
 import '../design/tokens/base.css';
 import '../design/primitives/button.css';
 import '../design/composites/field.css';
+import '../design/composites/input-group.css';
 import '../design/primitives/checkbox.css';
 import '../design/composites/note.css';
 import '../design/composites/segmented.css';
