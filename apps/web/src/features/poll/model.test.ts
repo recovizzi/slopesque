@@ -148,6 +148,8 @@ describe('a poll of the chat (add-poll-app)', () => {
   });
   test('the votes, the players online, the closing verdict', () => {
     expect([M.votes(1), M.votes(4)]).toEqual(['1 vote', '4 votes']);
+    expect(M.expectedVoters(4, 2)).toBe(4);
+    expect(M.expectedVoters(1, 3)).toBe(3);
     expect(M.onlineCount([{ presence: 'here' }, { presence: 'away' }, { presence: 'here' }])).toBe(2);
     expect(M.closedVerdict({ count: 3, min: 3, validated: true })).toEqual({
       ok: true,

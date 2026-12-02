@@ -217,6 +217,9 @@ export function pointValue(choices: string[], p: Point | null) {
 // ------------------------------------------------------------------ a poll of the chat
 /** « 1 vote », « 3 votes ». */
 export const votes = (n: number) => `${n} vote${n > 1 ? 's' : ''}`;
+/** The voters a chat poll expects, shown: the active members (connected, or seen within the week), at least the
+ *  answers already in (a member who answered then fell out of the count still counts). */
+export const expectedVoters = (active: number, answers: number) => Math.max(active, answers);
 /** The players online now (the default minimum's half). */
 export const onlineCount = (members: readonly { presence: string }[]) =>
   members.filter(m => m.presence === 'here').length;

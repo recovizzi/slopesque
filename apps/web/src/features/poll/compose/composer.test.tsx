@@ -32,16 +32,24 @@ function Kept({ onSent }: { onSent?: (id: number) => void }) {
 }
 
 const here = { presence: 'here', awaySince: null } as const;
-const member = (id: string, presence: 'here' | 'away' = 'here') =>
-  ({ id, name: id, hue: 0, ...here, presence }) as MemberView;
+const member = (id: string, presence: 'here' | 'away' | 'gone' = 'here', ago = 120_000) =>
+  ({ id, name: id, hue: 0, ...here, presence, awaySince: presence === 'here' ? null : Date.now() - ago }) as MemberView;
 beforeEach(() => {
   sent.length = 0;
   answer = { ok: true, value: { id: 41 } };
   useStore.setState({
     account: { id: 'lea', name: 'Léa' } as AccountView,
     room: {
-      // 5 online of 6: a minimum of 3 by default
-      members: [member('lea'), member('hugo'), member('tom'), member('zoe'), member('max'), member('eve', 'away')],
+      // 5 online, 1 away since 2 min, 1 gone for 8 days: 6 active members, a minimum of 3 by default
+      members: [
+        member('lea'),
+        member('hugo'),
+        member('tom'),
+        member('zoe'),
+        member('max'),
+        member('eve', 'away'),
+        member('ola', 'gone', 8 * 86_400_000),
+      ],
       stickers: [],
       emoji: [],
       hostId: 'hugo',
