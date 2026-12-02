@@ -74,3 +74,8 @@
 - [ ] 8.4 [e2e] `run/browser.mjs` : A puis B, Précédent, Suivant, une nouvelle adresse efface Suivant, un lien du site
       empilé ; l'historique de l'onglet inchangé ; captures (clair, sombre, panneau étroit)
 - [ ] 8.5 [check] `openspec validate add-browser-app --strict`, `pnpm check`, `pnpm build`, la suite `run`
+
+## 9. Plein écran (2026-12-02)
+
+- [x] 9.1 [spec] « Plein écran » (`browser-app`) ; [extension] le cadre du panneau délègue le plein écran
+      (`allow="clipboard-write; fullscreen"`, `panel-core.js`) ; [e2e] `run/chat-extras.mjs` (fait sur `main`)

@@ -96,6 +96,20 @@ le site les siennes ; elles ne font alors jamais reculer l'onglet (**par défaut
 - **WHEN** Léa ferme l'application Navigateur puis la rouvre
 - **THEN** le fond par défaut s'affiche, Précédent et Suivant sont grisés
 
+### Requirement: Plein écran
+Un site affiché dans le Navigateur SHALL pouvoir passer en **plein écran** (par exemple le bouton plein écran d'une
+vidéo YouTube) : le cadre du site l'autorise (`allow="fullscreen"`) et le cadre du panneau MUST déléguer le plein écran
+aux cadres qu'il contient (`allow="… fullscreen"` dans `panel-core.js`). Échap MUST en sortir (le navigateur). Une page
+visitée dont la `Permissions-Policy` interdit le plein écran à ses cadres le garde interdit : hors de notre portée.
+
+#### Scenario: Une vidéo en plein écran
+- **WHEN** Léa clique sur le bouton plein écran d'une vidéo YouTube affichée dans le Navigateur
+- **THEN** la vidéo prend tout l'écran ; Échap la ramène dans le Navigateur
+
+#### Scenario: Page visitée qui l'interdit
+- **WHEN** la page visitée interdit le plein écran à ses cadres (`Permissions-Policy: fullscreen=(self)`)
+- **THEN** le bouton plein écran du site n'a pas d'effet ; le reste du Navigateur marche
+
 ### Requirement: Adresse saisie ou recherche Google
 Entrée dans le champ SHALL ouvrir ce qui est écrit. Une adresse `https://` MUST s'ouvrir telle quelle ; une adresse
 `http://`, et sans schéma un nom de domaine (un point suivi d'une extension de lettres), `localhost` ou une adresse
