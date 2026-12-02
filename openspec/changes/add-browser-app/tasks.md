@@ -26,7 +26,7 @@
 
 ## 4. Vérification
 
-- [ ] 4.1 [e2e] `run/browser.mjs` : ouvrir, pastilles, signets (Tab remplit, Entrée non), partage, refus du cadre,
+- [x] 4.1 [e2e] `run/browser.mjs` : ouvrir, pastilles, signets (Tab remplit, Entrée non), partage, refus du cadre,
       texte qui n'est pas une adresse, le menu d'un lien du chat ; captures
-- [ ] 4.2 [check] `openspec validate add-browser-app --strict`, `pnpm check`, `pnpm build`, les suites `run`,
+- [x] 4.2 [check] `openspec validate add-browser-app --strict`, `pnpm check`, `pnpm build`, les suites `run`,
       `polls`, `cards`
