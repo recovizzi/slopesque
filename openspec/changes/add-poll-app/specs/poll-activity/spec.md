@@ -137,3 +137,7 @@ lecteur d'écran (« Choix 2 sur 4 »). Les images d'un choix MUST le suivre ; l
 La page de l'application Sondage MUST défiler verticalement avec une **barre fine et discrète**, la même que celle des
 applications ouvertes du panneau (sa piste invisible, son pouce fin) ; le défilement natif (molette, pavé tactile,
 clavier, tactile) MUST rester inchangé.
+
+#### Scenario: Défiler la page du Sondage
+- **WHEN** le formulaire dépasse la hauteur du panneau et Léa fait tourner la molette
+- **THEN** la page défile comme avant, une fine barre indiquant sa position, sans barre native épaisse
