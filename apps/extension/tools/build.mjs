@@ -43,11 +43,14 @@ const manifest = {
   permissions: ['storage', 'activeTab', 'scripting', 'alarms'],
   // the Navigateur app follows the address of the site it frames and sees a site refuse the frame (openspec:
   // add-browser-app, design.md decisions 3 and 4): asked at its first use, from a click — no warning at install
-  // (Chrome and Firefox MV3 both take webNavigation as an optional permission)
-  optional_permissions: ['webNavigation'],
+  // (Chrome and Firefox MV3 both take webNavigation as an optional permission); with it, declarativeNetRequest's session
+  // rule that lets a site refusing frames show in the Navigateur's own frame (features/browser/bypass.ts): the
+  // « WithHostAccess » variant has no warning of its own, it acts on the sites given by optional_host_permissions
+  optional_permissions: ['webNavigation', 'declarativeNetRequestWithHostAccess'],
   // the shortcut (changed in the browser's shortcuts page; Firefox: in the Extension tab too)
   commands: { 'toggle-panel': { suggested_key: { default: 'Alt+Shift+S' }, description: `Ouvrir ou fermer ${name}` } },
-  // asked only when « Rester ouvert sur toutes les pages » is turned on (panel-persistence)
+  // asked when « Rester ouvert sur toutes les pages » is turned on (panel-persistence), and with the Navigateur's
+  // tracking (its frame shown even by a site refusing frames)
   optional_host_permissions: ['https://*/*', 'http://*/*'],
   web_accessible_resources: [{ resources: ['app/*'], matches: ['<all_urls>'] }], // framed by the panel
   browser_specific_settings: {

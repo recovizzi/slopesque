@@ -3,6 +3,7 @@
 // (panel.js); where extensions can't run (chrome:// pages, the stores…), the classic popup instead. With « Rester
 // ouvert sur toutes les pages » (slp-persist, and the permission to every site), every page loaded gets panel-auto.js.
 // The icon's badge, the chat's messages while the panel is closed: unread.js.
+import { frameRulesCleanup } from './frame-rules.js';
 import { unreadBadgeListeners } from './unread.js';
 
 const SITES = ['https://*/*', 'http://*/*'];
@@ -56,3 +57,4 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
 });
 
 unreadBadgeListeners();
+frameRulesCleanup();
