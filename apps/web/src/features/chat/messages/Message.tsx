@@ -13,7 +13,7 @@ import { cls, RichText, Timestamp } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { mentionMarks, removedLabel } from '../model';
 import { openViewer } from '../viewer/actions';
-import { LinkMenu, type LinkTarget } from './LinkMenu';
+import { useLinkMenu } from './LinkMenu';
 import { LinkPreview } from './LinkPreview';
 import { MediaBox } from './MediaBox';
 import { ReactBar, Reactions } from './Reactions';
@@ -51,7 +51,7 @@ export function Message(p: MessageProps) {
   const li = useRef<HTMLLIElement>(null),
     bar = useRef<HTMLDivElement>(null);
   const [left, setLeft] = useState<number | null>(null);
-  const [link, setLink] = useState<LinkTarget | null>(null);
+  const links = useLinkMenu();
 
   /** The bar goes under the text where the pointer came in (not when it comes back from the bar). */
   function place(e: MouseEvent) {
@@ -72,16 +72,17 @@ export function Message(p: MessageProps) {
   ) : null;
   const text = (
     <>
-      <RichText
-        text={m.text}
-        custom={p.custom}
-        mentions={mentionMarks(m, p.members, p.me)}
-        onLink={(href, link) => setLink({ href, link })}
-      />
-      {link && <LinkMenu target={link} onClose={() => setLink(null)} />}
+      <RichText text={m.text} custom={p.custom} mentions={mentionMarks(m, p.members, p.me)} onLink={links.ask} />
+      {links.menu}
       {mark}
       {m.preview && (
-        <LinkPreview p={m.preview} playing={p.playing} onPlay={p.onPlay} onOpen={() => openViewer(m.id, 'preview')} />
+        <LinkPreview
+          p={m.preview}
+          playing={p.playing}
+          onPlay={p.onPlay}
+          onLink={links.ask}
+          onOpen={() => openViewer(m.id, 'preview')}
+        />
       )}
     </>
   );

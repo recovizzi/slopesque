@@ -2,6 +2,7 @@
 // title, description, picture — a click opens it big, openspec: add-image-viewer), or a video — its thumbnail and a play button, the player loaded only after a click.
 import type { LinkPreview as Preview } from '@slopesque/shared';
 import { cls, cssVars, Icon, Pressable } from '../../../design';
+import { isPlainClick } from '../../../lib/links';
 import { cssUrl } from '../model';
 
 const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer nofollow' } as const;
@@ -10,18 +11,29 @@ interface LinkPreviewProps {
   p: Preview;
   playing: boolean;
   onPlay: () => void;
+  /** A plain click on the title: where to open it is asked (LinkMenu); Ctrl or the middle button stay the browser's. */
+  onLink: (href: string, link: HTMLAnchorElement) => void;
   /** A card's picture opens the image viewer (openspec: add-image-viewer). */
   onOpen: () => void;
 }
 
-export function LinkPreview({ p, playing, onPlay, onOpen }: LinkPreviewProps) {
+export function LinkPreview({ p, playing, onPlay, onLink, onOpen }: LinkPreviewProps) {
   const head = (
     <>
       <span className="lp-site">
         <Icon name="link" />
         {p.site}
       </span>
-      <a className="lp-title" href={p.url} {...EXTERNAL}>
+      <a
+        className="lp-title"
+        href={p.url}
+        {...EXTERNAL}
+        onClick={e => {
+          if (!isPlainClick(e)) return;
+          e.preventDefault();
+          onLink(p.url, e.currentTarget);
+        }}
+      >
         {p.title}
       </a>
     </>

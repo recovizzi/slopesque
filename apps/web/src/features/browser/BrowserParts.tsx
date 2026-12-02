@@ -25,7 +25,7 @@ export function BrowserHome({ bookmarks, onOpen }: { bookmarks: readonly string[
           role="group"
         >
           {bookmarks.map(b => (
-            <Button key={b} variant="ghost" size="sm" icon="star" title={b} onClick={() => onOpen(b)}>
+            <Button key={b} variant="ghost" size="sm" icon="bookmark" title={b} onClick={() => onOpen(b)}>
               {hostOf(b)}
             </Button>
           ))}

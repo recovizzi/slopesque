@@ -1,7 +1,7 @@
 // The image viewer's controls, under the picture's largest size (openspec: add-image-viewer): under its bottom left
 // corner the zoom pill (out, in, « Recentrer ») and the rotation pill (a quarter turn each way, « Remettre droit »);
 // under its bottom right corner round buttons — « Copier l'image » (turned by the angle shown), « Télécharger » (its small menu: WebP as it is, PNG or GIF — a long
-// animation: WebP only, a note says why) and « Ouvrir dans un nouvel onglet ». Glass: the picture zoomed or turned
+// animation: WebP only, a note says why) and « Ouvrir l'image… » (the link menu: the Navigateur or a new tab). Glass: the picture zoomed or turned
 // passes under them. Each says its name in the library's tooltip.
 import {
   useState,
@@ -12,7 +12,8 @@ import {
   type SetStateAction,
 } from 'react';
 import { IconButton, Menu, MenuItem, Popover, Toolbar } from '../../../design';
-import { copyPicture, downloadPicture, openInTab } from './actions';
+import { copyPicture, downloadPicture } from './actions';
+import { useLinkMenu } from '../messages/LinkMenu';
 import {
   downloadChoices,
   rest,
@@ -39,9 +40,12 @@ interface ControlsProps {
   /** The downloaded file's name, given its extension. */
   name: (ext: DownloadAs) => string;
   link: RefObject<HTMLAnchorElement | null>;
+  /** The Navigateur chosen for the picture's address: the viewer closes to show it. */
+  onBrowser: () => void;
 }
 
-export function Controls({ pills, actions, pic, angle, act, setView, size, name, link }: ControlsProps) {
+export function Controls({ pills, actions, pic, angle, act, setView, size, name, link, onBrowser }: ControlsProps) {
+  const links = useLinkMenu(onBrowser);
   const [menu, setMenu] = useState(false);
   const turnBy = (dir: 1 | -1) => act((v, _, area) => (size ? turn(v, dir, size, area) : v));
   const { choices, note } = downloadChoices(pic);
@@ -120,12 +124,13 @@ export function Controls({ pills, actions, pic, angle, act, setView, size, name,
         </div>
         <IconButton
           icon="external"
-          label="Ouvrir dans un nouvel onglet"
+          label="Ouvrir l’image dans le navigateur ou un nouvel onglet"
           shape="round"
           tone="glass"
           tip
-          onClick={() => openInTab(pic)}
+          onClick={e => links.ask(pic.large, e.currentTarget)}
         />
+        {links.menu}
       </div>
     </>
   );

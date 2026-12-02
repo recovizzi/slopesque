@@ -5,14 +5,14 @@ L'application personnelle **Navigateur** SHALL ouvrir un site par son adresse da
 son joueur (rien n'est montré aux autres), et on MUST pouvoir y naviguer normalement (liens, formulaires). Le site
 MUST être affiché dans un cadre restreint : il ne peut naviguer ni le panneau ni la page visitée. En haut, une barre
 SHALL montrer, de gauche à droite : le **champ d'adresse**, dont la **pastille** du protocole de l'adresse actuelle
-(« https » verte avec un cadenas, « http » grise ; aucune sans site) est le **préfixe soudé** — de la même hauteur, sans
+(un **cadenas seul, sans texte** : fermé sur fond vert pour « https », **ouvert sur fond rouge** pour « http », une page à risque ; aucune sans site ; nom accessible « Connexion sécurisée (https) » ou « Connexion non sécurisée (http) », repris en infobulle) est le **préfixe soudé** — de la même hauteur, sans
 espace, sa bordure et ses coins extérieurs partagés avec ceux du champ, comme un seul contrôle —, puis **Recharger**,
-**Partager** et **Signet** (des boutons à icône nommés). Masquée derrière une autre application ou le salon, l'application MUST garder le site dans
+**Partager** et **Signet** (une icône de **marque-page**, pleine quand l'adresse actuelle est un signet, en contour sinon) (des boutons à icône nommés). Masquée derrière une autre application ou le salon, l'application MUST garder le site dans
 son état.
 
 #### Scenario: Ouvrir un site
 - **WHEN** Léa écrit « fr.wikipedia.org » dans le champ et appuie sur Entrée
-- **THEN** le site s'affiche sous la barre, la pastille dit « https » en vert, le champ montre
+- **THEN** le site s'affiche sous la barre, la pastille est un cadenas fermé sur fond vert, le champ montre
   `https://fr.wikipedia.org/`
 
 #### Scenario: Pastille soudée au champ
@@ -22,6 +22,14 @@ son état.
 #### Scenario: Recharger
 - **WHEN** Léa clique sur Recharger
 - **THEN** le site se recharge à son adresse actuelle
+
+#### Scenario: Recharger rétablit l'adresse
+- **WHEN** Léa a écrit autre chose dans le champ sans l'ouvrir, puis clique sur Recharger
+- **THEN** le champ montre de nouveau l'adresse de la page actuelle (ce qu'elle écrivait est écarté)
+
+#### Scenario: Page http
+- **WHEN** la page actuelle est en `http://`
+- **THEN** la pastille est un cadenas ouvert sur fond rouge, nommé « Connexion non sécurisée (http) »
 
 ### Requirement: Adresse saisie, sans recherche
 Entrée dans le champ SHALL ouvrir ce qui est écrit. Une adresse `http://` ou `https://` MUST s'ouvrir telle quelle ;
@@ -37,7 +45,7 @@ recherche n'est pas disponible pour l'instant. » Rien ne change alors dans le c
   change pas
 
 ### Requirement: Signets et suggestions
-Le bouton Signet SHALL ajouter l'adresse actuelle aux signets, ou l'en retirer si elle y est (bouton enfoncé). Au
+Le bouton Signet SHALL ajouter l'adresse actuelle aux signets, ou l'en retirer si elle y est (bouton enfoncé, marque-page plein). Au
 focus du champ, les signets MUST s'afficher en suggestions sous lui, filtrés à la frappe (l'adresse contient le texte,
 sans tenir compte de la casse), chacun avec une ✕ qui le retire. ↑ et ↓ MUST choisir une suggestion ; **Tab** MUST
 appliquer la suggestion choisie (la première dès que le texte filtre) en remplissant le champ, sans l'ouvrir ; sans
@@ -55,13 +63,27 @@ ouvrir le texte du champ, jamais une suggestion. Échap MUST fermer la liste.
 - **THEN** le signet est retiré, la liste reste ouverte sans lui
 
 ### Requirement: Mémoire du Navigateur
-Les signets (la plus récente en tête, 50 au plus) et la dernière adresse ouverte SHALL être gardés dans la mémoire de
-l'application sur l'appareil, partagée entre les salons : le panneau rouvert retrouve le site et les signets. Fermer
-l'application MUST les effacer ; sa confirmation le dit (« Tes signets et la dernière adresse seront perdus. »).
+La dernière adresse ouverte (et l'état de la vignette du suivi) SHALL être gardée dans la mémoire de l'application sur
+l'appareil, partagée entre les salons : le panneau rouvert retrouve le site. Fermer l'application (à la main, ou
+d'elle-même après une semaine sans premier plan) MUST effacer cette mémoire et le site ouvert ; sa confirmation le dit
+(« La dernière adresse sera perdue ; tes signets sont gardés. »).
+
+Les **signets** (le plus récent en tête, 50 au plus) MUST au contraire être gardés sur l'appareil **indépendamment de la
+mémoire de l'application**, par serveur et par compte : ni la fermeture manuelle ni la fermeture automatique ne les
+efface. Les signets déjà présents dans la mémoire de l'application MUST être repris une fois dans cette conservation.
 
 #### Scenario: Panneau rouvert
 - **WHEN** Léa ferme le panneau pendant qu'un site est ouvert dans le Navigateur, puis le rouvre
 - **THEN** le Navigateur rouvre ce site, ses signets sont là
+
+#### Scenario: Application fermée, signets gardés
+- **WHEN** Léa a des signets, ferme l'application Navigateur (ou la laisse se fermer d'elle-même après sept jours),
+  puis la rouvre
+- **THEN** la dernière adresse est oubliée (fond par défaut) mais ses signets sont là
+
+#### Scenario: Signets d'avant
+- **WHEN** des signets sont dans la mémoire de l'application d'une version précédente
+- **THEN** ils sont repris dans la conservation des signets, une seule fois
 
 ### Requirement: Fond par défaut
 Sans site ouvert, la scène du Navigateur SHALL montrer un fond par défaut : l'icône de l'application sur un halo

@@ -124,7 +124,7 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
           from={from}
         />
       )}
-      <InfoBox ref={infoRef} m={m} custom={custom} />
+      <InfoBox ref={infoRef} m={m} custom={custom} onBrowser={onClose} />
       {at && fit && (
         <>
           <div className="viewer-close" style={cssVars({ x: at.close.x, y: at.close.y })}>
@@ -140,6 +140,7 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
             size={size}
             name={name}
             link={link}
+            onBrowser={onClose}
           />
         </>
       )}

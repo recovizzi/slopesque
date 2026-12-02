@@ -4,7 +4,8 @@
 // show (BrowserFailure). The address followed while browsing, and a site refusing the frame seen, through the optional
 // webNavigation permission (tracking.ts), asked at the first opening of an address; without it, a note says so and
 // sharing is blocked, said by a floating card over the site (TrackingCard; « Fermer » kept as `hidden`, Partager brings
-// it back). Its memory (useAppMemory, on the device): the bookmarks, the last address, `asked`, `hidden`.
+// it back). Its memory (useAppMemory, on the device, freed when the app closes): the last address, `asked`, `hidden`; the bookmarks
+// are kept apart (bookmarks.ts), never freed.
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
@@ -12,13 +13,13 @@ import { cssVars, IconButton, Note } from '../../design';
 import { hostOf, protocolOf, readAddress } from '../../lib/address';
 import { useAppMemory } from '../apps/api';
 import { appColor, appOf } from '../apps/registry';
+import { useBookmarks, MAX_BOOKMARKS } from './bookmarks';
 import { AddressField } from './AddressField';
 import { BrowserFailure, BrowserHome, type Failure } from './BrowserParts';
 import { TrackingCard } from './TrackingCard';
 import { APP, askOnce, onOpenRequest } from './open';
 import { secureAbove, useTrackState, watchFrame } from './tracking';
 
-const MAX_BOOKMARKS = 50;
 const SANDBOX =
   'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-pointer-lock';
 export const NO_TRACKING =
@@ -34,10 +35,11 @@ export function shareBlocked(track: string, inRoom: boolean, shown: string | nul
 export function BrowserApp() {
   const track = useTrackState(),
     inRoom = useStore(s => !!s.room);
-  const [bookmarks, setBookmarks] = useAppMemory<string[]>(APP, 'bookmarks', []),
+  const [bookmarks, setBookmarks] = useBookmarks(),
     [last, setLast] = useAppMemory<string | null>(APP, 'url', null),
     [asked, setAsked] = useAppMemory(APP, 'asked', false),
     [hidden, setHidden] = useAppMemory(APP, 'trackingCardHidden', false);
+  const [reloaded, setReloaded] = useState(0); // each Recharger: the address field shows the page's again
   const [recalled, setRecalled] = useState(false); // the card asked for by Partager, blocked
   const shareButton = useRef<HTMLButtonElement>(null);
   // the frame: its address as given (a new one, or Recharger: made again, `n`); `shown`: the page's, followed
@@ -106,7 +108,10 @@ export function BrowserApp() {
     if (!shown) return;
     setBookmarks(b => (b.includes(shown) ? b.filter(x => x !== shown) : [shown, ...b].slice(0, MAX_BOOKMARKS)));
   };
-  const reload = () => load(shown ?? frame.src ?? '');
+  const reload = () => {
+    setReloaded(n => n + 1);
+    load(shown ?? frame.src ?? '');
+  };
   const app = appOf(APP);
   // the card of a tracking missing: refused (once asked), or impossible here; hidden by « Fermer », until Partager
   const untracked = !!frame.src && (track === 'none' || (track === 'off' && asked));
@@ -124,6 +129,7 @@ export function BrowserApp() {
           address={shown}
           bookmarks={bookmarks}
           onOpen={open}
+          reset={reloaded}
           onRemove={url => setBookmarks(b => b.filter(x => x !== url))}
         />
         <IconButton icon="reset" label="Recharger" tip disabled={!frame.src} onClick={reload} />
@@ -138,7 +144,7 @@ export function BrowserApp() {
           onClick={() => void share()}
         />
         <IconButton
-          icon="star"
+          icon="bookmark"
           label={marked ? 'Retirer des signets' : 'Ajouter aux signets'}
           tip
           aria-pressed={marked}

@@ -32,6 +32,12 @@ export default function Fields() {
         <InputGroup addon="http" addonTitle="Connexion non chiffrée (http)">
           <TextInput placeholder="exemple.test" />
         </InputGroup>
+        <InputGroup addon="" tone="ok" icon="lock" addonLabel="Connexion sécurisée (https)">
+          <TextInput placeholder="cadenas seul, vert" />
+        </InputGroup>
+        <InputGroup addon="" tone="danger" icon="unlock" addonLabel="Connexion non sécurisée (http)">
+          <TextInput placeholder="cadenas ouvert, rouge" />
+        </InputGroup>
       </Field>
       <Field label="Thème">
         <Select value={theme} onChange={setTheme} options={THEMES} />

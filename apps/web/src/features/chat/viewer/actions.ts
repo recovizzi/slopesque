@@ -133,8 +133,6 @@ export async function downloadPicture(
   setTimeout(() => URL.revokeObjectURL(href), 30_000);
 }
 
-export const openInTab = (pic: Picture) => void window.open(pic.large, '_blank', 'noopener,noreferrer');
-
 // ------------------------------------------------------------------ reply, react
 /** Sends the viewer's text: a single emoji is a reaction to the picture's message — one I already gave is a reply
  *  instead —, anything else a reply to it (mentions as in the chat's field, no command). True once it left (the field

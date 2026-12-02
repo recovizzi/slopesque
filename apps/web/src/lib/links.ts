@@ -50,3 +50,12 @@ export function findLinks(text: string): Found[] {
   }
   return out;
 }
+
+/** A plain click (left button, no modifier): the chat's own to handle; the others stay the browser's (a new tab). */
+export const isPlainClick = (e: {
+  button: number;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+}) => e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;

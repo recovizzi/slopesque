@@ -8,12 +8,13 @@ Sans `http`, le lien MUST pointer vers `https://`. La ponctuation qui suit (poin
 ouverte dans le lien…) MUST rester hors du lien. Un nom de fichier (`photo.png`), un nom (`M.Dupont`) ou une adresse
 e-mail ne MUST pas devenir un lien.
 
-Un clic sur un lien du texte d'un message (ou Entrée quand il a le focus) MUST ouvrir, contre le lien, un petit menu
+Un clic sur un **lien web** du chat (le texte d'un message, celui d'un message vu dans la visionneuse, le titre d'une
+carte d'aperçu, le lien « Ouvrir » de la visionneuse vers l'image) (ou Entrée quand il a le focus) MUST ouvrir, contre le lien, un petit menu
 de deux choix : **« Ouvrir dans le navigateur intégré »** (l'application Navigateur s'ouvre, ou s'affiche, sur cette
 adresse) et **« Ouvrir dans un nouvel onglet »** (`noopener`, `noreferrer`). Le menu MUST se manier au clavier (le
 premier choix en focus, ↑ ↓, Entrée ; Échap le ferme et rend le focus au lien) et se fermer par un clic ailleurs. Un
 clic avec Ctrl, Maj, Alt ou Méta, ou du bouton du milieu, MUST garder le comportement du navigateur (un onglet, sans
-menu). Le lien de la carte d'aperçu s'ouvre toujours dans un nouvel onglet.
+menu).
 
 #### Scenario: Une adresse sans http
 - **WHEN** un joueur écrit « va sur example.com/page, merci »
@@ -27,6 +28,10 @@ menu). Le lien de la carte d'aperçu s'ouvre toujours dans un nouvel onglet.
 - **WHEN** Léa clique sur le lien `https://example.com/page` d'un message et choisit « Ouvrir dans le navigateur
   intégré »
 - **THEN** l'application Navigateur s'affiche sur `https://example.com/page`
+
+#### Scenario: La carte d'aperçu
+- **WHEN** Léa clique sur le titre d'une carte d'aperçu
+- **THEN** le même menu de deux choix s'ouvre ; Ctrl ou le bouton du milieu gardent l'onglet natif
 
 #### Scenario: Au clavier
 - **WHEN** Léa atteint le lien par Tab, appuie sur Entrée, puis sur Échap

@@ -94,6 +94,16 @@ describe('components keep the classes of the app', () => {
     ).toMatch(/^<div class="input-group"><span class="input-addon ok"><svg .*<\/svg>https<\/span><input\/><\/div>$/);
   });
 
+  test('InputGroup icon-only prefix: a named image, in a tone', () => {
+    expect(
+      html(
+        <InputGroup addon="" tone="danger" icon="unlock" addonLabel="Non sécurisée" addonTitle="Non sécurisée">
+          <TextInput />
+        </InputGroup>,
+      ),
+    ).toMatch(/<span class="input-addon danger" title="Non sécurisée" role="img" aria-label="Non sécurisée"><svg /);
+  });
+
   test('InputGroup without a prefix: the field alone', () => {
     expect(
       html(
