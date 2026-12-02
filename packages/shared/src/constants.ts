@@ -35,6 +35,7 @@ export const PRESENCE = {
   graceMs: 15_000, // no connection for this long: away
   goneMs: 5 * MINUTE, // away this long: /hote gives the host's role
   hiddenTabMs: 30_000, // a hidden tab disconnects after this
+  activeMs: 7 * DAY, // away for longer: not an active member any more (not expected to answer a poll)
 } as const;
 
 /** Sending limits per account (openspec: realtime-sync). */

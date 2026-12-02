@@ -1,6 +1,6 @@
 // formatAway: the rounded unit of an absence, and its boundaries; /hote refused (hostStays) or possible (hostGone).
 import { describe, expect, it, test } from 'vitest';
-import { formatAway, hostGone, hostStays } from './away.js';
+import { activeIds, formatAway, hostGone, hostStays, isActive } from './away.js';
 
 const min = (n: number) => n * 60_000;
 const hour = (n: number) => n * 3_600_000;
@@ -73,5 +73,25 @@ describe('hostGone', () => {
     expect(hostGone({ presence: 'away', awaySince: now - 5 * 60_000 }, now)).toBe(true);
     expect(hostGone({ presence: 'away', awaySince: now - 5 * 60_000 + 1 }, now)).toBe(false);
     expect(hostGone({ presence: 'here', awaySince: null }, now)).toBe(false);
+  });
+});
+
+describe('isActive', () => {
+  const now = day(100);
+  test('connected, or last seen less than a week ago', () => {
+    expect(isActive({ presence: 'here', awaySince: null }, now)).toBe(true);
+    expect(isActive({ presence: 'away', awaySince: now - min(2) }, now)).toBe(true);
+    expect(isActive({ presence: 'gone', awaySince: now - day(7) + 1 }, now)).toBe(true);
+  });
+  test('absent for a week or more: not active', () => {
+    expect(isActive({ presence: 'gone', awaySince: now - day(7) }, now)).toBe(false);
+    expect(isActive({ presence: 'gone', awaySince: now - day(30) }, now)).toBe(false);
+  });
+  test('activeIds keeps the ids', () => {
+    const m = (id: string, presence: 'here' | 'gone', awaySince: number | null) => ({ id, presence, awaySince });
+    expect(activeIds([m('a', 'here', null), m('b', 'gone', now - day(8)), m('c', 'gone', now - day(1))], now)).toEqual([
+      'a',
+      'c',
+    ]);
   });
 });
