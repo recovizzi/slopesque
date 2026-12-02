@@ -52,13 +52,13 @@
 
 ## 7. Retours du 2026-12-02
 
-- [ ] 7.1 [spec] « Minimum de votes » (ne ferme pas ; borné aux membres actifs de la semaine), « Fin d'un sondage du
+- [x] 7.1 [spec] « Minimum de votes » (ne ferme pas ; borné aux membres actifs de la semaine), « Fin d'un sondage du
       chat » (votants attendus), « Carte » (secret : personne, l'auteur non plus), « Réordonner les choix »,
       « Défilement discret du compositeur »
-- [ ] 7.2 [shared] membre actif (connecté ou vu il y a moins de 7 jours), une seule définition (`activeMembers`)
-- [ ] 7.3 [server] fermeture quand tous les membres actifs ont répondu ; minimum borné aux actifs ; vue du Sondage de
+- [x] 7.2 [shared] membre actif (connecté ou vu il y a moins de 7 jours), une seule définition (`activeMembers`)
+- [x] 7.3 [server] fermeture quand tous les membres actifs ont répondu ; minimum borné aux actifs ; vue du Sondage de
       l'activité sans « qui a répondu » en secret ; tests (absent > 7 j, revenant, vues secrètes)
-- [ ] 7.4 [web] ligne d'avancée « 3 / 4 votes pour valider · 6 attendus » ; minimum borné aux actifs
-- [ ] 7.5 [web] poignée de réordonnancement (`design/` : `useSortable`) ; clavier ; images qui suivent
-- [ ] 7.6 [web] `ScrollArea` (`design/`), dans la page du Sondage et dans le rail
-- [ ] 7.7 [e2e] réordonner (glisser, clavier), minimum atteint sans fermeture, secret sans noms après la fin ; captures
+- [x] 7.4 [web] ligne d'avancée « 3 / 4 votes pour valider · 6 attendus » ; minimum borné aux actifs
+- [x] 7.5 [web] poignée de réordonnancement (`design/` : `useSortable`) ; clavier ; images qui suivent
+- [x] 7.6 [web] `ScrollArea` (`design/`), dans la page du Sondage et dans le rail
+- [x] 7.7 [e2e] réordonner (glisser, clavier), minimum atteint sans fermeture, secret sans noms après la fin ; captures
