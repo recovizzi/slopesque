@@ -16,12 +16,12 @@
 
 ## 3. Le Navigateur
 
-- [ ] 3.1 [extension] `optional_permissions: ['webNavigation']` (Chrome, Firefox)
-- [ ] 3.2 [web] `lib/address.ts` (adresse ou non, schéma, hôte) et ses tests
-- [ ] 3.3 [web] Le suivi (`features/browser/tracking.ts` : permission, onglet, cadre suivi, erreurs) et ses tests
-- [ ] 3.4 [web] L'application : barre, pastille, champ et suggestions, signets, Recharger, Partager, fond par défaut,
+- [x] 3.1 [extension] `optional_permissions: ['webNavigation']` (Chrome, Firefox)
+- [x] 3.2 [web] `lib/address.ts` (adresse ou non, schéma, hôte) et ses tests
+- [x] 3.3 [web] Le suivi (`features/browser/tracking.ts` : permission, onglet, cadre suivi, erreurs) et ses tests
+- [x] 3.4 [web] L'application : barre, pastille, champ et suggestions, signets, Recharger, Partager, fond par défaut,
       erreurs, note du suivi refusé ; registre : prête ; tests de composant
-- [ ] 3.5 [web] `design/` : `RichText` `onLink`, `FloatingMenu`, `Floating` `fit` (kit, tests) ; le menu des liens du
+- [x] 3.5 [web] `design/` : `RichText` `onLink`, `FloatingMenu`, `Floating` `fit` (kit, tests) ; le menu des liens du
       chat et l'ouverture dans le Navigateur
 
 ## 4. Vérification

@@ -108,9 +108,9 @@ Un `combobox` (le champ) et sa `listbox` sous lui : au focus, tous les signets ;
 contient le texte (sans casse). ↑ ↓ choisissent ; **Tab** applique la suggestion choisie (la première dès que le
 texte filtre) : elle remplit le champ, la liste se ferme, le focus reste ; sans suggestion choisie, Tab passe au
 contrôle suivant (jamais de piège au clavier). Un **clic** sur une suggestion l'ouvre. **Entrée** ouvre le texte du
-champ, jamais la suggestion. La ✕ d'une ligne (et Suppr sur la ligne choisie) retire le signet. Échap ferme la
-liste. Rejeté : appliquer au clic sans ouvrir (un clic de plus pour l'usage le plus courant) ; Tab qui ouvre (Tab
-sert à se déplacer : il remplit seulement).
+champ, jamais la suggestion. La ✕ d'une ligne (et Maj+Suppr sur la ligne choisie : Suppr seul efface du texte) retire
+le signet ; un clic dans le champ rouvre la liste ; Échap la ferme. Rejeté : appliquer au clic sans ouvrir (un clic
+de plus pour l'usage le plus courant) ; Tab qui ouvre (Tab sert à se déplacer : il remplit seulement).
 
 ### 7. La mémoire de l'application
 
