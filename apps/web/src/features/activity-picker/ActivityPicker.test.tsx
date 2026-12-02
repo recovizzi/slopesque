@@ -1,4 +1,4 @@
-// The /activity window: five kinds with their picture, the current one marked, a kind's formats (a card game with its
+// The /activity window: four kinds with their picture, the current one marked, a kind's formats (a card game with its
 // numbers of players, the table's chosen; the game played marked « en cours », greyed with its reason at the same
 // number), what a choice does.
 import { cardsChoice, type ActivityChoice } from '@slopesque/shared';
