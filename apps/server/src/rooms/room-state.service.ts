@@ -27,7 +27,7 @@ export class RoomStates {
       me,
       hostId: r.hostId,
       members: await this.members.list(rt),
-      chat: after ? await this.chat.since(r.id, r.createdAt, after) : await this.chat.page(r.id, r.createdAt),
+      chat: after ? await this.chat.since(r.id, r.createdAt, me, after) : await this.chat.page(r.id, r.createdAt, me),
       serverTime: Date.now(),
       stickers: await this.library.stickers(rt),
       emoji: await this.library.emoji(rt),

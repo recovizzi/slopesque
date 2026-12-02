@@ -247,6 +247,9 @@ importers:
       '@slopesque/engines':
         specifier: workspace:*
         version: link:../../packages/engines
+      '@slopesque/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       pixelmatch:
         specifier: ^8.0.0
         version: 8.0.0
@@ -256,6 +259,9 @@ importers:
       pngjs:
         specifier: ^7.0.0
         version: 7.0.0
+      socket.io-client:
+        specifier: ^4.8.4
+        version: 4.8.4
 
 packages:
 

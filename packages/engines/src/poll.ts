@@ -44,6 +44,10 @@ export const emptyDraft = (kind: PollKind = 'choices'): PollDraft => ({
 export const ready = (d: PollDraft) =>
   !!d.question.trim() &&
   (d.kind === 'free' || d.choices.every((c, i) => c.trim() || (d.kind === 'choices' && d.pics?.[i])));
+/** A chat poll's minimum of votes (openspec: add-poll-app), fixed when it is posted: the one asked for, by default half
+ *  of the players online rounded up (its author among them), never more than the room's members nor less than 1. */
+export const minVotes = (asked: number | null, online: number, members: number) =>
+  Math.max(1, Math.min(asked ?? Math.ceil(online / 2), members));
 /** Free answers are grouped regardless of case, accents, spaces and final punctuation. */
 const normalize = (s: string) =>
   s
@@ -143,6 +147,22 @@ export function fromSvg(n: number, x: number, y: number): Point | null {
   }
   const p: Point = [(x - SHAPE.cx) / SHAPE.r, (y - SHAPE.cy) / SHAPE.r];
   return inside(p, corners(n)) ? [r3(p[0]), r3(p[1])] : null;
+}
+
+/** A point moved with the arrow keys (openspec: add-poll-app): by `step` along (dx, dy), from the centre when there is
+ *  none yet; it never leaves the slider (2 propositions: along it only) nor the shape — at its edge it stops there. */
+export function nudge(n: number, from: Point | null, dx: number, dy: number, step = 0.1): Point {
+  if (n === 2) return [r3(clamp((from?.[0] ?? 0.5) + dx * step, 0, 1)), 0];
+  const cs = corners(n),
+    a = from ?? [0, 0];
+  const at = (t: number): Point => [a[0] + dx * step * t, a[1] + dy * step * t];
+  let lo = 0,
+    hi = 1;
+  if (inside(at(1), cs)) lo = 1;
+  else
+    for (let i = 0; i < 20; i++) [lo, hi] = inside(at((lo + hi) / 2), cs) ? [(lo + hi) / 2, hi] : [lo, (lo + hi) / 2];
+  const p = at(lo);
+  return [r3(p[0]), r3(p[1])];
 }
 
 // ------------------------------------------------------------------ outcome

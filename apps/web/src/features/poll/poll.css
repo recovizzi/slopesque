@@ -145,7 +145,7 @@
   fill: var(--text);
 }
 .g-label {
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   font-weight: 600;
   fill: var(--muted);
 }

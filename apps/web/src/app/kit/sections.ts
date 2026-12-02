@@ -6,13 +6,15 @@
 // no section is a `.ts` file, or lives in app/kit/parts.tsx.
 import type { ComponentType } from 'react';
 
-/** The layers of the page, in their order, with their headings: design/'s layers, then the card table's pieces. */
+/** The layers of the page, in their order, with their headings: design/'s layers, then the card table's pieces and the
+ *  Sondage's composer (openspec: add-poll-app). */
 export const LAYERS = [
   { id: 'tokens', title: 'Jetons' },
   { id: 'primitives', title: 'Primitives' },
   { id: 'composites', title: 'Composites' },
   { id: 'game', title: 'Pièces de jeu' },
   { id: 'cards', title: 'Table de cartes' },
+  { id: 'poll', title: 'Sondage (application)' },
 ] as const;
 type KitLayer = (typeof LAYERS)[number]['id'];
 

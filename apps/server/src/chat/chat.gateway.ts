@@ -26,8 +26,8 @@ export class ChatGateway {
 
   @SubscribeMessage('chat:history')
   history(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'chat:history', b, (v, rt) =>
-      this.chat.page(rt.room.id, rt.room.createdAt, v.before),
+    return this.intents.inRoom(s, 'chat:history', b, (v, rt, me) =>
+      this.chat.page(rt.room.id, rt.room.createdAt, me.id, v.before),
     );
   }
 

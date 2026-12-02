@@ -14,12 +14,15 @@ const noop = () => {};
 const answer = { free: '', can: true, color: 'red', custom: [], onPick: noop, onFree: noop, onSubmit: noop };
 
 describe('Gradient', () => {
-  test('clickable only with onPick (data-gradient, focusable)', () => {
-    const pick = html(<Gradient choices={['Mer', 'Montagne']} onPick={noop} />);
+  test('clickable only with onPick (data-gradient, focusable, a slider with its value said)', () => {
+    const pick = html(<Gradient choices={['Mer', 'Montagne']} onPick={noop} at={[0.8, 0]} />);
     expect(pick).toMatch(
-      /^<svg class="gradient g1 is-pick" viewBox="0 0 300 50" data-gradient="" tabindex="0" role="img"/,
+      /^<svg class="gradient g1 is-pick" viewBox="0 0 300 50" data-gradient="" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="94" aria-valuetext="Mer 6 % · Montagne 94 %" aria-label="Gradient entre Mer, Montagne"/,
     );
-    expect(html(<Gradient choices={['Mer', 'Montagne']} />)).not.toMatch(/data-gradient|tabindex/);
+    expect(html(<Gradient choices={['A', 'B', 'C', '']} onPick={noop} />)).toContain(
+      'aria-valuetext="Aucun point placé" aria-label="Gradient entre A, B, C, Proposition 4"',
+    );
+    expect(html(<Gradient choices={['Mer', 'Montagne']} />)).not.toMatch(/data-gradient|tabindex|slider/);
   });
 
   test('the heatmap clipped by its own shape (g-clip-<corners>)', () => {
@@ -50,9 +53,10 @@ describe('Gradient', () => {
 describe('PollAnswer', () => {
   test('choices: my pick on, a choice that is only a picture named « Choix 2 »', () => {
     const out = html(<PollAnswer poll={choices} pick={1} {...answer} />);
-    expect(out).toContain('<button type="button" class="poll-option">');
+    expect(out).toContain('<div class="poll-options" role="radiogroup" aria-label="Ton animal ?">');
+    expect(out).toContain('<button type="button" class="poll-option" role="radio" aria-checked="false" tabindex="-1">');
     expect(out).toContain(
-      '<button type="button" class="poll-option on has-pic"><span class="option-pic"><img class="choice-img pic-sticker"',
+      '<button type="button" class="poll-option on has-pic" role="radio" aria-checked="true" tabindex="0"><span class="option-pic"><img class="choice-img pic-sticker"',
     );
     expect(out).toContain('<i>Choix 2</i>');
     expect(html(<PollAnswer poll={choices} pick={null} {...answer} can={false} />)).toContain('disabled=""');
@@ -89,7 +93,7 @@ describe('PollResults', () => {
     hostEdge: false,
     tie: false,
   };
-  const props = { poll: choices, answers: { a: 1 }, outcome: out, who, custom: [] };
+  const props = { poll: choices, answers: { a: 1 }, outcome: out, who, custom: [], edge: 'Avantage hôte' };
 
   test('bars: the winner crowned, who gave it on hover, the pictures aligned', () => {
     const r = html(<PollResults {...props} secret={false} />);

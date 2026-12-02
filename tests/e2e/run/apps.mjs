@@ -1,10 +1,12 @@
 // The applications mode (openspec add-personal-apps): A opens the launcher (over the stage only: Escape, a click on the
-// veil close it), opens the Sondage (its chunk, the chat in the left drawer), goes back to the Salon; with the
+// veil close it), opens the Sondage (its chunk, the chat in the left drawer), sends a poll from it (run/apps-poll.mjs),
+// goes back to the Salon; with the
 // « Bientôt » apps made openable (the development build's device key, design.md decision 6) opens 5 apps — one shown
 // again moves to the left —, then a 6th: the confirmation closes the one opened first; a ✕ asks then closes, the one
 // shown brings the Salon back; the open apps found again in another panel; at 360 px the open apps alone scroll; B
 // mentions A while A is in an app: a red dot on Salon. Light and dark. Run after webDown() (the Chat activity, B hosts).
 import { check, shot, until } from '../lib.mjs';
+import { appPoll } from './apps-poll.mjs';
 import { inside, mention, overflows, scheme, tipSaying } from './helpers.mjs';
 
 const ids = frame =>
@@ -75,7 +77,7 @@ export async function apps({ A, a, b }) {
   // the drawer as in a game: its tabs Chat, Joueurs, Palmarès (the one chosen before kept: Chat chosen here)
   if (wasOpen) await f.locator('.drawer-left .tab', { hasText: 'Chat' }).click();
   check(
-    (await until(async () => (await f.getByText('Le Sondage arrive…').count()) === 1, 8000)) &&
+    (await until(async () => (await f.locator('.app-pane[data-app="poll"] .poll-composer').count()) === 1, 8000)) &&
       (await bubble(f, 'Sondage').getAttribute('aria-current')) === 'true' &&
       (await f.locator('.chat-stage .chat').count()) === 0 &&
       (await f.locator('.drawer-left .chat').count()) === 1,
@@ -83,6 +85,7 @@ export async function apps({ A, a, b }) {
   );
   await a.page.waitForTimeout(400); // its bubble risen
   await shot(a.page, '40c-apps-poll');
+  await appPoll({ a, b });
   await bubble(f, 'Salon').click();
   check(
     await until(

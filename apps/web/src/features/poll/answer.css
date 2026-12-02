@@ -1,4 +1,4 @@
-/* The Sondage's answer options, results, host edge and the poll continued in the chat. */
+/* The Sondage's answer options, results and host edge (the chat's poll card: chat-poll.css). */
 .poll-options {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -199,73 +199,4 @@
   color: var(--accent);
   font-size: var(--text-sm);
   font-weight: 700;
-}
-/* a poll continued in the chat (PollCard.tsx): a message in a Panel (the frame in the accent while it is open), its
-   head (a Stack: the icon, the question, the time left), the Sondage's views smaller, the count, the actions */
-.msg.chat-poll {
-  list-style: none;
-  margin: var(--space-2) 0;
-}
-.chat-poll-panel {
-  --panel-gap: var(--space-3);
-  --panel-pad: var(--space-4) var(--space-5);
-}
-.msg.chat-poll.is-open .chat-poll-panel {
-  --panel-line: color-mix(in srgb, var(--accent) 55%, var(--border));
-}
-.chat-poll-head {
-  font-size: var(--text-md);
-}
-.chat-poll-head > svg {
-  margin-top: 1px;
-  color: var(--accent);
-}
-.chat-poll-q {
-  flex: 1;
-  min-width: 0;
-}
-.chat-poll-q small {
-  color: var(--muted);
-  font-weight: 400;
-}
-.chat-poll-left {
-  flex: none;
-  font:
-    700 var(--text-sm) ui-monospace,
-    monospace;
-  color: var(--muted);
-}
-.chat-poll-body {
-  min-width: min(100%, 320px);
-}
-.chat-poll-body .poll-box {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  font-size: var(--text-md);
-}
-.chat-poll-body svg[data-gradient] {
-  max-width: 100%;
-  height: auto;
-  max-height: 220px;
-}
-.chat-poll-body .poll-results {
-  margin: 0;
-  padding: 0;
-}
-.chat-poll-done {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-.chat-poll-count {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--muted);
-}
-/* its buttons (Button sm) share the row; dimmed, a 2 px frame: the look they had (the vote's yes / no) */
-.chat-poll-actions .chat-poll-action {
-  flex: 1;
-  border: 2px solid transparent;
-  opacity: 0.78;
 }

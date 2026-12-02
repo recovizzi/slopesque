@@ -2,7 +2,7 @@
 .web-stage {
   display: none;
 }
-.activity-web .stage-grid {
+.activity-web .room-stage .stage-grid {
   display: none;
 }
 body.activity-web:not(.room-blocked) .web-stage {

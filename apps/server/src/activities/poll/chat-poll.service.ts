@@ -1,33 +1,51 @@
-// A poll continued in the chat (openspec: chat-activity, Sondage continué dans le chat): the activity changed while it
-// was open, so it became a message (its time and its answers kept), answered there by any player of the room, closed
-// by its clock, by everyone's answer or by its host; its results shown in its message.
-import { Inject, Injectable, Logger } from '@nestjs/common';
+// The polls of the chat (openspec: add-poll-app, poll-activity « Sondage continué dans le chat »): posted by any player
+// (`poll:post`: its own duration, secret and minimum of votes), or continued from the activity; answered there once by
+// any member of the room; closed by its clock, by every connected member's answer, or by its author (him only, who
+// also breaks a tie); validated when its minimum is reached. Kept with their message: the open ones are armed again
+// when the server starts — not tied to the activity, nor to the room being in memory (a room nobody came back to has
+// its polls closed on time). Each player gets his own view of a poll's message (his own answer).
+import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 import { and, eq, sql } from 'drizzle-orm';
 import { Poll } from '@slopesque/engines';
-import type { PollAnswer } from '@slopesque/shared';
+import type { Intent, MessageView, PollAnswer } from '@slopesque/shared';
 import { DB, type Db } from '../../db/db.module.js';
 import { messages } from '../../db/schema.js';
 import { ChatService, type StoredChatPoll } from '../../chat/chat.service.js';
+import { pollMessageFor, storedPoll } from '../../chat/message-views.js';
 import { UserError } from '../../errors.js';
 import { RoomEvents } from '../../rooms/room-events.js';
+import { RoomMembers } from '../../rooms/room-members.service.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import { RoomVoice } from '../../rooms/room-voice.service.js';
-import { safely } from '../../rooms/safely.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { validAnswer } from './answers.js';
-
-declare module '../../rooms/room-rt.js' {
-  interface RoomSlots {
-    chatPolls: Map<number, { cp: StoredChatPoll; timer: NodeJS.Timeout | null }>;
-  }
-}
+import { PollDrafts } from './poll-drafts.service.js';
 
 /** The pause before a chat poll whose closing failed is closed again. */
 const RETRY_MS = 10_000;
 
+interface OpenPoll {
+  roomId: string;
+  cp: StoredChatPoll;
+  timer: NodeJS.Timeout | null;
+}
+
+/** Every connected member answered (spectators and its author too): nobody else is there to answer. */
+export const everyoneAnswered = (connected: readonly string[], answers: Record<string, PollAnswer>) =>
+  connected.length > 0 && connected.every(id => id in answers);
+
+/** « Sondage « … » terminé : 3 réponses, validé… », or the votes it missed. */
+export function closedLine(cp: StoredChatPoll) {
+  const n = Object.keys(cp.answers).length;
+  const verdict = n >= cp.min ? 'validé' : `non validé, il a manqué des votes (${n} sur ${cp.min})`;
+  return `Sondage « ${cp.poll.question} » terminé : ${n} réponse${n > 1 ? 's' : ''}, ${verdict} ; les résultats sont dans le chat.`;
+}
+
 @Injectable()
-export class ChatPolls {
+export class ChatPolls implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly log = new Logger('Sondage du chat');
+  /** The open polls, by their message's id. */
+  private readonly open = new Map<number, OpenPoll>();
 
   constructor(
     @Inject(DB) private readonly db: Db,
@@ -35,96 +53,124 @@ export class ChatPolls {
     private readonly rooms: RoomRegistry,
     private readonly events: RoomEvents,
     private readonly voice: RoomVoice,
+    private readonly members: RoomMembers,
+    private readonly drafts: PollDrafts,
   ) {}
 
-  init(rt: RoomRt) {
-    rt.slots.chatPolls = new Map();
-  }
-
-  /** The polls continued in the chat, still open: their clock again (closed at once if their time ran out meanwhile). */
-  async restore(rt: RoomRt) {
+  /** The polls still open in any room: their clock again (closed at once if their time ran out meanwhile). */
+  async onApplicationBootstrap() {
     const open = sql`coalesce((${messages.data}->'chatPoll'->>'closed')::boolean, true) = false`;
-    for (const m of await this.db
-      .select()
+    const rows = await this.db
+      .select({ id: messages.id, roomId: messages.roomId, data: messages.data })
       .from(messages)
-      .where(and(eq(messages.roomId, rt.room.id), eq(messages.kind, 'poll'), open))) {
-      this.arm(rt, m.id, (m.data as { chatPoll: StoredChatPoll }).chatPoll);
-    }
-  }
-
-  /** The poll's message (in its host's name), answered from now on in the chat. */
-  async open(rt: RoomRt, cp: StoredChatPoll) {
-    const row = await this.chat.sendPoll(rt.room.id, cp);
-    this.arm(rt, row.id, cp);
-    this.events.emit(rt, { type: 'message', message: row.message });
+      .where(and(eq(messages.kind, 'poll'), open));
+    for (const m of rows) this.arm(m.roomId, m.id, storedPoll((m.data as { chatPoll: unknown }).chatPoll));
   }
 
   /** The server stops: no chat poll's clock runs any more. */
   onModuleDestroy() {
-    for (const rt of this.rooms.all())
-      for (const e of rt.slots.chatPolls?.values() ?? []) clearTimeout(e.timer ?? undefined);
+    for (const e of this.open.values()) clearTimeout(e.timer ?? undefined);
   }
 
-  private arm(rt: RoomRt, id: number, cp: StoredChatPoll, ms = Math.max(0, cp.deadline - Date.now())) {
-    const timer = setTimeout(() => void this.closeFromTimer(rt, id), ms);
-    rt.slots.chatPolls.set(id, { cp, timer });
+  /** A player posts a poll in the chat: its minimum fixed now (by default half of the players online, rounded up). */
+  async post(rt: RoomRt, me: string, v: Intent<'poll:post'>) {
+    const poll = await this.drafts.build(rt, v);
+    const members = (await this.members.list(rt)).length;
+    const min = Poll.minVotes(v.min, this.rooms.connected(rt).length, members);
+    await this.drafts.keep(v, v.seconds * 1000);
+    const deadline = Date.now() + v.seconds * 1000;
+    const cp = { poll, author: me, secret: v.secret, seconds: v.seconds, deadline, min, answers: {} };
+    return { id: await this.start(rt, { ...cp, closed: false, outcome: null }) };
   }
 
-  /** The end of the time, from its timer: a failure is logged; a poll still open (its message not rewritten) is closed
-   *  again a little later, its host may also end it. */
-  private async closeFromTimer(rt: RoomRt, id: number) {
-    const ok = await safely(this.log, this.rooms, rt, `the chat poll ${id} close`, () => this.close(rt, id));
-    const e = rt.slots.chatPolls.get(id);
-    if (!ok && e && !e.cp.closed && this.rooms.isLive(rt)) this.arm(rt, id, e.cp, RETRY_MS);
+  /** A poll's message (in its author's name), answered from now on in the chat: its id. */
+  async start(rt: RoomRt, cp: StoredChatPoll) {
+    const { id, message } = await this.chat.sendPoll(rt.room.id, cp);
+    this.arm(rt.room.id, id, cp);
+    await this.emit(rt, 'message', message, cp);
+    return id;
   }
 
-  /** Its message rewritten (its answers kept; everyone sees who answered, not what, until it closes). */
-  private async save(rt: RoomRt, id: number, cp: StoredChatPoll) {
-    const message = await this.chat.updatePoll(id, cp);
-    if (message) this.events.emit(rt, { type: 'message-updated', message });
-  }
-
-  /** An answer in the chat: any player of the room, once; closed when every connected player (but its host) answered. */
+  /** An answer: any member of the room, once; closed when every connected member answered. */
   async answer(rt: RoomRt, me: string, id: number, answer: PollAnswer) {
-    const e = rt.slots.chatPolls.get(id);
+    const e = this.of(rt, id);
     if (!e || e.cp.closed) throw new UserError('Ce sondage est fermé.');
     if (me in e.cp.answers) throw new UserError('Tu as déjà répondu.');
     if (!validAnswer(e.cp.poll, answer)) throw new UserError('Réponse invalide.');
     e.cp.answers[me] = answer;
-    await this.save(rt, id, e.cp);
-    const others = this.rooms.connected(rt).filter(x => x !== e.cp.host);
-    if (others.length && others.every(x => x in e.cp.answers)) await this.close(rt, id);
+    await this.save(id, e);
+    if (everyoneAnswered(this.rooms.connected(rt), e.cp.answers)) await this.close(id);
   }
 
-  /** Its host (or the room's) ends it now. */
+  /** Its author ends it now (nobody else, not even the room's host). */
   async end(rt: RoomRt, me: string, id: number) {
-    const e = rt.slots.chatPolls.get(id);
+    const e = this.of(rt, id);
     if (!e || e.cp.closed) throw new UserError('Ce sondage est déjà fermé.');
-    if (me !== e.cp.host && me !== rt.room.hostId) throw new UserError("Seul l'hôte du sondage peut le terminer.");
-    await this.close(rt, id);
+    if (me !== e.cp.author) throw new UserError('Seul son auteur peut terminer ce sondage.');
+    await this.close(id);
   }
 
-  /** Closed: its outcome counted, shown in its message. */
-  private async close(rt: RoomRt, id: number) {
-    const e = rt.slots.chatPolls.get(id);
+  /** An open poll of this room (never another room's). */
+  private of(rt: RoomRt, id: number) {
+    const e = this.open.get(id);
+    return e?.roomId === rt.room.id ? e : undefined;
+  }
+
+  private arm(roomId: string, id: number, cp: StoredChatPoll, ms = Math.max(0, cp.deadline - Date.now())) {
+    const timer = setTimeout(() => void this.closeFromTimer(id), ms);
+    this.open.set(id, { roomId, cp, timer });
+  }
+
+  /** The end of the time, from its timer: a failure is logged (never thrown out of the timer), and a poll still open
+   *  (its message not rewritten) is closed again a little later; its author may also end it. */
+  private async closeFromTimer(id: number) {
+    try {
+      await this.close(id);
+    } catch (err) {
+      const e = this.open.get(id),
+        error = err instanceof Error ? err : new Error(String(err));
+      this.log.error(`the chat poll ${id} close failed: ${error.message}`, error.stack);
+      if (e && !e.cp.closed) this.arm(e.roomId, id, e.cp, RETRY_MS);
+    }
+  }
+
+  /** Its message rewritten, each player told as he may see it; false when the message is gone (its room deleted). */
+  private async save(id: number, e: OpenPoll) {
+    const message = await this.chat.updatePoll(id, e.cp);
+    const rt = this.rooms.get(e.roomId);
+    if (message && rt) await this.emit(rt, 'message-updated', message, e.cp);
+    return !!message;
+  }
+
+  private emit(rt: RoomRt, type: 'message' | 'message-updated', message: MessageView, cp: StoredChatPoll) {
+    return this.events.emitEach(rt, me => ({ type, message: pollMessageFor(message, cp, me) }));
+  }
+
+  /** Closed: its outcome counted (a tie broken by its author's answer), validated or not, shown in its message; the
+   *  room told in the chat. */
+  private async close(id: number) {
+    const e = this.open.get(id);
     if (!e || e.cp.closed) return;
     if (e.timer) clearTimeout(e.timer);
     const before = e.cp.outcome;
     e.cp.closed = true;
-    e.cp.outcome = Poll.outcome({ ...e.cp.poll, answers: e.cp.answers } as Poll.Poll, e.cp.host ?? '');
+    e.cp.outcome = Poll.outcome({ ...e.cp.poll, answers: e.cp.answers }, e.cp.author ?? '');
+    let kept: boolean;
     try {
-      await this.save(rt, id, e.cp);
+      kept = await this.save(id, e);
     } catch (err) {
       e.cp.closed = false; // not closed after all: still open, to be closed again
       e.cp.outcome = before;
       throw err;
     }
-    rt.slots.chatPolls.delete(id);
-    const n = Object.keys(e.cp.answers).length;
-    await this.voice.say(
-      rt,
-      `Sondage « ${e.cp.poll.question} » terminé : ${n} réponse${n > 1 ? 's' : ''}, les résultats sont dans le chat.`,
-      true,
-    );
+    this.open.delete(id);
+    if (kept) await this.say(e, closedLine(e.cp));
+  }
+
+  /** A line of the room in the chat: sent to it when it is in memory, else only written (read when someone comes). */
+  private async say(e: OpenPoll, text: string) {
+    const rt = this.rooms.get(e.roomId);
+    if (rt) await this.voice.say(rt, text, true);
+    else await this.chat.send(e.roomId, null, text, null, 'system');
   }
 }

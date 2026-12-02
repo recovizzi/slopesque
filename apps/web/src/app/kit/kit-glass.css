@@ -134,3 +134,11 @@
   padding: var(--space-3);
   border-radius: var(--radius-xl);
 }
+/* the Sondage's composer (poll/Composer.tsx): in a stage of a personal application's size, 360 px wide and wider */
+.kit-composer {
+  container: stage / size;
+  width: min(100%, 560px);
+  height: 900px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}

@@ -132,3 +132,30 @@ describe('times and counts', () => {
     expect([M.percent(1, 3), M.percent(2, 3), M.percent(0, 0)]).toEqual([33, 67, 0]);
   });
 });
+
+describe('a poll of the chat (add-poll-app)', () => {
+  test("a point said to the screen reader: the slider's two shares, the shape's nearest proposition", () => {
+    expect(M.pointValue(['Mer', 'Montagne'], null)).toEqual({ now: 0, text: 'Aucun point placé' });
+    expect(M.pointValue(['Mer', 'Montagne'], [0.5, 0])).toEqual({ now: 50, text: 'Mer 50 % · Montagne 50 %' });
+    expect(M.pointValue(['N', 'E', 'S', 'O'], [1, 0])).toEqual({ now: 100, text: 'E : 100 %' });
+    expect(M.pointValue(['N', '', 'S', 'O'], [0.9, 0]).text).toMatch(/^Proposition 2 : \d+ %$/);
+  });
+  test("a label's room: less on the shape's sides, 16 characters at most", () => {
+    const rooms = M.labelPlaces(8).map(M.labelRoom);
+    expect(rooms[0]).toBe(16); // the top one, centred
+    expect(rooms[2]).toBe(11); // the right side's: from x 224 to the drawing's edge
+    expect(M.labelPlaces(2).map(M.labelRoom)).toEqual([16, 16]);
+  });
+  test('the votes, the players online, the closing verdict', () => {
+    expect([M.votes(1), M.votes(4)]).toEqual(['1 vote', '4 votes']);
+    expect(M.onlineCount([{ presence: 'here' }, { presence: 'away' }, { presence: 'here' }])).toBe(2);
+    expect(M.closedVerdict({ count: 3, min: 3, validated: true })).toEqual({
+      ok: true,
+      text: 'validé (minimum 3 atteint)',
+    });
+    expect(M.closedVerdict({ count: 2, min: 4, validated: false })).toEqual({
+      ok: false,
+      text: 'non validé : il a manqué des votes (2 sur 4)',
+    });
+  });
+});

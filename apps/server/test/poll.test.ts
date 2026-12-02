@@ -129,11 +129,20 @@ describe.skipIf(!up)('Sondage and Roulette', () => {
     expect((await ask(host, 'activity:choose', { choice: { activity: 'chat' } })).ok).toBe(true);
     const m = await moved,
       cp = m.data!.chatPoll as ChatPollView;
-    expect([cp.poll.question, cp.closed, cp.answered, cp.answers]).toEqual(['On mange où ?', false, [ids[1]], null]); // who answered, not what
+    expect([cp.poll.question, cp.closed, cp.answered, cp.answers, cp.author, cp.min, cp.mine]).toEqual([
+      'On mange où ?',
+      false,
+      [ids[1]],
+      null,
+      ids[0],
+      1,
+      null,
+    ]); // who answered, not what; its host its author
     expect((await blank).poll).toBeNull(); // the Sondage starts again blank
     expect((await ask(a, 'poll:chat-answer', { id: m.id, answer: 0 })).ok).toBe(false); // once
     expect((await ask(b, 'poll:chat-answer', { id: m.id, answer: 9 })).ok).toBe(false); // not a choice
-    expect((await ask(a, 'poll:chat-end', { id: m.id })).ok).toBe(false); // its host only
+    expect((await ask(a, 'poll:chat-end', { id: m.id })).ok).toBe(false); // its author only
+    expect((await ask(b, 'poll:chat-answer', { id: m.id, answer: 0 })).ok).toBe(true);
     const done = waitFor(host, e => {
       const c =
         e.type === 'message-updated' && e.message.id === m.id
@@ -141,10 +150,11 @@ describe.skipIf(!up)('Sondage and Roulette', () => {
           : undefined;
       return c?.closed ? c : undefined;
     });
-    expect((await ask(b, 'poll:chat-answer', { id: m.id, answer: 0 })).ok).toBe(true); // every connected player but its host: closed
+    expect((await ask(host, 'poll:chat-answer', { id: m.id, answer: 0 })).ok).toBe(true); // every connected member: closed
     const r = await done;
-    expect(r.outcome?.ranked.map(x => x.value)).toEqual([1, 1]);
-    expect(r.answers).toEqual({ [ids[1]!]: 1, [ids[2]!]: 0 });
+    expect(r.outcome?.ranked.map(x => x.value)).toEqual([2, 1]);
+    expect(r.answers).toEqual({ [ids[1]!]: 1, [ids[2]!]: 0, [ids[0]!]: 0 });
+    expect([r.validated, r.count]).toEqual([true, 3]);
     expect((await ask(b, 'poll:chat-answer', { id: m.id, answer: 1 })).ok).toBe(false); // closed
   });
 

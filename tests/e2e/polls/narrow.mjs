@@ -44,7 +44,7 @@ export async function narrowPoll({ H, h, g }) {
   await shot(narrow.page, '45-poll-answer-360-dark');
   await end.click();
   check(
-    await until(async () => (await g.frame.locator('.poll-bars').count()) === 1, 8000),
+    await until(async () => (await g.frame.locator('.stage-grid .poll-bars').count()) === 1, 8000),
     'narrow poll: « Terminer le sondage » from the narrow panel ends it',
   );
   await narrow.page.close();

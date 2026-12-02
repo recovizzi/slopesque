@@ -3,7 +3,7 @@
 // `wait` (amber: « En attente »), `insecure` (red with its icon), `custom` (the colours come from the CSS custom
 // properties below, set by the feature on its own class); `size` — `xs`, `sm` (the default), `md`; `round` (a circle or
 // a pill of equal sides, for one character or a number); `mono` (tabular figures in a monospace face: a key, a score);
-// `icon` before the text; the other attributes go to the <span>.
+// `icon` before the text (12 px, centred on the text's line: `.has-icon`); the other attributes go to the <span>.
 // CSS custom properties (set on the feature's own class): `--badge-bg`, `--badge-fg` (tone `custom`: its colours); at
 // size `sm`, its geometry: `--badge-pad`, `--badge-text`, `--badge-weight`, `--badge-ring` (an outline: the Poll's ×2 on
 // an answer's corner); at any size, `--badge-radius` (the pill's: a long value on several lines). The historical class
@@ -31,6 +31,7 @@ export function Badge({ tone = 'accent', size = 'sm', round, mono, icon, classNa
         size !== 'sm' && size,
         round && 'round',
         mono && 'mono',
+        icon && 'has-icon',
         className,
       )}
       {...rest}

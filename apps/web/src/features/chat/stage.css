@@ -3,7 +3,7 @@
 .chat-stage {
   display: none;
 }
-.activity-chat .stage-grid {
+.activity-chat .room-stage .stage-grid {
   display: none;
 }
 .activity-chat .chat-stage {

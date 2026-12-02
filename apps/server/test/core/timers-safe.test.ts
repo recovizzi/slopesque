@@ -8,6 +8,7 @@ import { PRESENCE } from '@slopesque/shared';
 import { VOTE_MS, type Vote } from '@slopesque/engines';
 import { PollActivity } from '../../src/activities/poll/poll.service.js';
 import { ChatPolls } from '../../src/activities/poll/chat-poll.service.js';
+import { PollDrafts } from '../../src/activities/poll/poll-drafts.service.js';
 import { WheelActivity } from '../../src/activities/wheel/wheel.service.js';
 import { MediaService } from '../../src/media/media.service.js';
 import { RoomLibrary } from '../../src/chat/library.service.js';
@@ -111,6 +112,7 @@ describe('the poll’s time', () => {
     const module = await Test.createTestingModule({
       providers: [
         PollActivity,
+        PollDrafts,
         {
           provide: RoomRegistry,
           useValue: {
@@ -122,7 +124,7 @@ describe('the poll’s time', () => {
           },
         },
         { provide: RoomEvents, useValue: events },
-        { provide: ChatPolls, useValue: { init: () => {} } },
+        { provide: ChatPolls, useValue: {} },
         { provide: MediaService, useValue: { keepFor: async () => {} } },
         { provide: RoomLibrary, useValue: {} },
         { provide: ActivitySwitch, useValue: { enter: async () => {} } },

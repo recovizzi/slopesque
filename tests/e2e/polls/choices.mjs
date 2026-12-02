@@ -52,7 +52,13 @@ export async function picturePolls({ h, g, png }) {
   );
   await shot(g.page, '40a-chat-poll-choices');
   await gc.getByRole('button', { name: 'Valider ma réponse' }).click();
-  check(await closed(hc), 'choices: closed when everyone (but its host) answered');
+  await until(async () => (await gc.locator('.chat-poll-done').count()) === 1);
+  check(
+    (await gc.getByRole('button', { name: 'Terminer le sondage' }).count()) === 0,
+    'choices: Léa cannot end it (only its author, the host who published it)',
+  );
+  await hc.getByRole('button', { name: 'Terminer le sondage' }).click();
+  check(await closed(hc), 'choices: ended by its author');
   check(
     (await hc.locator('.bar-row.win').textContent()).includes('Chat') &&
       (await hc.locator('.bar-row.win').getAttribute('data-names')) === 'Léa',
@@ -77,9 +83,10 @@ export async function freePolls({ h, g }) {
     await until(
       async () =>
         (await hc.locator('.chat-poll-done').count()) === 1 &&
-        (await gc.locator('.chat-poll-count').textContent()).startsWith('1 réponse'),
+        (await gc.locator('.chat-poll-goal').textContent()).startsWith('1 / 1 vote') &&
+        (await gc.locator('.chat-poll-who').count()) === 0,
     ),
-    'free: the host answers too; the others see 1 answer, not what',
+    'free: the host answers too; the others see 1 answer, not what (secret: not even who)',
   );
   await gc.locator('[data-poll="free"]').fill('pizza');
   await gc.locator('[data-poll="free"]').press('Enter');
@@ -91,7 +98,7 @@ export async function freePolls({ h, g }) {
   );
   check(
     (await gc.locator('[data-names]').count()) === 0 &&
-      (await gc.locator('.chat-poll-count').textContent()).includes('résultats secrets'),
+      (await gc.locator('.chat-poll-pills').textContent()).includes('Résultats secrets'),
     "free: secret — nobody's name in the results",
   );
   await shot(g.page, '41-chat-poll-free-secret');

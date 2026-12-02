@@ -24,6 +24,10 @@ export interface Draft extends Poll.PollDraft {
 
 let lastKey = 0;
 const newKey = () => ++lastKey;
+/** A draft found again (an app's memory, after a reload): its rows' keys are not given again. */
+const above = (keys: number[]) => {
+  lastKey = Math.max(lastKey, ...keys);
+};
 
 export const emptyDraft = (kind: PollKind = 'choices'): Draft => ({
   ...Poll.emptyDraft(kind),
@@ -40,10 +44,11 @@ export const setPic = (d: Draft, i: number, pic: DraftPic | null): Draft => ({
   ...d,
   pics: d.choices.map((_, k) => (k === i ? pic : (d.pics[k] ?? null))),
 });
-export const addChoice = (d: Draft): Draft =>
-  d.choices.length >= Poll.MAX_CHOICES
-    ? d
-    : { ...d, choices: [...d.choices, ''], pics: [...d.pics, null], keys: [...d.keys, newKey()] };
+export const addChoice = (d: Draft): Draft => {
+  if (d.choices.length >= Poll.MAX_CHOICES) return d;
+  above(d.keys);
+  return { ...d, choices: [...d.choices, ''], pics: [...d.pics, null], keys: [...d.keys, newKey()] };
+};
 export const removeChoice = (d: Draft, i: number): Draft => ({
   ...d,
   choices: d.choices.filter((_, k) => k !== i),
@@ -109,6 +114,18 @@ interface Label {
   y: number;
   anchor: 'start' | 'middle' | 'end';
 }
+/** A label's character, in the drawing's units (11 px, semi-bold: the widest of the fonts in use). */
+const CHAR = 6.8;
+/** How many characters of a proposition's name fit at its place without leaving the drawing's 300 units (a corner on
+ *  the side of the shape has less room than the top one; openspec: add-poll-app, 360 px), 16 at most. */
+export const labelRoom = (l: Label) =>
+  Math.max(
+    6,
+    Math.min(
+      16,
+      Math.floor((l.anchor === 'end' ? l.x : l.anchor === 'start' ? 300 - l.x : 2 * Math.min(l.x, 300 - l.x)) / CHAR),
+    ),
+  );
 /** Where each proposition's name goes: under the ends of the slider; around the polygon, a little outside its corner
  *  (below the low corners, above the top one), anchored away from the centre. */
 export function labelPlaces(n: number): Label[] {
@@ -176,3 +193,36 @@ export const fmtDuration = (s: number) => (s < 3600 ? `${s / 60} min` : `${s / 3
 export const answers = (n: number) => `${n} réponse${n > 1 ? 's' : ''}`;
 /** A choice's share of the answers, in whole %. */
 export const percent = (value: number, total: number) => (total ? Math.round((100 * value) / total) : 0);
+
+// ------------------------------------------------------------------ the gradient at the keyboard
+/** The arrow keys' directions (the SVG's y goes down). */
+export const ARROWS: Record<string, [number, number]> = {
+  ArrowRight: [1, 0],
+  ArrowLeft: [-1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+/** What a screen reader says of a point (aria-valuenow / aria-valuetext): on the slider, its share of each end
+ *  (« Mer 20 % · Montagne 80 % »); in the shape, the nearest proposition and its share (« Est : 62 % »). */
+export function pointValue(choices: string[], p: Point | null) {
+  if (!p) return { now: 0, text: 'Aucun point placé' };
+  const n = choices.length,
+    s = Poll.shares(p, Poll.corners(n)).map(v => Math.round(v * 100));
+  if (n === 2)
+    return { now: s[1], text: `${propositionName(choices, 0)} ${s[0]} % · ${propositionName(choices, 1)} ${s[1]} %` };
+  const best = s.indexOf(Math.max(...s));
+  return { now: s[best], text: `${propositionName(choices, best)} : ${s[best]} %` };
+}
+
+// ------------------------------------------------------------------ a poll of the chat
+/** « 1 vote », « 3 votes ». */
+export const votes = (n: number) => `${n} vote${n > 1 ? 's' : ''}`;
+/** The players online now (the default minimum's half). */
+export const onlineCount = (members: readonly { presence: string }[]) =>
+  members.filter(m => m.presence === 'here').length;
+/** A closed poll's last line: « Terminé · 4 réponses · validé (minimum 3 atteint) », or the votes it missed. */
+export function closedVerdict(cp: { count: number; min: number; validated: boolean }) {
+  return cp.validated
+    ? { ok: true, text: `validé (minimum ${cp.min} atteint)` }
+    : { ok: false, text: `non validé : il a manqué des votes (${cp.count} sur ${cp.min})` };
+}
