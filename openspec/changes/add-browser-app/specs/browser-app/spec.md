@@ -4,15 +4,20 @@
 L'application personnelle **Navigateur** SHALL ouvrir un site par son adresse dans la scène, sous le seul contrôle de
 son joueur (rien n'est montré aux autres), et on MUST pouvoir y naviguer normalement (liens, formulaires). Le site
 MUST être affiché dans un cadre restreint : il ne peut naviguer ni le panneau ni la page visitée. En haut, une barre
-SHALL montrer, de gauche à droite : une **pastille** du protocole de l'adresse actuelle (« https » verte avec un
-cadenas, « http » grise ; aucune sans site), le **champ d'adresse**, **Recharger**, **Partager** et **Signet** (des
-boutons à icône nommés). Masquée derrière une autre application ou le salon, l'application MUST garder le site dans
+SHALL montrer, de gauche à droite : le **champ d'adresse**, dont la **pastille** du protocole de l'adresse actuelle
+(« https » verte avec un cadenas, « http » grise ; aucune sans site) est le **préfixe soudé** — de la même hauteur, sans
+espace, sa bordure et ses coins extérieurs partagés avec ceux du champ, comme un seul contrôle —, puis **Recharger**,
+**Partager** et **Signet** (des boutons à icône nommés). Masquée derrière une autre application ou le salon, l'application MUST garder le site dans
 son état.
 
 #### Scenario: Ouvrir un site
 - **WHEN** Léa écrit « fr.wikipedia.org » dans le champ et appuie sur Entrée
 - **THEN** le site s'affiche sous la barre, la pastille dit « https » en vert, le champ montre
   `https://fr.wikipedia.org/`
+
+#### Scenario: Pastille soudée au champ
+- **WHEN** un site est ouvert
+- **THEN** la pastille touche le champ (aucun espace entre eux) et a la même hauteur que lui
 
 #### Scenario: Recharger
 - **WHEN** Léa clique sur Recharger
@@ -85,9 +90,15 @@ page d'erreur dans le cadre.
 Le Navigateur SHALL suivre l'adresse du site pendant la navigation (le champ et la pastille suivent les liens
 cliqués) grâce à la permission **facultative** `webNavigation` du navigateur, absente à l'installation (aucun
 avertissement). Elle MUST être demandée à la première ouverture d'une adresse, depuis ce geste. Refusée (ou retirée,
-ou hors d'un onglet), le site s'affiche quand même mais une note sous la barre MUST dire que l'adresse n'est pas
-suivie et que le partage est bloqué, avec un bouton **« Autoriser le suivi »** qui la redemande ; elle n'est plus
-demandée d'elle-même tant que l'application reste ouverte.
+ou hors d'un onglet), le site s'affiche quand même mais une **vignette flottante** MUST se poser sur le site, dans un
+coin de la zone du cadre (elle ne décale pas le cadre et ne lui prend aucune hauteur), pour dire que l'adresse n'est pas
+suivie et que le partage est bloqué ; elle porte deux boutons, **« Autoriser le suivi »** qui redemande la permission
+(depuis ce geste ; absent quand le suivi est impossible ici) et **« Fermer »**. « Fermer » MUST seulement masquer la
+vignette : le cadre garde alors toute la hauteur. Ce choix MUST être gardé dans la mémoire de l'application, pour que
+la vignette ne revienne pas à chaque adresse. Partager reste bloqué (`aria-disabled`, sa raison dite) ; l'appuyer
+pendant ce blocage MUST faire réapparaître la vignette, le focus sur « Autoriser le suivi », pour qu'on puisse
+encore autoriser. Échap dans la vignette la ferme et rend le focus à Partager. La vignette s'ouvre d'elle-même sans
+prendre le focus. La permission redemandée n'est plus demandée d'elle-même tant que l'application reste ouverte.
 
 #### Scenario: Suivi accordé
 - **WHEN** Léa accepte la permission puis clique sur un lien du site
@@ -95,7 +106,16 @@ demandée d'elle-même tant que l'application reste ouverte.
 
 #### Scenario: Suivi refusé
 - **WHEN** Léa refuse la permission
-- **THEN** le site s'affiche, la note dit que le partage est bloqué ; « Autoriser le suivi » redemande la permission
+- **THEN** le site s'affiche, la vignette flottante dit que le partage est bloqué ; « Autoriser le suivi » redemande
+  la permission
+
+#### Scenario: Fermer la vignette
+- **WHEN** Léa, le suivi refusé, clique sur « Fermer »
+- **THEN** la vignette disparaît et le cadre reprend toute la hauteur ; elle ne revient pas à l'adresse suivante
+
+#### Scenario: Partager pendant le blocage
+- **WHEN** Léa, la vignette fermée et le suivi toujours refusé, appuie sur Partager
+- **THEN** rien n'est partagé, la vignette réapparaît, le focus sur « Autoriser le suivi"
 
 ### Requirement: Partager l'adresse dans le chat
 Partager SHALL envoyer l'adresse actuelle (suivie) dans le chat du salon, comme un message de son joueur (un lien,
