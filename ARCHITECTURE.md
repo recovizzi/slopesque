@@ -57,7 +57,10 @@ rooms/        le noyau des salons : il ne nomme aucune activité ni aucun jeu (s
   rooms.gateway.ts   les intentions des salons, chacune droit à son service
 activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/ et cards/ : <nom>.activity.ts) + au
               besoin <nom>.gateway.ts (ses intentions ; le chat n'en a pas : ses intentions sont dans chat/)
-  chat/ disk/ poll/ wheel/ web/      les activités (chat/ : le salon sans autre activité, son seul nom)
+  chat/ disk/ poll/ wheel/ web/      les activités (chat/ : le salon sans autre activité, son seul nom) ; poll/ porte aussi
+              les sondages du chat (`ChatPolls`, add-poll-app : `poll:post` de n'importe quel joueur, indépendants de
+              l'activité — gardés par message, réarmés au démarrage du serveur —, une vue par joueur par `emitEach` et
+              `ChatService.views(rows, moi)`) et `PollDrafts` (la construction d'un sondage, partagée avec l'activité)
   effects/ palmares/                 des modules, pas des activités : personne ne les choisit, aucune manche à annuler
   cards/      la table commune (places, robots, rythme, exclusion) + tdc/ tarot/ holdem/ coinche/ (chacun ses options)
 chat/         messages.module.ts (ChatService : les messages en base, sous le noyau) ; chat.module.ts (le chat joué :
@@ -96,7 +99,7 @@ Le noyau (`RoomsModule`) ne dépend ni du chat joué ni d'une activité ; `RoomR
 émettre) et appellent les fonctions de `room-rules.ts` : le registre n'a plus aucun raccourci (`say`, `nameOf`,
 `emitMember`, `setPlaying`, `addScore`, `emitEach`, `to`, `hostOnly`, `emit`, `activity` et `scope` ont disparu).
 Aucun message n'est inséré ni réécrit hors de `ChatService` : le vote (`sendVote`, `updateVote`, `cancelOpenVotes`),
-le sondage continué dans le chat (`sendPoll`, `updatePoll`) et le crédit social (`sendCredit`) y passent. De même,
+les sondages du chat (`sendPoll`, `updatePoll`) et le crédit social (`sendCredit`) y passent. De même,
 chaque table n'est écrite que par son service : `rooms` par `RoomsService` (`touch`, `setHost`) et
 `RoomRegistry.saveRules` (les règles, y compris au changement d'activité), `room_members` par `RoomMembers` (points,
 crédit, photo, présence). Seule la console d'admin (CLI) écrit directement. Les minuteurs par salon (grâce de
