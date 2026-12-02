@@ -49,8 +49,8 @@ async function enter(p, name, key) {
 // Opens both players on the room `key`; returns the players and their pages, to pass to the next steps.
 export async function chat({ key }) {
   const A = await player('light', { presetServer: false, tracking: true }),
-    // B: the Navigateur's frame bypass given (browser.mjs: its rule while the app is open)
-    B = await player('dark', { allSites: true, permissions: ['declarativeNetRequestWithHostAccess'] });
+    // B: every site given, so the Navigateur's frame bypass (browser.mjs: its rule while the app is open)
+    B = await player('dark', { allSites: true });
   const a = await enter(A, 'A', key);
   check(
     await until(async () => (await a.frame.getByText('Début de la conversation').count()) === 1),

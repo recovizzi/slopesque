@@ -4,6 +4,6 @@
 // page changed matches nothing (only the frames the extension itself navigates in that tab), and goes with the tab.
 export function frameRulesCleanup() {
   chrome.tabs.onRemoved.addListener(tabId => {
-    chrome.declarativeNetRequest?.updateSessionRules({ removeRuleIds: [tabId] }).catch(() => {});
+    chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [tabId] }).catch(() => {});
   });
 }

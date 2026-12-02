@@ -46,9 +46,8 @@ export async function setPersistent(on: boolean): Promise<string> {
     return '';
   }
   await chrome.storage.local.set({ 'slp-persist': false });
-  // kept while the Navigateur's frame uses them (features/browser/bypass.ts)
-  const bypass: chrome.permissions.Permissions = { permissions: ['declarativeNetRequestWithHostAccess'] };
-  if (!(await chrome.permissions.contains(bypass).catch(() => false)))
+  // kept while the Navigateur uses them (its frame's bypass, given with its tracking: features/browser/bypass.ts)
+  if (!(await chrome.permissions.contains({ permissions: ['webNavigation'] }).catch(() => false)))
     await chrome.permissions.remove({ origins: SITES }).catch(() => {});
   return '';
 }

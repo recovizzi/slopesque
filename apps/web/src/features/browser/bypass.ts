@@ -3,14 +3,12 @@
 // responses of the frames *the panel itself* navigates (`initiatorDomains`: the extension's own host) in its tab only
 // (`tabIds`). Measured: the host page's own frames are untouched (their initiator is the page), and so are the frames a
 // site nests in itself; a link followed inside the site has the site as initiator (not matched): the app opens that
-// address again itself (BrowserApp, once per address). Needs the optional `declarativeNetRequestWithHostAccess` (no
-// warning) and the sites' host permission (asked with the tracking, tracking.ts), only in a tab.
+// address again itself (BrowserApp, once per address). `declarativeNetRequestWithHostAccess` is in the manifest (no
+// warning); it acts only on the sites given: the host permission to every site (optional, asked with the tracking,
+// tracking.ts, or from the refused card; « Rester ouvert sur toutes les pages » asks for it too). Only in a tab.
 import { useEffect, useSyncExternalStore } from 'react';
 
-export const BYPASS_PERM: chrome.permissions.Permissions & { permissions: chrome.runtime.ManifestPermission[] } = {
-  permissions: ['declarativeNetRequestWithHostAccess'],
-  origins: ['https://*/*', 'http://*/*'],
-};
+export const BYPASS_PERM = { origins: ['https://*/*', 'http://*/*'] };
 /** The response headers that refuse a frame (CSP: its frame-ancestors, the header can only be removed whole). */
 export const REFUSING_HEADERS = ['x-frame-options', 'content-security-policy'];
 

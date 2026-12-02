@@ -13,10 +13,7 @@ export type FrameError = 'refused' | 'mixed' | 'failed';
 
 const PERM: chrome.permissions.Permissions = { permissions: ['webNavigation'] };
 // asked with the frame's bypass (bypass.ts): one prompt for both
-const ASK: chrome.permissions.Permissions = {
-  permissions: ['webNavigation', ...BYPASS_PERM.permissions],
-  origins: BYPASS_PERM.origins,
-};
+const ASK: chrome.permissions.Permissions = { permissions: ['webNavigation'], origins: BYPASS_PERM.origins };
 const ext = () => (typeof chrome !== 'undefined' && typeof chrome.permissions?.contains === 'function' ? chrome : null);
 
 let granted = false,

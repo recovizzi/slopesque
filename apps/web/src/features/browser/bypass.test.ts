@@ -14,7 +14,7 @@ vi.stubGlobal('chrome', {
 });
 afterAll(() => void vi.unstubAllGlobals());
 
-const { BYPASS_PERM, askBypass, bypassRule, installBypass } = await import('./bypass');
+const { askBypass, bypassRule, installBypass } = await import('./bypass');
 const { askTracking } = await import('./tracking');
 
 test("the rule: the frames the extension navigates (its host as initiator), in the panel's tab, headers removed", () => {
@@ -41,10 +41,7 @@ test('put in place for the tab (replacing its previous one), removed by the func
 
 test('asked alone (from the refused card), and with the tracking in a single prompt', async () => {
   await askBypass();
-  expect(request).toHaveBeenLastCalledWith(BYPASS_PERM);
+  expect(request).toHaveBeenLastCalledWith({ origins: ['https://*/*', 'http://*/*'] });
   await askTracking();
-  expect(request).toHaveBeenLastCalledWith({
-    permissions: ['webNavigation', 'declarativeNetRequestWithHostAccess'],
-    origins: ['https://*/*', 'http://*/*'],
-  });
+  expect(request).toHaveBeenLastCalledWith({ permissions: ['webNavigation'], origins: ['https://*/*', 'http://*/*'] });
 });

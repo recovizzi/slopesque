@@ -39,14 +39,15 @@ const manifest = {
   background: { service_worker: 'background.js' },
   // explicit: Firefox's MV3 default adds upgrade-insecure-requests, which would block a server without TLS (decision 15)
   content_security_policy: { extension_pages: "script-src 'self'; object-src 'self'" },
-  // alarms: the icon's badge, counted once a minute while the panel is closed (no install warning, Chrome nor Firefox)
-  permissions: ['storage', 'activeTab', 'scripting', 'alarms'],
+  // alarms: the icon's badge, counted once a minute while the panel is closed (no install warning, Chrome nor Firefox);
+  // declarativeNetRequestWithHostAccess: the session rule that lets a site refusing frames show in the Navigateur's own
+  // frame (apps/web features/browser/bypass.ts) — no warning (Chrome nor Firefox, where it can't be optional), it acts
+  // only on the sites given by optional_host_permissions
+  permissions: ['storage', 'activeTab', 'scripting', 'alarms', 'declarativeNetRequestWithHostAccess'],
   // the Navigateur app follows the address of the site it frames and sees a site refuse the frame (openspec:
   // add-browser-app, design.md decisions 3 and 4): asked at its first use, from a click — no warning at install
-  // (Chrome and Firefox MV3 both take webNavigation as an optional permission); with it, declarativeNetRequest's session
-  // rule that lets a site refusing frames show in the Navigateur's own frame (features/browser/bypass.ts): the
-  // « WithHostAccess » variant has no warning of its own, it acts on the sites given by optional_host_permissions
-  optional_permissions: ['webNavigation', 'declarativeNetRequestWithHostAccess'],
+  // (Chrome and Firefox MV3 both take webNavigation as an optional permission)
+  optional_permissions: ['webNavigation'],
   // the shortcut (changed in the browser's shortcuts page; Firefox: in the Extension tab too)
   commands: { 'toggle-panel': { suggested_key: { default: 'Alt+Shift+S' }, description: `Ouvrir ou fermer ${name}` } },
   // asked when « Rester ouvert sur toutes les pages » is turned on (panel-persistence), and with the Navigateur's
