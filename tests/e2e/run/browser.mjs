@@ -4,7 +4,8 @@
 // bookmark as a suggestion — Entrée opens the text, never it, Tab fills the field with it; Partager posts the address
 // in the chat (B sees the link); a site refusing the frame and a page http under the https page: the compatibility
 // card. A link of the chat: its menu (at the keyboard too: Escape gives the focus back) opens it in the Navigateur. B,
-// without the tracking, the app opened by `/apps navigateur`: the note and « Autoriser le suivi », Partager blocked.
+// without the tracking, the app opened by `/apps navigateur`: the floating card and « Autoriser le suivi », « Fermer »
+// (the frame at its full height, not back at the next address), Partager blocked and bringing the card back.
 // Light and dark. Run after apps() (the Chat activity, no app open); leaves no app open.
 import { SITES, check, shot, until } from '../lib.mjs';
 import { say, scheme } from './helpers.mjs';
@@ -35,7 +36,7 @@ export async function browser({ a, b }) {
   check(
     (await pane.getByRole('heading', { name: 'Ouvre un site' }).count()) === 1 &&
       (await site.count()) === 0 &&
-      (await pane.locator('.browser-pill').count()) === 0,
+      (await pane.locator('.input-addon').count()) === 0,
     'browser: its default background (« Ouvre un site »), no site, no pill',
   );
   await shot(a.page, '45a-browser-home');
@@ -55,7 +56,7 @@ export async function browser({ a, b }) {
   await go('site.test');
   check(
     (await until(async () => (await site.getAttribute('src').catch(() => '')) === `${SITES.ok}/`)) &&
-      (await pane.locator('.browser-pill.ok').textContent()) === 'https' &&
+      (await pane.locator('.input-addon.ok').textContent()) === 'https' &&
       (await field.inputValue()) === `${SITES.ok}/`,
     'browser: the site opened, https:// added, the green pill',
   );
@@ -63,6 +64,15 @@ export async function browser({ a, b }) {
   check(
     await until(async () => (await field.inputValue()) === `${SITES.ok}/page-2`, 8000),
     'browser: a link followed in the site, the address follows (webNavigation)',
+  );
+  // the pill is the field's prefix: same height, touching (no gap), the same row
+  const box = async sel => pane.locator(sel).evaluate(e => e.getBoundingClientRect().toJSON());
+  const [pill, input] = [await box('.input-addon'), await box('input[name="address"]')];
+  check(
+    Math.abs(pill.height - input.height) < 1 &&
+      Math.abs(pill.top - input.top) < 1 &&
+      Math.abs(pill.right - input.left) < 1,
+    `browser: the pill is fused to the address field (same height ${pill.height}/${input.height}, touching)`,
   );
   await shot(a.page, '45b-browser-site');
 
@@ -130,7 +140,7 @@ export async function browser({ a, b }) {
   check(
     (await until(async () =>
       ((await card.textContent().catch(() => '')) ?? '').includes('Une page http ne s’affiche pas ici'),
-    )) && (await pane.locator('.browser-pill.neutral').textContent()) === 'http',
+    )) && (await pane.locator('.input-addon:not(.ok)').textContent()) === 'http',
     'browser: a page http under the https page: said (mixed content), the grey pill',
   );
   await scheme(a, 'dark');
@@ -187,12 +197,55 @@ export async function browser({ a, b }) {
   const fieldB = paneB.getByRole('combobox', { name: 'Adresse du site' });
   await fieldB.fill('site.test');
   await fieldB.press('Enter');
+  const cardB = paneB.getByRole('group', { name: 'Suivi de navigation' }),
+    stageB = paneB.locator('.browser-stage'),
+    shareB = paneB.getByRole('button', { name: 'Partager dans le chat' });
+  const heights = async () => ({
+    frame: await paneB.locator('iframe.browser-frame').evaluate(e => e.getBoundingClientRect().height),
+    stage: await stageB.evaluate(e => e.getBoundingClientRect().height),
+  });
   check(
-    (await until(async () => (await paneB.locator('.browser-untracked').count()) === 1)) &&
-      (await paneB.getByRole('button', { name: 'Autoriser le suivi' }).count()) === 1 &&
-      (await paneB.getByRole('button', { name: 'Partager dans le chat' }).getAttribute('aria-disabled')) === 'true',
-    'browser without tracking: the note, « Autoriser le suivi », Partager blocked',
+    (await until(async () => (await cardB.count()) === 1)) &&
+      (await cardB.getByRole('button', { name: 'Autoriser le suivi' }).count()) === 1 &&
+      (await shareB.getAttribute('aria-disabled')) === 'true',
+    'browser without tracking: the floating card, « Autoriser le suivi », Partager blocked',
   );
+  const open = await heights();
+  const over = await cardB.evaluate(e => {
+    const c = e.getBoundingClientRect(),
+      s = e.closest('.browser-stage').getBoundingClientRect();
+    return c.top >= s.top && c.bottom <= s.bottom && c.left >= s.left && c.right <= s.right;
+  });
+  check(
+    Math.abs(open.frame - open.stage) < 1 && over,
+    'browser without tracking: the card floats over the frame (it takes none of its height)',
+  );
+  await scheme(b, 'dark');
   await shot(b.page, '45g-browser-untracked-dark');
+  await scheme(b, 'light');
+  await shot(b.page, '45h-browser-untracked-light');
+  await scheme(b, 'dark');
+  await cardB.getByRole('button', { name: 'Fermer', exact: true }).click();
+  check(
+    (await cardB.count()) === 0 &&
+      Math.abs((await heights()).frame - (await heights()).stage) < 1 &&
+      (await shareB.evaluate(e => e === document.activeElement)),
+    'browser without tracking: « Fermer » hides the card, the frame has its full height, the focus on Partager',
+  );
+  await shot(b.page, '45i-browser-card-closed');
+  await fieldB.fill('site.test/page-2');
+  await fieldB.press('Enter');
+  check(
+    (await until(async () => (await paneB.locator('iframe.browser-frame').count()) === 1)) &&
+      (await cardB.count()) === 0,
+    'browser without tracking: another address, the card does not come back',
+  );
+  await shareB.click({ force: true }); // aria-disabled: Playwright waits for it, the click must go through
+  check(
+    (await until(async () => (await cardB.count()) === 1)) &&
+      (await cardB.getByRole('button', { name: 'Autoriser le suivi' }).evaluate(e => e === document.activeElement)) &&
+      (await shareB.getAttribute('aria-disabled')) === 'true',
+    'browser without tracking: Partager, blocked, brings the card back (focus on « Autoriser le suivi »)',
+  );
   await closeBrowser(g);
 }

@@ -33,8 +33,8 @@
 
 ## 5. Finitions de la barre et de la vignette
 
-- [ ] 5.1 [spec] Pastille soudée au champ ; vignette flottante du suivi refusé (`browser-app`)
-- [ ] 5.2 [web] `design/` : `InputGroup` (préfixe soudé à un champ ; kit, test)
-- [ ] 5.3 [web] Navigateur : pastille en préfixe du champ ; vignette flottante, « Fermer » gardé en mémoire, Partager la rappelle
-- [ ] 5.4 [e2e] `run/browser.mjs` : pastille soudée, vignette, « Fermer », Partager ; captures
-- [ ] 5.5 [check] `openspec validate add-browser-app --strict`, `pnpm check`, `pnpm build`, la suite `run`
+- [x] 5.1 [spec] Pastille soudée au champ ; vignette flottante du suivi refusé (`browser-app`)
+- [x] 5.2 [web] `design/` : `InputGroup` (préfixe soudé à un champ ; kit, test)
+- [x] 5.3 [web] Navigateur : pastille en préfixe du champ ; vignette flottante, « Fermer » gardé en mémoire, Partager la rappelle
+- [x] 5.4 [e2e] `run/browser.mjs` : pastille soudée, vignette, « Fermer », Partager ; captures
+- [x] 5.5 [check] `openspec validate add-browser-app --strict`, `pnpm check`, `pnpm build`, la suite `run`

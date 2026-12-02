@@ -19,9 +19,10 @@ export interface TrackingCardProps {
 }
 
 export function TrackingCard({ track, focus, onAllow, onClose }: TrackingCardProps) {
-  const first = useRef<HTMLDivElement>(null);
+  const allow = useRef<HTMLButtonElement>(null),
+    close = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (focus) first.current?.querySelector('button')?.focus();
+    if (focus) (allow.current ?? close.current)?.focus();
   }, [focus]);
   const key = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
@@ -30,7 +31,6 @@ export function TrackingCard({ track, focus, onAllow, onClose }: TrackingCardPro
   };
   return (
     <Panel
-      ref={first}
       elevated
       pad="sm"
       role="group"
@@ -40,11 +40,11 @@ export function TrackingCard({ track, focus, onAllow, onClose }: TrackingCardPro
     >
       <Note as="div">{TEXT[track]}</Note>
       <Stack dir="row" wrap justify="end" gap={3}>
-        <Button variant="ghost" size="sm" onClick={onClose}>
+        <Button ref={close} variant="ghost" size="sm" onClick={onClose}>
           Fermer
         </Button>
         {track === 'off' && (
-          <Button size="sm" onClick={onAllow}>
+          <Button ref={allow} size="sm" onClick={onAllow}>
             Autoriser le suivi
           </Button>
         )}
