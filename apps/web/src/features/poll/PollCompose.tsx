@@ -1,5 +1,6 @@
-// The host writes the poll in the game area (openspec: poll-activity): the question, the kind of answer, then the
-// choices (each with an optional picture) or the propositions of the gradient, whose shape is previewed.
+// A player writes a poll in the Sondage's composer (openspec: poll-activity, add-poll-app): the question, the kind of
+// answer, then the choices (each with an optional picture) or the propositions of the gradient, whose shape is
+// previewed.
 import { Fragment, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Poll } from '@slopesque/engines';
 import { useStore } from '../../app/store';

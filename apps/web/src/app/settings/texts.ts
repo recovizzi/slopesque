@@ -3,7 +3,6 @@
 
 export const ACT_HELP: Record<string, string> = {
   disk: "Un mot par tour, placé entre deux extrémités ; des points selon la distance à la réponse de l'hôte.",
-  poll: 'Une question, posée dans la zone de jeu : choix définis, choix libre ou gradient. Pas de points.',
   wheel:
     "Une roue de propositions, chacune avec un poids, construite dans la zone de jeu sous les yeux de tous ; l'hôte la lance, l'aiguille désigne le résultat. Pas de points.",
   chat: 'Pas de jeu : le chat en plein écran, la liste des joueurs à gauche. Les scores sont gardés.',
@@ -15,7 +14,6 @@ export const ACT_HELP: Record<string, string> = {
 /** The heading of the host's settings, by activity. */
 export const SETTINGS_TITLES: Record<string, string> = {
   disk: 'Paramètres du demi-disque',
-  poll: 'Paramètres du sondage',
   wheel: 'Paramètres de la roulette',
   chat: 'Paramètres du chat',
   lowtide: 'Paramètres de Low Tide',

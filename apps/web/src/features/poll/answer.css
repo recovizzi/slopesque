@@ -1,4 +1,4 @@
-/* The Sondage's answer options, results and host edge (the chat's poll card: chat-poll.css). */
+/* The Sondage's answer options, results and tie line (the chat's poll card: chat-poll.css). */
 .poll-options {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -188,9 +188,7 @@
   font-variant-numeric: tabular-nums;
 }
 .host-edge {
-  position: absolute;
-  left: 0;
-  bottom: 0;
+  align-self: flex-start;
   margin: 0;
   padding: var(--space-1) var(--space-4);
   border-radius: var(--radius-sm);

@@ -27,7 +27,8 @@ export interface Activity {
   /** Its slot in a room that starts being played (its first player since the server started), from the saved rules. */
   init?(rt: RoomRt): void;
   /** Right after every activity's init: what it takes back from the database (it writes nothing yet), and what the
-   *  restart lost if a round was running (« le sondage »: said once, in the chat and in a window), else null. */
+   *  restart lost if a round was running (« le tour du Demi-disque »: said once, in the chat and in a window), else
+   *  null. */
   restore?(rt: RoomRt): Promise<string | null>;
   /** Its lost round written down, once every activity is restored (the room's live games are cleared by the hub):
    *  as before the refactor, a room loaded twice at once still reads them all before either writes. */
@@ -35,7 +36,7 @@ export interface Activity {
   /** Its part of the room's full state (RoomState), as this player may see it. */
   view(rt: RoomRt, me: string): Partial<RoomState>;
   /** The room switches to `to` (another activity, or another card game): its running round is cancelled (what is
-   *  lost, said in the chat) or goes on elsewhere (null; e.g. an open poll continues in the chat). */
+   *  lost, said in the chat; null: nothing lost, or it goes on elsewhere). */
   cancel?(rt: RoomRt, to: ActivityChoice): Promise<string | null>;
   /** The room switches to `to` (whichever activity it is), before it is saved and said: e.g. the Demi-disque's mode. */
   choose?(rt: RoomRt, to: ActivityChoice): Promise<void>;

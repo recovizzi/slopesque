@@ -5,7 +5,7 @@ Un joueur SHALL pouvoir modifier le texte de son propre message **moins de 5 min
 fois qu'il le veut dans ce délai, compté depuis l'envoi (une modification ne le prolonge pas). Est modifiable : un
 message de texte, ou une image, un sticker ou un GIF, avec ou sans texte (son texte s'ajoute, change ou s'efface ; son
 image peut être **retirée**, jamais remplacée : exigence « Retirer l'image de son message ») ; jamais un vote, un
-sondage continué dans le chat, un crédit social, une ligne du salon, ni un message dont l'image a été retirée sans
+sondage du chat, un crédit social, une ligne du salon, ni un message dont l'image a été retirée sans
 qu'il reste de texte. La barre au survol d'un message MUST avoir, à
 droite de « Répondre », un bouton **Modifier** (icône crayon, libellé « Modifier »), sur mes messages encore
 modifiables seulement ; il MUST disparaître en direct quand le délai passe, sans recharger. La barre MUST aussi

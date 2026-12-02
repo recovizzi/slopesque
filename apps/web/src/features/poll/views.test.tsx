@@ -1,14 +1,15 @@
 // The Sondage's views render the markup the styles and the e2e rely on (classes, data-* hooks).
 import { renderToStaticMarkup as html } from 'react-dom/server';
+import type { PollContent, PollOutcome } from '@slopesque/shared';
 import { describe, expect, test, vi } from 'vitest';
 import { Gradient } from './Gradient';
-import { PollAnswer, type ShownPoll } from './PollAnswer';
-import { PollResults, type Outcome } from './PollResults';
+import { PollAnswer } from './PollAnswer';
+import { PollResults } from './PollResults';
 
 vi.mock('./heatmap', () => ({ heatmapUrl: (n: number) => `data:image/png;base64,heat${n}` })); // a canvas, in the panel
 
 const pic = { kind: 'sticker' as const, src: 'https://x.test/s.webp', w: 64, h: 64 };
-const choices: ShownPoll = { kind: 'choices', question: 'Ton animal ?', choices: ['Chien', ''], pics: [null, pic] };
+const choices: PollContent = { kind: 'choices', question: 'Ton animal ?', choices: ['Chien', ''], pics: [null, pic] };
 const who = { name: (id: string) => ({ a: 'Léa', b: 'Hugo' })[id] ?? '?', color: () => 'hsl(10 50% 50%)' };
 const noop = () => {};
 const answer = { free: '', can: true, color: 'red', custom: [], onPick: noop, onFree: noop, onSubmit: noop };
@@ -63,7 +64,7 @@ describe('PollAnswer', () => {
   });
 
   test('free: a field while I can answer, then my answer', () => {
-    const free: ShownPoll = { kind: 'free', question: 'On mange quoi ?', choices: [], pics: [] };
+    const free: PollContent = { kind: 'free', question: 'On mange quoi ?', choices: [], pics: [] };
     expect(html(<PollAnswer poll={free} pick={null} {...answer} free="Pizza" />)).toMatch(
       /^<input class="poll-free" data-poll="free" maxLength="60" placeholder="Ta réponse" autoComplete="off" value="Pizza"\/>$/,
     );
@@ -73,7 +74,7 @@ describe('PollAnswer', () => {
   });
 
   test('gradient: my point, pending until validated', () => {
-    const g: ShownPoll = { kind: 'gradient', question: 'Mer ou montagne ?', choices: ['Mer', 'Montagne'], pics: [] };
+    const g: PollContent = { kind: 'gradient', question: 'Mer ou montagne ?', choices: ['Mer', 'Montagne'], pics: [] };
     expect(html(<PollAnswer poll={g} pick={[0.5, 0]} {...answer} />)).toContain(
       'class="g-dot is-pending" cx="150.0" cy="20.0" r="6"',
     );
@@ -84,7 +85,7 @@ describe('PollAnswer', () => {
 });
 
 describe('PollResults', () => {
-  const out: Outcome = {
+  const out: PollOutcome = {
     ranked: [
       { key: '1', label: '', ids: ['a'], value: 1 },
       { key: '0', label: 'Chien', ids: [], value: 0 },
@@ -93,7 +94,7 @@ describe('PollResults', () => {
     hostEdge: false,
     tie: false,
   };
-  const props = { poll: choices, answers: { a: 1 }, outcome: out, who, custom: [], edge: 'Avantage hôte' };
+  const props = { poll: choices, answers: { a: 1 }, outcome: out, who, custom: [] };
 
   test('bars: the winner crowned, who gave it on hover, the pictures aligned', () => {
     const r = html(<PollResults {...props} secret={false} />);
@@ -113,8 +114,8 @@ describe('PollResults', () => {
     expect(html(<PollResults {...props} secret />)).not.toContain('data-names');
   });
 
-  test('free answers grouped (×n); a tie broken by the host said', () => {
-    const free: ShownPoll = { kind: 'free', question: 'On mange quoi ?', choices: [], pics: [] };
+  test('free answers grouped (×n); a tie broken by the author said', () => {
+    const free: PollContent = { kind: 'free', question: 'On mange quoi ?', choices: [], pics: [] };
     const r = html(
       <PollResults
         {...props}
@@ -131,11 +132,11 @@ describe('PollResults', () => {
     );
     expect(r).toContain('<li class="answer-card win" data-names="Léa, Hugo"><span class="crown poll-crown"');
     expect(r).toContain('Pizza !<span class="tag mult" title="2 joueurs">×2</span></li>');
-    expect(r).toMatch(/<\/div><p class="host-edge">Avantage hôte<\/p>$/);
+    expect(r).toMatch(/<\/div><p class="host-edge">Départagé par l&#x27;auteur<\/p>$/);
   });
 
   test('gradient: the heatmap, the points of each player, the temperatures', () => {
-    const g: ShownPoll = { kind: 'gradient', question: 'Mer ou montagne ?', choices: ['Mer', 'Montagne'], pics: [] };
+    const g: PollContent = { kind: 'gradient', question: 'Mer ou montagne ?', choices: ['Mer', 'Montagne'], pics: [] };
     const r = html(
       <PollResults
         {...props}

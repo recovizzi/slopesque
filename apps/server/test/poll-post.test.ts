@@ -139,24 +139,24 @@ describe.skipIf(!up)('a poll posted in the chat', () => {
     expect((await opened).cp.min).toBe(3); // asked 9: at most the room's 3 members
     const mineB = pollOf(b, id, cp => cp.count === 1),
       mineHost = pollOf(host, id, cp => cp.count === 1);
-    expect((await ask(b, 'poll:chat-answer', { id, answer: 1 })).ok).toBe(true);
+    expect((await ask(b, 'poll:answer', { id, answer: 1 })).ok).toBe(true);
     expect((await mineB).cp).toMatchObject({ mine: 1, answered: [], answers: null }); // secret: not even who
     expect((await mineHost).cp.mine).toBeNull();
     const page = await ask<ChatPage>(b, 'chat:history', { before: id + 1 });
     const kept = page.ok ? page.value.messages.find(m => m.id === id) : undefined;
     expect((kept?.data?.chatPoll as ChatPollView | undefined)?.mine).toBe(1); // the history, as b sees it
-    const end = await ask(host, 'poll:chat-end', { id });
+    const end = await ask(host, 'poll:end', { id });
     expect(end.ok ? 'ok' : end.error).toBe('Seul son auteur peut terminer ce sondage.'); // not even the room's host
     const closed = pollOf(host, id, cp => cp.closed),
       said = waitFor(host, e => (e.type === 'message' && e.message.kind === 'system' ? e.message : undefined));
-    expect((await ask(a, 'poll:chat-end', { id })).ok).toBe(true);
+    expect((await ask(a, 'poll:end', { id })).ok).toBe(true);
     const { cp } = await closed;
     expect([cp.validated, cp.count, cp.min, cp.mine]).toEqual([false, 1, 3, null]);
     expect(Object.keys(cp.answers!)).toEqual(['r0']); // anonymous
     expect((await said).text).toContain('non validé, il a manqué des votes (1 sur 3)');
   });
 
-  it('its author breaks a tie', async () => {
+  it('answered once, with one of its choices; its author breaks a tie', async () => {
     const r = await ask<{ id: number }>(
       a,
       'poll:post',
@@ -164,10 +164,12 @@ describe.skipIf(!up)('a poll posted in the chat', () => {
     );
     if (!r.ok) throw new Error(r.error);
     const id = r.value.id;
-    await ask(b, 'poll:chat-answer', { id, answer: 0 });
-    await ask(a, 'poll:chat-answer', { id, answer: 1 });
+    expect((await ask(b, 'poll:answer', { id, answer: 9 })).ok).toBe(false); // not a choice
+    expect((await ask(b, 'poll:answer', { id, answer: 0 })).ok).toBe(true);
+    expect((await ask(b, 'poll:answer', { id, answer: 1 })).ok).toBe(false); // once
+    await ask(a, 'poll:answer', { id, answer: 1 });
     const closed = pollOf(b, id, cp => cp.closed);
-    expect((await ask(a, 'poll:chat-end', { id })).ok).toBe(true);
+    expect((await ask(a, 'poll:end', { id })).ok).toBe(true);
     const { cp } = await closed;
     expect([cp.outcome?.winner, cp.outcome?.hostEdge, cp.validated, cp.mine]).toEqual(['1', true, true, 0]);
     expect(cp.answers).toEqual({ [ids[2]!]: 0, [ids[1]!]: 1 }); // not secret: by name

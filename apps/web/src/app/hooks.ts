@@ -44,7 +44,6 @@ export function useBodyClasses(o: {
   useEffect(() => {
     const b = document.body.classList;
     b.toggle('activity-chat', !o.room || o.activity === 'chat');
-    b.toggle('activity-poll', o.activity === 'poll');
     b.toggle('activity-wheel', o.activity === 'wheel');
     b.toggle('activity-cards', o.activity === 'cards');
     b.toggle('activity-web', o.activity === 'lowtide');

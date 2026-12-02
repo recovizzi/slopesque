@@ -7,7 +7,7 @@ import { parseActivity } from './activity';
 
 describe('parseActivity', () => {
   test('an activity without a format', () => {
-    expect(parseActivity('sondage')).toEqual({ choice: { activity: 'poll' } });
+    expect(parseActivity('roulette')).toEqual({ choice: { activity: 'wheel' } });
     expect(parseActivity('Low Tide')).toEqual({ choice: { activity: 'lowtide' } });
   });
   test('an activity with formats: its window without one, else the format chosen', () => {
@@ -25,5 +25,8 @@ describe('parseActivity', () => {
     expect(parseActivity('tarot 6')).toBeNull();
     expect(parseActivity('holdem 9')).toBeNull();
     expect(parseActivity('coinche 4')).toBeNull(); // one number only: none to write
+  });
+  test('the Sondage is no activity any more (openspec: remove-poll-activity): unknown', () => {
+    expect(parseActivity('sondage')).toBeNull();
   });
 });

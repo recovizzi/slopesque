@@ -1,4 +1,4 @@
-// The /activity window: six kinds with their picture, the current one marked, a kind's formats (a card game with its
+// The /activity window: five kinds with their picture, the current one marked, a kind's formats (a card game with its
 // numbers of players, the table's chosen; the game played marked « en cours », greyed with its reason at the same
 // number), what a choice does.
 import { cardsChoice, type ActivityChoice } from '@slopesque/shared';
@@ -33,8 +33,8 @@ const picker = (
 
 test('every kind, its picture, the current one', () => {
   const s = picker(null, { activity: 'lowtide' });
-  expect(count(s, /class="choice tile with-media act-tile"/g)).toBe(6);
-  expect(count(s, /<svg class="act-art"/g)).toBe(6);
+  expect(count(s, /class="choice tile with-media act-tile"/g)).toBe(5);
+  expect(count(s, /<svg class="act-art"/g)).toBe(5);
   expect(count(s, /aria-current="true"/g)).toBe(1);
   expect(s).toContain('<span class="tag act-now">en cours</span>');
   expect(s).toContain(
@@ -52,7 +52,7 @@ test("a kind's formats; locked for a player while a vote runs", () => {
 });
 
 test('the kinds', () => {
-  expect(KINDS.map(k => k.id)).toEqual(['disk', 'poll', 'wheel', 'chat', 'cards', 'web']);
+  expect(KINDS.map(k => k.id)).toEqual(['disk', 'wheel', 'chat', 'cards', 'web']);
   expect(kindOf('lowtide')).toBe('web');
   expect(KINDS.some(kindOff)).toBe(false);
   expect(howText(true, true)).toBe("Tu es l'hôte : l'activité change tout de suite.");
@@ -73,7 +73,7 @@ test("the card games with their numbers of players, the table's chosen; the game
 });
 
 test('a kind without a format, played: marked and greyed with its reason', () => {
-  const s = picker(null, { activity: 'poll' });
+  const s = picker(null, { activity: 'wheel' });
   expect(s).toContain('En cours : rien à changer.');
   expect(count(s, /disabled=""/g)).toBe(1);
 });

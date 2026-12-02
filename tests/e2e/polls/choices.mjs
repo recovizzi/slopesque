@@ -55,7 +55,7 @@ export async function picturePolls({ h, g, png }) {
   await until(async () => (await gc.locator('.chat-poll-done').count()) === 1);
   check(
     (await gc.getByRole('button', { name: 'Terminer le sondage' }).count()) === 0,
-    'choices: Léa cannot end it (only its author, the host who published it)',
+    'choices: Léa cannot end it (only its author, Hugo, who sent it)',
   );
   await hc.getByRole('button', { name: 'Terminer le sondage' }).click();
   check(await closed(hc), 'choices: ended by its author');

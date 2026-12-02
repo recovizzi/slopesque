@@ -81,7 +81,7 @@ test('mine: « Ton sondage », « Terminer » ends it; secret: who answered is n
   expect(text('.chat-poll-pills')).toContain('Résultats secrets');
   expect(document.querySelector('.chat-poll-who')).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Terminer le sondage' }));
-  expect(sent).toEqual([{ ev: 'poll:chat-end', body: { id: 7 } }]);
+  expect(sent).toEqual([{ ev: 'poll:end', body: { id: 7 } }]);
 });
 
 test('the choices at the keyboard: a radio group, the arrows pick, Entrée validates', async () => {
@@ -93,7 +93,7 @@ test('the choices at the keyboard: a radio group, the arrows pick, Entrée valid
   expect(screen.getByRole('radio', { name: 'Japonais' }).getAttribute('aria-checked')).toBe('true');
   expect(document.activeElement?.textContent).toBe('Japonais');
   await userEvent.keyboard('{Enter}');
-  expect(sent).toEqual([{ ev: 'poll:chat-answer', body: { id: 7, answer: 1 } }]);
+  expect(sent).toEqual([{ ev: 'poll:answer', body: { id: 7, answer: 1 } }]);
 });
 
 test('my answer stays in view once sent: checked, nothing more to validate', () => {
@@ -114,7 +114,7 @@ test('a 2D gradient at the keyboard: 3 × → from the centre, then Entrée send
   expect(slider.getAttribute('aria-valuetext')).toMatch(/^Jeux : \d+ %$/);
   expect(document.querySelectorAll('.g-dot.is-pending')).toHaveLength(1);
   await userEvent.keyboard('{Enter}');
-  expect(sent).toEqual([{ ev: 'poll:chat-answer', body: { id: 7, answer: [0.3, 0] } }]);
+  expect(sent).toEqual([{ ev: 'poll:answer', body: { id: 7, answer: [0.3, 0] } }]);
 });
 
 test('closed: validated, or the votes it missed, the results still shown', () => {

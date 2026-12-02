@@ -9,7 +9,6 @@ import { TrumpArt } from '../../features/cards/tarot/TrumpArt';
 
 type Row = [label: string, help: string, value: ReactNode];
 
-const fmtDur = (s: number) => (s < 3600 ? `${s / 60} min` : `${s / 3600} h`);
 const fmtEvery = (n: number) => (n ? `Toutes les ${n} mains` : 'Jamais');
 
 function diskRows(room: RoomState): Row[] {
@@ -72,19 +71,6 @@ function cardsRows(room: RoomState): Row[] {
 function rowsOf(room: RoomState): Row[] {
   const act = room.activity.activity;
   if (act === 'disk') return diskRows(room);
-  if (act === 'poll')
-    return [
-      [
-        'Temps de réponse',
-        'Le sondage se ferme à la fin du temps, ou quand tous ont répondu',
-        fmtDur(room.poll.seconds),
-      ],
-      [
-        'Résultats',
-        room.poll.secret ? 'Personne ne voit qui a répondu quoi' : "Survoler un résultat montre qui l'a donné",
-        room.poll.secret ? 'Secrets' : 'Nominatifs',
-      ],
-    ];
   if (act === 'wheel')
     return [
       [

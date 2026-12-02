@@ -30,7 +30,7 @@ dans Partie.
 - **THEN** la liste Jeu propose Trou du cul, Tarot, Texas Hold'em et Coinche
 
 #### Scenario: Revenir aux Cartes
-- **WHEN** la table jouait au Texas Hold'em, l'hôte passe au Sondage puis choisit « Cartes » dans la liste « Activité »
+- **WHEN** la table jouait au Texas Hold'em, l'hôte passe à la Roulette puis choisit « Cartes » dans la liste « Activité »
 - **THEN** la table du Texas Hold'em revient, pas celle du Trou du cul
 
 #### Scenario: Premier choix des Cartes
@@ -38,6 +38,6 @@ dans Partie.
 - **THEN** la table du Trou du cul s'ouvre
 
 #### Scenario: Le jeu gardé après un redémarrage
-- **WHEN** le serveur redémarre pendant que le salon est au Sondage, après une partie de Coinche
+- **WHEN** le serveur redémarre pendant que le salon est à la Roulette, après une partie de Coinche
 - **THEN** « Cartes » dans la liste « Activité » ramène la Coinche ; et si le salon était aux Cartes, la table montre la
   Coinche dès le retour des joueurs

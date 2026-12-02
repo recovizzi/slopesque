@@ -22,7 +22,7 @@ moi seul ; une commande inconnue MUST le dire, avec la liste des commandes qui s
   si une donne est en cours) ; le même choix avec les mêmes réglages, qui ne changerait rien, MUST être grisé avec sa
   raison (« En cours à 5 joueurs : choisis un autre nombre pour changer. », « En cours : rien à changer. ») ; écrit en
   commande, une note le dit (« Déjà en cours : Tarot à 5. ») et le serveur le refuse de même.
-  Écrite avec sa suite, elle MUST agir sans fenêtre : `/activity chat`, `/activity sondage`,
+  Écrite avec sa suite, elle MUST agir sans fenêtre : `/activity chat`, `/activity roulette`,
   `/activity cartes tarot 5` (ou `cartes holdem 4`, `poker 6`), `/activity cartes coinche` (un seul nombre de
   joueurs), `/activity demi-disque amphitheatre` (accents, majuscules et tirets indifférents) ; une activité sans son
   format (`/activity cartes`) ouvre la fenêtre sur ses formats. Un jeu de cartes qui a **plusieurs nombres de
@@ -112,7 +112,7 @@ commande tel qu'il est tapé.
 - **THEN** la fenêtre dit que son choix sera proposé au vote, et un vote s'ouvre dans le chat
 
 #### Scenario: Une commande hors de son contexte
-- **WHEN** le salon est au Sondage et j'écris « /k »
+- **WHEN** le salon est à la Roulette et j'écris « /k »
 - **THEN** la liste ne propose pas /kick ; si j'écris « /kick » puis Entrée, sous le chat, à moi seul : « /kick ne sert
   que pendant une partie de cartes. » ; rien n'est envoyé
 

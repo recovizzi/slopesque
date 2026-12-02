@@ -26,7 +26,7 @@ async function setup(over: { ready?: boolean } = {}) {
     choose: vi.fn(async () => void order.push(`choose:${key}`)),
     chosen: vi.fn(async () => void order.push(`chosen:${key}`)),
   });
-  const list = [mk('disk', 'le tour du Demi-disque'), mk('poll', 'le sondage'), mk('chat', null)];
+  const list = [mk('disk', 'le tour du Demi-disque'), mk('cards', 'la manche'), mk('chat', null)];
   const activities = {
     all: () => list,
     ready: () => over.ready ?? true,
@@ -64,16 +64,16 @@ describe('ActivitySwitch', () => {
     await sw.to(rt, wheel);
     expect(order).toEqual([
       'cancel:disk',
-      'cancel:poll',
+      'cancel:cards',
       'cancel:chat',
-      "say:Changement d'activité : le tour du Demi-disque et le sondage en cours sont annulés.",
+      "say:Changement d'activité : le tour du Demi-disque et la manche en cours sont annulés.",
       'choose:disk',
-      'choose:poll',
+      'choose:cards',
       'choose:chat',
       'save:scope',
       'event',
       'chosen:disk',
-      'chosen:poll',
+      'chosen:cards',
       'chosen:chat',
     ]);
     expect(rt.room.rules).toMatchObject({ activity: wheel, scope: 5 });
@@ -97,7 +97,7 @@ describe('ActivitySwitch', () => {
     expect(await sw.choose(rt, host, wheel)).toBe('applied');
     expect(voice.say).toHaveBeenLastCalledWith(rt, 'Hugo passe à wheel.', true);
     expect(order.at(-1)).toBe('say:Hugo passe à wheel.');
-    expect(await sw.choose(rt, bob, { activity: 'poll' })).toBe('vote');
+    expect(await sw.choose(rt, bob, { activity: 'disk', mode: null })).toBe('vote');
     expect(votes.launch).toHaveBeenCalledWith(rt, expect.objectContaining({ kind: 'activity', by: bob.id }));
     const closed = await setup({ ready: false });
     await expect(closed.sw.choose(rt, host, wheel)).rejects.toThrow('Cette activité arrive bientôt.');

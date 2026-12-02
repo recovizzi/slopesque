@@ -24,15 +24,15 @@ describe('RoomHub and RoomLoader', () => {
   it('two players arriving together in a room not in memory: one load, one room with both', async () => {
     const r = room({ hostId: 'someone' });
     let restored = () => {};
-    const poll = {
-      key: 'poll',
+    const wheel = {
+      key: 'wheel',
       init: vi.fn(),
       view: () => ({}),
       // the load takes its time: the second player arrives during it
       restore: vi.fn(
         () =>
           new Promise<string | null>(res => {
-            restored = () => res('le sondage');
+            restored = () => res('le tirage');
           }),
       ),
     };
@@ -48,7 +48,7 @@ describe('RoomHub and RoomLoader', () => {
         { provide: SocketServer, useValue: fakeIo().server },
         { provide: DB, useValue: {} },
         { provide: RoomsService, useValue: { byKey: async () => r } },
-        { provide: Activities, useValue: { all: () => [poll] } },
+        { provide: Activities, useValue: { all: () => [wheel] } },
         { provide: ChatService, useValue: chat },
         { provide: RoomMembers, useValue: { enroll: async () => true, emit: async () => {} } },
         { provide: RoomVoice, useValue: { say: async () => {} } },
@@ -62,11 +62,11 @@ describe('RoomHub and RoomLoader', () => {
     const ana = account('Ana'),
       bob = account('Bob');
     const joins = [hub.join(socket(ana), r.key, null), hub.join(socket(bob), r.key, null)];
-    await vi.waitFor(() => expect(poll.restore).toHaveBeenCalled());
+    await vi.waitFor(() => expect(wheel.restore).toHaveBeenCalled());
     restored();
     await Promise.all(joins);
-    expect(poll.init).toHaveBeenCalledTimes(1);
-    expect(poll.restore).toHaveBeenCalledTimes(1);
+    expect(wheel.init).toHaveBeenCalledTimes(1);
+    expect(wheel.restore).toHaveBeenCalledTimes(1);
     expect(chat.send).toHaveBeenCalledTimes(1); // the restart said once
     const rt = rooms.get(r.id)!;
     expect(states.of.mock.calls.map(([of, me]) => [of, me])).toEqual([
@@ -77,6 +77,6 @@ describe('RoomHub and RoomLoader', () => {
     expect(rt.notice?.title).toBe('Partie perdue');
     // in memory now: no other load
     await hub.join(socket(account('Cleo')), r.key, null);
-    expect(poll.init).toHaveBeenCalledTimes(1);
+    expect(wheel.init).toHaveBeenCalledTimes(1);
   });
 });

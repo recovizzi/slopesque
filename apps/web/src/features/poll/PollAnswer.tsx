@@ -1,18 +1,16 @@
-// What a respondent sees while the poll is open, on the stage or in a poll continued in the chat: the choices (with
+// What a respondent sees while a poll of the chat is open: the choices (with
 // their pictures), a field for a free answer, or the gradient to place a point on. Editable until validated (`can`);
 // then my answer, as sent. At the keyboard (openspec: add-poll-app): the choices are a radio group (the arrows pick,
 // Entrée validates), the gradient a slider (the arrows move the point, Entrée validates).
 import type { KeyboardEvent } from 'react';
-import type { PollAnswer as Answer, PollView } from '@slopesque/shared';
+import type { PollAnswer as Answer, PollContent } from '@slopesque/shared';
 import { cls, Note, Pressable, TextInput } from '../../design';
 import { ChoiceLabel, ChoicePic, type CustomEmoji } from './ChoiceParts';
 import { Gradient, type Dot } from './Gradient';
 import { picOf, type Point } from './model';
 
-export type ShownPoll = NonNullable<PollView['poll']>;
-
 interface PollAnswerProps {
-  poll: ShownPoll;
+  poll: PollContent;
   /** My answer, once sent. */
   mine?: Answer;
   /** What I picked, not sent yet. */

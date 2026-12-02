@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// The Sondage's composer (openspec: add-poll-app, « Compositeur du Sondage »): its settings start from the room's
-// Sondage settings, the minimum by default half of the players online (−/+ within 1 and the members), the summary under
+// The Sondage's composer (openspec: add-poll-app, « Compositeur du Sondage »; remove-poll-activity): its settings start
+// at 5 min, nominative, the minimum by default half of the players online (−/+ within 1 and the members), the summary under
 // the button; sent with `poll:post`; then blank again, duration and secret kept, the minimum back to its default; a
 // refusal said. And its pure parts (send.ts).
 import type { AccountView, MemberView, RoomState } from '@slopesque/shared';
@@ -21,13 +21,13 @@ vi.mock('../../../app/net', () => ({
 
 const { useStore } = await import('../../../app/store');
 const { PollComposer } = await import('./PollComposer');
-const { asDuration, firstSettings, postBody, summary } = await import('./send');
+const { asDuration, FIRST_SETTINGS, postBody, summary } = await import('./send');
 const { emptyDraft } = await import('../model');
 
-/** The composer as an app keeps it: its draft and settings held by its user (the room's settings first). */
+/** The composer as an app keeps it: its draft and settings held by its user (FIRST_SETTINGS first). */
 function Kept({ onSent }: { onSent?: (id: number) => void }) {
   const [draft, setDraft] = useState(() => emptyDraft()),
-    [settings, setSettings] = useState(() => firstSettings(useStore.getState().room!.poll));
+    [settings, setSettings] = useState(FIRST_SETTINGS);
   return <PollComposer draft={draft} onDraft={setDraft} settings={settings} onSettings={setSettings} onSent={onSent} />;
 }
 
@@ -53,7 +53,6 @@ beforeEach(() => {
       stickers: [],
       emoji: [],
       hostId: 'hugo',
-      poll: { seconds: 900, secret: true } as RoomState['poll'],
     } as Partial<RoomState> as RoomState,
   });
 });
@@ -66,16 +65,16 @@ const field = (name: string) => document.querySelector<HTMLInputElement>(`[data-
 const choice = (i: number) => document.querySelector<HTMLInputElement>(`[data-poll="choice"][data-i="${i}"]`)!;
 
 describe('PollComposer', () => {
-  test("its first settings: the room's Sondage settings, the default minimum, the summary", () => {
+  test('its first settings: 5 min, nominative, the default minimum, the summary', () => {
     render(<Kept />);
     expect(screen.getByRole('heading', { name: 'Nouveau sondage' })).toBeTruthy();
-    expect(field('seconds').value).toBe('900');
-    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Résultats secrets' }).checked).toBe(true);
+    expect(field('seconds').value).toBe('300');
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Résultats secrets' }).checked).toBe(false);
     expect(field('min').value).toBe('3');
     expect(document.querySelector('.poll-min-of')?.textContent).toBe('sur 6 joueurs');
     expect(screen.getByText(/^Par défaut : la moitié des 5 joueurs en ligne\./)).toBeTruthy();
     expect(document.querySelector('.poll-composer-summary')?.textContent).toMatch(
-      /^Ouvert 15 min dans le chat · validé à partir de 3 votes/,
+      /^Ouvert 5 min dans le chat · validé à partir de 3 votes/,
     );
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Envoyer dans le chat' }).disabled).toBe(true);
   });
@@ -116,6 +115,7 @@ describe('PollComposer', () => {
     await userEvent.type(choice(0), 'Pizzeria');
     await userEvent.type(choice(1), 'Japonais');
     await userEvent.selectOptions(document.querySelector<HTMLSelectElement>('[data-poll="seconds"]')!, '1800');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Résultats secrets' }));
     await userEvent.click(screen.getByRole('button', { name: 'Un vote de plus' }));
     await userEvent.click(screen.getByRole('button', { name: 'Envoyer dans le chat' }));
     expect(sent).toEqual([
@@ -153,7 +153,7 @@ describe('PollComposer', () => {
 describe('send.ts', () => {
   test('a duration of the list, else 5 min; the first settings; the summary; the intent', () => {
     expect([asDuration(3600), asDuration(42)]).toEqual([3600, 300]);
-    expect(firstSettings({ seconds: 180, secret: false })).toEqual({ seconds: 180, secret: false, min: null });
+    expect(FIRST_SETTINGS).toEqual({ seconds: 300, secret: false, min: null });
     expect(summary({ seconds: 3600, secret: false, min: null }, 1)).toBe(
       'Ouvert 1 h dans le chat · validé à partir de 1 vote',
     );

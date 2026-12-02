@@ -1,13 +1,12 @@
 // The Sondage written on its own (openspec: add-poll-app, « Compositeur du Sondage »): the personal application's
-// content, never the activity's stage — any player writes a poll (PollCompose: the question, the kind, the choices and
-// their pictures, the gradient's propositions and its shape) and sends it into the chat with its own settings
-// (« Envoi dans le chat »: duration, minimum of votes, secret), the button's line summing them up. Once sent, the form
-// starts again blank (the kind kept, as the activity's « Nouveau sondage ») but keeps the duration and the secret.
-// Controlled: its user keeps the draft and the settings (PollApp: in the app's memory, for as long as the app is open;
-// the settings' first values are the room's Sondage settings, Profil → Partie: firstSettings). Laid out as a stage
+// content — any player writes a poll (PollCompose: the question, the kind, the choices and their pictures, the
+// gradient's propositions and its shape) and sends it into the chat with its own settings (« Envoi dans le chat »:
+// duration, minimum of votes, secret), the button's line summing them up. Once sent, the form starts again blank (the
+// kind kept) but keeps the duration and the secret. Controlled: its user keeps the draft and the settings (PollApp: in
+// the app's memory, for as long as the app is open; first 5 min, nominative: FIRST_SETTINGS). Laid out as a stage
 // (StageLayout): it follows the size container `stage` it is mounted in.
 //   draft, onDraft         the poll being written (emptyDraft() at first)
-//   settings, onSettings   its own settings (firstSettings(room.poll) at first)
+//   settings, onSettings   its own settings (FIRST_SETTINGS at first)
 //   onSent                 the poll is in the chat (its message's id): e.g. to say it, or go back to the room
 import { useState, type Dispatch, type DragEvent, type SetStateAction } from 'react';
 import { Poll } from '@slopesque/engines';

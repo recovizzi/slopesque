@@ -1,4 +1,4 @@
-// Jalon 9: the Extension tab, then a server restart during a poll, a poll left open by an activity change, presence.
+// Jalon 9: the Extension tab, then a server restart during a round of the Demi-disque, presence.
 import { admin, check, shot, startServer, stopServer, until } from '../lib.mjs';
 import { say } from './helpers.mjs';
 import { awayChecks } from './away.mjs';
@@ -40,18 +40,19 @@ export async function restart({ A, a, b, key }) {
   await shot(a.page, '15-extension-tab');
   await a.frame.locator('.drawer-right [aria-label="Fermer"]').click();
 
-  // the server restarts during a poll: the panels say « Reconnexion… », then come back with the chat kept; the poll is
-  // lost, said in a window (once)
-  await say(b.frame, '/activity sondage');
+  // the server restarts during a round of the Demi-disque: the panels say « Reconnexion… », then come back with the chat
+  // kept; the round is lost, said in a window (once)
+  await say(b.frame, '/activity demi-disque amphitheatre');
+  const amphi = f => f.locator('svg.board.amphi:not([hidden])');
+  await amphi(b.frame).waitFor({ timeout: 8000 });
   await b.frame
-    .getByRole('button', { name: 'Nouveau sondage' })
-    .click({ timeout: 5000 })
+    .getByRole('button', { name: 'Tour suivant' })
+    .click({ timeout: 3000 })
     .catch(() => {}); // the last one's results
-  await b.frame.locator('[data-poll="question"]').fill('On mange où ?');
-  await b.frame.locator('[data-poll="choice"][data-i="0"]').fill('Pizza');
-  await b.frame.locator('[data-poll="choice"][data-i="1"]').fill('Sushi');
-  await b.frame.getByRole('button', { name: 'Publier le sondage' }).click();
-  await a.frame.locator('.poll-option').first().waitFor();
+  await b.frame.locator('[name="word"]').fill('La Suède');
+  await amphi(b.frame).locator('[data-seat="30"]').click({ force: true });
+  await b.frame.getByRole('button', { name: 'Lancer le tour' }).click();
+  await until(async () => (await a.frame.locator('.word', { hasText: 'La Suède' }).count()) === 1, 8000);
   await stopServer();
   check(
     await until(async () => (await a.frame.getByText('Reconnexion…').count()) === 1, 8000),
@@ -70,17 +71,18 @@ export async function restart({ A, a, b, key }) {
             .locator('.notice-modal')
             .textContent()
             .catch(() => '')
-        ).includes('le sondage'),
+        ).includes('le tour du Demi-disque'),
       8000,
     ),
-    'server back: « Partie perdue » — the poll that was open, cancelled, said in a window',
+    'server back: « Partie perdue » — the round that was running, cancelled, said in a window',
   );
   await shot(a.page, '17-game-lost');
   await a.frame.getByRole('button', { name: 'Compris' }).click();
   await b.frame.getByRole('button', { name: 'Compris' }).click();
   check(
-    (await a.frame.locator('.notice-modal').count()) === 0 && (await a.frame.locator('.poll-option').count()) === 0,
-    'server back: the poll back to its first step, the window read once',
+    (await a.frame.locator('.notice-modal').count()) === 0 &&
+      (await a.frame.locator('.word', { hasText: 'La Suède' }).count()) === 0,
+    'server back: the round cancelled, the window read once',
   );
   await say(b.frame, '/activity chat');
   check(
@@ -89,38 +91,6 @@ export async function restart({ A, a, b, key }) {
   );
   await b.frame.locator('.chat-stage .chat').waitFor(); // B's chat moved from the drawer to the stage: its field is a new one
 
-  // a poll still open when the activity changes: it goes on in the chat, answered there, its results shown there
-  await say(b.frame, '/activity sondage');
-  await b.frame
-    .getByRole('button', { name: 'Nouveau sondage' })
-    .click({ timeout: 3000 })
-    .catch(() => {});
-  await b.frame.locator('[data-poll="question"]').fill('Film ce soir ?');
-  await b.frame.locator('[data-poll="choice"][data-i="0"]').fill('Comédie');
-  await b.frame.locator('[data-poll="choice"][data-i="1"]').fill('Horreur');
-  await b.frame.getByRole('button', { name: 'Publier le sondage' }).click();
-  await a.frame.locator('.poll-option').first().waitFor();
-  await say(b.frame, '/activity chat');
-  check(
-    await until(
-      async () => (await a.frame.locator('.chat-poll.is-open', { hasText: 'Film ce soir ?' }).count()) === 1,
-      8000,
-    ),
-    'activity changed during a poll: it goes on in the chat',
-  );
-  await a.frame.locator('.chat-poll .poll-option').first().click();
-  await shot(a.page, '18a-poll-in-chat');
-  await a.frame.locator('.chat-poll').getByRole('button', { name: 'Valider ma réponse' }).click();
-  check(
-    await until(
-      async () =>
-        (await a.frame.locator('.chat-poll.is-over').count()) === 1 &&
-        (await a.frame.locator('.chat-poll .chat-poll-count').textContent()).includes('Terminé'),
-      8000,
-    ),
-    'the poll in the chat: answered there, closed when everyone answered, its results in the message',
-  );
-  await shot(a.page, '18b-poll-in-chat-results');
   await a.frame.locator('[name="text"]').fill('toujours là ?');
   await a.frame.locator('[name="text"]').press('Enter');
   check(

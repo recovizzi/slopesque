@@ -1,5 +1,5 @@
-// The Sondage app (openspec: add-poll-app), right after it opened in run/apps.mjs: A writes a poll in its composer —
-// the room's settings for a start, « Envoi dans le chat » —, sends it; B sees it in the chat (« Sondage de … », its
+// The Sondage app (openspec: add-poll-app, remove-poll-activity), right after it opened in run/apps.mjs: A writes a poll
+// in its composer — 5 min, nominative for a start, « Envoi dans le chat » —, sends it; B sees it in the chat (« Sondage de … », its
 // pills), A's chat in the left drawer too; the form blank again, its duration and secret kept.
 import { check, shot, until } from '../lib.mjs';
 
@@ -10,6 +10,11 @@ export async function appPoll({ a, b }) {
     (await pane.getByRole('heading', { name: 'Nouveau sondage' }).count()) === 1 &&
       (await pane.getByRole('heading', { name: 'Envoi dans le chat' }).count()) === 1,
     'apps: the Sondage is the composer (« Nouveau sondage », « Envoi dans le chat »)',
+  );
+  check(
+    (await pane.locator('[data-poll="seconds"]').inputValue()) === '300' &&
+      !(await pane.getByRole('checkbox', { name: 'Résultats secrets' }).isChecked()),
+    'apps: its first settings, 5 min and nominative',
   );
   const question = 'On joue à quoi ce soir ?';
   await pane.locator('[data-poll="question"]').fill(question);

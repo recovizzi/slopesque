@@ -64,6 +64,13 @@
       "when": 1796050840084,
       "tag": "0008_activity_choice_players",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796209878398,
+      "tag": "0009_remove_poll_activity",
+      "breakpoints": true
     }
   ]
 }

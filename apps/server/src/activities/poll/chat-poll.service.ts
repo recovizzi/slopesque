@@ -1,9 +1,10 @@
-// The polls of the chat (openspec: add-poll-app, poll-activity « Sondage continué dans le chat »): posted by any player
-// (`poll:post`: its own duration, secret and minimum of votes), or continued from the activity; answered there once by
-// any member of the room; closed by its clock, by every expected voter's answer (the members active within the week), or by its author (him only, who
-// also breaks a tie); validated when its minimum is reached. Kept with their message: the open ones are armed again
-// when the server starts — not tied to the activity, nor to the room being in memory (a room nobody came back to has
-// its polls closed on time). Each player gets his own view of a poll's message (his own answer).
+// The polls of the chat (openspec: add-poll-app, remove-poll-activity): posted by any player (`poll:post`: its own
+// duration, secret and minimum of votes); answered there once by any member of the room; closed by its clock, by every
+// expected voter's answer (the members active within the week), or by its author (him only, who also breaks a tie);
+// validated when its minimum is reached. Kept with their message: the open ones are armed again when the server
+// starts — not tied to the room being in memory (a room nobody came back to has its polls closed on time), nor to the
+// former Sondage activity (a poll it continued in the chat is a poll like any other). Each player gets his own view of
+// a poll's message (his own answer).
 import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 import { and, eq, sql } from 'drizzle-orm';
 import { Poll } from '@slopesque/engines';
@@ -86,7 +87,7 @@ export class ChatPolls implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   /** A poll's message (in its author's name), answered from now on in the chat: its id. */
-  async start(rt: RoomRt, cp: StoredChatPoll) {
+  private async start(rt: RoomRt, cp: StoredChatPoll) {
     const { id, message } = await this.chat.sendPoll(rt.room.id, cp);
     this.arm(rt.room.id, id, cp);
     await this.emit(rt, 'message', message, cp);

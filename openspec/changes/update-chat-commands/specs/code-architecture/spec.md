@@ -32,8 +32,8 @@ dans les tests du registre.
   sans autre fichier du chat modifié
 
 #### Scenario: Une commande réservée à un contexte
-- **WHEN** une commande déclare `when` (par exemple : seulement pendant une donne de cartes) et que le salon est au
-  Sondage
+- **WHEN** une commande déclare `when` (par exemple : seulement pendant une donne de cartes) et que le salon est à la
+  Roulette
 - **THEN** ni la liste « / », ni sa suite, ni la note d'une commande inconnue ne la proposent ; écrite en entier, elle
   répond par sa raison et n'envoie rien
 

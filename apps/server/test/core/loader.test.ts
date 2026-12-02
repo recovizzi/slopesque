@@ -31,9 +31,9 @@ async function setup(lost: Record<string, string | null>) {
 
 describe('RoomLoader', () => {
   it('nothing lost: every activity initialised then restored, nothing forgotten, said or noticed', async () => {
-    const { loader, order, chat, registry } = await setup({ disk: null, poll: null });
+    const { loader, order, chat, registry } = await setup({ disk: null, wheel: null });
     const rt = await loader.open(room());
-    expect(order).toEqual(['init:disk', 'init:poll', 'restore:disk', 'restore:poll']);
+    expect(order).toEqual(['init:disk', 'init:wheel', 'restore:disk', 'restore:wheel']);
     expect(chat.send).not.toHaveBeenCalled();
     expect(rt.notice).toBeNull();
     expect(registry.saveRules).not.toHaveBeenCalled();
@@ -41,13 +41,13 @@ describe('RoomLoader', () => {
   });
 
   it('a lost round: forgotten after every restore, live games cleared, said in the chat and in a notice', async () => {
-    const { loader, order, chat, registry, list } = await setup({ disk: null, poll: 'le sondage', cards: 'la manche' });
-    const rt = await loader.open(room({ rules: { live: { poll: 'x' } } }));
+    const { loader, order, chat, registry, list } = await setup({ disk: null, wheel: 'le tirage', cards: 'la manche' });
+    const rt = await loader.open(room({ rules: { live: { wheel: 'x' } } }));
     expect(order.slice(3)).toEqual([
       'restore:disk',
-      'restore:poll',
+      'restore:wheel',
       'restore:cards',
-      'forget:poll',
+      'forget:wheel',
       'forget:cards',
       'saveRules',
     ]);
@@ -56,18 +56,18 @@ describe('RoomLoader', () => {
     expect(chat.send).toHaveBeenCalledWith(
       rt.room.id,
       null,
-      'Le serveur a redémarré : le sondage et la manche en cours sont annulés.',
+      'Le serveur a redémarré : le tirage et la manche en cours sont annulés.',
       null,
       'system',
     );
     expect(rt.notice).toMatchObject({ title: 'Partie perdue' });
-    expect(rt.notice?.text).toContain('Le serveur a redémarré pendant le sondage et la manche : ils sont annulés.');
+    expect(rt.notice?.text).toContain('Le serveur a redémarré pendant le tirage et la manche : ils sont annulés.');
   });
 
   it('a single lost round is said in the singular', async () => {
-    const { loader, chat } = await setup({ poll: 'le sondage' });
+    const { loader, chat } = await setup({ wheel: 'le tirage' });
     const rt = await loader.open(room());
-    expect(chat.send.mock.calls[0]![2]).toBe('Le serveur a redémarré : le sondage en cours est annulé(e).');
+    expect(chat.send.mock.calls[0]![2]).toBe('Le serveur a redémarré : le tirage en cours est annulé(e).');
     expect(rt.notice?.text).toContain('la partie est annulée');
   });
 });

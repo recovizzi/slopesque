@@ -1,11 +1,11 @@
 // ?kit: the Sondage's composer (features/poll/compose/PollComposer.tsx, openspec: add-poll-app), as the applications'
-// shell mounts it: in a stage, the room's Sondage settings (5 min, nominative) and its members (5 online of 6) set in
+// shell mounts it: in a stage, its first settings (5 min, nominative) and the room's members (5 online of 6) set in
 // the store once, as a room would (the kit has no server: « Envoyer dans le chat » says the refusal).
 import { useState } from 'react';
 import type { AccountView, MemberView, RoomState } from '@slopesque/shared';
 import { useStore } from '../../store';
 import { PollComposer } from '../../../features/poll/compose/PollComposer';
-import { firstSettings } from '../../../features/poll/compose/send';
+import { FIRST_SETTINGS } from '../../../features/poll/compose/send';
 import { emptyDraft } from '../../../features/poll/model';
 
 export const title = 'Compositeur du Sondage';
@@ -28,13 +28,12 @@ if (!useStore.getState().room)
       stickers: [],
       emoji: [],
       hostId: 'hugo',
-      poll: { seconds: 300, secret: false } as RoomState['poll'],
     } as Partial<RoomState> as RoomState,
   });
 
 export default function ComposerDemo() {
   const [draft, setDraft] = useState(() => emptyDraft()),
-    [settings, setSettings] = useState(() => firstSettings({ seconds: 300, secret: false }));
+    [settings, setSettings] = useState(FIRST_SETTINGS);
   return (
     <div className="kit-composer">
       <PollComposer draft={draft} onDraft={setDraft} settings={settings} onSettings={setSettings} />

@@ -88,9 +88,6 @@ export const RAW_SCROLL = {
   'app/shell.css': {
     'body.install': 'the install page, in a tab of its own: the document scrolls (no panel, no element to hold it)',
   },
-  'features/poll/poll.css': {
-    '.activity-poll .poll-box': 'the Sondage activity, removed by a change of its own (add-poll-app, its withdrawal)',
-  },
 };
 
 /** A block of 4 declarations or more repeated in another stylesheet: { stylesheet: { selector: why } }. */

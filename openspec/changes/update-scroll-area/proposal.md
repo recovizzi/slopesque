@@ -20,7 +20,7 @@ rien déplacer.
 - **Partout** : toute zone qui défile de l'interface est une `ScrollArea` (chat, panneaux du chat, fenêtre des GIF,
   volets, fenêtres, scène, lanceur, palmarès, crédit social, résultats d'une table de cartes, Demi-disque, Roulette,
   intégration web, visionneuse, page `?kit`…). Exceptions nommées : le document d'une page dans son propre onglet
-  (page `?kit`, page d'installation) ; l'activité Sondage, retirée par un changement à part.
+  (page `?kit`, page d'installation).
 - **Garde-fou** : `pnpm --filter @slopesque/web lint` refuse un `overflow: auto | scroll` hors de la `ScrollArea`
   (liste `RAW_SCROLL`, exceptions nommées avec leur raison dans `scripts/source-allowlist.mjs`).
 

@@ -31,7 +31,7 @@ describe('the draft', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  test('published: no choices for free answers; pictures for « Choix définis » only, as the server finds them', () => {
+  test('sent: no choices for free answers; pictures for « Choix définis » only, as the server finds them', () => {
     const d = M.setPic(M.setQuestion(M.emptyDraft(), 'Ton animal ?'), 0, {
       kind: 'image',
       src: 'https://x.test/a.webp',
@@ -39,14 +39,14 @@ describe('the draft', () => {
       h: 3,
       mediaId: 'm1',
     });
-    expect(M.publishBody(d)).toEqual({
+    expect(M.draftBody(d)).toEqual({
       kind: 'choices',
       question: 'Ton animal ?',
       choices: ['', ''],
       pics: [{ mediaId: 'm1', stickerId: undefined, gif: undefined }, null],
     });
-    expect(M.publishBody(M.setKind(d, 'free'))).toMatchObject({ kind: 'free', choices: [], pics: [] });
-    expect(M.publishBody(M.setKind(d, 'gradient')).pics).toEqual([]);
+    expect(M.draftBody(M.setKind(d, 'free'))).toMatchObject({ kind: 'free', choices: [], pics: [] });
+    expect(M.draftBody(M.setKind(d, 'gradient')).pics).toEqual([]);
   });
 
   test('an emoji typed over the selection, the text cut at its maximum, the caret after it', () => {
