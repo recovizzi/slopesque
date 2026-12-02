@@ -49,7 +49,7 @@ export async function appsCommand({ a }) {
   );
   await shot(a.page, '40a-apps-command');
   await f.locator('.app-rail').getByRole('button', { name: 'Fermer Sondage', exact: true }).click();
-  await f.getByRole('dialog').getByRole('button', { name: 'Fermer', exact: true }).click();
+  await f.locator('.modal.apps-confirm').getByRole('button', { name: 'Fermer', exact: true }).click();
   check(
     await until(async () => (await f.locator('.app-open .app-bubble').count()) === 0),
     '/apps: the Sondage closed again',

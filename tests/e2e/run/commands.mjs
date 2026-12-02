@@ -16,8 +16,8 @@ export async function commands({ A, a, b }) {
   await b.frame.locator('[name="text"]').fill('/');
   const listed = () => b.frame.locator('.emoji-suggest li .sg-code').allTextContents();
   check(
-    await until(async () => (await listed()).join(' ') === '/activity /credit-social /effet'),
-    'commands: « / » lists only what serves here — /activity, /credit-social, /effet (no /hote: A hosts, here; no /kick)',
+    await until(async () => (await listed()).join(' ') === '/activity /apps /credit-social /effet'),
+    'commands: « / » lists only what serves here — /activity, /apps, /credit-social, /effet (no /hote: A hosts, here; no /kick)',
   );
   await shot(b.page, '07-commands-here');
   await b.frame.locator('[name="text"]').fill('');
@@ -102,7 +102,7 @@ export async function commands({ A, a, b }) {
   );
   await b.frame.locator('[name="text"]').fill('/');
   check(
-    await until(async () => (await listed()).join(' ') === '/activity /credit-social /effet'),
+    await until(async () => (await listed()).join(' ') === '/activity /apps /credit-social /effet'),
     'commands: B, the host now, is not offered /hote',
   );
   await say(b.frame, '/activity chat');
@@ -210,7 +210,7 @@ export async function commands({ A, a, b }) {
   await say(a.frame, '/nimporte');
   check(
     await until(async () =>
-      (await note(a.frame)).includes('Commande inconnue : /nimporte. Commandes : /activity, /credit-social, /effet.'),
+      (await note(a.frame)).includes('Commande inconnue : /nimporte. Commandes : /activity, /apps, /credit-social, /effet.'),
     ),
     'an unknown command: said to me only, with the commands serving here',
   );
