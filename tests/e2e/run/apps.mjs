@@ -124,7 +124,7 @@ export async function apps({ A, a, b }) {
     'apps: the tooltip of an app bubble says its full name',
   );
   await shot(a.page, '40d-apps-tooltip');
-  await f.mouse.move(0, 0);
+  await a.page.mouse.move(0, 0);
   await a.page.waitForTimeout(400); // the moves done
   await shot(a.page, '40d-apps-header-5');
   await scheme(a, 'dark');
