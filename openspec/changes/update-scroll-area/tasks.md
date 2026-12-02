@@ -14,5 +14,5 @@
 
 ## 3. Vérification
 
-- [ ] 3.1 [e2e] `run` : saisir et glisser le pouce du chat, survol (le pouce grossit, rien ne bouge) ; captures
-- [ ] 3.2 [e2e] Suites `run`, `polls`, `cards` vertes
+- [x] 3.1 [e2e] `run` : saisir et glisser le pouce du chat, survol (le pouce grossit, rien ne bouge) ; captures
+- [x] 3.2 [e2e] Suites `run`, `polls`, `cards`, `holdem`, `coinche` vertes
