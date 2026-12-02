@@ -55,7 +55,6 @@ export interface RoomState {
   disk: DiskView;
   wheel: WheelView;
   cards: CardsView;
-  web: Record<string, string>; // each integration's address, checked by the host (default: its own)
   serverTime: number;
 }
 
@@ -74,8 +73,7 @@ export type RoomEvent =
   | { type: 'activity'; activity: ActivityChoice; scope: string }
   | { type: 'disk'; disk: DiskView }
   | { type: 'wheel'; wheel: WheelView }
-  | { type: 'cards'; cards: CardsView }
-  | { type: 'web'; web: Record<string, string> };
+  | { type: 'cards'; cards: CardsView };
 
 /** Each activity's name, as the server says it and the interface shows it, in the protocol's order: the one list of
  *  the activities (the activity choice's schema, READY_ACTIVITIES). */
@@ -84,7 +82,6 @@ export const ACTIVITY_NAMES = {
   disk: 'Demi-disque',
   wheel: 'Roulette',
   cards: 'Cartes',
-  lowtide: 'Low Tide',
 } as const;
 const ACTIVITIES = keysOf(ACTIVITY_NAMES);
 /** A card game chosen, with its number of players: one of its seats (its catalogue's), or null (the table's, unchanged). */
@@ -104,7 +101,6 @@ export const activityChoice = z.discriminatedUnion('activity', [
     cardsVariant(HOLDEM_GAME),
     cardsVariant(COINCHE_GAME),
   ]),
-  z.object({ activity: z.literal('lowtide') }),
 ]);
 export type ActivityChoice = z.infer<typeof activityChoice>;
 same<ActivityChoice['activity'], (typeof ACTIVITIES)[number]>(true); // one variant per activity of the catalogue

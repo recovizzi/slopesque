@@ -71,6 +71,13 @@
       "when": 1796209878398,
       "tag": "0009_remove_poll_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796219793283,
+      "tag": "0010_remove_lowtide_activity",
+      "breakpoints": true
     }
   ]
 }
