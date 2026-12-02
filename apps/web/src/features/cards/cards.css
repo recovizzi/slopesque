@@ -62,7 +62,7 @@
 .cards-stage {
   display: none;
 }
-.activity-cards .stage-grid {
+.activity-cards .room-stage .stage-grid {
   display: none;
 }
 body.activity-cards:not(.room-blocked) .cards-stage {
