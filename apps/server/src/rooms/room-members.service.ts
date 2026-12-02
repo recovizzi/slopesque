@@ -4,7 +4,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { defaultHue } from '@slopesque/engines';
-import { PRESENCE, type MemberView } from '@slopesque/shared';
+import { PRESENCE, activeIds, type MemberView } from '@slopesque/shared';
 import type { Account } from '../accounts/accounts.service.js';
 import { DB, type Db } from '../db/db.module.js';
 import { accounts, media, roomMembers } from '../db/schema.js';
@@ -55,6 +55,12 @@ export class RoomMembers {
         joinedAt: m.joinedAt.getTime(),
       };
     });
+  }
+
+  /** The members still around now: connected, or last seen less than a week ago (`isActive`, shared with the
+   *  panel). The voters a chat poll expects. */
+  async active(rt: RoomRt) {
+    return activeIds(await this.list(rt), Date.now());
   }
 
   /** A player's current name in the room (« ? » when he is no longer in it). */

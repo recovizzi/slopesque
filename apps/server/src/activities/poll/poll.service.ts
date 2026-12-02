@@ -115,7 +115,7 @@ export class PollActivity implements Activity {
     return null;
   }
 
-  /** What a player sees: while open, who answered and his own answer; at the results, the answers (anonymous when secret). */
+  /** What a player sees: while open, who answered (not when secret) and his own answer; at the results, the answers (anonymous when secret). */
   private pollView(rt: RoomRt, me: string): PollView {
     const p = rt.slots.poll,
       open = p.phase === 'open';
@@ -138,7 +138,7 @@ export class PollActivity implements Activity {
       seconds: p.seconds,
       secret: p.secret,
       poll: p.poll,
-      answered: Object.keys(p.answers),
+      answered: p.secret ? [] : Object.keys(p.answers), // secret: not even who answered
       mine: p.answers[me] ?? null,
       answers: open ? null : answers,
       outcome,
