@@ -150,8 +150,8 @@ export async function cards({ a, b }) {
   await b.frame.locator('.bar .avatar').click();
   await b.frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
   const activity = b.frame.locator('.drawer-right').getByRole('combobox', { name: 'Activité', exact: true });
-  await activity.selectOption('poll');
-  check(await until(async () => (await activity.inputValue()) === 'poll'), 'Partie → Activité: the Sondage');
+  await activity.selectOption('wheel');
+  check(await until(async () => (await activity.inputValue()) === 'wheel'), 'Partie → Activité: the Roulette');
   await activity.selectOption('cards');
   check(
     await until(

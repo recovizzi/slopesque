@@ -113,7 +113,7 @@ test('« /activity » then a space: « menu » first; Entrée opens the window a
   await user.type(field(), '/activity ');
   expect(options()[0]).toBe('menuouvrir le menu des activités');
   // the Chat, played now, is not suggested: choosing it would change nothing
-  expect(options().slice(1, 3)).toEqual(['demi-disqueDemi-disque : Rayon libre, Amphithéâtre', 'sondageSondage']);
+  expect(options().slice(1, 3)).toEqual(['demi-disqueDemi-disque : Rayon libre, Amphithéâtre', 'rouletteRoulette']);
   await user.keyboard('{Enter}');
   expect(onModal).toHaveBeenCalledWith({ kind: 'activity', at: null, game: null });
   expect(field().value).toBe('');
@@ -139,10 +139,10 @@ test('a choice written out leaves with Entrée, a suggestion showing; Tab takes 
   await user.keyboard('{Tab}');
   expect(field().value).toBe('/activity cartes ');
   await user.clear(field());
-  await user.type(field(), '/activity sondage');
-  expect(options()).toEqual(['sondageSondage']);
+  await user.type(field(), '/activity roulette');
+  expect(options()).toEqual(['rouletteRoulette']);
   await user.keyboard('{Enter}');
-  await vi.waitFor(() => expect(sent).toEqual([{ ev: 'activity:choose', body: { choice: { activity: 'poll' } } }]));
+  await vi.waitFor(() => expect(sent).toEqual([{ ev: 'activity:choose', body: { choice: { activity: 'wheel' } } }]));
   expect(onModal).not.toHaveBeenCalled();
 });
 

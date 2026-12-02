@@ -1,4 +1,4 @@
-// Jalons 5 and 6: the Demi-disque, the Sondage and the Roulette (B is the host since A gave it the role, in commands).
+// Jalons 5 and 6: the Demi-disque and the Roulette (B is the host since A gave it the role, in commands).
 import { check, shot, until } from '../lib.mjs';
 import { say } from './helpers.mjs';
 
@@ -70,37 +70,7 @@ export async function games({ a, b }) {
     await until(async () => (await b.frame.locator('[name="word"]').count()) === 1),
     'next round: the host writes a new word',
   );
-  // ---- jalon 6: the Sondage and the Roulette (B hosts)
-  await say(b.frame, '/activity sondage'); // written out: no window
-  await b.frame.locator('[data-poll="question"]').waitFor();
-  await b.frame.locator('[data-poll="question"]').fill('Où partir cet été ?');
-  await b.frame.locator('[data-poll="choice"][data-i="0"]').fill('Japon');
-  await b.frame.locator('[data-poll="choice"][data-i="1"]').fill('Islande');
-  check(
-    await b.frame.locator('[data-poll="choice"][data-i="1"]').evaluate(e => e === document.activeElement),
-    'poll: typing keeps the focus in the field',
-  );
-  await b.frame.getByRole('button', { name: 'Publier le sondage' }).click();
-  check(
-    await until(async () => (await a.frame.locator('.poll-option').count()) === 2, 8000),
-    'poll: published, A sees the choices',
-  );
-  await a.frame.locator('.poll-option', { hasText: 'Islande' }).click();
-  await a.frame.getByRole('button', { name: 'Valider ma réponse' }).click();
-  check(
-    await until(
-      async () =>
-        (
-          await b.frame
-            .locator('.poll-bars .bar-row.win')
-            .textContent()
-            .catch(() => '')
-        ).includes('Islande'),
-      8000,
-    ),
-    'poll: every candidate answered, the results (Islande first)',
-  );
-  await shot(b.page, '11-poll-results');
+  // ---- jalon 6: the Roulette (B hosts)
   await say(b.frame, '/activity');
   await b.frame.locator('.act-tile', { hasText: 'Roulette' }).click();
   await b.frame.locator('[data-wh="label"][data-i="0"]').waitFor();

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The Sondage as a personal app (openspec: add-poll-app, add-personal-apps): the composer, its draft and settings in
 // the app's memory — found again by a panel opened again (the app mounted again), forgotten once the app is closed;
-// its settings first the room's Sondage settings; without a room, a word instead.
+// its settings first 5 min, nominative; without a room, a word instead.
 import type { AccountView, MemberView, RoomState } from '@slopesque/shared';
 import { cleanup, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -23,7 +23,6 @@ const room = {
   emoji: [],
   hostId: 'lea',
   room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
-  poll: { seconds: 1800, secret: true } as RoomState['poll'],
 } as Partial<RoomState> as RoomState;
 beforeEach(() => {
   localStorage.clear();
@@ -41,13 +40,13 @@ const question = () => document.querySelector<HTMLInputElement>('[data-poll="que
 test("the draft and the settings kept in the app's memory: found again when mounted again, forgotten once closed", async () => {
   useApps.getState().launch('poll');
   const { unmount } = render(<PollApp />);
-  expect(document.querySelector<HTMLSelectElement>('[data-poll="seconds"]')!.value).toBe('1800'); // the room's
+  expect(document.querySelector<HTMLSelectElement>('[data-poll="seconds"]')!.value).toBe('300'); // the first settings
   await userEvent.type(question(), 'Où ?');
   await userEvent.click(screen.getByRole('checkbox', { name: 'Résultats secrets' }));
   unmount();
   render(<PollApp />);
   expect(question().value).toBe('Où ?');
-  expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Résultats secrets' }).checked).toBe(false);
+  expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Résultats secrets' }).checked).toBe(true);
   cleanup();
   useApps.getState().askClose('poll');
   useApps.getState().accept();

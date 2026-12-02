@@ -1,9 +1,8 @@
-// A module destroy leaves no room timer running (the database is closing): the Demi-disque's round, the poll, the chat
-// polls and the Roulette's spin clear theirs, as the card table, the presence and the votes do. No database.
+// A module destroy leaves no room timer running (the database is closing): the Demi-disque's round, the chat polls and
+// the Roulette's spin clear theirs, as the card table, the presence and the votes do. No database.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DiskActivity } from '../../src/activities/disk/disk.service.js';
 import { ChatPolls } from '../../src/activities/poll/chat-poll.service.js';
-import { PollActivity } from '../../src/activities/poll/poll.service.js';
 import { WheelActivity } from '../../src/activities/wheel/wheel.service.js';
 import { playing } from './fixtures.js';
 
@@ -16,17 +15,15 @@ function bare<T extends object>(type: { prototype: T }, rts: unknown[]): T {
 }
 
 describe('onModuleDestroy', () => {
-  it('clears the Demi-disque, poll and Roulette timers', () => {
+  it('clears the Demi-disque and Roulette timers', () => {
     const fired = vi.fn(),
       rt = playing();
     const timer = () => setTimeout(fired, 1000);
     Object.assign(rt.slots, {
       disk: { state: {}, timer: timer() },
-      poll: { timer: timer() },
       wheel: { timer: timer() },
     });
     bare(DiskActivity, [rt]).onModuleDestroy();
-    bare(PollActivity, [rt]).onModuleDestroy();
     bare(WheelActivity, [rt]).onModuleDestroy();
     vi.advanceTimersByTime(2000);
     expect(fired).not.toHaveBeenCalled();
@@ -46,7 +43,6 @@ describe('onModuleDestroy', () => {
     expect(fired).not.toHaveBeenCalled();
     const empty = [playing()];
     expect(() => bare(DiskActivity, empty).onModuleDestroy()).not.toThrow();
-    expect(() => bare(PollActivity, empty).onModuleDestroy()).not.toThrow();
     expect(() => bare(WheelActivity, empty).onModuleDestroy()).not.toThrow();
   });
 });

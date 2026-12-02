@@ -104,7 +104,7 @@ describe.skipIf(!up)('commands and votes', () => {
     });
     const vote = (await opened).message;
     expect(vote.data).toMatchObject({ vote: { kind: 'activity', yes: [ids[0]], voters: ids } });
-    expect(await ask(c, 'activity:choose', { choice: { activity: 'poll' } })).toMatchObject({
+    expect(await ask(c, 'activity:choose', { choice: { activity: 'lowtide' } })).toMatchObject({
       ok: false,
       error: 'Un vote est déjà en cours dans le chat : attends sa fin.',
     });

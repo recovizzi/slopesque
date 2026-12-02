@@ -21,7 +21,7 @@ export interface Quote {
 export interface MessageView {
   id: number;
   from: string | null; // null: the room (system)
-  // poll: a poll continued in the chat (data.chatPoll); removed: a picture its author took off, no text left (its
+  // poll: a poll of the chat (data.chatPoll); removed: a picture its author took off, no text left (its
   // `media` says what it was: « Image retirée »; openspec: add-message-edit)
   kind: 'text' | 'system' | 'media' | 'vote' | 'credit' | 'poll' | 'removed';
   text: string;

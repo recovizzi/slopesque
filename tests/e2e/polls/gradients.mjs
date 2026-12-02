@@ -39,7 +39,7 @@ export async function gradient3({ h, g }) {
   await until(async () => (await hc.locator('.chat-poll-done').count()) === 1);
   check(
     (await gc.getByRole('button', { name: 'Terminer le sondage' }).count()) === 0,
-    'gradient 2D: only its author (the host who published it) can end it',
+    'gradient 2D: only its author (Hugo, who sent it) can end it',
   );
   await hc.getByRole('button', { name: 'Terminer le sondage' }).click();
   check(

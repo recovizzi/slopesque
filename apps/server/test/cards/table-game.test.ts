@@ -28,9 +28,9 @@ describe("the table's game when a room is loaded", () => {
   it.each([
     ['a new room: the Trou du cul', {}, 'tdc'],
     ["the Cartes kept: the activity's game (it showed the Trou du cul)", { activity: holdem }, 'holdem'],
-    ['another activity: the game last played', { activity: { activity: 'poll' }, cardGame: 'coinche' }, 'coinche'],
+    ['another activity: the game last played', { activity: { activity: 'wheel' }, cardGame: 'coinche' }, 'coinche'],
     ['the activity wins over an older game', { activity: holdem, cardGame: 'coinche' }, 'holdem'],
-    ['an unknown game kept: the Trou du cul', { activity: { activity: 'poll' }, cardGame: 'bridge' }, 'tdc'],
+    ['an unknown game kept: the Trou du cul', { activity: { activity: 'wheel' }, cardGame: 'bridge' }, 'tdc'],
     ['not a game: the Trou du cul', { cardGame: 4 }, 'tdc'],
   ])('%s', async (_, rules, game) => {
     expect(await loaded(rules)).toBe(game);
@@ -86,7 +86,7 @@ describe('the game chosen, kept with the room', () => {
 
   it('another activity: the game kept as it was', async () => {
     const t = await setup({ cardGame: 'holdem' });
-    await t.cards.choose(t.rt, { activity: 'poll' });
+    await t.cards.choose(t.rt, { activity: 'wheel' });
     expect(t.table.prepare).not.toHaveBeenCalled();
     expect(t.saveRules).not.toHaveBeenCalled();
   });

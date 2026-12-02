@@ -9,7 +9,6 @@ import { TDC_GAME } from './cards/tdc.js';
 import { CARD_GAME_KEYS, CARD_GAME_NAMES, CARD_PLAYERS, type CardGameKey, type CardsView } from './cards/table.js';
 import { keysOf, literals, same } from './common.js';
 import { DISK_MODE_NAMES, DISK_MODES, type DiskMode, type DiskView } from './disk.js';
-import type { PollView } from './poll.js';
 import type { WheelView } from './wheel.js';
 
 // ------------------------------------------------------------------ data sent to the client
@@ -54,7 +53,6 @@ export interface RoomState {
   scope: string; // the activity's session (« cards#12 »): its system lines are shown during it only
   notice: { id: string; title: string; text: string } | null; // the server restarted during a game: it is lost (a window, once)
   disk: DiskView;
-  poll: PollView;
   wheel: WheelView;
   cards: CardsView;
   web: Record<string, string>; // each integration's address, checked by the host (default: its own)
@@ -75,7 +73,6 @@ export type RoomEvent =
   | { type: 'emoji'; emoji: EmojiView[] }
   | { type: 'activity'; activity: ActivityChoice; scope: string }
   | { type: 'disk'; disk: DiskView }
-  | { type: 'poll'; poll: PollView }
   | { type: 'wheel'; wheel: WheelView }
   | { type: 'cards'; cards: CardsView }
   | { type: 'web'; web: Record<string, string> };
@@ -85,7 +82,6 @@ export type RoomEvent =
 export const ACTIVITY_NAMES = {
   chat: 'Chat',
   disk: 'Demi-disque',
-  poll: 'Sondage',
   wheel: 'Roulette',
   cards: 'Cartes',
   lowtide: 'Low Tide',
@@ -101,7 +97,6 @@ const cardsVariant = <K extends string, P extends readonly [number, ...number[]]
 export const activityChoice = z.discriminatedUnion('activity', [
   z.object({ activity: z.literal('chat') }),
   z.object({ activity: z.literal('disk'), mode: z.enum(DISK_MODES).nullable() }),
-  z.object({ activity: z.literal('poll') }),
   z.object({ activity: z.literal('wheel') }),
   z.discriminatedUnion('cardGame', [
     cardsVariant(TDC_GAME),
@@ -147,7 +142,7 @@ export function sameChoice(now: ActivityChoice, to: ActivityChoice, table: Playe
   return true;
 }
 /** A choice as the chat says it: « Tarot à 5 » (a game with several numbers of players, chosen with one), « Coinche »,
- *  « Demi-disque · Amphithéâtre », « Sondage ». */
+ *  « Demi-disque · Amphithéâtre », « Roulette ». */
 export function choiceLabel(c: ActivityChoice) {
   if (c.activity === 'cards') {
     const name = CARD_GAME_NAMES[c.cardGame];

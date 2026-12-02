@@ -57,11 +57,12 @@ rooms/        le noyau des salons : il ne nomme aucune activité ni aucun jeu (s
   rooms.gateway.ts   les intentions des salons, chacune droit à son service
 activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/ et cards/ : <nom>.activity.ts) + au
               besoin <nom>.gateway.ts (ses intentions ; le chat n'en a pas : ses intentions sont dans chat/)
-  chat/ disk/ poll/ wheel/ web/      les activités (chat/ : le salon sans autre activité, son seul nom) ; poll/ porte aussi
-              les sondages du chat (`ChatPolls`, add-poll-app : `poll:post` de n'importe quel joueur, indépendants de
-              l'activité — gardés par message, réarmés au démarrage du serveur —, une vue par joueur par `emitEach` et
-              `ChatService.views(rows, moi)`) et `PollDrafts` (la construction d'un sondage, partagée avec l'activité)
-  effects/ palmares/                 des modules, pas des activités : personne ne les choisit, aucune manche à annuler
+  chat/ disk/ wheel/ web/      les activités (chat/ : le salon sans autre activité, son seul nom)
+  effects/ palmares/ poll/     des modules, pas des activités : personne ne les choisit, aucune manche à annuler ;
+              poll/ : les sondages du chat (`ChatPolls`, add-poll-app : `poll:post` de n'importe quel joueur, gardés
+              par message, réarmés au démarrage du serveur, une vue par joueur par `emitEach` et
+              `ChatService.views(rows, moi)`) et `PollDrafts` (la construction d'un sondage) ; plus d'activité Sondage
+              (remove-poll-activity)
   cards/      la table commune (places, robots, rythme, exclusion) + tdc/ tarot/ holdem/ coinche/ (chacun ses options)
 chat/         messages.module.ts (ChatService : les messages en base, sous le noyau) ; chat.module.ts (le chat joué :
               intentions, images, stickers, emoji, photo, aperçus de liens)
@@ -112,8 +113,8 @@ les rejets non gérés sans arrêter le processus.
 **Le contrat d'activité** (`rooms/activity.ts`) : `key` (l'activité qu'il joue), `label` (son nom et son format, pour le chat : « Tarot à 5 »),
 `ready` (ce format peut-il être choisi), `session` (deux choix de l'activité dont la session diffère sont un changement
 d'activité : le jeu de cartes), `init` (son état depuis les règles enregistrées), `restore` / `forget` (après un
-redémarrage : ce qui est perdu), `view` (sa part de l'état complet), `cancel` (au changement d'activité : annulé, ou
-continué ailleurs — un sondage ouvert passe dans le chat), `choose` / `chosen`, `reset`, `left`. Chaque activité garde
+redémarrage : ce qui est perdu), `view` (sa part de l'état complet), `cancel` (au changement d'activité : ce qui est
+annulé, dit dans le chat), `choose` / `chosen`, `reset`, `left`. Chaque activité garde
 son état dans `rt.slots.<clé>`, déclaré par son propre module (`declare module '../../rooms/room-rt.js'`). Ce que le
 noyau sait d'autre vient des catalogues du protocole (`packages/shared`) : `READY_ACTIVITIES`, `ACTIVITY_NAMES`,
 `scoreKey` / `SCORE_NAMES`, `CARD_GAMES` / `CARD_GAME_NAMES` / `CARD_PLAYERS`, `cardGameOf`, chacun construit à partir

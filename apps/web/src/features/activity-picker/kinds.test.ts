@@ -39,6 +39,6 @@ describe('activity kinds', () => {
     expect(activityAlone('cards', 'tdc')).toEqual({ activity: 'cards', cardGame: 'tdc', players: null }); // never played
     expect(activityAlone('cards', 'tarot')).toEqual({ activity: 'cards', cardGame: 'tarot', players: null });
     expect(activityAlone('disk', 'holdem')).toEqual({ activity: 'disk', mode: null });
-    expect(activityAlone('poll', 'holdem')).toEqual({ activity: 'poll' });
+    expect(activityAlone('wheel', 'holdem')).toEqual({ activity: 'wheel' });
   });
 });

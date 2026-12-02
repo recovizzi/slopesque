@@ -79,10 +79,10 @@ l'efface de l'appareil.
 - **THEN** le champ est obligatoire et `PROTOCOL_VERSION` augmente : il n'est jamais rendu facultatif pour garder
   l'extension installée
 
-#### Scenario: Un sondage avec un jeu de cartes
-- **WHEN** du code construit le choix `{ activity: 'poll', cardGame: 'tarot' }`, ou des Cartes sans jeu
+#### Scenario: Une roulette avec un jeu de cartes
+- **WHEN** du code construit le choix `{ activity: 'wheel', cardGame: 'tarot' }`, ou des Cartes sans jeu
 - **THEN** il ne compile pas ; envoyé quand même, le serveur refuse des Cartes sans jeu (« Demande invalide ») et ne
-  garde d'un Sondage que sa variante (le champ d'une autre retiré à la lecture, comme pour tout schéma du protocole)
+  garde d'une Roulette que sa variante (le champ d'une autre retiré à la lecture, comme pour tout schéma du protocole)
 
 #### Scenario: Les règles d'un salon d'avant l'union
 - **WHEN** le serveur démarre sur une base dont un salon joue un Demi-disque choisi sans mode, ou des Cartes sans jeu

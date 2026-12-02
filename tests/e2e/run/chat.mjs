@@ -122,7 +122,7 @@ async function draftKept({ B, a, b }) {
       8000,
     );
   await field(b.frame).fill(DRAFT);
-  await say(a.frame, '/activity sondage');
+  await say(a.frame, '/activity roulette');
   check(await shows(b.frame, DRAFT, '.drawer-left'), 'draft: kept when the chat moves from the stage to the drawer');
   await say(a.frame, '/activity chat');
   check(await shows(b.frame, DRAFT, '.chat-stage'), 'draft: kept when the chat moves from the drawer to the stage');

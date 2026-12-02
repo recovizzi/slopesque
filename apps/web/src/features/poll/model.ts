@@ -1,6 +1,6 @@
-// The Sondage's view logic, without DOM (openspec: poll-activity). The rules are the engines' (Poll: kinds, corners,
-// fromSvg, ready…: the server's own); this file adds what only the panel needs: the draft being written and what is
-// published of it, where the gradient draws its slider or polygon, its labels and its answers, the heatmap's pixels
+// The Sondage's view logic, without DOM (openspec: poll-activity, add-poll-app). The rules are the engines' (Poll:
+// kinds, corners, fromSvg, ready…: the server's own); this file adds what only the panel needs: the draft being written
+// and what is sent of it, where the gradient draws its slider or polygon, its labels and its answers, the heatmap's pixels
 // and colours, and the times and counts shown.
 import { Poll } from '@slopesque/engines';
 import type { GifRef } from '@slopesque/shared';
@@ -8,7 +8,7 @@ import type { GifRef } from '@slopesque/shared';
 export type Point = Poll.Point;
 export type PollKind = Poll.PollKind;
 
-// ------------------------------------------------------------------ the draft (the host writes the poll)
+// ------------------------------------------------------------------ the draft (a player writes the poll)
 /** A choice's picture while writing: what is shown, and how the server finds it (an image uploaded for the poll, a
  *  sticker of the room, a GIF's link). */
 export interface DraftPic extends Poll.PollPic {
@@ -71,9 +71,9 @@ export const atRow = (d: Draft, key: number, f: (d: Draft, i: number) => Draft) 
   return i < 0 ? d : f(d, i);
 };
 
-/** The intent `poll:publish`: no choices for free answers, pictures only for « Choix définis » (each as the server
- *  finds it). */
-export const publishBody = (d: Draft) => ({
+/** The poll itself as `poll:post` sends it: no choices for free answers, pictures only for « Choix définis » (each as
+ *  the server finds it). */
+export const draftBody = (d: Draft) => ({
   kind: d.kind,
   question: d.question,
   choices: d.kind === 'free' ? [] : d.choices,

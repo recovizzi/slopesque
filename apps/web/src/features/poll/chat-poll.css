@@ -62,11 +62,6 @@
   height: auto;
   max-height: 220px;
 }
-/* a tie broken: under the results, not in the stage's corner */
-.chat-poll-body .host-edge {
-  position: static;
-  align-self: flex-start;
-}
 /* the way to its minimum: a Meter, then « 2 / 4 votes pour valider · 5 en ligne » */
 .chat-poll-progress {
   display: flex;

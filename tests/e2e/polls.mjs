@@ -1,9 +1,8 @@
-// End-to-end, a poll continued in the chat (openspec: poll-activity, Sondage continué dans le chat), every kind: the
-// activity changes while it is open, it goes on as a chat message, answered there, closed, its results there.
-// Choices with pictures (image, sticker, GIF), free answers (secret results), gradient 1D (2 ends), gradient 2D
-// (3 and 8 corners), closed when everyone answered or by its author; then the poll as a personal application (openspec:
-// add-poll-app: posted by Léa, not the host); then the answer phase in a panel 360 px wide. Run after run.mjs
-// (`pnpm e2e`), on the same port.
+// End-to-end, the polls of the chat (openspec: add-poll-app; remove-poll-activity), every kind: Hugo writes each one in
+// the Sondage app and sends it into the chat, answered there, closed, its results there. Choices with pictures (image,
+// sticker, GIF), free answers (secret results), gradient 1D (2 ends), gradient 2D (3 and 8 corners), closed when
+// everyone answered or by its author; then polls posted by Léa, not the host, through `poll:post` itself; then a poll
+// answered in a panel 360 px wide. Run after run.mjs (`pnpm e2e`), on the same port.
 import { admin, failures, startServer, stopServer } from './lib.mjs';
 import { png } from './run/helpers.mjs';
 import { picturePolls, freePolls } from './polls/choices.mjs';

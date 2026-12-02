@@ -3,7 +3,7 @@
 ### Requirement: Messages comptés comme non lus
 Un message MUST compter comme non lu quand il vient d'un joueur autre que moi et qu'il est un message écrit ou une
 image (texte, image, sticker, GIF : `text`, `media`) arrivé après le dernier message vu. Une ligne système, un vote,
-un sondage continué dans le chat, une ligne de crédit social (les résultats de commande) et mes propres messages
+un sondage du chat, une ligne de crédit social (les résultats de commande) et mes propres messages
 MUST NOT compter. Le compte MUST s'écrire « 9+ » au-delà de 9 et se lire « N nouveau(x) message(s) ». Cette règle
 SHALL être une fonction pure, sans DOM ni réseau ni import, dans `packages/shared` (`@slopesque/shared/unread`),
 partagée par la pastille du tiroir, le compte du serveur pour la bulle de l'icône et le service worker de l'extension :

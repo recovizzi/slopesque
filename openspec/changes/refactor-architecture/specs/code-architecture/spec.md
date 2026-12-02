@@ -130,8 +130,8 @@ inscription auprès d'un service du noyau (`votes.on`…) MUST se faire en `onMo
 
 #### Scenario: Changement d'activité
 - **WHEN** l'hôte change d'activité pendant une manche
-- **THEN** chaque activité dit elle-même, par son `cancel`, ce qui est annulé ou continue ailleurs (un sondage ouvert
-  continue dans le chat), et le chat le dit dans l'ordre des activités du protocole
+- **THEN** chaque activité dit elle-même, par son `cancel`, ce qui est annulé, et le chat le dit dans l'ordre des
+  activités du protocole
 
 ### Requirement: Un module Nest par domaine
 Le serveur SHALL être fait de modules Nest par domaine, chacun avec des `exports` explicites, sans `forwardRef` ni
@@ -162,7 +162,7 @@ Dans le serveur en marche, chaque table de `db/schema.ts` SHALL n'être écrite 
 que par le service de son domaine : `accounts`, `account_names` et `retired_codes` par `AccountsService` ; `rooms` par
 `RoomsService`, sauf sa colonne `rules` (les règles d'un salon joué) par `RoomRegistry.saveRules` ; `room_members`
 par `RoomMembers` (points, crédit, photo, couleur, présence) ; `messages` et `reactions` par `ChatService` (aussi les
-lignes des votes, du sondage continué dans le chat et du crédit social) ; `stickers` et `custom_emoji` par
+lignes des votes, des sondages du chat et du crédit social) ; `stickers` et `custom_emoji` par
 `RoomLibrary` ; `media` par `MediaService` ; `trump_art` par `TarotOptions` ; `palmares` par `Palmares` ;
 `admin_log` par `AdminLog` (le renouvellement d'un code par son joueur, chaque commande de la console). Les autres
 services MUST passer par eux. La console d'admin (`admin.ts`, un processus à part qui ne joue aucun salon) MAY écrire

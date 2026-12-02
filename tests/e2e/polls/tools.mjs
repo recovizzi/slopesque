@@ -1,43 +1,58 @@
-// What the poll steps share: a poll written by the host and continued in the chat, its choices, a click on a gradient.
+// What the poll steps share: a poll written by Hugo in the Sondage app and sent into the chat, its choices, a click on a
+// gradient.
 import { Poll } from '@slopesque/engines';
 import { check, until } from '../lib.mjs';
-import { say } from '../run/helpers.mjs';
 
 export function pollTools({ h, g }) {
-  /** The host writes a poll in the Sondage (`build` fills it; results secret or not), publishes it, then changes the
-   *  activity: it goes on in the chat. One change of activity each way (another one would reset the poll being written). */
+  const rail = h.frame.locator('.app-rail'),
+    pane = h.frame.locator('.app-pane[data-app="poll"]');
+  /** The Sondage app shown: opened from the launcher the first time, its bubble afterwards. */
+  async function openApp() {
+    const bubble = rail.getByRole('button', { name: 'Sondage', exact: true });
+    if ((await bubble.count()) === 1) await bubble.click();
+    else {
+      await rail.getByRole('button', { name: 'Applications', exact: true }).click();
+      await h.frame
+        .locator('.launcher')
+        .getByRole('button', { name: /^Sondage/ })
+        .click();
+    }
+    await pane.locator('[data-poll="question"]').waitFor();
+  }
+  /** Hugo writes a poll in the Sondage app (`build` fills it; results secret or not), sends it into the chat, then goes
+   *  back to the room: its card in the chat of both players. */
   async function pollToChat(question, kind, build, secret = false) {
-    await say(h.frame, '/activity sondage');
-    await h.frame.locator('[data-poll="question"]').waitFor();
-    await h.frame.locator('.bar .avatar').click();
-    await h.frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
-    const box = h.frame.getByLabel('Résultats secrets');
-    if ((await box.isChecked()) !== secret) await box.click();
-    await until(async () => (await box.isChecked()) === secret);
-    await h.frame.locator('.drawer-right [aria-label="Fermer"]').click();
-    await h.frame.locator('[data-poll="question"]').fill(question);
-    await h.frame
+    await openApp();
+    await pane.locator('[data-poll="question"]').fill(question);
+    await pane
       .getByRole('group', { name: 'Type de réponse' })
       .getByRole('button', { name: Poll.POLL_KINDS[kind].name, exact: true })
       .click();
     await build?.();
-    await h.frame.getByRole('button', { name: 'Publier le sondage' }).click();
-    await until(async () => (await g.frame.locator('.stage-head .topic', { hasText: question }).count()) === 1, 8000);
-    await say(h.frame, '/activity chat');
-    const card = f => f.locator('.chat-stage .chat-poll', { hasText: question }); // the chat on the stage (it was in the drawer during the Sondage)
+    const box = pane.getByRole('checkbox', { name: 'Résultats secrets' });
+    if ((await box.isChecked()) !== secret) await box.click();
+    const card = f => f.locator('.chat-stage .chat-poll', { hasText: question });
+    // Hugo posts more than 5 polls in the run (LIMITS.polls: 5 a minute): refused, the draft kept, sent again later
+    for (let i = 0; i < 8; i++) {
+      await pane.getByRole('button', { name: 'Envoyer dans le chat' }).click();
+      if (await until(async () => (await card(g.frame).count()) === 1, 8000)) break;
+      if ((await pane.getByText('Doucement : trop de sondages.').count()) === 0) break;
+      await new Promise(r => setTimeout(r, 5000));
+    }
+    await rail.getByRole('button', { name: 'Salon', exact: true }).click();
     check(
       await until(
         async () =>
           (await card(g.frame).locator('.chat-poll-left').count()) === 1 && (await card(h.frame).count()) === 1,
         8000,
       ),
-      `${question} — continued in the chat, open, its time left shown`,
+      `${question} — sent into the chat from the app, open, its time left shown`,
     );
     return { gc: card(g.frame), hc: card(h.frame) };
   }
   async function choices(labels) {
-    for (let i = 2; i < labels.length; i++) await h.frame.locator('[data-action="poll-add"]').click();
-    for (const [i, l] of labels.entries()) await h.frame.locator(`[data-poll="choice"][data-i="${i}"]`).fill(l);
+    for (let i = 2; i < labels.length; i++) await pane.locator('[data-action="poll-add"]').click();
+    for (const [i, l] of labels.entries()) await pane.locator(`[data-poll="choice"][data-i="${i}"]`).fill(l);
   }
   /** Clicks a gradient at a point of its own coordinates (corners(): slider 0..1, polygon of radius 1). */
   async function clickGradient(card, n, p) {

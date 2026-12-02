@@ -14,10 +14,10 @@ import { playing, room } from './fixtures.js';
 
 @RoomActivity()
 @Injectable()
-class FakePoll implements Activity {
-  readonly key = 'poll';
+class FakeWheel implements Activity {
+  readonly key = 'wheel';
   label() {
-    return 'Sondage';
+    return 'Roulette';
   }
   view() {
     return {};
@@ -89,12 +89,12 @@ async function activities(...found: (new () => object)[]) {
 
 describe('Activities', () => {
   it("lists the providers marked @RoomActivity(), in the protocol's order", async () => {
-    const list = await activities(FakePoll, FakeDisk);
-    expect(list.all().map(a => a.key)).toEqual(['disk', 'poll']);
-    expect(list.of('poll')).toBeInstanceOf(FakePoll);
-    expect(list.of('wheel')).toBeUndefined();
+    const list = await activities(FakeWheel, FakeDisk);
+    expect(list.all().map(a => a.key)).toEqual(['disk', 'wheel']);
+    expect(list.of('wheel')).toBeInstanceOf(FakeWheel);
+    expect(list.of('chat')).toBeUndefined();
     expect(list.label({ activity: 'disk', mode: null })).toBe('Demi-disque');
-    expect(list.label({ activity: 'wheel' })).toBe('wheel');
+    expect(list.label({ activity: 'chat' })).toBe('chat');
     expect(list.ready({ activity: 'disk', mode: null })).toBe(false);
   });
 
@@ -106,13 +106,13 @@ describe('Activities', () => {
   });
 
   it('says a choice that would change nothing, with what is played (update-chat-commands, decision 9)', async () => {
-    const list = await activities(FakeCards, FakePoll),
+    const list = await activities(FakeCards, FakeWheel),
       tarot = playing(room({ rules: { activity: { activity: 'cards', cardGame: 'tarot', players: null } } }));
     expect(list.unchanged(tarot, { activity: 'cards', cardGame: 'tarot', players: 5 })).toBe('Cartes');
     expect(list.unchanged(tarot, { activity: 'cards', cardGame: 'tarot', players: null })).toBe('Cartes');
     expect(list.unchanged(tarot, { activity: 'cards', cardGame: 'tarot', players: 4 })).toBeNull();
-    expect(list.unchanged(tarot, { activity: 'poll' })).toBeNull();
-    expect(list.unchanged(at('poll'), { activity: 'poll' })).toBe('Sondage');
+    expect(list.unchanged(tarot, { activity: 'wheel' })).toBeNull();
+    expect(list.unchanged(at('wheel'), { activity: 'wheel' })).toBe('Roulette');
   });
 
   it('refuses two activities playing the same key', async () => {

@@ -1,6 +1,6 @@
-// A poll of the chat (openspec: add-poll-app, poll-activity « Carte du sondage dans le chat »): posted by a player (or
-// continued from the activity), in a Panel — its question, « Ton sondage » or « Sondage de Hugo » and its kind, its
-// time left (Countdown), every setting as a pill from the start (duration, nominative or secret, minimum of votes);
+// A poll of the chat (openspec: add-poll-app, poll-activity « Carte du sondage dans le chat »): posted by a player, in a
+// Panel — its question, « Ton sondage » or « Sondage de Hugo » and its kind, its time left (Countdown), every setting
+// as a pill from the start (duration, nominative or secret, minimum of votes);
 // answered there (a choice, a text, a point of the gradient, with the Sondage's own views), my answer kept in view once
 // sent; while open, the way to its minimum and who answered (not when secret); « Terminer » for its author only;
 // closed, its results in the same message, validated or not.
@@ -38,11 +38,11 @@ export function PollCard({
   const answer = cp.poll.kind === 'free' ? free.trim() : pick;
   const send = async () => {
     if (answered || answer === null || answer === '') return;
-    const r = await request('poll:chat-answer', { id, answer });
+    const r = await request('poll:answer', { id, answer });
     setNote(r.ok ? '' : r.error);
   };
   const end = async () => {
-    const r = await request('poll:chat-end', { id });
+    const r = await request('poll:end', { id });
     setNote(r.ok ? '' : r.error);
   };
 
@@ -58,7 +58,6 @@ export function PollCard({
         who={{ name, color }}
         secret={cp.secret}
         custom={room.emoji}
-        edge="Départagé par l'auteur"
       />
     );
   } else

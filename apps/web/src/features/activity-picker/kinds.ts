@@ -57,7 +57,6 @@ export const KINDS: Kind[] = [
       },
     ],
   },
-  { id: 'poll', name: ACTIVITY_NAMES.poll, help: 'Une question, les réponses de tous', choice: { activity: 'poll' } },
   {
     id: 'wheel',
     name: ACTIVITY_NAMES.wheel,

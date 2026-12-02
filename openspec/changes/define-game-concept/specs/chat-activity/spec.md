@@ -6,7 +6,7 @@ place au chat seul, qui occupe toute la largeur disponible et s'adapte à l'ouve
 gauche ; le tiroir gauche MUST ne montrer que la liste des joueurs. Il n'y a ni tour ni point. Le Chat MUST être
 l'**activité par défaut** : un salon s'ouvre sur le chat, et l'hôte lance un jeu depuis l'onglet Partie.
 
-Les lignes du salon propres à un jeu (une donne, une manche, un tour, un sondage, la roue…) MUST appartenir à la
+Les lignes du salon propres à un jeu (une donne, une manche, un tour, la roue…) MUST appartenir à la
 **session** de l'activité où elles sont dites : visibles pendant celle-ci, plus montrées une fois qu'on passe à une
 autre activité ou au Chat (pas d'inondation du chat). Les messages des joueurs, les votes, le crédit social et les
 lignes générales (arrivées, hôte, changement d'activité, nouvel emoji) restent toujours.
@@ -38,7 +38,7 @@ commandes :
   cul, 4 ou 5 au Tarot ; des robots complètent les places libres) (Texas
   Hold'em et Coinche grisés, à venir) ; Jeux web → Low Tide. L'hôte MUST lancer l'activité choisie tout de suite ;
   un autre joueur MUST la proposer au **vote**.
-  Écrite avec sa suite, elle MUST agir sans fenêtre : `/activity chat`, `/activity sondage`,
+  Écrite avec sa suite, elle MUST agir sans fenêtre : `/activity chat`, `/activity roulette`,
   `/activity cartes tarot` (ou `cartes tarot 5`), `/activity demi-disque amphitheatre` (accents, majuscules et tirets
   indifférents) ; une activité sans son format (`/activity cartes`) ouvre la fenêtre sur ses formats.
 - **/hote** : demander le rôle d'hôte (voir « Rôle d'hôte » dans game-session).
@@ -241,13 +241,13 @@ d'adresse interne (IP privée, `localhost`, après chaque redirection), 3 s et 1
 - **THEN** le message montre le lien, sans carte
 
 ### Requirement: Liste des joueurs hors jeu
-Dans une activité sans points (Sondage, Roulette, Chat), l'onglet Classement MUST devenir une liste des joueurs
+Dans une activité sans points (Roulette, Chat, intégrations), l'onglet Classement MUST devenir une liste des joueurs
 (« Joueurs ») : chaque joueur avec sa couleur, l'hôte en premier avec sa couronne, et pour l'hôte un bouton pour
 donner son rôle. Le classement et le podium MUST ne pas s'afficher. Les scores MUST rester tels quels et ne MUST être
 remis à zéro que lorsque l'hôte clique explicitement « Réinitialiser la partie » dans l'onglet Partie.
 
 #### Scenario: Retour au Demi-disque
-- **WHEN** l'hôte passe du Demi-disque au Sondage puis revient au Demi-disque
+- **WHEN** l'hôte passe du Demi-disque à la Roulette puis revient au Demi-disque
 - **THEN** le classement réapparaît avec les mêmes scores qu'avant
 
 ### Requirement: Menu « + » du chat

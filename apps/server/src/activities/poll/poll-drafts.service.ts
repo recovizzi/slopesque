@@ -1,17 +1,16 @@
-// A poll as written by a player (openspec: poll-activity, add-poll-app), checked and made ready to show, for the
-// activity (`poll:publish`, its host) and for the chat (`poll:post`, any player): its question and choices, each
-// choice's picture found where it lives (an image uploaded for the poll, a sticker of the room, a GIF's link).
+// A poll as written by a player (openspec: add-poll-app), checked and made ready to show for the chat (`poll:post`):
+// its question and choices, each choice's picture found where it lives (an image uploaded for the poll, a sticker of
+// the room, a GIF's link).
 import { Injectable } from '@nestjs/common';
 import { Poll } from '@slopesque/engines';
-import type { Intent, PollPicView, PollView } from '@slopesque/shared';
+import type { Intent, PollContent, PollPicView } from '@slopesque/shared';
 import { RoomLibrary } from '../../chat/library.service.js';
 import { UserError } from '../../errors.js';
 import { MediaService } from '../../media/media.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 
-/** What both intents say of the poll itself. */
-export type PollDraftIntent = Pick<Intent<'poll:publish'>, 'kind' | 'question' | 'choices' | 'pics'>;
-export type ShownPoll = NonNullable<PollView['poll']>;
+/** What the intent says of the poll itself. */
+export type PollDraftIntent = Pick<Intent<'poll:post'>, 'kind' | 'question' | 'choices' | 'pics'>;
 
 @Injectable()
 export class PollDrafts {
@@ -22,7 +21,7 @@ export class PollDrafts {
 
   /** The poll ready to show: no choices for free answers, pictures for « Choix définis » only; refused without its
    *  question or a choice (2 at least). */
-  async build(rt: RoomRt, v: PollDraftIntent): Promise<ShownPoll> {
+  async build(rt: RoomRt, v: PollDraftIntent): Promise<PollContent> {
     const choices = v.kind === 'free' ? [] : v.choices;
     const pics: (PollPicView | null)[] = [];
     if (v.kind === 'choices') for (let i = 0; i < choices.length; i++) pics.push(await this.pic(rt, v.pics[i]));

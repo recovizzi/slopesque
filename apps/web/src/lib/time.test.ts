@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 import { formatDuration, wholeSeconds } from './time';
 
 // ---- the old formatters, verbatim (the reference: they are no longer in the app)
-/** features/poll/model.ts `fmtLeft` (the Sondage's stage timer). */
+/** features/poll/model.ts `fmtLeft` (the timer of the Sondage's stage, removed since: the 'long' format's reference). */
 function pollFmtLeft(ms: number) {
   const s = Math.ceil(ms / 1000);
   if (s < 60) return `${s} s`;
@@ -13,7 +13,7 @@ function pollFmtLeft(ms: number) {
     m = Math.floor((s % 3600) / 60);
   return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m}:${String(s % 60).padStart(2, '0')}`;
 }
-/** features/poll/model.ts `fmtLeftShort` (a poll continued in the chat). */
+/** features/poll/model.ts `fmtLeftShort` (a poll of the chat). */
 function pollFmtLeftShort(ms: number) {
   const s = Math.max(0, Math.ceil(ms / 1000)),
     h = Math.floor(s / 3600),
@@ -51,7 +51,7 @@ const sameAs = (old: (ms: number) => string, now: (ms: number) => string, sweep 
 };
 
 describe('each caller writes its durations exactly as before', () => {
-  test("the Sondage's stage (PollStage): 'long', on a time left ≥ 0", () => {
+  test("'long' (the former Sondage stage's), on a time left ≥ 0", () => {
     sameAs(
       pollFmtLeft,
       ms => formatDuration(ms, 'long'),
