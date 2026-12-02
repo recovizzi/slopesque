@@ -4,7 +4,7 @@
 L'application personnelle **Navigateur** SHALL ouvrir un site par son adresse dans la scène, sous le seul contrôle de
 son joueur (rien n'est montré aux autres), et on MUST pouvoir y naviguer normalement (liens, formulaires). Le site
 MUST être affiché dans un cadre restreint : il ne peut naviguer ni le panneau ni la page visitée. En haut, une barre
-SHALL montrer, de gauche à droite : le **champ d'adresse**, dont la **pastille** du protocole de l'adresse actuelle
+SHALL montrer, de gauche à droite : **Précédent** et **Suivant** (voir « Précédent et Suivant »), le **champ d'adresse**, dont la **pastille** du protocole de l'adresse actuelle
 (un **cadenas seul, sans texte** : fermé sur fond vert pour « https », **ouvert sur fond rouge** pour « http », une page à risque ; aucune sans site ; nom accessible « Connexion sécurisée (https) » ou « Connexion non sécurisée (http) », repris en infobulle) est le **préfixe soudé** — de la même hauteur, sans
 espace, sa bordure et ses coins extérieurs partagés avec ceux du champ, comme un seul contrôle —, puis **Recharger**,
 **Partager** et **Signet** (une icône de **marque-page**, pleine quand l'adresse actuelle est un signet, en contour sinon) (des boutons à icône nommés). Masquée derrière une autre application ou le salon, l'application MUST garder le site dans
@@ -30,6 +30,85 @@ son état.
 #### Scenario: Page http
 - **WHEN** la page actuelle est en `http://`
 - **THEN** la pastille est un cadenas ouvert sur fond rouge, nommé « Connexion non sécurisée (http) »
+
+### Requirement: Précédent et Suivant
+À gauche du champ d'adresse, deux boutons à icône (des chevrons) SHALL reculer et avancer dans **la pile du
+Navigateur** : **« Précédent »** et **« Suivant »** (leurs noms accessibles ; infobulles « Page précédente (Alt+←) » et
+« Page suivante (Alt+→) »). Chacun MUST être **grisé** (`aria-disabled`, toujours atteignable au clavier, sans effet)
+quand il n'y a rien avant, ou rien après.
+
+La pile MUST recevoir :
+- chaque adresse que l'application ouvre (Entrée dans le champ, une suggestion, un signet, la recherche Google, un lien
+  du chat ouvert dans le Navigateur) ; la même adresse que la page actuelle n'ajoute rien ;
+- avec le suivi de navigation, chaque page où le site va de lui-même **et que le navigateur ajoute à son historique** :
+  un lien cliqué, un formulaire envoyé, une page d'une application web (`pushState`), une ancre.
+
+Une page qui **remplace** la page actuelle sans entrée nouvelle — une redirection du serveur (seule l'adresse d'arrivée
+compte), `location.replace`, `replaceState`, le repli `http` d'une adresse `https` qui échoue, la réouverture d'une page
+refusée — MUST remplacer l'entrée actuelle, jamais en ajouter une. Ouvrir une page nouvelle après être revenu en arrière
+MUST effacer les pages suivantes, comme un navigateur ; une page qui est exactement l'entrée suivante y avance (les
+suivantes gardées). Une page qui échoue (sa carte d'erreur) est une entrée comme une autre.
+
+Précédent et Suivant MUST rouvrir l'adresse de l'entrée (la page est rechargée : son état et sa position de défilement
+sont perdus) **sans toucher à l'historique de l'onglet** : la page visitée ne bouge pas et son propre bouton Précédent
+n'a pas d'entrée de plus. Sans le suivi (refusé, impossible), les pages atteintes par un lien du site ne sont pas
+connues : la pile ne garde que les adresses ouvertes par l'application ; Précédent revient à l'adresse ouverte avant,
+pas à la page d'avant le lien.
+
+La pile (50 pages au plus, les plus anciennes oubliées) est gardée avec la dernière adresse dans la mémoire de
+l'application (voir « Mémoire du Navigateur ») : retrouvée quand le panneau se rouvre, effacée quand l'application se
+ferme, à la main ou d'elle-même après une semaine (**par défaut, à valider**). **Alt+←** et **Alt+→** MUST faire de
+même quand le focus est dans le Navigateur hors du champ d'adresse — le champ garde ces touches (macOS : mot par mot),
+le site les siennes ; elles ne font alors jamais reculer l'onglet (**par défaut, à valider**).
+
+#### Scenario: Grisés aux extrémités
+- **WHEN** Léa ouvre le Navigateur, puis une première adresse
+- **THEN** Précédent et Suivant sont grisés
+
+#### Scenario: Revenir et avancer
+- **WHEN** Léa ouvre `a.example`, puis `b.example`, puis clique sur Précédent
+- **THEN** `https://a.example/` est rouvert, le champ le montre, Précédent est grisé, Suivant ne l'est pas
+- **WHEN** elle clique sur Suivant
+- **THEN** `https://b.example/` est rouvert, Suivant est grisé
+
+#### Scenario: Une nouvelle adresse efface les suivantes
+- **WHEN** Léa a ouvert A, B puis C, revient deux fois en arrière (A) et ouvre D
+- **THEN** Suivant est grisé ; Précédent ramène à A ; B et C ne sont plus dans la pile
+
+#### Scenario: Redirection non empilée
+- **WHEN** Léa ouvre une adresse que le site redirige vers une autre, puis clique sur Précédent
+- **THEN** une seule entrée a été ajoutée (l'adresse d'arrivée, montrée dans le champ) ; Précédent ramène à la page
+  d'avant
+
+#### Scenario: Un lien du site, avec le suivi
+- **WHEN** Léa, le suivi accordé, ouvre A puis clique sur un lien du site vers A/2
+- **THEN** Précédent est actif ; il rouvre A
+
+#### Scenario: Un lien du site, sans le suivi
+- **WHEN** Léa, sans le suivi, ouvre A, y suit deux liens, puis ouvre B et clique sur Précédent
+- **THEN** A est rouvert (l'adresse ouverte, pas la page atteinte par les liens) ; avant B, Précédent était grisé
+
+#### Scenario: L'onglet n'est pas touché
+- **WHEN** Léa ouvre A, puis B, clique sur Précédent puis sur Suivant
+- **THEN** la page visitée est toujours là et l'historique de l'onglet n'a pas d'entrée de plus
+
+#### Scenario: Application fermée
+- **WHEN** Léa ferme l'application Navigateur puis la rouvre
+- **THEN** le fond par défaut s'affiche, Précédent et Suivant sont grisés
+
+### Requirement: Plein écran
+Un site affiché dans le Navigateur SHALL pouvoir passer en **plein écran** (par exemple le bouton plein écran d'une
+vidéo YouTube) : le cadre du site l'autorise (`allow="fullscreen"`) et le cadre du panneau MUST déléguer le plein écran
+aux cadres qu'il contient (`allow="… fullscreen"` dans `panel-core.js`). Échap MUST en sortir (le navigateur). Une page
+visitée dont la `Permissions-Policy` interdit le plein écran à ses cadres le garde interdit : hors de notre portée.
+
+#### Scenario: Une vidéo en plein écran
+- **WHEN** Léa clique sur le bouton plein écran d'une vidéo YouTube affichée dans le Navigateur
+- **THEN** la vidéo prend tout l'écran ; Échap la ramène dans le Navigateur
+
+#### Scenario: Page visitée qui l'interdit
+- **WHEN** la page visitée interdit le plein écran à ses cadres (`Permissions-Policy: fullscreen=(self)`)
+- **THEN** le bouton plein écran du site n'a pas d'effet ; le reste du Navigateur marche
 
 ### Requirement: Adresse saisie ou recherche Google
 Entrée dans le champ SHALL ouvrir ce qui est écrit. Une adresse `https://` MUST s'ouvrir telle quelle ; une adresse
@@ -67,9 +146,9 @@ ouvrir le texte du champ (une adresse, ou sa recherche Google), jamais une sugge
 - **THEN** le signet est retiré, la liste reste ouverte sans lui
 
 ### Requirement: Mémoire du Navigateur
-La dernière adresse ouverte (et l'état des vignettes du suivi et de l'accès à tous les sites) SHALL être gardée dans la mémoire de l'application sur
-l'appareil, partagée entre les salons : le panneau rouvert retrouve le site. Fermer l'application (à la main, ou
-d'elle-même après une semaine sans premier plan) MUST effacer cette mémoire et le site ouvert ; sa confirmation le dit
+La dernière adresse ouverte, avec la pile de Précédent et Suivant (et l'état des vignettes du suivi et de l'accès à tous les sites), SHALL être gardée dans la mémoire de l'application sur
+l'appareil, partagée entre les salons : le panneau rouvert retrouve le site, et Précédent y ramène encore. Fermer l'application (à la main, ou
+d'elle-même après une semaine sans premier plan) MUST effacer cette mémoire, le site ouvert et sa pile ; sa confirmation le dit
 (« La dernière adresse sera perdue ; tes signets sont gardés. »).
 
 Les **signets** (le plus récent en tête, 50 au plus) MUST au contraire être gardés sur l'appareil **indépendamment de la
@@ -129,8 +208,9 @@ refuse d'être affiché dans un cadre, en retirant `X-Frame-Options` et `Content
 cadres que le panneau ouvre lui-même dans son onglet (une règle de session `declarativeNetRequest`, retirée à la
 fermeture de l'application ou de l'onglet). Les cadres de la page visitée et ceux qu'un site s'imbrique MUST ne pas être
 touchés. Une page refusée après un lien suivi dans le site (que la règle ne prend pas) MUST être rouverte une fois par
-l'application. Une page `http` sous une page `https` reste bloquée (contenu mixte). Le site y est un tiers (ses cookies,
-la connexion à un compte ne suivent pas).
+l'application. Une page `http` sous une page `https` reste bloquée (contenu mixte). Le site y est un tiers : ses
+cookies sont ceux d'un tiers (observé par l'utilisateur dans Chrome : les connexions de sa navigation habituelle y sont
+gardées ; Firefox, qui cloisonne les cookies tiers, à vérifier).
 
 L'accès à tous les sites MUST être demandé **à part** du suivi de navigation, par une **vignette flottante** du même
 format que celle du suivi (posée sur le site, dans un coin du cadre, sans lui prendre de hauteur), qui dit ce qu'il

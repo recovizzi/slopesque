@@ -61,3 +61,21 @@
 - [x] 7.4 [e2e] `run/browser.mjs` : recherche, `http` → `https`, repli et contenu mixte, vignette de l'accès, règle de
       session ; scripts `spike/` sur le réseau réel (hors des suites), captures
 - [x] 7.5 [check] `openspec validate add-browser-app --strict`, `pnpm check`, `pnpm build`, la suite `run`
+
+## 8. Précédent et Suivant (2026-12-02)
+
+- [x] 8.1 [spec] « Précédent et Suivant » (`browser-app`) ; la pile et le piège de l'historique de l'onglet, mesurés
+      (décision 14) ; la mémoire `history` (décision 7) ; les connexions gardées dans Chrome (décision 4, observé par
+      l'utilisateur)
+- [x] 8.2 [web] `design/` : icônes `chevronLeft` et `chevronRight` ; `IconButton` grisé quand il est désactivé
+      (`disabled`, `aria-disabled`) ; kit
+- [x] 8.3 [web] `features/browser/history.ts` (la pile, pure) et ses tests ; le suivi transmet la transition
+      (`manual_subframe` ajoute) ; les boutons, Alt+← / Alt+→ ; tests de composant
+- [x] 8.4 [e2e] `run/browser.mjs` : A puis B, Précédent, Suivant, une nouvelle adresse efface Suivant, un lien du site
+      empilé ; l'historique de l'onglet inchangé ; captures (clair, sombre, panneau étroit)
+- [x] 8.5 [check] `openspec validate add-browser-app --strict`, `pnpm check`, `pnpm build`, la suite `run`
+
+## 9. Plein écran (2026-12-02)
+
+- [x] 9.1 [spec] « Plein écran » (`browser-app`) ; [extension] le cadre du panneau délègue le plein écran
+      (`allow="clipboard-write; fullscreen"`, `panel-core.js`) ; [e2e] `run/chat-extras.mjs` (fait sur `main`)

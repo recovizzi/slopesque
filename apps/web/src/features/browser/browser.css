@@ -90,11 +90,7 @@
   white-space: nowrap;
   font: var(--text-sm) var(--font-mono);
 }
-/* Partager blocked (its reason in its tip), a bookmark set (the ribbon filled) */
-.browser-bar .is-blocked {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
+/* a bookmark set (the ribbon filled) */
 .browser-bar .is-marked svg {
   fill: currentColor;
   color: var(--accent);

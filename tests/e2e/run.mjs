@@ -54,7 +54,7 @@ await cards({ a, b });
 await effects({ a, b });
 await appsCommand({ a });
 await apps({ A, a, b });
-await browser({ a, b });
+await browser({ A, a, b });
 await narrowOffline({ A, a, b });
 await restart({ A, a, b, key });
 await persistent();
