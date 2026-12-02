@@ -1,24 +1,5 @@
-/* The Sondage (PollStage.tsx: PollCompose, PollAnswer, Gradient, PollResults) and a poll continued in the chat (PollCard.tsx). */
-.poll-box {
-  display: none;
-}
-.activity-poll .disk-box {
-  display: none;
-}
-.activity-poll .poll-box {
-  display: flex;
-  flex-direction: column;
-  justify-content: safe center;
-  gap: var(--space-5);
-  width: min(100%, 560px);
-  max-height: 100cqh;
-  overflow: auto;
-  padding: var(--space-2) var(--space-1) var(--space-11);
-}
-/* « Le sondage arrive… » (an EmptyState, framed): in the middle of the area */
-.poll-wait {
-  margin: auto;
-}
+/* The Sondage's composition (PollCompose.tsx: its choices and their pictures, the gradient's preview) and the gradient
+   (Gradient.tsx), in the composer (compose/PollComposer.tsx) and in a poll of the chat (PollCard.tsx). */
 .poll-compose {
   display: flex;
   flex-direction: column;

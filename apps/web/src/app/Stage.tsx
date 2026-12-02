@@ -1,4 +1,4 @@
-// The stage: the activity of the room (the chat, the Demi-disque, the Sondage, the Roulette, the cards, Low Tide), or
+// The stage: the activity of the room (the chat, the Demi-disque, the Roulette, the cards, Low Tide), or
 // a page instead of it — the first launch, a refused code, a server down, a room that can't be entered; or a personal
 // app (openspec add-personal-apps): the room's activity then stays mounted, hidden (`.room-stage`), but for the Chat,
 // in the left drawer meanwhile; the open apps stay mounted too (AppsStage), and the launcher goes over it all.
@@ -11,9 +11,9 @@ import { Welcome } from '../features/account/Welcome';
 import { CardsStage } from '../features/cards/CardsStage';
 import { Chat } from '../features/chat/Chat';
 import { DiskStage } from '../features/disk/DiskStage';
-import { PollStage, WheelStage } from '../features/poll/PollWheel';
 import { RoomPage } from '../features/rooms/RoomPage';
 import { WebStage } from '../features/web/WebStage';
+import { WheelStage } from '../features/wheel/WheelStage';
 import { AppsStage } from '../features/apps/AppsStage';
 import { Launcher } from '../features/apps/Launcher';
 
@@ -61,7 +61,6 @@ export function Stage({ blocked, app, launcher, onGameSettings, ...page }: Stage
       <div className="room-stage">
         <div className="chat-stage">{on('chat') && !app && <Chat stage />}</div>
         {on('disk') && <DiskStage />}
-        {on('poll') && <PollStage />}
         {on('wheel') && <WheelStage />}
         {on('cards') && <CardsStage />}
         {on('lowtide') && <WebStage onSettings={onGameSettings} />}

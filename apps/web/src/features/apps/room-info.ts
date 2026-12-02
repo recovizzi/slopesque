@@ -24,7 +24,6 @@ export interface RoomLike {
 const ICON: Record<Activity, IconName> = {
   chat: 'chat',
   disk: 'halfDisk',
-  poll: 'vote',
   wheel: 'wheel',
   cards: 'cards',
   lowtide: 'globe',

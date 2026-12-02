@@ -59,13 +59,13 @@ describe('the registry', () => {
 
 describe('what follows a command', () => {
   test.each([
-    ['/activity ', ['menu', 'chat', 'demi-disque', 'sondage', 'roulette', 'cartes', 'low-tide']],
+    ['/activity ', ['menu', 'chat', 'demi-disque', 'roulette', 'cartes', 'low-tide']],
     ['/activity m', ['menu']],
     ['/activity menu ', []],
     ['/activity car', ['cartes']],
     ['/activity cartes ', ['cartes trou-du-cul', 'cartes tarot', 'cartes coinche', 'cartes holdem']],
     ['/activity cartes tarot ', ['cartes tarot 4', 'cartes tarot 5']],
-    ['/activity sondage ', []],
+    ['/activity roulette ', []],
     ['/effet ', ['firework', 'confetti', 'hit', 'tomato', 'hammer', 'screamer']],
     ['/effet tomato ', ['Toi', 'Hugo', 'Léa', 'Ana Maria']],
     ['/effet tomato hu', ['Hugo']],

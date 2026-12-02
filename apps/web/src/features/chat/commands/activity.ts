@@ -1,7 +1,7 @@
 // /activity (openspec: chat-activity, Commandes du chat): the window of the activities (alone, or « menu », its first
 // suggestion), the window on a kind's formats (`/activity cartes`), the window on a card game's row when it has several
 // numbers of players and none is written (`/activity cartes tarot`, `/activity poker`), or a choice written out
-// (`/activity cartes tarot 5`, `/activity coinche`, `/activity sondage`). The host's choice applies at once,
+// (`/activity cartes tarot 5`, `/activity coinche`, `/activity roulette`). The host's choice applies at once,
 // another player's is a vote (none while one runs); the choice that would change nothing is said, not sent
 // (update-chat-commands, decisions 9 and 10). The server decides.
 import {
@@ -64,7 +64,6 @@ const GAMES: Record<CardGameKey, { code: string; names: string[] }> = {
 const NAMES: Record<Activity, { code: string; names: string[] }> = {
   chat: { code: 'chat', names: ['chat'] },
   disk: { code: 'demi-disque', names: ['demi disque', 'disque', 'disk'] },
-  poll: { code: 'sondage', names: ['sondage', 'poll'] },
   wheel: { code: 'roulette', names: ['roulette', 'roue', 'wheel'] },
   cards: { code: 'cartes', names: ['cartes', 'carte', 'cards'] },
   lowtide: { code: 'low-tide', names: ['low tide', 'lowtide', 'jeux web', 'web'] },
@@ -195,7 +194,7 @@ export const activity: Command = {
       return {
         complete: false,
         outcome: say(
-          `Activité inconnue : « ${arg} ». Par exemple : /activity chat, /activity sondage, /activity cartes tarot, ` +
+          `Activité inconnue : « ${arg} ». Par exemple : /activity chat, /activity roulette, /activity cartes tarot, ` +
             '/activity demi-disque amphitheatre.',
         ),
       };

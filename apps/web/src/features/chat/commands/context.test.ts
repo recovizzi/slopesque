@@ -104,7 +104,7 @@ describe('the activity played, chosen again', () => {
     ['/activity cartes tarot', tarot5, 'open'], // no number: the window on its row, another number to choose
     ['/activity cartes tarot 4', tarot5, 'send'], // the game played, other settings
     ['/activity cartes coinche', at({ activity: cardsChoice('coinche') }), 'Déjà en cours : Coinche.'],
-    ['/activity sondage', at({ activity: { activity: 'poll' } }), 'Déjà en cours : Sondage.'],
+    ['/activity roulette', at({ activity: { activity: 'wheel' } }), 'Déjà en cours : Roulette.'],
     [
       '/activity demi-disque rayon',
       at({ activity: { activity: 'disk', mode: 'ray' } }),
@@ -120,7 +120,7 @@ describe('the activity played, chosen again', () => {
     expect(codes('/activity cartes tarot ', tarot5)).toEqual(['cartes tarot 4']);
     expect(codes('/activity cartes ', tarot5)).toContain('cartes tarot'); // its other number stays
     expect(codes('/activity cartes ', at({ activity: cardsChoice('coinche') }))).not.toContain('cartes coinche');
-    expect(codes('/activity s', at({ activity: { activity: 'poll' } }))).toEqual([]);
+    expect(codes('/activity r', at({ activity: { activity: 'wheel' } }))).toEqual([]);
     expect(codes('/activity cartes holdem ', base)).toEqual([2, 3, 4, 5, 6, 7, 8].map(n => `cartes holdem ${n}`));
   });
 });

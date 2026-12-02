@@ -10,13 +10,11 @@ import { ACT_HELP, SETTINGS_TITLES } from './texts';
 import { Button, ConfirmDialog, Field, Note, Select } from '../../design';
 import { activityAlone } from '../../features/activity-picker/kinds';
 import { DiskSettings } from '../../features/disk/DiskSettings';
-import { PollSettings } from '../../features/poll/PollWheel';
 import { WebSettings } from '../../features/web/WebSettings';
 
 /** The settings of the activity, for the host. */
 function ActivitySettings({ act }: { act: string }) {
   if (act === 'disk') return <DiskSettings />;
-  if (act === 'poll') return <PollSettings />;
   if (act === 'lowtide') return <WebSettings />;
   if (act === 'cards') return <CardsSettings />;
   if (act === 'wheel')
@@ -62,7 +60,7 @@ export function GameTab() {
       <hr className="sep" />
       <h3 className="section">{SETTINGS_TITLES[act]}</h3>
       <ActivitySettings act={act} />
-      {(act === 'disk' || act === 'poll' || act === 'cards') && (
+      {(act === 'disk' || act === 'cards') && (
         <Note>Les changements faits pendant un tour en cours s'appliquent à sa fin.</Note>
       )}
       {key && (

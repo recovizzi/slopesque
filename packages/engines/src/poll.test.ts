@@ -35,7 +35,7 @@ describe('Sondage', () => {
     expect(o.ranked[0]).toMatchObject({ value: 2 });
     expect(o.winner).toBe('fromage');
   });
-  it("a tie for number 1 is broken by the host's answer", () => {
+  it("a tie for number 1 is broken by the author's answer", () => {
     const p = {
       kind: 'choices' as const,
       question: 'Où ?',
