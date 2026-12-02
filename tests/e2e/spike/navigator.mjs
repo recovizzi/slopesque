@@ -11,6 +11,7 @@ export async function navigator({ allSites = true, tracking = true, out }) {
   await startServer();
   const key = admin('rooms:create', '--name', 'Spike (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
   const A = await player('light', { tracking, allSites });
+  await A.ctx.unroute('https://www.google.com/**'); // the real Google, not the suites' stand-in
   const { page, frame: f } = await A.open({ w: 1000, h: 720 });
   const welcome = f.locator('.room-card.welcome');
   await welcome.waitFor();
@@ -21,6 +22,10 @@ export async function navigator({ allSites = true, tracking = true, out }) {
   await f.locator('.modal').getByRole('button', { name: 'Ajouter' }).click();
   await f.locator('.room-row', { hasText: key }).getByRole('button', { name: 'Rejoindre' }).click();
   await f.locator('.chat-stage .chat').waitFor();
+  await f
+    .locator('.backdrop')
+    .click({ force: true, timeout: 2000 })
+    .catch(() => {}); // the settings drawer left open by the first visit
   await f.locator('.app-rail').getByRole('button', { name: 'Applications', exact: true }).click();
   await f.locator('.launcher').getByRole('button', { name: 'Navigateur', exact: true }).click();
   const pane = f.locator('.app-pane[data-app="web"]'),
