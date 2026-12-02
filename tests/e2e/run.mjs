@@ -22,6 +22,7 @@ import { persistent } from './run/persistent.mjs';
 import { pictures } from './run/pictures.mjs';
 import { picturesExtras } from './run/pictures-extras.mjs';
 import { restart } from './run/restart.mjs';
+import { scrollThumb } from './run/scroll-thumb.mjs';
 import { colour, roomsAccount } from './run/rooms-account.mjs';
 import { unread } from './run/unread.mjs';
 import { webDown } from './run/web-down.mjs';
@@ -32,6 +33,7 @@ const key = admin('rooms:create', '--name', 'Les pays (e2e)').match(/[A-Z0-9]{4}
 
 const { A, B, a, b } = await chat({ key });
 await chatExtras({ A, B, a, b });
+await scrollThumb({ A, a });
 await mentions({ A, B, a, b });
 await specialMentions({ A, B, a, b });
 await messageEdit({ A, B, a, b });
