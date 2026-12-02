@@ -16,5 +16,5 @@
 
 - [x] 3.1 [e2e] `run/apps.mjs` : lanceur, Sondage, chat dans le volet, Salon, réaffichage, 5 puis une 6e, ✕,
       rechargement, défilement à 360 px, point du Salon (une mention ; mon tour et un vote : tests de `room-info`) ; captures clair et sombre
-- [ ] 3.2 [check] `openspec validate add-personal-apps --strict`, `pnpm check`, `pnpm build` (morceaux séparés), la
+- [x] 3.2 [check] `openspec validate add-personal-apps --strict`, `pnpm check`, `pnpm build` (morceaux séparés), la
       suite `run`
