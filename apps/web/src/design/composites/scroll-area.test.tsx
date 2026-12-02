@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
-// ScrollArea (openspec: add-poll-app): the thumb drawn from the area's own measures (its length and start as parts of the
-// area; none while everything fits), the area's ref and attributes on the scrolling element, the bar decorative.
-import { cleanup, render, screen } from '@testing-library/react';
+// ScrollArea (openspec: add-poll-app, update-scroll-area): the thumb drawn from the area's own measures (its length and
+// start as parts of the area; none while everything fits), the area's ref and attributes on the scrolling element, the
+// bar hidden from the reader; the thumb dragged (the scroll follows the pointer), a page on the track, grown near the
+// pointer and while dragged.
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ScrollArea } from '..';
-import { thumbOf } from './ScrollArea';
+import { dragScroll, pageToward, thumbOf } from './ScrollArea';
 
 afterEach(cleanup);
 
@@ -30,6 +32,106 @@ describe('thumbOf', () => {
   });
 });
 
+describe('dragScroll', () => {
+  const rail = { size: 1000, view: 250, track: 250 };
+  test('the travel along the track, as much of the content (track 250 px for 1000 px: × 4)', () => {
+    expect(dragScroll(100, 25, rail)).toBe(200);
+    expect(dragScroll(400, -50, rail)).toBe(200);
+    expect(dragScroll(0, 10, { size: 600, view: 300, track: 200 })).toBe(30);
+  });
+  test('held between the start and the end (size − view)', () => {
+    expect(dragScroll(100, -100, rail)).toBe(0);
+    expect(dragScroll(700, 100, rail)).toBe(750);
+  });
+  test('no track measured: the scroll stays', () => {
+    expect(dragScroll(120, 40, { ...rail, track: 0 })).toBe(120);
+  });
+});
+
+describe('pageToward', () => {
+  const thumb = { len: 0.25, at: 0.5 }; // 100 → 150 px of a 200 px track
+  test('before the thumb: a page back; after it: a page on; on it: nothing', () => {
+    expect(pageToward(20, thumb, 200)).toBe(-1);
+    expect(pageToward(180, thumb, 200)).toBe(1);
+    expect(pageToward(120, thumb, 200)).toBe(0);
+  });
+});
+
+/** A vertical area that overflows: 1000 px of content seen through 250 px (its track 250 px too). */
+function overflowing() {
+  const spies = [
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(1000),
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(250),
+  ];
+  const r = render(<ScrollArea aria-label="Zone">overflows</ScrollArea>);
+  const root = r.container.firstElementChild as HTMLElement;
+  const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+  return { root, view: screen.getByLabelText('Zone'), track: q('.scroll-track'), thumb: q('.scroll-thumb'), spies };
+}
+
+describe('ScrollArea: the pointer', () => {
+  test('the thumb dragged: the scroll follows the pointer, the area held (data-grip) until it is let go', () => {
+    const { root, view, thumb, spies } = overflowing();
+    try {
+      fireEvent.pointerDown(thumb, { button: 0, pointerId: 1, clientX: 5, clientY: 10 });
+      expect(root.dataset.grip).toBe('drag');
+      fireEvent.pointerMove(thumb, { pointerId: 1, clientX: 400, clientY: 35 }); // 25 px down, outside the area
+      expect(view.scrollTop).toBe(100);
+      fireEvent.pointerMove(thumb, { pointerId: 2, clientY: 200 }); // another pointer: ignored
+      expect(view.scrollTop).toBe(100);
+      fireEvent.pointerUp(thumb, { pointerId: 1, clientX: 400, clientY: 35 });
+      expect(root.dataset.grip).toBeUndefined();
+      fireEvent.pointerMove(thumb, { pointerId: 1, clientY: 200 }); // let go: nothing follows
+      expect(view.scrollTop).toBe(100);
+    } finally {
+      spies.forEach(s => s.mockRestore());
+    }
+  });
+
+  test('near the edge (the track hovered) the thumb grows; it stays grown while dragged', () => {
+    const { root, track, thumb, spies } = overflowing();
+    try {
+      fireEvent.pointerEnter(track);
+      expect(root.dataset.grip).toBe('near');
+      fireEvent.pointerDown(thumb, { button: 0, pointerId: 1, clientY: 10 });
+      fireEvent.pointerLeave(track);
+      expect(root.dataset.grip).toBe('drag');
+      fireEvent.pointerUp(thumb, { pointerId: 1, clientX: 900, clientY: 900 });
+      expect(root.dataset.grip).toBeUndefined();
+    } finally {
+      spies.forEach(s => s.mockRestore());
+    }
+  });
+
+  test('a press on the track outside the thumb: a page towards it; the right button: nothing', () => {
+    const { view, track, spies } = overflowing();
+    const by = vi.fn();
+    view.scrollBy = by as typeof view.scrollBy;
+    const rect = vi.spyOn(track, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 12, 250));
+    try {
+      fireEvent.pointerDown(track, { button: 0, clientY: 200 }); // the thumb is 0 → 62.5 px
+      expect(by).toHaveBeenLastCalledWith({ top: 250 * 0.9 });
+      fireEvent.pointerDown(track, { button: 2, clientY: 200 });
+      expect(by).toHaveBeenCalledTimes(1);
+    } finally {
+      rect.mockRestore();
+      spies.forEach(s => s.mockRestore());
+    }
+  });
+
+  test('the wheel over the track scrolls the view', () => {
+    const { view, track, spies } = overflowing();
+    const by = vi.fn();
+    view.scrollBy = by as typeof view.scrollBy;
+    try {
+      fireEvent.wheel(track, { deltaY: 3, deltaMode: 1 });
+      expect(by).toHaveBeenCalledWith({ top: 48 });
+    } finally {
+      spies.forEach(s => s.mockRestore());
+    }
+  });
+});
+
 describe('ScrollArea', () => {
   test("the ref and the attributes are the scrolling element's; its class and the orientation the root's", () => {
     const ref = createRef<HTMLDivElement>();
@@ -51,7 +153,16 @@ describe('ScrollArea', () => {
     expect(view.className).toBe('scroll-area-view row');
   });
 
-  test('no thumb while the content fits; a decorative one (aria-hidden) when it overflows', () => {
+  test('the scrolling element as a list (`as`): its lines are its children', () => {
+    const { container } = render(
+      <ScrollArea as="ul" viewClassName="lines">
+        <li>un</li>
+      </ScrollArea>,
+    );
+    expect(container.querySelector('ul.scroll-area-view.lines > li')?.textContent).toBe('un');
+  });
+
+  test('no thumb while the content fits; one hidden from the reader (aria-hidden) when it overflows', () => {
     const { container, unmount } = render(<ScrollArea>fits</ScrollArea>);
     expect(container.querySelector('.scroll-thumb')).toBeNull();
     unmount();
@@ -59,8 +170,8 @@ describe('ScrollArea', () => {
     const view = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(100);
     try {
       const r = render(<ScrollArea>overflows</ScrollArea>);
-      const thumb = r.container.querySelector<HTMLElement>('.scroll-thumb');
-      expect(thumb?.getAttribute('aria-hidden')).toBe('true');
+      const thumb = r.container.querySelector<HTMLElement>('.scroll-track > .scroll-thumb');
+      expect(thumb?.parentElement?.getAttribute('aria-hidden')).toBe('true');
       expect(thumb?.style.getPropertyValue('--len')).toBe('0.25');
     } finally {
       height.mockRestore();
