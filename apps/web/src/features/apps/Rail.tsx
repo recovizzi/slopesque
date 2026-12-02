@@ -4,8 +4,8 @@
 // red dot — in a row of their own that scrolls sideways (the wheel, a mouse drag, a thin scrollbar) while Salon and
 // Applis stay put. A bubble's dot hidden by the scrolling shows on Applis. Moves: motion.ts. Look: rail.css.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { cls, cssVars, Icon, Pressable, type IconName } from '../../design';
-import { MOVE_MS, reduced, useFlip, useScrollThumb, useSideScroll } from './motion';
+import { cls, cssVars, Icon, Pressable, ScrollArea, type IconName } from '../../design';
+import { MOVE_MS, reduced, useFlip, useSideScroll } from './motion';
 import { appColor, appOf, shortName } from './registry';
 import { useApps } from './store';
 
@@ -78,7 +78,6 @@ function OpenApps({ onHiddenDot }: { onHiddenDot: (hidden: boolean) => void }) {
   const order = shown.map(x => `${x.id}${x.gone ? '-' : ''}`).join(' ');
   useFlip(box, order);
   useSideScroll(box);
-  const thumb = useScrollThumb(box, order);
   // the app shown is at the left: the row scrolled back to it
   const first = ids[0] ?? '';
   useLayoutEffect(() => {
@@ -106,40 +105,37 @@ function OpenApps({ onHiddenDot }: { onHiddenDot: (hidden: boolean) => void }) {
   }, [dotted, onHiddenDot]);
 
   return (
-    <div className="app-open-box">
-      <div className="app-open" ref={box}>
-        {shown.map(({ id, gone }) => {
-          const a = appOf(id);
-          if (!a) return null;
-          const on = !gone && id === active && !launcher,
-            dot = !gone && !!dots[id];
-          return (
-            <div
-              key={id}
-              className={cls('app-bubble', on && 'is-on', gone && 'is-leaving')}
-              data-flip={id}
-              data-dot={dot || undefined}
-              inert={gone || undefined}
-            >
-              <Bubble
-                kind="app"
-                label={dot ? `${a.name}, nouveauté` : a.name}
-                name={shortName(a)}
-                tip={a.name}
-                icon={a.icon}
-                color={appColor(a)}
-                on={on}
-                dot={dot}
-                onClick={() => launch(id)}
-                onClose={() => askClose(id)}
-                closeLabel={`Fermer ${a.name}`}
-              />
-            </div>
-          );
-        })}
-      </div>
-      {thumb && <span className="app-thumb" aria-hidden="true" style={cssVars({ w: thumb.w, x: thumb.x })} />}
-    </div>
+    <ScrollArea orientation="horizontal" viewClassName="app-open" ref={box}>
+      {shown.map(({ id, gone }) => {
+        const a = appOf(id);
+        if (!a) return null;
+        const on = !gone && id === active && !launcher,
+          dot = !gone && !!dots[id];
+        return (
+          <div
+            key={id}
+            className={cls('app-bubble', on && 'is-on', gone && 'is-leaving')}
+            data-flip={id}
+            data-dot={dot || undefined}
+            inert={gone || undefined}
+          >
+            <Bubble
+              kind="app"
+              label={dot ? `${a.name}, nouveauté` : a.name}
+              name={shortName(a)}
+              tip={a.name}
+              icon={a.icon}
+              color={appColor(a)}
+              on={on}
+              dot={dot}
+              onClick={() => launch(id)}
+              onClose={() => askClose(id)}
+              closeLabel={`Fermer ${a.name}`}
+            />
+          </div>
+        );
+      })}
+    </ScrollArea>
   );
 }
 

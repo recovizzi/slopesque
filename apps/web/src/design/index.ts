@@ -59,6 +59,7 @@ export { Who } from './composites/Who';
 export { ConfirmDialog, type ConfirmDialogProps } from './composites/ConfirmDialog';
 export { Menu, MenuItem, type MenuProps } from './composites/Menu';
 export { Toolbar, type ToolbarProps } from './composites/Toolbar';
+export { ScrollArea, type ScrollAreaProps } from './composites/ScrollArea';
 export { Toast, Toaster, type ToastItem, type ToastProps, type ToasterProps } from './composites/Toast';
 export { useNow } from './clock';
 export { Countdown, type CountdownProps } from './composites/Countdown';

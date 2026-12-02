@@ -179,3 +179,24 @@ body.kit #app {
   right: var(--space-3);
 }
 /* Thumb around an Avatar (the profile photo): the box of the Avatar's size */
+
+/* ScrollArea demonstration (composites/ScrollAreas.tsx) */
+.kit-scroll-v {
+  width: 160px;
+  max-height: 140px;
+}
+.kit-scroll-lines {
+  padding-right: var(--space-3);
+}
+.kit-scroll-lines p {
+  margin: 0 0 var(--space-2);
+}
+.kit-scroll-h {
+  width: 240px;
+}
+.kit-scroll-chips {
+  display: flex;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  white-space: nowrap;
+}

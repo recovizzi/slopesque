@@ -15,7 +15,7 @@ import { activeIds } from '@slopesque/shared';
 import { useServerNow } from '../../../app/hooks';
 import { request } from '../../../app/net';
 import { useStore } from '../../../app/store';
-import { Button, Note, StageHead, StageLayout } from '../../../design';
+import { Button, Note, ScrollArea, StageHead, StageLayout } from '../../../design';
 import { emptyDraft, onlineCount, type Draft } from '../model';
 import { PollCompose } from '../PollCompose';
 import { canSend, postBody, summary, type SendSettings } from './send';
@@ -93,7 +93,7 @@ export function PollComposer({
         </div>
       }
     >
-      <div className="poll-composer-body">
+      <ScrollArea className="poll-composer-body" viewClassName="poll-composer-form">
         <PollCompose draft={draft} onDraft={setDraft} note={note} onNote={setNote} />
         <SendSettingsBlock
           value={settings}
@@ -102,7 +102,7 @@ export function PollComposer({
           members={members}
           online={online}
         />
-      </div>
+      </ScrollArea>
     </StageLayout>
   );
 }
