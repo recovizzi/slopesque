@@ -41,8 +41,8 @@ const manifest = {
   content_security_policy: { extension_pages: "script-src 'self'; object-src 'self'" },
   // alarms: the icon's badge, counted once a minute while the panel is closed (no install warning, Chrome nor Firefox);
   // declarativeNetRequestWithHostAccess: the session rule that lets a site refusing frames show in the Navigateur's own
-  // frame (apps/web features/browser/bypass.ts) — no warning (Chrome nor Firefox, where it can't be optional), it acts
-  // only on the sites given by optional_host_permissions
+  // frame (apps/web features/browser/bypass.ts; add-browser-app, design.md decision 4) — no warning (Chrome nor
+  // Firefox, where it can't be optional), it acts only on the sites given by optional_host_permissions
   permissions: ['storage', 'activeTab', 'scripting', 'alarms', 'declarativeNetRequestWithHostAccess'],
   // the Navigateur app follows the address of the site it frames and sees a site refuse the frame (openspec:
   // add-browser-app, design.md decisions 3 and 4): asked at its first use, from a click — no warning at install
@@ -50,8 +50,9 @@ const manifest = {
   optional_permissions: ['webNavigation'],
   // the shortcut (changed in the browser's shortcuts page; Firefox: in the Extension tab too)
   commands: { 'toggle-panel': { suggested_key: { default: 'Alt+Shift+S' }, description: `Ouvrir ou fermer ${name}` } },
-  // asked when « Rester ouvert sur toutes les pages » is turned on (panel-persistence), and with the Navigateur's
-  // tracking (its frame shown even by a site refusing frames)
+  // asked when « Rester ouvert sur toutes les pages » is turned on (panel-persistence), and by the Navigateur's own card
+  // or « Afficher quand même », apart from its tracking (its frame shown even by a site refusing frames; add-browser-app,
+  // design.md decision 12)
   optional_host_permissions: ['https://*/*', 'http://*/*'],
   web_accessible_resources: [{ resources: ['app/*'], matches: ['<all_urls>'] }], // framed by the panel
   browser_specific_settings: {
