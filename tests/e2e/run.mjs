@@ -2,6 +2,7 @@
 // The steps (one file per milestone, in `run/`) are run in order, the players and pages passed explicitly.
 import { admin, failures, prepareShots, startServer, stopServer } from './lib.mjs';
 import { apps } from './run/apps.mjs';
+import { browser } from './run/browser.mjs';
 import { cards } from './run/cards.mjs';
 import { effects } from './run/effects.mjs';
 import { chat } from './run/chat.mjs';
@@ -51,6 +52,7 @@ await iconBadge({ A, a, b, key });
 await cards({ a, b });
 await effects({ a, b });
 await apps({ A, a, b });
+await browser({ a, b });
 await narrowOffline({ A, a, b });
 await restart({ A, a, b, key });
 await persistent();

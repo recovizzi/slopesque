@@ -151,7 +151,7 @@ export function BrowserApp() {
           <Note as="span">
             {track === 'none'
               ? 'Le suivi de navigation n’est pas possible ici : l’adresse n’est pas suivie, le partage est bloqué.'
-              : 'Suivi de navigation refusé : l’adresse affichée ne suit pas tes clics dans le site, le partage est bloqué, et un site qui refuse l’affichage ici montre la page d’erreur du navigateur.'}
+              : 'Suivi de navigation non autorisé : l’adresse affichée ne suit pas tes clics dans le site, le partage est bloqué, et un site qui refuse l’affichage ici montre la page d’erreur du navigateur.'}
           </Note>
           {track === 'off' && (
             <Button variant="ghost" size="sm" onClick={() => void askOnce(false, setAsked)}>

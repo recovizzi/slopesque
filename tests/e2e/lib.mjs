@@ -168,8 +168,15 @@ const fontEnv = await emojiFont();
 const PAGE = `<!doctype html><html lang="fr"><body style="margin:0;font:16px system-ui;background:#e9eef3">
   <div style="padding:40px;max-width:620px;color:#556"><h1>Une page quelconque</h1>${'<p>Lorem ipsum dolor sit amet. '.repeat(12)}</p></div></body></html>`;
 
-/** A browser with the extension (a copy allowed on the test page), as a new player. */
-export async function player(scheme = 'light', { presetServer = true, allSites = false } = {}) {
+// The Navigateur's test sites (openspec: add-browser-app), served here (no network): a site of two pages, a site that
+// refuses the frame (X-Frame-Options), a page http (under the https test page: mixed content, blocked)
+export const SITES = { ok: 'https://site.test', refuse: 'https://refuse.test', plain: 'http://plain.test' };
+const site = (title, bg, body) => `<!doctype html><html lang="fr"><head><title>${title}</title></head>
+  <body style="margin:0;padding:32px;font:18px system-ui;background:${bg};color:#fff"><h1>${title}</h1>${body}</body></html>`;
+
+/** A browser with the extension (a copy allowed on the test page), as a new player. `tracking`: the Navigateur's
+ *  optional permission (webNavigation) already given (the browser's prompt can't be clicked headless). */
+export async function player(scheme = 'light', { presetServer = true, allSites = false, tracking = false } = {}) {
   const ext = fs.mkdtempSync(path.join(os.tmpdir(), 'slp-ext-'));
   fs.cpSync(path.join(ROOT, 'apps/extension/dist/extension'), ext, { recursive: true });
   const mf = JSON.parse(fs.readFileSync(path.join(ext, 'manifest.json'), 'utf8'));
@@ -179,6 +186,7 @@ export async function player(scheme = 'light', { presetServer = true, allSites =
     JSON.stringify({
       ...mf,
       host_permissions: allSites ? ['<all_urls>'] : ['https://example.org/*'],
+      permissions: tracking ? [...mf.permissions, 'webNavigation'] : mf.permissions,
     }),
   );
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'slp-profile-'));
@@ -191,6 +199,20 @@ export async function player(scheme = 'light', { presetServer = true, allSites =
     args: ['--headless=new', `--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
   });
   await ctx.route('https://example.org/**', r => r.fulfill({ contentType: 'text/html', body: PAGE }));
+  await ctx.route(`${SITES.ok}/**`, r =>
+    r.fulfill({
+      contentType: 'text/html',
+      body: r.request().url().endsWith('/page-2')
+        ? site('Page 2 du site de test', '#2a6f97', '<p>On a suivi un lien.</p>')
+        : site('Site de test', '#1b4b6e', '<p><a id="next" href="/page-2" style="color:#ffd166">Page suivante</a></p>'),
+    }),
+  );
+  await ctx.route(`${SITES.refuse}/**`, r =>
+    r.fulfill({ contentType: 'text/html', headers: { 'x-frame-options': 'DENY' }, body: site('Refus', '#7a2e2e', '') }),
+  );
+  await ctx.route(`${SITES.plain}/**`, r =>
+    r.fulfill({ contentType: 'text/html', body: site('Page http', '#555', '') }),
+  );
   const sw = ctx.serviceWorkers()[0] ?? (await ctx.waitForEvent('serviceworker'));
   for (let k = 0; k < 40 && !(await sw.evaluate(() => !!globalThis.chrome?.storage?.local)); k++)
     await new Promise(r => setTimeout(r, 100));
