@@ -31,6 +31,16 @@ button.key-badge:hover {
 .key-badge.is-fail {
   color: var(--danger);
 }
+/* in the header of a narrow panel, beside the apps' bubbles: its icon only (the key in its accessible name, copied on a
+   click) */
+@media (max-width: 560px) {
+  .bar:has(.app-rail) .key-badge:not(.is-ok, .is-fail) span {
+    display: none;
+  }
+  .bar:has(.app-rail) button.key-badge {
+    min-width: 0;
+  }
+}
 .key-badge.big {
   padding: var(--space-3) var(--space-7);
   font-size: var(--text-lg);

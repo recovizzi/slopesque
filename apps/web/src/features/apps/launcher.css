@@ -1,0 +1,176 @@
+/* The applications mode on the stage (openspec add-personal-apps): the room's activity or the apps' panes (AppsStage.tsx,
+   kept mounted, hidden), the launcher over the stage (Launcher.tsx, the frosted variant of the mockup), the
+   confirmations' subject (AppDialogs.tsx). Its own geometry and colours: the properties below. */
+.launcher {
+  --app-tile-w: 92px; /* the grid's least column */
+  --app-soon: color-mix(in srgb, var(--text) 16%, transparent);
+  --app-veil: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+
+/* ——— the stage: the room's activity, or the apps (kept mounted, hidden) ——— */
+.room-stage {
+  display: contents;
+}
+.apps-stage {
+  display: none;
+}
+body.app-on .room-stage {
+  display: none;
+}
+body.app-on:not(.room-blocked) .apps-stage {
+  display: block;
+  height: 100%;
+}
+.app-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  height: 100%;
+  padding: var(--space-8);
+  overflow: auto;
+}
+.app-pane[hidden] {
+  display: none;
+}
+
+/* ——— the launcher: a frosted veil over the stage only, the stage blurred under it ——— */
+body.launcher-open .stage {
+  overflow: hidden;
+}
+body.launcher-open .stage > :not(.launcher),
+body.launcher-open .room-stage > * {
+  filter: blur(8px);
+}
+.launcher {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-viewer);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-12) var(--space-12) 0;
+  background: var(--app-veil);
+  color: var(--text);
+}
+.launcher-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.launcher-title {
+  flex: 1;
+  min-width: 0;
+}
+.launcher-title h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+.launcher-title p {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.launcher-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--app-tile-w), 1fr));
+  gap: var(--space-8) var(--space-4);
+  align-content: start;
+  margin: 0;
+  padding: var(--space-4) 0 var(--space-12);
+  overflow-y: auto;
+  list-style: none;
+}
+.launcher-grid > li {
+  display: flex;
+  justify-content: center;
+}
+.app-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  text-align: center;
+  cursor: pointer;
+}
+.app-tile:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.app-tile .app-ico {
+  --app-ico: 60px;
+  box-shadow: var(--shadow-pop);
+}
+.app-tile-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+}
+/* open: a dot under its name, as in a dock */
+.app-tile.is-open .app-tile-name::after {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 5px;
+  margin: var(--space-2) auto 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+.app-tile.is-soon {
+  cursor: default;
+}
+.app-tile.is-soon .app-ico {
+  background: var(--app-soon);
+  box-shadow: none;
+  outline: 1.5px dashed color-mix(in srgb, currentColor 45%, transparent);
+  outline-offset: -1.5px;
+  color: inherit;
+  opacity: 0.75;
+}
+.app-tile.is-soon .app-tile-name {
+  opacity: 0.75;
+}
+@media (max-width: 560px) {
+  .launcher {
+    --app-tile-w: 84px;
+    padding: var(--space-8) var(--space-8) 0;
+  }
+}
+
+/* ——— the confirmations: the apps concerned ——— */
+.confirm-apps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: var(--space-4) 0;
+}
+.confirm-apps .app-ico {
+  --app-ico: 44px;
+}
+.confirm-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.confirm-app.is-out .app-ico {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+.confirm-app.is-out > span:last-child {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.confirm-arrow {
+  color: var(--muted);
+  font-size: var(--text-xl);
+}
