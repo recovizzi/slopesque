@@ -77,8 +77,8 @@ export async function appPolls({ G, H, h, g, key }) {
     `every setting as a pill from the start (${s1.join(', ')} / ${s2.join(', ')})`,
   );
   check(
-    (await said(hc1, '.chat-poll-goal')) === '0 / 2 votes pour valider · 2 en ligne',
-    'the way to its minimum: « 0 / 2 votes pour valider · 2 en ligne »',
+    (await said(hc1, '.chat-poll-goal')) === '0 / 2 votes pour valider · 2 attendus',
+    'the way to its minimum: « 0 / 2 votes pour valider · 2 attendus »',
   );
   check(
     (await hc1.getByRole('button', { name: 'Terminer le sondage' }).count()) === 0 &&
@@ -108,7 +108,7 @@ export async function appPolls({ G, H, h, g, key }) {
     await until(
       async () =>
         (await said(gc1, '.chat-poll-who')) === 'Hugo ✓' &&
-        (await said(gc1, '.chat-poll-goal')) === '1 / 2 votes pour valider · 2 en ligne',
+        (await said(gc1, '.chat-poll-goal')) === '1 / 2 votes pour valider · 2 attendus',
     ),
     'Léa sees who answered (Hugo ✓, not what) and 1 / 2 votes',
   );
@@ -136,11 +136,17 @@ export async function appPolls({ G, H, h, g, key }) {
   check(
     await until(
       async () =>
-        (await said(hc2, '.chat-poll-goal')) === '1 / 1 vote pour valider · 2 en ligne' &&
+        (await said(hc2, '.chat-poll-goal')) === '1 / 1 vote pour valider · 2 attendus' &&
         (await hc2.locator('.chat-poll-who').count()) === 0 &&
         (await hc2.locator('.chat-poll-pills .tag.ok').count()) === 1,
     ),
     'secret: Hugo sees 1 vote, not who; the minimum reached, its pill green',
+  );
+  check(
+    (await hc2.evaluate(e => e.classList.contains('is-open'))) &&
+      (await gc2.evaluate(e => e.classList.contains('is-open'))) &&
+      (await gc2.locator('.chat-poll-pills .tag.ok').count()) === 1,
+    'the minimum reached only validates: the poll stays open until Hugo, the other expected voter, answers',
   );
   await shot(g.page, '47b-app-poll-gradient-answered-dark');
   await hc2.scrollIntoViewIfNeeded();
@@ -178,6 +184,17 @@ export async function appPolls({ G, H, h, g, key }) {
   check(
     (await gc2.locator('.poll-temps li').count()) === 4 && (await gc2.locator('[data-names]').count()) === 0,
     'its 4 temperatures, nobody named (secret)',
+  );
+  const names = async c =>
+    (await c.locator('.chat-poll-panel').textContent()).replace(/Ton sondage|Sondage de Léa/, '');
+  check(
+    (await gc2.locator('.chat-poll-who').count()) === 0 &&
+      (await hc2.locator('.chat-poll-who').count()) === 0 &&
+      (await hc2.locator('[data-names]').count()) === 0 &&
+      !(await names(gc2)).includes('Hugo') &&
+      !(await names(hc2)).includes('Hugo') &&
+      !(await names(gc2)).includes('Toi'),
+    'secret, closed: no chip, no name, no tooltip, not even for its author (Léa) or for the one who voted (Hugo)',
   );
   await gc2.scrollIntoViewIfNeeded();
   await shot(g.page, '47c-app-poll-validated-dark');
