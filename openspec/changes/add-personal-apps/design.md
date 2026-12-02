@@ -90,6 +90,6 @@ monte du bas en fondu ; une fermée reste un instant (gardée par l'état), desc
 
 ### 8. Largeur étroite
 
-Sous 560 px de panneau : bulles de 34 px sans nom (le nom reste le nom accessible et l'infobulle), la marque sans son
+Aucune bulle n'écrit son nom (décision du 2026-12-02 : lourd, l'icône parle, l'infobulle le dit ; il n'y a plus de nom court au registre). Sous 560 px de panneau : bulles de 34 px au lieu de 40 (le nom reste le nom accessible et l'infobulle), la marque sans son
 nom, la clé réduite à son icône (copie au clic, la clé dans son nom accessible). La ✕ reste visible sur chaque bulle
 (décision « ✕ toujours visible »). Rejeté : deux rangées (maquette B, ~50 px de hauteur en moins pour la scène).

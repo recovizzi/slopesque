@@ -1,6 +1,5 @@
 // The personal apps (openspec add-personal-apps, « Registre des applications »): the same for every player. Each one
-// says its name (and a short one for its bubble), its icon, its colour (a hue, drawn as a player's colour), whether it
-// can be opened yet, where its memory lives (useAppMemory: shared by the rooms, or per room for an app with server
+// says its name, its icon, its colour (a hue, drawn as a player's colour), whether it can be opened yet, where its memory lives (useAppMemory: shared by the rooms, or per room for an app with server
 // data), what closing it loses, whether it fills its pane (a framed site: no padding, no scroll), and its entry point — a dynamic import(): its own chunk, loaded on its first opening.
 // A new app: one entry here, its folder in features/.
 import type { ComponentType } from 'react';
@@ -14,8 +13,6 @@ export type AppModule = Promise<{ default: ComponentType }>;
 export interface AppDef {
   id: string;
   name: string;
-  /** The bubble's label when the name is long (« Paquets »). */
-  short?: string;
   icon: IconName;
   /** Its colour's hue (hueColor: the players' formula). */
   hue: number;
@@ -69,7 +66,6 @@ export const APPS: readonly AppDef[] = [
   {
     id: 'decks',
     name: 'Paquets de cartes',
-    short: 'Paquets',
     icon: 'cards',
     hue: 150,
     status: 'soon',
@@ -80,7 +76,6 @@ export const APPS: readonly AppDef[] = [
   {
     id: 'stickers',
     name: 'Stickers et emoji',
-    short: 'Stickers',
     icon: 'smile',
     hue: 44,
     status: 'soon',
@@ -105,4 +100,3 @@ export const openable = (id: string) => {
 /** The app's colour. */
 export const appColor = (a: AppDef) => hueColor(a.hue);
 /** Its bubble's label. */
-export const shortName = (a: AppDef) => a.short ?? a.name;

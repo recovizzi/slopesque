@@ -10,7 +10,7 @@ le changement voisin `add-poll-app` (son contenu et son serveur), branché ici p
 
 ## What Changes
 
-- **Un registre d'applications** côté web : chacune déclare son identifiant, son nom (et un nom court pour sa bulle),
+- **Un registre d'applications** côté web : chacune déclare son identifiant, son nom,
   son icône, sa couleur (une teinte, comme les joueurs), son état (`prête` ou « Bientôt »), sa mémoire (partagée entre
   les salons, ou propre à chaque salon quand elle a des données serveur) et son chargement **à la demande** (un
   morceau de code séparé, rien chargé avant la première ouverture). Inscrites : **Sondage** (prête), et en « Bientôt »
@@ -18,7 +18,7 @@ le changement voisin `add-poll-app` (son contenu et son serveur), branché ici p
 - **L'en-tête** : entre la marque et la clé du salon, la bulle **Salon** (toujours nommée « Salon », l'icône de
   l'activité en cours, une infobulle qui la décrit, un point rouge quand le salon me demande quelque chose pendant que
   je suis dans une application : mon tour à la table, un vote qui m'attend, une mention), un séparateur vertical, la
-  bulle **Applis** (le lanceur), puis **jusqu'à 5 bulles d'applications ouvertes** (leur nom en petit dessous, une ✕
+  bulle **Applis** (le lanceur), puis **jusqu'à 5 bulles d'applications ouvertes** (l'icône seule, sans nom dessous : le nom est dans l'infobulle, une ✕
   toujours visible), la plus récemment ouverte ou affichée à gauche. Animations : une application rouverte remonte à
   gauche, une nouvelle arrive par le bas, une fermée descend et disparaît (rien sous « Animations réduites »). Trop
   nombreuses : **seules** les applications ouvertes défilent horizontalement (molette, glisser, ascenseur fin) ;
@@ -36,7 +36,7 @@ le changement voisin `add-poll-app` (son contenu et son serveur), branché ici p
   l'ouverture du panneau ; une petite API (`useAppMemory`) garde la mémoire de chaque application, effacée à sa
   fermeture.
 - **Les notifications** d'une application : un point rouge sur sa bulle (`useAppDot`), effacé quand elle s'affiche.
-- **360 px** : les mêmes règles en plus petit (bulles sans nom, clé réduite à son icône, marque sans son nom).
+- **360 px** : les mêmes règles en plus petit (bulles de 34 px, clé réduite à son icône, marque sans son nom).
 
 ## Impact
 
