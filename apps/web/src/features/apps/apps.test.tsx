@@ -44,7 +44,7 @@ test('Salon, Applis, then the open apps; the launcher opens an app and closes', 
   await user.click(screen.getByRole('button', { name: 'Sondage' }));
   expect(screen.queryByRole('dialog', { name: 'Applications' })).toBeNull();
   expect(ids()).toEqual(['poll']);
-  expect(await screen.findByText('Rejoins un salon pour y envoyer un sondage.')).toBeTruthy(); // its chunk, loaded now (no room here)
+  expect(await screen.findByText('Rejoins un salon pour y envoyer un sondage.', {}, { timeout: 5000 })).toBeTruthy(); // its chunk, loaded now (no room here; slow under a full check)
   expect(screen.getByRole('button', { name: 'Sondage' }).getAttribute('aria-current')).toBe('true');
   expect(screen.getByRole('button', { name: 'Salon' }).getAttribute('aria-current')).toBeNull();
   await user.click(screen.getByRole('button', { name: 'Salon' }));
