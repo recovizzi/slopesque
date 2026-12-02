@@ -1,17 +1,16 @@
 // The header's bubbles (openspec add-personal-apps, « Bulles du salon et des applications »): Salon (the room's
 // activity's icon, its tooltip, a red dot when the room needs me while I'm in an app), a separator, Applis (the
-// launcher), then the open apps — most recently shown at the left, each with its name under it, a ✕ always there, its
+// launcher), then the open apps — most recently shown at the left, icon only (the name is in the tooltip), a ✕ always there, its
 // red dot — in a row of their own that scrolls sideways (the wheel, a mouse drag, a thin scrollbar) while Salon and
 // Applis stay put. A bubble's dot hidden by the scrolling shows on Applis. Moves: motion.ts. Look: rail.css.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cls, cssVars, Icon, Pressable, ScrollArea, type IconName } from '../../design';
 import { MOVE_MS, reduced, useFlip, useSideScroll } from './motion';
-import { appColor, appOf, shortName } from './registry';
+import { appColor, appOf } from './registry';
 import { useApps } from './store';
 
 interface BubbleProps {
   label: string;
-  name: string;
   tip: string;
   icon: IconName;
   kind: 'room' | 'apps' | 'app';
@@ -24,7 +23,7 @@ interface BubbleProps {
   expanded?: boolean;
 }
 
-function Bubble({ label, name, tip, icon, kind, color, on, dot, onClick, onClose, closeLabel, expanded }: BubbleProps) {
+function Bubble({ label, tip, icon, kind, color, on, dot, onClick, onClose, closeLabel, expanded }: BubbleProps) {
   return (
     <>
       <Pressable
@@ -38,7 +37,6 @@ function Bubble({ label, name, tip, icon, kind, color, on, dot, onClick, onClose
         <span className="app-ico" style={color ? cssVars({ c: color }) : undefined}>
           <Icon name={icon} />
         </span>
-        <span className="app-name">{name}</span>
       </Pressable>
       {dot && <span className="app-dot" aria-hidden="true" />}
       {onClose && (
@@ -122,7 +120,6 @@ function OpenApps({ onHiddenDot }: { onHiddenDot: (hidden: boolean) => void }) {
             <Bubble
               kind="app"
               label={dot ? `${a.name}, nouveauté` : a.name}
-              name={shortName(a)}
               tip={a.name}
               icon={a.icon}
               color={appColor(a)}
@@ -161,7 +158,6 @@ export function Rail({ roomIcon, roomTip, roomCall }: RailProps) {
         <Bubble
           kind="room"
           label={roomCall ? `Salon, ${roomCall}` : 'Salon'}
-          name="Salon"
           tip={roomTip}
           icon={roomIcon}
           on={!active && !launcher}
@@ -174,7 +170,6 @@ export function Rail({ roomIcon, roomTip, roomCall }: RailProps) {
         <Bubble
           kind="apps"
           label="Applications"
-          name="Applis"
           tip="Applications"
           icon="apps"
           on={launcher}

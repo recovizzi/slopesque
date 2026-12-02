@@ -2,8 +2,7 @@
 
 ### Requirement: Registre des applications
 Le panneau SHALL tenir un registre des applications personnelles, les mêmes pour tous les joueurs. Chaque application
-MUST déclarer : un identifiant, un nom, un nom court pour sa bulle quand le nom est long (« Paquets » pour « Paquets de
-cartes »), une icône de la bibliothèque, une couleur (une teinte, dessinée comme la couleur d'un joueur), un état
+MUST déclarer : un identifiant, un nom, une icône de la bibliothèque, une couleur (une teinte, dessinée comme la couleur d'un joueur), un état
 (`ready` : ouvrable ; `soon` : « Bientôt », visible mais jamais ouvrable), sa mémoire (`device` : partagée entre les
 salons ; `room` : propre à chaque salon, pour une application à données serveur) et son chargement. Le code d'une
 application MUST être un morceau séparé, chargé seulement à sa première ouverture (rien au démarrage du panneau),
@@ -18,13 +17,13 @@ Stickers et emoji, Mon ESN, Paroles.
 
 ### Requirement: Bulles du salon et des applications dans l'en-tête
 Dès qu'un salon est ouvert, l'en-tête SHALL montrer, entre la marque et la clé du salon : la bulle **Salon**, un
-séparateur vertical, la bulle **Applis**, puis les bulles des **applications ouvertes** (5 au plus), chacune son
-nom en petit dessous (le nom court s'il existe, coupé « … » au-delà de la bulle). Chaque bulle MUST être un bouton
-nommé (« Salon », « Applications », le nom de l'application).
+séparateur vertical, la bulle **Applis**, puis les bulles des **applications ouvertes** (5 au plus), chacune
+réduite à son icône : aucun nom n'est écrit sous une bulle (l'icône parle, l'infobulle dit le nom complet). Chaque
+bulle MUST être un bouton nommé (« Salon », « Applications », le nom de l'application) et porter une infobulle.
 
 - **Salon** : toujours nommée « Salon », l'icône de l'activité du salon (le chat, les cartes, le Demi-disque…), une
   infobulle de la bibliothèque qui dit l'activité (« Salon · Tarot à 4 ») et, s'il y en a, la raison de son point.
-  Elle MUST être active (anneau d'accent, nom en gras) quand aucune application n'est affichée et que le lanceur est
+  Elle MUST être active (anneau d'accent) quand aucune application n'est affichée et que le lanceur est
   fermé ; un clic ramène l'activité du salon.
 - **Applis** : nommée « Applis », infobulle « Applications » ; active tant que le lanceur est ouvert ; un clic
   l'ouvre ou le ferme.
@@ -151,8 +150,8 @@ jouer », « un vote t'attend », « on te mentionne »). Le point disparaît av
 - **THEN** la bulle Salon porte un point rouge, son infobulle dit « à toi de jouer »
 
 ### Requirement: Applications dans un panneau étroit
-Sous 560 px de largeur de panneau, les bulles SHALL passer à 34 px, sans nom visible (leur nom reste leur nom
-accessible et leur infobulle) ; la marque perd son nom, la clé du salon se réduit à son icône (copie au clic, la clé
+Sous 560 px de largeur de panneau, les bulles SHALL passer à 34 px (au lieu de 40 px), toujours sans nom visible (le nom reste le nom
+accessible et l'infobulle) ; la marque perd son nom, la clé du salon se réduit à son icône (copie au clic, la clé
 dans son nom accessible). Les règles restent les mêmes : Salon et Applis fixes, les ouvertes défilent, une ✕ sur
 chacune. Rien ne déborde de la largeur du panneau.
 

@@ -3,7 +3,7 @@
    launcher.css). Its own geometry: the properties below; an app's colour comes in `--c` (its hue, as a player's). */
 .app-rail {
   --app-ico: 30px; /* a bubble's disc */
-  --app-bubble-w: 56px;
+  --app-bubble-w: 40px;
   --app-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); /* the shown one */
   --app-dot-ring: 0 0 0 2px var(--surface);
 }
@@ -25,7 +25,7 @@
 }
 /* the open apps: they alone scroll (the wheel, a drag: motion.ts), in a ScrollArea (its thin bar: no arrows, no room
    taken, the header never changes height) */
-/* its strip (where the thumb grows and is grabbed) narrower than elsewhere: the bubbles' names are just above it */
+/* its strip (where the thumb grows and is grabbed) narrower than elsewhere: the bubbles are just above it */
 .app-open-scroll {
   --scroll-hit: 6px;
 }
@@ -45,7 +45,7 @@
   align-items: center;
   gap: var(--space-1);
   width: 100%;
-  padding: var(--space-3) 0 var(--space-1);
+  padding: var(--space-3) 0;
   border: 0;
   border-radius: var(--radius-md);
   background: none;
@@ -82,21 +82,8 @@
   --c: var(--accent-tint);
   color: var(--accent);
 }
-.app-name {
-  max-width: 100%;
-  padding: 0 var(--space-1);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--text-2xs);
-  line-height: 1.2;
-}
 .app-bubble.is-on .app-ico {
   box-shadow: var(--app-ring);
-}
-.app-bubble.is-on .app-name {
-  color: var(--text);
-  font-weight: 700;
 }
 /* the ✕: always there, a small round button at the top right (its target wider than its look) */
 .app-x {
@@ -155,17 +142,11 @@
   }
 }
 
-/* a narrow panel: smaller bubbles without their names (still their accessible names and tooltips) */
+/* a narrow panel: smaller bubbles */
 @media (max-width: 560px) {
   .app-rail {
     --app-bubble-w: 34px;
     gap: var(--space-1);
-  }
-  .app-name {
-    display: none;
-  }
-  .app-bubble-btn {
-    padding: var(--space-3) 0;
   }
   .app-x {
     right: -2px;

@@ -110,6 +110,21 @@ export async function apps({ A, a, b }) {
     await until(async () => (await ids(f)) === 'decks draw poll text web'),
     'apps: five apps open, the most recent at the left',
   );
+  // icons only: no visible label under a bubble, the full name in the tooltip and the accessible name
+  check(
+    (await rail(f).locator('.app-name').count()) === 0 &&
+      (await rail(f)
+        .locator('.app-bubble-btn')
+        .evaluateAll(bs => bs.every(b => b.textContent.trim() === ''))),
+    'apps: no visible label under the bubbles (icons only)',
+  );
+  await bubble(f, 'Paquets de cartes').hover();
+  check(
+    !!(await tipSaying(f, t => t === 'Paquets de cartes')),
+    'apps: the tooltip of an app bubble says its full name',
+  );
+  await shot(a.page, '40d-apps-tooltip');
+  await a.page.mouse.move(0, 0);
   await a.page.waitForTimeout(400); // the moves done
   await shot(a.page, '40d-apps-header-5');
   await scheme(a, 'dark');
