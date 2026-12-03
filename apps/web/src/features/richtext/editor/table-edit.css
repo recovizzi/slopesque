@@ -56,6 +56,9 @@
 }
 .rt-table-bar {
   position: absolute;
+  font-size: var(--text-md); /* its menus at the panel's size, not the document's */
+  line-height: normal;
+  overflow-wrap: normal;
   right: 0;
   bottom: calc(100% + var(--space-2));
   z-index: var(--z-raised);

@@ -18,13 +18,18 @@ const names = new Map([
 describe('relabel', () => {
   it('writes each member with his current name, each group with its word, in lists and quotes too', () => {
     const d = doc(
-      { type: 'paragraph', content: [mention(HUGO, 'Hug'), mention('everyone', 'tous')] },
+      { type: 'paragraph', attrs: { align: null }, content: [mention(HUGO, 'Hug'), mention('everyone', 'tous')] },
       {
         type: 'blockquote',
         content: [
           {
             type: 'bulletList',
-            content: [{ type: 'listItem', content: [{ type: 'paragraph', content: [mention(LEA, 'x')] }] }],
+            content: [
+              {
+                type: 'listItem',
+                content: [{ type: 'paragraph', attrs: { align: null }, content: [mention(LEA, 'x')] }],
+              },
+            ],
           },
         ],
       },
@@ -40,7 +45,7 @@ describe('relabel', () => {
           content: [
             {
               type: 'tableCell',
-              attrs: { colspan: 1, rowspan: 1, align: null },
+              attrs: { colspan: 1, rowspan: 1, align: null, valign: null },
               content: [{ type: 'paragraph', content: [mention(HUGO, 'H')] }],
             },
           ],
@@ -50,7 +55,11 @@ describe('relabel', () => {
     expect(docText(relabel(d, names)).text).toBe('@Hugo');
   });
   it('refuses a stranger', () => {
-    const d = doc({ type: 'paragraph', content: [mention('33333333-3333-4333-8333-333333333333', 'Zoé')] });
+    const d = doc({
+      type: 'paragraph',
+      attrs: { align: null },
+      content: [mention('33333333-3333-4333-8333-333333333333', 'Zoé')],
+    });
     expect(() => relabel(d, names)).toThrow(Stranger);
   });
 });

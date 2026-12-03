@@ -8,7 +8,8 @@
 // Props: label (its accessible name), side, className (placement, a hook for the e2e: `.choice-menu`), children.
 // `side="free"`: placed by its owner (FloatingMenu).
 // FloatingMenu: a Menu next to an element that is no button of its own (a link in a text): in a Floating rendered in
-// <body> (never cut by a scrolling list), its height its items'; its first item focused when it opens; Escape gives
+// <body> (never cut by a scrolling list), just below the element (above when no room), left edges aligned, its
+// height its items'; its first item focused when it opens; Escape gives
 // the focus back to the element, Escape or a click outside closes it (the Floating's). Props: anchor, onClose, label,
 // className, children (MenuItem: each one closes it as it acts — its owner's onClick).
 // CSS: menu.css (no custom property). Historical class: `.plus-menu` (the chat's « + », chat/media.css until 9.8).
@@ -114,6 +115,7 @@ export function FloatingMenu({ anchor, onClose, label, className, children }: Fl
       onClose={onClose}
       portal
       fit
+      under
       maxW={280}
       maxH={240}
       className={cls('floating-menu', className)}

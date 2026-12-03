@@ -11,7 +11,7 @@ const para = (text: string): DocCellBlock => ({
 });
 const cell = (text: string, colspan = 1, rowspan = 1, header = false): DocTableCell => ({
   type: header ? 'tableHeader' : 'tableCell',
-  attrs: { colspan, rowspan, align: null },
+  attrs: { colspan, rowspan, align: null, valign: null },
   content: [para(text)],
 });
 const table = (...rows: DocTableCell[][]): DocTable => ({
@@ -26,7 +26,7 @@ describe('a table', () => {
   it('is a block of the document, its cells text or one media', () => {
     const media: DocTableCell = {
       type: 'tableCell',
-      attrs: { colspan: 1, rowspan: 1, align: 'center' },
+      attrs: { colspan: 1, rowspan: 1, align: 'center', valign: null },
       content: [
         { type: 'media', attrs: { kind: 'image', ref: PIC, gif: null, size: 's', align: 'left', caption: null } },
       ],

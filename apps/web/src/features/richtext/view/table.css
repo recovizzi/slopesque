@@ -1,7 +1,7 @@
 /* A Texte riche table (openspec: add-richtext-app, « Tableaux »): the same in the editor, the preview, the reader and
    the chat's card. Its frame (.rt-table-frame, the library's horizontal ScrollArea: a table wider than the page
    scrolls sideways in it), its cells (header cells on grey, in bold; columns sized by their text, between
-   --rt-col-min and --rt-col-max, the text wrapping), a column's alignment (.align-*), a media in a cell (small). */
+   --rt-col-min and --rt-col-max, the text wrapping), a cell's alignment (.align-*, .valign-*), a media in a cell (small). */
 .rt-doc {
   --rt-col-min: 56px;
   --rt-col-max: 280px;
@@ -54,11 +54,24 @@
 .rt-table .rt-p + .rt-p {
   margin-top: var(--space-2);
 }
-.rt-table .align-center {
+/* each cell's alignment (null: left and top); a merged cell's covers its whole height; a media alone follows it */
+.rt-table :is(td, th).align-center {
   text-align: center;
 }
-.rt-table .align-right {
+.rt-table :is(td, th).align-right {
   text-align: right;
+}
+.rt-table :is(td, th).valign-middle {
+  vertical-align: middle;
+}
+.rt-table :is(td, th).valign-bottom {
+  vertical-align: bottom;
+}
+.rt-table :is(td, th).align-center .rt-media {
+  align-items: center;
+}
+.rt-table :is(td, th).align-right .rt-media {
+  align-items: flex-end;
 }
 .rt-table .rt-media {
   margin: 0;

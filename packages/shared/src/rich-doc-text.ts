@@ -9,6 +9,7 @@ import {
   type DocBlock,
   type DocCellBlock,
   type DocInline,
+  type DocMedia,
   type DocMediaAttrs,
   type DocRootBlock,
   type DocTable,
@@ -48,7 +49,7 @@ export function docText(doc: RichDoc): { text: string; claims: MentionClaim[] } 
         text += `@${x.attrs.label}`;
       }
   };
-  const blocks = (xs: readonly DocRootBlock[]) => {
+  const blocks = (xs: readonly (DocRootBlock | DocCellBlock)[]) => {
     for (const b of xs)
       switch (b.type) {
         case 'paragraph':
@@ -217,7 +218,7 @@ export function renameEmojiInDoc(doc: RichDoc, from: string, to: string): RichDo
       : { ...b, content: inline(b.content) };
   const content = doc.content.map((b): DocRootBlock =>
     b.type === 'media'
-      ? cellBlock(b)
+      ? (cellBlock(b) as DocMedia)
       : b.type === 'table'
         ? {
             ...b,

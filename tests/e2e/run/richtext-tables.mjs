@@ -2,10 +2,13 @@
 // « Nouveau tableau » (the grid follows the pointer, 3 × 3 with its header row by default), « Créer le tableau »; she
 // fills it (Tab to the next cell), adds a row and a column with the « + » bands, aims at « Supprimer la ligne » (the
 // row tinted), merges two cells (Maj+clic, « ⋯ », « Fusionner les cellules »), pastes a 10-column table (cut to 8, a
-// word says so, then undone), sends. B (Hugo) sees the card (« · 1 tableau », the table's beginning) and reads it
-// whole (the merged cell over two columns); at 360 px the table scrolls sideways in its frame, the page never does;
-// A's bar at 360 px: « Ligne ▾ », « Colonne ▾ ». Light and dark. Run after richtextApp() (the app closed).
+// word says so, then undone), sends; with its alignments (richtext-align.mjs: a line centred, a cell on the right, a
+// merged cell in the middle, the preview's link through the chat's menu). B (Hugo) sees the card (« · 1 tableau »,
+// the table's beginning) and reads it whole (the merged cell over two columns); at 360 px the table scrolls sideways
+// in its frame, the page never does; A's bar at 360 px: « Ligne ▾ », « Colonne ▾ ». Light and dark. Run after
+// richtextApp() (the app closed).
 import { check, shown, until } from '../lib.mjs';
+import { alignCells, alignText, linkMenuAt, previewLink, readAligned } from './richtext-align.mjs';
 import { both, launch, pane, toast } from './richtext-app.mjs';
 
 const LONG = 'Une remarque assez longue pour élargir sa colonne au-delà du panneau';
@@ -31,6 +34,7 @@ export async function richtextTables({ A, B, a, b }) {
   await launch(f);
   await app.getByPlaceholder('Titre (facultatif)').fill('Scores de la soirée');
   await ed.click();
+  await alignText(a, app, ed);
   await ed.pressSequentially('Les scores :');
   await ed.press('Enter');
 
@@ -94,6 +98,7 @@ export async function richtextTables({ A, B, a, b }) {
     await until(async () => (await table.locator('td[colspan="2"]').count()) === 1),
     'richtext tables: two cells selected (Maj+clic) merge from « ⋯ »',
   );
+  await alignCells(a, app, ed, table);
   await ed.press('Control+Home'); // the bar, over the line above the table, goes with the caret
   await both(a, '49c-richtext-table-editor');
 
@@ -108,6 +113,7 @@ export async function richtextTables({ A, B, a, b }) {
   );
   await ed.press('Control+z');
   await until(async () => (await ed.locator('table.rt-table').count()) === 1);
+  await previewLink(a, app);
 
   // ---- sent, read by B
   await app.getByRole('button', { name: 'Envoyer dans le chat' }).click();
@@ -121,6 +127,8 @@ export async function richtextTables({ A, B, a, b }) {
   );
   await card.scrollIntoViewIfNeeded();
   await both(b, '49d-richtext-table-card');
+  await linkMenuAt(b, card.locator('a.rt-link', { hasText: 'example.org' }), 'the card');
+  await linkMenuAt(b, b.frame.locator('.msg:not(.has-doc) a', { hasText: 'example.com/regles' }).first(), 'the chat');
   await card.getByRole('button', { name: 'Lire en entier' }).click();
   const read = b.frame.locator('.rt-reader');
   await shown(b.frame, '.rt-reader');
@@ -129,6 +137,7 @@ export async function richtextTables({ A, B, a, b }) {
       (await read.locator('table.rt-table tr').count()) === 4,
     'richtext tables: B reads the table whole, the merged cell over two columns',
   );
+  await readAligned(b, read);
   await both(b, '49e-richtext-table-reader');
   await read.getByRole('button', { name: 'Fermer' }).click();
   await until(async () => (await read.count()) === 0);

@@ -1,6 +1,7 @@
 // A table between the editor and the document (openspec: add-richtext-app, « Tableaux »): its cells' spans (clamped
-// to 8 columns and 40 lines), their alignment (an unknown one dropped), a cell's lines or its media alone, an empty
-// cell kept as one empty line, Tiptap's column widths left out; and back to the editor the same.
+// to 8 columns and 40 lines), their alignments (an unknown one dropped; a cell's line has none of its own), a cell's
+// lines or its media alone, an empty cell kept as one empty line, Tiptap's column widths left out; and back to the
+// editor the same.
 import { checkDoc, richDoc } from '@slopesque/shared';
 import { describe, expect, it } from 'vitest';
 import { fromEditor, toEditor, type PmNode } from './convert';
@@ -22,13 +23,16 @@ const tiptap: PmNode = {
           type: 'tableRow',
           content: [
             cell('tableHeader', { colspan: 2, colwidth: [120, 80] }, [para('Joueur')]),
-            cell('tableHeader', { align: 'right' }, [para('Points')]),
+            cell('tableHeader', { align: 'right', valign: 'middle' }, [para('Points')]),
           ],
         },
         {
           type: 'tableRow',
           content: [
-            cell('tableCell', { align: 'justify' }, [para('Léa'), para('2e ligne')]),
+            cell('tableCell', { align: 'justify', valign: 'baseline' }, [
+              { ...para('Léa'), attrs: { align: 'center' } },
+              para('2e ligne'),
+            ]),
             cell('tableCell', {}, [
               {
                 type: 'media',
@@ -52,10 +56,15 @@ describe('a table', () => {
   it('keeps the spans and the alignment, drops the widths and an unknown alignment', () => {
     const [head, row] = doc.content[0]!.type === 'table' ? doc.content[0]!.content : [];
     expect(head!.content.map(c => [c.type, c.attrs])).toEqual([
-      ['tableHeader', { colspan: 2, rowspan: 1, align: null }],
-      ['tableHeader', { colspan: 1, rowspan: 1, align: 'right' }],
+      ['tableHeader', { colspan: 2, rowspan: 1, align: null, valign: null }],
+      ['tableHeader', { colspan: 1, rowspan: 1, align: 'right', valign: 'middle' }],
     ]);
-    expect(row!.content[0]!.attrs.align).toBeNull();
+    expect(row!.content[0]!.attrs).toMatchObject({ align: null, valign: null });
+    // a cell's line has no alignment of its own (the cell's)
+    expect(row!.content[0]!.content[0]).toEqual({
+      type: 'paragraph',
+      content: [{ type: 'text', text: 'Léa', marks: [] }],
+    });
     expect(row!.content[0]!.content).toHaveLength(2);
   });
   it('keeps a cell’s media alone, its picture put apart; an empty cell as one empty line', () => {
@@ -76,7 +85,12 @@ describe('a table', () => {
       },
       '',
     ).doc.content[0]!;
-    expect(big.type === 'table' && big.content[0]!.content[0]!.attrs).toEqual({ colspan: 8, rowspan: 1, align: null });
+    expect(big.type === 'table' && big.content[0]!.content[0]!.attrs).toEqual({
+      colspan: 8,
+      rowspan: 1,
+      align: null,
+      valign: null,
+    });
   });
   it('comes back the same from the editor', () => {
     const back = toEditor({ doc, pictures }, new Set());

@@ -1,5 +1,6 @@
 // The icons of the text editor's tools (openspec: add-richtext-app): the marks, the paragraph styles, the lists and
-// blocks, a media's alignment, the history, the tables (create, rows and columns, headers, merge and split). Drawn as the registry's (24 × 24 grid, stroked with currentColor, 2 px,
+// blocks, a media's, a line's or a cell's alignment (and a cell's vertical one), the history, the tables (create, rows
+// and columns, headers, merge and split). Drawn as the registry's (24 × 24 grid, stroked with currentColor, 2 px,
 // round ends) and merged into ICONS (icons.tsx): <Icon name="bold" />. Kept apart so the registry stays short.
 import type { ReactElement } from 'react';
 
@@ -145,4 +146,7 @@ export const EDITOR_ICONS = {
   alignLeft: <path d="M4 6h16M4 10h10M4 14h16M4 18h10" />,
   alignCenter: <path d="M4 6h16M7 10h10M4 14h16M7 18h10" />,
   alignRight: <path d="M4 6h16M10 10h10M4 14h16M10 18h10" />,
+  valignTop: <path d="M4 3h16M12 21V8M8 11l4-4 4 4" />,
+  valignMiddle: <path d="M4 12h16M12 2v6M9 5l3 3 3-3M12 22v-6M9 19l3-3 3 3" />,
+  valignBottom: <path d="M4 21h16M12 3v13M8 13l4 4 4-4" />,
 } satisfies Record<string, ReactElement>;

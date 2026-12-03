@@ -4,6 +4,7 @@ import {
   gifRefOf,
   mentionsOf,
   RETENTION,
+  richDoc,
   type ChatPollView,
   type DocPicture,
   type LinkPreview,
@@ -22,9 +23,15 @@ export type CreditData = { by: string; to: string; delta: number; tier: string; 
 /** How much of the quoted message's text a quote keeps. */
 const QUOTE_LENGTH = 200;
 
-/** The document a row of kind `doc` keeps (null: another kind). */
-export const docOf = (m: Row): RichDoc | null =>
-  m.kind === 'doc' ? ((m.data as { doc?: RichDoc } | null)?.doc ?? null) : null;
+/** The document a row of kind `doc` keeps (null: another kind), read again by the schema: a document kept before a new
+ *  attribute gets its default (openspec: add-richtext-app, decision 12: no alignment written, left and top). */
+export function docOf(m: Row): RichDoc | null {
+  if (m.kind !== 'doc') return null;
+  const kept = (m.data as { doc?: unknown } | null)?.doc;
+  if (!kept) return null;
+  const read = richDoc.safeParse(kept);
+  return read.success ? read.data : (kept as RichDoc);
+}
 
 /** What a reply shows of the message it answers; `gone` once it is deleted (more than 30 days old), `removed` once its
  *  author took its picture off with no text left (openspec: add-message-edit); a Texte riche document, its shown title
@@ -71,10 +78,18 @@ export function messageView(
   me: string | null,
   pictures?: Record<string, DocPicture | null>,
 ): MessageView {
-  const { preview, ...data } = (m.data ?? {}) as { preview?: LinkPreview; chatPoll?: unknown; pictures?: unknown };
+  const { preview, ...data } = (m.data ?? {}) as {
+    preview?: LinkPreview;
+    chatPoll?: unknown;
+    pictures?: unknown;
+    doc?: RichDoc;
+  };
   if (m.kind === 'poll' && data.chatPoll) data.chatPoll = chatPollView(storedPoll(data.chatPoll), me);
   const doc = docOf(m);
-  if (doc) data.pictures = pictures ?? {};
+  if (doc) {
+    data.doc = doc; // read again: a kept document gets the attributes added since
+    data.pictures = pictures ?? {};
+  }
   // a link's preview older than a week: its text stays, its picture (deleted after a week) no longer shown
   const old = Date.now() - m.createdAt.getTime() > RETENTION.linkPreviews;
   return {

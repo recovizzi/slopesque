@@ -1,5 +1,5 @@
 /* A Texte riche document (openspec: add-richtext-app): the same look in the editor (its ProseMirror root inside
-   .rt-doc), the preview, the reader and the chat's card. Its title (.rt-title), headings (.rt-h1, .rt-h2), paragraphs,
+   .rt-doc), the preview, the reader and the chat's card. Its title (.rt-title), headings (.rt-h1, .rt-h2), paragraphs (aligned: .align-*),
    lists (.rt-ul, .rt-ol, the checkboxes .rt-tasks / .rt-task), quote (.rt-quote), code (.rt-code, .rt-pre),
    separator (.rt-hr), links (.rt-link) and media (.rt-media: its frame .rt-media-frame at its size and alignment,
    .rt-media-box, its caption .rt-caption; gone: .rt-media-gone). */
@@ -21,6 +21,13 @@
 }
 .rt-p {
   margin: 0 0 var(--space-5);
+}
+/* a line's alignment (none: left) */
+.rt-doc :is(p, h1, h2, h3).align-center {
+  text-align: center;
+}
+.rt-doc :is(p, h1, h2, h3).align-right {
+  text-align: right;
 }
 .rt-h1,
 h1.rt-h {

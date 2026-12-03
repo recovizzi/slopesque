@@ -68,23 +68,26 @@ export interface DocTaskItem {
   attrs: { checked: boolean };
   content: DocBlock[];
 }
-/** A block anywhere (in the document, a quote, a list's item). */
+/** A line's or a cell's horizontal alignment (null: the default, left). */
+export type DocAlign = 'left' | 'center' | 'right';
+/** A cell's vertical alignment (null: the default, top). */
+export type DocVAlign = 'top' | 'middle' | 'bottom';
+/** A block anywhere (in the document, a quote, a list's item); a paragraph and a heading with their alignment. */
 export type DocBlock =
-  | { type: 'paragraph'; content: DocInline[] }
-  | { type: 'heading'; attrs: { level: 1 | 2 }; content: DocInline[] }
+  | { type: 'paragraph'; attrs: { align: DocAlign | null }; content: DocInline[] }
+  | { type: 'heading'; attrs: { level: 1 | 2; align: DocAlign | null }; content: DocInline[] }
   | { type: 'blockquote'; content: DocBlock[] }
   | { type: 'bulletList'; content: DocListItem[] }
   | { type: 'orderedList'; attrs: { start: number }; content: DocListItem[] }
   | { type: 'taskList'; content: DocTaskItem[] }
   | { type: 'codeBlock'; content: DocText[] }
   | { type: 'horizontalRule' };
-/** A block of the document itself: a media only there (between two blocks, never in a list nor a quote). */
-export type DocCellAlign = 'left' | 'center' | 'right';
-/** What a cell holds: lines of text, or a single media. */
+export type DocCellAlign = DocAlign;
+/** What a cell holds: lines of text (no alignment of their own: the cell's), or a single media. */
 export type DocCellBlock = { type: 'paragraph'; content: DocInline[] } | DocMedia;
 export interface DocTableCell {
   type: 'tableCell' | 'tableHeader';
-  attrs: { colspan: number; rowspan: number; align: DocCellAlign | null };
+  attrs: { colspan: number; rowspan: number; align: DocAlign | null; valign: DocVAlign | null };
   content: DocCellBlock[];
 }
 export interface DocTableRow {
@@ -96,6 +99,7 @@ export interface DocTable {
   type: 'table';
   content: DocTableRow[];
 }
+/** A block of the document itself: a media and a table only there (never in a list nor a quote). */
 export type DocRootBlock = DocBlock | DocMedia | DocTable;
 export interface RichDoc {
   v: 1;
@@ -125,14 +129,21 @@ const mention = z.strictObject({
     label: z.string().min(1).max(64),
   }),
 });
+const align = z.enum(['left', 'center', 'right']).nullable();
+/** An alignment written since the alignments came (a document kept before has none: null, the default). */
+const alignKept = align.default(null);
 const inline = z.discriminatedUnion('type', [text, z.strictObject({ type: z.literal('hardBreak') }), mention]);
 
 const block: z.ZodType<DocBlock> = z.lazy(() =>
   z.discriminatedUnion('type', [
-    z.strictObject({ type: z.literal('paragraph'), content: many(inline) }),
+    z.strictObject({
+      type: z.literal('paragraph'),
+      attrs: z.strictObject({ align: alignKept }).default({ align: null }),
+      content: many(inline),
+    }),
     z.strictObject({
       type: z.literal('heading'),
-      attrs: z.strictObject({ level: z.union([z.literal(1), z.literal(2)]) }),
+      attrs: z.strictObject({ level: z.union([z.literal(1), z.literal(2)]), align: alignKept }),
       content: many(inline),
     }),
     z.strictObject({ type: z.literal('blockquote'), content: many(block).min(1) }),
@@ -168,13 +179,15 @@ const media = z.strictObject({
     caption: z.string().trim().max(L.caption).nullable(),
   }),
 });
+/** A cell's line: no alignment of its own (the cell's). */
 const paragraph = z.strictObject({ type: z.literal('paragraph'), content: many(inline) });
 const cell = z.strictObject({
   type: z.enum(['tableCell', 'tableHeader']),
   attrs: z.strictObject({
     colspan: z.number().int().min(1).max(L.tableCols),
     rowspan: z.number().int().min(1).max(L.tableRows),
-    align: z.enum(['left', 'center', 'right']).nullable(),
+    align,
+    valign: z.enum(['top', 'middle', 'bottom']).nullable().default(null),
   }),
   // lines of text, or one media alone
   content: z.union([z.array(paragraph).min(1).max(L.nodes), z.tuple([media])]),
@@ -201,4 +214,8 @@ export const richDoc: z.ZodType<RichDoc> = z.strictObject({
 });
 
 /** An empty document: one empty paragraph, no title. */
-export const emptyDoc = (): RichDoc => ({ v: 1, title: '', content: [{ type: 'paragraph', content: [] }] });
+export const emptyDoc = (): RichDoc => ({
+  v: 1,
+  title: '',
+  content: [{ type: 'paragraph', attrs: { align: null }, content: [] }],
+});

@@ -21,7 +21,8 @@ grisés et « Effacer » absent. Sans salon, elle MUST dire de rejoindre un salo
 ### Requirement: Barre d'outils verticale
 La barre d'outils MUST être une colonne d'icônes à gauche de la feuille, chaque bouton avec sa **bulle** (son nom et
 son raccourci). Elle MUST offrir : le style du paragraphe (un menu : Texte, Titre 1, Titre 2, chacun à sa taille, le
-style au curseur coché), gras, italique, souligné, barré, code, lien, un bouton **Listes** (puces, numérotée, cases à
+style au curseur coché), l'**alignement** (un menu : à gauche, centré, à droite, avec leurs raccourcis ; son icône
+celle de l'alignement au curseur), gras, italique, souligné, barré, code, lien, un bouton **Listes** (puces, numérotée, cases à
 cocher) et un bouton **Blocs** (citation, bloc de code, séparateur) qui ouvrent leur menu **à droite**, « Insérer »
 (image, GIF, sticker, emoji, mentionner), annuler et rétablir. Le bouton d'une marque présente au curseur MUST être
 marqué actif (`aria-pressed`). Quand la hauteur manque, les derniers outils MUST passer dans « ⋯ » (un menu avec leur
@@ -30,6 +31,11 @@ nom et leur raccourci). Les flèches haut et bas MUST aller d'un bouton à l'aut
 #### Scenario: Une marque active
 - **WHEN** le curseur de Léa est dans un mot en gras
 - **THEN** le bouton Gras est marqué actif et sa bulle dit « Gras · Ctrl+B »
+
+#### Scenario: Centrer par le menu
+- **WHEN** Léa clique Alignement puis « Centrer »
+- **THEN** le menu s'ouvre à droite du bouton, le paragraphe du curseur est centré et l'icône du bouton devient celle
+  du centrage
 
 #### Scenario: Une liste par le menu
 - **WHEN** Léa clique Listes puis « Liste numérotée »
@@ -42,15 +48,23 @@ nom et leur raccourci). Les flèches haut et bas MUST aller d'un bouton à l'aut
 ### Requirement: Mise en forme et raccourcis
 L'éditeur MUST offrir les styles de paragraphe Texte, Titre 1 et Titre 2 ; les marques gras, italique, souligné, barré,
 code et lien ; les listes à puces, numérotées et à cases à cocher (imbriquées par Tab, sorties par Maj+Tab) ; la
-citation, le bloc de code et le séparateur ; annuler et rétablir (Ctrl+Z, Ctrl+Maj+Z ou Ctrl+Y). Entrée MUST faire un
+citation, le bloc de code et le séparateur ; l'**alignement** d'un paragraphe ou d'un titre (à gauche, centré, à droite :
+les paragraphes sélectionnés, sinon celui du curseur ; « à gauche » est celui par défaut) ; annuler et rétablir (Ctrl+Z, Ctrl+Maj+Z ou Ctrl+Y). Entrée MUST faire un
 nouveau paragraphe et Maj+Entrée un saut de ligne dans le même. Les raccourcis Markdown MUST s'appliquer à la frappe :
 `# ` et `## ` (titres), `**…**`, `*…*`, `~~…~~`, `` `…` `` (marques), `- ` ou `* ` (puces), `1. ` (numérotée),
 `[] ` ou `[ ] ` (case), `> ` (citation), ```` ``` ```` (bloc de code), `---` (séparateur). Les raccourcis clavier :
-Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+Maj+S (barré), Ctrl+E (code), Ctrl+K (lien), Ctrl+Alt+1 / 2 / 0 (styles).
+Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+Maj+S (barré), Ctrl+E (code), Ctrl+K (lien), Ctrl+Alt+1 / 2 / 0 (styles), Ctrl+Maj+L /
+E / R (aligner à gauche, centrer, aligner à droite). Dans un tableau, l'alignement MUST s'appliquer aux cellules
+sélectionnées (voir « Tableaux »), pas aux lignes de texte d'une cellule. L'alignement MUST se voir pareil dans
+l'éditeur, l'aperçu, le lecteur et la carte.
 
 #### Scenario: Un titre tapé
 - **WHEN** Léa tape « ## Le chien » en début de ligne
 - **THEN** la ligne devient un Titre 2 « Le chien »
+
+#### Scenario: Un titre centré au clavier
+- **WHEN** le curseur de Léa est dans un Titre 1 et elle tape Ctrl+Maj+E
+- **THEN** le titre est centré, et Hugo le lit centré dans le lecteur et dans la carte
 
 #### Scenario: Une case tapée
 - **WHEN** Léa tape « [] Réserver la salle »
@@ -112,7 +126,15 @@ brouillon. « Effacer le brouillon » MUST demander une confirmation. Après l'e
 « Aperçu » MUST ouvrir une grande fenêtre par-dessus tout le panneau sous son en-tête (fond assombri, Échap, clic à
 côté, ✕), en lecture seule, qui défile, montrant le document **exactement comme les lecteurs le verront** (le même
 composant que « Lire en entier »), avec « Aperçu · tel que le salon le lira ». Son pied MUST dire le résumé (« 1 724
-caractères · 2 images ») et offrir « Continuer à écrire » (ferme) et « Envoyer dans le chat ».
+caractères · 2 images ») et offrir « Continuer à écrire » (ferme) et « Envoyer dans le chat ». Un clic sur un lien de
+l'aperçu MUST ouvrir le menu du chat (Navigateur intégré ou nouvel onglet), comme dans le lecteur et la carte ; jamais
+un onglet directement. Partout (chat, carte, lecteur, aperçu), ce menu MUST s'ouvrir contre le lien cliqué : juste
+dessous (dessus s'il n'y a pas la place), son bord gauche sur celui du lien, dans le panneau.
+
+#### Scenario: Un lien dans l'aperçu
+- **WHEN** Léa ouvre l'aperçu et clique un lien du document
+- **THEN** le menu du chat s'ouvre juste sous le lien (« Ouvrir dans le navigateur intégré », « Ouvrir dans un nouvel
+  onglet »), aucun onglet ne s'ouvre seul
 
 #### Scenario: Envoyer depuis l'aperçu
 - **WHEN** Léa ouvre l'aperçu et clique « Envoyer dans le chat »
@@ -156,9 +178,16 @@ plus.
 Le document MUST être un JSON structuré (blocs et passages avec leurs marques, version 1), jamais du HTML ; le serveur
 MUST le refuser s'il contient un nœud, une marque ou un attribut inconnu, un lien autre que `http:` ou `https:`, plus de
 10 000 caractères, plus de 20 médias, plus de 30 mentions, plus de 6 niveaux d'imbrication, une image qui n'est pas une
-image du chat existante, un sticker qui n'est pas du salon, ou la mention d'un joueur qui n'est pas du salon. Le format
-MUST pouvoir recevoir de nouveaux blocs sans rendre invalides les documents déjà gardés. Le lecteur et la
+image du chat existante, un sticker qui n'est pas du salon, ou la mention d'un joueur qui n'est pas du salon. Un
+alignement MUST valoir une des valeurs connues (paragraphe, titre et cellule : `left`, `center`, `right` ; cellule,
+verticalement : `top`, `middle`, `bottom`), sinon le document est refusé. Le format MUST pouvoir recevoir de nouveaux
+blocs et de nouveaux attributs sans rendre invalides les documents déjà gardés : un document gardé sans alignement se
+lit aligné à gauche et en haut. Le lecteur et la
 carte MUST le rendre par des composants React.
+
+#### Scenario: Un alignement inconnu
+- **WHEN** un client envoie un paragraphe dont l'alignement vaut `justify`, ou une cellule alignée verticalement `baseline`
+- **THEN** le serveur refuse le document
 
 #### Scenario: Un lien dangereux
 - **WHEN** un client envoie un document dont un lien vaut `javascript:alert(1)`
@@ -184,13 +213,18 @@ jamais une liste, un titre ni un tableau ; le texte des cellules MUST compter da
 dans les 20.
 
 Le curseur dans un tableau, une barre MUST offrir : une ligne au-dessus, une ligne en dessous, supprimer la ligne, une
-colonne à gauche, une colonne à droite, supprimer la colonne, « ⋯ » (ligne d'en-tête, colonne d'en-tête, alignement de
-la colonne à gauche, au centre ou à droite, fusionner les cellules sélectionnées, scinder une cellule fusionnée) et
-supprimer le tableau ; sous 420 px de large, « Ligne ▾ » et « Colonne ▾ ». Deux bandes « + » (une colonne à droite, une
+colonne à gauche, une colonne à droite, supprimer la colonne, « ⋯ » (ligne d'en-tête, colonne d'en-tête, l'alignement
+**horizontal** — à gauche, centré, à droite — et **vertical** — en haut, au milieu, en bas — des cellules
+sélectionnées, l'actuel coché, fusionner les cellules sélectionnées, scinder une cellule fusionnée) et supprimer le
+tableau ; sous 420 px de large, « Ligne ▾ » et « Colonne ▾ ». Deux bandes « + » (une colonne à droite, une
 ligne dessous, du même style : pointillés, coins arrondis, détachées du tableau) MUST ajouter en fin de tableau.
 Supprimer une ligne ou une colonne MUST se faire sans confirmation (Ctrl+Z la rend), viser le bouton teintant ce qui
 partira ; supprimer le tableau MUST demander confirmation. Les colonnes MUST prendre leur largeur seules, bornée, le
-texte revenant à la ligne ; aucune largeur ne se règle à la main.
+texte revenant à la ligne ; aucune largeur ne se règle à la main. L'alignement MUST appartenir à chaque cellule : il
+s'applique à la cellule du curseur, ou à toutes celles d'une sélection de cellules (glisser, Maj+clic), jamais à la
+colonne ni au tableau entier, et une cellule fusionnée s'aligne comme les autres (au milieu : au milieu de toute sa
+hauteur). Par défaut une cellule est alignée à gauche et en haut. Le bouton Alignement de la barre et Ctrl+Maj+L / E /
+R alignent de même les cellules sélectionnées quand le curseur est dans un tableau.
 
 Un tableau plus large que la page MUST défiler de côté dans son cadre, avec la barre de défilement de l'application,
 dans l'éditeur, l'aperçu, le lecteur et la carte ; la page MUST ne jamais défiler de côté et rien ne MUST être caché.
@@ -215,6 +249,14 @@ MUST montrer le vrai début d'un tableau dans ses premières lignes et compter l
 #### Scenario: Fusionner
 - **WHEN** Léa sélectionne deux cellules voisines puis « ⋯ » → « Fusionner les cellules »
 - **THEN** elles ne font plus qu'une (son `colspan` vaut 2), que le serveur accepte, et Hugo la lit fusionnée
+
+#### Scenario: Aligner une cellule
+- **WHEN** le curseur de Léa est dans la cellule « 12 » et elle choisit « ⋯ » → « Aligner à droite »
+- **THEN** seule cette cellule est alignée à droite, les autres de sa colonne restent à gauche, et Hugo la lit ainsi
+
+#### Scenario: Une cellule fusionnée centrée verticalement
+- **WHEN** Léa fusionne deux cellules l'une sous l'autre, y laisse le curseur et choisit « ⋯ » → « Au milieu »
+- **THEN** son texte se tient au milieu de la hauteur des deux lignes, dans l'éditeur, l'aperçu et le lecteur de Hugo
 
 #### Scenario: Trop large à 360 px
 - **WHEN** Hugo lit à 360 px un document dont le tableau a 6 colonnes

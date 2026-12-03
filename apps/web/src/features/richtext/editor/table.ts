@@ -10,6 +10,7 @@ import { Plugin, PluginKey, TextSelection, type EditorState } from '@tiptap/pm/s
 import { CellSelection, TableMap } from '@tiptap/pm/tables';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { ReactNodeViewRenderer } from '@tiptap/react';
+import { cellAlignAttrs, cellPos } from './align';
 import { TableView } from './TableView';
 
 const CELL = '(paragraph+ | media)';
@@ -20,8 +21,18 @@ export const tableExtensions = [
     addNodeView: () => ReactNodeViewRenderer(TableView, { contentDOMElementTag: 'tbody' }),
   }).configure({ resizable: false, HTMLAttributes: { class: 'rt-table' } }),
   TableRow,
-  TableHeader.extend({ content: CELL }),
-  TableCell.extend({ content: CELL }),
+  TableHeader.extend({
+    content: CELL,
+    addAttributes() {
+      return { ...this.parent?.(), ...cellAlignAttrs };
+    },
+  }),
+  TableCell.extend({
+    content: CELL,
+    addAttributes() {
+      return { ...this.parent?.(), ...cellAlignAttrs };
+    },
+  }),
 ];
 
 /** The table around the caret (or the cell selection): its node, its position, its start (inside), and the cell's
@@ -34,15 +45,6 @@ export function tableAt(state: EditorState) {
     const start = $from.start(d);
     const cell = state.selection instanceof CellSelection ? state.selection.$headCell.pos : cellPos(state);
     return { node, pos: start - 1, start, map: TableMap.get(node), cell: cell === null ? null : cell - start };
-  }
-  return null;
-}
-/** The cell at the caret: its position, or null. */
-export function cellPos(state: EditorState): number | null {
-  const $from = state.selection.$from;
-  for (let d = $from.depth; d > 0; d--) {
-    const n = $from.node(d).type.name;
-    if (n === 'tableCell' || n === 'tableHeader') return $from.before(d);
   }
   return null;
 }

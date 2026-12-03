@@ -1,6 +1,7 @@
 // Where something that floats goes, from rectangles only (no DOM: tested in floating.test.ts). A window (emoji, GIF)
 // next to its button: above it when there is room, else below, else as high as it fits; its right edge on the
-// button's, inside the view. A bubble (a hover tip, a quoted message): above what is hovered, or below it near the top.
+// button's, inside the view. A menu against a link: just below it, else above, else as high as it fits; its left
+// edge on the link's, inside the view. A bubble (a hover tip, a quoted message): above what is hovered, or below it near the top.
 
 interface Rect {
   top: number;
@@ -28,6 +29,21 @@ export function floatingBox(anchor: Omit<Rect, 'width' | 'left'>, view: Size, ma
         ? anchor.bottom + GAP
         : Math.max(MARGIN, view.height - height - MARGIN);
   const left = Math.max(MARGIN, Math.min(view.width - width - MARGIN, anchor.right - width));
+  return { top, left, width, height };
+}
+
+/** A menu of at most `maxW` × `maxH` against `anchor` (a link): just below it, else just above, else as high as it
+ *  fits; its left edge on the link's, inside `view`. */
+export function menuBox(anchor: Rect, view: Size, maxW: number, maxH: number) {
+  const width = Math.min(maxW, view.width - 2 * MARGIN),
+    height = Math.min(maxH, view.height - 2 * MARGIN);
+  const top =
+    anchor.bottom + GAP + height <= view.height - MARGIN
+      ? anchor.bottom + GAP
+      : anchor.top - height - GAP >= MARGIN
+        ? anchor.top - height - GAP
+        : Math.max(MARGIN, view.height - height - MARGIN);
+  const left = Math.max(MARGIN, Math.min(view.width - width - MARGIN, anchor.left));
   return { top, left, width, height };
 }
 
