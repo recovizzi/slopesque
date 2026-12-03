@@ -127,9 +127,9 @@ export function singleEmoji(text: string, custom: CustomEmoji[]) {
   return graphemes.length === 1 && PICTURE.test(t) ? t : null;
 }
 
-/** A message of only emoji, this many at most, shows them large (openspec: add-stickers-app, « Grands emoji »: fewer
- *  than three). */
-export const BIG_EMOJI_MAX = 2;
+/** A message of only emoji, this many at most, shows them large (openspec: add-stickers-app, « Grands emoji »: one,
+ *  two or three). */
+export const BIG_EMOJI_MAX = 3;
 /** The text is only emoji — standard ones (a grapheme each), the room's `:name:` —, spaces aside, from one to
  *  BIG_EMOJI_MAX of them: shown large. */
 export function bigEmoji(text: string, custom: readonly { name: string }[]) {

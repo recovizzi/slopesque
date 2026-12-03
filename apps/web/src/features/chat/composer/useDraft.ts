@@ -7,6 +7,7 @@
 // While editing my message (openspec: add-message-edit), no command (`plain`): « / » is text, Échap cancels the edit;
 // the image viewer's reply (add-image-viewer) has no command either.
 import type { KeyboardEvent, RefObject } from 'react';
+import type { RichInputHandle } from '../../../design';
 import { useStore } from '../../../app/store';
 import { applyEmojiSuggestion, suggest, type CustomEmoji, type Suggestion } from '../../../lib/emoji';
 import { argSuggestions, commandSuggestions, isComplete } from '../commands';
@@ -17,7 +18,7 @@ import { commandContext } from './useSend';
 interface DraftDeps {
   draft: string;
   setDraft: (text: string) => void;
-  inputRef: RefObject<HTMLInputElement | null>;
+  inputRef: RefObject<RichInputHandle | null>;
   custom: CustomEmoji[];
   suggestions: Suggestions;
   /** A command written out, taken from the suggestions: sent. */
@@ -41,26 +42,27 @@ export function useDraft(d: DraftDeps) {
   const write = (text: string, at = text.length) => {
     const input = d.inputRef.current;
     if (input) {
-      input.value = text;
       input.focus();
-      input.setSelectionRange(at, at);
+      input.setValue(text, at);
     }
     d.setDraft(text);
     requestAnimationFrame(() => {
-      const field = d.inputRef.current;
-      if (field && field.ownerDocument.activeElement !== field) field.focus();
+      const field = d.inputRef.current,
+        el = field?.element;
+      if (field && el && el.ownerDocument.activeElement !== el) field.focus();
     });
   };
 
   function onType(v: string) {
     d.setDraft(v);
     const input = d.inputRef.current!,
+      field = input.element!,
       st = useStore.getState();
     const ctx = d.plain || !v.startsWith('/') ? null : commandContext();
     const args = ctx && argSuggestions(v, ctx);
-    if (args) return args.length ? sg.show(args, input) : sg.hide();
+    if (args) return args.length ? sg.show(args, field) : sg.hide();
     const commands = ctx && commandSuggestions(v, ctx);
-    if (commands?.length) return sg.show(commands, input);
+    if (commands?.length) return sg.show(commands, field);
     const before = v.slice(0, input.selectionStart ?? v.length);
     const q = v.startsWith('/') && !d.plain ? null : mentionQuery(before);
     if (q !== null) {
@@ -68,12 +70,12 @@ export function useDraft(d: DraftDeps) {
       const items = st.room
         ? [...specialSuggestions(q, activityHint(st.room, me)), ...mentionSuggestions(q, st.room.members, me)]
         : [];
-      if (items.length) return sg.show(items, input);
+      if (items.length) return sg.show(items, field);
     }
     const m = before.match(/(?:^|\s):([a-z0-9_+-]{2,})$/);
     if (m) {
       const items = suggest(m[1]!, d.custom);
-      if (items.length) return sg.show(items, input);
+      if (items.length) return sg.show(items, field);
     }
     sg.hide();
   }

@@ -9,6 +9,7 @@ import type { AccountView, MemberView, MessageView, RoomState } from '@slopesque
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { valueOf } from '../composer/field.testing';
 
 const sent: { ev: string; body: unknown }[] = [];
 vi.mock('../../../app/net', () => ({
@@ -140,11 +141,11 @@ test('Escape fades it out, then it is gone', async () => {
 test('a reply answers the picture’s message; a single emoji is a reaction; it stays open', async () => {
   view();
   await userEvent.click(screen.getByRole('button', { name: "Ouvrir l'image en grand" }));
-  const field = screen.getByRole<HTMLInputElement>('textbox', { name: "Répondre à l'image" });
+  const field = screen.getByRole('textbox', { name: "Répondre à l'image" });
   await userEvent.type(field, 'magnifique{Enter}');
   await vi.waitFor(() => expect(toasts()).toContain('Réponse envoyée'));
   expect(sent.at(-1)).toEqual({ ev: 'chat:send', body: { text: 'magnifique', mentions: [], replyTo: 1 } });
-  expect(field.value).toBe('');
+  expect(valueOf(field)).toBe('');
   await userEvent.type(field, '😍{Enter}');
   await vi.waitFor(() => expect(toasts()).toContain('Réaction ajoutée'));
   expect(sent.at(-1)).toEqual({ ev: 'chat:react', body: { id: 1, emoji: '😍' } });

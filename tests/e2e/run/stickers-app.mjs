@@ -1,12 +1,14 @@
 // The Stickers et emoji app (openspec: add-stickers-app). A (Léa) opens it from the launcher: its two tabs and their
 // limits; chooses two files — the review list: one an emoji (its name suggested, changed to `ouf`), one a sticker sent
-// to the chat too —, adds them; back in the Salon, writes `trop :ouf: !`, then `:ouf:` and `😂😂` alone (larger). B
-// (Hugo) opens the app from the emoji window's « Gérer », on its Emoji tab: the sheet of :ouf: (« Ajouté par Léa »),
-// Insérer (the chat's field gets `:ouf: `, the drawer opened), Renommer to `pfiou`: the confirmation says Léa added
+// to the chat too —, adds them; back in the Salon, writes `trop :ouf: !` (the picture in the field), then one to four
+// emoji alone (emoji-field.mjs). B (Hugo) opens the app from the emoji window's « Gérer », on its Emoji tab: the sheet
+// of :ouf: (« Ajouté par Léa »), Insérer (the chat's field gets `:ouf: `, its picture, the drawer opened), Renommer to `pfiou`: the confirmation says Léa added
 // it, not him; A's old message shows :pfiou:, the line « Hugo a renommé :ouf: en :pfiou: » keeps both names as text.
 // The deletions: stickers-app-remove.mjs. Light and dark, 780 and 360 px. Run after browser() (no app open).
+import { fieldValue } from '../field.mjs';
 import { check, shot, until } from '../lib.mjs';
-import { png, say, scheme } from './helpers.mjs';
+import { emojiField } from './emoji-field.mjs';
+import { png, scheme } from './helpers.mjs';
 import { removals } from './stickers-app-remove.mjs';
 
 const rail = frame => frame.locator('.app-rail');
@@ -83,23 +85,9 @@ export async function stickersApp({ B, a, b }) {
     'stickers app: the sticker sent to the chat too, B sees it',
   );
 
-  // ---- A back in the Salon: an emoji in a message; one or two emoji alone, larger
+  // ---- A back in the Salon: `:ouf:` in the chat's field, a message, the big emoji (emoji-field.mjs)
   await rail(f).getByRole('button', { name: 'Salon', exact: true }).click();
-  await say(f, 'trop :ouf: !');
-  await say(f, ':ouf:');
-  await say(f, '😂😂');
-  const big = b.frame.locator('.msg-big');
-  check(
-    (await until(async () => (await big.count()) >= 2, 8000)) &&
-      (await big.last().textContent()) === '😂😂' &&
-      (await big
-        .nth((await big.count()) - 2)
-        .locator('img.emoji-custom[alt=":ouf:"]')
-        .count()) === 1 &&
-      (await b.frame.locator('.msg', { hasText: 'trop' }).last().locator('.msg-big').count()) === 0,
-    'big emoji: `:ouf:` alone and `😂😂` larger for B, `trop :ouf: !` as usual',
-  );
-  await shot(b.page, '46c-big-emoji');
+  await emojiField({ B, a, b });
 
   // ---- B: « Gérer » under the emoji window opens the app on its Emoji tab; the sheet of :ouf:
   const g = b.frame,
@@ -131,10 +119,14 @@ export async function stickersApp({ B, a, b }) {
 
   // Insérer: the chat's field gets `:ouf: `, the left drawer opened on the Chat
   await sheet.getByRole('button', { name: 'Insérer' }).click();
-  const field = g.locator('.drawer-left [name="text"]');
+  const field = g.locator('.drawer-left [data-name="text"]');
   check(
-    await until(async () => (await field.inputValue().catch(() => '')) === ':ouf: '),
-    'stickers app: Insérer writes `:ouf: ` in the chat’s field, the drawer opened',
+    await until(
+      async () =>
+        (await fieldValue(field).catch(() => '')) === ':ouf: ' &&
+        (await field.locator('img.rich-input-pic[data-text=":ouf:"]').count()) === 1,
+    ),
+    'stickers app: Insérer writes `:ouf: ` in the chat’s field (its picture), the drawer opened',
   );
   await field.fill('');
 

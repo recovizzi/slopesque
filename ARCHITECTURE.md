@@ -207,7 +207,8 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               Toaster, HoverTip (l'infobulle de la bibliothèque, au survol et au focus : `data-tip`, la date d'un message, une absence ; `data-names`, les noms derrière un compte), PageCard, Panel / PanelHead, List / ListRow, DropZone (un
               fichier déposé), LoadingState, ImageGrid (une grille d'images à choisir : les
               stickers du salon), Timer (sur Meter), Countdown / Elapsed (temps restant,
-              temps écoulé), RichText, Who, ScrollArea (LA zone qui défile : sa barre fine sur le bord, qui grossit
+              temps écoulé), RichText, RichInput (le champ d'une ligne dont des morceaux du texte s'affichent en image :
+              les emoji du salon dans le champ du chat ; un contenteditable tenu par le composant), Who, ScrollArea (LA zone qui défile : sa barre fine sur le bord, qui grossit
               au survol et se saisit)
   game/       les pièces partagées par les activités et les applications : StageLayout (la scène : en-tête, zone,
               actions) et StageHead (titre, sous-ligne, minuteur, outils ; variantes compact et bar), PlayerName (le nom
@@ -344,7 +345,8 @@ de `queue.ts`) ; puis une ligne dans `CardsStage.tsx` (la table, les règles) et
 ## Vérifier
 
 ```sh
-pnpm check                                   # types, lint (ESLint, contrôles de source, tailles), tests
+pnpm check                                   # types, lint (ESLint, contrôles de source, tailles, migrations), tests
+pnpm db:check                                # le schéma du serveur a sa migration (drizzle-kit dans une copie de drizzle/)
 pnpm build && pnpm --filter @slopesque/e2e e2e   # bout en bout ; E2E_PORT=… pour un autre port, E2E_DOM=<dir> pour
                                              # garder le DOM de chaque capture (comparer avant / après)
 pnpm --filter @slopesque/e2e kit             # une capture par section de la page ?kit (clair, sombre)

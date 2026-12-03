@@ -5,7 +5,7 @@
 // message I may still edit has the pencil in its bar; an edited one ends with « (modifié à 14:35) », and a picture its
 // author took off with no text left is a grey line, « Image retirée » (add-message-edit). A click on its picture (not a
 // sticker) or its link preview's opens the image viewer (add-image-viewer). A plain click on a link of its text asks
-// where to open it: the Navigateur or a new tab (add-browser-app, LinkMenu). A text of one or two emoji only shows
+// where to open it: the Navigateur or a new tab (add-browser-app, LinkMenu). A text of one to three emoji only shows
 // them large (add-stickers-app, « Grands emoji »: lib/emoji.ts bigEmoji).
 import { useRef, useState, type MouseEvent } from 'react';
 import { mentionsMe, type MemberView, type MessageView } from '@slopesque/shared';

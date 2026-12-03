@@ -10,8 +10,8 @@ export async function coincheBids(page, frame) {
   const count = sel => frame.locator(sel).count(),
     text = async sel => (await frame.locator(sel).first().textContent()) ?? '';
   const say = async line => {
-    await frame.locator('[name="text"]').fill(line);
-    await frame.locator('[name="text"]').press('Enter');
+    await frame.locator('[data-name="text"]').fill(line);
+    await frame.locator('[data-name="text"]').press('Enter');
   };
   /** A fresh Coinche table, me seated, dealt. */
   async function fresh() {

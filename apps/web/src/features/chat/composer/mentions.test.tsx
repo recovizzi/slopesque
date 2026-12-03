@@ -7,6 +7,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useRef } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { RichInputHandle } from '../../../design';
+import { caretAt, caretOf, chatField, valueOf } from './field.testing';
 
 const sent: { ev: string; body: unknown }[] = [];
 vi.mock('../../../app/net', () => ({
@@ -56,7 +58,7 @@ afterEach(() => {
 });
 
 function Field() {
-  const ref = useRef<HTMLInputElement>(null),
+  const ref = useRef<RichInputHandle>(null),
     files = useAttachments(ref, []);
   return (
     <Composer
@@ -76,18 +78,18 @@ function Field() {
 test('« @ » suggests the members but me; Tab writes the one chosen; the message carries who it mentions', async () => {
   const user = userEvent.setup();
   render(<Field />);
-  const field = screen.getByPlaceholderText(/Écrire un message/);
+  const field = chatField();
   await user.type(field, 'salut @');
   const options = () => screen.getAllByRole('option').map(o => o.textContent);
   expect(options()).toEqual(['@everyonetout le salon', 'H@Hugo', 'H@Hugo', 'Z@Zoé']); // no one present: no @activity
   await user.type(field, 'z');
   expect(options()).toEqual(['Z@Zoé']);
   await user.keyboard('{Tab}');
-  expect(field).toHaveProperty('value', 'salut @Zoé ');
+  expect(valueOf(field)).toBe('salut @Zoé ');
   // the second « Hugo » taken from the list: he is the one meant, not his namesake
   await user.type(field, 'et @hu');
   await user.keyboard('{ArrowDown}{Enter}');
-  expect(field).toHaveProperty('value', 'salut @Zoé et @Hugo ');
+  expect(valueOf(field)).toBe('salut @Zoé et @Hugo ');
   fireEvent.submit(field.closest('form')!);
   await vi.waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]).toEqual({
@@ -108,7 +110,7 @@ test('« @activity »: the members present, or the players seated at a card tabl
   const set = (patch: Partial<RoomState>) => useStore.setState({ room: { ...useStore.getState().room!, ...patch } });
   set({ members: [member('lea', 'Léa', 200, 'here'), member('zoe', 'Zoé', 120, 'here')] });
   render(<Field />);
-  const field = screen.getByPlaceholderText(/Écrire un message/);
+  const field = chatField();
   const options = () => screen.getAllByRole('option').map(o => o.textContent);
   await user.type(field, '@');
   expect(options()).toEqual(['@everyonetout le salon', '@activityles membres présents', 'Z@Zoé']);
@@ -127,7 +129,7 @@ test('« @activity »: the members present, or the players seated at a card tabl
   expect(options()[0]).toBe('@everyonetout le salon');
   expect(options()).not.toContain('@activityles joueurs à la table');
   await user.type(field, 'ev{Tab}go');
-  expect(field).toHaveProperty('value', '@everyone go');
+  expect(valueOf(field)).toBe('@everyone go');
   fireEvent.submit(field.closest('form')!);
   await vi.waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]!.body).toEqual({ text: '@everyone go', replyTo: null, mentions: [{ special: 'everyone', at: 0 }] });
@@ -136,19 +138,20 @@ test('« @activity »: the members present, or the players seated at a card tabl
 test('Tab puts the caret after the name taken at once, not a frame later: the next key lands there', async () => {
   const user = userEvent.setup();
   render(<Field />);
-  const field = screen.getByPlaceholderText<HTMLInputElement>(/Écrire un message/);
+  const field = chatField();
   await user.type(field, 'à ce soir');
-  await user.type(field, '@z', { initialSelectionStart: 2, initialSelectionEnd: 2 });
+  caretAt(field, 2);
+  await user.keyboard('@z');
   fireEvent.keyDown(field, { key: 'Tab' }); // no frame runs between this key and the next
-  expect(field.value).toBe('à @Zoé ce soir');
-  expect(field.selectionStart).toBe('à @Zoé '.length);
+  expect(valueOf(field)).toBe('à @Zoé ce soir');
+  expect(caretOf(field)).toBe('à @Zoé '.length);
   await user.clear(field); // the draft is kept on the device: none left for the next test
 });
 
 test("a message without a member's name sends an empty list of mentions", async () => {
   const user = userEvent.setup();
   render(<Field />);
-  const field = screen.getByPlaceholderText(/Écrire un message/);
+  const field = chatField();
   await user.type(field, 'écris à lea@exemple.fr{Enter}');
   await vi.waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]!.body).toEqual({ text: 'écris à lea@exemple.fr', mentions: [], replyTo: null });

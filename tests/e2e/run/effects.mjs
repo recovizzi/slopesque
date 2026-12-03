@@ -41,7 +41,7 @@ export async function effects({ a, b }) {
   } else check(false, 'chat: too short to scroll (the test needs more messages)');
 
   // /effet: on everyone's screen, nothing kept
-  await a.frame.locator('[name="text"]').fill('/effet ');
+  await a.frame.locator('[data-name="text"]').fill('/effet ');
   check(
     await until(async () => (await a.frame.locator('.emoji-suggest li').count()) === 6),
     '/effet: the six effects suggested',

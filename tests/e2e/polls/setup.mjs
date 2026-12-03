@@ -59,7 +59,7 @@ export async function openPlayers(key) {
   await h.frame.locator('.chat-panel.upload .upload-choice').waitFor();
   await h.frame.getByRole('button', { name: /^Sticker/ }).click();
   await until(async () => (await h.frame.locator('.attach-bar img').count()) === 1, 8000);
-  await h.frame.locator('[name="text"]').press('Enter');
+  await h.frame.locator('[data-name="text"]').press('Enter');
   check(
     await until(async () => (await g.frame.locator('.msg img.msg-sticker').count()) === 1, 8000),
     "a sticker in the room's library",

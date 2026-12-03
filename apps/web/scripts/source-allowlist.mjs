@@ -33,6 +33,8 @@ export const DOM_BUILD = {
   'lib/clipboard.ts': 'the copy fallback without the Clipboard API: a hidden textarea selected for execCommand',
   'lib/light-image.ts': "a screamer's image made lighter (WebP) before it is sent: drawn on a canvas, never shown",
   'features/poll/heatmap.ts': "the gradient's heat map: drawn on a canvas, made into a picture",
+  'design/composites/rich-input-dom.ts':
+    "RichInput's pictures: a contenteditable's content is the browser's while the player types, React cannot reconcile it (an <img>, its address a property)",
 };
 
 // ---- the component library's guardrails (check 10: library-rules.mjs, library-check.mjs)

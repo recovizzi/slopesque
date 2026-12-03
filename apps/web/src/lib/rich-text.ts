@@ -133,3 +133,24 @@ function parseText(text: string, o: RichOptions): Segment[] {
   if (at < text.length) emoji(text.slice(at));
   return out;
 }
+
+/** Where the room's custom emoji stand in a text being written (the chat's field, openspec add-stickers-app « Emoji
+ *  personnalisés dans le champ du chat »): each `:name:` of the room outside the links, as a message shows them. */
+export function customEmojiSpans(text: string, custom: readonly { name: string; url: string }[]) {
+  const out: { at: number; len: number; src: string }[] = [];
+  if (!custom.length) return out;
+  const byName = new Map(custom.map(c => [c.name, c.url]));
+  const scanFrom = (start: number, end: number) => {
+    for (const m of text.slice(start, end).matchAll(CUSTOM)) {
+      const src = byName.get(m[1]!);
+      if (src) out.push({ at: start + m.index, len: m[0].length, src });
+    }
+  };
+  let at = 0;
+  for (const l of findLinks(text)) {
+    scanFrom(at, l.start);
+    at = l.end;
+  }
+  scanFrom(at, text.length);
+  return out;
+}

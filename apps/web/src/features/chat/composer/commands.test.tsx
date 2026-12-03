@@ -8,6 +8,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useRef } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { RichInputHandle } from '../../../design';
+import { chatField, valueOf } from './field.testing';
 
 const sent: { ev: string; body: unknown }[] = [];
 vi.mock('../../../app/net', () => ({
@@ -67,7 +69,7 @@ afterEach(() => {
 });
 
 function Field() {
-  const ref = useRef<HTMLInputElement>(null),
+  const ref = useRef<RichInputHandle>(null),
     files = useAttachments(ref, []);
   return (
     <Composer
@@ -83,7 +85,7 @@ function Field() {
     />
   );
 }
-const field = () => screen.getByPlaceholderText<HTMLInputElement>(/Écrire un message/);
+const field = chatField;
 const options = () => screen.queryAllByRole('option').map(o => o.textContent);
 
 test('« / » lists the commands serving here with what they do: no /hote (Hugo hosts, here), no /kick', async () => {
@@ -116,7 +118,7 @@ test('« /activity » then a space: « menu » first; Entrée opens the window a
   expect(options().slice(1, 3)).toEqual(['demi-disqueDemi-disque : Rayon libre, Amphithéâtre', 'rouletteRoulette']);
   await user.keyboard('{Enter}');
   expect(onModal).toHaveBeenCalledWith({ kind: 'activity', at: null, game: null });
-  expect(field().value).toBe('');
+  expect(valueOf(field())).toBe('');
   expect(sent).toEqual([]);
   expect(options()).toEqual([]);
 });
@@ -128,7 +130,7 @@ test('« menu » clicked (by a player who is not the host): the same window, its
   expect(options()).toEqual(['menuouvrir le menu des activités']);
   fireEvent.mouseDown(screen.getByRole('option'));
   await vi.waitFor(() => expect(onModal).toHaveBeenCalledWith({ kind: 'activity', at: null, game: null }));
-  expect(field().value).toBe('');
+  expect(valueOf(field())).toBe('');
   expect(sent).toEqual([]);
 });
 
@@ -137,7 +139,7 @@ test('a choice written out leaves with Entrée, a suggestion showing; Tab takes 
   render(<Field />);
   await user.type(field(), '/activity car');
   await user.keyboard('{Tab}');
-  expect(field().value).toBe('/activity cartes ');
+  expect(valueOf(field())).toBe('/activity cartes ');
   await user.clear(field());
   await user.type(field(), '/activity roulette');
   expect(options()).toEqual(['rouletteRoulette']);

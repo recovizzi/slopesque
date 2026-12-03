@@ -56,7 +56,7 @@ async function timeTip(P, p, scheme) {
       `(« ${tip?.text} »), inside the panel, the same for the screen reader`,
   );
   await shot(p.page, `02a-time-tip-${scheme}`);
-  await p.frame.locator('[name="text"]').hover();
+  await p.frame.locator('[data-name="text"]').hover();
   await t.focus();
   check(!!(await tipSaying(p.frame, full)), `times (${scheme}): the time focused with the keyboard shows its tooltip`);
   await p.page.keyboard.press('Escape');

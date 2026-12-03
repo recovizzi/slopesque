@@ -33,6 +33,9 @@ pnpm prod:admin <cmd>    # une commande d'admin sur la machine du projet (alias 
 pnpm release [patch|minor|major|X.Y.Z] [--only extension|server] [--min-extension] [--dry-run] [--yes]   # une version : tag → CI Release (voir RELEASE.md)
 pnpm admin <cmd>         # console d'admin (dev)
 pnpm db:generate         # nouvelle migration après un changement de src/db/schema.ts
+pnpm db:check            # le schéma a sa migration : drizzle-kit génère dans une copie temporaire de drizzle/ et échoue
+                         # si une migration en sortirait (lancé par le lint du serveur, donc par pnpm check et la CI) ;
+                         # les migrations s'appliquent seules au démarrage du serveur (src/db/migrate.ts, sous verrou)
 pnpm deploy:prod         # déploiement (--check, --init la 1re fois, --dry-run ; dans un terminal ; voir RELEASE.md)
 ```
 

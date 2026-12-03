@@ -4,10 +4,11 @@
 // emoji (one I already gave: a reply); the viewer stays open, the field empties, a Toast confirms. Its text is not
 // kept on the device. On the glass surface of the round buttons (a dark field, light text). The Toasts stand above it
 // (data-toast-floor).
-import { useRef, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import type { MessageView } from '@slopesque/shared';
-import { Glass, IconButton, TextInput } from '../../../design';
+import { Glass, IconButton, RichInput, type RichInputHandle } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
+import { customEmojiSpans } from '../../../lib/rich-text';
 import { SuggestionList, useSuggestions } from '../composer/Suggestions';
 import { useDraft } from '../composer/useDraft';
 import { EmojiPicker } from '../emoji/EmojiPicker';
@@ -24,12 +25,13 @@ interface ReplyBarProps {
 }
 
 export function ReplyBar({ m, custom, onBusy }: ReplyBarProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<RichInputHandle>(null);
   const [text, setText] = useState(''),
     [picked, setPicked] = useState<{ id: string; name: string }[]>([]),
     [emoji, setEmoji] = useState<Element | null>(null),
     [sending, setSending] = useState(false);
   const suggestions = useSuggestions();
+  const pictures = useMemo(() => (t: string) => customEmojiSpans(t, custom), [custom]);
   const typing = useDraft({
     draft: text,
     setDraft: setText,
@@ -63,15 +65,15 @@ export function ReplyBar({ m, custom, onBusy }: ReplyBarProps) {
   return (
     <>
       <Glass as="form" className="viewer-reply" data-toast-floor="" onSubmit={(e: FormEvent) => void send(e)}>
-        <TextInput
+        <RichInput
           ref={inputRef}
           name="viewer-reply"
           aria-label="Répondre à l'image"
           placeholder="Répondre à l'image…"
-          autoComplete="off"
+          pictures={pictures}
           maxLength={500}
           value={text}
-          onChange={e => typing.onType(e.target.value)}
+          onChange={typing.onType}
           onKeyDown={typing.onKey}
           onBlur={suggestions.hide}
         />

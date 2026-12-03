@@ -24,8 +24,8 @@ await frame
   .click({ force: true })
   .catch(() => {});
 
-await frame.locator('[name="text"]').fill('/activity cartes coinche');
-await frame.locator('[name="text"]').press('Enter');
+await frame.locator('[data-name="text"]').fill('/activity cartes coinche');
+await frame.locator('[data-name="text"]').press('Enter');
 await frame.locator('.bar .avatar').click();
 await frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
 await frame.locator('.drawer-right').getByLabel('Distribution').selectOption('classic');

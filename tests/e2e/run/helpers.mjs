@@ -1,6 +1,7 @@
 // Helpers shared by the steps of the end-to-end run: a generated picture, a message sent, a file chosen in the chat menu,
 // the library's tooltip read, the chat's bottom, a second panel at 360 px, what overflows a narrow panel.
 import { check, until } from '../lib.mjs';
+import { fieldState, fieldValue } from '../field.mjs';
 
 export const png = async (frame, w, h, color) =>
   Buffer.from(
@@ -23,8 +24,8 @@ export const png = async (frame, w, h, color) =>
     'base64',
   );
 export const say = async (frame, text) => {
-  await frame.locator('[name="text"]').fill(text);
-  await frame.locator('[name="text"]').press('Enter');
+  await frame.locator('[data-name="text"]').fill(text);
+  await frame.locator('[data-name="text"]').press('Enter');
 };
 export const chooseFile = async (frame, name, buffer) => {
   await frame.locator('[aria-label="Fichier, sticker, GIF, emoji"]').click();
@@ -123,16 +124,14 @@ export async function scheme(p, colorScheme) {
 /** A suggestion taken in `field` (Tab or Entrée): its value is `value` and the caret after it, once the frame where the
  *  composer puts the caret back has run (requestAnimationFrame: a key typed before it lands where the caret was put). */
 export const taken = (field, value) =>
-  until(() =>
-    field.evaluate(
-      (e, v) => new Promise(r => requestAnimationFrame(() => r(e.value === v && e.selectionStart === v.length))),
-      value,
-    ),
-  );
+  until(async () => {
+    const s = await fieldState(field);
+    return s.value === value && s.caret === value.length;
+  });
 /** In `frame`, the player mentions `name` (« @ » and its first letters, the suggestion taken by Tab) then writes `rest`;
  *  sent again while the server refuses it for its rate (« Doucement : trop de messages. »). True once he sees it. */
 export async function mention(frame, name, rest) {
-  const field = frame.locator('[name="text"]');
+  const field = frame.locator('[data-name="text"]');
   await field.fill(`@${name.slice(0, 2)}`);
   const first = frame.locator('.emoji-suggest li').first();
   await until(async () => ((await first.textContent().catch(() => '')) ?? '').includes(`@${name}`));
@@ -144,7 +143,7 @@ export async function mention(frame, name, rest) {
   let tried = Date.now();
   return until(async () => {
     if ((await frame.locator('.msg', { hasText: rest }).count()) > 0) return true;
-    if (Date.now() - tried > 1500 && (await field.inputValue()).endsWith(rest)) {
+    if (Date.now() - tried > 1500 && (await fieldValue(field)).endsWith(rest)) {
       tried = Date.now();
       await field.press('Enter');
     }

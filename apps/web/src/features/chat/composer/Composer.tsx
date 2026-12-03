@@ -7,13 +7,14 @@
 // untouched, back after), the « + » adds emoji only and no picture waits meanwhile (a pasted one refused by a note);
 // Entrée replaces the message; ↑ in the empty field edits my last message still editable. A text inserted from elsewhere
 // (insert.ts: « Insérer » of the Stickers et emoji app) is written at the caret.
-import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type RefObject } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
-import { FileInput, IconButton, TextInput } from '../../../design';
+import { FileInput, IconButton, RichInput, type RichInputHandle } from '../../../design';
 import { loadDraft, saveDraft } from '../../../lib/chat-draft';
 import { pastedFile } from '../../../lib/image-file';
 import type { CustomEmoji } from '../../../lib/emoji';
+import { customEmojiSpans } from '../../../lib/rich-text';
 import { EmojiPicker } from '../emoji/EmojiPicker';
 import { pickerOpen } from '../emoji/picker';
 import { onChatInsert } from '../insert';
@@ -28,7 +29,7 @@ import { useDraft } from './useDraft';
 import { useSend, type ChatModal, type Editing } from './useSend';
 
 interface ComposerProps {
-  inputRef: RefObject<HTMLInputElement | null>;
+  inputRef: RefObject<RichInputHandle | null>;
   files: Attachments;
   replyTo: MessageView | null;
   setReplyTo: (m: MessageView | null) => void;
@@ -61,6 +62,7 @@ export function Composer(props: ComposerProps) {
   const plusRef = useRef<HTMLButtonElement>(null),
     fileRef = useRef<HTMLInputElement>(null);
   const suggestions = useSuggestions();
+  const pictures = useMemo(() => (text: string) => customEmojiSpans(text, custom), [custom]);
   const { send, command } = useSend({
     draft,
     setDraft,
@@ -136,9 +138,12 @@ export function Composer(props: ComposerProps) {
           />
         )}
         <form className="chat-form" data-form="chat" onSubmit={e => void send(e)}>
-          <TextInput
+          <RichInput
             ref={inputRef}
             name="text"
+            aria-label="Message"
+            className="chat-field"
+            pictures={pictures}
             placeholder={
               editing
                 ? 'Modifier ton message…'
@@ -148,10 +153,9 @@ export function Composer(props: ComposerProps) {
                     ? 'Ta réponse…'
                     : 'Écrire un message… (/ pour les commandes)'
             }
-            autoComplete="off"
             maxLength={500}
             value={draft}
-            onChange={e => typing.onType(e.target.value)}
+            onChange={typing.onType}
             onKeyDown={typing.onKey}
             onPaste={e => {
               const file = pastedFile(e.clipboardData);
@@ -206,14 +210,14 @@ function useKeptDraft(me: string) {
 /** Escape closes, one at a time, the file being sent, the stickers, then the picture waiting (from the field) — on
  *  the document, before the drawers and the panel itself (on `window`), but after an open menu or window (`busy`:
  *  the « + » menu, the GIF window, the emoji picker), which close first. */
-function useEscapeChain(files: Attachments, inputRef: RefObject<HTMLInputElement | null>, busy: boolean) {
+function useEscapeChain(files: Attachments, inputRef: RefObject<RichInputHandle | null>, busy: boolean) {
   const { picked, stickers, attach, cancelPick, setStickers, dropAttach } = files;
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || busy || pickerOpen()) return;
       if (picked) cancelPick();
       else if (stickers) setStickers(false);
-      else if (attach && document.activeElement === inputRef.current) dropAttach();
+      else if (attach && document.activeElement === inputRef.current?.element) dropAttach();
       else return;
       e.preventDefault();
     };

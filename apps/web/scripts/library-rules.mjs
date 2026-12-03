@@ -10,10 +10,10 @@ export const LIBRARY_CLASSES = [
   'btn icon-btn tabs tab-list tab tab-label seg-group seg choice choice-media choice-text check field chip dot tag',
   'room-card avatar modal modal-backdrop modal-buttons drawer drawer-body timer timer-fill timer-text timer-bar note',
   'input-group input-addon alert ok-note danger-note timestamp divider divider-label scroll-area scroll-area-view scroll-track scroll-thumb',
-  // primitives and composites of waves 1 to 3 (9.5 → 9.9)
+  // primitives and composites of waves 1 to 3 (9.5 → 9.9), RichInput (add-stickers-app)
   'counter crown meter meter-fill meter-step stack thumb thumb-img thumb-remove panel panel-head panel-icon toolbar glass',
-  'panel-title panel-aside list list-row list-row-media list-row-body list-row-text list-row-aside menu popover pop',
-  'drop-zone drop-hint empty-state loading-state toast toaster toast-text tip countdown elapsed lightbox lightbox-scrim',
+  'panel-title panel-aside list list-row list-row-media list-row-body list-row-text list-row-aside menu popover pop rich-input',
+  'drop-zone drop-hint empty-state loading-state toast toaster toast-text tip countdown elapsed lightbox lightbox-scrim rich-input-pic',
   // the pieces of the game layer (9.10, 9.11)
   'stage-head stage-head-title stage-head-sub stage-head-text stage-head-timer stage-head-tools stage-actions',
   'player-name player-name-bot player-row player-row-rank presence results-panel results-panel-title',

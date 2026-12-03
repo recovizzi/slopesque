@@ -18,6 +18,7 @@
     "admin": "pnpm --filter @slopesque/server admin",
     "db:migrate": "pnpm --filter @slopesque/server db:migrate",
     "db:generate": "pnpm --filter @slopesque/server db:generate",
+    "db:check": "pnpm --filter @slopesque/server db:check",
     "services:up": "docker compose -f infra/docker-compose.yml up -d --wait",
     "services:down": "docker compose -f infra/docker-compose.yml down",
     "format": "prettier --write .",

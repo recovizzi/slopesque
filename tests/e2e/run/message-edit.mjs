@@ -9,6 +9,7 @@
 import { check, shot, until } from '../lib.mjs';
 import { closeSmall, say, scheme, smallPanel, tipSaying } from './helpers.mjs';
 import { editPicture } from './message-edit-picture.mjs';
+import { fieldState, fieldValue } from '../field.mjs';
 
 const text = loc => loc.textContent().catch(() => '');
 /** The last message of `frame` that holds `words`, not a reply (its quote may hold them too). */
@@ -34,7 +35,7 @@ async function narrow(P, p, name, prepare) {
 }
 
 export async function messageEdit({ A, B, a, b }) {
-  const field = a.frame.locator('[name="text"]');
+  const field = a.frame.locator('[data-name="text"]');
   await say(a.frame, 'on jou ce soir ?');
   const atA = msg(a.frame, 'ce soir'),
     atB = msg(b.frame, 'ce soir');
@@ -58,7 +59,7 @@ export async function messageEdit({ A, B, a, b }) {
   await pencil(atA).click();
   const bar = a.frame.locator('.edit-bar');
   check(
-    (await until(async () => (await field.inputValue()) === 'on jou ce soir ?')) &&
+    (await until(async () => (await fieldValue(field)) === 'on jou ce soir ?')) &&
       (await text(bar.locator('.reply-quote'))) === 'on jou ce soir ?' &&
       (await text(bar)).includes('Modifier ton message'),
     'edit: the edit bar shows the message, the field holds its text',
@@ -71,7 +72,7 @@ export async function messageEdit({ A, B, a, b }) {
   await field.fill('on joue ce soir ?');
   await field.press('Enter');
   check(
-    await until(async () => (await field.inputValue()) === 'mon brouillon' && (await bar.count()) === 0),
+    await until(async () => (await fieldValue(field)) === 'mon brouillon' && (await bar.count()) === 0),
     'edit: sent, the bar gone, the draft back in the field',
   );
 
@@ -102,7 +103,7 @@ export async function messageEdit({ A, B, a, b }) {
   check(await until(async () => (await text(quoteAtB)) === 'on joue ce soir ?'), 'edit: Hugo replies, quoting it');
   await atA.locator('.msg-body').hover();
   await pencil(atA).click();
-  await until(async () => (await field.inputValue()) === 'on joue ce soir ?');
+  await until(async () => (await fieldValue(field)) === 'on joue ce soir ?');
   await field.fill('on joue ce soir @Hugo ?');
   await field.press('Enter');
   check(
@@ -125,19 +126,19 @@ export async function messageEdit({ A, B, a, b }) {
   check(
     await until(
       async () =>
-        (await field.inputValue()) === 'on joue ce soir @Hugo ?' &&
+        (await fieldValue(field)) === 'on joue ce soir @Hugo ?' &&
         (await text(bar.locator('.reply-quote'))).startsWith('on joue ce soir'),
     ),
     'edit: ↑ in the empty field opens the edit of my last message',
   );
   check(
-    await field.evaluate(f => f.selectionStart === f.value.length && document.activeElement === f),
+    await fieldState(field).then(s => s.caret === s.value.length && s.focused),
     'edit: ↑ — the field focused, the caret at the end',
   );
   await shot(a.page, '02u-edit-arrow-up');
   await field.press('Escape');
   check(
-    await until(async () => (await bar.count()) === 0 && (await field.inputValue()) === ''),
+    await until(async () => (await bar.count()) === 0 && (await fieldValue(field)) === ''),
     'edit: Échap after ↑, nothing changed',
   );
 

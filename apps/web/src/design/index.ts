@@ -48,6 +48,7 @@ export { Thumb, type ThumbProps } from './primitives/Thumb';
 export { Popover, type PopoverProps } from './composites/Popover';
 export { Pressable, type PressableProps } from './primitives/Pressable';
 export { Range, type RangeProps } from './primitives/Range';
+export { RichInput, type RichInputHandle, type RichInputProps, type RichPicture } from './composites/RichInput';
 export { RichText, type RichTextProps } from './composites/RichText';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './composites/Segmented';
 export { Stack, type StackGap, type StackProps } from './primitives/Stack';

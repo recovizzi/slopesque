@@ -91,8 +91,8 @@ export async function restart({ A, a, b, key }) {
   );
   await b.frame.locator('.chat-stage .chat').waitFor(); // B's chat moved from the drawer to the stage: its field is a new one
 
-  await a.frame.locator('[name="text"]').fill('toujours là ?');
-  await a.frame.locator('[name="text"]').press('Enter');
+  await a.frame.locator('[data-name="text"]').fill('toujours là ?');
+  await a.frame.locator('[data-name="text"]').press('Enter');
   check(
     await until(async () => (await b.frame.locator('.msg', { hasText: 'toujours là' }).count()) === 1, 8000),
     'after the restart, messages go through again',

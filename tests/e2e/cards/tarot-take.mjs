@@ -15,8 +15,8 @@ export async function tarotTake(page, frame) {
     text = async sel => (await frame.locator(sel).first().textContent()) ?? '',
     chat = async words => frame.locator('.msg.sys', { hasText: words }).count();
   const say = async line => {
-    await frame.locator('[name="text"]').fill(line);
-    await frame.locator('[name="text"]').press('Enter');
+    await frame.locator('[data-name="text"]').fill(line);
+    await frame.locator('[data-name="text"]').press('Enter');
   };
   // the seals pressed on the contract cards, seen as they come (the bidding may end within a second)
   await frame.evaluate(() => {
