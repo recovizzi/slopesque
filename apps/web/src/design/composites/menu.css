@@ -1,5 +1,5 @@
 /* Popover and Menu: the wrapper of a button and what it opens (.popover), the menu itself (.menu, above its button;
-   .menu.bottom below it; .menu.free placed by its owner: in a FloatingMenu, .floating-menu) and its items (buttons, an icon and a text; disabled: faded, its tip saying why). No custom
+   .menu.bottom below it; .menu.free placed by its owner: in a FloatingMenu, .floating-menu) and its items (buttons, an icon and a text; disabled: faded, its tip saying why; checked: its tick, .menu-check). No custom
    property. */
 .popover {
   position: relative;
@@ -54,4 +54,8 @@
   width: 16px;
   height: 16px;
   color: var(--muted);
+}
+.menu svg.menu-check {
+  margin-left: auto;
+  color: var(--accent);
 }

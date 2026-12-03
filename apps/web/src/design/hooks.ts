@@ -134,3 +134,29 @@ export function useFocusTrap(first: (box: HTMLElement) => HTMLElement) {
   };
   return [hold, trapTab] as const;
 }
+
+/** A row of buttons that doesn't hold them side by side at their natural width takes `.is-stacked` (openspec
+ *  add-stickers-app, « Boutons d'une fenêtre empilés à l'étroit »): measured as a row (its class taken off for the
+ *  measure), again whenever its width changes. On the row's ref (ModalButtons). */
+export function useStackedRow(ref: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const row = ref.current;
+    if (!row) return;
+    let width = -1;
+    const fit = () => {
+      const now = row.clientWidth;
+      if (now === width) return; // its height changed (stacked or not): nothing to measure again
+      width = now;
+      row.classList.remove('is-stacked');
+      const kids = [...row.children].filter((k): k is HTMLElement => k instanceof HTMLElement && !k.hidden);
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      const need = kids.reduce((n, k) => n + k.getBoundingClientRect().width, 0) + gap * Math.max(0, kids.length - 1);
+      row.classList.toggle('is-stacked', need > now + 0.5);
+    };
+    fit();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(fit);
+    watch.observe(row);
+    return () => watch.disconnect();
+  }, [ref]);
+}

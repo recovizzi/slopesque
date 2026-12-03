@@ -158,6 +158,16 @@ body.kit #app {
 .kit-grid {
   width: 280px;
 }
+.kit-emoji-grid {
+  --grid-min: 64px;
+  --grid-pic: 32px;
+}
+.kit-buttons {
+  width: 420px;
+}
+.kit-buttons.is-narrow {
+  width: 240px;
+}
 .kit-drop {
   width: 260px;
   min-height: 90px;

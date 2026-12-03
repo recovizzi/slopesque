@@ -1,5 +1,5 @@
-// ?kit: what opens next to its button — a Floating window, a Popover holding a Menu (above its button; below it, open)
-// — and a FloatingMenu against a link of a text (RichText's onLink: the chat's links).
+// ?kit: what opens next to its button — a Floating window, a Popover holding a Menu (above its button; below it, open;
+// a choice of a set, ticked: a sort) — and a FloatingMenu against a link of a text (RichText's onLink: the chat's links).
 import { useState } from 'react';
 import { Button, Floating, FloatingMenu, IconButton, Menu, MenuItem, Note, Popover, RichText } from '../../../design';
 
@@ -41,6 +41,31 @@ function MenuDemo({ side, start = false }: { side: 'top' | 'bottom'; start?: boo
   );
 }
 
+const SORTS = ['Plus récents d’abord', 'Plus anciens d’abord', 'GIF d’abord'];
+function SortDemo() {
+  const [open, setOpen] = useState(true),
+    [sort, setSort] = useState(SORTS[0]!);
+  return (
+    <Popover
+      open={open}
+      onClose={() => setOpen(false)}
+      trigger={
+        <Button variant="ghost" size="sm" icon="sort" aria-haspopup="menu" onClick={() => setOpen(!open)}>
+          Trier
+        </Button>
+      }
+    >
+      <Menu side="bottom" label="Trier">
+        {SORTS.map(s => (
+          <MenuItem key={s} checked={s === sort} onClick={() => setSort(s)}>
+            {s}
+          </MenuItem>
+        ))}
+      </Menu>
+    </Popover>
+  );
+}
+
 function LinkMenuDemo() {
   const [at, setAt] = useState<HTMLAnchorElement | null>(null);
   const close = () => setAt(null);
@@ -75,6 +100,7 @@ export default function Overlays() {
       )}
       <MenuDemo side="top" />
       <MenuDemo side="bottom" start />
+      <SortDemo />
       <LinkMenuDemo />
     </div>
   );

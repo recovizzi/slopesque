@@ -1,7 +1,7 @@
 // A list of actions (`.menu`, role="menu") that opens next to its button, in a Popover (`.popover`, which holds both):
 // above it, its right edge on the button's (`side="top"`, the default), or below it (`side="bottom"`). Up and Down
 // (Home, End) go from one item to the next; Escape and a click outside are the Popover's. An item: MenuItem (an icon,
-// a text; `disabled`; `tip`: its tooltip — the library's, HoverTip — and its description for screen readers: a disabled
+// a text; `checked`: one choice of a set — a sort —, `menuitemradio` with its tick, `.menu-check`; `disabled`; `tip`: its tooltip — the library's, HoverTip — and its description for screen readers: a disabled
 // item with a tip says why, and stays reachable by the pointer and the keyboard (`aria-disabled`, its click ignored)).
 // Props: label (its accessible name), side, className (placement, a hook for the e2e: `.choice-menu`), children.
 // `side="free"`: placed by its owner (FloatingMenu).
@@ -32,7 +32,7 @@ const STEP: Record<string, (i: number, n: number) => number> = {
 function arrows(e: KeyboardEvent<HTMLDivElement>) {
   const step = STEP[e.key];
   if (!step) return;
-  const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)')];
+  const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)')];
   if (!items.length) return;
   e.preventDefault();
   items[step(items.indexOf(document.activeElement as HTMLElement), items.length)].focus();
@@ -47,12 +47,15 @@ export const Menu = ({ label, side = 'top', className, children }: MenuProps) =>
 export function MenuItem({
   icon,
   onClick,
+  checked,
   disabled,
   tip,
   children,
 }: {
   icon?: IconName;
   onClick: () => void;
+  /** One choice of a set: true for the one chosen (its tick), false for the others. */
+  checked?: boolean;
   disabled?: boolean;
   tip?: string;
   children: ReactNode;
@@ -64,7 +67,8 @@ export function MenuItem({
     <>
       <button
         type="button"
-        role="menuitem"
+        role={checked === undefined ? 'menuitem' : 'menuitemradio'}
+        aria-checked={checked}
         onClick={said ? undefined : onClick}
         disabled={disabled && !said}
         aria-disabled={said || undefined}
@@ -73,6 +77,7 @@ export function MenuItem({
       >
         {icon && <Icon name={icon} />}
         {children}
+        {checked && <Icon name="check" className="menu-check" />}
       </button>
       {tip && (
         <span id={id} hidden>
@@ -94,7 +99,7 @@ export interface FloatingMenuProps {
 export function FloatingMenu({ anchor, onClose, label, className, children }: FloatingMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    ref.current?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')?.focus();
+    ref.current?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus();
   }, []);
   return (
     <Floating

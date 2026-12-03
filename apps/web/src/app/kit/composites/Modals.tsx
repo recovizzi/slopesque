@@ -1,6 +1,8 @@
-// ?kit: Modal (sizes sm, md, lg; a form window and its buttons) and ConfirmDialog (danger, primary, a subject).
+// ?kit: Modal (sizes sm, md, lg; a form window and its buttons) and ConfirmDialog (danger, primary, a subject); the
+// buttons of a window (ModalButtons), on a row, then one under the other where they don't hold on one.
 import { useState } from 'react';
 import { Button, ConfirmDialog, Field, Modal, ModalButtons, TextInput, type ModalSize } from '../../../design';
+import { KitItem } from '../parts';
 
 export const title = 'Modal, ConfirmDialog';
 export const order = 91;
@@ -10,8 +12,22 @@ type Open = ModalSize | 'form' | 'danger' | 'primary' | 'subject' | null;
 export default function Modals() {
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
+  const buttons = (
+    <ModalButtons>
+      <Button variant="ghost">Annuler</Button>
+      <Button variant="danger-fill">Supprimer pour tout le salon</Button>
+    </ModalButtons>
+  );
   return (
     <>
+      <div className="kit-row">
+        <KitItem label="ModalButtons : une ligne">
+          <div className="kit-buttons">{buttons}</div>
+        </KitItem>
+        <KitItem label="à l’étroit : l’un sous l’autre">
+          <div className="kit-buttons is-narrow">{buttons}</div>
+        </KitItem>
+      </div>
       <div className="kit-row">
         {(['sm', 'md', 'lg'] as const).map(size => (
           <Button key={size} variant="ghost" onClick={() => setOpen(size)}>

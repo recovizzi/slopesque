@@ -1,6 +1,6 @@
 /* Modal: a window over the whole panel (.modal above .modal-backdrop), what it holds in a ScrollArea (.modal-body: the
    padding, and a form window's column), its head with a close button (.rules-head),
-   its buttons (.modal-buttons), a line of text (.modal-text); sizes .md and .lg (sm: none).
+   its buttons (.modal-buttons; .is-stacked when they don't hold on a row), a line of text (.modal-text); sizes .md and .lg (sm: none).
    Custom properties, set on a feature's own class: --modal-width (a width outside the sizes: 380px for sm),
    --modal-gap (the space between the parts of a form window: --space-6). */
 .modal-backdrop {
@@ -56,6 +56,14 @@
   justify-content: flex-end;
   gap: var(--space-4);
   margin-top: var(--space-2);
+}
+.modal-buttons > * {
+  flex: none; /* at their natural width: measured to stack them (ModalButtons) */
+}
+/* too narrow for one row: one under the other, each as wide as the window, the action on top */
+.modal-buttons.is-stacked {
+  flex-direction: column-reverse;
+  align-items: stretch;
 }
 .modal-text {
   margin: 0;
