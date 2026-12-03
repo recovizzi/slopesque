@@ -375,6 +375,16 @@ cadre imbriqué par l'arbre des cadres ou son origine. Une source part dès que 
 que son cadre n'a plus rien à jouer ni à reprendre (`media: null` : média retiré, vidé ou en échec). Jamais de
 `postMessage`.
 
+Le panneau gardé par le son (`openspec/changes/keep-panel-alive`) : l'app dit au panneau ce que tient son lecteur
+(`features/sound/keep-alive.ts` → `{ scd: 'media' }` au parent, vérifié par sa source comme `close`) ; fermé, le panneau
+(`apps/extension/src/panel-core.js`) se cache (`display: none`) au lieu de se retirer tant qu'une source est là, selon
+la règle pure `panelLife` (`@slopesque/shared/panel-wire` : sans limite en lecture, 10 min en pause, déchargé sans
+source), et se montre tel quel à l'ouverture suivante. Caché ou montré, il le dit à l'app et au service worker par
+`runtime.sendMessage` (l'identifiant `&panel=` de son cadre) : l'app vaut alors fermée (`lib/panel-shown.ts`, `away()` :
+plus de « vu » pour la bulle de l'icône, la connexion lâchée après 30 s), le service worker pose la note sur l'icône de
+l'onglet (`kept-icon.js`). Le délai raccourci des e2e (`slp-dev-keep-ms`) n'existe que dans une build de développement
+(`__SLP_DEV__`).
+
 ## Vérifier
 
 ```sh
