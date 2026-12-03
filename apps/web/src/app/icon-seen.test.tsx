@@ -1,17 +1,28 @@
 // @vitest-environment happy-dom
 // What the extension icon's badge counts from (hooks.ts, useIconSeen; lib/icon-seen.ts; openspec add-unread-badge):
 // the panel open, visible and in its room writes the room's last message to chrome.storage.local (`slp-seen`), again
-// with each new one; nothing before the room is joined, nor while the tab is hidden.
+// with each new one; nothing before the room is joined, nor while the tab is hidden, nor while the panel is hidden,
+// kept alive by its sound (keep-panel-alive).
 import { act, cleanup, render } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
 import type { MessageView, RoomState } from '@slopesque/shared';
+import { followPanel } from '../lib/panel-shown';
 import { useIconSeen } from './hooks';
 import { useStore } from './store';
 
 const set = vi.fn((_items: Record<string, unknown>) => Promise.resolve());
 let hidden = false;
+type Listener = (m: unknown, sender: { id: string; tab: { id: number } }) => void;
+let panelSays: Listener = () => undefined;
 beforeAll(() => {
-  vi.stubGlobal('chrome', { storage: { local: { set } } });
+  vi.stubGlobal('chrome', {
+    storage: { local: { set } },
+    runtime: {
+      id: 'ext',
+      onMessage: { addListener: (f: Listener) => (panelSays = f), removeListener: () => undefined },
+    },
+  });
+  history.replaceState(null, '', '/app/index.html?embed&panel=p1');
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
 });
 afterAll(() => vi.unstubAllGlobals());
@@ -80,4 +91,21 @@ test('the tab hidden (the panel stays connected 30 s): nothing written until it 
     { room: 'SEEN-BBBB', id: 10 },
     { room: 'SEEN-BBBB', id: 12 },
   ]);
+});
+
+test('the panel hidden, kept alive by its sound (as closed): nothing written until it is shown again', () => {
+  const stop = followPanel();
+  const kept = (on: boolean) =>
+    act(() => panelSays({ type: 'slp-panel', panel: 'p1', kept: on }, { id: 'ext', tab: { id: 3 } }));
+  useStore.setState({ room: room('SEEN-CCCC', [msg(20)]), conn: 'ok', roomStatus: 'ok' });
+  render(<Panel />);
+  kept(true);
+  act(() => useStore.setState({ room: room('SEEN-CCCC', [msg(20), msg(21)]) }));
+  expect(written()).toEqual([{ room: 'SEEN-CCCC', id: 20 }]);
+  kept(false);
+  expect(written()).toEqual([
+    { room: 'SEEN-CCCC', id: 20 },
+    { room: 'SEEN-CCCC', id: 21 },
+  ]);
+  stop();
 });
