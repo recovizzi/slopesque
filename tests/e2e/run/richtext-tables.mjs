@@ -8,7 +8,7 @@
 // in its frame, the page never does; A's bar at 360 px: « Ligne ▾ », « Colonne ▾ ». Light and dark. Run after
 // richtextApp() (the app closed).
 import { check, shown, until } from '../lib.mjs';
-import { alignCells, alignText, previewLink, readAligned } from './richtext-align.mjs';
+import { alignCells, alignText, linkMenuAt, previewLink, readAligned } from './richtext-align.mjs';
 import { both, launch, pane, toast } from './richtext-app.mjs';
 
 const LONG = 'Une remarque assez longue pour élargir sa colonne au-delà du panneau';
@@ -127,6 +127,8 @@ export async function richtextTables({ A, B, a, b }) {
   );
   await card.scrollIntoViewIfNeeded();
   await both(b, '49d-richtext-table-card');
+  await linkMenuAt(b, card.locator('a.rt-link', { hasText: 'example.org' }), 'the card');
+  await linkMenuAt(b, b.frame.locator('.msg:not(.has-doc) a', { hasText: 'example.com/regles' }).first(), 'the chat');
   await card.getByRole('button', { name: 'Lire en entier' }).click();
   const read = b.frame.locator('.rt-reader');
   await shown(b.frame, '.rt-reader');

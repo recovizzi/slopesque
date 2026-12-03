@@ -14,6 +14,27 @@ const more = async (f, app, item) => {
 /** The centring icon's drawing (icons-editor.tsx: alignCenter). */
 const CENTRE = 'M4 6h16M7 10h10M4 14h16M7 18h10';
 
+/** The link menu's box against the link's: its top within 40 px below the link's bottom (all the links clicked here
+ *  have room below them), the two overlapping sideways. */
+async function against(link, menu) {
+  const l = await link.boundingBox(),
+    m = await menu.boundingBox();
+  if (!l || !m) return false;
+  const gap = m.y - (l.y + l.height);
+  return gap >= -1 && gap <= 40 && m.x < l.x + l.width && m.x + m.width > l.x;
+}
+/** A click on `link` in `p`'s frame: the chat's link menu opens against it (then Escape closes it alone). */
+export async function linkMenuAt(p, link, where) {
+  await link.click();
+  const menu = p.frame.locator('.link-menu');
+  check(
+    (await until(async () => (await menu.count()) === 1)) && (await until(() => against(link, menu))),
+    `richtext align: in ${where}, a link’s menu opens against the link`,
+  );
+  await p.page.keyboard.press('Escape');
+  await until(async () => (await menu.count()) === 0);
+}
+
 /** At the top of an empty sheet: « Bienvenue à la soirée » centred, then a left line with a link. */
 export async function alignText(a, app, ed) {
   const f = a.frame;
@@ -87,15 +108,17 @@ export async function previewLink(a, app) {
   const reader = f.locator('.rt-reader');
   await shown(f, '.rt-reader');
   const tabs = a.page.context().pages().length;
-  await reader.locator('a.rt-link', { hasText: 'example.org' }).click();
+  const link = reader.locator('a.rt-link', { hasText: 'example.org' });
+  await link.click();
   const menu = f.locator('.link-menu');
   check(
     (await until(async () => (await menu.count()) === 1)) &&
+      (await until(() => against(link, menu))) &&
       /navigateur intégré/.test(await menu.textContent()) &&
       /nouvel onglet/.test(await menu.textContent()) &&
       a.page.context().pages().length === tabs &&
       (await reader.locator('p.align-center', { hasText: 'Bienvenue' }).count()) === 1,
-    'richtext align: a link of the preview opens the chat’s link menu, no tab; the line centred',
+    'richtext align: a link of the preview opens the chat’s link menu against it, no tab; the line centred',
   );
   await both(a, '50c-richtext-preview-link');
   await a.page.keyboard.press('Escape');
@@ -113,4 +136,6 @@ export async function readAligned(b, read) {
     'richtext align: B reads the line centred, « 12 » on the right, the merged cell in the middle',
   );
   await both(b, '50d-richtext-align-reader');
+  await linkMenuAt(b, read.locator('a.rt-link', { hasText: 'example.org' }), 'the reader');
+  check((await read.count()) === 1, 'richtext align: Escape on the link’s menu leaves the reader open');
 }
