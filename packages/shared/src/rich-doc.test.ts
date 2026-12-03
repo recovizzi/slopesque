@@ -19,7 +19,7 @@ const t = (text: string, ...marks: ('bold' | 'italic' | 'code')[]): DocText => (
   text,
   marks: marks.map(type => ({ type })),
 });
-const p = (...content: DocInline[]): DocBlock => ({ type: 'paragraph', content });
+const p = (...content: DocInline[]): DocBlock => ({ type: 'paragraph', attrs: { align: null }, content });
 const doc = (...content: RichDoc['content']): RichDoc => ({ v: 1, title: '', content });
 const image = (caption: string | null = null) =>
   ({
@@ -35,7 +35,7 @@ const sample: RichDoc = {
       type: 'mention',
       attrs: { id: HUGO, label: 'Hugo' },
     }),
-    { type: 'heading', attrs: { level: 1 }, content: [t('Les enchères')] },
+    { type: 'heading', attrs: { level: 1, align: null }, content: [t('Les enchères')] },
     {
       type: 'orderedList',
       attrs: { start: 1 },
