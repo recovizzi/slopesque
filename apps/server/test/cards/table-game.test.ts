@@ -6,6 +6,7 @@ import { Test } from '@nestjs/testing';
 import type { ActivityChoice } from '@slopesque/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { CardsActivity } from '../../src/activities/cards/cards.activity.js';
+import { TableLook } from '../../src/activities/cards/look.service.js';
 import { CardsTable } from '../../src/activities/cards/table.service.js';
 import { RoomMembers } from '../../src/rooms/room-members.service.js';
 import { RoomRegistry } from '../../src/rooms/room-registry.js';
@@ -51,6 +52,7 @@ describe('the game chosen, kept with the room', () => {
         { provide: RoomMembers, useValue: {} },
         { provide: CardsTable, useValue: table },
         { provide: Votes, useValue: { on: vi.fn() } },
+        { provide: TableLook, useValue: { snapshot: vi.fn(async () => {}) } },
       ],
     }).compile();
     const rt = playing(room({ rules }));

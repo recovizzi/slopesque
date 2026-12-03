@@ -21,17 +21,22 @@ export interface Converted {
   tries: number;
 }
 
-/** The picture as the target wants it. */
+/** The picture as the target wants it (`cover`: at its exact shape, the picture cut to it). */
 export async function convert(src: Decoded, t: Target): Promise<Converted> {
-  let side = t.square ? t.side : Math.min(t.side, Math.max(src.width, src.height));
+  let side = t.square || t.cover ? t.side : Math.min(t.side, Math.max(src.width, src.height));
   let quality = t.quality,
     tries = 0;
   for (let step = 0; ;) {
     const img = src.make();
     const { data, info } = await (
-      t.square
-        ? img.resize(side, side, { fit: 'cover', position: 'centre' })
-        : img.resize(side, side, { fit: 'inside', withoutEnlargement: true })
+      t.cover
+        ? img.resize(side, Math.max(1, Math.round((side * t.cover.h) / t.cover.w)), {
+            fit: 'cover',
+            position: 'centre',
+          })
+        : t.square
+          ? img.resize(side, side, { fit: 'cover', position: 'centre' })
+          : img.resize(side, side, { fit: 'inside', withoutEnlargement: true })
     )
       // an animation: a lighter effort (every one of its pictures is encoded at each try)
       .webp({ quality, effort: src.animated ? 2 : 4 })

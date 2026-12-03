@@ -1,8 +1,10 @@
-// The card table's intents, whatever the game: deal, play or pass, take a seat or leave it, /kick, the host's settings.
+// The card table's intents, whatever the game: deal, play or pass, take a seat or leave it, /kick, the host's settings
+// (the cards' look among them).
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
 import type { Socket } from 'socket.io';
 import { IntentRunner } from '../../realtime/intent-runner.js';
 import { CardsActivity } from './cards.activity.js';
+import { TableLook } from './look.service.js';
 import { CardsSettings } from './settings.service.js';
 
 @WebSocketGateway()
@@ -11,7 +13,13 @@ export class CardsGateway {
     private readonly intents: IntentRunner,
     private readonly cards: CardsActivity,
     private readonly settings: CardsSettings,
+    private readonly look: TableLook,
   ) {}
+
+  @SubscribeMessage('cards:look')
+  chooseLook(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+    return this.intents.inRoom(s, 'cards:look', b, (v, rt, me) => this.look.choose(rt, me.id, v.kind, v.id));
+  }
 
   @SubscribeMessage('cards:deal')
   deal(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {

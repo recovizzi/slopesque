@@ -161,7 +161,7 @@ export const chatIntents = {
     removeMedia: z.boolean(),
   }),
   'chat:react': z.object({ id: z.number().int().positive(), emoji: z.string().min(1).max(64) }),
-  'media:ticket': z.object({ usage: z.enum(['chat', 'sticker', 'emoji', 'photo', 'poll', 'trump']) }),
+  'media:ticket': z.object({ usage: z.enum(['chat', 'sticker', 'emoji', 'photo', 'poll']) }),
   'chat:media': z.object({
     mediaId: z.string().uuid(),
     text: z.string().trim().max(MAX_TEXT),

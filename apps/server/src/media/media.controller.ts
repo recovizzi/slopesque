@@ -1,6 +1,6 @@
 // POST /api/media (the file as the body, `X-Ticket` from the WebSocket), GET /media/:id (the stored picture, cached
 // for good: a picture never changes under its address), GET /media/:id/full (a chat image's large version, the
-// viewer's) and GET /media/:id/download?as=webp|png|gif (an attachment; openspec update-image-formats).
+// viewer's), GET /media/:id/still (an animated card's first frame, add-decks-app) and GET /media/:id/download?as=webp|png|gif (an attachment; openspec update-image-formats).
 import {
   Controller,
   Get,
@@ -55,6 +55,13 @@ export class MediaController {
     const row = await this.row(id);
     if (!row.fullKey) throw new NotFoundException();
     return this.send(row, true, res);
+  }
+
+  @Get('media/:id/still')
+  async still(@Param('id') id: string, @Res() res: Response) {
+    const row = await this.row(id);
+    if (!row.stillKey) throw new NotFoundException();
+    return this.send(row, 'still', res);
   }
 
   /** The picture as a file to keep: its large version (else its only one), as WebP, or converted to PNG or GIF. */
@@ -113,7 +120,7 @@ export class MediaController {
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
   }
 
-  private async send(row: MediaRow, full: boolean, res: Response) {
+  private async send(row: MediaRow, full: boolean | 'still', res: Response) {
     let body: NodeJS.ReadableStream;
     try {
       body = await this.media.stream(row, full);

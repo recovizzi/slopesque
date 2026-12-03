@@ -1,12 +1,12 @@
 // The card table shared by the card games (openspec: define-game-concept, Cartes): its seats (players and robots),
 // who got each seat's points, the clock of the turn, the robots' timers, the host's settings.
-// Each game (cards/<game>) keeps its round and its own options (the Tarot's tricks and trumps' pictures) in its own
+// Each game (cards/<game>) keeps its round and its own options (the Tarot's tricks shown) in its own
 // slots and joins the table as a CardGame marked @TableGame(): the table names none (design decision 12). A game's own
 // settings (the Hold'em's rules, the Coinche's target) are declared by its protocol domain (CardTableSettings) and read
 // and written by its service; the table keeps them with the others, unread (CardsTable.saveSettings).
 import { DiscoveryService } from '@nestjs/core';
 import type { Table } from '@slopesque/engines';
-import type { CardGameKey, CardsView, CardTableSettings } from '@slopesque/shared';
+import type { CardGameKey, CardsLook, CardsView, CardTableSettings } from '@slopesque/shared';
 import type { RoomRt } from '../../rooms/room-rt.js';
 
 export interface TableRt {
@@ -25,6 +25,9 @@ export interface TableRt {
   robot: NodeJS.Timeout | null;
   /** A player's turn: « Exclure ? » shown after 30 s. */
   late: NodeJS.Timeout | null;
+  /** What the table shows of the players' creations (openspec: add-decks-app): the host's choice, read again at each
+   *  deal (look.service.ts). */
+  look: CardsLook;
 }
 declare module '../../rooms/room-rt.js' {
   interface RoomSlots {
@@ -59,7 +62,7 @@ export interface CardGame {
   readonly classicDeal?: true;
   /** Its slot in a room that starts being played: no round. */
   init(rt: RoomRt): void;
-  /** Right after init: what it takes back from the database (the Tarot: the trumps' pictures). */
+  /** Right after init: what it takes back from the database. */
   restore?(rt: RoomRt): Promise<void>;
   /** Its round dropped (another table, or the activity changed during it). */
   clear(rt: RoomRt): void;
@@ -68,11 +71,11 @@ export interface CardGame {
   /** The seat whose turn it is. */
   turn(rt: RoomRt): string | null;
   /** Its part of the table's view (CardsView), as this seat may see it (null: a spectator): its round, and its own
-   *  options whatever the game played (the Tarot's showTricks, art). */
+   *  options whatever the game played (the Tarot's showTricks). */
   view(rt: RoomRt, seat: string | null): Partial<CardsView>;
   /** The seats no player may take (Hold'em: eliminated), or null. */
   out?(rt: RoomRt): string[] | null;
-  /** « Distribuer » (the host). */
+  /** « Distribuer » (the host). A new deal (a new hand at the Hold'em) calls CardsTable.dealing() first. */
   deal(rt: RoomRt): Promise<void>;
   /** cards:play / cards:pass. */
   move(rt: RoomRt, me: string, move: CardMove): Promise<void>;

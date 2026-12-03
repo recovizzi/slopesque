@@ -1,6 +1,6 @@
 // The database (openspec: plan-slopesque-v1, design decision 5). Everything of a room goes with it (ON DELETE CASCADE);
 // only accounts live outside rooms. Pictures are rows of `media`; a row that points to a picture gone either loses it
-// (a chat message: « Image plus disponible ») or goes with it (a sticker, an emoji, a trump's picture).
+// (a chat message: « Image plus disponible ») or goes with it (a sticker, an emoji, a card's picture).
 import { sql } from 'drizzle-orm';
 import type { GifRef, LinkPreview, PalmaresEvent } from '@slopesque/shared';
 import {
@@ -73,7 +73,7 @@ export const media = pgTable(
   'media',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    usage: text('usage').notNull(), // emoji, sticker, photo, chat, poll, trump, preview
+    usage: text('usage').notNull(), // emoji, sticker, photo, chat, poll, card, preview
     sha256: text('sha256').notNull(),
     bucket: text('bucket').notNull(),
     objectKey: text('object_key').notNull(),
@@ -87,8 +87,12 @@ export const media = pgTable(
     fullBytes: integer('full_bytes'),
     animated: boolean('animated').notNull().default(false), // more than one picture (a GIF, an animated WebP)
     frames: integer('frames').notNull().default(1), // its pictures (a GIF download only up to LIMITS.gifFrames)
+    // an animated card's first picture, still (shown under « réduire les animations »; openspec add-decks-app)
+    stillKey: text('still_key'),
+    stillBytes: integer('still_bytes'),
     createdAt: at('created_at'),
-    expiresAt: timestamp('expires_at', { withTimezone: true }), // chat images: 7 days after the last sending
+    // chat images: 7 days after the last sending; a poll's: while it lasts; a card's freed: 6 hours (a deal keeps it)
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
   },
   t => [uniqueIndex('media_usage_sha').on(t.usage, t.sha256)],
 );
@@ -204,19 +208,39 @@ export const customEmoji = pgTable(
   t => [primaryKey({ columns: [t.roomId, t.name] })],
 );
 
-/** Tarot: the host's pictures for the trumps ('0' the Excuse … '21'), for the room. */
-export const trumpArt = pgTable(
-  'trump_art',
+/** A player's creation of the Paquets de cartes app (openspec: add-decks-app), with his account (10 at most: DECK_LIMIT):
+ *  a trump set (« trumps ») or a card back (« back »: a white edge, mirrored). */
+export const cardDesigns = pgTable(
+  'card_designs',
   {
-    roomId: uuid('room_id')
+    id: uuid('id').primaryKey().defaultRandom(),
+    ownerId: uuid('owner_id')
       .notNull()
-      .references(() => rooms.id, { onDelete: 'cascade' }),
-    card: text('card').notNull(),
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    name: text('name').notNull(),
+    edge: boolean('edge').notNull().default(true),
+    mirror: boolean('mirror').notNull().default(false),
+    createdAt: at('created_at'),
+    updatedAt: at('updated_at'),
+  },
+  t => [index('card_designs_owner').on(t.ownerId)],
+);
+
+/** A creation's pictures: « 0 » the Excuse … « 21 » (a back: 0); a card without one keeps the Classique look. A
+ *  duplicated creation shares its pictures (the same media). */
+export const cardDesignCards = pgTable(
+  'card_design_cards',
+  {
+    designId: uuid('design_id')
+      .notNull()
+      .references(() => cardDesigns.id, { onDelete: 'cascade' }),
+    card: integer('card').notNull(),
     mediaId: uuid('media_id')
       .notNull()
       .references(() => media.id, { onDelete: 'cascade' }),
   },
-  t => [primaryKey({ columns: [t.roomId, t.card] })],
+  t => [primaryKey({ columns: [t.designId, t.card] }), index('card_design_cards_media').on(t.mediaId)],
 );
 
 /** The Palmarès: every result, kept with the room (a reset of the scores doesn't touch it). */

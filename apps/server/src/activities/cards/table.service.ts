@@ -26,6 +26,8 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('Cards');
   /** The table's timers: each step run so that it never fails out of its timer. */
   private readonly timers = new TableTimers(this, this.log);
+  /** What runs when a deal starts (the cards' look: its snapshot). */
+  private readonly dealers: ((rt: RoomRt) => Promise<void>)[] = [];
 
   constructor(
     @Inject(ENV) readonly env: Env,
@@ -63,6 +65,15 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
   current(rt: RoomRt) {
     return this.game(rt.slots.cards.game);
   }
+  /** What a new deal (a new hand at the Hold'em) runs first: the cards' look read again (look.service.ts). */
+  onDealing(f: (rt: RoomRt) => Promise<void>) {
+    this.dealers.push(f);
+  }
+  /** A deal starts: each game calls it before dealing. */
+  async dealing(rt: RoomRt) {
+    for (const f of this.dealers) await f(rt);
+  }
+
   /** Every game of the table, in the protocol's order. */
   all() {
     return [...this.games.values()];
@@ -91,6 +102,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
       ...defaults,
       bots: 'moyen',
       dealMode: 'random',
+      look: { trumps: null, back: null },
       ...Object.assign({}, ...[...this.games.values()].map(g => g.defaultSettings ?? {})),
       ...((rt.room.rules.cards as object | undefined) ?? {}),
     } as TableRt['settings'];
@@ -105,6 +117,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
       turnSince: 0,
       robot: null,
       late: null,
+      look: { trumps: null, back: null },
     };
     for (const g of this.games.values()) g.init(rt);
   }
@@ -154,6 +167,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
       turnSince: c.turnSince,
       round: this.inRound(rt),
       late: this.lateSeat(rt),
+      look: c.look,
     } as CardsView;
   }
   async emit(rt: RoomRt) {

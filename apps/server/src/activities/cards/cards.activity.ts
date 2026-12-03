@@ -12,6 +12,7 @@ import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { activityOf, requireHost } from '../../rooms/room-rules.js';
 import { Votes } from '../../rooms/votes.service.js';
+import { TableLook } from './look.service.js';
 import type { CardMove } from './table.js';
 import { CardsTable } from './table.service.js';
 
@@ -26,6 +27,7 @@ export class CardsActivity implements Activity, OnModuleInit {
     private readonly members: RoomMembers,
     private readonly table: CardsTable,
     private readonly votes: Votes,
+    private readonly look: TableLook,
   ) {}
 
   /** What an accepted /kick does: the late player leaves the table. */
@@ -59,10 +61,11 @@ export class CardsActivity implements Activity, OnModuleInit {
     this.table.init(rt);
   }
 
-  /** What the games take back from the database (the Tarot's trumps' pictures); a game running when the server
-   *  stopped is lost. */
+  /** What the table takes back from the database (its settings, the cards' look chosen); a game running when the
+   *  server stopped is lost. */
   async restore(rt: RoomRt) {
     await this.table.restore(rt);
+    await this.look.snapshot(rt);
     const live = this.rooms.wasLive(rt, 'cards');
     return live ? (this.table.find(live)?.round ?? 'la partie de cartes') : null;
   }

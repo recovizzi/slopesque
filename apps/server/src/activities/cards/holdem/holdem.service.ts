@@ -93,6 +93,7 @@ export class HoldemGame implements CardGame {
     c.game = 'holdem';
     c.players = n;
     this.table.credit(rt);
+    await this.table.dealing(rt);
     c.paid = {};
     c.settled = false;
     h.handDone = 0;
@@ -213,7 +214,10 @@ export class HoldemGame implements CardGame {
     if (!g || g.over) return;
     c.robot = null;
     if (!Holdem.alive(g).some(s => c.seats.find(x => x.id === s)?.credit)) Holdem.finish(g);
-    else if (Holdem.dealHand(g) && g.levelUp) await this.voice.say(rt, `Les blindes montent : ${g.sb} / ${g.bb}.`);
+    else {
+      await this.table.dealing(rt); // a new hand: the cards' look read again
+      if (Holdem.dealHand(g) && g.levelUp) await this.voice.say(rt, `Les blindes montent : ${g.sb} / ${g.bb}.`);
+    }
     c.turnSince = Date.now();
     await this.after(rt);
   }

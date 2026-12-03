@@ -6,6 +6,7 @@ import { coincheIntents, type CoincheResults } from './cards/coinche.js';
 import { holdemIntents, type HoldemResults } from './cards/holdem.js';
 import { tarotIntents, type TarotResults } from './cards/tarot.js';
 import { chatIntents, type ChatResults } from './chat.js';
+import { decksIntents, type DecksResults } from './decks.js';
 import { diskIntents, type DiskResults } from './disk.js';
 import { docIntents, type DocResults } from './doc.js';
 import { effectsIntents, type EffectsResults } from './effects.js';
@@ -27,6 +28,7 @@ export const intents = {
   ...holdemIntents,
   ...coincheIntents,
   ...effectsIntents,
+  ...decksIntents,
 } as const;
 export type IntentName = keyof typeof intents;
 export type Intent<N extends IntentName> = z.infer<(typeof intents)[N]>;
@@ -52,7 +54,8 @@ export interface IntentResults
     TarotResults,
     HoldemResults,
     CoincheResults,
-    EffectsResults {}
+    EffectsResults,
+    DecksResults {}
 
 // Compile-time proof that the registry and the answers list the same intents (an error names the missing one).
 type Missing<A extends string, B extends string> = Exclude<A, B>;

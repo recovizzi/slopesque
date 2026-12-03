@@ -1,4 +1,4 @@
-// The Tarot's intents: its bidding, call, écart, poignées and chelem; the host's options (tricks shown, trumps' art).
+// The Tarot's intents: its bidding, call, écart, poignées and chelem; the host's option (tricks shown).
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
 import type { Socket } from 'socket.io';
 import { IntentRunner } from '../../../realtime/intent-runner.js';
@@ -42,15 +42,5 @@ export class TarotGateway {
   @SubscribeMessage('tarot:tricks')
   tricks(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'tarot:tricks', b, (v, rt, me) => this.options.tricks(rt, me.id, v.show));
-  }
-
-  @SubscribeMessage('tarot:art')
-  art(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'tarot:art', b, (v, rt, me) => this.options.art(rt, me.id, v.card, v.mediaId));
-  }
-
-  @SubscribeMessage('tarot:art-reset')
-  artReset(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'tarot:art-reset', b, (_v, rt, me) => this.options.artReset(rt, me.id));
   }
 }

@@ -1,13 +1,12 @@
 // The Tarot over the real server: a deal at 5 with robots; my hand only, the partner hidden from the others; a deal
-// finished by the robots after I leave, my mark kept; the host's options (tricks shown, a trump's picture kept across a
-// restart).
+// finished by the robots after I leave, my mark kept; the host's option (tricks shown). (The trumps' pictures: the
+// Paquets de cartes, decks.test.ts.)
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
 import net from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { io, type Socket } from 'socket.io-client';
-import sharp from 'sharp';
 import { newCode } from '@slopesque/engines';
-import { PROTOCOL_VERSION, type Ack, type CardsView, type RoomState, type UploadResult } from '@slopesque/shared';
+import { PROTOCOL_VERSION, type Ack, type CardsView, type RoomState } from '@slopesque/shared';
 import { waitFor } from './helpers.js';
 
 const PORT = 23192 + Number(process.env.TEST_PORT_OFFSET ?? 0),
@@ -48,19 +47,6 @@ const start = async () => {
     await new Promise(r => setTimeout(r, 200));
   }
 };
-/** A trump's picture uploaded (its « trump » usage): its media id. */
-async function trumpPicture(s: Socket) {
-  const background = { r: 123, g: 44, b: 191 };
-  const body = await sharp({ create: { width: 300, height: 420, channels: 3, background } })
-    .png()
-    .toBuffer();
-  const t = await ask<{ ticket: string; url: string }>(s, 'media:ticket', { usage: 'trump' });
-  if (!t.ok) throw new Error(t.error);
-  const headers = { 'x-ticket': t.value.ticket, 'content-type': 'image/png' };
-  const r = (await (await fetch(t.value.url, { method: 'POST', headers, body })).json()) as UploadResult;
-  if (!r.ok) throw new Error('upload failed');
-  return r.value.id;
-}
 const cards = (s: Socket, f: (c: CardsView) => boolean) =>
   waitFor(s, e => (e.type === 'cards' && f(e.cards) ? e.cards : undefined));
 
@@ -122,34 +108,13 @@ describe.skipIf(!up)('Tarot', () => {
     expect(Object.values(end.tarot!.result!.marks).reduce((x, y) => x + y, 0)).toBe(0);
   }, 60_000);
 
-  it("the host's options: the tricks shown or not, a trump's picture shown whatever the game and kept", async () => {
+  it("the host's option: the tricks shown or not", async () => {
     expect((await ask(a, 'tarot:tricks', { show: false })).ok).toBe(false); // the host only
     const hidden = cards(a, v => !v.showTricks);
     expect((await ask(host, 'tarot:tricks', { show: false })).ok).toBe(true);
     await hidden;
-    const id = await trumpPicture(host);
-    const dressed = cards(a, v => !!v.art['7']);
-    expect((await ask(host, 'tarot:art', { card: 7, mediaId: id })).ok).toBe(true);
-    expect((await dressed).art['7']).toMatch(new RegExp(`/media/${id}`));
-    expect(
-      (await ask(host, 'activity:choose', { choice: { activity: 'cards', cardGame: 'tdc', players: null } })).ok,
-    ).toBe(true);
-    const other = await ask<RoomState>(a, 'room:join', { key, after: null });
-    if (!other.ok) throw new Error(other.error);
-    expect(other.value.cards.art['7']).toMatch(new RegExp(`/media/${id}`)); // another game: still sent
-    // a restart: the picture read back from the database (trump_art), the tricks shown again (not saved)
-    host.close();
-    a.close();
-    server.kill();
-    await new Promise(r => server.once('exit', r));
-    await start();
-    host = await connect(hostCode);
-    const j = await ask<RoomState>(host, 'room:join', { key, after: null });
-    if (!j.ok) throw new Error(j.error);
-    expect(j.value.cards.art['7']).toMatch(new RegExp(`/media/${id}`));
-    expect(j.value.cards.showTricks).toBe(true);
-    const reset = cards(host, v => !Object.keys(v.art).length);
-    expect((await ask(host, 'tarot:art-reset')).ok).toBe(true);
-    await reset;
-  }, 40_000);
+    const shown = cards(a, v => v.showTricks);
+    expect((await ask(host, 'tarot:tricks', { show: true })).ok).toBe(true);
+    await shown;
+  });
 });
