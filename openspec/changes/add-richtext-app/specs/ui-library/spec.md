@@ -11,7 +11,8 @@ teinte d'accent quand il est enfoncé (la marque gras présente au curseur). La 
 ### Requirement: Menu à droite et raccourcis
 Un `Menu` MUST pouvoir s'ouvrir **à droite** de son bouton (`side="right"`, son haut aligné sur celui du bouton : la
 barre d'outils verticale), et une entrée (`MenuItem`) montrer son **raccourci** clavier à droite (`keys`, dans un
-`<kbd>`). La page `?kit` MUST les montrer.
+`<kbd>`). Un menu MUST prendre la largeur de ses entrées, chacune sur une ligne, quelle que soit la largeur de son
+bouton. La page `?kit` MUST les montrer.
 
 #### Scenario: Le menu des listes
 - **WHEN** le bouton Listes de la barre verticale ouvre son menu

@@ -66,14 +66,14 @@
 
 ## 9. Retour de test : liens de l'aperçu, alignements
 
-- [ ] 9.1 [spec] Aperçu : liens par le menu du chat ; alignement du texte (barre B, Ctrl+Maj+L / E / R) ; alignement
+- [x] 9.1 [spec] Aperçu : liens par le menu du chat ; alignement du texte (barre B, Ctrl+Maj+L / E / R) ; alignement
       horizontal et vertical par cellule (cellule fusionnée comprise) ; format validé ; décision 12
-- [ ] 9.2 [shared] `align` des paragraphes et des titres, `valign` des cellules (valeurs connues, `null` par défaut pour
+- [x] 9.2 [shared] `align` des paragraphes et des titres, `valign` des cellules (valeurs connues, `null` par défaut pour
       les documents gardés) ; tests
-- [ ] 9.3 [server] Le document gardé relu par le schéma avant d'être montré ; tests contre le vrai serveur
-- [ ] 9.4 [web] L'aperçu passe ses liens au menu du chat ; l'extension d'alignement et le bouton Alignement ; les
+- [x] 9.3 [server] Le document gardé relu par le schéma avant d'être montré ; tests contre le vrai serveur
+- [x] 9.4 [web] L'aperçu passe ses liens au menu du chat ; l'extension d'alignement et le bouton Alignement ; les
       attributs `align` et `valign` des cellules dans l'éditeur, « ⋯ » du tableau ; rendu dans l'aperçu, le lecteur et la
-      carte ; conversions et tests
-- [ ] 9.5 [e2e] Une cellule alignée à droite, une cellule fusionnée au milieu, lues par l'autre joueur ; un paragraphe
+      carte ; conversions et tests ; un menu sur une ligne par entrée, Échap ferme le menu d'un lien avant le lecteur
+- [x] 9.5 [e2e] Une cellule alignée à droite, une cellule fusionnée au milieu, lues par l'autre joueur ; un paragraphe
       centré ; le lien de l'aperçu ouvre le menu du chat ; captures `50*`
 - [ ] 9.6 [check] `pnpm check`, `pnpm build`, les suites e2e
