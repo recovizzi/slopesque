@@ -61,7 +61,9 @@ export function EmojiPicker({ anchor, onPick, onClose, keepOpen = false }: Emoji
     >
       {count !== null && (
         <div className="emoji-manage">
-          <Note as="span">{count ? `${count} emoji du salon (Personnalisé)` : 'Aucun emoji du salon pour l’instant'}</Note>
+          <Note as="span">
+            {count ? `${count} emoji du salon (Personnalisé)` : 'Aucun emoji du salon pour l’instant'}
+          </Note>
           <Button
             variant="ghost"
             size="sm"

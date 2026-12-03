@@ -173,20 +173,14 @@ function StickerPanel({ onClose, onPick }: { onClose: () => void; onPick: (st: S
       <ChatPanel kind="stickers">
         {head}
         <Note tone="alert">
-          Aucun sticker pour l'instant. Ajoute une image en sticker : + → Fichier, ou glisse-la dans le chat, ou
-          Gérer.
+          Aucun sticker pour l'instant. Ajoute une image en sticker : + → Fichier, ou glisse-la dans le chat, ou Gérer.
         </Note>
       </ChatPanel>
     );
   return (
     <ChatPanel kind="stickers">
       {head}
-      <ImageGrid
-        items={list}
-        alt="Sticker"
-        title="Choisir (il attend au-dessus du champ)"
-        onPick={onPick}
-      />
+      <ImageGrid items={list} alt="Sticker" title="Choisir (il attend au-dessus du champ)" onPick={onPick} />
     </ChatPanel>
   );
 }
