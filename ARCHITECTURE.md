@@ -63,6 +63,7 @@ activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/
               par message, réarmés au démarrage du serveur, une vue par joueur par `emitEach` et
               `ChatService.views(rows, moi)`) et `PollDrafts` (la construction d'un sondage) ; plus d'activité Sondage
               (remove-poll-activity)
+  richtext/   les documents du Texte riche (add-richtext-app) : `doc:post`, `doc:edit-open`, `doc:edit` (`ChatDocs`)
   cards/      la table commune (places, robots, rythme, exclusion) + tdc/ tarot/ holdem/ coinche/ (chacun ses options)
 chat/         messages.module.ts (ChatService : les messages en base, sous le noyau) ; chat.module.ts (le chat joué :
               intentions, images, stickers, emoji, photo, aperçus de liens)
