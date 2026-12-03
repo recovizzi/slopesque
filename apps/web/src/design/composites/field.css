@@ -1,7 +1,8 @@
-/* Field (.field: label, control, help), TextInput and Select (input, select: border, focus ring), Range (no box),
-   TextInput mono (input.mono: only the input, a Badge mono has its own rule). */
+/* Field (.field: label, control, help), TextInput, Select and RichInput (input, select, .rich-input: border, focus
+   ring), Range (no box), TextInput mono (input.mono: only the input, a Badge mono has its own rule). */
 input,
-select {
+select,
+.rich-input {
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -9,7 +10,8 @@ select {
   outline: none;
 }
 input:focus,
-select:focus {
+select:focus,
+.rich-input:focus {
   border-color: var(--accent);
   box-shadow: var(--ring-focus);
 }

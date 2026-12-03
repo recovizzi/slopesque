@@ -1,0 +1,25 @@
+/* RichInput (`.rich-input`): a one-line text field whose pictures (`.rich-input-pic`) stand for pieces of its text. Its
+   box is a TextInput's (field.css); its text stays on one line and scrolls under the caret; a line as high as a
+   picture, so that one appearing never moves the field; the placeholder while it is empty. */
+.rich-input {
+  min-width: 0;
+  white-space: pre;
+  overflow: hidden;
+  line-height: 1.25;
+  cursor: text;
+}
+.rich-input:empty::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+  pointer-events: none;
+}
+.rich-input[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.rich-input-pic {
+  width: 1.25em;
+  height: 1.25em;
+  object-fit: contain;
+  vertical-align: top;
+}

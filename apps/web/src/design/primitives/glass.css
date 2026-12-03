@@ -20,7 +20,8 @@
 .icon-btn.glass:hover {
   background: color-mix(in srgb, var(--glass-tint), var(--on-color) 22%);
 }
-.glass ::placeholder {
+.glass ::placeholder,
+.glass .rich-input:empty::before {
   color: color-mix(in srgb, var(--on-color) 62%, transparent);
   opacity: 1;
 }
