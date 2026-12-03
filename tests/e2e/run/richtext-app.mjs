@@ -9,16 +9,17 @@
 import { check, shot, shown, until } from '../lib.mjs';
 import { inside, png, scheme } from './helpers.mjs';
 
-const pane = f => f.locator('.app-pane[data-app="text"]');
-const toast = (f, text) => until(async () => (await f.locator('.toast-text', { hasText: text }).count()) > 0, 8000);
-async function both(p, name) {
+export const pane = f => f.locator('.app-pane[data-app="text"]');
+export const toast = (f, text) =>
+  until(async () => (await f.locator('.toast-text', { hasText: text }).count()) > 0, 8000);
+export async function both(p, name) {
   await shot(p.page, name);
   await scheme(p, 'dark');
   await shot(p.page, `${name}-dark`);
   await scheme(p, 'light');
 }
 /** Opens the app from the launcher. */
-async function launch(f) {
+export async function launch(f) {
   await f.locator('.app-rail').getByRole('button', { name: 'Applications', exact: true }).click();
   await f.locator('.launcher').getByRole('button', { name: 'Texte riche', exact: true }).click();
   await pane(f).locator('.rt-app').waitFor({ timeout: 15000 });
