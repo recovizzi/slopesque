@@ -20,6 +20,7 @@ import { roomCall } from '../features/apps/room-info';
 import { useApps } from '../features/apps/store';
 import { onChatShow } from '../features/chat/insert';
 import { ImageViewer } from '../features/chat/viewer/ImageViewer';
+import { DocReaderHost } from '../features/richtext/reader/DocReader';
 import type { CodeMode } from '../features/account/model';
 import { appsScope } from '../lib/app-memory';
 import { chatSeen, unreadPlaces } from '../lib/unread';
@@ -130,6 +131,7 @@ export function App() {
           first={first}
           onCode={() => setCodeModal({ first: false, start: null })}
         />
+        <DocReaderHost />
         <ImageViewer />
       </div>
       {room?.notice && <NoticeModal notice={room.notice} />}

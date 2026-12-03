@@ -99,7 +99,12 @@ export function Composer(props: ComposerProps) {
       if (editing || replyTo) return false;
       const st = useStore.getState(),
         list = st.room!.chat.messages,
-        id = editableIds(list, me, Date.now() + st.clockSkew).at(-1),
+        // a document is edited in its app, not here: ↑ skips it
+        id = editableIds(
+          list.filter(x => x.kind !== 'doc'),
+          me,
+          Date.now() + st.clockSkew,
+        ).at(-1),
         m = id === undefined ? undefined : list.find(x => x.id === id);
       if (m) startEdit(m);
       return !!m;

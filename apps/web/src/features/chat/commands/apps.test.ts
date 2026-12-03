@@ -33,8 +33,8 @@ test('every app of the registry by its slug (accents, case, hyphens left out), s
     if (a.status === 'ready') expect(o).toEqual({ do: 'apps', app: a.id });
     else expect(o).toEqual({ do: 'note', text: `${a.name} arrive bientôt : pas encore ouvrable.` });
   }
-  expect(run('/apps texte-riche')).toMatchObject({ do: 'note' });
-  expect(run('/apps Texte riche')).toMatchObject({ do: 'note' });
+  expect(run('/apps texte-riche')).toEqual({ do: 'apps', app: 'text' }); // openspec add-richtext-app
+  expect(run('/apps Dessin')).toMatchObject({ do: 'note' });
 });
 
 test('unknown: said', () => {

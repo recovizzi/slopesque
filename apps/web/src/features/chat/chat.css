@@ -72,7 +72,8 @@
   flex: 1;
   min-height: 0;
 }
-.msg.has-media .msg-body {
+.msg.has-media .msg-body,
+.msg.has-doc .msg-body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;

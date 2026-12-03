@@ -4,7 +4,7 @@
 // command or says what failed in the chat (to me only), 8 s; what fails elsewhere is a Toast (app/store.ts). Answering
 // a message and editing mine (openspec: add-message-edit) exclude each other; a file dropped (or pasted: Composer)
 // while editing is refused (a note): an edit adds emoji only, a picture goes in a new message.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
 import { DropZone, Note, type RichInputHandle } from '../../design';
@@ -16,6 +16,8 @@ import { EDITING_PICTURE_NOTE, useAttachments } from './composer/useAttachments'
 import type { ChatModal, Editing } from './composer/useSend';
 import { setPickerCustom } from './emoji/picker';
 import { MessageList } from './messages/MessageList';
+import { onChatReply } from './insert';
+import { openDocEdit } from '../richtext/open';
 
 export { People } from './People';
 
@@ -49,6 +51,13 @@ export function Chat({ stage = false }: { stage?: boolean }) {
   useEffect(() => {
     void loadCodes();
   }, []);
+  // a reply asked from elsewhere (a document's reader: add-richtext-app): it waits in the field
+  const replyFrom = useEffectEvent((m: MessageView) => {
+    setEdit(null);
+    setReplyTo(m);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  });
+  useEffect(() => onChatReply(m => replyFrom(m)), []);
   useEffect(() => setPickerCustom(custom), [custom]);
   useEffect(() => {
     if (!note) return;
@@ -75,7 +84,7 @@ export function Chat({ stage = false }: { stage?: boolean }) {
           setReplyTo(m);
           inputRef.current?.focus();
         }}
-        onEdit={startEdit}
+        onEdit={m => (m.kind === 'doc' ? void openDocEdit(m) : startEdit(m))}
       />
       <ChatPanels files={files} floor={stage} />
       {note && (
