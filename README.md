@@ -29,6 +29,7 @@ pnpm install
 pnpm dev        # services Docker + serveur (http://localhost:23100) + app (http://localhost:23173)
 pnpm doctor     # ce qui marche, ce qui est en mode dégradé, ce qu'il faut faire
 pnpm check      # types, lint, tests (les tests du serveur utilisent les services Docker)
+pnpm db:check   # le schéma a sa migration (sinon : pnpm db:generate) ; lancé aussi par pnpm check
 pnpm build
 pnpm --filter @slopesque/e2e e2e   # bout en bout : deux joueurs avec la vraie extension
 ```

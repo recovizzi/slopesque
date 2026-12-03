@@ -344,7 +344,8 @@ de `queue.ts`) ; puis une ligne dans `CardsStage.tsx` (la table, les règles) et
 ## Vérifier
 
 ```sh
-pnpm check                                   # types, lint (ESLint, contrôles de source, tailles), tests
+pnpm check                                   # types, lint (ESLint, contrôles de source, tailles, migrations), tests
+pnpm db:check                                # le schéma du serveur a sa migration (drizzle-kit dans une copie de drizzle/)
 pnpm build && pnpm --filter @slopesque/e2e e2e   # bout en bout ; E2E_PORT=… pour un autre port, E2E_DOM=<dir> pour
                                              # garder le DOM de chaque capture (comparer avant / après)
 pnpm --filter @slopesque/e2e kit             # une capture par section de la page ?kit (clair, sombre)
