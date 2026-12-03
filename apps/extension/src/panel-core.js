@@ -3,40 +3,69 @@
 // the extension's APIs) in a rounded card with an outer shadow, resizable by its bottom corners (size kept in
 // chrome.storage.local.panelSize). Shared by panel.js (the icon, the shortcut) and panel-auto.js (« Rester ouvert sur
 // toutes les pages »): one panel per page, in the extension's isolated world.
+// Kept alive by its sound (openspec keep-panel-alive): the app says what its player holds (`{ scd: 'media' }`); closed
+// while it holds a source, the panel is hidden (display:none: nothing on screen, the keyboard and the clicks back to the
+// page) instead of unloaded, for as long as the rule says (panelLife, @slopesque/shared/panel-wire), and shown again
+// as it was by the next open. Hidden or shown again, the app and the service worker (the note on the icon) are told
+// over the extension's messaging, which no page can write.
+/* global __SLP_DEV__ -- replaced at build time (tools/build.mjs), declared in globals.d.ts */
+import {
+  DEV_KEEP_ALIVE_KEY,
+  KEEP_ALIVE_MS,
+  PANEL_PARAM,
+  PANEL_STATE,
+  isPanelMedia,
+  panelLife,
+} from '@slopesque/shared/panel-wire';
+
+/**
+ * @typedef {{ el: HTMLElement, frame: HTMLIFrameElement, id: string, kept: boolean,
+ *   life: ReturnType<typeof panelLife>, place: () => void }} Host
+ */
+
 export function panel() {
   if (globalThis.__slpPanel) return globalThis.__slpPanel;
-  /** @type {(HTMLElement & { __frame?: HTMLIFrameElement }) | null} */
+  /** @type {Host | null} */
   let host = null;
-  // open as soon as asked (the card is added to the page a moment later, once its size is read): isOpen() must say so at once
+  let keepMs = KEEP_ALIVE_MS;
+  // open as soon as asked (the card is added to the page a moment later, once its size is read): isOpen() must say so
+  // at once; a hidden panel is not open (the icon and the shortcut show it again)
   /** @type {NonNullable<typeof globalThis.__slpPanel>} */
   const api = (globalThis.__slpPanel = {
-    isOpen: () => host !== null,
+    isOpen: () => host?.life.life === 'open',
     open,
-    close,
-    toggle: () => (api.isOpen() ? close() : open()),
+    close: () => host?.life.close(),
+    toggle: () => (api.isOpen() ? api.close() : open()),
   });
-  // the app asks to close (✕, Échap): closed here, and on every page when the panel follows the pages
+  // the app asks to close (✕, Échap): closed here, and on every page when the panel follows the pages; it says what its
+  // player holds (only from our frame: a page can't write as it)
   addEventListener('message', e => {
-    if (host && e.source === host.__frame?.contentWindow && e.data?.scd === 'close') {
-      close();
+    if (!host || e.source !== host.frame.contentWindow) return;
+    if (e.data?.scd === 'close') {
+      api.close();
       chrome.storage.local.set({ 'slp-open': false });
-    }
+    } else if (e.data?.scd === 'media' && isPanelMedia(e.data.media)) host.life.setMedia(e.data.media);
   });
   return api;
 
-  function close() {
-    host?.remove();
-    host = null;
+  function open() {
+    // the e2e's shorter delay, in development builds only (the branch is not in the published extension)
+    if (__SLP_DEV__)
+      chrome.storage.local.get({ [DEV_KEEP_ALIVE_KEY]: null }, got => {
+        const ms = got[DEV_KEEP_ALIVE_KEY];
+        keepMs = typeof ms === 'number' && ms > 0 ? ms : KEEP_ALIVE_MS;
+      });
+    if (host) host.life.open();
+    else create();
   }
 
-  function open() {
-    if (api.isOpen()) return;
+  function create() {
     const MIN = { w: 360, h: 420 },
       GAP = 12;
     const vw = () => document.documentElement.clientWidth || innerWidth,
       vh = () => innerHeight;
-    host = document.createElement('slp-panel');
-    const shadow = host.attachShadow({ mode: 'closed' });
+    const el = document.createElement('slp-panel');
+    const shadow = el.attachShadow({ mode: 'closed' });
     const style = document.createElement('style');
     style.textContent = `
     .card { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; background: Canvas;
@@ -69,15 +98,25 @@ export function panel() {
     shadow.append(style, card, ...grips);
 
     let box = { w: 780, h: 620, x: vw() - 780 - GAP, y: GAP };
-    const place = () => {
-      box.w = Math.max(MIN.w, Math.min(box.w, vw() - 2 * GAP));
-      box.h = Math.max(MIN.h, Math.min(box.h, vh() - 2 * GAP));
-      box.x = Math.max(GAP, Math.min(box.x, vw() - box.w - GAP));
-      /** @type {HTMLElement} */ (host).style.cssText =
-        `all: initial !important; position: fixed !important; z-index: 2147483647 !important; display: block !important;
-      left: ${box.x}px !important; top: ${box.y}px !important; width: ${box.w}px !important; height: ${box.h}px !important;`;
+    /** @type {Host} */
+    const me = {
+      el,
+      frame,
+      id: [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join(''),
+      kept: false,
+      life: panelLife({ onChange: life => lived(me, life), delay: () => keepMs }),
+      // hidden: display none (only it gives the keyboard back to the page), the rest kept for its return
+      place: () => {
+        box.w = Math.max(MIN.w, Math.min(box.w, vw() - 2 * GAP));
+        box.h = Math.max(MIN.h, Math.min(box.h, vh() - 2 * GAP));
+        box.x = Math.max(GAP, Math.min(box.x, vw() - box.w - GAP));
+        el.style.cssText = `all: initial !important; position: fixed !important; z-index: 2147483647 !important;
+      display: ${me.kept ? 'none' : 'block'} !important; left: ${box.x}px !important; top: ${box.y}px !important;
+      width: ${box.w}px !important; height: ${box.h}px !important;`;
+      },
     };
-    addEventListener('resize', place);
+    host = me;
+    addEventListener('resize', me.place);
 
     for (const grip of grips) {
       grip.addEventListener('pointerdown', e => {
@@ -95,7 +134,7 @@ export function panel() {
           box.h = start.h + ev.clientY - y0;
           box.w = Math.max(MIN.w, Math.min(box.w, vw() - 2 * GAP));
           box.x = dir < 0 ? start.x + start.w - box.w : start.x; // the left grip moves the left edge
-          place();
+          me.place();
         };
         grip.addEventListener('pointermove', move);
         grip.addEventListener(
@@ -110,17 +149,8 @@ export function panel() {
       });
     }
 
-    host.__frame = frame;
-    const me = host;
-    new MutationObserver((_, mo) => {
-      if (!me.isConnected) {
-        removeEventListener('resize', place);
-        mo.disconnect();
-      }
-    }).observe(document.documentElement, { childList: true });
-
     frame.addEventListener('load', () => frame.focus(), { once: true });
-    frame.src = chrome.runtime.getURL('app/index.html?embed');
+    frame.src = chrome.runtime.getURL(`app/index.html?embed&${PANEL_PARAM}=${me.id}`);
     // shown at the size kept from last time, not resized after (the layout would jump)
     chrome.storage.local.get(
       { panelSize: null },
@@ -130,9 +160,34 @@ export function panel() {
           box.w = panelSize.w;
           box.h = panelSize.h;
         }
-        place();
-        if (host === me) document.documentElement.append(me);
+        me.place();
+        if (host !== me) return;
+        document.documentElement.append(el);
+        // taken off the page by the page itself: forgotten
+        new MutationObserver((_, mo) => {
+          if (el.isConnected) return;
+          mo.disconnect();
+          if (host === me) lived(me, 'closed');
+        }).observe(document.documentElement, { childList: true });
       },
     );
+  }
+
+  /** A panel's new life: hidden, shown again, or unloaded.
+   *  @param {Host} h @param {import('@slopesque/shared/panel-wire').PanelLife} life */
+  function lived(h, life) {
+    const was = h.kept;
+    h.kept = life === 'kept';
+    if (life !== 'closed') {
+      h.place(); // hidden, or shown where it was (the page's window may have changed meanwhile)
+      if (h.kept) h.frame.blur();
+      else h.frame.focus();
+    } else {
+      removeEventListener('resize', h.place);
+      h.el.remove();
+      if (host === h) host = null;
+    }
+    // the app (hidden: as closed) and the service worker (the note on the icon) told
+    if (was !== h.kept) chrome.runtime.sendMessage({ type: PANEL_STATE, panel: h.id, kept: h.kept }).catch(() => {});
   }
 }

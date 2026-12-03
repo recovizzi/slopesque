@@ -7,6 +7,7 @@ import { useNow } from '../design';
 import { setPickerTheme } from '../features/chat/emoji/picker';
 import type { Device } from '../lib/device';
 import { markIconSeen } from '../lib/icon-seen';
+import { away, onAway } from '../lib/panel-shown';
 import { lastMessageId, NO_BADGE, unreadBadge, unreadTally } from '../lib/unread';
 import { useStore } from './store';
 
@@ -109,18 +110,14 @@ export function useUnreadChat(seen: boolean, inGame: boolean) {
   return unreadBadge(unreadTally(room.chat.messages, room.me, mark.since), mode, inGame);
 }
 
-const onVisibility = (changed: () => void) => {
-  document.addEventListener('visibilitychange', changed);
-  return () => document.removeEventListener('visibilitychange', changed);
-};
-
 /** The extension icon's badge counts from what the panel showed last (openspec add-unread-badge, « Bulle de l'icône »):
  *  while the panel is open, visible and in its room, the room's last message is written as seen (lib/icon-seen.ts) —
- *  not while its tab is hidden (it stays connected 30 s), nor before the room is joined. */
+ *  not while its tab is hidden (it stays connected 30 s), nor while the panel is hidden, kept alive by its sound
+ *  (keep-panel-alive: as closed), nor before the room is joined. */
 export function useIconSeen() {
   const key = useStore(s => (s.conn === 'ok' && s.roomStatus === 'ok' ? (s.room?.room.key ?? '') : '')),
     last = useStore(s => lastMessageId(s.room?.chat.messages ?? []));
-  const visible = useSyncExternalStore(onVisibility, () => !document.hidden);
+  const visible = useSyncExternalStore(onAway, () => !away());
   useEffect(() => {
     if (key && visible) markIconSeen(key, last);
   }, [key, last, visible]);

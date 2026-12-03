@@ -86,6 +86,10 @@ for (const entry of ['background.js', 'panel.js', 'panel-auto.js', 'media-hook.j
     target: ['chrome120', 'firefox128'],
     legalComments: 'inline',
     tsconfigRaw: '{}', // tsconfig.json is for tsc: its `strict` would add a "use strict" to the bundles
+    // what only a development build does (the e2e's shorter delay of the panel kept alive, panel-core.js): dropped from
+    // the published one (its branch folded away by minifySyntax)
+    define: { __SLP_DEV__: String(!release) },
+    minifySyntax: true,
   });
 fs.cpSync(web, path.join(ext, 'app'), { recursive: true });
 for (const s of [16, 32, 48, 128])
