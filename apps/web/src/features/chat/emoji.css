@@ -40,10 +40,16 @@
 .emoji-suggest li.on .sg-code {
   color: var(--text);
 }
-/* the emoji picker: a floating window next to its button (its frame: the Floating's .pop), in the theme's colours */
+/* the emoji picker: a floating window next to its button (its frame: the Floating's .pop), in the theme's colours;
+   the room's emoji count and « Gérer » under it */
+.emoji-pop {
+  display: flex;
+  flex-direction: column;
+}
 emoji-picker {
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  height: 100%;
   --background: var(--surface);
   --border-color: var(--border);
   --border-size: 1px;
@@ -66,4 +72,19 @@ emoji-picker {
   white-space: nowrap;
   font-size: var(--text-sm);
   color: var(--muted);
+}
+.emoji-manage {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--surface);
+}
+.emoji-manage > :first-child {
+  flex: 1;
+  min-width: 0;
 }

@@ -1,7 +1,7 @@
 // A window over the whole panel (`.modal` above `.modal-backdrop`): its title (`<h2>`, and its accessible name), a
 // close button in its head if asked (`.rules-head`), closed by Escape (useEscape: the drawer behind stays open) and
-// by a click on the backdrop. `as="form"`: a window whose buttons submit it. Its buttons: <ModalButtons>; a line of
-// text in it: `<p className="modal-text">`.
+// by a click on the backdrop. `as="form"`: a window whose buttons submit it. Its buttons: <ModalButtons> (one under
+// the other when they don't hold on a row); a line of text in it: `<p className="modal-text">`.
 // size: `sm` (380 px, the default), `md` (440), `lg` (560: the rules of a game, the activities).
 // Focus (openspec ui-library, « Accessibilité des composants »): on opening, its first control (the head's ✕ only when
 // there is no other; a control already focused by `autoFocus` keeps it); Tab and Shift+Tab go round inside it; on
@@ -9,9 +9,9 @@
 // CSS custom properties (set on the feature's own class): --modal-width (a width outside the sizes), --modal-gap (the
 // space between the parts of a form window, --space-6). What it holds scrolls in a ScrollArea (`.modal-body`), the
 // window's frame around it.
-import type { FormEventHandler, ReactNode } from 'react';
+import { useRef, type FormEventHandler, type ReactNode } from 'react';
 import { cls } from '../cls';
-import { focusables, useEscape, useFocusTrap } from '../hooks';
+import { focusables, useEscape, useFocusTrap, useStackedRow } from '../hooks';
 import { IconButton } from '../primitives/IconButton';
 import { ScrollArea } from './ScrollArea';
 
@@ -91,5 +91,15 @@ export function Modal({
   );
 }
 
-/** The buttons of a window, at its bottom right (`.modal-buttons`): the way back first, the action last. */
-export const ModalButtons = ({ children }: { children: ReactNode }) => <div className="modal-buttons">{children}</div>;
+/** The buttons of a window, at its bottom right (`.modal-buttons`): the way back first, the action last. When they
+ *  don't hold on one row they go one under the other, each as wide as the window, the action on top (`.is-stacked`,
+ *  measured: useStackedRow) — no window sets it; the keyboard's order stays the code's. */
+export function ModalButtons({ children }: { children: ReactNode }) {
+  const row = useRef<HTMLDivElement>(null);
+  useStackedRow(row);
+  return (
+    <div ref={row} className="modal-buttons">
+      {children}
+    </div>
+  );
+}

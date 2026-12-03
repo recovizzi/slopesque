@@ -20,18 +20,25 @@ function dropOthers() {
   for (const k of others) localStorage.removeItem(k);
 }
 
-/** A page from the server merged into what the device has: `since` (only what follows it is new), a page that overlaps
- *  what we have (the older ones kept), or a page after a gap (it replaces everything). The chat merged is whole
- *  (`since` null). */
+/** A page from the server merged into what the device has: `since` (only what follows it is new; the older messages
+ *  the server rewrote come too, in place of ours), a page that overlaps what we have (the older ones kept), or a page
+ *  after a gap (it replaces everything). The chat merged is whole (`since` null). */
 export function mergeChat(had: ChatPage | null, page: ChatPage): ChatPage {
   const old = had?.messages ?? [];
-  if (page.since != null && had)
+  if (page.since != null && had) {
+    // the older ones the server rewrote since (an emoji renamed, a sticker deleted) replace ours
+    const since = page.since,
+      again = new Map(page.messages.filter(m => m.id <= since).map(m => [m.id, m]));
     return {
-      messages: [...old.filter(m => m.id <= page.since!), ...page.messages],
+      messages: [
+        ...old.filter(m => m.id <= since).map(m => again.get(m.id) ?? m),
+        ...page.messages.filter(m => m.id > since),
+      ],
       hasMore: had.hasMore,
       start: had.start,
       since: null,
     };
+  }
   const first = page.messages[0],
     last = old.at(-1);
   if (had && first && last && first.id <= last.id)

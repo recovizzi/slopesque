@@ -1,9 +1,12 @@
 // The emoji window (`.emoji-pop`, in <body>), next to `anchor`, holding the panel's picker (picker.ts: one element,
 // kept between two openings, taken in once loaded; the window stays hidden until then). `onClose` when it closes by
 // itself (a pick unless `keepOpen`, a click outside, Escape, a resize, another emoji window opened): the owner stops
-// rendering it.
+// rendering it. Under the picker, the room's emoji count and « Gérer »: the Stickers et emoji app on its Emoji tab
+// (openspec: add-stickers-app).
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { Floating } from '../../../design';
+import { useStore } from '../../../app/store';
+import { Button, Floating, Note } from '../../../design';
+import { openLibrary } from '../../stickers/open';
 import { claimPicker, loadPicker, releasePicker, type PickerOpening } from './picker';
 
 interface EmojiPickerProps {
@@ -20,6 +23,7 @@ export function EmojiPicker({ anchor, onPick, onClose, keepOpen = false }: Emoji
   const box = useRef<HTMLDivElement>(null),
     width = useRef(0);
   const [ready, setReady] = useState(false);
+  const count = useStore(s => s.room?.emoji.length ?? null);
   const pick = useEffectEvent(onPick),
     close = useEffectEvent(onClose);
   useEffect(() => {
@@ -30,7 +34,7 @@ export function EmojiPicker({ anchor, onPick, onClose, keepOpen = false }: Emoji
       p => {
         if (!live || !box.current) return;
         p.style.setProperty('--num-columns', columns(width.current));
-        box.current.append(p); // moved from the window before, if any
+        box.current.prepend(p); // moved from the window before, if any; its line under it
         setReady(true);
         requestAnimationFrame(() => p.shadowRoot?.querySelector<HTMLInputElement>('input[type="search"]')?.focus()); // type to search
       },
@@ -54,6 +58,24 @@ export function EmojiPicker({ anchor, onPick, onClose, keepOpen = false }: Emoji
       }}
       className="emoji-pop"
       hidden={!ready}
-    />
+    >
+      {count !== null && (
+        <div className="emoji-manage">
+          <Note as="span">
+            {count ? `${count} emoji du salon (Personnalisé)` : 'Aucun emoji du salon pour l’instant'}
+          </Note>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              onClose();
+              openLibrary('emoji');
+            }}
+          >
+            Gérer
+          </Button>
+        </div>
+      )}
+    </Floating>
   );
 }

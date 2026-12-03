@@ -1,6 +1,6 @@
-// The pictures' details (openspec: chat-activity, media-storage): a sticker of the library sent again then removed, the
-// room's emoji in « Personnalisé » and as a reaction, a picture dropped on the chat, a profile photo removed then
-// added again. Run after pictures() (a sticker, :super_chat: and A's photo exist).
+// The pictures' details (openspec: chat-activity, media-storage): a sticker of the library sent again, the panel's
+// « Gérer » (no ✕: openspec add-stickers-app), the room's emoji in « Personnalisé » and as a reaction, a picture
+// dropped on the chat, a profile photo removed then added again. Run after pictures() (a sticker, :super_chat: and A's photo exist).
 import { check, until } from '../lib.mjs';
 import { png } from './helpers.mjs';
 
@@ -51,19 +51,15 @@ export async function picturesExtras({ a, b }) {
     'a custom emoji as a reaction: its picture under the message, for B',
   );
 
-  // ---- a sticker removed from the library: gone from the list, the messages kept
+  // ---- the sticker panel: no ✕ on a sticker any more (deleting is the Stickers et emoji app's), « Gérer » instead
   await plus(b.frame).click();
   await b.frame.getByRole('menuitem', { name: 'Sticker' }).click();
   await b.frame.locator('.sticker-grid li').first().hover();
-  await b.frame.locator('.sticker-grid [aria-label="Retirer"]').first().click();
   check(
-    (await until(async () => (await b.frame.locator('.sticker-grid .sticker-item').count()) === 0)) &&
-      (await until(async () =>
-        (await b.frame.locator('.chat-panel.stickers').textContent()).includes('Aucun sticker'),
-      )),
-    'sticker removed from the library: gone for B',
+    (await b.frame.locator('.chat-panel.stickers .sticker-del').count()) === 0 &&
+      (await b.frame.locator('.chat-panel.stickers').getByRole('button', { name: 'Gérer' }).count()) === 1,
+    'sticker panel: no ✕ on a sticker, « Gérer » to open the app',
   );
-  check((await stickers()) === before + 1, 'sticker removed: the messages that sent it keep it');
   await b.frame.locator('.chat-panel.stickers [aria-label="Fermer"]').click();
 
   // ---- a picture dropped on the chat: the drop zone said while dragging, then its preview and the choice

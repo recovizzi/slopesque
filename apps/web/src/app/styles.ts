@@ -82,6 +82,7 @@ import '../features/poll/answer.css';
 import '../features/poll/chat-poll.css';
 import '../features/poll/compose/composer.css';
 import '../features/browser/browser.css';
+import '../features/stickers/stickers.css';
 import '../features/wheel/wheel.css';
 import '../features/vote/vote.css';
 import '../features/activity-picker/activity-picker.css';

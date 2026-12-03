@@ -20,6 +20,7 @@ import { media, messages, reactions, type MessageData } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
 import { RoomsService } from '../rooms/rooms.service.js';
 import { messageView, quote, type CreditData, type Row, type StoredChatPoll } from './message-views.js';
+import { rewrittenSince } from './rewritten.js';
 
 export type { StoredChatPoll } from './message-views.js';
 /** What a player writes with a picture or a GIF: the message it answers, the text, its data (the mentions). */
@@ -80,9 +81,9 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** A join with the device's last message: what came after it, and the messages it kept refreshed — its last
-   *  `chatRefresh` ones (reactions, votes), and all those written within EDIT_WINDOW before its last one (openspec:
-   *  add-message-edit: only these can have been edited, or quote one that was, since the device last heard of them) —,
-   *  or the last page when too much came since or lies in that window (the device starts again from there). */
+   *  `chatRefresh` ones (reactions, votes), all those written within EDIT_WINDOW before its last one (add-message-edit:
+   *  only these can have been edited since), the older ones the server rewrote since (add-stickers-app: the device
+   *  replaces them by id) —, or the last page when too much came since or lies in that window (it starts again). */
   async since(roomId: string, roomCreatedAt: Date, me: string, after: number): Promise<ChatPage> {
     const fresh = await this.db
       .select()
@@ -101,9 +102,10 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     const editable = kept.filter(m => m.createdAt.getTime() > last - EDIT_WINDOW).length;
     if (editable > LIMITS.chatPage) return this.page(roomId, roomCreatedAt, me);
     const refreshed = kept.slice(0, Math.max(LIMITS.chatRefresh, editable));
-    const list = [...fresh, ...refreshed].reverse();
-    // fewer than asked for: the room's whole chat
+    // fewer than asked for: the room's whole chat; the older ones the server rewrote since come too (add-stickers-app)
     const since = refreshed.length < kept.length ? refreshed[refreshed.length - 1]!.id - 1 : 0;
+    const rewritten = since ? await rewrittenSince(this.db, roomId, after, since) : [];
+    const list = [...fresh, ...refreshed, ...rewritten].reverse();
     return { messages: await this.views(list, me), hasMore: false, start: null, since };
   }
 

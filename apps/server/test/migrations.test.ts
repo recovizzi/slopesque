@@ -168,4 +168,18 @@ describe.skipIf(!up)('data migrations', () => {
       }
     });
   });
+
+  it('0011: a sticker kept before has its last use for date of addition', async () => {
+    const backfill = migration('0011_library_updates')
+      .split('--> statement-breakpoint')
+      .find(x => x.includes('UPDATE "stickers"'))!;
+    await sql.begin(async tx => {
+      await tx`create temporary table stickers (id serial primary key, used_at timestamptz not null) on commit drop`;
+      await tx`insert into stickers (used_at) values ('2026-11-02T10:00:00Z'), ('2026-12-01T08:30:00Z')`;
+      await tx`alter table stickers add column created_at timestamptz default now() not null`;
+      await tx.unsafe(backfill);
+      const rows = await tx<{ same: boolean }[]>`select created_at = used_at as same from stickers order by id`;
+      expect(rows.map(r => r.same)).toEqual([true, true]);
+    });
+  });
 });

@@ -1,6 +1,6 @@
 // The personal apps (openspec add-personal-apps, « Registre des applications »): the same for every player. Each one
 // says its name, its icon, its colour (a hue, drawn as a player's colour), whether it can be opened yet, where its memory lives (useAppMemory: shared by the rooms, or per room for an app with server
-// data), what closing it loses, whether it fills its pane (a framed site: no padding, no scroll), and its entry point — a dynamic import(): its own chunk, loaded on its first opening.
+// data), what closing it loses, whether it fills its pane (a framed site, the Stickers et emoji app: no padding, it scrolls itself), and its entry point — a dynamic import(): its own chunk, loaded on its first opening.
 // A new app: one entry here, its folder in features/.
 import type { ComponentType } from 'react';
 import { hueColor } from '@slopesque/engines';
@@ -78,10 +78,11 @@ export const APPS: readonly AppDef[] = [
     name: 'Stickers et emoji',
     icon: 'smile',
     hue: 44,
-    status: 'soon',
+    status: 'ready',
     memory: 'room',
-    lost: LOST,
-    load: soon,
+    lost: 'Rien n’est perdu : les stickers et les emoji restent au salon.',
+    layout: 'fill',
+    load: () => import('../stickers/StickersApp').then(m => ({ default: m.StickersApp })),
   },
   { id: 'esn', name: 'Mon ESN', icon: 'building', hue: 178, status: 'soon', memory: 'room', lost: LOST, load: soon },
   { id: 'lyrics', name: 'Paroles', icon: 'music', hue: 280, status: 'soon', memory: 'room', lost: LOST, load: soon },

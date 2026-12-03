@@ -90,16 +90,28 @@ export interface LinkPreview {
   image: string | null; // ours (a picture stored for a week)
   embed: string | null; // a video's player, loaded after a click
 }
-export interface StickerView {
+/** Who added a picture of the room's library and when, who changed it last and when (null: never changed; a sticker,
+ *  without a name, never is today); `by` null: an account gone. Times in ms (openspec: add-stickers-app). */
+export interface LibraryItem {
   id: string;
-  src: string;
   w: number;
   h: number;
+  bytes: number;
+  /** A GIF or an animated WebP: kept animated. */
+  animated: boolean;
+  by: string | null;
+  at: number;
+  updatedBy: string | null;
+  updatedAt: number | null;
 }
-export interface EmojiView {
+/** A sticker of the room's library (no name). The list comes by last use (the chat's sticker panel). */
+export interface StickerView extends LibraryItem {
+  src: string;
+}
+/** A custom emoji of the room: `:name:` in a text shows `url`. Its id stays when it is renamed. */
+export interface EmojiView extends LibraryItem {
   name: string;
   url: string;
-  by: string | null;
 }
 export interface ChatPage {
   messages: MessageView[];
@@ -120,6 +132,8 @@ export interface GifPage {
 }
 
 const MAX_TEXT = 500;
+/** A custom emoji's name: 2 to 24 lower-case letters without accents, digits or `_`. */
+const emojiName = z.string().regex(/^[a-z0-9_]{2,24}$/);
 /** Who a message mentions (openspec: add-mentions): each member's id, or a special word (« @everyone »,
  *  « @activity »), and where its « @ » is in the text sent; the server checks each one (mentions.ts checkMentions)
  *  and keeps them in the message's `data.mentions` (with `data.participants`, frozen, for « @activity »). Always
@@ -167,7 +181,10 @@ export const chatIntents = {
     mentions,
   }),
   'sticker:remove': z.object({ id: z.string().uuid() }),
-  'emoji:add': z.object({ name: z.string().regex(/^[a-z0-9_]{2,24}$/), mediaId: z.string().uuid() }),
+  'emoji:add': z.object({ name: emojiName, mediaId: z.string().uuid() }),
+  /** An emoji of the room renamed by any player (openspec: add-stickers-app): its uses in the chat follow. */
+  'emoji:rename': z.object({ id: z.string().uuid(), name: emojiName }),
+  'emoji:remove': z.object({ id: z.string().uuid() }),
   'photo:set': z.object({ mediaId: z.string().uuid().nullable() }),
   'gif:search': z.object({
     q: z.string().trim().min(1).max(60),
@@ -193,6 +210,8 @@ export interface ChatResults {
   'sticker:send': null;
   'sticker:remove': null;
   'emoji:add': null;
+  'emoji:rename': null;
+  'emoji:remove': null;
   'photo:set': null;
   'gif:search': GifPage;
   'gif:trending': GifPage;

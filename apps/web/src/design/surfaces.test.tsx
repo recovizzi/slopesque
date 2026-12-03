@@ -173,6 +173,18 @@ describe('file drop', () => {
     expect(onFile).toHaveBeenCalledWith(png);
     expect(zone.classList.contains('is-drop')).toBe(false);
   });
+  test('DropZone onFiles: every image dropped at once, in order, the others left', () => {
+    const onFiles = vi.fn();
+    const { container } = render(
+      <DropZone label="Dépose" onFiles={onFiles}>
+        x
+      </DropZone>,
+    );
+    const zone = container.firstElementChild as HTMLElement;
+    const [a, b] = [file('a.png', 'image/png'), file('b.gif', 'image/gif')];
+    fireEvent.drop(zone, { dataTransfer: { types: ['Files'], files: [a, file('c.txt', 'text/plain'), b] } });
+    expect(onFiles).toHaveBeenCalledWith([a, b]);
+  });
   test('useFileDrop: the hook gives over and the handlers', () => {
     const onFile = vi.fn();
     function Zone() {

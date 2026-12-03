@@ -25,6 +25,7 @@ import { pictures } from './run/pictures.mjs';
 import { picturesExtras } from './run/pictures-extras.mjs';
 import { restart } from './run/restart.mjs';
 import { scrollThumb } from './run/scroll-thumb.mjs';
+import { stickersApp } from './run/stickers-app.mjs';
 import { colour, roomsAccount } from './run/rooms-account.mjs';
 import { unread } from './run/unread.mjs';
 
@@ -55,6 +56,7 @@ await effects({ a, b });
 await appsCommand({ a });
 await apps({ A, a, b });
 await browser({ A, a, b });
+await stickersApp({ B, a, b });
 await narrowOffline({ A, a, b });
 await restart({ A, a, b, key });
 await persistent();

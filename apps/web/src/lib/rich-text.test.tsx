@@ -184,3 +184,32 @@ describe('mentions', () => {
     );
   });
 });
+
+describe('literal ranges (openspec: add-stickers-app: the names of an emoji renamed or deleted)', () => {
+  test('shown as written — no picture, no code, no link —, the rest parsed as usual', () => {
+    const text = 'Léa a renommé :pepe: en :ok_2: :pepe:';
+    expect(
+      parseRich(text, {
+        custom,
+        codes,
+        literal: [
+          { at: 24, len: 6 },
+          { at: 14, len: 6 },
+        ],
+      }),
+    ).toEqual([
+      { kind: 'text', text: 'Léa a renommé :pepe:' },
+      { kind: 'text', text: ' en :ok_2:' },
+      { kind: 'text', text: ' ' },
+      { kind: 'custom', name: 'pepe', url: 'https://cdn.test/pepe.png' },
+    ]);
+    expect(
+      renderToStaticMarkup(<RichText text="a supprimé :pepe:" custom={custom} literal={[{ at: 11, len: 6 }]} />),
+    ).toBe('a supprimé :pepe:');
+  });
+  test('a range past the text stays as usual', () => {
+    expect(parseRich(':pepe:', { custom, literal: [{ at: 3, len: 9 }] })).toEqual([
+      { kind: 'custom', name: 'pepe', url: 'https://cdn.test/pepe.png' },
+    ]);
+  });
+});
