@@ -138,7 +138,9 @@ export function bigEmoji(text: string, custom: readonly { name: string }[]) {
   const rest = text.replace(/:([a-z0-9_]{2,24}):/g, (m, name: string) => (names.has(name) ? (n++, ' ') : m));
   for (const { segment } of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(rest)) {
     if (!segment.trim()) continue;
-    if (!PICTURE.test(segment) || ++n > BIG_EMOJI_MAX) return false;
+    if (!PICTURE.test(segment)) return false;
+    n++;
   }
-  return n > 0;
+  // counted once all are seen: the room's emoji, replaced first, count too (four of them only: as usual)
+  return n > 0 && n <= BIG_EMOJI_MAX;
 }

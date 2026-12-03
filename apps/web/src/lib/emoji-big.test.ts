@@ -16,6 +16,8 @@ describe('bigEmoji (openspec: add-stickers-app, « Grands emoji »)', () => {
   test('four or more, a word, an unknown code, nothing: as usual', () => {
     expect(bigEmoji('😂😂😂😂', custom)).toBe(false);
     expect(bigEmoji(':bisou: 😂 :bisou: 👍', custom)).toBe(false);
+    expect(bigEmoji(':bisou::bisou::chat_roux::bisou:', custom)).toBe(false); // the room's only: four, as usual
+    expect(bigEmoji(':bisou: :bisou: :bisou: :bisou: :bisou:', custom)).toBe(false);
     expect(bigEmoji('😂 ok', custom)).toBe(false);
     expect(bigEmoji(':inconnu:', custom)).toBe(false);
     expect(bigEmoji(':bisou:', [])).toBe(false);
