@@ -94,8 +94,8 @@ interface MediaSource {
 registerSource(source) → unregister ; updateSource(id, patch) ; unregister(id)
 ```
 
-Une application ou une activité qui joue dans le panneau s'enregistre directement (`useMediaSource`, démontée →
-retirée) et sort son son par `lib/sound-output.ts` (le gain général s'y applique). Le Navigateur s'enregistre par le
+Une application ou une activité qui joue dans le panneau s'enregistre directement (`registerSource` au montage ;
+la fonction rendue, appelée au démontage, la retire) et sort son son par `lib/sound-output.ts` (le gain général s'y applique). Le Navigateur s'enregistre par le
 pont (`features/sound/bridge.ts`). Le lecteur YouTube du chat (CHAT-005) n'aura qu'à nommer son cadre `slp:chat:<id>`
 et donner son propriétaire.
 

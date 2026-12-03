@@ -85,6 +85,9 @@ Navigateur, puis pour d'autres applications et activités. La recherche techniqu
 - Le haut-parleur de la bulle : tant qu'une source de l'application **est en lecture** (même coupée).
 - Les deux temps de la transition : **180 ms** chacun (`prefers-reduced-motion` : un fondu, sans glissement ; les
   barres immobiles).
+- Un panneau étroit (≤ 560 px) : la pastille sans ses barres (≈ 62 px), pour laisser leur place aux bulles des
+  applications ouvertes (le haut-parleur de la bulle dit laquelle joue) ; pas d'infobulle sur Lecture/Pause (« Ce qui
+  joue » s'ouvre au survol et la couvrirait).
 - Les paramètres, sans l'accès aux sites, montrent « Autoriser l'accès aux sites » (la même demande que le
   Navigateur), jamais le lecteur.
 - Un cadre déjà ouvert quand l'accès est donné n'a le son réglé qu'à sa prochaine page (les scripts entrent au

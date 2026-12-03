@@ -50,7 +50,7 @@ titre reste toujours.
 ### Requirement: La pastille du lecteur
 Le lecteur SHALL être une pastille (≈ 95 px) de gauche à droite : les **barres du son** (animées tant que ça joue,
 immobiles en pause, grises le son coupé), **Lecture/Pause** (un seul bouton qui alterne ; Lecture en couleur
-d'accent), le **haut-parleur** (deux ondes, une seule sous 50 %, barré en rouge coupé). Pause MUST mettre en pause
+d'accent), le **haut-parleur** (deux ondes, une seule sous 50 %, barré en rouge coupé) ; dans un panneau étroit, sans ses barres. Pause MUST mettre en pause
 toutes les sources en lecture ; Lecture, quand tout est en pause, MUST relancer **seulement la source démarrée le plus
 récemment**. Clavier : Espace et Entrée sur les boutons, **M** coupe ou rétablit le son tant que le focus est dans le
 lecteur.
