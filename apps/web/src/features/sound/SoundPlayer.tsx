@@ -51,7 +51,6 @@ export function SoundPlayer() {
   const menu = useHoverOpen(menuBox, HOVER_MS),
     gauge = useHoverOpen(gaugeBox, 0);
   const playLabel = playing ? (many ? 'Tout mettre en pause' : 'Mettre en pause') : 'Reprendre';
-  const one = sources.length === 1 ? sources[0] : null;
   const keys = (e: KeyboardEvent) => {
     if (e.key.toLowerCase() !== 'm' || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
@@ -72,7 +71,6 @@ export function SoundPlayer() {
         <Pressable
           className="snd-btn snd-play"
           aria-label={playLabel}
-          data-tip={one ? `${playLabel} — ${one.title}` : playLabel}
           aria-expanded={menu.open}
           disabled={!sources.length}
           onClick={() => (playing ? pauseAll() : resume())}

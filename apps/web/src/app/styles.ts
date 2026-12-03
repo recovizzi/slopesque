@@ -87,6 +87,7 @@ import '../features/poll/chat-poll.css';
 import '../features/poll/compose/composer.css';
 import '../features/browser/browser.css';
 import '../features/sound/sound.css';
+import '../features/sound/sound-settings.css';
 import '../features/stickers/stickers.css';
 import '../features/richtext/view/doc.css';
 import '../features/richtext/view/table.css';
