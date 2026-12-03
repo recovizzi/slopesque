@@ -46,3 +46,11 @@
       fermé, panneau fermé puis rouvert)
 - [ ] 6.2 [manuel] SON-004 dans un vrai Chrome : YouTube dans le Navigateur, le panneau ouvert dans deux onglets ;
       changer de vidéo, aller à l'accueil, fermer le Navigateur, fermer et rouvrir le panneau
+- [x] 6.3 [extension, web, e2e] SON-005, un son hors de la page qui démarre seul (Deezer : `new Audio()`, `autoplay`
+      puis `src`, sans `play()`) : suivi dès `autoplay` (propriété, `setAttribute`, `toggleAttribute`) par son propre
+      évènement `play` ; mis en pause par le site, il reste une source qu'on reprend (oublié vidé, fini sans boucle,
+      au-delà de 4) ; le crochet en trois fichiers (`media-hook.js`, `media-elements.js`, `media-web-audio.js`) ;
+      `encrypted-media` délégué par le cadre du panneau et celui du Navigateur (manifeste inchangé) ;
+      `run/sound-off-page.mjs`
+- [ ] 6.4 [manuel] SON-005 dans un vrai Chrome : Deezer sans compte (extrait de 30 s : lecteur, pause du site puis
+      reprise) ; la page Widevine de dash.js (`reference.dashif.org/dash.js/latest/samples/drm/widevine.html`) joue

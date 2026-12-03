@@ -2,10 +2,10 @@
 
 Le panneau est une page de l'extension (`chrome-extension://…/app/index.html`) posée dans un cadre de la page visitée
 (`panel-core.js`) ; le Navigateur y pose le site dans un cadre restreint (`sandbox`, `referrerpolicy="no-referrer"`,
-`allow="fullscreen; autoplay; clipboard-write"`). Le panneau ne peut ni lire ni commander ce cadre d'une autre origine.
-`chrome.tabs.update({ muted })` coupe tout l'onglet, page visitée comprise. L'accès à tous les sites
-(`optional_host_permissions`) est déjà demandé par le Navigateur (son affichage forcé) et par « Rester ouvert sur toutes
-les pages ». Recherche et essai : `sound-mockup/NOTES.md` (du 2026-12-03), essai sur une vraie extension MV3 sous
+`allow="fullscreen; autoplay; clipboard-write; encrypted-media"`). Le panneau ne peut ni lire ni commander ce cadre
+d'une autre origine. `chrome.tabs.update({ muted })` coupe tout l'onglet, page visitée comprise. L'accès à tous les
+sites (`optional_host_permissions`) est déjà demandé par le Navigateur (son affichage forcé) et par « Rester ouvert sur
+toutes les pages ». Recherche et essai : `sound-mockup/NOTES.md` (du 2026-12-03), essai sur une vraie extension MV3 sous
 Chromium (`sound-spike/`).
 
 ## Goals / Non-Goals
@@ -26,7 +26,15 @@ frames** (`allFrames`, `matchOriginAsFallback` pour `about:blank` / `srcdoc` / `
 
 - **`media-hook.js`, monde de la page (`world: 'MAIN'`)** : posé avant tout script du site, il remplace
   `HTMLMediaElement.prototype.play` (il voit un `new Audio()` jamais inséré, un média dans un shadow DOM fermé),
-  écoute `play` en capture sur le document (l'`autoplay`), et pour Web Audio, détourne `AudioNode.prototype.connect`
+  écoute `play` en capture sur le document (l'`autoplay` d'un média de la page), et sur le média lui-même dès que le
+  site lui met `autoplay` (propriété, `setAttribute`, `toggleAttribute` : remplacés sur `HTMLMediaElement.prototype`
+  seulement, rien pour les autres éléments) — un `new Audio()` jamais inséré, `autoplay` puis `src`, sans `play()`
+  (le lecteur de Deezer, SON-005), dont l'évènement `play` ne passe jamais par le document. Un média **hors de la
+  page** (jamais inséré) que le site met en pause reste suivi, en pause, que le lecteur peut reprendre ; il part
+  vidé (`emptied`), fini sans boucle, ou au-delà de 4 en pause (le plus ancien d'abord : le site peut en jeter sans
+  les vider). Un média **retiré** de la page reste oublié (SON-004). Il est fait de trois fichiers, regroupés par
+  esbuild : `media-hook.js` (la porte, l'état du cadre, les commandes), `media-elements.js` (les médias, le volume
+  virtuel), `media-web-audio.js` (Web Audio). Et pour Web Audio, détourne `AudioNode.prototype.connect`
   (et `disconnect`) vers la destination à travers un `GainNode` (le volume général) puis un `AnalyserNode` (le niveau
   réel, ce qui dit si un contexte « en marche » fait vraiment du son). Il redéfinit `volume` sur
   `HTMLMediaElement.prototype` (décision 4). Il calcule l'état de son cadre et le dit au pont.
@@ -136,8 +144,15 @@ tous les onglets ont le même volume.
   (`scripting` y était ; l'enregistrement se fait à l'exécution et n'injecte que là où l'accès facultatif est donné).
 - **Aucun `content_scripts` statique** sur `<all_urls>` : il rendrait l'accès à tous les sites requis
   (avertissement à l'installation, extension désactivée à la mise à jour).
-- Ajouts sans avertissement : la commande `mute-sound` (sans touche), `autoplay` sur le cadre du panneau (le script
-  de contenu `panel-core.js`), `strict_min_version` de Firefox. `data_collection_permissions` reste `none`.
+- Ajouts sans avertissement : la commande `mute-sound` (sans touche), `autoplay` et `encrypted-media` sur le cadre du
+  panneau (le script de contenu `panel-core.js`) et `encrypted-media` sur celui du site (le Navigateur),
+  `strict_min_version` de Firefox ; `data_collection_permissions` reste `none`. Une politique de cadre (`allow`)
+  n'est pas une permission : les clés de permission du manifeste construit sont comparées avant/après (identiques).
+- `encrypted-media` (SON-005) : sans lui, `requestMediaKeySystemAccess` échoue dans le cadre (`SecurityError`,
+  mesuré) : aucun contenu DRM (Widevine : Spotify, Deezer connecté, Netflix) ne jouerait dans le Navigateur. Essai
+  sans compte : la page Widevine de dash.js (`reference.dashif.org/dash.js/latest/samples/drm/widevine.html`, sans
+  `X-Frame-Options` ni CSP) ; dans le Chromium de Playwright (sans Widevine) la demande échoue désormais en
+  `NotSupportedError`, plus en `SecurityError` ; la lecture réelle se vérifie dans un vrai Chrome.
 
 ### 10. Limites
 
@@ -146,6 +161,18 @@ tous les onglets ont le même volume.
 - Vidéo d'une autre origine : son niveau réel ne se mesure pas (une piste muette compte comme du son) ; Web Audio :
   « pause » suspend le contexte, qu'un jeu peut relancer lui-même.
 - Le site voit le crochet (prototypes remplacés) et peut forger ses évènements (décision 3).
+- Un média hors de la page qui démarre seul sans qu'on le voie : `autoplay` posé par le HTML d'un fragment jamais
+  inséré (`innerHTML`, `cloneNode`, `DOMParser`) ; il est vu dès que le site appelle `play()` ou le met dans la
+  page.
+- Apple Music sans compte (SON-005, essai sur `music.apple.com/ca/album/inshallah-single/6825902346`) : l'extrait
+  (un `<audio>` AAC ordinaire, sans DRM) joue et le lecteur le suit ; à sa fin (≈ 30 s), Apple ouvre son offre
+  d'abonnement dans un **cadre imbriqué** (`music.apple.com/includes/commerce/…`) qui refuse d'être dans un cadre
+  dont un ancêtre n'est pas Apple (`frame-ancestors 'self' https://*.apple.com`) : Chrome le bloque
+  (`ERR_BLOCKED_BY_RESPONSE`), la fenêtre de l'offre tourne sans fin et couvre la page (son bouton de fermeture est
+  dans le cadre bloqué). Identique sans nos scripts et avec `encrypted-media` : ni le crochet (un `play()`, aucun
+  Web Audio, deux états envoyés, ni erreur ni boucle) ni l'EME. La règle « Afficher quand même » du Navigateur
+  (add-browser-app, décision 4) ne vise que les cadres ouverts par l'extension, pas ceux qu'un site ouvre lui-même :
+  l'étendre est une décision à part, hors de ce changement.
 - Fenêtres ouvertes par le site : hors du panneau, hors du lecteur.
 - Reprendre une vidéo partie seule demande `autoplay` sur chaque cadre de la chaîne (le panneau l'a désormais) ; la
   politique d'un vrai Chrome est plus stricte qu'en headless : **à vérifier à la main** (YouTube surtout), comme
