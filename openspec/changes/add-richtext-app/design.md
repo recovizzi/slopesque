@@ -158,3 +158,18 @@ React, `table.rt-table` dans la même `ScrollArea` ; colonnes automatiques, entr
 ligne. La carte s'allonge un peu quand ses premières lignes tiennent un tableau ; son résumé compte les tableaux.
 Rejeté : la largeur des colonnes à la main (au doigt, des pixels qui ne tombent pas juste entre 360 et 760), le
 `tableWrapper` de Tiptap (sa barre de défilement native, pas la nôtre).
+
+### 12. L'alignement (retour de test)
+
+Le texte : un attribut `align` (`left`, `center`, `right` ou `null`, qui vaut à gauche) sur les paragraphes et les
+titres, écrit par le client à chaque bloc ; le schéma met `null` quand il manque (documents gardés avant), et le
+serveur relit un document gardé par ce schéma avant de le montrer. Une petite extension à nous (pas
+`@tiptap/extension-text-align`) : l'attribut, ses commandes et Ctrl+Maj+L / E / R, qui alignent les cellules quand le
+curseur est dans un tableau. Une ligne de cellule n'a pas d'alignement à elle : c'est la cellule qui aligne (un seul
+réglage à comprendre, et le collage d'une page ne l'importe pas).
+
+Les cellules : `align` (`left`, `center`, `right` ou `null`) et `valign` (`top`, `middle`, `bottom` ou `null`) sur
+chaque cellule, posés par `setCellAttribute` de prosemirror-tables, qui vise la cellule du curseur ou toutes celles de
+la sélection — une cellule fusionnée est une cellule. La première version alignait la colonne entière (sélection de
+colonne) et l'attribut n'existait pas dans le schéma de l'éditeur : rien ne s'alignait. Rendu : les classes
+`align-*` et `valign-*` sur `td` / `th`, `vertical-align` de la cellule (qui couvre toute sa hauteur fusionnée).
