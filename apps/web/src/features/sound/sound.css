@@ -34,11 +34,14 @@
   justify-self: start;
   opacity: 0;
   visibility: hidden;
-  transform: translateX(-110%);
   transition:
     transform var(--snd-step) ease,
     opacity var(--snd-step) ease,
     visibility var(--snd-step);
+}
+/* off to the left only while they move (the place clipped): at rest, the hidden one stays in place (unseen, inert) */
+.snd-slot:not(.is-title, .is-player) :is(.snd-slot-title, .snd-slot-player) {
+  transform: translateX(-110%);
 }
 .snd-slot:is(.is-title, .is-title-in) .snd-slot-title,
 .snd-slot:is(.is-player, .is-player-in) .snd-slot-player {
