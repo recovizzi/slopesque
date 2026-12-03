@@ -3,8 +3,10 @@
 // (panel.js); where extensions can't run (chrome:// pages, the stores…), the classic popup instead. With « Rester
 // ouvert sur toutes les pages » (slp-persist, and the permission to every site), every page loaded gets panel-auto.js.
 // The icon's badge, the chat's messages while the panel is closed: unread.js. The sound of the sites framed by the panel
-// (its scripts, the « Couper le son » command): media-scripts.js.
+// (its scripts, the « Couper le son » command): media-scripts.js. The note on the icon while a panel is kept alive by
+// its sound: kept-icon.js.
 import { frameRulesCleanup } from './frame-rules.js';
+import { keptIconListeners } from './kept-icon.js';
 import { mediaScripts } from './media-scripts.js';
 import { unreadBadgeListeners } from './unread.js';
 
@@ -61,3 +63,4 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
 unreadBadgeListeners();
 frameRulesCleanup();
 mediaScripts();
+keptIconListeners();
