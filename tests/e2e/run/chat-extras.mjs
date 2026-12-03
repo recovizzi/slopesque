@@ -5,6 +5,7 @@ import { check, shot, until } from '../lib.mjs';
 import { bottomAfterReactions } from './chat-bottom.mjs';
 import { times } from './chat-times.mjs';
 import { atBottom, say } from './helpers.mjs';
+import { fieldValue } from '../field.mjs';
 
 const text = loc => loc.textContent().catch(() => '');
 
@@ -15,7 +16,7 @@ export async function chatExtras({ A, B, a, b }) {
     'panel: fullscreen allowed inside it (a player in the chat, the Navigateur)',
   );
   // ---- emoji codes: « :rir » completed by Entrée; on sending, a known code becomes its emoji, an unknown one stays
-  const field = a.frame.locator('[name="text"]');
+  const field = a.frame.locator('[data-name="text"]');
   await field.fill(':rir');
   check(
     await until(async () => (await text(a.frame.locator('.emoji-suggest li').first())).includes('😂')),
@@ -23,7 +24,7 @@ export async function chatExtras({ A, B, a, b }) {
   );
   await field.press('Enter');
   check(
-    await until(async () => (await field.inputValue()) === '😂'),
+    await until(async () => (await fieldValue(field)) === '😂'),
     'emoji codes: Entrée replaces « :rir » with 😂 itself (nothing sent)',
   );
   await field.fill('');
@@ -133,7 +134,7 @@ export async function chatExtras({ A, B, a, b }) {
   check(await until(async () => (await cat.count()) === 1, 5000), 'emoji window: « chat » finds the cats');
   await cat.click();
   check(
-    await until(async () => (await field.inputValue()).startsWith('miaou 🐱')),
+    await until(async () => (await fieldValue(field)).startsWith('miaou 🐱')),
     'emoji window: the pick written in the message',
   );
   check((await pop.count()) === 1, 'emoji window: still open after a pick (several in a row)');

@@ -48,7 +48,7 @@ export async function awayChecks({ a, wide, LONG }) {
   check(!!hovered, `away for 5 h 20: the tooltip says « Absence : 5 h » (« ${hovered?.text} »)`);
   await shot(a.page, '04b-away-hover');
   // the keyboard: the icon focused shows the same tooltip
-  await a.frame.locator('[name="text"]').hover();
+  await a.frame.locator('[data-name="text"]').hover();
   await icon.focus();
   check(!!(await tipSaying(a.frame, is5h)), 'the away icon focused with the keyboard shows its tooltip');
   await icon.evaluate(e => e.blur());

@@ -17,7 +17,7 @@ export async function picturesExtras({ a, b }) {
     await until(async () => (await b.frame.locator('.attach-bar img').count()) === 1),
     'sticker of the library: waiting above the field',
   );
-  await b.frame.locator('[name="text"]').press('Enter');
+  await b.frame.locator('[data-name="text"]').press('Enter');
   check(
     await until(async () => (await stickers()) === before + 1, 8000),
     'sticker of the library: sent again, A sees it',
@@ -25,7 +25,7 @@ export async function picturesExtras({ a, b }) {
 
   // ---- the room's emoji: « Personnalisé » the last tab, after the Drapeaux; picked as a reaction
   const msg = a.frame.locator('.msg', { hasText: 'trop bien' });
-  await a.frame.locator('[name="text"]').hover();
+  await a.frame.locator('[data-name="text"]').hover();
   await msg.locator('.msg-body').hover();
   await msg.getByRole('button', { name: 'Autre emoji' }).click();
   const pop = a.frame.locator('.emoji-pop:not([hidden])');
@@ -86,8 +86,8 @@ export async function picturesExtras({ a, b }) {
     'a picture dropped on the chat: its preview, Sticker / Image / Emoji',
   );
   await a.frame.getByRole('button', { name: /^Image/ }).click();
-  await a.frame.locator('[name="text"]').fill('glissée');
-  await a.frame.locator('[name="text"]').press('Enter');
+  await a.frame.locator('[data-name="text"]').fill('glissée');
+  await a.frame.locator('[data-name="text"]').press('Enter');
   check(
     await until(
       async () =>

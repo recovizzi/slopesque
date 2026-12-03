@@ -6,6 +6,7 @@
 // in its place, and his reply's quote says « Image retirée »; nothing left to edit. Captures, 360 px included.
 import { check, shot, until } from '../lib.mjs';
 import { chooseFile, png, say, tipSaying } from './helpers.mjs';
+import { fieldValue } from '../field.mjs';
 
 const text = loc => loc.textContent().catch(() => '');
 const pencil = m => m.locator('.react-bar .react-edit');
@@ -18,7 +19,7 @@ async function hasPencil(m) {
 }
 
 export async function editPicture({ B, a, b, narrow }) {
-  const field = a.frame.locator('[name="text"]');
+  const field = a.frame.locator('[data-name="text"]');
   await field.fill('');
   await chooseFile(a.frame, 'erreur.png', await png(a.frame, 600, 400, '#e76f51'));
   await a.frame.getByRole('button', { name: /^Image/ }).click();
@@ -45,7 +46,7 @@ export async function editPicture({ B, a, b, narrow }) {
   check(
     (await until(async () => (await bar.locator('.edit-thumb img').count()) === 1)) &&
       (await take.count()) === 1 &&
-      (await field.inputValue()) === '',
+      (await fieldValue(field)) === '',
     'edit picture: the edit bar shows the picture and « Retirer l’image », the field empty',
   );
 

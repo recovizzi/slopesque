@@ -46,7 +46,7 @@ export async function pictures({ a, b }) {
     await until(async () => (await a.frame.locator('.attach-bar img').count()) === 1, 8000),
     'sticker: added to the room, waiting above the field',
   );
-  await a.frame.locator('[name="text"]').press('Enter'); // alone, without a text
+  await a.frame.locator('[data-name="text"]').press('Enter'); // alone, without a text
   check(
     await until(async () => (await b.frame.locator('.msg img.msg-sticker').count()) === 1, 8000),
     'sticker: sent alone, shown to B',
@@ -74,8 +74,8 @@ export async function pictures({ a, b }) {
     ),
     'emoji: added for the room, said in the chat',
   );
-  await b.frame.locator('[name="text"]').fill('trop bien :super_chat:');
-  await b.frame.locator('[name="text"]').press('Enter');
+  await b.frame.locator('[data-name="text"]').fill('trop bien :super_chat:');
+  await b.frame.locator('[data-name="text"]').press('Enter');
   check(
     await until(
       async () => (await a.frame.locator('.msg', { hasText: 'trop bien' }).locator('img.emoji-custom').count()) === 1,

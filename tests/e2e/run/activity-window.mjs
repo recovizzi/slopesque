@@ -5,6 +5,7 @@
 // Captures: the window asked, at the usual width and at 360 px.
 import { check, shot, until } from '../lib.mjs';
 import { closeSmall, overflows, say, smallPanel } from './helpers.mjs';
+import { fieldValue } from '../field.mjs';
 
 /** Each game's card and its numbers of players (null: none, the Coinche), in the window of `frame`. */
 const rows = frame =>
@@ -42,7 +43,7 @@ export async function activityWindow({ A, a, b }) {
     "/activity poker: its number of players focused (the table's), to choose one",
   );
   check(
-    (await a.frame.locator('[name="text"]').inputValue()) === '' &&
+    (await fieldValue(a.frame.locator('[data-name="text"]'))) === '' &&
       (await b.frame.locator('.msg.vote').count()) === votes,
     '/activity poker: the field emptied, nothing sent (no vote before the game is chosen)',
   );

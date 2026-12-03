@@ -1,6 +1,7 @@
 // Jalon 2: first launch, a room made by the admin, text chat (link, reply, reaction), presence; the draft kept.
 import { SERVER, check, player, shot, until } from '../lib.mjs';
 import { say } from './helpers.mjs';
+import { fieldValue } from '../field.mjs';
 
 async function enter(p, name, key) {
   const { page, frame } = await p.open();
@@ -67,8 +68,8 @@ export async function chat({ key }) {
     "A sees B's pseudo as soon as B changes it",
   );
 
-  await a.frame.locator('[name="text"]').fill('salut, les règles : example.com/regles :rire:');
-  await a.frame.locator('[name="text"]').press('Enter');
+  await a.frame.locator('[data-name="text"]').fill('salut, les règles : example.com/regles :rire:');
+  await a.frame.locator('[data-name="text"]').press('Enter');
   const got = b.frame.locator('.msg', { hasText: 'salut, les règles' });
   check(await until(async () => (await got.count()) === 1), "B receives A's message");
   check((await got.locator('a.msg-link[href="https://example.com/regles"]').count()) === 1, 'the address is a link');
@@ -76,8 +77,8 @@ export async function chat({ key }) {
 
   await got.locator('.msg-body').hover();
   await got.locator('.react-reply').click();
-  await b.frame.locator('[name="text"]').fill('merci !');
-  await b.frame.locator('[name="text"]').press('Enter');
+  await b.frame.locator('[data-name="text"]').fill('merci !');
+  await b.frame.locator('[data-name="text"]').press('Enter');
   const reply = a.frame.locator('.msg.is-reply', { hasText: 'merci' });
   check(
     (await until(async () => (await reply.count()) === 1)) &&
@@ -96,7 +97,7 @@ export async function chat({ key }) {
     ),
     'hovering the quote: the message quoted, whole, in a bubble',
   );
-  await a.frame.locator('[name="text"]').hover();
+  await a.frame.locator('[data-name="text"]').hover();
 
   await a.frame.locator('.msg', { hasText: 'merci' }).locator('.msg-body').dblclick();
   check(
@@ -113,15 +114,9 @@ export async function chat({ key }) {
 // gone once sent. Returns B's new panel (and his code).
 async function draftKept({ B, a, b }) {
   const DRAFT = 'à tout à l’heure, brouillon';
-  const field = (frame, where = '') => frame.locator(`${where} [name="text"]`.trim());
+  const field = (frame, where = '') => frame.locator(`${where} [data-name="text"]`.trim());
   const shows = async (frame, text, where) =>
-    until(
-      async () =>
-        (await field(frame, where)
-          .inputValue()
-          .catch(() => null)) === text,
-      8000,
-    );
+    until(async () => (await fieldValue(field(frame, where)).catch(() => null)) === text, 8000);
   await field(b.frame).fill(DRAFT);
   await say(a.frame, '/activity roulette');
   check(await shows(b.frame, DRAFT, '.drawer-left'), 'draft: kept when the chat moves from the stage to the drawer');

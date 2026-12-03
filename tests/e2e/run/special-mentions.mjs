@@ -17,8 +17,8 @@ const marked = async loc => !!(await loc.getAttribute('class').catch(() => ''))?
 
 export async function specialMentions({ B, a, b }) {
   // ---- « @ » offers « @everyone » then « @activity » first, with their meaning, before the members
-  const field = a.frame.locator('[name="text"]'),
-    fieldB = b.frame.locator('[name="text"]');
+  const field = a.frame.locator('[data-name="text"]'),
+    fieldB = b.frame.locator('[data-name="text"]');
   await field.fill('@');
   check(
     await until(async () => {
@@ -113,7 +113,7 @@ export async function specialMentions({ B, a, b }) {
 
   // ---- 360 px, light and dark: the suggestions, then the two messages that mention B
   const small = await smallPanel(B);
-  const smallField = small.frame.locator('[name="text"]');
+  const smallField = small.frame.locator('[data-name="text"]');
   await smallField.fill('@');
   check(
     await until(async () => (await optionTexts(small.frame)).includes('@activityles membres présents'), 8000),

@@ -11,6 +11,7 @@ import path from 'node:path';
 import { check, shot, until } from '../lib.mjs';
 import { png, say } from './helpers.mjs';
 import { closed, open } from './image-viewer.mjs';
+import { fieldValue } from '../field.mjs';
 
 const FIXTURES = new URL('../../../apps/server/test/fixtures/', import.meta.url);
 const fixture = name => fs.readFileSync(new URL(name, FIXTURES));
@@ -117,7 +118,7 @@ export async function imageFormats({ a, b }) {
 
   // ---- a screenshot pasted in the field: the same panel, sent as an image
   const shotPng = (await png(a.frame, 640, 360, '#118ab2')).toString('base64');
-  await a.frame.locator('[name="text"]').evaluate((field, data) => {
+  await a.frame.locator('[data-name="text"]').evaluate((field, data) => {
     const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
     const dt = new DataTransfer();
     dt.items.add(new File([bytes], 'image.png', { type: 'image/png' }));
@@ -127,7 +128,7 @@ export async function imageFormats({ a, b }) {
     await until(async () => (await panel(a.frame).locator('.upload-choice').count()) === 1),
     'formats: an image pasted in the field — its preview with Sticker, Image, Emoji',
   );
-  check((await a.frame.locator('[name="text"]').inputValue()) === '', 'formats: nothing pasted as text');
+  check((await fieldValue(a.frame.locator('[data-name="text"]'))) === '', 'formats: nothing pasted as text');
   await shot(a.page, '05j-pasted');
   await a.frame.getByRole('button', { name: /^Image/ }).click();
   await say(a.frame, 'capture collée');

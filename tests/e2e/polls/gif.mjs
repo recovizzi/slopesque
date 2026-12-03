@@ -17,8 +17,8 @@ export async function chatGif({ h, g }) {
     await until(async () => (await h.frame.locator('.attach-bar img').count()) === 1),
     'GIF: waiting above the field',
   );
-  await h.frame.locator('[name="text"]').fill('un lapin');
-  await h.frame.locator('[name="text"]').press('Enter');
+  await h.frame.locator('[data-name="text"]').fill('un lapin');
+  await h.frame.locator('[data-name="text"]').press('Enter');
   const box = g.frame.locator('.msg', { hasText: 'un lapin' }).locator('.msg-gif-box');
   check(
     await until(

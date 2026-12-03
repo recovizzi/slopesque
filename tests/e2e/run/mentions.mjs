@@ -39,7 +39,7 @@ async function narrow(P, p, name, prepare = async () => {}) {
 
 export async function mentions({ A, B, a, b }) {
   // ---- « @ » suggests the members but me; Tab writes the one chosen
-  const field = a.frame.locator('[name="text"]');
+  const field = a.frame.locator('[data-name="text"]');
   await field.fill('Coucou @');
   const options = frame => frame.locator('.emoji-suggest li');
   check(
@@ -48,13 +48,13 @@ export async function mentions({ A, B, a, b }) {
   );
   check(!(await text(a.frame.locator('.emoji-suggest'))).includes('@Léa'), 'mentions: I am not suggested to myself');
   await shot(a.page, '02m-mention-suggest');
-  await b.frame.locator('[name="text"]').fill('@l');
+  await b.frame.locator('[data-name="text"]').fill('@l');
   check(
     await until(async () => (await text(options(b.frame).first())).includes('@Léa')),
     'mentions: « @l » suggests Léa to Hugo (accents aside)',
   );
   await shot(b.page, '02m-mention-suggest-dark');
-  await b.frame.locator('[name="text"]').fill('');
+  await b.frame.locator('[data-name="text"]').fill('');
   await field.pressSequentially('H'); // « @everyone » first: « @H » leaves Hugo first
   await until(async () => (await text(options(a.frame).first())).includes('@Hugo'));
   await field.press('Tab');
@@ -86,7 +86,7 @@ export async function mentions({ A, B, a, b }) {
   await shot(b.page, '02o-mention-me-dark');
 
   // ---- B answers « @Léa », taken by Entrée: Léa sees a mention of her
-  const fieldB = b.frame.locator('[name="text"]');
+  const fieldB = b.frame.locator('[data-name="text"]');
   await fieldB.fill('Oui @lé');
   await until(async () => (await text(options(b.frame).first())).includes('@Léa'));
   await fieldB.press('Enter');
@@ -100,7 +100,7 @@ export async function mentions({ A, B, a, b }) {
   await shot(a.page, '02o-mention-me');
   await shot(b.page, '02n-mention-dark');
   await narrow(B, b, '02o-mention-me', async small => {
-    await small.frame.locator('[name="text"]').fill('@');
+    await small.frame.locator('[data-name="text"]').fill('@');
     check(
       await until(async () => (await options(small.frame).allTextContents()).some(o => o.includes('@Léa'))),
       'mentions: 360 px, « @ » suggests Léa',
@@ -109,8 +109,8 @@ export async function mentions({ A, B, a, b }) {
       await scheme(small, s);
       await shot(small.page, `02m-mention-suggest-360-${s}`);
     }
-    await small.frame.locator('[name="text"]').press('Escape');
-    await small.frame.locator('[name="text"]').fill('');
+    await small.frame.locator('[data-name="text"]').press('Escape');
+    await small.frame.locator('[data-name="text"]').fill('');
   });
 
   // ---- B replies to A's message that mentions him: the reply bar quotes « @Hugo », without colour
@@ -170,7 +170,7 @@ export async function mentions({ A, B, a, b }) {
     (await until(async () => (await text(pop)).includes('Coucou @Hugues on joue ?'))) && (await uncoloured(pop)),
     'mentions: the bubble over the quote shows « @Hugues », without colour',
   );
-  await a.frame.locator('[name="text"]').hover();
+  await a.frame.locator('[data-name="text"]').hover();
   await shot(a.page, '02q-mention-quote-renamed');
   await shot(b.page, '02q-mention-quote-renamed-dark');
   await shot(a.page, '02p-mention-renamed');

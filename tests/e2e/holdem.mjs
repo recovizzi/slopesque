@@ -27,8 +27,8 @@ await frame
   .catch(() => {});
 
 // /activity cartes holdem 4 (a number written: at once, no window), 1 000 chips
-await frame.locator('[name="text"]').fill('/activity cartes holdem 4');
-await frame.locator('[name="text"]').press('Enter');
+await frame.locator('[data-name="text"]').fill('/activity cartes holdem 4');
+await frame.locator('[data-name="text"]').press('Enter');
 await frame.locator('.bar .avatar').click();
 await frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
 const drawer = frame.locator('.drawer-right');

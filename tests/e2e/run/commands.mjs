@@ -4,6 +4,7 @@
 import { check, shot, until } from '../lib.mjs';
 import { activityWindow } from './activity-window.mjs';
 import { say } from './helpers.mjs';
+import { fieldValue } from '../field.mjs';
 
 const note = frame =>
   frame
@@ -13,14 +14,14 @@ const note = frame =>
 
 export async function commands({ A, a, b }) {
   // ---- jalon 4: commands, votes, social credit
-  await b.frame.locator('[name="text"]').fill('/');
+  await b.frame.locator('[data-name="text"]').fill('/');
   const listed = () => b.frame.locator('.emoji-suggest li .sg-code').allTextContents();
   check(
     await until(async () => (await listed()).join(' ') === '/activity /apps /credit-social /effet'),
     'commands: « / » lists only what serves here — /activity, /apps, /credit-social, /effet (no /hote: A hosts, here; no /kick)',
   );
   await shot(b.page, '07-commands-here');
-  await b.frame.locator('[name="text"]').fill('');
+  await b.frame.locator('[data-name="text"]').fill('');
   const silent = await b.frame.locator('.msg').count();
   await say(b.frame, '/kick');
   check(
@@ -100,7 +101,7 @@ export async function commands({ A, a, b }) {
     ),
     "vote accepted: the Texas Hold'em's table at 4",
   );
-  await b.frame.locator('[name="text"]').fill('/');
+  await b.frame.locator('[data-name="text"]').fill('/');
   check(
     await until(async () => (await listed()).join(' ') === '/activity /apps /credit-social /effet'),
     'commands: B, the host now, is not offered /hote',
@@ -139,7 +140,7 @@ export async function commands({ A, a, b }) {
     ),
     "credit: B's badge +20 in the players",
   );
-  await a.frame.locator('[name="text"]').fill('/credit-social hu');
+  await a.frame.locator('[data-name="text"]').fill('/credit-social hu');
   check(
     await until(async () =>
       (
@@ -160,7 +161,7 @@ export async function commands({ A, a, b }) {
     ),
     '/credit-social Hugo + 5: given at once, without the window',
   );
-  await a.frame.locator('[name="text"]').fill('/activity car');
+  await a.frame.locator('[data-name="text"]').fill('/activity car');
   check(
     await until(async () =>
       (
@@ -174,7 +175,7 @@ export async function commands({ A, a, b }) {
     '/activity: the activities suggested as I type',
   );
   // « menu » first after « /activity »: taken with Entrée, the window at once (A is not the host: his choice, a vote)
-  await a.frame.locator('[name="text"]').fill('/activity ');
+  await a.frame.locator('[data-name="text"]').fill('/activity ');
   check(
     await until(async () =>
       /^menu/.test(
@@ -188,18 +189,18 @@ export async function commands({ A, a, b }) {
     '/activity : « menu » suggested first',
   );
   await shot(a.page, '08-activity-menu-suggested');
-  await a.frame.locator('[name="text"]').press('Enter');
+  await a.frame.locator('[data-name="text"]').press('Enter');
   check(
     await until(async () => (await a.frame.locator('.act-tile').count()) === 4),
     '/activity menu: Entrée opens the window of the activities',
   );
   check(
-    (await a.frame.locator('[name="text"]').inputValue()) === '' &&
+    (await fieldValue(a.frame.locator('[data-name="text"]'))) === '' &&
       /proposé au vote/.test(await a.frame.locator('.act-how').textContent()),
     '/activity menu: the field emptied; not the host, his choice goes to a vote',
   );
   await a.frame.locator('.act-picker [aria-label="Fermer"]').click();
-  await a.frame.locator('[name="text"]').fill('');
+  await a.frame.locator('[data-name="text"]').fill('');
   await say(a.frame, '/activity');
   check(
     await until(async () => (await a.frame.locator('.act-tile').count()) === 4),

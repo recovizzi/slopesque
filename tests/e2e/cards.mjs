@@ -43,8 +43,8 @@ await frame.evaluate(() => {
 });
 const seen = () => frame.evaluate(() => globalThis.__seen);
 async function pick(format, game, players) {
-  await frame.locator('[name="text"]').fill('/activity');
-  await frame.locator('[name="text"]').press('Enter');
+  await frame.locator('[data-name="text"]').fill('/activity');
+  await frame.locator('[data-name="text"]').press('Enter');
   await frame.locator('.act-tile', { hasText: 'Cartes' }).click();
   await frame.locator('.act-format', { hasText: format }).click();
   await frame.locator('.bar .avatar').click();

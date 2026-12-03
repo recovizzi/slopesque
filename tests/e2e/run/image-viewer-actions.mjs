@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import { check, shot, until } from '../lib.mjs';
 import { chooseFile, png, say } from './helpers.mjs';
 import { closed, open } from './image-viewer.mjs';
+import { fieldValue } from '../field.mjs';
 
 const angle = frame => frame.locator('.viewer-pic').evaluate(e => Number(e.style.getPropertyValue('--a')));
 /** The picture's turn finished (its transition run: the computed transform still for two frames). */
@@ -163,13 +164,13 @@ export async function viewerActions({ B, a, b, msg, id }) {
   await b.frame.locator('.viewer-pic').focus();
   await b.page.keyboard.press('+');
   await until(async () => (await scale(b.frame)) > 1);
-  const field = b.frame.locator('[name="viewer-reply"]');
+  const field = b.frame.locator('[data-name="viewer-reply"]');
   await field.fill('magnifique');
   await field.press('Enter');
   check(await toastSays(b.frame, 'Réponse envoyée'), 'viewer: a reply sent — a Toast « Réponse envoyée »');
   check(
     (await b.frame.locator('.lightbox.viewer').count()) === 1 &&
-      (await field.inputValue()) === '' &&
+      (await fieldValue(field)) === '' &&
       (await scale(b.frame)) > 1,
     'viewer: it stays open, its field emptied, the zoom kept',
   );
@@ -221,7 +222,7 @@ export async function viewerActions({ B, a, b, msg, id }) {
   await mine.locator('.msg-body').hover();
   await mine.locator('.react-bar .react-edit').click();
   await a.frame.locator('.edit-bar').getByRole('button', { name: "Retirer l'image" }).click();
-  await a.frame.locator('[name="text"]').press('Enter');
+  await a.frame.locator('[data-name="text"]').press('Enter');
   check(
     (await closed(b)) && (await toastSays(b.frame, "L'image que tu regardais vient d'être retirée")),
     'viewer: the picture taken off by Léa — Hugo’s viewer closes, a Toast says it is no longer there',

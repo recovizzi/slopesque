@@ -8,6 +8,7 @@
 import { check, shot, until } from '../lib.mjs';
 import { mention, say, scheme } from './helpers.mjs';
 import { replyBadge } from './unread-reply.mjs';
+import { fieldValue } from '../field.mjs';
 
 export async function unread({ A, a, b }) {
   const counter = a.frame.locator('.bar .icon-btn .counter');
@@ -42,7 +43,7 @@ export async function unread({ A, a, b }) {
 
   // A's own message, from a second panel of the same account (the first, hidden, stays connected for 30 s)
   const second = await A.open();
-  await second.frame.locator('[name="text"]').waitFor({ timeout: 15000 });
+  await second.frame.locator('[data-name="text"]').waitFor({ timeout: 15000 });
   await say(second.frame, 'Moi, depuis un autre onglet');
   check(
     await until(async () => (await second.frame.locator('.msg', { hasText: 'depuis un autre onglet' }).count()) === 1),
@@ -180,12 +181,12 @@ async function mentionBadges({ A, a, b, shows, openDrawer, closeDrawer }) {
 /** B writes `text`, written again while the server refuses it for its rate (« Doucement : trop de messages. »): this
  *  step sends many messages in a short time. True once B sees it. */
 const sent = async (b, text) => {
-  const field = b.frame.locator('[name="text"]');
+  const field = b.frame.locator('[data-name="text"]');
   await say(b.frame, text);
   let tried = Date.now();
   return until(async () => {
     if ((await b.frame.locator('.msg', { hasText: text }).count()) > 0) return true;
-    if (Date.now() - tried > 1500 && (await field.inputValue()) === text) {
+    if (Date.now() - tried > 1500 && (await fieldValue(field)) === text) {
       tried = Date.now();
       await field.press('Enter');
     }
@@ -274,7 +275,7 @@ async function chatActivity({ a, b, counter, closeDrawer, openDrawer }) {
   await until(
     async () =>
       (await b.frame.locator('body.activity-chat').count()) === 1 &&
-      (await b.frame.locator('[name="text"]').count()) === 1,
+      (await b.frame.locator('[data-name="text"]').count()) === 1,
     8000,
   );
   await closeDrawer();
