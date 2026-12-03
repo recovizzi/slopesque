@@ -14,12 +14,12 @@ import { backForward } from './browser-history.mjs';
 import { say, scheme } from './helpers.mjs';
 
 const rail = frame => frame.locator('.app-rail');
-async function openBrowser(frame) {
+export async function openBrowser(frame) {
   await rail(frame).getByRole('button', { name: 'Applications', exact: true }).click();
   await frame.locator('.launcher').getByRole('button', { name: 'Navigateur', exact: true }).click();
   await frame.locator('.app-pane[data-app="web"] .browser').waitFor();
 }
-async function closeBrowser(frame) {
+export async function closeBrowser(frame) {
   await rail(frame).getByRole('button', { name: 'Fermer Navigateur' }).click();
   const dialog = frame.getByRole('alertdialog');
   await dialog.getByRole('button', { name: 'Fermer', exact: true }).click();
