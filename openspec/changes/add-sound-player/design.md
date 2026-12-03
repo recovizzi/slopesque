@@ -55,7 +55,15 @@ extension, il remplace les prototypes sans effet (général à 1, aucun pont).
 ### 3. Le canal : un port `runtime.connect`, validé par zod
 
 Le pont ouvre `chrome.runtime.connect({ name: 'slp-media' })`. Chaque panneau ouvert (un par onglet) reçoit
-`onConnect` et ne garde que `port.sender.tab.id === son onglet` (`tabs.getCurrent`). Le site ne peut ni ouvrir ce port
+`onConnect` et ne garde que `port.sender.tab.id === son onglet` (`tabs.getCurrent`) ; il **ignore** les autres, sans
+jamais `port.disconnect()` : dans Chrome, le `disconnect()` d'un des panneaux receveurs ferme le canal pour tous et ne
+prévient que le cadre (SON-004) — le panneau de son onglet n'avait plus de `onDisconnect`, sa source restait (« en
+lecture ») après la page partie ou le Navigateur fermé, dès qu'un second panneau était ouvert (« Rester ouvert sur
+toutes les pages »). Le dernier port d'un même document (le pont en rouvre un si le sien se ferme) prend sa source et
+ses commandes. **Départ d'une source** : son port fermé (le document parti ; le pont le ferme aussi lui-même au
+`pagehide`, cache arrière/avant compris, et le rouvre au `pageshow`), ou l'état `null` du crochet — plus rien à jouer
+ni à reprendre : ses médias retirés, vidés (`emptied` en pause : un site d'une seule page qui change de page, comme
+YouTube) ou en échec (`error`) ne comptent plus jusqu'à leur prochaine lecture. Le site ne peut ni ouvrir ce port
 ni y écrire (monde isolé). Le panneau valide chaque message par `mediaFrameMessage` (`packages/shared/src/media.ts` :
 chaînes bornées, état fermé) et n'envoie que `mediaCommand` (`play`, `pause`, `gain` de 0 à 1). Le pont, qui tourne
 dans chaque frame, n'embarque pas zod (100 Ko analysés à chaque page) : il vérifie les commandes à la main contre les

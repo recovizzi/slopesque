@@ -366,9 +366,12 @@ Le son des sites du Navigateur : deux scripts de l'extension (`apps/extension/sr
 `play()`, l'autoplay, Web Audio, le volume virtuel ; `media-bridge.js`, monde isolé : le port vers le panneau),
 enregistrés à l'exécution par le service worker (`media-scripts.js`) tant que l'accès à tous les sites est donné,
 jamais dans le manifeste ; ils ne font rien hors d'une page de l'extension (`location.ancestorOrigins`). Le panneau
-(`features/sound/bridge.ts`) ne garde que les ports de son onglet et valide chaque message
+(`features/sound/bridge.ts`) ne garde que les ports de son onglet — sans jamais fermer ceux des autres : un
+`port.disconnect()` fermerait le canal pour le panneau de leur onglet aussi, sans le prévenir — et valide chaque message
 (`@slopesque/shared` `mediaFrameMessage`) ; un cadre se rattache à son application par son nom (`slp:web`), un
-cadre imbriqué par l'arbre des cadres ou son origine. Jamais de `postMessage`.
+cadre imbriqué par l'arbre des cadres ou son origine. Une source part dès que son port se ferme (le document parti) ou
+que son cadre n'a plus rien à jouer ni à reprendre (`media: null` : média retiré, vidé ou en échec). Jamais de
+`postMessage`.
 
 ## Vérifier
 

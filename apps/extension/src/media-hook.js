@@ -6,9 +6,11 @@
 // the page, or one in a closed shadow root; `play` in capture on the document: `autoplay`), and Web Audio (a node
 // connected to a context's destination goes through an analyser — is a sound really coming out? — then a gain: the
 // master volume). The volume is virtual: the site reads back its own value, the sound plays at page × master. It tells
-// the frame's state (playing, paused, ended; audible) to the bridge (media-bridge.js) and takes its commands (play,
-// pause, the master gain), as JSON text in CustomEvents on `window` — the site may see or forge them: at worst a false
-// « playing », or its own media paused. The natives are kept at start: a site redefining them later changes nothing.
+// the frame's state (playing, paused, ended; audible — `null` once nothing is left to play or resume: its media
+// dropped, emptied or failed, as a single-page site going to another page does) to the bridge (media-bridge.js) and
+// takes its commands (play, pause, the master gain), as JSON text in CustomEvents on `window` — the site may see or
+// forge them: at worst a false « playing », or its own media paused. The natives are kept at start: a site redefining
+// them later changes nothing.
 import { MEDIA_COMMAND_EVENT, MEDIA_STATE_EVENT } from '@slopesque/shared/media-wire';
 
 /** Some extension's page is above this frame. */
@@ -47,6 +49,9 @@ function hook() {
   const pageVolume = new WeakMap();
   /** @type {WeakMap<HTMLMediaElement, number>} when it last started */
   const started = new WeakMap();
+  /** @type {WeakSet<HTMLMediaElement>} emptied or failed since it last started (a page changed by a single-page site,
+   *  its media unloaded): nothing to resume, no source until it plays again */
+  const idle = new WeakSet();
   /** @type {Set<HTMLMediaElement>} what the player's pause stopped (resumed by its play) */
   let held = new Set();
   /** @typedef {{ input: AnalyserNode, gain: GainNode, heard: number, held: boolean }} Route */
@@ -54,14 +59,30 @@ function hook() {
   const contexts = new Map();
 
   const apply = (/** @type {HTMLMediaElement} */ el) => setVolume.call(el, (pageVolume.get(el) ?? 1) * gain);
-  const EVENTS = ['play', 'playing', 'pause', 'ended', 'volumechange', 'emptied'];
+  const EVENTS = ['play', 'playing', 'pause', 'ended', 'volumechange'];
+  /** Its resource unloaded (`emptied` while paused: not a new one it already plays) or failed.
+   *  @this {HTMLMediaElement} @param {Event} e */
+  function unloaded(e) {
+    if (e.type === 'error' || this.paused) {
+      idle.add(this);
+      held.delete(this);
+    }
+    changed();
+  }
   /** @param {HTMLMediaElement} el */
   function track(el) {
     if (elements.has(el)) return;
     elements.add(el);
-    pageVolume.set(el, getVolume?.call(el) ?? 1);
+    if (!pageVolume.has(el)) pageVolume.set(el, getVolume?.call(el) ?? 1); // forgotten once: its own value kept
     apply(el);
     for (const type of EVENTS) listen.call(el, type, changed);
+    for (const type of ['emptied', 'error']) listen.call(el, type, unloaded);
+  }
+  /** It starts: counted again. @param {HTMLMediaElement} el */
+  function start(el) {
+    track(el);
+    started.set(el, clock());
+    idle.delete(el);
   }
 
   Object.defineProperty(media, 'volume', {
@@ -69,12 +90,12 @@ function hook() {
     enumerable: volume?.enumerable ?? true,
     /** @this {HTMLMediaElement} */
     get() {
-      return elements.has(this) ? (pageVolume.get(this) ?? 1) : getVolume.call(this);
+      return pageVolume.has(this) ? (pageVolume.get(this) ?? 1) : getVolume.call(this);
     },
     /** @this {HTMLMediaElement} @param {number} v */
     set(v) {
       const n = Number(v);
-      if (!elements.has(this) || !(n >= 0 && n <= 1))
+      if (!pageVolume.has(this) || !(n >= 0 && n <= 1))
         setVolume.call(this, v); // the browser's own error
       else {
         pageVolume.set(this, n);
@@ -87,8 +108,7 @@ function hook() {
     writable: true,
     /** @this {HTMLMediaElement} @param {unknown[]} args */
     value: function play(...args) {
-      track(this);
-      started.set(this, clock());
+      start(this);
       held.delete(this);
       return Reflect.apply(nativePlay, this, args);
     },
@@ -99,8 +119,7 @@ function hook() {
     'play',
     e => {
       if (!(e.target instanceof HTMLMediaElement)) return;
-      track(e.target);
-      started.set(e.target, clock());
+      start(e.target);
       changed();
     },
     true,
@@ -159,8 +178,8 @@ function hook() {
     changed();
   }
 
-  /** The frame's state: null while nothing played yet; once something did, `ended` when nothing is left. */
-  let reported = false;
+  /** The frame's state: null when nothing is there to play or resume (nothing played yet, or all of it dropped,
+   *  emptied or failed: a single-page site gone to another page). */
   function frameState() {
     let playing = false,
       audible = false,
@@ -168,9 +187,10 @@ function hook() {
       any = false;
     for (const el of elements) {
       if (!el.isConnected && (el.paused || el.ended) && !held.has(el)) {
-        elements.delete(el); // dropped by the site: forgotten
+        elements.delete(el); // dropped by the site: forgotten (its volume stays virtual)
         continue;
       }
+      if (idle.has(el)) continue; // unloaded: nothing to resume
       any = true;
       if (!el.paused && !el.ended) {
         playing = true;
@@ -182,8 +202,7 @@ function hook() {
       if (ctx.state === 'running' && now - r.heard < 1000) any = playing = audible = true;
       else if (r.held && ctx.state === 'suspended') any = paused = true;
     }
-    if (!any && !reported) return null;
-    reported = true;
+    if (!any) return null;
     return { state: playing ? 'playing' : paused ? 'paused' : 'ended', audible };
   }
 
@@ -197,8 +216,8 @@ function hook() {
   function report() {
     pending = false;
     const s = frameState();
-    if (!s) return;
-    const text = stringify(s);
+    // nothing left after a state: `null`, once (the panel lets the source go)
+    const text = s ? stringify(s) : last ? 'null' : '';
     if (text === last) return;
     last = text;
     dispatch.call(window, new Custom(MEDIA_STATE_EVENT, { detail: text }));
@@ -221,12 +240,12 @@ function hook() {
   }
   /** What the pause stopped; else the media started last. */
   function resume() {
-    let again = [...held].filter(el => el.paused && !el.ended);
+    let again = [...held].filter(el => el.paused && !el.ended && !idle.has(el));
     if (!again.length) {
       let latest = null,
         at = -1;
       for (const el of elements)
-        if (el.paused && (started.get(el) ?? 0) > at) {
+        if (el.paused && !idle.has(el) && (started.get(el) ?? 0) > at) {
           latest = el;
           at = started.get(el) ?? 0;
         }

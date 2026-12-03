@@ -2,7 +2,7 @@
 // The sites' frames in the panel (openspec add-sound-player, « Son des sites du Navigateur »; design.md decision 3):
 // only the ports of the panel's tab; each message validated; a named frame (`slp:web`) is the Navigateur's, a nested
 // one is linked by the frame tree, else by the origin of its direct frame; the commands and the master gain sent back;
-// a frame gone, its source gone.
+// a frame gone, or with nothing left to play or resume, its source gone at once.
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { DEFAULT_SOUND, MEDIA_PORT } from '@slopesque/shared';
 import { createBridge, type BridgePort } from './bridge';
@@ -38,7 +38,7 @@ afterEach(() => {
 });
 
 describe('the bridge', () => {
-  test('a frame of the Navigateur: a source, its commands, its gain; another tab’s let go; gone with its frame', async () => {
+  test('a frame of the Navigateur: a source, its commands, its gain; another tab’s ignored; gone with its frame', async () => {
     useSound.setState({ settings: { ...DEFAULT_SOUND, volume: 50 }, loaded: true });
     const b = createBridge({ tab: Promise.resolve(7), parentOf: async () => null });
     const mine = port(7, 3),
@@ -48,7 +48,9 @@ describe('the bridge', () => {
     mine.say(msg('slp:web', 0, 'https://site.test', { state: 'playing', audible: true }, 'Le tarot'));
     other.say(msg('slp:web', 0, 'https://site.test', { state: 'playing', audible: true }));
     await settle();
-    expect(other.disconnect).toHaveBeenCalled();
+    // never disconnected: port.disconnect() would close the channel for the panel of its tab too, without telling it
+    expect(other.disconnect).not.toHaveBeenCalled();
+    expect(other.sent).toEqual([]);
     expect(mine.sent).toEqual([{ type: 'gain', gain: 0.25 }]);
     expect(S().sources).toHaveLength(1);
     const s = S().sources[0]!;
@@ -74,6 +76,60 @@ describe('the bridge', () => {
     expect(mine.sent.at(-1)).toEqual({ type: 'gain', gain: 1 });
     mine.close();
     expect(S().sources).toEqual([]);
+  });
+
+  test('nothing left in the frame (media null): its source goes at once, back when it plays again', async () => {
+    const b = createBridge({ tab: Promise.resolve(1), parentOf: async () => null });
+    const p = port(1, 4);
+    b.connect(p);
+    p.say(msg('slp:web', 0, 'https://a.test', { state: 'paused', audible: false }));
+    await settle();
+    expect(S().sources.map(s => s.id)).toEqual(['frame:doc-4']);
+    p.say(msg('slp:web', 0, 'https://a.test', null, 'Une autre page'));
+    await settle();
+    expect(S().sources).toEqual([]);
+    p.say(msg('slp:web', 0, 'https://a.test', { state: 'playing', audible: true }, 'Une autre vidéo'));
+    await settle();
+    expect(S().sources.map(s => [s.title, s.state])).toEqual([['Une autre vidéo', 'playing']]);
+    p.close();
+    expect(S().sources).toEqual([]);
+  });
+
+  test('the same document on a new port: it takes the source and its commands; the old one closing: nothing', async () => {
+    const b = createBridge({ tab: Promise.resolve(1), parentOf: async () => null });
+    const old = port(1, 4, 'same'),
+      again = port(1, 4, 'same');
+    b.connect(old);
+    old.say(msg('slp:web', 0, 'https://a.test', { state: 'playing', audible: true }));
+    await settle();
+    b.connect(again);
+    await settle();
+    S().sources[0]?.pause();
+    expect(again.sent).toEqual([{ type: 'command', command: 'pause' }]);
+    old.close();
+    expect(S().sources.map(s => [s.id, s.state])).toEqual([['frame:same', 'playing']]);
+    again.say(msg('slp:web', 0, 'https://a.test', null));
+    await settle();
+    expect(S().sources).toEqual([]);
+    again.say(msg('slp:web', 0, 'https://a.test', { state: 'paused', audible: false }));
+    await settle();
+    again.close();
+    expect(S().sources).toEqual([]);
+  });
+
+  test('a port closed before its tab is known: never kept', async () => {
+    useSound.setState({ loaded: true });
+    let known: (tab: number) => void = () => undefined;
+    const b = createBridge({ tab: new Promise<number>(r => (known = r)), parentOf: async () => null });
+    const p = port(1, 4);
+    b.connect(p);
+    p.say(msg('slp:web', 0, 'https://a.test', { state: 'playing', audible: true }));
+    p.close();
+    known(1);
+    await settle();
+    expect(S().sources).toEqual([]);
+    b.pushGain();
+    expect(p.sent).toEqual([]);
   });
 
   test('a message out of the schema is ignored; a hello makes no source', async () => {

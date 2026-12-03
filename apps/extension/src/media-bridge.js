@@ -7,7 +7,8 @@
 // direct frame named `slp:<owner>`, its hello, so that a nested frame can be linked to it); it passes the panel's
 // commands on to the page's world, checked against the closed list of media-wire.ts (no zod here: this script is
 // parsed in every frame of every site). The master gain is read from the device at once (the first sound already at
-// the right volume), then pushed by the panel.
+// the right volume), then pushed by the panel. Nothing left to play or resume in the frame: `media: null` (the panel
+// lets its source go); its document leaving (pagehide): the port closed at once.
 import {
   FRAME_NAME_PREFIX,
   MEDIA_COMMAND_EVENT,
@@ -60,6 +61,7 @@ function bridge(depth, origin) {
       toPage({ type: 'gain', gain: c.gain });
   }
   function send() {
+    if (!port && !media && !name) return; // nothing to say: no port opened for it
     if (!port)
       try {
         const p = chrome.runtime.connect({ name: MEDIA_PORT });
@@ -88,14 +90,26 @@ function bridge(depth, origin) {
     if (typeof detail !== 'string' || detail.length > 100) return;
     try {
       const s = JSON.parse(detail);
-      if (!MEDIA_STATES.some(k => k === s?.state) || typeof s.audible !== 'boolean') return;
-      media = { state: s.state, audible: s.audible };
+      if (s === null)
+        media = null; // nothing left to play or resume: the panel lets the source go
+      else if (!MEDIA_STATES.some(k => k === s?.state) || typeof s.audible !== 'boolean') return;
+      else media = { state: s.state, audible: s.audible };
     } catch {
       return;
     }
     send();
   });
   if (name) send(); // the panel's own frame: known before it plays
+  // the document leaves (another page, or kept in the back/forward cache): its port closed at once, so the panel
+  // lets its source go; back from the cache, said again on a new port
+  addEventListener('pagehide', () => {
+    port?.disconnect();
+    port = null;
+    sent = '';
+  });
+  addEventListener('pageshow', e => {
+    if (e.persisted) send();
+  });
   setInterval(() => {
     if (port && media) send(); // the title may change while it plays (a playlist)
   }, 2000);

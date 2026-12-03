@@ -36,3 +36,13 @@
       `kit.mjs`
 - [x] 5.3 [docs] ARCHITECTURE.md, CLAUDE.md
 - [ ] 5.4 [manuel] Un vrai Chrome avec YouTube (reprise d'une vidéo partie seule), Firefox 148
+
+## 6. Correctifs
+
+- [x] 6.1 [extension, web, e2e] SON-004, sources fantômes : le panneau d'un autre onglet ne ferme plus le port d'un
+      cadre (il fermait le canal pour tous) ; le dernier port d'un document prend sa source ; le crochet dit `null` quand
+      plus rien ne peut jouer ni reprendre (média retiré, vidé, en échec) et la source part aussitôt ; `pagehide` ferme le
+      port ; `run/sound-sources.mjs` (deux panneaux : autre page sans rechargement, média retiré, lien, Navigateur
+      fermé, panneau fermé puis rouvert)
+- [ ] 6.2 [manuel] SON-004 dans un vrai Chrome : YouTube dans le Navigateur, le panneau ouvert dans deux onglets ;
+      changer de vidéo, aller à l'accueil, fermer le Navigateur, fermer et rouvrir le panneau
