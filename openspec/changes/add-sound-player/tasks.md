@@ -28,11 +28,11 @@
 
 ## 5. Vérification
 
-- [ ] 5.1 [e2e] `run/sound.mjs` : une page de test avec un son (aucun site extérieur) dans le Navigateur, l'accès
+- [x] 5.1 [e2e] `run/sound.mjs` : une page de test avec un son (aucun site extérieur) dans le Navigateur, l'accès
       accordé : apparition après 3 s (le titre d'abord), pause et lecture (lecteur, menu), volume par la jauge et la
       molette (le vrai volume du média), coupure (valeur rouge) et rétablissement, départ 20 s après la pause (le
       trait), haut-parleur de la bulle, paramètres, 360 px ; sans l'accès : aucun lecteur ; captures clair et sombre
-- [ ] 5.2 [check] `openspec validate add-sound-player --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e,
+- [x] 5.2 [check] `openspec validate add-sound-player --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e,
       `kit.mjs`
 - [x] 5.3 [docs] ARCHITECTURE.md, CLAUDE.md
 - [ ] 5.4 [manuel] Un vrai Chrome avec YouTube (reprise d'une vidéo partie seule), Firefox 148
