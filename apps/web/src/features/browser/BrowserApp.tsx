@@ -216,7 +216,7 @@ export function BrowserApp() {
             title={`Site : ${hostOf(shown ?? frame.src)}`}
             sandbox={SANDBOX}
             referrerPolicy="no-referrer"
-            allow="fullscreen; autoplay; clipboard-write"
+            allow="fullscreen; autoplay; clipboard-write; encrypted-media"
           />
         )}
         {(card || sitesCard) && (

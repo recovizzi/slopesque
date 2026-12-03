@@ -24,8 +24,8 @@ navigation ordinaire n'est pas touchée. Le panneau et les scripts MUST se parle
 ### Requirement: Permissions inchangées par le son
 Le son MUST NOT ajouter de permission ni d'accès aux sites au manifeste, ni de `content_scripts` statique : les
 avertissements à l'installation et à la mise à jour (Chrome Web Store, AMO) restent ceux d'aujourd'hui. Le cadre du
-panneau SHALL déléguer `autoplay` (comme `fullscreen`) ; le manifeste SHALL déclarer la commande « Couper le son de
-Slopesque » sans touche par défaut ; Firefox SHALL demander la version **148** au minimum.
+panneau SHALL déléguer `autoplay` et `encrypted-media` (comme `fullscreen`) ; le manifeste SHALL déclarer la commande
+« Couper le son de Slopesque » sans touche par défaut ; Firefox SHALL demander la version **148** au minimum.
 
 #### Scenario: Mise à jour
 - **WHEN** l'extension passe à la version qui porte le son
@@ -34,3 +34,7 @@ Slopesque » sans touche par défaut ; Firefox SHALL demander la version **148**
 #### Scenario: Reprendre une vidéo partie seule
 - **WHEN** une vidéo a démarré seule dans le Navigateur et Léa la reprend depuis le lecteur
 - **THEN** elle reprend (le panneau délègue `autoplay`)
+
+#### Scenario: Un contenu protégé dans le panneau
+- **WHEN** un site du Navigateur demande l'accès à un système de clés (Widevine)
+- **THEN** la politique des cadres ne le refuse pas (le panneau délègue `encrypted-media`), sans nouvelle permission

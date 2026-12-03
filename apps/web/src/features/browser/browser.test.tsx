@@ -55,6 +55,8 @@ test('the default background, then an address opened: https:// added, its pill, 
   await go('fr.wikipedia.org');
   expect(frame()?.getAttribute('src')).toBe('https://fr.wikipedia.org/');
   expect(frame()?.getAttribute('sandbox')).not.toContain('allow-top-navigation');
+  // a protected (DRM) title may play: the key systems not refused by the frame's policy (add-sound-player)
+  expect(frame()?.getAttribute('allow')).toBe('fullscreen; autoplay; clipboard-write; encrypted-media');
   expect(field().value).toBe('https://fr.wikipedia.org/');
   const pill = () => screen.getByRole('img', { name: /^Connexion/ });
   expect(pill().getAttribute('aria-label')).toBe('Connexion sécurisée (https)');
