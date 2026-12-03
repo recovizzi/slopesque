@@ -3,8 +3,9 @@
 // written (`content: []`, `marks: []`), a room's emoji (an `emoji` node) as its text `:name:`, a code block's text
 // without marks, a media's picture taken apart (the draft's `pictures`). Back: the room's `:name:` of a text as emoji
 // nodes, each media with its picture's address and size (for the editor's view); a table's rows and cells (their spans
-// and alignment, their lines or their media), Tiptap's column widths left out. Pure (convert.test.ts).
+// and alignments, their lines or their media), a line's alignment, Tiptap's column widths left out. Pure (convert.test.ts).
 import type {
+  DocAlign,
   DocBlock,
   DocCellBlock,
   DocMedia,
@@ -65,14 +66,22 @@ function inline(xs: PmNode[] = []): DocInline[] {
   return out;
 }
 
+/** A line's alignment (null: left, the default; a value it doesn't know: left too). */
+const lineAlign = (n: PmNode): DocAlign | null =>
+  n.attrs?.align === 'center' || n.attrs?.align === 'right' ? n.attrs.align : null;
+
 const items = (xs: PmNode[] = []): PmNode[] => xs.filter(x => x.type === 'listItem' || x.type === 'taskItem');
 
 function block(n: PmNode): DocBlock | null {
   switch (n.type) {
     case 'paragraph':
-      return { type: 'paragraph', content: inline(n.content) };
+      return { type: 'paragraph', attrs: { align: lineAlign(n) }, content: inline(n.content) };
     case 'heading':
-      return { type: 'heading', attrs: { level: n.attrs?.level === 1 ? 1 : 2 }, content: inline(n.content) };
+      return {
+        type: 'heading',
+        attrs: { level: n.attrs?.level === 1 ? 1 : 2, align: lineAlign(n) },
+        content: inline(n.content),
+      };
     case 'blockquote':
       return { type: 'blockquote', content: blocks(n.content) };
     case 'bulletList':
@@ -124,7 +133,8 @@ function mediaFrom(n: PmNode, pictures: Draft['pictures']): DocMedia | null {
   };
 }
 
-const ALIGNS = new Set(['left', 'center', 'right']);
+const ALIGNS = new Set(['left', 'center', 'right']),
+  VALIGNS = new Set(['top', 'middle', 'bottom']);
 const span = (v: unknown, max: number) =>
   typeof v === 'number' && Number.isInteger(v) ? Math.min(Math.max(v, 1), max) : 1;
 /** A table: its rows and cells (their spans and alignment; their lines, or their media alone). */
@@ -137,13 +147,15 @@ function tableFrom(n: PmNode, pictures: Draft['pictures']): DocTable {
       : (c.content ?? [])
           .filter(x => x.type === 'paragraph')
           .map(x => ({ type: 'paragraph' as const, content: inline(x.content) }));
-    const align = c.attrs?.align;
+    const align = c.attrs?.align,
+      valign = c.attrs?.valign;
     return {
       type: c.type === 'tableHeader' ? 'tableHeader' : 'tableCell',
       attrs: {
         colspan: span(c.attrs?.colspan, 8),
         rowspan: span(c.attrs?.rowspan, 40),
         align: typeof align === 'string' && ALIGNS.has(align) ? (align as DocTableCell['attrs']['align']) : null,
+        valign: typeof valign === 'string' && VALIGNS.has(valign) ? (valign as DocTableCell['attrs']['valign']) : null,
       },
       content: content.length ? content : [{ type: 'paragraph', content: [] }],
     };
@@ -167,7 +179,7 @@ export function fromEditor(json: PmNode, title: string): Draft {
     const b = n.type === 'media' ? mediaFrom(n, pictures) : n.type === 'table' ? tableFrom(n, pictures) : block(n);
     if (b) content.push(b);
   }
-  if (!content.length) content.push({ type: 'paragraph', content: [] });
+  if (!content.length) content.push({ type: 'paragraph', attrs: { align: null }, content: [] });
   return { doc: { v: 1, title: title.trim(), content }, pictures };
 }
 
@@ -233,7 +245,9 @@ export function toEditor(draft: Draft, custom: ReadonlySet<string>): PmNode {
           type: c.type,
           attrs: { ...c.attrs, colwidth: null },
           content: c.content.map(x =>
-            x.type === 'media' ? mediaToEditor(x, draft.pictures) : blockToEditor(x, custom),
+            x.type === 'media'
+              ? mediaToEditor(x, draft.pictures)
+              : { type: 'paragraph', content: inlineToEditor(x.content, custom) },
           ),
         })),
       })),

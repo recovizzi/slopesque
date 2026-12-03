@@ -25,12 +25,20 @@ const doc: RichDoc = {
   v: 1,
   title: 'Règles',
   content: [
-    { type: 'heading', attrs: { level: 1 }, content: [text('Programme')] },
-    { type: 'paragraph', content: [text('On joue avec '), { type: 'mention', attrs: { id: 'hugo', label: 'Hugo' } }] },
+    { type: 'heading', attrs: { level: 1, align: null }, content: [text('Programme')] },
+    {
+      type: 'paragraph',
+      attrs: { align: null },
+      content: [text('On joue avec '), { type: 'mention', attrs: { id: 'hugo', label: 'Hugo' } }],
+    },
     {
       type: 'taskList',
       content: [
-        { type: 'taskItem', attrs: { checked: true }, content: [{ type: 'paragraph', content: [text('à boire')] }] },
+        {
+          type: 'taskItem',
+          attrs: { checked: true },
+          content: [{ type: 'paragraph', attrs: { align: null }, content: [text('à boire')] }],
+        },
       ],
     },
     { type: 'media', attrs: { kind: 'image', ref: PIC, gif: null, size: 'm', align: 'left', caption: null } },
@@ -111,7 +119,7 @@ test('« Modifier · encore N min » for its author within 15 minutes, gone afte
 test('a table: counted in the summary, its beginning in the card, read whole with its merged cells', () => {
   const td = (t: string, colspan = 1) => ({
     type: 'tableCell' as const,
-    attrs: { colspan, rowspan: 1, align: null },
+    attrs: { colspan, rowspan: 1, align: null, valign: null },
     content: [{ type: 'paragraph' as const, content: [text(t)] }],
   });
   const table: RichDoc = {

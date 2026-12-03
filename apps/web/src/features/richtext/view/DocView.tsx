@@ -1,9 +1,9 @@
 // A Texte riche document rendered by React (openspec: add-richtext-app, design decision 8), the same in the reader,
 // the preview and the chat's card (its first blocks): its title, its blocks — paragraphs, headings (Titre 1 and 2 under
-// the title: h2 and h3), quotes, lists, checkboxes (read only: the author's), code, separators — and its media (a
+// the title: h2 and h3; their alignment), quotes, lists, checkboxes (read only: the author's), code, separators — and its media (a
 // figure: DocFigure.tsx) and its tables (DocTable.tsx: they scroll sideways in their frame). The
 // stylesheet (doc.css, `.rt-doc`) is the editor's too, so the preview is what the editor shows. Never HTML.
-import { docMedia, type DocBlock, type DocRootBlock, type RichDoc } from '@slopesque/shared';
+import { docMedia, type DocAlign, type DocBlock, type DocRootBlock, type RichDoc } from '@slopesque/shared';
 import { Checkbox, cls, RichText } from '../../../design';
 import { Figure, type Pictures } from './DocFigure';
 import { DocInlines, type DocContext } from './DocInline';
@@ -18,22 +18,25 @@ interface Props {
   className?: string;
 }
 
+/** A line's alignment class (none: left, the default). */
+const aligned = (a: DocAlign | null | undefined) => a && a !== 'left' && `align-${a}`;
+
 function Block({ b, c, pictures }: { b: DocBlock; c: DocContext; pictures: Pictures }) {
   const inner = (xs: DocBlock[]) => xs.map((x, i) => <Block key={i} b={x} c={c} pictures={pictures} />);
   switch (b.type) {
     case 'paragraph':
       return (
-        <p className="rt-p">
+        <p className={cls('rt-p', aligned(b.attrs.align))}>
           <DocInlines content={b.content} c={c} />
         </p>
       );
     case 'heading':
       return b.attrs.level === 1 ? (
-        <h2 className="rt-h1">
+        <h2 className={cls('rt-h1', aligned(b.attrs.align))}>
           <DocInlines content={b.content} c={c} />
         </h2>
       ) : (
-        <h3 className="rt-h2">
+        <h3 className={cls('rt-h2', aligned(b.attrs.align))}>
           <DocInlines content={b.content} c={c} />
         </h3>
       );

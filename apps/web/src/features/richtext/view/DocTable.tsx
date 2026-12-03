@@ -1,6 +1,6 @@
 // A table of a Texte riche document rendered by React (openspec: add-richtext-app, « Tableaux »): its rows of cells
-// (`th` for a header cell; their spans and alignment), each cell's lines or its media (small); in the library's
-// horizontal ScrollArea, so a table wider than the page scrolls sideways in its frame — never the page.
+// (`th` for a header cell; their spans, their alignment on both axes), each cell's lines or its media (small); in the
+// library's horizontal ScrollArea, so a table wider than the page scrolls sideways in its frame — never the page.
 import type { DocTable as Table } from '@slopesque/shared';
 import { cls, ScrollArea } from '../../../design';
 import { Figure, type Pictures } from './DocFigure';
@@ -27,7 +27,10 @@ export function DocTable({ t, first, pictures, c }: { t: Table; first: number; p
                     key={k}
                     colSpan={cell.attrs.colspan > 1 ? cell.attrs.colspan : undefined}
                     rowSpan={cell.attrs.rowspan > 1 ? cell.attrs.rowspan : undefined}
-                    className={cls(cell.attrs.align && `align-${cell.attrs.align}`)}
+                    className={cls(
+                      cell.attrs.align && `align-${cell.attrs.align}`,
+                      cell.attrs.valign && `valign-${cell.attrs.valign}`,
+                    )}
                   >
                     {cell.content.map((x, i) =>
                       x.type === 'media' ? (

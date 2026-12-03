@@ -13,7 +13,11 @@ import {
 } from './model';
 
 const PIC = '0b7c6a1e-1111-4222-8333-944455566677';
-const p = (text: string) => ({ type: 'paragraph' as const, content: [{ type: 'text' as const, text, marks: [] }] });
+const p = (text: string) => ({
+  type: 'paragraph' as const,
+  attrs: { align: null },
+  content: [{ type: 'text' as const, text, marks: [] }],
+});
 const media = (kind: 'image' | 'sticker') =>
   ({ type: 'media', attrs: { kind, ref: PIC, gif: null, size: 'm', align: 'left', caption: null } }) as const;
 

@@ -11,7 +11,7 @@ import { useStore } from '../../../app/store';
 import { readPicture } from '../../../lib/image-file';
 import type { MediaViewAttrs } from '../convert';
 import { DEFAULT_SIZE, TOO_MANY_MEDIA } from '../model';
-import { cellPos } from './table';
+import { cellPos } from './align';
 
 type Attrs = MediaViewAttrs & { upload: string | null };
 

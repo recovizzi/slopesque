@@ -2,7 +2,7 @@
 // (paragraphs, Titre 1 and 2, bold, italic, underline, strike, code, code block, quote, lists, separator, line break,
 // links — http and https only, an address typed or pasted becomes one, a URL pasted on a selection links it —, undo),
 // the checklists (`[] ` starts one), the tables (table.ts), the placeholder, the document of blocks and media, the room's emoji and the
-// mentions, their suggestions, Ctrl+K (the link window), and the text past 10 000 characters marked (`.rt-over`).
+// mentions, their suggestions, Ctrl+K (the link window), the alignments (align.ts), and the text past 10 000 characters marked (`.rt-over`).
 import { Extension } from '@tiptap/core';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Placeholder } from '@tiptap/extensions';
@@ -11,6 +11,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { StarterKit } from '@tiptap/starter-kit';
 import { charCount, linkAllowed, RICH_DOC_LIMITS } from '@slopesque/shared';
+import { TextAlign } from './align';
 import { DocNode, EmojiNode, MediaNode, MentionNode } from './nodes';
 import { SuggestExtension, type SuggestBridge } from './suggest';
 import { TableDoom, tableExtensions } from './table';
@@ -105,5 +106,6 @@ export function editorExtensions(bridge: { current: SuggestBridge | null }, onLi
     SuggestExtension(bridge),
     OverLimit,
     LinkKey(onLink),
+    TextAlign,
   ];
 }

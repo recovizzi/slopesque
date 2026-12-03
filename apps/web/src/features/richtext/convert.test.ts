@@ -22,7 +22,7 @@ const tiptap: PmNode = {
       ],
     },
     { type: 'paragraph' },
-    { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Titre' }] },
+    { type: 'heading', attrs: { level: 1, align: 'center' }, content: [{ type: 'text', text: 'Titre' }] },
     {
       type: 'orderedList',
       attrs: { start: 3, type: null },
@@ -76,6 +76,7 @@ describe('fromEditor', () => {
   it('keeps the allowed marks, writes an emoji as its text, joins the neighbour texts', () => {
     expect(doc.content[0]).toEqual({
       type: 'paragraph',
+      attrs: { align: null },
       content: [
         { type: 'text', text: 'Salut ', marks: [] },
         { type: 'text', text: 'tous', marks: [{ type: 'bold' }] },
@@ -83,7 +84,11 @@ describe('fromEditor', () => {
         { type: 'mention', attrs: { id: HUGO, label: 'Hugo' } },
       ],
     });
-    expect(doc.content[1]).toEqual({ type: 'paragraph', content: [] });
+    expect(doc.content[1]).toEqual({ type: 'paragraph', attrs: { align: null }, content: [] });
+  });
+  it('keeps a heading’s alignment, none for a line left as it was', () => {
+    expect(doc.content[2]).toMatchObject({ type: 'heading', attrs: { level: 1, align: 'center' } });
+    expect(doc.content[0]).toMatchObject({ type: 'paragraph', attrs: { align: null } });
   });
   it('keeps a link by its address, a code block without marks, a list with its start', () => {
     expect(doc.content[5]).toMatchObject({
@@ -100,7 +105,9 @@ describe('fromEditor', () => {
     expect(pictures[PIC]).toEqual({ src: 'blob:x', full: null, w: 640, h: 380, animated: false });
   });
   it('gives an empty paragraph for an empty editor', () => {
-    expect(fromEditor({ type: 'doc', content: [] }, '').doc.content).toEqual([{ type: 'paragraph', content: [] }]);
+    expect(fromEditor({ type: 'doc', content: [] }, '').doc.content).toEqual([
+      { type: 'paragraph', attrs: { align: null }, content: [] },
+    ]);
   });
 });
 
@@ -118,7 +125,7 @@ describe('toEditor', () => {
       v: 1,
       title: '',
       content: [
-        { type: 'paragraph', content: [{ type: 'text', text: ':ouf: et :gg:', marks: [] }] },
+        { type: 'paragraph', attrs: { align: null }, content: [{ type: 'text', text: ':ouf: et :gg:', marks: [] }] },
         { type: 'media', attrs: { kind: 'sticker', ref: PIC, gif: null, size: 's', align: 'left', caption: null } },
       ],
     };
