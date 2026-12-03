@@ -1,8 +1,10 @@
 // A list of actions (`.menu`, role="menu") that opens next to its button, in a Popover (`.popover`, which holds both):
-// above it, its right edge on the button's (`side="top"`, the default), or below it (`side="bottom"`). Up and Down
+// above it, its right edge on the button's (`side="top"`, the default), below it (`side="bottom"`), or to its right,
+// its top on the button's (`side="right"`: a vertical toolbar's, the text editor's lists and blocks). Up and Down
 // (Home, End) go from one item to the next; Escape and a click outside are the Popover's. An item: MenuItem (an icon,
 // a text; `checked`: one choice of a set — a sort —, `menuitemradio` with its tick, `.menu-check`; `disabled`; `tip`: its tooltip — the library's, HoverTip — and its description for screen readers: a disabled
-// item with a tip says why, and stays reachable by the pointer and the keyboard (`aria-disabled`, its click ignored)).
+// item with a tip says why, and stays reachable by the pointer and the keyboard (`aria-disabled`, its click ignored);
+// `keys`: its keyboard shortcut, at its right in a `<kbd>` (`.menu-keys`)).
 // Props: label (its accessible name), side, className (placement, a hook for the e2e: `.choice-menu`), children.
 // `side="free"`: placed by its owner (FloatingMenu).
 // FloatingMenu: a Menu next to an element that is no button of its own (a link in a text): in a Floating rendered in
@@ -17,7 +19,7 @@ import { Floating } from './Floating';
 
 export interface MenuProps {
   label?: string;
-  side?: 'top' | 'bottom' | 'free';
+  side?: 'top' | 'bottom' | 'right' | 'free';
   className?: string;
   children: ReactNode;
 }
@@ -50,6 +52,7 @@ export function MenuItem({
   checked,
   disabled,
   tip,
+  keys,
   children,
 }: {
   icon?: IconName;
@@ -58,6 +61,8 @@ export function MenuItem({
   checked?: boolean;
   disabled?: boolean;
   tip?: string;
+  /** Its keyboard shortcut (« Ctrl+B »), shown at its right. */
+  keys?: string;
   children: ReactNode;
 }) {
   const id = useId();
@@ -77,6 +82,7 @@ export function MenuItem({
       >
         {icon && <Icon name={icon} />}
         {children}
+        {keys && <kbd className="menu-keys">{keys}</kbd>}
         {checked && <Icon name="check" className="menu-check" />}
       </button>
       {tip && (

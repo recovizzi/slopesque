@@ -184,6 +184,15 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         .where(inArray(media.id, ids));
   }
 
+  /** Chat images kept a week from now: a Texte riche document sent or saved with them (openspec: add-richtext-app). */
+  async renew(ids: string[]) {
+    if (ids.length)
+      await this.db
+        .update(media)
+        .set({ expiresAt: this.expiry() })
+        .where(and(inArray(media.id, ids), eq(media.usage, 'chat')));
+  }
+
   /** Deletes this picture now, row and file, wherever it is used (what uses it goes with it, or loses it: schema.ts):
    *  an admin's media:delete, a chat image its author took off (ChatService.edit, when no other message shows it). */
   async discard(id: string) {

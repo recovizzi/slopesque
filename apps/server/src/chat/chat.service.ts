@@ -1,10 +1,10 @@
 // The chat of a room (openspec: chat-activity, data-retention): messages kept 30 days, read by pages of 100 going up;
 // a reply carries its quote (or says the quoted message is gone); reactions toggle.
 import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
-import { and, desc, eq, gt, inArray, lt, lte, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, lt, lte, sql } from 'drizzle-orm';
 import {
-  EDIT_WINDOW,
   HOUR,
+  LONGEST_EDIT,
   LIMITS,
   RETENTION,
   type ChatPage,
@@ -16,10 +16,11 @@ import {
 } from '@slopesque/shared';
 import type { Vote } from '@slopesque/engines';
 import { DB, type Db } from '../db/db.module.js';
-import { media, messages, reactions, type MessageData } from '../db/schema.js';
+import { messages, reactions, type MessageData } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
 import { RoomsService } from '../rooms/rooms.service.js';
 import { messageView, quote, type CreditData, type Row, type StoredChatPoll } from './message-views.js';
+import { viewsOf } from './view-batch.js';
 import { rewrittenSince } from './rewritten.js';
 
 export type { StoredChatPoll } from './message-views.js';
@@ -81,8 +82,8 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** A join with the device's last message: what came after it, and the messages it kept refreshed — its last
-   *  `chatRefresh` ones (reactions, votes), all those written within EDIT_WINDOW before its last one (add-message-edit:
-   *  only these can have been edited since), the older ones the server rewrote since (add-stickers-app: the device
+   *  `chatRefresh` ones (reactions, votes), all those written within LONGEST_EDIT before its last one (add-message-edit,
+   *  add-richtext-app: only these can have been edited since), the older ones the server rewrote since (add-stickers-app: the device
    *  replaces them by id) —, or the last page when too much came since or lies in that window (it starts again). */
   async since(roomId: string, roomCreatedAt: Date, me: string, after: number): Promise<ChatPage> {
     const fresh = await this.db
@@ -99,7 +100,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
       .orderBy(desc(messages.id))
       .limit(LIMITS.chatPage + 1);
     const last = kept[0]?.createdAt.getTime() ?? 0;
-    const editable = kept.filter(m => m.createdAt.getTime() > last - EDIT_WINDOW).length;
+    const editable = kept.filter(m => m.createdAt.getTime() > last - LONGEST_EDIT).length;
     if (editable > LIMITS.chatPage) return this.page(roomId, roomCreatedAt, me);
     const refreshed = kept.slice(0, Math.max(LIMITS.chatRefresh, editable));
     // fewer than asked for: the room's whole chat; the older ones the server rewrote since come too (add-stickers-app)
@@ -110,37 +111,8 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** The messages as `me` sees them (his own answer to a chat poll); null: a view sent to everyone, never a poll's. */
-  async views(list: Row[], me: string | null): Promise<MessageView[]> {
-    if (!list.length) return [];
-    const ids = list.map(m => m.id);
-    const reacts = await this.db
-      .select()
-      .from(reactions)
-      .where(inArray(reactions.messageId, ids))
-      .orderBy(reactions.at);
-    const replyIds = [...new Set(list.map(m => m.replyTo).filter((x): x is number => x !== null))];
-    // never a message of another room
-    const quoted = replyIds.length
-      ? await this.db
-          .select()
-          .from(messages)
-          .where(and(inArray(messages.id, replyIds), eq(messages.roomId, list[0]!.roomId)))
-      : [];
-    const byId = new Map(quoted.map(q => [q.id, q]));
-    const mediaIds = [...new Set(list.map(m => m.mediaId).filter((x): x is string => !!x))];
-    const pics = new Map(
-      (mediaIds.length ? await this.db.select().from(media).where(inArray(media.id, mediaIds)) : []).map(x => [
-        x.id,
-        x,
-      ]),
-    );
-    return list.map(m => {
-      const r: Record<string, string[]> = {};
-      for (const x of reacts) if (x.messageId === m.id) (r[x.emoji] ??= []).push(x.accountId);
-      const pic = m.mediaId ? pics.get(m.mediaId) : undefined,
-        reply = m.replyTo === null ? null : quote(m.replyTo, byId.get(m.replyTo));
-      return messageView(m, r, reply, pic && this.media.shown(pic), me);
-    });
+  views(list: Row[], me: string | null): Promise<MessageView[]> {
+    return viewsOf(this.db, this.media, list, me);
   }
 
   view(m: Row, reactions: Record<string, string[]> = {}, reply: Quote | null = null, pic?: MediaRow): MessageView {
@@ -223,6 +195,27 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
       .returning();
     const pic = removeMedia && m.mediaKind === 'image' ? m.mediaId : null;
     if (pic && !(await this.db.$count(messages, eq(messages.mediaId, pic)))) await this.media.discard(pic);
+    return { message: (await this.views([u!], null))[0]!, quote: quote(u!.id, u) };
+  }
+
+  /** A Texte riche document (openspec: add-richtext-app): its message, in its author's name, its whole text and its
+   *  data (the document, its mentions); its view. */
+  async sendDoc(roomId: string, authorId: string, text: string, data: MessageData) {
+    const m = await this.insert({ roomId, authorId, kind: 'doc', text, data });
+    await this.rooms.touch(roomId);
+    return (await this.views([m], null))[0]!;
+  }
+  /** Its author opened its edit now (the save is accepted 15 minutes from then). */
+  async openDoc(id: number) {
+    await this.db.update(messages).set({ editOpenedAt: new Date() }).where(eq(messages.id, id));
+  }
+  /** Its author saved it: its text and data replaced, its edit's time set; its view and the quote its replies show. */
+  async editDoc(id: number, text: string, data: MessageData) {
+    const [u] = await this.db
+      .update(messages)
+      .set({ text, data, editedAt: new Date() })
+      .where(eq(messages.id, id))
+      .returning();
     return { message: (await this.views([u!], null))[0]!, quote: quote(u!.id, u) };
   }
 

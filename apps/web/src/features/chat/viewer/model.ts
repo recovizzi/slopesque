@@ -7,6 +7,7 @@
 // corner dragged round its centre (turning and zooming), the canvas of a copy turned by any angle, the download's
 // address, choices and file name. In the area's pixels, y down.
 import { LIMITS, type MessageView } from '@slopesque/shared';
+import { docPicture } from '../../richtext/viewer-picture';
 
 export interface Size {
   w: number;
@@ -18,7 +19,8 @@ export interface Point {
 }
 
 /** What the viewer shows: the picture's message and which of its pictures (its own, or its link's preview). */
-export type ViewerPart = 'media' | 'preview';
+/** Its picture: the message's own, its link preview's, or the n-th media of its Texte riche document (`doc:n`). */
+export type ViewerPart = 'media' | 'preview' | `doc:${number}`;
 
 /** The space kept around the largest box: above (the ✕, the info box), below (the controls, the reply bar), at the
  *  sides (the pills' column on the left: 8 px, 38 px of pill, 8 px; the same on the right, to keep the box centred). */
@@ -85,6 +87,7 @@ export interface Picture {
 }
 export function pictureOf(m: MessageView | undefined, part: ViewerPart): Picture | null {
   if (!m) return null;
+  if (part.startsWith('doc:')) return docPicture(m, Number(part.slice(4)));
   if (part === 'preview') {
     const img = m.preview?.kind === 'card' ? m.preview.image : null;
     const still = { size: null, provider: false, original: null, animated: false, frames: 1 };

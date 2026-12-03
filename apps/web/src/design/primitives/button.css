@@ -129,6 +129,10 @@
   background: var(--surface-2);
   color: var(--text);
 }
+.icon-btn[aria-pressed='true'] {
+  background: var(--accent-tint);
+  color: var(--accent);
+}
 .icon-btn.round {
   border-radius: var(--radius-pill);
 }

@@ -16,11 +16,11 @@ import { saveDevice, type Device } from '../lib/device';
 
 type Conn = 'idle' | 'connecting' | 'ok' | 'reconnecting' | 'offline';
 /** The picture the image viewer shows (openspec: add-image-viewer): its room, its message and which of its pictures
- *  (its own, or its link preview's); `leaving` while it fades out. */
+ *  (its own, its link preview's, or a document's n-th: `doc:n`); `leaving` while it fades out. */
 export interface ViewerTarget {
   room: string;
   id: number;
-  part: 'media' | 'preview';
+  part: 'media' | 'preview' | `doc:${number}`;
   leaving: boolean;
 }
 /** Why the room isn't shown: loading, no room chosen, pending (an admin must create it), unknown key, server down. */

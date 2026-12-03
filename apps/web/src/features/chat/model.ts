@@ -3,7 +3,7 @@
 // the bottom, a reaction and a quote say; the mentions (openspec: add-mentions) as shown, and as suggested after « @ »;
 // which of my messages I may still edit (openspec: add-message-edit).
 import {
-  EDIT_WINDOW,
+  DOC_EDIT_WINDOW,
   editCheck,
   mentionsOf,
   mentionTargets,
@@ -59,7 +59,7 @@ export const reactionLabel = (e: string, n: number) => `${e} : ${n} réaction${n
 export type QuotePart = { kind: 'plain' | 'em' | 'text'; text: string };
 const plain = (text: string): QuotePart => ({ kind: 'plain', text }),
   said = (text: string): QuotePart => ({ kind: 'text', text });
-const PICTURES = ['image', 'media', 'sticker', 'gif'];
+const PICTURES = ['image', 'media', 'sticker', 'gif', 'doc'];
 
 /** What a quote reads of a message: its text, what its picture is (or was), whether it was taken off. */
 type Quoted = { text: string; kind: string; expired?: boolean; removed?: boolean };
@@ -81,6 +81,7 @@ export function quoteParts(q: Quoted): QuotePart[] {
   if (q.expired) return [plain('📷 '), { kind: 'em', text: 'Image expirée' }, ...tail]; // a week old: deleted
   if (q.kind === 'image' || q.kind === 'media') return q.text ? [plain('📷 '), said(q.text)] : [plain('📷 Image')];
   if (q.kind === 'sticker' || q.kind === 'gif') return [plain(q.kind === 'gif' ? 'GIF' : 'Sticker'), ...tail];
+  if (q.kind === 'doc') return [plain('Texte riche'), ...tail]; // its title (openspec: add-richtext-app)
   return [said(q.text)];
 }
 /** The quoted message whole (the bubble over a reply's quote): a picture's message as in a quote, a text as is. */
@@ -183,7 +184,7 @@ export function editableIds(list: readonly MessageView[], me: string, now: numbe
   const out: number[] = [];
   for (let i = list.length - 1; i >= 0; i--) {
     const m = list[i]!;
-    if (now - m.at >= EDIT_WINDOW + MINUTE) break;
+    if (now - m.at >= DOC_EDIT_WINDOW + MINUTE) break;
     if (editCheck(m, me, now) === 'ok') out.unshift(m.id);
   }
   return out;

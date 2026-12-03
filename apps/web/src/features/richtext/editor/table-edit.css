@@ -1,0 +1,138 @@
+/* A table being edited (openspec: add-richtext-app, « Tableaux », mockup 07a, 07c, 07d, 07i): its block (.rt-table-block,
+   the frame in accent while the caret is in it), its bar above it on the right (.rt-table-bar), the cells selected
+   (prosemirror-tables' .selectedCell) and those a delete would take (.rt-doomed), the « + » bands (.rt-table-add: a
+   column at the right end, a row at the bottom; detached, dashed, rounded); the creation panel (.rt-table-pick: the
+   8 × 8 grid, Colonnes and Lignes). */
+.rt-table-block {
+  --rt-band: 22px;
+  position: relative;
+  margin: var(--space-6) 0;
+}
+.rt-table-block .rt-table-frame {
+  margin: 0;
+}
+.rt-table-block.is-active .rt-table-frame {
+  border-color: var(--accent-line);
+}
+.rt-table-line {
+  display: flex;
+  gap: var(--space-2);
+}
+.rt-table-line .rt-table-frame {
+  flex: 1;
+  min-width: 0;
+}
+.rt-editor .selectedCell {
+  background: var(--accent-tint);
+}
+.rt-editor .rt-doomed {
+  background: var(--danger-tint);
+}
+.rt-table-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px dashed var(--accent-line);
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  opacity: 0.7;
+}
+.rt-table-add:hover,
+.rt-table-add:focus-visible {
+  background: var(--accent-tint);
+  opacity: 1;
+}
+.rt-table-add.is-col {
+  flex: none;
+  width: var(--rt-band);
+}
+.rt-table-add.is-row {
+  width: 100%;
+  height: var(--rt-band);
+  margin-top: var(--space-2);
+}
+.rt-table-bar {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-2));
+  z-index: var(--z-raised);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.rt-table-sep {
+  align-self: stretch;
+  width: 1px;
+  margin: 0 var(--space-1);
+  background: var(--border);
+}
+.rt-table-del:hover,
+.rt-table-del:focus-visible {
+  color: var(--danger);
+}
+
+/* the creation panel, at the right of the tools (its wrapper leaves the placing to them) */
+.rt-pick-wrap {
+  position: static;
+}
+.rt-table-pick {
+  --rt-pick-width: 272px;
+  --rt-step-input: 48px;
+  --panel-gap: var(--space-4);
+  position: absolute;
+  top: 0;
+  left: calc(100% + var(--space-3));
+  z-index: var(--z-pop);
+  width: var(--rt-pick-width);
+}
+.rt-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: var(--space-1);
+}
+.rt-pick-cell {
+  aspect-ratio: 1.5;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  cursor: pointer;
+}
+.rt-pick-cell.on {
+  border-color: var(--accent-line);
+  background: var(--accent-tint);
+}
+.rt-pick-cell.on.is-head {
+  background: var(--accent-line);
+}
+.rt-pick-size {
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-sm);
+}
+.rt-pick-fields {
+  display: flex;
+  gap: var(--space-6);
+}
+.rt-stepper-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.rt-stepper-row input {
+  width: var(--rt-step-input);
+  text-align: center;
+}
+.rt-pick-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}

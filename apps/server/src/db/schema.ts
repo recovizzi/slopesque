@@ -115,7 +115,8 @@ export const roomMembers = pgTable(
 );
 
 /** The chat (30 days). kind: text, system, media, vote, credit, poll, removed (a picture its author took off, no text
- *  left: `media_kind` says what it was; add-message-edit); `data` holds a vote's, a credit change's or a poll
+ *  left: `media_kind` says what it was; add-message-edit), doc (a Texte riche document: its whole text in `text`, the
+ *  document and its mentions in `data`; add-richtext-app); `data` holds a vote's, a credit change's or a poll
  *  continued in the chat (its answers: the server shows them only once it is closed). */
 export const messages = pgTable(
   'messages',
@@ -138,6 +139,8 @@ export const messages = pgTable(
     // the server rewrote it (add-stickers-app): an emoji renamed in its text, a sticker deleted from it, its quote
     // changed — a device that kept it gets it again at its next join (ChatService.since)
     rewrittenAt: timestamp('rewritten_at', { withTimezone: true }),
+    // a Texte riche document's edit opened by its author (add-richtext-app): its save is accepted 15 minutes from then
+    editOpenedAt: timestamp('edit_opened_at', { withTimezone: true }),
   },
   t => [index('messages_room').on(t.roomId, t.id), index('messages_created').on(t.createdAt)],
 );

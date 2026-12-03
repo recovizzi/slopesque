@@ -22,8 +22,9 @@ export interface MessageView {
   id: number;
   from: string | null; // null: the room (system)
   // poll: a poll of the chat (data.chatPoll); removed: a picture its author took off, no text left (its
-  // `media` says what it was: « Image retirée »; openspec: add-message-edit)
-  kind: 'text' | 'system' | 'media' | 'vote' | 'credit' | 'poll' | 'removed';
+  // `media` says what it was: « Image retirée »; openspec: add-message-edit); doc: a Texte riche document (its `data`
+  // a DocMessageData, its `text` the document's shown title; openspec: add-richtext-app)
+  kind: 'text' | 'system' | 'media' | 'vote' | 'credit' | 'poll' | 'removed' | 'doc';
   text: string;
   at: number;
   reply: Quote | null;

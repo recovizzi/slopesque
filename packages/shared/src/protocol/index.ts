@@ -8,6 +8,7 @@ export type * from './cards/tarot.js';
 export type * from './cards/tdc.js';
 export type * from './chat.js';
 export type * from './disk.js';
+export type * from './doc.js';
 export type * from './effects.js';
 export type * from './handshake.js';
 export type * from './intents.js';

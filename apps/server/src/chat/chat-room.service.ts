@@ -114,6 +114,7 @@ export class ChatRoom {
   async edit(rt: RoomRt, me: string, id: number, text: string, claims: readonly MentionClaim[], removeMedia: boolean) {
     const m = await this.chat.find(rt.room.id, id);
     if (!m) throw new UserError("Ce message n'existe plus.");
+    if (m.kind === 'doc') throw new UserError("Un document se modifie dans l'application Texte riche.");
     const check = editCheck({ from: m.authorId, kind: m.kind, at: m.createdAt.getTime() }, me, Date.now());
     if (check === 'not-mine') throw new UserError('Tu ne peux modifier que tes messages.');
     if (check === 'kind') throw new UserError('Ce message ne peut pas être modifié.');

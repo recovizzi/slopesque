@@ -131,7 +131,7 @@ export class RoomLibrary {
       .returning();
     if (!s) throw new UserError("Ce sticker n'existe plus.");
     this.events.emit(rt, { type: 'stickers', stickers: await this.stickers(rt) });
-    await this.rewrites.detachSticker(rt, s.mediaId);
+    await this.rewrites.detachSticker(rt, s.mediaId, s.id);
     await this.media.sweep([s.mediaId]);
   }
 

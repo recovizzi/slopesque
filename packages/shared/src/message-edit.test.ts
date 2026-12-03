@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EDIT_WINDOW, editCheck } from './message-edit.js';
+import { DOC_EDIT_WINDOW, EDIT_WINDOW, LONGEST_EDIT, docSaveCheck, editCheck } from './message-edit.js';
 
 const at = 1_000_000;
 const mine = { from: 'lea', kind: 'text', at };
@@ -27,5 +27,23 @@ describe('editCheck', () => {
   });
   it('a clock behind (a message from the future) still counts as within the window', () => {
     expect(editCheck(mine, 'lea', at - 5000)).toBe('ok');
+  });
+});
+
+describe('a document (add-richtext-app)', () => {
+  const docMsg = { from: 'lea', kind: 'doc', at };
+  it('can be edited for 15 minutes after it was sent', () => {
+    expect(DOC_EDIT_WINDOW).toBe(15 * 60_000);
+    expect(editCheck(docMsg, 'lea', at + DOC_EDIT_WINDOW - 1)).toBe('ok');
+    expect(editCheck(docMsg, 'lea', at + DOC_EDIT_WINDOW)).toBe('late');
+    expect(editCheck(docMsg, 'tom', at)).toBe('not-mine');
+  });
+  it('is saved within 15 minutes of its opening, even after its first 15', () => {
+    const opened = at + 14 * 60_000;
+    expect(docSaveCheck(docMsg, 'lea', opened + DOC_EDIT_WINDOW - 1, opened)).toBe('ok');
+    expect(docSaveCheck(docMsg, 'lea', opened + DOC_EDIT_WINDOW, opened)).toBe('late');
+    expect(docSaveCheck(docMsg, 'lea', at + 20 * 60_000, null)).toBe('late');
+    expect(docSaveCheck(mine, 'lea', at + 6 * 60_000, at + 4 * 60_000)).toBe('late'); // a text: no opening
+    expect(LONGEST_EDIT).toBe(30 * 60_000);
   });
 });

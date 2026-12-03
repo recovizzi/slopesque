@@ -6,12 +6,13 @@
 // author took off with no text left is a grey line, « Image retirée » (add-message-edit). A click on its picture (not a
 // sticker) or its link preview's opens the image viewer (add-image-viewer). A plain click on a link of its text asks
 // where to open it: the Navigateur or a new tab (add-browser-app, LinkMenu). A text of one to three emoji only shows
-// them large (add-stickers-app, « Grands emoji »: lib/emoji.ts bigEmoji).
+// them large (add-stickers-app, « Grands emoji »: lib/emoji.ts bigEmoji). A document is its card (add-richtext-app).
 import { useRef, useState, type MouseEvent } from 'react';
 import { mentionsMe, type MemberView, type MessageView } from '@slopesque/shared';
 import { toggleGifFavorite } from '../../../app/net';
 import { cls, RichText, Timestamp } from '../../../design';
 import { bigEmoji, type CustomEmoji } from '../../../lib/emoji';
+import { DocCard } from '../../richtext/DocCard';
 import { mentionMarks, removedLabel } from '../model';
 import { openViewer } from '../viewer/actions';
 import { useLinkMenu } from './LinkMenu';
@@ -107,12 +108,24 @@ export function Message(p: MessageProps) {
       </>
     )
   );
+  const doc = m.kind === 'doc' && (
+    <DocCard
+      m={m}
+      members={p.members}
+      me={p.me}
+      custom={p.custom}
+      edited={mark}
+      onEdit={p.editable ? p.onEdit : undefined}
+      onLink={links.ask}
+    />
+  );
   return (
     <li
       ref={li}
       className={cls(
         'msg',
         m.media && !m.media.removed && 'has-media',
+        doc && 'has-doc',
         m.reply && 'is-reply',
         p.reacting && 'is-reacting',
         mentionsMe(m, p.me) && 'is-mention',
@@ -132,7 +145,15 @@ export function Message(p: MessageProps) {
           if (e.detail > 1) e.preventDefault(); // a double click reacts: it doesn't select the text
         }}
       >
-        <Author id={m.from} members={p.members} me={p.me} /> {picture || <span>{text}</span>}
+        <Author id={m.from} members={p.members} me={p.me} />{' '}
+        {doc ? (
+          <>
+            {doc}
+            {links.menu}
+          </>
+        ) : (
+          picture || <span>{text}</span>
+        )}
       </div>
       <ReactBar
         ref={bar}
