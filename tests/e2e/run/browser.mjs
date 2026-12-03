@@ -26,6 +26,13 @@ export async function closeBrowser(frame) {
   await until(async () => (await frame.locator('.app-pane[data-app="web"]').count()) === 0);
 }
 
+/** The site `url` loaded in the Navigateur's frame of `p`. */
+async function siteLoaded(p, url) {
+  let site = null;
+  await until(async () => !!(site = p.page.frames().find(x => x.url() === url)), 8000);
+  await site?.waitForLoadState('load').catch(() => {});
+}
+
 export async function browser({ A, a, b }) {
   const f = a.frame,
     pane = f.locator('.app-pane[data-app="web"]'),
@@ -231,6 +238,7 @@ export async function browser({ A, a, b }) {
   await scheme(b, 'light');
   await shot(b.page, '45h-browser-untracked-light');
   await scheme(b, 'dark');
+  await siteLoaded(b, `${SITES.ok}/`); // a frame's load moves the focus a moment (headless): not during the check
   await cardB.getByRole('button', { name: 'Fermer', exact: true }).click();
   check(
     (await cardB.count()) === 0 &&
@@ -246,6 +254,7 @@ export async function browser({ A, a, b }) {
       (await cardB.count()) === 0,
     'browser without tracking: another address, the card does not come back',
   );
+  await siteLoaded(b, `${SITES.ok}/page-2`);
   await shareB.click({ force: true }); // aria-disabled: Playwright waits for it, the click must go through
   // waited for: the focus goes to the card's button once it is shown (a one-shot read once came before it)
   check(
