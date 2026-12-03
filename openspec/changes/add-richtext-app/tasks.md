@@ -76,4 +76,4 @@
       carte ; conversions et tests ; un menu sur une ligne par entrée, Échap ferme le menu d'un lien avant le lecteur
 - [x] 9.5 [e2e] Une cellule alignée à droite, une cellule fusionnée au milieu, lues par l'autre joueur ; un paragraphe
       centré ; le lien de l'aperçu ouvre le menu du chat ; captures `50*`
-- [ ] 9.6 [check] `pnpm check`, `pnpm build`, les suites e2e
+- [x] 9.6 [check] `pnpm check`, `pnpm build`, les suites e2e
