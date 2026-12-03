@@ -82,9 +82,9 @@
 
 ## 10. Retour de test : images dans les cellules, « Remplacer »
 
-- [ ] 10.1 [spec] « Remplacer » ouvre le choix des médias et garde alignement, taille, légende ; une image envoyée dans
+- [x] 10.1 [spec] « Remplacer » ouvre le choix des médias et garde alignement, taille, légende ; une image envoyée dans
       une cellule ; scénarios
-- [ ] 10.2 [web] La fin d'un envoi retrouve l'image où qu'elle soit (cellules comprises), « Envoi… » compté partout ;
+- [x] 10.2 [web] La fin d'un envoi retrouve l'image où qu'elle soit (cellules comprises), « Envoi… » compté partout ;
       une image déposée dans une cellule y va ; « Remplacer » : le menu Image / GIF / Sticker ; tests
 - [ ] 10.3 [e2e] Une image envoyée dans une cellule (Insérer, coller), le document lu par l'autre joueur ; « Remplacer »
       sur une image du document et sur une image d'une cellule ; captures `51*`

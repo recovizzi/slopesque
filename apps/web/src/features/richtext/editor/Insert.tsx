@@ -1,21 +1,56 @@
 // The pickers the editor opens (picks.ts): the chat's GIF window, its emoji window, the room's stickers (« Gérer »
 // opens the Stickers et emoji app), next to the button that asked; what is picked goes at the caret, or in place of
-// the media whose « Remplacer » asked.
+// the media whose « Remplacer » asked: its menu under the button (Image — a file —, GIF, Sticker), then the file
+// chooser or the picker.
 import type { Editor } from '@tiptap/core';
+import { useRef } from 'react';
 import { useStore } from '../../../app/store';
-import { Button, Floating, ImageGrid, Note, PanelHead } from '../../../design';
+import { Button, FileInput, Floating, FloatingMenu, ImageGrid, MenuItem, Note, PanelHead } from '../../../design';
 import { EmojiPicker } from '../../chat/emoji/EmojiPicker';
 import { GifPicker } from '../../chat/gifs/GifPicker';
 import { openLibrary } from '../../stickers/open';
-import { addEmoji, addGif, addSticker } from './media';
-import { endPick, usePick } from './picks';
+import { addEmoji, addGif, addImages, addSticker } from './media';
+import { askPick, endPick, usePick } from './picks';
 
 const NONE: never[] = [];
 
 export function Insert({ editor }: { editor: Editor }) {
+  const file = useRef<HTMLInputElement>(null),
+    replaced = useRef<number | null>(null);
+  return (
+    <>
+      <Picker editor={editor} onImage={at => ((replaced.current = at), file.current?.click())} />
+      <FileInput
+        ref={file}
+        accept="image/*"
+        aria-label="Image de remplacement"
+        onFiles={f => {
+          if (replaced.current !== null) void addImages(editor, f.slice(0, 1), replaced.current, true);
+        }}
+      />
+    </>
+  );
+}
+
+function Picker({ editor, onImage }: { editor: Editor; onImage: (at: number) => void }) {
   const pick = usePick(s => s.pick);
   const stickers = useStore(s => s.room?.stickers ?? NONE);
   if (!pick) return null;
+  const { anchor, at } = pick;
+  if (pick.kind === 'replace' && at !== null)
+    return (
+      <FloatingMenu anchor={anchor} onClose={endPick} label="Remplacer par" className="rt-replace-menu">
+        <MenuItem icon="image" onClick={() => (endPick(), onImage(at))}>
+          Image
+        </MenuItem>
+        <MenuItem icon="gif" onClick={() => askPick('gif', anchor, at)}>
+          GIF
+        </MenuItem>
+        <MenuItem icon="sticker" onClick={() => askPick('sticker', anchor, at)}>
+          Sticker
+        </MenuItem>
+      </FloatingMenu>
+    );
   if (pick.kind === 'gif')
     return (
       <GifPicker

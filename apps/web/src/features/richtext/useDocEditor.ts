@@ -8,7 +8,7 @@ import { useEditor } from '@tiptap/react';
 import { RICH_DOC_LIMITS } from '@slopesque/shared';
 import { useStore } from '../../app/store';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { fromEditor, toEditor, type PmNode } from './convert';
+import { fromEditor, toEditor, uploadingIn, type PmNode } from './convert';
 import { editorExtensions } from './editor/extensions';
 import { addImages } from './editor/media';
 import type { SuggestBridge } from './editor/suggest';
@@ -21,9 +21,6 @@ import { useCustomEmoji } from './useDocContext';
 const KEEP_DELAY = 400;
 
 const imagesOf = (data: DataTransfer | null) => [...(data?.files ?? [])].filter(f => f.type.startsWith('image/'));
-
-/** An image still uploading in the editor's document. */
-const uploading = (json: PmNode) => (json.content ?? []).some(n => n.type === 'media' && !!n.attrs?.upload);
 
 export function useDocEditor(bridge: { current: SuggestBridge | null }, onLink: () => void) {
   const custom = useCustomEmoji();
@@ -69,9 +66,9 @@ export function useDocEditor(bridge: { current: SuggestBridge | null }, onLink: 
         handleDrop: (view, e, _slice, moved) => {
           const files = imagesOf(e.dataTransfer);
           if (moved || !files.length) return false;
+          // where dropped: in a table's cell, else before its block (media.ts)
           const at = view.posAtCoords({ left: e.clientX, top: e.clientY });
-          const $pos = at ? view.state.doc.resolve(at.pos) : null;
-          void addImages(editorRef.current!, files, $pos ? $pos.before(1) : null);
+          void addImages(editorRef.current!, files, at ? at.pos : null);
           return true;
         },
       },
@@ -88,7 +85,7 @@ export function useDocEditor(bridge: { current: SuggestBridge | null }, onLink: 
   const update = (json: PmNode, t = titleRef.current) => {
     const draft = fromEditor(json, t);
     draft.doc.title = t; // kept as typed while writing (trimmed when sent)
-    setState({ draft, uploading: uploading(json) });
+    setState({ draft, uploading: uploadingIn(json) });
     keep(draft);
   };
   const setTitle = (t: string) => {
