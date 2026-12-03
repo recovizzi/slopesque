@@ -15,6 +15,10 @@
     "./media-wire": {
       "types": "./dist/media-wire.d.ts",
       "default": "./dist/media-wire.js"
+    },
+    "./panel-wire": {
+      "types": "./dist/panel-wire.d.ts",
+      "default": "./dist/panel-wire.js"
     }
   },
   "files": [
