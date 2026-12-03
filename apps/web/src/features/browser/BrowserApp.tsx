@@ -10,6 +10,7 @@
 // — and by the refused card's « Afficher quand même ». Its memory (useAppMemory, on the device, freed when the app
 // closes): the stack of pages (its current entry: the last address), `asked`, those cards; the bookmarks are kept apart (bookmarks.ts), never freed.
 import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from 'react';
+import { FRAME_NAME_PREFIX } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { cssVars, IconButton, Note } from '../../design';
@@ -26,6 +27,8 @@ import { APP, askOnce, onOpenRequest } from './open';
 import { useSiteFrame } from './site-frame';
 import { usePanelTab, useTrackState } from './tracking';
 
+/** The site's frame names itself: its sound is the Navigateur's (openspec add-sound-player, features/sound/bridge.ts). */
+const FRAME_NAME = `${FRAME_NAME_PREFIX}${APP}`;
 const SANDBOX =
   'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-pointer-lock';
 export const NO_TRACKING =
@@ -208,6 +211,7 @@ export function BrowserApp() {
           <iframe
             key={`${frame.n}-${track}`}
             className="browser-frame"
+            name={FRAME_NAME}
             src={frame.src}
             title={`Site : ${hostOf(shown ?? frame.src)}`}
             sandbox={SANDBOX}

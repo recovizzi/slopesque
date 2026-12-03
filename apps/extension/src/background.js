@@ -2,8 +2,10 @@
 // The toolbar icon and the shortcut (openspec: panel-persistence) open the game as a floating panel in the current tab
 // (panel.js); where extensions can't run (chrome:// pages, the stores…), the classic popup instead. With « Rester
 // ouvert sur toutes les pages » (slp-persist, and the permission to every site), every page loaded gets panel-auto.js.
-// The icon's badge, the chat's messages while the panel is closed: unread.js.
+// The icon's badge, the chat's messages while the panel is closed: unread.js. The sound of the sites framed by the panel
+// (its scripts, the « Couper le son » command): media-scripts.js.
 import { frameRulesCleanup } from './frame-rules.js';
+import { mediaScripts } from './media-scripts.js';
 import { unreadBadgeListeners } from './unread.js';
 
 const SITES = ['https://*/*', 'http://*/*'];
@@ -58,3 +60,4 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
 
 unreadBadgeListeners();
 frameRulesCleanup();
+mediaScripts();

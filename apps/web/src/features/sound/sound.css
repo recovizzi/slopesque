@@ -1,0 +1,282 @@
+/* The extension's sound (openspec add-sound-player): the header's place shared by the title and the player
+   (SoundSlot: the one shown slides out to the left, then the other comes out of the left edge), the player's pill
+   (SoundPlayer), « Ce qui joue » (SoundMenu), the volume's capsule, the line of the 20 s (the settings: sound-settings.css).
+   Its own geometry: the properties below. Tokens only. */
+.snd-slot {
+  --snd-step: 180ms; /* each half of the slide (SoundSlot STEP_MS) */
+  --snd-btn: 30px; /* the pill's round buttons */
+  --snd-gauge-h: 132px; /* the volume's capsule, unrolled */
+  --snd-menu-w: 320px;
+}
+
+/* ——— the place: the title and the player stacked, its width the shown one's ——— */
+.snd-slot {
+  position: relative;
+  z-index: var(--z-pop); /* its panels over the stage */
+  display: grid;
+  flex: none;
+  align-items: center;
+  min-width: 0;
+  width: var(--snd-title-w, auto);
+  transition: width var(--snd-step) ease;
+}
+.snd-slot.is-player-in,
+.snd-slot.is-player,
+.snd-slot.is-player-out {
+  width: var(--snd-player-w, auto);
+}
+.snd-slot:not(.is-title, .is-player) {
+  overflow: clip; /* the slide is cut at the place's edges */
+}
+.snd-slot-title,
+.snd-slot-player {
+  grid-area: 1 / 1;
+  justify-self: start;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform var(--snd-step) ease,
+    opacity var(--snd-step) ease,
+    visibility var(--snd-step);
+}
+/* off to the left only while they move (the place clipped): at rest, the hidden one stays in place (unseen, inert) */
+.snd-slot:not(.is-title, .is-player) :is(.snd-slot-title, .snd-slot-player) {
+  transform: translateX(-110%);
+}
+.snd-slot:is(.is-title, .is-title-in) .snd-slot-title,
+.snd-slot:is(.is-player, .is-player-in) .snd-slot-player {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .snd-slot .snd-slot-title,
+  .snd-slot .snd-slot-player {
+    transform: none; /* a fade */
+  }
+}
+
+/* ——— the pill ——— */
+.snd-player {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  white-space: nowrap;
+}
+.snd-eq {
+  margin-right: var(--space-2);
+}
+.snd-btn {
+  display: grid;
+  place-items: center;
+  width: var(--snd-btn);
+  height: var(--snd-btn);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.snd-btn:hover:not(:disabled) {
+  background: var(--border);
+}
+.snd-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.snd-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.snd-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.snd-player.is-paused .snd-play {
+  color: var(--accent);
+}
+.snd-player.is-muted .snd-mute {
+  color: var(--danger);
+}
+.snd-volume {
+  position: relative; /* the capsule under the speaker (« Ce qui joue » is under the pill) */
+}
+
+/* the 20 s before the player leaves: a thin line under the pill, shrinking to nothing */
+.snd-idle {
+  position: absolute;
+  inset: auto var(--space-6) 1px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--muted);
+  transform-origin: left;
+  animation: snd-idle 20s linear forwards;
+}
+@keyframes snd-idle {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* ——— the volume: a capsule under the speaker, its gauge unrolling downwards ——— */
+.snd-gauge-pop {
+  position: absolute;
+  top: calc(100% + var(--space-3));
+  left: 50%;
+  z-index: var(--z-pop);
+  display: flex;
+  justify-content: center;
+  width: var(--snd-btn);
+  padding: var(--space-4) 0 var(--space-5);
+  margin-left: calc(var(--snd-btn) / -2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow);
+  animation: snd-unroll var(--duration) ease-out;
+}
+/* the capsule's whole place, from the speaker down: the pointer stays « in » while the capsule unrolls (its clip-path
+   cuts its hit area too) and while it crosses the gap */
+.snd-volume:has(> .snd-gauge-pop)::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: var(--snd-btn);
+  height: calc(var(--space-3) + var(--snd-gauge-h));
+  margin-left: calc(var(--snd-btn) / -2);
+}
+.snd-vgauge {
+  --gauge-length: calc(var(--snd-gauge-h) - var(--space-9));
+}
+@keyframes snd-unroll {
+  from {
+    clip-path: inset(0 0 100% 0 round var(--radius-pill));
+  }
+  to {
+    clip-path: inset(0 0 0 0 round var(--radius-pill));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snd-gauge-pop {
+    animation: none;
+  }
+}
+
+/* ——— « Ce qui joue » ——— */
+.snd-menu {
+  position: absolute;
+  top: calc(100% + var(--space-3));
+  left: 0;
+  z-index: var(--z-pop);
+  width: var(--snd-menu-w);
+  padding: var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  white-space: normal;
+}
+.snd-menu-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+}
+.snd-menu-head small {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.snd-menu-empty {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--muted);
+}
+.snd-src-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.snd-src {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+}
+.snd-src:hover {
+  background: var(--surface-2);
+}
+.snd-src-ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--snd-btn);
+  height: var(--snd-btn);
+  border-radius: var(--radius-pill);
+  background: var(--c, var(--accent-tint));
+  color: var(--on-color);
+}
+.snd-src-ico svg {
+  width: 16px;
+  height: 16px;
+}
+.snd-src.is-paused .snd-src-ico {
+  opacity: 0.55;
+}
+.snd-src-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.snd-src-text b,
+.snd-src-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.snd-src-text b {
+  font-size: var(--text-sm);
+}
+.snd-src-text small {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.snd-menu-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  border-top: 1px solid var(--border);
+}
+
+/* a narrow panel: the pill without its bars (the open apps keep their room; the bubble's speaker says which one
+   plays), the menu within the view */
+@media (max-width: 560px) {
+  .snd-player {
+    gap: 0;
+    padding-inline: var(--space-1);
+  }
+  .snd-eq {
+    display: none;
+  }
+  .snd-menu {
+    width: min(var(--snd-menu-w), calc(100vw - var(--space-16) * 2));
+  }
+}

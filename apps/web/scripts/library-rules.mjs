@@ -5,15 +5,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 // the root classes of design/'s pieces (their modifiers — on, sm, ghost… — are free words), set by their component
 export const LIBRARY_CLASSES = [
-  // controls and windows (9.3)
-  'btn icon-btn tabs tab-list tab tab-label seg-group seg choice choice-media choice-text check field chip dot tag',
+  'btn icon-btn tabs tab-list tab tab-label seg-group seg choice choice-media choice-text check field chip dot tag', // controls and windows (9.3)
   'room-card avatar modal modal-backdrop modal-buttons drawer drawer-body timer timer-fill timer-text timer-bar note',
   'input-group input-addon alert ok-note danger-note timestamp divider divider-label scroll-area scroll-area-view scroll-track scroll-thumb',
-  // primitives and composites of waves 1 to 3 (9.5 → 9.9), RichInput (add-stickers-app)
+  // primitives and composites of waves 1 to 3 (9.5 → 9.9), RichInput (add-stickers-app), then by their change
   'counter crown meter meter-fill meter-step stack thumb thumb-img thumb-remove panel panel-head panel-icon toolbar glass',
   'panel-title panel-aside list list-row list-row-media list-row-body list-row-text list-row-aside menu popover pop rich-input',
   'drop-zone drop-hint empty-state loading-state toast toaster toast-text tip countdown elapsed lightbox lightbox-scrim rich-input-pic',
   'menu-keys reader reader-sheet reader-head reader-head-text reader-body reader-view reader-foot', // add-richtext-app
+  'equalizer volume-gauge volume-gauge-value volume-gauge-track volume-gauge-level', // add-sound-player
   // the pieces of the game layer (9.10, 9.11)
   'stage-head stage-head-title stage-head-sub stage-head-text stage-head-timer stage-head-tools stage-actions',
   'player-name player-name-bot player-row player-row-rank presence results-panel results-panel-title',

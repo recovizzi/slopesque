@@ -1,0 +1,26 @@
+/* Settings → Extension → « Son de Slopesque » (openspec add-sound-player, SoundSettings): the master volume laid flat
+   with its mute, the player's setting, the access to every site, the games' effects (soon). Tokens only. */
+.snd-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5) 0;
+  border-block: 1px solid var(--border);
+}
+.snd-set-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.snd-set-gauge {
+  --gauge-size: 8px;
+  flex: 1;
+}
+.snd-set-access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}

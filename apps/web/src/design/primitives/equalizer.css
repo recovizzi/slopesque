@@ -1,0 +1,48 @@
+/* Equalizer (primitives/Equalizer.tsx): three bars, moving while a sound plays (.is-on), flat dots otherwise, grey
+   when muted (.is-muted); still under prefers-reduced-motion. Custom property: --eq-color (the bars while on). */
+.equalizer {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-end;
+  gap: var(--space-1);
+  width: 14px;
+  height: 14px;
+}
+.equalizer i {
+  flex: 1;
+  height: 3px;
+  border-radius: var(--radius-xs);
+  background: var(--muted);
+  transform-origin: bottom;
+}
+.equalizer.is-on i {
+  background: var(--eq-color, var(--accent));
+  animation: equalizer-bar 0.8s ease-in-out infinite alternate;
+}
+.equalizer.is-on i:nth-child(1) {
+  height: 9px;
+  animation-delay: -0.5s;
+}
+.equalizer.is-on i:nth-child(2) {
+  height: 14px;
+}
+.equalizer.is-on i:nth-child(3) {
+  height: 6px;
+  animation-delay: -0.25s;
+}
+.equalizer.is-on.is-muted i {
+  background: var(--muted);
+}
+@keyframes equalizer-bar {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .equalizer.is-on i {
+    animation: none;
+  }
+}

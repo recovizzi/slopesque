@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildSync } from 'esbuild';
 import { zipSync } from 'fflate';
+import { MUTE_COMMAND } from '@slopesque/shared/media-wire';
 
 const root = path.resolve(import.meta.dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -48,17 +49,23 @@ const manifest = {
   // add-browser-app, design.md decisions 3 and 4): asked at its first use, from a click — no warning at install
   // (Chrome and Firefox MV3 both take webNavigation as an optional permission)
   optional_permissions: ['webNavigation'],
-  // the shortcut (changed in the browser's shortcuts page; Firefox: in the Extension tab too)
-  commands: { 'toggle-panel': { suggested_key: { default: 'Alt+Shift+S' }, description: `Ouvrir ou fermer ${name}` } },
+  // the shortcut (changed in the browser's shortcuts page; Firefox: in the Extension tab too); « Couper le son », no
+  // default key (the user picks one: add-sound-player)
+  commands: {
+    'toggle-panel': { suggested_key: { default: 'Alt+Shift+S' }, description: `Ouvrir ou fermer ${name}` },
+    [MUTE_COMMAND]: { description: `Couper le son de ${name}` },
+  },
   // asked when « Rester ouvert sur toutes les pages » is turned on (panel-persistence), and by the Navigateur's own card
   // or « Afficher quand même », apart from its tracking (its frame shown even by a site refusing frames; add-browser-app,
-  // design.md decision 12)
+  // design.md decision 12); given, the sound's scripts are registered at runtime (background.js → media-scripts.js;
+  // add-sound-player): never static content_scripts, which would make this access required
   optional_host_permissions: ['https://*/*', 'http://*/*'],
   web_accessible_resources: [{ resources: ['app/*'], matches: ['<all_urls>'] }], // framed by the panel
   browser_specific_settings: {
     gecko: {
       id: release ? 'slopesque@recovizzi' : 'slopesque-dev@recovizzi',
-      strict_min_version: '142.0',
+      // location.ancestorOrigins, the gate of the sound's scripts (add-sound-player, design.md decision 2)
+      strict_min_version: '148.0',
       data_collection_permissions: { required: ['none'] },
     },
   },
@@ -70,7 +77,7 @@ fs.writeFileSync(
   path.join(ext, 'manifest.json'),
   JSON.stringify(release ? { ...manifest, key: publicKey } : manifest, null, 2),
 );
-for (const entry of ['background.js', 'panel.js', 'panel-auto.js'])
+for (const entry of ['background.js', 'panel.js', 'panel-auto.js', 'media-hook.js', 'media-bridge.js'])
   buildSync({
     entryPoints: [path.join(root, 'src', entry)],
     outfile: path.join(ext, entry),

@@ -28,6 +28,9 @@ const ICON: Record<Activity, IconName> = {
   cards: 'cards',
 };
 
+/** An activity's icon by its key (a sound source of an activity: features/sound/owner.ts); unknown: `play`. */
+export const activityIconOf = (key: string): IconName => (key in ICON ? ICON[key as Activity] : 'play');
+
 /** The room's activity's icon (the chat's before a room is open). */
 export const activityIcon = (room: Pick<RoomLike, 'activity'> | null): IconName =>
   ICON[room?.activity.activity ?? 'chat'];

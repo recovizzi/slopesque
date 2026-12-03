@@ -201,7 +201,9 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
   primitives/ un élément sans logique d'application : Button / LinkButton, IconButton, Pressable, TextInput,
               Select, Checkbox, Range, FileInput, Icon (+ icons.tsx), Avatar, Badge, Counter, Crown, Chip / Dot,
               Stack, Thumb, Meter (valeur, parts empilées, paliers), Glass (un bloc sur la surface de verre des boutons
-              ronds : l'encart et la barre de réponse de la visionneuse)
+              ronds : l'encart et la barre de réponse de la visionneuse), VolumeGauge (la jauge du volume, verticale ou
+              couchée : clic, glissé, molette, flèches ; la valeur en rouge si le son est coupé), Equalizer (les barres
+              du son qui joue)
   composites/ plusieurs primitives et un comportement : Field, Note, EmptyState, Choice, Segmented, Tabs, Modal,
               ConfirmDialog, Drawer, Popover / Menu / MenuItem, Toolbar (une pastille de boutons, ← →), Lightbox (le
               calque assombri et modal de la visionneuse, sur la zone de son parent), Floating (fenêtre près de son bouton : emoji, GIF), Toast /
@@ -226,6 +228,9 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
             rooms/  account/  palmares/  credit/  vote/  activity-picker/
             browser/ (le Navigateur, une application : barre d'adresse, signets, suivi par webNavigation)
+            sound/ (le son de l'extension, add-sound-player : store.ts — les sources, 3 s avant le lecteur, 20 s avant
+            son départ, la plus récente —, bridge.ts — les cadres des sites par runtime.connect —, le lecteur de
+            l'en-tête (SoundSlot, SoundPlayer, SoundMenu « Ce qui joue »), SoundSettings, memory.ts — le réglage gardé)
             apps/ (le mode applications, openspec add-personal-apps : registre des applications — une entrée chacune,
             son point d'entrée chargé à la demande par import() —, bulles de l'en-tête, lanceur, scène des
             applications, confirmations ; leur API : useAppMemory, useAppDot dans api.ts)
@@ -235,7 +240,8 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             le lecteur et l'aperçu —, DocCard (la carte dans le chat), convert.ts (éditeur ↔ document v1), open.ts
             (brouillon, mise de côté, modification de 15 min))
 lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), durées (time.ts), liens, emoji, appareil,
-            caches, géométrie, messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
+            caches, géométrie, sortie du son du panneau (sound-output.ts : un AudioContext partagé, le gain général),
+            messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
             mentions, réglage, ton — est celle de @slopesque/shared, partagée avec la bulle de l'icône)
             (sans DOM, sauf la copie de secours clipboard.ts, l'image allégée light-image.ts et image-file.ts : le
             format d'un fichier, sa réduction avant l'envoi sur un OffscreenCanvas, l'image collée) ; comme design/,
@@ -348,6 +354,21 @@ ajoutée à `app/styles.ts`, la scène branchée dans `app/Stage.tsx`, ses régl
 `<Jeu>Rules` (une `RulesModal` et ses `RulesSection`), `model.ts` (libellés et calculs, testés), ses annonces, et si besoin `<jeu>-step.tsx` (ses étapes dans la file des vues, avec les outils
 de `queue.ts`) ; puis une ligne dans `CardsStage.tsx` (la table, les règles) et, s'il a des étapes, dans
 `useCardsQueue.tsx`.
+
+## Le son (`openspec/changes/add-sound-player`)
+
+Le panneau a un seul volume, gardé sur l'appareil (`slp-sound`, `@slopesque/shared/media-wire`) : volume général ×
+volume de la page, gain perçu `(v/100)²`. Une **source** (`features/sound/store.ts`) se déclare par `registerSource`
+(`id`, `owner` — l'application —, `title`, `detail`, `state`, `audible`, `play()`, `pause()`), change par
+`updateSource`, part par la fonction rendue ; le lecteur et le haut-parleur de la bulle ne lisent que le store.
+
+Le son des sites du Navigateur : deux scripts de l'extension (`apps/extension/src/media-hook.js`, monde de la page :
+`play()`, l'autoplay, Web Audio, le volume virtuel ; `media-bridge.js`, monde isolé : le port vers le panneau),
+enregistrés à l'exécution par le service worker (`media-scripts.js`) tant que l'accès à tous les sites est donné,
+jamais dans le manifeste ; ils ne font rien hors d'une page de l'extension (`location.ancestorOrigins`). Le panneau
+(`features/sound/bridge.ts`) ne garde que les ports de son onglet et valide chaque message
+(`@slopesque/shared` `mediaFrameMessage`) ; un cadre se rattache à son application par son nom (`slp:web`), un
+cadre imbriqué par l'arbre des cadres ou son origine. Jamais de `postMessage`.
 
 ## Vérifier
 

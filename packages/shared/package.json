@@ -11,6 +11,10 @@
     "./unread": {
       "types": "./dist/unread.d.ts",
       "default": "./dist/unread.js"
+    },
+    "./media-wire": {
+      "types": "./dist/media-wire.d.ts",
+      "default": "./dist/media-wire.js"
     }
   },
   "files": [
