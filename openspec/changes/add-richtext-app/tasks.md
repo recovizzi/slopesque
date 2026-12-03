@@ -46,7 +46,7 @@
 
 - [x] 7.1 [e2e] `run/richtext-app.mjs` : écrire (titre, gras, liste, mention, image), aperçu, envoi, carte chez
       l'autre, lecture, mention, case en lecture seule, modification, 360 px ; captures
-- [ ] 7.2 [check] `openspec validate add-richtext-app --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e,
+- [x] 7.2 [check] `openspec validate add-richtext-app --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e,
       captures du kit
 
 ## 8. Tableaux (seconde phase)
