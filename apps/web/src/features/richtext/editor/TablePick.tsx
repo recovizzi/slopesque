@@ -82,6 +82,7 @@ export function TablePick({
   return (
     <Popover
       open={open}
+      className="rt-pick-wrap"
       onClose={() => setOpen(false)}
       trigger={
         <IconButton

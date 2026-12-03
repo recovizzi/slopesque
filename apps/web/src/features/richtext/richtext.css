@@ -6,6 +6,7 @@
   --rt-page-width: 720px;
   --rt-meter: 76px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a wide table scrolls in its frame, never widens the app */
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
 }
@@ -34,6 +35,7 @@
   padding: var(--space-4) var(--space-4) 0;
 }
 .rt-tools {
+  position: relative; /* « Nouveau tableau » opens at its right, tops aligned */
   align-self: flex-start;
   flex: none;
 }

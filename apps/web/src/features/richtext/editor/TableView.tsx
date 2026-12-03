@@ -7,7 +7,7 @@ import { TableMap } from '@tiptap/pm/tables';
 import { RICH_DOC_LIMITS } from '@slopesque/shared';
 import { cls, Icon, Pressable, ScrollArea } from '../../../design';
 import { useShort } from '../useShort';
-import { inCell } from './table';
+import { inCell, keep } from './table';
 import { TableBar } from './TableBar';
 
 export function TableView({ node, editor, getPos }: ReactNodeViewProps) {
@@ -46,6 +46,7 @@ export function TableView({ node, editor, getPos }: ReactNodeViewProps) {
             aria-label="Ajouter une colonne à droite"
             data-tip="Ajouter une colonne à droite"
             contentEditable={false}
+            onMouseDown={keep}
             onClick={() => add('col')}
           >
             <Icon name="plus" />
@@ -58,6 +59,7 @@ export function TableView({ node, editor, getPos }: ReactNodeViewProps) {
           aria-label="Ajouter une ligne en bas"
           data-tip="Ajouter une ligne en bas · ou Tab dans la dernière cellule"
           contentEditable={false}
+          onMouseDown={keep}
           onClick={() => add('row')}
         >
           <Icon name="plus" />

@@ -110,3 +110,7 @@ export const TableDoom = Extension.create({
 /** Tints the row or the column at the caret (null: none). */
 export const doom = (editor: Editor, what: Doom) =>
   editor.view.dispatch(editor.state.tr.setMeta(doomKey, what).setMeta('addToHistory', false));
+
+/** A press on the bands or the bar leaves the caret where it is (else the browser moves it out of the table, and they
+ *  go before the click). */
+export const keep = (e: { preventDefault: () => void }) => e.preventDefault();

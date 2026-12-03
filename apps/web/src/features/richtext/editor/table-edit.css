@@ -5,8 +5,6 @@
    8 × 8 grid, Colonnes and Lignes). */
 .rt-table-block {
   --rt-band: 22px;
-  --rt-pick-width: 272px;
-  --rt-step-input: 48px;
   position: relative;
   margin: var(--space-6) 0;
 }
@@ -81,8 +79,13 @@
   color: var(--danger);
 }
 
-/* the creation panel, at the right of its button */
+/* the creation panel, at the right of the tools (its wrapper leaves the placing to them) */
+.rt-pick-wrap {
+  position: static;
+}
 .rt-table-pick {
+  --rt-pick-width: 272px;
+  --rt-step-input: 48px;
   --panel-gap: var(--space-4);
   position: absolute;
   top: 0;

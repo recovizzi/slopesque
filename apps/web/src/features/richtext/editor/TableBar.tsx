@@ -10,7 +10,7 @@ import { useEditorState } from '@tiptap/react';
 import { useState, type ReactNode } from 'react';
 import { RICH_DOC_LIMITS, type DocCellAlign } from '@slopesque/shared';
 import { Button, ConfirmDialog, IconButton, Menu, MenuItem, Popover, type IconName } from '../../../design';
-import { doom, tableAt } from './table';
+import { doom, keep, tableAt } from './table';
 
 type Act = { icon: IconName; label: string; run: () => void; doom?: 'row' | 'col'; off?: string };
 
@@ -150,7 +150,7 @@ export function TableBar({
     </Pop>
   );
   return (
-    <div className="rt-table-bar" role="toolbar" aria-label="Tableau" contentEditable={false}>
+    <div className="rt-table-bar" role="toolbar" aria-label="Tableau" contentEditable={false} onMouseDown={keep}>
       {narrow ? menu('Ligne', 'rowBelow', row) : icons(row)}
       {!narrow && <span className="rt-table-sep" />}
       {narrow ? menu('Colonne', 'colRight', col) : icons(col)}
