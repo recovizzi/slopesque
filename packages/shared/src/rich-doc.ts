@@ -20,6 +20,10 @@ export const RICH_DOC_LIMITS = {
   depth: 6,
   nodes: 5_000,
   href: 2_048,
+  /** A table's columns and rows, and the tables of a document (the second phase: tables). */
+  tableCols: 8,
+  tableRows: 40,
+  tables: 5,
 } as const;
 
 export type DocSimpleMark = 'bold' | 'italic' | 'underline' | 'strike' | 'code';
@@ -75,7 +79,24 @@ export type DocBlock =
   | { type: 'codeBlock'; content: DocText[] }
   | { type: 'horizontalRule' };
 /** A block of the document itself: a media only there (between two blocks, never in a list nor a quote). */
-export type DocRootBlock = DocBlock | DocMedia;
+export type DocCellAlign = 'left' | 'center' | 'right';
+/** What a cell holds: lines of text, or a single media. */
+export type DocCellBlock = { type: 'paragraph'; content: DocInline[] } | DocMedia;
+export interface DocTableCell {
+  type: 'tableCell' | 'tableHeader';
+  attrs: { colspan: number; rowspan: number; align: DocCellAlign | null };
+  content: DocCellBlock[];
+}
+export interface DocTableRow {
+  type: 'tableRow';
+  content: DocTableCell[];
+}
+/** A table, at the document's root only: its rows of cells (checkTable says the grid is whole). */
+export interface DocTable {
+  type: 'table';
+  content: DocTableRow[];
+}
+export type DocRootBlock = DocBlock | DocMedia | DocTable;
 export interface RichDoc {
   v: 1;
   title: string;
@@ -147,7 +168,30 @@ const media = z.strictObject({
     caption: z.string().trim().max(L.caption).nullable(),
   }),
 });
-const rootBlock: z.ZodType<DocRootBlock> = z.lazy(() => z.union([media, block]));
+const paragraph = z.strictObject({ type: z.literal('paragraph'), content: many(inline) });
+const cell = z.strictObject({
+  type: z.enum(['tableCell', 'tableHeader']),
+  attrs: z.strictObject({
+    colspan: z.number().int().min(1).max(L.tableCols),
+    rowspan: z.number().int().min(1).max(L.tableRows),
+    align: z.enum(['left', 'center', 'right']).nullable(),
+  }),
+  // lines of text, or one media alone
+  content: z.union([z.array(paragraph).min(1).max(L.nodes), z.tuple([media])]),
+});
+const table = z.strictObject({
+  type: z.literal('table'),
+  content: z
+    .array(
+      z.strictObject({
+        type: z.literal('tableRow'),
+        content: z.array(cell).min(1).max(L.tableCols),
+      }),
+    )
+    .min(1)
+    .max(L.tableRows),
+});
+const rootBlock: z.ZodType<DocRootBlock> = z.lazy(() => z.union([media, table, block]));
 
 /** A document as an intent carries it: its shape only (checkDoc says the rest: limits, links, media). */
 export const richDoc: z.ZodType<RichDoc> = z.strictObject({

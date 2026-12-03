@@ -7,12 +7,15 @@ import { SPECIAL_MENTIONS, type MentionClaim, type SpecialMention } from './ment
 import {
   RICH_DOC_LIMITS,
   type DocBlock,
+  type DocCellBlock,
   type DocInline,
   type DocMediaAttrs,
   type DocRootBlock,
+  type DocTable,
   type DocText,
   type RichDoc,
 } from './rich-doc.js';
+import { tableGrid, TOO_MANY_TABLES } from './rich-doc-table.js';
 
 const L = RICH_DOC_LIMITS;
 type Node = DocRootBlock | DocInline | { type: string; content?: unknown[] };
@@ -62,6 +65,9 @@ export function docText(doc: RichDoc): { text: string; claims: MentionClaim[] } 
           break;
         case 'horizontalRule':
           break;
+        case 'table':
+          for (const row of b.content) for (const cell of row.content) blocks(cell.content);
+          break;
         default:
           for (const c of b.content) blocks(c.type === 'listItem' || c.type === 'taskItem' ? c.content : [c]);
       }
@@ -89,9 +95,17 @@ export function docChars(doc: RichDoc): number {
   return n;
 }
 
-/** Its media blocks, in their order. */
+/** Its tables. */
+export const docTables = (doc: RichDoc): DocTable[] => doc.content.filter(b => b.type === 'table');
+/** Its media, in their order (those of its tables' cells too). */
 export const docMedia = (doc: RichDoc): DocMediaAttrs[] =>
-  doc.content.flatMap(b => (b.type === 'media' ? [b.attrs] : []));
+  doc.content.flatMap(b =>
+    b.type === 'media'
+      ? [b.attrs]
+      : b.type === 'table'
+        ? b.content.flatMap(r => r.content.flatMap(c => c.content.flatMap(x => (x.type === 'media' ? [x.attrs] : []))))
+        : [],
+  );
 
 /** Its mentions' count. */
 const mentionCount = (doc: RichDoc) => [...walk(doc.content)].filter(([x]) => x.type === 'mention').length;
@@ -117,7 +131,10 @@ export function docSummary(doc: RichDoc): string {
     [count('sticker'), 'sticker', 'stickers'],
   ] as const;
   const said = pics.filter(([c]) => c > 0).map(([c, one, more]) => `${c} ${c > 1 ? more : one}`);
-  return said.length ? `${parts[0]} · ${said.join(', ')}` : parts[0]!;
+  if (said.length) parts.push(said.join(', '));
+  const tables = docTables(doc).length;
+  if (tables) parts.push(`${tables} tableau${tables > 1 ? 'x' : ''}`);
+  return parts.join(' · ');
 }
 
 const ALLOWED = /^https?:$/;
@@ -147,6 +164,12 @@ export function checkDoc(doc: RichDoc): string | null {
       if ((m.kind === 'gif') !== (m.gif !== null) || (m.kind === 'gif') === (m.ref !== null))
         return 'Une image du document est invalide.';
     }
+  }
+  const tables = docTables(doc);
+  if (tables.length > L.tables) return TOO_MANY_TABLES;
+  for (const t of tables) {
+    const grid = tableGrid(t);
+    if ('error' in grid) return grid.error;
   }
   const chars = docChars(doc);
   if (!chars && !docMedia(doc).length) return 'Le document est vide.';
@@ -186,12 +209,24 @@ export function renameEmojiInDoc(doc: RichDoc, from: string, to: string): RichDo
         return b;
     }
   };
-  const content = doc.content.map(b =>
+  const cellBlock = (b: DocCellBlock): DocCellBlock =>
     b.type === 'media'
       ? b.attrs.caption
         ? { ...b, attrs: { ...b.attrs, caption: re(b.attrs.caption) } }
         : b
-      : block(b),
+      : { ...b, content: inline(b.content) };
+  const content = doc.content.map((b): DocRootBlock =>
+    b.type === 'media'
+      ? cellBlock(b)
+      : b.type === 'table'
+        ? {
+            ...b,
+            content: b.content.map(r => ({
+              ...r,
+              content: r.content.map(c => ({ ...c, content: c.content.map(cellBlock) })),
+            })),
+          }
+        : block(b),
   );
   const title = re(doc.title);
   return changed ? { ...doc, title, content } : null;
