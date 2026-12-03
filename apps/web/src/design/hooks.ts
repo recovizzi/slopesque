@@ -48,7 +48,10 @@ export function pickDropped(files: readonly File[], accept: (f: File) => boolean
 export const isImage = (f: File) => f.type.startsWith('image/');
 
 export interface FileDropOptions {
-  onFile: (file: File) => void;
+  /** The first file taken. */
+  onFile?: (file: File) => void;
+  /** Every file taken, in their order (several dropped at once). */
+  onFiles?: (files: File[]) => void;
   /** Which file is taken: an image by default. */
   accept?: (file: File) => boolean;
   /** Off: the drag is ignored (the browser's own behaviour). */
@@ -58,7 +61,7 @@ export interface FileDropOptions {
 }
 
 /** A file dragged over an element and dropped on it: spread `bind` on the element, show a hint while `over`. */
-export function useFileDrop({ onFile, accept, enabled = true, contain }: FileDropOptions) {
+export function useFileDrop({ onFile, onFiles, accept = isImage, enabled = true, contain }: FileDropOptions) {
   const [over, setOver] = useState(false);
   const handle = (e: DragEvent<HTMLElement>) => {
     e.preventDefault();
@@ -78,8 +81,11 @@ export function useFileDrop({ onFile, accept, enabled = true, contain }: FileDro
       if (!enabled || !dragHasFiles(e.dataTransfer.types)) return;
       handle(e);
       setOver(false);
-      const file = pickDropped([...e.dataTransfer.files], accept);
-      if (file) onFile(file);
+      const files = [...e.dataTransfer.files];
+      const file = pickDropped(files, accept),
+        all = files.filter(accept);
+      if (file) onFile?.(file);
+      if (all.length) onFiles?.(all);
     },
   };
   return { over: over && enabled, bind };

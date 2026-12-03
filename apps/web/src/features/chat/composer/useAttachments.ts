@@ -3,21 +3,12 @@
 // sticker (kept in the room's library) or a custom emoji of the room (its name asked); a sticker of the library or a
 // GIF chosen. The picture then waits above the field, to go with a text or alone (or as a screamer).
 import { useState, type RefObject } from 'react';
-import { IMAGE_ERRORS, type GifRef } from '@slopesque/shared';
+import type { GifRef } from '@slopesque/shared';
 import { request, upload } from '../../../app/net';
 import { useStore } from '../../../app/store';
 import { NAME, suggestName, type CustomEmoji } from '../../../lib/emoji';
-import { fits, heavyAsItIs, heavyRefusal, refusal, sniffFile } from '../../../lib/image-file';
+import { readPicture, type Picked } from '../../../lib/image-file';
 
-interface Picked {
-  file: File;
-  url: string;
-  w: number;
-  h: number;
-  /** The browser shows it (a HEIC or a TIFF can't be: sent as it is, the server reads it). */
-  preview: boolean;
-  error: string;
-}
 /** A picture waiting above the field: an image not sent yet (sent with the message), a sticker of the room, a GIF. */
 export type Attach =
   | { kind: 'image'; file: File; url: string; w: number; h: number; preview: boolean }
@@ -27,28 +18,6 @@ export type Attach =
 /** A dropped or pasted picture while editing a message: refused (openspec add-message-edit, update-image-formats). */
 export const EDITING_PICTURE_NOTE =
   "Pendant une modification, seuls les emoji s'ajoutent : envoie l'image dans un nouveau message.";
-
-/** A file read as a picture (its format from its bytes, its size), or why it can't be one — past 50 MB, an animation
- *  or a picture the browser can't show is refused at once (nothing can lighten it: update-image-formats). */
-async function read(file: File): Promise<Picked> {
-  const url = URL.createObjectURL(file);
-  const sniffed = await sniffFile(file);
-  const refused = refusal(sniffed) ?? heavyAsItIs(file, sniffed); // too heavy, and nothing could lighten it
-  if (refused || !sniffed || 'refused' in sniffed)
-    return { file, url, w: 0, h: 0, preview: false, error: refused ?? '' };
-  const img = new Image();
-  img.src = url;
-  try {
-    await img.decode();
-  } catch {
-    // a format the browser can't show goes without its preview; any other, unreadable, is broken
-    // (too heavy, it can't be lightened either: refused for its weight)
-    const unseen = sniffed.format === 'heic' || sniffed.format === 'tiff';
-    const error = !unseen ? IMAGE_ERRORS.unreadable : fits(file) ? '' : heavyRefusal(file.size);
-    return { file, url, w: 0, h: 0, preview: false, error };
-  }
-  return { file, url, w: img.naturalWidth, h: img.naturalHeight, preview: true, error: '' };
-}
 
 export function useAttachments(inputRef: RefObject<HTMLInputElement | null>, custom: CustomEmoji[]) {
   const set = useStore(s => s.set);
@@ -84,7 +53,7 @@ export function useAttachments(inputRef: RefObject<HTMLInputElement | null>, cus
     setNaming(null);
     set({ note: '' });
     setPicked('loading');
-    setPicked(await read(file));
+    setPicked(await readPicture(file));
   }
 
   /** The file chosen becomes an image (waiting), a sticker (kept in the room's library, then waiting) or an emoji. */
