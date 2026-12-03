@@ -109,7 +109,7 @@ stickers, fenêtre d'emoji) écrit l'onglet voulu et ferme la fiche dans la mém
 
 `bigEmoji(text, custom)` (`lib/emoji.ts`) : le texte, espaces mis à part, n'est fait que d'emoji (un graphème
 pictographique, ou un `:nom:` du salon), au plus `BIG_EMOJI_MAX` (2). Le message (`text`, sans image) prend
-`.is-big-emoji` : emoji standard et personnalisés agrandis.
+`.msg-big` : emoji standard et personnalisés agrandis.
 
 ### 12. La bibliothèque
 

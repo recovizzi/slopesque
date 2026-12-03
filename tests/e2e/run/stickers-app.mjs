@@ -112,6 +112,7 @@ export async function stickersApp({ B, a, b }) {
     (await pop.locator('.emoji-manage').textContent()).includes('emoji du salon'),
     'emoji window: its « Gérer » line',
   );
+  await shot(b.page, '46c2-emoji-window-manage');
   await pop.getByRole('button', { name: 'Gérer' }).click();
   check(
     (await until(async () => (await libB.locator('.lib').count()) === 1, 8000)) &&

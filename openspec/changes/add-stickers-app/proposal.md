@@ -77,3 +77,10 @@ afin de pouvoir les renommer, supprimer ou en ajouter de nouveaux directement av
 - « Insérer » écrit `:nom: ` (avec une espace) au curseur du champ du chat.
 - Un sticker dont l'image est déjà dans la bibliothèque n'est pas ajouté deux fois (comme aujourd'hui) : il ne prend
   pas de place.
+- Liste de revue : « Envoyer aussi dans le chat » **décoché** au départ ; le bouton du bas dit « Ajouter l'image » pour
+  un seul fichier, « Ajouter les N » sinon ; un fichier qui n'est pas une image lisible bloque l'envoi jusqu'à ce qu'on
+  l'écarte (✕) ; un refus du serveur (nom pris entre-temps, bibliothèque pleine) reste sur sa carte et se retente au
+  prochain « Ajouter ».
+- Le bouton de tri montre le nom court de l'ordre (« Récents », « Anciens », « A → Z », « Z → A », « GIF »,
+  « Fixes ») ; la recherche ignore la casse et les `:` tapés autour d'un nom.
+- « Envoyer » (sticker ou emoji) confirme par une bulle « Sticker envoyé » / « Emoji envoyé ».
