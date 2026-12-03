@@ -4,7 +4,8 @@
 // Escape is then the viewer's), its message's reactions, « Réagir » (the emoji window) and « Répondre » (the reader
 // closes, the reply waits in the chat's field). It follows its message live, and closes when the message is gone (a
 // Toast) or the room changes. « Aperçu »: the app's draft as the room will read it, « Continuer à écrire » and the
-// app's action (greyed with its reason); its links through the chat's menu too, never a tab at once.
+// app's action (greyed with its reason); its links through the chat's menu too, never a tab at once. While a menu or
+// the image viewer is open, Escape is theirs.
 import { useEffect, useState } from 'react';
 import { docSummary, type MessageView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
@@ -63,7 +64,7 @@ function ReadView({ m, leaving }: { m: MessageView; leaving: boolean }) {
       onDismiss={leaveReader}
       leaving={leaving}
       onClosed={closeReader}
-      escape={!viewer && !picking}
+      escape={!viewer && !picking && !links.menu}
       head={
         <>
           <Author id={m.from} members={c.members} me={c.me} />
@@ -118,6 +119,7 @@ function PreviewDoc({ draft, action, leaving }: { draft: Draft; action: PreviewA
       onDismiss={leaveReader}
       leaving={leaving}
       onClosed={closeReader}
+      escape={!links.menu}
       head={
         <>
           <Badge tone="accent" icon="eye">
