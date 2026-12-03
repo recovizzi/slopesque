@@ -59,5 +59,8 @@ export const LIMITS = {
   chatRefresh: 30, // a join with the device's messages: its last 30 refreshed (reactions, votes)
 } as const;
 
+/** A room's library (openspec: add-stickers-app): this many stickers and custom emoji at most; one more is refused. */
+export const LIBRARY_LIMITS = { stickers: 60, emoji: 100 } as const;
+
 /** Storage room (openspec: data-retention, Place disponible). */
 export const STORAGE = { warnRatio: 0.9, refuseRatio: 0.98 } as const;

@@ -1,5 +1,6 @@
 export * from './away.js';
 export * from './constants.js';
+export * from './emoji-rename.js';
 export * from './env.js';
 export * from './images.js';
 export * from './mentions.js';

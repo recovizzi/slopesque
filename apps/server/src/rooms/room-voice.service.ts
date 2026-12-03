@@ -3,6 +3,7 @@
 // session only) unless it is general.
 import { Injectable } from '@nestjs/common';
 import { ChatService } from '../chat/chat.service.js';
+import type { MessageData } from '../db/schema.js';
 import { RoomEvents } from './room-events.js';
 import type { RoomRt } from './room-rt.js';
 import { scopeOf } from './room-rules.js';
@@ -14,8 +15,9 @@ export class RoomVoice {
     private readonly events: RoomEvents,
   ) {}
 
-  async say(rt: RoomRt, text: string, general = false) {
-    const message = await this.chat.send(rt.room.id, null, text, null, 'system', general ? null : scopeOf(rt));
+  /** `data`: what the line keeps besides its text (`literal`: its ranges shown as plain text, add-stickers-app). */
+  async say(rt: RoomRt, text: string, general = false, data: MessageData | null = null) {
+    const message = await this.chat.send(rt.room.id, null, text, null, 'system', general ? null : scopeOf(rt), data);
     this.events.emit(rt, { type: 'message', message });
     return message;
   }

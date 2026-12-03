@@ -135,6 +135,9 @@ export const messages = pgTable(
     scope: text('scope'), // a game's system line: the activity's session (« cards#12 »), shown only during it
     createdAt: at('created_at'),
     editedAt: timestamp('edited_at', { withTimezone: true }), // its text's last edit by its author (add-message-edit)
+    // the server rewrote it (add-stickers-app): an emoji renamed in its text, a sticker deleted from it, its quote
+    // changed — a device that kept it gets it again at its next join (ChatService.since)
+    rewrittenAt: timestamp('rewritten_at', { withTimezone: true }),
   },
   t => [index('messages_room').on(t.roomId, t.id), index('messages_created').on(t.createdAt)],
 );
@@ -154,7 +157,13 @@ export const reactions = pgTable(
   t => [primaryKey({ columns: [t.messageId, t.accountId, t.emoji] })],
 );
 
-/** The room's sticker library: removed, or its picture gone → the sticker goes. */
+/** Who last changed a picture of the room's library, and when (null: never; openspec add-stickers-app). */
+const updated = () => ({
+  updatedBy: uuid('updated_by').references(() => accounts.id, { onDelete: 'set null' }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }),
+});
+
+/** The room's sticker library (60 at most: LIBRARY_LIMITS): removed, or its picture gone → the sticker goes. */
 export const stickers = pgTable(
   'stickers',
   {
@@ -166,14 +175,18 @@ export const stickers = pgTable(
       .notNull()
       .references(() => media.id, { onDelete: 'cascade' }),
     addedBy: uuid('added_by').references(() => accounts.id, { onDelete: 'set null' }),
+    createdAt: at('created_at'),
     usedAt: at('used_at'),
+    ...updated(),
   },
   t => [index('stickers_room').on(t.roomId)],
 );
 
+/** The room's custom emoji (100 at most): `:name:` in a text; its `id` stays when it is renamed. */
 export const customEmoji = pgTable(
   'custom_emoji',
   {
+    id: uuid('id').notNull().unique().defaultRandom(),
     roomId: uuid('room_id')
       .notNull()
       .references(() => rooms.id, { onDelete: 'cascade' }),
@@ -183,6 +196,7 @@ export const customEmoji = pgTable(
       .references(() => media.id, { onDelete: 'cascade' }),
     addedBy: uuid('added_by').references(() => accounts.id, { onDelete: 'set null' }),
     createdAt: at('created_at'),
+    ...updated(),
   },
   t => [primaryKey({ columns: [t.roomId, t.name] })],
 );

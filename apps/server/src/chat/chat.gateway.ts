@@ -1,5 +1,5 @@
 // The chat's intents (openspec: chat-activity): messages, reactions, pictures (a ticket, then the upload over HTTP),
-// GIF, stickers, emoji, my photo in the room.
+// GIF, stickers, emoji (added, renamed, deleted: add-stickers-app), my photo in the room.
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
 import type { Socket } from 'socket.io';
 import { AccountsService } from '../accounts/accounts.service.js';
@@ -125,6 +125,16 @@ export class ChatGateway {
   @SubscribeMessage('sticker:remove')
   stickerRemove(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'sticker:remove', b, (v, rt) => this.library.removeSticker(rt, v.id));
+  }
+
+  @SubscribeMessage('emoji:rename')
+  emojiRename(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+    return this.intents.inRoom(s, 'emoji:rename', b, (v, rt, me) => this.library.renameEmoji(rt, me, v.id, v.name));
+  }
+
+  @SubscribeMessage('emoji:remove')
+  emojiRemove(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+    return this.intents.inRoom(s, 'emoji:remove', b, (v, rt, me) => this.library.removeEmoji(rt, me, v.id));
   }
 
   @SubscribeMessage('emoji:add')

@@ -7,6 +7,7 @@ import { GifService } from '../external/gif.service.js';
 import { PreviewService } from '../external/preview.service.js';
 import { MediaModule } from '../media/media.module.js';
 import { RealtimeModule } from '../realtime/realtime.module.js';
+import { ChatRewrites } from './chat-rewrites.service.js';
 import { ChatRoom } from './chat-room.service.js';
 import { ChatGateway } from './chat.gateway.js';
 import { RoomLibrary } from './library.service.js';
@@ -14,7 +15,7 @@ import { MessagesModule } from './messages.module.js';
 
 @Module({
   imports: [MessagesModule, MediaModule, AccountsModule, CacheModule, RealtimeModule],
-  providers: [ChatRoom, RoomLibrary, PreviewService, GifService, ChatGateway],
+  providers: [ChatRoom, ChatRewrites, RoomLibrary, PreviewService, GifService, ChatGateway],
   exports: [ChatRoom, RoomLibrary],
 })
 export class ChatModule {}
