@@ -7,6 +7,7 @@ import { holdemIntents, type HoldemResults } from './cards/holdem.js';
 import { tarotIntents, type TarotResults } from './cards/tarot.js';
 import { chatIntents, type ChatResults } from './chat.js';
 import { diskIntents, type DiskResults } from './disk.js';
+import { docIntents, type DocResults } from './doc.js';
 import { effectsIntents, type EffectsResults } from './effects.js';
 import { palmaresIntents, type PalmaresResults } from './palmares.js';
 import { pollIntents, type PollResults } from './poll.js';
@@ -18,6 +19,7 @@ export const intents = {
   ...chatIntents,
   ...diskIntents,
   ...pollIntents,
+  ...docIntents,
   ...wheelIntents,
   ...palmaresIntents,
   ...cardsIntents,
@@ -43,6 +45,7 @@ export interface IntentResults
     ChatResults,
     DiskResults,
     PollResults,
+    DocResults,
     WheelResults,
     PalmaresResults,
     CardsResults,
