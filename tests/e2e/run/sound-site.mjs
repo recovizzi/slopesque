@@ -34,14 +34,35 @@ const PAGE = `<!doctype html><html lang="fr"><head><title>${TITLE}</title></head
 <audio id="tone" src="/tone.wav" loop></audio>
 <button id="go" style="font:inherit;padding:8px 16px" onclick="document.getElementById('tone').play()">Lancer le son</button>
 <script>document.getElementById('tone').volume = 0.8</script></body></html>`;
+// SON-004: the same tone, and what a site does when it leaves it — another page without a reload (a single-page site:
+// its media unloaded, as YouTube does), the media removed, a link to another page (a silent one)
+const LEAVING = PAGE.replace(
+  '</button>',
+  `</button> <button id="spa" style="font:inherit;padding:8px 16px">Autre page sans recharger</button>
+<button id="drop" style="font:inherit;padding:8px 16px">Retirer le son</button>
+<a id="next" href="/autre" style="color:#ffd166">Une page sans son</a>
+<script>
+document.getElementById('spa').onclick = () => {
+  const a = document.getElementById('tone');
+  a.removeAttribute('src');
+  a.load();
+  history.pushState(null, '', '/ailleurs');
+  document.title = document.querySelector('h1').textContent = 'Ailleurs';
+};
+document.getElementById('drop').onclick = () => document.getElementById('tone').remove();
+</script>`,
+);
+const SILENT =
+  '<!doctype html><html lang="fr"><head><title>Sans son</title></head><body><h1>Sans son</h1></body></html>';
 
-/** The test site served in the player `P`'s browser. */
+/** The test site served in the player `P`'s browser (`/quitter`: its page with the ways to leave the tone). */
 export async function serveSoundSite(P) {
-  await P.ctx.route(`${SOUND_SITE}/**`, r =>
-    r.request().url().endsWith('/tone.wav')
-      ? r.fulfill({ contentType: 'audio/wav', body: WAV })
-      : r.fulfill({ contentType: 'text/html', body: PAGE }),
-  );
+  await P.ctx.route(`${SOUND_SITE}/**`, r => {
+    const path = new URL(r.request().url()).pathname;
+    if (path === '/tone.wav') return r.fulfill({ contentType: 'audio/wav', body: WAV });
+    const body = path === '/quitter' ? LEAVING : path === '/autre' ? SILENT : PAGE;
+    return r.fulfill({ contentType: 'text/html', body });
+  });
 }
 
 /** The site's frame in the page of `p`, once loaded. */
