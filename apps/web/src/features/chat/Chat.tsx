@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
-import { DropZone, Note } from '../../design';
+import { DropZone, Note, type RichInputHandle } from '../../design';
 import { loadCodes, type CustomEmoji } from '../../lib/emoji';
 import { ChatModals } from './ChatModals';
 import { Composer } from './composer/Composer';
@@ -29,7 +29,7 @@ export function Chat({ stage = false }: { stage?: boolean }) {
     note = useStore(s => s.note),
     set = useStore(s => s.set);
   const custom: CustomEmoji[] = useMemo(() => emoji.map(e => ({ name: e.name, url: e.url, by: e.by ?? '' })), [emoji]);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<RichInputHandle>(null);
   const files = useAttachments(inputRef, custom);
   const [replyTo, setReplyTo] = useState<MessageView | null>(null);
   const [edit, setEdit] = useState<Editing | null>(null);

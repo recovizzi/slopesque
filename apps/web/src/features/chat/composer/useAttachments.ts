@@ -6,6 +6,7 @@ import { useState, type RefObject } from 'react';
 import type { GifRef } from '@slopesque/shared';
 import { request, upload } from '../../../app/net';
 import { useStore } from '../../../app/store';
+import type { RichInputHandle } from '../../../design';
 import { NAME, suggestName, type CustomEmoji } from '../../../lib/emoji';
 import { readPicture, type Picked } from '../../../lib/image-file';
 
@@ -19,7 +20,7 @@ export type Attach =
 export const EDITING_PICTURE_NOTE =
   "Pendant une modification, seuls les emoji s'ajoutent : envoie l'image dans un nouveau message.";
 
-export function useAttachments(inputRef: RefObject<HTMLInputElement | null>, custom: CustomEmoji[]) {
+export function useAttachments(inputRef: RefObject<RichInputHandle | null>, custom: CustomEmoji[]) {
   const set = useStore(s => s.set);
   const [attach, setAttach] = useState<Attach | null>(null),
     [sending, setSending] = useState(false);

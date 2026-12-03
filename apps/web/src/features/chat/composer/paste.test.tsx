@@ -3,8 +3,9 @@
 // champ »): the same as a dropped file (the upload panel, its refusals named by format); a text pasted stays a text;
 // while editing a message, refused by the note of a dropped one.
 import type { AccountView, MemberView, MessageView, RoomState } from '@slopesque/shared';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { chatField, valueOf } from './field.testing';
 
 const sent: { ev: string; body: unknown }[] = [];
 let answer: { ok: true; value: null } | { ok: false; error: string } = { ok: true, value: null };
@@ -57,7 +58,7 @@ afterEach(() => {
   useStore.setState({ room: null, account: null, note: '' });
 });
 
-const field = () => screen.getByRole<HTMLInputElement>('textbox');
+const field = chatField;
 const panel = () => document.querySelector('.chat-panel.upload');
 const paste = (files: File[], text = '') =>
   act(() => {
@@ -70,7 +71,7 @@ test('an image pasted: the upload panel, as for a dropped file', async () => {
   render(<Chat />);
   paste([shot()]);
   await vi.waitFor(() => expect(panel()?.textContent).toContain('image.png'));
-  expect(field().value).toBe('');
+  expect(valueOf(field())).toBe('');
 });
 
 test('an SVG pasted: refused, its format named', async () => {
@@ -97,7 +98,7 @@ test('an image pasted while editing: refused by the note, the edit goes on', asy
   expect(useStore.getState().note).toBe(
     "Pendant une modification, seuls les emoji s'ajoutent : envoie l'image dans un nouveau message.",
   );
-  expect(field().value).toBe('on jou ?');
+  expect(valueOf(field())).toBe('on jou ?');
   await Promise.resolve();
   expect(panel()).toBeNull();
 });

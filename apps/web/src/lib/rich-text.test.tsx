@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
 import { RichText } from '../design/composites/RichText';
-import { parseRich } from './rich-text';
+import { customEmojiSpans, parseRich } from './rich-text';
 
 const custom = [
   { name: 'pepe', url: 'https://cdn.test/pepe.png', by: '' },
@@ -211,5 +211,15 @@ describe('literal ranges (openspec: add-stickers-app: the names of an emoji rena
     expect(parseRich(':pepe:', { custom, literal: [{ at: 3, len: 9 }] })).toEqual([
       { kind: 'custom', name: 'pepe', url: 'https://cdn.test/pepe.png' },
     ]);
+  });
+});
+
+describe('customEmojiSpans (the chat field, openspec add-stickers-app)', () => {
+  test("the room's `:name:` where a message shows them: an unknown one, or one in a link, left out", () => {
+    expect(customEmojiSpans('a :pepe: :inconnu::ok_2: example.com/:pepe:', custom)).toEqual([
+      { at: 2, len: 6, src: 'https://cdn.test/pepe.png' },
+      { at: 18, len: 6, src: 'https://cdn.test/ok.png' },
+    ]);
+    expect(customEmojiSpans(':pepe:', [])).toEqual([]);
   });
 });

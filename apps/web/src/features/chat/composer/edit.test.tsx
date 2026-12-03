@@ -8,6 +8,7 @@ import type { AccountView, MemberView, MessageView, RoomState } from '@slopesque
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { chatField, valueOf } from './field.testing';
 
 const sent: { ev: string; body: unknown }[] = [];
 let answer: { ok: true; value: null } | { ok: false; error: string } = { ok: true, value: null };
@@ -61,7 +62,7 @@ afterEach(() => {
   useStore.setState({ room: null, account: null, note: '' });
 });
 
-const field = () => screen.getByRole<HTMLInputElement>('textbox');
+const field = chatField;
 const barOf = (id: number) => document.querySelector(`[data-msg="${id}"] .react-bar`)!;
 const click = (el: Element) => act(() => fireEvent.click(el));
 const pencil = () => click(barOf(1).querySelector('[aria-label="Modifier"]')!);
@@ -72,8 +73,8 @@ test('the pencil: the bar shows the message, the field its text; Entrée replace
   render(<Chat />);
   await user.type(field(), 'à plus');
   pencil();
-  expect(field().value).toBe('on jou ?');
-  expect(field().placeholder).toBe('Modifier ton message…');
+  expect(valueOf(field())).toBe('on jou ?');
+  expect(field().getAttribute('aria-placeholder')).toBe('Modifier ton message…');
   expect(editBar()!.textContent).toContain('Modifier ton message');
   expect(editBar()!.querySelector('.reply-quote')!.textContent).toBe('on jou ?');
   await user.clear(field());
@@ -84,7 +85,7 @@ test('the pencil: the bar shows the message, the field its text; Entrée replace
     body: { id: 1, text: 'on joue @Hugo ?', mentions: [{ id: 'hugo', at: 8 }], removeMedia: false },
   });
   await vi.waitFor(() => expect(editBar()).toBeNull());
-  expect(field().value).toBe('à plus'); // the draft, untouched meanwhile
+  expect(valueOf(field())).toBe('à plus'); // the draft, untouched meanwhile
   expect(screen.getByLabelText('Fichier, sticker, GIF, emoji')).not.toBeNull();
 });
 
@@ -97,11 +98,11 @@ test('✕ and Échap cancel the edit, nothing sent; the draft on the device neve
   expect(JSON.stringify({ ...localStorage })).not.toContain('modifié');
   await user.keyboard('{Escape}');
   expect(editBar()).toBeNull();
-  expect(field().value).toBe('brouillon');
+  expect(valueOf(field())).toBe('brouillon');
   pencil();
   click(screen.getByLabelText('Annuler la modification'));
   expect(editBar()).toBeNull();
-  expect(field().value).toBe('brouillon');
+  expect(valueOf(field())).toBe('brouillon');
   expect(sent).toEqual([]);
 });
 
@@ -131,7 +132,7 @@ test('the bar follows the message as it is now; a refusal keeps the edit and say
   await user.type(field(), '!{Enter}');
   await vi.waitFor(() => expect(useStore.getState().note).toBe('Ce message ne peut plus être modifié.'));
   expect(editBar()).not.toBeNull();
-  expect(field().value).toBe('on jou ?!');
+  expect(valueOf(field())).toBe('on jou ?!');
 });
 
 test('an empty text is not sent; « / » is text while editing', async () => {
@@ -178,7 +179,7 @@ test('a picture alone: editable, taken off (put back by the arrow in the same co
   const id = withPicture();
   render(<Chat />);
   click(barOf(id).querySelector('[aria-label="Modifier"]')!);
-  expect(field().value).toBe('');
+  expect(valueOf(field())).toBe('');
   const take = screen.getByRole('button', { name: "Retirer l'image" });
   expect(editBar()!.querySelector('.edit-thumb img')!.getAttribute('src')).toBe('https://x.test/media/3');
   click(take);
@@ -228,7 +229,7 @@ test('a file dropped while editing is refused: the edit goes on, nothing waits',
     "Pendant une modification, seuls les emoji s'ajoutent : envoie l'image dans un nouveau message.",
   );
   expect(editBar()).not.toBeNull();
-  expect(field().value).toBe('on jou ?');
+  expect(valueOf(field())).toBe('on jou ?');
   expect(document.querySelector('.chat-panel.upload')).toBeNull();
 });
 
@@ -244,7 +245,7 @@ test('↑ in the empty field edits my last message still editable; not with a te
   await user.click(field());
   await user.keyboard('{ArrowUp}');
   expect(editBar()!.querySelector('.reply-quote')!.textContent).toBe('deuxième'); // mine, the latest
-  expect(field().value).toBe('deuxième');
+  expect(valueOf(field())).toBe('deuxième');
   await user.keyboard('{Escape}');
   await user.type(field(), 'x{ArrowUp}');
   expect(editBar()).toBeNull(); // a text in the field: the caret's arrow

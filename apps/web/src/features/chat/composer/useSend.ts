@@ -7,6 +7,7 @@ import type { FormEvent, RefObject } from 'react';
 import { findMentions, type IntentName, type MessageView } from '@slopesque/shared';
 import { request, upload } from '../../../app/net';
 import { useStore } from '../../../app/store';
+import type { RichInputHandle } from '../../../design';
 import { expandCodes, loadCodes, type CustomEmoji } from '../../../lib/emoji';
 import { lightImage } from '../../../lib/light-image';
 import { useApps } from '../../apps/store';
@@ -32,7 +33,7 @@ interface SendDeps {
   setReplyTo: (m: MessageView | null) => void;
   files: Attachments;
   custom: CustomEmoji[];
-  inputRef: RefObject<HTMLInputElement | null>;
+  inputRef: RefObject<RichInputHandle | null>;
   hideSuggestions: () => void;
   onModal: (m: ChatModal) => void;
   /** The members taken from the suggestions after « @ » (the latest first): they win over a namesake. */
@@ -76,8 +77,9 @@ export function useSend(d: SendDeps) {
    *  the server answered — into the first field of the activity a command opened: a late answer must not take it. */
   const refocus = () => {
     const input = d.inputRef.current,
-      at = input?.ownerDocument.activeElement;
-    if (input && (!at || at === input.ownerDocument.body || input.form?.contains(at))) input.focus();
+      el = input?.element,
+      at = el?.ownerDocument.activeElement;
+    if (input && el && (!at || at === el.ownerDocument.body || el.closest('form')?.contains(at))) input.focus();
   };
 
   /** A command (from the field, or a suggestion that runs it): what its outcome says — a note, a window, an intent

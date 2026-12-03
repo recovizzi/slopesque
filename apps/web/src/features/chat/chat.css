@@ -61,9 +61,8 @@
   padding: var(--space-4);
   border-top: 1px solid var(--border);
 }
-.chat-form input {
+.chat-field {
   flex: 1;
-  min-width: 0;
 }
 /* the chat: in the left drawer, or filling the stage in the Chat activity */
 .chat-box {
