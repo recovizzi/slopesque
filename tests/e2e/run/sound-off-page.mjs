@@ -20,19 +20,30 @@ export async function soundOffPage({ b }) {
   /** No source left (the player's Play disabled: nothing listed), the bubble without its speaker. */
   const none = () => until(async () => (await play.isDisabled()) && !(await speaking()), 5000);
   /** The site's own media, read in its page: [paused, in the page, how many media in the page]. */
+  const page = () => b.page.frames().find(x => x.url().startsWith(`${SOUND_SITE}/hors-page`));
   const media = name =>
-    b.page
-      .frames()
-      .find(x => x.url().startsWith(`${SOUND_SITE}/hors-page`))
-      ?.evaluate(
-        k => [window[k]?.paused, window[k]?.isConnected, document.querySelectorAll('audio, video').length],
-        name,
-      );
+    page()?.evaluate(
+      k => [window[k]?.paused, window[k]?.isConnected, document.querySelectorAll('audio, video').length],
+      name,
+    );
 
   await openBrowser(f);
   await field.fill(`${SOUND_SITE.replace('https://', '')}/hors-page`);
   await field.press('Enter');
   await site.locator('#go').click();
+  // a protected title may play in the Navigateur: its frame and the panel's delegate encrypted-media (ClearKey here:
+  // Playwright's Chromium has no Widevine; without the delegation, a SecurityError)
+  const keys = await page()?.evaluate(() =>
+    navigator
+      .requestMediaKeySystemAccess('org.w3.clearkey', [
+        { initDataTypes: ['webm'], audioCapabilities: [{ contentType: 'audio/webm; codecs="opus"' }] },
+      ])
+      .then(
+        () => 'granted',
+        e => e.name,
+      ),
+  );
+  check(keys === 'granted', `the Navigateur: encrypted media allowed in the site's frame (key system: ${keys})`);
   check(
     (await until(async () => (await media('__a'))?.join() === 'false,false,0', 8000)) &&
       (await until(speaking, 8000)) &&
