@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import { DOC_EDIT_WINDOW, docSummary, type MemberView, type MessageView } from '@slopesque/shared';
 import { useServerNow } from '../../app/hooks';
 import { useStore } from '../../app/store';
-import { Button, cssVars, Icon, Panel, RichText } from '../../design';
+import { Button, cls, cssVars, Icon, Panel, RichText } from '../../design';
 import type { CustomEmoji } from '../../lib/emoji';
 import { appColor, appOf } from '../apps/registry';
 import { APP, cardBlocks, docDataOf, minutesLeft, thumbOf } from './model';
@@ -51,7 +51,7 @@ export function DocCard({ m, members, me, custom, edited, onEdit, onLink }: Prop
   const thumb = thumbOf(data),
     lines = cardBlocks(data.doc);
   return (
-    <Panel pad="sm" className="rt-card">
+    <Panel pad="sm" className={cls('rt-card', lines.some(b => b.type === 'table') && 'has-table')}>
       <div className="rt-card-head">
         <span className="rt-card-icon" style={ICON}>
           <Icon name="richText" />

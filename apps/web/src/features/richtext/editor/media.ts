@@ -1,7 +1,8 @@
 // Media put in the document (openspec: add-richtext-app, « Médias »): images (a file chosen, pasted or dropped: shown
 // at once from the device, uploaded as a chat picture — usage `chat` —, its node then holds the server's id and
 // address; refused or failed, the node goes, or the picture it replaced comes back), a GIF (its provider's link), a
-// sticker of the room (its id). 20 at most; inserted at the caret (or where dropped), or in place of a media.
+// sticker of the room (its id). 20 at most (a table's cells included); inserted at the caret (or where dropped), or in
+// place of a media; in a table's cell, alone in an empty one.
 import type { Editor } from '@tiptap/core';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { RICH_DOC_LIMITS, type GifRef, type StickerView } from '@slopesque/shared';
@@ -10,6 +11,7 @@ import { useStore } from '../../../app/store';
 import { readPicture } from '../../../lib/image-file';
 import type { MediaViewAttrs } from '../convert';
 import { DEFAULT_SIZE, TOO_MANY_MEDIA } from '../model';
+import { cellPos } from './table';
 
 type Attrs = MediaViewAttrs & { upload: string | null };
 
@@ -23,13 +25,16 @@ const base = (kind: Attrs['kind']) => ({
   upload: null,
 });
 
+/** The document's media, those of its tables' cells too. */
 export function mediaCount(doc: PmNode) {
   let n = 0;
-  doc.forEach(b => {
+  doc.descendants(b => {
     if (b.type.name === 'media') n++;
+    return b.type.name !== 'paragraph';
   });
   return n;
 }
+export const CELL_TAKEN = 'Un média va seul dans une cellule : choisis une cellule vide.';
 
 function find(editor: Editor, token: string): { pos: number; node: PmNode } | null {
   let found: { pos: number; node: PmNode } | null = null;
@@ -44,15 +49,31 @@ function find(editor: Editor, token: string): { pos: number; node: PmNode } | nu
 function put(editor: Editor, attrs: Partial<Attrs>, at: number | null, replace: boolean) {
   if (replace && at !== null) {
     const old = editor.state.doc.nodeAt(at);
-    if (old?.type.name !== 'media') return;
+    if (old?.type.name !== 'media') return false;
     const keep =
       old.attrs.kind === attrs.kind ? { size: old.attrs.size, align: old.attrs.align, caption: old.attrs.caption } : {};
     editor.view.dispatch(editor.state.tr.setNodeMarkup(at, undefined, { ...attrs, ...keep }));
-    return;
+    return true;
   }
   const node = { type: 'media', attrs };
+  // in a table's cell: the media alone, in an empty cell
+  const cell = at === null ? cellPos(editor.state) : null;
+  if (cell !== null) {
+    const c = editor.state.doc.nodeAt(cell)!;
+    if (c.textContent || c.firstChild?.type.name === 'media' || c.childCount > 1) {
+      useStore.getState().fail(CELL_TAKEN);
+      return false;
+    }
+    editor
+      .chain()
+      .focus()
+      .insertContentAt({ from: cell + 1, to: cell + c.nodeSize - 1 }, node)
+      .run();
+    return true;
+  }
   const chain = editor.chain().focus();
   (at === null ? chain.insertContent(node) : chain.insertContentAt(at, node)).run();
+  return true;
 }
 
 /** Room for `n` more media: as many as fit (a word when some are left out). */

@@ -1,7 +1,7 @@
 // The editor's schema and behaviours (openspec: add-richtext-app, design decisions 2 to 4): Tiptap's starter kit
 // (paragraphs, Titre 1 and 2, bold, italic, underline, strike, code, code block, quote, lists, separator, line break,
 // links — http and https only, an address typed or pasted becomes one, a URL pasted on a selection links it —, undo),
-// the checklists (`[] ` starts one), the placeholder, the document of blocks and media, the room's emoji and the
+// the checklists (`[] ` starts one), the tables (table.ts), the placeholder, the document of blocks and media, the room's emoji and the
 // mentions, their suggestions, Ctrl+K (the link window), and the text past 10 000 characters marked (`.rt-over`).
 import { Extension } from '@tiptap/core';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
@@ -13,6 +13,7 @@ import { StarterKit } from '@tiptap/starter-kit';
 import { charCount, linkAllowed, RICH_DOC_LIMITS } from '@slopesque/shared';
 import { DocNode, EmojiNode, MediaNode, MentionNode } from './nodes';
 import { SuggestExtension, type SuggestBridge } from './suggest';
+import { TableDoom, tableExtensions } from './table';
 
 /** The text past the limit, from the first character too many: counted as the server counts (docText). */
 export function overDecorations(doc: PmNode, max: number = RICH_DOC_LIMITS.chars) {
@@ -92,6 +93,8 @@ export function editorExtensions(bridge: { current: SuggestBridge | null }, onLi
         HTMLAttributes: { class: 'rt-link', target: null, rel: 'noopener noreferrer nofollow' },
       },
     }),
+    ...tableExtensions,
+    TableDoom,
     TaskList.configure(cls('rt-tasks')),
     TaskItem.configure({ nested: true, ...cls('rt-task') }),
     Placeholder.configure({ placeholder: PLACEHOLDER }),

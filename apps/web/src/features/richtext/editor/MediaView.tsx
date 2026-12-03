@@ -8,7 +8,7 @@ import { RICH_DOC_LIMITS, type DocMediaAlign, type DocMediaSize } from '@slopesq
 import { Badge, Button, cls, Icon, IconButton, Segmented, TextInput } from '../../../design';
 import type { MediaViewAttrs } from '../convert';
 import { ALIGNS, goneLabel, MEDIA_NAME, sizeOptions } from '../model';
-import { frameVars } from '../view/DocView';
+import { frameVars } from '../view/DocFigure';
 import { askPick } from './picks';
 
 export function MediaView({ node, selected, updateAttributes, deleteNode, getPos }: ReactNodeViewProps) {

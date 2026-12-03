@@ -2,9 +2,14 @@
 // add-richtext-app, design decision 2). To the document: only the allowed nodes, marks and attributes, every field
 // written (`content: []`, `marks: []`), a room's emoji (an `emoji` node) as its text `:name:`, a code block's text
 // without marks, a media's picture taken apart (the draft's `pictures`). Back: the room's `:name:` of a text as emoji
-// nodes, each media with its picture's address and size (for the editor's view). Pure (convert.test.ts).
+// nodes, each media with its picture's address and size (for the editor's view); a table's rows and cells (their spans
+// and alignment, their lines or their media), Tiptap's column widths left out. Pure (convert.test.ts).
 import type {
   DocBlock,
+  DocCellBlock,
+  DocMedia,
+  DocTable,
+  DocTableCell,
   DocInline,
   DocListItem,
   DocMark,
@@ -97,34 +102,70 @@ const taskItem = (n: PmNode): DocTaskItem => ({
   content: blocks(n.content),
 });
 
+/** A media node as the document keeps it (its picture put apart in `pictures`), or null without a kind. */
+function mediaFrom(n: PmNode, pictures: Draft['pictures']): DocMedia | null {
+  const a = n.attrs as Partial<MediaViewAttrs> | undefined;
+  if (!a?.kind) return null;
+  const caption = typeof a.caption === 'string' && a.caption.trim() ? a.caption.trim() : null;
+  if (a.ref)
+    pictures[a.ref] = a.src
+      ? { src: a.src, full: null, w: a.w ?? 0, h: a.h ?? 0, animated: a.animated ?? false }
+      : null;
+  return {
+    type: 'media',
+    attrs: {
+      kind: a.kind,
+      ref: a.ref ?? null,
+      gif: a.gif ?? null,
+      size: a.size ?? 'm',
+      align: a.align ?? 'left',
+      caption: a.kind === 'sticker' ? null : caption,
+    },
+  };
+}
+
+const ALIGNS = new Set(['left', 'center', 'right']);
+const span = (v: unknown, max: number) =>
+  typeof v === 'number' && Number.isInteger(v) ? Math.min(Math.max(v, 1), max) : 1;
+/** A table: its rows and cells (their spans and alignment; their lines, or their media alone). */
+function tableFrom(n: PmNode, pictures: Draft['pictures']): DocTable {
+  const cell = (c: PmNode): DocTableCell => {
+    const media = (c.content ?? []).find(x => x.type === 'media');
+    const m = media && mediaFrom(media, pictures);
+    const content: DocCellBlock[] = m
+      ? [m]
+      : (c.content ?? [])
+          .filter(x => x.type === 'paragraph')
+          .map(x => ({ type: 'paragraph' as const, content: inline(x.content) }));
+    const align = c.attrs?.align;
+    return {
+      type: c.type === 'tableHeader' ? 'tableHeader' : 'tableCell',
+      attrs: {
+        colspan: span(c.attrs?.colspan, 8),
+        rowspan: span(c.attrs?.rowspan, 40),
+        align: typeof align === 'string' && ALIGNS.has(align) ? (align as DocTableCell['attrs']['align']) : null,
+      },
+      content: content.length ? content : [{ type: 'paragraph', content: [] }],
+    };
+  };
+  return {
+    type: 'table',
+    content: (n.content ?? [])
+      .filter(r => r.type === 'tableRow')
+      .map(r => ({
+        type: 'tableRow' as const,
+        content: (r.content ?? []).filter(c => c.type === 'tableCell' || c.type === 'tableHeader').map(cell),
+      })),
+  };
+}
+
 /** The editor's document (and the title written above it) as the server keeps it, and the pictures it shows. */
 export function fromEditor(json: PmNode, title: string): Draft {
   const pictures: Draft['pictures'] = {};
   const content: DocRootBlock[] = [];
   for (const n of json.content ?? []) {
-    if (n.type !== 'media') {
-      const b = block(n);
-      if (b) content.push(b);
-      continue;
-    }
-    const a = n.attrs as Partial<MediaViewAttrs> | undefined;
-    if (!a?.kind) continue;
-    const caption = typeof a.caption === 'string' && a.caption.trim() ? a.caption.trim() : null;
-    content.push({
-      type: 'media',
-      attrs: {
-        kind: a.kind,
-        ref: a.ref ?? null,
-        gif: a.gif ?? null,
-        size: a.size ?? 'm',
-        align: a.align ?? 'left',
-        caption: a.kind === 'sticker' ? null : caption,
-      },
-    });
-    if (a.ref)
-      pictures[a.ref] = a.src
-        ? { src: a.src, full: null, w: a.w ?? 0, h: a.h ?? 0, animated: a.animated ?? false }
-        : null;
+    const b = n.type === 'media' ? mediaFrom(n, pictures) : n.type === 'table' ? tableFrom(n, pictures) : block(n);
+    if (b) content.push(b);
   }
   if (!content.length) content.push({ type: 'paragraph', content: [] });
   return { doc: { v: 1, title: title.trim(), content }, pictures };
@@ -168,17 +209,35 @@ function blockToEditor(b: DocBlock, custom: ReadonlySet<string>): PmNode {
   }
 }
 
+/** A media as the editor shows it: its attributes and its picture (from `pictures`; a GIF from its link). */
+function mediaToEditor(m: DocMedia, pictures: Draft['pictures']): PmNode {
+  const a = m.attrs,
+    p = a.ref ? pictures[a.ref] : null;
+  const pic = a.gif
+    ? { src: a.gif.url, w: a.gif.w, h: a.gif.h, animated: true }
+    : { src: p?.src ?? null, w: p?.w ?? 0, h: p?.h ?? 0, animated: p?.animated ?? false };
+  return { type: 'media', attrs: { ...a, ...pic } satisfies MediaViewAttrs };
+}
+
 /** The document as the editor takes it: its room emoji (`custom`: the room's names) as nodes, each media with its
- *  picture (from `pictures`; a GIF from its link; none: shown as gone). */
+ *  picture (from `pictures`; a GIF from its link; none: shown as gone), its tables with their cells. */
 export function toEditor(draft: Draft, custom: ReadonlySet<string>): PmNode {
   const content = draft.doc.content.map((b): PmNode => {
-    if (b.type !== 'media') return blockToEditor(b, custom);
-    const a = b.attrs,
-      p = a.ref ? draft.pictures[a.ref] : null;
-    const pic = a.gif
-      ? { src: a.gif.url, w: a.gif.w, h: a.gif.h, animated: true }
-      : { src: p?.src ?? null, w: p?.w ?? 0, h: p?.h ?? 0, animated: p?.animated ?? false };
-    return { type: 'media', attrs: { ...a, ...pic } satisfies MediaViewAttrs };
+    if (b.type === 'media') return mediaToEditor(b, draft.pictures);
+    if (b.type !== 'table') return blockToEditor(b, custom);
+    return {
+      type: 'table',
+      content: b.content.map(r => ({
+        type: 'tableRow',
+        content: r.content.map(c => ({
+          type: c.type,
+          attrs: { ...c.attrs, colwidth: null },
+          content: c.content.map(x =>
+            x.type === 'media' ? mediaToEditor(x, draft.pictures) : blockToEditor(x, custom),
+          ),
+        })),
+      })),
+    };
   });
   return { type: 'doc', content };
 }

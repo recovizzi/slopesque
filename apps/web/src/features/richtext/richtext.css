@@ -202,6 +202,12 @@
   align-items: flex-start;
   gap: var(--space-4);
 }
+.rt-card.has-table {
+  --rt-card-lines: 10em; /* a table's real beginning shows */
+}
+.rt-card-text .rt-table {
+  font-size: var(--text-sm);
+}
 .rt-card-text {
   --rt-text: var(--text-md);
   flex: 1;

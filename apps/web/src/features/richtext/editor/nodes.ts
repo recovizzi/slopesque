@@ -1,5 +1,5 @@
-// The editor's own nodes (openspec: add-richtext-app, design decisions 2 and 4): the document (blocks and media, the
-// media only at its root), a media block (an image, a GIF, a sticker: its picture, size, alignment and caption; its
+// The editor's own nodes (openspec: add-richtext-app, design decisions 2 and 4): the document (blocks, media and
+// tables, at its root only; a media in a table's cell too), a media block (an image, a GIF, a sticker: its picture, size, alignment and caption; its
 // bar while selected: MediaView), a room's emoji in the text (its picture, kept as `:name:`), a mention (`@Nom`, an
 // atom: erased whole). Their HTML is the clipboard's (a copy within the editor keeps them); a picture pasted from a
 // page is not one of them (never fetched).
@@ -9,7 +9,7 @@ import { ReactNodeViewRenderer } from '@tiptap/react';
 import { EmojiView } from './EmojiView';
 import { MediaView } from './MediaView';
 
-export const DocNode = Node.create({ name: 'doc', topNode: true, content: '(block | media)+' });
+export const DocNode = Node.create({ name: 'doc', topNode: true, content: '(block | media | rtTable)+' });
 
 const data = (name: string, read: (v: string) => unknown = v => v, write: (v: unknown) => string = String) => ({
   default: null,

@@ -1,14 +1,19 @@
 // The editor of the app (openspec: add-richtext-app, design decisions 2 and 5): Tiptap on the app's draft — read once
 // when it opens (the draft, or the document being edited), kept on the device a moment after each change (at once
 // before an edit takes its place: open.ts onFlush) —, the title beside it, the draft as the server will take it
-// (convert.ts) for the counter, the preview and the sending. A picture pasted or dropped is uploaded (media.ts); the
-// suggestions are React's (useSuggest).
+// (convert.ts) for the counter, the preview and the sending. A picture pasted or dropped is uploaded (media.ts); a table
+// pasted is cut to the limits (table-paste.ts); the suggestions are React's (useSuggest).
+import { Fragment, Slice } from '@tiptap/pm/model';
 import { useEditor } from '@tiptap/react';
+import { RICH_DOC_LIMITS } from '@slopesque/shared';
+import { useStore } from '../../app/store';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { fromEditor, toEditor, type PmNode } from './convert';
 import { editorExtensions } from './editor/extensions';
 import { addImages } from './editor/media';
 import type { SuggestBridge } from './editor/suggest';
+import { tableCount } from './editor/table';
+import { cropPasted } from './editor/table-paste';
 import type { Draft } from './model';
 import { draftMemory, onFlush } from './open';
 import { useCustomEmoji } from './useDocContext';
@@ -48,6 +53,13 @@ export function useDocEditor(bridge: { current: SuggestBridge | null }, onLink: 
       content: toEditor(start, new Set(custom.map(c => c.name))),
       editorProps: {
         attributes: { class: 'rt-doc rt-editor', 'aria-label': 'Texte du document', 'aria-multiline': 'true' },
+        transformPasted: (slice, view) => {
+          const json = (slice.content.toJSON() ?? []) as PmNode[];
+          if (!json.some(n => n.type === 'table')) return slice;
+          const r = cropPasted(json, RICH_DOC_LIMITS.tables - tableCount(view.state.doc));
+          if (r.note) useStore.getState().fail(r.note);
+          return new Slice(Fragment.fromJSON(view.state.schema, r.nodes), slice.openStart, slice.openEnd);
+        },
         handlePaste: (view, e) => {
           const files = imagesOf(e.clipboardData);
           if (!files.length || e.clipboardData?.getData('text/html')) return false;

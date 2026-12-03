@@ -1,9 +1,79 @@
 // The icons of the text editor's tools (openspec: add-richtext-app): the marks, the paragraph styles, the lists and
-// blocks, a media's alignment, the history. Drawn as the registry's (24 × 24 grid, stroked with currentColor, 2 px,
+// blocks, a media's alignment, the history, the tables (create, rows and columns, headers, merge and split). Drawn as the registry's (24 × 24 grid, stroked with currentColor, 2 px,
 // round ends) and merged into ICONS (icons.tsx): <Icon name="bold" />. Kept apart so the registry stays short.
 import type { ReactElement } from 'react';
 
 export const EDITOR_ICONS = {
+  table: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M3 9.5h18M3 14.5h18M9 4v16M15 4v16" />
+    </>
+  ),
+  rowAbove: (
+    <>
+      <rect x="3" y="11" width="18" height="9" rx="1.5" />
+      <path d="M3 15.5h18M9 11v9M15 11v9M12 2.5v6M9 5.5h6" />
+    </>
+  ),
+  rowBelow: (
+    <>
+      <rect x="3" y="4" width="18" height="9" rx="1.5" />
+      <path d="M3 8.5h18M9 4v9M15 4v9M12 15.5v6M9 18.5h6" />
+    </>
+  ),
+  rowRemove: (
+    <>
+      <path d="M3 4.5h18M3 19.5h18" strokeOpacity=".45" />
+      <rect x="3" y="8.5" width="18" height="7" rx="1.5" />
+      <path d="m10 10.5 4 3M14 10.5l-4 3" />
+    </>
+  ),
+  colLeft: (
+    <>
+      <rect x="11" y="3" width="9" height="18" rx="1.5" />
+      <path d="M15.5 3v18M11 9h9M11 15h9M2.5 12h6M5.5 9v6" />
+    </>
+  ),
+  colRight: (
+    <>
+      <rect x="4" y="3" width="9" height="18" rx="1.5" />
+      <path d="M8.5 3v18M4 9h9M4 15h9M15.5 12h6M18.5 9v6" />
+    </>
+  ),
+  colRemove: (
+    <>
+      <path d="M4.5 3v18M19.5 3v18" strokeOpacity=".45" />
+      <rect x="8.5" y="3" width="7" height="18" rx="1.5" />
+      <path d="m10.5 10 3 4M13.5 10l-3 4" />
+    </>
+  ),
+  headerRow: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <rect x="3" y="4" width="18" height="6" rx="2" fill="currentColor" fillOpacity=".35" stroke="none" />
+      <path d="M3 10h18M3 15h18M9 10v10M15 10v10" />
+    </>
+  ),
+  headerCol: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <rect x="3" y="4" width="6" height="16" rx="2" fill="currentColor" fillOpacity=".35" stroke="none" />
+      <path d="M9 4v16M15 4v16M9 10h12M9 15h12" />
+    </>
+  ),
+  merge: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M12 5v3M12 16v3M6 12h4M8.5 10l2 2-2 2M18 12h-4M15.5 10l-2 2 2 2" />
+    </>
+  ),
+  split: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M12 5v14M10 12H6M7.5 10l-2 2 2 2M14 12h4M16.5 10l2 2-2 2" />
+    </>
+  ),
   bold: <path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z" />,
   italic: <path d="M19 4h-9M14 20H5M15 4 9 20" />,
   underline: <path d="M6 4v6a6 6 0 0 0 12 0V4M4 20h16" />,

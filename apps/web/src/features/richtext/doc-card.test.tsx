@@ -2,7 +2,7 @@
 // A document in the chat (openspec: add-richtext-app, « Document dans le chat », « Lire un document en entier »): its
 // card in the list (title, « Texte riche · N caractères · 1 image », its first lines, the thumbnail, marked when it
 // mentions me), « Lire en entier » opening the reader (the whole document, its checkbox read only), « Modifier ·
-// encore N min » for its author within 15 minutes only, the pencil of its bar gone after 15 minutes.
+// encore N min » for its author within 15 minutes only, the pencil of its bar gone after 15 minutes; a table counted in the summary, its beginning in the card, its merged cells in the reader.
 import {
   DOC_EDIT_WINDOW,
   type AccountView,
@@ -106,4 +106,35 @@ test('« Modifier · encore N min » for its author within 15 minutes, gone afte
   const { container } = render(list());
   expect(container.querySelector('[data-msg="1"] .rt-card-actions')!.textContent).toContain('Modifier · encore 14 min');
   expect(container.querySelector('[data-msg="2"] .rt-card-actions')!.textContent).not.toContain('Modifier');
+});
+
+test('a table: counted in the summary, its beginning in the card, read whole with its merged cells', () => {
+  const td = (t: string, colspan = 1) => ({
+    type: 'tableCell' as const,
+    attrs: { colspan, rowspan: 1, align: null },
+    content: [{ type: 'paragraph' as const, content: [text(t)] }],
+  });
+  const table: RichDoc = {
+    v: 1,
+    title: 'Scores',
+    content: [
+      {
+        type: 'table',
+        content: [
+          { type: 'tableRow', content: [td('Léa'), td('12')] },
+          { type: 'tableRow', content: [td('Égalité', 2)] },
+        ],
+      },
+    ],
+  };
+  const m = docMsg(1, 'lea', 60_000);
+  seed('hugo', [{ ...m, data: { doc: table, pictures: {}, mentions: [] } }]);
+  const { container } = render(list());
+  const card = container.querySelector('[data-msg="1"] .rt-card')!;
+  expect(card.classList.contains('has-table')).toBe(true);
+  expect(card.querySelector('.rt-card-meta')!.textContent).toMatch(/^Texte riche · \d+ caractères · 1 tableau$/);
+  expect(card.querySelector('.rt-card-text .rt-table-frame .rt-table td')!.textContent).toBe('Léa');
+  act(() => (card.querySelector('.rt-card-actions button') as HTMLButtonElement).click());
+  const merged = document.querySelector('.rt-reader .rt-table tr:last-child td')!;
+  expect(merged.getAttribute('colspan')).toBe('2');
 });

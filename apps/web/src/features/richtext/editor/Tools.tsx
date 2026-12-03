@@ -1,12 +1,15 @@
 // The editor's tools (openspec: add-richtext-app, « Barre d'outils », the user's choice B): a vertical bar at the
 // left of the page, each button's name and shortcut in the library's tooltip, the marks at the caret pressed
 // (`aria-pressed`). The style (Texte, Titre 1, Titre 2), the lists and the blocks behind a button that opens its menu
-// to the right; « Insérer »: an image, a GIF, a sticker, an emoji, a mention. A short panel (under 420 px high) puts
+// to the right; « Tableau » (TablePick); « Insérer »: an image, a GIF, a sticker, an emoji, a mention. A short panel (under 420 px high) puts
 // the blocks and the history behind « ⋯ ».
 import { useEditorState, type Editor } from '@tiptap/react';
 import { useRef, useState, type ReactNode } from 'react';
 import { FileInput, IconButton, Menu, MenuItem, Popover, Toolbar, type IconName } from '../../../design';
+import { RICH_DOC_LIMITS, TOO_MANY_TABLES } from '@slopesque/shared';
 import { addImages, startMention } from './media';
+import { tableCount } from './table';
+import { TablePick } from './TablePick';
 import { askPick } from './picks';
 
 interface Props {
@@ -65,6 +68,8 @@ export function Tools({ editor, short, onLink }: Props) {
       tasks: e.isActive('taskList'),
       quote: e.isActive('blockquote'),
       pre: e.isActive('codeBlock'),
+      inTable: e.isActive('table'),
+      tables: tableCount(e.state.doc),
       undo: e.can().undo(),
       redo: e.can().redo(),
     }),
@@ -181,6 +186,12 @@ export function Tools({ editor, short, onLink }: Props) {
           {blocks}
         </ToolMenu>
       )}
+      <TablePick
+        reason={
+          s.inTable ? 'Pas de tableau dans un tableau.' : s.tables >= RICH_DOC_LIMITS.tables ? TOO_MANY_TABLES : null
+        }
+        onCreate={(cols, rows, header) => run().insertTable({ cols, rows, withHeaderRow: header }).run()}
+      />
       <span ref={insert} className="rt-tools-insert">
         <ToolMenu icon="plus" label="Insérer">
           {close => {
