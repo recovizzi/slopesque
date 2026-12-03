@@ -5,7 +5,7 @@
 // size and caption between an image and a GIF. A headless editor on the same schema (no React views).
 import { Editor } from '@tiptap/core';
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
-import { TextSelection } from '@tiptap/pm/state';
+import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { StarterKit } from '@tiptap/starter-kit';
 import type { GifRef, StickerView, UploadResult } from '@slopesque/shared';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -150,7 +150,7 @@ test('Remplacer in a cell: the new image there, its alignment, size and caption 
   });
 });
 
-test('Remplacer by a GIF keeps size and caption, by a sticker only the alignment', () => {
+test('Remplacer by a GIF keeps size and caption (the media still selected), by a sticker only the alignment', () => {
   const gif: GifRef = {
     id: 'x',
     provider: 'tenor',
@@ -160,7 +160,10 @@ test('Remplacer by a GIF keeps size and caption, by a sticker only the alignment
     title: 'x',
     original: null,
   };
+  editor.view.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, posOf('old'))));
   addGif(editor, gif, posOf('old'));
+  expect(editor.state.selection).toBeInstanceOf(NodeSelection); // still selected: its bar stays
+  expect((editor.state.selection as NodeSelection).node.attrs.kind).toBe('gif');
   expect(media()[0]).toMatchObject({ at: 'root', attrs: { kind: 'gif', size: 's', align: 'center', caption: 'Vue' } });
   const st: StickerView = {
     id: 'st',

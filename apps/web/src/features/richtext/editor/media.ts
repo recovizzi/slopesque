@@ -6,6 +6,7 @@
 // cell, alone in an empty one. An upload's end finds its node wherever it is (a cell's too).
 import type { Editor } from '@tiptap/core';
 import type { Node as PmNode } from '@tiptap/pm/model';
+import { NodeSelection, type Transaction } from '@tiptap/pm/state';
 import { RICH_DOC_LIMITS, type GifRef, type StickerView } from '@slopesque/shared';
 import { upload } from '../../../app/net';
 import { useStore } from '../../../app/store';
@@ -48,6 +49,14 @@ export function findUpload(doc: PmNode, token: string): { pos: number; node: PmN
   return found;
 }
 
+/** `attrs` on the media at `pos` (its node replaced), still selected if it was. */
+function markup(tr: Transaction, pos: number, attrs: Record<string, unknown>) {
+  const was = tr.selection instanceof NodeSelection && tr.selection.from === pos;
+  tr.setNodeMarkup(pos, undefined, attrs);
+  if (was) tr.setSelection(NodeSelection.create(tr.doc, pos));
+  return tr;
+}
+
 /** What a media replaced by one of `kind` hands on: its alignment; its size and caption when both are pictures (an
  *  image, a GIF) or both stickers. */
 export function kept(old: Pick<Attrs, 'kind' | 'size' | 'align' | 'caption'>, kind: Attrs['kind']) {
@@ -62,7 +71,7 @@ function put(editor: Editor, attrs: Partial<Attrs> & Pick<Attrs, 'kind'>, at: nu
     const old = editor.state.doc.nodeAt(at);
     if (old?.type.name !== 'media') return false;
     const keep = kept(old.attrs as Attrs, attrs.kind);
-    editor.view.dispatch(editor.state.tr.setNodeMarkup(at, undefined, { ...attrs, ...keep }));
+    editor.view.dispatch(markup(editor.state.tr, at, { ...attrs, ...keep }));
     return true;
   }
   const node = { type: 'media', attrs };
@@ -120,10 +129,10 @@ export async function addImages(editor: Editor, files: File[], at: number | null
     const tr = editor.state.tr;
     if (!r.ok) {
       st.fail(r.error);
-      if (before) tr.setNodeMarkup(now.pos, undefined, before);
+      if (before) markup(tr, now.pos, before);
       else tr.delete(now.pos, now.pos + now.node.nodeSize);
     } else
-      tr.setNodeMarkup(now.pos, undefined, {
+      markup(tr, now.pos, {
         ...now.node.attrs,
         ref: r.value.id,
         src: r.value.url,
