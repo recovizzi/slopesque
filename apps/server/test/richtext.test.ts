@@ -3,106 +3,17 @@
 // when the server says so (links, limits, pictures, strangers), edited 15 minutes after sending or 15 minutes after its
 // opening (the message's times moved back in the database), never by `chat:edit`; quoted by its title; followed by an
 // emoji's rename and a sticker's deletion; counted in the unread badge with its mention.
-import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import net from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { io, type Socket } from 'socket.io-client';
 import postgres from 'postgres';
-import sharp from 'sharp';
-import { newCode } from '@slopesque/engines';
-import {
-  DOC_EDIT_WINDOW,
-  mentionsOf,
-  PROTOCOL_VERSION,
-  type Ack,
-  type Hello,
-  type RichDoc,
-  type RoomState,
-  type StickerView,
-  type UploadResult,
-} from '@slopesque/shared';
+import { DOC_EDIT_WINDOW, mentionsOf, type RoomState } from '@slopesque/shared';
 import { loadEnv } from '../src/config/env.js';
 import { nextEvent } from './helpers.js';
-import { at, bold, dataOf, doc, media, net10, p, t, table, td } from './richtext-fixtures.js';
+import { dbUp, harness, type Player } from './richtext-harness.js';
+import { at, bold, dataOf, doc, media, net10, p, t } from './richtext-fixtures.js';
 
-const PORT = 23202 + Number(process.env.TEST_PORT_OFFSET ?? 0),
-  URL = `http://localhost:${PORT}`;
-const up = await new Promise<boolean>(res => {
-  const s = net
-    .connect(23432, 'localhost')
-    .on('connect', () => {
-      s.destroy();
-      res(true);
-    })
-    .on('error', () => res(false));
-});
-const env = {
-  ...process.env,
-  PORT: String(PORT),
-  PUBLIC_URL: URL,
-  LOG_LEVEL: 'warn',
-  CODE_ATTEMPTS_PER_MINUTE: '1000',
-};
-let server: ChildProcess | null = null;
-const ask = <T>(s: Socket, ev: string, body: unknown = {}) => s.emitWithAck(ev, body) as Promise<Ack<T>>;
-const newRoom = () =>
-  execFileSync(process.execPath, ['dist/admin.js', 'rooms:create'], { env, encoding: 'utf8' }).match(
-    /[A-Z0-9]{4}-[A-Z0-9]{4}/,
-  )![0];
+const { URL, ask, newRoom, player, upload, sticker, post, refused, start, stop } = harness(23202);
 
-async function player(name: string, key: string) {
-  const code = newCode();
-  const s = io(URL, {
-    auth: { code, protocol: PROTOCOL_VERSION, version: '0.1.0' },
-    transports: ['websocket'],
-    forceNew: true,
-    reconnection: false,
-    extraHeaders: { 'x-forwarded-for': net10() },
-  });
-  const hello = await new Promise<Hello>(r => s.once('hello', r));
-  await ask(s, 'profile:update', { name });
-  const j = await ask<RoomState>(s, 'room:join', { key, after: null });
-  if (!j.ok) throw new Error(j.error);
-  return { s, code, id: hello.account.id, last: j.value.chat.messages.at(-1)?.id ?? 0 };
-}
-type Player = Awaited<ReturnType<typeof player>>;
-
-/** A new picture each time: its upload for `usage`. */
-async function upload(p: Player, usage: 'chat' | 'sticker' | 'emoji') {
-  const [r, g, b] = [0, 0, 0].map(() => Math.floor(Math.random() * 256)) as [number, number, number];
-  const body = await sharp({ create: { width: 64, height: 48, channels: 3, background: { r, g, b } } })
-    .png()
-    .toBuffer();
-  const t = await ask<{ ticket: string; url: string }>(p.s, 'media:ticket', { usage });
-  if (!t.ok) throw new Error(t.error);
-  const res = (await (
-    await fetch(t.value.url, { method: 'POST', headers: { 'x-ticket': t.value.ticket }, body })
-  ).json()) as UploadResult;
-  if (!res.ok) throw new Error(res.error);
-  return res.value;
-}
-async function sticker(p: Player) {
-  const r = await ask<StickerView>(p.s, 'sticker:add', { mediaId: (await upload(p, 'sticker')).id, send: false });
-  if (!r.ok) throw new Error(r.error);
-  return r.value;
-}
-
-/** `from` sends `d`: the message as `to` got it. */
-async function post(from: Player, to: Player, d: RichDoc) {
-  const got = nextEvent(to.s, 'message', e => e.message.kind === 'doc' && e.message.from === from.id);
-  const r = await ask<{ id: number }>(from.s, 'doc:post', { doc: d });
-  expect(r.ok, JSON.stringify(r)).toBe(true);
-  const m = (await got).message;
-  expect(m.id).toBe((r as { value: { id: number } }).value.id);
-  return m;
-}
-const refused = async (pl: Player, d: unknown) => {
-  const r = await ask(pl.s, 'doc:post', { doc: d });
-  expect(r.ok).toBe(false);
-  return (r as { error: string }).error;
-};
-
-describe.skipIf(!up)('Texte riche documents', () => {
+describe.skipIf(!dbUp)('Texte riche documents', () => {
   let db: postgres.Sql;
   const players: Player[] = [];
   const pair = async () => {
@@ -117,21 +28,13 @@ describe.skipIf(!up)('Texte riche documents', () => {
     db`update messages set created_at = now() - make_interval(secs => ${ms / 1000}),
       edit_opened_at = ${opened === null ? null : db`now() - make_interval(secs => ${opened / 1000})`} where id = ${id}`;
   beforeAll(async () => {
-    server = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
-    for (let i = 0; i < 50; i++) {
-      try {
-        if ((await fetch(`${URL}/api/health`)).ok) break;
-      } catch {
-        /* starting */
-      }
-      await new Promise(r => setTimeout(r, 200));
-    }
+    await start();
     db = postgres(loadEnv().DATABASE_URL, { max: 1, onnotice: () => {} });
   }, 20_000);
   afterAll(async () => {
     for (const x of players) x.s.close();
     await db?.end();
-    server?.kill();
+    stop();
   });
 
   it('a document arrives as a message: its title, its pictures, its mentions relabelled', async () => {
@@ -204,35 +107,6 @@ describe.skipIf(!up)('Texte riche documents', () => {
     expect(await refused(a, doc('x', media('image', st.id)))).toBe(
       "Une image du document n'est plus disponible : remplace-la.",
     );
-  });
-
-  it('a table: merged cells, a mention and an image in its cells; a malformed or too big one refused', async () => {
-    const { a, b } = await pair();
-    const img = await upload(a, 'chat');
-    const cell = (text: string) => p(t(text));
-    const m = await post(
-      a,
-      b,
-      doc(
-        'Scores',
-        table(
-          [td([cell('Joueur')], 1, 1, true), td([cell('Points')], 1, 1, true)],
-          [td([p(at(b.id, 'Hug'))]), td([cell('+120')])],
-          [td([media('image', img.id)], 2)],
-        ),
-      ),
-    );
-    const data = dataOf(m);
-    expect(data.pictures[img.id]).not.toBeNull();
-    expect(mentionsOf(m.data)).toEqual([{ id: b.id, at: expect.any(Number), len: 5 }]);
-    const [row] = await db`select text from messages where id = ${m.id}`;
-    expect(row!.text).toBe('Scores\nJoueur\nPoints\n@Hugo\n+120');
-    const ragged = table([td([cell('a')]), td([cell('b')])], [td([cell('c')], 1, 2)]);
-    expect(await refused(a, doc('x', ragged))).toBe('Ce tableau est mal formé.');
-    const wide = table(Array.from({ length: 9 }, () => td([cell('x')])));
-    expect(await refused(a, doc('x', wide))).toBeTruthy();
-    const one = table([td([cell('x')])]);
-    expect(await refused(a, doc('x', one, one, one, one, one, one))).toBe('5 tableaux au plus dans un document.');
   });
 
   it('its author edits it within 15 minutes: everyone gets it, a new mention kept', async () => {
