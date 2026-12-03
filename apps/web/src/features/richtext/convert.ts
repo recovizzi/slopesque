@@ -171,6 +171,10 @@ function tableFrom(n: PmNode, pictures: Draft['pictures']): DocTable {
   };
 }
 
+/** An image still uploading (its `upload` token) anywhere in the editor's document, a table's cells included. */
+export const uploadingIn = (n: PmNode): boolean =>
+  (n.type === 'media' && !!n.attrs?.upload) || (n.content ?? []).some(uploadingIn);
+
 /** The editor's document (and the title written above it) as the server keeps it, and the pictures it shows. */
 export function fromEditor(json: PmNode, title: string): Draft {
   const pictures: Draft['pictures'] = {};

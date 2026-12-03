@@ -88,14 +88,26 @@ plus** (au-delà, l'insertion est refusée avec un message). Un média cliqué M
 montrer une petite barre : les **tailles rapides** (image et GIF : « Petite » ⅓, « Moyenne » ⅔, « Pleine largeur » ;
 sticker : « Petit » 96 px, « Grand » 160 px), l'**alignement** gauche, centre ou droite, « Légende » (image et GIF :
 une ligne de texte sous l'image, 200 caractères au plus), « Remplacer » et « Retirer » (aussi Suppr. et Retour
-arrière). Un média MUST se déplacer en le glissant par sa poignée ou par Alt+↑ et Alt+↓. Une image MUST suivre les
+arrière). « Remplacer » MUST ouvrir, sous le bouton, le choix des médias d'« Insérer » (Image, GIF, Sticker) ; le
+média choisi MUST prendre la place du média sélectionné, au même endroit (dans le document ou dans sa cellule), en
+gardant son alignement, sa taille entre une image et un GIF (un sticker prend la sienne) et sa légende entre une image
+et un GIF. Un média MUST se déplacer en le glissant par sa poignée ou par Alt+↑ et Alt+↓. Une image MUST suivre les
 règles du chat (formats acceptés, réduction sur l'appareil, poids ; SVG refusé). Une image n'est jamais agrandie
-au-delà de sa taille.
+au-delà de sa taille. Une image en cours d'envoi MUST montrer « Envoi… » et empêcher l'envoi du document (« Une image
+est encore en cours d'envoi. ») ; son envoi fini, où qu'elle soit (dans le document ou dans une cellule), elle MUST
+montrer l'image du serveur et ne plus rien empêcher ; refusée, elle MUST disparaître (ou le média qu'elle remplaçait
+revenir) avec le message du refus.
 
 #### Scenario: Une image et sa taille
 - **WHEN** Léa colle une capture d'écran dans la feuille, la sélectionne et choisit « Petite » puis l'alignement au
   centre
 - **THEN** l'image est un bloc d'un tiers de la largeur, centré, et l'aperçu la montre de même
+
+#### Scenario: Remplacer une image
+- **WHEN** Léa sélectionne une image centrée, en « Petite », avec une légende, clique « Remplacer », choisit « Image »
+  puis un fichier
+- **THEN** la nouvelle image prend sa place, centrée, en « Petite », avec la même légende ; choisir « GIF » puis un GIF
+  y met le GIF de même
 
 #### Scenario: La 21e image
 - **WHEN** le document a déjà 20 médias et Léa en insère un autre
@@ -275,3 +287,8 @@ MUST montrer le vrai début d'un tableau dans ses premières lignes et compter l
 - **WHEN** le curseur est dans une cellule vide et Léa insère une image
 - **THEN** l'image occupe la cellule en petit et compte dans les 20 médias ; dans une cellule qui a du texte, un message
   demande une cellule vide
+
+#### Scenario: Image envoyée dans une cellule
+- **WHEN** Léa met une image dans une cellule vide (Insérer → Image, ou en la collant ou la déposant dans la cellule)
+- **THEN** « Envoi… » s'efface quand l'image est envoyée, le document peut partir et Hugo voit l'image dans la cellule ;
+  « Remplacer » sur une image d'une cellule y met le média choisi, dans la même cellule

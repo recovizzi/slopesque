@@ -1,10 +1,11 @@
-// What the editor asks to pick (openspec: add-richtext-app, « Médias »): an image file, a GIF, a sticker, an emoji or a
-// member to mention, next to the button that asked (the toolbar's « Insérer », a media's « Remplacer »). One at a time;
-// `at`: the media to replace (its position), else inserted at the caret. Insert.tsx shows the picker.
+// What the editor asks to pick (openspec: add-richtext-app, « Médias »): a GIF, a sticker or an emoji, next to the
+// button that asked (the toolbar's « Insérer »), or what replaces a media (`replace`: the choice of an image, a GIF, a
+// sticker, under its « Remplacer »). One at a time; `at`: the media to replace (its position), else inserted at the
+// caret. Insert.tsx shows the picker.
 import { create } from 'zustand';
 import type { DocMediaKind } from '@slopesque/shared';
 
-export type PickKind = DocMediaKind | 'emoji' | 'mention';
+export type PickKind = Exclude<DocMediaKind, 'image'> | 'emoji' | 'replace';
 export interface Pick {
   kind: PickKind;
   anchor: HTMLElement;

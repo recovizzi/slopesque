@@ -2,16 +2,18 @@
 // at once from the device, uploaded as a chat picture — usage `chat` —, its node then holds the server's id and
 // address; refused or failed, the node goes, or the picture it replaced comes back), a GIF (its provider's link), a
 // sticker of the room (its id). 20 at most (a table's cells included); inserted at the caret (or where dropped), or in
-// place of a media; in a table's cell, alone in an empty one.
+// place of a media (« Remplacer »: its alignment kept; its size and caption between an image and a GIF); in a table's
+// cell, alone in an empty one. An upload's end finds its node wherever it is (a cell's too).
 import type { Editor } from '@tiptap/core';
 import type { Node as PmNode } from '@tiptap/pm/model';
+import { NodeSelection, type Transaction } from '@tiptap/pm/state';
 import { RICH_DOC_LIMITS, type GifRef, type StickerView } from '@slopesque/shared';
 import { upload } from '../../../app/net';
 import { useStore } from '../../../app/store';
 import { readPicture } from '../../../lib/image-file';
 import type { MediaViewAttrs } from '../convert';
 import { DEFAULT_SIZE, TOO_MANY_MEDIA } from '../model';
-import { cellPos } from './align';
+import { cellOf } from './align';
 
 type Attrs = MediaViewAttrs & { upload: string | null };
 
@@ -36,28 +38,46 @@ export function mediaCount(doc: PmNode) {
 }
 export const CELL_TAKEN = 'Un média va seul dans une cellule : choisis une cellule vide.';
 
-function find(editor: Editor, token: string): { pos: number; node: PmNode } | null {
+/** The media uploading under `token`, wherever it is (at the root, in a table's cell). */
+export function findUpload(doc: PmNode, token: string): { pos: number; node: PmNode } | null {
   let found: { pos: number; node: PmNode } | null = null;
-  editor.state.doc.forEach((node, pos) => {
+  doc.descendants((node, pos) => {
+    if (found) return false;
     if (node.type.name === 'media' && node.attrs.upload === token) found = { pos, node };
+    return !node.isTextblock;
   });
   return found;
 }
 
-/** Puts `attrs` in place of the media at `at` (its size, alignment and caption kept for the same kind), or inserts it
- *  at `at` / the caret. */
-function put(editor: Editor, attrs: Partial<Attrs>, at: number | null, replace: boolean) {
+/** `attrs` on the media at `pos` (its node replaced), still selected if it was. */
+function markup(tr: Transaction, pos: number, attrs: Record<string, unknown>) {
+  const was = tr.selection instanceof NodeSelection && tr.selection.from === pos;
+  tr.setNodeMarkup(pos, undefined, attrs);
+  if (was) tr.setSelection(NodeSelection.create(tr.doc, pos));
+  return tr;
+}
+
+/** What a media replaced by one of `kind` hands on: its alignment; its size and caption when both are pictures (an
+ *  image, a GIF) or both stickers. */
+export function kept(old: Pick<Attrs, 'kind' | 'size' | 'align' | 'caption'>, kind: Attrs['kind']) {
+  const same = (old.kind === 'sticker') === (kind === 'sticker');
+  return same ? { align: old.align, size: old.size, caption: old.caption } : { align: old.align };
+}
+
+/** Puts `attrs` in place of the media at `at` (kept: what it hands on), or inserts it at `at` / the caret: in a table's
+ *  cell, in it (alone, the cell empty), else as a block of the document's root. */
+function put(editor: Editor, attrs: Partial<Attrs> & Pick<Attrs, 'kind'>, at: number | null, replace: boolean) {
   if (replace && at !== null) {
     const old = editor.state.doc.nodeAt(at);
     if (old?.type.name !== 'media') return false;
-    const keep =
-      old.attrs.kind === attrs.kind ? { size: old.attrs.size, align: old.attrs.align, caption: old.attrs.caption } : {};
-    editor.view.dispatch(editor.state.tr.setNodeMarkup(at, undefined, { ...attrs, ...keep }));
+    const keep = kept(old.attrs as Attrs, attrs.kind);
+    editor.view.dispatch(markup(editor.state.tr, at, { ...attrs, ...keep }));
     return true;
   }
   const node = { type: 'media', attrs };
+  const $at = at === null ? editor.state.selection.$from : editor.state.doc.resolve(at);
   // in a table's cell: the media alone, in an empty cell
-  const cell = at === null ? cellPos(editor.state) : null;
+  const cell = cellOf($at);
   if (cell !== null) {
     const c = editor.state.doc.nodeAt(cell)!;
     if (c.textContent || c.firstChild?.type.name === 'media' || c.childCount > 1) {
@@ -72,7 +92,7 @@ function put(editor: Editor, attrs: Partial<Attrs>, at: number | null, replace: 
     return true;
   }
   const chain = editor.chain().focus();
-  (at === null ? chain.insertContent(node) : chain.insertContentAt(at, node)).run();
+  (at === null ? chain.insertContent(node) : chain.insertContentAt($at.depth ? $at.before(1) : at, node)).run();
   return true;
 }
 
@@ -95,23 +115,24 @@ export async function addImages(editor: Editor, files: File[], at: number | null
     if (editor.isDestroyed) return;
     const token = crypto.randomUUID();
     const before = replace && at !== null ? editor.state.doc.nodeAt(at)?.attrs : null;
-    put(
+    const placed = put(
       editor,
       { ...base('image'), src: p.preview ? p.url : null, w: p.w, h: p.h, animated: p.animated, upload: token },
       at,
       replace,
     );
+    if (!placed) continue;
     const r = await upload('chat', file);
     if (editor.isDestroyed) return;
-    const now = find(editor, token);
+    const now = findUpload(editor.state.doc, token);
     if (!now) continue;
     const tr = editor.state.tr;
     if (!r.ok) {
       st.fail(r.error);
-      if (before) tr.setNodeMarkup(now.pos, undefined, before);
+      if (before) markup(tr, now.pos, before);
       else tr.delete(now.pos, now.pos + now.node.nodeSize);
     } else
-      tr.setNodeMarkup(now.pos, undefined, {
+      markup(tr, now.pos, {
         ...now.node.attrs,
         ref: r.value.id,
         src: r.value.url,

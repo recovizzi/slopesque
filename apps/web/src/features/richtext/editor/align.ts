@@ -3,6 +3,7 @@
 // on the lines of the selection; in a table, the cells' `align` and `valign` instead — the caret's cell, or every cell
 // of a cell selection, a merged cell like any other. Ctrl+Shift+L / E / R.
 import { Extension, type Editor } from '@tiptap/core';
+import type { ResolvedPos } from '@tiptap/pm/model';
 import type { EditorState } from '@tiptap/pm/state';
 import { CellSelection } from '@tiptap/pm/tables';
 import type { DocAlign, DocVAlign } from '@slopesque/shared';
@@ -20,15 +21,16 @@ const alignAttr = (prefix: string) => ({
 });
 export const cellAlignAttrs = { align: alignAttr('align'), valign: alignAttr('valign') };
 
-/** The cell at the caret: its position, or null. */
-export function cellPos(state: EditorState): number | null {
-  const $from = state.selection.$from;
-  for (let d = $from.depth; d > 0; d--) {
-    const n = $from.node(d).type.name;
-    if (n === 'tableCell' || n === 'tableHeader') return $from.before(d);
+/** The cell around a position: its position, or null. */
+export function cellOf($pos: ResolvedPos): number | null {
+  for (let d = $pos.depth; d > 0; d--) {
+    const n = $pos.node(d).type.name;
+    if (n === 'tableCell' || n === 'tableHeader') return $pos.before(d);
   }
   return null;
 }
+/** The cell at the caret: its position, or null. */
+export const cellPos = (state: EditorState) => cellOf(state.selection.$from);
 
 /** The cells the alignment goes to: those of a cell selection, or the caret's; their positions. */
 function targetCells(state: EditorState): number[] {

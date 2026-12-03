@@ -79,3 +79,13 @@
 - [x] 9.6 [check] `pnpm check`, `pnpm build`, les suites e2e
 - [x] 9.7 [web] Le menu d'un lien juste sous le lien (dessus s'il n'y a pas la place), son bord gauche sur celui du
       lien, partout (chat, carte, lecteur, aperçu) ; `menuBox` testé ; e2e : la boîte du menu contre celle du lien
+
+## 10. Retour de test : images dans les cellules, « Remplacer »
+
+- [x] 10.1 [spec] « Remplacer » ouvre le choix des médias et garde alignement, taille, légende ; une image envoyée dans
+      une cellule ; scénarios
+- [x] 10.2 [web] La fin d'un envoi retrouve l'image où qu'elle soit (cellules comprises), « Envoi… » compté partout ;
+      une image déposée dans une cellule y va ; « Remplacer » : le menu Image / GIF / Sticker ; tests
+- [x] 10.3 [e2e] Une image envoyée dans une cellule (Insérer, coller), le document lu par l'autre joueur ; « Remplacer »
+      sur une image du document et sur une image d'une cellule ; captures `51*`
+- [x] 10.4 [check] `pnpm check`, `pnpm build`, les suites e2e
