@@ -1,0 +1,82 @@
+/* VolumeGauge (primitives/VolumeGauge.tsx): one line (.volume-gauge-track), the level from its start
+   (.volume-gauge-level: --v of 1, in the text's colour — white in dark, ink in light), the rest grey; no knob; the value
+   (.volume-gauge-value) above a vertical gauge, after a horizontal one, red while muted (.is-muted, the level dimmed).
+   The whole gauge is the hit area: the line grows when the pointer is on it, dragged (data-drag) or focused.
+   Custom properties: --gauge-length (a vertical gauge's height: 96px), --gauge-size (4px), --gauge-grown (10px). */
+.volume-gauge {
+  --gauge-rest: color-mix(in srgb, var(--muted) 35%, transparent);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+}
+.volume-gauge.vertical {
+  flex-direction: column;
+  height: var(--gauge-length, 96px);
+  padding: 0 var(--space-3);
+}
+.volume-gauge.horizontal {
+  padding: var(--space-3) 0;
+}
+.volume-gauge-value {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.volume-gauge.vertical .volume-gauge-value {
+  font-size: var(--text-2xs);
+}
+.volume-gauge.horizontal .volume-gauge-value {
+  order: 1;
+  min-width: 5ch;
+  text-align: right;
+  color: var(--text);
+}
+.volume-gauge.is-muted .volume-gauge-value {
+  color: var(--danger);
+}
+.volume-gauge-track {
+  position: relative;
+  flex: 1;
+  border-radius: var(--radius-pill);
+  background: var(--gauge-rest);
+  overflow: hidden;
+  transition:
+    width var(--duration-fast) ease,
+    height var(--duration-fast) ease;
+}
+.volume-gauge.vertical .volume-gauge-track {
+  width: var(--gauge-size, 4px);
+}
+.volume-gauge.horizontal .volume-gauge-track {
+  height: var(--gauge-size, 4px);
+}
+.volume-gauge.vertical:is(:hover, [data-drag], :focus-visible) .volume-gauge-track {
+  width: var(--gauge-grown, 10px);
+}
+.volume-gauge.horizontal:is(:hover, [data-drag], :focus-visible) .volume-gauge-track {
+  height: var(--gauge-grown, 10px);
+}
+.volume-gauge:focus-visible .volume-gauge-track {
+  box-shadow: var(--ring-focus);
+}
+.volume-gauge-level {
+  position: absolute;
+  border-radius: inherit;
+  background: var(--text);
+}
+.volume-gauge.vertical .volume-gauge-level {
+  inset: auto 0 0;
+  height: calc(var(--v) * 100%);
+}
+.volume-gauge.horizontal .volume-gauge-level {
+  inset: 0 auto 0 0;
+  width: calc(var(--v) * 100%);
+}
+.volume-gauge.is-muted .volume-gauge-level {
+  opacity: 0.3;
+}

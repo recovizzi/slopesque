@@ -68,6 +68,8 @@ export { Toast, Toaster, type ToastItem, type ToastProps, type ToasterProps } fr
 export { useNow } from './clock';
 export { Countdown, type CountdownProps } from './composites/Countdown';
 export { Elapsed, type ElapsedProps } from './composites/Elapsed';
+export { Equalizer, type EqualizerProps } from './primitives/Equalizer';
+export { VolumeGauge, type VolumeGaugeProps } from './primitives/VolumeGauge';
 export { Meter, type MeterProps, type MeterTone } from './primitives/Meter';
 export { StageLayout, type StageLayoutProps } from './game/StageLayout';
 export { StageHead, type StageHeadProps, type StageHeadVariant } from './game/StageHead';
