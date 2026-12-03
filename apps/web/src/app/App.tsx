@@ -21,6 +21,7 @@ import { useApps } from '../features/apps/store';
 import { onChatShow } from '../features/chat/insert';
 import { ImageViewer } from '../features/chat/viewer/ImageViewer';
 import { DocReaderHost } from '../features/richtext/reader/DocReader';
+import { useSoundSetup } from '../features/sound/setup';
 import type { CodeMode } from '../features/account/model';
 import { appsScope } from '../lib/app-memory';
 import { chatSeen, unreadPlaces } from '../lib/unread';
@@ -88,6 +89,7 @@ export function App() {
   // the room needs me while I'm in an app: a red dot on the Salon bubble
   const call = app && room ? roomCall(room, badge.count > 0 && badge.tone === 'accent') : null;
   useIconSeen(); // and the extension icon's badge: the panel open is « seen »
+  useSoundSetup(); // the sound's settings and the sites' frames (openspec add-sound-player)
 
   const openSettings = (t: SettingsTab) => {
     setRightOpen(true);

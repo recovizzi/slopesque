@@ -1,5 +1,5 @@
-// Extension: the server, my rooms, the shortcut and « Rester ouvert sur toutes les pages », the theme, the
-// notifications (openspec add-unread-badge), the versions.
+// Extension: the server, my rooms, the shortcut and « Rester ouvert sur toutes les pages », the theme, the sound
+// (openspec add-sound-player), the notifications (openspec add-unread-badge), the versions.
 import { useEffect, useState } from 'react';
 import { isInsecureUrl, versionBelow } from '@slopesque/shared';
 import { connect } from '../net';
@@ -11,6 +11,7 @@ import type { Device } from '../../lib/device';
 import type { NotifyMode } from '../../lib/unread';
 import { RoomList } from '../../features/rooms/RoomList';
 import { ServerField } from '../../features/rooms/ServerField';
+import { SoundSettings } from '../../features/sound/SoundSettings';
 
 export function ExtensionTab() {
   const device = useStore(s => s.device),
@@ -36,6 +37,7 @@ export function ExtensionTab() {
           ]}
         />
       </Field>
+      <SoundSettings />
       <Field
         label="Notifications"
         help="Pendant un jeu, le bouton du chat fermé compte les messages des joueurs ; le panneau fermé, l'icône de l'extension aussi. En bleu quand l'un d'eux te mentionne. « Hors jeux » : tout pendant le Chat, seulement les mentions pendant un jeu."

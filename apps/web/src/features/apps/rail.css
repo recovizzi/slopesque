@@ -127,6 +127,29 @@
   box-shadow: var(--app-dot-ring);
   pointer-events: none;
 }
+/* a sound of the app plays (openspec add-sound-player): a small speaker at the bottom right of its disc */
+.app-bubble .app-ico {
+  position: relative;
+}
+.app-sound {
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--app-dot-ring);
+  pointer-events: none;
+}
+.app-ico .app-sound svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.6;
+}
 .app-bubble.is-leaving {
   animation: app-leave var(--duration-slow) ease-in forwards;
 }

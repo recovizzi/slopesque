@@ -1,13 +1,14 @@
 // The header's bubbles (openspec add-personal-apps, « Bulles du salon et des applications »): Salon (the room's
 // activity's icon, its tooltip, a red dot when the room needs me while I'm in an app), a separator, Applis (the
 // launcher), then the open apps — most recently shown at the left, icon only (the name is in the tooltip), a ✕ always there, its
-// red dot — in a row of their own that scrolls sideways (the wheel, a mouse drag, a thin scrollbar) while Salon and
+// red dot, a small speaker while one of its sounds plays (openspec add-sound-player) — in a row of their own that scrolls sideways (the wheel, a mouse drag, a thin scrollbar) while Salon and
 // Applis stay put. A bubble's dot hidden by the scrolling shows on Applis. Moves: motion.ts. Look: rail.css.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cls, cssVars, Icon, Pressable, ScrollArea, type IconName } from '../../design';
 import { MOVE_MS, reduced, useFlip, useSideScroll } from './motion';
 import { appColor, appOf } from './registry';
 import { useApps } from './store';
+import { useSound } from '../sound/store';
 
 interface BubbleProps {
   label: string;
@@ -21,9 +22,24 @@ interface BubbleProps {
   onClose?: () => void;
   closeLabel?: string;
   expanded?: boolean;
+  /** One of its sounds plays: a small speaker on its disc. */
+  sound?: boolean;
 }
 
-function Bubble({ label, tip, icon, kind, color, on, dot, onClick, onClose, closeLabel, expanded }: BubbleProps) {
+function Bubble({
+  label,
+  tip,
+  icon,
+  kind,
+  color,
+  on,
+  dot,
+  onClick,
+  onClose,
+  closeLabel,
+  expanded,
+  sound,
+}: BubbleProps) {
   return (
     <>
       <Pressable
@@ -36,6 +52,11 @@ function Bubble({ label, tip, icon, kind, color, on, dot, onClick, onClose, clos
       >
         <span className="app-ico" style={color ? cssVars({ c: color }) : undefined}>
           <Icon name={icon} />
+          {sound && (
+            <span className="app-sound" aria-hidden="true">
+              <Icon name="volume" />
+            </span>
+          )}
         </span>
       </Pressable>
       {dot && <span className="app-dot" aria-hidden="true" />}
@@ -55,6 +76,13 @@ function OpenApps({ onHiddenDot }: { onHiddenDot: (hidden: boolean) => void }) {
     launcher = useApps(s => s.launcher),
     dots = useApps(s => s.dots),
     { launch, askClose } = useApps.getState();
+  // the apps with a sound that plays (a string: a stable value for the store's selector)
+  const sounding = useSound(s =>
+    s.sources
+      .filter(x => x.state === 'playing' && x.owner.kind === 'app')
+      .map(x => x.owner.id)
+      .join(' '),
+  ).split(' ');
   const box = useRef<HTMLDivElement>(null);
   const ids = open.map(o => o.id),
     key = ids.join(' ');
@@ -108,7 +136,8 @@ function OpenApps({ onHiddenDot }: { onHiddenDot: (hidden: boolean) => void }) {
         const a = appOf(id);
         if (!a) return null;
         const on = !gone && id === active && !launcher,
-          dot = !gone && !!dots[id];
+          dot = !gone && !!dots[id],
+          sound = !gone && sounding.includes(id);
         return (
           <div
             key={id}
@@ -119,7 +148,8 @@ function OpenApps({ onHiddenDot }: { onHiddenDot: (hidden: boolean) => void }) {
           >
             <Bubble
               kind="app"
-              label={dot ? `${a.name}, nouveauté` : a.name}
+              label={`${a.name}${dot ? ', nouveauté' : ''}${sound ? ', joue du son' : ''}`}
+              sound={sound}
               tip={a.name}
               icon={a.icon}
               color={appColor(a)}
