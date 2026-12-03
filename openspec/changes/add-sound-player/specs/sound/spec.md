@@ -7,7 +7,11 @@ texte brut), un détail, un état (`playing`, `paused`, `ended`), le fait qu'ell
 au niveau de la page : le volume général n'y change rien), le moment de son dernier passage en lecture, et deux
 commandes (lecture, pause). Une application ou une activité MUST pouvoir s'inscrire, se mettre à jour et se retirer
 par ce seul contrat ; le Navigateur s'y inscrit par le pont des sites (voir « Son des sites du Navigateur »). Une
-source en pause MUST rester dans la liste tant que sa page ou son application est ouverte.
+source en pause MUST rester dans la liste tant que sa page ou son application est ouverte et qu'elle a de quoi
+reprendre. Une source MUST quitter la liste **aussitôt** que sa page n'est plus là (une autre page dans le Navigateur,
+rechargée ou non, le Navigateur ou le panneau fermé) ou qu'elle n'a plus rien à reprendre (le site a retiré ou vidé
+son média) ; le lecteur suit alors sa propre règle des 20 s. Aucune source ne survit au panneau qui la liste, et le
+panneau d'un onglet MUST garder les sources de ses cadres quel que soit le nombre de panneaux ouverts ailleurs.
 
 #### Scenario: Une source en pause reste
 - **WHEN** Léa met en pause la vidéo du Navigateur
@@ -16,6 +20,23 @@ source en pause MUST rester dans la liste tant que sa page ou son application es
 #### Scenario: Fermer retire la source
 - **WHEN** Léa ferme le Navigateur
 - **THEN** son contenu s'arrête et sa source disparaît de la liste
+
+#### Scenario: Changer de page retire la source
+- **WHEN** la vidéo du Navigateur joue et Léa va sur une autre page du site, avec ou sans rechargement (un site d'une
+  seule page qui vide son lecteur)
+- **THEN** la source quitte aussitôt « Ce qui joue » ; si rien d'autre ne joue, le lecteur part 20 s plus tard
+
+#### Scenario: Le site retire son média
+- **WHEN** le site retire de la page la vidéo qui jouait
+- **THEN** la source quitte aussitôt la liste (rien de « fini » n'y reste)
+
+#### Scenario: Le panneau ouvert dans plusieurs onglets
+- **WHEN** Léa a le panneau ouvert dans deux onglets et change de page dans le Navigateur de l'un d'eux
+- **THEN** la source part de ce panneau de même ; l'autre panneau ne l'a jamais listée
+
+#### Scenario: Panneau fermé puis rouvert
+- **WHEN** Léa ferme le panneau pendant que la vidéo du Navigateur joue, puis le rouvre
+- **THEN** aucune source d'avant n'est listée ; une page que le Navigateur rouvre ne compte que si elle joue de nouveau
 
 ### Requirement: Lecteur dans l'en-tête
 Le titre de l'en-tête (« Slopesque » ou « Slopesque (dev) », avec le logo) SHALL, quand une source fait du son **sans
