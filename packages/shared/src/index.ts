@@ -3,6 +3,8 @@ export * from './constants.js';
 export * from './emoji-rename.js';
 export * from './env.js';
 export * from './images.js';
+export * from './media.js';
+export * from './media-wire.js';
 export * from './mentions.js';
 export * from './message-edit.js';
 export * from './rich-doc.js';
