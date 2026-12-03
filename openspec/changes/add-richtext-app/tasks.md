@@ -48,3 +48,18 @@
       l'autre, lecture, mention, case en lecture seule, modification, 360 px ; captures
 - [ ] 7.2 [check] `openspec validate add-richtext-app --strict`, `pnpm check`, `pnpm build`, les cinq suites e2e,
       captures du kit
+
+## 8. Tableaux (seconde phase)
+
+- [ ] 8.1 [spec] Exigence « Tableaux » et ses scénarios ; décision 11 ; maquette 07a–07l
+- [ ] 8.2 [shared] Blocs `table` / `tableRow` / `tableHeader` / `tableCell` (colspan, rowspan, align ; paragraphes ou
+      un média) ; grille vérifiée (chevauchement, dépassement, largeurs), 8 × 40, 5 tableaux ; texte, caractères, médias,
+      résumé ; tests
+- [ ] 8.3 [server] Mentions renommées dans les cellules ; tests contre le vrai serveur (accepté, fusion, refus)
+- [ ] 8.4 [web] `@tiptap/extension-table` (MIT) ; conversions ; rendu React (ScrollArea horizontale) dans l'aperçu, le
+      lecteur et la carte ; tests
+- [ ] 8.5 [web] Bouton « Tableau » (grille 8 × 8, Colonnes / Lignes, en-tête) ; vue du tableau dans l'éditeur (cadre
+      ScrollArea, barre, « ⋯ », bandes « + », teinte avant suppression, confirmation du tableau) ; fusion / scission ;
+      média dans une cellule ; collage coupé aux limites ; tests
+- [ ] 8.6 [e2e] Créer 3 × 3, ajouter une ligne et une colonne, fusionner deux cellules, lu par l'autre joueur, 360 px ;
+      captures

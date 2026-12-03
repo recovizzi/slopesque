@@ -157,7 +157,7 @@ Le document MUST être un JSON structuré (blocs et passages avec leurs marques,
 MUST le refuser s'il contient un nœud, une marque ou un attribut inconnu, un lien autre que `http:` ou `https:`, plus de
 10 000 caractères, plus de 20 médias, plus de 30 mentions, plus de 6 niveaux d'imbrication, une image qui n'est pas une
 image du chat existante, un sticker qui n'est pas du salon, ou la mention d'un joueur qui n'est pas du salon. Le format
-MUST pouvoir recevoir de nouveaux blocs (les tableaux) sans rendre invalides les documents déjà gardés. Le lecteur et la
+MUST pouvoir recevoir de nouveaux blocs sans rendre invalides les documents déjà gardés. Le lecteur et la
 carte MUST le rendre par des composants React.
 
 #### Scenario: Un lien dangereux
@@ -166,10 +166,70 @@ carte MUST le rendre par des composants React.
 
 ### Requirement: Collage et liens
 Coller un texte mis en forme MUST garder ce que le document sait représenter (titres, gras, italique, souligné, barré,
-code, listes, citations, liens) et jeter le reste (couleurs, polices, tableaux en texte) ; une image collée en fichier
+code, listes, citations, liens, tableaux) et jeter le reste (couleurs, polices) ; une image collée en fichier
 devient un bloc image. Un lien MUST se créer par le bouton Lien ou Ctrl+K (une petite fenêtre « Adresse du lien »),
 en collant une adresse sur un texte sélectionné, ou en tapant une adresse. Seuls `http:` et `https:` sont permis.
 
 #### Scenario: Coller une page
 - **WHEN** Léa colle un passage d'une page web avec un titre, du gras rouge et une liste
 - **THEN** le titre, le gras et la liste sont gardés, la couleur rouge non
+
+### Requirement: Tableaux
+La barre MUST offrir un bouton « Tableau » qui ouvre, à sa droite, un panneau « Nouveau tableau » : une grille 8 × 8 à
+survoler (la taille suit le pointeur, un clic crée), les champs Colonnes et Lignes avec − / + (jusqu'à 8 colonnes et 40
+lignes), « Première ligne d'en-tête » cochée par défaut et « Créer le tableau » (3 × 3 par défaut). Un document MUST
+tenir 5 tableaux au plus, chacun 8 colonnes et 40 lignes au plus. Une cellule MUST tenir du texte (marques, liens,
+mentions, emoji du salon, plusieurs lignes) ou un seul média (image, GIF, sticker, montré en petit dans la cellule),
+jamais une liste, un titre ni un tableau ; le texte des cellules MUST compter dans les 10 000 caractères et leurs médias
+dans les 20.
+
+Le curseur dans un tableau, une barre MUST offrir : une ligne au-dessus, une ligne en dessous, supprimer la ligne, une
+colonne à gauche, une colonne à droite, supprimer la colonne, « ⋯ » (ligne d'en-tête, colonne d'en-tête, alignement de
+la colonne à gauche, au centre ou à droite, fusionner les cellules sélectionnées, scinder une cellule fusionnée) et
+supprimer le tableau ; sous 420 px de large, « Ligne ▾ » et « Colonne ▾ ». Deux bandes « + » (une colonne à droite, une
+ligne dessous, du même style : pointillés, coins arrondis, détachées du tableau) MUST ajouter en fin de tableau.
+Supprimer une ligne ou une colonne MUST se faire sans confirmation (Ctrl+Z la rend), viser le bouton teintant ce qui
+partira ; supprimer le tableau MUST demander confirmation. Les colonnes MUST prendre leur largeur seules, bornée, le
+texte revenant à la ligne ; aucune largeur ne se règle à la main.
+
+Un tableau plus large que la page MUST défiler de côté dans son cadre, avec la barre de défilement de l'application,
+dans l'éditeur, l'aperçu, le lecteur et la carte ; la page MUST ne jamais défiler de côté et rien ne MUST être caché.
+Un tableau collé plus grand que les limites MUST être coupé à 8 colonnes et 40 lignes, avec un message qui le dit.
+Le serveur MUST refuser un tableau mal formé (cellules qui se chevauchent ou dépassent, lignes de largeurs
+différentes, fusion hors bornes, alignement inconnu, contenu de cellule interdit) ou hors limites. La carte du chat
+MUST montrer le vrai début d'un tableau dans ses premières lignes et compter les tableaux dans son résumé.
+
+#### Scenario: Créer un tableau
+- **WHEN** Léa clique « Tableau » et survole la grille jusqu'à 4 × 5
+- **THEN** le panneau dit « 4 × 5 · 4 colonnes, 5 lignes », les champs valent 4 et 5, et un clic crée le tableau avec sa
+  ligne d'en-tête, le curseur dans sa première cellule
+
+#### Scenario: Ajouter et supprimer
+- **WHEN** le curseur est dans une cellule et Léa clique la bande « + » de droite puis « Supprimer la ligne »
+- **THEN** une colonne s'ajoute à la fin, la ligne du curseur part sans confirmation, et Ctrl+Z la rend
+
+#### Scenario: Supprimer le tableau
+- **WHEN** Léa clique « Supprimer le tableau »
+- **THEN** une confirmation le demande ; « Supprimer » retire le tableau
+
+#### Scenario: Fusionner
+- **WHEN** Léa sélectionne deux cellules voisines puis « ⋯ » → « Fusionner les cellules »
+- **THEN** elles ne font plus qu'une (son `colspan` vaut 2), que le serveur accepte, et Hugo la lit fusionnée
+
+#### Scenario: Trop large à 360 px
+- **WHEN** Hugo lit à 360 px un document dont le tableau a 6 colonnes
+- **THEN** le tableau défile de côté dans son cadre avec la barre de l'application, la page ne défile pas de côté
+
+#### Scenario: Coller un tableau trop grand
+- **WHEN** Léa colle depuis un tableur un tableau de 12 colonnes et 50 lignes
+- **THEN** le document reçoit les 8 premières colonnes et les 40 premières lignes, et un message dit « Tableau coupé à 8
+  colonnes et 40 lignes. »
+
+#### Scenario: Tableau mal formé
+- **WHEN** un client envoie un tableau dont deux cellules se chevauchent par leur `rowspan`
+- **THEN** le serveur refuse le document (« Ce tableau est mal formé. »)
+
+#### Scenario: Média dans une cellule
+- **WHEN** le curseur est dans une cellule vide et Léa insère une image
+- **THEN** l'image occupe la cellule en petit et compte dans les 20 médias ; dans une cellule qui a du texte, un message
+  demande une cellule vide

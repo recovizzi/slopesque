@@ -50,8 +50,16 @@ variante B) est validée avec ses retours.
   jeté ; les images collées deviennent des blocs. **Liens** : bouton, Ctrl+K, ou une adresse collée sur une sélection ;
   dans le lecteur, un clic ouvre le menu du chat (Navigateur intégré / nouvel onglet). **Réponse** à un document : la
   citation montre son titre. **Hors ligne** : Envoyer et Enregistrer grisés, le brouillon gardé.
-- **Tableaux : pas dans ce changement** (une seconde phase) ; le format du document doit pouvoir les accueillir sans
-  casser les documents gardés.
+- **Tableaux** (seconde phase du même changement, décidée le 2026-12-03, maquette 07a–07l) : un bouton « Tableau »
+  dans la barre B (grille 8 × 8 à survoler, ou Colonnes / Lignes avec − / +, « Première ligne d'en-tête » cochée, 3 × 3
+  par défaut) ; 8 colonnes × 40 lignes et 5 tableaux au plus ; le texte des cellules compte dans les 10 000 caractères ;
+  une cellule tient du texte (marques, liens, mentions, emoji du salon, plusieurs lignes) **ou** un média (en petit,
+  compté dans les 20), jamais de liste, de titre ni de tableau ; ajouter une ligne au-dessus / en dessous, une colonne à
+  gauche / à droite, supprimer une ligne, une colonne (sans confirmation, Ctrl+Z), le tableau (avec confirmation) ;
+  ligne et colonne d'en-tête ; alignement d'une colonne ; **fusionner / scinder** des cellules ; **pas** de largeur à la
+  main (largeurs automatiques, bornées) ; un tableau trop large défile de côté dans son cadre (la ScrollArea de la
+  bibliothèque), la page jamais ; les bandes « + » en fin de tableau ; un tableau collé trop grand est coupé aux limites
+  avec un message ; la carte montre le vrai début du tableau et compte les tableaux (« · 2 tableaux »).
 - **Hors périmètre** : la mise en forme dans le champ du chat (plus tard), l'écriture à plusieurs (plus tard), le SVG
   (application Dessin).
 

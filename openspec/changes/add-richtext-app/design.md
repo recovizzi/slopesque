@@ -10,8 +10,9 @@ des non-lus, compte du serveur pour l'icône) ; `RichInput` (APPS-006) montre le
 ## Goals / Non-Goals
 
 - Buts : un éditeur riche dans une application ; un document structuré, validé par le serveur, rendu par React ; une
-  carte repliée et un lecteur ; modification 15 min ; un format prêt pour les tableaux.
-- Hors buts : la mise en forme dans le champ du chat, l'écriture à plusieurs, les tableaux (seconde phase), le SVG.
+  carte repliée et un lecteur ; modification 15 min ; les tableaux (seconde phase, même changement).
+- Hors buts : la mise en forme dans le champ du chat, l'écriture à plusieurs, le SVG ; dans les tableaux : la largeur
+  des colonnes à la main, trier, formules, couleurs de cellule.
 
 ## Decisions
 
@@ -20,8 +21,8 @@ des non-lus, compte du serveur pour l'icône) ; `RichInput` (APPS-006) montre le
 `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit` (paragraphe, titres, gras, italique, souligné, barré, code, lien,
 listes, citation, bloc de code, séparateur, saut de ligne, historique, curseurs de dépôt), `@tiptap/extension-list`
 (cases à cocher), `@tiptap/extensions` (texte indicatif), `@tiptap/suggestion` (`@` et `:`) — tous sous licence MIT,
-version 3.35.1 épinglée, aucune extension « Pro ». Les tableaux de la seconde phase prendront
-`@tiptap/extension-table` (MIT). Tiptap ne vit que dans le morceau de l'application (chargé à sa première ouverture) :
+version 3.35.1 épinglée, aucune extension « Pro ». Les tableaux prennent `@tiptap/extension-table` (MIT, sur
+`prosemirror-tables`). Tiptap ne vit que dans le morceau de l'application (chargé à sa première ouverture) :
 la carte et le lecteur du chat ne l'importent pas. Le DOM éditable est construit par ProseMirror : une exception
 nommée `DOM_BUILD` le dit (`features/richtext/editor/`), ses vues de nœuds (média, emoji, mention) étant des
 composants React (`ReactNodeViewRenderer`). Rejeté : un `contenteditable` maison comme `RichInput` (des mois de
@@ -132,3 +133,28 @@ bibliothèque) le document entier, le même composant pour l'Aperçu (`mode="pre
 ## Migration Plan
 
 Migration `0012` : `messages.edit_opened_at timestamptz` (nulle). Aucune donnée à reprendre.
+
+### 11. Les tableaux (seconde phase)
+
+Format : un bloc racine `table` → `tableRow` (1 à 40) → `tableHeader` | `tableCell` (`attrs` : `colspan` 1–8,
+`rowspan` 1–40, `align` `left` | `center` | `right` | `null`) → `paragraph`+ **ou** un seul `media`. Le serveur
+reconstruit la grille comme `prosemirror-tables` (`TableMap`) : chaque cellule posée à la première place libre de sa
+ligne, sur `rowspan` × `colspan` ; il refuse un chevauchement, une cellule qui dépasse la dernière ligne, des lignes de
+largeurs différentes, plus de 8 colonnes, plus de 40 lignes, plus de 5 tableaux (« Ce tableau est mal formé. », « 8
+colonnes et 40 lignes au plus dans un tableau. », « 5 tableaux au plus dans un document. »). Le texte des cellules
+compte dans les 10 000 caractères, leurs médias dans les 20 ; chaque paragraphe d'une cellule est une ligne du texte du
+message (ses mentions).
+
+Éditeur : `TableKit` (MIT), `resizable: false` ; le contenu des cellules restreint (`(paragraph+ | media)`) ; le tableau
+est une vue React (`ReactNodeViewRenderer`, son `tbody` comme contenu) : son cadre est la `ScrollArea` horizontale de
+la bibliothèque, la barre du tableau (une bulle au-dessus, calée à droite ; à moins de 420 px de large « Ligne ▾ »,
+« Colonne ▾ ») et les bandes « + » (une colonne à droite, une ligne dessous : bordure pointillée, coins arrondis)
+n'existent que pendant que le curseur est dedans. Viser « Supprimer la ligne / la colonne » teinte ce qui partira ;
+supprimer le tableau demande confirmation. « ⋯ » : En-têtes (première ligne, première colonne), Alignement de la colonne
+(gauche, centre, droite, sur toute la colonne), Cellules (fusionner une sélection de cellules, scinder). Un média va dans
+une cellule vide (sinon un message). Un tableau collé passe par `transformPasted` : coupé à 8 colonnes et 40 lignes
+(puis réparé par `fixTables`), les tableaux au-delà de 5 retirés, avec un message. Rendu (aperçu, lecteur, carte) :
+React, `table.rt-table` dans la même `ScrollArea` ; colonnes automatiques, entre 56 et 280 px, le texte revient à la
+ligne. La carte s'allonge un peu quand ses premières lignes tiennent un tableau ; son résumé compte les tableaux.
+Rejeté : la largeur des colonnes à la main (au doigt, des pixels qui ne tombent pas juste entre 360 et 760), le
+`tableWrapper` de Tiptap (sa barre de défilement native, pas la nôtre).
