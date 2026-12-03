@@ -223,8 +223,8 @@ describe.skipIf(!up)('the room library', () => {
     const ouf = await addEmoji(a, 'ouf');
     const old = await say(a, 'tout au début :ouf:');
     const [room] = await db<{ id: string }[]>`select id from rooms where key = ${key}`;
-    // what the device had: older than the edit window of its last one (those are refreshed anyway)
-    await db`update messages set created_at = now() - interval '20 minutes' where room_id = ${room!.id}`;
+    // what the device had: older than LONGEST_EDIT before its last one (those within it are refreshed anyway)
+    await db`update messages set created_at = now() - interval '45 minutes' where room_id = ${room!.id}`;
     for (let i = 0; i < 40; i++)
       await db`insert into messages (room_id, kind, text, created_at)
         values (${room!.id}, 'text', ${`m${i}`}, now() - interval '10 minutes')`;
