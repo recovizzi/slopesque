@@ -210,7 +210,8 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               stickers du salon), Timer (sur Meter), Countdown / Elapsed (temps restant,
               temps écoulé), RichText, RichInput (le champ d'une ligne dont des morceaux du texte s'affichent en image :
               les emoji du salon dans le champ du chat ; un contenteditable tenu par le composant), Who, ScrollArea (LA zone qui défile : sa barre fine sur le bord, qui grossit
-              au survol et se saisit)
+              au survol et se saisit), Reader (la grande fenêtre de lecture sur toute la zone sous l'en-tête : en-tête,
+              corps qui défile, pied ; Échap et le fond la ferment)
   game/       les pièces partagées par les activités et les applications : StageLayout (la scène : en-tête, zone,
               actions) et StageHead (titre, sous-ligne, minuteur, outils ; variantes compact et bar), PlayerName (le nom
               et ses marques : « (toi) », hôte, absence, spectateur, robot), Presence (l'absence), PlayerRow
@@ -228,6 +229,11 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             apps/ (le mode applications, openspec add-personal-apps : registre des applications — une entrée chacune,
             son point d'entrée chargé à la demande par import() —, bulles de l'en-tête, lanceur, scène des
             applications, confirmations ; leur API : useAppMemory, useAppDot dans api.ts)
+            richtext/ (le Texte riche, add-richtext-app : view/ — le document rendu par React, le même dans l'aperçu,
+            le lecteur et la carte ; ses tableaux dans une ScrollArea horizontale —, editor/ — l'éditeur Tiptap 3 :
+            nœuds, barre B, médias, suggestions @ et :, tableaux (vue, barre, création, collage coupé) —, reader/ —
+            le lecteur et l'aperçu —, DocCard (la carte dans le chat), convert.ts (éditeur ↔ document v1), open.ts
+            (brouillon, mise de côté, modification de 15 min))
 lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), durées (time.ts), liens, emoji, appareil,
             caches, géométrie, messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
             mentions, réglage, ton — est celle de @slopesque/shared, partagée avec la bulle de l'icône)
