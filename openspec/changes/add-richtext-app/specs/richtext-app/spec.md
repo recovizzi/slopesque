@@ -128,11 +128,12 @@ côté, ✕), en lecture seule, qui défile, montrant le document **exactement c
 composant que « Lire en entier »), avec « Aperçu · tel que le salon le lira ». Son pied MUST dire le résumé (« 1 724
 caractères · 2 images ») et offrir « Continuer à écrire » (ferme) et « Envoyer dans le chat ». Un clic sur un lien de
 l'aperçu MUST ouvrir le menu du chat (Navigateur intégré ou nouvel onglet), comme dans le lecteur et la carte ; jamais
-un onglet directement.
+un onglet directement. Partout (chat, carte, lecteur, aperçu), ce menu MUST s'ouvrir contre le lien cliqué : juste
+dessous (dessus s'il n'y a pas la place), son bord gauche sur celui du lien, dans le panneau.
 
 #### Scenario: Un lien dans l'aperçu
 - **WHEN** Léa ouvre l'aperçu et clique un lien du document
-- **THEN** le menu du chat s'ouvre sur le lien (« Ouvrir dans le navigateur intégré », « Ouvrir dans un nouvel
+- **THEN** le menu du chat s'ouvre juste sous le lien (« Ouvrir dans le navigateur intégré », « Ouvrir dans un nouvel
   onglet »), aucun onglet ne s'ouvre seul
 
 #### Scenario: Envoyer depuis l'aperçu
