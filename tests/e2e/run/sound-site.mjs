@@ -54,13 +54,43 @@ document.getElementById('drop').onclick = () => document.getElementById('tone').
 );
 const SILENT =
   '<!doctype html><html lang="fr"><head><title>Sans son</title></head><body><h1>Sans son</h1></body></html>';
+// SON-005: a sound never put in the page that starts by itself, as Deezer's player does — `new Audio()`, `autoplay`
+// then `src`, no play() — paused and emptied by the site; and a short one (`setAttribute('autoplay')`) that ends
+export const OFF_PAGE_TITLE = 'Son hors de la page';
+const SHORT = wav(3);
+const OFF_PAGE = `<!doctype html><html lang="fr"><head><title>${OFF_PAGE_TITLE}</title></head>
+<body style="margin:0;padding:32px;font:18px system-ui;background:#2d3a5c;color:#fff"><h1>${OFF_PAGE_TITLE}</h1>
+<button id="go">Lancer</button> <button id="pause">Pause du site</button> <button id="empty">Vider</button>
+<button id="short">Un son court</button>
+<script>
+const $ = id => document.getElementById(id);
+$('go').onclick = () => {
+  const a = (window.__a = new Audio());
+  a.autoplay = true;
+  a.loop = true;
+  a.src = '/tone.wav';
+};
+$('pause').onclick = () => window.__a.pause();
+$('empty').onclick = () => {
+  window.__a.removeAttribute('src');
+  window.__a.load();
+};
+$('short').onclick = () => {
+  const s = (window.__s = new Audio());
+  s.setAttribute('autoplay', '');
+  s.src = '/court.wav';
+};
+</script></body></html>`;
 
-/** The test site served in the player `P`'s browser (`/quitter`: its page with the ways to leave the tone). */
+/** The test site served in the player `P`'s browser (`/quitter`: its page with the ways to leave the tone;
+ *  `/hors-page`: the sound never put in the page). */
 export async function serveSoundSite(P) {
   await P.ctx.route(`${SOUND_SITE}/**`, r => {
     const path = new URL(r.request().url()).pathname;
     if (path === '/tone.wav') return r.fulfill({ contentType: 'audio/wav', body: WAV });
-    const body = path === '/quitter' ? LEAVING : path === '/autre' ? SILENT : PAGE;
+    if (path === '/court.wav') return r.fulfill({ contentType: 'audio/wav', body: SHORT });
+    const pages = { '/quitter': LEAVING, '/autre': SILENT, '/hors-page': OFF_PAGE };
+    const body = pages[path] ?? PAGE;
     return r.fulfill({ contentType: 'text/html', body });
   });
 }
