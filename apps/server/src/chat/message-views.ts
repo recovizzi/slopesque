@@ -1,14 +1,17 @@
 // The pure parts of a chat message: its view, what a reply quotes, what a chat poll shows, the credit line's data.
 import {
+  docTitle,
   gifRefOf,
   mentionsOf,
   RETENTION,
   type ChatPollView,
+  type DocPicture,
   type LinkPreview,
   type MediaView,
   type MessageView,
   type PollAnswer,
   type Quote,
+  type RichDoc,
 } from '@slopesque/shared';
 import type { messages } from '../db/schema.js';
 
@@ -19,8 +22,13 @@ export type CreditData = { by: string; to: string; delta: number; tier: string; 
 /** How much of the quoted message's text a quote keeps. */
 const QUOTE_LENGTH = 200;
 
+/** The document a row of kind `doc` keeps (null: another kind). */
+export const docOf = (m: Row): RichDoc | null =>
+  m.kind === 'doc' ? ((m.data as { doc?: RichDoc } | null)?.doc ?? null) : null;
+
 /** What a reply shows of the message it answers; `gone` once it is deleted (more than 30 days old), `removed` once its
- *  author took its picture off with no text left (openspec: add-message-edit). Its mentions (openspec: add-mentions)
+ *  author took its picture off with no text left (openspec: add-message-edit); a Texte riche document, its shown title
+ *  without mention (openspec: add-richtext-app). Its mentions (openspec: add-mentions)
  *  come along, so the quote shows each player's current name even when the quoted message is not loaded: those that
  *  end within the text kept, a mention cut by it dropped (its « @… » then stays text). */
 export function quote(id: number, m: Row | undefined): Quote {
@@ -28,8 +36,9 @@ export function quote(id: number, m: Row | undefined): Quote {
   const removed = m.kind === 'removed';
   // a chat image older than a week is gone: the quote says it (« Image expirée »)
   const expired = !removed && m.mediaKind === 'image' && Date.now() - m.createdAt.getTime() > RETENTION.chatImages;
-  const text = m.text.slice(0, QUOTE_LENGTH);
-  const mentions = mentionsOf(m.data).filter(x => x.at + x.len <= text.length);
+  const doc = docOf(m);
+  const text = doc ? docTitle(doc) : m.text.slice(0, QUOTE_LENGTH);
+  const mentions = doc ? [] : mentionsOf(m.data).filter(x => x.at + x.len <= text.length);
   return {
     id,
     from: m.authorId,
@@ -52,23 +61,27 @@ export type StoredPic = {
   frames: number;
 };
 
-/** A message as everyone sees it: its reactions, the quote it answers, its picture (`pic`: our stored one, when found). */
+/** A message as everyone sees it: its reactions, the quote it answers, its picture (`pic`: our stored one, when found);
+ *  a document, its shown title as its text and its pictures (`pictures`, view-batch.ts) in its data. */
 export function messageView(
   m: Row,
   reactions: Record<string, string[]>,
   reply: Quote | null,
   pic: StoredPic | undefined,
   me: string | null,
+  pictures?: Record<string, DocPicture | null>,
 ): MessageView {
-  const { preview, ...data } = (m.data ?? {}) as { preview?: LinkPreview; chatPoll?: unknown };
+  const { preview, ...data } = (m.data ?? {}) as { preview?: LinkPreview; chatPoll?: unknown; pictures?: unknown };
   if (m.kind === 'poll' && data.chatPoll) data.chatPoll = chatPollView(storedPoll(data.chatPoll), me);
+  const doc = docOf(m);
+  if (doc) data.pictures = pictures ?? {};
   // a link's preview older than a week: its text stays, its picture (deleted after a week) no longer shown
   const old = Date.now() - m.createdAt.getTime() > RETENTION.linkPreviews;
   return {
     id: m.id,
     from: m.authorId,
     kind: m.kind as MessageView['kind'],
-    text: m.text,
+    text: doc ? docTitle(doc) : m.text,
     at: m.createdAt.getTime(),
     reply,
     reactions,

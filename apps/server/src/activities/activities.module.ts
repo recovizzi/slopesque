@@ -2,9 +2,10 @@
 // @RoomActivity() and each card game a module whose CardGame is marked @TableGame(); Nest's discovery lists them
 // (rooms/activities.service.ts, cards/table.service.ts). Importing a module here is its only registration; the order
 // of the activities is the protocol's (activityChoice), not this list's.
-// The Effects, the Palmarès and the Sondage are modules without being activities: nobody chooses them with /activity,
-// they have no round a switch cancels — an effect plays over any activity, the Palmarès records the rounds of several,
-// a poll of the chat lives in its message (openspec: remove-poll-activity).
+// The Effects, the Palmarès, the Sondage and the Texte riche are modules without being activities: nobody chooses them
+// with /activity, they have no round a switch cancels — an effect plays over any activity, the Palmarès records the
+// rounds of several, a poll or a document of the chat lives in its message (openspec: remove-poll-activity,
+// add-richtext-app).
 import { Module } from '@nestjs/common';
 import { CardsModule } from './cards/cards.module.js';
 import { CoincheModule } from './cards/coinche/coinche.module.js';
@@ -16,6 +17,7 @@ import { DiskModule } from './disk/disk.module.js';
 import { EffectsModule } from './effects/effects.module.js';
 import { PalmaresModule } from './palmares/palmares.module.js';
 import { PollModule } from './poll/poll.module.js';
+import { RichTextModule } from './richtext/richtext.module.js';
 import { WheelModule } from './wheel/wheel.module.js';
 
 @Module({
@@ -23,6 +25,7 @@ import { WheelModule } from './wheel/wheel.module.js';
     ChatActivityModule,
     DiskModule,
     PollModule,
+    RichTextModule,
     WheelModule,
     CardsModule,
     TdcModule,

@@ -85,6 +85,13 @@
       "when": 1796287694342,
       "tag": "0011_library_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796306479678,
+      "tag": "0012_doc_edit_opened",
+      "breakpoints": true
     }
   ]
 }
