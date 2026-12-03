@@ -6,7 +6,7 @@ import postgres from 'postgres';
 import { mentionsOf } from '@slopesque/shared';
 import { loadEnv } from '../src/config/env.js';
 import { dbUp, harness, type Player } from './richtext-harness.js';
-import { at, dataOf, doc, media, p, t, table, td } from './richtext-fixtures.js';
+import { at, dataOf, doc, line, media, t, table, td } from './richtext-fixtures.js';
 
 const { newRoom, player, upload, post, refused, start, stop } = harness(23203);
 
@@ -33,7 +33,7 @@ describe.skipIf(!dbUp)('Texte riche tables', () => {
   it('a table: merged cells, a mention and an image in its cells; a malformed or too big one refused', async () => {
     const { a, b } = await pair();
     const img = await upload(a, 'chat');
-    const cell = (text: string) => p(t(text));
+    const cell = (text: string) => line(t(text));
     const m = await post(
       a,
       b,
@@ -41,7 +41,7 @@ describe.skipIf(!dbUp)('Texte riche tables', () => {
         'Scores',
         table(
           [td([cell('Joueur')], 1, 1, true), td([cell('Points')], 1, 1, true)],
-          [td([p(at(b.id, 'Hug'))]), td([cell('+120')])],
+          [td([line(at(b.id, 'Hug'))]), td([cell('+120')])],
           [td([media('image', img.id)], 2)],
         ),
       ),
