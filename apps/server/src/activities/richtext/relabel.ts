@@ -1,7 +1,14 @@
 // A document's mentions as the server keeps them (openspec: add-richtext-app, design decision 4): each member's mention
 // written with his current name, each group's with its word; a mention of someone who is not a member of the room
 // refuses the document. Pure.
-import { SPECIAL_MENTIONS, type DocBlock, type DocInline, type DocRootBlock, type RichDoc } from '@slopesque/shared';
+import {
+  SPECIAL_MENTIONS,
+  type DocBlock,
+  type DocCellBlock,
+  type DocInline,
+  type DocRootBlock,
+  type RichDoc,
+} from '@slopesque/shared';
 
 export class Stranger extends Error {}
 
@@ -33,6 +40,14 @@ export function relabel(doc: RichDoc, names: ReadonlyMap<string, string>): RichD
         return b;
     }
   };
-  const root = (b: DocRootBlock): DocRootBlock => (b.type === 'media' ? b : block(b));
+  const root = (b: DocRootBlock): DocRootBlock => {
+    if (b.type === 'media') return b;
+    if (b.type !== 'table') return block(b);
+    const cell = (x: DocCellBlock): DocCellBlock => (x.type === 'media' ? x : { ...x, content: inline(x.content) });
+    return {
+      ...b,
+      content: b.content.map(r => ({ ...r, content: r.content.map(c => ({ ...c, content: c.content.map(cell) })) })),
+    };
+  };
   return { ...doc, content: doc.content.map(root) };
 }

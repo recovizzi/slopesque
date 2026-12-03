@@ -31,6 +31,24 @@ describe('relabel', () => {
     );
     expect(docText(relabel(d, names)).text).toBe('@Hugo@everyone\n@Léa');
   });
+  it('in the cells of a table too', () => {
+    const d = doc({
+      type: 'table',
+      content: [
+        {
+          type: 'tableRow',
+          content: [
+            {
+              type: 'tableCell',
+              attrs: { colspan: 1, rowspan: 1, align: null },
+              content: [{ type: 'paragraph', content: [mention(HUGO, 'H')] }],
+            },
+          ],
+        },
+      ],
+    });
+    expect(docText(relabel(d, names)).text).toBe('@Hugo');
+  });
   it('refuses a stranger', () => {
     const d = doc({ type: 'paragraph', content: [mention('33333333-3333-4333-8333-333333333333', 'Zoé')] });
     expect(() => relabel(d, names)).toThrow(Stranger);
