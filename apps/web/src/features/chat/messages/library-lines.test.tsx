@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// What the room's library changes in the chat's list (openspec add-stickers-app): a message of one or two emoji only
+// What the room's library changes in the chat's list (openspec add-stickers-app): a message of one to three emoji only
 // shown larger (BIG_EMOJI_MAX), standard or the room's; the line of a rename or a deletion shows its names as text —
 // never the room's emoji, though one of them exists —, the other emoji of a line of the room as pictures.
 import type { AccountView, EmojiView, MemberView, MessageView, RoomState } from '@slopesque/shared';
@@ -46,12 +46,19 @@ afterEach(() => {
 const line = (text: string) =>
   [...document.querySelectorAll<HTMLElement>('ul.chat > li')].find(li => li.textContent?.includes(text))!;
 
-test('one or two emoji alone: larger; three, or a word with them: as usual', () => {
-  expect(BIG_EMOJI_MAX).toBe(2);
-  seed([msg('lea', '😂'), msg('lea', ':pfiou: 👍'), msg('lea', '😂😂😂'), msg('lea', 'bravo :pfiou:')]);
+test('one, two or three emoji alone: larger; four, or a word with them: as usual', () => {
+  expect(BIG_EMOJI_MAX).toBe(3);
+  seed([
+    msg('lea', '😂'),
+    msg('lea', ':pfiou: 👍'),
+    msg('lea', '😂 :pfiou: 😂'),
+    msg('lea', '😂😂😂😂'),
+    msg('lea', 'bravo :pfiou:'),
+  ]);
   list();
   const big = [...document.querySelectorAll('.msg-big')];
-  expect(big).toHaveLength(2);
+  expect(big).toHaveLength(3);
+  expect(big[2]!.querySelector('img.emoji-custom')).toBeTruthy();
   expect(big[1]!.querySelector('img.emoji-custom')).toBeTruthy();
   expect(line('bravo').querySelector('.msg-big')).toBeNull();
 });
