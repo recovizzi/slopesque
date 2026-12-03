@@ -38,4 +38,4 @@
 - [x] 6.1 [e2e] `run/stickers-app.mjs` : un emoji et un sticker ajoutés depuis des fichiers, renommage (l'avertissement,
       l'ancien message, l'annonce littérale), suppressions, grands emoji ; captures 780 et 360 px, clair et sombre (la
       limite : par les tests du vrai serveur, `test/library.test.ts`, soixante envois étant trop longs ici)
-- [ ] 6.2 [check] `openspec validate add-stickers-app --strict`, `pnpm check`, `pnpm build`, la suite `run`
+- [x] 6.2 [check] `openspec validate add-stickers-app --strict`, `pnpm check`, `pnpm build`, la suite `run`
