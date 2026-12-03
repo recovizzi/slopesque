@@ -44,7 +44,12 @@ const plugin = (editor: Editor, char: SuggestChar, bridge: { current: SuggestBri
     allow: ({ state, range }) => !state.doc.resolve(range.from).parent.type.spec.code,
     render: () => {
       const show = (p: { query: string; clientRect?: (() => DOMRect | null) | null; command: (s: Item) => void }) =>
-        bridge.current?.show({ char, query: p.query, rect: p.clientRect?.() ?? null, choose: p.command });
+        bridge.current?.show(
+          // `:` alone, or one letter after it, isn't an emoji's start yet (Tiptap still starts the suggestion)
+          char === ':' && p.query.length < 2
+            ? null
+            : { char, query: p.query, rect: p.clientRect?.() ?? null, choose: p.command },
+        );
       return {
         onStart: show,
         onUpdate: show,
