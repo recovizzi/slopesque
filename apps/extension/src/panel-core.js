@@ -53,9 +53,10 @@ export function panel() {
     const card = document.createElement('div'),
       frame = document.createElement('iframe');
     card.className = 'card';
-    // fullscreen and autoplay delegated: without them no frame inside the panel (a YouTube player, the Navigateur's
-    // site) may take the screen, nor be resumed by the header's player once started alone (add-sound-player)
-    frame.allow = 'clipboard-write; fullscreen; autoplay';
+    // fullscreen, autoplay and encrypted-media delegated: without them no frame inside the panel (a YouTube player, the
+    // Navigateur's site) may take the screen, be resumed by the header's player once started alone, nor play a
+    // protected (DRM) title — requestMediaKeySystemAccess refused (add-sound-player); a frame policy, no permission
+    frame.allow = 'clipboard-write; fullscreen; autoplay; encrypted-media';
     frame.title = 'Slopesque';
     card.append(frame);
     const grips = [-1, 1].map(dir => {
