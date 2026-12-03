@@ -126,3 +126,19 @@ export function singleEmoji(text: string, custom: CustomEmoji[]) {
   const graphemes = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(t)];
   return graphemes.length === 1 && PICTURE.test(t) ? t : null;
 }
+
+/** A message of only emoji, this many at most, shows them large (openspec: add-stickers-app, « Grands emoji »: fewer
+ *  than three). */
+export const BIG_EMOJI_MAX = 2;
+/** The text is only emoji — standard ones (a grapheme each), the room's `:name:` —, spaces aside, from one to
+ *  BIG_EMOJI_MAX of them: shown large. */
+export function bigEmoji(text: string, custom: readonly { name: string }[]) {
+  const names = new Set(custom.map(c => c.name));
+  let n = 0;
+  const rest = text.replace(/:([a-z0-9_]{2,24}):/g, (m, name: string) => (names.has(name) ? (n++, ' ') : m));
+  for (const { segment } of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(rest)) {
+    if (!segment.trim()) continue;
+    if (!PICTURE.test(segment) || ++n > BIG_EMOJI_MAX) return false;
+  }
+  return n > 0;
+}

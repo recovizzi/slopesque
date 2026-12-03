@@ -4,7 +4,8 @@
 // The order of the old HTML helpers is kept (links first, then the emoji in the text between them). Mentions
 // (openspec: add-mentions) come before all: their place in the text is given, resolved by the caller (the member's
 // current name and hue), and the text between them is parsed as above. In a quote they are plain text (the current
-// name, no colour: `plainMentions`).
+// name, no colour: `plainMentions`). Literal ranges (a system line's `data.literal`, openspec: add-stickers-app: the
+// names of an emoji renamed or deleted) are plain text too, never an emoji nor a link.
 import { findLinks } from './links';
 
 type Segment =
@@ -37,6 +38,8 @@ export interface RichOptions {
   mentions?: readonly MentionMark[];
   /** The mentions as plain text, « @ » and the name given, with no colour nor mark (a quote). */
   plainMentions?: boolean;
+  /** Ranges of the text shown as they are written (`text.slice(at, at + len)`): no emoji, no link. */
+  literal?: readonly { at: number; len: number }[];
 }
 
 const CUSTOM = /:([a-z0-9_]{2,24}):/g; // a custom emoji's name (lib/emoji.ts NAME)
@@ -62,17 +65,21 @@ function scan(
 }
 
 export function parseRich(text: string, o: RichOptions = {}): Segment[] {
-  if (!o.mentions?.length) return parseText(text, o);
+  const marks = [...(o.mentions ?? []), ...(o.literal ?? []).map(r => ({ at: r.at, len: r.len, literal: true }))];
+  if (!marks.length) return parseText(text, o);
   const out: Segment[] = [];
-  let at = 0;
-  for (const m of o.mentions) {
-    if (m.at < at || m.at + m.len > text.length) continue; // out of order, or past the text: left as text
-    if (m.at > at) out.push(...parseText(text.slice(at, m.at), o));
+  const plain = (t: string) => {
     const last = out.at(-1);
-    if (!o.plainMentions)
-      out.push({ kind: 'mention', name: m.name, hue: m.hue, me: !!m.me, ...(m.special ? { special: true } : {}) });
-    else if (last?.kind === 'text') last.text += `@${m.name}`;
-    else out.push({ kind: 'text', text: `@${m.name}` });
+    if (last?.kind === 'text') last.text += t;
+    else out.push({ kind: 'text', text: t });
+  };
+  let at = 0;
+  for (const m of marks.sort((a, b) => a.at - b.at)) {
+    if (m.at < at || m.at + m.len > text.length) continue; // overlapping, or past the text: left as text
+    if (m.at > at) out.push(...parseText(text.slice(at, m.at), o));
+    if ('literal' in m) plain(text.slice(m.at, m.at + m.len));
+    else if (o.plainMentions) plain(`@${m.name}`);
+    else out.push({ kind: 'mention', name: m.name, hue: m.hue, me: !!m.me, ...(m.special ? { special: true } : {}) });
     at = m.at + m.len;
   }
   if (at < text.length) out.push(...parseText(text.slice(at), o));

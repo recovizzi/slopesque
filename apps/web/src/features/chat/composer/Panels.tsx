@@ -1,6 +1,6 @@
 // The panels above the chat's field (a Panel, sunken): a file chosen or dropped (its preview, then Sticker, Image or
-// Emoji with its name), or the room's sticker library (a click puts one above the field, its cross removes it from
-// the room).
+// Emoji with its name), or the room's sticker library (a click puts one above the field; « Gérer » opens the Stickers
+// et emoji app, where a sticker is deleted: openspec add-stickers-app).
 import { createContext, use, type ReactNode } from 'react';
 import type { StickerView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
@@ -16,7 +16,7 @@ import {
   ScrollArea,
   TextInput,
 } from '../../../design';
-import { removeSticker } from '../actions';
+import { openLibrary } from '../../stickers/open';
 import { fmtSize } from '../model';
 import type { Attachments } from './useAttachments';
 
@@ -150,7 +150,22 @@ function StickerPanel({ onClose, onPick }: { onClose: () => void; onPick: (st: S
   const head = (
     <PanelHead
       title="Stickers du salon"
-      aside={<IconButton icon="close" label="Fermer" size="sm" onClick={onClose} />}
+      aside={
+        <>
+          <Button
+            variant="ghost"
+            size="sm"
+            title="Ajouter, envoyer ou supprimer les stickers du salon"
+            onClick={() => {
+              onClose();
+              openLibrary('stickers');
+            }}
+          >
+            Gérer
+          </Button>
+          <IconButton icon="close" label="Fermer" size="sm" onClick={onClose} />
+        </>
+      }
     />
   );
   if (!list.length)
@@ -158,7 +173,8 @@ function StickerPanel({ onClose, onPick }: { onClose: () => void; onPick: (st: S
       <ChatPanel kind="stickers">
         {head}
         <Note tone="alert">
-          Aucun sticker pour l'instant. Ajoute une image en sticker : + → Fichier, ou glisse-la dans le chat.
+          Aucun sticker pour l'instant. Ajoute une image en sticker : + → Fichier, ou glisse-la dans le chat, ou
+          Gérer.
         </Note>
       </ChatPanel>
     );
@@ -170,8 +186,6 @@ function StickerPanel({ onClose, onPick }: { onClose: () => void; onPick: (st: S
         alt="Sticker"
         title="Choisir (il attend au-dessus du champ)"
         onPick={onPick}
-        onRemove={st => void removeSticker(st.id)}
-        removeTitle="Retirer des stickers du salon"
       />
     </ChatPanel>
   );

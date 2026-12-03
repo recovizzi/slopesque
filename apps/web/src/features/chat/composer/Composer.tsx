@@ -5,8 +5,9 @@
 // or the panel opened again, finds it in its field. Editing my message (openspec: add-message-edit): the bar above the
 // field shows it as it is now (its picture, which it can take off), the field holds its new text (the draft set aside,
 // untouched, back after), the « + » adds emoji only and no picture waits meanwhile (a pasted one refused by a note);
-// Entrée replaces the message; ↑ in the empty field edits my last message still editable.
-import { useEffect, useRef, useState, type RefObject } from 'react';
+// Entrée replaces the message; ↑ in the empty field edits my last message still editable. A text inserted from elsewhere
+// (insert.ts: « Insérer » of the Stickers et emoji app) is written at the caret.
+import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
 import { FileInput, IconButton, TextInput } from '../../../design';
@@ -15,6 +16,7 @@ import { pastedFile } from '../../../lib/image-file';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { EmojiPicker } from '../emoji/EmojiPicker';
 import { pickerOpen } from '../emoji/picker';
+import { onChatInsert } from '../insert';
 import { GifPicker } from '../gifs/GifPicker';
 import { pushRecentGif, type Gif } from '../gifs/model';
 import { editableIds } from '../model';
@@ -102,6 +104,9 @@ export function Composer(props: ComposerProps) {
     },
   });
   useEscapeChain(files, inputRef, menu || !!gif || !!emoji);
+  // a text written from elsewhere (« Insérer » of the Stickers et emoji app): at the caret
+  const insert = useEffectEvent((text: string) => typing.insert(text));
+  useEffect(() => onChatInsert(t => insert(t)), []);
 
   const chooseGif = (g: Gif) => {
     const st = useStore.getState();

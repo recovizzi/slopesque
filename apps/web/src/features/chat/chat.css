@@ -202,6 +202,11 @@
   object-fit: contain;
   vertical-align: -0.4em;
 }
+/* a message of one or two emoji only (add-stickers-app, « Grands emoji »): large, standard and the room's alike */
+.msg-big {
+  font-size: 2em;
+  line-height: 1.25;
+}
 .emoji-name {
   gap: var(--space-4);
 }

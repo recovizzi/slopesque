@@ -5,7 +5,7 @@
 // bottom. Hovering a reply's quote shows it whole; a click goes to it. My messages I may still edit have the pencil
 // (openspec: add-message-edit), one timer for the list (useEditable).
 import { Fragment, useRef, useState } from 'react';
-import type { ChatPollView, MessageView } from '@slopesque/shared';
+import { literalsOf, type ChatPollView, type MessageView } from '@slopesque/shared';
 import type { Vote } from '@slopesque/engines';
 import { useStore } from '../../../app/store';
 import { Button, Divider, Icon, Pressable, RichText, ScrollArea } from '../../../design';
@@ -86,7 +86,7 @@ export function MessageList({ custom, onReply, onEdit }: MessageListProps) {
         return (
           <li key={m.id} className="msg sys" data-msg={m.id}>
             <span>
-              <RichText text={m.text} custom={custom} links={false} />
+              <RichText text={m.text} custom={custom} links={false} literal={literalsOf(m.data)} />
             </span>
           </li>
         );

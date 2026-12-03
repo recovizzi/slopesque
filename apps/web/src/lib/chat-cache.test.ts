@@ -39,6 +39,15 @@ describe('mergeChat', () => {
     expect(m.hasMore).toBe(true);
     expect(m.start).toBeNull();
   });
+  test('`since` with older messages the server rewrote: they replace ours in place (add-stickers-app)', () => {
+    const had = page([1, 2, 3, 4], { hasMore: true, start: null });
+    const back = page([4, 5], { since: 3 });
+    back.messages.unshift({ ...msg(2), text: 'renamed' });
+    const m = mergeChat(had, back);
+    expect(ids(m)).toEqual([1, 2, 3, 4, 5]);
+    expect(m.messages[1]!.text).toBe('renamed');
+    expect(m.hasMore).toBe(true);
+  });
   test('an overlapping page refreshes the last messages and keeps the older ones', () => {
     const m = mergeChat(page([1, 2, 3, 4], { hasMore: true, start: null }), page([3, 4, 5]));
     expect(ids(m)).toEqual([1, 2, 3, 4, 5]);

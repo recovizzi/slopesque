@@ -1,4 +1,4 @@
-// What the chat asks the server, outside any component: a reaction (and my recent ones), a sticker removed, an
+// What the chat asks the server, outside any component: a reaction (and my recent ones), an
 // activity chosen. What fails is said under the chat (the store's `note`), to me only.
 import type { ActivityChoice } from '@slopesque/shared';
 import { request } from '../../app/net';
@@ -18,10 +18,6 @@ export async function react(id: number, emoji: string, quiet = false) {
   const r = await request('chat:react', { id, emoji });
   if (!quiet) say(r);
   return r.ok ? null : r.error;
-}
-
-export async function removeSticker(id: string) {
-  say(await request('sticker:remove', { id }));
 }
 
 export async function chooseActivity(choice: ActivityChoice) {

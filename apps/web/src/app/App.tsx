@@ -4,7 +4,7 @@
 // change my code, the personal app shown (features/apps/store.ts, openspec add-personal-apps); and, once for the panel, the
 // hover tip of the names behind a count and the Toasts (the errors of my actions outside the chat: the store's fail),
 // and the image viewer, over everything under the header (openspec: add-image-viewer).
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useState } from 'react';
 import { newCode } from '@slopesque/engines';
 import { useBodyClasses, useIconSeen, useShellEscape, useTheme, useUnreadChat, useVoteOpensChat } from './hooks';
 import { Header } from './Header';
@@ -18,6 +18,7 @@ import { CodeModal } from '../features/account/CodeModal';
 import { AppDialogs } from '../features/apps/AppDialogs';
 import { roomCall } from '../features/apps/room-info';
 import { useApps } from '../features/apps/store';
+import { onChatShow } from '../features/chat/insert';
 import { ImageViewer } from '../features/chat/viewer/ImageViewer';
 import type { CodeMode } from '../features/account/model';
 import { appsScope } from '../lib/app-memory';
@@ -72,6 +73,13 @@ export function App() {
     setLeftOpen(true);
     setLeftTab('chat');
   });
+  // a text inserted in the chat from an app (insert.ts): the chat's drawer opens on its Chat tab, unless it is the stage
+  const showChat = useEffectEvent(() => {
+    if (!app && act === 'chat') return;
+    setLeftOpen(true);
+    setLeftTab('chat');
+  });
+  useEffect(() => onChatShow(() => showChat()), []);
 
   // the chat's new messages: on the drawer's button while it is closed, on its Chat tab while it is open on another tab
   const badge = useUnreadChat(blocked || chatSeen(act === 'chat' && !app, leftOpen, leftTab), act !== 'chat' || app);
