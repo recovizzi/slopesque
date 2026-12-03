@@ -1,0 +1,254 @@
+/* The Texte riche app (openspec: add-richtext-app): its layout filling the pane (.rt-app: the edit banner, .rt-main —
+   the vertical tools .rt-tools left of the page .rt-scroll / .rt-page —, the footer .rt-foot), the editor's own marks
+   (the placeholder, a media selected and its bar .rt-media-bar, a mention .rt-mention, the text past the limit
+   .rt-over), the chat's card (.rt-card) and the reader's extras. The document itself: view/doc.css. */
+.rt-app {
+  --rt-page-width: 720px;
+  --rt-meter: 76px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+.rt-banner {
+  grid-row: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin: var(--space-3) var(--space-4) 0;
+}
+.rt-banner-text {
+  flex: 1;
+  min-width: 0;
+}
+.rt-banner-actions {
+  display: flex;
+  gap: var(--space-3);
+}
+.rt-main {
+  grid-row: 2;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) 0;
+}
+.rt-tools {
+  align-self: flex-start;
+  flex: none;
+}
+.rt-scroll {
+  flex: 1;
+  min-width: 0;
+}
+.rt-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: var(--rt-page-width);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-6) var(--space-12);
+}
+.rt-title-input {
+  font-size: var(--text-xl);
+  font-weight: 800;
+}
+.rt-editor-wrap {
+  flex: 1;
+}
+.rt-editor {
+  min-height: 12em;
+  outline: none;
+}
+.rt-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--muted);
+  pointer-events: none;
+}
+.rt-editor .rt-media.is-selected .rt-media-box {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.rt-editor .rt-media-box[data-drag-handle] {
+  position: relative;
+  cursor: grab;
+}
+.rt-media-busy {
+  position: absolute;
+  inset: auto var(--space-4) var(--space-4) auto;
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.rt-media-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: var(--text-md);
+}
+.rt-media-grip {
+  color: var(--muted);
+  cursor: grab;
+}
+.rt-media-aligns {
+  display: flex;
+}
+.rt-mention {
+  font-weight: 700;
+  color: var(--accent);
+}
+.rt-over {
+  background: var(--danger-tint);
+  color: var(--danger);
+}
+.rt-foot {
+  grid-row: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.rt-count {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.rt-count-meter {
+  width: var(--rt-meter);
+}
+.rt-count.is-warn {
+  color: var(--warn);
+}
+.rt-count.is-over {
+  font-weight: 700;
+  color: var(--danger);
+}
+.rt-foot-note {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.rt-stickers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* the chat's card */
+.rt-card {
+  --rt-card-width: 520px;
+  --rt-thumb: 76px; /* the first picture, square */
+  --rt-card-lines: 6.4em; /* about four lines, fading out */
+  --panel-gap: var(--space-3);
+  width: 100%;
+  max-width: var(--rt-card-width);
+}
+.rt-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.rt-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--space-12);
+  height: var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--c);
+  color: var(--on-color);
+}
+.rt-card-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rt-card-title {
+  overflow: hidden;
+  font-size: var(--text-lg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rt-card-meta {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.rt-card-body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.rt-card-text {
+  --rt-text: var(--text-md);
+  flex: 1;
+  min-width: 0;
+  max-height: var(--rt-card-lines);
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, var(--text) 55%, transparent);
+}
+.rt-card-text .rt-h1,
+.rt-card-text .rt-h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-md);
+}
+.rt-card-text .rt-p,
+.rt-card-text .rt-ul,
+.rt-card-text .rt-ol,
+.rt-card-text .rt-tasks,
+.rt-card-text .rt-quote,
+.rt-card-text .rt-pre {
+  margin-bottom: var(--space-2);
+}
+.rt-thumb {
+  flex: none;
+  width: var(--rt-thumb);
+  height: var(--rt-thumb);
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  overflow: hidden;
+}
+.rt-thumb canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.rt-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* the reader's extras */
+.rt-reader-reacts,
+.rt-reader-info {
+  flex: 1;
+  min-width: 0;
+}
+.rt-reader-info {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}

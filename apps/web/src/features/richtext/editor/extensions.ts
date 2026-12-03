@@ -1,0 +1,106 @@
+// The editor's schema and behaviours (openspec: add-richtext-app, design decisions 2 to 4): Tiptap's starter kit
+// (paragraphs, Titre 1 and 2, bold, italic, underline, strike, code, code block, quote, lists, separator, line break,
+// links — http and https only, an address typed or pasted becomes one, a URL pasted on a selection links it —, undo),
+// the checklists (`[] ` starts one), the placeholder, the document of blocks and media, the room's emoji and the
+// mentions, their suggestions, Ctrl+K (the link window), and the text past 10 000 characters marked (`.rt-over`).
+import { Extension } from '@tiptap/core';
+import { TaskItem, TaskList } from '@tiptap/extension-list';
+import { Placeholder } from '@tiptap/extensions';
+import type { Node as PmNode } from '@tiptap/pm/model';
+import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { Decoration, DecorationSet } from '@tiptap/pm/view';
+import { StarterKit } from '@tiptap/starter-kit';
+import { charCount, linkAllowed, RICH_DOC_LIMITS } from '@slopesque/shared';
+import { DocNode, EmojiNode, MediaNode, MentionNode } from './nodes';
+import { SuggestExtension, type SuggestBridge } from './suggest';
+
+/** The text past the limit, from the first character too many: counted as the server counts (docText). */
+export function overDecorations(doc: PmNode, max: number = RICH_DOC_LIMITS.chars) {
+  let n = 0;
+  const out: Decoration[] = [];
+  const over = (from: number, to: number) => out.push(Decoration.inline(from, to, { class: 'rt-over' }));
+  doc.descendants((node, pos) => {
+    if (node.isText) {
+      const text = node.text ?? '',
+        len = charCount(text);
+      if (n + len > max) over(pos + [...text].slice(0, Math.max(0, max - n)).join('').length, pos + node.nodeSize);
+      n += len;
+    } else if (node.type.name === 'mention' || node.type.name === 'emoji') {
+      const len =
+        node.type.name === 'mention' ? charCount(String(node.attrs.label)) + 1 : charCount(String(node.attrs.name)) + 2;
+      if (n + len > max) over(pos, pos + node.nodeSize);
+      n += len;
+    } else if (node.type.name === 'media' && typeof node.attrs.caption === 'string')
+      n += charCount(node.attrs.caption.trim());
+    return true;
+  });
+  return DecorationSet.create(doc, out);
+}
+
+const OverLimit = Extension.create({
+  name: 'rtOverLimit',
+  addProseMirrorPlugins: () => [
+    new Plugin({
+      key: new PluginKey('rt-over'),
+      state: {
+        init: (_, state) => overDecorations(state.doc),
+        apply: (tr, old) => (tr.docChanged ? overDecorations(tr.doc) : old),
+      },
+      props: {
+        decorations(state) {
+          return this.getState(state);
+        },
+      },
+    }),
+  ],
+});
+
+/** Ctrl+K (⌘K): the link window. */
+const LinkKey = (onLink: () => void) =>
+  Extension.create({
+    name: 'rtLinkKey',
+    addKeyboardShortcuts: () => ({
+      'Mod-k': () => {
+        onLink();
+        return true;
+      },
+    }),
+  });
+
+const cls = (name: string) => ({ HTMLAttributes: { class: name } });
+
+export const PLACEHOLDER = 'Écris ici… @ pour mentionner, : pour un emoji';
+
+export function editorExtensions(bridge: { current: SuggestBridge | null }, onLink: () => void) {
+  return [
+    StarterKit.configure({
+      document: false,
+      heading: { levels: [1, 2], ...cls('rt-h') },
+      paragraph: cls('rt-p'),
+      blockquote: cls('rt-quote'),
+      bulletList: cls('rt-ul'),
+      orderedList: cls('rt-ol'),
+      codeBlock: { ...cls('rt-pre'), enableTabIndentation: false },
+      code: cls('rt-code'),
+      horizontalRule: cls('rt-hr'),
+      link: {
+        openOnClick: false,
+        autolink: true,
+        linkOnPaste: true,
+        defaultProtocol: 'https',
+        isAllowedUri: url => linkAllowed(/^[a-z][a-z0-9+.-]*:/i.test(url) ? url : `https://${url}`),
+        HTMLAttributes: { class: 'rt-link', target: null, rel: 'noopener noreferrer nofollow' },
+      },
+    }),
+    TaskList.configure(cls('rt-tasks')),
+    TaskItem.configure({ nested: true, ...cls('rt-task') }),
+    Placeholder.configure({ placeholder: PLACEHOLDER }),
+    DocNode,
+    MediaNode,
+    EmojiNode,
+    MentionNode,
+    SuggestExtension(bridge),
+    OverLimit,
+    LinkKey(onLink),
+  ];
+}
