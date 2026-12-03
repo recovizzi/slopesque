@@ -39,3 +39,18 @@
       l'ancien message, l'annonce littérale), suppressions, grands emoji ; captures 780 et 360 px, clair et sombre (la
       limite : par les tests du vrai serveur, `test/library.test.ts`, soixante envois étant trop longs ici)
 - [x] 6.2 [check] `openspec validate add-stickers-app --strict`, `pnpm check`, `pnpm build`, la suite `run`
+
+## 7. Après l'essai (2026-12-03)
+
+- [ ] 7.1 [spec] « Grands emoji » (1 à 3, 48 px) ; « Emoji personnalisés dans le champ du chat » ; `ui-library`
+      « Champ de texte à images » ; `repo-and-secrets` « Aucune migration oubliée » ; décisions 11, 13, 14
+- [ ] 7.2 [web] Grands emoji : `BIG_EMOJI_MAX` 3, 48 px pour les deux sortes ; tests
+- [ ] 7.3 [server] `scripts/check-migrations.mjs` dans le `lint` du serveur, `pnpm db:check` ; CLAUDE.md, README,
+      ARCHITECTURE.md
+- [ ] 7.4 [web] `RichInput` (`design/`) : écriture et relecture, curseur, effacement atomique, collage, dépôt, copie,
+      Entrée, historique, désactivé ; `?kit` ; tests
+- [ ] 7.5 [web] Le champ du chat et la réponse de la visionneuse en `RichInput` (`customEmojiSpans`) ; tests du champ
+      (frappe, effacement, envoi, brouillon, collage, suggestions, modification, Insérer)
+- [ ] 7.6 [e2e] `[data-name="text"]` et `fieldValue` dans les étapes ; étape : `:nom:` tapé devient l'image, Retour
+      arrière l'efface entière ; captures (780 et 360 px, clair et sombre)
+- [ ] 7.7 [check] `openspec validate add-stickers-app --strict`, `pnpm check`, `pnpm build`, les suites e2e

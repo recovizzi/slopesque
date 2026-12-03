@@ -129,14 +129,61 @@ nouveau nom) ; celle d'un emoji supprimé s'affiche en texte `:nom:`.
 
 ### Requirement: Grands emoji
 Le chat MUST montrer en plus grand les emoji d'un message de joueur fait **seulement d'emoji** (standard, ou
-personnalisés du salon ; les espaces ne comptent pas), au plus `BIG_EMOJI_MAX` d'entre eux (2 : « moins de trois »). Un texte avec un mot, un
-code inconnu (`:inconnu:`), une image ou plus d'emoji que le seuil s'affiche à la taille normale. Le seuil MUST être une
-seule constante nommée.
+personnalisés du salon ; les espaces ne comptent pas), **1, 2 ou 3** d'entre eux : le seuil (3) MUST être une seule
+constante nommée, `BIG_EMOJI_MAX`. Un texte avec un mot, un code inconnu (`:inconnu:`), une image ou plus de trois emoji
+s'affiche à la taille normale. La grande taille MUST être un compromis entre le petit emoji du texte et le sticker
+(128 px au plus) : **48 px** environ, la même pour un emoji standard et un emoji personnalisé (côte à côte, ils ont la
+même hauteur).
 
 #### Scenario: Deux emoji
 - **WHEN** Léa envoie « 😂 :bisou: »
-- **THEN** les deux emoji s'affichent en grand dans le chat
+- **THEN** les deux emoji s'affichent en grand dans le chat, à la même taille
 
 #### Scenario: Trois emoji
 - **WHEN** Léa envoie « 😂😂😂 »
+- **THEN** ils s'affichent en grand
+
+#### Scenario: Quatre emoji
+- **WHEN** Léa envoie « 😂😂😂😂 »
 - **THEN** ils s'affichent à la taille normale
+
+#### Scenario: Un emoji et un mot
+- **WHEN** Léa envoie « ok 😂 »
+- **THEN** l'emoji s'affiche à la taille normale
+
+### Requirement: Emoji personnalisés dans le champ du chat
+Le champ du chat MUST montrer comme son **image** un `:nom:` **complet** d'un emoji personnalisé du salon (le champ de
+la réponse de la visionneuse aussi), à la taille d'un emoji du texte, d'où qu'il vienne : tapé, pris dans les
+suggestions, choisi dans la fenêtre d'emoji, écrit par « Insérer » de l'application Stickers et emoji, collé, ou
+retrouvé dans le brouillon ou dans le message que je modifie. L'image MUST se comporter comme **un seul caractère** :
+Retour arrière ou Suppr l'efface **entière d'un coup** (jamais lettre par lettre), les flèches la passent d'un coup, le
+curseur ne se place jamais au milieu. Le message envoyé MUST rester **le texte `:nom:`** (le champ ne change que
+l'affichage). Un nom qui n'est pas (ou plus) un emoji du salon, ou qui fait partie d'un lien, MUST rester du texte ; un
+emoji supprimé ou renommé pendant l'écriture redevient son texte. Copier ou couper une sélection qui contient l'image
+MUST donner `:nom:` dans le presse-papiers. Les codes des emoji standard restent comme aujourd'hui : l'emoji Unicode
+quand on prend la suggestion, et à l'envoi.
+
+Un texte collé ou déposé dans le champ MUST s'écrire en **texte brut**, jamais de mise en forme ni de HTML, sur une
+ligne (un saut de ligne devient une espace). Tout le reste du champ MUST se comporter comme avant : les suggestions
+(`:`, `/`, `@`), Entrée pour envoyer, Échap, ↑ pour modifier mon dernier message, la modification, le brouillon gardé
+sur l'appareil, une image collée, le texte indicatif, 500 caractères au plus, Ctrl+Z.
+
+#### Scenario: Taper un emoji du salon
+- **WHEN** Léa tape « trop bien :ouf: » dans un salon qui a l'emoji `:ouf:`
+- **THEN** le champ montre « trop bien » puis l'image de `:ouf:`, et le message envoyé est « trop bien :ouf: »
+
+#### Scenario: Effacer l'emoji d'un coup
+- **WHEN** le curseur est juste après l'image de `:ouf:` et Léa appuie sur Retour arrière
+- **THEN** l'image disparaît entière et le champ dit « trop bien »
+
+#### Scenario: Un nom inconnu
+- **WHEN** Léa tape « :inconnu: »
+- **THEN** le champ montre le texte `:inconnu:`
+
+#### Scenario: Copier l'image
+- **WHEN** Léa sélectionne « bien » et l'image qui suit, puis copie
+- **THEN** le presse-papiers contient « bien :ouf: »
+
+#### Scenario: Un texte mis en forme collé
+- **WHEN** Léa colle un paragraphe en gras copié d'une page
+- **THEN** seul son texte s'écrit dans le champ, sur une ligne, sans gras ni lien

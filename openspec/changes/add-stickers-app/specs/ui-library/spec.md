@@ -14,3 +14,22 @@ réglage par fenêtre, et l'ordre du clavier reste celui du code (« Annuler » 
 #### Scenario: Assez de place
 - **WHEN** la même fenêtre s'ouvre dans un panneau de 780 px
 - **THEN** les deux boutons sont sur une ligne, en bas à droite, à leur largeur naturelle
+
+### Requirement: Champ de texte à images
+La bibliothèque MUST offrir un champ de texte d'une ligne, `RichInput`, qui montre certains morceaux de son texte comme
+des **images** — ceux que lui désigne son utilisateur (le chat : les `:nom:` des emoji du salon) — sans changer sa
+valeur : sa valeur MUST rester un texte, chaque image valant le texte qu'elle remplace (dans la valeur, la position du
+curseur, la copie). Chaque image MUST être **atomique** : effacée, sautée et sélectionnée d'un bloc. Le champ MUST avoir
+l'apparence d'un `TextInput` (bord, anneau de focus, texte indicatif, désactivé), le rôle `textbox` et un nom
+accessible, et n'accepter que du **texte brut** (collage, dépôt) ; ses images MUST être construites comme des éléments
+(l'adresse posée en propriété), jamais par du HTML texte. La page `?kit` MUST le montrer : vide avec son texte
+indicatif, avec des images, désactivé.
+
+#### Scenario: Une image du champ
+- **WHEN** le champ vaut « salut :ouf: » et désigne `:ouf:` comme image
+- **THEN** il montre « salut » et l'image, sa valeur reste « salut :ouf: », et un Retour arrière en fin de champ efface
+  l'image entière
+
+#### Scenario: Un collage mis en forme
+- **WHEN** on colle dans le champ un texte copié d'une page, avec du gras et un lien
+- **THEN** seul le texte s'écrit, sans gras ni lien

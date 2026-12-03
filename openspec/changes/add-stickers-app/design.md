@@ -108,13 +108,77 @@ stickers, fenêtre d'emoji) écrit l'onglet voulu et ferme la fiche dans la mém
 ### 11. Grands emoji
 
 `bigEmoji(text, custom)` (`lib/emoji.ts`) : le texte, espaces mis à part, n'est fait que d'emoji (un graphème
-pictographique, ou un `:nom:` du salon), au plus `BIG_EMOJI_MAX` (2). Le message (`text`, sans image) prend
-`.msg-big` : emoji standard et personnalisés agrandis.
+pictographique, ou un `:nom:` du salon), au plus `BIG_EMOJI_MAX` (**3**, décidé après l'essai). Le message (`text`, sans
+image) prend `.msg-big` : une taille de police qui donne un emoji standard d'environ 48 px de haut, et une image
+d'emoji personnalisé de la même hauteur (sa taille posée en `em` dans `.msg-big`, au lieu des 1,5 em du texte, plus
+grande qu'un glyphe). 48 px : trois fois l'emoji du texte (≈ 16 px de glyphe), un peu plus du tiers d'un sticker
+(128 px) ; trois grands emoji tiennent à 360 px. Rejeté : agrandir seulement la police (l'image personnalisée, en
+1,5 em, dépassait le glyphe standard d'un quart).
 
 ### 12. La bibliothèque
 
 `ImageGrid` : `caption` (un nom sous l'image), un badge « GIF » pour une image `animated`, `--grid-min` (la taille
 minimale d'une tuile) ; `MenuItem` `checked` ; icônes `sort`, `check`. Chacun dans `?kit`, un test, et utilisé.
+
+### 13. Le champ du chat : `RichInput`, un contenteditable tenu par le composant
+
+Un `<input>` ne montre que du texte. `RichInput` (`design/composites/`) est un `div contenteditable` d'une ligne
+(`role="textbox"`, `aria-multiline="false"`) dont **le contenu n'appartient pas à React** : le composant l'écrit
+lui-même (`rich-input-dom.ts` : des nœuds texte et des `<img>`, une par morceau que lui désigne `pictures(text)`, son
+`data-text` valant le texte qu'elle remplace) et le **relit** à chaque saisie. Sa valeur reste un texte (`:ouf:` dans la
+valeur, l'image à l'écran) : le brouillon, l'envoi, les suggestions et l'édition travaillent sur ce texte comme avant.
+
+- **Écrire peu** : le contenu n'est réécrit que si le texte ou ses images diffèrent de ce qui est affiché ; le curseur
+  est remis à la même place dans le texte (une image compte pour la longueur de son texte ; un curseur qui tomberait
+  dedans passe après) ; rien n'est réécrit pendant une composition (IME), seulement à sa fin.
+- **Atomique** : une `<img>` est un seul objet pour le navigateur (flèches, sélection) ; Retour arrière et Suppr contre
+  une image (et avec Ctrl ou Alt) l'effacent entière, par le composant (`keydown`, et `beforeinput` pour un clavier
+  virtuel), sans dépendre du navigateur.
+- **Texte seulement** : collage (`text/plain` seul, sauts de ligne en espaces, tronqué à `maxLength`), dépôt d'un texte
+  (au point de dépôt), copie et coupe (le texte de la sélection : `:nom:` pour une image) ; mise en forme refusée
+  (`beforeinput` `format…`) ; un élément venu d'ailleurs (un `<br>` du navigateur…) disparaît à la relecture, son texte
+  gardé. Aucune voie n'écrit du HTML.
+- **Comme un champ** : Entrée soumet le formulaire (`requestSubmit`, ce que fait un `<input>` seul de son formulaire) ;
+  le texte indicatif (`data-placeholder`, montré quand le champ est vide) ; `disabled` (`contenteditable` faux,
+  `aria-disabled`) ; le style de `TextInput` (le même bloc de `field.css`). Ctrl+Z / Ctrl+Y : un **historique du
+  composant** (la frappe regroupée par pause d'une seconde), car le navigateur ne sait pas défaire ce que le script a
+  réécrit ; une valeur posée de l'extérieur le remet à zéro.
+- **Une API de champ** : la `ref` donne `{ element, value, selectionStart, selectionEnd, focus(), setSelectionRange(),
+  setValue(text, at) }` ; `useDraft`, `useSend`, `Chat` s'en servent comme de l'`<input>` (seul `input.value = …`
+  devient `setValue`).
+- **Le chat** : `pictures` = `customEmojiSpans(text, custom)` (`lib/rich-text.ts`) : les `:nom:` du salon hors des
+  liens, comme `parseRich` les montre dans un message ; la liste des emoji change (un emoji supprimé, renommé) → le
+  champ se réécrit. Le champ de réponse de la visionneuse prend le même composant (il partage `useDraft`).
+- **Exception** : `DOM_BUILD` pour `design/composites/rich-input-dom.ts` (`document.createElement('img')`) : le
+  contenu d'un contenteditable est au navigateur pendant la frappe, React ne peut pas le réconcilier ; l'adresse est
+  une propriété (`img.src`), le texte des nœuds texte, jamais de HTML.
+- **Pourquoi `design/`** : le champ ne sait rien du chat (une fonction lui dit quoi montrer en image), a l'apparence des
+  champs de la bibliothèque, et sert à deux endroits ; la règle « pas de contrôle fait à la main hors de `design/` »
+  vaut aussi pour lui.
+- **e2e** : un `div` n'a pas d'attribut `name` : le champ porte `data-name="text"` ; les étapes lisent sa valeur par
+  une aide (`fieldValue`) qui relit le texte et le `data-text` des images, comme le composant.
+
+Rejeté : un `<input>` avec un calque d'images par-dessus (`:ouf:` fait cinq caractères, l'image un seul : le curseur
+ne tombe plus en face) ; React rendant les enfants (`suppressContentEditableWarning`) : le navigateur retire ou
+découpe les nœuds de React pendant la frappe, et la réconciliation casse (nœud introuvable, curseur perdu, IME
+coupée) ; `contenteditable="plaintext-only"` (le collage brut offert par le navigateur, mais les sélecteurs
+`[contenteditable="true"]` de l'application ne le voient plus, et le collage est de toute façon tenu par le composant) ;
+une bibliothèque d'édition (Lexical, Slate) : lourde pour un champ d'une ligne.
+
+### 14. Garde-fou des migrations
+
+Les migrations s'appliquent déjà seules : `DbModule` (`src/db/db.module.ts`) appelle `runMigrations`
+(`src/db/migrate.ts`) avant de servir, sous un verrou consultatif Postgres, et l'image de production copie `drizzle/`
+(`apps/server/Dockerfile`). Il manquait un garde-fou contre un `schema.ts` changé sans `pnpm db:generate`.
+
+`apps/server/scripts/check-migrations.mjs` (`pnpm db:check`, lancé par le `lint` du serveur, donc par `pnpm check` et
+la CI) copie `drizzle/` dans un dossier temporaire, y fait générer `drizzle-kit generate` (sans configuration :
+`--dialect`, `--schema`, `--out`, sans base de données ; l'entrée standard fermée), puis passe seulement si drizzle-kit
+dit « No schema changes » **et** que la copie n'a pas changé ; sinon il échoue avec la sortie de drizzle-kit et « lance
+pnpm db:generate ». drizzle-kit répond 0 même quand il échoue (une question sans terminal : colonne renommée ?) : le
+contrôle lit donc sa sortie et la copie, pas son code de retour. Rejeté : `drizzle-kit check` (la cohérence des
+instantanés entre eux, pas le schéma) ; comparer à une base (il faudrait Postgres au lint) ; générer dans le vrai
+dossier puis `git diff` (le dépôt touché).
 
 ## Risks / Trade-offs
 
@@ -122,3 +186,6 @@ minimale d'une tuile) ; `MenuItem` `checked` ; icônes `sort`, `check`. Chacun d
   acceptable pour un salon d'amis ; à mesurer si un salon s'en plaint.
 - Les réactions récentes gardées sur un appareil (`device.recent`) gardent l'ancien nom après un renommage : la barre de
   réaction le montre en texte jusqu'au prochain usage. Accepté.
+- Le champ riche : un contenteditable diffère d'un navigateur à l'autre (Chrome, Firefox) ; le composant tient
+  lui-même les gestes qui comptent (effacer une image, coller, copier, Entrée, Ctrl+Z) et relit le contenu après chaque
+  saisie, mais un geste rare (dicter, une correction d'orthographe) passe par le navigateur puis la relecture.
