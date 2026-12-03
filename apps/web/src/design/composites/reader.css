@@ -1,0 +1,56 @@
+/* Reader: a large reading window on a Lightbox (.reader): the sheet (.reader-sheet, centred, --reader-width at most),
+   its head (.reader-head, .reader-head-text), its body that scrolls (.reader-body, its view .reader-view) and its foot
+   (.reader-foot). Custom property: --reader-width (the sheet's largest width, 760 px). */
+.reader-sheet {
+  position: absolute;
+  inset: var(--space-6);
+  margin: 0 auto;
+  max-width: var(--reader-width, 760px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.reader-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-8);
+  border-bottom: 1px solid var(--border);
+}
+.reader-head-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.reader-body {
+  flex: 1;
+  min-height: 0;
+}
+.reader-view {
+  padding: var(--space-12);
+}
+.reader-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-8);
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 480px) {
+  .reader-sheet {
+    inset: var(--space-3);
+  }
+  .reader-view {
+    padding: var(--space-8) var(--space-6);
+  }
+}

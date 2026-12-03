@@ -1,4 +1,4 @@
-// ?kit: IconButton, in both sizes; greyed (disabled, aria-disabled); round, on the glass surface (over a dark sample), with the library's tooltip.
+// ?kit: IconButton, in both sizes; greyed (disabled, aria-disabled); a toggle (pressed); round, on the glass surface (over a dark sample), with the library's tooltip.
 import { IconButton } from '../../../design';
 import { KitItem } from '../parts';
 
@@ -17,6 +17,10 @@ export default function IconButtons() {
         <KitItem label="désactivé, aria-disabled">
           <IconButton icon="chevronLeft" label="Précédent" tip disabled />
           <IconButton icon="chevronRight" label="Suivant" tip aria-disabled />
+        </KitItem>
+        <KitItem label="bascule : enfoncée, relâchée">
+          <IconButton icon="bold" label="Gras" tip pressed />
+          <IconButton icon="italic" label="Italique" tip pressed={false} />
         </KitItem>
         <KitItem label="rond, infobulle de la bibliothèque">
           <IconButton icon="send" label="Envoyer" shape="round" tip />

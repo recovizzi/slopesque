@@ -3,6 +3,8 @@
 // focus). `count` puts a `Counter` on its corner (nothing at 0), read after the label with `countLabel` (« 2 nouveaux
 // messages ») and in `countTone` (`danger` red by default, or `accent`). `shape="round"`: a circle; `tone="glass"`: on
 // the glass surface (glass.css: dark, translucent over the page blurred, light ink; the image viewer's controls).
+// `pressed`: a toggle (`aria-pressed`, tinted in the accent while true: a mark at the caret in the text editor's
+// tools); left out, no `aria-pressed`.
 // CSS custom properties: none. Classes: `.icon-btn`, `.sm`, `.round`, `.glass`, `.has-count`.
 import type { ComponentProps } from 'react';
 import { cls } from '../cls';
@@ -20,6 +22,8 @@ export type IconButtonProps = ComponentProps<'button'> & {
   count?: number;
   countLabel?: string;
   countTone?: CounterTone;
+  /** A toggle: pressed (true) or not (false). */
+  pressed?: boolean;
 };
 
 export function IconButton({
@@ -33,6 +37,7 @@ export function IconButton({
   count = 0,
   countLabel,
   countTone,
+  pressed,
   className,
   ...rest
 }: IconButtonProps) {
@@ -52,6 +57,7 @@ export function IconButton({
       title={tip ? undefined : title}
       data-tip={tip ? title : undefined}
       aria-label={counted ? `${label}, ${said}` : label}
+      aria-pressed={pressed}
       {...rest}
     >
       <Icon name={icon} />
