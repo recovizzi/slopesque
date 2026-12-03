@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { bubbleAt, floatingBox } from './floating';
+import { bubbleAt, floatingBox, menuBox } from './floating';
 
 const view = { width: 800, height: 600 };
 
@@ -38,5 +38,17 @@ describe('bubbleAt', () => {
     expect(bubbleAt({ ...target, top: 20, bottom: 40 }, { width: 120, height: 40 }, 800, false).top).toBe(46);
     expect(bubbleAt({ ...target, left: 780, right: 800 }, { width: 120, height: 40 }, 800, false).left).toBe(676);
     expect(bubbleAt({ ...target, left: 0, right: 20, width: 20 }, { width: 120, height: 40 }, 800, true).left).toBe(4);
+  });
+});
+
+describe('menuBox', () => {
+  const view = { width: 360, height: 620 };
+  const link = (top: number, left: number, width = 90) => ({ top, bottom: top + 20, left, right: left + width, width });
+  test('just below the link, its left edge on the link’s', () => {
+    expect(menuBox(link(200, 120), view, 280, 80)).toEqual({ top: 226, left: 72, width: 280, height: 80 });
+    expect(menuBox(link(200, 20), view, 280, 80)).toMatchObject({ top: 226, left: 20 });
+  });
+  test('above it when there is no room below; inside the view', () => {
+    expect(menuBox(link(560, 20), view, 280, 80)).toMatchObject({ top: 474, left: 20 });
   });
 });

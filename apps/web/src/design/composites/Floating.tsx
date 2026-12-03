@@ -3,14 +3,15 @@
 // closed by a pointer down outside it and its button, Escape (on the document: before the windows and the drawers
 // behind, which listen on `window`) or a resize of the panel. Rendered only while open (its owner stops rendering it
 // on `onClose`). `portal`: rendered in <body>, out of a drawer's transform and stacking. `fit`: its height its
-// content's, at most `maxH` (a small menu next to a link: FloatingMenu), else `maxH` (within the view).
+// content's, at most `maxH` (a small menu next to a link: FloatingMenu), else `maxH` (within the view). `under`:
+// placed as a menu against a link (lib/floating.ts menuBox: just below it, its left edge on the link's).
 // Its surface: `.pop` (floating.css: fixed, at the floating windows' depth --z-pop, rounded, shadowed, clipped; hidden
 // with `hidden`); its background and border are its content's (the GIF window draws them, the emoji picker its own).
-// Props: anchor, onClose, maxW, maxH, fit, portal, onPlace, ref, className (its own look: `.gif-pop`), the div's
+// Props: anchor, onClose, maxW, maxH, fit, under, portal, onPlace, ref, className (its own look: `.gif-pop`), the div's
 // attributes.
 import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type Ref } from 'react';
 import { createPortal } from 'react-dom';
-import { floatingBox } from '../../lib/floating';
+import { floatingBox, menuBox } from '../../lib/floating';
 import { cls } from '../cls';
 
 /** The view's sides kept free (lib/floating.ts: 8 px each). */
@@ -23,6 +24,8 @@ export interface FloatingProps extends HTMLAttributes<HTMLDivElement> {
   maxH?: number;
   /** Its height its content's (at most maxH). */
   fit?: boolean;
+  /** Placed as a menu against a link: just below it, left edges aligned. */
+  under?: boolean;
   portal?: boolean;
   /** Its size once placed (for what it holds). */
   onPlace?: (size: { width: number; height: number }) => void;
@@ -35,6 +38,7 @@ export function Floating({
   maxW = 352,
   maxH = 380,
   fit = false,
+  under = false,
   portal,
   onPlace,
   ref,
@@ -54,7 +58,8 @@ export function Floating({
       Object.assign(node.style, { width: `${Math.min(maxW, innerWidth - FIT_MARGIN)}px`, height: 'auto' });
       h = Math.min(maxH, node.scrollHeight);
     }
-    const b = floatingBox(anchor.getBoundingClientRect(), { width: innerWidth, height: innerHeight }, maxW, h);
+    const view = { width: innerWidth, height: innerHeight };
+    const b = (under ? menuBox : floatingBox)(anchor.getBoundingClientRect(), view, maxW, h);
     Object.assign(node.style, {
       width: `${b.width}px`,
       height: `${b.height}px`,
@@ -62,7 +67,7 @@ export function Floating({
       left: `${b.left}px`,
     });
     latest.current.onPlace?.({ width: b.width, height: b.height });
-  }, [anchor, maxW, maxH, fit]);
+  }, [anchor, maxW, maxH, fit, under]);
   useEffect(() => {
     const close = () => latest.current.onClose();
     const down = (e: PointerEvent) => {
