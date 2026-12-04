@@ -21,6 +21,8 @@ interface ActivityPickerProps {
   activity: ActivityChoice;
   /** What the room plays beyond it: each card game's seats, the Demi-disque's mode. */
   played: PlayedFormats;
+  /** The players seated at the card table (its game: the one played): no fewer seats can be chosen for it. */
+  seated: number;
   host: boolean;
   /** A vote is already running in the chat. */
   busy: boolean;
@@ -30,7 +32,7 @@ interface ActivityPickerProps {
 }
 
 export function ActivityPicker(props: ActivityPickerProps) {
-  const { kind, game = null, activity, played, host, busy, onKind, onPick, onClose } = props;
+  const { kind, game = null, activity, played, seated, host, busy, onKind, onPick, onClose } = props;
   const k = KINDS.find(x => x.id === kind);
   return (
     <Modal title="Changer d'activité" className="act-picker" size="lg" closeButton onClose={onClose}>
@@ -43,6 +45,7 @@ export function ActivityPicker(props: ActivityPickerProps) {
           k={k}
           activity={activity}
           played={played}
+          seated={seated}
           game={game}
           locked={!host && busy}
           onBack={() => onKind(null)}
@@ -83,6 +86,7 @@ function Formats(p: {
   k: Kind;
   activity: ActivityChoice;
   played: PlayedFormats;
+  seated: number;
   game: CardGameKey | null;
   locked: boolean;
   onBack: () => void;
@@ -113,6 +117,7 @@ function Formats(p: {
             f={f}
             activity={p.activity}
             played={p.played}
+            seated={p.seated}
             locked={p.locked}
             asked={f.choice.activity === 'cards' && f.choice.cardGame === p.game}
             onPick={p.onPick}
@@ -136,6 +141,7 @@ function FormatRow(p: {
   f: Format;
   activity: ActivityChoice;
   played: PlayedFormats;
+  seated: number;
   locked: boolean;
   asked: boolean;
   seats: number | null;
@@ -144,7 +150,7 @@ function FormatRow(p: {
 }) {
   const { f, seats } = p,
     off = f.soon || !ready(f.choice),
-    v = formatView(f.choice, p.activity, p.played, seats);
+    v = formatView(f.choice, p.activity, p.played, seats, p.seated);
   const row = useRef<HTMLLIElement>(null);
   const asked = p.asked;
   useEffect(() => {

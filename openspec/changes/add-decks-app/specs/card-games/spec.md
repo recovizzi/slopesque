@@ -42,16 +42,24 @@ Aucun message n'est écrit dans le chat.
 ### Requirement: Apparence des cartes à la table
 Les atouts choisis MUST servir partout où un atout est dessiné (main, pli, plis ramassés et revus, chien, annonces) et
 le dos choisi partout où un dos l'est (piles de plis, cartes cachées et paquet du Hold'em, Roi appelé retourné, compte
-des cartes des places), pour **toute la table**. Le choix de l'hôte, une modification ou la suppression d'une création
-par son auteur MUST valoir **à partir de la donne suivante** (la main suivante au Hold'em) : le serveur prend un
-instantané de l'apparence au début de chaque donne. Une création supprimée, ou dont l'auteur a quitté le salon, MUST
-redevenir **Classique** à la donne suivante (le choix de l'hôte repasse à « Classique »). Sur son appareil, un joueur
+des cartes des places), pour **toute la table**. Le serveur prend un instantané de l'apparence à chaque
+**distribution** (une donne ; la main suivante au Hold'em). Le choix de l'hôte, une modification ou la suppression
+d'une création par son auteur, le départ de son auteur MUST se voir **aussitôt** quand aucune donne n'est en cours (la
+table attend sa première donne, ou une donne est finie et la suivante pas encore distribuée), et **à partir de la
+distribution suivante** pendant une donne : une donne distribuée garde son apparence jusqu'au bout. Une création
+supprimée, ou dont l'auteur a quitté le salon, MUST redevenir **Classique** (le choix de l'hôte repasse à
+« Classique »). Sur son appareil, un joueur
 MUST pouvoir cocher **« Toujours voir les cartes Classique »** (Paramètres → Extension) : il voit alors le Classique
 partout, sans rien télécharger, quel que soit le choix de l'hôte.
 
 #### Scenario: Un changement pendant une donne
 - **WHEN** pendant une donne de Tarot, l'hôte passe le dos de « Classique » à « Nuit » d'Hugo
 - **THEN** la donne en cours garde le dos Classique, et la donne suivante montre « Nuit » à toute la table
+
+#### Scenario: Un changement avant la donne
+- **WHEN** avant la première donne de Tarot, ou entre deux donnes, l'hôte passe le dos de « Classique » à « Nuit »
+  d'Hugo, puis Hugo change l'image de « Nuit »
+- **THEN** la table montre « Nuit » tout de suite, puis sa nouvelle image tout de suite
 
 #### Scenario: L'auteur quitte le salon
 - **WHEN** le salon joue avec le dos de Léa et Léa retire le salon de sa liste
@@ -68,10 +76,11 @@ noms de Slopesque) toujours le premier choix, puis les jeux de noms des **membre
 montre **le nom de son auteur au-dessus** (sa couleur), le nom du jeu, ✓ s'il est choisi, puis ses **10 noms en
 pastilles de robot sur une ligne qui défile sans fin seulement sous le pointeur** (comme les atouts). Les autres
 joueurs MUST voir le choix en lecture seule. À la table, chaque robot MUST porter un nom **tiré au hasard dans le jeu
-choisi, sans doublon** à la table. Le jeu MUST être pris dans l'instantané de l'apparence : un choix de l'hôte, un jeu
-modifié ou supprimé, ou son auteur parti (→ Classique) MUST valoir **à partir de la manche suivante** — une donne au
-Tarot et au Trou du cul, une partie au Hold'em et à la Coinche — ; à ce moment-là, si les noms ont changé, tous les
-robots MUST être renommés dans le nouveau jeu ; sinon un robot MUST garder son nom. Un robot qui s'assied entre-temps
+choisi, sans doublon** à la table. Le jeu MUST être pris dans l'instantané de l'apparence, comme les cartes : un choix
+de l'hôte, un jeu modifié ou supprimé, ou son auteur parti (→ Classique) MUST se voir **aussitôt** hors d'une donne
+(les robots assis renommés sous les yeux de tous) et **à partir de la distribution suivante** pendant une donne — la
+donne suivante au Tarot, au Trou du cul et à la Coinche, la main suivante au Hold'em — ; si les noms ont changé, tous
+les robots MUST être renommés dans le nouveau jeu ; sinon un robot MUST garder son nom. Un robot qui s'assied entre-temps
 (une place libérée) MUST prendre un nom libre du jeu de l'instantané. Les noms MUST être montrés comme du texte, jamais
 comme du HTML.
 
@@ -79,6 +88,12 @@ comme du HTML.
 - **WHEN** Hugo, hôte, choisit « Pirates, de Léa » pendant une donne de Tarot à 4 où jouent deux robots
 - **THEN** la donne en cours garde ses noms de robots ; à la donne suivante, les deux robots portent deux noms
   différents de « Pirates »
+
+#### Scenario: Avant la donne
+- **WHEN** au Tarot à 4, deux joueurs assis et deux robots, avant la donne, Hugo choisit « Pirates, de Léa »
+- **THEN** les deux robots portent aussitôt deux noms différents de « Pirates » ; Léa change un nom de « Pirates » :
+  les robots sont renommés aussitôt ; Hugo distribue, puis rechoisit « Classique » : les noms restent ceux de
+  « Pirates » jusqu'à la fin de la donne
 
 #### Scenario: Le défilement des noms
 - **WHEN** Hugo survole l'option « Pirates » de la liste ouverte
@@ -90,5 +105,5 @@ comme du HTML.
   « Classique »
 
 #### Scenario: Une partie de Hold'em
-- **WHEN** l'hôte change les noms des robots pendant une partie de Hold'em
-- **THEN** les robots gardent leur nom jusqu'à la fin de la partie ; la partie suivante leur en donne de nouveaux
+- **WHEN** l'hôte change les noms des robots pendant une main de Hold'em
+- **THEN** les robots gardent leur nom jusqu'à la fin de la main ; la main suivante leur en donne de nouveaux

@@ -5,7 +5,7 @@
 // takes the room off her list: the host's choice back to Classique, the next deal in Classique.
 import { check, until } from '../lib.mjs';
 import { say } from '../run/helpers.mjs';
-import { CLASSIC, PIRATES, pickBots, robotNames, robotsAt } from './bots.mjs';
+import { CLASSIC, PIRATES, frozenNames, pickBots, robotNames, robotsAt } from './bots.mjs';
 import { both, narrow, openApp, pane, toRoom } from './setup.mjs';
 
 const ART = ['Atout 12', 'Atout 1', "L'Excuse"];
@@ -31,9 +31,11 @@ const handRight = frame =>
     );
 const backs = (frame, sel = '.seat-cards .card-svg.back') => frame.locator(sel).count();
 const mirrored = frame => frame.locator('.seat-cards .card-svg.back g[transform="rotate(180 30 42)"]').count();
+/** Seated once the table shows the game just chosen: a change of game frees every seat (openspec: fix-seating-order),
+ *  so « Prendre une place » comes back — waited for, not looked at once (the switch may not be shown yet). */
 async function seat(frame) {
-  if (await frame.getByRole('button', { name: 'Prendre une place' }).count())
-    await frame.getByRole('button', { name: 'Prendre une place' }).click();
+  await frame.locator('.cg-watch [data-action="table-join"]').click({ timeout: 10000 });
+  await frame.locator('.cg-watch [data-action="table-leave"]').waitFor();
 }
 
 export async function hostChoice({ H, h, g }) {
@@ -70,7 +72,7 @@ export async function hostChoice({ H, h, g }) {
   );
   await both(h, '61c-decks-partie');
   await narrow(H, [['61c-decks-partie', fr => partie(fr)]]);
-  await pickBots({ H, h });
+  await pickBots({ H, h }); // before the deal: the seated robots renamed at once
   await close(hf);
   await partie(gf);
   check(
@@ -93,6 +95,7 @@ export async function hostChoice({ H, h, g }) {
   );
   await both(g, '61e-decks-tarot');
   await robotNames({ H, h });
+  await frozenNames({ h }); // dealt: the host's names chosen again wait for the next deal
 }
 
 export async function backsAtTable({ g, h, key }) {

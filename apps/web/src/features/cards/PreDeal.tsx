@@ -1,5 +1,7 @@
-// Before the first deal of the game the host chose (any card game): the seats taken, take one or leave it; robots play
-// the free seats; the host deals when the players are seated.
+// Before the first deal of the game the host chose (any card game): the seats taken, take one (« Reprendre ma place »
+// when the seat I'd take is the last I held) or leave it; robots play the free seats; the host deals when the players
+// are seated.
+import { Table } from '@slopesque/engines';
 import type { CardGameKey, CardsView } from '@slopesque/shared';
 import { Button } from '../../design';
 import { plural, preDealTitle, type TableActions, type WhoOf } from './model';
@@ -12,6 +14,8 @@ interface PreDealProps {
   c: CardsView;
   /** I have a seat. */
   seated: boolean;
+  /** My account: the seat I'd take is mine again (the last I held, nobody seated there since). */
+  me: string;
   host: boolean;
   who: WhoOf;
   /** I tried to join a full table (the error, on the button). */
@@ -19,10 +23,11 @@ interface PreDealProps {
   act: TableActions;
 }
 
-export function PreDeal({ game, c, seated, host, who, full, act }: PreDealProps) {
+export function PreDeal({ game, c, seated, me, host, who, full, act }: PreDealProps) {
   const n = c.settings[game] ?? 2,
     seats = c.game === game ? c.seats : [],
-    free = seats.filter(st => !st.user).length;
+    free = seats.filter(st => !st.user).length,
+    mine = Table.seatFor(seats, me)?.held === me;
   return (
     <div className="cards-game">
       <TableHead
@@ -53,7 +58,9 @@ export function PreDeal({ game, c, seated, host, who, full, act }: PreDealProps)
           </WatchBar>
         ) : (
           <WatchBar
-            label={free || !seats.length ? 'Prendre une place' : `Table complète (${n}/${n})`}
+            label={
+              free || !seats.length ? (mine ? 'Reprendre ma place' : 'Prendre une place') : `Table complète (${n}/${n})`
+            }
             full={full}
             onJoin={act.join}
           />

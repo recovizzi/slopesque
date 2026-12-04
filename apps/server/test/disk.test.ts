@@ -1,5 +1,6 @@
 // The Demi-disque over the real server: the host's ray hidden from the others, the reveal as soon as every candidate
-// validated, the scores, the rules waiting for the end of the round.
+// validated, the scores, the rules waiting for the end of the round; another activity and back: each one clicks
+// « Participer » again (openspec: fix-seating-order).
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
 import net from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -110,5 +111,27 @@ describe.skipIf(!up)('Demi-disque', () => {
     const ray = disk(a, d => d.rules.mode === 'ray');
     expect((await ask(host, 'activity:choose', { choice: { activity: 'disk', mode: 'ray' } })).ok).toBe(true);
     expect((await ray).rules.mode).toBe('ray');
+  });
+
+  it('another mode keeps the candidates; another activity and back: each one clicks « Participer » again', async () => {
+    const round = async (word: string) => {
+      const seen = disk(a, d => d.phase === 'guessing' && d.word === word);
+      expect((await ask(host, 'disk:start', { word, target: 50 })).ok).toBe(true);
+      await seen;
+    };
+    await round('Japon'); // after the modes: still candidates
+    expect((await ask(a, 'disk:guess', { value: 50 })).ok).toBe(true);
+    const shown = disk(a, d => d.phase === 'reveal');
+    expect((await ask(b, 'disk:guess', { value: 50 })).ok).toBe(true);
+    await shown;
+    expect((await ask(host, 'activity:choose', { choice: { activity: 'chat' } })).ok).toBe(true);
+    expect((await ask(host, 'activity:choose', { choice: { activity: 'disk', mode: null } })).ok).toBe(true);
+    await round('Chili');
+    expect(await ask(a, 'disk:guess', { value: 50 })).toMatchObject({
+      ok: false,
+      error: "Clique d'abord « Participer ».",
+    });
+    expect((await ask(a, 'disk:join')).ok).toBe(true);
+    expect((await ask(a, 'disk:guess', { value: 50 })).ok).toBe(true);
   });
 });

@@ -24,6 +24,7 @@ function Modals({ modal, onModal }: Props) {
         game={modal.game}
         activity={ctx.activity}
         played={ctx.played}
+        seated={room.cards.seats.filter(s => s.user).length}
         host={ctx.host}
         busy={ctx.voting}
         onKind={k => onModal({ kind: 'activity', at: k, game: null })}

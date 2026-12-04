@@ -78,7 +78,7 @@ test('my choice: cards of one value, a click again takes one back', () => {
 });
 
 describe("the watcher's way in", () => {
-  const s = { free: 2, total: 4, mine: false, takes: 'Biscotte', full: false };
+  const s = { free: 2, total: 4, mine: false, hand: false, takes: 'Biscotte', full: false };
   test("a robot's seat", () => {
     expect(joinText(s, false)).toEqual({
       label: 'Prendre la place de Biscotte',
@@ -88,8 +88,15 @@ describe("the watcher's way in", () => {
       '1 place sur 4 est jouée par un robot : prends-en une, tu joues sa main à la prochaine manche et ses points deviennent les tiens.',
     );
   });
-  test('my own seat back, a full table, none free', () => {
-    expect(joinText({ ...s, mine: true }, false).label).toBe('Reprendre ma place');
+  test('my own seat back: my hand played by a robot this round, or my seat kept for me; a full table, none free', () => {
+    expect(joinText({ ...s, mine: true, hand: true }, false)).toEqual({
+      label: 'Reprendre ma place',
+      why: 'Un robot joue ta main depuis que tu as quitté la table : reprends-la, les points de la manche restent les tiens.',
+    });
+    expect(joinText({ ...s, mine: true }, true)).toEqual({
+      label: 'Reprendre ma place',
+      why: "Personne ne s'est assis à ta place depuis que tu l'as quittée : reprends-la, tu joues sa main à la prochaine manche.",
+    });
     expect(joinText({ ...s, full: true }, false).label).toBe('Table complète (4/4)');
     expect(joinText({ ...s, free: 0 }, false)).toEqual({
       label: 'Rejoindre la partie',

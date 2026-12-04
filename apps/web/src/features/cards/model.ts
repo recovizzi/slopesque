@@ -90,12 +90,15 @@ export interface TableActions {
   rules: () => void;
 }
 
-/** The table's seats, for a watcher: the free ones (a robot plays them), mine (a robot plays it since I left), the
- *  robot whose seat I'd take (the server's rule, Table.seatFor), a table found full. */
+/** The table's seats, for a watcher: the free ones (a robot plays them), mine (the seat I'd take is the last I held:
+ *  a robot plays it since I left), the robot whose seat I'd take (the server's rule, Table.seatFor), a table found
+ *  full. */
 export interface JoinSeats {
   free: number;
   total: number;
   mine: boolean;
+  /** Mine, and a robot plays this round's hand for me (its points still mine). */
+  hand: boolean;
   takes: string;
   full: boolean;
 }
@@ -106,7 +109,8 @@ export function joinSeats(seats: CardSeatView[], me: string, who: WhoOf, full: b
   return {
     free: free.length,
     total: seats.length,
-    mine: free.some(s => s.credit === me),
+    mine: takes?.held === me,
+    hand: takes?.credit === me,
     takes: takes ? who(takes.id).name : '',
     full,
   };

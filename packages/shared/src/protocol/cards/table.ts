@@ -42,7 +42,9 @@ export interface CardSeatView {
   user: string | null;
   credit: string | null;
   bot: string;
-  /** When a player last left it, since the table was set (null: no player has held it): the seat a player takes. */
+  /** The last player who sat there since the table was set (null: none): his own seat when he comes back. */
+  held: string | null;
+  /** When a player last left it, since the table was set (null: no player has left it): the seat a player takes. */
   freed: number | null;
 }
 

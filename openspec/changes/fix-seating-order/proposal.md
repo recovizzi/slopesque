@@ -67,3 +67,30 @@ l'ordre d'arrivée. »
   garde les joueurs assis (regroupés depuis la place 1) : appliqué en pleine donne à la donne suivante, libérer les
   places donnerait une donne de robots ; ceux qui n'ont plus de place (table réduite) redeviennent spectateurs, dit
   dans le chat. *À confirmer.*
+
+## Décisions de l'utilisateur (2026-12-04, troisième tour)
+
+Ses mots, aux quatre points « à confirmer » du deuxième tour : « 1, oui il reprend en priorité son ancienne place à
+chaque fois qu'il revient par cohérence de vision de la main afin de ne pas utiliser ça pour changer de main. 2, Si il
+y a 5 joueurs humains il n'est pas possible de réduire le nombre de joueurs ce qui les exclurait de la partie. C'est la
+même chose pour toutes les activités pour ne pas faire d'exclusion de joueur humain mais seulement de bot. Si quand on
+change d'activité et qu'on revient sur un jeu alors les places sont toujours libérées et à reprendre systématiquement
+pour éviter d'inclure un utilisateur qui est parti entre temps. 4, Non cf règle 2 quand on change d'activité il faut
+toujours explicitement reparticiper/prendre une place. »
+
+- **Sa place d'abord, à chaque retour** : un joueur qui revient reprend **la dernière place qu'il a tenue**, chaque fois
+  qu'il revient (pas seulement pendant la manche qu'il a quittée), tant qu'aucun autre joueur ne s'y est assis depuis ;
+  sinon la règle commune (une place jamais tenue, puis la plus anciennement libérée). Ainsi on ne quitte pas la table
+  pour changer de main (ni, au Hold'em, de tapis). La table retient, pour chaque place, le dernier joueur qui l'a tenue
+  (`held`), jusqu'à ce qu'elle soit mise à nouveau.
+- **Jamais un joueur exclu par un réglage** : l'hôte ne peut pas mettre moins de places que de joueurs assis (le choix
+  est grisé avec sa raison, et le serveur le refuse) ; seuls les robots perdent leur place. Si des joueurs se sont
+  assis entre un réglage pris pendant une donne et la donne suivante, la table garde assez de places pour eux (le plus
+  petit nombre permis qui les assoit tous), et le chat le dit. La ligne « Plus de place pour … » disparaît. Les autres
+  activités n'ont aucun réglage qui limite le nombre de joueurs (Demi-disque, Roulette, sondages du chat : vérifié) :
+  rien à y changer.
+- **Tout changement d'activité libère les places**, revenir au même jeu compris (Cartes → Chat → le même jeu) : les
+  places sont libres, la mémoire de la table repart de zéro, chacun reprend une place. Changer seulement le nombre de
+  places du jeu en cours n'est pas un changement d'activité : les joueurs gardent leur place.
+- **Tout changement d'activité remet chacun spectateur** : personne n'est plus compté « joueur » (le « Participer » du
+  Demi-disque compris) ; il faut de nouveau cliquer « Participer » ou « Prendre une place ».

@@ -121,7 +121,7 @@ export function CardsStage() {
       act={act}
     />
   ) : (
-    <PreDeal game={want} c={c} seated={!!mySeat} host={host} who={who} full={full} act={act} />
+    <PreDeal game={want} c={c} seated={!!mySeat} me={me} host={host} who={who} full={full} act={act} />
   );
   const closeRules = () => setRules(false);
   return (

@@ -8,7 +8,7 @@ process.env.ROBOT_DELAY_MS ??= '900';
 const { admin, check, failures, onTop, player, shot, shown, startServer, stopServer, until } =
   await import('./lib.mjs');
 const { refusedToast } = await import('./cards/toast.mjs');
-const { checkSides, takeSecondSeat } = await import('./cards/seating.mjs');
+const { checkSides, takeSeatAgain } = await import('./cards/seating.mjs');
 
 await startServer();
 const key = admin('rooms:create', '--name', 'Poker (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
@@ -45,10 +45,10 @@ check(
 await shot(page, '30-holdem-settings');
 await frame.locator('.drawer-right [aria-label="Fermer"]').click();
 
-await takeSecondSeat(frame); // seat 2: seat 1 held before
+await takeSeatAgain(frame, 'holdem'); // seat 1, mine again
 await frame.getByRole('button', { name: 'Distribuer' }).click();
 await frame.locator('.hd-hole .pcard').first().waitFor();
-await checkSides(frame, 'holdem', 4); // played to the left: seat 3 (after me) on my left
+await checkSides(frame, 'holdem', 4); // played to the left: seat 2 (after me) on my left
 const myCards = await frame
   .locator('.hd-hole .pcard svg')
   .evaluateAll(els => els.map(e => e.getAttribute('aria-label')));

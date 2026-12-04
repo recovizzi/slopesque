@@ -187,6 +187,7 @@ describe('the watcher', () => {
     free: 0,
     total: 3,
     mine: false,
+    hand: false,
     takes: 'Zoé',
     full: false,
     ...o,
@@ -195,7 +196,7 @@ describe('the watcher', () => {
   test("joinText: my seat back, a robot's, none left", () => {
     expect(joinText(seats({ mine: true, free: 1 }))).toEqual({
       label: 'Reprendre ma place',
-      why: 'Un robot joue ta place depuis que tu as quitté la table : reprends-la avec ses jetons.',
+      why: "Personne ne s'est assis à ta place depuis que tu l'as quittée : reprends-la avec ses jetons.",
     });
     expect(joinText(seats({ free: 1 }))).toEqual({
       label: 'Prendre la place de Zoé',

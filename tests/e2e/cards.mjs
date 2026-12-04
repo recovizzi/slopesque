@@ -6,7 +6,7 @@ const { admin, check, failures, onTop, player, shot, shown, startServer, stopSer
   await import('./lib.mjs');
 const { clickable } = await import('./cards/hand.mjs');
 const { tarotTake } = await import('./cards/tarot-take.mjs');
-const { checkSides, takeSecondSeat } = await import('./cards/seating.mjs');
+const { checkSides, takeSeatAgain } = await import('./cards/seating.mjs');
 
 await startServer();
 const key = admin('rooms:create', '--name', 'Cartes (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
@@ -175,8 +175,9 @@ await frame
   .click()
   .catch(() => {});
 
-// ---- the seats (cards/seating.mjs): at the Tarot, seat 2 taken after seat 1 was held, the pills played to the
-// right; another game frees my seat, said in the chat, « Prendre une place » again
+// ---- the seats (cards/seating.mjs): at the Tarot, seat 1 taken, left, mine again (« Reprendre ma place »), the pills
+// played to the right; another game frees my seat, said in the chat, « Prendre une place » again; the Chat and back
+// to the same game too
 const say = async line => {
   await frame.locator('[data-name="text"]').fill(line);
   await frame.locator('[data-name="text"]').press('Enter');
@@ -189,11 +190,11 @@ await until(
   async () => (await title()) === 'Tarot à 4' && (await frame.locator('[data-action="cards-deal"]').count()) === 1,
   8000,
 );
-await takeSecondSeat(frame);
+await takeSeatAgain(frame, 'tarot');
 await frame.locator('[data-action="cards-deal"]').click();
 await frame.locator('.cg-hand .in-hand').first().waitFor();
 await checkSides(frame, 'tarot', 4);
-await shot(page, '24-tarot-seat-2');
+await shot(page, '24-tarot-seats');
 await say('/activity cartes tdc 3');
 check(
   await until(async () => (await frame.locator('.msg.sys', { hasText: 'Changement de jeu : les places' }).count()) > 0),
@@ -202,6 +203,30 @@ check(
 check(
   await until(async () => (await frame.locator('.cg-watch [data-action="table-join"]').count()) === 1),
   'another game: no longer seated, « Prendre une place » again',
+);
+// the Chat, then the same game: the seats free again (openspec: fix-seating-order, « Prendre une place »)
+await frame.locator('.cg-watch [data-action="table-join"]').click();
+await frame.locator('.cg-watch [data-action="table-leave"]').waitFor();
+await say('/activity chat');
+check(
+  await until(
+    async () =>
+      (await frame
+        .locator('.msg.sys', { hasText: "Changement d'activité : les places de la table de cartes" })
+        .count()) > 0,
+  ),
+  'the Chat: the card seats freed, said in the chat',
+);
+await say('/activity cartes tdc 3');
+check(
+  await until(
+    async () =>
+      (await title()).startsWith('Trou du cul') &&
+      (await frame.locator('.cg-watch [data-action="table-join"]').count()) === 1 &&
+      (await frame.locator('.cg-watch [data-action="table-join"]').textContent()).includes('Prendre une place'),
+    8000,
+  ),
+  'back to the same game: not seated, « Prendre une place » (no seat of mine remembered)',
 );
 
 // ---- the Tarot where I take: the contract's seal, the chien, the écart's pile, the chelem; at 5, the King called

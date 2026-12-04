@@ -1,8 +1,9 @@
 // A card table's seats (openspec: card-games, Regarder, rejoindre ou quitter une table). The engine plays seats (s0,
 // s1…): a player sits there, or a robot plays it. The round's points go to the last player who sat there during the
 // round; a seat left mid-round keeps its player's name (with the robot icon) until the round ends, then a robot's name.
-// Which seat a player takes (openspec: fix-seating-order, « Prendre une place »): his own while a robot plays it for
-// him, else one no player has held since the table was set, else the one freed longest ago (`freed`).
+// Which seat a player takes (openspec: fix-seating-order, « Prendre une place »): his own — the last he held, no other
+// player seated there since (`held`) — each time he comes back, else one no player has held since the table was set,
+// else the one freed longest ago (`freed`). A table never has fewer seats than its players (`seatsFor`).
 import { DEFAULTS } from './bot-names.js';
 
 export interface CardSeat {
@@ -10,7 +11,9 @@ export interface CardSeat {
   user: string | null; // the player sitting there now; null: a robot plays the seat
   credit: string | null; // who gets this round's points
   bot: string; // the robot's name
-  /** When a player last left it (ms, the table's clock), since the table was set; null: no player has held it. */
+  /** The last player who sat there since the table was set (kept when he leaves); null: no player has held it. */
+  held: string | null;
+  /** When a player last left it (ms, the table's clock), since the table was set; null: no player has left it. */
   freed: number | null;
 }
 
@@ -24,22 +27,25 @@ function robotName(seats: CardSeat[], names: readonly string[] = DEFAULTS) {
  *  host's set of robots' names, else Slopesque's). */
 export function seatTable(players: string[], min = 3, names?: readonly string[]): CardSeat[] {
   const seats: CardSeat[] = [];
-  for (const [i, u] of players.entries()) seats.push({ id: `s${i}`, user: u, credit: u, bot: '', freed: null });
-  while (seats.length < min) seats.push({ id: `s${seats.length}`, user: null, credit: null, bot: '', freed: null });
+  for (const [i, u] of players.entries())
+    seats.push({ id: `s${i}`, user: u, credit: u, bot: '', held: u, freed: null });
+  while (seats.length < min)
+    seats.push({ id: `s${seats.length}`, user: null, credit: null, bot: '', held: null, freed: null });
   for (const s of seats) s.bot = robotName(seats, names);
   return seats;
 }
 
 export const seatOfUser = (seats: CardSeat[], user: string) => seats.find(s => s.user === user) ?? null;
 
-/** The seat a player would take among those a robot plays (`seats`: the ones he may take): his own while a robot
- *  plays it for him (this round's points are still his), else the first no player has held, else the one freed
- *  longest ago (the first in the table's order on a tie); null: none. */
+/** The seat a player would take among those a robot plays (`seats`: the ones he may take): his own — the last he held,
+ *  nobody seated there since — each time he comes back (during the round he left, its hand and points are still his;
+ *  after it, he can't change hands by leaving), else the first no player has held, else the one freed longest ago (the
+ *  first in the table's order on a tie); null: none. */
 export function seatFor(seats: readonly CardSeat[], user: string): CardSeat | null {
   const free = seats.filter(s => !s.user);
   return (
-    free.find(s => s.credit === user) ??
-    free.find(s => s.freed === null) ??
+    free.find(s => s.held === user) ??
+    free.find(s => s.held === null) ??
     free.reduce<CardSeat | null>((a, s) => (!a || s.freed! < a.freed! ? s : a), null)
   );
 }
@@ -48,17 +54,20 @@ export function seatFor(seats: readonly CardSeat[], user: string): CardSeat | nu
 export function join(
   seats: CardSeat[],
   user: string,
-): { seats: CardSeat[]; seat: CardSeat; was: { name: string; owner: string | null } } | 'full' | 'seated' {
+):
+  | { seats: CardSeat[]; seat: CardSeat; was: { name: string; owner: string | null; held: string | null } }
+  | 'full'
+  | 'seated' {
   if (seatOfUser(seats, user)) return 'seated';
   const s = seatFor(seats, user);
   if (!s) return 'full';
-  const was = { name: s.bot, owner: s.credit };
-  const next = seats.map(x => (x.id === s.id ? { ...x, user, credit: user } : x));
+  const was = { name: s.bot, owner: s.credit, held: s.held };
+  const next = seats.map(x => (x.id === s.id ? { ...x, user, credit: user, held: user } : x));
   return { seats: next, seat: next.find(x => x.id === s.id)!, was };
 }
 
 /** A player leaves: a robot plays his seat (a name of `names`); during a round his name and the round's points stay.
- *  The seat remembers when it was freed (`now`; after any seat freed before, so that two leaves keep their order). */
+ *  The seat remembers him (`held`: his own when he comes back) and when it was freed (`now`; after any seat freed before, so that two leaves keep their order). */
 export function leave(
   seats: CardSeat[],
   user: string,
@@ -95,4 +104,12 @@ export function renameBots(seats: CardSeat[], names?: readonly string[]): CardSe
   const next = seats.map(s => ({ ...s, bot: '' }));
   for (const s of next) s.bot = robotName(next, names);
   return next;
+}
+
+/** The number of seats a table of `allowed` sizes keeps for `players` seated when `n` is asked: `n`, or the smallest
+ *  size that seats them all (never a player dropped by a setting: openspec fix-seating-order); the largest when none
+ *  does. */
+export function seatsFor(allowed: readonly number[], players: number, n: number): number {
+  if (n >= players) return n;
+  return allowed.find(k => k >= players) ?? Math.max(...allowed);
 }

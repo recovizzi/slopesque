@@ -2,7 +2,8 @@
 // Tarot only), the back and the robots' names (every card game) among the creations of the room's current members,
 // « Classique » (Slopesque's own) always first. Three RichSelects: a set's option shows its creator above on the left
 // (his colour), its name, x/22 when partial, then its 22 cards in a Marquee that scrolls while the option is hovered;
-// a back's, a grid of three; a set of names', as a set's, its ten names as robot pills in the Marquee. From the next deal, for the whole table. « Créer les tiens » opens the app. The others read the
+// a back's, a grid of three; a set of names', as a set's, its ten names as robot pills in the Marquee. For the whole
+// table: at once outside a deal, from the next deal during one. « Créer les tiens » opens the app. The others read the
 // choice (DeckInfo, in place of the controls).
 import type { CardGameKey, DeckKind, RoomDeckView } from '@slopesque/shared';
 import { request } from '../../app/net';
@@ -163,8 +164,8 @@ export function DeckChoices({ game, host }: { game: CardGameKey; host: boolean }
       </Field>
       <Note>
         Les créations des joueurs du salon, faites dans l’application Paquets de cartes ; « Classique » : celles de
-        Slopesque. Pour toute la table, à partir de la donne suivante (les noms des robots : de la partie suivante au
-        Hold’em et à la Coinche).
+        Slopesque. Pour toute la table : tout de suite avant la donne, à partir de la donne suivante pendant une donne
+        (de la main suivante au Hold’em).
       </Note>
       <Button
         variant="ghost"

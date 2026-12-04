@@ -125,6 +125,16 @@ export class RoomMembers {
     await this.emit(rt, user);
   }
 
+  /** Nobody a player any more (an activity change: each one takes part again); each one who was, shown so. */
+  async clearPlaying(rt: RoomRt) {
+    const rows = await this.db
+      .update(roomMembers)
+      .set({ playing: false })
+      .where(and(eq(roomMembers.roomId, rt.room.id), eq(roomMembers.playing, true)))
+      .returning({ id: roomMembers.accountId });
+    for (const r of rows) await this.emit(rt, r.id);
+  }
+
   /** Points added to a player's ranking of one game (its scoreKey). */
   async addScore(roomId: string, user: string, game: string, pts: number) {
     const total = sql`to_jsonb(coalesce((${roomMembers.scores}->>${game})::int, 0) + ${pts}::int)`;
