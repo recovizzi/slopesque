@@ -152,9 +152,27 @@ export interface RenderOptions {
   frame: Id | null;
 }
 
+/** Some layers rendered (« Mixer » in a picture, « Pixelliser », the layers panel's thumbnails). */
+export interface LayersRenderOptions {
+  /** The longest side (px); null: the box's own pixels (a mix: integer pixels, one per board pixel). */
+  maxSide: number | null;
+  /** `auto`: WebP 0.92 when every pixel is opaque, else PNG (lossless edges and transparency). */
+  type: 'image/png' | 'image/webp' | 'auto';
+}
+
+/** A picture rendered: its bytes and its pixels. */
+export interface RenderedPicture {
+  blob: Blob;
+  w: number;
+  h: number;
+}
+
 /** Pictures of a document, rendered off screen (never from the interactive canvas). */
 export interface DrawRenderer {
   /** The work as an image: its board (« Libre »: cropped to its content), at most `maxSide` px on its long side. */
   still(doc: DrawDocument, blobs: DrawBlobs, o: RenderOptions): Promise<Blob>;
+  /** These layers as they are shown (their transforms, opacity, masks and effects), bottom first, without the
+   *  background, in `box` (board px) — added for the layers panel and « Mixer » (add-draw-app 2.17, 2.19). */
+  layers(layers: readonly Layer[], blobs: DrawBlobs, box: Rect, o: LayersRenderOptions): Promise<RenderedPicture>;
   dispose(): void;
 }

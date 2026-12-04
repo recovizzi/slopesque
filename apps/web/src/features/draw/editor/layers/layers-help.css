@@ -1,0 +1,52 @@
+/* The help's drawn examples of the layers (layers/HelpFigures.tsx): small SVG figures side by side with their
+   caption; the shapes in the accent, a ghost of what is taken away, the layers' boxes dashed, the points. */
+.draw-figs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+  margin: var(--space-4) 0;
+}
+.draw-fig {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+.draw-fig figcaption {
+  max-width: 120px;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  text-align: center;
+}
+.draw-fig-arrow {
+  align-self: center;
+  color: var(--muted);
+  font-size: var(--text-lg);
+}
+.draw-fig-solid {
+  fill: var(--accent);
+}
+.draw-fig-soft {
+  fill: color-mix(in srgb, var(--accent) 35%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.draw-fig-ghost {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.draw-fig-box {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.draw-fig-anchor {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}

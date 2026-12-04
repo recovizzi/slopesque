@@ -4,7 +4,8 @@
 // taken; an SVG says « bientôt » (its vector import is M3/M4). Kept in the project pre-compressed: WebP 0.90, its side
 // ≤ 2048 and ≤ 2 × the canvas's longest side, its id the SHA-256 of its bytes.
 import { IMAGE_ERRORS, unsupportedFormat } from '@slopesque/shared';
-import type { Asset, BlobId, Size } from '@slopesque/draw';
+import type { Asset, Size } from '@slopesque/draw';
+import { blobId } from '../../../lib/blob-id';
 import { sniffFile } from '../../../lib/image-file';
 
 export interface Picture {
@@ -58,12 +59,6 @@ export const PICTURE_QUALITY = 0.9;
 
 /** The longest side a picture is kept at in a canvas of `canvas`: ≤ `side` (2048) and ≤ twice the canvas's. */
 export const keptSide = (canvas: Size, side: number) => Math.min(side, 2 * Math.max(canvas.width, canvas.height));
-
-/** The SHA-256 of a blob's bytes, in hex: its id in the project. */
-export async function blobId(blob: Blob): Promise<BlobId> {
-  const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
-  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
 
 /** The picture as the project keeps it: its first picture, upright, its side ≤ `maxSide` (never enlarged), in WebP
  *  0.90 (PNG where the browser can't write WebP); its asset and its id. */

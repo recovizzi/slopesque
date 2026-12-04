@@ -4,6 +4,7 @@
 // while a text is written on the canvas. `commandFor` says what a key does, from the tools of the profile and the
 // editor's own commands; commands.ts does it.
 import type { ToolId } from '@slopesque/draw';
+import type { LayerCommand } from './layers/actions';
 import { toolForKey } from './tools/registry';
 import type { ToolDef } from './tools/types';
 
@@ -12,7 +13,8 @@ export type Command =
   | { kind: 'swap' | 'blackWhite' }
   | { kind: 'zoom'; factor: number }
   | { kind: 'nudge'; dx: number; dy: number }
-  | { kind: 'tool'; tool: ToolId; options: object | undefined };
+  | { kind: 'tool'; tool: ToolId; options: object | undefined }
+  | { kind: 'layers'; command: LayerCommand };
 
 export interface KeyLike {
   key: string;
@@ -58,9 +60,14 @@ export function commandFor(e: KeyLike, tools: readonly ToolDef[]): Command | nul
     if (k === '0') return { kind: 'fit' };
     if (k === '1') return { kind: 'actual' };
     if (k === "'") return { kind: 'grid' };
+    if (k === 'e') return { kind: 'layers', command: 'mix' };
     return null;
   }
-  if (e.altKey) return null;
+  if (e.altKey)
+    return k === 'ArrowUp' || k === 'ArrowDown'
+      ? { kind: 'layers', command: k === 'ArrowUp' ? 'raise' : 'lower' }
+      : null;
+  if (k === 'F2') return { kind: 'layers', command: 'rename' };
   const arrow = ARROWS[k];
   if (arrow) {
     const n = e.shiftKey ? NUDGE_FAR : 1;

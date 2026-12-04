@@ -10,6 +10,7 @@ import {
   type DrawDocument,
 } from '@slopesque/draw';
 import type { Command } from './keys';
+import { runLayerCommand } from './layers/actions';
 import type { EditorStore } from './store/store';
 import { deleteChosenNode } from './tools/points';
 
@@ -60,6 +61,8 @@ export function runCommand(c: Command, store: EditorStore) {
       return void s.apply(swapColours(doc));
     case 'blackWhite':
       return void s.apply(toggleBlackWhite(doc));
+    case 'layers':
+      return runLayerCommand(c.command, store);
     case 'tool':
       if (c.options) s.setOptions(c.tool, c.options);
       return s.setTool(c.tool);

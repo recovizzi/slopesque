@@ -1,6 +1,7 @@
 // The short message of the layer limit (spec « Calques », the mockup's `limit` scene, without an explanation): near
 // the tools, « 10 calques au plus (10/10) », « Fermer », and « Mixer… » — it chooses the layers of the kind that could
-// not be added, when there are several and the profile mixes (Mixer itself: M2, 2.19).
+// not be added, when there are several and the profile mixes, and opens their « ⋯ » (its first entry: « Mixer »).
+// Other refusals (an ink layer's strokes, the animation's limits) are said by their own tools.
 import type { DrawDocument, EditorProfile, LayerKind } from '@slopesque/draw';
 import { Button, Glass } from '../../../../design';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
@@ -36,9 +37,10 @@ export function LimitNote() {
             tone="glass"
             icon="mix"
             onClick={() => {
-              store.getState().setTool('select');
-              store.getState().select(mix);
-              close();
+              const s = store.getState();
+              s.setTool('select');
+              s.select(mix);
+              s.set({ notice: null, layersOpen: true, layerMenu: mix.at(-1) ?? null });
             }}
           >
             Mixer…

@@ -19,7 +19,7 @@ import {
   type Refusal,
   type ToolId,
 } from '@slopesque/draw';
-import type { ChosenNode, DrawEngine } from '../engine/types';
+import type { ChosenNode, DrawEngine, DrawRenderer } from '../engine/types';
 import type { DrawBlobs } from '../types';
 
 /** A short message near the tools: the layer limit reached (« 10 calques au plus (10/10) »). */
@@ -57,6 +57,12 @@ export interface EditorState {
   notice: EditorNotice | null;
   help: boolean;
   engine: DrawEngine | null;
+  /** The off-screen renderer (a mix's picture, the layers' thumbnails); null: none (a test). */
+  readonly renderer: DrawRenderer | null;
+  /** The layers panel: open (narrow or low: its drawer), the layer whose « ⋯ » is open, the one being renamed. */
+  layersOpen: boolean;
+  layerMenu: Id | null;
+  renaming: Id | null;
 }
 
 export interface EditorActions {
@@ -70,7 +76,14 @@ export interface EditorActions {
   setOptions(tool: ToolId, patch: object): void;
   select(ids: readonly Id[]): void;
   addBlobs(blobs: DrawBlobs): void;
-  set(patch: Partial<Pick<EditorState, 'zoom' | 'frame' | 'notice' | 'help' | 'engine' | 'node'>>): void;
+  set(
+    patch: Partial<
+      Pick<
+        EditorState,
+        'zoom' | 'frame' | 'notice' | 'help' | 'engine' | 'node' | 'layersOpen' | 'layerMenu' | 'renaming'
+      >
+    >,
+  ): void;
 }
 
 export type EditorStoreState = EditorState & EditorActions;
@@ -87,6 +100,7 @@ export interface EditorInit {
   document: DrawDocument;
   blobs: DrawBlobs;
   tool: ToolId;
+  renderer: DrawRenderer | null;
 }
 
 export function createEditorStore(init: EditorInit): EditorStore {
@@ -103,6 +117,10 @@ export function createEditorStore(init: EditorInit): EditorStore {
     notice: null,
     help: false,
     engine: null,
+    renderer: init.renderer,
+    layersOpen: false,
+    layerMenu: null,
+    renaming: null,
 
     apply(next, o = {}) {
       if ('ok' in next && !next.ok) {

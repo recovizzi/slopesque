@@ -1,8 +1,11 @@
-// The layers panel's words: a row's detail, the count, a click on a row.
-import { makeInk } from '@slopesque/draw';
+// The layers panel's words and choices: a row's detail, the count, a click on a row, the chosen layers moved one
+// step, and what a layer's « ⋯ » offers for the chosen layers and the profile.
+import { FULL_PROFILE, makeImage, makeInk, type DrawDocument } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { plus, withRects } from '../test/docs';
-import { chooseLayer, layerCount, layerDetail } from './model';
+import { chooseLayer, layerCount, layerDetail, layerMenu, stepLayers } from './model';
+
+const order = (d: DrawDocument) => d.layers.map(l => l.name);
 
 describe('the layers panel’s model', () => {
   test('a row says what its layer is', () => {
@@ -34,5 +37,85 @@ describe('the layers panel’s model', () => {
     expect(chooseLayer(['a', 'b'], 'c', false)).toEqual(['c']);
     expect(chooseLayer(['a'], 'b', true)).toEqual(['a', 'b']);
     expect(chooseLayer(['a', 'b'], 'a', true)).toEqual(['b']);
+  });
+});
+
+describe('moving the chosen layers one step', () => {
+  const doc = withRects(4); // Rectangle 1 (bottom) … Rectangle 4 (top)
+  const id = (n: number) => doc.layers[n - 1].id;
+
+  test('one layer up and down; at an end it stays (the same document)', () => {
+    expect(order(stepLayers(doc, [id(2)], 1))).toEqual(['Rectangle 1', 'Rectangle 3', 'Rectangle 2', 'Rectangle 4']);
+    expect(order(stepLayers(doc, [id(2)], -1))).toEqual(['Rectangle 2', 'Rectangle 1', 'Rectangle 3', 'Rectangle 4']);
+    expect(stepLayers(doc, [id(4)], 1)).toBe(doc);
+    expect(stepLayers(doc, [id(1)], -1)).toBe(doc);
+  });
+
+  test('a block moves together; against the top, it stays together', () => {
+    expect(order(stepLayers(doc, [id(1), id(2)], 1))).toEqual([
+      'Rectangle 3',
+      'Rectangle 1',
+      'Rectangle 2',
+      'Rectangle 4',
+    ]);
+    expect(stepLayers(doc, [id(3), id(4)], 1)).toBe(doc);
+    expect(order(stepLayers(doc, [id(2), id(4)], 1))).toEqual([
+      'Rectangle 1',
+      'Rectangle 3',
+      'Rectangle 2',
+      'Rectangle 4',
+    ]);
+  });
+});
+
+describe('the « ⋯ » of a layer', () => {
+  const doc = withRects(3);
+  const [a, b, c] = doc.layers.map(l => l.id);
+
+  test('on one layer: its name, Pixelliser, Renommer; Mixer and Combiner disabled, saying why', () => {
+    const m = layerMenu(doc, [a], a, FULL_PROFILE);
+    expect(m).toMatchObject({ ids: [a], head: 'Rectangle 1', rename: true, ratio: null, raise: true, lower: false });
+    expect(m.mix).toEqual({ label: 'Mixer', reason: '2 calques montrés au moins' });
+    expect(m.combine).toEqual({ reason: '2 calques montrés au moins' });
+    expect(m.pixelise).toEqual({ reason: null });
+  });
+
+  test('on a row among several chosen: the chosen ones, bottom first, « Mixer en un vecteur », Combiner', () => {
+    const m = layerMenu(doc, [c, a], c, FULL_PROFILE);
+    expect(m).toMatchObject({ ids: [a, c], head: '2 calques', rename: false, pixelise: null });
+    expect(m.mix).toEqual({ label: 'Mixer en un vecteur', reason: null });
+    expect(m.combine).toEqual({ reason: null });
+  });
+
+  test('a row outside the chosen ones: that row alone', () => {
+    expect(layerMenu(doc, [a, c], b, FULL_PROFILE).ids).toEqual([b]);
+  });
+
+  test('a picture: « Mixer en une image », its proportions, Combiner refused, no Pixelliser for a plain one', () => {
+    const withPic = plus(
+      { ...doc, assets: { p: { mime: 'image/png', w: 10, h: 10, bytes: 1 } } },
+      makeImage(doc, { asset: 'p', w: 10, h: 10 }, { x: 50, y: 50 }),
+    );
+    const pic = withPic.layers[3].id;
+    const m = layerMenu(withPic, [a, pic], pic, FULL_PROFILE);
+    expect(m.mix?.label).toBe('Mixer en une image');
+    expect(m.combine).toEqual({ reason: 'Vecteurs seulement' });
+    const alone = layerMenu(withPic, [pic], pic, FULL_PROFILE);
+    expect(alone.ratio).toEqual({ locked: true });
+    expect(alone.pixelise).toBeNull();
+  });
+
+  test('a locked layer: Mixer says it', () => {
+    const locked = { ...doc, layers: doc.layers.map((l, i) => (i === 0 ? { ...l, locked: true } : l)) };
+    expect(layerMenu(locked, [a, b], a, FULL_PROFILE).mix?.reason).toBe('Un calque est verrouillé');
+  });
+
+  test('a profile without mixing: neither Mixer, nor Combiner, nor Pixelliser', () => {
+    const reduced = { ...FULL_PROFILE, mix: { vector: false, booleans: false, raster: false } };
+    const m = layerMenu(doc, [a, b], a, reduced);
+    expect([m.mix, m.combine, m.pixelise]).toEqual([null, null, null]);
+    const vectorsOnly = { ...FULL_PROFILE, mix: { vector: true, booleans: false, raster: false } };
+    expect(layerMenu(doc, [a, b], a, vectorsOnly).mix?.label).toBe('Mixer en un vecteur');
+    expect(layerMenu(doc, [a], a, vectorsOnly).pixelise).toBeNull();
   });
 });
