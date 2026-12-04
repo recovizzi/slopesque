@@ -25,7 +25,8 @@ fixe pendant toute la partie, quelle que soit la personne qui les tient.
   garder leur ordre, regroupés depuis la place 1, et des robots prennent les autres places ; si la table a moins de
   places qu'eux, les derniers dans cet ordre MUST perdre leur place (spectateurs), et une ligne du chat MUST le dire
   (« Plus de place pour Zoé : la table passe à 4 places. »).
-- Un joueur qui perd sa place (il la quitte, un vote l'exclut, un autre jeu, une table réduite) MUST ne plus être
+- Un joueur qui perd sa place (il la quitte, un vote l'exclut, un autre jeu, une table réduite, un salon chargé à
+  la table de cartes) MUST ne plus être
   compté parmi les **joueurs** du salon (la liste des joueurs le montre spectateur).
 - Une table de cartes MUST avoir ses places dès qu'elle est montrée, même quand le salon vient d'être chargé.
 
