@@ -4,10 +4,11 @@
 import { FULL_PROFILE, colourParts, type DrawDocument, type InkLayer } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { runCommand } from '../commands';
+import { pickColour } from '../overlay/colour-ops';
 import { blank, withRects } from '../test/docs';
 import { bench } from '../test/tools';
 import { brushTarget, brushTool } from './brush';
-import { chosenStroke, recolourChoice, strokeAt, strokeMarks } from './ink-pick';
+import { chosenStroke, strokeAt, strokeMarks } from './ink-pick';
 
 const line = (y: number, x0 = 100, x1 = 200) => [
   { x: x0, y },
@@ -134,7 +135,7 @@ describe('a stroke stays an object (« Traits »)', () => {
     const b = twoStrokes();
     b.drag([{ x: 150, y: 205 }]);
     const s = b.store.getState();
-    const next = recolourChoice(s, s.history.present, 'primary', '#ff0000ff');
+    const next = pickColour(s.history.present, s, 'primary', '#ff0000ff');
     expect(inks(next)[0].strokes.map(x => x.colour === '#ff0000ff')).toEqual([false, true]);
     runCommand({ kind: 'delete' }, b.store);
     expect(inks(b.doc())[0].strokes).toHaveLength(1);

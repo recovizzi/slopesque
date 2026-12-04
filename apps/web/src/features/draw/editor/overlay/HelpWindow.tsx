@@ -5,6 +5,7 @@ import { RulesModal, RulesSection } from '../../../../design';
 import { LAYER_SHORTCUTS, LayersHelp } from '../layers/LayersHelp';
 import { useEditor, useEditorStore } from '../store/context';
 import { keyName, type ToolDef } from '../tools/types';
+import { ColourHelp } from './ColourHelp';
 
 /** The editor's own shortcuts, as the help lists them. */
 const SHORTCUTS: readonly [string, string][] = [
@@ -41,6 +42,7 @@ export function HelpWindow({ tools }: { tools: readonly ToolDef[] }) {
         </RulesSection>
       ))}
       <LayersHelp />
+      <ColourHelp />
       <RulesSection title="Raccourcis">
         <dl className="draw-keys">
           {[...SHORTCUTS, ...LAYER_SHORTCUTS].map(([keys, what]) => (

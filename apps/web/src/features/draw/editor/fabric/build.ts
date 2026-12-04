@@ -2,9 +2,9 @@
 // model's own path of it (`shapePath`: exactly what « Points », « Mixer » and the SVG will see), a vector its paths,
 // an ink layer its strokes' outlines (ink.ts), a text a Fabric text (text.ts), an image its decoded picture (a
 // placeholder of its size while it decodes or its font loads: `pending` says when to build it again), a blurring zone
-// what is painted under it (zone.ts). Every kind but a zone is drawn through its eraser mask (mask.ts). Effects (M2)
-// and an animated layer's frames (M4) are not drawn yet: an empty box of their size stands for the frames, so they
-// can be chosen and moved.
+// what is painted under it (zone.ts). Every kind but a zone is drawn through its eraser mask (mask.ts), then with its
+// effects (effects.ts). An animated layer's frames (M4) are not drawn yet: an empty box of their size stands for them,
+// so they can be chosen and moved.
 import { FabricImage, Group, Path, Rect, type FabricObject } from 'fabric';
 import {
   IDENTITY_MATRIX,
@@ -16,6 +16,7 @@ import {
   type Pt,
 } from '@slopesque/draw';
 import type { DrawBlobs } from '../types';
+import { applyEffects } from './effects';
 import type { ImageCache } from './images';
 import { inkObject } from './ink';
 import { withMask } from './mask';
@@ -69,6 +70,10 @@ function image(l: ImageLayer, ctx: BuildContext): Built {
   return { obj: img.scaleX === 1 && img.scaleY === 1 ? img : new Group([img]), centre: { x: 0, y: 0 } };
 }
 
+/** The layer's mask then its effects (fabric/effects.ts) on its object: the same on screen and in the renderer. */
+const finish = (built: Built, layer: Layer): Built =>
+  applyEffects({ ...built, obj: withMask(built.obj, layer.mask, built.centre) }, layer);
+
 /** The layer's object, in its local plane. */
 export function buildLayer(layer: Layer, ctx: BuildContext): Built {
   let obj: FabricObject;
@@ -79,17 +84,13 @@ export function buildLayer(layer: Layer, ctx: BuildContext): Built {
     case 'vector':
       obj = gather(layer.items.flatMap(p => pathObject(p) ?? []));
       break;
-    case 'text': {
-      const built = buildText(layer);
-      return { ...built, obj: withMask(built.obj, layer.mask, built.centre) };
-    }
+    case 'text':
+      return finish(buildText(layer), layer);
     case 'ink':
       obj = inkObject(layer);
       break;
-    case 'image': {
-      const built = image(layer, ctx);
-      return { ...built, obj: withMask(built.obj, layer.mask, built.centre) };
-    }
+    case 'image':
+      return finish(image(layer, ctx), layer);
     case 'frames': // TODO(M4): the current frame's cell
       obj = emptyBox(layer.w, layer.h);
       break;
@@ -97,6 +98,5 @@ export function buildLayer(layer: Layer, ctx: BuildContext): Built {
       return { obj: new ZoneObject(layer), centre: { x: 0, y: 0 } };
   }
   const c = obj.getCenterPoint();
-  const centre = { x: c.x, y: c.y };
-  return { obj: withMask(obj, layer.mask, centre), centre };
+  return finish({ obj, centre: { x: c.x, y: c.y } }, layer);
 }

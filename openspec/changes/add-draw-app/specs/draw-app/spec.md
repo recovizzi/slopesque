@@ -256,10 +256,11 @@ noir et blanc vient de D (infobulle « Reprendre les couleurs d'avant »). Les c
 - **THEN** elles passent à noir et blanc, puis reviennent à rose et vert
 
 ### Requirement: Couleur avancée et effets
-Un **double-clic** sur une couleur SHALL ouvrir la couleur avancée : le code hexa avec l'opacité, et des **effets**
-cochés et réglés, appliqués aux calques choisis : **Ombre** (décalage, flou, couleur), **Dégradé** (de la principale à
-la secondaire, angle, linéaire ou radial) et **Flou** ; **Vitré** et **Grain** sont montrés « Bientôt ». Un aperçu
-sur damier suit le réglage. Un effet reste réglable sur son calque.
+Un **double-clic** sur une couleur (ou le bouton « Couleur avancée » de son nuancier) SHALL ouvrir la couleur
+avancée : le code hexa avec l'opacité, et des **effets** cochés et réglés, appliqués aux calques choisis : **Ombre**
+(décalage, flou, couleur), **Dégradé** (de la principale à la secondaire, angle, linéaire ou radial) et **Flou** ;
+**Vitré** et **Grain** sont montrés « Bientôt ». Un aperçu sur damier suit le réglage ; « Appliquer » pose la couleur
+et les effets en un seul pas. Un effet reste réglable sur son calque.
 
 #### Scenario: Une ombre
 - **WHEN** Léa choisit un texte, double-clique la secondaire, coche « Ombre » et règle son flou

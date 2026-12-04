@@ -8,16 +8,12 @@ import {
   inkOutlineD,
   inkStrokeAt,
   layerMatrix,
-  recolour,
-  recolourInkStroke,
   removeInkStroke,
-  type ColourRole,
   type DrawDocument,
   type Id,
   type InkLayer,
   type InkStroke,
   type Pt,
-  type Rgba,
 } from '@slopesque/draw';
 import type { PreviewMark } from '../engine/types';
 import { useEditor, useEditorStore } from '../store/context';
@@ -59,14 +55,6 @@ export function strokeMarks(doc: DrawDocument, c: ChosenStroke | null): PreviewM
   const s = chosenStroke(doc, c);
   const d = s ? inkOutlineD(s.stroke, layerMatrix(s.layer.t)) : '';
   return d ? [{ d, fill: false }] : [];
-}
-
-/** A colour chosen (the colours' bar): the chosen stroke takes the primary on its own; otherwise the chosen layers
- *  are recoloured by Paint's rule. */
-export function recolourChoice(s: EditorStoreState, doc: DrawDocument, role: ColourRole, colour: Rgba): DrawDocument {
-  const c = chosenStroke(doc, s.stroke);
-  if (c && role === 'primary') return recolourInkStroke(doc, c.layer.id, c.stroke.id, colour);
-  return recolour(doc, s.selection, role, colour);
 }
 
 /** Suppr with a stroke chosen: that stroke goes (its layer with its last stroke); false: no stroke chosen. */
