@@ -1,0 +1,26 @@
+// What a pointer tool may reach of its editor (types.ts, `ToolContext`): made from the editor's store and its engine
+// each time a tool becomes active (DrawEditor), and by the tools' tests from a store and a fake engine.
+import type { DrawEngine } from '../engine/types';
+import { snapAt } from '../snapping';
+import type { EditorStore } from '../store/store';
+import { optionsOf } from './options';
+import type { ToolContext, ToolDef } from './types';
+
+export function toolContext<O extends object>(store: EditorStore, def: ToolDef<O>, engine: DrawEngine): ToolContext<O> {
+  const state = () => store.getState();
+  return {
+    profile: state().profile,
+    doc: () => state().history.present,
+    options: () => optionsOf(state(), def),
+    selection: () => state().selection,
+    apply: (next, o) => state().apply(next, o),
+    preview: p => engine.preview(p),
+    snap: (p, free) => snapAt(store, p, free),
+    view: engine.view,
+    endGesture: () => state().endGesture(),
+    hit: p => engine.hit(p),
+    sample: p => engine.sample(p),
+    stroke: () => state().stroke,
+    chooseStroke: stroke => state().set({ stroke }),
+  };
+}

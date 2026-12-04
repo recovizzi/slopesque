@@ -212,11 +212,18 @@ un `switch` par outil dans l'éditeur.
   autour de la planche, un voile sur ce qui dépasse.
 - **Masque** (la gomme) : le calque est peint dans un canevas en mémoire (par révision) ; le masque part opaque, un
   trait `erase` y peint son contour en `destination-out`, `restore` en `source-over` ; le calque est composé en
-  `destination-in`. Pixelliser ou mixer en image **cuit** le masque.
+  `destination-in`. Dans Fabric, le masque est le `clipPath` de l'objet du calque : Fabric peint l'objet dans un
+  canevas en mémoire (à la résolution de la vue, à nouveau quand le zoom change) et y compose ce `clipPath` en
+  `destination-in` ; le `clipPath` peint le masque lui-même (opaque, puis ses traits, un bord flou par `ctx.filter`).
+  Un seul objet pour tous les genres, le même dans le `DrawRenderer` (exports et mixages montrent le masque). Une zone
+  floue ne se gomme pas (on la redimensionne). Pixelliser ou mixer en image **cuit** le masque.
 - **Effets V1** : ombre et dégradé par Fabric, flou par `ctx.filter` ; la **zone** copie ce qui est déjà peint sous
-  elle, floute ou pixellise, découpe à sa forme (la même technique servira au Vitré).
+  elle, floute ou pixellise, découpe à sa forme (la même technique servira au Vitré) : un objet Fabric jamais mis en
+  cache qui lit le canevas en cours de rendu (écran ou `DrawRenderer`), à sa résolution.
+- **Encre** : chaque trait est le chemin de son contour (`inkStrokePath`), gardé par trait ; un trait choisi
+  (« Traits ») est dans l'état de l'éditeur (`stroke`), son contour montré par `preview({ marks })`.
 - **Export** : le `DrawRenderer` à la taille visée (≤ 2048), « Libre » recadré sur le contenu
-  (`contentBounds`), encodé par `convertToBlob` (WebP 0,92 ou PNG). Le SVG vient du sérialiseur du paquet.
+  (`contentBounds`, coupé à la planche, en pixels entiers), encodé par `convertToBlob` (WebP 0,92 ou PNG). Le SVG vient du sérialiseur du paquet.
 - **Mixage** : `planMix(layers, profile)` (paquet) dit `vector` (un `vector` composé, transformations appliquées aux
   points, chaque morceau garde ses couleurs), `boolean` (paper-core chargé à la demande, un seul chemin aux couleurs du
   calque du dessus) ou `raster` (rendu dans la boîte des calques, **pixels entiers**). Un seul calque pixellisé est
@@ -234,6 +241,11 @@ Précisions du paquet (encre, gomme, mixage, SVG) :
   trait supprimé emporte son calque. Refus : `{ kind: 'layers' }` ou `{ kind: 'inkStrokes', limit, count }`.
 - **Gomme** (`ops/mask.ts`) : même conversion ; le contour d'un trait de masque est rond et régulier, sa dureté donne
   un bord flou (`feather`, écart type d'un flou : (1 − dureté) × taille / 2).
+- **Pot** (`ops/bucket.ts`) : `bucketTarget` / `bucketFill` touchent exactement (un point dans un chemin fermé selon
+  sa règle, près d'une ligne ouverte, dans la boîte d'un texte, près du contour d'un trait) ; une image ou un calque
+  verrouillé arrête le pot, une zone floue ou un calque caché le laisse passer, rien touché : le fond. **Zone**
+  (`ops/zone.ts`) : `setZone` (forme, effet, intensité de 2 à 64 px). « Libre » grandit après chaque pas
+  (`growCanvas` dans l'`apply` du store de l'éditeur).
 - **Mixer** (`mix/`) : `planMix(doc, ids, profile, { op?, measure?, textPaths? })` (le document pour l'ordre et le nom
   du résultat). Les calques cachés restent à part. Vecteur : vecteurs, formes, encre (contours) et textes dont
   l'éditeur donne le contour des glyphes (`textPaths`, opentype à la demande ; sans lui, un texte demande des pixels),

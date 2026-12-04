@@ -13,6 +13,7 @@ import type {
   EnginePointer,
   EngineTheme,
   Preview,
+  PreviewMark,
   Snapper,
   ViewControl,
 } from '../engine/types';
@@ -21,6 +22,7 @@ import { paintBoard, paintOver } from './board';
 import { buildLayer, type BuildContext } from './build';
 import { attachGestures } from './gestures';
 import type { ImageCache } from './images';
+import { paintMarks } from './marks';
 import { place } from './place';
 import { attachPointer } from './pointer';
 import { PointsMode } from './points';
@@ -57,7 +59,11 @@ export class FabricEngine implements DrawEngine {
   private held = false;
   private snap: Snapper | null = null;
   private guides: readonly Guide[] = [];
-  private previewed: { objects: FabricObject[]; guides: readonly Guide[] } = { objects: [], guides: [] };
+  private previewed: { objects: FabricObject[]; guides: readonly Guide[]; marks: readonly PreviewMark[] } = {
+    objects: [],
+    guides: [],
+    marks: [],
+  };
 
   readonly view: ViewControl = {
     get: () => this.fview?.get() ?? { zoom: 1 },
@@ -99,6 +105,11 @@ export class FabricEngine implements DrawEngine {
     canvas.on('after:render', ({ ctx }) => {
       if (ctx !== canvas.getContext() || !this.doc || !this.colours) return;
       paintOver(ctx, canvas, this.doc, this.colours, [...this.guides, ...this.previewed.guides]);
+      paintMarks(ctx, canvas, this.previewed.marks, this.colours);
+    });
+    canvas.on('mouse:dblclick', ({ scenePoint }) => {
+      const p = { x: scenePoint.x, y: scenePoint.y };
+      this.each(l => l.doubleClick?.({ p, id: this.hit(p) }));
     });
     attachGestures(canvas, {
       scene: this.scene,
@@ -206,7 +217,7 @@ export class FabricEngine implements DrawEngine {
       return b.obj;
     });
     if (objects.length) canvas.add(...objects);
-    this.previewed = { objects, guides: p?.guides ?? [] };
+    this.previewed = { objects, guides: p?.guides ?? [], marks: p?.marks ?? [] };
     canvas.requestRenderAll();
   }
 

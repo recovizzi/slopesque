@@ -10,10 +10,11 @@ import { createFabric, type FabricKit } from './fabric';
 import { editorHandle } from './handle';
 import { commandFor, editorOwnsKey, spacePans } from './keys';
 import { Overlay } from './overlay/Overlay';
-import { snapAt } from './snapping';
 import { EditorContext, useEditor, useEditorStore } from './store/context';
 import { createEditorStore, type EditorStore } from './store/store';
-import { optionsOf } from './tools/options';
+import { brushTool } from './tools/brush';
+import { toolContext } from './tools/context';
+import { useInkStrokes } from './tools/ink-pick';
 import { firstTool, toolById, toolsFor } from './tools/registry';
 import type { PointerTool, ToolDef } from './tools/types';
 import type { DrawEditorProps } from './types';
@@ -33,16 +34,7 @@ function useToolSession(store: EditorStore, tools: readonly ToolDef[]) {
     const def = toolById(tool, tools);
     if (!engine || !def) return;
     engine.mode(def.engine);
-    const s = def.pointer?.({
-      profile: store.getState().profile,
-      doc: () => store.getState().history.present,
-      options: () => optionsOf(store.getState(), def),
-      selection: () => store.getState().selection,
-      apply: (next, o) => store.getState().apply(next, o),
-      preview: p => engine.preview(p),
-      snap: (p, free) => snapAt(store, p, free),
-      view: engine.view,
-    });
+    const s = def.pointer?.(toolContext(store, def, engine));
     session.current = s ?? null;
     const off = s && engine.on({ pointer: e => s[e.type](e) });
     return () => {
@@ -67,6 +59,7 @@ function EditorView({ kit, onChange, onClose, onSave, title, send }: ViewProps) 
   const [size, setSize] = useState({ narrow: false, low: false });
   useCanvas(kit, { stage, free, probe }, onChange);
   const session = useToolSession(store, tools);
+  useInkStrokes(tools.includes(brushTool) ? brushTool : undefined);
 
   useEffect(() => {
     const el = root.current;

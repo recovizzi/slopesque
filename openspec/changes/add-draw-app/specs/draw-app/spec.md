@@ -174,8 +174,15 @@ l'enlève. Un vecteur mixé MUST montrer tous ses points.
 Le **Pinceau** (B) SHALL tracer des traits lissés (taille 1 à 120 px, lissage, opacité), à la **couleur principale**,
 dans le **calque d'encre choisi** ; sans calque d'encre choisi, le premier trait en crée un au-dessus du calque choisi.
 Maj + trait MUST commencer un nouveau calque d'encre. Chaque trait MUST rester un objet dans son calque (le choisir, le
-déplacer, le recolorer, le supprimer) ; un calque d'encre compte pour un calque, quel que soit le nombre de ses traits
-(500 au plus ; au-delà, un message propose de mixer ou de pixelliser).
+déplacer, le recolorer, le supprimer) : avec « Traits » (la barre d'options du pinceau, ou un double-clic sur un calque
+d'encre avec la Sélection), un clic choisit un trait (son contour à la couleur d'accent), glisser le déplace, la couleur
+principale le recolore, Suppr le supprime. Un calque d'encre compte pour un calque, quel que soit le nombre de ses
+traits (500 au plus ; au-delà, un message le dit : « 500 traits au plus (500/500) »). Alt + clic prend la couleur sous
+le pointeur (Maj + Alt : la secondaire).
+
+#### Scenario: Déplacer un trait
+- **WHEN** Léa double-clique un trait de « Encre 1 » avec la Sélection, le glisse, puis appuie sur Suppr
+- **THEN** le trait se déplace seul, puis il est supprimé ; les autres traits restent dans « Encre 1 »
 
 #### Scenario: Dix traits
 - **WHEN** Léa trace dix traits de suite
@@ -205,8 +212,10 @@ puis « Mixer » en image cuisent le masque.
 
 ### Requirement: Pot, pipette, toile, zone floue
 Derrière « ⋯ » de la colonne : le **Pot** (G) SHALL mettre la **couleur principale** à l'intérieur de ce qu'il
-touche (forme, vecteur, texte, trait) ou au fond de la planche (pas de remplissage par zone dans une image) ; la
-**Pipette** (I) MUST prendre la couleur sous le pointeur pour la principale (Alt : la secondaire) ; **Toile et
+touche (forme, le morceau d'un vecteur, texte, trait ; une ligne : son trait) ou au fond de la planche quand il ne
+touche rien (pas de remplissage par zone dans une image : une image ou un calque verrouillé ne prend rien ; une zone
+floue laisse passer) ; la **Pipette** (I) MUST prendre la couleur affichée sous le pointeur pour la principale (Alt ou
+Maj : la secondaire), et Alt + clic avec le Pinceau ou le Pot fait de même ; **Toile et
 format** (C) MUST changer le format et le fond (le contenu ancré au centre) ; **Flouter une zone** (K) MUST poser une
 zone (rectangle ou ellipse) qui floute ou pixellise **ce qui est sous elle**, un calque réglable, non destructif ;
 puis la Main (H), la Loupe (Z), « Aide et raccourcis » et « Masquer l'interface ».
@@ -217,8 +226,9 @@ puis la Main (H), la Loupe (Z), « Aide et raccourcis » et « Masquer l'interfa
 
 ### Requirement: Format Libre
 Le format **Libre** SHALL partir de 1024 × 768 (ou de la taille de l'image de départ) et **s'agrandir** quand le
-contenu dépasse, jusqu'à **2048 px** de côté ; à l'export, l'image MUST être recadrée sur le contenu et, au-delà de
-2048, réduite en gardant le ratio. Un format forcé ne change pas de taille.
+contenu dépasse (après chaque pas, dans le même pas), jusqu'à **2048 px** de côté ; à l'export, l'image MUST être
+recadrée sur le contenu (dans la planche : ce qui la dépasse reste coupé) et, au-delà de 2048, réduite en gardant le
+ratio. Un format forcé ne change pas de taille.
 
 #### Scenario: La planche grandit
 - **WHEN** Léa déplace une forme au-delà du bord droit d'une planche Libre de 1024 × 768

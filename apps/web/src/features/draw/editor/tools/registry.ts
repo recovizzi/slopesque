@@ -4,18 +4,29 @@
 import type { EditorProfile, ToolId } from '@slopesque/draw';
 import { penTool } from './pen';
 import { pointsTool } from './points';
+import { brushTool } from './brush';
+import { bucketTool } from './bucket';
+import { canvasTool } from './canvas';
+import { eraserTool } from './eraser';
+import { eyedropperTool } from './eyedropper';
 import { selectTool } from './select';
 import { shapesTool } from './shapes';
 import type { ToolDef, ToolKey } from './types';
 import { handTool, zoomTool } from './view-tools';
+import { zoneTool } from './zone';
 
 export const TOOLS: readonly ToolDef[] = [
   selectTool,
   pointsTool,
   penTool,
-  // TODO(M2): brush (B), eraser (E)
+  brushTool,
+  eraserTool,
   shapesTool,
-  // TODO(M2): text (T); rare: bucket (G), eyedropper (I), canvas (C), zone (K)
+  // TODO(M2): text (T)
+  bucketTool,
+  eyedropperTool,
+  canvasTool,
+  zoneTool,
   handTool,
   zoomTool,
 ];

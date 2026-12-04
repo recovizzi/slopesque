@@ -2,9 +2,17 @@
 // « Autre… », the colour picker), the preview of the canvas with the picture in it. Their colours are the model's data
 // (BACKGROUNDS) or the one chosen, given to the sheet as custom properties, never written in it.
 import { useState } from 'react';
-import { BACKGROUNDS, QUICK_SWATCHES, type FormatKey, type Rgba, type Size } from '@slopesque/draw';
+import {
+  BACKGROUND_NAMES,
+  BACKGROUNDS,
+  FORMAT_NAMES,
+  QUICK_SWATCHES,
+  type FormatKey,
+  type Rgba,
+  type Size,
+} from '@slopesque/draw';
 import { Choice, ColorPicker, Pressable, cls, cssVars } from '../../../design';
-import { BACKGROUND_NAMES, FORMAT_NAMES, preview } from './model';
+import { preview } from './model';
 import type { Picture } from './picture';
 
 const TILE = 40,

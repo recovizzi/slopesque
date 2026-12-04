@@ -6,7 +6,6 @@
 import { useRef, useState } from 'react';
 import {
   blackWhiteOn,
-  recolour,
   rememberColour,
   setColour,
   swapColours,
@@ -16,6 +15,7 @@ import {
 } from '@slopesque/draw';
 import { ColorPicker, Glass, IconButton, Popover, Pressable, cls, cssVars } from '../../../../design';
 import { useEditor, useEditorStore } from '../store/context';
+import { recolourChoice } from '../tools/ink-pick';
 
 const NAMES: Record<ColourRole, { label: string; tip: string }> = {
   primary: { label: 'Couleur principale', tip: 'Principale : l’intérieur, le pinceau' },
@@ -34,7 +34,7 @@ export function ColourBar() {
   };
   const pick = (role: ColourRole, colour: string) => {
     picked.current = true;
-    apply(doc => recolour(setColour(doc, role, colour), store.getState().selection, role, colour), `colour:${role}`);
+    apply(doc => recolourChoice(store.getState(), setColour(doc, role, colour), role, colour), `colour:${role}`);
   };
   /** The picker closed: the colour chosen joins the recent ones, in the same step. */
   const close = () => {

@@ -1,14 +1,6 @@
 // Dessin's words and small computations (openspec add-draw-app, « Accueil et projets », « Nouveau projet ») — pure,
-// tested (model.test.ts): a project card's lines, the home's count, the formats' and backgrounds' names, the size line
-// of the creation window, the names of new projects and of their copies, a download's file name.
-import {
-  containImage,
-  formatSize,
-  type AnimLimits,
-  type BackgroundKey,
-  type FormatKey,
-  type Size,
-} from '@slopesque/draw';
+// tested (model.test.ts): a project card's lines, the home's count, the size line of the creation window, the names of new projects and of their copies, a download's file name.
+import { containImage, formatSize, type AnimLimits, type FormatKey, type Size } from '@slopesque/draw';
 import { DAY_MS, MAX_PROJECTS, SOON_DAYS, daysLeft, type ProjectMeta } from './storage';
 
 const MINUTE = 60_000,
@@ -45,24 +37,6 @@ export function countLine(projects: readonly (ProjectMeta & { thumb: Blob | null
   if (memory || !projects.length) return count;
   return `${count} · ${weight(projects.reduce((n, p) => n + p.bytes + (p.thumb?.size ?? 0), 0))} sur cet appareil`;
 }
-
-export const FORMAT_NAMES: Record<FormatKey, string> = {
-  free: 'Libre',
-  square: 'Carré',
-  wide: '16:9',
-  sticker: 'Sticker',
-  emoji: 'Emoji',
-  trump: 'Atout',
-  back: 'Dos de carte',
-};
-
-export const BACKGROUND_NAMES: Record<BackgroundKey, string> = {
-  white: 'Blanc',
-  black: 'Noir',
-  cream: 'Crème',
-  sky: 'Bleu clair',
-  transparent: 'Transparent',
-};
 
 const times = (s: Size) => `${s.width} × ${s.height}`;
 

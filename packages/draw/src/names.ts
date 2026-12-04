@@ -1,6 +1,7 @@
 // The default names of new layers (French: they are shown as written) and their numbering: « Rectangle 1 »,
 // « Rectangle 2 », « Encre 1 »… A layer keeps its name until it is renamed.
-import type { Layer, LayerKind, ShapeKind } from './types.js';
+import type { BackgroundKey } from './palette.js';
+import type { FormatKey, Layer, LayerKind, ShapeKind } from './types.js';
 
 export const LAYER_NAMES: Readonly<Record<LayerKind, string>> = {
   vector: 'Vecteur',
@@ -19,6 +20,25 @@ export const SHAPE_NAMES: Readonly<Record<ShapeKind, string>> = {
   star: 'Étoile',
   line: 'Ligne',
   arrow: 'Flèche',
+};
+
+/** The formats' and the backgrounds' names (the creation window, « Toile et format »). */
+export const FORMAT_NAMES: Readonly<Record<FormatKey, string>> = {
+  free: 'Libre',
+  square: 'Carré',
+  wide: '16:9',
+  sticker: 'Sticker',
+  emoji: 'Emoji',
+  trump: 'Atout',
+  back: 'Dos de carte',
+};
+
+export const BACKGROUND_NAMES: Readonly<Record<BackgroundKey, string>> = {
+  white: 'Blanc',
+  black: 'Noir',
+  cream: 'Crème',
+  sky: 'Bleu clair',
+  transparent: 'Transparent',
 };
 
 /** The longest layer name. */

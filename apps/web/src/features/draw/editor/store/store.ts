@@ -7,6 +7,7 @@ import { createStore, type StoreApi } from 'zustand';
 import {
   createHistory,
   endGesture,
+  growCanvas,
   push,
   redo,
   undo,
@@ -39,6 +40,12 @@ export interface ApplyOptions {
   adding?: LayerKind;
 }
 
+/** An ink stroke chosen inside its layer (the brush's « Traits »: moved, recoloured, deleted on its own). */
+export interface ChosenStroke {
+  layer: Id;
+  stroke: Id;
+}
+
 export interface EditorState {
   readonly profile: EditorProfile;
   history: DrawHistory;
@@ -63,6 +70,8 @@ export interface EditorState {
   layersOpen: boolean;
   layerMenu: Id | null;
   renaming: Id | null;
+  /** The ink stroke chosen inside its layer (null: none; one that left the document counts for none). */
+  stroke: ChosenStroke | null;
 }
 
 export interface EditorActions {
@@ -80,7 +89,7 @@ export interface EditorActions {
     patch: Partial<
       Pick<
         EditorState,
-        'zoom' | 'frame' | 'notice' | 'help' | 'engine' | 'node' | 'layersOpen' | 'layerMenu' | 'renaming'
+        'zoom' | 'frame' | 'notice' | 'help' | 'engine' | 'node' | 'stroke' | 'layersOpen' | 'layerMenu' | 'renaming'
       >
     >,
   ): void;
@@ -121,14 +130,16 @@ export function createEditorStore(init: EditorInit): EditorStore {
     layersOpen: false,
     layerMenu: null,
     renaming: null,
+    stroke: null,
 
     apply(next, o = {}) {
       if ('ok' in next && !next.ok) {
         set({ notice: { kind: 'limit', refusal: next.refusal, adding: o.adding ?? null } });
         return false;
       }
-      const doc = 'ok' in next ? next.doc : next;
       const s = get();
+      // « Libre » grows when its content goes past an edge (spec « Format Libre »), within the same step
+      const doc = growCanvas('ok' in next ? next.doc : next, s.profile);
       const history = push(s.history, doc, o.gesture ?? null);
       if (history === s.history && !o.select) return true;
       set({ history, selection: present(history.present, o.select ?? s.selection) });
