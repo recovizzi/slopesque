@@ -1,6 +1,7 @@
-// Which seat a player takes (openspec: fix-seating-order, « Prendre une place »): his own while a robot plays it for
-// him in this round, else one no player has held since the table was set (in the table's order), else the one freed
-// longest ago. Steps: « +Léa » takes a seat, « -Léa » leaves it; `tick` moves the table's clock on.
+// Which seat a player takes (openspec: fix-seating-order, « Prendre une place »): his own — the last he held, nobody
+// seated there since — each time he comes back, else one no player has held since the table was set (in the table's
+// order), else the one freed longest ago; a table never has fewer seats than its players (seatsFor). Steps: « +Léa »
+// takes a seat, « -Léa » leaves it; `tick` moves the table's clock on.
 import { describe, expect, it } from 'vitest';
 import * as Table from './table.js';
 
@@ -48,10 +49,22 @@ describe('taking a seat', () => {
       ['-', 'Hugo', 'Zoé', 'Ana'],
     ],
     [
-      'a player coming back between rounds follows the rule',
+      'a player coming back takes his own seat, a never-held one free',
       3,
       ['+Léa', '+Malo', '-Léa', '+Léa'],
-      ['-', 'Malo', 'Léa'],
+      ['Léa', 'Malo', '-'],
+    ],
+    [
+      'his own seat each time he comes back',
+      4,
+      ['+Léa', '+Malo', '+Zoé', '-Zoé', '-Léa', '+Zoé', '-Zoé', 'tick', '+Léa', '+Zoé'],
+      ['Léa', 'Malo', 'Zoé', '-'],
+    ],
+    [
+      'his seat held by another since: the rule (the spec’s scenario)',
+      4,
+      ['+Léa', '+Malo', '-Léa', '-Malo', '+Zoé', '+Ana', '+Hugo', '-Hugo', '+Léa'],
+      ['-', 'Léa', 'Zoé', 'Ana'],
     ],
     ['a full table', 2, ['+Léa', '+Malo', '+Zoé'], ['Léa', 'Malo']],
   ])('before a round, %s', (_, n, steps, want) => expect(run(n, steps)).toEqual(want));
@@ -63,16 +76,18 @@ describe('taking a seat', () => {
       ['+Léa', '+Malo', '-Léa', '+Zoé', '+Ana', '+Hugo'],
       ['Hugo', 'Malo', 'Zoé', 'Ana'],
     ],
+    ['after the round: his seat still his', ['+Léa', '+Malo', '-Léa', 'end', '+Léa'], ['Léa', 'Malo', '-', '-']],
     [
-      'after the round: his seat no longer his (the rule)',
-      ['+Léa', '+Malo', '-Léa', 'end', '+Léa'],
-      ['-', 'Malo', 'Léa', '-'],
+      'rounds later, his seat still his',
+      ['+Léa', '+Malo', '-Léa', 'end', 'tick', 'end', '+Zoé', '+Léa'],
+      ['Léa', 'Malo', 'Zoé', '-'],
     ],
   ])('during a round, %s', (_, steps, want) => expect(run(4, steps, true)).toEqual(want));
 
-  it('the memory goes with a new table (seatTable): every seat never held', () => {
+  it('the memory goes with a new table (seatTable): every seat never held but the players’', () => {
     const seats = Table.seatTable(['Léa'], 3);
     expect(seats.map(s => s.freed)).toEqual([null, null, null]);
+    expect(seats.map(s => s.held)).toEqual(['Léa', null, null]);
     expect(Table.seatFor(seats, 'Malo')?.id).toBe('s1');
   });
 
@@ -83,4 +98,15 @@ describe('taking a seat', () => {
     expect(seats.map(s => s.freed)).toEqual([6, 5]);
     expect(Table.seatFor(seats, 'Zoé')?.id).toBe('s1');
   });
+});
+
+describe('a table never has fewer seats than its players', () => {
+  it.each<[string, readonly number[], number, number, number]>([
+    ['enough seats: as asked', [3, 4, 5, 6, 7, 8], 3, 4, 4],
+    ['as many as players: as asked', [4, 5], 4, 4, 4],
+    ['fewer: the smallest size that seats them', [3, 4, 5, 6, 7, 8], 5, 3, 5],
+    ['the Tarot: 5 players, 4 asked → 5', [4, 5], 5, 4, 5],
+    ['none large enough: the largest', [4], 5, 4, 4],
+    ['nobody seated: as asked', [2, 3, 4, 5, 6, 7, 8], 0, 2, 2],
+  ])('%s', (_, allowed, players, n, want) => expect(Table.seatsFor(allowed, players, n)).toBe(want));
 });
