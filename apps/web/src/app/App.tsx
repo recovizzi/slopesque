@@ -1,10 +1,11 @@
 // The panel: the header (Header.tsx), the left drawer (the players, the chat in a game or beside a personal app:
 // LeftDrawer.tsx), the stage (the activity, a personal app, or a page instead of it: Stage.tsx, pages/), the right
 // drawer (the settings: settings/). This file holds what they share: which drawer and tab are open, the window to
-// change my code, the personal app shown (features/apps/store.ts, openspec add-personal-apps); and, once for the panel, the
-// hover tip of the names behind a count and the Toasts (the errors of my actions outside the chat: the store's fail),
-// and the image viewer, over everything under the header (openspec: add-image-viewer); the chat's YouTube player, kept
-// while its message is not shown (openspec: fix-chat-youtube).
+// change my code, the personal app shown (features/apps/store.ts, openspec add-personal-apps) — the drawer folded for an
+// app that asks for room (features/apps/fold.ts) —; and, once for the panel, the hover tip of the names behind a count
+// and the Toasts (the errors of my actions outside the chat: the store's fail), and the image viewer, over everything
+// under the header (openspec: add-image-viewer); the chat's YouTube player, kept while its message is not shown
+// (openspec: fix-chat-youtube).
 import { useEffect, useEffectEvent, useLayoutEffect, useState } from 'react';
 import { newCode } from '@slopesque/engines';
 import { useBodyClasses, useIconSeen, useShellEscape, useTheme, useUnreadChat, useVoteOpensChat } from './hooks';
@@ -17,6 +18,7 @@ import { useStore } from './store';
 import { HoverTip, Toaster } from '../design';
 import { CodeModal } from '../features/account/CodeModal';
 import { AppDialogs } from '../features/apps/AppDialogs';
+import { useLeftDrawer } from '../features/apps/fold';
 import { roomCall } from '../features/apps/room-info';
 import { useApps } from '../features/apps/store';
 import { onChatShow } from '../features/chat/insert';
@@ -32,7 +34,6 @@ const EMBED = new URLSearchParams(location.search).has('embed');
 
 export function App() {
   const { device, fatal, account, room, roomStatus } = useStore();
-  const [leftOpen, setLeftOpen] = useState(innerWidth >= 640);
   const [rightOpen, setRightOpen] = useState(false);
   const [tab, setTab] = useState<SettingsTab>('profile');
   const [leftTab, setLeftTab] = useState<LeftTab>('chat');
@@ -54,6 +55,8 @@ export function App() {
   const shown = useApps(s => s.active),
     launcher = useApps(s => s.launcher) && !blocked,
     app = !blocked && !!shown;
+  // the left drawer: folded when an app asking for room shows in a narrow panel (registry.ts foldChatBelow)
+  const [leftOpen, setLeftOpen] = useLeftDrawer(app ? shown : null);
   useBodyClasses({
     activity: room?.activity.activity,
     app,
