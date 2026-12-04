@@ -1,0 +1,104 @@
+// The SVG of a vector document (design.md § 8, spec « Télécharger »): vectors and shapes as paths, ink strokes as
+// their outlines, texts as texts in their fonts — embedded as `@font-face` data the editor gives (the package has no
+// fonts) —, masks as SVG masks, the shadow as `feDropShadow`, the blur as `feGaussianBlur`, the gradient as a linear
+// or radial gradient. The canvas' size, « Libre » cropped to its content like the other exports. What cannot be
+// written (`svgBlockers`, in French: the reasons the download menu shows) is left out: an image, an animation, a blur
+// zone, an effect without an SVG equivalent. Every text and attribute is escaped (svg/xml.ts).
+import { FORMATS } from '../formats.js';
+import { contentBounds, estimateText, type TextMeasure } from '../geometry/bounds.js';
+import type { DrawDocument, EffectKind, FontKey, Layer, Rect } from '../types.js';
+import { Defs, layerSvg } from './layer.js';
+import { cssString, el, escapeText, paint } from './xml.js';
+
+/** A font to embed: its family name and its woff2 file, in base64. */
+export interface SvgFont {
+  family: string;
+  woff2: string;
+}
+export type SvgFonts = Partial<Readonly<Record<FontKey, SvgFont>>>;
+
+export interface SvgOptions {
+  /** A text's box, measured with its font (default: an estimate). */
+  measure?: TextMeasure;
+}
+
+/** The handwritten fonts fall back on `cursive`, the mono one on `monospace`, the others on `sans-serif`. */
+const GENERIC: Readonly<Partial<Record<FontKey, string>>> = {
+  caveat: 'cursive',
+  patrick: 'cursive',
+  pacifico: 'cursive',
+  marker: 'cursive',
+  lora: 'serif',
+  playfair: 'serif',
+  mono: 'monospace',
+};
+
+const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
+
+/** The effects an SVG holds. */
+export const SVG_EFFECTS: readonly EffectKind[] = ['shadow', 'blur', 'gradient'];
+
+/** Why the document cannot be an SVG, in French, each reason once (none: it can). Hidden layers do not count. */
+export function svgBlockers(doc: DrawDocument): string[] {
+  const reasons = new Set<string>();
+  if (doc.timeline) reasons.add('Une animation ne passe pas en SVG');
+  for (const l of doc.layers) {
+    if (l.hidden) continue;
+    if (l.kind === 'image') reasons.add('Une image ne passe pas en SVG');
+    if (l.kind === 'frames') reasons.add('Une animation ne passe pas en SVG');
+    if (l.kind === 'zone') reasons.add('Une zone floue ne passe pas en SVG');
+    if (l.effects.some(e => !SVG_EFFECTS.includes(e.kind))) reasons.add('Un effet ne passe pas en SVG');
+  }
+  return [...reasons];
+}
+
+/** The part of the canvas written: the whole canvas, « Libre » its content (the canvas when empty). */
+export function svgView(doc: DrawDocument, measure: TextMeasure = estimateText): Rect {
+  const whole = { x: 0, y: 0, w: doc.canvas.width, h: doc.canvas.height };
+  return FORMATS[doc.canvas.format].grows ? (contentBounds(doc, measure) ?? whole) : whole;
+}
+
+function fontFaces(layers: readonly Layer[], fonts: SvgFonts): string {
+  const used = new Set(layers.flatMap(l => (l.kind === 'text' && !l.hidden ? [l.font] : [])));
+  const faces: string[] = [];
+  for (const key of used) {
+    const f = fonts[key];
+    if (!f || !BASE64.test(f.woff2)) continue;
+    faces.push(
+      `@font-face{font-family:"${cssString(f.family)}";src:url(data:font/woff2;base64,${f.woff2}) format("woff2")}`,
+    );
+  }
+  return faces.join('');
+}
+
+/** The document as an SVG file (UTF-8 text). */
+export function toSvg(doc: DrawDocument, fonts: SvgFonts, o: SvgOptions = {}): string {
+  const measure = o.measure ?? estimateText;
+  const view = svgView(doc, measure);
+  const defs = new Defs();
+  const family = (key: FontKey) => {
+    const f = fonts[key];
+    return `${f ? `"${cssString(f.family)}", ` : ''}${GENERIC[key] ?? 'sans-serif'}`;
+  };
+  const body = doc.layers.map(l => layerSvg(l, defs, family, measure)).join('');
+  const css = fontFaces(doc.layers, fonts);
+  const style = css ? el('style', {}, escapeText(css)) : '';
+  const background = doc.canvas.background
+    ? el('rect', { x: view.x, y: view.y, width: view.w, height: view.h, ...paint('fill', doc.canvas.background) })
+    : '';
+  const head = style + defs.parts.join('');
+  return (
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    el(
+      'svg',
+      {
+        xmlns: 'http://www.w3.org/2000/svg',
+        width: view.w,
+        height: view.h,
+        viewBox: `${view.x} ${view.y} ${view.w} ${view.h}`,
+      },
+      (head ? el('defs', {}, head) : '') + background + body,
+    ) +
+    '\n'
+  );
+}
