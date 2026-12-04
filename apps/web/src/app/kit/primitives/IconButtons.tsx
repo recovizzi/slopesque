@@ -1,4 +1,4 @@
-// ?kit: IconButton, in both sizes; greyed (disabled, aria-disabled); a toggle (pressed); round, on the glass surface (over a dark sample), with the library's tooltip.
+// ?kit: IconButton, in its sizes (lg: an overlay's, with the others in « Habillage »); greyed (disabled, aria-disabled); a toggle (pressed); round, on the glass surface (over a dark sample), with the library's tooltip.
 import { IconButton } from '../../../design';
 import { KitItem } from '../parts';
 
@@ -32,6 +32,9 @@ export default function IconButtons() {
         </KitItem>
         <KitItem label="glass">
           <IconButton icon="copy" label="Copier l'image" tone="glass" tip />
+        </KitItem>
+        <KitItem label="glass, rond, lg (36 px)">
+          <IconButton icon="eraser" label="Gomme" size="lg" shape="round" tone="glass" tip />
         </KitItem>
       </div>
     </>

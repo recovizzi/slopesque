@@ -31,10 +31,12 @@ montrer ses deux états.
 - **THEN** il est allumé et porte `aria-checked="true"`
 
 ### Requirement: Indicateur qui glisse
-`Toolbar` (quand l'un de ses boutons est actif) et `Segmented` en ton `glass` SHALL montrer le choix par un **rond
-d'accent** qui **glisse** de l'ancien choix au nouveau (son bord avant d'abord, l'arrière suit avec un léger rebond),
-l'icône du choix en `--accent-text` ; seuls `transform` et `opacity` bougent. Sous « réduire les animations », il MUST
-sauter. Les deux pièces MUST partager la même mécanique. La page `?kit` MUST les montrer, en colonne et en rangée.
+`Toolbar` avec `glide` (ses boutons sont un seul choix : le bouton enfoncé, `pressed`, est le choix ; sans `glide`,
+plusieurs bascules peuvent être enfoncées, comme dans la barre du Texte riche) et `Segmented` en ton `glass` SHALL
+montrer le choix par un **rond d'accent** qui **glisse** de l'ancien choix au nouveau (son bord avant d'abord,
+l'arrière suit avec un léger rebond), l'icône du choix en `--accent-text` ; seuls `transform` et `opacity` bougent.
+Sous « réduire les animations », il MUST sauter. Les deux pièces MUST partager la même mécanique. La page `?kit` MUST
+les montrer, en colonne et en rangée.
 
 #### Scenario: Sous « réduire les animations »
 - **WHEN** l'outil actif passe de Sélection à Pinceau avec `prefers-reduced-motion`
@@ -42,9 +44,12 @@ sauter. Les deux pièces MUST partager la même mécanique. La page `?kit` MUST 
 
 ### Requirement: Hauteur de contrôle d'un habillage
 Une interface posée sur une image (un habillage : l'éditeur du Dessin) SHALL avoir **une seule hauteur de contrôle**,
-36 px (un jeton) : `IconButton` en taille `lg` (rond ou carré, l'icône centrée au pixel), `Toolbar` en taille `lg`, et
-`Button` sur le verre (`tone="glass"`) à la même hauteur et en pilule. Hors d'un habillage (les fenêtres), les tailles
-de la bibliothèque restent. La page `?kit` MUST les montrer côte à côte.
+36 px (le jeton `--control-overlay`) : `IconButton` en taille `lg` (rond ou carré, l'icône centrée au pixel), `Toolbar`
+en taille `lg` (une pilule : en rangée, la barre fait 36 px de haut, ses boutons ronds dedans ; en colonne, chaque
+bouton fait 36 px), et `Button` sur le verre (`tone="glass"`) à la même hauteur et en pilule (`ghost` : sur la surface
+de verre ; `primary` : à l'accent, comme Enregistrer). `Segmented` en ton `glass` se pose dans une barre de verre de
+cette hauteur. Hors d'un habillage (les fenêtres), les tailles de la bibliothèque restent. La page `?kit` MUST les
+montrer côte à côte.
 
 #### Scenario: Une rangée alignée
 - **WHEN** une rangée porte un `Button tone="glass"`, deux `IconButton size="lg"` et une `Toolbar size="lg"`

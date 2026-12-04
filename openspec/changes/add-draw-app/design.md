@@ -294,8 +294,9 @@ serveur (fusion de déclarations). Rejeté : un bus d'événements non typé ; l
 `icons-draw.tsx` (≈ 54 icônes, depuis `mockup/harness/icons-draw.txt`) ; `ColorPicker` (composite : carré
 saturation / valeur, curseurs de teinte et d'opacité, champ hexa, clavier ; les nuanciers et la pipette restent à
 Dessin) ; `Switch` (primitive, `role="switch"`) ; un **indicateur qui glisse** (un crochet interne `useGlide` : le rond
-d'accent de `Toolbar` quand elle a un bouton actif, et de `Segmented` en ton `glass` ; sous « réduire les animations »,
-il saute) ; une **hauteur de contrôle d'habillage** (jeton `--control-overlay`, 36 px : `IconButton size="lg"`,
+d'accent de `Toolbar` avec `glide` — un seul choix, à part des bascules de la barre du Texte riche — et de `Segmented`
+en ton `glass` ; il n'anime que `transform` — deux bouts ronds et la bande entre eux, images clés de la Web Animations
+API — ; sous « réduire les animations », il saute) ; une **hauteur de contrôle d'habillage** (jeton `--control-overlay`, 36 px : `IconButton size="lg"`,
 `Toolbar size="lg"`, `Button tone="glass"`). La visionneuse garde `IconButton shape="round" tone="glass"`. Rejeté :
 react-colorful (sa feuille injectée échappe aux jetons et aux règles de la bibliothèque) ; des classes refaites dans
 `features/draw/`.

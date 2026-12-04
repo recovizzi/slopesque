@@ -224,7 +224,9 @@ app/        la coque : App (état partagé de la coque), Header, LeftDrawer, Sta
 design/     la bibliothèque de composants, en couches (chacune n'importe que celles au-dessus d'elle) :
   tokens/     tokens.css (les jetons : couleurs, espacements, rayons, textes, profondeurs --z-*, teintes, durées), base.css
   primitives/ un élément sans logique d'application : Button / LinkButton, IconButton, Pressable, TextInput,
-              Select, Checkbox, Range, FileInput, Icon (+ icons.tsx), Avatar, Badge, Counter, Crown, Chip / Dot,
+              Select, Checkbox, Switch (un interrupteur, `role="switch"`), Range, FileInput, Icon (+ icons.tsx, et
+              icons-editor, icons-media, icons-draw : les outils du Texte riche, le son, le Dessin), Avatar, Badge,
+              Counter, Crown, Chip / Dot,
               Stack, Thumb, Meter (valeur, parts empilées, paliers), Glass (un bloc sur la surface de verre des boutons
               ronds : l'encart et la barre de réponse de la visionneuse), VolumeGauge (la jauge du volume, verticale ou
               couchée : clic, glissé, molette, flèches ; la valeur en rouge si le son est coupé), Equalizer (les barres
@@ -233,7 +235,8 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               ConfirmDialog, Drawer, Popover / Menu / MenuItem, RichSelect (une liste
               déroulante dont chaque option est un aperçu), Marquee (une rangée qui défile au survol), Tilt (une pièce
               qui s'incline sous le pointeur, son reflet), Toolbar (une pastille de boutons, ← →), Lightbox (le
-              calque assombri et modal de la visionneuse, sur la zone de son parent), Floating (fenêtre près de son bouton : emoji, GIF), Toast /
+              calque assombri et modal de la visionneuse, sur la zone de son parent), ColorPicker (le sélecteur de
+              couleur : carré, teinte, opacité, code hexa ; écrit pour la bibliothèque), Floating (fenêtre près de son bouton : emoji, GIF), Toast /
               Toaster, HoverTip (l'infobulle de la bibliothèque, au survol et au focus : `data-tip`, la date d'un message, une absence ; `data-names`, les noms derrière un compte), PageCard, Panel / PanelHead, List / ListRow, DropZone (un
               fichier déposé), LoadingState, ImageGrid (une grille d'images à choisir : les
               stickers du salon), Timer (sur Meter), Countdown / Elapsed (temps restant,
@@ -241,6 +244,10 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               les emoji du salon dans le champ du chat ; un contenteditable tenu par le composant), Who, ScrollArea (LA zone qui défile : sa barre fine sur le bord, qui grossit
               au survol et se saisit), Reader (la grande fenêtre de lecture sur toute la zone sous l'en-tête : en-tête,
               corps qui défile, pied ; Échap et le fond la ferment)
+              — Un habillage (une interface posée sur une image : l'éditeur du Dessin) a une seule hauteur de contrôle,
+              le jeton --control-overlay (36 px) : IconButton et Toolbar `size="lg"`, Button `tone="glass"` ; le rond
+              d'accent qui glisse sous le bouton enfoncé (glide.tsx, interne : Toolbar `glide`, Segmented
+              `tone="glass"` ; il saute sous « réduire les animations »)
   game/       les pièces partagées par les activités et les applications : StageLayout (la scène : en-tête, zone,
               actions) et StageHead (titre, sous-ligne, minuteur, outils ; variantes compact et bar), PlayerName (le nom
               et ses marques : « (toi) », hôte, absence, spectateur, robot), Presence (l'absence), PlayerRow

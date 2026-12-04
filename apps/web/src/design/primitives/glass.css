@@ -1,9 +1,9 @@
-/* The glass surface (`.glass`: IconButton tone="glass", Toolbar tone="glass", Glass): a lightened ink (the token
-   --glass-tint), translucent over the page blurred behind it, light text and icons, the same in both themes (it lies
-   over a dark backdrop or a picture: the image viewer's controls, info box and reply bar). A browser without
-   backdrop-filter shows it opaque. The pieces inside read their colours from it (--muted, --text, --surface-2: an
-   IconButton in a glass Toolbar; --bg, --border: a TextInput in a Glass, dark, its placeholder light enough). Its
-   focus ring is light. Custom properties: --glass-opacity (the share of its tint, 72%; 100% = opaque). */
+/* The glass surface (`.glass`: IconButton tone="glass", Toolbar tone="glass", a ghost Button tone="glass", Glass): a
+   lightened ink (the token --glass-tint), translucent over the page blurred behind it, light text and icons, the same
+   in both themes (it lies over a dark backdrop or a picture: the image viewer's controls, info box and reply bar). A
+   browser without backdrop-filter shows it opaque. The pieces inside read their colours from it (--muted, --text,
+   --surface-2: an IconButton in a glass Toolbar; --bg, --border: a TextInput in a Glass, dark, its placeholder light
+   enough). Its focus ring is light. Custom properties: --glass-opacity (the share of its tint, 72%; 100% = opaque). */
 .glass {
   --muted: color-mix(in srgb, var(--on-color) 86%, transparent);
   --text: var(--on-color);
@@ -17,7 +17,12 @@
     inset 0 0 0 1px color-mix(in srgb, var(--on-color) 16%, transparent),
     var(--shadow-pop);
 }
-.icon-btn.glass:hover {
+.btn.ghost.glass {
+  background: var(--btn-bg, color-mix(in srgb, var(--glass-tint) var(--glass-opacity, 72%), transparent));
+  color: var(--btn-ink, var(--on-color));
+}
+.icon-btn.glass:hover,
+.btn.ghost.glass:hover {
   background: color-mix(in srgb, var(--glass-tint), var(--on-color) 22%);
 }
 .glass ::placeholder,

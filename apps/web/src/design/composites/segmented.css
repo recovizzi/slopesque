@@ -1,4 +1,5 @@
 /* Segmented: a choice among a few, side by side (.seg-group of .seg, the chosen one .on; sizes .xs and .lg, .wrap,
+   .on-glass: an overlay's, its round gliding — glide.css —,
    .fill: the row's width, shared equally).
    Custom properties: none for a feature. */
 .seg-group {
@@ -54,5 +55,27 @@
 }
 .seg-group.lg .seg {
   padding: var(--space-3) var(--space-5);
+  font-weight: 600;
+}
+/* on the glass (tone="glass"): a light pill track in an overlay's bar, 30 px high (inside a 36 px bar), its options in
+   the glass's ink, the chosen one under the gliding accent round (glide.css) */
+.seg-group.on-glass {
+  height: calc(var(--control-overlay) - var(--space-3));
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.seg-group.on-glass .seg {
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+.seg-group.on-glass .seg + .seg {
+  border-left: 0;
+}
+.seg-group.on-glass .seg.on {
   font-weight: 600;
 }

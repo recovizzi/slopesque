@@ -1,8 +1,8 @@
 // Settings → Extension → « Son de Slopesque » (openspec add-sound-player, « Réglages du son »), always there, whatever
 // plays: the master volume laid flat with its mute (the value in red while muted), « Afficher le lecteur dans
-// l'en-tête » (checked by default), the access to every site the Navigateur's sound needs (given, or a button to give
-// it: the Navigateur's own request), the games' sound effects (soon: SON-002), greyed out.
-import { Badge, Button, Checkbox, Field, IconButton, Note, VolumeGauge } from '../../design';
+// l'en-tête » (a switch, on by default), the access to every site the Navigateur's sound needs (given, or a button to give
+// it: the Navigateur's own request), the games' sound effects (soon: SON-002), a switch greyed out.
+import { Badge, Button, Field, IconButton, Note, Switch, VolumeGauge } from '../../design';
 import { inExtension } from '../../lib/ext';
 import { askBypass, useBypass } from '../browser/bypass';
 import { useSound } from './store';
@@ -60,7 +60,7 @@ export function SoundSettings() {
           />
         </div>
       </Field>
-      <Checkbox label="Afficher le lecteur dans l’en-tête" checked={player} onChange={setPlayer} />
+      <Switch label="Afficher le lecteur dans l’en-tête" checked={player} onChange={setPlayer} />
       <Note>
         Il prend la place du titre après 3 s de son continu, et s’en va 20 s après la fin du son. Sans lui, le son se
         règle ici.
@@ -68,7 +68,7 @@ export function SoundSettings() {
       <Field as="div" label="Son des sites du Navigateur">
         <SitesAccess />
       </Field>
-      <Checkbox label="Effets sonores des jeux (bientôt)" checked disabled />
+      <Switch label="Effets sonores des jeux (bientôt)" checked disabled />
     </div>
   );
 }
