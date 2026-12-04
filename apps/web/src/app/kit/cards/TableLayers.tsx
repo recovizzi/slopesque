@@ -16,7 +16,7 @@ import { KIT_ACT, KIT_WIDTHS } from './tarot-states';
 export const title = 'Table : résultats et plis revus';
 export const order = 70;
 
-const SEATS = { free: 0, total: 4, mine: false, takes: '', full: true };
+const SEATS = { free: 0, total: 4, mine: false, hand: false, takes: '', full: true };
 const NONE: ReadonlySet<string> = new Set();
 const coinche = coincheDone(),
   tarotEnd = tarotDone(),

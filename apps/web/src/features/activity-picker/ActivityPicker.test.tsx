@@ -23,6 +23,7 @@ const picker = (
       game={game}
       activity={activity}
       played={played}
+      seated={0}
       host={host}
       busy={busy}
       onKind={noop}
@@ -69,6 +70,19 @@ test("the card games with their numbers of players, the table's chosen; the game
   expect(s).toContain('En cours à 5 joueurs : choisis un autre nombre pour changer.');
   expect(count(s, /<button class="choice act-format" type="button" disabled=""/g)).toBe(1);
   expect(s).toContain('Choisis le nombre de joueurs, puis le jeu');
+});
+
+test('never fewer seats than the players seated at the game played (fix-seating-order)', () => {
+  const now = cardsChoice('tdc', 5),
+    tdc = cardsChoice('tdc'),
+    at5 = { ...played, seats: { ...played.seats, tdc: 5 } };
+  expect.soft(formatView(tdc, now, at5, 4, 5).why).toBe('5 joueurs sont assis : pas moins de 5 places.');
+  expect.soft(formatView(tdc, now, at5, 3, 4).why).toBe('4 joueurs sont assis : pas moins de 4 places.');
+  expect.soft(formatView(tdc, now, at5, 4, 4).why).toBeNull(); // as many seats as players: the robot goes
+  expect.soft(formatView(tdc, now, at5, 6, 5).why).toBeNull();
+  // another game, or the cards not played: its table is set anew, every seat free
+  expect.soft(formatView(cardsChoice('holdem'), now, at5, 2, 5).why).toBeNull();
+  expect.soft(formatView(tdc, { activity: 'chat' }, at5, 3, 5).why).toBeNull();
 });
 
 test('a kind without a format, played: marked and greyed with its reason', () => {

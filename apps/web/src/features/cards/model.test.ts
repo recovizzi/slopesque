@@ -29,9 +29,9 @@ const member = (id: string, name: string, hue: number, photo: string | null = nu
 });
 const members = new Map([member('u1', 'Léa', 222, 'https://x/léa.png'), member('u2', 'Hugo', 12)].map(m => [m.id, m]));
 const seats: CardSeatView[] = [
-  { id: 's1', user: 'u1', credit: 'u1', bot: 'Pépin', freed: null },
-  { id: 's2', user: null, credit: 'u2', bot: 'Zinzin', freed: 5 }, // Hugo left: a robot plays his seat
-  { id: 's3', user: null, credit: null, bot: 'Biscotte', freed: null }, // a robot from the start
+  { id: 's1', user: 'u1', credit: 'u1', bot: 'Pépin', held: 'u1', freed: null },
+  { id: 's2', user: null, credit: 'u2', bot: 'Zinzin', held: 'u2', freed: 5 }, // Hugo left: a robot plays his seat
+  { id: 's3', user: null, credit: null, bot: 'Biscotte', held: null, freed: null }, // a robot from the start
 ];
 
 describe('seatWho', () => {
@@ -86,14 +86,15 @@ describe('the pills around me, in the direction of play (fix-seating-order)', ()
 });
 
 describe('the watcher’s button names the seat the server gives (fix-seating-order, « Prendre une place »)', () => {
-  const free = (id: string, bot: string, freed: number | null, credit: string | null = null): CardSeatView => ({
+  const free = (id: string, bot: string, freed: number | null, held: string | null = null): CardSeatView => ({
     id,
     user: null,
-    credit,
+    credit: null,
     bot,
+    held: freed === null ? null : (held ?? 'u7'),
     freed,
   });
-  const taken: CardSeatView = { id: 's0', user: 'u9', credit: 'u9', bot: 'Pépin', freed: null };
+  const taken: CardSeatView = { id: 's0', user: 'u9', credit: 'u9', bot: 'Pépin', held: 'u9', freed: null };
   const who = (id: string) => ({ name: id, color: ROBOT_COLOR, hue: null, bot: true, photo: null });
   test.each([
     ['a seat never held first', [taken, free('s1', 'a', 30), free('s2', 'b', null)], 'u1', 'Prendre la place de s2'],
@@ -104,10 +105,16 @@ describe('the watcher’s button names the seat the server gives (fix-seating-or
       'Prendre la place de s2',
     ],
     [
-      'my own while a robot plays it for me',
+      'my own, the last I held, each time I come back',
       [free('s1', 'a', 30, 'u1'), free('s2', 'b', null)],
       'u1',
       'Reprendre ma place',
+    ],
+    [
+      'another one held it since: the rule',
+      [free('s1', 'a', 30, 'u2'), free('s2', 'b', 10)],
+      'u1',
+      'Prendre la place de s2',
     ],
     ['a full table', [taken], 'u1', 'Table complète (1/1)'],
   ])('%s', (_, seats, me, label) =>

@@ -1,5 +1,6 @@
-// What the Partie tab says of each activity and card game: what it is, its robots' levels. (Their names: the
-// protocol's catalogue, ACTIVITY_NAMES and CARD_GAME_NAMES.)
+// What the Partie tab says of each activity and card game: what it is, its robots' levels, its numbers of seats.
+// (Their names: the protocol's catalogue, ACTIVITY_NAMES and CARD_GAME_NAMES.)
+import { CARD_PLAYERS, type CardGameKey } from '@slopesque/shared';
 
 export const ACT_HELP: Record<string, string> = {
   disk: "Un mot par tour, placé entre deux extrémités ; des points selon la distance à la réponse de l'hôte.",
@@ -28,3 +29,15 @@ export const GAME_HELP = {
     'Le poker No Limit en tournoi, avec des jetons fictifs : deux cartes cachées, cinq communes, des mises à chaque tour ; le dernier à garder des jetons gagne. Points selon la place.',
 };
 export const LEVEL_NAMES = { facile: 'Facile', moyen: 'Moyen', fort: 'Fort' } as const;
+
+/** A card game's numbers of seats in « Joueurs », those fewer than the `seated` players greyed (openspec:
+ *  fix-seating-order: only robots lose a seat). */
+export const seatOptions = (game: CardGameKey, seated: number) =>
+  CARD_PLAYERS[game].map(n => ({
+    value: n,
+    label: `${n} joueurs${game === 'tarot' && n === 5 ? ' (le preneur appelle un Roi)' : game === 'holdem' && n === 2 ? ' (en tête-à-tête)' : game === 'coinche' ? ' (deux contre deux)' : ''}`,
+    disabled: n < seated,
+  }));
+/** Why some numbers are greyed, or nothing when none is. */
+export const tooFewNote = (game: CardGameKey, seated: number) =>
+  seated > CARD_PLAYERS[game][0] ? ` ${seated} joueurs sont assis : pas moins de ${seated} places.` : '';

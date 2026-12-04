@@ -91,19 +91,29 @@ export const severalSeats = (f: Format) => (f.seats?.length ?? 0) > 1;
 
 /** A format (or a kind without one) as the window shows it, the number of players `seats` chosen for a card game: its
  *  choice; whether it is the one played (« en cours »: the game of the table, whatever its number); why it can't be
- *  chosen — it would change nothing (the same choice: sameChoice) —, or null. */
-export function formatView(choice: ActivityChoice, now: ActivityChoice, played: PlayedFormats, seats: number | null) {
+ *  chosen — it would change nothing (the same choice: sameChoice), or it would leave some of the `seated` players of
+ *  the game played without a seat (openspec: fix-seating-order) —, or null. */
+export function formatView(
+  choice: ActivityChoice,
+  now: ActivityChoice,
+  played: PlayedFormats,
+  seats: number | null,
+  seated = 0,
+) {
   const c = choice.activity === 'cards' && seats !== null ? cardsChoice(choice.cardGame, seats) : choice;
   const current =
     now.activity === c.activity &&
     (c.activity === 'cards'
       ? now.activity === 'cards' && now.cardGame === c.cardGame
       : c.activity !== 'disk' || now.activity !== 'disk' || (now.mode ?? played.diskMode) === c.mode);
-  const why = !sameChoice(now, c, played)
-    ? null
-    : seats !== null
-      ? `En cours à ${seats} joueurs : choisis un autre nombre pour changer.`
-      : 'En cours : rien à changer.';
+  const tooFew = current && seats !== null && seats < seated;
+  const why = tooFew
+    ? `${seated} joueurs sont assis : pas moins de ${seated} places.`
+    : !sameChoice(now, c, played)
+      ? null
+      : seats !== null
+        ? `En cours à ${seats} joueurs : choisis un autre nombre pour changer.`
+        : 'En cours : rien à changer.';
   return { choice: c, current, why };
 }
 

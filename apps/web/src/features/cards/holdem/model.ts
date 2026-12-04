@@ -267,7 +267,7 @@ export const byPlace = (g: G) => [...g.seats].sort((a, b) => (g.places[a] ?? 99)
 /** The watcher's button and why: take back my seat (its chips), a robot's, or none left in the game. */
 export function joinText(s: JoinSeats) {
   const why = s.mine
-    ? 'Un robot joue ta place depuis que tu as quitté la table : reprends-la avec ses jetons.'
+    ? "Personne ne s'est assis à ta place depuis que tu l'as quittée : reprends-la avec ses jetons."
     : s.free
       ? `${s.free} place${plural(s.free)} en jeu ${s.free > 1 ? 'sont jouées' : 'est jouée'} par un robot : prends-en une, avec ses jetons ; ta place à la fin de la partie te donne des points.`
       : 'Toutes les places en jeu sont prises par des joueurs.';

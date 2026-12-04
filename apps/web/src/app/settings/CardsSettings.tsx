@@ -14,7 +14,7 @@ import { request } from '../net';
 import { useStore } from '../store';
 import { Button, Checkbox, ConfirmDialog, Field, Note, Select } from '../../design';
 import { DeckChoices } from '../../features/decks/DeckChoices';
-import { GAME_HELP } from './texts';
+import { GAME_HELP, seatOptions, tooFewNote } from './texts';
 
 const BOT_LEVELS = {
   coinche: [
@@ -43,7 +43,9 @@ export function CardsSettings() {
     host = room.hostId === me;
   const [ending, setEnding] = useState(false);
   const game = cardGameOf(room.activity),
-    players = room.cards.settings[game] ?? CARD_PLAYERS[game][0];
+    players = room.cards.settings[game] ?? CARD_PLAYERS[game][0],
+    // never fewer seats than the players seated (openspec: fix-seating-order): only robots lose a seat
+    seated = room.cards.game === game ? room.cards.seats.filter(s => s.user).length : 0;
   const hr = room.cards.settings.holdemRules,
     holdemOn = room.cards.game === 'holdem' && !!room.cards.holdem && !room.cards.holdem.over;
   const ack = (r: { ok: boolean; error?: string }) => {
@@ -104,15 +106,13 @@ export function CardsSettings() {
           value={players}
           disabled={!host}
           onChange={async v => ack(await request('cards:players', { game, players: Number(v) }))}
-          options={CARD_PLAYERS[game].map(n => ({
-            value: n,
-            label: `${n} joueurs${game === 'tarot' && n === 5 ? ' (le preneur appelle un Roi)' : game === 'holdem' && n === 2 ? ' (en tête-à-tête)' : game === 'coinche' ? ' (deux contre deux)' : ''}`,
-          }))}
+          options={seatOptions(game, seated)}
         />
       </Field>
       <Note>
         À partir de la {game === 'holdem' ? 'partie' : 'donne'} suivante. Prends une place à la table avant la donne ;
         des robots complètent les places libres. Les règles se lisent avec le bouton « i » de la table.
+        {tooFewNote(game, seated)}
       </Note>
       {game === 'tarot' && (
         <>

@@ -2,6 +2,8 @@
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
 import { Tarot as TA } from '@slopesque/engines';
+import type { CardsView } from '@slopesque/shared';
+import { PreDeal } from './PreDeal';
 import { KickButton, SeatLabel, SeatPill, TableBadge } from './SeatPill';
 import { TableHead } from './TableHead';
 import { LeaveTableButton, TableCard, WatchBar } from './TablePieces';
@@ -160,4 +162,35 @@ describe('the pills around the table (fix-seating-order)', () => {
       );
     }
   });
+});
+
+describe('before the deal, the watcher’s button (fix-seating-order: my own seat each time I come back)', () => {
+  const robot = { name: 'Biscotte', color: 'var(--cg-robot)', hue: null, bot: true, photo: null };
+  const seat = (id: string, user: string | null, held: string | null, freed: number | null) => ({
+    id,
+    user,
+    credit: user,
+    bot: 'Biscotte',
+    held,
+    freed,
+  });
+  const act = { send: () => {}, join: () => {}, kick: () => {}, rules: () => {} };
+  const button = (seats: ReturnType<typeof seat>[]) =>
+    html(
+      <PreDeal
+        game="tdc"
+        c={{ game: 'tdc', settings: { tdc: seats.length }, seats } as Partial<CardsView> as CardsView}
+        seated={false}
+        me="u1"
+        host={false}
+        who={() => robot}
+        full={false}
+        act={act}
+      />,
+    );
+  test.each([
+    ['nobody held a seat', [seat('s0', null, null, null), seat('s1', null, null, null)], 'Prendre une place'],
+    ['the seat I left, nobody since', [seat('s0', null, 'u1', 5), seat('s1', 'u2', 'u2', null)], 'Reprendre ma place'],
+    ['another sat there since', [seat('s0', null, 'u3', 9), seat('s1', null, null, null)], 'Prendre une place'],
+  ])('%s: %s', (_, seats, label) => expect(button(seats)).toContain(`${label}</button>`));
 });
