@@ -95,6 +95,7 @@ export async function cardTable(robotDelay = 5) {
     events,
     voice,
     registry,
+    members,
     coinche: module.get(CoincheGame),
     holdem: module.get(HoldemGame),
     tarot: module.get(TarotGame),

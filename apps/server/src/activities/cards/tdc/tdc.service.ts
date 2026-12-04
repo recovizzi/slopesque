@@ -63,7 +63,7 @@ export class TdcGame implements CardGame {
     if (c.game === 'tdc' && rt.slots.tdc && rt.slots.tdc.turn !== null) throw new UserError('Une manche est en cours.');
     const n = c.settings.tdc,
       fresh = c.game !== 'tdc' || c.seats.length !== n || !rt.slots.tdc; // a new table, or other seats
-    this.table.prepare(rt, 'tdc');
+    await this.table.prepare(rt, 'tdc');
     c.players = n;
     this.table.credit(rt);
     await this.table.dealing(rt);

@@ -92,7 +92,7 @@ export class CoincheGame implements CardGame {
       if (k.game.phase !== 'done' || c.robot) throw new UserError('Une partie est en cours.');
       return this.nextDeal(rt);
     }
-    if (c.game !== 'coinche' || c.seats.length !== 4) this.table.prepare(rt, 'coinche');
+    if (c.game !== 'coinche' || c.seats.length !== 4) await this.table.prepare(rt, 'coinche');
     c.game = 'coinche';
     c.players = 4;
     this.table.credit(rt);

@@ -11,6 +11,7 @@ import { RoomEvents } from '../../rooms/room-events.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import { RoomMembers } from '../../rooms/room-members.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
+import { RoomVoice } from '../../rooms/room-voice.service.js';
 import { activityOf } from '../../rooms/room-rules.js';
 import { TableGame, type CardGame, type TableRt } from './table.js';
 import { TableTimers } from './timers.js';
@@ -34,6 +35,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
     private readonly rooms: RoomRegistry,
     private readonly events: RoomEvents,
     private readonly members: RoomMembers,
+    private readonly voice: RoomVoice,
     private readonly discovery: DiscoveryService,
   ) {}
 
@@ -122,7 +124,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
     for (const g of this.games.values()) g.init(rt);
     // its seats at once, robots on all of them: a room loaded while it shows the table (a restart) lets the players
     // sit before the host deals (openspec: fix-seating-order)
-    this.prepare(rt, game);
+    this.set(rt, game);
   }
   /** The game of a room's table as it was kept (openspec: update-chat-commands, decision 4): the game of the activity
    *  kept when it is Cartes, else the one the table last played (`cardGame`, open jsonb: an unknown key is ignored),
@@ -194,22 +196,42 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
     return { seat: s.id, user: s.user, secs: Math.floor((Date.now() - c.turnSince) / 1000) };
   }
 
-  /** The table of a card game, before its first deal (or another number of seats): the players already seated keep
-   *  their seat, robots on the others; players take a seat before the host deals (the robots wait for the deal). */
-  prepare(rt: RoomRt, game: CardGameKey) {
+  /** The table of a card game, before its first deal (or another number of seats), set anew (openspec:
+   *  fix-seating-order, « Prendre une place »): another game frees every seat, each player takes one again in the
+   *  order they come (said in the chat, a general line: the switch opens a new session); the same game with another
+   *  number of seats keeps the players seated, in their order from seat 1 (those beyond the last seat lose theirs,
+   *  said). Robots on the free seats; who lost his seat is no longer a player of the room. */
+  async prepare(rt: RoomRt, game: CardGameKey) {
+    const other = rt.slots.cards.game !== game,
+      lost = this.set(rt, game);
+    if (!lost.length) return;
+    for (const u of lost) await this.members.setPlaying(rt, u, false);
+    if (other)
+      return void (await this.voice.say(
+        rt,
+        'Changement de jeu : les places sont libres, chacun reprend une place (« Prendre une place »).',
+        true,
+      ));
+    const names = await Promise.all(lost.map(u => this.members.nameOf(rt, u)));
+    await this.voice.say(
+      rt,
+      `Plus de place pour ${names.join(', ')} : la table passe à ${rt.slots.cards.players} places.`,
+    );
+  }
+  /** The table set anew (prepare; a new table remembers no seat freed): the players who lost their seat. */
+  private set(rt: RoomRt, game: CardGameKey): string[] {
     const c = rt.slots.cards,
       n = c.settings[game];
-    if (this.inRound(rt) && c.game === game) return;
-    if (c.game === game && c.seats.length === n) return;
-    const seated = c.seats
-      .map(s => s.user)
-      .filter((u): u is string => !!u)
-      .slice(0, n);
-    c.seats = Table.seatTable(seated, n).slice(0, n);
+    if (this.inRound(rt) && c.game === game) return [];
+    if (c.game === game && c.seats.length === n) return [];
+    const seated = c.seats.map(s => s.user).filter((u): u is string => !!u),
+      kept = c.game === game ? seated.slice(0, n) : [];
+    c.seats = Table.seatTable(kept, n).slice(0, n);
     c.game = game;
     c.players = n;
     this.clear(rt);
     c.paid = {};
+    return seated.filter(u => !kept.includes(u));
   }
 
   /** A step of the round: the clock of the turn starts again when the turn moves; the timers of the step before go. */
