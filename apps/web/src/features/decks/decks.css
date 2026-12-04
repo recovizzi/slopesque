@@ -8,7 +8,7 @@
   --dk-z-hover: 600;
   --dk-z-held: 999;
   --dk-z-drop: 900;
-  --dk-tag-room: 24px; /* how much wider than its card a label may be (less than the gap between two piles) */
+  --dk-tag-room: 28px; /* how much wider than its card a label may be (the gap between two piles: never over the next label) */
   --dk-drop-icon: 32px;
 }
 .dk-app {
