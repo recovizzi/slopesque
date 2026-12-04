@@ -1,12 +1,13 @@
 // The selection mode's gestures on Fabric (the Sélection tool): choosing layers, moving them (snapped by the editor's
-// snapper — the model's snapBox —, Ctrl: free), turning them (Maj: by 15°, the model's snapAngle), resizing them (a
-// locked ratio: corners only, Maj does not free it). Nothing is written while the gesture lasts: when it ends, the
+// snapper — the model's snapBox —, Ctrl: free), turning them (Maj: by 15°, the model's snapAngle), resizing them (snapped
+// too: resize.ts; a locked ratio: corners only, Maj does not free it). Nothing is written while the gesture lasts: when it ends, the
 // layers' new transforms are reported (`transformed`, after Fabric's own handling of the release), and the editor
 // makes them an operation; the document shown again sets the objects (`dirty`: even if the operation refused them).
 import { ActiveSelection, type Canvas, type FabricObject } from 'fabric';
 import { snapAngle, type Guide, type Id } from '@slopesque/draw';
 import type { Snapper, TransformChange } from '../engine/types';
 import { readTransform } from './place';
+import { snapResize } from './resize';
 import type { LayerScene } from './scene';
 
 export interface GestureHost {
@@ -39,6 +40,10 @@ export function attachGestures(canvas: Canvas, host: GestureHost) {
     target.set({ left: target.left + r.dx, top: target.top + r.dy });
     target.setCoords();
     host.setGuides(r.guides);
+  });
+  canvas.on('object:scaling', ({ target, transform, e }) => {
+    const snap = host.snapper();
+    host.setGuides(snap ? snapResize(target, transform, e, snap, idsOf(members(target))) : []);
   });
   canvas.on('object:rotating', ({ target, e }) => {
     if (e.shiftKey) target.rotate(snapAngle(target.angle));

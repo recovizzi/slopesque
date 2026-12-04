@@ -17,7 +17,7 @@ export function LimitNote() {
   const notice = useEditor(s => s.notice);
   const profile = useEditor(s => s.profile);
   const doc = useDoc();
-  if (!notice) return null;
+  if (notice?.refusal.kind !== 'layers') return null;
   const { limit, count } = notice.refusal;
   const mix = mixCandidates(doc, profile, notice.adding);
   const close = () => store.getState().set({ notice: null });

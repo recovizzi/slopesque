@@ -52,8 +52,10 @@ export class FakeEngine implements DrawEngine {
   sample() {
     return null;
   }
+  /** A text is being written on the canvas (a test sets it). */
+  writing = false;
   editing() {
-    return false;
+    return this.writing;
   }
   on(events: EngineEvents) {
     this.listeners.add(events);

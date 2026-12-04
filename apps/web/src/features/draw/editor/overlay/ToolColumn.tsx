@@ -70,7 +70,7 @@ export function ToolColumn({ tools }: { tools: readonly ToolDef[] }) {
               </MenuItem>
             ))}
             {help && (
-              <MenuItem icon="info" keys="?" onClick={() => (store.getState().set({ help: true }), close())}>
+              <MenuItem icon="info" keys="?" onClick={() => (store.getState().set({ help: 'keys' }), close())}>
                 Aide et raccourcis
               </MenuItem>
             )}

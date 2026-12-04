@@ -26,7 +26,7 @@
   --draw-layers-width: 236px;
   --draw-layers-room: calc(var(--draw-layers-width) + var(--draw-edge) * 2);
   --draw-corner-width: 200px; /* the zoom, the grid and « envoyer » */
-  --draw-pill-room: 140px; /* narrow: the layers' pill, right of the options */
+  --draw-pill-room: 164px; /* narrow: the layers' pill, right of the options */
   --draw-swatch: transparent;
   position: relative;
   width: 100%;
@@ -103,7 +103,7 @@
   position: absolute;
   left: var(--draw-edge);
   bottom: var(--draw-edge);
-  right: calc(var(--draw-corner-width) + var(--draw-edge) * 2);
+  right: max(calc(var(--draw-corner-width) + var(--draw-edge) * 2), var(--draw-layers-room));
   display: flex;
   align-items: flex-end;
   gap: var(--space-12);
@@ -198,13 +198,6 @@
   white-space: nowrap;
   font-weight: 600;
 }
-.draw-editor.is-narrow .draw-options {
-  max-width: calc(100% - var(--draw-pill-room));
-}
-.draw-editor.is-narrow .draw-option-label {
-  display: none;
-}
-
 /* the bottom right: the zoom, the grid, « envoyer » */
 .draw-corner {
   position: absolute;
@@ -245,21 +238,6 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--space-4);
-}
-
-/* the help's shortcuts */
-.draw-keys {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-}
-.draw-keys div {
-  display: grid;
-  grid-template-columns: minmax(120px, 40%) 1fr;
-  gap: var(--space-4);
-}
-.draw-keys dd {
-  margin: 0;
 }
 
 @keyframes draw-rise {

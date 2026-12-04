@@ -104,8 +104,8 @@ monte, les deux couleurs se croisent à l'échange ; sous « réduire les animat
 - **THEN** le rond d'accent glisse de Sélection à Pinceau et la barre d'options montre celles du pinceau
 
 ### Requirement: Éditeur dans un panneau étroit ou bas
-À **360 px** de large, tout SHALL rester, en plus serré : la barre d'options passe au-dessus des couleurs, le reste va
-dans un « ⋯ » ; les calques deviennent une pastille « Calques 7/10 » qui ouvre un tiroir. Dans un **panneau bas**
+À **360 px** de large, tout SHALL rester, en plus serré : la barre d'options passe au-dessus des couleurs sur une seule
+ligne, les réglages secondaires d'un outil vont derrière un « ⋯ » ; les calques deviennent une pastille « Calques 7/10 » qui ouvre un tiroir. Dans un **panneau bas**
 (moins de 460 px de haut), les calques MUST être aussi une pastille, la colonne d'outils se resserrer, et la frise
 d'une animation devenir une réglette. Rien ne MUST déborder horizontalement.
 
@@ -224,13 +224,23 @@ contenu dépasse, jusqu'à **2048 px** de côté ; à l'export, l'image MUST êt
 - **THEN** la planche s'élargit pour la contenir, sans dépasser 2048
 
 ### Requirement: Grille, aimantation et repères
-Le rond de la grille (et Ctrl+') SHALL choisir : aucune aide, **grille invisible** (aimantée, pas de 16 px) ou **grille
-visible** ; les **repères intelligents** MUST apparaître quand un calque s'aligne sur un autre ou sur la planche (bord,
-centre). Ctrl maintenu pendant un geste MUST l'en dispenser. Le choix est gardé avec le projet.
+Le rond de la grille SHALL ouvrir un petit menu : **aucune grille**, **grille invisible** (aimantée, pas de 16 px) ou
+**grille visible**, et les **repères intelligents** en marche ou à l'arrêt ; Ctrl+' MUST faire le tour des trois
+réglages de la grille. Les repères MUST apparaître (en magenta) quand un calque s'aligne sur un autre ou sur la planche
+(bord, centre), au déplacement comme à l'agrandissement (le bord tiré, le côté opposé reste) ; les formes et les points
+dessinés s'aimantent de même. Ctrl maintenu pendant un geste MUST l'en dispenser. Le choix est gardé avec le projet.
 
 #### Scenario: Sans aimantation
 - **WHEN** la grille invisible est choisie et Léa déplace une forme en maintenant Ctrl
 - **THEN** la forme suit le pointeur au pixel, sans s'aimanter
+
+#### Scenario: Le menu de la grille
+- **WHEN** Léa clique le rond de la grille et choisit « Grille visible »
+- **THEN** la grille s'affiche, le rond change d'icône, et le menu se ferme
+
+#### Scenario: Agrandir contre la grille
+- **WHEN** la grille invisible est choisie et Léa tire la poignée droite d'une forme
+- **THEN** le bord droit s'arrête sur un carreau, le bord gauche ne bouge pas
 
 ### Requirement: Couleurs principale et secondaire
 L'éditeur SHALL tenir une couleur **principale** et une **secondaire** : la principale pour l'intérieur des formes,
@@ -291,7 +301,8 @@ Le rond **Aide** (i), juste à gauche de Fermer, ainsi que ? , F1 et « ⋯ » �
 documentation dans **la fenêtre des règles des jeux de cartes** (`RulesModal`, `RulesSection`) : le principe, chaque
 outil (ses gestes avancés), des **exemples dessinés** (les trois types de point, Mixer avant et après, les quatre
 façons de combiner, la gomme et son masque, la plage d'une animation), les couleurs, les calques et la grille,
-l'animation, l'export, puis les raccourcis. Elle MUST ne montrer que les outils du profil.
+l'animation, l'export, puis les raccourcis (la liste vient du registre des outils et des commandes de l'éditeur). Elle
+MUST ne montrer que les outils et les parties du profil, et l'ouverture par « ⋯ » MUST se placer sur les raccourcis.
 
 #### Scenario: Les raccourcis
 - **WHEN** Léa appuie sur F1

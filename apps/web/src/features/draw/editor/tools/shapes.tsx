@@ -6,7 +6,7 @@
 import { addLayer, makeShape, type Guide, type Pt, type ShapeKind, type ShapeLayer } from '@slopesque/draw';
 import type { ReactNode } from 'react';
 import type { IconName } from '../../../../design';
-import { OptionChoice, OptionSlider, type OptionsProps } from './option-parts';
+import { OptionChoice, OptionSlider, OptionsMore, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
 import { dragShape } from './shape-drag';
 import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './types';
@@ -85,9 +85,15 @@ function shapesSession(ctx: ToolContext<ShapeOptions>): PointerTool {
 
 function ShapeOptionsBar({ compact }: OptionsProps): ReactNode {
   const [o, set] = useToolOptions(shapesTool);
-  const slider = (label: string, value: number, min: number, max: number, on: (n: number) => void, unit = '') => (
-    <OptionSlider label={label} value={value} min={min} max={max} unit={unit} compact={compact} onChange={on} />
-  );
+  const slider = (
+    label: string,
+    value: number,
+    min: number,
+    max: number,
+    on: (n: number) => void,
+    unit = '',
+    inPanel = compact,
+  ) => <OptionSlider label={label} value={value} min={min} max={max} unit={unit} compact={inPanel} onChange={on} />;
   return (
     <>
       <OptionChoice
@@ -98,10 +104,19 @@ function ShapeOptionsBar({ compact }: OptionsProps): ReactNode {
         onChange={shape => set({ shape })}
       />
       {slider('Contour', o.stroke, 0, 40, stroke => set({ stroke }), ' px')}
-      {o.shape === 'rect' && slider('Coins', o.corner, 0, 200, corner => set({ corner }), ' px')}
-      {o.shape === 'polygon' && slider('Côtés', o.sides, 3, 12, sides => set({ sides }))}
-      {o.shape === 'star' && slider('Branches', o.branches, 3, 12, branches => set({ branches }))}
-      {o.shape === 'star' && slider('Creux', Math.round(o.inner * 100), 10, 90, n => set({ inner: n / 100 }), ' %')}
+      {(o.shape === 'rect' || o.shape === 'polygon' || o.shape === 'star') && (
+        <OptionsMore compact={compact}>
+          {inPanel => (
+            <>
+              {o.shape === 'rect' && slider('Coins', o.corner, 0, 200, corner => set({ corner }), ' px', inPanel)}
+              {o.shape === 'polygon' && slider('Côtés', o.sides, 3, 12, sides => set({ sides }), '', inPanel)}
+              {o.shape === 'star' && slider('Branches', o.branches, 3, 12, branches => set({ branches }), '', inPanel)}
+              {o.shape === 'star' &&
+                slider('Creux', Math.round(o.inner * 100), 10, 90, n => set({ inner: n / 100 }), ' %', inPanel)}
+            </>
+          )}
+        </OptionsMore>
+      )}
     </>
   );
 }
