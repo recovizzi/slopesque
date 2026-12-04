@@ -216,7 +216,8 @@ Derrière « ⋯ » de la colonne : le **Pot** (G) SHALL mettre la **couleur pri
 touche (forme, le morceau d'un vecteur, texte, trait ; une ligne : son trait) ou au fond de la planche quand il ne
 touche rien (pas de remplissage par zone dans une image : une image ou un calque verrouillé ne prend rien ; une zone
 floue laisse passer) ; la **Pipette** (I) MUST prendre la couleur affichée sous le pointeur pour la principale (Alt ou
-Maj : la secondaire), et Alt + clic avec le Pinceau ou le Pot fait de même ; **Toile et
+Maj : la secondaire ; prise depuis le nuancier d'une couleur : cette couleur-là), et Alt + clic avec le Pinceau ou le
+Pot fait de même ; **Toile et
 format** (C) MUST changer le format et le fond (le contenu ancré au centre) ; **Flouter une zone** (K) MUST poser une
 zone (rectangle ou ellipse) qui floute ou pixellise **ce qui est sous elle**, un calque réglable, non destructif ;
 puis la Main (H), la Loupe (Z), « Aide et raccourcis » et « Masquer l'interface ».

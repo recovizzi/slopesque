@@ -126,7 +126,7 @@ et des emplacements (`title` : nom et état ; `send` : le rond « envoyer » de 
 ```ts
 interface DrawEditorHandle {
   document(): DrawDocument;
-  info(): { vectorOnly: boolean; svgBlockers: string[]; frames: number; width: number; height: number; layers: number };
+  info(): { vectorOnly: boolean; svgBlockers: string[]; frames: number; width: number; height: number; layers: number }; // la taille de l'image (« Libre » : recadrée)
   still(o: { maxSide: number; type: 'image/png' | 'image/webp'; quality: number; frame: Id | null }): Promise<Blob>;
   animation(o: { maxSide: number; as: 'webp' | 'gif'; onProgress(p: number): void }): Promise<Blob>;
   svg(): Promise<string | null>; // null : pas tout vectoriel
@@ -279,7 +279,8 @@ Précisions du paquet (encre, gomme, mixage, SVG) :
   sur la planche (opacité, filtre : ombre `feDropShadow`, flou `feGaussianBlur`, dans l'ordre des effets) autour d'un
   groupe à sa matrice (masque SVG en coordonnées locales : opaque, `erase` en noir, `restore` en blanc, bords flous
   par un flou ; dégradé en coordonnées locales à la place des remplissages) ; textes en `<text>` (une ligne par
-  `<tspan>`, sans retour automatique), polices en `@font-face` (woff2 en base64 donné par l'éditeur) ; couleurs en
+  `<tspan>`, sans retour automatique), polices en `@font-face` (une par fichier woff2, en base64, avec ses graisses :
+  ceux des graisses utilisées, donnés par l'éditeur, `fontBytes`) ; textes mesurés dans leur police ; couleurs en
   hexa opaque + opacité ; identifiants propres au fichier ; tout texte et attribut échappé, caractères interdits en
   XML retirés. `svgBlockers(doc)` : les raisons en français (image, animation, zone floue, effet sans équivalent),
   calques cachés exclus. À la lecture (`svg/read-*`) : les données de chemin (toutes les commandes, arcs et
@@ -333,7 +334,9 @@ Précisions du paquet (encre, gomme, mixage, SVG) :
 ```ts
 export interface AppRequests {} // chaque application l'augmente dans son module :
 // declare module '../apps/open' { interface AppRequests { draw: DrawRequest } }
-export interface ReturnPath { label: string; icon: IconName; done?: string; /* le Toast de la réussite, dit par la sortie */ deliver(file: Blob): Promise<string | null> } // erreur ou null
+export interface ReturnPath { label: string; icon: IconName; done?: string; deliver(file: Blob): Promise<string | null> }
+// deliver : l'erreur à dire, ou null ; la réussite, la fenêtre d'export la dit (Toast) avec `done` (« Dessin envoyé »
+// sinon) — deliver ne dit rien lui-même
 export type AppWithRequests = keyof AppRequests & string;
 export function openApp<K extends AppWithRequests>(id: K, request: AppRequests[K]): void;
 export function openApp(id: string): void; // sans demande
