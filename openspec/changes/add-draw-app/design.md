@@ -206,6 +206,36 @@ un `switch` par outil dans l'éditeur.
   rendu droit puis reçoit son angle autour de son centre : position, angle et taille gardés (la correction de la
   maquette, vérifiée au pixel). Mixer dans un projet animé ajoute un **tampon** aux images choisies (§ 9).
 
+Précisions du paquet (encre, gomme, mixage, SVG) :
+- **Encre** (`ops/ink.ts`, `geometry/outline.ts`) : le contour perfect-freehand (pression simulée, `streamline`
+  0,35 + 0,45 × lissage, extrémités effilées sur 1,2 et 1,6 taille, moins sur un trait court : un clic fait un point
+  rond) est dessiné en courbe lisse fermée (une quadratique par les milieux des côtés du polygone, écrite en nœuds
+  cubiques symétriques) : le moteur dessine son `d`, les boîtes le mesurent, Mixer le garde, le SVG l'écrit. Les
+  points arrivent en pixels de la planche et sont gardés dans le plan du calque (matrice inverse ; la taille divisée
+  par l'échelle moyenne du calque) ; le calque reste centré sur ses traits (son origine bouge, rien ne bouge à
+  l'écran). Un calque d'encre choisi mais verrouillé reçoit le trait dans un nouveau calque au-dessus ; le dernier
+  trait supprimé emporte son calque. Refus : `{ kind: 'layers' }` ou `{ kind: 'inkStrokes', limit, count }`.
+- **Gomme** (`ops/mask.ts`) : même conversion ; le contour d'un trait de masque est rond et régulier, sa dureté donne
+  un bord flou (`feather`, écart type d'un flou : (1 − dureté) × taille / 2).
+- **Mixer** (`mix/`) : `planMix(doc, ids, profile, { op?, measure?, textPaths? })` (le document pour l'ordre et le nom
+  du résultat). Les calques cachés restent à part. Vecteur : vecteurs, formes, encre (contours) et textes dont
+  l'éditeur donne le contour des glyphes (`textPaths`, opentype à la demande ; sans lui, un texte demande des pixels),
+  à la même opacité et aux mêmes effets (des ombres seulement, gardées sur le résultat), sans gommage ; le résultat
+  est centré sur son contenu, sans rotation ni échelle (épaisseurs des contours × la plus grande échelle). Sinon une
+  image dans la boîte entière (effets compris) ; `applyRasterMix` et `applyPixelise` reçoivent le blob rendu (à toute
+  résolution : mis à l'échelle de la boîte), cuisent masque, effets et opacité. Combiner : vecteurs non gommés ;
+  `applyBoolean` reçoit le chemin de paper.js (sur la planche) et prend les couleurs, l'opacité et les effets du
+  calque du dessus. Refus : moins de deux calques montrés, un calque verrouillé, un calque animé (« Mixer dans
+  l'animation »), des plages différentes, ce que le profil ne permet pas ; Pixelliser refuse aussi une zone floue.
+- **SVG** (`svg/`) : `toSvg(doc, fonts, { measure })` — « Libre » recadré sur son contenu ; un calque = un groupe
+  sur la planche (opacité, filtre : ombre `feDropShadow`, flou `feGaussianBlur`, dans l'ordre des effets) autour d'un
+  groupe à sa matrice (masque SVG en coordonnées locales : opaque, `erase` en noir, `restore` en blanc, bords flous
+  par un flou ; dégradé en coordonnées locales à la place des remplissages) ; textes en `<text>` (une ligne par
+  `<tspan>`, sans retour automatique), polices en `@font-face` (woff2 en base64 donné par l'éditeur) ; couleurs en
+  hexa opaque + opacité ; identifiants propres au fichier ; tout texte et attribut échappé, caractères interdits en
+  XML retirés. `svgBlockers(doc)` : les raisons en français (image, animation, zone floue, effet sans équivalent),
+  calques cachés exclus.
+
 ### 9. L'animation
 
 - **Le modèle** : une **frise unique par projet** (images à `id` stables et durées) ; un calque `frames` dont chaque

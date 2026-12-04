@@ -1,10 +1,12 @@
 // The boxes of layers: in their local plane, on the canvas (the axis-aligned box of the transformed layer — exact for
-// paths and shapes, whose transformed curves are measured, the rotated box for the others), the four corners of the
-// rotated box (the selection's outline), and the content's box (what « Libre » grows to and crops to at export).
+// paths, shapes and ink strokes, whose transformed curves are measured (a stroke's: its outline), the rotated box for
+// the others), the four corners of the rotated box (the selection's outline), and the content's box (what « Libre »
+// grows to and crops to at export).
 // A text's size needs its font: the editor passes a measure; without one, an estimate.
 import type { DrawDocument, Layer, Pt, Rect, TextLayer } from '../types.js';
 import { pathBounds } from './bezier.js';
 import { applyMatrix, IDENTITY_MATRIX, layerMatrix, type Matrix } from './matrix.js';
+import { inkStrokePath } from './outline.js';
 import { shapePath } from './shape-path.js';
 
 /** A text's box (local plane, centred): measured with its font by the editor. */
@@ -35,18 +37,8 @@ export function unionRects(rects: readonly (Rect | null)[]): Rect | null {
   return out;
 }
 
-/** The box of points, `pad` around. */
-function pointsBox(pts: readonly number[], pad: number, m: Matrix): Rect | null {
-  let r: Rect | null = null;
-  for (let i = 0; i + 1 < pts.length; i += 2) {
-    const p = applyMatrix(m, { x: pts[i], y: pts[i + 1] });
-    r = unionRects([r, { x: p.x - pad, y: p.y - pad, w: 2 * pad, h: 2 * pad }]);
-  }
-  return r;
-}
-
 /** How much a length of the local plane grows on the canvas, at most (for stroke widths). */
-const maxScale = (m: Matrix) => Math.max(Math.hypot(m[0], m[1]), Math.hypot(m[2], m[3]));
+export const maxScale = (m: Matrix) => Math.max(Math.hypot(m[0], m[1]), Math.hypot(m[2], m[3]));
 
 /** The layer's box through a matrix (its stroke widths included), exact for paths; null when it is empty. */
 function boundsThrough(layer: Layer, m: Matrix, measure: TextMeasure): Rect | null {
@@ -68,7 +60,7 @@ function boundsThrough(layer: Layer, m: Matrix, measure: TextMeasure): Rect | nu
       return box(w, h);
     }
     case 'ink':
-      return unionRects(layer.strokes.map(s => pointsBox(s.pts, (s.size / 2) * maxScale(m), m)));
+      return unionRects(layer.strokes.map(s => pathBounds(inkStrokePath(s), m)));
     case 'image':
       return layer.crop ? box(layer.crop.w, layer.crop.h) : box(layer.w, layer.h);
     case 'frames':

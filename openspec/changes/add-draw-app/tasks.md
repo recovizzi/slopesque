@@ -66,7 +66,7 @@ L'éditeur et l'application
 
 ## 2. M2 — Les outils
 
-- [ ] 2.1 [draw] Encre : contour perfect-freehand, calque d'encre (le choisi, Maj : un nouveau), 500 traits ; tests
+- [x] 2.1 [draw] Encre : contour perfect-freehand, calque d'encre (le choisi, Maj : un nouveau), 500 traits ; tests
 - [ ] 2.2 [web] Pinceau (B) : prévisualisation, options (taille, lissage, opacité), traits objets dans le calque
 - [x] 2.3 [draw] Plume et points : nœuds, types, ajout et retrait, fermeture, forme → vecteur à la retouche ; tests
 - [ ] 2.4 [web] Plume (P) : clic, glisser, fermer, Entrée, double-clic, Retour arrière, Échap
@@ -74,7 +74,7 @@ L'éditeur et l'application
 - [ ] 2.6 [web] Polices : dix woff2 latin et leurs licences OFL dans `editor/fonts/`, chargement `FontFace` attendu
 - [ ] 2.7 [web] Texte (T) : poser, écrire sur place, rouvrir, options (police dans sa police, taille, gras, italique,
       alignement), secondaire
-- [ ] 2.8 [draw] Masque : traits `erase` / `restore` ; tests
+- [x] 2.8 [draw] Masque : traits `erase` / `restore` ; tests
 - [ ] 2.9 [web] Gomme (E) : calque choisi sinon sous le pointeur, Effacer / Restaurer, taille, dureté ; rendu du masque
 - [ ] 2.10 [web] Pot (G), Pipette (I, Alt), Main (H), Loupe (Z)
 - [ ] 2.11 [web] Toile et format (C) ; « Libre » qui grandit ; recadrage à l'export
@@ -87,7 +87,7 @@ L'éditeur et l'application
       aperçu sur damier, réglables sur le calque
 - [ ] 2.17 [web] Panneau des calques : lignes, glisser (`Sortable`), Alt+↑ / ↓, œil, verrou, renommer (double-clic,
       F2), « ⋯ », message du 11e calque
-- [ ] 2.18 [draw] `planMix` : vecteur composé (transformations dans les points), booléen, image ; tests
+- [x] 2.18 [draw] `planMix` : vecteur composé (transformations dans les points), booléen, image ; tests
 - [ ] 2.19 [web] Mixer en vecteur, Combiner (paper-core à la demande), Mixer en image et Pixelliser sans saut (pixels
       entiers, angle rendu autour du centre) ; vérification au pixel en e2e
 - [ ] 2.20 [web] Aide : `RulesModal`, une section par outil (depuis le registre), exemples dessinés, raccourcis ; ?, F1
@@ -100,7 +100,7 @@ L'éditeur et l'application
 
 ## 3. M3 — Sorties et intégrations
 
-- [ ] 3.1 [draw] Sérialiseur SVG (vecteurs, formes, textes avec police embarquée, encre, masques, ombre, flou,
+- [x] 3.1 [draw] Sérialiseur SVG (vecteurs, formes, textes avec police embarquée, encre, masques, ombre, flou,
       dégradé) et `svgBlockers` ; tests
 - [ ] 3.2 [web] Fenêtre d'export (`draw/app/export/`) : aperçu, cartes par sortie, tailles mesurées, limites ;
       télécharger PNG, WebP, SVG (grisé avec raison)

@@ -4,8 +4,11 @@
 //   formats.ts            FORMATS, formatSize, fitSide               profile.ts   EditorProfile, FULL_PROFILE, limits
 //   palette.ts, colour.ts the two colours, swatches, backgrounds     names.ts     default layer names
 //   layers.ts             new layers (makeShape, makeText…)           history.ts   undo / redo snapshots
-//   geometry/             matrices, bounds, fitting and « Libre », shape → path, Bézier paths, snapping
-//   ops/                  the operations
+//   geometry/             matrices, bounds, fitting and « Libre », shape → path, Bézier paths, snapping, the outline
+//                         of a freehand stroke (perfect-freehand), the effects' reach and gradients
+//   ops/                  the operations (ink.ts: the brush's strokes, mask.ts: the eraser)
+//   mix/                  « Mixer », « Combiner », « Pixelliser »: the plan, then the result put in the document
+//   svg/                  the SVG of a vector document, and why a document cannot be one
 //
 // Operations: flat named exports, pure `(doc, target…, args) → DrawDocument`. They share structure (a new root, a
 // new layer list, the touched layers new, the rest the same objects) and give back the SAME document when nothing
@@ -67,3 +70,11 @@ export * from './ops/layers.js';
 export * from './ops/paint.js';
 export * from './ops/paths.js';
 export * from './ops/canvas.js';
+// ink, masks, mixing, SVG (add-draw-app tasks 2.1, 2.8, 2.18, 3.1)
+export * from './geometry/outline.js';
+export * from './geometry/effects.js';
+export * from './ops/ink.js';
+export * from './ops/mask.js';
+export * from './mix/plan.js';
+export * from './mix/apply.js';
+export { svgBlockers, svgView, toSvg, SVG_EFFECTS, type SvgFont, type SvgFonts, type SvgOptions } from './svg/svg.js';

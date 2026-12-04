@@ -3,8 +3,9 @@
 // same document back when nothing changes.
 import type { DrawDocument, Id, Layer } from '../types.js';
 
-/** Why an operation was refused: the profile's layer limit (« 10 calques au plus (10/10) »). */
-export type Refusal = { kind: 'layers'; limit: number; count: number };
+/** Why an operation was refused: the profile's layer limit (« 10 calques au plus (10/10) »), or its strokes in one
+ *  ink layer (`inkStrokes`). */
+export type Refusal = { kind: 'layers' | 'inkStrokes'; limit: number; count: number };
 
 /** The result of an operation that a limit may refuse (the others return the document). */
 export type OpResult<T extends object = object> =
