@@ -16,6 +16,9 @@ export interface TableRt {
    *  level, and each game's own settings. */
   settings: CardsView['settings'];
   seats: Table.CardSeat[];
+  /** The players waiting for a seat, in their order (openspec: fix-seating-order, « Une table complète : attendre une
+   *  place »): seated at the next deal (CardsTable.seatWaiting). */
+  waiting: string[];
   /** The last round: who got each seat's points (null: a robot). */
   paid: Record<string, string | null>;
   /** The round's end counted (once). */
@@ -57,6 +60,9 @@ export interface CardGame {
   readonly defaultPlayers: number;
   /** Its own settings until the host chooses (the Hold'em's rules, the Coinche's target): the view always has them. */
   readonly defaultSettings?: Partial<CardTableSettings>;
+  /** A player finding no robot's seat never waits for one (the Hold'em: a game of elimination is joined only on a
+   *  seat still in it): « Table complète ». */
+  readonly noWaiting?: true;
   /** It can be dealt « à l'ancienne » (cards:deal-mode): it reads the host's way of dealing (its `dealMode` setting)
    *  at each deal. */
   readonly classicDeal?: true;
@@ -68,6 +74,8 @@ export interface CardGame {
   clear(rt: RoomRt): void;
   /** A round is being played. */
   inRound(rt: RoomRt): boolean;
+  /** A round is on the table: being played, or over and its results shown (until the next deal or a new table). */
+  dealt(rt: RoomRt): boolean;
   /** The seat whose turn it is. */
   turn(rt: RoomRt): string | null;
   /** Its part of the table's view (CardsView), as this seat may see it (null: a spectator): its round, and its own

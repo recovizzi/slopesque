@@ -3,13 +3,18 @@
 // order), else the one freed longest ago; a table never has fewer seats than its players (seatsFor). Steps: « +Léa »
 // takes a seat, « -Léa » leaves it; `tick` moves the table's clock on.
 import { describe, expect, it } from 'vitest';
+import { Tarot, Tdc } from './index.js';
 import * as Table from './table.js';
 
-type Step = `+${string}` | `-${string}` | 'end' | 'tick';
+type Step = `+${string}` | `-${string}` | `=${number}` | 'end' | 'tick';
 
-/** Runs the steps on a table of `n` seats (`round`: a round is being played; « end »: it ends, settle) and says who
- *  sits where (« - »: a robot). The clock moves 1 ms per step unless a step is « tick » (10 s). */
+/** Runs the steps on a table of `n` seats (`round`: a round is being played; « end »: it ends, settle; « =4 »: the
+ *  table brought to 4 seats) and says who sits where (« - »: a robot). The clock moves 1 ms per step unless a step is
+ *  « tick » (10 s). */
 function run(n: number, steps: Step[], round = false) {
+  return table(n, steps, round).map(s => s.user ?? '-');
+}
+function table(n: number, steps: Step[], round = false) {
   let seats = Table.seatTable([], n),
     now = 1_000,
     inRound = round;
@@ -22,8 +27,9 @@ function run(n: number, steps: Step[], round = false) {
       const r = Table.join(seats, s.slice(1));
       if (typeof r !== 'string') seats = r.seats;
     } else if (s[0] === '-') seats = Table.leave(seats, s.slice(1), inRound, undefined, now);
+    else if (s[0] === '=') seats = Table.resize(seats, Number(s.slice(1)));
   }
-  return seats.map(s => s.user ?? '-');
+  return seats;
 }
 
 describe('taking a seat', () => {
@@ -109,4 +115,50 @@ describe('a table never has fewer seats than its players', () => {
     ['none large enough: the largest', [4], 5, 4, 4],
     ['nobody seated: as asked', [2, 3, 4, 5, 6, 7, 8], 0, 2, 2],
   ])('%s', (_, allowed, players, n, want) => expect(Table.seatsFor(allowed, players, n)).toBe(want));
+});
+
+describe('another number of seats (resize): only robots lose a seat, neutral ones first', () => {
+  /** Who sits where, a robot keeping a departed player's seat shown « (Léa) ». */
+  const shown = (seats: Table.CardSeat[]) => seats.map(s => s.user ?? (s.held ? `(${s.held})` : '-'));
+  it.each<[string, number, Step[], string[]]>([
+    ['more seats: neutral robots after the last', 3, ['+Léa', '+Malo', '=5'], ['Léa', 'Malo', '-', '-', '-']],
+    [
+      'fewer: the neutral robots, the last first; the players keep their seats',
+      6,
+      ['+Léa', '+Ana', '+Malo', '-Ana', '+Zoé', '-Zoé', '+Zoé', '=4'],
+      ['Léa', '(Ana)', 'Malo', 'Zoé'],
+    ],
+    [
+      'no neutral robot left: a departed player’s seat goes',
+      5,
+      ['+Léa', '+Ana', '+Malo', '+Zoé', '+Hugo', '-Ana', '-Hugo', '=4'],
+      ['Léa', 'Malo', 'Zoé', '(Hugo)'],
+    ],
+    [
+      'departed players’ seats: the one freed longest ago first',
+      5,
+      ['+Léa', '+Ana', '+Malo', '+Hugo', '+Zoé', '-Hugo', 'tick', '-Ana', '=4'],
+      ['Léa', '(Ana)', 'Malo', 'Zoé'],
+    ],
+    ['never fewer seats than players', 4, ['+Léa', '+Malo', '+Zoé', '=2'], ['Léa', 'Malo', 'Zoé']],
+  ])('%s', (_, n, steps, want) => expect(shown(table(n, steps))).toEqual(want));
+
+  it('the kept seats keep their memory: the player back takes his own seat; the removed one’s memory is gone', () => {
+    let seats = table(5, ['+Léa', '+Ana', '+Malo', '+Hugo', '+Zoé', '-Hugo', 'tick', '-Ana', '=4']);
+    expect(seats.map(s => s.id)).toEqual(['s0', 's1', 's2', 's3']); // numbered again, in the table's order
+    expect(Table.seatFor(seats, 'Ana')?.id).toBe('s1'); // hers, kept
+    seats = Table.resize(seats, 3); // Malo, Zoé, Léa seated: Ana's seat goes
+    expect(shown(seats)).toEqual(['Léa', 'Malo', 'Zoé']);
+    expect(seats.some(s => s.held === 'Ana' || s.held === 'Hugo')).toBe(false);
+  });
+
+  it('a reduced table plays as a new one: the Tarot’s seat 1 speaks first, the 3 of clubs leads the Trou du cul', () => {
+    const tarot = Table.resize(table(5, ['+Léa', '+Ana', '+Malo', '+Hugo', '-Ana']), 4),
+      ids = tarot.map(s => s.id);
+    expect(ids).toEqual(['s0', 's1', 's2', 's3']);
+    expect(Tarot.deal(ids, null).turn).toBe('s0');
+    const tdc = Table.resize(table(6, ['+Léa', '+Malo']), 3).map(s => s.id),
+      t = Tdc.deal(tdc, null, id => id);
+    expect(t.turn).toBe(tdc.find(s => t.hands[s]!.some(c => c.id === '3C')));
+  });
 });

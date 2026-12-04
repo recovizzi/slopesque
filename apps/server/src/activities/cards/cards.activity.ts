@@ -142,16 +142,18 @@ export class CardsActivity implements Activity, OnModuleInit {
   }
 
   /** Watching: take a seat a robot plays (my own first, each time I come back); its hand and this round's points
-   *  become mine. */
-  async join(rt: RoomRt, me: Account): Promise<'ok' | 'full'> {
-    const c = rt.slots.cards;
+   *  become mine. None (openspec: fix-seating-order, « Une table complète : attendre une place »): I wait for the next
+   *  deal, behind those already waiting (unless my own seat is free) — at once while no deal is on the table (the
+   *  table grown, up to the game's largest size); never at the Hold'em (« full »). */
+  async join(rt: RoomRt, me: Account): Promise<'ok' | 'full' | 'waiting'> {
+    const c = rt.slots.cards,
+      game = this.table.current(rt);
     if (Table.seatOfUser(c.seats, me.id)) return 'ok';
-    const out = this.table.current(rt).out?.(rt);
-    const r = Table.join(out ? c.seats.filter(s => !out.includes(s.id)) : c.seats, me.id); // Hold'em: an eliminated seat is not taken
+    if (c.waiting.includes(me.id)) return 'waiting';
+    const own = Table.seatFor(c.seats, me.id)?.held === me.id,
+      r = c.waiting.length && !own && !game.noWaiting ? 'full' : await this.table.seating.sit(rt, me.id);
     if (r === 'seated') return 'ok';
-    if (r === 'full') return 'full';
-    c.seats = c.seats.map(s => r.seats.find(x => x.id === s.id) ?? s);
-    await this.members.setPlaying(rt, me.id, true); // seated: a player, not a spectator
+    if (r === 'full') return game.noWaiting ? 'full' : this.wait(rt, me);
     const inRound = this.table.inRound(rt);
     const hand = inRound ? ' et joue sa main en cours : les points de la manche seront les siens' : '';
     await this.voice.say(
@@ -161,9 +163,22 @@ export class CardsActivity implements Activity, OnModuleInit {
     await this.table.after(rt, this.table.turnOf(rt));
     return 'ok';
   }
+  /** No robot's seat for me: on the wait list; while no deal is on the table the table grows for me at once. */
+  private async wait(rt: RoomRt, me: Account) {
+    const c = rt.slots.cards;
+    c.waiting = [...c.waiting, me.id];
+    if (!this.table.dealt(rt)) await this.table.prepare(rt, c.game);
+    const waiting = c.waiting.includes(me.id);
+    if (waiting) await this.voice.say(rt, `${me.name} attend une place à la table.`);
+    await this.table.emit(rt);
+    return waiting ? 'waiting' : 'ok';
+  }
 
+  /** « Quitter la table »: a robot plays my seat (while no deal is on the table, the first player waiting takes it);
+   *  waiting: « Ne plus attendre ». */
   async leave(rt: RoomRt, user: string) {
     const c = rt.slots.cards;
+    if (c.waiting.includes(user)) return this.unwait(rt, user);
     if (!Table.seatOfUser(c.seats, user)) return;
     const inRound = this.table.inRound(rt);
     c.seats = Table.leave(c.seats, user, inRound, this.table.botNames(rt));
@@ -175,7 +190,18 @@ export class CardsActivity implements Activity, OnModuleInit {
         ? `${name} quitte la table : un robot finit la manche à sa place (les points de la manche restent les siens).`
         : `${name} quitte la table : un robot prend sa place.`,
     );
+    if (!this.table.dealt(rt)) await this.table.seating.seatWaiting(rt);
     await this.table.after(rt, this.table.turnOf(rt));
+  }
+  private async unwait(rt: RoomRt, user: string) {
+    const c = rt.slots.cards;
+    c.waiting = c.waiting.filter(u => u !== user);
+    await this.voice.say(rt, `${await this.members.nameOf(rt, user)} n'attend plus de place à la table.`);
+    await this.table.emit(rt);
+  }
+  /** Away from the room (his last connection gone): no longer waiting for a seat (a seat taken is kept until /kick). */
+  async left(rt: RoomRt, id: string) {
+    if (rt.slots.cards.waiting.includes(id)) await this.unwait(rt, id);
   }
 
   /** /kick (or the button on his seat): a vote to make the late player leave the table. */
