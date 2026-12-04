@@ -64,7 +64,11 @@ activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/
               `ChatService.views(rows, moi)`) et `PollDrafts` (la construction d'un sondage) ; plus d'activité Sondage
               (remove-poll-activity)
   richtext/   les documents du Texte riche (add-richtext-app) : `doc:post`, `doc:edit-open`, `doc:edit` (`ChatDocs`)
-  cards/      la table commune (places, robots, rythme, exclusion) + tdc/ tarot/ holdem/ coinche/ (chacun ses options)
+  cards/      la table commune (places, robots, rythme, exclusion) + tdc/ tarot/ holdem/ coinche/ (chacun ses options) ;
+              look.service.ts : l'apparence des cartes choisie par l'hôte (`settings.look`), figée à chaque donne
+decks/        les paquets de cartes des joueurs (add-decks-app : jeux d'atouts et dos, dix créations au plus par compte ;
+              `RoomDecks` : les créations des membres d'un salon, un créateur qui part ou une création supprimée →
+              Classique à la donne suivante)
 chat/         messages.module.ts (ChatService : les messages en base, sous le noyau) ; chat.module.ts (le chat joué :
               intentions, images, stickers, emoji, photo, aperçus de liens)
 realtime/     connexion (handshake, hello), IntentRunner (validation zod, accusé { ok, value | error }, débit),
@@ -205,7 +209,9 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               couchée : clic, glissé, molette, flèches ; la valeur en rouge si le son est coupé), Equalizer (les barres
               du son qui joue)
   composites/ plusieurs primitives et un comportement : Field, Note, EmptyState, Choice, Segmented, Tabs, Modal,
-              ConfirmDialog, Drawer, Popover / Menu / MenuItem, Toolbar (une pastille de boutons, ← →), Lightbox (le
+              ConfirmDialog, Drawer, Popover / Menu / MenuItem, RichSelect (une liste
+              déroulante dont chaque option est un aperçu), Marquee (une rangée qui défile au survol), Tilt (une pièce
+              qui s'incline sous le pointeur, son reflet), Toolbar (une pastille de boutons, ← →), Lightbox (le
               calque assombri et modal de la visionneuse, sur la zone de son parent), Floating (fenêtre près de son bouton : emoji, GIF), Toast /
               Toaster, HoverTip (l'infobulle de la bibliothèque, au survol et au focus : `data-tip`, la date d'un message, une absence ; `data-names`, les noms derrière un compte), PageCard, Panel / PanelHead, List / ListRow, DropZone (un
               fichier déposé), LoadingState, ImageGrid (une grille d'images à choisir : les
@@ -220,13 +226,15 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               (sur ListRow) ; ResultsPanel / ScoreRow / ResultSteps (résultats d'une manche, l'apparence
               des jeux de cartes partout : l'issue, les points, un court détail en étapes nommées, le calcul à la
               demande), HostNext (« Nouvelle manche » ou « L'hôte lance… »), Announce, RulesModal /
-              RulesSection
+              RulesSection, Felt (le tapis de jeu)
   cls.ts (cls, cssVars), hooks.ts, clock.ts (useNow) : sous toutes les couches ; index.ts : tout, réexporté
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
             chat/ (messages/ composer/ gifs/ emoji/ commands/ : chaque commande déclarée une fois, registry.ts ;
             viewer/ : la visionneuse d'image)
             poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
             rooms/  account/  palmares/  credit/  vote/  activity-picker/
+            decks/ (Paquets de cartes, add-decks-app : la table des créations — cartes posées, lancées, rangées —,
+            un jeu d'atouts et ses 22 cartes, le cadrage d'une image, un dos ; « Apparence des cartes » dans « Partie »)
             browser/ (le Navigateur, une application : barre d'adresse, signets, suivi par webNavigation)
             sound/ (le son de l'extension, add-sound-player : store.ts — les sources, 3 s avant le lecteur, 20 s avant
             son départ, la plus récente —, bridge.ts — les cadres des sites par runtime.connect —, le lecteur de
