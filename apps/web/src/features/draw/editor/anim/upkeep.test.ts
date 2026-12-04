@@ -2,13 +2,15 @@
 // kept as a blob, made its base —, an animation down to one frame becomes still; both within the step that caused
 // them (one undo goes back before it), never after an undo.
 import { deleteFrames, makeShape, stampFrames, FLATTEN_AT, type DrawDocument } from '@slopesque/draw';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { animatedDoc } from '../test/anim';
 import { storeOf } from '../test/docs';
 import { fakeRenderer } from '../test/fake-engine';
 import { watchUpkeep } from './upkeep';
 
 const settled = () => new Promise(r => setTimeout(r, 20));
+/** Waits (running time, not a fixed sleep: a loaded machine may be slow) until `ok` holds. */
+const until = (ok: () => void) => vi.waitFor(ok, { timeout: 5000, interval: 10 });
 
 function stamped(doc: DrawDocument, n: number): DrawDocument {
   const layer = doc.layers.find(l => l.kind === 'frames')!.id;
@@ -31,7 +33,7 @@ describe('the animation upkeep', () => {
     const store = storeOf(start, undefined, renderer);
     const stop = watchUpkeep(store);
     store.getState().apply(stamped(start, 1));
-    await settled();
+    await until(() => expect(firstCell(store.getState().history.present)?.base.from).toBe('flat'));
     const doc = store.getState().history.present;
     const cell = firstCell(doc);
     expect(cells).toHaveLength(1);
@@ -55,7 +57,7 @@ describe('the animation upkeep', () => {
     const store = storeOf(start, undefined, renderer);
     const stop = watchUpkeep(store);
     store.getState().apply(deleteFrames(start, [start.timeline!.frames[1]!.id]));
-    await settled();
+    await until(() => expect(store.getState().history.present.timeline).toBeNull());
     const doc = store.getState().history.present;
     expect(doc.timeline).toBeNull();
     expect(doc.layers.map(l => l.kind)).toEqual(['image']);
