@@ -5,29 +5,36 @@ Les places d'une table de cartes MUST avoir un **ordre**, celui de la table (pla
 fixe pendant toute la partie, quelle que soit la personne qui les tient.
 - **Quelle place** : un joueur qui prend une place (« Prendre une place », avant la donne comme en cours de donne)
   MUST prendre, parmi les places tenues par un robot (au Hold'em, jamais une place éliminée) :
-  1. **la sienne**, si un robot la joue pour lui pendant la manche en cours (il l'a quittée pendant cette manche et
-     ses points restent les siens : « Reprendre ma place ») ;
+  1. **la sienne** : la dernière place qu'il a tenue, si aucun autre joueur ne s'y est assis depuis — **chaque fois**
+     qu'il revient, pendant la manche qu'il a quittée (il reprend sa main et ses points : « Reprendre ma place ») comme
+     après ; on ne quitte pas la table pour changer de main (ni, au Hold'em, de tapis) ;
   2. sinon une place qu'**aucun joueur n'a tenue** depuis que la table est mise, la première dans l'ordre de la
      table ;
   3. sinon (toutes les places libres ont été tenues par un joueur) la place **libérée depuis le plus longtemps**.
 
-  La table MUST retenir, pour chaque place, le moment où un joueur l'a quittée pour la dernière fois (qu'il parte de
-  lui-même ou par le vote /kick). Cette mémoire MUST repartir de zéro chaque fois que la table est **mise** : un autre
-  jeu, un autre nombre de places, un salon chargé (redémarrage du serveur). Un joueur MUST garder sa place d'une
-  donne à l'autre, jusqu'à ce qu'il la quitte.
-- **Un autre jeu** : quand l'hôte choisit un autre jeu de cartes (une donne en cours est annulée), tous les joueurs
-  assis MUST perdre leur place et redevenir spectateurs ; la table du nouveau jeu n'a que des robots et chacun la
-  reprend par « Prendre une place », dans l'ordre d'arrivée (le premier prend la place 1, le suivant la place 2…) :
-  les places peuvent ainsi changer d'un jeu à l'autre. Une ligne du chat MUST le dire quand quelqu'un était assis
-  (« Nouveau jeu : les places sont libres, chacun reprend une place (« Prendre une place »). »). Revenir au même jeu
-  (le salon passé par le Chat, puis de nouveau aux Cartes avec le même jeu) MUST ne rien changer aux places.
-- **Un autre nombre de places** (le même jeu ; hors d'une donne, ou à la donne suivante) : les joueurs assis MUST
-  garder leur ordre, regroupés depuis la place 1, et des robots prennent les autres places ; si la table a moins de
-  places qu'eux, les derniers dans cet ordre MUST perdre leur place (spectateurs), et une ligne du chat MUST le dire
-  (« Plus de place pour Zoé : la table passe à 4 places. »).
-- Un joueur qui perd sa place (il la quitte, un vote l'exclut, un autre jeu, une table réduite, un salon chargé à
-  la table de cartes) MUST ne plus être
-  compté parmi les **joueurs** du salon (la liste des joueurs le montre spectateur).
+  La table MUST retenir, pour chaque place, le dernier joueur qui l'a tenue et le moment où il l'a quittée (qu'il
+  parte de lui-même ou par le vote /kick). Cette mémoire MUST repartir de zéro chaque fois que la table est **mise** :
+  un changement d'activité (un autre jeu, ou le salon passé par une autre activité puis revenu au même jeu), un autre
+  nombre de places, un salon chargé (redémarrage du serveur). Un joueur MUST garder sa place d'une donne à l'autre,
+  jusqu'à ce qu'il la quitte.
+- **Un changement d'activité** : quand le salon change d'activité — un autre jeu de cartes (une donne en cours est
+  annulée), une autre activité, ou une autre activité puis **le même jeu** (Cartes → Chat → Cartes, même jeu) —, tous
+  les joueurs assis MUST perdre leur place et redevenir spectateurs ; la table n'a que des robots et chacun la reprend
+  par « Prendre une place », dans l'ordre d'arrivée (le premier prend la place 1, le suivant la place 2…) : un joueur
+  parti entre-temps n'est jamais remis à table, et les places peuvent changer d'un jeu à l'autre. Une ligne du chat
+  MUST le dire quand quelqu'un était assis (« Changement d'activité : les places de la table sont libres, chacun en
+  reprend une (« Prendre une place »). »). Une donne commencée depuis une autre activité (« Distribuer » depuis le chat)
+  MUST garder ses places : le salon passe aux Cartes avec elle.
+- **Un autre nombre de places** (le même jeu, choisi dans Partie ou avec l'activité ; hors d'une donne, ou à la donne
+  suivante) : l'hôte MUST ne pas pouvoir mettre **moins de places que de joueurs assis** — seuls des robots perdent
+  leur place, jamais un joueur — : le choix est grisé dans Partie et dans la fenêtre des activités (« 4 joueurs sont
+  assis : pas moins de 4 places. »), et le serveur le refuse avec ce message. Les joueurs assis MUST garder leur
+  ordre, regroupés depuis la place 1, et des robots prennent les autres places. Si des joueurs se sont assis entre un
+  nombre choisi pendant une donne et la donne suivante, la table MUST garder le plus petit nombre de places permis qui
+  les assoit tous (le réglage de l'hôte suit), et une ligne du chat MUST le dire (« La table garde 5 places : 5
+  joueurs y sont assis. »).
+- Un joueur qui perd sa place (il la quitte, un vote l'exclut, un changement d'activité, un salon chargé à la table de
+  cartes) MUST ne plus être compté parmi les **joueurs** du salon (la liste des joueurs le montre spectateur).
 - Une table de cartes MUST avoir ses places dès qu'elle est montrée, même quand le salon vient d'être chargé.
 
 #### Scenario: Une place jamais tenue d'abord
@@ -35,17 +42,33 @@ fixe pendant toute la partie, quelle que soit la personne qui les tient.
   table, puis Léa ; Ana clique « Prendre une place », puis Hugo
 - **THEN** Ana s'assoit à la place 4 (aucun joueur ne l'a tenue), Hugo à la place 2 (libérée avant la place 1)
 
-#### Scenario: Un joueur parti en pleine donne revient
+#### Scenario: Un joueur parti revient à sa place
 - **WHEN** au Tarot à 4, Léa (place 1) quitte la table pendant une donne, la place 4 étant tenue par un robot depuis le
   début, puis Léa clique « Prendre une place » avant la fin de la donne
-- **THEN** elle reprend la place 1 et sa main ; si elle revient seulement après la fin de la donne, elle prend la
-  place 4 (jamais tenue)
+- **THEN** elle reprend la place 1 et sa main ; si elle revient seulement après la fin de la donne, ou trois donnes
+  plus tard, elle reprend aussi la place 1, tant qu'aucun autre joueur ne s'y est assis
+
+#### Scenario: Sa place prise entre-temps
+- **WHEN** au Tarot à 4, Léa (place 1) puis Malo (place 2) quittent la table ; Zoé, Ana et Hugo prennent une place
+  (places 3 et 4, jamais tenues, puis la place 1, la plus anciennement libérée) ; Hugo quitte la table, puis Léa revient
+- **THEN** sa place a été tenue par Hugo depuis : elle suit la règle commune et prend la place 2 (libérée avant la
+  place 1)
+
+#### Scenario: Pas moins de places que de joueurs
+- **WHEN** au Trou du cul à 5, cinq joueurs sont assis ; l'hôte ouvre « Joueurs » dans Partie
+- **THEN** 3 et 4 joueurs sont grisés (« 5 joueurs sont assis : pas moins de 5 places. ») ; avec quatre joueurs
+  assis, 4 est permis et le robot de la place 5 s'en va
 
 #### Scenario: L'hôte change de jeu
 - **WHEN** au Tarot, Léa est à la place 1 et Malo à la place 2 ; l'hôte choisit la Coinche, puis Malo clique « Prendre
   une place » avant Léa
 - **THEN** Léa et Malo sont spectateurs dès le changement (le chat le dit) ; Malo s'assoit à la place 1, Léa à la
   place 2
+
+#### Scenario: Le même jeu après le Chat
+- **WHEN** au Tarot, Léa est à la place 1 et Malo à la place 2 ; l'hôte passe au Chat, puis de nouveau au Tarot
+- **THEN** toutes les places sont libres, Léa et Malo sont spectateurs ; Malo clique « Prendre une place » le premier :
+  il prend la place 1
 
 #### Scenario: Un salon rechargé
 - **WHEN** le serveur a redémarré et le salon montre la table du Tarot avant la donne

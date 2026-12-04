@@ -40,3 +40,19 @@
   reprises après un changement de jeu
 - [x] 5.6 `pnpm check`, `pnpm build`, suites e2e `cards`, `holdem`, `coinche` ; captures Tarot et Coinche depuis une
   autre place que la 1
+
+## 6. Décisions de l'utilisateur (sa place à chaque retour, aucun joueur exclu, tout changement d'activité)
+
+- [ ] 6.1 [spec] `card-games` « Prendre une place » (sa place à chaque retour, pas moins de places que de joueurs, tout
+  changement d'activité libère les places) ; `game-session` (reprendre part après un changement d'activité ; jamais un
+  joueur exclu par un réglage)
+- [ ] 6.2 [engines] `CardSeat.held` (le dernier joueur assis), `seatFor` : la sienne d'abord à chaque retour ;
+  `seatsNeeded` (le plus petit nombre permis qui assoit les joueurs) ; tests en tableau
+- [ ] 6.3 [server] Tout changement d'activité : places libérées (sauf une donne lancée depuis une autre activité),
+  plus personne « joueur » (`RoomMembers.clearPlaying`) ; nombre de places refusé sous le nombre de joueurs assis,
+  gardé à la donne si des joueurs se sont assis entre-temps ; « Plus de place pour … » retiré ; tests en tableau
+- [ ] 6.4 [web] « Joueurs » de Partie et nombres de la fenêtre des activités grisés sous le nombre de joueurs assis,
+  avec la raison ; tests
+- [ ] 6.5 [e2e] `cards` : Cartes → Chat → même jeu, places libres ; sa place reprise après la donne ; `decks` : la
+  place reprise attendue après le changement de jeu (course du test)
+- [ ] 6.6 `pnpm check`, `pnpm build`, suites e2e `run`, `cards`, `holdem`, `coinche`, `decks`

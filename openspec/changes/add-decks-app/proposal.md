@@ -146,3 +146,21 @@ Choix par défaut (à confirmer par l'utilisateur) :
   les robots sont renommés à ce moment-là ; sinon ils gardent leur nom. Un robot garde donc son nom pendant toute une
   partie de Hold'em ou de Coinche.
 - **Les noms** : « Robots de Hugo », numérotés s'il y en a déjà ; « Dupliquer » comme les autres créations.
+
+## Retouche : avant la donne, tout de suite (APPS-009, 2026-12-04)
+
+L'utilisateur, après l'essai des noms de robots :
+
+> « il faut juste changer que tant que l'on n'a pas distribué si on change les choix de dos de carte, atout design et
+> nom de bot ça doit être directement mis à jour par contre une fois la distribution faite cela ne doit plus être
+> changé jusqu'à la prochaine comme pour le style des cartes. »
+
+- **Hors d'une donne, tout de suite** : tant qu'aucune donne n'est en cours (la table attend sa première donne, ou une
+  donne est finie et la suivante pas encore distribuée), le choix de l'hôte (atouts, dos, noms des robots), une
+  modification ou la suppression d'une création choisie, ou le départ de son auteur, MUST se voir **aussitôt** à la
+  table (les robots assis renommés, le dos et les atouts montrés).
+- **Pendant une donne, figé** : une fois la donne distribuée, rien ne change jusqu'à la **distribution suivante**,
+  comme l'apparence des cartes aujourd'hui (l'instantané pris à chaque distribution).
+- **Les noms des robots suivent la même règle que les cartes** : ils sont relus à chaque distribution — la main
+  suivante au Hold'em, la donne suivante à la Coinche —, plus seulement à chaque nouvelle partie (le choix par défaut
+  de la première retouche, remplacé par la règle de l'utilisateur : « jusqu'à la prochaine »).
