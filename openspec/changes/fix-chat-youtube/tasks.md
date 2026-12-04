@@ -23,6 +23,6 @@
 
 ## 4. Vérification
 
-- [ ] 4.1 `pnpm check`, `pnpm build`, suites `run` et `polls`
+- [x] 4.1 `pnpm check`, `pnpm build`, suites `run` et `polls`
 - [ ] 4.2 [manuel] Un vrai Chrome sans compte Google : lecture au premier clic, tiroir fermé puis rouvert (la vidéo
       revient sans recharger), pause et volume depuis l'en-tête, avec et sans l'accès à tous les sites ; Firefox 148
