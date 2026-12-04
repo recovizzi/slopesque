@@ -1,5 +1,6 @@
 // What a pointer tool may reach of its editor (types.ts, `ToolContext`): made from the editor's store and its engine
 // each time a tool becomes active (DrawEditor), and by the tools' tests from a store and a fake engine.
+import { selectedFrames } from '../anim/selection';
 import type { DrawEngine } from '../engine/types';
 import { snapAt } from '../snapping';
 import type { EditorStore } from '../store/store';
@@ -23,5 +24,6 @@ export function toolContext<O extends object>(store: EditorStore, def: ToolDef<O
     stroke: () => state().stroke,
     chooseStroke: stroke => state().set({ stroke }),
     write: l => engine.write(l),
+    frames: () => selectedFrames(state().history.present, state()),
   };
 }
