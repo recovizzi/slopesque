@@ -68,7 +68,7 @@ L'éditeur et l'application
 ## 2. M2 — Les outils
 
 - [x] 2.1 [draw] Encre : contour perfect-freehand, calque d'encre (le choisi, Maj : un nouveau), 500 traits ; tests
-- [ ] 2.2 [web] Pinceau (B) : prévisualisation, options (taille, lissage, opacité), traits objets dans le calque
+- [x] 2.2 [web] Pinceau (B) : prévisualisation, options (taille, lissage, opacité), traits objets dans le calque
 - [x] 2.3 [draw] Plume et points : nœuds, types, ajout et retrait, fermeture, forme → vecteur à la retouche ; tests
 - [ ] 2.4 [web] Plume (P) : clic, glisser, fermer, Entrée, double-clic, Retour arrière, Échap
 - [ ] 2.5 [web] Points (A) : poignées (`createPathControls`), trois types, double-clic, Suppr, options
@@ -76,10 +76,10 @@ L'éditeur et l'application
 - [ ] 2.7 [web] Texte (T) : poser, écrire sur place, rouvrir, options (police dans sa police, taille, gras, italique,
       alignement), secondaire
 - [x] 2.8 [draw] Masque : traits `erase` / `restore` ; tests
-- [ ] 2.9 [web] Gomme (E) : calque choisi sinon sous le pointeur, Effacer / Restaurer, taille, dureté ; rendu du masque
-- [ ] 2.10 [web] Pot (G), Pipette (I, Alt), Main (H), Loupe (Z)
-- [ ] 2.11 [web] Toile et format (C) ; « Libre » qui grandit ; recadrage à l'export
-- [ ] 2.12 [web] Flouter une zone (K) : calque `zone`, flou et pixels de ce qui est dessous
+- [x] 2.9 [web] Gomme (E) : calque choisi sinon sous le pointeur, Effacer / Restaurer, taille, dureté ; rendu du masque
+- [x] 2.10 [web] Pot (G), Pipette (I, Alt), Main (H), Loupe (Z)
+- [x] 2.11 [web] Toile et format (C) ; « Libre » qui grandit ; recadrage à l'export
+- [x] 2.12 [web] Flouter une zone (K) : calque `zone`, flou et pixels de ce qui est dessous
 - [x] 2.13 [draw] Aimantation : grille (16 px), repères (bords, centres, planche), Ctrl ; tests
 - [ ] 2.14 [web] Grille (aucune, invisible, visible), repères intelligents, Ctrl+'
 - [ ] 2.15 [web] Couleurs : barre fine, nuancier (16 rapides, 8 récentes, pipette, code), X, D en bascule, recolorer
