@@ -9,6 +9,7 @@ import {
   translateLayers,
   type DrawDocument,
 } from '@slopesque/draw';
+import { runFrameCommand } from './anim/actions';
 import type { Command } from './keys';
 import { runLayerCommand } from './layers/actions';
 import type { EditorStore } from './store/store';
@@ -20,6 +21,9 @@ const GRIDS = ['off', 'hidden', 'visible'] as const;
 /** The grid's next setting: none → invisible (snapping) → visible → none. */
 export const nextGrid = (doc: DrawDocument) =>
   setView(doc, { grid: GRIDS[(GRIDS.indexOf(doc.view.grid) + 1) % GRIDS.length] });
+
+/** A command the editor has nothing to do with now: the animation's keys in a still document (the key goes on). */
+export const idle = (c: Command, store: EditorStore) => c.kind === 'frames' && store.getState().frame === null;
 
 export function runCommand(c: Command, store: EditorStore) {
   const s = store.getState();
@@ -65,6 +69,8 @@ export function runCommand(c: Command, store: EditorStore) {
       return void s.apply(toggleBlackWhite(doc));
     case 'layers':
       return runLayerCommand(c.command, store);
+    case 'frames':
+      return void runFrameCommand(store, c.command);
     case 'tool':
       if (c.options) s.setOptions(c.tool, c.options);
       return s.setTool(c.tool);

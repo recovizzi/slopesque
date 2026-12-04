@@ -4,6 +4,7 @@
 // while a text is written on the canvas. `commandFor` says what a key does, from the tools of the profile and the
 // editor's own commands; commands.ts does it.
 import type { ToolId } from '@slopesque/draw';
+import type { FrameCommand } from './anim/actions';
 import type { LayerCommand } from './layers/actions';
 import { toolForKey } from './tools/registry';
 import type { ToolDef } from './tools/types';
@@ -14,7 +15,8 @@ export type Command =
   | { kind: 'zoom'; factor: number }
   | { kind: 'nudge'; dx: number; dy: number }
   | { kind: 'tool'; tool: ToolId; options: object | undefined }
-  | { kind: 'layers'; command: LayerCommand };
+  | { kind: 'layers'; command: LayerCommand }
+  | { kind: 'frames'; command: FrameCommand };
 
 export interface KeyLike {
   key: string;
@@ -33,6 +35,19 @@ export function editorOwnsKey(e: { target: EventTarget | null; defaultPrevented:
   if (writing || e.defaultPrevented) return false;
   return !(e.target instanceof Element && e.target.closest(ELSEWHERE));
 }
+
+/** Entrée on a button presses it (it never plays the animation). */
+export const entersControl = (e: KeyLike & { target: EventTarget | null }) =>
+  e.key === 'Enter' && e.target instanceof Element && !!e.target.closest('button, a[href]');
+
+/** The animation's keys (Maj allowed: « . » is Maj + ; on a French keyboard). */
+const FRAME_KEYS: Record<string, FrameCommand> = {
+  Enter: 'play',
+  ',': 'prev',
+  '.': 'next',
+  Home: 'first',
+  End: 'last',
+};
 
 /** Space pans the view, except on a button (where it presses it). */
 export const spacePans = (e: KeyLike & { target: EventTarget | null }) =>
@@ -68,6 +83,8 @@ export function commandFor(e: KeyLike, tools: readonly ToolDef[]): Command | nul
       ? { kind: 'layers', command: k === 'ArrowUp' ? 'raise' : 'lower' }
       : null;
   if (k === 'F2') return { kind: 'layers', command: 'rename' };
+  const frames = FRAME_KEYS[k];
+  if (frames) return { kind: 'frames', command: frames };
   const arrow = ARROWS[k];
   if (arrow) {
     const n = e.shiftKey ? NUDGE_FAR : 1;
