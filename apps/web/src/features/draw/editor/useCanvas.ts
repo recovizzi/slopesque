@@ -5,6 +5,7 @@
 // selection, the view's zoom. After each step (an operation, an undo, a redo), the host's `onChange`.
 import { useEffect, useEffectEvent, type RefObject } from 'react';
 import type { DrawDocument } from '@slopesque/draw';
+import { applyNodeEdit } from './engine/nodes';
 import { readTheme } from './engine/theme';
 import type { FabricKit } from './fabric';
 import { setTransforms, snapperOf } from './snapping';
@@ -41,6 +42,8 @@ export function useCanvas(kit: FabricKit, parts: CanvasParts, onChange: (doc: Dr
       },
       selection: ids => store.getState().select(ids),
       view: v => store.getState().set({ zoom: v.zoom }),
+      nodeChosen: node => store.getState().set({ node }),
+      nodeEdited: e => store.getState().apply(applyNodeEdit(store.getState().history.present, e)),
     });
     // the free area, in the host's px
     const place = () => {
@@ -67,6 +70,7 @@ export function useCanvas(kit: FabricKit, parts: CanvasParts, onChange: (doc: Dr
       if (next.history.present !== prev.history.present || next.blobs !== prev.blobs || next.frame !== prev.frame)
         engine.show(next.history.present, next.blobs, next.frame);
       if (next.selection !== prev.selection) engine.select(next.selection);
+      if (next.node !== prev.node) engine.chooseNode(next.node);
     });
     store.getState().set({ engine });
     return () => {

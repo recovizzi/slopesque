@@ -19,7 +19,7 @@ import {
   type Refusal,
   type ToolId,
 } from '@slopesque/draw';
-import type { DrawEngine } from '../engine/types';
+import type { ChosenNode, DrawEngine } from '../engine/types';
 import type { DrawBlobs } from '../types';
 
 /** A short message near the tools: the layer limit reached (« 10 calques au plus (10/10) »). */
@@ -48,6 +48,8 @@ export interface EditorState {
   /** Each tool's options, once changed (else its defaults: tools/options.ts). */
   options: Partial<Record<ToolId, object>>;
   selection: readonly Id[];
+  /** The node chosen with Points (it counts while its layer is chosen and the tool is Points). */
+  node: ChosenNode | null;
   /** The view's zoom, as the zoom's round shows it. */
   zoom: number;
   /** An animation's current frame (M4). */
@@ -68,7 +70,7 @@ export interface EditorActions {
   setOptions(tool: ToolId, patch: object): void;
   select(ids: readonly Id[]): void;
   addBlobs(blobs: DrawBlobs): void;
-  set(patch: Partial<Pick<EditorState, 'zoom' | 'frame' | 'notice' | 'help' | 'engine'>>): void;
+  set(patch: Partial<Pick<EditorState, 'zoom' | 'frame' | 'notice' | 'help' | 'engine' | 'node'>>): void;
 }
 
 export type EditorStoreState = EditorState & EditorActions;
@@ -95,6 +97,7 @@ export function createEditorStore(init: EditorInit): EditorStore {
     tool: init.tool,
     options: {},
     selection: [],
+    node: null,
     zoom: 1,
     frame: init.document.timeline?.frames[0]?.id ?? null,
     notice: null,
