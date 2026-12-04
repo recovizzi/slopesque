@@ -44,9 +44,10 @@ Les atouts choisis MUST servir partout où un atout est dessiné (main, pli, pli
 le dos choisi partout où un dos l'est (piles de plis, cartes cachées et paquet du Hold'em, Roi appelé retourné, compte
 des cartes des places), pour **toute la table**. Le serveur prend un instantané de l'apparence à chaque
 **distribution** (une donne ; la main suivante au Hold'em). Le choix de l'hôte, une modification ou la suppression
-d'une création par son auteur, le départ de son auteur MUST se voir **aussitôt** quand aucune donne n'est en cours (la
-table attend sa première donne, ou une donne est finie et la suivante pas encore distribuée), et **à partir de la
-distribution suivante** pendant une donne : une donne distribuée garde son apparence jusqu'au bout. Une création
+d'une création par son auteur, le départ de son auteur MUST se voir **aussitôt** tant qu'aucune donne n'est sur la
+table (elle attend sa première donne : un jeu ou une activité choisi, un autre nombre de places, un salon chargé), et
+sinon **au moment de la distribution suivante** : une donne distribuée garde son apparence pendant qu'elle se joue
+**et pendant que ses résultats sont montrés**. Une création
 supprimée, ou dont l'auteur a quitté le salon, MUST redevenir **Classique** (le choix de l'hôte repasse à
 « Classique »). Sur son appareil, un joueur
 MUST pouvoir cocher **« Toujours voir les cartes Classique »** (Paramètres → Extension) : il voit alors le Classique
@@ -57,9 +58,13 @@ partout, sans rien télécharger, quel que soit le choix de l'hôte.
 - **THEN** la donne en cours garde le dos Classique, et la donne suivante montre « Nuit » à toute la table
 
 #### Scenario: Un changement avant la donne
-- **WHEN** avant la première donne de Tarot, ou entre deux donnes, l'hôte passe le dos de « Classique » à « Nuit »
-  d'Hugo, puis Hugo change l'image de « Nuit »
+- **WHEN** avant la première donne de Tarot, l'hôte passe le dos de « Classique » à « Nuit » d'Hugo, puis Hugo change
+  l'image de « Nuit »
 - **THEN** la table montre « Nuit » tout de suite, puis sa nouvelle image tout de suite
+
+#### Scenario: Un changement pendant les résultats
+- **WHEN** une donne de Tarot est finie, ses résultats montrés ; l'hôte passe le dos à « Nuit » d'Hugo
+- **THEN** les résultats gardent le dos de la donne ; « Nuit » apparaît quand l'hôte distribue la donne suivante
 
 #### Scenario: L'auteur quitte le salon
 - **WHEN** le salon joue avec le dos de Léa et Léa retire le salon de sa liste
@@ -77,9 +82,10 @@ montre **le nom de son auteur au-dessus** (sa couleur), le nom du jeu, ✓ s'il 
 pastilles de robot sur une ligne qui défile sans fin seulement sous le pointeur** (comme les atouts). Les autres
 joueurs MUST voir le choix en lecture seule. À la table, chaque robot MUST porter un nom **tiré au hasard dans le jeu
 choisi, sans doublon** à la table. Le jeu MUST être pris dans l'instantané de l'apparence, comme les cartes : un choix
-de l'hôte, un jeu modifié ou supprimé, ou son auteur parti (→ Classique) MUST se voir **aussitôt** hors d'une donne
-(les robots assis renommés sous les yeux de tous) et **à partir de la distribution suivante** pendant une donne — la
-donne suivante au Tarot, au Trou du cul et à la Coinche, la main suivante au Hold'em — ; si les noms ont changé, tous
+de l'hôte, un jeu modifié ou supprimé, ou son auteur parti (→ Classique) MUST se voir **aussitôt** avant la première
+donne (les robots assis renommés sous les yeux de tous) et sinon **au moment de la distribution suivante** — la donne
+suivante au Tarot, au Trou du cul et à la Coinche, la main suivante au Hold'em ; jamais pendant les résultats d'une
+donne — ; si les noms ont changé, tous
 les robots MUST être renommés dans le nouveau jeu ; sinon un robot MUST garder son nom. Un robot qui s'assied entre-temps
 (une place libérée) MUST prendre un nom libre du jeu de l'instantané. Les noms MUST être montrés comme du texte, jamais
 comme du HTML.

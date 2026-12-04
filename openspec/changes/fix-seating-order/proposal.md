@@ -94,3 +94,38 @@ toujours explicitement reparticiper/prendre une place. »
   places du jeu en cours n'est pas un changement d'activité : les joueurs gardent leur place.
 - **Tout changement d'activité remet chacun spectateur** : personne n'est plus compté « joueur » (le « Participer » du
   Demi-disque compris) ; il faut de nouveau cliquer « Participer » ou « Prendre une place ».
+
+## Décisions de l'utilisateur (2026-12-04, quatrième tour)
+
+Ses mots, aux points « à confirmer » du troisième tour : « 2, Oui je valide que si on passe à un jeu avec moins de
+place ce n'est pas grave car on doit reprendre une place systématiquement, par contre pour un même jeux on ne peut pas
+réduire le nom de joueur en cours déjà présent et même si un joueur prend une place pendant une partie et qu'il n'y a
+plus de bot à remplacer alors il attend la fin du tour pour pouvoir rejoindre (sauf texas hold'em ou ce serait
+contradictoire avec le concept). 3 oui exactement si on réduit le nombre de place cela écrase les bot qui remplaçait le
+joueur si il n'y a pas d'autre bot neutre avant. »
+
+- **Un autre jeu avec moins de places** : rien à changer (toutes les places sont libérées, chacun en reprend une).
+  **Le même jeu** : jamais moins de places que de joueurs assis (déjà en place, vérifié).
+- **Attendre une place** (tous les jeux sauf le Texas Hold'em) : un joueur qui clique « Prendre une place » quand
+  aucun robot ne tient de place est mis **en attente**, dans l'ordre d'arrivée, et s'assied **à la donne suivante**
+  (la manche suivante au Trou du cul), avant qu'elle soit distribuée : sur une place tenue par un robot (un joueur
+  parti entre-temps), sinon la table **s'agrandit** pour lui jusqu'au nombre de places le plus grand du jeu (le
+  réglage de l'hôte suit, dit dans le chat). Au maximum du jeu, il attend qu'un joueur quitte la table. Tant qu'aucune
+  donne n'est sur la table (avant la première donne : rien n'est en jeu), rien à attendre : la table s'agrandit (ou la
+  place libérée est prise) tout de suite. Choix par défaut, *à confirmer* : la table s'agrandit au-delà du réglage de
+  l'hôte (sinon le joueur attendrait sans fin à une table pleine de joueurs, contre « il attend la fin du tour pour
+  pouvoir rejoindre ») ; une place libérée pendant une donne attend la donne suivante (le joueur parti peut revenir à
+  sa main pendant la donne : « sa place à chaque retour ») ; un nouveau venu passe derrière ceux qui attendent, sauf
+  pour reprendre sa propre place. Le joueur en attente le voit (« Tu attends une place… ») et peut ne plus attendre
+  (« Ne plus attendre ») ; il quitte la file s'il part du salon ou si l'activité change (toutes les places libérées).
+  **Le Texas Hold'em** garde sa règle : une partie est un tournoi par élimination, on n'y entre que sur une place
+  encore en jeu qu'un robot tient (avec ses jetons) ; sinon « Table complète », sans file ni place ajoutée.
+- **Moins de places, pour le même jeu** (hors d'une donne ; pendant une donne, à la donne suivante) : les joueurs
+  assis gardent **leur** place (plus de regroupement depuis la place 1). Les places retirées sont d'abord celles des
+  **robots neutres** (aucun joueur ne les a tenues depuis que la table est mise ; la dernière de la table d'abord),
+  puis seulement, s'il n'en reste plus, celles des **robots qui remplaçaient un joueur parti** (la plus anciennement
+  libérée d'abord, *à confirmer*) : la mémoire de ce joueur pour cette place est perdue. Les places gardées gardent
+  leur mémoire (qui les a tenues, quand elles ont été libérées) ; les places restantes sont renumérotées dans l'ordre
+  de la table. **Plus de places** : des robots neutres s'ajoutent après la dernière. Une table d'un autre nombre de
+  places recommence comme une table neuve (la première donne : la place 1 parle, le 3 de trèfle commence au Trou du
+  cul), selon « Ordre du jeu autour de la table ».

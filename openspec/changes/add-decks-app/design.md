@@ -35,11 +35,13 @@ table montre, adresses **table** et fixes seulement), et le choix de l'hôte est
 
 Le serveur garde ce que la table montre (`rt.slots.cards.look`) et le relit **au début de chaque distribution** (une
 donne, la main suivante au Hold'em ; `CardsTable.dealing()`, appelé par chaque jeu), au chargement du salon, et
-**aussitôt** quand rien n'est en cours (`TableLook.refresh`) : un choix de l'hôte, une création choisie modifiée
-(`DecksService.onChanged`) ou supprimée, son auteur parti. Pendant une donne, rien ne change donc jusqu'à la
-distribution suivante ; entre deux donnes (les résultats affichés) comme avant la première, le choix se voit tout de
-suite (retouche du 2026-12-04, les mots de l'utilisateur : « tant que l'on n'a pas distribué […] ça doit être
-directement mis à jour »). Rejeté : relire à chaque vue (une requête par événement).
+**aussitôt** tant qu'aucune donne n'est sur la table (`TableLook.refresh`, `CardsTable.dealt` : la table attend sa
+première donne) : un choix de l'hôte, une création choisie modifiée (`DecksService.onChanged`) ou supprimée, son auteur
+parti. Une fois une donne distribuée, rien ne change jusqu'à la distribution suivante, **ses résultats compris** (la
+donne finie reste sur la table, `CardGame.dealt`, jusqu'à la suivante ou une table remise) : retouches du 2026-12-04,
+les mots de l'utilisateur : « tant que l'on n'a pas distribué […] ça doit être directement mis à jour », puis « pas
+pendant les résultats mais bien au moment avant la distribution pour la nouvelle donne ». Rejeté : relire à chaque vue
+(une requête par événement).
 
 À la relecture, une création qui n'existe plus, n'est plus de la bonne sorte, dont l'auteur n'est plus membre (§ 4), ou
 un jeu d'atouts sans aucune image, valent **Classique**, et le choix de l'hôte est remis à `null` (gardé) : la liste
@@ -191,7 +193,7 @@ chargés qui la montrent reviennent au Classique à leur prochaine donne. Une li
 - **Le tirage** (moteur, `table.ts`) : `seatTable`, `leave` et `settle` prennent les noms du jeu (par défaut ceux de
   Slopesque) ; `renameBots(places, noms)` renomme tous les robots, sans doublon. Le serveur passe les noms de
   l'instantané (`CardsTable.botNames`). L'instantané (§ 3) relit le jeu de noms avec les cartes : à chaque
-  distribution (la main suivante au Hold'em, la donne suivante à la Coinche) et aussitôt hors d'une donne ; s'il a
+  distribution (la main suivante au Hold'em, la donne suivante à la Coinche) et aussitôt avant la première donne ; s'il a
   changé (un autre jeu, des noms modifiés, le Classique revenu), tous les robots sont renommés, sinon chacun garde le
   sien. Rejeté : renommer à chaque distribution même sans changement (des robots qui changent de nom sans raison),
   renommer pendant une donne (des noms qui changent sous les yeux).
