@@ -21,7 +21,7 @@ import type { ReactNode } from 'react';
 import { IconButton } from '../../../../design';
 import { useEditor, useEditorStore } from '../store/context';
 import { colourPicker, type ColourPick } from './eyedropper';
-import { chosenStroke, deleteChosenStroke, strokeAt, strokeMarks } from './ink-pick';
+import { chosenStroke, deleteChosenStroke, STROKE_REACH, strokeAt, strokeMarks } from './ink-pick';
 import { OptionSlider, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
 import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './types';
@@ -65,7 +65,7 @@ function pickSession(ctx: ToolContext<BrushOptions>): PointerTool {
   let from: Pt | null = null;
   return {
     down(e) {
-      const hit = strokeAt(ctx.doc(), e.p, ctx.selection());
+      const hit = strokeAt(ctx.doc(), e.p, ctx.selection(), STROKE_REACH / ctx.view.get().zoom);
       ctx.chooseStroke(hit);
       if (hit) ctx.apply(ctx.doc(), { select: [hit.layer] });
       from = hit ? e.p : null;
@@ -154,6 +154,9 @@ function BrushOptionsBar({ compact }: OptionsProps): ReactNode {
   );
   return (
     <>
+      {!o.pick && slider('Taille', o.size, 1, 120, size => set({ size }), ' px')}
+      {!o.pick && slider('Lissage', o.smoothing, 0, 100, smoothing => set({ smoothing }))}
+      {!o.pick && slider('Opacité', o.opacity, 5, 100, opacity => set({ opacity }), ' %')}
       <IconButton
         size="sm"
         icon="directSelect"
@@ -171,9 +174,6 @@ function BrushOptionsBar({ compact }: OptionsProps): ReactNode {
           onClick={() => deleteChosenStroke(store)}
         />
       )}
-      {!o.pick && slider('Taille', o.size, 1, 120, size => set({ size }), ' px')}
-      {!o.pick && slider('Lissage', o.smoothing, 0, 100, smoothing => set({ smoothing }))}
-      {!o.pick && slider('Opacité', o.opacity, 5, 100, opacity => set({ opacity }), ' %')}
     </>
   );
 }

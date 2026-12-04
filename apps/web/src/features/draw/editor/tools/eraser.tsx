@@ -84,16 +84,6 @@ function EraserOptionsBar({ compact }: OptionsProps): ReactNode {
   const one = selection.length === 1 ? doc.layers.find(l => l.id === selection[0]) : undefined;
   return (
     <>
-      <Segmented
-        tone="glass"
-        label="Gomme"
-        value={o.mode}
-        onChange={mode => set({ mode })}
-        options={[
-          { value: 'erase', label: 'Effacer' },
-          { value: 'restore', label: 'Restaurer' },
-        ]}
-      />
       <OptionSlider
         label="Taille"
         value={o.size}
@@ -111,6 +101,16 @@ function EraserOptionsBar({ compact }: OptionsProps): ReactNode {
         unit=" %"
         compact={compact}
         onChange={hardness => set({ hardness })}
+      />
+      <Segmented
+        tone="glass"
+        label="Gomme"
+        value={o.mode}
+        onChange={mode => set({ mode })}
+        options={[
+          { value: 'erase', label: 'Effacer' },
+          { value: 'restore', label: 'Restaurer' },
+        ]}
       />
       {one && isMasked(one) && !one.locked && (
         <IconButton

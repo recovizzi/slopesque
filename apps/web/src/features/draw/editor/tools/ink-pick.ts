@@ -34,12 +34,21 @@ export function chosenStroke(doc: DrawDocument, c: ChosenStroke | null): { layer
   return stroke ? { layer, stroke } : null;
 }
 
-/** The topmost stroke under a canvas point, among the visible, unlocked ink layers (the chosen layers first). */
-export function strokeAt(doc: DrawDocument, p: Pt, chosen: readonly Id[] = []): ChosenStroke | null {
+/** How near a stroke a click chooses it (screen px). */
+export const STROKE_REACH = 6;
+
+/** The topmost stroke under a canvas point, among the visible, unlocked ink layers (the chosen layers first);
+ *  `reach`: how near its outline (canvas px). */
+export function strokeAt(
+  doc: DrawDocument,
+  p: Pt,
+  chosen: readonly Id[] = [],
+  reach = STROKE_REACH,
+): ChosenStroke | null {
   const inks = doc.layers.filter((l): l is InkLayer => l.kind === 'ink' && !l.hidden && !l.locked).reverse();
   const order = [...inks.filter(l => chosen.includes(l.id)), ...inks.filter(l => !chosen.includes(l.id))];
   for (const l of order) {
-    const stroke = inkStrokeAt(l, p);
+    const stroke = inkStrokeAt(l, p, reach);
     if (stroke) return { layer: l.id, stroke };
   }
   return null;
@@ -77,7 +86,8 @@ interface Picking {
 }
 
 /** The stroke choice of the editor: its outline shown while the brush chooses strokes, the choice dropped when the
- *  brush leaves that mode, and a double click on an ink layer with Sélection going there with the stroke under it. */
+ *  brush leaves that mode, and a double click on an ink layer with Sélection going there (the stroke under the
+ *  pointer chosen, if any). */
 export function useInkStrokes(brush: ToolDef<Picking> | undefined) {
   const store = useEditorStore();
   const engine = useEditor(s => s.engine);
@@ -94,12 +104,14 @@ export function useInkStrokes(brush: ToolDef<Picking> | undefined) {
     const unhook = engine.on({
       doubleClick: ({ p, id }) => {
         const s = store.getState();
-        if (s.tool !== 'select' || !id) return;
-        const hit = strokeAt(s.history.present, p, [id]);
-        if (hit?.layer !== id) return;
+        if (s.tool !== 'select') return;
+        const doc = s.history.present;
+        const hit = strokeAt(doc, p, id ? [id] : [], STROKE_REACH / engine.view.get().zoom);
+        const layer = doc.layers.find(l => l.id === (hit?.layer ?? id));
+        if (layer?.kind !== 'ink' || layer.locked) return;
         s.setOptions(brush.id, { pick: true });
         s.setTool(brush.id);
-        s.select([id]);
+        s.select([layer.id]);
         s.set({ stroke: hit });
       },
     });
