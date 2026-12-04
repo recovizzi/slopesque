@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Tarot as T } from './index.js';
+import { seeded } from './test-support.js';
+
+// the deals and the robots' choices on a seeded random source: the same each run
+beforeEach(() => void seeded(44));
+afterEach(() => void vi.restoreAllMocks());
 
 /** A whole deal played by robots, each on what its seat may see. */
 function playOut(t: T.Tarot) {

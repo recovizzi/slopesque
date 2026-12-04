@@ -1,6 +1,11 @@
 // The Coinche's tricks, sans atout / tout atout, the count, and the robots (openspec: card-games, Coinche).
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Coinche as C, CoincheAI as AI } from './index.js';
+import { seeded } from './test-support.js';
+
+// the deals and the robots' choices on a seeded random source: the same each run
+beforeEach(() => void seeded(45));
+afterEach(() => void vi.restoreAllMocks());
 
 const cs = (ids: string) => ids.split(' ').map(C.card);
 /** A deal at play with this contract, these hands (seats a b c d: teams a & c, b & d), the trick on the table. */

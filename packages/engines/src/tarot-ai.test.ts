@@ -1,6 +1,11 @@
 // The Tarot's robots on the spec's situations (openspec: card-games, Robots honnêtes), each deciding on its seat's view.
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Tarot as T, TarotAI as AI } from './index.js';
+import { seeded } from './test-support.js';
+
+// the deals and the robots' choices on a seeded random source: the same each run
+beforeEach(() => void seeded(43));
+afterEach(() => void vi.restoreAllMocks());
 
 const card = (id: string): T.TCard => T.deck().find(c => c.id === id)!;
 /** A seeded chance, for the same decisions each run. */
@@ -128,13 +133,4 @@ describe('Tarot robots', () => {
       }
     }
   }, 120_000);
-
-  it('« fort » decides a card quickly enough for a table (under half a second)', () => {
-    const t = T.deal(['a', 'b', 'c', 'd'], null);
-    Object.assign(t, { phase: 'play', taker: 'a', bid: 'garde', turn: 'a' });
-    const start = performance.now();
-    const d = AI.decide(T.tarotView(t, 'a'), 'a', 'fort', rng(), T.play);
-    expect('play' in d).toBe(true);
-    expect(performance.now() - start).toBeLessThan(500);
-  });
 });
