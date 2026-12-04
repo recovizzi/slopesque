@@ -8,8 +8,10 @@
 // while the option is hovered). Keyboard: the arrows move the active option (roving focus; in a grid, ← → by one,
 // ↑ ↓ by a row), Home and End to the first and last, Enter or Space chooses and closes, Escape closes and gives the
 // focus back to the button, Tab closes; a click on an option chooses and closes, a click outside closes.
-// `disabled`: read only (still focusable, `aria-disabled`; not opened, no chevron).
-//   label, value, options ({ id, label, node }), onChange(id), face, disabled
+// `disabled`: read only (still focusable, `aria-disabled`; not opened, no chevron). Options may come in groups (an
+// option's `group`): the options of a group follow each other, the group's name (`.rich-select-group`) above its first
+// one — a heading the arrows pass over, across the whole row of a grid.
+//   label, value, options ({ id, label, node, group? }), onChange(id), face, disabled
 //   columns    options in a grid of N columns (1: a column)
 //   wide       the window may be wider than the button (up to 300 px)
 //   className  on the button
@@ -26,6 +28,8 @@ export interface RichOption<T extends string> {
   /** Its accessible name. */
   label: string;
   node: ReactNode;
+  /** The name of its group, shown above the group's first option. */
+  group?: string;
 }
 export interface RichSelectProps<T extends string> {
   /** The list's name. */
@@ -184,7 +188,13 @@ function Options<T extends string>({
     >
       {options.map((o, i) => {
         const on = o.id === value;
-        return (
+        const head = o.group && o.group !== options[i - 1]?.group;
+        return [
+          head && (
+            <div key={`group:${o.group}`} className="rich-select-group" aria-hidden="true">
+              {o.group}
+            </div>
+          ),
           <div
             key={o.id}
             role="option"
@@ -197,8 +207,8 @@ function Options<T extends string>({
           >
             {o.node}
             {on && <Icon name="check" className="rich-select-check" />}
-          </div>
-        );
+          </div>,
+        ];
       })}
     </ScrollArea>
   );
