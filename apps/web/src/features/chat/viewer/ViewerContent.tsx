@@ -7,9 +7,11 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { usePlayers } from '../../../app/players';
+import { useStore } from '../../../app/store';
 import { cssVars, IconButton } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { Controls } from './Controls';
+import { editInDraw } from './draw';
 import { InfoBox } from './InfoBox';
 import {
   angleOf,
@@ -77,6 +79,7 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
   const [view, setView] = useState<View>(START);
   const link = useRef<HTMLAnchorElement>(null);
   const p = usePlayers();
+  const room = useStore(s => s.room?.room.key ?? '');
   // the file's name: its author's name as it is now (never « Toi »), the message's time
   const name = (ext: DownloadAs) => downloadName(p.members.get(m.from ?? '')?.name ?? '', m.at, ext);
   const size = natural ?? pic.size;
@@ -141,6 +144,11 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
             name={name}
             link={link}
             onBrowser={onClose}
+            onDraw={() => {
+              const mine = p.isMe(m.from),
+                author = mine ? null : (p.members.get(m.from ?? '')?.name ?? null);
+              void editInDraw(pic, angleOf(shown), { room, id: m.id, mine, author }, onClose);
+            }}
           />
         </>
       )}

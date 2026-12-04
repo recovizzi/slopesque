@@ -16,7 +16,8 @@ export interface AppRequests {}
 export type AppWithRequests = keyof AppRequests & string;
 
 /** Where a work made in the app opened goes back to (« Répondre à Léa avec ce dessin », « Remplacer l'image du
- *  document »): its label and icon, and what delivers the file — an error to say, or null once done. */
+ *  document »): its label and icon, and what delivers the file — an error to say, or null once done (its success said
+ *  by `deliver` itself, in its words: a Toast). */
 export interface ReturnPath {
   label: string;
   icon: IconName;

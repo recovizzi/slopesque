@@ -37,8 +37,8 @@ const GAP = 8,
   SPACE = 6;
 /** The pills' column: the two pills one above the other. */
 export const COLUMN = 2 * PILL + SPACE;
-/** The actions' row: three round buttons. */
-export const ACTIONS = 3 * BUTTON + 2 * SPACE;
+/** The actions' row: four round buttons (« Modifier dans Dessin », copy, download, open). */
+export const ACTIONS = 4 * BUTTON + 3 * SPACE;
 /** The reference box's proportions (width / height): 3:2, the usual photo's. Landscape, so that the ✕ and the actions
  *  sit the same for a portrait picture as for a landscape one; 3:2 rather than 16:9 because it stays narrower than the
  *  usual panel's box (about 1.7), keeping the corners — the ✕, the actions — well inside it, away from the pills'
@@ -147,9 +147,10 @@ export function reference(area: Size): Box {
 
 /** Where the controls go, from the reference box (never the picture, its turn nor its zoom: nothing moves while it is
  *  turned or zoomed, and it passes under them). The ✕ 8 px above the box's top right corner — moved right past the info
- *  box (`info`: its right and bottom edges in the area) when it would cover it. The actions' row (copy, download, open)
- *  8 px under its bottom right corner. The pills (zoom, rotation) in a column stuck to the area's left edge (8 px),
- *  centred on the box's height — moved down under the info box when it would cover them. All kept in the area. */
+ *  box (`info`: its right and bottom edges in the area) when it would cover it. The actions' row (Dessin, copy,
+ *  download, open) 8 px under its bottom right corner. The pills (zoom, rotation) in a column stuck to the area's left
+ *  edge (8 px), centred on the box's height — moved down under the info box when it would cover them. All kept in the
+ *  area. */
 export function places(area: Size, info: { right: number; bottom: number } | null = null) {
   const box = reference(area);
   const inside = (v: number, size: number, room: number) => Math.max(GAP, Math.min(v, room - GAP - size));
