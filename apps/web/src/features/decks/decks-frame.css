@@ -56,6 +56,7 @@
   grid-template-columns: 1fr;
 }
 .dk-frame-stage {
+  user-select: none; /* dragging the picture never selects the card's numbers (nor the help under it) */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -147,6 +148,7 @@
   gap: var(--space-3);
 }
 .dk-sizes {
+  user-select: none; /* the cards at real size: their numbers are a picture's, not text to copy */
   align-self: stretch;
   display: flex;
   flex-direction: column;

@@ -33,6 +33,7 @@ export function Framer({ shape, src, framing, onFraming, card, guides, label }: 
   const area = AREAS[shape];
   const down = (e: PointerEvent<SVGSVGElement>) => {
     if (!src || e.button !== 0) return;
+    e.preventDefault(); // a drag of the picture, never a selection of the card's numbers (decks-frame.css too)
     const el = e.currentTarget;
     el.setPointerCapture(e.pointerId);
     setDragging(true);
