@@ -1,6 +1,6 @@
 // A DrawEngine without a canvas (Fabric needs a real 2D context): it records what the editor asks of it and lets a
 // test play the canvas' events.
-import type { DrawDocument, Id } from '@slopesque/draw';
+import type { DrawDocument, Id, Layer, Rect } from '@slopesque/draw';
 import type { DrawEngine, DrawRenderer, EngineEvents, EngineMode, Preview } from '../engine/types';
 import type { FabricKit } from '../fabric';
 
@@ -65,14 +65,27 @@ export class FakeEngine implements DrawEngine {
   }
 }
 
-/** A kit whose engines are fakes (the last one made: `engines.at(-1)`) and whose renderer gives an empty PNG. */
-export function fakeKit() {
-  const engines: FakeEngine[] = [];
+/** A renderer that gives a small PNG (its bytes say what was asked: a mix's picture gets an id of its own) and
+ *  records the layers it was asked for. */
+export function fakeRenderer() {
   const stills: DrawDocument[] = [];
+  const rendered: { layers: readonly Layer[]; box: Rect }[] = [];
   const renderer: DrawRenderer = {
     still: doc => (stills.push(doc), Promise.resolve(new Blob([], { type: 'image/png' }))),
+    layers: (layers, _blobs, box) => {
+      rendered.push({ layers, box });
+      const blob = new Blob([JSON.stringify({ box, ids: layers.map(l => l.id) })], { type: 'image/png' });
+      return Promise.resolve({ blob, w: box.w, h: box.h });
+    },
     dispose: () => {},
   };
+  return { renderer, stills, rendered };
+}
+
+/** A kit whose engines are fakes (the last one made: `engines.at(-1)`) and whose renderer is `fakeRenderer`'s. */
+export function fakeKit() {
+  const engines: FakeEngine[] = [];
+  const { renderer, stills } = fakeRenderer();
   const kit: FabricKit = {
     renderer,
     engine: () => {
