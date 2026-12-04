@@ -3,7 +3,7 @@
 // bar, the piles of won tricks, the deal's count and the next deal's countdown. The rules of the game: engines'
 // Coinche.
 import { Coinche as CO } from '@slopesque/engines';
-import type { CardsView } from '@slopesque/shared';
+import { CARD_DIRECTIONS, type CardsView } from '@slopesque/shared';
 import { seatsAround, type ChipTone } from '../model';
 
 type G = CO.Coinche;
@@ -17,8 +17,9 @@ export const multWord = (mult: number) => (mult === 4 ? 'surcoinché' : mult ===
 /** A suit's sign is red (♥ ♦). */
 export const redSign = (s: Trump) => s === 'H' || s === 'D';
 
-/** The order around me: my left opponent, my partner across, my right opponent (or the seats' order, watching). */
-export const around = (g: G, me: string) => seatsAround(g.seats, me);
+/** The order around me, left to right (the Coinche is played to the right): my left opponent (he plays before me),
+ *  my partner across, my right opponent (he plays after me); watching, from the last seat to the first. */
+export const around = (g: G, me: string) => seatsAround(g.seats, me, CARD_DIRECTIONS.coinche);
 /** My team (null: watching). */
 export const myTeam = (g: G, me: string) => (g.seats.includes(me) ? team(g, me) : null);
 

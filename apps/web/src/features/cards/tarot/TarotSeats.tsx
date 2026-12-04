@@ -3,6 +3,7 @@
 // unless the host hid them), the cards left.
 import { memo } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
+import { CARD_DIRECTIONS } from '@slopesque/shared';
 import { cls } from '../../../design';
 import { seatsAround, type Seated, type WhoOf } from '../model';
 import { SeatPill, Seats, TableBadge } from '../SeatPill';
@@ -20,7 +21,7 @@ export function TarotSeats(props: {
   showTricks: boolean;
 }) {
   const { t, table, me, who, wonView, showTricks } = props,
-    others = seatsAround(table, me);
+    others = seatsAround(table, me, CARD_DIRECTIONS.tarot);
   return (
     <Seats n={others.length}>
       {others.map(id => {

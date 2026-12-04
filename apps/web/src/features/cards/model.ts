@@ -1,6 +1,6 @@
 // The card table's pure logic, shared by every card game (no DOM): the suits, who plays a seat, the seats a watcher
 // may take, the pills' columns, my hand's fan, the clock. The components (PlayingCard, SeatPill, Hand, TableHead…) draw from it.
-import { hueColor } from '@slopesque/engines';
+import { hueColor, Table } from '@slopesque/engines';
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import type { CardGameKey, CardSeatView, CardsView, IntentArgs, IntentName, MemberView } from '@slopesque/shared';
 
@@ -91,7 +91,7 @@ export interface TableActions {
 }
 
 /** The table's seats, for a watcher: the free ones (a robot plays them), mine (a robot plays it since I left), the
- *  robot whose seat I'd take, a table found full. */
+ *  robot whose seat I'd take (the server's rule, Table.seatFor), a table found full. */
 export interface JoinSeats {
   free: number;
   total: number;
@@ -101,12 +101,13 @@ export interface JoinSeats {
 }
 /** The watcher's view of these seats (the Hold'em: those still in the game). */
 export function joinSeats(seats: CardSeatView[], me: string, who: WhoOf, full: boolean): JoinSeats {
-  const free = seats.filter(s => !s.user);
+  const free = seats.filter(s => !s.user),
+    takes = Table.seatFor(seats, me);
   return {
     free: free.length,
     total: seats.length,
     mine: free.some(s => s.credit === me),
-    takes: free[0] ? who(free[0].id).name : '',
+    takes: takes ? who(takes.id).name : '',
     full,
   };
 }
@@ -120,12 +121,15 @@ export const joinLabel = (s: JoinSeats) =>
         ? `Prendre la place de ${s.takes}`
         : 'Rejoindre la partie';
 
-/** The other seats as the pills show them (openspec: fix-seating-order): in the order of play from mine — the seat
- *  that plays after me first (the left-most pill), the one before me last; watching, the table's order. `table`: the
+/** The other seats as the pills show them, left to right (openspec: fix-seating-order), as around a real table seen
+ *  from mine: in a game played to the left (`direction`, its official rules: the Hold'em, the Trou du cul) the seat that
+ *  plays after me first, the one before me last; in a game played to the right (the Tarot, the Coinche) the other
+ *  way round, the seat after me the right-most pill. Watching: as if seated just before the first seat. `table`: the
  *  seats in the table's order (a game's own order, any rotation of it, gives the same for a seated player). */
-export function seatsAround(table: readonly string[], me: string): string[] {
-  const i = table.indexOf(me);
-  return i < 0 ? [...table] : [...table.slice(i + 1), ...table.slice(0, i)];
+export function seatsAround(table: readonly string[], me: string, direction: 'left' | 'right'): string[] {
+  const i = table.indexOf(me),
+    after = i < 0 ? [...table] : [...table.slice(i + 1), ...table.slice(0, i)];
+  return direction === 'left' ? after : after.reverse();
 }
 
 /** How many pills per row: all on one row up to 4, else two rows. */

@@ -244,7 +244,7 @@ describe('mentions', () => {
     expect(specialSuggestions('hu', 'x')).toEqual([]);
   });
   test('who « @activity » targets: the seated players at a card table, else the members present; not me', () => {
-    const seat = (user: string | null) => ({ id: `s-${user}`, user, credit: null, bot: 'Pixel' });
+    const seat = (user: string | null) => ({ id: `s-${user}`, user, credit: null, bot: 'Pixel', freed: null });
     const room = (
       activity: RoomState['activity'],
       present: string[],

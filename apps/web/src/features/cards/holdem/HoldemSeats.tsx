@@ -4,6 +4,7 @@
 // `data-seat` and `data-bet`: the flights read where they are.
 import { memo, type ReactNode } from 'react';
 import { Holdem as H } from '@slopesque/engines';
+import { CARD_DIRECTIONS } from '@slopesque/shared';
 import { Badge, cls, cssVars } from '../../../design';
 import { sameProps, seatsAround, type Late, type Seated, type WhoOf } from '../model';
 import { CardBack } from '../PlayingCard';
@@ -26,7 +27,7 @@ interface HoldemSeatsProps {
 }
 
 export function HoldemSeats({ g, me, who, crown, late, pay, fresh, onKick }: HoldemSeatsProps) {
-  const others = seatsAround(g.seats, me);
+  const others = seatsAround(g.seats, me, CARD_DIRECTIONS.holdem);
   return (
     <Seats n={others.length}>
       {others.map(s => (

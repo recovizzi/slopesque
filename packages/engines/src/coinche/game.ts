@@ -21,7 +21,8 @@ export const newGame = (seats: string[], target = 1000, now = Date.now()): Coinc
     false,
     null,
   );
-/** The next deal: the dealer moves on (not before the first), 8 cards each, the bidding opens on his left. */
+/** The next deal: the dealer moves on (not before the first), 8 cards each, the bidding opens with the next seat (on
+ *  his right: the Coinche is played to the right). */
 export function dealHand(c: Coinche, rotate = true, mode: DealMode = 'random') {
   dealt(c, rotate, mode === 'classic' ? gathered(c) : null); // the last deal's cards gathered before the dealer moves
 }
@@ -34,7 +35,7 @@ function dealt<C extends Pick<Coinche, 'seats' | 'dealer' | 'deal'> & Partial<Co
   if (rotate) c.dealer = next(c, c.dealer);
   const hands: Record<string, CCard[]> = Object.fromEntries(c.seats.map(s => [s, [] as CCard[]]));
   if (pile) {
-    // as at a table: the pack cut, then 3, 2 and 3 cards to each, from the dealer's left
+    // as at a table: the pack cut, then 3, 2 and 3 cards to each, from the seat after the dealer's
     const pack = cut(pile);
     for (const n of [3, 2, 3]) for (let k = 1; k <= 4; k++) hands[next(c, c.dealer, k)]!.push(...pack.splice(0, n));
     for (const s of c.seats) sortHand(hands[s]!);

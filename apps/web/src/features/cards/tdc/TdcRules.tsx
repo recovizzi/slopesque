@@ -52,8 +52,8 @@ export function TdcRules({ onClose }: { onClose: () => void }) {
       </RulesSection>
       <RulesSection title="Jouer">
         <p>
-          Celui qui ouvre pose 1 carte, une paire, un brelan ou un carré <b>de même valeur</b>. Chacun à son tour pose{' '}
-          <b>autant de cartes, plus fortes</b>, ou passe.
+          Celui qui ouvre pose 1 carte, une paire, un brelan ou un carré <b>de même valeur</b>. Chacun à son tour,{' '}
+          <b>vers la gauche</b> (sens des aiguilles d'une montre), pose <b>autant de cartes, plus fortes</b>, ou passe.
         </p>
         <div className="rule-example">
           <Row cards={[C(7, 'H'), C(7, 'S')]} />

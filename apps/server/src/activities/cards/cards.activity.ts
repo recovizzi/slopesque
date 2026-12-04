@@ -62,9 +62,12 @@ export class CardsActivity implements Activity, OnModuleInit {
   }
 
   /** What the table takes back from the database (its settings, the cards' look chosen); a game running when the
-   *  server stopped is lost. */
+   *  server stopped is lost, and its seats with it: a room loaded at the card table has no player seated (openspec:
+   *  fix-seating-order), so nobody is still counted a player. */
   async restore(rt: RoomRt) {
     await this.table.restore(rt);
+    if (activityOf(rt).activity === 'cards')
+      for (const u of await this.members.playing(rt)) await this.members.setPlaying(rt, u, false);
     await this.look.snapshot(rt);
     const live = this.rooms.wasLive(rt, 'cards');
     return live ? (this.table.find(live)?.round ?? 'la partie de cartes') : null;
@@ -108,7 +111,7 @@ export class CardsActivity implements Activity, OnModuleInit {
     if (to.activity !== 'cards') return;
     if (to.players !== null && rt.slots.cards.settings[to.cardGame] !== to.players)
       await this.table.saveSettings(rt, { [to.cardGame]: to.players });
-    this.table.prepare(rt, to.cardGame);
+    await this.table.prepare(rt, to.cardGame);
     if (rt.room.rules.cardGame !== to.cardGame) await this.rooms.saveRules(rt, 'cardGame', to.cardGame);
   }
   async chosen(rt: RoomRt, to: ActivityChoice) {

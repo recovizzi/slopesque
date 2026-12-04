@@ -76,7 +76,7 @@ export class TarotGame implements CardGame {
       throw new UserError('Une donne est en cours.');
     if (c.game !== 'tarot' || c.players !== n || c.seats.length !== n) {
       c.settings = { ...c.settings, tarot: n };
-      this.table.prepare(rt, 'tarot');
+      await this.table.prepare(rt, 'tarot');
     }
     c.game = 'tarot';
     c.players = n;

@@ -21,7 +21,7 @@ export type * from './wheel.js';
 
 export { COINCHE_TARGETS } from './cards/coinche.js';
 export { HOLDEM_EVERY, HOLDEM_STACKS } from './cards/holdem.js';
-export { CARD_GAMES, CARD_GAME_NAMES, CARD_PLAYERS, READY_CARD_GAMES } from './cards/table.js';
+export { CARD_DIRECTIONS, CARD_GAMES, CARD_GAME_NAMES, CARD_PLAYERS, READY_CARD_GAMES } from './cards/table.js';
 export { gifRefOf } from './chat.js';
 export { CARD_SHAPES, CARD_WIDTHS, DECK_LIMIT, DECK_NAME_MAX, TRUMP_CARDS, cardHeight } from './decks.js';
 export { isGifUrl } from './common.js';

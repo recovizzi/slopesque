@@ -38,11 +38,32 @@ et trouve deux défauts :
 - Code : `apps/web/src/features/cards/model.ts` et les pastilles des quatre jeux, `apps/server/src/activities/cards/table.service.ts`,
   tests des moteurs, du serveur et du web.
 
-## Questions ouvertes (à confirmer par l'utilisateur)
+## Décisions de l'utilisateur (2026-12-04, deuxième tour)
 
-- **Le sens du jeu** : Slopesque fait passer le jeu « à gauche » (de ma place à la pastille la plus à gauche, comme
-  le dit déjà la spec de la Coinche et comme au poker), donc dans le sens des aiguilles d'une montre vu d'en haut.
-  Les règles françaises (FFT pour le Tarot, l'usage à la Belote et à la Coinche) jouent dans l'autre sens : la donne et
-  le jeu vont vers la droite, et c'est le joueur à droite du donneur qui parle le premier. Garder un seul sens pour
-  tous les jeux, ou passer le Tarot et la Coinche vers la droite (seul l'affichage changerait : les pastilles dans
-  l'autre ordre), reste à décider.
+Ses mots, aux trois questions ouvertes du premier tour : « 1, je souhaite suivre la règle officielle des jeux donc
+adapte toi à cela. 2, Non en priorité l'utilisateur prend la place occupée par aucun utilisateur précédemment ensuite
+une fois toutes les places précédemment occupées par un utilisateur il prend la place la plus anciennement libérée.
+3, Quand l'hôte change de jeu alors il faut toujours reprendre une place ce qui rend le fonctionnement moins injuste
+permettant à tous par rapidité de reprendre une place et cela permet même de switch les positions en fonction de
+l'ordre d'arrivée. »
+
+- **Le sens du jeu suit la règle officielle de chaque jeu** : le Tarot (règlement FFT : « Le joueur placé à droite du
+  donneur parle le premier », l'entame « en tournant dans le sens inverse à celui des aiguilles d'une montre ») et la
+  Coinche (belote contrée : FFB, pagat « Deal and play are anticlockwise ») tournent **vers la droite** ; le Texas
+  Hold'em (TDA) et le Trou du cul **vers la gauche** — le Président n'a pas de fédération ; pagat (« The game is
+  played clockwise ») et Wikipédia (« dans le sens des aiguilles d'une montre ») le jouent ainsi. Les moteurs ne
+  changent pas : le jeu passe toujours à la place suivante ; c'est le **côté** de la place suivante qui change, donc
+  le dessin des pastilles (la place qui joue après moi à droite au Tarot et à la Coinche), les règles affichées et la
+  spec de la Coinche (« à sa gauche » devient « à sa droite »). Chaque jeu déclare son sens (`CardGameEntry.direction`).
+- **Quelle place prend un joueur** : la sienne s'il l'a quittée pendant la manche en cours (un robot la joue pour lui,
+  ses points restent les siens) ; sinon une place qu'aucun joueur n'a tenue, dans l'ordre de la table ; sinon la place
+  libérée depuis le plus longtemps. La table retient l'heure à laquelle chaque place a été libérée (`freed`), remise à
+  zéro quand la table est mise (autre jeu, autre nombre de places, salon chargé). Le retour sur sa propre place en
+  pleine donne est gardé : la règle de l'utilisateur porte sur les places des autres, et sans lui un joueur revenu
+  aurait les points de deux places (à la Coinche, dans les deux équipes). Entre deux donnes, sa place n'est plus la
+  sienne : il suit la règle commune. *À confirmer.*
+- **Un autre jeu libère toutes les places** : tous les joueurs assis redeviennent spectateurs (plus comptés « joueurs »)
+  et reprennent une place dans l'ordre d'arrivée ; une ligne du chat le dit. Un autre **nombre de places** du même jeu
+  garde les joueurs assis (regroupés depuis la place 1) : appliqué en pleine donne à la donne suivante, libérer les
+  places donnerait une donne de robots ; ceux qui n'ont plus de place (table réduite) redeviennent spectateurs, dit
+  dans le chat. *À confirmer.*

@@ -31,7 +31,7 @@ export class CardsSettings {
     const g = this.table.game(game);
     if (!(CARD_PLAYERS[game] as readonly number[]).includes(players)) throw new UserError(g.seatsRule);
     await this.table.saveSettings(rt, { [game]: players });
-    if (!this.table.inRound(rt)) this.table.prepare(rt, game);
+    if (!this.table.inRound(rt)) await this.table.prepare(rt, game);
     const later = this.table.inRound(rt) ? `, à partir de ${g.nextRound}` : '';
     await this.voice.say(rt, `${g.name} à ${players} joueurs${later} : des robots complètent les places libres.`);
     await this.table.emit(rt);

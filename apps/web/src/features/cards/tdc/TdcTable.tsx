@@ -2,7 +2,7 @@
 // their cards' count, the kick proposed after 30 s), the plays in the middle and the line under them, the round's
 // results, then my hand and its buttons — or, watching, the way to a seat. The server deals, checks every play,
 // makes the robots play and only ever sends me my own hand.
-import { CARD_GAME_NAMES } from '@slopesque/shared';
+import { CARD_DIRECTIONS, CARD_GAME_NAMES } from '@slopesque/shared';
 import { memo } from 'react';
 import { Tdc as T } from '@slopesque/engines';
 import { cls } from '../../../design';
@@ -33,7 +33,7 @@ interface TdcTableProps {
 export function TdcTable({ t, me, host, who, paid, late, seats, act }: TdcTableProps) {
   const over = t.turn === null,
     myTurn = !over && t.turn === me,
-    others = seatsAround(t.seats, me);
+    others = seatsAround(t.seats, me, CARD_DIRECTIONS.tdc);
   const info = over ? (
     `Manche ${t.round} terminée`
   ) : (

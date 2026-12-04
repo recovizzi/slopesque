@@ -57,7 +57,7 @@ export async function cardTable(robotDelay = 5) {
   const members = {
     nameOf: async (_rt: RoomRt, id: string) => id,
     emit: vi.fn(async () => {}),
-    setPlaying: vi.fn(async () => {}),
+    setPlaying: vi.fn(async (_rt: RoomRt, _user: string, _playing: boolean) => {}),
   };
   const options = {
     init: (rt: RoomRt) => void (rt.slots.tarotOptions = { showTricks: true }),
@@ -95,6 +95,7 @@ export async function cardTable(robotDelay = 5) {
     events,
     voice,
     registry,
+    members,
     coinche: module.get(CoincheGame),
     holdem: module.get(HoldemGame),
     tarot: module.get(TarotGame),

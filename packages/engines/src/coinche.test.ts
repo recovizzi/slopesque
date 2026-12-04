@@ -14,7 +14,7 @@ describe('Coinche: the bidding', () => {
     for (const s of ['c', 'd', 'a']) C.bid(g, s, { kind: 'pass' });
     expect(g.phase).toBe('play');
     expect(g.contract).toMatchObject({ by: 'b', value: 100, suit: 'H', mult: 1 });
-    expect(g.turn).toBe('a'); // the dealer's left leads
+    expect(g.turn).toBe('a'); // the seat after the dealer (on his right) leads
     const h = C.newGame(['a', 'b', 'c', 'd']);
     for (const s of ['a', 'b', 'c', 'd']) C.bid(h, s, { kind: 'pass' });
     expect([h.phase, h.note]).toEqual(['done', 'Tout le monde a passé : nouvelle donne.']);

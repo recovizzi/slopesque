@@ -62,7 +62,11 @@ export function TarotRules({ onClose }: { onClose: () => void }) {
         </Stack>
       </RulesSection>
       <RulesSection title="Enchères">
-        <p>Chacun parle une fois, plus haut que le précédent, ou passe. Si tous passent, on redonne.</p>
+        <p>
+          On joue <b>vers la droite</b> (sens inverse des aiguilles d'une montre) : le joueur à droite du donneur parle
+          le premier. Chacun parle une fois, plus haut que le précédent, ou passe. Si tous passent, on redonne ; la
+          donne passe à droite à chaque fois.
+        </p>
         <Stack as="ol" gap={2} className="rule-roles">
           <Line
             what={<TableBadge>Prise</TableBadge>}
@@ -77,9 +81,10 @@ export function TarotRules({ onClose }: { onClose: () => void }) {
       </RulesSection>
       <RulesSection title="Les plis">
         <p>
-          Il faut <b>fournir</b> la couleur demandée ; sinon <b>couper</b> (jouer un atout), et <b>surcouper</b> si un
-          atout est déjà posé ; à l'atout demandé, <b>monter</b> si on peut. Sans la couleur ni d'atout, on défausse ce
-          qu'on veut.
+          Le joueur à droite du donneur entame le premier pli (le preneur, s'il a annoncé un chelem) ; qui remporte un
+          pli entame le suivant. Il faut <b>fournir</b> la couleur demandée ; sinon <b>couper</b> (jouer un atout), et{' '}
+          <b>surcouper</b> si un atout est déjà posé ; à l'atout demandé, <b>monter</b> si on peut. Sans la couleur ni
+          d'atout, on défausse ce qu'on veut.
         </p>
         <div className="rule-example">
           <Row cards={[S('H', 7)]} />

@@ -1,7 +1,19 @@
 // The card table's pure logic: who plays a seat, the pills' columns, my hand's fan, the clock.
 import { describe, expect, test } from 'vitest';
 import type { CardSeatView, CardsView, MemberView } from '@slopesque/shared';
-import { fanOf, handAngle, paidWho, plural, preDealTitle, ROBOT_COLOR, seatCols, seatsAround, seatWho } from './model';
+import {
+  fanOf,
+  handAngle,
+  joinLabel,
+  joinSeats,
+  paidWho,
+  plural,
+  preDealTitle,
+  ROBOT_COLOR,
+  seatCols,
+  seatsAround,
+  seatWho,
+} from './model';
 
 const member = (id: string, name: string, hue: number, photo: string | null = null): MemberView => ({
   id,
@@ -17,9 +29,9 @@ const member = (id: string, name: string, hue: number, photo: string | null = nu
 });
 const members = new Map([member('u1', 'Léa', 222, 'https://x/léa.png'), member('u2', 'Hugo', 12)].map(m => [m.id, m]));
 const seats: CardSeatView[] = [
-  { id: 's1', user: 'u1', credit: 'u1', bot: 'Pépin' },
-  { id: 's2', user: null, credit: 'u2', bot: 'Zinzin' }, // Hugo left: a robot plays his seat
-  { id: 's3', user: null, credit: null, bot: 'Biscotte' }, // a robot from the start
+  { id: 's1', user: 'u1', credit: 'u1', bot: 'Pépin', freed: null },
+  { id: 's2', user: null, credit: 'u2', bot: 'Zinzin', freed: 5 }, // Hugo left: a robot plays his seat
+  { id: 's3', user: null, credit: null, bot: 'Biscotte', freed: null }, // a robot from the start
 ];
 
 describe('seatWho', () => {
@@ -53,18 +65,54 @@ describe('paidWho', () => {
   test('a robot: no points', () => expect(paid('s3')).toMatchObject({ name: 'Biscotte', bot: true }));
 });
 
-describe('the pills around me, in the order of play (fix-seating-order)', () => {
+describe('the pills around me, in the direction of play (fix-seating-order)', () => {
   const table = ['s0', 's1', 's2', 's3', 's4'];
   test.each([
-    ['s0', ['s1', 's2', 's3', 's4']],
-    ['s2', ['s3', 's4', 's0', 's1']],
-    ['s4', ['s0', 's1', 's2', 's3']],
-    ['', table], // watching: the table's order
-  ])('me at %j: %j, left to right', (me, want) => expect(seatsAround(table, me)).toEqual(want));
+    ['s0', 'left', ['s1', 's2', 's3', 's4']],
+    ['s2', 'left', ['s3', 's4', 's0', 's1']],
+    ['s4', 'left', ['s0', 's1', 's2', 's3']],
+    ['', 'left', table], // watching: as if seated just before the first seat
+    ['s0', 'right', ['s4', 's3', 's2', 's1']], // the seat after mine on the right
+    ['s2', 'right', ['s1', 's0', 's4', 's3']],
+    ['s4', 'right', ['s3', 's2', 's1', 's0']],
+    ['', 'right', ['s4', 's3', 's2', 's1', 's0']],
+  ] as const)('me at %j, played to the %s: %j, left to right', (me, dir, want) =>
+    expect(seatsAround(table, me, dir)).toEqual(want),
+  );
   test("a game's own order (the Tarot's, from the first to speak): the same pills, deal after deal", () => {
     const deals = [0, 1, 2, 3, 4].map(k => [...table.slice(k), ...table.slice(0, k)]);
-    for (const order of deals) expect(seatsAround(order, 's2')).toEqual(['s3', 's4', 's0', 's1']);
+    for (const order of deals) expect(seatsAround(order, 's2', 'right')).toEqual(['s1', 's0', 's4', 's3']);
   });
+});
+
+describe('the watcher’s button names the seat the server gives (fix-seating-order, « Prendre une place »)', () => {
+  const free = (id: string, bot: string, freed: number | null, credit: string | null = null): CardSeatView => ({
+    id,
+    user: null,
+    credit,
+    bot,
+    freed,
+  });
+  const taken: CardSeatView = { id: 's0', user: 'u9', credit: 'u9', bot: 'Pépin', freed: null };
+  const who = (id: string) => ({ name: id, color: ROBOT_COLOR, hue: null, bot: true, photo: null });
+  test.each([
+    ['a seat never held first', [taken, free('s1', 'a', 30), free('s2', 'b', null)], 'u1', 'Prendre la place de s2'],
+    [
+      'else the one freed longest ago',
+      [taken, free('s1', 'a', 30), free('s2', 'b', 10)],
+      'u1',
+      'Prendre la place de s2',
+    ],
+    [
+      'my own while a robot plays it for me',
+      [free('s1', 'a', 30, 'u1'), free('s2', 'b', null)],
+      'u1',
+      'Reprendre ma place',
+    ],
+    ['a full table', [taken], 'u1', 'Table complète (1/1)'],
+  ])('%s', (_, seats, me, label) =>
+    expect(joinLabel(joinSeats(seats, me, who, label.startsWith('Table')))).toBe(label),
+  );
 });
 
 test('seatCols: one row up to 4 pills, else two', () => {

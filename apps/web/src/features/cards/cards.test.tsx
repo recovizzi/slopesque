@@ -148,14 +148,16 @@ describe('the table: its header, its pills, a name in the results', () => {
 describe('the pills around the table (fix-seating-order)', () => {
   const who = (id: string) => ({ name: id, color: 'var(--cg-robot)', hue: null, bot: true, photo: null });
   const order = (markup: string) => [...markup.matchAll(/data-seat="([^"]+)"/g)].map(m => m[1]);
-  test('the Tarot: from the seat after mine, the same pills deal after deal', () => {
+  test('the Tarot, played to the right: the seat after mine on the right, the same pills deal after deal', () => {
     const table = ['s0', 's1', 's2', 's3'];
     let t: TA.Tarot | null = null;
     for (let deal = 1; deal <= 4; deal++) {
       t = TA.deal(table, t); // its own order starts with the first to speak: one seat further each deal
       const pills = html(<TarotSeats t={t} table={table} me="s2" who={who} wonView={null} showTricks />);
-      expect(order(pills)).toEqual(['s3', 's0', 's1']);
-      expect(order(html(<TarotSeats t={t} table={table} me="" who={who} wonView={null} showTricks />))).toEqual(table);
+      expect(order(pills)).toEqual(['s1', 's0', 's3']);
+      expect(order(html(<TarotSeats t={t} table={table} me="" who={who} wonView={null} showTricks />))).toEqual(
+        [...table].reverse(),
+      );
     }
   });
 });

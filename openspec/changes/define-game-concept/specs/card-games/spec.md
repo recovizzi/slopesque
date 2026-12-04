@@ -207,7 +207,8 @@ le montant, **ses deux cartes + les cartes communes**, les 5 cartes de la combin
 La Coinche (belote coinchée) MUST se jouer à 4, en deux équipes de deux (les partenaires face à face), avec 32 cartes
 (7, 8, 9, 10, Valet, Dame, Roi, As), en une **partie** jusqu'à un objectif (réglage de l'hôte : 1 000, 1 500 ou 2 000
 points). Il n'y a pas de règle officielle unique ; Slopesque retient la variante la plus répandue (pagat, regles-du-jeu.net) :
-- **Donne** : 8 cartes chacun ; le donneur tourne à chaque donne ; le joueur à sa gauche parle et entame le premier.
+- **Donne** : 8 cartes chacun ; on joue vers la droite (sens inverse des aiguilles d'une montre : voir « Ordre du jeu
+  autour de la table ») ; le donneur tourne à chaque donne ; le joueur à sa droite parle et entame le premier.
 - **Enchères** : chacun à son tour passe ou annonce un **contrat** — de 80 à 160 points par pas de 10, avec une
   couleur d'atout (♠ ♥ ♦ ♣), **sans atout** ou **tout atout**, plus haut que le précédent — ou le **capot** (faire les 8 plis, 250, qui clôt les
   enchères). Trois passes après une annonce les terminent ; quatre passes d'entrée : on redonne. Un adversaire de la
@@ -359,8 +360,9 @@ Trou du cul : les joueurs de la première manche ; Hold'em : 2 à 8). Au Hold'em
 prendre la place d'un robot, c'est prendre son tapis ; une place éliminée ne se prend plus. Une place MUST être tenue soit par un joueur, soit par un robot.
 Un joueur du salon sans place MUST **regarder** la partie (spectateur) :
 - **Rejoindre** : il MUST pouvoir prendre une place tenue par un robot, d'abord la sienne si un robot la joue
-  encore pour lui (« Reprendre ma place »), sinon une autre (« Prendre la place de Pépin »). Il MUST jouer la main
-  en cours tout de suite, rôles et échanges de la place compris.
+  encore pour lui (« Reprendre ma place »), sinon une autre (« Prendre la place de Pépin ») : laquelle, voir « Prendre
+  une place » (une place jamais tenue, puis la plus anciennement libérée). Il MUST jouer la main en cours tout de
+  suite, rôles et échanges de la place compris.
 - **Table complète** : quand toutes les places sont tenues par des joueurs, rejoindre MUST échouer avec un message
   d'erreur **sur le bouton** (« Table complète (5/5) », un instant).
 - **Quitter** : un joueur à table MUST pouvoir la quitter (« Quitter la table »). Un robot MUST alors jouer sa place.

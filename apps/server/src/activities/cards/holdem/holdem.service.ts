@@ -89,7 +89,7 @@ export class HoldemGame implements CardGame {
       return this.next(rt);
     }
     const n = c.settings.holdem;
-    if (c.game !== 'holdem' || c.seats.length !== n) this.table.prepare(rt, 'holdem');
+    if (c.game !== 'holdem' || c.seats.length !== n) await this.table.prepare(rt, 'holdem');
     c.game = 'holdem';
     c.players = n;
     this.table.credit(rt);

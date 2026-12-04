@@ -10,12 +10,14 @@ import { TDC_GAME } from './tdc.js';
 
 /** What each card game declares in its own domain file (tdc.ts, tarot.ts…): its key, its name (the server's notices,
  *  the interface's choices: CARD_GAME_NAMES), its numbers of seats (robots complete the free ones), its ranking's name
- *  (SCORE_NAMES). */
+ *  (SCORE_NAMES), the side the turn passes to (its official rules: the next seat is on a player's left — clockwise —
+ *  or on his right — counter-clockwise; openspec: fix-seating-order). */
 export interface CardGameEntry {
   readonly key: string;
   readonly name: string;
   readonly players: readonly number[];
   readonly score: string;
+  readonly direction: 'left' | 'right';
 }
 /** The card games the table plays, in this order (the first: the cards' game when none is said, the table's first). A new game: its domain
  *  file declares its entry and its view (CardGameViews), and one line here. */
@@ -40,6 +42,8 @@ export interface CardSeatView {
   user: string | null;
   credit: string | null;
   bot: string;
+  /** When a player last left it, since the table was set (null: no player has held it): the seat a player takes. */
+  freed: number | null;
 }
 
 /** The robots' levels (cards:bots), whatever the game: the engines' levels (Bots), which every game's robots play at. */
@@ -77,6 +81,11 @@ export const READY_CARD_GAMES: string[] = [...CARD_GAME_KEYS];
 export const CARD_GAME_NAMES = Object.fromEntries(CARD_GAMES.map(g => [g.key, g.name])) as {
   [G in Entry as G['key']]: G['name'];
 };
+/** The side each game's turn passes to (its official rules): the pills around a player are drawn that way. */
+export const CARD_DIRECTIONS = Object.fromEntries(CARD_GAMES.map(g => [g.key, g.direction])) as Record<
+  CardGameKey,
+  'left' | 'right'
+>;
 /** Each game's ranking's name (SCORE_NAMES). */
 export const CARD_SCORE_NAMES = Object.fromEntries(CARD_GAMES.map(g => [g.key, g.score])) as Record<
   CardGameKey,

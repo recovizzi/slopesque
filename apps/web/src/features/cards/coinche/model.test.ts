@@ -49,11 +49,12 @@ test('values and multipliers', () => {
 });
 
 describe('around me and the teams', () => {
-  test("around: my left, my partner, my right; the seats' order when watching", () => {
+  test('around, played to the right: the seat before me on my left, my partner, the one after me on my right', () => {
     const g = play();
-    expect(around(g, 'b')).toEqual(['c', 'd', 'a']);
-    expect(around(g, 'd')).toEqual(['a', 'b', 'c']);
-    expect(around(g, 'watcher')).toEqual(['a', 'b', 'c', 'd']);
+    expect(around(g, 'a')).toEqual(['d', 'c', 'b']);
+    expect(around(g, 'b')).toEqual(['a', 'd', 'c']);
+    expect(around(g, 'd')).toEqual(['c', 'b', 'a']);
+    expect(around(g, 'watcher')).toEqual(['d', 'c', 'b', 'a']); // as if seated just before the first seat
   });
 
   test("myTeam and the teams' names", () => {
@@ -217,10 +218,10 @@ describe('the count', () => {
 
 describe('the next deal', () => {
   const seats: CardsView['seats'] = [
-    { id: 'a', user: 'u1', credit: null, bot: '' },
-    { id: 'b', user: null, credit: null, bot: 'Robot' },
-    { id: 'c', user: 'u3', credit: null, bot: '' },
-    { id: 'd', user: 'u4', credit: null, bot: '' },
+    { id: 'a', user: 'u1', credit: null, bot: '', freed: null },
+    { id: 'b', user: null, credit: null, bot: 'Robot', freed: null },
+    { id: 'c', user: 'u3', credit: null, bot: '', freed: null },
+    { id: 'd', user: 'u4', credit: null, bot: '', freed: null },
   ];
 
   test('the players waited for and those ready, by seat', () => {
