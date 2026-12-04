@@ -39,7 +39,7 @@
 - [ ] 3.3 Design définitif (palette, typo, animations des rayons)
 - [ ] 3.6 Intégrations : vérification de l'adresse aussi côté serveur (le nom déclaré), adresse diffusée par le
       salon ; tester Low Tide dans le cadre (ngrok, threads), puis voir son `localStorage` (question ouverte 19)
-- [ ] 3.8 Tarot V1 : Petit au bout, poignées, chelem, échange de l'Excuse, Tarot à 3, robots honnêtes à 5 (le partenaire charge quand le pli est sûr, sans gourmandise : « Robots honnêtes au Tarot à 5 »), images des
+- [ ] 3.8 Tarot V1 : Petit au bout, poignées, chelem, échange de l'Excuse (fait : plan-slopesque-v1 10q.11), Tarot à 3, robots honnêtes à 5 (le partenaire charge quand le pli est sûr, sans gourmandise : « Robots honnêtes au Tarot à 5 »), images des
       atouts stockées avec le salon
 - [ ] 3.9 Palmarès côté serveur : table des résultats rattachée au salon (hors purge des données de jeu), agrégats par
       jeu, mesure et période (`GET /api/rooms/{key}/palmares?game=&sort=&period=`)

@@ -223,7 +223,9 @@ flottant arrondi injecté dans l'onglet courant), avec un design propre au proje
 
 25. **Tarot** (décidé le 2026-11-18) : règles FFT à 4 (`tarot.ts`, d'après regles-du-jeu.net et le règlement FFT),
    simplifiées pour la maquette (pas de Petit au bout, poignées, chelem ; l'Excuse reste à son camp sans échange de
-   demi-point) ; robots simplistes (enchère selon atouts, bouts et Rois ; écart des couleurs courtes ; carte la plus
+   demi-point) — en V1, règle FFT : échange d'un demi-point, et l'Excuse jouée au dernier pli (hors chelem) change de
+   camp (2026-12-04, CARTES-001 : le moteur la donnait au gagnant du dernier pli et ne comptait pas l'échange, une
+   Garde chutée pouvait se dire gagnée) ; robots simplistes (enchère selon atouts, bouts et Rois ; écart des couleurs courtes ; carte la plus
    basse qui gagne, sinon la plus basse). Aucun moteur JavaScript prêt à l'emploi trouvé (TarotClub en C++, webtarot
    en Rust) : choix du moteur pour la V1 (question 20). Rendu (`tarot-view.ts`) : atout = carte blanche bordée d'or,
    bordure blanche intérieure, image (défaut : dégradé + emoji), numéro sur un cartouche blanc (`path` : angle libre
