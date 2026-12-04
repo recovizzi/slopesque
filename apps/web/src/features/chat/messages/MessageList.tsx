@@ -22,6 +22,7 @@ import { QuotePop } from './Reply';
 import { useChatScroll } from './useChatScroll';
 import { useEditable } from './useEditable';
 import { useToday } from './useToday';
+import { startChatVideo, useChatVideo } from '../video/store';
 
 const NONE: never[] = [];
 
@@ -43,7 +44,7 @@ export function MessageList({ custom, onReply, onEdit }: MessageListProps) {
   const listRef = useRef<HTMLUListElement>(null);
   const scroll = useChatScroll(listRef);
   const today = useToday();
-  const [playing, setPlaying] = useState<number | null>(null); // the message whose link's video plays
+  const playing = useChatVideo(s => s.video?.msg ?? null); // the message whose video plays (features/chat/video)
   const [reacting, setReacting] = useState<{ id: number; anchor: Element } | null>(null); // the picker, for a message
   const [quote, setQuote] = useState<{ id: number; at: DOMRect } | null>(null);
   const members = new Map(roomMembers.map(m => [m.id, m])),
@@ -104,7 +105,8 @@ export function MessageList({ custom, onReply, onEdit }: MessageListProps) {
             time={time}
             reacting={reacting?.id === m.id}
             playing={playing === m.id}
-            onPlay={() => setPlaying(m.id)}
+            onPlay={() => m.preview?.youtube && startChatVideo(m.id, m.preview.youtube, m.preview.title)}
+            onStop={() => useChatVideo.getState().close()}
             onReact={e => void react(m.id, e)}
             onMore={anchor => setReacting({ id: m.id, anchor })}
             onReply={() => onReply(m)}

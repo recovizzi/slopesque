@@ -64,6 +64,10 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "TOO_MANY_TABLES",
   "TRUMP_CARDS",
   "UNREAD_CAP",
+  "YOUTUBE_ID",
+  "YOUTUBE_MARK",
+  "YOUTUBE_SCRIPT_PATH",
+  "YOUTUBE_VOLUME_PARAM",
   "activeIds",
   "activityChoice",
   "behindSide",
@@ -134,6 +138,10 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "versionBelow",
   "withLiterals",
   "withVolume",
+  "youtubeMessage",
+  "youtubePlayerPath",
+  "youtubeState",
+  "youtubeVolume",
 ]
 `;
 
@@ -594,6 +602,10 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
   "TOO_MANY_TABLES": "5 tableaux au plus dans un document.",
   "TRUMP_CARDS": 22,
   "UNREAD_CAP": 10,
+  "YOUTUBE_ID": /\\^\\[\\\\w-\\]\\{11\\}\\$/,
+  "YOUTUBE_MARK": "yt",
+  "YOUTUBE_SCRIPT_PATH": "/embed/youtube.js",
+  "YOUTUBE_VOLUME_PARAM": "volume",
 }
 `;
 

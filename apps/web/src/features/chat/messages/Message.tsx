@@ -41,6 +41,7 @@ interface MessageProps {
   editable: boolean;
   onEdit: () => void;
   onPlay: () => void;
+  onStop: () => void;
   onReact: (emoji: string) => void;
   onMore: (anchor: Element) => void;
   onReply: () => void;
@@ -85,6 +86,7 @@ export function Message(p: MessageProps) {
           p={m.preview}
           playing={p.playing}
           onPlay={p.onPlay}
+          onStop={p.onStop}
           onLink={links.ask}
           onOpen={() => openViewer(m.id, 'preview')}
         />

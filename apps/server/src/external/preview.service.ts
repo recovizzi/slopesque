@@ -3,7 +3,7 @@
 // no player contacts the site before clicking. One reading at a time per link; a site without preview: nothing.
 import { Injectable, Logger } from '@nestjs/common';
 import { findLinks, youtubeId } from '@slopesque/engines';
-import { RETENTION, type LinkPreview } from '@slopesque/shared';
+import { RETENTION, YOUTUBE_ID, type LinkPreview } from '@slopesque/shared';
 import { CacheService } from '../cache/cache.service.js';
 import { MediaService } from '../media/media.service.js';
 import { safeFetch } from './safe-fetch.js';
@@ -67,7 +67,7 @@ export class PreviewService {
 
   private async read(href: string): Promise<LinkPreview | null> {
     const yt = youtubeId(href);
-    if (yt) {
+    if (yt && YOUTUBE_ID.test(yt)) {
       const o = await safeFetch(
         `https://www.youtube.com/oembed?${new URLSearchParams({ url: `https://www.youtube.com/watch?v=${yt}`, format: 'json' })}`,
         { maxBytes: 64_000, accept: 'application/json' },
@@ -85,7 +85,7 @@ export class PreviewService {
         title,
         text: null,
         image: await this.image(`https://i.ytimg.com/vi/${encodeURIComponent(yt)}/hqdefault.jpg`),
-        embed: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?autoplay=1`,
+        youtube: yt, // played by the server's own page (youtube-page.ts): an extension's page sends no Referer
       };
     }
     const page = await safeFetch(href, { maxBytes: 1_000_000, accept: 'text/html,application/xhtml+xml' });
@@ -101,7 +101,7 @@ export class PreviewService {
       title: title.slice(0, 200),
       text: (m['og:description'] ?? m['twitter:description'] ?? m.description)?.slice(0, 300) ?? null,
       image: imageUrl ? await this.image(new URL(imageUrl, page.url).toString()) : null,
-      embed: null,
+      youtube: null,
     };
   }
 

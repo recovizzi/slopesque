@@ -1,4 +1,5 @@
 // The pure parts of a chat message: its view, what a reply quotes, what a chat poll shows, the credit line's data.
+import { youtubeId } from '@slopesque/engines';
 import {
   docTitle,
   gifRefOf,
@@ -13,6 +14,7 @@ import {
   type PollAnswer,
   type Quote,
   type RichDoc,
+  YOUTUBE_ID,
 } from '@slopesque/shared';
 import type { messages } from '../db/schema.js';
 
@@ -108,8 +110,15 @@ export function messageView(
   };
 }
 
+/** A video's YouTube id, read again from its link: a preview kept before had a player's address instead (`embed`). */
+function playable(url: string) {
+  const id = youtubeId(url);
+  return id && YOUTUBE_ID.test(id) ? id : null;
+}
+
 /** A link's preview as kept in the message's data (open jsonb, and the Redis cache of a week: kept before each field
- *  was always written), every field set; its picture dropped after a week (deleted with the « preview » pictures). */
+ *  was always written), every field set; its picture dropped after a week (deleted with the « preview » pictures); a
+ *  video's YouTube id read from its link (openspec: fix-chat-youtube). */
 export function previewView(p: LinkPreview, old: boolean): LinkPreview {
   return {
     kind: p.kind,
@@ -118,7 +127,7 @@ export function previewView(p: LinkPreview, old: boolean): LinkPreview {
     title: p.title,
     text: p.text ?? null,
     image: old ? null : (p.image ?? null),
-    embed: p.embed ?? null,
+    youtube: p.kind === 'video' ? playable(p.url) : null,
   };
 }
 

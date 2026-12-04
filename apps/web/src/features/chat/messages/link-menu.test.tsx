@@ -51,9 +51,9 @@ test('the preview card’s title: a plain click asks where; Ctrl keeps the brows
     title: 'Une page',
     text: null,
     image: null,
-    embed: null,
+    youtube: null,
   };
-  render(<LinkPreview p={card} playing={false} onPlay={vi.fn()} onLink={onLink} onOpen={vi.fn()} />);
+  render(<LinkPreview p={card} playing={false} onStop={() => {}} onPlay={vi.fn()} onLink={onLink} onOpen={vi.fn()} />);
   const title = screen.getByRole('link', { name: 'Une page' });
   await userEvent.click(title);
   expect(onLink).toHaveBeenCalledWith('https://exemple.org/page', title);

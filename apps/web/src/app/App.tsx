@@ -3,7 +3,8 @@
 // drawer (the settings: settings/). This file holds what they share: which drawer and tab are open, the window to
 // change my code, the personal app shown (features/apps/store.ts, openspec add-personal-apps); and, once for the panel, the
 // hover tip of the names behind a count and the Toasts (the errors of my actions outside the chat: the store's fail),
-// and the image viewer, over everything under the header (openspec: add-image-viewer).
+// and the image viewer, over everything under the header (openspec: add-image-viewer); the chat's YouTube player, kept
+// while its message is not shown (openspec: fix-chat-youtube).
 import { useEffect, useEffectEvent, useLayoutEffect, useState } from 'react';
 import { newCode } from '@slopesque/engines';
 import { useBodyClasses, useIconSeen, useShellEscape, useTheme, useUnreadChat, useVoteOpensChat } from './hooks';
@@ -19,6 +20,7 @@ import { AppDialogs } from '../features/apps/AppDialogs';
 import { roomCall } from '../features/apps/room-info';
 import { useApps } from '../features/apps/store';
 import { onChatShow } from '../features/chat/insert';
+import { ChatVideoHost } from '../features/chat/video/ChatVideoHost';
 import { ImageViewer } from '../features/chat/viewer/ImageViewer';
 import { DocReaderHost } from '../features/richtext/reader/DocReader';
 import { useSoundSetup } from '../features/sound/setup';
@@ -136,6 +138,7 @@ export function App() {
         <DocReaderHost />
         <ImageViewer />
       </div>
+      <ChatVideoHost />
       {room?.notice && <NoticeModal notice={room.notice} />}
       <AppDialogs />
       {codeModal && (
