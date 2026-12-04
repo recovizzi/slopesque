@@ -3,18 +3,20 @@
 import { svgBlockers, toSvg, type DrawDocument } from '@slopesque/draw';
 import { measureText } from './fonts/measure';
 import { svgFonts } from './fonts/svg-fonts';
+import { stillBox } from './still';
 import type { DrawRenderer } from './engine/types';
 import { blobsOf, type EditorStore } from './store/store';
 import type { DrawEditorHandle, DrawInfo } from './types';
 
 export function drawInfo(doc: DrawDocument): DrawInfo {
   const blockers = svgBlockers(doc);
+  const box = stillBox(doc);
   return {
     vectorOnly: blockers.length === 0,
     svgBlockers: blockers,
     frames: doc.timeline?.frames.length ?? 1,
-    width: doc.canvas.width,
-    height: doc.canvas.height,
+    width: box.w,
+    height: box.h,
     layers: doc.layers.length,
   };
 }

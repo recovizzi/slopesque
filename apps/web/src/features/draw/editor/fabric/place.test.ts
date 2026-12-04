@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 import { FULL_PROFILE, setFormat, translateLayers, type Transform } from '@slopesque/draw';
 import { blank, withRects } from '../test/docs';
 import { place, readTransform } from './place';
-import { stillBox, stillScale } from './renderer';
+import { stillBox, stillScale } from '../still';
 import { fitTransform, MAX_ZOOM } from './view';
 
 const T: Transform = {

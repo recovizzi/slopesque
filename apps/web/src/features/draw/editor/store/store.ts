@@ -21,6 +21,7 @@ import {
   type ToolId,
 } from '@slopesque/draw';
 import type { ChosenNode, DrawEngine, DrawRenderer } from '../engine/types';
+import { measureText } from '../fonts/measure';
 import type { DrawBlobs } from '../types';
 
 /** A short message near the tools: the layer limit reached (« 10 calques au plus (10/10) »). */
@@ -140,7 +141,7 @@ export function createEditorStore(init: EditorInit): EditorStore {
       }
       const s = get();
       // « Libre » grows when its content goes past an edge (spec « Format Libre »), within the same step
-      const doc = growCanvas('ok' in next ? next.doc : next, s.profile);
+      const doc = growCanvas('ok' in next ? next.doc : next, s.profile, measureText);
       const history = push(s.history, doc, o.gesture ?? null);
       if (history === s.history && !o.select) return true;
       set({ history, selection: present(history.present, o.select ?? s.selection) });

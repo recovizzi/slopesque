@@ -1,16 +1,13 @@
 // The handle's SVG (design.md § 4, spec « Télécharger »): the text of a vector work with its texts as texts, null (and
 // the reasons in `info()`) for a work with a picture; the fonts' embedding (base64 of the woff2 file).
 import { makeImage, makeText, type DrawDocument } from '@slopesque/draw';
-import { describe, expect, test } from 'vitest';
-import { toBase64 } from './fonts/svg-fonts';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { svgFonts, toBase64 } from './fonts/svg-fonts';
 import { editorHandle } from './handle';
-import type { DrawRenderer } from './engine/types';
 import { blank, plus, storeOf } from './test/docs';
+import { fakeRenderer } from './test/fake-engine';
 
-const renderer: DrawRenderer = {
-  still: () => Promise.resolve(new Blob()),
-  dispose: () => undefined,
-};
+const { renderer } = fakeRenderer();
 const handleOf = (doc: DrawDocument) => editorHandle(storeOf(doc), renderer);
 const text = (doc: DrawDocument) =>
   plus(
@@ -42,4 +39,21 @@ describe('handle.svg()', () => {
 test('a font file as base64, chunk by chunk (no stack overflow on a large file)', () => {
   expect(toBase64(new Uint8Array([104, 105]))).toBe('aGk=');
   expect(toBase64(new Uint8Array(200_000)).length).toBe(Math.ceil(200_000 / 3) * 4);
+});
+
+describe('the fonts an SVG embeds', () => {
+  afterEach(() => void vi.unstubAllGlobals());
+  const inter = (weight: number) =>
+    makeText(blank(), { text: 'A', font: 'inter', size: 20, weight, italic: false, align: 'left' }, { x: 9, y: 9 });
+
+  test('the files of the weights its texts use, from the bundled fonts', async () => {
+    vi.stubGlobal('fetch', () => Promise.resolve(new Response(new Uint8Array([104, 105]))));
+    const fonts = await svgFonts(plus(blank(), inter(700)));
+    expect(fonts.inter).toEqual({ family: 'Inter', files: [{ woff2: 'aGk=', weight: '700' }] });
+  });
+
+  test('a font that cannot be read is left out (the SVG falls back on its generic family)', async () => {
+    vi.stubGlobal('fetch', () => Promise.resolve(new Response(null, { status: 404 })));
+    expect(await svgFonts(plus(blank(), inter(400)))).toEqual({});
+  });
 });

@@ -3,11 +3,11 @@
 // stickers and emoji, the downloads —, each with the weight measured on the real render. Outputs are listed here by
 // kind of work: the animation (M4) adds its own cards for an animated project.
 import type { RefObject } from 'react';
-import type { FormatKey } from '@slopesque/draw';
+import { FORMAT_NAMES, type FormatKey } from '@slopesque/draw';
 import { Modal, Stack } from '../../../../design';
 import type { ReturnPath } from '../../../apps/open';
 import type { DrawEditorHandle, DrawInfo } from '../../editor';
-import { FORMAT_NAMES, layersLabel } from '../model';
+import { layersLabel } from '../model';
 import { ChatCard, EmojiCard, ReturnCard, StickerCard } from './Cards';
 import { DownloadCard } from './DownloadCard';
 import { usePreview } from './usePreview';

@@ -22,6 +22,7 @@ import {
   type Rect,
 } from '@slopesque/draw';
 import { pictureAsset } from '../assets';
+import { measureText } from '../fonts/measure';
 import { combine } from '../geometry/boolean';
 import type { EditorStore } from '../store/store';
 import type { DrawBlobs } from '../types';
@@ -63,7 +64,7 @@ export const mixLayers = (store: EditorStore, ids: readonly Id[], op?: BooleanOp
   once(store, async () => {
     const s = store.getState();
     const doc = s.history.present;
-    const plan = planMix(doc, ids, s.profile, { op });
+    const plan = planMix(doc, ids, s.profile, { op, measure: measureText });
     switch (plan.kind) {
       case 'refused':
         return false;
@@ -89,7 +90,7 @@ export const pixeliseLayer = (store: EditorStore, id: Id) =>
   once(store, async () => {
     const s = store.getState();
     const doc = s.history.present;
-    const plan = planPixelise(doc, id, s.profile);
+    const plan = planPixelise(doc, id, s.profile, measureText);
     const layer = layerById(doc, id);
     if (plan.kind === 'refused' || !layer) return false;
     const made = await render(store, [{ ...layer, t: plan.t }], plan.box);

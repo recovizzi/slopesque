@@ -33,6 +33,7 @@ export interface DrawInfo {
   /** Why an SVG can't be made (French labels; empty when it can). */
   svgBlockers: string[];
   frames: number;
+  /** The still's size: the board's, « Libre » cropped to its content (texts measured with their fonts). */
   width: number;
   height: number;
   layers: number;

@@ -6,32 +6,15 @@
 // transparent). `layers`: some layers alone in a box of the board, without the background — a mix's picture (integer
 // pixels, one per board pixel), a pixelised layer (rendered straight: its transform given), a thumbnail.
 import { StaticCanvas, type TMat2D } from 'fabric';
-import { contentBounds, FORMATS, type DrawDocument, type Layer, type Rect } from '@slopesque/draw';
+import type { DrawDocument, Layer, Rect } from '@slopesque/draw';
 import type { DrawRenderer, LayersRenderOptions, RenderedPicture, RenderOptions } from '../engine/types';
 import { loadFonts } from '../fonts/load';
-import { measureText } from '../fonts/measure';
+import { stillBox, stillScale } from '../still';
 import type { DrawBlobs } from '../types';
 import { buildLayer, type BuildContext } from './build';
 import { effectCaching } from './effects';
 import type { ImageCache } from './images';
 import { place } from './place';
-
-/** The part of the board a still shows: the board, or « Libre »'s content cut to the board, in whole pixels (the board
- *  when nothing is drawn on it); what goes past the board (under its veil) is never shown. */
-export function stillBox(doc: DrawDocument): Rect {
-  const board = { x: 0, y: 0, w: doc.canvas.width, h: doc.canvas.height };
-  const c = FORMATS[doc.canvas.format].grows ? contentBounds(doc, measureText) : null;
-  if (!c) return board;
-  const x0 = Math.max(0, Math.floor(c.x));
-  const y0 = Math.max(0, Math.floor(c.y));
-  const x1 = Math.min(board.w, Math.ceil(c.x + c.w));
-  const y1 = Math.min(board.h, Math.ceil(c.y + c.h));
-  return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : board;
-}
-
-/** The scale of a still: its longest side at most `maxSide` (never enlarged). */
-export const stillScale = (box: Rect, maxSide: number | null) =>
-  maxSide === null ? 1 : Math.min(1, maxSide / Math.max(box.w, box.h));
 
 /** WebP's quality for a mixed or pixelised layer (design.md § 8). */
 export const MIX_QUALITY = 0.92;
