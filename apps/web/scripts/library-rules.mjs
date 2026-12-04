@@ -12,9 +12,9 @@ export const LIBRARY_CLASSES = [
   'counter crown meter meter-fill meter-step stack thumb thumb-img thumb-remove panel panel-head panel-icon toolbar glass',
   'panel-title panel-aside list list-row list-row-media list-row-body list-row-text list-row-aside menu popover pop rich-input',
   'drop-zone drop-hint empty-state loading-state toast toaster toast-text tip countdown elapsed lightbox lightbox-scrim rich-input-pic',
-  'menu-keys reader reader-sheet reader-head reader-head-text reader-body reader-view reader-foot', // add-richtext-app
-  'equalizer volume-gauge volume-gauge-value volume-gauge-track volume-gauge-level', // add-sound-player
+  'menu-keys reader reader-sheet reader-head reader-head-text reader-body reader-view reader-foot equalizer volume-gauge volume-gauge-value volume-gauge-track volume-gauge-level', // add-richtext-app, add-sound-player
   'felt tilt tilt-in tilt-glare marquee marquee-track marquee-row rich-select rich-select-face rich-select-pop rich-select-scroll rich-select-list rich-select-option rich-select-check', // add-decks-app
+  'switch switch-track switch-thumb switch-label', // add-draw-app
   // the pieces of the game layer (9.10, 9.11)
   'stage-head stage-head-title stage-head-sub stage-head-text stage-head-timer stage-head-tools stage-actions',
   'player-name player-name-bot player-row player-row-rank presence results-panel results-panel-title',

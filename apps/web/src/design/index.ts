@@ -18,6 +18,7 @@ export {
 } from './primitives/Button';
 export { PageCard, type PageCardProps } from './composites/PageCard';
 export { Checkbox, type CheckboxProps } from './primitives/Checkbox';
+export { Switch, type SwitchProps } from './primitives/Switch';
 export { Chip, type ChipProps } from './primitives/Chip';
 export { Counter, type CounterProps, type CounterTone } from './primitives/Counter';
 export { Crown, type CrownProps } from './primitives/Crown';

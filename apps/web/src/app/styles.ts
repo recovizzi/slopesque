@@ -10,6 +10,7 @@ import '../design/composites/field.css';
 import '../design/composites/rich-input.css';
 import '../design/composites/input-group.css';
 import '../design/primitives/checkbox.css';
+import '../design/primitives/switch.css';
 import '../design/composites/note.css';
 import '../design/composites/segmented.css';
 import '../design/composites/tabs.css';

@@ -1,0 +1,54 @@
+/* Switch: an on/off switch and its label (.switch): the track (.switch-track, the accent when on), its thumb
+   (.switch-thumb) sliding to the end, the label (.switch-label); .is-disabled greyed. Custom properties, set by a
+   feature on its own class: --switch-width (34px) and --switch-height (20px), the track's size. */
+.switch {
+  --switch-pad: 2px; /* between the track and its thumb */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-weight: 600;
+  cursor: pointer;
+}
+.switch-track {
+  position: relative;
+  flex: none;
+  width: var(--switch-width, 34px);
+  height: var(--switch-height, 20px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--muted) 55%, var(--surface));
+  cursor: inherit;
+  transition: background-color var(--duration);
+}
+.switch-track[aria-checked='true'] {
+  background: var(--accent);
+}
+.switch-track:focus-visible {
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+.switch-thumb {
+  position: absolute;
+  top: var(--switch-pad);
+  left: var(--switch-pad);
+  width: calc(var(--switch-height, 20px) - 2 * var(--switch-pad));
+  height: calc(var(--switch-height, 20px) - 2 * var(--switch-pad));
+  border-radius: var(--radius-pill);
+  background: var(--on-color);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration);
+}
+.switch-track[aria-checked='true'] .switch-thumb {
+  transform: translateX(calc(var(--switch-width, 34px) - var(--switch-height, 20px)));
+}
+.switch.is-disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch-track,
+  .switch-thumb {
+    transition: none;
+  }
+}
