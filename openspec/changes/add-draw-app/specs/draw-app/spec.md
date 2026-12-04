@@ -343,7 +343,8 @@ Un GIF ou un WebP animé (fichier, coller, déposer, la visionneuse) SHALL deven
 prend les images et les durées (une durée de 10 ms ou moins devient 100 ms). Les limites : **800 px** de côté,
 **150 images**, **20 s**, **40 mégapixels** décodés en tout (20 sur un appareil modeste). Au-delà, une fenêtre MUST
 proposer, chiffré (« 212 images, 640 × 360 → 150 images, 640 × 360 »), de réduire la taille (coché), de garder une image
-sur deux, ou de couper après N images. Un second GIF importé dans un projet animé MUST être recalé sur la frise par le
+sur deux, ou de couper après N images, ou de n'en garder qu'une « Image fixe (la première) ». Un navigateur qui ne
+décode pas les animations (sans `ImageDecoder`) MUST en importer la première image, comme une image fixe. Un second GIF importé dans un projet animé MUST être recalé sur la frise par le
 temps (il boucle s'il est plus court).
 
 #### Scenario: Un GIF trop long

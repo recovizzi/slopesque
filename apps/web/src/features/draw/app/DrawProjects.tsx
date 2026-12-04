@@ -60,12 +60,13 @@ export function DrawProjects({ store, profile = FULL_PROFILE }: { store: Project
   };
   useAppRequest(APP, r => void startPicture(r.image, r.name, { rotation: r.rotation, back: r.back }));
 
-  /** An animated picture kept animated: read, then admitted or reduced (the reduction window); null: cancelled. */
+  /** An animated picture kept animated: read, then admitted or reduced (the reduction window); null: cancelled;
+   *  `still`: its first picture as a still image. */
   const animation = async (c: Creating, choice: NewChoice) => {
     const p = c.picture;
     if (!choice.animated || !p?.animated || p.vector || !profile.animation) return undefined;
     const read = await readAnimation(p.blob);
-    if (!read) return undefined;
+    if (!read) return 'still'; // not decoded here (Firefox before 133), or one picture: its first picture, still
     const ask = (admission: Refused) =>
       new Promise<ReductionAnswer>(resolve => setReducing({ admission, answer: a => (setReducing(null), resolve(a)) }));
     const admitted = await admit(read.info, profile.animation, ask);
