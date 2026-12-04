@@ -442,6 +442,76 @@ plus de « vu » pour la bulle de l'icône, la connexion lâchée après 30 s), 
 l'onglet (`kept-icon.js`). Le délai raccourci des e2e (`slp-dev-keep-ms`) n'existe que dans une build de développement
 (`__SLP_DEV__`).
 
+## Le Dessin (`openspec/changes/add-draw-app`)
+
+Le modèle (`packages/draw`, voir plus haut) ne connaît ni le DOM ni Fabric ; `apps/web/src/features/draw/` se coupe en
+deux, et `scripts/draw-boundaries.mjs` (le lint du web) garde la frontière.
+
+**L'éditeur** (`draw/editor/`) est un composant réutilisable : un hôte lui donne un `EditorProfile` (les outils, les
+limites, les formats, l'animation, le mixage, les effets, les entrées permises : ce que l'éditeur montre et ce que les
+opérations du modèle acceptent ; `FULL_PROFILE` est celui de l'application), un document et ses blobs, et ses
+rappels — `DrawEditorProps` dans `types.ts` : `onChange(doc, blobs)` après chaque pas, `onClose`, `onSave`, des
+emplacements `title` et `send` (le rond « envoyer » de l'hôte), `onMessage`. Il rend une poignée, `DrawEditorHandle` :
+`document()`, `info()`, `still()`, `animation()` / `animationWeight()`, `svg()`. Il n'importe ni `draw/app/`, ni `app/`
+(store, réseau), ni une autre fonctionnalité : une activité de dessin le montera avec son profil et son bouton. Un store
+zustand **par instance** (`store/`, donné par un contexte : `useEditor(sélecteur)`) tient l'historique du modèle, la
+sélection, l'outil, les options, la frise ; deux éditeurs coexistent.
+
+**Le moteur** est derrière une interface (`engine/types.ts`) : `DrawEngine` (la vue interactive : `mount`, `show(doc)`,
+`mode`, `select`, `preview`, `view`, `on(événements)`…) et `DrawRenderer` (les images hors écran : `still`, `layers`,
+`pixels`, `cell`). Un seul sens d'écriture : un geste finit dans Fabric → un événement en termes du document →
+l'éditeur en fait une opération du modèle → un nouveau document → `show` → Fabric se réconcilie par id et révision de
+calque. Le moteur ne modifie jamais le document. `editor/fabric/` est le seul dossier qui importe `fabric`
+(`FabricEngine.ts`, `renderer.ts`) ; paper.js (les booléens), à la demande, seulement dans `editor/geometry/`. Les
+couleurs du moteur viennent des jetons (`engine/theme.ts`), jamais d'une constante.
+
+**Les outils** sont un registre (`tools/registry.ts`, `TOOLS`) : un fichier par outil exporte un `ToolDef` (`types.ts` :
+touche, icône, libellé, groupe — la colonne ou le « ⋯ » —, barre d'options, sa section d'aide, comportement : un mode
+du moteur, ou une session `PointerTool` qui reçoit les gestes en coordonnées du document, dessine par `preview` et
+applique des opérations par son `ToolContext`). La colonne, le « ⋯ », les raccourcis (`keys.ts`) et l'aide se construisent
+depuis ce registre filtré par le profil (`toolsFor`). L'aide ajoute à la suite des outils les `HELP_SECTIONS`
+(`help/sections.tsx` : une section = un fichier dans `help/sections/` + une ligne ; `when(profil)` la montre ou non) sur
+`RulesModal` de `design/game/`. L'habillage (`overlay/` : barres, colonne, couleurs, effets, aide) et les calques
+(`layers/`) lisent le même store.
+
+**L'application** (`draw/app/`) consomme l'éditeur : `DrawApp` (le point d'entrée du registre des applications),
+l'accueil, la fenêtre de création (format, « Animation », fond), `useSaver` (enregistrement 1 s après le dernier
+changement, à `pagehide`, à « Enregistrer », à la fermeture), `export/` (la fenêtre d'export : `outputs.ts` — chat,
+sticker, emoji, téléchargements —, `send.ts`). Le stockage (`storage/`) : `lib/idb.ts` (notre enveloppe à promesses),
+`projectsOf(portée)` (un `ProjectStore` par compte et serveur, ouvert une fois pour la vie du panneau) rend
+`DeviceProjects` (une base IndexedDB `slp-draw:<portée>` : `projects`, `blobs`) ou, quand IndexedDB manque ou refuse,
+`MemoryProjects` (le même contrat, dit clairement) ; `rules.ts` : 10 projets, 30 jours après la dernière ouverture,
+40 Mo ; l'entretien `housekeep.ts` (déclaré dans le registre des applications, lancé au chargement des applications,
+Dessin ouvert ou non, sur **toutes** les bases `slp-draw:*`) reste un petit morceau qui ne charge ni l'éditeur ni
+l'application.
+
+**Ouvrir Dessin d'ailleurs** : `features/apps/open.ts`. Une application déclare le type de sa demande en augmentant
+`AppRequests` (Dessin : `draw/app/request.ts`, `DrawRequest` — l'image, l'angle, le nom, `back`) ; `openApp(id,
+demande)` la met en attente **en mémoire** et lance l'application, qui la prend par `useAppRequest(id, prendre)` à son
+montage ou aussitôt. Le crayon de la visionneuse et « Modifier dans Dessin » du Texte riche l'utilisent (`openInDraw`) ;
+le Navigateur, Stickers et emoji et le Texte riche y sont migrés. Une demande peut porter un `ReturnPath`
+(`label`, `icon`, `deliver(fichier)`) : la sortie mise en avant de la fenêtre d'export (« Répondre à Léa avec ce
+dessin », « Remplacer l'image du document »), gardée avec le projet que la demande a créé.
+
+**L'animation** : une frise unique par projet (`packages/draw/src/anim/` : admission, plages, tampons, `frameRecipe`,
+et le multiplexeur WebP animé `webp-mux.ts`, octets en entrée et en sortie). Côté web (`editor/anim/`) : décoder
+(`decode.worker.ts` : `ImageDecoder` dans un worker du bundle, un par décodage), `FrameSources` (les `ImageBitmap` des
+images sources), `CellCache` (`fabric/frames.ts` : le LRU d'une quinzaine d'images composées, partagé par le moteur et
+le rendu), `useFrameThumb` (les miniatures de la frise), `upkeep.ts` (aplatir à 32 tampons, redevenir fixe : un rendu
+que le modèle demande, fait dans le pas qui le cause). Encoder : chaque image en WebP fixe puis le multiplexeur ; le GIF
+par gifenc dans `gif.worker.ts` (palette commune, transparence d'un bit), avec une barre de progression ; tout part
+de `DrawRenderer.still({ frame })` / `pixels`. Aucun WASM ni worker `blob:` (la CSP de l'extension).
+
+### Ajouter un outil au Dessin
+
+1. `editor/tools/<outil>.tsx` : exporter un `ToolDef` (`id`, `keys`, `look`, `group`, `Options`, `engine` — `pointer` et
+   une session `PointerTool`, ou un mode du moteur —, `help`), les opérations restant dans `packages/draw/src/ops/`
+   (pures, avec leurs tests).
+2. Une ligne dans `TOOLS` de `tools/registry.ts` (l'ordre est celui de la colonne), son identifiant dans `TOOL_IDS`
+   (`packages/draw/src/profile.ts`, d'où `ToolId` et `FULL_PROFILE`) : un profil sans lui ne le montre pas.
+3. Au besoin une icône (`design/primitives/icons-draw.tsx`, sa démonstration dans `?kit`) et une section dans
+   `help/sections/` avec sa ligne dans `HELP_SECTIONS`. La colonne, l'aide et les raccourcis suivent seuls.
+
 ## Vérifier
 
 ```sh

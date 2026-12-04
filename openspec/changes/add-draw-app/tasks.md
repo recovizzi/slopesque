@@ -144,8 +144,8 @@ L'éditeur et l'application
 ## 5. M5 — Finitions et vérification
 
 - [ ] 5.1 [e2e] Suite `draw` complète (septième suite) : `tests/e2e` (script, étapes, README) ; Chrome et Firefox
-- [ ] 5.2 [docs] CLAUDE.md (le paquet `draw`, `features/draw/`, la suite), ARCHITECTURE.md (paquet, éditeur et
+- [x] 5.2 [docs] CLAUDE.md (le paquet `draw`, `features/draw/`, la suite), ARCHITECTURE.md (paquet, éditeur et
       application, `openApp`, entretien, `lib/idb.ts`), notes de version
-- [ ] 5.3 [web] Captures du kit (`kit.mjs`) des nouvelles pièces, clair et sombre
+- [x] 5.3 [web] Captures du kit (`kit.mjs`) des nouvelles pièces, clair et sombre
 - [ ] 5.4 [check] `openspec validate add-draw-app --strict`, `pnpm check`, `pnpm build`, les sept suites e2e,
       captures ; tâches cochées
