@@ -118,12 +118,13 @@ L'éditeur et l'application
 
 ## 4. M4 — Animation
 
-- [ ] 4.1 [draw] Frise : images à id stables, durées (20 ms–10 s, pas de 10), plages, visibilité, bornes qui glissent,
-      actions (ajouter, dupliquer, supprimer, durée, vitesse, garder, inverser, aller-retour, une sur deux) ; tests
-- [ ] 4.2 [draw] Cellules et tampons : mixer dans des images, gommer et peindre sur la sélection, aplatir à 32 ;
-      admission (800 px, 150, 20 s, 40 / 20 Mpx) et plans de réduction ; tests
-- [ ] 4.3 [draw] Multiplexeur WebP animé (VP8X, ANIM, ANMF, bourrage) ; tests d'octets
-- [ ] 4.4 [server] Test : sharp relit un WebP animé du multiplexeur (images, durées, boucle)
+- [x] 4.1 [draw] Frise (modèle) : images à id stables, durées (20 ms–10 s, pas de 10), plages, visibilité, bornes qui
+      glissent, actions (ajouter, dupliquer, supprimer, durée, vitesse, garder, inverser, aller-retour, une sur deux) ;
+      tests
+- [x] 4.2 [draw] Cellules et tampons (modèle) : mixer dans des images, gommer et peindre sur la sélection, aplatir à
+      32 ; admission (800 px, 150, 20 s, 40 / 20 Mpx) et plans de réduction ; tests
+- [x] 4.3 [draw] Multiplexeur WebP animé (VP8X, ANIM, ANMF, bourrage) ; tests d'octets
+- [x] 4.4 [server] Test : sharp relit un WebP animé du multiplexeur (images, durées, boucle)
 - [ ] 4.5 [web] Décodage : `ImageDecoder` dans un worker du paquet, durées, recalage d'un second GIF ; fenêtre de
       réduction
 - [ ] 4.6 [web] Mémoire : bitmaps des sources, LRU des images composées, miniatures, fermeture à la sortie du projet
