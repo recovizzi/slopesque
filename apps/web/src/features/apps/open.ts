@@ -16,12 +16,12 @@ export interface AppRequests {}
 export type AppWithRequests = keyof AppRequests & string;
 
 /** Where a work made in the app opened goes back to (« Répondre à Léa avec ce dessin », « Remplacer l'image du
- *  document »): its label and icon, and what delivers the file — an error to say, or null once done (its success said
- *  by `deliver` itself, in its words: a Toast). */
+ *  document »): its label and icon, what delivers the file — an error to say, or null once done — and the words of its
+ *  success, said by the app once delivered (a Toast; `deliver` says nothing itself). */
 export interface ReturnPath {
   label: string;
   icon: IconName;
-  /** The Toast once delivered (« Réponse envoyée »); « Dessin envoyé » when absent. */
+  /** The Toast once delivered (« Dessin envoyé en réponse »); « Dessin envoyé » when absent. */
   done?: string;
   deliver(file: Blob): Promise<string | null>;
 }

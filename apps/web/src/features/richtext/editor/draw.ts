@@ -39,6 +39,7 @@ export function replacePath(editor: Editor, slot: string): ReturnPath {
   return {
     label: 'Remplacer l’image du document',
     icon: 'richText',
+    done: DRAW_WORDS.done,
     async deliver(file) {
       const at = editor.isDestroyed ? null : findSlot(editor.state.doc, slot);
       if (!at) return DRAW_WORDS.gone;
@@ -46,9 +47,7 @@ export function replacePath(editor: Editor, slot: string): ReturnPath {
       const named = new File([file], `dessin.${type.split('/')[1] ?? 'webp'}`, { type });
       const error = await addImage(editor, named, at.pos, true);
       if (error) return error;
-      if (editor.isDestroyed || !findSlot(editor.state.doc, slot)) return DRAW_WORDS.gone;
-      useStore.getState().toast(DRAW_WORDS.done, 'ok');
-      return null;
+      return editor.isDestroyed || !findSlot(editor.state.doc, slot) ? DRAW_WORDS.gone : null;
     },
   };
 }

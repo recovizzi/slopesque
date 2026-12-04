@@ -121,7 +121,8 @@ describe('the way back', () => {
     answer({ ok: true, value: { id: 'drawn', url: '/media/drawn', w: 900, h: 600 } });
     expect(await done).toBeNull();
     expect(mediaAt()!.attrs).toMatchObject({ ref: 'drawn', src: '/media/drawn', upload: null, caption: 'Le gâteau' });
-    expect(words).toEqual([DRAW_WORDS.done]);
+    expect(words).toEqual([]); // the success is said by the export window, in the path's words
+    expect(opened[0]!.back!.done).toBe(DRAW_WORDS.done);
     // the slot stays: delivered again, it replaces the drawing
     expect(mediaAt()!.attrs.slot).toBeTruthy();
   });

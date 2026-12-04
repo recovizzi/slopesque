@@ -32,6 +32,7 @@ export function replyPath({ room, id, author }: DrawnFrom): ReturnPath {
   return {
     label: author ? `Répondre à ${author} avec ce dessin` : 'Répondre avec ce dessin',
     icon: 'reply',
+    done: DRAW_WORDS.sent,
     async deliver(file) {
       const st = useStore.getState();
       if (st.room?.room.key !== room) return DRAW_WORDS.elsewhere;
@@ -41,9 +42,7 @@ export function replyPath({ room, id, author }: DrawnFrom): ReturnPath {
       const up = await upload('chat', file);
       if (!up.ok) return up.error;
       const r = await request('chat:media', { mediaId: up.value.id, text: '', replyTo: id, mentions: [] });
-      if (!r.ok) return r.error;
-      useStore.getState().toast(DRAW_WORDS.sent, 'ok');
-      return null;
+      return r.ok ? null : r.error;
     },
   };
 }

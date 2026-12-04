@@ -150,7 +150,7 @@ describe('the return path', () => {
   const drawing = new Blob(['drawn'], { type: 'image/webp' });
   const back = () => replyPath({ room: 'ABCD-EFGH', id: 1, author: 'Léa', mine: false });
 
-  test('the drawing uploaded as a chat picture, then sent in reply to the message; a Toast', async () => {
+  test('the drawing uploaded as a chat picture, then sent in reply to the message; its Toast’s words', async () => {
     expect(await back().deliver(drawing)).toBeNull();
     expect(uploads).toEqual([{ usage: 'chat', file: drawing }]);
     expect(sent).toEqual([
@@ -159,7 +159,8 @@ describe('the return path', () => {
         body: { mediaId: '6f1e3c1a-1111-4222-8333-944455556666', text: '', replyTo: 1, mentions: [] },
       },
     ]);
-    expect(useStore.getState().toasts.map(t => t.message)).toEqual([DRAW_WORDS.sent]);
+    expect(useStore.getState().toasts).toEqual([]); // said by the export window, in the path's words
+    expect(back().done).toBe(DRAW_WORDS.sent);
   });
 
   test('the message gone, taken off, another room, the connection down: said, nothing sent', async () => {
