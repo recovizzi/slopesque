@@ -82,9 +82,9 @@ L'éditeur et l'application
 - [ ] 2.12 [web] Flouter une zone (K) : calque `zone`, flou et pixels de ce qui est dessous
 - [x] 2.13 [draw] Aimantation : grille (16 px), repères (bords, centres, planche), Ctrl ; tests
 - [ ] 2.14 [web] Grille (aucune, invisible, visible), repères intelligents, Ctrl+'
-- [ ] 2.15 [web] Couleurs : barre fine, nuancier (16 rapides, 8 récentes, pipette, code), X, D en bascule, recolorer
+- [x] 2.15 [web] Couleurs : barre fine, nuancier (16 rapides, 8 récentes, pipette, code), X, D en bascule, recolorer
       la sélection, croisement animé
-- [ ] 2.16 [web] Couleur avancée : `ColorPicker`, opacité, effets Ombre, Dégradé, Flou (Vitré, Grain « Bientôt »),
+- [x] 2.16 [web] Couleur avancée : `ColorPicker`, opacité, effets Ombre, Dégradé, Flou (Vitré, Grain « Bientôt »),
       aperçu sur damier, réglables sur le calque
 - [ ] 2.17 [web] Panneau des calques : lignes, glisser (`Sortable`), Alt+↑ / ↓, œil, verrou, renommer (double-clic,
       F2), « ⋯ », message du 11e calque

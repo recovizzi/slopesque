@@ -219,6 +219,15 @@ Précisions du paquet (encre, gomme, mixage, SVG) :
   par l'échelle moyenne du calque) ; le calque reste centré sur ses traits (son origine bouge, rien ne bouge à
   l'écran). Un calque d'encre choisi mais verrouillé reçoit le trait dans un nouveau calque au-dessus ; le dernier
   trait supprimé emporte son calque. Refus : `{ kind: 'layers' }` ou `{ kind: 'inkStrokes', limit, count }`.
+- **Effets** (`ops/effects.ts`, `editor/fabric/effects.ts`) : un effet de chaque sorte au plus par calque, dans
+  l'ordre où on les peint — dégradé, flou, ombre (un canevas filtre puis ombre ce qu'il a filtré ; le SVG enchaîne ses
+  filtres dans l'ordre des effets) ; `setEffect`, `removeEffect`, `applyEffects` (« Appliquer » de la couleur
+  avancée : chaque sorte posée ou retirée, un seul pas), `takesEffect` (un dégradé remplace les peintures des formes,
+  vecteurs, textes et encres ; flou et ombre vont partout sauf sur une zone floue), `defaultEffect`. Dans Fabric : le
+  dégradé est un `Gradient` en pixels à la place de chaque peinture, sur la boîte locale du calque (`localBounds`,
+  `gradientGeometry`), depuis le coin de chaque objet peint ; l'ombre un `Shadow` de l'objet entier et le flou
+  `ctx.filter` pendant le dessin de son image en cache (rayon × zoom × densité d'écran) : un calque à ombre ou à flou
+  garde un cache à lui (`effectCaching`), ombré et flouté en entier, masque compris, comme le groupe du SVG.
 - **Gomme** (`ops/mask.ts`) : même conversion ; le contour d'un trait de masque est rond et régulier, sa dureté donne
   un bord flou (`feather`, écart type d'un flou : (1 − dureté) × taille / 2).
 - **Mixer** (`mix/`) : `planMix(doc, ids, profile, { op?, measure?, textPaths? })` (le document pour l'ordre et le nom
