@@ -72,3 +72,31 @@ export async function narrow(P, steps) {
   }
   await small.page.close();
 }
+
+/** A PNG dragged over `zone` then dropped on it (`during`: while it is over); whether the zone showed its hint. */
+export async function dropFile(frame, zone, name, buffer, during = async () => {}) {
+  const dt = await frame.evaluateHandle(
+    ([name, b64]) => {
+      const t = new DataTransfer();
+      t.items.add(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], name, { type: 'image/png' }));
+      return t;
+    },
+    [name, buffer.toString('base64')],
+  );
+  await zone.dispatchEvent('dragover', { dataTransfer: dt });
+  const hinted = await until(async () => zone.evaluate(e => e.classList.contains('is-drop')));
+  await during();
+  await zone.dispatchEvent('drop', { dataTransfer: dt });
+  return hinted;
+}
+/** A PNG pasted (Ctrl+V) where the focus is, as the browser does (<body> when nothing has it). */
+export const pasteFile = (frame, name, buffer) =>
+  frame.evaluate(
+    ([name, b64]) => {
+      const t = new DataTransfer();
+      t.items.add(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], name, { type: 'image/png' }));
+      const at = document.activeElement ?? document.body;
+      at.dispatchEvent(new ClipboardEvent('paste', { clipboardData: t, bubbles: true, cancelable: true }));
+    },
+    [name, buffer.toString('base64')],
+  );

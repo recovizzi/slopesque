@@ -1,12 +1,12 @@
 // Léa's creations in the Paquets de cartes app (openspec: add-decks-app): the app empty (Classique, the dotted card),
 // a trump set created and three files imported at once (atout-7.png and excuse.png by their names, an animated GIF to
-// the 1: it stays animated), a trump framed again (the picture dragged, saved), two cards swapped by a drag (the 7's
+// the 1: it stays animated), a trump framed again (a file dropped on it replaces its picture, dragged, saved), two cards swapped by a drag (the 7's
 // picture to the 12), then a back created (its picture chosen first, « Miroir » left off). Light and dark, 360 px.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { ROOT, check, until } from '../lib.mjs';
+import { ROOT, check, shot, until } from '../lib.mjs';
 import { png } from '../run/helpers.mjs';
-import { both, narrow, openApp, pane, toRoom } from './setup.mjs';
+import { both, dropFile, narrow, openApp, pane, toRoom } from './setup.mjs';
 
 const GIF = readFileSync(path.join(ROOT, 'apps/server/test/fixtures/blink.gif')); // 64 × 192, 4 pictures
 const art = (app, name) => app.locator(`.dk-item button[aria-label^="${name}"] svg.has-art`);
@@ -61,6 +61,19 @@ export async function creations({ G, g }) {
   const svg = app.locator('.dk-frame-svg');
   await until(async () => (await svg.locator('image.dk-bleed').count()) === 1, 8000);
   await both(g, '60c-decks-frame');
+  const bleed = svg.locator('image.dk-bleed'),
+    stored = await bleed.getAttribute('href');
+  check(
+    await dropFile(f, app.locator('.dk-sheet[data-dropzone]'), 'neige.png', await png(f, 640, 480, '#06d6a0'), () =>
+      shot(g.page, '60c-decks-frame-drop'),
+    ),
+    'decks: a file dragged over the trump framed — the view says where to drop it',
+  );
+  check(
+    (await until(async () => (await bleed.getAttribute('href')) !== stored, 8000)) &&
+      (await app.getByRole('button', { name: 'Enregistrer' }).isEnabled()),
+    'decks: the file dropped on the 7 replaces its picture, « Enregistrer » ready',
+  );
   const c = await center(svg);
   await g.page.mouse.move(c.x, c.y);
   await g.page.mouse.down();
