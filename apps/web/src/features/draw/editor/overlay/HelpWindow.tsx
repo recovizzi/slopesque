@@ -2,6 +2,7 @@
 // one section per tool of the profile (from the registry), the shortcuts. A first version: the drawn examples, the
 // colours, the layers, the grid, the animation and the export come with M2 (2.20).
 import { RulesModal, RulesSection } from '../../../../design';
+import { LAYER_SHORTCUTS, LayersHelp } from '../layers/LayersHelp';
 import { useEditor, useEditorStore } from '../store/context';
 import { keyName, type ToolDef } from '../tools/types';
 
@@ -39,9 +40,10 @@ export function HelpWindow({ tools }: { tools: readonly ToolDef[] }) {
           {typeof t.help.body === 'string' ? <p>{t.help.body}</p> : t.help.body}
         </RulesSection>
       ))}
+      <LayersHelp />
       <RulesSection title="Raccourcis">
         <dl className="draw-keys">
-          {SHORTCUTS.map(([keys, what]) => (
+          {[...SHORTCUTS, ...LAYER_SHORTCUTS].map(([keys, what]) => (
             <div key={keys}>
               <dt>
                 <kbd>{keys}</kbd>

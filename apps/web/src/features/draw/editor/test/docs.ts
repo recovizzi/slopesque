@@ -8,6 +8,7 @@ import {
   type EditorProfile,
   type Layer,
 } from '@slopesque/draw';
+import type { DrawRenderer } from '../engine/types';
 import { createEditorStore } from '../store/store';
 
 export const blank = (): DrawDocument => emptyDocument({ format: 'free', background: null, animated: false });
@@ -26,5 +27,8 @@ export function withRects(n: number): DrawDocument {
   return d;
 }
 
-export const storeOf = (document: DrawDocument, profile: EditorProfile = FULL_PROFILE) =>
-  createEditorStore({ profile, document, blobs: new Map(), tool: 'select' });
+export const storeOf = (
+  document: DrawDocument,
+  profile: EditorProfile = FULL_PROFILE,
+  renderer: DrawRenderer | null = null,
+) => createEditorStore({ profile, document, blobs: new Map(), tool: 'select', renderer });

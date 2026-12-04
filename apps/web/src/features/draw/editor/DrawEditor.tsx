@@ -127,7 +127,15 @@ function EditorView({ kit, onChange, onClose, onSave, title, send }: ViewProps) 
 
 export function DrawEditor({ profile, document, blobs, handle, ...rest }: DrawEditorProps) {
   const [kit] = useState(createFabric);
-  const [store] = useState(() => createEditorStore({ profile, document, blobs, tool: firstTool(toolsFor(profile)) }));
+  const [store] = useState(() =>
+    createEditorStore({
+      profile,
+      document,
+      blobs,
+      tool: firstTool(toolsFor(profile)),
+      renderer: kit.renderer,
+    }),
+  );
   useImperativeHandle(handle, () => editorHandle(store, kit.renderer), [store, kit]);
   useEffect(() => () => kit.renderer.dispose(), [kit]);
   return (

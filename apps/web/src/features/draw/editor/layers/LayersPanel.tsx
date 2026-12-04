@@ -1,88 +1,81 @@
-// The layers against the right edge (spec « Calques »; a first version — the full panel, reordering, renaming, the
-// « ⋯ » of a layer, are M2, 2.17): one row per layer, the top one first — its kind, its name and detail, its eye, its
-// lock —; a click chooses it, Maj + click adds it. In a narrow or low panel, a pill « Calques 7/10 » opens it.
-import { useRef, useState } from 'react';
-import { setHidden, setLocked, type Layer } from '@slopesque/draw';
-import { Button, Glass, Icon, IconButton, Pressable, ScrollArea, cls, useDismiss } from '../../../../design';
+// The layers against the right edge (spec « Calques », « Éditeur dans un panneau étroit ou bas »; the mockup's `mix`,
+// `limit` and `layers-drawer` scenes): one row per layer, the top one first (LayerRow), reordered by their handles
+// (the library's `useSortable`: drag, or ↑ / ↓ on a handle), the count « 7/10 » (in the warning colour when full),
+// the « ⋯ » of a layer beside the panel (LayerMenu). Narrow or low, the panel is a pill « Calques 7/10 » that opens it
+// as a drawer (its own « Fermer »; Échap or a click outside close it too).
+import { useRef } from 'react';
+import { Button, Glass, Icon, IconButton, ScrollArea, cls, useDismiss, useSortable } from '../../../../design';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
-import { chooseLayer, KIND_ICONS, layerCount, layerDetail } from './model';
+import { moveTo } from './actions';
+import { LayerMenu } from './LayerMenu';
+import { LayerRow } from './LayerRow';
+import { layerCount } from './model';
 
-function LayerRow({ layer, on }: { layer: Layer; on: boolean }) {
-  const store = useEditorStore();
+function Count() {
   const doc = useDoc();
-  const apply = (f: typeof setHidden, v: boolean) => store.getState().apply(f(doc, layer.id, v));
-  return (
-    <li className={cls('draw-layer', on && 'is-on', layer.hidden && 'is-hidden')}>
-      <Pressable
-        className="draw-layer-pick"
-        aria-pressed={on}
-        onClick={e => {
-          const s = store.getState();
-          s.select(chooseLayer(s.selection, layer.id, e.shiftKey));
-        }}
-      >
-        <span className="draw-layer-kind">
-          <Icon name={KIND_ICONS[layer.kind]} />
-        </span>
-        <span className="draw-layer-name">
-          {layer.name}
-          <small>{layerDetail(layer, doc)}</small>
-        </span>
-      </Pressable>
-      <IconButton
-        size="sm"
-        icon={layer.hidden ? 'eyeOff' : 'eye'}
-        label={layer.hidden ? 'Afficher' : 'Masquer'}
-        tip
-        className={cls(!layer.hidden && 'draw-layer-quiet')}
-        onClick={() => apply(setHidden, !layer.hidden)}
-      />
-      <IconButton
-        size="sm"
-        icon={layer.locked ? 'lock' : 'unlock'}
-        label={layer.locked ? 'Déverrouiller' : 'Verrouiller'}
-        tip
-        className={cls(!layer.locked && 'draw-layer-quiet')}
-        onClick={() => apply(setLocked, !layer.locked)}
-      />
-    </li>
-  );
-}
-
-function Panel() {
-  const doc = useDoc();
-  const selection = useEditor(s => s.selection);
   const limit = useEditor(s => s.profile.limits.layers);
   const count = layerCount(doc, limit);
+  return <span className={cls('draw-count', count.full && 'is-full')}>{count.text}</span>;
+}
+
+function Panel({ onClose }: { onClose: (() => void) | null }) {
+  const store = useEditorStore();
+  const doc = useDoc();
+  const rows = [...doc.layers].reverse();
+  const n = rows.length;
+  const { attach, handleProps, live } = useSortable({
+    count: n,
+    onMove: (from, to) => moveTo(store, rows[from].id, n - 1 - to),
+    describe: (to, count) => `Calque ${to + 1} sur ${count}`,
+    onGrab: () => store.getState().set({ layerMenu: null }),
+  });
   return (
     <Glass className="draw-layers" role="region" aria-label="Calques">
       <div className="draw-layers-head">
         <Icon name="layers" />
         Calques
-        <span className={cls('draw-count', count.full && 'is-full')}>{count.text}</span>
+        <Count />
+        {onClose && (
+          <IconButton size="sm" icon="close" label="Fermer" tip className="draw-layers-close" onClick={onClose} />
+        )}
       </div>
-      <ScrollArea as="ul" className="draw-layers-scroll" viewClassName="draw-layers-list">
-        {[...doc.layers].reverse().map(l => (
-          <LayerRow key={l.id} layer={l} on={selection.includes(l.id)} />
-        ))}
+      <ScrollArea className="draw-layers-scroll" measureOn={n}>
+        <ol className="draw-layers-list" ref={attach}>
+          {rows.map((l, i) => (
+            <LayerRow key={l.id} layer={l} handle={handleProps(i)} />
+          ))}
+        </ol>
+        {live}
       </ScrollArea>
     </Glass>
   );
 }
 
 export function LayersPanel({ folded }: { folded: boolean }) {
-  const doc = useDoc();
-  const limit = useEditor(s => s.profile.limits.layers);
-  const [open, setOpen] = useState(false);
+  const store = useEditorStore();
+  const open = useEditor(s => s.layersOpen);
+  const menu = useEditor(s => s.layerMenu);
+  const known = useEditor(s => s.history.present.layers.some(l => l.id === s.layerMenu));
   const box = useRef<HTMLDivElement>(null);
-  useDismiss(box, () => setOpen(false), folded && open);
-  if (!folded) return <Panel />;
+  const shown = !folded || open;
+  const close = () => store.getState().set(folded ? { layerMenu: null, layersOpen: false } : { layerMenu: null });
+  useDismiss(box, close, (folded && open) || menu !== null);
   return (
-    <div ref={box} className={cls('draw-layers-fold', open && 'is-open')}>
-      {open && <Panel />}
-      <Button tone="glass" variant="ghost" icon="layers" aria-expanded={open} onClick={() => setOpen(!open)}>
-        Calques {layerCount(doc, limit).text}
-      </Button>
+    <div ref={box} className={cls('draw-layerbox', folded && 'is-folded', folded && open && 'is-open')}>
+      {shown && <Panel onClose={folded ? close : null} />}
+      {shown && menu && known && <LayerMenu key={menu} row={menu} />}
+      {!shown && (
+        <Button
+          tone="glass"
+          variant="ghost"
+          icon="layers"
+          className="draw-layers-pill"
+          aria-expanded={false}
+          onClick={() => store.getState().set({ layersOpen: true })}
+        >
+          Calques <Count />
+        </Button>
+      )}
     </div>
   );
 }

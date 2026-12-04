@@ -1,0 +1,110 @@
+// The « ⋯ » of a layer (spec « Calques », « Mixer, combiner, pixelliser »; the mockup's `mix` scene): on the chosen
+// layers when its row is one of several chosen, else on its layer. « Mixer en un vecteur / une image » (Ctrl+E), the
+// « Combiner » row (union, soustraction, intersection, exclusion), « Pixelliser », « Bloquer / Débloquer les
+// proportions » (a picture), Dupliquer, Monter, Descendre, Renommer, Supprimer — each entry as the profile and the
+// chosen layers allow (layers/model.ts: `layerMenu`), a disabled one saying why in its tooltip. It opens beside the
+// panel (over it in a drawer), its first entry focused; an entry closes it as it acts.
+import { useEffect, useRef } from 'react';
+import type { BooleanOp, Id } from '@slopesque/draw';
+import { IconButton, Menu, MenuItem, type IconName } from '../../../../design';
+import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { duplicateChosen, lockRatio, removeChosen, startRenaming, stepChosen } from './actions';
+import { mixLayers, pixeliseLayer } from './mix';
+import { layerMenu } from './model';
+
+const COMBINE: readonly { op: BooleanOp; icon: IconName; label: string }[] = [
+  { op: 'union', icon: 'union', label: 'Unir' },
+  { op: 'subtract', icon: 'subtract', label: 'Soustraire (le haut retire au bas)' },
+  { op: 'intersect', icon: 'intersect', label: 'Intersection' },
+  { op: 'exclude', icon: 'exclude', label: 'Exclure' },
+];
+
+export function LayerMenu({ row }: { row: Id }) {
+  const store = useEditorStore();
+  const doc = useDoc();
+  const selection = useEditor(s => s.selection);
+  const profile = useEditor(s => s.profile);
+  const box = useRef<HTMLDivElement>(null);
+  const m = layerMenu(doc, selection, row, profile);
+
+  useEffect(() => {
+    box.current?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus();
+  }, []);
+
+  const go = (f: () => unknown) => () => {
+    store.getState().set({ layerMenu: null });
+    void f();
+  };
+  const tip = (reason: string | null) => reason ?? undefined;
+
+  return (
+    <div ref={box} className="draw-layer-menu">
+      <Menu side="free" label={`Calque ${m.head}`}>
+        <p className="draw-layer-menu-head">{m.head}</p>
+        {m.mix && (
+          <MenuItem
+            icon="mix"
+            keys="Ctrl+E"
+            disabled={!!m.mix.reason}
+            tip={tip(m.mix.reason)}
+            onClick={go(() => mixLayers(store, m.ids))}
+          >
+            {m.mix.label}
+          </MenuItem>
+        )}
+        {m.combine && (
+          <div className="draw-combine" role="group" aria-label="Combiner">
+            <span data-tip={tip(m.combine.reason)}>Combiner</span>
+            {COMBINE.map(c => (
+              <IconButton
+                key={c.op}
+                size="sm"
+                icon={c.icon}
+                label={c.label}
+                tip
+                role="menuitem"
+                disabled={!!m.combine?.reason}
+                onClick={go(() => mixLayers(store, m.ids, c.op))}
+              />
+            ))}
+          </div>
+        )}
+        {m.pixelise && (
+          <MenuItem
+            icon="pixelate"
+            disabled={!!m.pixelise.reason}
+            tip={tip(m.pixelise.reason)}
+            onClick={go(() => pixeliseLayer(store, row))}
+          >
+            Pixelliser
+          </MenuItem>
+        )}
+        {m.ratio && (
+          <MenuItem
+            icon={m.ratio.locked ? 'ratioFree' : 'ratioLock'}
+            onClick={go(() => lockRatio(store, row, !m.ratio?.locked))}
+          >
+            {m.ratio.locked ? 'Débloquer les proportions' : 'Bloquer les proportions'}
+          </MenuItem>
+        )}
+        <MenuItem icon="copy" keys="Ctrl+D" onClick={go(() => duplicateChosen(store, m.ids))}>
+          Dupliquer
+        </MenuItem>
+        <MenuItem icon="layerUp" keys="Alt+↑" disabled={!m.raise} onClick={go(() => stepChosen(store, m.ids, 1))}>
+          Monter
+        </MenuItem>
+        <MenuItem icon="layerDown" keys="Alt+↓" disabled={!m.lower} onClick={go(() => stepChosen(store, m.ids, -1))}>
+          Descendre
+        </MenuItem>
+        {m.rename && (
+          <MenuItem icon="pencil" keys="F2" onClick={() => startRenaming(store, row)}>
+            Renommer
+          </MenuItem>
+        )}
+        <MenuItem icon="trash" keys="Suppr" onClick={go(() => removeChosen(store, m.ids))}>
+          Supprimer
+        </MenuItem>
+      </Menu>
+    </div>
+  );
+}
