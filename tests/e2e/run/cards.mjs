@@ -66,15 +66,16 @@ export async function cards({ a, b }) {
   );
   await shown(a.frame, '.cg-overlay');
   await shot(a.page, '14-cards-results');
+  check(
+    await until(async () =>
+      ((await a.frame.locator('[data-action="table-join"]').textContent()) ?? '').includes('Reprendre ma place'),
+    ),
+    'cards: after the round, A is offered his own seat back (« Reprendre ma place »)',
+  );
   await a.frame.locator('[data-action="table-join"]').click();
   check(
-    await until(
-      async () =>
-        (await b.frame.locator('.msg.sys', { hasText: 'reprend sa place' }).count()) >= 1 ||
-        (await b.frame.locator('.msg.sys', { hasText: 'prend la place' }).count()) >= 1,
-      8000,
-    ),
-    'cards: A takes a seat back',
+    await until(async () => (await b.frame.locator('.msg.sys', { hasText: 'reprend sa place' }).count()) >= 1, 8000),
+    'cards: A takes his own seat back',
   );
   // the Tarot at 5: A plays his own hand (bids, cards), robots on the four other seats
   await say(b.frame, '/activity');
@@ -96,8 +97,9 @@ export async function cards({ a, b }) {
     await until(async () => (await b.frame.locator('.cg-title').textContent()) === 'Tarot à 5'),
     'cards: the game, then its number of players in Partie',
   );
-  if (await a.frame.getByRole('button', { name: 'Prendre une place' }).count())
-    await a.frame.getByRole('button', { name: 'Prendre une place' }).click();
+  // another game: every seat freed (openspec: fix-seating-order), A takes one again
+  await a.frame.getByRole('button', { name: 'Prendre une place' }).click({ timeout: 10000 });
+  await a.frame.getByRole('button', { name: 'Quitter la table' }).waitFor();
   await b.frame.getByRole('button', { name: 'Distribuer' }).click();
   check(
     await until(async () => (await a.frame.locator('.cg-hand .in-hand').count()) === 15, 8000),

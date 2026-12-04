@@ -68,10 +68,10 @@
 
 ## 9. Avant la donne, tout de suite (APPS-009, 2026-12-04)
 
-- [ ] 9.1 [spec] `card-games` « Apparence des cartes à la table » et « Les noms des robots » : aussitôt hors d'une
+- [x] 9.1 [spec] `card-games` « Apparence des cartes à la table » et « Les noms des robots » : aussitôt hors d'une
       donne, à la distribution suivante pendant une donne (les noms comme les cartes) ; `proposal.md`, `design.md` § 3 et
       § 14
-- [ ] 9.2 [server] `TableLook.refresh` : l'instantané repris aussitôt hors d'une donne (choix de l'hôte, création
+- [x] 9.2 [server] `TableLook.refresh` : l'instantané repris aussitôt hors d'une donne (choix de l'hôte, création
       modifiée — `DecksService.onChanged` —, supprimée, auteur parti) ; les noms relus à chaque distribution ; tests
-- [ ] 9.3 [web] Le texte de « Apparence des cartes » (Partie) ; tests
-- [ ] 9.4 [e2e] Suite `decks` : les noms choisis avant la donne aussitôt sur les robots assis ; pas pendant la donne
+- [x] 9.3 [web] Le texte de « Apparence des cartes » (Partie) ; tests
+- [x] 9.4 [e2e] Suite `decks` : les noms choisis avant la donne aussitôt sur les robots assis ; pas pendant la donne

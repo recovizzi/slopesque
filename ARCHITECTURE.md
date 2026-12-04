@@ -36,12 +36,14 @@ rooms/        le noyau des salons : il ne nomme aucune activité ni aucun jeu (s
                      le canal du salon (to)
   room-rules.ts      ce que disent les règles d'un salon : activité (activityOf), session (scopeOf), réservé à
                      l'hôte (requireHost) — des fonctions, sans I/O, appelées directement
-  room-members.service.ts les membres (lignes en base, vue, couleur au premier passage, « Participer »)
+  room-members.service.ts les membres (lignes en base, vue, couleur au premier passage, « Participer » — remis à
+                     zéro pour tous à chaque changement d'activité : clearPlaying)
   room-voice.service.ts les lignes du salon dans le chat (say : générale, ou de la session en cours)
   scores.service.ts  les classements (points d'un jeu, « Réinitialiser la partie »)
   votes.service.ts   les votes (chaque sorte dit ce qui arrive quand il passe : votes.on, en onModuleInit ; les votes
                      laissés ouverts par un redémarrage annulés au démarrage)
-  activity.ts        le contrat Activity et son décorateur @RoomActivity()
+  activity.ts        le contrat Activity et son décorateur @RoomActivity() (`refuse` : un choix qu'il refuse, comme
+                     moins de places que de joueurs assis)
   activities.service.ts les activités, trouvées par la découverte de Nest (ordre : celui du protocole)
   activity-switch.service.ts choisir l'activité (/activity : l'hôte tout de suite, sinon un vote) et en changer
                      (annuler, préparer, nouvelle session), aussi pour une activité
@@ -65,8 +67,9 @@ activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/
               (remove-poll-activity)
   richtext/   les documents du Texte riche (add-richtext-app) : `doc:post`, `doc:edit-open`, `doc:edit` (`ChatDocs`)
   cards/      la table commune (places, robots, rythme, exclusion) + tdc/ tarot/ holdem/ coinche/ (chacun ses options) ;
-              look.service.ts : l'apparence des cartes choisie par l'hôte (`settings.look`), figée à chaque donne (les noms
-              des robots : à chaque nouvelle manche ; un autre jeu de noms renomme les robots)
+              look.service.ts : l'apparence des cartes et les noms des robots choisis par l'hôte (`settings.look`) :
+              aussitôt hors d'une donne, figés pendant une donne jusqu'à la suivante (un autre jeu de noms renomme
+              les robots)
 decks/        les paquets de cartes des joueurs (add-decks-app : jeux d'atouts, dos et noms de robots — `BotNames` des
               moteurs —, dix créations au plus par compte ;
               `RoomDecks` : les créations des membres d'un salon, un créateur qui part ou une création supprimée →

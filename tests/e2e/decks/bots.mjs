@@ -147,6 +147,7 @@ export async function pickBots({ H, h }) {
   await scheme(h, 'dark');
   await hovered('64c-decks-partie-bots-dark');
   await scheme(h, 'light');
+  const before = await robotsAt(hf);
   await option.click();
   check(
     await until(
@@ -154,6 +155,15 @@ export async function pickBots({ H, h }) {
         (await drawer.getByRole('button', { name: /^Noms des robots : Robots de Léa, de Léa/ }).count()) === 1,
     ),
     "decks: the host chose Léa's robots' names",
+  );
+  check(
+    before.length === 4 &&
+      before.every(n => CLASSIC.includes(n)) &&
+      (await until(async () => {
+        const now = await robotsAt(hf);
+        return now.length === 4 && now.every(n => PIRATES.includes(n)) && new Set(now).size === 4;
+      })),
+    `decks: before the deal, the seated robots wear Léa's names at once (${(await robotsAt(hf)).join(', ')})`,
   );
   await narrow(H, [
     [
@@ -173,6 +183,29 @@ export async function pickBots({ H, h }) {
       },
     ],
   ]);
+}
+
+/** During the deal, the host picks Classique then Léa's names again: the robots keep theirs (until the next deal). */
+export async function frozenNames({ h }) {
+  const hf = h.frame,
+    drawer = hf.locator('.drawer-right'),
+    dealt = await robotsAt(hf);
+  await hf.locator('.bar .avatar').click();
+  await drawer.locator('.tab', { hasText: 'Partie' }).click();
+  for (const [name, now] of [
+    [/^Classique/, /^Noms des robots : Classique/],
+    [/^Robots de Léa, de Léa/, /^Noms des robots : Robots de Léa, de Léa/],
+  ]) {
+    await drawer.getByRole('button', { name: /^Noms des robots :/ }).click();
+    await hf.getByRole('listbox', { name: 'Noms des robots' }).getByRole('option', { name }).click();
+    await until(async () => (await drawer.getByRole('button', { name: now }).count()) === 1);
+    await hf.waitForTimeout(500);
+    check(
+      JSON.stringify(await robotsAt(hf)) === JSON.stringify(dealt),
+      `decks: during the deal, the host picks ${String(name)} — the robots keep their names (${dealt.join(', ')})`,
+    );
+  }
+  await drawer.locator('[aria-label="Fermer"]').click();
 }
 
 /** The deal's robots: each one named from Léa's set, none twice. */
