@@ -1,0 +1,94 @@
+// The timeline read (design.md § 9, animation.md § 4): one timeline per project, its frames in playing order with
+// stable ids and delays; a frame selection is a set of frame ids, always taken in the timeline's order; a layer's
+// span is by frame ids (inserting or deleting frames shifts nothing). Visible on frame i:
+// `!hidden && (span === null || index(from) ≤ i ≤ index(to))`; an empty span: on no frame.
+import { clampDelay, type AnimLimits } from '../profile.js';
+import type { Refusal } from '../ops/common.js';
+import type { DrawDocument, Frame, Id, Layer } from '../types.js';
+
+/** Animated: the document has a timeline (one frame or more). */
+export const isAnimated = (doc: DrawDocument) => doc.timeline !== null;
+
+export const framesOf = (doc: DrawDocument): readonly Frame[] => doc.timeline?.frames ?? [];
+
+/** The frame's place in the timeline (-1: none). */
+export const frameIndex = (doc: DrawDocument, id: Id) => framesOf(doc).findIndex(f => f.id === id);
+
+/** The known ids of `ids`, in the timeline's order, each once. */
+export function orderedFrames(doc: DrawDocument, ids: readonly Id[]): Id[] {
+  const set = new Set(ids);
+  return framesOf(doc)
+    .filter(f => set.has(f.id))
+    .map(f => f.id);
+}
+
+/** The frames from key `a` to key `b` (Maj + clic: « 8 → 20 »), both included, in the timeline's order whichever
+ *  comes first; an unknown key: none. */
+export function frameRange(doc: DrawDocument, a: Id, b: Id): Id[] {
+  const i = frameIndex(doc, a);
+  const j = frameIndex(doc, b);
+  if (i < 0 || j < 0) return [];
+  return framesOf(doc)
+    .slice(Math.min(i, j), Math.max(i, j) + 1)
+    .map(f => f.id);
+}
+
+/** The frame `delta` places away (« , » : -1, « . » : +1), looping; null for an unknown frame. */
+export function stepFrame(doc: DrawDocument, id: Id, delta: number): Id | null {
+  const frames = framesOf(doc);
+  const i = frameIndex(doc, id);
+  if (i < 0) return null;
+  const n = frames.length;
+  return frames[(((i + Math.trunc(delta)) % n) + n) % n].id;
+}
+
+/** The total length of the frames (ms): all of them, or the given ones. */
+export function totalMs(doc: DrawDocument, ids?: readonly Id[]): number {
+  const set = ids && new Set(ids);
+  return framesOf(doc).reduce((t, f) => (set && !set.has(f.id) ? t : t + f.ms), 0);
+}
+
+/** The frame shown `ms` after the start, the timeline looping (the first one for a still document: null). */
+export function frameAtTime(doc: DrawDocument, ms: number): Id | null {
+  const frames = framesOf(doc);
+  const total = totalMs(doc);
+  if (!frames.length || !(total > 0)) return frames[0]?.id ?? null;
+  let t = ((Math.floor(ms) % total) + total) % total;
+  for (const f of frames) {
+    if (t < f.ms) return f.id;
+    t -= f.ms;
+  }
+  return frames[frames.length - 1].id;
+}
+
+/** Where a layer is visible, as frame indices: 'all', 'none' (an empty span), or its bounds (included). */
+export type SpanIndices = 'all' | 'none' | { from: number; to: number };
+
+export function spanIndices(doc: DrawDocument, layer: Layer): SpanIndices {
+  const s = layer.span;
+  if (s === null) return 'all';
+  if (!('from' in s)) return 'none';
+  const from = frameIndex(doc, s.from);
+  const to = frameIndex(doc, s.to);
+  return from < 0 || to < 0 || from > to ? 'none' : { from, to };
+}
+
+/** Is the layer shown on frame `index` (a still document: when it is not hidden)? */
+export function visibleAt(doc: DrawDocument, layer: Layer, index: number): boolean {
+  if (layer.hidden) return false;
+  if (!doc.timeline) return true;
+  const s = spanIndices(doc, layer);
+  return s === 'all' || (s !== 'none' && s.from <= index && index <= s.to);
+}
+
+/** The refusal of a timeline of `count` frames lasting `ms`, or null when it holds in the limits. */
+export function timelineRefusal(count: number, ms: number, anim: AnimLimits): Refusal | null {
+  if (count > anim.frames) return { kind: 'frames', limit: anim.frames, count };
+  if (ms > anim.ms) return { kind: 'duration', limit: anim.ms, ms };
+  return null;
+}
+
+/** A delay of an imported animation: 10 ms or less is read as 100 ms (what browsers show), then brought into the
+ *  limits (`clampDelay`'s rule: by the step, from min to max). */
+export const importDelay = (ms: number, anim: AnimLimits) =>
+  clampDelay(Number.isFinite(ms) && ms > 10 ? ms : 100, anim);

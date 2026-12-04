@@ -6,6 +6,8 @@
 //   layers.ts             new layers (makeShape, makeText…)           history.ts   undo / redo snapshots
 //   geometry/             matrices, bounds, fitting and « Libre », shape → path, Bézier paths, snapping
 //   ops/                  the operations
+//   anim/                 the animation: timeline queries and frame actions, delays, spans, still ↔ animated, cells
+//                         and stamps, frame recipes, import admission and re-timing, the animated WebP muxer
 //
 // Operations: flat named exports, pure `(doc, target…, args) → DrawDocument`. They share structure (a new root, a
 // new layer list, the touched layers new, the rest the same objects) and give back the SAME document when nothing
@@ -67,3 +69,12 @@ export * from './ops/layers.js';
 export * from './ops/paint.js';
 export * from './ops/paths.js';
 export * from './ops/canvas.js';
+// the animation (anim/)
+export * from './anim/timeline.js';
+export * from './anim/frames.js';
+export * from './anim/delays.js';
+export * from './anim/still.js';
+export * from './anim/cells.js';
+export * from './anim/recipe.js';
+export * from './anim/admission.js';
+export * from './anim/import.js';

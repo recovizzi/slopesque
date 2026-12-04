@@ -6,6 +6,7 @@ import type {
   DocumentSchema,
   EFFECT_KINDS,
   EffectSchema,
+  FrameSpanSchema,
   FontKeySchema,
   FormatKeySchema,
   InkStrokeSchema,
@@ -18,6 +19,7 @@ import type {
   PtSchema,
   RectSchema,
   ShapeKindSchema,
+  STAMP_MODES,
   StampSchema,
   StrokeSchema,
   SubpathSchema,
@@ -64,7 +66,9 @@ export type LayerBase = Pick<
 >;
 export type Timeline = z.infer<typeof TimelineSchema>;
 export type Frame = Timeline['frames'][number];
+export type FrameSpan = z.infer<typeof FrameSpanSchema>;
 export type Stamp = z.infer<typeof StampSchema>;
+export type StampMode = (typeof STAMP_MODES)[number];
 export type Asset = z.infer<typeof AssetSchema>;
 export type Palette = z.infer<typeof PaletteSchema>;
 export type View = z.infer<typeof ViewSchema>;

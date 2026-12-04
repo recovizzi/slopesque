@@ -35,6 +35,8 @@ export interface AnimLimits {
   modestPixels: number;
   /** A frame's delay (ms): from `min` to `max` by `step`; a new frame gets `initial`. */
   delay: { min: number; max: number; step: number; initial: number };
+  /** Reducing an imported animation's size stops at this longest side (px; a smaller one is never enlarged). */
+  reducedSide: number;
 }
 
 export interface EditorLimits {
@@ -68,6 +70,7 @@ export const ANIM_LIMITS: AnimLimits = {
   pixels: 40_000_000,
   modestPixels: 20_000_000,
   delay: { min: 20, max: 10_000, step: 10, initial: 100 },
+  reducedSide: 320,
 };
 
 /** The longest side of any canvas. */
