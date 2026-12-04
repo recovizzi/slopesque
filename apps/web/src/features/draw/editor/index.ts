@@ -2,3 +2,7 @@
 // document and its blobs, and gets back the steps and a handle (types.ts).
 export type * from './types';
 export { DrawEditor } from './DrawEditor';
+// what the host's own imports share with the editor's (the creation window: a picture, an SVG)
+export { compressPicture, keptSide, type KeptPicture } from './import/picture';
+export { addDrawing, addPicture } from './import/place';
+export { ignoredLine, readSvg, type SvgDrawing } from './import/svg';

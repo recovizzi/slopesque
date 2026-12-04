@@ -7,6 +7,7 @@ import { act, cleanup, render, screen, waitFor, within } from '@testing-library/
 import userEvent from '@testing-library/user-event';
 import { emptyDocument, type DrawDocument } from '@slopesque/draw';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { useStore } from '../../../app/store';
 import { NO_APPS } from '../../apps/model';
 import { useApps } from '../../apps/store';
 import { DrawProjects } from './DrawProjects';
@@ -14,15 +15,21 @@ import { openInDraw } from './request';
 import { DAY_MS, type ProjectStore } from './storage';
 import { MemoryProjects } from './storage/memory';
 
-vi.mock('./picture', async original => ({
-  ...(await original<typeof import('./picture')>()),
-  // no canvas here: the picture kept as it is
-  compressPicture: vi.fn(async (p: { width: number; height: number; blob: Blob }) => ({
+vi.mock('../editor/import/picture', async original => ({
+  ...(await original<typeof import('../editor/import/picture')>()),
+  // no canvas here: the picture kept as it is (createImageBitmap's size, below)
+  compressPicture: vi.fn(async (blob: Blob) => ({
     id: 'a'.repeat(64),
-    blob: p.blob,
-    asset: { mime: 'image/png', w: p.width, h: p.height, bytes: p.blob.size },
+    blob,
+    asset: { mime: 'image/png', w: 640, h: 480, bytes: blob.size },
   })),
 }));
+// DOMPurify needs a real browser: the SVG parsed as it is here
+vi.mock('../editor/import/svg', async original => {
+  const real = await original<typeof import('../editor/import/svg')>();
+  const parse = (t: string) => new DOMParser().parseFromString(t, 'image/svg+xml').documentElement;
+  return { ...real, readSvg: (text: string) => real.readSvg(text, parse) };
+});
 
 const PNG = () => new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...Array(40).fill(0)])]);
 let scope = 0;
@@ -178,4 +185,28 @@ test('a request from another app: its picture turned as viewed; « Plus tard » 
   expect(doc.canvas).toMatchObject({ format: 'free', width: 480, height: 640, background: null });
   expect(doc.layers[0]).toMatchObject({ kind: 'image', w: 640, h: 480, t: { x: 240, y: 320, rotation: 90 } });
   expect(doc.layers[0].t.scaleX).toBeCloseTo(1);
+});
+
+test('an SVG on the home: read as vectors, « Libre » at its size, one vector layer; what was left out said', async () => {
+  const user = userEvent.setup();
+  const toast = vi.spyOn(useStore.getState(), 'toast');
+  render(<DrawProjects store={store} />);
+  await screen.findByText('Mes projets');
+  act(() => useApps.getState().launch('draw'));
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><circle cx="50" cy="50" r="40"/><text>a</text></svg>';
+  const paste = new Event('paste', { bubbles: true });
+  const file = new File([svg], 'logo.svg', { type: 'image/svg+xml' });
+  Object.defineProperty(paste, 'clipboardData', { value: { files: [file], getData: () => '' } });
+  document.body.dispatchEvent(paste);
+  const win = await screen.findByRole('dialog', { name: 'Partir d’une image : logo.svg' });
+  expect(within(win).getByText('1024 × 512 · s’agrandit jusqu’à 2048')).toBeTruthy();
+  expect(toast).toHaveBeenCalledWith('1 élément ignoré', 'neutral');
+  await user.click(within(win).getByRole('button', { name: 'Créer' }));
+  await waitFor(() => expect(screen.queryByText('Mes projets')).toBeNull());
+  const [p] = await store.list();
+  const doc = await opened(p.id);
+  expect(doc.canvas).toMatchObject({ format: 'free', width: 1024, height: 512 });
+  expect(doc.layers.map(l => l.kind)).toEqual(['vector']);
+  expect(doc.assets).toEqual({}); // never kept as a picture
 });

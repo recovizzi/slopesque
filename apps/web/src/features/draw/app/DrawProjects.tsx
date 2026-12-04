@@ -46,6 +46,7 @@ export function DrawProjects({ store, profile = FULL_PROFILE }: { store: Project
   const startPicture = async (blob: Blob, name: string | null, arrival: Arrival = null) => {
     const read = await readPicture(blob, name, arrival?.rotation ?? 0);
     if ('error' in read) return useStore.getState().fail(read.error);
+    if (read.note) useStore.getState().toast(read.note, 'neutral');
     withRoom(
       () => {
         dropPicture(creating?.picture ?? null); // a new picture replaces the one in the window
