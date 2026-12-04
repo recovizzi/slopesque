@@ -20,6 +20,8 @@ export type AppWithRequests = keyof AppRequests & string;
 export interface ReturnPath {
   label: string;
   icon: IconName;
+  /** The Toast once delivered (« Réponse envoyée »); « Dessin envoyé » when absent. */
+  done?: string;
   deliver(file: Blob): Promise<string | null>;
 }
 

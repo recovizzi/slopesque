@@ -2,8 +2,8 @@
 // Saving a project (openspec add-draw-app, « Enregistrement »; useSaver): 1 s after the last change, at once on
 // « Enregistrer », on `pagehide`, when the editor closes (the home waits for it); its thumbnail from the editor's
 // handle; a full device said in the title, the work kept and saved at the next try; a project just made saved once for
-// its thumbnail; the title renames; the export menu downloads. The editor is a stand-in with the real contract.
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+// its thumbnail; the title renames; the export window downloads. The editor is a stand-in with the real contract.
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { emptyDocument, type DrawDocument } from '@slopesque/draw';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ProjectEditor, type Editing } from './ProjectEditor';
@@ -165,12 +165,16 @@ test('working in memory only is said in the editor', () => {
   expect(title()).toContain('Pas de stockage sur cet appareil : télécharge ton dessin pour le garder.');
 });
 
-test('« Exporter » → « Télécharger en PNG »: the work at its size, named after the project', async () => {
+test('« Exporter » opens the export window; « Télécharger » saves the work at its size, named after the project', async () => {
   const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} }));
   mount();
   fireEvent.click(screen.getByRole('button', { name: 'Exporter' }));
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Télécharger en PNG' }));
+  const win = screen.getByRole('dialog', { name: 'Exporter et envoyer' });
   await tick(0);
+  fireEvent.click(
+    within(within(win).getByRole('region', { name: 'Télécharger' })).getByRole('button', { name: 'Télécharger' }),
+  );
   expect(still).toHaveBeenCalledWith({ maxSide: null, type: 'image/png', quality: 0.92, frame: null });
   expect(click).toHaveBeenCalledTimes(1);
   expect(document.querySelector<HTMLAnchorElement>('.dw-download')?.download).toBe('Bonne nuit.png');

@@ -10,10 +10,11 @@ import type { DrawDocument, EffectKind, FontKey, Layer, Rect } from '../types.js
 import { Defs, layerSvg } from './layer.js';
 import { cssString, el, escapeText, paint } from './xml.js';
 
-/** A font to embed: its family name and its woff2 file, in base64. */
+/** A font to embed: its family name and its woff2 files, in base64, each with the weights it covers (a CSS
+ *  `font-weight` descriptor: « 400 », a variable file's range « 400 700 »; absent: any). */
 export interface SvgFont {
   family: string;
-  woff2: string;
+  files: readonly { woff2: string; weight?: string }[];
 }
 export type SvgFonts = Partial<Readonly<Record<FontKey, SvgFont>>>;
 
@@ -34,6 +35,7 @@ const GENERIC: Readonly<Partial<Record<FontKey, string>>> = {
 };
 
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
+const WEIGHT = /^\d{3}( \d{3})?$/;
 
 /** The effects an SVG holds. */
 export const SVG_EFFECTS: readonly EffectKind[] = ['shadow', 'blur', 'gradient'];
@@ -63,10 +65,13 @@ function fontFaces(layers: readonly Layer[], fonts: SvgFonts): string {
   const faces: string[] = [];
   for (const key of used) {
     const f = fonts[key];
-    if (!f || !BASE64.test(f.woff2)) continue;
-    faces.push(
-      `@font-face{font-family:"${cssString(f.family)}";src:url(data:font/woff2;base64,${f.woff2}) format("woff2")}`,
-    );
+    for (const file of f?.files ?? []) {
+      if (!f || !BASE64.test(file.woff2)) continue;
+      const weight = file.weight && WEIGHT.test(file.weight) ? `;font-weight:${file.weight}` : '';
+      faces.push(
+        `@font-face{font-family:"${cssString(f.family)}"${weight};src:url(data:font/woff2;base64,${file.woff2}) format("woff2")}`,
+      );
+    }
   }
   return faces.join('');
 }

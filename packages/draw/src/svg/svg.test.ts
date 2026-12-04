@@ -44,21 +44,25 @@ function textDoc(text: string): DrawDocument {
 describe('the SVG of a document', () => {
   it('escapes a person’s text, keeps it a text, embeds its font', () => {
     const svg = toSvg(textDoc(`<script>alert('x')</script> & "Inès"\u0000\nligne 2 🌙`), {
-      caveat: { family: 'Caveat "Hand"', woff2: 'd09GMgABAAA=' },
+      caveat: { family: 'Caveat "Hand"', files: [{ woff2: 'd09GMgABAAA=', weight: '400 700' }] },
     });
     expect(wellFormed(svg)).toBe(true);
     expect(svg).not.toContain('<script');
     expect(svg).toContain(`&lt;script&gt;alert('x')&lt;/script&gt; &amp; "Inès"</tspan>`);
     expect(svg).toContain('ligne 2 🌙</tspan>');
     expect(svg).not.toContain('\u0000');
-    expect(svg).toContain('@font-face{font-family:"Caveat \\"Hand\\"";src:url(data:font/woff2;base64,d09GMgABAAA=)');
+    expect(svg).toContain(
+      '@font-face{font-family:"Caveat \\"Hand\\"";font-weight:400 700;src:url(data:font/woff2;base64,d09GMgABAAA=)',
+    );
     expect(svg).toContain('font-family="&quot;Caveat \\&quot;Hand\\&quot;&quot;, cursive"');
     expect(svg).toMatch(/font-weight="700" font-style="italic" text-anchor="end"/);
   });
 
   it('falls back on a generic family without the font, and refuses font data that is not base64', () => {
-    const svg = toSvg(textDoc('a'), { caveat: { family: 'X', woff2: 'a)b"}' } });
+    const svg = toSvg(textDoc('a'), { caveat: { family: 'X', files: [{ woff2: 'a)b"}' }] } });
     expect(svg).not.toContain('@font-face');
+    const odd = toSvg(textDoc('a'), { caveat: { family: 'X', files: [{ woff2: 'AAAA', weight: '400;}' }] } });
+    expect(odd).toContain('@font-face{font-family:"X";src:url(data:font/woff2;base64,AAAA)');
     expect(toSvg(textDoc('a'), {})).toContain('font-family="cursive"');
   });
 

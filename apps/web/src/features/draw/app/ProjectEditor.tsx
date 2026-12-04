@@ -1,12 +1,12 @@
 // A project open in the editor (openspec add-draw-app, « Enregistrement », design.md § 4): the reusable editor
 // (features/draw/editor) mounted with the full profile, one mounting per project (`key`), the host's slots filled —
-// the title (the project's name, a click renames it; its saving state) and the « envoyer » round (ExportMenu) —, each
+// the title (the project's name, a click renames it; its saving state) and the « envoyer » round (export/: the export window) —, each
 // step saved (useSaver). Closing never asks: what changed is saved, then the home is back.
 import { useRef, useState } from 'react';
 import { FULL_PROFILE, type BlobId, type DrawDocument } from '@slopesque/draw';
 import type { ReturnPath } from '../../apps/open';
 import { DrawEditor, type DrawEditorHandle } from '../editor';
-import { ExportMenu } from './ExportMenu';
+import { ExportButton } from './export/ExportButton';
 import { ProjectTitle } from './ProjectTitle';
 import type { ProjectMeta, ProjectStore } from './storage';
 import { useSaver } from './useSaver';
@@ -17,7 +17,7 @@ export interface Editing {
   blobs: ReadonlyMap<BlobId, Blob>;
   /** No thumbnail yet: saved once the editor can render it. */
   thumbless: boolean;
-  /** The return path of the request that made it (M3: the export window's first output). */
+  /** The return path of the request that made it (the export window's first output). */
   back: ReturnPath | null;
 }
 
@@ -53,7 +53,7 @@ export function ProjectEditor({ store, editing, onClose }: ProjectEditorProps) {
             }}
           />
         }
-        send={<ExportMenu handle={handle} name={name} />}
+        send={<ExportButton handle={handle} name={name} back={editing.back} />}
         handle={handle}
       />
     </div>
