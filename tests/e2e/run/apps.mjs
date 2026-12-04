@@ -47,8 +47,9 @@ export async function apps({ A, a, b }) {
       (await launcher.getByRole('button', { name: 'Navigateur', exact: true }).isEnabled()) &&
       (await launcher.getByRole('button', { name: 'Stickers et emoji', exact: true }).isEnabled()) &&
       (await launcher.getByRole('button', { name: 'Dessin, bientôt' }).isDisabled()) &&
-      (await launcher.locator('.tag', { hasText: 'Bientôt' }).count()) === 4,
-    'apps: 8 apps in the launcher, the Sondage, the Navigateur, Texte riche and Stickers et emoji ready, the 4 others « Bientôt » and disabled',
+      (await launcher.getByRole('button', { name: 'Paquets de cartes', exact: true }).isEnabled()) &&
+      (await launcher.locator('.tag', { hasText: 'Bientôt' }).count()) === 3,
+    'apps: 8 apps in the launcher, the Sondage, the Navigateur, Texte riche, Stickers et emoji and Paquets de cartes ready, the 3 others « Bientôt » and disabled',
   );
   check(
     await launcher.evaluate(l => {
