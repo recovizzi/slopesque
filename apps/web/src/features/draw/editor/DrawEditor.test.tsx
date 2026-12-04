@@ -2,7 +2,7 @@
 // The drawing editor mounted on a fake engine: the overlay of its profile, the shortcuts only while it has the focus,
 // the canvas' events turned into steps (`onChange`), the handle.
 import { FULL_PROFILE, type DrawDocument, type EditorProfile } from '@slopesque/draw';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { fakeKit } from './test/fake-engine';
@@ -79,6 +79,93 @@ describe('the shortcuts', () => {
     expect(onChange).not.toHaveBeenCalled();
     fireEvent.keyDown(root, { key: 'x' });
     expect(onChange).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the focus rule', () => {
+  test('a key typed in the chat (a field outside the editor) changes nothing', () => {
+    const { onChange, engine } = mount();
+    const chat = document.createElement('input');
+    document.body.append(chat);
+    for (const k of ['b', 'e', 'r', 'x', 'd', 'Delete', '?']) fireEvent.keyDown(chat, { key: k });
+    chat.remove();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(engine().current).toEqual({ kind: 'select' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  test('a key typed in an editor’s field (a layer’s name, a colour’s code) is the field’s', () => {
+    const { root, onChange } = mount();
+    const field = document.createElement('input');
+    root.append(field);
+    fireEvent.keyDown(field, { key: 'x' });
+    fireEvent.keyDown(field, { key: 'Delete' });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  test('while a text is written on the canvas, no shortcut', () => {
+    const { root, onChange, engine } = mount();
+    engine().writing = true;
+    fireEvent.keyDown(root, { key: 'x' });
+    fireEvent.keyDown(root, { key: 'r' });
+    fireEvent.keyDown(root, { key: 'z', ctrlKey: true });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(engine().current).toEqual({ kind: 'select' });
+    engine().writing = false;
+    fireEvent.keyDown(root, { key: 'x' });
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the grid and the help', () => {
+  test('the grid’s round opens its menu: the grid’s three settings and the guides', () => {
+    const { onChange } = mount();
+    fireEvent.click(screen.getByRole('button', { name: /Grille/ }));
+    const menu = screen.getByRole('menu', { name: 'Grille et repères' });
+    expect(menu.textContent).toContain('Aucune grille');
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Grille visible/ }));
+    expect(onChange.mock.calls.at(-1)![0].view.grid).toBe('visible');
+    expect(screen.queryByRole('menu', { name: 'Grille et repères' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Grille/ }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Repères intelligents/ }));
+    expect(onChange.mock.calls.at(-1)![0].view.guides).toBe(false);
+  });
+
+  test('Ctrl+’ goes round none, invisible, visible', () => {
+    const { root, onChange } = mount();
+    const seen = () => onChange.mock.calls.at(-1)![0].view.grid;
+    for (const grid of ['hidden', 'visible', 'off']) {
+      fireEvent.keyDown(root, { key: "'", ctrlKey: true });
+      expect(seen()).toBe(grid);
+    }
+  });
+
+  test('no grid in a profile without it', () => {
+    mount({ profile: { ...FULL_PROFILE, grid: false } });
+    expect(screen.queryByRole('button', { name: /Grille/ })).toBeNull();
+  });
+
+  test('F1, ? and Aide open the help; « ⋯ » → Aide et raccourcis opens it at the shortcuts', () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const { root } = mount();
+    const help = () => screen.queryByRole('dialog', { name: 'Dessin — l’aide' });
+    const close = () => fireEvent.click(within(help()!).getByRole('button', { name: 'Fermer' }));
+    fireEvent.keyDown(root, { key: 'F1' });
+    expect(help()).toBeTruthy();
+    close();
+    expect(help()).toBeNull();
+    fireEvent.keyDown(root, { key: '?', shiftKey: true });
+    expect(help()).toBeTruthy();
+    close();
+    fireEvent.click(screen.getByRole('button', { name: /^Aide/ }));
+    expect(help()).toBeTruthy();
+    expect(scroll).not.toHaveBeenCalled();
+    close();
+    fireEvent.click(screen.getByRole('button', { name: 'Plus d’outils' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Aide et raccourcis/ }));
+    expect(help()).toBeTruthy();
+    expect(scroll).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -1,0 +1,183 @@
+/* The help window (overlay/HelpWindow.tsx, help/): the card games' rules window, with the editor's own parts — a tool's
+   icon and text, drawn examples (SVG by React, coloured by the tokens through these classes), the shortcuts.
+   Its own colours: the checkerboard of a transparent board, the magenta of the guides and of a point's handles, and
+   the black and white an SVG mask reads (luminance, not a colour shown). */
+.draw-help {
+  --draw-check-a: var(--surface);
+  --draw-check-b: color-mix(in srgb, var(--muted) 20%, var(--surface));
+  --draw-guide: #e0359b;
+  --draw-mask-keep: #fff;
+  --draw-mask-cut: #000;
+  --draw-help-indent: 44px; /* the examples, under a tool's text (its icon's column and its gap) */
+  --draw-fig-text: 9px; /* a number in a drawn example */
+}
+.draw-help kbd {
+  padding: 1px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+.draw-help-tool {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+.draw-help-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+.draw-help-tool p {
+  margin: var(--space-1) 0 0;
+}
+.draw-help-more {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+/* the shortcuts: a group's title, then its keys and what they do */
+.draw-keys-group h4 {
+  margin: var(--space-5) 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+.draw-keys {
+  display: grid;
+  grid-template-columns: minmax(130px, 42%) 1fr;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.draw-keys dt,
+.draw-keys dd {
+  margin: 0;
+}
+.draw-keys kbd {
+  white-space: normal;
+}
+
+/* the examples */
+.draw-figs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+  margin: var(--space-2) 0 var(--space-4) var(--draw-help-indent);
+}
+.draw-fig {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 200px;
+  margin: 0;
+}
+.draw-fig svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.draw-fig figcaption {
+  max-width: 120px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.draw-fig-arrow {
+  color: var(--muted);
+  font-size: var(--text-xl);
+}
+.draw-fig-line,
+.draw-fig-ghost-line {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.draw-fig-ghost-line {
+  stroke: var(--accent);
+  stroke-dasharray: 3 3;
+}
+.draw-fig-handle {
+  stroke: var(--draw-guide);
+  stroke-width: 1.2;
+}
+.draw-fig-knob {
+  fill: var(--surface);
+  stroke: var(--draw-guide);
+  stroke-width: 1.2;
+}
+.draw-fig-anchor {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.draw-fig-fill {
+  fill: var(--accent-tint);
+}
+.draw-fig-edge {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.draw-fig-edge-on {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.draw-fig-solid {
+  fill: var(--accent);
+}
+.draw-fig-ghost {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 3 3;
+}
+.draw-fig-box {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 2 3;
+}
+.draw-fig-photo {
+  fill: var(--accent);
+  opacity: 0.75;
+}
+.draw-fig-check-a {
+  fill: var(--draw-check-a);
+}
+.draw-fig-check-b {
+  fill: var(--draw-check-b);
+}
+.draw-mask-keep {
+  fill: var(--draw-mask-keep);
+}
+.draw-mask-cut {
+  fill: var(--draw-mask-cut);
+}
+.draw-mask-cut-line {
+  fill: none;
+  stroke: var(--draw-mask-cut);
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+.draw-fig-frame {
+  fill: var(--surface);
+  stroke: var(--border);
+}
+.draw-fig-frame.is-on {
+  fill: var(--accent-tint);
+  stroke: var(--accent);
+}
+.draw-fig-num {
+  fill: var(--text);
+  font-size: var(--draw-fig-text);
+  text-anchor: middle;
+}
+.draw-fig-key {
+  fill: var(--accent);
+}

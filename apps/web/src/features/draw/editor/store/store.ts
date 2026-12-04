@@ -62,7 +62,8 @@ export interface EditorState {
   /** An animation's current frame (M4). */
   frame: Id | null;
   notice: EditorNotice | null;
-  help: boolean;
+  /** The help window: closed, open, or open at the shortcuts (« ⋯ » → « Aide et raccourcis »). */
+  help: boolean | 'keys';
   engine: DrawEngine | null;
   /** The off-screen renderer (a mix's picture, the layers' thumbnails); null: none (a test). */
   readonly renderer: DrawRenderer | null;

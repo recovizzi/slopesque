@@ -1,60 +1,77 @@
 // The help (spec « Aide »), in the card games' rules window (RulesModal, RulesSection, as they are): the principle,
-// one section per tool of the profile (from the registry), the shortcuts. A first version: the drawn examples, the
-// colours, the layers, the grid, the animation and the export come with M2 (2.20).
-import { RulesModal, RulesSection } from '../../../../design';
-import { LAYER_SHORTCUTS, LayersHelp } from '../layers/LayersHelp';
+// one section per tool of the profile (from the registry: its icon, its keys, its `help.body`), the other sections
+// (help/sections.tsx, filtered by the profile), the shortcuts (generated: help/shortcuts.ts). Opened from the top bar's
+// « i », by ? or F1, and by the tools' « ⋯ » → « Aide et raccourcis » (`help: 'keys'`: scrolled to the shortcuts).
+import { useEffect, useRef } from 'react';
+import type { EditorProfile } from '@slopesque/draw';
+import { Icon, RulesModal, RulesSection } from '../../../../design';
+import { HELP_SECTIONS } from '../help/sections';
+import { PRINCIPLE_HELP } from '../help/sections/principle';
+import type { HelpSection } from '../help/types';
+import { ShortcutList } from '../help/ShortcutList';
 import { useEditor, useEditorStore } from '../store/context';
 import { keyName, type ToolDef } from '../tools/types';
-import { ColourHelp } from './ColourHelp';
 
-/** The editor's own shortcuts, as the help lists them. */
-const SHORTCUTS: readonly [string, string][] = [
-  ['Ctrl+Z', 'Annuler'],
-  ['Ctrl+Maj+Z, Ctrl+Y', 'Rétablir'],
-  ['Suppr', 'Supprimer les calques choisis'],
-  ['Ctrl+D', 'Dupliquer'],
-  ['Flèches (Maj : 10 px)', 'Déplacer d’un pixel'],
-  ['Échap', 'Ne plus rien choisir'],
-  ['X', 'Échanger les couleurs'],
-  ['D', 'Noir et blanc, puis les couleurs d’avant'],
-  ['Espace + glisser', 'Déplacer la vue'],
-  ['Molette, pincement', 'Zoomer'],
-  ['Ctrl+0, Ctrl+1', 'Ajuster, 100 %'],
-  ["Ctrl+'", 'La grille'],
-  ['?, F1', 'L’aide'],
-];
-
-export function HelpWindow({ tools }: { tools: readonly ToolDef[] }) {
-  const store = useEditorStore();
-  const open = useEditor(s => s.help);
-  if (!open) return null;
+/** A tool's section: its icon, what it does, its gestures (`help.body`), its keys. */
+function ToolHelp({ tool }: { tool: ToolDef }) {
   return (
-    <RulesModal title="Dessin — aide" className="draw-help" onClose={() => store.getState().set({ help: false })}>
-      <RulesSection title="Le principe">
-        <p>
-          Chaque élément est un calque : une forme, un texte, une image, des traits. On le reprend, le déplace et le
-          modifie à tout moment ; Annuler revient 50 pas en arrière.
+    <div className="draw-help-tool">
+      <span className="draw-help-icon">
+        <Icon name={tool.icon} size={18} />
+      </span>
+      <div>
+        {typeof tool.help.body === 'string' ? <p>{tool.help.body}</p> : tool.help.body}
+        <p className="draw-help-more">
+          {tool.keys.map((k, i) => (
+            <span key={k.label}>
+              {i > 0 && ' · '}
+              <kbd>{keyName(k)}</kbd> {i > 0 && k.label}
+            </span>
+          ))}
         </p>
-      </RulesSection>
+      </div>
+    </div>
+  );
+}
+
+function HelpContent({
+  tools,
+  profile,
+  at,
+}: {
+  tools: readonly ToolDef[];
+  profile: EditorProfile;
+  at: 'top' | 'keys';
+}) {
+  const store = useEditorStore();
+  const keys = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (at === 'keys') keys.current?.scrollIntoView?.({ block: 'start' });
+  }, [at]);
+  const section = (s: HelpSection) => (
+    <RulesSection key={s.id} title={s.title}>
+      {s.body(profile)}
+    </RulesSection>
+  );
+  return (
+    <RulesModal title="Dessin — l’aide" className="draw-help" onClose={() => store.getState().set({ help: false })}>
+      {section(PRINCIPLE_HELP)}
       {tools.map(t => (
-        <RulesSection key={t.id} title={`${t.label} (${t.keys.map(keyName).join(', ')})`}>
-          {typeof t.help.body === 'string' ? <p>{t.help.body}</p> : t.help.body}
+        <RulesSection key={t.id} title={t.label}>
+          <ToolHelp tool={t} />
         </RulesSection>
       ))}
-      <LayersHelp />
-      <ColourHelp />
-      <RulesSection title="Raccourcis">
-        <dl className="draw-keys">
-          {[...SHORTCUTS, ...LAYER_SHORTCUTS].map(([keys, what]) => (
-            <div key={keys}>
-              <dt>
-                <kbd>{keys}</kbd>
-              </dt>
-              <dd>{what}</dd>
-            </div>
-          ))}
-        </dl>
+      {HELP_SECTIONS.filter(s => s.when?.(profile) ?? true).map(section)}
+      <RulesSection title={<span ref={keys}>Raccourcis clavier</span>}>
+        <ShortcutList profile={profile} tools={tools} />
       </RulesSection>
     </RulesModal>
   );
+}
+
+export function HelpWindow({ tools }: { tools: readonly ToolDef[] }) {
+  const open = useEditor(s => s.help);
+  const profile = useEditor(s => s.profile);
+  if (!open) return null;
+  return <HelpContent tools={tools} profile={profile} at={open === 'keys' ? 'keys' : 'top'} />;
 }

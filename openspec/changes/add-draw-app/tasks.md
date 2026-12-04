@@ -83,7 +83,7 @@ L'éditeur et l'application
 - [x] 2.11 [web] Toile et format (C) ; « Libre » qui grandit ; recadrage à l'export
 - [x] 2.12 [web] Flouter une zone (K) : calque `zone`, flou et pixels de ce qui est dessous
 - [x] 2.13 [draw] Aimantation : grille (16 px), repères (bords, centres, planche), Ctrl ; tests
-- [ ] 2.14 [web] Grille (aucune, invisible, visible), repères intelligents, Ctrl+'
+- [x] 2.14 [web] Grille (aucune, invisible, visible), repères intelligents, Ctrl+'
 - [x] 2.15 [web] Couleurs : barre fine, nuancier (16 rapides, 8 récentes, pipette, code), X, D en bascule, recolorer
       la sélection, croisement animé
 - [x] 2.16 [web] Couleur avancée : `ColorPicker`, opacité, effets Ombre, Dégradé, Flou (Vitré, Grain « Bientôt »),
@@ -93,9 +93,9 @@ L'éditeur et l'application
 - [x] 2.18 [draw] `planMix` : vecteur composé (transformations dans les points), booléen, image ; tests
 - [x] 2.19 [web] Mixer en vecteur, Combiner (paper-core à la demande), Mixer en image et Pixelliser sans saut (pixels
       entiers, angle rendu autour du centre) ; vérification au pixel en e2e
-- [ ] 2.20 [web] Aide : `RulesModal`, une section par outil (depuis le registre), exemples dessinés, raccourcis ; ?, F1
-- [ ] 2.21 [web] Raccourcis seulement avec le focus (ignorés dans un champ et pendant l'écriture d'un texte)
-- [ ] 2.22 [web] 360 px (options au-dessus des couleurs, « ⋯ », pastille et tiroir des calques) et panneau bas ;
+- [x] 2.20 [web] Aide : `RulesModal`, une section par outil (depuis le registre), exemples dessinés, raccourcis ; ?, F1
+- [x] 2.21 [web] Raccourcis seulement avec le focus (ignorés dans un champ et pendant l'écriture d'un texte)
+- [x] 2.22 [web] 360 px (options au-dessus des couleurs, « ⋯ », pastille et tiroir des calques) et panneau bas ;
       `prefers-reduced-motion`
 - [ ] 2.23 [e2e] Étapes `draw/` : encre (Encre 1, Maj → Encre 2), points + Ctrl+Z, texte, gomme, mixer sans saut, D,
       X, glissement du rond, focus du chat, 360 px et 420 px de haut ; captures

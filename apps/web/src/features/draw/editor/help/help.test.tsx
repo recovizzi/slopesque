@@ -1,0 +1,127 @@
+// @vitest-environment happy-dom
+// The help: its sections follow the profile (the tools of the registry, the parts it has), the shortcuts are generated
+// from the registry and the editor's commands and held to what the editor does with a key, the examples are drawn.
+import { render, cleanup, screen, within } from '@testing-library/react';
+import { FULL_PROFILE, type EditorProfile } from '@slopesque/draw';
+import { afterEach, describe, expect, test } from 'vitest';
+import { commandFor } from '../keys';
+import { HelpWindow } from '../overlay/HelpWindow';
+import { EditorContext } from '../store/context';
+import { storeOf, blank } from '../test/docs';
+import { toolsFor } from '../tools/registry';
+import { Combines, EraserExample, MixExample, PointKinds, RangeExample } from './figures';
+import { SHORTCUTS, shortcutGroups } from './shortcuts';
+
+afterEach(cleanup);
+
+const BARE: EditorProfile = {
+  ...FULL_PROFILE,
+  tools: ['select'],
+  grid: false,
+  animation: null,
+  mix: { vector: false, booleans: false, raster: false },
+  effects: [],
+};
+
+function open(profile: EditorProfile, help: boolean | 'keys' = true) {
+  const store = storeOf(blank(), profile);
+  store.getState().set({ help });
+  render(
+    <EditorContext value={store}>
+      <HelpWindow tools={toolsFor(profile)} />
+    </EditorContext>,
+  );
+  return within(screen.getByRole('dialog', { name: 'Dessin — l’aide' }));
+}
+const titles = (w: ReturnType<typeof open>) => w.getAllByRole('heading', { level: 3 }).map(h => h.textContent);
+
+describe('the sections', () => {
+  test('the principle, a section per tool of the profile, the parts it has, the shortcuts', () => {
+    const t = titles(open(FULL_PROFILE));
+    expect(t[0]).toBe('Le principe');
+    for (const name of ['Sélection', 'Formes', 'Main', 'Loupe']) expect(t).toContain(name);
+    for (const name of ['Les calques', 'Mixer, combiner, pixelliser', 'Couleurs et effets', 'La grille et les repères', 'L’animation'])
+      expect(t).toContain(name);
+    expect(t.at(-1)).toBe('Raccourcis clavier');
+  });
+
+  test('only the tools and the parts of the profile', () => {
+    const t = titles(open(BARE));
+    expect(t).toContain('Sélection');
+    for (const gone of ['Formes', 'Main', 'La grille et les repères', 'L’animation']) expect(t).not.toContain(gone);
+    const w = within(document.body);
+    expect(w.queryByText(/Combiner/)).toBeNull();
+  });
+
+  test('the tool’s own text and keys come from the registry', () => {
+    const w = open(FULL_PROFILE);
+    expect(w.getAllByText('Maj+L').length).toBeGreaterThan(0);
+    expect(w.getByText(/Ctrl : sans aimantation/)).toBeTruthy();
+  });
+
+  test('nothing when closed', () => {
+    const store = storeOf(blank());
+    render(
+      <EditorContext value={store}>
+        <HelpWindow tools={toolsFor(FULL_PROFILE)} />
+      </EditorContext>,
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('the shortcuts', () => {
+  const rows = (p: EditorProfile) => shortcutGroups(p, toolsFor(p)).flatMap(g => g.rows.map(r => r.keys));
+
+  test('the tools’ keys come from the registry, one row per key', () => {
+    const tools = shortcutGroups(FULL_PROFILE, toolsFor(FULL_PROFILE))[0];
+    expect(tools.title).toBe('Outils');
+    expect(tools.rows.map(r => r.keys)).toEqual(expect.arrayContaining(['V', 'U', 'R', 'O', 'L', 'Maj+L', 'H', 'Z']));
+    expect(rows(BARE)).toContain('V');
+    expect(rows(BARE)).not.toContain('U');
+  });
+
+  test('the grid’s and the animation’s keys only with their profile', () => {
+    expect(rows(FULL_PROFILE)).toEqual(expect.arrayContaining(['Ctrl+’', 'Entrée']));
+    expect(rows(BARE)).not.toContain('Ctrl+’');
+    expect(rows(BARE)).not.toContain('Entrée');
+    expect(rows(BARE)).not.toContain('Ctrl+E');
+  });
+
+  test('every listed key that has a command is one the editor answers', () => {
+    const tools = toolsFor(FULL_PROFILE);
+    const probed = SHORTCUTS.flatMap(g => g.rows).filter(r => r.probe);
+    expect(probed.length).toBeGreaterThan(8);
+    for (const r of probed) {
+      const e = { key: '', ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...r.probe };
+      expect(commandFor(e, tools), r.keys).not.toBeNull();
+    }
+  });
+
+  test('opened at the shortcuts, the window lists them', () => {
+    const w = open(FULL_PROFILE, 'keys');
+    expect(w.getByText('Raccourcis clavier')).toBeTruthy();
+    expect(w.getByText('Échanger la principale et la secondaire')).toBeTruthy();
+  });
+});
+
+describe('the examples', () => {
+  test('drawn with SVG, with no colour of their own', () => {
+    const { container } = render(
+      <>
+        <PointKinds />
+        <MixExample />
+        <Combines />
+        <EraserExample />
+        <RangeExample />
+      </>,
+    );
+    expect(container.querySelectorAll('svg').length).toBeGreaterThanOrEqual(12);
+    expect(container.querySelectorAll('figcaption').length).toBeGreaterThanOrEqual(12);
+    for (const el of container.querySelectorAll('[fill], [stroke], [style]')) {
+      expect(el.getAttribute('fill') ?? '').not.toMatch(/^#|rgb/);
+      expect(el.getAttribute('stroke') ?? '').not.toMatch(/^#|rgb/);
+      expect(el.getAttribute('style')).toBeNull();
+    }
+  });
+});

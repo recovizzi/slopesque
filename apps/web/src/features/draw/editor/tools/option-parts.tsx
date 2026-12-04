@@ -1,8 +1,8 @@
 // Pieces of the tools' options bars, shared so that every bar reads the same: a labelled slider with its value, and a
 // choice among icons — the glass Segmented, or in a compact bar (a narrow panel) one button showing the choice that
-// opens the list.
-import { useState } from 'react';
-import { Icon, IconButton, Menu, MenuItem, Popover, Range, Segmented, type IconName } from '../../../../design';
+// opens the list —, and the « ⋯ » that keeps a tool's secondary options out of a compact bar.
+import { useState, type ReactNode } from 'react';
+import { Glass, Icon, IconButton, Menu, MenuItem, Popover, Range, Segmented, type IconName } from '../../../../design';
 
 /** What every tool's `Options` gets from the bar. */
 export interface OptionsProps {
@@ -101,6 +101,35 @@ export function OptionChoice<T extends string>({
           </MenuItem>
         ))}
       </Menu>
+    </Popover>
+  );
+}
+
+/** A tool's secondary options: laid out in the bar as they are; in a compact bar (a narrow panel), behind a « ⋯ » that
+ *  opens them in a panel above it, with their labels (`children` gets the `compact` the controls are drawn with). */
+export function OptionsMore({ compact, children }: { compact: boolean; children(compact: boolean): ReactNode }) {
+  const [open, setOpen] = useState(false);
+  if (!compact) return children(false);
+  return (
+    <Popover
+      open={open}
+      onClose={() => setOpen(false)}
+      className="draw-options-more"
+      trigger={
+        <IconButton
+          icon="more"
+          tone="glass"
+          label="Autres réglages"
+          tip
+          aria-haspopup="true"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        />
+      }
+    >
+      <Glass className="draw-options-panel" role="group" aria-label="Autres réglages">
+        {children(false)}
+      </Glass>
     </Popover>
   );
 }

@@ -15,6 +15,7 @@ export class FakeEngine implements DrawEngine {
   zoomed: number[] = [];
   /** The texts the editor asked to write (the test ends a writing with `emit(l => l.written?.(…))`). */
   writes: TextLayer[] = [];
+  /** A text is being written on the canvas (a test sets it). */
   writing = false;
   private readonly listeners = new Set<EngineEvents>();
 
