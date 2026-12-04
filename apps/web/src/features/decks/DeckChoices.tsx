@@ -1,8 +1,8 @@
 // « Paramètres de partie » → « Apparence des cartes » (openspec: add-decks-app): the host chooses the trumps (the
-// Tarot only) and the back (every card game) among the creations of the room's current members, « Classique »
-// (Slopesque's own) always first. Two RichSelects: a set's option shows its creator above on the left (his colour),
-// its name, x/22 when partial, then its 22 cards in a Marquee that scrolls while the option is hovered; a back's, a
-// grid of three. From the next deal, for the whole table. « Créer les tiens » opens the app. The others read the
+// Tarot only), the back and the robots' names (every card game) among the creations of the room's current members,
+// « Classique » (Slopesque's own) always first. Three RichSelects: a set's option shows its creator above on the left
+// (his colour), its name, x/22 when partial, then its 22 cards in a Marquee that scrolls while the option is hovered;
+// a back's, a grid of three; a set of names', as a set's, its ten names as robot pills in the Marquee. From the next deal, for the whole table. « Créer les tiens » opens the app. The others read the
 // choice (DeckInfo, in place of the controls).
 import type { CardGameKey, DeckKind, RoomDeckView } from '@slopesque/shared';
 import { request } from '../../app/net';
@@ -11,6 +11,7 @@ import { Button, Dot, Field, Icon, Marquee, Note, RichSelect, cssVars, type Rich
 import { useApps } from '../apps/store';
 import { BackFace } from '../cards/PlayingCard';
 import { TrumpCard } from '../cards/tarot/TarotCard';
+import { BotsRow } from './BotPills';
 import { drawn, ORDER } from './model';
 import { ofKind, useLookChoice, useOwner, useRoomDecks } from './room';
 
@@ -27,11 +28,11 @@ export const TrumpRow = ({ d, run = 'hover' }: { d: RoomDeckView | null; run?: '
 );
 
 /** Whose creation: his name in his colour and its name (« Classique, par défaut » for none). */
-export function OwnerLine({ d, who }: { d: RoomDeckView | null; who: Owner | null }) {
+export function OwnerLine({ d, who, bots }: { d: RoomDeckView | null; who: Owner | null; bots?: boolean }) {
   if (!d || !who)
     return (
       <span className="dk-owner">
-        <Icon name="cards" />
+        <Icon name={bots ? 'bot' : 'cards'} />
         <b>Classique</b>
         <span className="dk-set">par défaut</span>
       </span>
@@ -46,6 +47,19 @@ export function OwnerLine({ d, who }: { d: RoomDeckView | null; who: Owner | nul
 }
 
 const named = (d: RoomDeckView | null, who: Owner | null) => (d && who ? `${d.name}, de ${who.full}` : 'Classique');
+/** A set of names' option: its creator above, then its ten names scrolling on hover (null: Slopesque's). */
+const botsOption = (d: RoomDeckView | null, who: Owner | null): RichOption<string> => ({
+  id: d?.id ?? CLASSIC,
+  label: `${named(d, who)} : ${(d?.names ?? []).join(', ') || 'les robots de Slopesque'}`,
+  node: (
+    <>
+      <span className="dk-opt-head">
+        <OwnerLine d={d} who={who} bots />
+      </span>
+      <BotsRow names={d?.names ?? null} />
+    </>
+  ),
+});
 
 export function DeckChoices({ game, host }: { game: CardGameKey; host: boolean }) {
   const list = useRoomDecks(),
@@ -56,9 +70,11 @@ export function DeckChoices({ game, host }: { game: CardGameKey; host: boolean }
     if (!r.ok) useStore.getState().fail(r.error);
   };
   const sets = [null, ...ofKind(list, 'trumps')],
-    backs = [null, ...ofKind(list, 'back')];
+    backs = [null, ...ofKind(list, 'back')],
+    bots = [null, ...ofKind(list, 'bots')];
   const t = sets.find(d => d?.id === choice.trumps) ?? null,
-    b = backs.find(d => d?.id === choice.back) ?? null;
+    b = backs.find(d => d?.id === choice.back) ?? null,
+    r = bots.find(d => d?.id === choice.bots) ?? null;
   const setOption = (d: RoomDeckView | null): RichOption<string> => {
     const who = d && owner(d.owner),
       n = d ? drawn(d) : 22;
@@ -129,9 +145,26 @@ export function DeckChoices({ game, host }: { game: CardGameKey; host: boolean }
           }
         />
       </Field>
+      <Field as="div" label="Noms des robots">
+        <RichSelect
+          label="Noms des robots"
+          value={r?.id ?? CLASSIC}
+          options={bots.map(d => botsOption(d, d && owner(d.owner)))}
+          onChange={id => void pick('bots', id)}
+          disabled={!host}
+          className="dk-pick"
+          face={
+            <>
+              <OwnerLine d={r} who={r && owner(r.owner)} bots />
+              <BotsRow names={r?.names ?? null} run="off" />
+            </>
+          }
+        />
+      </Field>
       <Note>
         Les créations des joueurs du salon, faites dans l’application Paquets de cartes ; « Classique » : celles de
-        Slopesque. Pour toute la table, à partir de la donne suivante.
+        Slopesque. Pour toute la table, à partir de la donne suivante (les noms des robots : de la partie suivante au
+        Hold’em et à la Coinche).
       </Note>
       <Button
         variant="ghost"
@@ -152,7 +185,8 @@ export function DeckInfo({ game }: { game: CardGameKey }) {
     choice = useLookChoice(),
     owner = useOwner();
   const t = ofKind(list, 'trumps').find(d => d.id === choice.trumps) ?? null,
-    b = ofKind(list, 'back').find(d => d.id === choice.back) ?? null;
+    b = ofKind(list, 'back').find(d => d.id === choice.back) ?? null,
+    r = ofKind(list, 'bots').find(d => d.id === choice.bots) ?? null;
   return (
     <div className="dk-info">
       {game === 'tarot' && (
@@ -169,6 +203,13 @@ export function DeckInfo({ game }: { game: CardGameKey }) {
         <span className="dk-info-back">
           <BackFace back={b} className="dk-mini md" />
           <OwnerLine d={b} who={b && owner(b.owner)} />
+        </span>
+      </div>
+      <div className="dk-info-row">
+        <span className="ro-label">Noms des robots</span>
+        <span className="dk-info-set">
+          <OwnerLine d={r} who={r && owner(r.owner)} bots />
+          <BotsRow names={r?.names ?? null} />
         </span>
       </div>
     </div>

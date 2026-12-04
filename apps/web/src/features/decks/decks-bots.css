@@ -1,0 +1,129 @@
+/* The robots' names of the Paquets de cartes app (BotPills, BotsEditor): a set on the felt as three robot pills (the
+   card table's SeatPill) one above the other, a little turned; the editor's ten pills on the felt, a name edited on
+   its pill, the grip and the rank on its left, a fault in red under it; the pills of a set in the host's list
+   (deck-choices.css: the row is the library's Marquee). The pills' own look: features/cards (cards.css, seats.css). */
+:root {
+  --dk-bots-step: 22px; /* how far below the one behind each pill of a group lies */
+  --dk-bot-mini-w: 124px; /* a pill in the host's list */
+  --dk-bots-list-w: 340px; /* the editor's column of pills */
+}
+/* a group on the felt: the third name at the back, the first in front */
+.dk-bots {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.dk-bots > .dk-bot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  box-shadow: var(--shadow-sm);
+}
+.dk-bots > .dk-bots-3 {
+  top: 0;
+  transform: translateZ(-12px) translateX(6%) rotate(-5deg);
+}
+.dk-bots > .dk-bots-2 {
+  top: var(--dk-bots-step);
+  transform: translateZ(-6px) translateX(-4%) rotate(3deg);
+}
+.dk-bots > .dk-bots-1 {
+  top: calc(2 * var(--dk-bots-step));
+  transform: translateZ(2px) rotate(-2deg);
+}
+@media (max-width: 480px) {
+  :root {
+    --dk-bots-step: 20px;
+  }
+}
+
+/* the editor: the ten pills on the felt, in a column */
+.dk-bots-felt {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  margin: 0 var(--space-6) var(--space-4);
+}
+.dk-bots-scroll {
+  flex: 1;
+  min-height: 0;
+}
+.dk-bots-list {
+  list-style: none;
+  max-width: var(--dk-bots-list-w);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.dk-bots-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.dk-bots-grip {
+  margin-top: var(--space-3);
+  color: var(--felt-text);
+}
+.dk-bots-rank {
+  flex: none;
+  width: 1.6em;
+  margin-top: var(--space-5);
+  text-align: right;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--felt-text);
+}
+.dk-bots-cell {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.dk-bot-edit {
+  align-self: stretch;
+}
+.dk-bot-edit.is-wrong {
+  border-color: var(--danger);
+}
+.dk-bot-input {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-1) var(--space-3);
+  border-color: transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+}
+.dk-bot-input:hover {
+  border-color: var(--border);
+}
+.dk-bot-input:focus {
+  background: var(--paper);
+}
+.dk-bot-problem {
+  margin-left: var(--space-6);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--danger);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.dk-bots-wrong {
+  margin-right: auto;
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+/* a set's names in the host's list: pills of the same width */
+.dk-bot-mini {
+  flex: none;
+  width: var(--dk-bot-mini-w);
+}

@@ -48,7 +48,12 @@ export function BackEditor({ design, narrow, full, name: first, onBack, onDelete
     const n = name.trim() || first;
     let ok = true;
     if (!design)
-      ok = !!(await change('decks:create', { kind: 'back', name: n, back: { mediaId: mediaId!, edge, mirror } }));
+      ok = !!(await change('decks:create', {
+        kind: 'back',
+        name: n,
+        back: { mediaId: mediaId!, edge, mirror },
+        names: null,
+      }));
     else {
       if (mediaId) ok = !!(await change('decks:card', { id: design.id, card: 0, mediaId }));
       if (ok && (edge !== design.edge || mirror !== design.mirror))

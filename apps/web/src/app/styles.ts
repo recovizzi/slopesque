@@ -96,6 +96,7 @@ import '../features/stickers/stickers.css';
 import '../features/decks/decks.css';
 import '../features/decks/decks-frame.css';
 import '../features/decks/deck-choices.css';
+import '../features/decks/decks-bots.css';
 import '../features/richtext/view/doc.css';
 import '../features/richtext/view/table.css';
 import '../features/richtext/richtext.css';

@@ -8,10 +8,11 @@ import { useStore } from '../../app/store';
 
 const CLASSIC = 'null';
 
-/** The trumps' pictures (« 0 » the Excuse … « 21 ») and the back the table shows (null: Classique). */
+/** The trumps' pictures (« 0 » the Excuse … « 21 ») and the back the table shows (null: Classique); the robots'
+ *  names are the seats' own (the server's). */
 export function useTableLook(): CardsLook {
   const key = useStore(s => (s.device.classicCards ? CLASSIC : JSON.stringify(s.room?.cards.look ?? null)));
-  return useMemo(() => (JSON.parse(key) as CardsLook | null) ?? { trumps: null, back: null }, [key]);
+  return useMemo(() => (JSON.parse(key) as CardsLook | null) ?? { trumps: null, back: null, bots: null }, [key]);
 }
 
 /** A creation's pictures by card (the trumps'). */

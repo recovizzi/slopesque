@@ -35,8 +35,9 @@ export const SeatLabel = ({ p }: { p: Pick<Seated, 'name' | 'bot'> }) => (
 
 interface SeatPillProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   p: Seated;
-  /** A <div> when the pill is a part of the seat's place (the Hold'em: the pill, then the bet under it). */
-  as?: 'li' | 'div';
+  /** A <div> when the pill is a part of the seat's place (the Hold'em: the pill, then the bet under it); a <span> in a
+   *  button (a list's face: the Paquets de cartes' robots' names). */
+  as?: 'li' | 'div' | 'span';
   /** The line under the name (badges, a state); left out when empty. */
   sub?: ReactNode;
   /** On the right (the count of the seat's cards…). */
@@ -45,10 +46,23 @@ interface SeatPillProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   mark?: ReactNode;
   /** Floats under the pill (« Exclure ? »). */
   extra?: ReactNode;
+  /** In place of the name: its field (the robots' names of the Paquets de cartes app, edited on their pill). */
+  name?: ReactNode;
 }
 
 /** A seat's pill, the same size for all (the row shares the table's width). */
-export function SeatPill({ p, as: Tag = 'li', className, sub, side, mark, extra, style, ...rest }: SeatPillProps) {
+export function SeatPill({
+  p,
+  as: Tag = 'li',
+  className,
+  sub,
+  side,
+  mark,
+  extra,
+  name,
+  style,
+  ...rest
+}: SeatPillProps) {
   return (
     <Tag
       className={cls('cg-seat', p.hue === null && 'is-robot', className)}
@@ -66,9 +80,11 @@ export function SeatPill({ p, as: Tag = 'li', className, sub, side, mark, extra,
         className="seat-avatar"
       />
       <span className="seat-main">
-        <span className="seat-name" title={p.name}>
-          {p.name}
-        </span>
+        {name ?? (
+          <span className="seat-name" title={p.name}>
+            {p.name}
+          </span>
+        )}
         {filled(sub) && <span className="seat-sub">{sub}</span>}
       </span>
       {filled(side) && <span className="seat-side">{side}</span>}

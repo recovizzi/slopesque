@@ -30,7 +30,8 @@ export const useDecks = create<DecksStore>((set, get) => ({
   },
 }));
 
-type Changing = 'decks:create' | 'decks:rename' | 'decks:card' | 'decks:swap' | 'decks:back' | 'decks:duplicate';
+type Changing =
+  'decks:create' | 'decks:rename' | 'decks:card' | 'decks:swap' | 'decks:back' | 'decks:names' | 'decks:duplicate';
 
 /** A change of a creation: its new state kept, or null (the refusal said). */
 export async function change<N extends Changing>(name: N, ...args: IntentArgs<N>): Promise<DeckView | null> {

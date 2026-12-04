@@ -16,9 +16,11 @@ export const cardName = (n: number) => (n ? `Atout ${n}` : 'Excuse');
 /** How many cards of a creation have a picture. */
 export const drawn = (d: { cards: Record<string, unknown> }) => Object.keys(d.cards).length;
 
-/** A new creation's name: « Atouts de Hugo », « Dos de Hugo », numbered after the first (« Atouts de Hugo 2 »). */
+const WHAT: Record<DeckView['kind'], string> = { trumps: 'Atouts', back: 'Dos', bots: 'Robots' };
+/** A new creation's name: « Atouts de Hugo », « Dos de Hugo », « Robots de Hugo », numbered after the first
+ *  (« Atouts de Hugo 2 »). */
 export function newName(kind: DeckView['kind'], me: string, taken: readonly string[]) {
-  const base = `${kind === 'trumps' ? 'Atouts' : 'Dos'} de ${me || 'moi'}`.slice(0, DECK_NAME_MAX - 3);
+  const base = `${WHAT[kind]} de ${me || 'moi'}`.slice(0, DECK_NAME_MAX - 3);
   if (!taken.includes(base)) return base;
   for (let i = 2; ; i++) if (!taken.includes(`${base} ${i}`)) return `${base} ${i}`;
 }

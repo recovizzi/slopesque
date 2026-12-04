@@ -97,7 +97,7 @@ test('preDealTitle: the game and its seats', () => {
   const s: CardsView['settings'] = {
     ...{ tdc: 5, tarot: 4, holdem: 6, coinche: 4 },
     ...{ bots: 'moyen', dealMode: 'random', holdemRules: { stack: 1000, every: 10 }, coincheTarget: 1000 },
-    look: { trumps: null, back: null },
+    look: { trumps: null, back: null, bots: null },
   };
   expect(['tdc', 'tarot', 'holdem', 'coinche'].map(g => preDealTitle(g as 'tdc', s))).toEqual([
     'Trou du cul à 5',
