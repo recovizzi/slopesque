@@ -7,12 +7,19 @@ import { Segmented } from '../../../../design';
 import { nodeOf } from '../engine/nodes';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
 import type { EditorStore } from '../store/store';
+import type { OptionsProps } from './option-parts';
 import { defineTool } from './types';
 
-export const NODE_KINDS: readonly { value: NodeKind; label: string; title: string }[] = [
-  { value: 'corner', label: 'Angle', title: 'Angle : des poignées libres' },
-  { value: 'smooth', label: 'Lisse', title: 'Lisse : des poignées alignées' },
-  { value: 'symmetric', label: 'Symétrique', title: 'Symétrique : des poignées alignées, de même longueur' },
+/** The three kinds of node; `short`: in a compact bar. */
+export const NODE_KINDS: readonly { value: NodeKind; label: string; short: string; title: string }[] = [
+  { value: 'corner', label: 'Angle', short: 'Angle', title: 'Angle : des poignées libres' },
+  { value: 'smooth', label: 'Lisse', short: 'Lisse', title: 'Lisse : des poignées alignées' },
+  {
+    value: 'symmetric',
+    label: 'Symétrique',
+    short: 'Sym.',
+    title: 'Symétrique : des poignées alignées, de même longueur',
+  },
 ];
 
 /** Removes the chosen node (Suppr with Points); false: no node chosen, the key goes on. */
@@ -25,7 +32,7 @@ export function deleteChosenNode(store: EditorStore): boolean {
   return true;
 }
 
-function PointOptions() {
+function PointOptions({ compact }: OptionsProps) {
   const store = useEditorStore();
   const doc = useDoc();
   const selection = useEditor(s => s.selection);
@@ -39,7 +46,7 @@ function PointOptions() {
         tone="glass"
         label="Type du point"
         value={node.kind}
-        options={NODE_KINDS.map(k => ({ ...k }))}
+        options={NODE_KINDS.map(k => ({ value: k.value, label: compact ? k.short : k.label, title: k.title }))}
         onChange={kind => store.getState().apply(setNodeKind(doc, chosen.id, chosen, kind))}
       />
     </span>
