@@ -8,6 +8,7 @@ import type { DecodeFailure, DecodeRequest, DecodeResponse, DecodedInfo } from '
 async function decode(r: DecodeRequest): Promise<{ info: DecodedInfo; indices: number[]; frames: ImageBitmap[] }> {
   const decoder = new ImageDecoder({ data: await r.blob.arrayBuffer(), type: r.type });
   try {
+    await decoder.tracks.ready;
     await decoder.completed;
     const track = decoder.tracks.selectedTrack;
     const count = Math.max(1, track?.frameCount ?? 1);
