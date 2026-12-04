@@ -8,3 +8,6 @@ export const KitItem = ({ label, children }: { label: string; children: ReactNod
     <figcaption>{label}</figcaption>
   </figure>
 );
+
+/** The 22 trumps of a Tarot, the Excuse first: a row of cards (the Marquee and RichSelect sections). */
+export const TRUMPS = [0, ...Array.from({ length: 21 }, (_, i) => i + 1)];

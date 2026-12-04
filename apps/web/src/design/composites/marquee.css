@@ -1,0 +1,64 @@
+/* Marquee (composites/Marquee.tsx): a row of items that scrolls on forever. The root (.marquee: .is-loop, the
+   doubled row that loops; .is-off, one row clipped; .is-still, one row in a horizontal ScrollArea under
+   prefers-reduced-motion) clips and fades its edges; .marquee-track holds the two halves (.marquee-row, the second one
+   aria-hidden), moved by translateX(-50%): paused, running only while the pointer is over the marquee or over its
+   direct parent. Each half ends with the gap, so both halves have the same width and the loop has no jump.
+   Custom properties, set on the owner's class (or above it): --marquee-gap (between the items), --marquee-fade (the
+   faded edges' width), --marquee-time (one turn: the `duration` prop), --marquee-mask (the mask's ink: only its alpha
+   counts). */
+:root {
+  --marquee-mask: #000;
+}
+.marquee {
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--marquee-mask) var(--marquee-fade, 5%),
+    var(--marquee-mask) calc(100% - var(--marquee-fade, 5%)),
+    transparent
+  );
+}
+.marquee.is-loop,
+.marquee.is-off {
+  display: block; /* a span (it may sit in a button); .is-still is a ScrollArea's root, its own display */
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+}
+.marquee-row {
+  display: flex;
+  align-items: center;
+  gap: var(--marquee-gap, var(--space-2));
+}
+.marquee-track > .marquee-row {
+  flex: none;
+}
+.marquee.is-loop .marquee-row {
+  padding-right: var(--marquee-gap, var(--space-2)); /* the gap after the last item: the two halves the same width */
+}
+.marquee.is-loop > .marquee-track {
+  animation: marquee-loop var(--marquee-time, 24s) linear infinite;
+  animation-play-state: paused;
+}
+.marquee.is-loop:hover > .marquee-track,
+:hover > .marquee.is-loop > .marquee-track {
+  animation-play-state: running;
+}
+@keyframes marquee-loop {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* under prefers-reduced-motion, the component renders a ScrollArea instead (.is-still); this covers a change of the
+   setting before it renders again */
+@media (prefers-reduced-motion: reduce) {
+  .marquee.is-loop > .marquee-track {
+    animation: none;
+  }
+  .marquee.is-loop .marquee-row[aria-hidden] {
+    display: none;
+  }
+}

@@ -28,6 +28,7 @@ if (!useStore.getState().room)
       stickers: [],
       emoji: [],
       hostId: 'hugo',
+      cards: { look: { trumps: null, back: null } } as RoomState['cards'], // the cards' look (the table's pieces)
     } as Partial<RoomState> as RoomState,
   });
 

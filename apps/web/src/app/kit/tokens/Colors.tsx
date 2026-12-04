@@ -26,6 +26,11 @@ const FIXED = [
   '--presence-gone',
   '--star',
   '--backdrop',
+  '--felt',
+  '--felt-dark',
+  '--felt-line',
+  '--felt-text',
+  '--gold',
 ];
 
 const Swatch = ({ name }: { name: string }) => (

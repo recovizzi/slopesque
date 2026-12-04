@@ -1,0 +1,19 @@
+/* Felt: the green felt of the card games (.felt; .felt.sm, a small strip): the felt tokens' radial gradient, its rim
+   and depth (--felt-shadow), its text colour (--felt-text), its content clipped and placed against it (position:
+   relative). Custom properties, set on the owner's class (or above it): --felt-radius (its corners: --radius-2xl, small
+   --radius-lg), --felt-pad (its padding: none, small --space-4). */
+.felt {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--felt-pad, 0);
+  border-radius: var(--felt-radius, var(--radius-2xl));
+  background: radial-gradient(ellipse at center, var(--felt), var(--felt-dark));
+  box-shadow: var(--felt-shadow);
+  color: var(--felt-text);
+  overflow: hidden;
+}
+.felt.sm {
+  padding: var(--felt-pad, var(--space-4));
+  border-radius: var(--felt-radius, var(--radius-lg));
+}
