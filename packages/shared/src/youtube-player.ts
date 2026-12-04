@@ -29,8 +29,7 @@ export const youtubeMessage = z.discriminatedUnion('type', [
 ]);
 export type YoutubeMessage = z.infer<typeof youtubeMessage>;
 export type YoutubeCommand =
-  | { slp: typeof YOUTUBE_MARK; command: 'play' | 'pause' }
-  | { slp: typeof YOUTUBE_MARK; volume: number };
+  { slp: typeof YOUTUBE_MARK; command: 'play' | 'pause' } | { slp: typeof YOUTUBE_MARK; volume: number };
 
 /** The player's state as a sound source's: buffering keeps what it was doing (playing, or not yet). */
 export function youtubeState(code: number, before: MediaState): MediaState {

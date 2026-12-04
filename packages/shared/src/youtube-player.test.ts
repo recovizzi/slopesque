@@ -11,9 +11,9 @@ describe("the chat's YouTube player", () => {
   });
   it("reads the page's messages, nothing else", () => {
     expect(youtubeMessage.safeParse({ slp: 'yt', type: 'ready', title: 'Une vidéo' }).success).toBe(true);
-    expect(
-      youtubeMessage.safeParse({ slp: 'yt', type: 'state', state: 1, muted: false, volume: 80 }).success,
-    ).toBe(true);
+    expect(youtubeMessage.safeParse({ slp: 'yt', type: 'state', state: 1, muted: false, volume: 80 }).success).toBe(
+      true,
+    );
     expect(youtubeMessage.safeParse({ slp: 'yt', type: 'state', state: 9, muted: false, volume: 80 }).success).toBe(
       false,
     );

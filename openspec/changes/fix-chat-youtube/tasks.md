@@ -18,7 +18,7 @@
       fermeture (autre vidéo, salon, message disparu, « Fermer la vidéo »)
 - [x] 3.2 [web] La source de son « Chat · YouTube » (état, lecture, pause, volume général selon l'accès aux sites) ;
       tests
-- [ ] 3.3 [e2e] Étape de `run` : une vidéo du chat lue sans Erreur 153, sa source, pause et reprise depuis l'en-tête,
+- [x] 3.3 [e2e] Étape de `run` : une vidéo du chat lue sans Erreur 153, sa source, pause et reprise depuis l'en-tête,
       le son gardé tiroir fermé, « Fermer la vidéo »
 
 ## 4. Vérification

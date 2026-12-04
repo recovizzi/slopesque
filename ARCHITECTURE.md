@@ -85,7 +85,8 @@ accounts/ media/ cache/ storage/ health/   un module par domaine (service, contr
               deux tailles du chat), download.ts (WebP, PNG, GIF) ; banc d'essai : scripts/bench-images.mjs
 unread/       POST /api/unread : le compte de la bulle de l'icône de l'extension, panneau fermé (add-unread-badge)
 admin/        les commandes de la console (admin.ts) : salons, comptes, modération, exploitation
-external/ db/ config/   GIF et aperçus (dans ChatModule), Postgres et configuration (modules globaux)
+external/ db/ config/   GIF, aperçus et la page du lecteur YouTube du chat (/embed/youtube/:id ; dans ChatModule),
+                        Postgres et configuration (modules globaux)
 console.module.ts   ce qu'utilise la console d'admin (admin.ts) : comptes, lignes des salons, messages, images…
 ```
 
@@ -235,7 +236,7 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
   cls.ts (cls, cssVars), hooks.ts, clock.ts (useNow) : sous toutes les couches ; index.ts : tout, réexporté
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
             chat/ (messages/ composer/ gifs/ emoji/ commands/ : chaque commande déclarée une fois, registry.ts ;
-            viewer/ : la visionneuse d'image)
+            viewer/ : la visionneuse d'image ; video/ : le lecteur YouTube, gardé hors du message)
             poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
             rooms/  account/  palmares/  credit/  vote/  activity-picker/
             decks/ (Paquets de cartes, add-decks-app : la table des créations — cartes posées, lancées, rangées —,
@@ -388,6 +389,16 @@ jamais dans le manifeste ; ils ne font rien hors d'une page de l'extension (`loc
 cadre imbriqué par l'arbre des cadres ou son origine. Une source part dès que son port se ferme (le document parti) ou
 que son cadre n'a plus rien à jouer ni à reprendre (`media: null` : média retiré, vidé ou en échec). Jamais de
 `postMessage`.
+
+Le lecteur YouTube du chat (`openspec/changes/fix-chat-youtube`) : YouTube refuse de jouer sans `Referer`, qu'une page
+d'extension n'envoie jamais (« Erreur 153 ») ; le lecteur est donc dans une page du serveur
+(`apps/server/src/external/youtube-page.ts`, `/embed/youtube/<id>`, API IFrame, `youtube-nocookie.com`) qui dialogue
+avec le panneau par `postMessage` (`@slopesque/shared` `youtube-player.ts`, validé par zod ; la seule exception au
+« jamais de `postMessage` » ci-dessus : notre page, pas un site). Un seul lecteur pour le panneau
+(`features/chat/video/`) : `ChatVideoHost` le tient hors du message, son bloc passe par `moveBefore` de la place du
+message à un parking hors de la vue (la vidéo continue, sans rechargement) ; sa source « Chat · YouTube »
+(`source.ts`) ; le volume général par l'API du lecteur, sauf si le crochet tourne dans son cadre (accès à tous les
+sites : `features/sound/sites-access.ts`) — jamais deux fois.
 
 Le panneau gardé par le son (`openspec/changes/keep-panel-alive`) : l'app dit au panneau ce que tient son lecteur
 (`features/sound/keep-alive.ts` → `{ scd: 'media' }` au parent, vérifié par sa source comme `close`) ; fermé, le panneau
