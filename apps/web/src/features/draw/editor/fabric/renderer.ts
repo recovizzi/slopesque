@@ -56,6 +56,12 @@ async function settled<T extends { pending?: Promise<unknown> }>(build: () => T)
   return b;
 }
 
+/** The animation frame a list of layers is drawn on (none: a still document, or no frame given). */
+function animAt(at: LayersRenderOptions['at']): { doc: DrawDocument; frame: Id } | undefined {
+  const frame = at && (at.frame ?? at.doc.timeline?.frames[0]?.id);
+  return at?.doc.timeline && frame ? { doc: at.doc, frame } : undefined;
+}
+
 export class FabricRenderer implements DrawRenderer {
   constructor(
     private readonly images: ImageCache,
@@ -164,6 +170,7 @@ export class FabricRenderer implements DrawRenderer {
         const type = o.type === 'auto' ? (opaque(el) ? 'image/webp' : 'image/png') : o.type;
         return { blob: await encode(el, type, MIX_QUALITY), w, h };
       },
+      animAt(o.at),
     );
   }
 

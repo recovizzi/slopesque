@@ -193,6 +193,8 @@ export interface LayersRenderOptions {
   maxSide: number | null;
   /** `auto`: WebP 0.92 when every pixel is opaque, else PNG (lossless edges and transparency). */
   type: 'image/png' | 'image/webp' | 'auto';
+  /** The animation frame drawn (an animated layer: its cell on it; frame null: the first) — add-draw-app 4.6. */
+  at?: { doc: DrawDocument; frame: Id | null };
 }
 
 /** A picture rendered: its bytes and its pixels. */
