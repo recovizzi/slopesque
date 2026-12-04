@@ -63,7 +63,8 @@ export const eyedropperTool: ToolDef<EyedropperOptions> = defineTool<EyedropperO
     body: (
       <p>
         Un clic prend la couleur sous le pointeur pour la principale ; Alt + clic (ou Maj + clic) pour la secondaire.
-        Prise depuis le nuancier d’une couleur, la pipette prend cette couleur-là. Glisser suit le pointeur. Avec le pinceau ou le pot, Alt + clic fait de même sans changer d’outil.
+        Prise depuis le nuancier d’une couleur, la pipette prend cette couleur-là. Glisser suit le pointeur. Avec le
+        pinceau ou le pot, Alt + clic fait de même sans changer d’outil.
       </p>
     ),
   },

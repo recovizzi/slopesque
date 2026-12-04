@@ -32,9 +32,9 @@ export const MIX_HELP: HelpSection = {
         <>
           <p>
             Choisis plusieurs calques, puis « ⋯ » → <b>Mixer</b> (Ctrl+E) : ils deviennent un seul calque, exactement à
-            leur place. Des formes, des vecteurs et de l’encre donnent <b>un vecteur</b> qui garde tous ses points et ses
-            couleurs ; une image, un gommage, un flou ou des opacités différentes donnent <b>une image</b>. Les calques
-            cachés restent à part.
+            leur place. Des formes, des vecteurs et de l’encre donnent <b>un vecteur</b> qui garde tous ses points et
+            ses couleurs ; une image, un gommage, un flou ou des opacités différentes donnent <b>une image</b>. Les
+            calques cachés restent à part.
           </p>
           <MixExample />
         </>

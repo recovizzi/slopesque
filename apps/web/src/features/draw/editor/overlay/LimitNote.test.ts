@@ -11,7 +11,9 @@ describe('a refusal in a few words', () => {
   test('the animation’s limits; an animation refused as such: nothing', () => {
     expect(refusalLabel({ kind: 'frames', limit: 150, count: 151 })).toBe('150 images au plus');
     expect(refusalLabel({ kind: 'duration', limit: 20_000, ms: 21_000 })).toBe('20 s au plus');
-    expect(refusalLabel({ kind: 'side', limit: 800, width: 1024, height: 768 })).toBe('800 px au plus pour une animation');
+    expect(refusalLabel({ kind: 'side', limit: 800, width: 1024, height: 768 })).toBe(
+      '800 px au plus pour une animation',
+    );
     expect(refusalLabel({ kind: 'animation' })).toBeNull();
   });
 });

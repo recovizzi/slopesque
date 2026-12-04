@@ -7,8 +7,8 @@ export const COLOURS_HELP: HelpSection = {
   body: p => (
     <>
       <p>
-        Deux couleurs, comme dans Paint : la <b>principale</b> (devant) remplit les formes et sert au pinceau et au pot ;
-        la <b>secondaire</b> (derrière) fait les contours et les textes. Un clic sur l’une ouvre le nuancier : le
+        Deux couleurs, comme dans Paint : la <b>principale</b> (devant) remplit les formes et sert au pinceau et au pot
+        ; la <b>secondaire</b> (derrière) fait les contours et les textes. Un clic sur l’une ouvre le nuancier : le
         sélecteur, 16 couleurs rapides, les 8 dernières, la pipette et le code. Avec des calques choisis, la couleur les
         recolore aussitôt (un seul pas à annuler).
       </p>

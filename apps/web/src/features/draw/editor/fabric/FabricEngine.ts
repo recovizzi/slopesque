@@ -1,10 +1,11 @@
 // The DrawEngine on Fabric.js 7 (design.md § 6): the interactive canvas — its canvases made by Fabric and put into the
 // editor's host, sized to it × devicePixelRatio (retina scaling) —, the board painted around the layers (board.ts),
 // the layers reconciled with the document (scene.ts), the view (view.ts), the selection's gestures (gestures.ts), the
-// pointer (pointer.ts), and what a tool previews (layers being drawn, guides). One write direction: the engine reports,
-// the editor writes the document, `show` brings the objects in line.
-import { ActiveSelection, Canvas, FabricObject, Point } from 'fabric';
-import { formatColour, type DrawDocument, type Guide, type Id, type Pt, type TextLayer } from '@slopesque/draw';
+// pointer (pointer.ts), the points mode (points.ts), the writing of a text (text.ts), what a tool previews
+// (preview.ts) and what lies at a point (probe.ts). One write direction: the engine reports, the editor writes the
+// document, `show` brings the objects in line.
+import { ActiveSelection, Canvas, FabricObject } from 'fabric';
+import type { DrawDocument, Guide, Id, Pt, TextLayer } from '@slopesque/draw';
 import type {
   ChosenNode,
   DrawEngine,
@@ -13,20 +14,20 @@ import type {
   EnginePointer,
   EngineTheme,
   Preview,
-  PreviewMark,
   Snapper,
   ViewControl,
 } from '../engine/types';
 import type { DrawBlobs } from '../types';
 import { paintBoard, paintOver } from './board';
-import { buildLayer, type BuildContext } from './build';
+import type { BuildContext } from './build';
 import { attachGestures } from './gestures';
 import { handles } from './handles';
 import type { ImageCache } from './images';
 import { paintMarks } from './marks';
-import { place } from './place';
 import { attachPointer } from './pointer';
 import { PointsMode } from './points';
+import { PreviewLayers } from './preview';
+import { hitLayer, sampleColour } from './probe';
 import { LayerScene } from './scene';
 import { TextWriter } from './text';
 import { FabricView } from './view';
@@ -48,11 +49,7 @@ export class FabricEngine implements DrawEngine {
   private held = false;
   private snap: Snapper | null = null;
   private guides: readonly Guide[] = [];
-  private previewed: { objects: FabricObject[]; guides: readonly Guide[]; marks: readonly PreviewMark[] } = {
-    objects: [],
-    guides: [],
-    marks: [],
-  };
+  private previewed: PreviewLayers | null = null;
 
   readonly view: ViewControl = {
     get: () => this.fview?.get() ?? { zoom: 1 },
@@ -87,14 +84,16 @@ export class FabricEngine implements DrawEngine {
     host.append(canvas.wrapperEl);
     this.fview = new FabricView(canvas, v => this.each(l => l.view?.(v)));
     this.scene = new LayerScene(canvas, this.ctx, () => this.doc && this.show(this.doc, this.ctx.blobs, null));
+    const previewed = new PreviewLayers(canvas, this.ctx);
+    this.previewed = previewed;
     canvas.on(
       'before:render',
       ({ ctx }) => this.doc && this.colours && paintBoard(ctx, canvas, this.doc, this.colours),
     );
     canvas.on('after:render', ({ ctx }) => {
       if (ctx !== canvas.getContext() || !this.doc || !this.colours) return;
-      paintOver(ctx, canvas, this.doc, this.colours, [...this.guides, ...this.previewed.guides]);
-      paintMarks(ctx, canvas, this.previewed.marks, this.colours);
+      paintOver(ctx, canvas, this.doc, this.colours, [...this.guides, ...previewed.guides]);
+      paintMarks(ctx, canvas, previewed.marks, this.colours);
     });
     canvas.on('mouse:dblclick', ({ scenePoint }) => {
       const p = { x: scenePoint.x, y: scenePoint.y };
@@ -147,7 +146,7 @@ export class FabricEngine implements DrawEngine {
     const canvas = this.canvas;
     if (!canvas) return;
     this.writer?.dispose();
-    this.canvas = this.scene = this.fview = this.points = this.writer = null;
+    this.canvas = this.scene = this.fview = this.points = this.writer = this.previewed = null;
     this.resize?.disconnect();
     this.listeners.clear();
     canvas.wrapperEl.remove(); // at once: a remount (StrictMode) never meets the canvases being released
@@ -176,7 +175,7 @@ export class FabricEngine implements DrawEngine {
       scene.show(doc);
       this.applySelection();
     });
-    this.raisePreview();
+    this.previewed?.raise();
     this.canvas.requestRenderAll();
   }
 
@@ -208,19 +207,9 @@ export class FabricEngine implements DrawEngine {
   }
 
   preview(p: Preview | null) {
-    const canvas = this.canvas;
-    if (!canvas) return;
     this.points?.previewNodes(p?.nodes ?? null);
-    canvas.remove(...this.previewed.objects);
-    const objects = (p?.layers ?? []).map(l => {
-      const b = buildLayer(l, this.ctx);
-      place(b.obj, l.t, b.centre);
-      b.obj.set({ selectable: false, evented: false, opacity: l.opacity, objectCaching: false });
-      return b.obj;
-    });
-    if (objects.length) canvas.add(...objects);
-    this.previewed = { objects, guides: p?.guides ?? [], marks: p?.marks ?? [] };
-    canvas.requestRenderAll();
+    this.previewed?.show(p);
+    this.canvas?.requestRenderAll();
   }
 
   space(held: boolean) {
@@ -234,26 +223,11 @@ export class FabricEngine implements DrawEngine {
   }
 
   hit(p: Pt): Id | null {
-    const scene = this.scene;
-    if (!scene || !this.doc) return null;
-    const at = new Point(p.x, p.y);
-    for (const l of [...this.doc.layers].reverse()) {
-      const o = scene.objectOf(l.id);
-      if (o?.visible && o.containsPoint(at)) return l.id;
-    }
-    return null;
+    return this.scene && this.doc ? hitLayer(this.scene, this.doc, p) : null;
   }
 
   sample(p: Pt) {
-    const canvas = this.canvas;
-    if (!canvas || !this.doc || p.x < 0 || p.y < 0 || p.x >= this.doc.canvas.width || p.y >= this.doc.canvas.height)
-      return null;
-    const v = canvas.viewportTransform;
-    const k = canvas.getRetinaScaling();
-    const [r, g, b, a] = canvas
-      .getContext()
-      .getImageData(Math.floor((p.x * v[0] + v[4]) * k), Math.floor((p.y * v[3] + v[5]) * k), 1, 1).data;
-    return formatColour({ r, g, b, a: a / 255 });
+    return this.canvas && this.doc ? sampleColour(this.canvas, this.doc, p) : null;
   }
 
   editing() {
@@ -312,12 +286,5 @@ export class FabricEngine implements DrawEngine {
           ? 'text'
           : 'default';
     canvas.setCursor(canvas.defaultCursor);
-  }
-
-  /** The preview's objects stay above the layers. */
-  private raisePreview() {
-    const canvas = this.canvas;
-    if (!canvas || !this.previewed.objects.length) return;
-    for (const o of this.previewed.objects) canvas.bringObjectToFront(o);
   }
 }

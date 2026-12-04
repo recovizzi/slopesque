@@ -40,7 +40,13 @@ describe('the sections', () => {
     const t = titles(open(FULL_PROFILE));
     expect(t[0]).toBe('Le principe');
     for (const name of ['Sélection', 'Formes', 'Main', 'Loupe']) expect(t).toContain(name);
-    for (const name of ['Les calques', 'Mixer, combiner, pixelliser', 'Couleurs et effets', 'La grille et les repères', 'L’animation'])
+    for (const name of [
+      'Les calques',
+      'Mixer, combiner, pixelliser',
+      'Couleurs et effets',
+      'La grille et les repères',
+      'L’animation',
+    ])
       expect(t).toContain(name);
     expect(t.at(-1)).toBe('Raccourcis clavier');
   });
