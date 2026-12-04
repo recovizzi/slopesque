@@ -1,0 +1,7 @@
+/* The editor's drop zone (import/useImports.ts): the whole editor, under its overlay's pieces; the hint inside the
+   edges. */
+.draw-drop {
+  position: absolute;
+  inset: 0;
+  --drop-inset: var(--space-4);
+}

@@ -110,11 +110,11 @@ L'éditeur et l'application
 - [x] 3.3 [web] Envoyer dans le chat (`upload('chat')`, `chat:media`), stickers et emoji (`addPending`, comptes, nom
       proposé) ; Toasts, refus
 - [x] 3.4 [web] Sortie mise en avant : la `ReturnPath` de la demande, en tête ; échec dit, autres sorties gardées
-- [ ] 3.5 [web] Visionneuse : le crayon (quatrième rond, `places`), grande version, angle ; demande à Dessin avec
+- [x] 3.5 [web] Visionneuse : le crayon (quatrième rond, `places`), grande version, angle ; demande à Dessin avec
       « Répondre à … avec ce dessin » ; arrivée tournée dans la fenêtre de création ; tests
-- [ ] 3.6 [web] Texte riche : « Modifier dans Dessin » (images seulement), sortie « Remplacer l'image du document »
+- [x] 3.6 [web] Texte riche : « Modifier dans Dessin » (images seulement), sortie « Remplacer l'image du document »
       (retrouver le nœud, garder taille, alignement, légende ; image partie dite) ; tests
-- [ ] 3.7 [web] Coller, déposer, fichier ; SVG assaini (DOMPurify à la demande) → vecteurs
+- [x] 3.7 [web] Coller, déposer, fichier ; SVG assaini (DOMPurify à la demande) → vecteurs
 - [ ] 3.8 [e2e] Étapes `draw/` : envoi au chat lu par l'autre joueur, sticker, emoji, crayon → réponse, Texte riche →
       remplacer, import SVG ; captures
 - [ ] 3.9 [check] Vérifié : `pnpm check`, `pnpm build`, e2e `run`, `polls` et `draw`

@@ -4,10 +4,11 @@
 // the registry the profile allows. Its root holds the focus: the shortcuts are read there (keys.ts), the canvas below
 // the overlay. The active tool's session gets the engine's pointer events (tools/types.ts).
 import { useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent } from 'react';
-import { cls } from '../../../design';
+import { cls, DropZone } from '../../../design';
 import { runCommand } from './commands';
 import { createFabric, type FabricKit } from './fabric';
 import { editorHandle } from './handle';
+import { useImports } from './import/useImports';
 import { commandFor, editorOwnsKey, spacePans } from './keys';
 import { Overlay } from './overlay/Overlay';
 import { EditorContext, useEditor, useEditorStore } from './store/context';
@@ -49,7 +50,7 @@ function useToolSession(store: EditorStore, tools: readonly ToolDef[]) {
 
 type ViewProps = Omit<DrawEditorProps, 'profile' | 'document' | 'blobs' | 'handle'> & { kit: FabricKit };
 
-function EditorView({ kit, onChange, onClose, onSave, title, send }: ViewProps) {
+function EditorView({ kit, onChange, onClose, onSave, title, send, onMessage }: ViewProps) {
   const store = useEditorStore();
   const profile = useEditor(s => s.profile);
   const [tools] = useState(() => toolsFor(profile));
@@ -62,6 +63,7 @@ function EditorView({ kit, onChange, onClose, onSave, title, send }: ViewProps) 
   useWriting(store, root);
   const session = useToolSession(store, tools);
   useInkStrokes(tools.includes(brushTool) ? brushTool : undefined);
+  const imports = useImports(m => onMessage?.(m));
 
   useEffect(() => {
     const el = root.current;
@@ -101,29 +103,38 @@ function EditorView({ kit, onChange, onClose, onSave, title, send }: ViewProps) 
       aria-label="Dessin"
       onKeyDown={keyDown}
       onKeyUp={keyUp}
+      onPaste={imports.onPaste}
       onBlur={e => {
         if (!e.currentTarget.contains(e.relatedTarget)) store.getState().engine?.space(false);
       }}
     >
-      <div
-        ref={stage}
-        className="draw-stage"
-        onPointerDown={() => {
-          // a text being written keeps the focus in its textarea
-          if (!store.getState().engine?.editing()) root.current?.focus({ preventScroll: true });
-        }}
-      />
-      <div ref={free} className="draw-free" aria-hidden="true" />
-      <span ref={probe} className="draw-probe" aria-hidden="true" />
-      <Overlay
-        tools={tools}
-        title={title}
-        send={send}
-        onSave={onSave}
-        onClose={onClose}
-        narrow={size.narrow}
-        low={size.low}
-      />
+      <DropZone
+        className="draw-drop"
+        label="Dépose ton image"
+        icon="image"
+        enabled={imports.drop}
+        onFiles={imports.onFiles}
+      >
+        <div
+          ref={stage}
+          className="draw-stage"
+          onPointerDown={() => {
+            // a text being written keeps the focus in its textarea
+            if (!store.getState().engine?.editing()) root.current?.focus({ preventScroll: true });
+          }}
+        />
+        <div ref={free} className="draw-free" aria-hidden="true" />
+        <span ref={probe} className="draw-probe" aria-hidden="true" />
+        <Overlay
+          tools={tools}
+          title={title}
+          send={send}
+          onSave={onSave}
+          onClose={onClose}
+          narrow={size.narrow}
+          low={size.low}
+        />
+      </DropZone>
     </div>
   );
 }

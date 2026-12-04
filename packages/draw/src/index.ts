@@ -8,7 +8,7 @@
 //                         of a freehand stroke (perfect-freehand), the effects' reach and gradients
 //   ops/                  the operations (ink.ts: the brush's strokes, mask.ts: the eraser)
 //   mix/                  « Mixer », « Combiner », « Pixelliser »: the plan, then the result put in the document
-//   svg/                  the SVG of a vector document, and why a document cannot be one
+//   svg/                  the SVG of a vector document, and why a document cannot be one; an SVG file read
 //   anim/                 the animation: timeline queries and frame actions, delays, spans, still ↔ animated, cells
 //                         and stamps, frame recipes, import admission and re-timing, the animated WebP muxer
 //
@@ -84,6 +84,17 @@ export * from './ops/effects.js';
 export * from './mix/plan.js';
 export * from './mix/apply.js';
 export { svgBlockers, svgView, toSvg, SVG_EFFECTS, type SvgFont, type SvgFonts, type SvgOptions } from './svg/svg.js';
+// reading an SVG file (its import as vectors: the editor walks the sanitised tree)
+export { numberList, parsePathData } from './svg/read-path.js';
+export {
+  ellipseSubpath,
+  matrixScale,
+  parseTransform,
+  polySubpath,
+  rectSubpath,
+  transformSubpaths,
+} from './svg/read-shapes.js';
+export { fadeColour, svgColour, svgOpacity, svgPaint, SVG_BLACK, type SvgPaint } from './svg/read-paint.js';
 // the animation (anim/)
 export * from './anim/timeline.js';
 export * from './anim/frames.js';

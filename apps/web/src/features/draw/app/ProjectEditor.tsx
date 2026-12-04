@@ -4,6 +4,7 @@
 // step saved (useSaver). Closing never asks: what changed is saved, then the home is back.
 import { useRef, useState } from 'react';
 import { FULL_PROFILE, type BlobId, type DrawDocument } from '@slopesque/draw';
+import { useStore } from '../../../app/store';
 import type { ReturnPath } from '../../apps/open';
 import { DrawEditor, type DrawEditorHandle } from '../editor';
 import { ExportButton } from './export/ExportButton';
@@ -55,6 +56,7 @@ export function ProjectEditor({ store, editing, onClose }: ProjectEditorProps) {
         }
         send={<ExportButton handle={handle} name={name} back={editing.back} />}
         handle={handle}
+        onMessage={m => (m.error ? useStore.getState().fail(m.text) : useStore.getState().toast(m.text, 'neutral'))}
       />
     </div>
   );

@@ -1,11 +1,11 @@
 // The image viewer's logic, pure (openspec: add-image-viewer): which picture a message shows in it, the largest box it
 // may take (the area minus the info box's and the controls' margins) and where it rests in it (a small picture
 // enlarged to a minimum), where the controls go (the ✕ and the actions at the corners of a landscape reference box, the
-// pills in a column on the left edge: never from the picture), its view — zoom
-// (relative to its rest size, never below), pan (bounded: inside the area while smaller, covering it once larger),
-// quarter turns (cumulated: never back across a full turn) and a free angle —, the zoom around a point, « couvrir », a
-// corner dragged round its centre (turning and zooming), the canvas of a copy turned by any angle, the download's
-// address, choices and file name. In the area's pixels, y down.
+// pills in a column on the left edge: never from the picture), its view — zoom (relative to its rest size, never
+// below), pan (bounded: inside the area while smaller, covering it once larger), quarter turns (cumulated: never back
+// across a full turn) and a free angle —, the zoom around a point, « couvrir », a corner dragged round its centre
+// (turning and zooming), the canvas of a copy turned by any angle, the server's addresses (download, large version),
+// the download's choices and file name. In the area's pixels, y down.
 import { LIMITS, type MessageView } from '@slopesque/shared';
 import { docPicture } from '../../richtext/viewer-picture';
 
@@ -37,8 +37,8 @@ const GAP = 8,
   SPACE = 6;
 /** The pills' column: the two pills one above the other. */
 export const COLUMN = 2 * PILL + SPACE;
-/** The actions' row: three round buttons. */
-export const ACTIONS = 3 * BUTTON + 2 * SPACE;
+/** The actions' row: four round buttons (« Modifier dans Dessin », copy, download, open). */
+export const ACTIONS = 4 * BUTTON + 3 * SPACE;
 /** The reference box's proportions (width / height): 3:2, the usual photo's. Landscape, so that the ✕ and the actions
  *  sit the same for a portrait picture as for a landscape one; 3:2 rather than 16:9 because it stays narrower than the
  *  usual panel's box (about 1.7), keeping the corners — the ✕, the actions — well inside it, away from the pills'
@@ -147,9 +147,10 @@ export function reference(area: Size): Box {
 
 /** Where the controls go, from the reference box (never the picture, its turn nor its zoom: nothing moves while it is
  *  turned or zoomed, and it passes under them). The ✕ 8 px above the box's top right corner — moved right past the info
- *  box (`info`: its right and bottom edges in the area) when it would cover it. The actions' row (copy, download, open)
- *  8 px under its bottom right corner. The pills (zoom, rotation) in a column stuck to the area's left edge (8 px),
- *  centred on the box's height — moved down under the info box when it would cover them. All kept in the area. */
+ *  box (`info`: its right and bottom edges in the area) when it would cover it. The actions' row (Dessin, copy,
+ *  download, open) 8 px under its bottom right corner. The pills (zoom, rotation) in a column stuck to the area's left
+ *  edge (8 px), centred on the box's height — moved down under the info box when it would cover them. All kept in the
+ *  area. */
 export function places(area: Size, info: { right: number; bottom: number } | null = null) {
   const box = reference(area);
   const inside = (v: number, size: number, room: number) => Math.max(GAP, Math.min(v, room - GAP - size));
@@ -260,7 +261,6 @@ export function rotatedCanvas(w: number, h: number, deg: number) {
   const side = (x: number) => Math.max(1, Math.ceil(Math.round(x * 1e6) / 1e6)); // 90°: exactly, never one pixel more
   return { width: side(w * c + h * s), height: side(w * s + h * c), angle };
 }
-
 export type DownloadAs = 'webp' | 'png' | 'gif';
 export const LONG_ANIMATION = 'GIF indisponible pour une longue animation : télécharge-la en WebP.';
 /** The download menu: its entries and, if any, a short note. A provider's GIF from the provider (its standard GIF;
@@ -275,11 +275,13 @@ export function downloadChoices(pic: Picture): { choices: { as: DownloadAs; labe
     : { choices: [webp, { as: 'gif', label: 'GIF' }], note: null };
 }
 const OURS = /^(.*\/media\/)([A-Za-z0-9_-]+)(?:\.webp)?(?:[?#].*)?$/;
-/** The server's download of our picture (`GET /media/:id/download?as=…`, update-image-formats), or null. */
-export function downloadUrl(src: string, as: DownloadAs) {
-  const m = src.match(OURS);
-  return m ? `${m[1]}${m[2]}/download?as=${as}` : null;
+/** Our picture's address at the server's `route` (`download?as=png`; `full`: its large version), or null. */
+export function mediaRoute(src: string, route: string) {
+  const m = OURS.exec(src);
+  return m ? `${m[1]}${m[2]}/${route}` : null;
 }
+/** The server's download of our picture (`GET /media/:id/download?as=…`, update-image-formats), or null. */
+export const downloadUrl = (src: string, as: DownloadAs) => mediaRoute(src, `download?as=${as}`);
 const two = (n: number) => String(n).padStart(2, '0');
 /** A downloaded file's name: `slopesque-<author>-<date>.<ext>` — the author's name in lower case, accents dropped, in
  *  [a-z0-9-] (32 at most; none left: no author), the message's date and time in the player's time zone

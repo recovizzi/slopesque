@@ -1,6 +1,7 @@
 // The image viewer's controls, under the picture's largest size (openspec: add-image-viewer): under its bottom left
 // corner the zoom pill (out, in, « Recentrer ») and the rotation pill (a quarter turn each way, « Remettre droit »);
-// under its bottom right corner round buttons — « Copier l'image » (turned by the angle shown), « Télécharger » (its small menu: WebP as it is, PNG or GIF — a long
+// under its bottom right corner round buttons — « Modifier dans Dessin » (the pencil: draw.ts, add-draw-app),
+// « Copier l'image » (turned by the angle shown), « Télécharger » (its small menu: WebP as it is, PNG or GIF — a long
 // animation: WebP only, a note says why) and « Ouvrir l'image… » (the link menu: the Navigateur or a new tab). Glass: the picture zoomed or turned
 // passes under them. Each says its name in the library's tooltip.
 import {
@@ -42,9 +43,12 @@ interface ControlsProps {
   link: RefObject<HTMLAnchorElement | null>;
   /** The Navigateur chosen for the picture's address: the viewer closes to show it. */
   onBrowser: () => void;
+  /** The pencil: the picture opened in Dessin at the angle shown. */
+  onDraw: () => void;
 }
 
-export function Controls({ pills, actions, pic, angle, act, setView, size, name, link, onBrowser }: ControlsProps) {
+export function Controls(p: ControlsProps) {
+  const { pills, actions, pic, angle, act, setView, size, name, link, onBrowser, onDraw } = p;
   const links = useLinkMenu(onBrowser);
   const [menu, setMenu] = useState(false);
   const turnBy = (dir: 1 | -1) => act((v, _, area) => (size ? turn(v, dir, size, area) : v));
@@ -71,6 +75,7 @@ export function Controls({ pills, actions, pic, angle, act, setView, size, name,
         </Toolbar>
       </div>
       <div className="viewer-actions" style={actions}>
+        <IconButton icon="pencil" label="Modifier dans Dessin" shape="round" tone="glass" tip onClick={onDraw} />
         <IconButton
           icon="copy"
           label="Copier l'image"

@@ -26,6 +26,15 @@ export interface DrawEditorProps {
   send?: ReactNode;
   /** The handle, to render the work. */
   handle?: Ref<DrawEditorHandle>;
+  /** What the editor has to say outside its overlay (a file pasted or dropped refused, « 3 éléments ignorés »): the
+   *  host says it (the app: a Toast). */
+  onMessage?(message: EditorMessage): void;
+}
+
+/** A word for the person: an error (a file refused) or a note. */
+export interface EditorMessage {
+  text: string;
+  error: boolean;
 }
 
 export interface DrawInfo {

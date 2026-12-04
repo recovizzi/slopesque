@@ -114,6 +114,7 @@ import '../features/draw/editor/text.css';
 import '../features/draw/editor/overlay/colours.css';
 import '../features/draw/editor/help/help.css';
 import '../features/draw/editor/overlay/compact.css';
+import '../features/draw/editor/import/import.css';
 import '../features/wheel/wheel.css';
 import '../features/vote/vote.css';
 import '../features/activity-picker/activity-picker.css';

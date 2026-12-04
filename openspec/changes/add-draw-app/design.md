@@ -282,7 +282,11 @@ Précisions du paquet (encre, gomme, mixage, SVG) :
   `<tspan>`, sans retour automatique), polices en `@font-face` (woff2 en base64 donné par l'éditeur) ; couleurs en
   hexa opaque + opacité ; identifiants propres au fichier ; tout texte et attribut échappé, caractères interdits en
   XML retirés. `svgBlockers(doc)` : les raisons en français (image, animation, zone floue, effet sans équivalent),
-  calques cachés exclus.
+  calques cachés exclus. À la lecture (`svg/read-*`) : les données de chemin (toutes les commandes, arcs et
+  quadratiques en cubiques), les formes de base, les listes de transformations, les couleurs CSS (noms, hexa, `rgb`,
+  `hsl`) ; l'éditeur (`editor/import/svg*.ts`) y ajoute la cascade (feuille simple, attributs, `style`), l'opacité
+  fondue dans l'alpha, un dégradé réduit à son premier arrêt, une référence externe ignorée ; le dessin est mis à
+  l'échelle (côté le plus long entre 1024 et 2048) et centré ; refus au-delà de 2 Mo, 2000 chemins, 20 000 nœuds.
 
 ### 9. L'animation
 
@@ -329,7 +333,7 @@ Précisions du paquet (encre, gomme, mixage, SVG) :
 ```ts
 export interface AppRequests {} // chaque application l'augmente dans son module :
 // declare module '../apps/open' { interface AppRequests { draw: DrawRequest } }
-export interface ReturnPath { label: string; icon: IconName; done?: string; /* le Toast */ deliver(file: Blob): Promise<string | null> } // erreur ou null
+export interface ReturnPath { label: string; icon: IconName; done?: string; /* le Toast de la réussite, dit par la sortie */ deliver(file: Blob): Promise<string | null> } // erreur ou null
 export type AppWithRequests = keyof AppRequests & string;
 export function openApp<K extends AppWithRequests>(id: K, request: AppRequests[K]): void;
 export function openApp(id: string): void; // sans demande
@@ -409,9 +413,10 @@ Dix polices libres (woff2, sous-ensemble latin, ≈ 369 Ko ; OFL, Apache 2.0 pou
 `editor/fonts/<clé>/` avec sa licence (`OFL.txt`, `LICENSE.txt`), copiées telles quelles dans `fonts/<clé>/` du
 build : Caveat, Patrick Hand, Pacifico, Permanent Marker, puis Inter, Lora, Playfair Display, Bebas Neue, Fredoka,
 JetBrains Mono ; chargées seulement par l'éditeur (`FontFace`, attendues avant de peindre). Fabric 7.4 épinglé,
-perfect-freehand, `paper-core` et DOMPurify à la demande, gifenc dans son worker ; `pnpm-workspace.yaml` ignore
-`canvas` et `jsdom`. Rejeté : Konva (ni SVG ni texte éditable), tldraw et Polotno (licences), Excalidraw (produit fini,
-WASM).
+perfect-freehand, `paper-core` et DOMPurify à la demande (`RETURN_DOM` : l'arbre assaini est lu tel quel, aucun
+`DOMParser` ni exception `DOM_BUILD` ; seule une adresse ailleurs — `http:`, `data:`… — est refusée), gifenc dans son
+worker ; `pnpm-workspace.yaml` ignore `canvas` et `jsdom`. Rejeté : Konva (ni SVG ni texte éditable), tldraw et
+Polotno (licences), Excalidraw (produit fini, WASM).
 
 ### 15. Le serveur
 

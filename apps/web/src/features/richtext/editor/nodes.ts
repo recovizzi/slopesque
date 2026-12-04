@@ -68,6 +68,8 @@ export const MediaNode = Node.create({
     animated: data('animated', v => v === 'true'),
     /** An upload in progress: its token (the node found again when the server answers). */
     upload: { default: null, rendered: false },
+    /** « Modifier dans Dessin »: the slot its drawing comes back to (draw.ts; never kept in the draft). */
+    slot: { default: null, rendered: false },
   }),
   parseHTML: () => [{ tag: 'figure[data-rt-media]' }],
   renderHTML: ({ HTMLAttributes }) => ['figure', mergeAttributes({ 'data-rt-media': '' }, HTMLAttributes)],
