@@ -62,8 +62,7 @@ export class CoincheGame implements CardGame {
     rt.slots.coinche.game = null;
   }
   inRound(rt: RoomRt) {
-    const g = rt.slots.coinche.game;
-    return !!g && !g.over;
+    return !!rt.slots.coinche.game && !rt.slots.coinche.game.over;
   }
   dealt(rt: RoomRt) {
     return !!rt.slots.coinche.game;
@@ -103,10 +102,8 @@ export class CoincheGame implements CardGame {
     c.paid = {};
     c.settled = false;
     k.next = null;
-    k.game = Coinche.newGame(
-      c.seats.map(s => s.id),
-      this.target(rt),
-    );
+    const ids = c.seats.map(s => s.id);
+    k.game = Coinche.newGame(ids, this.target(rt));
     await this.rooms.setLive(rt, 'cards', 'coinche');
     c.turnSince = Date.now();
     await this.switcher.enter(rt, cardsChoice('coinche'));
