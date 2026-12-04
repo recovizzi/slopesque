@@ -175,7 +175,7 @@ test('a request from another app: its picture turned as viewed; « Plus tard » 
   openInDraw({ image: PNG(), rotation: 90, name: 'photo de Léa', back });
   expect(useApps.getState().active).toBe('draw');
   render(<DrawProjects store={store} />);
-  const win = await screen.findByRole('dialog', { name: 'Partir d’une image : photo de Léa' });
+  const win = await screen.findByRole('dialog', { name: 'Ouvrir « photo de Léa » dans Dessin' });
   expect(within(win).getByText('480 × 640 · s’agrandit jusqu’à 2048')).toBeTruthy(); // turned
   await user.click(within(win).getByRole('button', { name: 'Plus tard' }));
   await waitFor(() => expect(screen.queryByText('Mes projets')).toBeNull());

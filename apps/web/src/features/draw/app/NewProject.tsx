@@ -22,8 +22,10 @@ export interface NewProjectProps {
   onCancel: () => void;
 }
 
-const title = (p: Picture | null) =>
-  p ? (p.name ? `Partir d’une image : ${p.name}` : 'Partir d’une image') : 'Page vide';
+const title = (p: Picture | null, arrival: boolean) => {
+  if (arrival) return p?.name ? `Ouvrir « ${p.name} » dans Dessin` : 'Ouvrir dans Dessin';
+  return p ? (p.name ? `Partir d’une image : ${p.name}` : 'Partir d’une image') : 'Page vide';
+};
 
 export function NewProject({ picture, arrival, busy, profile = FULL_PROFILE, onCreate, onCancel }: NewProjectProps) {
   const [format, setFormat] = useState<FormatKey>('free');
@@ -48,7 +50,7 @@ export function NewProject({ picture, arrival, busy, profile = FULL_PROFILE, onC
   const later = () => onCreate({ format: 'free', animated: false, background });
   return (
     <Modal
-      title={title(picture)}
+      title={title(picture, arrival)}
       onClose={onCancel}
       size="lg"
       className="dw-new"

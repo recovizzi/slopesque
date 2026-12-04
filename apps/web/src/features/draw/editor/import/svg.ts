@@ -36,13 +36,17 @@ export const SVG_ERRORS = {
 /** « 1 élément ignoré », « 3 éléments ignorés ». */
 export const ignoredLine = (n: number) => (n === 1 ? '1 élément ignoré' : `${n} éléments ignorés`);
 
+/** An attribute's value that is no address elsewhere (`http:`, `data:`, `javascript:`…): DOMPurify tests every
+ *  attribute it doesn't know as safe against it — geometry included —, so only a scheme is refused. */
+const NO_SCHEME = /^(?![a-z][a-z\d+.-]*:)/i;
+
 /** DOMPurify, loaded the first time: the file sanitised for SVG, only references inside it kept. */
 async function purify(): Promise<Sanitise> {
   const { default: DOMPurify } = await import('dompurify');
   return text =>
     DOMPurify.sanitize(text, {
       USE_PROFILES: { svg: true, svgFilters: true },
-      ALLOWED_URI_REGEXP: /^#/,
+      ALLOWED_URI_REGEXP: NO_SCHEME,
       RETURN_DOM: true,
     })?.querySelector('svg') ?? null;
 }
