@@ -80,6 +80,7 @@ export function CardsStage() {
   ) : tarot ? (
     <TarotTable
       t={tarot}
+      table={c.seats.map(s => s.id)}
       me={mySeat}
       host={host}
       who={who}

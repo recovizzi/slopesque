@@ -18,13 +18,25 @@ export const order = 70;
 
 const SEATS = { free: 0, total: 4, mine: false, takes: '', full: true };
 const NONE: ReadonlySet<string> = new Set();
-const coinche = coincheDone();
+const coinche = coincheDone(),
+  tarotEnd = tarotDone(),
+  tarotTrick = tarotTricks();
 const TABLES: { id: string; name: string; table: ReactNode }[] = [
   {
     id: 'tarot-results',
     name: 'Tarot à 5 : la donne chutée',
     table: (
-      <TarotTable t={tarotDone()} me="me" host who={kitWho} showLast={false} wonView={null} showTricks act={KIT_ACT} />
+      <TarotTable
+        t={tarotEnd}
+        table={tarotEnd.seats}
+        me="me"
+        host
+        who={kitWho}
+        showLast={false}
+        wonView={null}
+        showTricks
+        act={KIT_ACT}
+      />
     ),
   },
   {
@@ -71,7 +83,17 @@ const TABLES: { id: string; name: string; table: ReactNode }[] = [
     id: 'tarot-tricks',
     name: 'Tarot : les plis de Biscotte revus',
     table: (
-      <TarotTable t={tarotTricks()} me="me" host who={kitWho} showLast={false} wonView="p2" showTricks act={KIT_ACT} />
+      <TarotTable
+        t={tarotTrick}
+        table={tarotTrick.seats}
+        me="me"
+        host
+        who={kitWho}
+        showLast={false}
+        wonView="p2"
+        showTricks
+        act={KIT_ACT}
+      />
     ),
   },
   {

@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Table, Tdc } from './index.js';
+import { seeded } from './test-support.js';
+
+// the deals and the robots' choices on a seeded random source: the same each run
+beforeEach(() => void seeded(46));
+afterEach(() => void vi.restoreAllMocks());
 
 describe('Trou du cul', () => {
   it('deals every card; the 3 of clubs leads the first round; a seat sees only its hand', () => {

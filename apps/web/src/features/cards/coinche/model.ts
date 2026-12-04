@@ -4,7 +4,7 @@
 // Coinche.
 import { Coinche as CO } from '@slopesque/engines';
 import type { CardsView } from '@slopesque/shared';
-import type { ChipTone } from '../model';
+import { seatsAround, type ChipTone } from '../model';
 
 type G = CO.Coinche;
 type Trump = CO.Trump;
@@ -18,8 +18,7 @@ export const multWord = (mult: number) => (mult === 4 ? 'surcoinché' : mult ===
 export const redSign = (s: Trump) => s === 'H' || s === 'D';
 
 /** The order around me: my left opponent, my partner across, my right opponent (or the seats' order, watching). */
-export const around = (g: G, me: string) =>
-  g.seats.includes(me) ? [1, 2, 3].map(k => g.seats[(g.seats.indexOf(me) + k) % 4]!) : g.seats;
+export const around = (g: G, me: string) => seatsAround(g.seats, me);
 /** My team (null: watching). */
 export const myTeam = (g: G, me: string) => (g.seats.includes(me) ? team(g, me) : null);
 

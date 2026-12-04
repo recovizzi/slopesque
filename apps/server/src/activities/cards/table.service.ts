@@ -120,6 +120,9 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
       look: { trumps: null, back: null },
     };
     for (const g of this.games.values()) g.init(rt);
+    // its seats at once, robots on all of them: a room loaded while it shows the table (a restart) lets the players
+    // sit before the host deals (openspec: fix-seating-order)
+    this.prepare(rt, game);
   }
   /** The game of a room's table as it was kept (openspec: update-chat-commands, decision 4): the game of the activity
    *  kept when it is Cartes, else the one the table last played (`cardGame`, open jsonb: an unknown key is ignored),

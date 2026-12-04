@@ -17,6 +17,8 @@ import { MyPile, TricksView } from './TarotTricks';
 
 interface TarotTableProps {
   t: TA.Tarot;
+  /** The table's seats in its order (the pills around me). */
+  table: readonly string[];
   /** My seat ('' : watching). */
   me: string;
   host: boolean;
@@ -30,7 +32,7 @@ interface TarotTableProps {
   act: TableActions;
 }
 
-export function TarotTable({ t, me, host, who, showLast, wonView, showTricks, act }: TarotTableProps) {
+export function TarotTable({ t, table, me, host, who, showLast, wonView, showTricks, act }: TarotTableProps) {
   const name = (id: string) => (id === me ? 'Toi' : who(id).name),
     myTurn = t.turn === me,
     { active } = handState(t, me),
@@ -78,7 +80,7 @@ export function TarotTable({ t, me, host, who, showLast, wonView, showTricks, ac
         onLeave={me ? () => act.send('table:leave') : undefined}
       />
       <div className="cg-table">
-        <TarotSeats t={t} me={me} who={who} wonView={wonView} showTricks={showTricks} />
+        <TarotSeats t={t} table={table} me={me} who={who} wonView={wonView} showTricks={showTricks} />
         <div className="cg-pile" data-pile="">
           <TarotPile t={t} name={name} showLast={showLast} />
         </div>

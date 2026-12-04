@@ -4,7 +4,7 @@
 import { memo } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
 import { cls } from '../../../design';
-import type { Seated, WhoOf } from '../model';
+import { seatsAround, type Seated, type WhoOf } from '../model';
 import { SeatPill, Seats, TableBadge } from '../SeatPill';
 import { bidName } from './model';
 
@@ -12,13 +12,15 @@ const { BIDS, HANDFUL_NAMES } = TA;
 
 export function TarotSeats(props: {
   t: TA.Tarot;
+  /** The table's seats in its order (the deal's, `t.seats`, starts with the first to speak: it turns each deal). */
+  table: readonly string[];
   me: string;
   who: WhoOf;
   wonView: string | null;
   showTricks: boolean;
 }) {
-  const { t, me, who, wonView, showTricks } = props,
-    others = t.seats.filter(id => id !== me);
+  const { t, table, me, who, wonView, showTricks } = props,
+    others = seatsAround(table, me);
   return (
     <Seats n={others.length}>
       {others.map(id => {

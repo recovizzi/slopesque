@@ -6,7 +6,7 @@ import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { memo } from 'react';
 import { Tdc as T } from '@slopesque/engines';
 import { cls } from '../../../design';
-import type { JoinSeats, Late, Seated, TableActions, WhoOf } from '../model';
+import { seatsAround, type JoinSeats, type Late, type Seated, type TableActions, type WhoOf } from '../model';
 import { CardBack } from '../PlayingCard';
 import { KickButton, SeatPill, Seats, TableBadge } from '../SeatPill';
 import { TableHead } from '../TableHead';
@@ -33,7 +33,7 @@ interface TdcTableProps {
 export function TdcTable({ t, me, host, who, paid, late, seats, act }: TdcTableProps) {
   const over = t.turn === null,
     myTurn = !over && t.turn === me,
-    others = t.seats.filter(id => id !== me);
+    others = seatsAround(t.seats, me);
   const info = over ? (
     `Manche ${t.round} terminée`
   ) : (

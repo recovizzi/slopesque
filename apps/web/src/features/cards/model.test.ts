@@ -1,7 +1,7 @@
 // The card table's pure logic: who plays a seat, the pills' columns, my hand's fan, the clock.
 import { describe, expect, test } from 'vitest';
 import type { CardSeatView, CardsView, MemberView } from '@slopesque/shared';
-import { fanOf, handAngle, paidWho, plural, preDealTitle, ROBOT_COLOR, seatCols, seatWho } from './model';
+import { fanOf, handAngle, paidWho, plural, preDealTitle, ROBOT_COLOR, seatCols, seatsAround, seatWho } from './model';
 
 const member = (id: string, name: string, hue: number, photo: string | null = null): MemberView => ({
   id,
@@ -51,6 +51,20 @@ describe('paidWho', () => {
     expect(paid('s2')).toMatchObject({ name: 'Hugo', hue: 12, bot: false });
   });
   test('a robot: no points', () => expect(paid('s3')).toMatchObject({ name: 'Biscotte', bot: true }));
+});
+
+describe('the pills around me, in the order of play (fix-seating-order)', () => {
+  const table = ['s0', 's1', 's2', 's3', 's4'];
+  test.each([
+    ['s0', ['s1', 's2', 's3', 's4']],
+    ['s2', ['s3', 's4', 's0', 's1']],
+    ['s4', ['s0', 's1', 's2', 's3']],
+    ['', table], // watching: the table's order
+  ])('me at %j: %j, left to right', (me, want) => expect(seatsAround(table, me)).toEqual(want));
+  test("a game's own order (the Tarot's, from the first to speak): the same pills, deal after deal", () => {
+    const deals = [0, 1, 2, 3, 4].map(k => [...table.slice(k), ...table.slice(0, k)]);
+    for (const order of deals) expect(seatsAround(order, 's2')).toEqual(['s3', 's4', 's0', 's1']);
+  });
 });
 
 test('seatCols: one row up to 4 pills, else two', () => {

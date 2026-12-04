@@ -1,11 +1,13 @@
 // The table's pieces render the markup the stylesheet, the animations and the e2e read (classes, data-*).
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
+import { Tarot as TA } from '@slopesque/engines';
 import { KickButton, SeatLabel, SeatPill, TableBadge } from './SeatPill';
 import { TableHead } from './TableHead';
 import { LeaveTableButton, TableCard, WatchBar } from './TablePieces';
 import { CardBack, PlayingCard } from './PlayingCard';
 import { MiniCard, TrumpCard } from './tarot/TarotCard';
+import { TarotSeats } from './tarot/TarotSeats';
 import { suitCard, trumpCard } from './tarot/model';
 
 describe('cards', () => {
@@ -140,5 +142,20 @@ describe('the table: its header, its pills, a name in the results', () => {
     expect(html(<SeatLabel p={{ name: 'Biscotte', bot: true }} />)).toMatch(
       /^<span class="seat-name">Biscotte<\/span> <span class="seat-bot"/,
     );
+  });
+});
+
+describe('the pills around the table (fix-seating-order)', () => {
+  const who = (id: string) => ({ name: id, color: 'var(--cg-robot)', hue: null, bot: true, photo: null });
+  const order = (markup: string) => [...markup.matchAll(/data-seat="([^"]+)"/g)].map(m => m[1]);
+  test('the Tarot: from the seat after mine, the same pills deal after deal', () => {
+    const table = ['s0', 's1', 's2', 's3'];
+    let t: TA.Tarot | null = null;
+    for (let deal = 1; deal <= 4; deal++) {
+      t = TA.deal(table, t); // its own order starts with the first to speak: one seat further each deal
+      const pills = html(<TarotSeats t={t} table={table} me="s2" who={who} wonView={null} showTricks />);
+      expect(order(pills)).toEqual(['s3', 's0', 's1']);
+      expect(order(html(<TarotSeats t={t} table={table} me="" who={who} wonView={null} showTricks />))).toEqual(table);
+    }
   });
 });

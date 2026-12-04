@@ -1,6 +1,11 @@
-// The Hold'em on the spec's situations (openspec: card-games, Texas Hold'em) and whole games played by the robots.
-import { describe, expect, it } from 'vitest';
+// The Hold'em on the spec's situations (openspec: card-games, Texas Hold'em) and whole games played by the robots, on a
+// seeded random source (the same deals and choices each run). The robots' work: robots-work.test.ts.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Holdem as H, HoldemAI as AI } from './index.js';
+import { seeded } from './test-support.js';
+
+beforeEach(() => void seeded(41));
+afterEach(() => void vi.restoreAllMocks());
 
 const cs = (ids: string) => ids.split(' ').map(H.card);
 const ev = (ids: string) => H.evaluate(cs(ids));
@@ -235,14 +240,4 @@ describe("Hold'em robots", () => {
       }
     }
   }, 120_000);
-
-  it('« fort » decides quickly enough for a table', () => {
-    const g = H.newGame(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], { stack: 1000, every: 10 });
-    while (g.street === 'preflop' && g.turn) H.act(g, g.turn, { act: H.options(g, g.turn)!.check ? 'check' : 'call' });
-    expect(g.street).toBe('flop');
-    const start = performance.now();
-    expect(H.options(g, g.turn!)).not.toBeNull();
-    AI.decide(H.holdemView(g, g.turn!), g.turn!, 'fort');
-    expect(performance.now() - start).toBeLessThan(400);
-  });
 });
