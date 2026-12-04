@@ -1,8 +1,9 @@
-// The short message of the layer limit (spec « Calques », the mockup's `limit` scene, without an explanation): near
-// the tools, « 10 calques au plus (10/10) », « Fermer », and « Mixer… » — it chooses the layers of the kind that could
-// not be added, when there are several and the profile mixes, and opens their « ⋯ » (its first entry: « Mixer »).
-// Other refusals (an ink layer's strokes, the animation's limits) are said by their own tools.
-import type { DrawDocument, EditorProfile, LayerKind } from '@slopesque/draw';
+// The short message of a limit reached (spec « Calques », « Pinceau et calque d'encre », « Animation », the mockup's
+// `limit` scene): near the tools, the limit in a few words — « 10 calques au plus (10/10) », « 500 traits au plus (500/500) »,
+// « 150 images au plus », « 20 s au plus », « 800 px au plus pour une animation » —, « Fermer », and for the layers'
+// limit « Mixer… »: it chooses the layers of the kind that could not be added, when there are several and the profile
+// mixes, and opens their « ⋯ » (its first entry: « Mixer »). An animation refused as such says nothing here.
+import type { DrawDocument, EditorProfile, LayerKind, Refusal } from '@slopesque/draw';
 import { Button, Glass } from '../../../../design';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
 
@@ -13,21 +14,36 @@ export function mixCandidates(doc: DrawDocument, profile: EditorProfile, kind: L
   return mixes && same.length > 1 ? same.map(l => l.id) : [];
 }
 
+/** A refusal in a few words (null: nothing to say). */
+export function refusalLabel(r: Refusal): string | null {
+  switch (r.kind) {
+    case 'layers':
+      return `${r.limit} calques au plus (${r.count}/${r.limit})`;
+    case 'inkStrokes':
+      return `${r.limit} traits au plus (${r.count}/${r.limit})`;
+    case 'frames':
+      return `${r.limit} images au plus`;
+    case 'duration':
+      return `${r.limit / 1000} s au plus`;
+    case 'side':
+      return `${r.limit} px au plus pour une animation`;
+    case 'animation':
+      return null;
+  }
+}
+
 export function LimitNote() {
   const store = useEditorStore();
   const notice = useEditor(s => s.notice);
   const profile = useEditor(s => s.profile);
   const doc = useDoc();
-  const r = notice?.refusal;
-  if (!notice || (r?.kind !== 'layers' && r?.kind !== 'inkStrokes')) return null; // TODO(M4): the animation's refusals
-  const { kind, limit, count } = r;
-  const mix = mixCandidates(doc, profile, notice.adding);
+  const label = notice && refusalLabel(notice.refusal);
+  if (!notice || !label) return null;
+  const mix = notice.refusal.kind === 'layers' ? mixCandidates(doc, profile, notice.adding) : [];
   const close = () => store.getState().set({ notice: null });
   return (
     <Glass className="draw-notice" role="status">
-      <b>
-        {limit} {kind === 'inkStrokes' ? 'traits' : 'calques'} au plus ({count}/{limit})
-      </b>
+      <b>{label}</b>
       <span className="draw-notice-buttons">
         <Button tone="glass" variant="ghost" onClick={close}>
           Fermer

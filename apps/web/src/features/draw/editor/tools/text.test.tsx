@@ -103,7 +103,7 @@ describe('writing a new text', () => {
     const { engine } = mount({ document: withRects(10) });
     act(() => engine().emit(l => l.pointer?.(click(300, 200))));
     expect(engine().writes).toHaveLength(0);
-    expect(screen.getByRole('status').textContent).toContain('10 calques au plus');
+    expect(screen.getByText('10 calques au plus (10/10)')).toBeTruthy();
   });
 
   test('while writing, the editor’s shortcuts stand aside', () => {

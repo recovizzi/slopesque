@@ -5,6 +5,7 @@
 import { deleteNode, setNodeKind, type NodeKind } from '@slopesque/draw';
 import { Segmented } from '../../../../design';
 import { nodeOf } from '../engine/nodes';
+import { PointKinds } from '../help/figures';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
 import type { EditorStore } from '../store/store';
 import type { OptionsProps } from './option-parts';
@@ -74,6 +75,7 @@ export const pointsTool = defineTool({
           Symétrique (alignées, de même longueur). Double-clic sur un segment : un point de plus ; Suppr : le point
           choisi en moins. Un vecteur mixé montre les points de tous ses morceaux.
         </p>
+        <PointKinds />
       </>
     ),
   },

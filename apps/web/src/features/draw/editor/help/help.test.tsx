@@ -56,7 +56,7 @@ describe('the sections', () => {
   test('the tool’s own text and keys come from the registry', () => {
     const w = open(FULL_PROFILE);
     expect(w.getAllByText('Maj+L').length).toBeGreaterThan(0);
-    expect(w.getByText(/Ctrl : sans aimantation/)).toBeTruthy();
+    expect(w.getAllByText(/Ctrl : sans aimantation/).length).toBeGreaterThan(1); // Formes, Plume
   });
 
   test('nothing when closed', () => {

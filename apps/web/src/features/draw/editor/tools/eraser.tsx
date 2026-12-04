@@ -17,6 +17,7 @@ import {
 } from '@slopesque/draw';
 import type { ReactNode } from 'react';
 import { IconButton, Segmented } from '../../../../design';
+import { EraserExample } from '../help/figures';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
 import { OptionSlider, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
@@ -147,6 +148,7 @@ export const eraserTool: ToolDef<EraserOptions> = defineTool<EraserOptions>({
           « Restaurer » repeint ce qui était gommé, « Tout restaurer » rend tout le calque. La dureté adoucit le bord. «
           Pixelliser » ou « Mixer » en image rendent le gommage définitif.
         </p>
+        <EraserExample />
       </>
     ),
   },
