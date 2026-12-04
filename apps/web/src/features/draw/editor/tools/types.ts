@@ -7,9 +7,9 @@
 // which previews what it draws and applies the model's operations when the gesture ends.
 import type { ComponentType, ReactNode } from 'react';
 import type { IconName } from '../../../../design';
-import type { DrawDocument, EditorProfile, Guide, Id, OpResult, Pt, ToolId } from '@slopesque/draw';
+import type { DrawDocument, EditorProfile, Guide, Id, OpResult, Pt, Rgba, ToolId } from '@slopesque/draw';
 import type { EngineMode, EnginePointer, Preview, ViewControl } from '../engine/types';
-import type { ApplyOptions } from '../store/store';
+import type { ApplyOptions, ChosenStroke } from '../store/store';
 import type { OptionsProps } from './option-parts';
 
 /** A key that chooses the tool (`shift`: with Maj), and the options it sets with it (R: Formes, rectangle). */
@@ -38,6 +38,15 @@ export interface ToolContext<O extends object> {
    *  `free` (Ctrl): as it is. */
   snap(p: Pt, free: boolean): Pt & { guides: Guide[] };
   readonly view: ViewControl;
+  /** Closes the gesture under way: the next change is a new step (a drag applied at each move, then released). */
+  endGesture(): void;
+  /** The top visible layer under a document point (the engine's). */
+  hit(p: Pt): Id | null;
+  /** The colour shown at a document point (null: off the board). */
+  sample(p: Pt): Rgba | null;
+  /** The ink stroke chosen inside its layer, and choosing one (null: none). */
+  stroke(): ChosenStroke | null;
+  chooseStroke(s: ChosenStroke | null): void;
 }
 
 /** A pointer tool's session: the gestures while it is active (`cancel`: Échap, or another tool chosen). */

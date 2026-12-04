@@ -17,14 +17,15 @@ export function LimitNote() {
   const notice = useEditor(s => s.notice);
   const profile = useEditor(s => s.profile);
   const doc = useDoc();
-  if (!notice) return null;
-  const { limit, count } = notice.refusal;
+  const r = notice?.refusal;
+  if (!notice || (r?.kind !== 'layers' && r?.kind !== 'inkStrokes')) return null; // TODO(M4): the animation's refusals
+  const { kind, limit, count } = r;
   const mix = mixCandidates(doc, profile, notice.adding);
   const close = () => store.getState().set({ notice: null });
   return (
     <Glass className="draw-notice" role="status">
       <b>
-        {limit} calques au plus ({count}/{limit})
+        {limit} {kind === 'inkStrokes' ? 'traits' : 'calques'} au plus ({count}/{limit})
       </b>
       <span className="draw-notice-buttons">
         <Button tone="glass" variant="ghost" onClick={close}>

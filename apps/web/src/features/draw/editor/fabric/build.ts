@@ -1,15 +1,15 @@
 // A layer as a Fabric object, built in the layer's local plane (place.ts then puts it on the board): a shape is the
 // model's own path of it (`shapePath`: exactly what « Points », « Mixer » and the SVG will see), a vector its paths,
-// an ink layer its strokes, a text a Fabric text, an image its decoded picture (a placeholder of its size while it
-// decodes: `pending` says when to build it again). Masks and effects (M2), an animated layer's frames (M4) and a
-// blurring zone (M2) are not drawn yet: an empty box of their size stands for them, so they can be chosen and moved.
+// an ink layer its strokes' outlines (ink.ts), a text a Fabric text, an image its decoded picture (a placeholder of
+// its size while it decodes: `pending` says when to build it again), a blurring zone what is painted under it
+// (zone.ts). Every kind but a zone is drawn through its eraser mask (mask.ts). Effects (M2) and an animated layer's
+// frames (M4) are not drawn yet: an empty box of their size stands for the frames, so they can be chosen and moved.
 import { FabricImage, FabricText, Group, Path, Rect, type FabricObject } from 'fabric';
 import {
   IDENTITY_MATRIX,
   pathD,
   shapePath,
   type ImageLayer,
-  type InkLayer,
   type Layer,
   type Path as DocPath,
   type Pt,
@@ -18,6 +18,9 @@ import {
 import { FONT_FAMILIES } from '../fonts/families';
 import type { DrawBlobs } from '../types';
 import type { ImageCache } from './images';
+import { inkObject } from './ink';
+import { withMask } from './mask';
+import { ZoneObject } from './zone';
 
 export interface Built {
   obj: FabricObject;
@@ -69,27 +72,6 @@ function text(l: TextLayer): FabricObject {
   });
 }
 
-/** An ink layer's strokes: each one a line of its size through its points (round ends).
- *  TODO(M2, 2.1): the stroke's perfect-freehand outline, from the package, once it has it. */
-function ink(l: InkLayer): FabricObject {
-  const strokes = l.strokes.flatMap(s => {
-    if (s.pts.length < 2) return [];
-    let d = `M${s.pts[0]} ${s.pts[1]}`;
-    for (let i = 2; i + 1 < s.pts.length; i += 2) d += ` L${s.pts[i]} ${s.pts[i + 1]}`;
-    if (s.pts.length === 2) d += ` L${s.pts[0]} ${s.pts[1]}`;
-    return [
-      new Path(d, {
-        fill: null,
-        stroke: s.colour,
-        strokeWidth: s.size,
-        strokeLineCap: 'round',
-        strokeLineJoin: 'round',
-      }),
-    ];
-  });
-  return strokes.length === 1 ? strokes[0] : new Group(strokes);
-}
-
 function image(l: ImageLayer, ctx: BuildContext): Built {
   const el = ctx.images.get(l.asset);
   if (!el) {
@@ -117,15 +99,19 @@ export function buildLayer(layer: Layer, ctx: BuildContext): Built {
       obj = text(layer);
       break;
     case 'ink':
-      obj = ink(layer);
+      obj = inkObject(layer);
       break;
-    case 'image':
-      return image(layer, ctx);
+    case 'image': {
+      const built = image(layer, ctx);
+      return { ...built, obj: withMask(built.obj, layer.mask, built.centre) };
+    }
     case 'frames': // TODO(M4): the current frame's cell
-    case 'zone': // TODO(M2, 2.12): what is painted under it, blurred or pixelated
       obj = emptyBox(layer.w, layer.h);
       break;
+    case 'zone':
+      return { obj: new ZoneObject(layer), centre: { x: 0, y: 0 } };
   }
   const c = obj.getCenterPoint();
-  return { obj, centre: { x: c.x, y: c.y } };
+  const centre = { x: c.x, y: c.y };
+  return { obj: withMask(obj, layer.mask, centre), centre };
 }

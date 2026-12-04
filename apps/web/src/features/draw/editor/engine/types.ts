@@ -42,10 +42,18 @@ export interface EnginePointer {
   ctrl: boolean;
 }
 
-/** What a tool shows while it draws, never part of the document: layers being made, the guides it snapped to. */
+/** A mark over the layers (document px, SVG path data): the outline of the ink stroke chosen (`fill` false: its line,
+ *  in the accent), the trail of the eraser (`fill` true: a veil of the accent). */
+export interface PreviewMark {
+  d: string;
+  fill: boolean;
+}
+
+/** What a tool shows while it draws, never part of the document: layers being made, the guides it snapped to, marks. */
 export interface Preview {
   layers?: readonly Layer[];
   guides?: readonly Guide[];
+  marks?: readonly PreviewMark[];
 }
 
 export interface ViewState {
@@ -81,6 +89,8 @@ export interface EngineEvents {
   selection?(ids: readonly Id[]): void;
   /** In pointer mode: the gestures of the active tool. */
   pointer?(e: EnginePointer): void;
+  /** A double click on the canvas, in any mode: where (document px), and the top visible layer there. */
+  doubleClick?(e: { p: Pt; id: Id | null }): void;
   view?(v: ViewState): void;
 }
 

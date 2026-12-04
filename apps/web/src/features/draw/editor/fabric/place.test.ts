@@ -2,7 +2,7 @@
 // A layer's transform on its object, both ways, and the view's fit and the still's box (pure).
 import { Rect } from 'fabric';
 import { describe, expect, test } from 'vitest';
-import { FULL_PROFILE, setFormat, type Transform } from '@slopesque/draw';
+import { FULL_PROFILE, setFormat, translateLayers, type Transform } from '@slopesque/draw';
 import { blank, withRects } from '../test/docs';
 import { place, readTransform } from './place';
 import { stillBox, stillScale } from './renderer';
@@ -66,6 +66,16 @@ describe('the still’s box', () => {
     const square = setFormat(doc, 'square', FULL_PROFILE);
     expect(stillBox(square)).toEqual({ x: 0, y: 0, w: square.canvas.width, h: square.canvas.height });
     expect(stillBox(blank())).toEqual({ x: 0, y: 0, w: blank().canvas.width, h: blank().canvas.height });
+  });
+
+  test('« Libre »’s crop stays on the board, in whole pixels', () => {
+    const doc = withRects(1); // 100 × 50 (and its outline) around (100, 100)
+    const box = stillBox(doc);
+    expect([box.x, box.y, box.w, box.h].every(Number.isInteger)).toBe(true);
+    const past = translateLayers(doc, [doc.layers[0].id], -80, 0); // its left half past the board's left edge
+    expect(stillBox(past).x).toBe(0);
+    const away = translateLayers(doc, [doc.layers[0].id], -500, 0); // entirely off the board
+    expect(stillBox(away)).toEqual({ x: 0, y: 0, w: doc.canvas.width, h: doc.canvas.height });
   });
 
   test('its longest side brought to maxSide, never enlarged', () => {

@@ -11,6 +11,7 @@ import {
 } from '@slopesque/draw';
 import type { Command } from './keys';
 import type { EditorStore } from './store/store';
+import { deleteChosenStroke } from './tools/ink-pick';
 
 const GRIDS = ['off', 'hidden', 'visible'] as const;
 
@@ -28,6 +29,7 @@ export function runCommand(c: Command, store: EditorStore) {
     case 'redo':
       return s.redo();
     case 'delete':
+      if (deleteChosenStroke(store)) return;
       if (sel.length) s.apply(removeLayers(doc, sel), { select: [] });
       return;
     case 'duplicate': {
@@ -41,7 +43,7 @@ export function runCommand(c: Command, store: EditorStore) {
       return;
     case 'deselect':
       s.select([]);
-      return s.set({ notice: null });
+      return s.set({ notice: null, stroke: null });
     case 'fit':
       return s.engine?.view.fit();
     case 'actual':
