@@ -14,3 +14,4 @@ export * from './rich-doc-table.js';
 export * from './url.js';
 export * from './protocol.js';
 export * from './unread.js';
+export * from './youtube-player.js';

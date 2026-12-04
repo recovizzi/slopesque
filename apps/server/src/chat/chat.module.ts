@@ -5,6 +5,7 @@ import { AccountsModule } from '../accounts/accounts.module.js';
 import { CacheModule } from '../cache/cache.module.js';
 import { GifService } from '../external/gif.service.js';
 import { PreviewService } from '../external/preview.service.js';
+import { YoutubePageController } from '../external/youtube-page.controller.js';
 import { MediaModule } from '../media/media.module.js';
 import { RealtimeModule } from '../realtime/realtime.module.js';
 import { ChatRewrites } from './chat-rewrites.service.js';
@@ -15,6 +16,7 @@ import { MessagesModule } from './messages.module.js';
 
 @Module({
   imports: [MessagesModule, MediaModule, AccountsModule, CacheModule, RealtimeModule],
+  controllers: [YoutubePageController], // the chat's YouTube player page (openspec: fix-chat-youtube)
   providers: [ChatRoom, ChatRewrites, RoomLibrary, PreviewService, GifService, ChatGateway],
   exports: [ChatRoom, RoomLibrary],
 })

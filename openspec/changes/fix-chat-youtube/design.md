@@ -18,10 +18,12 @@ lecteur YouTube y est créé par l'API IFrame officielle (`https://www.youtube.c
 envoie `Referer: <origine du serveur>/` (`Referrer-Policy: strict-origin-when-cross-origin`, posée par la page), et le
 lecteur joue, sans compte, dans Chrome comme dans Firefox, sans aucune permission.
 
-En-têtes de la page : `Content-Security-Policy` stricte (`default-src 'none'`, scripts : la nôtre et
-`https://www.youtube.com`, cadres : `https://www.youtube-nocookie.com`, `frame-ancestors` : les origines autorisées
-`ALLOWED_ORIGINS`, toutes en développement). Son script est servi à part (`/embed/youtube.js`, aucun script en ligne).
-Le serveur n'a ni cookie ni session : un script de YouTube sur cette page n'a rien à lire.
+En-têtes de la page : `Content-Security-Policy` stricte (`default-src 'none'`, scripts : le nôtre et
+`https://www.youtube.com`, cadres : `https://www.youtube-nocookie.com`). Son script est servi à part
+(`/embed/youtube.js`, chemin relatif : le serveur peut vivre sous un chemin ; aucun script en ligne). Le serveur n'a ni
+cookie ni session : un script de YouTube sur cette page n'a rien à lire. **Pas de `frame-ancestors`** : un lecteur
+vidéo n'a rien à protéger d'un cadre étranger, et les origines des extensions Firefox sont tirées au hasard à chaque
+installation (`moz-extension://<uuid>`), mal reconnues par cette directive.
 
 **Rejeté — une règle `declarativeNetRequest` qui pose le `Referer`** sur la requête du lecteur (mesurée : elle marche
 dans Chrome) : il faut l'accès aux sites `youtube.com` et `youtube-nocookie.com` (obligatoire : un avertissement à
@@ -44,7 +46,7 @@ construction.
 
 ### 3. Le dialogue avec la page du lecteur
 
-`postMessage` entre le panneau et la page du lecteur, constantes et schéma dans `packages/shared` (`embed-wire.ts`) :
+`postMessage` entre le panneau et la page du lecteur, constantes et schéma dans `packages/shared` (`youtube-player.ts`) :
 
 - page → panneau : `{ slp: 'yt', type: 'ready', title }`, puis `{ slp: 'yt', type: 'state', state, muted, volume }` à
   chaque changement (état : les codes de l'API, -1 à 5 ; relevé chaque seconde pour le volume et la coupure, que l'API

@@ -7,9 +7,9 @@
 
 ## 2. Serveur et protocole
 
-- [ ] 2.1 [shared] `embed-wire.ts` : identifiant YouTube, chemin de la page du lecteur, messages (zod) et leurs tests ;
+- [x] 2.1 [shared] `youtube-player.ts` : identifiant YouTube, chemin de la page du lecteur, messages (zod) et leurs tests ;
       `LinkPreview.youtube` au lieu d'`embed`
-- [ ] 2.2 [server] La page du lecteur `/embed/youtube/:id` et son script (en-têtes, CSP, `frame-ancestors`) ; l'aperçu
+- [x] 2.2 [server] La page du lecteur `/embed/youtube/:id` et son script (en-têtes, CSP) ; l'aperçu
       donne l'identifiant, relu depuis le lien pour les aperçus gardés ; tests
 
 ## 3. Le lecteur du chat
