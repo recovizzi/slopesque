@@ -2,9 +2,11 @@
 // `limit` scene): near the tools, the limit in a few words — « 10 calques au plus (10/10) », « 500 traits au plus (500/500) »,
 // « 150 images au plus », « 20 s au plus », « 800 px au plus pour une animation » —, « Fermer », and for the layers'
 // limit « Mixer… »: it chooses the layers of the kind that could not be added, when there are several and the profile
-// mixes, and opens their « ⋯ » (its first entry: « Mixer »). An animation refused as such says nothing here.
+// mixes, and opens their « ⋯ » (its first entry: « Mixer »); for a canvas too large to animate, « Réduire à 800 px »
+// (anim/animate.ts). An animation refused as such says nothing here.
 import type { DrawDocument, EditorProfile, LayerKind, Refusal } from '@slopesque/draw';
 import { Button, Glass } from '../../../../design';
+import { animate } from '../anim/animate';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
 
 /** The layers « Mixer… » chooses: those of the kind that could not be added, when it is worth mixing them. */
@@ -48,6 +50,11 @@ export function LimitNote() {
         <Button tone="glass" variant="ghost" onClick={close}>
           Fermer
         </Button>
+        {notice.refusal.kind === 'side' && (
+          <Button tone="glass" icon="resize" onClick={() => animate(store, true)}>
+            Réduire à {notice.refusal.limit} px
+          </Button>
+        )}
         {mix.length > 0 && (
           <Button
             tone="glass"

@@ -50,6 +50,9 @@ export interface ToolContext<O extends object> {
   chooseStroke(s: ChosenStroke | null): void;
   /** Writes a new text on the canvas (the engine's `write`; its end: one operation, writing.ts). */
   write(layer: TextLayer): void;
+  /** The strip's selection (frame ids in order; none: a still document): where a stroke on an animated layer goes
+   *  (anim/paint.ts). */
+  frames(): readonly Id[];
 }
 
 /** A pointer tool's session: the gestures while it is active (`cancel`: Échap, or another tool chosen). */

@@ -1,12 +1,14 @@
 // The « ⋯ » of a layer (spec « Calques », « Mixer, combiner, pixelliser »; the mockup's `mix` scene): on the chosen
 // layers when its row is one of several chosen, else on its layer. « Mixer en un vecteur / une image » (Ctrl+E), the
-// « Combiner » row (union, soustraction, intersection, exclusion), « Pixelliser », « Bloquer / Débloquer les
-// proportions » (a picture), Dupliquer, Monter, Descendre, Renommer, Supprimer — each entry as the profile and the
+// « Combiner » row (union, soustraction, intersection, exclusion), « Pixelliser », in an animated project the frames'
+// entries (anim/LayerFrameItems.tsx: « Visible sur la sélection », « Mixer dans l'animation »), « Bloquer / Débloquer
+// les proportions » (a picture), Dupliquer, Monter, Descendre, Renommer, Supprimer — each entry as the profile and the
 // chosen layers allow (layers/model.ts: `layerMenu`), a disabled one saying why in its tooltip. It opens beside the
 // panel (over it in a drawer), its first entry focused; an entry closes it as it acts.
 import { useEffect, useRef } from 'react';
 import type { BooleanOp, Id } from '@slopesque/draw';
 import { IconButton, Menu, MenuItem, type IconName } from '../../../../design';
+import { LayerFrameItems } from '../anim/LayerFrameItems';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
 import { duplicateChosen, lockRatio, removeChosen, startRenaming, stepChosen } from './actions';
 import { mixLayers, pixeliseLayer } from './mix';
@@ -79,6 +81,7 @@ export function LayerMenu({ row }: { row: Id }) {
             Pixelliser
           </MenuItem>
         )}
+        <LayerFrameItems ids={m.ids} onDone={() => store.getState().set({ layerMenu: null })} />
         {m.ratio && (
           <MenuItem
             icon={m.ratio.locked ? 'ratioFree' : 'ratioLock'}

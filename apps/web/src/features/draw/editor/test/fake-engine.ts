@@ -11,6 +11,8 @@ export class FakeEngine implements DrawEngine {
   current: EngineMode | null = null;
   previews: (Preview | null)[] = [];
   mounted = false;
+  /** The onion skin asked (each call). */
+  onions: boolean[] = [];
   disposed = false;
   zoomed: number[] = [];
   /** The texts the editor asked to write (the test ends a writing with `emit(l => l.written?.(…))`). */
@@ -39,6 +41,9 @@ export class FakeEngine implements DrawEngine {
   theme() {}
   show(doc: DrawDocument) {
     this.shown = doc;
+  }
+  onion(on: boolean) {
+    this.onions.push(on);
   }
   mode(m: EngineMode) {
     this.current = m;

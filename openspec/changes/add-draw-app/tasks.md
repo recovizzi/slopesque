@@ -131,10 +131,10 @@ L'éditeur et l'application
 - [ ] 4.5 [web] Décodage : `ImageDecoder` dans un worker du paquet, durées, recalage d'un second GIF ; fenêtre de
       réduction
 - [ ] 4.6 [web] Mémoire : bitmaps des sources, LRU des images composées, miniatures, fermeture à la sortie du projet
-- [ ] 4.7 [web] Frise : `ScrollArea` horizontale, lecture (Entrée), compteur, tête, sélection (Maj + clic), « , » et
+- [x] 4.7 [web] Frise : `ScrollArea` horizontale, lecture (Entrée), compteur, tête, sélection (Maj + clic), « , » et
       « . », pelure d'oignon, « ⋯ » ; réglette dans un panneau bas
-- [ ] 4.8 [web] Créer depuis zéro (choix « Animation ») ; ajouter, dupliquer ; pinceau et gomme sur la sélection
-- [ ] 4.9 [web] Calques : « Visible sur la sélection » (barre de plage réglable), « Mixer dans l'animation »
+- [x] 4.8 [web] Créer depuis zéro (choix « Animation ») ; ajouter, dupliquer ; pinceau et gomme sur la sélection
+- [x] 4.9 [web] Calques : « Visible sur la sélection » (barre de plage réglable), « Mixer dans l'animation »
 - [ ] 4.10 [web] Sorties animées : WebP animé (envois, téléchargement), GIF (gifenc dans un worker, palette commune,
       progression), PNG de l'image courante ; tailles estimées
 - [ ] 4.11 [e2e] Étapes `draw/` : importer un GIF, plage 8 → 20, texte visible sur la plage, mixer dans l'animation,

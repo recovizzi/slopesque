@@ -21,8 +21,15 @@ import {
   type ToolId,
 } from '@slopesque/draw';
 import type { ChosenNode, DrawEngine, DrawRenderer } from '../engine/types';
+import { followTimeline, startSelection } from '../anim/follow';
 import { measureText } from '../fonts/measure';
 import type { DrawBlobs } from '../types';
+
+/** The strip's selection: the frames from key `a` to key `b`, both included (« 8 → 20 »). */
+export interface FrameKeys {
+  a: Id;
+  b: Id;
+}
 
 /** A short message near the tools: the layer limit reached (« 10 calques au plus (10/10) »). */
 export interface EditorNotice {
@@ -60,8 +67,15 @@ export interface EditorState {
   node: ChosenNode | null;
   /** The view's zoom, as the zoom's round shows it. */
   zoom: number;
-  /** An animation's current frame (M4). */
+  /** An animation's current frame (null: a still document). */
   frame: Id | null;
+  /** The strip's selection, from key `a` to key `b` (one frame: a = b; null: a still document); it stays put while
+   *  the animation plays (anim/selection.ts). */
+  frameKeys: FrameKeys | null;
+  /** The animation is playing (the strip's play, Entrée). */
+  playing: boolean;
+  /** The onion skin: the frame before under the current one. */
+  onion: boolean;
   notice: EditorNotice | null;
   /** The help window: closed, open, or open at the shortcuts (« ⋯ » → « Aide et raccourcis »). */
   help: boolean | 'keys';
@@ -91,7 +105,19 @@ export interface EditorActions {
     patch: Partial<
       Pick<
         EditorState,
-        'zoom' | 'frame' | 'notice' | 'help' | 'engine' | 'node' | 'stroke' | 'layersOpen' | 'layerMenu' | 'renaming'
+        | 'zoom'
+        | 'frame'
+        | 'frameKeys'
+        | 'playing'
+        | 'onion'
+        | 'notice'
+        | 'help'
+        | 'engine'
+        | 'node'
+        | 'stroke'
+        | 'layersOpen'
+        | 'layerMenu'
+        | 'renaming'
       >
     >,
   ): void;
@@ -115,16 +141,20 @@ export interface EditorInit {
 }
 
 export function createEditorStore(init: EditorInit): EditorStore {
-  return createStore<EditorStoreState>()((set, get) => ({
+  const first = init.document.timeline?.frames[0]?.id ?? null;
+  const store = createStore<EditorStoreState>()((set, get) => ({
     profile: init.profile,
     history: createHistory(init.document, init.profile.limits),
     blobs: init.blobs,
     tool: init.tool,
     options: {},
-    selection: [],
+    selection: startSelection(init.document),
     node: null,
     zoom: 1,
-    frame: init.document.timeline?.frames[0]?.id ?? null,
+    frame: first,
+    frameKeys: first ? { a: first, b: first } : null,
+    playing: false,
+    onion: false,
     notice: null,
     help: false,
     engine: null,
@@ -176,6 +206,8 @@ export function createEditorStore(init: EditorInit): EditorStore {
     },
     set,
   }));
+  followTimeline(store);
+  return store;
 }
 
 /** The blobs the document references (what its host keeps with it). */

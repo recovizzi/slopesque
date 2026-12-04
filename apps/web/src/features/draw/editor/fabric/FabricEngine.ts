@@ -179,6 +179,10 @@ export class FabricEngine implements DrawEngine {
     this.canvas.requestRenderAll();
   }
 
+  onion(on: boolean) {
+    void on; // stub (M): replaced by L's
+  }
+
   mode(m: EngineMode) {
     this.writer?.end();
     this.current = m;

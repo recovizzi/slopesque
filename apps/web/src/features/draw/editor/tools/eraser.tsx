@@ -2,7 +2,8 @@
 // addMaskStroke, in the layer's plane), « Effacer » hiding, « Restaurer » painting back what was hidden; the canvas'
 // background (or its checkerboard) shows where a layer is erased. Its layer: the chosen one, else the one under the
 // pointer (among several chosen, the one under the pointer), never a locked, hidden or blurring zone layer (a zone is
-// resized, not erased). The trail shows while erasing; the stroke is applied at the release, and its layer chosen.
+// resized, not erased). The trail shows while erasing; the stroke is applied at the release, and its layer chosen —
+// on an animated layer, it erases the strip's selection's frames (anim/paint.ts).
 // Options: Effacer / Restaurer, size, hardness (a soft edge below 100 %), « Tout restaurer » (the mask emptied).
 import {
   addMaskStroke,
@@ -17,6 +18,7 @@ import {
 } from '@slopesque/draw';
 import type { ReactNode } from 'react';
 import { IconButton, Segmented } from '../../../../design';
+import { eraseStroke, stampOnFrames } from '../anim/paint';
 import { EraserExample } from '../help/figures';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
 import { OptionSlider, type OptionsProps } from './option-parts';
@@ -71,6 +73,8 @@ function eraserSession(ctx: ToolContext<EraserOptions>): PointerTool {
       if (!stroke) return;
       const s = stroke;
       stop();
+      const o = ctx.options();
+      if (o.mode === 'erase' && stampOnFrames(ctx, s.layer, eraseStroke(s.pts, o.size), 'erase')) return;
       ctx.apply(addMaskStroke(ctx.doc(), s.layer, { pts: s.pts, ...look() }), { select: [s.layer] });
     },
     cancel: stop,

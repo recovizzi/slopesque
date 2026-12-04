@@ -1,7 +1,6 @@
 // The shortcuts the help lists, from what the editor does with a key: the tools' keys come from the registry (filtered
 // by the profile), the others from this table, each one the key it names (`probe`: the event commandFor must answer;
-// a test holds the list to it) and the profile's part it needs (`when`). The animation's keys are listed as the spec
-// fixes them (Entrée, « , », « . ») — their commands come with M4.
+// a test holds the list to it) and the profile's part it needs (`when`).
 import type { EditorProfile } from '@slopesque/draw';
 import type { KeyLike } from '../keys';
 import { keyName, type ToolDef } from '../tools/types';
@@ -62,8 +61,10 @@ export const SHORTCUTS: readonly { title: string; rows: readonly Shortcut[] }[] 
   {
     title: 'Animation',
     rows: [
-      { keys: 'Entrée', label: 'Lire, pause', when: animated },
-      { keys: ', · .', label: 'Image d’avant, d’après', when: animated },
+      { keys: 'Entrée', label: 'Lire, pause', probe: { key: 'Enter' }, when: animated },
+      { keys: ', · .', label: 'Image d’avant, d’après', probe: { key: ',' }, when: animated },
+      { keys: 'Début · Fin', label: 'Première, dernière image', probe: { key: 'Home' }, when: animated },
+      { keys: 'Maj + clic', label: 'Une plage d’images sur la frise', when: animated },
     ],
   },
   { title: 'Aide', rows: [{ keys: '? · F1', label: 'Cette fenêtre', probe: { key: '?' }, when: p => p.help }] },

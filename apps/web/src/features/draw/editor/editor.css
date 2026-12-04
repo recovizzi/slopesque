@@ -25,7 +25,7 @@
   --draw-row: calc(var(--draw-edge) * 2 + var(--draw-bar)); /* a bar and its margins: the top, the bottom */
   --draw-layers-width: 236px;
   --draw-layers-room: calc(var(--draw-layers-width) + var(--draw-edge) * 2);
-  --draw-corner-width: 200px; /* the zoom, the grid and « envoyer » */
+  --draw-corner-width: 244px; /* the zoom, « Animer », the grid and « envoyer » */
   --draw-pill-room: 164px; /* narrow: the layers' pill, right of the options */
   --draw-swatch: transparent;
   position: relative;

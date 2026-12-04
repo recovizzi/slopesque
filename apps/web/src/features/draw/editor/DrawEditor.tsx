@@ -5,11 +5,12 @@
 // the overlay. The active tool's session gets the engine's pointer events (tools/types.ts).
 import { useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent } from 'react';
 import { cls, DropZone } from '../../../design';
-import { runCommand } from './commands';
+import { Strip } from './anim/Strip';
+import { idle, runCommand } from './commands';
 import { createFabric, type FabricKit } from './fabric';
 import { editorHandle } from './handle';
 import { useImports } from './import/useImports';
-import { commandFor, editorOwnsKey, spacePans } from './keys';
+import { commandFor, editorOwnsKey, entersControl, spacePans } from './keys';
 import { Overlay } from './overlay/Overlay';
 import { EditorContext, useEditor, useEditorStore } from './store/context';
 import { createEditorStore, type EditorStore } from './store/store';
@@ -64,6 +65,7 @@ function EditorView({ kit, onChange, onClose, onSave, title, send, onMessage }: 
   const session = useToolSession(store, tools);
   useInkStrokes(tools.includes(brushTool) ? brushTool : undefined);
   const imports = useImports(m => onMessage?.(m));
+  const animated = useEditor(s => s.history.present.timeline !== null);
 
   useEffect(() => {
     const el = root.current;
@@ -83,8 +85,8 @@ function EditorView({ kit, onChange, onClose, onSave, title, send, onMessage }: 
       return;
     }
     if (session.current?.key?.(e)) return void e.preventDefault();
-    const c = commandFor(e, tools);
-    if (!c) return;
+    const c = !entersControl(e) && commandFor(e, tools);
+    if (!c || idle(c, store)) return;
     // Escape stays free: an open popover or menu of the overlay closes too
     if (c.kind === 'deselect') session.current?.cancel?.();
     else e.preventDefault();
@@ -98,7 +100,7 @@ function EditorView({ kit, onChange, onClose, onSave, title, send, onMessage }: 
   return (
     <div
       ref={root}
-      className={cls('draw-editor', size.narrow && 'is-narrow', size.low && 'is-low')}
+      className={cls('draw-editor', size.narrow && 'is-narrow', size.low && 'is-low', animated && 'has-strip')}
       tabIndex={0}
       aria-label="Dessin"
       onKeyDown={keyDown}
@@ -135,6 +137,7 @@ function EditorView({ kit, onChange, onClose, onSave, title, send, onMessage }: 
           low={size.low}
         />
       </DropZone>
+      {animated && <Strip folded={size.low} narrow={size.narrow} />}
     </div>
   );
 }

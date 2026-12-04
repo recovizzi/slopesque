@@ -1,9 +1,10 @@
 // Pinceau (B; spec « Pinceau et calque d'encre »): smooth strokes (perfect-freehand through the model) in the primary
 // colour, its opacity the brush's, into the chosen ink layer — none chosen: a new one just above the chosen layer;
-// Maj: a new one whatever is chosen (the model's addInkStroke and its refusals: the layers, 500 strokes). The stroke
-// shows as it is drawn (the same outline as the result). Alt: the eyedropper (Maj + Alt: the secondary). « Traits »
-// (or a double click on an ink layer with Sélection): a click chooses a stroke of an ink layer, dragging moves it, the
-// primary colour recolours it, Suppr deletes it (ink-pick.ts). Options: size 1–120 px, smoothing, opacity.
+// Maj: a new one whatever is chosen (the model's addInkStroke and its refusals: the layers, 500 strokes); on an
+// animated layer, stamped on the strip's selection (anim/paint.ts). The stroke shows as it is drawn (the same outline
+// as the result). Alt: the eyedropper (Maj + Alt: the secondary). « Traits » (or a double click on an ink layer with
+// Sélection): a click chooses a stroke of an ink layer, dragging moves it, the primary colour recolours it, Suppr
+// deletes it (ink-pick.ts). Options: size 1–120 px, smoothing, opacity.
 import {
   addInkStroke,
   colourParts,
@@ -19,6 +20,7 @@ import {
 } from '@slopesque/draw';
 import type { ReactNode } from 'react';
 import { IconButton } from '../../../../design';
+import { stampOnFrames } from '../anim/paint';
 import { useEditor, useEditorStore } from '../store/context';
 import { colourPicker, type ColourPick } from './eyedropper';
 import { chosenStroke, deleteChosenStroke, STROKE_REACH, strokeAt, strokeMarks } from './ink-pick';
@@ -128,12 +130,9 @@ function brushSession(ctx: ToolContext<BrushOptions>): PointerTool {
       const s = stroke;
       stop();
       const doc = ctx.doc();
-      const r = addInkStroke(
-        doc,
-        { pts: s.pts, ...strokeLook(doc, ctx.options()) },
-        { layer: s.into, fresh: s.fresh },
-        ctx.profile,
-      );
+      const look = { pts: s.pts, ...strokeLook(doc, ctx.options()) };
+      if (!s.fresh && stampOnFrames(ctx, s.into, look, 'over')) return;
+      const r = addInkStroke(doc, look, { layer: s.into, fresh: s.fresh }, ctx.profile);
       ctx.apply(r, { select: r.ok && r.layer ? [r.layer] : undefined, adding: 'ink' });
     },
     cancel() {
