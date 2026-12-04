@@ -171,6 +171,11 @@ export async function backsAtTable({ g, h, key }) {
     "decks: Léa left — the host's robots' names are Classique again",
   );
   await close(hf);
+  const shown = await robotsAt(hf); // the deal's results still on the table: its robots keep Léa's names
+  check(
+    shown.length > 0 && shown.every(n => PIRATES.includes(n)),
+    `decks: the deal's results shown — its robots keep their names until the next deal (${shown.join(', ')})`,
+  );
   await hf.locator('[data-action="table-join"]').click();
   await until(async () => (await hf.locator('[data-action="cards-deal"]').count()) === 1, 10000);
   await hf.locator('[data-action="cards-deal"]').click();

@@ -132,16 +132,9 @@ describe('the robots’ names', () => {
     await t.module.close();
   });
 
-  it.each([
-    ['before the first deal', false],
-    ['between two deals', true],
-  ])('%s: the host’s choice and its creator’s changes at once, none during the deal', async (_, dealt) => {
+  it('before the first deal: the host’s choice and its creator’s changes at once, none during the deal', async () => {
     const t = await setup();
     await t.table.prepare(t.rt, 'tarot');
-    if (dealt) {
-      await t.tarot.deal(t.rt);
-      t.rt.slots.tarot!.phase = 'done';
-    }
     t.events.emitEach.mockClear();
     await t.pick('pirates');
     expect(t.robots()).toHaveLength(4);
@@ -162,6 +155,23 @@ describe('the robots’ names', () => {
     t.rt.slots.tarot!.phase = 'done';
     await t.tarot.deal(t.rt);
     expect(t.robots().every(n => DEFAULTS.includes(n))).toBe(true); // Classique, chosen during the deal
+    await t.module.close();
+  });
+
+  it('a deal over, its results shown: the host’s choice and its creator’s changes only at the next deal', async () => {
+    const t = await setup();
+    await t.tarot.deal(t.rt);
+    const dealtNames = t.robots();
+    t.rt.slots.tarot!.phase = 'done'; // over: its results on the table
+    expect(t.table.dealt(t.rt)).toBe(true);
+    await t.pick('pirates');
+    expect(t.robots()).toEqual(dealtNames); // the results keep the deal's robots
+    expect(t.rt.slots.cards.look.bots).toBeNull();
+    await t.edit('pirates', MOUSSES);
+    expect(t.robots()).toEqual(dealtNames);
+    await t.tarot.deal(t.rt); // the next deal: the host's choice as it is now
+    expect(t.robots().every(n => MOUSSES.includes(n))).toBe(true);
+    expect(t.rt.slots.cards.look.bots?.id).toBe('pirates');
     await t.module.close();
   });
 

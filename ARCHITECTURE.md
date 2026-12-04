@@ -67,9 +67,11 @@ activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/
               (remove-poll-activity)
   richtext/   les documents du Texte riche (add-richtext-app) : `doc:post`, `doc:edit-open`, `doc:edit` (`ChatDocs`)
   cards/      la table commune (places, robots, rythme, exclusion) + tdc/ tarot/ holdem/ coinche/ (chacun ses options) ;
-              look.service.ts : l'apparence des cartes et les noms des robots choisis par l'hôte (`settings.look`) :
-              aussitôt hors d'une donne, figés pendant une donne jusqu'à la suivante (un autre jeu de noms renomme
-              les robots)
+              seating.ts : qui s'assied (`TableSeating` : sa place d'abord, la file d'attente d'une table pleine
+              assise à la donne suivante — jamais au Hold'em —, un autre nombre de places par `Table.resize`, tout
+              libéré au changement d'activité) ; look.service.ts : l'apparence des cartes et les noms des robots
+              choisis par l'hôte (`settings.look`) : aussitôt avant la première donne, sinon figés jusqu'à la
+              distribution suivante, résultats compris (`CardsTable.dealt` ; un autre jeu de noms renomme les robots)
 decks/        les paquets de cartes des joueurs (add-decks-app : jeux d'atouts, dos et noms de robots — `BotNames` des
               moteurs —, dix créations au plus par compte ;
               `RoomDecks` : les créations des membres d'un salon, un créateur qui part ou une création supprimée →

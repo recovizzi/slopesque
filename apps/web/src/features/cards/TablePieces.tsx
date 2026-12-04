@@ -6,11 +6,17 @@
 //   bar instead of « Prendre une place »: a full-size button, no tooltip);
 // - WatchBar: watching (`.cg-watch`): why (`text`, a `Note`), then « Prendre une place » (`label`; `icon`: the users'
 //   icon before it; `full`: the table is full, the button says so in red, `.cg-join.is-error`, and `aria-invalid`) —
-//   or other controls in its place (`children`: my seat's « Quitter la table » before the deal);
+//   or other controls in its place (`children`: my seat's « Quitter la table » before the deal); while I wait for a
+//   seat (SeatWaitContext, given by CardsStage), what the wait is and « Ne plus attendre » (`data-action="table-unwait"`)
+//   in place of the button, whatever the game's table;
 // - TableCard: a card played on the table (`.pcard.on-table`, `data-card`: the flights find it by its id), its face
 //   as `children`, `className` for the game's own marks (`hd-card is-best`).
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { Button, cls, IconButton, Note } from '../../design';
+
+/** My wait for a seat (openspec: fix-seating-order): what it is (model.ts, waitNote), and how to stop waiting; null:
+ *  I'm not waiting. */
+export const SeatWaitContext = createContext<{ note: string; onCancel: () => void } | null>(null);
 
 interface LeaveTableButtonProps {
   onLeave: () => void;
@@ -55,6 +61,16 @@ interface WatchBarProps {
 }
 
 export function WatchBar({ text, label = 'Prendre une place', icon, full, onJoin, children }: WatchBarProps) {
+  const wait = useContext(SeatWaitContext);
+  if (wait && !children)
+    return (
+      <div className="cg-watch" data-waiting="">
+        <Note className="cg-watch-text">{wait.note}</Note>
+        <Button variant="ghost" data-action="table-unwait" onClick={wait.onCancel}>
+          Ne plus attendre
+        </Button>
+      </div>
+    );
   return (
     <div className="cg-watch">
       {text && <Note className="cg-watch-text">{text}</Note>}

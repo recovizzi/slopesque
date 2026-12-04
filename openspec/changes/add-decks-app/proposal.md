@@ -164,3 +164,18 @@ L'utilisateur, après l'essai des noms de robots :
 - **Les noms des robots suivent la même règle que les cartes** : ils sont relus à chaque distribution — la main
   suivante au Hold'em, la donne suivante à la Coinche —, plus seulement à chaque nouvelle partie (le choix par défaut
   de la première retouche, remplacé par la règle de l'utilisateur : « jusqu'à la prochaine »).
+
+## Retouche : figée jusqu'à la donne suivante, résultats compris (APPS-009, 2026-12-04)
+
+L'utilisateur, à la question « entre deux donnes (les résultats affichés), le choix se voit-il tout de suite ? » :
+
+> « non les nouveau paramètre de design ne sont montré qu'après le rechargement et la distribution donc pas pendant
+> les résultats mais bien au moment avant la distribution pour la nouvelle donnes. »
+
+- **Tout de suite seulement avant la première donne** : tant qu'aucune donne n'est sur la table (la table attend sa
+  première donne : un jeu ou une activité choisi, un autre nombre de places, un salon chargé), le choix de l'hôte, une
+  création choisie modifiée ou supprimée, ou le départ de son auteur, se voient aussitôt.
+- **Une fois distribuée, figée jusqu'à la distribution suivante, résultats compris** : la donne garde son apparence
+  et ses noms de robots pendant qu'elle se joue **et pendant que ses résultats sont montrés** ; le nouveau choix
+  apparaît au moment de distribuer la donne suivante (la main suivante au Hold'em). Remplace « entre deux donnes, tout
+  de suite » de la retouche précédente.

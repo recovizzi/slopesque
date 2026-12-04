@@ -56,3 +56,19 @@
 - [x] 6.5 [e2e] `cards` : Cartes → Chat → même jeu, places libres ; sa place reprise après la donne ; `decks` : la
   place reprise attendue après le changement de jeu (course du test)
 - [x] 6.6 `pnpm check`, `pnpm build`, suites e2e `run`, `cards`, `holdem`, `coinche`, `decks`
+
+## 7. Décisions de l'utilisateur (attendre une place, moins de places : les robots neutres d'abord)
+
+- [x] 7.1 [spec] `card-games` « Prendre une place » : attendre une place (sauf Hold'em), la table qui s'agrandit à la
+  donne suivante ; moins de places : les joueurs gardent leur place, les robots neutres retirés d'abord, puis ceux qui
+  remplaçaient un joueur parti ; la mémoire des places gardées ; `proposal.md` (quatrième tour)
+- [x] 7.2 [engines] `Table.resize` (places retirées et ajoutées, mémoire gardée, renumérotées) ; l'ordre du jeu d'une
+  table réduite ; tests en tableau
+- [x] 7.3 [shared, server] `waiting` (la file, dans la vue ; `table:join` → `waiting`) ; assis à la donne suivante
+  (`CardsTable.seatWaiting` : `prepare`, `dealing`), tout de suite hors d'une donne ; la table qui s'agrandit (dit) ;
+  « Ne plus attendre » (`table:leave`), absent du salon, changement d'activité ; Hold'em sans file
+  (`CardGame.noWaiting`) ; `prepare` : `resize` au lieu d'une table remise ; tests en tableau
+- [x] 7.4 [web] « Tu attends une place… », « Ne plus attendre » ; « Attendre une place » ; tests
+- [x] 7.5 [e2e] `cards` : trois joueurs de plus (sockets) ; attendre la manche suivante, ne plus attendre, assis à la
+  distribution ; la table qui s'agrandit avant la première donne
+- [x] 7.6 `pnpm check`, `pnpm build`, suites e2e `cards`, `decks`, `coinche`, `holdem`, `run`

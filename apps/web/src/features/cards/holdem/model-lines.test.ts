@@ -190,6 +190,7 @@ describe('the watcher', () => {
     hand: false,
     takes: 'Zoé',
     full: false,
+    waits: false,
     ...o,
   });
 

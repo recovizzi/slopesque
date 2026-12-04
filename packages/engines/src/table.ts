@@ -3,7 +3,8 @@
 // round; a seat left mid-round keeps its player's name (with the robot icon) until the round ends, then a robot's name.
 // Which seat a player takes (openspec: fix-seating-order, « Prendre une place »): his own — the last he held, no other
 // player seated there since (`held`) — each time he comes back, else one no player has held since the table was set,
-// else the one freed longest ago (`freed`). A table never has fewer seats than its players (`seatsFor`).
+// else the one freed longest ago (`freed`). A table never has fewer seats than its players (`seatsFor`); another number
+// of seats removes robots' seats only, neutral ones first (`resize`).
 import { DEFAULTS } from './bot-names.js';
 
 export interface CardSeat {
@@ -112,4 +113,28 @@ export function renameBots(seats: CardSeat[], names?: readonly string[]): CardSe
 export function seatsFor(allowed: readonly number[], players: number, n: number): number {
   if (n >= players) return n;
   return allowed.find(k => k >= players) ?? Math.max(...allowed);
+}
+
+/** The table brought to `n` seats out of a round (openspec: fix-seating-order, « Un autre nombre de places »): the
+ *  players seated keep their seats; the seats removed are first the neutral robots' — no player has held them since
+ *  the table was set —, the last first, then only the robots' keeping a departed player's seat, freed longest ago
+ *  first (his memory of it lost); more seats: neutral robots after the last (a name of `names` each). The kept seats
+ *  keep their memory (`held`, `freed`) and their order, numbered again (s0, s1…). Never fewer seats than players. */
+export function resize(seats: CardSeat[], n: number, names?: readonly string[]): CardSeat[] {
+  const next = seats.map(s => ({ ...s }));
+  n = Math.max(n, next.filter(s => s.user).length);
+  while (next.length > n) {
+    let gone = -1;
+    for (let i = next.length - 1; i >= 0 && gone < 0; i--) if (!next[i]!.user && next[i]!.held === null) gone = i;
+    if (gone < 0)
+      for (const [i, s] of next.entries())
+        if (!s.user && (gone < 0 || (s.freed ?? 0) < (next[gone]!.freed ?? 0))) gone = i;
+    next.splice(gone, 1);
+  }
+  while (next.length < n) {
+    const s: CardSeat = { id: '', user: null, credit: null, bot: '', held: null, freed: null };
+    s.bot = robotName(next, names);
+    next.push(s);
+  }
+  return next.map((s, i) => ({ ...s, id: `s${i}` }));
 }

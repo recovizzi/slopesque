@@ -2,25 +2,15 @@
 // « Ordre du jeu autour de la table »): a player takes his own seat — the last he held, nobody seated there since —
 // each time he comes back, else a seat no player has held, else the one freed longest ago; he keeps it from one deal
 // to the next; any activity change frees every seat (the same game after the Chat too), another number of seats keeps
-// the players in their order and is never fewer than them; the first to speak (Tarot), the dealer (Coinche)
-// and the leader (Trou du cul) move on by seat, whoever sits there — players joining in any order, leaving and coming
-// back between deals. Fake timers drive the robots, a seeded random source makes the deals the same at each run.
-import { Test } from '@nestjs/testing';
-import { cardsChoice, type CardGameKey } from '@slopesque/shared';
+// the players on their seats and is never fewer than them (waiting.test.ts: the wait list, robots' seats removed);
+// the first to speak (Tarot), the dealer (Coinche) and the leader (Trou du cul) move on by seat, whoever sits there —
+// players joining in any order, leaving and coming back between deals. Fake timers drive the robots, a seeded random source makes the deals the same at each run.
+import { cardsChoice } from '@slopesque/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Account } from '../../src/accounts/accounts.service.js';
 import { UserError } from '../../src/errors.js';
-import { CardsActivity } from '../../src/activities/cards/cards.activity.js';
-import { CardsSettings } from '../../src/activities/cards/settings.service.js';
-import { TableLook } from '../../src/activities/cards/look.service.js';
-import { CardsTable } from '../../src/activities/cards/table.service.js';
 import { SEATS_FREED } from '../../src/activities/cards/table.js';
-import { RoomMembers } from '../../src/rooms/room-members.service.js';
-import { RoomRegistry } from '../../src/rooms/room-registry.js';
-import { RoomVoice } from '../../src/rooms/room-voice.service.js';
-import { Votes } from '../../src/rooms/votes.service.js';
-import { account } from '../core/fixtures.js';
-import { cardTable, playUntil, seeded } from './fixture.js';
+import { playUntil, seeded } from './fixture.js';
+import { HOST, setup } from './seating-setup.js';
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
@@ -30,52 +20,6 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
-
-const people = Object.fromEntries(['Léa', 'Malo', 'Zoé', 'Ana', 'Hugo'].map(n => [n, account(n)])) as Record<
-  string,
-  Account
->;
-const nameOf = new Map(Object.values(people).map(a => [a.id, a.name]));
-
-/** The table (the fixture's), the Cartes activity over it (taking and leaving seats), who sits where. */
-const HOST = 'u-host';
-
-async function setup() {
-  const t = await cardTable();
-  t.rt.room = { ...t.rt.room, hostId: HOST };
-  const module = await Test.createTestingModule({
-    providers: [
-      CardsActivity,
-      CardsSettings,
-      { provide: CardsTable, useValue: t.table },
-      { provide: RoomRegistry, useValue: t.registry },
-      { provide: RoomVoice, useValue: t.voice },
-      { provide: RoomMembers, useValue: t.members },
-      { provide: Votes, useValue: { on: vi.fn() } },
-      { provide: TableLook, useValue: { snapshot: vi.fn(async () => {}) } },
-    ],
-  }).compile();
-  const cards = module.get(CardsActivity),
-    settings = module.get(CardsSettings);
-  const seats = () => t.rt.slots.cards.seats.map(s => (s.user ? nameOf.get(s.user) : null) ?? '-');
-  const join = (n: string) => cards.join(t.rt, people[n]!);
-  const leave = (n: string) => cards.leave(t.rt, people[n]!.id);
-  /** The host chooses a game (its number of seats: null, the table's), as the switch does: another game is another
-   *  session (its round cancelled, its seats freed: cancel); the same game, only another number of seats. */
-  const choose = async (game: CardGameKey, players: number | null = null) => {
-    if (game !== t.rt.slots.cards.game) await cards.cancel(t.rt, cardsChoice(game, players));
-    await cards.choose(t.rt, cardsChoice(game, players));
-  };
-  /** The host switches to the Chat. */
-  const chat = async () => {
-    await cards.cancel(t.rt, { activity: 'chat' });
-    await cards.choose(t.rt, { activity: 'chat' });
-  };
-  /** The players no longer counted as players (setPlaying false), by name. */
-  const unflagged = () => t.members.setPlaying.mock.calls.filter(c => c[2] === false).map(c => nameOf.get(c[1]) ?? '?');
-  const lines = () => t.voice.say.mock.calls.map(c => c[1]);
-  return { ...t, cards, settings, seats, join, leave, choose, chat, unflagged, lines };
-}
 
 describe('taking a seat', () => {
   // the clock moves 1 s at each step: the seat freed longest ago is the one left first
@@ -102,7 +46,11 @@ describe('taking a seat', () => {
       ['+Léa', '+Malo', '-Léa', '-Malo', '+Zoé', '+Ana', '+Hugo', '-Hugo', '+Léa'],
       ['-', 'Léa', 'Zoé', 'Ana'],
     ],
-    ['a full table', ['+Léa', '+Malo', '+Zoé', '+Ana', '+Hugo'], ['Léa', 'Malo', 'Zoé', 'Ana']],
+    [
+      'a table full of players: a seat added at once (no deal on the table)',
+      ['+Léa', '+Malo', '+Zoé', '+Ana', '+Hugo'],
+      ['Léa', 'Malo', 'Zoé', 'Ana', 'Hugo'],
+    ],
   ])('before the deal, %s', async (_, steps, want) => {
     const t = await setup();
     const said: string[] = [];
@@ -111,7 +59,12 @@ describe('taking a seat', () => {
       said.push(s[0] === '+' ? await t.join(s.slice(1)) : String(await t.leave(s.slice(1))));
     }
     expect(t.seats()).toEqual(want);
-    if (_ === 'a full table') expect(said.at(-1)).toBe('full');
+    if (want.length === 5) {
+      expect(said.at(-1)).toBe('ok');
+      expect(t.rt.slots.cards.settings.tdc).toBe(5); // the host's setting follows, said
+      expect(t.lines()).toContain('La table passe à 5 places : 1 joueur attendait une place.');
+      expect(t.lines()).not.toContain('Hugo attend une place à la table.');
+    }
   });
 
   it('a room loaded while it shows the table: a seat at once, not « full »', async () => {

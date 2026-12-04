@@ -13,7 +13,8 @@ import { RoomMembers } from '../../rooms/room-members.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { RoomVoice } from '../../rooms/room-voice.service.js';
 import { activityOf } from '../../rooms/room-rules.js';
-import { SEATS_FREED, TableGame, type CardGame, type TableRt } from './table.js';
+import { TableSeating } from './seating.js';
+import { TableGame, type CardGame, type TableRt } from './table.js';
 import { TableTimers } from './timers.js';
 
 const isCardGame = (x: unknown): x is CardGame =>
@@ -29,15 +30,19 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
   private readonly timers = new TableTimers(this, this.log);
   /** What runs when a deal starts (the cards' look: its snapshot). */
   private readonly dealers: ((rt: RoomRt) => Promise<void>)[] = [];
+  /** Who sits where: seats taken, the players waiting, another number of seats, every seat freed (seating.ts). */
+  readonly seating: TableSeating;
 
   constructor(
     @Inject(ENV) readonly env: Env,
     private readonly rooms: RoomRegistry,
     private readonly events: RoomEvents,
     private readonly members: RoomMembers,
-    private readonly voice: RoomVoice,
+    voice: RoomVoice,
     private readonly discovery: DiscoveryService,
-  ) {}
+  ) {
+    this.seating = new TableSeating(this, members, voice);
+  }
 
   /** The card games join the table once every module is instantiated (each its module, imported once). */
   onModuleInit() {
@@ -71,8 +76,10 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
   onDealing(f: (rt: RoomRt) => Promise<void>) {
     this.dealers.push(f);
   }
-  /** A deal starts: each game calls it before dealing. */
+  /** A deal starts: each game calls it before dealing (the players waiting for a seat take the robots' seats freed
+   *  since — the Coinche's next deal —, then the dealers run). */
   async dealing(rt: RoomRt) {
+    await this.seating.seatWaiting(rt);
     for (const f of this.dealers) await f(rt);
   }
 
@@ -120,6 +127,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
       settings,
       settled: false,
       seats: [],
+      waiting: [],
       paid: {},
       turnSince: 0,
       robot: null,
@@ -129,7 +137,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
     for (const g of this.games.values()) g.init(rt);
     // its seats at once, robots on all of them: a room loaded while it shows the table (a restart) lets the players
     // sit before the host deals (openspec: fix-seating-order)
-    this.set(rt, game, []);
+    this.seating.set(rt, game, []);
   }
   /** The game of a room's table as it was kept (openspec: update-chat-commands, decision 4): the game of the activity
    *  kept when it is Cartes, else the one the table last played (`cardGame`, open jsonb: an unknown key is ignored),
@@ -152,6 +160,11 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
   inRound(rt: RoomRt) {
     return this.current(rt).inRound(rt);
   }
+  /** A round is on the table (being played, or its results shown): the look stays the deal's, a player finding no
+   *  robot's seat waits for the next deal. */
+  dealt(rt: RoomRt) {
+    return this.current(rt).dealt(rt);
+  }
   turnOf(rt: RoomRt) {
     return this.current(rt).turn(rt);
   }
@@ -172,6 +185,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
       players: c.players,
       settings: c.settings,
       seats: c.seats,
+      waiting: c.waiting,
       ...games,
       paid: c.paid,
       turnSince: c.turnSince,
@@ -203,50 +217,19 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
 
   /** The players seated at the table now. */
   seated(rt: RoomRt) {
-    return rt.slots.cards.seats.flatMap(s => (s.user ? [s.user] : []));
+    return this.seating.seated(rt);
   }
-  /** Why the host may not give `game` `players` seats now, or null (openspec: fix-seating-order, « Prendre une
-   *  place »): never fewer seats than players seated at its table — only robots lose a seat. */
+  /** Why the host may not give `game` `players` seats now, or null (TableSeating.tooFew). */
   tooFew(rt: RoomRt, game: CardGameKey, players: number) {
-    const n = rt.slots.cards.game === game ? this.seated(rt).length : 0;
-    return players < n ? `${n} joueurs sont assis : pas moins de ${n} places.` : null;
+    return this.seating.tooFew(rt, game, players);
   }
-
-  /** The table of a card game, before its first deal (or another number of seats), set anew (openspec:
-   *  fix-seating-order, « Prendre une place »): another game frees every seat (free); the same game with another
-   *  number of seats keeps the players seated, in their order from seat 1 — never fewer seats than them: players who
-   *  sat down since the host chose fewer keep the table large enough (his setting follows, said). */
-  async prepare(rt: RoomRt, game: CardGameKey) {
-    const c = rt.slots.cards;
-    if (c.game !== game) return void (await this.free(rt, game, SEATS_FREED.game));
-    if (this.inRound(rt)) return;
-    const seated = this.seated(rt),
-      n = Table.seatsFor(CARD_PLAYERS[game], seated.length, c.settings[game]);
-    if (n !== c.settings[game]) {
-      await this.saveSettings(rt, { [game]: n });
-      await this.voice.say(rt, `La table garde ${n} places : ${seated.length} joueurs y sont assis.`);
-    }
-    if (c.seats.length !== n) this.set(rt, game, seated);
+  /** The table of a card game before a deal, or the host's number of seats (TableSeating.prepare). */
+  prepare(rt: RoomRt, game: CardGameKey) {
+    return this.seating.prepare(rt, game);
   }
-  /** Every seat freed (an activity change, another game: openspec fix-seating-order): a new table of `game`, robots
-   *  only, remembering no player; who sat there is no longer a player (the switch clears them all; another game dealt
-   *  from elsewhere does it here), said when someone did: how many lost their seat. */
-  async free(rt: RoomRt, game: CardGameKey, line: string) {
-    const lost = this.seated(rt);
-    this.set(rt, game, []);
-    for (const u of lost) await this.members.setPlaying(rt, u, false);
-    if (lost.length) await this.voice.say(rt, line, true);
-    return lost.length;
-  }
-  /** The table set anew with `players` seated in their order (a new table remembers no seat held or freed). */
-  private set(rt: RoomRt, game: CardGameKey, players: string[]) {
-    const c = rt.slots.cards,
-      n = c.settings[game];
-    c.seats = Table.seatTable(players, n, this.botNames(rt));
-    c.game = game;
-    c.players = n;
-    this.clear(rt);
-    c.paid = {};
+  /** Every seat freed, nobody waiting (TableSeating.free): how many lost their seat or their wait. */
+  free(rt: RoomRt, game: CardGameKey, line: string) {
+    return this.seating.free(rt, game, line);
   }
 
   /** A step of the round: the clock of the turn starts again when the turn moves; the timers of the step before go. */

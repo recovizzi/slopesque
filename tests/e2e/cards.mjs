@@ -1,12 +1,14 @@
 // End-to-end, the card table's animations (as the maquette): robots at a human pace (ROBOT_DELAY_MS=400), one player.
 // A card flies to the pile (from a seat, from my hand), a Tarot trick stays on the table then goes to its winner, the
-// take is announced; then the Tarot where I take (cards/tarot-take.mjs). Run after run.mjs (`pnpm e2e`), on the same port.
+// take is announced; then the Tarot where I take (cards/tarot-take.mjs); a table full of players, waiting for a seat
+// (cards/waiting.mjs: three more players over Socket.IO). Run after run.mjs (`pnpm e2e`), on the same port.
 process.env.ROBOT_DELAY_MS ??= '400';
 const { admin, check, failures, onTop, player, shot, shown, startServer, stopServer, until } =
   await import('./lib.mjs');
 const { clickable } = await import('./cards/hand.mjs');
 const { tarotTake } = await import('./cards/tarot-take.mjs');
 const { checkSides, takeSeatAgain } = await import('./cards/seating.mjs');
+const { waitForSeat } = await import('./cards/waiting.mjs');
 
 await startServer();
 const key = admin('rooms:create', '--name', 'Cartes (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
@@ -231,6 +233,10 @@ check(
 
 // ---- the Tarot where I take: the contract's seal, the chien, the écart's pile, the chelem; at 5, the King called
 await tarotTake(page, frame);
+
+// ---- a table full of players (cards/waiting.mjs): one more seat before the deal, waiting for the next round during
+// one, fewer seats removing the seat I left
+await waitForSeat(page, frame, key);
 
 await A.close();
 await stopServer();

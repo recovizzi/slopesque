@@ -2,8 +2,9 @@
 // the host chooses the trumps, the back and the robots' names among the creations of the room's current members
 // (cards:look, a setting of the table kept in the room's rules: `settings.look`, null: Classique), and the table shows
 // a snapshot of them, read again at each deal (CardsTable.dealing; a new hand at the Hold'em), when the room is loaded,
-// and at once while no deal is being played (refresh: the host's choice, a chosen creation changed or deleted, its
-// creator gone). A deal dealt keeps its look and its robots' names to its end. A choice whose creation is gone or
+// and at once while no deal is on the table — before the first one (refresh: the host's choice, a chosen creation
+// changed or deleted, its creator gone). A deal dealt keeps its look and its robots' names to its end and while its
+// results are shown: the host's new choice appears when the next deal is dealt. A choice whose creation is gone or
 // whose creator left the room goes back to Classique. A snapshot bringing other names renames every robot.
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { Table } from '@slopesque/engines';
@@ -33,7 +34,7 @@ export class TableLook implements OnModuleInit {
     this.table.onDealing(rt => this.snapshot(rt));
     // a creation deleted, its creator gone from a room: the rooms showing it go back to Classique (from the next deal)
     this.decks.onGone(ids => this.forget(rt => ids.filter(id => KINDS.some(k => this.choice(rt)[k] === id))));
-    // a chosen creation changed: shown at once while no deal is being played
+    // a chosen creation changed: shown at once while no deal is on the table
     this.decks.onChanged(async id => {
       for (const rt of this.rooms.all())
         if (rt.slots.cards && KINDS.some(k => this.choice(rt)[k] === id)) await this.refresh(rt);
@@ -54,7 +55,7 @@ export class TableLook implements OnModuleInit {
   }
 
   /** cards:look (host): the trumps, the back or the robots' names (null: Classique), a creation the room may show: at
-   *  once while no deal is being played, else from the next deal. */
+   *  once while no deal is on the table, else from the next deal. */
   async choose(rt: RoomRt, me: string, kind: DeckKind, id: string | null) {
     requireHost(rt, me);
     if (id && !(await this.roomDecks.resolve(rt.room, kind, id)))
@@ -63,14 +64,15 @@ export class TableLook implements OnModuleInit {
     await this.refresh(rt);
   }
 
-  /** The host's choice or a chosen creation changed: the snapshot taken again at once while no deal is being played (a
-   *  table before its first deal, or between two), else kept until the next deal; the table shown. */
+  /** The host's choice or a chosen creation changed: the snapshot taken again at once while no deal is on the table (a
+   *  table before its first deal), else kept until the next deal — a deal over keeps its look while its results are
+   *  shown; the table shown. */
   async refresh(rt: RoomRt) {
-    if (!this.table.inRound(rt)) await this.snapshot(rt);
+    if (!this.table.dealt(rt)) await this.snapshot(rt);
     await this.table.emit(rt);
   }
 
-  /** What the table shows, read again from the host's choice (a new deal, the room loaded, a change outside a deal); a
+  /** What the table shows, read again from the host's choice (a new deal, the room loaded, a change before a deal); a
    *  choice no longer possible goes back to Classique; other robots' names rename every robot. */
   async snapshot(rt: RoomRt) {
     const c = rt.slots.cards,

@@ -71,6 +71,9 @@ export interface CardsTableView {
   /** The host's choice for each game (its number of seats), from the next deal, and the other settings. */
   settings: { [G in CardGameKey]: number } & CardTableSettings;
   seats: CardSeatView[];
+  /** The players waiting for a seat, in their order (openspec: fix-seating-order, « Une table complète : attendre une
+   *  place »): seated at the next deal, on a robot's seat or a seat added (up to the game's largest size). */
+  waiting: string[];
   paid: Record<string, string | null>; // the last round: who got each seat's points (null: a robot)
   /** A deal (or a game, at the Hold'em and the Coinche) is being played: /kick serves (openspec: update-chat-commands). */
   round: boolean;
@@ -119,6 +122,9 @@ export interface CardsResults {
   'cards:bots': null;
   'cards:deal-mode': null;
   'cards:players': null;
-  'table:join': 'ok' | 'full';
+  /** ok: seated; waiting: no robot's seat to take, waiting for the next deal; full: no seat and no waiting (the
+   *  Hold'em). */
+  'table:join': 'ok' | 'full' | 'waiting';
+  /** Leaves my seat, or stops waiting for one. */
   'table:leave': null;
 }

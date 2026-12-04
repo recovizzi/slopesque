@@ -55,9 +55,14 @@ export class HoldemGame implements CardGame {
   clear(rt: RoomRt) {
     rt.slots.holdem.game = null;
   }
+  /** A game of elimination: a player enters it only on a seat still in it that a robot plays, never waits. */
+  readonly noWaiting = true;
   inRound(rt: RoomRt) {
     const g = rt.slots.holdem.game;
     return !!g && !g.over;
+  }
+  dealt(rt: RoomRt) {
+    return !!rt.slots.holdem.game;
   }
   turn(rt: RoomRt) {
     return rt.slots.holdem.game?.turn ?? null;
@@ -88,8 +93,8 @@ export class HoldemGame implements CardGame {
       if (h.game.street !== 'showdown' || c.robot) throw new UserError('Une partie est en cours.');
       return this.next(rt);
     }
-    const n = c.settings.holdem;
-    if (c.game !== 'holdem' || c.seats.length !== n) await this.table.prepare(rt, 'holdem');
+    await this.table.prepare(rt, 'holdem');
+    const n = c.seats.length;
     c.game = 'holdem';
     c.players = n;
     this.table.credit(rt);

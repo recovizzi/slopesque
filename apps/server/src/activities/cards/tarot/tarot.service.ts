@@ -56,6 +56,9 @@ export class TarotGame implements CardGame {
   inRound(rt: RoomRt) {
     return !!rt.slots.tarot && rt.slots.tarot.phase !== 'done';
   }
+  dealt(rt: RoomRt) {
+    return !!rt.slots.tarot;
+  }
   turn(rt: RoomRt) {
     return rt.slots.tarot?.turn ?? null;
   }
@@ -66,18 +69,17 @@ export class TarotGame implements CardGame {
   }
 
   deal(rt: RoomRt) {
-    return this.dealAt(rt, rt.slots.cards.settings.tarot as 4 | 5);
+    return this.dealAt(rt);
   }
 
-  /** A new deal at 4 or 5: the same seats while the number holds; robots take the free ones. */
-  private async dealAt(rt: RoomRt, n: 4 | 5) {
+  /** A new deal at the host's 4 or 5 (the table prepared: the players waiting may grow it): the same seats while the
+   *  number holds; robots take the free ones. */
+  private async dealAt(rt: RoomRt) {
     const c = rt.slots.cards;
     if (c.game === 'tarot' && rt.slots.tarot && rt.slots.tarot.phase !== 'done')
       throw new UserError('Une donne est en cours.');
-    if (c.game !== 'tarot' || c.players !== n || c.seats.length !== n) {
-      c.settings = { ...c.settings, tarot: n };
-      await this.table.prepare(rt, 'tarot');
-    }
+    await this.table.prepare(rt, 'tarot');
+    const n = c.seats.length;
     c.game = 'tarot';
     c.players = n;
     this.table.credit(rt);
@@ -200,7 +202,7 @@ export class TarotGame implements CardGame {
     } else if (t.phase === 'done' && !t.result) {
       // everyone passed: a new deal, the same seats
       const again = async () => {
-        if (rt.slots.tarot === t) await this.dealAt(rt, c.players as 4 | 5);
+        if (rt.slots.tarot === t) await this.dealAt(rt);
       };
       this.table.schedule(rt, this.key, 'a new deal (everyone passed)', again, Math.max(1500, delay));
     } else if (t.phase !== 'done' && t.turn !== null) {

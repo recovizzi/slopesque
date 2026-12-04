@@ -75,3 +75,13 @@
       modifiée — `DecksService.onChanged` —, supprimée, auteur parti) ; les noms relus à chaque distribution ; tests
 - [x] 9.3 [web] Le texte de « Apparence des cartes » (Partie) ; tests
 - [x] 9.4 [e2e] Suite `decks` : les noms choisis avant la donne aussitôt sur les robots assis ; pas pendant la donne
+
+## 10. Figée jusqu'à la donne suivante, résultats compris (APPS-009, 2026-12-04)
+
+- [x] 10.1 [spec] `card-games` « Apparence des cartes à la table » et « Les noms des robots » : aussitôt seulement
+      avant la première donne ; une donne distribuée figée jusqu'à la distribution suivante, ses résultats compris ;
+      `proposal.md`, `design.md` § 3 et § 14
+- [x] 10.2 [server] `CardGame.dealt` (une donne sur la table : jouée ou ses résultats montrés), `TableLook.refresh`
+      ne reprend l'instantané que sans donne sur la table ; tests
+- [x] 10.3 [web] Le texte de « Apparence des cartes » (Partie) ; tests
+- [x] 10.4 [e2e] Suite `decks` : les noms choisis pendant les résultats n'apparaissent qu'à la donne suivante

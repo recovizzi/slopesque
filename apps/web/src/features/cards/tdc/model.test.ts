@@ -78,7 +78,7 @@ test('my choice: cards of one value, a click again takes one back', () => {
 });
 
 describe("the watcher's way in", () => {
-  const s = { free: 2, total: 4, mine: false, hand: false, takes: 'Biscotte', full: false };
+  const s = { free: 2, total: 4, mine: false, hand: false, takes: 'Biscotte', full: false, waits: true };
   test("a robot's seat", () => {
     expect(joinText(s, false)).toEqual({
       label: 'Prendre la place de Biscotte',
@@ -99,8 +99,8 @@ describe("the watcher's way in", () => {
     });
     expect(joinText({ ...s, full: true }, false).label).toBe('Table complète (4/4)');
     expect(joinText({ ...s, free: 0 }, false)).toEqual({
-      label: 'Rejoindre la partie',
-      why: 'Les 4 places sont prises par des joueurs.',
+      label: 'Attendre une place',
+      why: "Les 4 places sont prises par des joueurs : attends une place, tu t'assiéras à une prochaine manche.",
     });
   });
 });
