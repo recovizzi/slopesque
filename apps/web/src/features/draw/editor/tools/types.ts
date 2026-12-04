@@ -7,7 +7,7 @@
 // which previews what it draws and applies the model's operations when the gesture ends.
 import type { ComponentType, ReactNode } from 'react';
 import type { IconName } from '../../../../design';
-import type { DrawDocument, EditorProfile, Guide, Id, OpResult, Pt, Rgba, ToolId } from '@slopesque/draw';
+import type { DrawDocument, EditorProfile, Guide, Id, OpResult, Pt, Rgba, TextLayer, ToolId } from '@slopesque/draw';
 import type { EngineMode, EnginePointer, Preview, ViewControl } from '../engine/types';
 import type { KeyLike } from '../keys';
 import type { ApplyOptions, ChosenStroke } from '../store/store';
@@ -48,6 +48,8 @@ export interface ToolContext<O extends object> {
   /** The ink stroke chosen inside its layer, and choosing one (null: none). */
   stroke(): ChosenStroke | null;
   chooseStroke(s: ChosenStroke | null): void;
+  /** Writes a new text on the canvas (the engine's `write`; its end: one operation, writing.ts). */
+  write(layer: TextLayer): void;
 }
 
 /** A pointer tool's session: the gestures while it is active (`cancel`: Échap, or another tool chosen). */

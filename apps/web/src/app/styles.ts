@@ -110,6 +110,7 @@ import '../features/draw/editor/editor.css';
 import '../features/draw/editor/layers/layers.css';
 import '../features/draw/editor/layers/layers-help.css';
 import '../features/draw/editor/tools/canvas-tool.css';
+import '../features/draw/editor/text.css';
 import '../features/wheel/wheel.css';
 import '../features/vote/vote.css';
 import '../features/activity-picker/activity-picker.css';

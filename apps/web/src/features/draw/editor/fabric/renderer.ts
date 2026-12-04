@@ -1,13 +1,15 @@
 // The DrawRenderer on Fabric (design.md § 6, § 8 « Export », « Mixage »): a StaticCanvas built from the document —
 // never from the interactive canvas (with Fabric 7.4, the guides' extension there makes toDataURL fail) —, the same
-// objects as the interactive canvas (build.ts), every picture decoded first; encoded by the browser (`toBlob`: PNG,
-// or WebP at the quality asked). `still`: the board's size (or « Libre » cropped to its content: `contentBounds`),
-// its longest side brought to `maxSide`, the background painted (a transparent one stays transparent). `layers`:
-// some layers alone in a box of the board, without the background — a mix's picture (integer pixels, one per board
-// pixel), a pixelised layer (rendered straight: its transform given), a thumbnail.
+// objects as the interactive canvas (build.ts), every picture decoded and every font loaded first; encoded by the
+// browser (`toBlob`: PNG, or WebP at the quality asked). `still`: the board's size (or « Libre » cropped to its
+// content: `contentBounds`), its longest side brought to `maxSide`, the background painted (a transparent one stays
+// transparent). `layers`: some layers alone in a box of the board, without the background — a mix's picture (integer
+// pixels, one per board pixel), a pixelised layer (rendered straight: its transform given), a thumbnail.
 import { StaticCanvas, type TMat2D } from 'fabric';
 import { contentBounds, FORMATS, type DrawDocument, type Layer, type Rect } from '@slopesque/draw';
 import type { DrawRenderer, LayersRenderOptions, RenderedPicture, RenderOptions } from '../engine/types';
+import { loadFonts } from '../fonts/load';
+import { measureText } from '../fonts/measure';
 import type { DrawBlobs } from '../types';
 import { buildLayer, type BuildContext } from './build';
 import type { ImageCache } from './images';
@@ -17,7 +19,7 @@ import { place } from './place';
  *  when nothing is drawn on it); what goes past the board (under its veil) is never shown. */
 export function stillBox(doc: DrawDocument): Rect {
   const board = { x: 0, y: 0, w: doc.canvas.width, h: doc.canvas.height };
-  const c = FORMATS[doc.canvas.format].grows ? contentBounds(doc) : null;
+  const c = FORMATS[doc.canvas.format].grows ? contentBounds(doc, measureText) : null;
   if (!c) return board;
   const x0 = Math.max(0, Math.floor(c.x));
   const y0 = Math.max(0, Math.floor(c.y));
@@ -57,6 +59,7 @@ export class FabricRenderer implements DrawRenderer {
     view: TMat2D,
     read: (el: HTMLCanvasElement) => Promise<T>,
   ): Promise<T> {
+    await loadFonts(layers.flatMap(l => (l.kind === 'text' ? [l.font] : []))); // before measuring and painting
     const ctx: BuildContext = { blobs, images: this.images };
     await Promise.all(
       layers.flatMap(l => {

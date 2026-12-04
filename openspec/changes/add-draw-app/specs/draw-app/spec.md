@@ -190,10 +190,10 @@ le pointeur (Maj + Alt : la secondaire).
 
 ### Requirement: Texte et polices
 L'outil **Texte** (T) SHALL poser, d'un clic, un texte écrit sur place, à la **couleur secondaire** ; double-clic sur
-un texte le rouvre. Ses options : la police, la taille, gras, italique, l'alignement. **Dix polices** embarquées (libres,
-OFL), **les manuscrites en tête** : Caveat, Patrick Hand, Pacifico, Permanent Marker, puis Inter, Lora, Playfair
-Display, Bebas Neue, Fredoka, JetBrains Mono ; la liste MUST montrer chaque nom dans sa police. Les polices MUST être
-chargées avant de peindre.
+un texte le rouvre. Ses options : la police, la taille, gras, italique, l'alignement. **Dix polices** embarquées
+(libres : OFL, Apache 2.0 pour Permanent Marker), **les manuscrites en tête** : Caveat, Patrick Hand, Pacifico,
+Permanent Marker, puis Inter, Lora, Playfair Display, Bebas Neue, Fredoka, JetBrains Mono ; la liste MUST montrer chaque
+nom dans sa police. Les polices MUST être chargées avant de peindre.
 
 #### Scenario: Écrire à la main
 - **WHEN** Léa choisit Caveat et écrit « Bonne nuit »

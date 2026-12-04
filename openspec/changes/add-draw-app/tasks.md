@@ -73,8 +73,9 @@ L'éditeur et l'application
 - [x] 2.4 [web] Plume (P) : clic, glisser, fermer, Entrée, double-clic, Retour arrière, Échap
 - [x] 2.5 [web] Points (A) : points et poignées peints par le moteur (mode `points`, pas `createPathControls`), trois
       types, double-clic, Suppr, options
-- [ ] 2.6 [web] Polices : dix woff2 latin et leurs licences OFL dans `editor/fonts/`, chargement `FontFace` attendu
-- [ ] 2.7 [web] Texte (T) : poser, écrire sur place, rouvrir, options (police dans sa police, taille, gras, italique,
+- [x] 2.6 [web] Polices : dix woff2 latin et leurs licences (OFL, Apache 2.0) dans `editor/fonts/`, chargement
+      `FontFace` attendu
+- [x] 2.7 [web] Texte (T) : poser, écrire sur place, rouvrir, options (police dans sa police, taille, gras, italique,
       alignement), secondaire
 - [x] 2.8 [draw] Masque : traits `erase` / `restore` ; tests
 - [x] 2.9 [web] Gomme (E) : calque choisi sinon sous le pointeur, Effacer / Restaurer, taille, dureté ; rendu du masque

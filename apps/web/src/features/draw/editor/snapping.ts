@@ -14,13 +14,16 @@ import {
   type SnapOptions,
 } from '@slopesque/draw';
 import type { Snapper, TransformChange } from './engine/types';
+import { measureText } from './fonts/measure';
 import type { EditorStore } from './store/store';
 
 /** The snapping of a document, the layers `moving` left out; null: neither guides nor grid. */
 export function snapOptions(doc: DrawDocument, zoom: number, moving: readonly Id[]): SnapOptions | null {
   const grid = doc.view.grid === 'off' ? null : doc.view.step;
   if (!grid && !doc.view.guides) return null;
-  const others = doc.layers.flatMap(l => (l.hidden || moving.includes(l.id) ? [] : (layerBounds(l) ?? [])));
+  const others = doc.layers.flatMap(l =>
+    l.hidden || moving.includes(l.id) ? [] : (layerBounds(l, measureText) ?? []),
+  );
   return {
     grid,
     guides: doc.view.guides,

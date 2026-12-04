@@ -79,6 +79,7 @@ export * from './ops/ink.js';
 export * from './ops/mask.js';
 export * from './ops/bucket.js';
 export * from './ops/zone.js';
+export * from './ops/text.js'; // the Texte tool (add-draw-app task 2.7)
 export * from './mix/plan.js';
 export * from './mix/apply.js';
 export { svgBlockers, svgView, toSvg, SVG_EFFECTS, type SvgFont, type SvgFonts, type SvgOptions } from './svg/svg.js';

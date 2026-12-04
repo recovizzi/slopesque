@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // RichSelect (openspec add-decks-app, « Liste déroulante riche »): the button and its name, the window in <body> with
 // the listbox, the chosen option marked and focused as it opens; the arrows, Home, End, Enter, Space, Escape, Tab, a
-// click; a grid's arrows; read only.
+// click; a grid's arrows; groups; read only.
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -139,6 +139,24 @@ describe('RichSelect', () => {
     expect(richStep('ArrowRight', 0, 7, 1)).toBeNull(); // a column: ← → do nothing
     expect(richStep('End', 0, 7, 3)).toBe(6);
     expect(richStep('a', 0, 7, 3)).toBeNull();
+  });
+
+  test('groups: each name above its first option, out of the list’s choices; the arrows pass over it', async () => {
+    const grouped: RichOption<Id>[] = OPTIONS.map((o, i) => ({ ...o, group: i ? 'Des joueurs' : 'Par défaut' }));
+    render(<RichSelect label="Atouts" value="classic" options={grouped} onChange={() => {}} face="classic" />);
+    await userEvent.click(button());
+    const rows = [...list()!.children].map(e => `${e.className}: ${e.textContent}`);
+    expect(rows).toEqual([
+      'rich-select-group: Par défaut',
+      'rich-select-option is-on: Classique',
+      'rich-select-group: Des joueurs',
+      'rich-select-option: Néon',
+      'rich-select-option: Aquarelle',
+    ]);
+    expect(list()!.querySelector('.rich-select-group')!.getAttribute('aria-hidden')).toBe('true');
+    expect(screen.getAllByRole('option')).toHaveLength(3);
+    await userEvent.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(option('Néon, de Léa'));
   });
 
   test('read only: shows the choice, focusable, never opens, no chevron', async () => {

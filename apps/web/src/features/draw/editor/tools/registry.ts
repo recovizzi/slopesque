@@ -11,6 +11,7 @@ import { eraserTool } from './eraser';
 import { eyedropperTool } from './eyedropper';
 import { selectTool } from './select';
 import { shapesTool } from './shapes';
+import { textTool } from './text';
 import type { ToolDef, ToolKey } from './types';
 import { handTool, zoomTool } from './view-tools';
 import { zoneTool } from './zone';
@@ -22,7 +23,7 @@ export const TOOLS: readonly ToolDef[] = [
   brushTool,
   eraserTool,
   shapesTool,
-  // TODO(M2): text (T)
+  textTool,
   bucketTool,
   eyedropperTool,
   canvasTool,

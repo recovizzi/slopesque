@@ -174,8 +174,9 @@ Et ceux de ce changement :
 - `tests/e2e` : une septième suite, `draw`.
 - **Dépendances** (licences admises) : `fabric` 7.4 épinglé (MIT), `perfect-freehand` (MIT), `paper` (`paper-core`,
   MIT, à la demande), `dompurify` (Apache-2.0, au choix de sa double licence, à la demande), `gifenc` (MIT, dans un
-  worker). Pas d'`idb` (ISC, hors liste) ni de react-colorful. Dix polices OFL-1.1 (≈ 324 Ko, woff2 latin) avec leur
-  licence. `pnpm-workspace.yaml` : `canvas` et `jsdom`, dépendances facultatives de Fabric, ignorées.
+  worker). Pas d'`idb` (ISC, hors liste) ni de react-colorful. Dix polices libres (≈ 369 Ko, woff2 latin ; OFL-1.1,
+  Apache-2.0 pour Permanent Marker) avec leur licence. `pnpm-workspace.yaml` : `canvas` et `jsdom`, dépendances
+  facultatives de Fabric, ignorées.
 - **Poids** : le morceau `draw` ≈ 110 à 140 Ko gz (Fabric 91, perfect-freehand 2, notre code), chargé à la première
-  ouverture ; les polices ≈ 324 Ko avec lui ; à la demande : paper-core 110 Ko gz (booléens, simplification),
+  ouverture ; les polices ≈ 369 Ko avec lui ; à la demande : paper-core 110 Ko gz (booléens, simplification),
   DOMPurify 12,5 Ko gz (SVG), gifenc 4 Ko gz (GIF). Rien au démarrage du panneau.

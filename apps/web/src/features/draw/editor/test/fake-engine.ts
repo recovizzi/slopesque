@@ -1,6 +1,6 @@
 // A DrawEngine without a canvas (Fabric needs a real 2D context): it records what the editor asks of it and lets a
 // test play the canvas' events.
-import type { DrawDocument, Id, Layer, Pt, Rect, Rgba } from '@slopesque/draw';
+import type { DrawDocument, Id, Layer, Pt, Rect, Rgba, TextLayer } from '@slopesque/draw';
 import type { ChosenNode, DrawEngine, DrawRenderer, EngineEvents, EngineMode, Preview } from '../engine/types';
 import type { FabricKit } from '../fabric';
 
@@ -13,6 +13,9 @@ export class FakeEngine implements DrawEngine {
   mounted = false;
   disposed = false;
   zoomed: number[] = [];
+  /** The texts the editor asked to write (the test ends a writing with `emit(l => l.written?.(…))`). */
+  writes: TextLayer[] = [];
+  writing = false;
   private readonly listeners = new Set<EngineEvents>();
 
   readonly view = {
@@ -60,7 +63,10 @@ export class FakeEngine implements DrawEngine {
     return null;
   }
   editing() {
-    return false;
+    return this.writing;
+  }
+  write(layer: TextLayer) {
+    this.writes.push(layer);
   }
   on(events: EngineEvents) {
     this.listeners.add(events);

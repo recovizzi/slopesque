@@ -1,10 +1,11 @@
 // A layer as a Fabric object, built in the layer's local plane (place.ts then puts it on the board): a shape is the
 // model's own path of it (`shapePath`: exactly what « Points », « Mixer » and the SVG will see), a vector its paths,
-// an ink layer its strokes' outlines (ink.ts), a text a Fabric text, an image its decoded picture (a placeholder of
-// its size while it decodes: `pending` says when to build it again), a blurring zone what is painted under it
-// (zone.ts). Every kind but a zone is drawn through its eraser mask (mask.ts). Effects (M2) and an animated layer's
-// frames (M4) are not drawn yet: an empty box of their size stands for the frames, so they can be chosen and moved.
-import { FabricImage, FabricText, Group, Path, Rect, type FabricObject } from 'fabric';
+// an ink layer its strokes' outlines (ink.ts), a text a Fabric text (text.ts), an image its decoded picture (a
+// placeholder of its size while it decodes or its font loads: `pending` says when to build it again), a blurring zone
+// what is painted under it (zone.ts). Every kind but a zone is drawn through its eraser mask (mask.ts). Effects (M2)
+// and an animated layer's frames (M4) are not drawn yet: an empty box of their size stands for the frames, so they
+// can be chosen and moved.
+import { FabricImage, Group, Path, Rect, type FabricObject } from 'fabric';
 import {
   IDENTITY_MATRIX,
   pathD,
@@ -13,13 +14,12 @@ import {
   type Layer,
   type Path as DocPath,
   type Pt,
-  type TextLayer,
 } from '@slopesque/draw';
-import { FONT_FAMILIES } from '../fonts/families';
 import type { DrawBlobs } from '../types';
 import type { ImageCache } from './images';
 import { inkObject } from './ink';
 import { withMask } from './mask';
+import { buildText } from './text';
 import { ZoneObject } from './zone';
 
 export interface Built {
@@ -56,22 +56,6 @@ const gather = (objs: FabricObject[]): FabricObject => (objs.length === 1 ? objs
 const emptyBox = (w: number, h: number) =>
   new Rect({ left: 0, top: 0, width: w, height: h, fill: null, stroke: null, strokeWidth: 0 });
 
-function text(l: TextLayer): FabricObject {
-  return new FabricText(l.text, {
-    left: 0,
-    top: 0,
-    fontFamily: FONT_FAMILIES[l.font],
-    fontSize: l.size,
-    fontWeight: l.weight,
-    fontStyle: l.italic ? 'italic' : 'normal',
-    textAlign: l.align,
-    lineHeight: l.lineHeight,
-    fill: l.fill,
-    stroke: l.stroke?.paint ?? null,
-    strokeWidth: l.stroke?.width ?? 0,
-  });
-}
-
 function image(l: ImageLayer, ctx: BuildContext): Built {
   const el = ctx.images.get(l.asset);
   if (!el) {
@@ -95,9 +79,10 @@ export function buildLayer(layer: Layer, ctx: BuildContext): Built {
     case 'vector':
       obj = gather(layer.items.flatMap(p => pathObject(p) ?? []));
       break;
-    case 'text':
-      obj = text(layer);
-      break;
+    case 'text': {
+      const built = buildText(layer);
+      return { ...built, obj: withMask(built.obj, layer.mask, built.centre) };
+    }
     case 'ink':
       obj = inkObject(layer);
       break;

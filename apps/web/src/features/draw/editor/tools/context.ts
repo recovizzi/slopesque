@@ -22,5 +22,6 @@ export function toolContext<O extends object>(store: EditorStore, def: ToolDef<O
     sample: p => engine.sample(p),
     stroke: () => state().stroke,
     chooseStroke: stroke => state().set({ stroke }),
+    write: l => engine.write(l),
   };
 }

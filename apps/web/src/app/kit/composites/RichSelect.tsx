@@ -1,5 +1,5 @@
-// ?kit: RichSelect — a drop-down list of free options: the trumps of a set (a column; each option's row of cards
-// scrolls while it is hovered), a card among faces (a grid of 3, wider than its button), and read only. Click one to
+// ?kit: RichSelect — a drop-down list of free options: the trumps of a set (a column in two groups; each option's
+// row of cards scrolls while it is hovered), a card among faces (a grid of 3, wider than its button), and read only. Click one to
 // open it (its window under the button: ↑ ↓ ← →, Début, Fin, Entrée, Échap). Static data.
 import { useState } from 'react';
 import { Marquee, RichSelect, type RichOption } from '../../../design';
@@ -25,6 +25,7 @@ const trumps = (size: string) => TRUMPS.map(n => <TrumpCard key={n} n={n} classN
 const SET_OPTIONS: RichOption<SetId>[] = SETS.map(s => ({
   id: s.id,
   label: s.id === 'classic' ? s.name : `${s.name}, ${s.who}`,
+  group: s.id === 'classic' ? 'Par défaut' : 'Des joueurs',
   node: (
     <>
       {head(s)}
