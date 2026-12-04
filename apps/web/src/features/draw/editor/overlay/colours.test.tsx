@@ -28,12 +28,14 @@ afterEach(() => {
   tools.eyedropper = false;
 });
 
-function mount(doc: DrawDocument = withRects(2), chosen = 1) {
+function mount(doc: DrawDocument = withRects(2), chosen = 1, editorKey = () => {}) {
   const store = storeOf(doc);
   store.getState().select(doc.layers.slice(0, chosen).map(l => l.id));
   render(
     <EditorContext value={store}>
-      <ColourBar />
+      <div onKeyDown={editorKey}>
+        <ColourBar />
+      </div>
     </EditorContext>,
   );
   const present = () => store.getState().history.present;
@@ -79,6 +81,17 @@ describe('the swatches', () => {
     const again = open('Couleur secondaire');
     expect(within(again).getByText('Dernières')).toBeTruthy();
     expect(within(again).getAllByRole('button', { name: '#e5484d', pressed: true })).toHaveLength(2);
+  });
+
+  test('Escape on the bar closes the swatches only (the editor never gets it to let go of the layers)', () => {
+    const editorKey = vi.fn();
+    mount(withRects(2), 1, editorKey);
+    open('Couleur principale');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Couleur principale' }), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(editorKey).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Couleur principale' }), { key: 'Escape' });
+    expect(editorKey).toHaveBeenCalledTimes(1);
   });
 
   test('a code typed is taken as soon as it is whole', () => {

@@ -5,7 +5,7 @@
 // a double click, or the swatches' « Couleur avancée », the advanced colour and the effects (AdvancedColour). Every
 // pick of one opening of the swatches is one step: the colour, the chosen layers recoloured by the rule, and — when
 // they close — the colour among the recent ones.
-import { useRef, useState } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import {
   blackWhiteOn,
   rememberColour,
@@ -54,6 +54,12 @@ export function ColourBar() {
     store.getState().endGesture();
     setOpen(next);
   };
+  /** Escape on the bar closes the swatches only (the editor would also let go of the chosen layers). */
+  const escape = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || !swatches) return;
+    e.stopPropagation();
+    close();
+  };
   const swatch = (role: ColourRole) => (
     <Pressable
       className={cls('draw-swatch', `is-${role}`, swatches === role && 'is-editing')}
@@ -72,7 +78,7 @@ export function ColourBar() {
         onClose={() => close()}
         className="draw-colours-wrap"
         trigger={
-          <Glass className="draw-colours" role="group" aria-label="Couleurs">
+          <Glass className="draw-colours" role="group" aria-label="Couleurs" onKeyDown={escape}>
             <span className={cls('draw-pair', seen.swaps > 0 && `is-crossed-${seen.swaps % 2 ? 'a' : 'b'}`)}>
               {swatch('primary')}
               {swatch('secondary')}

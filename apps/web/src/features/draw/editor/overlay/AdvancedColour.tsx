@@ -30,7 +30,7 @@ export function AdvancedColour({ role, onClose }: { role: ColourRole; onClose: (
     onClose();
   };
   return (
-    <Modal title={COLOUR_NAMES[role].label} onClose={onClose} size="md" closeButton className="draw-advanced">
+    <Modal title={COLOUR_NAMES[role].label} onClose={onClose} size="lg" closeButton className="draw-advanced">
       <div className="draw-advanced-grid">
         <div className="draw-advanced-colour">
           <ColorPicker
