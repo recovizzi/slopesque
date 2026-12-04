@@ -68,13 +68,18 @@ describe('bounds', () => {
     closeRect(layerBounds(stroked), { x: -110, y: -30, w: 220, h: 60 });
   });
 
-  it('boxes ink strokes with their size, images by their crop, texts by the measure given', () => {
+  it('boxes ink strokes by their outline (within their points and size), images by their crop, texts by the measure given', () => {
     const d = blank();
     const ink = {
       ...makeInk(d, { x: 10, y: 10 }),
       strokes: [{ id: 's', pts: [0, 0, 20, 10], size: 4, colour: '#000000ff', smoothing: 0.5, thinning: 0.5 }],
     };
-    closeRect(layerBounds(ink), { x: 8, y: 8, w: 24, h: 14 });
+    const r = layerBounds(ink)!;
+    expect(r.x).toBeGreaterThanOrEqual(8 - 1e-6);
+    expect(r.y).toBeGreaterThanOrEqual(8 - 1e-6);
+    expect(r.x + r.w).toBeLessThanOrEqual(32 + 1e-6);
+    expect(r.y + r.h).toBeLessThanOrEqual(22 + 1e-6);
+    expect(r.w).toBeGreaterThan(20);
     expect(localBounds(makeInk(d, { x: 0, y: 0 }))).toBeNull();
     const img = {
       ...makeImage(d, { asset: blob('a'), w: 400, h: 300 }, { x: 0, y: 0 }),
