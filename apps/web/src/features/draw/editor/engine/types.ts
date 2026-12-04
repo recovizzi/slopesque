@@ -5,7 +5,9 @@
 // → `show(doc)` → the engine reconciles its objects with it, by layer id and revision (a layer's object identity: the
 // model shares what did not change). The engine never edits the document; it shows it.
 import type {
+  Cell,
   DrawDocument,
+  FramesLayer,
   Guide,
   Id,
   Layer,
@@ -147,6 +149,8 @@ export interface DrawEngine {
   theme(theme: EngineTheme): void;
   /** Shows this document: objects reconciled by layer id and revision. `frame`: an animation's current frame (M4). */
   show(doc: DrawDocument, blobs: DrawBlobs, frame: Id | null): void;
+  /** The onion skin: the frame before drawn at 30 % under the current one (an animation's frames layer). */
+  onion(on: boolean): void;
   mode(m: EngineMode): void;
   /** Chooses these layers on the canvas (without a `selection` event). */
   select(ids: readonly Id[]): void;
@@ -178,6 +182,11 @@ export interface RenderOptions {
   frame: Id | null;
 }
 
+export interface FramePixelsOptions {
+  maxSide: number | null;
+  frame: Id;
+}
+
 /** Some layers rendered (« Mixer » in a picture, « Pixelliser », the layers panel's thumbnails). */
 export interface LayersRenderOptions {
   /** The longest side (px); null: the box's own pixels (a mix: integer pixels, one per board pixel). */
@@ -200,5 +209,10 @@ export interface DrawRenderer {
   /** These layers as they are shown (their transforms, opacity, masks and effects), bottom first, without the
    *  background, in `box` (board px) — added for the layers panel and « Mixer » (add-draw-app 2.17, 2.19). */
   layers(layers: readonly Layer[], blobs: DrawBlobs, box: Rect, o: LayersRenderOptions): Promise<RenderedPicture>;
+  /** An animation's frame as pixels, the still's box at most `maxSide` px (the GIF's frames) — add-draw-app 4.10. */
+  pixels(doc: DrawDocument, blobs: DrawBlobs, o: FramePixelsOptions): Promise<ImageData>;
+  /** A cell of an animated layer — its base, then its stamps — as a PNG at the layer's w × h (a flattening, the
+   *  picture a layer keeps when the animation becomes still) — add-draw-app 4.6. */
+  cell(doc: DrawDocument, blobs: DrawBlobs, layer: FramesLayer, cell: Cell): Promise<RenderedPicture>;
   dispose(): void;
 }

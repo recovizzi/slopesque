@@ -1,6 +1,6 @@
 // A DrawEngine without a canvas (Fabric needs a real 2D context): it records what the editor asks of it and lets a
 // test play the canvas' events.
-import type { DrawDocument, Id, Layer, Pt, Rect, Rgba, TextLayer } from '@slopesque/draw';
+import type { Cell, DrawDocument, Id, Layer, Pt, Rect, Rgba, TextLayer } from '@slopesque/draw';
 import type { ChosenNode, DrawEngine, DrawRenderer, EngineEvents, EngineMode, Preview } from '../engine/types';
 import type { FabricKit } from '../fabric';
 
@@ -17,6 +17,8 @@ export class FakeEngine implements DrawEngine {
   writes: TextLayer[] = [];
   /** A text is being written on the canvas (a test sets it). */
   writing = false;
+  /** The onion skin asked for, in order. */
+  onions: boolean[] = [];
   private readonly listeners = new Set<EngineEvents>();
 
   readonly view = {
@@ -39,6 +41,9 @@ export class FakeEngine implements DrawEngine {
   theme() {}
   show(doc: DrawDocument) {
     this.shown = doc;
+  }
+  onion(on: boolean) {
+    this.onions.push(on);
   }
   mode(m: EngineMode) {
     this.current = m;
@@ -79,11 +84,20 @@ export class FakeEngine implements DrawEngine {
   }
 }
 
+/** A frame's pixels: 2 × 1, the frame's id in the first pixel's red (its first character's code). */
+function pixelsOf(frame: string): ImageData {
+  const data = new Uint8ClampedArray(8);
+  data[0] = frame.charCodeAt(0);
+  data[3] = data[7] = 255;
+  return { data, width: 2, height: 1, colorSpace: 'srgb' } satisfies ImageData;
+}
+
 /** A renderer that gives a small PNG (its bytes say what was asked: a mix's picture gets an id of its own) and
  *  records the layers it was asked for. */
 export function fakeRenderer() {
   const stills: DrawDocument[] = [];
   const rendered: { layers: readonly Layer[]; box: Rect }[] = [];
+  const cells: Cell[] = [];
   const renderer: DrawRenderer = {
     still: doc => (stills.push(doc), Promise.resolve(new Blob([], { type: 'image/png' }))),
     layers: (layers, _blobs, box) => {
@@ -91,9 +105,15 @@ export function fakeRenderer() {
       const blob = new Blob([JSON.stringify({ box, ids: layers.map(l => l.id) })], { type: 'image/png' });
       return Promise.resolve({ blob, w: box.w, h: box.h });
     },
+    pixels: (_doc, _blobs, o) => Promise.resolve(pixelsOf(o.frame)),
+    cell: (_doc, _blobs, layer, cell) => {
+      cells.push(cell);
+      const blob = new Blob([JSON.stringify({ layer: layer.id, stamps: cell.stamps })], { type: 'image/png' });
+      return Promise.resolve({ blob, w: layer.w, h: layer.h });
+    },
     dispose: () => {},
   };
-  return { renderer, stills, rendered };
+  return { renderer, stills, rendered, cells };
 }
 
 /** A kit whose engines are fakes (the last one made: `engines.at(-1)`) and whose renderer is `fakeRenderer`'s. */
