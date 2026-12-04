@@ -22,19 +22,19 @@ export async function appsCommand({ a }) {
   await f.locator('body').press('Escape');
   check(await until(async () => (await launcher.count()) === 0), '/apps menu: Escape closes it');
 
-  await say(f, '/apps dessin');
+  await say(f, '/apps mon-esn');
   check(
     await until(async () =>
-      /Dessin arrive bientôt/.test(
+      /Mon ESN arrive bientôt/.test(
         await f
           .locator('.chat-note')
           .allTextContents()
           .then(t => t.join(' ')),
       ),
     ),
-    '/apps dessin: « Bientôt », said and nothing opened',
+    '/apps mon-esn: « Bientôt », said and nothing opened',
   );
-  check((await f.locator('.app-open .app-bubble').count()) === 0, '/apps dessin: no app opened');
+  check((await f.locator('.app-open .app-bubble').count()) === 0, '/apps mon-esn: no app opened');
 
   await say(f, '/apps sondage');
   check(
