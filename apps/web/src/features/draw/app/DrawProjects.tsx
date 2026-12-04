@@ -106,7 +106,7 @@ export function DrawProjects({ store, profile = FULL_PROFILE }: { store: Project
     <>
       <Home
         projects={list.projects}
-        usage={list.usage}
+        loaded={list.loaded}
         memory={store.kind === 'memory'}
         pasting={shown && !creating && !dialog}
         onBlank={() => withRoom(() => setCreating({ picture: null, arrival: false, back: null, busy: false }))}

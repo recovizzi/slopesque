@@ -35,8 +35,6 @@ export interface ProjectStore {
   remove(id: string): Promise<void>;
   /** The projects past their 30 days at `now`, deleted with their blobs; how many. */
   sweep(now: number): Promise<number>;
-  /** The space taken on the device (bytes), null when unknown. */
-  usage(): Promise<number | null>;
   close(): void;
 }
 

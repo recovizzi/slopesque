@@ -129,16 +129,6 @@ export class DeviceProjects implements ProjectStore {
     });
   }
 
-  async usage() {
-    try {
-      const e = await navigator.storage?.estimate?.();
-      if (e?.usage !== undefined) return e.usage;
-    } catch {
-      /* not offered: our own count */
-    }
-    return (await this.list()).reduce((n, x) => n + x.bytes + (x.thumb?.size ?? 0), 0);
-  }
-
   close() {
     this.db.close();
   }

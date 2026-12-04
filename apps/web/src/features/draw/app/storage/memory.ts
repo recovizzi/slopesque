@@ -94,10 +94,6 @@ export class MemoryProjects implements ProjectStore {
     return Promise.resolve(old.length);
   }
 
-  usage() {
-    return Promise.resolve(null);
-  }
-
   close() {}
 }
 

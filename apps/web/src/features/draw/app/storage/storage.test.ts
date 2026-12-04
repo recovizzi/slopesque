@@ -157,7 +157,6 @@ test('without IndexedDB: the projects in memory, the same rules', async () => {
   expect(o.ok && o.blobs.size).toBe(1);
   expect(await new MemoryProjects('http://s|me').list()).toHaveLength(10); // the panel's life, per scope
   expect(await s.sweep(T0 + 30 * DAY_MS)).toBe(10);
-  expect(await s.usage()).toBeNull();
 });
 
 test('IndexedDB refusing to open: openProjects works in memory', async () => {

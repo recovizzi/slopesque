@@ -32,32 +32,35 @@ export function ExportMenu({ handle, name }: { handle: RefObject<DrawEditorHandl
     }
   };
   return (
-    <Popover
-      open={open}
-      onClose={() => setOpen(false)}
-      className="dw-export"
-      trigger={
-        <IconButton
-          icon="send"
-          label="Exporter"
-          shape="round"
-          tone="glass"
-          size="lg"
-          tip
-          aria-haspopup="menu"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        />
-      }
-    >
-      <Menu label="Exporter">
-        {KINDS.map(k => (
-          <MenuItem key={k.ext} icon="download" onClick={() => void download(k)}>
-            {k.label}
-          </MenuItem>
-        ))}
-      </Menu>
+    <>
+      <Popover
+        open={open}
+        onClose={() => setOpen(false)}
+        className="dw-export"
+        trigger={
+          <IconButton
+            icon="send"
+            label="Exporter"
+            shape="round"
+            tone="glass"
+            size="lg"
+            tip
+            aria-haspopup="menu"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          />
+        }
+      >
+        <Menu label="Exporter">
+          {KINDS.map(k => (
+            <MenuItem key={k.ext} icon="download" onClick={() => void download(k)}>
+              {k.label}
+            </MenuItem>
+          ))}
+        </Menu>
+      </Popover>
+      {/* the menu closes as it acts: the link stays */}
       <a ref={link} className="dw-download" hidden aria-hidden="true" tabIndex={-1} />
-    </Popover>
+    </>
   );
 }

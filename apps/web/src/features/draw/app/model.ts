@@ -24,7 +24,7 @@ export function openedAgo(openedAt: number, now: number) {
   return `ouvert il y a ${Math.floor(d / DAY_MS)} j`;
 }
 
-export const layersLabel = (n: number) => (n === 1 ? '1 calque' : `${n} calques`);
+export const layersLabel = (n: number) => (n < 2 ? `${n} calque` : `${n} calques`);
 
 /** « supprimé dans 27 j », and whether it is soon (under 7 days: in orange). */
 export function deletion(p: Pick<ProjectMeta, 'openedAt'>, now: number) {
@@ -32,15 +32,19 @@ export function deletion(p: Pick<ProjectMeta, 'openedAt'>, now: number) {
   return { text: `supprimé dans ${days} j`, soon: days < SOON_DAYS };
 }
 
-/** « 18 Mo », « 0,4 Mo » (one decimal under 10). */
-export function megabytes(bytes: number) {
+/** « 240 Ko », « 1,4 Mo », « 18 Mo ». */
+export function weight(bytes: number) {
+  if (bytes < MB) return `${Math.max(1, Math.round(bytes / 1024))} Ko`;
   const mb = bytes / MB;
   return `${mb.toLocaleString('fr-FR', { maximumFractionDigits: mb < 10 ? 1 : 0 })} Mo`;
 }
 
-/** The home's count: « 4/10 · 18 Mo sur cet appareil » (the space unknown: the count alone). */
-export const countLine = (count: number, usage: number | null) =>
-  usage === null ? `${count}/${MAX_PROJECTS}` : `${count}/${MAX_PROJECTS} · ${megabytes(usage)} sur cet appareil`;
+/** The home's count and the space the projects take: « 4/10 · 18 Mo sur cet appareil » (in memory: the count alone). */
+export function countLine(projects: readonly (ProjectMeta & { thumb: Blob | null })[], memory: boolean) {
+  const count = `${projects.length}/${MAX_PROJECTS}`;
+  if (memory || !projects.length) return count;
+  return `${count} · ${weight(projects.reduce((n, p) => n + p.bytes + (p.thumb?.size ?? 0), 0))} sur cet appareil`;
+}
 
 export const FORMAT_NAMES: Record<FormatKey, string> = {
   free: 'Libre',

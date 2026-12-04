@@ -12,7 +12,8 @@ import type { ListedProject } from './useProjectList';
 
 export interface HomeProps {
   projects: readonly ListedProject[];
-  usage: number | null;
+  /** The list read (before: nothing said). */
+  loaded: boolean;
   /** Working in memory only (no IndexedDB): said. */
   memory: boolean;
   /** Paste taken (Dessin shown, its home, no window open). */
@@ -27,7 +28,7 @@ export interface HomeProps {
 const typing = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || t.closest('input, textarea, [contenteditable]') !== null);
 
-export function Home({ projects, usage, memory, pasting, onBlank, onPicture, onOpen, onAction }: HomeProps) {
+export function Home({ projects, loaded, memory, pasting, onBlank, onPicture, onOpen, onAction }: HomeProps) {
   const now = useNow(60_000);
   const input = useRef<HTMLInputElement>(null);
   const paste = useEffectEvent((e: ClipboardEvent) => {
@@ -73,7 +74,7 @@ export function Home({ projects, usage, memory, pasting, onBlank, onPicture, onO
         {memory && <Note tone="danger">{MEMORY_ONLY}</Note>}
         <div className="dw-home-head">
           <h2>Mes projets</h2>
-          <span className="dw-home-count">{countLine(projects.length, memory ? null : usage)}</span>
+          <span className="dw-home-count">{countLine(projects, memory)}</span>
         </div>
         {projects.length > 0 ? (
           <ul className="dw-projects">
@@ -88,7 +89,7 @@ export function Home({ projects, usage, memory, pasting, onBlank, onPicture, onO
             ))}
           </ul>
         ) : (
-          <Note>Aucun projet</Note>
+          loaded && <Note>Aucun projet</Note>
         )}
         <Note>Sur cet appareil seulement · 30 jours après la dernière ouverture</Note>
       </ScrollArea>
