@@ -285,7 +285,7 @@ Précisions du paquet (encre, gomme, mixage, SVG) :
 ```ts
 export interface AppRequests {} // chaque application l'augmente dans son module :
 // declare module '../apps/open' { interface AppRequests { draw: DrawRequest } }
-export interface ReturnPath { label: string; icon: IconName; deliver(file: Blob): Promise<string | null> } // erreur ou null
+export interface ReturnPath { label: string; icon: IconName; done?: string; /* le Toast */ deliver(file: Blob): Promise<string | null> } // erreur ou null
 export type AppWithRequests = keyof AppRequests & string;
 export function openApp<K extends AppWithRequests>(id: K, request: AppRequests[K]): void;
 export function openApp(id: string): void; // sans demande

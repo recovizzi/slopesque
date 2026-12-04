@@ -1,0 +1,82 @@
+/* Dessin's export window (openspec add-draw-app, « Exporter et envoyer »; ExportWindow.tsx): the preview on its
+   checkerboard (the tokens') and its line, one card per output (the forward one in the accent's tint), the weight's
+   meter under each. On a narrow panel the preview sits over the cards, which stack. */
+.dw-export {
+  --modal-width: 640px;
+  --dw-export-side: 200px; /* the preview's column */
+  --dw-export-pic: 200px; /* its tallest picture */
+  --dw-checker: 8px;
+}
+.dw-export-grid {
+  display: grid;
+  grid-template-columns: var(--dw-export-side) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+.dw-export-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--dw-export-side);
+  background-color: var(--checker-1);
+  background-image:
+    linear-gradient(45deg, var(--checker-2) 25%, transparent 25%, transparent 75%, var(--checker-2) 75%),
+    linear-gradient(45deg, var(--checker-2) 25%, transparent 25%, transparent 75%, var(--checker-2) 75%);
+  background-size: calc(var(--dw-checker) * 2) calc(var(--dw-checker) * 2);
+  background-position:
+    0 0,
+    var(--dw-checker) var(--dw-checker);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.dw-export-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: var(--dw-export-pic);
+}
+.dw-export-meta {
+  margin: var(--space-4) 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.dw-out {
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.dw-out.is-forward {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+}
+.dw-out-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: var(--text-md);
+}
+.dw-out-help {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.dw-meter {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.dw-meter-bar {
+  flex: 1;
+  min-width: 0;
+}
+.dw-meter-weight {
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .dw-export-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+  .dw-export-preview {
+    min-height: 0;
+  }
+}

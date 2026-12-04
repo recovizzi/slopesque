@@ -107,7 +107,7 @@ describe('the canvas’ events', () => {
 });
 
 describe('the handle', () => {
-  test('the document, its info, a still from the renderer; no animation, no SVG yet', async () => {
+  test('the document, its info, a still from the renderer, the SVG of a vector work; no animation yet', async () => {
     const { handle, stills } = mount();
     const h = handle.current!;
     expect(h.document().layers).toHaveLength(2);
@@ -116,6 +116,6 @@ describe('the handle', () => {
     expect(blob.type).toBe('image/png');
     expect(stills).toHaveLength(1);
     await expect(h.animation({ maxSide: 256, as: 'webp' })).rejects.toThrow();
-    await expect(h.svg()).resolves.toBeNull();
+    await expect(h.svg()).resolves.toMatch(/^<\?xml[^>]*>\n<svg /);
   });
 });

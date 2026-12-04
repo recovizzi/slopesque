@@ -103,11 +103,11 @@ L'éditeur et l'application
 
 - [x] 3.1 [draw] Sérialiseur SVG (vecteurs, formes, textes avec police embarquée, encre, masques, ombre, flou,
       dégradé) et `svgBlockers` ; tests
-- [ ] 3.2 [web] Fenêtre d'export (`draw/app/export/`) : aperçu, cartes par sortie, tailles mesurées, limites ;
+- [x] 3.2 [web] Fenêtre d'export (`draw/app/export/`) : aperçu, cartes par sortie, tailles mesurées, limites ;
       télécharger PNG, WebP, SVG (grisé avec raison)
-- [ ] 3.3 [web] Envoyer dans le chat (`upload('chat')`, `chat:media`), stickers et emoji (`addPending`, comptes, nom
+- [x] 3.3 [web] Envoyer dans le chat (`upload('chat')`, `chat:media`), stickers et emoji (`addPending`, comptes, nom
       proposé) ; Toasts, refus
-- [ ] 3.4 [web] Sortie mise en avant : la `ReturnPath` de la demande, en tête ; échec dit, autres sorties gardées
+- [x] 3.4 [web] Sortie mise en avant : la `ReturnPath` de la demande, en tête ; échec dit, autres sorties gardées
 - [ ] 3.5 [web] Visionneuse : le crayon (quatrième rond, `places`), grande version, angle ; demande à Dessin avec
       « Répondre à … avec ce dessin » ; arrivée tournée dans la fenêtre de création ; tests
 - [ ] 3.6 [web] Texte riche : « Modifier dans Dessin » (images seulement), sortie « Remplacer l'image du document »

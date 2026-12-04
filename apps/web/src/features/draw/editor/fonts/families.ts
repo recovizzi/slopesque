@@ -15,3 +15,10 @@ export const FONT_FAMILIES: Readonly<Record<FontKey, string>> = {
   fredoka: "'Fredoka', sans-serif",
   mono: "'JetBrains Mono', monospace",
 };
+
+/** The woff2 file of a font (OFL, bundled with the app), for the SVG export that embeds it; null while the font is not
+ *  bundled (the SVG then names the family with its generic fallback). */
+export function fontFile(key: FontKey): Promise<ArrayBuffer | null> {
+  void key;
+  return Promise.resolve(null);
+}

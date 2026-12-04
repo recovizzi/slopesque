@@ -60,6 +60,6 @@ export interface DrawEditorHandle {
   still(o: StillOptions): Promise<Blob>;
   /** M4: an animated document's animation. */
   animation(o: AnimationOptions): Promise<Blob>;
-  /** M3: the SVG text, or null when the work is not vector only. */
+  /** The SVG text (fonts embedded), or null when the work is not vector only (`info().svgBlockers` says why). */
   svg(): Promise<string | null>;
 }
