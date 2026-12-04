@@ -317,10 +317,18 @@ serveur (fusion de déclarations). Rejeté : un bus d'événements non typé ; l
   transaction : nouveaux blobs, projet, blobs devenus inutiles supprimés. Un blob est propre à son projet (supprimer
   un projet = supprimer ses blobs).
 - Règles : 10 projets (le 11e demande d'en supprimer un, le plus anciennement ouvert proposé) ; 30 jours après la
-  dernière **ouverture** ; 40 Mo par projet ; `navigator.storage.persist()` au premier projet ; `estimate()` sur
-  l'accueil ; enregistrement 1 s après le dernier changement, à `pagehide` et à « Enregistrer » ; images importées en
-  WebP 0,90, côté ≤ 2048 et ≤ 2 × le plus grand côté de la planche. `QuotaExceededError` → message, le travail reste
-  en mémoire ; IndexedDB absente (fenêtre privée de Firefox) → projets en mémoire seulement, dit clairement.
+  dernière **ouverture** ; 40 Mo par projet ; `navigator.storage.persist()` au premier projet ; sur l'accueil, la
+  place prise par **les projets eux-mêmes** (leurs poids et leurs vignettes, pas `estimate()` : celui-ci compte toute
+  l'origine de l'extension — caches du chat, mémoire des applications — et dirait « 18 Mo » pour 2 Mo de projets) ;
+  enregistrement 1 s après le dernier changement, à `pagehide` (et la page cachée), à « Enregistrer » et à la
+  fermeture de l'éditeur ou de l'application ; images importées en WebP 0,90, côté ≤ 2048 et ≤ 2 × le plus grand côté
+  de la planche. `QuotaExceededError` → message, le travail reste en mémoire et part au prochain essai ; IndexedDB
+  absente ou refusée (fenêtre privée de Firefox) → projets en mémoire seulement (le même contrat, `MemoryProjects`),
+  dit clairement.
+- Le code : `storage/db.ts` (la base et son entretien, sans le modèle : le morceau de `housekeep` reste petit),
+  `device.ts` / `memory.ts` (un `ProjectStore` chacun), `projectsOf(scope)` (ouvert une fois pour la vie du panneau,
+  lu par `use` sous le `Suspense` de la scène des applications) ; l'application garde la sortie de retour d'une
+  demande avec le projet qu'elle a créé (en mémoire, pour la fenêtre d'export du M3).
 
 ### 12. Le registre : entretien et chat replié, deux champs génériques
 

@@ -1,0 +1,129 @@
+/* Dessin's creation window (openspec add-draw-app, « Nouveau projet : format, animation et fond »; NewProject.tsx):
+   the preview of the canvas (its background, the picture in it) and its size line, the formats drawn at their ratio,
+   « Animation », the backgrounds' swatches and « Autre… ». The colours of a swatch, a board, come from the element
+   (--swatch, --bg: the model's backgrounds or the one chosen); the checkerboard from the tokens. */
+.dw-new {
+  --dw-board: 120px; /* the preview's box */
+  --dw-tile-shape: 40px; /* a format's drawing */
+  --dw-swatch: 32px;
+  --dw-tile-min: 84px; /* a format's least column */
+  --dw-checker: 8px; /* a checkerboard's square */
+  --modal-gap: var(--space-5);
+}
+.dw-new .dw-new-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.dw-new-stage {
+  flex: none;
+  width: var(--dw-board);
+  height: var(--dw-board);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dw-new-board,
+.dw-swatch.is-clear {
+  background-color: var(--checker-1);
+  background-image:
+    linear-gradient(45deg, var(--checker-2) 25%, transparent 25%, transparent 75%, var(--checker-2) 75%),
+    linear-gradient(45deg, var(--checker-2) 25%, transparent 25%, transparent 75%, var(--checker-2) 75%);
+  background-position:
+    0 0,
+    calc(var(--dw-checker) / 2) calc(var(--dw-checker) / 2);
+  background-size: var(--dw-checker) var(--dw-checker);
+}
+.dw-new-board {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  overflow: hidden;
+  box-shadow: var(--shadow-pop);
+}
+.dw-new-board:not(.is-clear) {
+  background: var(--bg);
+}
+.dw-new-board img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--pw);
+  height: var(--ph);
+  max-width: none;
+  transform: translate(-50%, -50%) rotate(var(--rot));
+}
+.dw-new-now {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.dw-new-now b {
+  color: var(--text);
+  font-size: var(--text-md);
+}
+.dw-formats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--dw-tile-min), 1fr));
+  gap: var(--space-4);
+}
+.dw-format {
+  --choice-pad: var(--space-3) var(--space-2);
+  --choice-radius: var(--radius-lg);
+  --choice-gap: var(--space-2);
+  --choice-text-gap: 0;
+  font-size: var(--text-sm);
+}
+.dw-format-shape {
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  margin: calc((var(--dw-tile-shape) - var(--h)) / 2) 0;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-xs);
+  opacity: 0.75;
+}
+.dw-format-shape.is-free {
+  border-style: dashed;
+}
+.dw-new-anim,
+.dw-new-bg {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+.dw-backgrounds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.dw-swatch {
+  width: var(--dw-swatch);
+  height: var(--dw-swatch);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--swatch, var(--surface));
+  color: var(--muted);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dw-swatch[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: var(--ring-select);
+}
+.dw-swatch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.dw-other {
+  flex-basis: 100%;
+  max-width: 280px;
+}
