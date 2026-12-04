@@ -196,7 +196,7 @@ export class TarotGame implements CardGame {
         `${await this.table.seatName(rt, r.taker)} ${r.won ? 'gagne' : 'chute'} sa ${Tarot.BIDS[r.bid].name} ` +
           `(${String(r.made).replace('.', ',')} points pour ${r.need}) : ${taken > 0 ? '+' : ''}${taken}.`,
       );
-      c.seats = Table.settle(c.seats).seats;
+      c.seats = Table.settle(c.seats, this.table.botNames(rt)).seats;
     } else if (t.phase === 'done' && !t.result) {
       // everyone passed: a new deal, the same seats
       const again = async () => {

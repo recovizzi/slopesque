@@ -1,4 +1,4 @@
-// The Paquets de cartes app's intents (openspec: add-decks-app): my creations, outside any room (they are my
+// The Paquets de cartes app's intents (openspec: add-decks-app): my creations (trumps, backs, robots' names), outside any room (they are my
 // account's); decks:room, in a room: what its host may choose. (cards:look, the host's choice: the cards' gateway.)
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
 import type { Socket } from 'socket.io';
@@ -25,7 +25,7 @@ export class DecksGateway {
 
   @SubscribeMessage('decks:create')
   create(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
-    return this.intents.run('decks:create', b, v => this.decks.create(this.me(s), v.kind, v.name, v.back));
+    return this.intents.run('decks:create', b, v => this.decks.create(this.me(s), v.kind, v.name, v.back, v.names));
   }
 
   @SubscribeMessage('decks:rename')
@@ -46,6 +46,11 @@ export class DecksGateway {
   @SubscribeMessage('decks:back')
   back(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.run('decks:back', b, v => this.decks.back(this.me(s), v.id, v.edge, v.mirror));
+  }
+
+  @SubscribeMessage('decks:names')
+  names(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+    return this.intents.run('decks:names', b, v => this.decks.names(this.me(s), v.id, v.names));
   }
 
   @SubscribeMessage('decks:duplicate')

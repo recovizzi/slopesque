@@ -134,7 +134,7 @@ export class TdcGame implements CardGame {
       const parts = [];
       for (const sid of t.out) parts.push(`${await this.table.seatName(rt, sid)} ${Tdc.ROLES[t.roles[sid]!].name}`);
       await this.voice.say(rt, `Manche ${t.round} : ${parts.join(', ')}.`);
-      const settled = Table.settle(c.seats);
+      const settled = Table.settle(c.seats, this.table.botNames(rt));
       c.seats = settled.seats;
       for (const u of settled.freed)
         await this.voice.say(rt, `${await this.members.nameOf(rt, u)} a quitté la table : un robot prend sa place.`);

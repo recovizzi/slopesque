@@ -59,7 +59,7 @@
       noms des robots » ; `admin-console` ; `proposal.md` (retouche, choix par défaut), `design.md` § 14
 - [x] 8.2 [engines] `BotNames` (noms de Slopesque, règle, nettoyage) ; le tirage dans un jeu de noms, `renameBots` ; tests
 - [x] 8.3 [shared] `bots` : `decks:create.names`, `decks:names`, `names` des vues, `look.bots`
-- [ ] 8.4 [server] Migration `0015` (`card_designs.names`) ; service (créer, modifier, dupliquer) ; salon ; table
+- [x] 8.4 [server] Migration `0015` (`card_designs.names`) ; service (créer, modifier, dupliquer) ; salon ; table
       (instantané, tirage, renommage) ; console ; tests
 - [ ] 8.5 [web] Onglet « Noms de robots », `BotsEditor`, `BotsPile`, liste « Noms des robots » de Partie, `DeckInfo` ;
       tests

@@ -149,7 +149,7 @@ export class CardsActivity implements Activity, OnModuleInit {
     const c = rt.slots.cards;
     if (!Table.seatOfUser(c.seats, user)) return;
     const inRound = this.table.inRound(rt);
-    c.seats = Table.leave(c.seats, user, inRound);
+    c.seats = Table.leave(c.seats, user, inRound, this.table.botNames(rt));
     await this.members.setPlaying(rt, user, false);
     const name = await this.members.nameOf(rt, user);
     await this.voice.say(

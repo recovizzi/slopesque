@@ -1,15 +1,20 @@
 // The creations a room may show (openspec: add-decks-app, « Apparence des cartes »): those of its current members —
 // a member who still has the room in his list (accounts.rooms), connected or not; one who took it off his list (or
-// whose account is gone) has left it —, a trump set from its first picture, every back. The host's lists ask for them
+// whose account is gone) has left it —, a trump set from its first picture, every back, every set of robots' names. The host's lists ask for them
 // (decks:room); the table reads its choice again at each deal (resolve).
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { BotNames } from '@slopesque/engines';
 import type { DeckKind, RoomDeckView } from '@slopesque/shared';
 import { DB, type Db } from '../db/db.module.js';
 import { accounts, cardDesigns, roomMembers } from '../db/schema.js';
 import { MediaService } from '../media/media.service.js';
 import { DecksService } from './decks.service.js';
 import { tableOf, type DesignRow, type PictureRow } from './pictures.js';
+
+/** A creation a table can show: a set of robots' names with its 10 names, another with a picture at least. */
+const shown = (v: RoomDeckView) =>
+  v.kind === 'bots' ? !!v.names && BotNames.valid(v.names) : Object.keys(v.cards).length > 0;
 
 /** A room, as this service needs it: its row's id and its key (the players' lists hold its key). */
 export interface RoomRef {
@@ -63,17 +68,17 @@ export class RoomDecks {
     return rows
       .sort((a, b) => members.indexOf(a.ownerId) - members.indexOf(b.ownerId))
       .map(r => this.view(r, pictures.get(r.id) ?? []))
-      .filter(v => Object.keys(v.cards).length > 0);
+      .filter(shown);
   }
 
   /** The room's choice as the table shows it: null (Classique) when it is no longer there, no longer of its kind, its
-   *  creator no longer a member, or without any picture. */
+   *  creator no longer a member, or without any picture (a set of names: without its 10 names). */
   async resolve(room: RoomRef, kind: DeckKind, id: string | null): Promise<RoomDeckView | null> {
     if (!id) return null;
     const d = await this.decks.row(id);
     if (!d || d.kind !== kind || !(await this.members(room)).includes(d.ownerId)) return null;
     const v = this.view(d, (await this.decks.pictures([id])).get(id) ?? []);
-    return Object.keys(v.cards).length ? v : null;
+    return shown(v) ? v : null;
   }
 
   /** The creators of these creations (those still there). */
@@ -96,6 +101,7 @@ export class RoomDecks {
       edge: d.edge,
       mirror: d.mirror,
       cards: Object.fromEntries(pictures.map(p => [String(p.card), tableOf(p.m, url)])),
+      names: d.kind === 'bots' ? (d.names ?? null) : null,
       updatedAt: d.updatedAt.getTime(),
     };
   }
