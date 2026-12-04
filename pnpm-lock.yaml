@@ -197,6 +197,9 @@ importers:
       emoji-picker-element:
         specifier: 1.29.1
         version: 1.29.1(patch_hash=cc3a66951883d7d8d7c256038d5a7eba72eb9c83e6fd6904accecdddbd020d26)
+      fabric:
+        specifier: 7.4.0
+        version: 7.4.0
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2562,6 +2565,10 @@ packages:
     resolution: {integrity: sha512-qCqy1xSoaugxOD4IVHb1ZWdkvCF2W3aE2okKouWj8VwJ+ztskSiXoBnCSJqfKT+cVPJhuJqe9YLbY425+Zh00g==}
     engines: {node: '>= 18'}
 
+  fabric@7.4.0:
+    resolution: {integrity: sha512-NalYDc3eifTl1C33zryQwpH6+XA/2ClxQrH9vkASkZw3tbkRmorpikhYMmxhUTmi7O3e9ODz0vOT8qfaCh9IVA==}
+    engines: {node: '>=20.0.0'}
+
   fast-deep-equal@3.1.3:
     resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
 
@@ -4124,6 +4131,10 @@ packages:
         optional: true
       use-sync-external-store:
         optional: true
+
+ignoredOptionalDependencies:
+  - canvas
+  - jsdom
 
 snapshots:
 
@@ -6330,6 +6341,8 @@ snapshots:
       vary: 1.1.2
     transitivePeerDependencies:
       - supports-color
+
+  fabric@7.4.0: {}
 
   fast-deep-equal@3.1.3: {}
 

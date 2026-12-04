@@ -10,3 +10,7 @@ onlyBuiltDependencies:
 patchedDependencies:
   emoji-picker-element@1.29.1: patches/emoji-picker-element@1.29.1.patch
 allowUnusedPatches: true
+# Fabric's optional node-canvas and jsdom (server-side rendering): never used by the panel, never installed
+ignoredOptionalDependencies:
+  - canvas
+  - jsdom
