@@ -77,6 +77,7 @@ export function OptionChoice<T extends string>({
       trigger={
         <IconButton
           icon={chosen.icon}
+          tone="glass"
           label={`${label} : ${chosen.label}`}
           tip
           aria-haspopup="menu"

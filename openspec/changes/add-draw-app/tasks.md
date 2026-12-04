@@ -38,28 +38,29 @@ Le panneau
       animations) ; `?kit`, tests
 - [x] 1.14 [web] Bibliothèque : `ColorPicker` (carré, teinte, opacité, hexa, clavier, sans couleur en dur) ; `?kit`,
       tests
-- [ ] 1.15 [web] Dépendances : `fabric` 7.4 épinglé, `perfect-freehand` ; `pnpm-workspace.yaml` (`canvas`, `jsdom`
+- [x] 1.15 [web] Dépendances : `fabric` 7.4 épinglé, `perfect-freehand` ; `pnpm-workspace.yaml` (`canvas`, `jsdom`
       ignorés) ; lockfile ; garde-fou des frontières de `features/draw/editor/` dans `check-source.mjs` ; tests du
       garde-fou
 
 L'éditeur et l'application
 
-- [ ] 1.16 [web] `editor/engine/` (interfaces `DrawEngine`, `DrawRenderer`) ; `editor/fabric/` : montage, dispose,
+- [x] 1.16 [web] `editor/engine/` (interfaces `DrawEngine`, `DrawRenderer`) ; `editor/fabric/` : montage, dispose,
       thème lu dans les jetons, réconciliation `show` par id et révision, vue (zoom au pointeur, Espace, ajuster, 100 %)
-- [ ] 1.17 [web] Store par instance (contexte), registre des outils (`ToolDef`), `DrawEditor` et sa poignée, profil
+- [x] 1.17 [web] Store par instance (contexte), registre des outils (`ToolDef`), `DrawEditor` et sa poignée, profil
       filtré ; tests de composant
-- [ ] 1.18 [web] Habillage : en-tête (nom, état, Annuler, Rétablir, Enregistrer, Aide, Fermer), colonne d'outils et
+- [x] 1.18 [web] Habillage : en-tête (nom, état, Annuler, Rétablir, Enregistrer, Aide, Fermer), colonne d'outils et
       « ⋯ », barre des couleurs fine, barre d'options, ronds (zoom, grille, envoyer), planche centrée et voile
-- [ ] 1.19 [web] Sélection (V) : choisir, déplacer, tourner (Maj 15°), redimensionner, proportions bloquées, flèches ;
+- [x] 1.19 [web] Sélection (V) : choisir, déplacer, tourner (Maj 15°), redimensionner, proportions bloquées, flèches ;
       opérations au relâcher
-- [ ] 1.20 [web] Formes (U, R, O, L) : six formes, principale / secondaire, Maj, Alt, options
+- [x] 1.20 [web] Formes (U, R, O, L) : six formes, principale / secondaire, Maj, Alt, options
 - [ ] 1.21 [web] `draw/app/storage/` : base par portée, projets et blobs, une transaction par enregistrement, 10
       projets, 40 Mo, `persist`, `estimate`, quota, mémoire seule ; l'entretien des 30 jours (toutes les bases) ; tests
 - [ ] 1.22 [web] Accueil (deux départs, « Mes projets », cartes, « ⋯ », 11e projet) ; enregistrement (1 s, `pagehide`,
       Enregistrer, Fermer) ; registre : Dessin prête, `layout: 'fill'`, texte de fermeture
 - [ ] 1.23 [web] Fenêtre de création : format, « Animation », fond (et « Autre… »), aperçu ; image contenue ;
       précompression des imports
-- [ ] 1.24 [web] `DrawRenderer` (StaticCanvas depuis le document), export de base : télécharger PNG et WebP
+- [ ] 1.24 [web] `DrawRenderer` (StaticCanvas depuis le document ; fait, avec `still` et « Libre » rogné), export de
+      base : télécharger PNG et WebP
 - [ ] 1.25 [e2e] Premières étapes `draw/` : ouvrir Dessin, créer, une forme, enregistrer, rouvrir, télécharger ;
       vérification manuelle Firefox du partitionnement (un projet retrouvé d'un site à l'autre), notée « À confirmer »
 - [ ] 1.26 [check] Vérifié : `pnpm check`, `pnpm build`, e2e `run` et `draw`
