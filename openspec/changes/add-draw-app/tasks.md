@@ -32,11 +32,11 @@ Le panneau
       « Bientôt »
 - [ ] 1.11 [web] `lib/idb.ts` (ouvrir, monter de version, transaction, requête → promesse, lister les bases) ; tests
       (fake-indexeddb, Apache-2.0, en dépendance de dev)
-- [ ] 1.12 [web] Bibliothèque : `icons-draw.tsx` (les ≈ 54 icônes), `Switch`, jeton `--control-overlay`,
+- [x] 1.12 [web] Bibliothèque : `icons-draw.tsx` (les ≈ 54 icônes), `Switch`, jeton `--control-overlay`,
       `IconButton size="lg"`, `Toolbar size="lg"`, `Button tone="glass"` ; `?kit`, tests, `LIBRARY_CLASSES`
-- [ ] 1.13 [web] Bibliothèque : l'indicateur qui glisse (`useGlide`, `Toolbar`, `Segmented` en verre, réduire les
+- [x] 1.13 [web] Bibliothèque : l'indicateur qui glisse (`useGlide`, `Toolbar`, `Segmented` en verre, réduire les
       animations) ; `?kit`, tests
-- [ ] 1.14 [web] Bibliothèque : `ColorPicker` (carré, teinte, opacité, hexa, clavier, sans couleur en dur) ; `?kit`,
+- [x] 1.14 [web] Bibliothèque : `ColorPicker` (carré, teinte, opacité, hexa, clavier, sans couleur en dur) ; `?kit`,
       tests
 - [ ] 1.15 [web] Dépendances : `fabric` 7.4 épinglé, `perfect-freehand` ; `pnpm-workspace.yaml` (`canvas`, `jsdom`
       ignorés) ; lockfile ; garde-fou des frontières de `features/draw/editor/` dans `check-source.mjs` ; tests du
