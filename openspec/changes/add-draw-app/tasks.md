@@ -61,7 +61,7 @@ L'éditeur et l'application
       précompression des imports
 - [x] 1.24 [web] `DrawRenderer` (StaticCanvas depuis le document ; fait, avec `still` et « Libre » rogné), export de
       base : télécharger PNG et WebP
-- [ ] 1.25 [e2e] Premières étapes `draw/` : ouvrir Dessin, créer, une forme, enregistrer, rouvrir, télécharger ;
+- [x] 1.25 [e2e] Premières étapes `draw/` : ouvrir Dessin, créer, une forme, enregistrer, rouvrir, télécharger ;
       vérification manuelle Firefox du partitionnement (un projet retrouvé d'un site à l'autre), notée « À confirmer »
 - [ ] 1.26 [check] Vérifié : `pnpm check`, `pnpm build`, e2e `run` et `draw`
 
