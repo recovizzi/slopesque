@@ -49,5 +49,6 @@
 
 - [x] 7.1 [spec] « Cadrer une image de carte » : image déposée ou collée ; « Un dos de carte » : les contrôles de
       l'atout ; `design.md` § 8
-- [ ] 7.2 [web] `usePicture`, `PictureControls`, `PictureDrop` partagés par `FrameSheet` et `BackEditor` ; tests
-- [ ] 7.3 [e2e] Suite `decks` : une image déposée sur un atout, déposée puis collée sur un dos ; captures
+- [x] 7.2 [web] `usePicture`, `PictureControls`, `PictureDrop` partagés par `FrameSheet` et `BackEditor` ; tests ;
+      à 360 px, le cadrage tient sur son tapis (les lignes de la grille à leur contenu)
+- [x] 7.3 [e2e] Suite `decks` : une image déposée sur un atout, déposée puis collée sur un dos ; captures

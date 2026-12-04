@@ -1,6 +1,7 @@
 /* The Paquets de cartes app's framing sheet (FrameSheet: a trump; BackEditor: a back): the card on the felt with its
    picture to move and zoom (Framer: what the frame cuts dimmed around it, golden guides during the gesture), the side
-   (zoom, actions, the card at real size), a back's preview at the table. */
+   (PictureControls: zoom, actions; the card at real size), a back's preview at the table; the whole sheet takes a picture
+   dropped or pasted (PictureDrop). */
 :root {
   --dk-frame-side: 216px;
   --dk-frame-max: 250px;
@@ -10,8 +11,18 @@
   --dk-icon-sm: 14px;
   --dk-icon-md: 16px;
 }
+/* the sheet: a DropZone (a picture dropped on it), the view inside it (a picture pasted there) */
 .dk-sheet {
-  display: contents; /* its head, its framing and its foot: the app's own rows */
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  --drop-inset: var(--space-4);
+}
+.dk-sheet-in {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 .dk-sheet-title {
   font-size: var(--text-lg);
@@ -35,6 +46,7 @@
 .dk-frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--dk-frame-side);
+  grid-auto-rows: max-content; /* never shrunk to the scrolling view's height: it scrolls */
   align-content: start;
   gap: var(--space-6);
   padding: var(--space-6);
