@@ -52,3 +52,16 @@
 - [x] 7.2 [web] `usePicture`, `PictureControls`, `PictureDrop` partagés par `FrameSheet` et `BackEditor` ; tests ;
       à 360 px, le cadrage tient sur son tapis (les lignes de la grille à leur contenu)
 - [x] 7.3 [e2e] Suite `decks` : une image déposée sur un atout, déposée puis collée sur un dos ; captures
+
+## 8. Les jeux de noms de robots (APPS-009)
+
+- [x] 8.1 [spec] `decks-app` : trois onglets, la limite, « Un jeu de noms de robots », le tapis ; `card-games` : « Les
+      noms des robots » ; `admin-console` ; `proposal.md` (retouche, choix par défaut), `design.md` § 14
+- [ ] 8.2 [engines] `BotNames` (noms de Slopesque, règle, nettoyage) ; le tirage dans un jeu de noms, `renameBots` ; tests
+- [ ] 8.3 [shared] `bots` : `decks:create.names`, `decks:names`, `names` des vues, `look.bots`
+- [ ] 8.4 [server] Migration `0015` (`card_designs.names`) ; service (créer, modifier, dupliquer) ; salon ; table
+      (instantané, tirage, renommage) ; console ; tests
+- [ ] 8.5 [web] Onglet « Noms de robots », `BotsEditor`, `BotsPile`, liste « Noms des robots » de Partie, `DeckInfo` ;
+      tests
+- [ ] 8.6 [e2e] Suite `decks` : un jeu créé, des doublons refusés, l'ordre changé, l'hôte le choisit, les robots en
+      portent les noms, l'auteur part → noms de Slopesque ; captures

@@ -169,3 +169,36 @@ chargés qui la montrent reviennent au Classique à leur prochaine donne. Une li
   minute) la bornent ; la coupe à 64 images et 8 s la raccourcit.
 - `rooms:save` est la seule trace d'un départ : un joueur qui ne retire jamais le salon y reste membre (voulu).
 - Les captures de la maquette sont dessinées ; les vraies le seront avec des images générées par les tests.
+
+### 14. Les jeux de noms de robots (APPS-009)
+
+- **Une sorte de plus, pas une table de plus** : `card_designs.kind = 'bots'`, ses noms dans une colonne
+  `names jsonb` (10 textes dans l'ordre ; `null` pour les autres sortes ; migration `0015`). Le compte des 10
+  créations (`DECK_LIMIT`, dans la transaction) les inclut sans rien changer ; « Dupliquer » copie la colonne ; la
+  suppression, les départs et la console marchent comme pour les autres. Rejeté : une table `bot_name_sets` (un
+  deuxième compte à tenir pour la même limite, une deuxième suppression, une deuxième console).
+- **La règle, une fois** : `packages/engines/src/bot-names.ts` (`BotNames`) : les 10 noms de Slopesque (déplacés de
+  `table.ts`), `COUNT = 10`, `MAX = 14`, `clean` (espaces autour retirés, suites d'espaces réduites à une), `problems`
+  (pour chaque nom : vide, trop long, doublon — sans tenir compte des majuscules —, ou rien). Le panneau la lit pour
+  ses erreurs, le serveur pour refuser (`decks:create`, `decks:names` : « Dix noms remplis et tous différents (14
+  caractères au plus) ») ; le schéma de l'intention ne vérifie que la forme (10 textes de 64 caractères au plus).
+- **Le protocole** : `DeckKind` gagne `bots` ; `decks:create { kind, name, back, names }` (`names` : un jeu de noms,
+  `null` sinon) ; `decks:names { id, names }` ; `DeckView.names` et `RoomDeckView.names` (`null` hors jeu de noms) ;
+  `LookChoice.bots`, `CardsLook.bots` ; `cards:look { kind: 'bots', id }`. Une salle enregistrée avant n'a pas
+  `look.bots` : lue comme `null` (Classique).
+- **Le tirage** (moteur, `table.ts`) : `seatTable`, `leave` et `settle` prennent les noms du jeu (par défaut ceux de
+  Slopesque) ; `renameBots(places, noms)` renomme tous les robots, sans doublon. Le serveur passe les noms de
+  l'instantané (`CardsTable.botNames`). L'instantané (§ 3) relit le jeu de noms au début de chaque **nouvelle manche**
+  — pas à la main suivante du Hold'em ni à la donne suivante de la Coinche, dont la partie est la manche — et au
+  chargement du salon ; s'il a changé (un autre jeu, des noms modifiés, le Classique revenu), tous les robots sont
+  renommés. Rejeté : renommer à chaque donne (des robots qui changent de nom sans raison), renommer dès le choix de
+  l'hôte (des résultats qui changent de noms sous les yeux).
+- **L'éditeur** (`BotsEditor`) : 10 `SeatPill` de robot (celles de la table, l'icône du robot au coin) dont le nom est
+  un champ (`SeatPill` reçoit le champ à la place du nom), en liste triable (`useSortable` du sondage : la poignée,
+  ↑ ↓, la région annoncée) ; sous une pastille fautive, sa raison (`role="alert"` sur la première). « Enregistrer » ou
+  « Créer le jeu » grisé tant qu'il y a une erreur ou (enregistré) rien de changé.
+- **Le tapis** : `BotsPile`, trois `SeatPill` absolues, décalées vers le bas (14 px), tournées (−5°, 3°, −2°), le
+  premier nom devant ; les cartes du tapis gardent leur taille, un groupe a la sienne (150 × 96, 120 × 84 à 360 px).
+- **Partie** : `RichSelect` « Noms des robots » pour tous les jeux, ses options comme celles des atouts : `OwnerLine`
+  au-dessus, puis les 10 noms en pastilles dans un `Marquee` qui défile au survol ; le Classique montre les noms de
+  Slopesque. Les autres le lisent dans `DeckInfo`.

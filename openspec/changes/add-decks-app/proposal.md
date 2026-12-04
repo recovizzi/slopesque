@@ -104,3 +104,43 @@ panneau, `NOTES.md`) est **validée entièrement**, avec les réponses de l'util
   table : `look.service.ts`, `media/` : usage `card`, migration `0013`, console), `apps/web` (`features/decks/`, les
   listes de Partie, la table, `design/` : `Felt`, `Tilt`, `RichSelect`, `Marquee`), `tests/e2e` (suite `decks`).
 - Données : la table `trump_art` et les images `trump` effacées (leurs fichiers par le ménage horaire).
+
+## Retouche : les jeux de noms de robots (APPS-009, 2026-12-04)
+
+L'utilisateur, après l'essai de l'application (tâche APPS-009) :
+
+> « il faut ajouter dans paquet et carte un onglet pour créer un jeu de nom de bot à la manière du paquet de tarot qui
+> ouvre un tableau de 10 positions avec les noms de bots par défaut lorsqu'on crée un nouveau paquet […] ensuite l'hôte
+> peut choisir un de ces paquets afin que les noms des bots soient piochés dedans aléatoirement sans doublon. En règle
+> […] il faut bien 10 noms complets et sans doublon, la présentation doit être propre et claire et on peut réorganiser
+> les lignes à la manière des choix dans le sondage […] pour présenter les groupes sur le plateau on fera un groupe de
+> trois pastilles décalées l'une au-dessus de l'autre avec une petite rotation pour voir les trois premiers noms du
+> paquet en reprenant le style des jeux de carte pastille de bot dans le tarot avec évidemment l'icône de bot sur chaque
+> pastille. Pour le choix de l'hôte dans les paramètres de la partie ce sera à la manière du choix des atouts de tarot
+> […] avec les noms qui défilent au hover sur la ligne de choix avec le nom de l'auteur par-dessus. […] 10 pastilles de
+> bot les unes au-dessus des autres avec la possibilité de changer le nom directement sur cette dernière »
+
+- **Un troisième onglet, « Noms de robots »** : des jeux de **10 noms** ; « Nouveau jeu » ouvre les 10 pastilles de
+  robot, pré-remplies des noms de Slopesque (« Classique »), chacune modifiable sur place, déplaçable comme les choix
+  d'un sondage (poignée, ↑ ↓) ; le jeu n'est créé qu'à « Créer le jeu ». Règle : **10 noms remplis et tous
+  différents**, une erreur sur la pastille fautive, l'enregistrement grisé tant qu'il en reste une.
+- **Sur le tapis**, un jeu de noms est un groupe de **trois pastilles de robot** (ses trois premiers noms), décalées
+  l'une au-dessus de l'autre et un peu tournées.
+- **Paramètres → Partie → « Apparence des cartes »** : une troisième liste, **« Noms des robots »** (tous les jeux de
+  cartes), comme celle des atouts : l'auteur au-dessus, puis les 10 noms en pastilles qui défilent sous le pointeur.
+- **À la table** : les robots portent des noms tirés au hasard, sans doublon, dans le jeu choisi, à partir de la
+  donne suivante (le même instantané que les atouts et le dos).
+
+Choix par défaut (à confirmer par l'utilisateur) :
+
+- **Les noms de robots comptent dans les 10 créations** (atouts, dos et noms ensemble).
+- **14 caractères au plus par nom** : un nom entier dans une pastille de la table à 780 px et à 360 px (deux pastilles
+  par ligne) ; plus long, il serait coupé par « … » presque partout.
+- **Deux noms sont « les mêmes »** quand ils le sont **sans tenir compte des majuscules ni des espaces autour** (« Pixel »
+  et « pixel  » sont un doublon) ; les espaces en trop d'un nom sont retirés à l'enregistrement.
+- **Le tirage** : un robot reçoit son nom quand il s'assied (table préparée, joueur qui part entre deux manches, place
+  libérée à la fin d'une manche), dans le jeu de l'instantané ; quand l'instantané pris au début d'une **nouvelle
+  manche** (une donne au Tarot et au Trou du cul, une partie au Hold'em et à la Coinche) apporte d'autres noms, tous
+  les robots sont renommés à ce moment-là ; sinon ils gardent leur nom. Un robot garde donc son nom pendant toute une
+  partie de Hold'em ou de Coinche.
+- **Les noms** : « Robots de Hugo », numérotés s'il y en a déjà ; « Dupliquer » comme les autres créations.

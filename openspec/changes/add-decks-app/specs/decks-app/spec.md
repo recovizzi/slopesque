@@ -2,19 +2,20 @@
 
 ### Requirement: L'application Paquets de cartes
 Le panneau MUST offrir l'application personnelle **« Paquets de cartes »**, où chaque joueur crée, pour son compte, des
-**jeux d'atouts du Tarot** (l'Excuse et les 21 atouts) et des **dos de cartes**, que l'hôte d'un salon où il joue peut
-ensuite choisir. Elle MUST avoir deux onglets, « Atouts du Tarot » et « Dos de cartes », chacun avec son nombre, un
-compteur unique `x/10` (une infobulle : atouts et dos ensemble) et un bouton « Nouveau jeu » ou « Nouveau dos »
-(« Créer » à 360 px). Un joueur MUST avoir **10 créations au plus, atouts et dos ensemble** : à 10, le compteur est en
-rouge, le bouton grisé, et une ligne d'alerte dit de supprimer pour recréer ; le serveur MUST refuser la onzième.
-**« Classique »** (l'habillage de Slopesque) MUST être toujours le premier paquet de chaque onglet, marqué « par
-défaut », ni modifiable ni supprimable.
+**jeux d'atouts du Tarot** (l'Excuse et les 21 atouts), des **dos de cartes** et des **jeux de noms de robots**, que
+l'hôte d'un salon où il joue peut ensuite choisir. Elle MUST avoir trois onglets, « Atouts du Tarot », « Dos de
+cartes » et « Noms de robots » (« Atouts », « Dos », « Robots » à 360 px), chacun avec son nombre, un compteur unique
+`x/10` (une infobulle : atouts, dos et noms ensemble) et un bouton « Nouveau jeu » ou « Nouveau dos » (« Créer » à
+360 px). Un joueur MUST avoir **10 créations au plus, atouts, dos et noms de robots ensemble** : à 10, le compteur est
+en rouge, le bouton grisé, et une ligne d'alerte dit de supprimer pour recréer ; le serveur MUST refuser la onzième.
+**« Classique »** (l'habillage et les noms de robots de Slopesque) MUST être toujours le premier paquet de chaque
+onglet, marqué « par défaut », ni modifiable ni supprimable.
 
 #### Scenario: La limite
-- **WHEN** Léa a 6 jeux d'atouts et 4 dos
+- **WHEN** Léa a 5 jeux d'atouts, 4 dos et 1 jeu de noms de robots
 - **THEN** l'application montre `10/10` en rouge, « Nouveau jeu » est grisé, et une création envoyée quand même est
-  refusée par le serveur : « Dix créations au plus (atouts et dos ensemble) : supprimes-en une pour en créer une
-  autre. »
+  refusée par le serveur : « Dix créations au plus (atouts, dos et noms de robots ensemble) : supprimes-en une pour en
+  créer une autre. »
 
 #### Scenario: Aucune création
 - **WHEN** Hugo ouvre l'application pour la première fois
@@ -127,3 +128,42 @@ image fixe ailleurs (main au repos, plis ramassés ou revus, chien, listes de l'
 #### Scenario: Réduire les animations
 - **WHEN** Tom a « réduire les animations » dans son système
 - **THEN** le 21 et le dos animés montrent leur première image, sans bouger
+
+### Requirement: Un jeu de noms de robots
+Un jeu de noms de robots MUST tenir **10 noms**, dans un ordre. « Nouveau jeu » (onglet « Noms de robots ») MUST ouvrir
+ses 10 places **pré-remplies des noms de Slopesque** (Boulon, Biscotte, Pixel, Nougat, Gaston, Clafoutis, Pépin,
+Tic-Tac, Zinzin, Grelot) ; le jeu n'est créé qu'à « Créer le jeu ». Chaque nom MUST être montré comme **une pastille
+de robot de la table** (l'avatar gris du robot, l'icône du robot au coin), les dix l'une au-dessus de l'autre, le nom
+**modifiable directement sur sa pastille**. Les lignes MUST pouvoir être **réordonnées comme les choix d'un sondage** :
+une poignée à gauche de chaque pastille qu'on glisse, ou ↑ ↓ sur la poignée (le nouveau rang annoncé). Un jeu MUST avoir
+**10 noms remplis** (pas vides une fois les espaces autour retirés), de **14 caractères au plus**, **tous différents**
+(sans tenir compte des majuscules ni des espaces autour) : une pastille fautive MUST être marquée en rouge, sa raison
+écrite sous elle (« Un nom, s'il te plaît », « Déjà pris plus haut », « 14 caractères au plus »), et « Créer le jeu » ou
+« Enregistrer » MUST rester grisé tant qu'il en reste une ; le serveur MUST refuser de même un jeu qui ne suit pas la
+règle. Les espaces en trop d'un nom MUST être retirés à l'enregistrement. L'en-tête MUST offrir : retour, le nom du jeu
+(modifiable, 32 caractères), « Dupliquer » et « Supprimer » (un jeu enregistré). Les noms sont le texte d'un joueur :
+jamais du HTML.
+
+#### Scenario: Créer un jeu de noms
+- **WHEN** Hugo ouvre « Noms de robots », clique « Nouveau jeu », remplace « Boulon » par « Capitaine » et crée le jeu
+- **THEN** le jeu « Robots de Hugo » existe avec Capitaine, Biscotte, Pixel … Grelot, et compte dans les 10 créations
+
+#### Scenario: Un doublon refusé
+- **WHEN** Hugo écrit « pixel » sur la première pastille alors que « Pixel » est la troisième
+- **THEN** la troisième pastille est en rouge, « Déjà pris plus haut » sous elle, et « Créer le jeu » est grisé jusqu'à
+  ce qu'il change l'un des deux
+
+#### Scenario: Réordonner
+- **WHEN** Hugo glisse la poignée de « Grelot » tout en haut et enregistre
+- **THEN** « Grelot » est le premier nom du jeu, et son groupe sur le tapis montre Grelot devant
+
+### Requirement: Les noms de robots sur le tapis
+Sur le tapis de l'onglet « Noms de robots », chaque jeu (et le Classique, d'abord) MUST être **un groupe de trois
+pastilles de robot** — ses trois premiers noms, l'icône du robot sur chacune —, **décalées l'une au-dessus de l'autre**
+avec **une petite rotation**, avec son étiquette ; le groupe se prend, se déplace, se lance et s'ouvre comme un paquet
+de cartes. Les paquets des onglets « Atouts du Tarot » et « Dos de cartes » MUST rester dessinés comme avant.
+
+#### Scenario: Le groupe d'un jeu
+- **WHEN** Léa a créé « Pirates » (Barbe-Noire, Jack, Morgan, …)
+- **THEN** le tapis montre le groupe du Classique (Boulon, Biscotte, Pixel) puis celui de « Pirates » : Barbe-Noire
+  devant, Jack et Morgan décalés derrière, chacun avec l'icône du robot
