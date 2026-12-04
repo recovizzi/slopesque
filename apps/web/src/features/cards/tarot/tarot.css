@@ -1,4 +1,4 @@
-/* The Tarot (TarotTable and its pieces, TarotCard, TrumpArt): trumps, the King called, the bonuses, the tricks seen again. */
+/* The Tarot (TarotTable and its pieces, TarotCard): trumps, the King called, the bonuses, the tricks seen again. */
 /* The Tarot's own colours (with the table's, features/cards/cards.css): a trump's frame, the Excuse, the bonuses. */
 :root {
   --tarot-gold-edge: #b8932f;
@@ -65,54 +65,6 @@
   justify-content: center;
   gap: var(--space-2);
   flex-basis: 100%;
-}
-.trump-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
-  gap: var(--space-3);
-}
-.trump-slot {
-  position: relative;
-}
-.art-actions {
-  flex-wrap: wrap;
-}
-.trump-slot > button:first-child {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.trump-slot > button:first-child .card-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.trump-slot > button:first-child:hover .tbg,
-.trump-slot > button:first-child:focus-visible .tbg {
-  stroke: var(--accent);
-  stroke-width: 3;
-}
-.art-del {
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--text);
-  color: var(--bg);
-  cursor: pointer;
-}
-.art-del svg {
-  width: 9px;
-  height: 9px;
 }
 /* Tarot: the called card in the header (letter + suit), the announcements, the won tricks */
 .mini-card {
@@ -184,11 +136,6 @@
   .tv-card + .tv-card {
     margin-left: var(--tarot-trick-overlap-narrow);
   }
-}
-.trump-view .card-svg {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 /* the Tarot's bonuses (TableBadge): a poignée shown, a chelem announced */
 .cg-badge-handful {

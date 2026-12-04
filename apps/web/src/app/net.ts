@@ -153,7 +153,7 @@ export async function checkCode(
   }
 }
 
-type Usage = 'chat' | 'sticker' | 'emoji' | 'photo' | 'poll' | 'trump';
+type Usage = 'chat' | 'sticker' | 'emoji' | 'photo' | 'poll';
 /** Sends a picture: its format read from its bytes (refused by name), a still picture above 4096 px reduced and one
  *  above 50 MB compressed on the device (lib/image-file.ts; refused for its weight when it can't be), a ticket over the WebSocket, then the file as the body of POST /api/media (the server converts
  *  it for its usage and keeps one copy per file). */
@@ -167,10 +167,15 @@ export async function upload(usage: Usage, file: Blob): Promise<UploadResult> {
   if (!fits(body)) return { ok: false, error: heavyRefusal(file.size) };
   const t = await request('media:ticket', { usage });
   if (!t.ok) return t;
+  return postMedia(t.value, body);
+}
+
+/** The file sent with its upload ticket (media:ticket, decks:ticket): the server's answer. */
+export async function postMedia(t: { ticket: string; url: string }, body: Blob): Promise<UploadResult> {
   try {
-    const r = await fetch(t.value.url, {
+    const r = await fetch(t.url, {
       method: 'POST',
-      headers: { 'x-ticket': t.value.ticket, 'content-type': body.type || 'application/octet-stream' },
+      headers: { 'x-ticket': t.ticket, 'content-type': body.type || 'application/octet-stream' },
       body,
     });
     return await r.json();

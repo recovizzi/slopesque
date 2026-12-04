@@ -1,0 +1,97 @@
+/* « Paramètres de partie » → « Apparence des cartes » (DeckChoices; DeckInfo for the others): the creator above on
+   the left in his colour (--c), a set's 22 cards in a row (the library's Marquee), a back's option in the grid, the
+   choice read only. The lists are the library's RichSelect. */
+:root {
+  --dk-icon-sm: 14px;
+}
+.dk-pick {
+  width: 100%;
+}
+.dk-owner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+.dk-owner b {
+  white-space: nowrap;
+  color: var(--c, inherit);
+}
+.dk-owner > svg {
+  width: var(--dk-icon-sm);
+  height: var(--dk-icon-sm);
+  color: var(--muted);
+}
+.dk-opt-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-right: var(--space-6); /* the check of the chosen option */
+}
+.dk-drawn {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.card-svg.dk-mini {
+  display: block;
+  flex: none;
+  width: 34px;
+  height: 48px;
+}
+.card-svg.dk-mini.xs {
+  width: 22px;
+  height: 31px;
+}
+.card-svg.dk-mini.md {
+  width: 40px;
+  height: 56px;
+}
+.dk-bopt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.dk-bname {
+  align-self: stretch;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--c, inherit);
+}
+[aria-selected='true'] > .dk-bopt > .dk-bname {
+  padding-right: calc(var(--space-6) + var(--space-3)); /* the check of the chosen option */
+}
+.card-svg.dk-bcard {
+  display: block;
+  width: 58px;
+  height: 82px;
+}
+.dk-bopt .dk-set {
+  font-size: var(--text-2xs);
+  max-width: 100%;
+}
+.dk-open-app {
+  align-self: flex-start;
+}
+.dk-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: var(--space-4) 0;
+}
+.dk-info-row,
+.dk-info-set {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.dk-info-back {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}

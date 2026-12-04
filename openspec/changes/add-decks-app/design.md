@@ -137,7 +137,7 @@ envoie la même vue à tous.
   sous « réduire les animations » ;
 - `RichSelect` (`composites/`) : un bouton qui montre le choix, une `Floating` sous lui avec un `listbox` d'options
   libres (flèches, Début, Fin, Entrée, Espace, Échap ; l'option choisie marquée) ;
-- `Marquee` (`primitives/`) : une rangée doublée (la copie `aria-hidden`) animée par `translateX(-50%)`, en pause sauf
+- `Marquee` (`composites/` : sa rangée sous « réduire les animations » est une `ScrollArea`) : une rangée doublée (la copie `aria-hidden`) animée par `translateX(-50%)`, en pause sauf
   au survol de la rangée ou de son parent, bords fondus ; sous « réduire les animations », une rangée qu'on fait défiler
   soi-même, sans copie.
 

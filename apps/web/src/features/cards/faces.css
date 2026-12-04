@@ -43,6 +43,33 @@
   stroke-width: 1.2;
   fill: none;
 }
+/* a player's back (Paquets de cartes): the paper under its picture, the card's edge over it */
+.cbk-paper {
+  fill: var(--cg-paper);
+}
+.cbk-edge {
+  fill: none;
+  stroke: var(--cg-edge);
+  stroke-width: 1;
+}
+/* an animated picture (ArtImage): its first frame, the animation only where the eye is — a back everywhere, a trump
+   on the trick, hovered in the hand, and where an ancestor sets --card-motion: inline (the Paquets de cartes app) */
+.card-svg .art-move {
+  display: var(--card-motion, none);
+}
+.card-svg.back .art-move,
+.tarot-trick:not(.dog) .art-move,
+.pcard.in-hand:hover .art-move {
+  display: inline;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-svg .art-move,
+  .card-svg.back .art-move,
+  .tarot-trick:not(.dog) .art-move,
+  .pcard.in-hand:hover .art-move {
+    display: none;
+  }
+}
 .pcard.in-hand.is-off {
   filter: grayscale(0.75) brightness(0.8);
   cursor: default;

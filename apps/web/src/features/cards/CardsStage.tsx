@@ -13,6 +13,7 @@ import { CoincheTable } from './coinche/CoincheTable';
 import { nextDeal } from './coinche/model';
 import { HoldemRules } from './holdem/HoldemRules';
 import { HoldemTable } from './holdem/HoldemTable';
+import { picturesOf, useTableLook } from './look';
 import { joinSeats, paidWho, seatWho, type TableActions } from './model';
 import { PreDeal } from './PreDeal';
 import { TrumpArtContext } from './tarot/TarotCard';
@@ -44,8 +45,8 @@ export function CardsStage() {
     m => m.kind === 'vote' && !(m.data?.vote as { result?: string } | undefined)?.result,
   );
   const late = c.late && c.late.seat !== mySeat ? { seat: c.late.seat, secs: c.late.secs, vote: voting } : null;
-  const artKey = JSON.stringify(c.art ?? {}),
-    art = useMemo(() => JSON.parse(artKey) as Record<string, string>, [artKey]); // the same object while unchanged
+  const look = useTableLook(),
+    art = useMemo(() => picturesOf(look.trumps), [look.trumps]); // the same object while unchanged
 
   const act = useMemo<TableActions>(() => {
     const ack = (r: { ok: boolean; error?: string }) => {

@@ -1,0 +1,268 @@
+/* The Paquets de cartes app (openspec: add-decks-app): its bar, the felt and its cards (DeckTable: placed by
+   transform, picked up, thrown; the tilt is the library's Tilt), the piles and their labels, a set's 22 cards (hovered:
+   bigger; dragged onto another: « Échanger »), the files dropped. Built on the card table's colours
+   (features/cards/cards.css: --cg-…) and the theme's tokens; its own named here. */
+:root {
+  --dk-zoom: 1.5; /* a set's card hovered */
+  --dk-card-radius: 11.7% / 8.3%; /* a card's corner (7 of 60 × 84), as a box's radius */
+  --dk-z-hover: 600;
+  --dk-z-held: 999;
+  --dk-z-drop: 900;
+  --dk-tag-room: 24px; /* how much wider than its card a label may be (less than the gap between two piles) */
+  --dk-drop-icon: 32px;
+}
+.dk-app {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  --card-motion: none;
+}
+.dk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.dk-count {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+.dk-count.is-full {
+  color: var(--danger);
+  background: var(--danger-tint);
+}
+.dk-count.is-done {
+  color: var(--ok-text);
+  background: var(--ok-tint);
+}
+.dk-n {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.dk-help {
+  margin: var(--space-4) var(--space-6) var(--space-3);
+}
+
+/* the felt: its cards over it (free), or in a scrolling area (a set's slots) */
+.dk-felt {
+  flex: 1;
+  margin: 0 var(--space-6);
+  touch-action: none;
+  user-select: none;
+}
+.dk-felt.is-slots {
+  margin-top: var(--space-4);
+}
+.dk-field {
+  position: relative;
+}
+.dk-field.is-free {
+  position: absolute;
+  inset: 0;
+}
+.dk-scroll {
+  position: absolute;
+  inset: 0;
+}
+.dk-felt.is-tidy .dk-item,
+.is-tidy > .dk-field .dk-item {
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dk-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--dk-w);
+  will-change: transform;
+}
+.dk-item.is-settling {
+  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+.dk-item.is-held {
+  z-index: var(--dk-z-held) !important;
+}
+.dk-item:hover {
+  --card-motion: inline;
+}
+.dk-card {
+  display: block;
+  width: var(--dk-w);
+  height: var(--dk-h);
+  transition: transform var(--duration-fast) ease-out;
+}
+.dk-felt:not(.is-slots) .dk-item:not(.is-held):hover .dk-card {
+  transform: scale(1.03);
+}
+.is-slots .dk-item:hover {
+  z-index: var(--dk-z-hover) !important;
+}
+.is-slots .dk-item:not(.is-held):hover .dk-card {
+  transform: scale(var(--dk-zoom));
+}
+.dk-item.is-target .dk-card {
+  outline: 3px solid var(--cg-gold);
+  outline-offset: 2px;
+  border-radius: var(--dk-card-radius);
+}
+
+/* a pile: the 1 on top, the 2 and the 3 under it, deeper (they move less when it tilts) */
+.dk-pile {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.dk-pile > .card-svg,
+.dk-under,
+.dk-under > .card-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.dk-pile > .card-svg {
+  transform: translateZ(2px);
+}
+.dk-under.u1 {
+  transform: translateZ(-6px) translate(-7%, 2%) rotate(-7deg);
+}
+.dk-under.u2 {
+  transform: translateZ(-12px) translate(8%, 3%) rotate(8deg);
+}
+.dk-tag {
+  position: absolute;
+  top: calc(var(--dk-h) + var(--space-4));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  max-width: calc(var(--dk-w) + var(--dk-tag-room));
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--cg-pill);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+.dk-tag b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dk-tag small {
+  color: var(--cg-muted);
+  font-size: var(--text-2xs);
+}
+.dk-ghost {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 2px dashed var(--felt-text);
+  border-radius: var(--dk-card-radius);
+  color: var(--felt-text);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-align: center;
+}
+.dk-ghost-plus {
+  font-size: var(--text-2xl);
+  line-height: 1;
+}
+.dk-empty {
+  position: absolute;
+  left: var(--space-8);
+  right: var(--space-8);
+  bottom: var(--space-8);
+  margin: 0;
+  color: var(--felt-text);
+  font-size: var(--text-sm);
+  text-align: center;
+  pointer-events: none;
+}
+.dk-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-6) var(--space-4);
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.dk-weight {
+  margin-left: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* a set: its head, its 22 cards, a drop on another swaps their pictures, files dropped on the table */
+.dk-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
+}
+.dk-title-input {
+  flex: 1;
+  min-width: 70px;
+  font-weight: 700;
+}
+.dk-drop-area {
+  display: contents; /* the felt stays the app's own flex item */
+}
+.dk-swap-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + var(--space-2));
+  transform: translateX(-50%);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--cg-gold);
+  color: var(--cg-gold-ink);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dk-drop {
+  position: absolute;
+  inset: var(--space-4);
+  z-index: var(--dk-z-drop);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-8);
+  border: 2px dashed var(--felt-text);
+  border-radius: var(--radius-xl);
+  background: var(--cg-view-bg);
+  color: var(--felt-text);
+  text-align: center;
+  font-size: var(--text-sm);
+  pointer-events: none;
+}
+.dk-drop svg {
+  width: var(--dk-drop-icon);
+  height: var(--dk-drop-icon);
+}
+.dk-drop b {
+  font-size: var(--text-lg);
+}

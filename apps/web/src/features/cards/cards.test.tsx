@@ -27,7 +27,7 @@ describe('cards', () => {
     const ids = [...two.matchAll(/<clipPath id="([^"]+)"/g)].map(m => m[1]);
     expect(new Set(ids).size).toBe(2);
     expect(two).toContain(`clip-path="url(#${ids[0]})"`);
-    const dressed = html(<TrumpCard n={0} art="https://x/excuse.png" />);
+    const dressed = html(<TrumpCard n={0} art={{ src: 'https://x/excuse.png', still: null }} />);
     expect(dressed).toMatch(/class="card-svg trump excuse has-art"[^>]*aria-label="L&#x27;Excuse"/);
     expect(dressed).toContain('<image href="https://x/excuse.png"');
   });

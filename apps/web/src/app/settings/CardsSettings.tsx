@@ -13,7 +13,7 @@ import { useState } from 'react';
 import { request } from '../net';
 import { useStore } from '../store';
 import { Button, Checkbox, ConfirmDialog, Field, Note, Select } from '../../design';
-import { TrumpArt } from '../../features/cards/tarot/TrumpArt';
+import { DeckChoices } from '../../features/decks/DeckChoices';
 import { GAME_HELP } from './texts';
 
 const BOT_LEVELS = {
@@ -125,7 +125,6 @@ export function CardsSettings() {
           <Note>Décoché, la partie est plus dure : personne ne peut revoir les plis déjà joués.</Note>
           {dealMode}
           {bots}
-          <TrumpArt edit={host} />
         </>
       )}
       {game === 'coinche' && (
@@ -199,6 +198,7 @@ export function CardsSettings() {
           )}
         </>
       )}
+      <DeckChoices game={game} host={host} />
     </>
   );
 }

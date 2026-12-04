@@ -38,7 +38,7 @@ test('Salon, Applis, then the open apps; the launcher opens an app and closes', 
   await user.click(screen.getByRole('button', { name: 'Applications' }));
   const launcher = screen.getByRole('dialog', { name: 'Applications' });
   expect(launcher.querySelectorAll('.app-tile')).toHaveLength(8);
-  expect(launcher.querySelectorAll('.app-tile:disabled')).toHaveLength(4); // the Sondage, the Navigateur, Texte riche and Stickers et emoji ready
+  expect(launcher.querySelectorAll('.app-tile:disabled')).toHaveLength(3); // the Sondage, the Navigateur, Texte riche, Stickers et emoji and Paquets de cartes ready
   expect(screen.getByRole('button', { name: 'Navigateur' })).toHaveProperty('disabled', false);
   expect(screen.getByRole('button', { name: 'Dessin, bientôt' })).toHaveProperty('disabled', true);
   await user.click(screen.getByRole('button', { name: 'Sondage' }));

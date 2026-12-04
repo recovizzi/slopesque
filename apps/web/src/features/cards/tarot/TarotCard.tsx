@@ -1,11 +1,15 @@
 // The Tarot's cards: a trump (atout) — a white card with an inner white border, the picture inside (an image the
-// host chose, or by default a coloured background with an emoji), the number in the top-left and bottom-right corners
+// host chose among the players' creations, or by default a coloured background with an emoji), the number in the top-left and bottom-right corners
 // on a white box whose free corner is rounded and whose edges flow into the border with small concave curves — the
-// suit cards (as the other games'), and a card in short (« R ♥️ »). The room's pictures of the trumps come from
-// TrumpArtContext (CardsStage gives them): a card is drawn again only when its own picture changes.
-import { createContext, memo, useContext, useId } from 'react';
+// suit cards (as the other games'), and a card in short (« R ♥️ »). The table's pictures of the trumps come from
+// TrumpArtContext (CardsStage gives them: features/cards/look.ts): a card is drawn again only when its own picture
+// changes. An animated picture is drawn twice, its first frame still under it (`art-still`), the animation above
+// (`art-move`): cards.css shows the animation only where the eye is (on the trick, hovered in the hand, in the app).
+import { createContext, memo, useContext, useId, type ReactNode } from 'react';
+import type { CardPicture } from '@slopesque/shared';
 import { Tarot as TA } from '@slopesque/engines';
 import { cls } from '../../../design';
+import { ArtImage } from '../ArtImage';
 import { isRed, SUIT_EMOJI } from '../model';
 import { PlayingCard } from '../PlayingCard';
 import { CORNER_BOX, CORNER_TEXT, INSET as I, TRUMP_EMOJI, trumpColors, trumpLabel } from './model';
@@ -15,10 +19,21 @@ const IW = 60 - 2 * I,
   IH = 84 - 2 * I;
 
 /** The room's pictures of the trumps (« 0 » the Excuse … « 21 »), their address. */
-export const TrumpArtContext = createContext<Record<string, string>>({});
+export const TrumpArtContext = createContext<Record<string, CardPicture>>({});
 
 /** A trump (1 … 21) or the Excuse (0): its picture (an image, or the default dressing) inside a white inner border. */
-export function TrumpCard({ n, art, className }: { n: number; art?: string; className?: string }) {
+export function TrumpCard({
+  n,
+  art,
+  picture,
+  className,
+}: {
+  n: number;
+  art?: CardPicture;
+  /** Its picture drawn another way (the app's framing), in its place. */
+  picture?: ReactNode;
+  className?: string;
+}) {
   const id = useId().replace(/[^\w-]/g, ''), // this card's clip and gradient: ids unique in the page
     [from, to] = trumpColors(n);
   const corner = (
@@ -31,7 +46,7 @@ export function TrumpCard({ n, art, className }: { n: number; art?: string; clas
   );
   return (
     <svg
-      className={cls('card-svg trump', n === 0 && 'excuse', art && 'has-art', className)}
+      className={cls('card-svg trump', n === 0 && 'excuse', (!!art || !!picture) && 'has-art', className)}
       viewBox="0 0 60 84"
       role="img"
       aria-label={n === 0 ? "L'Excuse" : `Atout ${n}`}
@@ -47,8 +62,10 @@ export function TrumpCard({ n, art, className }: { n: number; art?: string; clas
       </defs>
       <rect className="tbg" x=".75" y=".75" width="58.5" height="82.5" rx="7" />
       <g clipPath={`url(#${id}-clip)`}>
-        {art ? (
-          <image href={art} x={I} y={I} width={IW} height={IH} preserveAspectRatio="xMidYMid slice" />
+        {picture ? (
+          picture
+        ) : art ? (
+          <ArtImage art={art} x={I} y={I} w={IW} h={IH} />
         ) : (
           <>
             <rect x={I} y={I} width={IW} height={IH} fill={`url(#${id}-bg)`} />
