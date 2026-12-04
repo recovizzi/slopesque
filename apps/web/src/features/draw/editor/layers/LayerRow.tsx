@@ -1,10 +1,11 @@
 // One row of the layers panel (spec « Calques »): the handle that reorders it (drag, or ↑ / ↓ on it), its thumbnail
 // with its kind's icon, its name and detail — a click chooses the layer, Maj or Ctrl + click adds it, a double click
 // (or F2, or « Renommer ») makes the name a field: Entrée keeps it, Échap leaves it —, its eye, its lock, its « ⋯ »
-// (a right click opens it too).
+// (a right click opens it too). In an animated project, the bar of its span under its name (anim/SpanBar.tsx).
 import { useRef, type MouseEvent } from 'react';
 import type { Layer } from '@slopesque/draw';
 import { IconButton, Pressable, SortHandle, TextInput, cls } from '../../../../design';
+import { hasSpanBar, SpanBar } from '../anim/SpanBar';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
 import { lockLayer, renameTo, showLayer, startRenaming } from './actions';
 import { LayerThumb } from './LayerThumb';
@@ -40,6 +41,7 @@ export function LayerRow({ layer, handle }: { layer: Layer; handle: { 'data-sort
   const on = useEditor(s => s.selection.includes(layer.id));
   const renaming = useEditor(s => s.renaming === layer.id);
   const menuOpen = useEditor(s => s.layerMenu === layer.id);
+  const span = hasSpanBar(doc, layer);
 
   const choose = (e: MouseEvent) => {
     const s = store.getState();
@@ -54,7 +56,7 @@ export function LayerRow({ layer, handle }: { layer: Layer; handle: { 'data-sort
   };
 
   return (
-    <li className={cls('draw-layer', on && 'is-on', layer.hidden && 'is-hidden')}>
+    <li className={cls('draw-layer', on && 'is-on', layer.hidden && 'is-hidden', span && 'has-span')}>
       <SortHandle {...handle} label="Déplacer le calque" className="draw-layer-grip" />
       {renaming ? (
         <span className="draw-layer-pick">
@@ -75,10 +77,11 @@ export function LayerRow({ layer, handle }: { layer: Layer; handle: { 'data-sort
           <LayerThumb layer={layer} />
           <span className="draw-layer-name">
             {layer.name}
-            <small>{layerDetail(layer, doc)}</small>
+            {!span && <small>{layerDetail(layer, doc)}</small>}
           </span>
         </Pressable>
       )}
+      {!renaming && <SpanBar layer={layer} />}
       <IconButton
         size="sm"
         icon={layer.hidden ? 'eyeOff' : 'eye'}
