@@ -9,13 +9,14 @@
 // the tracking's request is answered or at the first refusal (`bypassOffered`), « Fermer » kept (`bypassCardHidden`)
 // — and by the refused card's « Afficher quand même ». Its memory (useAppMemory, on the device, freed when the app
 // closes): the stack of pages (its current entry: the last address), `asked`, those cards; the bookmarks are kept apart (bookmarks.ts), never freed.
-import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { FRAME_NAME_PREFIX } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { cssVars, IconButton, Note } from '../../design';
 import { hostOf, readAddress } from '../../lib/address';
 import { useAppMemory } from '../apps/api';
+import { useAppRequest } from '../apps/open';
 import { appColor, appOf } from '../apps/registry';
 import { useBookmarks, MAX_BOOKMARKS } from './bookmarks';
 import { AddressField } from './AddressField';
@@ -23,7 +24,7 @@ import { BrowserFailure, BrowserHome } from './BrowserParts';
 import { SitesCard, TrackingCard } from './BrowserNotices';
 import { askBypass, bypassReady, useBypass } from './bypass';
 import { canBack, canForward, EMPTY_STACK, readStack, type NavStack } from './history';
-import { APP, askOnce, onOpenRequest } from './open';
+import { APP, askOnce } from './open';
 import { useSiteFrame } from './site-frame';
 import { usePanelTab, useTrackState } from './tracking';
 
@@ -80,11 +81,10 @@ export function BrowserApp() {
     begin(a.url, a.fallback);
     return a.url;
   };
-  const requested = useEffectEvent((url: string, fallback: string | null) => {
+  useAppRequest(APP, r => {
     setMessage(null);
-    begin(url, fallback);
+    begin(r.url, r.fallback);
   });
-  useEffect(() => onOpenRequest(r => requested(r.url, r.fallback)), []);
 
   /** Asks for the access to every site (first in the click); given, its rule in place, a refused page opened again. */
   const allowSites = () => {

@@ -262,8 +262,14 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             son départ, la plus récente —, bridge.ts — les cadres des sites par runtime.connect —, le lecteur de
             l'en-tête (SoundSlot, SoundPlayer, SoundMenu « Ce qui joue »), SoundSettings, memory.ts — le réglage gardé)
             apps/ (le mode applications, openspec add-personal-apps : registre des applications — une entrée chacune,
-            son point d'entrée chargé à la demande par import() —, bulles de l'en-tête, lanceur, scène des
-            applications, confirmations ; leur API : useAppMemory, useAppDot dans api.ts)
+            son point d'entrée chargé à la demande par import(), et au besoin son entretien `housekeep` (un petit
+            morceau lancé au chargement des applications, ouverte ou non : housekeep.ts) et `foldChatBelow` (la
+            largeur sous laquelle l'afficher replie le volet de gauche, tenu par App.tsx : fold.ts) —, bulles de
+            l'en-tête, lanceur, scène des applications, confirmations ; leur API : useAppMemory, useAppDot dans
+            api.ts ; open.ts : openApp(id, demande?), le seul moyen d'ouvrir une application d'ailleurs, et
+            useAppRequest(id, prendre) — la demande typée par l'application elle-même (`AppRequests` augmentée dans
+            son module), gardée en mémoire jusqu'à ce qu'elle la prenne, oubliée à l'annulation ou à la fermeture ;
+            `ReturnPath`, la sortie de retour d'une demande)
             richtext/ (le Texte riche, add-richtext-app : view/ — le document rendu par React, le même dans l'aperçu,
             le lecteur et la carte ; ses tableaux dans une ScrollArea horizontale —, editor/ — l'éditeur Tiptap 3 :
             nœuds, barre B, médias, suggestions @ et :, tableaux (vue, barre, création, collage coupé) —, reader/ —

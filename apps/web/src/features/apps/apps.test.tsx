@@ -40,7 +40,7 @@ test('Salon, Applis, then the open apps; the launcher opens an app and closes', 
   expect(launcher.querySelectorAll('.app-tile')).toHaveLength(8);
   expect(launcher.querySelectorAll('.app-tile:disabled')).toHaveLength(3); // the Sondage, the Navigateur, Texte riche, Stickers et emoji and Paquets de cartes ready
   expect(screen.getByRole('button', { name: 'Navigateur' })).toHaveProperty('disabled', false);
-  expect(screen.getByRole('button', { name: 'Dessin, bientôt' })).toHaveProperty('disabled', true);
+  expect(screen.getByRole('button', { name: 'Mon ESN, bientôt' })).toHaveProperty('disabled', true);
   await user.click(screen.getByRole('button', { name: 'Sondage' }));
   expect(screen.queryByRole('dialog', { name: 'Applications' })).toBeNull();
   expect(ids()).toEqual(['poll']);
@@ -88,15 +88,15 @@ test('the ✕ asks first; closing the app shown brings the room back and forgets
 test('a 6th app: the one opened first closed for it, after the confirmation', async () => {
   const user = userEvent.setup();
   localStorage.setItem('slp-apps-try-soon', '1'); // the development build: « Bientôt » apps open as empty shells
-  for (const id of ['poll', 'web', 'text', 'draw', 'decks']) act(() => useApps.getState().launch(id));
+  for (const id of ['poll', 'web', 'text', 'esn', 'decks']) act(() => useApps.getState().launch(id));
   act(() => useApps.getState().launch('poll')); // shown again: at the left, still the oldest opened
-  expect(ids()).toEqual(['poll', 'decks', 'draw', 'text', 'web']);
+  expect(ids()).toEqual(['poll', 'decks', 'esn', 'text', 'web']);
   render(<Shell />);
   act(() => useApps.getState().launch('lyrics'));
   const dialog = screen.getByRole('alertdialog', { name: 'Ouvrir « Paroles » ?' });
   expect(dialog.textContent).toContain('Fermer « Sondage », la plus ancienne, pour ouvrir « Paroles » ?');
   await user.click(screen.getByRole('button', { name: 'Fermer et ouvrir' }));
-  expect(ids()).toEqual(['lyrics', 'decks', 'draw', 'text', 'web']);
+  expect(ids()).toEqual(['lyrics', 'decks', 'esn', 'text', 'web']);
   expect(useApps.getState().active).toBe('lyrics');
 });
 

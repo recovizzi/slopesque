@@ -45,7 +45,7 @@ describe('the apps kept on the device', () => {
   test('the memory: per room or shared, cleared for one app in every room', () => {
     const shared = memoryKey('s|me', 'poll', null, 'draft'),
       inRoom = memoryKey('s|me', 'poll', 'ABCD-EFGH', 'draft'),
-      other = memoryKey('s|me', 'draw', null, 'draft');
+      other = memoryKey('s|me', 'esn', null, 'draft');
     expect(shared).not.toBe(inRoom);
     writeMemory(shared, { q: 'Où ?' });
     writeMemory(inRoom, 3);
