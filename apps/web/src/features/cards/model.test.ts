@@ -8,6 +8,7 @@ import {
   joinSeats,
   paidWho,
   plural,
+  waitNote,
   preDealTitle,
   ROBOT_COLOR,
   seatCols,
@@ -117,9 +118,45 @@ describe('the watcher’s button names the seat the server gives (fix-seating-or
       'Prendre la place de s2',
     ],
     ['a full table', [taken], 'u1', 'Table complète (1/1)'],
+    ['no robot’s seat: wait for one', [taken], 'u1', 'Attendre une place'],
   ])('%s', (_, seats, me, label) =>
     expect(joinLabel(joinSeats(seats, me, who, label.startsWith('Table')))).toBe(label),
   );
+  test('the Hold’em: no waiting, « Rejoindre la partie » (the server says the table is full)', () =>
+    expect(joinLabel(joinSeats([taken], 'u1', who, false, false))).toBe('Rejoindre la partie'));
+});
+
+describe('my wait for a seat (fix-seating-order, « Une table complète : attendre une place »)', () => {
+  const player = (id: string): CardSeatView => ({ id, user: id, credit: id, bot: 'Pépin', held: id, freed: null });
+  const robot = (id: string): CardSeatView => ({ ...player(id), user: null, credit: null, held: 'u8', freed: 3 });
+  const at = (game: CardsView['game'], seats: CardSeatView[], waiting: string[]) => ({ game, seats, waiting });
+  test.each([
+    ['not waiting', at('tdc', [player('a')], []), true, null],
+    [
+      'Trou du cul, a seat to add: the next round',
+      at('tdc', [player('a'), player('b'), player('c')], ['me']),
+      true,
+      "Tu attends une place : tu t'assiéras à la manche suivante.",
+    ],
+    [
+      'Tarot at 5, the second waiting, one seat freed: the deal after a player leaves',
+      at('tarot', ['a', 'b', 'c', 'd'].map(player).concat(robot('e')), ['u2', 'me']),
+      true,
+      "Tu attends une place : la table est complète (5 places au plus) ; tu t'assiéras à la donne qui suit le départ d'un joueur.",
+    ],
+    [
+      'Tarot at 5, the first waiting, one seat freed: the next deal',
+      at('tarot', ['a', 'b', 'c', 'd'].map(player).concat(robot('e')), ['me', 'u2']),
+      true,
+      "Tu attends une place : tu t'assiéras à la donne suivante.",
+    ],
+    [
+      'before the first deal (only at the most): as soon as a player leaves',
+      at('coinche', ['a', 'b', 'c', 'd'].map(player), ['me']),
+      false,
+      "Tu attends une place : la table est complète (4 places au plus) ; tu t'assiéras dès qu'un joueur la quitte.",
+    ],
+  ] as const)('%s', (_, c, dealt, want) => expect(waitNote({ ...c, waiting: [...c.waiting] }, 'me', dealt)).toBe(want));
 });
 
 test('seatCols: one row up to 4 pills, else two', () => {

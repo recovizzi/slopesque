@@ -1,7 +1,7 @@
 // The card table's pure logic, shared by every card game (no DOM): the suits, who plays a seat, the seats a watcher
 // may take, the pills' columns, my hand's fan, the clock. The components (PlayingCard, SeatPill, Hand, TableHead…) draw from it.
 import { hueColor, Table } from '@slopesque/engines';
-import { CARD_GAME_NAMES } from '@slopesque/shared';
+import { CARD_GAME_NAMES, CARD_PLAYERS } from '@slopesque/shared';
 import type { CardGameKey, CardSeatView, CardsView, IntentArgs, IntentName, MemberView } from '@slopesque/shared';
 
 export type Suit = 'S' | 'H' | 'D' | 'C';
@@ -101,9 +101,11 @@ export interface JoinSeats {
   hand: boolean;
   takes: string;
   full: boolean;
+  /** No seat left: I'd wait for one (every game but the Hold'em: openspec fix-seating-order). */
+  waits: boolean;
 }
 /** The watcher's view of these seats (the Hold'em: those still in the game). */
-export function joinSeats(seats: CardSeatView[], me: string, who: WhoOf, full: boolean): JoinSeats {
+export function joinSeats(seats: CardSeatView[], me: string, who: WhoOf, full: boolean, waits = true): JoinSeats {
   const free = seats.filter(s => !s.user),
     takes = Table.seatFor(seats, me);
   return {
@@ -113,9 +115,10 @@ export function joinSeats(seats: CardSeatView[], me: string, who: WhoOf, full: b
     hand: takes?.credit === me,
     takes: takes ? who(takes.id).name : '',
     full,
+    waits,
   };
 }
-/** The watcher's button: take back my seat, take a robot's, or none left (a full table: said on it). */
+/** The watcher's button: take back my seat, take a robot's, wait for one, or none left (a full table: said on it). */
 export const joinLabel = (s: JoinSeats) =>
   s.full
     ? `Table complète (${s.total}/${s.total})`
@@ -123,7 +126,25 @@ export const joinLabel = (s: JoinSeats) =>
       ? 'Reprendre ma place'
       : s.free
         ? `Prendre la place de ${s.takes}`
-        : 'Rejoindre la partie';
+        : s.waits
+          ? 'Attendre une place'
+          : 'Rejoindre la partie';
+
+/** What my seat's bar says while I wait for a seat (openspec: fix-seating-order, « Une table complète : attendre une
+ *  place »), null when I don't: seated at the next deal (a robot's seat, or one added up to the game's largest size)
+ *  — while no deal is on the table (`dealt` false), only a table at its largest makes me wait, until a player leaves. */
+export function waitNote(c: Pick<CardsView, 'game' | 'seats' | 'waiting'>, me: string, dealt: boolean) {
+  const i = c.waiting.indexOf(me);
+  if (i < 0) return null;
+  const max = Math.max(...CARD_PLAYERS[c.game]),
+    round = c.game === 'tdc' ? 'la manche' : 'la donne',
+    room = c.seats.filter(s => !s.user).length + max - c.seats.length;
+  const full = `Tu attends une place : la table est complète (${max} places au plus) ; tu t'assiéras`;
+  if (!dealt) return `${full} dès qu'un joueur la quitte.`;
+  return i < room
+    ? `Tu attends une place : tu t'assiéras à ${round} suivante.`
+    : `${full} à ${round} qui suit le départ d'un joueur.`;
+}
 
 /** The other seats as the pills show them, left to right (openspec: fix-seating-order), as around a real table seen
  *  from mine: in a game played to the left (`direction`, its official rules: the Hold'em, the Trou du cul) the seat that

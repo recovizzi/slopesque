@@ -14,8 +14,9 @@ import { nextDeal } from './coinche/model';
 import { HoldemRules } from './holdem/HoldemRules';
 import { HoldemTable } from './holdem/HoldemTable';
 import { picturesOf, useTableLook } from './look';
-import { joinSeats, paidWho, seatWho, type TableActions } from './model';
+import { joinSeats, paidWho, seatWho, waitNote, type TableActions } from './model';
 import { PreDeal } from './PreDeal';
+import { SeatWaitContext } from './TablePieces';
 import { TrumpArtContext } from './tarot/TarotCard';
 import { TarotRules } from './tarot/TarotRules';
 import { TarotTable } from './tarot/TarotTable';
@@ -45,6 +46,18 @@ export function CardsStage() {
     m => m.kind === 'vote' && !(m.data?.vote as { result?: string } | undefined)?.result,
   );
   const late = c.late && c.late.seat !== mySeat ? { seat: c.late.seat, secs: c.late.secs, vote: voting } : null;
+  // my wait for a seat: the bar of every table says it, « Ne plus attendre » (table:leave)
+  const note = waitNote(c, me, !!(t || tarot || holdem || coinche)),
+    wait = useMemo(
+      () =>
+        note
+          ? {
+              note,
+              onCancel: () => void request('table:leave').then(r => !r.ok && useStore.getState().fail(r.error ?? '')),
+            }
+          : null,
+      [note],
+    );
   const look = useTableLook(),
     art = useMemo(() => picturesOf(look.trumps), [look.trumps]); // the same object while unchanged
 
@@ -102,6 +115,7 @@ export function CardsStage() {
         me,
         who,
         full,
+        false, // a game of elimination: nobody waits for a seat
       )}
       fresh={fresh}
       pay={pay}
@@ -135,7 +149,7 @@ export function CardsStage() {
       onMouseLeave={() => setWonView(null)}
     >
       <TrumpArtContext.Provider value={art}>
-        {table}
+        <SeatWaitContext.Provider value={wait}>{table}</SeatWaitContext.Provider>
         {announce && <div className="announce-layer">{announce}</div>}
         {rules && <Rules game={want} onClose={closeRules} />}
       </TrumpArtContext.Provider>

@@ -68,7 +68,7 @@ export function joinText(s: JoinSeats, over: boolean) {
       ? `Personne ne s'est assis à ta place depuis que tu l'as quittée : reprends-la, tu joues sa main ${over ? 'à la prochaine manche' : 'tout de suite'}.`
       : s.free
         ? `${s.free} place${s.free > 1 ? 's' : ''} sur ${s.total} ${s.free > 1 ? 'sont jouées' : 'est jouée'} par un robot : prends-en une, tu joues sa main ${over ? 'à la prochaine manche' : 'tout de suite'} et ses points deviennent les tiens.`
-        : `Les ${s.total} places sont prises par des joueurs.`;
+        : `Les ${s.total} places sont prises par des joueurs : attends une place, tu t'assiéras à une prochaine manche.`;
   return { label: joinLabel(s), why };
 }
 

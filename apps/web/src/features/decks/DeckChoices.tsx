@@ -164,8 +164,8 @@ export function DeckChoices({ game, host }: { game: CardGameKey; host: boolean }
       </Field>
       <Note>
         Les créations des joueurs du salon, faites dans l’application Paquets de cartes ; « Classique » : celles de
-        Slopesque. Pour toute la table : tout de suite avant la donne, à partir de la donne suivante pendant une donne
-        (de la main suivante au Hold’em).
+        Slopesque. Pour toute la table : tout de suite avant la première donne ; ensuite, à la distribution de la donne
+        suivante (de la main suivante au Hold’em) — une donne garde les siens jusqu’à la fin de ses résultats.
       </Note>
       <Button
         variant="ghost"

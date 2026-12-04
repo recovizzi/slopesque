@@ -6,7 +6,7 @@ import type { CardsView } from '@slopesque/shared';
 import { PreDeal } from './PreDeal';
 import { KickButton, SeatLabel, SeatPill, TableBadge } from './SeatPill';
 import { TableHead } from './TableHead';
-import { LeaveTableButton, TableCard, WatchBar } from './TablePieces';
+import { LeaveTableButton, SeatWaitContext, TableCard, WatchBar } from './TablePieces';
 import { CardBack, PlayingCard } from './PlayingCard';
 import { MiniCard, TrumpCard } from './tarot/TarotCard';
 import { TarotSeats } from './tarot/TarotSeats';
@@ -105,6 +105,20 @@ describe('sitting, watching, a card on the table', () => {
     expect(full).toContain('Table complète (4/4)</button>');
     expect(html(<WatchBar>{<i>leave</i>}</WatchBar>)).toBe('<div class="cg-watch"><i>leave</i></div>');
   });
+  test('waiting for a seat (SeatWaitContext): what the wait is, « Ne plus attendre » in place of the button', () => {
+    const wait = { note: "Tu attends une place : tu t'assiéras à la donne suivante.", onCancel: none };
+    expect(
+      html(
+        <SeatWaitContext.Provider value={wait}>
+          <WatchBar text="Tu regardes la partie." onJoin={none} />
+        </SeatWaitContext.Provider>,
+      ),
+    ).toBe(
+      '<div class="cg-watch" data-waiting=""><p class="note cg-watch-text">Tu attends une place : tu' +
+        ' t&#x27;assiéras à la donne suivante.</p><button class="btn ghost" type="button" data-action="table-unwait">' +
+        'Ne plus attendre</button></div>',
+    );
+  });
   test('a card on the table: found by its id', () =>
     expect(
       html(
@@ -192,5 +206,11 @@ describe('before the deal, the watcher’s button (fix-seating-order: my own sea
     ['nobody held a seat', [seat('s0', null, null, null), seat('s1', null, null, null)], 'Prendre une place'],
     ['the seat I left, nobody since', [seat('s0', null, 'u1', 5), seat('s1', 'u2', 'u2', null)], 'Reprendre ma place'],
     ['another sat there since', [seat('s0', null, 'u3', 9), seat('s1', null, null, null)], 'Prendre une place'],
+    ['players on every seat: one more at once', [seat('s0', 'u2', 'u2', null)], 'Prendre une place'],
+    [
+      'players on 8 seats, the most: wait',
+      Array.from({ length: 8 }, (_, i) => seat(`s${i}`, `u${i + 2}`, null, null)),
+      'Attendre une place',
+    ],
   ])('%s: %s', (_, seats, label) => expect(button(seats)).toContain(`${label}</button>`));
 });
