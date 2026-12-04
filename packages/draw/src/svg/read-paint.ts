@@ -9,6 +9,9 @@ import { NAMED_COLOURS } from './named-colours.js';
 export type SvgPaint =
   { kind: 'none' } | { kind: 'colour'; colour: Rgba } | { kind: 'ref'; id: string; fallback: SvgPaint | null };
 
+/** SVG's initial fill, and its initial `color` (currentColor). */
+export const SVG_BLACK: Rgba = '#000000ff';
+
 const HSL = /^hsla?\(\s*([-+\d.]+)(?:deg)?\s*[,\s]\s*([\d.]+)%\s*[,\s]\s*([\d.]+)%\s*(?:[,/]\s*([\d.]+%?)\s*)?\)$/i;
 
 function hsl(s: string): Rgba | null {

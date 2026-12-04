@@ -90,7 +90,7 @@ export {
   rectSubpath,
   transformSubpaths,
 } from './svg/read-shapes.js';
-export { fadeColour, svgColour, svgOpacity, svgPaint, type SvgPaint } from './svg/read-paint.js';
+export { fadeColour, svgColour, svgOpacity, svgPaint, SVG_BLACK, type SvgPaint } from './svg/read-paint.js';
 // the animation (anim/)
 export * from './anim/timeline.js';
 export * from './anim/frames.js';
