@@ -15,7 +15,9 @@ import type { MediaViewAttrs } from '../convert';
 import { DEFAULT_SIZE, TOO_MANY_MEDIA } from '../model';
 import { cellOf } from './align';
 
-type Attrs = MediaViewAttrs & { upload: string | null };
+/** The editor's own attributes: an upload in progress (its token), the slot a drawing goes back to (« Modifier dans
+ *  Dessin »: draw.ts). Neither is kept in the draft. */
+type Attrs = MediaViewAttrs & { upload: string | null; slot: string | null };
 
 const base = (kind: Attrs['kind']) => ({
   kind,
@@ -25,6 +27,7 @@ const base = (kind: Attrs['kind']) => ({
   align: 'left' as const,
   caption: null,
   upload: null,
+  slot: null,
 });
 
 /** The document's media, those of its tables' cells too. */
@@ -38,16 +41,20 @@ export function mediaCount(doc: PmNode) {
 }
 export const CELL_TAKEN = 'Un média va seul dans une cellule : choisis une cellule vide.';
 
-/** The media uploading under `token`, wherever it is (at the root, in a table's cell). */
-export function findUpload(doc: PmNode, token: string): { pos: number; node: PmNode } | null {
+/** The media whose `attr` is `token`, wherever it is (at the root, in a table's cell). */
+function findMedia(doc: PmNode, attr: 'upload' | 'slot', token: string): { pos: number; node: PmNode } | null {
   let found: { pos: number; node: PmNode } | null = null;
   doc.descendants((node, pos) => {
     if (found) return false;
-    if (node.type.name === 'media' && node.attrs.upload === token) found = { pos, node };
+    if (node.type.name === 'media' && node.attrs[attr] === token) found = { pos, node };
     return !node.isTextblock;
   });
   return found;
 }
+/** The media uploading under `token`. */
+export const findUpload = (doc: PmNode, token: string) => findMedia(doc, 'upload', token);
+/** The media whose slot is `token` (where a drawing goes back to). */
+export const findSlot = (doc: PmNode, token: string) => findMedia(doc, 'slot', token);
 
 /** `attrs` on the media at `pos` (its node replaced), still selected if it was. */
 function markup(tr: Transaction, pos: number, attrs: Record<string, unknown>) {
@@ -58,10 +65,14 @@ function markup(tr: Transaction, pos: number, attrs: Record<string, unknown>) {
 }
 
 /** What a media replaced by one of `kind` hands on: its alignment; its size and caption when both are pictures (an
- *  image, a GIF) or both stickers. */
-export function kept(old: Pick<Attrs, 'kind' | 'size' | 'align' | 'caption'>, kind: Attrs['kind']) {
+ *  image, a GIF) or both stickers; its slot (a drawing still on its way back goes to the media in its place). */
+export function kept(
+  old: Pick<Attrs, 'kind' | 'size' | 'align' | 'caption'> & { slot?: string | null },
+  kind: Attrs['kind'],
+) {
   const same = (old.kind === 'sticker') === (kind === 'sticker');
-  return same ? { align: old.align, size: old.size, caption: old.caption } : { align: old.align };
+  const slot = old.slot ? { slot: old.slot } : {};
+  return same ? { align: old.align, size: old.size, caption: old.caption, ...slot } : { align: old.align, ...slot };
 }
 
 /** Puts `attrs` in place of the media at `at` (kept: what it hands on), or inserts it at `at` / the caret: in a table's
@@ -103,44 +114,49 @@ function room(editor: Editor, n: number, replace: boolean) {
   return Math.min(left, n);
 }
 
+/** One image put at `at` (in place of the media there when `replace`), shown at once from the device, then uploaded:
+ *  the server's picture once done; refused, it goes (or the media it replaced comes back). Its refusal, or null. */
+export async function addImage(editor: Editor, file: File, at: number | null, replace: boolean) {
+  const p = await readPicture(file);
+  if (p.error) return p.error;
+  if (editor.isDestroyed) return null;
+  const token = crypto.randomUUID();
+  const before = replace && at !== null ? editor.state.doc.nodeAt(at)?.attrs : null;
+  const placed = put(
+    editor,
+    { ...base('image'), src: p.preview ? p.url : null, w: p.w, h: p.h, animated: p.animated, upload: token },
+    at,
+    replace,
+  );
+  if (!placed) return null;
+  const r = await upload('chat', file);
+  if (editor.isDestroyed) return null;
+  const now = findUpload(editor.state.doc, token);
+  if (!now) return null;
+  const tr = editor.state.tr;
+  if (!r.ok) {
+    if (before) markup(tr, now.pos, before);
+    else tr.delete(now.pos, now.pos + now.node.nodeSize);
+  } else
+    markup(tr, now.pos, {
+      ...now.node.attrs,
+      ref: r.value.id,
+      src: r.value.url,
+      w: r.value.w,
+      h: r.value.h,
+      upload: null,
+    });
+  editor.view.dispatch(tr);
+  return r.ok ? null : r.error;
+}
+
 export async function addImages(editor: Editor, files: File[], at: number | null = null, replace = false) {
   const st = useStore.getState();
   const take = files.filter(f => f.type.startsWith('image/') || !f.type).slice(0, room(editor, files.length, replace));
   for (const file of take) {
-    const p = await readPicture(file);
-    if (p.error) {
-      st.fail(p.error);
-      continue;
-    }
+    const error = await addImage(editor, file, at, replace);
+    if (error) st.fail(error);
     if (editor.isDestroyed) return;
-    const token = crypto.randomUUID();
-    const before = replace && at !== null ? editor.state.doc.nodeAt(at)?.attrs : null;
-    const placed = put(
-      editor,
-      { ...base('image'), src: p.preview ? p.url : null, w: p.w, h: p.h, animated: p.animated, upload: token },
-      at,
-      replace,
-    );
-    if (!placed) continue;
-    const r = await upload('chat', file);
-    if (editor.isDestroyed) return;
-    const now = findUpload(editor.state.doc, token);
-    if (!now) continue;
-    const tr = editor.state.tr;
-    if (!r.ok) {
-      st.fail(r.error);
-      if (before) markup(tr, now.pos, before);
-      else tr.delete(now.pos, now.pos + now.node.nodeSize);
-    } else
-      markup(tr, now.pos, {
-        ...now.node.attrs,
-        ref: r.value.id,
-        src: r.value.url,
-        w: r.value.w,
-        h: r.value.h,
-        upload: null,
-      });
-    editor.view.dispatch(tr);
     if (at !== null && !replace) at = null; // the next ones follow the caret
   }
 }
