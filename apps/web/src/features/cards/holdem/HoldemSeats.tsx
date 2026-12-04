@@ -5,7 +5,7 @@
 import { memo, type ReactNode } from 'react';
 import { Holdem as H } from '@slopesque/engines';
 import { Badge, cls, cssVars } from '../../../design';
-import { sameProps, type Late, type Seated, type WhoOf } from '../model';
+import { sameProps, seatsAround, type Late, type Seated, type WhoOf } from '../model';
 import { CardBack } from '../PlayingCard';
 import { KickButton, SeatPill, Seats, TableBadge } from '../SeatPill';
 import { Chips, Crown, HoldemCard, PileIcon } from './Chips';
@@ -26,7 +26,7 @@ interface HoldemSeatsProps {
 }
 
 export function HoldemSeats({ g, me, who, crown, late, pay, fresh, onKick }: HoldemSeatsProps) {
-  const others = g.seats.filter(s => s !== me);
+  const others = seatsAround(g.seats, me);
   return (
     <Seats n={others.length}>
       {others.map(s => (

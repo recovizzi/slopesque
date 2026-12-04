@@ -22,7 +22,7 @@ interface CoincheSeatsProps {
 }
 
 export function CoincheSeats({ g, me, who, late, wonView, onKick }: CoincheSeatsProps) {
-  const others = around(g, me).filter(s => s !== me),
+  const others = around(g, me),
     watching = myTeam(g, me) === null;
   return (
     <Seats n={others.length}>

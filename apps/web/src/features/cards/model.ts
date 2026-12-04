@@ -120,6 +120,14 @@ export const joinLabel = (s: JoinSeats) =>
         ? `Prendre la place de ${s.takes}`
         : 'Rejoindre la partie';
 
+/** The other seats as the pills show them (openspec: fix-seating-order): in the order of play from mine — the seat
+ *  that plays after me first (the left-most pill), the one before me last; watching, the table's order. `table`: the
+ *  seats in the table's order (a game's own order, any rotation of it, gives the same for a seated player). */
+export function seatsAround(table: readonly string[], me: string): string[] {
+  const i = table.indexOf(me);
+  return i < 0 ? [...table] : [...table.slice(i + 1), ...table.slice(0, i)];
+}
+
 /** How many pills per row: all on one row up to 4, else two rows. */
 export const seatCols = (n: number) => (n <= 4 ? Math.max(1, n) : Math.ceil(n / 2));
 
