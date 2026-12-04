@@ -4,6 +4,9 @@
 //   `danger-fill` (filled red: a final step);
 // - `size`: `xs` (a toggle among small choices: amounts, values), `sm`, `md` (default), `big` (a page's main action);
 // - `icon`: an icon before the text;
+// - `tone`: `plain` (default) or `glass`, a button of an overlay (over a picture: Dessin's editor) — the overlay's
+//   control height (--control-overlay, 36 px), a pill; `ghost` on the glass surface itself (glass.css), `primary` in
+//   the accent (Enregistrer);
 // - `pressed` (Button): a toggle, rendered as `aria-pressed`; at size `xs`, pressed is filled with the accent; above,
 //   the pressed one is framed in the text's colour and the others dimmed (Oui / Non);
 // - `done` (Button): a step already taken (« Prêt ✓ »): disabled, less faded than a disabled button (`.is-done`);
@@ -23,6 +26,8 @@ export type ButtonSize = 'xs' | 'sm' | 'md' | 'big';
 interface Look {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  /** `glass`: a button of an overlay, 36 px high, a pill (on the glass surface when `ghost`). */
+  tone?: 'plain' | 'glass';
   /** An icon before the text. */
   icon?: IconName;
   className?: string;
@@ -47,12 +52,25 @@ export type LinkButtonProps = Look &
   };
 
 /** The classes of a button: for an element that must stay something else (a <label> that opens a file…). */
-const buttonClass = (variant: ButtonVariant = 'primary', size: ButtonSize = 'md', className?: string) =>
-  cls('btn', variant !== 'primary' && variant, size !== 'md' && size, className);
+const buttonClass = (
+  variant: ButtonVariant = 'primary',
+  size: ButtonSize = 'md',
+  tone: 'plain' | 'glass' = 'plain',
+  className?: string,
+) =>
+  cls(
+    'btn',
+    variant !== 'primary' && variant,
+    size !== 'md' && size,
+    tone === 'glass' && 'on-glass',
+    tone === 'glass' && variant === 'ghost' && 'glass',
+    className,
+  );
 
 export function Button({
   variant,
   size,
+  tone,
   icon,
   className,
   children,
@@ -64,7 +82,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      className={buttonClass(variant, size, cls(done && 'is-done', className))}
+      className={buttonClass(variant, size, tone, cls(done && 'is-done', className))}
       type="button"
       aria-pressed={pressed}
       {...rest}
@@ -77,10 +95,10 @@ export function Button({
   );
 }
 
-export function LinkButton({ variant, size, icon, className, children, external, ...rest }: LinkButtonProps) {
+export function LinkButton({ variant, size, tone, icon, className, children, external, ...rest }: LinkButtonProps) {
   return (
     <a
-      className={buttonClass(variant, size, className)}
+      className={buttonClass(variant, size, tone, className)}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       {...rest}
     >

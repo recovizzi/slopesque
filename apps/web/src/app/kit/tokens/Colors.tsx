@@ -31,6 +31,10 @@ const FIXED = [
   '--felt-line',
   '--felt-text',
   '--gold',
+  '--pure-white',
+  '--pure-black',
+  '--checker-1',
+  '--checker-2',
 ];
 
 const Swatch = ({ name }: { name: string }) => (

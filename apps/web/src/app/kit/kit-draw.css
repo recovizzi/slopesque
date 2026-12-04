@@ -1,0 +1,34 @@
+/* The ?kit page's samples for the Dessin's pieces (composites/Overlay.tsx, composites/ColorPicker.tsx): the overlay's
+   controls over a dark sample, its glass bar; a colour picker's width. Under the kit's own classes only. */
+.kit-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+.kit-overlay-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+.kit-overlay-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.kit-overlay-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--control-overlay);
+  padding: 0 var(--space-2) 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+}
+.kit-top {
+  align-items: flex-start;
+}
+.kit-color-picker {
+  width: 220px;
+}

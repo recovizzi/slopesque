@@ -1,0 +1,48 @@
+/* The gliding indicator (glide.tsx): the accent round under the pressed button of a group (.has-glide: Toolbar glide,
+   Segmented tone="glass"), drawn by three pieces (.glide-cap ×2, .glide-band) that only move by `transform`; the
+   round fades in and out (opacity) when no button is pressed. Its size: --glide-size (set by glide.tsx: the pressed
+   button's smaller side). Custom properties for a feature: none. */
+.has-glide {
+  position: relative; /* the round's containing block */
+}
+.has-glide > :not(.glide) {
+  position: relative; /* above the round */
+}
+.glide {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration);
+  filter: drop-shadow(0 2px 5px color-mix(in srgb, var(--accent) 50%, transparent));
+}
+.glide > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--glide-size, 0);
+  height: var(--glide-size, 0);
+  background: var(--accent);
+  transform-origin: 0 0;
+}
+.glide-cap {
+  border-radius: var(--radius-pill);
+}
+/* the pressed button: no background of its own, its icon or text in --accent-text over the round */
+.has-glide .icon-btn[aria-pressed='true'],
+.has-glide .icon-btn[aria-pressed='true']:hover,
+.has-glide .seg.on {
+  background: none;
+  color: var(--accent-text);
+}
+.has-glide .icon-btn,
+.has-glide .seg {
+  transition: color var(--duration) var(--duration-fast);
+}
+@media (prefers-reduced-motion: reduce) {
+  .glide,
+  .has-glide .icon-btn,
+  .has-glide .seg {
+    transition: none;
+  }
+}

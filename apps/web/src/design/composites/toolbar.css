@@ -1,4 +1,5 @@
-/* Toolbar: a pill of buttons (.toolbar), its tone .glass (glass.css). No custom property. */
+/* Toolbar: a pill of buttons (.toolbar), its tone .glass (glass.css), its size .lg (the overlay's), .vertical, .has-glide
+   (glide.css). Custom property: --toolbar-item (at size lg, its buttons' size). */
 .toolbar {
   display: inline-flex;
   align-items: center;
@@ -14,4 +15,21 @@
 }
 .toolbar.vertical {
   flex-direction: column;
+}
+/* lg: the overlay's control height (--control-overlay), a pill of round buttons; a feature may set --toolbar-item
+   (its buttons' size) on its own class: in a row 30 px (the bar is 36 px high), in a column --control-overlay */
+.toolbar.lg {
+  border-radius: var(--radius-pill);
+}
+.toolbar.lg:not(.vertical) {
+  height: var(--control-overlay);
+}
+.toolbar.lg .icon-btn {
+  width: var(--toolbar-item, calc(var(--control-overlay) - 2 * var(--space-1) - 2px));
+  height: var(--toolbar-item, calc(var(--control-overlay) - 2 * var(--space-1) - 2px));
+  border-radius: var(--radius-pill);
+}
+.toolbar.lg.vertical .icon-btn {
+  width: var(--toolbar-item, var(--control-overlay));
+  height: var(--toolbar-item, var(--control-overlay));
 }
