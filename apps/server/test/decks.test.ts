@@ -1,11 +1,12 @@
 // The Paquets de cartes over the real server (openspec: add-decks-app): my creations (ten at most, a trump set's cards,
-// a copy, a deletion), a card's picture at the card's shape (an animation cut and kept animated, its first picture
+// a copy, a deletion, a set of robots' names and its rule), a card's picture at the card's shape (an animation cut and kept animated, its first picture
 // still), what a room may show (its current members' creations), the host's choice shown from the next deal, a
 // creator who leaves or a creation deleted: back to Classique.
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Socket } from 'socket.io-client';
 import sharp from 'sharp';
+import { BotNames } from '@slopesque/engines';
 import type { CardCrop, CardsView, CardShape, DeckView, RoomDeckView, UploadResult } from '@slopesque/shared';
 import { waitFor } from './helpers.js';
 import { dbUp, harness, type Player } from './richtext-harness.js';
@@ -54,7 +55,12 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
   });
 
   it('my creations: a trump set and its cards, a copy, ten at most, a deletion', async () => {
-    const set = await ok<DeckView>(b, 'decks:create', { kind: 'trumps', name: 'Atouts de Bea', back: null });
+    const set = await ok<DeckView>(b, 'decks:create', {
+      kind: 'trumps',
+      name: 'Atouts de Bea',
+      back: null,
+      names: null,
+    });
     expect(set).toMatchObject({ kind: 'trumps', name: 'Atouts de Bea', cards: {} });
     const p1 = await picture(b, 'trump');
     expect([p1.w, p1.h]).toEqual([160, 232]); // the inside of a trump (53 × 77) at the table's width
@@ -80,8 +86,9 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
         kind: 'back',
         name: `Dos ${i}`,
         back: { mediaId: back.id, edge: true, mirror: i % 2 === 1 },
+        names: null,
       });
-    const full = await ask(b.s, 'decks:create', { kind: 'trumps', name: 'Une de trop', back: null });
+    const full = await ask(b.s, 'decks:create', { kind: 'trumps', name: 'Une de trop', back: null, names: null });
     expect(full.ok).toBe(false);
     expect((full as { error: string }).error).toMatch(/^Dix créations au plus/);
     expect(await ok<DeckView[]>(b, 'decks:list')).toHaveLength(10);
@@ -104,13 +111,19 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
       kind: 'back',
       name: 'Dos de Hugo',
       back: { mediaId: up.id, edge: false, mirror: true },
+      names: null,
     });
     expect(d.cards['0']).toMatchObject({ animated: true, media: up.id });
     expect(d.cards['0']!.still).toMatch(/\/still$/);
   });
 
   it('the host chooses among the members’ creations; the table shows it from the next deal', async () => {
-    const trumps = await ok<DeckView>(a, 'decks:create', { kind: 'trumps', name: 'Atouts de Hugo', back: null });
+    const trumps = await ok<DeckView>(a, 'decks:create', {
+      kind: 'trumps',
+      name: 'Atouts de Hugo',
+      back: null,
+      names: null,
+    });
     const room0 = await ok<RoomDeckView[]>(host, 'decks:room');
     expect(room0.map(d => d.name)).toEqual(['Dos de Hugo']); // a trump set without a picture: not yet; Bea's: no
     await ok(a, 'decks:card', { id: trumps.id, card: 1, mediaId: (await picture(a, 'trump')).id });
@@ -131,7 +144,7 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
     const chosen = cards(a.s, v => v.settings.look.trumps === trumps.id && v.settings.look.back === back.id);
     await ok(host, 'cards:look', { kind: 'trumps', id: trumps.id });
     await ok(host, 'cards:look', { kind: 'back', id: back.id });
-    expect((await chosen).look).toEqual({ trumps: null, back: null }); // from the next deal
+    expect((await chosen).look).toEqual({ trumps: null, back: null, bots: null }); // from the next deal
     const dealt = cards(a.s, v => !!v.tarot && !!v.look.trumps);
     await ok(host, 'cards:deal');
     const c = await dealt;
@@ -160,7 +173,7 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
       await ok(host, 'cards:deal');
       next = await dealt2;
     }
-    expect(next.look).toEqual({ trumps: null, back: null });
+    expect(next.look).toEqual({ trumps: null, back: null, bots: null });
   }, 60_000);
 
   it('a creation deleted: the host’s choice back to Classique', async () => {
@@ -175,4 +188,51 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
     await gone;
     expect((await ask(a.s, 'decks:delete', { id: back.id })).ok).toBe(false);
   }, 30_000);
+
+  it('a set of robots’ names: its rule, a change, a copy; the host’s choice names the robots, its creator gone → Slopesque’s', async () => {
+    const PIRATES = ['Barbe-Noire', 'Jack', 'Morgan', 'Anne', 'Kidd', 'Drake', 'Flint', 'Silver', 'Read', 'Teach'];
+    const create = (names: unknown) => ask(a.s, 'decks:create', { kind: 'bots', name: 'Pirates', back: null, names });
+    const twins = await create(PIRATES.map((n, i) => (i === 9 ? '  barbe-noire ' : n)));
+    expect(twins.ok).toBe(false);
+    expect((twins as { error: string }).error).toBe('Dix noms remplis et tous différents (12 caractères au plus).');
+    expect((await create(PIRATES.map((n, i) => (i === 2 ? '   ' : n)))).ok).toBe(false); // empty
+    expect((await create(PIRATES.map((n, i) => (i === 2 ? 'Capitaine Nemo' : n)))).ok).toBe(false); // 14
+    expect((await create(PIRATES.slice(0, 9))).ok).toBe(false); // 9 names
+    expect((await ask(a.s, 'decks:create', { kind: 'bots', name: 'X', back: null, names: null })).ok).toBe(false);
+    const r = await create(PIRATES.map(n => (n === 'Jack' ? '  Jack   Sparrow ' : n)));
+    if (!r.ok) throw new Error(r.error);
+    const d = r.value as DeckView;
+    expect(d).toMatchObject({ kind: 'bots', name: 'Pirates', cards: {} });
+    expect(d.names![1]).toBe('Jack Sparrow'); // cleaned
+    const moved = await ok<DeckView>(a, 'decks:names', { id: d.id, names: [...PIRATES.slice(1), PIRATES[0]] });
+    expect(moved.names).toEqual([...PIRATES.slice(1), PIRATES[0]]);
+    expect((await ask(a.s, 'decks:names', { id: d.id, names: [...PIRATES.slice(1), 'jack'] })).ok).toBe(false);
+    expect((await ask(a.s, 'decks:card', { id: d.id, card: 0, mediaId: null })).ok).toBe(false); // no picture
+    const copy = await ok<DeckView>(a, 'decks:duplicate', { id: d.id });
+    expect(copy.names).toEqual(moved.names);
+    await ok(a, 'decks:delete', { id: copy.id });
+    const room = await ok<RoomDeckView[]>(host, 'decks:room');
+    expect(room.find(x => x.id === d.id)).toMatchObject({ kind: 'bots', names: moved.names, owner: a.id });
+
+    /** A new deal (the robots may still be ending theirs), its view once `f` holds. */
+    const deal = async (f: (c: CardsView) => boolean) => {
+      const seen = cards(host.s, f);
+      for (let i = 0; i < 100 && !(await ask(host.s, 'cards:deal')).ok; i++)
+        await new Promise(res => setTimeout(res, 100));
+      return seen;
+    };
+    const robots = (c: CardsView) => c.seats.filter(x => !x.user).map(x => x.bot);
+    await ok(host, 'cards:look', { kind: 'bots', id: d.id });
+    const named = await deal(c => c.look.bots?.id === d.id);
+    expect(robots(named).length).toBeGreaterThan(0);
+    expect(robots(named).every(n => PIRATES.includes(n))).toBe(true);
+    expect(new Set(robots(named)).size).toBe(robots(named).length);
+
+    // its creator leaves the room: the host's choice back to Classique, Slopesque's names at the next deal
+    const gone = cards(host.s, v => v.settings.look.bots === null);
+    await save(a, []);
+    await gone;
+    const classic = await deal(c => c.look.bots === null);
+    expect(robots(classic).every(n => (BotNames.DEFAULTS as readonly string[]).includes(n))).toBe(true);
+  }, 60_000);
 });

@@ -1,9 +1,10 @@
-// The players' creations of the Paquets de cartes app (openspec: add-decks-app): trump sets and card backs, kept with
-// the account (10 at most together: DECK_LIMIT), their pictures (usage « card », media/card.ts). A picture freed
+// The players' creations of the Paquets de cartes app (openspec: add-decks-app): trump sets, card backs and sets of
+// robots' names, kept with the account (10 at most together: DECK_LIMIT), their pictures (usage « card », media/card.ts). A picture freed
 // (replaced, taken off, its creation deleted) lives 6 hours more: a deal that shows it keeps it (MediaService.cards).
 // The rooms learn what changed by the listeners (a creation gone: cards/look.service.ts).
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { BotNames } from '@slopesque/engines';
 import {
   DECK_LIMIT,
   TRUMP_CARDS,
@@ -18,7 +19,15 @@ import { UserError } from '../errors.js';
 import { MediaService } from '../media/media.service.js';
 import { cardOf, type DesignRow, type PictureRow } from './pictures.js';
 
-const FULL = 'Dix créations au plus (atouts et dos ensemble) : supprimes-en une pour en créer une autre.';
+const FULL =
+  'Dix créations au plus (atouts, dos et noms de robots ensemble) : supprimes-en une pour en créer une autre.';
+const NAMES = `Dix noms remplis et tous différents (${BotNames.MAX} caractères au plus).`;
+
+/** A set of robots' names as it is kept (cleaned), or refused as the panel would say it. */
+function botNames(names: readonly string[]) {
+  if (!BotNames.valid(names)) throw new UserError(NAMES);
+  return names.map(BotNames.clean);
+}
 const GONE = 'Cette création n’existe plus.';
 
 @Injectable()
@@ -46,19 +55,23 @@ export class DecksService {
     return rows.map(r => this.view(r, pictures.get(r.id) ?? []));
   }
 
-  /** A new creation (10 at most: inserted, counted, refused past it — two at once too); a back with its picture. */
+  /** A new creation (10 at most: inserted, counted, refused past it — two at once too); a back with its picture, a set
+   *  of robots' names with its names. */
   async create(
     owner: string,
     kind: DeckKind,
     name: string,
     back: { mediaId: string; edge: boolean; mirror: boolean } | null,
+    names: readonly string[] | null = null,
   ): Promise<DeckView> {
     if (kind === 'back' && !back) throw new UserError('Un dos a besoin d’une image.');
-    const picture = back ? await this.media.picture(back.mediaId, 'card') : null;
+    if (kind === 'bots' && !names) throw new UserError(NAMES);
+    const kept = kind === 'bots' ? botNames(names!) : null;
+    const picture = kind === 'back' && back ? await this.media.picture(back.mediaId, 'card') : null;
     const id = await this.db.transaction(async tx => {
       const [row] = await tx
         .insert(cardDesigns)
-        .values({ ownerId: owner, kind, name, edge: back?.edge ?? true, mirror: back?.mirror ?? false })
+        .values({ ownerId: owner, kind, name, edge: back?.edge ?? true, mirror: back?.mirror ?? false, names: kept })
         .returning();
       const [{ n }] = await tx
         .select({ n: sql<number>`count(*)::int` })
@@ -81,6 +94,7 @@ export class DecksService {
   /** A card's picture (an upload of decks:ticket), or the Classique look again (null). */
   async setCard(owner: string, id: string, card: number, mediaId: string | null) {
     const d = await this.mine(owner, id);
+    if (d.kind === 'bots') throw new UserError('Un jeu de noms n’a pas d’image.');
     if (d.kind === 'back' && card !== 0) throw new UserError('Un dos n’a qu’une image.');
     if (d.kind === 'back' && !mediaId) throw new UserError('Un dos garde toujours une image.');
     const [old] = await this.db
@@ -130,6 +144,14 @@ export class DecksService {
     return this.get(owner, id);
   }
 
+  /** A set of robots' names: its 10 names, in their order. */
+  async names(owner: string, id: string, names: readonly string[]) {
+    const d = await this.mine(owner, id);
+    if (d.kind !== 'bots') throw new UserError('Seul un jeu de noms de robots a des noms.');
+    await this.touch(id, { names: botNames(names) });
+    return this.get(owner, id);
+  }
+
   /** A copy, « <nom> (copie) »: one more creation, the same pictures (no byte more). */
   async duplicate(owner: string, id: string) {
     const d = await this.mine(owner, id);
@@ -137,7 +159,7 @@ export class DecksService {
     const copy = await this.db.transaction(async tx => {
       const [row] = await tx
         .insert(cardDesigns)
-        .values({ ownerId: owner, kind: d.kind, name, edge: d.edge, mirror: d.mirror })
+        .values({ ownerId: owner, kind: d.kind, name, edge: d.edge, mirror: d.mirror, names: d.names })
         .returning();
       const [{ n }] = await tx
         .select({ n: sql<number>`count(*)::int` })
@@ -203,6 +225,7 @@ export class DecksService {
       cards: Object.fromEntries(
         pictures.filter(p => p.card >= 0 && p.card < TRUMP_CARDS).map(p => [String(p.card), cardOf(p.m, url)]),
       ),
+      names: d.kind === 'bots' ? (d.names ?? null) : null,
       createdAt: d.createdAt.getTime(),
       updatedAt: d.updatedAt.getTime(),
     };
@@ -217,7 +240,7 @@ export class DecksService {
     if (!d || d.ownerId !== owner) throw new UserError(GONE);
     return d;
   }
-  private async touch(id: string, set: Partial<Pick<DesignRow, 'name' | 'edge' | 'mirror'>> = {}) {
+  private async touch(id: string, set: Partial<Pick<DesignRow, 'name' | 'edge' | 'mirror' | 'names'>> = {}) {
     await this.db
       .update(cardDesigns)
       .set({ ...set, updatedAt: new Date() })

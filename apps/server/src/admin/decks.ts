@@ -1,5 +1,5 @@
-// Admin commands: the players' creations of the Paquets de cartes app (openspec: add-decks-app) — decks <name> lists
-// an account's, decks:delete <id> deletes one (its pictures freed: a deal being played keeps them; a room that showed
+// Admin commands: the players' creations of the Paquets de cartes app (openspec: add-decks-app: trumps, backs, robots'
+// names) — decks <name> lists an account's, decks:delete <id> deletes one (its pictures freed: a deal being played keeps them; a room that showed
 // it goes back to Classique at its next deal).
 import { asc, eq, inArray, sql } from 'drizzle-orm';
 import { cardDesignCards, cardDesigns, media } from '../db/schema.js';
@@ -7,7 +7,7 @@ import { MediaService } from '../media/media.service.js';
 import { UserError } from '../errors.js';
 import type { Command } from './context.js';
 
-const KIND = { trumps: 'atouts', back: 'dos' } as Record<string, string>;
+const KIND = { trumps: 'atouts', back: 'dos', bots: 'noms de robots' } as Record<string, string>;
 const ko = (b: number) => `${(b / 1024).toFixed(1)} Ko`;
 
 export const decksCommands: Record<string, Command> = {
@@ -30,10 +30,10 @@ export const decksCommands: Record<string, Command> = {
         .groupBy(cardDesigns.id)
         .orderBy(asc(cardDesigns.createdAt));
       console.log(`${a.id}  ${a.name} : ${rows.length} création(s)`);
-      for (const r of rows)
-        console.log(
-          `    ${r.d.id}  ${KIND[r.d.kind] ?? r.d.kind}  « ${r.d.name} »  ${r.cards} image(s), ${ko(r.bytes)} · ${date(r.d.createdAt)}`,
-        );
+      for (const r of rows) {
+        const what = r.d.names ? r.d.names.join(', ') : `${r.cards} image(s), ${ko(r.bytes)}`;
+        console.log(`    ${r.d.id}  ${KIND[r.d.kind] ?? r.d.kind}  « ${r.d.name} »  ${what} · ${date(r.d.createdAt)}`);
+      }
     }
     await log(null, { name });
   },

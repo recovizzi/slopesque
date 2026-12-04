@@ -45,6 +45,14 @@ export const Ghost = ({ label }: { label: string }) => (
 /** « Supprimer » asked first: its pictures are gone for good; a room playing with it keeps it to the end of its deal. */
 export function DeleteConfirm({ d, onCancel, onDelete }: { d: DeckView; onCancel: () => void; onDelete: () => void }) {
   const n = d.kind === 'trumps' ? drawn(d) : 1;
+  const gone =
+    d.kind === 'bots'
+      ? 'Ses dix noms sont effacés'
+      : n > 1
+        ? `Ses ${n} images sont effacées`
+        : n === 1
+          ? 'Son image est effacée'
+          : 'Il est effacé';
   return (
     <ConfirmDialog
       title={`Supprimer « ${d.name} » ?`}
@@ -53,8 +61,8 @@ export function DeleteConfirm({ d, onCancel, onDelete }: { d: DeckView; onCancel
       onCancel={onCancel}
       onConfirm={onDelete}
     >
-      {n > 1 ? `Ses ${n} images sont effacées` : n === 1 ? 'Son image est effacée' : 'Il est effacé'}, sans retour
-      possible. Un salon qui joue avec la garde jusqu’à la fin de la donne en cours ; la suivante repasse au Classique.
+      {gone}, sans retour possible. Un salon qui joue avec la garde jusqu’à la fin de la donne en cours ; la suivante
+      repasse au Classique.
     </ConfirmDialog>
   );
 }

@@ -186,7 +186,7 @@ export class HoldemGame implements CardGame {
         rt,
         `Fin de la partie de Texas Hold'em (${g.hand} main${g.hand > 1 ? 's' : ''}) : ${parts.join(', ')}.`,
       );
-      c.seats = Table.settle(c.seats).seats;
+      c.seats = Table.settle(c.seats, this.table.botNames(rt)).seats;
     } else if (!g.over && g.street === 'showdown') {
       // the hand shown a moment, then the next one
       // gather, run out, read each pot (2 800 ms, also when the others folded), pay; then the pots and who took them

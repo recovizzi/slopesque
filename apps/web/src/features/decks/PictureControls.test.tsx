@@ -43,6 +43,7 @@ const set: DeckView = {
   edge: true,
   mirror: false,
   cards: { '7': pic },
+  names: null,
   createdAt: 1,
   updatedAt: 1,
 };

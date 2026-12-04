@@ -5,6 +5,7 @@
 // takes the room off her list: the host's choice back to Classique, the next deal in Classique.
 import { check, until } from '../lib.mjs';
 import { say } from '../run/helpers.mjs';
+import { CLASSIC, PIRATES, pickBots, robotNames, robotsAt } from './bots.mjs';
 import { both, narrow, openApp, pane, toRoom } from './setup.mjs';
 
 const ART = ['Atout 12', 'Atout 1', "L'Excuse"];
@@ -69,6 +70,7 @@ export async function hostChoice({ H, h, g }) {
   );
   await both(h, '61c-decks-partie');
   await narrow(H, [['61c-decks-partie', fr => partie(fr)]]);
+  await pickBots({ H, h });
   await close(hf);
   await partie(gf);
   check(
@@ -90,6 +92,7 @@ export async function hostChoice({ H, h, g }) {
     "decks: the Tarot deal — the 12, the 1 and the Excuse wear Léa's pictures in the hands, the other trumps Classique",
   );
   await both(g, '61e-decks-tarot');
+  await robotNames({ H, h });
 }
 
 export async function backsAtTable({ g, h, key }) {
@@ -106,6 +109,11 @@ export async function backsAtTable({ g, h, key }) {
     "decks: the Trou du cul — the seats' backs are Léa's",
   );
   await both(h, '62a-decks-tdc');
+  const tdcRobots = await robotsAt(hf);
+  check(
+    tdcRobots.length > 0 && tdcRobots.every(n => PIRATES.includes(n)),
+    `decks: the Trou du cul's robots wear Léa's names (${tdcRobots.join(', ')})`,
+  );
 
   // « Miroir » turned on mid-deal: the deal keeps its backs
   await openApp(gf);
@@ -153,6 +161,12 @@ export async function backsAtTable({ g, h, key }) {
     ),
     "decks: Léa left — the host's back is Classique again",
   );
+  check(
+    (await drawer(hf)
+      .getByRole('button', { name: /^Noms des robots : Classique/ })
+      .count()) === 1,
+    "decks: Léa left — the host's robots' names are Classique again",
+  );
   await close(hf);
   await hf.locator('[data-action="table-join"]').click();
   await until(async () => (await hf.locator('[data-action="cards-deal"]').count()) === 1, 10000);
@@ -163,5 +177,10 @@ export async function backsAtTable({ g, h, key }) {
       10000,
     ),
     'decks: the next deal in Classique',
+  );
+  const classic = await robotsAt(hf);
+  check(
+    classic.length > 0 && classic.every(n => CLASSIC.includes(n)),
+    `decks: the next deal — the robots wear Slopesque's names again (${classic.join(', ')})`,
   );
 }

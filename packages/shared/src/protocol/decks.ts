@@ -1,15 +1,16 @@
 // The Paquets de cartes app (openspec: add-decks-app): each player's creations, kept with his account — trump sets
-// for the Tarot (the Excuse and the 21 trumps, a picture for some or all) and card backs (one picture) —, 10 at most
-// together; the host's choice for his room's table (`cards:look`, a setting of the table), which the table shows from
+// for the Tarot (the Excuse and the 21 trumps, a picture for some or all), card backs (one picture) and sets of
+// robots' names (10, BotNames) —, 10 at most together; the host's choice for his room's table (`cards:look`, a setting of the table), which the table shows from
 // the next deal (`CardsTableView.look`, a snapshot taken at each deal). « Classique », Slopesque's own look, is no
 // creation: it is the absence of a choice (null).
+import { BotNames } from '@slopesque/engines';
 import { z } from 'zod';
 
-/** A player's creations at most, trump sets and backs together. */
+/** A player's creations at most, trump sets, backs and robots' names together. */
 export const DECK_LIMIT = 10;
 /** A creation's name, at most. */
 export const DECK_NAME_MAX = 32;
-const DECK_KINDS = ['trumps', 'back'] as const;
+const DECK_KINDS = ['trumps', 'back', 'bots'] as const;
 export type DeckKind = (typeof DECK_KINDS)[number];
 /** A trump set's cards: « 0 » the Excuse, « 1 » … « 21 »; a back has only « 0 ». */
 export const TRUMP_CARDS = 22;
@@ -47,6 +48,8 @@ export interface DeckView {
   mirror: boolean;
   /** « 0 » … « 21 » (a back: « 0 ») → its picture; a card without one keeps the Classique look. */
   cards: Record<string, DeckCard>;
+  /** A set of robots' names: its 10 names in their order (null: another kind). */
+  names: string[] | null;
   createdAt: number;
   updatedAt: number;
 }
@@ -60,17 +63,22 @@ export interface RoomDeckView {
   edge: boolean;
   mirror: boolean;
   cards: Record<string, CardPicture>;
+  /** A set of robots' names: its 10 names (null: another kind). */
+  names: string[] | null;
   updatedAt: number;
 }
 /** What the table shows (null: Classique), the same for every player: a snapshot taken at each deal. */
 export interface CardsLook {
   trumps: RoomDeckView | null;
   back: RoomDeckView | null;
+  /** The robots' names (null: Slopesque's): read again at each new round only. */
+  bots: RoomDeckView | null;
 }
 /** The host's choice (a creation's id, null: Classique), from the next deal. */
 export interface LookChoice {
   trumps: string | null;
   back: string | null;
+  bots: string | null;
 }
 declare module './cards/table.js' {
   interface CardTableSettings {
@@ -88,6 +96,8 @@ const card = z
   .int()
   .min(0)
   .max(TRUMP_CARDS - 1);
+/** A set's 10 names: their shape only (the rule, BotNames.problems, is the server's to say clearly). */
+const names = z.array(z.string().max(64)).length(BotNames.COUNT);
 const fraction = z.number().min(0).max(1);
 /** A frame in an animation, in fractions of its size (its first picture, oriented). */
 const crop = z.object({ x: fraction, y: fraction, w: fraction.positive(), h: fraction.positive() });
@@ -95,11 +105,13 @@ export type CardCrop = z.infer<typeof crop>;
 
 export const decksIntents = {
   'decks:list': z.object({}),
-  /** A new creation (10 at most); a back comes with its picture (null: a trump set, empty). */
+  /** A new creation (10 at most); a back comes with its picture, a set of robots' names with its names (null: a trump
+   *  set, empty). */
   'decks:create': z.object({
     kind: z.enum(DECK_KINDS),
     name,
     back: z.object({ mediaId: id, edge: z.boolean(), mirror: z.boolean() }).nullable(),
+    names: names.nullable(),
   }),
   'decks:rename': z.object({ id, name }),
   /** A card's picture (an upload of `decks:ticket`), or the Classique look again (null). */
@@ -107,6 +119,8 @@ export const decksIntents = {
   /** Two cards of a trump set swap their pictures. */
   'decks:swap': z.object({ id, a: card, b: card }),
   'decks:back': z.object({ id, edge: z.boolean(), mirror: z.boolean() }),
+  /** A set of robots' names: its 10 names, in their order. */
+  'decks:names': z.object({ id, names }),
   'decks:duplicate': z.object({ id }),
   'decks:delete': z.object({ id }),
   /** An upload ticket for a card's picture: its shape, and an animation's frame (null: a still picture, framed by the
@@ -125,6 +139,7 @@ export interface DecksResults {
   'decks:card': DeckView;
   'decks:swap': DeckView;
   'decks:back': DeckView;
+  'decks:names': DeckView;
   'decks:duplicate': DeckView;
   'decks:delete': null;
   'decks:ticket': { ticket: string; url: string };

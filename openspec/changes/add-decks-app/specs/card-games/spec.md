@@ -60,3 +60,35 @@ partout, sans rien télécharger, quel que soit le choix de l'hôte.
 #### Scenario: Toujours le Classique
 - **WHEN** Tom coche « Toujours voir les cartes Classique » et l'hôte a choisi « Jardin »
 - **THEN** Tom voit les atouts Classique ; les autres joueurs voient « Jardin »
+
+### Requirement: Les noms des robots
+Dans Paramètres → Partie → « Apparence des cartes », pendant un jeu de cartes, l'hôte MUST pouvoir choisir pour tout le
+salon **les noms des robots** (tous les jeux) dans une liste déroulante comme celle des atouts : **« Classique »** (les
+noms de Slopesque) toujours le premier choix, puis les jeux de noms des **membres actuels du salon** ; chaque option
+montre **le nom de son auteur au-dessus** (sa couleur), le nom du jeu, ✓ s'il est choisi, puis ses **10 noms en
+pastilles de robot sur une ligne qui défile sans fin seulement sous le pointeur** (comme les atouts). Les autres
+joueurs MUST voir le choix en lecture seule. À la table, chaque robot MUST porter un nom **tiré au hasard dans le jeu
+choisi, sans doublon** à la table. Le jeu MUST être pris dans l'instantané de l'apparence : un choix de l'hôte, un jeu
+modifié ou supprimé, ou son auteur parti (→ Classique) MUST valoir **à partir de la manche suivante** — une donne au
+Tarot et au Trou du cul, une partie au Hold'em et à la Coinche — ; à ce moment-là, si les noms ont changé, tous les
+robots MUST être renommés dans le nouveau jeu ; sinon un robot MUST garder son nom. Un robot qui s'assied entre-temps
+(une place libérée) MUST prendre un nom libre du jeu de l'instantané. Les noms MUST être montrés comme du texte, jamais
+comme du HTML.
+
+#### Scenario: L'hôte choisit les noms de Léa
+- **WHEN** Hugo, hôte, choisit « Pirates, de Léa » pendant une donne de Tarot à 4 où jouent deux robots
+- **THEN** la donne en cours garde ses noms de robots ; à la donne suivante, les deux robots portent deux noms
+  différents de « Pirates »
+
+#### Scenario: Le défilement des noms
+- **WHEN** Hugo survole l'option « Pirates » de la liste ouverte
+- **THEN** seule sa ligne de pastilles défile, « Léa » écrit au-dessus ; quand le pointeur part, elle s'arrête
+
+#### Scenario: L'auteur part
+- **WHEN** le salon joue avec les noms de Léa et Léa retire le salon de sa liste
+- **THEN** la manche en cours garde ses robots, la suivante leur donne des noms de Slopesque, et la liste de l'hôte dit
+  « Classique »
+
+#### Scenario: Une partie de Hold'em
+- **WHEN** l'hôte change les noms des robots pendant une partie de Hold'em
+- **THEN** les robots gardent leur nom jusqu'à la fin de la partie ; la partie suivante leur en donne de nouveaux

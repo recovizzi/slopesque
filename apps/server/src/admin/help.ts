@@ -28,7 +28,7 @@ export const HELP: Record<string, [string, string]> = {
   'media:delete': ['<id> [--yes]', 'retire une image, un sticker ou un emoji (modération), partout où il sert'],
   decks: [
     '<nom>',
-    'les créations (atouts, dos) de Paquets de cartes des comptes de ce pseudo : id, nom, images, poids',
+    'les créations (atouts, dos, noms de robots) de Paquets de cartes des comptes de ce pseudo : id, nom, images, poids (des noms : les noms)',
   ],
   'decks:delete': [
     '<id> [--yes]',

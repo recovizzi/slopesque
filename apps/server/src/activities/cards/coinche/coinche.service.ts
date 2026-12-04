@@ -221,7 +221,7 @@ export class CoincheGame implements CardGame {
           `Donne ${g.deal} : ${team.join(' et ')} ${r.made ? 'remplissent' : 'chutent'} ${Coinche.contractName(r.contract)} ` +
             `(${r.points[r.attack]}${r.belote === r.attack ? ' + belote' : ''}). Score : ${g.scores[0]} – ${g.scores[1]}.`,
         );
-        c.seats = Table.settle(c.seats).seats;
+        c.seats = Table.settle(c.seats, this.table.botNames(rt)).seats;
       } else Coinche.passedOut(g);
       if (g.over) {
         await this.rooms.setLive(rt, 'cards', null);

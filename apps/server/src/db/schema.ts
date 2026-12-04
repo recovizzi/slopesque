@@ -209,7 +209,7 @@ export const customEmoji = pgTable(
 );
 
 /** A player's creation of the Paquets de cartes app (openspec: add-decks-app), with his account (10 at most: DECK_LIMIT):
- *  a trump set (« trumps ») or a card back (« back »: a white edge, mirrored). */
+ *  a trump set (« trumps »), a card back (« back »: a white edge, mirrored) or a set of robots' names (« bots »). */
 export const cardDesigns = pgTable(
   'card_designs',
   {
@@ -221,6 +221,8 @@ export const cardDesigns = pgTable(
     name: text('name').notNull(),
     edge: boolean('edge').notNull().default(true),
     mirror: boolean('mirror').notNull().default(false),
+    /** A set of robots' names (kind « bots »): its 10 names, in their order; null for the other kinds. */
+    names: jsonb('names').$type<string[]>(),
     createdAt: at('created_at'),
     updatedAt: at('updated_at'),
   },

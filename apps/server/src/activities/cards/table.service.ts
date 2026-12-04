@@ -76,6 +76,11 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
     for (const f of this.dealers) await f(rt);
   }
 
+  /** The robots' names of the table's snapshot (the host's set; undefined: Slopesque's): a robot seated takes one. */
+  botNames(rt: RoomRt) {
+    return rt.slots.cards.look.bots?.names ?? undefined;
+  }
+
   /** Every game of the table, in the protocol's order. */
   all() {
     return [...this.games.values()];
@@ -104,7 +109,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
       ...defaults,
       bots: 'moyen',
       dealMode: 'random',
-      look: { trumps: null, back: null },
+      look: { trumps: null, back: null, bots: null },
       ...Object.assign({}, ...[...this.games.values()].map(g => g.defaultSettings ?? {})),
       ...((rt.room.rules.cards as object | undefined) ?? {}),
     } as TableRt['settings'];
@@ -119,7 +124,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
       turnSince: 0,
       robot: null,
       late: null,
-      look: { trumps: null, back: null },
+      look: { trumps: null, back: null, bots: null },
     };
     for (const g of this.games.values()) g.init(rt);
     // its seats at once, robots on all of them: a room loaded while it shows the table (a restart) lets the players
@@ -226,7 +231,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
     if (c.game === game && c.seats.length === n) return [];
     const seated = c.seats.map(s => s.user).filter((u): u is string => !!u),
       kept = c.game === game ? seated.slice(0, n) : [];
-    c.seats = Table.seatTable(kept, n).slice(0, n);
+    c.seats = Table.seatTable(kept, n, this.botNames(rt)).slice(0, n);
     c.game = game;
     c.players = n;
     this.clear(rt);

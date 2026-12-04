@@ -7,7 +7,7 @@ import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { hueColor } from '@slopesque/engines';
 
-const NONE: LookChoice = { trumps: null, back: null };
+const NONE: LookChoice = { trumps: null, back: null, bots: null };
 
 /** The host's choice (null: Classique). */
 export const useLookChoice = () => useStore(s => s.room?.cards.settings.look) ?? NONE;
@@ -15,7 +15,7 @@ export const useLookChoice = () => useStore(s => s.room?.cards.settings.look) ??
 /** The room's creations, null until read. */
 export function useRoomDecks(): RoomDeckView[] | null {
   const choice = useLookChoice(),
-    key = `${choice.trumps}|${choice.back}`;
+    key = `${choice.trumps}|${choice.back}|${choice.bots}`;
   const [list, setList] = useState<RoomDeckView[] | null>(null);
   useEffect(() => {
     let live = true;

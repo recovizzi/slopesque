@@ -4,7 +4,10 @@
 // deal (CardsTable.dealing; a new hand at the Hold'em) and when the room is loaded: neither the host's choice nor the
 // creator's changes alter a deal being played, nor the one just finished. A choice whose creation is gone or whose
 // creator left the room goes back to Classique (the deal being played keeps its cards).
+// The robots' names (« bots ») are read again at a new round only — not at the Hold'em's next hand nor the Coinche's
+// next deal, whose game is the round —: a robot keeps its name through a game; a set that changed renames them all.
 import { Injectable, type OnModuleInit } from '@nestjs/common';
+import { Table } from '@slopesque/engines';
 import type { DeckKind, LookChoice } from '@slopesque/shared';
 import { RoomDecks } from '../../decks/room-decks.service.js';
 import { DecksService } from '../../decks/decks.service.js';
@@ -14,7 +17,9 @@ import type { RoomRt } from '../../rooms/room-rt.js';
 import { requireHost } from '../../rooms/room-rules.js';
 import { CardsTable } from './table.service.js';
 
-const KINDS: readonly DeckKind[] = ['trumps', 'back'];
+const KINDS: readonly DeckKind[] = ['trumps', 'back', 'bots'];
+const same = (a: readonly string[] | null | undefined, b: readonly string[] | null | undefined) =>
+  JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 @Injectable()
 export class TableLook implements OnModuleInit {
@@ -38,9 +43,10 @@ export class TableLook implements OnModuleInit {
     });
   }
 
-  /** The host's choice. */
+  /** The host's choice (a room saved before the robots' names has none for them: Slopesque's). */
   choice(rt: RoomRt): LookChoice {
-    return rt.slots.cards.settings.look ?? { trumps: null, back: null };
+    const saved: Partial<LookChoice> = rt.slots.cards.settings.look ?? {};
+    return { trumps: saved.trumps ?? null, back: saved.back ?? null, bots: saved.bots ?? null };
   }
 
   /** cards:look (host): the trumps or the back, from the next deal (null: Classique); a creation the room may show. */
@@ -55,13 +61,21 @@ export class TableLook implements OnModuleInit {
   /** What the table shows, read again from the host's choice (a new deal, the room loaded); a choice no longer
    *  possible goes back to Classique. */
   async snapshot(rt: RoomRt) {
-    const choice = this.choice(rt);
-    const [trumps, back] = await Promise.all(KINDS.map(k => this.roomDecks.resolve(rt.room, k, choice[k])));
-    rt.slots.cards.look = { trumps: trumps ?? null, back: back ?? null };
-    if ((choice.trumps && !trumps) || (choice.back && !back))
-      await this.table.saveSettings(rt, {
-        look: { trumps: trumps ? choice.trumps : null, back: back ? choice.back : null },
-      });
+    const c = rt.slots.cards,
+      choice = this.choice(rt),
+      kept = this.table.inRound(rt); // a new hand or deal of the same game: its robots keep their names
+    c.settings.look = choice; // every kind there (the view sends it whole)
+    const [trumps = null, back = null, bots = null] = await Promise.all(
+      KINDS.map(k => (k === 'bots' && kept ? c.look.bots : this.roomDecks.resolve(rt.room, k, choice[k]))),
+    );
+    if (!same(bots?.names, c.look.bots?.names)) c.seats = Table.renameBots(c.seats, bots?.names ?? undefined);
+    c.look = { trumps, back, bots };
+    const next = {
+      trumps: trumps && choice.trumps,
+      back: back && choice.back,
+      bots: kept ? choice.bots : bots && choice.bots,
+    };
+    if (KINDS.some(k => next[k] !== choice[k])) await this.table.saveSettings(rt, { look: next });
   }
 
   /** The loaded rooms whose choice `which` names: back to Classique. */
@@ -74,9 +88,9 @@ export class TableLook implements OnModuleInit {
   }
   private async drop(rt: RoomRt, gone: (id: string) => boolean) {
     const choice = this.choice(rt),
-      next = { trumps: choice.trumps, back: choice.back };
+      next = { ...choice };
     for (const k of KINDS) if (next[k] && gone(next[k])) next[k] = null;
-    if (next.trumps === choice.trumps && next.back === choice.back) return;
+    if (KINDS.every(k => next[k] === choice[k])) return;
     await this.table.saveSettings(rt, { look: next });
     await this.table.emit(rt);
   }

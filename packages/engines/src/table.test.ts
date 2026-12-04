@@ -20,7 +20,7 @@ function run(n: number, steps: Step[], round = false) {
     } else if (s[0] === '+') {
       const r = Table.join(seats, s.slice(1));
       if (typeof r !== 'string') seats = r.seats;
-    } else if (s[0] === '-') seats = Table.leave(seats, s.slice(1), inRound, now);
+    } else if (s[0] === '-') seats = Table.leave(seats, s.slice(1), inRound, undefined, now);
   }
   return seats.map(s => s.user ?? '-');
 }
@@ -78,8 +78,8 @@ describe('taking a seat', () => {
 
   it('two leaves at the same instant keep their order', () => {
     let seats = Table.seatTable(['Léa', 'Malo'], 2);
-    seats = Table.leave(seats, 'Malo', false, 5);
-    seats = Table.leave(seats, 'Léa', false, 5);
+    seats = Table.leave(seats, 'Malo', false, undefined, 5);
+    seats = Table.leave(seats, 'Léa', false, undefined, 5);
     expect(seats.map(s => s.freed)).toEqual([6, 5]);
     expect(Table.seatFor(seats, 'Zoé')?.id).toBe('s1');
   });
