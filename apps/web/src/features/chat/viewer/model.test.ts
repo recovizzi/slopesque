@@ -197,7 +197,15 @@ describe('the picture and its files', () => {
     expect(pictureOf(msg({ media: { ...media, removed: true } }), 'media')).toBeNull();
     expect(pictureOf(msg({ media: { ...media, src: null } }), 'media')).toBeNull();
     expect(pictureOf(undefined, 'media')).toBeNull();
-    const card = { kind: 'card', url: 'u', site: 's', title: 't', text: null, image: 'http://s/media/p', embed: null };
+    const card = {
+      kind: 'card',
+      url: 'u',
+      site: 's',
+      title: 't',
+      text: null,
+      image: 'http://s/media/p',
+      youtube: null,
+    };
     expect(pictureOf(msg({ preview: card } as Partial<MessageView>), 'preview')?.large).toBe('http://s/media/p');
     expect(pictureOf(msg({ preview: { ...card, image: null } } as Partial<MessageView>), 'preview')).toBeNull();
   });

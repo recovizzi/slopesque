@@ -28,14 +28,14 @@ describe('LinkPreview', () => {
     title: 'Tarot — Wikipédia',
     text: 'Le tarot <b>est</b> un jeu',
     image: 'https://i.test/t.png',
-    embed: null,
+    youtube: null,
   };
   const head = (site: string, url: string, title: string) =>
     `<span class="lp-site">${icon('link')}${site}</span>` +
     `<a class="lp-title" href="${url}" target="_blank" rel="noopener noreferrer nofollow">${title}</a>`;
 
   test('a card: its site, title, description (as text) and picture', () => {
-    expect(html(<LinkPreview p={card} playing={false} onPlay={none} onLink={none} onOpen={none} />)).toBe(
+    expect(html(<LinkPreview p={card} playing={false} onPlay={none} onStop={none} onLink={none} onOpen={none} />)).toBe(
       `<div class="link-preview is-card has-image"><div class="lp-text">${head('Wikipédia', card.url, card.title)}` +
         '<p class="lp-desc">Le tarot &lt;b&gt;est&lt;/b&gt; un jeu</p></div>' +
         '<button type="button" class="lp-open" aria-label="Ouvrir l&#x27;image de l&#x27;aperçu en grand">' +
@@ -47,6 +47,7 @@ describe('LinkPreview', () => {
           p={{ ...card, image: null, text: null }}
           playing={false}
           onPlay={none}
+          onStop={none}
           onLink={none}
           onOpen={none}
         />,
@@ -56,7 +57,7 @@ describe('LinkPreview', () => {
     );
   });
 
-  test('a video: its thumbnail and play button, then the player after a click', () => {
+  test("a video: its thumbnail and play button, then the place of the chat's player and « Fermer la vidéo »", () => {
     const video = {
       kind: 'video' as const,
       url: 'https://youtu.be/x',
@@ -64,19 +65,24 @@ describe('LinkPreview', () => {
       title: 'Big "Buck"',
       text: null,
       image: 'https://i.ytimg.com/vi/x/hq.jpg',
-      embed: 'https://www.youtube-nocookie.com/embed/x?autoplay=1',
+      youtube: 'dQw4w9WgXcQ',
     };
-    const top = `<div class="link-preview is-video">${head('YouTube', video.url, 'Big &quot;Buck&quot;')}`;
-    expect(html(<LinkPreview p={video} playing={false} onPlay={none} onLink={none} onOpen={none} />)).toBe(
-      `${top}<button type="button" class="lp-thumb" style="--img:url(&quot;https://i.ytimg.com/vi/x/hq.jpg&quot;)" ` +
+    const title = `<a class="lp-title" href="${video.url}" target="_blank" rel="noopener noreferrer nofollow">Big &quot;Buck&quot;</a>`;
+    const site = `<span class="lp-site">${icon('link')}YouTube</span>`;
+    expect(
+      html(<LinkPreview p={video} playing={false} onPlay={none} onStop={none} onLink={none} onOpen={none} />),
+    ).toBe(
+      `<div class="link-preview is-video"><span class="lp-bar">${site}</span>${title}` +
+        '<button type="button" class="lp-thumb" style="--img:url(&quot;https://i.ytimg.com/vi/x/hq.jpg&quot;)" ' +
         'title="Lire la vidéo ici" aria-label="Lire la vidéo Big &quot;Buck&quot;">' +
         `<span class="lp-play">${icon('play')}</span></button></div>`,
     );
-    expect(html(<LinkPreview p={video} playing onPlay={none} onLink={none} onOpen={none} />)).toBe(
-      `${top}<iframe class="lp-player" src="${video.embed}" title="Big &quot;Buck&quot;" ` +
-        'allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen="" ' +
-        'referrerPolicy="strict-origin-when-cross-origin"></iframe></div>', // attribute names: any case in HTML
-    );
+    const playing = html(<LinkPreview p={video} playing onPlay={none} onStop={none} onLink={none} onOpen={none} />);
+    expect(playing).toMatch(/^<div class="link-preview is-video"><span class="lp-bar"><span class="lp-site">/);
+    expect(playing).toContain('aria-label="Fermer la vidéo"');
+    // the place only: the frame is the chat's one player (features/chat/video), moved in while the message is shown
+    expect(playing).toMatch(/<div class="lp-player"><\/div><\/div>$/);
+    expect(playing).not.toContain('<iframe');
   });
 });
 

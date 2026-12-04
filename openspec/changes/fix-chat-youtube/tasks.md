@@ -14,9 +14,9 @@
 
 ## 3. Le lecteur du chat
 
-- [ ] 3.1 [web] Mémoire et hôte du lecteur (`features/chat/video/`) : un seul à la fois, parking et `moveBefore`,
+- [x] 3.1 [web] Mémoire et hôte du lecteur (`features/chat/video/`) : un seul à la fois, parking et `moveBefore`,
       fermeture (autre vidéo, salon, message disparu, « Fermer la vidéo »)
-- [ ] 3.2 [web] La source de son « Chat · YouTube » (état, lecture, pause, volume général selon l'accès aux sites) ;
+- [x] 3.2 [web] La source de son « Chat · YouTube » (état, lecture, pause, volume général selon l'accès aux sites) ;
       tests
 - [ ] 3.3 [e2e] Étape de `run` : une vidéo du chat lue sans Erreur 153, sa source, pause et reprise depuis l'en-tête,
       le son gardé tiroir fermé, « Fermer la vidéo »

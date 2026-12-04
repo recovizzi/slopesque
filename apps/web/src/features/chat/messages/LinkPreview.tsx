@@ -1,29 +1,45 @@
 // The preview of a message's first link, read by the server (openspec: chat-activity, Aperçu des liens): a card (site,
-// title, description, picture — a click opens it big, openspec: add-image-viewer), or a video — its thumbnail and a play button, the player loaded only after a click.
+// title, description, picture — a click opens it big, openspec: add-image-viewer), or a video — its thumbnail and a
+// play button, the player loaded only after a click: then the place the chat's one player stands in while the message
+// is shown (features/chat/video, openspec: fix-chat-youtube), and « Fermer la vidéo ».
 import type { LinkPreview as Preview } from '@slopesque/shared';
-import { cls, cssVars, Icon, Pressable } from '../../../design';
+import { cls, cssVars, Icon, IconButton, Pressable } from '../../../design';
 import { isPlainClick } from '../../../lib/links';
 import { cssUrl } from '../model';
+import { placeRef } from '../video/dock';
 
 const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer nofollow' } as const;
 
 interface LinkPreviewProps {
   p: Preview;
+  /** The chat's player plays this video (it stands in the message while shown). */
   playing: boolean;
   onPlay: () => void;
+  /** « Fermer la vidéo »: the player stops, the thumbnail is back. */
+  onStop: () => void;
   /** A plain click on the title: where to open it is asked (LinkMenu); Ctrl or the middle button stay the browser's. */
   onLink: (href: string, link: HTMLAnchorElement) => void;
   /** A card's picture opens the image viewer (openspec: add-image-viewer). */
   onOpen: () => void;
 }
 
-export function LinkPreview({ p, playing, onPlay, onLink, onOpen }: LinkPreviewProps) {
+export function LinkPreview({ p, playing, onPlay, onStop, onLink, onOpen }: LinkPreviewProps) {
+  const site = (
+    <span className="lp-site">
+      <Icon name="link" />
+      {p.site}
+    </span>
+  );
   const head = (
     <>
-      <span className="lp-site">
-        <Icon name="link" />
-        {p.site}
-      </span>
+      {p.kind === 'video' ? (
+        <span className="lp-bar">
+          {site}
+          {playing && <IconButton icon="close" size="sm" label="Fermer la vidéo" onClick={onStop} />}
+        </span>
+      ) : (
+        site
+      )}
       <a
         className="lp-title"
         href={p.url}
@@ -42,15 +58,8 @@ export function LinkPreview({ p, playing, onPlay, onLink, onOpen }: LinkPreviewP
     return (
       <div className="link-preview is-video">
         {head}
-        {playing && p.embed ? (
-          <iframe
-            className="lp-player"
-            src={p.embed}
-            title={p.title}
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
+        {playing ? (
+          <div className="lp-player" ref={placeRef} />
         ) : (
           <Pressable
             className="lp-thumb"
