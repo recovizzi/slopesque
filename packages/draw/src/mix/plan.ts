@@ -102,7 +102,7 @@ export function canvasPaths(l: Layer, textPaths?: TextOutline): Path[] | null {
   return localPaths(l, textPaths)?.map(p => transformPath(p, m, newId())) ?? null;
 }
 
-const sameSpan = (a: Layer['span'], b: Layer['span']) => a === b || (!!a && !!b && a.from === b.from && a.to === b.to);
+const sameSpan = (a: Layer['span'], b: Layer['span']) => a === b || JSON.stringify(a) === JSON.stringify(b);
 const sameEffects = (a: Layer, b: Layer) => JSON.stringify(a.effects) === JSON.stringify(b.effects);
 
 /** The compound vector of the sources, or null when it needs pixels. */

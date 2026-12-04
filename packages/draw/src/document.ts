@@ -26,7 +26,8 @@ function references(doc: DrawDocument): string[] {
   if (doc.timeline && frames.size !== doc.timeline.frames.length) issues.push('timeline: duplicate frame ids');
   const ids = new Set<string>();
   const check = (l: Layer, where: string) => {
-    if (l.span && !(frames.has(l.span.from) && frames.has(l.span.to))) issues.push(`${where}: span on unknown frames`);
+    if (l.span && 'from' in l.span && !(frames.has(l.span.from) && frames.has(l.span.to)))
+      issues.push(`${where}: span on unknown frames`);
     for (const b of blobsOf(l)) if (!doc.assets[b]) issues.push(`${where}: unknown asset ${b}`);
     if (l.kind === 'frames')
       for (const [f, cell] of Object.entries(l.cells)) {

@@ -111,6 +111,13 @@ export const CellSchema = z.strictObject({
   stamps: z.array(IdSchema),
 });
 
+/** Visible on the frames from `from` to `to`, bounds included, in the timeline's order; `{ empty: true }`: on none
+ *  (every frame of its span was deleted: the layer is flagged in the list, not removed). */
+export const FrameSpanSchema = z.union([
+  z.strictObject({ from: IdSchema, to: IdSchema }),
+  z.strictObject({ empty: z.literal(true) }),
+]);
+
 const base = {
   id: IdSchema,
   name: z.string().max(60),
@@ -120,8 +127,8 @@ const base = {
   t: TransformSchema,
   mask: z.array(MaskStrokeSchema),
   effects: z.array(EffectSchema),
-  /** Visible on these frames of the timeline, bounds included (null: all of them). */
-  span: z.strictObject({ from: IdSchema, to: IdSchema }).nullable(),
+  /** Visible on these frames of the timeline (null: all of them). */
+  span: FrameSpanSchema.nullable(),
 };
 
 export const LayerSchema = z.discriminatedUnion('kind', [
@@ -189,7 +196,10 @@ export const TimelineSchema = z.strictObject({
   /** In playing order, looping forever. */
   frames: z.array(z.strictObject({ id: IdSchema, ms: z.number().int().positive() })).min(1),
 });
-export const StampSchema = z.strictObject({ element: LayerSchema, mode: z.enum(['over', 'under', 'erase']) });
+/** How a stamp is laid on its cell, in the cell's order: drawn over what is there, slipped under it, or erasing it. */
+export const STAMP_MODES = ['over', 'under', 'erase'] as const;
+/** An element mixed into frames, in the local plane of its animated layer (it moves with it). */
+export const StampSchema = z.strictObject({ element: LayerSchema, mode: z.enum(STAMP_MODES) });
 export const AssetSchema = z.strictObject({
   mime: z.string().min(1),
   w: z.number().int().positive(),

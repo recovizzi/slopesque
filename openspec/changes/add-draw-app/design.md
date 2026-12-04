@@ -64,7 +64,7 @@ interface LayerBase {
   mask: { op: 'erase' | 'restore'; pts: number[]; size: number; hardness: number }[]; // coordonnées locales
   effects: ({ kind: 'shadow'; dx: number; dy: number; blur: number; colour: Rgba } | { kind: 'blur'; radius: number }
     | { kind: 'gradient'; from: Rgba; to: Rgba; angle: number; radial: boolean })[];
-  span: { from: Id; to: Id } | null; // visible sur ces images (null : toutes)
+  span: { from: Id; to: Id } | { empty: true } | null; // visible sur ces images (null : toutes ; vide : aucune)
 }
 type Node = { p: Pt; in: Pt | null; out: Pt | null; kind: 'corner' | 'smooth' | 'symmetric' };
 type Stroke = { paint: Rgba; width: number; join: 'round' | 'miter' | 'bevel'; cap: 'round' | 'butt' | 'square' };
@@ -244,6 +244,22 @@ Précisions du paquet (encre, gomme, mixage, SVG) :
   l'intérieur). Visible sur l'image *i* : `!hidden && (span === null || from ≤ i ≤ to)`. Mixer un calque dans des
   images : un tampon gardé une fois, ajouté aux cellules : aucune copie de pixels, annulable. Une cellule à 32
   tampons ou plus est aplatie en PNG.
+- **Précisions du paquet** (`packages/draw/src/anim/`) : une sélection d'images est une liste d'`id` prise dans
+  l'ordre de la frise (`frameRange(a, b)` : d'une clé à l'autre) ; chaque action de la frise l'applique et rend le
+  même document quand rien ne change. Une plage dont toutes les images sont supprimées devient `{ empty: true }`
+  (le calque n'est visible sur aucune image, signalé, pas supprimé) ; une plage dont l'ordre s'inverse (Inverser)
+  garde ses bornes dans l'ordre. Un **tampon** est dans le plan local du calque animé (il le suit quand on le
+  déplace) ; ses modes se posent dans l'ordre de la cellule (`over` : par-dessus, `under` : en dessous de ce qui y
+  est, `erase` : l'efface). `frameRecipe(doc, frameId)` dit, du bas vers le haut, ce qu'une image montre : c'est ce
+  que le web rend (éditeur, lecture, miniatures, exports). **Aplatir** et **redevenir fixe** se font en deux temps :
+  le modèle dit quoi rendre (`cellsToFlatten`, `stillNeeds`), le web le rend en PNG, le modèle le prend
+  (`applyFlatten`, `toStill` : chaque calque animé devient une image de sa dernière cellule, un calque qui n'était pas
+  sur cette image est masqué). « Aller-retour » ajoute la sélection à l'envers sans l'image du retournement (et sans
+  la première quand la sélection est toute la frise : la boucle y revient). Les refus (`OpResult`) : `frames`,
+  `duration`, `side` (une toile fixe plus grande que 800 px qu'on anime : l'éditeur propose de la réduire d'abord),
+  `animation` (un profil sans animation). L'admission prend les durées (`{ w, h, delays }`) pour chiffrer la coupe ;
+  elle propose les quatre combinaisons de « réduire la taille » (jusqu'à `AnimLimits.reducedSide` = 320 px) et
+  « une image sur deux », la coupe complétant toujours ce qui ne tient pas encore.
 - **Créer depuis zéro** : le choix « Animation » à la création pose la frise (une image de 100 ms) et un calque animé
   vide ; « Ajouter une image » (vide), « Dupliquer » (reprend l'image courante : la cellule copiée par référence) ;
   la pelure d'oignon montre l'image d'avant à 30 %.
