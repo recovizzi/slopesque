@@ -96,6 +96,11 @@ la coupure) au départ et à chaque changement. **Rejeté — régler toujours p
 s'appliquerait deux fois (`général²`). **Rejeté — passer seulement par le crochet** (le cadre nommé `slp:chat:<id>`,
 prévu par add-sound-player) : sans l'accès facultatif, aucune source ni aucun volume.
 
+**Fermé seul après 10 minutes sans lecture** (retour de l'utilisateur, 2026-12-04). Le compte part à l'ouverture et à
+chaque passage de « en lecture » à un autre état (pause, finie) ; il s'arrête dès que la page dit qu'elle joue. Un
+état « pause » répété ne le relance pas. Affiché dans sa bulle ou caché, c'est pareil : un lecteur oublié ne garde ni
+son cadre ni sa source.
+
 ## Risques
 
 - YouTube change son exigence (une page d'intégration connue ?) : la page du lecteur est le seul endroit à changer.

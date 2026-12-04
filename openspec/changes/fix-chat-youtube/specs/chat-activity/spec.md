@@ -20,7 +20,9 @@ vignette MUST lancer la vidéo avec le son.
 bulle : quand le message n'est plus affiché (tiroir du chat fermé, autre onglet du tiroir, chat passé de la scène au
 tiroir ou l'inverse), la vidéo continue, cachée ; quand le message revient, le lecteur y revient **sans recharger**
 (là où le navigateur le permet : Chrome 133, Firefox 144). Un bouton **« Fermer la vidéo »** sur la bulle MUST arrêter
-le lecteur et rendre la vignette. Le lecteur MUST se fermer aussi quand on quitte le salon ou que son message disparaît.
+le lecteur et rendre la vignette. Le lecteur MUST se fermer aussi quand on quitte le salon ou que son message disparaît,
+et **de lui-même après 10 minutes sans lecture** (en pause, finie, ou jamais partie ; affiché ou caché), pour qu'un
+lecteur oublié ne reste pas ouvert indéfiniment.
 Le lecteur MUST être une **source de son** (voir la spec `sound`, « Lecteur YouTube du chat »).
 
 #### Scenario: Une page avec aperçu
@@ -42,6 +44,11 @@ Le lecteur MUST être une **source de son** (voir la spec `sound`, « Lecteur Yo
 #### Scenario: Fermer la vidéo
 - **WHEN** Léa clique « Fermer la vidéo » sur la bulle
 - **THEN** la vidéo s'arrête, la vignette revient, et la vidéo quitte « Ce qui joue »
+
+#### Scenario: Oubliée en pause
+- **WHEN** Léa met la vidéo du chat en pause (depuis la bulle ou l'en-tête) et ne la relance pas pendant 10 minutes
+- **THEN** le lecteur se ferme seul : la vignette revient et la vidéo quitte « Ce qui joue » ; relancée avant, le
+  compte repart de zéro à la pause suivante
 
 #### Scenario: Un message d'avant la correction
 - **WHEN** Léa lance la vidéo d'un message envoyé avant ce changement (son aperçu gardé)

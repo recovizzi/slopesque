@@ -6,7 +6,7 @@ qu'il est lancé : propriétaire l'activité **Chat** (son icône, son nom), tit
 « Chat · YouTube » ; sa lecture, sa pause, son état (en lecture, en pause, finie) et `audible` (en lecture et pas
 coupée dans le lecteur) suivent le lecteur, quel que soit l'endroit du panneau où il est (affiché dans sa bulle ou
 caché). La source MUST rester tant que le lecteur est ouvert (même en pause ou finie) et partir **aussitôt** qu'il se
-ferme (« Fermer la vidéo », une autre vidéo du chat, un autre salon, son message disparu).
+ferme (« Fermer la vidéo », une autre vidéo du chat, un autre salon, son message disparu, 10 minutes sans lecture).
 
 Le **volume général** MUST s'appliquer au lecteur : avec l'accès à tous les sites, comme pour un site du Navigateur
 (`volume du lecteur × général`, le crochet du son) ; sans lui, le volume du lecteur MUST suivre le général (coupé : 0)

@@ -1,7 +1,8 @@
 // The chat's YouTube player as a sound source (openspec: fix-chat-youtube, sound « Lecteur YouTube du chat »; design.md
 // decisions 3 and 5): its page's messages (checked: its frame, the server's origin, youtubeMessage) make the source
 // « Chat · YouTube »; play and pause go back to the page; without the sound's hook in its frame, the master volume is
-// sent to the player (at once in its address, then at each change). The source leaves with the player.
+// sent to the player (at once in its address, then at each change). The source leaves with the player. A player not
+// playing for 10 min (paused, ended, never started) closes by itself (« Fermée seule après 10 min sans lecture »).
 import { useEffect, type RefObject } from 'react';
 import {
   YOUTUBE_MARK,
@@ -13,9 +14,11 @@ import {
 } from '@slopesque/shared';
 import { ownerLook } from '../../sound/owner';
 import { useSound, type SourceOwner } from '../../sound/store';
-import type { ChatVideo } from './store';
+import { useChatVideo, type ChatVideo } from './store';
 
 export const CHAT_OWNER: SourceOwner = { kind: 'activity', id: 'chat' };
+/** How long the player stays open without playing before it closes by itself. */
+export const IDLE_CLOSE_MS = 10 * 60_000;
 export const sourceId = (v: Pick<ChatVideo, 'room' | 'msg'>) => `chat:${v.room}:${v.msg}`;
 
 /** What the source says from a state message of the page. */
@@ -50,13 +53,22 @@ export function useVideoSource(video: ChatVideo | null, frame: RefObject<PlayerF
       sound = useSound.getState;
     const post = (c: YoutubeCommand) => frame.current?.contentWindow?.postMessage(c, origin);
     let state: MediaState = 'paused',
-      registered = false;
+      registered = false,
+      idle: ReturnType<typeof setTimeout> | undefined;
+    // not playing (from the start, until the page says it plays): closed after IDLE_CLOSE_MS
+    const watchIdle = () => {
+      clearTimeout(idle);
+      idle = state === 'playing' ? undefined : setTimeout(() => useChatVideo.getState().close(), IDLE_CLOSE_MS);
+    };
+    watchIdle();
     const onMessage = (e: MessageEvent) => {
       if (!frame.current || e.source !== frame.current.contentWindow || e.origin !== origin) return;
       const m = youtubeMessage.safeParse(e.data);
       if (!m.success || m.data.type !== 'state') return;
       const fields = sourceFields(m.data, state, video, youtubeVolume(sound().settings));
+      const wasPlaying = state === 'playing';
       state = fields.state;
+      if (wasPlaying !== (state === 'playing')) watchIdle();
       if (registered) return sound().updateSource(id, fields);
       registered = true;
       sound().registerSource({
@@ -75,6 +87,7 @@ export function useVideoSource(video: ChatVideo | null, frame: RefObject<PlayerF
           if (v !== youtubeVolume(p.settings)) post({ slp: YOUTUBE_MARK, volume: v });
         });
     return () => {
+      clearTimeout(idle);
       removeEventListener('message', onMessage);
       unfollow();
       if (registered) sound().unregister(id);

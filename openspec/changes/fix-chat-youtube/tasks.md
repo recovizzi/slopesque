@@ -21,6 +21,9 @@
 - [x] 3.3 [e2e] Étape de `run` : une vidéo du chat lue sans Erreur 153, sa source, pause et reprise depuis l'en-tête,
       le son gardé tiroir fermé, « Fermer la vidéo »
 
+- [x] 3.4 [web] Retour de l'utilisateur (2026-12-04) : le lecteur se ferme seul après 10 minutes sans lecture
+      (`IDLE_CLOSE_MS`, `source.ts`) ; test
+
 ## 4. Vérification
 
 - [x] 4.1 `pnpm check`, `pnpm build`, suites `run` et `polls`

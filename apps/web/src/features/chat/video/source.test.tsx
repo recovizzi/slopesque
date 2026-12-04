@@ -6,8 +6,8 @@ import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { DEFAULT_SOUND } from '@slopesque/shared';
 import { useSound } from '../../sound/store';
-import { sourceFields, useVideoSource, type PlayerFrame } from './source';
-import type { ChatVideo } from './store';
+import { IDLE_CLOSE_MS, sourceFields, useVideoSource, type PlayerFrame } from './source';
+import { useChatVideo, type ChatVideo } from './store';
 
 const SERVER = 'https://slopesque.test',
   ID = 'dQw4w9WgXcQ';
@@ -91,5 +91,28 @@ describe('the sound source « Chat · YouTube »', () => {
     const post = win.postMessage;
     act(() => S().setVolume(30));
     expect(post).not.toHaveBeenCalled();
+  });
+  test('not playing for 10 min (paused, or never started): the player closes by itself', () => {
+    vi.useFakeTimers();
+    try {
+      useChatVideo.setState({ video });
+      const win = page();
+      render(<Probe v={video} frame={{ contentWindow: win }} />);
+      const at = (state: number) => say(win, { slp: 'yt', type: 'state', state, muted: false, volume: 100 });
+      act(() => vi.advanceTimersByTime(IDLE_CLOSE_MS - 1000));
+      at(1); // it plays: no limit while it does
+      act(() => vi.advanceTimersByTime(2 * IDLE_CLOSE_MS));
+      expect(useChatVideo.getState().video).toBe(video);
+      at(2); // paused: closed 10 min later, not before
+      act(() => vi.advanceTimersByTime(IDLE_CLOSE_MS - 1000));
+      at(2); // another paused state does not start the time again
+      act(() => vi.advanceTimersByTime(999));
+      expect(useChatVideo.getState().video).toBe(video);
+      act(() => vi.advanceTimersByTime(1));
+      expect(useChatVideo.getState().video).toBeNull();
+    } finally {
+      vi.useRealTimers();
+      useChatVideo.setState({ video: null });
+    }
   });
 });
