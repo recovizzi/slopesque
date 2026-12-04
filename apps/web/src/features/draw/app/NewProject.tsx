@@ -4,10 +4,10 @@
 // and 16:9 then 800 px at most) and the background —, a preview that follows the choice with the picture in it, and
 // the format's name and size. « Plus tard » (an arrival) keeps Libre at the picture's size.
 import { useMemo, useState } from 'react';
-import { FULL_PROFILE, WHITE, type EditorProfile, type FormatKey, type Rgba } from '@slopesque/draw';
+import { FORMAT_NAMES, FULL_PROFILE, WHITE, type EditorProfile, type FormatKey, type Rgba } from '@slopesque/draw';
 import { Button, Modal, ModalButtons, Switch } from '../../../design';
 import { blankFor, type NewChoice } from './create';
-import { FORMAT_NAMES, formatNote, sizeLine } from './model';
+import { formatNote, sizeLine } from './model';
 import { Backgrounds, Formats, Preview, type FormatTile } from './NewProjectParts';
 import type { Picture } from './picture';
 
