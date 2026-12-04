@@ -104,6 +104,8 @@ import '../features/richtext/view/doc.css';
 import '../features/richtext/view/table.css';
 import '../features/richtext/richtext.css';
 import '../features/richtext/editor/table-edit.css';
+import '../features/draw/editor/editor.css';
+import '../features/draw/editor/layers/layers.css';
 import '../features/wheel/wheel.css';
 import '../features/vote/vote.css';
 import '../features/activity-picker/activity-picker.css';

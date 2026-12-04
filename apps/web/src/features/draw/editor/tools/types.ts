@@ -1,0 +1,77 @@
+// A tool of the editor (design.md § 7): one file per tool (tools/<tool>.ts(x)) exports its `ToolDef`, and one line of
+// registry.ts lists it. Everything the editor shows of a tool comes from its definition, filtered by the profile: the
+// column (`group: 'main'`) and the « ⋯ » (`rare`), its icon and label (`look`: from its options — Formes shows the
+// chosen shape), its keys, its options bar (`Options`, a component reading the editor's store), its section of the
+// help. Its behaviour: `engine`, the engine's mode while it is active — `select`, `points` and `text` are the engine's
+// own; `pointer` hands the gestures to the tool's `pointer(ctx)`, a session made each time the tool becomes active,
+// which previews what it draws and applies the model's operations when the gesture ends.
+import type { ComponentType, ReactNode } from 'react';
+import type { IconName } from '../../../../design';
+import type { DrawDocument, EditorProfile, Guide, Id, OpResult, Pt, ToolId } from '@slopesque/draw';
+import type { EngineMode, EnginePointer, Preview, ViewControl } from '../engine/types';
+import type { ApplyOptions } from '../store/store';
+import type { OptionsProps } from './option-parts';
+
+/** A key that chooses the tool (`shift`: with Maj), and the options it sets with it (R: Formes, rectangle). */
+export interface ToolKey<O extends object> {
+  key: string;
+  shift?: boolean;
+  /** What the key does, for the help and the tooltips (« Rectangle »). */
+  label: string;
+  options?: Partial<O>;
+}
+
+export interface ToolLook {
+  icon: IconName;
+  label: string;
+}
+
+/** What a pointer tool may do: read the document and its options, show a preview, apply operations. */
+export interface ToolContext<O extends object> {
+  readonly profile: EditorProfile;
+  doc(): DrawDocument;
+  options(): O;
+  selection(): readonly Id[];
+  apply(next: DrawDocument | OpResult, o?: ApplyOptions): boolean;
+  preview(p: Preview | null): void;
+  /** A point snapped to the guides (the other layers, the board) and to the grid, as the document's view says;
+   *  `free` (Ctrl): as it is. */
+  snap(p: Pt, free: boolean): Pt & { guides: Guide[] };
+  readonly view: ViewControl;
+}
+
+/** A pointer tool's session: the gestures while it is active (`cancel`: Échap, or another tool chosen). */
+export interface PointerTool {
+  down(e: EnginePointer): void;
+  move(e: EnginePointer): void;
+  up(e: EnginePointer): void;
+  cancel?(): void;
+}
+
+export interface ToolHelp {
+  /** What the tool does, its gestures (French; the help window lays it out). */
+  body: ReactNode;
+}
+
+export interface ToolDef<O extends object = object> {
+  id: ToolId;
+  label: string;
+  icon: IconName;
+  group: 'main' | 'rare';
+  /** Its keys, its own first (V); others may set options (R, O, L, Maj+L for Formes). */
+  keys: readonly ToolKey<O>[];
+  defaults: O;
+  engine: EngineMode;
+  /** Its icon and label from its options (default: `icon`, `label`). */
+  look?(options: O): ToolLook;
+  pointer?(ctx: ToolContext<O>): PointerTool;
+  /** Its options bar's content (nothing to show: render nothing); `compact` in a narrow panel (option-parts.tsx). */
+  Options?: ComponentType<OptionsProps>;
+  help: ToolHelp;
+}
+
+/** A tool's definition, typed by its options. */
+export const defineTool = <O extends object>(def: ToolDef<O>): ToolDef<O> => def;
+
+/** A key's name in the help and the tooltips: « V », « Maj+L ». */
+export const keyName = (k: { key: string; shift?: boolean }) => `${k.shift ? 'Maj+' : ''}${k.key.toUpperCase()}`;

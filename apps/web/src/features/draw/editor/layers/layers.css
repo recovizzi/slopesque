@@ -1,0 +1,128 @@
+/* The layers against the right edge, above the round buttons (layers/LayersPanel.tsx): a glass panel, one row per
+   layer (its kind, its name and detail, its eye and its lock), the chosen ones tinted; narrow or low, a pill opening
+   it above itself. */
+.draw-layers,
+.draw-layers-fold {
+  position: absolute;
+  right: var(--draw-edge);
+  bottom: var(--draw-row);
+}
+.draw-layers {
+  display: flex;
+  flex-direction: column;
+  width: var(--draw-layers-width);
+  max-height: calc(100% - var(--draw-row) * 2);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+}
+.draw-layers-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  font-weight: 600;
+}
+.draw-count {
+  font-weight: 500;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+.draw-count.is-full {
+  color: var(--warn);
+  opacity: 1;
+}
+.draw-layers-scroll {
+  min-height: 0;
+}
+.draw-layers-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-2);
+  list-style: none;
+}
+.draw-layer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-right: var(--space-2);
+  border-radius: var(--radius-md);
+}
+.draw-layer:hover {
+  background: color-mix(in srgb, var(--on-color) 8%, transparent);
+}
+.draw-layer.is-on {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.draw-layer-pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  height: 38px;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.draw-layer-kind {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--on-color) 12%, transparent);
+}
+.draw-layer-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.draw-layer-name small {
+  display: block;
+  font-size: var(--text-2xs);
+  opacity: 0.7;
+}
+.draw-layer.is-hidden .draw-layer-pick {
+  opacity: 0.45;
+}
+.draw-layer-quiet {
+  opacity: 0.35;
+}
+.draw-layer:hover .draw-layer-quiet,
+.draw-layer-quiet:focus-visible {
+  opacity: 0.85;
+}
+.draw-layers-fold {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+.draw-layers-fold .draw-layers {
+  position: static;
+  max-height: none;
+  height: min(320px, 60vh);
+  animation: draw-rise var(--duration) ease-out;
+}
+.draw-layers-fold.is-open {
+  z-index: var(--z-raised);
+}
+.draw-editor.is-narrow .draw-layers-fold .draw-layers {
+  width: calc(100vw - var(--draw-edge) * 4);
+  max-width: 340px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw-layers-fold .draw-layers {
+    animation: none;
+  }
+}

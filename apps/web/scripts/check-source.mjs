@@ -20,10 +20,13 @@
 //      through tokens, every export of design/index.ts in the ?kit page, in a test and used by the app, no confirm( /
 //      alert( / prompt(, `as CSSProperties` only in design/, no block of declarations repeated in two stylesheets, no
 //      zone that scrolls by itself outside the ScrollArea (scripts/raw-scrolls.mjs).
+//  11. the drawing editor's boundaries (scripts/draw-boundaries.mjs): features/draw/editor/ imports only design/, lib/,
+//      the packages, React, its allowed libraries and itself; fabric only in editor/fabric/, paper.js in editor/geometry/.
 // Exceptions: scripts/source-allowlist.mjs, each one named with its reason (the lists only shrink).
 import fs from 'node:fs';
 import path from 'node:path';
 import { designLayerProblems } from './design-layers.mjs';
+import { drawBoundaryProblems } from './draw-boundaries.mjs';
 import { effectEventCalls } from './effect-events.mjs';
 import { libraryProblems } from './library-check.mjs';
 import { LIBRARY_CLASSES, measures } from './library-rules.mjs';
@@ -236,6 +239,9 @@ for (const f of files)
 // ---- the layers of design/ (9)
 errors.push(...designLayerProblems(SRC, files));
 
+// ---- the drawing editor's boundaries (11)
+errors.push(...drawBoundaryProblems(files, f => fs.readFileSync(path.join(SRC, f), 'utf8')));
+
 // ---- the library's guardrails (10): every finding is an error, unless it is a named exception
 const library = measures(SRC, files);
 const RAW_SCROLL = rawScrolls(files, f => fs.readFileSync(path.join(SRC, f), 'utf8'));
@@ -246,5 +252,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand, effect events, design/'s layers, the library's guardrails)`,
+  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand, effect events, design/'s layers, the drawing editor's boundaries, the library's guardrails)`,
 );

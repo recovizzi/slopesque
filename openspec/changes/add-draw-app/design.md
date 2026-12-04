@@ -161,18 +161,22 @@ profil complet contient).
 
 ```ts
 interface DrawEngine {
-  mount(canvas: HTMLCanvasElement, theme: EngineTheme): void; // couleurs lues dans les jetons
-  dispose(): Promise<void>;
-  show(doc: DrawDocument, blobs: BlobSource, frame: Id | null): void; // réconciliation par id et révision de calque
+  mount(host: HTMLElement, theme: EngineTheme): void; // Fabric crée ses canevas dans `host` ; couleurs lues dans les jetons
+  dispose(): Promise<void>; // les canevas quittent `host` aussitôt (un remontage de StrictMode ne les croise pas)
+  theme(theme: EngineTheme): void; // clair ↔ sombre
+  show(doc: DrawDocument, blobs: DrawBlobs, frame: Id | null): void; // réconciliation par id et révision de calque
   mode(m: { kind: 'select' | 'points' | 'text' } | { kind: 'pointer'; cursor: string }): void;
-  select(ids: Id[]): void;
-  preview(p: Preview | null): void; // le tracé en cours d'un outil à pointeur
-  view: ViewControl; // zoomAt, fit, actual, pan, get, onChange
+  select(ids: readonly Id[]): void;
+  preview(p: Preview | null): void; // calques en cours de tracé, repères
+  space(held: boolean): void; // Espace : glisser déplace la vue
+  snapper(s: Snapper | null): void; // l'aimantation d'une boîte déplacée (snapBox du modèle)
+  view: ViewControl; // get, zoomTo, zoomBy (au point), panBy, fit, actual, setFrame (la zone libre)
   hit(p: Pt): Id | null;
-  sample(p: Pt): Rgba; // la pipette
-  on(e: EngineEvents): () => void; // commit(op), selection(ids), pointer(e en coordonnées du document)
+  sample(p: Pt): Rgba | null; // la pipette
+  editing(): boolean; // un texte en cours d'écriture : les raccourcis s'effacent
+  on(e: EngineEvents): () => void; // transformed(changes), selection(ids), pointer(e en coordonnées du document), view
 }
-interface DrawRenderer { still(doc, blobs, o): Promise<Blob>; frame(doc, blobs, frame, size): Promise<ImageBitmap> }
+interface DrawRenderer { still(doc, blobs, o): Promise<Blob>; dispose(): void } // frame(…) : avec l'animation (M4)
 ```
 
 Un seul sens d'écriture : Fabric → opération → document → `show` → Fabric. Les couleurs des poignées et des repères
