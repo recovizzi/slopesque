@@ -42,7 +42,8 @@ export interface ProjectStore {
 
 const encoder = new TextEncoder();
 
-/** What a save keeps: the blobs the document references (its assets), and its weight (the JSON and those blobs). */
+/** What a save keeps: the blobs the document references (its assets: those given, the others already kept), and its
+ *  weight (the JSON and those blobs). */
 export function contentOf(doc: DrawDocument, blobs: DrawBlobs) {
   const kept = new Map<BlobId, Blob>();
   let bytes = encoder.encode(JSON.stringify(doc)).length;
@@ -52,7 +53,8 @@ export function contentOf(doc: DrawDocument, blobs: DrawBlobs) {
     bytes += blob?.size ?? asset.bytes;
   }
   if (bytes > MAX_PROJECT_BYTES) throw new StorageError('too-big');
-  return { blobs: kept, bytes, layers: doc.layers.length, animated: doc.timeline !== null };
+  const referenced = new Set(Object.keys(doc.assets));
+  return { blobs: kept, referenced, bytes, layers: doc.layers.length, animated: doc.timeline !== null };
 }
 
 /** A stored document read back: checked by the model. */

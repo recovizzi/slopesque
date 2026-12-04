@@ -20,3 +20,11 @@ export async function openProjects(scope: string, now = Date.now()): Promise<Pro
   await store.sweep(now).catch(() => 0);
   return store;
 }
+
+const opened = new Map<string, Promise<ProjectStore>>();
+/** The store of `scope`, opened once for the panel's life (the app's view reads it with `use`). */
+export function projectsOf(scope: string): Promise<ProjectStore> {
+  let store = opened.get(scope);
+  if (!store) opened.set(scope, (store = openProjects(scope)));
+  return store;
+}

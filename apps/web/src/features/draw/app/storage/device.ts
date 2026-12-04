@@ -1,26 +1,11 @@
-// Dessin's projects on the device (design.md § 11): one IndexedDB database per server and account
-// (`slp-draw:<scope>`, the scope of the apps' memory), two stores — `projects` (key `id`: the meta, the document, the
-// WebP thumbnail; index `openedAt`) and `blobs` (key `[project, id]`, index `project`: a blob belongs to its project,
-// so deleting a project deletes its blobs). A save is ONE transaction: the new blobs, the project, the blobs no longer
-// referenced deleted.
+// Dessin's projects on the device (design.md § 11), in the database of their scope (db.ts): a save is ONE
+// transaction — the new blobs, the project, the blobs no longer referenced deleted.
 import { newId, type BlobId, type DrawDocument } from '@slopesque/draw';
-import { openDb, request, transact, type Upgrade } from '../../../../lib/idb';
+import { openDb, request, transact } from '../../../../lib/idb';
 import type { DrawBlobs } from '../../editor';
-import { KEEP_MS, MAX_PROJECTS, StorageError, asStorageError, byOpening, type ProjectMeta } from './rules';
+import { MAX_PROJECTS, StorageError, asStorageError, byOpening, type ProjectMeta } from './rules';
+import { B, DB_VERSION, P, dbName, drop, sweepDb, upgrade } from './db';
 import { askPersist, contentOf, newMeta, opened, type NewProject, type ProjectStore } from './store';
-
-export const DB_PREFIX = 'slp-draw:';
-export const DB_VERSION = 1;
-export const dbName = (scope: string) => DB_PREFIX + scope;
-
-const P = 'projects',
-  B = 'blobs';
-export const upgrade: Upgrade = (db, from) => {
-  if (from < 1) {
-    db.createObjectStore(P, { keyPath: 'id' }).createIndex('openedAt', 'openedAt');
-    db.createObjectStore(B, { keyPath: ['project', 'id'] }).createIndex('project', 'project');
-  }
-};
 
 interface ProjectRecord extends ProjectMeta {
   doc: unknown;
@@ -98,7 +83,7 @@ export class DeviceProjects implements ProjectStore {
       const r = await this.record(p, id);
       const stored = (await request(b.index('project').getAllKeys(id))) as [string, BlobId][];
       const have = new Set(stored.map(k => k[1]));
-      for (const k of stored) if (!c.blobs.has(k[1])) await request(b.delete(k));
+      for (const k of stored) if (!c.referenced.has(k[1])) await request(b.delete(k));
       for (const [blobId, blob] of c.blobs)
         if (!have.has(blobId)) await request(b.put({ project: id, id: blobId, blob } satisfies BlobRecord));
       const next: ProjectRecord = {
@@ -138,11 +123,9 @@ export class DeviceProjects implements ProjectStore {
     await this.run('readwrite', (p, b) => drop(p, b, [id]));
   }
 
-  async sweep(now: number) {
-    return this.run('readwrite', async (p, b) => {
-      const old = (await request(p.index('openedAt').getAllKeys(IDBKeyRange.upperBound(now - KEEP_MS)))) as string[];
-      await drop(p, b, old);
-      return old.length;
+  sweep(now: number) {
+    return sweepDb(this.db, now).catch((e: unknown) => {
+      throw asStorageError(e);
     });
   }
 
@@ -158,13 +141,5 @@ export class DeviceProjects implements ProjectStore {
 
   close() {
     this.db.close();
-  }
-}
-
-/** Projects deleted with their blobs, in the transaction of `p` and `b`. */
-async function drop(p: IDBObjectStore, b: IDBObjectStore, ids: readonly string[]) {
-  for (const id of ids) {
-    await request(p.delete(id));
-    for (const k of await request(b.index('project').getAllKeys(id))) await request(b.delete(k));
   }
 }

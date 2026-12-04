@@ -6,7 +6,7 @@ import 'fake-indexeddb/auto';
 import { addLayer, emptyDocument, FULL_PROFILE, makeImage, type DrawDocument } from '@slopesque/draw';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { deleteDb, listDatabases } from '../../../../lib/idb';
-import { dbName } from './device';
+import { dbName } from './db';
 import { housekeep } from './housekeep';
 import { MemoryProjects } from './memory';
 import { DAY_MS, MAX_PROJECT_BYTES, STORAGE_ERRORS, openProjects, type ProjectStore } from './index';

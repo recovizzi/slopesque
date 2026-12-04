@@ -59,7 +59,7 @@ export class MemoryProjects implements ProjectStore {
       const c = contentOf(doc, blobs);
       k.meta = { ...k.meta, savedAt: Date.now(), bytes: c.bytes, layers: c.layers, animated: c.animated };
       k.doc = doc;
-      k.blobs = c.blobs;
+      k.blobs = new Map([...k.blobs, ...c.blobs].filter(([b]) => c.referenced.has(b)));
       if (thumb !== undefined) k.thumb = thumb;
       return k.meta;
     });
