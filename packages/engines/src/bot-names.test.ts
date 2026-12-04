@@ -12,16 +12,16 @@ describe('a set of robots’ names', () => {
   it('each name’s problem: empty, too long, the later of two same names (case and spaces around left aside)', () => {
     const names = [...PIRATES];
     names[1] = '   ';
-    names[3] = 'Abcdefghijklmno'; // 15
+    names[3] = 'Abcdefghijklm'; // 13
     names[7] = '  barbe-noire ';
     expect(BotNames.problems(names)).toEqual([null, 'empty', null, 'long', null, null, null, 'twin', null, null]);
     expect(BotNames.valid(names)).toBe(false);
   });
 
-  it('a name cleaned: spaces around gone, one space between words; 14 characters counted once cleaned', () => {
+  it('a name cleaned: spaces around gone, one space between words; 12 characters counted once cleaned', () => {
     expect(BotNames.clean('  Capitaine   Crochet ')).toBe('Capitaine Crochet');
     const names = [...PIRATES];
-    names[0] = '  Abcdefghijklmn  '; // 14 once cleaned
+    names[0] = '  Abcdefghijkl  '; // 12 once cleaned
     expect(BotNames.problems(names)[0]).toBeNull();
   });
 

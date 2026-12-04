@@ -134,8 +134,10 @@ L'utilisateur, après l'essai de l'application (tâche APPS-009) :
 Choix par défaut (à confirmer par l'utilisateur) :
 
 - **Les noms de robots comptent dans les 10 créations** (atouts, dos et noms ensemble).
-- **14 caractères au plus par nom** : un nom entier dans une pastille de la table à 780 px et à 360 px (deux pastilles
-  par ligne) ; plus long, il serait coupé par « … » presque partout.
+- **12 caractères au plus par nom** : mesuré dans le panneau, le nom d'une pastille de Tarot à 4 à 780 px a ≈ 88 px,
+  soit un nom courant de 11 à 12 lettres en gras (« Barbe-Noire » 81 px, « William Kidd » 85 px ; « Edward Teach »,
+  93 px, y est déjà coupé) ; à 360 px (et à 7 ou 8 places), les pastilles sont à leur minimum (124 px) et coupent par
+  « … » au-delà de ≈ 7 lettres, comme « Clafoutis » aujourd'hui. Plus de 12 serait coupé presque partout.
 - **Deux noms sont « les mêmes »** quand ils le sont **sans tenir compte des majuscules ni des espaces autour** (« Pixel »
   et « pixel  » sont un doublon) ; les espaces en trop d'un nom sont retirés à l'enregistrement.
 - **Le tirage** : un robot reçoit son nom quand il s'assied (table préparée, joueur qui part entre deux manches, place

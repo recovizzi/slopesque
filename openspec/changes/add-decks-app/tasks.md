@@ -63,5 +63,5 @@
       (instantané, tirage, renommage) ; console ; tests
 - [x] 8.5 [web] Onglet « Noms de robots », `BotsEditor`, `BotsPile`, liste « Noms des robots » de Partie, `DeckInfo` ;
       tests
-- [ ] 8.6 [e2e] Suite `decks` : un jeu créé, des doublons refusés, l'ordre changé, l'hôte le choisit, les robots en
+- [x] 8.6 [e2e] Suite `decks` : un jeu créé, des doublons refusés, l'ordre changé, l'hôte le choisit, les robots en
       portent les noms, l'auteur part → noms de Slopesque ; captures

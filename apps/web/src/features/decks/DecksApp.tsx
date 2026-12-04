@@ -141,8 +141,8 @@ export function DecksApp() {
     if (d) setOpen(d.id);
   };
   // a card's size, or a group of three robot pills' (wider than tall)
-  const w = kind === 'bots' ? (narrow ? 124 : 150) : narrow ? 74 : 100,
-    h = kind === 'bots' ? (narrow ? 84 : 96) : Math.round((w * 84) / 60);
+  const w = kind === 'bots' ? (narrow ? 132 : 150) : narrow ? 74 : 100,
+    h = kind === 'bots' ? (narrow ? 96 : 108) : Math.round((w * 84) / 60);
   const pile = (d: DeckView | null) =>
     kind === 'trumps' ? (
       <TrumpPile d={d} />

@@ -178,9 +178,9 @@ chargés qui la montrent reviennent au Classique à leur prochaine donne. Une li
   suppression, les départs et la console marchent comme pour les autres. Rejeté : une table `bot_name_sets` (un
   deuxième compte à tenir pour la même limite, une deuxième suppression, une deuxième console).
 - **La règle, une fois** : `packages/engines/src/bot-names.ts` (`BotNames`) : les 10 noms de Slopesque (déplacés de
-  `table.ts`), `COUNT = 10`, `MAX = 14`, `clean` (espaces autour retirés, suites d'espaces réduites à une), `problems`
+  `table.ts`), `COUNT = 10`, `MAX = 12`, `clean` (espaces autour retirés, suites d'espaces réduites à une), `problems`
   (pour chaque nom : vide, trop long, doublon — sans tenir compte des majuscules —, ou rien). Le panneau la lit pour
-  ses erreurs, le serveur pour refuser (`decks:create`, `decks:names` : « Dix noms remplis et tous différents (14
+  ses erreurs, le serveur pour refuser (`decks:create`, `decks:names` : « Dix noms remplis et tous différents (12
   caractères au plus) ») ; le schéma de l'intention ne vérifie que la forme (10 textes de 64 caractères au plus).
 - **Le protocole** : `DeckKind` gagne `bots` ; `decks:create { kind, name, back, names }` (`names` : un jeu de noms,
   `null` sinon) ; `decks:names { id, names }` ; `DeckView.names` et `RoomDeckView.names` (`null` hors jeu de noms) ;
@@ -197,8 +197,8 @@ chargés qui la montrent reviennent au Classique à leur prochaine donne. Une li
   un champ (`SeatPill` reçoit le champ à la place du nom), en liste triable (`useSortable` du sondage : la poignée,
   ↑ ↓, la région annoncée) ; sous une pastille fautive, sa raison (`role="alert"` sur la première). « Enregistrer » ou
   « Créer le jeu » grisé tant qu'il y a une erreur ou (enregistré) rien de changé.
-- **Le tapis** : `BotsPile`, trois `SeatPill` absolues, décalées vers le bas (14 px), tournées (−5°, 3°, −2°), le
-  premier nom devant ; les cartes du tapis gardent leur taille, un groupe a la sienne (150 × 96, 120 × 84 à 360 px).
+- **Le tapis** : `BotsPile`, trois `SeatPill` absolues, décalées vers le bas (30 px, 26 à 360 px), tournées (−5°, 3°, −2°), le
+  premier nom devant ; les cartes du tapis gardent leur taille, un groupe a la sienne (150 × 108, 132 × 96 à 360 px).
 - **Partie** : `RichSelect` « Noms des robots » pour tous les jeux, ses options comme celles des atouts : `OwnerLine`
   au-dessus, puis les 10 noms en pastilles dans un `Marquee` qui défile au survol ; le Classique montre les noms de
   Slopesque. Les autres le lisent dans `DeckInfo`.

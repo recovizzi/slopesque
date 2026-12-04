@@ -65,8 +65,10 @@ activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/
               (remove-poll-activity)
   richtext/   les documents du Texte riche (add-richtext-app) : `doc:post`, `doc:edit-open`, `doc:edit` (`ChatDocs`)
   cards/      la table commune (places, robots, rythme, exclusion) + tdc/ tarot/ holdem/ coinche/ (chacun ses options) ;
-              look.service.ts : l'apparence des cartes choisie par l'hôte (`settings.look`), figée à chaque donne
-decks/        les paquets de cartes des joueurs (add-decks-app : jeux d'atouts et dos, dix créations au plus par compte ;
+              look.service.ts : l'apparence des cartes choisie par l'hôte (`settings.look`), figée à chaque donne (les noms
+              des robots : à chaque nouvelle manche ; un autre jeu de noms renomme les robots)
+decks/        les paquets de cartes des joueurs (add-decks-app : jeux d'atouts, dos et noms de robots — `BotNames` des
+              moteurs —, dix créations au plus par compte ;
               `RoomDecks` : les créations des membres d'un salon, un créateur qui part ou une création supprimée →
               Classique à la donne suivante)
 chat/         messages.module.ts (ChatService : les messages en base, sous le noyau) ; chat.module.ts (le chat joué :
@@ -234,7 +236,8 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
             rooms/  account/  palmares/  credit/  vote/  activity-picker/
             decks/ (Paquets de cartes, add-decks-app : la table des créations — cartes posées, lancées, rangées —,
-            un jeu d'atouts et ses 22 cartes, le cadrage d'une image, un dos ; « Apparence des cartes » dans « Partie »)
+            un jeu d'atouts et ses 22 cartes, le cadrage d'une image, un dos, un jeu de noms de robots — les pastilles de
+            la table, `BotPills` — ; « Apparence des cartes » dans « Partie »)
             browser/ (le Navigateur, une application : barre d'adresse, signets, suivi par webNavigation)
             sound/ (le son de l'extension, add-sound-player : store.ts — les sources, 3 s avant le lecteur, 20 s avant
             son départ, la plus récente —, bridge.ts — les cadres des sites par runtime.connect —, le lecteur de

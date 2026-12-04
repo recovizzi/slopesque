@@ -3,8 +3,8 @@
    its pill, the grip and the rank on its left, a fault in red under it; the pills of a set in the host's list
    (deck-choices.css: the row is the library's Marquee). The pills' own look: features/cards (cards.css, seats.css). */
 :root {
-  --dk-bots-step: 22px; /* how far below the one behind each pill of a group lies */
-  --dk-bot-mini-w: 124px; /* a pill in the host's list */
+  --dk-bots-step: 30px; /* how far below the one behind each pill of a group lies: the names behind stay readable */
+  --dk-bot-mini-w: 140px; /* a pill in the host's list: a name of 12 letters whole */
   --dk-bots-list-w: 340px; /* the editor's column of pills */
 }
 /* a group on the felt: the third name at the back, the first in front */
@@ -17,6 +17,7 @@
   position: absolute;
   left: 0;
   right: 0;
+  text-align: left; /* in the card's button: the name as at the table */
   box-shadow: var(--shadow-sm);
 }
 .dk-bots > .dk-bots-3 {
@@ -33,7 +34,7 @@
 }
 @media (max-width: 480px) {
   :root {
-    --dk-bots-step: 20px;
+    --dk-bots-step: 26px;
   }
 }
 
@@ -126,4 +127,6 @@
 .dk-bot-mini {
   flex: none;
   width: var(--dk-bot-mini-w);
+  margin-top: var(--space-4); /* the robot's icon on its corner, inside the row */
+  border-color: var(--border); /* a white pill on a white list */
 }

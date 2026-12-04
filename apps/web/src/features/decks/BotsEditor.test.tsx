@@ -61,24 +61,24 @@ describe('a set of robots’ names', () => {
     expect(screen.getByText('2 noms à corriger pour enregistrer.')).toBeTruthy();
     await userEvent.type(fields()[0]!, 'Capitaine');
     await userEvent.clear(fields()[4]!);
-    await userEvent.type(fields()[4]!, '  Jack   le  Borgne');
+    await userEvent.type(fields()[4]!, '  Jack   Sparrow');
     expect(screen.queryByText('Déjà pris plus haut')).toBeNull();
     expect(create).toHaveProperty('disabled', false);
     await userEvent.click(create);
     const sent = calls.find(c => c[0] === 'decks:create')![1] as { names: string[] };
     expect(sent.names[0]).toBe('Capitaine');
-    expect(sent.names[4]).toBe('Jack le Borgne'); // cleaned
+    expect(sent.names[4]).toBe('Jack Sparrow'); // cleaned
   });
 
-  test('a name is 14 characters at most, the spaces around left aside', async () => {
+  test('a name is 12 characters at most, the spaces around left aside', async () => {
     render(<BotsEditor design={null} full={false} name="R" onBack={() => {}} onDelete={() => {}} />);
     await userEvent.clear(fields()[0]!);
     await userEvent.type(fields()[0]!, 'Capitaine Crochet');
-    expect(screen.getByText('14 caractères au plus')).toBeTruthy();
+    expect(screen.getByText('12 caractères au plus')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Créer le jeu' })).toHaveProperty('disabled', true);
     await userEvent.clear(fields()[0]!);
-    await userEvent.type(fields()[0]!, '   Capitaine Hook  ');
-    expect(screen.queryByText('14 caractères au plus')).toBeNull();
+    await userEvent.type(fields()[0]!, '   Barbe-Rousse  ');
+    expect(screen.queryByText('12 caractères au plus')).toBeNull();
   });
 
   test('a saved set: rows moved at the keyboard (↑ on the grip), saved in their new order', async () => {

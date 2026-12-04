@@ -136,9 +136,9 @@ Tic-Tac, Zinzin, Grelot) ; le jeu n'est créé qu'à « Créer le jeu ». Chaque
 de robot de la table** (l'avatar gris du robot, l'icône du robot au coin), les dix l'une au-dessus de l'autre, le nom
 **modifiable directement sur sa pastille**. Les lignes MUST pouvoir être **réordonnées comme les choix d'un sondage** :
 une poignée à gauche de chaque pastille qu'on glisse, ou ↑ ↓ sur la poignée (le nouveau rang annoncé). Un jeu MUST avoir
-**10 noms remplis** (pas vides une fois les espaces autour retirés), de **14 caractères au plus**, **tous différents**
+**10 noms remplis** (pas vides une fois les espaces autour retirés), de **12 caractères au plus**, **tous différents**
 (sans tenir compte des majuscules ni des espaces autour) : une pastille fautive MUST être marquée en rouge, sa raison
-écrite sous elle (« Un nom, s'il te plaît », « Déjà pris plus haut », « 14 caractères au plus »), et « Créer le jeu » ou
+écrite sous elle (« Un nom, s'il te plaît », « Déjà pris plus haut », « 12 caractères au plus »), et « Créer le jeu » ou
 « Enregistrer » MUST rester grisé tant qu'il en reste une ; le serveur MUST refuser de même un jeu qui ne suit pas la
 règle. Les espaces en trop d'un nom MUST être retirés à l'enregistrement. L'en-tête MUST offrir : retour, le nom du jeu
 (modifiable, 32 caractères), « Dupliquer » et « Supprimer » (un jeu enregistré). Les noms sont le texte d'un joueur :

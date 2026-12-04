@@ -194,16 +194,16 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
     const create = (names: unknown) => ask(a.s, 'decks:create', { kind: 'bots', name: 'Pirates', back: null, names });
     const twins = await create(PIRATES.map((n, i) => (i === 9 ? '  barbe-noire ' : n)));
     expect(twins.ok).toBe(false);
-    expect((twins as { error: string }).error).toBe('Dix noms remplis et tous différents (14 caractères au plus).');
+    expect((twins as { error: string }).error).toBe('Dix noms remplis et tous différents (12 caractères au plus).');
     expect((await create(PIRATES.map((n, i) => (i === 2 ? '   ' : n)))).ok).toBe(false); // empty
-    expect((await create(PIRATES.map((n, i) => (i === 2 ? 'Capitaine Flint' : n)))).ok).toBe(false); // 15
+    expect((await create(PIRATES.map((n, i) => (i === 2 ? 'Capitaine Nemo' : n)))).ok).toBe(false); // 14
     expect((await create(PIRATES.slice(0, 9))).ok).toBe(false); // 9 names
     expect((await ask(a.s, 'decks:create', { kind: 'bots', name: 'X', back: null, names: null })).ok).toBe(false);
-    const r = await create(PIRATES.map(n => (n === 'Jack' ? '  Jack   le  Borgne ' : n)));
+    const r = await create(PIRATES.map(n => (n === 'Jack' ? '  Jack   Sparrow ' : n)));
     if (!r.ok) throw new Error(r.error);
     const d = r.value as DeckView;
     expect(d).toMatchObject({ kind: 'bots', name: 'Pirates', cards: {} });
-    expect(d.names![1]).toBe('Jack le Borgne'); // cleaned
+    expect(d.names![1]).toBe('Jack Sparrow'); // cleaned
     const moved = await ok<DeckView>(a, 'decks:names', { id: d.id, names: [...PIRATES.slice(1), PIRATES[0]] });
     expect(moved.names).toEqual([...PIRATES.slice(1), PIRATES[0]]);
     expect((await ask(a.s, 'decks:names', { id: d.id, names: [...PIRATES.slice(1), 'jack'] })).ok).toBe(false);

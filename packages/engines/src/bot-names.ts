@@ -1,5 +1,5 @@
 // The robots' names at the card table (openspec: add-decks-app, « Un jeu de noms de robots »): Slopesque's own (the
-// « Classique » set), and the rule of a player's set — 10 names, filled, 14 characters at most, all different (case
+// « Classique » set), and the rule of a player's set — 10 names, filled, 12 characters at most, all different (case
 // and the spaces around left aside). The panel says each name's problem on its pill; the server refuses a set that
 // has one.
 
@@ -18,8 +18,9 @@ export const DEFAULTS = [
 ] as const;
 /** The names of a set. */
 export const COUNT = 10;
-/** A name, at most (once cleaned): a whole name in a seat's pill at 780 and at 360 px. */
-export const MAX = 14;
+/** A name, at most (once cleaned): about what a seat's pill shows whole at 780 px (a Tarot at 4: ≈ 88 px of bold
+ *  12 px); narrower pills cut it with « … » as any name. */
+export const MAX = 12;
 
 /** A name as it is kept: no space around it, a single space between its words. */
 export const clean = (name: string) => name.trim().replace(/\s+/g, ' ');
