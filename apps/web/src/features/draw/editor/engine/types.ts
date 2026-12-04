@@ -5,7 +5,9 @@
 // → `show(doc)` → the engine reconciles its objects with it, by layer id and revision (a layer's object identity: the
 // model shares what did not change). The engine never edits the document; it shows it.
 import type {
+  Cell,
   DrawDocument,
+  FramesLayer,
   Guide,
   Id,
   Layer,
@@ -180,12 +182,19 @@ export interface RenderOptions {
   frame: Id | null;
 }
 
+export interface FramePixelsOptions {
+  maxSide: number | null;
+  frame: Id;
+}
+
 /** Some layers rendered (« Mixer » in a picture, « Pixelliser », the layers panel's thumbnails). */
 export interface LayersRenderOptions {
   /** The longest side (px); null: the box's own pixels (a mix: integer pixels, one per board pixel). */
   maxSide: number | null;
   /** `auto`: WebP 0.92 when every pixel is opaque, else PNG (lossless edges and transparency). */
   type: 'image/png' | 'image/webp' | 'auto';
+  /** The animation frame drawn (an animated layer: its cell on it; frame null: the first) — add-draw-app 4.6. */
+  at?: { doc: DrawDocument; frame: Id | null };
 }
 
 /** A picture rendered: its bytes and its pixels. */
@@ -202,5 +211,10 @@ export interface DrawRenderer {
   /** These layers as they are shown (their transforms, opacity, masks and effects), bottom first, without the
    *  background, in `box` (board px) — added for the layers panel and « Mixer » (add-draw-app 2.17, 2.19). */
   layers(layers: readonly Layer[], blobs: DrawBlobs, box: Rect, o: LayersRenderOptions): Promise<RenderedPicture>;
+  /** An animation's frame as pixels, the still's box at most `maxSide` px (the GIF's frames) — add-draw-app 4.10. */
+  pixels(doc: DrawDocument, blobs: DrawBlobs, o: FramePixelsOptions): Promise<ImageData>;
+  /** A cell of an animated layer — its base, then its stamps — as a PNG at the layer's w × h (a flattening, the
+   *  picture a layer keeps when the animation becomes still) — add-draw-app 4.6. */
+  cell(doc: DrawDocument, blobs: DrawBlobs, layer: FramesLayer, cell: Cell): Promise<RenderedPicture>;
   dispose(): void;
 }

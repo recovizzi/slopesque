@@ -34,7 +34,9 @@ export interface OutputCardProps {
 }
 
 export function OutputCard(p: OutputCardProps) {
-  const size = p.render?.state === 'done' ? p.render.blob.size : null;
+  const r = p.render;
+  const size = r?.state === 'done' ? r.blob.size : r?.state === 'estimated' ? r.bytes : null;
+  const about = r?.state === 'estimated' ? '≈ ' : '';
   const failed = p.render?.state === 'failed';
   const over = size !== null && p.limit !== undefined && size > p.limit;
   return (
@@ -75,7 +77,7 @@ export function OutputCard(p: OutputCardProps) {
             <Meter value={size === null ? 0 : size / p.limit} tone={over ? 'warn' : 'ok'} size="sm" label="Poids" />
           </div>
           <span className="dw-meter-weight">
-            {size === null ? '…' : `${kilo(size)} / ${kilo(p.limit)}`}
+            {size === null ? '…' : `${about}${kilo(size)} / ${kilo(p.limit)}`}
             {over && ' · le serveur l’allégera'}
           </span>
         </Stack>

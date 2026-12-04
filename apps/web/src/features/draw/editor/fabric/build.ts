@@ -3,8 +3,8 @@
 // an ink layer its strokes' outlines (ink.ts), a text a Fabric text (text.ts), an image its decoded picture (a
 // placeholder of its size while it decodes or its font loads: `pending` says when to build it again), a blurring zone
 // what is painted under it (zone.ts). Every kind but a zone is drawn through its eraser mask (mask.ts), then with its
-// effects (effects.ts). An animated layer's frames (M4) are not drawn yet: an empty box of their size stands for them,
-// so they can be chosen and moved.
+// effects (effects.ts). An animated layer is the cell of the frame shown (frames.ts; an empty box of its size without
+// an animation context, or while it decodes).
 import { FabricImage, Group, Path, Rect, type FabricObject } from 'fabric';
 import {
   IDENTITY_MATRIX,
@@ -17,6 +17,7 @@ import {
 } from '@slopesque/draw';
 import type { DrawBlobs } from '../types';
 import { applyEffects } from './effects';
+import { buildFrames, type AnimContext } from './frames';
 import type { ImageCache } from './images';
 import { inkObject } from './ink';
 import { withMask } from './mask';
@@ -34,6 +35,8 @@ export interface Built {
 export interface BuildContext {
   blobs: DrawBlobs;
   images: ImageCache;
+  /** The animation shown (absent: an animated layer is an empty box). */
+  anim?: AnimContext;
 }
 
 /** A path of the document (its paints, its fill rule). */
@@ -54,7 +57,7 @@ function pathObject(p: DocPath): FabricObject | null {
 const gather = (objs: FabricObject[]): FabricObject => (objs.length === 1 ? objs[0] : new Group(objs));
 
 /** A box of the layer's size, drawn by nothing (an image decoding, a kind not drawn yet). */
-const emptyBox = (w: number, h: number) =>
+export const emptyBox = (w: number, h: number) =>
   new Rect({ left: 0, top: 0, width: w, height: h, fill: null, stroke: null, strokeWidth: 0 });
 
 function image(l: ImageLayer, ctx: BuildContext): Built {
@@ -91,9 +94,8 @@ export function buildLayer(layer: Layer, ctx: BuildContext): Built {
       break;
     case 'image':
       return finish(image(layer, ctx), layer);
-    case 'frames': // TODO(M4): the current frame's cell
-      obj = emptyBox(layer.w, layer.h);
-      break;
+    case 'frames':
+      return finish(buildFrames(layer, ctx), layer);
     case 'zone':
       return { obj: new ZoneObject(layer), centre: { x: 0, y: 0 } };
   }

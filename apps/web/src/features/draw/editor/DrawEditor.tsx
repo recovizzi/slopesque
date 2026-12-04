@@ -6,6 +6,8 @@
 import { useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent } from 'react';
 import { cls, DropZone } from '../../../design';
 import { Strip } from './anim/Strip';
+import { useAnimUpkeep } from './anim/upkeep';
+import { FrameThumbs } from './anim/thumbs';
 import { idle, runCommand } from './commands';
 import { createFabric, type FabricKit } from './fabric';
 import { editorHandle } from './handle';
@@ -64,6 +66,7 @@ function EditorView({ kit, onChange, onClose, onSave, title, send, onMessage }: 
   useWriting(store, root);
   const session = useToolSession(store, tools);
   useInkStrokes(tools.includes(brushTool) ? brushTool : undefined);
+  useAnimUpkeep();
   const imports = useImports(m => onMessage?.(m));
   const animated = useEditor(s => s.history.present.timeline !== null);
 
@@ -151,10 +154,18 @@ export function DrawEditor({ profile, document, blobs, handle, ...rest }: DrawEd
       blobs,
       tool: firstTool(toolsFor(profile)),
       renderer: kit.renderer,
+      thumbs: s =>
+        new FrameThumbs(kit.renderer, () => ({ doc: s.getState().history.present, blobs: s.getState().blobs })),
     }),
   );
   useImperativeHandle(handle, () => editorHandle(store, kit.renderer), [store, kit]);
-  useEffect(() => () => kit.renderer.dispose(), [kit]);
+  useEffect(
+    () => () => {
+      store.getState().thumbs?.close();
+      kit.renderer.dispose(); // the animation's bitmaps and composed cells closed with it
+    },
+    [kit, store],
+  );
   return (
     <EditorContext value={store}>
       <EditorView kit={kit} {...rest} />

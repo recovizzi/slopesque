@@ -8,6 +8,8 @@ import { useStore } from '../../../app/store';
 import { useApps } from '../../apps/store';
 import { useAppRequest } from '../../apps/open';
 import type { ReturnPath } from '../../apps/open';
+import { admit, readAnimation, ReduceWindow, type Admitted, type ReadAnimation, type Refused } from '../editor';
+import type { ReductionAnswer } from '../editor';
 import { buildProject, type NewChoice } from './create';
 import { Home } from './Home';
 import { copyName, projectName } from './model';
@@ -37,6 +39,7 @@ export function DrawProjects({ store, profile = FULL_PROFILE }: { store: Project
   const [editing, setEditing] = useState<Editing | null>(null);
   const [creating, setCreating] = useState<Creating | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [reducing, setReducing] = useState<{ admission: Refused; answer(a: ReductionAnswer): void } | null>(null);
   const names = list.projects.map(p => p.name);
 
   /** `then` now, or once a project is deleted when the 10 are taken (`cancel` if not). */
@@ -57,10 +60,26 @@ export function DrawProjects({ store, profile = FULL_PROFILE }: { store: Project
   };
   useAppRequest(APP, r => void startPicture(r.image, r.name, { rotation: r.rotation, back: r.back }));
 
-  const create = async (c: Creating, choice: NewChoice) => {
+  /** An animated picture kept animated: read, then admitted or reduced (the reduction window); null: cancelled;
+   *  `still`: its first picture as a still image. */
+  const animation = async (c: Creating, choice: NewChoice) => {
+    const p = c.picture;
+    if (!choice.animated || !p?.animated || p.vector || !profile.animation) return undefined;
+    const read = await readAnimation(p.blob);
+    if (!read) return 'still'; // not decoded here (Firefox before 133), or one picture: its first picture, still
+    const ask = (admission: Refused) =>
+      new Promise<ReductionAnswer>(resolve => setReducing({ admission, answer: a => (setReducing(null), resolve(a)) }));
+    const admitted = await admit(read.info, profile.animation, ask);
+    return admitted === null ? null : admitted === 'still' ? 'still' : { read, admitted };
+  };
+
+  const create = async (c: Creating, asked: NewChoice) => {
     setCreating({ ...c, busy: true });
     try {
-      const { doc, blobs } = await buildProject(choice, c.picture, profile);
+      const anim: { read: ReadAnimation; admitted: Admitted } | 'still' | null | undefined = await animation(c, asked);
+      if (anim === null) return setCreating({ ...c, busy: false });
+      const choice = anim === 'still' ? { ...asked, animated: false } : asked;
+      const { doc, blobs } = await buildProject(choice, c.picture, profile, anim === 'still' ? undefined : anim);
       const meta = await store.create({ name: projectName(c.picture?.name ?? null, names), doc, blobs });
       setEditing({ meta, doc, blobs, thumbless: true, back: c.back });
       dropPicture(c.picture);
@@ -68,7 +87,7 @@ export function DrawProjects({ store, profile = FULL_PROFILE }: { store: Project
       list.refresh();
     } catch (e) {
       setCreating({ ...c, busy: false });
-      if (asStorageError(e).failure === 'full') withRoom(() => void create(c, choice));
+      if (asStorageError(e).failure === 'full') withRoom(() => void create(c, asked));
       else fail(e);
     }
   };
@@ -124,6 +143,7 @@ export function DrawProjects({ store, profile = FULL_PROFILE }: { store: Project
       />
       {creating && (
         <NewProject
+          key={creating.picture?.url ?? 'blank'}
           picture={creating.picture}
           arrival={creating.arrival}
           busy={creating.busy}
@@ -135,6 +155,7 @@ export function DrawProjects({ store, profile = FULL_PROFILE }: { store: Project
           }}
         />
       )}
+      {reducing && <ReduceWindow admission={reducing.admission} onAnswer={reducing.answer} />}
       {dialog?.kind === 'full' && (
         <FullDialog
           projects={list.projects}

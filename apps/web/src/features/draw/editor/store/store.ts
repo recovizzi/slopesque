@@ -10,6 +10,7 @@ import {
   growCanvas,
   push,
   redo,
+  replacePresent,
   undo,
   type DrawDocument,
   type DrawHistory,
@@ -20,6 +21,8 @@ import {
   type Refusal,
   type ToolId,
 } from '@slopesque/draw';
+import type { ReductionAsk } from '../anim/reduction';
+import type { FrameThumbs } from '../anim/thumbs';
 import type { ChosenNode, DrawEngine, DrawRenderer } from '../engine/types';
 import { followTimeline, startSelection } from '../anim/follow';
 import { measureText } from '../fonts/measure';
@@ -88,6 +91,11 @@ export interface EditorState {
   renaming: Id | null;
   /** The ink stroke chosen inside its layer (null: none; one that left the document counts for none). */
   stroke: ChosenStroke | null;
+  /** The frame strip's thumbnails (null: none, a test) — add-draw-app 4.6. */
+  readonly thumbs: FrameThumbs | null;
+  /** An imported animation past the limits: the reduction window open on it (anim/reduction.ts; set by
+   *  `store.setState`). */
+  reduction: ReductionAsk | null;
 }
 
 export interface EditorActions {
@@ -101,6 +109,9 @@ export interface EditorActions {
   setOptions(tool: ToolId, patch: object): void;
   select(ids: readonly Id[]): void;
   addBlobs(blobs: DrawBlobs): void;
+  /** The present replaced without a step of its own — what follows a step and belongs to it (a cell flattened, an
+   *  animation of one frame made still: anim/upkeep.ts); its undo is the step's. */
+  settle(doc: DrawDocument): void;
   set(
     patch: Partial<
       Pick<
@@ -138,6 +149,7 @@ export interface EditorInit {
   blobs: DrawBlobs;
   tool: ToolId;
   renderer: DrawRenderer | null;
+  thumbs?: (store: EditorStore) => FrameThumbs;
 }
 
 export function createEditorStore(init: EditorInit): EditorStore {
@@ -163,6 +175,8 @@ export function createEditorStore(init: EditorInit): EditorStore {
     layerMenu: null,
     renaming: null,
     stroke: null,
+    thumbs: null,
+    reduction: null,
 
     apply(next, o = {}) {
       if ('ok' in next && !next.ok) {
@@ -204,9 +218,14 @@ export function createEditorStore(init: EditorInit): EditorStore {
       if (!blobs.size) return;
       set({ blobs: new Map([...get().blobs, ...blobs]) });
     },
+    settle(doc) {
+      const history = replacePresent(get().history, doc);
+      if (history !== get().history) set({ history, selection: present(history.present, get().selection) });
+    },
     set,
   }));
   followTimeline(store);
+  if (init.thumbs) store.setState({ thumbs: init.thumbs(store) });
   return store;
 }
 

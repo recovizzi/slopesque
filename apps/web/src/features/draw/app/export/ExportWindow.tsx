@@ -1,7 +1,7 @@
 // The export window (openspec add-draw-app, « Exporter et envoyer »): the preview, the format, the layers' count, then
 // one card per output — the return path's first and in colour when the project came with one, the chat, the room's
 // stickers and emoji, the downloads —, each with the weight measured on the real render. Outputs are listed here by
-// kind of work: the animation (M4) adds its own cards for an animated project.
+// kind of work: an animated project's cards send an animated WebP, its downloads are its own (outputs.ts).
 import type { RefObject } from 'react';
 import { FORMAT_NAMES, type FormatKey } from '@slopesque/draw';
 import { Modal, Stack } from '../../../../design';
@@ -33,6 +33,7 @@ export function ExportWindow({ handle, name, info, format, back, onClose }: Expo
           <div className="dw-export-preview">{preview && <img src={preview} alt="Aperçu de l’export" />}</div>
           <p className="dw-export-meta">
             {info.width} × {info.height} · {FORMAT_NAMES[format]} · {layersLabel(info.layers)}
+            {info.frames > 1 && ` · ${info.frames} images`}
           </p>
         </div>
         <Stack className="dw-outs">

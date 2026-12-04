@@ -4,7 +4,7 @@
 import { useEffect, useRef } from 'react';
 import { rasterBox, type Layer } from '@slopesque/draw';
 import { Icon } from '../../../../design';
-import { useEditor } from '../store/context';
+import { useEditor, useEditorStore } from '../store/context';
 import { KIND_ICONS } from './model';
 
 /** The canvas's pixels (twice its 28 px, for a sharp picture). */
@@ -15,6 +15,7 @@ export function LayerThumb({ layer }: { layer: Layer }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const renderer = useEditor(s => s.renderer);
   const blobs = useEditor(s => s.blobs);
+  const store = useEditorStore();
 
   useEffect(() => {
     const el = canvas.current;
@@ -23,7 +24,11 @@ export function LayerThumb({ layer }: { layer: Layer }) {
     let alive = true;
     const timer = setTimeout(() => {
       renderer
-        .layers([layer], blobs, box, { maxSide: SIDE, type: 'image/png' })
+        .layers([layer], blobs, box, {
+          maxSide: SIDE,
+          type: 'image/png',
+          at: { doc: store.getState().history.present, frame: null },
+        })
         .then(p => createImageBitmap(p.blob))
         .then(bitmap => {
           const ctx = alive ? el.getContext('2d') : null;
@@ -42,7 +47,7 @@ export function LayerThumb({ layer }: { layer: Layer }) {
       alive = false;
       clearTimeout(timer);
     };
-  }, [layer, blobs, renderer]);
+  }, [layer, blobs, renderer, store]);
 
   return (
     <span className="draw-layer-thumb">

@@ -26,6 +26,7 @@
     "dompurify": "^3.5.1",
     "emoji-picker-element": "1.29.1",
     "fabric": "7.4.0",
+    "gifenc": "1.0.3",
     "paper": "0.17.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

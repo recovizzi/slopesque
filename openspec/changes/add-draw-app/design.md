@@ -331,14 +331,28 @@ Précisions du paquet (encre, gomme, mixage, SVG) :
 - **Décoder** : `ImageDecoder` (WebCodecs ; Chrome 94, Firefox 133, l'extension exige 148) dans un worker du paquet
   de l'extension (`new Worker(new URL(…), { type: 'module' })`), images déjà composées, durées (≤ 10 ms → 100 ms).
   Le fichier importé est gardé tel quel et redécodé à l'ouverture. Admission (paquet) : 800 px, 150 images, 20 s,
-  40 Mpx (20 avec `deviceMemory` ≤ 4) ; au-delà, la fenêtre de réduction.
+  40 Mpx (20 avec `deviceMemory` ≤ 4) ; au-delà, la fenêtre de réduction (« Animation trop grande » : « Réduire la
+  taille » coché, « Garder une image sur deux », la coupe dite, « Image fixe (la première) », « Importer »). Le web
+  (`editor/anim/`) : `decode.worker.ts` (un worker par décodage, terminé ensuite ; `tracks.ready` attendu avant de
+  compter les images), `import.ts` (coller, déposer : la fenêtre posée dans le store de l'éditeur), `animated.ts`
+  (lire, la source gardée telle quelle, `addAnimatedLayer` puis `retime`). Depuis l'accueil (« Partir d'une image »,
+  le crayon de la visionneuse), la fenêtre de création s'ouvre avec « Animation » et la taille du fichier (une toile
+  de 800 px au plus). Sans `ImageDecoder` (Firefox avant 133) : la première image, en image fixe.
 - **En mémoire** : les images sources en `ImageBitmap` (fermées à la fermeture du projet), un cache LRU d'environ 16
   images composées, les miniatures de la frise (48 px) une fois ; à la lecture, les calques sous et sur le calque
-  animé sont deux images en cache.
+  animé sont deux images en cache. Le web : `FrameSources` (les bitmaps d'un fichier, seulement les images que
+  les cellules montrent), `CellCache` (le LRU de 16 cellules composées : la source puis ses tampons sur un
+  `OffscreenCanvas`), partagés par le moteur et le rendu ; `FrameThumbs` (`useFrameThumb(frameId)`, 48 px de haut,
+  refaite quand la recette de l'image change, une à la fois) ; tout est fermé avec l'éditeur. L'aplatissement
+  (32 tampons) et le retour au fixe (une seule image) sont faits seuls par `upkeep.ts` dans le pas qui les cause
+  (rien à refaire), par `DrawRenderer.cell`. La vignette d'un calque animé dans la liste : sa première image.
 - **Encoder** : chaque image en WebP fixe (`convertToBlob`, 0,92), assemblées par le multiplexeur du paquet
   (`VP8X` + `ANIM` + un `ANMF` par image, sans mélange ni disposition, octet de bourrage) ; le GIF par **gifenc** dans
   un worker du paquet (palette commune sur une image sur huit, transparence d'un bit, `dispose: 2`), avec une barre
-  de progression. Rejeté : un encodeur WASM (la CSP), un APNG (sharp n'en garde qu'une image), un GIF envoyé (double
+  de progression. Le rendu donne chaque image (`DrawRenderer.still({ frame })`, `pixels` pour le GIF) ; la poignée
+  `animation({ maxSide, as: 'webp' | 'gif', onProgress })` (0 → 1) et `animationWeight({ maxSide })` : la taille
+  **estimée** des cartes (≈ : six images réparties, leur moyenne fois le nombre d'images, plus l'enveloppe),
+  l'animation n'étant rendue qu'à l'envoi ou au téléchargement. Rejeté : un encodeur WASM (la CSP), un APNG (sharp n'en garde qu'une image), un GIF envoyé (double
   perte).
 
 ### 10. Ouvrir une application avec une demande (`features/apps/open.ts`)

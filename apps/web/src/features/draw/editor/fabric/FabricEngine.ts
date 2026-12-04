@@ -20,6 +20,7 @@ import type {
 import type { DrawBlobs } from '../types';
 import { paintBoard, paintOver } from './board';
 import type { BuildContext } from './build';
+import type { CellCache } from './frames';
 import { attachGestures } from './gestures';
 import { handles } from './handles';
 import type { ImageCache } from './images';
@@ -50,6 +51,8 @@ export class FabricEngine implements DrawEngine {
   private snap: Snapper | null = null;
   private guides: readonly Guide[] = [];
   private previewed: PreviewLayers | null = null;
+  private readonly cells: CellCache;
+  private onionOn = false;
 
   readonly view: ViewControl = {
     get: () => this.fview?.get() ?? { zoom: 1 },
@@ -61,8 +64,9 @@ export class FabricEngine implements DrawEngine {
     setFrame: r => this.fview?.setFrame(r),
   };
 
-  constructor(images: ImageCache) {
+  constructor(images: ImageCache, cells: CellCache) {
     this.ctx = { blobs: new Map(), images };
+    this.cells = cells;
   }
 
   mount(host: HTMLElement, theme: EngineTheme) {
@@ -83,7 +87,7 @@ export class FabricEngine implements DrawEngine {
     this.canvas = canvas;
     host.append(canvas.wrapperEl);
     this.fview = new FabricView(canvas, v => this.each(l => l.view?.(v)));
-    this.scene = new LayerScene(canvas, this.ctx, () => this.doc && this.show(this.doc, this.ctx.blobs, null));
+    this.scene = new LayerScene(canvas, this.ctx, () => this.onion(this.onionOn));
     const previewed = new PreviewLayers(canvas, this.ctx);
     this.previewed = previewed;
     canvas.on(
@@ -163,10 +167,10 @@ export class FabricEngine implements DrawEngine {
   }
 
   show(doc: DrawDocument, blobs: DrawBlobs, frame: Id | null) {
-    void frame; // TODO(M4): the frame shown by animated layers
     this.writer?.end(); // a new document ends a writing (reported once Fabric is done)
     this.doc = doc;
     this.ctx.blobs = blobs;
+    this.ctx.anim = doc.timeline ? { doc, frame, onion: this.onionOn, cells: this.cells } : undefined;
     if (!this.canvas || !this.scene || !this.fview) return;
     this.fview.setBoard(doc.canvas.width, doc.canvas.height);
     const scene = this.scene;
@@ -179,8 +183,10 @@ export class FabricEngine implements DrawEngine {
     this.canvas.requestRenderAll();
   }
 
+  /** Also the document shown again as it is (a picture decoded). */
   onion(on: boolean) {
-    void on; // stub (M): replaced by L's
+    this.onionOn = on;
+    if (this.doc) this.show(this.doc, this.ctx.blobs, this.ctx.anim?.frame ?? null);
   }
 
   mode(m: EngineMode) {

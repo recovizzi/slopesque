@@ -36,6 +36,7 @@ const info = (over: Partial<DrawInfo> = {}): DrawInfo => ({
   vectorOnly: true,
   svgBlockers: [],
   frames: 1,
+  frame: null,
   width: 1024,
   height: 1024,
   layers: 7,
@@ -51,7 +52,8 @@ const handleOf = (): { current: DrawEditorHandle } => ({
       stills.push(o.maxSide);
       return Promise.resolve(new Blob([new Uint8Array(WEIGHTS.get(o.maxSide) ?? 1)], { type: o.type }));
     },
-    animation: () => Promise.reject(new Error('M4')),
+    animation: () => Promise.reject(new Error('a still work')),
+    animationWeight: () => Promise.reject(new Error('a still work')),
     svg: () => Promise.resolve('<svg/>'),
   },
 });

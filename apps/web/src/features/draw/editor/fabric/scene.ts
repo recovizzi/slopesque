@@ -8,6 +8,7 @@ import type { FabricObject } from 'fabric';
 import type { DrawDocument, Id, Layer, Pt } from '@slopesque/draw';
 import { buildLayer, type BuildContext } from './build';
 import { effectCaching } from './effects';
+import { framesVariant, shownAt } from './frames';
 import { place } from './place';
 
 /** What the scene needs of Fabric's canvas (a test gives its own). */
@@ -24,7 +25,13 @@ interface Entry {
   centre: Pt;
   /** Its picture decoded since it was built: build it again. */
   stale: boolean;
+  /** What else it was built from (an animated layer: its cell on the frame shown, the onion's; frames.ts). */
+  variant: readonly unknown[];
 }
+
+const variantOf = (layer: Layer, ctx: BuildContext) => (layer.kind === 'frames' ? framesVariant(layer, ctx) : []);
+const sameVariant = (a: readonly unknown[], b: readonly unknown[]) =>
+  a.length === b.length && a.every((x, i) => x === b[i]);
 
 /** The fields that only place or show a layer: changing them never rebuilds its object. */
 const PLACEMENT = new Set<string>(['t', 'name', 'hidden', 'locked', 'opacity']);
@@ -40,12 +47,12 @@ export function contentChanged(prev: Layer, next: Layer): boolean {
 
 /** The object's place, visibility and locks from its layer. A locked layer can be chosen, never moved; a layer whose
  *  ratio is locked has no side handles (its corners keep the ratio). */
-function applyState(obj: FabricObject, layer: Layer, centre: Pt) {
+function applyState(obj: FabricObject, layer: Layer, centre: Pt, shown: boolean) {
   place(obj, layer.t, centre);
   const locked = layer.locked;
   obj.set({
-    visible: !layer.hidden,
-    evented: !layer.hidden,
+    visible: shown,
+    evented: shown,
     opacity: layer.opacity,
     lockMovementX: locked,
     lockMovementY: locked,
@@ -65,6 +72,8 @@ export class LayerScene {
   private readonly ids = new WeakMap<FabricObject, Id>();
   /** Layers a gesture moved: set again from the document at the next `show`. */
   readonly dirty = new Set<Id>();
+  /** The animation's frame last shown: another one sets every layer again (spans). */
+  private frame: unknown = null;
 
   constructor(
     private readonly host: SceneHost,
@@ -96,19 +105,26 @@ export class LayerScene {
         this.entries.delete(id);
         touched.push(id);
       }
+    const frame = this.ctx.anim?.frame ?? null;
+    const reframed = frame !== this.frame;
+    this.frame = frame;
     doc.layers.forEach((layer, i) => {
       const e = this.entries.get(layer.id);
-      if (!e || e.stale || contentChanged(e.layer, layer)) {
+      const variant = variantOf(layer, this.ctx);
+      if (!e || e.stale || contentChanged(e.layer, layer) || !sameVariant(e.variant, variant)) {
         const built = buildLayer(layer, this.ctx);
         if (e) this.host.remove(e.obj);
         this.host.insertAt(i, built.obj);
-        this.entries.set(layer.id, { layer, obj: built.obj, centre: built.centre, stale: false });
+        this.entries.set(layer.id, { layer, obj: built.obj, centre: built.centre, stale: false, variant });
         this.ids.set(built.obj, layer.id);
-        applyState(built.obj, layer, built.centre);
-        void built.pending?.then(() => this.settled(layer.id, built.obj));
+        applyState(built.obj, layer, built.centre, shownAt(this.ctx, layer));
+        void built.pending?.then(
+          () => this.settled(layer.id, built.obj),
+          () => undefined,
+        );
         touched.push(layer.id);
-      } else if (e.layer !== layer || this.dirty.has(layer.id)) {
-        applyState(e.obj, layer, e.centre);
+      } else if (e.layer !== layer || this.dirty.has(layer.id) || reframed) {
+        applyState(e.obj, layer, e.centre, shownAt(this.ctx, layer));
         e.layer = layer;
         touched.push(layer.id);
       }

@@ -19,9 +19,10 @@ vi.mock('../editor', async () => {
     DrawEditor(p: Props) {
       useImperativeHandle(p.handle, () => ({
         document: () => p.document,
-        info: () => ({ vectorOnly: true, svgBlockers: [], frames: 1, width: 1, height: 1, layers: 0 }),
+        info: () => ({ vectorOnly: true, svgBlockers: [], frames: 1, frame: null, width: 1, height: 1, layers: 0 }),
         still,
-        animation: () => Promise.reject(new Error('M4')),
+        animation: () => Promise.reject(new Error('still')),
+        animationWeight: () => Promise.resolve(0),
         svg: () => Promise.resolve(null),
       }));
       const next = { ...empty({ format: 'emoji', background: null, animated: false }) };

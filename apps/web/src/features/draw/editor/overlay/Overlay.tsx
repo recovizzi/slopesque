@@ -3,6 +3,7 @@
 // colours then the tool's options at the bottom left, the layers against the right edge above the round buttons, the
 // layer limit's message near the tools, the help. Its places: editor.css (`is-narrow`: 360 px; `is-low`: a low panel).
 import type { ReactNode } from 'react';
+import { ReductionHost } from '../anim/ReductionHost';
 import { LayersPanel } from '../layers/LayersPanel';
 import { useEditor } from '../store/context';
 import type { ToolDef } from '../tools/types';
@@ -38,6 +39,7 @@ export function Overlay({ tools, title, send, onSave, onClose, narrow, low }: Ov
       <LayersPanel folded={narrow || low} />
       <CornerBar send={send} />
       <HelpWindow tools={tools} />
+      <ReductionHost />
     </>
   );
 }
