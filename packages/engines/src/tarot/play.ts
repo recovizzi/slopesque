@@ -75,9 +75,11 @@ export function play(t: Tarot, id: string, card: TCard) {
     t.winners.length > 0 &&
     t.winners.every(x => side(x) === side(t.trick[0]!.by));
   const w = excuseSlam ? t.trick[0]!.by : winner(t.trick);
+  // the Excuse stays with its owner's camp (the half point given in exchange: the count); played to the last trick,
+  // outside a chelem, it changes camp (FFT), whoever takes the trick
+  const other = (x: string) => (!side(x) ? t.taker! : side(w) ? t.seats.find(s => !side(s))! : w);
   for (const p of t.trick) {
-    // the Excuse stays with its owner's side (on the last trick: to the trick's winner)
-    const to = p.card.kind === 'excuse' && !last ? p.by : w;
+    const to = p.card.kind !== 'excuse' ? w : !last ? p.by : excuseSlam ? w : other(p.by);
     t.won[to].push(p.card);
   }
   t.tricks[w].push(t.trick);

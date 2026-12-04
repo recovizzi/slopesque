@@ -20,6 +20,21 @@ function petitAuBout(t: Tarot): 'taker' | 'defense' | null {
   return null;
 }
 
+/** The Excuse's exchange, for the taker's camp (FFT): played before the last trick into a trick the other camp took,
+ *  its camp keeps it and gives the trick's winners a half-point card — −0,5 when it is the taker's camp's, +0,5 when
+ *  the defence's, else 0. Counted in points: the cards stay in the piles as played. */
+export function excuseExchange(t: Tarot) {
+  const side = sideOf(t),
+    lastW = t.winners.at(-1),
+    last = lastW ? t.tricks[lastW]!.at(-1) : undefined;
+  for (const [w, tricks] of Object.entries(t.tricks))
+    for (const tr of tricks) {
+      const ex = tr.find(p => p.card.kind === 'excuse');
+      if (ex && tr !== last && side(ex.by) !== side(w)) return side(ex.by) ? -0.5 : 0.5;
+    }
+  return 0;
+}
+
 /** The deal's value step by step, signed for the taker (negative when he fell): the contract's base (25) and the gap
  *  to the points to make (rounded), the Petit au bout (±10), all of them × the contract's multiplier (`deal`); then the
  *  poignées and the chelem, not multiplied. `score` is their sum: the result's `score`. */
@@ -58,7 +73,7 @@ export function count(t: Tarot) {
   const mine = [...t.won[taker], ...(partner ? t.won[partner] : []), ...(BIDS[bidT].dog === 'defence' ? [] : t.ecart)];
   const bouts = mine.filter(isBout).length,
     need = NEED[bouts],
-    made = points(mine),
+    made = points(mine) + excuseExchange(t),
     won = made >= need,
     sign = won ? 1 : -1;
   const petit = petitAuBout(t),
