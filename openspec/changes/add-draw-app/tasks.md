@@ -30,7 +30,7 @@ Le panneau
 - [x] 1.10 [web] Registre : `housekeep` (chargé à part, lancé au chargement des applications), `foldChatBelow` (volet
       replié, pas de nouveau repli une fois rouvert) dans `App.tsx` ; tests ; `draw` remplacé par `esn` dans les tests
       « Bientôt »
-- [ ] 1.11 [web] `lib/idb.ts` (ouvrir, monter de version, transaction, requête → promesse, lister les bases) ; tests
+- [x] 1.11 [web] `lib/idb.ts` (ouvrir, monter de version, transaction, requête → promesse, lister les bases) ; tests
       (fake-indexeddb, Apache-2.0, en dépendance de dev)
 - [x] 1.12 [web] Bibliothèque : `icons-draw.tsx` (les ≈ 54 icônes), `Switch`, jeton `--control-overlay`,
       `IconButton size="lg"`, `Toolbar size="lg"`, `Button tone="glass"` ; `?kit`, tests, `LIBRARY_CLASSES`
@@ -53,11 +53,11 @@ L'éditeur et l'application
 - [ ] 1.19 [web] Sélection (V) : choisir, déplacer, tourner (Maj 15°), redimensionner, proportions bloquées, flèches ;
       opérations au relâcher
 - [ ] 1.20 [web] Formes (U, R, O, L) : six formes, principale / secondaire, Maj, Alt, options
-- [ ] 1.21 [web] `draw/app/storage/` : base par portée, projets et blobs, une transaction par enregistrement, 10
-      projets, 40 Mo, `persist`, `estimate`, quota, mémoire seule ; l'entretien des 30 jours (toutes les bases) ; tests
-- [ ] 1.22 [web] Accueil (deux départs, « Mes projets », cartes, « ⋯ », 11e projet) ; enregistrement (1 s, `pagehide`,
+- [x] 1.21 [web] `draw/app/storage/` : base par portée, projets et blobs, une transaction par enregistrement, 10
+      projets, 40 Mo, `persist`, le poids des projets sur l'accueil, quota, mémoire seule ; l'entretien des 30 jours (toutes les bases) ; tests
+- [x] 1.22 [web] Accueil (deux départs, « Mes projets », cartes, « ⋯ », 11e projet) ; enregistrement (1 s, `pagehide`,
       Enregistrer, Fermer) ; registre : Dessin prête, `layout: 'fill'`, texte de fermeture
-- [ ] 1.23 [web] Fenêtre de création : format, « Animation », fond (et « Autre… »), aperçu ; image contenue ;
+- [x] 1.23 [web] Fenêtre de création : format, « Animation », fond (et « Autre… »), aperçu ; image contenue ;
       précompression des imports
 - [ ] 1.24 [web] `DrawRenderer` (StaticCanvas depuis le document), export de base : télécharger PNG et WebP
 - [ ] 1.25 [e2e] Premières étapes `draw/` : ouvrir Dessin, créer, une forme, enregistrer, rouvrir, télécharger ;

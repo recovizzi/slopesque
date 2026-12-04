@@ -261,6 +261,10 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             viewer/ : la visionneuse d'image ; video/ : le lecteur YouTube, gardé hors du message)
             poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
             rooms/  account/  palmares/  credit/  vote/  activity-picker/
+            draw/ (Dessin, add-draw-app : editor/ — l'éditeur réutilisable, son contrat dans types.ts —, app/ —
+            l'application : DrawApp, l'accueil et ses cartes, la fenêtre de création — format, « Animation », fond —,
+            l'enregistrement (useSaver), request.ts — la demande `draw` d'une autre application —, storage/ — les
+            projets sur l'appareil, une base IndexedDB par portée, ou en mémoire seulement ; l'entretien des 30 jours)
             decks/ (Paquets de cartes, add-decks-app : la table des créations — cartes posées, lancées, rangées —,
             un jeu d'atouts et ses 22 cartes, le cadrage d'une image, un dos, un jeu de noms de robots — les pastilles de
             la table, `BotPills` — ; « Apparence des cartes » dans « Partie »)
@@ -283,7 +287,7 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             le lecteur et l'aperçu —, DocCard (la carte dans le chat), convert.ts (éditeur ↔ document v1), open.ts
             (brouillon, mise de côté, modification de 15 min))
 lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), durées (time.ts), liens, emoji, appareil,
-            caches, géométrie, sortie du son du panneau (sound-output.ts : un AudioContext partagé, le gain général),
+            caches, géométrie, IndexedDB (idb.ts : notre enveloppe à promesses), sortie du son du panneau (sound-output.ts : un AudioContext partagé, le gain général),
             messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
             mentions, réglage, ton — est celle de @slopesque/shared, partagée avec la bulle de l'icône)
             (sans DOM, sauf la copie de secours clipboard.ts, l'image allégée light-image.ts et image-file.ts : le
