@@ -174,7 +174,7 @@
   right: calc(100% + var(--space-3));
   bottom: 0;
   z-index: var(--z-pop);
-  min-width: 240px;
+  width: max-content;
   animation: draw-rise var(--duration) ease-out;
 }
 .draw-layerbox.is-open .draw-layer-menu {

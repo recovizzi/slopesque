@@ -2,7 +2,7 @@
 // `limit` and `layers-drawer` scenes): one row per layer, the top one first (LayerRow), reordered by their handles
 // (the library's `useSortable`: drag, or ↑ / ↓ on a handle), the count « 7/10 » (in the warning colour when full),
 // the « ⋯ » of a layer beside the panel (LayerMenu). Narrow or low, the panel is a pill « Calques 7/10 » that opens it
-// as a drawer (its own « Fermer »; Échap or a click outside close it too).
+// as a drawer (its own « Fermer »; Échap or a click outside close the « ⋯ » first, then the drawer).
 import { useRef } from 'react';
 import { Button, Glass, Icon, IconButton, ScrollArea, cls, useDismiss, useSortable } from '../../../../design';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
@@ -58,11 +58,13 @@ export function LayersPanel({ folded }: { folded: boolean }) {
   const known = useEditor(s => s.history.present.layers.some(l => l.id === s.layerMenu));
   const box = useRef<HTMLDivElement>(null);
   const shown = !folded || open;
-  const close = () => store.getState().set(folded ? { layerMenu: null, layersOpen: false } : { layerMenu: null });
-  useDismiss(box, close, (folded && open) || menu !== null);
+  const fold = () => store.getState().set({ layerMenu: null, layersOpen: false, renaming: null });
+  // Échap or a click outside: the « ⋯ » first, then the drawer
+  const dismiss = () => (store.getState().layerMenu ? store.getState().set({ layerMenu: null }) : fold());
+  useDismiss(box, dismiss, (folded && open) || menu !== null);
   return (
     <div ref={box} className={cls('draw-layerbox', folded && 'is-folded', folded && open && 'is-open')}>
-      {shown && <Panel onClose={folded ? close : null} />}
+      {shown && <Panel onClose={folded ? fold : null} />}
       {shown && menu && known && <LayerMenu key={menu} row={menu} />}
       {!shown && (
         <Button
