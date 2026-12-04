@@ -3,7 +3,7 @@
 // picture's sheet and its actions, the confirmations (always to delete; renaming another's says whose it is; my own
 // emoji renamed at once), offline, a full library.
 import type { AccountView, EmojiView, MemberView, RoomState, StickerView } from '@slopesque/shared';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -22,6 +22,7 @@ const { NO_APPS } = await import('../apps/model');
 const { forget } = await import('../apps/memory');
 const { onChatInsert } = await import('../chat/insert');
 const { StickersApp } = await import('./StickersApp');
+const { openLibrary } = await import('./open');
 
 const base = { w: 64, h: 64, bytes: 12_000, updatedBy: null, updatedAt: null };
 const sticker = (id: string, at: number, animated = false, by = 'lea'): StickerView => ({
@@ -118,6 +119,18 @@ test('the emoji’s search: the names that hold it, the part found marked, « N 
   await userEvent.type(screen.getByRole('searchbox'), 'xyz');
   expect(screen.getByText('Aucun emoji ne s’appelle « chxyz » dans ce salon.')).toBeTruthy();
   await userEvent.click(screen.getByRole('button', { name: 'Effacer la recherche' }));
+  expect(tiles()).toHaveLength(3);
+});
+
+test('« Gérer » from the chat: the app open takes the tab asked, its grid (the sheet open closed)', async () => {
+  render(<StickersApp />);
+  await userEvent.click(tiles()[1]!);
+  expect(tiles()).toHaveLength(0);
+  act(() => openLibrary('emoji'));
+  expect(tab(/^Emoji/).getAttribute('aria-selected')).toBe('true');
+  expect(tiles().map(t => t.dataset.emoji)).toHaveLength(3);
+  act(() => openLibrary('stickers'));
+  expect(tab(/^Stickers/).getAttribute('aria-selected')).toBe('true');
   expect(tiles()).toHaveLength(3);
 });
 

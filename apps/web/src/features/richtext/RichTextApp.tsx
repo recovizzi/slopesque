@@ -10,6 +10,7 @@ import { useStore } from '../../app/store';
 import { EmptyState, ScrollArea, TextInput } from '../../design';
 import { SuggestionList } from '../chat/composer/Suggestions';
 import { useAppMemory } from '../apps/api';
+import { useAppRequest } from '../apps/open';
 import { EditBanner } from './EditBanner';
 import { Insert } from './editor/Insert';
 import { LinkDialog } from './editor/LinkDialog';
@@ -17,7 +18,7 @@ import { Tools } from './editor/Tools';
 import { useSuggest } from './editor/useSuggest';
 import { Footer } from './Footer';
 import { APP, blockReason, SAVED, SENT } from './model';
-import { endDocEdit, type DocEditing } from './open';
+import { endDocEdit, takeDocEdit, type DocEditing } from './open';
 import { leaveReader, openPreview } from './reader/store';
 import { RICH_DOC_LIMITS, docChars } from '@slopesque/shared';
 import { useDocEditor } from './useDocEditor';
@@ -26,6 +27,7 @@ import { useShort } from './useShort';
 export function RichTextApp() {
   const room = useStore(s => s.room?.room.key);
   const [editing] = useAppMemory<DocEditing | null>(APP, 'editing', null);
+  useAppRequest(APP, takeDocEdit); // after the editor's effects: its draft kept first (open.ts onFlush)
   if (!room) return <EmptyState icon="richText">Rejoins un salon pour y envoyer un document.</EmptyState>;
   return <DocEditor key={editing ? `edit:${editing.room}:${editing.id}` : 'draft'} room={room} editing={editing} />;
 }
