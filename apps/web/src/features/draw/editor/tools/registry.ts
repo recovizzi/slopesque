@@ -2,6 +2,8 @@
 // file (tools/<tool>.ts(x), its `ToolDef`) and one line here. What a mounting shows is this list filtered by its
 // profile: the column, the « ⋯ », the keys, the help.
 import type { EditorProfile, ToolId } from '@slopesque/draw';
+import { penTool } from './pen';
+import { pointsTool } from './points';
 import { selectTool } from './select';
 import { shapesTool } from './shapes';
 import type { ToolDef, ToolKey } from './types';
@@ -9,7 +11,9 @@ import { handTool, zoomTool } from './view-tools';
 
 export const TOOLS: readonly ToolDef[] = [
   selectTool,
-  // TODO(M2): points (A), pen (P), brush (B), eraser (E)
+  pointsTool,
+  penTool,
+  // TODO(M2): brush (B), eraser (E)
   shapesTool,
   // TODO(M2): text (T); rare: bucket (G), eyedropper (I), canvas (C), zone (K)
   handTool,

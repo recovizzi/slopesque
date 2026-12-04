@@ -85,6 +85,7 @@ function EditorView({ kit, onChange, onClose, onSave, title, send }: ViewProps) 
       if (!e.repeat) s.engine?.space(true);
       return;
     }
+    if (session.current?.key?.(e)) return void e.preventDefault();
     const c = commandFor(e, tools);
     if (!c) return;
     // Escape stays free: an open popover or menu of the overlay closes too
