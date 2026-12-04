@@ -23,11 +23,11 @@ Le modèle
 
 Le panneau
 
-- [ ] 1.8 [web] `features/apps/open.ts` : `AppRequests`, `openApp`, `useAppRequest`, `ReturnPath` ; abandon à
+- [x] 1.8 [web] `features/apps/open.ts` : `AppRequests`, `openApp`, `useAppRequest`, `ReturnPath` ; abandon à
       l'annulation de la 6e et à la fermeture ; tests
-- [ ] 1.9 [web] Migrations : Navigateur (`openInBrowser`), Stickers et emoji (`openLibrary`), Texte riche
+- [x] 1.9 [web] Migrations : Navigateur (`openInBrowser`), Stickers et emoji (`openLibrary`), Texte riche
       (`openDocEdit`), Paquets de cartes, `/apps` ; leurs tests gardés verts
-- [ ] 1.10 [web] Registre : `housekeep` (chargé à part, lancé au chargement des applications), `foldChatBelow` (volet
+- [x] 1.10 [web] Registre : `housekeep` (chargé à part, lancé au chargement des applications), `foldChatBelow` (volet
       replié, pas de nouveau repli une fois rouvert) dans `App.tsx` ; tests ; `draw` remplacé par `esn` dans les tests
       « Bientôt »
 - [ ] 1.11 [web] `lib/idb.ts` (ouvrir, monter de version, transaction, requête → promesse, lister les bases) ; tests

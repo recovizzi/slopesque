@@ -224,19 +224,26 @@ un `switch` par outil dans l'éditeur.
 export interface AppRequests {} // chaque application l'augmente dans son module :
 // declare module '../apps/open' { interface AppRequests { draw: DrawRequest } }
 export interface ReturnPath { label: string; icon: IconName; deliver(file: Blob): Promise<string | null> } // erreur ou null
-export function openApp<K extends keyof AppRequests>(id: K, request: AppRequests[K]): void;
+export type AppWithRequests = keyof AppRequests & string;
+export function openApp<K extends AppWithRequests>(id: K, request: AppRequests[K]): void;
 export function openApp(id: string): void; // sans demande
-export function useAppRequest<K extends keyof AppRequests>(id: K, take: (r: AppRequests[K]) => void): void;
+export function useAppRequest<K extends AppWithRequests>(id: K, take: (request: AppRequests[K]) => void): void;
 ```
 
 `openApp` lance l'application (`launch`, la confirmation de la 6e comprise) ; la demande attend **en mémoire** (un
 `Blob` y tient ; jamais le localStorage) jusqu'à ce que l'application la prenne : à son montage, ou aussitôt si elle
-est montée. Une demande par application (la dernière gagne) ; abandonnée si la confirmation est annulée ou
-l'application fermée. Une demande peut porter une **sortie de retour** (`ReturnPath`) : la « sortie mise en avant » de
-Dessin. Migrés : le Navigateur (`openInBrowser` → `{ url }`), Stickers et emoji (`openLibrary` → `{ tab }`), le Texte
-riche (`openDocEdit` → la demande de modification ; l'application pose elle-même sa mémoire), Paquets de cartes et
-`/apps` (sans demande). Le modèle est celui de `CardGameViews` côté serveur (fusion de déclarations). Rejeté : un bus
-d'événements non typé ; la mémoire des applications (JSON, pas de `Blob`, effacée à la fermeture).
+est montée (montée mais masquée comprise ; une seule prise par demande, même sous le double montage de StrictMode).
+Une demande par application (la dernière gagne) ; elle vit tant que son application est ouverte ou demandée (la
+confirmation de la 6e en cours) : abandonnée si la confirmation est annulée ou l'application fermée (à la main, après
+une semaine, autre compte). La réponse « Fermer et ouvrir » efface la question en même temps qu'elle ouvre
+l'application, jamais avant (sinon la demande serait abandonnée entre les deux). `prendre` est lu par
+`useEffectEvent` ; un seul preneur par application (le dernier monté). Une demande peut porter une **sortie de
+retour** (`ReturnPath`) : la « sortie mise en avant » de Dessin. Migrés : le Navigateur (`openInBrowser` → `{ url, fallback }`, sa file en module retirée), Stickers et emoji
+(`openLibrary` → `{ tab }` ; l'application pose elle-même son onglet et ferme sa fiche), le Texte riche (`openDocEdit`
+demande d'abord `doc:edit-open` au serveur, puis ouvre avec `{ editing, draft }` ; l'application la prend par
+`takeDocEdit` — son brouillon gardé puis mis de côté, le document à sa place, la modification notée —, après les
+effets de l'éditeur), Paquets de cartes et `/apps` (sans demande). Le modèle est celui de `CardGameViews` côté
+serveur (fusion de déclarations). Rejeté : un bus d'événements non typé ; la mémoire des applications (JSON, pas de `Blob`, effacée à la fermeture).
 
 ### 11. Le stockage sur l'appareil
 
@@ -257,12 +264,18 @@ d'événements non typé ; la mémoire des applications (JSON, pas de `Blob`, ef
 
 - `AppDef.housekeep?: () => Promise<void>` : chargé à la demande (un petit morceau, pas celui de l'application),
   lancé quand les applications se chargent (ouverture du panneau, changement de compte ou de serveur), l'application
-  ouverte ou non. Celui de Dessin supprime les projets de plus de 30 jours de **toutes** les bases `slp-draw:*`.
+  ouverte ou non (`load` du store des applications, un compte connu ; jamais attendu ; un échec écrit une fois par
+  application dans la console, réessayé au chargement suivant : `features/apps/housekeep.ts`). Celui de Dessin
+  supprime les projets de plus de 30 jours de **toutes** les bases `slp-draw:*`.
   Rejeté : un appel écrit pour Dessin dans `App.tsx` ; une alarme du service de l'extension (le schéma du projet dans
   les scripts de l'extension, pour rien : personne ne voit un projet entre deux ouvertures du panneau).
 - `AppDef.foldChatBelow?: number` : la largeur de panneau sous laquelle afficher l'application replie le volet de
   gauche (Dessin : 900). Rouvert à la main pendant qu'elle est affichée, il ne se replie plus pour elle jusqu'à sa
-  fermeture. Rejeté : Dessin qui replie lui-même le volet (l'état du volet est celui de la coque, `App.tsx`).
+  fermeture (une « ouverture » : l'application et son heure d'ouverture ; rouverte, elle replie de nouveau). La largeur
+  est celle de la fenêtre du panneau au moment où l'application s'affiche ; un rouvert par le chat lui-même (un vote,
+  un texte inséré) compte comme à la main. L'état du volet reste celui de la coque (`App.tsx`), par un crochet
+  `useLeftDrawer(appAffichée)` de `features/apps/fold.ts` (le repli décidé pendant le rendu, sans effet). Rejeté :
+  Dessin qui replie lui-même le volet.
 
 ### 13. La bibliothèque
 
