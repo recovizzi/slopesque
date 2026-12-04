@@ -78,3 +78,5 @@ export * from './anim/cells.js';
 export * from './anim/recipe.js';
 export * from './anim/admission.js';
 export * from './anim/import.js';
+export { muxAnimatedWebp, readStillWebp, WebpMuxError } from './anim/webp-mux.js';
+export type { MuxOptions, StillWebp, WebpFrame, WebpMuxErrorCode } from './anim/webp-mux.js';
