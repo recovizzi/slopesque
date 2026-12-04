@@ -102,6 +102,14 @@ describe('the bucket and the eyedropper', () => {
     expect(t.doc().palette.secondary).toBe('#222222ff');
   });
 
+  test('taken from the secondary’s swatches, the eyedropper sets the secondary (Alt or Maj: still the secondary)', () => {
+    const t = bench(eyedropperTool, blank(), { sample: () => '#333333ff' });
+    t.store.getState().setOptions('eyedropper', { role: 'secondary' });
+    const primary = t.doc().palette.primary;
+    t.drag([{ x: 1, y: 1 }]);
+    expect(t.doc().palette).toMatchObject({ primary, secondary: '#333333ff' });
+  });
+
   test('off the board, the eyedropper changes nothing', () => {
     const t = bench(eyedropperTool, blank());
     const before = t.doc();

@@ -5,6 +5,7 @@
 import { opaqueHex, QUICK_SWATCHES, type ColourRole, type Rgba } from '@slopesque/draw';
 import { ColorPicker, Glass, IconButton, Pressable, cls, cssVars } from '../../../../design';
 import { useEditor, useEditorStore } from '../store/context';
+import type { EyedropperOptions } from '../tools/eyedropper';
 import { toolById, toolsFor } from '../tools/registry';
 import { COLOUR_NAMES } from './colour-names';
 
@@ -13,11 +14,6 @@ export interface SwatchesProps {
   onPick: (colour: Rgba) => void;
   onAdvanced: () => void;
   onClose: () => void;
-}
-
-/** The option of the Pipette tool saying which colour it takes (the editor's store carries it to the tool). */
-export interface EyedropperTarget {
-  role: ColourRole;
 }
 
 function Chips({ colours, current, onPick }: { colours: readonly Rgba[]; current: Rgba; onPick: (c: Rgba) => void }) {
@@ -44,7 +40,7 @@ export function Swatches({ role, onPick, onAdvanced, onClose }: SwatchesProps) {
   const current = palette[role];
   const takeFromCanvas = () => {
     const s = store.getState();
-    s.setOptions('eyedropper', { role } satisfies EyedropperTarget);
+    s.setOptions('eyedropper', { role } satisfies EyedropperOptions);
     s.setTool('eyedropper');
     onClose();
   };

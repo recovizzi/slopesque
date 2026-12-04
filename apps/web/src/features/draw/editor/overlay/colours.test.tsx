@@ -1,35 +1,19 @@
 // @vitest-environment happy-dom
 // The colour bar: its swatches (a pick recolours the chosen layers by the rule, one step; the recent colours; the
 // code; the eyedropper told which colour it takes), X and D, and the advanced colour (its effects set, kept, taken off).
-import { QUICK_SWATCHES, type DrawDocument, type ShapeLayer } from '@slopesque/draw';
+import { FULL_PROFILE, QUICK_SWATCHES, type DrawDocument, type ShapeLayer } from '@slopesque/draw';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { EditorContext } from '../store/context';
 import type { EditorStore } from '../store/store';
 import { storeOf, withRects } from '../test/docs';
 
-const tools = vi.hoisted(() => ({ eyedropper: false }));
-vi.mock('../tools/registry', async original => {
-  const real = await original<typeof import('../tools/registry')>();
-  const pipette = { id: 'eyedropper', label: 'Pipette', keys: [{ key: 'i', label: 'Pipette' }] };
-  return {
-    ...real,
-    toolsFor: (...a: Parameters<typeof real.toolsFor>) => [
-      ...real.toolsFor(...a),
-      ...(tools.eyedropper ? [pipette] : []),
-    ],
-  };
-});
+import { ColourBar } from './ColourBar';
 
-const { ColourBar } = await import('./ColourBar');
+afterEach(cleanup);
 
-afterEach(() => {
-  cleanup();
-  tools.eyedropper = false;
-});
-
-function mount(doc: DrawDocument = withRects(2), chosen = 1, editorKey = () => {}) {
-  const store = storeOf(doc);
+function mount(doc: DrawDocument = withRects(2), chosen = 1, editorKey = () => {}, profile = FULL_PROFILE) {
+  const store = storeOf(doc, profile);
   store.getState().select(doc.layers.slice(0, chosen).map(l => l.id));
   render(
     <EditorContext value={store}>
@@ -103,7 +87,6 @@ describe('the swatches', () => {
   });
 
   test('the eyedropper (when the profile has it) becomes the tool, told which colour it takes', () => {
-    tools.eyedropper = true;
     const { store } = mount();
     const pop = open('Couleur secondaire');
     fireEvent.click(within(pop).getByRole('button', { name: 'Pipette (I)' }));
@@ -113,7 +96,7 @@ describe('the swatches', () => {
   });
 
   test('no eyedropper without its tool', () => {
-    mount();
+    mount(withRects(2), 1, () => {}, { ...FULL_PROFILE, tools: FULL_PROFILE.tools.filter(t => t !== 'eyedropper') });
     expect(within(open('Couleur principale')).queryByRole('button', { name: 'Pipette (I)' })).toBeNull();
   });
 });
