@@ -176,7 +176,11 @@ interface DrawEngine {
   editing(): boolean; // un texte en cours d'écriture : les raccourcis s'effacent
   on(e: EngineEvents): () => void; // transformed(changes), selection(ids), pointer(e en coordonnées du document), view
 }
-interface DrawRenderer { still(doc, blobs, o): Promise<Blob>; dispose(): void } // frame(…) : avec l'animation (M4)
+interface DrawRenderer {
+  still(doc, blobs, o): Promise<Blob>; // frame(…) : avec l'animation (M4)
+  layers(layers, blobs, box, o: { maxSide; type: 'image/png' | 'image/webp' | 'auto' }): Promise<{ blob; w; h }>;
+  dispose(): void;
+}
 ```
 
 Un seul sens d'écriture : Fabric → opération → document → `show` → Fabric. Les couleurs des poignées et des repères
@@ -231,6 +235,16 @@ Précisions du paquet (encre, gomme, mixage, SVG) :
   `applyBoolean` reçoit le chemin de paper.js (sur la planche) et prend les couleurs, l'opacité et les effets du
   calque du dessus. Refus : moins de deux calques montrés, un calque verrouillé, un calque animé (« Mixer dans
   l'animation »), des plages différentes, ce que le profil ne permet pas ; Pixelliser refuse aussi une zone floue.
+- **Le mixage dans l'éditeur** (`editor/layers/mix.ts`, `editor/geometry/boolean.ts`) : une image de mixage est rendue
+  par `DrawRenderer.layers` dans la boîte entière du plan, un pixel par pixel de la planche (côté ≤ celui du profil),
+  en WebP 0,92 si tout est opaque, sinon en PNG (bords et transparence sans perte) ; son id est le SHA-256 de ses
+  octets (`lib/blob-id.ts`, comme les imports de l'application), son blob entre dans le magasin avant l'opération. Un
+  calque pixellisé est rendu avec le `t` du plan (droit). Si le document a changé pendant le rendu ou le chargement de
+  paper.js, le résultat est abandonné ; un mixage à la fois. Combiner : chaque source est l'union de ses chemins (un
+  chemin composé par chemin, sa règle de remplissage gardée) ; un sous-chemin ouvert compte s'il est rempli (le
+  remplissage le ferme), pas s'il n'est que tracé (une ligne n'a pas d'aire) ; au retour, le genre d'un nœud se lit
+  sur ses poignées (alignées : lisse ; de même longueur aussi : symétrique ; sinon angle). Vérifié dans Chromium
+  (avant / après au pixel, 100 % et ajusté) : < 0,22 % de pixels différents, bords lissés seulement.
 - **SVG** (`svg/`) : `toSvg(doc, fonts, { measure })` — « Libre » recadré sur son contenu ; un calque = un groupe
   sur la planche (opacité, filtre : ombre `feDropShadow`, flou `feGaussianBlur`, dans l'ordre des effets) autour d'un
   groupe à sa matrice (masque SVG en coordonnées locales : opaque, `erase` en noir, `restore` en blanc, bords flous

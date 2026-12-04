@@ -86,10 +86,10 @@ L'éditeur et l'application
       la sélection, croisement animé
 - [ ] 2.16 [web] Couleur avancée : `ColorPicker`, opacité, effets Ombre, Dégradé, Flou (Vitré, Grain « Bientôt »),
       aperçu sur damier, réglables sur le calque
-- [ ] 2.17 [web] Panneau des calques : lignes, glisser (`Sortable`), Alt+↑ / ↓, œil, verrou, renommer (double-clic,
+- [x] 2.17 [web] Panneau des calques : lignes, glisser (`Sortable`), Alt+↑ / ↓, œil, verrou, renommer (double-clic,
       F2), « ⋯ », message du 11e calque
 - [x] 2.18 [draw] `planMix` : vecteur composé (transformations dans les points), booléen, image ; tests
-- [ ] 2.19 [web] Mixer en vecteur, Combiner (paper-core à la demande), Mixer en image et Pixelliser sans saut (pixels
+- [x] 2.19 [web] Mixer en vecteur, Combiner (paper-core à la demande), Mixer en image et Pixelliser sans saut (pixels
       entiers, angle rendu autour du centre) ; vérification au pixel en e2e
 - [ ] 2.20 [web] Aide : `RulesModal`, une section par outil (depuis le registre), exemples dessinés, raccourcis ; ?, F1
 - [ ] 2.21 [web] Raccourcis seulement avec le focus (ignorés dans un champ et pendant l'écriture d'un texte)
