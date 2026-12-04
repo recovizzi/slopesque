@@ -10,6 +10,7 @@ import type { Account } from '../accounts/accounts.service.js';
 import { UserError } from '../errors.js';
 import { Activities } from './activities.service.js';
 import { RoomEvents } from './room-events.js';
+import { RoomMembers } from './room-members.service.js';
 import { RoomRegistry } from './room-registry.js';
 import type { RoomRt } from './room-rt.js';
 import { activityOf, scopeOf } from './room-rules.js';
@@ -24,6 +25,7 @@ export class ActivitySwitch implements OnModuleInit {
     private readonly activities: Activities,
     private readonly voice: RoomVoice,
     private readonly votes: Votes,
+    private readonly members: RoomMembers,
   ) {}
 
   onModuleInit() {
@@ -40,6 +42,8 @@ export class ActivitySwitch implements OnModuleInit {
     if (!this.activities.ready(choice)) throw new UserError('Cette activité arrive bientôt.');
     const unchanged = this.activities.unchanged(rt, choice);
     if (unchanged) throw new UserError(`Déjà en cours : ${unchanged}.`);
+    const refused = this.activities.refused(rt, choice);
+    if (refused) throw new UserError(refused);
     const label = this.activities.label(choice);
     if (rt.room.hostId === me.id) {
       await this.to(rt, choice);
@@ -52,12 +56,15 @@ export class ActivitySwitch implements OnModuleInit {
 
   /** A round starts from another activity (« Distribuer » from the chat…): the room switches to its activity first. */
   async enter(rt: RoomRt, choice: ActivityChoice) {
-    if (activityOf(rt).activity !== choice.activity) await this.to(rt, choice);
+    if (activityOf(rt).activity !== choice.activity) await this.to(rt, choice, true);
   }
 
   /** The activity changes: each activity cancels its round (said in the chat) or carries it on elsewhere — the one
-   *  chosen keeps its own (a round that just started switches to its activity); then a new session. */
-  async to(rt: RoomRt, choice: ActivityChoice) {
+   *  chosen keeps its own (a round that just started switches to its activity) —, and nobody is a player any more:
+   *  each one takes part again (« Participer », « Prendre une place »: openspec fix-seating-order); then a new
+   *  session. Another format of the same activity changes none of it, nor a round that just started from elsewhere
+   *  (`started`: its players stay players). */
+  async to(rt: RoomRt, choice: ActivityChoice, started = false) {
     const all = this.activities.all();
     if (!this.activities.same(activityOf(rt), choice)) {
       const lost: string[] = [];
@@ -67,6 +74,7 @@ export class ActivitySwitch implements OnModuleInit {
       }
       const verb = lost.length > 1 ? 'sont annulés' : 'est annulé(e)';
       if (lost.length) await this.voice.say(rt, `Changement d'activité : ${lost.join(' et ')} en cours ${verb}.`, true);
+      if (!started) await this.members.clearPlaying(rt); // a round started elsewhere keeps its players
     }
     for (const a of all) await a.choose?.(rt, choice);
     const scope = ((rt.room.rules.scope as number | undefined) ?? 0) + 1; // a new session

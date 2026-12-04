@@ -1,16 +1,20 @@
 // Taking a seat and the order of play at the table (openspec: fix-seating-order, card-games « Prendre une place »,
-// « Ordre du jeu autour de la table »): a player takes his own seat while a robot plays it for him, else a seat no
-// player has held, else the one freed longest ago; he keeps it from one deal to the next; another game frees every
-// seat, another number of seats keeps the players in their order; the first to speak (Tarot), the dealer (Coinche)
+// « Ordre du jeu autour de la table »): a player takes his own seat — the last he held, nobody seated there since —
+// each time he comes back, else a seat no player has held, else the one freed longest ago; he keeps it from one deal
+// to the next; any activity change frees every seat (the same game after the Chat too), another number of seats keeps
+// the players in their order and is never fewer than them; the first to speak (Tarot), the dealer (Coinche)
 // and the leader (Trou du cul) move on by seat, whoever sits there — players joining in any order, leaving and coming
 // back between deals. Fake timers drive the robots, a seeded random source makes the deals the same at each run.
 import { Test } from '@nestjs/testing';
 import { cardsChoice, type CardGameKey } from '@slopesque/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Account } from '../../src/accounts/accounts.service.js';
+import { UserError } from '../../src/errors.js';
 import { CardsActivity } from '../../src/activities/cards/cards.activity.js';
+import { CardsSettings } from '../../src/activities/cards/settings.service.js';
 import { TableLook } from '../../src/activities/cards/look.service.js';
 import { CardsTable } from '../../src/activities/cards/table.service.js';
+import { SEATS_FREED } from '../../src/activities/cards/table.js';
 import { RoomMembers } from '../../src/rooms/room-members.service.js';
 import { RoomRegistry } from '../../src/rooms/room-registry.js';
 import { RoomVoice } from '../../src/rooms/room-voice.service.js';
@@ -34,11 +38,15 @@ const people = Object.fromEntries(['Léa', 'Malo', 'Zoé', 'Ana', 'Hugo'].map(n 
 const nameOf = new Map(Object.values(people).map(a => [a.id, a.name]));
 
 /** The table (the fixture's), the Cartes activity over it (taking and leaving seats), who sits where. */
+const HOST = 'u-host';
+
 async function setup() {
   const t = await cardTable();
+  t.rt.room = { ...t.rt.room, hostId: HOST };
   const module = await Test.createTestingModule({
     providers: [
       CardsActivity,
+      CardsSettings,
       { provide: CardsTable, useValue: t.table },
       { provide: RoomRegistry, useValue: t.registry },
       { provide: RoomVoice, useValue: t.voice },
@@ -47,19 +55,26 @@ async function setup() {
       { provide: TableLook, useValue: { snapshot: vi.fn(async () => {}) } },
     ],
   }).compile();
-  const cards = module.get(CardsActivity);
+  const cards = module.get(CardsActivity),
+    settings = module.get(CardsSettings);
   const seats = () => t.rt.slots.cards.seats.map(s => (s.user ? nameOf.get(s.user) : null) ?? '-');
   const join = (n: string) => cards.join(t.rt, people[n]!);
   const leave = (n: string) => cards.leave(t.rt, people[n]!.id);
-  /** The host chooses a game (its number of seats: null, the table's), as the switch does: a round cancelled first. */
+  /** The host chooses a game (its number of seats: null, the table's), as the switch does: another game is another
+   *  session (its round cancelled, its seats freed: cancel); the same game, only another number of seats. */
   const choose = async (game: CardGameKey, players: number | null = null) => {
-    await cards.cancel(t.rt, cardsChoice(game, players));
+    if (game !== t.rt.slots.cards.game) await cards.cancel(t.rt, cardsChoice(game, players));
     await cards.choose(t.rt, cardsChoice(game, players));
+  };
+  /** The host switches to the Chat. */
+  const chat = async () => {
+    await cards.cancel(t.rt, { activity: 'chat' });
+    await cards.choose(t.rt, { activity: 'chat' });
   };
   /** The players no longer counted as players (setPlaying false), by name. */
   const unflagged = () => t.members.setPlaying.mock.calls.filter(c => c[2] === false).map(c => nameOf.get(c[1]) ?? '?');
   const lines = () => t.voice.say.mock.calls.map(c => c[1]);
-  return { ...t, cards, seats, join, leave, choose, unflagged, lines };
+  return { ...t, cards, settings, seats, join, leave, choose, chat, unflagged, lines };
 }
 
 describe('taking a seat', () => {
@@ -73,9 +88,19 @@ describe('taking a seat', () => {
       ['-', 'Hugo', 'Zoé', 'Ana'],
     ],
     [
-      'every seat held once: the one freed longest ago, whoever comes back',
+      'each one back to his own seat, whatever the order',
       ['+Léa', '+Malo', '+Zoé', '+Ana', '-Zoé', '-Léa', '+Léa', '+Zoé'],
-      ['Zoé', 'Malo', 'Léa', 'Ana'],
+      ['Léa', 'Malo', 'Zoé', 'Ana'],
+    ],
+    [
+      'every seat held once: another player takes the one freed longest ago',
+      ['+Léa', '+Malo', '+Zoé', '+Ana', '-Zoé', '-Léa', '+Hugo'],
+      ['-', 'Malo', 'Hugo', 'Ana'],
+    ],
+    [
+      'his seat held by another since: the rule (the spec’s scenario)',
+      ['+Léa', '+Malo', '-Léa', '-Malo', '+Zoé', '+Ana', '+Hugo', '-Hugo', '+Léa'],
+      ['-', 'Léa', 'Zoé', 'Ana'],
     ],
     ['a full table', ['+Léa', '+Malo', '+Zoé', '+Ana', '+Hugo'], ['Léa', 'Malo', 'Zoé', 'Ana']],
   ])('before the deal, %s', async (_, steps, want) => {
@@ -97,61 +122,108 @@ describe('taking a seat', () => {
     expect(t.seats()).toEqual(['Léa', '-', '-', '-']);
   });
 
-  it('during a deal: a player who left takes his own seat back first; after it, the rule', async () => {
+  it('a player who left takes his own seat back, during the deal and after it, deals later too', async () => {
     const t = await setup();
     for (const n of ['Malo', 'Léa', 'Zoé']) await t.join(n);
     await t.tdc.deal(t.rt);
     await t.leave('Léa');
     await t.leave('Malo');
-    expect(await t.join('Léa')).toBe('ok'); // his seat 2, not the never-held seat 4
+    expect(await t.join('Léa')).toBe('ok'); // her seat 2, not the never-held seat 4
     expect(t.seats()).toEqual(['-', 'Léa', 'Zoé', '-']);
     expect(t.lines().at(-1)).toMatch(/reprend sa place/);
     expect(await t.join('Ana')).toBe('ok'); // another player: the never-held seat first
     expect(t.seats()).toEqual(['-', 'Léa', 'Zoé', 'Ana']);
     for (const n of ['Zoé', 'Ana', 'Léa']) await t.leave(n); // the robots end the round
     expect(await playUntil(() => t.rt.slots.tdc?.turn === null)).toBe(true);
-    expect(await t.join('Léa')).toBe('ok'); // her seat no longer hers: the one freed longest ago (Malo's)
-    expect(t.seats()).toEqual(['Léa', '-', '-', '-']);
+    expect(await t.join('Zoé')).toBe('ok'); // each one his own seat, even after the round
+    expect(await t.join('Léa')).toBe('ok');
+    expect(t.seats()).toEqual(['-', 'Léa', 'Zoé', '-']);
+    expect(t.lines().at(-1)).toMatch(/reprend sa place/);
+    await t.leave('Léa');
+    await t.tdc.deal(t.rt); // another round, then another: her seat still hers
+    await t.leave('Zoé');
+    expect(await playUntil(() => t.rt.slots.tdc?.turn === null)).toBe(true);
+    expect(await t.join('Malo')).toBe('ok');
+    expect(await t.join('Léa')).toBe('ok');
+    expect(t.seats()).toEqual(['Malo', 'Léa', '-', '-']);
   });
 });
 
 describe('the host changes the table', () => {
   it.each([
-    ['another game: every seat freed', 'coinche', null, ['-', '-', '-', '-'], ['Léa', 'Malo', 'Zoé']],
-    ['another game during a deal: the same', 'holdem', 3, ['-', '-', '-'], ['Léa', 'Malo', 'Zoé']],
-    ['the same game: the seats kept', 'tdc', null, ['Léa', 'Malo', 'Zoé', '-'], []],
-    ['the same game, more seats: kept in their order', 'tdc', 5, ['Léa', 'Malo', 'Zoé', '-', '-'], []],
-    ['the same game, fewer seats: the last one loses his', 'tdc', 3, ['Léa', 'Malo', 'Zoé'], []],
-  ] as const)('%s', async (what, game, players, want, freed) => {
+    ['another game: every seat freed', 'coinche', null, ['-', '-', '-', '-'], ['Léa', 'Malo', 'Zoé'], 'game'],
+    ['another game during a deal: the same', 'holdem', 3, ['-', '-', '-'], ['Léa', 'Malo', 'Zoé'], 'game'],
+    ['the same game: the seats kept', 'tdc', null, ['Léa', 'Malo', 'Zoé', '-'], [], null],
+    ['the same game, more seats: kept in their order', 'tdc', 5, ['Léa', 'Malo', 'Zoé', '-', '-'], [], null],
+    ['the same game, as many seats as players: the robot goes', 'tdc', 3, ['Léa', 'Malo', 'Zoé'], [], null],
+  ] as const)('%s', async (what, game, players, want, freed, line) => {
     const t = await setup();
     for (const n of ['Léa', 'Malo', 'Zoé']) await t.join(n);
     if (what.includes('during')) await t.tdc.deal(t.rt);
     await t.choose(game, players);
     expect(t.seats()).toEqual(want);
     expect(t.unflagged().sort()).toEqual([...freed].sort());
-    const said = t.lines().filter(l => l.startsWith('Changement de jeu'));
-    expect(said).toHaveLength(freed.length ? 1 : 0);
+    expect(t.lines().filter(l => l === SEATS_FREED.game)).toHaveLength(line ? 1 : 0);
   });
 
-  it('fewer seats: who has no seat left is told and no longer a player', async () => {
+  it('the Chat, then the same game: every seat freed, nobody remembered, each one takes a seat again', async () => {
+    const t = await setup();
+    for (const n of ['Léa', 'Malo']) await t.join(n);
+    await t.leave('Malo');
+    await t.chat();
+    expect(t.seats()).toEqual(['-', '-', '-', '-']);
+    expect(t.unflagged().sort()).toEqual(['Léa', 'Malo']);
+    expect(t.lines().at(-1)).toBe(SEATS_FREED.activity);
+    await t.choose('tdc');
+    for (const n of ['Malo', 'Léa']) await t.join(n); // Malo first: seat 1, though he held seat 2
+    expect(t.seats()).toEqual(['Malo', 'Léa', '-', '-']);
+  });
+
+  it('a round dealt from the Chat keeps its seats when the room switches to it', async () => {
+    const t = await setup();
+    await t.join('Léa');
+    await t.tdc.deal(t.rt);
+    expect(await t.cards.cancel(t.rt, cardsChoice('tdc'))).toBeNull();
+    expect(t.seats()).toEqual(['Léa', '-', '-', '-']);
+  });
+
+  it.each([
+    ['in Partie', (t: Awaited<ReturnType<typeof setup>>) => t.settings.players(t.rt, HOST, 'tdc', 4)],
+    ['with the activity (« Trou du cul à 4 »)', (t: Awaited<ReturnType<typeof setup>>) => t.choose('tdc', 4)],
+  ])('fewer seats than players %s: refused, nobody loses his seat', async (_, ask) => {
     const t = await setup();
     await t.choose('tdc', 5);
     for (const n of ['Léa', 'Malo', 'Zoé', 'Ana', 'Hugo']) await t.join(n);
-    await t.choose('tdc', 3);
-    expect(t.seats()).toEqual(['Léa', 'Malo', 'Zoé']);
-    expect(t.unflagged().sort()).toEqual(['Ana', 'Hugo']);
-    expect(t.lines().at(-1)).toBe(
-      `Plus de place pour ${people.Ana!.id}, ${people.Hugo!.id} : la table passe à 3 places.`,
-    );
+    expect(t.cards.refuse(t.rt, cardsChoice('tdc', 4))).toBe('5 joueurs sont assis : pas moins de 5 places.');
+    expect(t.cards.refuse(t.rt, cardsChoice('tdc', 5))).toBeNull();
+    expect(t.cards.refuse(t.rt, cardsChoice('holdem', 2))).toBeNull(); // another game: its table set anew
+    if (_ === 'in Partie') await expect(ask(t)).rejects.toThrow(UserError);
+    else await ask(t); // a vote accepted later: the table keeps enough seats (prepare)
+    expect(t.seats()).toEqual(['Léa', 'Malo', 'Zoé', 'Ana', 'Hugo']);
+    expect(t.rt.slots.cards.settings.tdc).toBe(5);
+    expect(t.unflagged()).toEqual([]);
+  });
+
+  it('players seated since the host chose fewer seats during a deal: the table keeps enough, said', async () => {
+    const t = await setup();
+    await t.choose('tdc', 5);
+    for (const n of ['Léa', 'Malo', 'Zoé', 'Ana']) await t.join(n);
+    await t.tdc.deal(t.rt);
+    await t.settings.players(t.rt, HOST, 'tdc', 4); // 4 players: allowed, from the next round
+    await t.join('Hugo'); // in the middle of the deal: the robot's seat 5
+    t.rt.slots.tdc!.turn = null; // the round over
+    await t.table.prepare(t.rt, 'tdc');
+    expect(t.seats()).toEqual(['Léa', 'Malo', 'Zoé', 'Ana', 'Hugo']);
+    expect(t.rt.slots.cards.settings.tdc).toBe(5);
+    expect(t.lines().at(-1)).toBe('La table garde 5 places : 5 joueurs y sont assis.');
+    expect(t.unflagged()).toEqual([]);
   });
 
   it('another game: each one takes a seat again in the order they come', async () => {
     const t = await setup();
     for (const n of ['Léa', 'Malo']) await t.join(n);
     await t.choose('coinche');
-    expect(t.lines()).toContain(
-      'Changement de jeu : les places sont libres, chacun reprend une place (« Prendre une place »).',
-    );
+    expect(t.lines()).toContain(SEATS_FREED.game);
     for (const n of ['Malo', 'Léa']) await t.join(n);
     expect(t.seats()).toEqual(['Malo', 'Léa', '-', '-']);
     await t.choose('tdc'); // back to the Trou du cul: a new table again, nobody remembered

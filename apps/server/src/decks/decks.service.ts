@@ -34,6 +34,7 @@ const GONE = 'Cette création n’existe plus.';
 export class DecksService {
   /** What runs when creations are deleted (their ids): the rooms that show one go back to Classique. */
   private readonly goneListeners: ((ids: string[]) => Promise<void>)[] = [];
+  private readonly changedListeners: ((id: string) => Promise<void>)[] = [];
 
   constructor(
     @Inject(DB) private readonly db: Db,
@@ -42,6 +43,10 @@ export class DecksService {
 
   onGone(f: (ids: string[]) => Promise<void>) {
     this.goneListeners.push(f);
+  }
+  /** What runs when a creation changes (its id): a room showing it outside a deal shows the change at once. */
+  onChanged(f: (id: string) => Promise<void>) {
+    this.changedListeners.push(f);
   }
 
   /** My creations, oldest first (the app lays them out in this order). */
@@ -245,5 +250,6 @@ export class DecksService {
       .update(cardDesigns)
       .set({ ...set, updatedAt: new Date() })
       .where(eq(cardDesigns.id, id));
+    for (const f of this.changedListeners) await f(id);
   }
 }

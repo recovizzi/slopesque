@@ -18,6 +18,9 @@ export interface Activity {
   label(choice: ActivityChoice): string;
   /** Whether this format can be chosen now (default: yes); the activity itself must be in READY_ACTIVITIES. */
   ready?(choice: ActivityChoice): boolean;
+  /** Why this choice can't be made now (a setting would drop a player: openspec fix-seating-order), or null; asked
+   *  before the host's switch or a vote. */
+  refuse?(rt: RoomRt, choice: ActivityChoice): string | null;
   /** Its part of what the room plays now beyond the activity (sameChoice: a choice that would change nothing is
    *  refused): the card table's seats for each game, the Demi-disque's mode. */
   played?(rt: RoomRt): Partial<PlayedFormats>;

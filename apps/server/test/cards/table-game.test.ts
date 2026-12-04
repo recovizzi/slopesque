@@ -43,7 +43,13 @@ describe('the game chosen, kept with the room', () => {
     const saveRules = vi.fn(async (rt: RoomRt, key: string, value: unknown) => {
       rt.room = { ...rt.room, rules: { ...rt.room.rules, [key]: value } };
     });
-    const table = { find: vi.fn(() => undefined), prepare: vi.fn(), saveSettings: vi.fn() };
+    const table = {
+      find: vi.fn(() => undefined),
+      prepare: vi.fn(),
+      saveSettings: vi.fn(),
+      inRound: vi.fn(() => false),
+      seated: vi.fn(() => []),
+    };
     const module = await Test.createTestingModule({
       providers: [
         CardsActivity,

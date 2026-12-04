@@ -13,7 +13,7 @@ import type { RoomRt } from '../../rooms/room-rt.js';
 import { activityOf, requireHost } from '../../rooms/room-rules.js';
 import { Votes } from '../../rooms/votes.service.js';
 import { TableLook } from './look.service.js';
-import type { CardMove } from './table.js';
+import { SEATS_FREED, type CardMove } from './table.js';
 import { CardsTable } from './table.service.js';
 
 @RoomActivity()
@@ -80,26 +80,35 @@ export class CardsActivity implements Activity, OnModuleInit {
   /** « @activity »: the players seated at the table, connected or not (a seat is kept until /kick), no robot, no
    *  spectator. */
   participants(rt: RoomRt) {
-    return rt.slots.cards.seats.flatMap(s => (s.user ? [s.user] : []));
+    return this.table.seated(rt);
   }
 
+  /** The room switches to another activity, another game, or another activity and back (openspec: fix-seating-order):
+   *  the round is cancelled and every seat freed — unless the switch brings the room to the round just dealt from
+   *  elsewhere (« Distribuer » from the chat), which goes on with its seats. */
   async cancel(rt: RoomRt, to: ActivityChoice) {
-    const c = rt.slots.cards;
-    if (!this.table.inRound(rt) || (to.activity === 'cards' && to.cardGame === c.game)) return null;
-    if (c.robot) {
-      clearTimeout(c.robot);
-      c.robot = null;
+    const c = rt.slots.cards,
+      round = this.table.inRound(rt);
+    if (round && to.activity === 'cards' && to.cardGame === c.game) return null;
+    let lost: string | null = null;
+    if (round) {
+      if (c.robot) {
+        clearTimeout(c.robot);
+        c.robot = null;
+      }
+      if (c.late) {
+        clearTimeout(c.late);
+        c.late = null;
+      }
+      lost = this.table.game(c.game).round;
+      this.table.clear(rt);
+      c.paid = {};
+      c.settled = false;
+      await this.rooms.setLive(rt, 'cards', null);
     }
-    if (c.late) {
-      clearTimeout(c.late);
-      c.late = null;
-    }
-    const lost = this.table.game(c.game).round;
-    this.table.clear(rt);
-    c.paid = {};
-    c.settled = false;
-    await this.rooms.setLive(rt, 'cards', null);
-    await this.table.emit(rt);
+    const other = to.activity === 'cards' && to.cardGame !== c.game;
+    const freed = await this.table.free(rt, c.game, other ? SEATS_FREED.game : SEATS_FREED.activity);
+    if (round || freed) await this.table.emit(rt);
     return lost;
   }
 
@@ -113,6 +122,10 @@ export class CardsActivity implements Activity, OnModuleInit {
       await this.table.saveSettings(rt, { [to.cardGame]: to.players });
     await this.table.prepare(rt, to.cardGame);
     if (rt.room.rules.cardGame !== to.cardGame) await this.rooms.saveRules(rt, 'cardGame', to.cardGame);
+  }
+  /** A number of seats chosen with the game: never fewer than the players seated (openspec: fix-seating-order). */
+  refuse(rt: RoomRt, to: ActivityChoice) {
+    return to.activity === 'cards' && to.players !== null ? this.table.tooFew(rt, to.cardGame, to.players) : null;
   }
   async chosen(rt: RoomRt, to: ActivityChoice) {
     if (to.activity === 'cards') await this.table.emit(rt);
@@ -128,7 +141,8 @@ export class CardsActivity implements Activity, OnModuleInit {
     await this.table.current(rt).move(rt, me, move);
   }
 
-  /** Watching: take a seat a robot plays (my own first); its hand and this round's points become mine. */
+  /** Watching: take a seat a robot plays (my own first, each time I come back); its hand and this round's points
+   *  become mine. */
   async join(rt: RoomRt, me: Account): Promise<'ok' | 'full'> {
     const c = rt.slots.cards;
     if (Table.seatOfUser(c.seats, me.id)) return 'ok';
@@ -142,7 +156,7 @@ export class CardsActivity implements Activity, OnModuleInit {
     const hand = inRound ? ' et joue sa main en cours : les points de la manche seront les siens' : '';
     await this.voice.say(
       rt,
-      r.was.owner === me.id ? `${me.name} reprend sa place.` : `${me.name} prend la place de ${r.was.name}${hand}.`,
+      r.was.held === me.id ? `${me.name} reprend sa place.` : `${me.name} prend la place de ${r.was.name}${hand}.`,
     );
     await this.table.after(rt, this.table.turnOf(rt));
     return 'ok';

@@ -64,6 +64,11 @@ export class Activities implements OnModuleInit {
     return READY_ACTIVITIES.includes(choice.activity) && (this.of(choice.activity)?.ready?.(choice) ?? true);
   }
 
+  /** Why the choice can't be made now (its activity's answer), or null. */
+  refused(rt: RoomRt, choice: ActivityChoice) {
+    return this.of(choice.activity)?.refuse?.(rt, choice) ?? null;
+  }
+
   /** Who takes part in the activity played now (« @activity »): its own answer, else the members present. */
   participants(rt: RoomRt): readonly string[] {
     return this.of(activityOf(rt).activity)?.participants?.(rt) ?? this.rooms.connected(rt);

@@ -1,7 +1,8 @@
-// The robots' names at the table (openspec: add-decks-app, card-games « Les noms des robots »): drawn from the host's
-// set, none twice, from the next round — a new deal at the Tarot, a new game at the Hold'em (its next hand keeps them)
-// —; a set gone (its creator left, deleted) brings Slopesque's names back at the next round. The real table and its
-// games, TableLook over spies of the decks' services (no database).
+// The robots' names and the cards' look at the table (openspec: add-decks-app, card-games « Apparence des cartes à la
+// table », « Les noms des robots »): drawn from the host's set, none twice; a choice, a chosen set changed or gone (its
+// creator left, deleted) shown at once while no deal is being played, else from the next deal — the next hand at the
+// Hold'em —, as the trumps and the back. The real table and its games, TableLook over spies of the decks' services (no
+// database).
 import { Test } from '@nestjs/testing';
 import { BotNames } from '@slopesque/engines';
 import type { LookChoice, RoomDeckView } from '@slopesque/shared';
@@ -15,6 +16,8 @@ import { cardTable, seeded } from './fixture.js';
 
 const PIRATES = ['Barbe-Noire', 'Jack', 'Morgan', 'Anne', 'Kidd', 'Drake', 'Flint', 'Silver', 'Read', 'Teach'];
 const MOUSSES = ['Mousse', 'Vigie', 'Coq', 'Bosco', 'Gabier', 'Timonier', 'Cambusier', 'Calfat', 'Novice', 'Pilote'];
+const HOST = 'u-host';
+const DEFAULTS = BotNames.DEFAULTS as readonly string[];
 const set = (id: string, names: string[]): RoomDeckView => ({
   id,
   kind: 'bots',
@@ -39,12 +42,16 @@ async function setup() {
       id && kind === 'bots' ? (sets.get(id) ?? null) : null,
     ),
   };
+  const changed: ((id: string) => Promise<void>)[] = [];
   const looks = await Test.createTestingModule({
     providers: [
       TableLook,
       { provide: CardsTable, useValue: t.table },
       { provide: RoomRegistry, useValue: t.registry },
-      { provide: DecksService, useValue: { onGone: vi.fn() } },
+      {
+        provide: DecksService,
+        useValue: { onGone: vi.fn(), onChanged: (f: (id: string) => Promise<void>) => changed.push(f) },
+      },
       { provide: RoomDecks, useValue: roomDecks },
     ],
   }).compile();
@@ -52,7 +59,16 @@ async function setup() {
   look.onModuleInit(); // the snapshot at each deal (not looks.init(): the table is already initialised)
   const robots = () => t.rt.slots.cards.seats.filter(s => !s.user).map(s => s.bot);
   const choose = (id: string | null) => void (t.rt.slots.cards.settings.look = { trumps: null, back: null, bots: id });
-  return { ...t, look, sets, robots, choose };
+  /** The host picks a set in Partie (cards:look). */
+  const pick = (id: string | null) => look.choose(t.rt, HOST, 'bots', id);
+  /** Its creator changes a set's names (decks:names). */
+  const edit = async (id: string, names: string[]) => {
+    sets.set(id, set(id, names));
+    for (const f of changed) await f(id);
+  };
+  t.registry.all.mockReturnValue([t.rt]);
+  t.rt.room = { ...t.rt.room, hostId: HOST };
+  return { ...t, look, sets, robots, choose, pick, edit };
 }
 
 describe('the robots’ names', () => {
@@ -68,9 +84,9 @@ describe('the robots’ names', () => {
   it('Tarot: the host’s set from the next deal, none twice; kept deal after deal while the set holds', async () => {
     const t = await setup();
     t.table.prepare(t.rt, 'tarot');
-    expect(t.robots().every(n => (BotNames.DEFAULTS as readonly string[]).includes(n))).toBe(true);
-    t.choose('pirates');
-    expect(t.robots().every(n => (BotNames.DEFAULTS as readonly string[]).includes(n))).toBe(true); // not yet
+    expect(t.robots().every(n => DEFAULTS.includes(n))).toBe(true);
+    t.choose('pirates'); // the setting alone (no cards:look): from the deal
+    expect(t.robots().every(n => DEFAULTS.includes(n))).toBe(true);
     await t.tarot.deal(t.rt);
     const first = t.robots();
     expect(first).toHaveLength(4);
@@ -94,27 +110,58 @@ describe('the robots’ names', () => {
     t.sets.delete('pirates');
     t.rt.slots.tarot!.phase = 'done';
     await t.tarot.deal(t.rt);
-    expect(t.robots().every(n => (BotNames.DEFAULTS as readonly string[]).includes(n))).toBe(true);
+    expect(t.robots().every(n => DEFAULTS.includes(n))).toBe(true);
     expect(t.rt.slots.cards.settings.look.bots).toBeNull();
     expect(t.registry.saveRules).toHaveBeenCalled();
     await t.module.close();
   });
 
-  it('Hold’em: a robot keeps its name through a game (its next hands), the new set from the next game', async () => {
+  it('Hold’em: a robot keeps its name through a hand, the new set from the next hand', async () => {
     const t = await setup();
     t.choose('pirates');
     await t.holdem.deal(t.rt);
     const first = t.robots();
     expect(first.every(n => PIRATES.includes(n))).toBe(true);
     expect(new Set(first).size).toBe(first.length);
-    t.choose('mousses');
-    await t.table.dealing(t.rt); // the next hand of the same game
+    await t.pick('mousses'); // during the hand: not yet
     expect(t.robots()).toEqual(first);
     expect(t.rt.slots.cards.look.bots?.id).toBe('pirates');
-    t.rt.slots.holdem.game!.over = true;
-    await t.holdem.deal(t.rt); // a new game
+    await t.table.dealing(t.rt); // the next hand of the same game
     expect(t.robots().every(n => MOUSSES.includes(n))).toBe(true);
     expect(new Set(t.robots()).size).toBe(first.length);
+    await t.module.close();
+  });
+
+  it.each([
+    ['before the first deal', false],
+    ['between two deals', true],
+  ])('%s: the host’s choice and its creator’s changes at once, none during the deal', async (_, dealt) => {
+    const t = await setup();
+    await t.table.prepare(t.rt, 'tarot');
+    if (dealt) {
+      await t.tarot.deal(t.rt);
+      t.rt.slots.tarot!.phase = 'done';
+    }
+    t.events.emitEach.mockClear();
+    await t.pick('pirates');
+    expect(t.robots()).toHaveLength(4);
+    expect(t.robots().every(n => PIRATES.includes(n))).toBe(true); // at once
+    expect(t.rt.slots.cards.look.bots?.id).toBe('pirates');
+    expect(t.events.emitEach).toHaveBeenCalled(); // shown
+    await t.edit('pirates', MOUSSES); // Léa renames her set's robots
+    expect(t.robots().every(n => MOUSSES.includes(n))).toBe(true);
+    await t.edit('other', PIRATES); // a set the room doesn't show: nothing
+    expect(t.robots().every(n => MOUSSES.includes(n))).toBe(true);
+
+    await t.tarot.deal(t.rt); // dealt: frozen until the next deal
+    const dealtNames = t.robots();
+    await t.pick(null);
+    await t.edit('pirates', PIRATES);
+    expect(t.robots()).toEqual(dealtNames);
+    expect(t.rt.slots.cards.look.bots?.id).toBe('pirates');
+    t.rt.slots.tarot!.phase = 'done';
+    await t.tarot.deal(t.rt);
+    expect(t.robots().every(n => DEFAULTS.includes(n))).toBe(true); // Classique, chosen during the deal
     await t.module.close();
   });
 

@@ -25,13 +25,16 @@ export class CardsSettings {
     await this.table.emit(rt);
   }
 
-  /** The number of seats for a game (robots complete them), from its next round. */
+  /** The number of seats for a game (robots complete them), from its next round; never fewer than the players seated
+   *  at its table (openspec: fix-seating-order). */
   async players(rt: RoomRt, me: string, game: CardGameKey, players: number) {
     requireHost(rt, me);
     const g = this.table.game(game);
     if (!(CARD_PLAYERS[game] as readonly number[]).includes(players)) throw new UserError(g.seatsRule);
+    const why = this.table.tooFew(rt, game, players);
+    if (why) throw new UserError(why);
     await this.table.saveSettings(rt, { [game]: players });
-    if (!this.table.inRound(rt)) await this.table.prepare(rt, game);
+    if (!this.table.inRound(rt) && rt.slots.cards.game === game) await this.table.prepare(rt, game);
     const later = this.table.inRound(rt) ? `, à partir de ${g.nextRound}` : '';
     await this.voice.say(rt, `${g.name} à ${players} joueurs${later} : des robots complètent les places libres.`);
     await this.table.emit(rt);

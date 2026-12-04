@@ -82,3 +82,10 @@ export interface CardGame {
   /** After a move or a change of seats: the clock of the turn, the round's end, the robots. */
   after(rt: RoomRt, before?: string | null): Promise<void>;
 }
+
+/** The chat's lines when the seats are freed (openspec: fix-seating-order): another game, another activity. */
+export const SEATS_FREED = {
+  game: 'Changement de jeu : les places sont libres, chacun reprend une place (« Prendre une place »).',
+  activity:
+    "Changement d'activité : les places de la table de cartes sont libres, chacun en reprendra une (« Prendre une place »).",
+};

@@ -117,7 +117,7 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
     expect(d.cards['0']!.still).toMatch(/\/still$/);
   });
 
-  it('the host chooses among the members’ creations; the table shows it from the next deal', async () => {
+  it('the host chooses among the members’ creations; the table shows it at once before the deal, then from the next', async () => {
     const trumps = await ok<DeckView>(a, 'decks:create', {
       kind: 'trumps',
       name: 'Atouts de Hugo',
@@ -144,7 +144,8 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
     const chosen = cards(a.s, v => v.settings.look.trumps === trumps.id && v.settings.look.back === back.id);
     await ok(host, 'cards:look', { kind: 'trumps', id: trumps.id });
     await ok(host, 'cards:look', { kind: 'back', id: back.id });
-    expect((await chosen).look).toEqual({ trumps: null, back: null, bots: null }); // from the next deal
+    // before the deal: shown at once (add-decks-app, « Apparence des cartes à la table »)
+    expect((await chosen).look).toMatchObject({ trumps: { id: trumps.id }, back: { id: back.id }, bots: null });
     const dealt = cards(a.s, v => !!v.tarot && !!v.look.trumps);
     await ok(host, 'cards:deal');
     const c = await dealt;
