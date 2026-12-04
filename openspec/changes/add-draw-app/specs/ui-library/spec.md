@@ -31,9 +31,9 @@ montrer ses deux états.
 - **THEN** il est allumé et porte `aria-checked="true"`
 
 ### Requirement: Indicateur qui glisse
-`Toolbar` avec `glide` (ses boutons sont un seul choix : le bouton enfoncé, `pressed`, est le choix ; sans `glide`,
-plusieurs bascules peuvent être enfoncées, comme dans la barre du Texte riche) et `Segmented` en ton `glass` SHALL
-montrer le choix par un **rond d'accent** qui **glisse** de l'ancien choix au nouveau (son bord avant d'abord,
+La bibliothèque SHALL montrer le choix de `Toolbar` avec `glide` (ses boutons sont un seul choix : le bouton
+enfoncé, `pressed`, est le choix ; sans `glide`, plusieurs bascules peuvent être enfoncées, comme dans la barre du
+Texte riche) et de `Segmented` en ton `glass` par un **rond d'accent** qui **glisse** de l'ancien choix au nouveau (son bord avant d'abord,
 l'arrière suit avec un léger rebond), l'icône du choix en `--accent-text` ; seuls `transform` et `opacity` bougent.
 Sous « réduire les animations », il MUST sauter. Les deux pièces MUST partager la même mécanique. La page `?kit` MUST
 les montrer, en colonne et en rangée.

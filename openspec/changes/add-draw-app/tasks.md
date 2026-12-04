@@ -59,7 +59,7 @@ L'éditeur et l'application
       Enregistrer, Fermer) ; registre : Dessin prête, `layout: 'fill'`, texte de fermeture
 - [x] 1.23 [web] Fenêtre de création : format, « Animation », fond (et « Autre… »), aperçu ; image contenue ;
       précompression des imports
-- [ ] 1.24 [web] `DrawRenderer` (StaticCanvas depuis le document ; fait, avec `still` et « Libre » rogné), export de
+- [x] 1.24 [web] `DrawRenderer` (StaticCanvas depuis le document ; fait, avec `still` et « Libre » rogné), export de
       base : télécharger PNG et WebP
 - [ ] 1.25 [e2e] Premières étapes `draw/` : ouvrir Dessin, créer, une forme, enregistrer, rouvrir, télécharger ;
       vérification manuelle Firefox du partitionnement (un projet retrouvé d'un site à l'autre), notée « À confirmer »
