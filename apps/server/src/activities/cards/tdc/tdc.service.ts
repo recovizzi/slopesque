@@ -66,6 +66,7 @@ export class TdcGame implements CardGame {
     this.table.prepare(rt, 'tdc');
     c.players = n;
     this.table.credit(rt);
+    await this.table.dealing(rt);
     c.paid = {};
     const names = new Map<string, string>();
     for (const s of c.seats) names.set(s.id, await this.table.seatName(rt, s.id));

@@ -14,14 +14,14 @@ export const LIBRARY_CLASSES = [
   'drop-zone drop-hint empty-state loading-state toast toaster toast-text tip countdown elapsed lightbox lightbox-scrim rich-input-pic',
   'menu-keys reader reader-sheet reader-head reader-head-text reader-body reader-view reader-foot', // add-richtext-app
   'equalizer volume-gauge volume-gauge-value volume-gauge-track volume-gauge-level', // add-sound-player
+  'felt tilt tilt-in tilt-glare marquee marquee-track marquee-row rich-select rich-select-face rich-select-pop rich-select-scroll rich-select-list rich-select-option rich-select-check', // add-decks-app
   // the pieces of the game layer (9.10, 9.11)
   'stage-head stage-head-title stage-head-sub stage-head-text stage-head-timer stage-head-tools stage-actions',
   'player-name player-name-bot player-row player-row-rank presence results-panel results-panel-title',
   'results-panel-list score-row score-row-rank score-row-who score-row-detail score-row-extra score-row-points',
   'announce-box rules-head results-panel-outcome results-panel-details results-panel-summary result-steps result-step',
 ].join(' ');
-// the classes of a piece's content, set by its user as its comment says (`<p className="modal-text">` in a Modal):
-// never restyled outside design/ either
+// the classes of a piece's content, set by its user (`<p className="modal-text">` in a Modal): never restyled either
 const LIBRARY_PARTS = 'modal-text modal-list';
 const ROOTS = new Set([...LIBRARY_CLASSES.split(' '), ...LIBRARY_PARTS.split(' ')]);
 

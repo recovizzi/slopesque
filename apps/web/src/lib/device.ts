@@ -12,6 +12,7 @@ export interface Device {
   roomKey: string; // the room open last
   recent: string[]; // my last reactions
   gifRecent: GifRef[]; // the GIFs I sent last (50 at most)
+  classicCards: boolean; // « Toujours voir les cartes Classique »: the hosts' chosen looks ignored (add-decks-app)
 }
 
 /** The server proposed at the first launch: the release's (VITE_SERVER_URL, the repository's variable PUBLIC_URL), else a local one. */
@@ -24,6 +25,7 @@ const DEFAULTS: Device = {
   roomKey: '',
   recent: [],
   gifRecent: [],
+  classicCards: false,
 };
 const KEY = 'slp-device';
 const ext = () => typeof chrome !== 'undefined' && !!chrome.storage?.local;

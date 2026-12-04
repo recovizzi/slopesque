@@ -57,7 +57,8 @@ export interface CardTableSettings {
   bots: BotLevel;
 }
 /** The table, whatever the game, then each game's round (null: none). A game's own fields sent with the table
- *  whatever the game played are added by its domain file (the Tarot's `showTricks`, `art`; the Coinche's `next`). */
+ *  whatever the game played are added by its domain file (the Tarot's `showTricks`, the Coinche's `next`; the cards' `look`:
+ *  decks.ts). */
 export interface CardsTableView {
   game: CardGameKey;
   players: number; // the seats of the table on the table now

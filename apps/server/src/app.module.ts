@@ -8,6 +8,7 @@ import { AccountsGateway } from './accounts/accounts.gateway.js';
 import { ActivitiesModule } from './activities/activities.module.js';
 import { ConfigModule } from './config/config.module.js';
 import { DbModule } from './db/db.module.js';
+import { DecksModule } from './decks/decks.module.js';
 import { HealthModule } from './health/health.module.js';
 import { MediaModule } from './media/media.module.js';
 import { ConnectionGateway } from './realtime/connection.gateway.js';
@@ -23,6 +24,7 @@ import { UnreadModule } from './unread/unread.module.js';
     HealthModule,
     AccountsModule,
     MediaModule,
+    DecksModule,
     SocketModule,
     RealtimeModule,
     HubModule,

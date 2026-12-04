@@ -84,8 +84,7 @@ export class CoincheGame implements CardGame {
     return rt.slots.cards.settings.coincheTarget;
   }
 
-  /** « Distribuer »: a new game (two teams facing each other: seats 1 & 3, 2 & 4; robots on the free seats); a game
-   *  stopped between two deals goes on. */
+  /** « Distribuer »: a new game (teams facing each other: seats 1 & 3, 2 & 4; robots on the free seats), or on. */
   async deal(rt: RoomRt) {
     const c = rt.slots.cards,
       k = rt.slots.coinche;
@@ -97,6 +96,7 @@ export class CoincheGame implements CardGame {
     c.game = 'coinche';
     c.players = 4;
     this.table.credit(rt);
+    await this.table.dealing(rt);
     c.paid = {};
     c.settled = false;
     k.next = null;
@@ -119,6 +119,7 @@ export class CoincheGame implements CardGame {
       g = k.game;
     if (!g || g.over) return;
     c.robot = null;
+    await this.table.dealing(rt);
     Coinche.dealHand(g, true, c.settings.dealMode);
     this.table.credit(rt);
     c.settled = false;

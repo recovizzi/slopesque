@@ -43,6 +43,8 @@ entre guillemets : `pnpm prod:admin rooms:create --name "Le salon du jeudi"`.
 | `credit:reset <clé> [--account <uuid>]` | Remet à zéro le crédit social d'un joueur, ou de tout le salon |
 | `messages:delete <id>` | Retire un message (modération) : « Message retiré par un admin » |
 | `media:delete <id>` | Retire une image, un sticker ou un emoji, partout où il sert |
+| `decks <nom>` | Les créations de Paquets de cartes (jeux d'atouts, dos) des comptes de ce pseudo : id, nom, images, poids |
+| `decks:delete <id>` | Supprime une création (modération) : ses images effacées, les salons qui la montraient reprennent le Classique à la donne suivante |
 | `media:stats` | La place prise par usage, les images du chat qui expirent dans les 24 h |
 | `purge:run` | La purge planifiée tout de suite (messages de plus de 30 jours, images expirées) |
 | `services:check` | L'état de Postgres, Redis, RustFS, des clés externes, et la place (alerte dès 90 %) |

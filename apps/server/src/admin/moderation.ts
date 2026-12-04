@@ -1,6 +1,6 @@
 // Admin commands: moderation (credit:reset, messages:delete, media:delete).
 import { and, eq, sql } from 'drizzle-orm';
-import { customEmoji, messages, roomMembers, stickers, trumpArt } from '../db/schema.js';
+import { cardDesignCards, customEmoji, messages, roomMembers, stickers } from '../db/schema.js';
 import { MediaService } from '../media/media.service.js';
 import { UserError } from '../errors.js';
 import type { Command } from './context.js';
@@ -61,12 +61,11 @@ export const moderationCommands: Record<string, Command> = {
       select distinct room_id from stickers where media_id = ${row.id}
       union select distinct room_id from custom_emoji where media_id = ${row.id}
       union select distinct room_id from room_members where photo_id = ${row.id}
-      union select distinct room_id from trump_art where media_id = ${row.id}
       union select distinct room_id from messages where media_id = ${row.id}`)
     ).map(r => r.room_id);
     await db.delete(stickers).where(eq(stickers.mediaId, row.id));
     await db.delete(customEmoji).where(eq(customEmoji.mediaId, row.id));
-    await db.delete(trumpArt).where(eq(trumpArt.mediaId, row.id));
+    await db.delete(cardDesignCards).where(eq(cardDesignCards.mediaId, row.id)); // a card: Classique from the next deal
     await db.update(roomMembers).set({ photoId: null }).where(eq(roomMembers.photoId, row.id));
     await app.get(MediaService).discard(row.id);
     for (const roomId of affected) await rooms.notify({ type: 'members-changed', roomId });

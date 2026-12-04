@@ -39,6 +39,17 @@ export function ExtensionTab() {
       </Field>
       <SoundSettings />
       <Field
+        as="div"
+        label="Cartes"
+        help="Les atouts et le dos choisis par l'hôte (Paquets de cartes) sont ignorés : tu vois toujours ceux de Slopesque."
+      >
+        <Checkbox
+          label="Toujours voir les cartes Classique"
+          checked={device.classicCards}
+          onChange={on => setDevice({ classicCards: on })}
+        />
+      </Field>
+      <Field
         label="Notifications"
         help="Pendant un jeu, le bouton du chat fermé compte les messages des joueurs ; le panneau fermé, l'icône de l'extension aussi. En bleu quand l'un d'eux te mentionne. « Hors jeux » : tout pendant le Chat, seulement les mentions pendant un jeu."
       >

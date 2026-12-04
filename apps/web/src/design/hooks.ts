@@ -1,9 +1,11 @@
 // Behaviours shared by the windows, menus and popovers of the library.
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type DragEvent,
   type KeyboardEvent as ReactKeyboardEvent,
   type RefObject,
@@ -36,6 +38,25 @@ export function useDismiss(ref: RefObject<Element | null>, onClose: () => void, 
     addEventListener('pointerdown', down);
     return () => removeEventListener('pointerdown', down);
   }, [ref, onClose, on]);
+}
+
+/** Whether a media query matches (`(prefers-reduced-motion: reduce)`), followed as it changes; false without
+ *  matchMedia (on the server, in a test without its stub). */
+export function useMedia(query: string): boolean {
+  const subscribe = useCallback(
+    (changed: () => void) => {
+      if (typeof matchMedia !== 'function') return () => {};
+      const m = matchMedia(query);
+      m.addEventListener?.('change', changed);
+      return () => m.removeEventListener?.('change', changed);
+    },
+    [query],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => typeof matchMedia === 'function' && matchMedia(query).matches,
+    () => false,
+  );
 }
 
 /** Whether a drag carries files (and not text or a link). */

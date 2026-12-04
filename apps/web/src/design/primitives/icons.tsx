@@ -256,6 +256,13 @@ export const ICONS = {
       <rect x="10.5" y="3.5" width="10" height="14" rx="1.8" transform="rotate(10 15.5 10.5)" />
     </>
   ),
+  swap: <path d="M7 4 3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8" />, // two arrows, each way: exchange two things
+  shuffle: (
+    <path d="M3 7h3c4 0 6 10 10 10h5M18 14l3 3-3 3M3 17h3c1.6 0 2.8-1.6 3.9-3.5M14 9.5C15 8.2 15.9 7 17.5 7H21M18 4l3 3-3 3" />
+  ),
+  hand: (
+    <path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.6 0-4-1.2-5.6-3.6L3.6 13.6a1.5 1.5 0 0 1 2.5-1.7L8 14" />
+  ),
   music: (
     <>
       <path d="M9 18V5l11-2v13" />

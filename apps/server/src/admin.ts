@@ -12,6 +12,7 @@ import { RoomsService } from './rooms/rooms.service.js';
 import { UserError } from './errors.js';
 import { accountCommands } from './admin/accounts.js';
 import { confirm, parseArgs } from './admin/args.js';
+import { decksCommands } from './admin/decks.js';
 import type { Command } from './admin/context.js';
 import { HELP } from './admin/help.js';
 import { moderationCommands } from './admin/moderation.js';
@@ -22,6 +23,7 @@ const COMMANDS: Record<string, Command> = {
   ...roomCommands,
   ...accountCommands,
   ...moderationCommands,
+  ...decksCommands,
   ...opsCommands,
 };
 

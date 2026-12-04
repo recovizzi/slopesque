@@ -1,0 +1,114 @@
+/* RichSelect (composites/RichSelect.tsx): a drop-down list of free options. The button (.rich-select; .is-open;
+   [aria-disabled], read only) shows its face (.rich-select-face: a column, or a row when it starts with a card) and a
+   chevron; its window (.pop.rich-select-pop) holds a ScrollArea (.rich-select-scroll) whose view is the listbox
+   (.rich-select-list; .grid, in --rich-select-columns columns) of the options (.rich-select-option; .is-on, chosen,
+   with .rich-select-check in its top-right corner). Custom properties, set on the owner's class (or above it):
+   --rich-select-pad (the button's padding), --rich-select-option-pad (an option's), --rich-select-gap (between the
+   options); --rich-select-ring (an option focused from the keyboard). */
+:root {
+  --rich-select-ring: inset 0 0 0 2px var(--accent);
+}
+.rich-select {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  padding: var(--rich-select-pad, var(--space-3) var(--space-4));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rich-select:hover:not([aria-disabled='true']) {
+  border-color: var(--accent-line);
+}
+.rich-select.is-open {
+  border-color: var(--accent);
+  box-shadow: var(--ring-focus);
+}
+.rich-select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--ring-focus);
+}
+.rich-select[aria-disabled='true'] {
+  cursor: default;
+  background: var(--surface-2);
+}
+.rich-select > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.rich-select-face {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.rich-select-face:has(> svg:first-child) {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-4);
+}
+.rich-select-pop {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.rich-select-scroll {
+  height: 100%; /* the window's: its height is set by the Floating */
+}
+.rich-select-list {
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--rich-select-gap, var(--space-1));
+}
+.rich-select-list.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--rich-select-columns), minmax(0, 1fr));
+  align-content: start;
+}
+.rich-select-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--rich-select-option-pad, var(--space-3) var(--space-4) var(--space-4));
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  outline: none;
+}
+.rich-select-list.grid > .rich-select-option {
+  align-items: center;
+  padding: var(--rich-select-option-pad, var(--space-3) var(--space-2) var(--space-4));
+}
+.rich-select-option:hover,
+.rich-select-option:focus-visible {
+  background: var(--accent-soft);
+}
+.rich-select-option.is-on {
+  background: var(--accent-tint);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.rich-select-option:focus-visible {
+  box-shadow: var(--rich-select-ring);
+}
+.rich-select-check {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: 18px;
+  height: 18px;
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-text);
+}

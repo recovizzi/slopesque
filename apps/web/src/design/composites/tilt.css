@@ -1,0 +1,78 @@
+/* Tilt (composites/Tilt.tsx): a card that leans toward the pointer. The box (.tilt; .tilt.lifted, picked up) fills
+   its parent, holds the perspective and casts the shadow, which falls away from the light; what leans is .tilt-in
+   (rotateX/rotateY from --tilt-x/--tilt-y, written by useTilt), the light over it .tilt-glare (a radial light at
+   --glare-x/--glare-y and a sheen band, its opacity --glare-o). Only transform and opacity move with the pointer.
+   Custom properties: --tilt-glare (the light), --tilt-sheen (the band), --tilt-shadow (the shadow at rest),
+   --tilt-shadow-lift (picked up), --tilt-lift (the scale picked up), --tilt-radius (a card's corners, 7 of 60 × 84),
+   --tilt-focus (the focus ring: the card table's gold). */
+:root {
+  --tilt-glare: rgb(255 255 255 / 0.42);
+  --tilt-sheen: rgb(255 255 255 / 0.2);
+  --tilt-shadow: rgb(0 0 0 / 0.38);
+  --tilt-shadow-lift: rgb(0 0 0 / 0.42);
+  --tilt-lift: 1.07;
+  --tilt-radius: 11.7% / 8.3%;
+  --tilt-focus: var(--gold);
+}
+.tilt {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  perspective: 600px;
+  border-radius: var(--tilt-radius);
+  filter: drop-shadow(calc(var(--tilt-y, 0) * -0.4px) calc(3px + var(--tilt-x, 0) * 0.4px) 4px var(--tilt-shadow));
+  transition:
+    filter var(--duration) ease,
+    transform var(--duration-fast) ease-out;
+}
+button.tilt {
+  cursor: grab;
+}
+.tilt:focus-visible {
+  outline: 2px solid var(--tilt-focus);
+  outline-offset: 3px;
+}
+.tilt.lifted {
+  cursor: grabbing;
+  transform: scale(var(--tilt-lift));
+  filter: drop-shadow(0 18px 16px var(--tilt-shadow-lift));
+}
+.tilt-in {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--tilt-x, 0) * 1deg)) rotateY(calc(var(--tilt-y, 0) * 1deg));
+}
+.tilt-in > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--tilt-radius);
+  pointer-events: none;
+  opacity: var(--glare-o, 0);
+  background:
+    radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), var(--tilt-glare), transparent 60%),
+    linear-gradient(
+      115deg,
+      transparent calc(var(--glare-x, 50%) - 26%),
+      var(--tilt-sheen) var(--glare-x, 50%),
+      transparent calc(var(--glare-x, 50%) + 26%)
+    );
+  transform: translateZ(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tilt {
+    transition: none;
+  }
+}

@@ -50,9 +50,6 @@ export class TarotGame implements CardGame {
     rt.slots.tarot = null;
     this.options.init(rt);
   }
-  restore(rt: RoomRt) {
-    return this.options.restore(rt);
-  }
   clear(rt: RoomRt) {
     rt.slots.tarot = null;
   }
@@ -84,6 +81,7 @@ export class TarotGame implements CardGame {
     c.game = 'tarot';
     c.players = n;
     this.table.credit(rt);
+    await this.table.dealing(rt);
     c.paid = {};
     c.settled = false;
     const t = (rt.slots.tarot = Tarot.deal(

@@ -1,0 +1,229 @@
+/* The Paquets de cartes app's framing sheet (FrameSheet: a trump; BackEditor: a back): the card on the felt with its
+   picture to move and zoom (Framer: what the frame cuts dimmed around it, golden guides during the gesture), the side
+   (zoom, actions, the card at real size), a back's preview at the table. */
+:root {
+  --dk-frame-side: 216px;
+  --dk-frame-max: 250px;
+  --dk-frame-max-h: 330px;
+  --dk-frame-max-h-narrow: 220px;
+  --dk-frame-min-h: 280px;
+  --dk-icon-sm: 14px;
+  --dk-icon-md: 16px;
+}
+.dk-sheet {
+  display: contents; /* its head, its framing and its foot: the app's own rows */
+}
+.dk-sheet-title {
+  font-size: var(--text-lg);
+  white-space: nowrap;
+}
+.dk-set {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dk-grow {
+  flex: 1;
+}
+.dk-frame-scroll {
+  flex: 1;
+  min-height: 0;
+}
+.dk-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--dk-frame-side);
+  align-content: start;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  --card-motion: inline;
+}
+.dk-frame.is-narrow {
+  grid-template-columns: 1fr;
+}
+.dk-frame-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: var(--dk-frame-min-h);
+  padding: var(--space-4);
+  border-radius: var(--radius-2xl);
+  background: radial-gradient(ellipse at center, var(--felt), var(--felt-dark));
+  box-shadow: var(--felt-shadow);
+}
+.is-narrow .dk-frame-stage {
+  min-height: 0;
+}
+.dk-frame-svg {
+  width: 100%;
+  max-width: var(--dk-frame-max);
+  max-height: var(--dk-frame-max-h);
+  aspect-ratio: 108 / 132;
+  overflow: hidden; /* the picture's bleed stops at the frame's edge */
+  touch-action: none;
+  cursor: grab;
+}
+.is-narrow .dk-frame-svg {
+  max-height: var(--dk-frame-max-h-narrow);
+}
+.dk-frame-svg.is-dragging {
+  cursor: grabbing;
+}
+.dk-frame-svg.is-empty {
+  cursor: default;
+}
+.dk-bleed {
+  opacity: 0.3;
+}
+.dk-guides {
+  fill: none;
+  stroke: var(--cg-gold);
+  stroke-width: 0.6;
+  stroke-dasharray: 1.6 1.1;
+  opacity: 0;
+  transition: opacity var(--duration);
+  pointer-events: none;
+}
+.dk-frame-svg:hover .dk-guides,
+.dk-frame-svg.is-dragging .dk-guides {
+  opacity: 1;
+}
+.dk-guide-mid {
+  stroke-opacity: 0.45;
+}
+.dk-frame-help {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--felt-text);
+  font-size: var(--text-xs);
+}
+.dk-frame-help svg {
+  width: var(--dk-icon-sm);
+  height: var(--dk-icon-sm);
+}
+.dk-frame-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.dk-zoom {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--muted);
+}
+.dk-zoom input {
+  flex: 1;
+  min-width: 0;
+}
+.dk-zoom svg {
+  width: var(--dk-icon-md);
+  height: var(--dk-icon-md);
+  flex: none;
+}
+.dk-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.dk-sizes {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.dk-sizes-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.dk-sizes-row,
+.dk-preview-felt {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: var(--space-7);
+  padding: var(--space-5);
+}
+.dk-sizes-row {
+  border-radius: var(--radius-lg);
+  background: radial-gradient(ellipse at center, var(--felt), var(--felt-dark));
+}
+.dk-size {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--felt-text);
+}
+.dk-size small {
+  font-size: var(--text-2xs);
+}
+.dk-real {
+  display: block;
+}
+.dk-real.hand {
+  width: 58px;
+  height: 82px;
+}
+.dk-real.in-list {
+  width: 34px;
+  height: 48px;
+}
+.dk-real > .card-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dk-sheet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--border);
+}
+.dk-busy {
+  margin-right: auto;
+  color: var(--muted);
+}
+.dk-preview-seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+.dk-preview-seat small {
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--cg-pill);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.dk-preview-fan {
+  position: relative;
+  width: 84px;
+  height: 52px;
+}
+.dk-preview-fan > span {
+  position: absolute;
+  left: 29px;
+  bottom: 0;
+  width: 26px;
+  height: 36px;
+  transform-origin: 50% 130%;
+  transform: rotate(calc(var(--k) * 13deg));
+}
+.dk-preview-fan .card-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

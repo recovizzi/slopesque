@@ -5,7 +5,7 @@ import { ACTIVITY_NAMES, CARD_GAME_NAMES, DISK_MODE_NAMES, cardGameOf, type Room
 import { useStore } from '../store';
 import { ACT_HELP, GAME_HELP, LEVEL_NAMES } from './texts';
 import { Avatar, Badge, Note } from '../../design';
-import { TrumpArt } from '../../features/cards/tarot/TrumpArt';
+import { DeckInfo } from '../../features/decks/DeckChoices';
 
 type Row = [label: string, help: string, value: ReactNode];
 
@@ -111,7 +111,7 @@ export function GameInfo() {
           </li>
         ))}
       </ul>
-      {act === 'cards' && cardGameOf(room.activity) === 'tarot' && <TrumpArt edit={false} />}
+      {act === 'cards' && <DeckInfo game={cardGameOf(room.activity)} />}
       <Note>Seul l'hôte modifie la partie ; propose une autre activité au vote avec /activity.</Note>
     </>
   );

@@ -19,6 +19,8 @@ export interface Decoded {
   frames: number;
   /** A new pipeline on the picture, oriented, at most the `side` asked for decode(). */
   make: () => Sharp;
+  /** The size of one picture of what `make` gives (a still one: reduced to `side`). */
+  made: { width: number; height: number };
 }
 interface Pixels {
   data: Buffer;
@@ -72,10 +74,23 @@ export function formatOf(body: Buffer, heic: boolean) {
   return sniffed;
 }
 
-/** Reads a file for a conversion. `side`: the largest size that will be asked (`square`: its short side). */
+/** How many pictures of an animation fit in `ms` and `frames` (its delays, in ms; at least one). */
+export function framesWithin(delays: readonly number[] | undefined, pages: number, frames: number, ms: number) {
+  let n = 0,
+    t = 0;
+  while (n < Math.min(pages, frames)) {
+    t += delays?.[n] ?? 100;
+    if (n > 0 && t > ms) break;
+    n++;
+  }
+  return Math.max(1, n);
+}
+
+/** Reads a file for a conversion. `side`: the largest size that will be asked (`square`: its short side); `cut`: an
+ *  animation's pictures kept at most (their number, their duration: the rest is cut). */
 export async function decode(
   body: Buffer,
-  o: { heic: boolean; animated: boolean; side: number; square: boolean },
+  o: { heic: boolean; animated: boolean; side: number; square: boolean; cut?: { frames: number; ms: number } },
 ): Promise<Decoded> {
   const sniffed = formatOf(body, o.heic);
   const { format } = sniffed;
@@ -87,11 +102,17 @@ export async function decode(
       input = sharp(p.data, { raw: { width, height, channels: p.channels } });
     } else {
       const animated = o.animated && sniffed.animated;
-      const open = () => sharp(body, { animated, limitInputPixels: MAX_PIXELS, failOn: 'none' }).rotate();
       const meta = await sharp(body, { animated, limitInputPixels: MAX_PIXELS, failOn: 'none' }).metadata();
+      const frames =
+        o.cut && (meta.pages ?? 1) > 1
+          ? framesWithin(meta.delay, meta.pages!, o.cut.frames, o.cut.ms)
+          : (meta.pages ?? 1);
+      // cut: only its first pictures read (one: a still picture)
+      const kept = o.cut ? { pages: frames, animated: animated && frames > 1 } : { animated };
+      const open = () => sharp(body, { ...kept, limitInputPixels: MAX_PIXELS, failOn: 'none' }).rotate();
       width = meta.autoOrient.width;
       height = meta.pageHeight && (meta.pages ?? 1) > 1 ? meta.pageHeight : meta.autoOrient.height;
-      if ((meta.pages ?? 1) > 1) return { format, width, height, animated: true, frames: meta.pages!, make: open };
+      if (frames > 1) return { format, width, height, animated: true, frames, make: open, made: { width, height } };
       input = open();
     }
     // a still picture: decoded once, at the largest size that will be kept
@@ -101,7 +122,7 @@ export async function decode(
       .raw({ depth: 'uchar' })
       .toBuffer({ resolveWithObject: true });
     const raw = { width: info.width, height: info.height, channels: info.channels };
-    return { format, width, height, animated: false, frames: 1, make: () => sharp(data, { raw }) };
+    return { format, width, height, animated: false, frames: 1, make: () => sharp(data, { raw }), made: raw };
   } catch (e) {
     if (e instanceof UserError) throw e;
     throw unreadable();

@@ -59,7 +59,16 @@ const mapMessage = (list: MessageView[], id: number, f: (m: MessageView) => Mess
 let toastId = 0;
 
 export const useStore = create<State>((set, get) => ({
-  device: { code: '', server: '', theme: 'auto', notify: 'all', roomKey: '', recent: [], gifRecent: [] },
+  device: {
+    code: '',
+    server: '',
+    theme: 'auto',
+    notify: 'all',
+    roomKey: '',
+    recent: [],
+    gifRecent: [],
+    classicCards: false,
+  },
   conn: 'idle',
   fatal: null,
   insecure: false,

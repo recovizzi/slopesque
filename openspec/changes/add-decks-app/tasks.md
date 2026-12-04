@@ -1,0 +1,46 @@
+## 1. Spécification
+
+- [x] 1.1 [spec] `decks-app` (nouvelle) ; `card-games` (habillage remplacé, apparence dans Partie et à la table) ;
+      `media-storage` (usage `card`) ; `personal-apps` ; `admin-console` ; `ui-library` ; décisions dans `design.md`,
+      choix par défaut dans `proposal.md`
+
+## 2. Protocole et serveur
+
+- [x] 2.1 [shared] `protocol/decks.ts` : vues (`DeckView`, `RoomDeckView`, `CardPicture`), intentions `decks:*`,
+      `cards:look`, `DECK_LIMIT`, formes des cartes ; `CardsTableView.look`, réglage `look` ; `tarot:art*`, `art`,
+      l'usage `trump` retirés ; instantanés du protocole mis à jour exprès
+- [x] 2.2 [server] Migration `0013` : `card_designs`, `card_design_cards`, `media.still_key` / `still_bytes`,
+      `trump_art` supprimée ; `pnpm db:check`
+- [x] 2.3 [server] `media/` : usage `card` (forme exacte, deux versions, image fixe d'une animation, cadre d'une
+      animation, 64 images et 8 s), `/media/:id/still`, ménage (créations, 6 h)
+- [x] 2.4 [server] `decks/` : service (créer, 10 au plus, renommer, image, échange, options d'un dos, dupliquer,
+      supprimer), passerelle, membres actuels, `decks:room`
+- [x] 2.5 [server] La table : `look.service.ts` (choix de l'hôte, instantané à chaque donne, départs, création
+      supprimée) ; chaque jeu appelle `dealing()` ; `TarotOptions` sans habillage
+- [x] 2.6 [server] Console : `decks <nom>`, `decks:delete <id>` ; modération sans `trump_art`
+- [x] 2.7 [server] Tests contre le vrai serveur (`test/decks.test.ts`) et de la table (`test/cards/`)
+
+## 3. Bibliothèque
+
+- [x] 3.1 [web] Jetons du tapis ; `Felt`, `Tilt` / `useTilt`, `RichSelect`, `Marquee` ; `?kit`, tests,
+      `LIBRARY_CLASSES`
+
+## 4. L'application
+
+- [x] 4.1 [web] `features/decks/` : accueil (onglets, compteur, tapis, paquets, gestes, clavier, ranger), registre
+- [x] 4.2 [web] Un jeu d'atouts : places, échange, import multiple, dépôt, nom, dupliquer, supprimer, poids
+- [x] 4.3 [web] Cadrage (atout, dos), dos (bord, miroir, aperçu), GIF ; cadrage sur l'appareil
+- [x] 4.4 [web] Tests (modèle : noms de fichiers, cadre, positions ; composants)
+
+## 5. Partie et table
+
+- [x] 5.1 [web] « Apparence des cartes » (`DeckChoices`, `DeckInfo`) à la place de `TrumpArt`
+- [x] 5.2 [web] La table : `TrumpArtContext` depuis `look`, `CardBack` du dos choisi, animations (pli, survol, réduire
+      les animations), option « Toujours voir les cartes Classique »
+
+## 6. Vérification
+
+- [x] 6.1 [e2e] Suite `decks` : deux joueurs ; un jeu d'atouts (images et un GIF animé) et un dos ; le choix de l'hôte
+      vu à la donne suivante ; un changement en pleine donne ; le départ de l'auteur ; la limite de 10 ; la
+      suppression confirmée ; captures 780 et 360 px, clair et sombre ; `kit.mjs`
+- [x] 6.2 [check] `openspec validate add-decks-app --strict`, `pnpm check`, `pnpm build`, les six suites e2e

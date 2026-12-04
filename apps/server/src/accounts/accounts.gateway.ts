@@ -1,7 +1,9 @@
 // The player's account over the WebSocket (openspec: player-account): his profile, his rooms, another device's code
-// (« Reprendre un compte »), a new code (the other devices, on the old one, are disconnected).
+// (« Reprendre un compte »), a new code (the other devices, on the old one, are disconnected); a room taken off my list
+// is a room I left (openspec add-decks-app: its table leaves my creations).
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
 import type { Socket } from 'socket.io';
+import { RoomDecks } from '../decks/room-decks.service.js';
 import { IntentRunner } from '../realtime/intent-runner.js';
 import { SocketServer } from '../realtime/socket-server.js';
 import { RoomMembers } from '../rooms/room-members.service.js';
@@ -17,6 +19,7 @@ export class AccountsGateway {
     private readonly presence: Presence,
     private readonly members: RoomMembers,
     private readonly sockets: SocketServer,
+    private readonly roomDecks: RoomDecks,
   ) {}
 
   @SubscribeMessage('profile:update')
@@ -33,7 +36,15 @@ export class AccountsGateway {
   @SubscribeMessage('rooms:save')
   saveRooms(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
     return this.intents.run('rooms:save', b, async v => {
-      await this.accounts.saveRooms(this.intents.me(s).id, v.rooms);
+      const me = this.intents.me(s).id,
+        before = (await this.accounts.get(me))?.rooms ?? [];
+      await this.accounts.saveRooms(me, v.rooms);
+      // a room taken off my list: I have left it (its table no longer shows my creations: openspec add-decks-app)
+      const kept = new Set(v.rooms.map(r => r.key));
+      await this.roomDecks.left(
+        me,
+        before.filter(r => !kept.has(r.key)).map(r => r.key),
+      );
       return null;
     });
   }

@@ -26,6 +26,14 @@ export const HELP: Record<string, [string, string]> = {
   ],
   'messages:delete': ['<id> [--yes]', 'retire un message (modération) : « Message retiré par un admin »'],
   'media:delete': ['<id> [--yes]', 'retire une image, un sticker ou un emoji (modération), partout où il sert'],
+  decks: [
+    '<nom>',
+    'les créations (atouts, dos) de Paquets de cartes des comptes de ce pseudo : id, nom, images, poids',
+  ],
+  'decks:delete': [
+    '<id> [--yes]',
+    'supprime une création de Paquets de cartes ; les salons qui la montraient reprennent le Classique',
+  ],
   'media:stats': ['', 'place occupée par usage, images du chat qui expirent dans les 24 h'],
   'purge:run': ['', 'lance la purge planifiée tout de suite (messages de plus de 30 jours, images expirées)'],
   'services:check': ['', 'état de Postgres, Redis, RustFS, des clés externes et de la place'],

@@ -1,0 +1,104 @@
+/* The ?kit page's sections of the Paquets de cartes' pieces (openspec add-decks-app): Felt (game/Felt.tsx), Tilt
+   (composites/Tilt.tsx), Marquee (composites/Marquee.tsx), RichSelect (composites/RichSelect.tsx). Every rule under the
+   kit's classes. */
+.kit {
+  --kit-card-w: 72px; /* a card that tilts */
+  --kit-card-h: 101px;
+}
+.kit-felts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+.kit-felt-lg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  width: 360px;
+  height: 170px;
+}
+.kit-felt-sm {
+  display: flex;
+  gap: var(--space-2);
+}
+.card-svg.kit-card {
+  width: var(--kit-card-w);
+  height: var(--kit-card-h);
+}
+.card-svg.kit-mini {
+  flex: none;
+  width: 34px;
+  height: 48px;
+}
+.card-svg.kit-micro {
+  flex: none;
+  width: 22px;
+  height: 31px;
+}
+.card-svg.kit-back {
+  width: 58px;
+  height: 82px;
+}
+.kit-tilts {
+  padding: var(--space-8) var(--space-12);
+  gap: var(--space-12);
+}
+.kit-tilts figcaption {
+  color: var(--felt-text);
+}
+.kit-tilt {
+  width: var(--kit-card-w);
+  height: var(--kit-card-h);
+}
+.kit-pile {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.kit-pile > svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.kit-pile > svg:nth-child(1) {
+  transform: translate(-4px, 4px) translateZ(-8px);
+}
+.kit-pile > svg:nth-child(2) {
+  transform: translate(-2px, 2px) translateZ(-4px);
+}
+.kit-marquees,
+.kit-rich {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 320px;
+}
+.kit-marquees .kit-item,
+.kit-rich .kit-item {
+  align-items: stretch;
+}
+.kit-marquee-parent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.kit-rich-head {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.kit-rich-head b {
+  color: var(--text);
+}
+.kit-rich-name {
+  font-size: var(--text-xs);
+  text-align: center;
+}

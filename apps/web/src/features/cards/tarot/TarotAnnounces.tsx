@@ -69,7 +69,7 @@ function PeekCard({ card, k }: { card: TCard; k: number }) {
   return (
     <span className="handful-peek-card" style={cssVars({ k })}>
       <b>{trumpLabel(card.r)}</b>
-      {art ? <img src={art} alt="" /> : <span>{TRUMP_EMOJI[card.r]}</span>}
+      {art ? <img src={art.still ?? art.src} alt="" /> : <span>{TRUMP_EMOJI[card.r]}</span>}
     </span>
   );
 }

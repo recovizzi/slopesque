@@ -1,6 +1,6 @@
 // Jalon 7: the Trou du cul (A plays, robots on the free seats), then the Tarot at 5.
 import { check, onTop, shot, shown, until } from '../lib.mjs';
-import { png, say } from './helpers.mjs';
+import { say } from './helpers.mjs';
 
 export async function cards({ a, b }) {
   // ---- jalon 7: the Trou du cul (A plays, robots on the free seats)
@@ -91,25 +91,6 @@ export async function cards({ a, b }) {
     'cards: the Tarot offers 4 or 5 players only',
   );
   await b.frame.locator('.drawer-right').getByLabel('Joueurs').selectOption('5');
-  // the trumps dressed by the host: a picture named after its number goes on that trump, for everyone
-  const art = b.page.waitForEvent('filechooser');
-  await b.frame.getByRole('button', { name: 'Importer des images…' }).click();
-  await (
-    await art
-  ).setFiles([{ name: 'atout-7.png', mimeType: 'image/png', buffer: await png(b.frame, 300, 420, '#7b2cbf') }]);
-  check(
-    await until(async () => (await b.frame.locator('.trump-slot svg.has-art').count()) === 1, 10000),
-    'Tarot: the host dresses the 7 of trumps with a picture (by its file name)',
-  );
-  await shot(b.page, '14a-trump-art');
-  await a.frame.locator('.bar .avatar').click();
-  await a.frame.locator('.drawer-right .tab', { hasText: 'Partie' }).click();
-  check(
-    await until(async () => (await a.frame.locator('.drawer-right .trump-view svg.has-art').count()) === 1),
-    "Tarot: A sees the host's picture on the 7 (Partie, read only)",
-  );
-  await shot(a.page, '14a-partie-read-only');
-  await a.frame.locator('.drawer-right [aria-label="Fermer"]').click();
   await b.frame.locator('.drawer-right [aria-label="Fermer"]').click();
   check(
     await until(async () => (await b.frame.locator('.cg-title').textContent()) === 'Tarot à 5'),

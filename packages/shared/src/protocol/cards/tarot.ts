@@ -21,11 +21,9 @@ declare module './table.js' {
   interface CardTableSettings {
     dealMode: DealMode;
   }
-  /** The Tarot's options, sent with the table whatever the game (the host's settings show them). */
+  /** The Tarot's option, sent with the table whatever the game (the host's settings show it). */
   interface CardsTableView {
     showTricks: boolean; // the won tricks can be looked at
-    /** The room's pictures of the trumps (« 0 » the Excuse … « 21 »), their address. */
-    art: Record<string, string>;
   }
 }
 
@@ -36,8 +34,6 @@ export const tarotIntents = {
   'tarot:tricks': z.object({ show: z.boolean() }),
   'tarot:handful': z.object({ level: z.union([z.literal(1), z.literal(2), z.literal(3)]) }),
   'tarot:chelem': z.object({}),
-  'tarot:art': z.object({ card: z.number().int().min(0).max(21), mediaId: z.string().uuid().nullable() }),
-  'tarot:art-reset': z.object({}),
 } as const;
 
 export interface TarotResults {
@@ -47,6 +43,4 @@ export interface TarotResults {
   'tarot:tricks': null;
   'tarot:handful': null;
   'tarot:chelem': null;
-  'tarot:art': null;
-  'tarot:art-reset': null;
 }
