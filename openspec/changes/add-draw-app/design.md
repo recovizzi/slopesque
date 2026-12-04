@@ -314,8 +314,20 @@ Précisions du paquet (encre, gomme, mixage, SVG) :
   elle propose les quatre combinaisons de « réduire la taille » (jusqu'à `AnimLimits.reducedSide` = 320 px) et
   « une image sur deux », la coupe complétant toujours ce qui ne tient pas encore.
 - **Créer depuis zéro** : le choix « Animation » à la création pose la frise (une image de 100 ms) et un calque animé
-  vide ; « Ajouter une image » (vide), « Dupliquer » (reprend l'image courante : la cellule copiée par référence) ;
-  la pelure d'oignon montre l'image d'avant à 30 %.
+  vide, choisi à l'ouverture ; dans un projet fixe, le rond **« Animer »** (en bas à droite, avec le zoom et la grille)
+  fait de même (`makeAnimated`) — une toile de plus de 800 px est refusée et la note des limites propose « Réduire à
+  800 px » (la toile ramenée à ce côté, son format gardé, puis animée, en un seul pas) ; « Ajouter une image » (vide),
+  « Dupliquer » (reprend l'image courante : la cellule copiée par référence) ; la pelure d'oignon montre l'image
+  d'avant à 30 %. Le pinceau et la gomme (Effacer) sur le calque animé tamponnent la sélection de la frise
+  (`stampFrames`, un pas), par un crochet commun des deux outils (`anim/paint.ts`) ; « Restaurer » reste le masque.
+- **La frise dans l'éditeur** (`editor/anim/`) : l'état de la frise est dans le magasin de l'éditeur — l'image
+  courante (`frame`), la sélection par ses deux clés (`frameKeys` : d'une clé à l'autre, une image : les deux
+  égales), la lecture (`playing`), la pelure (`onion`) — et suit le document (après une action, Annuler : une image
+  partie est remplacée par celle à sa place, des clés parties par ce qui reste de la plage). La frise est une bande
+  sous la zone de dépôt (le canevas et tout l'habillage finissent au-dessus d'elle) ; ses miniatures défilent dans la
+  `ScrollArea` horizontale ; repliée (panneau bas, < 460 px) en lecture + réglette ; étroite (< 480 px), sans les mots
+  de la sélection. Les touches (avec le focus) : Entrée (lecture ; sur un bouton, Entrée reste au bouton), « , »,
+  « . », Début, Fin.
 - **Décoder** : `ImageDecoder` (WebCodecs ; Chrome 94, Firefox 133, l'extension exige 148) dans un worker du paquet
   de l'extension (`new Worker(new URL(…), { type: 'module' })`), images déjà composées, durées (≤ 10 ms → 100 ms).
   Le fichier importé est gardé tel quel et redécodé à l'ouverture. Admission (paquet) : 800 px, 150 images, 20 s,

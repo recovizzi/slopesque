@@ -327,7 +327,11 @@ Un projet animé SHALL montrer la **frise** au bas du canevas, sur toute la larg
 d'elle : lecture et pause (Entrée), le compteur « 13 / 24 », les miniatures (numéro, durée) qui défilent dans **notre
 ascenseur** (`ScrollArea`), la tête de lecture, la durée totale, la **pelure d'oignon** (l'image d'avant à 30 %), et un
 « ⋯ » des actions de la sélection. Un clic choisit l'image courante, **Maj + clic** une plage de la courante à
-celle-là (« 8 → 20 ») ; « , » et « . » changent d'image. Les actions MUST s'appliquer **à la sélection de la frise** :
+celle-là (« 8 → 20 »), sous un crochet dont les deux clés se tirent par leurs bouts, « Tout » toutes les images ;
+glisser sur la frise la parcourt, la molette va d'image en image, « , » et « . » changent d'image, Début et Fin vont
+aux bouts ; pendant la lecture, la sélection ne bouge pas. Dans un panneau bas, la frise se replie en lecture et
+réglette. Un projet fixe MUST offrir le rond **« Animer »** (la frise et un calque animé vide ; une toile de plus de
+800 px : « Réduire à 800 px » d'abord). Les actions MUST s'appliquer **à la sélection de la frise** :
 « Ajouter une image » (vide, après la courante), « Dupliquer » (reprend l'image : elle part de son contenu), Supprimer
 (une image reste toujours), « Durée… » (20 ms à 10 s, par pas de 10 ms) et vitesse ×0,5 / ×2, « Garder seulement la
 sélection », Inverser, « Aller-retour », « Une image sur deux » (les durées additionnées). Le pinceau et la gomme sur
