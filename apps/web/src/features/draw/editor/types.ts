@@ -42,6 +42,8 @@ export interface DrawInfo {
   /** Why an SVG can't be made (French labels; empty when it can). */
   svgBlockers: string[];
   frames: number;
+  /** The current frame's number (1: the first; null: a still work) — « PNG (image 12) ». */
+  frame: number | null;
   /** The still's size: the board's, « Libre » cropped to its content (texts measured with their fonts). */
   width: number;
   height: number;
@@ -60,6 +62,7 @@ export interface StillOptions {
 export interface AnimationOptions {
   maxSide: number | null;
   as: 'webp' | 'gif';
+  /** How much is done, from 0 to 1. */
   onProgress?(done: number): void;
 }
 
@@ -68,8 +71,11 @@ export interface DrawEditorHandle {
   document(): DrawDocument;
   info(): DrawInfo;
   still(o: StillOptions): Promise<Blob>;
-  /** M4: an animated document's animation. */
+  /** An animated document's animation: an animated WebP (looping, transparency kept) or a GIF (a common palette,
+   *  1-bit transparency); every frame of the timeline, its longest side at most `maxSide` — add-draw-app 4.10. */
   animation(o: AnimationOptions): Promise<Blob>;
+  /** The animated WebP's weight (bytes) at `maxSide`, estimated from a few frames. */
+  animationWeight(o: { maxSide: number | null }): Promise<number>;
   /** The SVG text (fonts embedded), or null when the work is not vector only (`info().svgBlockers` says why). */
   svg(): Promise<string | null>;
 }

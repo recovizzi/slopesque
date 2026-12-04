@@ -5,7 +5,7 @@
 // the format's name and size. « Plus tard » (an arrival) keeps Libre at the picture's size.
 import { useMemo, useState } from 'react';
 import { FORMAT_NAMES, FULL_PROFILE, WHITE, type EditorProfile, type FormatKey, type Rgba } from '@slopesque/draw';
-import { Button, Modal, ModalButtons, Switch } from '../../../design';
+import { Button, Modal, ModalButtons, Note, Switch } from '../../../design';
 import { blankFor, type NewChoice } from './create';
 import { formatNote, sizeLine } from './model';
 import { Backgrounds, Formats, Preview, type FormatTile } from './NewProjectParts';
@@ -29,7 +29,8 @@ const title = (p: Picture | null, arrival: boolean) => {
 
 export function NewProject({ picture, arrival, busy, profile = FULL_PROFILE, onCreate, onCancel }: NewProjectProps) {
   const [format, setFormat] = useState<FormatKey>('free');
-  const [animated, setAnimated] = useState(false);
+  // an animated picture starts animated (its frames, its size); switched off, its first picture is taken
+  const [animated, setAnimated] = useState(Boolean(picture?.animated && profile.animation));
   // an arrival keeps its picture's transparency; a page starts white
   const [background, setBackground] = useState<Rgba | null>(arrival ? null : WHITE);
   const choice: NewChoice = { format, animated, background };
@@ -47,7 +48,7 @@ export function NewProject({ picture, arrival, busy, profile = FULL_PROFILE, onC
       }),
     [profile, animated, anim, side, picture],
   );
-  const later = () => onCreate({ format: 'free', animated: false, background });
+  const later = () => onCreate({ format: 'free', animated, background });
   return (
     <Modal
       title={title(picture, arrival)}
@@ -71,6 +72,7 @@ export function NewProject({ picture, arrival, busy, profile = FULL_PROFILE, onC
       {profile.animation && (
         <div className="dw-new-anim">
           <Switch checked={animated} onChange={setAnimated} label="Animation" />
+          {picture?.animated && !animated && <Note size="sm">Image fixe : la première</Note>}
         </div>
       )}
       <div className="dw-new-bg">

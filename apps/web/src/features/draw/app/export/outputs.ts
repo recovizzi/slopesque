@@ -1,11 +1,13 @@
 // The export window's outputs (openspec add-draw-app, « Exporter et envoyer »): what each one is made of — its size and
 // the server's limit for its usage (apps/server/src/media/formats.ts) — and how a kind of output is rendered. A `kind`
-// has one render function: today `still` (a WebP of the editor's handle); the animation (M4) adds `animation` (the
-// animated WebP, the GIF) here, its cards beside the others, without touching them.
+// has one render function: `still` (a WebP of the editor's handle) or, for an animated work (two frames or more),
+// `animation` (an animated WebP at the output's size: its weight estimated when the window opens, the file made when
+// it is sent). Downloads: PNG, WebP, SVG for a still work; animated WebP, GIF and the current frame's PNG for an
+// animation (never an SVG).
 import { NAME } from '../../../../lib/emoji';
-import type { DrawEditorHandle } from '../../editor';
+import type { DrawEditorHandle, DrawInfo } from '../../editor';
 
-export type OutputKind = 'still';
+export type OutputKind = 'still' | 'animation';
 export type OutputId = 'chat' | 'sticker' | 'emoji';
 
 export interface OutputSpec {
@@ -27,7 +29,14 @@ const QUALITY = 0.85;
 
 export const RENDERERS: Record<OutputKind, (handle: DrawEditorHandle, spec: OutputSpec) => Promise<Blob>> = {
   still: (handle, spec) => handle.still({ maxSide: spec.side, type: 'image/webp', quality: QUALITY, frame: null }),
+  animation: (handle, spec) => handle.animation({ maxSide: spec.side, as: 'webp' }),
 };
+
+/** An animated work (two frames or more) goes out animated. */
+export const isAnimation = (info: DrawInfo) => info.frames > 1;
+
+/** The kind of an output for this work. */
+export const kindOf = (spec: OutputSpec, info: DrawInfo): OutputKind => (isAnimation(info) ? 'animation' : spec.kind);
 
 /** « 6 o » under a thousand bytes, « 8,7 Ko » under 10 Ko, « 54 Ko » above, « 1,2 Mo » from a million bytes (the server's limits are decimal). */
 export function kilo(bytes: number): string {
@@ -47,12 +56,15 @@ export function emojiNameProblem(name: string, taken: readonly string[]): string
   return '';
 }
 
-/** A file to download: its label, its extension and how it is made (full size: « Libre » cropped to its content). */
+/** A file to download: its label, its extension and how it is made (full size: « Libre » cropped to its content;
+ *  `onProgress`: an animation's, from 0 to 1). */
 export interface DownloadFormat {
-  value: 'png' | 'webp' | 'svg';
+  value: 'png' | 'webp' | 'svg' | 'animated' | 'gif';
   label: string;
   ext: string;
-  make(handle: DrawEditorHandle): Promise<Blob>;
+  /** Said under the formats when it is chosen. */
+  note?: string;
+  make(handle: DrawEditorHandle, onProgress?: (done: number) => void): Promise<Blob>;
 }
 
 const full = (type: 'image/png' | 'image/webp') => (handle: DrawEditorHandle) =>
@@ -72,3 +84,24 @@ export const DOWNLOADS: readonly DownloadFormat[] = [
     },
   },
 ];
+
+/** An animation's downloads: the animated WebP (advised: light, its transparency whole), the GIF, the current frame. */
+export const animatedDownloads = (frame: number): readonly DownloadFormat[] => [
+  {
+    value: 'animated',
+    label: 'WebP animé',
+    ext: 'webp',
+    make: (handle, onProgress) => handle.animation({ maxSide: null, as: 'webp', onProgress }),
+  },
+  {
+    value: 'gif',
+    label: 'GIF',
+    ext: 'gif',
+    note: 'GIF : 256 couleurs, transparence d’un bit',
+    make: (handle, onProgress) => handle.animation({ maxSide: null, as: 'gif', onProgress }),
+  },
+  { value: 'png', label: `PNG (image ${frame})`, ext: 'png', make: full('image/png') },
+];
+
+/** Why an animation has no SVG. */
+export const ANIMATED_SVG = 'Une animation se télécharge en WebP ou en GIF';

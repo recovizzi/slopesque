@@ -54,10 +54,10 @@ export class FrameSources {
       this.entries.set(key, e);
     }
     const entry = e;
+    const gen = this.generation;
     const run = async () => {
       const missing = indices.filter(i => this.get(asset, w, h, i) === undefined);
-      if (!missing.length) return;
-      const gen = this.generation;
+      if (!missing.length || gen !== this.generation) return;
       try {
         const got = await this.decoder.frames(blob, type, { w, h }, missing);
         this.keep(entry, got.frames, gen);

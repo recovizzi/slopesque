@@ -6,3 +6,7 @@ export { DrawEditor } from './DrawEditor';
 export { compressPicture, keptSide, type KeptPicture } from './import/picture';
 export { addDrawing, addPicture } from './import/place';
 export { ignoredLine, readSvg, type SvgDrawing } from './import/svg';
+// an animated picture arriving (the creation window): read, admitted or reduced, placed (add-draw-app 4.5)
+export { animatedSource, placeAnimation, readAnimation, type ReadAnimation } from './anim/animated';
+export { admit, type Admitted, type ReductionAnswer, type Refused } from './anim/reduction';
+export { ReduceWindow } from './anim/ReduceWindow';

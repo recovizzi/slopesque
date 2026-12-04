@@ -1,6 +1,7 @@
 // The cards of the export window (openspec add-draw-app, « Exporter et envoyer », « Sortie mise en avant »): the return
 // path's first, in colour, then the chat, the room's stickers and emoji. Each renders its own picture when the window
-// opens (the size shown is the one of the file sent), and sends it through the chat's and the library's pipes (send.ts).
+// opens (the size shown is the one of the file sent; an animation's estimated, its file made when it is sent), and
+// sends it through the chat's and the library's pipes (send.ts).
 import { useState, type RefObject } from 'react';
 import { fitSide } from '@slopesque/draw';
 import { LIBRARY_LIMITS } from '@slopesque/shared';
@@ -11,10 +12,10 @@ import type { ReturnPath } from '../../../apps/open';
 import type { DrawEditorHandle, DrawInfo } from '../../editor';
 import { fileName } from '../model';
 import { OutputCard } from './OutputCard';
-import { asFile, emojiNameProblem, OUTPUTS, RENDERERS, type OutputSpec } from './outputs';
+import { asFile, emojiNameProblem, kindOf, OUTPUTS, RENDERERS, type OutputSpec } from './outputs';
 import { addToLibrary, sendToChat } from './send';
 import type { Runner } from './useRunner';
-import { useRender } from './useRender';
+import { useRender, type Render } from './useRender';
 
 export interface CardProps extends Runner {
   handle: RefObject<DrawEditorHandle | null>;
@@ -25,16 +26,36 @@ export interface CardProps extends Runner {
 }
 
 const NO_ROOM = 'Pas de salon : rien ne peut y être envoyé.';
-const useOutput = (handle: CardProps['handle'], spec: OutputSpec) =>
-  useRender(handle, spec.id, h => RENDERERS[spec.kind](h, spec));
+/** An output's render: its file, or an animation's estimated weight. */
+const useOutput = ({ handle, info }: CardProps, spec: OutputSpec) =>
+  useRender(handle, spec.id, h =>
+    kindOf(spec, info) === 'animation' ? h.animationWeight({ maxSide: spec.side }) : RENDERERS[spec.kind](h, spec),
+  );
+
+/** The file an output sends: the one rendered, or an animation's made now. */
+async function fileOf(p: CardProps, spec: OutputSpec, render: Render, name: string): Promise<File | null> {
+  const h = p.handle.current;
+  const blob =
+    render.state === 'done'
+      ? render.blob
+      : render.state === 'estimated' && h
+        ? await RENDERERS.animation(h, spec)
+        : null;
+  return blob && asFile(blob, name);
+}
+
+const ready = (r: Render) => r.state === 'done' || r.state === 'estimated';
 
 export function ReturnCard({ back, onDone, ...p }: CardProps & { back: ReturnPath; onDone(): void }) {
-  const render = useOutput(p.handle, OUTPUTS.chat);
+  const render = useOutput(p, OUTPUTS.chat);
   const [error, setError] = useState('');
   const send = async () => {
-    if (render.state !== 'done') return;
-    const file = asFile(render.blob, fileName(p.name, 'webp'));
-    const failed = await p.run('return', () => back.deliver(file), back.done ?? 'Dessin envoyé');
+    if (!ready(render)) return;
+    const deliver = async () => {
+      const file = await fileOf(p, OUTPUTS.chat, render, fileName(p.name, 'webp'));
+      return file ? back.deliver(file) : 'Le rendu a échoué.';
+    };
+    const failed = await p.run('return', deliver, back.done ?? 'Dessin envoyé');
     setError(failed ?? '');
     if (!failed) onDone();
   };
@@ -56,15 +77,18 @@ export function ReturnCard({ back, onDone, ...p }: CardProps & { back: ReturnPat
 
 export function ChatCard(p: CardProps) {
   const connected = useStore(s => s.room !== null);
-  const render = useOutput(p.handle, OUTPUTS.chat);
+  const render = useOutput(p, OUTPUTS.chat);
+  const send = async () => {
+    const file = await fileOf(p, OUTPUTS.chat, render, fileName(p.name, 'webp'));
+    return file ? sendToChat(file) : 'Le rendu a échoué.';
+  };
   return (
     <OutputCard
       title="Envoyer dans le chat"
       help={`${OUTPUTS.chat.side} px`}
       action="Envoyer"
       onAction={() => {
-        if (render.state === 'done')
-          void p.run('chat', () => sendToChat(asFile(render.blob, fileName(p.name, 'webp'))), 'Dessin envoyé');
+        if (ready(render)) void p.run('chat', send, 'Dessin envoyé');
       }}
       busy={p.busy === 'chat'}
       locked={p.busy !== null}
@@ -78,19 +102,18 @@ export function ChatCard(p: CardProps) {
 export function StickerCard(p: CardProps) {
   const have = useStore(s => s.room?.stickers.length ?? null);
   const [send, setSend] = useState(false);
-  const render = useOutput(p.handle, OUTPUTS.sticker);
+  const render = useOutput(p, OUTPUTS.sticker);
   const full = have !== null && have >= LIBRARY_LIMITS.stickers;
   const reason =
     have === null ? NO_ROOM : full ? 'La bibliothèque du salon est pleine : supprime un sticker.' : undefined;
   const add = () => {
-    if (render.state !== 'done') return;
+    if (!ready(render)) return;
     const { width, height } = fitSide(p.info, OUTPUTS.sticker.side);
-    const file = asFile(render.blob, fileName(p.name, 'webp'));
-    void p.run(
-      'sticker',
-      () => addToLibrary(file, { w: width, h: height }, { kind: 'stickers', send }),
-      send ? 'Sticker ajouté et envoyé' : 'Sticker ajouté',
-    );
+    const job = async () => {
+      const file = await fileOf(p, OUTPUTS.sticker, render, fileName(p.name, 'webp'));
+      return file ? addToLibrary(file, { w: width, h: height }, { kind: 'stickers', send }) : 'Le rendu a échoué.';
+    };
+    void p.run('sticker', job, send ? 'Sticker ajouté et envoyé' : 'Sticker ajouté');
   };
   return (
     <OutputCard
@@ -113,17 +136,20 @@ export function EmojiCard(p: CardProps) {
   const emoji = useStore(s => s.room?.emoji ?? null);
   const taken = emoji && emoji.map(e => e.name);
   const [chosen, setChosen] = useState<string | null>(null);
-  const render = useOutput(p.handle, OUTPUTS.emoji);
+  const render = useOutput(p, OUTPUTS.emoji);
   const names = taken ?? [];
   const name = chosen ?? suggestName(p.name, names);
   const problem = emojiNameProblem(name, names);
   const full = taken !== null && taken.length >= LIBRARY_LIMITS.emoji;
   const reason = taken === null ? NO_ROOM : 'La bibliothèque du salon est pleine : supprime un emoji.';
   const add = () => {
-    if (render.state !== 'done') return;
+    if (!ready(render)) return;
     const { width, height } = fitSide(p.info, OUTPUTS.emoji.side);
-    const file = asFile(render.blob, fileName(name, 'webp'));
-    void p.run('emoji', () => addToLibrary(file, { w: width, h: height }, { kind: 'emoji', name }), `:${name}: ajouté`);
+    const job = async () => {
+      const file = await fileOf(p, OUTPUTS.emoji, render, fileName(name, 'webp'));
+      return file ? addToLibrary(file, { w: width, h: height }, { kind: 'emoji', name }) : 'Le rendu a échoué.';
+    };
+    void p.run('emoji', job, `:${name}: ajouté`);
   };
   return (
     <OutputCard

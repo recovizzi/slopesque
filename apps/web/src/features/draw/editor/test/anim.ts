@@ -1,0 +1,76 @@
+// Test helpers of the animation: animated documents, bitmaps that only count their closing, a decoder without a
+// worker, hand-built still WebP files (a VP8L header: enough for the muxer's container).
+import { addFrame, emptyDocument, FULL_PROFILE, type DrawDocument } from '@slopesque/draw';
+import type { DecodedInfo, FrameDecoder } from '../anim/decode';
+
+/** An animation from scratch (square, 800 × 800) of `n` blank frames of 100 ms and its « Animation » layer. */
+export function animatedDoc(n: number): DrawDocument {
+  let d = emptyDocument({ format: 'square', background: null, animated: true });
+  for (let i = 1; i < n; i++) {
+    const r = addFrame(d, d.timeline!.frames[i - 1]!.id, FULL_PROFILE);
+    if (!r.ok) throw new Error('refused');
+    d = r.doc;
+  }
+  return d;
+}
+
+export interface FakeBitmap extends ImageBitmap {
+  closed: boolean;
+  index: number;
+}
+
+export function fakeBitmap(index: number, w = 4, h = 3): FakeBitmap {
+  return {
+    index,
+    width: w,
+    height: h,
+    closed: false,
+    close() {
+      this.closed = true;
+    },
+  };
+}
+
+/** A decoder of one animation (`info`), recording what it is asked; `fail`: it can't decode. */
+export function fakeDecoder(info: DecodedInfo, fail = false) {
+  const asked: { indices: readonly number[]; size: { w: number; h: number } }[] = [];
+  const made: FakeBitmap[] = [];
+  const decoder: FrameDecoder = {
+    probe: () => Promise.resolve(info),
+    frames: (_blob, _type, size, indices) => {
+      asked.push({ indices, size });
+      if (fail) return Promise.reject(new Error('broken'));
+      const frames = new Map(
+        indices.map(i => {
+          const b = fakeBitmap(i, size.w, size.h);
+          made.push(b);
+          return [i, b];
+        }),
+      );
+      return Promise.resolve({ info, frames });
+    },
+  };
+  return { decoder, asked, made };
+}
+
+const ascii = (s: string) => [...s].map(c => c.charCodeAt(0));
+const le = (n: number, size: number) => Array.from({ length: size }, (_, i) => Math.floor(n / 2 ** (8 * i)) & 255);
+
+/** A still WebP of w × h: a VP8L chunk of a header and two bytes. */
+export function stillWebp(w: number, h: number): Uint8Array<ArrayBuffer> {
+  const vp8l = [0x2f, ...le((w - 1) | ((h - 1) << 14), 4), 0xbb, 0xcc];
+  const body = [...ascii('VP8L'), ...le(vp8l.length, 4), ...vp8l, 0];
+  return new Uint8Array([...ascii('RIFF'), ...le(4 + body.length, 4), ...ascii('WEBP'), ...body]);
+}
+
+/** The chunks of a RIFF file: their tags and payloads, in order. */
+export function riffChunks(b: Uint8Array): { tag: string; data: Uint8Array }[] {
+  const out: { tag: string; data: Uint8Array }[] = [];
+  for (let o = 12; o + 8 <= b.length;) {
+    const tag = String.fromCharCode(...b.subarray(o, o + 4));
+    const size = b[o + 4]! | (b[o + 5]! << 8) | (b[o + 6]! << 16) | (b[o + 7]! << 24);
+    out.push({ tag, data: b.subarray(o + 8, o + 8 + size) });
+    o += 8 + size + (size & 1);
+  }
+  return out;
+}

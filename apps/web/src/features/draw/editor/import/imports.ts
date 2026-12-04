@@ -1,11 +1,13 @@
 // What a file pasted (Ctrl+V while the editor has the focus) or dropped on the editor becomes (openspec add-draw-app,
 // « Importer, coller, déposer »; the profile's `imports`): a picture, a new image layer — pre-compressed (picture.ts),
-// centred and as large as the canvas allows, chosen; an animated one by its first picture until the animation
-// (M4) —; an SVG, a vector layer (svg.ts; « 3 éléments ignorés » said). The layers' limit refuses as any other
+// centred and as large as the canvas allows, chosen —; an animated one (a GIF, an animated WebP), an animated layer
+// (anim/import.ts: the reduction window past the limits, its first picture when it can't be one); an SVG, a vector
+// layer (svg.ts; « 3 éléments ignorés » said). The layers' limit refuses as any other
 // addition does (its notice); a file refused (not an image, its format, unreadable) is said by the host.
 import { IMAGE_ERRORS, unsupportedFormat } from '@slopesque/shared';
 import type { OpResult } from '@slopesque/draw';
 import { sniffFile } from '../../../../lib/image-file';
+import { importAnimation } from '../anim/import';
 import type { EditorStore } from '../store/store';
 import type { EditorMessage } from '../types';
 import { compressPicture, keptSide } from './picture';
@@ -53,6 +55,11 @@ export async function importFile(store: EditorStore, file: Blob, say: Say): Prom
     const added = put(store, addDrawing(store.getState().history.present, drawing, profile), 'vector');
     if (added === 'added' && drawing.ignored) say({ text: ignoredLine(drawing.ignored), error: false });
     return added;
+  }
+  if (sniffed.animated) {
+    const animated = await importAnimation(store, file);
+    if (animated === 'added' || animated === 'full') return animated;
+    if (animated === 'cancelled') return 'refused';
   }
   const doc = store.getState().history.present;
   let kept;

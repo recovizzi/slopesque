@@ -1,8 +1,8 @@
 // A picture at Dessin's door (openspec add-draw-app, « Partir d'une image », « Importer, coller, déposer »): a file
 // chosen, pasted or dropped, or the image a request brings (the viewer's pencil, Texte riche). Its format read from its
-// bytes (lib/image-file.ts); a photo, a GIF (its first picture for now: the animated import is M4) and a WebP are
-// taken, kept pre-compressed (the editor's import/picture.ts); an SVG is read as a drawing — vectors, never an image
-// (the editor's import/svg.ts) —, its preview drawn from what was read.
+// bytes (lib/image-file.ts); a photo, a GIF and a WebP are taken, kept pre-compressed (the editor's
+// import/picture.ts) — an animated one kept as its file when it stays animated (create.ts) —; an SVG is read as a
+// drawing — vectors, never an image (the editor's import/svg.ts) —, its preview drawn from what was read.
 import { IMAGE_ERRORS, unsupportedFormat } from '@slopesque/shared';
 import { emptyDocument, FULL_PROFILE, toSvg, type Size } from '@slopesque/draw';
 import { sniffFile } from '../../../lib/image-file';
@@ -17,7 +17,7 @@ export interface Picture {
   height: number;
   /** The angle it is shown at (the viewer's: a multiple of 90, or free), in degrees. */
   rotation: number;
-  /** A GIF, an animated WebP or PNG (its first picture taken for now). */
+  /** A GIF, an animated WebP or PNG: the creation window starts with « Animation » on. */
   animated: boolean;
   /** Its object URL, for the creation window's preview (revoked by `dropPicture`). */
   url: string;
