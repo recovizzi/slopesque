@@ -77,7 +77,6 @@ export const UNUSED = {
   Counter: "drawn by IconButton's and Tabs' `count`; on its own for EXT-001's bubble on a tile or the icon",
   Presence: "drawn by PlayerName (a player's absence after the name), which every list of players uses",
   Toast: 'drawn by Toaster, the one place toasts appear (App); its props are the toasts given to Toaster',
-  ColorPicker: 'Dessin (APPS-004) en cours: its colours (the swatches, the advanced colour) will be its first user',
 };
 
 /** The browser's confirm() / alert() / prompt(): { file: why }. */

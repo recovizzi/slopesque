@@ -1,7 +1,137 @@
-// Placeholder of the editor (work package D1 replaces it): the contract is types.ts.
+// The drawing editor (openspec add-draw-app, design.md § 4–7): a reusable component configured by its profile; its host
+// gives it a document and its blobs, gets each step back (`onChange`) and a handle to render the work (types.ts). Per
+// mounting: one store (store/), one Fabric kit (fabric/: the renderer now, an engine per canvas mount), the tools of
+// the registry the profile allows. Its root holds the focus: the shortcuts are read there (keys.ts), the canvas below
+// the overlay. The active tool's session gets the engine's pointer events (tools/types.ts).
+import { useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent } from 'react';
+import { cls } from '../../../design';
+import { runCommand } from './commands';
+import { createFabric, type FabricKit } from './fabric';
+import { editorHandle } from './handle';
+import { commandFor, editorOwnsKey, spacePans } from './keys';
+import { Overlay } from './overlay/Overlay';
+import { snapAt } from './snapping';
+import { EditorContext, useEditor, useEditorStore } from './store/context';
+import { createEditorStore, type EditorStore } from './store/store';
+import { optionsOf } from './tools/options';
+import { firstTool, toolById, toolsFor } from './tools/registry';
+import type { PointerTool, ToolDef } from './tools/types';
 import type { DrawEditorProps } from './types';
+import { useCanvas } from './useCanvas';
 
-export function DrawEditor(props: DrawEditorProps) {
-  void props;
-  return null;
+/** Narrower than this: the compact overlay (options above the colours, the layers in a pill). */
+const NARROW = 480;
+/** Lower than this: the layers in a pill, the tools closer together. */
+const LOW = 460;
+
+/** The active tool's session on the engine's pointer events, made again when the tool or the engine changes. */
+function useToolSession(store: EditorStore, tools: readonly ToolDef[]) {
+  const engine = useEditor(s => s.engine);
+  const tool = useEditor(s => s.tool);
+  const session = useRef<PointerTool | null>(null);
+  useEffect(() => {
+    const def = toolById(tool, tools);
+    if (!engine || !def) return;
+    engine.mode(def.engine);
+    const s = def.pointer?.({
+      profile: store.getState().profile,
+      doc: () => store.getState().history.present,
+      options: () => optionsOf(store.getState(), def),
+      selection: () => store.getState().selection,
+      apply: (next, o) => store.getState().apply(next, o),
+      preview: p => engine.preview(p),
+      snap: (p, free) => snapAt(store, p, free),
+      view: engine.view,
+    });
+    session.current = s ?? null;
+    const off = s && engine.on({ pointer: e => s[e.type](e) });
+    return () => {
+      s?.cancel?.();
+      off?.();
+      session.current = null;
+    };
+  }, [engine, tool, tools, store]);
+  return session;
+}
+
+type ViewProps = Omit<DrawEditorProps, 'profile' | 'document' | 'blobs' | 'handle'> & { kit: FabricKit };
+
+function EditorView({ kit, onChange, onClose, onSave, title, send }: ViewProps) {
+  const store = useEditorStore();
+  const profile = useEditor(s => s.profile);
+  const [tools] = useState(() => toolsFor(profile));
+  const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const free = useRef<HTMLDivElement>(null);
+  const probe = useRef<HTMLSpanElement>(null);
+  const [size, setSize] = useState({ narrow: false, low: false });
+  useCanvas(kit, { stage, free, probe }, onChange);
+  const session = useToolSession(store, tools);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    const seen = new ResizeObserver(() => setSize({ narrow: el.clientWidth < NARROW, low: el.clientHeight < LOW }));
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
+
+  const keyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const s = store.getState();
+    if (!editorOwnsKey(e, s.engine?.editing() ?? false)) return;
+    if (spacePans(e)) {
+      e.preventDefault();
+      if (!e.repeat) s.engine?.space(true);
+      return;
+    }
+    const c = commandFor(e, tools);
+    if (!c) return;
+    e.preventDefault();
+    if (c.kind === 'deselect') session.current?.cancel?.();
+    runCommand(c, store);
+  };
+  const keyUp = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === ' ') store.getState().engine?.space(false);
+    if (e.key.startsWith('Arrow')) store.getState().endGesture();
+  };
+
+  return (
+    <div
+      ref={root}
+      className={cls('draw-editor', size.narrow && 'is-narrow', size.low && 'is-low')}
+      tabIndex={0}
+      aria-label="Dessin"
+      onKeyDown={keyDown}
+      onKeyUp={keyUp}
+      onBlur={e => {
+        if (!e.currentTarget.contains(e.relatedTarget)) store.getState().engine?.space(false);
+      }}
+    >
+      <div ref={stage} className="draw-stage" onPointerDown={() => root.current?.focus({ preventScroll: true })} />
+      <div ref={free} className="draw-free" aria-hidden="true" />
+      <span ref={probe} className="draw-probe" aria-hidden="true" />
+      <Overlay
+        tools={tools}
+        title={title}
+        send={send}
+        onSave={onSave}
+        onClose={onClose}
+        narrow={size.narrow}
+        low={size.low}
+      />
+    </div>
+  );
+}
+
+export function DrawEditor({ profile, document, blobs, handle, ...rest }: DrawEditorProps) {
+  const [kit] = useState(createFabric);
+  const [store] = useState(() => createEditorStore({ profile, document, blobs, tool: firstTool(toolsFor(profile)) }));
+  useImperativeHandle(handle, () => editorHandle(store, kit.renderer), [store, kit]);
+  useEffect(() => () => kit.renderer.dispose(), [kit]);
+  return (
+    <EditorContext value={store}>
+      <EditorView kit={kit} {...rest} />
+    </EditorContext>
+  );
 }

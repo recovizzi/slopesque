@@ -1,0 +1,65 @@
+// The editor's commands (its shortcuts, keys.ts, and its buttons), each one the model's operation on the document,
+// or a change of the view or of the editor's state. The grid and the help only when the profile has them.
+import {
+  duplicateLayers,
+  removeLayers,
+  setView,
+  swapColours,
+  toggleBlackWhite,
+  translateLayers,
+  type DrawDocument,
+} from '@slopesque/draw';
+import type { Command } from './keys';
+import type { EditorStore } from './store/store';
+
+const GRIDS = ['off', 'hidden', 'visible'] as const;
+
+/** The grid's next setting: none → invisible (snapping) → visible → none. */
+export const nextGrid = (doc: DrawDocument) =>
+  setView(doc, { grid: GRIDS[(GRIDS.indexOf(doc.view.grid) + 1) % GRIDS.length] });
+
+export function runCommand(c: Command, store: EditorStore) {
+  const s = store.getState();
+  const doc = s.history.present;
+  const sel = s.selection;
+  switch (c.kind) {
+    case 'undo':
+      return s.undo();
+    case 'redo':
+      return s.redo();
+    case 'delete':
+      if (sel.length) s.apply(removeLayers(doc, sel), { select: [] });
+      return;
+    case 'duplicate': {
+      if (!sel.length) return;
+      const r = duplicateLayers(doc, sel, s.profile);
+      s.apply(r, r.ok ? { select: r.ids } : { adding: doc.layers.find(l => l.id === sel[0])?.kind });
+      return;
+    }
+    case 'nudge':
+      if (sel.length) s.apply(translateLayers(doc, sel, c.dx, c.dy), { gesture: `nudge:${sel.join(',')}` });
+      return;
+    case 'deselect':
+      s.select([]);
+      return s.set({ notice: null });
+    case 'fit':
+      return s.engine?.view.fit();
+    case 'actual':
+      return s.engine?.view.actual();
+    case 'zoom':
+      return s.engine?.view.zoomBy(c.factor);
+    case 'grid':
+      if (s.profile.grid) s.apply(nextGrid(doc));
+      return;
+    case 'help':
+      if (s.profile.help) s.set({ help: true });
+      return;
+    case 'swap':
+      return void s.apply(swapColours(doc));
+    case 'blackWhite':
+      return void s.apply(toggleBlackWhite(doc));
+    case 'tool':
+      if (c.options) s.setOptions(c.tool, c.options);
+      return s.setTool(c.tool);
+  }
+}

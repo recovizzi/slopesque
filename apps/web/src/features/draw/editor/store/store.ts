@@ -1,0 +1,155 @@
+// The editor's state, one store per mounted editor (zustand's createStore, given by a React context: two editors can
+// live side by side). The document is the history's present (the model's undo history: shared snapshots, the
+// profile's steps and bytes); every change of it goes through `apply` — an operation's result, a refusal shown —,
+// `undo` or `redo`. The rest is the editor's own: the tool and its options, the chosen layers, the view's zoom shown,
+// the frame, the notice, the help. The engine is here too, for the views that drive it (zoom buttons).
+import { createStore, type StoreApi } from 'zustand';
+import {
+  createHistory,
+  endGesture,
+  push,
+  redo,
+  undo,
+  type DrawDocument,
+  type DrawHistory,
+  type EditorProfile,
+  type Id,
+  type LayerKind,
+  type OpResult,
+  type Refusal,
+  type ToolId,
+} from '@slopesque/draw';
+import type { DrawEngine } from '../engine/types';
+import type { DrawBlobs } from '../types';
+
+/** A short message near the tools: the layer limit reached (« 10 calques au plus (10/10) »). */
+export interface EditorNotice {
+  kind: 'limit';
+  refusal: Refusal;
+  /** The kind of layer that could not be added (« Mixer… » chooses the layers of that kind). */
+  adding: LayerKind | null;
+}
+
+export interface ApplyOptions {
+  /** A gesture of many changes (a slider dragged, a colour picked) makes one step: give each change its key. */
+  gesture?: string;
+  /** The layers chosen after it (default: the chosen ones that are still there). */
+  select?: readonly Id[];
+  /** The kind of layer the operation adds (said by the limit's message). */
+  adding?: LayerKind;
+}
+
+export interface EditorState {
+  readonly profile: EditorProfile;
+  history: DrawHistory;
+  /** Every blob the history may need (an undo brings a picture back); `onChange` gets those of the present. */
+  blobs: DrawBlobs;
+  tool: ToolId;
+  /** Each tool's options, once changed (else its defaults: tools/options.ts). */
+  options: Partial<Record<ToolId, object>>;
+  selection: readonly Id[];
+  /** The view's zoom, as the zoom's round shows it. */
+  zoom: number;
+  /** An animation's current frame (M4). */
+  frame: Id | null;
+  notice: EditorNotice | null;
+  help: boolean;
+  engine: DrawEngine | null;
+}
+
+export interface EditorActions {
+  /** A new document from an operation (an `OpResult` refused: its notice, nothing changes); true when applied. */
+  apply(next: DrawDocument | OpResult, o?: ApplyOptions): boolean;
+  undo(): void;
+  redo(): void;
+  /** Closes the gesture under way: the next change is a new step. */
+  endGesture(): void;
+  setTool(tool: ToolId): void;
+  setOptions(tool: ToolId, patch: object): void;
+  select(ids: readonly Id[]): void;
+  addBlobs(blobs: DrawBlobs): void;
+  set(patch: Partial<Pick<EditorState, 'zoom' | 'frame' | 'notice' | 'help' | 'engine'>>): void;
+}
+
+export type EditorStoreState = EditorState & EditorActions;
+export type EditorStore = StoreApi<EditorStoreState>;
+
+/** The chosen ids that are layers of the document (the same array when all are). */
+function present(doc: DrawDocument, ids: readonly Id[]): readonly Id[] {
+  const kept = ids.filter(id => doc.layers.some(l => l.id === id));
+  return kept.length === ids.length ? ids : kept;
+}
+
+export interface EditorInit {
+  profile: EditorProfile;
+  document: DrawDocument;
+  blobs: DrawBlobs;
+  tool: ToolId;
+}
+
+export function createEditorStore(init: EditorInit): EditorStore {
+  return createStore<EditorStoreState>()((set, get) => ({
+    profile: init.profile,
+    history: createHistory(init.document, init.profile.limits),
+    blobs: init.blobs,
+    tool: init.tool,
+    options: {},
+    selection: [],
+    zoom: 1,
+    frame: init.document.timeline?.frames[0]?.id ?? null,
+    notice: null,
+    help: false,
+    engine: null,
+
+    apply(next, o = {}) {
+      if ('ok' in next && !next.ok) {
+        set({ notice: { kind: 'limit', refusal: next.refusal, adding: o.adding ?? null } });
+        return false;
+      }
+      const doc = 'ok' in next ? next.doc : next;
+      const s = get();
+      const history = push(s.history, doc, o.gesture ?? null);
+      if (history === s.history && !o.select) return true;
+      set({ history, selection: present(history.present, o.select ?? s.selection) });
+      return true;
+    },
+    undo() {
+      const history = undo(get().history);
+      set({ history, selection: present(history.present, get().selection) });
+    },
+    redo() {
+      const history = redo(get().history);
+      set({ history, selection: present(history.present, get().selection) });
+    },
+    endGesture() {
+      set({ history: endGesture(get().history) });
+    },
+    setTool(tool) {
+      if (tool !== get().tool) set({ tool });
+    },
+    setOptions(tool, patch) {
+      const options = get().options;
+      set({ options: { ...options, [tool]: { ...options[tool], ...patch } } });
+    },
+    select(ids) {
+      const s = get();
+      const next = present(s.history.present, ids);
+      if (next.length !== s.selection.length || next.some((id, i) => id !== s.selection[i])) set({ selection: next });
+    },
+    addBlobs(blobs) {
+      if (!blobs.size) return;
+      set({ blobs: new Map([...get().blobs, ...blobs]) });
+    },
+    set,
+  }));
+}
+
+/** The blobs the document references (what its host keeps with it). */
+export function blobsOf(doc: DrawDocument, blobs: DrawBlobs): DrawBlobs {
+  const out = new Map<string, Blob>();
+  for (const id of Object.keys(doc.assets)) {
+    const b = blobs.get(id);
+    if (b) out.set(id, b);
+  }
+  return out;
+}
