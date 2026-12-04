@@ -1,5 +1,6 @@
 // The panel's app, built into the extension (MV3): relative paths, no inline script, and no file name starting with
-// « _ » (Chrome refuses to load such an extension): every output file is named `assets/<kind>-<hash>`.
+// « _ » (Chrome refuses to load such an extension): every output file is named `assets/<kind>-<hash>`, but the drawing
+// editor's fonts, which keep their folder and their licence beside them (`fonts/<key>/`, as in the sources).
 import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
@@ -8,6 +9,10 @@ import { defineConfig } from 'vite';
 const version = (
   JSON.parse(readFileSync(new URL('../extension/package.json', import.meta.url), 'utf8')) as { version: string }
 ).version;
+
+/** A font of the drawing editor or its licence: `fonts/<key>/<file>`. */
+const FONT = /\/features\/draw\/editor\/fonts\/([a-z]+)\/[^/]+$/;
+const fontKeyOf = (paths: readonly string[]) => paths.map(p => FONT.exec(p.replaceAll('\\', '/'))?.[1]).find(Boolean);
 
 export default defineConfig({
   base: './',
@@ -25,7 +30,10 @@ export default defineConfig({
       output: {
         entryFileNames: 'assets/app-[hash].js',
         chunkFileNames: 'assets/c-[hash].js',
-        assetFileNames: 'assets/a-[hash][extname]',
+        assetFileNames: ({ originalFileNames }) => {
+          const key = fontKeyOf(originalFileNames);
+          return key ? `fonts/${key}/[name][extname]` : 'assets/a-[hash][extname]';
+        },
       },
     },
   },
