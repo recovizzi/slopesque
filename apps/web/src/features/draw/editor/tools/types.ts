@@ -10,6 +10,7 @@ import type { IconName } from '../../../../design';
 import type { DrawDocument, EditorProfile, Guide, Id, OpResult, Pt, ToolId } from '@slopesque/draw';
 import type { EngineMode, EnginePointer, Preview, ViewControl } from '../engine/types';
 import type { ApplyOptions } from '../store/store';
+import type { OptionsProps } from './option-parts';
 
 /** A key that chooses the tool (`shift`: with Maj), and the options it sets with it (R: Formes, rectangle). */
 export interface ToolKey<O extends object> {
@@ -64,8 +65,8 @@ export interface ToolDef<O extends object = object> {
   /** Its icon and label from its options (default: `icon`, `label`). */
   look?(options: O): ToolLook;
   pointer?(ctx: ToolContext<O>): PointerTool;
-  /** Its options bar's content (nothing to show: render nothing). */
-  Options?: ComponentType;
+  /** Its options bar's content (nothing to show: render nothing); `compact` in a narrow panel (option-parts.tsx). */
+  Options?: ComponentType<OptionsProps>;
   help: ToolHelp;
 }
 

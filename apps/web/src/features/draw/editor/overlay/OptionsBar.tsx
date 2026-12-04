@@ -4,12 +4,12 @@
 import { Glass } from '../../../../design';
 import type { ToolDef } from '../tools/types';
 
-export function OptionsBar({ tool }: { tool: ToolDef | undefined }) {
+export function OptionsBar({ tool, compact }: { tool: ToolDef | undefined; compact: boolean }) {
   const Options = tool?.Options;
   if (!tool || !Options) return null;
   return (
     <Glass key={tool.id} className="draw-options" role="group" aria-label={`Réglages : ${tool.label}`}>
-      <Options />
+      <Options compact={compact} />
     </Glass>
   );
 }

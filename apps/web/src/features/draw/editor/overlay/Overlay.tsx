@@ -33,7 +33,7 @@ export function Overlay({ tools, title, send, onSave, onClose, narrow, low }: Ov
       <LimitNote />
       <div className="draw-bottom">
         <ColourBar />
-        <OptionsBar tool={tools.find(t => t.id === tool)} />
+        <OptionsBar tool={tools.find(t => t.id === tool)} compact={narrow} />
       </div>
       <LayersPanel folded={narrow || low} />
       <CornerBar send={send} />

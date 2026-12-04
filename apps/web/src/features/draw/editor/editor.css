@@ -25,7 +25,7 @@
   --draw-row: calc(var(--draw-edge) * 2 + var(--draw-bar)); /* a bar and its margins: the top, the bottom */
   --draw-layers-width: 236px;
   --draw-layers-room: calc(var(--draw-layers-width) + var(--draw-edge) * 2);
-  --draw-corner-width: 232px; /* the zoom, the grid and « envoyer » */
+  --draw-corner-width: 200px; /* the zoom, the grid and « envoyer » */
   --draw-pill-room: 140px; /* narrow: the layers' pill, right of the options */
   --draw-swatch: transparent;
   position: relative;
@@ -161,10 +161,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-6);
+  gap: var(--space-2) var(--space-4);
   min-height: var(--draw-bar);
   max-width: 100%;
-  padding: var(--space-1) var(--space-6);
+  padding: var(--space-1) var(--space-5);
   border-radius: calc(var(--draw-bar) / 2);
   font-size: var(--text-sm);
   animation: draw-rise var(--duration) ease-out;
@@ -179,7 +179,12 @@
   white-space: nowrap;
 }
 .draw-option input[type='range'] {
-  width: 72px;
+  width: 56px;
+}
+/* a compact bar's choice (option-parts.tsx): its list opens above it, towards the panel's middle */
+.draw-choice-menu {
+  right: auto;
+  left: 0;
 }
 .draw-option-label,
 .draw-option-value {

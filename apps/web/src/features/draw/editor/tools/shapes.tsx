@@ -5,7 +5,8 @@
 // outline's width, the rectangle's corners, the polygon's sides, the star's branches and hollow.
 import { addLayer, makeShape, type Guide, type Pt, type ShapeKind, type ShapeLayer } from '@slopesque/draw';
 import type { ReactNode } from 'react';
-import { Icon, Range, Segmented, type IconName } from '../../../../design';
+import type { IconName } from '../../../../design';
+import { OptionChoice, OptionSlider, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
 import { dragShape } from './shape-drag';
 import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './types';
@@ -82,26 +83,19 @@ function shapesSession(ctx: ToolContext<ShapeOptions>): PointerTool {
   };
 }
 
-function ShapeOptionsBar(): ReactNode {
+function ShapeOptionsBar({ compact }: OptionsProps): ReactNode {
   const [o, set] = useToolOptions(shapesTool);
   const slider = (label: string, value: number, min: number, max: number, on: (n: number) => void, unit = '') => (
-    <label className="draw-option">
-      <span className="draw-option-label">{label}</span>
-      <Range min={min} max={max} value={value} onChange={on} aria-label={label} />
-      <span className="draw-option-value">
-        {value}
-        {unit}
-      </span>
-    </label>
+    <OptionSlider label={label} value={value} min={min} max={max} unit={unit} compact={compact} onChange={on} />
   );
   return (
     <>
-      <Segmented
-        tone="glass"
+      <OptionChoice
         label="Forme"
         value={o.shape}
+        choices={SHAPES.map(s => ({ value: s.shape, icon: s.icon, label: s.label }))}
+        compact={compact}
         onChange={shape => set({ shape })}
-        options={SHAPES.map(s => ({ value: s.shape, title: s.label, label: <Icon name={s.icon} /> }))}
       />
       {slider('Contour', o.stroke, 0, 40, stroke => set({ stroke }), ' px')}
       {o.shape === 'rect' && slider('Coins', o.corner, 0, 200, corner => set({ corner }), ' px')}

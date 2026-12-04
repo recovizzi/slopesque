@@ -87,8 +87,9 @@ function EditorView({ kit, onChange, onClose, onSave, title, send }: ViewProps) 
     }
     const c = commandFor(e, tools);
     if (!c) return;
-    e.preventDefault();
+    // Escape stays free: an open popover or menu of the overlay closes too
     if (c.kind === 'deselect') session.current?.cancel?.();
+    else e.preventDefault();
     runCommand(c, store);
   };
   const keyUp = (e: KeyboardEvent<HTMLDivElement>) => {
