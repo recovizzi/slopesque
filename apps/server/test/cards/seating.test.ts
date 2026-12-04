@@ -57,8 +57,7 @@ async function setup() {
     await cards.choose(t.rt, cardsChoice(game, players));
   };
   /** The players no longer counted as players (setPlaying false), by name. */
-  const unflagged = () =>
-    t.members.setPlaying.mock.calls.filter(c => c[2] === false).map(c => nameOf.get(c[1] as string) ?? '?');
+  const unflagged = () => t.members.setPlaying.mock.calls.filter(c => c[2] === false).map(c => nameOf.get(c[1]) ?? '?');
   const lines = () => t.voice.say.mock.calls.map(c => c[1]);
   return { ...t, cards, seats, join, leave, choose, unflagged, lines };
 }

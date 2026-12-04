@@ -6,6 +6,7 @@ const { admin, check, failures, onTop, player, shot, shown, startServer, stopSer
   await import('./lib.mjs');
 const { clickable } = await import('./cards/hand.mjs');
 const { tarotTake } = await import('./cards/tarot-take.mjs');
+const { checkSides, takeSecondSeat } = await import('./cards/seating.mjs');
 
 await startServer();
 const key = admin('rooms:create', '--name', 'Cartes (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
@@ -173,6 +174,35 @@ await frame
   .locator('[data-action="table-leave"]')
   .click()
   .catch(() => {});
+
+// ---- the seats (cards/seating.mjs): at the Tarot, seat 2 taken after seat 1 was held, the pills played to the
+// right; another game frees my seat, said in the chat, « Prendre une place » again
+const say = async line => {
+  await frame.locator('[data-name="text"]').fill(line);
+  await frame.locator('[data-name="text"]').press('Enter');
+};
+const title = async () => (await frame.locator('.cg-head .cg-title').first().textContent()) ?? '';
+await say('/activity cartes tdc 3');
+await until(async () => (await title()).startsWith('Trou du cul'), 8000);
+await say('/activity cartes tarot 4');
+await until(
+  async () => (await title()) === 'Tarot à 4' && (await frame.locator('[data-action="cards-deal"]').count()) === 1,
+  8000,
+);
+await takeSecondSeat(frame);
+await frame.locator('[data-action="cards-deal"]').click();
+await frame.locator('.cg-hand .in-hand').first().waitFor();
+await checkSides(frame, 'tarot', 4);
+await shot(page, '24-tarot-seat-2');
+await say('/activity cartes tdc 3');
+check(
+  await until(async () => (await frame.locator('.msg.sys', { hasText: 'Changement de jeu : les places' }).count()) > 0),
+  'another game: every seat freed, said in the chat',
+);
+check(
+  await until(async () => (await frame.locator('.cg-watch [data-action="table-join"]').count()) === 1),
+  'another game: no longer seated, « Prendre une place » again',
+);
 
 // ---- the Tarot where I take: the contract's seal, the chien, the écart's pile, the chelem; at 5, the King called
 await tarotTake(page, frame);

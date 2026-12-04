@@ -6,6 +6,7 @@ const { admin, check, failures, onTop, player, shot, shown, startServer, stopSer
   await import('./lib.mjs');
 const { coincheBids } = await import('./coinche/bids.mjs');
 const { refusedToast } = await import('./cards/toast.mjs');
+const { checkSides, takeSecondSeat } = await import('./cards/seating.mjs');
 
 await startServer();
 const key = admin('rooms:create', '--name', 'Coinche (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
@@ -38,9 +39,11 @@ check(
 );
 await shot(page, '39-coinche-settings');
 await frame.locator('.drawer-right [aria-label="Fermer"]').click();
-await frame.getByRole('button', { name: 'Prendre une place' }).click();
+await takeSecondSeat(frame); // seat 2: seat 1 held before
 await frame.getByRole('button', { name: 'Distribuer' }).click();
 await frame.locator('.cg-hand .in-hand').first().waitFor();
+await checkSides(frame, 'coinche', 4); // seat 1 on my left, my partner across, seat 3 (after me) on my right
+await shot(page, '39b-coinche-seat-2');
 check(await until(async () => (await frame.locator('.cg-hand .in-hand').count()) === 8), 'my 8 cards');
 check((await frame.locator('.co-board').count()) === 1, 'the score of both teams');
 check((await frame.locator('.cg-seat .co-team', { hasText: 'Partenaire' }).count()) === 1, 'my partner across, marked');
