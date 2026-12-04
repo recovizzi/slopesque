@@ -11,6 +11,7 @@ export const TDC_GAME = {
   name: 'Trou du cul',
   players: [3, 4, 5, 6, 7, 8],
   score: 'du Trou du cul',
+  direction: 'left', // Président: pagat, Wikipédia
 } as const satisfies CardGameEntry;
 declare module './table.js' {
   interface CardGameViews {

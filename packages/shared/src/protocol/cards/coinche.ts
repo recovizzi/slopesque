@@ -20,6 +20,7 @@ export const COINCHE_GAME = {
   name: 'Coinche',
   players: [4],
   score: 'de la Coinche',
+  direction: 'right', // belote contrée: FFB, pagat
 } as const satisfies CardGameEntry;
 declare module './table.js' {
   interface CardGameViews {

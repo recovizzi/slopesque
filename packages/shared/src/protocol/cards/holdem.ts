@@ -19,6 +19,7 @@ export const HOLDEM_GAME = {
   name: "Texas Hold'em",
   players: [2, 3, 4, 5, 6, 7, 8],
   score: "du Texas Hold'em",
+  direction: 'left', // TDA
 } as const satisfies CardGameEntry;
 declare module './table.js' {
   interface CardGameViews {

@@ -3,6 +3,7 @@
 exports[`protocol registry > exports the pinned runtime names 1`] = `
 [
   "ACTIVITY_NAMES",
+  "CARD_DIRECTIONS",
   "CARD_GAMES",
   "CARD_GAME_NAMES",
   "CARD_PLAYERS",
@@ -227,8 +228,15 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
     "disk": "Demi-disque",
     "wheel": "Roulette",
   },
+  "CARD_DIRECTIONS": {
+    "coinche": "right",
+    "holdem": "left",
+    "tarot": "right",
+    "tdc": "left",
+  },
   "CARD_GAMES": [
     {
+      "direction": "left",
       "key": "tdc",
       "name": "Trou du cul",
       "players": [
@@ -242,6 +250,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
       "score": "du Trou du cul",
     },
     {
+      "direction": "right",
       "key": "tarot",
       "name": "Tarot",
       "players": [
@@ -251,6 +260,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
       "score": "du Tarot",
     },
     {
+      "direction": "left",
       "key": "holdem",
       "name": "Texas Hold'em",
       "players": [
@@ -265,6 +275,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
       "score": "du Texas Hold'em",
     },
     {
+      "direction": "right",
       "key": "coinche",
       "name": "Coinche",
       "players": [

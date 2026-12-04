@@ -12,6 +12,7 @@ export const TAROT_GAME = {
   name: 'Tarot',
   players: [4, 5],
   score: 'du Tarot',
+  direction: 'right', // FFT
 } as const satisfies CardGameEntry;
 declare module './table.js' {
   interface CardGameViews {
