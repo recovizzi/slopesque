@@ -71,10 +71,10 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
       </RulesSection>
       <RulesSection title="Les enchères">
         <p>
-          Chacun à son tour, en commençant à gauche du donneur, <b>annonce</b> un contrat — de 80 à 160 points, par 10,
-          avec une couleur d'atout — plus haut que le précédent, ou <b>passe</b>. Le <b>capot</b> (faire tous les plis)
-          est l'annonce la plus haute et clôt les enchères. Trois passes après une annonce les terminent ; si les quatre
-          passent d'entrée, on redonne.
+          On joue <b>vers la droite</b> (sens inverse des aiguilles d'une montre). Chacun à son tour, en commençant à
+          droite du donneur, <b>annonce</b> un contrat — de 80 à 160 points, par 10, avec une couleur d'atout — plus
+          haut que le précédent, ou <b>passe</b>. Le <b>capot</b> (faire tous les plis) est l'annonce la plus haute et
+          clôt les enchères. Trois passes après une annonce les terminent ; si les quatre passent d'entrée, on redonne.
         </p>
         <div className="rule-example">
           <Say>
@@ -116,7 +116,7 @@ export function CoincheRules({ onClose }: { onClose: () => void }) {
         <Values ranks={TRUMP_ORDER} s="C" t="TA" />
       </RulesSection>
       <RulesSection title="Jouer">
-        <p>Le joueur à gauche du donneur entame ; qui remporte un pli entame le suivant. Il faut :</p>
+        <p>Le joueur à droite du donneur entame ; qui remporte un pli entame le suivant. Il faut :</p>
         <Stack as="ol" gap={2} className="rule-roles">
           <Line what="Fournir" why="jouer la couleur demandée si on l'a (sans obligation de monter)" />
           <Line what="Monter à l'atout" why="l'atout demandé, jouer plus fort si on peut" />
