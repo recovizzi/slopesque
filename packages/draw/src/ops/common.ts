@@ -1,0 +1,38 @@
+// What every operation shares: the refusal a limit gives (worded by the editor), and the update of one layer with
+// structural sharing — a new root, a new layer list, the touched layer new, everything else the same objects; the
+// same document back when nothing changes.
+import type { DrawDocument, Id, Layer } from '../types.js';
+
+/** Why an operation was refused: the profile's layer limit (« 10 calques au plus (10/10) »). */
+export type Refusal = { kind: 'layers'; limit: number; count: number };
+
+/** The result of an operation that a limit may refuse (the others return the document). */
+export type OpResult<T extends object = object> =
+  ({ ok: true; doc: DrawDocument } & T) | { ok: false; refusal: Refusal };
+
+export const layerById = (doc: DrawDocument, id: Id): Layer | undefined => doc.layers.find(l => l.id === id);
+
+/** The layer `id` through `f` (f returns the same layer: no change). */
+export function updateLayer(doc: DrawDocument, id: Id, f: (l: Layer) => Layer): DrawDocument {
+  const i = doc.layers.findIndex(l => l.id === id);
+  if (i < 0) return doc;
+  const next = f(doc.layers[i]);
+  if (next === doc.layers[i]) return doc;
+  const layers = doc.layers.slice();
+  layers[i] = next;
+  return { ...doc, layers };
+}
+
+/** Every layer through `f` (only the changed ones new). */
+export function updateLayers(doc: DrawDocument, f: (l: Layer) => Layer): DrawDocument {
+  let changed = false;
+  const layers = doc.layers.map(l => {
+    const n = f(l);
+    if (n !== l) changed = true;
+    return n;
+  });
+  return changed ? { ...doc, layers } : doc;
+}
+
+/** A layer whose content may change: not locked. */
+export const editable = (l: Layer) => !l.locked;

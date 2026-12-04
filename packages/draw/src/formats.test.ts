@@ -1,0 +1,53 @@
+import { CARD_SHAPES } from '@slopesque/shared';
+import { describe, expect, it } from 'vitest';
+import { fitSide, FORMATS, formatSize } from './formats.js';
+import { ANIM_LIMITS, clampDelay, FULL_PROFILE, MAX_SIDE, TOOL_IDS } from './profile.js';
+import { FORMAT_KEYS } from './schema.js';
+
+describe('formats', () => {
+  it('lists the user’s formats, the cards from their shapes ×8', () => {
+    expect(FORMAT_KEYS).toEqual(['free', 'square', 'wide', 'sticker', 'emoji', 'trump', 'back']);
+    const sizes = Object.fromEntries(FORMAT_KEYS.map(k => [k, `${FORMATS[k].width}×${FORMATS[k].height}`]));
+    expect(sizes).toEqual({
+      free: '1024×768',
+      square: '1024×1024',
+      wide: '1280×720',
+      sticker: '320×320',
+      emoji: '128×128',
+      trump: '424×616',
+      back: '480×672',
+    });
+    expect(FORMATS.trump.width / FORMATS.trump.height).toBeCloseTo(CARD_SHAPES.trump.w / CARD_SHAPES.trump.h);
+    expect(FORMAT_KEYS.filter(k => FORMATS[k].grows)).toEqual(['free']);
+  });
+
+  it('caps an animated canvas to 800, ratio kept; never scales up', () => {
+    expect(formatSize('free', ANIM_LIMITS)).toEqual({ width: 800, height: 600 });
+    expect(formatSize('wide', ANIM_LIMITS)).toEqual({ width: 800, height: 450 });
+    expect(formatSize('back', ANIM_LIMITS)).toEqual({ width: 480, height: 672 });
+    expect(formatSize('wide', null)).toEqual({ width: 1280, height: 720 });
+    expect(fitSide({ width: 100, height: 50 }, 2048)).toEqual({ width: 100, height: 50 });
+    expect(fitSide({ width: 5000, height: 1 }, 2048)).toEqual({ width: 2048, height: 1 });
+  });
+});
+
+describe('profile', () => {
+  it('the full profile has every tool, format and V1 effect, and the decided limits', () => {
+    expect([...FULL_PROFILE.tools].sort()).toEqual([...TOOL_IDS].sort());
+    expect(TOOL_IDS).toHaveLength(13);
+    expect(FULL_PROFILE.formats).toEqual(FORMAT_KEYS);
+    expect([...FULL_PROFILE.effects].sort()).toEqual(['blur', 'gradient', 'shadow']);
+    expect(FULL_PROFILE.limits).toEqual({
+      layers: 10,
+      side: MAX_SIDE,
+      history: 50,
+      historyBytes: 150 * 1024 * 1024,
+      inkStrokes: 500,
+    });
+    expect(ANIM_LIMITS).toMatchObject({ side: 800, frames: 150, ms: 20_000, pixels: 40e6, modestPixels: 20e6 });
+  });
+
+  it('brings a delay into 20 ms – 10 s by steps of 10', () => {
+    expect([5, 24, 26, 100, 12_345, Number.NaN].map(n => clampDelay(n))).toEqual([20, 20, 30, 100, 10_000, 100]);
+  });
+});

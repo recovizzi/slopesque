@@ -1,0 +1,69 @@
+// @slopesque/draw — the pure drawing model of « Dessin » (openspec add-draw-app, design.md § 1–3, 5): no DOM, no I/O,
+// usable by the web editor and, one day, by the server. One file per concern:
+//   schema.ts, types.ts   the document v1 (zod) and its types       document.ts  parseDocument, emptyDocument
+//   formats.ts            FORMATS, formatSize, fitSide               profile.ts   EditorProfile, FULL_PROFILE, limits
+//   palette.ts, colour.ts the two colours, swatches, backgrounds     names.ts     default layer names
+//   layers.ts             new layers (makeShape, makeText…)           history.ts   undo / redo snapshots
+//   geometry/             matrices, bounds, fitting and « Libre », shape → path, Bézier paths, snapping
+//   ops/                  the operations
+//
+// Operations: flat named exports, pure `(doc, target…, args) → DrawDocument`. They share structure (a new root, a
+// new layer list, the touched layers new, the rest the same objects) and give back the SAME document when nothing
+// changes, so `next === doc` means « no step » for the history. Targets are layer ids (`id`, or `ids` for the
+// operations named in the plural); positions are canvas pixels, except node positions (the layer's local plane). An
+// operation a limit can refuse returns an `OpResult` ({ ok: true, doc } or { ok: false, refusal }) instead, worded by
+// the editor; limits always come from the `EditorProfile` given. Nothing here throws on a person's input.
+export * from './schema.js';
+export * from './types.js';
+export * from './document.js';
+export * from './formats.js';
+export * from './profile.js';
+export * from './colour.js';
+export * from './palette.js';
+export * from './names.js';
+export * from './layers.js';
+export * from './ids.js';
+export * from './history.js';
+export {
+  IDENTITY_MATRIX,
+  applyMatrix,
+  applyLinear,
+  invertMatrix,
+  layerMatrix,
+  multiplyMatrix,
+  normaliseAngle,
+  toCanvas,
+  toLocal,
+  transformAt,
+  type Matrix,
+} from './geometry/matrix.js';
+export {
+  contentBounds,
+  estimateText,
+  layerBounds,
+  layerCorners,
+  localBounds,
+  rectCorners,
+  rotatedBox,
+  unionRects,
+  type TextMeasure,
+} from './geometry/bounds.js';
+export { containImage, freeSizeFor, growFree, rotatedSize } from './geometry/fit.js';
+export { ARC_K, arrowHeadLength, polygonPoints, shapePath, shapeSubpaths } from './geometry/shape-path.js';
+export {
+  cubicAt,
+  nearestOnPath,
+  pathBounds,
+  pathD,
+  segments,
+  splitCubic,
+  type PathHit,
+  type Segment,
+} from './geometry/bezier.js';
+export type { NodeRef } from './geometry/nodes.js';
+export * from './geometry/snap.js';
+export * from './ops/common.js';
+export * from './ops/layers.js';
+export * from './ops/paint.js';
+export * from './ops/paths.js';
+export * from './ops/canvas.js';

@@ -1,0 +1,231 @@
+// The drawing document v1 (openspec add-draw-app, design.md § 2): our JSON is the truth, the engine (Fabric) only a
+// view of it. Coordinates are canvas pixels; a layer's content is in its own local plane, centred on its origin, and
+// its transform `t` places that origin on the canvas (translate, rotate around it, scale, flip). Heavy bytes live
+// apart, addressed by their content (`BlobId`). A field always written is required (nullable), never optional.
+import { z } from 'zod';
+
+const finite = z.number().finite();
+const positive = finite.positive();
+const nonNegative = finite.nonnegative();
+const unit = finite.min(0).max(1);
+
+/** A short random id, stable for the life of the element (`newId`). */
+export const IdSchema = z.string().min(1).max(64);
+/** The SHA-256 of the stored bytes (hex), proper to the project. */
+export const BlobIdSchema = z.string().regex(/^[0-9a-f]{64}$/);
+/** A colour with its alpha, lowercase: '#rrggbbaa' (`parseColour`, `formatColour`). */
+export const RgbaSchema = z.string().regex(/^#[0-9a-f]{8}$/);
+export const PtSchema = z.strictObject({ x: finite, y: finite });
+export const RectSchema = z.strictObject({ x: finite, y: finite, w: nonNegative, h: nonNegative });
+
+export const FORMAT_KEYS = ['free', 'square', 'wide', 'sticker', 'emoji', 'trump', 'back'] as const;
+export const FormatKeySchema = z.enum(FORMAT_KEYS);
+/** The bundled fonts (OFL), the handwritten ones first: their files and names are the editor's (`editor/fonts/`). */
+export const FONT_KEYS = [
+  'caveat',
+  'patrick',
+  'pacifico',
+  'marker',
+  'inter',
+  'lora',
+  'playfair',
+  'bebas',
+  'fredoka',
+  'mono',
+] as const;
+export const FontKeySchema = z.enum(FONT_KEYS);
+export const SHAPE_KINDS = ['rect', 'ellipse', 'polygon', 'star', 'line', 'arrow'] as const;
+export const ShapeKindSchema = z.enum(SHAPE_KINDS);
+export const LAYER_KINDS = ['vector', 'shape', 'text', 'ink', 'image', 'frames', 'zone'] as const;
+
+/** Around the layer's centre (its local origin): rotation in degrees, scales > 0, the flips apart. */
+export const TransformSchema = z.strictObject({
+  x: finite,
+  y: finite,
+  rotation: finite,
+  scaleX: positive,
+  scaleY: positive,
+  flipX: z.boolean(),
+  flipY: z.boolean(),
+  lockRatio: z.boolean(),
+});
+
+/** One eraser stroke, in the layer's local plane (the outline drawn by perfect-freehand). */
+export const MaskStrokeSchema = z.strictObject({
+  op: z.enum(['erase', 'restore']),
+  pts: z.array(finite).refine(a => a.length % 2 === 0, 'pts: x,y pairs'),
+  size: positive,
+  hardness: unit,
+});
+
+export const EFFECT_KINDS = ['shadow', 'blur', 'gradient'] as const;
+export const EffectSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('shadow'), dx: finite, dy: finite, blur: nonNegative, colour: RgbaSchema }),
+  z.strictObject({ kind: z.literal('blur'), radius: nonNegative }),
+  z.strictObject({
+    kind: z.literal('gradient'),
+    from: RgbaSchema,
+    to: RgbaSchema,
+    angle: finite,
+    radial: z.boolean(),
+  }),
+]);
+
+/** A Bézier node; its handles are relative to `p` (null: none, the segment is straight on that side). */
+export const PathNodeSchema = z.strictObject({
+  p: PtSchema,
+  in: PtSchema.nullable(),
+  out: PtSchema.nullable(),
+  kind: z.enum(['corner', 'smooth', 'symmetric']),
+});
+export const StrokeSchema = z.strictObject({
+  paint: RgbaSchema,
+  width: nonNegative,
+  join: z.enum(['round', 'miter', 'bevel']),
+  cap: z.enum(['round', 'butt', 'square']),
+});
+export const SubpathSchema = z.strictObject({ nodes: z.array(PathNodeSchema).min(1), closed: z.boolean() });
+export const PathSchema = z.strictObject({
+  id: IdSchema,
+  subpaths: z.array(SubpathSchema),
+  fill: RgbaSchema.nullable(),
+  stroke: StrokeSchema.nullable(),
+  rule: z.enum(['nonzero', 'evenodd']),
+});
+
+export const InkStrokeSchema = z.strictObject({
+  id: IdSchema,
+  pts: z.array(finite).refine(a => a.length % 2 === 0, 'pts: x,y pairs'),
+  size: positive,
+  colour: RgbaSchema,
+  smoothing: unit,
+  thinning: finite.min(-1).max(1),
+});
+
+export const CellSchema = z.strictObject({
+  base: z.discriminatedUnion('from', [
+    z.strictObject({ from: z.literal('source'), index: z.number().int().nonnegative() }),
+    z.strictObject({ from: z.literal('flat'), asset: BlobIdSchema }),
+    z.strictObject({ from: z.literal('blank') }),
+  ]),
+  stamps: z.array(IdSchema),
+});
+
+const base = {
+  id: IdSchema,
+  name: z.string().max(60),
+  hidden: z.boolean(),
+  locked: z.boolean(),
+  opacity: unit,
+  t: TransformSchema,
+  mask: z.array(MaskStrokeSchema),
+  effects: z.array(EffectSchema),
+  /** Visible on these frames of the timeline, bounds included (null: all of them). */
+  span: z.strictObject({ from: IdSchema, to: IdSchema }).nullable(),
+};
+
+export const LayerSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ ...base, kind: z.literal('vector'), items: z.array(PathSchema) }),
+  z.strictObject({
+    ...base,
+    kind: z.literal('shape'),
+    shape: ShapeKindSchema,
+    w: nonNegative,
+    h: nonNegative,
+    /** A rectangle's corner radius (px). */
+    corner: nonNegative,
+    /** A polygon's sides, a star's branches. */
+    sides: z.number().int().min(3).max(64),
+    /** A star's inner radius, a fraction of the outer one. */
+    inner: finite.min(0.05).max(1),
+    fill: RgbaSchema.nullable(),
+    stroke: StrokeSchema.nullable(),
+  }),
+  z.strictObject({
+    ...base,
+    kind: z.literal('text'),
+    text: z.string().max(10_000),
+    font: FontKeySchema,
+    size: positive,
+    weight: z.number().int().min(100).max(900),
+    italic: z.boolean(),
+    align: z.enum(['left', 'center', 'right']),
+    lineHeight: positive,
+    boxWidth: positive.nullable(),
+    fill: RgbaSchema,
+    stroke: StrokeSchema.nullable(),
+  }),
+  z.strictObject({ ...base, kind: z.literal('ink'), strokes: z.array(InkStrokeSchema) }),
+  z.strictObject({
+    ...base,
+    kind: z.literal('image'),
+    asset: BlobIdSchema,
+    /** The stored picture's size; `crop` (in its pixels) the part shown. */
+    w: positive,
+    h: positive,
+    crop: RectSchema.nullable(),
+  }),
+  z.strictObject({
+    ...base,
+    kind: z.literal('frames'),
+    w: positive,
+    h: positive,
+    source: z.strictObject({ asset: BlobIdSchema, count: z.number().int().positive() }).nullable(),
+    /** What each frame of the timeline shows, by frame id (a frame without a cell: transparent). */
+    cells: z.record(IdSchema, CellSchema),
+  }),
+  z.strictObject({
+    ...base,
+    kind: z.literal('zone'),
+    shape: z.enum(['rect', 'ellipse']),
+    w: positive,
+    h: positive,
+    mode: z.enum(['blur', 'pixelate']),
+    amount: positive,
+  }),
+]);
+
+export const TimelineSchema = z.strictObject({
+  /** In playing order, looping forever. */
+  frames: z.array(z.strictObject({ id: IdSchema, ms: z.number().int().positive() })).min(1),
+});
+export const StampSchema = z.strictObject({ element: LayerSchema, mode: z.enum(['over', 'under', 'erase']) });
+export const AssetSchema = z.strictObject({
+  mime: z.string().min(1),
+  w: z.number().int().positive(),
+  h: z.number().int().positive(),
+  bytes: z.number().int().nonnegative(),
+});
+export const PaletteSchema = z.strictObject({
+  primary: RgbaSchema,
+  secondary: RgbaSchema,
+  /** The colours before « Noir et blanc » (D): set by D only, given back by D again. */
+  before: z.strictObject({ primary: RgbaSchema, secondary: RgbaSchema }).nullable(),
+  /** The last colours chosen, the most recent first (`RECENT_COLOURS` at most). */
+  recent: z.array(RgbaSchema),
+});
+export const ViewSchema = z.strictObject({
+  grid: z.enum(['off', 'hidden', 'visible']),
+  step: z.number().int().min(2).max(512),
+  guides: z.boolean(),
+});
+
+export const DocumentSchema = z.strictObject({
+  v: z.literal(1),
+  canvas: z.strictObject({
+    format: FormatKeySchema,
+    width: z.number().int().min(1),
+    height: z.number().int().min(1),
+    /** null: nothing (transparent, a checkerboard on screen). */
+    background: RgbaSchema.nullable(),
+  }),
+  /** From the bottom to the top. */
+  layers: z.array(LayerSchema),
+  /** null: a still picture. */
+  timeline: TimelineSchema.nullable(),
+  /** Elements mixed into frames, kept once (referenced by the cells of a `frames` layer). */
+  stamps: z.record(IdSchema, StampSchema),
+  assets: z.record(BlobIdSchema, AssetSchema),
+  palette: PaletteSchema,
+  view: ViewSchema,
+});

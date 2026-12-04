@@ -8,6 +8,8 @@ Où ranger quoi, et pourquoi. Décisions et contexte : `openspec/changes/refacto
 ```
 packages/shared    le protocole (intentions zod, événements, vues), constantes, schéma de l'environnement
 packages/engines   les règles pures et testées (Demi-disque, Sondage, Roulette, cartes, robots…) : aucun I/O
+packages/draw      le modèle pur du dessin (document v1 zod, opérations, historique, géométrie, couleurs, profil
+                   d'éditeur) : sans DOM ni I/O, pour l'éditeur de Dessin et un jour le serveur
 apps/server        NestJS : salons en mémoire + Postgres, une activité = un module
 apps/web           React : une fonctionnalité = un dossier, sur une bibliothèque de composants
 apps/extension     MV3 : le panneau qui affiche apps/web
@@ -17,9 +19,20 @@ tests/e2e          Playwright : deux navigateurs avec la vraie extension contre 
 Une règle de jeu vit dans `packages/engines` (pure, testée) ; le serveur l'applique et diffuse ; l'interface
 l'affiche. Le protocole ne bouge qu'avec `packages/shared`, des deux côtés à la fois.
 
-**Sens des dépendances** : `packages/engines` ne dépend d'aucun paquet du dépôt ; `packages/shared` dépend de
-`packages/engines` (des types pour les vues, et quelques valeurs : `KEY_ALPHABET`, `Holdem.STACKS` / `EVERY`, `Coinche.TARGETS` / `VALUES` / `CAPOT` / `TRUMPS`, `Bots.LEVELS`) ; les
-applications (`apps/*`) dépendent de `packages/shared` et de `packages/engines`. Jamais dans l'autre sens.
+**Sens des dépendances** : `engines` ← `shared` ← `draw` ← `apps/*`. `packages/engines` ne dépend d'aucun paquet du
+dépôt ; `packages/shared` dépend de `packages/engines` (des types pour les vues, et quelques valeurs : `KEY_ALPHABET`, `Holdem.STACKS` / `EVERY`, `Coinche.TARGETS` / `VALUES` / `CAPOT` / `TRUMPS`, `Bots.LEVELS`) ;
+`packages/draw` dépend de `packages/shared` (les formes des cartes, `CARD_SHAPES`, pour les formats Atout et Dos),
+de zod et de perfect-freehand ; les applications (`apps/*`) dépendent de `packages/shared`, de `packages/engines` et,
+pour le web, de `packages/draw`. Jamais dans l'autre sens.
+
+**Le modèle du dessin** (`packages/draw/src`, add-draw-app) : un fichier par sujet — `schema.ts` / `types.ts` (le
+document v1 : notre JSON fait foi, Fabric n'en est qu'une vue), `document.ts` (`parseDocument`, qui ne lève jamais,
+`emptyDocument`), `formats.ts`, `profile.ts` (`EditorProfile`, `FULL_PROFILE` : les limites viennent toujours du
+profil), `palette.ts` / `colour.ts` (les deux couleurs, nuancier, fonds : des données hors de la règle des couleurs du
+web), `layers.ts` (un nouveau calque par genre), `history.ts` (instantanés à partage structurel, bornés en pas et en
+octets de blobs), `geometry/` (matrices, boîtes, image contenue et « Libre », forme → chemin, Bézier, aimantation),
+`ops/` (les opérations : `(doc, cible…, valeurs) → doc`, le même objet quand rien ne change ; celles qu'une limite peut
+refuser rendent un `OpResult`).
 
 **Les moteurs, ce qu'ils partagent** (`packages/engines/src`) : `deck.ts` (`Suit`, `DealMode`, `shuffle`, `cut`,
 `SUIT_NAME`, `rankLabel` / `rankName` avec les rangs en plus de chaque jeu, `cardFromId`) pour tous les jeux de cartes ;

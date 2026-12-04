@@ -1,0 +1,93 @@
+// The editor's profile (design.md § 5): what one mounting of the editor allows — its tools, its limits, its formats,
+// the animation, the mixing, the effects, the imports, the grid, the help. The editor shows only what its profile
+// allows and the model's operations take their limits from it, never from a constant. Dessin uses FULL_PROFILE; an
+// activity will mount the same editor with a smaller one.
+import { FORMAT_KEYS } from './schema.js';
+import type { EffectKind, FormatKey } from './types.js';
+
+/** Every tool of the editor (its registry has one `ToolDef` per id). */
+export const TOOL_IDS = [
+  'select',
+  'points',
+  'pen',
+  'brush',
+  'eraser',
+  'shapes',
+  'text',
+  'bucket',
+  'eyedropper',
+  'canvas',
+  'zone',
+  'hand',
+  'zoom',
+] as const;
+export type ToolId = (typeof TOOL_IDS)[number];
+
+/** The limits of an animated project (animation.md § 1.6). */
+export interface AnimLimits {
+  /** The longest side of an animated canvas (px). */
+  side: number;
+  frames: number;
+  /** The total length (ms). */
+  ms: number;
+  /** Decoded pixels at most (frames × width × height), and on a modest device (`deviceMemory` ≤ 4). */
+  pixels: number;
+  modestPixels: number;
+  /** A frame's delay (ms): from `min` to `max` by `step`; a new frame gets `initial`. */
+  delay: { min: number; max: number; step: number; initial: number };
+}
+
+export interface EditorLimits {
+  layers: number;
+  /** The longest side of a canvas (px; « Libre » grows up to it). */
+  side: number;
+  /** Undo steps kept, and the bytes of blobs the history may retain. */
+  history: number;
+  historyBytes: number;
+  /** Strokes in one ink layer. */
+  inkStrokes: number;
+}
+
+export interface EditorProfile {
+  tools: readonly ToolId[];
+  limits: EditorLimits;
+  formats: readonly FormatKey[];
+  /** null: no timeline (no animation, no animated import). */
+  animation: AnimLimits | null;
+  mix: { vector: boolean; booleans: boolean; raster: boolean };
+  effects: readonly EffectKind[];
+  imports: { paste: boolean; drop: boolean; svg: boolean; animated: boolean };
+  grid: boolean;
+  help: boolean;
+}
+
+export const ANIM_LIMITS: AnimLimits = {
+  side: 800,
+  frames: 150,
+  ms: 20_000,
+  pixels: 40_000_000,
+  modestPixels: 20_000_000,
+  delay: { min: 20, max: 10_000, step: 10, initial: 100 },
+};
+
+/** The longest side of any canvas. */
+export const MAX_SIDE = 2048;
+
+export const FULL_PROFILE: EditorProfile = {
+  tools: TOOL_IDS,
+  limits: { layers: 10, side: MAX_SIDE, history: 50, historyBytes: 150 * 1024 * 1024, inkStrokes: 500 },
+  formats: FORMAT_KEYS,
+  animation: ANIM_LIMITS,
+  mix: { vector: true, booleans: true, raster: true },
+  effects: ['shadow', 'gradient', 'blur'],
+  imports: { paste: true, drop: true, svg: true, animated: true },
+  grid: true,
+  help: true,
+};
+
+/** A frame delay brought into the limits: rounded to the step, between min and max. */
+export function clampDelay(ms: number, anim: AnimLimits = ANIM_LIMITS): number {
+  const { min, max, step } = anim.delay;
+  if (!Number.isFinite(ms)) return anim.delay.initial;
+  return Math.max(min, Math.min(max, Math.round(ms / step) * step));
+}

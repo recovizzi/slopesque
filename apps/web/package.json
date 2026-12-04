@@ -12,6 +12,7 @@
     "gen:shortcodes": "node scripts/shortcodes.mjs"
   },
   "dependencies": {
+    "@slopesque/draw": "workspace:*",
     "@slopesque/engines": "workspace:*",
     "@slopesque/shared": "workspace:*",
     "@tiptap/core": "3.35.1",
