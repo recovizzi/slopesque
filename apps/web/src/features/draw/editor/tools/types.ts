@@ -7,7 +7,7 @@
 // which previews what it draws and applies the model's operations when the gesture ends.
 import type { ComponentType, ReactNode } from 'react';
 import type { IconName } from '../../../../design';
-import type { DrawDocument, EditorProfile, Guide, Id, OpResult, Pt, ToolId } from '@slopesque/draw';
+import type { DrawDocument, EditorProfile, Guide, Id, OpResult, Pt, TextLayer, ToolId } from '@slopesque/draw';
 import type { EngineMode, EnginePointer, Preview, ViewControl } from '../engine/types';
 import type { ApplyOptions } from '../store/store';
 import type { OptionsProps } from './option-parts';
@@ -38,6 +38,8 @@ export interface ToolContext<O extends object> {
    *  `free` (Ctrl): as it is. */
   snap(p: Pt, free: boolean): Pt & { guides: Guide[] };
   readonly view: ViewControl;
+  /** Writes a new text on the canvas (the engine's `write`; its end: one operation, writing.ts). */
+  write(layer: TextLayer): void;
 }
 
 /** A pointer tool's session: the gestures while it is active (`cancel`: Échap, or another tool chosen). */

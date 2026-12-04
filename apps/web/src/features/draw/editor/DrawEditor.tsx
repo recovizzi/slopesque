@@ -18,6 +18,7 @@ import { firstTool, toolById, toolsFor } from './tools/registry';
 import type { PointerTool, ToolDef } from './tools/types';
 import type { DrawEditorProps } from './types';
 import { useCanvas } from './useCanvas';
+import { useWriting } from './writing';
 
 /** Narrower than this: the compact overlay (options above the colours, the layers in a pill). */
 const NARROW = 480;
@@ -42,6 +43,7 @@ function useToolSession(store: EditorStore, tools: readonly ToolDef[]) {
       preview: p => engine.preview(p),
       snap: (p, free) => snapAt(store, p, free),
       view: engine.view,
+      write: l => engine.write(l),
     });
     session.current = s ?? null;
     const off = s && engine.on({ pointer: e => s[e.type](e) });
@@ -66,6 +68,7 @@ function EditorView({ kit, onChange, onClose, onSave, title, send }: ViewProps) 
   const probe = useRef<HTMLSpanElement>(null);
   const [size, setSize] = useState({ narrow: false, low: false });
   useCanvas(kit, { stage, free, probe }, onChange);
+  useWriting(store, root);
   const session = useToolSession(store, tools);
 
   useEffect(() => {
@@ -109,7 +112,14 @@ function EditorView({ kit, onChange, onClose, onSave, title, send }: ViewProps) 
         if (!e.currentTarget.contains(e.relatedTarget)) store.getState().engine?.space(false);
       }}
     >
-      <div ref={stage} className="draw-stage" onPointerDown={() => root.current?.focus({ preventScroll: true })} />
+      <div
+        ref={stage}
+        className="draw-stage"
+        onPointerDown={() => {
+          // a text being written keeps the focus in its textarea
+          if (!store.getState().engine?.editing()) root.current?.focus({ preventScroll: true });
+        }}
+      />
       <div ref={free} className="draw-free" aria-hidden="true" />
       <span ref={probe} className="draw-probe" aria-hidden="true" />
       <Overlay

@@ -3,7 +3,7 @@
 // an ink layer its strokes, a text a Fabric text, an image its decoded picture (a placeholder of its size while it
 // decodes: `pending` says when to build it again). Masks and effects (M2), an animated layer's frames (M4) and a
 // blurring zone (M2) are not drawn yet: an empty box of their size stands for them, so they can be chosen and moved.
-import { FabricImage, FabricText, Group, Path, Rect, type FabricObject } from 'fabric';
+import { FabricImage, Group, Path, Rect, type FabricObject } from 'fabric';
 import {
   IDENTITY_MATRIX,
   pathD,
@@ -13,11 +13,10 @@ import {
   type Layer,
   type Path as DocPath,
   type Pt,
-  type TextLayer,
 } from '@slopesque/draw';
-import { FONT_FAMILIES } from '../fonts/families';
 import type { DrawBlobs } from '../types';
 import type { ImageCache } from './images';
+import { buildText } from './text';
 
 export interface Built {
   obj: FabricObject;
@@ -52,22 +51,6 @@ const gather = (objs: FabricObject[]): FabricObject => (objs.length === 1 ? objs
 /** A box of the layer's size, drawn by nothing (an image decoding, a kind not drawn yet). */
 const emptyBox = (w: number, h: number) =>
   new Rect({ left: 0, top: 0, width: w, height: h, fill: null, stroke: null, strokeWidth: 0 });
-
-function text(l: TextLayer): FabricObject {
-  return new FabricText(l.text, {
-    left: 0,
-    top: 0,
-    fontFamily: FONT_FAMILIES[l.font],
-    fontSize: l.size,
-    fontWeight: l.weight,
-    fontStyle: l.italic ? 'italic' : 'normal',
-    textAlign: l.align,
-    lineHeight: l.lineHeight,
-    fill: l.fill,
-    stroke: l.stroke?.paint ?? null,
-    strokeWidth: l.stroke?.width ?? 0,
-  });
-}
 
 /** An ink layer's strokes: each one a line of its size through its points (round ends).
  *  TODO(M2, 2.1): the stroke's perfect-freehand outline, from the package, once it has it. */
@@ -114,8 +97,7 @@ export function buildLayer(layer: Layer, ctx: BuildContext): Built {
       obj = gather(layer.items.flatMap(p => pathObject(p) ?? []));
       break;
     case 'text':
-      obj = text(layer);
-      break;
+      return buildText(layer);
     case 'ink':
       obj = ink(layer);
       break;

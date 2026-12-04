@@ -4,7 +4,7 @@
 // pointer (pointer.ts), and what a tool previews (layers being drawn, guides). One write direction: the engine reports,
 // the editor writes the document, `show` brings the objects in line.
 import { ActiveSelection, Canvas, FabricObject, Point } from 'fabric';
-import { formatColour, type DrawDocument, type Guide, type Id, type Pt } from '@slopesque/draw';
+import { formatColour, type DrawDocument, type Guide, type Id, type Pt, type TextLayer } from '@slopesque/draw';
 import type {
   DrawEngine,
   EngineEvents,
@@ -19,30 +19,19 @@ import type { DrawBlobs } from '../types';
 import { paintBoard, paintOver } from './board';
 import { buildLayer, type BuildContext } from './build';
 import { attachGestures } from './gestures';
+import { handles } from './handles';
 import type { ImageCache } from './images';
 import { place } from './place';
 import { attachPointer } from './pointer';
 import { LayerScene } from './scene';
+import { TextWriter } from './text';
 import { FabricView } from './view';
-
-/** The handles' look (their colours: the theme's). */
-function handles(theme: EngineTheme) {
-  return {
-    borderColor: theme.accent,
-    cornerColor: theme.handle,
-    cornerStrokeColor: theme.accent,
-    cornerStyle: 'circle' as const,
-    transparentCorners: false,
-    cornerSize: 11,
-    borderScaleFactor: 1.5,
-    padding: 2,
-  };
-}
 
 export class FabricEngine implements DrawEngine {
   private canvas: Canvas | null = null;
   private scene: LayerScene | null = null;
   private fview: FabricView | null = null;
+  private writer: TextWriter | null = null;
   private resize: ResizeObserver | null = null;
   private colours: EngineTheme | null = null;
   private doc: DrawDocument | null = null;
@@ -117,6 +106,16 @@ export class FabricEngine implements DrawEngine {
       view: this.fview,
       pointer: (e: EnginePointer) => this.each(l => l.pointer?.(e)),
     });
+    this.writer = new TextWriter(canvas, this.scene, {
+      state: () => ({ mode: this.current, held: this.held, theme: this.colours }),
+      hit: p => this.hit(p),
+      quietly: f => this.quietly(f),
+      emit: f => this.each(f),
+      changed: () => {
+        this.interaction();
+        if (!this.writer?.writing()) this.select(this.wanted);
+      },
+    });
     this.resize = new ResizeObserver(() => {
       canvas.setDimensions({ width: host.clientWidth, height: host.clientHeight });
       canvas.requestRenderAll();
@@ -128,7 +127,8 @@ export class FabricEngine implements DrawEngine {
   async dispose() {
     const canvas = this.canvas;
     if (!canvas) return;
-    this.canvas = this.scene = this.fview = null;
+    this.writer?.dispose();
+    this.canvas = this.scene = this.fview = this.writer = null;
     this.resize?.disconnect();
     this.listeners.clear();
     canvas.wrapperEl.remove(); // at once: a remount (StrictMode) never meets the canvases being released
@@ -146,6 +146,7 @@ export class FabricEngine implements DrawEngine {
 
   show(doc: DrawDocument, blobs: DrawBlobs, frame: Id | null) {
     void frame; // TODO(M4): the frame shown by animated layers
+    this.writer?.end(); // a new document ends a writing (reported once Fabric is done)
     this.doc = doc;
     this.ctx.blobs = blobs;
     if (!this.canvas || !this.scene || !this.fview) return;
@@ -161,6 +162,7 @@ export class FabricEngine implements DrawEngine {
   }
 
   mode(m: EngineMode) {
+    this.writer?.end();
     this.current = m;
     this.interaction();
     this.quietly(() => {
@@ -231,7 +233,11 @@ export class FabricEngine implements DrawEngine {
   }
 
   editing() {
-    return false; // TODO(M2, 2.7): a text being written (Fabric's IText.isEditing)
+    return this.writer?.writing() ?? false;
+  }
+
+  write(layer: TextLayer) {
+    this.writer?.start(layer, true);
   }
 
   on(events: EngineEvents) {
@@ -272,8 +278,15 @@ export class FabricEngine implements DrawEngine {
     if (!canvas) return;
     const selecting = this.current.kind === 'select' && !this.held;
     canvas.selection = selecting;
-    canvas.skipTargetFind = !selecting;
-    canvas.defaultCursor = this.held ? 'grab' : this.current.kind === 'pointer' ? this.current.cursor : 'default';
+    canvas.skipTargetFind = !selecting && !this.writer?.writing(); // a writer is found (alone, out of select mode)
+    const m = this.current;
+    canvas.defaultCursor = this.held
+      ? 'grab'
+      : m.kind === 'pointer'
+        ? m.cursor
+        : m.kind === 'text'
+          ? 'text'
+          : 'default';
     canvas.setCursor(canvas.defaultCursor);
   }
 

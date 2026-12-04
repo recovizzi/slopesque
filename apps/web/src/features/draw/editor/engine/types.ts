@@ -4,7 +4,7 @@
 // event in document terms (`transformed`, `pointer`…) → the editor turns it into a model operation → a new document
 // → `show(doc)` → the engine reconciles its objects with it, by layer id and revision (a layer's object identity: the
 // model shares what did not change). The engine never edits the document; it shows it.
-import type { DrawDocument, Guide, Id, Layer, Pt, Rect, Rgba, SnapResult, Transform } from '@slopesque/draw';
+import type { DrawDocument, Guide, Id, Layer, Pt, Rect, Rgba, SnapResult, TextLayer, Transform } from '@slopesque/draw';
 import type { DrawBlobs } from '../types';
 
 /** The colours the engine paints with, read from the tokens and the editor's sheet (never written in code). */
@@ -74,6 +74,16 @@ export interface TransformChange {
   t: Transform;
 }
 
+/** A text written on the canvas, when its writing ends (Échap, a click beside it, the focus gone, another tool, a new
+ *  document shown): the layer as written — its text, and its place (the box grew from where it reads) —, `created`
+ *  when it is a new text, not in the document yet (the editor adds it; empty: nothing), `chosen` when it stays the
+ *  chosen layer (false: a click on the canvas ended the writing, and chose what it chose). */
+export interface Written {
+  layer: TextLayer;
+  created: boolean;
+  chosen: boolean;
+}
+
 export interface EngineEvents {
   /** A gesture on selected layers ended (moved, turned, resized). */
   transformed?(changes: readonly TransformChange[]): void;
@@ -82,6 +92,8 @@ export interface EngineEvents {
   /** In pointer mode: the gestures of the active tool. */
   pointer?(e: EnginePointer): void;
   view?(v: ViewState): void;
+  /** A text's writing ended (`write`, a click on a text in text mode, a double click on one in select mode). */
+  written?(w: Written): void;
 }
 
 /** Snaps a box being moved (document px): the delta to apply and the guides to show; null: no snapping. */
@@ -108,6 +120,9 @@ export interface DrawEngine {
   sample(p: Pt): Rgba | null;
   /** A text is being written on the canvas: the editor's shortcuts stand aside. */
   editing(): boolean;
+  /** Starts writing a new text (a layer not in the document yet, at its place); its end: `written`. In text mode, a
+   *  click on a text writes it again; a click elsewhere goes to the tool, as in pointer mode (it calls `write`). */
+  write(layer: TextLayer): void;
   readonly view: ViewControl;
   on(events: EngineEvents): () => void;
 }
