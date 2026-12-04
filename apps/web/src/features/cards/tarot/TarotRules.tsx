@@ -89,7 +89,9 @@ export function TarotRules({ onClose }: { onClose: () => void }) {
           <Row cards={[T(12)]} />
         </div>
         <p>
-          L'<b>Excuse</b> se joue à tout moment, ne gagne jamais le pli et reste à son camp.
+          L'<b>Excuse</b> se joue à tout moment, ne gagne jamais le pli et reste à son camp, qui donne en échange un
+          demi-point au camp qui remporte le pli. Jouée au <b>dernier pli</b>, elle change de camp (sauf chelem) : ne la
+          garde pas pour la fin.
         </p>
       </RulesSection>
       <RulesSection title="À 5 joueurs">

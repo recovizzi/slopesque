@@ -140,6 +140,7 @@ chaque jalon, les tâches sont groupées par partie du monorepo (`[racine]`, `[i
 - [x] 10q.9 [engines+server+web] Coinche : moteur (enchères, coinche, surcoinche, capot, belote, décompte), robots Facile / Moyen / Fort, table, règles illustrées, réglages, classement et palmarès ; `pnpm coinche:duel`
 - [x] 10q.10 [server+web] Un sondage ouvert au changement d'activité continue dans le chat (message `poll`, réponses gardées, minuteur réarmé au chargement), on y répond, ses résultats s'y affichent ; tirage des cartes vérifié (200 000 donnes contre les probabilités exactes)
 - [x] 10q.7 [repo] La machine nommée seulement dans le `.env` de l'utilisateur (aucun alias ni compte dans le dépôt)
+- [x] 10q.11 [engines+web] Tarot, l'Excuse au compte (règle FFT) : son camp donne un demi-point en échange au camp qui remporte le pli ; jouée au dernier pli (hors chelem), elle change de camp ; une Garde chutée ne se dit plus gagnée (CARTES-001) ; règles « i » à jour
 
 ## 11. Jalon 11 : releases et déploiement
 

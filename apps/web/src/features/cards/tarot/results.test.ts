@@ -88,4 +88,30 @@ describe("the deal's count in words", () => {
     expect(tarotTitle(done(pair, five), 'a', name)).toBe('Biscotte et toi chutez la Garde');
     expect(tarotOutcome(done(pair, five))).toBe('Chute de 7 points');
   });
+
+  test('a fall by little, seen from each seat: the taker, his partner, a defender (CARTES-001)', () => {
+    // the engine's count of a Garde at 5 (taker b, partner d) whose Excuse, played last, went to the defence: 38 for 51
+    const fell = {
+      ...RESULT,
+      partner: 'd',
+      bouts: 1,
+      need: 51,
+      made: 38,
+      won: false,
+      petit: null,
+      handfuls: 0,
+      score: -76,
+      marks: { a: 76, b: -152, c: 76, d: -76, e: 76 },
+    };
+    const t = done(fell, ['a', 'b', 'c', 'd', 'e']);
+    expect(tarotTitle(t, 'b', name)).toBe('Toi et Pépin chutez la Garde');
+    expect(tarotTitle(t, 'd', name)).toBe('Biscotte et toi chutez la Garde');
+    expect(tarotTitle(t, 'c', name)).toBe('Biscotte et Pépin chutent la Garde');
+    expect(tarotOutcome(t)).toBe('Chute de 13 points');
+    expect(tarotSteps(t).at(-1)).toEqual({ label: 'Faits', value: '38 points' });
+    expect(tarotCount(t).at(-1)).toEqual({ label: 'Valeur, pour le preneur', value: '−76', total: true });
+    // half a point short (the Excuse's exchange): lost by one point, never « rempli »
+    const short = done({ ...RESULT, petit: null, handfuls: 0, made: 40.5, won: false, score: -52 });
+    expect([tarotTitle(short, 'b', name), tarotOutcome(short)]).toEqual(['Tu chutes ta Garde', 'Chute de 1 point']);
+  });
 });

@@ -80,7 +80,9 @@ plus haut ou passe (Prise ×1, Garde ×2, Garde sans ×4, Garde contre ×6 ; tou
 Garde, le chien est montré, le preneur le prend et fait son **écart** de 6 (ni Roi ni bout ; un atout seulement s'il
 n'a pas le choix) ; Garde sans : le chien va au preneur sans être vu ; Garde contre : à la défense. Les plis : fournir
 la couleur, sinon couper, surcouper si un atout est déjà posé, monter à l'atout demandé ; l'Excuse se joue à tout
-moment, ne gagne jamais et reste à son camp. Le compte : 91 points (bout ou Roi 4,5 ; Dame 3,5 ; Cavalier 2,5 ; Valet
+moment et ne gagne jamais ; elle reste à son camp, qui donne en échange au camp qui gagne le pli une carte d'un
+demi-point (compté au décompte : 0,5 de son camp à l'autre) ; jouée au **dernier pli** (hors chelem), elle **change de
+camp**, quel que soit le gagnant du pli (règle FFT). Le compte : 91 points (bout ou Roi 4,5 ; Dame 3,5 ; Cavalier 2,5 ; Valet
 1,5 ; autre 0,5) ; à faire selon les bouts du preneur 56 / 51 / 41 / 36 ; marque (25 + l'écart) × le contrat, 3 fois
 pour le preneur, une fois pour chaque défenseur, ajoutée au classement. Les cartes qu'on ne peut pas jouer (ou
 écarter) MUST être grisées ; celles du chien, tout juste prises, MUST se distinguer ; la main MUST indiquer le nombre
@@ -102,6 +104,12 @@ poignées + chelem. Pas de Tarot à 3 : des robots complètent.
 #### Scenario: Le compte
 - **WHEN** le preneur fait 47 points en Garde avec 2 bouts
 - **THEN** (25 + 6) × 2 = 62 : le preneur +186, chaque défenseur −62
+
+#### Scenario: L'Excuse au compte
+- **WHEN** en Garde, le preneur entame l'Excuse dans un pli que la défense remporte, et finit avec 41 points dans ses
+  plis, 2 bouts (le 21 et l'Excuse)
+- **THEN** il donne un demi-point en échange : 40,5 pour 41, il chute (d'un point) ; jouée au dernier pli, son
+  Excuse irait à la défense (même si son partenaire, à 5, remporte ce pli), avec son bout
 
 ### Requirement: Tarot à 5
 À 5, chacun MUST recevoir 15 cartes, le chien 3 (donc un écart de 3). Après les enchères et avant le chien, le
