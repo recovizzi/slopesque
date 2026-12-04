@@ -7,18 +7,18 @@
 
 Le modèle
 
-- [ ] 1.1 [draw] Paquet `packages/draw` (`@slopesque/draw`) : package.json, tsconfig, build tsc, Vitest, lint et
+- [x] 1.1 [draw] Paquet `packages/draw` (`@slopesque/draw`) : package.json, tsconfig, build tsc, Vitest, lint et
       taille ; turbo ; zod, perfect-freehand ; `@slopesque/shared` en dépendance ; ARCHITECTURE.md (sens des dépendances)
-- [ ] 1.2 [draw] Schéma v1 (zod) et types : document, calques (sept genres), masque, effets, frise, tampons, assets ;
+- [x] 1.2 [draw] Schéma v1 (zod) et types : document, calques (sept genres), masque, effets, frise, tampons, assets ;
       `parseDocument`, `emptyDocument(format, background, animated)` ; tests (refus, champs requis)
-- [ ] 1.3 [draw] Formats (`FORMATS`, Atout et Dos depuis `CARD_SHAPES`), limites, `EditorProfile`, `FULL_PROFILE` ;
+- [x] 1.3 [draw] Formats (`FORMATS`, Atout et Dos depuis `CARD_SHAPES`), limites, `EditorProfile`, `FULL_PROFILE` ;
       tests
-- [ ] 1.4 [draw] Géométrie : transformations, boîtes, `contentBounds`, image contenue avec rotation, croissance de
+- [x] 1.4 [draw] Géométrie : transformations, boîtes, `contentBounds`, image contenue avec rotation, croissance de
       « Libre » (≤ 2048), forme → chemin, nœuds de Bézier ; tests
-- [ ] 1.5 [draw] Opérations de base (ajouter, déplacer, transformer, réordonner, renommer, masquer, verrouiller,
+- [x] 1.5 [draw] Opérations de base (ajouter, déplacer, transformer, réordonner, renommer, masquer, verrouiller,
       supprimer, dupliquer ; limite de calques du profil) ; tests
-- [ ] 1.6 [draw] Historique : 50 instantanés, partage structurel, borne en octets de blobs ; tests
-- [ ] 1.7 [draw] Couleurs : principale / secondaire par genre, X, D en bascule (`palette.before`), récentes, nuancier
+- [x] 1.6 [draw] Historique : 50 instantanés, partage structurel, borne en octets de blobs ; tests
+- [x] 1.7 [draw] Couleurs : principale / secondaire par genre, X, D en bascule (`palette.before`), récentes, nuancier
       et fonds par défaut ; tests
 
 Le panneau
@@ -68,7 +68,7 @@ L'éditeur et l'application
 
 - [ ] 2.1 [draw] Encre : contour perfect-freehand, calque d'encre (le choisi, Maj : un nouveau), 500 traits ; tests
 - [ ] 2.2 [web] Pinceau (B) : prévisualisation, options (taille, lissage, opacité), traits objets dans le calque
-- [ ] 2.3 [draw] Plume et points : nœuds, types, ajout et retrait, fermeture, forme → vecteur à la retouche ; tests
+- [x] 2.3 [draw] Plume et points : nœuds, types, ajout et retrait, fermeture, forme → vecteur à la retouche ; tests
 - [ ] 2.4 [web] Plume (P) : clic, glisser, fermer, Entrée, double-clic, Retour arrière, Échap
 - [ ] 2.5 [web] Points (A) : poignées (`createPathControls`), trois types, double-clic, Suppr, options
 - [ ] 2.6 [web] Polices : dix woff2 latin et leurs licences OFL dans `editor/fonts/`, chargement `FontFace` attendu
@@ -79,7 +79,7 @@ L'éditeur et l'application
 - [ ] 2.10 [web] Pot (G), Pipette (I, Alt), Main (H), Loupe (Z)
 - [ ] 2.11 [web] Toile et format (C) ; « Libre » qui grandit ; recadrage à l'export
 - [ ] 2.12 [web] Flouter une zone (K) : calque `zone`, flou et pixels de ce qui est dessous
-- [ ] 2.13 [draw] Aimantation : grille (16 px), repères (bords, centres, planche), Ctrl ; tests
+- [x] 2.13 [draw] Aimantation : grille (16 px), repères (bords, centres, planche), Ctrl ; tests
 - [ ] 2.14 [web] Grille (aucune, invisible, visible), repères intelligents, Ctrl+'
 - [ ] 2.15 [web] Couleurs : barre fine, nuancier (16 rapides, 8 récentes, pipette, code), X, D en bascule, recolorer
       la sélection, croisement animé
