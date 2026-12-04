@@ -1,6 +1,6 @@
 // The project kept on the device: the panel closed and opened again (a new page, the same browser: the extension's
 // IndexedDB), the card still on the home, the project reopened with its layer; downloaded as a PNG from the export
-// round (the download event, a PNG of the project's 1024 × 1024), and as a WebP.
+// round's window, its « Télécharger » card (the download event, a PNG of the project's 1024 × 1024), and as a WebP.
 import fs from 'node:fs';
 import { check, shot, until } from '../lib.mjs';
 import { openApp, pane } from './setup.mjs';
@@ -32,29 +32,36 @@ export async function reopen({ L, l }) {
   );
   await shot(p.page, '71b-draw-reopened');
 
-  // ---- downloaded as a PNG, then a WebP
-  const download = async label => {
+  // ---- downloaded as a PNG, then a WebP, from the export window's « Télécharger » card
+  const download = async format => {
     await app.getByRole('button', { name: 'Exporter' }).click();
+    const win = f.getByRole('dialog', { name: 'Exporter et envoyer' });
+    const out = win.getByRole('region', { name: 'Télécharger' });
+    await out.getByRole('group', { name: 'Format' }).getByRole('button', { name: format, exact: true }).click();
+    const button = out.getByRole('button', { name: 'Télécharger', exact: true });
+    await until(() => button.isEnabled(), 15000); // the chosen format rendered, its weight measured
     const done = p.page.waitForEvent('download', { timeout: 15000 });
-    await f.getByRole('menuitem', { name: label }).click();
+    await button.click();
     const d = await done;
     const file = await d.path();
+    await win.getByRole('button', { name: 'Fermer', exact: true }).click();
+    await win.waitFor({ state: 'detached' });
     return { name: d.suggestedFilename(), bytes: fs.readFileSync(file) };
   };
-  const png = await download('Télécharger en PNG');
+  const png = await download('PNG');
   check(
     png.name === 'Sans titre.png' &&
       png.bytes.subarray(0, 8).toString('hex') === PNG_SIGNATURE &&
       png.bytes.readUInt32BE(16) === 1024 &&
       png.bytes.readUInt32BE(20) === 1024,
-    `draw: « Télécharger en PNG » — Sans titre.png, a PNG of 1024 × 1024 (got ${png.name}, ${png.bytes.readUInt32BE(16)} × ${png.bytes.readUInt32BE(20)})`,
+    `draw: « Télécharger », PNG — Sans titre.png, a PNG of 1024 × 1024 (got ${png.name}, ${png.bytes.readUInt32BE(16)} × ${png.bytes.readUInt32BE(20)})`,
   );
-  const webp = await download('Télécharger en WebP');
+  const webp = await download('WebP');
   check(
     webp.name === 'Sans titre.webp' &&
       webp.bytes.subarray(0, 4).toString() === 'RIFF' &&
       webp.bytes.subarray(8, 12).toString() === 'WEBP',
-    'draw: « Télécharger en WebP » — Sans titre.webp, a WebP file',
+    'draw: « Télécharger », WebP — Sans titre.webp, a WebP file',
   );
   await app.getByRole('button', { name: 'Fermer', exact: true }).click();
   await card.waitFor();
