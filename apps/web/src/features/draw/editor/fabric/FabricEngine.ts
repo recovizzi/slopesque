@@ -6,6 +6,7 @@
 import { ActiveSelection, Canvas, FabricObject, Point } from 'fabric';
 import { formatColour, type DrawDocument, type Guide, type Id, type Pt } from '@slopesque/draw';
 import type {
+  ChosenNode,
   DrawEngine,
   EngineEvents,
   EngineMode,
@@ -22,6 +23,7 @@ import { attachGestures } from './gestures';
 import type { ImageCache } from './images';
 import { place } from './place';
 import { attachPointer } from './pointer';
+import { PointsMode } from './points';
 import { LayerScene } from './scene';
 import { FabricView } from './view';
 
@@ -43,6 +45,7 @@ export class FabricEngine implements DrawEngine {
   private canvas: Canvas | null = null;
   private scene: LayerScene | null = null;
   private fview: FabricView | null = null;
+  private points: PointsMode | null = null;
   private resize: ResizeObserver | null = null;
   private colours: EngineTheme | null = null;
   private doc: DrawDocument | null = null;
@@ -117,6 +120,11 @@ export class FabricEngine implements DrawEngine {
       view: this.fview,
       pointer: (e: EnginePointer) => this.each(l => l.pointer?.(e)),
     });
+    this.points = new PointsMode(canvas, this.scene, {
+      now: () => ({ mode: this.current, space: this.held, doc: this.doc, wanted: this.wanted, theme: this.colours }),
+      hit: p => this.hit(p),
+      emit: f => this.each(f),
+    });
     this.resize = new ResizeObserver(() => {
       canvas.setDimensions({ width: host.clientWidth, height: host.clientHeight });
       canvas.requestRenderAll();
@@ -128,7 +136,7 @@ export class FabricEngine implements DrawEngine {
   async dispose() {
     const canvas = this.canvas;
     if (!canvas) return;
-    this.canvas = this.scene = this.fview = null;
+    this.canvas = this.scene = this.fview = this.points = null;
     this.resize?.disconnect();
     this.listeners.clear();
     canvas.wrapperEl.remove(); // at once: a remount (StrictMode) never meets the canvases being released
@@ -182,9 +190,14 @@ export class FabricEngine implements DrawEngine {
     this.canvas?.requestRenderAll();
   }
 
+  chooseNode(node: ChosenNode | null) {
+    this.points?.choose(node);
+  }
+
   preview(p: Preview | null) {
     const canvas = this.canvas;
     if (!canvas) return;
+    this.points?.previewNodes(p?.nodes ?? null);
     canvas.remove(...this.previewed.objects);
     const objects = (p?.layers ?? []).map(l => {
       const b = buildLayer(l, this.ctx);

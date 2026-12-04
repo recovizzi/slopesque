@@ -70,8 +70,9 @@ L'éditeur et l'application
 - [x] 2.1 [draw] Encre : contour perfect-freehand, calque d'encre (le choisi, Maj : un nouveau), 500 traits ; tests
 - [ ] 2.2 [web] Pinceau (B) : prévisualisation, options (taille, lissage, opacité), traits objets dans le calque
 - [x] 2.3 [draw] Plume et points : nœuds, types, ajout et retrait, fermeture, forme → vecteur à la retouche ; tests
-- [ ] 2.4 [web] Plume (P) : clic, glisser, fermer, Entrée, double-clic, Retour arrière, Échap
-- [ ] 2.5 [web] Points (A) : poignées (`createPathControls`), trois types, double-clic, Suppr, options
+- [x] 2.4 [web] Plume (P) : clic, glisser, fermer, Entrée, double-clic, Retour arrière, Échap
+- [x] 2.5 [web] Points (A) : points et poignées peints par le moteur (mode `points`, pas `createPathControls`), trois
+      types, double-clic, Suppr, options
 - [ ] 2.6 [web] Polices : dix woff2 latin et leurs licences OFL dans `editor/fonts/`, chargement `FontFace` attendu
 - [ ] 2.7 [web] Texte (T) : poser, écrire sur place, rouvrir, options (police dans sa police, taille, gras, italique,
       alignement), secondaire

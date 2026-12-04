@@ -1,12 +1,13 @@
 // A DrawEngine without a canvas (Fabric needs a real 2D context): it records what the editor asks of it and lets a
 // test play the canvas' events.
 import type { DrawDocument, Id } from '@slopesque/draw';
-import type { DrawEngine, DrawRenderer, EngineEvents, EngineMode, Preview } from '../engine/types';
+import type { ChosenNode, DrawEngine, DrawRenderer, EngineEvents, EngineMode, Preview } from '../engine/types';
 import type { FabricKit } from '../fabric';
 
 export class FakeEngine implements DrawEngine {
   shown: DrawDocument | null = null;
   selected: readonly Id[] = [];
+  node: ChosenNode | null = null;
   current: EngineMode | null = null;
   previews: (Preview | null)[] = [];
   mounted = false;
@@ -40,6 +41,9 @@ export class FakeEngine implements DrawEngine {
   }
   select(ids: readonly Id[]) {
     this.selected = ids;
+  }
+  chooseNode(node: ChosenNode | null) {
+    this.node = node;
   }
   preview(p: Preview | null) {
     this.previews.push(p);

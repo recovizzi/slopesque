@@ -17,7 +17,8 @@ export function LimitNote() {
   const notice = useEditor(s => s.notice);
   const profile = useEditor(s => s.profile);
   const doc = useDoc();
-  if (!notice) return null;
+  // TODO(M2/M4): the wording of the other refusals (the animation's limits)
+  if (notice?.refusal.kind !== 'layers' && notice?.refusal.kind !== 'inkStrokes') return null;
   const { limit, count } = notice.refusal;
   const mix = mixCandidates(doc, profile, notice.adding);
   const close = () => store.getState().set({ notice: null });

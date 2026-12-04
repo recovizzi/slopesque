@@ -167,14 +167,16 @@ interface DrawEngine {
   show(doc: DrawDocument, blobs: DrawBlobs, frame: Id | null): void; // réconciliation par id et révision de calque
   mode(m: { kind: 'select' | 'points' | 'text' } | { kind: 'pointer'; cursor: string }): void;
   select(ids: readonly Id[]): void;
-  preview(p: Preview | null): void; // calques en cours de tracé, repères
+  chooseNode(n: ChosenNode | null): void; // mode points : le point choisi (calque, chemin, sous-chemin, rang)
+  preview(p: Preview | null): void; // calques en cours de tracé, repères, points de la plume
   space(held: boolean): void; // Espace : glisser déplace la vue
   snapper(s: Snapper | null): void; // l'aimantation d'une boîte déplacée (snapBox du modèle)
   view: ViewControl; // get, zoomTo, zoomBy (au point), panBy, fit, actual, setFrame (la zone libre)
   hit(p: Pt): Id | null;
   sample(p: Pt): Rgba | null; // la pipette
   editing(): boolean; // un texte en cours d'écriture : les raccourcis s'effacent
-  on(e: EngineEvents): () => void; // transformed(changes), selection(ids), pointer(e en coordonnées du document), view
+  on(e: EngineEvents): () => void; // transformed(changes), selection(ids), pointer(e en coordonnées du document), view,
+  // nodeChosen(n), nodeEdited(edit : un point, une poignée déplacés, un point ajouté, dans le plan du calque)
 }
 interface DrawRenderer { still(doc, blobs, o): Promise<Blob>; dispose(): void } // frame(…) : avec l'animation (M4)
 ```
@@ -183,6 +185,13 @@ Un seul sens d'écriture : Fabric → opération → document → `show` → Fab
 sont lues dans les jetons (`getComputedStyle`), jamais en dur. Le rendu hors écran (`DrawRenderer`) construit un
 `StaticCanvas` depuis le document, jamais depuis le canevas interactif (avec Fabric 7.4, `AligningGuidelines` y fait
 échouer `toDataURL`). Fabric crée lui-même ses canevas et sa `textarea` : aucune exception `DOM_BUILD` attendue.
+
+Le mode **points** (l'outil Points) peint ses propres repères par-dessus les calques — chaque point (un rond), ses
+poignées (des pastilles sur leurs traits), le contour des chemins — plutôt que les `createPathControls` de Fabric : les
+points sont ceux du document (angle, lisse, symétrique ; tous les chemins d'un vecteur mixé ; le chemin propre d'une
+forme), leur géométrie est pure (`editor/engine/nodes.ts` : repères à travers la transformation du calque, prise,
+glisser → opération du modèle), et un glisser montre le calque modifié en direct puis rapporte **une** opération au
+relâcher (une forme devient un vecteur dans le même pas). La plume montre ses points de la même façon (`Preview.nodes`).
 
 ### 7. Les outils : un registre
 

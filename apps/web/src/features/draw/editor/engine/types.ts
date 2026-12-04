@@ -4,7 +4,19 @@
 // event in document terms (`transformed`, `pointer`…) → the editor turns it into a model operation → a new document
 // → `show(doc)` → the engine reconciles its objects with it, by layer id and revision (a layer's object identity: the
 // model shares what did not change). The engine never edits the document; it shows it.
-import type { DrawDocument, Guide, Id, Layer, Pt, Rect, Rgba, SnapResult, Transform } from '@slopesque/draw';
+import type {
+  DrawDocument,
+  Guide,
+  Id,
+  Layer,
+  NodeRef,
+  PathNode,
+  Pt,
+  Rect,
+  Rgba,
+  SnapResult,
+  Transform,
+} from '@slopesque/draw';
 import type { DrawBlobs } from '../types';
 
 /** The colours the engine paints with, read from the tokens and the editor's sheet (never written in code). */
@@ -46,7 +58,20 @@ export interface EnginePointer {
 export interface Preview {
   layers?: readonly Layer[];
   guides?: readonly Guide[];
+  /** Points to show with their handles, in document coordinates (the pen's path being drawn); `chosen`: the one lit. */
+  nodes?: { nodes: readonly PathNode[]; chosen: number | null };
 }
+
+/** A node of a layer chosen with Points (its layer, its path, subpath and index: the model's NodeRef). */
+export interface ChosenNode extends NodeRef {
+  id: Id;
+}
+
+/** A gesture of the Points mode, in the layer's local plane (the model's node operations; engine/nodes.ts). */
+export type NodeEdit =
+  | { kind: 'move'; node: ChosenNode; p: Pt }
+  | { kind: 'handle'; node: ChosenNode; which: 'in' | 'out'; at: Pt }
+  | { kind: 'insert'; id: Id; at: { item: Id; sub: number; seg: number }; t: number };
 
 export interface ViewState {
   /** Screen px per document px. */
@@ -82,6 +107,10 @@ export interface EngineEvents {
   /** In pointer mode: the gestures of the active tool. */
   pointer?(e: EnginePointer): void;
   view?(v: ViewState): void;
+  /** In points mode: a node chosen by a click (null: none, a click elsewhere). */
+  nodeChosen?(node: ChosenNode | null): void;
+  /** In points mode: a node or a handle dragged, a node added (double-click on a segment): the edit to make. */
+  nodeEdited?(edit: NodeEdit): void;
 }
 
 /** Snaps a box being moved (document px): the delta to apply and the guides to show; null: no snapping. */
@@ -98,6 +127,8 @@ export interface DrawEngine {
   mode(m: EngineMode): void;
   /** Chooses these layers on the canvas (without a `selection` event). */
   select(ids: readonly Id[]): void;
+  /** In points mode: lights this node of a chosen layer (without a `nodeChosen` event). */
+  chooseNode(node: ChosenNode | null): void;
   preview(p: Preview | null): void;
   /** Space held: dragging moves the view, whatever the mode. */
   space(held: boolean): void;

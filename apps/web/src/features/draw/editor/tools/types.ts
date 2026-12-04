@@ -9,6 +9,7 @@ import type { ComponentType, ReactNode } from 'react';
 import type { IconName } from '../../../../design';
 import type { DrawDocument, EditorProfile, Guide, Id, OpResult, Pt, ToolId } from '@slopesque/draw';
 import type { EngineMode, EnginePointer, Preview, ViewControl } from '../engine/types';
+import type { KeyLike } from '../keys';
 import type { ApplyOptions } from '../store/store';
 import type { OptionsProps } from './option-parts';
 
@@ -46,6 +47,8 @@ export interface PointerTool {
   move(e: EnginePointer): void;
   up(e: EnginePointer): void;
   cancel?(): void;
+  /** A key while the tool is active, before the editor's shortcuts: true when the tool took it (the pen's Entrée). */
+  key?(e: KeyLike): boolean;
 }
 
 export interface ToolHelp {

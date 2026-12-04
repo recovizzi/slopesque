@@ -161,7 +161,8 @@ alors un vecteur).
 ### Requirement: Plume et points
 La **Plume** (P) SHALL tracer un vecteur point par point : un clic fait un angle, glisser tire une courbe ; cliquer le
 premier point ferme la forme ; Entrée ou double-clic la laisse ouverte ; Retour arrière retire le dernier point ;
-Échap annule. L'outil **Points** (A) MUST déplacer chaque point d'un vecteur et ses deux poignées, avec trois types de
+Échap annule ; fermée, la forme est remplie de la principale (option « Remplir »), son contour à la secondaire
+(épaisseur dans la barre d'options). L'outil **Points** (A) MUST déplacer chaque point d'un vecteur et ses deux poignées, avec trois types de
 point (angle, lisse, symétrique) choisis dans la barre d'options ; double-clic sur un segment ajoute un point, Suppr
 l'enlève. Un vecteur mixé MUST montrer tous ses points.
 

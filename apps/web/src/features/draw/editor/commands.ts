@@ -11,6 +11,7 @@ import {
 } from '@slopesque/draw';
 import type { Command } from './keys';
 import type { EditorStore } from './store/store';
+import { deleteChosenNode } from './tools/points';
 
 const GRIDS = ['off', 'hidden', 'visible'] as const;
 
@@ -28,6 +29,7 @@ export function runCommand(c: Command, store: EditorStore) {
     case 'redo':
       return s.redo();
     case 'delete':
+      if (s.tool === 'points' && deleteChosenNode(store)) return;
       if (sel.length) s.apply(removeLayers(doc, sel), { select: [] });
       return;
     case 'duplicate': {
