@@ -44,3 +44,11 @@
       vu à la donne suivante ; un changement en pleine donne ; le départ de l'auteur ; la limite de 10 ; la
       suppression confirmée ; captures 780 et 360 px, clair et sombre ; `kit.mjs`
 - [x] 6.2 [check] `openspec validate add-decks-app --strict`, `pnpm check`, `pnpm build`, les six suites e2e
+
+## 7. Retouches après le premier essai
+
+- [x] 7.1 [spec] « Cadrer une image de carte » : image déposée ou collée ; « Un dos de carte » : les contrôles de
+      l'atout ; `design.md` § 8
+- [x] 7.2 [web] `usePicture`, `PictureControls`, `PictureDrop` partagés par `FrameSheet` et `BackEditor` ; tests ;
+      à 360 px, le cadrage tient sur son tapis (les lignes de la grille à leur contenu)
+- [x] 7.3 [e2e] Suite `decks` : une image déposée sur un atout, déposée puis collée sur un dos ; captures

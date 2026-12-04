@@ -64,25 +64,42 @@ Classique.
 Un clic sur une carte MUST ouvrir son **cadrage** : la carte dessinée comme le jeu la dessine (cadre blanc, bordure
 dorée, et pour un atout **les numéros dans leurs coins blancs, toujours dessinés par Slopesque**, jamais couverts par
 l'image), l'image qu'on **glisse** et qu'on **zoome** (molette ou curseur, ×1 à ×3), ce que le cadre coupe montré en
-transparence autour, des repères dorés pendant le geste. Le côté MUST offrir « Recentrer », « Changer l'image… »,
-« Remettre le Classique » (cet atout seulement), la **taille réelle** (en main, au choix de l'hôte), l'atout voisin
-(‹ ›) et « Enregistrer ». Le cadrage d'une image fixe MUST se faire sur l'appareil : seul le cadre exact part au
-serveur, **jamais le fichier d'origine**. Recadrer plus tard part de la grande version gardée (on peut zoomer, pas
+transparence autour, des repères dorés pendant le geste. Le côté MUST offrir **les contrôles de l'image** — le
+zoom, « Recentrer », « Changer l'image… » (« Choisir une image… » sans image) et, sous eux, le retour en arrière, ici
+« Remettre le Classique » (cet atout seulement) —, la **taille réelle** (en main, au choix de l'hôte), l'atout voisin
+(‹ ›) et « Enregistrer ». Une image **déposée** sur la vue (un fichier glissé depuis l'ordinateur ; la vue montre où le
+déposer pendant le glissé, comme le chat et les stickers) ou **collée** (Ctrl+V ; un presse-papiers qui contient aussi
+du texte colle le texte, comme dans le chat) MUST remplacer l'image comme le bouton : mêmes formats refusés, cadrée au
+centre, envoyée à « Enregistrer ». Le cadrage d'une image fixe MUST se faire sur l'appareil : seul le cadre exact part
+au serveur, **jamais le fichier d'origine**. Recadrer plus tard part de la grande version gardée (on peut zoomer, pas
 dézoomer au-delà). Un format que le navigateur ne peut pas montrer (HEIC, TIFF) MUST être refusé avec un message clair.
 
 #### Scenario: Recadrer un atout
 - **WHEN** Hugo ouvre l'atout 7 de « Ciel du jour », glisse l'image vers le haut, zoome et enregistre
 - **THEN** la carte 7 montre le nouveau cadre, ses numéros lisibles dans leurs coins blancs
 
+#### Scenario: Déposer une image sur un atout
+- **WHEN** Hugo, sur le cadrage de l'atout 7, glisse une photo depuis son bureau sur la vue et la lâche
+- **THEN** la vue montre « Dépose une image : elle remplace celle de l'atout » pendant le glissé, puis la photo, cadrée au
+  centre, remplace l'ancienne ; « Enregistrer » l'envoie
+
 ### Requirement: Un dos de carte
-Un dos MUST être une image cadrée au **format d'une carte** (le même geste et le même zoom qu'un atout), avec deux
-options : **Bord blanc** (cochée par défaut) et **Miroir** (la moitié haute retournée en bas : le même dans les deux
-sens), son nom, et un **aperçu « à table »** (une main face cachée et une carte qui s'incline). « Nouveau dos » MUST
-demander d'abord une image ; le dos n'est créé qu'à « Créer le dos ».
+Un dos MUST être une image cadrée au **format d'une carte**, avec **les mêmes contrôles de l'image qu'un atout** (le
+même geste, le zoom, « Recentrer », « Changer l'image… », le dépôt et le collage d'une image, à la même place), le retour
+en arrière étant « Remettre l'image » pour un dos enregistré (l'image enregistrée et son cadre remis, sans rien
+envoyer) et « Retirer l'image » pour un nouveau dos ; puis ses deux options : **Bord blanc** (cochée par défaut) et
+**Miroir** (la moitié haute retournée en bas : le même dans les deux sens), son nom, et un **aperçu « à table »** (une
+main face cachée et une carte qui s'incline). « Nouveau dos » MUST demander d'abord une image ; le dos n'est créé qu'à
+« Créer le dos ».
 
 #### Scenario: Un dos en miroir
 - **WHEN** Tom crée un dos d'une photo de montagne, coche « Miroir » et enregistre
 - **THEN** le dos montre la moitié haute de son cadre en haut, et la même retournée en bas
+
+#### Scenario: Coller une image sur un dos
+- **WHEN** Tom copie une capture d'écran, ouvre son dos « Lac » et fait Ctrl+V
+- **THEN** la capture, cadrée au centre, remplace l'image du dos ; « Remettre l'image » remet celle d'avant,
+  et « Enregistrer » envoie la nouvelle
 
 ### Requirement: Dupliquer et supprimer une création
 « Dupliquer » MUST créer une copie (« <nom> (copie) ») qui compte dans les 10 mais **partage ses images** (aucun

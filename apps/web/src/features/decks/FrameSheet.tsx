@@ -1,18 +1,21 @@
 // One trump of a set framed (openspec: add-decks-app, « Cadrer une image de carte »): the card as the game draws it
 // (white border, golden edge, its numbers in their white corners, never covered), the picture moved and zoomed in it
-// (Framer); beside it the zoom, « Recentrer », « Changer l'image… », « Remettre le Classique » (this trump only), the
-// card at real size (in the hand, in the host's list), ‹ › to the next trumps. « Enregistrer » sends the frame (a
-// still picture framed here, an animation with its frame). A card with a picture starts from its large version kept.
-import { useEffect, useRef, useState } from 'react';
+// (Framer); beside it the picture's controls (PictureControls: zoom, « Recentrer », « Changer l'image… », and
+// « Remettre le Classique », this trump only), the card at real size (in the hand, in the host's list), ‹ › to the next
+// trumps. A picture dropped on the view or pasted replaces it (PictureDrop). « Enregistrer » sends the frame (a still
+// picture framed here, an animation with its frame). A card with a picture starts from its large version kept.
+import { useState } from 'react';
 import type { DeckView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
-import { Button, FileInput, Icon, IconButton, Note, Range, ScrollArea, Tilt } from '../../design';
+import { Button, IconButton, Note, ScrollArea, Tilt } from '../../design';
 import { TrumpCard } from '../cards/tarot/TarotCard';
 import { CORNER_BOX } from '../cards/tarot/model';
 import { framed, Framer } from './Framer';
-import { fromCard, fromFile, sendCard, type Source } from './image';
-import { CENTRED, cardName, ko, zoomed, ZOOM, type Framing } from './model';
+import { sendCard } from './image';
+import { cardName, ko } from './model';
+import { FrameHelp, PictureControls, PictureDrop } from './PictureControls';
 import { change } from './store';
+import { usePicture } from './usePicture';
 
 interface Props {
   set: DeckView;
@@ -24,39 +27,13 @@ interface Props {
 
 export function FrameSheet({ set, n, narrow, onMove, onClose }: Props) {
   const card = set.cards[String(n)];
-  const [src, setSrc] = useState<Source | null>(null),
-    [framing, setFraming] = useState<Framing>(CENTRED),
-    [dirty, setDirty] = useState(false),
+  const pic = usePicture(card),
     [busy, setBusy] = useState('');
-  const file = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (!card) return;
-    let live = true;
-    void fromCard(card).then(s => {
-      if (!live) return;
-      if (typeof s === 'string') useStore.getState().fail(s);
-      else setSrc(s);
-    });
-    return () => {
-      live = false;
-    };
-  }, [card]);
-  const frame = (f: Framing) => {
-    setFraming(f);
-    setDirty(true);
-  };
-  const choose = async (f: File) => {
-    const s = await fromFile(f);
-    if (typeof s === 'string') return useStore.getState().fail(s);
-    setSrc(s);
-    setFraming(CENTRED);
-    setDirty(true);
-  };
   /** The frame sent (when changed), then `then`. */
   const save = async (then: () => void) => {
-    if (src && dirty) {
+    if (pic.src && pic.dirty) {
       setBusy('Envoi…');
-      const up = await sendCard('trump', src, framing);
+      const up = await sendCard('trump', pic.src, pic.framing);
       if (up.ok) await change('decks:card', { id: set.id, card: n, mediaId: up.value.id });
       else useStore.getState().fail(up.error);
       setBusy('');
@@ -68,11 +45,15 @@ export function FrameSheet({ set, n, narrow, onMove, onClose }: Props) {
     if (card) await change('decks:card', { id: set.id, card: n, mediaId: null });
     onClose();
   };
-  const picture = src ? framed('trump', src, framing) : undefined;
+  const picture = pic.src ? framed('trump', pic.src, pic.framing) : undefined;
   const prev = (n + 21) % 22,
     next = (n + 1) % 22;
   return (
-    <div className="dk-sheet">
+    <PictureDrop
+      label="Dépose une image : elle remplace celle de l’atout"
+      enabled={!busy}
+      onFile={f => void pic.choose(f)}
+    >
       <div className="dk-head">
         <IconButton icon="chevronLeft" label={`Retour à « ${set.name} »`} onClick={onClose} />
         <b className="dk-sheet-title">{cardName(n)}</b>
@@ -85,9 +66,9 @@ export function FrameSheet({ set, n, narrow, onMove, onClose }: Props) {
         <div className="dk-frame-stage">
           <Framer
             shape="trump"
-            src={src}
-            framing={framing}
-            onFraming={frame}
+            src={pic.src}
+            framing={pic.framing}
+            onFraming={pic.frame}
             label={`${cardName(n)} : l’image à cadrer`}
             card={p => <TrumpCard n={n} picture={p ?? undefined} />}
             guides={
@@ -97,36 +78,13 @@ export function FrameSheet({ set, n, narrow, onMove, onClose }: Props) {
               </>
             }
           />
-          <small className="dk-frame-help">
-            <Icon name="hand" /> {src ? 'Glisse l’image ; molette : zoom' : 'Choisis une image pour cet atout'}
-          </small>
+          <FrameHelp has={!!pic.src} />
         </div>
         <div className="dk-frame-side">
-          <label className="dk-zoom">
-            <Icon name="zoomOut" />
-            <Range
-              min={ZOOM.min}
-              max={ZOOM.max}
-              step={0.01}
-              value={framing.zoom}
-              disabled={!src}
-              onChange={z => frame(zoomed(framing, z))}
-              aria-label="Zoom"
-            />
-            <Icon name="zoomIn" />
-          </label>
-          <div className="dk-row">
-            <Button size="sm" variant="ghost" icon="fit" disabled={!src} onClick={() => frame(CENTRED)}>
-              Recentrer
-            </Button>
-            <Button size="sm" variant="ghost" icon="image" onClick={() => file.current?.click()}>
-              {src ? 'Changer l’image…' : 'Choisir une image…'}
-            </Button>
-          </div>
-          <FileInput ref={file} accept="image/*" onFiles={f => void choose(f[0]!)} />
-          <Button size="sm" variant="ghost" icon="reset" disabled={!card} onClick={() => void classic()}>
-            Remettre le Classique
-          </Button>
+          <PictureControls
+            pic={pic}
+            reset={{ label: 'Remettre le Classique', disabled: !card, onClick: () => void classic() }}
+          />
           <div className="dk-sizes">
             <span className="dk-sizes-label">Taille réelle</span>
             <span className="dk-sizes-row">
@@ -158,10 +116,10 @@ export function FrameSheet({ set, n, narrow, onMove, onClose }: Props) {
         <Button variant="ghost" onClick={onClose}>
           Annuler
         </Button>
-        <Button disabled={!dirty || !!busy} onClick={() => void save(onClose)}>
+        <Button disabled={!pic.dirty || !!busy} onClick={() => void save(onClose)}>
           Enregistrer
         </Button>
       </div>
-    </div>
+    </PictureDrop>
   );
 }

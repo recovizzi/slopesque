@@ -110,6 +110,14 @@ leur place (mode « places ») ; une carte lâchée sur une autre échange leurs
 revient. Le cadrage garde le fichier choisi dans la session (pour recadrer sans perte) ; sinon il part de la grande
 version gardée.
 
+Le cadrage d'un atout (`FrameSheet`) et l'éditeur d'un dos (`BackEditor`) partagent leur image : l'état (`usePicture` :
+la source, le cadre, ce qui a changé, l'image enregistrée rechargée), les contrôles (`PictureControls` : zoom,
+« Recentrer », « Changer l'image… », le retour en arrière que chacun nomme) et la vue qui prend une image déposée ou
+collée (`PictureDrop` : le `DropZone` de la bibliothèque, contenu ; le collage du chat — un presse-papiers avec du
+texte colle le texte —, pris quand le focus est dans la vue ou nulle part, `<body>` : la carte qui l'a ouverte a
+disparu, Ctrl+V marche sans clic). Retouche après le premier essai de l'utilisateur (2026-12-04) : le dos reprend les
+contrôles de l'atout, jugés meilleurs.
+
 ### 9. Les listes de l'hôte et ce que voient les autres
 
 Section « Apparence des cartes » en fin des paramètres des cartes (`DeckChoices`), réservée à l'hôte ; les autres voient

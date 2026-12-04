@@ -1,29 +1,19 @@
-// A card back (openspec: add-decks-app, « Un dos de carte »): one picture framed to a card's shape (the same gesture
-// and zoom as a trump's), its name, « Bord blanc » (on by default: it reads as a card on any felt) and « Miroir » (its
+// A card back (openspec: add-decks-app, « Un dos de carte »): one picture framed to a card's shape with the same
+// controls as a trump's (Framer, PictureControls, a picture dropped or pasted: PictureDrop; the way back is « Revenir à
+// l'image enregistrée », or « Retirer l'image » for a new back), its name, « Bord blanc » (on by default: it reads as a card on any felt) and « Miroir » (its
 // top half turned over at the bottom: the same both ways, as a real back), and how the table will show it: a seat's
 // cards face down, a card that tilts. A new back asks for its picture first and is created only at « Créer le dos ».
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { DECK_NAME_MAX, type DeckView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
-import {
-  Button,
-  Checkbox,
-  Felt,
-  FileInput,
-  Icon,
-  IconButton,
-  Note,
-  Range,
-  ScrollArea,
-  TextInput,
-  Tilt,
-  cssVars,
-} from '../../design';
+import { Button, Checkbox, Felt, IconButton, Note, ScrollArea, TextInput, Tilt, cssVars } from '../../design';
 import { BackFace } from '../cards/PlayingCard';
 import { framed, Framer } from './Framer';
-import { fromCard, fromFile, sendCard, type Source } from './image';
-import { CENTRED, ko, zoomed, ZOOM, type Framing } from './model';
+import { sendCard } from './image';
+import { ko } from './model';
+import { FrameHelp, PictureControls, PictureDrop } from './PictureControls';
 import { change } from './store';
+import { usePicture } from './usePicture';
 
 interface Props {
   /** null: a new back. */
@@ -41,40 +31,14 @@ export function BackEditor({ design, narrow, full, name: first, onBack, onDelete
   const [name, setName] = useState(design?.name ?? first),
     [edge, setEdge] = useState(design?.edge ?? true),
     [mirror, setMirror] = useState(design?.mirror ?? false),
-    [src, setSrc] = useState<Source | null>(null),
-    [framing, setFraming] = useState<Framing>(CENTRED),
-    [moved, setMoved] = useState(false),
     [busy, setBusy] = useState(false);
-  const file = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (!card) return;
-    let live = true;
-    void fromCard(card).then(s => {
-      if (!live) return;
-      if (typeof s === 'string') useStore.getState().fail(s);
-      else setSrc(s);
-    });
-    return () => {
-      live = false;
-    };
-  }, [card]);
-  const frame = (f: Framing) => {
-    setFraming(f);
-    setMoved(true);
-  };
-  const choose = async (f: File) => {
-    const s = await fromFile(f);
-    if (typeof s === 'string') return useStore.getState().fail(s);
-    setSrc(s);
-    setFraming(CENTRED);
-    setMoved(true);
-  };
+  const pic = usePicture(card);
   const save = async () => {
-    if (!src) return;
+    if (!pic.src) return;
     setBusy(true);
     let mediaId: string | null = null;
-    if (moved || !design) {
-      const up = await sendCard('back', src, framing);
+    if (pic.dirty || !design) {
+      const up = await sendCard('back', pic.src, pic.framing);
       if (!up.ok) {
         setBusy(false);
         return useStore.getState().fail(up.error);
@@ -95,9 +59,13 @@ export function BackEditor({ design, narrow, full, name: first, onBack, onDelete
     if (ok) onBack();
   };
   const look = { edge, mirror, cards: {} };
-  const picture = src ? framed('back', src, framing) : undefined;
+  const picture = pic.src ? framed('back', pic.src, pic.framing) : undefined;
   return (
-    <div className="dk-sheet">
+    <PictureDrop
+      label={design ? 'Dépose une image : elle remplace celle du dos' : 'Dépose une image : elle devient ton dos'}
+      enabled={!busy}
+      onFile={f => void pic.choose(f)}
+    >
       <div className="dk-head">
         <IconButton icon="chevronLeft" label="Mes dos de cartes" onClick={onBack} />
         <b className="dk-sheet-title">{design ? 'Dos' : 'Nouveau dos'}</b>
@@ -124,34 +92,23 @@ export function BackEditor({ design, narrow, full, name: first, onBack, onDelete
         <div className="dk-frame-stage">
           <Framer
             shape="back"
-            src={src}
-            framing={framing}
-            onFraming={frame}
+            src={pic.src}
+            framing={pic.framing}
+            onFraming={pic.frame}
             label="Le dos à cadrer"
             card={p => <BackFace back={look} picture={p ?? undefined} />}
           />
-          <small className="dk-frame-help">
-            <Icon name="hand" /> {src ? 'Glisse l’image ; molette : zoom' : 'Choisis l’image de ton dos'}
-          </small>
+          <FrameHelp has={!!pic.src} />
         </div>
         <div className="dk-frame-side">
-          <label className="dk-zoom">
-            <Icon name="zoomOut" />
-            <Range
-              min={ZOOM.min}
-              max={ZOOM.max}
-              step={0.01}
-              value={framing.zoom}
-              disabled={!src}
-              onChange={z => frame(zoomed(framing, z))}
-              aria-label="Zoom"
-            />
-            <Icon name="zoomIn" />
-          </label>
-          <Button size="sm" variant={src ? 'ghost' : 'primary'} icon="image" onClick={() => file.current?.click()}>
-            {src ? 'Changer l’image…' : 'Choisir une image…'}
-          </Button>
-          <FileInput ref={file} accept="image/*" onFiles={f => void choose(f[0]!)} />
+          <PictureControls
+            pic={pic}
+            reset={
+              design
+                ? { label: 'Remettre l’image', disabled: !pic.dirty || !pic.saved, onClick: pic.restore }
+                : { label: 'Retirer l’image', disabled: !pic.src, onClick: pic.restore }
+            }
+          />
           <Checkbox label="Bord blanc, comme une vraie carte" checked={edge} onChange={setEdge} />
           <Checkbox label="Miroir : le même dans les deux sens" checked={mirror} onChange={setMirror} />
           <div className="dk-sizes">
@@ -161,7 +118,7 @@ export function BackEditor({ design, narrow, full, name: first, onBack, onDelete
                 <span className="dk-preview-fan">
                   {[0, 1, 2, 3, 4].map(k => (
                     <span key={k} style={cssVars({ k: k - 2 })}>
-                      <BackFace back={src ? look : null} picture={picture} />
+                      <BackFace back={pic.src ? look : null} picture={picture} />
                     </span>
                   ))}
                 </span>
@@ -169,7 +126,7 @@ export function BackEditor({ design, narrow, full, name: first, onBack, onDelete
               </span>
               <span className="dk-real hand">
                 <Tilt>
-                  <BackFace back={src ? look : null} picture={picture} />
+                  <BackFace back={pic.src ? look : null} picture={picture} />
                 </Tilt>
               </span>
             </Felt>
@@ -184,10 +141,10 @@ export function BackEditor({ design, narrow, full, name: first, onBack, onDelete
         <Button variant="ghost" onClick={onBack}>
           Annuler
         </Button>
-        <Button disabled={!src || busy} onClick={() => void save()}>
+        <Button disabled={!pic.src || busy} onClick={() => void save()}>
           {design ? 'Enregistrer' : 'Créer le dos'}
         </Button>
       </div>
-    </div>
+    </PictureDrop>
   );
 }
