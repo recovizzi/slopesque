@@ -1,0 +1,108 @@
+/* ColorPicker (.color-picker): the square of saturation and value (.color-picker-plane), the sliders of the hue and
+   the opacity (.color-picker-slider .color-picker-hue / .color-picker-alpha), their knobs (.color-picker-knob), the
+   preview and the code (.color-picker-foot, .color-picker-preview, .color-picker-hex). Its colours come from the value
+   (--cp-hue, --cp-solid, --cp-color, --cp-spectrum, set by ColorPicker.tsx) and the tokens. Custom property, set by a
+   feature on its own class: --color-picker-plane (the square's height, 150px). */
+.color-picker {
+  --cp-checker: conic-gradient(
+    var(--checker-1) 25%,
+    var(--checker-2) 0 50%,
+    var(--checker-1) 0 75%,
+    var(--checker-2) 0
+  );
+  --cp-cell: 12px; /* a square of the checkerboard, twice */
+  --cp-knob: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.color-picker-plane {
+  position: relative;
+  height: var(--color-picker-plane, 150px);
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(to top, var(--pure-black), transparent), linear-gradient(to right, var(--pure-white), transparent),
+    var(--cp-hue);
+  cursor: crosshair;
+  touch-action: none;
+}
+/* a slider: a 24 px target, its track drawn in its middle */
+.color-picker-slider {
+  position: relative;
+  height: var(--btn-xs-min);
+  cursor: pointer;
+  touch-action: none;
+}
+.color-picker-slider::before {
+  content: '';
+  position: absolute;
+  inset: var(--space-3) 0;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--shade-08);
+}
+.color-picker-hue::before {
+  background: var(--cp-spectrum);
+}
+/* the opacity's track and the preview: the colour over the checkerboard */
+.color-picker-alpha::before,
+.color-picker-preview {
+  background-image: var(--cp-over), var(--cp-checker);
+  background-size:
+    100% 100%,
+    var(--cp-cell) var(--cp-cell);
+}
+.color-picker-alpha::before {
+  --cp-over: linear-gradient(to right, transparent, var(--cp-solid));
+}
+.color-picker-preview {
+  --cp-over: linear-gradient(var(--cp-color), var(--cp-color));
+  flex: none;
+  width: var(--btn-xs-min);
+  height: var(--btn-xs-min);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--shade-15);
+}
+.color-picker-knob {
+  position: absolute;
+  width: var(--cp-knob);
+  height: var(--cp-knob);
+  border: 3px solid var(--on-color);
+  border-radius: var(--radius-pill);
+  background: var(--cp-solid);
+  box-shadow: var(--shadow-thumb);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.color-picker-plane .color-picker-knob {
+  left: calc(var(--cp-x) * 100%);
+  top: calc(var(--cp-y) * 100%);
+}
+.color-picker-slider .color-picker-knob {
+  left: calc(var(--at) * 100%);
+  top: 50%;
+}
+.color-picker-hue .color-picker-knob {
+  background: var(--cp-hue);
+}
+.color-picker-plane:focus-visible,
+.color-picker-slider:focus-visible {
+  outline: none;
+}
+.color-picker-plane:focus-visible .color-picker-knob,
+.color-picker-slider:focus-visible .color-picker-knob {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.color-picker-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.color-picker-hex {
+  flex: 1;
+  min-width: 0;
+}
+.color-picker-hex[aria-invalid='true'] {
+  border-color: var(--danger);
+}

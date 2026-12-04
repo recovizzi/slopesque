@@ -48,6 +48,7 @@ import '../design/composites/tilt.css';
 import '../design/composites/sortable.css';
 import '../design/primitives/glass.css';
 import '../design/composites/glide.css';
+import '../design/composites/color-picker.css';
 import '../design/composites/lightbox.css';
 import '../design/composites/reader.css';
 import '../design/game/stage.css';

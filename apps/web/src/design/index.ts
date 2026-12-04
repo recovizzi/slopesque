@@ -25,6 +25,7 @@ export { Crown, type CrownProps } from './primitives/Crown';
 export { Divider, type DividerProps } from './primitives/Divider';
 export { Dot, type DotProps } from './primitives/Dot';
 export { Choice, type ChoiceProps } from './composites/Choice';
+export { ColorPicker, type ColorPickerProps } from './composites/ColorPicker';
 export { cls, cssVars } from './cls';
 export { Drawer, DrawerBody, type DrawerProps } from './composites/Drawer';
 export { Field, type FieldProps } from './composites/Field';
