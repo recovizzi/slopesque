@@ -361,11 +361,13 @@ react-colorful (sa feuille injectée échappe aux jetons et aux règles de la bi
 
 ### 14. Les polices et les bibliothèques
 
-Dix polices OFL (woff2, sous-ensemble latin, ≈ 324 Ko) dans `editor/fonts/` avec leur `OFL.txt` : Caveat, Patrick
-Hand, Pacifico, Permanent Marker, puis Inter, Lora, Playfair Display, Bebas Neue, Fredoka, JetBrains Mono ; chargées
-seulement par l'éditeur (`FontFace`, attendues avant de peindre). Fabric 7.4 épinglé, perfect-freehand, `paper-core`
-et DOMPurify à la demande, gifenc dans son worker ; `pnpm-workspace.yaml` ignore `canvas` et `jsdom`. Rejeté : Konva
-(ni SVG ni texte éditable), tldraw et Polotno (licences), Excalidraw (produit fini, WASM).
+Dix polices libres (woff2, sous-ensemble latin, ≈ 369 Ko ; OFL, Apache 2.0 pour Permanent Marker), une par dossier
+`editor/fonts/<clé>/` avec sa licence (`OFL.txt`, `LICENSE.txt`), copiées telles quelles dans `fonts/<clé>/` du
+build : Caveat, Patrick Hand, Pacifico, Permanent Marker, puis Inter, Lora, Playfair Display, Bebas Neue, Fredoka,
+JetBrains Mono ; chargées seulement par l'éditeur (`FontFace`, attendues avant de peindre). Fabric 7.4 épinglé,
+perfect-freehand, `paper-core` et DOMPurify à la demande, gifenc dans son worker ; `pnpm-workspace.yaml` ignore
+`canvas` et `jsdom`. Rejeté : Konva (ni SVG ni texte éditable), tldraw et Polotno (licences), Excalidraw (produit fini,
+WASM).
 
 ### 15. Le serveur
 
@@ -388,7 +390,7 @@ la Bibliothèque.
 5. **Notre multiplexeur** sur un format binaire : testé par sharp (serveur) et `ImageDecoder` (e2e).
 6. **Les GIF téléchargés** sans tramage font des bandes ; transparence d'un bit : le WebP animé est mis en avant.
 7. **Éviction** : le stockage reste « best effort » si `persist()` est refusé ; l'accueil dit « sur cet appareil ».
-8. **Taille** : ≈ 324 Ko de polices et ≈ 130 Ko gz chargés à la première ouverture de Dessin seulement.
+8. **Taille** : ≈ 369 Ko de polices et ≈ 130 Ko gz chargés à la première ouverture de Dessin seulement.
 
 ## Migration Plan
 
