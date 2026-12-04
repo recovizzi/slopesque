@@ -82,6 +82,18 @@ type Layer = LayerBase & (
   | { kind: 'zone'; shape: 'rect' | 'ellipse'; w: number; h: number; mode: 'blur' | 'pixelate'; amount: number });
 ```
 
+Précisions du paquet (`@slopesque/draw`) : les poignées d'un nœud (`in`, `out`) sont **relatives** à son point
+(déplacer un point emporte ses poignées) ; le contenu d'un calque est centré sur son origine locale, que `t` place sur
+la planche (translation, rotation autour d'elle, échelle, retournements : l'ordre de Fabric) ; une **ligne** et une
+**flèche** sont sur l'axe x local, `w` leur longueur (la direction est la rotation ; Maj : la rotation par 15°), le `h`
+d'une flèche la largeur de sa pointe (celui d'une ligne : 0) ; `corner` arrondit un rectangle seulement ; un polygone
+ou une étoile remplit exactement sa boîte `w × h`. `FontKey` : `caveat`, `patrick`, `pacifico`, `marker`, `inter`,
+`lora`, `playfair`, `bebas`, `fredoka`, `mono` (les manuscrites en tête). `parseDocument` rend
+`{ ok: true, doc } | { ok: false, issues }` et vérifie aussi les renvois (identifiants uniques, plages et cellules sur
+des images de la frise, tampons et blobs existants). Le premier calque animé s'appelle « Animation », les autres sont
+numérotés (« Rectangle 1 », « Encre 2 »). La grille d'un nouveau document est « aucune » (repères intelligents
+actifs).
+
 Ajouts au document de la recherche : `zone` (l'outil « Flouter une zone », non destructif : il floute ce qui est
 peint sous lui) et `palette.before` (la bascule D). Le nom, les dates et la vignette d'un projet ne sont **pas** dans
 le document : ce sont les données de l'application (§ 11) ; l'éditeur ne connaît que le document. `parseDocument`
