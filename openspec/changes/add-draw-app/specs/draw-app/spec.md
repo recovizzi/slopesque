@@ -30,7 +30,8 @@ ouvrir le projet et noter son ouverture. Aucune phrase d'explication de plus : d
 
 ### Requirement: Nouveau projet : format, animation et fond
 « Page vide », « Partir d'une image » et l'arrivée depuis une autre application SHALL ouvrir la même fenêtre de
-création, en trois parties **bien séparées**, dans l'ordre :
+création (titrée, pour une arrivée, « Ouvrir « Image de Léa » dans Dessin »), en trois parties **bien séparées**, dans
+l'ordre :
 1. **Le format** : **Libre** (le défaut), Carré (1024 × 1024), 16:9 (1280 × 720), Sticker (320 × 320), Emoji
    (128 × 128), Atout (424 × 616) et Dos de carte (480 × 672), chacun dessiné à son ratio ;
 2. **« Animation »** (un interrupteur) : la frise d'images est active dès le départ (une image vide de 100 ms) ;
@@ -377,8 +378,9 @@ message ou l'image n'est plus là), son message MUST être dit et les autres sor
 ### Requirement: Importer, coller, déposer
 Coller (Ctrl+V) ou déposer une image dans l'éditeur SHALL l'ajouter en calque, centrée, la plus grande possible dans la
 planche sans déformation ; une image animée devient un calque animé (le projet devient animé). Un **SVG** MUST être
-assaini puis importé en **vecteurs** (des formes, des chemins, des textes modifiables), jamais en image. Un fichier
-refusé (format inconnu, trop lourd) MUST être dit.
+assaini puis importé en **vecteurs** (des formes et des chemins, leurs transformations, remplissages et contours),
+jamais en image ; ce qui ne passe pas (textes, images, motifs, filtres) MUST être laissé et compté (« 2 éléments
+ignorés »). Un fichier refusé (format inconnu, trop lourd) MUST être dit.
 
 #### Scenario: Un SVG
 - **WHEN** Léa dépose un logo en SVG
