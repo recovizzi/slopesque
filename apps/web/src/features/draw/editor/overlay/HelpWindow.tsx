@@ -4,6 +4,7 @@
 import { RulesModal, RulesSection } from '../../../../design';
 import { useEditor, useEditorStore } from '../store/context';
 import { keyName, type ToolDef } from '../tools/types';
+import { ColourHelp } from './ColourHelp';
 
 /** The editor's own shortcuts, as the help lists them. */
 const SHORTCUTS: readonly [string, string][] = [
@@ -39,6 +40,7 @@ export function HelpWindow({ tools }: { tools: readonly ToolDef[] }) {
           {typeof t.help.body === 'string' ? <p>{t.help.body}</p> : t.help.body}
         </RulesSection>
       ))}
+      <ColourHelp />
       <RulesSection title="Raccourcis">
         <dl className="draw-keys">
           {SHORTCUTS.map(([keys, what]) => (

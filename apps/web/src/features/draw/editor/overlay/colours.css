@@ -1,0 +1,243 @@
+/* The colours (overlay/ColourBar.tsx, Swatches.tsx, AdvancedColour.tsx, EffectsPanel.tsx): a thin bar at the bottom
+   left, the width of what it holds — the two squares as in Paint (the primary in front, the secondary behind, crossing
+   on X), swap, black and white —; the swatches above it, opening from it; the advanced colour's window (the picker
+   and its preview on the checkerboard, the effects). A colour fades into the next; « réduire les animations »: nothing
+   moves. The squares' ring (--draw-swatch-ring) is editor.css's. */
+.draw-colours-wrap {
+  --draw-pair-shift: 10px; /* how far the secondary sits behind the primary, across and down */
+  --draw-square: 18px;
+  --draw-cross: cubic-bezier(0.34, 1.32, 0.64, 1); /* the crossing: a little overshoot */
+  position: relative;
+}
+.draw-colours {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--draw-bar);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border-radius: var(--radius-pill);
+}
+.draw-pair {
+  position: relative;
+  width: calc(var(--draw-square) + var(--draw-pair-shift));
+  height: calc(var(--draw-square) + var(--draw-pair-shift) * 0.8);
+  margin-right: var(--space-1);
+}
+.draw-swatch {
+  position: absolute;
+  width: var(--draw-square);
+  height: var(--draw-square);
+  padding: 0;
+  border: 2px solid var(--draw-swatch-ring);
+  border-radius: var(--radius-xs);
+  background: var(--draw-swatch);
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+  transition: background-color var(--duration-slow);
+}
+.draw-swatch.is-primary {
+  left: 0;
+  top: 0;
+  z-index: var(--z-raised);
+}
+.draw-swatch.is-secondary {
+  right: 0;
+  bottom: 0;
+}
+.draw-swatch.is-editing,
+.draw-swatch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* X: each square comes from the other's place (two names, to play it again) */
+.draw-pair.is-crossed-a .is-primary {
+  animation: draw-from-back-a var(--duration-slow) var(--draw-cross);
+}
+.draw-pair.is-crossed-a .is-secondary {
+  animation: draw-from-front-a var(--duration-slow) var(--draw-cross);
+}
+.draw-pair.is-crossed-b .is-primary {
+  animation: draw-from-back-b var(--duration-slow) var(--draw-cross);
+}
+.draw-pair.is-crossed-b .is-secondary {
+  animation: draw-from-front-b var(--duration-slow) var(--draw-cross);
+}
+
+/* the swatches: above the bar, opening from its squares */
+.draw-swatches {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + var(--space-4));
+  z-index: var(--z-pop);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 232px;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  transform-origin: var(--space-8) 100%;
+  animation: draw-pop var(--duration) ease-out;
+}
+.draw-editor.is-low .draw-swatches {
+  --color-picker-plane: 96px;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+.draw-swatches-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.draw-swatches-head b {
+  flex: 1;
+}
+.draw-swatches-picker {
+  width: 100%;
+}
+.draw-swatches-label {
+  font-size: var(--text-xs);
+  opacity: 0.75;
+}
+.draw-chips {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: var(--space-2);
+}
+.draw-chip {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--draw-swatch-ring);
+  border-radius: var(--radius-xs);
+  background: var(--draw-chip);
+  cursor: pointer;
+}
+.draw-chip.is-current,
+.draw-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* the advanced colour: the picker and the preview, the effects beside them (under them when narrow) */
+.draw-advanced {
+  --modal-width: 540px;
+}
+.draw-advanced-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--space-8);
+}
+.draw-advanced-colour {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.draw-advanced-picker {
+  width: 100%;
+}
+.draw-advanced-preview {
+  display: grid;
+  place-items: center;
+  height: 96px;
+  border-radius: var(--radius-lg);
+  background: repeating-conic-gradient(var(--checker-2) 0% 25%, var(--checker-1) 0% 50%) 0 0 / 16px 16px;
+  overflow: hidden;
+}
+.draw-advanced-preview span {
+  width: 64%;
+  height: 52px;
+  border-radius: var(--radius-md);
+  background: var(--draw-sample);
+  filter: var(--draw-sample-filter);
+  transition:
+    background var(--duration),
+    filter var(--duration);
+}
+.draw-effects {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.draw-effects-none {
+  font-weight: 400;
+  opacity: 0.7;
+}
+.draw-effect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.draw-effect-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  padding-left: var(--space-12);
+  animation: draw-rise var(--duration) ease-out;
+}
+.draw-effect-slider {
+  display: grid;
+  grid-template-columns: 82px 1fr 46px;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+}
+.draw-effect-slider input[type='range'] {
+  width: 100%;
+}
+.draw-effect-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+.draw-effect-colour {
+  width: 28px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--draw-swatch-ring);
+  border-radius: var(--radius-xs);
+  background:
+    linear-gradient(var(--draw-swatch), var(--draw-swatch)),
+    repeating-conic-gradient(var(--checker-2) 0% 25%, var(--checker-1) 0% 50%) 0 0 / 8px 8px;
+  cursor: pointer;
+}
+.draw-effect-picker {
+  width: 100%;
+}
+
+@keyframes draw-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes draw-from-back-a {
+  from {
+    transform: translate(var(--draw-pair-shift), calc(var(--draw-pair-shift) * 0.8)) scale(0.9);
+  }
+}
+@keyframes draw-from-front-a {
+  from {
+    transform: translate(calc(var(--draw-pair-shift) * -1), calc(var(--draw-pair-shift) * -0.8)) scale(1.1);
+  }
+}
+@keyframes draw-from-back-b {
+  from {
+    transform: translate(var(--draw-pair-shift), calc(var(--draw-pair-shift) * 0.8)) scale(0.9);
+  }
+}
+@keyframes draw-from-front-b {
+  from {
+    transform: translate(calc(var(--draw-pair-shift) * -1), calc(var(--draw-pair-shift) * -0.8)) scale(1.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw-swatch,
+  .draw-swatches,
+  .draw-advanced-preview span,
+  .draw-effect-settings {
+    animation: none;
+    transition: none;
+  }
+}

@@ -118,45 +118,6 @@
   align-items: flex-start;
   gap: var(--space-4);
 }
-.draw-colours {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: var(--draw-bar);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-}
-.draw-swatch {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 2px solid var(--draw-swatch-ring);
-  border-radius: var(--radius-pill);
-  background: var(--draw-swatch);
-  cursor: pointer;
-  transition: background-color var(--duration);
-}
-.draw-swatch.is-secondary {
-  width: 20px;
-  height: 20px;
-}
-.draw-swatch.is-editing,
-.draw-swatch:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.draw-picker {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + var(--space-4));
-  z-index: var(--z-pop);
-  padding: var(--space-6);
-  border-radius: var(--radius-lg);
-  animation: draw-rise var(--duration) ease-out;
-}
-.draw-picker-colours {
-  width: 220px;
-}
 .draw-options {
   display: flex;
   flex-wrap: wrap;
@@ -269,10 +230,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .draw-picker,
   .draw-options,
-  .draw-notice,
-  .draw-swatch {
+  .draw-notice {
     animation: none;
     transition: none;
   }
