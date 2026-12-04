@@ -147,6 +147,8 @@ export interface DrawEngine {
   theme(theme: EngineTheme): void;
   /** Shows this document: objects reconciled by layer id and revision. `frame`: an animation's current frame (M4). */
   show(doc: DrawDocument, blobs: DrawBlobs, frame: Id | null): void;
+  /** The onion skin: the frame before drawn at 30 % under the current one (an animation's frames layer). */
+  onion(on: boolean): void;
   mode(m: EngineMode): void;
   /** Chooses these layers on the canvas (without a `selection` event). */
   select(ids: readonly Id[]): void;
