@@ -8,6 +8,7 @@ import { contentBounds, FORMATS, type DrawDocument, type Rect } from '@slopesque
 import type { DrawRenderer, RenderOptions } from '../engine/types';
 import type { DrawBlobs } from '../types';
 import { buildLayer, type BuildContext } from './build';
+import { effectCaching } from './effects';
 import type { ImageCache } from './images';
 import { place } from './place';
 
@@ -49,7 +50,7 @@ export class FabricRenderer implements DrawRenderer {
       for (const l of shown) {
         const b = buildLayer(l, ctx);
         place(b.obj, l.t, b.centre);
-        b.obj.set({ opacity: l.opacity, objectCaching: false });
+        b.obj.set({ opacity: l.opacity, objectCaching: effectCaching(l) });
         canvas.add(b.obj);
       }
       canvas.renderAll();

@@ -7,6 +7,7 @@
 import type { FabricObject } from 'fabric';
 import type { DrawDocument, Id, Layer, Pt } from '@slopesque/draw';
 import { buildLayer, type BuildContext } from './build';
+import { effectCaching } from './effects';
 import { place } from './place';
 
 /** What the scene needs of Fabric's canvas (a test gives its own). */
@@ -53,7 +54,7 @@ function applyState(obj: FabricObject, layer: Layer, centre: Pt) {
     lockScalingY: locked,
     lockScalingFlip: true,
     hasControls: !locked,
-    objectCaching: false,
+    objectCaching: effectCaching(layer),
   });
   const sides = !layer.t.lockRatio;
   obj.setControlsVisibility({ ml: sides, mr: sides, mt: sides, mb: sides });

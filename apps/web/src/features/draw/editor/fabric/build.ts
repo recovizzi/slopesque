@@ -17,6 +17,7 @@ import {
 } from '@slopesque/draw';
 import { FONT_FAMILIES } from '../fonts/families';
 import type { DrawBlobs } from '../types';
+import { applyEffects } from './effects';
 import type { ImageCache } from './images';
 
 export interface Built {
@@ -120,12 +121,12 @@ export function buildLayer(layer: Layer, ctx: BuildContext): Built {
       obj = ink(layer);
       break;
     case 'image':
-      return image(layer, ctx);
+      return applyEffects(image(layer, ctx), layer);
     case 'frames': // TODO(M4): the current frame's cell
     case 'zone': // TODO(M2, 2.12): what is painted under it, blurred or pixelated
       obj = emptyBox(layer.w, layer.h);
       break;
   }
   const c = obj.getCenterPoint();
-  return { obj, centre: { x: c.x, y: c.y } };
+  return applyEffects({ obj, centre: { x: c.x, y: c.y } }, layer);
 }
