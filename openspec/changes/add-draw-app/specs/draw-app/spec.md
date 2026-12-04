@@ -257,10 +257,11 @@ sur damier suit le réglage. Un effet reste réglable sur son calque.
 ### Requirement: Mixer, combiner, pixelliser
 « **Mixer** » SHALL figer les calques choisis en un seul, **exactement à sa place** (position, angle, taille ; pixels
 entiers pour une image) : des vecteurs, formes, textes et traits sans pixels donnent **un vecteur composé** dont chaque
-morceau garde ses points et ses couleurs ; dès qu'il y a une image, une animation, une zone floue ou un effet de pixels,
-**une image** (masques et effets cuits). **Combiner** (union, soustraction, intersection, exclusion) MUST faire, de
-vecteurs, un seul chemin aux couleurs du calque du dessus. « **Pixelliser** » MUST faire d'un calque une image à sa
-place, son angle gardé et ses poignées dans son sens.
+morceau garde ses points et ses couleurs ; dès qu'il y a une image, une zone floue, un gommage, un effet de pixels (flou,
+dégradé) ou des opacités ou des effets différents, **une image** (masques, effets et opacité cuits). Les calques cachés
+ne sont pas mixés ; un calque animé se mixe par « Mixer dans l'animation ». **Combiner** (union, soustraction,
+intersection, exclusion) MUST faire, de vecteurs non gommés, un seul chemin aux couleurs du calque du dessus.
+« **Pixelliser** » MUST faire d'un calque une image à sa place, son angle gardé et ses poignées dans son sens.
 
 #### Scenario: Mixer sans saut
 - **WHEN** Léa mixe en image une lune tournée de 30° et réduite, et une étoile
