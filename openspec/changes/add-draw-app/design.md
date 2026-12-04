@@ -1,0 +1,315 @@
+## Context
+
+`draw` est au registre en « Bientôt » (`features/apps/registry.ts`). Rien n'existe pour dessiner : ni moteur, ni
+IndexedDB (la mémoire des applications est le localStorage, ≈ 5 Mo, effacée à la fermeture), ni police embarquée, ni
+sélecteur de couleur. Ouvrir une application avec une charge se fait de trois façons : une file en module (le
+Navigateur, `browser/open.ts`), la mémoire de l'application (Stickers et emoji, le Texte riche), un simple `launch`
+(Paquets de cartes, `/apps`). La CSP de l'extension est `script-src 'self'` : ni `eval`, ni WASM, ni worker `blob:`.
+La maquette validée (Fabric.js 7.4 sur le vrai panneau) et quatre recherches (`.ai-docs/apps-004/research/` :
+engine.md, animation.md, tools-ux.md, integration.md) fixent le comportement ; ce document fixe l'architecture.
+
+## Goals / Non-Goals
+
+- **Buts** : un modèle de dessin pur et testé, utilisable par le serveur un jour ; un éditeur **réutilisable**,
+  configuré par un profil, dont l'application n'est qu'un consommateur ; un seul mécanisme pour ouvrir une
+  application avec une demande ; des pièces de bibliothèque partagées ; aucune déclaration sur mesure là où un
+  mécanisme général est plus propre.
+- **Hors buts** : dessin à plusieurs, stylet et pression, activité de dessin (seulement rendue possible), changement
+  du protocole.
+
+## Decisions
+
+### 1. Le modèle dans un paquet : `packages/draw` (`@slopesque/draw`)
+
+Le modèle pur, sans DOM : le schéma du document v1 (zod) et ses types ; les formats et les limites ; les
+**opérations** (fonctions pures document → document) ; l'**historique** ; la **géométrie** (transformations, boîtes,
+forme → chemin, nœuds de Bézier, aimantation à la grille et aux repères, croissance de « Libre » ≤ 2048, image
+« contenue » avec sa rotation) ; les **couleurs** (principale et secondaire selon le genre, échange, bascule noir et
+blanc qui rend les couleurs d'avant, nuancier et fonds par défaut) ; le **contour d'un trait** (perfect-freehand) et
+des traits de masque ; le **plan d'un mixage** ; la **frise** (images, plages, visibilité, tampons, limites
+d'admission) ; le **multiplexeur WebP animé** (octets en entrée, octets en sortie) ; le **sérialiseur SVG** d'un
+document vectoriel ; le **profil d'éditeur** (§ 5). Dépendances : `@slopesque/shared` (formes des cartes), zod,
+perfect-freehand. Construit et testé comme `engines` (tsc, Vitest).
+
+Raison : un futur jeu de dessin validera une création **sur le serveur** ; les tests du modèle tournent sans
+navigateur ; les couleurs par défaut sont des données d'un paquet, hors de la règle `COLOURS_TS` du web. Rejeté :
+`packages/engines` (des règles de jeu sans dépendance, que zod et perfect-freehand alourdiraient pour le serveur) ;
+`features/draw/model/` dans le web (inaccessible au serveur). Sens des dépendances : `engines` ← `shared` ← `draw` ←
+`apps/*`.
+
+### 2. Le document v1 : notre JSON fait foi
+
+Fabric n'en est qu'une vue ; son JSON n'est jamais gardé (il change d'une version majeure à l'autre et ne connaît ni
+masques en traits, ni frise, ni tampons). Un champ toujours écrit est requis (nullable), jamais facultatif. Les octets
+lourds sont à part, adressés par leur contenu. Coordonnées en pixels de la planche, transformations autour du centre.
+
+```ts
+type Id = string; // court, aléatoire, stable
+type BlobId = string; // SHA-256 des octets, propre au projet
+type Rgba = string; // '#rrggbbaa'
+interface DrawDocument {
+  v: 1;
+  canvas: { format: FormatKey; width: number; height: number; background: Rgba | null }; // null : vide
+  layers: Layer[]; // du bas vers le haut, ≤ profile.limits.layers
+  timeline: { frames: { id: Id; ms: number }[] } | null; // null : fixe ; boucle sans fin
+  stamps: Record<Id, { element: Layer; mode: 'over' | 'under' | 'erase' }>; // mixés dans des images, gardés une fois
+  assets: Record<BlobId, { mime: string; w: number; h: number; bytes: number }>;
+  palette: { primary: Rgba; secondary: Rgba; before: { primary: Rgba; secondary: Rgba } | null; recent: Rgba[] };
+  view: { grid: 'off' | 'hidden' | 'visible'; step: number; guides: boolean };
+}
+type FormatKey = 'free' | 'square' | 'wide' | 'sticker' | 'emoji' | 'trump' | 'back';
+interface LayerBase {
+  id: Id; name: string; hidden: boolean; locked: boolean; opacity: number;
+  t: { x: number; y: number; rotation: number; scaleX: number; scaleY: number; flipX: boolean; flipY: boolean; lockRatio: boolean };
+  mask: { op: 'erase' | 'restore'; pts: number[]; size: number; hardness: number }[]; // coordonnées locales
+  effects: ({ kind: 'shadow'; dx: number; dy: number; blur: number; colour: Rgba } | { kind: 'blur'; radius: number }
+    | { kind: 'gradient'; from: Rgba; to: Rgba; angle: number; radial: boolean })[];
+  span: { from: Id; to: Id } | null; // visible sur ces images (null : toutes)
+}
+type Node = { p: Pt; in: Pt | null; out: Pt | null; kind: 'corner' | 'smooth' | 'symmetric' };
+type Stroke = { paint: Rgba; width: number; join: 'round' | 'miter' | 'bevel'; cap: 'round' | 'butt' | 'square' };
+type Path = { id: Id; subpaths: { nodes: Node[]; closed: boolean }[]; fill: Rgba | null; stroke: Stroke | null; rule: 'nonzero' | 'evenodd' };
+type Layer = LayerBase & (
+  | { kind: 'vector'; items: Path[] } // plume, SVG importé, mixage de vecteurs
+  | { kind: 'shape'; shape: 'rect' | 'ellipse' | 'polygon' | 'star' | 'line' | 'arrow'; w: number; h: number;
+      corner: number; sides: number; inner: number; fill: Rgba | null; stroke: Stroke | null }
+  | { kind: 'text'; text: string; font: FontKey; size: number; weight: number; italic: boolean;
+      align: 'left' | 'center' | 'right'; lineHeight: number; boxWidth: number | null; fill: Rgba; stroke: Stroke | null }
+  | { kind: 'ink'; strokes: { id: Id; pts: number[]; size: number; colour: Rgba; smoothing: number; thinning: number }[] }
+  | { kind: 'image'; asset: BlobId; w: number; h: number; crop: Rect | null }
+  | { kind: 'frames'; w: number; h: number; source: { asset: BlobId; count: number } | null;
+      cells: Record<Id, { base: { from: 'source'; index: number } | { from: 'flat'; asset: BlobId } | { from: 'blank' }; stamps: Id[] }> }
+  | { kind: 'zone'; shape: 'rect' | 'ellipse'; w: number; h: number; mode: 'blur' | 'pixelate'; amount: number });
+```
+
+Ajouts au document de la recherche : `zone` (l'outil « Flouter une zone », non destructif : il floute ce qui est
+peint sous lui) et `palette.before` (la bascule D). Le nom, les dates et la vignette d'un projet ne sont **pas** dans
+le document : ce sont les données de l'application (§ 11) ; l'éditeur ne connaît que le document. `parseDocument`
+valide à l'ouverture (zod) ; un document refusé ne s'ouvre pas, il est signalé et gardé.
+
+### 3. Opérations et historique : des instantanés à partage structurel
+
+Chaque geste fini (relâcher, quitter l'écriture d'un texte, valider la plume) produit **une** opération pure ; le
+nouveau document ne copie que la racine et le calque touché. L'historique garde **50 instantanés** (le profil),
+bornés aussi en **octets de blobs** retenus (≈ 150 Mo : au-delà, les plus vieux tombent) ; il n'est **pas** gardé sur
+l'appareil. Rejeté : des commandes inversibles (Mixer, les booléens et la cuisson n'ont pas d'inverse simple) ; immer
+(dix calques, des mises à jour à la main suffisent). Mesuré dans la maquette : 13 à 26 Ko par pas, < 1,5 Mo pour 50.
+
+### 4. L'éditeur est un composant réutilisable, l'application un consommateur
+
+```
+features/draw/
+  editor/         l'éditeur : index.ts (DrawEditor, DrawEditorHandle, profils), store (zustand par instance, dans un
+                  contexte : deux éditeurs coexistent), habillage, calques, couleurs, frise, aide, raccourcis,
+                  tools/ (un fichier par outil), render/ (rendus hors écran), anim/ (décodage, workers), fonts/,
+                  engine/ (l'interface du moteur), fabric/ (le seul dossier qui importe `fabric`)
+  app/            l'application : DrawApp (registre), accueil, nouveau projet, storage/, export/ (la fenêtre
+                  d'export et les sorties), intégrations (open.ts : la demande du crayon et du Texte riche)
+```
+
+L'éditeur n'importe **ni** `draw/app/`, **ni** `app/` (magasin, réseau), **ni** une autre fonctionnalité : tout passe
+par ses props — le profil, le document de départ et ses blobs, `onChange(doc, blobs)` (l'enregistrement), `onClose`,
+et des emplacements (`title` : nom et état ; `send` : le rond « envoyer » de l'hôte). Il expose une poignée :
+
+```ts
+interface DrawEditorHandle {
+  document(): DrawDocument;
+  info(): { vectorOnly: boolean; svgBlockers: string[]; frames: number; width: number; height: number; layers: number };
+  still(o: { maxSide: number; type: 'image/png' | 'image/webp'; quality: number; frame: Id | null }): Promise<Blob>;
+  animation(o: { maxSide: number; as: 'webp' | 'gif'; onProgress(p: number): void }): Promise<Blob>;
+  svg(): Promise<string | null>; // null : pas tout vectoriel
+}
+```
+
+Les sorties (chat, sticker, emoji, téléchargement, sortie mise en avant) sont dans `draw/app/export/`. Une activité
+montera le même éditeur avec son profil et son bouton « Rendre ». Un contrôle de `scripts/check-source.mjs` garde les
+frontières (imports de `editor/`, `fabric` hors de `editor/fabric/`, `paper` hors de `editor/geometry/`). Rejeté :
+l'éditeur mêlé à l'application (une activité devrait le copier) ; Fabric dans les composants (une version majeure
+toucherait tout).
+
+### 5. Le profil (dans `@slopesque/draw`)
+
+```ts
+interface EditorProfile {
+  tools: readonly ToolId[]; // 'select' | 'points' | 'pen' | 'brush' | 'eraser' | 'shapes' | 'text' | 'bucket' | …
+  limits: { layers: number; side: number; history: number; historyBytes: number; inkStrokes: number };
+  formats: readonly FormatKey[]; animation: AnimLimits | null; // null : pas de frise
+  mix: { vector: boolean; booleans: boolean; raster: boolean }; effects: readonly EffectKind[];
+  imports: { paste: boolean; drop: boolean; svg: boolean; animated: boolean };
+  grid: boolean; help: boolean;
+}
+export const FULL_PROFILE: EditorProfile; // celui de l'application
+```
+
+L'éditeur ne montre que ce que le profil permet (outils, entrées des menus, effets, frise) ; les opérations du modèle
+prennent leurs limites du profil, jamais d'une constante. Rejeté : des drapeaux épars en props (rien ne dirait ce qu'un
+profil complet contient).
+
+### 6. Le moteur derrière une interface
+
+```ts
+interface DrawEngine {
+  mount(canvas: HTMLCanvasElement, theme: EngineTheme): void; // couleurs lues dans les jetons
+  dispose(): Promise<void>;
+  show(doc: DrawDocument, blobs: BlobSource, frame: Id | null): void; // réconciliation par id et révision de calque
+  mode(m: { kind: 'select' | 'points' | 'text' } | { kind: 'pointer'; cursor: string }): void;
+  select(ids: Id[]): void;
+  preview(p: Preview | null): void; // le tracé en cours d'un outil à pointeur
+  view: ViewControl; // zoomAt, fit, actual, pan, get, onChange
+  hit(p: Pt): Id | null;
+  sample(p: Pt): Rgba; // la pipette
+  on(e: EngineEvents): () => void; // commit(op), selection(ids), pointer(e en coordonnées du document)
+}
+interface DrawRenderer { still(doc, blobs, o): Promise<Blob>; frame(doc, blobs, frame, size): Promise<ImageBitmap> }
+```
+
+Un seul sens d'écriture : Fabric → opération → document → `show` → Fabric. Les couleurs des poignées et des repères
+sont lues dans les jetons (`getComputedStyle`), jamais en dur. Le rendu hors écran (`DrawRenderer`) construit un
+`StaticCanvas` depuis le document, jamais depuis le canevas interactif (avec Fabric 7.4, `AligningGuidelines` y fait
+échouer `toDataURL`). Fabric crée lui-même ses canevas et sa `textarea` : aucune exception `DOM_BUILD` attendue.
+
+### 7. Les outils : un registre
+
+Un fichier par outil exporte un `ToolDef` : `id`, touche, icône, libellé, groupe (`main` : la colonne ; `rare` : le
+« ⋯ »), son composant de barre d'options, sa section d'aide, son comportement — `select`, `points` et `text`
+utilisent un mode du moteur ; les autres reçoivent les événements du pointeur en coordonnées du document, dessinent
+par `preview` et rendent des opérations. La colonne, le « ⋯ », les raccourcis et l'aide se construisent depuis le
+registre filtré par le profil. L'aide reprend `RulesModal` et `RulesSection` de `design/game/` tels quels. Rejeté :
+un `switch` par outil dans l'éditeur.
+
+### 8. Le rendu : masques, effets, export, mixage
+
+- **Affichage** : un canevas à la taille de la zone visible × `devicePixelRatio`, le zoom par `viewportTransform` ;
+  autour de la planche, un voile sur ce qui dépasse.
+- **Masque** (la gomme) : le calque est peint dans un canevas en mémoire (par révision) ; le masque part opaque, un
+  trait `erase` y peint son contour en `destination-out`, `restore` en `source-over` ; le calque est composé en
+  `destination-in`. Pixelliser ou mixer en image **cuit** le masque.
+- **Effets V1** : ombre et dégradé par Fabric, flou par `ctx.filter` ; la **zone** copie ce qui est déjà peint sous
+  elle, floute ou pixellise, découpe à sa forme (la même technique servira au Vitré).
+- **Export** : le `DrawRenderer` à la taille visée (≤ 2048), « Libre » recadré sur le contenu
+  (`contentBounds`), encodé par `convertToBlob` (WebP 0,92 ou PNG). Le SVG vient du sérialiseur du paquet.
+- **Mixage** : `planMix(layers, profile)` (paquet) dit `vector` (un `vector` composé, transformations appliquées aux
+  points, chaque morceau garde ses couleurs), `boolean` (paper-core chargé à la demande, un seul chemin aux couleurs du
+  calque du dessus) ou `raster` (rendu dans la boîte des calques, **pixels entiers**). Un seul calque pixellisé est
+  rendu droit puis reçoit son angle autour de son centre : position, angle et taille gardés (la correction de la
+  maquette, vérifiée au pixel). Mixer dans un projet animé ajoute un **tampon** aux images choisies (§ 9).
+
+### 9. L'animation
+
+- **Le modèle** : une **frise unique par projet** (images à `id` stables et durées) ; un calque `frames` dont chaque
+  image (cellule) est « une image source | une image aplatie | vide » plus des tampons ; un autre calque visible sur
+  une plage (`span`, par `id` d'image : insérer ou supprimer ne décale rien ; une borne supprimée glisse vers
+  l'intérieur). Visible sur l'image *i* : `!hidden && (span === null || from ≤ i ≤ to)`. Mixer un calque dans des
+  images : un tampon gardé une fois, ajouté aux cellules : aucune copie de pixels, annulable. Une cellule à 32
+  tampons ou plus est aplatie en PNG.
+- **Créer depuis zéro** : le choix « Animation » à la création pose la frise (une image de 100 ms) et un calque animé
+  vide ; « Ajouter une image » (vide), « Dupliquer » (reprend l'image courante : la cellule copiée par référence) ;
+  la pelure d'oignon montre l'image d'avant à 30 %.
+- **Décoder** : `ImageDecoder` (WebCodecs ; Chrome 94, Firefox 133, l'extension exige 148) dans un worker du paquet
+  de l'extension (`new Worker(new URL(…), { type: 'module' })`), images déjà composées, durées (≤ 10 ms → 100 ms).
+  Le fichier importé est gardé tel quel et redécodé à l'ouverture. Admission (paquet) : 800 px, 150 images, 20 s,
+  40 Mpx (20 avec `deviceMemory` ≤ 4) ; au-delà, la fenêtre de réduction.
+- **En mémoire** : les images sources en `ImageBitmap` (fermées à la fermeture du projet), un cache LRU d'environ 16
+  images composées, les miniatures de la frise (48 px) une fois ; à la lecture, les calques sous et sur le calque
+  animé sont deux images en cache.
+- **Encoder** : chaque image en WebP fixe (`convertToBlob`, 0,92), assemblées par le multiplexeur du paquet
+  (`VP8X` + `ANIM` + un `ANMF` par image, sans mélange ni disposition, octet de bourrage) ; le GIF par **gifenc** dans
+  un worker du paquet (palette commune sur une image sur huit, transparence d'un bit, `dispose: 2`), avec une barre
+  de progression. Rejeté : un encodeur WASM (la CSP), un APNG (sharp n'en garde qu'une image), un GIF envoyé (double
+  perte).
+
+### 10. Ouvrir une application avec une demande (`features/apps/open.ts`)
+
+```ts
+export interface AppRequests {} // chaque application l'augmente dans son module :
+// declare module '../apps/open' { interface AppRequests { draw: DrawRequest } }
+export interface ReturnPath { label: string; icon: IconName; deliver(file: Blob): Promise<string | null> } // erreur ou null
+export function openApp<K extends keyof AppRequests>(id: K, request: AppRequests[K]): void;
+export function openApp(id: string): void; // sans demande
+export function useAppRequest<K extends keyof AppRequests>(id: K, take: (r: AppRequests[K]) => void): void;
+```
+
+`openApp` lance l'application (`launch`, la confirmation de la 6e comprise) ; la demande attend **en mémoire** (un
+`Blob` y tient ; jamais le localStorage) jusqu'à ce que l'application la prenne : à son montage, ou aussitôt si elle
+est montée. Une demande par application (la dernière gagne) ; abandonnée si la confirmation est annulée ou
+l'application fermée. Une demande peut porter une **sortie de retour** (`ReturnPath`) : la « sortie mise en avant » de
+Dessin. Migrés : le Navigateur (`openInBrowser` → `{ url }`), Stickers et emoji (`openLibrary` → `{ tab }`), le Texte
+riche (`openDocEdit` → la demande de modification ; l'application pose elle-même sa mémoire), Paquets de cartes et
+`/apps` (sans demande). Le modèle est celui de `CardGameViews` côté serveur (fusion de déclarations). Rejeté : un bus
+d'événements non typé ; la mémoire des applications (JSON, pas de `Blob`, effacée à la fermeture).
+
+### 11. Le stockage sur l'appareil
+
+- `lib/idb.ts` : notre petite enveloppe à promesses d'IndexedDB (ouvrir avec montée de version, transaction, requête
+  → promesse, lister les bases), sans dépendance : `idb` est ISC, hors des licences admises.
+- `draw/app/storage/` : une base par portée (`slp-draw:<serveur+compte>`, comme la mémoire des applications) ;
+  `projects` (clé `id` : document, méta — nom, créé, **ouvert**, enregistré, poids, calques, animé — et vignette
+  WebP 256 px ; index `openedAt`) et `blobs` (clé `[projet, BlobId]`, index `projet`). Un enregistrement est **une**
+  transaction : nouveaux blobs, projet, blobs devenus inutiles supprimés. Un blob est propre à son projet (supprimer
+  un projet = supprimer ses blobs).
+- Règles : 10 projets (le 11e demande d'en supprimer un, le plus anciennement ouvert proposé) ; 30 jours après la
+  dernière **ouverture** ; 40 Mo par projet ; `navigator.storage.persist()` au premier projet ; `estimate()` sur
+  l'accueil ; enregistrement 1 s après le dernier changement, à `pagehide` et à « Enregistrer » ; images importées en
+  WebP 0,90, côté ≤ 2048 et ≤ 2 × le plus grand côté de la planche. `QuotaExceededError` → message, le travail reste
+  en mémoire ; IndexedDB absente (fenêtre privée de Firefox) → projets en mémoire seulement, dit clairement.
+
+### 12. Le registre : entretien et chat replié, deux champs génériques
+
+- `AppDef.housekeep?: () => Promise<void>` : chargé à la demande (un petit morceau, pas celui de l'application),
+  lancé quand les applications se chargent (ouverture du panneau, changement de compte ou de serveur), l'application
+  ouverte ou non. Celui de Dessin supprime les projets de plus de 30 jours de **toutes** les bases `slp-draw:*`.
+  Rejeté : un appel écrit pour Dessin dans `App.tsx` ; une alarme du service de l'extension (le schéma du projet dans
+  les scripts de l'extension, pour rien : personne ne voit un projet entre deux ouvertures du panneau).
+- `AppDef.foldChatBelow?: number` : la largeur de panneau sous laquelle afficher l'application replie le volet de
+  gauche (Dessin : 900). Rouvert à la main pendant qu'elle est affichée, il ne se replie plus pour elle jusqu'à sa
+  fermeture. Rejeté : Dessin qui replie lui-même le volet (l'état du volet est celui de la coque, `App.tsx`).
+
+### 13. La bibliothèque
+
+`icons-draw.tsx` (≈ 54 icônes, depuis `mockup/harness/icons-draw.txt`) ; `ColorPicker` (composite : carré
+saturation / valeur, curseurs de teinte et d'opacité, champ hexa, clavier ; les nuanciers et la pipette restent à
+Dessin) ; `Switch` (primitive, `role="switch"`) ; un **indicateur qui glisse** (un crochet interne `useGlide` : le rond
+d'accent de `Toolbar` quand elle a un bouton actif, et de `Segmented` en ton `glass` ; sous « réduire les animations »,
+il saute) ; une **hauteur de contrôle d'habillage** (jeton `--control-overlay`, 36 px : `IconButton size="lg"`,
+`Toolbar size="lg"`, `Button tone="glass"`). La visionneuse garde `IconButton shape="round" tone="glass"`. Rejeté :
+react-colorful (sa feuille injectée échappe aux jetons et aux règles de la bibliothèque) ; des classes refaites dans
+`features/draw/`.
+
+### 14. Les polices et les bibliothèques
+
+Dix polices OFL (woff2, sous-ensemble latin, ≈ 324 Ko) dans `editor/fonts/` avec leur `OFL.txt` : Caveat, Patrick
+Hand, Pacifico, Permanent Marker, puis Inter, Lora, Playfair Display, Bebas Neue, Fredoka, JetBrains Mono ; chargées
+seulement par l'éditeur (`FontFace`, attendues avant de peindre). Fabric 7.4 épinglé, perfect-freehand, `paper-core`
+et DOMPurify à la demande, gifenc dans son worker ; `pnpm-workspace.yaml` ignore `canvas` et `jsdom`. Rejeté : Konva
+(ni SVG ni texte éditable), tldraw et Polotno (licences), Excalidraw (produit fini, WASM).
+
+### 15. Le serveur
+
+Aucun changement : `sniffImage` reconnaît le WebP animé, la conversion le garde animé pour `chat`, `sticker`,
+`emoji`. Un test du serveur fabrique un WebP animé avec le multiplexeur du paquet et vérifie que sharp en relit les
+images et les durées. Les envois passent par `upload(usage)` et, pour les stickers et les emoji, par `addPending` de
+la Bibliothèque.
+
+## Risks / Trade-offs
+
+1. **Le pont document ↔ Fabric** (désynchronisation, écriture d'un texte en cours) : un seul sens d'écriture,
+   réconciliation par `id` et révision, opérations testées sans navigateur, e2e sur les gestes.
+2. **Firefox** : une iframe `moz-extension://` dans un site pourrait être **partitionnée** (projets différents d'un
+   site à l'autre). Repli : un document d'extension de premier niveau qui tient la base, interrogé par
+   `runtime.connect`. **À confirmer** par une vérification manuelle (un projet créé sur un site, retrouvé sur un
+   autre) au premier jalon. En fenêtre privée, IndexedDB peut manquer : projets en mémoire.
+3. **La mémoire** (bitmaps, blobs retenus par l'historique, animations) : budgets explicites (admission, LRU, pile
+   bornée en octets), bitmaps fermés.
+4. **Fabric** change d'API entre versions majeures : épinglé, isolé dans `editor/fabric/`.
+5. **Notre multiplexeur** sur un format binaire : testé par sharp (serveur) et `ImageDecoder` (e2e).
+6. **Les GIF téléchargés** sans tramage font des bandes ; transparence d'un bit : le WebP animé est mis en avant.
+7. **Éviction** : le stockage reste « best effort » si `persist()` est refusé ; l'accueil dit « sur cet appareil ».
+8. **Taille** : ≈ 324 Ko de polices et ≈ 130 Ko gz chargés à la première ouverture de Dessin seulement.
+
+## Migration Plan
+
+- Les trois mécanismes d'ouverture passent à `openApp` / `useAppRequest` (comportements inchangés, leurs tests
+  gardés) ; `browser/open.ts` perd sa file, `stickers/open.ts` et `richtext/open.ts` leur écriture en mémoire avant
+  le lancement.
+- Les tests qui prennent `draw` comme application « Bientôt » (`apps.test.tsx`, `app-memory.test.ts`) prennent `esn`.
+- Aucune donnée à migrer : rien de Dessin n'existe encore.
