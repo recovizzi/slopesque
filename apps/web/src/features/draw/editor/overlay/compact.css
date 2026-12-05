@@ -21,12 +21,19 @@
 }
 .draw-editor.is-narrow .draw-options {
   flex-wrap: nowrap;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
 }
 .draw-editor.is-narrow .draw-option-label {
   display: none;
 }
+/* a slider of the bar keeps its size (its value whole, never under the « ⋯ »): a short track */
+.draw-editor.is-narrow .draw-options .draw-option {
+  flex: none;
+}
 .draw-editor.is-narrow .draw-option input[type='range'] {
-  width: 44px;
+  flex: none;
+  width: 36px;
 }
 .draw-editor.is-narrow .draw-options-panel .draw-option-label {
   display: inline;
