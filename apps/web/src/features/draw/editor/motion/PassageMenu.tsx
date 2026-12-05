@@ -31,7 +31,7 @@ export function PassageItems({ layer, k, passage, onDone }: PassageProps & { onD
   const { ease, spin, turns } = passage;
   return (
     <>
-      <p className="draw-banner-menu-head">Amorti</p>
+      <p className="draw-strip-menu-head">Amorti</p>
       {EASE_ORDER.map(e => (
         <MenuItem
           key={e}
@@ -45,7 +45,7 @@ export function PassageItems({ layer, k, passage, onDone }: PassageProps & { onD
           {EASE_WORDS[e]}
         </MenuItem>
       ))}
-      <p className="draw-banner-menu-head">Rotation</p>
+      <p className="draw-strip-menu-head">Rotation</p>
       <MenuChoice label="Sens" options={SPINS} value={spin} onChange={v => set({ spin: v })} />
       <div className="draw-menu-choice" role="group" aria-label="Tours">
         <span>Tours :</span>

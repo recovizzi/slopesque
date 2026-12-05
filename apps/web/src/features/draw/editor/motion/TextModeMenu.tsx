@@ -8,7 +8,17 @@ import { useEditorStore } from '../store/context';
 import { TEXT_ORDER, TEXT_WORDS, textWords, type TextChoice } from './model';
 import { setPassageOf } from './start';
 
-export function TextModeMenu({ layer, k, text, compact }: { layer: Id; k: number; text: TextChoice; compact: boolean }) {
+export function TextModeMenu({
+  layer,
+  k,
+  text,
+  compact,
+}: {
+  layer: Id;
+  k: number;
+  text: TextChoice;
+  compact: boolean;
+}) {
   const store = useEditorStore();
   const [open, setOpen] = useState(false);
   const said = `Texte : ${textWords(text)}`;
@@ -34,7 +44,7 @@ export function TextModeMenu({ layer, k, text, compact }: { layer: Id; k: number
       }
     >
       <Menu side="bottom" label="Texte" className="draw-banner-menu">
-        <p className="draw-banner-menu-head">Texte</p>
+        <p className="draw-strip-menu-head">Texte</p>
         {TEXT_ORDER.map(m => (
           <MenuItem
             key={m}

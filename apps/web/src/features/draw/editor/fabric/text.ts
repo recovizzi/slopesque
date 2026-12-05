@@ -44,7 +44,8 @@ const looks = (l: TextLayer) => ({
 /** A text layer's object (centred on its origin), or the box standing for it while its font loads; `styles`: some
  *  characters drawn otherwise (a « Machine à écrire »'s graphemes still to come: fabric/drawn.ts). */
 export function buildText(l: TextLayer, styles?: TextStyle): Built {
-  if (fontReady(l.font)) return { obj: new FabricText(l.text, { ...looks(l), ...(styles && { styles }) }), centre: { x: 0, y: 0 } };
+  if (fontReady(l.font))
+    return { obj: new FabricText(l.text, { ...looks(l), ...(styles && { styles }) }), centre: { x: 0, y: 0 } };
   const { w, h } = estimateText(l);
   return {
     obj: new Rect({ left: 0, top: 0, width: w, height: h, fill: null, stroke: null, strokeWidth: 0 }),

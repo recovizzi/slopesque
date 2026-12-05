@@ -43,7 +43,11 @@ export function buildDrawnText(shown: TextLayer, drawn: readonly Drawn[]): Built
     const b = revealed(d.layer, d.reveal);
     // its place in the shown layer's plane (the same turn and scale: only where it is anchored differs)
     const at = toLocal(shown.t, { x: d.layer.t.x, y: d.layer.t.y });
-    place(b.obj, { ...shown.t, x: at.x, y: at.y, rotation: 0, scaleX: 1, scaleY: 1, flipX: false, flipY: false }, b.centre);
+    place(
+      b.obj,
+      { ...shown.t, x: at.x, y: at.y, rotation: 0, scaleX: 1, scaleY: 1, flipX: false, flipY: false },
+      b.centre,
+    );
     b.obj.set({ opacity: shown.opacity > 0 ? d.layer.opacity / shown.opacity : 0 });
     return b;
   });

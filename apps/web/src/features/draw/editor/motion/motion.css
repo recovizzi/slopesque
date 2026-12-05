@@ -45,15 +45,9 @@
   right: var(--draw-edge);
 }
 
-/* its menus: their heads, the number of turns, an ease's curve */
+/* its menus (their heads: the strip's menus', anim/strip.css): the number of turns, an ease's curve */
 .draw-banner-menu {
   min-width: 220px;
-}
-.draw-banner-menu-head {
-  margin: 0;
-  padding: var(--space-2) var(--space-5);
-  font-size: var(--text-xs);
-  opacity: 0.75;
 }
 .draw-banner-turns {
   min-width: 2ch;

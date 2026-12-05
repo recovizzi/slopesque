@@ -1,15 +1,15 @@
 // The entries of a layer's « ⋯ » about the frames (anim/layer-frames.ts), in an animated project: the row « Visible :
 // sur la sélection | sur toutes » (the layer's span set to the strip's selection, or cleared) and « Mixer dans
 // l'animation (8 → 20) » on the scope's frames, offered again on the others (« Aussi sur », anim/reapply.ts) — each one
-// step, the menu closed as it acts.
+// step, the menu closed as it acts. Built on the level's view (an evolving layer mixed: each frame's state of it).
 import { addedStamps, type DrawDocument, type Id } from '@slopesque/draw';
 import { MenuItem } from '../../../../design';
-import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
+import { useDoc, useEditor, useEditorStore } from '../store/context';
 import { frameMenu, mixInto, spanOff, spanOn } from './layer-frames';
 import { MenuChoice } from './MenuChoice';
 import { rememberReapply } from './reapply';
 import { scopeFrames } from './scope';
-import { frameDoc } from '../store/levels';
+import { levelDoc } from '../store/levels';
 
 const VISIBLE = [
   { value: 'selection', label: 'sur la sélection' },
@@ -18,7 +18,7 @@ const VISIBLE = [
 
 export function LayerFrameItems({ ids, onDone }: { ids: readonly Id[]; onDone: () => void }) {
   const store = useEditorStore();
-  const doc = useFrameDoc();
+  const doc = useDoc();
   const profile = useEditor(s => s.profile);
   const frame = useEditor(s => s.frame);
   const frameKeys = useEditor(s => s.frameKeys);
@@ -30,9 +30,9 @@ export function LayerFrameItems({ ids, onDone }: { ids: readonly Id[]; onDone: (
   const run = (f: (d: DrawDocument) => DrawDocument, then?: (from: DrawDocument, to: DrawDocument) => void) => {
     onDone();
     const s = store.getState();
-    const from = frameDoc(s);
+    const from = levelDoc(s);
     const to = f(from);
-    if (s.apply(to)) then?.(from, to);
+    if (s.apply(to, { on: 'level' })) then?.(from, to);
   };
   const mix = () =>
     run(

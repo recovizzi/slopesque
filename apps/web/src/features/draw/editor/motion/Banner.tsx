@@ -42,13 +42,7 @@ function Steps({ evo }: { evo: EvolutionModel }) {
   const after = evo.step >= 0 ? evo.step + 1 : evo.k + 1;
   return (
     <span className="draw-banner-steps" role="group" aria-label="Étapes">
-      <IconButton
-        icon="chevronLeft"
-        size="sm"
-        label="Étape d’avant"
-        disabled={before < 0}
-        onClick={() => go(before)}
-      />
+      <IconButton icon="chevronLeft" size="sm" label="Étape d’avant" disabled={before < 0} onClick={() => go(before)} />
       <Button size="xs" tone="glass" variant="ghost" pressed={evo.step >= 0} onClick={() => go(here)}>
         {evo.step >= 0 ? `Étape ${evo.step + 1}/${n}` : `Étapes ${evo.k + 1}–${evo.k + 2}/${n}`}
       </Button>
