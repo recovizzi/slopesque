@@ -4,13 +4,20 @@
 // the animated layer's local plane (it moves with it); its mode lays it on the cell in the cell's order: `over`,
 // `under` (slipped beneath what is there), `erase`. A cell of `FLATTEN_AT` stamps or more is flattened: the editor
 // renders it (base and stamps, at the layer's w × h), `applyFlatten` makes that picture its base.
+// An evolving layer mixed into frames (add-draw-motion design.md § 8) leaves on each frame a stamp of its state
+// there (one stamp per distinct state, without evolution, no pixel); into an evolving animated layer, each frame's
+// stamp is placed in that layer's plane at its state on that frame. A composition is flattened with the cells
+// instead (two times: mix/comp-into-frames.ts).
 import { newId } from '../ids.js';
+import { objectRefs } from '../refs.js';
 import { invertMatrix, layerMatrix, multiplyMatrix, normaliseAngle, type Matrix } from '../geometry/matrix.js';
 import { layerById, updateLayer } from '../ops/common.js';
-import type { Cell, DrawDocument, FramesLayer, Id, Layer, StampMode, Transform } from '../types.js';
+import type { Cell, DrawDocument, FramesLayer, Id, Layer, Stamp, StampMode, Transform } from '../types.js';
+import { layerAt } from './motion.js';
+import { levelRecipe, type Reveal } from './recipe.js';
 import { pruneStamps } from './reshape.js';
 import type { RenderedAsset } from './still.js';
-import { framesOf, orderedFrames } from './timeline.js';
+import { frameIndex, framesOf, orderedFrames } from './timeline.js';
 
 /** A cell with this many stamps or more is flattened. */
 export const FLATTEN_AT = 32;
@@ -52,26 +59,72 @@ function stamp(doc: DrawDocument, frames: FramesLayer, ids: readonly Id[], eleme
   return { ...next, stamps: { ...next.stamps, [id]: { element: local, mode } } };
 }
 
+/** A text as « Machine à écrire » shows it: its first graphemes only (any other layer as it is). */
+function revealed(l: Layer, r: Reveal | null): Layer {
+  if (!r || l.kind !== 'text') return l;
+  const graphemes = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(l.text)];
+  return {
+    ...l,
+    text: graphemes
+      .slice(0, r.graphemes)
+      .map(g => g.segment)
+      .join(''),
+  };
+}
+
+/** The layer's states on the given frames stamped into an animated layer's cells (see the head comment): its steps
+ *  on each frame (its recipe there, its span aside: a « Fondu » two), placed in the animated layer's plane at its
+ *  state on that frame; frames drawing the same objects share their stamps. */
+function stampStates(doc: DrawDocument, frames: FramesLayer, ids: readonly Id[], layer: Layer, mode: StampMode) {
+  const solo: DrawDocument = { ...doc, layers: [{ ...layer, span: null, hidden: false }] };
+  const ref = objectRefs();
+  const made = new Map<string, Id[]>();
+  const cells = { ...frames.cells };
+  const stamps: Record<Id, Stamp> = { ...doc.stamps };
+  for (const f of ids) {
+    const i = frameIndex(doc, f);
+    const at = layerAt(doc, frames, i);
+    const plane = at.kind === 'frames' ? at : frames;
+    const steps = levelRecipe(solo, i).steps.flatMap(s => (s.kind === 'layer' ? [s] : []));
+    const key = [ref(plane), ...steps.map(s => `${ref(s.layer)}.${s.reveal?.graphemes ?? ''}`)].join('|');
+    let added = made.get(key);
+    if (!added) {
+      added = steps.map(s => {
+        const id = newId();
+        const element = { ...intoLayerPlane(revealed(s.layer, s.reveal), plane), hidden: layer.hidden, motion: null };
+        stamps[id] = { element, mode };
+        return id;
+      });
+      made.set(key, added);
+    }
+    const c: Cell = cells[f] ?? { base: { from: 'blank' }, stamps: [] };
+    cells[f] = { ...c, stamps: [...c.stamps, ...added] };
+  }
+  const next = updateLayer(doc, frames.id, () => ({ ...frames, cells }));
+  return { ...next, stamps };
+}
+
 /** The animated layer a layer mixes into: `into`, or the nearest one below it, else the nearest above. */
-function targetOf(doc: DrawDocument, index: number, into?: Id): FramesLayer | null {
+export function mixTarget(doc: DrawDocument, index: number, into?: Id): FramesLayer | null {
   const all = doc.layers.flatMap((l, i) => (l.kind === 'frames' ? [{ l, i }] : []));
   const t = into ? all.find(x => x.l.id === into) : (all.filter(x => x.i < index).pop() ?? all.find(x => x.i > index));
   return t?.l ?? null;
 }
 
 /** « Mixer dans l'animation »: the layer drawn into the chosen frames of an animated layer (`into`, else the nearest
- *  below, else above), over it when it is above in the list, under it otherwise; then it leaves the list. A frames
- *  layer, a composition, an evolving layer, a locked animated layer, no frame: nothing changes. */
+ *  below, else above), over it when it is above in the list, under it otherwise; then it leaves the list. An evolving
+ *  layer leaves its state of each frame (see the head comment). A frames layer, a composition (flattened:
+ *  `planCompIntoFrames`), a locked animated layer, no frame: nothing changes. */
 export function mixIntoFrames(doc: DrawDocument, id: Id, ids: readonly Id[], into?: Id): DrawDocument {
   const sel = orderedFrames(doc, ids);
   const index = doc.layers.findIndex(l => l.id === id);
   const layer = doc.layers[index];
-  // a stamp is never a composition nor evolving (an evolving layer's computed states: M9c)
-  if (!sel.length || !layer || layer.kind === 'frames' || layer.kind === 'comp' || layer.motion) return doc;
-  const target = targetOf(doc, index, into);
+  if (!sel.length || !layer || layer.kind === 'frames' || layer.kind === 'comp') return doc;
+  const target = mixTarget(doc, index, into);
   if (!target || target.locked) return doc;
   const mode = index > doc.layers.indexOf(target) ? 'over' : 'under';
-  const next = stamp(doc, target, sel, layer, mode);
+  const evolving = layer.motion || target.motion;
+  const next = evolving ? stampStates(doc, target, sel, layer, mode) : stamp(doc, target, sel, layer, mode);
   return { ...next, layers: next.layers.filter(l => l.id !== id) };
 }
 

@@ -129,7 +129,9 @@ export function layerMenu(
     const plan = planMix(doc, ids, profile);
     const label =
       plan.kind === 'vector' ? 'Mixer en un vecteur' : plan.kind === 'raster' ? 'Mixer en une image' : 'Mixer';
-    mixEntry = { label, ...entry(plan.kind === 'refused' ? plan.reason : null) };
+    // a bake (what varies in time) stays greyed until the editor renders it (add-draw-motion M13)
+    const reason = plan.kind === 'refused' ? plan.reason : plan.kind === 'bake' ? 'frames' : null;
+    mixEntry = { label, ...entry(reason) };
   }
   let combine: MenuEntry | null = null;
   if (mix.booleans) {

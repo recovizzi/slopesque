@@ -1,7 +1,8 @@
 // The layer list: add (the profile's limit), remove, duplicate, reorder, rename, hide, lock, transform, opacity, ratio.
 // A locked layer neither moves nor changes (transform, opacity, content); it can still be shown, hidden, renamed,
 // reordered, unlocked or removed.
-import { newId } from '../ids.js';
+import { pruneStamps } from '../anim/reshape.js';
+import { rekeyLayer } from '../levels/rekey.js';
 import { copyName, NAME_MAX } from '../names.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Id, Layer, Transform } from '../types.js';
@@ -18,14 +19,16 @@ export function addLayer(doc: DrawDocument, layer: Layer, profile: EditorProfile
   return { ok: true, doc: { ...doc, layers } };
 }
 
-/** Layers removed (unknown ids ignored). */
+/** Layers removed (unknown ids ignored), a composition with its whole subtree; the stamps no cell uses any more go
+ *  (over the tree: those of another level are kept, levels/lens.ts). */
 export function removeLayers(doc: DrawDocument, ids: readonly Id[]): DrawDocument {
   const layers = doc.layers.filter(l => !ids.includes(l.id));
-  return layers.length === doc.layers.length ? doc : { ...doc, layers };
+  return layers.length === doc.layers.length ? doc : pruneStamps({ ...doc, layers });
 }
 
-/** Copies of the layers, each just above its original, same place; refused when they would not all fit. `ids`: the
- *  copies' ids, in the order of `ids` given. */
+/** Copies of the layers, each just above its original, same place; refused when they would not all fit. A copied
+ *  composition is independent (new ids in its whole subtree, `rekeyLevel`). `ids`: the copies' ids, in the order of
+ *  `ids` given. */
 export function duplicateLayers(
   doc: DrawDocument,
   ids: readonly Id[],
@@ -35,7 +38,7 @@ export function duplicateLayers(
   if (!sources.length) return { ok: true, doc, ids: [] };
   if (doc.layers.length + sources.length > profile.limits.layers) return refused(doc, profile);
   const copies = new Map<Id, Layer>();
-  for (const l of sources) copies.set(l.id, { ...l, id: newId(), name: copyName(l.name) });
+  for (const l of sources) copies.set(l.id, { ...rekeyLayer(l), name: copyName(l.name) });
   const layers = doc.layers.flatMap(l => {
     const c = copies.get(l.id);
     return c ? [l, c] : [l];

@@ -85,6 +85,8 @@ export const mixLayers = (store: EditorStore, ids: readonly Id[], op?: BooleanOp
         const r = applyRasterMix(doc, ids, { asset: made.asset, box: plan.box });
         return settle(store, doc, r.doc, r.id, made.blobs);
       }
+      case 'bake': // what varies in time: baked once the editor renders recipes in a box (add-draw-motion M13)
+        return false;
     }
   });
 

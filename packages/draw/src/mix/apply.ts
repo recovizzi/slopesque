@@ -8,7 +8,7 @@ import { makeImage } from '../layers.js';
 import { estimateText, maxScale, type TextMeasure } from '../geometry/bounds.js';
 import { layerMatrix, rad } from '../geometry/matrix.js';
 import { variesInTime } from '../anim/timeline.js';
-import { layerById } from '../ops/common.js';
+import { layerById, replaceLayers } from '../ops/common.js';
 import type { EditorProfile } from '../profile.js';
 import type { BlobId, DrawDocument, Id, ImageLayer, Layer, Path, Rect, Transform, VectorLayer } from '../types.js';
 import { centredVector, mixSources, rasterBox, type MixReason } from './plan.js';
@@ -26,16 +26,6 @@ export interface MixAsset {
 export interface MixResult {
   doc: DrawDocument;
   id: Id | null;
-}
-
-/** The layers `ids` replaced by `layer`, put where the topmost of them was. */
-export function replaceLayers(doc: DrawDocument, ids: readonly Id[], layer: Layer): DrawDocument {
-  const top = doc.layers.findLastIndex(l => ids.includes(l.id));
-  if (top < 0) return doc;
-  const below = doc.layers.slice(0, top).filter(l => ids.includes(l.id)).length;
-  const layers = doc.layers.filter(l => !ids.includes(l.id));
-  layers.splice(top - below, 0, layer);
-  return { ...doc, layers };
 }
 
 const ids = (layers: readonly Layer[]) => layers.map(l => l.id);

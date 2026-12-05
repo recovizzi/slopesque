@@ -33,11 +33,17 @@ document v1 lu en v2), `document.ts` (`parseDocument`, qui migre puis valide sur
 profil), `palette.ts` / `colour.ts` (les deux couleurs, nuancier, fonds : des données hors de la règle des couleurs du
 web), `layers.ts` (un nouveau calque par genre), `levels/` (`tree.ts` : ce qui parcourt l'arbre — le compte des 40
 calques, les blobs, les tampons, la matrice d'une composition ; `lens.ts` : la **lentille de niveau**, une composition
-vue comme un document, `levelView` / `writeLevel` / `withinLevel` : toute opération s'y applique telle quelle),
+vue comme un document, `levelView` / `writeLevel` / `withinLevel` : toute opération s'y applique telle quelle ;
+`rekey.ts` : de nouveaux `id` pour une composition copiée), `mix/` (Mixer, Combiner, Pixelliser ; ce qui varie dans le
+temps **cuit** en un calque animé, `bake.ts`, « Figer en images », `freeze.ts`, une composition aplatie dans les
+cellules, `comp-into-frames.ts` : en deux temps, le modèle dit quoi rendre — un `RenderJob`, une boîte et des groupes
+d'images de même rendu, chacun sa recette —, le web le rend, le modèle prend les images ; `weight.ts` estime leur poids
+d'avance),
 `history.ts` (instantanés du document entier à partage structurel, chacun avec son niveau, bornés en pas et en octets
 de blobs ; Annuler rend le niveau où aller), `geometry/` (matrices, boîtes, image contenue et « Libre », forme →
 chemin, Bézier, aimantation), `ops/` (les opérations : `(doc, cible…, valeurs) → doc`, le même objet quand rien ne
-change ; celles qu'une limite peut refuser rendent un `OpResult`).
+change ; celles qu'une limite peut refuser rendent un `OpResult` ; `comp.ts` : « Animer ce calque » `compose`, la
+lecture, la frise du parent prise en remontant `fitParentTimeline`).
 
 **Les moteurs, ce qu'ils partagent** (`packages/engines/src`) : `deck.ts` (`Suit`, `DealMode`, `shuffle`, `cut`,
 `SUIT_NAME`, `rankLabel` / `rankName` avec les rangs en plus de chaque jeu, `cardFromId`) pour tous les jeux de cartes ;
