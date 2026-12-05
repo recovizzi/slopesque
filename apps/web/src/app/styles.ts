@@ -13,6 +13,7 @@ import '../design/primitives/checkbox.css';
 import '../design/primitives/switch.css';
 import '../design/composites/note.css';
 import '../design/composites/segmented.css';
+import '../design/composites/slider.css';
 import '../design/composites/tabs.css';
 import '../design/composites/drawer.css';
 import '../design/composites/modal.css';

@@ -1,0 +1,59 @@
+/* Slider: the label, the slider, the value as a button (a number field in its place while typed). Both boxes are
+   `--slider-chars` wide (set by the piece) so the row doesn't move. The text takes the colour of what it sits on
+   (light surface or glass); the track and thumb are Range's. */
+.slider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  white-space: nowrap;
+}
+.slider-label,
+.slider-value {
+  font-variant-numeric: tabular-nums;
+}
+.slider-label {
+  min-width: var(--slider-label-width, 0);
+  opacity: 0.8;
+}
+.slider > input[type='range'] {
+  flex: 1;
+  min-width: 0;
+}
+.slider-value {
+  box-sizing: content-box;
+  flex: none;
+  width: calc(var(--slider-chars) * 1ch);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  cursor: text;
+}
+button.slider-value {
+  opacity: 0.8;
+}
+button.slider-value:hover:not(:disabled),
+button.slider-value:focus-visible {
+  border-color: var(--border);
+  background: var(--surface-2);
+  opacity: 1;
+}
+input.slider-value {
+  border-color: var(--accent);
+  background: var(--bg);
+  color: var(--text);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+input.slider-value::-webkit-inner-spin-button,
+input.slider-value::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+.slider.is-compact {
+  gap: var(--space-2);
+}

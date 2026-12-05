@@ -165,7 +165,7 @@ L'éditeur et l'application
 - [ ] 6.4 [draw] [web] Historique gardé : les 10 derniers pas d'annulation avec le projet (IndexedDB), compacts, dans
       les 40 Mo ; relus à l'ouverture ; tests
 - [ ] 6.5 [draw] [web] Formes : triangle, cœur, bulle (modèle, chemin, SVG, icônes, options, aide) ; tests
-- [ ] 6.6 [web] `Slider` de `design/` (valeur saisissable, bornée, Entrée / perte du focus / Échap), partout où un
+- [x] 6.6 [web] `Slider` de `design/` (valeur saisissable, bornée, Entrée / perte du focus / Échap), partout où un
       curseur montre sa valeur ; `?kit` ; tests
 - [ ] 6.7 [web] Pelure d'oignon : libellé et infobulle en français, bouton à l'accent
 - [ ] 6.8 [draw] [web] Couleur « Aucune » : modèle, nuancier (à gauche de la pipette), barre, pot, pinceau et texte,

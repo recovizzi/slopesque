@@ -1,8 +1,8 @@
-// Pieces of the tools' options bars, shared so that every bar reads the same: a labelled slider with its value, and a
+// Pieces of the tools' options bars, shared so that every bar reads the same: a labelled slider whose value is typed on a click (Slider), and a
 // choice among icons — the glass Segmented, or in a compact bar (a narrow panel) one button showing the choice that
 // opens the list —, and the « ⋯ » that keeps a tool's secondary options out of a compact bar.
 import { useState, type ReactNode } from 'react';
-import { Glass, Icon, IconButton, Menu, MenuItem, Popover, Range, Segmented, type IconName } from '../../../../design';
+import { Glass, Icon, IconButton, Menu, MenuItem, Popover, Segmented, Slider, type IconName } from '../../../../design';
 
 /** What every tool's `Options` gets from the bar. */
 export interface OptionsProps {
@@ -28,14 +28,16 @@ export function OptionSlider({
   onChange(n: number): void;
 }) {
   return (
-    <label className="draw-option">
-      {!compact && <span className="draw-option-label">{label}</span>}
-      <Range min={min} max={max} value={value} onChange={onChange} aria-label={label} />
-      <span className="draw-option-value">
-        {value}
-        {unit}
-      </span>
-    </label>
+    <Slider
+      className="draw-option"
+      label={label}
+      min={min}
+      max={max}
+      unit={unit}
+      value={value}
+      compact={compact}
+      onChange={onChange}
+    />
   );
 }
 

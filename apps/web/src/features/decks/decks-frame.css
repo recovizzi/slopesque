@@ -133,9 +133,8 @@
   gap: var(--space-3);
   color: var(--muted);
 }
-.dk-zoom input {
+.dk-zoom-slider {
   flex: 1;
-  min-width: 0;
 }
 .dk-zoom svg {
   width: var(--dk-icon-md);
