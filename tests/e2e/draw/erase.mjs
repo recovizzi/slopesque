@@ -1,5 +1,6 @@
 // A picture made into a project from the home (« Partir d’une image », a file chosen), then the eraser: « Effacer »
-// takes pixels out (the layer says « gommé »), « Restaurer » brings them back — the board's pixels as before.
+// takes pixels out (the layer says « gommé »), « Restaurer » over the same stroke brings them back — the board's
+// pixels exactly as before, its soft edge too (no faint edge: spec « Gomme en masque »).
 import { check, shot, until } from '../lib.mjs';
 import { png } from '../run/helpers.mjs';
 import { aroundCentre, boardArea, centre, differ, drag, fromFile, grab, layerDetails, tool, toHome } from './setup.mjs';
@@ -21,6 +22,10 @@ export async function eraser(p) {
   const before = await grab(p, clip);
   const coreBefore = await grab(p, core);
   await tool(app, 'Gomme').click();
+  // the stroke with its soft edge (40 px, hardness 70 %: some 20 px beyond its outline) inside the clip, its right
+  // side whole, the tool already chosen
+  const ring = { x: Math.round(c.x - 150), y: Math.round(c.y - 140), width: 60, height: 280 };
+  const ringBefore = await grab(p, ring);
   // a stroke over the purple at the picture's left, clear of the white disc
   const strip = [
     { x: c.x - 135, y: c.y - 90 },
@@ -41,7 +46,11 @@ export async function eraser(p) {
   const restored = await grab(p, clip);
   check(
     differ(coreBefore, coreErased) > 800 && differ(coreBefore, await grab(p, core)) < 100,
-    `draw: « Restaurer » brings the pixels back along the stroke (${differ(coreBefore, await grab(p, core))} of ${differ(coreBefore, coreErased)} px differ; a faint soft edge stays: ${differ(before, restored)} px around)`,
+    `draw: « Restaurer » brings the pixels back along the stroke (${differ(coreBefore, await grab(p, core))} of ${differ(coreBefore, coreErased)} px differ; ${differ(before, restored)} px differ around, the frame aside)`,
+  );
+  check(
+    differ(ringBefore, await grab(p, ring)) < 10,
+    `draw: « Restaurer » over the whole erased stroke gives the picture back exactly, no faint edge (${differ(ringBefore, await grab(p, ring))} px differ)`,
   );
   await shot(p.page, '73d2-draw-restored');
   await toHome(p);

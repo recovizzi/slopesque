@@ -212,14 +212,21 @@ un `switch` par outil dans l'éditeur.
   autour de la planche, un voile sur ce qui dépasse.
 - **Masque** (la gomme) : le calque est peint dans un canevas en mémoire (par révision) ; le masque part opaque, un
   trait `erase` y peint son contour en `destination-out`, `restore` en `source-over` ; le calque est composé en
-  `destination-in`. Dans Fabric, le masque est le `clipPath` de l'objet du calque : Fabric peint l'objet dans un
+  `destination-in`. Un trait `restore` découpe d'abord, net et élargi d'un pixel, les traits `erase` d'avant lui, avant
+  leur flou (`maskSteps`, le moteur et le SVG) : « Restaurer » sur tout un gommage le rend exactement (deux bords doux
+  superposés laissaient un liseré, 1 − e(1 − r)). Dans Fabric, le masque est le `clipPath` de l'objet du calque : Fabric peint l'objet dans un
   canevas en mémoire (à la résolution de la vue, à nouveau quand le zoom change) et y compose ce `clipPath` en
   `destination-in` ; le `clipPath` peint le masque lui-même (opaque, puis ses traits, un bord flou par `ctx.filter`).
   Un seul objet pour tous les genres, le même dans le `DrawRenderer` (exports et mixages montrent le masque). Une zone
   floue ne se gomme pas (on la redimensionne). Pixelliser ou mixer en image **cuit** le masque.
 - **Effets V1** : ombre et dégradé par Fabric, flou par `ctx.filter` ; la **zone** copie ce qui est déjà peint sous
-  elle, floute ou pixellise, découpe à sa forme (la même technique servira au Vitré) : un objet Fabric jamais mis en
-  cache qui lit le canevas en cours de rendu (écran ou `DrawRenderer`), à sa résolution.
+  elle, floute ou pixellise, découpe à sa forme : un objet Fabric jamais mis en cache qui lit le canevas en cours de
+  rendu (écran ou `DrawRenderer`), à sa résolution. Le **Vitré** (`fabric/glass.ts`) fait de même au moment où l'image
+  en cache du calque est posée : ce qui est sous elle, flouté (sur une copie réduite quand le flou est large), gardé à
+  sa forme — l'alpha de l'image divisé par sa peinture la plus pâle (`faintestPaint`), gardé par rendu du cache —,
+  puis le calque par-dessus (sa teinte). Le **Grain** (`fabric/grain.ts`) : une tuile de bruit fixe du paquet
+  (`grainNoise`), répétée dans le plan du calque, posée `source-atop` dans son cache. Mixer les cuit (le fond du Vitré
+  est ce que le mixage contient sous lui).
 - **Encre** : chaque trait est le chemin de son contour (`inkStrokePath`), gardé par trait ; un trait choisi
   (« Traits ») est dans l'état de l'éditeur (`stroke`), son contour montré par `preview({ marks })`.
 - **Export** : le `DrawRenderer` à la taille visée (≤ 2048), « Libre » recadré sur le contenu
@@ -240,10 +247,11 @@ Précisions du paquet (encre, gomme, mixage, SVG) :
   l'écran). Un calque d'encre choisi mais verrouillé reçoit le trait dans un nouveau calque au-dessus ; le dernier
   trait supprimé emporte son calque. Refus : `{ kind: 'layers' }` ou `{ kind: 'inkStrokes', limit, count }`.
 - **Effets** (`ops/effects.ts`, `editor/fabric/effects.ts`) : un effet de chaque sorte au plus par calque, dans
-  l'ordre où on les peint — dégradé, flou, ombre (un canevas filtre puis ombre ce qu'il a filtré ; le SVG enchaîne ses
-  filtres dans l'ordre des effets) ; `setEffect`, `removeEffect`, `applyEffects` (« Appliquer » de la couleur
-  avancée : chaque sorte posée ou retirée, un seul pas), `takesEffect` (un dégradé remplace les peintures des formes,
-  vecteurs, textes et encres ; flou et ombre vont partout sauf sur une zone floue), `defaultEffect`. Dans Fabric : le
+  l'ordre où on les peint — vitré (sous le calque), dégradé, grain, flou, ombre (un canevas filtre puis ombre ce qu'il
+  a filtré ; le SVG enchaîne ses filtres dans l'ordre des effets) ; `setEffect`, `removeEffect`, `applyEffects`
+  (« Appliquer » de la couleur avancée : chaque sorte posée ou retirée, un seul pas), `takesEffect` (un dégradé et un
+  vitré vont sur ce qui a des peintures : formes, vecteurs, textes et encres ; grain, flou et ombre partout sauf sur une
+  zone floue), `defaultEffect`. Dans Fabric : le
   dégradé est un `Gradient` en pixels à la place de chaque peinture, sur la boîte locale du calque (`localBounds`,
   `gradientGeometry`), depuis le coin de chaque objet peint ; l'ombre un `Shadow` de l'objet entier et le flou
   `ctx.filter` pendant le dessin de son image en cache (rayon × zoom × densité d'écran) : un calque à ombre ou à flou

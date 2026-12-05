@@ -1,6 +1,7 @@
 // What the colour bar, its swatches and the advanced colour do to the document (the model's operations put together),
 // and the advanced colour's state: the effects being set (`EffectDraft`), started from the chosen layers' own, and its
-// preview on the checkerboard (the same paints and filters as the engine, in CSS).
+// preview on the checkerboard (the same paints and filters as the engine, in CSS; the glass a `backdrop-filter` over
+// the checkerboard, the grain the engine's own noise: GrainSample).
 import {
   applyEffects,
   paintColour,
@@ -48,7 +49,13 @@ export function draftOf(layers: readonly Layer[], palette: Palette): EffectDraft
     const had = source && effectOf(source, kind);
     return { on: !!had, effect: had ?? defaultEffect(kind, palette) };
   };
-  return { gradient: entry('gradient'), blur: entry('blur'), shadow: entry('shadow') };
+  return {
+    glass: entry('glass'),
+    gradient: entry('gradient'),
+    grain: entry('grain'),
+    blur: entry('blur'),
+    shadow: entry('shadow'),
+  };
 }
 
 /** The two colours with the one being edited. */
@@ -74,11 +81,9 @@ export function applyAdvanced(
   const take = <K extends EffectKind>(kind: K, e: EffectOf<K>) =>
     kinds.includes(kind) ? (draft[kind].on ? e : null) : undefined;
   return applyEffects(d, ids, {
-    gradient: take('gradient', {
-      ...draft.gradient.effect,
-      from: paintColour(p.primary),
-      to: paintColour(p.secondary),
-    }),
+    glass: take('glass', draft.glass.effect),
+    gradient: take('gradient', { ...draft.gradient.effect, from: paintColour(p.primary), to: paintColour(p.secondary) }),
+    grain: take('grain', draft.grain.effect),
     blur: take('blur', draft.blur.effect),
     shadow: take('shadow', draft.shadow.effect),
   });
@@ -86,7 +91,8 @@ export function applyAdvanced(
 
 /** The preview's paint and filter (CSS): the colour or the gradient over the box (CSS angles start upwards: the
  *  model's 0°, left to right, is CSS's 90°), the blur (a standard deviation) then the shadow (a blur radius: twice
- *  its deviation, as a canvas' `shadowBlur`). */
+ *  its deviation, as a canvas' `shadowBlur`); the glass, a blur of what is behind (`backdrop-filter`); the grain's
+ *  settings (null: none). */
 export function previewLook(palette: Palette, role: ColourRole, colour: Rgba, draft: EffectDraft) {
   const p = edited(palette, role, colour);
   const g = draft.gradient;
@@ -101,5 +107,6 @@ export function previewLook(palette: Palette, role: ColourRole, colour: Rgba, dr
     const s = draft.shadow.effect;
     filters.push(`drop-shadow(${s.dx}px ${s.dy}px ${s.blur}px ${s.colour})`);
   }
-  return { fill, filter: filters.join(' ') || 'none' };
+  const backdrop = draft.glass.on ? `blur(${draft.glass.effect.blur}px)` : 'none';
+  return { fill, filter: filters.join(' ') || 'none', backdrop, grain: draft.grain.on ? draft.grain.effect : null };
 }

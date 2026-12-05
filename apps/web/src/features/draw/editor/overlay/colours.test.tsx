@@ -169,14 +169,36 @@ describe('the advanced colour', () => {
     ]);
   });
 
-  test('Annuler changes nothing; without a chosen layer the effects wait; Vitré and Grain « Bientôt »', () => {
+  test('a glass and a grain set together, one step; the preview blurs the checkerboard, shows the grain; reopened', () => {
+    const { store, present } = mount();
+    let win = advanced('Couleur principale');
+    fireEvent.click(within(win).getByRole('checkbox', { name: 'Vitré' }));
+    fireEvent.change(within(win).getByRole('slider', { name: 'Force' }), { target: { value: '16' } });
+    fireEvent.click(within(win).getByRole('checkbox', { name: 'Grain' }));
+    fireEvent.change(within(win).getByRole('slider', { name: 'Intensité' }), { target: { value: '50' } });
+    fireEvent.change(within(win).getByRole('slider', { name: 'Taille' }), { target: { value: '3' } });
+    const sample = within(win).getByRole('img', { name: 'Aperçu' }).firstElementChild as HTMLElement;
+    expect(sample.style.getPropertyValue('--draw-sample-backdrop')).toBe('blur(16px)');
+    expect(sample.querySelector('canvas.draw-advanced-grain')).toBeTruthy();
+    fireEvent.click(within(win).getByRole('button', { name: 'Appliquer' }));
+    expect(present().layers[0].effects).toEqual([
+      { kind: 'glass', blur: 16 },
+      { kind: 'grain', amount: 0.5, size: 3 },
+    ]);
+    expect(steps(store)).toBe(1);
+    win = advanced('Couleur principale');
+    expect(within(win).getByRole('checkbox', { name: 'Vitré' })).toHaveProperty('checked', true);
+    expect(within(win).getByRole('slider', { name: 'Force' })).toHaveProperty('value', '16');
+    expect(within(win).getByRole('slider', { name: 'Taille' })).toHaveProperty('value', '3');
+  });
+
+  test('Annuler changes nothing; without a chosen layer the effects wait', () => {
     const { present } = mount(withRects(1), 0);
     const before = present();
     const win = advanced('Couleur principale');
     expect(within(win).getByText(/aucun calque choisi/)).toBeTruthy();
     for (const name of ['Ombre', 'Dégradé', 'Flou', 'Vitré', 'Grain'])
       expect(within(win).getByRole('checkbox', { name })).toHaveProperty('disabled', true);
-    expect(within(win).getAllByText('Bientôt')).toHaveLength(2);
     fireEvent.click(within(win).getByRole('button', { name: 'Annuler' }));
     expect(present()).toBe(before);
   });

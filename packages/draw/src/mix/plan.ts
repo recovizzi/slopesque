@@ -7,9 +7,10 @@
 //   must be the same (kept on the result) and only shadows; an erased layer (its mask) needs pixels.
 // - `boolean` (`op` given): the sources' paths on the canvas, bottom to top, for paper.js; `applyBoolean` takes its
 //   single path back (the top layer's colours). Vectors only, unmasked.
-// - `raster`: anything else — an image, a blur zone, a mask, a blur or a gradient, different opacities or effects —:
-//   the integer-pixel box (the union of the rotated boxes with their effects, rounded outwards) where the editor
-//   renders the sources as shown; `applyRasterMix` takes the picture back.
+// - `raster`: anything else — an image, a blur zone, a mask, a pixel effect (blur, gradient, glass, grain), different
+//   opacities or effects —: the integer-pixel box (the union of the rotated boxes with their effects, rounded
+//   outwards) where the editor renders the sources as shown, glass and grain baked; `applyRasterMix` takes the
+//   picture back.
 // Hidden layers are left out (they stay as they are). Refused: fewer than two shown layers, a locked one, an
 // animated one (« Mixer dans l'animation » is the timeline's), different spans, a kind of mixing the profile does
 // not allow.

@@ -1,9 +1,10 @@
 // The advanced colour's effects (spec « Couleur avancée et effets »): each one ticked and set — Ombre (its blur, its
-// offset, its colour), Dégradé (its angle, linear or radial; from the primary to the secondary), Flou (its radius) —,
-// for the chosen layers that can take it; « Vitré » and « Grain » shown « Bientôt ». Labels only (the help explains).
+// offset, its colour), Dégradé (its angle, linear or radial; from the primary to the secondary), Flou (its radius),
+// Vitré (its strength: the blur of what is under), Grain (its intensity, its size) —, for the chosen layers that can
+// take it. Labels only (the help explains).
 import { useState, type ReactNode } from 'react';
 import type { EffectKind, EffectOf } from '@slopesque/draw';
-import { Badge, Checkbox, ColorPicker, Pressable, Segmented, Slider, cssVars } from '../../../../design';
+import { Checkbox, ColorPicker, Pressable, Segmented, Slider, cssVars } from '../../../../design';
 import type { EffectDraft } from './colour-ops';
 
 export interface EffectsPanelProps {
@@ -16,9 +17,15 @@ export interface EffectsPanelProps {
   none: boolean;
 }
 
-const NAMES: Record<EffectKind, string> = { shadow: 'Ombre', gradient: 'Dégradé', blur: 'Flou' };
+const NAMES: Record<EffectKind, string> = {
+  shadow: 'Ombre',
+  gradient: 'Dégradé',
+  blur: 'Flou',
+  glass: 'Vitré',
+  grain: 'Grain',
+};
 /** The order of the rows. */
-const ROWS: readonly EffectKind[] = ['shadow', 'gradient', 'blur'];
+const ROWS: readonly EffectKind[] = ['shadow', 'gradient', 'blur', 'glass', 'grain'];
 
 export function EffectsPanel({ kinds, draft, onDraft, can, none }: EffectsPanelProps) {
   const [shadowColour, setShadowColour] = useState(false);
@@ -115,6 +122,40 @@ export function EffectsPanel({ kinds, draft, onDraft, can, none }: EffectsPanelP
             onChange={radius => set('blur', { radius })}
           />
         );
+      case 'glass':
+        return (
+          <Slider
+            label="Force"
+            value={draft.glass.effect.blur}
+            min={0}
+            max={40}
+            unit=" px"
+            onChange={blur => set('glass', { blur })}
+          />
+        );
+      case 'grain': {
+        const e = draft.grain.effect;
+        return (
+          <>
+            <Slider
+              label="Intensité"
+              value={Math.round(e.amount * 100)}
+              min={0}
+              max={100}
+              unit=" %"
+              onChange={n => set('grain', { amount: n / 100 })}
+            />
+            <Slider
+              label="Taille"
+              value={e.size}
+              min={1}
+              max={8}
+              unit=" px"
+              onChange={size => set('grain', { size })}
+            />
+          </>
+        );
+      }
     }
   };
   return (
@@ -132,14 +173,6 @@ export function EffectsPanel({ kinds, draft, onDraft, can, none }: EffectsPanelP
           </div>
         );
       })}
-      {['Vitré', 'Grain'].map(name => (
-        <div key={name} className="draw-effect">
-          <Checkbox label={name} checked={false} disabled />
-          <Badge tone="neutral" size="xs">
-            Bientôt
-          </Badge>
-        </div>
-      ))}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-// A layer's V1 effects on its Fabric object (design.md § 8 « Effets V1 »), the same on the interactive canvas and in
+// A layer's effects on its Fabric object (design.md § 8 « Effets V1 »), the same on the interactive canvas and in
 // the still renderer (both build through build.ts), and the same as the model's SVG (svg/layer.ts):
 // - the gradient: a Fabric `Gradient` in place of each paint (fills; an ink stroke's paint), over the layer's local
 //   box (`localBounds`) along the model's `gradientGeometry` — in pixels from each painted object's own corner;
@@ -8,9 +8,23 @@
 // - the blur: `ctx.filter = blur(radius)` while the object's cached picture is drawn — in canvas pixels, so times the
 //   view's zoom and the screen's pixel ratio — as `feGaussianBlur` on the layer's group. A canvas filters a picture
 //   before it shadows it: the blur comes before the shadow, the order of the model's effects (ops/effects.ts).
-// A layer with a shadow or a blur keeps a cache of its own (`effectCaching`, read where the object's state is set).
+// - the grain (grain.ts): a fixed noise over the object's cached picture, inside it, before its blur and shadow;
+// - the glass (glass.ts): what is under the layer blurred inside its shape, drawn just before the object's picture —
+//   outside its blur and shadow.
+// A layer with any effect but a gradient keeps a cache of its own (`effectCaching`, read where the object's state is
+// set).
 import { FabricText, Gradient, Group, Shadow, type FabricObject } from 'fabric';
-import { effectOf, gradientGeometry, localBounds, type Layer, type Rect } from '@slopesque/draw';
+import {
+  effectOf,
+  faintestPaint,
+  gradientGeometry,
+  localBounds,
+  type Layer,
+  type Pt,
+  type Rect,
+} from '@slopesque/draw';
+import { withGlass } from './glass';
+import { withGrain } from './grain';
 
 /** The layer's object paints a cached picture of itself: its shadow and its blur apply to that picture whole. */
 export const effectCaching = (layer: Pick<Layer, 'effects'>) => layer.effects.some(e => e.kind !== 'gradient');
@@ -71,11 +85,14 @@ function blurPicture(obj: FabricObject, radius: number) {
   };
 }
 
-/** The layer's effects on its object, just built in the layer's local plane (before it is placed); `built` back. */
-export function applyEffects<T extends { obj: FabricObject }>(built: T, layer: Layer): T {
+/** The layer's effects on its object, just built in the layer's local plane (before it is placed; `centre`: where its
+ *  centre falls in that plane); `built` back. */
+export function applyEffects<T extends { obj: FabricObject; centre: Pt }>(built: T, layer: Layer): T {
   const obj = built.obj;
   if (!layer.effects.length) return built;
   if (effectOf(layer, 'gradient')) paintGradient(obj, layer);
+  const grain = effectOf(layer, 'grain');
+  if (grain) withGrain(obj, grain, built.centre);
   const shadow = effectOf(layer, 'shadow');
   if (shadow)
     obj.set({
@@ -89,5 +106,7 @@ export function applyEffects<T extends { obj: FabricObject }>(built: T, layer: L
     });
   const blur = effectOf(layer, 'blur');
   if (blur && blur.radius > 0) blurPicture(obj, blur.radius);
+  const glass = effectOf(layer, 'glass');
+  if (glass) withGlass(obj, glass, faintestPaint(layer)); // last: drawn first, outside the blur
   return built;
 }

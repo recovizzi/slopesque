@@ -4,7 +4,7 @@ import { toCanvas } from '../geometry/matrix.js';
 import { blank, plus, withImage, withRects } from '../test-support.js';
 import type { DrawDocument } from '../types.js';
 import { setLocked, setTransform } from './layers.js';
-import { addMaskStroke, clearMask, isMasked } from './mask.js';
+import { addMaskStroke, clearMask, isMasked, maskSteps } from './mask.js';
 
 const erase = (pts: number[], size = 20) => ({ op: 'erase' as const, pts, size, hardness: 0.8 });
 
@@ -70,5 +70,21 @@ describe('the eraser mask', () => {
     const masked = addMaskStroke(d, id, erase([1, 1]));
     expect(clearMask(setLocked(masked, id, true), id).layers[0].mask).toHaveLength(1);
     expect(masked.layers[1]).toBe(d.layers[1]);
+  });
+
+  it('is painted in steps: a restore stroke cuts the erase strokes before it, never those after', () => {
+    const e1 = { op: 'erase' as const, pts: [0, 0], size: 20, hardness: 0.75 };
+    const e2 = { ...e1, pts: [5, 5] };
+    const soft = { ...e1, hardness: 0.25 };
+    const r = { op: 'restore' as const, pts: [0, 0], size: 20, hardness: 0.75 };
+    const e3 = { ...e1, pts: [9, 9] };
+    const steps = maskSteps([e1, e2, soft, r, e3]);
+    expect(steps).toEqual([
+      { op: 'erase', strokes: [e1, e2], feather: 2.5, cuts: [r] },
+      { op: 'erase', strokes: [soft], feather: 7.5, cuts: [r] },
+      { op: 'restore', stroke: r },
+      { op: 'erase', strokes: [e3], feather: 2.5, cuts: [] },
+    ]);
+    expect(maskSteps([])).toEqual([]);
   });
 });

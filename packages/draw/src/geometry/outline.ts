@@ -136,11 +136,15 @@ export interface MaskOutline {
   feather: number;
 }
 
+/** A mask stroke's soft edge (local px): a blur's standard deviation, (1 − hardness) × size / 2. */
+export const maskFeather = (s: Pick<MaskShape, 'hardness' | 'size'>) =>
+  ((1 - Math.max(0, Math.min(1, s.hardness))) * s.size) / 2;
+
 export function maskOutline(s: MaskShape, m: Matrix = IDENTITY_MATRIX, last = true): MaskOutline {
   const polygon = outlinePolygon(s.pts, maskOptions(s, last));
   const sub = smoothClosed(polygon);
   const d = sub ? pathD({ id: '', subpaths: [sub], fill: null, stroke: null, rule: 'nonzero' }, m) : '';
-  return { polygon, d, feather: ((1 - Math.max(0, Math.min(1, s.hardness))) * s.size) / 2 };
+  return { polygon, d, feather: maskFeather(s) };
 }
 
 /** The point is inside the polygon (non-zero winding), or nearer than `tolerance` to one of its sides. */

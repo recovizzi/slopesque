@@ -82,7 +82,7 @@ export const FULL_PROFILE: EditorProfile = {
   formats: FORMAT_KEYS,
   animation: ANIM_LIMITS,
   mix: { vector: true, booleans: true, raster: true },
-  effects: ['shadow', 'gradient', 'blur'],
+  effects: ['shadow', 'gradient', 'blur', 'glass', 'grain'],
   imports: { paste: true, drop: true, svg: true, animated: true },
   grid: true,
   help: true,

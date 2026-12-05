@@ -68,7 +68,10 @@ export const MaskStrokeSchema = z.strictObject({
   hardness: unit,
 });
 
-export const EFFECT_KINDS = ['shadow', 'blur', 'gradient'] as const;
+export const EFFECT_KINDS = ['shadow', 'blur', 'gradient', 'glass', 'grain'] as const;
+/** The layer's effects (ops/effects.ts). « Vitré » (`glass`): what lies under the layer, inside its shape, blurred
+ *  (`blur`: a deviation, canvas px), the layer painted over it; « Grain »: a fixed noise over the layer, inside its
+ *  shape (`amount` 0–1, `size`: a grain's side, local px). Both kinds came later: older documents simply have none. */
 export const EffectSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('shadow'), dx: finite, dy: finite, blur: nonNegative, colour: RgbaSchema }),
   z.strictObject({ kind: z.literal('blur'), radius: nonNegative }),
@@ -79,6 +82,8 @@ export const EffectSchema = z.discriminatedUnion('kind', [
     angle: finite,
     radial: z.boolean(),
   }),
+  z.strictObject({ kind: z.literal('glass'), blur: nonNegative }),
+  z.strictObject({ kind: z.literal('grain'), amount: unit, size: positive }),
 ]);
 
 /** A Bézier node; its handles are relative to `p` (null: none, the segment is straight on that side). */

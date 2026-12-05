@@ -1,15 +1,16 @@
-// The V1 effects of layers (spec « Couleur avancée et effets »): set one on the chosen layers, take it off, read it.
-// A layer holds at most one effect of each kind, in a fixed order — the gradient (a paint), the blur, then the shadow
-// — the order the engine paints them in (a canvas filters, then shadows what it filtered) and the SVG writes them
-// (its filters chain in the order of the effects). Which layers take which effect: a gradient replaces the paints of
-// what has some (shapes, vectors, texts, ink); the blur and the shadow go on any layer but a blurring zone (itself a
-// blur of what is under it). Locked layers stay as they are.
+// The effects of layers (spec « Couleur avancée et effets »): set one on the chosen layers, take it off, read it.
+// A layer holds at most one effect of each kind, in a fixed order — the glass (painted under the layer), the
+// gradient (a paint), the grain (over the layer's picture), the blur, then the shadow — the order the engine paints
+// them in (a canvas filters, then shadows what it filtered) and the SVG writes them (its filters chain in the order
+// of the effects; glass and grain have no SVG). Which layers take which effect: a gradient and a glass go on what
+// has paints (shapes, vectors, texts, ink: the glass is under their paints, its tint); the grain, the blur and the
+// shadow go on any layer but a blurring zone (itself a blur of what is under it). Locked layers stay as they are.
 import type { DrawDocument, Effect, EffectKind, Id, Layer, Palette } from '../types.js';
 import { paintColour } from '../palette.js';
 import { updateLayers } from './common.js';
 
 /** The order of a layer's effects. */
-export const EFFECT_ORDER: readonly EffectKind[] = ['gradient', 'blur', 'shadow'];
+export const EFFECT_ORDER: readonly EffectKind[] = ['glass', 'gradient', 'grain', 'blur', 'shadow'];
 
 export type EffectOf<K extends EffectKind> = Extract<Effect, { kind: K }>;
 
@@ -17,14 +18,14 @@ const PAINTED = new Set<Layer['kind']>(['shape', 'vector', 'text', 'ink']);
 
 /** The layer can hold this kind of effect. */
 export const takesEffect = (l: Pick<Layer, 'kind'>, kind: EffectKind) =>
-  kind === 'gradient' ? PAINTED.has(l.kind) : l.kind !== 'zone';
+  kind === 'gradient' || kind === 'glass' ? PAINTED.has(l.kind) : l.kind !== 'zone';
 
 /** The layer's effect of this kind, if it has one. */
 export const effectOf = <K extends EffectKind>(l: Pick<Layer, 'effects'>, kind: K): EffectOf<K> | undefined =>
   l.effects.find((e): e is EffectOf<K> => e.kind === kind);
 
 /** A new effect's settings: a soft shadow down and to the right, a small blur, a gradient from the primary colour to
- *  the secondary (« Aucune »: transparent), top to bottom. */
+ *  the secondary (« Aucune »: transparent), top to bottom, a frosted glass, a light fine grain. */
 export function defaultEffect<K extends EffectKind>(
   kind: K,
   palette: Pick<Palette, 'primary' | 'secondary'>,
@@ -37,6 +38,10 @@ export function defaultEffect(kind: EffectKind, palette: Pick<Palette, 'primary'
       return { kind, radius: 4 };
     case 'gradient':
       return { kind, from: paintColour(palette.primary), to: paintColour(palette.secondary), angle: 90, radial: false };
+    case 'glass':
+      return { kind, blur: 10 };
+    case 'grain':
+      return { kind, amount: 0.3, size: 2 };
   }
 }
 

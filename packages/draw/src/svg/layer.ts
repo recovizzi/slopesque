@@ -1,15 +1,17 @@
 // One layer in SVG: its content in its local plane inside a group carrying its matrix and its mask, inside a group on
 // the canvas carrying its opacity and its filter (the shadow, the blur: like the engine, applied to the masked layer).
+// Its mask is painted by the same steps as the engine's (`maskSteps`).
 // The definitions (masks, filters, gradients) are collected in `Defs` with ids of our own (never a layer's id).
 import { estimateText, layerBounds, localBounds, type TextMeasure } from '../geometry/bounds.js';
 import { pathD } from '../geometry/bezier.js';
 import { effectPad, gradientGeometry, shadowDeviation } from '../geometry/effects.js';
 import { IDENTITY_MATRIX, layerMatrix } from '../geometry/matrix.js';
-import { inkStrokePath, maskOutline } from '../geometry/outline.js';
+import { inkStrokePath, maskFeather, maskOutline } from '../geometry/outline.js';
 import { shapePath } from '../geometry/shape-path.js';
 import { layerScale } from '../ops/ink.js';
-import type { Effect, FontKey, Layer, Path, Rect, Rgba, TextLayer } from '../types.js';
-import { colour, el, escapeText, num, paint } from './xml.js';
+import { maskSteps } from '../ops/mask.js';
+import type { Effect, FontKey, Layer, MaskStroke, Path, Rect, Rgba, TextLayer } from '../types.js';
+import { colour, el, escapeText, num, paint, type AttrValue } from './xml.js';
 
 /** The definitions of a document, numbered in order. */
 export class Defs {
@@ -129,24 +131,43 @@ function content(l: Layer, defs: Defs, family: FamilyOf, measure: TextMeasure): 
   }
 }
 
-/** The layer's mask (its id), in its local plane: opaque over its content, erased and restored by its strokes. */
+/** How far (canvas px, each side) a restore stroke's cut reaches beyond its outline: over the anti-aliased edges, as
+ *  long as the SVG is not shown smaller than half its size. */
+const SVG_CUT_REACH = 2;
+
+/** The layer's mask (its id), in its local plane: opaque over its content, painted by its steps (`maskSteps`, as the
+ *  engine): erase strokes in black — the restore strokes after them cut out first (a mask of their own, widened by
+ *  `SVG_CUT_REACH`), then blurred —, restore strokes in white. */
 function mask(l: Layer, defs: Defs, measure: TextMeasure): string | null {
   if (!l.mask.length) return null;
   const r = localBounds(l, measure) ?? { x: 0, y: 0, w: 0, h: 0 };
   const pad = Math.max(r.w, r.h, ...l.mask.map(m => m.size)) + 8;
   const region = { x: r.x - pad, y: r.y - pad, width: r.w + 2 * pad, height: r.h + 2 * pad };
-  const strokes = l.mask.map(m => {
-    const o = maskOutline(m);
-    if (!o.d) return '';
-    const blur = o.feather > 0 ? url(defs.blur(o.feather)) : null;
-    return el('path', { d: o.d, fill: m.op === 'erase' ? '#000' : '#fff', filter: blur });
+  const blur = (feather: number) => (feather > 0 ? url(defs.blur(feather)) : null);
+  const paths = (strokes: MaskStroke[], fill: string, attrs: Readonly<Record<string, AttrValue>> = {}) =>
+    strokes.map(m => maskOutline(m).d).map(d => (d ? el('path', { d, fill, ...attrs }) : ''));
+  const parts = maskSteps(l.mask).map(step => {
+    if (step.op === 'restore') return paths([step.stroke], '#fff', { filter: blur(maskFeather(step.stroke)) }).join('');
+    const f = blur(step.feather);
+    if (!step.cuts.length) return paths(step.strokes, '#000', { filter: f }).join('');
+    const cut = defs.id('m');
+    const reach = (2 * SVG_CUT_REACH) / layerScale(l);
+    defs.parts.push(
+      el(
+        'mask',
+        { id: cut, maskUnits: 'userSpaceOnUse', ...region },
+        el('rect', { ...region, fill: '#fff' }) +
+          paths(step.cuts, '#000', { stroke: '#000', 'stroke-width': reach, 'stroke-linejoin': 'round' }).join(''),
+      ),
+    );
+    return el('g', { filter: f }, el('g', { mask: url(cut) }, paths(step.strokes, '#000').join('')));
   });
   const id = defs.id('m');
   defs.parts.push(
     el(
       'mask',
       { id, maskUnits: 'userSpaceOnUse', ...region },
-      el('rect', { ...region, fill: '#fff' }) + strokes.join(''),
+      el('rect', { ...region, fill: '#fff' }) + parts.join(''),
     ),
   );
   return url(id);

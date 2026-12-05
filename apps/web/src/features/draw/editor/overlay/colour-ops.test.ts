@@ -17,8 +17,14 @@ describe('the advanced colour’s state', () => {
 
   test('the preview: the colour, or the gradient between the two (CSS angles start upwards); blur, then shadow', () => {
     const draft = draftOf([], DEFAULT_PALETTE);
-    expect(previewLook(DEFAULT_PALETTE, 'primary', '#112233ff', draft)).toEqual({ fill: '#112233ff', filter: 'none' });
+    expect(previewLook(DEFAULT_PALETTE, 'primary', '#112233ff', draft)).toEqual({
+      fill: '#112233ff',
+      filter: 'none',
+      backdrop: 'none',
+      grain: null,
+    });
     const on = {
+      ...draft,
       gradient: { on: true, effect: { ...draft.gradient.effect, angle: 0 } },
       blur: { on: true, effect: { kind: 'blur' as const, radius: 3 } },
       shadow: { on: true, effect: { kind: 'shadow' as const, dx: 1, dy: 2, blur: 8, colour: '#00000080' } },
@@ -28,5 +34,17 @@ describe('the advanced colour’s state', () => {
     expect(look.filter).toBe('blur(3px) drop-shadow(1px 2px 8px #00000080)');
     const radial = { ...on, gradient: { on: true, effect: { ...on.gradient.effect, radial: true } } };
     expect(previewLook(DEFAULT_PALETTE, 'primary', '#112233ff', radial).fill).toMatch(/^radial-gradient\(circle/);
+  });
+
+  test('the preview of a glass (a blur of the checkerboard behind) and of a grain (its settings)', () => {
+    const draft = draftOf([], DEFAULT_PALETTE);
+    const on = {
+      ...draft,
+      glass: { on: true, effect: { kind: 'glass' as const, blur: 12 } },
+      grain: { on: true, effect: { kind: 'grain' as const, amount: 0.5, size: 3 } },
+    };
+    const look = previewLook(DEFAULT_PALETTE, 'primary', '#ffffff66', on);
+    expect(look.backdrop).toBe('blur(12px)');
+    expect(look.grain).toEqual({ kind: 'grain', amount: 0.5, size: 3 });
   });
 });

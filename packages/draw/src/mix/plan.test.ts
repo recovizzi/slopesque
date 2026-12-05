@@ -144,6 +144,18 @@ describe('mixing into a picture', () => {
     expect(raster(effects(d, 0, [{ kind: 'shadow', dx: 1, dy: 1, blur: 1, colour: '#000000ff' }]))).toBeTruthy();
   });
 
+  it('with a glass or a grain (pixel effects, baked), in the box of the layers', () => {
+    const d = withRects(2);
+    const box = rasterBox(d.layers);
+    for (const e of [
+      { kind: 'glass' as const, blur: 10 },
+      { kind: 'grain' as const, amount: 0.3, size: 2 },
+    ]) {
+      const both = effects(effects(d, 0, [e]), 1, [e]);
+      expect(raster(both)).toEqual(box);
+    }
+  });
+
   it('when the profile allows pictures only', () => {
     const d = withRects(2);
     expect(raster(d, { ...FULL_PROFILE, mix: { vector: false, booleans: false, raster: true } })).toBeTruthy();
