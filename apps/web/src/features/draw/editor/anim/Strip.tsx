@@ -88,6 +88,7 @@ export function Strip({ folded, narrow }: { folded: boolean; narrow: boolean }) 
         <IconButton
           icon="onion"
           label="Pelure d’oignon"
+          title="Pelure d’oignon : voir l’image d’avant en transparence"
           tip
           pressed={onion}
           onClick={() => store.getState().set({ onion: !onion })}

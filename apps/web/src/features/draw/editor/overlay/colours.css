@@ -175,20 +175,10 @@
   animation: draw-rise var(--duration) ease-out;
 }
 .draw-effect-slider {
-  display: grid;
+  --slider-label-width: 82px;
   width: 100%;
-  grid-template-columns: 82px 1fr 46px;
-  align-items: center;
   gap: var(--space-4);
   font-size: var(--text-sm);
-}
-.draw-effect-slider input[type='range'] {
-  width: 100%;
-}
-.draw-effect-value {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.8;
 }
 .draw-effect-colour {
   width: 28px;

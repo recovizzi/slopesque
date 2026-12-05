@@ -56,6 +56,7 @@ export { RichInput, type RichInputHandle, type RichInputProps, type RichPicture 
 export { Reader, type ReaderProps } from './composites/Reader';
 export { RichText, type RichTextProps } from './composites/RichText';
 export { RichSelect, type RichOption, type RichSelectProps } from './composites/RichSelect';
+export { Slider, type SliderProps } from './composites/Slider';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './composites/Segmented';
 export { Stack, type StackGap, type StackProps } from './primitives/Stack';
 export { Select, type SelectOption, type SelectProps } from './primitives/Select';

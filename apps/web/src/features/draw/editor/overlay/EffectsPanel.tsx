@@ -3,29 +3,8 @@
 // for the chosen layers that can take it; « Vitré » and « Grain » shown « Bientôt ». Labels only (the help explains).
 import { useState, type ReactNode } from 'react';
 import type { EffectKind, EffectOf } from '@slopesque/draw';
-import { Badge, Checkbox, ColorPicker, Pressable, Range, Segmented, cssVars } from '../../../../design';
+import { Badge, Checkbox, ColorPicker, Pressable, Segmented, Slider, cssVars } from '../../../../design';
 import type { EffectDraft } from './colour-ops';
-
-function Slider(p: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  unit: string;
-  disabled?: boolean;
-  onChange: (n: number) => void;
-}) {
-  return (
-    <label className="draw-effect-slider">
-      <span>{p.label}</span>
-      <Range min={p.min} max={p.max} value={p.value} disabled={p.disabled} aria-label={p.label} onChange={p.onChange} />
-      <span className="draw-effect-value">
-        {p.value}
-        {p.unit}
-      </span>
-    </label>
-  );
-}
 
 export interface EffectsPanelProps {
   kinds: readonly EffectKind[];

@@ -140,6 +140,7 @@
   white-space: nowrap;
 }
 .draw-option input[type='range'] {
+  flex: none;
   width: 56px;
 }
 /* a compact bar's choice (option-parts.tsx): its list opens above it, towards the panel's middle */
@@ -147,8 +148,7 @@
   right: auto;
   left: 0;
 }
-.draw-option-label,
-.draw-option-value {
+.draw-option-label {
   opacity: 0.8;
   font-variant-numeric: tabular-nums;
 }

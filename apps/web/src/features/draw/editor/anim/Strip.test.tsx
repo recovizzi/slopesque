@@ -122,6 +122,12 @@ describe('the playback', () => {
     expect(engine.onions.at(-1)).toBe(false);
   });
 
+  test('the onion skin button: its name and its tooltip in French', () => {
+    const { strip } = mount(3);
+    const button = within(strip).getByRole('button', { name: 'Pelure d’oignon' });
+    expect(button.getAttribute('data-tip')).toBe('Pelure d’oignon : voir l’image d’avant en transparence');
+  });
+
   test('one frame: no playing', () => {
     const { strip } = mount(1);
     expect(within(strip).getByRole('button', { name: 'Lire (Entrée)' }).hasAttribute('disabled')).toBe(true);

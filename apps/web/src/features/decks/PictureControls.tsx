@@ -6,7 +6,7 @@
 // text, as in the chat) with the focus in the view or nowhere (<body>: the card that opened it is gone, a button
 // clicked got disabled), so that a paste needs no click first.
 import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react';
-import { Button, DropZone, FileInput, Icon, Range } from '../../design';
+import { Button, DropZone, FileInput, Icon, Slider } from '../../design';
 import { pastedFile } from '../../lib/image-file';
 import { CENTRED, zoomed, ZOOM } from './model';
 import type { Picture } from './usePicture';
@@ -22,19 +22,22 @@ export function PictureControls({ pic, reset }: { pic: Picture; reset: PictureRe
   const has = !!pic.src;
   return (
     <>
-      <label className="dk-zoom">
+      <div className="dk-zoom">
         <Icon name="zoomOut" />
-        <Range
+        <Slider
+          className="dk-zoom-slider"
+          compact
+          label="Zoom"
           min={ZOOM.min}
           max={ZOOM.max}
           step={0.01}
+          unit="×"
           value={pic.framing.zoom}
           disabled={!has}
           onChange={z => pic.frame(zoomed(pic.framing, z))}
-          aria-label="Zoom"
         />
         <Icon name="zoomIn" />
-      </label>
+      </div>
       <div className="dk-row">
         <Button size="sm" variant="ghost" icon="fit" disabled={!has} onClick={() => pic.frame(CENTRED)}>
           Recentrer
