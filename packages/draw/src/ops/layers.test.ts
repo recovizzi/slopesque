@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeShape } from '../layers.js';
 import { FULL_PROFILE } from '../profile.js';
+import type { DrawDocument } from '../types.js';
 import { blank, withRects } from '../test-support.js';
 import {
   addLayer,
@@ -18,6 +19,11 @@ import {
   translateLayers,
 } from './layers.js';
 
+const plusShape = (d: DrawDocument, shape: 'triangle' | 'heart' | 'bubble') => {
+  const r = addLayer(d, makeShape(d, { shape, w: 10, h: 10, strokeWidth: 0 }, { x: 0, y: 0 }), FULL_PROFILE);
+  if (!r.ok) throw new Error('added');
+  return r.doc;
+};
 const names = (d: { layers: { name: string }[] }) => d.layers.map(l => l.name);
 
 describe('adding layers', () => {
@@ -31,6 +37,12 @@ describe('adding layers', () => {
       0,
     );
     expect(r.ok && names(r.doc)).toEqual(['Étoile 1', 'Rectangle 1', 'Rectangle 2']);
+  });
+
+  it('names the new shapes: Triangle, Cœur, Bulle', () => {
+    let d = withRects(0);
+    for (const shape of ['triangle', 'heart', 'bubble'] as const) d = plusShape(d, shape);
+    expect(names(d)).toEqual(['Triangle 1', 'Cœur 1', 'Bulle 1']);
   });
 
   it('refuses the 11th layer with the limit and the count, the document unchanged', () => {

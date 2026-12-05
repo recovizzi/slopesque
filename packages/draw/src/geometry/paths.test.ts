@@ -27,7 +27,7 @@ const path = (nodes: PathNode[], closed = false): Path => ({
 
 describe('shapes as paths', () => {
   it('fills each shape’s w × h box exactly', () => {
-    for (const s of ['rect', 'ellipse', 'polygon', 'star'] as const) {
+    for (const s of ['rect', 'ellipse', 'triangle', 'polygon', 'star', 'heart', 'bubble'] as const) {
       const b = box(shapePath(shape(s)));
       expect([b.x, b.y, b.w, b.h].map(v => Math.round(v * 1000) / 1000)).toEqual([-50, -30, 100, 60]);
     }
@@ -36,6 +36,32 @@ describe('shapes as paths', () => {
     const top = polygonPoints(4, null)[0];
     expect(top.x).toBeCloseTo(0);
     expect(top.y).toBe(-1);
+  });
+
+  it('draws the triangle, the heart and the bubble as closed paths with their node kinds', () => {
+    const tri = shapeSubpaths(shape('triangle'))[0];
+    expect(tri.closed).toBe(true);
+    expect(tri.nodes.map(n => [n.p.x, n.p.y])).toEqual([
+      [0, -30],
+      [50, 30],
+      [-50, 30],
+    ]);
+    const heart = shapeSubpaths(shape('heart', 80, 70))[0];
+    expect(heart.closed).toBe(true);
+    expect(heart.nodes).toHaveLength(6);
+    expect(heart.nodes.filter(n => n.kind === 'smooth' && n.in && n.out)).toHaveLength(4);
+    expect(heart.nodes[0].p).toEqual({ x: 0, y: 35 });
+    // symmetric about the vertical axis
+    const xs = heart.nodes.map(n => n.p.x).sort((a, b) => a - b);
+    expect(xs[0]).toBeCloseTo(-xs[xs.length - 1]);
+    const sharp = shapeSubpaths(shape('bubble', 100, 100, { corner: 0 }))[0];
+    expect(sharp.nodes).toHaveLength(7);
+    const tail = sharp.nodes.reduce((a, n) => (n.p.y > a.p.y ? n : a));
+    expect(tail.p.y).toBe(50);
+    expect(tail.p.x).toBeLessThan(-30);
+    const round = shapeSubpaths(shape('bubble', 100, 100, { corner: 15 }))[0];
+    expect(round.nodes).toHaveLength(11);
+    expect(box(shapePath(shape('bubble', 100, 100, { corner: 999 })))).toMatchObject({ w: 100, h: 100 });
   });
 
   it('rounds a rectangle’s corners with arcs, merging the nodes of a side of zero length', () => {

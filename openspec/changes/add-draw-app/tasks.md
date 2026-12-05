@@ -164,7 +164,7 @@ L'éditeur et l'application
       et « Réessayer ») ; Ctrl+S et son Toast ; tests
 - [ ] 6.4 [draw] [web] Historique gardé : les 10 derniers pas d'annulation avec le projet (IndexedDB), compacts, dans
       les 40 Mo ; relus à l'ouverture ; tests
-- [ ] 6.5 [draw] [web] Formes : triangle, cœur, bulle (modèle, chemin, SVG, icônes, options, aide) ; tests
+- [x] 6.5 [draw] [web] Formes : triangle, cœur, bulle (modèle, chemin, SVG, icônes, options, aide) ; tests
 - [ ] 6.6 [web] `Slider` de `design/` (valeur saisissable, bornée, Entrée / perte du focus / Échap), partout où un
       curseur montre sa valeur ; `?kit` ; tests
 - [ ] 6.7 [web] Pelure d'oignon : libellé et infobulle en français, bouton à l'accent

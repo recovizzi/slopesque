@@ -15,7 +15,7 @@ afterEach(cleanup);
 
 describe('the Dessin icons', () => {
   test('all of them in the registry, drawn in the text colour', () => {
-    expect(Object.keys(DRAW_ICONS)).toHaveLength(54);
+    expect(Object.keys(DRAW_ICONS)).toHaveLength(57);
     for (const n of Object.keys(DRAW_ICONS)) expect(ICONS).toHaveProperty(n);
     const html = renderToStaticMarkup(<IconButton icon="eraser" label="Gomme" />);
     expect(html).toContain('stroke="currentColor"');

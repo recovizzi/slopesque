@@ -1,6 +1,7 @@
 // A parametric shape as Bézier nodes, in its local plane (centred on its origin): what « Points » edits once the shape
 // becomes a vector, what « Mixer » keeps, what the SVG writes. The rectangle's corners are quarter arcs (the cubic
-// approximation, k = 0.5523); the ellipse four arcs; a polygon or a star fills its w × h box exactly; a line and an
+// approximation, k = 0.5523); the ellipse four arcs; a triangle, a polygon, a star, a heart (cubic Béziers) and a speech bubble (a rounded rectangle on the upper
+// 80 % of the box, its tail at the bottom left) fill their w × h box exactly; a line and an
 // arrow lie on the local x axis, `w` long (an arrow's `h`: its head's width).
 import { newId } from '../ids.js';
 import type { Path, PathNode, Pt, ShapeLayer, Subpath } from '../types.js';
@@ -82,6 +83,72 @@ function ellipse(w: number, h: number): Subpath {
   };
 }
 
+/** The triangle: apex at the top centre, base along the bottom, filling the box. */
+const triangle = (w: number, h: number): Subpath => ({
+  nodes: [corner(0, -h / 2), corner(w / 2, h / 2), corner(-w / 2, h / 2)],
+  closed: true,
+});
+
+/** A heart's left half in the unit box (y down): the tip, the left side, the lobe's top, the dip: [point, in, out]. */
+const HEART: readonly [Pt, Pt | null, Pt | null][] = [
+  [{ x: 0, y: 0.5 }, null, { x: -0.3, y: 0.3 }],
+  [
+    { x: -0.5, y: -0.17 },
+    { x: -0.5, y: 0.08 },
+    { x: -0.5, y: -0.4 },
+  ],
+  [
+    { x: -0.25, y: -0.5 },
+    { x: -0.42, y: -0.5 },
+    { x: -0.1, y: -0.5 },
+  ],
+  [{ x: 0, y: -0.28 }, { x: -0.04, y: -0.38 }, null],
+];
+
+/** A classic symmetric heart, tip down, its dip and its tip corners, the lobes' sides smooth. */
+function heart(w: number, h: number): Subpath {
+  const at = (p: Pt): Pt => ({ x: p.x * w, y: p.y * h });
+  const rel = (p: Pt, hp: Pt | null) => (hp ? { x: (hp.x - p.x) * w, y: (hp.y - p.y) * h } : null);
+  const left = HEART.map(([p, i, o]): PathNode => {
+    const kind = i && o ? 'smooth' : 'corner';
+    return { p: at(p), in: rel(p, i), out: rel(p, o), kind };
+  });
+  const flip = (n: PathNode): PathNode => ({
+    ...n,
+    p: { x: -n.p.x, y: n.p.y },
+    in: n.out && { x: -n.out.x, y: n.out.y },
+    out: n.in && { x: -n.in.x, y: n.in.y },
+  });
+  // the tip takes its incoming handle from the right side, the dip its outgoing one
+  const [tip, ...rest] = left;
+  const dip = rest[rest.length - 1];
+  const sides = rest.slice(0, -1);
+  const right = sides.map(flip).reverse();
+  return {
+    nodes: [{ ...tip, in: flip(tip).out }, ...sides, { ...dip, out: flip(dip).in }, ...right],
+    closed: true,
+  };
+}
+
+/** A comic speech bubble: a rounded rectangle on the box's upper 80 %, a tail down to the bottom-left corner area. */
+function bubble(w: number, h: number, radius: number): Subpath {
+  const bh = h * 0.8;
+  const dy = -h / 2 + bh / 2;
+  const body = rect(w, bh, Math.min(radius, w * 0.35));
+  const nodes = body.nodes.map(n => ({ ...n, p: { x: n.p.x, y: n.p.y + dy } }));
+  const yb = -h / 2 + bh;
+  const onBottom = (p: Pt) => Math.abs(p.y - yb) < 1e-9;
+  // the bottom edge runs right to left: the tail goes between its two ends
+  const at = nodes.findIndex(
+    (n, i) => onBottom(n.p) && onBottom(nodes[(i + 1) % nodes.length].p) && n.p.x > nodes[(i + 1) % nodes.length].p.x,
+  );
+  const xs = nodes.filter(n => onBottom(n.p)).map(n => n.p.x);
+  const bl = Math.min(...xs) + 0.1 * w;
+  const br = Math.min(bl + 0.2 * w, Math.max(...xs));
+  nodes.splice(at + 1, 0, corner(br, yb), corner(bl - 0.04 * w, h / 2), corner(bl, yb));
+  return { nodes, closed: true };
+}
+
 /** A regular polygon's corners (or a star's, alternating with its inner ones), the first at the top, unit radius. */
 export function polygonPoints(sides: number, inner: number | null): Pt[] {
   const n = inner === null ? sides : sides * 2;
@@ -122,6 +189,12 @@ export function shapeSubpaths(l: Pick<ShapeLayer, 'shape' | 'w' | 'h' | 'corner'
       return [rect(l.w, l.h, l.corner)];
     case 'ellipse':
       return [ellipse(l.w, l.h)];
+    case 'triangle':
+      return [triangle(l.w, l.h)];
+    case 'heart':
+      return [heart(l.w, l.h)];
+    case 'bubble':
+      return [bubble(l.w, l.h, l.corner)];
     case 'polygon':
     case 'star': {
       const pts = fill(polygonPoints(l.sides, l.shape === 'star' ? l.inner : null), l.w, l.h);
