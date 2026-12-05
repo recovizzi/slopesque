@@ -1,7 +1,8 @@
 // The editor's title slot (openspec add-draw-app, « Enregistrement »): the project's name — a click renames it, in
 // place (Enter or leaving the field keeps it, Escape gives the old one back) — and under it its saving state
 // (the saving is automatic: no button): « Enregistré », « Enregistrement… », the failure with its reason (a full
-// device, 40 MB) and « Réessayer », or, without storage, that nothing is kept.
+// device, 40 MB) and « Réessayer », or, without storage, that nothing is kept — those two marked `data-urgent`: in a
+// narrow panel (where the title is hidden) the editor shows the title for them, state only.
 import { useState } from 'react';
 import { Button, Pressable, TextInput, cls } from '../../../design';
 import { NAME_MAX, cleanName } from './model';
@@ -28,8 +29,9 @@ export function ProjectTitle({ name, state, memory, onRename, onRetry }: Project
     setTyping(null);
     if (next && next !== name) onRename(next);
   };
+  const urgent = state.kind === 'failed' || memory;
   return (
-    <span className="dw-title">
+    <span className="dw-title" data-urgent={urgent ? '' : undefined}>
       {typing === null ? (
         <Pressable className="dw-title-name" data-tip="Renommer" onClick={() => setTyping(name)}>
           {name}
@@ -50,7 +52,7 @@ export function ProjectTitle({ name, state, memory, onRename, onRetry }: Project
           }}
         />
       )}
-      <span className={cls('dw-title-state', (state.kind === 'failed' || memory) && 'is-warn')}>
+      <span className={cls('dw-title-state', urgent && 'is-warn')}>
         <span role="status">{stateText(state, memory)}</span>
         {state.kind === 'failed' && (
           <Button size="xs" onClick={onRetry}>

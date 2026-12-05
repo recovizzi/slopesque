@@ -15,6 +15,7 @@ import { outputs } from './draw/outputs.mjs';
 import { small } from './draw/small.mjs';
 import { eraser } from './draw/erase.mjs';
 import { mix } from './draw/mix.mjs';
+import { keptUndo, none, saving } from './draw/round2.mjs';
 import { ink, points, text } from './draw/tools.mjs';
 
 prepareShots();
@@ -25,11 +26,14 @@ const { H, G: L, h, g: l } = await openPlayers(key);
 await firstProject({ l });
 const p = await reopen({ L, l });
 await narrowPanel({ L, p });
+await keptUndo(L);
 
 // ---- the editor's own steps, in a wide panel (the chat stays in its drawer), from the home each time. 620 px high at
 // most: below it the headless window gets no mouse event
 const m = await L.open({ w: 1000, h: 620 });
 await openApp(m.frame);
+await saving(m);
+await none(m);
 await ink(m);
 await points(m);
 await text(m);

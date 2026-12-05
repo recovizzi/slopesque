@@ -187,6 +187,10 @@
   font-size: var(--text-xs);
   white-space: normal;
 }
+/* narrow panel, an urgent state (a failure, nothing kept): only that, in the glass pill left of the history's buttons */
+.draw-editor.is-narrow .dw-title[data-urgent] .dw-title-name {
+  display: none;
+}
 .dw-title-state.is-warn {
   color: var(--dw-title-warn);
   font-weight: 600;

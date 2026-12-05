@@ -31,6 +31,7 @@ export async function eraser(p) {
     { x: c.x - 135, y: c.y - 90 },
     { x: c.x - 135, y: c.y + 90 },
   ];
+  await p.page.waitForTimeout(400); // the first stroke right after a screenshot would be lost
   await drag(p, strip, { steps: 12 });
   await p.page.waitForTimeout(300);
   const erased = await grab(p, clip);
@@ -41,6 +42,7 @@ export async function eraser(p) {
   );
   await shot(p.page, '73d-draw-erased');
   await app.getByRole('group', { name: 'Gomme' }).getByRole('button', { name: 'Restaurer', exact: true }).click();
+  await p.page.waitForTimeout(400);
   await drag(p, strip, { steps: 12 });
   await p.page.waitForTimeout(300);
   const restored = await grab(p, clip);

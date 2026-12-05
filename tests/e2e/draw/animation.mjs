@@ -212,6 +212,12 @@ export async function animatedOutputs(p, h) {
     still?.name.endsWith('.webp') && parseWebp(still.bytes)?.animated === false,
     `draw: « Télécharger », the current frame as a still WebP — ${still?.name}`,
   );
+  const stillPng = await download(`PNG (image ${await at(pane(f))})`).catch(() => null);
+  const isPng = !!stillPng && stillPng.bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a';
+  check(
+    isPng && stillPng.name.endsWith('.png') && parseApng(stillPng.bytes)?.frames === 0,
+    `draw: « Télécharger », the current frame as a still PNG — ${stillPng?.name}, not animated`,
+  );
   await shot(p.page, '77c-draw-anim-export');
   await win.getByRole('button', { name: 'Fermer', exact: true }).click();
   await win.waitFor({ state: 'detached' });
