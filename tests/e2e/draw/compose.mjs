@@ -1,7 +1,8 @@
 // The composition in the editor (add-draw-motion, spec « Composition : créer », « entrer et appliquer », « mixer et
-// figer »): a rectangle drawn, « Animer ce calque » — the editor in it, its breadcrumb and « ✓ Appliquer » —, Échap
-// back to the project (its row: the composition's badge ↻), a double click on the row back in, « Appliquer » out,
-// then « Figer en images » confirmed: the composition becomes a picture (a still project), no longer reopened.
+// figer »): a rectangle drawn on a square of 1024 px, « Animer ce calque » (« Réduire à 800 px » first) — the editor
+// in it, its breadcrumb and « ✓ Appliquer » —, Échap back to the project (its row: the composition's badge ↻), a
+// double click on the row back in, « Appliquer » out, then « Figer en images » confirmed: the composition becomes a
+// picture (a still project), no longer reopened.
 import { check, shot, until } from '../lib.mjs';
 import { blank, boardArea, centre, drag, layerDetails, tool, toHome } from './setup.mjs';
 
@@ -19,6 +20,13 @@ export async function compose(p) {
   await tool(app, 'Sélection').click();
   await app.locator('.draw-layer').first().getByRole('button', { name: 'Actions du calque' }).click();
   await p.frame.getByRole('menuitem', { name: 'Animer ce calque' }).click();
+  // a square of 1024 px: larger than an animation's side, « Réduire à 800 px » proposed first
+  const reduce = app.getByRole('button', { name: 'Réduire à 800 px' });
+  check(
+    await until(async () => (await reduce.count()) === 1),
+    'draw: on a 1024 px canvas, « Animer ce calque » proposes « Réduire à 800 px » first',
+  );
+  await reduce.click();
   check(
     await until(async () => (await trail(app).count()) === 1),
     'draw: « Animer ce calque » opens the composition, its breadcrumb at the top',

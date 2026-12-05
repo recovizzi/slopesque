@@ -34,10 +34,11 @@ function mount(document: DrawDocument) {
     const nav = screen.queryByRole('navigation', { name: 'Niveaux' });
     return nav ? [...nav.querySelectorAll('li')].map(li => li.textContent) : null;
   };
-  /** Échap, then what the key does once it went everywhere (the editor leaves on a timer). */
+  /** Échap on the editor (and on the page, where the menus listen); whether something took it. */
   const escape = async () => {
-    fireEvent.keyDown(root, { key: 'Escape' });
+    const taken = !fireEvent.keyDown(root, { key: 'Escape' });
     await act(() => new Promise(r => setTimeout(r, 0)));
+    return taken;
   };
   return { root, engine, trail, escape };
 }
@@ -82,10 +83,11 @@ describe('entering and leaving', () => {
     await escape();
     expect(engine().selected).toEqual([]);
     expect(trail()).toHaveLength(3);
-    await escape();
+    expect(await escape()).toBe(true); // taken: the panel's own Escape never closes the panel
     expect(trail()).toHaveLength(2);
     await escape();
     expect(trail()).toBeNull();
+    expect(await escape()).toBe(false); // in the project: the key goes on
     expect(engine().rested).toBeNull();
   });
 
