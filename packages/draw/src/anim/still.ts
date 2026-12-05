@@ -8,6 +8,7 @@ import { makeFrames } from '../layers.js';
 import { updateLayer, type OpResult } from '../ops/common.js';
 import type { EditorProfile } from '../profile.js';
 import type { Asset, BlobId, DrawDocument, Id, ImageLayer, Layer } from '../types.js';
+import { pruneStamps } from './reshape.js';
 import { orderedFrames, spanIndices } from './timeline.js';
 
 /** A still document made animated; refused without animation in the profile, on a canvas larger than an animation's
@@ -63,7 +64,8 @@ export interface RenderedAsset {
   meta: Asset;
 }
 
-/** An animation of one frame made still: no timeline, no stamps; each animated layer an image of its cell (the
+/** An animation of one frame made still: no timeline, no stamps but those the compositions' cells use; each animated
+ *  layer an image of its cell (the
  *  rendered one, or its flattened picture; an empty cell: the layer goes), same id, name and place; spans gone (a
  *  layer that was not on the frame: hidden). Missing renders (`stillNeeds`): nothing changes. */
 export function toStill(doc: DrawDocument, rendered: Readonly<Record<Id, RenderedAsset>> = {}): DrawDocument {
@@ -83,5 +85,5 @@ export function toStill(doc: DrawDocument, rendered: Readonly<Record<Id, Rendere
     const image: ImageLayer = { ...base, hidden, span: null, kind: 'image', asset, w, h, crop: null };
     return [image];
   });
-  return { ...doc, timeline: null, layers, stamps: {}, assets };
+  return pruneStamps({ ...doc, timeline: null, layers, assets });
 }

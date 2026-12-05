@@ -1,5 +1,6 @@
 // What every change of the frame list shares: the animated layers' cells follow their frames, the spans follow their
 // bounds, and stamps no cell uses any more go. Structural sharing as everywhere: only what changes is new.
+import { usedStamps } from '../levels/tree.js';
 import type { Cell, DrawDocument, Frame, FrameSpan, FramesLayer, Id, Layer } from '../types.js';
 
 /** A span over the new frame list: a deleted bound slides inward over the old order (no frame left: empty), and the
@@ -37,11 +38,10 @@ function reshapeCells(l: FramesLayer, frames: readonly Frame[], cellOf: CellOf):
 /** A new frame's cell in an animated layer (undefined: none). */
 export type CellOf = (layer: FramesLayer, frame: Id) => Cell | undefined;
 
-/** The stamps some cell of an animated layer still uses, the others dropped (the same document when none goes). */
+/** The stamps some cell of an animated layer of the tree still uses (at any level: a level's view only sees its
+ *  own, levels/lens.ts keeps the others'), the others dropped (the same document when none goes). */
 export function pruneStamps(doc: DrawDocument): DrawDocument {
-  const used = new Set<Id>();
-  for (const l of doc.layers)
-    if (l.kind === 'frames') for (const c of Object.values(l.cells)) for (const s of c.stamps) used.add(s);
+  const used = usedStamps(doc.layers);
   const ids = Object.keys(doc.stamps);
   if (ids.every(id => used.has(id))) return doc;
   return { ...doc, stamps: Object.fromEntries(ids.filter(id => used.has(id)).map(id => [id, doc.stamps[id]])) };
