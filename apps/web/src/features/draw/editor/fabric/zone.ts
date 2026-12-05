@@ -9,13 +9,14 @@ import type { ZoneLayer } from '@slopesque/draw';
 
 export type ZoneLook = Pick<ZoneLayer, 'shape' | 'w' | 'h' | 'mode' | 'amount'>;
 
-/** The device box of the zone's local rectangle through a transform, grown by `pad`, cut to the canvas. */
-function deviceBox(m: DOMMatrix, w: number, h: number, pad: number, canvas: { width: number; height: number }) {
+/** The device box of a w × h picture (its top left corner at the origin) through a transform, grown by `pad`, cut to
+ *  the canvas (glass.ts reads under a layer's picture the same way). */
+export function deviceBox(m: DOMMatrix, w: number, h: number, pad: number, canvas: { width: number; height: number }) {
   const pts = [
-    [-w / 2, -h / 2],
-    [w / 2, -h / 2],
-    [w / 2, h / 2],
-    [-w / 2, h / 2],
+    [0, 0],
+    [w, 0],
+    [w, h],
+    [0, h],
   ].map(([x, y]) => m.transformPoint({ x, y }));
   const x0 = Math.max(0, Math.floor(Math.min(...pts.map(p => p.x)) - pad));
   const y0 = Math.max(0, Math.floor(Math.min(...pts.map(p => p.y)) - pad));
@@ -70,7 +71,8 @@ export class ZoneObject extends FabricObject {
     const k = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
     if (!k || z.w <= 0 || z.h <= 0) return;
     // a blur reads around the zone too, so its edge is not faded by the empty outside
-    const box = deviceBox(m, z.w, z.h, z.mode === 'blur' ? 2 * z.amount * k : 0, ctx.canvas);
+    const pad = z.mode === 'blur' ? 2 * z.amount * k : 0;
+    const box = deviceBox(m.translate(-z.w / 2, -z.h / 2), z.w, z.h, pad, ctx.canvas);
     if (box.w < 1 || box.h < 1) return;
     const picture = processed(ctx.canvas, box, z, k);
     if (!picture) return;

@@ -1,15 +1,16 @@
 // The advanced colour (spec « Couleur avancée et effets »), opened by a double click on a colour (or the swatches'
 // button): the picker with the opacity (the code with its two digits of opacity), a preview on the checkerboard that
-// follows the settings, and the effects of the chosen layers (EffectsPanel), started from their own — an effect stays
-// adjustable on its layer. « Appliquer » makes one step: the colour, the chosen layers recoloured by the rule, their
-// effects.
+// follows the settings (the glass blurs the checkerboard behind the sample, the grain is the engine's: GrainSample),
+// and the effects of the chosen layers (EffectsPanel), started from their own — an effect stays adjustable on its
+// layer. « Appliquer » makes one step: the colour, the chosen layers recoloured by the rule, their effects.
 import { useState } from 'react';
-import { takesEffect, type ColourRole, type EffectKind } from '@slopesque/draw';
+import { colourParts, takesEffect, type ColourRole, type EffectKind } from '@slopesque/draw';
 import { Button, ColorPicker, Modal, ModalButtons, cssVars } from '../../../../design';
 import { useEditor, useEditorStore } from '../store/context';
 import { COLOUR_NAMES } from './colour-names';
 import { applyAdvanced, draftOf, previewLook } from './colour-ops';
 import { EffectsPanel } from './EffectsPanel';
+import { GrainSample } from './GrainSample';
 
 export function AdvancedColour({ role, onClose }: { role: ColourRole; onClose: () => void }) {
   const store = useEditorStore();
@@ -41,7 +42,17 @@ export function AdvancedColour({ role, onClose }: { role: ColourRole; onClose: (
             className="draw-advanced-picker"
           />
           <div className="draw-advanced-preview" role="img" aria-label="Aperçu">
-            <span style={cssVars({ 'draw-sample': look.fill, 'draw-sample-filter': look.filter })} />
+            <span
+              style={cssVars({
+                'draw-sample': look.fill,
+                'draw-sample-filter': look.filter,
+                'draw-sample-backdrop': look.backdrop,
+              })}
+            >
+              {look.grain && (
+                <GrainSample amount={look.grain.amount} size={look.grain.size} alpha={colourParts(colour).a} />
+              )}
+            </span>
           </div>
         </div>
         {kinds.length > 0 && (

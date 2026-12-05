@@ -36,7 +36,7 @@ describe('profile', () => {
     expect([...FULL_PROFILE.tools].sort()).toEqual([...TOOL_IDS].sort());
     expect(TOOL_IDS).toHaveLength(13);
     expect(FULL_PROFILE.formats).toEqual(FORMAT_KEYS);
-    expect([...FULL_PROFILE.effects].sort()).toEqual(['blur', 'gradient', 'shadow']);
+    expect([...FULL_PROFILE.effects].sort()).toEqual(['blur', 'glass', 'gradient', 'grain', 'shadow']);
     expect(FULL_PROFILE.limits).toEqual({
       layers: 10,
       side: MAX_SIDE,

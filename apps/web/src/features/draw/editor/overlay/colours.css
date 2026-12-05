@@ -1,7 +1,8 @@
 /* The colours (overlay/ColourBar.tsx, Swatches.tsx, AdvancedColour.tsx, EffectsPanel.tsx): a thin bar at the bottom
    left, the width of what it holds — the two squares as in Paint (the primary in front, the secondary behind, crossing
    on X), swap, black and white —; the swatches above it, opening from it; the advanced colour's window (the picker
-   and its preview on the checkerboard, the effects). A colour fades into the next; « réduire les animations »: nothing
+   and its preview on the checkerboard — the glass blurs it behind the sample, the grain is a canvas over the sample —,
+   the effects). A colour fades into the next; « réduire les animations »: nothing
    moves. The squares' ring (--draw-swatch-ring) is editor.css's. */
 .draw-colours-wrap {
   --draw-pair-shift: 10px; /* how far the secondary sits behind the primary, across and down */
@@ -140,14 +141,25 @@
   overflow: hidden;
 }
 .draw-advanced-preview span {
+  position: relative;
   width: 64%;
   height: 52px;
+  overflow: hidden;
   border-radius: var(--radius-md);
   background: var(--draw-sample);
   filter: var(--draw-sample-filter);
+  backdrop-filter: var(--draw-sample-backdrop, none);
   transition:
     background var(--duration),
     filter var(--duration);
+}
+.draw-advanced-grain {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--draw-grain-width);
+  opacity: var(--draw-grain-opacity);
+  image-rendering: pixelated;
 }
 .draw-effects {
   display: grid;

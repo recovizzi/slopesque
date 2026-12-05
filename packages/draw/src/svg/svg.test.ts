@@ -171,4 +171,11 @@ describe('why a document cannot be an SVG', () => {
     const frames = plus(blank(), makeFrames(blank(), { w: 9, h: 9, source: null, cells: {} }, { x: 5, y: 5 }));
     expect(svgBlockers(frames)).toEqual(['Une animation ne passe pas en SVG']);
   });
+
+  it('names the pixel effects: a glass, a grain', () => {
+    const glass = withLayer(textDoc('a'), l => ({ ...l, effects: [{ kind: 'glass', blur: 8 }] }));
+    expect(svgBlockers(glass)).toEqual(['L’effet Vitré ne passe pas en SVG']);
+    const grain = withLayer(withRects(1), l => ({ ...l, effects: [{ kind: 'grain', amount: 0.3, size: 2 }] }));
+    expect(svgBlockers(grain)).toEqual(['L’effet Grain ne passe pas en SVG']);
+  });
 });

@@ -172,8 +172,8 @@ L'éditeur et l'application
       recoloration, rendus et SVG ; tests
 - [ ] 6.9 [draw] [web] Téléchargements : WebP animé vraiment animé (octets vérifiés), image courante en WebP, APNG
       (notre multiplexeur dans `packages/draw`), GIF tramé (interrupteur « Tramage ») ; tests
-- [ ] 6.10 [draw] [web] Effets Vitré et Grain (modèle, rendu, aperçu, Mixer, SVG grisé) ; tests
-- [ ] 6.11 [web] Gomme : « Restaurer » sans liseré ; test au pixel
+- [x] 6.10 [draw] [web] Effets Vitré et Grain (modèle, rendu, aperçu, Mixer, SVG grisé) ; tests
+- [x] 6.11 [web] Gomme : « Restaurer » sans liseré ; test au pixel
 - [ ] 6.12 [web] 40 Mo vérifiés à l'import ; SVG importé avec ses textes et ses images `data:` ; tests
 - [ ] 6.13 [e2e] Étapes `draw/` : état de l'enregistrement et Ctrl+S, « Aucune », téléchargements animés (octets),
       historique gardé après réouverture, Maj+clic sur une ligne de calque ; captures du kit

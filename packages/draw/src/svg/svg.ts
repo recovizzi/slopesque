@@ -39,6 +39,11 @@ const WEIGHT = /^\d{3}( \d{3})?$/;
 
 /** The effects an SVG holds. */
 export const SVG_EFFECTS: readonly EffectKind[] = ['shadow', 'blur', 'gradient'];
+/** Why an effect does not, in French (pixel effects: they read or make pixels). */
+const EFFECT_BLOCKERS: Partial<Record<EffectKind, string>> = {
+  glass: 'L’effet Vitré ne passe pas en SVG',
+  grain: 'L’effet Grain ne passe pas en SVG',
+};
 
 /** Why the document cannot be an SVG, in French, each reason once (none: it can). Hidden layers do not count. */
 export function svgBlockers(doc: DrawDocument): string[] {
@@ -49,7 +54,8 @@ export function svgBlockers(doc: DrawDocument): string[] {
     if (l.kind === 'image') reasons.add('Une image ne passe pas en SVG');
     if (l.kind === 'frames') reasons.add('Une animation ne passe pas en SVG');
     if (l.kind === 'zone') reasons.add('Une zone floue ne passe pas en SVG');
-    if (l.effects.some(e => !SVG_EFFECTS.includes(e.kind))) reasons.add('Un effet ne passe pas en SVG');
+    for (const e of l.effects)
+      if (!SVG_EFFECTS.includes(e.kind)) reasons.add(EFFECT_BLOCKERS[e.kind] ?? 'Un effet ne passe pas en SVG');
   }
   return [...reasons];
 }
