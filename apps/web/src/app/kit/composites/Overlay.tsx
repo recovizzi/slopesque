@@ -59,7 +59,7 @@ export default function Overlay() {
             <IconButton icon="redo" label="Rétablir" tip disabled />
           </Toolbar>
           <Button tone="glass" icon="check">
-            Enregistrer
+            Appliquer
           </Button>
           <IconButton icon="info" label="Aide" size="lg" shape="round" tone="glass" tip />
           <IconButton icon="close" label="Fermer" size="lg" shape="round" tone="glass" tip />
