@@ -17,9 +17,12 @@ import {
   addSvg,
   animatedSource,
   compressPicture,
+  createFabric,
   keepImages,
+  layersNeeded,
   keptSide,
   measureText,
+  mixedSvg,
   placeAnimation,
   type Admitted,
   type DrawBlobs,
@@ -65,9 +68,23 @@ export async function buildProject(
   const canvas = { width: doc.canvas.width, height: doc.canvas.height };
   if (picture.vector) {
     // its texts and its embedded pictures too (they are layers of the project)
-    const { kept, blobs } = await keepImages(picture.vector.images, canvas, profile.limits.side, profile.limits.layers);
-    const added = addSvg(doc, picture.vector, kept, profile, measureText, 0);
-    return added.ok ? { doc: added.doc, blobs: new Map(blobs) } : { doc, blobs: new Map() };
+    const pictures = await keepImages(picture.vector.images, canvas, profile.limits.side, Infinity);
+    if (layersNeeded(picture.vector, pictures) > profile.limits.layers) {
+      // more layers than the work holds: mixed into one (décision 40), by an off-screen renderer of its own
+      const kit = createFabric();
+      try {
+        const mixed = await mixedSvg(
+          { doc, profile, renderer: kit.renderer, blobs: new Map() },
+          picture.vector,
+          pictures,
+        );
+        if (mixed) return { doc: mixed.doc, blobs: new Map(mixed.blobs) };
+      } finally {
+        kit.renderer.dispose();
+      }
+    }
+    const added = addSvg(doc, picture.vector, pictures.kept, profile, measureText, 0);
+    return added.ok ? { doc: added.doc, blobs: new Map(pictures.blobs) } : { doc, blobs: new Map() };
   }
   const kept = await compressPicture(picture.blob, keptSide(canvas, profile.limits.side));
   const added = addPicture(doc, kept, picture.rotation, profile, 0);

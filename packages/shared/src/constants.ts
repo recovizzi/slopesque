@@ -59,6 +59,10 @@ export const LIMITS = {
   chatRefresh: 30, // a join with the device's messages: its last 30 refreshed (reactions, votes)
 } as const;
 
+/** An animated PNG of more pictures is refused by the server (read picture by picture: fix-apng, design.md); Dessin
+ *  does not offer an APNG download past it (add-draw-app, décision 41). */
+export const APNG_MAX_FRAMES = 1000;
+
 /** A room's library (openspec: add-stickers-app): this many stickers and custom emoji at most; one more is refused. */
 export const LIBRARY_LIMITS = { stickers: 60, emoji: 100 } as const;
 

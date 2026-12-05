@@ -4,6 +4,7 @@
 // `animation` (an animated WebP at the output's size: its weight estimated when the window opens, the file made when
 // it is sent). Downloads: PNG, WebP, SVG for a still work; for an animation (never an SVG) the animated WebP, the APNG,
 // the GIF (dithered unless « Tramage » is off) and the current frame as a PNG or a WebP.
+import { APNG_MAX_FRAMES } from '@slopesque/shared';
 import { NAME } from '../../../../lib/emoji';
 import type { DrawEditorHandle, DrawInfo } from '../../editor';
 
@@ -69,6 +70,8 @@ export interface DownloadFormat {
   ext: string;
   /** Said under the formats when it is chosen. */
   note?: string;
+  /** Why this work can't be had in this format (the choice is greyed with it), or null. */
+  unavailable?(info: DrawInfo): string | null;
   /** It has the « Tramage » switch (the GIF). */
   dithers?: boolean;
   make(handle: DrawEditorHandle, o: DownloadOptions): Promise<Blob>;
@@ -108,6 +111,8 @@ export const animatedDownloads = (frame: number): readonly DownloadFormat[] => [
     label: 'APNG',
     ext: 'png',
     note: 'APNG : PNG animé, sans perte, transparence entière ; plus lourd',
+    // the server reads an APNG of this many pictures at most (one constant, shared): past it, the choice is blocked
+    unavailable: info => (info.frames > APNG_MAX_FRAMES ? APNG_TOO_LONG : null),
     make: (handle, o) => handle.animation({ maxSide: null, as: 'apng', onProgress: o.onProgress }),
   },
   {
@@ -121,6 +126,9 @@ export const animatedDownloads = (frame: number): readonly DownloadFormat[] => [
   { value: 'png', label: `PNG (image ${frame})`, ext: 'png', make: full('image/png') },
   { value: 'webp', label: `WebP (image ${frame})`, ext: 'webp', make: full('image/webp') },
 ];
+
+/** Why the APNG is not offered for an animation of more than `APNG_MAX_FRAMES` pictures. */
+export const APNG_TOO_LONG = `Plus de ${APNG_MAX_FRAMES} images : l’APNG n’est pas possible`;
 
 /** The formats of an animation made frame by frame (a progress bar while they are made). */
 export const ANIMATED_VALUES: readonly DownloadFormat['value'][] = ['animated', 'apng', 'gif'];

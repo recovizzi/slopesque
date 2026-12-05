@@ -3,6 +3,7 @@
 exports[`protocol registry > exports the pinned runtime names 1`] = `
 [
   "ACTIVITY_NAMES",
+  "APNG_MAX_FRAMES",
   "CARD_DIRECTIONS",
   "CARD_GAMES",
   "CARD_GAME_NAMES",
@@ -237,6 +238,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
     "disk": "Demi-disque",
     "wheel": "Roulette",
   },
+  "APNG_MAX_FRAMES": 1000,
   "CARD_DIRECTIONS": {
     "coinche": "right",
     "holdem": "left",

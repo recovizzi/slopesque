@@ -7,6 +7,8 @@ export { compressPicture, keptSide, type KeptPicture } from './import/picture';
 export { addPicture } from './import/place';
 export { addSvg } from './import/place-svg';
 export { keepImages } from './import/svg-images';
+export { layersNeeded, mixedSvg } from './import/svg-mix';
+export { createFabric } from './fabric';
 export { measureText } from './fonts/measure';
 export { ignoredLine, readSvg, type SvgDrawing } from './import/svg';
 // an animated picture arriving (the creation window): read, admitted or reduced, placed (add-draw-app 4.5)

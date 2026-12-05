@@ -38,8 +38,6 @@ export const CARD_MS = 8_000;
 /** A card's picture is first decoded at most this large (a still one arrives framed at 400 px). */
 export const CARD_DECODE_SIDE = 1600;
 
-/** An animated PNG of more pictures is refused (read picture by picture by the server: fix-apng, design.md). */
-export const APNG_MAX_FRAMES = 1000;
 /** At most 100 megapixels decoded (all the pictures of an animation together): a « bomb » is refused, not decoded. */
 export const MAX_PIXELS = 100_000_000;
 /** The quality goes down by 10 to this, then the size by 80 % (six sizes at most): never an upload refused. */

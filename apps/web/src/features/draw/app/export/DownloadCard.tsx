@@ -28,8 +28,9 @@ export function DownloadCard({ handle, name, busy, info }: CardProps) {
   const [progress, setProgress] = useState({ key: '', done: 0 });
   const link = useRef<HTMLAnchorElement>(null);
   const blockers = animated ? [ANIMATED_SVG] : info.svgBlockers;
-  const chosen = formats.find(f => f.value === format) ?? formats[0]!;
-  const key = `download-${format}${chosen.dithers ? `-${dither}` : ''}`;
+  const why = (f: DownloadFormat) => f.unavailable?.(info) ?? null;
+  const chosen = formats.find(f => f.value === format && !why(f)) ?? formats.find(f => !why(f)) ?? formats[0]!;
+  const key = `download-${chosen.value}${chosen.dithers ? `-${dither}` : ''}`;
   const render = useRender(handle, key, h =>
     chosen.make(h, { dither, onProgress: done => setProgress({ key, done }) }),
   );
@@ -50,17 +51,25 @@ export function DownloadCard({ handle, name, busy, info }: CardProps) {
         size="xs"
         wrap
         label="Format"
-        value={format}
+        value={chosen.value}
         onChange={setFormat}
-        options={formats.map(f => ({
-          value: f.value,
-          label: f.label,
-          disabled: f.value === 'svg' && blockers.length > 0,
-          title: f.value === 'svg' && blockers.length > 0 ? blockers.join(' · ') : undefined,
-        }))}
+        options={formats.map(f => {
+          const reason = f.value === 'svg' && blockers.length > 0 ? blockers.join(' · ') : why(f);
+          return { value: f.value, label: f.label, disabled: reason !== null, title: reason ?? undefined };
+        })}
       />
       {chosen.dithers && <Switch checked={dither} onChange={setDither} label="Tramage" />}
       {working && <Meter value={progress.key === key ? progress.done : 0} size="sm" label="Préparation" />}
+      {formats.map(f => {
+        const reason = why(f);
+        return (
+          reason && (
+            <span key={f.value} className="dw-out-help">
+              {reason}
+            </span>
+          )
+        );
+      })}
       {chosen.note && <span className="dw-out-help">{chosen.note}</span>}
       {blockers.length > 0 && <span className="dw-out-help">{`SVG : ${blockers.join(' · ')}`}</span>}
       {/* the link the browser clicks to save: kept by the card */}

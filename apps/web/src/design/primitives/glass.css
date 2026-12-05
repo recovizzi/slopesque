@@ -10,6 +10,7 @@
    on that ink, native controls dark (color-scheme), and a pressed toggle (--pressed-bg, --pressed-ink: IconButton
    pressed) in the accent with its --accent-text icon, as the active tool. A Menu's tick is an accent disc there (the
    accent alone is too dark on the glass in the light theme). Its focus ring is light.
+   An open menu or window lifts its glass above the other glass (z-index --z-pop).
    Custom properties: --glass-opacity (the share of its tint, 72%; 100% = opaque). */
 .glass,
 .glass-tone {
@@ -61,6 +62,11 @@
 .glass .icon-btn:focus-visible {
   outline: 2px solid var(--on-color);
   outline-offset: 2px;
+}
+/* a glass surface that holds an open menu or floating window rises above the others (each glass is a stacking context
+   of its own: what opens from one would sit under a glass placed later — Dessin's strip under the tools' menu) */
+.glass:has(.menu, .pop) {
+  z-index: var(--z-pop);
 }
 @supports not (backdrop-filter: blur(1px)) {
   .glass {

@@ -3,7 +3,7 @@
 // add-draw-app 4.10): its cards' weights estimated (« ≈ »), the animated WebP made at the output's size when it is
 // sent; the downloads « WebP animé », « APNG », « GIF » (its progress, its 1-bit transparency said, « Tramage » on by
 // default and off again), « PNG (image 3) » and « WebP (image 3) » of the current frame, never an SVG.
-import type { AccountView, RoomState } from '@slopesque/shared';
+import { APNG_MAX_FRAMES, type AccountView, type RoomState } from '@slopesque/shared';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { AnimationOptions, DrawEditorHandle, DrawInfo } from '../../editor';
@@ -81,6 +81,18 @@ test('the cards estimate the animated WebP; sent, it is made at the output’s s
   await waitFor(() => expect(useStore.getState().toasts.map(t => t.message)).toContain('Dessin envoyé'));
   expect(animations.filter(a => a.maxSide === 800)).toMatchObject([{ as: 'webp' }]);
   expect(calls[0]).toEqual(['upload', { usage: 'chat', type: 'image/webp', size: 800 }]);
+});
+
+test('past the server’s APNG limit (1000 pictures), the APNG is greyed with its reason; the others stay', async () => {
+  const long = { ...INFO, frames: APNG_MAX_FRAMES + 1 };
+  render(<ExportWindow handle={handle} name="Chat" info={long} format="free" back={null} onClose={() => {}} />);
+  const dl = within(card('Télécharger'));
+  const apng = dl.getByRole('button', { name: 'APNG' });
+  expect(apng.hasAttribute('disabled') || apng.getAttribute('aria-disabled') === 'true').toBe(true);
+  expect(dl.getByText(`Plus de ${APNG_MAX_FRAMES} images : l’APNG n’est pas possible`)).toBeTruthy();
+  fireEvent.click(apng);
+  expect(animations.some(a => a.as === 'apng')).toBe(false);
+  expect(dl.getByRole('button', { name: 'GIF' }).hasAttribute('disabled')).toBe(false);
 });
 
 test('the downloads of an animation: WebP animé first, APNG, GIF dithered or not, the current frame; no SVG', async () => {
