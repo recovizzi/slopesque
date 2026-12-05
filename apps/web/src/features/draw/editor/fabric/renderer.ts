@@ -2,7 +2,8 @@
 // built from the document — never from the interactive canvas (with Fabric 7.4, the guides' extension there makes
 // toDataURL fail) —, the same objects as the interactive canvas (build.ts), everything they show ready first (a few
 // rounds while pictures decode and fonts load); encoded by the browser (PNG, or WebP at the quality asked). `still`
-// and `pixels`: a frame's RECIPE (steps.ts: each layer at its state, an animated layer's cell, a composition as its
+// and `pixels`: a frame's RECIPE (steps.ts: each layer at its state — an evolving layer computed, a « Fondu » text
+// twice, a « Machine à écrire » revealing its graphemes, drawn.ts —, an animated layer's cell, a composition as its
 // picture, comps.ts) in the board's size (or « Libre » cropped to its content: `contentBounds`), its longest side
 // brought to `maxSide`, the background painted (a transparent one stays transparent); the layers that do not change
 // from frame to frame drawn once into a band kept for the next frames (bands.ts). `layers`: some layers alone in a

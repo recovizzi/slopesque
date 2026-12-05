@@ -3,7 +3,8 @@
 import { createHistory, FULL_PROFILE, makeShape, projectSnapshot, setHidden, translateLayers } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { blank, storeOf, withRects } from '../test/docs';
-import { blobsOf, createEditorStore, keptPast } from './store';
+import { blobsOf, keptPast } from './kept';
+import { createEditorStore } from './store';
 
 describe('the editor store', () => {
   test('apply pushes a step; undo and redo walk it', () => {

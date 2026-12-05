@@ -10,6 +10,7 @@ import { EditorContext } from '../store/context';
 import { storeOf, blank } from '../test/docs';
 import { toolsFor } from '../tools/registry';
 import { Combines, EraserExample, MixExample, PointKinds, RangeExample } from './figures';
+import { EasesExample, SpinExample, TrajectoryExample } from './motion-figures';
 import { SHORTCUTS, shortcutGroups } from './shortcuts';
 
 afterEach(cleanup);
@@ -60,6 +61,30 @@ describe('the sections', () => {
     for (const gone of ['Formes', 'Main', 'La grille et les repères', 'L’animation']) expect(t).not.toContain(gone);
     const w = within(document.body);
     expect(w.queryByText(/Combiner/)).toBeNull();
+  });
+
+  test('L’évolution: after the animation, with its eases, its sense and the edits between two steps', () => {
+    const w = open(FULL_PROFILE);
+    const t = titles(w);
+    expect(t.indexOf('L’évolution')).toBe(t.indexOf('L’animation') + 1);
+    for (const word of ['Douce', 'Régulière', 'Accélère', 'Ralentit', 'Rebond', 'D’un coup'])
+      expect(w.getByText(word, { selector: 'figcaption' })).toBeTruthy();
+    expect(w.getByText(/Image intermédiaire — modifiez le Début ou la Fin/)).toBeTruthy();
+    expect(w.getByText(/Sens horaire/)).toBeTruthy();
+    expect(w.getByText(/Texte : Automatique \(Compteur\)/)).toBeTruthy();
+    expect(w.queryByText(/(?<!\p{L})clés?(?!\p{L})/u)).toBeNull(); // a step is never called a key
+  });
+
+  test('no evolution in a profile without it', () => {
+    const p = FULL_PROFILE.animation;
+    if (!p) throw new Error('the full profile animates');
+    const t = titles(open({ ...FULL_PROFILE, animation: { ...p, evolution: false } }));
+    expect(t).toContain('L’animation');
+    expect(t).not.toContain('L’évolution');
+  });
+
+  test('the theme button has its line in « Le principe »', () => {
+    expect(open(BARE).getByText(/le choix reste sur cet appareil/)).toBeTruthy();
   });
 
   test('the tool’s own text and keys come from the registry', () => {
@@ -130,10 +155,13 @@ describe('the examples', () => {
         <Combines />
         <EraserExample />
         <RangeExample />
+        <TrajectoryExample />
+        <EasesExample />
+        <SpinExample />
       </>,
     );
-    expect(container.querySelectorAll('svg').length).toBeGreaterThanOrEqual(12);
-    expect(container.querySelectorAll('figcaption').length).toBeGreaterThanOrEqual(12);
+    expect(container.querySelectorAll('svg').length).toBeGreaterThanOrEqual(23);
+    expect(container.querySelectorAll('figcaption').length).toBeGreaterThanOrEqual(23);
     for (const el of container.querySelectorAll('[fill], [stroke], [style]')) {
       expect(el.getAttribute('fill') ?? '').not.toMatch(/^#|rgb/);
       expect(el.getAttribute('stroke') ?? '').not.toMatch(/^#|rgb/);

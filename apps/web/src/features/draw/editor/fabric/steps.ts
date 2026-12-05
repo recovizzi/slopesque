@@ -21,7 +21,7 @@ export const recipeContext = (
 
 /** A step's object in its layer's local plane. */
 export function stepBuilt(step: RecipeStep, ctx: BuildContext): Built {
-  // M12: a text's `reveal` (« Machine à écrire ») drawn here
+  // an evolving text's `reveal` and a « Fondu »'s two texts: build.ts asks the model (`drawnOfShown`, drawn.ts)
   return step.kind === 'comp' ? buildComp(step.layer, ctx, step.inner) : buildLayer(step.layer, ctx);
 }
 

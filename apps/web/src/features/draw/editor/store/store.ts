@@ -32,6 +32,7 @@ import {
 import type { Reapply, Flash } from '../anim/reapply';
 import type { ReductionAsk } from '../anim/reduction';
 import type { BakeAsk } from '../levels/bake';
+import type { EvolveAsk } from '../motion/start';
 import type { Scope } from '../anim/scope';
 import type { FrameThumbs } from '../anim/thumbs';
 import type { ChosenNode, DrawEngine, DrawRenderer } from '../engine/types';
@@ -130,6 +131,9 @@ export interface EditorState {
    *  (anim/reduction.ts); a mix baked, a composition frozen, its confirmation (levels/bake.ts). */
   reduction: ReductionAsk | null;
   bake: BakeAsk | null;
+  /** « Faire évoluer » on fewer than 3 frames: the window « Ajouter des images » open on it (motion/start.ts; set by
+   *  `store.setState`). */
+  evolveAsk: EvolveAsk | null;
 }
 
 export interface EditorActions {
@@ -228,6 +232,7 @@ export function createEditorStore(init: EditorInit): EditorStore {
     thumbs: null,
     reduction: null,
     bake: null,
+    evolveAsk: null,
 
     apply(next, o = {}) {
       const s = get();
@@ -280,21 +285,4 @@ export function createEditorStore(init: EditorInit): EditorStore {
   followTimeline(store);
   if (init.thumbs) store.setState({ thumbs: init.thumbs(store) });
   return store;
-}
-
-/** The blobs the document and these steps reference (what its host keeps with it). */
-export function blobsOf(doc: DrawDocument, blobs: DrawBlobs, past: readonly Snapshot[] = []): DrawBlobs {
-  const out = new Map<string, Blob>();
-  for (const d of [doc, ...past.map(p => p.doc)])
-    for (const id of Object.keys(d.assets)) {
-      const b = blobs.get(id);
-      if (b) out.set(id, b);
-    }
-  return out;
-}
-
-/** The undo steps its host may keep with the work: the newest `limits.keptHistory`, older first (0: none). */
-export function keptPast(history: DrawHistory, profile: EditorProfile): readonly Snapshot[] {
-  const n = profile.limits.keptHistory;
-  return n > 0 ? history.past.slice(-n) : [];
 }

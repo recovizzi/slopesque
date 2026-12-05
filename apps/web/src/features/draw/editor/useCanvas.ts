@@ -13,7 +13,8 @@ import type { FabricKit } from './fabric';
 import { setTransforms, snapperOf } from './snapping';
 import { useEditorStore } from './store/context';
 import { frameDoc, rootDoc } from './store/levels';
-import { blobsOf, keptPast, type EditorStoreState } from './store/store';
+import { blobsOf, keptPast } from './store/kept';
+import type { EditorStoreState } from './store/store';
 import type { DrawEditorProps } from './types';
 
 export interface CanvasParts {

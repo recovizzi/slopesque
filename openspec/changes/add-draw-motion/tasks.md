@@ -121,16 +121,16 @@ d'isolation (une base, des seaux, un Redis et un décalage par agent).
       par eux ; `apply` passe par `settleFrameEdit` et `withinLevel` ; `lastEase` ; tests
 - [x] 7.2 [web] Le moteur montre la vue de l'image (les calques à leur état, un changement de genre reconstruit
       l'objet) ; `turned` (angle cumulé d'un geste de rotation) dans `transformed` ; tests
-- [ ] 7.3 [web] « Faire évoluer » (menu du calque, barre d'options de Sélection ; un calque à la fois) ; la fenêtre
+- [x] 7.3 [web] « Faire évoluer » (menu du calque, barre d'options de Sélection ; un calque à la fois) ; la fenêtre
       « Ajouter des images » ; un projet fixe animé ; tests
-- [ ] 7.4 [web] Le bandeau (`editor/motion/Banner.tsx`) : étapes, options du passage (amorti et `EaseCurve`, Sens,
+- [x] 7.4 [web] Le bandeau (`editor/motion/Banner.tsx`) : étapes, options du passage (amorti et `EaseCurve`, Sens,
       Tours, Texte), ✕ ; 360 px et panneau bas ; tests de composant
-- [ ] 7.5 [web] Sur une étape : liseré, fantôme, trajectoire, arc de rotation (`Preview.motion`, couleurs des jetons) ;
+- [x] 7.5 [web] Sur une étape : liseré, fantôme, trajectoire, arc de rotation (`Preview.motion`, couleurs des jetons) ;
       la pastille « Image intermédiaire — modifiez le Début ou la Fin » et ses deux boutons ; tests
-- [ ] 7.6 [web] Les ◆ sur la barre de plage (aller, options, glisser) ; miniatures des images calculées ; tests
-- [ ] 7.7 [web] Rendu : `reveal` (styles par caractère), le fondu en deux objets, la palette du GIF au milieu des
+- [x] 7.6 [web] Les ◆ sur la barre de plage (aller, options, glisser) ; miniatures des images calculées ; tests
+- [x] 7.7 [web] Rendu : `reveal` (styles par caractère), le fondu en deux objets, la palette du GIF au milieu des
       évolutions ; « Mixer dans l'animation » d'un calque qui évolue ; tests
-- [ ] 7.8 [web] Aide : section « Évolution » (exemples dessinés : trajectoire et amortis, sens de rotation), la portée et
+- [x] 7.8 [web] Aide : section « Évolution » (exemples dessinés : trajectoire et amortis, sens de rotation), la portée et
       « Aussi sur » ; tests
 
 ## 8. M13 — La Composition dans l'éditeur

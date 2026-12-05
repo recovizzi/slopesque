@@ -8,6 +8,7 @@
 // picture at the frame it shows, from the shared cache), then through its mask and effects; without one, an empty box.
 import { FabricImage, Group, Path, Rect, type FabricObject } from 'fabric';
 import {
+  drawnOfShown,
   IDENTITY_MATRIX,
   pathD,
   shapePath,
@@ -19,6 +20,7 @@ import {
   type Pt,
 } from '@slopesque/draw';
 import type { DrawBlobs } from '../types';
+import { buildDrawnText } from './drawn';
 import { applyEffects } from './effects';
 import { buildFrames, type AnimContext } from './frames';
 import type { ImageCache } from './images';
@@ -111,8 +113,10 @@ export function buildLayer(layer: Layer, ctx: BuildContext): Built {
     case 'vector':
       obj = gather(layer.items.flatMap(p => pathObject(p) ?? []));
       break;
-    case 'text':
-      return finish(buildText(layer), layer);
+    case 'text': {
+      const drawn = drawnOfShown(layer); // an evolving text on a frame: revealed, or two (fabric/drawn.ts)
+      return finish(drawn ? buildDrawnText(layer, drawn) : buildText(layer), layer);
+    }
     case 'ink':
       obj = inkObject(layer);
       break;

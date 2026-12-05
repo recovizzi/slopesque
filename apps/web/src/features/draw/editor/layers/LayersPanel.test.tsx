@@ -108,6 +108,7 @@ describe('the « ⋯ »', () => {
     const menu = screen.getByRole('menu', { name: 'Calque Rectangle 3' });
     expect(entries()).toEqual([
       'Animer ce calque',
+      'Faire évoluer', // a still project: it becomes animated (motion/EvolveItem.tsx)
       'MixerCtrl+E',
       'Unir',
       'Soustraire (le haut retire au bas)',
@@ -140,6 +141,7 @@ describe('the « ⋯ »', () => {
     fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
     expect(entries()).toEqual([
       'Animer ce calque',
+      'Faire évoluer',
       'DupliquerCtrl+D',
       'MonterAlt+↑',
       'DescendreAlt+↓',

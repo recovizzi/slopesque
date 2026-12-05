@@ -488,8 +488,13 @@ l'image passe par `settleFrameEdit` (l'étape, toutes les étapes, le mouvement 
 actions de la frise sont bâties sur la vue du niveau (`on: 'level'`), le format sur le document (`on: 'root'`). Chaque
 niveau garde son image, sa sélection de frise, sa portée et ses calques choisis (`levels`) ; `enterLevel` /
 `leaveLevel` (`store/level-moves.ts` : sortir ajuste le parent, `fitParentTimeline`, en un pas) ; Annuler et Rétablir
-emmènent au niveau de leur pas. Les compositions dans l'éditeur sont dans `levels/` : la barre des niveaux
-(`LevelBar.tsx`, le `Breadcrumb` de `design/` et « ✓ Appliquer », à la place du titre), Échap (`escape.ts` : remonte
+emmènent au niveau de leur pas. **L'évolution** a ses pièces dans `motion/` : « Faire évoluer » (le menu d'un calque, la
+barre de Sélection) et « Ajouter des images », le bandeau (étapes, amorti, sens et tours, mode d'un texte, ✕), les ◆ de
+la barre de plage, la pastille d'une modification refusée entre deux étapes, et son chemin sur une étape (le canal
+`motion` de l'aperçu : `engine/channels.ts` fond l'aperçu de l'outil et celui de l'évolution en un) ; ses actions
+(`motion/start.ts`) sont bâties sur la vue du niveau. Le texte d'une évolution (machine à écrire, fondu) est dessiné
+d'après le modèle (`drawnOfShown`, `fabric/drawn.ts`) ; le rendu hors écran suit la recette du niveau (`levelRecipe`,
+`fabric/steps.ts`). Les compositions dans l'éditeur sont dans `levels/` : la barre des niveaux (`LevelBar.tsx`, le `Breadcrumb` de `design/` et « ✓ Appliquer », à la place du titre), Échap (`escape.ts` : remonte
 quand rien d'autre n'a pris la touche) et le double-clic (`useOpenComp.ts`), le reste du projet (`rest.ts`, pur : les
 parties sous et sur la composition, à l'image du parent qui montre la sienne ; `useRest.ts` : leurs images rendues par
 `DrawRenderer.bitmap` et données au moteur), la ligne et le menu d'une composition (`CompRow.tsx`,

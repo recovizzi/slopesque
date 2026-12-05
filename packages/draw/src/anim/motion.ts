@@ -44,6 +44,9 @@ interface Computed {
   frames: Map<number, Mixed>;
 }
 const computed = new WeakMap<Layer, Computed>();
+/** What the recipe draws of a layer `layerAt` made on a frame, when it is more than the layer itself (a « Fondu »: two
+ *  texts; a « Machine à écrire »: its revealed graphemes): `drawnOfShown`. */
+const drawnOf = new WeakMap<Layer, readonly Drawn[]>();
 
 function computedOf(layer: Layer, timeline: Timeline): Computed {
   let c = computed.get(layer);
@@ -95,6 +98,7 @@ function mixedAt(view: DrawDocument, layer: Layer, index: number, o: MotionOptio
       const keys = layer.motion.keys;
       const seed = `${layer.id}:${view.timeline.frames[index]?.id ?? index}`;
       m = mixLayer(layer, keys[k], keys[k + 1], e, { measure: o.measure, seed, travel: passageTravel(keys, k) });
+      if (m.drawn.length !== 1 || m.drawn[0].layer !== m.layer || m.drawn[0].reveal) drawnOf.set(m.layer, m.drawn);
     }
     c.frames.set(index, m);
   }
@@ -115,6 +119,11 @@ export function drawnAt(view: DrawDocument, layer: Layer, index: number | null, 
   const m = index === null ? null : mixedAt(view, layer, index, o);
   return m ? m.drawn : [{ layer, reveal: null }];
 }
+
+/** What the recipe draws of a layer shown on a frame (one of a frame view's, `layerAt`'s), when it is more than the
+ *  layer itself — the two texts of a « Fondu », a « Machine à écrire » revealing its first graphemes —; null: the
+ *  layer as it is. The canvas draws a frame view's layers by it, as the recipe does. */
+export const drawnOfShown = (layer: Layer): readonly Drawn[] | null => drawnOf.get(layer) ?? null;
 
 /** Where frame `index` is in the layer's evolution (null: it does not evolve there). The banner's « ▾ » opens the
  *  options of passage `k`. */

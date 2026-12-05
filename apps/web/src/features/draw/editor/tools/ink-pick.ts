@@ -15,6 +15,7 @@ import {
   type InkStroke,
   type Pt,
 } from '@slopesque/draw';
+import { showPreview } from '../engine/channels';
 import type { PreviewMark } from '../engine/types';
 import { useEditor, useEditorStore } from '../store/context';
 import type { ChosenStroke, EditorStore, EditorStoreState } from '../store/store';
@@ -83,12 +84,12 @@ export function useInkStrokes(brush: ToolDef<Picking> | undefined) {
   useEffect(() => {
     if (!engine || !brush) return;
     const picking = (s: EditorStoreState) => s.tool === brush.id && optionsOf(s, brush).pick;
-    const show = (s: EditorStoreState) => engine.preview({ marks: strokeMarks(frameDoc(s), s.stroke) });
+    const show = (s: EditorStoreState) => showPreview(engine, 'tool', { marks: strokeMarks(frameDoc(s), s.stroke) });
     const off = store.subscribe((s, prev) => {
       if (s.stroke && (!picking(s) || !chosenStroke(frameDoc(s), s.stroke))) return s.set({ stroke: null });
       const now = picking(s);
       if (now && (s.stroke !== prev.stroke || s.history !== prev.history || !picking(prev))) show(s);
-      else if (!now && picking(prev)) engine.preview(null);
+      else if (!now && picking(prev)) showPreview(engine, 'tool', null);
     });
     const unhook = engine.on({
       doubleClick: ({ p, id }) => {
