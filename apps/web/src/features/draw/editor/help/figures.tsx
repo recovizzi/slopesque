@@ -3,7 +3,7 @@
 // are the tokens, through the classes of help.css. The tools' and the sections' help bodies use them.
 import { useId, type ReactNode } from 'react';
 
-function Fig({
+export function Fig({
   w = 96,
   h = 64,
   caption,

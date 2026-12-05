@@ -15,5 +15,6 @@ describe('a refusal in a few words', () => {
       '800 px au plus pour une animation',
     );
     expect(refusalLabel({ kind: 'animation' })).toBeNull();
+    expect(refusalLabel({ kind: 'between' })).toBe('Image intermédiaire — modifiez le Début ou la Fin');
   });
 });

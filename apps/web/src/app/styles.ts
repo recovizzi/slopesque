@@ -119,6 +119,7 @@ import '../features/draw/editor/overlay/compact.css';
 import '../features/draw/editor/import/import.css';
 import '../features/draw/editor/anim/strip.css';
 import '../features/draw/editor/anim/scope.css';
+import '../features/draw/editor/motion/motion.css';
 import '../features/wheel/wheel.css';
 import '../features/vote/vote.css';
 import '../features/activity-picker/activity-picker.css';

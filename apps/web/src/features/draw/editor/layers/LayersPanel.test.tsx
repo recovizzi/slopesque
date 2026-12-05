@@ -106,6 +106,7 @@ describe('the « ⋯ »', () => {
     expect(store.getState().selection).toEqual([ids(store)[2]]);
     const menu = screen.getByRole('menu', { name: 'Calque Rectangle 3' });
     expect(entries()).toEqual([
+      'Faire évoluer', // a still project: it becomes animated (motion/EvolveItem.tsx)
       'MixerCtrl+E',
       'Unir',
       'Soustraire (le haut retire au bas)',
@@ -136,7 +137,14 @@ describe('the « ⋯ »', () => {
   test('a profile without mixing: neither Mixer nor Combiner nor Pixelliser', () => {
     mount({ profile: { ...FULL_PROFILE, mix: { vector: false, booleans: false, raster: false } } });
     fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
-    expect(entries()).toEqual(['DupliquerCtrl+D', 'MonterAlt+↑', 'DescendreAlt+↓', 'RenommerF2', 'SupprimerSuppr']);
+    expect(entries()).toEqual([
+      'Faire évoluer',
+      'DupliquerCtrl+D',
+      'MonterAlt+↑',
+      'DescendreAlt+↓',
+      'RenommerF2',
+      'SupprimerSuppr',
+    ]);
   });
 
   test('Supprimer removes the chosen layers; Échap closes', () => {

@@ -7,7 +7,7 @@ import { estimateText } from '../geometry/bounds.js';
 import { makeInk, makeShape, makeZone } from '../layers.js';
 import type { DrawDocument, Layer, ShapeLayer, TextLayer } from '../types.js';
 import { evolve, level, redRect, scoreText, top } from './motion-test-support.js';
-import { drawnAt, layerAt, passageAt, poseAt, stepIndices, stillAt, trajectory } from './motion.js';
+import { drawnAt, drawnOfShown, layerAt, passageAt, poseAt, stepIndices, stillAt, trajectory } from './motion.js';
 import { frameRecipe } from './recipe.js';
 
 const at = (doc: DrawDocument, i: number) => layerAt(doc, top(doc), i);
@@ -238,6 +238,25 @@ describe('a text between its steps', () => {
     expect(textAt(doc, 3).text).toBe(textAt({ ...doc }, 3).text);
     expect((stillAt(doc, top(doc), 3) as TextLayer).text).toBe('Chat');
     expect((stillAt(doc, top(doc), 7) as TextLayer).text).toBe('Hibou');
+  });
+});
+
+describe('what is drawn of a layer shown on a frame', () => {
+  it('a « Machine à écrire »: the shown layer reveals its graphemes; a « Fondu »: two texts; else the layer itself', () => {
+    const typed = level(20, (d, f) =>
+      evolve(scoreText(d), [{ frame: f[0] }, { frame: f[19], edit: p => ({ ...p, text: 'Score : 0 points' }) }]),
+    ).doc;
+    expect(drawnOfShown(textAt(typed, 5))).toEqual(drawnAt(typed, top(typed), 5));
+    expect(drawnOfShown(textAt(typed, 5))![0].reveal).not.toBeNull();
+    const faded = level(20, (d, f) =>
+      evolve(scoreText(d), [
+        { frame: f[0], edit: p => ({ ...p, mode: 'fade' }) },
+        { frame: f[19], edit: p => ({ ...p, text: 'Fin' }) },
+      ]),
+    ).doc;
+    expect(drawnOfShown(textAt(faded, 5))).toHaveLength(2);
+    expect(drawnOfShown(textAt(faded, 0))).toBeNull(); // a step: the layer itself
+    expect(drawnOfShown(at(balloon().doc, 5))).toBeNull();
   });
 });
 

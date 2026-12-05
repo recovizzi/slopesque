@@ -103,6 +103,8 @@ describe('the GIF', () => {
     const progress: number[] = [];
     const blob = await encodeGif(r, w.gif, p => progress.push(p));
     expect(gifSamples(r.frames).map(f => f.id)).toEqual(['f0', 'f8', 'f16']);
+    // the middle of an evolution's passage sampled too (its colours, passing by)
+    expect(gifSamples(r.frames, ['f5', 'f8']).map(f => f.id)).toEqual(['f0', 'f5', 'f8', 'f16']);
     expect(asked.slice(0, 4)).toEqual(['px:f0', 'px:f8', 'px:f16', 'px:f0']);
     expect(w.calls.filter(c => c === 'sample')).toHaveLength(3);
     expect(w.calls.slice(3, 6)).toEqual(['frame 100', 'frame 110', 'frame 120']);

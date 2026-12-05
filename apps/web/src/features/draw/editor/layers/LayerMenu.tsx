@@ -9,6 +9,7 @@ import { useEffect, useRef } from 'react';
 import type { BooleanOp, Id } from '@slopesque/draw';
 import { IconButton, Menu, MenuItem, type IconName } from '../../../../design';
 import { LayerFrameItems } from '../anim/LayerFrameItems';
+import { EvolveItem } from '../motion/EvolveItem';
 import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { duplicateChosen, lockRatio, removeChosen, startRenaming, stepChosen } from './actions';
 import { mixLayers, pixeliseLayer } from './mix';
@@ -44,7 +45,8 @@ export function LayerMenu({ row }: { row: Id }) {
       <Menu side="free" tone="glass" label={`Calque ${m.head}`}>
         <p className="draw-layer-menu-head">{m.head}</p>
         {/* M13: « Animer ce calque » / « Animer ensemble » first (a composition: « Ouvrir la composition », « En boucle » /
-            « Une fois », « Figer en images »); M12: « Faire évoluer » after them */}
+            « Une fois », « Figer en images »); « Faire évoluer » after them */}
+        <EvolveItem ids={m.ids} onDone={() => store.getState().set({ layerMenu: null })} />
         {m.mix && (
           <MenuItem
             icon="mix"

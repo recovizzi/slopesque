@@ -7,7 +7,7 @@
 // The editor shows a level on its frame (an evolving layer at its state there: another object whose placement alone
 // changed is only set again; another colour or kind builds it again).
 import type { FabricObject } from 'fabric';
-import type { DrawDocument, Id, Layer, Pt } from '@slopesque/draw';
+import { drawnOfShown, type DrawDocument, type Id, type Layer, type Pt } from '@slopesque/draw';
 import { buildLayer, type BuildContext } from './build';
 import { effectCaching } from './effects';
 import { framesVariant, shownAt } from './frames';
@@ -36,7 +36,9 @@ const variantOf = (layer: Layer, ctx: BuildContext): readonly unknown[] =>
     ? framesVariant(layer, ctx)
     : layer.kind === 'comp'
       ? (ctx.comps?.variant(layer, ctx) ?? [])
-      : [];
+      : layer.kind === 'text'
+        ? [drawnOfShown(layer)] // an evolving text: what it reveals, its « Fondu »'s two texts (fabric/drawn.ts)
+        : [];
 const sameVariant = (a: readonly unknown[], b: readonly unknown[]) =>
   a.length === b.length && a.every((x, i) => x === b[i]);
 

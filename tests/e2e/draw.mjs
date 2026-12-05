@@ -15,6 +15,7 @@ import { outputs } from './draw/outputs.mjs';
 import { small } from './draw/small.mjs';
 import { bigSvg, exportScroll, playAndMenus } from './draw/round3.mjs';
 import { eraser } from './draw/erase.mjs';
+import { evolution } from './draw/evolution.mjs';
 import { mix } from './draw/mix.mjs';
 import { frost } from './draw/glass.mjs';
 import { keptUndo, none, saving } from './draw/round2.mjs';
@@ -55,6 +56,7 @@ await bigSvg(m);
 await fromScratch(m);
 await gifRange(m);
 await animatedOutputs(m, h);
+await evolution(m);
 
 await H.close();
 await L.close();

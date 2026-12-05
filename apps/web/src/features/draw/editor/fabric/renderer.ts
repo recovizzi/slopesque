@@ -5,10 +5,20 @@
 // content: `contentBounds`), its longest side brought to `maxSide`, the background painted (a transparent one stays
 // transparent). `layers`: some layers alone in a box of the board, without the background — a mix's picture (integer
 // pixels, one per board pixel), a pixelised layer (rendered straight: its transform given), a thumbnail. An
-// animation's frame (`still`, `pixels`): the layers visible on it, an animated layer its cell (frames.ts), every
-// picture decoded first; `cell`: one cell alone at its layer's size (a flattening, back to still).
+// animation's frame (`still`, `pixels`): its recipe (`drawnLayers`: the layers visible on it at their state there,
+// an evolving layer computed, an animated layer its cell — frames.ts), every picture decoded first; `cell`: one cell
+// alone at its layer's size (a flattening, back to still).
 import { StaticCanvas, type TMat2D } from 'fabric';
-import type { Cell, DrawDocument, FramesLayer, Id, Layer, Rect } from '@slopesque/draw';
+import {
+  frameIndex,
+  levelRecipe,
+  type Cell,
+  type DrawDocument,
+  type FramesLayer,
+  type Id,
+  type Layer,
+  type Rect,
+} from '@slopesque/draw';
 import type {
   DrawRenderer,
   FramePixelsOptions,
@@ -17,11 +27,12 @@ import type {
   RenderOptions,
 } from '../engine/types';
 import { loadFonts } from '../fonts/load';
+import { measureText } from '../fonts/measure';
 import { stillBox, stillScale } from '../still';
 import type { DrawBlobs } from '../types';
 import { buildLayer, type BuildContext } from './build';
 import { effectCaching } from './effects';
-import { cellObject, shownAt, type CellCache } from './frames';
+import { cellObject, type CellCache } from './frames';
 import type { ImageCache } from './images';
 import type { KitCaches } from './index';
 import { place } from './place';
@@ -55,6 +66,15 @@ async function settled<T extends { pending?: Promise<unknown> }>(build: () => T)
     b = build();
   }
   return b;
+}
+
+/** What a frame of a document draws, bottom first (`frame` null: a still document; an unknown one: the first): its
+ *  recipe's steps (the model's `levelRecipe`: the layers visible there, each at its state — an evolving layer
+ *  computed, a « Fondu » text twice, a « Machine à écrire » revealing its graphemes: fabric/drawn.ts —, an animated
+ *  layer by its cell, a composition at its inner frame). */
+export function drawnLayers(doc: DrawDocument, frame: Id | null): Layer[] {
+  const index = doc.timeline ? Math.max(0, frame ? frameIndex(doc, frame) : 0) : null;
+  return levelRecipe(doc, index, { measure: measureText }).steps.map(s => s.layer);
 }
 
 /** The animation frame a list of layers is drawn on (none: a still document, or no frame given). */
@@ -125,14 +145,7 @@ export class FabricRenderer implements DrawRenderer {
     };
     const at = frame ?? doc.timeline?.frames[0]?.id ?? null;
     const anim = doc.timeline && at ? { doc, frame: at } : undefined;
-    const ctx: BuildContext = {
-      blobs,
-      images: this.images,
-      anim: anim && { ...anim, onion: false, cells: this.cells },
-      comps: this.comps,
-    };
-    const shown = doc.layers.filter(l => shownAt(ctx, l));
-    return this.paint(shown, blobs, size, [k, 0, 0, k, -box.x * k, -box.y * k], read, anim);
+    return this.paint(drawnLayers(doc, at), blobs, size, [k, 0, 0, k, -box.x * k, -box.y * k], read, anim);
   }
 
   still(doc: DrawDocument, blobs: DrawBlobs, o: RenderOptions): Promise<Blob> {

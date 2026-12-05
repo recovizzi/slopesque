@@ -1,6 +1,7 @@
 // What a pointer tool may reach of its editor (types.ts, `ToolContext`): made from the editor's store and its engine
 // each time a tool becomes active (DrawEditor), and by the tools' tests from a store and a fake engine.
 import { rememberReapply, scoped } from '../anim/reapply';
+import { showPreview } from '../engine/channels';
 import type { DrawEngine } from '../engine/types';
 import { snapAt } from '../snapping';
 import { frameDoc } from '../store/levels';
@@ -16,7 +17,7 @@ export function toolContext<O extends object>(store: EditorStore, def: ToolDef<O
     options: () => optionsOf(state(), def),
     selection: () => state().selection,
     apply: (next, o) => state().apply(next, o),
-    preview: p => engine.preview(p),
+    preview: p => showPreview(engine, 'tool', p),
     snap: (p, free) => snapAt(store, p, free),
     view: engine.view,
     endGesture: () => state().endGesture(),
