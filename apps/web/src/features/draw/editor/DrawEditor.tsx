@@ -4,7 +4,7 @@
 // the registry the profile allows. Its root holds the focus: the shortcuts are read there (keys.ts; Ctrl+S is the
 // host's: `onSaveShortcut`), the canvas below the overlay. The active tool's session gets the engine's pointer events
 // (tools/types.ts).
-import { useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { cls, DropZone } from '../../../design';
 import { Strip } from './anim/Strip';
 import { useAnimUpkeep } from './anim/upkeep';
@@ -101,6 +101,15 @@ function EditorView({ kit, onChange, onClose, onSaveShortcut, title, send, onMes
     else e.preventDefault();
     runCommand(c, store);
   };
+  // a button that disables itself when pressed (« Rétablir » on the last step) drops the focus on the page: the editor
+  // takes it back, so Ctrl+S, Ctrl+Z… keep working (a click in a window above, whose own controls keep it, is left)
+  const keepFocus = (e: PointerEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    if (!(e.target instanceof Node) || !el.contains(e.target)) return;
+    requestAnimationFrame(() => {
+      if (el.isConnected && el.ownerDocument.activeElement === el.ownerDocument.body) el.focus({ preventScroll: true });
+    });
+  };
   const keyUp = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === ' ') store.getState().engine?.space(false);
     if (e.key.startsWith('Arrow')) store.getState().endGesture();
@@ -114,6 +123,7 @@ function EditorView({ kit, onChange, onClose, onSaveShortcut, title, send, onMes
       aria-label="Dessin"
       onKeyDown={keyDown}
       onKeyUp={keyUp}
+      onPointerUp={keepFocus}
       onPaste={imports.onPaste}
       onBlur={e => {
         if (!e.currentTarget.contains(e.relatedTarget)) store.getState().engine?.space(false);

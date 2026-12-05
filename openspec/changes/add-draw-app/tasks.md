@@ -175,7 +175,7 @@ L'éditeur et l'application
 - [x] 6.10 [draw] [web] Effets Vitré et Grain (modèle, rendu, aperçu, Mixer, SVG grisé) ; tests
 - [x] 6.11 [web] Gomme : « Restaurer » sans liseré ; test au pixel
 - [x] 6.12 [web] 40 Mo vérifiés à l'import ; SVG importé avec ses textes et ses images `data:` ; tests
-- [ ] 6.13 [e2e] Étapes `draw/` : état de l'enregistrement et Ctrl+S, « Aucune », téléchargements animés (octets),
+- [x] 6.13 [e2e] Étapes `draw/` : état de l'enregistrement et Ctrl+S, « Aucune », téléchargements animés (octets),
       historique gardé après réouverture, Maj+clic sur une ligne de calque ; captures du kit
 - [ ] 6.14 [check] `openspec validate --strict` (`add-draw-app`, `fix-apng`), `pnpm check`, `pnpm build`, e2e `draw`,
       `run`, `polls`, `cards`, `decks` ; captures du contraste dans `.ai-docs/apps-004/round2/`

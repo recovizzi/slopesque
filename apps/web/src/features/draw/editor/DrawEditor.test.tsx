@@ -124,6 +124,25 @@ describe('the focus rule', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  test('a control that disables itself when pressed leaves the focus on the page: the editor takes it back', async () => {
+    const { root } = mount();
+    const button = document.createElement('button');
+    root.append(button);
+    button.focus();
+    button.blur(); // « Rétablir » on the last step disables itself: the browser drops the focus on the body
+    button.disabled = true;
+    fireEvent.pointerUp(button);
+    await vi.waitFor(() => expect(document.activeElement).toBe(root));
+    // a click in a window above (outside the editor's tree) is not the editor's
+    const field = document.createElement('input');
+    document.body.append(field);
+    field.focus();
+    fireEvent.pointerUp(field);
+    await new Promise(r => requestAnimationFrame(r));
+    expect(document.activeElement).toBe(field);
+    field.remove();
+  });
+
   test('while a text is written on the canvas, no shortcut', () => {
     const { root, onChange, engine } = mount();
     engine().writing = true;

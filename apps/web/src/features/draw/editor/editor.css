@@ -76,8 +76,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.draw-editor.is-narrow .draw-title {
+/* narrow: the title only gives way to the host's urgent word (a save failure), under the history's buttons, right of
+   the tools (which start at the same height: the pill would hide them) */
+.draw-editor.is-narrow .draw-title:not(:has([data-urgent])) {
   display: none;
+}
+.draw-editor.is-narrow .draw-title {
+  --draw-title-left: calc(var(--draw-edge) * 2 + var(--draw-bar));
+  top: var(--draw-row);
+  left: var(--draw-title-left);
+  max-width: calc(100% - var(--draw-title-left) - var(--draw-edge));
 }
 .draw-top {
   position: absolute;

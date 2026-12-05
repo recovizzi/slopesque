@@ -26,7 +26,9 @@ export interface DrawEditorProps {
   /** Ctrl+S (Cmd+S) with the focus: the host saves now and says so (the browser's own « save the page » prevented);
    *  absent: the key is not the editor's. The editor itself never saves: its host does, as it likes. */
   onSaveShortcut?(): void;
-  /** Top left: the work's name and state (the app: its project's name, « Enregistré » under it). */
+  /** Top left: the work's name and state (the app: its project's name, « Enregistré » under it). Hidden in a narrow
+   *  panel, unless it holds an element marked `data-urgent` (a save failure): then shown, to say that (see
+   *  `.dw-title[data-urgent]`, which keeps only the state). */
   title?: ReactNode;
   /** The round « envoyer » button of the host, bottom right (the app: its export window). */
   send?: ReactNode;
