@@ -8,6 +8,7 @@ import { narrowPanel } from './draw/narrow.mjs';
 import { openApp } from './draw/setup.mjs';
 import { reopen } from './draw/reopen.mjs';
 import { openPlayers } from './draw/setup.mjs';
+import { animatedOutputs, fromScratch, gifRange } from './draw/animation.mjs';
 import { chatFocus, colours } from './draw/colours.mjs';
 import { pencil, richtextReplace, svg } from './draw/integrations.mjs';
 import { outputs } from './draw/outputs.mjs';
@@ -41,6 +42,9 @@ await pencil({ m, h });
 await richtextReplace({ m });
 await svg(m);
 await small(L);
+await fromScratch(m);
+await gifRange(m);
+await animatedOutputs(m, h);
 
 await H.close();
 await L.close();

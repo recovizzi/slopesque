@@ -137,7 +137,7 @@ L'éditeur et l'application
 - [x] 4.9 [web] Calques : « Visible sur la sélection » (barre de plage réglable), « Mixer dans l'animation »
 - [x] 4.10 [web] Sorties animées : WebP animé (envois, téléchargement), GIF (gifenc dans un worker, palette commune,
       progression), PNG de l'image courante ; tailles estimées
-- [ ] 4.11 [e2e] Étapes `draw/` : importer un GIF, plage 8 → 20, texte visible sur la plage, mixer dans l'animation,
+- [x] 4.11 [e2e] Étapes `draw/` : importer un GIF, plage 8 → 20, texte visible sur la plage, mixer dans l'animation,
       animation depuis zéro (dupliquer, pelure), envoi animé lu animé par l'autre joueur ; captures
 - [ ] 4.12 [check] Vérifié : `pnpm check`, `pnpm build`, e2e `run` et `draw`
 
