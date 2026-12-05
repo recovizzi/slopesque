@@ -10,7 +10,7 @@
 //   mix/                  « Mixer », « Combiner », « Pixelliser »: the plan, then the result put in the document
 //   svg/                  the SVG of a vector document, and why a document cannot be one; an SVG file read
 //   anim/                 the animation: timeline queries and frame actions, delays, spans, still ↔ animated, cells
-//                         and stamps, frame recipes, import admission and re-timing, the animated WebP muxer
+//                         and stamps, frame recipes, import admission and re-timing, the WebP and APNG muxers
 //
 // Operations: flat named exports, pure `(doc, target…, args) → DrawDocument`. They share structure (a new root, a
 // new layer list, the touched layers new, the rest the same objects) and give back the SAME document when nothing
@@ -106,3 +106,5 @@ export * from './anim/admission.js';
 export * from './anim/import.js';
 export { muxAnimatedWebp, readStillWebp, WebpMuxError } from './anim/webp-mux.js';
 export type { MuxOptions, StillWebp, WebpFrame, WebpMuxErrorCode } from './anim/webp-mux.js';
+export { apngDelay, ApngMuxError, crc32, muxApng, readStillPng } from './anim/apng-mux.js';
+export type { ApngMuxErrorCode, PngFrame, StillPng } from './anim/apng-mux.js';

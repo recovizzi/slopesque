@@ -2,8 +2,8 @@
 // the server's limit for its usage (apps/server/src/media/formats.ts) — and how a kind of output is rendered. A `kind`
 // has one render function: `still` (a WebP of the editor's handle) or, for an animated work (two frames or more),
 // `animation` (an animated WebP at the output's size: its weight estimated when the window opens, the file made when
-// it is sent). Downloads: PNG, WebP, SVG for a still work; animated WebP, GIF and the current frame's PNG for an
-// animation (never an SVG).
+// it is sent). Downloads: PNG, WebP, SVG for a still work; for an animation (never an SVG) the animated WebP, the APNG,
+// the GIF (dithered unless « Tramage » is off) and the current frame as a PNG or a WebP.
 import { NAME } from '../../../../lib/emoji';
 import type { DrawEditorHandle, DrawInfo } from '../../editor';
 
@@ -56,17 +56,25 @@ export function emojiNameProblem(name: string, taken: readonly string[]): string
   return '';
 }
 
-/** A file to download: its label, its extension and how it is made (full size: « Libre » cropped to its content;
- *  `onProgress`: an animation's, from 0 to 1). */
+/** How a download is made: its progress (an animation's, from 0 to 1), the GIF's dithering. */
+export interface DownloadOptions {
+  dither: boolean;
+  onProgress?: (done: number) => void;
+}
+
+/** A file to download: its label, its extension and how it is made (full size: « Libre » cropped to its content). */
 export interface DownloadFormat {
-  value: 'png' | 'webp' | 'svg' | 'animated' | 'gif';
+  value: 'png' | 'webp' | 'svg' | 'animated' | 'apng' | 'gif';
   label: string;
   ext: string;
   /** Said under the formats when it is chosen. */
   note?: string;
-  make(handle: DrawEditorHandle, onProgress?: (done: number) => void): Promise<Blob>;
+  /** It has the « Tramage » switch (the GIF). */
+  dithers?: boolean;
+  make(handle: DrawEditorHandle, o: DownloadOptions): Promise<Blob>;
 }
 
+/** The work as a still, full size: a still work's picture, or an animation's current frame. */
 const full = (type: 'image/png' | 'image/webp') => (handle: DrawEditorHandle) =>
   handle.still({ maxSide: null, type, quality: 0.92, frame: null });
 
@@ -85,23 +93,37 @@ export const DOWNLOADS: readonly DownloadFormat[] = [
   },
 ];
 
-/** An animation's downloads: the animated WebP (advised: light, its transparency whole), the GIF, the current frame. */
+/** An animation's downloads: the animated WebP (advised: light, its transparency whole), the APNG (lossless, heavier),
+ *  the GIF (dithered by default), the current frame as a PNG or a WebP. */
 export const animatedDownloads = (frame: number): readonly DownloadFormat[] => [
   {
     value: 'animated',
     label: 'WebP animé',
     ext: 'webp',
-    make: (handle, onProgress) => handle.animation({ maxSide: null, as: 'webp', onProgress }),
+    note: 'WebP animé : léger, transparence entière. Certaines visionneuses n’en montrent que la première image : un navigateur le lit animé.',
+    make: (handle, o) => handle.animation({ maxSide: null, as: 'webp', onProgress: o.onProgress }),
+  },
+  {
+    value: 'apng',
+    label: 'APNG',
+    ext: 'png',
+    note: 'APNG : PNG animé, sans perte, transparence entière ; plus lourd',
+    make: (handle, o) => handle.animation({ maxSide: null, as: 'apng', onProgress: o.onProgress }),
   },
   {
     value: 'gif',
     label: 'GIF',
     ext: 'gif',
     note: 'GIF : 256 couleurs, transparence d’un bit',
-    make: (handle, onProgress) => handle.animation({ maxSide: null, as: 'gif', onProgress }),
+    dithers: true,
+    make: (handle, o) => handle.animation({ maxSide: null, as: 'gif', dither: o.dither, onProgress: o.onProgress }),
   },
   { value: 'png', label: `PNG (image ${frame})`, ext: 'png', make: full('image/png') },
+  { value: 'webp', label: `WebP (image ${frame})`, ext: 'webp', make: full('image/webp') },
 ];
 
+/** The formats of an animation made frame by frame (a progress bar while they are made). */
+export const ANIMATED_VALUES: readonly DownloadFormat['value'][] = ['animated', 'apng', 'gif'];
+
 /** Why an animation has no SVG. */
-export const ANIMATED_SVG = 'Une animation se télécharge en WebP ou en GIF';
+export const ANIMATED_SVG = 'Une animation se télécharge en WebP animé, en APNG ou en GIF';

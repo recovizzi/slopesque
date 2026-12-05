@@ -1,5 +1,5 @@
 // The page's side of the GIF worker (gif.worker.ts): a writer made for one file — a worker of its own, started only
-// then (gifenc is loaded with it), ended by `close`. Each call waits for the worker's answer, so one frame's pixels
+// then (gifenc is loaded with it), ended by `close`; its frames dithered (Floyd–Steinberg, dither.ts) or not. Each call waits for the worker's answer, so one frame's pixels
 // at most are on their way.
 import type { GifRequest, GifResponse } from './gif-protocol';
 
@@ -15,7 +15,7 @@ export interface GifWriter {
 
 type Body = GifRequest extends infer R ? (R extends GifRequest ? Omit<R, 'id'> : never) : never;
 
-export function workerGif(): GifWriter {
+export function workerGif(o: { dither: boolean }): GifWriter {
   const worker = new Worker(new URL('./gif.worker.ts', import.meta.url), { type: 'module' });
   const waiting = new Map<number, { resolve(b: Uint8Array | null): void; reject(e: Error): void }>();
   let next = 0;
@@ -38,7 +38,9 @@ export function workerGif(): GifWriter {
   return {
     sample: async img => void (await send({ kind: 'sample', data: img.data }, [img.data.buffer])),
     frame: async (img, ms) =>
-      void (await send({ kind: 'frame', data: img.data, w: img.width, h: img.height, ms }, [img.data.buffer])),
+      void (await send({ kind: 'frame', data: img.data, w: img.width, h: img.height, ms, dither: o.dither }, [
+        img.data.buffer,
+      ])),
     finish: async () => (await send({ kind: 'finish' })) ?? new Uint8Array(),
     close: () => worker.terminate(),
   };

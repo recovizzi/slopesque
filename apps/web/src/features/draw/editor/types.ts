@@ -59,20 +59,23 @@ export interface StillOptions {
   frame: Id | null;
 }
 
-export interface AnimationOptions {
+/** The animated file: an animated WebP, an APNG, or a GIF dithered (Floyd–Steinberg) or not. */
+export type AnimationFormat = { as: 'webp' } | { as: 'apng' } | { as: 'gif'; dither: boolean };
+
+export type AnimationOptions = AnimationFormat & {
   maxSide: number | null;
-  as: 'webp' | 'gif';
   /** How much is done, from 0 to 1. */
   onProgress?(done: number): void;
-}
+};
 
 export interface DrawEditorHandle {
   /** The document as it is now. */
   document(): DrawDocument;
   info(): DrawInfo;
   still(o: StillOptions): Promise<Blob>;
-  /** An animated document's animation: an animated WebP (looping, transparency kept) or a GIF (a common palette,
-   *  1-bit transparency); every frame of the timeline, its longest side at most `maxSide` — add-draw-app 4.10. */
+  /** An animated document's animation: an animated WebP (looping, transparency kept), an APNG (lossless, transparency
+   *  whole) or a GIF (a common palette, 1-bit transparency, dithered or not); every frame of the timeline, its longest
+   *  side at most `maxSide` — add-draw-app 4.10, 6.9. */
   animation(o: AnimationOptions): Promise<Blob>;
   /** The animated WebP's weight (bytes) at `maxSide`, estimated from a few frames. */
   animationWeight(o: { maxSide: number | null }): Promise<number>;

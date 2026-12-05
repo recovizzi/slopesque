@@ -1,9 +1,11 @@
 // The animation (tasks 4.11): an animation from nothing (the « Animation » switch, « Dupliquer », the onion skin,
 // Entrée plays, « , » and « . » step), a GIF of 14 frames from the home (a range with Maj, a text visible on it, its span
-// bar, « Mixer dans l’animation »), then sent to the chat and read animated by Hugo, downloaded as a GIF and an animated WebP.
+// bar, « Mixer dans l’animation »), then sent to the chat and read animated by Hugo, downloaded as a GIF (dithered by
+// default), an animated WebP and an APNG — their bytes read (frames, durations, loop) and decoded frame by frame in the
+// browser —, and its current frame as a still WebP.
 import fs from 'node:fs';
 import { check, shot, until } from '../lib.mjs';
-import { makeGif, parseGif, parseWebp } from './files.mjs';
+import { decodeFrames, makeGif, parseApng, parseGif, parseWebp } from './files.mjs';
 import { exportWindow, openExport, press, card } from './outputs.mjs';
 import { boardArea, centre, fromFile, layerNames, pane, toHome, tool } from './setup.mjs';
 
@@ -160,7 +162,7 @@ export async function animatedOutputs(p, h) {
     sent && (sent.animated || sent.frames > 1) && sent.frames >= 2,
     `draw: the server keeps it animated — the picture Hugo reads has ${sent?.frames} frames`,
   );
-  const download = async (format, parse) => {
+  const download = async format => {
     const out = card(f, 'Télécharger');
     await out.getByRole('group', { name: 'Format' }).getByRole('button', { name: format, exact: true }).click();
     const button = out.getByRole('button', { name: 'Télécharger', exact: true });
@@ -168,17 +170,47 @@ export async function animatedOutputs(p, h) {
     const done = p.page.waitForEvent('download', { timeout: 60000 });
     await button.click();
     const d = await done;
-    return { name: d.suggestedFilename(), info: parse(fs.readFileSync(await d.path())) };
+    return { name: d.suggestedFilename(), bytes: fs.readFileSync(await d.path()) };
   };
-  const gif = await download('GIF', parseGif);
+  const all100 = durations => durations.length === 14 && durations.every(ms => ms === 100);
+  /** Decoded by the panel's browser: 14 frames of 100 ms, looping forever, the picture changing from frame to frame. */
+  const plays = async (bytes, type, what) => {
+    const got = await decodeFrames(f, bytes, type);
+    check(
+      got.frames === 14 && got.animated && got.forever && all100(got.durations) && got.changes >= 10,
+      `draw: « Télécharger », ${what} — the browser decodes ${got.frames} frames of ${[...new Set(got.durations)]} ms, ${got.changes} changes, looping ${got.forever ? 'forever' : 'not forever'}`,
+    );
+  };
+  const out = card(f, 'Télécharger');
+  await out.getByRole('group', { name: 'Format' }).getByRole('button', { name: 'GIF', exact: true }).click();
   check(
-    gif.name.endsWith('.gif') && gif.info?.frames === 14,
-    `draw: « Télécharger », GIF — ${gif.name}, ${gif.info?.frames} frames of 14`,
+    (await out.getByRole('switch', { name: 'Tramage' }).getAttribute('aria-checked')) === 'true',
+    'draw: « Télécharger », GIF — « Tramage » is on by default',
   );
-  const webp = await download('WebP animé', parseWebp);
+  const gif = await download('GIF');
   check(
-    webp.name.endsWith('.webp') && webp.info?.animated && webp.info.frames === 14,
-    `draw: « Télécharger », WebP animé — ${webp.name}, ${webp.info?.frames} frames of 14`,
+    gif.name.endsWith('.gif') && parseGif(gif.bytes)?.frames === 14,
+    `draw: « Télécharger », GIF — ${gif.name}, ${parseGif(gif.bytes)?.frames} frames of 14`,
+  );
+  await plays(gif.bytes, 'image/gif', 'GIF');
+  const webp = await download('WebP animé');
+  const w = parseWebp(webp.bytes);
+  check(
+    webp.name.endsWith('.webp') && w?.animated && w.frames === 14 && all100(w.durations) && w.loop === 0,
+    `draw: « Télécharger », WebP animé — ${webp.name}: VP8X animated ${w?.animated}, ${w?.frames} ANMF of 14, ${[...new Set(w?.durations)]} ms, loop ${w?.loop}`,
+  );
+  await plays(webp.bytes, 'image/webp', 'WebP animé');
+  const apng = await download('APNG');
+  const a = parseApng(apng.bytes);
+  check(
+    apng.name.endsWith('.png') && a?.frames === 14 && a.plays === 0 && all100(a.durations) && a.seqOk && a.crcOk,
+    `draw: « Télécharger », APNG — ${apng.name}: acTL ${a?.frames} frames, plays ${a?.plays}, ${[...new Set(a?.durations)]} ms, sequence ${a?.seqOk}, CRCs ${a?.crcOk}`,
+  );
+  await plays(apng.bytes, 'image/png', 'APNG');
+  const still = await download(`WebP (image ${await at(pane(f))})`).catch(() => null);
+  check(
+    still?.name.endsWith('.webp') && parseWebp(still.bytes)?.animated === false,
+    `draw: « Télécharger », the current frame as a still WebP — ${still?.name}`,
   );
   await shot(p.page, '77c-draw-anim-export');
   await win.getByRole('button', { name: 'Fermer', exact: true }).click();
