@@ -116,3 +116,27 @@ describe('the one rule (glass.css)', () => {
     expect(onGlass(b)).toBe(true);
   });
 });
+
+describe('the hardened dark glass (openspec add-draw-motion, « Verre lisible sur tout fond »)', () => {
+  const [glassCss, buttonCss] = ['primitives/glass', 'primitives/button'].map(f =>
+    readFileSync(`src/design/${f}.css`, 'utf8'),
+  );
+  test('82 % of its tint, its secondary text at 90 % of its ink', () => {
+    expect(glassCss).toMatch(
+      /background: color-mix\(in srgb, var\(--glass-tint\) var\(--glass-opacity, 82%\), transparent\)/,
+    );
+    expect(glassCss).toMatch(/--muted: color-mix\(in srgb, var\(--on-color\) 90%, transparent\)/);
+  });
+  test('opaque and unblurred when the system asks for less transparency or more contrast', () => {
+    const rule =
+      glassCss.match(
+        /@media \(prefers-reduced-transparency: reduce\), \(prefers-contrast: more\) \{([^@]*)\n\}/,
+      )?.[1] ?? '';
+    expect(rule).toContain('--glass-opacity: 100%');
+    expect(rule).toContain('backdrop-filter: none');
+  });
+  test('what is on an accent fill reads --accent-text: the pressed xs button', () => {
+    expect(buttonCss).toMatch(/\.btn\.xs\[aria-pressed='true'\] \{[^}]*color: var\(--accent-text\);/);
+    expect(buttonCss).toMatch(/\.btn \{[^}]*color: var\(--btn-ink, var\(--accent-text\)\);/);
+  });
+});

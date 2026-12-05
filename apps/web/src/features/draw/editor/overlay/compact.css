@@ -27,18 +27,18 @@
 .draw-editor.is-narrow .draw-option-label {
   display: none;
 }
-/* a slider of the bar keeps its size (its value whole, never under the « ⋯ »): a short track */
+/* a slider of the bar: a short track that shrinks further before anything leaves the bar (its value stays whole) */
 .draw-editor.is-narrow .draw-options .draw-option {
-  flex: none;
+  flex: 0 1 auto;
 }
 .draw-editor.is-narrow .draw-option input[type='range'] {
-  flex: none;
-  width: 36px;
+  flex: 0 1 36px;
 }
 .draw-editor.is-narrow .draw-options-panel .draw-option-label {
   display: inline;
 }
 .draw-editor.is-narrow .draw-options-panel input[type='range'] {
+  flex: none;
   width: 96px;
 }
 @media (prefers-reduced-motion: reduce) {

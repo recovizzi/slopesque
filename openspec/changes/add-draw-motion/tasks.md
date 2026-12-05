@@ -11,13 +11,13 @@ d'isolation (une base, des seaux, un Redis et un décalage par agent).
 
 ## 1. M8b — Verre sombre durci, barres d'options à 360 px
 
-- [ ] 1.1 [web] `design/` : verre sombre à 82 %, `--muted` du verre à 90 % ; `.btn.xs[aria-pressed='true']` et le
+- [x] 1.1 [web] `design/` : verre sombre à 82 %, `--muted` du verre à 90 % ; `.btn.xs[aria-pressed='true']` et le
       bouton principal sur le verre lisent `--accent-text` ; `prefers-reduced-transparency` et `prefers-contrast: more` :
       verre opaque, sans flou ; tests ; `?kit` (captures avant / après sur un dessin blanc)
-- [ ] 1.2 [web] `Slider` : la valeur réserve la largeur de sa plus longue valeur ; dans une barre d'options, les
+- [x] 1.2 [web] `Slider` : la valeur réserve la largeur de sa plus longue valeur ; dans une barre d'options, les
       curseurs rétrécissent, puis le « ⋯ » de la barre ; chaque outil vérifié à 360 px et dans un panneau bas (le
       lissage « 60 » et « 100 » du pinceau) ; tests
-- [ ] 1.3 [e2e] Étape `draw/` : à 360 px et dans un panneau bas, pour chaque outil, aucun élément ne sort de sa barre
+- [x] 1.3 [e2e] Étape `draw/` : à 360 px et dans un panneau bas, pour chaque outil, aucun élément ne sort de sa barre
       d'options ; contraste mesuré du titre et des libellés sur une planche blanche (≥ 4,5:1)
 
 ## 2. M9a — Modèle v2 : schéma, migration, lentille, recette, limites

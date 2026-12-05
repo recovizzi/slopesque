@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // Slider: the value is a button; a click swaps in a number field; Enter or blur commits (clamped, at the step), Escape
 // and a non-number give up; the slider keeps its name and value for assistive technology.
+import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -92,6 +93,21 @@ describe('Slider', () => {
     const width = valueButton().style.getPropertyValue('--slider-chars');
     await userEvent.click(valueButton());
     expect(field().style.getPropertyValue('--slider-chars')).toBe(width);
+  });
+});
+
+describe('the value reserves its longest', () => {
+  test('the box is as wide as the longest of the bounds and the value, the unit and a margin included', () => {
+    const { rerender } = render(<Slider compact label="Lissage" min={0} max={100} value={6} onChange={() => {}} />);
+    const chars = () => Number(valueButton().style.getPropertyValue('--slider-chars'));
+    expect(chars()).toBe(4); // « 100 » and a margin, though the value is « 6 »
+    rerender(<Slider compact label="Lissage" min={0} max={100} unit=" %" value={6} onChange={() => {}} />);
+    expect(chars()).toBe(6); // « 100 % »
+  });
+  test('the value never shrinks, the track does (slider.css)', () => {
+    const css = readFileSync('src/design/composites/slider.css', 'utf8');
+    expect(css).toMatch(/\.slider-value \{[^}]*flex: none;/);
+    expect(css).toMatch(/\.slider > input\[type='range'\] \{[^}]*min-width: 0;/);
   });
 });
 

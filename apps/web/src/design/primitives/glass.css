@@ -11,12 +11,12 @@
    pressed) in the accent with its --accent-text icon, as the active tool. A Menu's tick is an accent disc there (the
    accent alone is too dark on the glass in the light theme). Its focus ring is light.
    An open menu or window lifts its glass above the other glass (z-index --z-pop).
-   Custom properties: --glass-opacity (the share of its tint, 72%; 100% = opaque). */
+   Custom properties: --glass-opacity (the share of its tint, 82%: hardened from 72% so that its text holds 4.5:1 over a pure white drawing; 100% = opaque). */
 .glass,
 .glass-tone {
   color-scheme: dark;
   --text: var(--on-color);
-  --muted: color-mix(in srgb, var(--on-color) 86%, transparent);
+  --muted: color-mix(in srgb, var(--on-color) 90%, transparent);
   --surface: var(--glass-tint);
   --surface-2: color-mix(in srgb, var(--on-color) 18%, transparent);
   --bg: color-mix(in srgb, var(--on-color) 10%, transparent);
@@ -31,7 +31,7 @@
   color: var(--text);
 }
 .glass {
-  background: color-mix(in srgb, var(--glass-tint) var(--glass-opacity, 72%), transparent);
+  background: color-mix(in srgb, var(--glass-tint) var(--glass-opacity, 82%), transparent);
   backdrop-filter: blur(12px) saturate(1.4);
   color: var(--on-color);
   box-shadow:
@@ -39,7 +39,7 @@
     var(--shadow-pop);
 }
 .btn.ghost.glass {
-  background: var(--btn-bg, color-mix(in srgb, var(--glass-tint) var(--glass-opacity, 72%), transparent));
+  background: var(--btn-bg, color-mix(in srgb, var(--glass-tint) var(--glass-opacity, 82%), transparent));
   color: var(--btn-ink, var(--on-color));
 }
 .icon-btn.glass:not([aria-pressed='true']):hover,
@@ -67,6 +67,13 @@
    of its own: what opens from one would sit under a glass placed later — Dessin's strip under the tools' menu) */
 .glass:has(.menu, .pop) {
   z-index: var(--z-pop);
+}
+/* the system asks for less transparency or more contrast: the glass is opaque and blurs nothing */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass {
+    --glass-opacity: 100%;
+    backdrop-filter: none;
+  }
 }
 @supports not (backdrop-filter: blur(1px)) {
   .glass {

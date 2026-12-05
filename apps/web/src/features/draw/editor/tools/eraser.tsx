@@ -21,7 +21,7 @@ import { IconButton, Segmented } from '../../../../design';
 import { eraseStroke, stampOnFrames } from '../anim/paint';
 import { EraserExample } from '../help/figures';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
-import { OptionSlider, type OptionsProps } from './option-parts';
+import { OptionSlider, OptionsMore, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
 import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './types';
 
@@ -98,25 +98,31 @@ function EraserOptionsBar({ compact }: OptionsProps): ReactNode {
         compact={compact}
         onChange={size => set({ size })}
       />
-      <OptionSlider
-        label="Dureté"
-        value={o.hardness}
-        min={0}
-        max={100}
-        unit=" %"
-        compact={compact}
-        onChange={hardness => set({ hardness })}
-      />
-      <Segmented
-        tone="glass"
-        label="Gomme"
-        value={o.mode}
-        onChange={mode => set({ mode })}
-        options={[
-          { value: 'erase', label: 'Effacer' },
-          { value: 'restore', label: 'Restaurer' },
-        ]}
-      />
+      <OptionsMore compact={compact}>
+        {inPanel => (
+          <>
+            <OptionSlider
+              label="Dureté"
+              value={o.hardness}
+              min={0}
+              max={100}
+              unit=" %"
+              compact={inPanel}
+              onChange={hardness => set({ hardness })}
+            />
+            <Segmented
+              tone="glass"
+              label="Gomme"
+              value={o.mode}
+              onChange={mode => set({ mode })}
+              options={[
+                { value: 'erase', label: 'Effacer' },
+                { value: 'restore', label: 'Restaurer' },
+              ]}
+            />
+          </>
+        )}
+      </OptionsMore>
       {one && isMasked(one) && !one.locked && (
         <IconButton
           size="sm"
