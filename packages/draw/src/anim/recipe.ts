@@ -11,7 +11,7 @@ import type { TextMeasure } from '../geometry/bounds.js';
 import { compView } from '../levels/lens.js';
 import type { Cell, CompLayer, DrawDocument, Frame, FramesLayer, Id, Layer, StampMode } from '../types.js';
 import { compFrameAt } from './comp-time.js';
-import { layerAt } from './motion.js';
+import { drawnAt, layerAt } from './motion.js';
 import { frameIndex, visibleAt } from './timeline.js';
 
 export interface StampStep {
@@ -82,7 +82,7 @@ function layerSteps(view: DrawDocument, l: Layer, index: number | null, o: Recip
     const inner = levelRecipe(compView(view, l), compFrameAt(view, l, index), o);
     return at.kind === 'comp' ? [{ kind: 'comp', layer: at, inner }] : [];
   }
-  return [{ kind: 'layer', layer: at, reveal: null }];
+  return drawnAt(view, l, index, o).map(d => ({ kind: 'layer', layer: d.layer, reveal: d.reveal }));
 }
 
 /** The recipe of a level (`view`: the project, or a composition seen as a document, levels/lens.ts) at its frame
