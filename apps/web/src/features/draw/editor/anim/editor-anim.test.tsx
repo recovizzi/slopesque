@@ -101,20 +101,45 @@ describe('a layer’s frames entries', () => {
     mount(doc);
     const name = doc.layers[1].name;
     const menu = openMenu(name);
-    expect(within(menu).getByRole('menuitem', { name: 'Visible sur la sélection (1)' })).toBeTruthy();
-    expect(within(menu).getByRole('menuitem', { name: 'Mixer dans l’animation (1)' })).toBeTruthy();
-    expect(within(menu).getByRole('menuitem', { name: 'Mixer dans toutes les images' })).toBeTruthy();
-    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Visible sur la sélection (1)' }));
+    const visible = within(menu).getByRole('group', { name: 'Visible' });
+    expect(within(visible).getByRole('menuitem', { name: 'sur toutes' }).getAttribute('aria-pressed')).toBe('true');
+    expect(within(menu).getByRole('menuitem', { name: 'Mixer dans l’animation (image 1)' })).toBeTruthy();
+    expect(within(menu).queryByRole('menuitem', { name: 'Mixer dans toutes les images' })).toBeNull();
+    fireEvent.click(within(visible).getByRole('menuitem', { name: 'sur la sélection' }));
     expect(screen.queryByRole('menu', { name: `Calque ${name}` })).toBeNull();
     const row = rowOf(name);
     expect(within(row).getByRole('button', { name: 'Première image du calque : 1' })).toBeTruthy();
     expect(within(row).getByRole('button', { name: 'Dernière image du calque : 1' })).toBeTruthy();
   });
 
+  test('« Mixer dans l’animation » on the scope: « Toutes » reaches every frame; one frame offers « Aussi sur »', () => {
+    const doc = withText(animated(3));
+    mount(doc);
+    const name = doc.layers[1].name;
+    const strip = screen.getByRole('region', { name: 'Frise des images' });
+    fireEvent.click(within(strip).getByRole('button', { name: 'Toutes' }));
+    fireEvent.click(
+      within(openMenu(name)).getByRole('menuitem', { name: 'Mixer dans l’animation (toutes les images)' }),
+    );
+    expect(screen.queryAllByText(name)).toHaveLength(0); // out of the list
+    expect(screen.queryByRole('group', { name: 'Aussi sur' })).toBeNull(); // every frame has it
+  });
+
+  test('« Mixer dans l’animation » on one frame: « Aussi sur » offers « toutes »', () => {
+    const doc = withText(animated(3));
+    mount(doc);
+    const name = doc.layers[1].name;
+    fireEvent.click(within(openMenu(name)).getByRole('menuitem', { name: 'Mixer dans l’animation (image 1)' }));
+    const chip = screen.getByRole('group', { name: 'Aussi sur' });
+    fireEvent.click(within(chip).getByRole('button', { name: 'toutes' }));
+    expect(screen.queryByRole('group', { name: 'Aussi sur' })).toBeNull();
+    expect(screen.getAllByRole('status').map(e => e.textContent)).toContain('2 images');
+  });
+
   test('none in a still project', () => {
     const doc = withText(withRects(1));
     mount(doc);
     const menu = openMenu(doc.layers[1].name);
-    expect(within(menu).queryByRole('menuitem', { name: /Visible sur la sélection/ })).toBeNull();
+    expect(within(menu).queryByRole('group', { name: 'Visible' })).toBeNull();
   });
 });

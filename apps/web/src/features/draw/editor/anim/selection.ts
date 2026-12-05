@@ -1,7 +1,7 @@
 // The strip's selection and its current frame, pure (spec draw-app « Animation : la frise »; animation.md § 2.2): the
 // selection is a span from key `a` to key `b` (one frame: a = b), its frames taken in the timeline's order (the
 // model's `frameRange`). A click chooses a frame (the current one and the selection); Maj + click spans from the
-// current frame to it; « Tout » chooses every frame; while the animation plays, a click moves the playhead only (one
+// current frame to it; while the animation plays, a click moves the playhead only (one
 // plays, one does not select). After any change of the document (an action, an undo), the frame and the keys are kept
 // valid: a frame that went is replaced by the one now at its place, keys that went by what is left of their span.
 import { frameIndex, frameRange, framesOf, orderedFrames, type DrawDocument, type Id } from '@slopesque/draw';
@@ -48,12 +48,6 @@ export function clickFrame(s: StripState, id: Id, shift: boolean): Partial<Strip
   if (s.playing) return { frame: id };
   if (shift && s.frame) return { frameKeys: { a: s.frame, b: id } };
   return { frame: id, frameKeys: { a: id, b: id } };
-}
-
-/** « Tout »: every frame (the current one stays). */
-export function chooseAll(doc: DrawDocument): Pick<StripState, 'frameKeys'> | null {
-  const frames = framesOf(doc);
-  return frames.length ? { frameKeys: { a: frames[0].id, b: frames[frames.length - 1].id } } : null;
 }
 
 /** A key of the bracket dragged to frame `to`: the other key stays (they may cross). */

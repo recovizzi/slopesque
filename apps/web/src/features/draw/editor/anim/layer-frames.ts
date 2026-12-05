@@ -1,27 +1,28 @@
 // A layer and the frames (spec draw-app « Animation : plages et mixage dans les images »; animation.md § 2.3), pure:
-// what the « ⋯ » of a non-animated layer offers in an animated project — « Visible sur la sélection (8 → 20) » (the
-// model's `setSpan`), « Visible sur toutes les images » (`clearSpan`) when it has a span, « Mixer dans l'animation »
-// on the strip's selection or on every frame (`mixIntoFrames`: stamped into an animated layer's cells, then out of
-// the list) —, and the operations themselves, on the layers the menu acts on (bottom first). Nothing for a profile
+// what the « ⋯ » of a non-animated layer offers in an animated project — the row « Visible : sur la sélection | sur
+// toutes » (the model's `setSpan` on the strip's selection, `clearSpan`), « Mixer dans l'animation » on the scope's
+// frames (`mixIntoFrames`: stamped into an animated layer's cells, then out of the list) —, and the operations themselves, on the layers the menu acts on (bottom first). Nothing for a profile
 // without animation, a still document, or an animated layer among them.
 import {
   clearSpan,
+  frameIndex,
   framesOf,
   mixIntoFrames,
   setSpan,
+  spanIndices,
   type DrawDocument,
   type EditorProfile,
   type Id,
+  type Layer,
 } from '@slopesque/draw';
 import { rangeText } from './selection';
 
 export interface FrameMenuModel {
-  /** « Visible sur la sélection (8 → 20) ». */
-  span: string;
-  /** One of them has a span: « Visible sur toutes les images ». */
-  clear: boolean;
-  /** « Mixer dans l'animation (8 → 20) »: on the selection (null: the selection is every frame, see `mixAll`). */
-  mix: string | null;
+  /** The row « Visible : sur la sélection | sur toutes »: what the layers show now (null: another span), and the
+   *  selection it would set (« 8 → 20 », for the tip). */
+  visible: { now: 'selection' | 'all' | null; selection: string };
+  /** « Mixer dans l'animation (8 → 20) »: on the scope's frames. */
+  mix: string;
   /** Why the layers can't be mixed into the frames (null: they can). */
   mixReason: string | null;
 }
@@ -39,28 +40,43 @@ export function mixInto(doc: DrawDocument, ids: readonly Id[], frames: readonly 
   return ids.reduce((d, id) => mixIntoFrames(d, id, frames), doc);
 }
 
+/** What a layer's span shows of `selection`: its span is exactly those frames, or it has none (every frame). */
+function visibleNow(doc: DrawDocument, layers: readonly Layer[], selection: readonly Id[]) {
+  const first = frameIndex(doc, selection[0]);
+  const last = frameIndex(doc, selection[selection.length - 1]);
+  const at = (l: Layer) => {
+    const s = spanIndices(doc, l);
+    if (s === 'all') return 'all';
+    return s !== 'none' && s.from === first && s.to === last ? 'selection' : null;
+  };
+  const now = layers.map(at);
+  return now.every(n => n === now[0]) ? now[0] : null;
+}
+
+/** The entries of a layer's « ⋯ » about the frames: the scope's frames (mixing), the strip's selection (its span). */
 export function frameMenu(
   doc: DrawDocument,
   ids: readonly Id[],
   profile: EditorProfile,
-  frames: readonly Id[],
+  scope: { frames: readonly Id[]; selection: readonly Id[] },
 ): FrameMenuModel | null {
   const all = framesOf(doc);
-  if (!profile.animation || !all.length || !frames.length) return null;
+  if (!profile.animation || !all.length || !scope.frames.length || !scope.selection.length) return null;
   const layers = doc.layers.filter(l => ids.includes(l.id));
   if (!layers.length || layers.some(l => l.kind === 'frames')) return null;
-  const range = `(${rangeText(doc, frames)})`;
-  const every = frames.length === all.length;
   const mixed =
     mixInto(
       doc,
       ids,
       all.map(f => f.id),
     ) !== doc;
+  const where =
+    scope.frames.length === all.length
+      ? 'toutes les images'
+      : `${scope.frames.length > 1 ? '' : 'image '}${rangeText(doc, scope.frames)}`;
   return {
-    span: `Visible sur la sélection ${range}`,
-    clear: layers.some(l => l.span !== null),
-    mix: every ? null : `Mixer dans l’animation ${range}`,
+    visible: { now: visibleNow(doc, layers, scope.selection), selection: rangeText(doc, scope.selection) },
+    mix: `Mixer dans l’animation (${where})`,
     mixReason: mixed
       ? null
       : doc.layers.some(l => l.kind === 'frames')

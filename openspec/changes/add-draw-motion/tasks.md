@@ -88,15 +88,15 @@ d'isolation (une base, des seaux, un Redis et un décalage par agent).
 
 ## 5. M10 — La frise simplifiée
 
-- [ ] 5.1 [web] Magasin : `scope` (Sélection à l'ouverture, par niveau), `scopeFrames` ; toutes les actions de la frise,
+- [x] 5.1 [web] Magasin : `scope` (Sélection à l'ouverture, par niveau), `scopeFrames` ; toutes les actions de la frise,
       le pinceau, la gomme, « Mixer dans l'animation », Durée… sur la portée ; tests
-- [ ] 5.2 [web] Le `Segmented` de la portée dans la frise ; à 360 px et replié, en tête du « ⋯ » et le badge ; « Tout »
+- [x] 5.2 [web] Le `Segmented` de la portée dans la frise ; à 360 px et replié, en tête du « ⋯ » et le badge ; « Tout »
       retiré ; tests de composant
-- [ ] 5.3 [web] « ⋯ » raccourci : le groupe titré « Ordre » dans le même menu, « Garder seulement… », libellés à la
+- [x] 5.3 [web] « ⋯ » raccourci : le groupe titré « Ordre » dans le même menu, « Garder seulement… », libellés à la
       portée ; tests
-- [ ] 5.4 [draw] [web] « Aussi sur » : `reapply` (tampon, durée), la pastille, un pas par bouton, les images cerclées et
+- [x] 5.4 [draw] [web] « Aussi sur » : `reapply` (tampon, durée), la pastille, un pas par bouton, les images cerclées et
       leur nombre ; tests
-- [ ] 5.5 [web] Plage : « Visible : sur la sélection | sur toutes » dans le menu d'un calque ; poignées (glisser,
+- [x] 5.5 [web] Plage : « Visible : sur la sélection | sur toutes » dans le menu d'un calque ; poignées (glisser,
       clavier) vérifiées ; tests
 
 ## 6. M11 — Interface givrée, bouton de thème, préférence, kit

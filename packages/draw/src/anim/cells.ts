@@ -143,6 +143,39 @@ export function stampFrames(
   return stamp(doc, frames, sel, element, mode);
 }
 
+/** The stamps `next` has that `prev` had not, each with the animated layer whose cells hold it (a stamp no cell holds
+ *  is left out): what « Aussi sur » refers to after a stroke or a « Mixer dans l'animation ». */
+export function addedStamps(prev: DrawDocument, next: DrawDocument): { layer: Id; stamps: Id[] }[] {
+  const fresh = Object.keys(next.stamps).filter(id => !(id in prev.stamps));
+  const out: { layer: Id; stamps: Id[] }[] = [];
+  for (const l of next.layers) {
+    if (l.kind !== 'frames') continue;
+    const held = new Set(Object.values(l.cells).flatMap(c => c.stamps));
+    const stamps = fresh.filter(id => held.has(id));
+    if (stamps.length) out.push({ layer: l.id, stamps });
+  }
+  return out;
+}
+
+/** The same stamps (not copies) added to more frames' cells of an animated layer, those already holding a stamp
+ *  skipped; a stamp the document no longer has, a locked layer, nothing to add: nothing changes. */
+export function restampFrames(doc: DrawDocument, id: Id, stamps: readonly Id[], ids: readonly Id[]): DrawDocument {
+  const layer = layerById(doc, id);
+  const live = stamps.filter(s => s in doc.stamps);
+  const sel = orderedFrames(doc, ids);
+  if (layer?.kind !== 'frames' || layer.locked || !live.length || !sel.length) return doc;
+  const cells = { ...layer.cells };
+  let changed = false;
+  for (const f of sel) {
+    const c: Cell = cells[f] ?? { base: { from: 'blank' }, stamps: [] };
+    const missing = live.filter(s => !c.stamps.includes(s));
+    if (!missing.length) continue;
+    cells[f] = { ...c, stamps: [...c.stamps, ...missing] };
+    changed = true;
+  }
+  return changed ? updateLayer(doc, id, () => ({ ...layer, cells })) : doc;
+}
+
 /** A cell to flatten: its layer, a frame showing it, the cell itself (as it was when it was rendered). */
 export interface FlattenTarget {
   layer: Id;

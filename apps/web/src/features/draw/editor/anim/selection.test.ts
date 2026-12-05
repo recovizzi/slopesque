@@ -1,11 +1,10 @@
-// The strip's selection rules: a click, Maj + click, « Tout », while playing; the frame and the keys followed after the
+// The strip's selection rules: a click, Maj + click, while playing; the frame and the keys followed after the
 // document changes; the selection's words.
 import { deleteFrames, everyOtherFrame, FULL_PROFILE, type DrawDocument } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { animated, frameIds } from '../test/anim';
 import { blank } from '../test/docs';
 import {
-  chooseAll,
   clickFrame,
   followFrames,
   framesWords,
@@ -41,11 +40,6 @@ describe('choosing frames', () => {
   test('while playing, a click moves the playhead only', () => {
     expect(clickFrame(at(2, [8, 12], true), f[5], false)).toEqual({ frame: f[5] });
     expect(clickFrame(at(2, [8, 12], true), f[5], true)).toEqual({ frame: f[5] });
-  });
-
-  test('« Tout »: every frame', () => {
-    expect(selectedFrames(doc, { ...at(4), ...chooseAll(doc) })).toEqual(f);
-    expect(chooseAll(blank())).toBeNull();
   });
 
   test('a key of the bracket dragged: the other one stays', () => {
