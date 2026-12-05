@@ -56,7 +56,7 @@ function useToolSession(store: EditorStore, tools: readonly ToolDef[]) {
   return session;
 }
 
-type ViewProps = Omit<DrawEditorProps, 'profile' | 'document' | 'blobs' | 'past' | 'handle'> & { kit: FabricKit };
+type ViewProps = Omit<DrawEditorProps, 'profile' | 'document' | 'blobs' | 'past' | 'handle' | 'kit'> & { kit: FabricKit };
 
 function EditorView({
   kit,
@@ -184,8 +184,8 @@ function EditorView({
   );
 }
 
-export function DrawEditor({ profile, document, blobs, past, handle, ...rest }: DrawEditorProps) {
-  const [kit] = useState(createFabric);
+export function DrawEditor({ profile, document, blobs, past, handle, kit: given, ...rest }: DrawEditorProps) {
+  const [kit] = useState(() => given ?? createFabric());
   const [store] = useState(() =>
     createEditorStore({
       profile,

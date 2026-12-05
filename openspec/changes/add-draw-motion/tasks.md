@@ -137,22 +137,22 @@ d'isolation (une base, des seaux, un Redis et un décalage par agent).
 
 - [x] 8.1 [web] Magasin : `level`, `levels` (mémoire par niveau), entrer, sortir (`fitParentTimeline`), Annuler et
       Rétablir qui changent de niveau ; Échap ; tests
-- [ ] 8.2 [web] Rendu récursif (`DrawRenderer` sur l'étape `comp`, échelle finale, image intermédiaire si masque, effet
+- [x] 8.2 [web] Rendu récursif (`DrawRenderer` sur l'étape `comp`, échelle finale, image intermédiaire si masque, effet
       ou opacité) ; `CompCache` (LRU en pixels, partagé, fermé avec l'éditeur) ; bandes statiques à la lecture ; tests
-- [ ] 8.3 [web] Le moteur : une composition comme objet image du niveau ; le reste estompé à 30 % ou caché
+- [x] 8.3 [web] Le moteur : une composition comme objet image du niveau ; le reste estompé à 30 % ou caché
       (`engine.rest`), liseré ; « Voir le reste » ; tests
-- [ ] 8.4 [web] `LevelBar` : le fil d'Ariane et « ✓ Appliquer » (infobulle au nom du parent), compact à 360 px, l'état
+- [x] 8.4 [web] `LevelBar` : le fil d'Ariane et « ✓ Appliquer » (infobulle au nom du parent), compact à 360 px, l'état
       urgent de l'hôte gardé ; tests de composant
-- [ ] 8.5 [web] La ligne d'une composition (icône, détail, badge ↻ / 1×, crans, fin hachurée, « coupée », images
+- [x] 8.5 [web] La ligne d'une composition (icône, détail, badge ↻ / 1×, crans, fin hachurée, « coupée », images
       sautées) ; son menu ; « Animer ce calque » / « Animer ensemble » (grisé avec sa raison) ; double-clic ; tests
-- [ ] 8.6 [web] Mixer cuit et Figer en images : la confirmation (images, poids estimé), le rendu des groupes, le poids
+- [x] 8.6 [web] Mixer cuit et Figer en images : la confirmation (images, poids estimé), le rendu des groupes, le poids
       revérifié, un pas ; « Mixer dans l'animation » d'une composition ; tests
-- [ ] 8.7 [web] Les limites : le message « 40 calques au plus dans le projet (40/40) » et « Mixer… », la profondeur ;
+- [x] 8.7 [web] Les limites : le message « 40 calques au plus dans le projet (40/40) » et « Mixer… », la profondeur ;
       tests
-- [ ] 8.8 [e2e] Banc `tests/e2e/bench/motion.mjs` (800 px, 150 images, trois évolutions, une composition à trois
+- [x] 8.8 [e2e] Banc `tests/e2e/bench/motion.mjs` (800 px, 150 images, trois évolutions, une composition à trois
       niveaux) : temps de rendu par image (médiane, p95), export WebP, mémoire du cache ; chiffres au journal ; le
       budget du cache ajusté
-- [ ] 8.9 [web] Aide : section « Composition » (le fil d'Ariane dessiné ; mixer des compositions : ne se rouvre plus) ;
+- [x] 8.9 [web] Aide : section « Composition » (le fil d'Ariane dessiné ; mixer des compositions : ne se rouvre plus) ;
       raccourcis (Échap remonte, double-clic) ; tests
 
 ## 9. M14 — Vérification

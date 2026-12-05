@@ -6,7 +6,7 @@
 // up to a power of two: never a small picture enlarged (no blur), never one remade for a small zoom change.
 // The cache, one per editor, shared by the interactive canvas and the off-screen renderer, closed with them: the
 // pictures by (composition and its version — its layers and timeline —, inner frame, the document's stamps, assets
-// and canvas, scale), a least-recently-used list bounded in PIXELS (`COMP_BUDGET`, set by the benchmark). Past the
+// and canvas, scale), a least-recently-used list bounded in PIXELS (`COMP_BUDGET`, tuned by the benchmark). Past the
 // budget, a picture is kept only in place of pictures not drawn for a while (`HOLD_MS`, longer than a timeline): a
 // composition longer than the budget keeps what fits, never chasing its own frames round after round. A
 // composition's older versions leave as soon as a new one is drawn. Each object keeps the picture it last drew, so
@@ -30,8 +30,10 @@ import { emptyBox, type BuildContext, type Built, type CompPictures } from './bu
 import type { CellCache } from './frames';
 import { recipeContext, stepObjects } from './steps';
 
-/** The pixels the pictures of compositions may hold together (≈ 32 Mpx: design.md § 13, set by the benchmark). */
-export const COMP_BUDGET = 32 * 1024 * 1024;
+/** The pixels the pictures of compositions may hold together: 24 Mpx (96 MB). The benchmark (tests/e2e/bench/
+ *  motion.mjs: 800 px, 150 frames, three levels) needs 1.6 Mpx on a screen of density 1, 7.9 Mpx at density 2 with
+ *  its export's: three times that leaves room for larger compositions without holding a panel's memory for nothing. */
+export const COMP_BUDGET = 24 * 1024 * 1024;
 /** A picture drawn this recently is never let go for another (longer than a timeline's 20 s). */
 export const HOLD_MS = 25_000;
 /** The longest side of a picture; a larger scale is brought under it. */

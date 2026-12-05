@@ -1,13 +1,14 @@
-// The drawing lab, in `pnpm dev` only (`?draw-lab`, left out of every build like the ?kit page): the editor alone on a
-// document a script gives, without a server, an account or a project store — for the screenshots of the editor's
-// states (tests/e2e/visual) and the benchmark of the playback and the exports (tests/e2e/bench/motion.mjs). A script
-// opens a document (`window.drawLab.open(json, { glass })`: read and migrated like a stored project) and drives the
-// editor as a person would, its handle renders the exports (`handle()`), and `kit` is a Fabric kit of its own (its
-// renderer, the memory of its caches). `?theme=light|dark` sets the page's theme, `?urgent` shows a failed save.
+// The drawing lab, in `pnpm dev` and the kit build only (`?draw-lab`, left out of the app's builds like the ?kit
+// page): the editor alone on a document a script gives, without a server, an account or a project store — for the
+// screenshots of the editor's states and the benchmark of the playback and the exports (tests/e2e/bench/motion.mjs).
+// A script opens a document (`window.drawLab.open(json, { glass })`: read and migrated like a stored project) and
+// drives the editor as a person would, its handle renders the exports (`handle()`), and `kit()` is the Fabric kit
+// the open editor draws with (its renderer, the memory of its compositions' pictures). `?theme=light|dark` sets the
+// page's theme, `?urgent` shows a failed save.
 import { useEffect, useRef, useState } from 'react';
 import { emptyDocument, FULL_PROFILE, parseDocument, type DrawDocument } from '@slopesque/draw';
 import { HoverTip, type GlassTone } from '../../../design';
-import { createFabric, DrawEditor, type DrawEditorHandle } from '../editor';
+import { createFabric, DrawEditor, type DrawEditorHandle, type FabricKit } from '../editor';
 
 export interface DrawLab {
   /** Opens a document (its JSON); resolves once the editor shows it. */
@@ -16,8 +17,8 @@ export interface DrawLab {
   handle(): DrawEditorHandle | null;
   /** The document as the editor has it now. */
   document(): DrawDocument | null;
-  /** A kit of the lab's own (a renderer and its caches, apart from the editor's). */
-  readonly kit: ReturnType<typeof createFabric>;
+  /** The kit the open editor draws with (a new one per opening). */
+  kit(): FabricKit;
 }
 
 declare global {
@@ -30,6 +31,7 @@ interface Opened {
   doc: DrawDocument;
   glass: GlassTone;
   n: number;
+  kit: FabricKit;
 }
 
 function Lab({ urgent }: { urgent: boolean }) {
@@ -37,10 +39,14 @@ function Lab({ urgent }: { urgent: boolean }) {
     doc: emptyDocument({ format: 'wide', background: null, animated: false }),
     glass: 'dark',
     n: 0,
+    kit: createFabric(),
   }));
   const handle = useRef<DrawEditorHandle>(null);
   const shown = useRef<(() => void) | null>(null);
-  const [kit] = useState(createFabric);
+  const kit = useRef(open.kit);
+  useEffect(() => {
+    kit.current = open.kit;
+  }, [open.kit]);
 
   useEffect(() => {
     window.drawLab = {
@@ -49,17 +55,14 @@ function Lab({ urgent }: { urgent: boolean }) {
           const r = parseDocument(json);
           if (!r.ok) return reject(new Error(r.issues.join('; ')));
           shown.current = resolve;
-          setOpen(was => ({ doc: r.doc, glass: o.glass ?? 'dark', n: was.n + 1 }));
+          setOpen(was => ({ doc: r.doc, glass: o.glass ?? 'dark', n: was.n + 1, kit: createFabric() }));
         }),
       handle: () => handle.current,
       document: () => handle.current?.document() ?? null,
-      kit,
+      kit: () => kit.current,
     };
-    return () => {
-      delete window.drawLab;
-      kit.renderer.dispose();
-    };
-  }, [kit]);
+    return () => void delete window.drawLab;
+  }, []);
 
   useEffect(() => {
     const done = shown.current;
@@ -71,6 +74,7 @@ function Lab({ urgent }: { urgent: boolean }) {
     <main className="draw-lab">
       <DrawEditor
         key={open.n}
+        kit={open.kit}
         profile={FULL_PROFILE}
         document={open.doc}
         blobs={new Map()}

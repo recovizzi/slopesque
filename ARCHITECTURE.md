@@ -488,18 +488,30 @@ l'image passe par `settleFrameEdit` (l'étape, toutes les étapes, le mouvement 
 actions de la frise sont bâties sur la vue du niveau (`on: 'level'`), le format sur le document (`on: 'root'`). Chaque
 niveau garde son image, sa sélection de frise, sa portée et ses calques choisis (`levels`) ; `enterLevel` /
 `leaveLevel` (`store/level-moves.ts` : sortir ajuste le parent, `fitParentTimeline`, en un pas) ; Annuler et Rétablir
-emmènent au niveau de leur pas.
+emmènent au niveau de leur pas. Les compositions dans l'éditeur sont dans `levels/` : la barre des niveaux
+(`LevelBar.tsx`, le `Breadcrumb` de `design/` et « ✓ Appliquer », à la place du titre), Échap (`escape.ts` : remonte
+quand rien d'autre n'a pris la touche) et le double-clic (`useOpenComp.ts`), le reste du projet (`rest.ts`, pur : les
+parties sous et sur la composition, à l'image du parent qui montre la sienne ; `useRest.ts` : leurs images rendues par
+`DrawRenderer.bitmap` et données au moteur), la ligne et le menu d'une composition (`CompRow.tsx`,
+`CompMenuItems.tsx`, `actions.ts` : « Animer ce calque », En boucle / Une fois), et la cuisson de ce qui varie dans le
+temps (`bake.ts` : le plan du modèle, quelques images pour estimer le poids, la confirmation `BakeConfirm.tsx`, puis
+toutes les images, en un pas).
 
 **Le moteur** est derrière une interface (`engine/types.ts`) : `DrawEngine` (la vue interactive : `mount`, `show(doc)`,
 `mode`, `select`, `preview`, `view`, `on(événements)`…) et `DrawRenderer` (les images hors écran : `still`, `layers`,
-`pixels`, `cell`). Un seul sens d'écriture : un geste finit dans Fabric → un événement en termes du document →
+`pixels`, `cell`, et `parts` / `bitmap` : des parties de recettes dans une boîte — une cuisson, le reste du projet). Un seul sens d'écriture : un geste finit dans Fabric → un événement en termes du document →
 l'éditeur en fait une opération du modèle → un nouveau document → `show` → Fabric se réconcilie par id et révision de
 calque. Le moteur montre la vue de l'image du niveau ouvert (un calque qui évolue replacé d'image en image,
 reconstruit quand son genre change) ; un geste de rotation rapporte son angle cumulé (`transformed(changes, turned)`,
 `fabric/turning.ts`). Ce qu'il peint autour des calques est dans `fabric/painting.ts` : la planche, le **reste** du
 projet autour d'une composition (`rest`, deux images à 30 %), le chemin d'une évolution (`Preview.motion`,
 `fabric/motion.ts`), les marques ; une composition est dessinée par le `CompPictures` du kit (`fabric/index.ts`,
-`KitCaches.comps` ; sans lui, une boîte vide). Le moteur ne modifie jamais le document. `editor/fabric/` est le seul dossier qui importe `fabric`
+`KitCaches.comps` ; sans lui, une boîte vide) : `fabric/comps.ts`, UNE image par composition, sa recette à l'image
+qu'elle montre dessinée par `fabric/steps.ts`, à l'échelle où elle est dessinée (lue sur le contexte, arrondie à une
+puissance de deux), gardée dans un LRU borné en pixels (`COMP_BUDGET`, 24 Mpx, réglé par `tests/e2e/bench/motion.mjs`)
+qui ne chasse jamais une image dessinée récemment ; le rendu hors écran (`fabric/renderer.ts`) dessine les recettes et
+garde les bandes immobiles d'une image (`fabric/bands.ts`). Une page de développement, `?draw-lab` (`draw/lab/` : `pnpm
+dev` et la construction du kit), monte l'éditeur seul sur un document qu'un script donne : captures et banc d'essai. Le moteur ne modifie jamais le document. `editor/fabric/` est le seul dossier qui importe `fabric`
 (`FabricEngine.ts`, `renderer.ts`) ; paper.js (les booléens), à la demande, seulement dans `editor/geometry/`. Les
 couleurs du moteur viennent des jetons (`engine/theme.ts`), jamais d'une constante.
 
