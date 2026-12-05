@@ -104,6 +104,25 @@ seul mécanisme**, pas trois façons faites à la main.
     durées…).
 25. Un éditeur **réutilisable** par une future activité, aux fonctions limitées ; un code sans déclaration sur mesure.
 
+**Premiers tests (2026-12-05)** — « pour une première version c'est très bon » ; à corriger :
+
+26. **Contraste sur le verre** : le menu « Plus d'outils » (blanc sur blanc), le bouton « sélectionner un trait » du
+    pinceau et la pelure d'oignon (fond blanc au lieu du bleu des outils actifs) ; corriger à la racine, une fois, et
+    vérifier tous les sous-réglages, menus et panneaux.
+27. **Enregistrement automatique**, accepté (« déjà explicite ») : plus de bouton « Enregistrer », l'état de la
+    sauvegarde montré clairement.
+28. **Formes** : les formes de base manquantes, le cœur d'abord, puis seulement les vraiment utiles, sans entasser.
+29. **Curseurs** : cliquer sur la valeur pour la saisir.
+30. **Pelure d'oignon** : un libellé français correct, et le même défaut de fond blanc.
+31. **Couleur « Aucune »** (transparente), pour des formes sans fond, juste à gauche de la pipette dans le nuancier.
+32. **Téléchargements** : le WebP animé n'était pas animé ; l'image courante aussi en WebP ; l'**APNG** en sortie de
+    l'animation (MEDIA-002).
+33. **Visionneuse** : le téléchargement d'un WebP animé doit garder l'animation (MEDIA-002, change `fix-apng`).
+34. **Historique gardé avec le projet** : au moins les **10 dernières actions**, même après fermeture.
+35. **Les manques mis de côté, faits maintenant** : Vitré et Grain, la limite de 40 Mo à l'import, le SVG importé avec
+    ses textes et ses images, le GIF tramé, le liseré après « Restaurer » ; Maj+clic sur un calque prouvé en e2e.
+36. Les autres « à confirmer » du premier rapport sont **validés** (« pour le reste c'est très bon »).
+
 ## Choix par défaut (à confirmer par l'utilisateur)
 
 Les huit recommandations de la maquette, prises comme validées avec elle :
@@ -114,7 +133,7 @@ Les huit recommandations de la maquette, prises comme validées avec elle :
 3. **La gomme est un masque, partout** (image, encre, forme, vecteur, texte) ; « Pixelliser » pour de vrais pixels.
 4. **Les traits vont dans un calque « Encre »** (chacun y reste un objet) ; Maj + trait : un nouveau calque d'encre.
 5. **Les opérations booléennes dès la V1** (paper.js chargé à la demande).
-6. **Effets V1 : Ombre, Dégradé, Flou** ; **Vitré et Grain plus tard** (visibles, désactivés, « Bientôt »).
+6. **Effets V1 : Ombre, Dégradé, Flou**, puis **Vitré et Grain** (décision 35, 2026-12-05).
 7. **Le chat se replie** quand Dessin s'ouvre sur un panneau de moins de 900 px ; rouvert à la main, Dessin ne le
    replie plus.
 8. **Les envois animés en WebP animé** ; le GIF seulement au téléchargement.
@@ -127,7 +146,7 @@ Et ceux de ce changement :
    vide.
 10. **Dans une image du calque animé**, un trait du pinceau ou de la gomme y est **tamponné** (Annuler le reprend ; il
     ne se reprend plus seul) ; pour un élément modifiable, un calque visible sur une plage.
-11. **L'historique n'est pas gardé** : rouvrir un projet repart d'un historique vide.
+11. ~~L'historique n'est pas gardé~~ : remplacé par la décision 34 (les 10 derniers pas gardés avec le projet).
 12. **Notre propre sélecteur de couleur** (carré, teinte, opacité, code) plutôt que react-colorful (sa feuille de
     style injectée échappe aux jetons et aux règles de la bibliothèque).
 13. **Le fond** : blanc, noir, crème, bleu clair, transparent, et « Autre… » (le sélecteur).
@@ -145,14 +164,33 @@ Et ceux de ce changement :
 20. **Un projet trop lourd** : un import ou un mixage qui ferait dépasser 40 Mo est refusé, avec un message ; rien
     n'est perdu.
 
+Et ceux des retours du 2026-12-05 :
+
+21. **Les formes ajoutées** : triangle (qui remplit sa boîte, le polygone étant régulier), cœur, bulle de bande
+    dessinée ; rien d'autre (une croix, un nuage, un éclair… se dessinent à la plume ; le rectangle arrondi existe déjà
+    par ses coins).
+22. **« Aucune » en principale et en secondaire** : pas d'intérieur, pas de contour, les deux permis ; le pot avec
+    « Aucune » vide l'intérieur ; le **pinceau et le texte** prennent alors l'autre couleur (le noir si les deux sont
+    « Aucune »).
+23. **Ctrl+S** enregistre tout de suite et le confirme par un Toast.
+24. **L'historique gardé** : les 10 derniers pas d'annulation (pas les rétablissements), dans les 40 Mo du projet ; au
+    besoin, les plus vieux tombent plutôt que de refuser un enregistrement.
+25. **Le GIF tramé par défaut** (Floyd–Steinberg ; un interrupteur « Tramage » l'enlève) : les aplats aux couleurs
+    exactes de la palette restent nets, les dégradés et les photos perdent leurs bandes.
+26. **L'APNG** est un téléchargement seulement : un envoi part toujours en WebP animé (le serveur ne garde que du WebP).
+27. **Vitré** floute ce qui est sous le calque, dans sa forme, teinté de sa couleur ; **Grain** est un bruit fixe (le
+    même à chaque rendu) ; ce sont deux effets de pixels : ils grisent le SVG (avec leur raison), et Mixer les cuit.
+28. **Un texte de SVG importé** prend la police du Dessin de sa famille quand la sienne n'y est pas.
+
+
 ## Hors périmètre / plus tard
 
 - Paquets de cartes : « Utiliser comme atout / comme dos » depuis l'export.
 - Stylet, pression, tactile (gestes à deux doigts).
 - Vectoriser le texte (opentype.js), un texte le long d'un chemin.
-- Vitré, Grain, autres textures ; palette par image, tramage et GIF optimisé.
+- D'autres textures que le Grain ; une palette par image et un GIF optimisé (le tramage est fait, décision 35).
 - Coller un SVG copié d'un autre logiciel.
-- Un historique visible (la liste des 50 pas), un historique gardé.
+- Un historique visible (la liste des 50 pas) ; Rétablir après réouverture.
 - Des modèles de départ (carte d'anniversaire, emoji, sticker avec contour).
 - Animation : réordonner les images en les glissant, mouvement entre deux clés, import d'une vidéo.
 - Dessin à plusieurs : non, comme le Texte riche.

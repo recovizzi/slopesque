@@ -59,8 +59,9 @@ Les projets SHALL être gardés sur l'appareil (IndexedDB), par serveur et par c
 au plus ; un projet MUST être supprimé **30 jours après sa dernière ouverture**, Dessin ouverte ou non (l'entretien
 des applications). Fermer Dessin MUST garder les projets. Le panneau MUST demander un stockage persistant au premier
 projet. Les images importées MUST être recompressées sur l'appareil (WebP 0,90, côté ≤ 2048 et ≤ 2 × le plus grand
-côté de la planche). Un import ou un mixage qui ferait dépasser 40 Mo MUST être refusé avec un message (« Ce projet
-dépasse 40 Mo. »). Plus de place sur l'appareil MUST être dit (« Plus de place sur cet appareil : supprime un
+côté de la planche). Un import ou un mixage qui ferait dépasser 40 Mo MUST être refusé **au moment de l'import** (ou du
+mixage), avant d'entrer dans le projet, avec un message (« Ce projet dépasse 40 Mo. ») ; l'historique gardé avec le
+projet compte dans ces 40 Mo, mais ne fait jamais refuser un enregistrement : ses plus vieux pas tombent d'abord. Plus de place sur l'appareil MUST être dit (« Plus de place sur cet appareil : supprime un
 projet. ») sans perdre le travail, gardé en mémoire ; sans IndexedDB (une fenêtre privée), Dessin MUST travailler en
 mémoire seulement et le dire sur l'accueil et dans l'éditeur (« Pas de stockage sur cet appareil : télécharge ton
 dessin pour le garder. »). Seul ce qui est envoyé part au serveur.
@@ -69,24 +70,40 @@ dessin pour le garder. »). Seul ce qui est envoyé part au serveur.
 - **WHEN** Léa ferme Dessin, puis la rouvre le lendemain
 - **THEN** ses projets sont là, inchangés
 
+#### Scenario: Une image de trop
+- **WHEN** Léa, dont le projet pèse 38 Mo, dépose une photo qui pèserait 3 Mo une fois recompressée
+- **THEN** la photo n'entre pas dans le projet, et le message « Ce projet dépasse 40 Mo. » le dit ; rien d'autre ne
+  change
+
 #### Scenario: Le ménage des 30 jours
 - **WHEN** Léa ouvre le panneau 31 jours après avoir ouvert un projet pour la dernière fois, sans ouvrir Dessin
 - **THEN** ce projet et ses images sont supprimés de l'appareil
 
 ### Requirement: Enregistrement
-Un projet SHALL s'enregistrer seul **1 s après le dernier changement**, quand le panneau se cache ou se ferme, et
-quand on ferme l'éditeur ; « **Enregistrer** » MUST le faire tout de suite. L'état (« Enregistré », « Enregistrement… »)
-MUST être sous le nom du projet, en haut à gauche ; un clic sur le nom MUST le renommer. Fermer l'éditeur ne demande
-rien : rien n'est perdu.
+Un projet SHALL s'enregistrer **seul** : **1 s après le dernier changement**, quand le panneau se cache ou se ferme, et
+quand on ferme l'éditeur. Il n'y a **pas de bouton « Enregistrer »**. L'état de l'enregistrement MUST être montré sous
+le nom du projet, en haut à gauche, lisible sur le verre : « Enregistré », « Enregistrement… », ou l'échec avec sa
+raison (appareil plein, 40 Mo) et un bouton « **Réessayer** » ; sans stockage, que rien n'est gardé. Ctrl+S (Cmd+S),
+l'éditeur ayant le focus, MUST enregistrer tout de suite et le confirmer par un Toast (« Projet enregistré ») ou dire
+l'échec ; le navigateur ne propose pas d'enregistrer la page. Un clic sur le nom MUST le renommer. Fermer l'éditeur ne
+demande rien : rien n'est perdu.
 
 #### Scenario: Fermer aussitôt
 - **WHEN** Léa trace un trait puis clique tout de suite sur Fermer
 - **THEN** l'accueil montre le projet avec ce trait dans son aperçu
 
+#### Scenario: Ctrl+S
+- **WHEN** Léa trace un trait puis appuie aussitôt sur Ctrl+S
+- **THEN** l'état passe à « Enregistré » sans attendre, et un Toast dit « Projet enregistré »
+
+#### Scenario: Un échec, puis Réessayer
+- **WHEN** l'appareil est plein au moment d'enregistrer, puis Léa libère de la place et clique « Réessayer »
+- **THEN** l'état disait l'échec avec sa raison ; il passe à « Enregistré »
+
 ### Requirement: Habillage de l'éditeur
 L'éditeur SHALL poser son interface **par-dessus le canevas, fixée au panneau** (jamais à l'image) :
 - **en haut à gauche** : le nom du projet et son état ;
-- **en haut à droite** : Annuler, Rétablir, **Enregistrer**, **Aide** (i), **Fermer**, à la **même hauteur** (36 px) ;
+- **en haut à droite** : Annuler, Rétablir, **Aide** (i), **Fermer**, à la **même hauteur** (36 px) ;
 - **contre le bord gauche** : la colonne des outils principaux, puis « ⋯ » (les outils rares, ouvert vers la droite) ;
   l'outil actif est un **rond d'accent qui glisse** de l'ancien outil au nouveau (son bord avant d'abord, l'arrière
   suit avec un léger rebond) ;
@@ -96,9 +113,17 @@ L'éditeur SHALL poser son interface **par-dessus le canevas, fixée au panneau*
 - **contre le bord droit** : le panneau des calques, puis les ronds : zoom (− / % / +), grille, **envoyer**.
 
 Toutes ses commandes MUST avoir la même hauteur (36 px), les icônes des ronds centrées. Aucune phrase d'explication :
-des libellés et des infobulles seulement. La planche MUST se centrer dans la place libre entre les outils et les
+des libellés et des infobulles seulement. Sur le verre, **tout MUST rester lisible**, dans les deux thèmes : un menu, un
+popover, un nuancier, un panneau ou une fenêtre ouverts depuis l'habillage portent le même fond sombre que ses barres
+(texte et icônes clairs), et un choix actif ou un bouton enfoncé (un outil, une option, la pelure d'oignon) est
+toujours à l'**accent**, jamais un fond blanc (le ton « verre » de la bibliothèque, une seule règle). La planche MUST se centrer dans la place libre entre les outils et les
 calques, ce qui la dépasse sous un voile. Les menus et le nuancier s'ouvrent depuis leur bouton, le tiroir des calques
 monte, les deux couleurs se croisent à l'échange ; sous « réduire les animations », rien ne bouge et le rond saute.
+
+#### Scenario: Le menu « Plus d'outils » en thème clair
+- **WHEN** Léa, en thème clair, ouvre « ⋯ » dans la colonne des outils
+- **THEN** le menu a le fond sombre des barres, ses libellés, icônes et raccourcis clairs ; l'outil actif y est coché
+  à l'accent
 
 #### Scenario: Changer d'outil
 - **WHEN** Léa est sur Sélection et appuie sur B
@@ -149,15 +174,24 @@ vecteur non. Les flèches déplacent d'1 px, Maj + flèche de 10 px. Un calque v
 - **THEN** l'angle avance par pas de 15°
 
 ### Requirement: Formes
-L'outil **Formes** (U ; R, O, L, Maj+L) SHALL dessiner un rectangle, une ellipse, un polygone, une étoile, une ligne
-ou une flèche, un calque par forme, l'intérieur à la **couleur principale**, le contour à la **secondaire** ; Maj :
-carré, cercle, angle par 15° ; Alt : depuis le centre. Ses options : le genre, l'épaisseur du contour, les coins, le
-nombre de côtés ou de branches. Une forme reste paramétrique jusqu'à la première retouche de ses points (elle devient
-alors un vecteur).
+L'outil **Formes** (U ; R, O, L, Maj+L) SHALL dessiner, dans cet ordre, un rectangle, une ellipse, un **triangle**, un
+polygone (de 3 à 12 côtés), une étoile, un **cœur**, une **bulle** (de bande dessinée, sa pointe en bas à gauche), une
+ligne ou une flèche, un calque par forme, l'intérieur à la **couleur principale**, le contour à la **secondaire** ;
+Maj : proportions gardées (carré, cercle, cœur…), angle par 15° ; Alt : depuis le centre. Le triangle et la bulle
+remplissent leur boîte (le polygone est régulier). Ses options : le genre, l'épaisseur du contour, les coins (rectangle,
+bulle), le nombre de côtés ou de branches. Une forme reste paramétrique jusqu'à la première retouche de ses points
+(elle devient alors un vecteur dont l'outil Points montre et déplace chaque point, courbes comprises) ; elle se mixe,
+se combine et s'écrit en SVG comme les autres. Pas d'autres formes : celles-ci couvrent les besoins courants d'un
+dessin, d'un sticker et d'une bande dessinée.
 
 #### Scenario: Un rectangle
 - **WHEN** la principale est jaune, la secondaire bleue, et Léa trace un rectangle
 - **THEN** un calque « Rectangle 1 » apparaît, rempli de jaune, bordé de bleu
+
+#### Scenario: Un cœur qu'on retouche
+- **WHEN** Léa choisit le cœur, le trace avec Maj, puis prend l'outil Points et tire le creux du haut
+- **THEN** un calque « Cœur 1 » aux proportions gardées apparaît ; avec Points, il devient un vecteur dont le creux
+  suit le pointeur, ses courbes gardées
 
 ### Requirement: Plume et points
 La **Plume** (P) SHALL tracer un vecteur point par point : un clic fait un angle, glisser tire une courbe ; cliquer le
@@ -203,7 +237,8 @@ nom dans sa police. Les polices MUST être chargées avant de peindre.
 ### Requirement: Gomme en masque
 La **Gomme** (E) SHALL gommer sans rien perdre : elle dessine un **masque** sur le calque choisi, sinon sur celui sous
 le pointeur, quel que soit son genre (image, encre, forme, vecteur, texte, animation). « Effacer » et « Restaurer »
-(qui repeint ce qui était gommé) se choisissent dans la barre d'options, avec la taille et la dureté. Le texte reste un
+(qui repeint ce qui était gommé) se choisissent dans la barre d'options, avec la taille et la dureté ; « Restaurer »
+passé sur toute une zone gommée MUST la rendre **exactement** (aucun liseré ni voile au bord de l'ancien gommage). Le texte reste un
 texte, le vecteur garde ses points. Le fond de la planche (ou le damier) apparaît là où l'on gomme. « Pixelliser »
 puis « Mixer » en image cuisent le masque.
 
@@ -259,9 +294,20 @@ dessinés s'aimantent de même. Ctrl maintenu pendant un geste MUST l'en dispens
 L'éditeur SHALL tenir une couleur **principale** et une **secondaire** : la principale pour l'intérieur des formes,
 le pinceau et le pot ; la secondaire pour les contours et le texte. Un clic sur l'une MUST ouvrir un nuancier (le
 sélecteur 2D, 16 couleurs rapides, les 8 dernières, la pipette, le code) ; avec des calques choisis, changer la
-couleur MUST les recolorer selon la même règle. **X** (ou son bouton) MUST les échanger ; **D** (ou son bouton) MUST
+couleur MUST les recolorer selon la même règle. Le nuancier MUST offrir « **Aucune** » (transparente), une pastille en
+damier barrée d'un trait rouge, **juste à gauche de la pipette**, en haut à droite, bien visible ; elle vaut pour la
+principale comme pour la secondaire, et la couleur montrée dans la barre est alors ce damier barré. Une forme ou un
+vecteur tracé avec « Aucune » en principale n'a **pas d'intérieur** ; avec « Aucune » en secondaire, **pas de contour**
+(les deux à la fois sont permis : la forme ne se voit plus que choisie, par son cadre) ; le pot avec « Aucune »
+**vide l'intérieur** de ce qu'il touche. Le pinceau et le texte, qui ont besoin d'une encre, prennent alors l'autre
+couleur (le noir si les deux sont « Aucune »). Les rendus, les envois et le SVG MUST respecter « Aucune » (pas de
+`fill` ou de `stroke` peint : `none`). **X** (ou son bouton) MUST les échanger ; **D** (ou son bouton) MUST
 mettre noir et blanc en gardant les couleurs d'avant, et **D encore** les rendre ; le bouton reste enfoncé tant que le
 noir et blanc vient de D (infobulle « Reprendre les couleurs d'avant »). Les couleurs sont gardées avec le projet.
+
+#### Scenario: Une forme sans intérieur
+- **WHEN** Léa choisit « Aucune » en principale, garde le rouge en secondaire, et trace une ellipse
+- **THEN** l'ellipse n'est qu'un contour rouge ; ce qui est dessous se voit au travers, à l'écran, en PNG et en SVG
 
 #### Scenario: D, puis D
 - **WHEN** la principale est rose, la secondaire verte, et Léa appuie sur D, puis encore sur D
@@ -270,19 +316,26 @@ noir et blanc vient de D (infobulle « Reprendre les couleurs d'avant »). Les c
 ### Requirement: Couleur avancée et effets
 Un **double-clic** sur une couleur (ou le bouton « Couleur avancée » de son nuancier) SHALL ouvrir la couleur
 avancée : le code hexa avec l'opacité, et des **effets** cochés et réglés, appliqués aux calques choisis : **Ombre**
-(décalage, flou, couleur), **Dégradé** (de la principale à la secondaire, angle, linéaire ou radial) et **Flou** ;
-**Vitré** et **Grain** sont montrés « Bientôt ». Un aperçu sur damier suit le réglage ; « Appliquer » pose la couleur
+(décalage, flou, couleur), **Dégradé** (de la principale à la secondaire, angle, linéaire ou radial), **Flou**,
+**Vitré** (un verre dépoli : ce qui est sous le calque, dans sa forme, est flouté et teinté de sa couleur, à l'opacité
+réglée ; force du flou réglable) et **Grain** (un bruit fixe, d'intensité et de taille réglables, posé sur le calque
+dans sa forme, le même à chaque rendu). Un aperçu sur damier suit le réglage ; « Appliquer » pose la couleur
 et les effets en un seul pas. Un effet reste réglable sur son calque.
 
 #### Scenario: Une ombre
 - **WHEN** Léa choisit un texte, double-clique la secondaire, coche « Ombre » et règle son flou
 - **THEN** le texte porte l'ombre, toujours modifiable
 
+#### Scenario: Un rectangle vitré
+- **WHEN** Léa pose un rectangle blanc à 40 % sur une photo, coche « Vitré » et règle sa force
+- **THEN** la photo est floutée sous le rectangle seulement, éclaircie de blanc ; le rectangle reste une forme
+  modifiable ; Mixer ou exporter cuit cet effet en pixels, et le SVG est grisé (« L'effet Vitré ne passe pas en SVG »)
+
 ### Requirement: Mixer, combiner, pixelliser
 « **Mixer** » SHALL figer les calques choisis en un seul, **exactement à sa place** (position, angle, taille ; pixels
 entiers pour une image) : des vecteurs, formes, textes et traits sans pixels donnent **un vecteur composé** dont chaque
 morceau garde ses points et ses couleurs ; dès qu'il y a une image, une zone floue, un gommage, un effet de pixels (flou,
-dégradé) ou des opacités ou des effets différents, **une image** (masques, effets et opacité cuits). Les calques cachés
+dégradé, vitré, grain) ou des opacités ou des effets différents, **une image** (masques, effets et opacité cuits). Les calques cachés
 ne sont pas mixés ; un calque animé se mixe par « Mixer dans l'animation ». **Combiner** (union, soustraction,
 intersection, exclusion) MUST faire, de vecteurs non gommés, un seul chemin aux couleurs du calque du dessus.
 « **Pixelliser** » MUST faire d'un calque une image à sa place, son angle gardé et ses poignées dans son sens.
@@ -294,11 +347,19 @@ intersection, exclusion) MUST faire, de vecteurs non gommés, un seul chemin aux
 ### Requirement: Annuler et rétablir
 Annuler (Ctrl+Z) et Rétablir (Ctrl+Maj+Z, Ctrl+Y) SHALL couvrir **50 pas** : chaque geste fini (relâcher, valider la
 plume, quitter un texte, une option réglée, un mixage) en est un. L'historique MUST être borné en mémoire (les plus
-vieux pas tombent au-delà) et n'est **pas** gardé : un projet rouvert commence sans historique.
+vieux pas tombent au-delà). Les **10 derniers pas d'annulation** au moins MUST être **gardés avec le projet** (sur
+l'appareil, à chaque enregistrement) : rouvrir le projet, même après avoir fermé Dessin, l'extension ou le navigateur,
+permet d'annuler ces 10 pas ; Rétablir repart vide. Ces pas MUST être gardés de façon compacte (ce qui change d'un pas
+à l'autre ; une image partagée par plusieurs pas n'est gardée qu'une fois, jamais copiée) et comptent dans les 40 Mo
+du projet : au-delà, les plus vieux tombent. Un pas qui ne se relit pas est oublié sans rien bloquer.
 
 #### Scenario: Le 51e pas
 - **WHEN** Léa fait 51 gestes puis annule 51 fois
 - **THEN** les 50 derniers sont annulés ; le premier reste
+
+#### Scenario: Annuler après avoir fermé
+- **WHEN** Léa trace 12 traits, ferme Dessin et le panneau, rouvre le projet le lendemain et annule 12 fois
+- **THEN** les 10 derniers traits sont annulés, un à un ; les deux premiers restent
 
 ### Requirement: Raccourcis seulement avec le focus
 Les raccourcis de Dessin SHALL agir **seulement quand Dessin a le focus**, jamais pendant qu'on écrit dans un champ
@@ -325,7 +386,8 @@ MUST ne montrer que les outils et les parties du profil, et l'ouverture par « �
 ### Requirement: Animation : la frise
 Un projet animé SHALL montrer la **frise** au bas du canevas, sur toute la largeur, les calques et les ronds au-dessus
 d'elle : lecture et pause (Entrée), le compteur « 13 / 24 », les miniatures (numéro, durée) qui défilent dans **notre
-ascenseur** (`ScrollArea`), la tête de lecture, la durée totale, la **pelure d'oignon** (l'image d'avant à 30 %), et un
+ascenseur** (`ScrollArea`), la tête de lecture, la durée totale, la **pelure d'oignon** (un bouton à bascule nommé « Pelure d'oignon », son
+infobulle « Pelure d'oignon : voir l'image d'avant en transparence », enfoncé à l'accent ; l'image d'avant à 30 %), et un
 « ⋯ » des actions de la sélection. Un clic choisit l'image courante, **Maj + clic** une plage de la courante à
 celle-là (« 8 → 20 »), sous un crochet dont les deux clés se tirent par leurs bouts, « Tout » toutes les images ;
 glisser sur la frise la parcourt, la molette va d'image en image, « , » et « . » changent d'image, Début et Fin vont
@@ -387,8 +449,16 @@ par un Toast. Une sortie impossible (salon plein, pas de salon) MUST être gris�
 « Télécharger » SHALL proposer **PNG** et **WebP** (la taille du format, « Libre » recadré) et **SVG seulement si tout
 est vectoriel** (pas d'image, d'animation, de zone floue, ni d'effet sans équivalent SVG) ; sinon SVG est grisé avec
 sa raison. Le SVG MUST garder les textes en texte, avec leur police embarquée. Pour une animation : **WebP animé**,
-**GIF** (avec une barre de progression ; transparence d'un bit, ce que le menu dit) et « PNG (image 12) » de l'image
-courante ; jamais de SVG. Le fichier MUST porter le nom du projet.
+**APNG** (PNG animé : transparence entière, plus lourd), **GIF** (avec une barre de progression ; transparence d'un
+bit, ce que le menu dit ; tramé par défaut, Floyd–Steinberg, un interrupteur « Tramage » l'enlève), et l'image
+courante en « PNG (image 12) » ou « WebP (image 12) » ; jamais de SVG. Un fichier animé MUST être **vraiment animé** :
+toutes ses images et leurs durées, en boucle sans fin (WebP : les blocs `ANIM` et `ANMF` ; APNG : `acTL` et `fcTL`).
+Le fichier MUST porter le nom du projet. L'APNG ne part pas au serveur : c'est un téléchargement seulement (les envois
+restent en WebP animé).
+
+#### Scenario: Une animation téléchargée
+- **WHEN** Léa télécharge en « WebP animé », puis en « APNG », une animation de 12 images de 100 ms
+- **THEN** les deux fichiers s'animent dans le navigateur, 12 images de 100 ms en boucle
 
 #### Scenario: Une photo dedans
 - **WHEN** Léa ouvre « Télécharger » sur un projet avec une photo et un texte
@@ -408,12 +478,20 @@ message ou l'image n'est plus là), son message MUST être dit et les autres sor
 Coller (Ctrl+V) ou déposer une image dans l'éditeur SHALL l'ajouter en calque, centrée, la plus grande possible dans la
 planche sans déformation ; une image animée devient un calque animé (le projet devient animé). Un **SVG** MUST être
 assaini puis importé en **vecteurs** (des formes et des chemins, leurs transformations, remplissages et contours),
-jamais en image ; ce qui ne passe pas (textes, images, motifs, filtres) MUST être laissé et compté (« 2 éléments
-ignorés »). Un fichier refusé (format inconnu, trop lourd) MUST être dit.
+jamais en image ; ses **textes** MUST devenir des calques de texte modifiables (leur police si elle est l'une des
+polices du Dessin, sinon la plus proche par sa famille : sans empattement, avec empattement, à chasse fixe, manuscrite),
+et ses **images intégrées** (`data:` en PNG, JPEG, WebP ou GIF seulement, relues et recompressées comme une image
+importée) des calques d'image à leur place ; ce qui ne passe pas (une image par un lien extérieur, des motifs, des
+filtres) MUST être laissé et compté (« 2 éléments ignorés »). Un fichier refusé (format inconnu, trop lourd, un projet
+qui dépasserait 40 Mo) MUST être dit.
 
 #### Scenario: Un SVG
 - **WHEN** Léa dépose un logo en SVG
 - **THEN** il devient un calque vecteur dont l'outil Points montre les points
+
+#### Scenario: Un SVG avec un texte et une image
+- **WHEN** Léa dépose un SVG qui porte un texte en Lora et une image PNG intégrée en `data:`
+- **THEN** le texte devient un calque de texte en Lora, modifiable, et l'image un calque d'image à sa place
 
 ### Requirement: Éditeur réutilisable
 L'éditeur SHALL être un composant configuré par un **profil** (ses outils, ses limites — calques, côté, historique —,
