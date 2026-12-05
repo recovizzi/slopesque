@@ -15,7 +15,7 @@ import { easeAt } from './ease.js';
 import { mixLayer, type Drawn, type Mixed } from './interpolate.js';
 import { poseOf, posed } from './pose.js';
 import { passageTravel } from './rotation.js';
-import { firstGraphemes } from './text-motion.js';
+import { firstGraphemes, resolveTextMode } from './text-motion.js';
 
 export interface MotionOptions {
   /** A text's box, measured with its font (a « Compteur » keeps its anchor); default: an estimate. */
@@ -129,15 +129,29 @@ export function stepIndices(view: DrawDocument, layer: Layer): readonly number[]
   return layer.motion && view.timeline ? computedOf(layer, view.timeline).at : [];
 }
 
-/** The layer as ONE still state on a frame: `layerAt`, a « Machine à écrire » text showing only what it reveals
- *  (anchored where it reads from). What « Supprimer l'évolution » keeps, and what a step computed there holds. */
+/** The layer as ONE still state on a frame: `layerAt`, a « Machine à écrire » text showing only what it reveals, a
+ *  « Brouillage » the nearer step's text (anchored where it reads from). What « Supprimer l'évolution » keeps, and what a step computed there holds. */
 export function stillAt(view: DrawDocument, layer: Layer, index: number, o: MotionOptions = {}): Layer {
   const at = layerAt(view, layer, index, o);
   const d = drawnAt(view, layer, index, o);
-  if (at.kind !== 'text' || d.length !== 1 || !d[0].reveal) return at;
+  if (at.kind !== 'text') return at;
+  const text =
+    d.length === 1 && d[0].reveal ? firstGraphemes(at.text, d[0].reveal.graphemes) : unscrambled(view, layer, index);
+  if (text === null) return at;
   const measure = o.measure ?? estimateText;
-  const shown: TextLayer = { ...at, text: firstGraphemes(at.text, d[0].reveal.graphemes) };
+  const shown: TextLayer = { ...at, text };
   return { ...shown, t: anchoredTransform(at, measure(at), measure(shown)) };
+}
+
+/** A « Brouillage » text's still state on a frame: the nearer step's text (never characters drawn by chance); null:
+ *  not scrambling there. */
+function unscrambled(view: DrawDocument, layer: Layer, index: number): string | null {
+  const p = passageAt(view, layer, index);
+  const keys = layer.motion?.keys;
+  if (!p || !keys || p.step >= 0) return null;
+  const [a, b] = [keys[p.k].pose, keys[p.k + 1].pose];
+  if (a.kind !== 'text' || b.kind !== 'text' || resolveTextMode(a.text, b.text, a.mode) !== 'scramble') return null;
+  return p.e < 0.5 ? a.text : b.text;
 }
 
 /** The pose of the layer on a frame (a step computed there: « Aller-retour », a composition's bounds), with the text

@@ -226,6 +226,19 @@ describe('a text between its steps', () => {
     expect(frameRecipe(doc, doc.timeline!.frames[5].id)!.steps.filter(s => s.kind === 'layer')).toHaveLength(2);
     expect(textAt(doc, 5).opacity).toBe(1);
   });
+
+  it('« Brouillage »: deterministic on a frame; as one still state, the nearer step’s text', () => {
+    const doc = level(10, (d, f) =>
+      evolve(scoreText(d, 'Chat'), [
+        { frame: f[0], edit: p => ({ ...p, mode: 'scramble' }) },
+        { frame: f[9], edit: p => ({ ...p, text: 'Hibou' }) },
+      ]),
+    ).doc;
+    expect(textAt(doc, 3).text).toHaveLength(5);
+    expect(textAt(doc, 3).text).toBe(textAt({ ...doc }, 3).text);
+    expect((stillAt(doc, top(doc), 3) as TextLayer).text).toBe('Chat');
+    expect((stillAt(doc, top(doc), 7) as TextLayer).text).toBe('Hibou');
+  });
 });
 
 describe('the recipe of an evolving frame', () => {

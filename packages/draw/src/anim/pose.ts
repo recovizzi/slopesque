@@ -92,11 +92,15 @@ export function vectorPose(p: Pose, id: Id): Pose {
   return { kind: 'vector', t: p.t, opacity: p.opacity, items };
 }
 
-/** The layer as the kind `kind` (a shape as a vector: its base kept, its own fields dropped); else as it is. */
+/** The layer as the kind `kind` between a shape and a vector (its base kept, its own fields left for the pose to
+ *  write: a shape's and a vector's poses hold them all); any other kind as it is. */
 function asKind(l: Layer, kind: Pose['kind']): Layer {
-  if (l.kind !== 'shape' || kind !== 'vector') return l;
+  if (l.kind === kind || (l.kind !== 'shape' && l.kind !== 'vector')) return l;
   const { id, name, hidden, locked, opacity, t, mask, effects, span, motion } = l;
-  return { id, name, hidden, locked, opacity, t, mask, effects, span, motion, kind: 'vector', items: [] };
+  const base = { id, name, hidden, locked, opacity, t, mask, effects, span, motion };
+  if (kind === 'vector') return { ...base, kind, items: [] };
+  if (kind !== 'shape') return l;
+  return { ...base, kind, shape: 'rect', w: 0, h: 0, corner: 0, sides: 3, inner: 1, fill: null, stroke: null };
 }
 
 /** The layer with this evolution, reflecting its first step (design.md § 1, invariant 4: its evolving fields are the

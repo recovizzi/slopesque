@@ -174,6 +174,10 @@ describe('the steps and their passages', () => {
     expect(v).toMatchObject({ kind: 'vector', opacity: 0.5, id: l.id, name: l.name });
     expect(reflectsStart(v)).toBe(true);
     expect(withMotion(v, null).motion).toBeNull();
+    // a vector given shape steps back (a copy made where the shape was on its way to another sort) is a shape again
+    const back = withMotion(v, { keys: v.motion!.keys.map(k => ({ ...k, pose: poseOf(l) })) });
+    expect(back).toMatchObject({ kind: 'shape', shape: l.shape, w: l.w, fill: l.fill, id: l.id });
+    expect(reflectsStart(back)).toBe(true);
     expect(withMotion(l, null)).toBe(l);
   });
 });
