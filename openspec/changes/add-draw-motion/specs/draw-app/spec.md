@@ -1,0 +1,581 @@
+## ADDED Requirements
+
+### Requirement: Document v2 et anciens projets
+Le document d'un projet SHALL être en **version 2** : chaque calque porte son évolution (`motion`, `null` sans elle) et
+un calque peut être une **composition** (`comp` : ses calques, sa frise, sa lecture). Un projet enregistré en version 1
+MUST s'ouvrir **migré**, sans perte : il se montre et se joue **à l'identique** (chaque image), ses **10 pas gardés**
+s'annulent, et il s'enregistre en version 2 à la sauvegarde suivante ; la base de l'appareil ne change pas. Les
+identifiants d'image MUST être uniques dans tout le document (toutes les frises), ceux des calques dans tout l'arbre ;
+la plage, les étapes et les cellules d'un calque désignent des images de la frise de **son** niveau ; un document qui ne
+le respecte pas est refusé à l'ouverture, signalé et gardé, comme aujourd'hui.
+
+#### Scenario: Un ancien projet
+- **WHEN** Léa ouvre une animation enregistrée avant cette version, puis annule trois fois
+- **THEN** elle joue exactement comme avant, et les trois derniers pas gardés s'annulent
+
+### Requirement: Évolution : faire évoluer un calque
+« **Faire évoluer** » SHALL donner au calque choisi deux **étapes**, dans un projet animé (ou fixe : il devient animé),
+depuis le menu d'un calque ou un bouton de la barre d'options de Sélection quand la frise est là : le **Début** (l'image
+courante, ou la première de la sélection de la frise) avec son état actuel, et la **Fin** (la dernière image de la
+sélection, sinon de la plage du calque) avec une **copie** de cet état ; l'éditeur MUST sauter à la Fin. Les images
+entre deux MUST être **calculées** à chaque image (rien n'est stocké). Un projet fixe devient animé d'abord : 1 s, 10
+images de 100 ms, le Début sur la première, la Fin sur la dernière, sans calque animé ajouté. Quand l'évolution
+couvrirait **moins de 3 images**, une fenêtre « **Ajouter des images** » MUST proposer 1 s à 10 (défaut), 15 ou 25
+images par seconde, insérées après le Début, dans les limites de la frise, ou « Garder ces images ». « Faire évoluer »
+agit sur **un** calque à la fois (grisé, avec sa raison, quand plusieurs sont choisis ou le calque verrouillé). Le mot
+« clé » n'est jamais employé pour une étape.
+
+#### Scenario: Un ballon qui traverse
+- **WHEN** Léa choisit les images 1 → 20, choisit le calque « Ballon », « Faire évoluer », puis, sur la Fin, le déplace
+  à droite, l'agrandit et le recolore en bleu
+- **THEN** l'image 1 montre le ballon d'avant, l'image 20 celui de la Fin, et les images entre deux le montrent en
+  chemin, de plus en plus grand et bleu
+
+#### Scenario: Trop peu d'images
+- **WHEN** Léa fait évoluer un calque sur les images 4 → 5
+- **THEN** la fenêtre « Ajouter des images » propose 1 s à 10 images par seconde ; acceptée, l'évolution couvre 10
+  images
+
+### Requirement: Évolution : le bandeau et les étapes
+Quand le calque choisi évolue, un **bandeau** de verre au-dessus de la planche SHALL montrer « ◆ Début | Fin ◆ · Douce ▾
+· ✕ » : Début et Fin amènent la tête de lecture sur l'étape et sont enfoncés quand on y est (plus de deux étapes :
+« Début », « 2 », « 3 »…, « Fin » ; au-delà de quatre, « ‹ Étape 2/5 › ») ; « ▾ » ouvre les options du **passage où
+l'on est** (sur une étape : celui qui en part ; sur la dernière : celui qui y arrive) : l'**amorti** parmi six, chacun
+avec sa petite courbe — **Douce** (le défaut), **Régulière**, **Accélère**, **Ralentit**, **Rebond**, **D'un coup** —,
+« **Sens** : horaire | antihoraire », « **Tours** », et pour un texte « **Texte** » ; le ✕ supprime l'évolution en
+gardant l'état de l'image courante (un Annuler la rend). Le dernier amorti choisi MUST être celui de la prochaine
+évolution. Sur une étape, la planche MUST porter un **liseré d'accent**, l'autre étape **en fantôme** à 30 %, la
+**trajectoire** du centre (un point par image, leur espacement montre l'amorti) et l'**arc** de la rotation. Dans la
+frise, la barre de plage du calque MUST porter un **◆** à chaque étape : un clic y va, un clic sur l'étape où l'on est
+ouvre ses options, glisser la déplace (entre ses voisines, son état avec elle). Les miniatures montrent les images
+calculées. À 360 px et dans un panneau bas, le bandeau se centre et l'amorti n'y montre que sa courbe. « D'un coup »
+MUST garder l'état de départ jusqu'à l'image de l'étape suivante ; « Rebond » dépasse d'environ 10 % sans jamais sortir
+des valeurs permises (une opacité reste entre 0 et 100 %, une taille positive).
+
+#### Scenario: Changer d'amorti
+- **WHEN** Léa, sur la Fin du ballon, ouvre « Douce ▾ » et choisit « Ralentit »
+- **THEN** les points de la trajectoire se resserrent vers la Fin, et sa prochaine évolution commencera en « Ralentit »
+
+#### Scenario: Déplacer une étape
+- **WHEN** Léa glisse le ◆ de la Fin de l'image 20 à l'image 15
+- **THEN** le ballon arrive à son état de Fin à l'image 15 et y reste jusqu'à l'image 20
+
+### Requirement: Évolution : ce qui évolue
+Entre deux étapes, l'état SHALL se calculer **au temps** (la progression en millisecondes depuis l'étape d'avant :
+ajouter des images entre deux les interpole seules ; Durée… et Une image sur deux gardent la vitesse), avec l'amorti du
+passage ; avant le Début, l'état du Début ; après la Fin, celui de la Fin ; sur une étape, son état **exact**. Pour
+tout calque : la **position** (en ligne droite), la **rotation** (son sens et ses tours), l'**échelle** (régulière : en
+logarithme, jamais par zéro ; un retournement différent fait un « retourné de carte ») et l'**opacité** ; une **forme**
+aussi sa taille, ses coins, le creux de l'étoile, son fond et son contour (couleur, épaisseur) ; un **vecteur** ses
+points et ses couleurs ; un **texte** sa taille, ses couleurs, son interligne, sa largeur et son texte ; une **zone
+floue** son intensité. Les couleurs MUST passer par **OKLab** (pas de milieu grisé), « Aucune » ↔ une couleur étant
+cette couleur transparente (un fondu). Ce qui ne se calcule pas **bascule à mi-chemin** (la police, la graisse,
+l'italique, l'alignement, le nombre de côtés, les jointures, le verrou du ratio). **N'évoluent pas** : le masque, les
+effets, la plage, les traits d'une encre, le recadrage d'une image, les cellules d'un calque animé, le contenu d'une
+composition (ils sont ceux du calque, à toute image).
+
+#### Scenario: Rouge vers vert
+- **WHEN** un rectangle évolue d'un fond rouge à un fond vert
+- **THEN** l'image du milieu est un jaune-orangé franc, jamais un brun gris
+
+#### Scenario: Une forme qui apparaît
+- **WHEN** un cercle évolue d'un fond « Aucune » à un fond bleu
+- **THEN** son fond apparaît en fondu ; au Début il n'a pas de fond du tout
+
+### Requirement: Évolution : le texte
+Un texte qui évolue SHALL choisir seul son mode d'après ses deux textes (« **Texte : Automatique (Compteur) ▾** »,
+modifiable) : **Compteur** quand seuls des nombres changent (« Score : 0 » → « Score : 100 » ; les décimales et le
+séparateur de la Fin ; le texte **ancré sur son alignement**, il ne tremble pas) ; **Machine à écrire** quand les deux
+textes ont un début commun ou que l'un est vide (efface puis écrit, **par graphème** : un émoji entier ; la mise en page
+est celle du texte complet, les lettres à venir transparentes : **aucun mot ne saute de ligne**) ; **Fondu** sinon (les
+deux textes superposés, l'un s'efface quand l'autre apparaît). **Brouillage** (au choix) fait passer chaque lettre par
+des caractères au hasard avant de se fixer, de gauche à droite, un hasard **déterministe** : la lecture et chaque export
+montrent les mêmes images.
+
+#### Scenario: Un score qui compte
+- **WHEN** « Score : 0 » évolue en « Score : 100 » sur 20 images en « Régulière »
+- **THEN** l'image 11 montre « Score : 53 » (arrondi), aligné comme le texte, et la liste dit « Texte : Automatique
+  (Compteur) »
+
+#### Scenario: Écrire sans saut de ligne
+- **WHEN** « Bonjour » évolue en « Bonjour Léa ! » dans une boîte où le texte complet tient sur deux lignes
+- **THEN** les lettres apparaissent une à une à leur place définitive ; aucun mot ne change de ligne
+
+### Requirement: Évolution : les vecteurs et les formes
+Les points d'un vecteur SHALL s'apparier seuls : quand la Fin est une copie du Début (le cas courant), chaque point va
+vers son correspondant ; sinon les chemins s'apparient par rang, les sous-chemins par taille et proximité, dans le même
+sens, des points ajoutés **sans changer le dessin** au plus pauvre, le point de départ le plus proche ; un chemin sans
+partenaire se réduit vers son centre ; un sous-chemin ouvert d'un côté et fermé de l'autre passe en **fondu**, et le
+bandeau le dit (« Formes trop différentes : fondu »). Une forme qui évolue vers une autre sorte de forme (un rectangle
+vers une étoile) MUST passer par ses tracés de la même façon ; ses étapes restent des formes. Une forme retouchée par
+l'outil Points sur une étape devient un vecteur **à toutes ses étapes**.
+
+#### Scenario: Tirer un point
+- **WHEN** Léa, sur la Fin d'un vecteur à six points, tire le point du haut avec l'outil Points
+- **THEN** sur les images entre deux, ce point monte peu à peu, les cinq autres ne bougent pas
+
+### Requirement: Évolution : le sens de la rotation
+Chaque passage d'une étape à la suivante SHALL avoir un **sens** — « **horaire** » (le sens des aiguilles d'une montre à
+l'écran) ou « **antihoraire** » — et un nombre de **tours** (0 à 20) ; le trajet d'un angle *a* à un angle *b* est, en
+horaire, l'écart de *a* à *b* compté dans ce sens (entre 0 et 360°) plus 360° par tour, en antihoraire le même dans
+l'autre sens ; deux angles égaux (à 360° près) et aucun tour : **aucune rotation**. Il n'y a **aucun plus court chemin
+caché** : le sens dit est celui qu'on voit. Une évolution naît « horaire », 0 tour. Un geste de rotation sur une étape
+MUST ajouter son angle signé, mesuré pendant le geste (plusieurs tours compris), au trajet du passage qui arrive à cette
+étape (et le retirer de celui qui en part) ; le sens et les tours MUST être relus du trajet obtenu ; rien d'autre ne
+change le sens. Le sens MUST être **montré** : sur la toile, sur une étape, un arc autour du centre du calque, du début
+du passage, avec une flèche à son bout (plus d'un tour : un cercle et « 1 tour + 90° ») ; dans les options de l'étape,
+« Sens : horaire | antihoraire » et « Tours ».
+
+#### Scenario: Un demi-tour
+- **WHEN** le Début est à 0° et la Fin à 180°, en horaire, puis Léa choisit « antihoraire »
+- **THEN** le calque tourne d'un demi-tour vers la droite, puis, avec « antihoraire », d'un demi-tour vers la gauche
+
+#### Scenario: De 350° à 10°
+- **WHEN** le Début est à 350° et la Fin à 10°, 0 tour
+- **THEN** en horaire le calque tourne de 20° ; en antihoraire de 340° dans l'autre sens ; jamais autre chose
+
+#### Scenario: De 10° à 350°
+- **WHEN** le Début est à 10° et la Fin à 350°, 0 tour
+- **THEN** en horaire le calque tourne de 340° ; en antihoraire de 20°
+
+#### Scenario: Une étape sur 0° et l'autre sur 360°
+- **WHEN** le Début est à 0° et la Fin à 360° (rangée 0°), 0 tour, puis Léa met 1 tour en horaire
+- **THEN** le calque ne tourne pas, puis fait exactement un tour vers la droite
+
+#### Scenario: Deux tours
+- **WHEN** le Début et la Fin sont à 30°, avec 2 tours en antihoraire
+- **THEN** le calque fait deux tours complets vers la gauche et finit à 30°
+
+#### Scenario: Tourner la Fin vers la gauche
+- **WHEN** une évolution vient de naître (aucune rotation) et Léa, sur la Fin, tourne le calque de 45° vers la gauche
+- **THEN** le passage devient « antihoraire », 0 tour, et l'arc le montre
+
+#### Scenario: Plus d'un tour d'un geste
+- **WHEN** Léa, sur la Fin, tourne le calque d'un tour et quart vers la droite sans lâcher
+- **THEN** le passage est « horaire », 1 tour, et la Fin à 90° de plus que le Début
+
+### Requirement: Évolution : modifier entre deux étapes
+Déplacer, redimensionner et tourner un calque qui évolue SHALL s'appliquer à **tout le mouvement** sur une image qui
+n'est pas une étape (entre deux, avant le Début, après la Fin) : chaque étape décalée de la même position, son échelle
+multipliée du même facteur, tournée du même angle (sens et tours inchangés), pour que l'image courante montre
+**exactement** ce que le geste a laissé et qu'**aucune image ne saute**. Toute **autre** modification de ce qui évolue y
+MUST être refusée : l'état revient et une pastille dit « **Image intermédiaire — modifiez le Début ou la Fin** » avec
+deux boutons qui mènent à l'étape d'avant et à celle d'après. Il n'y a **jamais** d'étape ajoutée par une modification.
+Ce qui n'évolue pas (le masque, les effets, les traits, le nom…) se modifie à toute image. Sur une étape, une
+modification va à cette étape (portée Image ou Sélection) ; avec la portée **Toutes**, elle va à **toutes les étapes** :
+position, taille et rotation comme ci-dessus, toute autre propriété prend la nouvelle valeur à chaque étape.
+
+#### Scenario: Décaler tout le mouvement
+- **WHEN** Léa, sur l'image 8 d'un ballon qui traverse de l'image 1 à 20, le déplace de 50 px vers le bas, l'agrandit
+  de moitié et le tourne de 20° vers la droite
+- **THEN** l'image 8 montre le ballon où elle l'a laissé ; le Début et la Fin sont 50 px plus bas, moitié plus grands,
+  tournés de 20° ; les images 7 et 9 suivent sans saut
+
+#### Scenario: Recolorer entre deux
+- **WHEN** Léa, sur l'image 8, change la couleur du ballon
+- **THEN** la couleur ne change pas et la pastille « Image intermédiaire — modifiez le Début ou la Fin » apparaît ; son
+  bouton « Fin » mène à l'image 20
+
+#### Scenario: Recolorer toute l'évolution
+- **WHEN** Léa, sur la Fin avec la portée « Toutes », recolore le ballon en vert
+- **THEN** le Début et la Fin sont verts ; sa position, elle, garde son trajet
+
+### Requirement: Évolution : la frise change
+Les étapes SHALL suivre leur image comme les bornes d'une plage : supprimer l'image d'une étape la fait **glisser vers
+l'intérieur** de l'évolution, son état gardé ; une évolution réduite à une seule étape s'arrête (le calque garde cet
+état). **Inverser** des images qui contiennent l'évolution la fait jouer **exactement à l'envers** (le sens de la
+rotation retourné, Accélère et Ralentit échangés). **Aller-retour** sur une sélection qui contient une étape ajoute
+l'étape du retour : les images ajoutées montrent les mêmes états que leurs originales ; au-delà de 8 étapes, il est
+refusé (« 8 étapes au plus »). Dupliquer ou ajouter des images entre deux étapes les interpole ; après la Fin, elles
+tiennent la Fin.
+
+#### Scenario: Aller-retour d'un ballon
+- **WHEN** le ballon traverse des images 1 à 10 et Léa choisit toutes les images puis « Aller-retour »
+- **THEN** la frise a 18 images et le ballon revient à son point de départ sur les dernières
+
+#### Scenario: Supprimer l'image de la Fin
+- **WHEN** la Fin est sur l'image 20 et Léa supprime l'image 20
+- **THEN** la Fin est sur l'image 19 avec son état ; rien n'est perdu
+
+### Requirement: Composition : animer un calque
+Le menu d'un calque SHALL offrir, en tête, « **Animer ce calque** » (plusieurs calques choisis : « **Animer ensemble** »,
+qui exige les mêmes plages, comme Mixer) : les calques partent **entiers** (transformation, opacité, masque, effets,
+évolution) dans une **composition** — un calque qui **contient** ses calques et **sa frise** —, née à leur place,
+**neutre**, avec leur plage : **rien ne bouge à l'écran**. Sa frise est une copie des images de cette plage (mêmes
+durées) ; dans un projet fixe, une image de 100 ms. L'éditeur MUST l'ouvrir aussitôt. Elle est « En boucle » à sa
+naissance, et porte le nom du calque (plusieurs : « Composition 1 »). Elle reste **vivante** : modifiable à tout moment.
+Le refus d'un calque verrouillé, de plages différentes, d'un niveau trop profond ou d'un projet plein est dit avec sa
+raison ; sur une toile de plus de 800 px, « Réduire à 800 px » est proposé d'abord, comme pour « Animer ».
+
+#### Scenario: Animer une étoile
+- **WHEN** Léa ouvre le menu du calque « Étoile » et choisit « Animer ce calque »
+- **THEN** l'éditeur entre dans la composition « Étoile », sa frise copiée, l'étoile seule modifiable, au même endroit
+
+### Requirement: Composition : entrer et appliquer
+Dans une composition, la frise SHALL montrer **sa** frise, la liste **ses** calques (« Calques 2/10 »), et le reste du
+projet MUST être **estompé à 30 %** (non choisissable ; « Voir le reste » dans « ⋯ Plus d'outils » le cache ou le
+remontre), à l'image du parent qui montre l'image courante, avec un **liseré d'accent** autour de la planche. En haut à
+gauche, à la place du titre, un **fil d'Ariane** « ‹ Projet › Personnage › Bouche » et le bouton principal
+« **✓ Appliquer** » (infobulle « Appliquer à Projet (Échap) », ou au nom de la composition parente) ; à 360 px :
+« ‹ Bouche », des points de niveau (●●○) et « ✓ Appliquer ». « ✓ Appliquer », **Échap** (quand il n'y a rien d'autre à
+fermer ou à désélectionner) et un **maillon** du fil MUST remonter : la composition joue dans son parent, **rien n'est
+figé** ; elle se rouvre par « Ouvrir la composition » ou un double-clic (sur la toile ou sur sa ligne). Tous les outils
+marchent dedans comme dans le projet, Évolution comprise. Entrer et sortir ne sont pas des pas d'annulation ; un échec
+d'enregistrement reste dit.
+
+#### Scenario: Revenir au projet
+- **WHEN** Léa, dans « Étoile », fait tourner l'étoile puis clique « ✓ Appliquer »
+- **THEN** l'éditeur revient au projet, où l'étoile tourne en boucle, et sa ligne montre l'icône composition et « ↻ »
+
+#### Scenario: Échap
+- **WHEN** Léa est dans « Bouche », dans « Personnage », sans calque choisi, et appuie deux fois sur Échap
+- **THEN** elle est dans « Personnage », puis dans le projet
+
+### Requirement: Composition : le temps
+Une composition SHALL jouer dans son parent **par le temps** : à une image du parent, elle montre l'image de sa frise au
+temps écoulé depuis le début de sa plage ; **En boucle** : elle recommence ; **Une fois (puis la dernière image)** : sa
+dernière image reste ensuite. Le choix se fait dans son menu ou par son badge (« ↻ » / « 1× »), un pas d'annulation.
+Elle n'a ni vitesse ni décalage à part : son début est sa plage, sa vitesse se règle dedans (Durée…, Une image sur
+deux). Sa barre de plage MUST montrer un **cran** à chaque tour, une zone hachurée après sa fin en « Une fois »,
+« coupée » si elle est plus longue que sa place, et « 3 images sautées » quand elle change plus vite que son parent. Dans
+un projet fixe, elle montre sa première image ; en remontant, un parent fixe ou d'une seule image MUST prendre les durées
+de la composition (le projet devient animé), en un pas annulable. La frise principale reste la seule horloge des
+exports.
+
+#### Scenario: Une boucle plus courte
+- **WHEN** une composition de 4 images de 100 ms est visible sur les 12 images de 100 ms du projet, « En boucle »
+- **THEN** elle joue trois fois, et sa barre porte deux crans
+
+#### Scenario: Une fois
+- **WHEN** Léa la passe en « Une fois »
+- **THEN** ses 4 images jouent une fois, puis sa dernière image reste jusqu'à l'image 12
+
+#### Scenario: Depuis un projet fixe
+- **WHEN** Léa, sur une image fixe, anime un calque, ajoute 9 images dans la composition puis clique « ✓ Appliquer »
+- **THEN** le projet devient une animation de 10 images ; un Annuler le rend fixe
+
+### Requirement: Composition : imbrication et limites
+Une composition SHALL pouvoir en contenir d'autres, sur **trois niveaux** au plus sous le projet ; au dernier niveau,
+« Animer ce calque » MUST être grisé avec sa raison (« 3 niveaux de composition au plus »). Chaque niveau (le projet,
+chaque composition) a **10 calques** au plus ; le projet entier **40 calques** au plus, chaque calque de l'arbre
+compté, une composition comprise (les tampons mixés dans des images ne comptent pas). Au-delà, rien n'est ajouté et le
+message dit la limite atteinte (« 10 calques au plus (10/10) », « 40 calques au plus dans le projet (40/40) ») avec
+« Mixer… ». Chaque frise (le projet, chaque composition) a ses limites : 150 images, 20 s ; la toile est commune.
+
+#### Scenario: Le 41e calque
+- **WHEN** un projet compte 40 calques en tout et Léa trace un rectangle dans une composition qui en a 6
+- **THEN** aucun rectangle n'est ajouté et le message « 40 calques au plus dans le projet (40/40) » propose « Mixer… »
+
+#### Scenario: Le quatrième niveau
+- **WHEN** Léa est dans « Projet › Personnage › Tête › Bouche » et ouvre le menu d'un calque
+- **THEN** « Animer ce calque » est grisé, avec « 3 niveaux de composition au plus »
+
+### Requirement: Composition : mixer et figer
+Mixer des calques dont l'un **varie dans le temps** — une composition, un calque qui évolue, un calque animé — SHALL
+donner **un seul calque animé**, cuit image par image sur la frise du niveau selon les règles du mixage (une image
+aplatie par image rendue distincte : les images où rien ne change la partagent), exactement à sa place, ses plages
+couvertes (des plages différentes sont permises). Une confirmation MUST le dire avant : « Mixer en une animation ? Les
+compositions mixées ne pourront plus être rouvertes : leurs images seront figées. » avec le nombre d'images et le poids
+estimé ; au-delà de 40 Mo, refusé d'avance (« Ce projet dépasse 40 Mo. »), et revérifié une fois tout rendu. Le résultat
+**ne se rouvre plus comme composition** ; il libère des places (le compte des calques baisse) ; un Annuler rend les
+calques. « **Figer en images** » (le menu d'une composition) est le même mécanisme pour une composition seule : elle
+devient un calque animé qui garde sa transformation, son opacité, son masque, ses effets, sa plage et son évolution, pour
+peindre dessus image par image. « Mixer dans l'animation » d'un calque qui évolue pose dans chaque image visée son état
+de cette image ; d'une composition, il aplatit les cellules visées avec son image.
+
+#### Scenario: Mixer deux compositions
+- **WHEN** Léa choisit deux compositions et un texte, « Mixer », et confirme
+- **THEN** un calque animé les remplace, qui montre sur chaque image ce qu'ils montraient ; le compte des calques baisse
+  de deux ; son menu n'offre pas « Ouvrir la composition »
+
+#### Scenario: Figer pour peindre
+- **WHEN** Léa fige une composition puis peint au pinceau sur sa 3e image
+- **THEN** la composition est devenue un calque animé ; le trait n'est que sur cette image
+
+### Requirement: Composition : dupliquer et supprimer
+« Dupliquer » une composition SHALL en faire une **copie indépendante** (ses calques, sa frise, ses évolutions ;
+modifier l'une ne change pas l'autre) ; « Supprimer » MUST retirer la composition et tout ce qu'elle contient, en un pas
+d'annulation.
+
+#### Scenario: Deux étoiles indépendantes
+- **WHEN** Léa duplique la composition « Étoile », ouvre la copie et recolore l'étoile
+- **THEN** seule l'étoile de la copie change
+
+### Requirement: Frise : portée des actions
+La frise SHALL montrer une **portée** « **Image | Sélection | Toutes** » (un choix de verre à droite des miniatures ; à
+360 px et frise repliée, en tête du « ⋯ », « Appliquer à : Image | Sélection | Toutes », un petit badge dans la frise
+quand elle n'est pas Sélection) qui dit à quelles images va la prochaine action : **Image**, l'image courante ;
+**Sélection**, la sélection de la frise (« 8 → 20 » ; une seule image choisie : la courante) ; **Toutes**, toute la
+frise. Elle MUST commander le pinceau et la gomme sur un calque animé, « Mixer dans l'animation », Durée…, Supprimer,
+Dupliquer, Garder seulement, Inverser, Aller-retour, Une image sur deux, et la modification d'un calque qui évolue (une
+étape, ou toutes). Une propriété d'un calque fixe n'a pas de portée. La portée MUST revenir à **Sélection** à chaque
+ouverture du projet ; chaque composition a la sienne.
+
+#### Scenario: Un trait sur toutes les images
+- **WHEN** Léa choisit la portée « Toutes » et trace un trait sur le calque animé
+- **THEN** le trait est sur chaque image, en un seul pas d'annulation, sans que la sélection de la frise change
+
+### Requirement: Frise : « Aussi sur »
+Une pastille « Aussi sur » SHALL apparaître dans la frise après une action à portée (un trait de pinceau ou de gomme
+sur le calque animé, « Mixer dans l'animation », Durée…) faite sur **moins** d'images que la sélection ou que toute la
+frise : « **Aussi sur : la sélection (8 → 20) · toutes · ✕** » (à 360 px : « 8 → 20 · toutes · ✕ ») ; chaque bouton
+MUST refaire **la même action** sur les images qui manquent (le même trait, sans copie ; la même durée), en **un pas**
+d'annulation, les images touchées cerclées un instant et leur nombre dit (« 13 images »). Elle reste jusqu'à l'action
+suivante.
+
+#### Scenario: Réappliquer un trait
+- **WHEN** Léa, portée « Image », trace un trait sur l'image 5 d'une sélection 8 → 20, puis clique « la sélection
+  (8 → 20) »
+- **THEN** le même trait est aussi sur les images 8 à 20 ; un Annuler le retire de ces images seulement
+
+### Requirement: Interface sombre ou givrée
+Un **bouton de thème**, juste **à gauche d'Aide** dans la barre du haut de l'éditeur, SHALL basculer l'interface de
+Dessin entre « **Sombre** » (par défaut) et « **Givrée** » (un verre clair : teinte claire, encre sombre, bordure et
+ombre), d'un clic, son infobulle disant l'interface en cours et la suivante (« Interface sombre — passer à la
+givrée »). Le choix MUST être **gardé sur l'appareil** (pas dans le projet), le même à la prochaine ouverture. Toute
+l'interface de l'éditeur prend ce ton : barres, frise, panneaux, menus, nuancier, fenêtres (l'Aide, Durée…) ; l'outil
+actif et un choix enfoncé restent à l'accent. La visionneuse d'images garde son verre sombre. L'hôte de l'éditeur PEUT
+imposer le ton : il n'y a alors pas de bouton. Le texte de l'interface reste lisible sur tout dessin, dans les deux
+tons.
+
+#### Scenario: Passer en givrée
+- **WHEN** Léa clique le bouton de thème, ferme Dessin puis le rouvre
+- **THEN** l'interface est givrée, ses menus et ses fenêtres aussi ; elle l'est encore à la réouverture
+
+#### Scenario: Sur un dessin blanc
+- **WHEN** Léa dessine sur un papier blanc, interface sombre
+- **THEN** le nom des calques et les valeurs des options se lisent (au moins 4,5:1)
+
+### Requirement: Lecture des mouvements et des compositions
+Les évolutions et les compositions SHALL être rendues par **la même recette** d'image partout : la planche, la lecture,
+les miniatures de la frise, la vignette d'un calque, l'image courante téléchargée, le WebP animé, l'APNG et le GIF (sa
+palette prend aussi le milieu des évolutions) ; un export MUST montrer exactement ce que la lecture montre. Une
+composition MUST être rendue nette à toute taille (jamais une image de la toile agrandie). La lecture MUST tenir le
+rythme de la frise dans le cas mesuré (800 px, 150 images, trois calques qui évoluent et une composition vivante à trois
+niveaux).
+
+#### Scenario: Exporter une composition
+- **WHEN** Léa télécharge en WebP animé un projet dont une composition, agrandie trois fois, fait tourner une étoile
+- **THEN** le fichier montre l'étoile nette qui tourne, image pour image comme la lecture
+
+## MODIFIED Requirements
+
+### Requirement: Habillage de l'éditeur
+L'éditeur SHALL poser son interface **par-dessus le canevas, fixée au panneau** (jamais à l'image) :
+- **en haut à gauche** : le nom du projet et son état (dans une composition : le fil d'Ariane et « ✓ Appliquer ») ;
+- **en haut à droite** : Annuler, Rétablir, le **bouton de thème** (quand l'hôte le permet), **Aide** (i), **Fermer**,
+  à la **même hauteur** (36 px) ;
+- **contre le bord gauche** : la colonne des outils principaux, puis « ⋯ » (les outils rares, ouvert vers la droite) ;
+  l'outil actif est un **rond d'accent qui glisse** de l'ancien outil au nouveau (son bord avant d'abord, l'arrière
+  suit avec un léger rebond) ;
+- **en bas à gauche** : la barre des couleurs, **fine, à la largeur de ses boutons** (principale, secondaire, échanger,
+  noir et blanc), puis, après un écart, la **barre d'options** de l'outil, qui change en fondu ; le même rond glisse
+  entre ses choix ;
+- **au-dessus de la planche**, quand le calque choisi évolue : le bandeau de l'évolution ;
+- **contre le bord droit** : le panneau des calques, puis les ronds : zoom (− / % / +), grille, **envoyer**.
+
+Toutes ses commandes MUST avoir la même hauteur (36 px), les icônes des ronds **exactement centrées** (le bouton lecture
+de la frise comme les autres). Aucune phrase d'explication : des libellés et des infobulles seulement. Sur le verre,
+**tout MUST rester lisible**, dans les deux thèmes de la page et les deux tons de l'interface (sombre, givrée), sur
+tout dessin (au moins 4,5:1 pour le texte, 3:1 pour une icône) : un menu, un popover, un nuancier, un panneau ou une
+fenêtre ouverts depuis l'habillage portent le même verre que ses barres, dans le ton de l'éditeur, et un choix actif ou
+un bouton enfoncé (un outil, une option, la pelure d'oignon) est toujours à l'**accent**, jamais un fond blanc (le ton
+« verre » de la bibliothèque, une seule règle). La planche MUST se centrer dans la place libre entre les outils et les
+calques, ce qui la dépasse sous un voile. Les menus et le nuancier s'ouvrent depuis leur bouton, le tiroir des calques
+monte, les deux couleurs se croisent à l'échange ; sous « réduire les animations », rien ne bouge et le rond saute.
+Un menu ou un popover de l'habillage MUST flotter **au-dessus de toute l'habillage** (la frise et les barres comprises),
+jamais caché dessous ni rogné, à toute taille de panneau (360 px, panneau bas), la frise ouverte ou non.
+
+#### Scenario: Le menu « Plus d'outils » en thème clair
+- **WHEN** Léa, en thème clair et interface sombre, ouvre « ⋯ » dans la colonne des outils
+- **THEN** le menu a le fond sombre des barres, ses libellés, icônes et raccourcis clairs ; l'outil actif y est coché
+  à l'accent
+
+#### Scenario: Le menu « Plus d'outils » avec la frise
+- **WHEN** Léa, sur une animation (la frise ouverte), ouvre « ⋯ » dans la colonne des outils, y compris à 360 px ou
+  dans un panneau bas
+- **THEN** le menu est entièrement visible au-dessus de la frise et chaque entrée se choisit
+
+#### Scenario: Changer d'outil
+- **WHEN** Léa est sur Sélection et appuie sur B
+- **THEN** le rond d'accent glisse de Sélection à Pinceau et la barre d'options montre celles du pinceau
+
+### Requirement: Éditeur dans un panneau étroit ou bas
+À **360 px** de large, tout SHALL rester, en plus serré : la barre d'options passe au-dessus des couleurs sur une seule
+ligne, les réglages secondaires d'un outil vont derrière un « ⋯ » ; les calques deviennent une pastille « Calques 7/10 »
+qui ouvre un tiroir ; la portée de la frise passe en tête de son « ⋯ » ; le fil d'Ariane s'abrège (« ‹ Bouche » et ses
+points de niveau) ; le bandeau d'une évolution se centre. Dans un **panneau bas** (moins de 460 px de haut), les calques
+MUST être aussi une pastille, la colonne d'outils se resserrer, et la frise d'une animation devenir une réglette. Rien ne
+MUST déborder horizontalement : **chaque barre d'options** (de chaque outil) MUST tenir dans sa barre à 360 px et dans un
+panneau bas — la valeur d'un curseur réserve la place de sa plus longue valeur et n'est jamais coupée ni sortie (le
+lissage « 60 » du pinceau compris), les curseurs rétrécissent, puis les réglages secondaires passent derrière le « ⋯ ».
+
+#### Scenario: À 360 px
+- **WHEN** Léa ouvre un projet dans un panneau de 360 px
+- **THEN** les outils, les couleurs, la pastille « Calques » et les ronds sont visibles, sans débordement horizontal
+
+#### Scenario: Le lissage à 360 px
+- **WHEN** Léa, à 360 px, choisit le Pinceau et règle le lissage à 60, puis à 100
+- **THEN** la valeur « 60 », puis « 100 », est entière et dans la barre d'options ; la barre ne déborde pas
+
+### Requirement: Calques
+Chaque élément SHALL être un calque : image, forme, vecteur, texte, **encre** (les traits), **animation**, **zone
+floue**, **composition** ; **10 calques au plus par niveau** (le projet, chaque composition) et **40 dans tout le
+projet**. Le panneau des calques MUST montrer une ligne par calque du niveau ouvert : une poignée pour réordonner
+(glisser, ou Alt+↑ / ↓), l'aperçu avec l'icône de son genre, le nom, un détail (« 4 traits », « Vecteur », « gommé »,
+« 24 images », « 12 images · ↻ », la plage où il est visible), l'œil, le verrou, « ⋯ ». Un clic (ou un clic sur la
+planche) choisit un calque, Maj + clic en ajoute ; double-clic ou F2 renomme (sur une composition, double-clic l'ouvre).
+Le « ⋯ » d'un calque MUST offrir, en tête, « Animer ce calque » (plusieurs : « Animer ensemble ») et « Faire évoluer »,
+puis « Mixer » (plusieurs calques choisis, Ctrl+E), la rangée **Combiner** (vecteurs seulement), « Pixelliser »,
+« Débloquer les proportions » / « Bloquer les proportions » (une image), Dupliquer (Ctrl+D), Monter, Descendre,
+Renommer, Supprimer (Suppr) ; dans une animation, la ligne « Visible : sur la sélection | sur toutes » et « Mixer dans
+l'animation » ; pour une composition, « Ouvrir la composition », « En boucle » / « Une fois (puis la dernière image) » et
+« Figer en images ». Une entrée impossible MUST être grisée avec sa raison. Au **11e calque** d'un niveau (ou au **41e**
+du projet), aucun calque ne MUST être ajouté et un court message, près des outils, dit « 10 calques au plus (10/10) »
+(ou « 40 calques au plus dans le projet (40/40) ») avec « Mixer… » (les calques du genre de celui qu'on voulait ajouter,
+choisis) et « Fermer ».
+
+#### Scenario: Le 11e calque
+- **WHEN** un projet a 10 calques et Léa dessine un rectangle
+- **THEN** aucun rectangle n'est ajouté, le message « 10 calques au plus (10/10) » apparaît avec « Mixer… »
+
+#### Scenario: Une composition dans la liste
+- **WHEN** Léa revient au projet après avoir animé « Étoile »
+- **THEN** sa ligne montre l'icône composition, « 12 images · ↻ », et son menu offre « Ouvrir la composition »
+
+### Requirement: Mixer, combiner, pixelliser
+« **Mixer** » SHALL figer les calques choisis en un seul, **exactement à sa place** (position, angle, taille ; pixels
+entiers pour une image) : des vecteurs, formes, textes et traits sans pixels donnent **un vecteur composé** dont chaque
+morceau garde ses points et ses couleurs ; dès qu'il y a une image, une zone floue, un gommage, un effet de pixels (flou,
+dégradé, vitré, grain) ou des opacités ou des effets différents, **une image** (masques, effets et opacité cuits) ; dès
+qu'un calque **varie dans le temps** (une composition dans un projet animé, un calque qui évolue, un calque animé),
+**un calque animé cuit** image par image (exigence « Composition : mixer et figer »). Les calques cachés ne sont pas
+mixés ; des plages différentes ne sont permises que pour un résultat animé. **Combiner** (union, soustraction,
+intersection, exclusion) MUST faire, de vecteurs non gommés, un seul chemin aux couleurs du calque du dessus.
+« **Pixelliser** » MUST faire d'un calque une image à sa place, son angle gardé et ses poignées dans son sens.
+
+#### Scenario: Mixer sans saut
+- **WHEN** Léa mixe en image une lune tournée de 30° et réduite, et une étoile
+- **THEN** le calque obtenu montre les mêmes pixels au même endroit, à moins de 0,3 % près
+
+#### Scenario: Mixer un calque animé et un texte
+- **WHEN** Léa mixe le calque « Animation » et un texte « LOL » visible sur les images 8 à 20
+- **THEN** un calque animé montre l'animation avec « LOL » sur les images 8 à 20 seulement
+
+### Requirement: Annuler et rétablir
+Annuler (Ctrl+Z) et Rétablir (Ctrl+Maj+Z, Ctrl+Y) SHALL couvrir **50 pas** : chaque geste fini (relâcher, valider la
+plume, quitter un texte, une option réglée, un mixage) en est un. Il y a **une seule histoire** pour tout le projet,
+compositions comprises : entrer dans une composition ou en sortir n'est pas un pas ; annuler ou rétablir un pas fait
+dans une autre composition **y emmène** (une composition qui n'existe plus : le niveau au-dessus). L'historique MUST être
+borné en mémoire (les plus vieux pas tombent au-delà). Les **10 derniers pas d'annulation** au moins MUST être **gardés
+avec le projet** (sur l'appareil, à chaque enregistrement), avec leur niveau : rouvrir le projet, même après avoir
+fermé Dessin, l'extension ou le navigateur, permet d'annuler ces 10 pas ; Rétablir repart vide. Ces pas MUST être gardés
+de façon compacte (ce qui change d'un pas à l'autre ; une image partagée par plusieurs pas n'est gardée qu'une fois,
+jamais copiée) et comptent dans les 40 Mo du projet : au-delà, les plus vieux tombent. Un pas qui ne se relit pas est
+oublié sans rien bloquer.
+
+#### Scenario: Le 51e pas
+- **WHEN** Léa fait 51 gestes puis annule 51 fois
+- **THEN** les 50 derniers sont annulés ; le premier reste
+
+#### Scenario: Annuler après avoir fermé
+- **WHEN** Léa trace 12 traits, ferme Dessin et le panneau, rouvre le projet le lendemain et annule 12 fois
+- **THEN** les 10 derniers traits sont annulés, un à un ; les deux premiers restent
+
+#### Scenario: Annuler depuis le projet un pas fait dans une composition
+- **WHEN** Léa recolore l'étoile dans la composition « Étoile », clique « ✓ Appliquer », puis appuie sur Ctrl+Z
+- **THEN** l'éditeur rentre dans « Étoile » et la couleur d'avant revient
+
+### Requirement: Raccourcis seulement avec le focus
+Les raccourcis de Dessin SHALL agir **seulement quand Dessin a le focus**, jamais pendant qu'on écrit dans un champ
+(le chat, le nom d'un calque, un texte en cours) : les outils V A P B E U T G I C K H Z ; X, D ; Espace + glisser ;
+Ctrl+0, Ctrl+1, Ctrl+' ; Ctrl+Z, Ctrl+Maj+Z, Ctrl+D, Suppr, Ctrl+E, F2 ; Échap (ferme un menu, quitte l'outil en cours,
+désélectionne, puis, dans une composition, remonte d'un niveau) ; ? et F1 (l'aide) ; dans une animation, Entrée (lire),
+« , » et « . » (image d'avant, d'après).
+
+#### Scenario: Écrire « bonne » dans le chat
+- **WHEN** Léa a Dessin ouvert et écrit « bonne » dans le champ du chat du volet
+- **THEN** aucun outil de Dessin ne change
+
+### Requirement: Aide
+Le rond **Aide** (i), juste à gauche de Fermer, ainsi que ? , F1 et « ⋯ » → « Aide et raccourcis », SHALL ouvrir la
+documentation dans **la fenêtre des règles des jeux de cartes** (`RulesModal`, `RulesSection`) : le principe, chaque
+outil (ses gestes avancés), des **exemples dessinés** (les trois types de point, Mixer avant et après, les quatre
+façons de combiner, la gomme et son masque, la plage d'une animation, la trajectoire d'une évolution et ses amortis, le
+sens de la rotation, une composition et son fil d'Ariane), les couleurs, les calques et la grille, l'animation et sa
+**portée** (« Aussi sur »), l'**Évolution** (Faire évoluer, Début et Fin, les six amortis, le sens et les tours, ce
+qu'on peut faire entre deux étapes, le texte), la **Composition** (Animer ce calque, entrer, « ✓ Appliquer », En boucle
+/ Une fois, trois niveaux, 10 calques par niveau et 40 en tout, **mixer des compositions : le résultat ne se rouvre
+plus comme composition**, Figer en images, Annuler qui emmène au bon niveau), l'interface sombre ou givrée, l'export,
+puis les raccourcis (la liste vient du registre des outils et des commandes de l'éditeur). Elle MUST ne montrer que les
+outils et les parties du profil, et l'ouverture par « ⋯ » MUST se placer sur les raccourcis.
+
+#### Scenario: Les raccourcis
+- **WHEN** Léa appuie sur F1
+- **THEN** l'aide s'ouvre ; « ⋯ » → « Aide et raccourcis » l'ouvre sur les raccourcis
+
+#### Scenario: La section Composition
+- **WHEN** Léa ouvre l'aide à la section « Composition »
+- **THEN** elle lit qu'une composition mixée avec d'autres calques ne se rouvre plus comme composition
+
+### Requirement: Animation : la frise
+Un projet animé SHALL montrer la **frise** au bas du canevas, sur toute la largeur, les calques et les ronds au-dessus
+d'elle : lecture et pause (Entrée), le compteur « 13 / 24 », les miniatures (numéro, durée) qui défilent dans **notre
+ascenseur** (`ScrollArea`), la tête de lecture, la durée totale, la **pelure d'oignon** (un bouton à bascule nommé
+« Pelure d'oignon », son infobulle « Pelure d'oignon : voir l'image d'avant en transparence », enfoncé à l'accent ;
+l'image d'avant à 30 %), la **portée** « Image | Sélection | Toutes » et un « ⋯ » des actions. Dans une composition,
+la frise est **la sienne**. Un clic choisit l'image courante, **Maj + clic** une plage de la courante à celle-là
+(« 8 → 20 »), sous un crochet dont les deux clés se tirent par leurs bouts ; glisser sur la frise la parcourt, la
+molette va d'image en image, « , » et « . » changent d'image, Début et Fin vont aux bouts ; pendant la lecture, la
+sélection ne bouge pas. Dans un panneau bas, la frise se replie en lecture et réglette. Un projet fixe MUST offrir le
+rond **« Animer »** (la frise et un calque animé vide ; une toile de plus de 800 px : « Réduire à 800 px » d'abord). Les
+actions MUST s'appliquer **à la portée** ; le « ⋯ » MUST être court : « Ajouter une image » (vide, après la courante),
+« Dupliquer… » (reprend l'image : elle part de son contenu), « Supprimer… » (une image reste toujours), « Durée… » (20 ms
+à 10 s, par pas de 10 ms ; vitesse ×0,5 / ×2), puis un groupe titré « **Ordre** » dans le même menu (Inverser,
+« Aller-retour », « Une image sur deux » — les durées additionnées), puis « Garder seulement… » ; ses libellés disent
+les images visées (« Supprimer les images 8 → 20 »). Le pinceau et la gomme sur le calque animé MUST agir sur les images
+de la portée (tamponnés, annulables). Une animation réduite à une image redevient un projet fixe.
+
+#### Scenario: Dupliquer pour animer
+- **WHEN** Léa dessine un bonhomme sur l'image 1, choisit « Dupliquer », puis dessine un bras levé sur l'image 2
+- **THEN** l'image 2 montre le bonhomme et le bras ; l'image 1 est inchangée ; la pelure montre l'image 1 sous l'image 2
+
+#### Scenario: Le « ⋯ » à 360 px
+- **WHEN** Léa, à 360 px, ouvre le « ⋯ » de la frise
+- **THEN** il commence par « Appliquer à : Image | Sélection | Toutes », puis les actions, le groupe « Ordre » sans
+  sous-menu
+
+### Requirement: Animation : plages et mixage dans les images
+Dans un projet animé (ou une composition), la plage d'un calque SHALL se régler par ses **deux poignées** sur la barre
+sous son nom (glisser, ou ← → au clavier ; un pas par geste) et, dans son menu, par la ligne « **Visible** : sur la
+sélection | sur toutes » (la plage de la sélection de la frise, ou toute la frise) ; il reste un calque modifiable.
+« **Mixer dans l'animation** » MUST dessiner le calque dans les images de la portée, à sa place, sous ou sur le calque
+animé selon l'ordre des calques, puis le retirer de la liste (une place de libre) ; un calque qui évolue y pose son état
+de chaque image, une composition y est aplatie avec son image ; Annuler le rend. Supprimer une image qui borne une plage
+MUST faire glisser la borne vers l'intérieur.
+
+#### Scenario: « LOL » sur une plage
+- **WHEN** Léa choisit les images 8 → 20, pose un texte « LOL » et choisit « Visible : sur la sélection »
+- **THEN** « LOL » se voit sur les images 8 à 20 seulement et reste modifiable
+
+#### Scenario: Tirer une poignée
+- **WHEN** Léa tire la poignée droite de la barre de « LOL » de l'image 20 à l'image 24
+- **THEN** « LOL » se voit sur les images 8 à 24
+
+### Requirement: Éditeur réutilisable
+L'éditeur SHALL être un composant configuré par un **profil** (ses outils, ses limites — calques par niveau et en tout,
+côté, historique —, ses formats, l'animation et l'**évolution**, la **composition** et sa profondeur, le mixage et les
+booléens, les effets, les imports, la grille, l'aide), qui ne montre que ce que son profil permet ; ses sorties sont
+celles de son hôte, qui lui donne aussi le **ton de son interface** (sombre ou givrée) et, s'il le permet, le moyen de le
+changer. Dessin l'utilise avec le profil complet et le ton gardé sur l'appareil. Une activité pourra le monter avec un
+profil réduit, un ton imposé et son propre bouton d'envoi, sans copier son code. Un document qui contient des
+évolutions ou des compositions se montre et se joue avec tout profil ; seuls les gestes sont éteints.
+
+#### Scenario: Un profil réduit
+- **WHEN** l'éditeur est monté avec un profil de trois outils (Pinceau, Gomme, Formes), sans animation ni mixage
+- **THEN** la colonne montre ces trois outils, le « ⋯ » d'un calque n'offre ni « Mixer » ni « Combiner », et aucune
+  frise n'apparaît
+
+#### Scenario: Sans évolution ni composition
+- **WHEN** l'éditeur est monté avec un profil animé sans évolution ni composition, et un ton imposé
+- **THEN** le menu d'un calque n'offre ni « Faire évoluer » ni « Animer ce calque », et il n'y a pas de bouton de thème
