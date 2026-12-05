@@ -7,6 +7,7 @@ import { newId } from '../ids.js';
 import type { OpResult } from '../ops/common.js';
 import type { EditorProfile } from '../profile.js';
 import type { Cell, DrawDocument, Frame, Id } from '../types.js';
+import { boomerangMotion } from './motion-boomerang.js';
 import { reshape } from './reshape.js';
 import { orderedFrames, timelineRefusal } from './timeline.js';
 
@@ -61,7 +62,8 @@ export function duplicateFrames(
 
 /** « Aller-retour »: the selection played back after itself, linked copies after its last frame — without that last
  *  frame (the turn), and without the first when the selection is the whole timeline (the loop comes back to it):
- *  1 2 3 4 5 → 1 2 3 4 5 4 3 2 (whole), 3 4 5 of 1…7 → 3 4 5 4 3. */
+ *  1 2 3 4 5 → 1 2 3 4 5 4 3 2 (whole), 3 4 5 of 1…7 → 3 4 5 4 3. The evolutions follow (motion-boomerang.ts: the
+ *  copies show their originals' states; refused beyond 8 steps). */
 export function boomerangFrames(
   doc: DrawDocument,
   ids: readonly Id[],
@@ -73,7 +75,15 @@ export function boomerangFrames(
   if (!back.length) return unchanged(doc);
   const ms = new Map(doc.timeline!.frames.map(f => [f.id, f.ms]));
   const copies = back.map(of => ({ frame: { id: newId(), ms: ms.get(of)! }, of }));
-  return insertCopies(doc, lastIndex(doc, sel) + 1, copies, profile);
+  const r = insertCopies(doc, lastIndex(doc, sel) + 1, copies, profile);
+  if (!r.ok) return r;
+  const m = boomerangMotion(
+    doc,
+    r.doc,
+    sel,
+    copies.map(c => ({ id: c.frame.id, of: c.of })),
+  );
+  return m.ok ? { ...r, doc: m.doc } : m;
 }
 
 /** Supprimer: the selection's frames go, their cells with them; a span bound deleted slides inward. Deleting every

@@ -1,6 +1,8 @@
 // What every change of the frame list shares: the animated layers' cells follow their frames, the spans follow their
-// bounds, and stamps no cell uses any more go. Structural sharing as everywhere: only what changes is new.
+// bounds, the evolutions' steps follow their frames (motion-frames.ts), and stamps no cell uses any more go.
+// Structural sharing as everywhere: only what changes is new.
 import { usedStamps } from '../levels/tree.js';
+import { reshapeMotion } from './motion-frames.js';
 import type { Cell, DrawDocument, Frame, FrameSpan, FramesLayer, Id, Layer } from '../types.js';
 
 /** A span over the new frame list: a deleted bound slides inward over the old order (no frame left: empty), and the
@@ -58,6 +60,7 @@ export function reshape(doc: DrawDocument, frames: Frame[], cellOf: CellOf = () 
     let n = l.kind === 'frames' ? reshapeCells(l, frames, cellOf) : l;
     const span = l.span && reshapeSpan(l.span, old, oldIds, next);
     if (span !== l.span) n = { ...n, span };
+    n = reshapeMotion(n, oldIds, old, next);
     if (n !== l) changed = true;
     return n;
   });
