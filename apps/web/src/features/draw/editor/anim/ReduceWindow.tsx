@@ -23,6 +23,7 @@ export function ReduceWindow({ admission, onAnswer }: ReduceWindowProps) {
       onClose={() => onAnswer(null)}
       size="sm"
       closeButton
+      tone="glass"
       as="form"
       onSubmit={e => {
         e.preventDefault();

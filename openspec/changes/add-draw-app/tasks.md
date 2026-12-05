@@ -157,7 +157,7 @@ L'éditeur et l'application
       sur le verre, formes, « Aucune », Vitré et Grain, historique gardé, pelure, téléchargements, import SVG, 40 Mo à
       l'import, « Restaurer ») ; `ui-library` (contrôles sur le verre, curseur à valeur saisissable) ; change
       `fix-apng` (MEDIA-002)
-- [ ] 6.2 [web] Contraste : la cause dans `design/` (un menu, un popover, un bouton enfoncé posés sur le verre), une
+- [x] 6.2 [web] Contraste : la cause dans `design/` (un menu, un popover, un bouton enfoncé posés sur le verre), une
       règle générale ; audit de chaque sous-option, menu, popover, panneau et fenêtre de l'éditeur ; captures clair et
       sombre ; `?kit`
 - [ ] 6.3 [web] Enregistrement : plus de bouton « Enregistrer » ; l'état (« Enregistré », « Enregistrement… », échec

@@ -247,7 +247,10 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               — Un habillage (une interface posée sur une image : l'éditeur du Dessin) a une seule hauteur de contrôle,
               le jeton --control-overlay (36 px) : IconButton et Toolbar `size="lg"`, Button `tone="glass"` ; le rond
               d'accent qui glisse sous le bouton enfoncé (glide.tsx, interne : Toolbar `glide`, Segmented
-              `tone="glass"` ; il saute sous « réduire les animations »)
+              `tone="glass"` ; il saute sous « réduire les animations »). Sur le verre, une seule règle (glass.css) :
+              `.glass` et `.glass-tone` (ce qui s'ouvre du verre sans en être : Menu et Modal `tone="glass"`, un
+              Floating ouvert depuis un bouton du verre, de lui-même) redéfinissent les jetons du thème (fond sombre,
+              texte clair, --pressed-bg / --pressed-ink à l'accent) que chaque pièce lit
   game/       les pièces partagées par les activités et les applications : StageLayout (la scène : en-tête, zone,
               actions) et StageHead (titre, sous-ligne, minuteur, outils ; variantes compact et bar), PlayerName (le nom
               et ses marques : « (toi) », hôte, absence, spectateur, robot), Presence (l'absence), PlayerRow

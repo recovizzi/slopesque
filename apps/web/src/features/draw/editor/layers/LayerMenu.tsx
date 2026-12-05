@@ -41,7 +41,7 @@ export function LayerMenu({ row }: { row: Id }) {
 
   return (
     <div ref={box} className="draw-layer-menu">
-      <Menu side="free" label={`Calque ${m.head}`}>
+      <Menu side="free" tone="glass" label={`Calque ${m.head}`}>
         <p className="draw-layer-menu-head">{m.head}</p>
         {m.mix && (
           <MenuItem

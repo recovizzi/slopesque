@@ -140,8 +140,8 @@
   color: var(--text);
 }
 .icon-btn[aria-pressed='true'] {
-  background: var(--accent-tint);
-  color: var(--accent);
+  background: var(--pressed-bg);
+  color: var(--pressed-ink);
 }
 .icon-btn.round {
   border-radius: var(--radius-pill);

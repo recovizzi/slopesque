@@ -43,7 +43,7 @@ export function GridButton() {
         />
       }
     >
-      <Menu label="Grille et repères">
+      <Menu label="Grille et repères" tone="glass">
         {GRID_CHOICES.map(c => (
           <MenuItem key={c.grid} icon={c.icon} checked={c.grid === view.grid} onClick={() => change({ grid: c.grid })}>
             {c.label}

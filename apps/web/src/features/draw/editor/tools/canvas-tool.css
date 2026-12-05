@@ -1,10 +1,30 @@
-/* Toile et format (tools/canvas.tsx): the backgrounds in the options bar, the editor's swatches (`.draw-swatch`) —
-   a transparent one shows the checkerboard, « Autre… » the colour chosen, else a wheel of colours. */
+/* Toile et format (tools/canvas.tsx): the backgrounds in the options bar, the editor's swatches (`.draw-swatch`, in a
+   row here, not stacked as the colour bar's pair) — a transparent one shows the checkerboard, « Autre… » the colour
+   chosen, else a wheel of colours —; « Autre… » opens its picker above the bar, as the swatches do (colours.css). */
 .draw-backgrounds {
   --draw-checker: 8px;
   display: flex;
   align-items: center;
   gap: var(--space-2);
+}
+.draw-swatch.draw-background {
+  position: relative;
+}
+.draw-picker {
+  --glass-opacity: 94%; /* inside the bar's glass: no blur of its own behind it */
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + var(--space-4));
+  z-index: var(--z-pop);
+  width: 232px;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  animation: draw-pop var(--duration) ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw-picker {
+    animation: none;
+  }
 }
 .draw-background[aria-pressed='true'] {
   outline: 2px solid var(--accent);
