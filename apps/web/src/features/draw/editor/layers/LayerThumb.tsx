@@ -6,6 +6,7 @@ import { rasterBox, type Layer } from '@slopesque/draw';
 import { Icon } from '../../../../design';
 import { useEditor, useEditorStore } from '../store/context';
 import { KIND_ICONS } from './model';
+import { frameDoc } from '../store/levels';
 
 /** The canvas's pixels (twice its 28 px, for a sharp picture). */
 const SIDE = 56;
@@ -27,7 +28,7 @@ export function LayerThumb({ layer }: { layer: Layer }) {
         .layers([layer], blobs, box, {
           maxSide: SIDE,
           type: 'image/png',
-          at: { doc: store.getState().history.present.doc, frame: null },
+          at: { doc: frameDoc(store.getState()), frame: null },
         })
         .then(p => createImageBitmap(p.blob))
         .then(bitmap => {

@@ -9,7 +9,7 @@ import { useEffect, useRef } from 'react';
 import type { BooleanOp, Id } from '@slopesque/draw';
 import { IconButton, Menu, MenuItem, type IconName } from '../../../../design';
 import { LayerFrameItems } from '../anim/LayerFrameItems';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { duplicateChosen, lockRatio, removeChosen, startRenaming, stepChosen } from './actions';
 import { mixLayers, pixeliseLayer } from './mix';
 import { layerMenu } from './model';
@@ -23,7 +23,7 @@ const COMBINE: readonly { op: BooleanOp; icon: IconName; label: string }[] = [
 
 export function LayerMenu({ row }: { row: Id }) {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useFrameDoc();
   const selection = useEditor(s => s.selection);
   const profile = useEditor(s => s.profile);
   const box = useRef<HTMLDivElement>(null);
@@ -43,6 +43,8 @@ export function LayerMenu({ row }: { row: Id }) {
     <div ref={box} className="draw-layer-menu">
       <Menu side="free" tone="glass" label={`Calque ${m.head}`}>
         <p className="draw-layer-menu-head">{m.head}</p>
+        {/* M13: « Animer ce calque » / « Animer ensemble » first (a composition: « Ouvrir la composition », « En boucle » /
+            « Une fois », « Figer en images »); M12: « Faire évoluer » after them */}
         {m.mix && (
           <MenuItem
             icon="mix"

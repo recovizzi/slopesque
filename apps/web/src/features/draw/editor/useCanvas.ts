@@ -1,15 +1,18 @@
 // The editor's canvas: an engine made by the Fabric kit when the editor mounts (a new one at each mount: StrictMode
 // mounts twice, the first one released at once), given the theme read from the tokens (again when the theme
 // changes), the free area to centre the board in, the snapper; then kept in line with the store — the document shown
-// (`show`), the chosen layers — while its events become the store's: a gesture's transforms an operation, a click a
-// selection, the view's zoom. After each step (an operation, an undo, a redo), the host's `onChange`, with the undo
-// steps it may keep.
+// (`show`: the open level on its current frame, store/levels.ts `frameDoc`), the chosen layers — while its events
+// become the store's: a gesture's transforms an operation on that frame view (with the gesture's turn, for an
+// evolving layer's rotation), a click a selection, the view's zoom; a gesture the funnel refused or left as it was is
+// shown again (the objects go back). After each step (an operation, an undo, a redo), the host's `onChange` with the
+// whole document and the undo steps it may keep.
 import { useEffect, useEffectEvent, type RefObject } from 'react';
 import { applyNodeEdit } from './engine/nodes';
 import { readTheme } from './engine/theme';
 import type { FabricKit } from './fabric';
 import { setTransforms, snapperOf } from './snapping';
 import { useEditorStore } from './store/context';
+import { frameDoc, rootDoc } from './store/levels';
 import { blobsOf, keptPast, type EditorStoreState } from './store/store';
 import type { DrawEditorProps } from './types';
 
@@ -25,7 +28,7 @@ export interface CanvasParts {
 export function useCanvas(kit: FabricKit, parts: CanvasParts, onChange: DrawEditorProps['onChange']) {
   const store = useEditorStore();
   const changed = useEffectEvent((s: EditorStoreState) => {
-    const doc = s.history.present.doc;
+    const doc = rootDoc(s);
     const past = keptPast(s.history, s.profile);
     onChange(doc, blobsOf(doc, s.blobs, past), past);
   });
@@ -40,14 +43,17 @@ export function useCanvas(kit: FabricKit, parts: CanvasParts, onChange: DrawEdit
     engine.mount(host, readTheme(colours));
     engine.snapper(snapperOf(store));
     const off = engine.on({
-      transformed: changes => {
+      transformed: (changes, turned) => {
         const s = store.getState();
-        s.apply(setTransforms(s.history.present.doc, changes));
+        const shown = frameDoc(s);
+        s.apply(setTransforms(shown, changes), { turned });
+        const now = store.getState();
+        if (frameDoc(now) === shown) engine.show(shown, now.blobs, now.frame); // refused, or nothing changed
       },
       selection: ids => store.getState().select(ids),
       view: v => store.getState().set({ zoom: v.zoom }),
       nodeChosen: node => store.getState().set({ node }),
-      nodeEdited: e => store.getState().apply(applyNodeEdit(store.getState().history.present.doc, e)),
+      nodeEdited: e => store.getState().apply(applyNodeEdit(frameDoc(store.getState()), e)),
     });
     // the free area, in the host's px
     const place = () => {
@@ -68,18 +74,15 @@ export function useCanvas(kit: FabricKit, parts: CanvasParts, onChange: DrawEdit
     if (glass) attributes.observe(glass, { attributes: true, attributeFilter: ['data-glass'] });
 
     let s = store.getState();
-    engine.show(s.history.present.doc, s.blobs, s.frame);
+    engine.show(frameDoc(s), s.blobs, s.frame);
     engine.select(s.selection);
     place();
     const unsubscribe = store.subscribe(next => {
       const prev = s;
       s = next;
-      if (
-        next.history.present.doc !== prev.history.present.doc ||
-        next.blobs !== prev.blobs ||
-        next.frame !== prev.frame
-      )
-        engine.show(next.history.present.doc, next.blobs, next.frame);
+      const shown = frameDoc(next);
+      if (shown !== frameDoc(prev) || next.blobs !== prev.blobs || next.frame !== prev.frame)
+        engine.show(shown, next.blobs, next.frame);
       if (next.selection !== prev.selection) engine.select(next.selection);
       if (next.node !== prev.node) engine.chooseNode(next.node);
     });
@@ -98,7 +101,7 @@ export function useCanvas(kit: FabricKit, parts: CanvasParts, onChange: DrawEdit
   useEffect(
     () =>
       store.subscribe((next, prev) => {
-        if (next.history.present.doc !== prev.history.present.doc) changed(next);
+        if (rootDoc(next) !== rootDoc(prev)) changed(next);
       }),
     [store],
   );

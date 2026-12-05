@@ -1,5 +1,5 @@
-// The handle the host gets (design.md § 4): the document as it is, what it is made of (for the export window), and
-// its pictures — the still from the off-screen renderer, the SVG of a vector work, an animation's animated WebP, APNG
+// The handle the host gets (design.md § 4): the whole document as it is (wherever the editor is; the project's current
+// frame), what it is made of (for the export window), and its pictures — the still from the off-screen renderer, the SVG of a vector work, an animation's animated WebP, APNG
 // or GIF (anim/encode.ts), each frame from the renderer.
 import { frameIndex, svgBlockers, toSvg, type DrawDocument } from '@slopesque/draw';
 import { encodeApng, encodeGif, encodeWebp, estimateWebp, type FrameRendering } from './anim/encode';
@@ -10,6 +10,7 @@ import { stillBox } from './still';
 import type { DrawRenderer } from './engine/types';
 import { blobsOf, type EditorStore } from './store/store';
 import type { DrawEditorHandle, DrawInfo } from './types';
+import { rootDoc, rootFrame } from './store/levels';
 
 /** WebP's quality for an animation's frames (design.md § 9: 0.92, the same as the panel's still pictures). */
 export const ANIMATION_QUALITY = 0.92;
@@ -30,7 +31,7 @@ export function drawInfo(doc: DrawDocument, frame: string | null = null): DrawIn
 
 /** The document's frames rendered at `maxSide` (the document and its blobs as they are now). */
 function rendering(store: EditorStore, renderer: DrawRenderer, maxSide: number | null): FrameRendering {
-  const doc = store.getState().history.present.doc;
+  const doc = rootDoc(store.getState());
   const blobs = blobsOf(doc, store.getState().blobs);
   return {
     frames: doc.timeline?.frames ?? [],
@@ -40,17 +41,17 @@ function rendering(store: EditorStore, renderer: DrawRenderer, maxSide: number |
 }
 
 export function editorHandle(store: EditorStore, renderer: DrawRenderer): DrawEditorHandle {
-  const doc = () => store.getState().history.present.doc;
+  const doc = () => rootDoc(store.getState());
   return {
     document: doc,
-    info: () => drawInfo(doc(), store.getState().frame),
+    info: () => drawInfo(doc(), rootFrame(store.getState())),
     still: o => {
       const d = doc();
       return renderer.still(d, blobsOf(d, store.getState().blobs), {
         maxSide: o.maxSide,
         type: o.type,
         quality: o.quality,
-        frame: o.frame ?? store.getState().frame,
+        frame: o.frame ?? rootFrame(store.getState()),
       });
     },
     animation: o => {

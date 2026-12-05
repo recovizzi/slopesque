@@ -28,6 +28,7 @@ import { chosenStroke, deleteChosenStroke, STROKE_REACH, strokeAt, strokeMarks }
 import { OptionSlider, OptionsMore, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
 import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './types';
+import { frameDoc } from '../store/levels';
 
 export interface BrushOptions {
   size: number;
@@ -148,7 +149,7 @@ function brushSession(ctx: ToolContext<BrushOptions>): PointerTool {
 function BrushOptionsBar({ compact }: OptionsProps): ReactNode {
   const store = useEditorStore();
   const [o, set] = useToolOptions(brushTool);
-  const chosen = useEditor(s => chosenStroke(s.history.present.doc, s.stroke) !== null);
+  const chosen = useEditor(s => chosenStroke(frameDoc(s), s.stroke) !== null);
   const slider = (
     label: string,
     value: number,

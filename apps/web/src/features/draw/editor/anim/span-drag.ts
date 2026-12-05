@@ -6,17 +6,21 @@
 import { frameRange, framesOf, setSpan, type Id } from '@slopesque/draw';
 import { useRef, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import type { EditorStore } from '../store/store';
+import { levelDoc } from '../store/levels';
 
 export type SpanEnd = 'from' | 'to';
 
 /** The span from frame index `a` to `b` (their order and the strip's ends do not matter), as the model's `setSpan`. */
 function setTo(store: EditorStore, layer: Id, a: number, b: number, gesture: boolean) {
   const st = store.getState();
-  const d = st.history.present.doc;
+  const d = levelDoc(st);
   const fs = framesOf(d);
   const lo = Math.max(0, Math.min(a, b));
   const hi = Math.min(fs.length - 1, Math.max(a, b));
-  st.apply(setSpan(d, layer, frameRange(d, fs[lo].id, fs[hi].id)), gesture ? { gesture: `span:${layer}` } : {});
+  st.apply(setSpan(d, layer, frameRange(d, fs[lo].id, fs[hi].id)), {
+    on: 'level',
+    gesture: gesture ? `span:${layer}` : undefined,
+  });
 }
 
 /** The pointer and key props of a span's two ends, for a layer whose span runs from index `from` to `to` of `n` frames

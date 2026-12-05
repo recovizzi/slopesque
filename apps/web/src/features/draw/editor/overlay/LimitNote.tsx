@@ -7,7 +7,7 @@
 import type { DrawDocument, EditorProfile, LayerKind, Refusal } from '@slopesque/draw';
 import { Button, Glass } from '../../../../design';
 import { animate } from '../anim/animate';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 
 /** The layers « Mixer… » chooses: those of the kind that could not be added, when it is worth mixing them. */
 export function mixCandidates(doc: DrawDocument, profile: EditorProfile, kind: LayerKind | null) {
@@ -53,7 +53,7 @@ export function LimitNote() {
   const store = useEditorStore();
   const notice = useEditor(s => s.notice);
   const profile = useEditor(s => s.profile);
-  const doc = useDoc();
+  const doc = useFrameDoc();
   const label = notice && refusalLabel(notice.refusal);
   if (!notice || !label) return null;
   const layers = notice.refusal.kind === 'layers' || notice.refusal.kind === 'allLayers';

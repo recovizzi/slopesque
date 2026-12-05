@@ -4,11 +4,12 @@
 // step, the menu closed as it acts.
 import { addedStamps, type DrawDocument, type Id } from '@slopesque/draw';
 import { MenuItem } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { frameMenu, mixInto, spanOff, spanOn } from './layer-frames';
 import { MenuChoice } from './MenuChoice';
 import { rememberReapply } from './reapply';
 import { scopeFrames } from './scope';
+import { frameDoc } from '../store/levels';
 
 const VISIBLE = [
   { value: 'selection', label: 'sur la sélection' },
@@ -17,7 +18,7 @@ const VISIBLE = [
 
 export function LayerFrameItems({ ids, onDone }: { ids: readonly Id[]; onDone: () => void }) {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useFrameDoc();
   const profile = useEditor(s => s.profile);
   const frame = useEditor(s => s.frame);
   const frameKeys = useEditor(s => s.frameKeys);
@@ -29,7 +30,7 @@ export function LayerFrameItems({ ids, onDone }: { ids: readonly Id[]; onDone: (
   const run = (f: (d: DrawDocument) => DrawDocument, then?: (from: DrawDocument, to: DrawDocument) => void) => {
     onDone();
     const s = store.getState();
-    const from = s.history.present.doc;
+    const from = frameDoc(s);
     const to = f(from);
     if (s.apply(to)) then?.(from, to);
   };

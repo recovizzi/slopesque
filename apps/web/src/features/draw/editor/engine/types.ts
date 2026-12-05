@@ -64,6 +64,15 @@ export interface PreviewMark {
   fill: boolean;
 }
 
+/** An evolving layer's way, shown on one of its steps (add-draw-motion § 11; M12 draws it and may add to it:
+ *  fabric/motion.ts paints it over the layers, in the theme's colours). The other step's ghost is a preview layer. */
+export interface MotionPreview {
+  /** The centre's trajectory, one point per frame (document px): the spacing shows the ease. */
+  path: readonly Pt[];
+  /** The rotation's arc around the centre: from `from` (degrees), turning by `sweep` (signed, turns included). */
+  arc: { centre: Pt; radius: number; from: number; sweep: number } | null;
+}
+
 /** What a tool shows while it draws, never part of the document: layers being made, the guides it snapped to, marks. */
 export interface Preview {
   layers?: readonly Layer[];
@@ -71,6 +80,22 @@ export interface Preview {
   /** Points to show with their handles, in document coordinates (the pen's path being drawn); `chosen`: the one lit. */
   nodes?: { nodes: readonly PathNode[]; chosen: number | null };
   marks?: readonly PreviewMark[];
+  /** An evolving layer's trajectory and rotation arc (add-draw-motion M12). */
+  motion?: MotionPreview;
+}
+
+/** A picture of the rest of the project, in the open level's plane (document px: `box`). */
+export interface RestPicture {
+  picture: CanvasImageSource;
+  box: Rect;
+}
+
+/** In a composition, the rest of the project around it (add-draw-motion § 11, M13 renders the pictures): what lies
+ *  under it and over it, drawn at 30 % and never chosen; `hidden`: « Voir le reste » off. */
+export interface RestView {
+  under: RestPicture | null;
+  over: RestPicture | null;
+  hidden: boolean;
 }
 
 /** A node of a layer chosen with Points (its layer, its path, subpath and index: the model's NodeRef). */
@@ -121,8 +146,10 @@ export interface Written {
 }
 
 export interface EngineEvents {
-  /** A gesture on selected layers ended (moved, turned, resized). */
-  transformed?(changes: readonly TransformChange[]): void;
+  /** A gesture on selected layers ended (moved, turned, resized); `turned`: a rotation gesture's cumulative signed
+   *  angle (degrees, clockwise positive, turns included: a gesture of a turn and a quarter is 450), null for another
+   *  gesture — an evolving layer's sense and turns come from it (the model's `FrameEdit.turned`). */
+  transformed?(changes: readonly TransformChange[], turned: number | null): void;
   /** The person chose layers on the canvas (a click, a frame drawn, Maj + click). */
   selection?(ids: readonly Id[]): void;
   /** In pointer mode: the gestures of the active tool. */
@@ -147,10 +174,14 @@ export interface DrawEngine {
   /** Releases everything; the canvases leave the host at once (a StrictMode remount never meets them). */
   dispose(): Promise<void>;
   theme(theme: EngineTheme): void;
-  /** Shows this document: objects reconciled by layer id and revision. `frame`: an animation's current frame (M4). */
+  /** Shows this document — the editor gives the open level on its current frame (store/levels.ts `frameDoc`: each
+   *  evolving layer at its state there, a layer whose kind changed built again) —: objects reconciled by layer id and
+   *  revision. `frame`: the level's current frame (its animated layers' cells). */
   show(doc: DrawDocument, blobs: DrawBlobs, frame: Id | null): void;
   /** The onion skin: the frame before drawn at 30 % under the current one (an animation's frames layer). */
   onion(on: boolean): void;
+  /** In a composition: the rest of the project around the level shown (null: the project, nothing around). */
+  rest(view: RestView | null): void;
   mode(m: EngineMode): void;
   /** Chooses these layers on the canvas (without a `selection` event). */
   select(ids: readonly Id[]): void;

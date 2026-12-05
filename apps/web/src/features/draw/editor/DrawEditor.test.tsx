@@ -214,7 +214,7 @@ describe('the canvas’ events', () => {
     const { root, onChange, engine } = mount();
     const doc = engine().shown!;
     const [a] = doc.layers;
-    act(() => engine().emit(l => l.transformed?.([{ id: a.id, t: { ...a.t, x: a.t.x + 40 } }])));
+    act(() => engine().emit(l => l.transformed?.([{ id: a.id, t: { ...a.t, x: a.t.x + 40 } }], null)));
     expect(onChange).toHaveBeenCalledTimes(1);
     const changed: DrawDocument = onChange.mock.calls[0][0];
     expect(changed.layers[0].t.x).toBe(a.t.x + 40);
@@ -229,7 +229,7 @@ describe('the canvas’ events', () => {
     const { root, onChange, engine } = mount({ document: doc, past: before });
     expect(screen.getByRole('button', { name: /Annuler/ }).hasAttribute('disabled')).toBe(false);
     const [a] = engine().shown!.layers;
-    act(() => engine().emit(l => l.transformed?.([{ id: a.id, t: { ...a.t, x: a.t.x + 40 } }])));
+    act(() => engine().emit(l => l.transformed?.([{ id: a.id, t: { ...a.t, x: a.t.x + 40 } }], null)));
     expect(onChange.mock.calls[0][2]).toEqual([...before, doc].map(projectSnapshot));
     fireEvent.keyDown(root, { key: 'z', ctrlKey: true });
     fireEvent.keyDown(root, { key: 'z', ctrlKey: true });
@@ -241,7 +241,7 @@ describe('the canvas’ events', () => {
     const profile = { ...FULL_PROFILE, limits: { ...FULL_PROFILE.limits, keptHistory: 0 } };
     const { onChange, engine } = mount({ profile, past: [withRects(1)] });
     const [a] = engine().shown!.layers;
-    act(() => engine().emit(l => l.transformed?.([{ id: a.id, t: { ...a.t, x: a.t.x + 40 } }])));
+    act(() => engine().emit(l => l.transformed?.([{ id: a.id, t: { ...a.t, x: a.t.x + 40 } }], null)));
     expect(onChange.mock.calls[0][2]).toEqual([]);
   });
 

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { setView, type DrawDocument } from '@slopesque/draw';
 import { IconButton, Menu, MenuItem, Popover, type IconName } from '../../../../design';
 import { useEditor, useEditorStore } from '../store/context';
+import { frameDoc } from '../store/levels';
 
 type Grid = DrawDocument['view']['grid'];
 
@@ -16,12 +17,12 @@ export const GRID_CHOICES: readonly { grid: Grid; icon: IconName; label: string;
 
 export function GridButton() {
   const store = useEditorStore();
-  const view = useEditor(s => s.history.present.doc.view);
+  const view = useEditor(s => frameDoc(s).view);
   const [open, setOpen] = useState(false);
   const now = GRID_CHOICES.find(c => c.grid === view.grid) ?? GRID_CHOICES[0];
   const change = (patch: Partial<DrawDocument['view']>) => {
     const s = store.getState();
-    s.apply(setView(s.history.present.doc, patch));
+    s.apply(setView(frameDoc(s), patch));
     setOpen(false);
   };
   return (

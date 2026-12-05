@@ -47,6 +47,8 @@ export function SpanBar({ layer }: { layer: Layer }) {
         {handle('from')}
         {handle('to')}
       </span>
+      {/* M12: the ◆ of an evolving layer's steps (go, options, drag: `moveStep`); M13: a composition's notches, its
+          hatched end (« Une fois »), « coupée » — each its own part of the bar */}
     </span>
   );
 }

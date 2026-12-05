@@ -5,14 +5,15 @@
 // as a drawer (its own « Fermer »; Échap or a click outside close the « ⋯ » first, then the drawer).
 import { useRef } from 'react';
 import { Button, Glass, Icon, IconButton, ScrollArea, cls, useDismiss, useSortable } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { moveTo } from './actions';
 import { LayerMenu } from './LayerMenu';
 import { LayerRow } from './LayerRow';
 import { layerCount } from './model';
+import { frameDoc } from '../store/levels';
 
 function Count() {
-  const doc = useDoc();
+  const doc = useFrameDoc();
   const limit = useEditor(s => s.profile.limits.layers);
   const count = layerCount(doc, limit);
   return <span className={cls('draw-count', count.full && 'is-full')}>{count.text}</span>;
@@ -20,7 +21,7 @@ function Count() {
 
 function Panel({ onClose }: { onClose: (() => void) | null }) {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useFrameDoc();
   const rows = [...doc.layers].reverse();
   const n = rows.length;
   const { attach, handleProps, live } = useSortable({
@@ -55,7 +56,7 @@ export function LayersPanel({ folded }: { folded: boolean }) {
   const store = useEditorStore();
   const open = useEditor(s => s.layersOpen);
   const menu = useEditor(s => s.layerMenu);
-  const known = useEditor(s => s.history.present.doc.layers.some(l => l.id === s.layerMenu));
+  const known = useEditor(s => frameDoc(s).layers.some(l => l.id === s.layerMenu));
   const box = useRef<HTMLDivElement>(null);
   const shown = !folded || open;
   const fold = () => store.getState().set({ layerMenu: null, layersOpen: false, renaming: null });

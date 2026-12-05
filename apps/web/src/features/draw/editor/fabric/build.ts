@@ -4,12 +4,14 @@
 // placeholder of its size while it decodes or its font loads: `pending` says when to build it again), a blurring zone
 // what is painted under it (zone.ts). Every kind but a zone is drawn through its eraser mask (mask.ts), then with its
 // effects (effects.ts). An animated layer is the cell of the frame shown (frames.ts; an empty box of its size without
-// an animation context, or while it decodes).
+// an animation context, or while it decodes). A composition is what the context's `comps` draws of it (M13: its
+// picture at the frame it shows, from the shared cache); without one, an empty box.
 import { FabricImage, Group, Path, Rect, type FabricObject } from 'fabric';
 import {
   IDENTITY_MATRIX,
   pathD,
   shapePath,
+  type CompLayer,
   type ImageLayer,
   type Layer,
   type Path as DocPath,
@@ -32,11 +34,24 @@ export interface Built {
   pending?: Promise<unknown>;
 }
 
+/** What draws a composition (add-draw-motion § 11, § 13): the seam where M13 plugs its picture cache (`createFabric`,
+ *  fabric/index.ts, gives it to the engine and the renderer). */
+export interface CompPictures {
+  /** The composition's object at the frame it shows, in its plane (the canvas, centred on the canvas' centre:
+   *  `compMatrix`); `pending` while its picture is made. */
+  build(comp: CompLayer, ctx: BuildContext): Built;
+  /** What its object depends on beyond the layer (the frame it shows, the view's scale…): another value builds it
+   *  again (scene.ts). */
+  variant(comp: CompLayer, ctx: BuildContext): readonly unknown[];
+}
+
 export interface BuildContext {
   blobs: DrawBlobs;
   images: ImageCache;
   /** The animation shown (absent: an animated layer is an empty box). */
   anim?: AnimContext;
+  /** What draws a composition (absent: an empty box). */
+  comps?: CompPictures;
 }
 
 /** A path of the document (its paints, its fill rule). */
@@ -99,8 +114,7 @@ export function buildLayer(layer: Layer, ctx: BuildContext): Built {
     case 'zone':
       return { obj: new ZoneObject(layer), centre: { x: 0, y: 0 } };
     case 'comp':
-      // a composition is shown as the picture of its frame (add-draw-motion M13); until then, an empty box
-      return { obj: emptyBox(0, 0), centre: { x: 0, y: 0 } };
+      return ctx.comps?.build(layer, ctx) ?? { obj: emptyBox(0, 0), centre: { x: 0, y: 0 } };
   }
   const c = obj.getCenterPoint();
   return finish({ obj, centre: { x: c.x, y: c.y } }, layer);

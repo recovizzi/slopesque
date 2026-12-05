@@ -477,13 +477,29 @@ pas (`past` : les `limits.keptHistory` derniers pas que l'hôte peut garder avec
 `document()`, `info()`, `still()`, `animation()` / `animationWeight()`, `svg()`. Il n'importe ni `draw/app/`, ni `app/`
 (store, réseau), ni une autre fonctionnalité : une activité de dessin le montera avec son profil et son bouton. Un store
 zustand **par instance** (`store/`, donné par un contexte : `useEditor(sélecteur)`) tient l'historique du modèle, la
-sélection, l'outil, les options, la frise ; deux éditeurs coexistent.
+sélection, l'outil, les options, la frise ; deux éditeurs coexistent. L'historique garde le document **entier** ;
+l'éditeur travaille dans un **niveau** (`level` : le projet, ou une composition) et le lit par trois vues
+(`store/levels.ts`, leurs crochets dans `store/context.ts`) : `useRootDoc` (le document entier : l'hôte, l'export),
+`useDoc` (le niveau ouvert vu comme un document : la frise) et `useFrameDoc` (ce niveau à son image courante, chaque
+calque qui évolue à son état — `frameView` — : ce que montre la toile, ce que lisent les outils et les calques). Toute
+modification passe par **un entonnoir** (`store/funnel.ts`, l'`apply` du store) : un résultat bâti sur la vue de
+l'image passe par `settleFrameEdit` (l'étape, toutes les étapes, le mouvement entier, ou le refus `between`), puis
+`withinLevel` (écrit à son chemin, refusé au-delà des calques du niveau et des 40 du projet), puis `growCanvas` ; les
+actions de la frise sont bâties sur la vue du niveau (`on: 'level'`), le format sur le document (`on: 'root'`). Chaque
+niveau garde son image, sa sélection de frise, sa portée et ses calques choisis (`levels`) ; `enterLevel` /
+`leaveLevel` (`store/level-moves.ts` : sortir ajuste le parent, `fitParentTimeline`, en un pas) ; Annuler et Rétablir
+emmènent au niveau de leur pas.
 
 **Le moteur** est derrière une interface (`engine/types.ts`) : `DrawEngine` (la vue interactive : `mount`, `show(doc)`,
 `mode`, `select`, `preview`, `view`, `on(événements)`…) et `DrawRenderer` (les images hors écran : `still`, `layers`,
 `pixels`, `cell`). Un seul sens d'écriture : un geste finit dans Fabric → un événement en termes du document →
 l'éditeur en fait une opération du modèle → un nouveau document → `show` → Fabric se réconcilie par id et révision de
-calque. Le moteur ne modifie jamais le document. `editor/fabric/` est le seul dossier qui importe `fabric`
+calque. Le moteur montre la vue de l'image du niveau ouvert (un calque qui évolue replacé d'image en image,
+reconstruit quand son genre change) ; un geste de rotation rapporte son angle cumulé (`transformed(changes, turned)`,
+`fabric/turning.ts`). Ce qu'il peint autour des calques est dans `fabric/painting.ts` : la planche, le **reste** du
+projet autour d'une composition (`rest`, deux images à 30 %), le chemin d'une évolution (`Preview.motion`,
+`fabric/motion.ts`), les marques ; une composition est dessinée par le `CompPictures` du kit (`fabric/index.ts`,
+`KitCaches.comps` ; sans lui, une boîte vide). Le moteur ne modifie jamais le document. `editor/fabric/` est le seul dossier qui importe `fabric`
 (`FabricEngine.ts`, `renderer.ts`) ; paper.js (les booléens), à la demande, seulement dans `editor/geometry/`. Les
 couleurs du moteur viennent des jetons (`engine/theme.ts`), jamais d'une constante.
 

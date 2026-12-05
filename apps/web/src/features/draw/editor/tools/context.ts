@@ -3,6 +3,7 @@
 import { rememberReapply, scoped } from '../anim/reapply';
 import type { DrawEngine } from '../engine/types';
 import { snapAt } from '../snapping';
+import { frameDoc } from '../store/levels';
 import type { EditorStore } from '../store/store';
 import { optionsOf } from './options';
 import type { ToolContext, ToolDef } from './types';
@@ -11,7 +12,7 @@ export function toolContext<O extends object>(store: EditorStore, def: ToolDef<O
   const state = () => store.getState();
   return {
     profile: state().profile,
-    doc: () => state().history.present.doc,
+    doc: () => frameDoc(state()),
     options: () => optionsOf(state(), def),
     selection: () => state().selection,
     apply: (next, o) => state().apply(next, o),

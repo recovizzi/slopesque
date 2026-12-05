@@ -6,7 +6,7 @@ import { useRef, type MouseEvent } from 'react';
 import type { Layer } from '@slopesque/draw';
 import { IconButton, Pressable, SortHandle, TextInput, cls } from '../../../../design';
 import { hasSpanBar, SpanBar } from '../anim/SpanBar';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { lockLayer, renameTo, showLayer, startRenaming } from './actions';
 import { LayerThumb } from './LayerThumb';
 import { chooseLayer, layerDetail } from './model';
@@ -37,7 +37,7 @@ function NameField({ layer }: { layer: Layer }) {
 
 export function LayerRow({ layer, handle }: { layer: Layer; handle: { 'data-sort-handle': number } }) {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useFrameDoc();
   const on = useEditor(s => s.selection.includes(layer.id));
   const renaming = useEditor(s => s.renaming === layer.id);
   const menuOpen = useEditor(s => s.layerMenu === layer.id);
@@ -79,6 +79,8 @@ export function LayerRow({ layer, handle }: { layer: Layer; handle: { 'data-sort
             {layer.name}
             {!span && <small>{layerDetail(layer, doc)}</small>}
           </span>
+          {/* M13: a composition's row — its detail (« 12 images · ↻ »), the ↻ / 1× badge, a double click opening it
+              (`enterLevel([...level, layer.id])`) */}
         </Pressable>
       )}
       {!renaming && <SpanBar layer={layer} />}

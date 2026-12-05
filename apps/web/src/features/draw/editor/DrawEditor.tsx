@@ -25,6 +25,7 @@ import type { PointerTool, ToolDef } from './tools/types';
 import type { DrawEditorProps } from './types';
 import { useCanvas } from './useCanvas';
 import { useWriting } from './writing';
+import { levelDoc } from './store/levels';
 
 /** Narrower than this: the compact overlay (options above the colours, the layers in a pill). */
 const NARROW = 480;
@@ -79,7 +80,7 @@ function EditorView({
   useInkStrokes(tools.includes(brushTool) ? brushTool : undefined);
   useAnimUpkeep();
   const imports = useImports(m => onMessage?.(m));
-  const animated = useEditor(s => s.history.present.doc.timeline !== null);
+  const animated = useEditor(s => levelDoc(s).timeline !== null);
 
   useEffect(() => {
     const el = root.current;
@@ -186,8 +187,7 @@ export function DrawEditor({ profile, document, blobs, past, handle, ...rest }: 
       blobs,
       tool: firstTool(toolsFor(profile)),
       renderer: kit.renderer,
-      thumbs: s =>
-        new FrameThumbs(kit.renderer, () => ({ doc: s.getState().history.present.doc, blobs: s.getState().blobs })),
+      thumbs: s => new FrameThumbs(kit.renderer, () => ({ doc: levelDoc(s.getState()), blobs: s.getState().blobs })),
     }),
   );
   useImperativeHandle(handle, () => editorHandle(store, kit.renderer), [store, kit]);

@@ -8,6 +8,7 @@ import { useEditor, useEditorStore } from '../store/context';
 import type { EyedropperOptions } from '../tools/eyedropper';
 import { toolById, toolsFor } from '../tools/registry';
 import { COLOUR_NAMES } from './colour-names';
+import { frameDoc } from '../store/levels';
 
 export interface SwatchesProps {
   role: ColourRole;
@@ -35,7 +36,7 @@ function Chips({ colours, current, onPick }: { colours: readonly Rgba[]; current
 
 export function Swatches({ role, onPick, onAdvanced, onClose }: SwatchesProps) {
   const store = useEditorStore();
-  const palette = useEditor(s => s.history.present.doc.palette);
+  const palette = useEditor(s => frameDoc(s).palette);
   const eyedropper = useEditor(s => toolById('eyedropper', toolsFor(s.profile)) !== undefined);
   const current = palette[role];
   const takeFromCanvas = () => {

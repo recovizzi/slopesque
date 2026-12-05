@@ -28,6 +28,8 @@ export function TopBar({
   const help = useEditor(s => s.profile.help);
   return (
     <>
+      {/* M13: in a composition (`level` not empty), the level bar (levels/LevelBar.tsx: breadcrumb and « ✓ Appliquer »,
+          `leaveLevel` / `enterLevel`) in the place of the title */}
       {title != null && <Glass className="draw-title">{title}</Glass>}
       <div className="draw-top">
         <Toolbar label="Historique" tone="glass" size="lg">

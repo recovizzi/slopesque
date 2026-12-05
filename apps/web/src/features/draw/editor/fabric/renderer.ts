@@ -23,6 +23,7 @@ import { buildLayer, type BuildContext } from './build';
 import { effectCaching } from './effects';
 import { cellObject, shownAt, type CellCache } from './frames';
 import type { ImageCache } from './images';
+import type { KitCaches } from './index';
 import { place } from './place';
 
 type Reader<T> = (el: HTMLCanvasElement) => Promise<T>;
@@ -63,10 +64,15 @@ function animAt(at: LayersRenderOptions['at']): { doc: DrawDocument; frame: Id }
 }
 
 export class FabricRenderer implements DrawRenderer {
-  constructor(
-    private readonly images: ImageCache,
-    private readonly cells: CellCache,
-  ) {}
+  private readonly images: ImageCache;
+  private readonly cells: CellCache;
+  private readonly comps: KitCaches['comps'];
+
+  constructor({ images, cells, comps }: KitCaches) {
+    this.images = images;
+    this.cells = cells;
+    this.comps = comps;
+  }
 
   /** The layers drawn on a canvas of `size`, seen through `view`, then read by `read`. */
   private async paint<T>(
@@ -79,7 +85,7 @@ export class FabricRenderer implements DrawRenderer {
   ): Promise<T> {
     await loadFonts(layers.flatMap(l => (l.kind === 'text' ? [l.font] : []))); // before measuring and painting
     const anim = frame && { ...frame, onion: false, cells: this.cells };
-    const ctx: BuildContext = { blobs, images: this.images, anim };
+    const ctx: BuildContext = { blobs, images: this.images, anim, comps: this.comps };
     await Promise.all(
       layers.flatMap(l => {
         const blob = l.kind === 'image' ? blobs.get(l.asset) : undefined;
@@ -123,6 +129,7 @@ export class FabricRenderer implements DrawRenderer {
       blobs,
       images: this.images,
       anim: anim && { ...anim, onion: false, cells: this.cells },
+      comps: this.comps,
     };
     const shown = doc.layers.filter(l => shownAt(ctx, l));
     return this.paint(shown, blobs, size, [k, 0, 0, k, -box.x * k, -box.y * k], read, anim);

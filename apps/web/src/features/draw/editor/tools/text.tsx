@@ -11,10 +11,11 @@ import { IconButton, RichSelect, type RichOption } from '../../../../design';
 import { FONT_FAMILIES, FONTS, fontOf } from '../fonts/families';
 import { loadFonts } from '../fonts/load';
 import { measureText } from '../fonts/measure';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { OptionChoice, OptionSlider, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
 import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './types';
+import { frameDoc } from '../store/levels';
 
 export interface TextOptions {
   font: FontKey;
@@ -92,7 +93,7 @@ const FONT_OPTIONS: RichOption<FontKey>[] = FONTS.map(f => ({
 
 function TextOptionsBar({ compact }: OptionsProps): ReactNode {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useFrameDoc();
   const selection = useEditor(s => s.selection);
   const [options, set] = useToolOptions(textTool);
   const [more, setMore] = useState(false);
@@ -103,8 +104,8 @@ function TextOptionsBar({ compact }: OptionsProps): ReactNode {
   const change = (patch: Partial<TextOptions>, gesture?: string) => {
     set(patch);
     const s = store.getState();
-    const next = styleTexts(s.history.present.doc, s.selection, styleOf(patch), measureText);
-    if (next !== s.history.present.doc) s.apply(next, { gesture });
+    const next = styleTexts(frameDoc(s), s.selection, styleOf(patch), measureText);
+    if (next !== frameDoc(s)) s.apply(next, { gesture });
   };
   const all = !compact || more;
   return (

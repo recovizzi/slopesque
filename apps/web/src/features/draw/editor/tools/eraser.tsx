@@ -20,10 +20,11 @@ import type { ReactNode } from 'react';
 import { IconButton, Segmented } from '../../../../design';
 import { eraseStroke, stampOnFrames } from '../anim/paint';
 import { EraserExample } from '../help/figures';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { OptionSlider, OptionsMore, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
 import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './types';
+import { frameDoc } from '../store/levels';
 
 export interface EraserOptions {
   mode: MaskStroke['op'];
@@ -84,7 +85,7 @@ function eraserSession(ctx: ToolContext<EraserOptions>): PointerTool {
 function EraserOptionsBar({ compact }: OptionsProps): ReactNode {
   const store = useEditorStore();
   const [o, set] = useToolOptions(eraserTool);
-  const doc = useDoc();
+  const doc = useFrameDoc();
   const selection = useEditor(s => s.selection);
   const one = selection.length === 1 ? doc.layers.find(l => l.id === selection[0]) : undefined;
   return (
@@ -129,7 +130,7 @@ function EraserOptionsBar({ compact }: OptionsProps): ReactNode {
           icon="reset"
           label="Tout restaurer"
           tip
-          onClick={() => store.getState().apply(clearMask(store.getState().history.present.doc, one.id))}
+          onClick={() => store.getState().apply(clearMask(frameDoc(store.getState()), one.id))}
         />
       )}
     </>

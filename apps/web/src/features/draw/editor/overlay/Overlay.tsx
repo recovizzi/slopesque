@@ -36,6 +36,7 @@ export function Overlay({ tools, title, send, saves, onClose, narrow, low, glass
     <>
       <TopBar title={title} onClose={onClose} glass={glass} onGlassChange={onGlassChange} />
       <ToolColumn tools={tools} />
+      {/* M12: the evolution's banner above the board (editor/motion/Banner.tsx), when the chosen layer evolves */}
       <LimitNote />
       <div className="draw-bottom">
         <ColourBar />

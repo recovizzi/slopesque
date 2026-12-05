@@ -1,7 +1,15 @@
 // A DrawEngine without a canvas (Fabric needs a real 2D context): it records what the editor asks of it and lets a
 // test play the canvas' events.
 import type { Cell, DrawDocument, Id, Layer, Pt, Rect, Rgba, TextLayer } from '@slopesque/draw';
-import type { ChosenNode, DrawEngine, DrawRenderer, EngineEvents, EngineMode, Preview } from '../engine/types';
+import type {
+  ChosenNode,
+  DrawEngine,
+  DrawRenderer,
+  EngineEvents,
+  EngineMode,
+  Preview,
+  RestView,
+} from '../engine/types';
 import type { FabricKit } from '../fabric';
 
 export class FakeEngine implements DrawEngine {
@@ -43,11 +51,19 @@ export class FakeEngine implements DrawEngine {
   theme() {
     this.themes++;
   }
+  /** How many times a document was shown. */
+  shows = 0;
   show(doc: DrawDocument) {
     this.shown = doc;
+    this.shows++;
   }
   onion(on: boolean) {
     this.onions.push(on);
+  }
+  /** The rest of the project around a composition, as last given. */
+  rested: RestView | null = null;
+  rest(view: RestView | null) {
+    this.rested = view;
   }
   mode(m: EngineMode) {
     this.current = m;

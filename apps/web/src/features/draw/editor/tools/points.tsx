@@ -6,10 +6,11 @@ import { deleteNode, setNodeKind, type NodeKind } from '@slopesque/draw';
 import { Segmented } from '../../../../design';
 import { nodeOf } from '../engine/nodes';
 import { PointKinds } from '../help/figures';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import type { EditorStore } from '../store/store';
 import type { OptionsProps } from './option-parts';
 import { defineTool } from './types';
+import { frameDoc } from '../store/levels';
 
 /** The three kinds of node; `short`: in a compact bar. */
 export const NODE_KINDS: readonly { value: NodeKind; label: string; short: string; title: string }[] = [
@@ -26,7 +27,7 @@ export const NODE_KINDS: readonly { value: NodeKind; label: string; short: strin
 /** Removes the chosen node (Suppr with Points); false: no node chosen, the key goes on. */
 export function deleteChosenNode(store: EditorStore): boolean {
   const s = store.getState();
-  const doc = s.history.present.doc;
+  const doc = frameDoc(s);
   if (!s.node || !nodeOf(doc, s.selection, s.node)) return false;
   s.apply(deleteNode(doc, s.node.id, s.node));
   s.set({ node: null });
@@ -35,7 +36,7 @@ export function deleteChosenNode(store: EditorStore): boolean {
 
 function PointOptions({ compact }: OptionsProps) {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useFrameDoc();
   const selection = useEditor(s => s.selection);
   const chosen = useEditor(s => s.node);
   const node = nodeOf(doc, selection, chosen);

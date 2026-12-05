@@ -117,9 +117,9 @@ d'isolation (une base, des seaux, un Redis et un décalage par agent).
 
 ## 7. M12 — L'Évolution dans l'éditeur
 
-- [ ] 7.1 [web] Magasin : `useFrameDoc`, `useDoc` et `useRootDoc` ; toutes les lectures de `history.present` passées
+- [x] 7.1 [web] Magasin : `useFrameDoc`, `useDoc` et `useRootDoc` ; toutes les lectures de `history.present` passées
       par eux ; `apply` passe par `settleFrameEdit` et `withinLevel` ; `lastEase` ; tests
-- [ ] 7.2 [web] Le moteur montre la vue de l'image (les calques à leur état, un changement de genre reconstruit
+- [x] 7.2 [web] Le moteur montre la vue de l'image (les calques à leur état, un changement de genre reconstruit
       l'objet) ; `turned` (angle cumulé d'un geste de rotation) dans `transformed` ; tests
 - [ ] 7.3 [web] « Faire évoluer » (menu du calque, barre d'options de Sélection ; un calque à la fois) ; la fenêtre
       « Ajouter des images » ; un projet fixe animé ; tests
@@ -135,7 +135,7 @@ d'isolation (une base, des seaux, un Redis et un décalage par agent).
 
 ## 8. M13 — La Composition dans l'éditeur
 
-- [ ] 8.1 [web] Magasin : `level`, `levels` (mémoire par niveau), entrer, sortir (`fitParentTimeline`), Annuler et
+- [x] 8.1 [web] Magasin : `level`, `levels` (mémoire par niveau), entrer, sortir (`fitParentTimeline`), Annuler et
       Rétablir qui changent de niveau ; Échap ; tests
 - [ ] 8.2 [web] Rendu récursif (`DrawRenderer` sur l'étape `comp`, échelle finale, image intermédiaire si masque, effet
       ou opacité) ; `CompCache` (LRU en pixels, partagé, fermé avec l'éditeur) ; bandes statiques à la lecture ; tests

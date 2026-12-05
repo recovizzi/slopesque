@@ -5,6 +5,7 @@
 // centre, as « Toile et format » does) in the same step.
 import { fitSide, makeAnimated, setFormat, type DrawDocument, type EditorProfile } from '@slopesque/draw';
 import type { EditorStore } from '../store/store';
+import { rootDoc } from '../store/levels';
 
 /** The canvas brought to the animation's side (the same document when it holds). */
 export function fitForAnimation(doc: DrawDocument, profile: EditorProfile): DrawDocument {
@@ -18,8 +19,9 @@ export function fitForAnimation(doc: DrawDocument, profile: EditorProfile): Draw
 /** « Animer »; `resize`: the canvas brought to the animation's side first. True when the project is animated. */
 export function animate(store: EditorStore, resize = false): boolean {
   const s = store.getState();
-  const doc = resize ? fitForAnimation(s.history.present.doc, s.profile) : s.history.present.doc;
+  const doc = resize ? fitForAnimation(rootDoc(s), s.profile) : rootDoc(s);
   const r = makeAnimated(doc, s.profile);
   if (resize && r.ok) s.set({ notice: null });
-  return s.apply(r, r.ok && r.layer ? { select: [r.layer] } : { adding: 'frames' });
+  // the canvas may be resized: the whole tree (« Animer » is offered at the project's level only)
+  return s.apply(r, r.ok && r.layer ? { select: [r.layer], on: 'root' } : { adding: 'frames', on: 'root' });
 }

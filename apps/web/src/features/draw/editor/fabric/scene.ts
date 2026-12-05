@@ -4,6 +4,8 @@
 // placement, visibility, lock or opacity changed only gets its object's properties set. Objects whose layer left the
 // document are removed; the order is the document's (bottom first). Layers a gesture just moved are `dirty`: their
 // objects are set again from the document even when it did not change (a locked layer the gesture moved goes back).
+// The editor shows a level on its frame (an evolving layer at its state there: another object whose placement alone
+// changed is only set again; another colour or kind builds it again).
 import type { FabricObject } from 'fabric';
 import type { DrawDocument, Id, Layer, Pt } from '@slopesque/draw';
 import { buildLayer, type BuildContext } from './build';
@@ -29,7 +31,12 @@ interface Entry {
   variant: readonly unknown[];
 }
 
-const variantOf = (layer: Layer, ctx: BuildContext) => (layer.kind === 'frames' ? framesVariant(layer, ctx) : []);
+const variantOf = (layer: Layer, ctx: BuildContext): readonly unknown[] =>
+  layer.kind === 'frames'
+    ? framesVariant(layer, ctx)
+    : layer.kind === 'comp'
+      ? (ctx.comps?.variant(layer, ctx) ?? [])
+      : [];
 const sameVariant = (a: readonly unknown[], b: readonly unknown[]) =>
   a.length === b.length && a.every((x, i) => x === b[i]);
 

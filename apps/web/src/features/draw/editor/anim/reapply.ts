@@ -8,6 +8,7 @@ import { framesOf, restampFrames, setDelays, type DrawDocument, type Id, type Op
 import type { EditorStore } from '../store/store';
 import { scopeFrames } from './scope';
 import { selectedFrames } from './selection';
+import { levelDoc } from '../store/levels';
 
 export type Reapply =
   | { kind: 'stamp'; layer: Id; stamps: readonly Id[]; frames: readonly Id[] }
@@ -43,7 +44,7 @@ export function alsoOptions(doc: DrawDocument, r: Reapply, s: StripSlice): AlsoO
 /** The offer after an action done on `r.frames` (none when there is nothing to add: the offer is dropped). */
 export function rememberReapply(store: EditorStore, r: Reapply): void {
   const s = store.getState();
-  const o = alsoOptions(s.history.present.doc, r, s);
+  const o = alsoOptions(levelDoc(s), r, s);
   store.setState({ reapply: o.selection || o.all ? r : null });
 }
 
@@ -52,12 +53,12 @@ export function runReapply(store: EditorStore, target: 'selection' | 'all'): boo
   const s = store.getState();
   const r = s.reapply;
   if (!r) return false;
-  const doc = s.history.present.doc;
+  const doc = levelDoc(s);
   const ids = alsoOptions(doc, r, s)[target];
   if (!ids) return false;
   const next: DrawDocument | OpResult =
     r.kind === 'stamp' ? restampFrames(doc, r.layer, r.stamps, ids) : setDelays(doc, ids, r.ms, s.profile);
-  if (!s.apply(next)) return false;
+  if (!s.apply(next, { on: 'level' })) return false;
   rememberReapply(store, { ...r, frames: [...r.frames, ...ids] });
   store.setState({ flash: { frames: ids } });
   return true;
@@ -69,5 +70,5 @@ export const flashWords = (n: number) => `${n} image${n > 1 ? 's' : ''}`;
 /** The frames an action goes to now (the store's scope). */
 export const scoped = (store: EditorStore): Id[] => {
   const s = store.getState();
-  return scopeFrames(s.history.present.doc, s.scope, s.frame, s.frameKeys);
+  return scopeFrames(levelDoc(s), s.scope, s.frame, s.frameKeys);
 };

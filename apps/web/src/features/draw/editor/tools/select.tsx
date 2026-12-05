@@ -3,12 +3,12 @@
 // layer's name, its ratio's lock.
 import { setLockRatio } from '@slopesque/draw';
 import { IconButton } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { defineTool } from './types';
 
 function SelectOptions() {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useFrameDoc();
   const selection = useEditor(s => s.selection);
   const chosen = doc.layers.filter(l => selection.includes(l.id));
   if (!chosen.length) return null;
