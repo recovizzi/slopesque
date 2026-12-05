@@ -63,6 +63,9 @@ export function useCanvas(kit: FabricKit, parts: CanvasParts, onChange: DrawEdit
     scheme.addEventListener('change', themed);
     const attributes = new MutationObserver(themed);
     attributes.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    // … and the glass's tone (the editor's root), which its colours may follow
+    const glass = colours.closest('[data-glass]');
+    if (glass) attributes.observe(glass, { attributes: true, attributeFilter: ['data-glass'] });
 
     let s = store.getState();
     engine.show(s.history.present, s.blobs, s.frame);

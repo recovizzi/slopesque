@@ -38,7 +38,11 @@ export class FakeEngine implements DrawEngine {
     this.disposed = true;
     return Promise.resolve();
   }
-  theme() {}
+  /** How many times the engine was given its colours again (the theme or the glass's tone changed). */
+  themes = 0;
+  theme() {
+    this.themes++;
+  }
   show(doc: DrawDocument) {
     this.shown = doc;
   }

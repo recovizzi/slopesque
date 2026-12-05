@@ -1,0 +1,77 @@
+/* Breadcrumb (.breadcrumb, a glass bar: glass.css): the trail of levels, its links, the current level, the separators,
+   and after them the main action; compact (.is-compact): « ‹ », the current level and the dots of the levels. */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--control-overlay);
+  max-width: 100%;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.breadcrumb-trail {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.breadcrumb-trail li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.breadcrumb-link:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.breadcrumb-link:focus-visible {
+  outline: 2px solid var(--glass-ink);
+  outline-offset: 1px;
+}
+.breadcrumb-link svg,
+.breadcrumb-sep {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.breadcrumb-sep {
+  color: var(--muted);
+}
+.breadcrumb-current {
+  min-width: 0;
+  padding: 0 var(--space-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+/* the dots of the levels: the open ones filled, the others a ring */
+.breadcrumb-levels {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.breadcrumb-dot {
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--glass-ink);
+  border-radius: var(--radius-pill);
+}
+.breadcrumb-dot.is-open {
+  background: var(--glass-ink);
+}

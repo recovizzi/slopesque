@@ -18,7 +18,7 @@
   --draw-guide: #e0359b;
   --draw-handle: var(--surface);
   --draw-selection: color-mix(in srgb, var(--accent) 10%, transparent);
-  --draw-swatch-ring: color-mix(in srgb, var(--on-color) 70%, transparent);
+  --draw-swatch-ring: color-mix(in srgb, var(--glass-ink) 70%, transparent);
   /* the overlay's geometry */
   --draw-edge: var(--space-4);
   --draw-bar: var(--control-overlay);

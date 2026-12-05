@@ -6,7 +6,7 @@
 }
 /* a compact bar's « ⋯ »: the tool's other options in a panel above the bar */
 .draw-options-more .draw-options-panel {
-  --glass-opacity: 94%; /* inside the bar's glass: no blur of its own behind it */
+  --glass-opacity: var(--glass-opacity-inner); /* inside the bar's glass: no blur of its own behind it */
   position: absolute;
   bottom: calc(100% + var(--space-4));
   left: 0;

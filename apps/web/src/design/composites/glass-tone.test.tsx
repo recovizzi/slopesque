@@ -6,7 +6,23 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { Floating, FloatingMenu, Glass, IconButton, Menu, MenuItem, Modal, Popover, RulesModal, Toolbar } from '..';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ICONS } from '../primitives/icons';
+import {
+  Floating,
+  FloatingMenu,
+  Glass,
+  GlassToneProvider,
+  Icon,
+  IconButton,
+  Menu,
+  MenuItem,
+  Modal,
+  Popover,
+  RulesModal,
+  Toolbar,
+} from '..';
+import { useGlassTone } from './GlassTone';
 
 afterEach(cleanup);
 
@@ -97,7 +113,7 @@ describe('the one rule (glass.css)', () => {
   test('the glass and what opens from it redefine the tokens the pieces read', () => {
     for (const token of ['--text', '--muted', '--surface', '--surface-2', '--bg', '--border', '--accent-tint'])
       expect(scope).toMatch(new RegExp(`${token}:`));
-    expect(scope).toContain('color-scheme: dark');
+    expect(scope).toContain('color-scheme: var(--glass-scheme)');
   });
   test('a pressed toggle: the accent on the glass, its tint elsewhere', () => {
     expect(scope).toMatch(/--pressed-bg: var\(--accent\);/);
@@ -121,22 +137,134 @@ describe('the hardened dark glass (openspec add-draw-motion, « Verre lisible su
   const [glassCss, buttonCss] = ['primitives/glass', 'primitives/button'].map(f =>
     readFileSync(`src/design/${f}.css`, 'utf8'),
   );
-  test('82 % of its tint, its secondary text at 90 % of its ink', () => {
-    expect(glassCss).toMatch(
-      /background: color-mix\(in srgb, var\(--glass-tint\) var\(--glass-opacity, 82%\), transparent\)/,
-    );
-    expect(glassCss).toMatch(/--muted: color-mix\(in srgb, var\(--on-color\) 90%, transparent\)/);
-  });
-  test('opaque and unblurred when the system asks for less transparency or more contrast', () => {
+  test('no filter at all under less transparency or more contrast (the tokens make it opaque)', () => {
     const rule =
       glassCss.match(
         /@media \(prefers-reduced-transparency: reduce\), \(prefers-contrast: more\) \{([^@]*)\n\}/,
       )?.[1] ?? '';
-    expect(rule).toContain('--glass-opacity: 100%');
     expect(rule).toContain('backdrop-filter: none');
   });
-  test('what is on an accent fill reads --accent-text: the pressed xs button', () => {
+  test('what is on an accent fill reads --accent-text: the pressed xs button, the main button', () => {
     expect(buttonCss).toMatch(/\.btn\.xs\[aria-pressed='true'\] \{[^}]*color: var\(--accent-text\);/);
     expect(buttonCss).toMatch(/\.btn \{[^}]*color: var\(--btn-ink, var\(--accent-text\)\);/);
+  });
+});
+
+describe('the tone of the interface (GlassTone)', () => {
+  const [glassCss, tokensCss] = ['primitives/glass', 'tokens/tokens'].map(f =>
+    readFileSync(`src/design/${f}.css`, 'utf8'),
+  );
+  const frost = tokensCss.match(/\[data-glass='frost'\] \{([^}]*)\}/)?.[1] ?? '';
+
+  test('the frost redefines every token of the tone, the glass reads them without setting any', () => {
+    for (const token of [
+      '--glass-tint: var(--frost-tint)',
+      '--glass-ink: var(--frost-ink)',
+      '--glass-muted: var(--frost-muted)',
+      '--glass-opacity: 78%',
+      '--glass-opacity-strong: 90%',
+      '--glass-hover-share: 10%',
+      '--glass-blur: 16px',
+      '--glass-edge: var(--frost-edge)',
+      '--glass-highlight: var(--frost-highlight)',
+    ])
+      expect(frost).toContain(token);
+    expect(tokensCss).toMatch(/--frost-tint: #f7f7f9;/);
+    expect(tokensCss).toMatch(/--frost-ink: #16161a;/);
+    expect(tokensCss).toMatch(/--frost-muted: #3c3c46;/);
+    // the one setting left: a browser without backdrop-filter shows the glass opaque
+    const sets = glassCss.replace(/@supports[\s\S]*$/, '').match(/--glass-[a-z-]+(?=:)/g) ?? [];
+    expect(sets).toEqual([]);
+  });
+  test('dark: the hardened tone, in the tokens', () => {
+    expect(tokensCss).toMatch(/--glass-opacity: 82%;/);
+    expect(tokensCss.replace(/\s+/g, ' ')).toMatch(
+      /--glass-muted: color-mix\( ?in srgb, var\(--glass-ink\) 90%, transparent ?\)/,
+    );
+    expect(tokensCss).toMatch(/--glass-ink: var\(--on-color\);/);
+  });
+  test('opaque and unblurred for less transparency or more contrast, in both tones', () => {
+    const rule =
+      tokensCss.match(
+        /@media \(prefers-reduced-transparency: reduce\), \(prefers-contrast: more\) \{([^@]*)\n\}/,
+      )?.[1] ?? '';
+    expect(rule).toMatch(/:root,\s*\[data-glass\]/);
+    expect(rule).toContain('--glass-opacity: 100%');
+    expect(rule).toContain('--glass-blur: 0px');
+    expect(tokensCss.indexOf('@media (prefers-reduced-transparency')).toBeGreaterThan(
+      tokensCss.indexOf("[data-glass='frost']"),
+    );
+  });
+  test('no « --on-color » left on the glass: its ink is --glass-ink', () => {
+    expect(glassCss.replace(/\/\*[\s\S]*?\*\//g, '')).not.toContain('--on-color');
+    expect(glassCss).toMatch(/\.btn\.ghost\.glass \{[^}]*color: var\(--btn-ink, var\(--glass-ink\)\)/);
+  });
+
+  function Probe() {
+    return <i data-testid="tone">{String(useGlassTone())}</i>;
+  }
+  test('read with useGlassTone: null without an interface, its tone within', () => {
+    render(<Probe />);
+    expect(screen.getByTestId('tone').textContent).toBe('null');
+    cleanup();
+    render(
+      <GlassToneProvider tone="frost">
+        <Probe />
+      </GlassToneProvider>,
+    );
+    expect(screen.getByTestId('tone').textContent).toBe('frost');
+  });
+  test('a Menu and a Modal tone="glass", and a Floating opened from the glass, carry it; without one, nothing', () => {
+    render(
+      <GlassToneProvider tone="frost">
+        <Menu label="Grille" tone="glass">
+          <MenuItem onClick={() => {}}>Grille visible</MenuItem>
+        </Menu>
+        <Menu label="Trier">
+          <MenuItem onClick={() => {}}>Par nom</MenuItem>
+        </Menu>
+        <Modal title="Durée" tone="glass" onClose={() => {}}>
+          <p className="modal-text">100 ms</p>
+        </Modal>
+        <Modal title="Renommer" onClose={() => {}}>
+          <p className="modal-text">Nom</p>
+        </Modal>
+        <Glass>
+          <IconButton icon="more" label="Actions" />
+        </Glass>
+      </GlassToneProvider>,
+    );
+    expect(screen.getByRole('menu', { name: 'Grille' }).dataset.glass).toBe('frost');
+    expect(screen.getByRole('menu', { name: 'Trier' }).dataset.glass).toBeUndefined();
+    expect(screen.getByRole('dialog', { name: 'Durée' }).dataset.glass).toBe('frost');
+    expect(screen.getByRole('dialog', { name: 'Renommer' }).dataset.glass).toBeUndefined();
+    render(
+      <GlassToneProvider tone="frost">
+        <Floating
+          anchor={screen.getByRole('button', { name: 'Actions' })}
+          onClose={() => {}}
+          portal
+          data-testid="pop"
+        />
+      </GlassToneProvider>,
+    );
+    expect(screen.getByTestId('pop').dataset.glass).toBe('frost');
+  });
+  test('the viewer: no interface, the menu keeps no tone (dark)', () => {
+    render(
+      <Menu label="Grille" tone="glass">
+        <MenuItem onClick={() => {}}>Grille visible</MenuItem>
+      </Menu>,
+    );
+    expect(screen.getByRole('menu').dataset.glass).toBeUndefined();
+  });
+});
+
+describe('the theme button’s icon', () => {
+  test('glassTone: a pane half tinted, in the registry, drawn in the text colour', () => {
+    const html = renderToStaticMarkup(<Icon name="glassTone" />);
+    expect(ICONS).toHaveProperty('glassTone');
+    expect(html).toContain('stroke="currentColor"');
+    expect(html).toContain('fill="currentColor"');
   });
 });

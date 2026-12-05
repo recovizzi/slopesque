@@ -5,7 +5,7 @@
 // host's: `onSaveShortcut`), the canvas below the overlay. The active tool's session gets the engine's pointer events
 // (tools/types.ts).
 import { useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { cls, DropZone } from '../../../design';
+import { cls, DropZone, GlassToneProvider } from '../../../design';
 import { Strip } from './anim/Strip';
 import { useAnimUpkeep } from './anim/upkeep';
 import { FrameThumbs } from './anim/thumbs';
@@ -54,7 +54,17 @@ function useToolSession(store: EditorStore, tools: readonly ToolDef[]) {
 
 type ViewProps = Omit<DrawEditorProps, 'profile' | 'document' | 'blobs' | 'past' | 'handle'> & { kit: FabricKit };
 
-function EditorView({ kit, onChange, onClose, onSaveShortcut, title, send, onMessage }: ViewProps) {
+function EditorView({
+  kit,
+  onChange,
+  onClose,
+  onSaveShortcut,
+  title,
+  send,
+  onMessage,
+  glass,
+  onGlassChange,
+}: ViewProps) {
   const store = useEditorStore();
   const profile = useEditor(s => s.profile);
   const [tools] = useState(() => toolsFor(profile));
@@ -116,48 +126,53 @@ function EditorView({ kit, onChange, onClose, onSaveShortcut, title, send, onMes
   };
 
   return (
-    <div
-      ref={root}
-      className={cls('draw-editor', size.narrow && 'is-narrow', size.low && 'is-low', animated && 'has-strip')}
-      tabIndex={0}
-      aria-label="Dessin"
-      onKeyDown={keyDown}
-      onKeyUp={keyUp}
-      onPointerUp={keepFocus}
-      onPaste={imports.onPaste}
-      onBlur={e => {
-        if (!e.currentTarget.contains(e.relatedTarget)) store.getState().engine?.space(false);
-      }}
-    >
-      <DropZone
-        className="draw-drop"
-        label="Dépose ton image"
-        icon="image"
-        enabled={imports.drop}
-        onFiles={imports.onFiles}
+    <GlassToneProvider tone={glass ?? 'dark'}>
+      <div
+        ref={root}
+        className={cls('draw-editor', size.narrow && 'is-narrow', size.low && 'is-low', animated && 'has-strip')}
+        tabIndex={0}
+        aria-label="Dessin"
+        data-glass={glass ?? 'dark'}
+        onKeyDown={keyDown}
+        onKeyUp={keyUp}
+        onPointerUp={keepFocus}
+        onPaste={imports.onPaste}
+        onBlur={e => {
+          if (!e.currentTarget.contains(e.relatedTarget)) store.getState().engine?.space(false);
+        }}
       >
-        <div
-          ref={stage}
-          className="draw-stage"
-          onPointerDown={() => {
-            // a text being written keeps the focus in its textarea
-            if (!store.getState().engine?.editing()) root.current?.focus({ preventScroll: true });
-          }}
-        />
-        <div ref={free} className="draw-free" aria-hidden="true" />
-        <span ref={probe} className="draw-probe" aria-hidden="true" />
-        <Overlay
-          tools={tools}
-          title={title}
-          send={send}
-          saves={!!onSaveShortcut}
-          onClose={onClose}
-          narrow={size.narrow}
-          low={size.low}
-        />
-      </DropZone>
-      {animated && <Strip folded={size.low} narrow={size.narrow} />}
-    </div>
+        <DropZone
+          className="draw-drop"
+          label="Dépose ton image"
+          icon="image"
+          enabled={imports.drop}
+          onFiles={imports.onFiles}
+        >
+          <div
+            ref={stage}
+            className="draw-stage"
+            onPointerDown={() => {
+              // a text being written keeps the focus in its textarea
+              if (!store.getState().engine?.editing()) root.current?.focus({ preventScroll: true });
+            }}
+          />
+          <div ref={free} className="draw-free" aria-hidden="true" />
+          <span ref={probe} className="draw-probe" aria-hidden="true" />
+          <Overlay
+            tools={tools}
+            title={title}
+            send={send}
+            saves={!!onSaveShortcut}
+            onClose={onClose}
+            narrow={size.narrow}
+            low={size.low}
+            glass={glass ?? 'dark'}
+            onGlassChange={onGlassChange}
+          />
+        </DropZone>
+        {animated && <Strip folded={size.low} narrow={size.narrow} />}
+      </div>
+    </GlassToneProvider>
   );
 }
 
