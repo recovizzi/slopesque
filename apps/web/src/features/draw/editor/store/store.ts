@@ -23,7 +23,9 @@ import {
   type Refusal,
   type ToolId,
 } from '@slopesque/draw';
+import type { Reapply, Flash } from '../anim/reapply';
 import type { ReductionAsk } from '../anim/reduction';
+import type { Scope } from '../anim/scope';
 import type { FrameThumbs } from '../anim/thumbs';
 import type { ChosenNode, DrawEngine, DrawRenderer } from '../engine/types';
 import { followTimeline, startSelection } from '../anim/follow';
@@ -77,6 +79,13 @@ export interface EditorState {
   /** The strip's selection, from key `a` to key `b` (one frame: a = b; null: a still document); it stays put while
    *  the animation plays (anim/selection.ts). */
   frameKeys: FrameKeys | null;
+  /** The strip's scope: the frames the next action goes to (anim/scope.ts). One field, the open level's: it is
+   *  `selection` at each opening of a project, and the levels' memory (add-draw-motion M13) will keep one per level. */
+  scope: Scope;
+  /** « Aussi sur »: the last action of the scope, offered again on the frames it missed (anim/reapply.ts). */
+  reapply: Reapply | null;
+  /** The frames the last « Aussi sur » touched, circled for a moment. */
+  flash: Flash | null;
   /** The animation is playing (the strip's play, Entrée). */
   playing: boolean;
   /** The onion skin: the frame before under the current one. */
@@ -121,6 +130,8 @@ export interface EditorActions {
         | 'zoom'
         | 'frame'
         | 'frameKeys'
+        | 'scope'
+        | 'flash'
         | 'playing'
         | 'onion'
         | 'notice'
@@ -169,6 +180,9 @@ export function createEditorStore(init: EditorInit): EditorStore {
     zoom: 1,
     frame: first,
     frameKeys: first ? { a: first, b: first } : null,
+    scope: 'selection',
+    reapply: null,
+    flash: null,
     playing: false,
     onion: false,
     notice: null,
@@ -193,16 +207,16 @@ export function createEditorStore(init: EditorInit): EditorStore {
       // the editor stays at the project's level until it opens compositions (add-draw-motion M13)
       const history = push(s.history, doc, PROJECT_LEVEL, o.gesture ?? null);
       if (history === s.history && !o.select) return true;
-      set({ history, selection: present(history.present.doc, o.select ?? s.selection) });
+      set({ history, selection: present(history.present.doc, o.select ?? s.selection), reapply: null });
       return true;
     },
     undo() {
       const { history } = undo(get().history);
-      set({ history, selection: present(history.present.doc, get().selection) });
+      set({ history, selection: present(history.present.doc, get().selection), reapply: null });
     },
     redo() {
       const { history } = redo(get().history);
-      set({ history, selection: present(history.present.doc, get().selection) });
+      set({ history, selection: present(history.present.doc, get().selection), reapply: null });
     },
     endGesture() {
       set({ history: endGesture(get().history) });

@@ -55,7 +55,7 @@ describe('choosing frames', () => {
     expect(within(strip).getByText('100 ms · 2,4 s')).toBeTruthy();
   });
 
-  test('the « ⋯ »: labelled with the selection, « Tout », an action on it', () => {
+  test('the « ⋯ »: labelled with the scope’s frames, an action on them, no « Tout »', () => {
     const { cell, strip, doc } = mount(6);
     press(cell(2));
     press(cell(4), true);
@@ -63,19 +63,45 @@ describe('choosing frames', () => {
     const menu = screen.getByRole('menu', { name: 'Actions sur la sélection' });
     expect(within(menu).getByText('Images 2 → 4')).toBeTruthy();
     expect(within(menu).getByRole('menuitem', { name: /Supprimer les images 2 → 4/ })).toBeTruthy();
+    expect(within(menu).queryByRole('menuitem', { name: /^Tout/ })).toBeNull();
     fireEvent.click(within(menu).getByRole('menuitem', { name: /Dupliquer les images 2 → 4/ }));
     expect(doc().timeline?.frames).toHaveLength(9);
     expect(within(strip).getByText('5 → 7')).toBeTruthy();
+  });
+
+  test('the « ⋯ »: Ajouter, Dupliquer, Durée, the titled « Ordre » group, then Garder, Supprimer', () => {
+    const { cell, strip } = mount(6);
+    press(cell(2));
+    press(cell(4), true);
     fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur la sélection' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /^Tout/ }));
-    expect(within(strip).getByText('1 → 9')).toBeTruthy();
+    const menu = screen.getByRole('menu', { name: 'Actions sur la sélection' });
+    const texts = [...menu.querySelectorAll('p, [role^="menuitem"]')].map(e => e.textContent ?? '');
+    const at = (re: RegExp) => texts.findIndex(t => re.test(t));
+    expect(texts[0]).toBe('Images 2 → 4');
+    expect(
+      [/^Ajouter/, /^Dupliquer/, /^Durée/, /^Ordre$/, /^Inverser/, /^Aller-retour/, /^Une image sur deux/].map(at),
+    ).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(at(/^Garder seulement/)).toBe(8);
+    expect(at(/^Supprimer/)).toBe(9);
+    expect(within(menu).queryByRole('group', { name: 'Appliquer à' })).toBeNull(); // the strip has its own control
+  });
+
+  test('the scope in the strip: Sélection at the opening; Image and Toutes label and aim the actions', () => {
+    const { cell, strip, store, f } = mount(8);
+    press(cell(2));
+    press(cell(5), true);
+    const scope = within(strip).getByRole('group', { name: 'Agir sur' });
+    expect(within(scope).getByRole('button', { name: 'Sélection' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(within(scope).getByRole('button', { name: 'Image' }));
+    expect(store.getState().scope).toBe('frame');
+    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur la sélection' }));
+    expect(screen.getByRole('menuitem', { name: /Supprimer l’image 2/ })).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+    fireEvent.click(within(scope).getByRole('button', { name: 'Toutes' }));
     fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur la sélection' }));
     const all = screen.getByRole('menu', { name: 'Actions sur la sélection' });
-    expect(
-      within(all)
-        .getByRole('menuitem', { name: /Supprimer les images 1 → 9/ })
-        .getAttribute('aria-disabled'),
-    ).toBe('true');
+    expect(within(all).getByRole('menuitem', { name: /Supprimer les images 1 → 8/ })).toBeTruthy();
+    expect(store.getState().frameKeys).toEqual({ a: f[1], b: f[4] }); // the selection itself is untouched
   });
 
   test('« Durée… »: one delay for the selection, in a window of the glass out of the strip', () => {
@@ -145,5 +171,73 @@ describe('folded', () => {
   test('narrow: no words of the selection', () => {
     const { strip } = mount(5, { narrow: true });
     expect(strip.querySelector('.draw-strip-info')).toBeNull();
+  });
+});
+
+describe('the scope where the strip is short', () => {
+  test.each([
+    ['narrow', { narrow: true }],
+    ['folded', { folded: true }],
+  ])('%s: no segmented control; « Appliquer à » heads the « ⋯ »; the badge when not Sélection', (_name, o) => {
+    const { strip, store } = mount(5, o);
+    expect(within(strip).queryByRole('group', { name: 'Agir sur' })).toBeNull();
+    expect(strip.querySelector('.draw-scope-badge')).toBeNull();
+    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur la sélection' }));
+    const menu = screen.getByRole('menu', { name: 'Actions sur la sélection' });
+    const choice = within(menu).getByRole('group', { name: 'Appliquer à' });
+    expect(menu.querySelector('[role="group"]')).toBe(choice); // the head of the menu
+    expect(
+      within(choice)
+        .getAllByRole('menuitem')
+        .map(b => b.textContent),
+    ).toEqual(['Image', 'Sélection', 'Toutes']);
+    expect(within(choice).getByRole('menuitem', { name: 'Sélection' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(within(choice).getByRole('menuitem', { name: 'Toutes' }));
+    expect(store.getState().scope).toBe('all');
+    expect(within(strip).getByRole('note', { name: 'Portée : Toutes' })).toBeTruthy();
+  });
+});
+
+describe('« Aussi sur »', () => {
+  test('after « Durée… » on one frame: the chip, « la sélection (2 → 4) » then « toutes », the frames circled, their number', () => {
+    const { cell, strip, store, doc } = mount(6);
+    press(cell(2));
+    press(cell(4), true);
+    fireEvent.click(within(strip).getByRole('button', { name: 'Image' }));
+    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur la sélection' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Durée/ }));
+    const window = screen.getByRole('dialog');
+    fireEvent.change(within(window).getByRole('textbox'), { target: { value: '300' } });
+    fireEvent.click(within(window).getByRole('button', { name: 'Appliquer' }));
+    const chip = within(strip).getByRole('group', { name: 'Aussi sur' });
+    expect(chip.textContent).toContain('Aussi sur :');
+    fireEvent.click(within(chip).getByRole('button', { name: 'la sélection (2 → 4)' }));
+    expect(doc().timeline?.frames.map(x => x.ms)).toEqual([100, 300, 300, 300, 100, 100]);
+    expect(strip.querySelectorAll('.draw-frame.is-flash')).toHaveLength(2);
+    expect(within(strip).getByRole('status').textContent).toBe('2 images');
+    fireEvent.click(within(strip).getByRole('button', { name: 'toutes' }));
+    expect(doc().timeline?.frames.every(x => x.ms === 300)).toBe(true);
+    expect(within(strip).queryByRole('group', { name: 'Aussi sur' })).toBeNull();
+    store.getState().undo(); // the last reapply only
+    expect(doc().timeline?.frames.map(x => x.ms)).toEqual([100, 300, 300, 300, 100, 100]);
+  });
+
+  test('the ✕ closes it; narrow: « 2 → 4 · toutes · ✕ »', () => {
+    const { cell, strip, store } = mount(6, { narrow: true });
+    press(cell(2));
+    press(cell(4), true);
+    store.getState().set({ scope: 'frame' });
+    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur la sélection' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Durée/ }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Appliquer' }));
+    const chip = within(strip).getByRole('group', { name: 'Aussi sur' });
+    expect(chip.textContent).not.toContain('Aussi sur :');
+    expect(
+      within(chip)
+        .getAllByRole('button')
+        .map(b => b.textContent || b.getAttribute('aria-label')),
+    ).toEqual(['2 → 4', 'toutes', 'Fermer']);
+    fireEvent.click(within(chip).getByRole('button', { name: 'Fermer' }));
+    expect(within(strip).queryByRole('group', { name: 'Aussi sur' })).toBeNull();
   });
 });

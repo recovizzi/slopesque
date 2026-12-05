@@ -1,4 +1,4 @@
-// L'animation: the strip, its gestures and keys, the one rule (every action on the selection), creating from scratch,
+// L'animation: the strip, its gestures and keys, the one rule (every action on the scope), « Aussi sur », creating from scratch,
 // the layers on a span or mixed into the frames (spec draw-app « Animation : la frise », « … plages et mixage »).
 import { Note } from '../../../../../design';
 import { RangeExample } from '../figures';
@@ -18,22 +18,31 @@ export const ANIMATION_HELP: HelpSection = {
       </p>
       <p>
         Un clic choisit l’image ; <b>Maj + clic</b> choisit la plage de l’image courante à celle-là, sous un crochet
-        dont on tire les deux bouts ; « ⋯ » → Tout les prend toutes. Glisser sur la frise la parcourt, la molette va
-        d’image en image, « , » et « . » aussi, Début et Fin vont aux bouts. Pendant la lecture, la sélection ne bouge
-        pas.
+        dont on tire les deux bouts. Glisser sur la frise la parcourt, la molette va d’image en image, « , » et « . »
+        aussi, Début et Fin vont aux bouts. Pendant la lecture, la sélection ne bouge pas.
       </p>
       <RangeExample />
       <p>
-        <b>Une seule règle</b> : tout ce qui touche au calque animé agit sur la sélection de la frise. Le pinceau et la
-        gomme dessinent sur ses images ; « ⋯ » les ajoute (une image vide après la courante), les duplique (la copie
-        part de leur contenu : on dessine la suite par-dessus), règle leur durée ou leur vitesse, les inverse, fait un
-        aller-retour, en garde une sur deux, garde seulement la sélection ou la supprime (une image reste toujours). La{' '}
+        <b>Une seule règle</b> : tout ce qui touche au calque animé agit sur la <b>portée</b> choisie à droite des
+        miniatures : <b>Image</b> (l’image courante), <b>Sélection</b> (les images choisies : c’est le choix de départ)
+        ou <b>Toutes</b>. À 360 px, ou frise repliée, elle se choisit en tête du « ⋯ » (« Appliquer à ») et un petit
+        badge la rappelle quand ce n’est pas Sélection. Le pinceau et la gomme dessinent sur ses images ; « ⋯ » les
+        ajoute (une image vide après la courante), les duplique (la copie part de leur contenu : on dessine la suite
+        par-dessus), règle leur durée ou leur vitesse, puis, sous <b>Ordre</b>, les inverse, fait un aller-retour, en
+        garde une sur deux ; il garde seulement ces images ou les supprime (une image reste toujours). La{' '}
         <b>pelure d’oignon</b> montre l’image d’avant en transparence.
       </p>
       <p>
-        Un autre calque peut être <b>visible sur la sélection</b> (son « ⋯ ») : il reste un calque modifiable, une barre
-        sous son nom montre sa plage, on la règle par ses bouts. Ou bien <b>mixé dans l’animation</b> : il est dessiné
-        dans les images choisies, ou toutes, puis quitte la liste ; Annuler le rend.
+        <b>Aussi sur</b> : après un trait, un « Mixer dans l’animation » ou une durée posés sur moins d’images que la
+        sélection, une pastille au-dessus de la frise propose de refaire <b>la même chose</b> sur les images qui
+        manquent (la sélection, ou toutes) : un pas d’annulation chacune, les images touchées sont cerclées un instant.
+        Elle disparaît à l’action suivante.
+      </p>
+      <p>
+        Un autre calque peut être <b>visible : sur la sélection</b> ou <b>sur toutes</b> (son « ⋯ ») : il reste un
+        calque modifiable, une barre sous son nom montre sa plage, on la règle par ses poignées (glisser, ← →). Ou bien{' '}
+        <b>mixé dans l’animation</b> : il est dessiné dans les images de la portée, puis quitte la liste ; Annuler le
+        rend.
       </p>
       {p.animation && (
         <Note>

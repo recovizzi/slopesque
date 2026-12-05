@@ -1,11 +1,19 @@
-// The entries of a layer's « ⋯ » about the frames (anim/layer-frames.ts), in an animated project: « Visible sur la
-// sélection (8 → 20) », « Visible sur toutes les images » when it has a span, « Mixer dans l'animation (8 → 20) » and
-// « Mixer dans toutes les images » — each one step, the menu closed as it acts.
-import type { Id } from '@slopesque/draw';
+// The entries of a layer's « ⋯ » about the frames (anim/layer-frames.ts), in an animated project: the row « Visible :
+// sur la sélection | sur toutes » (the layer's span set to the strip's selection, or cleared) and « Mixer dans
+// l'animation (8 → 20) » on the scope's frames, offered again on the others (« Aussi sur », anim/reapply.ts) — each one
+// step, the menu closed as it acts.
+import { addedStamps, type DrawDocument, type Id } from '@slopesque/draw';
 import { MenuItem } from '../../../../design';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
 import { frameMenu, mixInto, spanOff, spanOn } from './layer-frames';
-import { selectedFrames } from './selection';
+import { MenuChoice } from './MenuChoice';
+import { rememberReapply } from './reapply';
+import { scopeFrames } from './scope';
+
+const VISIBLE = [
+  { value: 'selection', label: 'sur la sélection' },
+  { value: 'all', label: 'sur toutes' },
+] as const;
 
 export function LayerFrameItems({ ids, onDone }: { ids: readonly Id[]; onDone: () => void }) {
   const store = useEditorStore();
@@ -13,42 +21,36 @@ export function LayerFrameItems({ ids, onDone }: { ids: readonly Id[]; onDone: (
   const profile = useEditor(s => s.profile);
   const frame = useEditor(s => s.frame);
   const frameKeys = useEditor(s => s.frameKeys);
-  const frames = selectedFrames(doc, { frame, frameKeys });
-  const m = frameMenu(doc, ids, profile, frames);
+  const scope = useEditor(s => s.scope);
+  const frames = scopeFrames(doc, scope, frame, frameKeys);
+  const selection = scopeFrames(doc, 'selection', frame, frameKeys);
+  const m = frameMenu(doc, ids, profile, { frames, selection });
   if (!m) return null;
-  const all = (doc.timeline?.frames ?? []).map(f => f.id);
-  const run = (f: (d: typeof doc) => typeof doc) => () => {
+  const run = (f: (d: DrawDocument) => DrawDocument, then?: (from: DrawDocument, to: DrawDocument) => void) => {
     onDone();
     const s = store.getState();
-    s.apply(f(s.history.present.doc));
+    const from = s.history.present.doc;
+    const to = f(from);
+    if (s.apply(to)) then?.(from, to);
   };
+  const mix = () =>
+    run(
+      d => mixInto(d, ids, frames),
+      (from, to) => {
+        const added = addedStamps(from, to)[0];
+        if (added) rememberReapply(store, { kind: 'stamp', ...added, frames });
+      },
+    );
   return (
     <>
-      <MenuItem icon="film" onClick={run(d => spanOn(d, ids, frames))}>
-        {m.span}
-      </MenuItem>
-      {m.clear && (
-        <MenuItem icon="eye" onClick={run(d => spanOff(d, ids))}>
-          Visible sur toutes les images
-        </MenuItem>
-      )}
-      {m.mix && (
-        <MenuItem
-          icon="mix"
-          disabled={!!m.mixReason}
-          tip={m.mixReason ?? undefined}
-          onClick={run(d => mixInto(d, ids, frames))}
-        >
-          {m.mix}
-        </MenuItem>
-      )}
-      <MenuItem
-        icon="mix"
-        disabled={!!m.mixReason}
-        tip={m.mixReason ?? undefined}
-        onClick={run(d => mixInto(d, ids, all))}
-      >
-        Mixer dans toutes les images
+      <MenuChoice
+        label="Visible"
+        options={VISIBLE.map(o => (o.value === 'selection' ? { ...o, title: `Images ${m.visible.selection}` } : o))}
+        value={m.visible.now}
+        onChange={v => run(d => (v === 'all' ? spanOff(d, ids) : spanOn(d, ids, selection)))}
+      />
+      <MenuItem icon="mix" disabled={!!m.mixReason} tip={m.mixReason ?? undefined} onClick={mix}>
+        {m.mix}
       </MenuItem>
     </>
   );
