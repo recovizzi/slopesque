@@ -63,7 +63,7 @@ L'éditeur et l'application
       base : télécharger PNG et WebP
 - [x] 1.25 [e2e] Premières étapes `draw/` : ouvrir Dessin, créer, une forme, enregistrer, rouvrir, télécharger ;
       vérification manuelle Firefox du partitionnement (un projet retrouvé d'un site à l'autre), notée « À confirmer »
-- [ ] 1.26 [check] Vérifié : `pnpm check`, `pnpm build`, e2e `run` et `draw`
+- [x] 1.26 [check] Vérifié : `pnpm check`, `pnpm build`, e2e `run` et `draw`
 
 ## 2. M2 — Les outils
 
@@ -99,7 +99,7 @@ L'éditeur et l'application
       `prefers-reduced-motion`
 - [x] 2.23 [e2e] Étapes `draw/` : encre (Encre 1, Maj → Encre 2), points + Ctrl+Z, texte, gomme, mixer sans saut, D,
       X, glissement du rond, focus du chat, 360 px et 420 px de haut ; captures
-- [ ] 2.24 [check] Vérifié : `pnpm check`, `pnpm build`, e2e `run` et `draw`
+- [x] 2.24 [check] Vérifié : `pnpm check`, `pnpm build`, e2e `run` et `draw`
 
 ## 3. M3 — Sorties et intégrations
 
@@ -117,7 +117,7 @@ L'éditeur et l'application
 - [x] 3.7 [web] Coller, déposer, fichier ; SVG assaini (DOMPurify à la demande) → vecteurs
 - [x] 3.8 [e2e] Étapes `draw/` : envoi au chat lu par l'autre joueur, sticker, emoji, crayon → réponse, Texte riche →
       remplacer, import SVG ; captures
-- [ ] 3.9 [check] Vérifié : `pnpm check`, `pnpm build`, e2e `run`, `polls` et `draw`
+- [x] 3.9 [check] Vérifié : `pnpm check`, `pnpm build`, e2e `run`, `polls` et `draw`
 
 ## 4. M4 — Animation
 
@@ -139,13 +139,14 @@ L'éditeur et l'application
       progression), PNG de l'image courante ; tailles estimées
 - [x] 4.11 [e2e] Étapes `draw/` : importer un GIF, plage 8 → 20, texte visible sur la plage, mixer dans l'animation,
       animation depuis zéro (dupliquer, pelure), envoi animé lu animé par l'autre joueur ; captures
-- [ ] 4.12 [check] Vérifié : `pnpm check`, `pnpm build`, e2e `run` et `draw`
+- [x] 4.12 [check] Vérifié : `pnpm check`, `pnpm build`, e2e `run` et `draw`
 
 ## 5. M5 — Finitions et vérification
 
-- [ ] 5.1 [e2e] Suite `draw` complète (septième suite) : `tests/e2e` (script, étapes, README) ; Chrome et Firefox
+- [x] 5.1 [e2e] Suite `draw` complète (septième suite) : `tests/e2e` (script, étapes, README) ; Chrome (Firefox à la
+      main : Playwright ne charge pas d'extension dans Firefox)
 - [x] 5.2 [docs] CLAUDE.md (le paquet `draw`, `features/draw/`, la suite), ARCHITECTURE.md (paquet, éditeur et
       application, `openApp`, entretien, `lib/idb.ts`), notes de version
 - [x] 5.3 [web] Captures du kit (`kit.mjs`) des nouvelles pièces, clair et sombre
-- [ ] 5.4 [check] `openspec validate add-draw-app --strict`, `pnpm check`, `pnpm build`, les sept suites e2e,
+- [x] 5.4 [check] `openspec validate add-draw-app --strict`, `pnpm check`, `pnpm build`, les sept suites e2e,
       captures ; tâches cochées
