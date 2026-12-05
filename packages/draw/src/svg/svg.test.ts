@@ -100,11 +100,15 @@ describe('the SVG of a document', () => {
     const id = d.layers[0].id;
     d = addMaskStroke(d, id, { op: 'erase', pts: [100, 100, 120, 100], size: 10, hardness: 0.5 });
     d = addMaskStroke(d, id, { op: 'restore', pts: [110, 100], size: 4, hardness: 1 });
+    d = addMaskStroke(d, id, { op: 'erase', pts: [90, 100], size: 10, hardness: 0.5 });
     const svg = toSvg(d, {});
     expect(wellFormed(svg)).toBe(true);
     expect(svg).toMatch(/<mask id="m\d+" maskUnits="userSpaceOnUse"/);
     expect(svg).toMatch(/<path d="M[^"]+Z" fill="#000" filter="url\(#b\d+\)"\/>/);
     expect(svg).toMatch(/<path d="M[^"]+Z" fill="#fff"\/>/);
+    // the restore stroke cut out of the erase stroke before it, widened, before the blur
+    expect(svg).toMatch(/<path d="M[^"]+Z" fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round"\/>/);
+    expect(svg).toMatch(/<g filter="url\(#b\d+\)"><g mask="url\(#m\d+\)"><path d="M[^"]+Z" fill="#000"\/><\/g><\/g>/);
     expect(svg).toContain('<feGaussianBlur stdDeviation="2.5"/>');
     expect(svg).toMatch(/<g transform="matrix\([^"]+\)" mask="url\(#m\d+\)">/);
   });
