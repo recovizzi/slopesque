@@ -47,27 +47,27 @@ d'isolation (une base, des seaux, un Redis et un décalage par agent).
 
 ## 3. M9b — Le mouvement dans le modèle
 
-- [ ] 3.1 [draw] `anim/ease.ts` : les six amortis (courbes de Bézier comme en CSS, palier) ; tests aux bornes et aux
+- [x] 3.1 [draw] `anim/ease.ts` : les six amortis (courbes de Bézier comme en CSS, palier) ; tests aux bornes et aux
       points connus
-- [ ] 3.2 [draw] `colour-mix.ts` : OKLab, alpha à part, prémultiplié, « Aucune » ↔ couleur, contours ; bornes ; tests
+- [x] 3.2 [draw] `colour-mix.ts` : OKLab, alpha à part, prémultiplié, « Aucune » ↔ couleur, contours ; bornes ; tests
       (rouge → vert sans gris, apparition en fondu, états exacts aux étapes)
-- [ ] 3.3 [draw] `anim/motion.ts` : `layerAt` complet — progression au temps, position, échelle en logarithme,
+- [x] 3.3 [draw] `anim/motion.ts` : `layerAt` complet — progression au temps, position, échelle en logarithme,
       retournement, opacité, champs de chaque genre, bascules, Rebond borné ; mémoïsé (le même objet sur les images
       tenues) ; tests par genre
-- [ ] 3.4 [draw] Rotation : `travel` (sens, tours), `angleAt` ; tests des cas limites (0 → ± 180, 350 → 10 et
+- [x] 3.4 [draw] Rotation : `travel` (sens, tours), `angleAt` ; tests des cas limites (0 → ± 180, 350 → 10 et
       10 → 350 dans les deux sens, 0 / 360, plusieurs tours, `a ≡ b` sans tour)
-- [ ] 3.5 [draw] `anim/match.ts` : appariement des chemins et sous-chemins, sens, nœuds ajoutés sans changer la
+- [x] 3.5 [draw] `anim/match.ts` : appariement des chemins et sous-chemins, sens, nœuds ajoutés sans changer la
       courbe, point de départ, fondu ouvert ↔ fermé ; forme → autre sorte de forme ; cache ; tests sur les formes de
       base
-- [ ] 3.6 [draw] `anim/text-motion.ts` : Automatique, Compteur (décimales, séparateur, ancrage), Machine à écrire (par
+- [x] 3.6 [draw] `anim/text-motion.ts` : Automatique, Compteur (décimales, séparateur, ancrage), Machine à écrire (par
       graphème, `reveal`), Fondu (deux étapes), Brouillage (déterministe) ; tests
-- [ ] 3.7 [draw] `ops/motion.ts` : `startMotion` (et un projet fixe animé sans calque animé), `addMotionFrames`,
+- [x] 3.7 [draw] `ops/motion.ts` : `startMotion` (et un projet fixe animé sans calque animé), `addMotionFrames`,
       `setPassage`, `moveStep`, `stopMotion`, `withMotion` (le reflet du Début) ; tests
-- [ ] 3.8 [draw] `frameView` et `settleFrameEdit` : étape, portée Toutes, mouvement entier (position, échelle,
+- [x] 3.8 [draw] `frameView` et `settleFrameEdit` : étape, portée Toutes, mouvement entier (position, échelle,
       retournement, rotation par l'angle cumulé), refus `between`, champs non évolutifs à toute image, changement de
       genre sur toutes les étapes, `motion` changé pris tel quel ; un geste de rotation sur une étape (trajets, sens et
       tours relus, 20 tours au plus) ; tests par genre et par cas, aucune image qui saute
-- [ ] 3.9 [draw] `reshape` et la frise : étapes qui glissent vers l'intérieur, évolution arrêtée à une étape, Inverser
+- [x] 3.9 [draw] `reshape` et la frise : étapes qui glissent vers l'intérieur, évolution arrêtée à une étape, Inverser
       (sens retourné, amorti en miroir), Aller-retour (étapes du retour, refus au-delà de 8), Dupliquer et insertions
       interpolées ; `toStill` (l'état de l'image restante) ; tests
 
