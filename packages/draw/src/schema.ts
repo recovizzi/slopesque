@@ -34,7 +34,17 @@ export const FONT_KEYS = [
   'mono',
 ] as const;
 export const FontKeySchema = z.enum(FONT_KEYS);
-export const SHAPE_KINDS = ['rect', 'ellipse', 'polygon', 'star', 'line', 'arrow'] as const;
+export const SHAPE_KINDS = [
+  'rect',
+  'ellipse',
+  'triangle',
+  'polygon',
+  'star',
+  'heart',
+  'bubble',
+  'line',
+  'arrow',
+] as const;
 export const ShapeKindSchema = z.enum(SHAPE_KINDS);
 export const LAYER_KINDS = ['vector', 'shape', 'text', 'ink', 'image', 'frames', 'zone'] as const;
 

@@ -42,8 +42,11 @@ export const DRAW_ICONS = {
   ),
   shapeRect: <rect x="3" y="6" width="18" height="12" rx="1" />,
   shapeEllipse: <ellipse cx="12" cy="12" rx="9" ry="6.5" />,
+  shapeTriangle: <path d="M12 4L21 19H3z" />,
   shapePolygon: <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z" />,
   shapeStar: <path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.8 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z" />,
+  shapeHeart: <path d="M12 20.5C6 16 3 12.8 3 9a4.5 4.5 0 0 1 9-1.3A4.5 4.5 0 0 1 21 9c0 3.8-3 7-9 11.5z" />,
+  shapeBubble: <path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H10l-5 4 1-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" />,
   shapeLine: (
     <>
       <path d="M7 17L17 7" />

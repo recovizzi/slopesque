@@ -1,6 +1,6 @@
 // The geometry of a shape drawn by dragging (the Formes tool), pure: from the press to the pointer, a box — a
 // rectangle, an ellipse, a polygon or a star fill it —, or a segment — a line, an arrow (on the local x axis, the
-// direction its rotation). Maj: a square, a circle, or an angle by 15°; Alt: from the centre (the press).
+// direction its rotation). Maj: a square, a circle, a heart of kept proportions, or an angle by 15°; Alt: from the centre (the press).
 import { snapAngle, type Pt, type ShapeKind } from '@slopesque/draw';
 
 export interface DragModifiers {

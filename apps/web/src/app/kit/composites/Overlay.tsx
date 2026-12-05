@@ -21,8 +21,11 @@ const TOOLS: [IconName, string][] = [
 const SHAPES: [IconName, string][] = [
   ['shapeRect', 'Rectangle'],
   ['shapeEllipse', 'Ellipse'],
+  ['shapeTriangle', 'Triangle'],
   ['shapePolygon', 'Polygone'],
   ['shapeStar', 'Étoile'],
+  ['shapeHeart', 'Cœur'],
+  ['shapeBubble', 'Bulle'],
   ['shapeArrow', 'Flèche'],
 ];
 const POINTS = [

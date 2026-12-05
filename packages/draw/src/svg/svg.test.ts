@@ -95,6 +95,16 @@ describe('the SVG of a document', () => {
     expect(svg).not.toContain('<rect');
   });
 
+  it('writes the heart, the triangle and the bubble as filled paths', () => {
+    const sq = emptyDocument({ format: 'square', background: null, animated: false });
+    let d = sq;
+    for (const shape of ['triangle', 'heart', 'bubble'] as const)
+      d = plus(d, makeShape(d, { shape, w: 40, h: 30, strokeWidth: 2 }, { x: 5, y: 5 }));
+    const paths = toSvg(d, {}).match(/<path /g) ?? [];
+    expect(paths).toHaveLength(3);
+    expect(toSvg(d, {})).toMatch(/d="M[^"]*C[^"]*Z"/);
+  });
+
   it('writes masks in the layer plane: erase black, restore white, soft strokes blurred', () => {
     let d = withRects(1);
     const id = d.layers[0].id;

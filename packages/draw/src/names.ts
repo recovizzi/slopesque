@@ -16,8 +16,11 @@ export const LAYER_NAMES: Readonly<Record<LayerKind, string>> = {
 export const SHAPE_NAMES: Readonly<Record<ShapeKind, string>> = {
   rect: 'Rectangle',
   ellipse: 'Ellipse',
+  triangle: 'Triangle',
   polygon: 'Polygone',
   star: 'Étoile',
+  heart: 'Cœur',
+  bubble: 'Bulle',
   line: 'Ligne',
   arrow: 'Flèche',
 };
