@@ -14,7 +14,10 @@ export const PRINCIPLE_HELP: HelpSection = {
       <p>
         <b>{p.limits.layers} calques au plus.</b>
         {p.mix.vector || p.mix.raster ? ' Au-delà, on mixe : plusieurs calques deviennent un seul.' : ''} Annuler
-        revient {p.limits.history} pas en arrière.
+        revient {p.limits.history} pas en arrière
+        {p.limits.keptHistory > 0
+          ? ` ; les ${p.limits.keptHistory} derniers restent avec le dessin, même après l’avoir fermé.`
+          : '.'}
       </p>
       <Note>Les raccourcis n’agissent que lorsque Dessin a le focus, jamais pendant que tu écris ailleurs.</Note>
     </>

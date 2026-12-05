@@ -14,6 +14,8 @@ import { DAY_MS, MAX_PROJECT_BYTES, STORAGE_ERRORS, openProjects, type ProjectSt
 const T0 = Date.UTC(2026, 11, 4, 12);
 const blank = () => emptyDocument({ format: 'square', background: '#ffffffff', animated: false });
 const blank_ = () => ({ doc: blank(), blobs: new Map<string, Blob>() });
+/** A save without undo steps. */
+const work = (w: { doc: DrawDocument; blobs: Map<string, Blob> }, past: DrawDocument[] = []) => ({ ...w, past });
 const hash = (c: string) => c.repeat(64);
 /** A document with one picture per id given (each one a blob of `size` bytes). */
 function withPictures(ids: string[], size = 10) {
@@ -69,14 +71,14 @@ test('a save keeps the new blobs and deletes the ones no longer referenced, in o
   const p = await s.create({ name: 'P', ...withPictures([hash('a'), hash('b')]) });
   const next = withPictures([hash('b'), hash('c')], 20);
   const thumb = new Blob(['thumb']);
-  const meta = await s.save(p.id, next.doc, next.blobs, thumb);
+  const meta = await s.save(p.id, work(next), thumb);
   expect(meta).toMatchObject({ layers: 2, animated: false, savedAt: T0 });
   const o = await s.open(p.id);
   if (!o.ok) throw new Error('refused');
   expect([...o.blobs.keys()].sort()).toEqual([hash('b'), hash('c')]);
   expect(o.blobs.get(hash('b'))?.size).toBe(10); // already stored: not written again
   expect((await s.list())[0].thumb?.size).toBe(5);
-  await s.save(p.id, next.doc, next.blobs); // no thumbnail given: the one kept stays
+  await s.save(p.id, work(next)); // no thumbnail given: the one kept stays
   expect((await s.list())[0].thumb?.size).toBe(5);
 });
 
@@ -84,7 +86,7 @@ test('the 30 days count from the last opening, not the last save', async () => {
   const s = await device();
   const p = await s.create({ name: 'P', ...blank_() });
   vi.setSystemTime(T0 + 29 * DAY_MS);
-  await s.save(p.id, blank(), new Map());
+  await s.save(p.id, work(blank_()));
   expect(await s.sweep(T0 + 30 * DAY_MS - 1)).toBe(0);
   expect(await s.sweep(T0 + 30 * DAY_MS)).toBe(1);
   expect(await s.list()).toEqual([]);
@@ -119,7 +121,7 @@ test('40 MB per project: a save or a creation past it refused with its message',
   const s = await device();
   const p = await s.create({ name: 'P', ...blank_() });
   const big = withPictures([hash('a')], MAX_PROJECT_BYTES);
-  await expect(s.save(p.id, big.doc, big.blobs)).rejects.toThrow(STORAGE_ERRORS['too-big']);
+  await expect(s.save(p.id, work(big))).rejects.toThrow(STORAGE_ERRORS['too-big']);
   await expect(s.create({ name: 'Q', ...big })).rejects.toMatchObject({ failure: 'too-big' });
 });
 
@@ -130,7 +132,7 @@ test('a full device (QuotaExceededError) is said as such; nothing half written',
     throw new DOMException('full', 'QuotaExceededError');
   });
   const next = withPictures([hash('a')]);
-  await expect(s.save(p.id, next.doc, next.blobs)).rejects.toThrow(STORAGE_ERRORS.quota);
+  await expect(s.save(p.id, work(next))).rejects.toThrow(STORAGE_ERRORS.quota);
   put.mockRestore();
   const o = await s.open(p.id);
   expect(o.ok && o.doc.layers.length).toBe(0);
@@ -141,7 +143,7 @@ test('a document the model refuses does not open: said, and kept', async () => {
   const s = await device();
   const p = await s.create({ name: 'P', ...blank_() });
   const doc = blank();
-  await s.save(p.id, { ...doc, canvas: { ...doc.canvas, width: 0 } }, new Map()); // a canvas of no width
+  await s.save(p.id, work({ doc: { ...doc, canvas: { ...doc.canvas, width: 0 } }, blobs: new Map() })); // a canvas of no width
   const o = await s.open(p.id);
   expect(o.ok).toBe(false);
   expect(await s.list()).toHaveLength(1);

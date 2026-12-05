@@ -81,7 +81,7 @@ export function DrawProjects({ store, profile = FULL_PROFILE }: { store: Project
       const choice = anim === 'still' ? { ...asked, animated: false } : asked;
       const { doc, blobs } = await buildProject(choice, c.picture, profile, anim === 'still' ? undefined : anim);
       const meta = await store.create({ name: projectName(c.picture?.name ?? null, names), doc, blobs });
-      setEditing({ meta, doc, blobs, thumbless: true, back: c.back });
+      setEditing({ meta, doc, past: [], blobs, thumbless: true, back: c.back });
       dropPicture(c.picture);
       setCreating(null);
       list.refresh();
@@ -99,7 +99,7 @@ export function DrawProjects({ store, profile = FULL_PROFILE }: { store: Project
       const o = await store.open(id);
       if (!o.ok) return useStore.getState().fail('Ce projet ne s’ouvre pas.');
       const thumbless = !list.projects.find(p => p.id === id)?.thumb;
-      setEditing({ meta: o.meta, doc: o.doc, blobs: o.blobs, thumbless, back: null });
+      setEditing({ meta: o.meta, doc: o.doc, past: o.past, blobs: o.blobs, thumbless, back: null });
     } catch (e) {
       fail(e);
       list.refresh();

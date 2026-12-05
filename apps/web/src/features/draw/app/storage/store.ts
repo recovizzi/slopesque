@@ -1,8 +1,9 @@
 // What Dessin's projects are kept in (design.md § 11): one interface, two stores — on the device (IndexedDB, one
 // database per server and account: device.ts) or in memory only, when IndexedDB is missing or refused (a private
 // window of Firefox: memory.ts, said on the home and in the editor). The content of a save, measured the same way by
-// both: the document as it is (its JSON is the truth), only the blobs it references, its weight against the 40 MB.
-import { parseDocument, type BlobId, type DrawDocument } from '@slopesque/draw';
+// both: the document as it is (its JSON is the truth), its kept undo steps (@slopesque/draw kept-history.ts:
+// differences, the oldest dropped to fit), only the blobs they reference, their weight against the 40 MB.
+import { keepHistory, parseDocument, restoreHistory, type BlobId, type DrawDocument } from '@slopesque/draw';
 import type { DrawBlobs } from '../../editor';
 import { MAX_PROJECT_BYTES, StorageError, type ProjectMeta, type ProjectSummary } from './rules';
 
@@ -12,9 +13,17 @@ export interface NewProject {
   blobs: DrawBlobs;
 }
 
-/** A project opened: its data, its document checked by the model (a refused one does not open, it is kept), its blobs. */
+/** What a save keeps: the document, its undo steps to keep (older first: the editor's newest), the blobs of both. */
+export interface Work {
+  doc: DrawDocument;
+  blobs: DrawBlobs;
+  past: readonly DrawDocument[];
+}
+
+/** A project opened: its data, its document checked by the model (a refused one does not open, it is kept), its kept
+ *  undo steps (older first; those that can't be read left out), its blobs. */
 export type OpenedProject =
-  | { ok: true; meta: ProjectMeta; doc: DrawDocument; blobs: Map<BlobId, Blob> }
+  | { ok: true; meta: ProjectMeta; doc: DrawDocument; past: DrawDocument[]; blobs: Map<BlobId, Blob> }
   | { ok: false; meta: ProjectMeta; issues: string[] };
 
 export interface ProjectStore {
@@ -26,9 +35,10 @@ export interface ProjectStore {
   create(p: NewProject): Promise<ProjectMeta>;
   /** Its document and blobs, its opening noted (the 30 days start again). */
   open(id: string): Promise<OpenedProject>;
-  /** One save: the document, the new blobs, the ones no longer referenced deleted, its thumbnail (undefined: the one
-   *  kept). Refused past 40 MB (`too-big`), on a full device (`quota`); the project deleted meanwhile: `gone`. */
-  save(id: string, doc: DrawDocument, blobs: DrawBlobs, thumb?: Blob | null): Promise<ProjectMeta>;
+  /** One save: the document and its kept steps, the new blobs, the ones no longer referenced deleted, its thumbnail
+   *  (undefined: the one kept). Refused past 40 MB for the document (`too-big`; its steps drop first), on a full device
+   *  (`quota`); the project deleted meanwhile: `gone`. */
+  save(id: string, work: Work, thumb?: Blob | null): Promise<ProjectMeta>;
   rename(id: string, name: string): Promise<void>;
   /** A copy named `name` (its blobs copied: a blob belongs to one project), opened now; refused past 10. */
   duplicate(id: string, name: string): Promise<ProjectMeta>;
@@ -39,26 +49,41 @@ export interface ProjectStore {
 }
 
 const encoder = new TextEncoder();
-
-/** What a save keeps: the blobs the document references (its assets: those given, the others already kept), and its
- *  weight (the JSON and those blobs). */
-export function contentOf(doc: DrawDocument, blobs: DrawBlobs) {
-  const kept = new Map<BlobId, Blob>();
+/** What a save keeps: the blobs the document and its kept steps reference (those given; the others already kept,
+ *  `stored`), the steps that fit in the 40 MB with the document, and the weight of it all (JSON and blobs). */
+export function contentOf(w: Work, stored: (id: BlobId) => boolean = () => false) {
+  const { doc, blobs } = w;
   let bytes = encoder.encode(JSON.stringify(doc)).length;
-  for (const [id, asset] of Object.entries(doc.assets)) {
-    const blob = blobs.get(id);
-    if (blob) kept.set(id, blob);
-    bytes += blob?.size ?? asset.bytes;
-  }
+  for (const [id, asset] of Object.entries(doc.assets)) bytes += blobs.get(id)?.size ?? asset.bytes;
   if (bytes > MAX_PROJECT_BYTES) throw new StorageError('too-big');
-  const referenced = new Set(Object.keys(doc.assets));
-  return { blobs: kept, referenced, bytes, layers: doc.layers.length, animated: doc.timeline !== null };
+  const has = (id: BlobId) => blobs.has(id) || stored(id);
+  const kept = keepHistory(doc, w.past, { budget: MAX_PROJECT_BYTES - bytes, has });
+  const referenced = new Set([...Object.keys(doc.assets), ...kept.blobs]);
+  const given = new Map<BlobId, Blob>();
+  for (const id of referenced) {
+    const blob = blobs.get(id);
+    if (blob) given.set(id, blob);
+  }
+  return {
+    blobs: given,
+    referenced,
+    steps: kept.steps,
+    bytes: bytes + kept.bytes,
+    layers: doc.layers.length,
+    animated: doc.timeline !== null,
+  };
 }
 
-/** A stored document read back: checked by the model. */
-export function opened(meta: ProjectMeta, doc: unknown, blobs: Map<BlobId, Blob>): OpenedProject {
+/** A stored document read back: checked by the model; its kept steps (the newest first) read back from it. */
+export function opened(
+  meta: ProjectMeta,
+  doc: unknown,
+  blobs: Map<BlobId, Blob>,
+  steps: readonly unknown[],
+): OpenedProject {
   const r = parseDocument(doc);
-  return r.ok ? { ok: true, meta, doc: r.doc, blobs } : { ok: false, meta, issues: r.issues };
+  if (!r.ok) return { ok: false, meta, issues: r.issues };
+  return { ok: true, meta, doc: r.doc, past: restoreHistory(r.doc, steps), blobs };
 }
 
 /** The meta of a new project (created, opened and saved now). */

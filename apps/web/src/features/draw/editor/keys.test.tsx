@@ -6,7 +6,7 @@ import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { cleanup } from '@testing-library/react';
-import { commandFor, editorOwnsKey, NUDGE_FAR, spacePans, type KeyLike } from './keys';
+import { commandFor, editorOwnsKey, NUDGE_FAR, savesWork, spacePans, type KeyLike } from './keys';
 import { toolsFor } from './tools/registry';
 
 const key = (k: string, mods: Partial<KeyLike> = {}): KeyLike => ({
@@ -107,5 +107,14 @@ describe('what a key does', () => {
     expect(commandFor(key('q'), tools)).toBeNull();
     expect(commandFor(key('z', { ctrlKey: true, altKey: true }), tools)).toBeNull();
     expect(commandFor(key('v', { altKey: true }), tools)).toBeNull();
+  });
+
+  test('Ctrl+S and Cmd+S save (the host’s), no other S', () => {
+    expect(savesWork(key('s', { ctrlKey: true }))).toBe(true);
+    expect(savesWork(key('S', { metaKey: true }))).toBe(true);
+    expect(savesWork(key('s'))).toBe(false);
+    expect(savesWork(key('s', { ctrlKey: true, shiftKey: true }))).toBe(false);
+    expect(savesWork(key('s', { ctrlKey: true, altKey: true }))).toBe(false);
+    expect(commandFor(key('s', { ctrlKey: true }), tools)).toBeNull(); // no command of the editor
   });
 });

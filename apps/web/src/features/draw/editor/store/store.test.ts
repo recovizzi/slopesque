@@ -1,9 +1,9 @@
 // The editor's store: every change of the document through apply (a refusal: its notice), undo and redo, the gestures
 // of many changes as one step, the chosen layers kept to those of the document, the blobs of the present.
-import { FULL_PROFILE, makeShape, setHidden, translateLayers } from '@slopesque/draw';
+import { createHistory, FULL_PROFILE, makeShape, setHidden, translateLayers } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { blank, storeOf, withRects } from '../test/docs';
-import { blobsOf } from './store';
+import { blobsOf, createEditorStore, keptPast } from './store';
 
 describe('the editor store', () => {
   test('apply pushes a step; undo and redo walk it', () => {
@@ -79,17 +79,32 @@ describe('the editor store', () => {
     expect(store.getState().tool).toBe('shapes');
   });
 
-  test('blobsOf keeps the blobs the document references', () => {
-    const id = 'a'.repeat(64);
-    const doc = { ...blank(), assets: { [id]: { mime: 'image/webp' as const, w: 1, h: 1, bytes: 1 } } };
+  test('blobsOf keeps the blobs the document and the kept steps reference', () => {
+    const [a, b, c] = ['a', 'b', 'c'].map(x => x.repeat(64));
+    const asset = { mime: 'image/webp' as const, w: 1, h: 1, bytes: 1 };
+    const doc = { ...blank(), assets: { [a]: asset } };
     const blob = new Blob(['x']);
-    const out = blobsOf(
-      doc,
-      new Map([
-        [id, blob],
-        ['b'.repeat(64), blob],
-      ]),
-    );
-    expect([...out.keys()]).toEqual([id]);
+    const all = new Map([a, b, c].map(id => [id, blob]));
+    expect([...blobsOf(doc, all).keys()]).toEqual([a]);
+    expect([...blobsOf(doc, all, [{ ...blank(), assets: { [c]: asset } }]).keys()]).toEqual([a, c]);
+  });
+
+  test('a history started from kept steps; the steps a host keeps: the newest of the profile’s count', () => {
+    const d = withRects(3);
+    const past = [withRects(1), withRects(2)];
+    const s = createEditorStore({
+      profile: FULL_PROFILE,
+      document: d,
+      past,
+      blobs: new Map(),
+      tool: 'select',
+      renderer: null,
+    });
+    expect(s.getState().history.past).toEqual(past);
+    s.getState().undo();
+    expect(s.getState().history.present).toBe(past[1]);
+    const h = createHistory(d, FULL_PROFILE.limits, [...past, ...past, ...past, ...past, ...past, ...past]);
+    expect(keptPast(h, FULL_PROFILE)).toEqual(h.past.slice(-10));
+    expect(keptPast(h, { ...FULL_PROFILE, limits: { ...FULL_PROFILE.limits, keptHistory: 0 } })).toEqual([]);
   });
 });

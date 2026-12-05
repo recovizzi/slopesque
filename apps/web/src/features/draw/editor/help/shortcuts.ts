@@ -1,6 +1,6 @@
 // The shortcuts the help lists, from what the editor does with a key: the tools' keys come from the registry (filtered
 // by the profile), the others from this table, each one the key it names (`probe`: the event commandFor must answer;
-// a test holds the list to it) and the profile's part it needs (`when`).
+// a test holds the list to it) and the profile's part it needs (`when`); Ctrl+S only when the host saves (`saves`).
 import type { EditorProfile } from '@slopesque/draw';
 import type { KeyLike } from '../keys';
 import { keyName, type ToolDef } from '../tools/types';
@@ -11,6 +11,8 @@ export interface Shortcut {
   /** The event the editor answers with a command (absent: a gesture, or a key another part reads). */
   probe?: Partial<KeyLike>;
   when?(p: EditorProfile): boolean;
+  /** Listed only when the host saves on Ctrl+S (keys.ts savesWork). */
+  saves?: true;
 }
 
 export interface ShortcutGroup {
@@ -49,6 +51,7 @@ export const SHORTCUTS: readonly { title: string; rows: readonly Shortcut[] }[] 
     title: 'Édition',
     rows: [
       { keys: 'Ctrl+Z · Ctrl+Maj+Z', label: 'Annuler · rétablir', probe: { key: 'z', ctrlKey: true } },
+      { keys: 'Ctrl+S', label: 'Enregistrer tout de suite', saves: true },
       { keys: 'Ctrl+D · Suppr', label: 'Dupliquer · supprimer', probe: { key: 'Delete' } },
       { keys: 'Flèches (Maj : 10 px)', label: 'Déplacer d’un pixel', probe: { key: 'ArrowLeft' } },
       { keys: 'Échap', label: 'Ne plus rien choisir, quitter le geste', probe: { key: 'Escape' } },
@@ -70,13 +73,20 @@ export const SHORTCUTS: readonly { title: string; rows: readonly Shortcut[] }[] 
   { title: 'Aide', rows: [{ keys: '? · F1', label: 'Cette fenêtre', probe: { key: '?' }, when: p => p.help }] },
 ];
 
-/** The groups of the shortcuts this profile and these tools have: the tools first (one row per key). */
-export function shortcutGroups(profile: EditorProfile, tools: readonly ToolDef[]): readonly ShortcutGroup[] {
+/** The groups of the shortcuts this profile and these tools have (`saves`: the host saves on Ctrl+S): the tools
+ *  first (one row per key). */
+export function shortcutGroups(
+  profile: EditorProfile,
+  tools: readonly ToolDef[],
+  saves = false,
+): readonly ShortcutGroup[] {
   const groups: ShortcutGroup[] = [
     { title: 'Outils', rows: tools.flatMap(t => t.keys.map(k => ({ keys: keyName(k), label: k.label }))) },
   ];
   for (const g of SHORTCUTS) {
-    const rows = g.rows.filter(r => r.when?.(profile) ?? true).map(({ keys, label }) => ({ keys, label }));
+    const rows = g.rows
+      .filter(r => (r.when?.(profile) ?? true) && (saves || !r.saves))
+      .map(({ keys, label }) => ({ keys, label }));
     if (rows.length) groups.push({ title: g.title, rows });
   }
   return groups.filter(g => g.rows.length);

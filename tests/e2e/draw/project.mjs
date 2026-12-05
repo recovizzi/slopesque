@@ -1,6 +1,6 @@
 // Léa's first project: the home with its two starts, « Page vide » and the creation window (Carré, « Animation »,
-// the backgrounds), a rectangle dragged with Formes (a layer row), undone and redone, « Enregistrer » → « Enregistré »,
-// closed (the project card, 1/10).
+// the backgrounds), a rectangle dragged with Formes (a layer row), undone and redone, saved by itself (no
+// « Enregistrer »), Ctrl+S → « Enregistré » and the Toast « Projet enregistré », closed (the project card, 1/10).
 import { check, shot, until } from '../lib.mjs';
 import { centre, openApp, pane } from './setup.mjs';
 
@@ -48,8 +48,8 @@ export async function firstProject({ l }) {
   );
   check(
     (await until(async () => (await app.locator('.dw-title').innerText()).includes('Enregistré'))) &&
-      (await app.getByRole('button', { name: 'Enregistrer' }).count()) === 1,
-    'draw: the title says « Enregistré » and « Enregistrer » is there',
+      (await app.getByRole('button', { name: 'Enregistrer' }).count()) === 0,
+    'draw: the title says « Enregistré », no « Enregistrer » (the saving is automatic)',
   );
 
   // ---- a rectangle (Formes: U), dragged
@@ -83,11 +83,12 @@ export async function firstProject({ l }) {
     'draw: « Rétablir » brings it back',
   );
 
-  // ---- save
-  await app.getByRole('button', { name: 'Enregistrer' }).click();
+  // ---- Ctrl+S: saved at once, said by a Toast (the editor has the focus: the canvas was used)
+  await l.page.keyboard.press('Control+s');
   check(
-    await until(async () => (await app.locator('.dw-title').innerText()).includes('Enregistré')),
-    'draw: « Enregistrer » → « Enregistré »',
+    (await until(async () => (await f.locator('.toast-text', { hasText: 'Projet enregistré' }).count()) > 0, 8000)) &&
+      (await app.locator('.dw-title').innerText()).includes('Enregistré'),
+    'draw: Ctrl+S → « Enregistré » and the Toast « Projet enregistré »',
   );
 
   // ---- close: the home shows the card

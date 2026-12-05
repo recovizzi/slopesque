@@ -1,20 +1,11 @@
 // The top of the overlay: at the left, the host's title (the work's name and its state); at the right, Annuler,
-// Rétablir, Enregistrer (when the host saves), Aide (when the profile has it) and Fermer — one control height.
+// Rétablir, Aide (when the profile has it) and Fermer — one control height. No « Enregistrer »: the host saves by
+// itself (and on Ctrl+S).
 import type { ReactNode } from 'react';
-import { Button, Glass, IconButton, Toolbar } from '../../../../design';
+import { Glass, IconButton, Toolbar } from '../../../../design';
 import { useEditor, useEditorStore } from '../store/context';
 
-export function TopBar({
-  title,
-  onSave,
-  onClose,
-  narrow,
-}: {
-  title: ReactNode;
-  onSave: (() => void) | undefined;
-  onClose: () => void;
-  narrow: boolean;
-}) {
+export function TopBar({ title, onClose }: { title: ReactNode; onClose: () => void }) {
   const store = useEditorStore();
   const canUndo = useEditor(s => s.history.past.length > 0);
   const canRedo = useEditor(s => s.history.future.length > 0);
@@ -39,11 +30,6 @@ export function TopBar({
             onClick={() => store.getState().redo()}
           />
         </Toolbar>
-        {onSave && (
-          <Button tone="glass" icon="check" onClick={onSave}>
-            {narrow ? 'Enreg.' : 'Enregistrer'}
-          </Button>
-        )}
         {help && (
           <IconButton
             icon="info"

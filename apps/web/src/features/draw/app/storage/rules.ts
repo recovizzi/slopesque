@@ -19,7 +19,7 @@ export interface ProjectMeta {
   /** Its last opening (the 30 days count from it; never moved by a save). */
   openedAt: number;
   savedAt: number;
-  /** The document's JSON and its blobs (the thumbnail apart). */
+  /** The document's JSON, its kept undo steps and their blobs (the thumbnail apart). */
   bytes: number;
   layers: number;
   animated: boolean;
@@ -47,7 +47,7 @@ export const leastRecent = <T extends Pick<ProjectMeta, 'openedAt'>>(list: reado
 /** Room for one more project. */
 export const hasRoom = (count: number) => count < MAX_PROJECTS;
 
-/** Why storing failed, said as is to the player (« Enregistrer » state, the home). */
+/** Why storing failed, said as is to the player (the editor's saving state, the home). */
 export type StorageFailure = 'quota' | 'too-big' | 'full' | 'gone' | 'broken';
 export class StorageError extends Error {
   constructor(readonly failure: StorageFailure) {

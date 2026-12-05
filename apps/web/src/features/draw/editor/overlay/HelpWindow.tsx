@@ -37,10 +37,12 @@ function ToolHelp({ tool }: { tool: ToolDef }) {
 function HelpContent({
   tools,
   profile,
+  saves,
   at,
 }: {
   tools: readonly ToolDef[];
   profile: EditorProfile;
+  saves: boolean;
   at: 'top' | 'keys';
 }) {
   const store = useEditorStore();
@@ -63,15 +65,16 @@ function HelpContent({
       ))}
       {HELP_SECTIONS.filter(s => s.when?.(profile) ?? true).map(section)}
       <RulesSection title={<span ref={keys}>Raccourcis clavier</span>}>
-        <ShortcutList profile={profile} tools={tools} />
+        <ShortcutList profile={profile} tools={tools} saves={saves} />
       </RulesSection>
     </RulesModal>
   );
 }
 
-export function HelpWindow({ tools }: { tools: readonly ToolDef[] }) {
+/** `saves`: the host saves on Ctrl+S (listed then). */
+export function HelpWindow({ tools, saves }: { tools: readonly ToolDef[]; saves: boolean }) {
   const open = useEditor(s => s.help);
   const profile = useEditor(s => s.profile);
   if (!open) return null;
-  return <HelpContent tools={tools} profile={profile} at={open === 'keys' ? 'keys' : 'top'} />;
+  return <HelpContent tools={tools} profile={profile} saves={saves} at={open === 'keys' ? 'keys' : 'top'} />;
 }

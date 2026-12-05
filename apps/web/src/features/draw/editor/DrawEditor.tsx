@@ -1,8 +1,9 @@
 // The drawing editor (openspec add-draw-app, design.md § 4–7): a reusable component configured by its profile; its host
 // gives it a document and its blobs, gets each step back (`onChange`) and a handle to render the work (types.ts). Per
 // mounting: one store (store/), one Fabric kit (fabric/: the renderer now, an engine per canvas mount), the tools of
-// the registry the profile allows. Its root holds the focus: the shortcuts are read there (keys.ts), the canvas below
-// the overlay. The active tool's session gets the engine's pointer events (tools/types.ts).
+// the registry the profile allows. Its root holds the focus: the shortcuts are read there (keys.ts; Ctrl+S is the
+// host's: `onSaveShortcut`), the canvas below the overlay. The active tool's session gets the engine's pointer events
+// (tools/types.ts).
 import { useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent } from 'react';
 import { cls, DropZone } from '../../../design';
 import { Strip } from './anim/Strip';
@@ -12,7 +13,7 @@ import { idle, runCommand } from './commands';
 import { createFabric, type FabricKit } from './fabric';
 import { editorHandle } from './handle';
 import { useImports } from './import/useImports';
-import { commandFor, editorOwnsKey, entersControl, spacePans } from './keys';
+import { commandFor, editorOwnsKey, entersControl, savesWork, spacePans } from './keys';
 import { Overlay } from './overlay/Overlay';
 import { EditorContext, useEditor, useEditorStore } from './store/context';
 import { createEditorStore, type EditorStore } from './store/store';
@@ -51,9 +52,9 @@ function useToolSession(store: EditorStore, tools: readonly ToolDef[]) {
   return session;
 }
 
-type ViewProps = Omit<DrawEditorProps, 'profile' | 'document' | 'blobs' | 'handle'> & { kit: FabricKit };
+type ViewProps = Omit<DrawEditorProps, 'profile' | 'document' | 'blobs' | 'past' | 'handle'> & { kit: FabricKit };
 
-function EditorView({ kit, onChange, onClose, onSave, title, send, onMessage }: ViewProps) {
+function EditorView({ kit, onChange, onClose, onSaveShortcut, title, send, onMessage }: ViewProps) {
   const store = useEditorStore();
   const profile = useEditor(s => s.profile);
   const [tools] = useState(() => toolsFor(profile));
@@ -81,6 +82,11 @@ function EditorView({ kit, onChange, onClose, onSave, title, send, onMessage }: 
 
   const keyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const s = store.getState();
+    if (onSaveShortcut && !e.defaultPrevented && savesWork(e)) {
+      e.preventDefault(); // never the browser's « save the page »
+      if (!e.repeat) onSaveShortcut();
+      return;
+    }
     if (!editorOwnsKey(e, s.engine?.editing() ?? false)) return;
     if (spacePans(e)) {
       e.preventDefault();
@@ -134,7 +140,7 @@ function EditorView({ kit, onChange, onClose, onSave, title, send, onMessage }: 
           tools={tools}
           title={title}
           send={send}
-          onSave={onSave}
+          saves={!!onSaveShortcut}
           onClose={onClose}
           narrow={size.narrow}
           low={size.low}
@@ -145,12 +151,13 @@ function EditorView({ kit, onChange, onClose, onSave, title, send, onMessage }: 
   );
 }
 
-export function DrawEditor({ profile, document, blobs, handle, ...rest }: DrawEditorProps) {
+export function DrawEditor({ profile, document, blobs, past, handle, ...rest }: DrawEditorProps) {
   const [kit] = useState(createFabric);
   const [store] = useState(() =>
     createEditorStore({
       profile,
       document,
+      past,
       blobs,
       tool: firstTool(toolsFor(profile)),
       renderer: kit.renderer,

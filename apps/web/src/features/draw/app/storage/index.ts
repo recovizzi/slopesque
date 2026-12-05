@@ -5,7 +5,7 @@ import { openDevice } from './device';
 import { MemoryProjects } from './memory';
 import type { ProjectStore } from './store';
 
-export type { NewProject, OpenedProject, ProjectStore } from './store';
+export type { NewProject, OpenedProject, ProjectStore, Work } from './store';
 export * from './rules';
 
 /** The projects of `scope` (lib/app-memory.ts appsScope), swept of the expired ones. */

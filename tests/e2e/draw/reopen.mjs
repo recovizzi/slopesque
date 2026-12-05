@@ -1,5 +1,6 @@
 // The project kept on the device: the panel closed and opened again (a new page, the same browser: the extension's
-// IndexedDB), the card still on the home, the project reopened with its layer; downloaded as a PNG from the export
+// IndexedDB), the card still on the home, the project reopened with its layer and its kept undo steps (« Annuler »
+// takes the rectangle away, « Rétablir » brings it back); downloaded as a PNG from the export
 // round's window, its « Télécharger » card (the download event, a PNG of the project's 1024 × 1024), and as a WebP.
 import fs from 'node:fs';
 import { check, shot, until } from '../lib.mjs';
@@ -30,6 +31,13 @@ export async function reopen({ L, l }) {
       (await app.locator('.dw-title').innerText()).includes('Enregistré'),
     'draw: the project opens again with its layer, « Enregistré »',
   );
+  const undo = app.getByRole('button', { name: /^Annuler/ }),
+    redo = app.getByRole('button', { name: /^Rétablir/ });
+  check(await undo.isEnabled(), 'draw: reopened, « Annuler » is there (the undo steps kept with the project)');
+  await undo.click();
+  check(await until(async () => (await rows.count()) === 0), 'draw: the kept step undone — the rectangle gone');
+  await redo.click();
+  check(await until(async () => (await rows.count()) === 1), 'draw: « Rétablir » brings it back');
   await shot(p.page, '71b-draw-reopened');
 
   // ---- downloaded as a PNG, then a WebP, from the export window's « Télécharger » card

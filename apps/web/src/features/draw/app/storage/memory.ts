@@ -1,15 +1,17 @@
 // Dessin's projects in memory only (rule 5, « Repli »): when IndexedDB is missing or refuses to open (a private window
 // of Firefox), the same rules as on the device, kept per scope while the panel lives — said on the home and in the
-// editor (MEMORY_ONLY): « télécharge ton dessin pour le garder ».
-import { newId, type BlobId, type DrawDocument } from '@slopesque/draw';
-import type { DrawBlobs } from '../../editor';
+// editor (MEMORY_ONLY): « télécharge ton dessin pour le garder ». Its kept undo steps as on the device: encoded at each
+// save, read back at each opening.
+import { newId, type BlobId, type DrawDocument, type KeptStep } from '@slopesque/draw';
 import { MAX_PROJECTS, StorageError, byOpening, expired, type ProjectMeta } from './rules';
-import { contentOf, newMeta, opened, type NewProject, type ProjectStore } from './store';
+import { contentOf, newMeta, opened, type NewProject, type ProjectStore, type Work } from './store';
 
 interface Kept {
   meta: ProjectMeta;
   doc: DrawDocument;
   blobs: Map<BlobId, Blob>;
+  /** Its kept undo steps, the newest first. */
+  steps: KeptStep[];
   thumb: Blob | null;
 }
 
@@ -38,9 +40,9 @@ export class MemoryProjects implements ProjectStore {
   create({ name, doc, blobs }: NewProject) {
     return attempt(() => {
       if (this.all.size >= MAX_PROJECTS) throw new StorageError('full');
-      const c = contentOf(doc, blobs);
+      const c = contentOf({ doc, blobs, past: [] });
       const meta = newMeta(newId(), name, Date.now(), c);
-      this.all.set(meta.id, { meta, doc, blobs: c.blobs, thumb: null });
+      this.all.set(meta.id, { meta, doc, blobs: c.blobs, steps: [], thumb: null });
       return meta;
     });
   }
@@ -49,16 +51,17 @@ export class MemoryProjects implements ProjectStore {
     return attempt(() => {
       const k = this.get(id);
       k.meta = { ...k.meta, openedAt: Date.now() };
-      return opened(k.meta, k.doc, new Map(k.blobs));
+      return opened(k.meta, k.doc, new Map(k.blobs), k.steps);
     });
   }
 
-  save(id: string, doc: DrawDocument, blobs: DrawBlobs, thumb?: Blob | null) {
+  save(id: string, work: Work, thumb?: Blob | null) {
     return attempt(() => {
       const k = this.get(id);
-      const c = contentOf(doc, blobs);
+      const c = contentOf(work, blobId => k.blobs.has(blobId));
       k.meta = { ...k.meta, savedAt: Date.now(), bytes: c.bytes, layers: c.layers, animated: c.animated };
-      k.doc = doc;
+      k.doc = work.doc;
+      k.steps = c.steps;
       k.blobs = new Map([...k.blobs, ...c.blobs].filter(([b]) => c.referenced.has(b)));
       if (thumb !== undefined) k.thumb = thumb;
       return k.meta;

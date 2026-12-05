@@ -46,6 +46,8 @@ export interface EditorLimits {
   /** Undo steps kept, and the bytes of blobs the history may retain. */
   history: number;
   historyBytes: number;
+  /** The newest undo steps the host keeps with the work (reopened, they can be undone; 0: none). */
+  keptHistory: number;
   /** Strokes in one ink layer. */
   inkStrokes: number;
 }
@@ -78,7 +80,14 @@ export const MAX_SIDE = 2048;
 
 export const FULL_PROFILE: EditorProfile = {
   tools: TOOL_IDS,
-  limits: { layers: 10, side: MAX_SIDE, history: 50, historyBytes: 150 * 1024 * 1024, inkStrokes: 500 },
+  limits: {
+    layers: 10,
+    side: MAX_SIDE,
+    history: 50,
+    historyBytes: 150 * 1024 * 1024,
+    keptHistory: 10,
+    inkStrokes: 500,
+  },
   formats: FORMAT_KEYS,
   animation: ANIM_LIMITS,
   mix: { vector: true, booleans: true, raster: true },

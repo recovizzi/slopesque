@@ -16,7 +16,14 @@ const { DrawEditor } = await import('./DrawEditor');
 
 afterEach(cleanup);
 
-function mount(o: { profile?: EditorProfile; document?: DrawDocument; onSave?: () => void } = {}) {
+interface Mount {
+  profile?: EditorProfile;
+  document?: DrawDocument;
+  past?: DrawDocument[];
+  onSaveShortcut?: () => void;
+}
+
+function mount(o: Mount = {}) {
   fake.current = fakeKit();
   const onChange = vi.fn();
   const handle = createRef<DrawEditorHandle>();
@@ -24,10 +31,11 @@ function mount(o: { profile?: EditorProfile; document?: DrawDocument; onSave?: (
     <DrawEditor
       profile={o.profile ?? FULL_PROFILE}
       document={o.document ?? withRects(2)}
+      past={o.past}
       blobs={new Map()}
       onChange={onChange}
       onClose={() => {}}
-      onSave={o.onSave}
+      onSaveShortcut={o.onSaveShortcut}
       title="Mon dessin"
       handle={handle}
     />,
@@ -37,20 +45,19 @@ function mount(o: { profile?: EditorProfile; document?: DrawDocument; onSave?: (
 }
 
 describe('the overlay', () => {
-  test('the title, the history, Enregistrer when the host saves, the tools, the layers', () => {
-    mount({ onSave: () => {} });
+  test('the title, the history, never « Enregistrer » (the host saves by itself), the tools, the layers', () => {
+    mount({ onSaveShortcut: () => {} });
     expect(screen.getByText('Mon dessin')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Annuler/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Rétablir/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Enregistrer/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Enregistrer/ })).toBeNull();
     expect(screen.getByRole('button', { name: /Sélection/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Formes/ })).toBeTruthy();
     expect(screen.getByText('2/10')).toBeTruthy();
   });
 
-  test('no Enregistrer without onSave; only the profile’s tools', () => {
+  test('only the profile’s tools', () => {
     mount({ profile: { ...FULL_PROFILE, tools: ['select'] } });
-    expect(screen.queryByRole('button', { name: /Enregistrer/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Formes/ })).toBeNull();
     expect(screen.getByRole('button', { name: /Sélection/ })).toBeTruthy();
   });
@@ -68,6 +75,20 @@ describe('the shortcuts', () => {
     const { root, engine } = mount({ profile: { ...FULL_PROFILE, tools: ['select'] } });
     fireEvent.keyDown(root, { key: 'r' });
     expect(engine().current).toEqual({ kind: 'select' });
+  });
+
+  test('Ctrl+S and Cmd+S are the host’s: it saves, the browser does not; without a host saving, not the editor’s', () => {
+    const onSaveShortcut = vi.fn();
+    const { root } = mount({ onSaveShortcut });
+    expect(fireEvent.keyDown(root, { key: 's', ctrlKey: true })).toBe(false); // prevented
+    expect(fireEvent.keyDown(root, { key: 'S', metaKey: true })).toBe(false);
+    expect(fireEvent.keyDown(root, { key: 's', ctrlKey: true, repeat: true })).toBe(false);
+    expect(onSaveShortcut).toHaveBeenCalledTimes(2);
+    expect(fireEvent.keyDown(root, { key: 's' })).toBe(true); // S alone: no tool, nothing saved
+    expect(onSaveShortcut).toHaveBeenCalledTimes(2);
+    cleanup();
+    const bare = mount();
+    expect(fireEvent.keyDown(bare.root, { key: 's', ctrlKey: true })).toBe(true);
   });
 
   test('never from a window over the editor, nor from outside it', () => {
@@ -181,6 +202,28 @@ describe('the canvas’ events', () => {
     expect(engine().shown).toBe(changed);
     fireEvent.keyDown(root, { key: 'z', ctrlKey: true });
     expect(engine().shown).toBe(doc);
+  });
+
+  test('the kept steps undo at once; each step gives the host the newest steps to keep', () => {
+    const before = [withRects(0), withRects(1)];
+    const doc = withRects(2);
+    const { root, onChange, engine } = mount({ document: doc, past: before });
+    expect(screen.getByRole('button', { name: /Annuler/ }).hasAttribute('disabled')).toBe(false);
+    const [a] = engine().shown!.layers;
+    act(() => engine().emit(l => l.transformed?.([{ id: a.id, t: { ...a.t, x: a.t.x + 40 } }])));
+    expect(onChange.mock.calls[0][2]).toEqual([...before, doc]);
+    fireEvent.keyDown(root, { key: 'z', ctrlKey: true });
+    fireEvent.keyDown(root, { key: 'z', ctrlKey: true });
+    expect(engine().shown).toEqual(before[1]);
+    expect(onChange.mock.calls.at(-1)![2]).toEqual([before[0]]); // never the redos
+  });
+
+  test('a profile that keeps no step gives none', () => {
+    const profile = { ...FULL_PROFILE, limits: { ...FULL_PROFILE.limits, keptHistory: 0 } };
+    const { onChange, engine } = mount({ profile, past: [withRects(1)] });
+    const [a] = engine().shown!.layers;
+    act(() => engine().emit(l => l.transformed?.([{ id: a.id, t: { ...a.t, x: a.t.x + 40 } }])));
+    expect(onChange.mock.calls[0][2]).toEqual([]);
   });
 
   test('a choice on the canvas is the editor’s; Suppr removes it', () => {
