@@ -216,11 +216,14 @@ export const AssetSchema = z.strictObject({
   h: z.number().int().positive(),
   bytes: z.number().int().nonnegative(),
 });
+/** An editor colour: a colour, or null — « Aucune » (no paint: no inside, no outline). Projects saved before it
+ *  existed hold colours only, which this still reads. */
+export const PaintSchema = RgbaSchema.nullable();
 export const PaletteSchema = z.strictObject({
-  primary: RgbaSchema,
-  secondary: RgbaSchema,
+  primary: PaintSchema,
+  secondary: PaintSchema,
   /** The colours before « Noir et blanc » (D): set by D only, given back by D again. */
-  before: z.strictObject({ primary: RgbaSchema, secondary: RgbaSchema }).nullable(),
+  before: z.strictObject({ primary: PaintSchema, secondary: PaintSchema }).nullable(),
   /** The last colours chosen, the most recent first (`RECENT_COLOURS` at most). */
   recent: z.array(RgbaSchema),
 });

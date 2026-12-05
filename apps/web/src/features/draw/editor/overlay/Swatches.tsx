@@ -1,8 +1,8 @@
 // A colour's swatches (spec « Couleurs principale et secondaire »), opened from its square, above the bar: the 2D
 // picker (ColorPicker: the square, the hue, the code; the opacity is the advanced colour's), the 16 quick colours, the
-// 8 last ones, the eyedropper (the Pipette tool, told which colour it takes: its `role` option) and the advanced
+// 8 last ones, « Aucune » (a crossed checkerboard, left of the eyedropper), the eyedropper (the Pipette tool, told which colour it takes: its `role` option) and the advanced
 // colour. Its owner (ColourBar) applies what is picked.
-import { opaqueHex, QUICK_SWATCHES, type ColourRole, type Rgba } from '@slopesque/draw';
+import { inkColour, opaqueHex, QUICK_SWATCHES, type ColourRole, type Paint, type Rgba } from '@slopesque/draw';
 import { ColorPicker, Glass, IconButton, Pressable, cls, cssVars } from '../../../../design';
 import { useEditor, useEditorStore } from '../store/context';
 import type { EyedropperOptions } from '../tools/eyedropper';
@@ -11,12 +11,12 @@ import { COLOUR_NAMES } from './colour-names';
 
 export interface SwatchesProps {
   role: ColourRole;
-  onPick: (colour: Rgba) => void;
+  onPick: (colour: Paint) => void;
   onAdvanced: () => void;
   onClose: () => void;
 }
 
-function Chips({ colours, current, onPick }: { colours: readonly Rgba[]; current: Rgba; onPick: (c: Rgba) => void }) {
+function Chips({ colours, current, onPick }: { colours: readonly Rgba[]; current: Paint; onPick: (c: Rgba) => void }) {
   return (
     <div className="draw-chips">
       {colours.map(c => (
@@ -48,11 +48,18 @@ export function Swatches({ role, onPick, onAdvanced, onClose }: SwatchesProps) {
     <Glass className="draw-swatches" role="dialog" aria-label={COLOUR_NAMES[role].label}>
       <div className="draw-swatches-head">
         <b>{COLOUR_NAMES[role].short}</b>
+        <Pressable
+          className={cls('draw-none', current === null && 'is-current')}
+          aria-label="Aucune (transparente)"
+          aria-pressed={current === null}
+          data-tip="Aucune : pas de peinture"
+          onClick={() => onPick(null)}
+        />
         {eyedropper && <IconButton size="sm" icon="eyedropper" label="Pipette (I)" tip onClick={takeFromCanvas} />}
         <IconButton size="sm" icon="colours" label="Couleur avancée" tip onClick={onAdvanced} />
       </div>
       <ColorPicker
-        value={current}
+        value={inkColour(palette, role)}
         onChange={onPick}
         label={COLOUR_NAMES[role].label}
         className="draw-swatches-picker"

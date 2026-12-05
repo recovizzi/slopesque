@@ -4,6 +4,7 @@
 import { newId } from './ids.js';
 import { transformAt } from './geometry/matrix.js';
 import { LAYER_NAMES, nextName, SHAPE_NAMES } from './names.js';
+import { inkColour } from './palette.js';
 import type {
   BlobId,
   DrawDocument,
@@ -54,7 +55,8 @@ export const strokeOf = (paint: string, width: number): Stroke => ({ paint, widt
 
 export const SHAPE_DEFAULTS = { corner: 0, polygonSides: 6, starBranches: 5, inner: 0.45 } as const;
 
-/** A shape: inside the primary (a line and an arrow have none), outline the secondary (`strokeWidth` 0: none). */
+/** A shape: inside the primary (a line and an arrow have none), outline the secondary (`strokeWidth` 0: none);
+ *  « Aucune » (null) in a colour leaves that part out. */
 export function makeShape(
   doc: DrawDocument,
   s: { shape: ShapeKind; w: number; h: number; strokeWidth: number; corner?: number; sides?: number; inner?: number },
@@ -72,11 +74,11 @@ export function makeShape(
     sides: s.sides ?? (s.shape === 'star' ? SHAPE_DEFAULTS.starBranches : SHAPE_DEFAULTS.polygonSides),
     inner: s.inner ?? SHAPE_DEFAULTS.inner,
     fill: open ? null : primary,
-    stroke: s.strokeWidth > 0 || open ? strokeOf(secondary, Math.max(s.strokeWidth, 1)) : null,
+    stroke: secondary !== null && (s.strokeWidth > 0 || open) ? strokeOf(secondary, Math.max(s.strokeWidth, 1)) : null,
   };
 }
 
-/** A text, in the secondary colour. */
+/** A text, in the secondary colour (the primary, or black, when that is « Aucune »). */
 export function makeText(
   doc: DrawDocument,
   s: { text: string; font: FontKey; size: number; weight: number; italic: boolean; align: TextLayer['align'] },
@@ -88,7 +90,7 @@ export function makeText(
     ...s,
     lineHeight: 1.16,
     boxWidth: null,
-    fill: doc.palette.secondary,
+    fill: inkColour(doc.palette, 'secondary'),
     stroke: null,
   };
 }

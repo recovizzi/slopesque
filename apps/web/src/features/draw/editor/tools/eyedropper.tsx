@@ -3,7 +3,7 @@
 // colour's swatches: that colour, its `role` option); dragging
 // follows the pointer, the release keeps it among the recent colours, the whole pick one step. Alt with the brush or
 // the bucket does the same without leaving them (`colourPicker`).
-import { rememberColour, setColour, type ColourRole, type Pt } from '@slopesque/draw';
+import { colourParts, rememberColour, setColour, type ColourRole, type Pt } from '@slopesque/draw';
 import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './types';
 
 /** A pick under way: each point gives its colour to the role; `done` closes the step. */
@@ -20,7 +20,8 @@ export function colourPicker<O extends object>(ctx: ToolContext<O>, role: Colour
       const c = ctx.sample(p);
       if (!c) return;
       picked = true;
-      ctx.apply(setColour(ctx.doc(), role, c), { gesture });
+      // a fully transparent pixel is « Aucune »
+      ctx.apply(setColour(ctx.doc(), role, colourParts(c).a === 0 ? null : c), { gesture });
     },
     done() {
       if (picked) ctx.apply(rememberColour(ctx.doc(), ctx.doc().palette[role]), { gesture });

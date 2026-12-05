@@ -1,5 +1,5 @@
 // Texte (T; spec « Texte et polices »): a click on the canvas writes a new text there, in place (the engine's text
-// mode and its writer: fabric/text.ts), in the secondary colour (the model's makeText); a click on a text writes it
+// mode and its writer: fabric/text.ts), in the secondary colour — else the primary, else black — (the model's makeText); a click on a text writes it
 // again (a double click with Sélection too); leaving the writing is one operation (writing.ts). Past the profile's
 // layer limit, nothing is written: the limit's message. Its options — the font (the list shows each name in its own
 // font, the handwritten ones first), the size, bold, italic, the alignment — are the next texts' and, changed, the
