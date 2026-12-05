@@ -32,7 +32,7 @@ function FormatMenu({ compact }: OptionsProps) {
   const choose = (key: FormatKey) => {
     setOpen(false);
     const s = store.getState();
-    const d = s.history.present;
+    const d = s.history.present.doc;
     s.apply(
       setFormat(d, key, s.profile, key === 'free' ? { width: d.canvas.width, height: d.canvas.height } : undefined),
     );
@@ -80,7 +80,7 @@ function Backgrounds() {
   const preset = BACKGROUNDS.some(b => b.colour === background);
   const apply = (c: Rgba | null, gesture?: string) => {
     const s = store.getState();
-    s.apply(setBackground(s.history.present, c), { gesture });
+    s.apply(setBackground(s.history.present.doc, c), { gesture });
   };
   const close = () => {
     setPicking(false);

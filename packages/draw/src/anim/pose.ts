@@ -1,0 +1,84 @@
+// A layer's pose (openspec add-draw-motion, design.md § 1, § 5): its transform, its opacity and the fields of its
+// kind that evolve, as a step of its evolution holds them. A layer with an evolution REFLECTS its first step (« Début »:
+// its evolving fields are `motion.keys[0].pose`'s), so code that reads a layer without knowing the motion sees a
+// coherent state; `posed` writes a pose's fields on a layer (the reflection, a frame's state), `poseOf` reads them.
+import type { Layer, Pose, TextMode } from '../types.js';
+
+/** The layer's pose: its evolving fields as they are (a text's with `mode`, the mode of the passage it starts). */
+export function poseOf(l: Layer, mode: TextMode = 'auto'): Pose {
+  const { t, opacity } = l;
+  switch (l.kind) {
+    case 'vector':
+      return { kind: 'vector', t, opacity, items: l.items };
+    case 'shape': {
+      const { shape, w, h, corner, sides, inner, fill, stroke } = l;
+      return { kind: 'shape', t, opacity, shape, w, h, corner, sides, inner, fill, stroke };
+    }
+    case 'text': {
+      const { text, font, size, weight, italic, align, lineHeight, boxWidth, fill, stroke } = l;
+      return {
+        kind: 'text',
+        t,
+        opacity,
+        text,
+        font,
+        size,
+        weight,
+        italic,
+        align,
+        lineHeight,
+        boxWidth,
+        fill,
+        stroke,
+        mode,
+      };
+    }
+    case 'zone':
+      return { kind: 'zone', t, opacity, amount: l.amount };
+    case 'ink':
+      return { kind: 'ink', t, opacity };
+    case 'image':
+      return { kind: 'image', t, opacity };
+    case 'frames':
+      return { kind: 'frames', t, opacity };
+    case 'comp':
+      return { kind: 'comp', t, opacity };
+  }
+}
+
+/** The layer with the pose's evolving fields (a pose of another kind: the layer as it is). Its other fields — mask,
+ *  effects, strokes, cells, layers, name, lock, span, motion — are kept. */
+export function posed(l: Layer, p: Pose): Layer {
+  const base = { t: p.t, opacity: p.opacity };
+  if (l.kind === 'vector' && p.kind === 'vector') return { ...l, ...base, items: p.items };
+  if (l.kind === 'shape' && p.kind === 'shape') {
+    const { kind: _k, ...fields } = p;
+    return { ...l, ...fields };
+  }
+  if (l.kind === 'text' && p.kind === 'text') {
+    const { kind: _k, mode: _m, ...fields } = p;
+    return { ...l, ...fields };
+  }
+  if (l.kind === 'zone' && p.kind === 'zone') return { ...l, ...base, amount: p.amount };
+  return p.kind === l.kind ? { ...l, ...base } : l;
+}
+
+/** Two JSON values alike (key order aside). */
+export function sameJson(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => sameJson(x, b[i]));
+  const ka = Object.keys(a);
+  const kb = Object.keys(b);
+  const ob = b as Record<string, unknown>;
+  const oa = a as Record<string, unknown>;
+  return ka.length === kb.length && ka.every(k => Object.hasOwn(ob, k) && sameJson(oa[k], ob[k]));
+}
+
+/** Does the layer reflect its first step (always, without an evolution)? */
+export function reflectsStart(l: Layer): boolean {
+  const start = l.motion?.keys[0]?.pose;
+  if (!start) return true;
+  return start.kind === l.kind && sameJson(poseOf(l, start.kind === 'text' ? start.mode : 'auto'), start);
+}

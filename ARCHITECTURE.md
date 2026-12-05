@@ -8,8 +8,8 @@ Où ranger quoi, et pourquoi. Décisions et contexte : `openspec/changes/refacto
 ```
 packages/shared    le protocole (intentions zod, événements, vues), constantes, schéma de l'environnement
 packages/engines   les règles pures et testées (Demi-disque, Sondage, Roulette, cartes, robots…) : aucun I/O
-packages/draw      le modèle pur du dessin (document v1 zod, opérations, historique, géométrie, couleurs, profil
-                   d'éditeur) : sans DOM ni I/O, pour l'éditeur de Dessin et un jour le serveur
+packages/draw      le modèle pur du dessin (document v2 zod, opérations, niveaux, historique, géométrie, couleurs,
+                   profil d'éditeur) : sans DOM ni I/O, pour l'éditeur de Dessin et un jour le serveur
 apps/server        NestJS : salons en mémoire + Postgres, une activité = un module
 apps/web           React : une fonctionnalité = un dossier, sur une bibliothèque de composants
 apps/extension     MV3 : le panneau qui affiche apps/web
@@ -25,14 +25,19 @@ dépôt ; `packages/shared` dépend de `packages/engines` (des types pour les vu
 de zod et de perfect-freehand ; les applications (`apps/*`) dépendent de `packages/shared`, de `packages/engines` et,
 pour le web, de `packages/draw`. Jamais dans l'autre sens.
 
-**Le modèle du dessin** (`packages/draw/src`, add-draw-app) : un fichier par sujet — `schema.ts` / `types.ts` (le
-document v1 : notre JSON fait foi, Fabric n'en est qu'une vue), `document.ts` (`parseDocument`, qui ne lève jamais,
+**Le modèle du dessin** (`packages/draw/src`, add-draw-app, add-draw-motion) : un fichier par sujet — `schema.ts` /
+`schema/` / `types.ts` (le document v2 : notre JSON fait foi, Fabric n'en est qu'une vue ; chaque calque porte son
+évolution `motion`, une composition `comp` contient ses calques et sa frise), `upgrade.ts` (`upgradeDocument` : un
+document v1 lu en v2), `document.ts` (`parseDocument`, qui migre puis valide sur tout l'arbre et ne lève jamais,
 `emptyDocument`), `formats.ts`, `profile.ts` (`EditorProfile`, `FULL_PROFILE` : les limites viennent toujours du
 profil), `palette.ts` / `colour.ts` (les deux couleurs, nuancier, fonds : des données hors de la règle des couleurs du
-web), `layers.ts` (un nouveau calque par genre), `history.ts` (instantanés à partage structurel, bornés en pas et en
-octets de blobs), `geometry/` (matrices, boîtes, image contenue et « Libre », forme → chemin, Bézier, aimantation),
-`ops/` (les opérations : `(doc, cible…, valeurs) → doc`, le même objet quand rien ne change ; celles qu'une limite peut
-refuser rendent un `OpResult`).
+web), `layers.ts` (un nouveau calque par genre), `levels/` (`tree.ts` : ce qui parcourt l'arbre — le compte des 40
+calques, les blobs, les tampons, la matrice d'une composition ; `lens.ts` : la **lentille de niveau**, une composition
+vue comme un document, `levelView` / `writeLevel` / `withinLevel` : toute opération s'y applique telle quelle),
+`history.ts` (instantanés du document entier à partage structurel, chacun avec son niveau, bornés en pas et en octets
+de blobs ; Annuler rend le niveau où aller), `geometry/` (matrices, boîtes, image contenue et « Libre », forme →
+chemin, Bézier, aimantation), `ops/` (les opérations : `(doc, cible…, valeurs) → doc`, le même objet quand rien ne
+change ; celles qu'une limite peut refuser rendent un `OpResult`).
 
 **Les moteurs, ce qu'ils partagent** (`packages/engines/src`) : `deck.ts` (`Suit`, `DealMode`, `shuffle`, `cut`,
 `SUIT_NAME`, `rankLabel` / `rankName` avec les rangs en plus de chaque jeu, `cardFromId`) pour tous les jeux de cartes ;
@@ -509,7 +514,9 @@ le Navigateur, Stickers et emoji et le Texte riche y sont migrés. Une demande p
 (`label`, `icon`, `deliver(fichier)`) : la sortie mise en avant de la fenêtre d'export (« Répondre à Léa avec ce
 dessin », « Remplacer l'image du document »), gardée avec le projet que la demande a créé.
 
-**L'animation** : une frise unique par projet (`packages/draw/src/anim/` : admission, plages, tampons, `frameRecipe`,
+**L'animation** : une frise par niveau — le projet, chaque composition — (`packages/draw/src/anim/` : admission,
+plages, tampons, la recette d'une image `frameRecipe` / `levelRecipe`, récursive — une composition y est sa recette à
+l'image qu'elle montre, `compFrameAt` —, l'état d'un calque à une image `layerAt`,
 et les multiplexeurs WebP animé `webp-mux.ts` et APNG `apng-mux.ts`, octets en entrée et en sortie). Côté web (`editor/anim/`) : décoder
 (`decode.worker.ts` : `ImageDecoder` dans un worker du bundle, un par décodage), `FrameSources` (les `ImageBitmap` des
 images sources), `CellCache` (`fabric/frames.ts` : le LRU d'une quinzaine d'images composées, partagé par le moteur et

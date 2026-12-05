@@ -27,7 +27,7 @@ export function LayerThumb({ layer }: { layer: Layer }) {
         .layers([layer], blobs, box, {
           maxSide: SIDE,
           type: 'image/png',
-          at: { doc: store.getState().history.present, frame: null },
+          at: { doc: store.getState().history.present.doc, frame: null },
         })
         .then(p => createImageBitmap(p.blob))
         .then(bitmap => {

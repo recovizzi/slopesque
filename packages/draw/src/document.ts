@@ -1,52 +1,88 @@
-// Opening and creating documents. `parseDocument` validates a stored document (its schema, then what the schema
-// cannot say: unique ids, spans and cells on existing frames, stamps and assets that exist) and never throws: a
-// refused document does not open, it is reported and kept. `emptyDocument` is the creation window's result.
+// Opening and creating documents. `parseDocument` migrates a stored document (upgrade.ts: v1 → v2), then validates
+// it — its schema, then what the schema cannot say, over the layer tree: frame ids unique in the whole document,
+// layer ids in the whole tree, spans, cells and evolution steps on the frames of their level, steps in order and of
+// their layer's kind, stamps and assets that exist — and never throws: a refused document does not open, it is
+// reported and kept. `emptyDocument` is the creation window's result.
 import { fitSide, formatSize, type Size } from './formats.js';
 import { newId } from './ids.js';
 import { makeFrames } from './layers.js';
 import { DEFAULT_PALETTE } from './palette.js';
 import { FULL_PROFILE, type EditorProfile } from './profile.js';
 import { DocumentSchema } from './schema.js';
+import { reflectsStart } from './anim/pose.js';
 import { GRID_STEP } from './geometry/snap.js';
-import type { DrawDocument, FormatKey, Layer, Rgba } from './types.js';
+import { layerBlobs, treeFrameIds } from './levels/tree.js';
+import type { DrawDocument, FormatKey, Id, Layer, Rgba, Timeline } from './types.js';
+import { upgradeDocument } from './upgrade.js';
 
 export type ParseResult = { ok: true; doc: DrawDocument } | { ok: false; issues: string[] };
 
-function blobsOf(l: Layer): string[] {
-  if (l.kind === 'image') return [l.asset];
-  if (l.kind !== 'frames') return [];
-  const cells = Object.values(l.cells).flatMap(c => (c.base.from === 'flat' ? [c.base.asset] : []));
-  return l.source ? [l.source.asset, ...cells] : cells;
-}
+/** A level's frames: id → index (none: a still level). */
+type LevelFrames = ReadonlyMap<Id, number> | null;
 
-/** What the schema cannot check: references between the document's parts. */
-function references(doc: DrawDocument): string[] {
+/** The steps of an evolution: on frames of the level, distinct and in its order, of the layer's kind, the layer
+ *  reflecting the first; none in a still level. */
+function motionIssues(l: Layer, frames: LevelFrames, where: string): string[] {
+  if (!l.motion) return [];
+  if (!frames) return [`${where}: an evolution in a still level`];
   const issues: string[] = [];
-  const frames = new Set(doc.timeline?.frames.map(f => f.id) ?? []);
-  if (doc.timeline && frames.size !== doc.timeline.frames.length) issues.push('timeline: duplicate frame ids');
-  const ids = new Set<string>();
-  const check = (l: Layer, where: string) => {
-    if (l.span && 'from' in l.span && !(frames.has(l.span.from) && frames.has(l.span.to)))
-      issues.push(`${where}: span on unknown frames`);
-    for (const b of blobsOf(l)) if (!doc.assets[b]) issues.push(`${where}: unknown asset ${b}`);
-    if (l.kind === 'frames')
-      for (const [f, cell] of Object.entries(l.cells)) {
-        if (!frames.has(f)) issues.push(`${where}: cell of unknown frame ${f}`);
-        for (const s of cell.stamps) if (!doc.stamps[s]) issues.push(`${where}: unknown stamp ${s}`);
-      }
-  };
-  doc.layers.forEach((l, i) => {
-    if (ids.has(l.id)) issues.push(`layers[${i}]: duplicate id ${l.id}`);
-    ids.add(l.id);
-    check(l, `layers[${i}]`);
-  });
-  for (const [id, s] of Object.entries(doc.stamps)) check(s.element, `stamps.${id}`);
+  let last = -1;
+  for (const [k, key] of l.motion.keys.entries()) {
+    const i = frames.get(key.frame);
+    if (i === undefined) issues.push(`${where}: step ${k} on unknown frame ${key.frame}`);
+    else if (i <= last) issues.push(`${where}: step ${k} out of order`);
+    else last = i;
+    if (key.pose.kind !== l.kind) issues.push(`${where}: step ${k} of another kind (${key.pose.kind})`);
+  }
+  if (!reflectsStart(l)) issues.push(`${where}: does not reflect its first step`);
   return issues;
 }
 
-/** A stored document, validated; never throws. */
+/** What the schema cannot check: references between the document's parts, over the layer tree (design.md § 1). */
+function references(doc: DrawDocument): string[] {
+  const issues: string[] = [];
+  const allFrames = treeFrameIds(doc);
+  if (new Set(allFrames).size !== allFrames.length) issues.push('timeline: duplicate frame ids');
+  const known = new Set(allFrames);
+  const ids = new Set<Id>();
+  const check = (l: Layer, frames: LevelFrames, where: string) => {
+    const has = (f: Id) => (frames ? frames.has(f) : known.has(f));
+    if (l.span && 'from' in l.span && !(has(l.span.from) && has(l.span.to)))
+      issues.push(`${where}: span on unknown frames`);
+    if (l.kind !== 'comp')
+      for (const b of layerBlobs(l)) if (!doc.assets[b]) issues.push(`${where}: unknown asset ${b}`);
+    if (l.kind === 'frames')
+      for (const [f, cell] of Object.entries(l.cells)) {
+        if (!has(f)) issues.push(`${where}: cell of unknown frame ${f}`);
+        for (const s of cell.stamps) if (!doc.stamps[s]) issues.push(`${where}: unknown stamp ${s}`);
+      }
+  };
+  const level = (layers: readonly Layer[], timeline: Timeline | null, where: string) => {
+    const frames: LevelFrames = timeline && new Map(timeline.frames.map((f, i) => [f.id, i]));
+    layers.forEach((l, i) => {
+      const w = `${where}[${i}]`;
+      if (ids.has(l.id)) issues.push(`${w}: duplicate id ${l.id}`);
+      ids.add(l.id);
+      check(l, frames ?? new Map(), w);
+      issues.push(...motionIssues(l, frames, w));
+      if (l.kind === 'frames' && !frames) issues.push(`${w}: an animated layer in a still level`);
+      if (l.kind === 'comp') level(l.layers, l.timeline, `${w}.layers`);
+    });
+  };
+  level(doc.layers, doc.timeline, 'layers');
+  for (const [id, s] of Object.entries(doc.stamps)) {
+    const where = `stamps.${id}`;
+    if (s.element.kind === 'comp') issues.push(`${where}: a composition`);
+    if (s.element.motion) issues.push(`${where}: an evolution`);
+    check(s.element, null, where);
+  }
+  return issues;
+}
+
+/** A stored document, migrated to the current version (`upgradeDocument`: a v1 document is read as v2), then
+ *  validated; never throws. The document it gives is always of the current version. */
 export function parseDocument(json: unknown): ParseResult {
-  const r = DocumentSchema.safeParse(json);
+  const r = DocumentSchema.safeParse(upgradeDocument(json));
   if (!r.success)
     return { ok: false, issues: r.error.issues.map(i => `${i.path.join('.') || '(root)'}: ${i.message}`) };
   const issues = references(r.data);
@@ -69,7 +105,7 @@ export function emptyDocument(o: NewDocument, profile: EditorProfile = FULL_PROF
   const side = anim ? anim.side : profile.limits.side;
   const size = o.format === 'free' && o.size ? fitSide(o.size, side) : fitSide(formatSize(o.format, anim), side);
   const doc: DrawDocument = {
-    v: 1,
+    v: 2,
     canvas: { format: o.format, width: size.width, height: size.height, background: o.background },
     layers: [],
     timeline: null,

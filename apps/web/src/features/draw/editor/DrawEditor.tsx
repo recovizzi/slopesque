@@ -69,7 +69,7 @@ function EditorView({ kit, onChange, onClose, onSaveShortcut, title, send, onMes
   useInkStrokes(tools.includes(brushTool) ? brushTool : undefined);
   useAnimUpkeep();
   const imports = useImports(m => onMessage?.(m));
-  const animated = useEditor(s => s.history.present.timeline !== null);
+  const animated = useEditor(s => s.history.present.doc.timeline !== null);
 
   useEffect(() => {
     const el = root.current;
@@ -172,7 +172,7 @@ export function DrawEditor({ profile, document, blobs, past, handle, ...rest }: 
       tool: firstTool(toolsFor(profile)),
       renderer: kit.renderer,
       thumbs: s =>
-        new FrameThumbs(kit.renderer, () => ({ doc: s.getState().history.present, blobs: s.getState().blobs })),
+        new FrameThumbs(kit.renderer, () => ({ doc: s.getState().history.present.doc, blobs: s.getState().blobs })),
     }),
   );
   useImperativeHandle(handle, () => editorHandle(store, kit.renderer), [store, kit]);

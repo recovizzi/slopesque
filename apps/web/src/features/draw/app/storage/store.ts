@@ -11,6 +11,7 @@ import {
   restoreHistory,
   type BlobId,
   type DrawDocument,
+  type Snapshot,
 } from '@slopesque/draw';
 import type { DrawBlobs } from '../../editor';
 import { MAX_PROJECT_BYTES, StorageError, type ProjectMeta, type ProjectSummary } from './rules';
@@ -25,13 +26,13 @@ export interface NewProject {
 export interface Work {
   doc: DrawDocument;
   blobs: DrawBlobs;
-  past: readonly DrawDocument[];
+  past: readonly Snapshot[];
 }
 
 /** A project opened: its data, its document checked by the model (a refused one does not open, it is kept), its kept
  *  undo steps (older first; those that can't be read left out), its blobs. */
 export type OpenedProject =
-  | { ok: true; meta: ProjectMeta; doc: DrawDocument; past: DrawDocument[]; blobs: Map<BlobId, Blob> }
+  | { ok: true; meta: ProjectMeta; doc: DrawDocument; past: Snapshot[]; blobs: Map<BlobId, Blob> }
   | { ok: false; meta: ProjectMeta; issues: string[] };
 
 export interface ProjectStore {

@@ -58,7 +58,7 @@ describe('files into the work', () => {
       say = vi.fn();
     await importFiles(store, [PNG()], say);
     const s = store.getState(),
-      doc = s.history.present,
+      doc = s.history.present.doc,
       layer = doc.layers.at(-1)!;
     expect(layer).toMatchObject({ kind: 'image', w: 640, h: 480 });
     expect(layer.t).toMatchObject({ x: 512, y: 384, rotation: 0, scaleX: 1.6, scaleY: 1.6 }); // 1024 × 768
@@ -73,7 +73,7 @@ describe('files into the work', () => {
     const store = storeOf(blank()),
       say = vi.fn<(m: EditorMessage) => void>();
     await importFiles(store, [SVG()], say);
-    const layer = store.getState().history.present.layers.at(-1)!;
+    const layer = store.getState().history.present.doc.layers.at(-1)!;
     expect(layer.kind).toBe('vector');
     expect(layer.t).toMatchObject({ x: 512, y: 384, scaleX: 1, scaleY: 1 });
     if (layer.kind !== 'vector') throw new Error('vector');
@@ -93,14 +93,16 @@ describe('files into the work', () => {
     const other = storeOf(blank(), narrow);
     await importFiles(other, [SVG()], say);
     expect(say).toHaveBeenLastCalledWith({ text: IMPORT_ERRORS.noSvg, error: true });
-    expect(store.getState().history.present.layers.length + other.getState().history.present.layers.length).toBe(0);
+    expect(
+      store.getState().history.present.doc.layers.length + other.getState().history.present.doc.layers.length,
+    ).toBe(0);
   });
 
   test('the layers’ limit: its notice, the files after it not read', async () => {
     const store = storeOf(withRects(10));
     await importFiles(store, [PNG(), PNG()], vi.fn());
     expect(store.getState().notice).toMatchObject({ refusal: { kind: 'layers', limit: 10, count: 10 } });
-    expect(store.getState().history.present.layers.length).toBe(10);
+    expect(store.getState().history.present.doc.layers.length).toBe(10);
     expect(compress).toHaveBeenCalledTimes(1);
   });
 });
@@ -134,27 +136,27 @@ describe('an SVG of more layers than the room (décision 40)', () => {
       say = vi.fn<(m: EditorMessage) => void>();
     await importFiles(store, [MANY()], say);
     const s = store.getState();
-    expect(s.history.present.layers.map(l => l.kind)).toEqual(['shape', 'shape', 'shape', 'image']);
+    expect(s.history.present.doc.layers.map(l => l.kind)).toEqual(['shape', 'shape', 'shape', 'image']);
     expect(layers.mock.calls[0]![0]).toHaveLength(13); // all of its layers rendered together
-    expect(s.selection).toEqual([s.history.present.layers.at(-1)!.id]);
+    expect(s.selection).toEqual([s.history.present.doc.layers.at(-1)!.id]);
     expect(say).toHaveBeenCalledWith({
       text: 'Ce SVG dépassait les 10 calques : il est mixé en un seul.',
       error: false,
     });
     expect(s.notice).toBeNull();
     store.getState().undo();
-    expect(store.getState().history.present.layers).toHaveLength(3);
+    expect(store.getState().history.present.doc.layers).toHaveLength(3);
   });
 
   test('a work with no room for one more layer, or no way to render: the limit’s notice, as any picture', async () => {
     const full = storeOf(withRects(10), FULL_PROFILE, renderer());
     await importFiles(full, [MANY()], vi.fn());
     expect(full.getState().notice).toMatchObject({ refusal: { kind: 'layers', limit: 10 } });
-    expect(full.getState().history.present.layers).toHaveLength(10);
+    expect(full.getState().history.present.doc.layers).toHaveLength(10);
     const blind = storeOf(withRects(3));
     await importFiles(blind, [MANY()], vi.fn());
     expect(blind.getState().notice).toMatchObject({ refusal: { kind: 'layers', limit: 10 } });
-    expect(blind.getState().history.present.layers).toHaveLength(3);
+    expect(blind.getState().history.present.doc.layers).toHaveLength(3);
   });
 });
 
@@ -176,7 +178,7 @@ describe('the project’s weight (40 MB in the app)', () => {
     );
     await importFiles(store, [heavy], vi.fn());
     const s = store.getState();
-    expect(s.history.present).toBe(doc);
+    expect(s.history.present.doc).toBe(doc);
     expect(s.blobs.size).toBe(0);
     expect(s.notice).toMatchObject({ kind: 'limit', refusal: { kind: 'bytes' } });
     expect(refusalLabel(s.notice!.refusal)).toBe(SAID);
@@ -186,17 +188,17 @@ describe('the project’s weight (40 MB in the app)', () => {
     const store = storeOf(blank(), tight(1e6));
     await importFiles(store, [PNG()], vi.fn());
     expect(store.getState().notice).toBeNull();
-    expect(store.getState().history.present.layers).toHaveLength(1);
+    expect(store.getState().history.present.doc.layers).toHaveLength(1);
     const full = storeOf(blank(), tight(10));
     await importFiles(full, [PNG(), PNG()], vi.fn());
     expect(compress).toHaveBeenCalledTimes(2); // the first, then the second of the first test’s kind
-    expect(full.getState().history.present.layers).toHaveLength(0);
+    expect(full.getState().history.present.doc.layers).toHaveLength(0);
   });
 
   test('an SVG’s vectors count too (their JSON), and the limit’s message is the profile’s', async () => {
     const store = storeOf(blank(), tight(projectBytes(blank()) + 50));
     await importFiles(store, [SVG()], vi.fn());
-    expect(store.getState().history.present.layers).toHaveLength(0);
+    expect(store.getState().history.present.doc.layers).toHaveLength(0);
     expect(store.getState().notice).toMatchObject({ refusal: { kind: 'bytes', limit: projectBytes(blank()) + 50 } });
   });
 });

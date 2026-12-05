@@ -12,7 +12,7 @@ import type { EditorStore } from './store/store';
 /** The operation a writing ends with; true when the document changed (or was asked to). */
 export function commitWritten(store: EditorStore, w: Written): boolean {
   const s = store.getState();
-  const doc = s.history.present;
+  const doc = s.history.present.doc;
   const { layer } = w;
   const empty = !layer.text.trim();
   const select = w.chosen ? [layer.id] : undefined;

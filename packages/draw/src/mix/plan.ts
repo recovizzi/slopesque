@@ -11,9 +11,9 @@
 //   opacities or effects —: the integer-pixel box (the union of the rotated boxes with their effects, rounded
 //   outwards) where the editor renders the sources as shown, glass and grain baked; `applyRasterMix` takes the
 //   picture back.
-// Hidden layers are left out (they stay as they are). Refused: fewer than two shown layers, a locked one, an
-// animated one (« Mixer dans l'animation » is the timeline's), different spans, a kind of mixing the profile does
-// not allow.
+// Hidden layers are left out (they stay as they are). Refused: fewer than two shown layers, a locked one, one that
+// varies in time — an animated one (« Mixer dans l'animation » is the timeline's), an evolving one — or a composition
+// (add-draw-motion M9c bakes them), different spans, a kind of mixing the profile does not allow.
 import { newId } from '../ids.js';
 import { makeVector } from '../layers.js';
 import { estimateText, layerBounds, localBounds, maxScale, unionRects, type TextMeasure } from '../geometry/bounds.js';
@@ -21,6 +21,7 @@ import { effectPad } from '../geometry/effects.js';
 import { applyLinear, applyMatrix, layerMatrix, transformAt, type Matrix } from '../geometry/matrix.js';
 import { inkStrokePath } from '../geometry/outline.js';
 import { shapePath } from '../geometry/shape-path.js';
+import { variesInTime } from '../anim/timeline.js';
 import { isMasked } from '../ops/mask.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Id, Layer, Path, Rect, Subpath, TextLayer, VectorLayer } from '../types.js';
@@ -150,7 +151,8 @@ export function planMix(doc: DrawDocument, ids: readonly Id[], profile: EditorPr
   const src = mixSources(doc, ids);
   if (src.length < 2) return refused('few');
   if (src.some(l => l.locked)) return refused('locked');
-  if (src.some(l => l.kind === 'frames')) return refused('frames');
+  // what varies in time (and, for now, a composition: an image of its first frame in a still level) — M9c bakes it
+  if (src.some(l => variesInTime(doc, l) || l.kind === 'comp')) return refused('frames');
   if (!src.every(l => sameSpan(l.span, src[0].span))) return refused('spans');
   if (o.op) {
     if (!profile.mix.booleans) return refused('disabled');

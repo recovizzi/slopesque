@@ -25,6 +25,7 @@ export const KIND_ICONS: Readonly<Record<LayerKind, IconName>> = {
   image: 'image',
   frames: 'film',
   zone: 'blurArea',
+  comp: 'layers',
 };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

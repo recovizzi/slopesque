@@ -11,7 +11,7 @@ export function toolContext<O extends object>(store: EditorStore, def: ToolDef<O
   const state = () => store.getState();
   return {
     profile: state().profile,
-    doc: () => state().history.present,
+    doc: () => state().history.present.doc,
     options: () => optionsOf(state(), def),
     selection: () => state().selection,
     apply: (next, o) => state().apply(next, o),
@@ -24,6 +24,6 @@ export function toolContext<O extends object>(store: EditorStore, def: ToolDef<O
     stroke: () => state().stroke,
     chooseStroke: stroke => state().set({ stroke }),
     write: l => engine.write(l),
-    frames: () => selectedFrames(state().history.present, state()),
+    frames: () => selectedFrames(state().history.present.doc, state()),
   };
 }

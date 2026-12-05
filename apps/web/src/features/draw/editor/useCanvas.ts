@@ -25,7 +25,7 @@ export interface CanvasParts {
 export function useCanvas(kit: FabricKit, parts: CanvasParts, onChange: DrawEditorProps['onChange']) {
   const store = useEditorStore();
   const changed = useEffectEvent((s: EditorStoreState) => {
-    const doc = s.history.present;
+    const doc = s.history.present.doc;
     const past = keptPast(s.history, s.profile);
     onChange(doc, blobsOf(doc, s.blobs, past), past);
   });
@@ -42,12 +42,12 @@ export function useCanvas(kit: FabricKit, parts: CanvasParts, onChange: DrawEdit
     const off = engine.on({
       transformed: changes => {
         const s = store.getState();
-        s.apply(setTransforms(s.history.present, changes));
+        s.apply(setTransforms(s.history.present.doc, changes));
       },
       selection: ids => store.getState().select(ids),
       view: v => store.getState().set({ zoom: v.zoom }),
       nodeChosen: node => store.getState().set({ node }),
-      nodeEdited: e => store.getState().apply(applyNodeEdit(store.getState().history.present, e)),
+      nodeEdited: e => store.getState().apply(applyNodeEdit(store.getState().history.present.doc, e)),
     });
     // the free area, in the host's px
     const place = () => {
@@ -65,14 +65,18 @@ export function useCanvas(kit: FabricKit, parts: CanvasParts, onChange: DrawEdit
     attributes.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     let s = store.getState();
-    engine.show(s.history.present, s.blobs, s.frame);
+    engine.show(s.history.present.doc, s.blobs, s.frame);
     engine.select(s.selection);
     place();
     const unsubscribe = store.subscribe(next => {
       const prev = s;
       s = next;
-      if (next.history.present !== prev.history.present || next.blobs !== prev.blobs || next.frame !== prev.frame)
-        engine.show(next.history.present, next.blobs, next.frame);
+      if (
+        next.history.present.doc !== prev.history.present.doc ||
+        next.blobs !== prev.blobs ||
+        next.frame !== prev.frame
+      )
+        engine.show(next.history.present.doc, next.blobs, next.frame);
       if (next.selection !== prev.selection) engine.select(next.selection);
       if (next.node !== prev.node) engine.chooseNode(next.node);
     });
@@ -91,7 +95,7 @@ export function useCanvas(kit: FabricKit, parts: CanvasParts, onChange: DrawEdit
   useEffect(
     () =>
       store.subscribe((next, prev) => {
-        if (next.history.present !== prev.history.present) changed(next);
+        if (next.history.present.doc !== prev.history.present.doc) changed(next);
       }),
     [store],
   );

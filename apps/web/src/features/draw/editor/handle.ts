@@ -30,7 +30,7 @@ export function drawInfo(doc: DrawDocument, frame: string | null = null): DrawIn
 
 /** The document's frames rendered at `maxSide` (the document and its blobs as they are now). */
 function rendering(store: EditorStore, renderer: DrawRenderer, maxSide: number | null): FrameRendering {
-  const doc = store.getState().history.present;
+  const doc = store.getState().history.present.doc;
   const blobs = blobsOf(doc, store.getState().blobs);
   return {
     frames: doc.timeline?.frames ?? [],
@@ -40,7 +40,7 @@ function rendering(store: EditorStore, renderer: DrawRenderer, maxSide: number |
 }
 
 export function editorHandle(store: EditorStore, renderer: DrawRenderer): DrawEditorHandle {
-  const doc = () => store.getState().history.present;
+  const doc = () => store.getState().history.present.doc;
   return {
     document: doc,
     info: () => drawInfo(doc(), store.getState().frame),

@@ -7,7 +7,7 @@ import { animate } from './animate';
 
 export function AnimateButton() {
   const store = useEditorStore();
-  const shown = useEditor(s => s.profile.animation !== null && s.history.present.timeline === null);
+  const shown = useEditor(s => s.profile.animation !== null && s.history.present.doc.timeline === null);
   if (!shown) return null;
   return (
     <IconButton icon="film" label="Animer" size="lg" shape="round" tone="glass" tip onClick={() => animate(store)} />

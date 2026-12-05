@@ -13,15 +13,26 @@
 // each document it rebuilds with the model, its untouched parts shared with the newer one as in the editor, and
 // remembers each step under its key; the first step that doesn't read ends the chain (the older ones are differences
 // from it), silently.
+//
+// v2 (add-draw-motion design.md § 2, § 10): a step keeps its level (where it was done). The deltas walk the layer
+// tree like any JSON: the lists of objects with an id inside a composition (its layers, its timeline's frames) are
+// matched by id as the document's are. A step of v1 is read at the project's level, its document migrated
+// (`upgradeDocument`: the layers it brings back have no `motion`) before it is checked.
 import { applyDelta, BAD, delta, type Delta } from './delta.js';
 import { parseDocument } from './document.js';
+import type { Snapshot } from './history.js';
 import { newId } from './ids.js';
+import { PROJECT_LEVEL, sameLevel, type LevelPath } from './levels/lens.js';
 import type { BlobId, DrawDocument } from './types.js';
+import { upgradeDocument } from './upgrade.js';
 
-/** A step as a host stores it (one record each): its key, the format, the delta from the newer document to its own. */
+/** A step as a host stores it (one record each): its key, the format, the level where it was done, the delta from
+ *  the newer document to its own. Steps of v1 (`{ key, v: 1, delta }`, no level) are still read, and encoded again
+ *  in v2 (a new key) for the next save. */
 export interface KeptStep {
   key: string;
-  v: 1;
+  v: 2;
+  level: LevelPath;
   delta: Delta;
 }
 
@@ -36,6 +47,7 @@ export interface KeptEncoding {
 
 const encoder = new TextEncoder();
 const NOTHING: Delta = { k: 'o', set: {}, drop: [] };
+/** A step's document read back, checked by the model (its own objects kept: shared with the newer one). */
 const isDocument = (x: unknown): x is DrawDocument => parseDocument(x).ok;
 
 interface Encoded {
@@ -51,10 +63,15 @@ const remember = (newer: DrawDocument, older: DrawDocument, step: KeptStep): Enc
   memo.set(older, e);
   return e;
 };
-function encoded(newer: DrawDocument, older: DrawDocument): Encoded {
-  const m = memo.get(older);
-  if (m?.newer === newer) return m;
-  return remember(newer, older, { key: newId(), v: 1, delta: delta(newer, older) ?? NOTHING });
+function encoded(newer: DrawDocument, older: Snapshot): Encoded {
+  const m = memo.get(older.doc);
+  if (m?.newer === newer && sameLevel(m.step.level, older.level)) return m;
+  return remember(newer, older.doc, {
+    key: newId(),
+    v: 2,
+    level: older.level,
+    delta: delta(newer, older.doc) ?? NOTHING,
+  });
 }
 
 export interface KeepOptions {
@@ -65,7 +82,7 @@ export interface KeepOptions {
 }
 
 /** The steps of `past` (older first, as the history has them) kept with `present`: the newest that fit the budget. */
-export function keepHistory(present: DrawDocument, past: readonly DrawDocument[], o: KeepOptions): KeptEncoding {
+export function keepHistory(present: DrawDocument, past: readonly Snapshot[], o: KeepOptions): KeptEncoding {
   const steps: KeptStep[] = [];
   const blobs = new Set<BlobId>();
   let bytes = 0;
@@ -73,39 +90,57 @@ export function keepHistory(present: DrawDocument, past: readonly DrawDocument[]
   for (let i = past.length - 1; i >= 0; i--) {
     const older = past[i];
     const e = encoded(newer, older);
-    const extra = Object.entries(older.assets).filter(([id]) => !Object.hasOwn(present.assets, id) && !blobs.has(id));
+    const extra = Object.entries(older.doc.assets).filter(
+      ([id]) => !Object.hasOwn(present.assets, id) && !blobs.has(id),
+    );
     if (extra.some(([id]) => !o.has(id))) break;
     const cost = e.bytes + extra.reduce((n, [, a]) => n + a.bytes, 0);
     if (bytes + cost > o.budget) break;
     bytes += cost;
     for (const [id] of extra) blobs.add(id);
     steps.push(e.step);
-    newer = older;
+    newer = older.doc;
   }
   return { steps, blobs, bytes };
 }
 
-/** A stored step read back (null: not one of ours). */
-function readStep(x: unknown): KeptStep | null {
+const isLevel = (x: unknown): x is LevelPath => Array.isArray(x) && x.every(id => typeof id === 'string');
+
+/** A stored step read back (null: not one of ours); a v1 step is at the project's level. */
+function readStep(x: unknown): (Omit<KeptStep, 'v'> & { v: 1 | 2 }) | null {
   if (typeof x !== 'object' || x === null) return null;
-  const { key, v, delta: d } = x as Partial<Record<keyof KeptStep, unknown>>;
-  return typeof key === 'string' && v === 1 && typeof d === 'object' && d !== null
-    ? { key, v, delta: d as Delta }
-    : null;
+  const { key, v, level, delta: d } = x as Partial<Record<keyof KeptStep, unknown>>;
+  if (typeof key !== 'string' || typeof d !== 'object' || d === null) return null;
+  if (v === 1) return { key, v, level: PROJECT_LEVEL, delta: d as Delta };
+  return v === 2 && isLevel(level) ? { key, v, level, delta: d as Delta } : null;
 }
 
-/** The past (older first) stored steps give back from `present` (`steps`: the newest first); what can't be read is
- *  left out, never thrown. */
-export function restoreHistory(present: DrawDocument, steps: readonly unknown[]): DrawDocument[] {
-  const past: DrawDocument[] = [];
+/** The past (older first) stored steps give back from `present` (`steps`: the newest first), each at its level;
+ *  what can't be read is left out, never thrown. */
+export function restoreHistory(present: DrawDocument, steps: readonly unknown[]): Snapshot[] {
+  const past: Snapshot[] = [];
   let newer = present;
   for (const raw of steps) {
     const step = readStep(raw);
-    const doc = step ? applyDelta(newer, step.delta) : BAD;
-    if (!step || doc === BAD || !isDocument(doc)) break;
-    remember(newer, doc, step); // checked by the model: the next save neither encodes nor writes it again
-    past.push(doc);
+    const applied = step ? applyDelta(newer, step.delta) : BAD;
+    // a v1 step's document is a v1 document (`v` itself never differs between two steps: it is the present's)
+    const doc = step && applied !== BAD ? (step.v === 1 ? v1(applied) : applied) : BAD;
+    if (!step || !isDocument(doc)) break;
+    // checked by the model: the next save neither encodes nor writes it again; a v1 step is encoded again in v2 (its
+    // delta brings back layers without `motion`): the next save writes it once, in v2
+    const { key, level } = step;
+    remember(
+      newer,
+      doc,
+      step.v === 2
+        ? { key, v: 2, level, delta: step.delta }
+        : { key: newId(), v: 2, level, delta: delta(newer, doc) ?? NOTHING },
+    );
+    past.push({ doc, level: step.level });
     newer = doc;
   }
   return past.reverse();
 }
+
+/** A document marked v1, for `upgradeDocument` to migrate the layers it holds without `motion`. */
+const v1 = (x: unknown) => (typeof x === 'object' && x !== null ? upgradeDocument({ ...x, v: 1 }) : x);

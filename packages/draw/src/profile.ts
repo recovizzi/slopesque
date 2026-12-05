@@ -37,10 +37,15 @@ export interface AnimLimits {
   delay: { min: number; max: number; step: number; initial: number };
   /** Reducing an imported animation's size stops at this longest side (px; a smaller one is never enlarged). */
   reducedSide: number;
+  /** « Faire évoluer » and its banner (false: an evolving layer still plays, its steps are not edited). */
+  evolution: boolean;
 }
 
 export interface EditorLimits {
+  /** Layers of one level (the project, each composition). */
   layers: number;
+  /** Layers of the whole project: every layer of the tree, a composition included (`countLayers`). */
+  allLayers: number;
   /** The most a project weighs (bytes: its document and the blobs it references, `projectBytes`); an import or a mix
    *  that would go past it is refused before it enters the project. */
   projectBytes: number;
@@ -61,6 +66,9 @@ export interface EditorProfile {
   formats: readonly FormatKey[];
   /** null: no timeline (no animation, no animated import). */
   animation: AnimLimits | null;
+  /** Compositions (« Animer ce calque »): how many may nest under the project; null: none (a composition in a
+   *  document still plays as a layer, it is neither made nor opened). */
+  comp: { depth: number } | null;
   mix: { vector: boolean; booleans: boolean; raster: boolean };
   effects: readonly EffectKind[];
   imports: { paste: boolean; drop: boolean; svg: boolean; animated: boolean };
@@ -76,6 +84,7 @@ export const ANIM_LIMITS: AnimLimits = {
   modestPixels: 20_000_000,
   delay: { min: 20, max: 10_000, step: 10, initial: 100 },
   reducedSide: 320,
+  evolution: true,
 };
 
 /** What a Dessin project weighs at most (40 MB). */
@@ -88,6 +97,7 @@ export const FULL_PROFILE: EditorProfile = {
   tools: TOOL_IDS,
   limits: {
     layers: 10,
+    allLayers: 40,
     projectBytes: PROJECT_BYTES,
     side: MAX_SIDE,
     history: 50,
@@ -97,6 +107,7 @@ export const FULL_PROFILE: EditorProfile = {
   },
   formats: FORMAT_KEYS,
   animation: ANIM_LIMITS,
+  comp: { depth: 3 },
   mix: { vector: true, booleans: true, raster: true },
   effects: ['shadow', 'gradient', 'blur', 'glass', 'grain'],
   imports: { paste: true, drop: true, svg: true, animated: true },

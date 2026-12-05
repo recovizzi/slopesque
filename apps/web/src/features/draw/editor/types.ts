@@ -3,7 +3,7 @@
 // personal app (features/draw/app/) is one host; an activity built on drawing will be another, with its own profile
 // and its own submit button. The editor never imports its host, the panel's store or the network.
 import type { ReactNode, Ref } from 'react';
-import type { BlobId, DrawDocument, EditorProfile, Id } from '@slopesque/draw';
+import type { BlobId, DrawDocument, EditorProfile, Id, Snapshot } from '@slopesque/draw';
 
 /** The bytes of a document's assets, by id (images, frames sources, mixed or pixelised layers). */
 export type DrawBlobs = ReadonlyMap<BlobId, Blob>;
@@ -15,12 +15,12 @@ export interface DrawEditorProps {
   document: DrawDocument;
   /** Its blobs, and those of `past`. */
   blobs: DrawBlobs;
-  /** The undo steps to start with, older first (those the host kept with the work: Ctrl+Z undoes them); absent:
-   *  none. Read once at mount, like the document. */
-  past?: readonly DrawDocument[];
+  /** The undo steps to start with, older first, each at its level (those the host kept with the work: Ctrl+Z undoes
+   *  them); absent: none. Read once at mount, like the document. */
+  past?: readonly Snapshot[];
   /** After each step (a finished gesture, an undo, a redo): the document, the undo steps the host may keep with it
    *  (older first: the newest `limits.keptHistory` of the past; never the redos), every blob they reference. */
-  onChange(document: DrawDocument, blobs: DrawBlobs, past: readonly DrawDocument[]): void;
+  onChange(document: DrawDocument, blobs: DrawBlobs, past: readonly Snapshot[]): void;
   /** « Fermer » (top right). */
   onClose(): void;
   /** Ctrl+S (Cmd+S) with the focus: the host saves now and says so (the browser's own « save the page » prevented);

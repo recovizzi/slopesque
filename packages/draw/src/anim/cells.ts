@@ -61,12 +61,13 @@ function targetOf(doc: DrawDocument, index: number, into?: Id): FramesLayer | nu
 
 /** « Mixer dans l'animation »: the layer drawn into the chosen frames of an animated layer (`into`, else the nearest
  *  below, else above), over it when it is above in the list, under it otherwise; then it leaves the list. A frames
- *  layer, a locked animated layer, no frame: nothing changes. */
+ *  layer, a composition, an evolving layer, a locked animated layer, no frame: nothing changes. */
 export function mixIntoFrames(doc: DrawDocument, id: Id, ids: readonly Id[], into?: Id): DrawDocument {
   const sel = orderedFrames(doc, ids);
   const index = doc.layers.findIndex(l => l.id === id);
   const layer = doc.layers[index];
-  if (!sel.length || !layer || layer.kind === 'frames') return doc;
+  // a stamp is never a composition nor evolving (an evolving layer's computed states: M9c)
+  if (!sel.length || !layer || layer.kind === 'frames' || layer.kind === 'comp' || layer.motion) return doc;
   const target = targetOf(doc, index, into);
   if (!target || target.locked) return doc;
   const mode = index > doc.layers.indexOf(target) ? 'over' : 'under';

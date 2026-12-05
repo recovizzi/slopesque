@@ -5,7 +5,7 @@
 // (WebP, 256 px) from the editor's handle. A failure (a full device, 40 MB) is said with its reason and the work stays
 // in memory: the next change, Ctrl+S or « Réessayer » tries again.
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
-import type { DrawDocument } from '@slopesque/draw';
+import type { DrawDocument, Snapshot } from '@slopesque/draw';
 import type { DrawBlobs, DrawEditorHandle } from '../editor';
 import { asStorageError, type ProjectStore, type StorageError, type Work } from './storage';
 
@@ -61,7 +61,7 @@ export function useSaver(
 
   /** A step of the editor: saved 1 s after the last one. */
   const change = useCallback(
-    (doc: DrawDocument, blobs: DrawBlobs, past: readonly DrawDocument[]) => {
+    (doc: DrawDocument, blobs: DrawBlobs, past: readonly Snapshot[]) => {
       pending.current = { doc, blobs, past };
       setState({ kind: 'saving' });
       clearTimeout(timer.current);

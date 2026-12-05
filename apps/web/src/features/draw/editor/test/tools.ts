@@ -44,7 +44,7 @@ export function bench<O extends object>(def: ToolDef<O>, doc: DrawDocument, o: B
     store,
     engine,
     session,
-    doc: () => store.getState().history.present,
+    doc: () => store.getState().history.present.doc,
     drag(points, keys = {}) {
       session.down(event('down', points[0], keys));
       for (const p of points.slice(1)) session.move(event('move', p, keys));

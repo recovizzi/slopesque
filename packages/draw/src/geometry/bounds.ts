@@ -2,10 +2,12 @@
 // paths, shapes and ink strokes, whose transformed curves are measured (a stroke's: its outline), the rotated box for
 // the others), the four corners of the rotated box (the selection's outline), and the content's box (what « Libre »
 // grows to and crops to at export).
-// A text's size needs its font: the editor passes a measure; without one, an estimate.
-import type { DrawDocument, Layer, Pt, Rect, TextLayer } from '../types.js';
+// A text's size needs its font: the editor passes a measure; without one, an estimate. A composition's box is its
+// shown content's, through its matrix: its plane is the canvas, centred on the canvas' centre, so measuring one needs
+// the canvas' size (without it, a composition has no box).
+import type { CanvasSpec, DrawDocument, Layer, Pt, Rect, TextLayer } from '../types.js';
 import { pathBounds } from './bezier.js';
-import { applyMatrix, IDENTITY_MATRIX, layerMatrix, type Matrix } from './matrix.js';
+import { applyMatrix, IDENTITY_MATRIX, layerMatrix, multiplyMatrix, type Matrix } from './matrix.js';
 import { inkStrokePath } from './outline.js';
 import { shapePath } from './shape-path.js';
 
@@ -40,8 +42,14 @@ export function unionRects(rects: readonly (Rect | null)[]): Rect | null {
 /** How much a length of the local plane grows on the canvas, at most (for stroke widths). */
 export const maxScale = (m: Matrix) => Math.max(Math.hypot(m[0], m[1]), Math.hypot(m[2], m[3]));
 
+/** The size of the canvas a composition's content is measured on (its plane's origin is the canvas' centre). */
+export type CanvasSize = Pick<CanvasSpec, 'width' | 'height'>;
+
+/** From a composition's plane (canvas pixels) to its local plane: the canvas' centre at the origin. */
+export const compCentring = (canvas: CanvasSize): Matrix => [1, 0, 0, 1, -canvas.width / 2, -canvas.height / 2];
+
 /** The layer's box through a matrix (its stroke widths included), exact for paths; null when it is empty. */
-function boundsThrough(layer: Layer, m: Matrix, measure: TextMeasure): Rect | null {
+function boundsThrough(layer: Layer, m: Matrix, measure: TextMeasure, canvas?: CanvasSize): Rect | null {
   const box = (w: number, h: number) => rotatedBox(centred(w, h), m);
   switch (layer.kind) {
     case 'vector':
@@ -66,6 +74,15 @@ function boundsThrough(layer: Layer, m: Matrix, measure: TextMeasure): Rect | nu
     case 'frames':
     case 'zone':
       return box(layer.w, layer.h);
+    case 'comp': {
+      if (!canvas) return null;
+      const inner = multiplyMatrix(m, compCentring(canvas));
+      return unionRects(
+        layer.layers
+          .filter(l => !l.hidden)
+          .map(l => boundsThrough(l, multiplyMatrix(inner, layerMatrix(l.t)), measure, canvas)),
+      );
+    }
   }
 }
 
@@ -87,26 +104,32 @@ export const rectCorners = (r: Rect): [Pt, Pt, Pt, Pt] => [
   { x: r.x, y: r.y + r.h },
 ];
 
-/** The layer's box in its local plane (null: empty — a vector without nodes, an ink layer without strokes). */
-export const localBounds = (layer: Layer, measure: TextMeasure = estimateText) =>
-  boundsThrough(layer, IDENTITY_MATRIX, measure);
+/** The layer's box in its local plane (null: empty — a vector without nodes, an ink layer without strokes, a
+ *  composition without the canvas or without content shown). */
+export const localBounds = (layer: Layer, measure: TextMeasure = estimateText, canvas?: CanvasSize) =>
+  boundsThrough(layer, IDENTITY_MATRIX, measure, canvas);
 
-/** The layer's axis-aligned box on the canvas. */
-export const layerBounds = (layer: Layer, measure: TextMeasure = estimateText) =>
-  boundsThrough(layer, layerMatrix(layer.t), measure);
+/** The layer's axis-aligned box on its level's plane (the canvas). */
+export const layerBounds = (layer: Layer, measure: TextMeasure = estimateText, canvas?: CanvasSize) =>
+  boundsThrough(layer, layerMatrix(layer.t), measure, canvas);
 
 /** The four corners of the layer's local box on the canvas (its rotated outline), in the order of `rectCorners`. */
-export function layerCorners(layer: Layer, measure: TextMeasure = estimateText): [Pt, Pt, Pt, Pt] | null {
-  const r = localBounds(layer, measure);
+export function layerCorners(
+  layer: Layer,
+  measure: TextMeasure = estimateText,
+  canvas?: CanvasSize,
+): [Pt, Pt, Pt, Pt] | null {
+  const r = localBounds(layer, measure, canvas);
   if (!r) return null;
   const m = layerMatrix(layer.t);
   const [a, b, c, d] = rectCorners(r);
   return [applyMatrix(m, a), applyMatrix(m, b), applyMatrix(m, c), applyMatrix(m, d)];
 }
 
-/** The box of everything shown (layers not hidden), in whole pixels outward; null when nothing is drawn. */
+/** The box of everything shown (layers not hidden, compositions by their content), in whole pixels outward; null
+ *  when nothing is drawn. */
 export function contentBounds(doc: DrawDocument, measure: TextMeasure = estimateText): Rect | null {
-  const r = unionRects(doc.layers.filter(l => !l.hidden).map(l => layerBounds(l, measure)));
+  const r = unionRects(doc.layers.filter(l => !l.hidden).map(l => layerBounds(l, measure, doc.canvas)));
   if (!r) return null;
   const x = Math.floor(r.x);
   const y = Math.floor(r.y);

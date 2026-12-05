@@ -1,0 +1,2626 @@
+{
+  "doc": {
+    "v": 1,
+    "canvas": { "format": "square", "width": 1024, "height": 1024, "background": "#ffffffff" },
+    "layers": [
+      {
+        "id": "JHzjxkD7mx7K",
+        "name": "Étoile 1",
+        "hidden": false,
+        "locked": false,
+        "opacity": 1,
+        "t": {
+          "x": 200,
+          "y": 200,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "flipX": false,
+          "flipY": false,
+          "lockRatio": false
+        },
+        "mask": [],
+        "effects": [{ "kind": "shadow", "dx": 4, "dy": 6, "blur": 8, "colour": "#00000080" }],
+        "span": null,
+        "kind": "shape",
+        "shape": "star",
+        "w": 120,
+        "h": 100,
+        "corner": 0,
+        "sides": 5,
+        "inner": 0.45,
+        "fill": "#ff8800ff",
+        "stroke": { "paint": "#3a2a10ff", "width": 3, "join": "round", "cap": "round" }
+      },
+      {
+        "id": "iLSBgfZIEjfo",
+        "name": "Texte 1",
+        "hidden": false,
+        "locked": false,
+        "opacity": 1,
+        "t": {
+          "x": 415,
+          "y": 115,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "flipX": false,
+          "flipY": false,
+          "lockRatio": false
+        },
+        "mask": [],
+        "effects": [],
+        "span": null,
+        "kind": "text",
+        "text": "Score 12",
+        "font": "inter",
+        "size": 40,
+        "weight": 700,
+        "italic": false,
+        "align": "center",
+        "lineHeight": 1.16,
+        "boxWidth": null,
+        "fill": "#3a2a10ff",
+        "stroke": null
+      },
+      {
+        "id": "eDQFReT9g4C5",
+        "name": "Cœur",
+        "hidden": false,
+        "locked": false,
+        "opacity": 1,
+        "t": {
+          "x": 600,
+          "y": 500,
+          "rotation": 30,
+          "scaleX": 1,
+          "scaleY": 1,
+          "flipX": false,
+          "flipY": false,
+          "lockRatio": false
+        },
+        "mask": [],
+        "effects": [],
+        "span": null,
+        "kind": "vector",
+        "items": [
+          {
+            "id": "uBm0dT61CSup",
+            "subpaths": [
+              {
+                "nodes": [
+                  { "p": { "x": 0, "y": 35 }, "in": null, "out": { "x": -24, "y": -14 }, "kind": "corner" },
+                  {
+                    "p": { "x": -40, "y": -11.9 },
+                    "in": { "x": 0, "y": 17.5 },
+                    "out": { "x": 0, "y": -16.1 },
+                    "kind": "smooth"
+                  },
+                  {
+                    "p": { "x": -20, "y": -35 },
+                    "in": { "x": -13.599999999999998, "y": 0 },
+                    "out": { "x": 12, "y": 0 },
+                    "kind": "smooth"
+                  },
+                  {
+                    "p": { "x": 0, "y": -19.6 },
+                    "in": { "x": -3.2, "y": -6.999999999999998 },
+                    "out": null,
+                    "kind": "corner"
+                  },
+                  {
+                    "p": { "x": 20, "y": -35 },
+                    "in": { "x": -12, "y": 0 },
+                    "out": { "x": 13.599999999999998, "y": 0 },
+                    "kind": "smooth"
+                  },
+                  {
+                    "p": { "x": 40, "y": -11.9 },
+                    "in": { "x": 0, "y": -16.1 },
+                    "out": { "x": 0, "y": 17.5 },
+                    "kind": "smooth"
+                  }
+                ],
+                "closed": true
+              }
+            ],
+            "fill": "#ffcc33ff",
+            "stroke": { "paint": "#3a2a10ff", "width": 2, "join": "round", "cap": "round" },
+            "rule": "nonzero"
+          }
+        ]
+      },
+      {
+        "id": "IiWB6rtcillg",
+        "name": "Encre 1",
+        "hidden": false,
+        "locked": false,
+        "opacity": 1,
+        "t": {
+          "x": 130.00099077004415,
+          "y": 20.00228876520622,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "flipX": false,
+          "flipY": false,
+          "lockRatio": false
+        },
+        "mask": [
+          {
+            "op": "erase",
+            "pts": [-30.000990770044154, -0.0022887652062202335, 9.999009229955846, -0.0022887652062202335],
+            "size": 12,
+            "hardness": 0.8
+          }
+        ],
+        "effects": [],
+        "span": null,
+        "kind": "ink",
+        "strokes": [
+          {
+            "id": "26TnICWPVfxt",
+            "pts": [
+              -30.000990770044154, -10.00228876520622, -10.000990770044154, 9.99771123479378, 9.999009229955846,
+              -10.00228876520622, 29.999009229955846, 9.99771123479378
+            ],
+            "size": 8,
+            "colour": "#112233ff",
+            "smoothing": 0.5,
+            "thinning": 0.55
+          }
+        ]
+      },
+      {
+        "id": "hFaauugDatSS",
+        "name": "Image 1",
+        "hidden": false,
+        "locked": false,
+        "opacity": 1,
+        "t": {
+          "x": 300,
+          "y": 600,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "flipX": false,
+          "flipY": false,
+          "lockRatio": true
+        },
+        "mask": [],
+        "effects": [],
+        "span": null,
+        "kind": "image",
+        "asset": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "w": 40,
+        "h": 30,
+        "crop": null
+      },
+      {
+        "id": "DteyYHnDyLHc",
+        "name": "Zone floue 1",
+        "hidden": false,
+        "locked": false,
+        "opacity": 1,
+        "t": {
+          "x": 500,
+          "y": 300,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "flipX": false,
+          "flipY": false,
+          "lockRatio": false
+        },
+        "mask": [],
+        "effects": [],
+        "span": null,
+        "kind": "zone",
+        "shape": "ellipse",
+        "w": 100,
+        "h": 60,
+        "mode": "pixelate",
+        "amount": 8
+      }
+    ],
+    "timeline": null,
+    "stamps": {},
+    "assets": {
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+        "mime": "image/webp",
+        "w": 40,
+        "h": 30,
+        "bytes": 1234
+      }
+    },
+    "palette": { "primary": "#ffcc33ff", "secondary": "#3a2a10ff", "before": null, "recent": [] },
+    "view": { "grid": "off", "step": 16, "guides": true }
+  },
+  "steps": [
+    {
+      "key": "v1-step-01",
+      "v": 1,
+      "delta": {
+        "k": "o",
+        "set": {
+          "layers": {
+            "k": "l",
+            "order": ["JHzjxkD7mx7K", "iLSBgfZIEjfo", "eDQFReT9g4C5", "IiWB6rtcillg", "hFaauugDatSS", "DteyYHnDyLHc"],
+            "set": { "JHzjxkD7mx7K": { "k": "o", "set": { "fill": { "k": "v", "v": "#ffcc33ff" } }, "drop": [] } }
+          }
+        },
+        "drop": []
+      }
+    },
+    {
+      "key": "v1-step-02",
+      "v": 1,
+      "delta": {
+        "k": "o",
+        "set": {
+          "layers": {
+            "k": "l",
+            "order": [
+              "JHzjxkD7mx7K",
+              "iLSBgfZIEjfo",
+              "eDQFReT9g4C5",
+              "IiWB6rtcillg",
+              "hFaauugDatSS",
+              "DteyYHnDyLHc",
+              "8Mcr0sxZYM0d"
+            ],
+            "set": {
+              "8Mcr0sxZYM0d": {
+                "k": "v",
+                "v": {
+                  "id": "8Mcr0sxZYM0d",
+                  "name": "Polygone 1",
+                  "hidden": false,
+                  "locked": false,
+                  "opacity": 1,
+                  "t": {
+                    "x": 50,
+                    "y": 50,
+                    "rotation": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "flipX": false,
+                    "flipY": false,
+                    "lockRatio": false
+                  },
+                  "mask": [],
+                  "effects": [],
+                  "span": null,
+                  "kind": "shape",
+                  "shape": "polygon",
+                  "w": 50,
+                  "h": 50,
+                  "corner": 0,
+                  "sides": 6,
+                  "inner": 0.45,
+                  "fill": "#ffcc33ff",
+                  "stroke": { "paint": "#3a2a10ff", "width": 1, "join": "round", "cap": "round" }
+                }
+              }
+            }
+          }
+        },
+        "drop": []
+      }
+    },
+    {
+      "key": "v1-step-03",
+      "v": 1,
+      "delta": {
+        "k": "o",
+        "set": {
+          "layers": {
+            "k": "l",
+            "order": ["JHzjxkD7mx7K", "iLSBgfZIEjfo", "eDQFReT9g4C5", "IiWB6rtcillg", "hFaauugDatSS", "DteyYHnDyLHc"],
+            "set": {}
+          }
+        },
+        "drop": []
+      }
+    },
+    {
+      "key": "v1-step-04",
+      "v": 1,
+      "delta": {
+        "k": "o",
+        "set": {
+          "layers": {
+            "k": "l",
+            "order": ["JHzjxkD7mx7K", "iLSBgfZIEjfo", "eDQFReT9g4C5", "IiWB6rtcillg", "hFaauugDatSS", "DteyYHnDyLHc"],
+            "set": { "eDQFReT9g4C5": { "k": "o", "set": { "name": { "k": "v", "v": "Vecteur 1" } }, "drop": [] } }
+          }
+        },
+        "drop": []
+      }
+    },
+    {
+      "key": "v1-step-05",
+      "v": 1,
+      "delta": {
+        "k": "o",
+        "set": {
+          "layers": {
+            "k": "l",
+            "order": ["JHzjxkD7mx7K", "iLSBgfZIEjfo", "eDQFReT9g4C5", "IiWB6rtcillg", "hFaauugDatSS", "DteyYHnDyLHc"],
+            "set": {
+              "iLSBgfZIEjfo": {
+                "k": "o",
+                "set": {
+                  "t": { "k": "o", "set": { "x": { "k": "v", "v": 400 }, "y": { "k": "v", "v": 120 } }, "drop": [] }
+                },
+                "drop": []
+              }
+            }
+          }
+        },
+        "drop": []
+      }
+    },
+    {
+      "key": "v1-step-06",
+      "v": 1,
+      "delta": {
+        "k": "o",
+        "set": {
+          "layers": {
+            "k": "l",
+            "order": ["JHzjxkD7mx7K", "iLSBgfZIEjfo", "eDQFReT9g4C5", "IiWB6rtcillg", "hFaauugDatSS", "DteyYHnDyLHc"],
+            "set": { "IiWB6rtcillg": { "k": "o", "set": { "mask": { "k": "v", "v": [] } }, "drop": [] } }
+          }
+        },
+        "drop": []
+      }
+    },
+    {
+      "key": "v1-step-07",
+      "v": 1,
+      "delta": {
+        "k": "o",
+        "set": {
+          "layers": {
+            "k": "l",
+            "order": ["JHzjxkD7mx7K", "iLSBgfZIEjfo", "eDQFReT9g4C5", "IiWB6rtcillg", "hFaauugDatSS", "DteyYHnDyLHc"],
+            "set": { "JHzjxkD7mx7K": { "k": "o", "set": { "effects": { "k": "v", "v": [] } }, "drop": [] } }
+          }
+        },
+        "drop": []
+      }
+    },
+    {
+      "key": "v1-step-08",
+      "v": 1,
+      "delta": {
+        "k": "o",
+        "set": {
+          "layers": {
+            "k": "l",
+            "order": ["JHzjxkD7mx7K", "iLSBgfZIEjfo", "eDQFReT9g4C5", "IiWB6rtcillg", "hFaauugDatSS"],
+            "set": {}
+          }
+        },
+        "drop": []
+      }
+    },
+    {
+      "key": "v1-step-09",
+      "v": 1,
+      "delta": {
+        "k": "o",
+        "set": {
+          "layers": { "k": "l", "order": ["JHzjxkD7mx7K", "iLSBgfZIEjfo", "eDQFReT9g4C5", "IiWB6rtcillg"], "set": {} },
+          "assets": {
+            "k": "o",
+            "set": {},
+            "drop": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+          }
+        },
+        "drop": []
+      }
+    },
+    {
+      "key": "v1-step-10",
+      "v": 1,
+      "delta": {
+        "k": "o",
+        "set": { "layers": { "k": "l", "order": ["JHzjxkD7mx7K", "iLSBgfZIEjfo", "eDQFReT9g4C5"], "set": {} } },
+        "drop": []
+      }
+    }
+  ],
+  "past": [
+    {
+      "v": 1,
+      "canvas": { "format": "square", "width": 1024, "height": 1024, "background": "#ffffffff" },
+      "layers": [
+        {
+          "id": "JHzjxkD7mx7K",
+          "name": "Étoile 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 200,
+            "y": 200,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "shape",
+          "shape": "star",
+          "w": 120,
+          "h": 100,
+          "corner": 0,
+          "sides": 5,
+          "inner": 0.45,
+          "fill": "#ffcc33ff",
+          "stroke": { "paint": "#3a2a10ff", "width": 3, "join": "round", "cap": "round" }
+        },
+        {
+          "id": "iLSBgfZIEjfo",
+          "name": "Texte 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 400,
+            "y": 120,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "text",
+          "text": "Score 12",
+          "font": "inter",
+          "size": 40,
+          "weight": 700,
+          "italic": false,
+          "align": "center",
+          "lineHeight": 1.16,
+          "boxWidth": null,
+          "fill": "#3a2a10ff",
+          "stroke": null
+        },
+        {
+          "id": "eDQFReT9g4C5",
+          "name": "Vecteur 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 600,
+            "y": 500,
+            "rotation": 30,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "vector",
+          "items": [
+            {
+              "id": "uBm0dT61CSup",
+              "subpaths": [
+                {
+                  "nodes": [
+                    { "p": { "x": 0, "y": 35 }, "in": null, "out": { "x": -24, "y": -14 }, "kind": "corner" },
+                    {
+                      "p": { "x": -40, "y": -11.9 },
+                      "in": { "x": 0, "y": 17.5 },
+                      "out": { "x": 0, "y": -16.1 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": -20, "y": -35 },
+                      "in": { "x": -13.599999999999998, "y": 0 },
+                      "out": { "x": 12, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 0, "y": -19.6 },
+                      "in": { "x": -3.2, "y": -6.999999999999998 },
+                      "out": null,
+                      "kind": "corner"
+                    },
+                    {
+                      "p": { "x": 20, "y": -35 },
+                      "in": { "x": -12, "y": 0 },
+                      "out": { "x": 13.599999999999998, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 40, "y": -11.9 },
+                      "in": { "x": 0, "y": -16.1 },
+                      "out": { "x": 0, "y": 17.5 },
+                      "kind": "smooth"
+                    }
+                  ],
+                  "closed": true
+                }
+              ],
+              "fill": "#ffcc33ff",
+              "stroke": { "paint": "#3a2a10ff", "width": 2, "join": "round", "cap": "round" },
+              "rule": "nonzero"
+            }
+          ]
+        }
+      ],
+      "timeline": null,
+      "stamps": {},
+      "assets": {},
+      "palette": { "primary": "#ffcc33ff", "secondary": "#3a2a10ff", "before": null, "recent": [] },
+      "view": { "grid": "off", "step": 16, "guides": true }
+    },
+    {
+      "v": 1,
+      "canvas": { "format": "square", "width": 1024, "height": 1024, "background": "#ffffffff" },
+      "layers": [
+        {
+          "id": "JHzjxkD7mx7K",
+          "name": "Étoile 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 200,
+            "y": 200,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "shape",
+          "shape": "star",
+          "w": 120,
+          "h": 100,
+          "corner": 0,
+          "sides": 5,
+          "inner": 0.45,
+          "fill": "#ffcc33ff",
+          "stroke": { "paint": "#3a2a10ff", "width": 3, "join": "round", "cap": "round" }
+        },
+        {
+          "id": "iLSBgfZIEjfo",
+          "name": "Texte 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 400,
+            "y": 120,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "text",
+          "text": "Score 12",
+          "font": "inter",
+          "size": 40,
+          "weight": 700,
+          "italic": false,
+          "align": "center",
+          "lineHeight": 1.16,
+          "boxWidth": null,
+          "fill": "#3a2a10ff",
+          "stroke": null
+        },
+        {
+          "id": "eDQFReT9g4C5",
+          "name": "Vecteur 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 600,
+            "y": 500,
+            "rotation": 30,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "vector",
+          "items": [
+            {
+              "id": "uBm0dT61CSup",
+              "subpaths": [
+                {
+                  "nodes": [
+                    { "p": { "x": 0, "y": 35 }, "in": null, "out": { "x": -24, "y": -14 }, "kind": "corner" },
+                    {
+                      "p": { "x": -40, "y": -11.9 },
+                      "in": { "x": 0, "y": 17.5 },
+                      "out": { "x": 0, "y": -16.1 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": -20, "y": -35 },
+                      "in": { "x": -13.599999999999998, "y": 0 },
+                      "out": { "x": 12, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 0, "y": -19.6 },
+                      "in": { "x": -3.2, "y": -6.999999999999998 },
+                      "out": null,
+                      "kind": "corner"
+                    },
+                    {
+                      "p": { "x": 20, "y": -35 },
+                      "in": { "x": -12, "y": 0 },
+                      "out": { "x": 13.599999999999998, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 40, "y": -11.9 },
+                      "in": { "x": 0, "y": -16.1 },
+                      "out": { "x": 0, "y": 17.5 },
+                      "kind": "smooth"
+                    }
+                  ],
+                  "closed": true
+                }
+              ],
+              "fill": "#ffcc33ff",
+              "stroke": { "paint": "#3a2a10ff", "width": 2, "join": "round", "cap": "round" },
+              "rule": "nonzero"
+            }
+          ]
+        },
+        {
+          "id": "IiWB6rtcillg",
+          "name": "Encre 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 130.00099077004415,
+            "y": 20.00228876520622,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "ink",
+          "strokes": [
+            {
+              "id": "26TnICWPVfxt",
+              "pts": [
+                -30.000990770044154, -10.00228876520622, -10.000990770044154, 9.99771123479378, 9.999009229955846,
+                -10.00228876520622, 29.999009229955846, 9.99771123479378
+              ],
+              "size": 8,
+              "colour": "#112233ff",
+              "smoothing": 0.5,
+              "thinning": 0.55
+            }
+          ]
+        }
+      ],
+      "timeline": null,
+      "stamps": {},
+      "assets": {},
+      "palette": { "primary": "#ffcc33ff", "secondary": "#3a2a10ff", "before": null, "recent": [] },
+      "view": { "grid": "off", "step": 16, "guides": true }
+    },
+    {
+      "v": 1,
+      "canvas": { "format": "square", "width": 1024, "height": 1024, "background": "#ffffffff" },
+      "layers": [
+        {
+          "id": "JHzjxkD7mx7K",
+          "name": "Étoile 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 200,
+            "y": 200,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "shape",
+          "shape": "star",
+          "w": 120,
+          "h": 100,
+          "corner": 0,
+          "sides": 5,
+          "inner": 0.45,
+          "fill": "#ffcc33ff",
+          "stroke": { "paint": "#3a2a10ff", "width": 3, "join": "round", "cap": "round" }
+        },
+        {
+          "id": "iLSBgfZIEjfo",
+          "name": "Texte 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 400,
+            "y": 120,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "text",
+          "text": "Score 12",
+          "font": "inter",
+          "size": 40,
+          "weight": 700,
+          "italic": false,
+          "align": "center",
+          "lineHeight": 1.16,
+          "boxWidth": null,
+          "fill": "#3a2a10ff",
+          "stroke": null
+        },
+        {
+          "id": "eDQFReT9g4C5",
+          "name": "Vecteur 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 600,
+            "y": 500,
+            "rotation": 30,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "vector",
+          "items": [
+            {
+              "id": "uBm0dT61CSup",
+              "subpaths": [
+                {
+                  "nodes": [
+                    { "p": { "x": 0, "y": 35 }, "in": null, "out": { "x": -24, "y": -14 }, "kind": "corner" },
+                    {
+                      "p": { "x": -40, "y": -11.9 },
+                      "in": { "x": 0, "y": 17.5 },
+                      "out": { "x": 0, "y": -16.1 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": -20, "y": -35 },
+                      "in": { "x": -13.599999999999998, "y": 0 },
+                      "out": { "x": 12, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 0, "y": -19.6 },
+                      "in": { "x": -3.2, "y": -6.999999999999998 },
+                      "out": null,
+                      "kind": "corner"
+                    },
+                    {
+                      "p": { "x": 20, "y": -35 },
+                      "in": { "x": -12, "y": 0 },
+                      "out": { "x": 13.599999999999998, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 40, "y": -11.9 },
+                      "in": { "x": 0, "y": -16.1 },
+                      "out": { "x": 0, "y": 17.5 },
+                      "kind": "smooth"
+                    }
+                  ],
+                  "closed": true
+                }
+              ],
+              "fill": "#ffcc33ff",
+              "stroke": { "paint": "#3a2a10ff", "width": 2, "join": "round", "cap": "round" },
+              "rule": "nonzero"
+            }
+          ]
+        },
+        {
+          "id": "IiWB6rtcillg",
+          "name": "Encre 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 130.00099077004415,
+            "y": 20.00228876520622,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "ink",
+          "strokes": [
+            {
+              "id": "26TnICWPVfxt",
+              "pts": [
+                -30.000990770044154, -10.00228876520622, -10.000990770044154, 9.99771123479378, 9.999009229955846,
+                -10.00228876520622, 29.999009229955846, 9.99771123479378
+              ],
+              "size": 8,
+              "colour": "#112233ff",
+              "smoothing": 0.5,
+              "thinning": 0.55
+            }
+          ]
+        },
+        {
+          "id": "hFaauugDatSS",
+          "name": "Image 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 300,
+            "y": 600,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": true
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "image",
+          "asset": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "w": 40,
+          "h": 30,
+          "crop": null
+        }
+      ],
+      "timeline": null,
+      "stamps": {},
+      "assets": {
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+          "mime": "image/webp",
+          "w": 40,
+          "h": 30,
+          "bytes": 1234
+        }
+      },
+      "palette": { "primary": "#ffcc33ff", "secondary": "#3a2a10ff", "before": null, "recent": [] },
+      "view": { "grid": "off", "step": 16, "guides": true }
+    },
+    {
+      "v": 1,
+      "canvas": { "format": "square", "width": 1024, "height": 1024, "background": "#ffffffff" },
+      "layers": [
+        {
+          "id": "JHzjxkD7mx7K",
+          "name": "Étoile 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 200,
+            "y": 200,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "shape",
+          "shape": "star",
+          "w": 120,
+          "h": 100,
+          "corner": 0,
+          "sides": 5,
+          "inner": 0.45,
+          "fill": "#ffcc33ff",
+          "stroke": { "paint": "#3a2a10ff", "width": 3, "join": "round", "cap": "round" }
+        },
+        {
+          "id": "iLSBgfZIEjfo",
+          "name": "Texte 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 400,
+            "y": 120,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "text",
+          "text": "Score 12",
+          "font": "inter",
+          "size": 40,
+          "weight": 700,
+          "italic": false,
+          "align": "center",
+          "lineHeight": 1.16,
+          "boxWidth": null,
+          "fill": "#3a2a10ff",
+          "stroke": null
+        },
+        {
+          "id": "eDQFReT9g4C5",
+          "name": "Vecteur 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 600,
+            "y": 500,
+            "rotation": 30,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "vector",
+          "items": [
+            {
+              "id": "uBm0dT61CSup",
+              "subpaths": [
+                {
+                  "nodes": [
+                    { "p": { "x": 0, "y": 35 }, "in": null, "out": { "x": -24, "y": -14 }, "kind": "corner" },
+                    {
+                      "p": { "x": -40, "y": -11.9 },
+                      "in": { "x": 0, "y": 17.5 },
+                      "out": { "x": 0, "y": -16.1 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": -20, "y": -35 },
+                      "in": { "x": -13.599999999999998, "y": 0 },
+                      "out": { "x": 12, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 0, "y": -19.6 },
+                      "in": { "x": -3.2, "y": -6.999999999999998 },
+                      "out": null,
+                      "kind": "corner"
+                    },
+                    {
+                      "p": { "x": 20, "y": -35 },
+                      "in": { "x": -12, "y": 0 },
+                      "out": { "x": 13.599999999999998, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 40, "y": -11.9 },
+                      "in": { "x": 0, "y": -16.1 },
+                      "out": { "x": 0, "y": 17.5 },
+                      "kind": "smooth"
+                    }
+                  ],
+                  "closed": true
+                }
+              ],
+              "fill": "#ffcc33ff",
+              "stroke": { "paint": "#3a2a10ff", "width": 2, "join": "round", "cap": "round" },
+              "rule": "nonzero"
+            }
+          ]
+        },
+        {
+          "id": "IiWB6rtcillg",
+          "name": "Encre 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 130.00099077004415,
+            "y": 20.00228876520622,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "ink",
+          "strokes": [
+            {
+              "id": "26TnICWPVfxt",
+              "pts": [
+                -30.000990770044154, -10.00228876520622, -10.000990770044154, 9.99771123479378, 9.999009229955846,
+                -10.00228876520622, 29.999009229955846, 9.99771123479378
+              ],
+              "size": 8,
+              "colour": "#112233ff",
+              "smoothing": 0.5,
+              "thinning": 0.55
+            }
+          ]
+        },
+        {
+          "id": "hFaauugDatSS",
+          "name": "Image 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 300,
+            "y": 600,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": true
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "image",
+          "asset": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "w": 40,
+          "h": 30,
+          "crop": null
+        },
+        {
+          "id": "DteyYHnDyLHc",
+          "name": "Zone floue 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 500,
+            "y": 300,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "zone",
+          "shape": "ellipse",
+          "w": 100,
+          "h": 60,
+          "mode": "pixelate",
+          "amount": 8
+        }
+      ],
+      "timeline": null,
+      "stamps": {},
+      "assets": {
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+          "mime": "image/webp",
+          "w": 40,
+          "h": 30,
+          "bytes": 1234
+        }
+      },
+      "palette": { "primary": "#ffcc33ff", "secondary": "#3a2a10ff", "before": null, "recent": [] },
+      "view": { "grid": "off", "step": 16, "guides": true }
+    },
+    {
+      "v": 1,
+      "canvas": { "format": "square", "width": 1024, "height": 1024, "background": "#ffffffff" },
+      "layers": [
+        {
+          "id": "JHzjxkD7mx7K",
+          "name": "Étoile 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 200,
+            "y": 200,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [{ "kind": "shadow", "dx": 4, "dy": 6, "blur": 8, "colour": "#00000080" }],
+          "span": null,
+          "kind": "shape",
+          "shape": "star",
+          "w": 120,
+          "h": 100,
+          "corner": 0,
+          "sides": 5,
+          "inner": 0.45,
+          "fill": "#ffcc33ff",
+          "stroke": { "paint": "#3a2a10ff", "width": 3, "join": "round", "cap": "round" }
+        },
+        {
+          "id": "iLSBgfZIEjfo",
+          "name": "Texte 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 400,
+            "y": 120,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "text",
+          "text": "Score 12",
+          "font": "inter",
+          "size": 40,
+          "weight": 700,
+          "italic": false,
+          "align": "center",
+          "lineHeight": 1.16,
+          "boxWidth": null,
+          "fill": "#3a2a10ff",
+          "stroke": null
+        },
+        {
+          "id": "eDQFReT9g4C5",
+          "name": "Vecteur 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 600,
+            "y": 500,
+            "rotation": 30,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "vector",
+          "items": [
+            {
+              "id": "uBm0dT61CSup",
+              "subpaths": [
+                {
+                  "nodes": [
+                    { "p": { "x": 0, "y": 35 }, "in": null, "out": { "x": -24, "y": -14 }, "kind": "corner" },
+                    {
+                      "p": { "x": -40, "y": -11.9 },
+                      "in": { "x": 0, "y": 17.5 },
+                      "out": { "x": 0, "y": -16.1 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": -20, "y": -35 },
+                      "in": { "x": -13.599999999999998, "y": 0 },
+                      "out": { "x": 12, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 0, "y": -19.6 },
+                      "in": { "x": -3.2, "y": -6.999999999999998 },
+                      "out": null,
+                      "kind": "corner"
+                    },
+                    {
+                      "p": { "x": 20, "y": -35 },
+                      "in": { "x": -12, "y": 0 },
+                      "out": { "x": 13.599999999999998, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 40, "y": -11.9 },
+                      "in": { "x": 0, "y": -16.1 },
+                      "out": { "x": 0, "y": 17.5 },
+                      "kind": "smooth"
+                    }
+                  ],
+                  "closed": true
+                }
+              ],
+              "fill": "#ffcc33ff",
+              "stroke": { "paint": "#3a2a10ff", "width": 2, "join": "round", "cap": "round" },
+              "rule": "nonzero"
+            }
+          ]
+        },
+        {
+          "id": "IiWB6rtcillg",
+          "name": "Encre 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 130.00099077004415,
+            "y": 20.00228876520622,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "ink",
+          "strokes": [
+            {
+              "id": "26TnICWPVfxt",
+              "pts": [
+                -30.000990770044154, -10.00228876520622, -10.000990770044154, 9.99771123479378, 9.999009229955846,
+                -10.00228876520622, 29.999009229955846, 9.99771123479378
+              ],
+              "size": 8,
+              "colour": "#112233ff",
+              "smoothing": 0.5,
+              "thinning": 0.55
+            }
+          ]
+        },
+        {
+          "id": "hFaauugDatSS",
+          "name": "Image 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 300,
+            "y": 600,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": true
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "image",
+          "asset": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "w": 40,
+          "h": 30,
+          "crop": null
+        },
+        {
+          "id": "DteyYHnDyLHc",
+          "name": "Zone floue 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 500,
+            "y": 300,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "zone",
+          "shape": "ellipse",
+          "w": 100,
+          "h": 60,
+          "mode": "pixelate",
+          "amount": 8
+        }
+      ],
+      "timeline": null,
+      "stamps": {},
+      "assets": {
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+          "mime": "image/webp",
+          "w": 40,
+          "h": 30,
+          "bytes": 1234
+        }
+      },
+      "palette": { "primary": "#ffcc33ff", "secondary": "#3a2a10ff", "before": null, "recent": [] },
+      "view": { "grid": "off", "step": 16, "guides": true }
+    },
+    {
+      "v": 1,
+      "canvas": { "format": "square", "width": 1024, "height": 1024, "background": "#ffffffff" },
+      "layers": [
+        {
+          "id": "JHzjxkD7mx7K",
+          "name": "Étoile 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 200,
+            "y": 200,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [{ "kind": "shadow", "dx": 4, "dy": 6, "blur": 8, "colour": "#00000080" }],
+          "span": null,
+          "kind": "shape",
+          "shape": "star",
+          "w": 120,
+          "h": 100,
+          "corner": 0,
+          "sides": 5,
+          "inner": 0.45,
+          "fill": "#ffcc33ff",
+          "stroke": { "paint": "#3a2a10ff", "width": 3, "join": "round", "cap": "round" }
+        },
+        {
+          "id": "iLSBgfZIEjfo",
+          "name": "Texte 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 400,
+            "y": 120,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "text",
+          "text": "Score 12",
+          "font": "inter",
+          "size": 40,
+          "weight": 700,
+          "italic": false,
+          "align": "center",
+          "lineHeight": 1.16,
+          "boxWidth": null,
+          "fill": "#3a2a10ff",
+          "stroke": null
+        },
+        {
+          "id": "eDQFReT9g4C5",
+          "name": "Vecteur 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 600,
+            "y": 500,
+            "rotation": 30,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "vector",
+          "items": [
+            {
+              "id": "uBm0dT61CSup",
+              "subpaths": [
+                {
+                  "nodes": [
+                    { "p": { "x": 0, "y": 35 }, "in": null, "out": { "x": -24, "y": -14 }, "kind": "corner" },
+                    {
+                      "p": { "x": -40, "y": -11.9 },
+                      "in": { "x": 0, "y": 17.5 },
+                      "out": { "x": 0, "y": -16.1 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": -20, "y": -35 },
+                      "in": { "x": -13.599999999999998, "y": 0 },
+                      "out": { "x": 12, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 0, "y": -19.6 },
+                      "in": { "x": -3.2, "y": -6.999999999999998 },
+                      "out": null,
+                      "kind": "corner"
+                    },
+                    {
+                      "p": { "x": 20, "y": -35 },
+                      "in": { "x": -12, "y": 0 },
+                      "out": { "x": 13.599999999999998, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 40, "y": -11.9 },
+                      "in": { "x": 0, "y": -16.1 },
+                      "out": { "x": 0, "y": 17.5 },
+                      "kind": "smooth"
+                    }
+                  ],
+                  "closed": true
+                }
+              ],
+              "fill": "#ffcc33ff",
+              "stroke": { "paint": "#3a2a10ff", "width": 2, "join": "round", "cap": "round" },
+              "rule": "nonzero"
+            }
+          ]
+        },
+        {
+          "id": "IiWB6rtcillg",
+          "name": "Encre 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 130.00099077004415,
+            "y": 20.00228876520622,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [
+            {
+              "op": "erase",
+              "pts": [-30.000990770044154, -0.0022887652062202335, 9.999009229955846, -0.0022887652062202335],
+              "size": 12,
+              "hardness": 0.8
+            }
+          ],
+          "effects": [],
+          "span": null,
+          "kind": "ink",
+          "strokes": [
+            {
+              "id": "26TnICWPVfxt",
+              "pts": [
+                -30.000990770044154, -10.00228876520622, -10.000990770044154, 9.99771123479378, 9.999009229955846,
+                -10.00228876520622, 29.999009229955846, 9.99771123479378
+              ],
+              "size": 8,
+              "colour": "#112233ff",
+              "smoothing": 0.5,
+              "thinning": 0.55
+            }
+          ]
+        },
+        {
+          "id": "hFaauugDatSS",
+          "name": "Image 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 300,
+            "y": 600,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": true
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "image",
+          "asset": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "w": 40,
+          "h": 30,
+          "crop": null
+        },
+        {
+          "id": "DteyYHnDyLHc",
+          "name": "Zone floue 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 500,
+            "y": 300,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "zone",
+          "shape": "ellipse",
+          "w": 100,
+          "h": 60,
+          "mode": "pixelate",
+          "amount": 8
+        }
+      ],
+      "timeline": null,
+      "stamps": {},
+      "assets": {
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+          "mime": "image/webp",
+          "w": 40,
+          "h": 30,
+          "bytes": 1234
+        }
+      },
+      "palette": { "primary": "#ffcc33ff", "secondary": "#3a2a10ff", "before": null, "recent": [] },
+      "view": { "grid": "off", "step": 16, "guides": true }
+    },
+    {
+      "v": 1,
+      "canvas": { "format": "square", "width": 1024, "height": 1024, "background": "#ffffffff" },
+      "layers": [
+        {
+          "id": "JHzjxkD7mx7K",
+          "name": "Étoile 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 200,
+            "y": 200,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [{ "kind": "shadow", "dx": 4, "dy": 6, "blur": 8, "colour": "#00000080" }],
+          "span": null,
+          "kind": "shape",
+          "shape": "star",
+          "w": 120,
+          "h": 100,
+          "corner": 0,
+          "sides": 5,
+          "inner": 0.45,
+          "fill": "#ffcc33ff",
+          "stroke": { "paint": "#3a2a10ff", "width": 3, "join": "round", "cap": "round" }
+        },
+        {
+          "id": "iLSBgfZIEjfo",
+          "name": "Texte 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 415,
+            "y": 115,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "text",
+          "text": "Score 12",
+          "font": "inter",
+          "size": 40,
+          "weight": 700,
+          "italic": false,
+          "align": "center",
+          "lineHeight": 1.16,
+          "boxWidth": null,
+          "fill": "#3a2a10ff",
+          "stroke": null
+        },
+        {
+          "id": "eDQFReT9g4C5",
+          "name": "Vecteur 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 600,
+            "y": 500,
+            "rotation": 30,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "vector",
+          "items": [
+            {
+              "id": "uBm0dT61CSup",
+              "subpaths": [
+                {
+                  "nodes": [
+                    { "p": { "x": 0, "y": 35 }, "in": null, "out": { "x": -24, "y": -14 }, "kind": "corner" },
+                    {
+                      "p": { "x": -40, "y": -11.9 },
+                      "in": { "x": 0, "y": 17.5 },
+                      "out": { "x": 0, "y": -16.1 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": -20, "y": -35 },
+                      "in": { "x": -13.599999999999998, "y": 0 },
+                      "out": { "x": 12, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 0, "y": -19.6 },
+                      "in": { "x": -3.2, "y": -6.999999999999998 },
+                      "out": null,
+                      "kind": "corner"
+                    },
+                    {
+                      "p": { "x": 20, "y": -35 },
+                      "in": { "x": -12, "y": 0 },
+                      "out": { "x": 13.599999999999998, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 40, "y": -11.9 },
+                      "in": { "x": 0, "y": -16.1 },
+                      "out": { "x": 0, "y": 17.5 },
+                      "kind": "smooth"
+                    }
+                  ],
+                  "closed": true
+                }
+              ],
+              "fill": "#ffcc33ff",
+              "stroke": { "paint": "#3a2a10ff", "width": 2, "join": "round", "cap": "round" },
+              "rule": "nonzero"
+            }
+          ]
+        },
+        {
+          "id": "IiWB6rtcillg",
+          "name": "Encre 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 130.00099077004415,
+            "y": 20.00228876520622,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [
+            {
+              "op": "erase",
+              "pts": [-30.000990770044154, -0.0022887652062202335, 9.999009229955846, -0.0022887652062202335],
+              "size": 12,
+              "hardness": 0.8
+            }
+          ],
+          "effects": [],
+          "span": null,
+          "kind": "ink",
+          "strokes": [
+            {
+              "id": "26TnICWPVfxt",
+              "pts": [
+                -30.000990770044154, -10.00228876520622, -10.000990770044154, 9.99771123479378, 9.999009229955846,
+                -10.00228876520622, 29.999009229955846, 9.99771123479378
+              ],
+              "size": 8,
+              "colour": "#112233ff",
+              "smoothing": 0.5,
+              "thinning": 0.55
+            }
+          ]
+        },
+        {
+          "id": "hFaauugDatSS",
+          "name": "Image 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 300,
+            "y": 600,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": true
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "image",
+          "asset": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "w": 40,
+          "h": 30,
+          "crop": null
+        },
+        {
+          "id": "DteyYHnDyLHc",
+          "name": "Zone floue 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 500,
+            "y": 300,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "zone",
+          "shape": "ellipse",
+          "w": 100,
+          "h": 60,
+          "mode": "pixelate",
+          "amount": 8
+        }
+      ],
+      "timeline": null,
+      "stamps": {},
+      "assets": {
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+          "mime": "image/webp",
+          "w": 40,
+          "h": 30,
+          "bytes": 1234
+        }
+      },
+      "palette": { "primary": "#ffcc33ff", "secondary": "#3a2a10ff", "before": null, "recent": [] },
+      "view": { "grid": "off", "step": 16, "guides": true }
+    },
+    {
+      "v": 1,
+      "canvas": { "format": "square", "width": 1024, "height": 1024, "background": "#ffffffff" },
+      "layers": [
+        {
+          "id": "JHzjxkD7mx7K",
+          "name": "Étoile 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 200,
+            "y": 200,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [{ "kind": "shadow", "dx": 4, "dy": 6, "blur": 8, "colour": "#00000080" }],
+          "span": null,
+          "kind": "shape",
+          "shape": "star",
+          "w": 120,
+          "h": 100,
+          "corner": 0,
+          "sides": 5,
+          "inner": 0.45,
+          "fill": "#ffcc33ff",
+          "stroke": { "paint": "#3a2a10ff", "width": 3, "join": "round", "cap": "round" }
+        },
+        {
+          "id": "iLSBgfZIEjfo",
+          "name": "Texte 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 415,
+            "y": 115,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "text",
+          "text": "Score 12",
+          "font": "inter",
+          "size": 40,
+          "weight": 700,
+          "italic": false,
+          "align": "center",
+          "lineHeight": 1.16,
+          "boxWidth": null,
+          "fill": "#3a2a10ff",
+          "stroke": null
+        },
+        {
+          "id": "eDQFReT9g4C5",
+          "name": "Cœur",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 600,
+            "y": 500,
+            "rotation": 30,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "vector",
+          "items": [
+            {
+              "id": "uBm0dT61CSup",
+              "subpaths": [
+                {
+                  "nodes": [
+                    { "p": { "x": 0, "y": 35 }, "in": null, "out": { "x": -24, "y": -14 }, "kind": "corner" },
+                    {
+                      "p": { "x": -40, "y": -11.9 },
+                      "in": { "x": 0, "y": 17.5 },
+                      "out": { "x": 0, "y": -16.1 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": -20, "y": -35 },
+                      "in": { "x": -13.599999999999998, "y": 0 },
+                      "out": { "x": 12, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 0, "y": -19.6 },
+                      "in": { "x": -3.2, "y": -6.999999999999998 },
+                      "out": null,
+                      "kind": "corner"
+                    },
+                    {
+                      "p": { "x": 20, "y": -35 },
+                      "in": { "x": -12, "y": 0 },
+                      "out": { "x": 13.599999999999998, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 40, "y": -11.9 },
+                      "in": { "x": 0, "y": -16.1 },
+                      "out": { "x": 0, "y": 17.5 },
+                      "kind": "smooth"
+                    }
+                  ],
+                  "closed": true
+                }
+              ],
+              "fill": "#ffcc33ff",
+              "stroke": { "paint": "#3a2a10ff", "width": 2, "join": "round", "cap": "round" },
+              "rule": "nonzero"
+            }
+          ]
+        },
+        {
+          "id": "IiWB6rtcillg",
+          "name": "Encre 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 130.00099077004415,
+            "y": 20.00228876520622,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [
+            {
+              "op": "erase",
+              "pts": [-30.000990770044154, -0.0022887652062202335, 9.999009229955846, -0.0022887652062202335],
+              "size": 12,
+              "hardness": 0.8
+            }
+          ],
+          "effects": [],
+          "span": null,
+          "kind": "ink",
+          "strokes": [
+            {
+              "id": "26TnICWPVfxt",
+              "pts": [
+                -30.000990770044154, -10.00228876520622, -10.000990770044154, 9.99771123479378, 9.999009229955846,
+                -10.00228876520622, 29.999009229955846, 9.99771123479378
+              ],
+              "size": 8,
+              "colour": "#112233ff",
+              "smoothing": 0.5,
+              "thinning": 0.55
+            }
+          ]
+        },
+        {
+          "id": "hFaauugDatSS",
+          "name": "Image 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 300,
+            "y": 600,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": true
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "image",
+          "asset": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "w": 40,
+          "h": 30,
+          "crop": null
+        },
+        {
+          "id": "DteyYHnDyLHc",
+          "name": "Zone floue 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 500,
+            "y": 300,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "zone",
+          "shape": "ellipse",
+          "w": 100,
+          "h": 60,
+          "mode": "pixelate",
+          "amount": 8
+        }
+      ],
+      "timeline": null,
+      "stamps": {},
+      "assets": {
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+          "mime": "image/webp",
+          "w": 40,
+          "h": 30,
+          "bytes": 1234
+        }
+      },
+      "palette": { "primary": "#ffcc33ff", "secondary": "#3a2a10ff", "before": null, "recent": [] },
+      "view": { "grid": "off", "step": 16, "guides": true }
+    },
+    {
+      "v": 1,
+      "canvas": { "format": "square", "width": 1024, "height": 1024, "background": "#ffffffff" },
+      "layers": [
+        {
+          "id": "JHzjxkD7mx7K",
+          "name": "Étoile 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 200,
+            "y": 200,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [{ "kind": "shadow", "dx": 4, "dy": 6, "blur": 8, "colour": "#00000080" }],
+          "span": null,
+          "kind": "shape",
+          "shape": "star",
+          "w": 120,
+          "h": 100,
+          "corner": 0,
+          "sides": 5,
+          "inner": 0.45,
+          "fill": "#ffcc33ff",
+          "stroke": { "paint": "#3a2a10ff", "width": 3, "join": "round", "cap": "round" }
+        },
+        {
+          "id": "iLSBgfZIEjfo",
+          "name": "Texte 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 415,
+            "y": 115,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "text",
+          "text": "Score 12",
+          "font": "inter",
+          "size": 40,
+          "weight": 700,
+          "italic": false,
+          "align": "center",
+          "lineHeight": 1.16,
+          "boxWidth": null,
+          "fill": "#3a2a10ff",
+          "stroke": null
+        },
+        {
+          "id": "eDQFReT9g4C5",
+          "name": "Cœur",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 600,
+            "y": 500,
+            "rotation": 30,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "vector",
+          "items": [
+            {
+              "id": "uBm0dT61CSup",
+              "subpaths": [
+                {
+                  "nodes": [
+                    { "p": { "x": 0, "y": 35 }, "in": null, "out": { "x": -24, "y": -14 }, "kind": "corner" },
+                    {
+                      "p": { "x": -40, "y": -11.9 },
+                      "in": { "x": 0, "y": 17.5 },
+                      "out": { "x": 0, "y": -16.1 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": -20, "y": -35 },
+                      "in": { "x": -13.599999999999998, "y": 0 },
+                      "out": { "x": 12, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 0, "y": -19.6 },
+                      "in": { "x": -3.2, "y": -6.999999999999998 },
+                      "out": null,
+                      "kind": "corner"
+                    },
+                    {
+                      "p": { "x": 20, "y": -35 },
+                      "in": { "x": -12, "y": 0 },
+                      "out": { "x": 13.599999999999998, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 40, "y": -11.9 },
+                      "in": { "x": 0, "y": -16.1 },
+                      "out": { "x": 0, "y": 17.5 },
+                      "kind": "smooth"
+                    }
+                  ],
+                  "closed": true
+                }
+              ],
+              "fill": "#ffcc33ff",
+              "stroke": { "paint": "#3a2a10ff", "width": 2, "join": "round", "cap": "round" },
+              "rule": "nonzero"
+            }
+          ]
+        },
+        {
+          "id": "IiWB6rtcillg",
+          "name": "Encre 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 130.00099077004415,
+            "y": 20.00228876520622,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [
+            {
+              "op": "erase",
+              "pts": [-30.000990770044154, -0.0022887652062202335, 9.999009229955846, -0.0022887652062202335],
+              "size": 12,
+              "hardness": 0.8
+            }
+          ],
+          "effects": [],
+          "span": null,
+          "kind": "ink",
+          "strokes": [
+            {
+              "id": "26TnICWPVfxt",
+              "pts": [
+                -30.000990770044154, -10.00228876520622, -10.000990770044154, 9.99771123479378, 9.999009229955846,
+                -10.00228876520622, 29.999009229955846, 9.99771123479378
+              ],
+              "size": 8,
+              "colour": "#112233ff",
+              "smoothing": 0.5,
+              "thinning": 0.55
+            }
+          ]
+        },
+        {
+          "id": "hFaauugDatSS",
+          "name": "Image 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 300,
+            "y": 600,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": true
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "image",
+          "asset": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "w": 40,
+          "h": 30,
+          "crop": null
+        },
+        {
+          "id": "DteyYHnDyLHc",
+          "name": "Zone floue 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 500,
+            "y": 300,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "zone",
+          "shape": "ellipse",
+          "w": 100,
+          "h": 60,
+          "mode": "pixelate",
+          "amount": 8
+        },
+        {
+          "id": "8Mcr0sxZYM0d",
+          "name": "Polygone 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 50,
+            "y": 50,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "shape",
+          "shape": "polygon",
+          "w": 50,
+          "h": 50,
+          "corner": 0,
+          "sides": 6,
+          "inner": 0.45,
+          "fill": "#ffcc33ff",
+          "stroke": { "paint": "#3a2a10ff", "width": 1, "join": "round", "cap": "round" }
+        }
+      ],
+      "timeline": null,
+      "stamps": {},
+      "assets": {
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+          "mime": "image/webp",
+          "w": 40,
+          "h": 30,
+          "bytes": 1234
+        }
+      },
+      "palette": { "primary": "#ffcc33ff", "secondary": "#3a2a10ff", "before": null, "recent": [] },
+      "view": { "grid": "off", "step": 16, "guides": true }
+    },
+    {
+      "v": 1,
+      "canvas": { "format": "square", "width": 1024, "height": 1024, "background": "#ffffffff" },
+      "layers": [
+        {
+          "id": "JHzjxkD7mx7K",
+          "name": "Étoile 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 200,
+            "y": 200,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [{ "kind": "shadow", "dx": 4, "dy": 6, "blur": 8, "colour": "#00000080" }],
+          "span": null,
+          "kind": "shape",
+          "shape": "star",
+          "w": 120,
+          "h": 100,
+          "corner": 0,
+          "sides": 5,
+          "inner": 0.45,
+          "fill": "#ffcc33ff",
+          "stroke": { "paint": "#3a2a10ff", "width": 3, "join": "round", "cap": "round" }
+        },
+        {
+          "id": "iLSBgfZIEjfo",
+          "name": "Texte 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 415,
+            "y": 115,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "text",
+          "text": "Score 12",
+          "font": "inter",
+          "size": 40,
+          "weight": 700,
+          "italic": false,
+          "align": "center",
+          "lineHeight": 1.16,
+          "boxWidth": null,
+          "fill": "#3a2a10ff",
+          "stroke": null
+        },
+        {
+          "id": "eDQFReT9g4C5",
+          "name": "Cœur",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 600,
+            "y": 500,
+            "rotation": 30,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "vector",
+          "items": [
+            {
+              "id": "uBm0dT61CSup",
+              "subpaths": [
+                {
+                  "nodes": [
+                    { "p": { "x": 0, "y": 35 }, "in": null, "out": { "x": -24, "y": -14 }, "kind": "corner" },
+                    {
+                      "p": { "x": -40, "y": -11.9 },
+                      "in": { "x": 0, "y": 17.5 },
+                      "out": { "x": 0, "y": -16.1 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": -20, "y": -35 },
+                      "in": { "x": -13.599999999999998, "y": 0 },
+                      "out": { "x": 12, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 0, "y": -19.6 },
+                      "in": { "x": -3.2, "y": -6.999999999999998 },
+                      "out": null,
+                      "kind": "corner"
+                    },
+                    {
+                      "p": { "x": 20, "y": -35 },
+                      "in": { "x": -12, "y": 0 },
+                      "out": { "x": 13.599999999999998, "y": 0 },
+                      "kind": "smooth"
+                    },
+                    {
+                      "p": { "x": 40, "y": -11.9 },
+                      "in": { "x": 0, "y": -16.1 },
+                      "out": { "x": 0, "y": 17.5 },
+                      "kind": "smooth"
+                    }
+                  ],
+                  "closed": true
+                }
+              ],
+              "fill": "#ffcc33ff",
+              "stroke": { "paint": "#3a2a10ff", "width": 2, "join": "round", "cap": "round" },
+              "rule": "nonzero"
+            }
+          ]
+        },
+        {
+          "id": "IiWB6rtcillg",
+          "name": "Encre 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 130.00099077004415,
+            "y": 20.00228876520622,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [
+            {
+              "op": "erase",
+              "pts": [-30.000990770044154, -0.0022887652062202335, 9.999009229955846, -0.0022887652062202335],
+              "size": 12,
+              "hardness": 0.8
+            }
+          ],
+          "effects": [],
+          "span": null,
+          "kind": "ink",
+          "strokes": [
+            {
+              "id": "26TnICWPVfxt",
+              "pts": [
+                -30.000990770044154, -10.00228876520622, -10.000990770044154, 9.99771123479378, 9.999009229955846,
+                -10.00228876520622, 29.999009229955846, 9.99771123479378
+              ],
+              "size": 8,
+              "colour": "#112233ff",
+              "smoothing": 0.5,
+              "thinning": 0.55
+            }
+          ]
+        },
+        {
+          "id": "hFaauugDatSS",
+          "name": "Image 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 300,
+            "y": 600,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": true
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "image",
+          "asset": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "w": 40,
+          "h": 30,
+          "crop": null
+        },
+        {
+          "id": "DteyYHnDyLHc",
+          "name": "Zone floue 1",
+          "hidden": false,
+          "locked": false,
+          "opacity": 1,
+          "t": {
+            "x": 500,
+            "y": 300,
+            "rotation": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "flipX": false,
+            "flipY": false,
+            "lockRatio": false
+          },
+          "mask": [],
+          "effects": [],
+          "span": null,
+          "kind": "zone",
+          "shape": "ellipse",
+          "w": 100,
+          "h": 60,
+          "mode": "pixelate",
+          "amount": 8
+        }
+      ],
+      "timeline": null,
+      "stamps": {},
+      "assets": {
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+          "mime": "image/webp",
+          "w": 40,
+          "h": 30,
+          "bytes": 1234
+        }
+      },
+      "palette": { "primary": "#ffcc33ff", "secondary": "#3a2a10ff", "before": null, "recent": [] },
+      "view": { "grid": "off", "step": 16, "guides": true }
+    }
+  ],
+  "recipes": {}
+}

@@ -31,7 +31,7 @@ type Opened = { role: ColourRole; advanced: boolean } | null;
 
 export function ColourBar() {
   const store = useEditorStore();
-  const palette = useEditor(s => s.history.present.palette);
+  const palette = useEditor(s => s.history.present.doc.palette);
   const [open, setOpen] = useState<Opened>(null);
   // the swaps seen (from any source: the button, X, an undo), to play the crossing again
   const [seen, setSeen] = useState({ palette, swaps: 0 });
@@ -42,7 +42,7 @@ export function ColourBar() {
 
   const apply = (f: (doc: DrawDocument) => DrawDocument, gesture?: string) => {
     const s = store.getState();
-    s.apply(f(s.history.present), { gesture });
+    s.apply(f(s.history.present.doc), { gesture });
   };
   const pick = (role: ColourRole, colour: Paint) => {
     picked.current = true;

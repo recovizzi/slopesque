@@ -3,7 +3,7 @@
 // fonts) —, masks as SVG masks, the shadow as `feDropShadow`, the blur as `feGaussianBlur`, the gradient as a linear
 // or radial gradient. The canvas' size, « Libre » cropped to its content like the other exports. What cannot be
 // written (`svgBlockers`, in French: the reasons the download menu shows) is left out: an image, an animation, a blur
-// zone, an effect without an SVG equivalent. Every text and attribute is escaped (svg/xml.ts).
+// zone, a composition (it is not vector: it renders frames), an effect without an SVG equivalent. Every text and attribute is escaped (svg/xml.ts).
 import { FORMATS } from '../formats.js';
 import { contentBounds, estimateText, type TextMeasure } from '../geometry/bounds.js';
 import type { DrawDocument, EffectKind, FontKey, Layer, Rect } from '../types.js';
@@ -54,6 +54,7 @@ export function svgBlockers(doc: DrawDocument): string[] {
     if (l.kind === 'image') reasons.add('Une image ne passe pas en SVG');
     if (l.kind === 'frames') reasons.add('Une animation ne passe pas en SVG');
     if (l.kind === 'zone') reasons.add('Une zone floue ne passe pas en SVG');
+    if (l.kind === 'comp') reasons.add('Une composition ne passe pas en SVG');
     for (const e of l.effects)
       if (!SVG_EFFECTS.includes(e.kind)) reasons.add(EFFECT_BLOCKERS[e.kind] ?? 'Un effet ne passe pas en SVG');
   }

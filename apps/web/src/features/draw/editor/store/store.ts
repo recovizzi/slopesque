@@ -14,6 +14,8 @@ import {
   undo,
   type DrawDocument,
   type DrawHistory,
+  PROJECT_LEVEL,
+  type Snapshot,
   type EditorProfile,
   type Id,
   type LayerKind,
@@ -146,8 +148,8 @@ function present(doc: DrawDocument, ids: readonly Id[]): readonly Id[] {
 export interface EditorInit {
   profile: EditorProfile;
   document: DrawDocument;
-  /** The undo steps to start with (kept with the work by the host), older first. */
-  past?: readonly DrawDocument[];
+  /** The undo steps to start with (kept with the work by the host), older first, each at its level. */
+  past?: readonly Snapshot[];
   blobs: DrawBlobs;
   tool: ToolId;
   renderer: DrawRenderer | null;
@@ -188,18 +190,19 @@ export function createEditorStore(init: EditorInit): EditorStore {
       const s = get();
       // « Libre » grows when its content goes past an edge (spec « Format Libre »), within the same step
       const doc = growCanvas('ok' in next ? next.doc : next, s.profile, measureText);
-      const history = push(s.history, doc, o.gesture ?? null);
+      // the editor stays at the project's level until it opens compositions (add-draw-motion M13)
+      const history = push(s.history, doc, PROJECT_LEVEL, o.gesture ?? null);
       if (history === s.history && !o.select) return true;
-      set({ history, selection: present(history.present, o.select ?? s.selection) });
+      set({ history, selection: present(history.present.doc, o.select ?? s.selection) });
       return true;
     },
     undo() {
-      const history = undo(get().history);
-      set({ history, selection: present(history.present, get().selection) });
+      const { history } = undo(get().history);
+      set({ history, selection: present(history.present.doc, get().selection) });
     },
     redo() {
-      const history = redo(get().history);
-      set({ history, selection: present(history.present, get().selection) });
+      const { history } = redo(get().history);
+      set({ history, selection: present(history.present.doc, get().selection) });
     },
     endGesture() {
       set({ history: endGesture(get().history) });
@@ -213,7 +216,7 @@ export function createEditorStore(init: EditorInit): EditorStore {
     },
     select(ids) {
       const s = get();
-      const next = present(s.history.present, ids);
+      const next = present(s.history.present.doc, ids);
       if (next.length !== s.selection.length || next.some((id, i) => id !== s.selection[i])) set({ selection: next });
     },
     addBlobs(blobs) {
@@ -222,7 +225,7 @@ export function createEditorStore(init: EditorInit): EditorStore {
     },
     settle(doc) {
       const history = replacePresent(get().history, doc);
-      if (history !== get().history) set({ history, selection: present(history.present, get().selection) });
+      if (history !== get().history) set({ history, selection: present(history.present.doc, get().selection) });
     },
     set,
   }));
@@ -232,9 +235,9 @@ export function createEditorStore(init: EditorInit): EditorStore {
 }
 
 /** The blobs the document and these steps reference (what its host keeps with it). */
-export function blobsOf(doc: DrawDocument, blobs: DrawBlobs, past: readonly DrawDocument[] = []): DrawBlobs {
+export function blobsOf(doc: DrawDocument, blobs: DrawBlobs, past: readonly Snapshot[] = []): DrawBlobs {
   const out = new Map<string, Blob>();
-  for (const d of [doc, ...past])
+  for (const d of [doc, ...past.map(p => p.doc)])
     for (const id of Object.keys(d.assets)) {
       const b = blobs.get(id);
       if (b) out.set(id, b);
@@ -243,7 +246,7 @@ export function blobsOf(doc: DrawDocument, blobs: DrawBlobs, past: readonly Draw
 }
 
 /** The undo steps its host may keep with the work: the newest `limits.keptHistory`, older first (0: none). */
-export function keptPast(history: DrawHistory, profile: EditorProfile): readonly DrawDocument[] {
+export function keptPast(history: DrawHistory, profile: EditorProfile): readonly Snapshot[] {
   const n = profile.limits.keptHistory;
   return n > 0 ? history.past.slice(-n) : [];
 }

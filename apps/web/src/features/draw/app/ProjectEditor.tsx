@@ -4,7 +4,7 @@
 // and the « envoyer » round (export/: the export window) —, each step saved with its kept steps (useSaver), at once on
 // Ctrl+S (a Toast says it is, or why not). Closing never asks: what changed is saved, then the home is back.
 import { useRef, useState } from 'react';
-import { FULL_PROFILE, type BlobId, type DrawDocument } from '@slopesque/draw';
+import { FULL_PROFILE, type BlobId, type DrawDocument, type Snapshot } from '@slopesque/draw';
 import { useStore } from '../../../app/store';
 import type { ReturnPath } from '../../apps/open';
 import { DrawEditor, type DrawEditorHandle } from '../editor';
@@ -17,7 +17,7 @@ export interface Editing {
   meta: ProjectMeta;
   doc: DrawDocument;
   /** Its kept undo steps, older first (none for a new project). */
-  past: readonly DrawDocument[];
+  past: readonly Snapshot[];
   blobs: ReadonlyMap<BlobId, Blob>;
   /** No thumbnail yet: saved once the editor can render it. */
   thumbless: boolean;

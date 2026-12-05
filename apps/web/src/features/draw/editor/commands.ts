@@ -27,7 +27,7 @@ export const idle = (c: Command, store: EditorStore) => c.kind === 'frames' && s
 
 export function runCommand(c: Command, store: EditorStore) {
   const s = store.getState();
-  const doc = s.history.present;
+  const doc = s.history.present.doc;
   const sel = s.selection;
   switch (c.kind) {
     case 'undo':

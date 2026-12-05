@@ -35,7 +35,7 @@ function Chips({ colours, current, onPick }: { colours: readonly Rgba[]; current
 
 export function Swatches({ role, onPick, onAdvanced, onClose }: SwatchesProps) {
   const store = useEditorStore();
-  const palette = useEditor(s => s.history.present.palette);
+  const palette = useEditor(s => s.history.present.doc.palette);
   const eyedropper = useEditor(s => toolById('eyedropper', toolsFor(s.profile)) !== undefined);
   const current = palette[role];
   const takeFromCanvas = () => {

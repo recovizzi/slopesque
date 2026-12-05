@@ -58,7 +58,7 @@ export function frameEntries(doc: DrawDocument, ids: readonly Id[]): FrameEntry[
   ];
 }
 
-const present = (store: EditorStore) => store.getState().history.present;
+const present = (store: EditorStore) => store.getState().history.present.doc;
 
 /** The strip's selection now. */
 export const stripSelection = (store: EditorStore) => selectedFrames(present(store), store.getState());
@@ -70,7 +70,7 @@ function chooseNew(store: EditorStore, ids: readonly Id[]) {
 
 export function runFrameAction(store: EditorStore, action: FrameAction): void {
   const s = store.getState();
-  const doc = s.history.present;
+  const doc = s.history.present.doc;
   const ids = selectedFrames(doc, s);
   switch (action) {
     case 'add': {
@@ -104,13 +104,13 @@ export function runFrameAction(store: EditorStore, action: FrameAction): void {
 /** « Durée… »: one delay for the selection (ms). */
 export function setSelectionDelay(store: EditorStore, ms: number) {
   const s = store.getState();
-  return s.apply(setDelays(s.history.present, stripSelection(store), ms, s.profile));
+  return s.apply(setDelays(s.history.present.doc, stripSelection(store), ms, s.profile));
 }
 
 /** Vitesse ×2 (`speed` 2) or ×0,5 on the selection. */
 export function setSelectionSpeed(store: EditorStore, speed: number) {
   const s = store.getState();
-  return s.apply(changeSpeed(s.history.present, stripSelection(store), speed, s.profile));
+  return s.apply(changeSpeed(s.history.present.doc, stripSelection(store), speed, s.profile));
 }
 
 /** A frame chosen on the strip (a click, the scrub; Maj: the span to it). */
@@ -120,7 +120,7 @@ export const pickFrame = (store: EditorStore, id: Id, shift = false) =>
 /** Lecture / pause (an animation of one frame does not play). */
 export function togglePlay(store: EditorStore) {
   const s = store.getState();
-  s.set({ playing: !s.playing && framesOf(s.history.present).length > 1 });
+  s.set({ playing: !s.playing && framesOf(s.history.present.doc).length > 1 });
 }
 
 export type FrameCommand = 'play' | 'prev' | 'next' | 'first' | 'last';
@@ -128,7 +128,7 @@ export type FrameCommand = 'play' | 'prev' | 'next' | 'first' | 'last';
 /** A key of the strip (Entrée, « , », « . », Début, Fin); false in a still document (the key goes on). */
 export function runFrameCommand(store: EditorStore, c: FrameCommand): boolean {
   const s = store.getState();
-  const frames = framesOf(s.history.present);
+  const frames = framesOf(s.history.present.doc);
   if (!frames.length || !s.frame) return false;
   if (c === 'play') togglePlay(store);
   else {
@@ -137,7 +137,7 @@ export function runFrameCommand(store: EditorStore, c: FrameCommand): boolean {
         ? frames[0].id
         : c === 'last'
           ? frames[frames.length - 1].id
-          : stepFrame(s.history.present, s.frame, c === 'next' ? 1 : -1);
+          : stepFrame(s.history.present.doc, s.frame, c === 'next' ? 1 : -1);
     if (to) pickFrame(store, to);
   }
   return true;
