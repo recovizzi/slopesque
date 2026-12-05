@@ -7,6 +7,8 @@
 // placed as a menu against a link (lib/floating.ts menuBox: just below it, its left edge on the link's).
 // Its surface: `.pop` (floating.css: fixed, at the floating windows' depth --z-pop, rounded, shadowed, clipped; hidden
 // with `hidden`); its background and border are its content's (the GIF window draws them, the emoji picker its own).
+// Opened from the glass (its anchor in a `.glass` or a `.glass-tone`): `.glass-tone`, what it holds in the glass's
+// colours (glass.css: a Menu dark, its text light — openspec ui-library, « Contrôles sur le verre »).
 // Props: anchor, onClose, maxW, maxH, fit, under, portal, onPlace, ref, className (its own look: `.gif-pop`), the div's
 // attributes.
 import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type Ref } from 'react';
@@ -14,6 +16,8 @@ import { createPortal } from 'react-dom';
 import { floatingBox, menuBox } from '../../lib/floating';
 import { cls } from '../cls';
 
+/** A glass surface, or what opened from one: what a Floating opened from it takes its colours from. */
+const GLASS = '.glass, .glass-tone';
 /** The view's sides kept free (lib/floating.ts: 8 px each). */
 const FIT_MARGIN = 16;
 
@@ -94,6 +98,8 @@ export function Floating({
     if (typeof ref === 'function') ref(node);
     else if (ref) ref.current = node;
   };
-  const win = <div ref={setRef} className={cls('pop', className)} {...rest} />;
+  // opened from the glass (its anchor on a glass surface, or in what opened from one): the glass's colours (glass.css)
+  const glass = anchor.closest(GLASS) !== null;
+  const win = <div ref={setRef} className={cls('pop', glass && 'glass-tone', className)} {...rest} />;
   return portal ? createPortal(win, document.body) : win;
 }

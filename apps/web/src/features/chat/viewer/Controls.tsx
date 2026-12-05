@@ -101,7 +101,7 @@ export function Controls(p: ControlsProps) {
               />
             }
           >
-            <Menu label="Télécharger">
+            <Menu label="Télécharger" tone="glass">
               {choices.map(c => (
                 <MenuItem
                   key={c.as}

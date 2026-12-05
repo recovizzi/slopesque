@@ -54,7 +54,12 @@ function HelpContent({
     </RulesSection>
   );
   return (
-    <RulesModal title="Dessin — l’aide" className="draw-help" onClose={() => store.getState().set({ help: false })}>
+    <RulesModal
+      title="Dessin — l’aide"
+      className="draw-help"
+      tone="glass"
+      onClose={() => store.getState().set({ help: false })}
+    >
       {section(PRINCIPLE_HELP)}
       {tools.map(t => (
         <RulesSection key={t.id} title={t.label}>

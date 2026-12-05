@@ -5,7 +5,8 @@
 // messages ») and in `countTone` (`danger` red by default, or `accent`). `shape="round"`: a circle; `tone="glass"`: on
 // the glass surface (glass.css: dark, translucent over the page blurred, light ink; the image viewer's controls).
 // `pressed`: a toggle (`aria-pressed`, tinted in the accent while true: a mark at the caret in the text editor's
-// tools); left out, no `aria-pressed`.
+// tools; on the glass, the accent itself, its icon in --accent-text — the tokens --pressed-bg, --pressed-ink);
+// left out, no `aria-pressed`.
 // CSS custom properties: none. Classes: `.icon-btn`, `.sm`, `.lg`, `.round`, `.glass`, `.has-count`.
 import type { ComponentProps } from 'react';
 import { cls } from '../cls';

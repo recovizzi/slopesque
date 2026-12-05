@@ -27,7 +27,7 @@ export function ExportWindow({ handle, name, info, format, back, onClose }: Expo
   const preview = usePreview(handle);
   const card = { handle, name, info, ...runner };
   return (
-    <Modal title="Exporter et envoyer" onClose={onClose} size="lg" className="dw-export" closeButton>
+    <Modal title="Exporter et envoyer" onClose={onClose} size="lg" className="dw-export" closeButton tone="glass">
       <div className="dw-export-grid">
         <div className="dw-export-side">
           <div className="dw-export-preview">{preview && <img src={preview} alt="Aperçu de l’export" />}</div>

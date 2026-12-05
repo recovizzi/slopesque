@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // The frame strip: only in an animated document; a click, Maj + click, « Tout »; the « ⋯ » acting on the selection;
-// the playback (fake timers) leaving the selection alone; the onion skin given to the engine; folded to a slider.
+// the playback (fake timers) leaving the selection alone; the onion skin given to the engine; folded to a slider; its
+// menu and « Durée… » window in the glass's colours, the window out of the band.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { EditorContext } from '../store/context';
@@ -77,11 +78,15 @@ describe('choosing frames', () => {
     ).toBe('true');
   });
 
-  test('« Durée… »: one delay for the selection', () => {
+  test('« Durée… »: one delay for the selection, in a window of the glass out of the strip', () => {
     const { strip, doc } = mount(3);
     fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur la sélection' }));
+    expect(screen.getByRole('menu', { name: 'Actions sur la sélection' }).closest('.glass-tone')).not.toBeNull();
     fireEvent.click(screen.getByRole('menuitem', { name: /Durée/ }));
     const window = screen.getByRole('dialog', { name: 'Durée de l’image 1' });
+    // the strip's backdrop filter would hold a fixed window inside the band
+    expect(strip.contains(window)).toBe(false);
+    expect(window.classList).toContain('glass-tone');
     fireEvent.change(within(window).getByRole('textbox'), { target: { value: '250' } });
     fireEvent.click(within(window).getByRole('button', { name: 'Appliquer' }));
     expect(doc().timeline?.frames.map(f => f.ms)).toEqual([250, 100, 100]);

@@ -78,6 +78,9 @@
   --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface)); /* a row or a tile under the pointer */
   --accent-tint: color-mix(in srgb, var(--accent) 12%, var(--surface)); /* a chosen row, a soft badge */
   --accent-line: color-mix(in srgb, var(--accent) 50%, var(--border)); /* the border of what is current */
+  /* a toggle pressed (IconButton pressed): its background and its icon — the glass sets the accent itself (glass.css) */
+  --pressed-bg: var(--accent-tint);
+  --pressed-ink: var(--accent);
   --ok-tint: color-mix(in srgb, var(--ok) 14%, var(--surface)); /* a gain */
   --danger-tint: color-mix(in srgb, var(--danger) 14%, var(--surface)); /* a loss */
 

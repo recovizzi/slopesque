@@ -2,7 +2,9 @@
 // close button in its head if asked (`.rules-head`), closed by Escape (useEscape: the drawer behind stays open) and
 // by a click on the backdrop. `as="form"`: a window whose buttons submit it. Its buttons: <ModalButtons> (one under
 // the other when they don't hold on a row); a line of text in it: `<p className="modal-text">`.
-// size: `sm` (380 px, the default), `md` (440), `lg` (560: the rules of a game, the activities).
+// size: `sm` (380 px, the default), `md` (440), `lg` (560: the rules of a game, the activities). `tone="glass"`: a
+// window opened from an overlay on the glass (Dessin's), in the glass's colours (`.glass-tone`, glass.css: dark, its
+// text light, its fields, buttons and lists following).
 // Focus (openspec ui-library, « Accessibilité des composants »): on opening, its first control (the head's ✕ only when
 // there is no other; a control already focused by `autoFocus` keeps it); Tab and Shift+Tab go round inside it; on
 // closing, the focus goes back to what had it before (its trigger), unless it has moved elsewhere meanwhile.
@@ -30,6 +32,8 @@ export interface ModalProps {
   role?: 'dialog' | 'alertdialog';
   /** Closed by Escape (default); false when the caller handles Escape itself. */
   escape?: boolean;
+  /** `glass`: opened from an overlay on the glass, in its colours. */
+  tone?: 'plain' | 'glass';
 }
 
 /** The control to focus on opening: the first one outside the head, else the ✕, else the window itself. */
@@ -50,6 +54,7 @@ export function Modal({
   onSubmit,
   role = 'dialog',
   escape = true,
+  tone = 'plain',
 }: ModalProps) {
   useEscape(onClose, escape);
   const [hold, trapTab] = useFocusTrap(firstControl);
@@ -70,7 +75,7 @@ export function Modal({
   );
   const props = {
     ref: hold,
-    className: cls('modal', size !== 'sm' && size, className),
+    className: cls('modal', size !== 'sm' && size, tone === 'glass' && 'glass-tone', className),
     role,
     'aria-modal': true,
     'aria-label': title,

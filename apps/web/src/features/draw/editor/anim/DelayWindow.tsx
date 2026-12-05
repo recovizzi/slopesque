@@ -25,6 +25,7 @@ export function DelayWindow({ onClose }: { onClose: () => void }) {
     <Modal
       title={`${one ? 'Durée de l’image' : 'Durée des images'} ${rangeText(doc, ids)}`}
       onClose={onClose}
+      tone="glass"
       as="form"
       onSubmit={e => {
         e.preventDefault();
