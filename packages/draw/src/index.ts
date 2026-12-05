@@ -122,6 +122,15 @@ export * from './anim/recipe.js';
 export * from './anim/comp-time.js';
 export * from './anim/motion.js';
 export * from './anim/pose.js';
+// the evolution (add-draw-motion M9b): eases, colours in OKLab, rotation, paths and texts on their way, the frame view
+export * from './anim/ease.js';
+export * from './colour-mix.js';
+export * from './anim/rotation.js';
+export { pathsFade, preparePaths, mixPaths, type PreparedPaths } from './anim/match.js';
+export * from './anim/text-motion.js';
+export { mixLayer, mixTransform, type Drawn, type Mixed, type MixContext } from './anim/interpolate.js';
+export * from './anim/frame-edit.js';
+export * from './ops/motion.js';
 export * from './anim/admission.js';
 export * from './anim/import.js';
 export { muxAnimatedWebp, readStillWebp, WebpMuxError } from './anim/webp-mux.js';
