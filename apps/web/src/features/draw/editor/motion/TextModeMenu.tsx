@@ -29,7 +29,7 @@ export function TextModeMenu({
       className="draw-banner-pop"
       trigger={
         <Button
-          size="sm"
+          size="xs"
           tone="glass"
           variant="ghost"
           aria-haspopup="menu"

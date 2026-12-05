@@ -488,7 +488,12 @@ l'image passe par `settleFrameEdit` (l'étape, toutes les étapes, le mouvement 
 actions de la frise sont bâties sur la vue du niveau (`on: 'level'`), le format sur le document (`on: 'root'`). Chaque
 niveau garde son image, sa sélection de frise, sa portée et ses calques choisis (`levels`) ; `enterLevel` /
 `leaveLevel` (`store/level-moves.ts` : sortir ajuste le parent, `fitParentTimeline`, en un pas) ; Annuler et Rétablir
-emmènent au niveau de leur pas.
+emmènent au niveau de leur pas. **L'évolution** a ses pièces dans `motion/` : « Faire évoluer » (le menu d'un calque, la
+barre de Sélection) et « Ajouter des images », le bandeau (étapes, amorti, sens et tours, mode d'un texte, ✕), les ◆ de
+la barre de plage, la pastille d'une modification refusée entre deux étapes, et son chemin sur une étape (le canal
+`motion` de l'aperçu : `engine/channels.ts` fond l'aperçu de l'outil et celui de l'évolution en un) ; ses actions
+(`motion/start.ts`) sont bâties sur la vue du niveau. Le texte d'une évolution (machine à écrire, fondu) est dessiné
+d'après le modèle (`drawnOfShown`, `fabric/drawn.ts`) ; le rendu hors écran suit la recette du niveau (`levelRecipe`).
 
 **Le moteur** est derrière une interface (`engine/types.ts`) : `DrawEngine` (la vue interactive : `mount`, `show(doc)`,
 `mode`, `select`, `preview`, `view`, `on(événements)`…) et `DrawRenderer` (les images hors écran : `still`, `layers`,

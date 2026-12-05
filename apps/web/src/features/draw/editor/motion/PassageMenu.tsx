@@ -83,7 +83,7 @@ export function PassageMenu({ layer, k, passage, compact }: PassageProps & { com
       className="draw-banner-pop"
       trigger={
         <Button
-          size="sm"
+          size="xs"
           tone="glass"
           variant="ghost"
           aria-haspopup="menu"

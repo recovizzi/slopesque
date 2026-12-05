@@ -48,7 +48,7 @@ export function EasesExample() {
     <div className="draw-figs">
       {EASE_ORDER.map(e => (
         <Fig key={e} w={60} h={42} caption={EASE_WORDS[e]}>
-          <g transform="scale(3)">
+          <g transform="translate(6 0) scale(3)">
             <path className="draw-fig-line" d={easePath(e)} vectorEffect="non-scaling-stroke" />
           </g>
         </Fig>

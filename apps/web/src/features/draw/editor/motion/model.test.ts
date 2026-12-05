@@ -119,7 +119,7 @@ describe('the GIF’s palette', () => {
 
 describe('an ease’s curve', () => {
   test('a Bézier from the bottom left to the top right; « D’un coup » a step', () => {
-    expect(easePath('linear')).toMatch(/^M1 12 C.* 19 4$/);
-    expect(easePath('hold')).toBe('M1 12 H16 V4 H19');
+    expect(easePath('linear')).toMatch(/^M1 12 C.* 15 2$/);
+    expect(easePath('hold')).toBe('M1 12 H12 V2 H15');
   });
 });
