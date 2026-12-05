@@ -16,6 +16,14 @@ export const PRINCIPLE_HELP: HelpSection = {
         {p.mix.vector || p.mix.raster ? ' Au-delà, on mixe : plusieurs calques deviennent un seul.' : ''} Annuler
         revient {p.limits.history} pas en arrière.
       </p>
+      {(p.imports.paste || p.imports.drop) && (
+        <p>
+          Colle (Ctrl+V) ou dépose une image : elle devient un calque. Un SVG garde ses formes, ses textes —
+          modifiables, dans la police de Dessin la plus proche — et ses images intégrées ; le reste est laissé de côté
+          et compté. Un projet pèse <b>{Math.round(p.limits.projectBytes / (1024 * 1024))} Mo au plus</b> : ce qui le
+          ferait dépasser est refusé.
+        </p>
+      )}
       <Note>Les raccourcis n’agissent que lorsque Dessin a le focus, jamais pendant que tu écris ailleurs.</Note>
     </>
   ),

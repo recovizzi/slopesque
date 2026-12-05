@@ -4,7 +4,8 @@
 // the result chosen. No jump: a picture is rendered in the plan's integer box, one pixel per board pixel (its side
 // at most the profile's), and placed exactly on that box; a pixelised layer is rendered straight then given back its
 // angle around its centre (`applyPixelise`). The document may change while a picture renders or paper.js loads:
-// the result is then dropped (it was made from another document). One mix at a time per editor.
+// the result is then dropped (it was made from another document), and so is one that would make the project
+// weigh more than its profile allows (import/budget.ts: its notice). One mix at a time per editor.
 import {
   applyBoolean,
   applyPixelise,
@@ -23,6 +24,7 @@ import {
 } from '@slopesque/draw';
 import { pictureAsset } from '../assets';
 import { measureText } from '../fonts/measure';
+import { withinBudget } from '../import/budget';
 import { combine } from '../geometry/boolean';
 import type { EditorStore } from '../store/store';
 import type { DrawBlobs } from '../types';
@@ -45,6 +47,7 @@ async function render(
 function settle(store: EditorStore, from: DrawDocument, doc: DrawDocument, id: Id | null, blobs?: DrawBlobs) {
   const s = store.getState();
   if (s.history.present !== from || doc === from) return false;
+  if (!withinBudget(store, doc, blobs)) return false; // past 40 MB: its notice, the project unchanged
   if (blobs) s.addBlobs(blobs);
   return s.apply(doc, { select: id ? [id] : [] });
 }

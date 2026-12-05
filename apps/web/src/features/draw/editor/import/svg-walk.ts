@@ -1,8 +1,9 @@
-// An SVG's tree read into our paths (openspec add-draw-app, « Importer, coller, déposer »: an SVG becomes vectors,
-// never an image). The walk reads only geometry and paint: the groups (`g`, `a`, `switch`, a nested `svg`) with
-// their transforms, the paths and the basic shapes, each with its fill (a colour, or a gradient of the file: its first
-// stop), its stroke (width scaled by the transforms, join, cap), its rule, its opacities folded into the colours. What
-// draws but can't be read (a text, an image, a `use`, a foreign object…) is left out and counted; what doesn't draw
+// An SVG's tree read into our paths, texts and pictures (openspec add-draw-app, « Importer, coller, déposer »: an SVG
+// becomes vectors, never an image of itself). The groups (`g`, `a`, `switch`, a nested `svg`) with their transforms, the
+// paths and the basic shapes, each with its fill (a colour, or a gradient of the file: its first stop), its stroke
+// (width scaled by the transforms, join, cap), its rule, its opacities folded into the colours; the `<text>`s (svg-text.ts)
+// and the `<image>`s that carry their picture as a `data:` URL (svg-image.ts). What draws but can't be read (another
+// image, a `use`, a foreign object…) is left out and counted; what doesn't draw
 // (definitions, metadata, the stylesheet) is passed silently. Nothing is fetched, no script exists here: the file was
 // sanitised first, and the walk never follows a reference outside the file.
 import {
@@ -28,7 +29,9 @@ import {
   type Subpath,
   type SvgPaint,
 } from '@slopesque/draw';
+import { readImage, type SvgImage } from './svg-image';
 import { cascade, ownStyle, stylesheet, type Style } from './svg-style';
+import { readText, type SvgText } from './svg-text';
 
 /** Containers walked into. */
 const GROUPS = new Set(['g', 'a', 'switch', 'svg']);
@@ -53,6 +56,9 @@ const SILENT = new Set([
 
 export interface SvgWalk {
   paths: Path[];
+  /** The texts and the pictures, in the order of the file (each one under what comes after it, as a layer). */
+  texts: SvgText[];
+  images: SvgImage[];
   /** Elements that draw but were left out. */
   ignored: number;
 }
@@ -115,6 +121,8 @@ export function walkSvg(root: Element, rootMatrix: Matrix): SvgWalk {
   const ids = byId(root);
   const rules = stylesheet([...root.querySelectorAll('style')].map(s => s.textContent ?? ''));
   const paths: Path[] = [];
+  const texts: SvgText[] = [];
+  const images: SvgImage[] = [];
   let ignored = 0;
 
   /** A gradient's first stop colour (following its `href` to the gradient it extends, once). */
@@ -186,6 +194,19 @@ export function walkSvg(root: Element, rootMatrix: Matrix): SvgWalk {
       for (const child of el.children) walk(child, style, here, opacity, false);
       return;
     }
+    if (name === 'text') {
+      const fill = paint(style, 'fill', opacity);
+      const text = readText(el, style, here, fill);
+      if (text) texts.push(text);
+      else if (fill && el.textContent?.trim() && style.visibility !== 'hidden') ignored++; // a text on a path…
+      return;
+    }
+    if (name === 'image') {
+      const image = readImage(el, here, opacity);
+      if (image) images.push(image);
+      else if (style.visibility !== 'hidden') ignored++; // an address elsewhere, another type
+      return;
+    }
     const shape = shapeOf(el);
     if (!shape) {
       ignored++;
@@ -196,7 +217,7 @@ export function walkSvg(root: Element, rootMatrix: Matrix): SvgWalk {
   };
 
   walk(root, {}, rootMatrix, 1, true);
-  return { paths, ignored };
+  return { paths, texts, images, ignored };
 }
 
 /** A property's value in an element's `style` attribute (a stop's colour, not one of the painting properties). */

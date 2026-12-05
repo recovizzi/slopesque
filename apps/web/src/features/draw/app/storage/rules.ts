@@ -2,12 +2,14 @@
 // § 11): 10 projects at most (the 11th asks to delete one, the least recently opened proposed: never silent), each
 // one deleted 30 days after its last OPENING, 40 MB at most per project. Pure: the stores (device.ts, memory.ts) and
 // the home apply them.
+import { PROJECT_BYTES } from '@slopesque/draw';
 
 export const MAX_PROJECTS = 10;
 export const KEEP_DAYS = 30;
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const KEEP_MS = KEEP_DAYS * DAY_MS;
-export const MAX_PROJECT_BYTES = 40 * 1024 * 1024;
+/** The model's limit (the profile's `limits.projectBytes`): the editor refuses an import past it, a save too. */
+export const MAX_PROJECT_BYTES = PROJECT_BYTES;
 /** Under this many days left, the home says it in orange. */
 export const SOON_DAYS = 7;
 

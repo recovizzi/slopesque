@@ -11,6 +11,7 @@ import {
   localBounds,
   makeImage,
   makeShape,
+  projectBytes,
   rasterBox,
   rectCorners,
   translateLayers,
@@ -138,5 +139,46 @@ describe('Pixelliser', () => {
     const store = storeOf({ ...doc, layers: [{ ...doc.layers[0], locked: true }] }, FULL_PROFILE, renderer);
     expect(await pixeliseLayer(store, doc.layers[0].id)).toBe(false);
     expect(rendered).toHaveLength(0);
+  });
+});
+
+describe('the project’s weight', () => {
+  /** A profile one byte short of what mixing every layer of `doc` makes the project weigh. */
+  async function tight(doc: DrawDocument) {
+    const roomy = storeOf(doc, FULL_PROFILE, fakeRenderer().renderer);
+    await mixLayers(
+      roomy,
+      doc.layers.map(l => l.id),
+    );
+    const after = roomy.getState();
+    return {
+      ...FULL_PROFILE,
+      limits: { ...FULL_PROFILE.limits, projectBytes: projectBytes(after.history.present, after.blobs) - 1 },
+    };
+  }
+
+  test('a mix that would make the project heavier than the profile allows: refused, said, unchanged', async () => {
+    const doc = withPicture();
+    const profile = await tight(doc);
+    const store = storeOf(doc, profile, fakeRenderer().renderer);
+    expect(
+      await mixLayers(
+        store,
+        doc.layers.map(l => l.id),
+      ),
+    ).toBe(false);
+    const s = store.getState();
+    expect(s.history.present).toBe(doc);
+    expect(s.history.past).toHaveLength(0);
+    expect(s.blobs.size).toBe(0);
+    expect(s.notice).toMatchObject({ refusal: { kind: 'bytes', limit: profile.limits.projectBytes } });
+  });
+
+  test('a pixelised layer too', async () => {
+    const doc = withPicture();
+    const small = { ...FULL_PROFILE, limits: { ...FULL_PROFILE.limits, projectBytes: projectBytes(doc) } };
+    const store = storeOf(doc, small, fakeRenderer().renderer);
+    expect(await pixeliseLayer(store, doc.layers[1].id)).toBe(false);
+    expect(store.getState().notice).toMatchObject({ refusal: { kind: 'bytes' } });
   });
 });

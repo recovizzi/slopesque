@@ -3,7 +3,7 @@
 // asked once, with its figures (« 212 images, 640 × 360 → … »), « Réduire la taille » checked, « une image sur deux »,
 // the cut said, « Image fixe (la première) »; a paste or a drop in the editor becomes an animated layer (the file kept
 // as an asset), the window answered through the store; a still canvas too large takes the first picture.
-import { ANIM_LIMITS, emptyDocument, type AnimInfo } from '@slopesque/draw';
+import { ANIM_LIMITS, emptyDocument, FULL_PROFILE, projectBytes, type AnimInfo } from '@slopesque/draw';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { EditorContext } from '../store/context';
@@ -84,6 +84,18 @@ describe('an animation pasted in the editor', () => {
     expect(doc.assets[layer.source!.asset]).toMatchObject({ mime: 'image/gif', w: 480, h: 270 });
     expect(s.blobs.get(layer.source!.asset)).toBe(file);
     expect(layer.t.scaleX).toBeCloseTo(320 / 480); // contained in the sticker
+  });
+
+  test('a file that would make the project weigh more than the profile allows: refused before it enters', async () => {
+    const doc = emptyDocument({ format: 'sticker', background: null, animated: false });
+    const profile = { ...FULL_PROFILE, limits: { ...FULL_PROFILE.limits, projectBytes: projectBytes(doc) + 10 } };
+    const store = storeOf(doc, profile);
+    const { decoder } = fakeDecoder({ w: 480, h: 270, count: 12, delays: delays(12, 0) });
+    expect(await importAnimation(store, gif(), decoder)).toBe('full');
+    const s = store.getState();
+    expect(s.history.present).toBe(doc);
+    expect(s.blobs.size).toBe(0);
+    expect(s.notice?.refusal).toMatchObject({ kind: 'bytes', limit: projectBytes(doc) + 10 });
   });
 
   test('past the limits: the window asks in the editor, its plan is taken', async () => {

@@ -6,7 +6,7 @@
 import { IMAGE_ERRORS, unsupportedFormat } from '@slopesque/shared';
 import { emptyDocument, FULL_PROFILE, toSvg, type Size } from '@slopesque/draw';
 import { sniffFile } from '../../../lib/image-file';
-import { addDrawing, ignoredLine, readSvg, type SvgDrawing } from '../editor';
+import { addSvg, ignoredLine, measureText, readSvg, type SvgDrawing } from '../editor';
 
 export interface Picture {
   blob: Blob;
@@ -27,11 +27,11 @@ export interface Picture {
 
 export const PICTURE_ERRORS = { notImage: 'Ce fichier n’est pas une image.' };
 
-/** The preview of an SVG's drawing: its vector layer written as an SVG (what will be in the project). */
+/** The preview of an SVG's drawing: its vectors and texts written as an SVG (its pictures are not drawn). */
 function drawingPreview(d: SvgDrawing): Blob {
   const blank = emptyDocument({ format: 'square', background: null, animated: false });
   const doc = { ...blank, canvas: { ...blank.canvas, width: d.width, height: d.height } };
-  const added = addDrawing(doc, d, FULL_PROFILE);
+  const added = addSvg(doc, d, new Map(), FULL_PROFILE, measureText);
   return new Blob([toSvg(added.ok ? added.doc : doc, {})], { type: 'image/svg+xml' });
 }
 

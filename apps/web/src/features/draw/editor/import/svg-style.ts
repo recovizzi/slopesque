@@ -1,5 +1,5 @@
 // The style of an SVG's elements, as far as Dessin reads it (openspec add-draw-app, « Importer, coller, déposer »): the
-// painting properties from, weakest first, the presentation attributes (`fill="red"`), the file's own stylesheet
+// painting and text properties from, weakest first, the presentation attributes (`fill="red"`), the file's own stylesheet
 // (`<style>`: the simple selectors — a tag, `.class`, `#id`, `tag.class`, in lists —, by specificity then order; what
 // an editor's export writes) and the `style` attribute; then inherited down the tree (`opacity` multiplied instead).
 // Nothing else of CSS: no @-rule, no combinator, no pseudo-class.
@@ -18,6 +18,11 @@ const PROPERTIES = [
   'color',
   'display',
   'visibility',
+  'font-family',
+  'font-size',
+  'font-weight',
+  'font-style',
+  'text-anchor',
 ] as const;
 export type StyleProperty = (typeof PROPERTIES)[number];
 export type Style = Partial<Record<StyleProperty, string>>;

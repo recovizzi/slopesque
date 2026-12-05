@@ -6,12 +6,14 @@ import type { DrawDocument, Id, Layer } from '../types.js';
 /** Why an operation was refused: the profile's layer limit (« 10 calques au plus (10/10) »), the strokes of one ink
  *  layer (`inkStrokes`), or one of its animation
  *  limits — the frames (`count`: the frames there would be), the total length (`ms`: the length there would be), the
- *  side of an animated canvas — or no animation at all in the profile. */
+ *  side of an animated canvas — or no animation at all in the profile. `bytes` is the project's weight limit
+ *  (`count`: what it would weigh). */
 export type Refusal =
   | { kind: 'layers' | 'inkStrokes'; limit: number; count: number }
   | { kind: 'frames'; limit: number; count: number }
   | { kind: 'duration'; limit: number; ms: number }
   | { kind: 'side'; limit: number; width: number; height: number }
+  | { kind: 'bytes'; limit: number; count: number }
   | { kind: 'animation' };
 
 /** The result of an operation that a limit may refuse (the others return the document). */
