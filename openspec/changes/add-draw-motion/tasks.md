@@ -11,13 +11,13 @@ d'isolation (une base, des seaux, un Redis et un décalage par agent).
 
 ## 1. M8b — Verre sombre durci, barres d'options à 360 px
 
-- [ ] 1.1 [web] `design/` : verre sombre à 82 %, `--muted` du verre à 90 % ; `.btn.xs[aria-pressed='true']` et le
+- [x] 1.1 [web] `design/` : verre sombre à 82 %, `--muted` du verre à 90 % ; `.btn.xs[aria-pressed='true']` et le
       bouton principal sur le verre lisent `--accent-text` ; `prefers-reduced-transparency` et `prefers-contrast: more` :
       verre opaque, sans flou ; tests ; `?kit` (captures avant / après sur un dessin blanc)
-- [ ] 1.2 [web] `Slider` : la valeur réserve la largeur de sa plus longue valeur ; dans une barre d'options, les
+- [x] 1.2 [web] `Slider` : la valeur réserve la largeur de sa plus longue valeur ; dans une barre d'options, les
       curseurs rétrécissent, puis le « ⋯ » de la barre ; chaque outil vérifié à 360 px et dans un panneau bas (le
       lissage « 60 » et « 100 » du pinceau) ; tests
-- [ ] 1.3 [e2e] Étape `draw/` : à 360 px et dans un panneau bas, pour chaque outil, aucun élément ne sort de sa barre
+- [x] 1.3 [e2e] Étape `draw/` : à 360 px et dans un panneau bas, pour chaque outil, aucun élément ne sort de sa barre
       d'options ; contraste mesuré du titre et des libellés sur une planche blanche (≥ 4,5:1)
 
 ## 2. M9a — Modèle v2 : schéma, migration, lentille, recette, limites
@@ -101,18 +101,18 @@ d'isolation (une base, des seaux, un Redis et un décalage par agent).
 
 ## 6. M11 — Interface givrée, bouton de thème, préférence, kit
 
-- [ ] 6.1 [web] Jetons du ton (`--glass-ink`, `--glass-muted`, opacités, flou, bordure, survol) et
+- [x] 6.1 [web] Jetons du ton (`--glass-ink`, `--glass-muted`, opacités, flou, bordure, survol) et
       `[data-glass='frost']` (`DESIGN.md` § 5.2) ; `glass.css` et `button.css` lisent les jetons sans les reposer ;
       tests
-- [ ] 6.2 [web] Audit de `--on-color` sous le verre → `--glass-ink` (`design/`, `strip.css`, `layers.css`,
+- [x] 6.2 [web] Audit de `--on-color` sous le verre → `--glass-ink` (`design/`, `strip.css`, `layers.css`,
       `editor.css`, `draw-home.css`) ; la frise à `--glass-opacity-strong`
-- [ ] 6.3 [web] Contexte `GlassTone` dans `design/` ; `Floating`, `Menu` et `Modal` en ton verre posent `data-glass` ;
+- [x] 6.3 [web] Contexte `GlassTone` dans `design/` ; `Floating`, `Menu` et `Modal` en ton verre posent `data-glass` ;
       `?kit` (section « Verre : sombre et givré » : fonds clair, sombre, photo) ; tests ; `LIBRARY_CLASSES` si besoin
-- [ ] 6.4 [web] Éditeur : props `glass`, `onGlassChange` ; le bouton de thème à gauche d'Aide (icône `glassTone`,
+- [x] 6.4 [web] Éditeur : props `glass`, `onGlassChange` ; le bouton de thème à gauche d'Aide (icône `glassTone`,
       infobulle, absent sans rappel) ; le moteur relit ses couleurs ; tests de composant
-- [ ] 6.5 [web] `Device.glass` (`lib/device.ts`, défaut et valeur inconnue) ; l'hôte Dessin la lit et l'enregistre
+- [x] 6.5 [web] `Device.glass` (`lib/device.ts`, défaut et valeur inconnue) ; l'hôte Dessin la lit et l'enregistre
       (`setDevice`) ; tests
-- [ ] 6.6 [web] `Breadcrumb` dans `design/composites/` (normal, compact avec points de niveau, action à sa suite) ;
+- [x] 6.6 [web] `Breadcrumb` dans `design/composites/` (normal, compact avec points de niveau, action à sa suite) ;
       `?kit` ; tests
 
 ## 7. M12 — L'Évolution dans l'éditeur

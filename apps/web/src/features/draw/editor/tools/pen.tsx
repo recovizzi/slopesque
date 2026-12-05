@@ -15,7 +15,7 @@ import {
   type PathNode,
 } from '@slopesque/draw';
 import { Switch } from '../../../../design';
-import { OptionSlider, type OptionsProps } from './option-parts';
+import { OptionSlider, OptionsMore, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
 import { PEN_IDLE, penDown, penKey, penMove, penShown, penUp, type PenDone, type PenState } from './pen-path';
 import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './types';
@@ -109,15 +109,19 @@ function PenOptionsBar({ compact }: OptionsProps) {
   return (
     <>
       <Switch label="Remplir" checked={o.fill} onChange={fill => set({ fill })} />
-      <OptionSlider
-        label="Contour"
-        value={o.stroke}
-        min={0}
-        max={40}
-        unit=" px"
-        compact={compact}
-        onChange={stroke => set({ stroke })}
-      />
+      <OptionsMore compact={compact}>
+        {inPanel => (
+          <OptionSlider
+            label="Contour"
+            value={o.stroke}
+            min={0}
+            max={40}
+            unit=" px"
+            compact={inPanel}
+            onChange={stroke => set({ stroke })}
+          />
+        )}
+      </OptionsMore>
     </>
   );
 }

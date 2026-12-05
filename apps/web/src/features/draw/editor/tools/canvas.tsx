@@ -17,7 +17,7 @@ import {
 import type { ReactNode } from 'react';
 import { Button, ColorPicker, Glass, Menu, MenuItem, Popover, Pressable, cls, cssVars } from '../../../../design';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
-import type { OptionsProps } from './option-parts';
+import { OptionsMore, type OptionsProps } from './option-parts';
 import { defineTool } from './types';
 
 const times = (w: number, h: number) => `${w} × ${h}`;
@@ -134,7 +134,7 @@ function CanvasOptions({ compact }: OptionsProps): ReactNode {
   return (
     <>
       <FormatMenu compact={compact} />
-      <Backgrounds />
+      <OptionsMore compact={compact}>{() => <Backgrounds />}</OptionsMore>
     </>
   );
 }

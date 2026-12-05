@@ -4,6 +4,7 @@
 // and its own submit button. The editor never imports its host, the panel's store or the network.
 import type { ReactNode, Ref } from 'react';
 import type { BlobId, DrawDocument, EditorProfile, Id, Snapshot } from '@slopesque/draw';
+import type { GlassTone } from '../../../design';
 
 /** The bytes of a document's assets, by id (images, frames sources, mixed or pixelised layers). */
 export type DrawBlobs = ReadonlyMap<BlobId, Blob>;
@@ -32,6 +33,11 @@ export interface DrawEditorProps {
   title?: ReactNode;
   /** The round « envoyer » button of the host, bottom right (the app: its export window). */
   send?: ReactNode;
+  /** The tone of the interface's glass (design/ `GlassTone`): `dark` (the default when absent) or `frost`. The root
+   *  wears it (`data-glass`), and what opens out of it in <body> (menus, windows) takes it. */
+  glass?: GlassTone;
+  /** The theme button, left of « Aide », asks for the other tone. Absent: the host imposes the tone, no button. */
+  onGlassChange?(tone: GlassTone): void;
   /** The handle, to render the work. */
   handle?: Ref<DrawEditorHandle>;
   /** What the editor has to say outside its overlay (a file pasted or dropped refused, « 3 éléments ignorés »): the

@@ -255,7 +255,13 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               `tone="glass"` ; il saute sous « réduire les animations »). Sur le verre, une seule règle (glass.css) :
               `.glass` et `.glass-tone` (ce qui s'ouvre du verre sans en être : Menu et Modal `tone="glass"`, un
               Floating ouvert depuis un bouton du verre, de lui-même) redéfinissent les jetons du thème (fond sombre,
-              texte clair, --pressed-bg / --pressed-ink à l'accent) que chaque pièce lit
+              texte clair, --pressed-bg / --pressed-ink à l'accent) que chaque pièce lit. Le ton du verre, sombre (défaut,
+              durci : 82 %, texte secondaire à 90 %) ou givré, vient de jetons (--glass-tint, --glass-ink, --glass-muted,
+              --glass-opacity, --glass-blur… de tokens.css) que `[data-glass='frost']` redéfinit sur un ancêtre ; les
+              pièces les lisent sans les reposer (--glass-ink est l'encre du verre, --on-color celle d'un fond coloré) ;
+              GlassToneProvider (le ton d'une interface : la racine de l'éditeur) est suivi par Floating, Menu et Modal en
+              ton verre, qui sortent de la racine dans <body> ; sans interface, le verre est sombre. Breadcrumb : le fil
+              d'Ariane (normal, compact) sur le verre
   game/       les pièces partagées par les activités et les applications : StageLayout (la scène : en-tête, zone,
               actions) et StageHead (titre, sous-ligne, minuteur, outils ; variantes compact et bar), PlayerName (le nom
               et ses marques : « (toi) », hôte, absence, spectateur, robot), Presence (l'absence), PlayerRow

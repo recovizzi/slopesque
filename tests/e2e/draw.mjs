@@ -16,6 +16,7 @@ import { small } from './draw/small.mjs';
 import { bigSvg, exportScroll, playAndMenus } from './draw/round3.mjs';
 import { eraser } from './draw/erase.mjs';
 import { mix } from './draw/mix.mjs';
+import { frost } from './draw/glass.mjs';
 import { keptUndo, none, saving } from './draw/round2.mjs';
 import { ink, points, text } from './draw/tools.mjs';
 
@@ -34,6 +35,7 @@ await keptUndo(L);
 const m = await L.open({ w: 1000, h: 620 });
 await openApp(m.frame);
 await saving(m);
+await frost(m);
 await none(m);
 await ink(m);
 await points(m);

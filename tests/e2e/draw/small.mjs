@@ -2,6 +2,7 @@
 // inside it, the layers in their pill; a rectangle can still be drawn.
 import { check, shot, until } from '../lib.mjs';
 import { inside, overflows } from '../run/helpers.mjs';
+import { contrastOverWhite, optionBars, smoothing } from './options.mjs';
 import { blank, boardArea, centre, drag, openApp, tool, toHome } from './setup.mjs';
 
 async function editorFits(p, name) {
@@ -38,6 +39,10 @@ async function editorFits(p, name) {
     (await pill.count()) === 1 && (await app.getByRole('region', { name: 'Calques' }).count()) === 0,
     `draw: ${name} — the layers in their pill, the panel closed until it is opened`,
   );
+  await optionBars(p, name);
+  await smoothing(p, name);
+  if (!name.startsWith('360')) await contrastOverWhite(p, name);
+  await p.page.keyboard.press('u'); // back to the shapes, what the rest of the step draws with
   await shot(p.page, `74-draw-${name.split(' ')[0]}`);
   if (name.startsWith('360')) await saveFailure(p, app);
   await toHome(p);

@@ -144,3 +144,35 @@
   border: 1px dashed var(--border);
   border-radius: var(--radius-lg);
 }
+/* the glass's two tones over three grounds (composites/GlassTones.tsx): a row per tone, a cell per ground; the grounds
+   are the worst a drawing gives (white, black) and a picture; the cell wears the tone as an interface would */
+.kit-tones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.kit-tone-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.kit-ground {
+  width: 250px;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+}
+.kit-ground.is-white {
+  background: var(--pure-white);
+}
+.kit-ground.is-black {
+  background: var(--pure-black);
+}
+.kit-ground.is-photo {
+  background: linear-gradient(120deg, var(--felt) 0 30%, var(--accent) 30% 60%, var(--warn) 60%);
+}
+.kit-tone-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+}

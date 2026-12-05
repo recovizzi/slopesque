@@ -8,7 +8,8 @@
 // Props: label (its accessible name), side, tone, className (placement, a hook for the e2e: `.choice-menu`), children.
 // `side="free"`: placed by its owner (FloatingMenu). `tone="glass"`: opened from a button on the glass but not inside
 // it (a round IconButton tone="glass"), the glass's colours (`.glass-tone`, glass.css: dark, its text light, its tick
-// an accent disc); inside a glass surface or a Floating opened from it, a Menu takes them by itself.
+// an accent disc) and the tone of the interface it is in (GlassTone); inside a glass surface or a Floating opened from it,
+// a Menu takes them by itself.
 // FloatingMenu: a Menu next to an element that is no button of its own (a link in a text): in a Floating rendered in
 // <body> (never cut by a scrolling list), just below the element (above when no room), left edges aligned, its
 // height its items'; its first item focused when it opens; Escape gives
@@ -19,6 +20,7 @@ import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 're
 import { cls } from '../cls';
 import { Icon, type IconName } from '../primitives/Icon';
 import { Floating } from './Floating';
+import { useGlassTone } from './GlassTone';
 
 export interface MenuProps {
   label?: string;
@@ -45,16 +47,20 @@ function arrows(e: KeyboardEvent<HTMLDivElement>) {
   items[step(items.indexOf(document.activeElement as HTMLElement), items.length)].focus();
 }
 
-export const Menu = ({ label, side = 'top', tone = 'plain', className, children }: MenuProps) => (
-  <div
-    className={cls('menu', side !== 'top' && side, tone === 'glass' && 'glass-tone', className)}
-    role="menu"
-    aria-label={label}
-    onKeyDown={arrows}
-  >
-    {children}
-  </div>
-);
+export function Menu({ label, side = 'top', tone = 'plain', className, children }: MenuProps) {
+  const glassTone = useGlassTone();
+  return (
+    <div
+      className={cls('menu', side !== 'top' && side, tone === 'glass' && 'glass-tone', className)}
+      data-glass={tone === 'glass' ? glassTone : null}
+      role="menu"
+      aria-label={label}
+      onKeyDown={arrows}
+    >
+      {children}
+    </div>
+  );
+}
 
 export function MenuItem({
   icon,

@@ -14,7 +14,7 @@
 }
 .slider-label {
   min-width: var(--slider-label-width, 0);
-  opacity: 0.8;
+  color: var(--muted); /* not an opacity: on the glass it would fall under 4,5:1 over a white drawing */
 }
 .slider > input[type='range'] {
   flex: 1;
@@ -34,13 +34,13 @@
   cursor: text;
 }
 button.slider-value {
-  opacity: 0.8;
+  color: var(--muted);
 }
 button.slider-value:hover:not(:disabled),
 button.slider-value:focus-visible {
   border-color: var(--border);
   background: var(--surface-2);
-  opacity: 1;
+  color: var(--text);
 }
 input.slider-value {
   border-color: var(--accent);

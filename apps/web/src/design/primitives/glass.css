@@ -11,19 +11,19 @@
    pressed) in the accent with its --accent-text icon, as the active tool. A Menu's tick is an accent disc there (the
    accent alone is too dark on the glass in the light theme). Its focus ring is light.
    An open menu or window lifts its glass above the other glass (z-index --z-pop).
-   Custom properties: --glass-opacity (the share of its tint, 72%; 100% = opaque). */
+   Custom properties: --glass-opacity (the share of its tint, 82%: hardened from 72% so that its text holds 4.5:1 over a pure white drawing; 100% = opaque). */
 .glass,
 .glass-tone {
-  color-scheme: dark;
-  --text: var(--on-color);
-  --muted: color-mix(in srgb, var(--on-color) 86%, transparent);
+  color-scheme: var(--glass-scheme);
+  --text: var(--glass-ink);
+  --muted: var(--glass-muted);
   --surface: var(--glass-tint);
-  --surface-2: color-mix(in srgb, var(--on-color) 18%, transparent);
-  --bg: color-mix(in srgb, var(--on-color) 10%, transparent);
-  --border: color-mix(in srgb, var(--on-color) 24%, transparent);
+  --surface-2: color-mix(in srgb, var(--glass-ink) 18%, transparent);
+  --bg: color-mix(in srgb, var(--glass-ink) 10%, transparent);
+  --border: color-mix(in srgb, var(--glass-ink) 24%, transparent);
   --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--glass-tint));
   --accent-tint: color-mix(in srgb, var(--accent) 34%, var(--glass-tint));
-  --accent-line: color-mix(in srgb, var(--accent) 60%, var(--on-color));
+  --accent-line: color-mix(in srgb, var(--accent) 60%, var(--glass-ink));
   --pressed-bg: var(--accent);
   --pressed-ink: var(--accent-text);
 }
@@ -31,20 +31,21 @@
   color: var(--text);
 }
 .glass {
-  background: color-mix(in srgb, var(--glass-tint) var(--glass-opacity, 72%), transparent);
-  backdrop-filter: blur(12px) saturate(1.4);
-  color: var(--on-color);
+  background: color-mix(in srgb, var(--glass-tint) var(--glass-opacity), transparent);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  color: var(--glass-ink);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--on-color) 16%, transparent),
+    inset 0 0 0 1px var(--glass-edge),
+    inset 0 1px 0 var(--glass-highlight),
     var(--shadow-pop);
 }
 .btn.ghost.glass {
-  background: var(--btn-bg, color-mix(in srgb, var(--glass-tint) var(--glass-opacity, 72%), transparent));
-  color: var(--btn-ink, var(--on-color));
+  background: var(--btn-bg, color-mix(in srgb, var(--glass-tint) var(--glass-opacity), transparent));
+  color: var(--btn-ink, var(--glass-ink));
 }
 .icon-btn.glass:not([aria-pressed='true']):hover,
 .btn.ghost.glass:hover {
-  background: color-mix(in srgb, var(--glass-tint), var(--on-color) 22%);
+  background: color-mix(in srgb, var(--glass-tint), var(--glass-ink) var(--glass-hover-share));
 }
 :is(.glass, .glass-tone) .menu svg.menu-check,
 .menu.glass-tone svg.menu-check {
@@ -55,18 +56,24 @@
 }
 .glass ::placeholder,
 .glass .rich-input:empty::before {
-  color: color-mix(in srgb, var(--on-color) 62%, transparent);
+  color: color-mix(in srgb, var(--glass-ink) 62%, transparent);
   opacity: 1;
 }
 .glass:focus-visible,
 .glass .icon-btn:focus-visible {
-  outline: 2px solid var(--on-color);
+  outline: 2px solid var(--glass-ink);
   outline-offset: 2px;
 }
 /* a glass surface that holds an open menu or floating window rises above the others (each glass is a stacking context
    of its own: what opens from one would sit under a glass placed later — Dessin's strip under the tools' menu) */
 .glass:has(.menu, .pop) {
   z-index: var(--z-pop);
+}
+/* less transparency or more contrast (the tokens: tokens.css make --glass-opacity 100 % and the blur 0): no filter at all */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass {
+    backdrop-filter: none;
+  }
 }
 @supports not (backdrop-filter: blur(1px)) {
   .glass {

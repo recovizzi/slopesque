@@ -152,7 +152,7 @@
 /* the title slot, on the editor's glass: the project's name (a click renames it) and, under it, its saving state */
 .dw-title {
   --dw-title-max: 240px; /* the name before its ellipsis */
-  --dw-title-warn: color-mix(in srgb, var(--warn) 70%, var(--on-color)); /* a failure, light enough on the glass */
+  --dw-title-warn: color-mix(in srgb, var(--warn) 70%, var(--glass-ink)); /* a failure, light enough on the glass */
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;

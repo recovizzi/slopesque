@@ -92,7 +92,7 @@
 }
 .btn.xs[aria-pressed='true'] {
   background: var(--accent);
-  color: var(--on-color);
+  color: var(--accent-text);
   border-color: var(--accent);
 }
 /* pressed above xs (Oui / Non): the chosen one framed in the text's colour, the others dimmed */

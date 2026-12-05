@@ -3,6 +3,7 @@
 // colours then the tool's options at the bottom left, the layers against the right edge above the round buttons, the
 // layer limit's message near the tools, the help. Its places: editor.css (`is-narrow`: 360 px; `is-low`: a low panel).
 import type { ReactNode } from 'react';
+import type { GlassTone } from '../../../../design';
 import { ReductionHost } from '../anim/ReductionHost';
 import { LayersPanel } from '../layers/LayersPanel';
 import { useEditor } from '../store/context';
@@ -24,13 +25,16 @@ export interface OverlayProps {
   onClose: () => void;
   narrow: boolean;
   low: boolean;
+  /** The glass's tone, and the theme button's request for the other (absent: no button). */
+  glass: GlassTone;
+  onGlassChange?(tone: GlassTone): void;
 }
 
-export function Overlay({ tools, title, send, saves, onClose, narrow, low }: OverlayProps) {
+export function Overlay({ tools, title, send, saves, onClose, narrow, low, glass, onGlassChange }: OverlayProps) {
   const tool = useEditor(s => s.tool);
   return (
     <>
-      <TopBar title={title} onClose={onClose} />
+      <TopBar title={title} onClose={onClose} glass={glass} onGlassChange={onGlassChange} />
       <ToolColumn tools={tools} />
       <LimitNote />
       <div className="draw-bottom">
