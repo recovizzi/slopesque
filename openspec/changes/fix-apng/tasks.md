@@ -16,4 +16,4 @@
 
 ## 4. Vérification
 
-- [ ] 4.1 [check] `openspec validate fix-apng --strict`, `pnpm check`, `pnpm build`, e2e `run` et `draw`
+- [x] 4.1 [check] `openspec validate fix-apng --strict`, `pnpm check`, `pnpm build`, e2e `run` et `draw`
