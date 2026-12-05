@@ -73,18 +73,18 @@ d'isolation (une base, des seaux, un Redis et un décalage par agent).
 
 ## 4. M9c — La composition dans le modèle
 
-- [ ] 4.1 [draw] `ops/comp.ts` : `compose` (un calque, plusieurs à même plage ; neutre, rien ne bouge ; frise copiée de
+- [x] 4.1 [draw] `ops/comp.ts` : `compose` (un calque, plusieurs à même plage ; neutre, rien ne bouge ; frise copiée de
       la plage avec de nouveaux `id`, calques recalés, étapes hors plage remplacées ; niveau fixe : une image ;
       refus : verrou, plages, profondeur, 40 calques, côté, profil) ; tests
-- [ ] 4.2 [draw] `rekeyLevel` (Dupliquer une composition), `setPlayback`, suppression d'un sous-arbre ;
+- [x] 4.2 [draw] `rekeyLevel` (Dupliquer une composition), `setPlayback`, suppression d'un sous-arbre ;
       `fitParentTimeline` (un parent fixe ou d'une image prend les durées) ; tests
-- [ ] 4.3 [draw] `mix/bake.ts` : `planMix` → `bake` pour ce qui varie dans le temps ; `planBake` (boîte sur toutes les
+- [x] 4.3 [draw] `mix/bake.ts` : `planMix` → `bake` pour ce qui varie dans le temps ; `planBake` (boîte sur toutes les
       images, groupes d'images identiques, plage couvrante), `applyBake` ; tests (rien ne bouge, compte qui baisse,
       cellules partagées)
-- [ ] 4.4 [draw] `planFreeze` / `applyFreeze` (`shiftOrigin` : transformation, masque et étapes recalés ; cellules par
+- [x] 4.4 [draw] `planFreeze` / `applyFreeze` (`shiftOrigin` : transformation, masque et étapes recalés ; cellules par
       les images du parent ; niveau fixe : une image) ; « Mixer dans l'animation » d'un calque qui évolue (tampons par
       état) et d'une composition (cellules à aplatir) ; tests
-- [ ] 4.5 [draw] Poids : l'estimation d'un mixage cuit et le refus de 40 Mo ; tests
+- [x] 4.5 [draw] Poids : l'estimation d'un mixage cuit et le refus de 40 Mo ; tests
 
 ## 5. M10 — La frise simplifiée
 
