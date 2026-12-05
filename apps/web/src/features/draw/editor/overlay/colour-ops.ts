@@ -82,7 +82,11 @@ export function applyAdvanced(
     kinds.includes(kind) ? (draft[kind].on ? e : null) : undefined;
   return applyEffects(d, ids, {
     glass: take('glass', draft.glass.effect),
-    gradient: take('gradient', { ...draft.gradient.effect, from: paintColour(p.primary), to: paintColour(p.secondary) }),
+    gradient: take('gradient', {
+      ...draft.gradient.effect,
+      from: paintColour(p.primary),
+      to: paintColour(p.secondary),
+    }),
     grain: take('grain', draft.grain.effect),
     blur: take('blur', draft.blur.effect),
     shadow: take('shadow', draft.shadow.effect),
