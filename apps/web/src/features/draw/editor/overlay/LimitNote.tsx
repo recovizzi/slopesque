@@ -55,7 +55,7 @@ export function LimitNote() {
   const profile = useEditor(s => s.profile);
   const doc = useFrameDoc();
   const label = notice && refusalLabel(notice.refusal);
-  if (!notice || !label) return null;
+  if (!notice || !label || notice.refusal.kind === 'between') return null; // between two steps: motion/BetweenChip.tsx
   const layers = notice.refusal.kind === 'layers' || notice.refusal.kind === 'allLayers';
   const mix = layers ? mixCandidates(doc, profile, notice.adding) : [];
   const close = () => store.getState().set({ notice: null });

@@ -64,13 +64,17 @@ export interface PreviewMark {
   fill: boolean;
 }
 
-/** An evolving layer's way, shown on one of its steps (add-draw-motion § 11; M12 draws it and may add to it:
+/** An evolving layer's way, shown on one of its steps (add-draw-motion § 5.1, § 11; motion/model.ts makes it,
  *  fabric/motion.ts paints it over the layers, in the theme's colours). The other step's ghost is a preview layer. */
 export interface MotionPreview {
   /** The centre's trajectory, one point per frame (document px): the spacing shows the ease. */
   path: readonly Pt[];
-  /** The rotation's arc around the centre: from `from` (degrees), turning by `sweep` (signed, turns included). */
-  arc: { centre: Pt; radius: number; from: number; sweep: number } | null;
+  /** The rotation's arc around the layer's origin, an arrow at its end: from `from` (degrees, the layer's up being
+   *  0, clockwise), turning by `sweep` (signed, turns included: more than a turn is a circle and its `words`, « 1 tour
+   *  + 90° »). */
+  arc: { centre: Pt; radius: number; from: number; sweep: number; words: string | null } | null;
+  /** The accent border around the board (document px): the frame shown is a step. */
+  border: Rect | null;
 }
 
 /** What a tool shows while it draws, never part of the document: layers being made, the guides it snapped to, marks. */
@@ -80,7 +84,7 @@ export interface Preview {
   /** Points to show with their handles, in document coordinates (the pen's path being drawn); `chosen`: the one lit. */
   nodes?: { nodes: readonly PathNode[]; chosen: number | null };
   marks?: readonly PreviewMark[];
-  /** An evolving layer's trajectory and rotation arc (add-draw-motion M12). */
+  /** An evolving layer's way: its trajectory, its rotation's arc, the board's border (add-draw-motion § 11). */
   motion?: MotionPreview;
 }
 

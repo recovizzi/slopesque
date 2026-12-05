@@ -5,6 +5,7 @@ import { frameIndex, svgBlockers, toSvg, type DrawDocument } from '@slopesque/dr
 import { encodeApng, encodeGif, encodeWebp, estimateWebp, type FrameRendering } from './anim/encode';
 import { workerGif } from './anim/gif';
 import { measureText } from './fonts/measure';
+import { middleFrames } from './motion/model';
 import { svgFonts } from './fonts/svg-fonts';
 import { stillBox } from './still';
 import type { DrawRenderer } from './engine/types';
@@ -35,6 +36,7 @@ function rendering(store: EditorStore, renderer: DrawRenderer, maxSide: number |
   const blobs = blobsOf(doc, store.getState().blobs);
   return {
     frames: doc.timeline?.frames ?? [],
+    middles: middleFrames(doc),
     picture: (frame, type) => renderer.still(doc, blobs, { maxSide, type, quality: ANIMATION_QUALITY, frame }),
     pixels: frame => renderer.pixels(doc, blobs, { maxSide, frame }),
   };

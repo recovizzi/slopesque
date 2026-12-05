@@ -31,6 +31,7 @@ import {
 } from '@slopesque/draw';
 import type { Reapply, Flash } from '../anim/reapply';
 import type { ReductionAsk } from '../anim/reduction';
+import type { EvolveAsk } from '../motion/start';
 import type { Scope } from '../anim/scope';
 import type { FrameThumbs } from '../anim/thumbs';
 import type { ChosenNode, DrawEngine, DrawRenderer } from '../engine/types';
@@ -126,6 +127,9 @@ export interface EditorState {
   /** An imported animation past the limits: the reduction window open on it (anim/reduction.ts; set by
    *  `store.setState`). */
   reduction: ReductionAsk | null;
+  /** « Faire évoluer » on fewer than 3 frames: the window « Ajouter des images » open on it (motion/start.ts; set by
+   *  `store.setState`). */
+  evolveAsk: EvolveAsk | null;
 }
 
 export interface EditorActions {
@@ -223,6 +227,7 @@ export function createEditorStore(init: EditorInit): EditorStore {
     stroke: null,
     thumbs: null,
     reduction: null,
+    evolveAsk: null,
 
     apply(next, o = {}) {
       const s = get();
