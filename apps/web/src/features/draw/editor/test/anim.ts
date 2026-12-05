@@ -1,6 +1,6 @@
 // Test helpers of the animation: animated documents, bitmaps that only count their closing, a decoder without a
-// worker, hand-built still WebP files (a VP8L header: enough for the muxer's container).
-import { addFrame, emptyDocument, FULL_PROFILE, type DrawDocument, type Id } from '@slopesque/draw';
+// worker, hand-built still WebP and PNG files (a VP8L header, an IDAT of two bytes: enough for the muxers' containers).
+import { addFrame, crc32, emptyDocument, FULL_PROFILE, type DrawDocument, type Id } from '@slopesque/draw';
 import { storeOf } from './docs';
 import type { DecodedInfo, FrameDecoder } from '../anim/decode';
 
@@ -62,6 +62,24 @@ export function stillWebp(w: number, h: number): Uint8Array<ArrayBuffer> {
   const vp8l = [0x2f, ...le((w - 1) | ((h - 1) << 14), 4), 0xbb, 0xcc];
   const body = [...ascii('VP8L'), ...le(vp8l.length, 4), ...vp8l, 0];
   return new Uint8Array([...ascii('RIFF'), ...le(4 + body.length, 4), ...ascii('WEBP'), ...body]);
+}
+
+const be32 = (n: number) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+const pngChunk = (tag: string, data: number[]) => [
+  ...be32(data.length),
+  ...ascii(tag),
+  ...data,
+  ...be32(crc32(new Uint8Array([...ascii(tag), ...data]))),
+];
+
+/** A still PNG of w × h (RGBA 8 bits): IHDR, one IDAT of two bytes (never inflated by the muxer), IEND. */
+export function stillPng(w: number, h: number): Uint8Array<ArrayBuffer> {
+  return new Uint8Array([
+    ...[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+    ...pngChunk('IHDR', [...be32(w), ...be32(h), 8, 6, 0, 0, 0]),
+    ...pngChunk('IDAT', [0xaa, 0xbb]),
+    ...pngChunk('IEND', []),
+  ]);
 }
 
 /** The chunks of a RIFF file: their tags and payloads, in order. */

@@ -168,6 +168,43 @@ describe('muxing an animated WebP', () => {
     expect(out[4] | (out[5] << 8)).toBe(out.length - 8);
   });
 
+  it('twelve frames of 100 ms read back: animated, looping forever, each ANMF its own frame’s picture, in order', () => {
+    // what the browser writes: lossy, lossy with alpha (VP8X + ALPH), lossless; frames told apart by their last byte
+    const kinds = [
+      (i: number) => riff(chunk('VP8 ', [...vp8(4, 3).slice(0, -1), i])),
+      (i: number) => riff(chunk('VP8X', vp8x(4, 3, 0x10)), chunk('ALPH', [i]), chunk('VP8 ', vp8(4, 3))),
+      (i: number) => riff(chunk('VP8L', [...vp8l(4, 3, true).slice(0, -1), i])),
+    ];
+    const frames = Array.from({ length: 12 }, (_, i) => ({ webp: kinds[i % 3]!(i), ms: 100 }));
+    const out = muxAnimatedWebp(frames, options);
+    const read = (o: number) => ({
+      tag: String.fromCharCode(...out.subarray(o, o + 4)),
+      size: out[o + 4]! | (out[o + 5]! << 8) | (out[o + 6]! << 16) | (out[o + 7]! << 24),
+    });
+    const top: { tag: string; at: number; size: number }[] = [];
+    for (let o = 12; o < out.length;) {
+      const c = read(o);
+      top.push({ ...c, at: o + 8 });
+      o += 8 + c.size + (c.size & 1);
+    }
+    expect(top.map(c => c.tag)).toEqual(['VP8X', 'ANIM', ...Array<string>(12).fill('ANMF')]);
+    expect(out[top[0]!.at]! & 0x12).toBe(0x12); // animation and alpha
+    expect([out[top[1]!.at + 4], out[top[1]!.at + 5]]).toEqual([0, 0]); // loop forever
+    top.slice(2).forEach((c, i) => {
+      const d = out.subarray(c.at, c.at + c.size);
+      expect(d[12]! | (d[13]! << 8) | (d[14]! << 16)).toBe(100);
+      // the frame's image chunks as the still had them
+      const still = readStillWebp(frames[i]!.webp);
+      let o = 16;
+      for (const s of still.chunks) {
+        expect(read(c.at + o).tag).toBe(s.tag);
+        expect([...d.subarray(o + 8, o + 8 + s.data.length)]).toEqual([...s.data]);
+        o += 8 + s.data.length + (s.data.length & 1);
+      }
+      expect(o).toBe(c.size);
+    });
+  });
+
   it('refuses malformed input with a typed error', () => {
     fails('no-frames', () => muxAnimatedWebp([], options));
     fails('bad-size', () => muxAnimatedWebp([{ webp: lossy, ms: 1 }], { ...options, width: 0 }));

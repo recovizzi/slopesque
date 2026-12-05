@@ -1,11 +1,12 @@
-// The animated outputs' orchestration (add-draw-app 4.10), on a fake renderer: every frame rendered once, in order;
-// the stills assembled into one animated WebP that parses back (VP8X animated, ANIM looping, one ANMF per frame with
-// its delay and the still's VP8L); the GIF's palette from one frame in eight, then every frame with its delay, the
-// writer closed even on a failure; the WebP's weight estimated from a few frames.
+// The animated outputs' orchestration (add-draw-app 4.10, 6.9), on a fake renderer: every frame rendered once, in
+// order; the stills assembled into one animated WebP that parses back (VP8X animated, ANIM looping, one ANMF per frame
+// with its delay and the still's VP8L), or the PNG stills into one APNG (acTL, an fcTL per frame with its delay); the
+// GIF's palette from one frame in eight, then every frame with its delay, the writer closed even on a failure; the
+// WebP's weight estimated from a few frames.
 import { describe, expect, test } from 'vitest';
 import type { Frame } from '@slopesque/draw';
-import { riffChunks, stillWebp } from '../test/anim';
-import { encodeGif, encodeWebp, estimateWebp, gifSamples, type FrameRendering } from './encode';
+import { riffChunks, stillPng, stillWebp } from '../test/anim';
+import { encodeApng, encodeGif, encodeWebp, estimateWebp, gifSamples, type FrameRendering } from './encode';
 import type { GifWriter } from './gif';
 
 const frames = (n: number): Frame[] => Array.from({ length: n }, (_, i) => ({ id: `f${i}`, ms: 100 + 10 * i }));
@@ -14,7 +15,10 @@ function rendering(n: number) {
   const asked: string[] = [];
   const r: FrameRendering = {
     frames: frames(n),
-    webp: id => (asked.push(`webp:${id}`), Promise.resolve(new Blob([stillWebp(6, 4)], { type: 'image/webp' }))),
+    picture: (id, type) =>
+      type === 'image/webp'
+        ? (asked.push(`webp:${id}`), Promise.resolve(new Blob([stillWebp(6, 4)], { type })))
+        : (asked.push(`png:${id}`), Promise.resolve(new Blob([stillPng(6, 4)], { type }))),
     pixels: id => {
       asked.push(`px:${id}`);
       return Promise.resolve({ data: new Uint8ClampedArray(4), width: 1, height: 1, colorSpace: 'srgb' });
@@ -55,6 +59,28 @@ describe('the animated WebP', () => {
     expect(asked).toEqual(['webp:f0', 'webp:f6', 'webp:f13', 'webp:f20', 'webp:f26', 'webp:f33']);
     const real = await encodeWebp(r);
     expect(Math.abs(bytes - real.size)).toBeLessThanOrEqual(40);
+  });
+});
+
+describe('the APNG', () => {
+  test('each frame rendered once as a PNG, then muxed: acTL, an fcTL per frame with its delay, looping forever', async () => {
+    const { r, asked } = rendering(3);
+    const progress: number[] = [];
+    const blob = await encodeApng(r, p => progress.push(p));
+    expect(asked).toEqual(['png:f0', 'png:f1', 'png:f2']);
+    expect(progress).toEqual([1 / 3, 2 / 3, 1]);
+    const b = new Uint8Array(await blob.arrayBuffer());
+    const view = new DataView(b.buffer);
+    const tags: string[] = [];
+    const delays: number[] = [];
+    for (let o = 8; o < b.length; o += 12 + view.getUint32(o)) {
+      const tag = String.fromCharCode(...b.subarray(o + 4, o + 8));
+      tags.push(tag);
+      if (tag === 'acTL') expect([view.getUint32(o + 8), view.getUint32(o + 12)]).toEqual([3, 0]);
+      if (tag === 'fcTL') delays.push(view.getUint16(o + 8 + 20) / view.getUint16(o + 8 + 22));
+    }
+    expect(tags).toEqual(['IHDR', 'acTL', 'fcTL', 'IDAT', 'fcTL', 'fdAT', 'fcTL', 'fdAT', 'IEND']);
+    expect(delays).toEqual([0.1, 0.11, 0.12]);
   });
 });
 

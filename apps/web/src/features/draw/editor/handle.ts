@@ -1,8 +1,8 @@
 // The handle the host gets (design.md § 4): the document as it is, what it is made of (for the export window), and
-// its pictures — the still from the off-screen renderer, the SVG of a vector work, an animation's animated WebP or GIF
-// (anim/encode.ts), each frame from the renderer.
+// its pictures — the still from the off-screen renderer, the SVG of a vector work, an animation's animated WebP, APNG
+// or GIF (anim/encode.ts), each frame from the renderer.
 import { frameIndex, svgBlockers, toSvg, type DrawDocument } from '@slopesque/draw';
-import { encodeGif, encodeWebp, estimateWebp, type FrameRendering } from './anim/encode';
+import { encodeApng, encodeGif, encodeWebp, estimateWebp, type FrameRendering } from './anim/encode';
 import { workerGif } from './anim/gif';
 import { measureText } from './fonts/measure';
 import { svgFonts } from './fonts/svg-fonts';
@@ -34,7 +34,7 @@ function rendering(store: EditorStore, renderer: DrawRenderer, maxSide: number |
   const blobs = blobsOf(doc, store.getState().blobs);
   return {
     frames: doc.timeline?.frames ?? [],
-    webp: frame => renderer.still(doc, blobs, { maxSide, type: 'image/webp', quality: ANIMATION_QUALITY, frame }),
+    picture: (frame, type) => renderer.still(doc, blobs, { maxSide, type, quality: ANIMATION_QUALITY, frame }),
     pixels: frame => renderer.pixels(doc, blobs, { maxSide, frame }),
   };
 }
@@ -56,7 +56,8 @@ export function editorHandle(store: EditorStore, renderer: DrawRenderer): DrawEd
     animation: o => {
       const r = rendering(store, renderer, o.maxSide);
       if (!r.frames.length) return Promise.reject(new Error('animation: a still work'));
-      return o.as === 'gif' ? encodeGif(r, workerGif(), o.onProgress) : encodeWebp(r, o.onProgress);
+      if (o.as === 'gif') return encodeGif(r, workerGif({ dither: o.dither }), o.onProgress);
+      return o.as === 'apng' ? encodeApng(r, o.onProgress) : encodeWebp(r, o.onProgress);
     },
     animationWeight: o => estimateWebp(rendering(store, renderer, o.maxSide)),
     svg: async () => {

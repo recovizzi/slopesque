@@ -27,7 +27,7 @@ forme → chemin, nœuds de Bézier, aimantation à la grille et aux repères, c
 « contenue » avec sa rotation) ; les **couleurs** (principale et secondaire selon le genre, échange, bascule noir et
 blanc qui rend les couleurs d'avant, nuancier et fonds par défaut) ; le **contour d'un trait** (perfect-freehand) et
 des traits de masque ; le **plan d'un mixage** ; la **frise** (images, plages, visibilité, tampons, limites
-d'admission) ; le **multiplexeur WebP animé** (octets en entrée, octets en sortie) ; le **sérialiseur SVG** d'un
+d'admission) ; les **multiplexeurs WebP animé et APNG** (octets en entrée, octets en sortie) ; le **sérialiseur SVG** d'un
 document vectoriel ; le **profil d'éditeur** (§ 5). Dépendances : `@slopesque/shared` (formes des cartes), zod,
 perfect-freehand. Construit et testé comme `engines` (tsc, Vitest).
 
@@ -352,8 +352,28 @@ Précisions du paquet (encre, gomme, mixage, SVG) :
   de progression. Le rendu donne chaque image (`DrawRenderer.still({ frame })`, `pixels` pour le GIF) ; la poignée
   `animation({ maxSide, as: 'webp' | 'gif', onProgress })` (0 → 1) et `animationWeight({ maxSide })` : la taille
   **estimée** des cartes (≈ : six images réparties, leur moyenne fois le nombre d'images, plus l'enveloppe),
-  l'animation n'étant rendue qu'à l'envoi ou au téléchargement. Rejeté : un encodeur WASM (la CSP), un APNG (sharp n'en garde qu'une image), un GIF envoyé (double
+  l'animation n'étant rendue qu'à l'envoi ou au téléchargement. Rejeté : un encodeur WASM (la CSP), un APNG envoyé (sharp n'en garde qu'une image), un GIF envoyé (double
   perte).
+- **Télécharger (retours du 2026-12-05)** : `as: 'webp' | 'apng' | 'gif'` (le GIF avec `dither`). Le WebP animé
+  téléchargé est le même assemblage que l'envoi : ses octets (`VP8X` animé, `ANIM` en boucle, un `ANMF` par image et
+  sa durée) et son décodage par le navigateur (`ImageDecoder` : les 14 images, leurs 100 ms, des images qui changent)
+  sont vérifiés par l'e2e. Le « WebP animé resté fixe » des premiers essais n'a pas été reproduit dans Chromium ni
+  Firefox (le fichier y joue) : une visionneuse d'images du système qui n'en montre que la première image est la cause
+  la plus probable ; la carte le dit.
+- **APNG : notre multiplexeur** (`packages/draw/src/anim/apng-mux.ts`), comme pour le WebP : chaque image est un PNG
+  fixe du navigateur (`toBlob('image/png')`, déjà compressé) ; on n'en garde que l'`IHDR` (de la première, les autres
+  doivent l'avoir pareil), ses morceaux de couleur (`sRGB`…) et ses `IDAT`, recopiés tels quels (`IDAT` pour la
+  première, `fdAT` numérotés pour les suivantes), avec `acTL` (boucle sans fin) et un `fcTL` par image (sa durée en
+  ms / 1000, `dispose NONE`, `blend SOURCE` : chaque image remplace tout, transparence comprise) et le CRC-32 de chaque
+  morceau. ≈ 180 lignes, aucune dépendance, aucun pixel recompressé. Écartés : **UPNG.js** (MIT, ≈ 10 Ko + pako
+  ≈ 45 Ko : il redécode et recompresse chaque image, et quantifie par défaut), **apng-js** (lecture seulement), un
+  encodeur WASM (la CSP). Testé octet par octet (ordre, numéros, CRC contre `zlib.crc32` de Node) et décodé par
+  Chromium (`ImageDecoder`, e2e).
+- **GIF tramé** (`editor/anim/dither.ts`, dans le worker) : Floyd–Steinberg en serpentin contre la palette commune ;
+  un pixel déjà d'une couleur de la palette (à 3 près par canal : la quantification fait la moyenne d'un aplat et de
+  ses quelques pixels lissés) la prend sans transmettre d'erreur, un pixel transparent prend l'indice transparent :
+  les aplats restent nets, les dégradés perdent leurs bandes. La couleur la plus proche passe par un cache de
+  32 × 64 × 32 cases gardé d'image en image. « Tramage » l'enlève (gifenc seul, au plus proche).
 
 ### 10. Ouvrir une application avec une demande (`features/apps/open.ts`)
 
