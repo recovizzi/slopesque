@@ -36,24 +36,33 @@ export async function evolution(p) {
     'draw: « Fin ◆ » pressed',
   );
 
-  // on the Fin, the rectangle moved to the right: the first and the last thumbnails differ
-  await drag(p, [
-    { x: c.x - 90, y: c.y },
-    { x: c.x + 90, y: c.y },
-  ]);
+  // on the Fin, the rectangle moved 100 px to the right (by the keys: the board was fitted again when the strip came):
+  // the Fin's thumbnail changes, the Début's does not (the frames are computed)
   const thumbs = strip(app).locator('.draw-frame img');
-  const [first, last] = [thumbs.first(), thumbs.last()];
-  await first.scrollIntoViewIfNeeded();
-  await p.page.waitForTimeout(600);
-  const box = async t => {
+  const thumb = async t => {
+    await t.scrollIntoViewIfNeeded();
+    await p.page.waitForTimeout(400);
     const b = await t.boundingBox();
-    return { x: Math.round(b.x), y: Math.round(b.y), width: Math.round(b.width), height: Math.round(b.height) };
+    return grab(p, {
+      x: Math.round(b.x),
+      y: Math.round(b.y),
+      width: Math.round(b.width),
+      height: Math.round(b.height),
+    });
   };
-  const a = await grab(p, await box(first));
-  await last.scrollIntoViewIfNeeded();
-  await p.page.waitForTimeout(300);
-  const b = await grab(p, await box(last));
-  check(differ(a, b) > 20, 'draw: the Début’s thumbnail and the Fin’s differ (the frames are computed)');
+  const [start0, end0] = [await thumb(thumbs.first()), await thumb(thumbs.last())];
+  await app.locator('.draw-editor').focus();
+  for (let i = 0; i < 10; i++) await p.page.keyboard.press('Shift+ArrowRight');
+  check(
+    await until(async () => (await banner.count()) === 1),
+    'draw: moved on the Fin — still chosen, the banner stays',
+  );
+  await p.page.waitForTimeout(800);
+  const [start1, end1] = [await thumb(thumbs.first()), await thumb(thumbs.last())];
+  check(
+    differ(end0, end1) > 20 && differ(start0, start1) < 20,
+    'draw: the Fin’s thumbnail follows the move, the Début’s stays (the frames are computed)',
+  );
   await shot(p.page, '79a-draw-evolution-end');
 
   await banner.getByRole('button', { name: /^Amorti : / }).click();
