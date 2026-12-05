@@ -87,8 +87,10 @@ export function DrawProjects({ store, profile = FULL_PROFILE }: { store: Project
       list.refresh();
     } catch (e) {
       setCreating({ ...c, busy: false });
-      if (asStorageError(e).failure === 'full') withRoom(() => void create(c, asked));
-      else fail(e);
+      if (asStorageError(e).failure !== 'full') return fail(e);
+      // the store is full though this list counted fewer (another panel made projects): read again and ask, never retry
+      list.refresh();
+      setDialog({ kind: 'full', go: () => void create(c, asked), cancel: () => {} });
     }
   };
 

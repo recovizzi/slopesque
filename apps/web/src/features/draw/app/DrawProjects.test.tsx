@@ -134,6 +134,27 @@ test('the 11th project asks first, the least recently opened proposed; cancelled
   expect((await store.list()).map(p => p.name)).not.toContain('Projet 3');
 });
 
+test('a list out of date (another panel filled the 10): the store’s refusal asks, the button free again', async () => {
+  const user = userEvent.setup();
+  await seed([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  render(<DrawProjects store={store} />);
+  await user.click(await screen.findByRole('button', { name: /Page vide/ }));
+  await store.create({
+    name: 'Ailleurs',
+    doc: emptyDocument({ format: 'square', background: null, animated: false }),
+    blobs: new Map(),
+  });
+  const win = screen.getByRole('dialog', { name: 'Page vide' });
+  await user.click(within(win).getByRole('button', { name: 'Créer' }));
+  const ask = await screen.findByRole('alertdialog', { name: '10 projets au plus' });
+  expect(within(win).getByRole('button', { name: 'Créer' })).toBeTruthy();
+  await waitFor(() => expect(within(ask).getByRole('button', { name: /Ailleurs/ })).toBeTruthy());
+  await user.click(within(ask).getByRole('button', { name: /Projet 3/ }));
+  await user.click(within(ask).getByRole('button', { name: 'Supprimer et continuer' }));
+  await waitFor(() => expect(screen.queryByText('Mes projets')).toBeNull()); // the editor instead
+  expect((await store.list()).map(p => p.name)).toContain('Sans titre');
+});
+
 test('a card’s « ⋯ »: rename, duplicate, delete (confirmed); a click opens it, its opening noted', async () => {
   const user = userEvent.setup();
   await seed([2]);
