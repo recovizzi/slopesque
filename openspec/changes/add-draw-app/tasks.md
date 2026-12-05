@@ -153,7 +153,7 @@ L'éditeur et l'application
 
 ## 6. M6 — Retours du 2026-12-05
 
-- [ ] 6.1 [spec] Décisions 26 à 36 et choix 21 à 28 (`proposal.md`) ; `draw-app` (enregistrement, habillage lisible
+- [x] 6.1 [spec] Décisions 26 à 36 et choix 21 à 28 (`proposal.md`) ; `draw-app` (enregistrement, habillage lisible
       sur le verre, formes, « Aucune », Vitré et Grain, historique gardé, pelure, téléchargements, import SVG, 40 Mo à
       l'import, « Restaurer ») ; `ui-library` (contrôles sur le verre, curseur à valeur saisissable) ; change
       `fix-apng` (MEDIA-002)
@@ -165,16 +165,16 @@ L'éditeur et l'application
 - [x] 6.4 [draw] [web] Historique gardé : les 10 derniers pas d'annulation avec le projet (IndexedDB), compacts, dans
       les 40 Mo ; relus à l'ouverture ; tests
 - [x] 6.5 [draw] [web] Formes : triangle, cœur, bulle (modèle, chemin, SVG, icônes, options, aide) ; tests
-- [ ] 6.6 [web] `Slider` de `design/` (valeur saisissable, bornée, Entrée / perte du focus / Échap), partout où un
+- [x] 6.6 [web] `Slider` de `design/` (valeur saisissable, bornée, Entrée / perte du focus / Échap), partout où un
       curseur montre sa valeur ; `?kit` ; tests
-- [ ] 6.7 [web] Pelure d'oignon : libellé et infobulle en français, bouton à l'accent
+- [x] 6.7 [web] Pelure d'oignon : libellé et infobulle en français, bouton à l'accent
 - [x] 6.8 [draw] [web] Couleur « Aucune » : modèle, nuancier (à gauche de la pipette), barre, pot, pinceau et texte,
       recoloration, rendus et SVG ; tests
 - [x] 6.9 [draw] [web] Téléchargements : WebP animé vraiment animé (octets vérifiés), image courante en WebP, APNG
       (notre multiplexeur dans `packages/draw`), GIF tramé (interrupteur « Tramage ») ; tests
 - [x] 6.10 [draw] [web] Effets Vitré et Grain (modèle, rendu, aperçu, Mixer, SVG grisé) ; tests
 - [x] 6.11 [web] Gomme : « Restaurer » sans liseré ; test au pixel
-- [ ] 6.12 [web] 40 Mo vérifiés à l'import ; SVG importé avec ses textes et ses images `data:` ; tests
+- [x] 6.12 [web] 40 Mo vérifiés à l'import ; SVG importé avec ses textes et ses images `data:` ; tests
 - [ ] 6.13 [e2e] Étapes `draw/` : état de l'enregistrement et Ctrl+S, « Aucune », téléchargements animés (octets),
       historique gardé après réouverture, Maj+clic sur une ligne de calque ; captures du kit
 - [ ] 6.14 [check] `openspec validate --strict` (`add-draw-app`, `fix-apng`), `pnpm check`, `pnpm build`, e2e `draw`,

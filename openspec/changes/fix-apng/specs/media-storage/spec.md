@@ -4,9 +4,9 @@
 Le serveur SHALL reconnaître un **APNG** à ses octets (un PNG dont le bloc `acTL` précède le premier `IDAT`) et le
 garder **animé**, comme un GIF ou un WebP animé : toutes ses images, chacune à sa place, composées selon leur
 disposition (`dispose_op`) et leur mélange (`blend_op`), avec leurs durées (une durée de 10 ms ou moins devient
-100 ms, comme pour un GIF) et sa boucle, converties en **WebP animé** pour les usages qui gardent l'animation (image
-du chat, sticker, emoji), dans leurs tailles, leurs poids visés et leurs limites (images, durée, mégapixels, 50 Mo).
-Pour un usage qui ne garde pas l'animation (photo de profil, choix de sondage, atout…), sa **première image** (l'image
+100 ms, comme pour un GIF) et sa boucle, converties en **WebP animé** pour les usages qui gardent l'animation, comme
+pour un GIF (image du chat, sticker, emoji, choix de sondage, atout animé), dans leurs tailles, leurs poids visés et leurs limites (images, durée, mégapixels, 50 Mo).
+Pour un usage qui ne garde pas l'animation (la photo de profil ; l'image fixe d'un atout animé), sa **première image** (l'image
 par défaut du PNG) est gardée, comme pour un GIF. Le décodage MUST être fait par le serveur (le panneau n'envoie que
 le fichier reçu) et MUST refuser un APNG abîmé (blocs manquants, tailles ou décalages hors de l'image, trop d'images)
 par « Ce fichier n'est pas une image lisible. », sans jamais planter le serveur. Un PNG ordinaire ne change pas. Le
