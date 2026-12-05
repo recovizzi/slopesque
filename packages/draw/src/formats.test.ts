@@ -39,6 +39,7 @@ describe('profile', () => {
     expect([...FULL_PROFILE.effects].sort()).toEqual(['blur', 'glass', 'gradient', 'grain', 'shadow']);
     expect(FULL_PROFILE.limits).toEqual({
       layers: 10,
+      allLayers: 40,
       projectBytes: 40 * 1024 * 1024,
       side: MAX_SIDE,
       history: 50,
@@ -47,6 +48,8 @@ describe('profile', () => {
       inkStrokes: 500,
     });
     expect(ANIM_LIMITS).toMatchObject({ side: 800, frames: 150, ms: 20_000, pixels: 40e6, modestPixels: 20e6 });
+    expect(ANIM_LIMITS.evolution).toBe(true);
+    expect(FULL_PROFILE.comp).toEqual({ depth: 3 });
   });
 
   it('brings a delay into 20 ms – 10 s by steps of 10', () => {
