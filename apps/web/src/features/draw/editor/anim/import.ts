@@ -22,7 +22,7 @@ export async function importAnimation(store: EditorStore, file: Blob, decoder?: 
   if (admitted === 'still') return 'still';
   const src = await animatedSource(read, admitted);
   const s = store.getState();
-  const placed = placeAnimation(s.history.present, src, 0, s.profile);
+  const placed = placeAnimation(s.history.present.doc, src, 0, s.profile);
   if (!placed.ok) {
     s.apply(placed, { adding: 'frames' }); // its notice: no room for a layer, or a canvas too large
     return placed.refusal.kind === 'layers' ? 'full' : 'still';

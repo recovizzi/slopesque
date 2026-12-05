@@ -103,8 +103,8 @@ function TextOptionsBar({ compact }: OptionsProps): ReactNode {
   const change = (patch: Partial<TextOptions>, gesture?: string) => {
     set(patch);
     const s = store.getState();
-    const next = styleTexts(s.history.present, s.selection, styleOf(patch), measureText);
-    if (next !== s.history.present) s.apply(next, { gesture });
+    const next = styleTexts(s.history.present.doc, s.selection, styleOf(patch), measureText);
+    if (next !== s.history.present.doc) s.apply(next, { gesture });
   };
   const all = !compact || more;
   return (

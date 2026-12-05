@@ -21,6 +21,8 @@ export function refusalLabel(r: Refusal): string | null {
   switch (r.kind) {
     case 'layers':
       return `${r.limit} calques au plus (${r.count}/${r.limit})`;
+    case 'allLayers':
+      return `${r.limit} calques au plus dans le projet (${r.count}/${r.limit})`;
     case 'inkStrokes':
       return `${r.limit} traits au plus (${r.count}/${r.limit})`;
     case 'frames':
@@ -31,7 +33,14 @@ export function refusalLabel(r: Refusal): string | null {
       return `${r.limit} px au plus pour une animation`;
     case 'bytes':
       return `Ce projet dépasse ${Math.round(r.limit / (1024 * 1024))} Mo.`;
+    case 'depth':
+      return `${r.limit} niveaux de composition au plus`;
+    case 'steps':
+      return `${r.limit} étapes au plus`;
+    case 'between':
+      return 'Image intermédiaire — modifiez le Début ou la Fin';
     case 'animation':
+    case 'comp':
       return null;
   }
 }
@@ -43,7 +52,8 @@ export function LimitNote() {
   const doc = useDoc();
   const label = notice && refusalLabel(notice.refusal);
   if (!notice || !label) return null;
-  const mix = notice.refusal.kind === 'layers' ? mixCandidates(doc, profile, notice.adding) : [];
+  const layers = notice.refusal.kind === 'layers' || notice.refusal.kind === 'allLayers';
+  const mix = layers ? mixCandidates(doc, profile, notice.adding) : [];
   const close = () => store.getState().set({ notice: null });
   return (
     <Glass className="draw-notice" role="status">

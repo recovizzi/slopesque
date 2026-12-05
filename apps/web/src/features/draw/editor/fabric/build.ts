@@ -98,6 +98,9 @@ export function buildLayer(layer: Layer, ctx: BuildContext): Built {
       return finish(buildFrames(layer, ctx), layer);
     case 'zone':
       return { obj: new ZoneObject(layer), centre: { x: 0, y: 0 } };
+    case 'comp':
+      // a composition is shown as the picture of its frame (add-draw-motion M13); until then, an empty box
+      return { obj: emptyBox(0, 0), centre: { x: 0, y: 0 } };
   }
   const c = obj.getCenterPoint();
   return finish({ obj, centre: { x: c.x, y: c.y } }, layer);

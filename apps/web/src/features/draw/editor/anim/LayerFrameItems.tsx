@@ -20,7 +20,7 @@ export function LayerFrameItems({ ids, onDone }: { ids: readonly Id[]; onDone: (
   const run = (f: (d: typeof doc) => typeof doc) => () => {
     onDone();
     const s = store.getState();
-    s.apply(f(s.history.present));
+    s.apply(f(s.history.present.doc));
   };
   return (
     <>

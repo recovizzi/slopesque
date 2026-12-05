@@ -26,7 +26,7 @@ export const NODE_KINDS: readonly { value: NodeKind; label: string; short: strin
 /** Removes the chosen node (Suppr with Points); false: no node chosen, the key goes on. */
 export function deleteChosenNode(store: EditorStore): boolean {
   const s = store.getState();
-  const doc = s.history.present;
+  const doc = s.history.present.doc;
   if (!s.node || !nodeOf(doc, s.selection, s.node)) return false;
   s.apply(deleteNode(doc, s.node.id, s.node));
   s.set({ node: null });

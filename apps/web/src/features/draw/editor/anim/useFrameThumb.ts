@@ -8,7 +8,7 @@ const none = () => () => {};
 
 export function useFrameThumb(frame: Id): string | null {
   const thumbs = useEditor(s => s.thumbs);
-  const doc = useEditor(s => s.history.present);
+  const doc = useEditor(s => s.history.present.doc);
   useEffect(() => {
     if (doc.timeline) thumbs?.want(frame);
   }, [thumbs, frame, doc]);

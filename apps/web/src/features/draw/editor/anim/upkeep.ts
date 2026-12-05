@@ -38,7 +38,7 @@ async function flatten(store: EditorStore, doc: DrawDocument) {
     done.push({ t, asset: await keep(store, await renderer.cell(doc, store.getState().blobs, layer, t.cell)) });
   }
   const s = store.getState();
-  s.settle(done.reduce((d, x) => applyFlatten(d, x.t, x.asset), s.history.present));
+  s.settle(done.reduce((d, x) => applyFlatten(d, x.t, x.asset), s.history.present.doc));
 }
 
 /** An animation of one frame made still in the present. */
@@ -54,23 +54,23 @@ async function makeStill(store: EditorStore, doc: DrawDocument) {
     if (layer && cell) rendered[id] = await keep(store, await renderer.cell(doc, store.getState().blobs, layer, cell));
   }
   const s = store.getState();
-  s.settle(toStill(s.history.present, rendered));
+  s.settle(toStill(s.history.present.doc, rendered));
 }
 
 /** Watches the editor's steps (one job at a time; a step made meanwhile is looked at once the job ends). */
 export function watchUpkeep(store: EditorStore): () => void {
   let busy = false;
   let again = false;
-  let seen = store.getState().history.present;
+  let seen = store.getState().history.present.doc;
   const look = async (): Promise<void> => {
     if (busy) return void (again = true);
     const h = store.getState().history;
     const prev = seen;
-    seen = h.present;
-    if (h.future.length || prev === h.present) return;
+    seen = h.present.doc;
+    if (h.future.length || prev === h.present.doc) return;
     busy = true;
     try {
-      const doc = h.present;
+      const doc = h.present.doc;
       const wasMany = (prev.timeline?.frames.length ?? 0) > 1;
       if (wasMany && doc.timeline?.frames.length === 1) await makeStill(store, doc);
       else await flatten(store, doc);

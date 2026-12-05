@@ -16,12 +16,12 @@ export const GRID_CHOICES: readonly { grid: Grid; icon: IconName; label: string;
 
 export function GridButton() {
   const store = useEditorStore();
-  const view = useEditor(s => s.history.present.view);
+  const view = useEditor(s => s.history.present.doc.view);
   const [open, setOpen] = useState(false);
   const now = GRID_CHOICES.find(c => c.grid === view.grid) ?? GRID_CHOICES[0];
   const change = (patch: Partial<DrawDocument['view']>) => {
     const s = store.getState();
-    s.apply(setView(s.history.present, patch));
+    s.apply(setView(s.history.present.doc, patch));
     setOpen(false);
   };
   return (

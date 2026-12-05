@@ -31,7 +31,7 @@ export function SpanBar({ layer }: { layer: Layer }) {
   /** The span from frame index `a` to `b` (as one gesture while dragged). */
   const setTo = (a: number, b: number, gesture: boolean) => {
     const st = store.getState();
-    const d = st.history.present;
+    const d = st.history.present.doc;
     const fs = framesOf(d);
     const lo = Math.max(0, Math.min(a, b));
     const hi = Math.min(fs.length - 1, Math.max(a, b));

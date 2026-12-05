@@ -17,4 +17,4 @@ export function useEditorStore(): EditorStore {
 export const useEditor = <T>(selector: (s: EditorStoreState) => T): T => useStore(useEditorStore(), selector);
 
 /** The document shown. */
-export const useDoc = (): DrawDocument => useEditor(s => s.history.present);
+export const useDoc = (): DrawDocument => useEditor(s => s.history.present.doc);

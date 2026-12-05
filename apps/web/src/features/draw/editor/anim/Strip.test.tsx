@@ -23,10 +23,10 @@ function mount(n: number, o: { folded?: boolean; narrow?: boolean } = {}) {
       <Strip folded={o.folded ?? false} narrow={o.narrow ?? false} />
     </EditorContext>,
   );
-  const f = frameIds(store.getState().history.present);
+  const f = frameIds(store.getState().history.present.doc);
   const cell = (i: number) => screen.getByRole('button', { name: new RegExp(`^Image ${i}, `) });
   const strip = screen.getByRole('region', { name: 'Frise des images' });
-  return { store, engine, f, cell, strip, doc: () => store.getState().history.present };
+  return { store, engine, f, cell, strip, doc: () => store.getState().history.present.doc };
 }
 
 const press = (el: HTMLElement, shiftKey = false) => {

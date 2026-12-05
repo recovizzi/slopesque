@@ -24,9 +24,9 @@ import {
 /** A store on n frames, frames i → j chosen (the current one: i). */
 function chosen(n: number, i: number, j: number) {
   const store = animStore(n);
-  const f = frameIds(store.getState().history.present);
+  const f = frameIds(store.getState().history.present.doc);
   store.getState().set({ frame: f[i], frameKeys: { a: f[i], b: f[j] } });
-  return { store, f, doc: () => store.getState().history.present };
+  return { store, f, doc: () => store.getState().history.present.doc };
 }
 
 describe('the « ⋯ » entries', () => {

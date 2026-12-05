@@ -123,7 +123,7 @@ function EraserOptionsBar({ compact }: OptionsProps): ReactNode {
           icon="reset"
           label="Tout restaurer"
           tip
-          onClick={() => store.getState().apply(clearMask(store.getState().history.present, one.id))}
+          onClick={() => store.getState().apply(clearMask(store.getState().history.present.doc, one.id))}
         />
       )}
     </>

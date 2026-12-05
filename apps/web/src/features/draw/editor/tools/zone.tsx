@@ -63,7 +63,7 @@ function ZoneOptionsBar({ compact }: OptionsProps): ReactNode {
     set(patch);
     if (zone) {
       const s = store.getState();
-      s.apply(setZone(s.history.present, zone.id, patch), { gesture: `zone:${zone.id}` });
+      s.apply(setZone(s.history.present.doc, zone.id, patch), { gesture: `zone:${zone.id}` });
     }
   };
   return (

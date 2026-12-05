@@ -46,7 +46,7 @@ async function render(
 /** The result applied when the document is still the one it was made from; true when applied. */
 function settle(store: EditorStore, from: DrawDocument, doc: DrawDocument, id: Id | null, blobs?: DrawBlobs) {
   const s = store.getState();
-  if (s.history.present !== from || doc === from) return false;
+  if (s.history.present.doc !== from || doc === from) return false;
   if (!withinBudget(store, doc, blobs)) return false; // past 40 MB: its notice, the project unchanged
   if (blobs) s.addBlobs(blobs);
   return s.apply(doc, { select: id ? [id] : [] });
@@ -66,7 +66,7 @@ async function once(store: EditorStore, work: () => Promise<boolean>): Promise<b
 export const mixLayers = (store: EditorStore, ids: readonly Id[], op?: BooleanOp) =>
   once(store, async () => {
     const s = store.getState();
-    const doc = s.history.present;
+    const doc = s.history.present.doc;
     const plan = planMix(doc, ids, s.profile, { op, measure: measureText });
     switch (plan.kind) {
       case 'refused':
@@ -92,7 +92,7 @@ export const mixLayers = (store: EditorStore, ids: readonly Id[], op?: BooleanOp
 export const pixeliseLayer = (store: EditorStore, id: Id) =>
   once(store, async () => {
     const s = store.getState();
-    const doc = s.history.present;
+    const doc = s.history.present.doc;
     const plan = planPixelise(doc, id, s.profile, measureText);
     const layer = layerById(doc, id);
     if (plan.kind === 'refused' || !layer) return false;

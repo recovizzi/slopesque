@@ -25,8 +25,8 @@ function mount(o: { profile?: EditorProfile; folded?: boolean; n?: number } = {}
   );
   return { store, view };
 }
-const names = (store: EditorStore) => store.getState().history.present.layers.map(l => l.name);
-const ids = (store: EditorStore) => store.getState().history.present.layers.map(l => l.id);
+const names = (store: EditorStore) => store.getState().history.present.doc.layers.map(l => l.name);
+const ids = (store: EditorStore) => store.getState().history.present.doc.layers.map(l => l.id);
 const rows = () => screen.getAllByRole('listitem');
 const key = (store: EditorStore, k: string, mods: { ctrlKey?: boolean; altKey?: boolean } = {}) => {
   const c = commandFor({ key: k, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...mods }, []);
@@ -52,7 +52,7 @@ describe('the rows', () => {
     const { store } = mount();
     fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Masquer' }));
     fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Verrouiller' }));
-    expect(store.getState().history.present.layers[2]).toMatchObject({ hidden: true, locked: true });
+    expect(store.getState().history.present.doc.layers[2]).toMatchObject({ hidden: true, locked: true });
   });
 });
 
@@ -127,7 +127,9 @@ describe('the « ⋯ »', () => {
     fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
     expect(screen.getByText('2 calques')).toBeTruthy();
     fireEvent.click(screen.getByRole('menuitem', { name: /Mixer en un vecteur/ }));
-    await waitFor(() => expect(store.getState().history.present.layers.map(l => l.kind)).toEqual(['shape', 'vector']));
+    await waitFor(() =>
+      expect(store.getState().history.present.doc.layers.map(l => l.kind)).toEqual(['shape', 'vector']),
+    );
     expect(screen.queryByRole('menu')).toBeNull();
   });
 

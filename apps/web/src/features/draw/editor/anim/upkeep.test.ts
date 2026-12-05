@@ -33,8 +33,8 @@ describe('the animation upkeep', () => {
     const store = storeOf(start, undefined, renderer);
     const stop = watchUpkeep(store);
     store.getState().apply(stamped(start, 1));
-    await until(() => expect(firstCell(store.getState().history.present)?.base.from).toBe('flat'));
-    const doc = store.getState().history.present;
+    await until(() => expect(firstCell(store.getState().history.present.doc)?.base.from).toBe('flat'));
+    const doc = store.getState().history.present.doc;
     const cell = firstCell(doc);
     expect(cells).toHaveLength(1);
     expect(cells[0]!.stamps).toHaveLength(FLATTEN_AT);
@@ -46,7 +46,7 @@ describe('the animation upkeep', () => {
     expect(doc.assets[asset]?.mime).toBe('image/png');
     store.getState().undo(); // back before the 32nd stamp, in one step
     await settled();
-    expect(store.getState().history.present).toBe(start);
+    expect(store.getState().history.present.doc).toBe(start);
     expect(cells).toHaveLength(1);
     stop();
   });
@@ -57,13 +57,13 @@ describe('the animation upkeep', () => {
     const store = storeOf(start, undefined, renderer);
     const stop = watchUpkeep(store);
     store.getState().apply(deleteFrames(start, [start.timeline!.frames[1]!.id]));
-    await until(() => expect(store.getState().history.present.timeline).toBeNull());
-    const doc = store.getState().history.present;
+    await until(() => expect(store.getState().history.present.doc.timeline).toBeNull());
+    const doc = store.getState().history.present.doc;
     expect(doc.timeline).toBeNull();
     expect(doc.layers.map(l => l.kind)).toEqual(['image']);
     expect(cells).toHaveLength(1);
     store.getState().undo();
-    expect(store.getState().history.present).toBe(start);
+    expect(store.getState().history.present.doc).toBe(start);
     stop();
   });
 
@@ -71,9 +71,9 @@ describe('the animation upkeep', () => {
     const { renderer, cells } = fakeRenderer();
     const store = storeOf(animatedDoc(1), undefined, renderer);
     const stop = watchUpkeep(store);
-    store.getState().apply(stamped(store.getState().history.present, 1));
+    store.getState().apply(stamped(store.getState().history.present.doc, 1));
     await settled();
-    expect(store.getState().history.present.timeline?.frames).toHaveLength(1);
+    expect(store.getState().history.present.doc.timeline?.frames).toHaveLength(1);
     expect(cells).toHaveLength(0);
     stop();
   });

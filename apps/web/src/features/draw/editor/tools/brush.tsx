@@ -148,7 +148,7 @@ function brushSession(ctx: ToolContext<BrushOptions>): PointerTool {
 function BrushOptionsBar({ compact }: OptionsProps): ReactNode {
   const store = useEditorStore();
   const [o, set] = useToolOptions(brushTool);
-  const chosen = useEditor(s => chosenStroke(s.history.present, s.stroke) !== null);
+  const chosen = useEditor(s => chosenStroke(s.history.present.doc, s.stroke) !== null);
   const slider = (label: string, value: number, min: number, max: number, on: (n: number) => void, unit = '') => (
     <OptionSlider label={label} value={value} min={min} max={max} unit={unit} compact={compact} onChange={on} />
   );

@@ -9,12 +9,12 @@ export function usePlayback() {
   const store = useEditorStore();
   const playing = useEditor(s => s.playing);
   const frame = useEditor(s => s.frame);
-  const ms = useEditor(s => framesOf(s.history.present).find(f => f.id === s.frame)?.ms ?? null);
+  const ms = useEditor(s => framesOf(s.history.present.doc).find(f => f.id === s.frame)?.ms ?? null);
   useEffect(() => {
     if (!playing || !frame || ms === null) return;
     const timer = setTimeout(() => {
       const s = store.getState();
-      const next = stepFrame(s.history.present, frame, 1);
+      const next = stepFrame(s.history.present.doc, frame, 1);
       if (next && s.playing) s.set({ frame: next });
     }, ms);
     return () => clearTimeout(timer);

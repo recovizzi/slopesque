@@ -18,7 +18,7 @@ export function fitForAnimation(doc: DrawDocument, profile: EditorProfile): Draw
 /** « Animer »; `resize`: the canvas brought to the animation's side first. True when the project is animated. */
 export function animate(store: EditorStore, resize = false): boolean {
   const s = store.getState();
-  const doc = resize ? fitForAnimation(s.history.present, s.profile) : s.history.present;
+  const doc = resize ? fitForAnimation(s.history.present.doc, s.profile) : s.history.present.doc;
   const r = makeAnimated(doc, s.profile);
   if (resize && r.ok) s.set({ notice: null });
   return s.apply(r, r.ok && r.layer ? { select: [r.layer] } : { adding: 'frames' });

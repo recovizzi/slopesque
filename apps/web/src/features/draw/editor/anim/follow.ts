@@ -14,8 +14,8 @@ export function startSelection(doc: DrawDocument): readonly Id[] {
 
 export function followTimeline(store: EditorStore): () => void {
   return store.subscribe((next, prev) => {
-    if (next.history.present === prev.history.present) return;
-    const patch = followFrames(prev.history.present, next.history.present, next);
+    if (next.history.present.doc === prev.history.present.doc) return;
+    const patch = followFrames(prev.history.present.doc, next.history.present.doc, next);
     if (patch) next.set(patch);
   });
 }

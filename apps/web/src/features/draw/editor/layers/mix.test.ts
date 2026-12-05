@@ -40,12 +40,12 @@ describe('Mixer', () => {
     const store = storeOf(withRects(3), FULL_PROFILE, renderer);
     const ids = store
       .getState()
-      .history.present.layers.slice(0, 2)
+      .history.present.doc.layers.slice(0, 2)
       .map(l => l.id);
     expect(await mixLayers(store, ids)).toBe(true);
     const s = store.getState();
-    expect(s.history.present.layers.map(l => l.kind)).toEqual(['vector', 'shape']);
-    expect(s.selection).toEqual([s.history.present.layers[0].id]);
+    expect(s.history.present.doc.layers.map(l => l.kind)).toEqual(['vector', 'shape']);
+    expect(s.selection).toEqual([s.history.present.doc.layers[0].id]);
     expect(s.history.past).toHaveLength(1);
     expect(rendered).toHaveLength(0);
   });
@@ -60,35 +60,35 @@ describe('Mixer', () => {
     expect(rendered[0].box).toEqual(box);
     expect(rendered[0].layers.map(l => l.id)).toEqual(ids);
     const s = store.getState();
-    const [image] = s.history.present.layers;
+    const [image] = s.history.present.doc.layers;
     expect(image.kind).toBe('image');
     expect(layerBounds(image)).toEqual(box); // the same box: no jump
     expect(image.t.scaleX).toBe(1);
     if (image.kind === 'image') {
-      expect(s.history.present.assets[image.asset]).toMatchObject({ w: box.w, h: box.h, mime: 'image/png' });
+      expect(s.history.present.doc.assets[image.asset]).toMatchObject({ w: box.w, h: box.h, mime: 'image/png' });
       expect(s.blobs.get(image.asset)).toBeInstanceOf(Blob);
     }
   });
 
   test('Combiner: one path, through paper.js', async () => {
     const store = storeOf(withRects(2));
-    const ids = store.getState().history.present.layers.map(l => l.id);
+    const ids = store.getState().history.present.doc.layers.map(l => l.id);
     expect(await mixLayers(store, ids, 'union')).toBe(true);
-    const [v] = store.getState().history.present.layers;
+    const [v] = store.getState().history.present.doc.layers;
     expect(v.kind === 'vector' && v.items.length).toBe(1);
   });
 
   test('refused or made from a document that changed meanwhile: nothing happens', async () => {
     const store = storeOf(withRects(2));
-    const [a] = store.getState().history.present.layers;
+    const [a] = store.getState().history.present.doc.layers;
     expect(await mixLayers(store, [a.id])).toBe(false);
     const { renderer } = fakeRenderer();
     const late = storeOf(withPicture(), FULL_PROFILE, renderer);
-    const ids = late.getState().history.present.layers.map(l => l.id);
+    const ids = late.getState().history.present.doc.layers.map(l => l.id);
     const pending = mixLayers(late, ids);
-    late.getState().apply(translateLayers(late.getState().history.present, [ids[0]], 5, 0));
+    late.getState().apply(translateLayers(late.getState().history.present.doc, [ids[0]], 5, 0));
     expect(await pending).toBe(false);
-    expect(late.getState().history.present.layers).toHaveLength(2);
+    expect(late.getState().history.present.doc.layers).toHaveLength(2);
   });
 });
 
@@ -111,7 +111,7 @@ describe('Pixelliser', () => {
     const box = rendered[0].box;
     expect([box.x, box.y, box.w, box.h].every(Number.isInteger)).toBe(true);
 
-    const image = store.getState().history.present.layers[0];
+    const image = store.getState().history.present.doc.layers[0];
     expect(image).toMatchObject({ id: star.id, name: star.name, kind: 'image', opacity: 1 });
     expect(image.t).toMatchObject({ rotation: 30, flipX: true });
     // where a point of the straight render lands once the image is shown = where the shape showed it
@@ -153,7 +153,7 @@ describe('the project’s weight', () => {
     const after = roomy.getState();
     return {
       ...FULL_PROFILE,
-      limits: { ...FULL_PROFILE.limits, projectBytes: projectBytes(after.history.present, after.blobs) - 1 },
+      limits: { ...FULL_PROFILE.limits, projectBytes: projectBytes(after.history.present.doc, after.blobs) - 1 },
     };
   }
 
@@ -168,7 +168,7 @@ describe('the project’s weight', () => {
       ),
     ).toBe(false);
     const s = store.getState();
-    expect(s.history.present).toBe(doc);
+    expect(s.history.present.doc).toBe(doc);
     expect(s.history.past).toHaveLength(0);
     expect(s.blobs.size).toBe(0);
     expect(s.notice).toMatchObject({ refusal: { kind: 'bytes', limit: profile.limits.projectBytes } });

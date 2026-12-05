@@ -55,7 +55,7 @@ export function LayersPanel({ folded }: { folded: boolean }) {
   const store = useEditorStore();
   const open = useEditor(s => s.layersOpen);
   const menu = useEditor(s => s.layerMenu);
-  const known = useEditor(s => s.history.present.layers.some(l => l.id === s.layerMenu));
+  const known = useEditor(s => s.history.present.doc.layers.some(l => l.id === s.layerMenu));
   const box = useRef<HTMLDivElement>(null);
   const shown = !folded || open;
   const fold = () => store.getState().set({ layerMenu: null, layersOpen: false, renaming: null });

@@ -3,7 +3,7 @@
 // 30 days from the last OPENING (not the last save), 40 MB, a full device said, the memory fallback, and the
 // housekeeping across every scope.
 import 'fake-indexeddb/auto';
-import { addLayer, emptyDocument, FULL_PROFILE, makeImage, type DrawDocument } from '@slopesque/draw';
+import { addLayer, emptyDocument, FULL_PROFILE, makeImage, projectSnapshot, type DrawDocument } from '@slopesque/draw';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { deleteDb, listDatabases } from '../../../../lib/idb';
 import { dbName } from './db';
@@ -15,7 +15,10 @@ const T0 = Date.UTC(2026, 11, 4, 12);
 const blank = () => emptyDocument({ format: 'square', background: '#ffffffff', animated: false });
 const blank_ = () => ({ doc: blank(), blobs: new Map<string, Blob>() });
 /** A save without undo steps. */
-const work = (w: { doc: DrawDocument; blobs: Map<string, Blob> }, past: DrawDocument[] = []) => ({ ...w, past });
+const work = (w: { doc: DrawDocument; blobs: Map<string, Blob> }, past: DrawDocument[] = []) => ({
+  ...w,
+  past: past.map(projectSnapshot),
+});
 const hash = (c: string) => c.repeat(64);
 /** A document with one picture per id given (each one a blob of `size` bytes). */
 function withPictures(ids: string[], size = 10) {

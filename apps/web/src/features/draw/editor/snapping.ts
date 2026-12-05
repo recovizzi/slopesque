@@ -39,14 +39,14 @@ export const snapperOf =
   (store: EditorStore): Snapper =>
   (box, moving) => {
     const s = store.getState();
-    const o = snapOptions(s.history.present, s.zoom, moving);
+    const o = snapOptions(s.history.present.doc, s.zoom, moving);
     return o && snapBox(box, o);
   };
 
 /** A point a tool draws, snapped (`free`: Ctrl, as it is). */
 export function snapAt(store: EditorStore, p: Pt, free: boolean) {
   const s = store.getState();
-  const o = free ? null : snapOptions(s.history.present, s.zoom, []);
+  const o = free ? null : snapOptions(s.history.present.doc, s.zoom, []);
   return o ? snapPoint(p, o) : { ...p, guides: [] };
 }
 

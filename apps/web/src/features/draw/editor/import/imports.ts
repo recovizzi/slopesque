@@ -70,15 +70,15 @@ export async function importFile(store: EditorStore, file: Blob, say: Say): Prom
       say({ text: drawing.error, error: true });
       return 'refused';
     }
-    const { width, height } = store.getState().history.present.canvas;
+    const { width, height } = store.getState().history.present.doc.canvas;
     const pictures = await keepImages(drawing.images, { width, height }, profile.limits.side, Infinity);
-    const doc = store.getState().history.present;
+    const doc = store.getState().history.present.doc;
     const ignored = drawing.ignored + pictures.skipped;
     if (layersNeeded(drawing, pictures) > profile.limits.layers - doc.layers.length) {
       // more layers than the room: mixed into one (the work, if it is full, is refused below as any picture is)
       const s = store.getState();
       const mixed = await mixedSvg({ doc, profile, renderer: s.renderer, blobs: s.blobs }, drawing, pictures);
-      if (mixed && store.getState().history.present === doc) {
+      if (mixed && store.getState().history.present.doc === doc) {
         const done = put(store, { ok: true, doc: mixed.doc, layers: [mixed.id] }, 'vector', mixed.blobs);
         if (done === 'added') say({ text: mixedLine(profile.limits.layers, ignored), error: false });
         return done;
@@ -93,7 +93,7 @@ export async function importFile(store: EditorStore, file: Blob, say: Say): Prom
     if (animated === 'added' || animated === 'full') return animated;
     if (animated === 'cancelled') return 'refused';
   }
-  const doc = store.getState().history.present;
+  const doc = store.getState().history.present.doc;
   let kept;
   try {
     kept = await compressPicture(
@@ -104,7 +104,7 @@ export async function importFile(store: EditorStore, file: Blob, say: Say): Prom
     say({ text: IMAGE_ERRORS.unreadable, error: true }); // a HEIC, a TIFF: the browser can't draw it
     return 'refused';
   }
-  const added = addPicture(store.getState().history.present, kept, 0, profile);
+  const added = addPicture(store.getState().history.present.doc, kept, 0, profile);
   return put(store, added.ok ? { ...added, layers: [added.layer] } : added, 'image', new Map([[kept.id, kept.blob]]));
 }
 
