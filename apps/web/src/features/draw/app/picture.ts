@@ -31,9 +31,16 @@ export const PICTURE_ERRORS = { notImage: 'Ce fichier n’est pas une image.' };
 function drawingPreview(d: SvgDrawing): Blob {
   const blank = emptyDocument({ format: 'square', background: null, animated: false });
   const doc = { ...blank, canvas: { ...blank.canvas, width: d.width, height: d.height } };
-  const added = addSvg(doc, d, new Map(), FULL_PROFILE, measureText);
+  const lifted = { ...FULL_PROFILE, limits: { ...FULL_PROFILE.limits, layers: Infinity } }; // all its layers drawn
+  const added = addSvg(doc, d, new Map(), lifted, measureText);
   return new Blob([toSvg(added.ok ? added.doc : doc, {})], { type: 'image/svg+xml' });
 }
+
+/** « Ce SVG dépasse les 10 calques : il sera mixé en un seul. » (its layers counted before its pictures are read). */
+const mixNote = (d: SvgDrawing) =>
+  (d.items.length ? 1 : 0) + d.texts.length + d.images.length > FULL_PROFILE.limits.layers
+    ? `Ce SVG dépasse les ${FULL_PROFILE.limits.layers} calques : il sera mixé en un seul.`
+    : null;
 
 /** An SVG read as a picture: its drawing; « 3 éléments ignorés » to say. */
 async function readVector(blob: Blob, name: string | null): Promise<Read> {
@@ -42,7 +49,10 @@ async function readVector(blob: Blob, name: string | null): Promise<Read> {
   const url = URL.createObjectURL(drawingPreview(vector));
   const { width, height } = vector;
   const picture = { blob, name, width, height, rotation: 0, animated: false, url, vector };
-  return { picture, note: vector.ignored ? ignoredLine(vector.ignored) : null };
+  return {
+    picture,
+    note: [mixNote(vector), vector.ignored ? ignoredLine(vector.ignored) : null].filter(Boolean).join(' · ') || null,
+  };
 }
 
 type Read = { picture: Picture; note: string | null } | { error: string };

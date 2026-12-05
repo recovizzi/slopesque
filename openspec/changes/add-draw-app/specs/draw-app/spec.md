@@ -112,18 +112,26 @@ L'éditeur SHALL poser son interface **par-dessus le canevas, fixée au panneau*
   entre ses choix ;
 - **contre le bord droit** : le panneau des calques, puis les ronds : zoom (− / % / +), grille, **envoyer**.
 
-Toutes ses commandes MUST avoir la même hauteur (36 px), les icônes des ronds centrées. Aucune phrase d'explication :
+Toutes ses commandes MUST avoir la même hauteur (36 px), les icônes des ronds **exactement centrées** (le bouton lecture
+de la frise comme les autres). Aucune phrase d'explication :
 des libellés et des infobulles seulement. Sur le verre, **tout MUST rester lisible**, dans les deux thèmes : un menu, un
 popover, un nuancier, un panneau ou une fenêtre ouverts depuis l'habillage portent le même fond sombre que ses barres
 (texte et icônes clairs), et un choix actif ou un bouton enfoncé (un outil, une option, la pelure d'oignon) est
 toujours à l'**accent**, jamais un fond blanc (le ton « verre » de la bibliothèque, une seule règle). La planche MUST se centrer dans la place libre entre les outils et les
 calques, ce qui la dépasse sous un voile. Les menus et le nuancier s'ouvrent depuis leur bouton, le tiroir des calques
 monte, les deux couleurs se croisent à l'échange ; sous « réduire les animations », rien ne bouge et le rond saute.
+Un menu ou un popover de l'habillage MUST flotter **au-dessus de toute l'habillage** (la frise et les barres comprises),
+jamais caché dessous ni rogné, à toute taille de panneau (360 px, panneau bas), la frise ouverte ou non.
 
 #### Scenario: Le menu « Plus d'outils » en thème clair
 - **WHEN** Léa, en thème clair, ouvre « ⋯ » dans la colonne des outils
 - **THEN** le menu a le fond sombre des barres, ses libellés, icônes et raccourcis clairs ; l'outil actif y est coché
   à l'accent
+
+#### Scenario: Le menu « Plus d'outils » avec la frise
+- **WHEN** Léa, sur une animation (la frise ouverte), ouvre « ⋯ » dans la colonne des outils, y compris à 360 px ou
+  dans un panneau bas
+- **THEN** le menu est entièrement visible au-dessus de la frise et chaque entrée se choisit
 
 #### Scenario: Changer d'outil
 - **WHEN** Léa est sur Sélection et appuie sur B
@@ -437,9 +445,14 @@ sortie avec **la taille mesurée** sur le vrai rendu et la limite du serveur :
   (`[a-z0-9_]`, 2 à 24, libre dans le salon), modifiable ;
 - **Télécharger** (exigence suivante).
 
-Une animation MUST partir en **WebP animé** ; sa taille est estimée et la carte dit quand le serveur l'allégera. Un
+La fenêtre MUST défiler **d'un seul tenant** : ses deux colonnes (l'aperçu et les sorties) montent et descendent
+ensemble. Une animation MUST partir en **WebP animé** ; sa taille est estimée et la carte dit quand le serveur l'allégera. Un
 envoi MUST utiliser les tuyaux du chat et de la Bibliothèque (leurs limites, leurs refus dits tels quels) et confirmer
 par un Toast. Une sortie impossible (salon plein, pas de salon) MUST être grisée avec sa raison.
+
+#### Scenario: Défiler la fenêtre d'export
+- **WHEN** Léa, dans un panneau bas, fait défiler la fenêtre d'export
+- **THEN** l'aperçu et les cartes des sorties défilent ensemble
 
 #### Scenario: Ajouter un emoji
 - **WHEN** Léa exporte « Bonne nuit Inès » et choisit « Ajouter aux emoji du salon »
@@ -454,11 +467,17 @@ bit, ce que le menu dit ; tramé par défaut, Floyd–Steinberg, un interrupteur
 courante en « PNG (image 12) » ou « WebP (image 12) » ; jamais de SVG. Un fichier animé MUST être **vraiment animé** :
 toutes ses images et leurs durées, en boucle sans fin (WebP : les blocs `ANIM` et `ANMF` ; APNG : `acTL` et `fcTL`).
 Le fichier MUST porter le nom du projet. L'APNG ne part pas au serveur : c'est un téléchargement seulement (les envois
-restent en WebP animé).
+restent en WebP animé). Le choix APNG MUST être **grisé avec sa raison** (« Plus de 1000 images : l'APNG n'est pas
+possible ») quand l'animation dépasse la limite des images d'un APNG, la même que celle du serveur à la lecture (une
+seule constante partagée).
 
 #### Scenario: Une animation téléchargée
 - **WHEN** Léa télécharge en « WebP animé », puis en « APNG », une animation de 12 images de 100 ms
 - **THEN** les deux fichiers s'animent dans le navigateur, 12 images de 100 ms en boucle
+
+#### Scenario: Une animation trop longue pour l'APNG
+- **WHEN** Léa ouvre « Télécharger » sur une animation de 1001 images
+- **THEN** « APNG » est grisé avec sa raison ; WebP animé et GIF restent proposés
 
 #### Scenario: Une photo dedans
 - **WHEN** Léa ouvre « Télécharger » sur un projet avec une photo et un texte
@@ -483,11 +502,18 @@ polices du Dessin, sinon la plus proche par sa famille : sans empattement, avec 
 et ses **images intégrées** (`data:` en PNG, JPEG, WebP ou GIF seulement, relues et recompressées comme une image
 importée) des calques d'image à leur place ; ce qui ne passe pas (une image par un lien extérieur, des motifs, des
 filtres) MUST être laissé et compté (« 2 éléments ignorés »). Un fichier refusé (format inconnu, trop lourd, un projet
-qui dépasserait 40 Mo) MUST être dit.
+qui dépasserait 40 Mo) MUST être dit. Un SVG qui ferait **plus de calques que la place libre** (la limite est de 10)
+n'est **pas refusé** : il est **mixé à l'import en un seul calque** — un vecteur composé quand tout est vectoriel, sinon
+une image, selon les règles du mixage —, en un seul pas d'annulation, et une courte note le dit (« Ce SVG dépassait
+les 10 calques : il est mixé en un seul »). Seul un projet déjà plein est refusé, comme pour toute image.
 
 #### Scenario: Un SVG
 - **WHEN** Léa dépose un logo en SVG
 - **THEN** il devient un calque vecteur dont l'outil Points montre les points
+
+#### Scenario: Un SVG de plus de 10 calques
+- **WHEN** Léa dépose un SVG qui donnerait 12 calques (des images et des textes)
+- **THEN** il entre en un seul calque (une image du tout), la note le dit, et un seul Annuler le retire
 
 #### Scenario: Un SVG avec un texte et une image
 - **WHEN** Léa dépose un SVG qui porte un texte en Lora et une image PNG intégrée en `data:`

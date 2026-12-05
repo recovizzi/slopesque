@@ -129,6 +129,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
+  padding: 0; /* the browser's button padding would off-centre an icon wider than the box minus it (the solid play) */
   border: 0;
   border-radius: var(--radius-md);
   background: none;

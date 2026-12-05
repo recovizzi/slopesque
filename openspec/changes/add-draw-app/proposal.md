@@ -123,6 +123,20 @@ seul mécanisme**, pas trois façons faites à la main.
     ses textes et ses images, le GIF tramé, le liseré après « Restaurer » ; Maj+clic sur un calque prouvé en e2e.
 36. Les autres « à confirmer » du premier rapport sont **validés** (« pour le reste c'est très bon »).
 
+**Tests de la version fusionnée (2026-12-05, 2)** — à corriger tout de suite (les retours 4 à 7 : étude et maquette
+d'abord, `.ai-docs/apps-004/round3/`) :
+
+37. **Bouton lecture** de la frise : son icône centrée dans le rond (la cause dans `design/`, vérifiée pour tous les
+    ronds et boutons d'icône de l'éditeur et de la visionneuse).
+38. **Menus et popovers au-dessus de la frise** : en mode animation, le menu « Plus d'outils » ne passe plus dessous ;
+    tout menu ou popover de l'habillage flotte au-dessus de l'habillage entier (ou se place dans la place libre), à
+    360 px et en panneau bas aussi.
+39. **Fenêtre de téléchargement** : les deux colonnes défilent ensemble ; la colonne de droite ne reste pas fixe.
+40. **Un SVG de plus de 10 calques n'est plus refusé** : à l'import il est **mixé en un seul calque** pour l'unifier
+    (un vecteur composé quand c'est possible, selon les règles du mixage), et une courte note le dit.
+41. **APNG** : une animation de plus de 1000 images (la limite du serveur) bloque le choix APNG, avec sa raison ; une
+    seule constante, partagée avec le serveur.
+
 ## Choix par défaut (à confirmer par l'utilisateur)
 
 Les huit recommandations de la maquette, prises comme validées avec elle :

@@ -57,3 +57,19 @@ export function bubbleAt(target: Rect, size: Size, viewWidth: number, centre: bo
   const top = target.top - size.height - 6 < 4 ? target.bottom + 6 : target.top - size.height - 6;
   return { left, top };
 }
+
+/** How far to move `box` so that it lies inside `bounds`, `MARGIN` px from its sides (a box larger than the room: its
+ *  top and left edges kept in view). A menu that opens against a button near an edge of its panel. */
+export function shiftInto(
+  box: Pick<Rect, 'top' | 'bottom' | 'left' | 'right'>,
+  bounds: Pick<Rect, 'top' | 'bottom' | 'left' | 'right'>,
+): { dx: number; dy: number } {
+  const axis = (lo: number, hi: number, from: number, to: number) => {
+    if (hi - lo > to - from - 2 * MARGIN) return from + MARGIN - lo;
+    return lo < from + MARGIN ? from + MARGIN - lo : hi > to - MARGIN ? to - MARGIN - hi : 0;
+  };
+  return {
+    dx: axis(box.left, box.right, bounds.left, bounds.right),
+    dy: axis(box.top, box.bottom, bounds.top, bounds.bottom),
+  };
+}

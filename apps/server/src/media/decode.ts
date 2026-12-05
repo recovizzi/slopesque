@@ -7,10 +7,10 @@
 // once, raw, as pages).
 import sharp, { type Sharp } from 'sharp';
 import { decode as decodeBmp } from 'bmp-ts';
-import { IMAGE_ERRORS, sniffImage, unsupportedFormat, type ImageFormat } from '@slopesque/shared';
+import { APNG_MAX_FRAMES, IMAGE_ERRORS, sniffImage, unsupportedFormat, type ImageFormat } from '@slopesque/shared';
 import { UserError } from '../errors.js';
 import { composeApng, readApng } from './apng.js';
-import { APNG_MAX_FRAMES, MAX_PIXELS } from './formats.js';
+import { MAX_PIXELS } from './formats.js';
 
 export interface Decoded {
   format: ImageFormat;

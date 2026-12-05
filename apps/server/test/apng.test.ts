@@ -5,11 +5,11 @@
 // unreadable, a too large one before anything is allocated. No server, no database.
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { IMAGE_ERRORS } from '@slopesque/shared';
+import { APNG_MAX_FRAMES, IMAGE_ERRORS } from '@slopesque/shared';
 import { composeApng, readApng } from '../src/media/apng.js';
 import { convert } from '../src/media/convert.js';
 import { decode } from '../src/media/decode.js';
-import { APNG_MAX_FRAMES, FORMATS, MAX_PIXELS } from '../src/media/formats.js';
+import { FORMATS, MAX_PIXELS } from '../src/media/formats.js';
 import { plain, scene, SCENE_DELAYS, SCENE_PAGES, writeApng, type Chunk } from './apng-writer.js';
 
 const near = (got: number[], want: number[], by: number) =>

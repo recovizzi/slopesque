@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { bubbleAt, floatingBox, menuBox } from './floating';
+import { bubbleAt, floatingBox, menuBox, shiftInto } from './floating';
 
 const view = { width: 800, height: 600 };
 
@@ -50,5 +50,20 @@ describe('menuBox', () => {
   });
   test('above it when there is no room below; inside the view', () => {
     expect(menuBox(link(560, 20), view, 280, 80)).toMatchObject({ top: 474, left: 20 });
+  });
+});
+
+describe('shiftInto', () => {
+  const bounds = { top: 0, bottom: 300, left: 0, right: 400 };
+  const box = (top: number, left: number, h = 100, w = 150) => ({ top, bottom: top + h, left, right: left + w });
+  test('nothing to move when it fits', () => {
+    expect(shiftInto(box(50, 50), bounds)).toEqual({ dx: 0, dy: 0 });
+  });
+  test('moved back inside by the side that overflows, a margin kept', () => {
+    expect(shiftInto(box(250, 50), bounds)).toEqual({ dx: 0, dy: -58 });
+    expect(shiftInto(box(-20, 300), bounds)).toEqual({ dx: -58, dy: 28 });
+  });
+  test('larger than the room: its top and left edges in view', () => {
+    expect(shiftInto(box(100, 100, 400, 500), bounds)).toEqual({ dx: -92, dy: -92 });
   });
 });

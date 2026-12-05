@@ -11,6 +11,7 @@ import { fakeKit } from '../test/fake-engine';
 import type { EditorMessage } from '../types';
 import { refusalLabel } from '../overlay/LimitNote';
 import { IMPORT_ERRORS, importFiles } from './imports';
+import type { DrawRenderer } from '../engine/types';
 
 const compress = vi.hoisted(() => vi.fn());
 vi.mock('./picture', async original => ({
@@ -101,6 +102,59 @@ describe('files into the work', () => {
     expect(store.getState().notice).toMatchObject({ refusal: { kind: 'layers', limit: 10, count: 10 } });
     expect(store.getState().history.present.layers.length).toBe(10);
     expect(compress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('an SVG of more layers than the room (décision 40)', () => {
+  // a rectangle and 12 texts: 13 layers
+  const MANY = () =>
+    new File(
+      [
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 768"><rect width="100" height="50" fill="red"/>${Array.from(
+          { length: 12 },
+          (_, i) => `<text x="10" y="${30 + 40 * i}" font-size="20">ligne ${i}</text>`,
+        ).join('')}</svg>`,
+      ],
+      'many.svg',
+      { type: 'image/svg+xml' },
+    );
+  const picture = { blob: new Blob([new Uint8Array(30)], { type: 'image/webp' }), w: 1024, h: 768 };
+  const unused = () => Promise.reject(new Error('unused'));
+  const renderer = (layers = vi.fn(async (_layers: readonly unknown[]) => picture)): DrawRenderer => ({
+    still: unused,
+    pixels: unused,
+    cell: unused,
+    layers,
+    dispose: () => {},
+  });
+
+  test('mixed into one picture on its way in: one layer, one undo step, its note said', async () => {
+    const layers = vi.fn(async (_layers: readonly unknown[]) => picture);
+    const store = storeOf(withRects(3), FULL_PROFILE, renderer(layers)),
+      say = vi.fn<(m: EditorMessage) => void>();
+    await importFiles(store, [MANY()], say);
+    const s = store.getState();
+    expect(s.history.present.layers.map(l => l.kind)).toEqual(['shape', 'shape', 'shape', 'image']);
+    expect(layers.mock.calls[0]![0]).toHaveLength(13); // all of its layers rendered together
+    expect(s.selection).toEqual([s.history.present.layers.at(-1)!.id]);
+    expect(say).toHaveBeenCalledWith({
+      text: 'Ce SVG dépassait les 10 calques : il est mixé en un seul.',
+      error: false,
+    });
+    expect(s.notice).toBeNull();
+    store.getState().undo();
+    expect(store.getState().history.present.layers).toHaveLength(3);
+  });
+
+  test('a work with no room for one more layer, or no way to render: the limit’s notice, as any picture', async () => {
+    const full = storeOf(withRects(10), FULL_PROFILE, renderer());
+    await importFiles(full, [MANY()], vi.fn());
+    expect(full.getState().notice).toMatchObject({ refusal: { kind: 'layers', limit: 10 } });
+    expect(full.getState().history.present.layers).toHaveLength(10);
+    const blind = storeOf(withRects(3));
+    await importFiles(blind, [MANY()], vi.fn());
+    expect(blind.getState().notice).toMatchObject({ refusal: { kind: 'layers', limit: 10 } });
+    expect(blind.getState().history.present.layers).toHaveLength(3);
   });
 });
 

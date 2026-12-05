@@ -179,3 +179,16 @@ L'éditeur et l'application
       historique gardé après réouverture, Maj+clic sur une ligne de calque ; captures du kit
 - [x] 6.14 [check] `openspec validate --strict` (`add-draw-app`, `fix-apng`), `pnpm check`, `pnpm build`, e2e `draw`,
       `run`, `polls`, `cards`, `decks` ; captures du contraste dans `.ai-docs/apps-004/round2/`
+
+## 7. M7 — Retours du 2026-12-05 (2)
+
+- [x] 7.1 [spec] Décisions 37 à 41 (`proposal.md`) ; `draw-app` (ronds centrés, menus au-dessus de l'habillage,
+      défilement de la fenêtre d'export, APNG bloqué au-delà de la limite, SVG mixé au-delà de 10 calques)
+- [x] 7.2 [web] Icône du bouton lecture (et de tous les ronds) centrée : la cause dans `design/`
+- [x] 7.3 [web] Menus et popovers de l'habillage au-dessus de la frise, à 360 px et en panneau bas
+- [x] 7.4 [web] Fenêtre d'export : les deux colonnes défilent ensemble
+- [x] 7.5 [web] SVG de plus de 10 calques : mixé en un seul à l'import, la note ; tests
+- [x] 7.6 [shared] [web] [server] APNG : `APNG_MAX_FRAMES` partagée (`packages/shared`), l'APNG grisé avec sa raison ;
+      tests
+- [x] 7.7 [e2e] Étapes `draw/` pour 2, 3 et 4 ; `openspec validate --strict`, `pnpm check`, `pnpm build`, e2e `draw` et
+      `run`

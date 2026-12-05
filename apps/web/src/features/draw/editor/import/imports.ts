@@ -16,8 +16,13 @@ import { measureText } from '../fonts/measure';
 import { compressPicture, keptSide } from './picture';
 import { addPicture } from './place';
 import { addSvg } from './place-svg';
+import { layersNeeded, mixedSvg } from './svg-mix';
 import { ignoredLine, readSvg } from './svg';
 import { keepImages } from './svg-images';
+
+/** « Ce SVG dépassait les 10 calques : il est mixé en un seul. », then what was left out. */
+export const mixedLine = (limit: number, ignored: number) =>
+  `Ce SVG dépassait les ${limit} calques : il est mixé en un seul.${ignored ? ` (${ignoredLine(ignored)})` : ''}`;
 
 export const IMPORT_ERRORS = {
   notImage: 'Ce fichier n’est pas une image.',
@@ -66,10 +71,20 @@ export async function importFile(store: EditorStore, file: Blob, say: Say): Prom
       return 'refused';
     }
     const { width, height } = store.getState().history.present.canvas;
-    const pictures = await keepImages(drawing.images, { width, height }, profile.limits.side, profile.limits.layers);
+    const pictures = await keepImages(drawing.images, { width, height }, profile.limits.side, Infinity);
     const doc = store.getState().history.present;
-    const added = put(store, addSvg(doc, drawing, pictures.kept, profile, measureText), 'vector', pictures.blobs);
     const ignored = drawing.ignored + pictures.skipped;
+    if (layersNeeded(drawing, pictures) > profile.limits.layers - doc.layers.length) {
+      // more layers than the room: mixed into one (the work, if it is full, is refused below as any picture is)
+      const s = store.getState();
+      const mixed = await mixedSvg({ doc, profile, renderer: s.renderer, blobs: s.blobs }, drawing, pictures);
+      if (mixed && store.getState().history.present === doc) {
+        const done = put(store, { ok: true, doc: mixed.doc, layers: [mixed.id] }, 'vector', mixed.blobs);
+        if (done === 'added') say({ text: mixedLine(profile.limits.layers, ignored), error: false });
+        return done;
+      }
+    }
+    const added = put(store, addSvg(doc, drawing, pictures.kept, profile, measureText), 'vector', pictures.blobs);
     if (added === 'added' && ignored) say({ text: ignoredLine(ignored), error: false });
     return added;
   }
