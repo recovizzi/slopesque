@@ -85,9 +85,9 @@ export function benchDocument({ side = 800, frames = 150, depth = 3 } = {}) {
   return { ...doc, layers: [...layers, inner] };
 }
 
-/** The screenshots' night sky (780 × 440 « Large »-like): a sky, a hill, a title, and a star in a composition of
- *  `frames` frames that turns (`nested`: the star's composition holding another, a mouth, holding a third). */
-export function skyDocument({ frames = 12, nested = false } = {}) {
+/** The screenshots' night sky (800 × 450): a sky, a hill, a title, and a star in a composition of `inner` frames
+ *  (the project's `frames` by default) that turns (`nested`: the star's composition holding another, a mouth, holding a third). */
+export function skyDocument({ frames = 12, inner = frames, nested = false } = {}) {
   const doc = { ...emptyDocument({ format: 'wide', background: '#1f2a4dff', animated: false }) };
   doc.canvas = { ...doc.canvas, width: 800, height: 450 };
   doc.timeline = timeline(frames, 80);
@@ -110,7 +110,7 @@ export function skyDocument({ frames = 12, nested = false } = {}) {
     'Titre',
     { fill: '#ffffffff' },
   );
-  const t = timeline(frames, 80);
+  const t = timeline(inner, 80);
   const g = t.frames;
   const star = named(makeShape(doc, { shape: 'star', w: 130, h: 130, strokeWidth: 0 }, { x: 600, y: 150 }), 'Étoile', {
     fill: '#ffd447ff',

@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { layerDetail } from '../layers/model';
 import { composed, smallRects } from '../test/levels';
 import { figuresText, weightText } from './bake';
-import { compNotes } from './CompRow';
+import { compNote } from './CompRow';
 
 describe('words', () => {
   test('figures and weights', () => {
@@ -14,10 +14,11 @@ describe('words', () => {
     expect(weightText(50 * 1024)).toBe('≈ 50 Ko');
   });
 
-  test('a bar’s notes', () => {
-    expect(compNotes({ cut: false, skipped: 0 })).toEqual([]);
-    expect(compNotes({ cut: true, skipped: 3 })).toEqual(['coupée', '3 images sautées']);
-    expect(compNotes({ cut: false, skipped: 1 })).toEqual(['1 image sautée']);
+  test('a bar’s note', () => {
+    expect(compNote({ cut: false, skipped: 0 })).toBeNull();
+    expect(compNote({ cut: true, skipped: 8 })).toBe('coupée');
+    expect(compNote({ cut: false, skipped: 3 })).toBe('3 images sautées');
+    expect(compNote({ cut: false, skipped: 1 })).toBe('1 image sautée');
   });
 
   test('a composition’s detail', () => {

@@ -62,7 +62,7 @@
   cursor: default;
 }
 
-/* on its span bar: a notch at each new loop, the frames past its end (« Une fois ») hatched, its notes at the right */
+/* on its span bar: a notch at each new loop, the frames past its end (« Une fois ») hatched, its note just under it */
 .draw-comp-notch {
   position: absolute;
   top: -3px;
@@ -91,8 +91,8 @@
 }
 .draw-comp-note {
   position: absolute;
-  right: 0;
-  bottom: calc(100% + var(--space-1));
+  top: calc(100% + var(--space-1));
+  left: 0;
   font-size: var(--text-2xs);
   line-height: 1;
   white-space: nowrap;
