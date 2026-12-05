@@ -5,7 +5,8 @@
 // at most the profile's), and placed exactly on that box; a pixelised layer is rendered straight then given back its
 // angle around its centre (`applyPixelise`). The document may change while a picture renders or paper.js loads:
 // the result is then dropped (it was made from another document), and so is one that would make the project
-// weigh more than its profile allows (import/budget.ts: its notice). One mix at a time per editor.
+// weigh more than its profile allows (import/budget.ts: its notice). One mix at a time per editor. What varies in time
+// is baked (levels/bake.ts: a confirmation first).
 import {
   applyBoolean,
   applyPixelise,
@@ -28,7 +29,8 @@ import { withinBudget } from '../import/budget';
 import { combine } from '../geometry/boolean';
 import type { EditorStore } from '../store/store';
 import type { DrawBlobs } from '../types';
-import { frameDoc } from '../store/levels';
+import { frameDoc, levelDoc } from '../store/levels';
+import { bakeLayers } from '../levels/bake';
 
 const busy = new WeakSet<EditorStore>();
 
@@ -67,6 +69,9 @@ async function once(store: EditorStore, work: () => Promise<boolean>): Promise<b
 export const mixLayers = (store: EditorStore, ids: readonly Id[], op?: BooleanOp) =>
   once(store, async () => {
     const s = store.getState();
+    // what varies in time is seen on the level (the frame view shows an evolving layer still): baked there
+    if (planMix(levelDoc(s), ids, s.profile, { op, measure: measureText }).kind === 'bake')
+      return bakeLayers(store, ids);
     const doc = frameDoc(s);
     const plan = planMix(doc, ids, s.profile, { op, measure: measureText });
     switch (plan.kind) {
@@ -86,8 +91,8 @@ export const mixLayers = (store: EditorStore, ids: readonly Id[], op?: BooleanOp
         const r = applyRasterMix(doc, ids, { asset: made.asset, box: plan.box });
         return settle(store, doc, r.doc, r.id, made.blobs);
       }
-      case 'bake': // what varies in time: baked once the editor renders recipes in a box (add-draw-motion M13)
-        return false;
+      case 'bake':
+        return bakeLayers(store, ids);
     }
   });
 

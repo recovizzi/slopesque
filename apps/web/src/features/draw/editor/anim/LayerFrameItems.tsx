@@ -1,7 +1,7 @@
 // The entries of a layer's « ⋯ » about the frames (anim/layer-frames.ts), in an animated project: the row « Visible :
 // sur la sélection | sur toutes » (the layer's span set to the strip's selection, or cleared) and « Mixer dans
 // l'animation (8 → 20) » on the scope's frames, offered again on the others (« Aussi sur », anim/reapply.ts) — each one
-// step, the menu closed as it acts.
+// step, the menu closed as it acts (a composition: flattened after a confirmation, levels/bake.ts).
 import { addedStamps, type DrawDocument, type Id } from '@slopesque/draw';
 import { MenuItem } from '../../../../design';
 import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
@@ -10,6 +10,7 @@ import { MenuChoice } from './MenuChoice';
 import { rememberReapply } from './reapply';
 import { scopeFrames } from './scope';
 import { frameDoc } from '../store/levels';
+import { flattenComp } from '../levels/bake';
 
 const VISIBLE = [
   { value: 'selection', label: 'sur la sélection' },
@@ -34,7 +35,12 @@ export function LayerFrameItems({ ids, onDone }: { ids: readonly Id[]; onDone: (
     const to = f(from);
     if (s.apply(to)) then?.(from, to);
   };
-  const mix = () =>
+  const comp = ids.length === 1 && doc.layers.find(l => l.id === ids[0])?.kind === 'comp';
+  const mix = () => {
+    if (comp) {
+      onDone();
+      return void flattenComp(store, ids[0], frames);
+    }
     run(
       d => mixInto(d, ids, frames),
       (from, to) => {
@@ -42,6 +48,7 @@ export function LayerFrameItems({ ids, onDone }: { ids: readonly Id[]; onDone: (
         if (added) rememberReapply(store, { kind: 'stamp', ...added, frames });
       },
     );
+  };
   return (
     <>
       <MenuChoice

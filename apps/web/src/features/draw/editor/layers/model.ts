@@ -30,14 +30,17 @@ export const KIND_ICONS: Readonly<Record<LayerKind, IconName>> = {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** Under a layer's name: what it is (its kind, its strokes, its frames), and « gommé » when it has a mask. */
+/** Under a layer's name: what it is (its kind, its strokes, its frames; a composition: its frames and how it plays,
+ *  « 12 images · ↻ »), and « gommé » when it has a mask. */
 export function layerDetail(l: Layer, doc: DrawDocument): string {
   const what =
     l.kind === 'ink'
       ? plural(l.strokes.length, 'trait', 'traits')
       : l.kind === 'frames'
         ? plural(doc.timeline?.frames.length ?? 1, 'image', 'images')
-        : LAYER_NAMES[l.kind];
+        : l.kind === 'comp'
+          ? `${plural(l.timeline.frames.length, 'image', 'images')} · ${l.playback === 'loop' ? '↻' : '1×'}`
+          : LAYER_NAMES[l.kind];
   return l.mask.length ? `${what} · gommé` : what;
 }
 
@@ -80,6 +83,12 @@ export const MIX_REASONS: Readonly<Record<MixReason, string>> = {
   empty: 'Rien de dessiné',
 };
 
+const MIX_LABELS: Partial<Record<ReturnType<typeof planMix>['kind'], string>> = {
+  vector: 'Mixer en un vecteur',
+  raster: 'Mixer en une image',
+  bake: 'Mixer en une animation',
+};
+
 /** An entry of the menu; `reason`: why it is disabled (null: it can be done). */
 export interface MenuEntry {
   reason: string | null;
@@ -120,18 +129,18 @@ export function layerMenu(
   selection: readonly Id[],
   row: Id,
   profile: EditorProfile,
+  level: DrawDocument = doc,
 ): LayerMenuModel {
   const ids = menuTargets(doc, selection, row);
   const one = ids.length === 1 ? doc.layers.find(l => l.id === ids[0]) : undefined;
   const { mix } = profile;
   let mixEntry: LayerMenuModel['mix'] = null;
   if (mix.vector || mix.raster) {
-    const plan = planMix(doc, ids, profile);
-    const label =
-      plan.kind === 'vector' ? 'Mixer en un vecteur' : plan.kind === 'raster' ? 'Mixer en une image' : 'Mixer';
-    // a bake (what varies in time) stays greyed until the editor renders it (add-draw-motion M13)
-    const reason = plan.kind === 'refused' ? plan.reason : plan.kind === 'bake' ? 'frames' : null;
-    mixEntry = { label, ...entry(reason) };
+    // what varies in time is seen on the level (`level`: the frame view `doc` shows an evolving layer still)
+    const baked = planMix(level, ids, profile);
+    const plan = baked.kind === 'bake' ? baked : planMix(doc, ids, profile);
+    const label = MIX_LABELS[plan.kind] ?? 'Mixer';
+    mixEntry = { label, ...entry(plan.kind === 'refused' ? plan.reason : null) };
   }
   let combine: MenuEntry | null = null;
   if (mix.booleans) {
@@ -139,13 +148,13 @@ export function layerMenu(
     combine = entry(plan.kind === 'refused' ? plan.reason : null);
   }
   let pixelise: MenuEntry | null = null;
-  if (mix.raster && one && one.kind !== 'frames' && one.kind !== 'zone' && !plainImage(one)) {
+  if (mix.raster && one && one.kind !== 'frames' && one.kind !== 'zone' && one.kind !== 'comp' && !plainImage(one)) {
     const plan = planPixelise(doc, one.id, profile);
     pixelise = entry(plan.kind === 'refused' ? plan.reason : null);
   }
   return {
     ids,
-    head: one ? one.name : `${ids.length} calques`,
+    head: one ? (one.kind === 'comp' ? `${one.name} · composition` : one.name) : `${ids.length} calques`,
     mix: mixEntry,
     combine,
     pixelise,

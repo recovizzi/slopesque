@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // The layers panel on the editor's store: its rows (the top one first), a click and Maj + click, renaming in place
 // (double click, F2; Entrée keeps, Échap leaves), reordering by a handle's keys and Alt+↑ / ↓, the « ⋯ » and its
-// entries per the chosen layers and the profile, Mixer from it, the pill and its drawer, the limit's « Mixer… ».
+// entries per the chosen layers and the profile (« Animer ce calque » first), Mixer from it, the pill and its
+// drawer, the limit's « Mixer… ».
 import { FULL_PROFILE, type EditorProfile, type Refusal } from '@slopesque/draw';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -106,6 +107,7 @@ describe('the « ⋯ »', () => {
     expect(store.getState().selection).toEqual([ids(store)[2]]);
     const menu = screen.getByRole('menu', { name: 'Calque Rectangle 3' });
     expect(entries()).toEqual([
+      'Animer ce calque',
       'MixerCtrl+E',
       'Unir',
       'Soustraire (le haut retire au bas)',
@@ -136,7 +138,14 @@ describe('the « ⋯ »', () => {
   test('a profile without mixing: neither Mixer nor Combiner nor Pixelliser', () => {
     mount({ profile: { ...FULL_PROFILE, mix: { vector: false, booleans: false, raster: false } } });
     fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
-    expect(entries()).toEqual(['DupliquerCtrl+D', 'MonterAlt+↑', 'DescendreAlt+↓', 'RenommerF2', 'SupprimerSuppr']);
+    expect(entries()).toEqual([
+      'Animer ce calque',
+      'DupliquerCtrl+D',
+      'MonterAlt+↑',
+      'DescendreAlt+↓',
+      'RenommerF2',
+      'SupprimerSuppr',
+    ]);
   });
 
   test('Supprimer removes the chosen layers; Échap closes', () => {

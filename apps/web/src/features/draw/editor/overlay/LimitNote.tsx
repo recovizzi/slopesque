@@ -3,7 +3,8 @@
 // « 150 images au plus », « 20 s au plus », « 800 px au plus pour une animation », « Ce projet dépasse 40 Mo. » —, « Fermer », and for the layers'
 // limit « Mixer… »: it chooses the layers of the kind that could not be added, when there are several and the profile
 // mixes, and opens their « ⋯ » (its first entry: « Mixer »); for a canvas too large to animate, « Réduire à 800 px »
-// (anim/animate.ts). An animation refused as such says nothing here.
+// (anim/animate.ts; a composition's: levels/actions.ts, its notice's `retry`). An animation refused as such says
+// nothing here.
 import type { DrawDocument, EditorProfile, LayerKind, Refusal } from '@slopesque/draw';
 import { Button, Glass } from '../../../../design';
 import { animate } from '../anim/animate';
@@ -67,7 +68,7 @@ export function LimitNote() {
           Fermer
         </Button>
         {notice.refusal.kind === 'side' && (
-          <Button tone="glass" icon="resize" onClick={() => animate(store, true)}>
+          <Button tone="glass" icon="resize" onClick={notice.retry ?? (() => animate(store, true))}>
             Réduire à {notice.refusal.limit} px
           </Button>
         )}

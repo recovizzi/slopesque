@@ -22,6 +22,7 @@ export interface ShortcutGroup {
 
 const animated = (p: EditorProfile) => p.animation !== null;
 const mixes = (p: EditorProfile) => p.mix.vector || p.mix.booleans || p.mix.raster;
+const composes = (p: EditorProfile) => p.comp !== null && p.animation !== null;
 
 export const SHORTCUTS: readonly { title: string; rows: readonly Shortcut[] }[] = [
   {
@@ -68,6 +69,13 @@ export const SHORTCUTS: readonly { title: string; rows: readonly Shortcut[] }[] 
       { keys: ', · .', label: 'Image d’avant, d’après', probe: { key: ',' }, when: animated },
       { keys: 'Début · Fin', label: 'Première, dernière image', probe: { key: 'Home' }, when: animated },
       { keys: 'Maj + clic', label: 'Une plage d’images sur la frise', when: animated },
+    ],
+  },
+  {
+    title: 'Composition',
+    rows: [
+      { keys: 'Échap', label: 'Remonter d’un niveau (rien de choisi ni d’ouvert)', when: composes },
+      { keys: 'Double-clic', label: 'Ouvrir une composition (toile ou ligne)', when: composes },
     ],
   },
   { title: 'Aide', rows: [{ keys: '? · F1', label: 'Cette fenêtre', probe: { key: '?' }, when: p => p.help }] },

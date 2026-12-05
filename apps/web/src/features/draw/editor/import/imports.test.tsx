@@ -127,6 +127,8 @@ describe('an SVG of more layers than the room (décision 40)', () => {
     pixels: unused,
     cell: unused,
     layers,
+    parts: unused,
+    bitmap: unused,
     dispose: () => {},
   });
 

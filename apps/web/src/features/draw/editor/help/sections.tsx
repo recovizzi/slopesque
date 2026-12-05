@@ -3,6 +3,7 @@
 import type { HelpSection } from './types';
 import { ANIMATION_HELP } from './sections/animation';
 import { COLOURS_HELP } from './sections/colours';
+import { COMPOSITION_HELP } from './sections/composition';
 import { EXPORT_HELP } from './sections/export';
 import { GRID_HELP } from './sections/grid';
 import { LAYERS_HELP, MIX_HELP } from './sections/layers';
@@ -13,5 +14,6 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
   COLOURS_HELP,
   GRID_HELP,
   ANIMATION_HELP,
+  COMPOSITION_HELP,
   EXPORT_HELP,
 ];

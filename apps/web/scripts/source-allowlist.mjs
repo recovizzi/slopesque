@@ -74,8 +74,6 @@ export const NO_TEST = {};
 
 /** An export of design/index.ts no file of the app imports (outside design/ and ?kit): { export: why }. */
 export const UNUSED = {
-  Breadcrumb:
-    "the Composition's header (add-draw-motion, M13) is its one use, built in a later milestone of the same change",
   Counter: "drawn by IconButton's and Tabs' `count`; on its own for EXT-001's bubble on a tile or the icon",
   Presence: "drawn by PlayerName (a player's absence after the name), which every list of players uses",
   Toast: 'drawn by Toaster, the one place toasts appear (App); its props are the toasts given to Toaster',

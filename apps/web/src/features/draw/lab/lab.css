@@ -1,0 +1,5 @@
+/* The drawing lab (`pnpm dev`, ?draw-lab: features/draw/lab/DrawLab.tsx): the editor fills the page, as in the panel. */
+.draw-lab {
+  position: fixed;
+  inset: 0;
+}

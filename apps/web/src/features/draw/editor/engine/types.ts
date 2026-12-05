@@ -7,13 +7,16 @@
 import type {
   Cell,
   DrawDocument,
+  FrameRecipe,
   FramesLayer,
   Guide,
   Id,
   Layer,
+  Matrix,
   NodeRef,
   PathNode,
   Pt,
+  RecipeStep,
   Rect,
   Rgba,
   SnapResult,
@@ -31,6 +34,8 @@ export interface EngineTheme {
   /** A transparent background's checkerboard. */
   checkA: string;
   checkB: string;
+  /** Under the rest of the project, in a composition (faded at 30 % on it). */
+  paper: string;
   grid: string;
   gridStrong: string;
   /** The smart guides. */
@@ -228,6 +233,15 @@ export interface LayersRenderOptions {
   at?: { doc: DrawDocument; frame: Id | null };
 }
 
+/** Steps of one level's recipe to draw: the level seen as a document (its stamps, canvas, assets), the recipe they
+ *  come from (its frame: the cells'), the steps, and the matrix from the level's plane to the picture's. */
+export interface RecipePart {
+  view: DrawDocument;
+  recipe: FrameRecipe;
+  steps: readonly RecipeStep[];
+  matrix: Matrix;
+}
+
 /** A picture rendered: its bytes and its pixels. */
 export interface RenderedPicture {
   blob: Blob;
@@ -247,5 +261,16 @@ export interface DrawRenderer {
   /** A cell of an animated layer — its base, then its stamps — as a PNG at the layer's w × h (a flattening, the
    *  picture a layer keeps when the animation becomes still) — add-draw-app 4.6. */
   cell(doc: DrawDocument, blobs: DrawBlobs, layer: FramesLayer, cell: Cell): Promise<RenderedPicture>;
+  /** Parts of recipes, bottom first, without a background, in `box` (px of the picture's plane) at `scale` (picture
+   *  px per plane px): a baked mix's or a frozen composition's pictures (scale 1, `type` as a mix's) —
+   *  add-draw-motion § 8. */
+  parts(
+    parts: readonly RecipePart[],
+    blobs: DrawBlobs,
+    box: Rect,
+    o: { scale: number; type: LayersRenderOptions['type'] },
+  ): Promise<RenderedPicture>;
+  /** The same, as a bitmap to draw (the rest of the project around a composition, add-draw-motion § 11). */
+  bitmap(parts: readonly RecipePart[], blobs: DrawBlobs, box: Rect, scale: number): Promise<ImageBitmap>;
   dispose(): void;
 }

@@ -1,0 +1,101 @@
+/* The compositions in the editor (add-draw-motion, spec « Composition : entrer et appliquer »): the level bar in the
+   place of the title (the trail and « ✓ Appliquer »; narrow: right of the tools, like the narrow title), the title
+   kept under it only for the host's urgent word (a save failure); the paper the rest of the project is faded on
+   (the engine reads it: engine/theme.ts). */
+.draw-editor {
+  --draw-paper: white;
+}
+.draw-levels {
+  position: absolute;
+  top: var(--draw-edge);
+  left: var(--draw-edge);
+  max-width: calc(100% - 300px);
+}
+.draw-editor.is-narrow .draw-levels {
+  --draw-levels-left: calc(var(--draw-edge) * 2 + var(--draw-bar));
+  top: var(--draw-row);
+  left: var(--draw-levels-left);
+  max-width: calc(100% - var(--draw-levels-left) - var(--draw-edge));
+}
+.draw-title.is-under:not(:has([data-urgent])) {
+  display: none;
+}
+.draw-editor .draw-title.is-under {
+  --draw-title-left: calc(var(--draw-edge) * 2 + var(--draw-bar));
+  top: var(--draw-row);
+  left: var(--draw-title-left);
+  max-width: calc(100% - var(--draw-title-left) - var(--draw-edge));
+}
+.draw-editor.is-narrow .draw-title.is-under {
+  top: calc(var(--draw-row) + var(--draw-bar) + var(--space-3));
+}
+
+/* a composition's row: the name as wide as it is, its badge (« ↻ » / « 1× ») right after it, a space before the eye */
+.draw-layer.is-comp .draw-layer-pick {
+  flex: 0 1 auto;
+}
+.draw-comp-badge {
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  margin-right: auto;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.draw-comp-badge:hover {
+  background: color-mix(in srgb, var(--accent) 80%, var(--glass-ink));
+}
+.draw-comp-badge:focus-visible {
+  outline: 2px solid var(--glass-ink);
+  outline-offset: 1px;
+}
+.draw-comp-badge:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* on its span bar: a notch at each new loop, the frames past its end (« Une fois ») hatched, its notes at the right */
+.draw-comp-notch {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: calc(var(--at) * 100%);
+  width: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-ink);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.draw-comp-end {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--from) * 100%);
+  right: calc((1 - var(--to)) * 100%);
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--glass-ink) 0 2px,
+    color-mix(in srgb, var(--glass-ink) 25%, transparent) 2px 4px
+  );
+  opacity: 0.6;
+  pointer-events: none;
+}
+.draw-comp-note {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-1));
+  font-size: var(--text-2xs);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--warn);
+  pointer-events: none;
+}

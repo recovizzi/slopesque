@@ -1,72 +1,109 @@
-// The DrawRenderer on Fabric (design.md § 6, § 8 « Export », « Mixage »): a StaticCanvas built from the document —
-// never from the interactive canvas (with Fabric 7.4, the guides' extension there makes toDataURL fail) —, the same
-// objects as the interactive canvas (build.ts), every picture decoded and every font loaded first; encoded by the
-// browser (`toBlob`: PNG, or WebP at the quality asked). `still`: the board's size (or « Libre » cropped to its
-// content: `contentBounds`), its longest side brought to `maxSide`, the background painted (a transparent one stays
-// transparent). `layers`: some layers alone in a box of the board, without the background — a mix's picture (integer
-// pixels, one per board pixel), a pixelised layer (rendered straight: its transform given), a thumbnail. An
-// animation's frame (`still`, `pixels`): the layers visible on it, an animated layer its cell (frames.ts), every
-// picture decoded first; `cell`: one cell alone at its layer's size (a flattening, back to still).
-import { StaticCanvas, type TMat2D } from 'fabric';
-import type { Cell, DrawDocument, FramesLayer, Id, Layer, Rect } from '@slopesque/draw';
+// The DrawRenderer on Fabric (design.md § 6, § 8 « Export », « Mixage »; add-draw-motion § 4, § 13): a StaticCanvas
+// built from the document — never from the interactive canvas (with Fabric 7.4, the guides' extension there makes
+// toDataURL fail) —, the same objects as the interactive canvas (build.ts), everything they show ready first (a few
+// rounds while pictures decode and fonts load); encoded by the browser (PNG, or WebP at the quality asked). `still`
+// and `pixels`: a frame's RECIPE (steps.ts: each layer at its state, an animated layer's cell, a composition as its
+// picture, comps.ts) in the board's size (or « Libre » cropped to its content: `contentBounds`), its longest side
+// brought to `maxSide`, the background painted (a transparent one stays transparent); the layers that do not change
+// from frame to frame drawn once into a band kept for the next frames (bands.ts). `layers`: some layers alone in a
+// box of the board, without the background — a mix's picture (integer pixels, one per board pixel), a pixelised layer
+// (rendered straight: its transform given), a thumbnail. `parts`, `bitmap`: steps of recipes from several levels,
+// each through its matrix (a baked mix's frames, the rest of the project around a composition). `cell`: one cell
+// alone at its layer's size (a flattening, back to still).
+import { StaticCanvas, type FabricObject, type TMat2D } from 'fabric';
+import {
+  frameIndex,
+  levelRecipe,
+  multiplyMatrix,
+  type Cell,
+  type DrawDocument,
+  type FramesLayer,
+  type Layer,
+  type Rect,
+  type RecipeStep,
+} from '@slopesque/draw';
 import type {
   DrawRenderer,
   FramePixelsOptions,
   LayersRenderOptions,
+  RecipePart,
   RenderedPicture,
   RenderOptions,
 } from '../engine/types';
+import { Lru } from '../anim/lru';
 import { loadFonts } from '../fonts/load';
+import { measureText } from '../fonts/measure';
 import { stillBox, stillScale } from '../still';
 import type { DrawBlobs } from '../types';
+import { bandKey, bandsOf } from './bands';
 import { buildLayer, type BuildContext } from './build';
 import { effectCaching } from './effects';
-import { cellObject, shownAt, type CellCache } from './frames';
+import { cellObject, type CellCache } from './frames';
 import type { ImageCache } from './images';
 import type { KitCaches } from './index';
 import { place } from './place';
+import { recipeContext, stepObjects } from './steps';
 
-type Reader<T> = (el: HTMLCanvasElement) => Promise<T>;
+type Surface = HTMLCanvasElement | OffscreenCanvas;
+type Reader<T> = (el: Surface) => Promise<T>;
+interface Made {
+  objs: FabricObject[];
+  pending: Promise<unknown>[];
+}
 
 /** WebP's quality for a mixed or pixelised layer (design.md § 8). */
 export const MIX_QUALITY = 0.92;
+/** The static bands kept (a frame has a few: under and over what changes). */
+const BANDS = 8;
 
-const encode = (el: HTMLCanvasElement, type: string, quality?: number) =>
-  new Promise<Blob>((resolve, reject) =>
-    el.toBlob(b => (b ? resolve(b) : reject(new Error('render: the browser made no picture'))), type, quality),
-  );
+const encode = (el: Surface, type: string, quality?: number): Promise<Blob> =>
+  el instanceof OffscreenCanvas
+    ? el.convertToBlob({ type, quality })
+    : new Promise((resolve, reject) =>
+        el.toBlob(b => (b ? resolve(b) : reject(new Error('render: the browser made no picture'))), type, quality),
+      );
+
+const pixelsOf = (el: Surface) =>
+  (el instanceof OffscreenCanvas ? el.getContext('2d') : el.getContext('2d'))?.getImageData(0, 0, el.width, el.height);
 
 /** Every pixel of the canvas is opaque. */
-function opaque(el: HTMLCanvasElement): boolean {
-  const data = el.getContext('2d')?.getImageData(0, 0, el.width, el.height).data;
+function opaque(el: Surface): boolean {
+  const data = pixelsOf(el)?.data;
   if (!data) return false;
   for (let i = 3; i < data.length; i += 4) if (data[i] !== 255) return false;
   return true;
 }
 
-/** Building a layer again while its pictures arrive: a few rounds at most (a file, then a stamp's picture). */
+/** Building again while pictures arrive: a few rounds at most (a file, then a stamp's picture, a composition's). */
 const ROUNDS = 4;
 
-/** A layer's object once everything it shows is ready (what is still missing after a few rounds: left empty). */
-async function settled<T extends { pending?: Promise<unknown> }>(build: () => T): Promise<T> {
-  let b = build();
-  for (let i = 0; b.pending && i < ROUNDS; i++) {
-    await b.pending.catch(() => undefined);
-    b = build();
+/** Objects once everything they show is ready (what is still missing after a few rounds: left empty). */
+async function settled(make: () => Made): Promise<FabricObject[]> {
+  let m = make();
+  for (let i = 0; m.pending.length && i < ROUNDS; i++) {
+    await Promise.all(m.pending).catch(() => undefined);
+    m = make();
   }
-  return b;
+  return m.objs;
 }
 
-/** The animation frame a list of layers is drawn on (none: a still document, or no frame given). */
-function animAt(at: LayersRenderOptions['at']): { doc: DrawDocument; frame: Id } | undefined {
-  const frame = at && (at.frame ?? at.doc.timeline?.frames[0]?.id);
-  return at?.doc.timeline && frame ? { doc: at.doc, frame } : undefined;
+const fontsOf = (steps: readonly RecipeStep[]) => steps.flatMap(s => (s.layer.kind === 'text' ? [s.layer.font] : []));
+const viewOf = (box: Rect, k: number): TMat2D => [k, 0, 0, k, -box.x * k, -box.y * k];
+
+/** A copy of a canvas' pixels. */
+function copyOf(el: Surface): OffscreenCanvas {
+  const out = new OffscreenCanvas(el.width, el.height);
+  out.getContext('2d')?.drawImage(el, 0, 0);
+  return out;
 }
 
 export class FabricRenderer implements DrawRenderer {
   private readonly images: ImageCache;
   private readonly cells: CellCache;
   private readonly comps: KitCaches['comps'];
+  private readonly bands = new Lru<string, OffscreenCanvas>(BANDS, c => {
+    c.width = c.height = 0;
+  });
 
   constructor({ images, cells, comps }: KitCaches) {
     this.images = images;
@@ -74,24 +111,14 @@ export class FabricRenderer implements DrawRenderer {
     this.comps = comps;
   }
 
-  /** The layers drawn on a canvas of `size`, seen through `view`, then read by `read`. */
-  private async paint<T>(
-    layers: readonly Layer[],
-    blobs: DrawBlobs,
+  /** Objects drawn on a canvas of `size` through `view`, then given to `take`. */
+  private async drawn<T>(
+    make: () => Made,
     size: { width: number; height: number; background: string },
     view: TMat2D,
-    read: (el: HTMLCanvasElement) => Promise<T>,
-    frame?: { doc: DrawDocument; frame: Id },
+    take: (el: HTMLCanvasElement) => Promise<T> | T,
   ): Promise<T> {
-    await loadFonts(layers.flatMap(l => (l.kind === 'text' ? [l.font] : []))); // before measuring and painting
-    const anim = frame && { ...frame, onion: false, cells: this.cells };
-    const ctx: BuildContext = { blobs, images: this.images, anim, comps: this.comps };
-    await Promise.all(
-      layers.flatMap(l => {
-        const blob = l.kind === 'image' ? blobs.get(l.asset) : undefined;
-        return l.kind === 'image' && blob ? [this.images.load(l.asset, blob)] : [];
-      }),
-    );
+    const objs = await settled(make);
     const canvas = new StaticCanvas(undefined, {
       width: size.width,
       height: size.height,
@@ -101,38 +128,51 @@ export class FabricRenderer implements DrawRenderer {
     });
     try {
       canvas.setViewportTransform(view);
-      for (const l of layers) {
-        const b = l.kind === 'frames' ? await settled(() => buildLayer(l, ctx)) : buildLayer(l, ctx);
-        place(b.obj, l.t, b.centre);
-        b.obj.set({ opacity: l.opacity, objectCaching: effectCaching(l) });
-        canvas.add(b.obj);
-      }
+      if (objs.length) canvas.add(...objs);
       canvas.renderAll();
-      return await read(canvas.getElement());
+      return await take(canvas.getElement());
     } finally {
       void canvas.dispose();
     }
   }
 
   /** The work's still box on frame `frame` (null: a still document, or the first frame), read by `read`. */
-  private board<T>(doc: DrawDocument, blobs: DrawBlobs, maxSide: number | null, frame: Id | null, read: Reader<T>) {
+  private async board<T>(
+    doc: DrawDocument,
+    blobs: DrawBlobs,
+    maxSide: number | null,
+    frame: string | null,
+    read: Reader<T>,
+  ) {
     const box = stillBox(doc);
     const k = stillScale(box, maxSide);
-    const size = {
-      width: Math.max(1, Math.round(box.w * k)),
-      height: Math.max(1, Math.round(box.h * k)),
-      background: doc.canvas.background ?? '',
-    };
-    const at = frame ?? doc.timeline?.frames[0]?.id ?? null;
-    const anim = doc.timeline && at ? { doc, frame: at } : undefined;
-    const ctx: BuildContext = {
-      blobs,
-      images: this.images,
-      anim: anim && { ...anim, onion: false, cells: this.cells },
-      comps: this.comps,
-    };
-    const shown = doc.layers.filter(l => shownAt(ctx, l));
-    return this.paint(shown, blobs, size, [k, 0, 0, k, -box.x * k, -box.y * k], read, anim);
+    const width = Math.max(1, Math.round(box.w * k));
+    const height = Math.max(1, Math.round(box.h * k));
+    const background = doc.canvas.background ?? '';
+    const index = doc.timeline ? Math.max(0, frame ? frameIndex(doc, frame) : 0) : null;
+    const recipe = levelRecipe(doc, index, { measure: measureText });
+    await loadFonts(fontsOf(recipe.steps)); // before measuring and painting
+    const ctx = recipeContext({ blobs, images: this.images, comps: this.comps }, doc, recipe, this.cells);
+    const view = viewOf(box, k);
+    const bands = bandsOf(doc, recipe.steps);
+    if (!bands) return this.drawn(() => stepObjects(recipe.steps, ctx), { width, height, background }, view, read);
+    const out = new OffscreenCanvas(width, height);
+    const g = out.getContext('2d');
+    if (g && background) {
+      g.fillStyle = background;
+      g.fillRect(0, 0, width, height);
+    }
+    const plain = { width, height, background: '' };
+    for (const band of bands) {
+      const key = band.still ? bandKey(band, `${width}x${height}|${view.join(',')}`) : null;
+      let picture = key ? this.bands.get(key) : undefined;
+      if (!picture) {
+        picture = await this.drawn(() => stepObjects(band.steps, ctx), plain, view, copyOf);
+        if (key) this.bands.set(key, picture);
+      }
+      g?.drawImage(picture, 0, 0);
+    }
+    return read(out);
   }
 
   still(doc: DrawDocument, blobs: DrawBlobs, o: RenderOptions): Promise<Blob> {
@@ -141,48 +181,101 @@ export class FabricRenderer implements DrawRenderer {
 
   pixels(doc: DrawDocument, blobs: DrawBlobs, o: FramePixelsOptions): Promise<ImageData> {
     return this.board(doc, blobs, o.maxSide, o.frame, el => {
-      const data = el.getContext('2d')?.getImageData(0, 0, el.width, el.height);
+      const data = pixelsOf(el);
       return data ? Promise.resolve(data) : Promise.reject(new Error('render: no 2D context'));
     });
   }
 
-  async cell(doc: DrawDocument, blobs: DrawBlobs, layer: FramesLayer, cell: Cell): Promise<RenderedPicture> {
+  cell(doc: DrawDocument, blobs: DrawBlobs, layer: FramesLayer, cell: Cell): Promise<RenderedPicture> {
     const anim = { doc, frame: null, onion: false, cells: this.cells };
     const ctx: BuildContext = { blobs, images: this.images, anim };
     const alone = { ...layer, cells: { cell } }; // the cell as it was given, whatever the layer holds now
-    const b = await settled(() => cellObject(alone, 'cell', anim, ctx));
+    const make = (): Made => {
+      const b = cellObject(alone, 'cell', anim, ctx);
+      return { objs: [b.obj], pending: b.pending ? [b.pending] : [] };
+    };
     const w = Math.max(1, Math.round(layer.w));
     const h = Math.max(1, Math.round(layer.h));
-    const canvas = new StaticCanvas(undefined, { width: w, height: h, enableRetinaScaling: false });
-    try {
-      canvas.setViewportTransform([1, 0, 0, 1, w / 2, h / 2]);
-      canvas.add(b.obj);
-      canvas.renderAll();
-      return { blob: await encode(canvas.getElement(), 'image/png'), w, h };
-    } finally {
-      void canvas.dispose();
-    }
+    return this.drawn(make, { width: w, height: h, background: '' }, [1, 0, 0, 1, w / 2, h / 2], async el => ({
+      blob: await encode(el, 'image/png'),
+      w,
+      h,
+    }));
   }
 
-  layers(layers: readonly Layer[], blobs: DrawBlobs, box: Rect, o: LayersRenderOptions): Promise<RenderedPicture> {
+  async layers(
+    layers: readonly Layer[],
+    blobs: DrawBlobs,
+    box: Rect,
+    o: LayersRenderOptions,
+  ): Promise<RenderedPicture> {
+    await loadFonts(layers.flatMap(l => (l.kind === 'text' ? [l.font] : []))); // before measuring and painting
     const k = stillScale(box, o.maxSide);
     const w = Math.max(1, Math.round(box.w * k));
     const h = Math.max(1, Math.round(box.h * k));
-    return this.paint(
-      layers,
-      blobs,
-      { width: w, height: h, background: '' },
-      [k, 0, 0, k, -box.x * k, -box.y * k],
-      async el => {
-        const type = o.type === 'auto' ? (opaque(el) ? 'image/webp' : 'image/png') : o.type;
-        return { blob: await encode(el, type, MIX_QUALITY), w, h };
-      },
-      animAt(o.at),
-    );
+    const at = o.at;
+    const frame = at && (at.frame ?? at.doc.timeline?.frames[0]?.id ?? null);
+    const anim = at && { doc: at.doc, frame: frame ?? null, onion: false, cells: this.cells };
+    const ctx: BuildContext = { blobs, images: this.images, anim, comps: this.comps };
+    const make = (): Made => {
+      const built = layers.map(l => {
+        const b = buildLayer(l, ctx);
+        place(b.obj, l.t, b.centre);
+        b.obj.set({ opacity: l.opacity, objectCaching: effectCaching(l) });
+        return b;
+      });
+      return { objs: built.map(b => b.obj), pending: built.flatMap(b => (b.pending ? [b.pending] : [])) };
+    };
+    const size = { width: w, height: h, background: '' };
+    return this.drawn(make, size, viewOf(box, k), el => this.encoded(el, o.type, w, h));
+  }
+
+  private async encoded(el: Surface, type: LayersRenderOptions['type'], w: number, h: number) {
+    const t = type === 'auto' ? (opaque(el) ? 'image/webp' : 'image/png') : type;
+    return { blob: await encode(el, t, MIX_QUALITY), w, h };
+  }
+
+  /** Parts of recipes in `box` at `scale`, each part on its own canvas through its matrix, drawn in order. */
+  private async partsCanvas(parts: readonly RecipePart[], blobs: DrawBlobs, box: Rect, scale: number) {
+    const width = Math.max(1, Math.round(box.w * scale));
+    const height = Math.max(1, Math.round(box.h * scale));
+    const out = new OffscreenCanvas(width, height);
+    const g = out.getContext('2d');
+    const base = { blobs, images: this.images, comps: this.comps };
+    for (const p of parts) {
+      if (!p.steps.length) continue;
+      await loadFonts(fontsOf(p.steps));
+      const ctx = recipeContext(base, p.view, p.recipe, this.cells);
+      const view = multiplyMatrix(viewOf(box, scale), p.matrix) as TMat2D;
+      const size = { width, height, background: '' };
+      await this.drawn(
+        () => stepObjects(p.steps, ctx),
+        size,
+        view,
+        el => g?.drawImage(el, 0, 0),
+      );
+    }
+    return out;
+  }
+
+  async parts(
+    parts: readonly RecipePart[],
+    blobs: DrawBlobs,
+    box: Rect,
+    o: { scale: number; type: LayersRenderOptions['type'] },
+  ) {
+    const el = await this.partsCanvas(parts, blobs, box, o.scale);
+    return this.encoded(el, o.type, el.width, el.height);
+  }
+
+  async bitmap(parts: readonly RecipePart[], blobs: DrawBlobs, box: Rect, scale: number) {
+    return createImageBitmap(await this.partsCanvas(parts, blobs, box, scale));
   }
 
   dispose() {
     this.images.clear();
     this.cells.close();
+    this.comps?.close();
+    this.bands.clear();
   }
 }

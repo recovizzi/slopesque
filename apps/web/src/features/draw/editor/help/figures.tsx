@@ -1,6 +1,7 @@
 // The help's examples, drawn in SVG by React elements (no picture, no colour of their own): the three kinds of point,
-// « Mixer » before and after, the four ways to combine shapes, the eraser and its mask, a GIF's range. Their colours
-// are the tokens, through the classes of help.css. The tools' and the sections' help bodies use them.
+// « Mixer » before and after, the four ways to combine shapes, the eraser and its mask, a GIF's range, a composition
+// open (its breadcrumb). Their colours are the tokens, through the classes of help.css. The tools' and the sections'
+// help bodies use them.
 import { useId, type ReactNode } from 'react';
 
 function Fig({
@@ -185,6 +186,26 @@ export function RangeExample() {
           </g>
         ))}
         <path className="draw-fig-key" d="M62 2 l5 5 -5 5 -5 -5 Z M134 2 l5 5 -5 5 -5 -5 Z" />
+      </Fig>
+    </div>
+  );
+}
+
+/** A composition open: its breadcrumb « ‹ Projet › Étoile » and « ✓ Appliquer », over its board. */
+export function LevelsExample() {
+  return (
+    <div className="draw-figs">
+      <Fig w={200} h={74} caption="Dans « Étoile » : le fil d’Ariane remonte, « Appliquer » aussi (Échap)">
+        <rect className="draw-fig-frame" x={2} y={2} width={196} height={22} rx={11} />
+        <text className="draw-fig-num" x={44} y={17}>
+          ‹ Projet › Étoile
+        </text>
+        <rect className="draw-fig-frame is-on" x={120} y={5} width={72} height={16} rx={8} />
+        <text className="draw-fig-num" x={156} y={17}>
+          ✓ Appliquer
+        </text>
+        <rect className="draw-fig-edge" x={40} y={32} width={120} height={40} rx={3} />
+        <path className="draw-fig-solid" d="M100 38 l5 10 11 1 -8 7 3 11 -11 -6 -10 6 3 -11 -8 -7 11 -1 Z" />
       </Fig>
     </div>
   );

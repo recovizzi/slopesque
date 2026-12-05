@@ -1,8 +1,10 @@
-// The top of the overlay: at the left, the host's title (the work's name and its state); at the right, Annuler,
+// The top of the overlay: at the left, the host's title (the work's name and its state; in a composition the level bar,
+// levels/LevelBar.tsx, the title kept only for an urgent word, under it); at the right, Annuler,
 // Rétablir, the theme button (when the host lets the person choose the glass's tone), Aide (when the profile has it) and Fermer — one control height. No « Enregistrer »: the host saves by
 // itself (and on Ctrl+S).
 import type { ReactNode } from 'react';
-import { Glass, IconButton, Toolbar, type GlassTone } from '../../../../design';
+import { cls, Glass, IconButton, Toolbar, type GlassTone } from '../../../../design';
+import { LevelBar } from '../levels/LevelBar';
 import { useEditor, useEditorStore } from '../store/context';
 
 /** The theme button's words: the interface it is, and the one a click gives (« Interface sombre — passer à la givrée »). */
@@ -16,8 +18,10 @@ export function TopBar({
   onClose,
   glass,
   onGlassChange,
+  narrow,
 }: {
   title: ReactNode;
+  narrow: boolean;
   onClose: () => void;
   glass: GlassTone;
   onGlassChange?: (tone: GlassTone) => void;
@@ -26,11 +30,11 @@ export function TopBar({
   const canUndo = useEditor(s => s.history.past.length > 0);
   const canRedo = useEditor(s => s.history.future.length > 0);
   const help = useEditor(s => s.profile.help);
+  const inLevel = useEditor(s => s.level.length > 0);
   return (
     <>
-      {/* M13: in a composition (`level` not empty), the level bar (levels/LevelBar.tsx: breadcrumb and « ✓ Appliquer »,
-          `leaveLevel` / `enterLevel`) in the place of the title */}
-      {title != null && <Glass className="draw-title">{title}</Glass>}
+      <LevelBar narrow={narrow} />
+      {title != null && <Glass className={cls('draw-title', inLevel && 'is-under')}>{title}</Glass>}
       <div className="draw-top">
         <Toolbar label="Historique" tone="glass" size="lg">
           <IconButton

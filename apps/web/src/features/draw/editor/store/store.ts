@@ -31,6 +31,7 @@ import {
 } from '@slopesque/draw';
 import type { Reapply, Flash } from '../anim/reapply';
 import type { ReductionAsk } from '../anim/reduction';
+import type { BakeAsk } from '../levels/bake';
 import type { Scope } from '../anim/scope';
 import type { FrameThumbs } from '../anim/thumbs';
 import type { ChosenNode, DrawEngine, DrawRenderer } from '../engine/types';
@@ -52,6 +53,8 @@ export interface EditorNotice {
   refusal: Refusal;
   /** The kind of layer that could not be added (« Mixer… » chooses the layers of that kind). */
   adding: LayerKind | null;
+  /** « Réduire à 800 px »: what it does after (default: « Animer », resized). */
+  retry?: () => void;
 }
 
 export interface ApplyOptions extends FunnelOptions {
@@ -123,9 +126,10 @@ export interface EditorState {
   stroke: ChosenStroke | null;
   /** The frame strip's thumbnails (null: none, a test) — add-draw-app 4.6. */
   readonly thumbs: FrameThumbs | null;
-  /** An imported animation past the limits: the reduction window open on it (anim/reduction.ts; set by
-   *  `store.setState`). */
+  /** Waiting for an answer (set by `store.setState`): an imported animation past the limits, its reduction window
+   *  (anim/reduction.ts); a mix baked, a composition frozen, its confirmation (levels/bake.ts). */
   reduction: ReductionAsk | null;
+  bake: BakeAsk | null;
 }
 
 export interface EditorActions {
@@ -223,6 +227,7 @@ export function createEditorStore(init: EditorInit): EditorStore {
     stroke: null,
     thumbs: null,
     reduction: null,
+    bake: null,
 
     apply(next, o = {}) {
       const s = get();

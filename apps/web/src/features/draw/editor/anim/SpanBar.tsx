@@ -7,6 +7,7 @@ import { useRef } from 'react';
 import { Pressable, cls, cssVars } from '../../../../design';
 import { useDoc, useEditorStore } from '../store/context';
 import { useSpanEnds, type SpanEnd } from './span-drag';
+import { CompMarks } from '../levels/CompRow';
 
 /** The row shows a span bar: an animated project, a layer that is not an animated one. */
 export const hasSpanBar = (doc: { timeline: unknown }, layer: Layer) =>
@@ -47,8 +48,8 @@ export function SpanBar({ layer }: { layer: Layer }) {
         {handle('from')}
         {handle('to')}
       </span>
-      {/* M12: the ◆ of an evolving layer's steps (go, options, drag: `moveStep`); M13: a composition's notches, its
-          hatched end (« Une fois »), « coupée » — each its own part of the bar */}
+      {/* M12: the ◆ of an evolving layer's steps (go, options, drag: `moveStep`) */}
+      <CompMarks layer={layer} />
     </span>
   );
 }

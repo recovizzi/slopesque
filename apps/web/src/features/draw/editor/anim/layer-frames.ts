@@ -1,13 +1,15 @@
 // A layer and the frames (spec draw-app « Animation : plages et mixage dans les images »; animation.md § 2.3), pure:
 // what the « ⋯ » of a non-animated layer offers in an animated project — the row « Visible : sur la sélection | sur
 // toutes » (the model's `setSpan` on the strip's selection, `clearSpan`), « Mixer dans l'animation » on the scope's
-// frames (`mixIntoFrames`: stamped into an animated layer's cells, then out of the list) —, and the operations themselves, on the layers the menu acts on (bottom first). Nothing for a profile
+// frames (`mixIntoFrames`: stamped into an animated layer's cells, then out of the list; a composition flattened
+// into them, levels/bake.ts) —, and the operations themselves, on the layers the menu acts on (bottom first). Nothing for a profile
 // without animation, a still document, or an animated layer among them.
 import {
   clearSpan,
   frameIndex,
   framesOf,
   mixIntoFrames,
+  planCompIntoFrames,
   setSpan,
   spanIndices,
   type DrawDocument,
@@ -64,12 +66,10 @@ export function frameMenu(
   if (!profile.animation || !all.length || !scope.frames.length || !scope.selection.length) return null;
   const layers = doc.layers.filter(l => ids.includes(l.id));
   if (!layers.length || layers.some(l => l.kind === 'frames')) return null;
-  const mixed =
-    mixInto(
-      doc,
-      ids,
-      all.map(f => f.id),
-    ) !== doc;
+  const every = all.map(f => f.id);
+  // a composition is flattened into the cells (levels/bake.ts), the others stamped
+  const comp = layers.length === 1 && layers[0].kind === 'comp';
+  const mixed = comp ? !!planCompIntoFrames(doc, layers[0].id, every) : mixInto(doc, ids, every) !== doc;
   const where =
     scope.frames.length === all.length
       ? 'toutes les images'

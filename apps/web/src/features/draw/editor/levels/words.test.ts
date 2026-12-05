@@ -1,0 +1,31 @@
+// The compositions' words: a bake's figures (« 24 images, ≈ 6,2 Mo »), a bar's notes (« coupée », « 3 images
+// sautées »), a row's detail (« 12 images · ↻ »).
+import { describe, expect, test } from 'vitest';
+import { layerDetail } from '../layers/model';
+import { composed, smallRects } from '../test/levels';
+import { figuresText, weightText } from './bake';
+import { compNotes } from './CompRow';
+
+describe('words', () => {
+  test('figures and weights', () => {
+    expect(figuresText(24, 6.2 * 1024 * 1024)).toBe('24 images, ≈ 6,2 Mo');
+    expect(figuresText(1, 300)).toBe('1 image, ≈ 1 Ko');
+    expect(weightText(380 * 1024)).toBe('≈ 0,4 Mo');
+    expect(weightText(50 * 1024)).toBe('≈ 50 Ko');
+  });
+
+  test('a bar’s notes', () => {
+    expect(compNotes({ cut: false, skipped: 0 })).toEqual([]);
+    expect(compNotes({ cut: true, skipped: 3 })).toEqual(['coupée', '3 images sautées']);
+    expect(compNotes({ cut: false, skipped: 1 })).toEqual(['1 image sautée']);
+  });
+
+  test('a composition’s detail', () => {
+    const base = smallRects(1);
+    const { doc } = composed(base, [], [base.layers[0].id]);
+    const comp = doc.layers[0];
+    if (comp.kind !== 'comp') throw new Error('no composition');
+    expect(layerDetail(comp, doc)).toBe('1 image · ↻');
+    expect(layerDetail({ ...comp, playback: 'once' }, doc)).toBe('1 image · 1×');
+  });
+});

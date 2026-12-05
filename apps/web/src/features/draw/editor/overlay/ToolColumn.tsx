@@ -1,6 +1,7 @@
 // The tools against the left edge (spec « Habillage de l'éditeur »): the main tools of the profile, the active one
 // under the accent round that glides (Toolbar glide), a rare tool shown there while it is active, then « ⋯ »: the rare
-// tools and the help, opening to the right. Everything from the registry filtered by the profile.
+// tools, « Voir le reste » in a composition (the rest of the project at 30 % or hidden) and the help, opening to the
+// right. Everything from the registry filtered by the profile.
 import { useState } from 'react';
 import { IconButton, Menu, MenuItem, Popover, Toolbar } from '../../../../design';
 import { useEditor, useEditorStore } from '../store/context';
@@ -31,6 +32,7 @@ export function ToolColumn({ tools }: { tools: readonly ToolDef[] }) {
   const store = useEditorStore();
   const tool = useEditor(s => s.tool);
   const help = useEditor(s => s.profile.help);
+  const rest = useEditor(s => (s.level.length ? s.rest : null));
   const [more, setMore] = useState(false);
   const main = tools.filter(t => t.group === 'main');
   const rare = tools.filter(t => t.group === 'rare');
@@ -42,7 +44,7 @@ export function ToolColumn({ tools }: { tools: readonly ToolDef[] }) {
       {shown.map(t => (
         <ToolButton key={t.id} tool={t} on={t.id === tool} />
       ))}
-      {(rare.length > 0 || help) && (
+      {(rare.length > 0 || help || rest) && (
         <Popover
           open={more}
           onClose={close}
@@ -69,6 +71,15 @@ export function ToolColumn({ tools }: { tools: readonly ToolDef[] }) {
                 {t.label}
               </MenuItem>
             ))}
+            {rest && (
+              <MenuItem
+                icon={rest === 'dim' ? 'eye' : 'eyeOff'}
+                checked={rest === 'dim'}
+                onClick={() => (store.getState().set({ rest: rest === 'dim' ? 'hidden' : 'dim' }), close())}
+              >
+                Voir le reste
+              </MenuItem>
+            )}
             {help && (
               <MenuItem icon="info" keys="?" onClick={() => (store.getState().set({ help: 'keys' }), close())}>
                 Aide et raccourcis

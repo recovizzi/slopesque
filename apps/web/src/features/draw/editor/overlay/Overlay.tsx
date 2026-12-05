@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react';
 import type { GlassTone } from '../../../../design';
 import { ReductionHost } from '../anim/ReductionHost';
+import { BakeHost } from '../levels/BakeConfirm';
 import { LayersPanel } from '../layers/LayersPanel';
 import { useEditor } from '../store/context';
 import type { ToolDef } from '../tools/types';
@@ -34,7 +35,7 @@ export function Overlay({ tools, title, send, saves, onClose, narrow, low, glass
   const tool = useEditor(s => s.tool);
   return (
     <>
-      <TopBar title={title} onClose={onClose} glass={glass} onGlassChange={onGlassChange} />
+      <TopBar title={title} onClose={onClose} glass={glass} onGlassChange={onGlassChange} narrow={narrow} />
       <ToolColumn tools={tools} />
       {/* M12: the evolution's banner above the board (editor/motion/Banner.tsx), when the chosen layer evolves */}
       <LimitNote />
@@ -46,6 +47,7 @@ export function Overlay({ tools, title, send, saves, onClose, narrow, low, glass
       <CornerBar send={send} />
       <HelpWindow tools={tools} saves={saves} />
       <ReductionHost />
+      <BakeHost />
     </>
   );
 }

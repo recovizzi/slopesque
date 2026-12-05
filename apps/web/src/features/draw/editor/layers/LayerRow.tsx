@@ -1,13 +1,16 @@
 // One row of the layers panel (spec « Calques »): the handle that reorders it (drag, or ↑ / ↓ on it), its thumbnail
 // with its kind's icon, its name and detail — a click chooses the layer, Maj or Ctrl + click adds it, a double click
-// (or F2, or « Renommer ») makes the name a field: Entrée keeps it, Échap leaves it —, its eye, its lock, its « ⋯ »
-// (a right click opens it too). In an animated project, the bar of its span under its name (anim/SpanBar.tsx).
+// (or F2, or « Renommer ») makes the name a field: Entrée keeps it, Échap leaves it; a composition's opens it, its
+// badge after the name (levels/CompRow.tsx) —, its eye, its lock, its « ⋯ » (a right click opens it too). In an
+// animated project, the bar of its span under its name (anim/SpanBar.tsx).
 import { useRef, type MouseEvent } from 'react';
 import type { Layer } from '@slopesque/draw';
 import { IconButton, Pressable, SortHandle, TextInput, cls } from '../../../../design';
 import { hasSpanBar, SpanBar } from '../anim/SpanBar';
 import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { lockLayer, renameTo, showLayer, startRenaming } from './actions';
+import { openComp } from '../levels/actions';
+import { CompBadge } from '../levels/CompRow';
 import { LayerThumb } from './LayerThumb';
 import { chooseLayer, layerDetail } from './model';
 
@@ -56,7 +59,15 @@ export function LayerRow({ layer, handle }: { layer: Layer; handle: { 'data-sort
   };
 
   return (
-    <li className={cls('draw-layer', on && 'is-on', layer.hidden && 'is-hidden', span && 'has-span')}>
+    <li
+      className={cls(
+        'draw-layer',
+        on && 'is-on',
+        layer.hidden && 'is-hidden',
+        span && 'has-span',
+        layer.kind === 'comp' && 'is-comp',
+      )}
+    >
       <SortHandle {...handle} label="Déplacer le calque" className="draw-layer-grip" />
       {renaming ? (
         <span className="draw-layer-pick">
@@ -68,7 +79,7 @@ export function LayerRow({ layer, handle }: { layer: Layer; handle: { 'data-sort
           className="draw-layer-pick"
           aria-pressed={on}
           onClick={choose}
-          onDoubleClick={() => startRenaming(store, layer.id)}
+          onDoubleClick={() => (layer.kind === 'comp' ? openComp(store, layer.id) : startRenaming(store, layer.id))}
           onContextMenu={e => {
             e.preventDefault();
             menu(true);
@@ -79,10 +90,9 @@ export function LayerRow({ layer, handle }: { layer: Layer; handle: { 'data-sort
             {layer.name}
             {!span && <small>{layerDetail(layer, doc)}</small>}
           </span>
-          {/* M13: a composition's row — its detail (« 12 images · ↻ »), the ↻ / 1× badge, a double click opening it
-              (`enterLevel([...level, layer.id])`) */}
         </Pressable>
       )}
+      {!renaming && <CompBadge layer={layer} />}
       {!renaming && <SpanBar layer={layer} />}
       <IconButton
         size="sm"

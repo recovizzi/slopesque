@@ -26,6 +26,9 @@ import type { DrawEditorProps } from './types';
 import { useCanvas } from './useCanvas';
 import { useWriting } from './writing';
 import { levelDoc } from './store/levels';
+import { escapeLeaves } from './levels/escape';
+import { useOpenComp } from './levels/useOpenComp';
+import { useRest } from './levels/useRest';
 
 /** Narrower than this: the compact overlay (options above the colours, the layers in a pill). */
 const NARROW = 480;
@@ -79,6 +82,8 @@ function EditorView({
   const session = useToolSession(store, tools);
   useInkStrokes(tools.includes(brushTool) ? brushTool : undefined);
   useAnimUpkeep();
+  useRest();
+  useOpenComp();
   const imports = useImports(m => onMessage?.(m));
   const animated = useEditor(s => levelDoc(s).timeline !== null);
 
@@ -108,8 +113,10 @@ function EditorView({
     const c = !entersControl(e) && commandFor(e, tools);
     if (!c || idle(c, store)) return;
     // Escape stays free: an open popover or menu of the overlay closes too
-    if (c.kind === 'deselect') session.current?.cancel?.();
-    else e.preventDefault();
+    if (c.kind === 'deselect') {
+      escapeLeaves(store, e.nativeEvent);
+      session.current?.cancel?.();
+    } else e.preventDefault();
     runCommand(c, store);
   };
   // a button that disables itself when pressed (« Rétablir » on the last step) drops the focus on the page: the editor

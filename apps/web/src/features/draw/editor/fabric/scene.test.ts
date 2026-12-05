@@ -156,6 +156,7 @@ describe('the scene', () => {
         return { obj: new Rect({ width: 10, height: 10 }), centre: { x: 0, y: 0 } };
       },
       variant: () => [variant],
+      close: () => {},
     };
     const { scene } = sceneOf(doc, { comps });
     expect(built).toEqual([id]);

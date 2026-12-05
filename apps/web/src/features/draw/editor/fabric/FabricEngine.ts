@@ -172,7 +172,7 @@ export class FabricEngine implements DrawEngine {
     this.writer?.end(); // a new document ends a writing (reported once Fabric is done)
     this.doc = doc;
     this.ctx.blobs = blobs;
-    this.ctx.anim = doc.timeline ? { doc, frame, onion: this.onionOn, cells: this.cells } : undefined;
+    this.ctx.anim = { doc, frame: doc.timeline ? frame : null, onion: this.onionOn, cells: this.cells };
     if (!this.canvas || !this.scene || !this.fview) return;
     this.fview.setBoard(doc.canvas.width, doc.canvas.height);
     const scene = this.scene;
