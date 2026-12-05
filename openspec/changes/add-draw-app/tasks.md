@@ -97,7 +97,7 @@ L'éditeur et l'application
 - [x] 2.21 [web] Raccourcis seulement avec le focus (ignorés dans un champ et pendant l'écriture d'un texte)
 - [x] 2.22 [web] 360 px (options au-dessus des couleurs, « ⋯ », pastille et tiroir des calques) et panneau bas ;
       `prefers-reduced-motion`
-- [ ] 2.23 [e2e] Étapes `draw/` : encre (Encre 1, Maj → Encre 2), points + Ctrl+Z, texte, gomme, mixer sans saut, D,
+- [x] 2.23 [e2e] Étapes `draw/` : encre (Encre 1, Maj → Encre 2), points + Ctrl+Z, texte, gomme, mixer sans saut, D,
       X, glissement du rond, focus du chat, 360 px et 420 px de haut ; captures
 - [ ] 2.24 [check] Vérifié : `pnpm check`, `pnpm build`, e2e `run` et `draw`
 
@@ -115,7 +115,7 @@ L'éditeur et l'application
 - [x] 3.6 [web] Texte riche : « Modifier dans Dessin » (images seulement), sortie « Remplacer l'image du document »
       (retrouver le nœud, garder taille, alignement, légende ; image partie dite) ; tests
 - [x] 3.7 [web] Coller, déposer, fichier ; SVG assaini (DOMPurify à la demande) → vecteurs
-- [ ] 3.8 [e2e] Étapes `draw/` : envoi au chat lu par l'autre joueur, sticker, emoji, crayon → réponse, Texte riche →
+- [x] 3.8 [e2e] Étapes `draw/` : envoi au chat lu par l'autre joueur, sticker, emoji, crayon → réponse, Texte riche →
       remplacer, import SVG ; captures
 - [ ] 3.9 [check] Vérifié : `pnpm check`, `pnpm build`, e2e `run`, `polls` et `draw`
 

@@ -5,18 +5,44 @@
 import { admin, failures, prepareShots, startServer, stopServer } from './lib.mjs';
 import { firstProject } from './draw/project.mjs';
 import { narrowPanel } from './draw/narrow.mjs';
+import { openApp } from './draw/setup.mjs';
 import { reopen } from './draw/reopen.mjs';
-import { openPlayer } from './draw/setup.mjs';
+import { openPlayers } from './draw/setup.mjs';
+import { chatFocus, colours } from './draw/colours.mjs';
+import { pencil, richtextReplace, svg } from './draw/integrations.mjs';
+import { outputs } from './draw/outputs.mjs';
+import { small } from './draw/small.mjs';
+import { eraser } from './draw/erase.mjs';
+import { mix } from './draw/mix.mjs';
+import { ink, points, text } from './draw/tools.mjs';
 
 prepareShots();
 await startServer();
 const key = admin('rooms:create', '--name', 'Dessin (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
 
-const { L, l } = await openPlayer(key);
+const { H, G: L, h, g: l } = await openPlayers(key);
 await firstProject({ l });
 const p = await reopen({ L, l });
 await narrowPanel({ L, p });
 
+// ---- the editor's own steps, in a wide panel (the chat stays in its drawer), from the home each time. 620 px high at
+// most: below it the headless window gets no mouse event
+const m = await L.open({ w: 1000, h: 620 });
+await openApp(m.frame);
+await ink(m);
+await points(m);
+await text(m);
+await eraser(m);
+await mix(m);
+await colours(m);
+await chatFocus(m);
+await outputs({ m, h });
+await pencil({ m, h });
+await richtextReplace({ m });
+await svg(m);
+await small(L);
+
+await H.close();
 await L.close();
 await stopServer();
 console.log(failures() ? `\n${failures()} échec(s).` : '\nTout est bon.');
