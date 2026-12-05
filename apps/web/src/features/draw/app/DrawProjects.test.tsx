@@ -215,7 +215,7 @@ test('an SVG on the home: read as vectors, « Libre » at its size, one vector l
   await screen.findByText('Mes projets');
   act(() => useApps.getState().launch('draw'));
   const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><circle cx="50" cy="50" r="40"/><text>a</text></svg>';
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><circle cx="50" cy="50" r="40"/><use href="#a"/></svg>';
   const paste = new Event('paste', { bubbles: true });
   const file = new File([svg], 'logo.svg', { type: 'image/svg+xml' });
   Object.defineProperty(paste, 'clipboardData', { value: { files: [file], getData: () => '' } });

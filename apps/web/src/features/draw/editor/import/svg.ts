@@ -1,9 +1,10 @@
 // An SVG file read as a drawing (openspec add-draw-app, « Importer, coller, déposer »; design.md § 14): sanitised
-// first by DOMPurify (loaded on demand, the first time an SVG comes: scripts, event handlers and references outside
-// the file dropped; parsed by the browser into an inert document, never shown), then walked (svg-walk.ts) into our
-// paths — never kept nor sent as an SVG, never drawn as an image. Its size: the file's (viewBox, width and height),
-// its longest side brought between 1024 and 2048 (vectors have no pixels); its paths centred on (0, 0).
+// first (svg-purify.ts: scripts, event handlers and references outside the file dropped), then walked (svg-walk.ts)
+// into our paths, texts and pictures — never kept nor sent as an SVG, never drawn as an image of itself —. Its size: the
+// file's (viewBox, width and height), its longest side brought between 1024 and 2048 (vectors have no pixels); what it
+// holds centred on (0, 0): the paths by their points, the texts and pictures by their matrix.
 import {
+  applyMatrix,
   multiplyMatrix,
   numberList,
   pathBounds,
@@ -13,21 +14,27 @@ import {
   type Matrix,
   type Path,
 } from '@slopesque/draw';
+import type { SvgImage } from './svg-image';
+import { purify, type Sanitise } from './svg-purify';
+import type { SvgText } from './svg-text';
 import { walkSvg } from './svg-walk';
 
-/** What an SVG file gives: its paths in its own pixels centred on (0, 0), its size, what was left out. */
+export type { SvgImage, SvgText };
+
+/** What an SVG file gives: its paths in its own pixels centred on (0, 0), its texts and pictures (their matrices in
+ *  the same plane), its size, what was left out. */
 export interface SvgDrawing {
   items: Path[];
+  texts: SvgText[];
+  images: SvgImage[];
   width: number;
   height: number;
-  /** Elements that draw but were left out (a text, an image, a `use`…). */
+  /** Elements that draw but were left out (a picture at an address, a `use`, a text on a path…). */
   ignored: number;
 }
 
-/** The file's text sanitised, its root element (null: no SVG in it). */
-export type Sanitise = (text: string) => Element | null;
-
-export const SVG_LIMITS = { bytes: 2 * 1024 * 1024, paths: 2000, nodes: 20_000, least: 1024, most: 2048 };
+/** `bytes`: the file's text, its embedded pictures included (they weigh a third more in base64). */
+export const SVG_LIMITS = { bytes: 16 * 1024 * 1024, paths: 2000, nodes: 20_000, least: 1024, most: 2048 };
 export const SVG_ERRORS = {
   unreadable: 'Ce SVG ne se lit pas.',
   heavy: 'Ce SVG est trop détaillé pour Dessin.',
@@ -35,21 +42,6 @@ export const SVG_ERRORS = {
 };
 /** « 1 élément ignoré », « 3 éléments ignorés ». */
 export const ignoredLine = (n: number) => (n === 1 ? '1 élément ignoré' : `${n} éléments ignorés`);
-
-/** An attribute's value that is no address elsewhere (`http:`, `data:`, `javascript:`…): DOMPurify tests every
- *  attribute it doesn't know as safe against it — geometry included —, so only a scheme is refused. */
-const NO_SCHEME = /^(?![a-z][a-z\d+.-]*:)/i;
-
-/** DOMPurify, loaded the first time: the file sanitised for SVG, only references inside it kept. */
-async function purify(): Promise<Sanitise> {
-  const { default: DOMPurify } = await import('dompurify');
-  return text =>
-    DOMPurify.sanitize(text, {
-      USE_PROFILES: { svg: true, svgFilters: true },
-      ALLOWED_URI_REGEXP: NO_SCHEME,
-      RETURN_DOM: true,
-    })?.querySelector('svg') ?? null;
-}
 
 const UNITS: Readonly<Record<string, number>> = {
   '': 1,
@@ -85,17 +77,40 @@ function frame(root: Element): { width: number; height: number; matrix: Matrix }
   return w && h ? { width: w, height: h, matrix: IDENTITY_MATRIX } : null;
 }
 
-/** The SVG's drawing from its root (sanitised): its paths centred, its size; or why it can't be one. */
+/** The box of what the file draws when it gives no size: its paths and its pictures. */
+function drawnBox(paths: readonly Path[], images: readonly SvgImage[]) {
+  const pictures = images.flatMap(i => {
+    const [w, h] = [i.width ?? 0, i.height ?? 0];
+    return w > 0 && h > 0 ? [{ x: i.x, y: i.y, w, h, m: i.matrix }] : [];
+  });
+  const boxes = pictures.map(({ x, y, w, h, m }) => {
+    const c = [
+      applyMatrix(m, { x, y }),
+      applyMatrix(m, { x: x + w, y }),
+      applyMatrix(m, { x, y: y + h }),
+      applyMatrix(m, { x: x + w, y: y + h }),
+    ];
+    const xs = c.map(p => p.x),
+      ys = c.map(p => p.y);
+    return {
+      x: Math.min(...xs),
+      y: Math.min(...ys),
+      w: Math.max(...xs) - Math.min(...xs),
+      h: Math.max(...ys) - Math.min(...ys),
+    };
+  });
+  return unionRects([...paths.map(p => pathBounds(p, IDENTITY_MATRIX)), ...boxes]);
+}
+
+/** The SVG's drawing from its root (sanitised): what it holds centred, its size; or why it can't be one. */
 export function drawingOf(root: Element): SvgDrawing | { error: string } {
   const place = frame(root);
-  const { paths, ignored } = walkSvg(root, place?.matrix ?? IDENTITY_MATRIX);
+  const { paths, texts, images, ignored } = walkSvg(root, place?.matrix ?? IDENTITY_MATRIX);
   const nodes = paths.reduce((n, p) => n + p.subpaths.reduce((m, s) => m + s.nodes.length, 0), 0);
   if (paths.length > SVG_LIMITS.paths || nodes > SVG_LIMITS.nodes) return { error: SVG_ERRORS.heavy };
   // no size given: the box of what it draws
-  const box = place
-    ? { x: 0, y: 0, w: place.width, h: place.height }
-    : unionRects(paths.map(p => pathBounds(p, IDENTITY_MATRIX)));
-  if (!paths.length || !box || box.w <= 0 || box.h <= 0)
+  const box = place ? { x: 0, y: 0, w: place.width, h: place.height } : drawnBox(paths, images);
+  if (!(paths.length + texts.length + images.length) || !box || box.w <= 0 || box.h <= 0)
     return { error: ignored ? `${SVG_ERRORS.empty} (${ignoredLine(ignored)})` : SVG_ERRORS.empty };
   const longest = Math.max(box.w, box.h);
   const k = longest < SVG_LIMITS.least ? SVG_LIMITS.least / longest : Math.min(1, SVG_LIMITS.most / longest);
@@ -107,6 +122,8 @@ export function drawingOf(root: Element): SvgDrawing | { error: string } {
       subpaths: transformSubpaths(p.subpaths, centre),
       stroke: p.stroke && { ...p.stroke, width: p.stroke.width * k },
     })),
+    texts: texts.map(t => ({ ...t, matrix: multiplyMatrix(centre, t.matrix) })),
+    images: images.map(i => ({ ...i, matrix: multiplyMatrix(centre, i.matrix) })),
     width: Math.max(1, Math.round(box.w * k)),
     height: Math.max(1, Math.round(box.h * k)),
     ignored,

@@ -39,6 +39,7 @@ describe('profile', () => {
     expect([...FULL_PROFILE.effects].sort()).toEqual(['blur', 'gradient', 'shadow']);
     expect(FULL_PROFILE.limits).toEqual({
       layers: 10,
+      projectBytes: 40 * 1024 * 1024,
       side: MAX_SIDE,
       history: 50,
       historyBytes: 150 * 1024 * 1024,

@@ -41,6 +41,9 @@ export interface AnimLimits {
 
 export interface EditorLimits {
   layers: number;
+  /** The most a project weighs (bytes: its document and the blobs it references, `projectBytes`); an import or a mix
+   *  that would go past it is refused before it enters the project. */
+  projectBytes: number;
   /** The longest side of a canvas (px; « Libre » grows up to it). */
   side: number;
   /** Undo steps kept, and the bytes of blobs the history may retain. */
@@ -73,12 +76,22 @@ export const ANIM_LIMITS: AnimLimits = {
   reducedSide: 320,
 };
 
+/** What a Dessin project weighs at most (40 MB). */
+export const PROJECT_BYTES = 40 * 1024 * 1024;
+
 /** The longest side of any canvas. */
 export const MAX_SIDE = 2048;
 
 export const FULL_PROFILE: EditorProfile = {
   tools: TOOL_IDS,
-  limits: { layers: 10, side: MAX_SIDE, history: 50, historyBytes: 150 * 1024 * 1024, inkStrokes: 500 },
+  limits: {
+    layers: 10,
+    projectBytes: PROJECT_BYTES,
+    side: MAX_SIDE,
+    history: 50,
+    historyBytes: 150 * 1024 * 1024,
+    inkStrokes: 500,
+  },
   formats: FORMAT_KEYS,
   animation: ANIM_LIMITS,
   mix: { vector: true, booleans: true, raster: true },

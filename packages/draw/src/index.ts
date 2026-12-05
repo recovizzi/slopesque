@@ -4,6 +4,7 @@
 //   formats.ts            FORMATS, formatSize, fitSide               profile.ts   EditorProfile, FULL_PROFILE, limits
 //   palette.ts, colour.ts the two colours, swatches, backgrounds     names.ts     default layer names
 //   layers.ts             new layers (makeShape, makeText…)           history.ts   undo / redo snapshots
+//   weight.ts             projectBytes: what a project weighs (the 40 MB)
 //   geometry/             matrices, bounds, fitting and « Libre », shape → path, Bézier paths, snapping, the outline
 //                         of a freehand stroke (perfect-freehand), the effects' reach and gradients
 //   ops/                  the operations (ink.ts: the brush's strokes, mask.ts: the eraser)
@@ -29,6 +30,7 @@ export * from './names.js';
 export * from './layers.js';
 export * from './ids.js';
 export * from './history.js';
+export * from './weight.js';
 export {
   IDENTITY_MATRIX,
   applyMatrix,

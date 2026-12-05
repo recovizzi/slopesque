@@ -474,6 +474,15 @@ depuis ce registre filtré par le profil (`toolsFor`). L'aide ajoute à la suite
 `RulesModal` de `design/game/`. L'habillage (`overlay/` : barres, colonne, couleurs, effets, aide) et les calques
 (`layers/`) lisent le même store.
 
+**Les imports** (`editor/import/`) passent tous par `put` (`imports.ts`) ou son équivalent, qui demande à
+`withinBudget` (`budget.ts`) si le projet resterait sous `limits.projectBytes` du profil (40 Mo pour l'application) :
+la mesure est `projectBytes` du modèle (`packages/draw/src/weight.ts`, le JSON du document et les blobs qu'il
+référence), la même que celle de l'enregistrement (`storage/store.ts`) ; au-delà, la limite s'affiche (`Refusal`
+`bytes`, « Ce projet dépasse 40 Mo. ») et rien n'entre. Le mixage et la pixellisation (`layers/mix.ts`) et l'import
+animé la posent aussi. Un SVG assaini (`svg-purify.ts` : seules des images `data:` PNG, JPEG, WebP ou GIF en base64 passent
+dans un lien) est lu en chemins, textes (`svg-text.ts`, police par `fonts/match.ts`) et images (`svg-image.ts`,
+gardées par `svg-images.ts`) ; `place-svg.ts` les met en calques : images, vecteur, textes, du bas vers le haut.
+
 **L'application** (`draw/app/`) consomme l'éditeur : `DrawApp` (le point d'entrée du registre des applications),
 l'accueil, la fenêtre de création (format, « Animation », fond), `useSaver` (enregistrement 1 s après le dernier
 changement, à `pagehide`, à « Enregistrer », à la fermeture), `export/` (la fenêtre d'export : `outputs.ts` — chat,

@@ -45,7 +45,9 @@ describe('a logo', () => {
   test('its shapes as paths in order, the stylesheet and attributes read, the rest counted', async () => {
     const d = await read(LOGO);
     expect(d.items.length).toBe(5);
-    expect(d.ignored).toBe(2); // the text and the image
+    expect(d.ignored).toBe(0); // the text and the image are read (svg-content.test.ts)
+    expect(d.texts).toHaveLength(1);
+    expect(d.images).toHaveLength(1);
     const [rect, circle, ellipse, line, triangle] = d.items as [Path, Path, Path, Path, Path];
     expect(rect.fill).toBe('#1e90ffff');
     expect(rect.subpaths[0]!.nodes.length).toBe(8); // rounded corners
@@ -120,7 +122,7 @@ describe('nothing hostile kept', () => {
 
 describe('refusals', () => {
   test('nothing we can draw, said with what was left out; an unreadable file; a file too heavy', async () => {
-    expect(await readSvg(`<svg xmlns="http://www.w3.org/2000/svg"><text>hi</text></svg>`, parse)).toEqual({
+    expect(await readSvg(`<svg xmlns="http://www.w3.org/2000/svg"><use href="#a"/></svg>`, parse)).toEqual({
       error: `${SVG_ERRORS.empty} (${ignoredLine(1)})`,
     });
     expect(await readSvg('<svg><rect></svg>', parse)).toEqual({ error: SVG_ERRORS.unreadable });

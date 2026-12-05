@@ -3,12 +3,13 @@
 // image layer — kept pre-compressed, centred, as large as the canvas allows, chosen —, an SVG a vector layer (what was
 // left out said), anything else refused in words; the layers' limit stops them (its notice); the profile's imports
 // say what is taken. Mounted: Ctrl+V on the editor (not in a field), a file dropped on it.
-import { FULL_PROFILE, type EditorProfile } from '@slopesque/draw';
+import { FULL_PROFILE, projectBytes, type EditorProfile } from '@slopesque/draw';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { blank, storeOf, withRects } from '../test/docs';
 import { fakeKit } from '../test/fake-engine';
 import type { EditorMessage } from '../types';
+import { refusalLabel } from '../overlay/LimitNote';
 import { IMPORT_ERRORS, importFiles } from './imports';
 
 const compress = vi.hoisted(() => vi.fn());
@@ -38,7 +39,7 @@ const PNG = () =>
 const SVG = () =>
   new File(
     [
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><rect width="100" height="50" fill="red"/><text>a</text></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><rect width="100" height="50" fill="red"/><use href="#a"/></svg>',
     ],
     'logo.svg',
     { type: 'image/svg+xml' },
@@ -100,6 +101,49 @@ describe('files into the work', () => {
     expect(store.getState().notice).toMatchObject({ refusal: { kind: 'layers', limit: 10, count: 10 } });
     expect(store.getState().history.present.layers.length).toBe(10);
     expect(compress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the project’s weight (40 MB in the app)', () => {
+  const tight = (bytes: number): EditorProfile => ({
+    ...FULL_PROFILE,
+    limits: { ...FULL_PROFILE.limits, projectBytes: bytes },
+  });
+  const SAID = 'Ce projet dépasse 40 Mo.';
+
+  test('a picture that would go past it: refused before the layer or its bytes enter, its notice said', async () => {
+    const doc = blank();
+    const store = storeOf(doc);
+    // 41 MB: only its first bytes are read (its format), the compressed picture is as heavy
+    const heavy = new File(
+      [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), new Uint8Array(41 << 20)],
+      'big.png',
+      { type: 'image/png' },
+    );
+    await importFiles(store, [heavy], vi.fn());
+    const s = store.getState();
+    expect(s.history.present).toBe(doc);
+    expect(s.blobs.size).toBe(0);
+    expect(s.notice).toMatchObject({ kind: 'limit', refusal: { kind: 'bytes' } });
+    expect(refusalLabel(s.notice!.refusal)).toBe(SAID);
+  });
+
+  test('the one next to it that fits is taken; the files after a refused one are not read', async () => {
+    const store = storeOf(blank(), tight(1e6));
+    await importFiles(store, [PNG()], vi.fn());
+    expect(store.getState().notice).toBeNull();
+    expect(store.getState().history.present.layers).toHaveLength(1);
+    const full = storeOf(blank(), tight(10));
+    await importFiles(full, [PNG(), PNG()], vi.fn());
+    expect(compress).toHaveBeenCalledTimes(2); // the first, then the second of the first test’s kind
+    expect(full.getState().history.present.layers).toHaveLength(0);
+  });
+
+  test('an SVG’s vectors count too (their JSON), and the limit’s message is the profile’s', async () => {
+    const store = storeOf(blank(), tight(projectBytes(blank()) + 50));
+    await importFiles(store, [SVG()], vi.fn());
+    expect(store.getState().history.present.layers).toHaveLength(0);
+    expect(store.getState().notice).toMatchObject({ refusal: { kind: 'bytes', limit: projectBytes(blank()) + 50 } });
   });
 });
 

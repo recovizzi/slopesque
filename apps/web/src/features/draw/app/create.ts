@@ -1,7 +1,7 @@
 // A new project from the creation window's choice (openspec add-draw-app, « Nouveau projet : format, animation et
 // fond »): the model's empty document — the format's size, « Libre » at the picture's own size (turned, 2048 at most),
 // capped to 800 px for an animation — and the picture, pre-compressed, in it as its first layer: centred, as large as
-// it can be without distortion, at its angle (the editor's import/place.ts) —; an SVG's drawing as a vector layer;
+// it can be without distortion, at its angle (the editor's import/place.ts) —; an SVG's drawing as a vector layer with its texts and pictures as layers;
 // an animated picture (« Animation » left on, add-draw-app 4.5) as an animated layer over its file, admitted or
 // reduced first: the project's timeline is the file's.
 import {
@@ -13,11 +13,13 @@ import {
   type Rgba,
 } from '@slopesque/draw';
 import {
-  addDrawing,
   addPicture,
+  addSvg,
   animatedSource,
   compressPicture,
+  keepImages,
   keptSide,
+  measureText,
   placeAnimation,
   type Admitted,
   type DrawBlobs,
@@ -60,11 +62,13 @@ export async function buildProject(
     if (placed.ok) return { doc: placed.doc, blobs: new Map([[src.asset.id, animation.read.file]]) };
   }
   if (!picture) return { doc, blobs: new Map() };
-  if (picture.vector) {
-    const added = addDrawing(doc, picture.vector, profile, 0);
-    return { doc: added.ok ? added.doc : doc, blobs: new Map() };
-  }
   const canvas = { width: doc.canvas.width, height: doc.canvas.height };
+  if (picture.vector) {
+    // its texts and its embedded pictures too (they are layers of the project)
+    const { kept, blobs } = await keepImages(picture.vector.images, canvas, profile.limits.side, profile.limits.layers);
+    const added = addSvg(doc, picture.vector, kept, profile, measureText, 0);
+    return added.ok ? { doc: added.doc, blobs: new Map(blobs) } : { doc, blobs: new Map() };
+  }
   const kept = await compressPicture(picture.blob, keptSide(canvas, profile.limits.side));
   const added = addPicture(doc, kept, picture.rotation, profile, 0);
   return added.ok ? { doc: added.doc, blobs: new Map([[kept.id, kept.blob]]) } : { doc, blobs: new Map() };

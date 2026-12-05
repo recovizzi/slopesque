@@ -1,6 +1,6 @@
 // The short message of a limit reached (spec « Calques », « Pinceau et calque d'encre », « Animation », the mockup's
 // `limit` scene): near the tools, the limit in a few words — « 10 calques au plus (10/10) », « 500 traits au plus (500/500) »,
-// « 150 images au plus », « 20 s au plus », « 800 px au plus pour une animation » —, « Fermer », and for the layers'
+// « 150 images au plus », « 20 s au plus », « 800 px au plus pour une animation », « Ce projet dépasse 40 Mo. » —, « Fermer », and for the layers'
 // limit « Mixer… »: it chooses the layers of the kind that could not be added, when there are several and the profile
 // mixes, and opens their « ⋯ » (its first entry: « Mixer »); for a canvas too large to animate, « Réduire à 800 px »
 // (anim/animate.ts). An animation refused as such says nothing here.
@@ -29,6 +29,8 @@ export function refusalLabel(r: Refusal): string | null {
       return `${r.limit / 1000} s au plus`;
     case 'side':
       return `${r.limit} px au plus pour une animation`;
+    case 'bytes':
+      return `Ce projet dépasse ${Math.round(r.limit / (1024 * 1024))} Mo.`;
     case 'animation':
       return null;
   }
