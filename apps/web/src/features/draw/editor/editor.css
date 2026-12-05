@@ -1,0 +1,224 @@
+/* The drawing editor (features/draw/editor): the canvas fills the editor; over it, fixed to the editor (never to the
+   picture), the overlay — the title and the top bar, the tools on the left edge, the colours then the tool's options
+   at the bottom left, the layers against the right edge above the round buttons — one control height
+   (--control-overlay). The free area (.draw-free) is where the board is centred: between the tools and the layers,
+   under the top bar, above the bottom bars. Narrow (.is-narrow, < 480 px): the options above the colours, the layers
+   in a pill; low (.is-low, < 460 px high): the layers in a pill, the tools closer.
+   Its own colours, painted by the engine on the canvas (engine/theme.ts reads them): the pasteboard, the veil over
+   what goes past the board, the board's shadow, a transparent background's checkerboard, the grid, the smart guides
+   (magenta, as in Figma), the handles, the frame that chooses several layers. */
+.draw-editor {
+  --draw-pasteboard: color-mix(in srgb, var(--surface-2) 70%, var(--bg));
+  --draw-veil: color-mix(in srgb, var(--draw-pasteboard) 78%, transparent);
+  --draw-board-shadow: color-mix(in srgb, var(--text) 26%, transparent);
+  --draw-check-a: var(--checker-1);
+  --draw-check-b: var(--checker-2);
+  --draw-grid: color-mix(in srgb, var(--accent) 16%, transparent);
+  --draw-grid-strong: color-mix(in srgb, var(--accent) 36%, transparent);
+  --draw-guide: #e0359b;
+  --draw-handle: var(--surface);
+  --draw-selection: color-mix(in srgb, var(--accent) 10%, transparent);
+  --draw-swatch-ring: color-mix(in srgb, var(--on-color) 70%, transparent);
+  /* the overlay's geometry */
+  --draw-edge: var(--space-4);
+  --draw-bar: var(--control-overlay);
+  --draw-row: calc(var(--draw-edge) * 2 + var(--draw-bar)); /* a bar and its margins: the top, the bottom */
+  --draw-layers-width: 236px;
+  --draw-layers-room: calc(var(--draw-layers-width) + var(--draw-edge) * 2);
+  --draw-corner-width: 244px; /* the zoom, « Animer », the grid and « envoyer » */
+  --draw-pill-room: 164px; /* narrow: the layers' pill, right of the options */
+  --draw-swatch: transparent;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  outline: none;
+  user-select: none;
+}
+.draw-editor.is-narrow,
+.draw-editor.is-low {
+  --draw-layers-room: var(--draw-edge);
+}
+.draw-stage {
+  position: absolute;
+  inset: 0;
+}
+.draw-free {
+  position: absolute;
+  top: var(--draw-row);
+  bottom: var(--draw-row);
+  left: var(--draw-row);
+  right: var(--draw-layers-room);
+  visibility: hidden;
+  pointer-events: none;
+}
+.draw-editor.is-narrow .draw-free {
+  bottom: calc(var(--draw-row) + var(--draw-bar) + var(--draw-edge));
+}
+.draw-probe {
+  display: none;
+}
+
+/* the top: the title at the left, the history and the window's buttons at the right */
+.draw-title {
+  position: absolute;
+  top: var(--draw-edge);
+  left: var(--draw-edge);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--draw-bar); /* the host's title may take two lines (Dessin: the name, its saving state) */
+  max-width: calc(100% - 300px);
+  padding: var(--space-2) var(--space-7);
+  border-radius: calc(var(--draw-bar) / 2);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* narrow: the title only gives way to the host's urgent word (a save failure), under the history's buttons, right of
+   the tools (which start at the same height: the pill would hide them) */
+.draw-editor.is-narrow .draw-title:not(:has([data-urgent])) {
+  display: none;
+}
+.draw-editor.is-narrow .draw-title {
+  --draw-title-left: calc(var(--draw-edge) * 2 + var(--draw-bar));
+  top: var(--draw-row);
+  left: var(--draw-title-left);
+  max-width: calc(100% - var(--draw-title-left) - var(--draw-edge));
+}
+.draw-top {
+  position: absolute;
+  top: var(--draw-edge);
+  right: var(--draw-edge);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* the tools: the left edge, under the title */
+.draw-tools {
+  position: absolute;
+  left: var(--draw-edge);
+  top: var(--draw-row);
+}
+.draw-editor.is-low .draw-tools {
+  --toolbar-item: calc(var(--draw-bar) - var(--space-4));
+}
+
+/* the bottom left: the colours, then the tool's options (24 px apart); narrow: the options above the colours */
+.draw-bottom {
+  position: absolute;
+  left: var(--draw-edge);
+  bottom: var(--draw-edge);
+  right: max(calc(var(--draw-corner-width) + var(--draw-edge) * 2), var(--draw-layers-room));
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-12);
+  pointer-events: none;
+}
+.draw-bottom > * {
+  pointer-events: auto;
+}
+.draw-editor.is-narrow .draw-bottom {
+  right: var(--draw-edge);
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.draw-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-height: var(--draw-bar);
+  max-width: 100%;
+  padding: var(--space-1) var(--space-5);
+  border-radius: calc(var(--draw-bar) / 2);
+  font-size: var(--text-sm);
+  animation: draw-rise var(--duration) ease-out;
+}
+.draw-options:empty {
+  display: none;
+}
+.draw-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  white-space: nowrap;
+}
+.draw-option input[type='range'] {
+  flex: none;
+  width: 56px;
+}
+/* a compact bar's choice (option-parts.tsx): its list opens above it, towards the panel's middle */
+.draw-choice-menu {
+  right: auto;
+  left: 0;
+}
+.draw-option-label {
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+.draw-option-name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+/* the bottom right: the zoom, the grid, « envoyer » */
+.draw-corner {
+  position: absolute;
+  right: var(--draw-edge);
+  bottom: var(--draw-edge);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.draw-zoom {
+  min-width: 48px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+/* the layer limit's message, right of the tools */
+.draw-notice {
+  position: absolute;
+  top: var(--draw-row);
+  left: calc(var(--draw-row) + var(--space-3));
+  z-index: var(--z-raised);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: min(320px, calc(100% - var(--draw-row) * 2));
+  padding: var(--space-6) var(--space-7);
+  border-radius: var(--radius-lg);
+  animation: draw-rise var(--duration) ease-out;
+}
+.draw-notice-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+
+@keyframes draw-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw-options,
+  .draw-notice {
+    animation: none;
+    transition: none;
+  }
+}

@@ -58,6 +58,26 @@ describe('the format of a file', () => {
     );
     expect(refusal(await sniffFile(file('just some words, no picture here')))).toMatch(/n'est pas une image/);
   });
+  test('an animated PNG (acTL before its IDAT) counts as an animation: sent as it is (openspec: fix-apng)', async () => {
+    const chunk = (type: string, size = 0) => [
+      0,
+      0,
+      0,
+      size,
+      ...[...type].map(c => c.charCodeAt(0)),
+      ...Array<number>(size + 4).fill(0),
+    ];
+    const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...chunk('IHDR', 13)];
+    const apng = await sniffFile(file([...png, ...chunk('acTL', 8), ...chunk('IDAT')]));
+    expect(apng).toEqual({ format: 'png', animated: true });
+    expect(await sniffFile(file([...png, ...chunk('IDAT'), ...chunk('acTL', 8)]))).toEqual({
+      format: 'png',
+      animated: false,
+    });
+    const f = file(png);
+    expect(await reduceImage(f, apng)).toBe(f); // never drawn again: it would lose its frames
+    expect(heavyAsItIs(heavy(60 * MB), apng)).toBe(heavyRefusal(60 * MB));
+  });
   test('50 MB at most; the weight refused said in MB rounded up', () => {
     expect(fits(heavy(50 * MB))).toBe(true);
     expect(fits(heavy(50 * MB + 1))).toBe(false);

@@ -1,0 +1,48 @@
+/* The tool's options in a narrow panel (.is-narrow: the bar above the colours, left of the layers' pill) and its « ⋯ »
+   (tools/option-parts.tsx, OptionsMore): one row, no labels, short sliders; the tool's other options in a panel above
+   the bar, with their labels. */
+.draw-editor.is-narrow .draw-options {
+  max-width: calc(100% - var(--draw-pill-room));
+}
+/* a compact bar's « ⋯ »: the tool's other options in a panel above the bar */
+.draw-options-more .draw-options-panel {
+  --glass-opacity: 94%; /* inside the bar's glass: no blur of its own behind it */
+  position: absolute;
+  bottom: calc(100% + var(--space-4));
+  left: 0;
+  z-index: var(--z-pop);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-lg);
+  animation: draw-rise var(--duration) ease-out;
+}
+.draw-editor.is-narrow .draw-options {
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+}
+.draw-editor.is-narrow .draw-option-label {
+  display: none;
+}
+/* a slider of the bar keeps its size (its value whole, never under the « ⋯ »): a short track */
+.draw-editor.is-narrow .draw-options .draw-option {
+  flex: none;
+}
+.draw-editor.is-narrow .draw-option input[type='range'] {
+  flex: none;
+  width: 36px;
+}
+.draw-editor.is-narrow .draw-options-panel .draw-option-label {
+  display: inline;
+}
+.draw-editor.is-narrow .draw-options-panel input[type='range'] {
+  width: 96px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw-options-panel {
+    animation: none;
+  }
+}

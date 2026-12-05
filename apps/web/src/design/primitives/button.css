@@ -1,5 +1,5 @@
-/* Button (.btn: primary, ghost, danger, danger-fill; xs, sm, big; pressed: filled at xs, framed above; done) and
-   IconButton (.icon-btn). The xs size is still a 24 × 24 px target (--btn-xs-min).
+/* Button (.btn: primary, ghost, danger, danger-fill; xs, sm, big; .on-glass; pressed: filled at xs, framed above;
+   done) and IconButton (.icon-btn). The xs size is still a 24 × 24 px target (--btn-xs-min).
    Custom properties, set on a feature's own class on the button: --btn-bg (background), --btn-ink (text), and its
    geometry at any size: --btn-pad (padding), --btn-text (font size), --btn-weight (600), --btn-gap (between the icon
    and the text, --space-3). No outer margin at any size. */
@@ -105,6 +105,16 @@
 .btn:not(.xs)[aria-pressed='true'] {
   border-color: var(--text);
 }
+/* on the glass (tone="glass"): a button of an overlay, the overlay's control height, a pill, its shadow over the
+   picture (its ghost on the glass surface: glass.css) */
+.btn.on-glass {
+  height: var(--control-overlay);
+  padding: var(--btn-pad, 0 var(--space-7));
+  border-radius: var(--radius-pill);
+}
+.btn.on-glass:not(.glass) {
+  box-shadow: var(--shadow-pop);
+}
 /* done: a step already taken (« Prêt ✓ »), disabled but less faded */
 .btn.is-done:disabled {
   opacity: 0.7;
@@ -130,8 +140,8 @@
   color: var(--text);
 }
 .icon-btn[aria-pressed='true'] {
-  background: var(--accent-tint);
-  color: var(--accent);
+  background: var(--pressed-bg);
+  color: var(--pressed-ink);
 }
 .icon-btn.round {
   border-radius: var(--radius-pill);
@@ -157,4 +167,9 @@
 .icon-btn.sm svg {
   width: 14px;
   height: 14px;
+}
+/* lg: the overlay's control height (an interface over a picture), the icon centred to the pixel */
+.icon-btn.lg {
+  width: var(--control-overlay);
+  height: var(--control-overlay);
 }

@@ -1,145 +1,25 @@
-// Picture formats over the real server (openspec: update-image-formats): read by their bytes (HEIC, BMP, TIFF, AVIF
-// taken; SVG, PDF refused by name; a broken file unreadable; a renamed file read for what it is), HEIC turned off by
-// IMAGES_HEIC=false (a second server), a chat image's two versions and their weights (and none for a small picture),
-// the download (WebP, PNG, GIF and the refusals) and both files deleted when the picture is taken off its message.
+// Picture formats over the real server (openspec: update-image-formats, fix-apng): read by their bytes (HEIC, BMP,
+// TIFF, AVIF taken; SVG, PDF refused by name; a broken file unreadable; a renamed file read for what it is), HEIC turned
+// off by IMAGES_HEIC=false (a second server), a chat image's two versions and their weights (and none for a small
+// picture), the download (WebP as kept — an animation whole —, PNG, GIF and the refusals) and both files deleted when
+// the picture is taken off its message; an APNG kept animated (apng-writer.ts), its default image as a profile photo,
+// a broken one refused.
 // photo.heic: made for these tests with pillow-heif (libheif + x265), a 320 × 240 drawing — no one's photo.
-import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import net from 'node:net';
 import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { io, type Socket } from 'socket.io-client';
 import sharp from 'sharp';
-import { newCode } from '@slopesque/engines';
-import {
-  LIMITS,
-  PROTOCOL_VERSION,
-  type Ack,
-  type MessageView,
-  type RoomState,
-  type UploadResult,
-} from '@slopesque/shared';
-import { nextEvent } from './helpers.js';
+import { IMAGE_ERRORS, LIMITS, type MessageView } from '@slopesque/shared';
+import { scene, SCENE_DELAYS, type Chunk } from './apng-writer.js';
+import { animated, ask, bmp, load, OFFSET, photo, post, send, start, up } from './image-harness.js';
 
-const OFFSET = Number(process.env.TEST_PORT_OFFSET ?? 0);
-const up = await new Promise<boolean>(res => {
-  const s = net
-    .connect(23432, 'localhost')
-    .on('connect', () => {
-      s.destroy();
-      res(true);
-    })
-    .on('error', () => res(false));
-});
 const HEIC = readFileSync(new URL('./fixtures/photo.heic', import.meta.url));
-const ask = <T>(s: Socket, ev: string, body: unknown = {}) => s.emitWithAck(ev, body) as Promise<Ack<T>>;
-/** This run's address (the server trusts X-Forwarded-For): the download limit counts this run only. */
-const ME = `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 250)).join('.')}`;
-/** A request that fails loudly (which address) instead of hanging. */
-const load = (url: string, init: RequestInit = {}) =>
-  fetch(url, {
-    ...init,
-    headers: { 'x-forwarded-for': ME, ...init.headers },
-    signal: AbortSignal.timeout(15_000),
-  }).catch((e: Error) => {
-    throw new Error(`${url}: ${e.message}`);
-  });
-
-/** A server of its own (`extra`: its environment), a room, and a new player each time (the upload limit is his). */
-async function start(port: number, extra: Record<string, string> = {}) {
-  const url = `http://localhost:${port}`;
-  const env = {
-    ...process.env,
-    PORT: String(port),
-    PUBLIC_URL: url,
-    LOG_LEVEL: 'warn',
-    TRUST_PROXY: 'true',
-    CODE_ATTEMPTS_PER_MINUTE: '1000', // a new player (a new code) for each test
-    ...extra,
-  };
-  const server: ChildProcess = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
-  for (let i = 0; i < 50; i++) {
-    try {
-      if ((await fetch(`${url}/api/health`)).ok) break;
-    } catch {
-      /* starting */
-    }
-    await new Promise(r => setTimeout(r, 200));
-  }
-  const key = execFileSync(process.execPath, ['dist/admin.js', 'rooms:create'], { env, encoding: 'utf8' }).match(
-    /[A-Z0-9]{4}-[A-Z0-9]{4}/,
-  )![0];
-  const sockets: Socket[] = [];
-  const player = async () => {
-    const s = io(url, {
-      auth: { code: newCode(), protocol: PROTOCOL_VERSION, version: '0.1.0' },
-      transports: ['websocket'],
-      forceNew: true,
-      reconnection: false,
-    });
-    sockets.push(s);
-    await new Promise(r => s.once('hello', r));
-    await ask<RoomState>(s, 'room:join', { key, after: null });
-    return s;
-  };
-  const stop = () => {
-    for (const s of sockets) s.close();
-    server.kill();
-  };
-  return { url, player, stop };
-}
-
-async function send(s: Socket, usage: string, body: Buffer, type = 'image/png') {
-  const t = await ask<{ ticket: string; url: string }>(s, 'media:ticket', { usage });
-  if (!t.ok) throw new Error(t.error);
-  const r = await load(t.value.url, {
-    method: 'POST',
-    headers: { 'x-ticket': t.value.ticket, 'content-type': type },
-    body,
-  });
-  return (await r.json()) as UploadResult;
-}
-/** Sent in the chat: the message as its room got it. */
-async function post(s: Socket, mediaId: string, text = '') {
-  const got = nextEvent(s, 'message', e => !!e.message.media);
-  const r = await ask(s, 'chat:media', { text, replyTo: null, mediaId, mentions: [] });
-  expect(r.ok, JSON.stringify(r)).toBe(true);
-  return (await got).message;
-}
-/** A photo-like picture, new each time (one copy per file): soft colour fields and fine noise. */
-async function photo(w: number, h: number) {
-  const base = await sharp(randomBytes(12 * 8 * 3), { raw: { width: 12, height: 8, channels: 3 } })
-    .resize(w, h)
-    .raw()
-    .toBuffer();
-  const noise = randomBytes(w * h * 3);
-  for (let i = 0; i < base.length; i++) base[i] = Math.max(0, Math.min(255, base[i]! + (noise[i]! % 40) - 20));
-  return sharp(base, { raw: { width: w, height: h, channels: 3 } });
-}
-/** A 24-bit BMP, written by hand (sharp writes none). */
-function bmp(w: number, h: number) {
-  const row = Math.ceil((w * 3) / 4) * 4,
-    b = Buffer.alloc(54 + row * h);
-  b.write('BM', 0);
-  b.writeUInt32LE(b.length, 2);
-  b.writeUInt32LE(54, 10);
-  b.writeUInt32LE(40, 14);
-  b.writeInt32LE(w, 18);
-  b.writeInt32LE(h, 22);
-  b.writeUInt16LE(1, 26);
-  b.writeUInt16LE(24, 28);
-  b.fill(Math.floor(Math.random() * 256), 54);
-  return b;
-}
-/** An animated GIF of `frames` pictures, new each time. */
-async function animated(w = 120, h = 90, frames = 6) {
-  const data = Buffer.alloc(w * h * 3 * frames);
-  const seed = Math.floor(Math.random() * 256);
-  // each picture unlike the one before (the GIF encoder merges two alike in a row)
-  for (let f = 0; f < frames; f++) data.fill((seed + f * 37) % 256, f * w * h * 3, (f + 1) * w * h * 3);
-  return sharp(data, { raw: { width: w, height: h * frames, channels: 3, pageHeight: h } })
-    .gif({ delay: 100 })
-    .toBuffer();
+/** A WebP's chunks, in order. */
+function webpChunks(b: Buffer) {
+  const out: string[] = [];
+  for (let at = 12; at + 8 <= b.length; at += 8 + b.readUInt32LE(at + 4) + (b.readUInt32LE(at + 4) & 1))
+    out.push(b.toString('latin1', at, at + 4));
+  return out;
 }
 
 describe.skipIf(!up)('picture formats', () => {
@@ -235,6 +115,24 @@ describe.skipIf(!up)('picture formats', () => {
     expect(png.headers.get('content-type')).toBe('image/png');
     expect(png.headers.get('content-disposition')).toBe(`attachment; filename="slopesque-${still.value.id}.png"`);
     expect(await sharp(Buffer.from(await png.arrayBuffer())).metadata()).toMatchObject({ format: 'png', width: 2048 });
+    // an animation's WebP: the file kept, byte for byte, every picture (its large version when it has one)
+    const big = await send(s, 'chat', await animated(1200, 900));
+    if (!big.ok) throw new Error(big.error);
+    expect((await post(s, big.value.id)).media).toMatchObject({
+      animated: true,
+      frames: 6,
+      full: `${big.value.url}/full`,
+    });
+    for (const [pic, kept] of [
+      [anim, anim.value.url],
+      [big, `${big.value.url}/full`],
+    ] as const) {
+      const file = Buffer.from(await (await get(pic, 'webp')).arrayBuffer());
+      expect(file.equals(Buffer.from(await (await load(kept)).arrayBuffer()))).toBe(true);
+      expect(webpChunks(file)).toEqual(['VP8X', 'ANIM', ...Array<string>(6).fill('ANMF')]);
+      expect(file[20]! & 0x02).toBe(0x02); // VP8X: animated
+      expect(await sharp(file, { animated: true }).metadata()).toMatchObject({ pages: 6, delay: Array(6).fill(100) });
+    }
     const gif = await get(anim, 'gif');
     expect(gif.headers.get('content-type')).toBe('image/gif');
     expect(await sharp(Buffer.from(await gif.arrayBuffer()), { animated: true }).metadata()).toMatchObject({
@@ -259,6 +157,42 @@ describe.skipIf(!up)('picture formats', () => {
     for (let i = 0; i < 31 && last?.status !== 429; i++) last = await get(still, 'webp');
     expect(last!.status).toBe(429);
     expect(await last!.text()).toBe('Doucement : trop de téléchargements, attends une minute.');
+  }, 30_000);
+
+  it('an APNG: animated in the chat, a sticker, an emoji; its default image as a profile photo; a broken one refused', async () => {
+    const s = await srv.player();
+    // a new file each run (a text chunk after its frames): never a picture stored by an earlier run
+    const apng = (tweak: (c: Chunk[]) => void = () => {}) =>
+      scene({}, c => {
+        tweak(c);
+        c.splice(-1, 0, { type: 'tEXt', data: Buffer.concat([Buffer.from('run\0'), randomBytes(8)]) });
+      });
+    const chat = await send(s, 'chat', apng());
+    if (!chat.ok) throw new Error(chat.error);
+    expect(chat.value).toMatchObject({ w: 8, h: 6 });
+    expect((await post(s, chat.value.id)).media).toMatchObject({ animated: true, frames: 4 });
+    const elsewhere = { headers: { 'x-forwarded-for': '10.255.0.1' } }; // the downloads' limit spent by another test
+    for (const url of [chat.value.url, `${chat.value.url}/download?as=webp`]) {
+      const file = Buffer.from(await (await load(url, elsewhere)).arrayBuffer());
+      const meta = await sharp(file, { animated: true }).metadata();
+      expect(meta).toMatchObject({ format: 'webp', pages: 4, loop: 0, delay: SCENE_DELAYS });
+    }
+    for (const usage of ['sticker', 'emoji']) {
+      const r = await send(s, usage, apng());
+      if (!r.ok) throw new Error(r.error);
+      const meta = await sharp(Buffer.from(await (await load(r.value.url)).arrayBuffer()), {
+        animated: true,
+      }).metadata();
+      expect(meta, usage).toMatchObject({ pages: 4, delay: SCENE_DELAYS });
+    }
+    const profile = await send(s, 'photo', apng());
+    if (!profile.ok) throw new Error(profile.error);
+    const still = Buffer.from(await (await load(profile.value.url)).arrayBuffer());
+    expect((await sharp(still, { animated: true }).metadata()).pages ?? 1).toBe(1);
+    const [r, g, b] = await sharp(still).raw().toBuffer();
+    expect(r! > 200 && g! < 60 && b! < 60).toBe(true); // its first image, red
+    const off = apng(c => c.filter(x => x.type === 'fcTL')[2]!.data.writeUInt32BE(7, 12)); // a frame off the canvas
+    expect(await send(s, 'chat', off)).toEqual({ ok: false, error: IMAGE_ERRORS.unreadable });
   }, 30_000);
 
   it('a picture taken off its message: both versions deleted', async () => {

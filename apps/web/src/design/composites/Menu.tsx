@@ -5,8 +5,10 @@
 // a text; `checked`: one choice of a set — a sort —, `menuitemradio` with its tick, `.menu-check`; `disabled`; `tip`: its tooltip — the library's, HoverTip — and its description for screen readers: a disabled
 // item with a tip says why, and stays reachable by the pointer and the keyboard (`aria-disabled`, its click ignored);
 // `keys`: its keyboard shortcut, at its right in a `<kbd>` (`.menu-keys`)).
-// Props: label (its accessible name), side, className (placement, a hook for the e2e: `.choice-menu`), children.
-// `side="free"`: placed by its owner (FloatingMenu).
+// Props: label (its accessible name), side, tone, className (placement, a hook for the e2e: `.choice-menu`), children.
+// `side="free"`: placed by its owner (FloatingMenu). `tone="glass"`: opened from a button on the glass but not inside
+// it (a round IconButton tone="glass"), the glass's colours (`.glass-tone`, glass.css: dark, its text light, its tick
+// an accent disc); inside a glass surface or a Floating opened from it, a Menu takes them by itself.
 // FloatingMenu: a Menu next to an element that is no button of its own (a link in a text): in a Floating rendered in
 // <body> (never cut by a scrolling list), just below the element (above when no room), left edges aligned, its
 // height its items'; its first item focused when it opens; Escape gives
@@ -21,6 +23,8 @@ import { Floating } from './Floating';
 export interface MenuProps {
   label?: string;
   side?: 'top' | 'bottom' | 'right' | 'free';
+  /** `glass`: opened from the glass (out of it), in its colours. */
+  tone?: 'plain' | 'glass';
   className?: string;
   children: ReactNode;
 }
@@ -41,8 +45,13 @@ function arrows(e: KeyboardEvent<HTMLDivElement>) {
   items[step(items.indexOf(document.activeElement as HTMLElement), items.length)].focus();
 }
 
-export const Menu = ({ label, side = 'top', className, children }: MenuProps) => (
-  <div className={cls('menu', side !== 'top' && side, className)} role="menu" aria-label={label} onKeyDown={arrows}>
+export const Menu = ({ label, side = 'top', tone = 'plain', className, children }: MenuProps) => (
+  <div
+    className={cls('menu', side !== 'top' && side, tone === 'glass' && 'glass-tone', className)}
+    role="menu"
+    aria-label={label}
+    onKeyDown={arrows}
+  >
     {children}
   </div>
 );

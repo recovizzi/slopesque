@@ -3,7 +3,7 @@
 import { check, player, shot, until } from '../lib.mjs';
 import { scheme } from '../run/helpers.mjs';
 
-async function enter(p, name, key) {
+export async function enter(p, name, key) {
   const { page, frame } = await p.open();
   await frame.locator('.room-card.welcome').waitFor();
   await frame.getByRole('button', { name: 'Continuer avec ce code' }).click();

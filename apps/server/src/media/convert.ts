@@ -39,7 +39,7 @@ export async function convert(src: Decoded, t: Target): Promise<Converted> {
           : img.resize(side, side, { fit: 'inside', withoutEnlargement: true })
     )
       // an animation: a lighter effort (every one of its pictures is encoded at each try)
-      .webp({ quality, effort: src.animated ? 2 : 4 })
+      .webp({ quality, effort: src.animated ? 2 : 4, ...(src.animated ? src.timing : undefined) })
       .toBuffer({ resolveWithObject: true });
     tries++;
     if (data.length <= t.maxBytes || (quality === MIN_QUALITY && ++step >= SIZE_STEPS))

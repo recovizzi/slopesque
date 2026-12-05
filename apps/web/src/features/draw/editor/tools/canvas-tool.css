@@ -1,0 +1,45 @@
+/* Toile et format (tools/canvas.tsx): the backgrounds in the options bar, the editor's swatches (`.draw-swatch`, in a
+   row here, not stacked as the colour bar's pair) — a transparent one shows the checkerboard, « Autre… » the colour
+   chosen, else a wheel of colours —; « Autre… » opens its picker above the bar, as the swatches do (colours.css). */
+.draw-backgrounds {
+  --draw-checker: 8px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.draw-swatch.draw-background {
+  position: relative;
+}
+.draw-picker {
+  --glass-opacity: 94%; /* inside the bar's glass: no blur of its own behind it */
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + var(--space-4));
+  z-index: var(--z-pop);
+  width: 232px;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  animation: draw-pop var(--duration) ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw-picker {
+    animation: none;
+  }
+}
+.draw-background[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.draw-background.is-clear {
+  background-color: var(--checker-1);
+  background-image:
+    linear-gradient(45deg, var(--checker-2) 25%, transparent 25%, transparent 75%, var(--checker-2) 75%),
+    linear-gradient(45deg, var(--checker-2) 25%, transparent 25%, transparent 75%, var(--checker-2) 75%);
+  background-position:
+    0 0,
+    calc(var(--draw-checker) / 2) calc(var(--draw-checker) / 2);
+  background-size: var(--draw-checker) var(--draw-checker);
+}
+.draw-background.is-other:not([style]) {
+  background: conic-gradient(var(--danger), var(--warn), var(--ok), var(--accent), var(--danger));
+}

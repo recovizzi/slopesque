@@ -13,6 +13,10 @@ export const COLOURS_TS = {
     Infinity,
     'the effects draw on a canvas, which cannot read a CSS custom property: their colours are named here',
   ],
+  'app/kit/composites/ColorPicker.tsx': [
+    3,
+    "the ?kit page's colour pickers start on a code: the value a picker is given",
+  ],
 };
 
 /** Components that import a stylesheet themselves instead of app/styles.ts. */

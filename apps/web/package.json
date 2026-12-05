@@ -12,6 +12,7 @@
     "gen:shortcodes": "node scripts/shortcodes.mjs"
   },
   "dependencies": {
+    "@slopesque/draw": "workspace:*",
     "@slopesque/engines": "workspace:*",
     "@slopesque/shared": "workspace:*",
     "@tiptap/core": "3.35.1",
@@ -22,7 +23,11 @@
     "@tiptap/react": "3.35.1",
     "@tiptap/starter-kit": "3.35.1",
     "@tiptap/suggestion": "3.35.1",
+    "dompurify": "^3.5.1",
     "emoji-picker-element": "1.29.1",
+    "fabric": "7.4.0",
+    "gifenc": "1.0.3",
+    "paper": "0.17.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "socket.io-client": "^4.8.4",
@@ -36,6 +41,7 @@
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.3.0",
     "emoji-picker-element-data": "1.8.0",
+    "fake-indexeddb": "^6.2.9",
     "happy-dom": "^21.0.4",
     "typescript": "~6.0.3",
     "vite": "^8.3.8",

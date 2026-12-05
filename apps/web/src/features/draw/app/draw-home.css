@@ -1,0 +1,197 @@
+/* The « Dessin » app (openspec add-draw-app; features/draw/app): its home — the two starts, « Mes projets » and their
+   cards, the line about the device —, the editor's host and the host's slots in it (the title: name and saving state;
+   the export menu). Its own geometry named at the top. */
+.dw-home {
+  --dw-start-icon: 44px; /* a start's square */
+  --dw-card-min: 140px; /* a project card's least column */
+  --dw-card-ratio: 4 / 3; /* a card's preview */
+  --drop-inset: var(--space-4);
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+.dw-home-scroll {
+  min-height: 0;
+}
+.dw-home-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-8) var(--space-12);
+}
+.dw-starts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-6);
+}
+.dw-start {
+  --choice-pad: var(--space-7);
+  --choice-radius: var(--radius-lg);
+  --choice-gap: var(--space-6);
+  --choice-help-text: var(--text-sm);
+  --choice-hover-bg: var(--accent-soft);
+}
+.dw-start-icon {
+  display: flex;
+  width: var(--dw-start-icon);
+  height: var(--dw-start-icon);
+  border-radius: var(--radius-md);
+  background: var(--accent-tint);
+  color: var(--accent);
+  align-items: center;
+  justify-content: center;
+}
+.dw-home-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+.dw-home-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.dw-home-count {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.dw-projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--dw-card-min), 1fr));
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* a project: the whole card opens it; its badge and its « ⋯ » over its preview */
+.dw-project {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+.dw-project:hover,
+.dw-project:focus-within {
+  box-shadow: var(--shadow-pop);
+}
+.dw-project-open {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dw-project-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.dw-project-pic {
+  aspect-ratio: var(--dw-card-ratio);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.dw-project-pic img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.dw-project-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  font-size: var(--text-sm);
+}
+.dw-project-body b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dw-project-body span {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.dw-project-body .is-soon {
+  color: var(--warn);
+  font-weight: 600;
+}
+.dw-project-tag {
+  position: absolute;
+  left: var(--space-3);
+  top: var(--space-3);
+  pointer-events: none;
+}
+.dw-project-more {
+  position: absolute;
+  right: var(--space-2);
+  top: var(--space-2);
+}
+
+/* the editor's host: the editor fills the app's pane */
+.dw-editor-host {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* the title slot, on the editor's glass: the project's name (a click renames it) and, under it, its saving state */
+.dw-title {
+  --dw-title-max: 240px; /* the name before its ellipsis */
+  --dw-title-warn: color-mix(in srgb, var(--warn) 70%, var(--on-color)); /* a failure, light enough on the glass */
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.3;
+}
+.dw-title-name {
+  max-width: var(--dw-title-max);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+.dw-title-input {
+  width: var(--dw-title-max);
+  max-width: 100%;
+}
+.dw-title-state {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  max-width: 100%;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  white-space: normal;
+}
+/* narrow panel, an urgent state (a failure, nothing kept): only that, in the glass pill left of the history's buttons */
+.draw-editor.is-narrow .dw-title[data-urgent] .dw-title-name {
+  display: none;
+}
+.dw-title-state.is-warn {
+  color: var(--dw-title-warn);
+  font-weight: 600;
+}

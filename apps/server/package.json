@@ -38,6 +38,7 @@
   },
   "devDependencies": {
     "@nestjs/testing": "^12.5.1",
+    "@slopesque/draw": "workspace:*",
     "@types/express": "^5.0.0",
     "@types/node": "^22.0.0",
     "drizzle-kit": "^0.31.11",

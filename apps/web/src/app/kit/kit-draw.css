@@ -1,0 +1,64 @@
+/* The ?kit page's samples for the Dessin's pieces (composites/Overlay.tsx, composites/ColorPicker.tsx,
+   composites/GlassControls.tsx): the overlay's controls over a dark sample, its glass bar; a colour picker's width;
+   what lies on the glass or opens from it. Under the kit's own classes only. */
+.kit-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+.kit-overlay-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+.kit-overlay-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.kit-overlay-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--control-overlay);
+  padding: 0 var(--space-2) 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+}
+.kit-top {
+  align-items: flex-start;
+}
+.kit-color-picker {
+  width: 220px;
+}
+/* Contrôles sur le verre (composites/GlassControls.tsx): over the page, as Dessin's pasteboard; room for the menus shown
+   open (.is-right: at the right of the tools and below their « ⋯ »; .is-above: above the grid's round, at its left); a
+   glass panel of controls */
+.kit-glass-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-8) var(--space-12);
+}
+.kit-glass-room {
+  --kit-menu-width: 220px; /* an open menu's width */
+  --kit-menu-height: 120px; /* … its height */
+  display: flex;
+  align-items: flex-end;
+}
+.kit-glass-room.is-right {
+  padding: 0 var(--kit-menu-width) calc(var(--kit-menu-height) - var(--control-overlay)) 0;
+}
+.kit-glass-room.is-above {
+  padding: var(--kit-menu-height) 0 0 calc(var(--kit-menu-width) - var(--control-overlay));
+}
+.kit-glass-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-7);
+  border-radius: var(--radius-lg);
+}

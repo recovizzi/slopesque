@@ -6,10 +6,13 @@
 // them }), `value`, `onChange(value)`, `label` (what is chosen, for screen readers), `size` (`xs`: small values side by
 // side; `md`, the default; `lg`: a form's main choice, wider and bold), `wrap` (the options go to the next line when
 // the row is full), `fill` (the group takes the width of its row, its options share it equally: a form's main
-// choice), `className` (placement). CSS custom properties: none.
+// choice), `tone` (`glass`: on the glass of an overlay — a light pill track, its options in the glass's ink, the chosen
+// one under the accent round that glides from the old choice to the new one: glide.tsx; Dessin's options bar),
+// `className` (placement). CSS custom properties: none.
 import type { ReactNode } from 'react';
 import { cls } from '../cls';
 import { onArrowKey, tabStop } from './arrows';
+import { GlideMark, useGlide } from './glide';
 
 export type SegmentedOption<T extends string> = {
   value: T;
@@ -28,6 +31,8 @@ export interface SegmentedProps<T extends string> {
   wrap?: boolean;
   /** The group takes its row's width, the options share it equally. */
   fill?: boolean;
+  /** `glass`: on the glass of an overlay, the chosen option under the gliding accent round. */
+  tone?: 'plain' | 'glass';
   className?: string;
 }
 
@@ -39,18 +44,29 @@ export function Segmented<T extends string>({
   size = 'md',
   wrap,
   fill,
+  tone = 'plain',
   className,
 }: SegmentedProps<T>) {
+  const glass = tone === 'glass',
+    mark = useGlide(glass);
   const disabled = options.map(o => !!o.disabled),
     chosen = options.findIndex(o => o.value === value),
     stop = tabStop(chosen, disabled);
   return (
     <span
-      className={cls('seg-group', size !== 'md' && size, wrap && 'wrap', fill && 'fill', className)}
+      className={cls(
+        'seg-group',
+        size !== 'md' && size,
+        wrap && 'wrap',
+        fill && 'fill',
+        glass && 'on-glass has-glide',
+        className,
+      )}
       role="group"
       aria-label={label}
       onKeyDown={e => onArrowKey(e, '.seg', chosen, disabled, i => onChange(options[i]!.value))}
     >
+      {glass && <GlideMark mark={mark} />}
       {options.map(({ value: v, label: text, title, disabled: off, ...data }, i) => (
         <button
           key={v}

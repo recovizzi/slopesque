@@ -1,0 +1,154 @@
+// The layers panel's words and choices (spec « Calques », « Mixer, combiner, pixelliser »), pure: each kind's icon, a
+// row's detail (« Forme », « 4 traits », « 24 images », « gommé »), the count (« 7/10 »), a click on a row, the
+// chosen layers moved up or down one step, and what the « ⋯ » of a layer offers for the chosen layers and the profile.
+import {
+  isMasked,
+  LAYER_NAMES,
+  lowerLayer,
+  planMix,
+  planPixelise,
+  raiseLayer,
+  type DrawDocument,
+  type EditorProfile,
+  type Id,
+  type Layer,
+  type LayerKind,
+  type MixReason,
+} from '@slopesque/draw';
+import type { IconName } from '../../../../design';
+
+export const KIND_ICONS: Readonly<Record<LayerKind, IconName>> = {
+  vector: 'penTool',
+  shape: 'shapes',
+  text: 'textTool',
+  ink: 'inkLayer',
+  image: 'image',
+  frames: 'film',
+  zone: 'blurArea',
+};
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** Under a layer's name: what it is (its kind, its strokes, its frames), and « gommé » when it has a mask. */
+export function layerDetail(l: Layer, doc: DrawDocument): string {
+  const what =
+    l.kind === 'ink'
+      ? plural(l.strokes.length, 'trait', 'traits')
+      : l.kind === 'frames'
+        ? plural(doc.timeline?.frames.length ?? 1, 'image', 'images')
+        : LAYER_NAMES[l.kind];
+  return l.mask.length ? `${what} · gommé` : what;
+}
+
+/** « 7/10 », and whether the limit is reached. */
+export const layerCount = (doc: DrawDocument, limit: number) => ({
+  text: `${doc.layers.length}/${limit}`,
+  full: doc.layers.length >= limit,
+});
+
+/** A click on a row: this layer alone; with Maj (or Ctrl), added to (or taken from) the chosen ones. */
+export function chooseLayer(selection: readonly string[], id: string, add: boolean): string[] {
+  if (!add) return [id];
+  return selection.includes(id) ? selection.filter(x => x !== id) : [...selection, id];
+}
+
+/** The chosen layers one step up (1: towards the top, Alt+↑) or down (−1); a layer against the end — or against a
+ *  chosen one that could not move — stays, so a block of chosen layers moves together. */
+export function stepLayers(doc: DrawDocument, ids: readonly Id[], dir: 1 | -1): DrawDocument {
+  const chosen = doc.layers.filter(l => ids.includes(l.id)).map(l => l.id);
+  if (dir > 0) chosen.reverse();
+  let next = doc;
+  let wall = dir > 0 ? doc.layers.length : -1;
+  for (const id of chosen) {
+    const i = next.layers.findIndex(l => l.id === id);
+    if (i + dir === wall) wall = i;
+    else next = dir > 0 ? raiseLayer(next, id) : lowerLayer(next, id);
+  }
+  return next;
+}
+
+/** Why « Mixer », « Combiner » or « Pixelliser » can't be done (a tooltip: a label, not a sentence). */
+export const MIX_REASONS: Readonly<Record<MixReason, string>> = {
+  few: '2 calques montrés au moins',
+  locked: 'Un calque est verrouillé',
+  frames: 'Calque animé',
+  zone: 'Zone floue',
+  spans: 'Plages différentes',
+  disabled: 'Pas dans ce profil',
+  'vectors-only': 'Vecteurs seulement',
+  empty: 'Rien de dessiné',
+};
+
+/** An entry of the menu; `reason`: why it is disabled (null: it can be done). */
+export interface MenuEntry {
+  reason: string | null;
+}
+
+/** What the « ⋯ » of a layer offers for the layers it acts on (an entry null: not in the menu). */
+export interface LayerMenuModel {
+  /** The layers it acts on (bottom first): the chosen ones when the row is one of several chosen, else the row. */
+  ids: Id[];
+  /** Its head: « 2 calques », or the layer's name. */
+  head: string;
+  /** « Mixer en un vecteur » / « Mixer en une image » (null: the profile does not mix). */
+  mix: (MenuEntry & { label: string }) | null;
+  /** The « Combiner » row (null: the profile has no booleans). */
+  combine: MenuEntry | null;
+  pixelise: MenuEntry | null;
+  /** « Bloquer / Débloquer les proportions »: one picture (`locked`: its ratio is locked now). */
+  ratio: { locked: boolean } | null;
+  raise: boolean;
+  lower: boolean;
+  /** One layer: it can be renamed. */
+  rename: boolean;
+}
+
+/** A picture as it is: pixelising it would change nothing. */
+const plainImage = (l: Layer) => l.kind === 'image' && !isMasked(l) && !l.effects.length && l.opacity === 1;
+
+const entry = (reason: MixReason | null): MenuEntry => ({ reason: reason && MIX_REASONS[reason] });
+
+/** The layers a row's « ⋯ » acts on. */
+export const menuTargets = (doc: DrawDocument, selection: readonly Id[], row: Id): Id[] =>
+  selection.includes(row) && selection.length > 1
+    ? doc.layers.filter(l => selection.includes(l.id)).map(l => l.id)
+    : [row];
+
+export function layerMenu(
+  doc: DrawDocument,
+  selection: readonly Id[],
+  row: Id,
+  profile: EditorProfile,
+): LayerMenuModel {
+  const ids = menuTargets(doc, selection, row);
+  const one = ids.length === 1 ? doc.layers.find(l => l.id === ids[0]) : undefined;
+  const { mix } = profile;
+  let mixEntry: LayerMenuModel['mix'] = null;
+  if (mix.vector || mix.raster) {
+    const plan = planMix(doc, ids, profile);
+    const label =
+      plan.kind === 'vector' ? 'Mixer en un vecteur' : plan.kind === 'raster' ? 'Mixer en une image' : 'Mixer';
+    mixEntry = { label, ...entry(plan.kind === 'refused' ? plan.reason : null) };
+  }
+  let combine: MenuEntry | null = null;
+  if (mix.booleans) {
+    const plan = planMix(doc, ids, profile, { op: 'union' });
+    combine = entry(plan.kind === 'refused' ? plan.reason : null);
+  }
+  let pixelise: MenuEntry | null = null;
+  if (mix.raster && one && one.kind !== 'frames' && one.kind !== 'zone' && !plainImage(one)) {
+    const plan = planPixelise(doc, one.id, profile);
+    pixelise = entry(plan.kind === 'refused' ? plan.reason : null);
+  }
+  return {
+    ids,
+    head: one ? one.name : `${ids.length} calques`,
+    mix: mixEntry,
+    combine,
+    pixelise,
+    ratio: one && (one.kind === 'image' || one.kind === 'frames') ? { locked: one.t.lockRatio } : null,
+    raise: stepLayers(doc, ids, 1) !== doc,
+    lower: stepLayers(doc, ids, -1) !== doc,
+    rename: !!one,
+  };
+}

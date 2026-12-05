@@ -18,12 +18,14 @@ export {
 } from './primitives/Button';
 export { PageCard, type PageCardProps } from './composites/PageCard';
 export { Checkbox, type CheckboxProps } from './primitives/Checkbox';
+export { Switch, type SwitchProps } from './primitives/Switch';
 export { Chip, type ChipProps } from './primitives/Chip';
 export { Counter, type CounterProps, type CounterTone } from './primitives/Counter';
 export { Crown, type CrownProps } from './primitives/Crown';
 export { Divider, type DividerProps } from './primitives/Divider';
 export { Dot, type DotProps } from './primitives/Dot';
 export { Choice, type ChoiceProps } from './composites/Choice';
+export { ColorPicker, type ColorPickerProps } from './composites/ColorPicker';
 export { cls, cssVars } from './cls';
 export { Drawer, DrawerBody, type DrawerProps } from './composites/Drawer';
 export { Field, type FieldProps } from './composites/Field';
@@ -54,6 +56,7 @@ export { RichInput, type RichInputHandle, type RichInputProps, type RichPicture 
 export { Reader, type ReaderProps } from './composites/Reader';
 export { RichText, type RichTextProps } from './composites/RichText';
 export { RichSelect, type RichOption, type RichSelectProps } from './composites/RichSelect';
+export { Slider, type SliderProps } from './composites/Slider';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './composites/Segmented';
 export { Stack, type StackGap, type StackProps } from './primitives/Stack';
 export { Select, type SelectOption, type SelectProps } from './primitives/Select';

@@ -1,6 +1,8 @@
 // The personal apps (openspec add-personal-apps, « Registre des applications »): the same for every player. Each one
 // says its name, its icon, its colour (a hue, drawn as a player's colour), whether it can be opened yet, where its memory lives (useAppMemory: shared by the rooms, or per room for an app with server
 // data), what closing it loses, whether it fills its pane (a framed site, the Stickers et emoji app: no padding, it scrolls itself), and its entry point — a dynamic import(): its own chunk, loaded on its first opening.
+// It may add its housekeeping (a small chunk of its own, run when the apps load, the app open or not: housekeep.ts)
+// and the panel's width under which showing it folds the left drawer, the chat (fold.ts) (openspec add-draw-app).
 // A new app: one entry here, its folder in features/.
 import type { ComponentType } from 'react';
 import { hueColor } from '@slopesque/engines';
@@ -25,6 +27,12 @@ export interface AppDef {
   /** `fill`: it takes its whole pane and scrolls itself (the Navigateur's framed site); else centred in a ScrollArea. */
   layout?: 'fill';
   load: () => AppModule;
+  /** Its housekeeping, run when the apps load (the panel opens, the account or the server changes), open or not:
+   *  a dynamic import() of a small module, never its main chunk. Its failure is silent (logged), tried again next time. */
+  housekeep?: () => Promise<void>;
+  /** Shown in a panel narrower than this (px), it folds the left drawer (the chat) — not again for it once reopened
+   *  while it is shown, until it closes. */
+  foldChatBelow?: number;
 }
 
 const soon = () => import('./SoonApp').then(m => ({ default: m.SoonApp }));
@@ -63,7 +71,19 @@ export const APPS: readonly AppDef[] = [
     layout: 'fill',
     load: () => import('../richtext/RichTextApp').then(m => ({ default: m.RichTextApp })),
   },
-  { id: 'draw', name: 'Dessin', icon: 'palette', hue: 330, status: 'soon', memory: 'device', lost: LOST, load: soon },
+  {
+    id: 'draw',
+    name: 'Dessin',
+    icon: 'palette',
+    hue: 330,
+    status: 'ready',
+    memory: 'device',
+    lost: 'Rien n’est perdu : tes projets restent sur cet appareil 30 jours après leur dernière ouverture.',
+    layout: 'fill',
+    load: () => import('../draw/app/DrawApp').then(m => ({ default: m.DrawApp })),
+    housekeep: () => import('../draw/app/storage/housekeep').then(m => m.housekeep().then(() => undefined)),
+    foldChatBelow: 900,
+  },
   {
     id: 'decks',
     name: 'Paquets de cartes',

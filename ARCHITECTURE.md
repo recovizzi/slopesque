@@ -8,6 +8,8 @@ Où ranger quoi, et pourquoi. Décisions et contexte : `openspec/changes/refacto
 ```
 packages/shared    le protocole (intentions zod, événements, vues), constantes, schéma de l'environnement
 packages/engines   les règles pures et testées (Demi-disque, Sondage, Roulette, cartes, robots…) : aucun I/O
+packages/draw      le modèle pur du dessin (document v1 zod, opérations, historique, géométrie, couleurs, profil
+                   d'éditeur) : sans DOM ni I/O, pour l'éditeur de Dessin et un jour le serveur
 apps/server        NestJS : salons en mémoire + Postgres, une activité = un module
 apps/web           React : une fonctionnalité = un dossier, sur une bibliothèque de composants
 apps/extension     MV3 : le panneau qui affiche apps/web
@@ -17,9 +19,20 @@ tests/e2e          Playwright : deux navigateurs avec la vraie extension contre 
 Une règle de jeu vit dans `packages/engines` (pure, testée) ; le serveur l'applique et diffuse ; l'interface
 l'affiche. Le protocole ne bouge qu'avec `packages/shared`, des deux côtés à la fois.
 
-**Sens des dépendances** : `packages/engines` ne dépend d'aucun paquet du dépôt ; `packages/shared` dépend de
-`packages/engines` (des types pour les vues, et quelques valeurs : `KEY_ALPHABET`, `Holdem.STACKS` / `EVERY`, `Coinche.TARGETS` / `VALUES` / `CAPOT` / `TRUMPS`, `Bots.LEVELS`) ; les
-applications (`apps/*`) dépendent de `packages/shared` et de `packages/engines`. Jamais dans l'autre sens.
+**Sens des dépendances** : `engines` ← `shared` ← `draw` ← `apps/*`. `packages/engines` ne dépend d'aucun paquet du
+dépôt ; `packages/shared` dépend de `packages/engines` (des types pour les vues, et quelques valeurs : `KEY_ALPHABET`, `Holdem.STACKS` / `EVERY`, `Coinche.TARGETS` / `VALUES` / `CAPOT` / `TRUMPS`, `Bots.LEVELS`) ;
+`packages/draw` dépend de `packages/shared` (les formes des cartes, `CARD_SHAPES`, pour les formats Atout et Dos),
+de zod et de perfect-freehand ; les applications (`apps/*`) dépendent de `packages/shared`, de `packages/engines` et,
+pour le web, de `packages/draw`. Jamais dans l'autre sens.
+
+**Le modèle du dessin** (`packages/draw/src`, add-draw-app) : un fichier par sujet — `schema.ts` / `types.ts` (le
+document v1 : notre JSON fait foi, Fabric n'en est qu'une vue), `document.ts` (`parseDocument`, qui ne lève jamais,
+`emptyDocument`), `formats.ts`, `profile.ts` (`EditorProfile`, `FULL_PROFILE` : les limites viennent toujours du
+profil), `palette.ts` / `colour.ts` (les deux couleurs, nuancier, fonds : des données hors de la règle des couleurs du
+web), `layers.ts` (un nouveau calque par genre), `history.ts` (instantanés à partage structurel, bornés en pas et en
+octets de blobs), `geometry/` (matrices, boîtes, image contenue et « Libre », forme → chemin, Bézier, aimantation),
+`ops/` (les opérations : `(doc, cible…, valeurs) → doc`, le même objet quand rien ne change ; celles qu'une limite peut
+refuser rendent un `OpResult`).
 
 **Les moteurs, ce qu'ils partagent** (`packages/engines/src`) : `deck.ts` (`Suit`, `DealMode`, `shuffle`, `cut`,
 `SUIT_NAME`, `rankLabel` / `rankName` avec les rangs en plus de chaque jeu, `cardFromId`) pour tous les jeux de cartes ;
@@ -211,7 +224,9 @@ app/        la coque : App (état partagé de la coque), Header, LeftDrawer, Sta
 design/     la bibliothèque de composants, en couches (chacune n'importe que celles au-dessus d'elle) :
   tokens/     tokens.css (les jetons : couleurs, espacements, rayons, textes, profondeurs --z-*, teintes, durées), base.css
   primitives/ un élément sans logique d'application : Button / LinkButton, IconButton, Pressable, TextInput,
-              Select, Checkbox, Range, FileInput, Icon (+ icons.tsx), Avatar, Badge, Counter, Crown, Chip / Dot,
+              Select, Checkbox, Switch (un interrupteur, `role="switch"`), Range, FileInput, Icon (+ icons.tsx, et
+              icons-editor, icons-media, icons-draw : les outils du Texte riche, le son, le Dessin), Avatar, Badge,
+              Counter, Crown, Chip / Dot,
               Stack, Thumb, Meter (valeur, parts empilées, paliers), Glass (un bloc sur la surface de verre des boutons
               ronds : l'encart et la barre de réponse de la visionneuse), VolumeGauge (la jauge du volume, verticale ou
               couchée : clic, glissé, molette, flèches ; la valeur en rouge si le son est coupé), Equalizer (les barres
@@ -220,7 +235,8 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               ConfirmDialog, Drawer, Popover / Menu / MenuItem, RichSelect (une liste
               déroulante dont chaque option est un aperçu), Marquee (une rangée qui défile au survol), Tilt (une pièce
               qui s'incline sous le pointeur, son reflet), Toolbar (une pastille de boutons, ← →), Lightbox (le
-              calque assombri et modal de la visionneuse, sur la zone de son parent), Floating (fenêtre près de son bouton : emoji, GIF), Toast /
+              calque assombri et modal de la visionneuse, sur la zone de son parent), ColorPicker (le sélecteur de
+              couleur : carré, teinte, opacité, code hexa ; écrit pour la bibliothèque), Floating (fenêtre près de son bouton : emoji, GIF), Toast /
               Toaster, HoverTip (l'infobulle de la bibliothèque, au survol et au focus : `data-tip`, la date d'un message, une absence ; `data-names`, les noms derrière un compte), PageCard, Panel / PanelHead, List / ListRow, DropZone (un
               fichier déposé), LoadingState, ImageGrid (une grille d'images à choisir : les
               stickers du salon), Timer (sur Meter), Countdown / Elapsed (temps restant,
@@ -228,6 +244,13 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               les emoji du salon dans le champ du chat ; un contenteditable tenu par le composant), Who, ScrollArea (LA zone qui défile : sa barre fine sur le bord, qui grossit
               au survol et se saisit), Reader (la grande fenêtre de lecture sur toute la zone sous l'en-tête : en-tête,
               corps qui défile, pied ; Échap et le fond la ferment)
+              — Un habillage (une interface posée sur une image : l'éditeur du Dessin) a une seule hauteur de contrôle,
+              le jeton --control-overlay (36 px) : IconButton et Toolbar `size="lg"`, Button `tone="glass"` ; le rond
+              d'accent qui glisse sous le bouton enfoncé (glide.tsx, interne : Toolbar `glide`, Segmented
+              `tone="glass"` ; il saute sous « réduire les animations »). Sur le verre, une seule règle (glass.css) :
+              `.glass` et `.glass-tone` (ce qui s'ouvre du verre sans en être : Menu et Modal `tone="glass"`, un
+              Floating ouvert depuis un bouton du verre, de lui-même) redéfinissent les jetons du thème (fond sombre,
+              texte clair, --pressed-bg / --pressed-ink à l'accent) que chaque pièce lit
   game/       les pièces partagées par les activités et les applications : StageLayout (la scène : en-tête, zone,
               actions) et StageHead (titre, sous-ligne, minuteur, outils ; variantes compact et bar), PlayerName (le nom
               et ses marques : « (toi) », hôte, absence, spectateur, robot), Presence (l'absence), PlayerRow
@@ -241,6 +264,10 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             viewer/ : la visionneuse d'image ; video/ : le lecteur YouTube, gardé hors du message)
             poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
             rooms/  account/  palmares/  credit/  vote/  activity-picker/
+            draw/ (Dessin, add-draw-app : editor/ — l'éditeur réutilisable, son contrat dans types.ts —, app/ —
+            l'application : DrawApp, l'accueil et ses cartes, la fenêtre de création — format, « Animation », fond —,
+            l'enregistrement (useSaver), request.ts — la demande `draw` d'une autre application —, storage/ — les
+            projets sur l'appareil, une base IndexedDB par portée, ou en mémoire seulement ; l'entretien des 30 jours)
             decks/ (Paquets de cartes, add-decks-app : la table des créations — cartes posées, lancées, rangées —,
             un jeu d'atouts et ses 22 cartes, le cadrage d'une image, un dos, un jeu de noms de robots — les pastilles de
             la table, `BotPills` — ; « Apparence des cartes » dans « Partie »)
@@ -249,15 +276,21 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             son départ, la plus récente —, bridge.ts — les cadres des sites par runtime.connect —, le lecteur de
             l'en-tête (SoundSlot, SoundPlayer, SoundMenu « Ce qui joue »), SoundSettings, memory.ts — le réglage gardé)
             apps/ (le mode applications, openspec add-personal-apps : registre des applications — une entrée chacune,
-            son point d'entrée chargé à la demande par import() —, bulles de l'en-tête, lanceur, scène des
-            applications, confirmations ; leur API : useAppMemory, useAppDot dans api.ts)
+            son point d'entrée chargé à la demande par import(), et au besoin son entretien `housekeep` (un petit
+            morceau lancé au chargement des applications, ouverte ou non : housekeep.ts) et `foldChatBelow` (la
+            largeur sous laquelle l'afficher replie le volet de gauche, tenu par App.tsx : fold.ts) —, bulles de
+            l'en-tête, lanceur, scène des applications, confirmations ; leur API : useAppMemory, useAppDot dans
+            api.ts ; open.ts : openApp(id, demande?), le seul moyen d'ouvrir une application d'ailleurs, et
+            useAppRequest(id, prendre) — la demande typée par l'application elle-même (`AppRequests` augmentée dans
+            son module), gardée en mémoire jusqu'à ce qu'elle la prenne, oubliée à l'annulation ou à la fermeture ;
+            `ReturnPath`, la sortie de retour d'une demande)
             richtext/ (le Texte riche, add-richtext-app : view/ — le document rendu par React, le même dans l'aperçu,
             le lecteur et la carte ; ses tableaux dans une ScrollArea horizontale —, editor/ — l'éditeur Tiptap 3 :
             nœuds, barre B, médias, suggestions @ et :, tableaux (vue, barre, création, collage coupé) —, reader/ —
             le lecteur et l'aperçu —, DocCard (la carte dans le chat), convert.ts (éditeur ↔ document v1), open.ts
             (brouillon, mise de côté, modification de 15 min))
 lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), durées (time.ts), liens, emoji, appareil,
-            caches, géométrie, sortie du son du panneau (sound-output.ts : un AudioContext partagé, le gain général),
+            caches, géométrie, IndexedDB (idb.ts : notre enveloppe à promesses), sortie du son du panneau (sound-output.ts : un AudioContext partagé, le gain général),
             messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
             mentions, réglage, ton — est celle de @slopesque/shared, partagée avec la bulle de l'icône)
             (sans DOM, sauf la copie de secours clipboard.ts, l'image allégée light-image.ts et image-file.ts : le
@@ -411,6 +444,90 @@ source), et se montre tel quel à l'ouverture suivante. Caché ou montré, il le
 plus de « vu » pour la bulle de l'icône, la connexion lâchée après 30 s), le service worker pose la note sur l'icône de
 l'onglet (`kept-icon.js`). Le délai raccourci des e2e (`slp-dev-keep-ms`) n'existe que dans une build de développement
 (`__SLP_DEV__`).
+
+## Le Dessin (`openspec/changes/add-draw-app`)
+
+Le modèle (`packages/draw`, voir plus haut) ne connaît ni le DOM ni Fabric ; `apps/web/src/features/draw/` se coupe en
+deux, et `scripts/draw-boundaries.mjs` (le lint du web) garde la frontière.
+
+**L'éditeur** (`draw/editor/`) est un composant réutilisable : un hôte lui donne un `EditorProfile` (les outils, les
+limites, les formats, l'animation, le mixage, les effets, les entrées permises : ce que l'éditeur montre et ce que les
+opérations du modèle acceptent ; `FULL_PROFILE` est celui de l'application), un document, ses pas d'annulation gardés
+(`past`) et ses blobs, et ses rappels — `DrawEditorProps` dans `types.ts` : `onChange(doc, blobs, past)` après chaque
+pas (`past` : les `limits.keptHistory` derniers pas que l'hôte peut garder avec l'œuvre), `onClose`, `onSaveShortcut`
+(Ctrl+S : l'hôte enregistre, l'éditeur ne sait rien du stockage), des emplacements `title` et `send` (le rond
+« envoyer » de l'hôte), `onMessage`. Il rend une poignée, `DrawEditorHandle` :
+`document()`, `info()`, `still()`, `animation()` / `animationWeight()`, `svg()`. Il n'importe ni `draw/app/`, ni `app/`
+(store, réseau), ni une autre fonctionnalité : une activité de dessin le montera avec son profil et son bouton. Un store
+zustand **par instance** (`store/`, donné par un contexte : `useEditor(sélecteur)`) tient l'historique du modèle, la
+sélection, l'outil, les options, la frise ; deux éditeurs coexistent.
+
+**Le moteur** est derrière une interface (`engine/types.ts`) : `DrawEngine` (la vue interactive : `mount`, `show(doc)`,
+`mode`, `select`, `preview`, `view`, `on(événements)`…) et `DrawRenderer` (les images hors écran : `still`, `layers`,
+`pixels`, `cell`). Un seul sens d'écriture : un geste finit dans Fabric → un événement en termes du document →
+l'éditeur en fait une opération du modèle → un nouveau document → `show` → Fabric se réconcilie par id et révision de
+calque. Le moteur ne modifie jamais le document. `editor/fabric/` est le seul dossier qui importe `fabric`
+(`FabricEngine.ts`, `renderer.ts`) ; paper.js (les booléens), à la demande, seulement dans `editor/geometry/`. Les
+couleurs du moteur viennent des jetons (`engine/theme.ts`), jamais d'une constante.
+
+**Les outils** sont un registre (`tools/registry.ts`, `TOOLS`) : un fichier par outil exporte un `ToolDef` (`types.ts` :
+touche, icône, libellé, groupe — la colonne ou le « ⋯ » —, barre d'options, sa section d'aide, comportement : un mode
+du moteur, ou une session `PointerTool` qui reçoit les gestes en coordonnées du document, dessine par `preview` et
+applique des opérations par son `ToolContext`). La colonne, le « ⋯ », les raccourcis (`keys.ts`) et l'aide se construisent
+depuis ce registre filtré par le profil (`toolsFor`). L'aide ajoute à la suite des outils les `HELP_SECTIONS`
+(`help/sections.tsx` : une section = un fichier dans `help/sections/` + une ligne ; `when(profil)` la montre ou non) sur
+`RulesModal` de `design/game/`. L'habillage (`overlay/` : barres, colonne, couleurs, effets, aide) et les calques
+(`layers/`) lisent le même store.
+
+**Les imports** (`editor/import/`) passent tous par `put` (`imports.ts`) ou son équivalent, qui demande à
+`withinBudget` (`budget.ts`) si le projet resterait sous `limits.projectBytes` du profil (40 Mo pour l'application) :
+la mesure est `projectBytes` du modèle (`packages/draw/src/weight.ts`, le JSON du document et les blobs qu'il
+référence), la même que celle de l'enregistrement (`storage/store.ts`) ; au-delà, la limite s'affiche (`Refusal`
+`bytes`, « Ce projet dépasse 40 Mo. ») et rien n'entre. Le mixage et la pixellisation (`layers/mix.ts`) et l'import
+animé la posent aussi. Un SVG assaini (`svg-purify.ts` : seules des images `data:` PNG, JPEG, WebP ou GIF en base64 passent
+dans un lien) est lu en chemins, textes (`svg-text.ts`, police par `fonts/match.ts`) et images (`svg-image.ts`,
+gardées par `svg-images.ts`) ; `place-svg.ts` les met en calques : images, vecteur, textes, du bas vers le haut.
+
+**L'application** (`draw/app/`) consomme l'éditeur : `DrawApp` (le point d'entrée du registre des applications),
+l'accueil, la fenêtre de création (format, « Animation », fond), `useSaver` (enregistrement automatique : 1 s après le
+dernier changement, à `pagehide`, à la fermeture, tout de suite à Ctrl+S et à « Réessayer » ; l'état sous le nom du
+projet, `ProjectTitle`), `export/` (la fenêtre d'export : `outputs.ts` — chat,
+sticker, emoji, téléchargements —, `send.ts`). Le stockage (`storage/`) : `lib/idb.ts` (notre enveloppe à promesses),
+`projectsOf(portée)` (un `ProjectStore` par compte et serveur, ouvert une fois pour la vie du panneau) rend
+`DeviceProjects` (une base IndexedDB `slp-draw:<portée>` : `projects`, `blobs`, `history` — les 10 derniers pas
+d'annulation, un enregistrement par pas, différences encodées par `@slopesque/draw` `kept-history.ts` —) ou, quand IndexedDB manque ou refuse,
+`MemoryProjects` (le même contrat, dit clairement) ; `rules.ts` : 10 projets, 30 jours après la dernière ouverture,
+40 Mo ; l'entretien `housekeep.ts` (déclaré dans le registre des applications, lancé au chargement des applications,
+Dessin ouvert ou non, sur **toutes** les bases `slp-draw:*`) reste un petit morceau qui ne charge ni l'éditeur ni
+l'application.
+
+**Ouvrir Dessin d'ailleurs** : `features/apps/open.ts`. Une application déclare le type de sa demande en augmentant
+`AppRequests` (Dessin : `draw/app/request.ts`, `DrawRequest` — l'image, l'angle, le nom, `back`) ; `openApp(id,
+demande)` la met en attente **en mémoire** et lance l'application, qui la prend par `useAppRequest(id, prendre)` à son
+montage ou aussitôt. Le crayon de la visionneuse et « Modifier dans Dessin » du Texte riche l'utilisent (`openInDraw`) ;
+le Navigateur, Stickers et emoji et le Texte riche y sont migrés. Une demande peut porter un `ReturnPath`
+(`label`, `icon`, `deliver(fichier)`) : la sortie mise en avant de la fenêtre d'export (« Répondre à Léa avec ce
+dessin », « Remplacer l'image du document »), gardée avec le projet que la demande a créé.
+
+**L'animation** : une frise unique par projet (`packages/draw/src/anim/` : admission, plages, tampons, `frameRecipe`,
+et les multiplexeurs WebP animé `webp-mux.ts` et APNG `apng-mux.ts`, octets en entrée et en sortie). Côté web (`editor/anim/`) : décoder
+(`decode.worker.ts` : `ImageDecoder` dans un worker du bundle, un par décodage), `FrameSources` (les `ImageBitmap` des
+images sources), `CellCache` (`fabric/frames.ts` : le LRU d'une quinzaine d'images composées, partagé par le moteur et
+le rendu), `useFrameThumb` (les miniatures de la frise), `upkeep.ts` (aplatir à 32 tampons, redevenir fixe : un rendu
+que le modèle demande, fait dans le pas qui le cause). Encoder : chaque image en WebP (ou en PNG) fixe puis le
+multiplexeur WebP animé (ou APNG, un téléchargement seulement) ; le GIF par gifenc dans `gif.worker.ts` (palette
+commune, transparence d'un bit), tramé par défaut (Floyd–Steinberg, `dither.ts`, l'interrupteur « Tramage »), avec une
+barre de progression ; tout part de `DrawRenderer.still({ frame })` / `pixels`. Aucun WASM ni worker `blob:` (la CSP de l'extension).
+
+### Ajouter un outil au Dessin
+
+1. `editor/tools/<outil>.tsx` : exporter un `ToolDef` (`id`, `keys`, `look`, `group`, `Options`, `engine` — `pointer` et
+   une session `PointerTool`, ou un mode du moteur —, `help`), les opérations restant dans `packages/draw/src/ops/`
+   (pures, avec leurs tests).
+2. Une ligne dans `TOOLS` de `tools/registry.ts` (l'ordre est celui de la colonne), son identifiant dans `TOOL_IDS`
+   (`packages/draw/src/profile.ts`, d'où `ToolId` et `FULL_PROFILE`) : un profil sans lui ne le montre pas.
+3. Au besoin une icône (`design/primitives/icons-draw.tsx`, sa démonstration dans `?kit`) et une section dans
+   `help/sections/` avec sa ligne dans `HELP_SECTIONS`. La colonne, l'aide et les raccourcis suivent seuls.
 
 ## Vérifier
 

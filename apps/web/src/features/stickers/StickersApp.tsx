@@ -8,6 +8,7 @@ import { LIBRARY_LIMITS, type EmojiView, type StickerView } from '@slopesque/sha
 import { useStore } from '../../app/store';
 import { Button, DropZone, EmptyState, FileInput, Note, ScrollArea, Tabs, TextInput, cls } from '../../design';
 import { useAppMemory } from '../apps/api';
+import { useAppRequest } from '../apps/open';
 import { removeItem, renameEmoji } from './actions';
 import { asksFirst, LibraryConfirm, type ConfirmAsked } from './Confirms';
 import { EmojiGrid, StickerGrid } from './Grids';
@@ -43,6 +44,12 @@ export function StickersApp() {
     [asked, setAsked] = useState<ConfirmAsked | null>(null),
     [acting, setActing] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  // « Gérer » from the chat: this tab, its grid
+  useAppRequest(APP, r => {
+    setTab(r.tab);
+    setDetail(null);
+    setRenaming(null);
+  });
   const names = emoji.map(e => e.name);
   const review = useReview(tab, names);
   if (!inRoom || !members)

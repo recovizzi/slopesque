@@ -4,9 +4,10 @@
 // depends on it.
 import { create } from 'zustand';
 import { loadOpenApps, saveOpenApps } from '../../lib/app-memory';
+import { runHousekeeping } from './housekeep';
 import { forget } from './memory';
 import { close, idle, NO_APPS, opening, restore, show, toRoom, type AppsState } from './model';
-import { openable } from './registry';
+import { APPS, openable } from './registry';
 
 export type AppsAsk = { kind: 'close'; id: string } | { kind: 'sixth'; id: string; oldest: string };
 
@@ -16,7 +17,8 @@ interface AppsStore extends AppsState {
   launcher: boolean;
   dots: Readonly<Record<string, true>>;
   ask: AppsAsk | null;
-  /** The apps kept for `scope`, opened again (the panel opens, the account or the server changes). */
+  /** The apps kept for `scope`, opened again (the panel opens, the account or the server changes); each app's
+   *  housekeeping started (housekeep.ts). */
   load(scope: string): void;
   /** Show `id`: moved to the left, or opened — after a confirmation when 5 are open. Closes the launcher. */
   launch(id: string): void;
@@ -49,9 +51,9 @@ export const useApps = create<AppsStore>((set, get) => {
     set({ ...next, dots: undot(dots, next.active), ...more });
     if (scope) saveOpenApps(scope, { open: next.open, active: next.active });
   };
-  const closeApp = (id: string) => {
+  const closeApp = (id: string, more: Partial<AppsStore> = {}) => {
     const s = get();
-    commit(close(s, id), { dots: undot(s.dots, id) });
+    commit(close(s, id), { dots: undot(s.dots, id), ...more });
     if (s.scope) forget(s.scope, id);
   };
   return {
@@ -64,6 +66,7 @@ export const useApps = create<AppsStore>((set, get) => {
       if (scope === get().scope) return;
       set({ ...restore(scope ? loadOpenApps(scope) : null, openable), scope, dots: {}, ask: null, launcher: false });
       get().sweep();
+      if (scope) void runHousekeeping(APPS);
     },
     launch: id => {
       if (!openable(id)) return;
@@ -87,11 +90,12 @@ export const useApps = create<AppsStore>((set, get) => {
     askClose: id => set({ ask: { kind: 'close', id } }),
     accept: () => {
       const ask = get().ask;
-      set({ ask: null });
       if (!ask) return;
-      if (ask.kind === 'close') return closeApp(ask.id);
+      // the question cleared with its answer, never before: no state where the app asked for is neither open nor
+      // asked (its request waiting meanwhile: open.ts)
+      if (ask.kind === 'close') return closeApp(ask.id, { ask: null });
       closeApp(ask.oldest);
-      commit(show(get(), ask.id, Date.now()), { launcher: false });
+      commit(show(get(), ask.id, Date.now()), { launcher: false, ask: null });
     },
     cancel: () => set({ ask: null }),
     dot: (id, on) => {

@@ -46,10 +46,11 @@ export async function apps({ A, a, b }) {
       (await launcher.getByRole('button', { name: 'Sondage', exact: true }).isEnabled()) &&
       (await launcher.getByRole('button', { name: 'Navigateur', exact: true }).isEnabled()) &&
       (await launcher.getByRole('button', { name: 'Stickers et emoji', exact: true }).isEnabled()) &&
-      (await launcher.getByRole('button', { name: 'Dessin, bientôt' }).isDisabled()) &&
+      (await launcher.getByRole('button', { name: 'Mon ESN, bientôt' }).isDisabled()) &&
       (await launcher.getByRole('button', { name: 'Paquets de cartes', exact: true }).isEnabled()) &&
-      (await launcher.locator('.tag', { hasText: 'Bientôt' }).count()) === 3,
-    'apps: 8 apps in the launcher, the Sondage, the Navigateur, Texte riche, Stickers et emoji and Paquets de cartes ready, the 3 others « Bientôt » and disabled',
+      (await launcher.getByRole('button', { name: 'Dessin', exact: true }).isEnabled()) &&
+      (await launcher.locator('.tag', { hasText: 'Bientôt' }).count()) === 2,
+    'apps: 8 apps in the launcher, the Sondage, the Navigateur, Texte riche, Stickers et emoji, Paquets de cartes and Dessin ready, the 2 others « Bientôt » and disabled',
   );
   check(
     await launcher.evaluate(l => {
@@ -106,10 +107,10 @@ export async function apps({ A, a, b }) {
   check((await ids(f)) === 'text web poll', 'apps: the newest at the left (Texte riche, Navigateur, Sondage)');
   await bubble(f, 'Sondage').click();
   check(await until(async () => (await ids(f)) === 'poll text web'), 'apps: the Sondage shown again moves to the left');
-  await launch(f, 'Dessin');
+  await launch(f, 'Mon ESN');
   await launch(f, 'Paquets de cartes');
   check(
-    await until(async () => (await ids(f)) === 'decks draw poll text web'),
+    await until(async () => (await ids(f)) === 'decks esn poll text web'),
     'apps: five apps open, the most recent at the left',
   );
   // icons only: no visible label under a bubble, the full name in the tooltip and the accessible name
@@ -144,13 +145,13 @@ export async function apps({ A, a, b }) {
   await shot(a.page, '40e-apps-sixth');
   await dialog.getByRole('button', { name: 'Annuler' }).click();
   check(
-    (await until(async () => (await dialog.count()) === 0)) && (await ids(f)) === 'decks draw poll text web',
+    (await until(async () => (await dialog.count()) === 0)) && (await ids(f)) === 'decks esn poll text web',
     'apps: « Annuler » changes nothing',
   );
   await launcher.getByRole('button', { name: /^Stickers et emoji/ }).click();
   await dialog.getByRole('button', { name: 'Fermer et ouvrir' }).click();
   check(
-    await until(async () => (await ids(f)) === 'stickers decks draw text web'),
+    await until(async () => (await ids(f)) === 'stickers decks esn text web'),
     'apps: « Fermer et ouvrir »: the Sondage closed, Stickers et emoji open at the left',
   );
   check(
@@ -159,18 +160,18 @@ export async function apps({ A, a, b }) {
   );
 
   // ✕: asks first; the app shown closed brings the Salon back
-  await rail(f).getByRole('button', { name: 'Fermer Dessin' }).click();
+  await rail(f).getByRole('button', { name: 'Fermer Mon ESN' }).click();
   check(
     (await until(async () => (await dialog.count()) === 1)) &&
-      (await dialog.getByRole('heading').textContent()) === 'Fermer « Dessin » ?',
-    'apps: the ✕ asks « Fermer « Dessin » ? »',
+      (await dialog.getByRole('heading').textContent()) === 'Fermer « Mon ESN » ?',
+    'apps: the ✕ asks « Fermer « Mon ESN » ? »',
   );
   await shot(a.page, '40f-apps-close');
   await scheme(a, 'dark');
   await shot(a.page, '40f-apps-close-dark');
   await scheme(a, 'light');
   await dialog.getByRole('button', { name: 'Fermer', exact: true }).click();
-  check(await until(async () => (await ids(f)) === 'stickers decks text web'), 'apps: Dessin closed');
+  check(await until(async () => (await ids(f)) === 'stickers decks text web'), 'apps: Mon ESN closed');
   await rail(f).getByRole('button', { name: 'Fermer Stickers et emoji' }).click();
   await dialog.getByRole('button', { name: 'Fermer', exact: true }).click();
   check(

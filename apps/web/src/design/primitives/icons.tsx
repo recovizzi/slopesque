@@ -1,14 +1,16 @@
 // The icon registry: the shapes of every icon (24 × 24 grid, stroked with currentColor, 2 px, round ends), drawn by
 // <Icon name> (Icon.tsx), the only source of the icons. A new icon: its shapes here (from an icon set's SVG,
 // attributes in camelCase), nothing else; the text editor's tools are in icons-editor.tsx, the sound's in
-// icons-media.tsx, merged here.
+// icons-media.tsx, the Dessin's in icons-draw.tsx, merged here.
 import type { ReactElement } from 'react';
+import { DRAW_ICONS } from './icons-draw';
 import { EDITOR_ICONS } from './icons-editor';
 import { MEDIA_ICONS } from './icons-media';
 
 export const ICONS = {
   ...EDITOR_ICONS,
   ...MEDIA_ICONS,
+  ...DRAW_ICONS,
   chat: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />,
   sidebar: (
     <>

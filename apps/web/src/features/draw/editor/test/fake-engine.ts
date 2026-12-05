@@ -1,0 +1,132 @@
+// A DrawEngine without a canvas (Fabric needs a real 2D context): it records what the editor asks of it and lets a
+// test play the canvas' events.
+import type { Cell, DrawDocument, Id, Layer, Pt, Rect, Rgba, TextLayer } from '@slopesque/draw';
+import type { ChosenNode, DrawEngine, DrawRenderer, EngineEvents, EngineMode, Preview } from '../engine/types';
+import type { FabricKit } from '../fabric';
+
+export class FakeEngine implements DrawEngine {
+  shown: DrawDocument | null = null;
+  selected: readonly Id[] = [];
+  node: ChosenNode | null = null;
+  current: EngineMode | null = null;
+  previews: (Preview | null)[] = [];
+  mounted = false;
+  /** The onion skin asked (each call). */
+  onions: boolean[] = [];
+  disposed = false;
+  zoomed: number[] = [];
+  /** The texts the editor asked to write (the test ends a writing with `emit(l => l.written?.(…))`). */
+  writes: TextLayer[] = [];
+  /** A text is being written on the canvas (a test sets it). */
+  writing = false;
+  private readonly listeners = new Set<EngineEvents>();
+
+  readonly view = {
+    get: () => ({ zoom: 1 }),
+    zoomTo: () => {},
+    zoomBy: (k: number) => void this.zoomed.push(k),
+    panBy: () => {},
+    fit: () => {},
+    actual: () => {},
+    setFrame: () => {},
+  };
+
+  mount() {
+    this.mounted = true;
+  }
+  dispose() {
+    this.disposed = true;
+    return Promise.resolve();
+  }
+  theme() {}
+  show(doc: DrawDocument) {
+    this.shown = doc;
+  }
+  onion(on: boolean) {
+    this.onions.push(on);
+  }
+  mode(m: EngineMode) {
+    this.current = m;
+  }
+  select(ids: readonly Id[]) {
+    this.selected = ids;
+  }
+  chooseNode(node: ChosenNode | null) {
+    this.node = node;
+  }
+  preview(p: Preview | null) {
+    this.previews.push(p);
+  }
+  space() {}
+  snapper() {}
+  /** Nothing under the pointer, no colour shown (a test may give its own). */
+  hit(p: Pt): Id | null {
+    void p;
+    return null;
+  }
+  sample(p: Pt): Rgba | null {
+    void p;
+    return null;
+  }
+  editing() {
+    return this.writing;
+  }
+  write(layer: TextLayer) {
+    this.writes.push(layer);
+  }
+  on(events: EngineEvents) {
+    this.listeners.add(events);
+    return () => void this.listeners.delete(events);
+  }
+  /** Plays an event of the canvas. */
+  emit(f: (l: EngineEvents) => void) {
+    for (const l of this.listeners) f(l);
+  }
+}
+
+/** A frame's pixels: 2 × 1, the frame's id in the first pixel's red (its first character's code). */
+function pixelsOf(frame: string): ImageData {
+  const data = new Uint8ClampedArray(8);
+  data[0] = frame.charCodeAt(0);
+  data[3] = data[7] = 255;
+  return { data, width: 2, height: 1, colorSpace: 'srgb' } satisfies ImageData;
+}
+
+/** A renderer that gives a small PNG (its bytes say what was asked: a mix's picture gets an id of its own) and
+ *  records the layers it was asked for. */
+export function fakeRenderer() {
+  const stills: DrawDocument[] = [];
+  const rendered: { layers: readonly Layer[]; box: Rect }[] = [];
+  const cells: Cell[] = [];
+  const renderer: DrawRenderer = {
+    still: doc => (stills.push(doc), Promise.resolve(new Blob([], { type: 'image/png' }))),
+    layers: (layers, _blobs, box) => {
+      rendered.push({ layers, box });
+      const blob = new Blob([JSON.stringify({ box, ids: layers.map(l => l.id) })], { type: 'image/png' });
+      return Promise.resolve({ blob, w: box.w, h: box.h });
+    },
+    pixels: (_doc, _blobs, o) => Promise.resolve(pixelsOf(o.frame)),
+    cell: (_doc, _blobs, layer, cell) => {
+      cells.push(cell);
+      const blob = new Blob([JSON.stringify({ layer: layer.id, stamps: cell.stamps })], { type: 'image/png' });
+      return Promise.resolve({ blob, w: layer.w, h: layer.h });
+    },
+    dispose: () => {},
+  };
+  return { renderer, stills, rendered, cells };
+}
+
+/** A kit whose engines are fakes (the last one made: `engines.at(-1)`) and whose renderer is `fakeRenderer`'s. */
+export function fakeKit() {
+  const engines: FakeEngine[] = [];
+  const { renderer, stills } = fakeRenderer();
+  const kit: FabricKit = {
+    renderer,
+    engine: () => {
+      const e = new FakeEngine();
+      engines.push(e);
+      return e;
+    },
+  };
+  return { kit, engines, stills };
+}

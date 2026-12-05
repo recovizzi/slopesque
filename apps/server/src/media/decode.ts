@@ -1,13 +1,16 @@
 // A received file read as a picture (openspec: media-storage, Formats reçus): its format told by its bytes
 // (@slopesque/shared sniffImage), refused by name when it is not one we take; decoded by sharp, by libheif-js for a HEIC
-// (LGPL-3.0, WebAssembly: sharp's prebuilt libheif reads AVIF only), by bmp-ts for a BMP. In memory only: the file is
-// never written anywhere. A still picture is decoded once (oriented, reduced to the largest size kept) into raw
-// pixels that every try of the conversion starts from; an animation is read again by sharp at each try.
+// (LGPL-3.0, WebAssembly: sharp's prebuilt libheif reads AVIF only), by bmp-ts for a BMP, by apng.ts for an animated
+// PNG kept animated (sharp reads only its default image: fix-apng). In memory only: the file is never written
+// anywhere. A still picture is decoded once (oriented, reduced to the largest size kept) into raw pixels that every
+// try of the conversion starts from; an animation is read again by sharp at each try (an APNG: its frames composed
+// once, raw, as pages).
 import sharp, { type Sharp } from 'sharp';
 import { decode as decodeBmp } from 'bmp-ts';
 import { IMAGE_ERRORS, sniffImage, unsupportedFormat, type ImageFormat } from '@slopesque/shared';
 import { UserError } from '../errors.js';
-import { MAX_PIXELS } from './formats.js';
+import { composeApng, readApng } from './apng.js';
+import { APNG_MAX_FRAMES, MAX_PIXELS } from './formats.js';
 
 export interface Decoded {
   format: ImageFormat;
@@ -21,6 +24,8 @@ export interface Decoded {
   make: () => Sharp;
   /** The size of one picture of what `make` gives (a still one: reduced to `side`). */
   made: { width: number; height: number };
+  /** An animation whose durations and loop its pages don't carry (an APNG, raw): given to the encoder. */
+  timing?: { delay: number[]; loop: number };
 }
 interface Pixels {
   data: Buffer;
@@ -100,6 +105,19 @@ export async function decode(
       const p = format === 'heic' ? await heic(body) : bmp(body);
       ({ width, height } = p);
       input = sharp(p.data, { raw: { width, height, channels: p.channels } });
+    } else if (format === 'png' && sniffed.animated && o.animated) {
+      // an APNG kept animated: its frames composed here (its first ones only when cut)
+      const a = readApng(body, APNG_MAX_FRAMES);
+      const n = o.cut ? framesWithin(a.delays, a.frames.length, o.cut.frames, o.cut.ms) : a.frames.length;
+      const data = await composeApng(a, n, MAX_PIXELS);
+      ({ width, height } = a);
+      const timing = { delay: a.delays.slice(0, n), loop: a.loop };
+      const raw = { width, height: height * n, channels: 4, pageHeight: height } as const;
+      if (n > 1) {
+        const make = () => sharp(data, { raw, animated: true });
+        return { format, width, height, animated: true, frames: n, make, made: { width, height }, timing };
+      }
+      input = sharp(data, { raw });
     } else {
       const animated = o.animated && sniffed.animated;
       const meta = await sharp(body, { animated, limitInputPixels: MAX_PIXELS, failOn: 'none' }).metadata();

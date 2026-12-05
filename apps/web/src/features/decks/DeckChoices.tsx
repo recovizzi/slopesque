@@ -9,7 +9,7 @@ import type { CardGameKey, DeckKind, RoomDeckView } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { Button, Dot, Field, Icon, Marquee, Note, RichSelect, cssVars, type RichOption } from '../../design';
-import { useApps } from '../apps/store';
+import { openApp } from '../apps/open';
 import { BackFace } from '../cards/PlayingCard';
 import { TrumpCard } from '../cards/tarot/TarotCard';
 import { BotsRow } from './BotPills';
@@ -167,13 +167,7 @@ export function DeckChoices({ game, host }: { game: CardGameKey; host: boolean }
         Slopesque. Pour toute la table : tout de suite avant la première donne ; ensuite, à la distribution de la donne
         suivante (de la main suivante au Hold’em) — une donne garde les siens jusqu’à la fin de ses résultats.
       </Note>
-      <Button
-        variant="ghost"
-        size="sm"
-        icon="cards"
-        className="dk-open-app"
-        onClick={() => useApps.getState().launch('decks')}
-      >
+      <Button variant="ghost" size="sm" icon="cards" className="dk-open-app" onClick={() => openApp('decks')}>
         Créer les tiens : Paquets de cartes
       </Button>
     </>

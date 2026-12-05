@@ -1,0 +1,46 @@
+// The editor's overlay (spec « Habillage de l'éditeur », the validated mockup and its corrections), laid over the
+// canvas and fixed to the editor (never to the picture): the title and the top bar, the tools on the left edge, the
+// colours then the tool's options at the bottom left, the layers against the right edge above the round buttons, the
+// layer limit's message near the tools, the help. Its places: editor.css (`is-narrow`: 360 px; `is-low`: a low panel).
+import type { ReactNode } from 'react';
+import { ReductionHost } from '../anim/ReductionHost';
+import { LayersPanel } from '../layers/LayersPanel';
+import { useEditor } from '../store/context';
+import type { ToolDef } from '../tools/types';
+import { ColourBar } from './ColourBar';
+import { CornerBar } from './CornerBar';
+import { HelpWindow } from './HelpWindow';
+import { LimitNote } from './LimitNote';
+import { OptionsBar } from './OptionsBar';
+import { ToolColumn } from './ToolColumn';
+import { TopBar } from './TopBar';
+
+export interface OverlayProps {
+  tools: readonly ToolDef[];
+  title: ReactNode;
+  send: ReactNode;
+  /** The host saves on Ctrl+S (the help lists it). */
+  saves: boolean;
+  onClose: () => void;
+  narrow: boolean;
+  low: boolean;
+}
+
+export function Overlay({ tools, title, send, saves, onClose, narrow, low }: OverlayProps) {
+  const tool = useEditor(s => s.tool);
+  return (
+    <>
+      <TopBar title={title} onClose={onClose} />
+      <ToolColumn tools={tools} />
+      <LimitNote />
+      <div className="draw-bottom">
+        <ColourBar />
+        <OptionsBar tool={tools.find(t => t.id === tool)} compact={narrow} />
+      </div>
+      <LayersPanel folded={narrow || low} />
+      <CornerBar send={send} />
+      <HelpWindow tools={tools} saves={saves} />
+      <ReductionHost />
+    </>
+  );
+}

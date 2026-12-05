@@ -40,6 +40,12 @@
   --felt-line: #164a30; /* its rim */
   --felt-text: #e8f3ec; /* text on it */
   --gold: #ffd34d; /* the card table's gold: a turn, a card focused (--cg-gold) */
+  /* exact white and black: a colour's saturation and value (ColorPicker's square), whatever the theme */
+  --pure-white: #fff;
+  --pure-black: #000;
+  /* the checkerboard behind a colour that lets through (ColorPicker's opacity, a transparent drawing) */
+  --checker-1: var(--surface);
+  --checker-2: color-mix(in srgb, var(--muted) 20%, var(--surface));
   /* black at an opacity: shadows, scrims over a picture, backdrops */
   --shade-08: rgb(0 0 0 / 0.08);
   --shade-15: rgb(0 0 0 / 0.15);
@@ -72,6 +78,9 @@
   --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface)); /* a row or a tile under the pointer */
   --accent-tint: color-mix(in srgb, var(--accent) 12%, var(--surface)); /* a chosen row, a soft badge */
   --accent-line: color-mix(in srgb, var(--accent) 50%, var(--border)); /* the border of what is current */
+  /* a toggle pressed (IconButton pressed): its background and its icon — the glass sets the accent itself (glass.css) */
+  --pressed-bg: var(--accent-tint);
+  --pressed-ink: var(--accent);
   --ok-tint: color-mix(in srgb, var(--ok) 14%, var(--surface)); /* a gain */
   --danger-tint: color-mix(in srgb, var(--danger) 14%, var(--surface)); /* a loss */
 
@@ -97,6 +106,10 @@
   --radius-xl: 14px; /* windows */
   --radius-2xl: 16px; /* page cards, the card table */
   --radius-pill: 99px;
+
+  /* the one control height of an overlay (an interface over a picture: Dessin's editor): IconButton size="lg",
+     Toolbar size="lg", Button tone="glass" */
+  --control-overlay: 36px;
 
   /* spacings: --space-N = N × 2 px */
   --space-1: 2px;

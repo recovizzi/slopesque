@@ -1,0 +1,168 @@
+// @vitest-environment happy-dom
+// The layers panel on the editor's store: its rows (the top one first), a click and Maj + click, renaming in place
+// (double click, F2; Entrée keeps, Échap leaves), reordering by a handle's keys and Alt+↑ / ↓, the « ⋯ » and its
+// entries per the chosen layers and the profile, Mixer from it, the pill and its drawer, the limit's « Mixer… ».
+import { FULL_PROFILE, type EditorProfile, type Refusal } from '@slopesque/draw';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, test } from 'vitest';
+import { runCommand } from '../commands';
+import { commandFor } from '../keys';
+import { LimitNote } from '../overlay/LimitNote';
+import { EditorContext } from '../store/context';
+import type { EditorStore } from '../store/store';
+import { storeOf, withRects } from '../test/docs';
+import { LayersPanel } from './LayersPanel';
+
+afterEach(cleanup);
+
+function mount(o: { profile?: EditorProfile; folded?: boolean; n?: number } = {}) {
+  const store = storeOf(withRects(o.n ?? 3), o.profile ?? FULL_PROFILE);
+  const view = render(
+    <EditorContext value={store}>
+      <LimitNote />
+      <LayersPanel folded={o.folded ?? false} />
+    </EditorContext>,
+  );
+  return { store, view };
+}
+const names = (store: EditorStore) => store.getState().history.present.layers.map(l => l.name);
+const ids = (store: EditorStore) => store.getState().history.present.layers.map(l => l.id);
+const rows = () => screen.getAllByRole('listitem');
+const key = (store: EditorStore, k: string, mods: { ctrlKey?: boolean; altKey?: boolean } = {}) => {
+  const c = commandFor({ key: k, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...mods }, []);
+  if (c) act(() => runCommand(c, store));
+};
+
+describe('the rows', () => {
+  test('the top layer first, its detail, the count; a click chooses, Maj + click adds', () => {
+    const { store } = mount();
+    expect(rows().map(r => within(r).getByRole('button', { pressed: false }).textContent)).toEqual([
+      'Rectangle 3Forme',
+      'Rectangle 2Forme',
+      'Rectangle 1Forme',
+    ]);
+    expect(screen.getByRole('region', { name: 'Calques' }).textContent).toContain('3/10');
+    fireEvent.click(screen.getByText('Rectangle 2'));
+    expect(store.getState().selection).toEqual([ids(store)[1]]);
+    fireEvent.click(screen.getByText('Rectangle 3'), { shiftKey: true });
+    expect(store.getState().selection).toEqual([ids(store)[1], ids(store)[2]]);
+  });
+
+  test('the eye and the lock', () => {
+    const { store } = mount();
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Masquer' }));
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Verrouiller' }));
+    expect(store.getState().history.present.layers[2]).toMatchObject({ hidden: true, locked: true });
+  });
+});
+
+describe('renaming', () => {
+  test('a double click makes the name a field: Entrée keeps it, Échap leaves it', () => {
+    const { store } = mount();
+    fireEvent.doubleClick(screen.getByText('Rectangle 3'));
+    const field = screen.getByRole('textbox', { name: 'Nom du calque' });
+    fireEvent.change(field, { target: { value: 'Ciel' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(names(store)[2]).toBe('Ciel');
+    expect(screen.queryByRole('textbox')).toBeNull();
+    fireEvent.doubleClick(screen.getByText('Ciel'));
+    const again = screen.getByRole('textbox', { name: 'Nom du calque' });
+    fireEvent.change(again, { target: { value: 'Mer' } });
+    fireEvent.keyDown(again, { key: 'Escape' });
+    expect(names(store)[2]).toBe('Ciel');
+  });
+
+  test('F2 renames the chosen layer', () => {
+    const { store } = mount();
+    act(() => store.getState().select([ids(store)[0]]));
+    key(store, 'F2');
+    expect(screen.getByRole('textbox', { name: 'Nom du calque' })).toHaveProperty('value', 'Rectangle 1');
+  });
+});
+
+describe('reordering', () => {
+  test('↑ on a handle moves its row up (its layer up the list)', () => {
+    const { store } = mount();
+    fireEvent.keyDown(within(rows()[1]).getByRole('button', { name: 'Déplacer le calque' }), { key: 'ArrowUp' });
+    expect(names(store)).toEqual(['Rectangle 1', 'Rectangle 3', 'Rectangle 2']);
+  });
+
+  test('Alt+↑ / Alt+↓ move the chosen layers', () => {
+    const { store } = mount();
+    act(() => store.getState().select([ids(store)[0]]));
+    key(store, 'ArrowUp', { altKey: true });
+    expect(names(store)).toEqual(['Rectangle 2', 'Rectangle 1', 'Rectangle 3']);
+    key(store, 'ArrowDown', { altKey: true });
+    expect(names(store)).toEqual(['Rectangle 1', 'Rectangle 2', 'Rectangle 3']);
+  });
+});
+
+describe('the « ⋯ »', () => {
+  const entries = () => screen.getAllByRole('menuitem').map(e => e.getAttribute('aria-label') ?? e.textContent);
+
+  test('on one layer: chosen first; its entries, Mixer disabled', () => {
+    const { store } = mount();
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
+    expect(store.getState().selection).toEqual([ids(store)[2]]);
+    const menu = screen.getByRole('menu', { name: 'Calque Rectangle 3' });
+    expect(entries()).toEqual([
+      'MixerCtrl+E',
+      'Unir',
+      'Soustraire (le haut retire au bas)',
+      'Intersection',
+      'Exclure',
+      'Pixelliser',
+      'DupliquerCtrl+D',
+      'MonterAlt+↑',
+      'DescendreAlt+↓',
+      'RenommerF2',
+      'SupprimerSuppr',
+    ]);
+    expect(within(menu).getByRole('menuitem', { name: /Mixer/ }).getAttribute('aria-disabled')).toBe('true');
+  });
+
+  test('two chosen: « Mixer en un vecteur » mixes them, in one step', async () => {
+    const { store } = mount();
+    act(() => store.getState().select(ids(store).slice(1)));
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
+    expect(screen.getByText('2 calques')).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitem', { name: /Mixer en un vecteur/ }));
+    await waitFor(() => expect(store.getState().history.present.layers.map(l => l.kind)).toEqual(['shape', 'vector']));
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  test('a profile without mixing: neither Mixer nor Combiner nor Pixelliser', () => {
+    mount({ profile: { ...FULL_PROFILE, mix: { vector: false, booleans: false, raster: false } } });
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
+    expect(entries()).toEqual(['DupliquerCtrl+D', 'MonterAlt+↑', 'DescendreAlt+↓', 'RenommerF2', 'SupprimerSuppr']);
+  });
+
+  test('Supprimer removes the chosen layers; Échap closes', () => {
+    const { store } = mount();
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(screen.queryByRole('menu')).toBeNull();
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Supprimer/ }));
+    expect(names(store)).toEqual(['Rectangle 1', 'Rectangle 2']);
+  });
+});
+
+test('narrow: a pill « Calques 3/10 » opens the panel as a drawer, « Fermer » folds it', () => {
+  mount({ folded: true });
+  expect(screen.queryByRole('region')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Calques 3/10' }));
+  expect(screen.getByRole('region', { name: 'Calques' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+  expect(screen.queryByRole('region')).toBeNull();
+});
+
+test('the 11th layer: « Mixer… » chooses the layers of that kind and opens their « ⋯ »', () => {
+  const { store } = mount({ n: 10 });
+  const refusal: Refusal = { kind: 'layers', limit: 10, count: 10 };
+  act(() => store.getState().set({ notice: { kind: 'limit', refusal, adding: 'shape' } }));
+  expect(screen.getByText('10 calques au plus (10/10)')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Mixer…' }));
+  expect(store.getState().selection).toHaveLength(10);
+  expect(screen.getByRole('menuitem', { name: /Mixer en un vecteur/ })).toBeTruthy();
+});
