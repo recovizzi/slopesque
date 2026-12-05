@@ -522,7 +522,13 @@ dessin », « Remplacer l'image du document »), gardée avec le projet que la d
 
 **L'animation** : une frise par niveau — le projet, chaque composition — (`packages/draw/src/anim/` : admission,
 plages, tampons, la recette d'une image `frameRecipe` / `levelRecipe`, récursive — une composition y est sa recette à
-l'image qu'elle montre, `compFrameAt` —, l'état d'un calque à une image `layerAt`,
+l'image qu'elle montre, `compFrameAt` —, l'état d'un calque à une image `layerAt` — l'**évolution** : calculée, jamais
+stockée, au temps entre deux étapes, `ease.ts` (six amortis), `colour-mix.ts` (OKLab, prémultiplié), `rotation.ts` (un
+sens et des tours, aucun plus court chemin), `match.ts` (l'appariement des tracés), `text-motion.ts` (Compteur, Machine
+à écrire et sa révélation, Fondu en deux dessins, Brouillage), `interpolate.ts` ; la **vue de l'image** `frameView`,
+que l'éditeur modifie, et `settleFrameEdit` qui range le résultat (à l'étape, à toutes, au mouvement entier entre deux,
+ou le refus `between`) ; les étapes qui suivent la frise (`motion-frames.ts`, `motion-boomerang.ts`) ; les opérations
+dans `ops/motion.ts` (`startMotion`, `addMotionFrames`, `setPassage`, `moveStep`, `stopMotion`) —,
 et les multiplexeurs WebP animé `webp-mux.ts` et APNG `apng-mux.ts`, octets en entrée et en sortie). Côté web (`editor/anim/`) : décoder
 (`decode.worker.ts` : `ImageDecoder` dans un worker du bundle, un par décodage), `FrameSources` (les `ImageBitmap` des
 images sources), `CellCache` (`fabric/frames.ts` : le LRU d'une quinzaine d'images composées, partagé par le moteur et
