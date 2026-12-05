@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { layerBounds, unionRects } from '../geometry/bounds.js';
-import { makeFrames, makeShape, makeText, makeVector } from '../layers.js';
+import { makeShape, makeText, makeVector } from '../layers.js';
 import { addInkStroke } from '../ops/ink.js';
 import { setHidden, setLocked, setOpacity, setTransform } from '../ops/layers.js';
 import { addMaskStroke } from '../ops/mask.js';
@@ -8,6 +8,7 @@ import { FULL_PROFILE, type EditorProfile } from '../profile.js';
 import { blank, plus, withImage, withRects } from '../test-support.js';
 import type { DrawDocument, Layer, Path, Rect, Transform } from '../types.js';
 import { shapePath } from '../geometry/shape-path.js';
+import { animated, withText } from '../anim/test-support.js';
 import { planMix, rasterBox, type MixPlan } from './plan.js';
 
 const close = (a: Rect | null, b: Rect | null) => {
@@ -209,10 +210,9 @@ describe('a mix refused', () => {
     expect(planMix(empty, ids(empty), FULL_PROFILE)).toEqual({ kind: 'refused', reason: 'empty' });
   });
 
-  it('with an animated layer (« Mixer dans l’animation » is the timeline’s)', () => {
-    const d = withRects(1);
-    const frames = makeFrames(d, { w: 9, h: 9, source: null, cells: {} }, { x: 5, y: 5 });
-    const two = plus(d, frames);
-    expect(planMix(two, ids(two), FULL_PROFILE)).toEqual({ kind: 'refused', reason: 'frames' });
+  it('an animated layer is baked by « Mixer » (mix/bake.ts), refused by « Combiner »', () => {
+    const d = withText(animated(3));
+    expect(planMix(d, ids(d), FULL_PROFILE).kind).toBe('bake');
+    expect(planMix(d, ids(d), FULL_PROFILE, { op: 'union' })).toEqual({ kind: 'refused', reason: 'frames' });
   });
 });

@@ -10,11 +10,12 @@ import type { DrawDocument, Id, Layer } from '../types.js';
  *  all in the profile. `bytes` is the project's weight limit (`count`: what it would weigh). Of the evolutions and
  *  the compositions: `depth` (« 3 niveaux de composition au plus »), `steps` (« 8 étapes au plus »), `between` (a
  *  change of an evolving field on a frame that is not a step: « Image intermédiaire — modifiez le Début ou la Fin »),
- *  `comp` (no composition in the profile). */
+ *  `comp` (no composition in the profile); `locked` and `spans` (a locked layer, layers of different spans: « Animer
+ *  ensemble » takes the same span, like « Mixer »). */
 export type Refusal =
   | { kind: 'layers' | 'allLayers' | 'inkStrokes'; limit: number; count: number }
   | { kind: 'depth' | 'steps'; limit: number }
-  | { kind: 'between' | 'comp' }
+  | { kind: 'between' | 'comp' | 'locked' | 'spans' }
   | { kind: 'frames'; limit: number; count: number }
   | { kind: 'duration'; limit: number; ms: number }
   | { kind: 'side'; limit: number; width: number; height: number }
@@ -51,3 +52,13 @@ export function updateLayers(doc: DrawDocument, f: (l: Layer) => Layer): DrawDoc
 
 /** A layer whose content may change: not locked. */
 export const editable = (l: Layer) => !l.locked;
+
+/** The layers `ids` replaced by `layer`, put where the topmost of them was. */
+export function replaceLayers(doc: DrawDocument, ids: readonly Id[], layer: Layer): DrawDocument {
+  const top = doc.layers.findLastIndex(l => ids.includes(l.id));
+  if (top < 0) return doc;
+  const below = doc.layers.slice(0, top).filter(l => ids.includes(l.id)).length;
+  const layers = doc.layers.filter(l => !ids.includes(l.id));
+  layers.splice(top - below, 0, layer);
+  return { ...doc, layers };
+}

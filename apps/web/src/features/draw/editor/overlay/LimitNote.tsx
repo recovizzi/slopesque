@@ -39,6 +39,10 @@ export function refusalLabel(r: Refusal): string | null {
       return `${r.limit} étapes au plus`;
     case 'between':
       return 'Image intermédiaire — modifiez le Début ou la Fin';
+    case 'locked':
+      return 'Un calque est verrouillé';
+    case 'spans':
+      return 'Plages différentes';
     case 'animation':
     case 'comp':
       return null;
