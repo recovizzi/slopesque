@@ -22,27 +22,27 @@ d'isolation (une base, des seaux, un Redis et un décalage par agent).
 
 ## 2. M9a — Modèle v2 : schéma, migration, lentille, recette, limites
 
-- [ ] 2.1 [draw] Schéma v2 : `EASES`, `SPINS`, `TEXT_MODES`, `PoseSchema` (par genre), `KeySchema`, `MotionSchema`,
+- [x] 2.1 [draw] Schéma v2 : `EASES`, `SPINS`, `TEXT_MODES`, `PoseSchema` (par genre), `KeySchema`, `MotionSchema`,
       `motion` sur chaque calque, le genre `comp` (récursif), `v: 2` ; types ; `makeX` et `emptyDocument` écrivent
       `motion: null` ; tests (refus, champs requis)
-- [ ] 2.2 [draw] `upgradeDocument` (idempotente, à partage de structure) ; `parseDocument` migre puis valide ; les
+- [x] 2.2 [draw] `upgradeDocument` (idempotente, à partage de structure) ; `parseDocument` migre puis valide ; les
       renvois sur l'arbre (`id` d'image uniques dans le document, `id` de calque dans l'arbre, plages, étapes et
       cellules sur la frise de leur niveau, étapes distinctes et rangées, `pose.kind`, le reflet du Début, tampons sans
       composition ni mouvement, pas de mouvement dans un niveau fixe) ; tests
-- [ ] 2.3 [draw] Historique gardé : `KeptStep` v2 (`level`), un pas v1 lu au niveau du projet, `restoreHistory` migre
+- [x] 2.3 [draw] Historique gardé : `KeptStep` v2 (`level`), un pas v1 lu au niveau du projet, `restoreHistory` migre
       chaque document rendu ; `delta.ts` sur les listes imbriquées (`comp.layers`, `comp.timeline.frames`) ; tests sur
       des fixtures v1 (documents et pas gardés des projets de l'e2e) : ouverts, joués à l'identique, annulés
-- [ ] 2.4 [draw] Lentille : `levelView` (mémoïsée), `writeLevel` (partage de structure, tampons et blobs du document,
+- [x] 2.4 [draw] Lentille : `levelView` (mémoïsée), `writeLevel` (partage de structure, tampons et blobs du document,
       frise d'une composition jamais `null`), `withinLevel`, `deepestLevel`, `levelOfLayer` ; tests (une opération
       existante de chaque famille appliquée dans une composition à la profondeur 3)
-- [ ] 2.5 [draw] Ce qui parcourt l'arbre : `pruneStamps`, `projectBytes`, les blobs d'un document, `growCanvas`,
+- [x] 2.5 [draw] Ce qui parcourt l'arbre : `pruneStamps`, `projectBytes`, les blobs d'un document, `growCanvas`,
       `svgBlockers` (« Une composition ne passe pas en SVG »), `countLayers` ; tests
-- [ ] 2.6 [draw] Recette : `RecipeStep` (`reveal`, l'étape `comp`), `levelRecipe`, `frameRecipe`, `stillRecipe` ;
+- [x] 2.6 [draw] Recette : `RecipeStep` (`reveal`, l'étape `comp`), `levelRecipe`, `frameRecipe`, `stillRecipe` ;
       `layerAt` (squelette : sans mouvement, le calque lui-même ; mémoïsé) ; `compFrameAt` (boucle, une fois, niveau
       fixe), `compCoverage` (tours, fin, coupée, images sautées) ; tests
-- [ ] 2.7 [draw] Profil : `limits.allLayers` (40), `animation.evolution`, `comp: { depth }` ; `Refusal` gagne
+- [x] 2.7 [draw] Profil : `limits.allLayers` (40), `animation.evolution`, `comp: { depth }` ; `Refusal` gagne
       `allLayers`, `depth`, `steps`, `between`, `comp` ; `withinLevel` refuse au-delà de 40 ; tests
-- [ ] 2.8 [draw] Historique par niveau : `Snapshot { doc, level }`, `push(…, level)`, `undo` / `redo` rendent le niveau
+- [x] 2.8 [draw] Historique par niveau : `Snapshot { doc, level }`, `push(…, level)`, `undo` / `redo` rendent le niveau
       du pas ; tests
 
 ## 3. M9b — Le mouvement dans le modèle
