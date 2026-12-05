@@ -1,7 +1,7 @@
 // Pinceau: the strokes go into the chosen ink layer (a new one above the chosen layer when it is not one; Maj: a new
 // one), in the primary colour at the brush's opacity; Alt picks a colour; « Traits » chooses, moves, recolours and
 // deletes one stroke (ink-pick.ts).
-import { FULL_PROFILE, colourParts, type DrawDocument, type InkLayer } from '@slopesque/draw';
+import { FULL_PROFILE, colourParts, inkColour, type DrawDocument, type InkLayer } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { runCommand } from '../commands';
 import { pickColour } from '../overlay/colour-ops';
@@ -49,7 +49,7 @@ describe('the brush', () => {
     b.store.getState().setOptions('brush', { size: 30, opacity: 50, smoothing: 20 });
     b.drag(line(100));
     const s = inks(b.doc())[0].strokes[0];
-    expect(colourParts(s.colour).a).toBeCloseTo(colourParts(b.doc().palette.primary).a * 0.5, 2);
+    expect(colourParts(s.colour).a).toBeCloseTo(colourParts(inkColour(b.doc().palette, 'primary')).a * 0.5, 2);
     expect(s.size).toBeCloseTo(30);
     expect(s.smoothing).toBeCloseTo(0.2);
   });

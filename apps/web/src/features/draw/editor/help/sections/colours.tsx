@@ -13,6 +13,13 @@ export const COLOURS_HELP: HelpSection = {
         recolore aussitôt (un seul pas à annuler).
       </p>
       <p>
+        <b>Aucune</b> (le damier barré de rouge, juste à gauche de la pipette) vaut pour les deux couleurs : en
+        principale, une forme ou un vecteur n’a pas d’intérieur ; en secondaire, pas de contour (les deux à la fois sont
+        permis : la forme ne se voit plus que choisie). Le pot avec « Aucune » vide l’intérieur de ce qu’il touche, ou
+        rend le fond transparent. Le pinceau et le texte, qui ont besoin d’une encre, prennent l’autre couleur (le noir
+        si les deux sont « Aucune »). Prise sur un pixel transparent, la pipette donne « Aucune ».
+      </p>
+      <p>
         <kbd>X</kbd> échange les deux couleurs. <kbd>D</kbd> met noir et blanc en gardant les couleurs d’avant ; le
         bouton reste enfoncé, et <kbd>D</kbd> encore les rend.
       </p>

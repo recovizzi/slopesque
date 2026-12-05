@@ -32,6 +32,8 @@ export type Id = string;
 export type BlobId = string;
 /** '#rrggbbaa', lowercase. */
 export type Rgba = string;
+/** A colour or null: « Aucune » (nothing painted). */
+export type Paint = Rgba | null;
 export type Pt = z.infer<typeof PtSchema>;
 /** x, y: the top left corner. */
 export type Rect = z.infer<typeof RectSchema>;

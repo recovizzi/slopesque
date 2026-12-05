@@ -39,7 +39,7 @@ function penPath(doc: DrawDocument, nodes: PathNode[], closed: boolean, o: PenOp
     id: newId(),
     subpaths: [{ nodes, closed }],
     fill,
-    stroke: width > 0 ? strokeOf(doc.palette.secondary, width) : null,
+    stroke: width > 0 && doc.palette.secondary !== null ? strokeOf(doc.palette.secondary, width) : null,
     rule: 'nonzero',
   };
 }

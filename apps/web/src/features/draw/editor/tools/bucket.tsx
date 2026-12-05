@@ -39,8 +39,8 @@ export const bucketTool = defineTool({
     body: (
       <p>
         Un clic met la couleur principale à l’intérieur de ce qu’il touche : une forme, un morceau de vecteur, un texte,
-        un trait ; à côté de tout, le fond de la planche. Une image ne se remplit pas. Alt + clic prend la couleur sous
-        le pointeur.
+        un trait ; à côté de tout, le fond de la planche. Une image ne se remplit pas. Avec « Aucune » en principale, il
+        vide l’intérieur (ou rend le fond transparent). Alt + clic prend la couleur sous le pointeur.
       </p>
     ),
   },

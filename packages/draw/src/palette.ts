@@ -1,12 +1,14 @@
 // The colours as data (design.md § 1: in the package, out of the web's hard-coded colour rule): the default palette,
 // the 16 quick swatches, the canvas backgrounds of the creation window, and Paint's rule of the two colours — which
 // colour paints which part of each element kind (new elements and « recolour the selection » both follow it).
-import type { Palette, Rgba } from './types.js';
+import type { Paint, Palette, Rgba } from './types.js';
 
 export type ColourRole = 'primary' | 'secondary';
 
 export const BLACK: Rgba = '#000000ff';
 export const WHITE: Rgba = '#ffffffff';
+/** What « Aucune » stands for where a colour is needed (a gradient's end). */
+export const CLEAR: Rgba = '#00000000';
 /** The recent colours kept with the project. */
 export const RECENT_COLOURS = 8;
 
@@ -57,3 +59,13 @@ export const addRecent = (recent: readonly Rgba[], c: Rgba): Rgba[] =>
 
 /** « Noir et blanc » (D) is on: the black and white come from D (the button stays pressed). */
 export const blackWhiteOn = (p: Palette) => p.before !== null;
+
+/** The colour of what needs an ink (the brush, a text): this role's, else the other's, else black — « Aucune » is
+ *  not an ink. */
+export function inkColour(p: Pick<Palette, 'primary' | 'secondary'>, role: ColourRole): Rgba {
+  const other: ColourRole = role === 'primary' ? 'secondary' : 'primary';
+  return p[role] ?? p[other] ?? BLACK;
+}
+
+/** A paint as a colour: none is transparent. */
+export const paintColour = (c: Paint): Rgba => c ?? CLEAR;

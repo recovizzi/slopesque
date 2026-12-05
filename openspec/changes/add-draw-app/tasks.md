@@ -168,7 +168,7 @@ L'éditeur et l'application
 - [ ] 6.6 [web] `Slider` de `design/` (valeur saisissable, bornée, Entrée / perte du focus / Échap), partout où un
       curseur montre sa valeur ; `?kit` ; tests
 - [ ] 6.7 [web] Pelure d'oignon : libellé et infobulle en français, bouton à l'accent
-- [ ] 6.8 [draw] [web] Couleur « Aucune » : modèle, nuancier (à gauche de la pipette), barre, pot, pinceau et texte,
+- [x] 6.8 [draw] [web] Couleur « Aucune » : modèle, nuancier (à gauche de la pipette), barre, pot, pinceau et texte,
       recoloration, rendus et SVG ; tests
 - [ ] 6.9 [draw] [web] Téléchargements : WebP animé vraiment animé (octets vérifiés), image courante en WebP, APNG
       (notre multiplexeur dans `packages/draw`), GIF tramé (interrupteur « Tramage ») ; tests

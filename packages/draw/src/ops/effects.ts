@@ -5,6 +5,7 @@
 // what has some (shapes, vectors, texts, ink); the blur and the shadow go on any layer but a blurring zone (itself a
 // blur of what is under it). Locked layers stay as they are.
 import type { DrawDocument, Effect, EffectKind, Id, Layer, Palette } from '../types.js';
+import { paintColour } from '../palette.js';
 import { updateLayers } from './common.js';
 
 /** The order of a layer's effects. */
@@ -23,7 +24,7 @@ export const effectOf = <K extends EffectKind>(l: Pick<Layer, 'effects'>, kind: 
   l.effects.find((e): e is EffectOf<K> => e.kind === kind);
 
 /** A new effect's settings: a soft shadow down and to the right, a small blur, a gradient from the primary colour to
- *  the secondary, top to bottom. */
+ *  the secondary (« Aucune »: transparent), top to bottom. */
 export function defaultEffect<K extends EffectKind>(
   kind: K,
   palette: Pick<Palette, 'primary' | 'secondary'>,
@@ -35,7 +36,7 @@ export function defaultEffect(kind: EffectKind, palette: Pick<Palette, 'primary'
     case 'blur':
       return { kind, radius: 4 };
     case 'gradient':
-      return { kind, from: palette.primary, to: palette.secondary, angle: 90, radial: false };
+      return { kind, from: paintColour(palette.primary), to: paintColour(palette.secondary), angle: 90, radial: false };
   }
 }
 

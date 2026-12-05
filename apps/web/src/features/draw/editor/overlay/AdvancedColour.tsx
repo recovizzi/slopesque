@@ -4,7 +4,7 @@
 // adjustable on its layer. « Appliquer » makes one step: the colour, the chosen layers recoloured by the rule, their
 // effects.
 import { useState } from 'react';
-import { takesEffect, type ColourRole, type EffectKind } from '@slopesque/draw';
+import { inkColour, takesEffect, type ColourRole, type EffectKind } from '@slopesque/draw';
 import { Button, ColorPicker, Modal, ModalButtons, cssVars } from '../../../../design';
 import { useEditor, useEditorStore } from '../store/context';
 import { COLOUR_NAMES } from './colour-names';
@@ -20,7 +20,7 @@ export function AdvancedColour({ role, onClose }: { role: ColourRole; onClose: (
     const s = store.getState();
     return s.history.present.layers.filter(l => s.selection.includes(l.id) && !l.locked);
   });
-  const [colour, setColour] = useState(palette[role]);
+  const [colour, setColour] = useState(inkColour(palette, role)); // « Aucune » opens with the ink it stands in for
   const [draft, setDraft] = useState(() => draftOf(chosen, palette));
   const look = previewLook(palette, role, colour, draft);
   const can = (kind: EffectKind) => chosen.some(l => takesEffect(l, kind));

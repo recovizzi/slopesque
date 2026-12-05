@@ -1,6 +1,6 @@
 // The layers panel's words and choices: a row's detail, the count, a click on a row, the chosen layers moved one
 // step, and what a layer's « ⋯ » offers for the chosen layers and the profile.
-import { FULL_PROFILE, makeImage, makeInk, type DrawDocument } from '@slopesque/draw';
+import { FULL_PROFILE, inkColour, makeImage, makeInk, type DrawDocument } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
 import { plus, withRects } from '../test/docs';
 import { chooseLayer, layerCount, layerDetail, layerMenu, stepLayers } from './model';
@@ -18,7 +18,7 @@ describe('the layers panel’s model', () => {
         id: `s${i}`,
         pts: [0, 0, 1, 1],
         size: 4,
-        colour: doc.palette.primary,
+        colour: inkColour(doc.palette, 'primary'),
         smoothing: 0.5,
         thinning: 0,
       })),

@@ -3,6 +3,7 @@
 // preview on the checkerboard (the same paints and filters as the engine, in CSS).
 import {
   applyEffects,
+  paintColour,
   defaultEffect,
   effectOf,
   recolour,
@@ -15,6 +16,7 @@ import {
   type EffectOf,
   type Id,
   type Layer,
+  type Paint,
   type Palette,
   type Rgba,
 } from '@slopesque/draw';
@@ -27,12 +29,12 @@ export interface ColourTarget {
   readonly stroke: ChosenStroke | null;
 }
 
-/** The colour of a role chosen: the palette's, and the chosen stroke alone (the primary) or else the chosen layers'
- *  paints of that role (the colour rule). */
-export function pickColour(doc: DrawDocument, target: ColourTarget, role: ColourRole, colour: Rgba): DrawDocument {
+/** The colour of a role chosen (null: « Aucune »): the palette's, and the chosen stroke alone (the primary; « Aucune »
+ *  leaves an ink as it is) or else the chosen layers' paints of that role (the colour rule). */
+export function pickColour(doc: DrawDocument, target: ColourTarget, role: ColourRole, colour: Paint): DrawDocument {
   const d = setColour(doc, role, colour);
   const c = chosenStroke(d, target.stroke);
-  if (c && role === 'primary') return recolourInkStroke(d, c.layer.id, c.stroke.id, colour);
+  if (c && role === 'primary') return colour === null ? d : recolourInkStroke(d, c.layer.id, c.stroke.id, colour);
   return recolour(d, target.selection, role, colour);
 }
 
@@ -50,7 +52,10 @@ export function draftOf(layers: readonly Layer[], palette: Palette): EffectDraft
 }
 
 /** The two colours with the one being edited. */
-const edited = (palette: Palette, role: ColourRole, colour: Rgba) => ({ ...palette, [role]: colour });
+const edited = (palette: Palette, role: ColourRole, colour: Rgba) => ({
+  primary: paintColour(role === 'primary' ? colour : palette.primary),
+  secondary: paintColour(role === 'secondary' ? colour : palette.secondary),
+});
 
 /** « Appliquer »: the colour (the palette, the chosen layers by the rule, the recent ones), then the effects the
  *  profile allows on the chosen layers — set, or taken off — the gradient from the primary to the secondary. */
@@ -69,7 +74,11 @@ export function applyAdvanced(
   const take = <K extends EffectKind>(kind: K, e: EffectOf<K>) =>
     kinds.includes(kind) ? (draft[kind].on ? e : null) : undefined;
   return applyEffects(d, ids, {
-    gradient: take('gradient', { ...draft.gradient.effect, from: p.primary, to: p.secondary }),
+    gradient: take('gradient', {
+      ...draft.gradient.effect,
+      from: paintColour(p.primary),
+      to: paintColour(p.secondary),
+    }),
     blur: take('blur', draft.blur.effect),
     shadow: take('shadow', draft.shadow.effect),
   });

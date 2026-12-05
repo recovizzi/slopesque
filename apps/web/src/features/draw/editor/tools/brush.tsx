@@ -9,6 +9,7 @@ import {
   addInkStroke,
   colourParts,
   INK_DEFAULTS,
+  inkColour,
   makeInk,
   moveInkStroke,
   transformAt,
@@ -53,7 +54,7 @@ function drawing(doc: DrawDocument, pts: number[], o: BrushOptions): InkLayer {
 
 /** What a new stroke takes from the options and the primary colour. */
 function strokeLook(doc: DrawDocument, o: BrushOptions) {
-  const primary = doc.palette.primary;
+  const primary = inkColour(doc.palette, 'primary'); // « Aucune » is no ink: the secondary, or black
   return {
     size: o.size,
     colour: withAlpha(primary, colourParts(primary).a * (o.opacity / 100)),

@@ -13,6 +13,7 @@ import {
   toggleBlackWhite,
   type ColourRole,
   type DrawDocument,
+  type Paint,
   type Palette,
 } from '@slopesque/draw';
 import { Glass, IconButton, Popover, Pressable, cls, cssVars } from '../../../../design';
@@ -43,7 +44,7 @@ export function ColourBar() {
     const s = store.getState();
     s.apply(f(s.history.present), { gesture });
   };
-  const pick = (role: ColourRole, colour: string) => {
+  const pick = (role: ColourRole, colour: Paint) => {
     picked.current = true;
     apply(doc => pickColour(doc, store.getState(), role, colour), `colour:${role}`);
   };
@@ -62,8 +63,13 @@ export function ColourBar() {
   };
   const swatch = (role: ColourRole) => (
     <Pressable
-      className={cls('draw-swatch', `is-${role}`, swatches === role && 'is-editing')}
-      style={cssVars({ 'draw-swatch': palette[role] })}
+      className={cls(
+        'draw-swatch',
+        `is-${role}`,
+        swatches === role && 'is-editing',
+        palette[role] === null && 'is-none',
+      )}
+      style={cssVars({ 'draw-swatch': palette[role] ?? 'transparent' })}
       aria-label={COLOUR_NAMES[role].label}
       aria-expanded={swatches === role}
       data-tip={COLOUR_NAMES[role].tip}

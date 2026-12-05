@@ -7,7 +7,7 @@ import { localBounds } from '../geometry/bounds.js';
 import { cubicAt, segments } from '../geometry/bezier.js';
 import { applyMatrix, invertMatrix, layerMatrix } from '../geometry/matrix.js';
 import { shapeSubpaths } from '../geometry/shape-path.js';
-import type { DrawDocument, Id, Layer, Path, Pt, Rgba, Subpath } from '../types.js';
+import type { DrawDocument, Id, Layer, Paint, Path, Pt, Rgba, Subpath } from '../types.js';
 import { setBackground } from './canvas.js';
 import { updateLayer } from './common.js';
 import { inkStrokeAt, layerScale, recolourInkStroke } from './ink.js';
@@ -133,8 +133,10 @@ export function bucketTarget(doc: DrawDocument, at: Pt): BucketTarget {
   return { kind: 'background' };
 }
 
-/** The bucket at a canvas point, in this colour (the same document when it fills nothing or nothing changes). */
-export function bucketFill(doc: DrawDocument, at: Pt, colour: Rgba): DrawDocument {
+/** The bucket at a canvas point, in this colour (the same document when it fills nothing or nothing changes).
+ *  « Aucune » (null) empties the inside of a shape or a vector (its line stays), makes the background transparent, and
+ *  leaves a text and an ink stroke, which need an ink, alone. */
+export function bucketFill(doc: DrawDocument, at: Pt, colour: Paint): DrawDocument {
   const t = bucketTarget(doc, at);
   switch (t.kind) {
     case 'none':
@@ -142,7 +144,7 @@ export function bucketFill(doc: DrawDocument, at: Pt, colour: Rgba): DrawDocumen
     case 'background':
       return setBackground(doc, colour);
     case 'ink':
-      return recolourInkStroke(doc, t.layer, t.stroke, colour);
+      return colour === null ? doc : recolourInkStroke(doc, t.layer, t.stroke, colour);
     case 'fill':
     case 'stroke':
       return updateLayer(doc, t.layer, l => paint(l, t.kind, t.item, colour));
@@ -150,26 +152,31 @@ export function bucketFill(doc: DrawDocument, at: Pt, colour: Rgba): DrawDocumen
 }
 
 /** A layer's fill (or line) in this colour; the same layer when it already is. */
-function paint(l: Layer, part: 'fill' | 'stroke', item: number, colour: Rgba): Layer {
+function paint(l: Layer, part: 'fill' | 'stroke', item: number, colour: Paint): Layer {
+  // a line is never taken away by the bucket
+  if (part === 'stroke') return colour === null ? l : paintLine(l, item, colour);
   switch (l.kind) {
     case 'shape':
-    case 'text':
-      if (part === 'fill') return l.fill === colour ? l : { ...l, fill: colour };
-      return !l.stroke || l.stroke.paint === colour ? l : { ...l, stroke: { ...l.stroke, paint: colour } };
+      return l.fill === colour ? l : { ...l, fill: colour };
+    case 'text': // an ink: « Aucune » leaves it
+      return colour === null || l.fill === colour ? l : { ...l, fill: colour };
     case 'vector': {
       const it = l.items[item];
       if (!it) return l;
-      const next =
-        part === 'fill'
-          ? it.fill === colour
-            ? it
-            : { ...it, fill: colour }
-          : !it.stroke || it.stroke.paint === colour
-            ? it
-            : { ...it, stroke: { ...it.stroke, paint: colour } };
+      const next = it.fill === colour ? it : { ...it, fill: colour };
       return next === it ? l : { ...l, items: l.items.map((x, i) => (i === item ? next : x)) };
     }
     default:
       return l;
   }
+}
+
+/** A shape's or a vector piece's line in this colour (the same layer when it has none or already is). */
+function paintLine(l: Layer, item: number, colour: Rgba): Layer {
+  const line = <P extends { stroke: Path['stroke'] }>(p: P): P =>
+    !p.stroke || p.stroke.paint === colour ? p : { ...p, stroke: { ...p.stroke, paint: colour } };
+  if (l.kind === 'shape') return line(l);
+  if (l.kind !== 'vector' || !l.items[item]) return l;
+  const it = line(l.items[item]);
+  return it === l.items[item] ? l : { ...l, items: l.items.map((x, i) => (i === item ? it : x)) };
 }
