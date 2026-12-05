@@ -7,13 +7,8 @@ import { MAX_TURNS } from '../schema/motion.js';
 import type { DrawDocument, Layer, MotionKey } from '../types.js';
 import { layerAt } from './motion.js';
 import { poseOf, posed } from './pose.js';
+import { mod360, travel } from './rotation.js';
 import { frameIndex } from './timeline.js';
-
-const mod = (x: number) => ((x % 360) + 360) % 360;
-
-/** A passage's rotation from angle `a` to `b` (design.md § 5.1: never a shortest path). */
-const travel = (a: number, b: number, k: Pick<MotionKey, 'spin' | 'turns'>) =>
-  k.spin === 'cw' ? mod(b - a) + 360 * k.turns : -(mod(a - b) + 360 * k.turns);
 
 /** Each frame's start (ms). */
 function startsOf(view: DrawDocument): number[] {
@@ -29,10 +24,10 @@ function partTurns(view: DrawDocument, from: MotionKey, to: MotionKey, p: Motion
   const s = startsOf(view);
   const t = (k: MotionKey) => s[frameIndex(view, k.frame)];
   const share = (t(q) - t(p)) / Math.max(1, t(to) - t(from));
-  const expected = Math.abs(travel(from.pose.t.rotation, to.pose.t.rotation, from)) * share;
+  const expected = Math.abs(travel(from.pose.t.rotation, to.pose.t.rotation, from.spin, from.turns)) * share;
   const a = p.pose.t.rotation;
   const b = q.pose.t.rotation;
-  const base = from.spin === 'cw' ? mod(b - a) : mod(a - b);
+  const base = from.spin === 'cw' ? mod360(b - a) : mod360(a - b);
   return Math.max(0, Math.min(MAX_TURNS, Math.round((expected - base) / 360)));
 }
 
