@@ -5,7 +5,7 @@
 // host's: `onSaveShortcut`), the canvas below the overlay. The active tool's session gets the engine's pointer events
 // (tools/types.ts).
 import { useEffect, useImperativeHandle, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { cls, DropZone } from '../../../design';
+import { cls, DropZone, GlassToneProvider } from '../../../design';
 import { Strip } from './anim/Strip';
 import { useAnimUpkeep } from './anim/upkeep';
 import { FrameThumbs } from './anim/thumbs';
@@ -25,6 +25,10 @@ import type { PointerTool, ToolDef } from './tools/types';
 import type { DrawEditorProps } from './types';
 import { useCanvas } from './useCanvas';
 import { useWriting } from './writing';
+import { levelDoc } from './store/levels';
+import { escapeLeaves } from './levels/escape';
+import { useOpenComp } from './levels/useOpenComp';
+import { useRest } from './levels/useRest';
 
 /** Narrower than this: the compact overlay (options above the colours, the layers in a pill). */
 const NARROW = 480;
@@ -52,9 +56,21 @@ function useToolSession(store: EditorStore, tools: readonly ToolDef[]) {
   return session;
 }
 
-type ViewProps = Omit<DrawEditorProps, 'profile' | 'document' | 'blobs' | 'past' | 'handle'> & { kit: FabricKit };
+type ViewProps = Omit<DrawEditorProps, 'profile' | 'document' | 'blobs' | 'past' | 'handle' | 'kit'> & {
+  kit: FabricKit;
+};
 
-function EditorView({ kit, onChange, onClose, onSaveShortcut, title, send, onMessage }: ViewProps) {
+function EditorView({
+  kit,
+  onChange,
+  onClose,
+  onSaveShortcut,
+  title,
+  send,
+  onMessage,
+  glass,
+  onGlassChange,
+}: ViewProps) {
   const store = useEditorStore();
   const profile = useEditor(s => s.profile);
   const [tools] = useState(() => toolsFor(profile));
@@ -68,8 +84,10 @@ function EditorView({ kit, onChange, onClose, onSaveShortcut, title, send, onMes
   const session = useToolSession(store, tools);
   useInkStrokes(tools.includes(brushTool) ? brushTool : undefined);
   useAnimUpkeep();
+  useRest();
+  useOpenComp();
   const imports = useImports(m => onMessage?.(m));
-  const animated = useEditor(s => s.history.present.timeline !== null);
+  const animated = useEditor(s => levelDoc(s).timeline !== null);
 
   useEffect(() => {
     const el = root.current;
@@ -96,7 +114,8 @@ function EditorView({ kit, onChange, onClose, onSaveShortcut, title, send, onMes
     if (session.current?.key?.(e)) return void e.preventDefault();
     const c = !entersControl(e) && commandFor(e, tools);
     if (!c || idle(c, store)) return;
-    // Escape stays free: an open popover or menu of the overlay closes too
+    // Escape stays free (an open popover or menu of the overlay closes too), unless it leaves a composition
+    if (c.kind === 'deselect' && escapeLeaves(store, root.current)) return void e.preventDefault();
     if (c.kind === 'deselect') session.current?.cancel?.();
     else e.preventDefault();
     runCommand(c, store);
@@ -116,53 +135,58 @@ function EditorView({ kit, onChange, onClose, onSaveShortcut, title, send, onMes
   };
 
   return (
-    <div
-      ref={root}
-      className={cls('draw-editor', size.narrow && 'is-narrow', size.low && 'is-low', animated && 'has-strip')}
-      tabIndex={0}
-      aria-label="Dessin"
-      onKeyDown={keyDown}
-      onKeyUp={keyUp}
-      onPointerUp={keepFocus}
-      onPaste={imports.onPaste}
-      onBlur={e => {
-        if (!e.currentTarget.contains(e.relatedTarget)) store.getState().engine?.space(false);
-      }}
-    >
-      <DropZone
-        className="draw-drop"
-        label="Dépose ton image"
-        icon="image"
-        enabled={imports.drop}
-        onFiles={imports.onFiles}
+    <GlassToneProvider tone={glass ?? 'dark'}>
+      <div
+        ref={root}
+        className={cls('draw-editor', size.narrow && 'is-narrow', size.low && 'is-low', animated && 'has-strip')}
+        tabIndex={0}
+        aria-label="Dessin"
+        data-glass={glass ?? 'dark'}
+        onKeyDown={keyDown}
+        onKeyUp={keyUp}
+        onPointerUp={keepFocus}
+        onPaste={imports.onPaste}
+        onBlur={e => {
+          if (!e.currentTarget.contains(e.relatedTarget)) store.getState().engine?.space(false);
+        }}
       >
-        <div
-          ref={stage}
-          className="draw-stage"
-          onPointerDown={() => {
-            // a text being written keeps the focus in its textarea
-            if (!store.getState().engine?.editing()) root.current?.focus({ preventScroll: true });
-          }}
-        />
-        <div ref={free} className="draw-free" aria-hidden="true" />
-        <span ref={probe} className="draw-probe" aria-hidden="true" />
-        <Overlay
-          tools={tools}
-          title={title}
-          send={send}
-          saves={!!onSaveShortcut}
-          onClose={onClose}
-          narrow={size.narrow}
-          low={size.low}
-        />
-      </DropZone>
-      {animated && <Strip folded={size.low} narrow={size.narrow} />}
-    </div>
+        <DropZone
+          className="draw-drop"
+          label="Dépose ton image"
+          icon="image"
+          enabled={imports.drop}
+          onFiles={imports.onFiles}
+        >
+          <div
+            ref={stage}
+            className="draw-stage"
+            onPointerDown={() => {
+              // a text being written keeps the focus in its textarea
+              if (!store.getState().engine?.editing()) root.current?.focus({ preventScroll: true });
+            }}
+          />
+          <div ref={free} className="draw-free" aria-hidden="true" />
+          <span ref={probe} className="draw-probe" aria-hidden="true" />
+          <Overlay
+            tools={tools}
+            title={title}
+            send={send}
+            saves={!!onSaveShortcut}
+            onClose={onClose}
+            narrow={size.narrow}
+            low={size.low}
+            glass={glass ?? 'dark'}
+            onGlassChange={onGlassChange}
+          />
+        </DropZone>
+        {animated && <Strip folded={size.low} narrow={size.narrow} />}
+      </div>
+    </GlassToneProvider>
   );
 }
 
-export function DrawEditor({ profile, document, blobs, past, handle, ...rest }: DrawEditorProps) {
-  const [kit] = useState(createFabric);
+export function DrawEditor({ profile, document, blobs, past, handle, kit: given, ...rest }: DrawEditorProps) {
+  const [kit] = useState(() => given ?? createFabric());
   const [store] = useState(() =>
     createEditorStore({
       profile,
@@ -171,8 +195,7 @@ export function DrawEditor({ profile, document, blobs, past, handle, ...rest }: 
       blobs,
       tool: firstTool(toolsFor(profile)),
       renderer: kit.renderer,
-      thumbs: s =>
-        new FrameThumbs(kit.renderer, () => ({ doc: s.getState().history.present, blobs: s.getState().blobs })),
+      thumbs: s => new FrameThumbs(kit.renderer, () => ({ doc: levelDoc(s.getState()), blobs: s.getState().blobs })),
     }),
   );
   useImperativeHandle(handle, () => editorHandle(store, kit.renderer), [store, kit]);

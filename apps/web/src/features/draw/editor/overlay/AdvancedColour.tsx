@@ -11,15 +11,16 @@ import { COLOUR_NAMES } from './colour-names';
 import { applyAdvanced, draftOf, previewLook } from './colour-ops';
 import { EffectsPanel } from './EffectsPanel';
 import { GrainSample } from './GrainSample';
+import { frameDoc } from '../store/levels';
 
 export function AdvancedColour({ role, onClose }: { role: ColourRole; onClose: () => void }) {
   const store = useEditorStore();
-  const palette = useEditor(s => s.history.present.palette);
+  const palette = useEditor(s => frameDoc(s).palette);
   const kinds = useEditor(s => s.profile.effects);
   // the chosen layers as the window opens (it covers the canvas: they stay chosen while it is open)
   const [chosen] = useState(() => {
     const s = store.getState();
-    return s.history.present.layers.filter(l => s.selection.includes(l.id) && !l.locked);
+    return frameDoc(s).layers.filter(l => s.selection.includes(l.id) && !l.locked);
   });
   const [colour, setColour] = useState(inkColour(palette, role)); // « Aucune » opens with the ink it stands in for
   const [draft, setDraft] = useState(() => draftOf(chosen, palette));
@@ -27,7 +28,7 @@ export function AdvancedColour({ role, onClose }: { role: ColourRole; onClose: (
   const can = (kind: EffectKind) => chosen.some(l => takesEffect(l, kind));
   const ok = () => {
     const s = store.getState();
-    s.apply(applyAdvanced(s.history.present, s, role, colour, draft, kinds));
+    s.apply(applyAdvanced(frameDoc(s), s, role, colour, draft, kinds));
     onClose();
   };
   return (

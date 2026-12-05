@@ -4,11 +4,12 @@
 // effect, the amount; with one zone chosen they are that zone's, and changing them changes it.
 import { addLayer, makeZone, setZone, ZONE_AMOUNT, type Pt, type ZoneLayer, type ZoneSettings } from '@slopesque/draw';
 import type { ReactNode } from 'react';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { OptionChoice, OptionSlider, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
 import { dragShape } from './shape-drag';
 import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './types';
+import { frameDoc } from '../store/levels';
 
 export type ZoneOptions = ZoneSettings;
 
@@ -54,7 +55,7 @@ function zoneSession(ctx: ToolContext<ZoneOptions>): PointerTool {
 function ZoneOptionsBar({ compact }: OptionsProps): ReactNode {
   const store = useEditorStore();
   const [o, set] = useToolOptions(zoneTool);
-  const doc = useDoc();
+  const doc = useFrameDoc();
   const selection = useEditor(s => s.selection);
   const one = selection.length === 1 ? doc.layers.find(l => l.id === selection[0]) : undefined;
   const zone = one?.kind === 'zone' && !one.locked ? one : null;
@@ -63,7 +64,7 @@ function ZoneOptionsBar({ compact }: OptionsProps): ReactNode {
     set(patch);
     if (zone) {
       const s = store.getState();
-      s.apply(setZone(s.history.present, zone.id, patch), { gesture: `zone:${zone.id}` });
+      s.apply(setZone(frameDoc(s), zone.id, patch), { gesture: `zone:${zone.id}` });
     }
   };
   return (

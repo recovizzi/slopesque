@@ -81,6 +81,11 @@ export function visibleAt(doc: DrawDocument, layer: Layer, index: number): boole
   return s === 'all' || (s !== 'none' && s.from <= index && index <= s.to);
 }
 
+/** Does what the layer shows change from frame to frame of its level: an animated layer, an evolving one, a
+ *  composition in an animated level? (A mix of such a layer is baked frame by frame — M9c; until then refused.) */
+export const variesInTime = (view: DrawDocument, l: Layer): boolean =>
+  l.kind === 'frames' || l.motion !== null || (l.kind === 'comp' && view.timeline !== null);
+
 /** The refusal of a timeline of `count` frames lasting `ms`, or null when it holds in the limits. */
 export function timelineRefusal(count: number, ms: number, anim: AnimLimits): Refusal | null {
   if (count > anim.frames) return { kind: 'frames', limit: anim.frames, count };

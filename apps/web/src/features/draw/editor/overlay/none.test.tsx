@@ -24,7 +24,7 @@ function mount() {
       <ColourBar />
     </EditorContext>,
   );
-  const present = () => store.getState().history.present;
+  const present = () => store.getState().history.present.doc;
   return { store, present, shape: () => present().layers[0] as ShapeLayer };
 }
 const open = (name: 'Couleur principale' | 'Couleur secondaire') => {

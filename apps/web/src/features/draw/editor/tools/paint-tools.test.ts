@@ -147,16 +147,16 @@ describe('the blurring zone', () => {
 describe('« Libre » grows', () => {
   test('a layer moved past an edge grows the board in the same step; a fixed format keeps its size', () => {
     const store = storeOf(withRects(1)); // « Libre », 1024 × 768
-    const doc = store.getState().history.present;
+    const doc = store.getState().history.present.doc;
     store.getState().apply(translateLayers(doc, [doc.layers[0].id], 1000, 0));
-    const grown = store.getState().history.present;
+    const grown = store.getState().history.present.doc;
     expect(grown.canvas.width).toBeGreaterThan(1024);
     expect(grown.canvas.width).toBeLessThanOrEqual(2048);
     store.getState().undo();
-    expect(store.getState().history.present).toBe(doc);
+    expect(store.getState().history.present.doc).toBe(doc);
     const square = storeOf({ ...doc, canvas: { ...doc.canvas, format: 'square', width: 1024, height: 1024 } });
-    const d = square.getState().history.present;
+    const d = square.getState().history.present.doc;
     square.getState().apply(translateLayers(d, [d.layers[0].id], 1000, 0));
-    expect(square.getState().history.present.canvas.width).toBe(1024);
+    expect(square.getState().history.present.doc.canvas.width).toBe(1024);
   });
 });

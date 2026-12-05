@@ -17,8 +17,9 @@ import {
 import type { ReactNode } from 'react';
 import { Button, ColorPicker, Glass, Menu, MenuItem, Popover, Pressable, cls, cssVars } from '../../../../design';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
-import type { OptionsProps } from './option-parts';
+import { OptionsMore, type OptionsProps } from './option-parts';
 import { defineTool } from './types';
+import { frameDoc, rootDoc } from '../store/levels';
 
 const times = (w: number, h: number) => `${w} × ${h}`;
 
@@ -32,9 +33,10 @@ function FormatMenu({ compact }: OptionsProps) {
   const choose = (key: FormatKey) => {
     setOpen(false);
     const s = store.getState();
-    const d = s.history.present;
+    const d = rootDoc(s); // the canvas' size is the whole tree's
     s.apply(
       setFormat(d, key, s.profile, key === 'free' ? { width: d.canvas.width, height: d.canvas.height } : undefined),
+      { on: 'root' },
     );
   };
   return (
@@ -80,7 +82,7 @@ function Backgrounds() {
   const preset = BACKGROUNDS.some(b => b.colour === background);
   const apply = (c: Rgba | null, gesture?: string) => {
     const s = store.getState();
-    s.apply(setBackground(s.history.present, c), { gesture });
+    s.apply(setBackground(frameDoc(s), c), { gesture });
   };
   const close = () => {
     setPicking(false);
@@ -134,7 +136,7 @@ function CanvasOptions({ compact }: OptionsProps): ReactNode {
   return (
     <>
       <FormatMenu compact={compact} />
-      <Backgrounds />
+      <OptionsMore compact={compact}>{() => <Backgrounds />}</OptionsMore>
     </>
   );
 }

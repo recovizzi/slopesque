@@ -5,7 +5,7 @@
 // name with « Réessayer », the work kept and saved at the next try; a project just made saved once for its thumbnail;
 // the title renames; the export window downloads. The editor is a stand-in with the real contract.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { emptyDocument, type DrawDocument } from '@slopesque/draw';
+import { emptyDocument, projectSnapshot, type DrawDocument } from '@slopesque/draw';
 import { useStore } from '../../../app/store';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ProjectEditor, type Editing } from './ProjectEditor';
@@ -33,7 +33,9 @@ vi.mock('../editor', async () => {
           <div data-testid="title">{p.title}</div>
           <div data-testid="past">{p.past?.length ?? 0}</div>
           {p.send}
-          <button onClick={() => p.onChange(next, new Map(), [...(p.past ?? []), p.document])}>change</button>
+          <button onClick={() => p.onChange(next, new Map(), [...(p.past ?? []), projectSnapshot(p.document)])}>
+            change
+          </button>
           <button onClick={p.onSaveShortcut}>Ctrl+S</button>
           <button onClick={p.onClose}>Fermer</button>
         </div>
@@ -156,7 +158,7 @@ test('the undo steps are saved with the project and given back to the editor whe
   fireEvent.click(screen.getByText('change'));
   await tick(1000);
   const o = await reopen();
-  expect(o.past).toEqual([editing.doc]);
+  expect(o.past).toEqual([projectSnapshot(editing.doc)]);
   cleanup();
   editing = { ...editing, doc: o.doc, past: o.past };
   mount();

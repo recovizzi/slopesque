@@ -13,11 +13,12 @@ import {
 import type { EditorStore } from '../store/store';
 import { mixLayers } from './mix';
 import { stepLayers } from './model';
+import { frameDoc } from '../store/levels';
 
 /** A layer command of the editor's shortcuts (keys.ts). */
 export type LayerCommand = 'mix' | 'rename' | 'raise' | 'lower';
 
-const doc = (store: EditorStore) => store.getState().history.present;
+const doc = (store: EditorStore) => frameDoc(store.getState());
 
 export const showLayer = (store: EditorStore, id: Id, shown: boolean) =>
   store.getState().apply(setHidden(doc(store), id, !shown));

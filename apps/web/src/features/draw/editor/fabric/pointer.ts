@@ -1,7 +1,9 @@
 // The pointer on the interactive canvas, whatever the mode: the wheel (and a touchpad's pinch, a wheel with Ctrl)
 // zooms at the pointer; Space held + drag moves the view; in pointer mode, the gestures go to the active tool, in
-// document coordinates (and the canvas' own px, for the view's tools: Main, Loupe).
+// document coordinates (and the canvas' own px, for the view's tools: Main, Loupe); a double click, in any mode. The
+// cursor follows the mode and Space (`cursorOf`).
 import type { Canvas, Point, TPointerEvent, TPointerEventInfo } from 'fabric';
+import type { Pt } from '@slopesque/draw';
 import type { EngineMode, EnginePointer } from '../engine/types';
 import type { FabricView } from './view';
 
@@ -10,7 +12,13 @@ export interface PointerHost {
   spaceHeld(): boolean;
   view: FabricView;
   pointer(e: EnginePointer): void;
+  /** A double click, in any mode (document px). */
+  doubleClick(p: Pt): void;
 }
+
+/** The canvas' cursor in a mode, Space held or not. */
+export const cursorOf = (m: EngineMode, held: boolean): string =>
+  held ? 'grab' : m.kind === 'pointer' ? m.cursor : m.kind === 'text' ? 'text' : 'default';
 
 /** A wheel's zoom factor: a notch ≈ 10 %, a pinch (Ctrl) faster. */
 export const wheelFactor = (deltaY: number, pinch: boolean) => Math.pow(0.999, deltaY * (pinch ? 4 : 1));
@@ -63,4 +71,5 @@ export function attachPointer(canvas: Canvas, host: PointerHost) {
     pressed = false;
     emit('up', o);
   });
+  canvas.on('mouse:dblclick', ({ scenePoint }) => host.doubleClick({ x: scenePoint.x, y: scenePoint.y }));
 }

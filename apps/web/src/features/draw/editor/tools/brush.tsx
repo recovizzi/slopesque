@@ -25,9 +25,10 @@ import { stampOnFrames } from '../anim/paint';
 import { useEditor, useEditorStore } from '../store/context';
 import { colourPicker, type ColourPick } from './eyedropper';
 import { chosenStroke, deleteChosenStroke, STROKE_REACH, strokeAt, strokeMarks } from './ink-pick';
-import { OptionSlider, type OptionsProps } from './option-parts';
+import { OptionSlider, OptionsMore, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
 import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './types';
+import { frameDoc } from '../store/levels';
 
 export interface BrushOptions {
   size: number;
@@ -148,15 +149,29 @@ function brushSession(ctx: ToolContext<BrushOptions>): PointerTool {
 function BrushOptionsBar({ compact }: OptionsProps): ReactNode {
   const store = useEditorStore();
   const [o, set] = useToolOptions(brushTool);
-  const chosen = useEditor(s => chosenStroke(s.history.present, s.stroke) !== null);
-  const slider = (label: string, value: number, min: number, max: number, on: (n: number) => void, unit = '') => (
-    <OptionSlider label={label} value={value} min={min} max={max} unit={unit} compact={compact} onChange={on} />
-  );
+  const chosen = useEditor(s => chosenStroke(frameDoc(s), s.stroke) !== null);
+  const slider = (
+    label: string,
+    value: number,
+    min: number,
+    max: number,
+    on: (n: number) => void,
+    unit = '',
+    inPanel = compact,
+  ) => <OptionSlider label={label} value={value} min={min} max={max} unit={unit} compact={inPanel} onChange={on} />;
   return (
     <>
       {!o.pick && slider('Taille', o.size, 1, 120, size => set({ size }), ' px')}
-      {!o.pick && slider('Lissage', o.smoothing, 0, 100, smoothing => set({ smoothing }))}
-      {!o.pick && slider('Opacité', o.opacity, 5, 100, opacity => set({ opacity }), ' %')}
+      {!o.pick && (
+        <OptionsMore compact={compact}>
+          {inPanel => (
+            <>
+              {slider('Lissage', o.smoothing, 0, 100, smoothing => set({ smoothing }), '', inPanel)}
+              {slider('Opacité', o.opacity, 5, 100, opacity => set({ opacity }), ' %', inPanel)}
+            </>
+          )}
+        </OptionsMore>
+      )}
       <IconButton
         size="sm"
         icon="directSelect"

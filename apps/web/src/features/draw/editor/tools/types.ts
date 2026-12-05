@@ -8,6 +8,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { IconName } from '../../../../design';
 import type { DrawDocument, EditorProfile, Guide, Id, OpResult, Pt, Rgba, TextLayer, ToolId } from '@slopesque/draw';
+import type { Reapply } from '../anim/reapply';
 import type { EngineMode, EnginePointer, Preview, ViewControl } from '../engine/types';
 import type { KeyLike } from '../keys';
 import type { ApplyOptions, ChosenStroke } from '../store/store';
@@ -50,9 +51,12 @@ export interface ToolContext<O extends object> {
   chooseStroke(s: ChosenStroke | null): void;
   /** Writes a new text on the canvas (the engine's `write`; its end: one operation, writing.ts). */
   write(layer: TextLayer): void;
-  /** The strip's selection (frame ids in order; none: a still document): where a stroke on an animated layer goes
+  /** The strip's scope (frame ids in order; none: a still document): where a stroke on an animated layer goes
    *  (anim/paint.ts). */
   frames(): readonly Id[];
+  /** Offers the stroke just applied again on the frames of the selection or of the strip that missed it
+   *  (« Aussi sur », anim/reapply.ts). */
+  remember(r: Reapply): void;
 }
 
 /** A pointer tool's session: the gestures while it is active (`cancel`: Échap, or another tool chosen). */

@@ -79,12 +79,12 @@ describe('« Animer »', () => {
     const doc = plus(small, makeShape(small, { shape: 'rect', w: 10, h: 10, strokeWidth: 1 }, { x: 5, y: 5 }));
     const store = storeOf(doc);
     expect(animate(store)).toBe(true);
-    const now = store.getState().history.present;
+    const now = store.getState().history.present.doc;
     expect(now.timeline?.frames).toHaveLength(1);
     expect(store.getState().selection).toEqual([framesLayer(now)]);
     expect(store.getState().frame).toBe(now.timeline?.frames[0].id);
     store.getState().undo();
-    expect(store.getState().history.present).toBe(doc);
+    expect(store.getState().history.present.doc).toBe(doc);
     expect(store.getState().frame).toBeNull();
   });
 
@@ -94,12 +94,12 @@ describe('« Animer »', () => {
     expect(animate(store)).toBe(false);
     expect(store.getState().notice?.refusal).toEqual({ kind: 'side', limit: 800, width: 1024, height: 1024 });
     expect(animate(store, true)).toBe(true);
-    const now = store.getState().history.present;
+    const now = store.getState().history.present.doc;
     expect([now.canvas.width, now.canvas.height]).toEqual([800, 800]);
     expect(now.timeline).not.toBeNull();
     expect(store.getState().notice).toBeNull();
     store.getState().undo();
-    expect(store.getState().history.present).toBe(doc);
+    expect(store.getState().history.present.doc).toBe(doc);
   });
 
   test('« Libre » keeps its ratio', () => {

@@ -2,8 +2,10 @@
 // profile, the document to edit and its blobs, callbacks, slots — and the handle it gets back to render the work. The
 // personal app (features/draw/app/) is one host; an activity built on drawing will be another, with its own profile
 // and its own submit button. The editor never imports its host, the panel's store or the network.
+import type { FabricKit } from './fabric';
 import type { ReactNode, Ref } from 'react';
-import type { BlobId, DrawDocument, EditorProfile, Id } from '@slopesque/draw';
+import type { BlobId, DrawDocument, EditorProfile, Id, Snapshot } from '@slopesque/draw';
+import type { GlassTone } from '../../../design';
 
 /** The bytes of a document's assets, by id (images, frames sources, mixed or pixelised layers). */
 export type DrawBlobs = ReadonlyMap<BlobId, Blob>;
@@ -15,12 +17,12 @@ export interface DrawEditorProps {
   document: DrawDocument;
   /** Its blobs, and those of `past`. */
   blobs: DrawBlobs;
-  /** The undo steps to start with, older first (those the host kept with the work: Ctrl+Z undoes them); absent:
-   *  none. Read once at mount, like the document. */
-  past?: readonly DrawDocument[];
+  /** The undo steps to start with, older first, each at its level (those the host kept with the work: Ctrl+Z undoes
+   *  them); absent: none. Read once at mount, like the document. */
+  past?: readonly Snapshot[];
   /** After each step (a finished gesture, an undo, a redo): the document, the undo steps the host may keep with it
    *  (older first: the newest `limits.keptHistory` of the past; never the redos), every blob they reference. */
-  onChange(document: DrawDocument, blobs: DrawBlobs, past: readonly DrawDocument[]): void;
+  onChange(document: DrawDocument, blobs: DrawBlobs, past: readonly Snapshot[]): void;
   /** « Fermer » (top right). */
   onClose(): void;
   /** Ctrl+S (Cmd+S) with the focus: the host saves now and says so (the browser's own « save the page » prevented);
@@ -32,11 +34,19 @@ export interface DrawEditorProps {
   title?: ReactNode;
   /** The round « envoyer » button of the host, bottom right (the app: its export window). */
   send?: ReactNode;
+  /** The tone of the interface's glass (design/ `GlassTone`): `dark` (the default when absent) or `frost`. The root
+   *  wears it (`data-glass`), and what opens out of it in <body> (menus, windows) takes it. */
+  glass?: GlassTone;
+  /** The theme button, left of « Aide », asks for the other tone. Absent: the host imposes the tone, no button. */
+  onGlassChange?(tone: GlassTone): void;
   /** The handle, to render the work. */
   handle?: Ref<DrawEditorHandle>;
   /** What the editor has to say outside its overlay (a file pasted or dropped refused, « 3 éléments ignorés »): the
    *  host says it (the app: a Toast). */
   onMessage?(message: EditorMessage): void;
+  /** The Fabric kit to draw with (the drawing lab's: its caches read by the benchmark); default: one of its own.
+   *  Its renderer is closed with the editor. */
+  kit?: FabricKit;
 }
 
 /** A word for the person: an error (a file refused) or a note. */

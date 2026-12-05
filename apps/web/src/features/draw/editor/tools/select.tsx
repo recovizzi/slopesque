@@ -1,14 +1,15 @@
 // Sélection (V): the engine's own mode — choose (a click, Maj + click, a frame), move, turn (Maj: by 15°), resize (a
 // locked ratio: by the corners) —; the gesture's end becomes one operation (DrawEditor). Its options: the chosen
-// layer's name, its ratio's lock.
+// layer's name, its ratio's lock, « Faire évoluer » when the strip is there (motion/EvolveItem.tsx).
 import { setLockRatio } from '@slopesque/draw';
 import { IconButton } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { EvolveButton } from '../motion/EvolveItem';
+import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { defineTool } from './types';
 
 function SelectOptions() {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useFrameDoc();
   const selection = useEditor(s => s.selection);
   const chosen = doc.layers.filter(l => selection.includes(l.id));
   if (!chosen.length) return null;
@@ -27,6 +28,7 @@ function SelectOptions() {
           onClick={() => store.getState().apply(setLockRatio(doc, one.id, !one.t.lockRatio))}
         />
       )}
+      {one && <EvolveButton id={one.id} />}
     </>
   );
 }

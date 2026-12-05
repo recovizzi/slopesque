@@ -2,6 +2,7 @@
 // the gestures played on it.
 import type { DrawDocument, EditorProfile, Id, Pt, Rgba } from '@slopesque/draw';
 import type { EnginePointer } from '../engine/types';
+import { rootDoc } from '../store/levels';
 import { toolContext } from '../tools/context';
 import type { PointerTool, ToolDef } from '../tools/types';
 import { storeOf } from './docs';
@@ -44,7 +45,7 @@ export function bench<O extends object>(def: ToolDef<O>, doc: DrawDocument, o: B
     store,
     engine,
     session,
-    doc: () => store.getState().history.present,
+    doc: () => rootDoc(store.getState()),
     drag(points, keys = {}) {
       session.down(event('down', points[0], keys));
       for (const p of points.slice(1)) session.move(event('move', p, keys));

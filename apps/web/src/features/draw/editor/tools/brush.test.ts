@@ -135,7 +135,7 @@ describe('a stroke stays an object (« Traits »)', () => {
     const b = twoStrokes();
     b.drag([{ x: 150, y: 205 }]);
     const s = b.store.getState();
-    const next = pickColour(s.history.present, s, 'primary', '#ff0000ff');
+    const next = pickColour(s.history.present.doc, s, 'primary', '#ff0000ff');
     expect(inks(next)[0].strokes.map(x => x.colour === '#ff0000ff')).toEqual([false, true]);
     runCommand({ kind: 'delete' }, b.store);
     expect(inks(b.doc())[0].strokes).toHaveLength(1);

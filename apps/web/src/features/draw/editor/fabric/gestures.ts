@@ -1,20 +1,21 @@
 // The selection mode's gestures on Fabric (the Sélection tool): choosing layers, moving them (snapped by the editor's
 // snapper — the model's snapBox —, Ctrl: free), turning them (Maj: by 15°, the model's snapAngle), resizing them (snapped
 // too: resize.ts; a locked ratio: corners only, Maj does not free it). Nothing is written while the gesture lasts: when it ends, the
-// layers' new transforms are reported (`transformed`, after Fabric's own handling of the release), and the editor
-// makes them an operation; the document shown again sets the objects (`dirty`: even if the operation refused them).
+// layers' new transforms are reported (`transformed`, after Fabric's own handling of the release, with a rotation's
+// cumulative turn: turning.ts), and the editor makes them an operation; the document shown again sets the objects (`dirty`: even if the operation refused them).
 import { ActiveSelection, type Canvas, type FabricObject } from 'fabric';
 import { snapAngle, type Guide, type Id } from '@slopesque/draw';
 import type { Snapper, TransformChange } from '../engine/types';
 import { readTransform } from './place';
 import { snapResize } from './resize';
 import type { LayerScene } from './scene';
+import { Turning } from './turning';
 
 export interface GestureHost {
   scene: LayerScene;
   snapper(): Snapper | null;
   setGuides(guides: readonly Guide[]): void;
-  transformed(changes: readonly TransformChange[]): void;
+  transformed(changes: readonly TransformChange[], turned: number | null): void;
   selected(ids: readonly Id[]): void;
   /** The engine is choosing objects itself (its `select`, a `show`): no event. */
   muted(): boolean;
@@ -45,11 +46,15 @@ export function attachGestures(canvas: Canvas, host: GestureHost) {
     const snap = host.snapper();
     host.setGuides(snap ? snapResize(target, transform, e, snap, idsOf(members(target))) : []);
   });
-  canvas.on('object:rotating', ({ target, e }) => {
+  const turning = new Turning();
+  canvas.on('object:rotating', ({ target, e, transform }) => {
     if (e.shiftKey) target.rotate(snapAngle(target.angle));
+    turning.move(target.angle, transform.original.angle ?? target.angle);
   });
+  canvas.on('mouse:down', () => void turning.end()); // a gesture that turned nothing leaves no turn behind
   canvas.on('mouse:up', () => host.setGuides([]));
   canvas.on('object:modified', ({ target }) => {
+    const turned = turning.end();
     const changes: TransformChange[] = [];
     for (const o of members(target)) {
       const id = host.scene.idOf(o);
@@ -60,7 +65,7 @@ export function attachGestures(canvas: Canvas, host: GestureHost) {
       host.scene.dirty.add(id);
     }
     // after Fabric has finished with the release (it still holds the selection it moved)
-    if (changes.length) queueMicrotask(() => host.transformed(changes));
+    if (changes.length) queueMicrotask(() => host.transformed(changes, turned));
   });
   const chosen = () => {
     ratioKey();

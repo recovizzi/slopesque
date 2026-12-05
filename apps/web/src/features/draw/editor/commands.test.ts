@@ -8,53 +8,53 @@ import { storeOf, withRects } from './test/docs';
 describe('runCommand', () => {
   test('delete removes the chosen layers', () => {
     const store = storeOf(withRects(3));
-    const [a, b, c] = store.getState().history.present.layers;
+    const [a, b, c] = store.getState().history.present.doc.layers;
     store.getState().select([a.id, c.id]);
     runCommand({ kind: 'delete' }, store);
-    expect(store.getState().history.present.layers.map(l => l.id)).toEqual([b.id]);
+    expect(store.getState().history.present.doc.layers.map(l => l.id)).toEqual([b.id]);
     expect(store.getState().selection).toEqual([]);
   });
 
   test('duplicate chooses the copies; past the limit, the notice', () => {
     const store = storeOf(withRects(2));
-    const [a] = store.getState().history.present.layers;
+    const [a] = store.getState().history.present.doc.layers;
     store.getState().select([a.id]);
     runCommand({ kind: 'duplicate' }, store);
     const s = store.getState();
-    expect(s.history.present.layers).toHaveLength(3);
+    expect(s.history.present.doc.layers).toHaveLength(3);
     expect(s.selection).toHaveLength(1);
     expect(s.selection[0]).not.toBe(a.id);
     const full = storeOf(withRects(FULL_PROFILE.limits.layers));
-    full.getState().select([full.getState().history.present.layers[0].id]);
+    full.getState().select([full.getState().history.present.doc.layers[0].id]);
     runCommand({ kind: 'duplicate' }, full);
     expect(full.getState().notice).toMatchObject({ kind: 'limit', adding: 'shape' });
   });
 
   test('presses of the arrows make one step until the key is let go', () => {
     const store = storeOf(withRects(1));
-    const start = store.getState().history.present;
+    const start = store.getState().history.present.doc;
     store.getState().select([start.layers[0].id]);
     runCommand({ kind: 'nudge', dx: 1, dy: 0 }, store);
     runCommand({ kind: 'nudge', dx: 0, dy: 10 }, store);
     store.getState().endGesture();
-    expect(store.getState().history.present.layers[0].t).toMatchObject({
+    expect(store.getState().history.present.doc.layers[0].t).toMatchObject({
       x: start.layers[0].t.x + 1,
       y: start.layers[0].t.y + 10,
     });
     runCommand({ kind: 'undo' }, store);
-    expect(store.getState().history.present).toBe(start);
+    expect(store.getState().history.present.doc).toBe(start);
   });
 
   test('the grid and the help follow the profile', () => {
     const store = storeOf(withRects(1));
     runCommand({ kind: 'grid' }, store);
-    expect(store.getState().history.present.view.grid).toBe('hidden');
+    expect(store.getState().history.present.doc.view.grid).toBe('hidden');
     runCommand({ kind: 'help' }, store);
     expect(store.getState().help).toBe(true);
     const bare = storeOf(withRects(1), { ...FULL_PROFILE, grid: false, help: false });
     runCommand({ kind: 'grid' }, bare);
     runCommand({ kind: 'help' }, bare);
-    expect(bare.getState().history.present.view.grid).toBe('off');
+    expect(bare.getState().history.present.doc.view.grid).toBe('off');
     expect(bare.getState().help).toBe(false);
   });
 
@@ -67,7 +67,7 @@ describe('runCommand', () => {
 
   test('Escape lets the layers and the notice go', () => {
     const store = storeOf(withRects(1));
-    store.getState().select([store.getState().history.present.layers[0].id]);
+    store.getState().select([store.getState().history.present.doc.layers[0].id]);
     store
       .getState()
       .set({ notice: { kind: 'limit', refusal: { kind: 'layers', limit: 10, count: 10 }, adding: null } });

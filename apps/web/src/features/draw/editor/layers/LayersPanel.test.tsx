@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // The layers panel on the editor's store: its rows (the top one first), a click and Maj + click, renaming in place
 // (double click, F2; Entrée keeps, Échap leaves), reordering by a handle's keys and Alt+↑ / ↓, the « ⋯ » and its
-// entries per the chosen layers and the profile, Mixer from it, the pill and its drawer, the limit's « Mixer… ».
+// entries per the chosen layers and the profile (« Animer ce calque » first), Mixer from it, the pill and its
+// drawer, the limit's « Mixer… ».
 import { FULL_PROFILE, type EditorProfile, type Refusal } from '@slopesque/draw';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -25,8 +26,8 @@ function mount(o: { profile?: EditorProfile; folded?: boolean; n?: number } = {}
   );
   return { store, view };
 }
-const names = (store: EditorStore) => store.getState().history.present.layers.map(l => l.name);
-const ids = (store: EditorStore) => store.getState().history.present.layers.map(l => l.id);
+const names = (store: EditorStore) => store.getState().history.present.doc.layers.map(l => l.name);
+const ids = (store: EditorStore) => store.getState().history.present.doc.layers.map(l => l.id);
 const rows = () => screen.getAllByRole('listitem');
 const key = (store: EditorStore, k: string, mods: { ctrlKey?: boolean; altKey?: boolean } = {}) => {
   const c = commandFor({ key: k, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...mods }, []);
@@ -52,7 +53,7 @@ describe('the rows', () => {
     const { store } = mount();
     fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Masquer' }));
     fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Verrouiller' }));
-    expect(store.getState().history.present.layers[2]).toMatchObject({ hidden: true, locked: true });
+    expect(store.getState().history.present.doc.layers[2]).toMatchObject({ hidden: true, locked: true });
   });
 });
 
@@ -106,6 +107,8 @@ describe('the « ⋯ »', () => {
     expect(store.getState().selection).toEqual([ids(store)[2]]);
     const menu = screen.getByRole('menu', { name: 'Calque Rectangle 3' });
     expect(entries()).toEqual([
+      'Animer ce calque',
+      'Faire évoluer', // a still project: it becomes animated (motion/EvolveItem.tsx)
       'MixerCtrl+E',
       'Unir',
       'Soustraire (le haut retire au bas)',
@@ -127,14 +130,24 @@ describe('the « ⋯ »', () => {
     fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
     expect(screen.getByText('2 calques')).toBeTruthy();
     fireEvent.click(screen.getByRole('menuitem', { name: /Mixer en un vecteur/ }));
-    await waitFor(() => expect(store.getState().history.present.layers.map(l => l.kind)).toEqual(['shape', 'vector']));
+    await waitFor(() =>
+      expect(store.getState().history.present.doc.layers.map(l => l.kind)).toEqual(['shape', 'vector']),
+    );
     expect(screen.queryByRole('menu')).toBeNull();
   });
 
   test('a profile without mixing: neither Mixer nor Combiner nor Pixelliser', () => {
     mount({ profile: { ...FULL_PROFILE, mix: { vector: false, booleans: false, raster: false } } });
     fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
-    expect(entries()).toEqual(['DupliquerCtrl+D', 'MonterAlt+↑', 'DescendreAlt+↓', 'RenommerF2', 'SupprimerSuppr']);
+    expect(entries()).toEqual([
+      'Animer ce calque',
+      'Faire évoluer',
+      'DupliquerCtrl+D',
+      'MonterAlt+↑',
+      'DescendreAlt+↓',
+      'RenommerF2',
+      'SupprimerSuppr',
+    ]);
   });
 
   test('Supprimer removes the chosen layers; Échap closes', () => {

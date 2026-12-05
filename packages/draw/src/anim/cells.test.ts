@@ -7,12 +7,14 @@ import { FULL_PROFILE } from '../profile.js';
 import { blob } from '../test-support.js';
 import type { Asset, DrawDocument, Layer, Transform } from '../types.js';
 import {
+  addedStamps,
   applyFlatten,
   cellsToFlatten,
   decomposeMatrix,
   FLATTEN_AT,
   intoLayerPlane,
   mixIntoFrames,
+  restampFrames,
   stampFrames,
 } from './cells.js';
 import { duplicateFrames } from './frames.js';
@@ -122,6 +124,25 @@ describe('painting and erasing on the selection', () => {
     expect(e.stamps[s1].element.t).toMatchObject({ x: -390, y: -390 });
     expect(stampFrames(d, 'nope', [a], ink, 'over')).toBe(d);
     expect(stampFrames(setLocked(d, f.id, true), f.id, [a], ink, 'over').stamps).toEqual({});
+  });
+});
+
+describe('adding stamps to more frames', () => {
+  it('finds the stamps a stroke added and restamps them on other frames without copying', () => {
+    const doc = animated(5);
+    const f = ids(doc);
+    const l = framesLayer(doc);
+    const next = stampFrames(doc, l.id, [f[0]], makeInk(doc, { x: 10, y: 10 }), 'over');
+    const added = addedStamps(doc, next);
+    expect(added).toHaveLength(1);
+    expect(added[0].layer).toBe(l.id);
+    const more = restampFrames(next, l.id, added[0].stamps, [f[0], f[1], f[2]]);
+    const cells = framesLayer(more).cells;
+    expect([f[0], f[1], f[2]].map(i => cells[i]?.stamps)).toEqual(Array(3).fill(added[0].stamps));
+    expect(cells[f[3]]?.stamps).toEqual([]);
+    expect(Object.keys(more.stamps)).toEqual(Object.keys(next.stamps));
+    expect(restampFrames(more, l.id, added[0].stamps, [f[1]])).toBe(more);
+    expect(restampFrames(more, l.id, ['gone'], [f[4]])).toBe(more);
   });
 });
 

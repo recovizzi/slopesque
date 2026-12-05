@@ -11,6 +11,7 @@
     "visual": "node visual/visual.mjs"
   },
   "devDependencies": {
+    "@slopesque/draw": "workspace:*",
     "@slopesque/engines": "workspace:*",
     "@slopesque/shared": "workspace:*",
     "pixelmatch": "^8.0.0",

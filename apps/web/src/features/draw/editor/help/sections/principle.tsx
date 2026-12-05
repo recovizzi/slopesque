@@ -27,6 +27,10 @@ export const PRINCIPLE_HELP: HelpSection = {
           ferait dépasser est refusé.
         </p>
       )}
+      <p>
+        Le bouton de <b>thème</b>, à gauche d’Aide, passe l’interface de <b>sombre</b> à <b>givrée</b> (un verre clair)
+        et inversement ; le choix reste sur cet appareil.
+      </p>
       <Note>Les raccourcis n’agissent que lorsque Dessin a le focus, jamais pendant que tu écris ailleurs.</Note>
     </>
   ),

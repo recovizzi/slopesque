@@ -1,7 +1,16 @@
 // A DrawEngine without a canvas (Fabric needs a real 2D context): it records what the editor asks of it and lets a
 // test play the canvas' events.
 import type { Cell, DrawDocument, Id, Layer, Pt, Rect, Rgba, TextLayer } from '@slopesque/draw';
-import type { ChosenNode, DrawEngine, DrawRenderer, EngineEvents, EngineMode, Preview } from '../engine/types';
+import type {
+  ChosenNode,
+  DrawEngine,
+  DrawRenderer,
+  EngineEvents,
+  EngineMode,
+  Preview,
+  RecipePart,
+  RestView,
+} from '../engine/types';
 import type { FabricKit } from '../fabric';
 
 export class FakeEngine implements DrawEngine {
@@ -38,12 +47,24 @@ export class FakeEngine implements DrawEngine {
     this.disposed = true;
     return Promise.resolve();
   }
-  theme() {}
+  /** How many times the engine was given its colours again (the theme or the glass's tone changed). */
+  themes = 0;
+  theme() {
+    this.themes++;
+  }
+  /** How many times a document was shown. */
+  shows = 0;
   show(doc: DrawDocument) {
     this.shown = doc;
+    this.shows++;
   }
   onion(on: boolean) {
     this.onions.push(on);
+  }
+  /** The rest of the project around a composition, as last given. */
+  rested: RestView | null = null;
+  rest(view: RestView | null) {
+    this.rested = view;
   }
   mode(m: EngineMode) {
     this.current = m;
@@ -98,6 +119,7 @@ export function fakeRenderer() {
   const stills: DrawDocument[] = [];
   const rendered: { layers: readonly Layer[]; box: Rect }[] = [];
   const cells: Cell[] = [];
+  const parts: { parts: readonly RecipePart[]; box: Rect }[] = [];
   const renderer: DrawRenderer = {
     still: doc => (stills.push(doc), Promise.resolve(new Blob([], { type: 'image/png' }))),
     layers: (layers, _blobs, box) => {
@@ -111,9 +133,16 @@ export function fakeRenderer() {
       const blob = new Blob([JSON.stringify({ layer: layer.id, stamps: cell.stamps })], { type: 'image/png' });
       return Promise.resolve({ blob, w: layer.w, h: layer.h });
     },
+    parts: (ps, _blobs, box) => {
+      parts.push({ parts: ps, box });
+      const steps = ps.flatMap(p => p.steps.map(s => s.layer.id));
+      const blob = new Blob([JSON.stringify({ box, steps, n: parts.length })], { type: 'image/png' });
+      return Promise.resolve({ blob, w: box.w, h: box.h });
+    },
+    bitmap: (ps, _blobs, box) => (parts.push({ parts: ps, box }), Promise.reject(new Error('no bitmap in a test'))),
     dispose: () => {},
   };
-  return { renderer, stills, rendered, cells };
+  return { renderer, stills, rendered, cells, parts };
 }
 
 /** A kit whose engines are fakes (the last one made: `engines.at(-1)`) and whose renderer is `fakeRenderer`'s. */

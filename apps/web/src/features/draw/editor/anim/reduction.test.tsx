@@ -74,7 +74,7 @@ describe('an animation pasted in the editor', () => {
     const file = gif();
     expect(await importAnimation(store, file, decoder)).toBe('added');
     const s = store.getState();
-    const doc = s.history.present;
+    const doc = s.history.present.doc;
     expect(doc.timeline?.frames.map(f => f.ms)).toEqual(delays(12, 100)); // 0 ms read as 100 ms
     const layer = doc.layers[0]!;
     expect(layer.kind).toBe('frames');
@@ -93,7 +93,7 @@ describe('an animation pasted in the editor', () => {
     const { decoder } = fakeDecoder({ w: 480, h: 270, count: 12, delays: delays(12, 0) });
     expect(await importAnimation(store, gif(), decoder)).toBe('full');
     const s = store.getState();
-    expect(s.history.present).toBe(doc);
+    expect(s.history.present.doc).toBe(doc);
     expect(s.blobs.size).toBe(0);
     expect(s.notice?.refusal).toMatchObject({ kind: 'bytes', limit: projectBytes(doc) + 10 });
   });
@@ -111,7 +111,7 @@ describe('an animation pasted in the editor', () => {
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Importer' })));
     expect(await done).toBe('added');
     expect(store.getState().reduction).toBeNull();
-    const frames = store.getState().history.present.timeline!.frames.length;
+    const frames = store.getState().history.present.doc.timeline!.frames.length;
     expect(frames).toBeLessThanOrEqual(150);
   });
 
@@ -120,7 +120,7 @@ describe('an animation pasted in the editor', () => {
     const { decoder } = fakeDecoder({ w: 100, h: 100, count: 3, delays: delays(3) });
     expect(await importAnimation(store, gif(), decoder)).toBe('still');
     expect(store.getState().notice?.refusal).toMatchObject({ kind: 'side', limit: 800 });
-    expect(store.getState().history.present.layers).toHaveLength(0);
+    expect(store.getState().history.present.doc.layers).toHaveLength(0);
   });
 
   test('a single picture is not an animation', async () => {

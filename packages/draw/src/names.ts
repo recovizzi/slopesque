@@ -11,6 +11,7 @@ export const LAYER_NAMES: Readonly<Record<LayerKind, string>> = {
   image: 'Image',
   frames: 'Animation',
   zone: 'Zone floue',
+  comp: 'Composition',
 };
 
 export const SHAPE_NAMES: Readonly<Record<ShapeKind, string>> = {

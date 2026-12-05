@@ -1,10 +1,14 @@
 // The canvas and the view kept with the project: the grid and the guides, the background, the format (« Toile et
-// format »: the content anchored at the centre), and the growth of « Libre » when the content goes past an edge.
+// format »: the content anchored at the centre), and the growth of « Libre » when the content goes past an edge. The
+// canvas is the document's, shared by every level: a change of its size shifts the whole tree (every level's plane is
+// the canvas), so these work on the root document, never through a level's view (levels/lens.ts).
 import { formatSize, fitSide, FORMATS, type Size } from '../formats.js';
 import { estimateText, contentBounds, type TextMeasure } from '../geometry/bounds.js';
 import { growFree } from '../geometry/fit.js';
+import { applyLinear, layerMatrix } from '../geometry/matrix.js';
+import { treeLayers, updateTree } from '../levels/tree.js';
 import type { EditorProfile } from '../profile.js';
-import type { DrawDocument, FormatKey, Rgba, View } from '../types.js';
+import type { DrawDocument, FormatKey, Layer, Pt, Rgba, Transform, View } from '../types.js';
 
 /** Part of the view (grid: off / hidden / visible, its step, the smart guides). */
 export function setView(doc: DrawDocument, patch: Partial<View>): DrawDocument {
@@ -17,10 +21,30 @@ export function setView(doc: DrawDocument, patch: Partial<View>): DrawDocument {
 export const setBackground = (doc: DrawDocument, background: Rgba | null) =>
   doc.canvas.background === background ? doc : { ...doc, canvas: { ...doc.canvas, background } };
 
-/** Every layer shifted by (dx, dy). */
-function shift(doc: DrawDocument, dx: number, dy: number): DrawDocument['layers'] {
-  if (!dx && !dy) return doc.layers;
-  return doc.layers.map(l => ({ ...l, t: { ...l.t, x: l.t.x + dx, y: l.t.y + dy } }));
+/** A transform moved so that what it places moves by `d`: a layer's by `d`; a composition's — whose origin is the
+ *  canvas' centre, moved by `dc` — by `d` less its own linear part applied to `d − dc` (a neutral one: by `dc`). */
+function moved(t: Transform, comp: boolean, d: Pt, dc: Pt): Transform {
+  const a = comp ? applyLinear(layerMatrix(t), { x: d.x - dc.x, y: d.y - dc.y }) : { x: 0, y: 0 };
+  return { ...t, x: t.x + d.x - a.x, y: t.y + d.y - a.y };
+}
+
+/** The document on a canvas of a new size, everything shown moved by (dx, dy): every level's plane is the canvas,
+ *  so every layer of the tree moves (its transform and each step of its evolution, which stay its reflection), and
+ *  a composition's transform also follows the canvas' centre (what it shows moves by (dx, dy) once, at any depth). */
+function resized(doc: DrawDocument, canvas: DrawDocument['canvas'], dx: number, dy: number): DrawDocument {
+  const d = { x: dx, y: dy };
+  const dc = { x: (canvas.width - doc.canvas.width) / 2, y: (canvas.height - doc.canvas.height) / 2 };
+  const comps = treeLayers(doc.layers).some(l => l.kind === 'comp');
+  if (!dx && !dy && !comps) return { ...doc, canvas };
+  const layers = updateTree(doc.layers, (l): Layer => {
+    const comp = l.kind === 'comp';
+    if (!comp && !dx && !dy) return l;
+    const t = moved(l.t, comp, d, dc);
+    if (!l.motion) return { ...l, t };
+    const keys = l.motion.keys.map(k => ({ ...k, pose: { ...k.pose, t: moved(k.pose.t, comp, d, dc) } }));
+    return { ...l, t, motion: { keys } };
+  });
+  return { ...doc, canvas, layers };
 }
 
 /** The side a canvas of this document may have: the animation's when animated, else the profile's. */
@@ -38,7 +62,7 @@ export function setFormat(doc: DrawDocument, format: FormatKey, profile: EditorP
   if (c.format === format && c.width === s.width && c.height === s.height) return doc;
   const dx = Math.round((s.width - c.width) / 2);
   const dy = Math.round((s.height - c.height) / 2);
-  return { ...doc, canvas: { ...c, format, width: s.width, height: s.height }, layers: shift(doc, dx, dy) };
+  return resized(doc, { ...c, format, width: s.width, height: s.height }, dx, dy);
 }
 
 /** « Libre » grown to hold its content (up to the side allowed), the layers shifted when it grew to the left or the
@@ -52,5 +76,5 @@ export function growCanvas(
   const content = contentBounds(doc, measure);
   const g = content && growFree(doc.canvas, content, sideOf(doc, profile));
   if (!g) return doc;
-  return { ...doc, canvas: { ...doc.canvas, width: g.width, height: g.height }, layers: shift(doc, g.dx, g.dy) };
+  return resized(doc, { ...doc.canvas, width: g.width, height: g.height }, g.dx, g.dy);
 }

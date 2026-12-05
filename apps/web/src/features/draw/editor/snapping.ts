@@ -16,6 +16,7 @@ import {
 import type { Snapper, TransformChange } from './engine/types';
 import { measureText } from './fonts/measure';
 import type { EditorStore } from './store/store';
+import { frameDoc } from './store/levels';
 
 /** The snapping of a document, the layers `moving` left out; null: neither guides nor grid. */
 export function snapOptions(doc: DrawDocument, zoom: number, moving: readonly Id[]): SnapOptions | null {
@@ -39,14 +40,14 @@ export const snapperOf =
   (store: EditorStore): Snapper =>
   (box, moving) => {
     const s = store.getState();
-    const o = snapOptions(s.history.present, s.zoom, moving);
+    const o = snapOptions(frameDoc(s), s.zoom, moving);
     return o && snapBox(box, o);
   };
 
 /** A point a tool draws, snapped (`free`: Ctrl, as it is). */
 export function snapAt(store: EditorStore, p: Pt, free: boolean) {
   const s = store.getState();
-  const o = free ? null : snapOptions(s.history.present, s.zoom, []);
+  const o = free ? null : snapOptions(frameDoc(s), s.zoom, []);
   return o ? snapPoint(p, o) : { ...p, guides: [] };
 }
 

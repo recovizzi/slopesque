@@ -3,7 +3,7 @@
 // picture: an image (or an animated layer) under the pointer takes nothing, and neither does a locked layer. A
 // blurring zone lets the bucket through (it only shows what is under it). Hits are exact: a point inside a closed
 // path (its fill rule), or near an open one's line; a text by its box; an ink stroke by its outline.
-import { localBounds } from '../geometry/bounds.js';
+import { localBounds, type CanvasSize } from '../geometry/bounds.js';
 import { cubicAt, segments } from '../geometry/bezier.js';
 import { applyMatrix, invertMatrix, layerMatrix } from '../geometry/matrix.js';
 import { shapeSubpaths } from '../geometry/shape-path.js';
@@ -87,13 +87,13 @@ function pathPart(
   return null;
 }
 
-function inBox(l: Layer, p: Pt): boolean {
-  const r = localBounds(l);
+function inBox(l: Layer, p: Pt, canvas?: CanvasSize): boolean {
+  const r = localBounds(l, undefined, canvas);
   return !!r && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
 }
 
 /** The layer's part at a canvas point (null: the point is not on it). */
-function layerTarget(l: Layer, at: Pt): BucketTarget | null {
+function layerTarget(l: Layer, at: Pt, canvas: CanvasSize): BucketTarget | null {
   const p = applyMatrix(invertMatrix(layerMatrix(l.t)), at);
   const k = layerScale(l) || 1;
   switch (l.kind) {
@@ -117,6 +117,8 @@ function layerTarget(l: Layer, at: Pt): BucketTarget | null {
     case 'image':
     case 'frames':
       return inBox(l, p) ? { kind: 'none' } : null;
+    case 'comp':
+      return inBox(l, p, canvas) ? { kind: 'none' } : null;
     case 'zone':
       return null;
   }
@@ -127,7 +129,7 @@ export function bucketTarget(doc: DrawDocument, at: Pt): BucketTarget {
   for (let i = doc.layers.length - 1; i >= 0; i--) {
     const l = doc.layers[i];
     if (l.hidden) continue;
-    const t = layerTarget(l, at);
+    const t = layerTarget(l, at, doc.canvas);
     if (t) return l.locked ? { kind: 'none' } : t;
   }
   return { kind: 'background' };

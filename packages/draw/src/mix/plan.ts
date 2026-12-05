@@ -11,9 +11,11 @@
 //   opacities or effects —: the integer-pixel box (the union of the rotated boxes with their effects, rounded
 //   outwards) where the editor renders the sources as shown, glass and grain baked; `applyRasterMix` takes the
 //   picture back.
-// Hidden layers are left out (they stay as they are). Refused: fewer than two shown layers, a locked one, an
-// animated one (« Mixer dans l'animation » is the timeline's), different spans, a kind of mixing the profile does
-// not allow.
+// - `bake` (add-draw-motion design.md § 8): a source varies in time at its level — a composition in an animated
+//   level, an evolving layer, an animated layer —: the sources baked frame by frame into one animated layer
+//   (mix/bake.ts); their spans may differ. In a still level, a composition is a picture (its first frame): `raster`.
+// Hidden layers are left out (they stay as they are). Refused: fewer than two shown layers, a locked one, different
+// spans (but for a bake), a kind of mixing the profile does not allow.
 import { newId } from '../ids.js';
 import { makeVector } from '../layers.js';
 import { estimateText, layerBounds, localBounds, maxScale, unionRects, type TextMeasure } from '../geometry/bounds.js';
@@ -21,9 +23,13 @@ import { effectPad } from '../geometry/effects.js';
 import { applyLinear, applyMatrix, layerMatrix, transformAt, type Matrix } from '../geometry/matrix.js';
 import { inkStrokePath } from '../geometry/outline.js';
 import { shapePath } from '../geometry/shape-path.js';
+import { stillRecipe } from '../anim/recipe.js';
+import { variesInTime } from '../anim/timeline.js';
 import { isMasked } from '../ops/mask.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Id, Layer, Path, Rect, Subpath, TextLayer, VectorLayer } from '../types.js';
+import { planBake, type BakePlan } from './bake.js';
+import { pixelBox, stepsBox } from './box.js';
 
 export const BOOLEAN_OPS = ['union', 'subtract', 'intersect', 'exclude'] as const;
 /** « Unir », « Soustraire » (the top removes from the bottom), « Intersection », « Exclure ». */
@@ -51,6 +57,7 @@ export type MixPlan =
   | { kind: 'vector'; layer: VectorLayer }
   | { kind: 'boolean'; op: BooleanOp; inputs: BooleanInput[] }
   | { kind: 'raster'; box: Rect }
+  | BakePlan
   | { kind: 'refused'; reason: MixReason };
 
 const refused = (reason: MixReason): MixPlan => ({ kind: 'refused', reason });
@@ -150,7 +157,7 @@ export function planMix(doc: DrawDocument, ids: readonly Id[], profile: EditorPr
   const src = mixSources(doc, ids);
   if (src.length < 2) return refused('few');
   if (src.some(l => l.locked)) return refused('locked');
-  if (src.some(l => l.kind === 'frames')) return refused('frames');
+  if (src.some(l => variesInTime(doc, l))) return o.op ? refused('frames') : planBake(doc, ids, profile, o);
   if (!src.every(l => sameSpan(l.span, src[0].span))) return refused('spans');
   if (o.op) {
     if (!profile.mix.booleans) return refused('disabled');
@@ -165,6 +172,13 @@ export function planMix(doc: DrawDocument, ids: readonly Id[], profile: EditorPr
   const vector = profile.mix.vector ? vectorMix(doc, src, o.textPaths) : null;
   if (vector) return { kind: 'vector', layer: vector };
   if (!profile.mix.raster) return refused('disabled');
-  const box = rasterBox(src, o.measure);
+  const box = src.some(l => l.kind === 'comp') ? stillBox(doc, src, o.measure) : rasterBox(src, o.measure);
   return box ? { kind: 'raster', box } : refused('empty');
+}
+
+/** The integer-pixel box of layers of a still level as its picture shows them (a composition: its first frame). */
+function stillBox(doc: DrawDocument, layers: readonly Layer[], measure?: TextMeasure): Rect | null {
+  const steps = stillRecipe(doc, { measure }).steps.filter(s => layers.some(l => l.id === s.layer.id));
+  const r = stepsBox(steps, doc.canvas, undefined, measure);
+  return r && pixelBox(r);
 }

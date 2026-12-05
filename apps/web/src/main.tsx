@@ -1,6 +1,6 @@
 // The panel's app. Inside the extension (or with ?preview, or in `pnpm dev`) the game; opened as a plain web page,
 // « Installer l'extension »; with ?kit, in `pnpm dev` or the kit's own build (`vite build --mode kit`), the component
-// library (app/kit).
+// library (app/kit); with ?draw-lab, in `pnpm dev` and the kit build only, the drawing editor alone (features/draw/lab).
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './app/styles';
@@ -21,6 +21,8 @@ if (inExtension && !params.has('embed')) document.body.classList.add('popup');
 if ((import.meta.env.DEV || import.meta.env.MODE === 'kit') && params.has('kit')) {
   // left out of the extension's build (MODE 'production': the branch and its chunk are dropped)
   createRoot(root).render((await import('./app/kit/Kit')).kitPage(params.get('kit') ?? ''));
+} else if ((import.meta.env.DEV || import.meta.env.MODE === 'kit') && params.has('draw-lab')) {
+  createRoot(root).render((await import('./features/draw/lab/DrawLab')).drawLab(params));
 } else if (inExtension || import.meta.env.DEV || params.has('preview')) {
   useStore.getState().set({ device: await loadDevice() });
   if (useStore.getState().device.code) connect();

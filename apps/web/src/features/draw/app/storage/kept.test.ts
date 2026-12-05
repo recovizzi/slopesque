@@ -10,9 +10,11 @@ import {
   emptyDocument,
   FULL_PROFILE,
   makeImage,
+  projectSnapshot,
   removeLayers,
   undo,
   type DrawDocument,
+  type Snapshot,
 } from '@slopesque/draw';
 import { afterEach, expect, test, vi } from 'vitest';
 import { deleteDb, listDatabases, openDb, request, transact } from '../../../../lib/idb';
@@ -23,6 +25,9 @@ import { MAX_PROJECT_BYTES, openProjects, type ProjectStore } from './index';
 const blank = () => emptyDocument({ format: 'square', background: '#ffffffff', animated: false });
 const hash = (c: string) => c.repeat(64);
 const KEPT = FULL_PROFILE.limits.keptHistory;
+/** Steps at the project's level; their documents. */
+const at = (docs: DrawDocument[]) => docs.map(projectSnapshot);
+const docsOf = (past: readonly Snapshot[]) => past.map(p => p.doc);
 
 /** The documents after each of `n` brush strokes, the first one blank. */
 function strokes(n: number): DrawDocument[] {
@@ -71,16 +76,16 @@ for (const kind of ['device', 'memory'] as const)
     const s = await make();
     const docs = strokes(12);
     const p = await s.create({ name: 'P', doc: docs[0], blobs: new Map() });
-    await s.save(p.id, { doc: docs[12], blobs: new Map(), past: docs.slice(2, 12) });
+    await s.save(p.id, { doc: docs[12], blobs: new Map(), past: at(docs.slice(2, 12)) });
     if (kind === 'device') s.close(); // the panel closed: a new store reads it back
     const o = await reopened(kind === 'device' ? await make() : s, p.id);
     expect(o.past).toHaveLength(KEPT);
     let h = createHistory(o.doc, FULL_PROFILE.limits, o.past);
     for (let i = 11; i >= 2; i--) {
-      h = undo(h);
-      expect(h.present).toEqual(docs[i]);
+      h = undo(h).history;
+      expect(h.present.doc).toEqual(docs[i]);
     }
-    expect(undo(h)).toBe(h); // Rétablir starts empty, the two first strokes stay
+    expect(undo(h).history).toBe(h); // Rétablir starts empty, the two first strokes stay
     expect(h.future).toHaveLength(KEPT);
   });
 
@@ -91,12 +96,12 @@ test('a picture only the history needs is kept once, given back with the project
   const p = await s.create({ name: 'P', doc: photo, blobs });
   const moved = Array.from({ length: 5 }, (_, i) => ({ ...photo, view: { ...photo.view, step: 8 * (i + 1) } }));
   const gone = removeLayers({ ...moved[4], assets: {} }, [photo.layers[0].id]);
-  const meta = await s.save(p.id, { doc: gone, blobs: new Map(), past: [photo, ...moved] });
+  const meta = await s.save(p.id, { doc: gone, blobs: new Map(), past: at([photo, ...moved]) });
   expect(meta.bytes).toBeGreaterThan(2_000_000); // counted once, not six times
   expect(meta.bytes).toBeLessThan(2_100_000);
   const o = await reopened(s, p.id);
   expect([...o.blobs.keys()]).toEqual([hash('c')]);
-  expect(o.past[0].layers).toHaveLength(1);
+  expect(o.past[0].doc.layers).toHaveLength(1);
   await s.save(p.id, { doc: gone, blobs: new Map(), past: [] });
   expect((await reopened(s, p.id)).blobs.size).toBe(0);
 });
@@ -108,10 +113,10 @@ test('past the 40 MB the oldest steps drop; the save goes through', async () => 
   const other = withPicture(big, 'b', 2_000_000);
   const later = { ...big, view: { ...big.view, step: 8 } };
   const blobs = new Map([[hash('b'), new Blob(['b'])]]);
-  const meta = await s.save(p.id, { doc: later, blobs, past: [other, big] });
+  const meta = await s.save(p.id, { doc: later, blobs, past: at([other, big]) });
   expect(meta.bytes).toBeLessThanOrEqual(MAX_PROJECT_BYTES);
   const o = await reopened(s, p.id);
-  expect(o.past).toEqual([big]); // the step with the second picture dropped, the newer one kept
+  expect(docsOf(o.past)).toEqual([big]); // the step with the second picture dropped, the newer one kept
   expect(o.blobs.has(hash('b'))).toBe(false);
 });
 
@@ -121,16 +126,16 @@ test('a save writes only the new step; an undo none; a duplicate has the steps t
   const p = await s.create({ name: 'P', doc: docs[0], blobs: new Map() });
   const put = vi.spyOn(IDBObjectStore.prototype, 'put');
   const written = () => put.mock.contexts.filter(c => c instanceof IDBObjectStore && c.name === H).length;
-  await s.save(p.id, { doc: docs[3], blobs: new Map(), past: docs.slice(0, 3) });
+  await s.save(p.id, { doc: docs[3], blobs: new Map(), past: at(docs.slice(0, 3)) });
   expect(written()).toBe(3);
-  await s.save(p.id, { doc: docs[4], blobs: new Map(), past: docs.slice(0, 4) });
+  await s.save(p.id, { doc: docs[4], blobs: new Map(), past: at(docs.slice(0, 4)) });
   expect(written()).toBe(4);
-  await s.save(p.id, { doc: docs[3], blobs: new Map(), past: docs.slice(0, 3) }); // undone
+  await s.save(p.id, { doc: docs[3], blobs: new Map(), past: at(docs.slice(0, 3)) }); // undone
   expect(written()).toBe(4);
   put.mockRestore();
-  expect((await reopened(s, p.id)).past).toEqual(docs.slice(0, 3));
+  expect(docsOf((await reopened(s, p.id)).past)).toEqual(docs.slice(0, 3));
   const copy = await s.duplicate(p.id, 'P (copie)');
-  expect((await reopened(s, copy.id)).past).toEqual(docs.slice(0, 3));
+  expect(docsOf((await reopened(s, copy.id)).past)).toEqual(docs.slice(0, 3));
   await s.remove(copy.id);
   const db = await openDb(dbName(SCOPE), DB_VERSION, upgrade);
   expect(await transact(db, H, 'readonly', tx => request(tx.objectStore(H).count()))).toBe(3);
@@ -141,7 +146,7 @@ test('steps that cannot be read are left out, the project opens', async () => {
   const s = await device();
   const docs = strokes(3);
   const p = await s.create({ name: 'P', doc: docs[0], blobs: new Map() });
-  await s.save(p.id, { doc: docs[3], blobs: new Map(), past: docs.slice(0, 3) });
+  await s.save(p.id, { doc: docs[3], blobs: new Map(), past: at(docs.slice(0, 3)) });
   const db = await openDb(dbName(SCOPE), DB_VERSION, upgrade);
   await transact(db, H, 'readwrite', async tx => {
     const h = tx.objectStore(H);
@@ -166,6 +171,6 @@ test('a database of version 1 (no history) is migrated: its projects open, then 
   const s = await device();
   expect((await s.list()).map(p => p.name)).toEqual(['Ancien']);
   expect((await reopened(s, 'p1')).past).toEqual([]);
-  await s.save('p1', { doc: docs[2], blobs: new Map(), past: docs.slice(0, 2) });
-  expect((await reopened(s, 'p1')).past).toEqual(docs.slice(0, 2));
+  await s.save('p1', { doc: docs[2], blobs: new Map(), past: at(docs.slice(0, 2)) });
+  expect(docsOf((await reopened(s, 'p1')).past)).toEqual(docs.slice(0, 2));
 });

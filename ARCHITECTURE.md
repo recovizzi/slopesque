@@ -8,8 +8,8 @@ Où ranger quoi, et pourquoi. Décisions et contexte : `openspec/changes/refacto
 ```
 packages/shared    le protocole (intentions zod, événements, vues), constantes, schéma de l'environnement
 packages/engines   les règles pures et testées (Demi-disque, Sondage, Roulette, cartes, robots…) : aucun I/O
-packages/draw      le modèle pur du dessin (document v1 zod, opérations, historique, géométrie, couleurs, profil
-                   d'éditeur) : sans DOM ni I/O, pour l'éditeur de Dessin et un jour le serveur
+packages/draw      le modèle pur du dessin (document v2 zod, opérations, niveaux, historique, géométrie, couleurs,
+                   profil d'éditeur) : sans DOM ni I/O, pour l'éditeur de Dessin et un jour le serveur
 apps/server        NestJS : salons en mémoire + Postgres, une activité = un module
 apps/web           React : une fonctionnalité = un dossier, sur une bibliothèque de composants
 apps/extension     MV3 : le panneau qui affiche apps/web
@@ -25,14 +25,25 @@ dépôt ; `packages/shared` dépend de `packages/engines` (des types pour les vu
 de zod et de perfect-freehand ; les applications (`apps/*`) dépendent de `packages/shared`, de `packages/engines` et,
 pour le web, de `packages/draw`. Jamais dans l'autre sens.
 
-**Le modèle du dessin** (`packages/draw/src`, add-draw-app) : un fichier par sujet — `schema.ts` / `types.ts` (le
-document v1 : notre JSON fait foi, Fabric n'en est qu'une vue), `document.ts` (`parseDocument`, qui ne lève jamais,
+**Le modèle du dessin** (`packages/draw/src`, add-draw-app, add-draw-motion) : un fichier par sujet — `schema.ts` /
+`schema/` / `types.ts` (le document v2 : notre JSON fait foi, Fabric n'en est qu'une vue ; chaque calque porte son
+évolution `motion`, une composition `comp` contient ses calques et sa frise), `upgrade.ts` (`upgradeDocument` : un
+document v1 lu en v2), `document.ts` (`parseDocument`, qui migre puis valide sur tout l'arbre et ne lève jamais,
 `emptyDocument`), `formats.ts`, `profile.ts` (`EditorProfile`, `FULL_PROFILE` : les limites viennent toujours du
 profil), `palette.ts` / `colour.ts` (les deux couleurs, nuancier, fonds : des données hors de la règle des couleurs du
-web), `layers.ts` (un nouveau calque par genre), `history.ts` (instantanés à partage structurel, bornés en pas et en
-octets de blobs), `geometry/` (matrices, boîtes, image contenue et « Libre », forme → chemin, Bézier, aimantation),
-`ops/` (les opérations : `(doc, cible…, valeurs) → doc`, le même objet quand rien ne change ; celles qu'une limite peut
-refuser rendent un `OpResult`).
+web), `layers.ts` (un nouveau calque par genre), `levels/` (`tree.ts` : ce qui parcourt l'arbre — le compte des 40
+calques, les blobs, les tampons, la matrice d'une composition ; `lens.ts` : la **lentille de niveau**, une composition
+vue comme un document, `levelView` / `writeLevel` / `withinLevel` : toute opération s'y applique telle quelle ;
+`rekey.ts` : de nouveaux `id` pour une composition copiée), `mix/` (Mixer, Combiner, Pixelliser ; ce qui varie dans le
+temps **cuit** en un calque animé, `bake.ts`, « Figer en images », `freeze.ts`, une composition aplatie dans les
+cellules, `comp-into-frames.ts` : en deux temps, le modèle dit quoi rendre — un `RenderJob`, une boîte et des groupes
+d'images de même rendu, chacun sa recette —, le web le rend, le modèle prend les images ; `weight.ts` estime leur poids
+d'avance),
+`history.ts` (instantanés du document entier à partage structurel, chacun avec son niveau, bornés en pas et en octets
+de blobs ; Annuler rend le niveau où aller), `geometry/` (matrices, boîtes, image contenue et « Libre », forme →
+chemin, Bézier, aimantation), `ops/` (les opérations : `(doc, cible…, valeurs) → doc`, le même objet quand rien ne
+change ; celles qu'une limite peut refuser rendent un `OpResult` ; `comp.ts` : « Animer ce calque » `compose`, la
+lecture, la frise du parent prise en remontant `fitParentTimeline`).
 
 **Les moteurs, ce qu'ils partagent** (`packages/engines/src`) : `deck.ts` (`Suit`, `DealMode`, `shuffle`, `cut`,
 `SUIT_NAME`, `rankLabel` / `rankName` avec les rangs en plus de chaque jeu, `cardFromId`) pour tous les jeux de cartes ;
@@ -250,7 +261,13 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               `tone="glass"` ; il saute sous « réduire les animations »). Sur le verre, une seule règle (glass.css) :
               `.glass` et `.glass-tone` (ce qui s'ouvre du verre sans en être : Menu et Modal `tone="glass"`, un
               Floating ouvert depuis un bouton du verre, de lui-même) redéfinissent les jetons du thème (fond sombre,
-              texte clair, --pressed-bg / --pressed-ink à l'accent) que chaque pièce lit
+              texte clair, --pressed-bg / --pressed-ink à l'accent) que chaque pièce lit. Le ton du verre, sombre (défaut,
+              durci : 82 %, texte secondaire à 90 %) ou givré, vient de jetons (--glass-tint, --glass-ink, --glass-muted,
+              --glass-opacity, --glass-blur… de tokens.css) que `[data-glass='frost']` redéfinit sur un ancêtre ; les
+              pièces les lisent sans les reposer (--glass-ink est l'encre du verre, --on-color celle d'un fond coloré) ;
+              GlassToneProvider (le ton d'une interface : la racine de l'éditeur) est suivi par Floating, Menu et Modal en
+              ton verre, qui sortent de la racine dans <body> ; sans interface, le verre est sombre. Breadcrumb : le fil
+              d'Ariane (normal, compact) sur le verre
   game/       les pièces partagées par les activités et les applications : StageLayout (la scène : en-tête, zone,
               actions) et StageHead (titre, sous-ligne, minuteur, outils ; variantes compact et bar), PlayerName (le nom
               et ses marques : « (toi) », hôte, absence, spectateur, robot), Presence (l'absence), PlayerRow
@@ -460,13 +477,46 @@ pas (`past` : les `limits.keptHistory` derniers pas que l'hôte peut garder avec
 `document()`, `info()`, `still()`, `animation()` / `animationWeight()`, `svg()`. Il n'importe ni `draw/app/`, ni `app/`
 (store, réseau), ni une autre fonctionnalité : une activité de dessin le montera avec son profil et son bouton. Un store
 zustand **par instance** (`store/`, donné par un contexte : `useEditor(sélecteur)`) tient l'historique du modèle, la
-sélection, l'outil, les options, la frise ; deux éditeurs coexistent.
+sélection, l'outil, les options, la frise ; deux éditeurs coexistent. L'historique garde le document **entier** ;
+l'éditeur travaille dans un **niveau** (`level` : le projet, ou une composition) et le lit par trois vues
+(`store/levels.ts`, leurs crochets dans `store/context.ts`) : `useRootDoc` (le document entier : l'hôte, l'export),
+`useDoc` (le niveau ouvert vu comme un document : la frise) et `useFrameDoc` (ce niveau à son image courante, chaque
+calque qui évolue à son état — `frameView` — : ce que montre la toile, ce que lisent les outils et les calques). Toute
+modification passe par **un entonnoir** (`store/funnel.ts`, l'`apply` du store) : un résultat bâti sur la vue de
+l'image passe par `settleFrameEdit` (l'étape, toutes les étapes, le mouvement entier, ou le refus `between`), puis
+`withinLevel` (écrit à son chemin, refusé au-delà des calques du niveau et des 40 du projet), puis `growCanvas` ; les
+actions de la frise sont bâties sur la vue du niveau (`on: 'level'`), le format sur le document (`on: 'root'`). Chaque
+niveau garde son image, sa sélection de frise, sa portée et ses calques choisis (`levels`) ; `enterLevel` /
+`leaveLevel` (`store/level-moves.ts` : sortir ajuste le parent, `fitParentTimeline`, en un pas) ; Annuler et Rétablir
+emmènent au niveau de leur pas. **L'évolution** a ses pièces dans `motion/` : « Faire évoluer » (le menu d'un calque, la
+barre de Sélection) et « Ajouter des images », le bandeau (étapes, amorti, sens et tours, mode d'un texte, ✕), les ◆ de
+la barre de plage, la pastille d'une modification refusée entre deux étapes, et son chemin sur une étape (le canal
+`motion` de l'aperçu : `engine/channels.ts` fond l'aperçu de l'outil et celui de l'évolution en un) ; ses actions
+(`motion/start.ts`) sont bâties sur la vue du niveau. Le texte d'une évolution (machine à écrire, fondu) est dessiné
+d'après le modèle (`drawnOfShown`, `fabric/drawn.ts`) ; le rendu hors écran suit la recette du niveau (`levelRecipe`,
+`fabric/steps.ts`). Les compositions dans l'éditeur sont dans `levels/` : la barre des niveaux (`LevelBar.tsx`, le `Breadcrumb` de `design/` et « ✓ Appliquer », à la place du titre), Échap (`escape.ts` : remonte
+quand rien d'autre n'a pris la touche) et le double-clic (`useOpenComp.ts`), le reste du projet (`rest.ts`, pur : les
+parties sous et sur la composition, à l'image du parent qui montre la sienne ; `useRest.ts` : leurs images rendues par
+`DrawRenderer.bitmap` et données au moteur), la ligne et le menu d'une composition (`CompRow.tsx`,
+`CompMenuItems.tsx`, `actions.ts` : « Animer ce calque », En boucle / Une fois), et la cuisson de ce qui varie dans le
+temps (`bake.ts` : le plan du modèle, quelques images pour estimer le poids, la confirmation `BakeConfirm.tsx`, puis
+toutes les images, en un pas).
 
 **Le moteur** est derrière une interface (`engine/types.ts`) : `DrawEngine` (la vue interactive : `mount`, `show(doc)`,
 `mode`, `select`, `preview`, `view`, `on(événements)`…) et `DrawRenderer` (les images hors écran : `still`, `layers`,
-`pixels`, `cell`). Un seul sens d'écriture : un geste finit dans Fabric → un événement en termes du document →
+`pixels`, `cell`, et `parts` / `bitmap` : des parties de recettes dans une boîte — une cuisson, le reste du projet). Un seul sens d'écriture : un geste finit dans Fabric → un événement en termes du document →
 l'éditeur en fait une opération du modèle → un nouveau document → `show` → Fabric se réconcilie par id et révision de
-calque. Le moteur ne modifie jamais le document. `editor/fabric/` est le seul dossier qui importe `fabric`
+calque. Le moteur montre la vue de l'image du niveau ouvert (un calque qui évolue replacé d'image en image,
+reconstruit quand son genre change) ; un geste de rotation rapporte son angle cumulé (`transformed(changes, turned)`,
+`fabric/turning.ts`). Ce qu'il peint autour des calques est dans `fabric/painting.ts` : la planche, le **reste** du
+projet autour d'une composition (`rest`, deux images à 30 %), le chemin d'une évolution (`Preview.motion`,
+`fabric/motion.ts`), les marques ; une composition est dessinée par le `CompPictures` du kit (`fabric/index.ts`,
+`KitCaches.comps` ; sans lui, une boîte vide) : `fabric/comps.ts`, UNE image par composition, sa recette à l'image
+qu'elle montre dessinée par `fabric/steps.ts`, à l'échelle où elle est dessinée (lue sur le contexte, arrondie à une
+puissance de deux), gardée dans un LRU borné en pixels (`COMP_BUDGET`, 24 Mpx, réglé par `tests/e2e/bench/motion.mjs`)
+qui ne chasse jamais une image dessinée récemment ; le rendu hors écran (`fabric/renderer.ts`) dessine les recettes et
+garde les bandes immobiles d'une image (`fabric/bands.ts`). Une page de développement, `?draw-lab` (`draw/lab/` : `pnpm
+dev` et la construction du kit), monte l'éditeur seul sur un document qu'un script donne : captures et banc d'essai. Le moteur ne modifie jamais le document. `editor/fabric/` est le seul dossier qui importe `fabric`
 (`FabricEngine.ts`, `renderer.ts`) ; paper.js (les booléens), à la demande, seulement dans `editor/geometry/`. Les
 couleurs du moteur viennent des jetons (`engine/theme.ts`), jamais d'une constante.
 
@@ -509,7 +559,15 @@ le Navigateur, Stickers et emoji et le Texte riche y sont migrés. Une demande p
 (`label`, `icon`, `deliver(fichier)`) : la sortie mise en avant de la fenêtre d'export (« Répondre à Léa avec ce
 dessin », « Remplacer l'image du document »), gardée avec le projet que la demande a créé.
 
-**L'animation** : une frise unique par projet (`packages/draw/src/anim/` : admission, plages, tampons, `frameRecipe`,
+**L'animation** : une frise par niveau — le projet, chaque composition — (`packages/draw/src/anim/` : admission,
+plages, tampons, la recette d'une image `frameRecipe` / `levelRecipe`, récursive — une composition y est sa recette à
+l'image qu'elle montre, `compFrameAt` —, l'état d'un calque à une image `layerAt` — l'**évolution** : calculée, jamais
+stockée, au temps entre deux étapes, `ease.ts` (six amortis), `colour-mix.ts` (OKLab, prémultiplié), `rotation.ts` (un
+sens et des tours, aucun plus court chemin), `match.ts` (l'appariement des tracés), `text-motion.ts` (Compteur, Machine
+à écrire et sa révélation, Fondu en deux dessins, Brouillage), `interpolate.ts` ; la **vue de l'image** `frameView`,
+que l'éditeur modifie, et `settleFrameEdit` qui range le résultat (à l'étape, à toutes, au mouvement entier entre deux,
+ou le refus `between`) ; les étapes qui suivent la frise (`motion-frames.ts`, `motion-boomerang.ts`) ; les opérations
+dans `ops/motion.ts` (`startMotion`, `addMotionFrames`, `setPassage`, `moveStep`, `stopMotion`) —,
 et les multiplexeurs WebP animé `webp-mux.ts` et APNG `apng-mux.ts`, octets en entrée et en sortie). Côté web (`editor/anim/`) : décoder
 (`decode.worker.ts` : `ImageDecoder` dans un worker du bundle, un par décodage), `FrameSources` (les `ImageBitmap` des
 images sources), `CellCache` (`fabric/frames.ts` : le LRU d'une quinzaine d'images composées, partagé par le moteur et

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The drawing editor mounted on a fake engine: the overlay of its profile, the shortcuts only while it has the focus,
 // the canvas' events turned into steps (`onChange`), the handle.
-import { FULL_PROFILE, type DrawDocument, type EditorProfile } from '@slopesque/draw';
+import { FULL_PROFILE, projectSnapshot, type DrawDocument, type EditorProfile } from '@slopesque/draw';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -31,7 +31,7 @@ function mount(o: Mount = {}) {
     <DrawEditor
       profile={o.profile ?? FULL_PROFILE}
       document={o.document ?? withRects(2)}
-      past={o.past}
+      past={o.past?.map(projectSnapshot)}
       blobs={new Map()}
       onChange={onChange}
       onClose={() => {}}
@@ -214,7 +214,7 @@ describe('the canvas’ events', () => {
     const { root, onChange, engine } = mount();
     const doc = engine().shown!;
     const [a] = doc.layers;
-    act(() => engine().emit(l => l.transformed?.([{ id: a.id, t: { ...a.t, x: a.t.x + 40 } }])));
+    act(() => engine().emit(l => l.transformed?.([{ id: a.id, t: { ...a.t, x: a.t.x + 40 } }], null)));
     expect(onChange).toHaveBeenCalledTimes(1);
     const changed: DrawDocument = onChange.mock.calls[0][0];
     expect(changed.layers[0].t.x).toBe(a.t.x + 40);
@@ -229,19 +229,19 @@ describe('the canvas’ events', () => {
     const { root, onChange, engine } = mount({ document: doc, past: before });
     expect(screen.getByRole('button', { name: /Annuler/ }).hasAttribute('disabled')).toBe(false);
     const [a] = engine().shown!.layers;
-    act(() => engine().emit(l => l.transformed?.([{ id: a.id, t: { ...a.t, x: a.t.x + 40 } }])));
-    expect(onChange.mock.calls[0][2]).toEqual([...before, doc]);
+    act(() => engine().emit(l => l.transformed?.([{ id: a.id, t: { ...a.t, x: a.t.x + 40 } }], null)));
+    expect(onChange.mock.calls[0][2]).toEqual([...before, doc].map(projectSnapshot));
     fireEvent.keyDown(root, { key: 'z', ctrlKey: true });
     fireEvent.keyDown(root, { key: 'z', ctrlKey: true });
     expect(engine().shown).toEqual(before[1]);
-    expect(onChange.mock.calls.at(-1)![2]).toEqual([before[0]]); // never the redos
+    expect(onChange.mock.calls.at(-1)![2]).toEqual([projectSnapshot(before[0])]); // never the redos
   });
 
   test('a profile that keeps no step gives none', () => {
     const profile = { ...FULL_PROFILE, limits: { ...FULL_PROFILE.limits, keptHistory: 0 } };
     const { onChange, engine } = mount({ profile, past: [withRects(1)] });
     const [a] = engine().shown!.layers;
-    act(() => engine().emit(l => l.transformed?.([{ id: a.id, t: { ...a.t, x: a.t.x + 40 } }])));
+    act(() => engine().emit(l => l.transformed?.([{ id: a.id, t: { ...a.t, x: a.t.x + 40 } }], null)));
     expect(onChange.mock.calls[0][2]).toEqual([]);
   });
 

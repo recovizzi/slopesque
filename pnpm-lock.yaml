@@ -308,6 +308,9 @@ importers:
 
   tests/e2e:
     devDependencies:
+      '@slopesque/draw':
+        specifier: workspace:*
+        version: link:../../packages/draw
       '@slopesque/engines':
         specifier: workspace:*
         version: link:../../packages/engines

@@ -21,11 +21,30 @@
   --on-color: #fff; /* text and icons on a coloured background (a player's colour, a filled button) */
   --paper: #fff; /* a white surface in both themes (a framed page, a trump, a badge on the felt) */
   --ink: #1c1b19; /* dark text on such a surface (a card's values, the wheel's labels) */
-  --glass-tint: color-mix(
+  /* the glass's tone (glass.css reads it, never sets it): dark here, whatever the theme; `[data-glass='frost']` on an
+     ancestor redefines each one below (a property that mixes another resolves where it is set: the frost sets every
+     one of them). --glass-ink is the ink ON the glass (text, icons, lines); --on-color stays the ink on a colour. */
+  --glass-tint: color-mix(in srgb, var(--ink) 82%, var(--on-color)); /* the glass surface's tint, opaque */
+  --glass-ink: var(--on-color);
+  --glass-muted: color-mix(
     in srgb,
-    var(--ink) 82%,
-    var(--on-color)
-  ); /* the glass surface's ink (glass.css), both themes */
+    var(--glass-ink) 90%,
+    transparent
+  ); /* its secondary text: 4,5:1 on a white drawing */
+  --glass-opacity: 82%; /* the share of the tint: hardened from 72 % (text 4,5:1 over a pure white drawing) */
+  --glass-opacity-strong: 88%; /* a band (Dessin's strip) */
+  --glass-opacity-inner: 94%; /* a panel inside a bar of glass: no blur of its own behind it */
+  --glass-hover-share: 22%; /* a hover: this share of the ink over the tint */
+  --glass-blur: 12px;
+  --glass-edge: color-mix(in srgb, var(--glass-ink) 16%, transparent); /* its inner border */
+  --glass-highlight: transparent; /* the lit line along its top edge */
+  --glass-scheme: dark; /* color-scheme of what is on it */
+  /* the frost tone: a light tint, a dark ink (research/frost.md: ≥ 6:1 on a white and a black drawing) */
+  --frost-tint: #f7f7f9;
+  --frost-ink: #16161a;
+  --frost-muted: #3c3c46;
+  --frost-edge: rgb(0 0 0 / 0.14);
+  --frost-highlight: rgb(255 255 255 / 0.6);
   --ok: #1f9d55; /* yes, given, strong */
   --ok-text: #2c8a4b; /* a success said in a line */
   --warn: #d88a00; /* medium (a code's strength) */
@@ -172,4 +191,29 @@
   --accent-text: #111;
   --disk-fill: #1a1b1f;
   --shadow: 0 8px 30px rgb(0 0 0 / 0.5);
+}
+
+/* the frost tone of the glass: set on the root of an interface (the Dessin editor) and of what it opens in <body> */
+[data-glass='frost'] {
+  --glass-tint: var(--frost-tint);
+  --glass-ink: var(--frost-ink);
+  --glass-muted: var(--frost-muted);
+  --glass-opacity: 78%;
+  --glass-opacity-strong: 90%;
+  --glass-opacity-inner: 94%;
+  --glass-hover-share: 10%;
+  --glass-blur: 16px;
+  --glass-edge: var(--frost-edge);
+  --glass-highlight: var(--frost-highlight);
+  --glass-scheme: light;
+}
+/* the system asks for less transparency or more contrast: the glass is opaque and blurs nothing, in both tones */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root,
+  [data-glass] {
+    --glass-opacity: 100%;
+    --glass-opacity-strong: 100%;
+    --glass-opacity-inner: 100%;
+    --glass-blur: 0px;
+  }
 }

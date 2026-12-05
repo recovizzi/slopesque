@@ -8,11 +8,12 @@ import { addLayer, editText, removeLayers, TEXT_MAX } from '@slopesque/draw';
 import type { Written } from './engine/types';
 import { useEditor } from './store/context';
 import type { EditorStore } from './store/store';
+import { frameDoc } from './store/levels';
 
 /** The operation a writing ends with; true when the document changed (or was asked to). */
 export function commitWritten(store: EditorStore, w: Written): boolean {
   const s = store.getState();
-  const doc = s.history.present;
+  const doc = frameDoc(s);
   const { layer } = w;
   const empty = !layer.text.trim();
   const select = w.chosen ? [layer.id] : undefined;

@@ -22,7 +22,7 @@ function mount(doc: DrawDocument = withRects(2), chosen = 1, editorKey = () => {
       </div>
     </EditorContext>,
   );
-  const present = () => store.getState().history.present;
+  const present = () => store.getState().history.present.doc;
   return { store, present, shape: (i = 0) => present().layers[i] as ShapeLayer };
 }
 

@@ -1,9 +1,10 @@
 // The DrawEngine on Fabric.js 7 (design.md § 6): the interactive canvas — its canvases made by Fabric and put into the
-// editor's host, sized to it × devicePixelRatio (retina scaling) —, the board painted around the layers (board.ts),
-// the layers reconciled with the document (scene.ts), the view (view.ts), the selection's gestures (gestures.ts), the
-// pointer (pointer.ts), the points mode (points.ts), the writing of a text (text.ts), what a tool previews
-// (preview.ts) and what lies at a point (probe.ts). One write direction: the engine reports, the editor writes the
-// document, `show` brings the objects in line.
+// editor's host, sized to it × devicePixelRatio (retina scaling) —, what is painted around the layers (painting.ts:
+// the board, the rest of the project around a composition, an evolving layer's way), the layers reconciled with the
+// level shown on its frame (scene.ts), the view (view.ts), the selection's gestures (gestures.ts), the pointer
+// (pointer.ts), the points mode (points.ts), the writing of a text (text.ts), what a tool previews (preview.ts) and
+// what lies at a point (probe.ts). One write direction: the engine reports, the editor writes the document, `show`
+// brings the objects in line.
 import { ActiveSelection, Canvas, FabricObject } from 'fabric';
 import type { DrawDocument, Guide, Id, Pt, TextLayer } from '@slopesque/draw';
 import type {
@@ -14,18 +15,18 @@ import type {
   EnginePointer,
   EngineTheme,
   Preview,
+  RestView,
   Snapper,
   ViewControl,
 } from '../engine/types';
 import type { DrawBlobs } from '../types';
-import { paintBoard, paintOver } from './board';
 import type { BuildContext } from './build';
 import type { CellCache } from './frames';
 import { attachGestures } from './gestures';
 import { handles } from './handles';
-import type { ImageCache } from './images';
-import { paintMarks } from './marks';
-import { attachPointer } from './pointer';
+import type { KitCaches } from './index';
+import { attachPainting } from './painting';
+import { attachPointer, cursorOf } from './pointer';
 import { PointsMode } from './points';
 import { PreviewLayers } from './preview';
 import { hitLayer, sampleColour } from './probe';
@@ -53,6 +54,7 @@ export class FabricEngine implements DrawEngine {
   private previewed: PreviewLayers | null = null;
   private readonly cells: CellCache;
   private onionOn = false;
+  private restView: RestView | null = null;
 
   readonly view: ViewControl = {
     get: () => this.fview?.get() ?? { zoom: 1 },
@@ -64,8 +66,8 @@ export class FabricEngine implements DrawEngine {
     setFrame: r => this.fview?.setFrame(r),
   };
 
-  constructor(images: ImageCache, cells: CellCache) {
-    this.ctx = { blobs: new Map(), images };
+  constructor({ images, cells, comps }: KitCaches) {
+    this.ctx = { blobs: new Map(), images, comps };
     this.cells = cells;
   }
 
@@ -90,19 +92,18 @@ export class FabricEngine implements DrawEngine {
     this.scene = new LayerScene(canvas, this.ctx, () => this.onion(this.onionOn));
     const previewed = new PreviewLayers(canvas, this.ctx);
     this.previewed = previewed;
-    canvas.on(
-      'before:render',
-      ({ ctx }) => this.doc && this.colours && paintBoard(ctx, canvas, this.doc, this.colours),
+    attachPainting(canvas, () =>
+      this.doc && this.colours
+        ? {
+            doc: this.doc,
+            theme: this.colours,
+            guides: [...this.guides, ...previewed.guides],
+            marks: previewed.marks,
+            motion: previewed.motion,
+            rest: this.restView,
+          }
+        : null,
     );
-    canvas.on('after:render', ({ ctx }) => {
-      if (ctx !== canvas.getContext() || !this.doc || !this.colours) return;
-      paintOver(ctx, canvas, this.doc, this.colours, [...this.guides, ...previewed.guides]);
-      paintMarks(ctx, canvas, previewed.marks, this.colours);
-    });
-    canvas.on('mouse:dblclick', ({ scenePoint }) => {
-      const p = { x: scenePoint.x, y: scenePoint.y };
-      this.each(l => l.doubleClick?.({ p, id: this.hit(p) }));
-    });
     attachGestures(canvas, {
       scene: this.scene,
       snapper: () => this.snap,
@@ -110,7 +111,7 @@ export class FabricEngine implements DrawEngine {
         if (g.length || this.guides.length) canvas.requestRenderAll();
         this.guides = g;
       },
-      transformed: changes => this.each(l => l.transformed?.(changes)),
+      transformed: (changes, turned) => this.each(l => l.transformed?.(changes, turned)),
       selected: ids => {
         this.wanted = ids;
         this.each(l => l.selection?.(ids));
@@ -122,6 +123,7 @@ export class FabricEngine implements DrawEngine {
       spaceHeld: () => this.held,
       view: this.fview,
       pointer: (e: EnginePointer) => this.each(l => l.pointer?.(e)),
+      doubleClick: p => this.each(l => l.doubleClick?.({ p, id: this.hit(p) })),
     });
     this.points = new PointsMode(canvas, this.scene, {
       now: () => ({ mode: this.current, space: this.held, doc: this.doc, wanted: this.wanted, theme: this.colours }),
@@ -170,7 +172,7 @@ export class FabricEngine implements DrawEngine {
     this.writer?.end(); // a new document ends a writing (reported once Fabric is done)
     this.doc = doc;
     this.ctx.blobs = blobs;
-    this.ctx.anim = doc.timeline ? { doc, frame, onion: this.onionOn, cells: this.cells } : undefined;
+    this.ctx.anim = { doc, frame: doc.timeline ? frame : null, onion: this.onionOn, cells: this.cells };
     if (!this.canvas || !this.scene || !this.fview) return;
     this.fview.setBoard(doc.canvas.width, doc.canvas.height);
     const scene = this.scene;
@@ -187,6 +189,11 @@ export class FabricEngine implements DrawEngine {
   onion(on: boolean) {
     this.onionOn = on;
     if (this.doc) this.show(this.doc, this.ctx.blobs, this.ctx.anim?.frame ?? null);
+  }
+
+  rest(view: RestView | null) {
+    this.restView = view;
+    this.canvas?.requestRenderAll();
   }
 
   mode(m: EngineMode) {
@@ -287,14 +294,7 @@ export class FabricEngine implements DrawEngine {
     const selecting = this.current.kind === 'select' && !this.held;
     canvas.selection = selecting;
     canvas.skipTargetFind = !selecting && !this.writer?.writing(); // a writer is found (alone, out of select mode)
-    const m = this.current;
-    canvas.defaultCursor = this.held
-      ? 'grab'
-      : m.kind === 'pointer'
-        ? m.cursor
-        : m.kind === 'text'
-          ? 'text'
-          : 'default';
+    canvas.defaultCursor = cursorOf(this.current, this.held);
     canvas.setCursor(canvas.defaultCursor);
   }
 }

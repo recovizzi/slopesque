@@ -118,7 +118,7 @@ export async function gifRange(p) {
   const text = app.locator('.draw-layer', { hasText: 'Texte' }).first();
   check(await until(async () => (await text.count()) === 1), 'draw: a text layer written on the GIF');
   await text.getByRole('button', { name: 'Actions du calque' }).click();
-  await f.getByRole('menuitem', { name: /^Visible sur la sélection/ }).click();
+  await f.getByRole('group', { name: 'Visible' }).getByRole('menuitem', { name: 'sur la sélection' }).click();
   const span = text.locator('.draw-span');
   const ends = async () => [
     await span.getByRole('button', { name: /^Première image du calque/ }).getAttribute('aria-label'),
@@ -126,7 +126,7 @@ export async function gifRange(p) {
   ];
   check(
     await until(async () => (await ends())[0]?.endsWith(': 8') && (await ends())[1]?.endsWith(': 10')),
-    `draw: « Visible sur la sélection » — the span bar runs from 8 to 10 (${(await ends()).join(' / ')})`,
+    `draw: « Visible : sur la sélection » — the span bar runs from 8 to 10 (${(await ends()).join(' / ')})`,
   );
   await shot(p.page, '77b-draw-anim-span');
   const before = (await layerNames(app)).length;
@@ -140,6 +140,34 @@ export async function gifRange(p) {
     ),
     'draw: « Mixer dans l’animation » — the text layer is gone from the list, mixed into the frames',
   );
+
+  // the scope: « Image », a duration on the current frame only, then « Aussi sur : toutes » reaches the others
+  await strip(app).getByRole('group', { name: 'Agir sur' }).getByRole('button', { name: 'Image' }).click();
+  await strip(app).getByRole('button', { name: 'Actions sur la sélection' }).click();
+  await f.getByRole('menuitem', { name: /^Durée/ }).click();
+  await f.getByRole('dialog').getByRole('textbox').fill('250');
+  await f.getByRole('dialog').getByRole('button', { name: 'Appliquer' }).click();
+  const chip = strip(app).getByRole('group', { name: 'Aussi sur' });
+  check(
+    await until(async () => (await chip.count()) === 1),
+    'draw: « Aussi sur » is offered after a duration on one frame',
+  );
+  await chip.getByRole('button', { name: 'toutes' }).click();
+  check(
+    await until(async () => (await strip(app).locator('.draw-frame-ms').allInnerTexts()).every(t => t === '250')),
+    'draw: « Aussi sur : toutes » gives the same duration to every frame',
+  );
+  // back to 100 ms on every frame (the outputs below read them), « Toutes » then « Sélection » again
+  await strip(app).getByRole('group', { name: 'Agir sur' }).getByRole('button', { name: 'Toutes' }).click();
+  await strip(app).getByRole('button', { name: 'Actions sur la sélection' }).click();
+  await f.getByRole('menuitem', { name: /^Durée/ }).click();
+  await f.getByRole('dialog').getByRole('textbox').fill('100');
+  await f.getByRole('dialog').getByRole('button', { name: 'Appliquer' }).click();
+  check(
+    await until(async () => (await strip(app).locator('.draw-frame-ms').allInnerTexts()).every(t => t === '100')),
+    'draw: scope « Toutes » — « Durée… » reaches every frame at once',
+  );
+  await strip(app).getByRole('group', { name: 'Agir sur' }).getByRole('button', { name: 'Sélection' }).click();
   return app;
 }
 

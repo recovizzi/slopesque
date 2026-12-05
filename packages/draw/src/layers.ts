@@ -1,5 +1,5 @@
 // New layers, one factory per kind: a fresh id, the next default name (« Rectangle 3 »), the transform at the given
-// centre, no mask, no effect, visible on every frame; the paints from the document's two colours by Paint's rule
+// centre, no mask, no effect, visible on every frame, no evolution; the paints from the document's two colours by Paint's rule
 // (palette.ts, COLOUR_RULE). Adding one to the document is `addLayer` (its limit is the profile's).
 import { newId } from './ids.js';
 import { transformAt } from './geometry/matrix.js';
@@ -7,17 +7,21 @@ import { LAYER_NAMES, nextName, SHAPE_NAMES } from './names.js';
 import { inkColour } from './palette.js';
 import type {
   BlobId,
+  CompLayer,
   DrawDocument,
   FontKey,
   FramesLayer,
   ImageLayer,
   InkLayer,
+  Layer,
   LayerBase,
   Path,
+  Playback,
   ShapeKind,
   ShapeLayer,
   Stroke,
   TextLayer,
+  Timeline,
   Transform,
   VectorLayer,
   ZoneLayer,
@@ -47,6 +51,7 @@ function base(doc: DrawDocument, name: string, at: Placement, bare = false): Lay
     mask: [],
     effects: [],
     span: null,
+    motion: null,
   };
 }
 
@@ -128,3 +133,15 @@ export const makeZone = (
   s: { shape: ZoneLayer['shape']; w: number; h: number; mode: ZoneLayer['mode']; amount: number },
   at: Placement,
 ): ZoneLayer => ({ ...base(doc, LAYER_NAMES.zone, at), kind: 'zone', ...s });
+
+/** A composition of these layers and this timeline (its frame ids new in the document), neutral: at the canvas'
+ *  centre, unturned, scale 1 — its matrix the identity, nothing moves (levels/tree.ts, `compMatrix`); named `name`,
+ *  else « Composition 1 »… (`ops/comp.ts`, M9c, makes one from chosen layers). */
+export function makeComp(
+  doc: DrawDocument,
+  s: { layers: Layer[]; timeline: Timeline; playback: Playback },
+  name?: string,
+): CompLayer {
+  const b = base(doc, LAYER_NAMES.comp, { x: doc.canvas.width / 2, y: doc.canvas.height / 2 });
+  return { ...b, name: name ?? b.name, kind: 'comp', ...s };
+}

@@ -3,11 +3,12 @@
 // « 150 images au plus », « 20 s au plus », « 800 px au plus pour une animation », « Ce projet dépasse 40 Mo. » —, « Fermer », and for the layers'
 // limit « Mixer… »: it chooses the layers of the kind that could not be added, when there are several and the profile
 // mixes, and opens their « ⋯ » (its first entry: « Mixer »); for a canvas too large to animate, « Réduire à 800 px »
-// (anim/animate.ts). An animation refused as such says nothing here.
+// (anim/animate.ts; a composition's: levels/actions.ts, its notice's `retry`). An animation refused as such says
+// nothing here.
 import type { DrawDocument, EditorProfile, LayerKind, Refusal } from '@slopesque/draw';
 import { Button, Glass } from '../../../../design';
 import { animate } from '../anim/animate';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
 
 /** The layers « Mixer… » chooses: those of the kind that could not be added, when it is worth mixing them. */
 export function mixCandidates(doc: DrawDocument, profile: EditorProfile, kind: LayerKind | null) {
@@ -21,6 +22,8 @@ export function refusalLabel(r: Refusal): string | null {
   switch (r.kind) {
     case 'layers':
       return `${r.limit} calques au plus (${r.count}/${r.limit})`;
+    case 'allLayers':
+      return `${r.limit} calques au plus dans le projet (${r.count}/${r.limit})`;
     case 'inkStrokes':
       return `${r.limit} traits au plus (${r.count}/${r.limit})`;
     case 'frames':
@@ -31,7 +34,18 @@ export function refusalLabel(r: Refusal): string | null {
       return `${r.limit} px au plus pour une animation`;
     case 'bytes':
       return `Ce projet dépasse ${Math.round(r.limit / (1024 * 1024))} Mo.`;
+    case 'depth':
+      return `${r.limit} niveaux de composition au plus`;
+    case 'steps':
+      return `${r.limit} étapes au plus`;
+    case 'between':
+      return 'Image intermédiaire — modifiez le Début ou la Fin';
+    case 'locked':
+      return 'Un calque est verrouillé';
+    case 'spans':
+      return 'Plages différentes';
     case 'animation':
+    case 'comp':
       return null;
   }
 }
@@ -40,10 +54,11 @@ export function LimitNote() {
   const store = useEditorStore();
   const notice = useEditor(s => s.notice);
   const profile = useEditor(s => s.profile);
-  const doc = useDoc();
+  const doc = useFrameDoc();
   const label = notice && refusalLabel(notice.refusal);
-  if (!notice || !label) return null;
-  const mix = notice.refusal.kind === 'layers' ? mixCandidates(doc, profile, notice.adding) : [];
+  if (!notice || !label || notice.refusal.kind === 'between') return null; // between two steps: motion/BetweenChip.tsx
+  const layers = notice.refusal.kind === 'layers' || notice.refusal.kind === 'allLayers';
+  const mix = layers ? mixCandidates(doc, profile, notice.adding) : [];
   const close = () => store.getState().set({ notice: null });
   return (
     <Glass className="draw-notice" role="status">
@@ -53,7 +68,7 @@ export function LimitNote() {
           Fermer
         </Button>
         {notice.refusal.kind === 'side' && (
-          <Button tone="glass" icon="resize" onClick={() => animate(store, true)}>
+          <Button tone="glass" icon="resize" onClick={notice.retry ?? (() => animate(store, true))}>
             Réduire à {notice.refusal.limit} px
           </Button>
         )}

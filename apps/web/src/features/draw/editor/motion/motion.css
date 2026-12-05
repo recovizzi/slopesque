@@ -1,0 +1,140 @@
+/* The evolution in the editor (features/draw/editor/motion, add-draw-motion § 11): the banner above the board, centred
+   over the free area (between the tools and the layers, under the title's row), compact in a narrow or low panel;
+   the menus of its passage and of a text's mode, an ease's small curve; the pastille of an edit refused between two
+   steps, over the bottom of the board; the ◆ of the steps on a layer's span bar and the line between them. */
+
+/* the banner: centred over the free area, the row under the title */
+.draw-banner-place {
+  position: absolute;
+  top: var(--draw-row);
+  left: var(--draw-row);
+  right: var(--draw-layers-room);
+  display: flex;
+  justify-content: safe center; /* wider than the area: from its left, never under the tools */
+  pointer-events: none;
+}
+.draw-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-height: var(--draw-bar);
+  padding: var(--space-1) var(--space-2);
+  border-radius: calc(var(--draw-bar) / 2);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  pointer-events: auto;
+  animation: draw-rise var(--duration) ease-out;
+}
+/* its parts keep their size: too wide for the area, the banner goes on a second row */
+.draw-banner > * {
+  flex: none;
+}
+.draw-banner-steps {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+.draw-banner-note {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+/* a narrow panel: the banner under the history's row, right of the tools, left of the edge */
+.draw-editor.is-narrow .draw-banner-place {
+  right: var(--draw-edge);
+}
+
+/* its menus (their heads: the strip's menus', anim/strip.css): the number of turns, an ease's curve */
+.draw-banner-menu {
+  min-width: 220px;
+}
+.draw-banner-turns {
+  min-width: 2ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.draw-ease-curve {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the pastille « Image intermédiaire — modifiez le Début ou la Fin »: over the bottom of the free area */
+.draw-between-place {
+  position: absolute;
+  bottom: calc(var(--draw-row) + var(--space-4));
+  left: var(--draw-row);
+  right: var(--draw-layers-room);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.draw-editor.is-narrow .draw-between-place {
+  right: var(--draw-edge);
+  bottom: calc(var(--draw-row) + var(--draw-bar) + var(--draw-edge) + var(--space-4));
+}
+.draw-between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-6);
+  border-radius: var(--radius-xl);
+  font-size: var(--text-sm);
+  pointer-events: auto;
+  animation: draw-rise var(--duration) ease-out;
+}
+
+/* the ◆ of the steps on a span bar (anim/SpanBar.tsx), above its ends, and the line from the first to the last */
+.draw-steps-line {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--from) * 100%);
+  right: calc((1 - var(--to)) * 100%);
+  height: 2px;
+  background: var(--accent);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.draw-step-mark {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--at) * 100%);
+  z-index: var(--z-raised);
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: 1px;
+  background: var(--glass-ink);
+  transform: translate(-50%, -50%) rotate(45deg);
+  cursor: grab;
+  touch-action: none;
+}
+.draw-step-mark[aria-pressed='true'] {
+  border-color: var(--glass-ink);
+  background: var(--accent);
+}
+.draw-step-mark:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw-banner,
+  .draw-between {
+    animation: none;
+  }
+}

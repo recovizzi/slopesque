@@ -7,13 +7,16 @@
 import type {
   Cell,
   DrawDocument,
+  FrameRecipe,
   FramesLayer,
   Guide,
   Id,
   Layer,
+  Matrix,
   NodeRef,
   PathNode,
   Pt,
+  RecipeStep,
   Rect,
   Rgba,
   SnapResult,
@@ -31,6 +34,8 @@ export interface EngineTheme {
   /** A transparent background's checkerboard. */
   checkA: string;
   checkB: string;
+  /** Under the rest of the project, in a composition (faded at 30 % on it). */
+  paper: string;
   grid: string;
   gridStrong: string;
   /** The smart guides. */
@@ -64,6 +69,19 @@ export interface PreviewMark {
   fill: boolean;
 }
 
+/** An evolving layer's way, shown on one of its steps (add-draw-motion § 5.1, § 11; motion/model.ts makes it,
+ *  fabric/motion.ts paints it over the layers, in the theme's colours). The other step's ghost is a preview layer. */
+export interface MotionPreview {
+  /** The centre's trajectory, one point per frame (document px): the spacing shows the ease. */
+  path: readonly Pt[];
+  /** The rotation's arc around the layer's origin, an arrow at its end: from `from` (degrees, the layer's up being
+   *  0, clockwise), turning by `sweep` (signed, turns included: more than a turn is a circle and its `words`, « 1 tour
+   *  + 90° »). */
+  arc: { centre: Pt; radius: number; from: number; sweep: number; words: string | null } | null;
+  /** The accent border around the board (document px): the frame shown is a step. */
+  border: Rect | null;
+}
+
 /** What a tool shows while it draws, never part of the document: layers being made, the guides it snapped to, marks. */
 export interface Preview {
   layers?: readonly Layer[];
@@ -71,6 +89,22 @@ export interface Preview {
   /** Points to show with their handles, in document coordinates (the pen's path being drawn); `chosen`: the one lit. */
   nodes?: { nodes: readonly PathNode[]; chosen: number | null };
   marks?: readonly PreviewMark[];
+  /** An evolving layer's way: its trajectory, its rotation's arc, the board's border (add-draw-motion § 11). */
+  motion?: MotionPreview;
+}
+
+/** A picture of the rest of the project, in the open level's plane (document px: `box`). */
+export interface RestPicture {
+  picture: CanvasImageSource;
+  box: Rect;
+}
+
+/** In a composition, the rest of the project around it (add-draw-motion § 11, M13 renders the pictures): what lies
+ *  under it and over it, drawn at 30 % and never chosen; `hidden`: « Voir le reste » off. */
+export interface RestView {
+  under: RestPicture | null;
+  over: RestPicture | null;
+  hidden: boolean;
 }
 
 /** A node of a layer chosen with Points (its layer, its path, subpath and index: the model's NodeRef). */
@@ -121,8 +155,10 @@ export interface Written {
 }
 
 export interface EngineEvents {
-  /** A gesture on selected layers ended (moved, turned, resized). */
-  transformed?(changes: readonly TransformChange[]): void;
+  /** A gesture on selected layers ended (moved, turned, resized); `turned`: a rotation gesture's cumulative signed
+   *  angle (degrees, clockwise positive, turns included: a gesture of a turn and a quarter is 450), null for another
+   *  gesture — an evolving layer's sense and turns come from it (the model's `FrameEdit.turned`). */
+  transformed?(changes: readonly TransformChange[], turned: number | null): void;
   /** The person chose layers on the canvas (a click, a frame drawn, Maj + click). */
   selection?(ids: readonly Id[]): void;
   /** In pointer mode: the gestures of the active tool. */
@@ -147,10 +183,14 @@ export interface DrawEngine {
   /** Releases everything; the canvases leave the host at once (a StrictMode remount never meets them). */
   dispose(): Promise<void>;
   theme(theme: EngineTheme): void;
-  /** Shows this document: objects reconciled by layer id and revision. `frame`: an animation's current frame (M4). */
+  /** Shows this document — the editor gives the open level on its current frame (store/levels.ts `frameDoc`: each
+   *  evolving layer at its state there, a layer whose kind changed built again) —: objects reconciled by layer id and
+   *  revision. `frame`: the level's current frame (its animated layers' cells). */
   show(doc: DrawDocument, blobs: DrawBlobs, frame: Id | null): void;
   /** The onion skin: the frame before drawn at 30 % under the current one (an animation's frames layer). */
   onion(on: boolean): void;
+  /** In a composition: the rest of the project around the level shown (null: the project, nothing around). */
+  rest(view: RestView | null): void;
   mode(m: EngineMode): void;
   /** Chooses these layers on the canvas (without a `selection` event). */
   select(ids: readonly Id[]): void;
@@ -197,6 +237,15 @@ export interface LayersRenderOptions {
   at?: { doc: DrawDocument; frame: Id | null };
 }
 
+/** Steps of one level's recipe to draw: the level seen as a document (its stamps, canvas, assets), the recipe they
+ *  come from (its frame: the cells'), the steps, and the matrix from the level's plane to the picture's. */
+export interface RecipePart {
+  view: DrawDocument;
+  recipe: FrameRecipe;
+  steps: readonly RecipeStep[];
+  matrix: Matrix;
+}
+
 /** A picture rendered: its bytes and its pixels. */
 export interface RenderedPicture {
   blob: Blob;
@@ -216,5 +265,16 @@ export interface DrawRenderer {
   /** A cell of an animated layer — its base, then its stamps — as a PNG at the layer's w × h (a flattening, the
    *  picture a layer keeps when the animation becomes still) — add-draw-app 4.6. */
   cell(doc: DrawDocument, blobs: DrawBlobs, layer: FramesLayer, cell: Cell): Promise<RenderedPicture>;
+  /** Parts of recipes, bottom first, without a background, in `box` (px of the picture's plane) at `scale` (picture
+   *  px per plane px): a baked mix's or a frozen composition's pictures (scale 1, `type` as a mix's) —
+   *  add-draw-motion § 8. */
+  parts(
+    parts: readonly RecipePart[],
+    blobs: DrawBlobs,
+    box: Rect,
+    o: { scale: number; type: LayersRenderOptions['type'] },
+  ): Promise<RenderedPicture>;
+  /** The same, as a bitmap to draw (the rest of the project around a composition, add-draw-motion § 11). */
+  bitmap(parts: readonly RecipePart[], blobs: DrawBlobs, box: Rect, scale: number): Promise<ImageBitmap>;
   dispose(): void;
 }

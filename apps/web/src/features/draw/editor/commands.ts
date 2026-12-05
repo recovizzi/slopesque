@@ -15,6 +15,7 @@ import { runLayerCommand } from './layers/actions';
 import type { EditorStore } from './store/store';
 import { deleteChosenNode } from './tools/points';
 import { deleteChosenStroke } from './tools/ink-pick';
+import { frameDoc } from './store/levels';
 
 const GRIDS = ['off', 'hidden', 'visible'] as const;
 
@@ -27,7 +28,7 @@ export const idle = (c: Command, store: EditorStore) => c.kind === 'frames' && s
 
 export function runCommand(c: Command, store: EditorStore) {
   const s = store.getState();
-  const doc = s.history.present;
+  const doc = frameDoc(s);
   const sel = s.selection;
   switch (c.kind) {
     case 'undo':

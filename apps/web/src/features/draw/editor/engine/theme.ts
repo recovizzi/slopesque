@@ -8,6 +8,7 @@ const PROPERTIES: Readonly<Record<keyof EngineTheme, string>> = {
   boardShadow: '--draw-board-shadow',
   checkA: '--draw-check-a',
   checkB: '--draw-check-b',
+  paper: '--draw-paper',
   grid: '--draw-grid',
   gridStrong: '--draw-grid-strong',
   guide: '--draw-guide',

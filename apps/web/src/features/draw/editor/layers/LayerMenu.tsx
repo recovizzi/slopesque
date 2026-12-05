@@ -1,5 +1,6 @@
 // The « ⋯ » of a layer (spec « Calques », « Mixer, combiner, pixelliser »; the mockup's `mix` scene): on the chosen
-// layers when its row is one of several chosen, else on its layer. « Mixer en un vecteur / une image » (Ctrl+E), the
+// layers when its row is one of several chosen, else on its layer. First the compositions' entries
+// (levels/CompMenuItems.tsx), « Faire évoluer » (motion/EvolveItem.tsx), then « Mixer en un vecteur / une image / une animation » (Ctrl+E), the
 // « Combiner » row (union, soustraction, intersection, exclusion), « Pixelliser », in an animated project the frames'
 // entries (anim/LayerFrameItems.tsx: « Visible sur la sélection », « Mixer dans l'animation »), « Bloquer / Débloquer
 // les proportions » (a picture), Dupliquer, Monter, Descendre, Renommer, Supprimer — each entry as the profile and the
@@ -9,7 +10,9 @@ import { useEffect, useRef } from 'react';
 import type { BooleanOp, Id } from '@slopesque/draw';
 import { IconButton, Menu, MenuItem, type IconName } from '../../../../design';
 import { LayerFrameItems } from '../anim/LayerFrameItems';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { CompMenuItems } from '../levels/CompMenuItems';
+import { EvolveItem } from '../motion/EvolveItem';
+import { useDoc, useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { duplicateChosen, lockRatio, removeChosen, startRenaming, stepChosen } from './actions';
 import { mixLayers, pixeliseLayer } from './mix';
 import { layerMenu } from './model';
@@ -23,11 +26,12 @@ const COMBINE: readonly { op: BooleanOp; icon: IconName; label: string }[] = [
 
 export function LayerMenu({ row }: { row: Id }) {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useFrameDoc();
+  const level = useDoc();
   const selection = useEditor(s => s.selection);
   const profile = useEditor(s => s.profile);
   const box = useRef<HTMLDivElement>(null);
-  const m = layerMenu(doc, selection, row, profile);
+  const m = layerMenu(doc, selection, row, profile, level);
 
   useEffect(() => {
     box.current?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus();
@@ -43,6 +47,8 @@ export function LayerMenu({ row }: { row: Id }) {
     <div ref={box} className="draw-layer-menu">
       <Menu side="free" tone="glass" label={`Calque ${m.head}`}>
         <p className="draw-layer-menu-head">{m.head}</p>
+        <CompMenuItems ids={m.ids} onDone={() => store.getState().set({ layerMenu: null })} />
+        <EvolveItem ids={m.ids} onDone={() => store.getState().set({ layerMenu: null })} />
         {m.mix && (
           <MenuItem
             icon="mix"

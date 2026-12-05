@@ -18,10 +18,11 @@
   --draw-guide: #e0359b;
   --draw-handle: var(--surface);
   --draw-selection: color-mix(in srgb, var(--accent) 10%, transparent);
-  --draw-swatch-ring: color-mix(in srgb, var(--on-color) 70%, transparent);
+  --draw-swatch-ring: color-mix(in srgb, var(--glass-ink) 70%, transparent);
   /* the overlay's geometry */
   --draw-edge: var(--space-4);
   --draw-bar: var(--control-overlay);
+  --draw-track-min: 20px; /* the shortest track of an options bar's slider */
   --draw-row: calc(var(--draw-edge) * 2 + var(--draw-bar)); /* a bar and its margins: the top, the bottom */
   --draw-layers-width: 236px;
   --draw-layers-room: calc(var(--draw-layers-width) + var(--draw-edge) * 2);
@@ -148,8 +149,8 @@
   white-space: nowrap;
 }
 .draw-option input[type='range'] {
-  flex: none;
-  width: 56px;
+  flex: 0 1 56px; /* the tracks shrink first when the bar is short (the value beside one never does: Slider) */
+  min-width: var(--draw-track-min);
 }
 /* a compact bar's choice (option-parts.tsx): its list opens above it, towards the panel's middle */
 .draw-choice-menu {
@@ -157,7 +158,7 @@
   left: 0;
 }
 .draw-option-label {
-  opacity: 0.8;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 .draw-option-name {

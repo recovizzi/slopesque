@@ -10,23 +10,33 @@ import type {
   FontKeySchema,
   FormatKeySchema,
   InkStrokeSchema,
+  EASES,
+  KeySchema,
   LAYER_KINDS,
-  LayerSchema,
+  LeafLayerSchema,
   MaskStrokeSchema,
+  MotionSchema,
   PaletteSchema,
   PathNodeSchema,
   PathSchema,
+  PLAYBACKS,
+  PoseSchema,
   PtSchema,
   RectSchema,
   ShapeKindSchema,
+  SPINS,
   STAMP_MODES,
   StampSchema,
   StrokeSchema,
   SubpathSchema,
+  TEXT_MODES,
   TimelineSchema,
   TransformSchema,
   ViewSchema,
 } from './schema.js';
+import type { Layer } from './schema.js';
+
+export type { CompLayer, Layer } from './schema.js';
 
 export type Id = string;
 export type BlobId = string;
@@ -52,7 +62,9 @@ export type Subpath = z.infer<typeof SubpathSchema>;
 export type Path = z.infer<typeof PathSchema>;
 export type InkStroke = z.infer<typeof InkStrokeSchema>;
 export type Cell = z.infer<typeof CellSchema>;
-export type Layer = z.infer<typeof LayerSchema>;
+/** A layer without layers of its own (every kind but `comp`). */
+export type LeafLayer = z.infer<typeof LeafLayerSchema>;
+export type LeafKind = LeafLayer['kind'];
 export type LayerOf<K extends LayerKind> = Extract<Layer, { kind: K }>;
 export type VectorLayer = LayerOf<'vector'>;
 export type ShapeLayer = LayerOf<'shape'>;
@@ -64,8 +76,18 @@ export type ZoneLayer = LayerOf<'zone'>;
 /** The fields every layer kind shares. */
 export type LayerBase = Pick<
   Layer,
-  'id' | 'name' | 'hidden' | 'locked' | 'opacity' | 't' | 'mask' | 'effects' | 'span'
+  'id' | 'name' | 'hidden' | 'locked' | 'opacity' | 't' | 'mask' | 'effects' | 'span' | 'motion'
 >;
+export type Ease = (typeof EASES)[number];
+export type Spin = (typeof SPINS)[number];
+export type TextMode = (typeof TEXT_MODES)[number];
+export type Playback = (typeof PLAYBACKS)[number];
+/** A layer's state at a step of its evolution (the fields of its kind that evolve). */
+export type Pose = z.infer<typeof PoseSchema>;
+export type PoseOf<K extends LayerKind> = Extract<Pose, { kind: K }>;
+/** A step of an evolution: its frame, its pose, the options of the passage that starts at it. */
+export type MotionKey = z.infer<typeof KeySchema>;
+export type Motion = z.infer<typeof MotionSchema>;
 export type Timeline = z.infer<typeof TimelineSchema>;
 export type Frame = Timeline['frames'][number];
 export type FrameSpan = z.infer<typeof FrameSpanSchema>;

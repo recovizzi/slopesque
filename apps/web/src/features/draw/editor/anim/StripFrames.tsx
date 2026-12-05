@@ -14,12 +14,24 @@ import { useFrameThumb } from './useFrameThumb';
 /** A wheel's travel (px) for one frame. */
 const WHEEL_STEP = 40;
 
-function Cell({ frame, n, on, current }: { frame: Frame; n: number; on: boolean; current: boolean }) {
+function Cell({
+  frame,
+  n,
+  on,
+  current,
+  flash,
+}: {
+  frame: Frame;
+  n: number;
+  on: boolean;
+  current: boolean;
+  flash: boolean;
+}) {
   const store = useEditorStore();
   const thumb = useFrameThumb(frame.id);
   return (
     <Pressable
-      className={cls('draw-frame', on && 'is-on', current && 'is-current')}
+      className={cls('draw-frame', on && 'is-on', current && 'is-current', flash && 'is-flash')}
       data-frame={frame.id}
       aria-label={`Image ${n}, ${frame.ms} ms`}
       aria-current={current || undefined}
@@ -49,12 +61,14 @@ export function StripFrames() {
   const frame = useEditor(s => s.frame);
   const keys = useEditor(s => s.frameKeys);
   const playing = useEditor(s => s.playing);
+  const flash = useEditor(s => s.flash);
   const view = useRef<HTMLElement>(null);
   const row = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const frames = framesOf(doc);
   const sel = selectedFrames(doc, { frame, frameKeys: keys });
   const set = new Set(sel);
+  const flashed = new Set(flash?.frames);
   const from = frames.findIndex(f => f.id === sel[0]);
   const to = frames.findIndex(f => f.id === sel.at(-1));
   const at = frames.findIndex(f => f.id === frame);
@@ -142,7 +156,7 @@ export function StripFrames() {
         onPointerCancel={up}
       >
         {frames.map((f, i) => (
-          <Cell key={f.id} frame={f} n={i + 1} on={set.has(f.id)} current={f.id === frame} />
+          <Cell key={f.id} frame={f} n={i + 1} on={set.has(f.id)} current={f.id === frame} flash={flashed.has(f.id)} />
         ))}
         {from >= 0 && (
           <span className={cls('draw-bracket', from === to && 'is-one')}>

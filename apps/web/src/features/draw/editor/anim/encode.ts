@@ -1,8 +1,8 @@
 // The animated outputs (design.md § 9 « Encoder », add-draw-app 4.10, 6.9): each frame rendered by the renderer,
 // then either encoded as a still picture by the browser and the stills assembled by one of the model's muxers — a
 // still WebP each into one animated WebP (what is sent: the server reads it as it is), a still PNG each into one APNG
-// (a download only) —, or given as pixels to the GIF worker (gif.ts: a common palette from one frame in eight, then
-// every frame, dithered or not). Progress is a fraction from 0 to 1. A frame of 0 ms never happens: the timeline
+// (a download only) —, or given as pixels to the GIF worker (gif.ts: a common palette from one frame in eight and the
+// middle of each evolution, then every frame, dithered or not). Progress is a fraction from 0 to 1. A frame of 0 ms never happens: the timeline
 // keeps its delays between its bounds. The weight of an animated WebP is estimated from a few frames.
 import {
   muxAnimatedWebp,
@@ -18,6 +18,9 @@ import type { GifWriter } from './gif';
 /** How an animation's frames are rendered (the editor's renderer at the size asked; a test gives its own). */
 export interface FrameRendering {
   frames: readonly Frame[];
+  /** Frames the GIF's palette samples besides one in eight: the middle of each evolution (a colour passing by, lost
+   *  otherwise — motion/model.ts `middleFrames`). */
+  middles?: readonly Id[];
   /** The frame as a still picture: a WebP (quality 0.92) or a PNG. */
   picture(frame: Id, type: 'image/webp' | 'image/png'): Promise<Blob>;
   pixels(frame: Id): Promise<ImageData>;
@@ -52,12 +55,13 @@ export async function encodeApng(r: FrameRendering, onProgress?: (done: number) 
   return new Blob([muxApng(frames, { loop: 0 }).slice().buffer], { type: 'image/png' }); // APNG is served as PNG
 }
 
-/** The frames whose pixels make the GIF's palette. */
-export const gifSamples = (frames: readonly Frame[]) => frames.filter((_, i) => i % GIF_SAMPLE_EVERY === 0);
+/** The frames whose pixels make the GIF's palette: one in eight, and the middles of the evolutions. */
+export const gifSamples = (frames: readonly Frame[], middles: readonly Id[] = []) =>
+  frames.filter((f, i) => i % GIF_SAMPLE_EVERY === 0 || middles.includes(f.id));
 
 /** The GIF of the frames (`gif`: a writer of its own, closed at the end). */
 export async function encodeGif(r: FrameRendering, gif: GifWriter, onProgress?: (done: number) => void): Promise<Blob> {
-  const samples = gifSamples(r.frames);
+  const samples = gifSamples(r.frames, r.middles);
   const total = samples.length + r.frames.length;
   let done = 0;
   const step = () => onProgress?.(++done / total);

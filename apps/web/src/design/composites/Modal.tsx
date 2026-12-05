@@ -4,7 +4,7 @@
 // the other when they don't hold on a row); a line of text in it: `<p className="modal-text">`.
 // size: `sm` (380 px, the default), `md` (440), `lg` (560: the rules of a game, the activities). `tone="glass"`: a
 // window opened from an overlay on the glass (Dessin's), in the glass's colours (`.glass-tone`, glass.css: dark, its
-// text light, its fields, buttons and lists following).
+// text light, its fields, buttons and lists following) and the tone of the interface it is in (GlassTone).
 // Focus (openspec ui-library, « Accessibilité des composants »): on opening, its first control (the head's ✕ only when
 // there is no other; a control already focused by `autoFocus` keeps it); Tab and Shift+Tab go round inside it; on
 // closing, the focus goes back to what had it before (its trigger), unless it has moved elsewhere meanwhile.
@@ -15,6 +15,7 @@ import { useRef, type FormEventHandler, type ReactNode } from 'react';
 import { cls } from '../cls';
 import { focusables, useEscape, useFocusTrap, useStackedRow } from '../hooks';
 import { IconButton } from '../primitives/IconButton';
+import { useGlassTone } from './GlassTone';
 import { ScrollArea } from './ScrollArea';
 
 export type ModalSize = 'sm' | 'md' | 'lg';
@@ -57,6 +58,7 @@ export function Modal({
   tone = 'plain',
 }: ModalProps) {
   useEscape(onClose, escape);
+  const glassTone = useGlassTone();
   const [hold, trapTab] = useFocusTrap(firstControl);
 
   const head = closeButton ? (
@@ -76,6 +78,7 @@ export function Modal({
   const props = {
     ref: hold,
     className: cls('modal', size !== 'sm' && size, tone === 'glass' && 'glass-tone', className),
+    'data-glass': tone === 'glass' ? glassTone : null,
     role,
     'aria-modal': true,
     'aria-label': title,

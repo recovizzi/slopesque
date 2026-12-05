@@ -1,7 +1,9 @@
 // The strip's state following the document (store/store.ts calls it once per store): after an action, an undo or a
-// redo, the current frame and the selection's keys stay frames of the timeline (anim/selection.ts, `followFrames`);
-// and an animated document opens with its animated layer chosen (spec draw-app « Une animation depuis zéro »).
-import type { DrawDocument, Id } from '@slopesque/draw';
+// redo, the current frame and the selection's keys stay frames of the open level's timeline (anim/selection.ts,
+// `followFrames`; a move to another level sets them itself: store/level-moves.ts); and an animated document opens with
+// its animated layer chosen (spec draw-app « Une animation depuis zéro »).
+import { sameLevel, type DrawDocument, type Id } from '@slopesque/draw';
+import { levelDoc } from '../store/levels';
 import type { EditorStore } from '../store/store';
 import { followFrames } from './selection';
 
@@ -14,8 +16,8 @@ export function startSelection(doc: DrawDocument): readonly Id[] {
 
 export function followTimeline(store: EditorStore): () => void {
   return store.subscribe((next, prev) => {
-    if (next.history.present === prev.history.present) return;
-    const patch = followFrames(prev.history.present, next.history.present, next);
+    if (next.history.present.doc === prev.history.present.doc || !sameLevel(next.level, prev.level)) return;
+    const patch = followFrames(levelDoc(prev), levelDoc(next), next);
     if (patch) next.set(patch);
   });
 }

@@ -5,7 +5,8 @@
 // at most the profile's), and placed exactly on that box; a pixelised layer is rendered straight then given back its
 // angle around its centre (`applyPixelise`). The document may change while a picture renders or paper.js loads:
 // the result is then dropped (it was made from another document), and so is one that would make the project
-// weigh more than its profile allows (import/budget.ts: its notice). One mix at a time per editor.
+// weigh more than its profile allows (import/budget.ts: its notice). One mix at a time per editor. What varies in time
+// is baked (levels/bake.ts: a confirmation first).
 import {
   applyBoolean,
   applyPixelise,
@@ -28,6 +29,8 @@ import { withinBudget } from '../import/budget';
 import { combine } from '../geometry/boolean';
 import type { EditorStore } from '../store/store';
 import type { DrawBlobs } from '../types';
+import { frameDoc, levelDoc } from '../store/levels';
+import { bakeLayers } from '../levels/bake';
 
 const busy = new WeakSet<EditorStore>();
 
@@ -46,7 +49,7 @@ async function render(
 /** The result applied when the document is still the one it was made from; true when applied. */
 function settle(store: EditorStore, from: DrawDocument, doc: DrawDocument, id: Id | null, blobs?: DrawBlobs) {
   const s = store.getState();
-  if (s.history.present !== from || doc === from) return false;
+  if (frameDoc(s) !== from || doc === from) return false;
   if (!withinBudget(store, doc, blobs)) return false; // past 40 MB: its notice, the project unchanged
   if (blobs) s.addBlobs(blobs);
   return s.apply(doc, { select: id ? [id] : [] });
@@ -66,7 +69,10 @@ async function once(store: EditorStore, work: () => Promise<boolean>): Promise<b
 export const mixLayers = (store: EditorStore, ids: readonly Id[], op?: BooleanOp) =>
   once(store, async () => {
     const s = store.getState();
-    const doc = s.history.present;
+    // what varies in time is seen on the level (the frame view shows an evolving layer still): baked there
+    if (planMix(levelDoc(s), ids, s.profile, { op, measure: measureText }).kind === 'bake')
+      return bakeLayers(store, ids);
+    const doc = frameDoc(s);
     const plan = planMix(doc, ids, s.profile, { op, measure: measureText });
     switch (plan.kind) {
       case 'refused':
@@ -85,6 +91,8 @@ export const mixLayers = (store: EditorStore, ids: readonly Id[], op?: BooleanOp
         const r = applyRasterMix(doc, ids, { asset: made.asset, box: plan.box });
         return settle(store, doc, r.doc, r.id, made.blobs);
       }
+      case 'bake':
+        return bakeLayers(store, ids);
     }
   });
 
@@ -92,7 +100,7 @@ export const mixLayers = (store: EditorStore, ids: readonly Id[], op?: BooleanOp
 export const pixeliseLayer = (store: EditorStore, id: Id) =>
   once(store, async () => {
     const s = store.getState();
-    const doc = s.history.present;
+    const doc = frameDoc(s);
     const plan = planPixelise(doc, id, s.profile, measureText);
     const layer = layerById(doc, id);
     if (plan.kind === 'refused' || !layer) return false;

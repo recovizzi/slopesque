@@ -7,7 +7,8 @@
 import { makeImage } from '../layers.js';
 import { estimateText, maxScale, type TextMeasure } from '../geometry/bounds.js';
 import { layerMatrix, rad } from '../geometry/matrix.js';
-import { layerById } from '../ops/common.js';
+import { variesInTime } from '../anim/timeline.js';
+import { layerById, replaceLayers } from '../ops/common.js';
 import type { EditorProfile } from '../profile.js';
 import type { BlobId, DrawDocument, Id, ImageLayer, Layer, Path, Rect, Transform, VectorLayer } from '../types.js';
 import { centredVector, mixSources, rasterBox, type MixReason } from './plan.js';
@@ -25,16 +26,6 @@ export interface MixAsset {
 export interface MixResult {
   doc: DrawDocument;
   id: Id | null;
-}
-
-/** The layers `ids` replaced by `layer`, put where the topmost of them was. */
-export function replaceLayers(doc: DrawDocument, ids: readonly Id[], layer: Layer): DrawDocument {
-  const top = doc.layers.findLastIndex(l => ids.includes(l.id));
-  if (top < 0) return doc;
-  const below = doc.layers.slice(0, top).filter(l => ids.includes(l.id)).length;
-  const layers = doc.layers.filter(l => !ids.includes(l.id));
-  layers.splice(top - below, 0, layer);
-  return { ...doc, layers };
 }
 
 const ids = (layers: readonly Layer[]) => layers.map(l => l.id);
@@ -112,7 +103,7 @@ export function planPixelise(
   const l = layerById(doc, id);
   if (!l) return { kind: 'refused', reason: 'few' };
   if (l.locked) return { kind: 'refused', reason: 'locked' };
-  if (l.kind === 'frames') return { kind: 'refused', reason: 'frames' };
+  if (variesInTime(doc, l) || l.kind === 'comp') return { kind: 'refused', reason: 'frames' };
   if (l.kind === 'zone') return { kind: 'refused', reason: 'zone' };
   if (!profile.mix.raster) return { kind: 'refused', reason: 'disabled' };
   const t: Transform = { ...l.t, rotation: 0, flipX: false, flipY: false };
@@ -148,6 +139,7 @@ export function applyPixelise(doc: DrawDocument, id: Id, r: { asset: MixAsset; b
     mask: [],
     effects: [],
     span: l.span,
+    motion: null,
     kind: 'image',
     asset: asset.id,
     w: asset.w,

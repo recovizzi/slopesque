@@ -8,24 +8,40 @@ import { makeFrames } from '../layers.js';
 import { updateLayer, type OpResult } from '../ops/common.js';
 import type { EditorProfile } from '../profile.js';
 import type { Asset, BlobId, DrawDocument, Id, ImageLayer, Layer } from '../types.js';
+import { stillAt } from './motion.js';
+import { pruneStamps } from './reshape.js';
 import { orderedFrames, spanIndices } from './timeline.js';
+
+/** How a still document becomes animated: its frames (of the initial delay; default 1) and whether an empty animated
+ *  layer is added on top (default; « Faire évoluer » adds none: add-draw-motion design.md § 6.1). */
+export interface AnimateOptions {
+  frames?: number;
+  layer?: boolean;
+}
 
 /** A still document made animated; refused without animation in the profile, on a canvas larger than an animation's
  *  side (the editor offers to resize it first), or with no room for the animated layer. `layer`: its id (null: the
- *  document was already animated). */
-export function makeAnimated(doc: DrawDocument, profile: EditorProfile): OpResult<{ layer: Id | null }> {
+ *  document was already animated, or no layer was asked for). */
+export function makeAnimated(
+  doc: DrawDocument,
+  profile: EditorProfile,
+  o: AnimateOptions = {},
+): OpResult<{ layer: Id | null }> {
   if (doc.timeline) return { ok: true, doc, layer: null };
   const anim = profile.animation;
   if (!anim) return { ok: false, refusal: { kind: 'animation' } };
   const { width, height } = doc.canvas;
   if (Math.max(width, height) > anim.side)
     return { ok: false, refusal: { kind: 'side', limit: anim.side, width, height } };
-  if (doc.layers.length >= profile.limits.layers)
+  const withLayer = o.layer ?? true;
+  if (withLayer && doc.layers.length >= profile.limits.layers)
     return { ok: false, refusal: { kind: 'layers', limit: profile.limits.layers, count: doc.layers.length } };
-  const frame = { id: newId(), ms: anim.delay.initial };
-  const cells = { [frame.id]: { base: { from: 'blank' as const }, stamps: [] } };
+  const frames = Array.from({ length: Math.max(1, o.frames ?? 1) }, () => ({ id: newId(), ms: anim.delay.initial }));
+  if (!withLayer) return { ok: true, doc: { ...doc, timeline: { frames } }, layer: null };
+  const blank = { base: { from: 'blank' as const }, stamps: [] };
+  const cells = Object.fromEntries(frames.map(f => [f.id, blank]));
   const layer = makeFrames(doc, { w: width, h: height, source: null, cells }, { x: width / 2, y: height / 2 });
-  return { ok: true, doc: { ...doc, timeline: { frames: [frame] }, layers: [...doc.layers, layer] }, layer: layer.id };
+  return { ok: true, doc: { ...doc, timeline: { frames }, layers: [...doc.layers, layer] }, layer: layer.id };
 }
 
 /** « Visible sur la sélection »: the layer shown from the first to the last selected frame only. */
@@ -63,7 +79,9 @@ export interface RenderedAsset {
   meta: Asset;
 }
 
-/** An animation of one frame made still: no timeline, no stamps; each animated layer an image of its cell (the
+/** An animation of one frame made still: no timeline, no stamps but those the compositions' cells use; an evolving
+ *  layer its state on that frame (the frame list's actions already stop an evolution down to one step); each animated
+ *  layer an image of its cell (the
  *  rendered one, or its flattened picture; an empty cell: the layer goes), same id, name and place; spans gone (a
  *  layer that was not on the frame: hidden). Missing renders (`stillNeeds`): nothing changes. */
 export function toStill(doc: DrawDocument, rendered: Readonly<Record<Id, RenderedAsset>> = {}): DrawDocument {
@@ -71,8 +89,10 @@ export function toStill(doc: DrawDocument, rendered: Readonly<Record<Id, Rendere
   const needs = stillNeeds(doc);
   if (!frame || !needs || needs.some(id => !rendered[id])) return doc;
   const assets = { ...doc.assets };
-  const layers = doc.layers.flatMap((l): Layer[] => {
+  const layers = doc.layers.flatMap((layer): Layer[] => {
+    let l = layer;
     const hidden = l.hidden || spanIndices(doc, l) === 'none';
+    if (l.motion) l = { ...stillAt(doc, l, 0), motion: null };
     if (l.kind !== 'frames') return [l.span || hidden !== l.hidden ? { ...l, hidden, span: null } : l];
     const r = rendered[l.id];
     const c = l.cells[frame];
@@ -83,5 +103,5 @@ export function toStill(doc: DrawDocument, rendered: Readonly<Record<Id, Rendere
     const image: ImageLayer = { ...base, hidden, span: null, kind: 'image', asset, w, h, crop: null };
     return [image];
   });
-  return { ...doc, timeline: null, layers, stamps: {}, assets };
+  return pruneStamps({ ...doc, timeline: null, layers, assets });
 }
