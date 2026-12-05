@@ -445,14 +445,15 @@ sortie avec **la taille mesurée** sur le vrai rendu et la limite du serveur :
   (`[a-z0-9_]`, 2 à 24, libre dans le salon), modifiable ;
 - **Télécharger** (exigence suivante).
 
-La fenêtre MUST défiler **d'un seul tenant** : ses deux colonnes (l'aperçu et les sorties) montent et descendent
-ensemble. Une animation MUST partir en **WebP animé** ; sa taille est estimée et la carte dit quand le serveur l'allégera. Un
+Dans la fenêtre, **seule la colonne des sorties MUST défiler**, dans son propre ascenseur : l'aperçu ne bouge jamais
+quand elle défile. Quand les colonnes s'empilent (panneau étroit), l'aperçu se réduit et reste en haut, les sorties
+défilent dessous. Une animation MUST partir en **WebP animé** ; sa taille est estimée et la carte dit quand le serveur l'allégera. Un
 envoi MUST utiliser les tuyaux du chat et de la Bibliothèque (leurs limites, leurs refus dits tels quels) et confirmer
 par un Toast. Une sortie impossible (salon plein, pas de salon) MUST être grisée avec sa raison.
 
 #### Scenario: Défiler la fenêtre d'export
-- **WHEN** Léa, dans un panneau bas, fait défiler la fenêtre d'export
-- **THEN** l'aperçu et les cartes des sorties défilent ensemble
+- **WHEN** Léa, dans un panneau bas, fait défiler les sorties de la fenêtre d'export
+- **THEN** seules les cartes des sorties défilent ; l'aperçu reste à sa place
 
 #### Scenario: Ajouter un emoji
 - **WHEN** Léa exporte « Bonne nuit Inès » et choisit « Ajouter aux emoji du salon »

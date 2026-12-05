@@ -48,7 +48,7 @@ await richtextReplace({ m });
 await svg(m);
 await small(L);
 await playAndMenus(m, L);
-await exportScroll(m);
+await exportScroll(m, L);
 await bigSvg(m);
 await fromScratch(m);
 await gifRange(m);

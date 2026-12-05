@@ -4,7 +4,7 @@
 // kind of work: an animated project's cards send an animated WebP, its downloads are its own (outputs.ts).
 import type { RefObject } from 'react';
 import { FORMAT_NAMES, type FormatKey } from '@slopesque/draw';
-import { Modal, Stack } from '../../../../design';
+import { Modal, ScrollArea, Stack } from '../../../../design';
 import type { ReturnPath } from '../../../apps/open';
 import type { DrawEditorHandle, DrawInfo } from '../../editor';
 import { layersLabel } from '../model';
@@ -36,13 +36,15 @@ export function ExportWindow({ handle, name, info, format, back, onClose }: Expo
             {info.frames > 1 && ` · ${info.frames} images`}
           </p>
         </div>
-        <Stack className="dw-outs">
-          {back && <ReturnCard {...card} back={back} onDone={onClose} />}
-          <ChatCard {...card} />
-          <StickerCard {...card} />
-          <EmojiCard {...card} />
-          <DownloadCard {...card} />
-        </Stack>
+        <ScrollArea className="dw-outs-area" viewClassName="dw-outs-view">
+          <Stack className="dw-outs">
+            {back && <ReturnCard {...card} back={back} onDone={onClose} />}
+            <ChatCard {...card} />
+            <StickerCard {...card} />
+            <EmojiCard {...card} />
+            <DownloadCard {...card} />
+          </Stack>
+        </ScrollArea>
       </div>
     </Modal>
   );

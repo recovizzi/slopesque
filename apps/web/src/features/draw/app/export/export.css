@@ -1,17 +1,36 @@
 /* Dessin's export window (openspec add-draw-app, « Exporter et envoyer »; ExportWindow.tsx): the preview on its
    checkerboard (the tokens') and its line, one card per output (the forward one in the accent's tint), the weight's
-   meter under each. On a narrow panel the preview sits over the cards, which stack. */
+   meter under each. The window itself does not scroll (its body is a column of the head and the grid): the preview
+   stays where it is and only the column of cards scrolls, in a ScrollArea of its own (décision 39). On a narrow panel
+   the preview sits over the cards, smaller, and the cards still scroll under it: their buttons stay reachable. */
 .dw-export {
   --modal-width: 640px;
   --dw-export-side: 200px; /* the preview's column */
   --dw-export-pic: 200px; /* its tallest picture */
   --dw-checker: 8px;
 }
+.dw-export .modal-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 .dw-export-grid {
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   grid-template-columns: var(--dw-export-side) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: var(--space-8);
-  align-items: start;
+  margin-top: var(--space-6);
+}
+.dw-export-side {
+  align-self: start;
+}
+.dw-outs-area {
+  min-height: 0;
+}
+.dw-outs-view {
+  padding-right: var(--space-4); /* clear of the thumb */
 }
 .dw-export-preview {
   display: flex;
@@ -72,8 +91,12 @@
   white-space: nowrap;
 }
 @media (max-width: 560px) {
+  .dw-export {
+    --dw-export-pic: 96px;
+  }
   .dw-export-grid {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     gap: var(--space-5);
   }
   .dw-export-preview {

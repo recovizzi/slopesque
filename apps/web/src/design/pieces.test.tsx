@@ -86,6 +86,27 @@ describe('behaviour', () => {
     fireEvent.pointerOver(screen.getByText('rien'));
     expect(tip.hidden).toBe(true);
   });
+  test('HoverTip: a button whose menu is open has no tip; the one shown goes when its menu opens', async () => {
+    render(
+      <>
+        <HoverTip />
+        <button type="button" data-tip="Plus d’outils" aria-expanded="true">
+          ouvert
+        </button>
+        <button type="button" data-tip="Grille" aria-expanded="false">
+          fermé
+        </button>
+      </>,
+    );
+    const tip = document.querySelector<HTMLElement>('.tip')!;
+    fireEvent.pointerOver(screen.getByText('ouvert'));
+    expect(tip.hidden).toBe(true);
+    fireEvent.pointerOver(screen.getByText('fermé'));
+    expect(tip.hidden).toBe(false);
+    act(() => screen.getByText('fermé').setAttribute('aria-expanded', 'true'));
+    await act(async () => {});
+    expect(tip.hidden).toBe(true);
+  });
   test('HoverTip: a [data-tip] focused with the keyboard, its text followed, Escape and the focus gone hide it', async () => {
     render(
       <>

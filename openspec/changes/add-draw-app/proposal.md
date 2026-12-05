@@ -131,7 +131,9 @@ d'abord, `.ai-docs/apps-004/round3/`) :
 38. **Menus et popovers au-dessus de la frise** : en mode animation, le menu « Plus d'outils » ne passe plus dessous ;
     tout menu ou popover de l'habillage flotte au-dessus de l'habillage entier (ou se place dans la place libre), à
     360 px et en panneau bas aussi.
-39. **Fenêtre de téléchargement** : les deux colonnes défilent ensemble ; la colonne de droite ne reste pas fixe.
+39. **Fenêtre de téléchargement** : seule la colonne des choix défile, dans son propre ascenseur ; l'aperçu (l'autre
+    colonne) ne bouge jamais. À 360 px, où les colonnes s'empilent, l'aperçu se réduit et reste en haut, et les choix
+    défilent dessous : leurs boutons restent à portée.
 40. **Un SVG de plus de 10 calques n'est plus refusé** : à l'import il est **mixé en un seul calque** pour l'unifier
     (un vecteur composé quand c'est possible, selon les règles du mixage), et une courte note le dit.
 41. **APNG** : une animation de plus de 1000 images (la limite du serveur) bloque le choix APNG, avec sa raison ; une

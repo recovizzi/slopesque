@@ -6,7 +6,7 @@
 // It shows while the pointer is over the target or the target has the focus; the pointer elsewhere or the focus gone
 // hide it, and Escape (that one only: the panel or a window behind stays open). While shown, it follows its target's text (a duration that grows, a name added). Placed by
 // lib/floating.ts's bubbleAt: above the target (below it near the top), inside the panel's width. The tip only holds
-// text. A reply's quoted message, whole, is the chat's own bubble (features/chat/messages/Reply.tsx QuotePop).
+// text. A button with `aria-expanded="true"` (its menu is open) shows no tip. A reply's quoted message, whole, is the chat's own bubble (features/chat/messages/Reply.tsx QuotePop).
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { bubbleAt } from '../../lib/floating';
@@ -16,7 +16,8 @@ const textOf = (el: HTMLElement | SVGElement) => el.dataset.tip ?? el.dataset.na
 
 function targetOf(e: Event) {
   const t = e.target instanceof Element ? e.target.closest<HTMLElement | SVGElement>(TARGET) : null;
-  return t && textOf(t) ? t : null;
+  // a button whose menu is open has its tip no more: it would lie over the menu
+  return t && textOf(t) && t.getAttribute('aria-expanded') !== 'true' ? t : null;
 }
 
 export function HoverTip() {
@@ -54,8 +55,10 @@ export function HoverTip() {
   const target = tip?.target;
   useEffect(() => {
     if (!target) return;
-    const follow = new MutationObserver(() => setTip(t => (t ? { ...t, text: textOf(t.target) } : t)));
-    follow.observe(target, { attributeFilter: ['data-tip', 'data-names'] });
+    const follow = new MutationObserver(() =>
+      setTip(t => (t && t.target.getAttribute('aria-expanded') !== 'true' ? { ...t, text: textOf(t.target) } : null)),
+    );
+    follow.observe(target, { attributeFilter: ['data-tip', 'data-names', 'aria-expanded'] });
     return () => follow.disconnect();
   }, [target]);
   useLayoutEffect(() => {

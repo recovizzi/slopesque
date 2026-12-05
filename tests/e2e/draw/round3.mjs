@@ -1,6 +1,6 @@
 // The retours of 2026-12-05 (2), round 3 (openspec add-draw-app 7.x, décisions 37 to 41): the strip's play icon centred in
 // its button, the « Plus d'outils » menu whole and on top of the strip (wide, 360 px, a low panel), the export
-// window's two columns scrolling together, an SVG of more than 10 layers mixed into one (pasted into a project, and
+// window scrolling its outputs alone (the preview fixed), an SVG of more than 10 layers mixed into one (pasted into a project, and
 // chosen on the home).
 import { check, shot, until } from '../lib.mjs';
 import { exportWindow, openExport } from './outputs.mjs';
@@ -98,44 +98,50 @@ export async function playAndMenus(m, P) {
   }
 }
 
-export async function exportScroll(m) {
-  const app = await animation(m);
+/** The export window of an animation: only the column of outputs scrolls, the preview stays where it is. */
+async function exportColumns(p, name) {
+  const app = await animation(p);
   await strip(app).getByRole('button', { name: 'Actions sur la sélection' }).click();
-  await m.frame.getByRole('menuitem', { name: /^Dupliquer/ }).click();
-  await m.page.waitForTimeout(400);
-  await openExport(m);
-  const win = exportWindow(m.frame);
-  const tops = async () => ({
-    preview: (await win.locator('.dw-export-preview').boundingBox()).y,
-    outs: (await win.locator('.dw-outs').boundingBox()).y,
-  });
-  const body = win.locator('.modal-body');
+  await p.frame.getByRole('menuitem', { name: /^Dupliquer/ }).click();
+  await p.page.waitForTimeout(400);
+  await openExport(p);
+  const win = exportWindow(p.frame);
+  const view = win.locator('.dw-outs-view');
+  const previewTop = async () => (await win.locator('.dw-export-preview').boundingBox()).y;
   check(
-    await body.evaluate(el => el.scrollHeight > el.clientHeight),
-    'draw: the export window of a 620 px panel is taller than it shows (it scrolls)',
+    await view.evaluate(el => el.scrollHeight > el.clientHeight),
+    `draw: ${name} — the outputs are taller than their column (it scrolls)`,
   );
-  const before = await tops();
-  const w = await win.boundingBox();
-  await m.page.mouse.move(w.x + w.width * 0.8, w.y + w.height / 2); // over the right column
-  await m.page.mouse.wheel(0, 120);
-  await m.page.waitForTimeout(400);
-  const after = await tops();
-  const [dp, dout] = [before.preview - after.preview, before.outs - after.outs];
+  const before = await previewTop();
+  const v = await view.boundingBox();
+  await p.page.mouse.move(v.x + v.width / 2, v.y + v.height / 2);
+  await p.page.mouse.wheel(0, 150);
+  await p.page.waitForTimeout(400);
+  const moved = await view.evaluate(el => el.scrollTop);
+  const body = await win.locator('.modal-body').evaluate(el => el.scrollTop);
   check(
-    dp > 20 && Math.abs(dp - dout) < 1,
-    `draw: the wheel over the right column moves both columns together (${dp} px, ${dout} px)`,
+    moved > 20 && body === 0 && Math.abs((await previewTop()) - before) < 1,
+    `draw: ${name} — the wheel over the outputs scrolls them only (${moved} px), the preview and the window stay`,
   );
-  await m.page.mouse.move(w.x + 100, w.y + w.height - 20); // over the left one, under its picture
-  await m.page.mouse.wheel(0, 120);
-  await m.page.waitForTimeout(400);
-  const last = await tops();
+  await view.evaluate(el => (el.scrollTop = el.scrollHeight));
+  await p.page.waitForTimeout(300);
+  const action = win.getByRole('button', { name: 'Télécharger', exact: true }).last();
+  const [a, w] = [await action.boundingBox(), await win.boundingBox()];
   check(
-    last.preview <= after.preview && Math.abs(after.preview - last.preview - (after.outs - last.outs)) < 1,
-    'draw: and over the left column too',
+    a.y >= w.y && a.y + a.height <= w.y + w.height,
+    `draw: ${name} — scrolled to the end, « Télécharger » is inside the window`,
   );
-  await shot(m.page, '77b-draw-export-scrolled');
+  await shot(p.page, `77b-draw-export-${name.split(' ')[0]}`);
   await win.getByRole('button', { name: 'Fermer', exact: true }).click();
-  await toHome(m);
+  await toHome(p);
+}
+
+export async function exportScroll(m, P) {
+  await exportColumns(m, 'wide');
+  const q = await P.open({ w: 360, h: 620 });
+  await openApp(q.frame);
+  await exportColumns(q, '360 px');
+  await q.page.close();
 }
 
 /** An SVG of a rectangle and twelve texts (13 layers) pasted into a project, then chosen on the home. */
