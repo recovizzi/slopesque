@@ -56,7 +56,9 @@ function useToolSession(store: EditorStore, tools: readonly ToolDef[]) {
   return session;
 }
 
-type ViewProps = Omit<DrawEditorProps, 'profile' | 'document' | 'blobs' | 'past' | 'handle' | 'kit'> & { kit: FabricKit };
+type ViewProps = Omit<DrawEditorProps, 'profile' | 'document' | 'blobs' | 'past' | 'handle' | 'kit'> & {
+  kit: FabricKit;
+};
 
 function EditorView({
   kit,
