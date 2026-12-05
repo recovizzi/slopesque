@@ -103,9 +103,30 @@ valide à l'ouverture (zod) ; un document refusé ne s'ouvre pas, il est signal�
 
 Chaque geste fini (relâcher, quitter l'écriture d'un texte, valider la plume) produit **une** opération pure ; le
 nouveau document ne copie que la racine et le calque touché. L'historique garde **50 instantanés** (le profil),
-bornés aussi en **octets de blobs** retenus (≈ 150 Mo : au-delà, les plus vieux tombent) ; il n'est **pas** gardé sur
-l'appareil. Rejeté : des commandes inversibles (Mixer, les booléens et la cuisson n'ont pas d'inverse simple) ; immer
-(dix calques, des mises à jour à la main suffisent). Mesuré dans la maquette : 13 à 26 Ko par pas, < 1,5 Mo pour 50.
+bornés aussi en **octets de blobs** retenus (≈ 150 Mo : au-delà, les plus vieux tombent). Rejeté : des commandes
+inversibles (Mixer, les booléens et la cuisson n'ont pas d'inverse simple) ; immer (dix calques, des mises à jour à la
+main suffisent). Mesuré dans la maquette : 13 à 26 Ko par pas, < 1,5 Mo pour 50.
+
+**Les pas gardés avec le projet** (retours du 2026-12-05, décision 34) : les `limits.keptHistory` derniers pas
+d'annulation (10 ; 0 pour une activité qui n'en garde pas), jamais les rétablissements. Ils sont gardés en **chaîne de
+différences** qui remonte depuis le présent : chaque pas ne garde que ce qui diffère du pas suivant
+(`packages/draw` `delta.ts`), trouvé **par référence** grâce au partage structurel — ce qui est le même objet n'est
+jamais écrit, la comparaison s'arrête là. Quatre formes : la valeur entière, un objet par clé, une **liste d'objets à
+`id`** par id (calques, traits, chemins, images de la frise : l'ordre des ids et les seuls éléments changés), et des
+paires x,y **toutes décalées** (un calque d'encre se recentre sur ses traits à chaque trait : tous ses points bougent
+d'autant) gardées comme ce décalage et les quelques valeurs que l'arrondi met à part — exact, jamais approché. Les
+blobs restent ceux du projet, nommés par id : une image présente dans dix pas est gardée **une fois** ; un blob que
+seuls des pas gardés nomment est gardé (et compté), supprimé quand ils tombent. Le poids — le JSON des pas et ces blobs
+— compte dans les 40 Mo : au-delà, les plus vieux pas tombent, jamais un enregistrement n'est refusé pour eux.
+Incrémental : chaque pas a une clé stable tant que ses deux instantanés vivent (mémoïsé par instantané), d'où un
+enregistrement par pas sur l'appareil (`history`, clé `[projet, clé]`, leur ordre dans le projet) : un enregistrement
+1 s après un geste n'encode et n'écrit **que le nouveau pas**, une annulation n'en écrit aucun. À l'ouverture, chaque
+document reconstruit est vérifié par le modèle ; le premier pas qui ne se relit pas arrête la chaîne, sans rien
+bloquer. Mesuré : 10 traits de pinceau (100 points) dans un calque d'encre ≈ 10 Ko (contre 215 Ko pour dix documents
+entiers) ; 10 traits de plus sur un calque de 50 traits ≈ 110 Ko ; 10 gestes sur un projet avec une photo de 2 Mo
+≈ 2 Ko (la photo est celle du projet) — ≈ 2 Mo de plus seulement si la photo a été supprimée depuis. Rejeté : 10
+documents entiers (10 × le projet, et réécrits à chaque enregistrement) ; une différence par calque seulement (un trait
+de pinceau aurait coûté tout le calque d'encre, recentré).
 
 ### 4. L'éditeur est un composant réutilisable, l'application un consommateur
 
@@ -417,16 +438,19 @@ serveur (fusion de déclarations). Rejeté : un bus d'événements non typé ; l
 - `lib/idb.ts` : notre petite enveloppe à promesses d'IndexedDB (ouvrir avec montée de version, transaction, requête
   → promesse, lister les bases), sans dépendance : `idb` est ISC, hors des licences admises.
 - `draw/app/storage/` : une base par portée (`slp-draw:<serveur+compte>`, comme la mémoire des applications) ;
-  `projects` (clé `id` : document, méta — nom, créé, **ouvert**, enregistré, poids, calques, animé — et vignette
-  WebP 256 px ; index `openedAt`) et `blobs` (clé `[projet, BlobId]`, index `projet`). Un enregistrement est **une**
-  transaction : nouveaux blobs, projet, blobs devenus inutiles supprimés. Un blob est propre à son projet (supprimer
+  `projects` (clé `id` : document, méta — nom, créé, **ouvert**, enregistré, poids, calques, animé —, vignette
+  WebP 256 px, ordre des pas gardés ; index `openedAt`), `blobs` (clé `[projet, BlobId]`, index `projet`) et, depuis
+  la version 2 de la base, `history` (clé `[projet, clé du pas]`, index `projet` : les pas gardés, § 3 ; une base
+  de version 1 s'ouvre, ses projets sans pas). Un enregistrement est **une** transaction : nouveaux blobs, projet,
+  nouveaux pas, blobs et pas devenus inutiles supprimés. Un blob est propre à son projet (supprimer
   un projet = supprimer ses blobs).
 - Règles : 10 projets (le 11e demande d'en supprimer un, le plus anciennement ouvert proposé) ; 30 jours après la
   dernière **ouverture** ; 40 Mo par projet ; `navigator.storage.persist()` au premier projet ; sur l'accueil, la
   place prise par **les projets eux-mêmes** (leurs poids et leurs vignettes, pas `estimate()` : celui-ci compte toute
   l'origine de l'extension — caches du chat, mémoire des applications — et dirait « 18 Mo » pour 2 Mo de projets) ;
-  enregistrement 1 s après le dernier changement, à `pagehide` (et la page cachée), à « Enregistrer » et à la
-  fermeture de l'éditeur ou de l'application ; images importées en WebP 0,90, côté ≤ 2048 et ≤ 2 × le plus grand côté
+  enregistrement automatique (décision 27, sans bouton) 1 s après le dernier changement, à `pagehide` (et la page
+  cachée), à la fermeture de l'éditeur ou de l'application, et tout de suite à Ctrl+S (un Toast le confirme) ou à
+  « Réessayer » ; son état sous le nom du projet ; images importées en WebP 0,90, côté ≤ 2048 et ≤ 2 × le plus grand côté
   de la planche. `QuotaExceededError` → message, le travail reste en mémoire et part au prochain essai ; IndexedDB
   absente ou refusée (fenêtre privée de Firefox) → projets en mémoire seulement (le même contrat, `MemoryProjects`),
   dit clairement.

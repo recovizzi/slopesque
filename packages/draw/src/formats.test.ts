@@ -43,6 +43,7 @@ describe('profile', () => {
       side: MAX_SIDE,
       history: 50,
       historyBytes: 150 * 1024 * 1024,
+      keptHistory: 10,
       inkStrokes: 500,
     });
     expect(ANIM_LIMITS).toMatchObject({ side: 800, frames: 150, ms: 20_000, pixels: 40e6, modestPixels: 20e6 });

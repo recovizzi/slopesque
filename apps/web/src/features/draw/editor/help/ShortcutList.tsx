@@ -3,8 +3,16 @@ import type { EditorProfile } from '@slopesque/draw';
 import type { ToolDef } from '../tools/types';
 import { shortcutGroups } from './shortcuts';
 
-export function ShortcutList({ profile, tools }: { profile: EditorProfile; tools: readonly ToolDef[] }) {
-  return shortcutGroups(profile, tools).map(g => (
+export function ShortcutList({
+  profile,
+  tools,
+  saves,
+}: {
+  profile: EditorProfile;
+  tools: readonly ToolDef[];
+  saves: boolean;
+}) {
+  return shortcutGroups(profile, tools, saves).map(g => (
     <div key={g.title} className="draw-keys-group">
       <h4>{g.title}</h4>
       <dl className="draw-keys">

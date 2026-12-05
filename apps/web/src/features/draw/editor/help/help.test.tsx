@@ -28,7 +28,7 @@ function open(profile: EditorProfile, help: boolean | 'keys' = true) {
   store.getState().set({ help });
   render(
     <EditorContext value={store}>
-      <HelpWindow tools={toolsFor(profile)} />
+      <HelpWindow tools={toolsFor(profile)} saves />
     </EditorContext>,
   );
   return within(screen.getByRole('dialog', { name: 'Dessin — l’aide' }));
@@ -37,8 +37,11 @@ const titles = (w: ReturnType<typeof open>) => w.getAllByRole('heading', { level
 
 describe('the sections', () => {
   test('the principle, a section per tool of the profile, the parts it has, the shortcuts', () => {
-    const t = titles(open(FULL_PROFILE));
+    const w = open(FULL_PROFILE);
+    const t = titles(w);
     expect(t[0]).toBe('Le principe');
+    expect(w.getByText(/les 10 derniers restent avec le dessin/)).toBeTruthy();
+    expect(w.getByText('Enregistrer tout de suite')).toBeTruthy(); // the host saves (`saves`)
     for (const name of ['Sélection', 'Formes', 'Main', 'Loupe']) expect(t).toContain(name);
     for (const name of [
       'Les calques',
@@ -69,7 +72,7 @@ describe('the sections', () => {
     const store = storeOf(blank());
     render(
       <EditorContext value={store}>
-        <HelpWindow tools={toolsFor(FULL_PROFILE)} />
+        <HelpWindow tools={toolsFor(FULL_PROFILE)} saves={false} />
       </EditorContext>,
     );
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -92,6 +95,13 @@ describe('the shortcuts', () => {
     expect(rows(BARE)).not.toContain('Ctrl+’');
     expect(rows(BARE)).not.toContain('Entrée');
     expect(rows(BARE)).not.toContain('Ctrl+E');
+  });
+
+  test('Ctrl+S only when the host saves', () => {
+    expect(rows(FULL_PROFILE)).not.toContain('Ctrl+S');
+    expect(shortcutGroups(FULL_PROFILE, toolsFor(FULL_PROFILE), true).flatMap(g => g.rows.map(r => r.keys))).toContain(
+      'Ctrl+S',
+    );
   });
 
   test('every listed key that has a command is one the editor answers', () => {

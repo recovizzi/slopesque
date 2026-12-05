@@ -1,17 +1,18 @@
 // Saving a project (openspec add-draw-app, « Enregistrement »): by itself 1 s after the last change, when the panel
-// hides or closes (`pagehide`, the page hidden), when the editor closes or the app goes, and at once on
-// « Enregistrer ». One save at a time, in order; its thumbnail (WebP, 256 px) from the editor's handle. A failure (a
-// full device, 40 MB) is said in the title and the work stays in memory: the next change or « Enregistrer » tries again.
+// hides or closes (`pagehide`, the page hidden), when the editor closes or the app goes, and at once on Ctrl+S or
+// « Réessayer » (`flush`). No button: the state is said under the project's name (ProjectTitle). One save at a time,
+// in order: the document and its kept undo steps (the editor's newest; storage/ fits them in the 40 MB), its thumbnail
+// (WebP, 256 px) from the editor's handle. A failure (a full device, 40 MB) is said with its reason and the work stays
+// in memory: the next change, Ctrl+S or « Réessayer » tries again.
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
 import type { DrawDocument } from '@slopesque/draw';
 import type { DrawBlobs, DrawEditorHandle } from '../editor';
-import { asStorageError, type ProjectStore } from './storage';
+import { asStorageError, type ProjectStore, type StorageError, type Work } from './storage';
 
 export const SAVE_DELAY_MS = 1000;
 export const THUMB_SIDE = 256;
 
 export type SaveState = { kind: 'saved' } | { kind: 'saving' } | { kind: 'failed'; message: string };
-export type Work = { doc: DrawDocument; blobs: DrawBlobs };
 
 /** The project's thumbnail, or undefined (the one kept) when the editor can't render. */
 async function thumbOf(handle: DrawEditorHandle | null) {
@@ -32,31 +33,36 @@ export function useSaver(
   const [state, setState] = useState<SaveState>({ kind: 'saved' });
   const pending = useRef<Work | null>(unsaved);
   const timer = useRef(0);
-  const chain = useRef<Promise<void>>(Promise.resolve());
+  const chain = useRef<Promise<unknown>>(Promise.resolve());
 
-  /** Saves what changed (now), after the save running; resolves once it is written (or failed). */
-  const flush = useCallback(() => {
+  /** Saves what changed (now), after the save running; resolves once it is written: null, or why it failed (the
+   *  work then kept for the next try). Nothing to save: null, after the save running. */
+  const flush = useCallback((): Promise<StorageError | null> => {
     clearTimeout(timer.current);
-    chain.current = chain.current.then(async () => {
+    const run = chain.current.then(async () => {
       const work = pending.current;
-      if (!work) return;
+      if (!work) return null;
       pending.current = null;
       setState({ kind: 'saving' });
       try {
-        await store.save(id, work.doc, work.blobs, await thumbOf(handle.current));
+        await store.save(id, work, await thumbOf(handle.current));
         setState(pending.current ? { kind: 'saving' } : { kind: 'saved' });
+        return null;
       } catch (e) {
-        pending.current ??= work; // kept in memory: tried again at the next change or « Enregistrer »
-        setState({ kind: 'failed', message: asStorageError(e).message });
+        pending.current ??= work; // kept in memory: tried again at the next change, Ctrl+S or « Réessayer »
+        const failure = asStorageError(e);
+        setState({ kind: 'failed', message: failure.message });
+        return failure;
       }
     });
-    return chain.current;
+    chain.current = run;
+    return run;
   }, [store, id, handle]);
 
   /** A step of the editor: saved 1 s after the last one. */
   const change = useCallback(
-    (doc: DrawDocument, blobs: DrawBlobs) => {
-      pending.current = { doc, blobs };
+    (doc: DrawDocument, blobs: DrawBlobs, past: readonly DrawDocument[]) => {
+      pending.current = { doc, blobs, past };
       setState({ kind: 'saving' });
       clearTimeout(timer.current);
       timer.current = window.setTimeout(() => void flush(), SAVE_DELAY_MS);

@@ -17,9 +17,9 @@ export function plus(doc: DrawDocument, layer: Layer): DrawDocument {
   return r.doc;
 }
 
-/** A document of n rectangles (100 × 50 at x = 100·i + 100, y = 100). */
-export function withRects(n: number): DrawDocument {
-  let d = blank();
+/** A document of n rectangles (100 × 50 at x = 100·i + 100, y = 100), over `start`'s layers. */
+export function withRects(n: number, start = blank()): DrawDocument {
+  let d = start;
   for (let i = 0; i < n; i++)
     d = plus(d, makeShape(d, { shape: 'rect', w: 100, h: 50, strokeWidth: 2 }, { x: 100 * i + 100, y: 100 }));
   return d;

@@ -452,9 +452,11 @@ deux, et `scripts/draw-boundaries.mjs` (le lint du web) garde la frontière.
 
 **L'éditeur** (`draw/editor/`) est un composant réutilisable : un hôte lui donne un `EditorProfile` (les outils, les
 limites, les formats, l'animation, le mixage, les effets, les entrées permises : ce que l'éditeur montre et ce que les
-opérations du modèle acceptent ; `FULL_PROFILE` est celui de l'application), un document et ses blobs, et ses
-rappels — `DrawEditorProps` dans `types.ts` : `onChange(doc, blobs)` après chaque pas, `onClose`, `onSave`, des
-emplacements `title` et `send` (le rond « envoyer » de l'hôte), `onMessage`. Il rend une poignée, `DrawEditorHandle` :
+opérations du modèle acceptent ; `FULL_PROFILE` est celui de l'application), un document, ses pas d'annulation gardés
+(`past`) et ses blobs, et ses rappels — `DrawEditorProps` dans `types.ts` : `onChange(doc, blobs, past)` après chaque
+pas (`past` : les `limits.keptHistory` derniers pas que l'hôte peut garder avec l'œuvre), `onClose`, `onSaveShortcut`
+(Ctrl+S : l'hôte enregistre, l'éditeur ne sait rien du stockage), des emplacements `title` et `send` (le rond
+« envoyer » de l'hôte), `onMessage`. Il rend une poignée, `DrawEditorHandle` :
 `document()`, `info()`, `still()`, `animation()` / `animationWeight()`, `svg()`. Il n'importe ni `draw/app/`, ni `app/`
 (store, réseau), ni une autre fonctionnalité : une activité de dessin le montera avec son profil et son bouton. Un store
 zustand **par instance** (`store/`, donné par un contexte : `useEditor(sélecteur)`) tient l'historique du modèle, la
@@ -487,11 +489,13 @@ dans un lien) est lu en chemins, textes (`svg-text.ts`, police par `fonts/match.
 gardées par `svg-images.ts`) ; `place-svg.ts` les met en calques : images, vecteur, textes, du bas vers le haut.
 
 **L'application** (`draw/app/`) consomme l'éditeur : `DrawApp` (le point d'entrée du registre des applications),
-l'accueil, la fenêtre de création (format, « Animation », fond), `useSaver` (enregistrement 1 s après le dernier
-changement, à `pagehide`, à « Enregistrer », à la fermeture), `export/` (la fenêtre d'export : `outputs.ts` — chat,
+l'accueil, la fenêtre de création (format, « Animation », fond), `useSaver` (enregistrement automatique : 1 s après le
+dernier changement, à `pagehide`, à la fermeture, tout de suite à Ctrl+S et à « Réessayer » ; l'état sous le nom du
+projet, `ProjectTitle`), `export/` (la fenêtre d'export : `outputs.ts` — chat,
 sticker, emoji, téléchargements —, `send.ts`). Le stockage (`storage/`) : `lib/idb.ts` (notre enveloppe à promesses),
 `projectsOf(portée)` (un `ProjectStore` par compte et serveur, ouvert une fois pour la vie du panneau) rend
-`DeviceProjects` (une base IndexedDB `slp-draw:<portée>` : `projects`, `blobs`) ou, quand IndexedDB manque ou refuse,
+`DeviceProjects` (une base IndexedDB `slp-draw:<portée>` : `projects`, `blobs`, `history` — les 10 derniers pas
+d'annulation, un enregistrement par pas, différences encodées par `@slopesque/draw` `kept-history.ts` —) ou, quand IndexedDB manque ou refuse,
 `MemoryProjects` (le même contrat, dit clairement) ; `rules.ts` : 10 projets, 30 jours après la dernière ouverture,
 40 Mo ; l'entretien `housekeep.ts` (déclaré dans le registre des applications, lancé au chargement des applications,
 Dessin ouvert ou non, sur **toutes** les bases `slp-draw:*`) reste un petit morceau qui ne charge ni l'éditeur ni

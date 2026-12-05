@@ -1,8 +1,8 @@
 // Undo and redo (design.md § 3): snapshots of the immutable document (structural sharing: a step costs the root and
 // the layer it touched), `limits.history` steps back at most (50), and bounded by the bytes of the blobs the
 // snapshots retain (`limits.historyBytes`): beyond, the oldest steps drop. A gesture made of many changes (a slider
-// dragged) is one step: push its changes with the same `gesture` key. Not kept on the device: a project reopened
-// starts with an empty history.
+// dragged) is one step: push its changes with the same `gesture` key. A host keeps the newest steps with its work
+// (kept-history.ts) and gives them back at the next opening (`createHistory`'s `past`); the redos are never kept.
 import type { EditorLimits } from './profile.js';
 import type { DrawDocument } from './types.js';
 
@@ -17,16 +17,19 @@ export interface DrawHistory {
   readonly limits: Pick<EditorLimits, 'history' | 'historyBytes'>;
 }
 
+/** A history at `doc`; `past`: the steps to start with, older first (kept with the work), bounded like any. */
 export const createHistory = (
   doc: DrawDocument,
   limits: Pick<EditorLimits, 'history' | 'historyBytes'>,
-): DrawHistory => ({
-  past: [],
-  present: doc,
-  future: [],
-  gesture: null,
-  limits: { history: limits.history, historyBytes: limits.historyBytes },
-});
+  past: readonly DrawDocument[] = [],
+): DrawHistory =>
+  bound({
+    past,
+    present: doc,
+    future: [],
+    gesture: null,
+    limits: { history: limits.history, historyBytes: limits.historyBytes },
+  });
 
 /** The bytes of the distinct blobs the documents reference. */
 export function retainedBytes(docs: readonly DrawDocument[]): number {

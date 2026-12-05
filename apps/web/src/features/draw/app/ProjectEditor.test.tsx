@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
 // Saving a project (openspec add-draw-app, « Enregistrement »; useSaver): 1 s after the last change, at once on
-// « Enregistrer », on `pagehide`, when the editor closes (the home waits for it); its thumbnail from the editor's
-// handle; a full device said in the title, the work kept and saved at the next try; a project just made saved once for
-// its thumbnail; the title renames; the export window downloads. The editor is a stand-in with the real contract.
+// Ctrl+S (a Toast says it, or the failure), on `pagehide`, when the editor closes (the home waits for it); its kept
+// undo steps with it, given back to the editor; its thumbnail from the editor's handle; a full device said under the
+// name with « Réessayer », the work kept and saved at the next try; a project just made saved once for its thumbnail;
+// the title renames; the export window downloads. The editor is a stand-in with the real contract.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { emptyDocument, type DrawDocument } from '@slopesque/draw';
+import { useStore } from '../../../app/store';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ProjectEditor, type Editing } from './ProjectEditor';
 import { MemoryProjects } from './storage/memory';
@@ -29,9 +31,10 @@ vi.mock('../editor', async () => {
       return (
         <div>
           <div data-testid="title">{p.title}</div>
+          <div data-testid="past">{p.past?.length ?? 0}</div>
           {p.send}
-          <button onClick={() => p.onChange(next, new Map())}>change</button>
-          <button onClick={p.onSave}>Enregistrer</button>
+          <button onClick={() => p.onChange(next, new Map(), [...(p.past ?? []), p.document])}>change</button>
+          <button onClick={p.onSaveShortcut}>Ctrl+S</button>
           <button onClick={p.onClose}>Fermer</button>
         </div>
       );
@@ -63,8 +66,9 @@ beforeEach(async () => {
   store = onDevice(memory);
   const doc = emptyDocument({ format: 'square', background: null, animated: false });
   const meta = await store.create({ name: 'Bonne nuit', doc, blobs: new Map() });
-  editing = { meta, doc, blobs: new Map(), thumbless: false, back: null };
+  editing = { meta, doc, past: [], blobs: new Map(), thumbless: false, back: null };
   still.mockClear();
+  useStore.setState({ toasts: [] });
 });
 afterEach(() => {
   cleanup();
@@ -73,11 +77,13 @@ afterEach(() => {
 
 const mount = (onClose = vi.fn()) => render(<ProjectEditor store={store} editing={editing} onClose={onClose} />);
 const title = () => screen.getByTestId('title').textContent;
-const saved = async (): Promise<DrawDocument> => {
+const reopen = async () => {
   const o = await store.open(editing.meta.id);
   if (!o.ok) throw new Error('refused');
-  return o.doc;
+  return o;
 };
+const saved = async (): Promise<DrawDocument> => (await reopen()).doc;
+const toasts = () => useStore.getState().toasts.map(t => [t.message, t.tone]);
 const tick = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
 test('a change is saved 1 s after the last one, with its thumbnail; the title says it', async () => {
@@ -98,13 +104,15 @@ test('a change is saved 1 s after the last one, with its thumbnail; the title sa
   expect(title()).toContain('Enregistré');
 });
 
-test('« Enregistrer » saves at once; `pagehide` too', async () => {
+test('Ctrl+S saves at once and says it in a Toast; `pagehide` saves too', async () => {
   const save = vi.spyOn(store, 'save');
   mount();
   fireEvent.click(screen.getByText('change'));
-  fireEvent.click(screen.getByText('Enregistrer'));
+  fireEvent.click(screen.getByText('Ctrl+S'));
   await tick(0);
   expect(save).toHaveBeenCalledTimes(1);
+  expect(title()).toContain('Enregistré');
+  expect(toasts()).toEqual([['Projet enregistré', 'ok']]);
   fireEvent.click(screen.getByText('change'));
   window.dispatchEvent(new Event('pagehide'));
   await tick(0);
@@ -123,18 +131,36 @@ test('closing at once saves first: the home gets the save to wait for', async ()
   expect((await saved()).canvas.format).toBe('emoji');
 });
 
-test('a full device: said in the title, the work kept, saved at the next try', async () => {
-  const save = vi.spyOn(store, 'save').mockRejectedValueOnce(new StorageError('quota'));
+test('a full device: said under the name with « Réessayer », on Ctrl+S too; the work kept, saved when retried', async () => {
+  const save = vi.spyOn(store, 'save').mockRejectedValue(new StorageError('quota'));
   mount();
   fireEvent.click(screen.getByText('change'));
-  fireEvent.click(screen.getByText('Enregistrer'));
+  fireEvent.click(screen.getByText('Ctrl+S'));
   await tick(0);
-  expect(title()).toContain('Plus de place sur cet appareil : supprime un projet.');
-  fireEvent.click(screen.getByText('Enregistrer'));
+  const full = 'Plus de place sur cet appareil : supprime un projet.';
+  expect(title()).toContain(full);
+  expect(toasts()).toEqual([[full, 'danger']]);
+  save.mockRestore();
+  const retry = vi.spyOn(store, 'save');
+  fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
   await tick(0);
-  expect(save).toHaveBeenCalledTimes(2);
+  expect(retry).toHaveBeenCalledTimes(1);
   expect((await saved()).canvas.format).toBe('emoji');
   expect(title()).toContain('Enregistré');
+  expect(screen.queryByRole('button', { name: 'Réessayer' })).toBeNull();
+});
+
+test('the undo steps are saved with the project and given back to the editor when it opens again', async () => {
+  mount();
+  expect(screen.getByTestId('past').textContent).toBe('0');
+  fireEvent.click(screen.getByText('change'));
+  await tick(1000);
+  const o = await reopen();
+  expect(o.past).toEqual([editing.doc]);
+  cleanup();
+  editing = { ...editing, doc: o.doc, past: o.past };
+  mount();
+  expect(screen.getByTestId('past').textContent).toBe('1');
 });
 
 test('a project without its thumbnail is saved once the editor can render it', async () => {
@@ -160,10 +186,14 @@ test('the title renames the project in place (Escape gives the old name back)', 
   expect(rename).toHaveBeenCalledTimes(1);
 });
 
-test('working in memory only is said in the editor', () => {
+test('working in memory only is said in the editor, and on Ctrl+S', async () => {
   store = memory;
   mount();
-  expect(title()).toContain('Pas de stockage sur cet appareil : télécharge ton dessin pour le garder.');
+  const said = 'Pas de stockage sur cet appareil : télécharge ton dessin pour le garder.';
+  expect(title()).toContain(said);
+  fireEvent.click(screen.getByText('Ctrl+S'));
+  await tick(0);
+  expect(toasts()).toEqual([[said, 'neutral']]);
 });
 
 test('« Exporter » opens the export window; « Télécharger » saves the work at its size, named after the project', async () => {

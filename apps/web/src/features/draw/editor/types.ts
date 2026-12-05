@@ -13,14 +13,20 @@ export interface DrawEditorProps {
   profile: EditorProfile;
   /** The document to edit (read once at mount: give the editor a `key` per project). */
   document: DrawDocument;
+  /** Its blobs, and those of `past`. */
   blobs: DrawBlobs;
-  /** After each step (a finished gesture, an undo, a redo): the document and every blob it references. */
-  onChange(document: DrawDocument, blobs: DrawBlobs): void;
+  /** The undo steps to start with, older first (those the host kept with the work: Ctrl+Z undoes them); absent:
+   *  none. Read once at mount, like the document. */
+  past?: readonly DrawDocument[];
+  /** After each step (a finished gesture, an undo, a redo): the document, the undo steps the host may keep with it
+   *  (older first: the newest `limits.keptHistory` of the past; never the redos), every blob they reference. */
+  onChange(document: DrawDocument, blobs: DrawBlobs, past: readonly DrawDocument[]): void;
   /** « Fermer » (top right). */
   onClose(): void;
-  /** « Enregistrer » (top right); absent: no button. */
-  onSave?(): void;
-  /** Top left: the work's name and state (the app: its project's name, « Enregistré »). */
+  /** Ctrl+S (Cmd+S) with the focus: the host saves now and says so (the browser's own « save the page » prevented);
+   *  absent: the key is not the editor's. The editor itself never saves: its host does, as it likes. */
+  onSaveShortcut?(): void;
+  /** Top left: the work's name and state (the app: its project's name, « Enregistré » under it). */
   title?: ReactNode;
   /** The round « envoyer » button of the host, bottom right (the app: its export window). */
   send?: ReactNode;

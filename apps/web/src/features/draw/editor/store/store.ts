@@ -146,6 +146,8 @@ function present(doc: DrawDocument, ids: readonly Id[]): readonly Id[] {
 export interface EditorInit {
   profile: EditorProfile;
   document: DrawDocument;
+  /** The undo steps to start with (kept with the work by the host), older first. */
+  past?: readonly DrawDocument[];
   blobs: DrawBlobs;
   tool: ToolId;
   renderer: DrawRenderer | null;
@@ -156,7 +158,7 @@ export function createEditorStore(init: EditorInit): EditorStore {
   const first = init.document.timeline?.frames[0]?.id ?? null;
   const store = createStore<EditorStoreState>()((set, get) => ({
     profile: init.profile,
-    history: createHistory(init.document, init.profile.limits),
+    history: createHistory(init.document, init.profile.limits, init.past),
     blobs: init.blobs,
     tool: init.tool,
     options: {},
@@ -229,12 +231,19 @@ export function createEditorStore(init: EditorInit): EditorStore {
   return store;
 }
 
-/** The blobs the document references (what its host keeps with it). */
-export function blobsOf(doc: DrawDocument, blobs: DrawBlobs): DrawBlobs {
+/** The blobs the document and these steps reference (what its host keeps with it). */
+export function blobsOf(doc: DrawDocument, blobs: DrawBlobs, past: readonly DrawDocument[] = []): DrawBlobs {
   const out = new Map<string, Blob>();
-  for (const id of Object.keys(doc.assets)) {
-    const b = blobs.get(id);
-    if (b) out.set(id, b);
-  }
+  for (const d of [doc, ...past])
+    for (const id of Object.keys(d.assets)) {
+      const b = blobs.get(id);
+      if (b) out.set(id, b);
+    }
   return out;
+}
+
+/** The undo steps its host may keep with the work: the newest `limits.keptHistory`, older first (0: none). */
+export function keptPast(history: DrawHistory, profile: EditorProfile): readonly DrawDocument[] {
+  const n = profile.limits.keptHistory;
+  return n > 0 ? history.past.slice(-n) : [];
 }

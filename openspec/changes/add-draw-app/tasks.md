@@ -160,9 +160,9 @@ L'éditeur et l'application
 - [x] 6.2 [web] Contraste : la cause dans `design/` (un menu, un popover, un bouton enfoncé posés sur le verre), une
       règle générale ; audit de chaque sous-option, menu, popover, panneau et fenêtre de l'éditeur ; captures clair et
       sombre ; `?kit`
-- [ ] 6.3 [web] Enregistrement : plus de bouton « Enregistrer » ; l'état (« Enregistré », « Enregistrement… », échec
+- [x] 6.3 [web] Enregistrement : plus de bouton « Enregistrer » ; l'état (« Enregistré », « Enregistrement… », échec
       et « Réessayer ») ; Ctrl+S et son Toast ; tests
-- [ ] 6.4 [draw] [web] Historique gardé : les 10 derniers pas d'annulation avec le projet (IndexedDB), compacts, dans
+- [x] 6.4 [draw] [web] Historique gardé : les 10 derniers pas d'annulation avec le projet (IndexedDB), compacts, dans
       les 40 Mo ; relus à l'ouverture ; tests
 - [x] 6.5 [draw] [web] Formes : triangle, cœur, bulle (modèle, chemin, SVG, icônes, options, aide) ; tests
 - [ ] 6.6 [web] `Slider` de `design/` (valeur saisissable, bornée, Entrée / perte du focus / Échap), partout où un

@@ -2,16 +2,16 @@
 // mounts twice, the first one released at once), given the theme read from the tokens (again when the theme
 // changes), the free area to centre the board in, the snapper; then kept in line with the store — the document shown
 // (`show`), the chosen layers — while its events become the store's: a gesture's transforms an operation, a click a
-// selection, the view's zoom. After each step (an operation, an undo, a redo), the host's `onChange`.
+// selection, the view's zoom. After each step (an operation, an undo, a redo), the host's `onChange`, with the undo
+// steps it may keep.
 import { useEffect, useEffectEvent, type RefObject } from 'react';
-import type { DrawDocument } from '@slopesque/draw';
 import { applyNodeEdit } from './engine/nodes';
 import { readTheme } from './engine/theme';
 import type { FabricKit } from './fabric';
 import { setTransforms, snapperOf } from './snapping';
 import { useEditorStore } from './store/context';
-import { blobsOf } from './store/store';
-import type { DrawBlobs } from './types';
+import { blobsOf, keptPast, type EditorStoreState } from './store/store';
+import type { DrawEditorProps } from './types';
 
 export interface CanvasParts {
   /** Where the engine puts its canvases. */
@@ -22,9 +22,13 @@ export interface CanvasParts {
   probe: RefObject<HTMLSpanElement | null>;
 }
 
-export function useCanvas(kit: FabricKit, parts: CanvasParts, onChange: (doc: DrawDocument, blobs: DrawBlobs) => void) {
+export function useCanvas(kit: FabricKit, parts: CanvasParts, onChange: DrawEditorProps['onChange']) {
   const store = useEditorStore();
-  const changed = useEffectEvent((doc: DrawDocument, blobs: DrawBlobs) => onChange(doc, blobsOf(doc, blobs)));
+  const changed = useEffectEvent((s: EditorStoreState) => {
+    const doc = s.history.present;
+    const past = keptPast(s.history, s.profile);
+    onChange(doc, blobsOf(doc, s.blobs, past), past);
+  });
   const { stage, free, probe } = parts;
 
   useEffect(() => {
@@ -87,7 +91,7 @@ export function useCanvas(kit: FabricKit, parts: CanvasParts, onChange: (doc: Dr
   useEffect(
     () =>
       store.subscribe((next, prev) => {
-        if (next.history.present !== prev.history.present) changed(next.history.present, next.blobs);
+        if (next.history.present !== prev.history.present) changed(next);
       }),
     [store],
   );

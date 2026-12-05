@@ -19,17 +19,18 @@ export interface OverlayProps {
   tools: readonly ToolDef[];
   title: ReactNode;
   send: ReactNode;
-  onSave: (() => void) | undefined;
+  /** The host saves on Ctrl+S (the help lists it). */
+  saves: boolean;
   onClose: () => void;
   narrow: boolean;
   low: boolean;
 }
 
-export function Overlay({ tools, title, send, onSave, onClose, narrow, low }: OverlayProps) {
+export function Overlay({ tools, title, send, saves, onClose, narrow, low }: OverlayProps) {
   const tool = useEditor(s => s.tool);
   return (
     <>
-      <TopBar title={title} onSave={onSave} onClose={onClose} narrow={narrow} />
+      <TopBar title={title} onClose={onClose} />
       <ToolColumn tools={tools} />
       <LimitNote />
       <div className="draw-bottom">
@@ -38,7 +39,7 @@ export function Overlay({ tools, title, send, onSave, onClose, narrow, low }: Ov
       </div>
       <LayersPanel folded={narrow || low} />
       <CornerBar send={send} />
-      <HelpWindow tools={tools} />
+      <HelpWindow tools={tools} saves={saves} />
       <ReductionHost />
     </>
   );
