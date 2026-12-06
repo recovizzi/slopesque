@@ -2,8 +2,9 @@
 // (features/draw/editor) mounted with the full profile and the project's kept undo steps, one mounting per project
 // (`key`), the host's slots filled — the title (the project's name, a click renames it; its saving state, « Réessayer »)
 // and the « envoyer » round (export/: the export window) —, each step saved with its kept steps (useSaver), at once on
-// Ctrl+S (a Toast says it is, or why not). The glass's tone (dark, frost) is the device's (Device.glass): the theme
-// button of the editor writes it, the next opening reads it. Closing never asks: what changed is saved, then the home is back.
+// Ctrl+S (a Toast says it is, or why not). The glass's tone (dark, frost) and the layers panel folded are the
+// device's (Device.glass, Device.layersFolded): the editor's theme button and the panel's chevron write them, the next
+// opening reads them. Closing never asks: what changed is saved, then the home is back.
 import { useRef, useState } from 'react';
 import { FULL_PROFILE, type BlobId, type DrawDocument, type Snapshot } from '@slopesque/draw';
 import { useStore } from '../../../app/store';
@@ -38,6 +39,7 @@ export function ProjectEditor({ store, editing, onClose }: ProjectEditorProps) {
   const handle = useRef<DrawEditorHandle>(null);
   const [name, setName] = useState(meta.name);
   const glass = useStore(s => s.device.glass);
+  const layersFolded = useStore(s => s.device.layersFolded);
   const setDevice = useStore(s => s.setDevice);
   const saver = useSaver(store, meta.id, handle, thumbless ? { doc, blobs, past } : null);
   const saveNow = async () => {
@@ -72,6 +74,8 @@ export function ProjectEditor({ store, editing, onClose }: ProjectEditorProps) {
         send={<ExportButton handle={handle} name={name} back={editing.back} />}
         glass={glass}
         onGlassChange={tone => setDevice({ glass: tone })}
+        layersFolded={layersFolded}
+        onLayersFoldedChange={folded => setDevice({ layersFolded: folded })}
         handle={handle}
         onMessage={m => (m.error ? useStore.getState().fail(m.text) : useStore.getState().toast(m.text, 'neutral'))}
       />

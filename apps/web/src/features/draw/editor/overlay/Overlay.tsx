@@ -31,9 +31,22 @@ export interface OverlayProps {
   /** The glass's tone, and the theme button's request for the other (absent: no button). */
   glass: GlassTone;
   onGlassChange?(tone: GlassTone): void;
+  /** The layers panel folded or unfolded by its button, told to the host. */
+  onLayersFolded?(folded: boolean): void;
 }
 
-export function Overlay({ tools, title, send, saves, onClose, narrow, low, glass, onGlassChange }: OverlayProps) {
+export function Overlay({
+  tools,
+  title,
+  send,
+  saves,
+  onClose,
+  narrow,
+  low,
+  glass,
+  onGlassChange,
+  onLayersFolded,
+}: OverlayProps) {
   const tool = useEditor(s => s.tool);
   return (
     <>
@@ -45,7 +58,7 @@ export function Overlay({ tools, title, send, saves, onClose, narrow, low, glass
         <ColourBar />
         <OptionsBar tool={tools.find(t => t.id === tool)} compact={narrow} />
       </div>
-      <LayersPanel folded={narrow || low} />
+      <LayersPanel pill={narrow || low} onFold={onLayersFolded} />
       <CornerBar send={send} />
       <HelpWindow tools={tools} saves={saves} />
       <ReductionHost />

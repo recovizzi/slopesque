@@ -39,6 +39,11 @@ export interface DrawEditorProps {
   glass?: GlassTone;
   /** The theme button, left of « Aide », asks for the other tone. Absent: the host imposes the tone, no button. */
   onGlassChange?(tone: GlassTone): void;
+  /** The layers panel folded on its title (« Calques 7/10 »; spec « Calques : replier le panneau »), read once at
+   *  mount (the app: the device's). Absent: unfolded. */
+  layersFolded?: boolean;
+  /** Each fold or unfold of the layers panel, for the host to keep (absent: kept for this mounting only). */
+  onLayersFoldedChange?(folded: boolean): void;
   /** The handle, to render the work. */
   handle?: Ref<DrawEditorHandle>;
   /** What the editor has to say outside its overlay (a file pasted or dropped refused, « 3 éléments ignorés »): the

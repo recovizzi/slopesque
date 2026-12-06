@@ -37,7 +37,7 @@ function mount(doc: DrawDocument, o: { narrow?: boolean } = {}) {
       <LevelBar narrow={o.narrow ?? false} />
       <ToolColumn tools={[]} />
       <LimitNote />
-      <LayersPanel folded={false} />
+      <LayersPanel pill={false} />
       <BakeHost />
     </EditorContext>,
   );

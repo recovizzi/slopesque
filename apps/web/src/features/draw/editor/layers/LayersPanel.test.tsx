@@ -2,7 +2,7 @@
 // The layers panel on the editor's store: its rows (the top one first), a click and Maj + click, renaming in place
 // (double click, F2; Entrée keeps, Échap leaves), reordering by a handle's keys and Alt+↑ / ↓, the « ⋯ » and its
 // entries per the chosen layers and the profile (« Animer ce calque » first), Mixer from it, the pill and its
-// drawer, the limit's « Mixer… ».
+// drawer, the limit's « Mixer… », folding the panel on its title.
 import { FULL_PROFILE, type EditorProfile, type Refusal } from '@slopesque/draw';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -16,12 +16,12 @@ import { LayersPanel } from './LayersPanel';
 
 afterEach(cleanup);
 
-function mount(o: { profile?: EditorProfile; folded?: boolean; n?: number } = {}) {
+function mount(o: { profile?: EditorProfile; folded?: boolean; n?: number; onFold?: (f: boolean) => void } = {}) {
   const store = storeOf(withRects(o.n ?? 3), o.profile ?? FULL_PROFILE);
   const view = render(
     <EditorContext value={store}>
       <LimitNote />
-      <LayersPanel folded={o.folded ?? false} />
+      <LayersPanel pill={o.folded ?? false} onFold={o.onFold} />
     </EditorContext>,
   );
   return { store, view };
@@ -178,4 +178,34 @@ test('the 11th layer: « Mixer… » chooses the layers of that kind and opens t
   fireEvent.click(screen.getByRole('button', { name: 'Mixer…' }));
   expect(store.getState().selection).toHaveLength(10);
   expect(screen.getByRole('menuitem', { name: /Mixer en un vecteur/ })).toBeTruthy();
+});
+
+describe('folding the panel on its title', () => {
+  test('the chevron folds it to « Calques 3/10 » and unfolds it, the host told each time', () => {
+    const told: boolean[] = [];
+    const { store } = mount({ onFold: f => told.push(f) });
+    fireEvent.click(screen.getByRole('button', { name: 'Replier les calques' }));
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+    expect(screen.getByRole('region', { name: 'Calques' }).textContent).toBe('Calques3/10');
+    expect(store.getState().layersFolded).toBe(true);
+    const unfold = screen.getByRole('button', { name: 'Déplier les calques' });
+    expect(unfold.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(unfold);
+    expect(rows()).toHaveLength(3);
+    expect(told).toEqual([true, false]);
+  });
+
+  test('unfolded the time of a renaming, folded again after; no chevron in the pill', () => {
+    const { store } = mount();
+    act(() => store.getState().set({ layersFolded: true }));
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+    act(() => store.getState().select([ids(store)[0]]));
+    key(store, 'F2');
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Nom du calque' }), { key: 'Escape' });
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+    expect(store.getState().layersFolded).toBe(true);
+    cleanup();
+    mount({ folded: true });
+    expect(screen.queryByRole('button', { name: /Replier les calques|Déplier les calques/ })).toBeNull();
+  });
 });

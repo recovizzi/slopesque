@@ -1,8 +1,8 @@
 /* The layers against the right edge, above the round buttons (layers/LayersPanel.tsx, LayerRow.tsx, LayerMenu.tsx):
    a glass panel, one row per layer — its handle, its thumbnail on a checkerboard with its kind's icon, its name and
    detail (a field while renamed), its eye, its lock, its « ⋯ » —, the chosen ones tinted, the row held lifted while
-   dragged; the « ⋯ » beside the panel (over it in a drawer). Narrow or low (.is-folded): a pill, opening the panel
-   as a drawer across the bottom of the editor. Colours: tokens and the glass's ink only. */
+   dragged; the « ⋯ » beside the panel (over it in a drawer); folded on its title by its chevron (.is-titled). Narrow
+   or low (.is-folded): a pill, opening the panel as a drawer across the bottom of the editor. Colours: tokens and the glass's ink only. */
 .draw-layerbox {
   --draw-row-height: 40px;
   --draw-thumb: 28px;
@@ -42,8 +42,19 @@
   padding: var(--space-4) var(--space-4) var(--space-3) var(--space-6);
   font-weight: 600;
 }
-.draw-layers-close {
+.draw-layers-close,
+.draw-layers-fold {
   margin-left: auto;
+}
+/* folded on its title (wide): as wide as its title, its chevron right after the count */
+.draw-layers.is-titled {
+  width: auto;
+}
+.draw-layers.is-titled .draw-layers-head {
+  padding-bottom: var(--space-4);
+}
+.draw-layers.is-titled .draw-layers-fold {
+  margin-left: 0;
 }
 .draw-count {
   font-weight: 500;

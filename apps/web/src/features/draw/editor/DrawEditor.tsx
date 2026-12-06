@@ -56,7 +56,10 @@ function useToolSession(store: EditorStore, tools: readonly ToolDef[]) {
   return session;
 }
 
-type ViewProps = Omit<DrawEditorProps, 'profile' | 'document' | 'blobs' | 'past' | 'handle' | 'kit'> & {
+type ViewProps = Omit<
+  DrawEditorProps,
+  'profile' | 'document' | 'blobs' | 'past' | 'handle' | 'kit' | 'layersFolded'
+> & {
   kit: FabricKit;
 };
 
@@ -70,6 +73,7 @@ function EditorView({
   onMessage,
   glass,
   onGlassChange,
+  onLayersFoldedChange,
 }: ViewProps) {
   const store = useEditorStore();
   const profile = useEditor(s => s.profile);
@@ -177,6 +181,7 @@ function EditorView({
             low={size.low}
             glass={glass ?? 'dark'}
             onGlassChange={onGlassChange}
+            onLayersFolded={onLayersFoldedChange}
           />
         </DropZone>
         {animated && <Strip folded={size.low} narrow={size.narrow} />}
@@ -185,7 +190,16 @@ function EditorView({
   );
 }
 
-export function DrawEditor({ profile, document, blobs, past, handle, kit: given, ...rest }: DrawEditorProps) {
+export function DrawEditor({
+  profile,
+  document,
+  blobs,
+  past,
+  handle,
+  kit: given,
+  layersFolded,
+  ...rest
+}: DrawEditorProps) {
   const [kit] = useState(() => given ?? createFabric());
   const [store] = useState(() =>
     createEditorStore({
@@ -195,6 +209,7 @@ export function DrawEditor({ profile, document, blobs, past, handle, kit: given,
       blobs,
       tool: firstTool(toolsFor(profile)),
       renderer: kit.renderer,
+      layersFolded,
       thumbs: s => new FrameThumbs(kit.renderer, () => ({ doc: levelDoc(s.getState()), blobs: s.getState().blobs })),
     }),
   );

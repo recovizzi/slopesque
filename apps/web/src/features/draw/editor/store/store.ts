@@ -119,8 +119,10 @@ export interface EditorState {
   engine: DrawEngine | null;
   /** The off-screen renderer (a mix's picture, the layers' thumbnails); null: none (a test). */
   readonly renderer: DrawRenderer | null;
-  /** The layers panel: open (narrow or low: its drawer), the layer whose « ⋯ » is open, the one being renamed. */
+  /** The layers panel: open (narrow or low: its drawer), folded on its title (wide: spec « Calques : replier le
+   *  panneau »), the layer whose « ⋯ » is open, the one being renamed. */
   layersOpen: boolean;
+  layersFolded: boolean;
   layerMenu: Id | null;
   renaming: Id | null;
   /** The ink stroke chosen inside its layer (null: none; one that left the document counts for none). */
@@ -178,6 +180,7 @@ export interface EditorActions {
         | 'node'
         | 'stroke'
         | 'layersOpen'
+        | 'layersFolded'
         | 'layerMenu'
         | 'renaming'
       >
@@ -197,6 +200,8 @@ export interface EditorInit {
   tool: ToolId;
   renderer: DrawRenderer | null;
   thumbs?: (store: EditorStore) => FrameThumbs;
+  /** The layers panel folded at the start (the host's). */
+  layersFolded?: boolean;
 }
 
 export function createEditorStore(init: EditorInit): EditorStore {
@@ -226,6 +231,7 @@ export function createEditorStore(init: EditorInit): EditorStore {
     engine: null,
     renderer: init.renderer,
     layersOpen: false,
+    layersFolded: init.layersFolded ?? false,
     layerMenu: null,
     renaming: null,
     stroke: null,
