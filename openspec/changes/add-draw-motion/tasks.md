@@ -157,16 +157,16 @@ d'isolation (une base, des seaux, un Redis et un décalage par agent).
 
 ## 9. M14 — Vérification
 
-- [ ] 9.1 [e2e] Étapes `draw/` : faire évoluer une forme (déplacer, agrandir, recolorer), un texte Compteur et Machine à
+- [x] 9.1 [e2e] Étapes `draw/` : faire évoluer une forme (déplacer, agrandir, recolorer), un texte Compteur et Machine à
       écrire, un vecteur (un point tiré) ; amorti ; sens et tours (un geste vers la gauche, plus d'un tour) ; modifier
       entre deux étapes (mouvement entier, pastille) ; portée Toutes ; Aller-retour
-- [ ] 9.2 [e2e] Étapes `draw/` : animer un calque, entrer, « ✓ Appliquer », Échap, imbriquer trois niveaux (le quatrième
+- [x] 9.2 [e2e] Étapes `draw/` : animer un calque, entrer, « ✓ Appliquer », Échap, imbriquer trois niveaux (le quatrième
       grisé), En boucle / Une fois, Annuler qui change de niveau, Dupliquer, mixer deux compositions (ne se rouvre
       plus), figer et peindre, 40 calques ; un projet fixe qui devient animé en remontant
-- [ ] 9.3 [e2e] Étapes `draw/` : la portée, « Aussi sur », le « ⋯ » à 360 px, « Visible », les poignées de plage ; le
+- [x] 9.3 [e2e] Étapes `draw/` : la portée, « Aussi sur », le « ⋯ » à 360 px, « Visible », les poignées de plage ; le
       bouton de thème (givré gardé après réouverture, menus et fenêtres givrés) ; un projet v1 (fixture) ouvert, joué et
       annulé ; l'export WebP animé d'une évolution et d'une composition (images décodées)
-- [ ] 9.4 [docs] `CLAUDE.md` (le dossier de `packages/draw` et de l'éditeur s'il a changé), `apps/web/ARCHITECTURE.md`
+- [x] 9.4 [docs] `CLAUDE.md` (le dossier de `packages/draw` et de l'éditeur s'il a changé), `apps/web/ARCHITECTURE.md`
       (niveaux, matérialisation, ton du verre) ; captures du kit (`kit.mjs`) des pièces nouvelles et des deux tons
-- [ ] 9.5 [check] `openspec validate --all --strict`, `pnpm check`, `pnpm build`, e2e `draw`, `run`, `polls`, `cards`,
+- [x] 9.5 [check] `openspec validate --all --strict`, `pnpm check`, `pnpm build`, e2e `draw`, `run`, `polls`, `cards`,
       `decks` ; tâches cochées

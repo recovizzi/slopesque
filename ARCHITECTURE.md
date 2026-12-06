@@ -284,7 +284,16 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             draw/ (Dessin, add-draw-app : editor/ — l'éditeur réutilisable, son contrat dans types.ts —, app/ —
             l'application : DrawApp, l'accueil et ses cartes, la fenêtre de création — format, « Animation », fond —,
             l'enregistrement (useSaver), request.ts — la demande `draw` d'une autre application —, storage/ — les
-            projets sur l'appareil, une base IndexedDB par portée, ou en mémoire seulement ; l'entretien des 30 jours)
+            projets sur l'appareil, une base IndexedDB par portée, ou en mémoire seulement ; l'entretien des 30 jours ; un projet
+            v1 s'y rouvre migré, ses pas gardés aussi). Dans l'éditeur : `store/levels.ts` (le **niveau ouvert** : le
+            store garde le document du projet et le chemin du niveau ; `rootDoc`, `levelDoc` — la composition ouverte
+            vue comme un document —, `frameIndexOf`), `levels/` (les compositions : fil d'Ariane et « ✓ Appliquer »,
+            entrer / sortir, Échap, Annuler qui ramène au bon niveau, la **matérialisation** — `bake.ts` : « Mixer en
+            une animation » et « Figer en images », le modèle dit quoi rendre, le web rend les images, le modèle les
+            prend —), `motion/` (l'évolution : le bandeau Début | Fin, l'amorti, le sens et les tours, les ◆ de la
+            plage ; chaque choix un pas, `start.ts`), `anim/` (la frise, sa portée « Image | Sélection | Toutes »,
+            « Aussi sur », les poignées de plage `span-drag.ts`) ; le **ton du verre** (sombre durci ou givré) se choisit
+            à la racine de l'éditeur (`data-glass`, gardé sur l'appareil) et se lit par les jetons de `glass.css`
             decks/ (Paquets de cartes, add-decks-app : la table des créations — cartes posées, lancées, rangées —,
             un jeu d'atouts et ses 22 cartes, le cadrage d'une image, un dos, un jeu de noms de robots — les pastilles de
             la table, `BotPills` — ; « Apparence des cartes » dans « Partie »)
