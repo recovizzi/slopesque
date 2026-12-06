@@ -134,9 +134,10 @@ export interface EditorState {
    *  (anim/reduction.ts); a mix baked, a composition frozen, its confirmation (levels/bake.ts). */
   reduction: ReductionAsk | null;
   bake: BakeAsk | null;
-  /** « Faire évoluer » on fewer than 3 frames: the window « Ajouter des images » open on it (motion/start.ts; set by
-   *  `store.setState`). */
+  /** Set by `store.setState`: « Faire évoluer » on fewer than 3 frames, the window « Ajouter des images » (motion/start.ts);
+   *  « Enchaîner », the window « Enchaîner une évolution » on the layer (motion/chain.ts). */
   evolveAsk: EvolveAsk | null;
+  chainAsk: { layer: Id } | null;
   /** The layers copied last (Ctrl+C, « Copier »: layers/clipboard.ts; set by `store.setState`), for this mounting. */
   copied: CopiedLayers | null;
 }
@@ -242,6 +243,7 @@ export function createEditorStore(init: EditorInit): EditorStore {
     reduction: null,
     bake: null,
     evolveAsk: null,
+    chainAsk: null,
     copied: null,
 
     apply(next, o = {}) {
