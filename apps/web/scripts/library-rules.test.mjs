@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+import { cssRules, LIBRARY_CLASSES, measures } from './library-rules.mjs';
+import { withSrc } from './test-src.mjs';
+
+const measure = files => withSrc(files, (src, list) => measures(src, list));
+const INDEX = "export { Alpha, useBeta } from './composites/Alpha';\nexport type { T } from './x';";
+const DESIGN = {
+  'design/index.ts': INDEX,
+  'app/kit/Kit.tsx': 'const k = [Alpha, useBeta];',
+  'design/composites/Alpha.test.tsx': 'Alpha; useBeta;',
+};
+
+describe('cssRules', () => {
+  it('lists the innermost rules with selectors, declarations and line, comments left out', () => {
+    const rules = cssRules(
+      '/* a { x: y } */\n.a,\n.b > .c { color: red; margin: 0 4px }\n@media (x) {\n  .d { top: 0 }\n}',
+    );
+    expect(rules.map(r => r.selectors)).toEqual([['.a', '.b > .c'], ['.d']]);
+    expect(rules[0].decls).toEqual([
+      ['color', 'red'],
+      ['margin', '0 4px'],
+    ]);
+    expect(rules[0].line).toBe(2);
+    expect(rules[1].line).toBe(5);
+  });
+});
+
+describe("the library's guardrails measured", () => {
+  it('names the root classes of the pieces', () => {
+    expect(LIBRARY_CLASSES.split(' ')).toEqual(expect.arrayContaining(['btn', 'modal', 'scroll-area', 'tag']));
+  });
+  it('finds a root class restyled outside design/', () => {
+    const m = measure({
+      ...DESIGN,
+      'features/x/x.css': '.modal-body { overflow: hidden }\n.x .btn.sm { gap: 0 }\n.mine { top: 0 }',
+      'design/composites/alpha.css': '.btn { top: 0 }',
+    });
+    expect(Object.keys(m.lists.RESTYLE)).toEqual(['features/x/x.css']);
+    expect(Object.keys(m.lists.RESTYLE['features/x/x.css'])).toEqual(['.x .btn.sm']);
+  });
+  it('finds a class styled only by another feature', () => {
+    const m = measure({
+      ...DESIGN,
+      'features/a/a.css': '.a-thing { top: 0 }',
+      'features/b/B.tsx': 'const x = <i className="a-thing b-own" />;',
+      'features/a/A.tsx': 'const x = <i className="a-thing" />;',
+    });
+    expect(Object.keys(m.lists.CROSS_FEATURE)).toEqual(['features/b/B.tsx']);
+    expect(m.lists.CROSS_FEATURE['features/b/B.tsx']['a-thing'][0]).toMatch(/B\.tsx:1: class « a-thing » is styled by/);
+  });
+  it('lets a card game use the common table sheet', () => {
+    const m = measure({
+      ...DESIGN,
+      'features/cards/table.css': '.seat { top: 0 }',
+      'features/cards/tarot/T.tsx': 'const x = <i className="seat" />;',
+      'features/cards/holdem/H.tsx': 'const x = <i className="seat" />;',
+    });
+    expect(m.lists.CROSS_FEATURE).toEqual({});
+  });
+  it('is strict on a layout value that has a token, and lists the others', () => {
+    const m = measure({
+      ...DESIGN,
+      'features/x/x.css':
+        '.a { padding: 8px 5px; border-radius: 12px; z-index: 40; font-size: 13px; margin: 0 1px }\n.b { padding: 5px }',
+    });
+    expect(m.strict).toHaveLength(4);
+    expect(m.strict.join('\n')).toMatch(/8px → var\(--space-4\)/);
+    expect(m.strict.join('\n')).toMatch(/z-index: 40.*var\(--z-overlay\)/);
+    expect(m.lists.LAYOUT_VALUES).toEqual({ 'features/x/x.css': { 'padding: 5px': [expect.any(String)] } });
+  });
+  it('skips the tokens sheet and the effects z-index', () => {
+    const m = measure({
+      ...DESIGN,
+      'design/tokens/tokens.css': ':root { padding: 8px }',
+      'fx/fx.css': '.f { z-index: 40 }',
+    });
+    expect(m.strict).toEqual([]);
+  });
+  it('finds exports missing from the kit, from the tests and from the app', () => {
+    const m = measure({
+      'design/index.ts': INDEX,
+      'app/kit/Kit.tsx': 'const k = [Alpha];',
+      'design/composites/Alpha.test.tsx': 'useBeta;',
+      'features/x/X.tsx': "import { useBeta, type T } from '../../design';",
+    });
+    expect(Object.keys(m.lists.NO_KIT)).toEqual(['useBeta']);
+    expect(Object.keys(m.lists.NO_TEST)).toEqual(['Alpha']);
+    expect(Object.keys(m.lists.UNUSED)).toEqual(['Alpha']);
+  });
+  it('finds the browser dialogs and `as CSSProperties` outside design/', () => {
+    const m = measure({
+      ...DESIGN,
+      'features/x/X.tsx':
+        "const a = confirm('x');\nconst b = window.alert('y');\nconst s = { a: 1 } as CSSProperties;\nfunction prompt() {}\nprompt();",
+      'design/composites/Cast.tsx': 'const s = { a: 1 } as CSSProperties;',
+    });
+    expect(m.lists.NATIVE_DIALOGS['features/x/X.tsx']['']).toHaveLength(2);
+    expect(Object.keys(m.lists.STYLE_CASTS)).toEqual(['features/x/X.tsx']);
+  });
+  it('finds a block of four declarations repeated in two stylesheets', () => {
+    const block = 'a: 1; b: 2; c: 3; d: 4';
+    const m = measure({
+      ...DESIGN,
+      'features/a/a.css': `.one { ${block} }`,
+      'features/b/b.css': `.two { d: 4; c: 3; b: 2; a: 1 }\n.three { a: 1; b: 2; c: 3 }`,
+      'features/c/c.css': `.four { ${block}; e: 5 }\n.same { ${block} }\n.same-again { ${block} }`,
+    });
+    expect(Object.keys(m.lists.DUPLICATE_BLOCKS).sort()).toEqual([
+      'features/a/a.css',
+      'features/b/b.css',
+      'features/c/c.css',
+    ]);
+    expect(m.lists.DUPLICATE_BLOCKS['features/b/b.css']).toEqual({ '.two': [expect.any(String)] });
+  });
+});
