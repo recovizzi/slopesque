@@ -21,7 +21,10 @@ sélection, sinon de la plage du calque) avec une **copie** de cet état ; l'éd
 entre deux MUST être **calculées** à chaque image (rien n'est stocké). Un projet fixe devient animé d'abord : 1 s, 10
 images de 100 ms, le Début sur la première, la Fin sur la dernière, sans calque animé ajouté. Quand l'évolution
 couvrirait **moins de 3 images**, une fenêtre « **Ajouter des images** » MUST proposer 1 s à 10 (défaut), 15 ou 25
-images par seconde, insérées après le Début, dans les limites de la frise, ou « Garder ces images ». « Faire évoluer »
+images par seconde, insérées après le Début, dans les limites de la frise, ou « Garder ces images ». Sa longueur MUST
+se dire en **secondes ou en images** : un clic sur l'unité du champ passe de « s » à « images » et inversement, la
+valeur convertie au taux choisi (2 s à 10 images/s = 20 images ; les images entières, les secondes à deux décimales au
+plus, rangées dans les limites) ; à côté du champ, l'unité et le taux (« 10 images/s »). « Faire évoluer »
 agit sur **un** calque à la fois (grisé, avec sa raison, quand plusieurs sont choisis ou le calque verrouillé). Le mot
 « clé » n'est jamais employé pour une étape.
 
@@ -36,6 +39,10 @@ agit sur **un** calque à la fois (grisé, avec sa raison, quand plusieurs sont 
 - **THEN** la fenêtre « Ajouter des images » propose 1 s à 10 images par seconde ; acceptée, l'évolution couvre 10
   images
 
+#### Scenario: Image par image
+- **WHEN** Léa, dans « Ajouter des images » à 10 images/s, clique l'unité « s » d'une longueur de 2 s, puis écrit 4
+- **THEN** le champ dit « 20 images », puis l'évolution couvre 4 images ; un clic sur « images » le remet à « 0,4 s »
+
 ### Requirement: Évolution : le bandeau et les étapes
 Quand le calque choisi évolue, un **bandeau** de verre au-dessus de la planche SHALL montrer « ◆ Début | Fin ◆ · Douce ▾
 · ✕ » : Début et Fin amènent la tête de lecture sur l'étape et sont enfoncés quand on y est (plus de deux étapes :
@@ -49,7 +56,9 @@ courante (un Annuler la rend). Le dernier amorti choisi MUST être celui de la p
 **trajectoire** du centre (un point par image, leur espacement montre l'amorti) et l'**arc** de la rotation. Dans la
 frise, la barre de plage du calque MUST porter un **◆** à chaque étape : un clic y va, un clic sur l'étape où l'on est
 ouvre ses options, glisser la déplace (entre ses voisines, son état avec elle). Les miniatures montrent les images
-calculées. À 360 px et dans un panneau bas, le bandeau se centre et l'amorti n'y montre que sa courbe. « D'un coup »
+calculées. Le bandeau MUST prendre la **largeur de son contenu**, sur une ligne : centré sur la place libre tant
+qu'il y tient, il s'étend sinon sur la place du panneau des calques, jusqu'au bord de l'éditeur, toujours en haut. À
+360 px et dans un panneau bas, le bandeau se centre, l'amorti n'y montre que sa courbe, et il reste dans le panneau. « D'un coup »
 MUST garder l'état de départ jusqu'à l'image de l'étape suivante ; « Rebond » dépasse d'environ 10 % sans jamais sortir
 des valeurs permises (une opacité reste entre 0 et 100 %, une taille positive).
 
@@ -57,14 +66,20 @@ des valeurs permises (une opacité reste entre 0 et 100 %, une taille positive).
 - **WHEN** Léa, sur la Fin du ballon, ouvre « Douce ▾ » et choisit « Ralentit »
 - **THEN** les points de la trajectoire se resserrent vers la Fin, et sa prochaine évolution commencera en « Ralentit »
 
+#### Scenario: Un bandeau plus large que la place libre
+- **WHEN** l'évolution d'un texte a trois étapes dans un panneau moyen, où la place libre est plus étroite que le
+  bandeau
+- **THEN** le bandeau reste sur une ligne, en haut, plus large que la place libre, sans sortir de l'éditeur
+
 #### Scenario: Déplacer une étape
 - **WHEN** Léa glisse le ◆ de la Fin de l'image 20 à l'image 15
 - **THEN** le ballon arrive à son état de Fin à l'image 15 et y reste jusqu'à l'image 20
 
 ### Requirement: Évolution : enchaîner
 Le bandeau d'une évolution SHALL offrir « **Enchaîner** » (infobulle « Enchaîner une évolution depuis la Fin ») : une
-fenêtre « Enchaîner une évolution » demande le **nombre d'images** du nouveau passage (par défaut celui du passage
-d'avant) et dit combien en tiennent. Le passage prend les images qui **suivent la Fin**, puis **ajoute à la fin de la
+fenêtre « Enchaîner une évolution » demande la **longueur** du nouveau passage, en images (par défaut celle du passage
+d'avant) ou, d'un clic sur l'unité, en secondes (la valeur convertie), et dit combien en tiennent ; à côté du champ, le
+**taux** de l'évolution, rappelé et non modifiable : celui de la durée de l'image de la Fin (100 ms : « 10 images/s »). Le passage prend les images qui **suivent la Fin**, puis **ajoute à la fin de la
 frise** celles qui manquent (de la durée de l'image de la Fin ; les calques animés y tiennent leur dernière image), dans
 les limites de la frise. Une **nouvelle étape**, copie de l'état de la Fin, MUST être posée sur la dernière de ces
 images : l'ancienne Fin devient une étape du milieu, rien ne saute ; le passage prend le dernier amorti choisi, sens
@@ -256,8 +271,8 @@ d'enregistrement reste dit.
 ### Requirement: Composition : le temps
 Une composition SHALL jouer dans son parent **par le temps** : à une image du parent, elle montre l'image de sa frise au
 temps écoulé depuis le début de sa plage ; **En boucle** : elle recommence ; **Une fois (puis la dernière image)** : sa
-dernière image reste ensuite. Le choix se fait **dans son menu seulement** (« En boucle », « Une fois (puis la dernière
-image) »), un pas d'annulation ; sa ligne ne porte aucun badge.
+dernière image reste ensuite. Le choix se fait **dans son menu seulement**, sous le titre « Lecture », un seul choix « En boucle | Une fois »
+(l'infobulle de « Une fois » : « puis la dernière image »), un pas d'annulation ; sa ligne ne porte aucun badge.
 Elle n'a ni vitesse ni décalage à part : son début est sa plage, sa vitesse se règle dedans (Durée…, Une image sur
 deux). Sa barre de plage MUST montrer un **cran** à chaque tour, une zone hachurée après sa fin en « Une fois »,
 « coupée » si elle est plus longue que sa place, et « 3 images sautées » quand elle change plus vite que son parent. Dans
@@ -326,7 +341,8 @@ d'annulation.
 
 ### Requirement: Frise : portée des actions
 La frise SHALL avoir une **portée** « **Image | Sélection | Toutes** », choisie **en tête de son « ⋯ »** (« Appliquer
-à : Image | Sélection | Toutes », un groupe titré, à toute largeur : la frise garde sa place pour les images ; hors du
+à : Image | Sélection | Toutes », un groupe titré, à toute largeur, un **sélecteur segmenté** où le choix glisse de
+l'un à l'autre : un seul choix parmi trois, le pris à l'accent ; la frise garde sa place pour les images ; hors du
 menu, un petit badge « Image » ou « Toutes » à côté du « ⋯ » et son infobulle la disent quand elle n'est pas
 « Sélection ») qui dit à quelles images va la prochaine action : **Image**, l'image courante ;
 **Sélection**, la sélection de la frise (« 8 → 20 » ; une seule image choisie : la courante) ; **Toutes**, toute la
@@ -446,6 +462,17 @@ comme avant.
 - **WHEN** Léa clique l'image 5 de la frise puis appuie trois fois sur →, puis sur Début
 - **THEN** l'image courante est la 8, puis la 1 ; le calque choisi n'a pas bougé
 
+### Requirement: Sélection : le calque choisi garde la prise
+Le calque choisi SHALL garder la prise : avec l'outil **Sélection** (et tout outil qui prend un calque : Points), un
+appui **dans son cadre ou sur ses poignées** (le corps, les poignées de taille, la poignée de rotation) agit sur
+**lui**, même si un calque plus grand est au-dessus de lui ; un appui **hors** de son cadre et de ses poignées MUST revenir à l'ordre des
+calques (le calque du dessus, qui peut alors être choisi). Plusieurs calques choisis : leur cadre commun. De même dans
+une composition ouverte.
+
+#### Scenario: Un petit calque sous un grand
+- **WHEN** Léa choisit, dans la liste, un petit rectangle couvert par un grand, et le glisse sur la planche
+- **THEN** le petit rectangle se déplace et le grand ne bouge pas ; un clic hors du petit choisit ensuite le grand
+
 ## MODIFIED Requirements
 
 ### Requirement: Habillage de l'éditeur
@@ -514,12 +541,15 @@ projet**. Le panneau des calques MUST montrer une ligne par calque du niveau ouv
 « 24 images », « 12 images », la plage où il est visible), l'œil, le verrou, « ⋯ » ; son titre a le bouton qui le
 replie (exigence « Calques : replier le panneau »). Un clic (ou un clic sur la
 planche) choisit un calque, Maj + clic en ajoute ; double-clic ou F2 renomme (sur une composition, double-clic l'ouvre).
-Le « ⋯ » d'un calque MUST offrir, en tête, « Animer ce calque » (plusieurs : « Animer ensemble ») et « Faire évoluer »,
-puis « Mixer » (plusieurs calques choisis, Ctrl+E), la rangée **Combiner** (vecteurs seulement), « Pixelliser »,
-« Débloquer les proportions » / « Bloquer les proportions » (une image), Copier (Ctrl+C), Coller (Ctrl+V), Dupliquer
-(Ctrl+D), Monter, Descendre, Renommer, Supprimer (Suppr) ; dans une animation, « Visible sur … » (les images de la
-portée : « Visible sur les images 8 → 20 ») et « Mixer dans l'animation » ; pour une composition, « Ouvrir la composition », « En boucle » / « Une fois (puis la dernière image) » et
-« Figer en images ». Une entrée impossible MUST être grisée avec sa raison. Au **11e calque** d'un niveau (ou au **41e**
+Le « ⋯ » d'un calque MUST ranger ses entrées en **sections titrées** (comme le « ⋯ » de la frise), après le nom du
+calque : **Édition** — Copier (Ctrl+C), Coller (Ctrl+V), Dupliquer (Ctrl+D), Renommer ; **Animation** — « Animer ce
+calque » (plusieurs : « Animer ensemble » ; une composition : « Ouvrir la composition »), « Faire évoluer », « Figer en
+images » (une composition), et dans une animation « Visible sur … » (les images de la portée : « Visible sur les images
+8 → 20 ») et « Mixer dans l'animation » ; **Lecture** (une composition) — « En boucle | Une fois », un seul choix ;
+**Calque** — « Mixer » (plusieurs calques choisis, Ctrl+E), la rangée **Combiner** (vecteurs seulement),
+« Pixelliser », « Débloquer les proportions » / « Bloquer les proportions » (une image), Monter, Descendre, Supprimer
+(Suppr). Le même rangement vaut pour chaque genre de calque et pour plusieurs calques choisis ; une section sans entrée
+(un profil sans animation) ne se montre pas. Une entrée impossible MUST être grisée avec sa raison. Au **11e calque** d'un niveau (ou au **41e**
 du projet), aucun calque ne MUST être ajouté et un court message, près des outils, dit « 10 calques au plus (10/10) »
 (ou « 40 calques au plus dans le projet (40/40) ») avec « Mixer… » (les calques du genre de celui qu'on voulait ajouter,
 choisis) et « Fermer ».
@@ -531,7 +561,7 @@ choisis) et « Fermer ».
 #### Scenario: Une composition dans la liste
 - **WHEN** Léa revient au projet après avoir animé « Étoile »
 - **THEN** sa ligne montre l'icône composition, « 12 images », sans badge, et son menu offre « Ouvrir la
-  composition », « En boucle » (coché) et « Une fois (puis la dernière image) »
+  composition » sous « Animation » et, sous « Lecture », le choix « En boucle | Une fois », « En boucle » pris
 
 ### Requirement: Mixer, combiner, pixelliser
 « **Mixer** » SHALL figer les calques choisis en un seul, **exactement à sa place** (position, angle, taille ; pixels
@@ -634,8 +664,8 @@ de la portée (tamponnés, annulables). Une animation réduite à une image rede
 
 #### Scenario: Le « ⋯ » de la frise
 - **WHEN** Léa, dans un panneau large ou à 360 px, ouvre le « ⋯ » de la frise
-- **THEN** il commence par « Appliquer à : Image | Sélection | Toutes », puis les actions, le groupe « Ordre » sans
-  sous-menu ; la frise elle-même ne montre pas la portée
+- **THEN** il commence par « Appliquer à : Image | Sélection | Toutes » en sélecteur segmenté, puis les actions, le
+  groupe « Ordre » sans sous-menu ; la frise elle-même ne montre pas la portée
 
 ### Requirement: Animation : plages et mixage dans les images
 Dans un projet animé (ou une composition), la plage d'un calque SHALL se régler par ses **deux poignées** sur la barre

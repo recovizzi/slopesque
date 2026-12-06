@@ -123,7 +123,30 @@ proche d'être prêt ») ; sept retours, à faire au tour 4 (M15) :
     ensuite.
 21. **« En boucle » / « Une fois »** d'une composition : seulement dans le menu du calque ; plus de badge sur sa ligne.
 
-## Choix par défaut (à confirmer par l'utilisateur)
+**Tests du tour 4 (2026-12-06)** — **validés** : « Enchaîner » (entièrement fonctionnel), le reste du tour, et **tous
+les choix par défaut des tours 3 et 4** (1 à 29 ci-dessous, qui deviennent des décisions) ; cinq retours, faits au tour
+5 (M16) :
+
+22. **La portée en sélecteur segmenté** : « Image | Sélection | Toutes » reprend la présentation d'avant, trois boutons
+    groupés où le choix **glisse** de l'un à l'autre (`Segmented`), pour qu'on lise un seul choix parmi trois et lequel
+    est pris ; sa place (en tête du « ⋯ » de la frise, groupe titré) ne change pas.
+23. **Le menu d'un calque en sections titrées**, comme le « ⋯ » de la frise : ses actions rangées par sens sous un titre
+    (« Édition », « Animation », « Lecture », « Calque »), « En boucle » / « Une fois » montrés comme **un seul choix**
+    sous le titre « Lecture ». Même rangement pour chaque genre de calque et pour plusieurs calques choisis.
+24. **Le calque choisi garde la prise** (outil Sélection, et tout outil qui prend un calque) : un appui dans son cadre
+    ou sur ses poignées (le corps, les poignées de taille, la poignée de rotation) agit sur lui, même sous un calque
+    plus grand ; un appui hors de lui rend la priorité à l'ordre des calques (et peut en choisir un autre). Aussi dans
+    une composition.
+25. **La longueur en secondes ou en images** dans « Faire évoluer » (la fenêtre « Ajouter des images ») et
+    « Enchaîner » : un clic sur l'**unité** passe de « s » à « images » et inversement, la valeur **convertie** (2 s à
+    10 images/s = 20 images), pour régler image par image une évolution très courte ; à côté du champ, l'unité et le
+    **taux** (« 10 images/s »). « Faire évoluer » garde son choix de fréquence ; « Enchaîner » ne la change pas, il
+    **rappelle** celle choisie au lancement de l'évolution du calque.
+26. **Le bandeau d'évolution prend la largeur de son contenu** (aucun retour à la ligne), sans se caler sur la place
+    laissée par le panneau des calques, comme le menu des formes de l'outil de forme ; il garde sa place en haut ; à
+    360 px, il reste dans le panneau.
+
+## Choix par défaut (validés le 2026-12-06, tests du tour 4)
 
 1. **« ✓ Appliquer »** (l'icône coche et le mot ; infobulle « Appliquer à Projet (Échap) », ou « Appliquer à
    Personnage (Échap) » dans une composition imbriquée). Il dit que l'état de la composition est **pris au niveau du
@@ -219,6 +242,35 @@ Choix du tour 4 (revue du 2026-12-06) :
     horaire, aucun tour ; la plage du calque s'étend jusqu'à elle ; l'éditeur va sur la nouvelle Fin. Un pas
     d'annulation. Grisé à 8 étapes (« 8 étapes au plus ») ou sur un calque verrouillé.
 
+## Choix par défaut du tour 5 (à confirmer par l'utilisateur)
+
+30. **Les sections du menu d'un calque**, dans cet ordre (une section sans entrée ne se montre pas) : le nom du calque
+    (« 3 calques » pour plusieurs), puis **Édition** (Copier, Coller, Dupliquer, Renommer), **Animation** (« Ouvrir la
+    composition » ou « Animer ce calque » / « Animer ensemble », « Faire évoluer », « Figer en images », « Visible sur
+    … », « Mixer dans l'animation »), **Lecture** (une composition seule : « En boucle | Une fois », un sélecteur
+    segmenté, l'infobulle de « Une fois » disant « puis la dernière image »), **Calque** (« Mixer… », la rangée
+    Combiner, Pixelliser, Bloquer les proportions, Monter, Descendre, Supprimer en dernier). Un choix de « Lecture »
+    laisse le menu ouvert (on voit le choix glisser), comme la portée.
+31. **Les sections d'un menu** sont une pièce de la bibliothèque (`MenuSection` : un titre en petites capitales
+    discrètes, un groupe nommé pour les lecteurs d'écran) ; les autres menus titrés du Dessin (« Ordre » de la frise,
+    « Amorti », « Rotation », « Texte ») la prennent aussi. Un choix dans un menu (`Segmented` en menu) : ses options
+    sont des **entrées radio du menu** (↑ ↓ les atteignent, ← → changent le choix), « Sens : horaire | antihoraire »
+    compris.
+32. **La prise du calque choisi** vaut pour l'outil Sélection (le corps, les poignées) et pour l'outil Points (un appui
+    dans le cadre du calque choisi le garde, au lieu de choisir celui du dessus) ; plusieurs calques choisis : la
+    sélection entière, comme avant. Le double-clic (ouvrir une composition, écrire un texte) et la gomme gardent l'ordre
+    des calques.
+33. **La longueur** s'ouvre dans son unité d'avant : « Ajouter des images » en **secondes** (1 s), « Enchaîner » en
+    **images** (le passage d'avant) ; l'unité choisie n'est pas gardée d'une fenêtre à l'autre. Les images sont des
+    entiers ; les secondes s'écrivent avec deux décimales au plus (« 0,07 s ») ; une conversion se range dans les
+    limites (au moins 2 images pour une évolution, 1 image enchaînée, au plus ce que la frise tient). Le taux est la
+    fréquence choisie (10, 15 ou 25 images/s) ; pour « Enchaîner », celui de la durée de l'image de la Fin (100 ms :
+    10 images/s, 70 ms : 15, 40 ms : 25 ; une autre durée : son taux arrondi au dixième, « 12,5 images/s »).
+34. **Le bandeau trop large pour la place libre** s'étend sur la place du panneau des calques (jusqu'au bord de
+    l'éditeur), centré sur la place libre tant qu'il y tient ; plus large que l'éditeur (jamais vu : à 360 px il est
+    compact), il passe à la ligne plutôt que de sortir. Les menus flottants (le « ⋯ » de la frise, le menu d'une étape
+    ◆) prennent aussi la largeur de leur contenu, bornée.
+
 ## Hors périmètre / plus tard
 
 - « Caler la frise principale » (couper les images du parent aux instants où une composition change).
@@ -241,7 +293,8 @@ Choix du tour 4 (revue du 2026-12-06) :
   limites et le poids sur l'arbre, l'historique par niveau, le profil.
 - `apps/web` : l'éditeur (niveaux, bandeau, fil d'Ariane, ligne et menu d'une composition, fantôme et trajectoire,
   portée et « Aussi sur », rendu récursif et cache des images de composition, ton du verre), l'application Dessin (la
-  préférence sur l'appareil, `lib/device.ts`), `design/` (ton du verre, `Breadcrumb`, icônes).
+  préférence sur l'appareil, `lib/device.ts`), `design/` (ton du verre, `Breadcrumb`, icônes ; au tour 5 : `MenuSection`,
+  `Segmented` dans un menu, `UnitInput`, la largeur d'un `Floating` ajusté).
 - `tests/e2e` : des étapes `draw/` pour chaque geste nouveau ; les captures du kit.
 - **Base IndexedDB** inchangée (version 2) : un projet v1 s'ouvre, migré, et s'enregistre en v2 à la sauvegarde
   suivante. Rien côté serveur ni protocole ; aucune dépendance nouvelle.
