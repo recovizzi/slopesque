@@ -168,5 +168,5 @@ d'isolation (une base, des seaux, un Redis et un décalage par agent).
       annulé ; l'export WebP animé d'une évolution et d'une composition (images décodées)
 - [x] 9.4 [docs] `CLAUDE.md` (le dossier de `packages/draw` et de l'éditeur s'il a changé), `apps/web/ARCHITECTURE.md`
       (niveaux, matérialisation, ton du verre) ; captures du kit (`kit.mjs`) des pièces nouvelles et des deux tons
-- [ ] 9.5 [check] `openspec validate --all --strict`, `pnpm check`, `pnpm build`, e2e `draw`, `run`, `polls`, `cards`,
+- [x] 9.5 [check] `openspec validate --all --strict`, `pnpm check`, `pnpm build`, e2e `draw`, `run`, `polls`, `cards`,
       `decks` ; tâches cochées
