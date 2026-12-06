@@ -30,8 +30,8 @@ export const KIND_ICONS: Readonly<Record<LayerKind, IconName>> = {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** Under a layer's name: what it is (its kind, its strokes, its frames; a composition: its frames and how it plays,
- *  « 12 images · ↻ »), and « gommé » when it has a mask. */
+/** Under a layer's name: what it is (its kind, its strokes, its frames; a composition: its frames, « 12 images » —
+ *  how it plays is in its « ⋯ »), and « gommé » when it has a mask. */
 export function layerDetail(l: Layer, doc: DrawDocument): string {
   const what =
     l.kind === 'ink'
@@ -39,7 +39,7 @@ export function layerDetail(l: Layer, doc: DrawDocument): string {
       : l.kind === 'frames'
         ? plural(doc.timeline?.frames.length ?? 1, 'image', 'images')
         : l.kind === 'comp'
-          ? `${plural(l.timeline.frames.length, 'image', 'images')} · ${l.playback === 'loop' ? '↻' : '1×'}`
+          ? plural(l.timeline.frames.length, 'image', 'images')
           : LAYER_NAMES[l.kind];
   return l.mask.length ? `${what} · gommé` : what;
 }

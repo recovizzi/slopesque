@@ -1,18 +1,19 @@
 // The strip's « ⋯ » (spec draw-app « Animation : la frise »): what acts on the scope's frames, its labels saying it
 // (« Supprimer les images 8 → 20 »; anim/actions.ts `frameEntries`) — « Ajouter une image », « Dupliquer… », « Durée… »
 // (asking the strip for its window, `onDelay`), the titled « Ordre » group (Inverser, Aller-retour, Une image sur
-// deux), « Garder seulement… », « Supprimer… ». Where the strip has no room for its scope's control (narrow, or
-// folded) the menu opens with it: « Appliquer à : Image | Sélection | Toutes ». It floats above its button, out of the strip's glass (in <body>) but in its colours (Floating), its
-// first entry focused; an entry closes it as it acts.
+// deux), « Garder seulement… », « Supprimer… » — led, at any width, by the scope: « Appliquer à : Image | Sélection |
+// Toutes » (its tip says it when it is not « Sélection »: ScopeBadge.tsx). It floats above its button, out of the
+// strip's glass (in <body>) but in its colours (Floating), its first entry focused; an entry closes it as it acts.
 import { useEffect, useRef, useState } from 'react';
 import { Floating, IconButton, Menu, MenuItem } from '../../../../design';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
 import { frameEntries, runFrameAction, type FrameEntry } from './actions';
 import { MenuChoice } from './MenuChoice';
+import { scopeTip } from './ScopeBadge';
 import { SCOPES, scopeFrames } from './scope';
 import { rangeText } from './selection';
 
-export function StripMenu({ onDelay, withScope }: { onDelay: () => void; withScope: boolean }) {
+export function StripMenu({ onDelay }: { onDelay: () => void }) {
   const store = useEditorStore();
   const doc = useDoc();
   const frame = useEditor(s => s.frame);
@@ -48,7 +49,8 @@ export function StripMenu({ onDelay, withScope }: { onDelay: () => void; withSco
     <>
       <IconButton
         icon="more"
-        label="Actions sur la sélection"
+        label="Actions sur les images"
+        title={scopeTip(scope)}
         tip
         aria-haspopup="menu"
         aria-expanded={!!at}
@@ -68,15 +70,13 @@ export function StripMenu({ onDelay, withScope }: { onDelay: () => void; withSco
             if (e.key === 'Escape') at.focus(); // before the Floating closes it
           }}
         >
-          <Menu label="Actions sur la sélection" side="free">
-            {withScope && (
-              <MenuChoice
-                label="Appliquer à"
-                options={SCOPES}
-                value={scope}
-                onChange={value => store.getState().set({ scope: value })}
-              />
-            )}
+          <Menu label="Actions sur les images" side="free">
+            <MenuChoice
+              label="Appliquer à"
+              options={SCOPES}
+              value={scope}
+              onChange={value => store.getState().set({ scope: value })}
+            />
             <p className="draw-strip-menu-head">{head}</p>
             {first.map(item)}
             <MenuItem icon="clock" onClick={act(onDelay)}>

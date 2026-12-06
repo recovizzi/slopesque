@@ -1,9 +1,6 @@
-/* The strip's scope and « Aussi sur » (anim/ScopeControl.tsx, AlsoChip.tsx, MenuChoice.tsx): the scope's glass choice
-   and its badge in the strip, the chip above the strip, the frames a reapply touched circled for a moment, a choice on
+/* The strip's scope and « Aussi sur » (anim/ScopeBadge.tsx, AlsoChip.tsx, MenuChoice.tsx): the scope's badge in the
+   strip, the chip above the strip, the frames a reapply touched circled for a moment, a choice on
    one row of a menu. Colours: tokens, the glass's ink, the accent. */
-.draw-scope {
-  flex: none;
-}
 .draw-scope-badge {
   flex: none;
   padding: 0 var(--space-3);

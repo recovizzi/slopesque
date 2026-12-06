@@ -1,6 +1,6 @@
-// A choice among a few inside a menu, on one row: « Appliquer à : Image | Sélection | Toutes », « Visible : sur la
-// sélection | sur toutes ». A group of the menu whose options are menu items (the menu's arrows reach them), the chosen
-// one pressed; an option closes nothing by itself (its owner decides).
+// A choice among a few inside a menu, on one row: « Appliquer à : Image | Sélection | Toutes » (the strip's « ⋯ »). A
+// group of the menu whose options are menu items (the menu's arrows reach them), the chosen one pressed; an option
+// closes nothing by itself (its owner decides).
 import { Button } from '../../../../design';
 
 export interface MenuChoiceProps<T extends string> {

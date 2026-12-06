@@ -101,11 +101,11 @@ describe('a layer’s frames entries', () => {
     mount(doc);
     const name = doc.layers[1].name;
     const menu = openMenu(name);
-    const visible = within(menu).getByRole('group', { name: 'Visible' });
-    expect(within(visible).getByRole('menuitem', { name: 'sur toutes' }).getAttribute('aria-pressed')).toBe('true');
+    const visible = within(menu).getByRole('menuitemradio', { name: 'Visible sur l’image 1' });
+    expect(visible.getAttribute('aria-checked')).toBe('false');
     expect(within(menu).getByRole('menuitem', { name: 'Mixer dans l’animation (image 1)' })).toBeTruthy();
     expect(within(menu).queryByRole('menuitem', { name: 'Mixer dans toutes les images' })).toBeNull();
-    fireEvent.click(within(visible).getByRole('menuitem', { name: 'sur la sélection' }));
+    fireEvent.click(visible);
     expect(screen.queryByRole('menu', { name: `Calque ${name}` })).toBeNull();
     const row = rowOf(name);
     expect(within(row).getByRole('button', { name: 'Première image du calque : 1' })).toBeTruthy();
@@ -117,7 +117,9 @@ describe('a layer’s frames entries', () => {
     mount(doc);
     const name = doc.layers[1].name;
     const strip = screen.getByRole('region', { name: 'Frise des images' });
-    fireEvent.click(within(strip).getByRole('button', { name: 'Toutes' }));
+    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur les images' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Toutes' })); // the scope, at the head of the « ⋯ »
+    fireEvent.keyDown(screen.getByRole('menu', { name: 'Actions sur les images' }), { key: 'Escape' });
     fireEvent.click(
       within(openMenu(name)).getByRole('menuitem', { name: 'Mixer dans l’animation (toutes les images)' }),
     );
@@ -140,6 +142,6 @@ describe('a layer’s frames entries', () => {
     const doc = withText(withRects(1));
     mount(doc);
     const menu = openMenu(doc.layers[1].name);
-    expect(within(menu).queryByRole('group', { name: 'Visible' })).toBeNull();
+    expect(within(menu).queryByRole('menuitemradio', { name: /^Visible sur/ })).toBeNull();
   });
 });

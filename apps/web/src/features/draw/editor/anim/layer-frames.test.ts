@@ -1,4 +1,4 @@
-// A layer and the frames: the « ⋯ » entries per profile and document, « Visible sur la sélection » and « Mixer dans
+// A layer and the frames: the « ⋯ » entries per profile and document, « Visible sur les images … » and « Mixer dans
 // l'animation » on the strip's selection.
 import { FULL_PROFILE, makeText, setLocked, spanIndices, type DrawDocument } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
@@ -15,23 +15,25 @@ const withText = (doc: DrawDocument) => {
   return { doc: plus(doc, t), id: t.id };
 };
 
-const at = (frames: readonly string[], selection: readonly string[] = frames) => ({ frames, selection });
+const at = (frames: readonly string[], all = false) => ({ frames, all });
 
 describe('the entries', () => {
   const { doc, id } = withText(animated(24));
   const f = frameIds(doc);
 
-  test('a layer of an animated project: the Visible row and mixing on the scope', () => {
+  test('a layer of an animated project: « Visible sur … » and mixing on the scope', () => {
     const m = frameMenu(doc, [id], FULL_PROFILE, at(f.slice(7, 20)));
     expect(m).toEqual({
-      visible: { now: 'all', selection: '8 → 20' },
+      visible: { label: 'Visible sur les images 8 → 20', on: false },
       mix: 'Mixer dans l’animation (8 → 20)',
       mixReason: null,
     });
-    expect(frameMenu(doc, [id], FULL_PROFILE, at(f))?.mix).toBe('Mixer dans l’animation (toutes les images)');
-    expect(frameMenu(doc, [id], FULL_PROFILE, at([f[4]], f.slice(7, 20)))?.mix).toBe(
-      'Mixer dans l’animation (image 5)',
-    );
+    const all = frameMenu(doc, [id], FULL_PROFILE, at(f, true));
+    expect(all?.mix).toBe('Mixer dans l’animation (toutes les images)');
+    expect(all?.visible).toEqual({ label: 'Visible sur toutes les images', on: true });
+    const one = frameMenu(doc, [id], FULL_PROFILE, at([f[4]]));
+    expect(one?.mix).toBe('Mixer dans l’animation (image 5)');
+    expect(one?.visible.label).toBe('Visible sur l’image 5');
   });
 
   test('none without animation in the profile, in a still document, for the animated layer', () => {
@@ -54,8 +56,9 @@ describe('the operations', () => {
     const spanned = spanOn(doc, [id], f.slice(7, 20));
     const layer = spanned.layers.find(l => l.id === id)!;
     expect(spanIndices(spanned, layer)).toEqual({ from: 7, to: 19 });
-    expect(frameMenu(spanned, [id], FULL_PROFILE, at(f.slice(7, 20)))?.visible.now).toBe('selection');
-    expect(frameMenu(spanned, [id], FULL_PROFILE, at(f.slice(0, 3)))?.visible.now).toBeNull();
+    expect(frameMenu(spanned, [id], FULL_PROFILE, at(f.slice(7, 20)))?.visible.on).toBe(true);
+    expect(frameMenu(spanned, [id], FULL_PROFILE, at(f.slice(0, 3)))?.visible.on).toBe(false);
+    expect(frameMenu(spanned, [id], FULL_PROFILE, at(f, true))?.visible.on).toBe(false);
     expect(spanOff(spanned, [id]).layers.find(l => l.id === id)!.span).toBeNull();
   });
 

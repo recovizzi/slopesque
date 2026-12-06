@@ -3,17 +3,23 @@
 // default: what the canvas shows and the tools read), `level` (the strip's actions on the timeline), `root` (what
 // changes the shared canvas' size: the format, « Animer » resizing) —; its result goes back the way it came: an edit
 // of the frame view settles into the level (`settleFrameEdit`: the evolving layers' steps, the whole motion, or the
-// refusal `between`), the level is written at its path (`withinLevel`, which refuses past the profile's layers of the
-// level and of the whole project), then « Libre » grows over the whole tree (`growCanvas`). Pure: the store pushes
-// what it gives, `withinBudget` weighs it beforehand.
+// refusal `between`), the layers it adds placed on the strip's scope when the operation asks it (`onScope`: a layer
+// drawn, pasted or imported is visible on the current frame, the selection or every frame — spec « Frise : portée des
+// actions »), the level is written at its path (`withinLevel`, which refuses past the profile's layers of the level
+// and of the whole project), then « Libre » grows over the whole tree (`growCanvas`). Pure: the store pushes what it
+// gives, `withinBudget` weighs it beforehand.
 import {
+  clearSpan,
   growCanvas,
+  setSpan,
   settleFrameEdit,
   withinLevel,
   type DrawDocument,
   type EditorProfile,
+  type Id,
   type OpResult,
 } from '@slopesque/draw';
+import { scopeFrames } from '../anim/scope';
 import { measureText } from '../fonts/measure';
 import { frameDoc, frameEditOf, rootDoc, type LevelState } from './levels';
 import type { EditorState } from './store';
@@ -26,9 +32,13 @@ export interface FunnelOptions {
   on?: Base;
   /** A rotation gesture's cumulative signed turn (degrees, turns included; engine `transformed`). */
   turned?: number | null;
+  /** The layers the result adds (new ids in the level) are visible on the scope's frames: a layer drawn, pasted or
+   *  imported. Not a duplicate (it keeps its original's), nor what carries its own time (an imported animation,
+   *  « Animer », a composition made, a mix). */
+  onScope?: boolean;
 }
 
-type FunnelState = LevelState & Pick<EditorState, 'scope' | 'profile'>;
+type FunnelState = LevelState & Pick<EditorState, 'scope' | 'profile' | 'frameKeys'>;
 
 /** The whole document an operation's result makes, or its refusal (an unchanged result: the present itself). */
 export function funnel(s: FunnelState, next: DrawDocument | OpResult, o: FunnelOptions = {}): OpResult {
@@ -47,9 +57,26 @@ function intoLevel(s: FunnelState, root: DrawDocument, result: DrawDocument, o: 
   return withinLevel(
     root,
     s.level,
-    view => (!frame || frame === view ? result : settleFrameEdit(view, frame, result, edit, { measure: measureText })),
+    view => {
+      const settled =
+        !frame || frame === view ? result : settleFrameEdit(view, frame, result, edit, { measure: measureText });
+      if (!o.onScope || ('ok' in settled && !settled.ok)) return settled;
+      const doc = 'ok' in settled ? settled.doc : settled;
+      return { ok: true, doc: onScope(view, doc, s) };
+    },
     s.profile,
   );
+}
+
+/** The layers `doc` adds to the level `view` visible on the scope's frames (every frame: no span); a still level, or
+ *  no frame: as they are. */
+function onScope(view: DrawDocument, doc: DrawDocument, s: FunnelState): DrawDocument {
+  if (!doc.timeline) return doc;
+  const known = new Set(view.layers.map(l => l.id));
+  const added: Id[] = doc.layers.flatMap(l => (known.has(l.id) ? [] : [l.id]));
+  const frames = s.scope === 'all' ? null : scopeFrames(doc, s.scope, s.frame, s.frameKeys);
+  if (!added.length || frames?.length === 0) return doc;
+  return added.reduce((d, id) => (frames ? setSpan(d, id, frames) : clearSpan(d, id)), doc);
 }
 
 /** « Libre » grows when its content goes past an edge (spec « Format Libre »), within the same step. */

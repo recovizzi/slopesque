@@ -1,5 +1,5 @@
 // The compositions' words: a bake's figures (« 24 images, ≈ 6,2 Mo »), a bar's notes (« coupée », « 3 images
-// sautées »), a row's detail (« 12 images · ↻ »).
+// sautées »), a row's detail (« 12 images », how it plays left to its menu).
 import { describe, expect, test } from 'vitest';
 import { layerDetail } from '../layers/model';
 import { composed, smallRects } from '../test/levels';
@@ -26,7 +26,7 @@ describe('words', () => {
     const { doc } = composed(base, [], [base.layers[0].id]);
     const comp = doc.layers[0];
     if (comp.kind !== 'comp') throw new Error('no composition');
-    expect(layerDetail(comp, doc)).toBe('1 image · ↻');
-    expect(layerDetail({ ...comp, playback: 'once' }, doc)).toBe('1 image · 1×');
+    expect(layerDetail(comp, doc)).toBe('1 image');
+    expect(layerDetail({ ...comp, playback: 'once' }, doc)).toBe('1 image');
   });
 });

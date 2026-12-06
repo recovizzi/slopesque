@@ -1,10 +1,9 @@
 // The frame strip (spec draw-app « Animation : la frise »; the mockup's `gif` scenes, animation.md § 2.2): the editor's
 // lowest band, full width, only in an animated document — the overlay's bottom bars and the layers sit above it.
 // Lecture / pause (Entrée), the counter « 13 / 24 », the thumbnails (anim/StripFrames.tsx), the onion skin, the
-// selection and the length (« 8 → 20 », « 80 ms · 1,9 s »), the scope « Image | Sélection | Toutes » (ScopeControl.tsx;
-// narrow or folded: in the « ⋯ » and a badge), the « ⋯ » of the scope's actions (anim/StripMenu.tsx), the chip
-// « Aussi sur » above (AlsoChip.tsx) — its
-// « Durée… » window out of the strip's glass (a window inside it would be held in the band: the glass's backdrop
+// selection and the length (« 8 → 20 », « 80 ms · 1,9 s »), the « ⋯ » of the scope's actions led by the scope
+// « Image | Sélection | Toutes » (anim/StripMenu.tsx; a badge beside it when it is not « Sélection »: ScopeBadge.tsx),
+// the chip « Aussi sur » above (AlsoChip.tsx) — its « Durée… » window out of the strip's glass (a window inside it would be held in the band: the glass's backdrop
 // filter contains what is fixed). In a low panel it folds to the play button and a slim slider; narrow, without the
 // selection's words.
 import { useState } from 'react';
@@ -15,7 +14,7 @@ import { pickFrame, togglePlay } from './actions';
 import { AlsoChip } from './AlsoChip';
 import { DelayWindow } from './DelayWindow';
 import { usePlayback, useOnion } from './playback';
-import { ScopeBadge, ScopeControl } from './ScopeControl';
+import { ScopeBadge } from './ScopeBadge';
 import { rangeText, selectedFrames } from './selection';
 import { StripFrames } from './StripFrames';
 import { StripMenu } from './StripMenu';
@@ -98,8 +97,8 @@ export function Strip({ folded, narrow }: { folded: boolean; narrow: boolean }) 
           onClick={() => store.getState().set({ onion: !onion })}
         />
         {!folded && !narrow && <Info />}
-        {folded || narrow ? <ScopeBadge /> : <ScopeControl />}
-        <StripMenu onDelay={() => setDelay(true)} withScope={folded || narrow} />
+        <ScopeBadge />
+        <StripMenu onDelay={() => setDelay(true)} />
         <AlsoChip narrow={narrow || folded} />
       </Glass>
       {delay && <DelayWindow onClose={() => setDelay(false)} />}

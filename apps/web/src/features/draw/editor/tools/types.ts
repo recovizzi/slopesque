@@ -54,6 +54,8 @@ export interface ToolContext<O extends object> {
   /** The strip's scope (frame ids in order; none: a still document): where a stroke on an animated layer goes
    *  (anim/paint.ts). */
   frames(): readonly Id[];
+  /** The index of the open level's current frame (null: a still level). */
+  frame(): number | null;
   /** Offers the stroke just applied again on the frames of the selection or of the strip that missed it
    *  (« Aussi sur », anim/reapply.ts). */
   remember(r: Reapply): void;

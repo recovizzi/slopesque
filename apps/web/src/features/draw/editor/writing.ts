@@ -20,7 +20,7 @@ export function commitWritten(store: EditorStore, w: Written): boolean {
   if (w.created) {
     if (empty) return false;
     const added = { ...layer, text: layer.text.slice(0, TEXT_MAX) };
-    return s.apply(addLayer(doc, added, s.profile), { select, adding: 'text' });
+    return s.apply(addLayer(doc, added, s.profile), { select, adding: 'text', onScope: true });
   }
   if (empty) return s.apply(removeLayers(doc, [layer.id]));
   return s.apply(editText(doc, layer.id, { text: layer.text }, layer.t), { select });

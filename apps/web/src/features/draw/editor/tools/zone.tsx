@@ -46,7 +46,7 @@ function zoneSession(ctx: ToolContext<ZoneOptions>): PointerTool {
       if (!from) return;
       const zone = drawn(ctx, from, e.p, e);
       stop();
-      if (zone) ctx.apply(addLayer(ctx.doc(), zone, ctx.profile), { select: [zone.id], adding: 'zone' });
+      if (zone) ctx.apply(addLayer(ctx.doc(), zone, ctx.profile), { select: [zone.id], adding: 'zone', onScope: true });
     },
     cancel: stop,
   };

@@ -59,11 +59,11 @@ describe('choosing frames', () => {
     const { cell, strip, doc } = mount(6);
     press(cell(2));
     press(cell(4), true);
-    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur la sélection' }));
-    const menu = screen.getByRole('menu', { name: 'Actions sur la sélection' });
+    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur les images' }));
+    const menu = screen.getByRole('menu', { name: 'Actions sur les images' });
     expect(within(menu).getByText('Images 2 → 4')).toBeTruthy();
     expect(within(menu).getByRole('menuitem', { name: /Supprimer les images 2 → 4/ })).toBeTruthy();
-    expect(within(menu).queryByRole('menuitem', { name: /^Tout/ })).toBeNull();
+    expect(within(menu).queryByRole('menuitem', { name: /^Tout\b/ })).toBeNull();
     fireEvent.click(within(menu).getByRole('menuitem', { name: /Dupliquer les images 2 → 4/ }));
     expect(doc().timeline?.frames).toHaveLength(9);
     expect(within(strip).getByText('5 → 7')).toBeTruthy();
@@ -73,9 +73,11 @@ describe('choosing frames', () => {
     const { cell, strip } = mount(6);
     press(cell(2));
     press(cell(4), true);
-    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur la sélection' }));
-    const menu = screen.getByRole('menu', { name: 'Actions sur la sélection' });
-    const texts = [...menu.querySelectorAll('p, [role^="menuitem"]')].map(e => e.textContent ?? '');
+    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur les images' }));
+    const menu = screen.getByRole('menu', { name: 'Actions sur les images' });
+    const texts = [...menu.querySelectorAll('p, [role^="menuitem"]')]
+      .filter(e => !e.closest('[role="group"]'))
+      .map(e => e.textContent ?? '');
     const at = (re: RegExp) => texts.findIndex(t => re.test(t));
     expect(texts[0]).toBe('Images 2 → 4');
     expect(
@@ -83,31 +85,34 @@ describe('choosing frames', () => {
     ).toEqual([1, 2, 3, 4, 5, 6, 7]);
     expect(at(/^Garder seulement/)).toBe(8);
     expect(at(/^Supprimer/)).toBe(9);
-    expect(within(menu).queryByRole('group', { name: 'Appliquer à' })).toBeNull(); // the strip has its own control
+    expect(menu.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Appliquer à'); // the scope heads it
   });
 
-  test('the scope in the strip: Sélection at the opening; Image and Toutes label and aim the actions', () => {
+  test('the scope in the « ⋯ »: Sélection at the opening; Image and Toutes label and aim the actions', () => {
     const { cell, strip, store, f } = mount(8);
     press(cell(2));
     press(cell(5), true);
-    const scope = within(strip).getByRole('group', { name: 'Agir sur' });
-    expect(within(scope).getByRole('button', { name: 'Sélection' }).getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(within(scope).getByRole('button', { name: 'Image' }));
+    const open = () => {
+      fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur les images' }));
+      return within(screen.getByRole('menu', { name: 'Actions sur les images' }));
+    };
+    let menu = open();
+    expect(menu.getByRole('menuitem', { name: 'Sélection' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(menu.getByRole('menuitem', { name: 'Image' }));
     expect(store.getState().scope).toBe('frame');
-    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur la sélection' }));
-    expect(screen.getByRole('menuitem', { name: /Supprimer l’image 2/ })).toBeTruthy();
+    expect(menu.getByRole('menuitem', { name: /Supprimer l’image 2/ })).toBeTruthy();
+    fireEvent.click(menu.getByRole('menuitem', { name: 'Toutes' }));
+    expect(menu.getByRole('menuitem', { name: /Supprimer les images 1 → 8/ })).toBeTruthy();
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
-    fireEvent.click(within(scope).getByRole('button', { name: 'Toutes' }));
-    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur la sélection' }));
-    const all = screen.getByRole('menu', { name: 'Actions sur la sélection' });
-    expect(within(all).getByRole('menuitem', { name: /Supprimer les images 1 → 8/ })).toBeTruthy();
+    menu = open();
+    expect(menu.getByRole('menuitem', { name: 'Toutes' }).getAttribute('aria-pressed')).toBe('true');
     expect(store.getState().frameKeys).toEqual({ a: f[1], b: f[4] }); // the selection itself is untouched
   });
 
   test('« Durée… »: one delay for the selection, in a window of the glass out of the strip', () => {
     const { strip, doc } = mount(3);
-    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur la sélection' }));
-    expect(screen.getByRole('menu', { name: 'Actions sur la sélection' }).closest('.glass-tone')).not.toBeNull();
+    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur les images' }));
+    expect(screen.getByRole('menu', { name: 'Actions sur les images' }).closest('.glass-tone')).not.toBeNull();
     fireEvent.click(screen.getByRole('menuitem', { name: /Durée/ }));
     const window = screen.getByRole('dialog', { name: 'Durée de l’image 1' });
     // the strip's backdrop filter would hold a fixed window inside the band
@@ -174,16 +179,19 @@ describe('folded', () => {
   });
 });
 
-describe('the scope where the strip is short', () => {
+describe('the scope at any width', () => {
   test.each([
+    ['wide', {}],
     ['narrow', { narrow: true }],
     ['folded', { folded: true }],
-  ])('%s: no segmented control; « Appliquer à » heads the « ⋯ »; the badge when not Sélection', (_name, o) => {
+  ])('%s: never in the strip; « Appliquer à » heads the « ⋯ »; the badge and the tip when not Sélection', (_n, o) => {
     const { strip, store } = mount(5, o);
-    expect(within(strip).queryByRole('group', { name: 'Agir sur' })).toBeNull();
+    expect(within(strip).queryByRole('group')).toBeNull();
     expect(strip.querySelector('.draw-scope-badge')).toBeNull();
-    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur la sélection' }));
-    const menu = screen.getByRole('menu', { name: 'Actions sur la sélection' });
+    const more = within(strip).getByRole('button', { name: 'Actions sur les images' });
+    expect(more.getAttribute('data-tip')).toBe('Actions sur les images');
+    fireEvent.click(more);
+    const menu = screen.getByRole('menu', { name: 'Actions sur les images' });
     const choice = within(menu).getByRole('group', { name: 'Appliquer à' });
     expect(menu.querySelector('[role="group"]')).toBe(choice); // the head of the menu
     expect(
@@ -195,6 +203,7 @@ describe('the scope where the strip is short', () => {
     fireEvent.click(within(choice).getByRole('menuitem', { name: 'Toutes' }));
     expect(store.getState().scope).toBe('all');
     expect(within(strip).getByRole('note', { name: 'Portée : Toutes' })).toBeTruthy();
+    expect(more.getAttribute('data-tip')).toBe('Actions sur les images — portée : Toutes');
   });
 });
 
@@ -203,8 +212,8 @@ describe('« Aussi sur »', () => {
     const { cell, strip, store, doc } = mount(6);
     press(cell(2));
     press(cell(4), true);
-    fireEvent.click(within(strip).getByRole('button', { name: 'Image' }));
-    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur la sélection' }));
+    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur les images' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Image' })); // the scope, at the head of the « ⋯ »
     fireEvent.click(screen.getByRole('menuitem', { name: /Durée/ }));
     const window = screen.getByRole('dialog');
     fireEvent.change(within(window).getByRole('textbox'), { target: { value: '300' } });
@@ -227,7 +236,7 @@ describe('« Aussi sur »', () => {
     press(cell(2));
     press(cell(4), true);
     store.getState().set({ scope: 'frame' });
-    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur la sélection' }));
+    fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur les images' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /Durée/ }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Appliquer' }));
     const chip = within(strip).getByRole('group', { name: 'Aussi sur' });
