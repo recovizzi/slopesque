@@ -125,7 +125,7 @@ async function roundTrip(p, app, banner) {
   await shot(p.page, '79c-draw-evolution-roundtrip');
   await more.click();
   await scope.getByRole('menuitem', { name: 'Sélection', exact: true }).click();
-  await p.page.keyboard.press('Escape');
+  await more.click(); // closes it
 }
 
 export async function evolutionMore(p) {

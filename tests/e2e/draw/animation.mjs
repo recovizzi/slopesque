@@ -22,7 +22,7 @@ const at = async app => Number((await counter(app)).split('/')[0]);
 export async function scopeTo(p, app, name) {
   await strip(app).getByRole('button', { name: 'Actions sur les images' }).click();
   await p.frame.getByRole('group', { name: 'Appliquer à' }).getByRole('menuitem', { name, exact: true }).click();
-  await p.page.keyboard.press('Escape');
+  await strip(app).getByRole('button', { name: 'Actions sur les images' }).click(); // closes it
 }
 
 /** One of the strip's « ⋯ » entries (the label starts with `item`). */
@@ -139,7 +139,7 @@ export async function gifRange(p) {
       'true',
     'draw: its « ⋯ » says « Visible sur les images 8 → 10 », checked',
   );
-  await p.page.keyboard.press('Escape');
+  await text.getByRole('button', { name: 'Actions du calque' }).click(); // closes it
   await shot(p.page, '77b-draw-anim-span');
   const before = (await layerNames(app)).length;
   await text.getByRole('button', { name: 'Actions du calque' }).click();
