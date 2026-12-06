@@ -25,6 +25,9 @@ d'une proposition. Le lecteur partagé (`reader/`) reçoit des **sources** (`reg
 lecteur posé dans le volet de l'application (le lecteur du chat couvre toute la zone sous l'en-tête ; la décision de
 l'utilisateur : « la même intégration que le richtext dans le chat »).
 
+La visionneuse d'images suit le même principe (construit) : des sources (`registerViewerSource('chat' |
+'proposal', …)`), `ImageViewer` ne nomme aucune fonctionnalité.
+
 ### 3. La règle 4 dans une seule fonction
 `packages/engines/src/proposals.ts` : `ratingOf(values, me)` rend le compte, mon avis et la moyenne des autres —
 `null` tant que je n'ai pas noté. Toute vue des propositions de l'application y passe (`proposal:list`, `proposal:get`,
@@ -43,6 +46,11 @@ publication). **Rejeté** : une constante ou une règle à part (décision 2).
 référencés). Moyenne et compte calculés à la lecture. Salon supprimé : tout part avec lui ; compte supprimé : ses
 propositions restent (« un ancien joueur »), ses avis partent. Pas de purge à 30 jours. **Rejeté** : des colonnes
 dénormalisées (somme, compte) — quelques dizaines de propositions par salon.
+
+Construit : `data` ne garde pas `pictures` (lues à chaque vue depuis `proposal_media`, comme les documents du chat) ;
+la date s'appelle `created_at` ; la ligne du chat est notée sur la proposition (`message_id`, mis à `null` par la
+purge du chat). `author` dans les vues est l'identifiant du compte, comme `MessageView.from`. `proposal:list` rend
+`total` (le nombre du salon) ; `after` est un décalage (le nombre de cartes déjà reçues dans cet ordre).
 
 ### 6. Images : un usage `proposal`, durable
 Le format du chat (800 px et la grande version), dans le seau durable ; 7 jours pour un brouillon, puis gardée tant

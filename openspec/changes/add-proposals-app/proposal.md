@@ -68,6 +68,16 @@ validée : « ça me semble entièrement répondre à mon besoin ».
 - La ligne porte le titre : « Léa a publié une proposition : « Des tapis de table au choix » ».
 - Supprimer une proposition (auteur ou admin) retire aussi sa ligne du chat.
 - 200 propositions au plus par salon ; débit de publication et de modification : 6 par 10 min.
+- La ligne de publication ne se cite pas (« Cette ligne ne peut pas être citée. ») ; les réactions y restent permises.
+- L'auteur qui se mentionne lui-même n'est pas repris dans « dans laquelle vous êtes cité ».
+- Une proposition demande un titre **et** un corps (la règle du Texte riche : « Le document est vide. »).
+- Le CSV : les plus récentes d'abord ; l'auteur par son nom actuel dans le salon (« un ancien joueur » sinon) ; la
+  moyenne arrondie au dixième, virgule décimale.
+- La ligne du chat est un bouton discret (fond gris, italique), atteignable au clavier ; le look est à valider.
+- Une image d'une proposition dans la visionneuse : son titre dans l'encart d'information, sans réponse ; « Modifier
+  dans Dessin » sans retour vers la proposition.
+- Renommer un emoji du salon ne réécrit pas les propositions (les documents du chat, si).
+- Les images libérées partent au balayage horaire suivant.
 
 ## Impact
 
