@@ -17,13 +17,14 @@ serveur. ».
 - **THEN** l'application dit « Rejoins un salon pour voir ses propositions. »
 
 ### Requirement: Liste des propositions
-L'application SHALL remplir son volet : en tête, son icône, « Propositions » et le nom du salon, et **à droite**
-« CSV » ; dessous, le choix « Par date | Par couronnes » (« Par date » à chaque ouverture) et le nombre de
+L'application SHALL remplir son volet : en tête, **sur une seule ligne**, son icône et « Propositions » (pas le nom du salon), et **à
+droite** « CSV » (icône et bouton petits) ; dessous, le choix « Par date | Par couronnes » (« Par date » à chaque ouverture) et le nombre de
 propositions ; puis les cartes repliées, 20 par page, « Afficher les plus anciennes » au bout (« C'est tout pour ce
 salon. » quand il n'en reste plus) ; en bas, fixes, « Une idée à proposer ? » (masqué à 360 px) et « Nouvelle
 proposition ». Sans proposition, un état vide MUST dire « Aucune proposition dans ce salon pour l'instant. Un jeu, un
 film, une sortie, une idée ? Propose-la : chacun dira son envie avec des couronnes. » avec « Nouvelle proposition »,
-et « CSV » MUST être grisé (« Rien à télécharger pour l'instant. »).
+et « CSV » MUST être grisé (« Rien à télécharger pour l'instant. »). L'état vide ajoute, discrète, « Les
+propositions restent 30 jours. ».
 
 #### Scenario: Une page de plus
 - **WHEN** le salon a 27 propositions et Léa arrive au bout de la liste
@@ -163,8 +164,12 @@ N min. »). La suppression MUST retirer ses avis, sa ligne de publication du cha
 
 ### Requirement: Export CSV
 « CSV » SHALL télécharger, pour tout joueur du salon, toutes les propositions du salon dans un fichier
-`slopesque-propositions-<salon>-<AAAA-MM-JJ>.csv` : UTF-8 avec BOM, « ; » entre les champs, lignes CRLF, guillemets
-selon RFC 4180, et tout champ qui commence par `=`, `+`, `-` ou `@` préfixé de `'` (jamais une formule). Colonnes :
+`slopesque-propositions-<salon>-<AAAA-MM-JJ>.csv` : UTF-8 avec BOM, « ; » entre les champs, lignes CRLF, **une
+ligne par proposition** : le texte tient sur une ligne (chaque saut de ligne ou suite de lignes vides devient « / »,
+chaque ligne rognée, les lignes vides retirées, les tabulations en espaces), **tout champ texte toujours entre
+guillemets** (guillemets doublés : titre, auteur, dates, texte, liens ; vide quand il n'y a rien), les nombres (id,
+images, avis, moyenne à virgule, mon avis) sans ; tout champ texte qui commence par `=`, `+`, `-` ou `@` préfixé de `'`
+avant les guillemets (jamais une formule). Colonnes :
 `id ; titre ; auteur ; publiée le ; modifiée le ; texte ; images ; liens ; avis ; moyenne /10 ; mon avis /10` (dates
 ISO 8601, le texte brut sans le titre, le nombre de médias, les adresses des liens). **Exception volontaire à la règle
 4** (décision de l'utilisateur) : la moyenne et le nombre d'avis MUST y être pour chaque proposition, que je l'aie
