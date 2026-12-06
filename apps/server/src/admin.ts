@@ -17,6 +17,7 @@ import type { Command } from './admin/context.js';
 import { HELP } from './admin/help.js';
 import { moderationCommands } from './admin/moderation.js';
 import { opsCommands } from './admin/ops.js';
+import { proposalsCommands } from './admin/proposals.js';
 import { roomCommands } from './admin/rooms.js';
 
 const COMMANDS: Record<string, Command> = {
@@ -24,6 +25,7 @@ const COMMANDS: Record<string, Command> = {
   ...accountCommands,
   ...moderationCommands,
   ...decksCommands,
+  ...proposalsCommands,
   ...opsCommands,
 };
 

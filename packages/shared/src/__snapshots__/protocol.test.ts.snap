@@ -87,6 +87,7 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "countText",
   "devPublicUrlWarning",
   "docChars",
+  "docLinks",
   "docMedia",
   "docSaveCheck",
   "docSummary",
