@@ -82,6 +82,11 @@ La question : **une extension déjà installée fonctionne-t-elle encore correct
   n'utilise pas ; une capacité facultative du serveur ; un correctif du serveur seul. Pas de nouvelle version minimale :
   une release patch ou minor ordinaire, `--min-extension` reste un choix.
 
+Ce que le serveur envoie (les vues, évènements et résultats de `packages/shared/src/protocol/`) est épinglé par
+`packages/shared/src/__snapshots__/protocol-views.test.ts.snap` : **un diff de cet instantané est une question de
+`PROTOCOL_VERSION`**, relue comme un changement de protocole. `pnpm release` signale un tel diff depuis le dernier tag
+(sans bloquer).
+
 Le garde-fou ne regarde que la **valeur** de `PROTOCOL_VERSION` (celle du dernier tag contre celle d'aujourd'hui) :
 tant qu'elle ne change pas, il ne bloque rien. Dans l'autre sens, une extension d'un protocole plus récent que le
 serveur affiche « Le serveur n'est pas encore à jour » (sans lien) : c'est le serveur qu'il faut déployer — par exemple
