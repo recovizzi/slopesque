@@ -353,7 +353,8 @@ lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), d
             messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
             mentions, réglage, ton — est celle de @slopesque/shared, partagée avec la bulle de l'icône)
             (sans DOM, sauf la copie de secours clipboard.ts, l'image allégée light-image.ts et image-file.ts : le
-            format d'un fichier, sa réduction avant l'envoi sur un OffscreenCanvas, l'image collée) ; comme design/,
+            format d'un fichier, sa réduction avant l'envoi sur un OffscreenCanvas, l'image collée ; save-file.ts :
+            un fichier enregistré par le navigateur, `saveAs` par le lien caché de son composant) ; comme design/,
             n'importe rien de features/ ni d'app/
 fx/         effets plein écran (canvas, éléments construits par le DOM)
 ```

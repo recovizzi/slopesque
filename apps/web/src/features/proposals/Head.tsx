@@ -7,7 +7,7 @@ import type { MemberView } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { Button, cssVars, Icon } from '../../design';
-import { saveAs } from '../draw/app/export/download';
+import { saveAs } from '../../lib/save-file';
 import { appColor, appOf } from '../apps/registry';
 import { csvName, toCsv } from './csv';
 import { APP, WORDS } from './model';
