@@ -28,6 +28,7 @@ import { PixelLru } from '../anim/pixel-lru';
 import { measureText } from '../fonts/measure';
 import { emptyBox, type BuildContext, type Built, type CompPictures } from './build';
 import type { CellCache } from './frames';
+import { drawPicture } from './picture';
 import { recipeContext, stepObjects } from './steps';
 
 /** The pixels the pictures of compositions may hold together: 24 Mpx (96 MB). The benchmark (tests/e2e/bench/
@@ -115,7 +116,7 @@ class CompObject extends FabricObject {
       this.last = made.complete ? { bucket, picture } : null;
       if (!made.complete) void Promise.all(made.waits).then(() => this.canvas?.requestRenderAll());
     }
-    ctx.drawImage(picture, -this.width / 2, -this.height / 2, this.width, this.height);
+    drawPicture(ctx, picture, this.width, this.height);
   }
 }
 
@@ -131,7 +132,8 @@ export class CompCache implements CompPictures {
     budget = COMP_BUDGET,
     now?: () => number,
   ) {
-    this.kept = new PixelLru(budget, HOLD_MS, k => void (k.picture.width = k.picture.height = 0), now);
+    // a picture let go is not emptied: an object may still draw it (picture.ts)
+    this.kept = new PixelLru<string, Kept>(budget, HOLD_MS, undefined, now);
   }
 
   /** The pixels kept, and how many pictures (the benchmark). */

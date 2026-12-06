@@ -22,6 +22,7 @@ import { sourceIndices, type FrameSources } from '../anim/sources';
 import { buildLayer, emptyBox, type BuildContext, type Built } from './build';
 import { effectCaching } from './effects';
 import { withOnion } from './onion';
+import { drawPicture } from './picture';
 import { place } from './place';
 
 /** Composed cells kept (design.md § 9: « un cache LRU d'environ 16 images composées »). */
@@ -61,16 +62,15 @@ class PictureObject extends FabricObject {
   }
 
   override _render(ctx: CanvasRenderingContext2D) {
-    if (this.picture) ctx.drawImage(this.picture, -this.width / 2, -this.height / 2, this.width, this.height);
+    if (this.picture) drawPicture(ctx, this.picture, this.width, this.height);
   }
 }
 
 const COMPOSITE = { over: 'source-over', under: 'destination-over', erase: 'destination-out' } as const;
 
 export class CellCache {
-  private readonly composed = new Lru<Cell, OffscreenCanvas>(COMPOSED_CELLS, c => {
-    c.width = c.height = 0; // its pixels let go at once
-  });
+  /** A cell let go is not emptied: the object of the canvas may still draw it (picture.ts). */
+  private readonly composed = new Lru<Cell, OffscreenCanvas>(COMPOSED_CELLS);
 
   constructor(readonly sources: FrameSources) {}
 
