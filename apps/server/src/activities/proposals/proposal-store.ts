@@ -1,7 +1,7 @@
 // The Propositions in Postgres (openspec: add-proposals-app, design decision 5): a room's propositions, their ratings
 // (one per account), the pictures they show (proposal_media, by their document's ref). A proposition removed takes its
 // ratings, its pictures' references and its chat line with it; the server and the console remove it the same way.
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 import type { Proposals } from '@slopesque/engines';
 import type { Db } from '../../db/db.module.js';
 import { media, messages, proposalMedia, proposalRatings, proposals, type ProposalData } from '../../db/schema.js';
@@ -118,5 +118,19 @@ export async function removeProposal(db: Db, id: number) {
     if (!gone) return null;
     if (gone.messageId !== null) await tx.delete(messages).where(eq(messages.id, gone.messageId));
     return gone;
+  });
+}
+
+/** The propositions published before `before`, deleted with their chat lines (ratings and pictures' references by
+ *  cascade): how many. */
+export async function purgeProposals(db: Db, before: Date): Promise<number> {
+  return db.transaction(async tx => {
+    const gone = await tx
+      .delete(proposals)
+      .where(lt(proposals.createdAt, before))
+      .returning({ messageId: proposals.messageId });
+    const lines = gone.flatMap(g => (g.messageId === null ? [] : [g.messageId]));
+    if (lines.length) await tx.delete(messages).where(inArray(messages.id, lines));
+    return gone.length;
   });
 }
