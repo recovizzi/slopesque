@@ -40,7 +40,7 @@
 
 ## 5. Interface
 
-- [ ] 5.1 [web] `design/primitives/CrownRating.tsx` : curseur 0–10 par demi-couronnes, glisser, clavier, moyenne
+- [x] 5.1 [web] `design/primitives/CrownRating.tsx` : curseur 0–10 par demi-couronnes, glisser, clavier, moyenne
       fondue et trait ; section du kit ; tests ; icône `bulb`
 - [ ] 5.2 [web] `features/proposals/` : liste repliée, ordre « Par date » / « Par couronnes », carte, couronnes,
       lecteur (source `proposal`), écriture (profil proposition), modifier / supprimer, état vide, direct, pastille
