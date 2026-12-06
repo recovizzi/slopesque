@@ -1,64 +1,23 @@
 // The Trou du cul over the real server: only my own hand; robots play the free seats; leaving mid-round, a robot
 // finishes it and the round's points stay mine; a full round played by robots ends with the roles.
-import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import net from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { io, type Socket } from 'socket.io-client';
-import { newCode } from '@slopesque/engines';
-import { PROTOCOL_VERSION, type Ack, type CardsView, type RoomState } from '@slopesque/shared';
-import { waitFor } from './helpers.js';
+import type { Socket } from 'socket.io-client';
+import { type CardsView, type RoomState } from '@slopesque/shared';
+import { ask, dbUp, startServer, waitFor, type Server } from './support/server.js';
 
-const PORT = 23193 + Number(process.env.TEST_PORT_OFFSET ?? 0),
-  URL = `http://localhost:${PORT}`;
-const up = await new Promise<boolean>(res => {
-  const s = net
-    .connect(23432, 'localhost')
-    .on('connect', () => {
-      s.destroy();
-      res(true);
-    })
-    .on('error', () => res(false));
-});
-const env = {
-  ...process.env,
-  PORT: String(PORT),
-  PUBLIC_URL: URL,
-  LOG_LEVEL: 'warn',
-  CODE_ATTEMPTS_PER_MINUTE: '1000',
-  ROBOT_DELAY_MS: '5',
-};
-let server: ChildProcess;
-const ask = <T>(s: Socket, ev: string, body: unknown = {}) => s.emitWithAck(ev, body) as Promise<Ack<T>>;
-const connect = async () => {
-  const s = io(URL, {
-    auth: { code: newCode(), protocol: PROTOCOL_VERSION, version: '0.1.0' },
-    transports: ['websocket'],
-    forceNew: true,
-  });
-  await new Promise(r => s.once('hello', r));
-  return s;
-};
+let srv: Server;
+const connect = async () => (await srv.player()).s;
 const cards = (s: Socket, f: (c: CardsView) => boolean) =>
-  waitFor(s, e => (e.type === 'cards' && f(e.cards) ? e.cards : undefined));
+  waitFor(s, e => (e.type === 'cards' && f(e.cards) ? e.cards : undefined), 'cards update');
 
-describe.skipIf(!up)('Trou du cul', () => {
+describe.skipIf(!dbUp)('Trou du cul', () => {
   let host: Socket,
     a: Socket,
     me = '',
     keyOf = '';
   beforeAll(async () => {
-    server = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
-    for (let i = 0; i < 50; i++) {
-      try {
-        if ((await fetch(`${URL}/api/health`)).ok) break;
-      } catch {
-        /* starting */
-      }
-      await new Promise(r => setTimeout(r, 200));
-    }
-    const key = execFileSync(process.execPath, ['dist/admin.js', 'rooms:create'], { env, encoding: 'utf8' }).match(
-      /[A-Z0-9]{4}-[A-Z0-9]{4}/,
-    )![0];
+    srv = await startServer({ env: { ROBOT_DELAY_MS: '5' } });
+    const key = await srv.room();
     keyOf = key;
     host = await connect();
     a = await connect();
@@ -68,12 +27,8 @@ describe.skipIf(!up)('Trou du cul', () => {
       if (s === a) me = j.value.me;
     }
     await ask(a, 'disk:join');
-  }, 20_000);
-  afterAll(() => {
-    host?.close();
-    a?.close();
-    server?.kill();
   });
+  afterAll(() => srv?.stop());
 
   it('a deal: my hand only; robots on the free seats; leaving mid-round keeps my points; the round ends', async () => {
     expect(await ask(host, 'cards:players', { game: 'tdc', players: 9 })).toMatchObject({ ok: false });

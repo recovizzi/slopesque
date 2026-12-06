@@ -1,69 +1,22 @@
 // The Demi-disque over the real server: the host's ray hidden from the others, the reveal as soon as every candidate
 // validated, the scores, the rules waiting for the end of the round; another activity and back: each one clicks
 // « Participer » again (openspec: fix-seating-order).
-import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import net from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { io, type Socket } from 'socket.io-client';
-import { newCode } from '@slopesque/engines';
-import { PROTOCOL_VERSION, type Ack, type DiskView, type RoomState } from '@slopesque/shared';
+import type { Socket } from 'socket.io-client';
+import { type DiskView, type RoomState } from '@slopesque/shared';
+import { ask, dbUp, startServer, waitFor, type Server } from './support/server.js';
 
-const PORT = 23195 + Number(process.env.TEST_PORT_OFFSET ?? 0),
-  URL = `http://localhost:${PORT}`;
-const up = await new Promise<boolean>(res => {
-  const s = net
-    .connect(23432, 'localhost')
-    .on('connect', () => {
-      s.destroy();
-      res(true);
-    })
-    .on('error', () => res(false));
-});
-const env = {
-  ...process.env,
-  PORT: String(PORT),
-  PUBLIC_URL: URL,
-  LOG_LEVEL: 'warn',
-  CODE_ATTEMPTS_PER_MINUTE: '1000',
-};
-let server: ChildProcess;
-const ask = <T>(s: Socket, ev: string, body: unknown = {}) => s.emitWithAck(ev, body) as Promise<Ack<T>>;
-const connect = async () => {
-  const s = io(URL, {
-    auth: { code: newCode(), protocol: PROTOCOL_VERSION, version: '0.1.0' },
-    transports: ['websocket'],
-    forceNew: true,
-  });
-  await new Promise(r => s.once('hello', r));
-  return s;
-};
+let srv: Server;
+const connect = async () => (await srv.player()).s;
 const disk = (s: Socket, f: (d: DiskView) => boolean) =>
-  new Promise<DiskView>(res => {
-    const h = (e: { type: string; disk: DiskView }) => {
-      if (e.type === 'disk' && f(e.disk)) {
-        s.off('event', h);
-        res(e.disk);
-      }
-    };
-    s.on('event', h);
-  });
+  waitFor(s, e => (e.type === 'disk' && f(e.disk) ? e.disk : undefined), 'disk update');
 
-describe.skipIf(!up)('Demi-disque', () => {
+describe.skipIf(!dbUp)('Demi-disque', () => {
   const ids: string[] = [];
   let host: Socket, a: Socket, b: Socket;
   beforeAll(async () => {
-    server = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
-    for (let i = 0; i < 50; i++) {
-      try {
-        if ((await fetch(`${URL}/api/health`)).ok) break;
-      } catch {
-        /* starting */
-      }
-      await new Promise(r => setTimeout(r, 200));
-    }
-    const key = execFileSync(process.execPath, ['dist/admin.js', 'rooms:create'], { env, encoding: 'utf8' }).match(
-      /[A-Z0-9]{4}-[A-Z0-9]{4}/,
-    )![0];
+    srv = await startServer();
+    const key = await srv.room();
     host = await connect();
     a = await connect();
     b = await connect();
@@ -73,11 +26,8 @@ describe.skipIf(!up)('Demi-disque', () => {
       ids.push(j.value.me);
     }
     for (const s of [a, b]) expect((await ask(s, 'disk:join')).ok).toBe(true);
-  }, 20_000);
-  afterAll(() => {
-    for (const s of [host, a, b]) s?.close();
-    server?.kill();
   });
+  afterAll(() => srv?.stop());
 
   it('only the host starts; his ray hidden from the others', async () => {
     expect(await ask(a, 'disk:start', { word: 'France', target: 40 })).toMatchObject({

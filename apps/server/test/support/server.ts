@@ -94,6 +94,20 @@ export const waitFor = <T>(s: Socket, pick: (e: SequencedEvent) => T | undefined
     s.on('disconnect', gone);
   });
 
+/** The next `ev` socket event (not a room event), rejected after `ms`. */
+export const once = <T>(s: Socket, ev: string, ms = EVENT_MS) =>
+  new Promise<T>((res, rej) => {
+    const timer = setTimeout(() => {
+      s.off(ev, h);
+      rej(new Error(`no "${ev}" within ${ms} ms`));
+    }, ms);
+    const h = (v: T) => {
+      clearTimeout(timer);
+      res(v);
+    };
+    s.once(ev, h);
+  });
+
 type EventOf<T extends RoomEvent['type']> = Extract<SequencedEvent, { type: T }>;
 const isEvent = <T extends RoomEvent['type']>(e: SequencedEvent, type: T): e is EventOf<T> => e.type === type;
 
