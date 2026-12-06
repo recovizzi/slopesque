@@ -1,13 +1,12 @@
 // A proposition in the reader (openspec: add-proposals-app, « Lire une proposition »): the reader's source `proposal`,
 // a proposition by its room and id, fetched in full (`proposal:get`) and followed live (an edit, a rating, its
-// removal). Its head: its author, « Proposition », its time and « (modifiée à …) »; the document; its foot: the crowns
-// in large and their words, and for its author the 15 minutes of « Modifier · encore N min » and « Supprimer ». It
-// closes when the proposition is gone (a Toast) and when the room changes.
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+// removal: live-proposal.ts). Its head: its author, « Proposition », its time and « (modifiée à …) »; the document (an
+// image opens the image viewer over it: picture.tsx); its foot: the crowns in large and their words, and for its
+// author the 15 minutes of « Modifier · encore N min » and « Supprimer ». It closes when the proposition is gone (a
+// Toast) and when the room changes.
+import { useEffect, useRef, useState } from 'react';
 import type { ProposalRating, ProposalView } from '@slopesque/shared';
 import { useServerNow } from '../../app/hooks';
-import { onProposal } from '../../app/proposal-live';
-import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { Button, Timestamp } from '../../design';
 import { openApp } from '../apps/open';
@@ -16,7 +15,9 @@ import { closeReader, leaveReader, openReader, registerReaderSource } from '../r
 import { useDocContext } from '../richtext/useDocContext';
 import { Byline } from './Byline';
 import { DeleteDialog } from './DeleteDialog';
+import { useLiveProposal, viewOf } from './live-proposal';
 import { APP, ownLeft, WORDS } from './model';
+import { viewProposalPicture } from './picture';
 import { Rating } from './Rating';
 import { useProposals } from './store';
 
@@ -38,42 +39,24 @@ registerReaderSource('proposal', {
 /** « Lire »: the proposition, in the reader. */
 export const readProposal = (room: string, id: number) => openReader('proposal', { room, id });
 
-type Loaded = { view: ProposalView } | 'gone' | null;
-
 function ReadProposal({ room, id, leaving }: ProposalKey & { leaving: boolean }) {
   const here = useStore(s => s.room?.room.key === room);
   const me = useStore(s => s.account?.id ?? '');
   const online = useStore(s => s.conn === 'ok');
-  const [loaded, setLoaded] = useState<Loaded>(null);
-  const view = loaded && loaded !== 'gone' ? loaded.view : null;
-  const turn = useRef(0);
+  const [loaded, setLoaded] = useLiveProposal(id, here);
+  const view = viewOf(loaded);
   const mine = useRef(false); // I deleted it: its removal is no news
 
-  const fetchIt = useEffectEvent(() => {
-    const at = ++turn.current;
-    void request('proposal:get', { id }).then(r => {
-      if (at !== turn.current) return;
-      if (r.ok) return setLoaded({ view: r.value });
-      useStore.getState().fail(r.error);
-      closeReader();
-    });
-  });
-  const removed = useEffectEvent(() => setLoaded('gone'));
   useEffect(() => {
     if (!here) return closeReader();
-    fetchIt();
-    return onProposal(e => {
-      if (e.type === 'removed' && e.id === id) removed();
-      else if (e.type === 'edited' && e.card.id === id) fetchIt();
-      else if (e.type === 'rated' && e.id === id)
-        setLoaded(l => (l && l !== 'gone' ? { view: { ...l.view, rating: e.rating } } : l));
-    });
-  }, [here, id]);
-  useEffect(() => {
-    if (loaded !== 'gone') return;
-    if (!mine.current) useStore.getState().toast(WORDS.gone, 'neutral');
-    closeReader();
-  }, [loaded]);
+    if (loaded === 'gone') {
+      if (!mine.current) useStore.getState().toast(WORDS.gone, 'neutral');
+      closeReader();
+    } else if (loaded && 'error' in loaded) {
+      useStore.getState().fail(loaded.error);
+      closeReader();
+    }
+  }, [here, loaded]);
   if (!here || !view) return null;
   return (
     <ReadView
@@ -118,6 +101,7 @@ function ReadView(p: {
       doc={view.doc}
       pictures={view.pictures}
       from={view.author}
+      onPicture={n => viewProposalPicture(view.id, n)}
       head={
         <>
           <Byline author={view.author} me={p.me} members={c.members} />

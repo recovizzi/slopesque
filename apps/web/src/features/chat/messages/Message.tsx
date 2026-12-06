@@ -14,7 +14,7 @@ import { cls, RichText, Timestamp } from '../../../design';
 import { bigEmoji, type CustomEmoji } from '../../../lib/emoji';
 import { DocCard } from '../../richtext/DocCard';
 import { mentionMarks, removedLabel } from '../model';
-import { openViewer } from '../viewer/actions';
+import { viewChatPicture } from '../viewer/chat-source';
 import { useLinkMenu } from './LinkMenu';
 import { LinkPreview } from './LinkPreview';
 import { MediaBox } from './MediaBox';
@@ -88,7 +88,7 @@ export function Message(p: MessageProps) {
           onPlay={p.onPlay}
           onStop={p.onStop}
           onLink={links.ask}
-          onOpen={() => openViewer(m.id, 'preview')}
+          onOpen={() => viewChatPicture(m.id, 'preview')}
         />
       )}
     </>
@@ -104,7 +104,7 @@ export function Message(p: MessageProps) {
           m={m.media}
           favorite={p.favorite}
           onStar={toggleGifFavorite}
-          onOpen={() => openViewer(m.id, 'media')}
+          onOpen={() => viewChatPicture(m.id, 'media')}
         />
         {(m.text || mark) && <span className="msg-caption">{text}</span>}
       </>
