@@ -1,8 +1,10 @@
 // What the admin console did, heard by the running server (openspec: admin-console; Postgres LISTEN/NOTIFY): a room
-// deleted (its players sent away), a code reset (its connections end), a message removed, the members or the room
-// changed (each player gets the room's full state again).
+// deleted (its players sent away), a code reset (its connections end), a message removed, a proposition removed
+// (add-proposals-app: outside the numbered events, as its author's removal), the members or the room changed (each
+// player gets the room's full state again).
 import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import type postgres from 'postgres';
+import type { ProposalEvent } from '@slopesque/shared';
 import { SQL } from '../db/db.module.js';
 import { SocketServer } from '../realtime/socket-server.js';
 import { Presence } from './presence.service.js';
@@ -52,6 +54,9 @@ export class AdminNotices implements OnModuleInit {
     else if (n.type === 'message-removed') {
       const rt = this.rooms.get(n.roomId);
       if (rt) this.events.emit(rt, { type: 'message-removed', id: n.id });
+    } else if (n.type === 'proposal-removed') {
+      const rt = this.rooms.get(n.roomId);
+      if (rt) this.events.to(rt).emit('proposal', { type: 'removed', id: n.id } satisfies ProposalEvent);
     } else if (n.type === 'members-changed' || n.type === 'room-changed') {
       for (const rt of this.rooms.all()) {
         if ('roomId' in n ? rt.room.id === n.roomId : rt.room.key === n.key)
