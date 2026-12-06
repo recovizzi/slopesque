@@ -66,7 +66,7 @@ async function levels(p) {
   );
   await app.getByRole('button', { name: /^Rétablir/ }).click();
   check(
-    await until(async () => (await rows(app).first().locator('.draw-comp-badge').count()) === 1),
+    await until(async () => (await app.locator('.draw-layer.is-comp').count()) === 1),
     'draw: Rétablir brings it back',
   );
   for (let n = await depth(app); n > 1; n = await depth(app)) {

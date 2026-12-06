@@ -101,7 +101,7 @@ export async function playAndMenus(m, P) {
 /** The export window of an animation: only the column of outputs scrolls, the preview stays where it is. */
 async function exportColumns(p, name) {
   const app = await animation(p);
-  await strip(app).getByRole('button', { name: 'Actions sur la sélection' }).click();
+  await strip(app).getByRole('button', { name: 'Actions sur les images' }).click();
   await p.frame.getByRole('menuitem', { name: /^Dupliquer/ }).click();
   await p.page.waitForTimeout(400);
   await openExport(p);

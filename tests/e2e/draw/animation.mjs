@@ -18,9 +18,16 @@ const counter = app =>
 const total = async app => Number((await counter(app)).split('/')[1]);
 const at = async app => Number((await counter(app)).split('/')[0]);
 
+/** The scope chosen at the top of the strip's « ⋯ » (« Appliquer à »), the menu closed again. */
+export async function scopeTo(p, app, name) {
+  await strip(app).getByRole('button', { name: 'Actions sur les images' }).click();
+  await p.frame.getByRole('group', { name: 'Appliquer à' }).getByRole('menuitem', { name, exact: true }).click();
+  await p.page.keyboard.press('Escape');
+}
+
 /** One of the strip's « ⋯ » entries (the label starts with `item`). */
 async function stripAction(p, app, item) {
-  await strip(app).getByRole('button', { name: 'Actions sur la sélection' }).click();
+  await strip(app).getByRole('button', { name: 'Actions sur les images' }).click();
   await p.frame.getByRole('menuitem', { name: new RegExp(`^${item}`) }).click();
 }
 
@@ -108,7 +115,7 @@ export async function gifRange(p) {
     `draw: Maj + click selects a range (${await strip(app).locator('.draw-strip-info b').innerText()})`,
   );
 
-  // a text, visible on the selection only
+  // a text written on the range: visible on the selection only (a new layer follows the scope)
   const c = await centre(boardArea(app));
   await tool(app, 'Texte').click();
   await p.page.mouse.click(c.x - 40, c.y);
@@ -117,8 +124,6 @@ export async function gifRange(p) {
   await p.page.keyboard.press('Escape');
   const text = app.locator('.draw-layer', { hasText: 'Texte' }).first();
   check(await until(async () => (await text.count()) === 1), 'draw: a text layer written on the GIF');
-  await text.getByRole('button', { name: 'Actions du calque' }).click();
-  await f.getByRole('group', { name: 'Visible' }).getByRole('menuitem', { name: 'sur la sélection' }).click();
   const span = text.locator('.draw-span');
   const ends = async () => [
     await span.getByRole('button', { name: /^Première image du calque/ }).getAttribute('aria-label'),
@@ -126,8 +131,15 @@ export async function gifRange(p) {
   ];
   check(
     await until(async () => (await ends())[0]?.endsWith(': 8') && (await ends())[1]?.endsWith(': 10')),
-    `draw: « Visible : sur la sélection » — the span bar runs from 8 to 10 (${(await ends()).join(' / ')})`,
+    `draw: a new layer is visible on the scope — the span bar runs from 8 to 10 (${(await ends()).join(' / ')})`,
   );
+  await text.getByRole('button', { name: 'Actions du calque' }).click();
+  check(
+    (await f.getByRole('menuitemradio', { name: 'Visible sur les images 8 → 10' }).getAttribute('aria-checked')) ===
+      'true',
+    'draw: its « ⋯ » says « Visible sur les images 8 → 10 », checked',
+  );
+  await p.page.keyboard.press('Escape');
   await shot(p.page, '77b-draw-anim-span');
   const before = (await layerNames(app)).length;
   await text.getByRole('button', { name: 'Actions du calque' }).click();
@@ -142,8 +154,8 @@ export async function gifRange(p) {
   );
 
   // the scope: « Image », a duration on the current frame only, then « Aussi sur : toutes » reaches the others
-  await strip(app).getByRole('group', { name: 'Agir sur' }).getByRole('button', { name: 'Image' }).click();
-  await strip(app).getByRole('button', { name: 'Actions sur la sélection' }).click();
+  await scopeTo(p, app, 'Image');
+  await strip(app).getByRole('button', { name: 'Actions sur les images' }).click();
   await f.getByRole('menuitem', { name: /^Durée/ }).click();
   await f.getByRole('dialog').getByRole('textbox').fill('250');
   await f.getByRole('dialog').getByRole('button', { name: 'Appliquer' }).click();
@@ -158,8 +170,8 @@ export async function gifRange(p) {
     'draw: « Aussi sur : toutes » gives the same duration to every frame',
   );
   // back to 100 ms on every frame (the outputs below read them), « Toutes » then « Sélection » again
-  await strip(app).getByRole('group', { name: 'Agir sur' }).getByRole('button', { name: 'Toutes' }).click();
-  await strip(app).getByRole('button', { name: 'Actions sur la sélection' }).click();
+  await scopeTo(p, app, 'Toutes');
+  await strip(app).getByRole('button', { name: 'Actions sur les images' }).click();
   await f.getByRole('menuitem', { name: /^Durée/ }).click();
   await f.getByRole('dialog').getByRole('textbox').fill('100');
   await f.getByRole('dialog').getByRole('button', { name: 'Appliquer' }).click();
@@ -167,7 +179,7 @@ export async function gifRange(p) {
     await until(async () => (await strip(app).locator('.draw-frame-ms').allInnerTexts()).every(t => t === '100')),
     'draw: scope « Toutes » — « Durée… » reaches every frame at once',
   );
-  await strip(app).getByRole('group', { name: 'Agir sur' }).getByRole('button', { name: 'Sélection' }).click();
+  await scopeTo(p, app, 'Sélection');
   return app;
 }
 
