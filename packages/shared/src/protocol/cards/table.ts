@@ -6,19 +6,9 @@ import { keysOf } from '../common.js';
 import { COINCHE_GAME } from './coinche.js';
 import { HOLDEM_GAME } from './holdem.js';
 import { TAROT_GAME } from './tarot.js';
+import { DEAL_MODES } from './card.js';
 import { TDC_GAME } from './tdc.js';
 
-/** What each card game declares in its own domain file (tdc.ts, tarot.ts…): its key, its name (the server's notices,
- *  the interface's choices: CARD_GAME_NAMES), its numbers of seats (robots complete the free ones), its ranking's name
- *  (SCORE_NAMES), the side the turn passes to (its official rules: the next seat is on a player's left — clockwise —
- *  or on his right — counter-clockwise; openspec: fix-seating-order). */
-export interface CardGameEntry {
-  readonly key: string;
-  readonly name: string;
-  readonly players: readonly number[];
-  readonly score: string;
-  readonly direction: 'left' | 'right';
-}
 /** The card games the table plays, in this order (the first: the cards' game when none is said, the table's first). A new game: its domain
  *  file declares its entry and its view (CardGameViews), and one line here. */
 export const CARD_GAMES = [TDC_GAME, TAROT_GAME, HOLDEM_GAME, COINCHE_GAME] as const;
@@ -51,11 +41,6 @@ export interface CardSeatView {
 /** The robots' levels (cards:bots), whatever the game: the engines' levels (Bots), which every game's robots play at. */
 const BOT_LEVELS = keysOf(Bots.LEVELS);
 export type BotLevel = Bots.Level;
-/** The ways of dealing (cards:deal-mode): « random » (the pack shuffled each deal) or « classic » (as at a table: the
- *  tricks gathered, cut, dealt by packets). A game that deals « à l'ancienne » declares the setting (`dealMode`). */
-const DEAL_MODES = ['random', 'classic'] as const;
-export type DealMode = (typeof DEAL_MODES)[number];
-
 /** The host's settings whatever the game: the robots' level. A game's own settings are added by its domain file
  *  (`declare module './table.js' { interface CardTableSettings { … } }`: the Hold'em's rules, the Coinche's target, the
  *  deal mode of the games dealt « à l'ancienne »). Each one always there: the default until the host chooses. */
