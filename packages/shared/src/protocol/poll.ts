@@ -1,7 +1,7 @@
 // The Sondage (openspec: add-poll-app, remove-poll-activity): a poll posted in the chat by any player, what a player
 // sees of it, and the intents that run it.
 import { z } from 'zod';
-import { gifRef } from './common.js';
+import { gifRef, rowId, uuid } from './common.js';
 
 export type PollAnswer = number | string | [number, number];
 export interface PollPicView {
@@ -69,15 +69,7 @@ const pollDraft = {
   choices: z.array(z.string().trim().max(40)).max(8),
   // a choice's picture, found one way: an image uploaded for the poll, a sticker of the room, a GIF's link
   pics: z
-    .array(
-      z
-        .union([
-          z.object({ mediaId: z.string().uuid() }),
-          z.object({ stickerId: z.string().uuid() }),
-          z.object({ gif: gifRef }),
-        ])
-        .nullable(),
-    )
+    .array(z.union([z.object({ mediaId: uuid }), z.object({ stickerId: uuid }), z.object({ gif: gifRef })]).nullable())
     .max(8),
 };
 
@@ -90,14 +82,14 @@ export const pollIntents = {
     min: z.number().int().min(1).max(MAX_POLL_MIN).nullable(),
   }),
   'poll:answer': z.object({
-    id: z.number().int().positive(),
+    id: rowId,
     answer: z.union([
       z.number().int().min(0).max(7),
       z.string().trim().min(1).max(60),
       z.tuple([z.number(), z.number()]),
     ]),
   }),
-  'poll:end': z.object({ id: z.number().int().positive() }),
+  'poll:end': z.object({ id: rowId }),
 } as const;
 
 export interface PollResults {

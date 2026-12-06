@@ -17,6 +17,15 @@ export const gifRef = z.object({
   original: gifUrl.nullable(),
 });
 
+/** A UUID: an account's, a picture's, a sticker's, an emoji's. */
+export const uuid = z.uuid();
+/** The number of a row of the room: a message, a poll, a vote, a proposition. */
+export const rowId = z.number().int().positive();
+/** A room's key. */
+export const roomKey = z.string().max(16);
+/** An account's code, as a connection and the unread count carry it. */
+export const accountCode = z.string().min(1).max(64);
+
 /** Two types are the same (each assignable to the other). */
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 /** Compile-time proof that two types are the same: `same<A, B>(true)` does not compile otherwise (a no-op at run

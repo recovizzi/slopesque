@@ -2,7 +2,7 @@
 // and manage them.
 import { z } from 'zod';
 import { MAX_MENTIONS, SPECIAL_MENTIONS, type Mention } from '../mentions.js';
-import { gifRef } from './common.js';
+import { gifRef, rowId, uuid } from './common.js';
 
 /** A quoted message: what a reply shows above itself; `gone` once the quoted one is deleted (30 days); `removed`: its
  *  picture (`kind`) taken off by its author with no text left (« Image retirée »; openspec: add-message-edit). */
@@ -146,52 +146,52 @@ const emojiName = z.string().regex(/^[a-z0-9_]{2,24}$/);
  *  sent with a text, empty when it mentions nobody. */
 const at = z.number().int().min(0).max(MAX_TEXT);
 const mentions = z
-  .array(z.union([z.object({ id: z.string().uuid(), at }), z.object({ special: z.enum(SPECIAL_MENTIONS), at })]))
+  .array(z.union([z.object({ id: uuid, at }), z.object({ special: z.enum(SPECIAL_MENTIONS), at })]))
   .max(MAX_MENTIONS);
 export const chatIntents = {
-  'chat:history': z.object({ before: z.number().int().positive() }),
+  'chat:history': z.object({ before: rowId }),
   'chat:send': z.object({
     text: z.string().trim().min(1).max(MAX_TEXT),
-    replyTo: z.number().int().positive().nullable(),
+    replyTo: rowId.nullable(),
     mentions,
   }),
   /** My message's new text (openspec: add-message-edit): a text, or a picture's text; `removeMedia`: its picture taken
    *  off with it (never replaced). The server checks who, which message, and its 5 minutes (message-edit.ts
    *  editCheck), and checks the mentions again. */
   'chat:edit': z.object({
-    id: z.number().int().positive(),
+    id: rowId,
     // empty: refused by the server in words without a picture (« Le message ne peut pas être vide. »)
     text: z.string().trim().max(MAX_TEXT),
     mentions,
     removeMedia: z.boolean(),
   }),
-  'chat:react': z.object({ id: z.number().int().positive(), emoji: z.string().min(1).max(64) }),
+  'chat:react': z.object({ id: rowId, emoji: z.string().min(1).max(64) }),
   'media:ticket': z.object({ usage: z.enum(['chat', 'sticker', 'emoji', 'photo', 'poll', 'proposal']) }),
   'chat:media': z.object({
-    mediaId: z.string().uuid(),
+    mediaId: uuid,
     text: z.string().trim().max(MAX_TEXT),
-    replyTo: z.number().int().positive().nullable(),
+    replyTo: rowId.nullable(),
     mentions,
   }), // text: what is written with the picture ('' : none)
   'chat:gif': z.object({
     gif: gifRef,
     text: z.string().trim().max(MAX_TEXT),
-    replyTo: z.number().int().positive().nullable(),
+    replyTo: rowId.nullable(),
     mentions,
   }),
-  'sticker:add': z.object({ mediaId: z.string().uuid(), send: z.boolean() }),
+  'sticker:add': z.object({ mediaId: uuid, send: z.boolean() }),
   'sticker:send': z.object({
-    id: z.string().uuid(),
+    id: uuid,
     text: z.string().trim().max(MAX_TEXT),
-    replyTo: z.number().int().positive().nullable(),
+    replyTo: rowId.nullable(),
     mentions,
   }),
-  'sticker:remove': z.object({ id: z.string().uuid() }),
-  'emoji:add': z.object({ name: emojiName, mediaId: z.string().uuid() }),
+  'sticker:remove': z.object({ id: uuid }),
+  'emoji:add': z.object({ name: emojiName, mediaId: uuid }),
   /** An emoji of the room renamed by any player (openspec: add-stickers-app): its uses in the chat follow. */
-  'emoji:rename': z.object({ id: z.string().uuid(), name: emojiName }),
-  'emoji:remove': z.object({ id: z.string().uuid() }),
-  'photo:set': z.object({ mediaId: z.string().uuid().nullable() }),
+  'emoji:rename': z.object({ id: uuid, name: emojiName }),
+  'emoji:remove': z.object({ id: uuid }),
+  'photo:set': z.object({ mediaId: uuid.nullable() }),
   'gif:search': z.object({
     q: z.string().trim().min(1).max(60),
     page: z.number().int().min(0).max(100_000),

@@ -3,6 +3,7 @@
 // who rated (rule 4: engines' ratingOf); `proposal:export` alone carries every average (decision 11).
 import { Proposals } from '@slopesque/engines';
 import { z } from 'zod';
+import { rowId } from './common.js';
 import type { Mention } from '../mentions.js';
 import { richDoc, type DocRootBlock, type RichDoc } from '../rich-doc.js';
 import type { DocPicture } from './doc.js';
@@ -74,20 +75,19 @@ export type ProposalEvent =
   | { type: 'removed'; id: number }
   | { type: 'rated'; id: number; rating: ProposalRating };
 
-const id = z.number().int().positive();
 export const proposalsIntents = {
   /** One page of the room's propositions in the order `sort`. `after`: null for the first page, else how many cards
    *  of that order the client already holds (an offset: the order is computed for me, so no card can mark the page);
    *  a card shifted by a new one is seen twice, which the client drops by `id`. */
-  'proposal:list': z.object({ sort: z.enum(['date', 'crowns']), after: z.number().int().positive().nullable() }),
-  'proposal:get': z.object({ id }),
+  'proposal:list': z.object({ sort: z.enum(['date', 'crowns']), after: rowId.nullable() }),
+  'proposal:get': z.object({ id: rowId }),
   'proposal:post': z.object({ doc: richDoc }),
   /** My proposition's edit opened: the server notes when, and answers until when it accepts the save. */
-  'proposal:edit-open': z.object({ id }),
-  'proposal:edit': z.object({ id, doc: richDoc }),
-  'proposal:delete': z.object({ id }),
+  'proposal:edit-open': z.object({ id: rowId }),
+  'proposal:edit': z.object({ id: rowId, doc: richDoc }),
+  'proposal:delete': z.object({ id: rowId }),
   /** My rating (a whole number, 0 to RATING_MAX), changeable at any time; the author may rate his own. */
-  'proposal:rate': z.object({ id, value: z.number().int().min(0).max(RATING_MAX) }),
+  'proposal:rate': z.object({ id: rowId, value: z.number().int().min(0).max(RATING_MAX) }),
   'proposal:export': z.object({}),
 } as const;
 
