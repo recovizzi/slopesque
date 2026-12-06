@@ -1,5 +1,6 @@
 /* Button (.btn: primary, ghost, danger, danger-fill; xs, sm, big; .on-glass; pressed: filled at xs, framed above;
-   done) and IconButton (.icon-btn). The xs size is still a 24 × 24 px target (--btn-xs-min).
+   greyed when disabled or aria-disabled; done) and IconButton (.icon-btn). The xs size is still a 24 × 24 px target
+   (--btn-xs-min).
    Custom properties, set on a feature's own class on the button: --btn-bg (background), --btn-ink (text), and its
    geometry at any size: --btn-pad (padding), --btn-text (font size), --btn-weight (600), --btn-gap (between the icon
    and the text, --space-3). No outer margin at any size. */
@@ -54,7 +55,10 @@
 .btn:hover {
   filter: brightness(1.08);
 }
-.btn:disabled {
+/* disabled, or aria-disabled (kept in the keyboard's order, its tooltip saying why: « Envoyer » greyed with its
+   reason): greyed, no hover (after .btn:hover; above [data-tip]: its cursor) */
+.btn:disabled,
+.btn[aria-disabled='true'] {
   opacity: 0.4;
   cursor: not-allowed;
   filter: none;
