@@ -38,7 +38,7 @@ test('the list of the room: its head, its cards by date, the count', async () =>
   render(<ProposalsApp />);
   await screen.findByText('Idée 3');
   expect(screen.getByText('Propositions')).toBeTruthy();
-  expect(screen.getByText('Les amis du jeudi')).toBeTruthy();
+  expect(screen.queryByText('Les amis du jeudi')).toBeNull(); // the room's name is not in the head
   expect(shown()).toEqual(['Idée 3', 'Idée 2']);
   expect(screen.getByText('3 propositions')).toBeTruthy(); // the room's, not the page's
   expect(calls[0]).toEqual(['proposal:list', { sort: 'date', after: null }]);
@@ -150,6 +150,7 @@ test('no proposition: the empty state offers « Nouvelle proposition », « CSV 
   serve([]);
   render(<ProposalsApp />);
   await screen.findByText(/Aucune proposition dans ce salon pour l’instant/);
+  expect(screen.getByText('Les propositions restent 30 jours.')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Nouvelle proposition' })).toBeTruthy();
   const csv = screen.getByRole('button', { name: /CSV/ });
   expect(csv.getAttribute('aria-disabled')).toBe('true');

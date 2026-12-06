@@ -1,5 +1,6 @@
-// The CSV export (openspec: add-proposals-app, « Export CSV »): UTF-8 with its BOM, « ; » between the fields, CRLF, quotes
-// by RFC 4180, a field that begins with `=`, `+`, `-` or `@` (or a tab or a return) prefixed with `'` — a spreadsheet
+// The CSV export (openspec: add-proposals-app, « Export CSV »): UTF-8 with its BOM, « ; » between the fields, CRLF, one
+// line per proposition (its text flattened, « / » for a line break), every text field always quoted (RFC 4180, quotes
+// doubled), the numbers not, a field that begins with `=`, `+`, `-` or `@` (or a tab or a return) prefixed with `'` — a spreadsheet
 // never runs a player's text as a formula. Every proposition carries its average and its count, rated by me or not
 // (decision 11: the deliberate exception to rule 4, the server's `proposal:export`).
 import type { ProposalExportRow } from '@slopesque/shared';
@@ -19,13 +20,28 @@ export const CSV_COLUMNS = [
   'mon avis /10',
 ] as const;
 
-/** One field: a formula's first sign neutralised, then quoted when it holds a separator, a quote or a line break. */
-export function field(v: string | number | null): string {
-  if (v === null) return '';
-  let s = String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[";\n\r]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+/** A text on one line: tabs as spaces, each line trimmed, the empty ones dropped (a run of blank lines is one break),
+ *  the lines joined by « / ». */
+export function flatten(text: string): string {
+  return text
+    .replaceAll('\t', ' ')
+    .split(/\r\n|[\r\n\u2028\u2029]/)
+    .map(l => l.trim())
+    .filter(Boolean)
+    .join(' / ');
 }
+
+/** One text field: flattened (no record ever holds a raw line break), a formula's first sign neutralised, then always
+ *  quoted, its quotes doubled. Nothing (null or empty): an empty field. */
+export function textField(v: string | null): string {
+  const flat = v === null ? '' : flatten(v);
+  if (!flat) return '';
+  const s = /^[=+\-@]/.test(flat) ? `'${flat}` : flat;
+  return `"${s.replaceAll('"', '""')}"`;
+}
+
+/** A number's field, as it is (null: empty). */
+export const numberField = (v: number | string | null) => (v === null ? '' : String(v));
 
 const iso = (at: number | null) => (at === null ? null : new Date(at).toISOString());
 
@@ -36,20 +52,18 @@ export function toCsv(rows: readonly ProposalExportRow[], nameOf: (author: strin
   for (const r of rows)
     lines.push(
       [
-        r.id,
-        r.title,
-        nameOf(r.author),
-        iso(r.at),
-        iso(r.editedAt),
-        r.text.trim(),
-        r.images,
-        r.links.join(' '),
-        r.count,
-        r.average === null ? null : fmt10(r.average),
-        r.mine,
-      ]
-        .map(field)
-        .join(';'),
+        numberField(r.id),
+        textField(r.title),
+        textField(nameOf(r.author)),
+        textField(iso(r.at)),
+        textField(iso(r.editedAt)),
+        textField(r.text),
+        numberField(r.images),
+        textField(r.links.join(' ')),
+        numberField(r.count),
+        numberField(r.average === null ? null : fmt10(r.average)),
+        numberField(r.mine),
+      ].join(';'),
     );
   return '﻿' + lines.join('\r\n') + '\r\n';
 }

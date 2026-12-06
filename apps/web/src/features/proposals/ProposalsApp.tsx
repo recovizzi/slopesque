@@ -1,5 +1,5 @@
-// The Propositions app (openspec: add-proposals-app): the room's small forum. Its head (the icon, « Propositions »
-// and the room's name, « CSV » at the right), the choice of order and the count, the folded cards — 20 per page,
+// The Propositions app (openspec: add-proposals-app): the room's small forum. Its head (the
+// icon and « Propositions » on one line, « CSV » at the right), the choice of order and the count, the folded cards — 20 per page,
 // « Afficher les plus anciennes » at the end —, « Nouvelle proposition » at the bottom, which opens the Texte riche's
 // editor in its place (Write.tsx); the reader (reader.tsx) over the panel. The list follows the room live: a new one
 // on top, the rest in place (a rating never moves a card under the pointer), a red dot on its bubble when it is open
@@ -93,6 +93,7 @@ function Proposals({ room }: { room: string }) {
           action={<Button onClick={() => setWriting(true)}>{WORDS.create}</Button>}
         >
           {WORDS.empty}
+          <span className="proposal-keep">{WORDS.keep}</span>
         </EmptyState>
       ) : (
         <>
