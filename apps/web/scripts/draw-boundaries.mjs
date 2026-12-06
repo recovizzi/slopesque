@@ -29,6 +29,18 @@ const CONFINED = [
 const IMPORT =
   /^\s*(?:import|export)(?:\s+type\b)?(?:[^'";]*?\bfrom)?\s*['"]([^'"]+)['"]|\bimport\(\s*['"]([^'"]+)['"]/gm;
 const strip = code => code.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|\s)\/\/.*$/gm, '$1');
+
+/** The imports of a source file `f` (relative to src/): each one's specifier, its line, and for a relative one its
+ *  target (relative to src/, normalised); comments left out. */
+export function importsOf(f, text) {
+  const code = strip(text);
+  return [...code.matchAll(IMPORT)].map(m => {
+    const spec = m[1] ?? m[2];
+    const line = code.slice(0, m.index).split('\n').length;
+    const target = spec.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(f), spec)) : null;
+    return { spec, line, target };
+  });
+}
 /** A bare import's package: `fabric/extensions` → fabric, `@slopesque/draw` → @slopesque/draw. */
 const packageOf = spec =>
   spec
@@ -41,11 +53,9 @@ export function drawBoundaryProblems(files, read) {
   const out = [];
   for (const f of files) {
     if (!/\.tsx?$/.test(f)) continue;
-    const code = strip(read(f));
     const test = /\.test\.tsx?$/.test(f);
-    for (const m of code.matchAll(IMPORT)) {
-      const spec = m[1] ?? m[2];
-      const where = `${f}:${code.slice(0, m.index).split('\n').length}`;
+    for (const { spec, line, target } of importsOf(f, read(f))) {
+      const where = `${f}:${line}`;
       const pkg = spec.startsWith('.') ? null : packageOf(spec);
       for (const c of CONFINED)
         if (pkg && c.names.includes(pkg) && !f.startsWith(c.folder))
@@ -56,7 +66,6 @@ export function drawBoundaryProblems(files, read) {
         if (!fine) out.push(`${where}: the drawing editor imports ${spec}: not one of its allowed libraries`);
         continue;
       }
-      const target = path.posix.normalize(path.posix.join(path.posix.dirname(f), spec));
       const inside = [EDITOR.slice(0, -1), 'design', 'lib'].some(d => target === d || target.startsWith(`${d}/`));
       if (!inside)
         out.push(

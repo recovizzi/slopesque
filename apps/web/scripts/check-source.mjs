@@ -22,6 +22,8 @@
 //      zone that scrolls by itself outside the ScrollArea (scripts/raw-scrolls.mjs).
 //  11. the drawing editor's boundaries (scripts/draw-boundaries.mjs): features/draw/editor/ imports only design/, lib/,
 //      the packages, React, its allowed libraries and itself; fabric only in editor/fabric/, paper.js in editor/geometry/.
+//  12. the document editor's boundary (scripts/richtext-boundaries.mjs): features/richtext/editor/ imports none of its
+//      hosts (features/richtext/app/, features/proposals/).
 // Exceptions: scripts/source-allowlist.mjs, each one named with its reason (the lists only shrink).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,6 +33,7 @@ import { effectEventCalls } from './effect-events.mjs';
 import { libraryProblems } from './library-check.mjs';
 import { LIBRARY_CLASSES, measures } from './library-rules.mjs';
 import { rawScrolls } from './raw-scrolls.mjs';
+import { richtextBoundaryProblems } from './richtext-boundaries.mjs';
 import * as allowlist from './source-allowlist.mjs';
 
 const { COLOURS_TS, CONTROLS, CSS_IMPORTS, DOM_BUILD, HTML } = allowlist;
@@ -242,6 +245,9 @@ errors.push(...designLayerProblems(SRC, files));
 // ---- the drawing editor's boundaries (11)
 errors.push(...drawBoundaryProblems(files, f => fs.readFileSync(path.join(SRC, f), 'utf8')));
 
+// ---- the document editor's boundary (12)
+errors.push(...richtextBoundaryProblems(files, f => fs.readFileSync(path.join(SRC, f), 'utf8')));
+
 // ---- the library's guardrails (10): every finding is an error, unless it is a named exception
 const library = measures(SRC, files);
 const RAW_SCROLL = rawScrolls(files, f => fs.readFileSync(path.join(SRC, f), 'utf8'));
@@ -252,5 +258,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand, effect events, design/'s layers, the drawing editor's boundaries, the library's guardrails)`,
+  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand, effect events, design/'s layers, the drawing and document editors' boundaries, the library's guardrails)`,
 );
