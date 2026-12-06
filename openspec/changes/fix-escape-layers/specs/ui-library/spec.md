@@ -1,8 +1,9 @@
 ## ADDED Requirements
 
 ### Requirement: Échap, une règle pour les pièces superposées
-Toute pièce de la bibliothèque qui se ferme sur Échap (`Modal`, `Popover` et son `Menu`, `Floating`, `Lightbox`,
-`useDismiss`) MUST le faire par un écouteur unique sur le document, qui s'exécute avant celui du panneau (sur
+Les pièces superposées SHALL se partager Échap par une règle : toute pièce de la bibliothèque qui se ferme sur Échap
+(`Modal`, `Popover` et son `Menu`, `Floating`, `Lightbox`, `useDismiss`) MUST le faire par un écouteur unique sur le
+document, qui s'exécute avant celui du panneau (sur
 `window`). Il MUST donner la touche à la pièce ouverte en dernier, et à elle seule, puis la marquer traitée : le
 panneau, une pièce dessous et tout écouteur qui vérifie `defaultPrevented` ne la voient plus. Une touche déjà traitée
 par un écouteur du document qui a couru avant (infobulle, liste de suggestions) MUST rester à lui. Le panneau MUST se
