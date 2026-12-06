@@ -6,7 +6,7 @@
   "scripts": {
     "lint": "eslint . && node ../../tools/check-size.mjs",
     "test": "node --test visual/*.test.mjs",
-    "e2e": "node run.mjs && node polls.mjs && node cards.mjs && node holdem.mjs && node coinche.mjs && node decks.mjs && node draw.mjs",
+    "e2e": "node run.mjs && node polls.mjs && node proposals.mjs && node cards.mjs && node holdem.mjs && node coinche.mjs && node decks.mjs && node draw.mjs",
     "kit": "node kit.mjs",
     "visual": "node visual/visual.mjs"
   },
