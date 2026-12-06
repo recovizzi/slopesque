@@ -198,21 +198,25 @@ Décisions 15 à 21 et choix par défaut 23 à 29 de la proposal (revue UX du to
 
 Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratiques du tour 4) ; les choix 1 à 29 validés.
 
-- [ ] 11.1 [docs] Proposal (décisions 22 à 26, choix validés, choix 30 à 34), specs `draw-app` (portée en sélecteur
+- [x] 11.1 [docs] Proposal (décisions 22 à 26, choix validés, choix 30 à 34), specs `draw-app` (portée en sélecteur
       segmenté, menu d'un calque en sections, le calque choisi garde la prise, longueur en secondes ou en images, largeur
       du bandeau) et `ui-library` (sections et choix dans un menu, `UnitInput`, `Floating` ajusté à son contenu) ;
       `openspec validate --all --strict`
-- [ ] 11.2 [web] `design/` : `MenuSection`, `Segmented` en menu (`menuitemradio`, ↑ ↓ du menu, ← → du choix, le rond
+- [x] 11.2 [web] `design/` : `MenuSection`, `Segmented` en menu (`menuitemradio`, ↑ ↓ du menu, ← → du choix, le rond
       qui glisse) ; `Floating` `fit` à la largeur de son contenu ; `?kit`, tests ; les menus titrés du Dessin (« ⋯ » de
       la frise, « Amorti », « Rotation », « Texte ») et la portée passent dessus
-- [ ] 11.3 [web] Le menu d'un calque en sections (Édition, Animation, Lecture, Calque), « Lecture » en un seul choix ;
+- [x] 11.3 [web] Le menu d'un calque en sections (Édition, Animation, Lecture, Calque), « Lecture » en un seul choix ;
       chaque genre de calque et plusieurs calques ; tests
-- [ ] 11.4 [web] Le calque choisi garde la prise : la recherche de cible de Fabric (`editor/fabric/`), l'outil Points ;
+- [x] 11.4 [web] Le calque choisi garde la prise : la recherche de cible de Fabric (`editor/fabric/`), l'outil Points ;
       tests
-- [ ] 11.5 [draw] [web] `UnitInput` (`design/`, `?kit`, test) ; la longueur en secondes ou en images dans « Ajouter des
+- [x] 11.5 [draw] [web] `UnitInput` (`design/`, `?kit`, test) ; la longueur en secondes ou en images dans « Ajouter des
       images » et « Enchaîner » (conversion, taux rappelé) ; tests
-- [ ] 11.6 [web] Le bandeau à la largeur de son contenu, en haut, dans le panneau à 360 px ; tests
-- [ ] 11.7 [e2e] Étapes `draw/` : la portée segmentée (lue et changée), la prise du calque choisi (et hors de lui, dans
+- [x] 11.6 [web] Le bandeau à la largeur de son contenu, en haut, dans le panneau à 360 px ; tests
+- [x] 11.7 [e2e] Étapes `draw/` : la portée segmentée (lue et changée), la prise du calque choisi (et hors de lui, dans
       une composition), l'unité basculée et convertie, le bandeau sans retour à la ligne (plus large que la place libre,
       dans le panneau à 360 px) ; captures du kit
-- [ ] 11.8 [check] `openspec validate --all --strict`, `pnpm check`, `pnpm build`, e2e `draw` et `run`
+- [x] 11.8 [fix] Échap : un menu ouvert sur le bandeau (« Amorti ») se ferme seul, sans désélectionner ni fermer le
+      panneau ; Échap qui désélectionne prend la touche (le panneau reste) ; le menu d'un `Popover` reste près de son
+      bouton quand ce bouton est hors de la vue (les menus ouverts du `?kit` dans ses captures) ; le « ⋯ » d'un calque
+      borné à la hauteur de l'éditeur, ses sections défilent
+- [ ] 11.9 [check] `openspec validate --all --strict`, `pnpm check`, `pnpm build`, e2e `draw` et `run`

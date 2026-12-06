@@ -243,7 +243,8 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
               couchée : clic, glissé, molette, flèches ; la valeur en rouge si le son est coupé), Equalizer (les barres
               du son qui joue)
   composites/ plusieurs primitives et un comportement : Field, Note, EmptyState, Choice, Segmented, Tabs, Modal,
-              ConfirmDialog, Drawer, Popover / Menu / MenuItem, RichSelect (une liste
+              ConfirmDialog, Drawer, Popover / Menu / MenuItem / MenuSection (ses sections titrées ; un choix dans un
+              menu : Segmented `menu`), UnitInput (un nombre et son unité qui bascule : s ⇄ images), RichSelect (une liste
               déroulante dont chaque option est un aperçu), Marquee (une rangée qui défile au survol), Tilt (une pièce
               qui s'incline sous le pointeur, son reflet), Toolbar (une pastille de boutons, ← →), Lightbox (le
               calque assombri et modal de la visionneuse, sur la zone de son parent), ColorPicker (le sélecteur de
@@ -502,7 +503,8 @@ actions de la frise sont bâties sur la vue du niveau (`on: 'level'`), le format
 niveau garde son image, sa sélection de frise, sa portée et ses calques choisis (`levels`) ; `enterLevel` /
 `leaveLevel` (`store/level-moves.ts` : sortir ajuste le parent, `fitParentTimeline`, en un pas) ; Annuler et Rétablir
 emmènent au niveau de leur pas. **L'évolution** a ses pièces dans `motion/` : « Faire évoluer » (le menu d'un calque, la
-barre de Sélection) et « Ajouter des images », le bandeau (étapes, amorti, sens et tours, mode d'un texte, ✕), les ◆ de
+barre de Sélection) et « Ajouter des images » (sa longueur en secondes ou en images : `LengthField.tsx`, comme
+« Enchaîner »), le bandeau (sur une ligne, compact s'il ne tient pas : `oneRow.ts` ; étapes, amorti, sens et tours, mode d'un texte, ✕), les ◆ de
 la barre de plage, la pastille d'une modification refusée entre deux étapes, et son chemin sur une étape (le canal
 `motion` de l'aperçu : `engine/channels.ts` fond l'aperçu de l'outil et celui de l'évolution en un) ; ses actions
 (`motion/start.ts`) sont bâties sur la vue du niveau. Le texte d'une évolution (machine à écrire, fondu) est dessiné
@@ -511,7 +513,7 @@ d'après le modèle (`drawnOfShown`, `fabric/drawn.ts`) ; le rendu hors écran s
 quand rien d'autre n'a pris la touche) et le double-clic (`useOpenComp.ts`), le reste du projet (`rest.ts`, pur : les
 parties sous et sur la composition, à l'image du parent qui montre la sienne ; `useRest.ts` : leurs images rendues par
 `DrawRenderer.bitmap` et données au moteur), la ligne et le menu d'une composition (`CompRow.tsx`,
-`CompMenuItems.tsx`, `actions.ts` : « Animer ce calque », En boucle / Une fois), et la cuisson de ce qui varie dans le
+`CompMenuItems.tsx`, `actions.ts` : « Animer ce calque », « Lecture » : En boucle / Une fois), et la cuisson de ce qui varie dans le
 temps (`bake.ts` : le plan du modèle, quelques images pour estimer le poids, la confirmation `BakeConfirm.tsx`, puis
 toutes les images, en un pas).
 
@@ -528,7 +530,9 @@ projet autour d'une composition (`rest`, deux images à 30 %), le chemin d'une �
 qu'elle montre dessinée par `fabric/steps.ts`, à l'échelle où elle est dessinée (lue sur le contexte, arrondie à une
 puissance de deux), gardée dans un LRU borné en pixels (`COMP_BUDGET`, 24 Mpx, réglé par `tests/e2e/bench/motion.mjs`)
 qui ne chasse jamais une image dessinée récemment ; le rendu hors écran (`fabric/renderer.ts`) dessine les recettes et
-garde les bandes immobiles d'une image (`fabric/bands.ts`). Une page de développement, `?draw-lab` (`draw/lab/` : `pnpm
+garde les bandes immobiles d'une image (`fabric/bands.ts`). Le calque choisi garde la prise
+(`fabric/canvas.ts` : `DrawCanvas`, sa recherche de cible ; `probe.ts` `grabLayer` pour l'outil Points) : appuyer dans
+lui, même sous un plus grand, agit sur lui ; ailleurs, le plus haut. Une page de développement, `?draw-lab` (`draw/lab/` : `pnpm
 dev` et la construction du kit), monte l'éditeur seul sur un document qu'un script donne : captures et banc d'essai. Le moteur ne modifie jamais le document. `editor/fabric/` est le seul dossier qui importe `fabric`
 (`FabricEngine.ts`, `renderer.ts`) ; paper.js (les booléens), à la demande, seulement dans `editor/geometry/`. Les
 couleurs du moteur viennent des jetons (`engine/theme.ts`), jamais d'une constante.
