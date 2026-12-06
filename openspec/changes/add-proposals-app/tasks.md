@@ -50,6 +50,6 @@
 
 ## 6. Vérification et docs
 
-- [ ] 6.1 [e2e] Suite `proposals` (deux joueurs : publier, ligne et mention, noter, moyenne après mon avis, modifier et
+- [x] 6.1 [e2e] Suite `proposals` (deux joueurs : publier, ligne et mention, noter, moyenne après mon avis, modifier et
       supprimer dans les 15 min, refus après, CSV) ; suites touchées vertes
 - [ ] 6.2 [docs] `CLAUDE.md` (layout), `ARCHITECTURE.md`, kit ; `pnpm check`, `pnpm build`
