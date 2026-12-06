@@ -66,6 +66,7 @@ export function AddFramesWindow() {
         <Field as="div" label="Images par seconde">
           <Segmented
             label="Images par seconde"
+            fill
             value={fps}
             onChange={setFps}
             options={MOTION_FPS.map(f => ({
