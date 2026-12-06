@@ -79,6 +79,15 @@ export class RoomLibrary {
     return st ? { src: this.media.url(st.m.id), w: st.m.width, h: st.m.height } : null;
   }
 
+  /** A sticker of the room: its picture's id (what a document keeps, add-proposals-app), or null. */
+  async stickerMedia(rt: RoomRt, id: string): Promise<string | null> {
+    const [st] = await this.db
+      .select({ mediaId: stickers.mediaId })
+      .from(stickers)
+      .where(and(eq(stickers.id, id), eq(stickers.roomId, rt.room.id)));
+    return st?.mediaId ?? null;
+  }
+
   /** A picture added to the room's library (the same picture once: it is then the last used), refused past
    *  LIBRARY_LIMITS — written, then counted, so two players adding at once can't pass it. */
   async addSticker(rt: RoomRt, me: string, pic: MediaRow, send: boolean) {
