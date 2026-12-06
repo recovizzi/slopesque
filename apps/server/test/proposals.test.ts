@@ -11,11 +11,14 @@ import {
   type ProposalRating,
   type ProposalView,
 } from '@slopesque/shared';
-import { dbUp } from './richtext-harness.js';
-import { at, doc, media, p, t } from './richtext-fixtures.js';
-import { proposalsHarness } from './proposals-harness.js';
+import { dbUp, startServer, type Server } from './support/server.js';
+import { upload } from './support/media.js';
+import { at, doc, media, p, t } from './support/richtext-fixtures.js';
+import { proposals } from './support/proposals.js';
 
-const { URL, sql, room, publish, refusal, value, nextProposal, upload, start, stop } = proposalsHarness(23206);
+let srv: Server;
+const { room, publish, refusal, value, nextProposal } = proposals(() => srv);
+const sql = () => srv.db;
 
 type Page = { items: ProposalCardView[]; more: boolean; total: number };
 /** What a player who has not rated sees: the count, nothing of the others. */
@@ -30,8 +33,10 @@ const isCard =
     e.type === type && (id === null || e.card.id === id);
 
 describe.skipIf(!dbUp)('Propositions', () => {
-  beforeAll(start, 20_000);
-  afterAll(stop);
+  beforeAll(async () => {
+    srv = await startServer();
+  });
+  afterAll(() => srv?.stop());
 
   it('a proposition published: its card for everyone at once, read in full by anyone', async () => {
     const {
@@ -46,13 +51,13 @@ describe.skipIf(!dbUp)('Propositions', () => {
     const card = (await added).card;
     expect(card).toMatchObject({ id, author: a.id, editedAt: null, title: 'Des tapis de table', rating: unrated(0) });
     expect(card.card).toEqual([p(t('Un tapis '), at(b.id, 'Hugo')), p(t('suite'))]);
-    expect(card.thumb).toEqual({ src: `${URL}/media/${img.id}`, animated: false });
+    expect(card.thumb).toEqual({ src: `${srv.URL}/media/${img.id}`, animated: false });
     expect(card.pictures).toEqual({}); // its first lines show no picture
     expect(card.mentions).toEqual([{ id: b.id, at: expect.any(Number), len: 5 }]);
     const full = await value<ProposalView>(b, 'proposal:get', { id });
     expect(full).toMatchObject({ id, author: a.id, rating: unrated(0) });
     expect(full.doc.content).toHaveLength(3);
-    expect(full.pictures[img.id]).toMatchObject({ src: `${URL}/media/${img.id}`, w: 64, h: 48, animated: false });
+    expect(full.pictures[img.id]).toMatchObject({ src: `${srv.URL}/media/${img.id}`, w: 64, h: 48, animated: false });
     // another room's player never reads it
     const {
       players: [c],
