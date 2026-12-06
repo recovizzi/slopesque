@@ -1,0 +1,50 @@
+/* UnitInput: a number field with its unit (.unit-input: a row), the unit a button fused to the field's end
+   (.unit-input-unit: the field's border and height, the field's radius on its outer side, the accent's ring when
+   focused), then a short text beside them (.unit-input-aside: faded, on one line). No custom property. */
+.unit-input {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  min-width: 0;
+}
+.unit-input > input {
+  flex: 1 1 6ch;
+  min-width: 0;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+.unit-input > input:focus {
+  position: relative;
+}
+.unit-input-unit {
+  flex: none;
+  min-width: var(--btn-xs-min);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-left: 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.unit-input-unit:hover {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+}
+.unit-input-unit:focus-visible {
+  outline: none;
+  box-shadow: var(--ring-focus);
+  position: relative;
+}
+.unit-input-unit:disabled {
+  cursor: default;
+}
+.unit-input-aside {
+  align-self: center;
+  margin-left: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  white-space: nowrap;
+}

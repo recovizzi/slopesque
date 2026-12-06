@@ -94,6 +94,37 @@ describe('« Faire évoluer »', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  test('image par image: the unit clicked says 1 s as 10 images, 4 images cover 4 frames; 15 per second converts', () => {
+    const { store, rects, frames } = mount(8, r => [r[0]]);
+    on(store, frames[3], frames[4]);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Faire évoluer' }));
+    const w = within(screen.getByRole('dialog', { name: 'Ajouter des images' }));
+    const field = w.getByRole('textbox', { name: 'Durée de l’évolution' }) as HTMLInputElement;
+    expect(w.getByText('10 images/s')).toBeTruthy();
+    fireEvent.click(w.getByRole('button', { name: 'Unité : s — passer en images' }));
+    expect(field.value).toBe('10');
+    fireEvent.click(w.getByRole('button', { name: '15 images par seconde' }));
+    expect(w.getByText('15 images/s')).toBeTruthy();
+    fireEvent.click(w.getByRole('button', { name: 'Unité : images — passer en s' }));
+    expect(field.value).toBe('0,67'); // 10 images at 15 per second
+    fireEvent.click(w.getByRole('button', { name: 'Unité : s — passer en images' }));
+    expect(field.value).toBe('10');
+    fireEvent.change(field, { target: { value: '1' } });
+    expect(w.getByText('De 2 à 300 images')).toBeTruthy(); // 20 s at 15 per second
+    fireEvent.change(field, { target: { value: '4' } });
+    expect(w.getByText('3 images ajoutées après le Début')).toBeTruthy();
+    fireEvent.click(w.getByRole('button', { name: 'Ajouter' }));
+    const view = levelDoc(store.getState());
+    const all = framesOf(view).map(f => f.id);
+    const at = view.layers.find(l => l.id === rects[0])!.motion!.keys.map(k => all.indexOf(k.frame));
+    expect(at).toEqual([3, 6]);
+    expect(
+      framesOf(view)
+        .slice(4, 7)
+        .map(f => f.ms),
+    ).toEqual([70, 70, 70]);
+  });
+
   test('a length out of bounds is said; « Garder ces images » keeps the two frames', () => {
     const { store, rects, frames } = mount(8, r => [r[0]]);
     on(store, frames[3], frames[4]);

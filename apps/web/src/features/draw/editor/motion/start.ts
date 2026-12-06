@@ -64,10 +64,10 @@ export function evolve(store: EditorStore, id: Id): boolean {
   return started(store, id, startMotion(view, id, b.from, b.to, s.lastEase, s.profile));
 }
 
-/** « Ajouter des images »'s frames: `seconds` at `ms` per frame, the « Début » counted (1 s at 10 per second: the
- *  « Début » and 9 more), as many as the timeline still takes. */
-export function framesToAdd(view: DrawDocument, seconds: number, ms: number, profile: EditorProfile) {
-  const wanted = Math.max(1, Math.round((seconds * 1000) / ms) - 1);
+/** « Ajouter des images »'s frames: an evolution covering `covers` frames of `ms`, the « Début » counted (1 s at 10
+ *  per second, 10 frames: the « Début » and 9 more), as many as the timeline still takes. */
+export function framesToAdd(view: DrawDocument, covers: number, ms: number, profile: EditorProfile) {
+  const wanted = Math.max(1, Math.round(covers) - 1);
   return { wanted, fit: Math.min(wanted, framesThatFit(view, ms, profile)) };
 }
 
