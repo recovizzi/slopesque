@@ -5,6 +5,7 @@ import {
   cardBlocks,
   checkDoc,
   docChars,
+  docLinks,
   docMedia,
   docSummary,
   docText,
@@ -110,6 +111,20 @@ describe('cardBlocks', () => {
   it('takes `max` at most, and none for a document of media only', () => {
     expect(cardBlocks(long, 2)).toEqual([p(t('a')), p(t('b'))]);
     expect(cardBlocks(doc(image()))).toEqual([]);
+  });
+});
+
+describe('docLinks', () => {
+  const link = (text: string, href: string): DocText => ({
+    type: 'text',
+    text,
+    marks: [{ type: 'link', attrs: { href } }],
+  });
+  it('lists every link once, in its order, in lists and quotes too', () => {
+    const quote: DocBlock = { type: 'blockquote', content: [p(link('b', 'https://b.fr'))] };
+    const d = doc(p(link('a', 'https://a.fr'), t(' et '), link('a2', 'https://a.fr')), quote, p(t('rien')));
+    expect(docLinks(d)).toEqual(['https://a.fr', 'https://b.fr']);
+    expect(docLinks(doc(p(t('sans lien'))))).toEqual([]);
   });
 });
 

@@ -108,6 +108,14 @@ export const docMedia = (doc: RichDoc): DocMediaAttrs[] =>
         : [],
   );
 
+/** Its links' addresses, each once, in their order (the Propositions' CSV). */
+export function docLinks(doc: RichDoc): string[] {
+  const hrefs = new Set<string>();
+  for (const [x] of walk(doc.content))
+    if (x.type === 'text') for (const m of (x as DocText).marks) if (m.type === 'link') hrefs.add(m.attrs.href);
+  return [...hrefs];
+}
+
 /** The card's first lines: the first blocks holding text — a table too, its real beginning (no media, no separator),
  *  `max` at most. */
 export function cardBlocks(doc: RichDoc, max = 4): DocRootBlock[] {
