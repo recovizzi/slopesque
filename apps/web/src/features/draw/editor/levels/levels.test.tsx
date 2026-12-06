@@ -2,7 +2,7 @@
 // The compositions in the layers panel and the level bar, on the editor's store (spec « Composition : créer »,
 // « entrer et appliquer », « le temps », « imbrication et limites », « mixer et figer »): « Animer ce calque » makes
 // and opens one; the breadcrumb and « ✓ Appliquer » (its tip, the compact trail); the row's detail (no badge), a
-// double click opening it; its menu (Ouvrir, En boucle / Une fois, Figer en images), greyed at the deepest level; « Mixer »
+// double click opening it; its menu (Ouvrir and Figer en images under « Animation », En boucle | Une fois under « Lecture »), greyed at the deepest level; « Mixer »
 // of a composition and « Figer en images » confirmed, then baked through the renderer; the 40 layers' message.
 import {
   countLayers,
@@ -129,19 +129,27 @@ describe('a composition’s row and menu', () => {
     expect(store.getState().level).toEqual([id]);
   });
 
-  test('its menu: « Rectangle 1 · composition », Ouvrir, En boucle (checked), Une fois, Figer en images', () => {
+  test('its menu: « Rectangle 1 · composition », Ouvrir and Figer under Animation, « En boucle | Une fois » under Lecture', () => {
     const { doc, id } = animatedWithComp();
     const { store } = mount(doc);
     openMenu('Rectangle');
     const menu = screen.getByRole('menu');
     expect(menu.textContent).toMatch(/^Rectangle \d · composition/);
-    expect(item('En boucle').getAttribute('aria-checked')).toBe('true');
-    expect(item('Une fois (puis la dernière image)').getAttribute('aria-checked')).toBe('false');
+    const animation = within(menu).getByRole('group', { name: 'Animation' });
+    expect(within(animation).getByRole('menuitem', { name: 'Ouvrir la composition' })).toBeTruthy();
+    expect(within(animation).getByRole('menuitem', { name: 'Figer en images' })).toBeTruthy();
+    const lecture = within(menu).getByRole('group', { name: 'Lecture' });
+    expect(
+      within(lecture)
+        .getAllByRole('menuitemradio')
+        .map(b => `${b.textContent}:${b.getAttribute('aria-checked')}`),
+    ).toEqual(['En boucle:true', 'Une fois:false']);
+    expect(item('Une fois').getAttribute('title')).toBe('Une fois (puis la dernière image)');
     expect(noItem('Animer ce calque')).toBe(true);
     expect(noItem('Pixelliser')).toBe(true);
-    fireEvent.click(item('Une fois (puis la dernière image)'));
+    fireEvent.click(item('Une fois'));
     expect(comps(rootDoc(store.getState()))[0].playback).toBe('once');
-    openMenu('Rectangle');
+    expect(item('Une fois').getAttribute('aria-checked')).toBe('true'); // the menu stays open on its choice
     fireEvent.click(item('Ouvrir la composition'));
     expect(store.getState().level).toEqual([id]);
   });

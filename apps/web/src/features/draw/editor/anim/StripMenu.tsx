@@ -1,14 +1,15 @@
-// The strip's « ⋯ » (spec draw-app « Animation : la frise »): what acts on the scope's frames, its labels saying it
-// (« Supprimer les images 8 → 20 »; anim/actions.ts `frameEntries`) — « Ajouter une image », « Dupliquer… », « Durée… »
-// (asking the strip for its window, `onDelay`), the titled « Ordre » group (Inverser, Aller-retour, Une image sur
-// deux), « Garder seulement… », « Supprimer… » — led, at any width, by the scope: « Appliquer à : Image | Sélection |
-// Toutes » (its tip says it when it is not « Sélection »: ScopeBadge.tsx). It floats above its button, out of the
-// strip's glass (in <body>) but in its colours (Floating), its first entry focused; an entry closes it as it acts.
+// The strip's « ⋯ » (spec draw-app « Animation : la frise », « Frise : portée des actions »), in titled sections
+// (MenuSection): « Appliquer à », the scope « Image | Sélection | Toutes » — one choice among three, its accent round
+// gliding (a Segmented in the menu; the button's tip says it when it is not « Sélection »: ScopeBadge.tsx) —; then
+// the scope's frames (« Images 8 → 20 »: « Ajouter une image », « Dupliquer… », « Durée… » — asking the strip for its
+// window, `onDelay` —, « Garder seulement… », « Supprimer… », their labels saying the frames: anim/actions.ts
+// `frameEntries`); then « Ordre » (Inverser, Aller-retour, Une image sur deux). It floats above its button, out of the
+// strip's glass (in <body>) but in its colours, its content's width (Floating fit hug), its first entry focused; an
+// entry closes it as it acts, a scope chosen leaves it open.
 import { useEffect, useRef, useState } from 'react';
-import { Floating, IconButton, Menu, MenuItem } from '../../../../design';
+import { Floating, IconButton, Menu, MenuItem, MenuSection, Segmented } from '../../../../design';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
 import { frameEntries, runFrameAction, type FrameEntry } from './actions';
-import { MenuChoice } from './MenuChoice';
 import { scopeTip } from './ScopeBadge';
 import { SCOPES, scopeFrames } from './scope';
 import { rangeText } from './selection';
@@ -27,6 +28,7 @@ export function StripMenu({ onDelay }: { onDelay: () => void }) {
   const first = entries.filter(e => e.action === 'add' || e.action === 'duplicate');
   const order = entries.filter(e => e.group === 'order');
   const tail = entries.filter(e => e.action === 'keep' || e.action === 'delete');
+  const scopes = SCOPES.map(o => ({ ...o }));
   useEffect(() => {
     if (at) box.current?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus();
   }, [at]);
@@ -63,6 +65,7 @@ export function StripMenu({ onDelay }: { onDelay: () => void }) {
           onClose={() => setAt(null)}
           portal
           fit
+          hug
           maxW={340}
           maxH={440}
           className="floating-menu"
@@ -71,20 +74,24 @@ export function StripMenu({ onDelay }: { onDelay: () => void }) {
           }}
         >
           <Menu label="Actions sur les images" side="free">
-            <MenuChoice
-              label="Appliquer à"
-              options={SCOPES}
-              value={scope}
-              onChange={value => store.getState().set({ scope: value })}
-            />
-            <p className="draw-strip-menu-head">{head}</p>
-            {first.map(item)}
-            <MenuItem icon="clock" onClick={act(onDelay)}>
-              Durée…
-            </MenuItem>
-            <p className="draw-strip-menu-head">Ordre</p>
-            {order.map(item)}
-            {tail.map(item)}
+            <MenuSection title="Appliquer à">
+              <Segmented
+                menu
+                tone="glass"
+                size="xs"
+                options={scopes}
+                value={scope}
+                onChange={value => store.getState().set({ scope: value })}
+              />
+            </MenuSection>
+            <MenuSection title={head}>
+              {first.map(item)}
+              <MenuItem icon="clock" onClick={act(onDelay)}>
+                Durée…
+              </MenuItem>
+              {tail.map(item)}
+            </MenuSection>
+            <MenuSection title="Ordre">{order.map(item)}</MenuSection>
           </Menu>
         </Floating>
       )}

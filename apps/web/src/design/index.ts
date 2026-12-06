@@ -68,7 +68,14 @@ export { Tilt, type TiltProps } from './composites/Tilt';
 export { Timestamp, type TimestampProps } from './primitives/Timestamp';
 export { Who } from './composites/Who';
 export { ConfirmDialog, type ConfirmDialogProps } from './composites/ConfirmDialog';
-export { FloatingMenu, Menu, MenuItem, type FloatingMenuProps, type MenuProps } from './composites/Menu';
+export {
+  FloatingMenu,
+  Menu,
+  MenuItem,
+  MenuSection,
+  type FloatingMenuProps,
+  type MenuProps,
+} from './composites/Menu';
 export { Breadcrumb, type BreadcrumbProps } from './composites/Breadcrumb';
 export { Toolbar, type ToolbarProps } from './composites/Toolbar';
 export { SortHandle, useSortable, type SortableOptions, type SortHandleProps } from './composites/Sortable';

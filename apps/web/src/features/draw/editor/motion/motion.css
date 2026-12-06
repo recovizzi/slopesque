@@ -51,9 +51,20 @@
   right: var(--draw-edge);
 }
 
-/* its menus (their heads: the strip's menus', anim/strip.css): the number of turns, an ease's curve */
+/* its menus (in titled sections: MenuSection): a row of « Tours : − 0 + », the number of turns, an ease's curve */
 .draw-banner-menu {
   min-width: 220px;
+}
+.draw-menu-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--text-sm);
+}
+.draw-menu-row > span {
+  margin-right: var(--space-2);
+  opacity: 0.75;
 }
 .draw-banner-turns {
   min-width: 2ch;

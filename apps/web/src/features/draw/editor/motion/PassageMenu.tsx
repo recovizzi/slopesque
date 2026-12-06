@@ -1,18 +1,18 @@
 // The banner's « Douce ▾ » (spec « Évolution : le bandeau et les étapes », « le sens de la rotation »): the options of
-// the passage where the playhead is, in a menu opened under it — the ease among six, each with its small curve
-// (`EaseCurve`), then « Sens : horaire | antihoraire » and « Tours » (0 to 20). Each choice is one step (motion/
+// the passage where the playhead is, in a menu opened under it, in titled sections — « Amorti »: the ease among six,
+// each with its small curve (`EaseCurve`); « Rotation »: the sense « horaire | antihoraire » (one choice, a Segmented
+// in the menu) and « Tours » (0 to 20). Each choice is one step (motion/
 // start.ts); a chosen ease becomes the next evolution's. Compact (a narrow or low panel), its button shows the curve
 // only.
 import { MAX_TURNS, type Ease, type Id, type MotionKey, type Spin } from '@slopesque/draw';
 import { useState } from 'react';
-import { Button, Icon, IconButton, Menu, MenuItem, Popover } from '../../../../design';
-import { MenuChoice } from '../anim/MenuChoice';
+import { Button, Icon, IconButton, Menu, MenuItem, MenuSection, Popover, Segmented } from '../../../../design';
 import { useEditorStore } from '../store/context';
 import { EaseCurve } from './EaseCurve';
 import { EASE_ORDER, EASE_WORDS } from './model';
 import { setPassageOf } from './start';
 
-const SPINS: readonly { value: Spin; label: string }[] = [
+const SPINS: { value: Spin; label: string }[] = [
   { value: 'cw', label: 'horaire' },
   { value: 'ccw', label: 'antihoraire' },
 ];
@@ -31,44 +31,54 @@ export function PassageItems({ layer, k, passage, onDone }: PassageProps & { onD
   const { ease, spin, turns } = passage;
   return (
     <>
-      <p className="draw-strip-menu-head">Amorti</p>
-      {EASE_ORDER.map(e => (
-        <MenuItem
-          key={e}
-          checked={e === ease}
-          onClick={() => {
-            set({ ease: e });
-            onDone();
-          }}
-        >
-          <EaseCurve ease={e} />
-          {EASE_WORDS[e]}
-        </MenuItem>
-      ))}
-      <p className="draw-strip-menu-head">Rotation</p>
-      <MenuChoice label="Sens" options={SPINS} value={spin} onChange={v => set({ spin: v })} />
-      <div className="draw-menu-choice" role="group" aria-label="Tours">
-        <span>Tours :</span>
-        <IconButton
-          icon="minus"
-          size="sm"
-          label="Un tour de moins"
-          role="menuitem"
-          disabled={turns <= 0}
-          onClick={() => set({ turns: turns - 1 })}
+      <MenuSection title="Amorti">
+        {EASE_ORDER.map(e => (
+          <MenuItem
+            key={e}
+            checked={e === ease}
+            onClick={() => {
+              set({ ease: e });
+              onDone();
+            }}
+          >
+            <EaseCurve ease={e} />
+            {EASE_WORDS[e]}
+          </MenuItem>
+        ))}
+      </MenuSection>
+      <MenuSection title="Rotation">
+        <Segmented
+          menu
+          tone="glass"
+          size="xs"
+          label="Sens"
+          options={SPINS}
+          value={spin}
+          onChange={v => set({ spin: v })}
         />
-        <output className="draw-banner-turns" aria-live="polite">
-          {turns}
-        </output>
-        <IconButton
-          icon="plus"
-          size="sm"
-          label="Un tour de plus"
-          role="menuitem"
-          disabled={turns >= MAX_TURNS}
-          onClick={() => set({ turns: turns + 1 })}
-        />
-      </div>
+        <div className="draw-menu-row" role="group" aria-label="Tours">
+          <span>Tours :</span>
+          <IconButton
+            icon="minus"
+            size="sm"
+            label="Un tour de moins"
+            role="menuitem"
+            disabled={turns <= 0}
+            onClick={() => set({ turns: turns - 1 })}
+          />
+          <output className="draw-banner-turns" aria-live="polite">
+            {turns}
+          </output>
+          <IconButton
+            icon="plus"
+            size="sm"
+            label="Un tour de plus"
+            role="menuitem"
+            disabled={turns >= MAX_TURNS}
+            onClick={() => set({ turns: turns + 1 })}
+          />
+        </div>
+      </MenuSection>
     </>
   );
 }

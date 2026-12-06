@@ -54,6 +54,10 @@
 .kit-glass-room.is-above {
   padding: var(--kit-menu-height) 0 0 calc(var(--kit-menu-width) - var(--control-overlay));
 }
+.kit-glass-room.is-tall {
+  --kit-menu-width: 240px;
+  --kit-menu-height: 250px; /* a menu in sections */
+}
 .kit-glass-panel {
   display: flex;
   flex-direction: column;

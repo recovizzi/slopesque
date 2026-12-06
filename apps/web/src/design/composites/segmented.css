@@ -1,6 +1,7 @@
 /* Segmented: a choice among a few, side by side (.seg-group of .seg, the chosen one .on; sizes .xs and .lg, .wrap,
    .on-glass: an overlay's, its round gliding — glide.css —,
-   .fill: the row's width, shared equally).
+   .fill: the row's width, shared equally; .in-menu: a choice inside a Menu, the menu's width between its items'
+   margins).
    Custom properties: none for a feature. */
 .seg-group {
   display: inline-flex;
@@ -77,5 +78,18 @@
   border-left: 0;
 }
 .seg-group.on-glass .seg.on {
+  font-weight: 600;
+}
+/* in a menu (menu): the menu's width, between its items' margins; its options sharing it */
+.seg-group.in-menu {
+  display: flex;
+  margin: var(--space-1) var(--space-3) var(--space-2);
+}
+.seg-group.in-menu .seg {
+  flex: 1;
+  justify-content: center;
+  font-weight: 500;
+}
+.seg-group.in-menu .seg.on {
   font-weight: 600;
 }

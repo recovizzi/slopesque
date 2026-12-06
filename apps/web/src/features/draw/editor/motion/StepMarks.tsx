@@ -5,7 +5,7 @@
 // do frame by frame once it is focused. Not with a profile without evolutions.
 import { stepIndices, type Layer } from '@slopesque/draw';
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { cssVars, Floating, Menu, MenuItem, Pressable } from '../../../../design';
+import { cssVars, Floating, Menu, MenuItem, MenuSection, Pressable } from '../../../../design';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
 import { frameIndexOf } from '../store/levels';
 import { stepWord } from './model';
@@ -95,6 +95,7 @@ export function StepMarks({ layer, bar, n }: { layer: Layer; bar: RefObject<HTML
           onClose={() => setMenu(null)}
           portal
           fit
+          hug
           maxW={300}
           maxH={420}
           className="floating-menu"
@@ -104,15 +105,17 @@ export function StepMarks({ layer, bar, n }: { layer: Layer; bar: RefObject<HTML
         >
           <Menu label={`Étape ${stepWord(menu.k, keys.length)}`} side="free">
             <PassageItems layer={layer.id} k={passage} passage={keys[passage]} onDone={() => setMenu(null)} />
-            <MenuItem
-              icon="close"
-              onClick={() => {
-                setMenu(null);
-                stopEvolution(store, layer.id);
-              }}
-            >
-              Supprimer l’évolution (garder cet état)
-            </MenuItem>
+            <MenuSection title="Évolution">
+              <MenuItem
+                icon="close"
+                onClick={() => {
+                  setMenu(null);
+                  stopEvolution(store, layer.id);
+                }}
+              >
+                Supprimer l’évolution (garder cet état)
+              </MenuItem>
+            </MenuSection>
           </Menu>
         </Floating>
       )}

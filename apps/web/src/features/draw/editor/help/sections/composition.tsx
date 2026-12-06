@@ -25,7 +25,7 @@ export const COMPOSITION_HELP: HelpSection = {
       <p>
         Elle joue <b>par le temps</b> : <b>En boucle</b>, elle recommence, un cran sur sa barre à chaque tour ;{' '}
         <b>Une fois</b>, sa dernière image reste ensuite (la barre est hachurée). Le menu « ⋯ » de son calque change ce
-        choix. Sa vitesse se règle dedans, sur sa frise.
+        choix, sous « Lecture ». Sa vitesse se règle dedans, sur sa frise.
       </p>
       <p>
         <b>Mixer</b> des calques dont l’un change dans le temps donne un seul calque animé, figé image par image ;{' '}

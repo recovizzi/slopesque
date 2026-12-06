@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // The layers panel on the editor's store: its rows (the top one first), a click and Maj + click, renaming in place
 // (double click, F2; Entrée keeps, Échap leaves), reordering by a handle's keys and Alt+↑ / ↓, the « ⋯ » and its
-// entries per the chosen layers and the profile (« Animer ce calque » first), Mixer from it, the pill and its
+// entries per the chosen layers and the profile, in titled sections (Édition, Animation, Calque), Mixer from it, the
+// pill and its
 // drawer, the limit's « Mixer… », folding the panel on its title.
 import { FULL_PROFILE, type EditorProfile, type Refusal } from '@slopesque/draw';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -99,31 +100,48 @@ describe('reordering', () => {
 });
 
 describe('the « ⋯ »', () => {
-  const entries = () => screen.getAllByRole('menuitem').map(e => e.getAttribute('aria-label') ?? e.textContent);
+  /** The open menu's sections: their title and their entries (an icon button: its name). */
+  const sections = () =>
+    [...screen.getByRole('menu').querySelectorAll<HTMLElement>('.menu-section')].map(e => [
+      e.querySelector('.menu-section-title')?.textContent,
+      [...e.querySelectorAll('[role^="menuitem"]')].map(i => i.getAttribute('aria-label') ?? i.textContent),
+    ]);
+  const EDITION = ['CopierCtrl+C', 'CollerCtrl+V', 'DupliquerCtrl+D', 'RenommerF2'];
 
-  test('on one layer: chosen first; its entries, Mixer disabled', () => {
+  test('on one layer: chosen first; its entries in sections — Édition, Animation, Calque —, Mixer disabled', () => {
     const { store } = mount();
     fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
     expect(store.getState().selection).toEqual([ids(store)[2]]);
     const menu = screen.getByRole('menu', { name: 'Calque Rectangle 3' });
-    expect(entries()).toEqual([
-      'Animer ce calque',
-      'Faire évoluer', // a still project: it becomes animated (motion/EvolveItem.tsx)
-      'MixerCtrl+E',
-      'Unir',
-      'Soustraire (le haut retire au bas)',
-      'Intersection',
-      'Exclure',
-      'Pixelliser',
-      'CopierCtrl+C',
-      'CollerCtrl+V',
-      'DupliquerCtrl+D',
-      'MonterAlt+↑',
-      'DescendreAlt+↓',
-      'RenommerF2',
-      'SupprimerSuppr',
+    expect(sections()).toEqual([
+      ['Édition', EDITION],
+      ['Animation', ['Animer ce calque', 'Faire évoluer']], // a still project: it becomes animated (EvolveItem.tsx)
+      [
+        'Calque',
+        [
+          'MixerCtrl+E',
+          'Unir',
+          'Soustraire (le haut retire au bas)',
+          'Intersection',
+          'Exclure',
+          'Pixelliser',
+          'MonterAlt+↑',
+          'DescendreAlt+↓',
+          'SupprimerSuppr',
+        ],
+      ],
     ]);
+    expect(within(menu).getByRole('group', { name: 'Édition' })).toBeTruthy();
     expect(within(menu).getByRole('menuitem', { name: /Mixer/ }).getAttribute('aria-disabled')).toBe('true');
+  });
+
+  test('two chosen: the same sections, « Animer ensemble », « Faire évoluer » greyed', () => {
+    const { store } = mount();
+    act(() => store.getState().select(ids(store).slice(1)));
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
+    expect(sections().map(([title]) => title)).toEqual(['Édition', 'Animation', 'Calque']);
+    expect(sections()[1][1]).toEqual(['Animer ensemble', 'Faire évoluer']);
+    expect(screen.getByRole('menuitem', { name: 'Faire évoluer' }).getAttribute('aria-disabled')).toBe('true');
   });
 
   test('two chosen: « Mixer en un vecteur » mixes them, in one step', async () => {
@@ -141,17 +159,17 @@ describe('the « ⋯ »', () => {
   test('a profile without mixing: neither Mixer nor Combiner nor Pixelliser', () => {
     mount({ profile: { ...FULL_PROFILE, mix: { vector: false, booleans: false, raster: false } } });
     fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
-    expect(entries()).toEqual([
-      'Animer ce calque',
-      'Faire évoluer',
-      'CopierCtrl+C',
-      'CollerCtrl+V',
-      'DupliquerCtrl+D',
-      'MonterAlt+↑',
-      'DescendreAlt+↓',
-      'RenommerF2',
-      'SupprimerSuppr',
+    expect(sections()).toEqual([
+      ['Édition', EDITION],
+      ['Animation', ['Animer ce calque', 'Faire évoluer']],
+      ['Calque', ['MonterAlt+↑', 'DescendreAlt+↓', 'SupprimerSuppr']],
     ]);
+  });
+
+  test('a profile without animation: its « Animation » section has no entry (not shown)', () => {
+    mount({ profile: { ...FULL_PROFILE, animation: null, comp: null } });
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Actions du calque' }));
+    expect(sections().find(([title]) => title === 'Animation')?.[1]).toEqual([]);
   });
 
   test('Supprimer removes the chosen layers; Échap closes', () => {

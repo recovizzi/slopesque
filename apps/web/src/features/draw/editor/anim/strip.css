@@ -181,12 +181,6 @@
 .draw-strip-info b {
   font-size: var(--text-sm);
 }
-.draw-strip-menu-head {
-  margin: 0;
-  padding: var(--space-2) var(--space-5);
-  font-size: var(--text-xs);
-  opacity: 0.75;
-}
 
 /* folded (a low panel): the slider instead of the thumbnails */
 .draw-scrub {
