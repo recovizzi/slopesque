@@ -11,11 +11,12 @@ import type { DrawDocument, Id, Layer } from '../types.js';
  *  the compositions: `depth` (« 3 niveaux de composition au plus »), `steps` (« 8 étapes au plus »), `between` (a
  *  change of an evolving field on a frame that is not a step: « Image intermédiaire — modifiez le Début ou la Fin »),
  *  `comp` (no composition in the profile); `locked` and `spans` (a locked layer, layers of different spans: « Animer
- *  ensemble » takes the same span, like « Mixer »). */
+ *  ensemble » takes the same span, like « Mixer »); `stillLevel` (an animated layer pasted into a still level: « Un
+ *  calque animé se colle dans une animation »). */
 export type Refusal =
   | { kind: 'layers' | 'allLayers' | 'inkStrokes'; limit: number; count: number }
   | { kind: 'depth' | 'steps'; limit: number }
-  | { kind: 'between' | 'comp' | 'locked' | 'spans' }
+  | { kind: 'between' | 'comp' | 'locked' | 'spans' | 'stillLevel' }
   | { kind: 'frames'; limit: number; count: number }
   | { kind: 'duration'; limit: number; ms: number }
   | { kind: 'side'; limit: number; width: number; height: number }

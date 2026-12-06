@@ -73,7 +73,7 @@ Fin, le calque choisi. Un seul pas d'annulation. « Enchaîner » est grisé ave
 plus ») et sur un calque verrouillé.
 
 #### Scenario: Le ballon repart
-- **WHEN** le ballon traverse des images 1 à 10 d'une frise de 10 images, et Léa clique « Enchaîner », garde 10 images
+- **WHEN** le ballon traverse des images 1 à 10 d'une frise de 10 images, et Léa clique « Enchaîner », choisit 10 images
   et, sur la nouvelle Fin, fait monter le ballon
 - **THEN** la frise a 20 images ; le ballon traverse jusqu'à l'image 10, puis monte jusqu'à l'image 20, sans saut ; le
   bandeau montre « Début », « 2 », « Fin »
