@@ -64,7 +64,7 @@ function penSession(ctx: ToolContext<PenOptions>): PointerTool {
     if (!d) return;
     const doc = ctx.doc();
     const layer = centredVector(doc, [penPath(doc, d.nodes, d.closed, ctx.options())]);
-    ctx.apply(addLayer(doc, layer, ctx.profile), { select: [layer.id], adding: 'vector' });
+    ctx.apply(addLayer(doc, layer, ctx.profile), { select: [layer.id], adding: 'vector', onScope: true });
   };
   return {
     down(e) {

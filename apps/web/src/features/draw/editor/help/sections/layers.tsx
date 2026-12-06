@@ -15,8 +15,14 @@ export const LAYERS_HELP: HelpSection = {
       <p>
         Dans le panneau : un clic choisit un calque, Maj ou Ctrl + clic en ajoute ; la poignée le glisse plus haut ou
         plus bas (Alt+↑ / ↓) ; un double-clic ou F2 le renomme ; l’œil le cache, le cadenas le fige. « ⋯ » ouvre ses
-        actions : dupliquer, monter, descendre, renommer, supprimer, et pour une image, bloquer ou débloquer ses
-        proportions. Dans un panneau étroit, la pastille « Calques » ouvre le panneau.
+        actions : copier, coller, dupliquer, monter, descendre, renommer, supprimer, et pour une image, bloquer ou
+        débloquer ses proportions. Dans un panneau étroit, la pastille « Calques » ouvre le panneau ; ailleurs, la
+        flèche de son titre le <b>replie</b> sur « Calques » et leur nombre, et l’appareil s’en souvient.
+      </p>
+      <p>
+        <b>Copier, coller</b> (Ctrl+C, Ctrl+V) : les copies arrivent au-dessus, à la même place, choisies, d’un seul pas
+        d’annulation ; d’un niveau à l’autre aussi. Une image copiée ailleurs entre-temps se colle comme une image.
+        Ctrl+D duplique toujours, sans passer par le presse-papiers.
       </p>
     </>
   ),

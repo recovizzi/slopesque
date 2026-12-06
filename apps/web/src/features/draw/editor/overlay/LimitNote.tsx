@@ -44,6 +44,8 @@ export function refusalLabel(r: Refusal): string | null {
       return 'Un calque est verrouillé';
     case 'spans':
       return 'Plages différentes';
+    case 'stillLevel':
+      return 'Un calque animé se colle dans une animation';
     case 'animation':
     case 'comp':
       return null;

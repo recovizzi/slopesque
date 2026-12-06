@@ -223,7 +223,31 @@ describe('mounted', () => {
     const root = view.container.querySelector<HTMLElement>('.draw-editor')!;
     return { onChange, onMessage, root };
   }
-  const clipboard = (files: File[], text = '') => ({ files, getData: (t: string) => (t === 'text/plain' ? text : '') });
+  const clipboard = (files: File[], text = '', put = new Map<string, string>()) => ({
+    files,
+    getData: (t: string) => (t === 'text/plain' ? text : (put.get(t) ?? '')),
+    setData: (t: string, v: string) => void put.set(t, v),
+  });
+
+  test('Ctrl+C then Ctrl+V: a copy of the chosen layer; an image copied elsewhere since: the image', async () => {
+    const { root, onChange } = mount();
+    fireEvent.click(root.querySelector('.draw-layer-pick')!); // the rectangle chosen
+    const ours = clipboard([]);
+    fireEvent.copy(root, { clipboardData: ours });
+    fireEvent.paste(root, { clipboardData: ours });
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+    expect(onChange.mock.lastCall![0].layers.map((l: { kind: string }) => l.kind)).toEqual(['shape', 'shape']);
+    expect(compress).not.toHaveBeenCalled();
+    fireEvent.paste(root, { clipboardData: clipboard([PNG()]) }); // the marker gone with the copy elsewhere
+    await waitFor(() => expect(compress).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(onChange.mock.lastCall![0].layers.map((l: { kind: string }) => l.kind)).toEqual([
+        'shape',
+        'shape',
+        'image',
+      ]),
+    );
+  });
 
   test('Ctrl+V on the editor adds the picture; in a field, or with text too, the paste is not ours', async () => {
     const { root, onChange } = mount();

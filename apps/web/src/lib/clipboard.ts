@@ -22,3 +22,21 @@ export async function copyText(text: string) {
     return ok;
   }
 }
+
+/** Writes `value` under a type of our own (`application/x-…`) into the system's clipboard, nothing else with it (a
+ *  copy command whose event takes it; a menu's « Copier », where no key made one): false when the browser refused. */
+export function copyData(type: string, value: string): boolean {
+  const put = (e: ClipboardEvent) => {
+    if (!e.clipboardData) return;
+    e.clipboardData.setData(type, value);
+    e.preventDefault();
+  };
+  document.addEventListener('copy', put, { capture: true });
+  try {
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    document.removeEventListener('copy', put, { capture: true });
+  }
+}

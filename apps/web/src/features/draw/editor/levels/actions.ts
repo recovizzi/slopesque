@@ -1,7 +1,7 @@
 // The compositions' actions of the layers panel (spec « Composition : créer », « entrer et appliquer », « le temps »):
 // « Animer ce calque » / « Animer ensemble » (the model's `compose` on the open level, one step, then the editor goes
 // into the new composition), « Ouvrir la composition » (a double click on its row or on the canvas: levels/
-// useOpenComp.ts), « En boucle » / « Une fois » (its menu or its badge, one step). A canvas larger than an
+// useOpenComp.ts), « En boucle » / « Une fois » (its menu, one step). A canvas larger than an
 // animation's side refuses with « Réduire à 800 px », which resizes the canvas and composes in the same step.
 import { compose, composeRefusal, levelView, setPlayback, withinLevel, type Id, type Playback } from '@slopesque/draw';
 import { fitForAnimation } from '../anim/animate';

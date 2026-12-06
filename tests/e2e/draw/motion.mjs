@@ -3,6 +3,7 @@
 // evolution —, then « Toutes » with « Aller-retour » (the strip: 10 frames become 18, the return added as a third
 // step, the last frame the 2nd one's picture again (the loop). And a span handle dragged on the layer's bar.
 import { check, shot, until } from '../lib.mjs';
+import { scopeTo } from './animation.mjs';
 import { animatedWebp, checkWebp } from './webp.mjs';
 import { blank, boardArea, centre, differ, drag, grab, pane, tool, toHome } from './setup.mjs';
 
@@ -14,7 +15,7 @@ const counter = app =>
     .then(t => t.replace(/\s+/g, ' ').trim());
 
 /** A rectangle drawn on a Sticker page, then « Faire évoluer »; the editor on the Fin, the rectangle moved 100 px. */
-async function evolvedRectangle(p) {
+export async function evolvedRectangle(p) {
   const app = await blank(p, 'Sticker');
   const c = await centre(boardArea(app));
   await tool(app, 'Formes').click();
@@ -91,8 +92,8 @@ async function thumb(p, t) {
 }
 
 async function roundTrip(p, app, banner) {
-  const scope = strip(app).getByRole('group', { name: 'Agir sur' });
-  const more = strip(app).getByRole('button', { name: 'Actions sur la sélection' });
+  const scope = p.frame.getByRole('group', { name: 'Appliquer à' });
+  const more = strip(app).getByRole('button', { name: 'Actions sur les images' });
   // the selection is one frame: « Aller-retour » asks for two at least
   await more.click();
   const refused = p.frame.getByRole('menuitem', { name: /^Aller-retour/ });
@@ -100,9 +101,7 @@ async function roundTrip(p, app, banner) {
     (await refused.isDisabled()) || (await refused.getAttribute('aria-disabled')) === 'true',
     'draw: with the scope « Sélection » on one frame, « Aller-retour » is greyed',
   );
-  await more.click();
-  await scope.getByRole('button', { name: 'Toutes' }).click();
-  await more.click();
+  await scope.getByRole('menuitem', { name: 'Toutes', exact: true }).click();
   await p.frame.getByRole('menuitem', { name: /^Aller-retour/ }).click();
   check(
     await until(async () => (await counter(app)).endsWith('/ 18')),
@@ -124,7 +123,9 @@ async function roundTrip(p, app, banner) {
     `draw: the rectangle goes and comes back — the last frame is the 2nd again (${differ(second, last)} px), the 10th is not (${differ(second, mid)} px)`,
   );
   await shot(p.page, '79c-draw-evolution-roundtrip');
-  await scope.getByRole('button', { name: 'Sélection' }).click();
+  await more.click();
+  await scope.getByRole('menuitem', { name: 'Sélection', exact: true }).click();
+  await more.click(); // closes it
 }
 
 export async function evolutionMore(p) {
@@ -147,11 +148,12 @@ export async function spanHandle(p) {
   await strip(app).waitFor({ timeout: 15000 });
   await p.page.waitForTimeout(500);
   for (let i = 0; i < 4; i++) {
-    await strip(app).getByRole('button', { name: 'Actions sur la sélection' }).click();
+    await strip(app).getByRole('button', { name: 'Actions sur les images' }).click();
     await f.getByRole('menuitem', { name: /^Dupliquer/ }).click();
     await p.page.waitForTimeout(150);
   }
   check(await until(async () => (await counter(app)).endsWith('/ 5')), `draw: 5 frames (${await counter(app)})`);
+  await scopeTo(p, app, 'Toutes'); // a new layer follows the scope: on every frame
   const c = await centre(boardArea(app));
   await tool(app, 'Formes').click();
   await drag(p, [
@@ -181,5 +183,6 @@ export async function spanHandle(p) {
     await until(async () => (await end.getAttribute('aria-label')).endsWith(': 5')),
     'draw: one Annuler takes the whole drag back (frame 5 again)',
   );
+  await scopeTo(p, app, 'Sélection');
   await toHome(p);
 }

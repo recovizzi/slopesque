@@ -1,5 +1,6 @@
 // What stays on this device only (openspec: player-account, Sauvegarde liée au code): the user code, the server's
-// address, the theme, the glass's tone of Dessin's interface (openspec add-draw-motion), the notifications (openspec
+// address, the theme, the glass's tone of Dessin's interface and its layers panel folded (openspec add-draw-motion),
+// the notifications (openspec
 // add-unread-badge), the recent reactions, the room open.
 // chrome.storage.local in the extension (the service worker reads it too), localStorage on a page.
 import { gifRefOf, type GifRef } from '@slopesque/shared';
@@ -15,6 +16,7 @@ export interface Device {
   server: string;
   theme: 'auto' | 'light' | 'dark';
   glass: GlassMode; // the tone of Dessin's glass: dark (the default) or frost
+  layersFolded: boolean; // Dessin's layers panel folded on its title (« Calques 7/10 »)
   notify: NotifyMode; // the chat's unread badges: off, mentions only, all but only mentions in a game, all
   roomKey: string; // the room open last
   recent: string[]; // my last reactions
@@ -29,6 +31,7 @@ const DEFAULTS: Device = {
   server: DEFAULT_SERVER,
   theme: 'auto',
   glass: 'dark',
+  layersFolded: false,
   notify: 'all',
   roomKey: '',
   recent: [],
@@ -45,7 +48,13 @@ export async function loadDevice(): Promise<Device> {
       : JSON.parse(localStorage.getItem(KEY) ?? 'null');
     const d: Device = { ...DEFAULTS, ...(raw ?? {}) };
     // an unknown or old value: the default; a GIF kept before it had its `original`: null
-    return { ...d, glass: glassMode(d.glass), notify: notifyMode(d.notify), gifRecent: d.gifRecent.map(gifRefOf) };
+    return {
+      ...d,
+      glass: glassMode(d.glass),
+      layersFolded: d.layersFolded === true,
+      notify: notifyMode(d.notify),
+      gifRecent: d.gifRecent.map(gifRefOf),
+    };
   } catch {
     return { ...DEFAULTS };
   }

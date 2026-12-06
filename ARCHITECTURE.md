@@ -291,9 +291,13 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             entrer / sortir, Échap, Annuler qui ramène au bon niveau, la **matérialisation** — `bake.ts` : « Mixer en
             une animation » et « Figer en images », le modèle dit quoi rendre, le web rend les images, le modèle les
             prend —), `motion/` (l'évolution : le bandeau Début | Fin, l'amorti, le sens et les tours, les ◆ de la
-            plage ; chaque choix un pas, `start.ts`), `anim/` (la frise, sa portée « Image | Sélection | Toutes »,
-            « Aussi sur », les poignées de plage `span-drag.ts`) ; le **ton du verre** (sombre durci ou givré) se choisit
-            à la racine de l'éditeur (`data-glass`, gardé sur l'appareil) et se lit par les jetons de `glass.css`
+            plage, « Enchaîner » `chain.ts` ; chaque choix un pas, `start.ts`), `anim/` (la frise, sa portée « Image |
+            Sélection | Toutes » en tête de son « ⋯ », qui donne aussi sa présence à un nouveau calque — l'option
+            `onScope` de l'entonnoir `store/funnel.ts` —, « Aussi sur », les poignées de plage `span-drag.ts`),
+            `layers/clipboard.ts` (copier, coller des calques : la copie dans le store, une marque à nous dans le
+            presse-papiers ; Ctrl+C et Ctrl+V lus sur le document tant que l'éditeur a le focus, `import/useImports.ts`) ;
+            le **ton du verre** (sombre durci ou givré) et le **panneau des calques replié** se choisissent à la racine
+            de l'éditeur (gardés sur l'appareil par l'hôte) ; le ton se lit par les jetons de `glass.css`
             decks/ (Paquets de cartes, add-decks-app : la table des créations — cartes posées, lancées, rangées —,
             un jeu d'atouts et ses 22 cartes, le cadrage d'une image, un dos, un jeu de noms de robots — les pastilles de
             la table, `BotPills` — ; « Apparence des cartes » dans « Partie »)

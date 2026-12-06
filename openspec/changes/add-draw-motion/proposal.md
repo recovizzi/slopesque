@@ -102,6 +102,27 @@ Et les recommandations validées telles quelles :
     la sélection de la frise) (question 11).
 14. **Ordre** : Évolution avant Composition ; la frise et le givré en parallèle (question 12).
 
+**Revue du tour 3 (2026-12-06)** — le givré et les nouveaux outils sont validés (« fonctionnent très bien », « très
+proche d'être prêt ») ; sept retours, à faire au tour 4 (M15) :
+
+15. **Replier le panneau des calques** : un bouton le replie sur son titre « Calques » et son nombre, pour gagner de la
+    place ; un second clic le déplie. L'état est **gardé sur l'appareil**, comme le ton du verre : l'hôte le donne à
+    l'éditeur et garde ce qu'il en reçoit.
+16. **La portée « Image | Sélection | Toutes » passe dans le « ⋯ » de la frise**, en tête, groupe titré, à toute
+    largeur, pour laisser la place aux images (**remplace la décision 11** : elle n'est plus toujours visible).
+17. **La portée donne la présence d'un nouveau calque** : un calque dessiné, collé ou importé est visible sur l'image
+    courante, la sélection ou toutes les images, selon la portée — sans passer par le réglage « Visible » du calque,
+    dont l'usage n'était pas clair.
+18. **Copier, coller des calques** (Ctrl+C, Ctrl+V ; « Copier », « Coller » dans le menu d'un calque) pour recréer un
+    calque sur d'autres images, en plus de Ctrl+D (qui garde ses usages). Coller une image venue d'ailleurs marche
+    toujours.
+19. **La frise au clavier** : quand elle a le focus, ← et → vont une image en arrière ou en avant, Début et Fin à la
+    première et à la dernière.
+20. **Enchaîner une évolution** : sur une évolution, un bouton du bandeau enchaîne un nouveau passage depuis la Fin
+    (son départ est l'état de la Fin), dont on choisit toujours la longueur : une évolution continue qui change
+    ensuite.
+21. **« En boucle » / « Une fois »** d'une composition : seulement dans le menu du calque ; plus de badge sur sa ligne.
+
 ## Choix par défaut (à confirmer par l'utilisateur)
 
 1. **« ✓ Appliquer »** (l'icône coche et le mot ; infobulle « Appliquer à Projet (Échap) », ou « Appliquer à
@@ -154,6 +175,49 @@ Et les recommandations validées telles quelles :
 21. **Les 40 Mpx décodés** restent une limite de l'**import** d'une animation (son admission, inchangée, où qu'elle
     entre) ; les images rendues des compositions vivent dans un cache borné, hors compte.
 22. **Le fil d'Ariane** commence par « Projet » ; à 360 px, « ‹ Étoile » et des points de niveau (●●○).
+
+Choix du tour 4 (revue du 2026-12-06) :
+
+23. **Replier les calques** : un bouton chevron à droite du titre du panneau ; replié, le panneau ne garde que son
+    icône, « Calques », le nombre (« 7/10 ») et ce bouton. Le temps de renommer un calque (F2) ou d'ouvrir son menu
+    (« Mixer… » d'une limite), il se déplie, sans changer le choix gardé. À 360 px et dans un panneau bas, les calques
+    sont déjà la pastille « Calques 7/10 » (leur forme repliée) qui ouvre le tiroir : rien n'y change. Un hôte qui ne
+    garde pas l'état laisse le bouton marcher le temps de l'ouverture.
+24. **La portée dans le « ⋯ »** : « Appliquer à : Image | Sélection | Toutes » en tête du menu, à toute largeur. Elle
+    se voit hors du menu seulement quand elle n'est pas « Sélection » (le défaut, rouvert à chaque projet) : un petit
+    badge « Image » ou « Toutes » à côté du « ⋯ », et l'infobulle du « ⋯ » la dit (« Actions sur les images — portée :
+    Toutes »). Le badge est là parce qu'une portée oubliée change où vont les traits et les nouveaux calques ; le
+    défaut n'a pas besoin de marque.
+25. **Le réglage « Visible »** du menu d'un calque devient **une entrée** qui donne aux calques choisis les images de
+    la portée, son libellé disant lesquelles : « Visible sur l'image 5 », « Visible sur les images 8 → 20 », « Visible
+    sur toutes les images » (cochée quand c'est déjà le cas). Un seul mot, la portée, pour la présence d'un calque
+    nouveau ou existant ; les deux poignées de sa barre l'ajustent ensuite.
+26. **Ce qui suit la portée** : un calque **dessiné** (formes, plume, texte, pinceau sur aucun calque d'encre, zone
+    floue), **collé** (Ctrl+V) ou **importé** (une image, un SVG, collés ou déposés). Ce qui ne la suit pas : un calque
+    **dupliqué** (Ctrl+D, « Dupliquer ») garde la présence de l'original — Ctrl+D « a d'autres usages », copier et
+    coller sert à recréer un calque sur d'autres images ; une animation importée, « Animer », une composition créée et
+    un mixage gardent leur propre temps. Le pinceau ne trace jamais dans un calque d'encre invisible sur l'image
+    courante : un nouveau calque est fait, sur la portée.
+27. **Copier, coller** : Ctrl+C (et « Copier ») garde une copie des calques choisis dans l'éditeur et écrit dans le
+    presse-papiers du système une **marque** (un type à nous, `application/x-slopesque-layers`, portant le numéro de
+    cette copie ; aucun texte). Ctrl+V colle les calques quand le presse-papiers porte encore la marque de la dernière
+    copie ; sinon c'est le collage d'une image d'avant. Toute copie faite ailleurs depuis (une image, un texte)
+    remplace la marque : aucune heure à comparer, aucun doute possible. « Coller » du menu colle la copie de l'éditeur.
+    Les copies ont de nouveaux identifiants, le même nom, la même place sur la toile, entrent en haut de la liste,
+    choisies, en un pas d'annulation ; les limites (10 par niveau, 40 en tout, la profondeur des compositions) les
+    refusent comme toute addition. Dans un autre niveau, les images d'une évolution ou d'un calque animé suivent leur
+    rang ; dans un niveau fixe, une évolution garde l'état de l'image copiée, et un calque animé est refusé (« Un
+    calque animé se colle dans une animation »). La copie vit le temps de l'ouverture du projet.
+28. **La frise au clavier** : un clic ou Tab met le focus sur l'image courante (un anneau d'accent) ; ←, → changent
+    d'image (le focus suit), Début et Fin vont aux bouts, **Maj + ← / →** étendent la sélection. Ces flèches ne
+    déplacent plus le calque choisi tant que la frise a le focus ; partout ailleurs, rien ne change.
+29. **« Enchaîner »** (infobulle « Enchaîner une évolution depuis la Fin ») ouvre une fenêtre « Enchaîner une
+    évolution » : le **nombre d'images** du nouveau passage (par défaut celui du passage d'avant). Il prend les images
+    qui suivent la Fin, puis ajoute à la fin de la frise celles qui manquent (de la durée de l'image de la Fin), dans
+    les limites de la frise (la fenêtre dit combien tiennent). Une nouvelle étape, copie de la Fin, est posée sur la
+    dernière ; l'ancienne Fin devient une étape du milieu (« 2 ») ; le passage prend le dernier amorti choisi, sens
+    horaire, aucun tour ; la plage du calque s'étend jusqu'à elle ; l'éditeur va sur la nouvelle Fin. Un pas
+    d'annulation. Grisé à 8 étapes (« 8 étapes au plus ») ou sur un calque verrouillé.
 
 ## Hors périmètre / plus tard
 

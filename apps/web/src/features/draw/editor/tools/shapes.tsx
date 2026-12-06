@@ -80,7 +80,8 @@ function shapesSession(ctx: ToolContext<ShapeOptions>): PointerTool {
       if (!from) return;
       const layer: ShapeLayer | null = drawn(ctx, from, at(e), e);
       stop();
-      if (layer) ctx.apply(addLayer(ctx.doc(), layer, ctx.profile), { select: [layer.id], adding: 'shape' });
+      if (layer)
+        ctx.apply(addLayer(ctx.doc(), layer, ctx.profile), { select: [layer.id], adding: 'shape', onScope: true });
     },
     cancel: stop,
   };

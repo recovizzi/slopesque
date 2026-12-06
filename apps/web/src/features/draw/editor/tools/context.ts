@@ -4,7 +4,7 @@ import { rememberReapply, scoped } from '../anim/reapply';
 import { showPreview } from '../engine/channels';
 import type { DrawEngine } from '../engine/types';
 import { snapAt } from '../snapping';
-import { frameDoc } from '../store/levels';
+import { frameDoc, frameIndexOf } from '../store/levels';
 import type { EditorStore } from '../store/store';
 import { optionsOf } from './options';
 import type { ToolContext, ToolDef } from './types';
@@ -27,6 +27,7 @@ export function toolContext<O extends object>(store: EditorStore, def: ToolDef<O
     chooseStroke: stroke => state().set({ stroke }),
     write: l => engine.write(l),
     frames: () => scoped(store),
+    frame: () => frameIndexOf(state()),
     remember: r => rememberReapply(store, r),
   };
 }

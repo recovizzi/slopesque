@@ -32,6 +32,7 @@ import {
 import type { Reapply, Flash } from '../anim/reapply';
 import type { ReductionAsk } from '../anim/reduction';
 import type { BakeAsk } from '../levels/bake';
+import type { CopiedLayers } from '../layers/clipboard';
 import type { EvolveAsk } from '../motion/start';
 import type { Scope } from '../anim/scope';
 import type { FrameThumbs } from '../anim/thumbs';
@@ -119,8 +120,10 @@ export interface EditorState {
   engine: DrawEngine | null;
   /** The off-screen renderer (a mix's picture, the layers' thumbnails); null: none (a test). */
   readonly renderer: DrawRenderer | null;
-  /** The layers panel: open (narrow or low: its drawer), the layer whose « ⋯ » is open, the one being renamed. */
+  /** The layers panel: open (narrow or low: its drawer), folded on its title (wide: spec « Calques : replier le
+   *  panneau »), the layer whose « ⋯ » is open, the one being renamed. */
   layersOpen: boolean;
+  layersFolded: boolean;
   layerMenu: Id | null;
   renaming: Id | null;
   /** The ink stroke chosen inside its layer (null: none; one that left the document counts for none). */
@@ -131,9 +134,12 @@ export interface EditorState {
    *  (anim/reduction.ts); a mix baked, a composition frozen, its confirmation (levels/bake.ts). */
   reduction: ReductionAsk | null;
   bake: BakeAsk | null;
-  /** « Faire évoluer » on fewer than 3 frames: the window « Ajouter des images » open on it (motion/start.ts; set by
-   *  `store.setState`). */
+  /** Set by `store.setState`: « Faire évoluer » on fewer than 3 frames, the window « Ajouter des images » (motion/start.ts);
+   *  « Enchaîner », the window « Enchaîner une évolution » on the layer (motion/chain.ts). */
   evolveAsk: EvolveAsk | null;
+  chainAsk: { layer: Id } | null;
+  /** The layers copied last (Ctrl+C, « Copier »: layers/clipboard.ts; set by `store.setState`), for this mounting. */
+  copied: CopiedLayers | null;
 }
 
 export interface EditorActions {
@@ -178,6 +184,7 @@ export interface EditorActions {
         | 'node'
         | 'stroke'
         | 'layersOpen'
+        | 'layersFolded'
         | 'layerMenu'
         | 'renaming'
       >
@@ -197,6 +204,8 @@ export interface EditorInit {
   tool: ToolId;
   renderer: DrawRenderer | null;
   thumbs?: (store: EditorStore) => FrameThumbs;
+  /** The layers panel folded at the start (the host's). */
+  layersFolded?: boolean;
 }
 
 export function createEditorStore(init: EditorInit): EditorStore {
@@ -226,6 +235,7 @@ export function createEditorStore(init: EditorInit): EditorStore {
     engine: null,
     renderer: init.renderer,
     layersOpen: false,
+    layersFolded: init.layersFolded ?? false,
     layerMenu: null,
     renaming: null,
     stroke: null,
@@ -233,6 +243,8 @@ export function createEditorStore(init: EditorInit): EditorStore {
     reduction: null,
     bake: null,
     evolveAsk: null,
+    chainAsk: null,
+    copied: null,
 
     apply(next, o = {}) {
       const s = get();

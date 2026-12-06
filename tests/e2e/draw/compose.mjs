@@ -44,11 +44,16 @@ export async function compose(p) {
     await until(async () => (await trail(app).count()) === 0),
     'draw: Échap, nothing chosen, goes back to the project',
   );
-  const badge = app.locator('.draw-layer').first().locator('.draw-comp-badge');
   check(
-    (await badge.count()) === 1 && (await badge.innerText()) === '↻',
-    'draw: the composition’s row has its badge « ↻ » (En boucle)',
+    (await app.locator('.draw-layer').first().locator('.draw-comp-badge').count()) === 0,
+    'draw: the composition’s row has no loop badge any more',
   );
+  await app.locator('.draw-layer').first().getByRole('button', { name: 'Actions du calque' }).click();
+  check(
+    (await p.frame.getByRole('menuitemradio', { name: 'En boucle' }).getAttribute('aria-checked')) === 'true',
+    'draw: « En boucle » is set in the composition’s « ⋯ » (its only place)',
+  );
+  await app.locator('.draw-layer').first().getByRole('button', { name: 'Actions du calque' }).click(); // closes it
 
   await app.locator('.draw-layer .draw-layer-pick').first().dblclick();
   check(await until(async () => (await trail(app).count()) === 1), 'draw: a double click on its row opens it again');

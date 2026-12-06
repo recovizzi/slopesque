@@ -64,6 +64,7 @@ export const useStore = create<State>((set, get) => ({
     server: '',
     theme: 'auto',
     glass: 'dark',
+    layersFolded: false,
     notify: 'all',
     roomKey: '',
     recent: [],

@@ -1,6 +1,6 @@
 // Pinceau (B; spec « Pinceau et calque d'encre »): smooth strokes (perfect-freehand through the model) in the primary
-// colour, its opacity the brush's, into the chosen ink layer — none chosen: a new one just above the chosen layer;
-// Maj: a new one whatever is chosen (the model's addInkStroke and its refusals: the layers, 500 strokes); on an
+// colour, its opacity the brush's, into the chosen ink layer — none chosen, or one not visible on the current frame:
+// a new one just above the chosen layer, visible on the strip's scope; Maj: a new one whatever is chosen (the model's addInkStroke and its refusals: the layers, 500 strokes); on an
 // animated layer, stamped on the strip's selection (anim/paint.ts). The stroke shows as it is drawn (the same outline
 // as the result). Alt: the eyedropper (Maj + Alt: the secondary). « Traits » (or a double click on an ink layer with
 // Sélection): a click chooses a stroke of an ink layer, dragging moves it, the primary colour recolours it, Suppr
@@ -12,11 +12,13 @@ import {
   inkColour,
   makeInk,
   moveInkStroke,
+  spanIndices,
   transformAt,
   withAlpha,
   type DrawDocument,
   type Id,
   type InkLayer,
+  type Layer,
   type Pt,
 } from '@slopesque/draw';
 import type { ReactNode } from 'react';
@@ -40,9 +42,15 @@ export interface BrushOptions {
   pick: boolean;
 }
 
-/** The ink layer a stroke goes to: the one chosen layer, or among several the topmost ink one (else the topmost). */
-export function brushTarget(doc: DrawDocument, selection: readonly Id[]): Id | null {
-  const chosen = doc.layers.filter(l => selection.includes(l.id));
+/** The ink layer a stroke goes to: the one chosen layer, or among several the topmost ink one (else the topmost) —
+ *  never one whose span leaves out the current frame `frame` (a stroke there would not show: a new layer instead). */
+export function brushTarget(doc: DrawDocument, selection: readonly Id[], frame: number | null = null): Id | null {
+  const shown = (l: Layer) => {
+    if (frame === null) return true;
+    const s = spanIndices(doc, l);
+    return s === 'all' || (s !== 'none' && s.from <= frame && frame <= s.to);
+  };
+  const chosen = doc.layers.filter(l => selection.includes(l.id) && shown(l));
   if (chosen.length <= 1) return chosen[0]?.id ?? null;
   return (chosen.findLast(l => l.kind === 'ink') ?? chosen[chosen.length - 1]).id;
 }
@@ -111,7 +119,7 @@ function brushSession(ctx: ToolContext<BrushOptions>): PointerTool {
         return pick.down(e);
       }
       mode = 'draw';
-      stroke = { pts: [e.p.x, e.p.y], fresh: e.shift, into: brushTarget(ctx.doc(), ctx.selection()) };
+      stroke = { pts: [e.p.x, e.p.y], fresh: e.shift, into: brushTarget(ctx.doc(), ctx.selection(), ctx.frame()) };
       ctx.preview({ layers: [drawing(ctx.doc(), stroke.pts, ctx.options())] });
     },
     move(e) {
@@ -135,7 +143,7 @@ function brushSession(ctx: ToolContext<BrushOptions>): PointerTool {
       const look = { pts: s.pts, ...strokeLook(doc, ctx.options()) };
       if (!s.fresh && stampOnFrames(ctx, s.into, look, 'over')) return;
       const r = addInkStroke(doc, look, { layer: s.into, fresh: s.fresh }, ctx.profile);
-      ctx.apply(r, { select: r.ok && r.layer ? [r.layer] : undefined, adding: 'ink' });
+      ctx.apply(r, { select: r.ok && r.layer ? [r.layer] : undefined, adding: 'ink', onScope: true });
     },
     cancel() {
       mode = null;

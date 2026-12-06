@@ -23,8 +23,8 @@ export const COMPOSITION_HELP: HelpSection = {
         <b>double-clic</b> sur elle (sur la toile ou sur sa ligne). Tous les outils marchent dedans.
       </p>
       <p>
-        Elle joue <b>par le temps</b> : <b>En boucle</b> (↻), elle recommence, un cran sur sa barre à chaque tour ;{' '}
-        <b>Une fois</b> (1×), sa dernière image reste ensuite (la barre est hachurée). Son badge ou son menu change ce
+        Elle joue <b>par le temps</b> : <b>En boucle</b>, elle recommence, un cran sur sa barre à chaque tour ;{' '}
+        <b>Une fois</b>, sa dernière image reste ensuite (la barre est hachurée). Le menu « ⋯ » de son calque change ce
         choix. Sa vitesse se règle dedans, sur sa frise.
       </p>
       <p>

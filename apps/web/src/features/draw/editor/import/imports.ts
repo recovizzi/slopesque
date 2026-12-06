@@ -46,7 +46,7 @@ function put(
   if (result.ok && !withinBudget(store, result.doc, blobs)) return 'full';
   const s = store.getState();
   if (result.ok && blobs) s.addBlobs(blobs); // before the document that references them
-  return s.apply(result, { select: result.ok ? result.layers : undefined, adding }) ? 'added' : 'full';
+  return s.apply(result, { select: result.ok ? result.layers : undefined, adding, onScope: true }) ? 'added' : 'full';
 }
 
 /** One file into the work: a new layer, or why not. */

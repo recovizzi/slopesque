@@ -18,6 +18,7 @@ import { eraser } from './draw/erase.mjs';
 import { evolution } from './draw/evolution.mjs';
 import { evolutionMore, spanHandle } from './draw/motion.mjs';
 import { nested } from './draw/nested.mjs';
+import { chain, copyPaste, layersFold, scopeAndKeys } from './draw/round4.mjs';
 import { v1Project } from './draw/v1.mjs';
 import { mix } from './draw/mix.mjs';
 import { compose } from './draw/compose.mjs';
@@ -65,6 +66,10 @@ await evolution(m);
 await evolutionMore(m);
 await spanHandle(m);
 await nested(m);
+await scopeAndKeys(m);
+await copyPaste(m);
+await chain(m);
+await layersFold(m, L);
 await v1Project(L, m);
 
 await H.close();

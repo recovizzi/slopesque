@@ -2,7 +2,10 @@
 // one cell per frame (its thumbnail, its number, its delay), the selection tinted under a bracket whose two keys are
 // dragged by their ends (or moved by ← / → once focused), the playhead on the current frame. A press chooses a frame
 // (Maj: the span from the current one to it) and dragging scrubs (the playhead follows; with Maj the span's end); the
-// wheel goes frame by frame; the current frame is kept in view.
+// wheel goes frame by frame; the current frame is kept in view. The keyboard (spec « Frise : au clavier »): the current
+// frame's cell is the strip's stop of Tab (a ring of accent once focused), ← / → go one frame back or forward, Début /
+// Fin to the ends, the focus following; Maj + ← / → move the selection's end; the editor's arrows (moving the layers)
+// stand aside meanwhile.
 import { framesOf, type Frame, type Id } from '@slopesque/draw';
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { Pressable, ScrollArea, cls, cssVars } from '../../../../design';
@@ -35,7 +38,7 @@ function Cell({
       data-frame={frame.id}
       aria-label={`Image ${n}, ${frame.ms} ms`}
       aria-current={current || undefined}
-      tabIndex={-1}
+      tabIndex={current ? 0 : -1}
       // a press is handled by the row (it scrubs); the keyboard's Entrée or Espace comes here
       onClick={e => e.detail === 0 && pickFrame(store, frame.id, e.shiftKey)}
     >
@@ -127,6 +130,29 @@ export function StripFrames() {
   };
   const up = () => void (drag.current = null);
 
+  /** ← / → on a frame: one frame back or forward (Maj: the selection's end), Début / Fin: the ends, the focus on the
+   *  current frame. */
+  const frameStep = (e: KeyboardEvent<HTMLDivElement>) => {
+    const s = store.getState();
+    const on = e.target instanceof Element && e.target.closest('[data-frame]');
+    if (e.defaultPrevented || !on || !s.frame || e.altKey || e.ctrlKey || e.metaKey) return;
+    const at = frames.findIndex(f => f.id === s.frame);
+    const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+    const to = dir ? at + dir : e.key === 'Home' ? 0 : e.key === 'End' ? frames.length - 1 : null;
+    if (to === null) return;
+    e.preventDefault(); // the editor's arrows (moving the layers) and its Début / Fin stand aside
+    const clamp = (i: number) => frames[Math.min(frames.length - 1, Math.max(0, i))];
+    if (e.shiftKey && dir && s.frameKeys) {
+      const end = clamp(frames.findIndex(f => f.id === s.frameKeys?.b) + dir);
+      if (end) s.set({ frameKeys: moveKey(s.frameKeys, 'b', end.id) });
+      return;
+    }
+    const next = clamp(to);
+    if (!next) return;
+    pickFrame(store, next.id);
+    row.current?.querySelector<HTMLElement>(`[data-frame="${next.id}"]`)?.focus({ preventScroll: true });
+  };
+
   /** ← / → on a key: it moves one frame. */
   const keyStep = (which: 'a' | 'b') => (e: KeyboardEvent<HTMLButtonElement>) => {
     const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
@@ -154,6 +180,7 @@ export function StripFrames() {
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
+        onKeyDown={frameStep}
       >
         {frames.map((f, i) => (
           <Cell key={f.id} frame={f} n={i + 1} on={set.has(f.id)} current={f.id === frame} flash={flashed.has(f.id)} />

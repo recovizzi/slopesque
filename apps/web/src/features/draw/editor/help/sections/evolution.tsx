@@ -1,5 +1,5 @@
 // L'Évolution (spec « Aide », design.md § 17): Faire évoluer, Début et Fin, the banner, the six eases and their curves,
-// the sense and the turns, what can be done between two steps, the text's modes, the scope « Toutes ». Only with a
+// « Enchaîner », the sense and the turns, what can be done between two steps, the text's modes, the scope « Toutes ». Only with a
 // profile that has evolutions.
 import { Note } from '../../../../../design';
 import { EasesExample, SpinExample, TrajectoryExample } from '../motion-figures';
@@ -24,7 +24,9 @@ export const EVOLUTION_HELP: HelpSection = {
         Le <b>bandeau</b> au-dessus du dessin montre les étapes (« ◆ Début », « 2 », « Fin ◆ ») : un clic y va. Sur une
         étape, le dessin montre la trajectoire, l’autre étape en transparence et le bord du dessin. Les <b>◆</b> sont
         aussi sur la barre de plage du calque : on les glisse vers une autre image, un clic sur celle de l’image
-        courante ouvre ses options. ✕ supprime l’évolution, le calque garde l’état de l’image courante.
+        courante ouvre ses options. <b>Enchaîner</b> ajoute un passage après la Fin : on choisit son nombre d’images
+        (celui du passage d’avant au départ), la frise s’allonge s’il le faut, la Fin devient « 2 » et la nouvelle Fin
+        part du même état. ✕ supprime l’évolution, le calque garde l’état de l’image courante.
       </p>
       <p>
         L’<b>amorti</b> (« Douce ▾ ») règle l’allure du passage d’une étape à la suivante, chacun avec sa petite courbe

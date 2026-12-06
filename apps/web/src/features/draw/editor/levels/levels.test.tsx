@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 // The compositions in the layers panel and the level bar, on the editor's store (spec « Composition : créer »,
 // « entrer et appliquer », « le temps », « imbrication et limites », « mixer et figer »): « Animer ce calque » makes
-// and opens one; the breadcrumb and « ✓ Appliquer » (its tip, the compact trail); the row's detail and badge, a double
-// click opening it; its menu (Ouvrir, En boucle / Une fois, Figer en images), greyed at the deepest level; « Mixer »
+// and opens one; the breadcrumb and « ✓ Appliquer » (its tip, the compact trail); the row's detail (no badge), a
+// double click opening it; its menu (Ouvrir, En boucle / Une fois, Figer en images), greyed at the deepest level; « Mixer »
 // of a composition and « Figer en images » confirmed, then baked through the renderer; the 40 layers' message.
 import {
   countLayers,
@@ -37,7 +37,7 @@ function mount(doc: DrawDocument, o: { narrow?: boolean } = {}) {
       <LevelBar narrow={o.narrow ?? false} />
       <ToolColumn tools={[]} />
       <LimitNote />
-      <LayersPanel folded={false} />
+      <LayersPanel pill={false} />
       <BakeHost />
     </EditorContext>,
   );
@@ -80,7 +80,7 @@ describe('Animer ce calque, the level bar', () => {
     fireEvent.click(apply);
     expect(store.getState().level).toEqual([]);
     expect(screen.queryByRole('navigation', { name: 'Niveaux' })).toBeNull();
-    expect(row('Rectangle 2').textContent).toContain('1 image · ↻');
+    expect(row('Rectangle 2').textContent).toContain('1 image');
   });
 
   test('a link of the trail goes up to its level; the tip names the parent; compact: « ‹ », the dots', () => {
@@ -120,18 +120,11 @@ describe('Animer ce calque, the level bar', () => {
 });
 
 describe('a composition’s row and menu', () => {
-  test('a double click opens it; its badge plays it once, then in a loop again (one step each)', () => {
+  test('a double click opens it; the row has no badge, only « 4 images » when it has no span bar', () => {
     const { doc, id } = animatedWithComp();
     const { store } = mount(doc);
-    const badge = within(row('Rectangle')).getByRole('button', { name: 'En boucle — passer à Une fois' });
-    expect(badge.textContent).toBe('↻');
-    fireEvent.click(badge);
-    expect(comps(rootDoc(store.getState()))[0].playback).toBe('once');
-    expect(within(row('Rectangle')).getByRole('button', { name: 'Une fois — passer à En boucle' }).textContent).toBe(
-      '1×',
-    );
-    act(() => store.getState().undo());
-    expect(comps(rootDoc(store.getState()))[0].playback).toBe('loop');
+    expect(within(row('Rectangle')).queryByRole('button', { name: /En boucle|Une fois/ })).toBeNull();
+    expect(row('Rectangle').textContent).not.toMatch(/↻|1×/);
     fireEvent.doubleClick(within(row('Rectangle')).getByRole('button', { pressed: false }));
     expect(store.getState().level).toEqual([id]);
   });

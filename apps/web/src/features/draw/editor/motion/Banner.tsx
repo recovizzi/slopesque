@@ -1,13 +1,15 @@
 // The evolution's banner (spec « Évolution : le bandeau et les étapes »; design.md § 11): above the board when the
 // chosen layer evolves, a glass bar « ◆ Début | Fin ◆ · Douce ▾ · ✕ » — the steps (more than two: « Début », « 2 »,
 // « 3 »…, « Fin »; beyond four: « ‹ Étape 2/5 › »), each taking the playhead there and pressed when it is there; the
-// passage's options (PassageMenu), a text's mode (TextModeMenu), the note « Formes trop différentes : fondu », and ✕
+// passage's options (PassageMenu), a text's mode (TextModeMenu), the note « Formes trop différentes : fondu »,
+// « Enchaîner » (a new passage after the « Fin »: motion/chain.ts, greyed at 8 steps or locked), and ✕
 // (the evolution gone, the current frame's state kept; Annuler brings it back). Centred over the free area; compact in
 // a narrow or low panel (the ease by its curve only, the note in a tip). Hidden while playing, and by a profile without
 // evolutions.
 import { Button, Glass, Icon, IconButton, Segmented } from '../../../../design';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
 import { frameIndexOf } from '../store/levels';
+import { askChain, chainReason } from './chain';
 import { evolutionOf, STEPS_SHOWN, type EvolutionModel } from './model';
 import { PassageMenu } from './PassageMenu';
 import { goToStep, stopEvolution } from './start';
@@ -57,6 +59,41 @@ function Steps({ evo }: { evo: EvolutionModel }) {
   );
 }
 
+const CHAIN = 'Enchaîner une évolution depuis la Fin';
+
+/** « Enchaîner »: its word (compact: its icon only), greyed with its reason. */
+function ChainButton({ id, compact }: { id: string; compact: boolean }) {
+  const store = useEditorStore();
+  const reason = useEditor(s => chainReason(s, id));
+  const tip = reason ?? CHAIN;
+  if (compact)
+    return (
+      <IconButton
+        icon="plus"
+        size="sm"
+        label={CHAIN}
+        title={tip}
+        tip
+        disabled={!!reason}
+        onClick={() => askChain(store, id)}
+      />
+    );
+  return (
+    <Button
+      size="xs"
+      tone="glass"
+      variant="ghost"
+      icon="plus"
+      data-tip={tip}
+      aria-label={CHAIN}
+      disabled={!!reason}
+      onClick={() => askChain(store, id)}
+    >
+      Enchaîner
+    </Button>
+  );
+}
+
 export function Banner({ compact }: { compact: boolean }) {
   const store = useEditorStore();
   const view = useDoc();
@@ -77,6 +114,7 @@ export function Banner({ compact }: { compact: boolean }) {
             {compact ? <Icon name="info" /> : FADED}
           </span>
         )}
+        <ChainButton id={evo.layer.id} compact={compact} />
         <IconButton
           icon="close"
           size="sm"
