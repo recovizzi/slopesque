@@ -108,6 +108,17 @@ export const docMedia = (doc: RichDoc): DocMediaAttrs[] =>
         : [],
   );
 
+/** The card's first lines: the first blocks holding text — a table too, its real beginning (no media, no separator),
+ *  `max` at most. */
+export function cardBlocks(doc: RichDoc, max = 4): DocRootBlock[] {
+  const out: DocRootBlock[] = [];
+  for (const b of doc.content) {
+    if (out.length >= max) break;
+    if (b.type !== 'media' && b.type !== 'horizontalRule') out.push(b);
+  }
+  return out;
+}
+
 /** Its mentions' count. */
 const mentionCount = (doc: RichDoc) => [...walk(doc.content)].filter(([x]) => x.type === 'mention').length;
 
