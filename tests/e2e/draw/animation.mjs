@@ -21,7 +21,7 @@ const at = async app => Number((await counter(app)).split('/')[0]);
 /** The scope chosen at the top of the strip's « ⋯ » (« Appliquer à »), the menu closed again. */
 export async function scopeTo(p, app, name) {
   await strip(app).getByRole('button', { name: 'Actions sur les images' }).click();
-  await p.frame.getByRole('group', { name: 'Appliquer à' }).getByRole('menuitem', { name, exact: true }).click();
+  await p.frame.getByRole('group', { name: 'Appliquer à' }).getByRole('menuitemradio', { name, exact: true }).click();
   await strip(app).getByRole('button', { name: 'Actions sur les images' }).click(); // closes it
 }
 

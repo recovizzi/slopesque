@@ -219,7 +219,7 @@ export async function chain(p) {
   const { app, banner } = await evolvedRectangle(p);
   await banner.getByRole('button', { name: 'Enchaîner une évolution depuis la Fin' }).click();
   const dialog = p.frame.getByRole('dialog', { name: 'Enchaîner une évolution' });
-  const count = dialog.getByRole('textbox', { name: 'Nombre d’images' });
+  const count = dialog.getByRole('textbox', { name: 'Longueur du passage' });
   check(
     (await count.inputValue()) === '9',
     `draw: « Enchaîner » proposes the passage before’s 9 frames (${await count.inputValue()})`,
