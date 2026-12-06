@@ -38,13 +38,20 @@ function restyles(sheets, roots) {
   return found;
 }
 
-// ---- no class of another feature: a class set in features/<x>/ is styled by features/<x>/, design/ or app/ (a card
-// game by the common table, features/cards/, too)
-const area = f =>
-  f.startsWith('features/')
-    ? (/^features\/(cards\/(?:tarot|tdc|holdem|coinche)|[^/]+)\//.exec(f)?.[1] ?? f)
-    : f.split('/')[0];
-function crossFeature(sheets, sources) {
+// ---- no class of another feature: a class set in features/<x>/ is styled by features/<x>/, design/ or app/. The card
+// games are the exception: features/cards/ holds the common table and one folder per game, each its own area, and a
+// game may use the common table's classes too (the folders are read, no game is named here).
+const SPLIT = 'cards';
+function areaOf(files) {
+  const games = new Set(files.map(f => new RegExp(`^features/${SPLIT}/([^/]+)/`).exec(f)?.[1]).filter(Boolean));
+  return f => {
+    if (!f.startsWith('features/')) return f.split('/')[0];
+    const [, a, b] = f.split('/');
+    return a === SPLIT && games.has(b) ? `${a}/${b}` : a;
+  };
+}
+function crossFeature(sheets, sources, files) {
+  const area = areaOf(files);
   const owners = new Map(); // class → { area → first sheet:line }
   for (const [f, text] of sheets)
     for (const r of cssRules(text))
@@ -58,7 +65,7 @@ function crossFeature(sheets, sources) {
     if (!f.startsWith('features/') || !f.endsWith('.tsx')) continue;
     const mine = area(f),
       seen = new Set();
-    const allowed = new Set([mine, 'design', 'app', ...(mine.startsWith('cards/') ? ['cards'] : [])]);
+    const allowed = new Set([mine, 'design', 'app', mine.split('/')[0]]);
     for (const { w, i } of classWords(code)) {
       const o = owners.get(w);
       if (seen.has(w) || !o || [...o.keys()].some(a => allowed.has(a))) continue;
@@ -153,8 +160,29 @@ function unused(sources) {
             .split(/\s+as\s+/)[0],
         );
   }
+  // a piece the app does not import itself, but another piece that is used renders (`<Counter` in IconButton.tsx)
+  // is used: it is how the app draws it
+  const index = stripTs(sources.get('design/index.ts') ?? '');
+  const fileOf = new Map();
+  for (const m of index.matchAll(/export\s*\{([^}]*)\}\s*from\s*'\.\/([^']+)'/g))
+    for (const n of exportsOf(m[0])) fileOf.set(n, `design/${m[2]}`);
+  const code = new Map();
+  const rendered = (n, by) => {
+    const file = [`${fileOf.get(by)}.tsx`, `${fileOf.get(by)}.ts`].find(f => sources.has(f));
+    if (!file) return false;
+    if (!code.has(file)) code.set(file, stripTs(sources.get(file)));
+    return new RegExp(`<${n}\\b`).test(code.get(file));
+  };
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const n of fileOf.keys())
+      if (!used.has(n) && [...used].some(by => by !== n && fileOf.has(by) && rendered(n, by))) {
+        used.add(n);
+        grew = true;
+      }
+  }
   const found = {};
-  for (const n of exportsOf(stripTs(sources.get('design/index.ts') ?? '')))
+  for (const n of exportsOf(index))
     if (!used.has(n))
       add(found, n, `design/index.ts: ${n} is imported by no file of the app (outside design/ and ?kit)`);
   return found;
@@ -239,7 +267,7 @@ export function measures(src, files) {
     strict: layout.strict,
     lists: {
       RESTYLE: restyles(sheets, roots),
-      CROSS_FEATURE: crossFeature(sheets, sources),
+      CROSS_FEATURE: crossFeature(sheets, sources, files),
       LAYOUT_VALUES: layout.found,
       NO_KIT: tried.kitless,
       NO_TEST: tried.testless,

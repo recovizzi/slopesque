@@ -385,11 +385,13 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   fonctionnalité, comme `--btn-pad` ou `--badge-pad`), aucune classe stylée seulement par une autre fonctionnalité
   (`CROSS_FEATURE`), les valeurs de mise en page par les jetons (`LAYOUT_VALUES` ; une géométrie propre : une propriété
   nommée en tête de la feuille), chaque export de `design/index.ts` dans la page `?kit` (`NO_KIT`), dans un test
-  (`NO_TEST`) et importé par l'application hors de `design/` et du kit (`UNUSED` : une pièce qui ne sert qu'à une
-  autre pièce n'est pas exportée), ni `confirm(`, ni `alert(`, ni `prompt(` (`NATIVE_DIALOGS`), `as CSSProperties` seulement dans
+  (`NO_TEST`) et importé par l'application hors de `design/` et du kit (`UNUSED` : une pièce que l'application n'importe pas
+  mais qu'une pièce utilisée rend, `<Counter` dans `IconButton`, compte comme utilisée), ni `confirm(`, ni `alert(`, ni `prompt(` (`NATIVE_DIALOGS`), `as CSSProperties` seulement dans
   `design/` (`STYLE_CASTS`), aucun bloc de 4 déclarations ou plus répété d'une feuille à l'autre
   (`DUPLICATE_BLOCKS`), aucune zone qui défile seule — `overflow: auto | scroll` hors de la `ScrollArea`
-  (`RAW_SCROLL`, `scripts/raw-scrolls.mjs`). Chaque écart fait échouer `pnpm check`, sauf une exception nommée.
+  (`RAW_SCROLL`, `scripts/raw-scrolls.mjs`), aucun import d'un fichier de `design/` hors de `design/index.ts` (le kit seul
+  lit le dedans), les exports de `design/index.ts` rangés par couche puis par chemin. Les scripts lisent le source par
+  `scripts/source-scan.mjs` et ont chacun leur test (`scripts/*.test.mjs`). Chaque écart fait échouer `pnpm check`, sauf une exception nommée.
 - **Ajouter une exception justifiée** : dans `scripts/source-allowlist.mjs`, sous la liste qui la signale, l'écart
   précis et sa raison en une ligne, comme les entrées de `DOM_BUILD` — `RESTYLE`, `DUPLICATE_BLOCKS` :
   `{ '<feuille>': { '<sélecteur>': '<raison>' } }` (`RAW_SCROLL` aussi) ; `CROSS_FEATURE` : `{ '<composant>': { '<classe>': … } }` ;
@@ -514,7 +516,7 @@ l'onglet (`kept-icon.js`). Le délai raccourci des e2e (`slp-dev-keep-ms`) n'exi
 ## Le Dessin (`openspec/changes/add-draw-app`)
 
 Le modèle (`packages/draw`, voir plus haut) ne connaît ni le DOM ni Fabric ; `apps/web/src/features/draw/` se coupe en
-deux, et `scripts/draw-boundaries.mjs` (le lint du web) garde la frontière.
+deux, et `scripts/draw-boundaries.mjs` (le lint du web) garde la frontière : ce que l'éditeur importe, ses hôtes qui n'importent que son entrée, l'adaptateur Fabric lu par quatre fichiers seulement.
 
 **L'éditeur** (`draw/editor/`) est un composant réutilisable : un hôte lui donne un `EditorProfile` (les outils, les
 limites, les formats, l'animation, le mixage, les effets, les entrées permises : ce que l'éditeur montre et ce que les

@@ -73,3 +73,21 @@ export function designLayerProblems(src, files) {
   }
   return out;
 }
+
+const BARREL = /export\s*(?:type\s*)?\{[^}]*\}\s*from\s*'([^']+)';/g;
+const barrelRank = spec => ({ primitives: 1, composites: 2, game: 3 })[spec.split('/')[1]] ?? 0;
+
+/** The problems of design/index.ts's order: its exports go by layer (cls.ts, hooks.ts… first, then primitives/,
+ *  composites/, game/), each layer by path. `read(file)` gives a file's text. */
+export function barrelOrderProblems(files, read) {
+  if (!files.includes('design/index.ts')) return [];
+  const specs = [...stripTs(read('design/index.ts')).matchAll(BARREL)].map(m => m[1]);
+  const key = spec => `${barrelRank(spec)}${spec}`;
+  const out = [];
+  for (let i = 1; i < specs.length; i++)
+    if (key(specs[i]) < key(specs[i - 1]))
+      out.push(
+        `design/index.ts: ${specs[i]} is exported after ${specs[i - 1]}: keep the exports in the order of the layers, then of their path`,
+      );
+  return out;
+}

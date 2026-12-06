@@ -4,8 +4,11 @@
 // importing only the layers above it (checked by scripts/check-source.mjs): tokens/ (tokens.css, base.css) →
 // primitives/ (one element, no application logic) → composites/ (several primitives and a behaviour) → game/ (what
 // the activities share); cls.ts and hooks.ts serve them all. Their styles sit next to them (one file per piece,
-// imported in the order of app/styles.ts), on the tokens of tokens/tokens.css. Features import this file only.
+// imported in the order of app/styles.ts), on the tokens of tokens/tokens.css. Features import this file only, and its exports are in the order of the layers (cls.ts, hooks.ts…, then primitives/, composites/, game/), each in the order of its path.
 // Dev: `pnpm dev`, then http://localhost:23173/?kit shows every piece, light and dark.
+export { useNow } from './clock';
+export { cls, cssVars } from './cls';
+export { useDismiss, useEscape, type FileDropOptions } from './hooks';
 export { Avatar, type AvatarProps, type AvatarSize } from './primitives/Avatar';
 export { Badge, type BadgeProps, type BadgeSize, type BadgeTone } from './primitives/Badge';
 export {
@@ -16,79 +19,74 @@ export {
   type ButtonVariant,
   type LinkButtonProps,
 } from './primitives/Button';
-export { PageCard, type PageCardProps } from './composites/PageCard';
 export { Checkbox, type CheckboxProps } from './primitives/Checkbox';
-export { Switch, type SwitchProps } from './primitives/Switch';
 export { Chip, type ChipProps } from './primitives/Chip';
 export { Counter, type CounterProps, type CounterTone } from './primitives/Counter';
 export { Crown, type CrownProps } from './primitives/Crown';
 export { CrownRating, type CrownRatingProps } from './primitives/CrownRating';
 export { Divider, type DividerProps } from './primitives/Divider';
 export { Dot, type DotProps } from './primitives/Dot';
-export { Choice, type ChoiceProps } from './composites/Choice';
-export { ColorPicker, type ColorPickerProps } from './composites/ColorPicker';
-export { cls, cssVars } from './cls';
-export { Drawer, DrawerBody, type DrawerProps } from './composites/Drawer';
-export { Field, type FieldProps } from './composites/Field';
-export { InputGroup, type InputGroupProps } from './composites/InputGroup';
-export { UnitInput, type UnitInputProps } from './composites/UnitInput';
+export { Equalizer, type EqualizerProps } from './primitives/Equalizer';
 export { FileInput, type FileInputProps } from './primitives/FileInput';
 export { Glass, type GlassProps } from './primitives/Glass';
-export { GlassToneProvider, type GlassTone } from './composites/GlassTone';
-export { Floating, type FloatingProps } from './composites/Floating';
-export { Felt, type FeltProps } from './game/Felt';
-export { useDismiss, useEscape, type FileDropOptions } from './hooks';
-export { HoverTip } from './composites/HoverTip';
-export { ImageGrid, type ImageGridItem, type ImageGridProps } from './composites/ImageGrid';
 export { Icon, type IconName, type IconProps } from './primitives/Icon';
 export { IconButton, type IconButtonProps } from './primitives/IconButton';
-export { Lightbox, type LightboxProps } from './composites/Lightbox';
-export { Marquee, type MarqueeProps } from './composites/Marquee';
-export { Modal, ModalButtons, type ModalProps, type ModalSize } from './composites/Modal';
-export { DropZone, type DropZoneProps } from './composites/DropZone';
-export { EmptyState, type EmptyStateProps } from './composites/EmptyState';
-export { List, ListRow, type ListProps, type ListRowProps } from './composites/List';
-export { LoadingState, type LoadingStateProps } from './composites/LoadingState';
-export { Note, type NoteProps, type NoteTone } from './composites/Note';
-export { Panel, PanelHead, type PanelHeadProps, type PanelProps, type PanelTone } from './composites/Panel';
-export { Thumb, type ThumbProps } from './primitives/Thumb';
-export { Popover, type PopoverProps } from './composites/Popover';
+export { Meter, type MeterProps, type MeterTone } from './primitives/Meter';
 export { Pressable, type PressableProps } from './primitives/Pressable';
 export { Range, type RangeProps } from './primitives/Range';
-export { RichInput, type RichInputHandle, type RichInputProps, type RichPicture } from './composites/RichInput';
-export { Reader, type ReaderProps } from './composites/Reader';
-export { RichText, type RichTextProps } from './composites/RichText';
-export { RichSelect, type RichOption, type RichSelectProps } from './composites/RichSelect';
-export { Slider, type SliderProps } from './composites/Slider';
-export { Segmented, type SegmentedOption, type SegmentedProps } from './composites/Segmented';
-export { Stack, type StackGap, type StackProps } from './primitives/Stack';
 export { Select, type SelectOption, type SelectProps } from './primitives/Select';
-export { Tabs, type TabItem, type TabsProps } from './composites/Tabs';
+export { Stack, type StackGap, type StackProps } from './primitives/Stack';
+export { Switch, type SwitchProps } from './primitives/Switch';
 export { TextInput, type TextInputProps } from './primitives/TextInput';
-export { Timer, type TimerProps } from './composites/Timer';
-export { Tilt, type TiltProps } from './composites/Tilt';
+export { Thumb, type ThumbProps } from './primitives/Thumb';
 export { Timestamp, type TimestampProps } from './primitives/Timestamp';
-export { Who } from './composites/Who';
-export { ConfirmDialog, type ConfirmDialogProps } from './composites/ConfirmDialog';
-export { FloatingMenu, Menu, MenuItem, MenuSection, type FloatingMenuProps, type MenuProps } from './composites/Menu';
-export { Breadcrumb, type BreadcrumbProps } from './composites/Breadcrumb';
-export { Toolbar, type ToolbarProps } from './composites/Toolbar';
-export { SortHandle, useSortable, type SortableOptions, type SortHandleProps } from './composites/Sortable';
-export { ScrollArea, type ScrollAreaProps } from './composites/ScrollArea';
-export { Toast, Toaster, type ToastItem, type ToastProps, type ToasterProps } from './composites/Toast';
-export { useNow } from './clock';
-export { Countdown, type CountdownProps } from './composites/Countdown';
-export { Elapsed, type ElapsedProps } from './composites/Elapsed';
-export { Equalizer, type EqualizerProps } from './primitives/Equalizer';
 export { VolumeGauge, type VolumeGaugeProps } from './primitives/VolumeGauge';
-export { Meter, type MeterProps, type MeterTone } from './primitives/Meter';
-export { StageLayout, type StageLayoutProps } from './game/StageLayout';
-export { StageHead, type StageHeadProps, type StageHeadVariant } from './game/StageHead';
-export { Presence, type PresenceInfo, type PresenceProps } from './game/Presence';
+export { Breadcrumb, type BreadcrumbProps } from './composites/Breadcrumb';
+export { Choice, type ChoiceProps } from './composites/Choice';
+export { ColorPicker, type ColorPickerProps } from './composites/ColorPicker';
+export { ConfirmDialog, type ConfirmDialogProps } from './composites/ConfirmDialog';
+export { Countdown, type CountdownProps } from './composites/Countdown';
+export { Drawer, DrawerBody, type DrawerProps } from './composites/Drawer';
+export { DropZone, type DropZoneProps } from './composites/DropZone';
+export { Elapsed, type ElapsedProps } from './composites/Elapsed';
+export { EmptyState, type EmptyStateProps } from './composites/EmptyState';
+export { Field, type FieldProps } from './composites/Field';
+export { Floating, type FloatingProps } from './composites/Floating';
+export { GlassToneProvider, type GlassTone } from './composites/GlassTone';
+export { HoverTip } from './composites/HoverTip';
+export { ImageGrid, type ImageGridItem, type ImageGridProps } from './composites/ImageGrid';
+export { InputGroup, type InputGroupProps } from './composites/InputGroup';
+export { Lightbox, type LightboxProps } from './composites/Lightbox';
+export { List, ListRow, type ListProps, type ListRowProps } from './composites/List';
+export { LoadingState, type LoadingStateProps } from './composites/LoadingState';
+export { Marquee, type MarqueeProps } from './composites/Marquee';
+export { FloatingMenu, Menu, MenuItem, MenuSection, type FloatingMenuProps, type MenuProps } from './composites/Menu';
+export { Modal, ModalButtons, type ModalProps, type ModalSize } from './composites/Modal';
+export { Note, type NoteProps, type NoteTone } from './composites/Note';
+export { PageCard, type PageCardProps } from './composites/PageCard';
+export { Panel, PanelHead, type PanelHeadProps, type PanelProps, type PanelTone } from './composites/Panel';
+export { Popover, type PopoverProps } from './composites/Popover';
+export { Reader, type ReaderProps } from './composites/Reader';
+export { RichInput, type RichInputHandle, type RichInputProps, type RichPicture } from './composites/RichInput';
+export { RichSelect, type RichOption, type RichSelectProps } from './composites/RichSelect';
+export { RichText, type RichTextProps } from './composites/RichText';
+export { ScrollArea, type ScrollAreaProps } from './composites/ScrollArea';
+export { Segmented, type SegmentedOption, type SegmentedProps } from './composites/Segmented';
+export { Slider, type SliderProps } from './composites/Slider';
+export { SortHandle, useSortable, type SortableOptions, type SortHandleProps } from './composites/Sortable';
+export { Tabs, type TabItem, type TabsProps } from './composites/Tabs';
+export { Tilt, type TiltProps } from './composites/Tilt';
+export { Timer, type TimerProps } from './composites/Timer';
+export { Toast, Toaster, type ToastItem, type ToastProps, type ToasterProps } from './composites/Toast';
+export { Toolbar, type ToolbarProps } from './composites/Toolbar';
+export { UnitInput, type UnitInputProps } from './composites/UnitInput';
+export { Who } from './composites/Who';
+export { Announce, type AnnounceProps } from './game/Announce';
+export { Felt, type FeltProps } from './game/Felt';
+export { HostNext, type HostNextProps } from './game/HostNext';
 export { PlayerName, type PlayerNameProps } from './game/PlayerName';
 export { PlayerRow, type PlayerRowProps } from './game/PlayerRow';
-export { Announce, type AnnounceProps } from './game/Announce';
-export { HostNext, type HostNextProps } from './game/HostNext';
+export { Presence, type PresenceInfo, type PresenceProps } from './game/Presence';
 export {
   ResultsPanel,
   ResultSteps,
@@ -98,3 +96,5 @@ export {
   type ScoreRowProps,
 } from './game/ResultsPanel';
 export { RulesModal, RulesSection, type RulesModalProps } from './game/RulesModal';
+export { StageHead, type StageHeadProps, type StageHeadVariant } from './game/StageHead';
+export { StageLayout, type StageLayoutProps } from './game/StageLayout';

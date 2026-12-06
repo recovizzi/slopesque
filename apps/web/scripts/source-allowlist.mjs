@@ -92,12 +92,8 @@ export const NO_KIT = {
 /** An export of design/index.ts no test of design/ uses: { export: why }. */
 export const NO_TEST = {};
 
-/** An export of design/index.ts no file of the app imports (outside design/ and ?kit): { export: why }. */
-export const UNUSED = {
-  Counter: "drawn by IconButton's and Tabs' `count`; on its own for EXT-001's bubble on a tile or the icon",
-  Presence: "drawn by PlayerName (a player's absence after the name), which every list of players uses",
-  Toast: 'drawn by Toaster, the one place toasts appear (App); its props are the toasts given to Toaster',
-};
+/** An export of design/index.ts that neither a file of the app imports (outside design/ and ?kit) nor a piece that is used renders: { export: why }. */
+export const UNUSED = {};
 
 /** The browser's confirm() / alert() / prompt(): { file: why }. */
 export const NATIVE_DIALOGS = {};

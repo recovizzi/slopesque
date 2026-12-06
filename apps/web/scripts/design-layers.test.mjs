@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { designLayerProblems } from './design-layers.mjs';
+import { barrelOrderProblems, designLayerProblems } from './design-layers.mjs';
 import { withSrc } from './test-src.mjs';
 
 const check = files => withSrc(files, (src, list) => designLayerProblems(src, list));
@@ -65,5 +65,33 @@ describe('the layers of design/ (tokens → primitives → composites → game)'
         'features/x/X.tsx': "import { create } from 'zustand';",
       }),
     ).toEqual([]);
+  });
+});
+
+describe("the order of design/'s barrel", () => {
+  const order = text => barrelOrderProblems(['design/index.ts'], () => text);
+  it('accepts the root files, then primitives, composites and game, each by path', () => {
+    expect(
+      order(
+        [
+          "export { useNow } from './clock';",
+          "export { cls } from './cls';",
+          "export { A } from './primitives/A';",
+          "export { Z } from './primitives/Z';",
+          "export { B, type BP } from './composites/B';",
+          "export {\n  C,\n  D,\n} from './game/C';",
+        ].join('\n'),
+      ),
+    ).toEqual([]);
+  });
+  it('names an export that is out of order', () => {
+    const p = order(
+      "export { B } from './composites/B';\nexport { A } from './primitives/A';\nexport { c } from './cls';",
+    );
+    expect(p).toHaveLength(2);
+    expect(p[0]).toMatch(/\.\/primitives\/A is exported after \.\/composites\/B/);
+  });
+  it('has nothing to say without a barrel', () => {
+    expect(barrelOrderProblems([], () => '')).toEqual([]);
   });
 });

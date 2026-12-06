@@ -65,6 +65,15 @@ describe("the library's guardrails measured", () => {
     expect(Object.keys(m.lists.CROSS_FEATURE)).toEqual(['features/b/B.tsx']);
     expect(m.lists.CROSS_FEATURE['features/b/B.tsx']['a-thing'][0]).toMatch(/B\.tsx:1: class « a-thing » is styled by/);
   });
+  it('reads the card games from the folders of features/cards/', () => {
+    const m = measure({
+      ...DESIGN,
+      'features/cards/belote/belote.css': '.bel-trick { top: 0 }',
+      'features/cards/tarot/tarot.css': '.tar-bid { top: 0 }',
+      'features/cards/tarot/T.tsx': 'const x = <i className="tar-bid bel-trick" />;',
+    });
+    expect(Object.keys(m.lists.CROSS_FEATURE['features/cards/tarot/T.tsx'])).toEqual(['bel-trick']);
+  });
   it('lets a card game use the common table sheet', () => {
     const m = measure({
       ...DESIGN,
@@ -103,6 +112,23 @@ describe("the library's guardrails measured", () => {
     expect(Object.keys(m.lists.NO_KIT)).toEqual(['useBeta']);
     expect(Object.keys(m.lists.NO_TEST)).toEqual(['Alpha']);
     expect(Object.keys(m.lists.UNUSED)).toEqual(['Alpha']);
+  });
+  it('counts a piece another used piece renders as used, and says which one nobody draws', () => {
+    const m = measure({
+      'design/index.ts':
+        "export { Outer } from './composites/Outer';\nexport { Inner } from './primitives/Inner';\nexport { Lone } from './primitives/Lone';\nexport { Pair, PairItem } from './composites/Pair';",
+      'design/composites/Outer.tsx': 'const O = () => <Inner />;',
+      'design/primitives/Inner.tsx': 'const I = () => <i />;',
+      'design/composites/Pair.tsx': 'const P = () => <PairItem />;\nconst Q = () => <Lone />;',
+      'features/x/X.tsx': "import { Outer, Pair } from '../../design';",
+    });
+    expect(Object.keys(m.lists.UNUSED)).toEqual([]);
+    const lone = measure({
+      'design/index.ts': "export { Outer } from './composites/Outer';\nexport { Lone } from './primitives/Lone';",
+      'design/composites/Outer.tsx': 'const O = () => <Inner />;',
+      'features/x/X.tsx': "import { Outer } from '../../design';",
+    });
+    expect(Object.keys(lone.lists.UNUSED)).toEqual(['Lone']);
   });
   it('finds the browser dialogs and `as CSSProperties` outside design/', () => {
     const m = measure({

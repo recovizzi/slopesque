@@ -163,6 +163,23 @@ export function domBuildProblems(files, read, DOM_BUILD) {
   return out;
 }
 
+// ---- the library's barrel: outside design/, a file imports `design` (design/index.ts), never a file inside it (a stylesheet
+// apart, listed by app/styles.ts). The
+// ?kit page, which shows the pieces' internals (the icon registry, the hooks), is the one reader of the inside.
+const DEEP = /^\s*(?:import|export)\b[^'"]*['"](?:\.\.?\/)+(?:[\w-]+\/)*design\/(?![^'"]*\.css['"])[^'"]+['"]/gm;
+export function deepDesignImportProblems(files, read) {
+  const out = [];
+  for (const f of files) {
+    if (!/\.tsx?$/.test(f) || f.startsWith('design/') || f.startsWith('app/kit/')) continue;
+    const code = stripTs(read(f));
+    for (const m of code.matchAll(DEEP))
+      out.push(
+        `${f}:${lineOf(code, m.index)}: imports inside design/: import the piece from design/index.ts (…/design)`,
+      );
+  }
+  return out;
+}
+
 // ---- 8: useEffectEvent from a layout effect
 export function effectEventProblems(files, read) {
   return files

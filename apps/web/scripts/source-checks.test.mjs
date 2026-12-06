@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   controlProblems,
   cssColourProblems,
+  deepDesignImportProblems,
   domBuildProblems,
   effectEventProblems,
   htmlProblems,
@@ -164,5 +165,21 @@ describe('effect events', () => {
     });
     expect(p).toHaveLength(1);
     expect(p[0]).toMatch(/^a\.tsx:2: /);
+  });
+});
+
+describe('the library barrel', () => {
+  it('refuses an import from inside design/ outside design/ and the kit, a stylesheet and the barrel aside', () => {
+    const p = run(deepDesignImportProblems, {
+      'features/x/A.tsx':
+        "import { Button } from '../../design';\nimport { Modal } from '../../design/composites/Modal';\nimport type { P } from '../../design/primitives/Button';",
+      'lib/t.test.tsx': "import { RichText } from '../design/composites/RichText';",
+      'app/kit/Icons.tsx': "import { ICONS } from '../../design/primitives/icons';",
+      'design/composites/M.tsx': "import { Button } from '../primitives/Button';",
+      'app/styles.ts': "import '../design/primitives/button.css';",
+    });
+    expect(p).toHaveLength(3);
+    expect(p[0]).toMatch(/^features\/x\/A\.tsx:2: imports inside design\//);
+    expect(p[2]).toMatch(/^lib\/t\.test\.tsx:1: /);
   });
 });

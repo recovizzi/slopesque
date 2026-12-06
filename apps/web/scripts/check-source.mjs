@@ -27,7 +27,7 @@
 // Exceptions: scripts/source-allowlist.mjs, each one named with its reason (the lists only shrink).
 import fs from 'node:fs';
 import path from 'node:path';
-import { designLayerProblems } from './design-layers.mjs';
+import { barrelOrderProblems, designLayerProblems } from './design-layers.mjs';
 import { drawBoundaryProblems } from './draw-boundaries.mjs';
 import { libraryProblems } from './library-check.mjs';
 import { measures } from './library-rules.mjs';
@@ -37,6 +37,7 @@ import * as allowlist from './source-allowlist.mjs';
 import {
   controlProblems,
   cssColourProblems,
+  deepDesignImportProblems,
   domBuildProblems,
   effectEventProblems,
   htmlProblems,
@@ -57,6 +58,8 @@ const errors = [
   ...domBuildProblems(files, read, allowlist.DOM_BUILD),
   ...effectEventProblems(files, read),
   ...designLayerProblems(SRC, files),
+  ...barrelOrderProblems(files, read),
+  ...deepDesignImportProblems(files, read),
   ...drawBoundaryProblems(files, read),
   ...richtextBoundaryProblems(files, read),
   // the library's guardrails (10): every finding is an error, unless it is a named exception
