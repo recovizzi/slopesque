@@ -80,7 +80,7 @@ describe('entering and leaving', () => {
     act(() => engine().emit(l => l.doubleClick?.({ p: { x: 100, y: 100 }, id: inner })));
     expect(trail()).toHaveLength(3);
     act(() => engine().emit(l => l.selection?.([levelView(doc, [outer, inner])!.layers[0].id])));
-    await escape();
+    expect(await escape()).toBe(true); // deselecting takes it: the panel stays
     expect(engine().selected).toEqual([]);
     expect(trail()).toHaveLength(3);
     expect(await escape()).toBe(true); // taken: the panel's own Escape never closes the panel
@@ -111,7 +111,8 @@ describe('entering and leaving', () => {
     await escape();
     expect(screen.queryByRole('menu')).toBeNull();
     expect(engine().selected).toEqual([doc.layers[1].id]);
-    await escape();
+    expect(await escape()).toBe(true); // then it deselects, the key taken
     expect(engine().selected).toEqual([]);
+    expect(await escape()).toBe(false); // nothing left: the key goes on to the panel
   });
 });

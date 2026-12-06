@@ -118,11 +118,15 @@ function EditorView({
     if (session.current?.key?.(e)) return void e.preventDefault();
     const c = !entersControl(e) && commandFor(e, tools);
     if (!c || idle(c, store)) return;
-    // Escape stays free (an open popover or menu of the overlay closes too), unless it leaves a composition
-    if (c.kind === 'deselect' && escapeOpen(root.current)) return; // the open menu or popover takes it
+    // Escape: an open menu or popover takes it alone; else it deselects (taken: the panel stays), else it leaves a
+    // composition (taken), else it goes on to the panel
+    if (c.kind === 'deselect' && escapeOpen(root.current)) return;
     if (c.kind === 'deselect' && escapeLeaves(store, root.current)) return void e.preventDefault();
-    if (c.kind === 'deselect') session.current?.cancel?.();
-    else e.preventDefault();
+    if (c.kind === 'deselect') {
+      const s = store.getState();
+      session.current?.cancel?.();
+      if (s.selection.length || s.notice || s.stroke) e.preventDefault();
+    } else e.preventDefault();
     runCommand(c, store);
   };
   // a button that disables itself when pressed (« Rétablir » on the last step) drops the focus on the page: the editor
