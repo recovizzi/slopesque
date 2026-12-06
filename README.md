@@ -77,7 +77,10 @@ Charger « Slopesque (dev) » :
 2. Chrome / Edge : `chrome://extensions` → mode développeur → « Charger l'extension non empaquetée » →
    `apps/extension/dist/extension` (garde ce dossier au même endroit : l'identifiant en dépend). Firefox :
    `about:debugging` → « Ce Firefox » → « Charger un module complémentaire temporaire » →
-   `apps/extension/dist/extension-firefox/manifest.json` ;
+   `apps/extension/dist/extension-firefox/manifest.json` (retiré à la fermeture de Firefox : le recharger à chaque
+   démarrage). En dev, Firefox bloque la connexion du panneau au serveur local (accès au réseau local depuis un site
+   public) : `about:config` → `network.lna.enabled` à `false` sur le Firefox de test (la production, sur une adresse
+   publique, n'est pas concernée) ;
 3. un salon de test : `pnpm admin rooms:create --name "Salon dev"` donne sa clé, à ajouter dans le panneau ;
 4. après une modification : `pnpm build`, puis « Recharger » sur la carte de l'extension.
 
