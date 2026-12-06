@@ -4,8 +4,10 @@
 // Escape, which would close the panel, never sees it).
 import type { EditorStore } from '../store/store';
 
-/** What is open and closes on Escape by itself, in the editor's page. */
-const OPEN = '[role="menu"], [role="dialog"], [role="alertdialog"], [aria-expanded="true"], .draw-layerbox.is-open';
+/** What is open and closes on Escape by itself, in the editor's page (the layers panel unfolded is not: its fold
+ *  button says it, Escape never folds it). */
+const OPEN =
+  '[role="menu"], [role="dialog"], [role="alertdialog"], [aria-expanded="true"]:not(.draw-layers-fold), .draw-layerbox.is-open';
 
 /** Called on the editor's Escape before it deselects: true when it went up one level (the key is taken). */
 export function escapeLeaves(store: EditorStore, root: HTMLElement | null): boolean {

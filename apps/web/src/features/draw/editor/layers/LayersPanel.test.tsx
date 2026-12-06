@@ -115,6 +115,8 @@ describe('the « ⋯ »', () => {
       'Intersection',
       'Exclure',
       'Pixelliser',
+      'CopierCtrl+C',
+      'CollerCtrl+V',
       'DupliquerCtrl+D',
       'MonterAlt+↑',
       'DescendreAlt+↓',
@@ -142,6 +144,8 @@ describe('the « ⋯ »', () => {
     expect(entries()).toEqual([
       'Animer ce calque',
       'Faire évoluer',
+      'CopierCtrl+C',
+      'CollerCtrl+V',
       'DupliquerCtrl+D',
       'MonterAlt+↑',
       'DescendreAlt+↓',
