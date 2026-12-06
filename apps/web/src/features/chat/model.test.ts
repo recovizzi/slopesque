@@ -72,8 +72,10 @@ describe('lines', () => {
     expect(lineKind(msg({ kind: 'vote' }))).toBe('message');
     expect(lineKind(msg({ kind: 'poll', data: { chatPoll: {} } }))).toBe('poll');
     expect(lineKind(msg({ kind: 'credit', data: {} }))).toBe('credit');
-    expect(lineKind(msg({ kind: 'proposal', from: 'mia' }))).toBe('system'); // shown as a line of the room for now
-    expect(lineKind(msg({ from: null }))).toBe('system');
+    expect(lineKind(msg({ kind: 'proposal', from: 'mia' }))).toBe('system'); // without its data: a line of the room
+    expect(lineKind(msg({ kind: 'proposal', from: 'mia', data: { proposal: { id: 4, title: 'T' } } }))).toBe(
+      'proposal',
+    );
     expect(lineKind(msg({ kind: 'system' }))).toBe('system');
     expect(lineKind(msg({ kind: 'media' }))).toBe('message');
   });

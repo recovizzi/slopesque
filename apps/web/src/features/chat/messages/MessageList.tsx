@@ -18,6 +18,7 @@ import { react } from '../actions';
 import { EmojiPicker } from '../emoji/EmojiPicker';
 import { inScope, lineKind, unreadCount, unreadTitle } from '../model';
 import { Message } from './Message';
+import { ProposalLine } from './ProposalLine';
 import { QuotePop } from './Reply';
 import { useChatScroll } from './useChatScroll';
 import { useEditable } from './useEditable';
@@ -83,6 +84,8 @@ export function MessageList({ custom, onReply, onEdit }: MessageListProps) {
             me={me}
           />
         );
+      case 'proposal':
+        return <ProposalLine key={m.id} m={m} members={members} me={me} custom={custom} />;
       case 'system':
         return (
           <li key={m.id} className="msg sys" data-msg={m.id}>
