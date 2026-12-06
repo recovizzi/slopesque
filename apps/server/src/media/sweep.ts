@@ -1,7 +1,8 @@
 // The media's sweep (openspec: media-storage, data-retention): the pictures nothing uses any more, or expired, deleted —
 // rows and files (every version of a picture together). Chat images and link previews go at their end; the others
-// when nothing shows them (a sticker, an emoji, a member's photo, a card of a creation) an hour after their upload,
-// a poll's while its poll lasts, a card's freed 6 hours after (a deal keeps it).
+// when nothing shows them (a sticker, an emoji, a member's photo, a card of a creation, a proposition's picture — its
+// images and the stickers it shows) an hour after their upload, a poll's while its poll lasts, a card's freed 6 hours
+// after (a deal keeps it), a proposition's draft image 7 days after its upload.
 import type { Logger } from '@nestjs/common';
 import { DeleteObjectsCommand } from '@aws-sdk/client-s3';
 import { sql } from 'drizzle-orm';
@@ -33,8 +34,10 @@ export async function sweepMedia(db: Db, storage: StorageService, log: Logger, o
           and not exists (select 1 from custom_emoji e where e.media_id = m.id)
           and not exists (select 1 from room_members r where r.photo_id = m.id)
           and not exists (select 1 from card_design_cards c where c.media_id = m.id)
-          -- a poll's picture: while its poll lasts; a card's freed: 6 hours (a deal keeps it)
-          and not (m.usage in ('poll', 'card') and m.expires_at is not null and m.expires_at > now()))
+          and not exists (select 1 from proposal_media p where p.media_id = m.id)
+          -- a poll's picture: while its poll lasts; a card's freed: 6 hours (a deal keeps it); a proposition's draft
+          -- image: 7 days
+          and not (m.usage in ('poll', 'card', 'proposal') and m.expires_at is not null and m.expires_at > now()))
       ) ${ids} returning m.bucket, m.object_key, m.full_key, m.still_key, m.bytes, m.full_bytes, m.still_bytes`);
     if (!gone.length) return 0;
     const byBucket = new Map<string, string[]>();

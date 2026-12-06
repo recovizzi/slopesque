@@ -2,8 +2,9 @@
 // by usage (convert.ts: rotated by EXIF, metadata dropped, WebP, animation kept; a chat image in two versions, shown
 // and large), stored once per (usage, SHA-256 of the file received) in RustFS, served by /media/:id (and /full). The
 // file received lives in memory only, never written.
-// Chat images and link previews live 7 days after their last sending; the rest lives while something uses it, and
-// is deleted at once (the hourly sweep catches what is left). Nothing is kept for recovery: no backup.
+// Chat images and link previews live 7 days after their last sending; a proposition's image 7 days as a draft, then
+// while a proposition shows it (add-proposals-app); the rest lives while something uses it, and is deleted at once (the
+// hourly sweep catches what is left). Nothing is kept for recovery: no backup.
 import { createHash, randomBytes } from 'node:crypto';
 import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
@@ -21,7 +22,13 @@ import { decode, formatOf } from './decode.js';
 import { CHAT_FULL, FORMATS, type Usage } from './formats.js';
 import { sweepMedia } from './sweep.js';
 
+/** In the chat's bucket, 7 days after their last sending. */
 const EXPIRING: Usage[] = ['chat', 'preview'];
+/** 7 days after their last upload as a draft's, in the durable bucket; then kept while used (held, sweep.ts). */
+const DRAFTED: Usage[] = ['proposal'];
+/** Kept in two versions, the one shown and the large one for the viewer. */
+const LARGE: Usage[] = ['chat', 'proposal'];
+const weekLong = (usage: Usage) => EXPIRING.includes(usage) || DRAFTED.includes(usage);
 export type MediaRow = typeof media.$inferSelect;
 interface Ticket {
   accountId: string;
@@ -109,9 +116,8 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     const same = () => this.db.query.media.findFirst({ where: and(eq(media.usage, usage), eq(media.sha256, sha256)) });
     const found = await same();
     if (found) {
-      // sent again: the same picture; a chat image lives a week from now
-      if (EXPIRING.includes(usage))
-        await this.db.update(media).set({ expiresAt: this.expiry() }).where(eq(media.id, found.id));
+      // sent again: the same picture; a chat image (a draft's) lives a week from now
+      if (weekLong(usage)) await this.db.update(media).set({ expiresAt: this.expiry() }).where(eq(media.id, found.id));
       return found;
     }
     let v: Versions;
@@ -124,10 +130,11 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     return (await this.keep(usage, sha256, v)) ?? (await same())!;
   }
 
-  /** A picture's versions for its usage: the one shown; a chat image's large one, unless the shown one is whole. */
+  /** A picture's versions for its usage: the one shown; a chat image's (a proposition's) large one, unless the shown one
+   *  is whole. */
   private async versions(usage: Exclude<Usage, 'card'>, body: Buffer): Promise<Versions> {
     const f = FORMATS[usage];
-    const large = usage === 'chat' ? CHAT_FULL : null;
+    const large = LARGE.includes(usage) ? CHAT_FULL : null;
     const src = await decode(body, {
       heic: this.env.IMAGES_HEIC,
       animated: f.animated,
@@ -175,7 +182,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         stillBytes: still?.data.length ?? null,
         animated: shown.animated,
         frames: shown.frames,
-        expiresAt: EXPIRING.includes(usage) ? this.expiry() : null,
+        expiresAt: weekLong(usage) ? this.expiry() : null,
       })
       .onConflictDoNothing()
       .returning();
@@ -228,6 +235,16 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         .update(media)
         .set({ expiresAt: this.expiry() })
         .where(and(inArray(media.id, ids), eq(media.usage, 'chat')));
+  }
+
+  /** A proposition's images published (add-proposals-app): no longer a draft's, kept while a proposition shows them
+   *  (sweep.ts), gone at the next sweep once none does. */
+  async hold(ids: string[]) {
+    if (ids.length)
+      await this.db
+        .update(media)
+        .set({ expiresAt: null })
+        .where(and(inArray(media.id, ids), eq(media.usage, 'proposal')));
   }
 
   /** Card pictures a creation shows again (kept while it does), or freed by one (6 hours more: a deal keeps them). */
