@@ -1,7 +1,7 @@
 // A window floating next to the button that opened it (the emoji picker, the GIF window): fixed, placed by
 // lib/floating.ts floatingBox (above the button when there is room, else below; its right edge on the button's),
-// closed by a pointer down outside it and its button, Escape (on the document: before the windows and the drawers
-// behind, which listen on `window`) or a resize of the panel. Rendered only while open (its owner stops rendering it
+// closed by a pointer down outside it and its button, Escape (useEscape: the piece opened last takes it, before the
+// shell's listener on `window`) or a resize of the panel. Rendered only while open (its owner stops rendering it
 // on `onClose`). `portal`: rendered in <body>, out of a drawer's transform and stacking. `fit`: its height its
 // content's, at most `maxH` (a small menu next to a link: FloatingMenu), else `maxH` (within the view). `under`:
 // placed as a menu against a link (lib/floating.ts menuBox: just below it, its left edge on the link's).
@@ -16,6 +16,7 @@ import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type Ref } fro
 import { createPortal } from 'react-dom';
 import { floatingBox, menuBox } from '../../lib/floating';
 import { cls } from '../cls';
+import { useEscape } from '../hooks';
 import { useGlassTone } from './GlassTone';
 
 /** A glass surface, or what opened from one: what a Floating opened from it takes its colours from. */
@@ -74,23 +75,17 @@ export function Floating({
     });
     latest.current.onPlace?.({ width: b.width, height: b.height });
   }, [anchor, maxW, maxH, fit, under]);
+  useEscape(() => latest.current.onClose());
   useEffect(() => {
     const close = () => latest.current.onClose();
     const down = (e: PointerEvent) => {
       const path = e.composedPath();
       if (el.current && !path.includes(el.current) && !path.includes(anchor)) close();
     };
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.preventDefault();
-      close();
-    };
     document.addEventListener('pointerdown', down, true);
-    document.addEventListener('keydown', key);
     addEventListener('resize', close);
     return () => {
       document.removeEventListener('pointerdown', down, true);
-      document.removeEventListener('keydown', key);
       removeEventListener('resize', close);
     };
   }, [anchor]);

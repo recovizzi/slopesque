@@ -250,9 +250,9 @@ describe('useEscape, useDismiss', () => {
     };
     render(<Esc />);
     const handled = (e: KeyboardEvent) => e.preventDefault();
-    document.addEventListener('keydown', handled);
+    document.addEventListener('keydown', handled, true); // a listener of the document that ran first
     await userEvent.keyboard('{Escape}');
-    document.removeEventListener('keydown', handled);
+    document.removeEventListener('keydown', handled, true);
     expect(onClose).not.toHaveBeenCalled();
     await userEvent.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledTimes(1);
