@@ -220,3 +220,13 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
       bouton quand ce bouton est hors de la vue (les menus ouverts du `?kit` dans ses captures) ; le « ⋯ » d'un calque
       borné à la hauteur de l'éditeur, ses sections défilent
 - [x] 11.9 [check] `openspec validate --all --strict`, `pnpm check`, `pnpm build`, e2e `draw` et `run`
+
+## 12. M17 — Retour du 2026-12-06 (3)
+
+- [x] 12.1 [docs] Proposal (décision 27), spec `draw-app` (« Faire évoluer » rend le calque visible du Début à la Fin,
+      « Enchaîner » de même)
+- [x] 12.2 [draw] Une aide commune `coverSpan` (`anim/timeline.ts`) : la plage d'un calque étendue à un intervalle
+      d'images ; utilisée par `startMotion` et `chainMotion` ; tests
+- [x] 12.3 [e2e] Étape `draw/` : un calque visible sur une seule image, « Faire évoluer » → visible sur toute
+      l'évolution
+- [x] 12.4 [check] `openspec validate --all --strict`, `pnpm check`, `pnpm build`, e2e `draw`

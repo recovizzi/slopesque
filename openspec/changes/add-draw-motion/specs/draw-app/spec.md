@@ -17,7 +17,9 @@ le respecte pas est refusé à l'ouverture, signalé et gardé, comme aujourd'hu
 « **Faire évoluer** » SHALL donner au calque choisi deux **étapes**, dans un projet animé (ou fixe : il devient animé),
 depuis le menu d'un calque ou un bouton de la barre d'options de Sélection quand la frise est là : le **Début** (l'image
 courante, ou la première de la sélection de la frise) avec son état actuel, et la **Fin** (la dernière image de la
-sélection, sinon de la plage du calque) avec une **copie** de cet état ; l'éditeur MUST sauter à la Fin. Les images
+sélection, sinon de la plage du calque) avec une **copie** de cet état ; l'éditeur MUST sauter à la Fin. Le calque
+MUST devenir **visible sur toute la durée de l'évolution** : sa plage s'étend pour couvrir du Début à la Fin (une plage
+vide devient Début → Fin ; un calque sur toutes les images ne change pas) ; on peut la réduire ensuite. Les images
 entre deux MUST être **calculées** à chaque image (rien n'est stocké). Un projet fixe devient animé d'abord : 1 s, 10
 images de 100 ms, le Début sur la première, la Fin sur la dernière, sans calque animé ajouté. Quand l'évolution
 couvrirait **moins de 3 images**, une fenêtre « **Ajouter des images** » MUST proposer 1 s à 10 (défaut), 15 ou 25
@@ -38,6 +40,11 @@ agit sur **un** calque à la fois (grisé, avec sa raison, quand plusieurs sont 
 - **WHEN** Léa fait évoluer un calque sur les images 4 → 5
 - **THEN** la fenêtre « Ajouter des images » propose 1 s à 10 images par seconde ; acceptée, l'évolution couvre 10
   images
+
+#### Scenario: Un calque visible seulement sur une image
+- **WHEN** le calque « Étoile » n'est visible que sur l'image 1 d'une frise de 10 images, et Léa le fait évoluer de
+  l'image 1 à l'image 10
+- **THEN** l'étoile est visible sur les images 1 à 10, en chemin entre le Début et la Fin
 
 #### Scenario: Image par image
 - **WHEN** Léa, dans « Ajouter des images » à 10 images/s, clique l'unité « s » d'une longueur de 2 s, puis écrit 4
@@ -86,7 +93,7 @@ d'avant) ou, d'un clic sur l'unité, en secondes (la valeur convertie), et dit c
 frise** celles qui manquent (de la durée de l'image de la Fin ; les calques animés y tiennent leur dernière image), dans
 les limites de la frise. Une **nouvelle étape**, copie de l'état de la Fin, MUST être posée sur la dernière de ces
 images : l'ancienne Fin devient une étape du milieu, rien ne saute ; le passage prend le dernier amorti choisi, sens
-horaire, aucun tour ; une plage du calque qui finirait avant MUST s'étendre jusqu'à elle ; l'éditeur va sur la nouvelle
+horaire, aucun tour ; la plage du calque MUST couvrir le nouveau passage (elle s'étend comme pour « Faire évoluer ») ; l'éditeur va sur la nouvelle
 Fin, le calque choisi. Un seul pas d'annulation. « Enchaîner » est grisé avec sa raison à **8 étapes** (« 8 étapes au
 plus ») et sur un calque verrouillé.
 

@@ -73,6 +73,17 @@ export function spanIndices(doc: DrawDocument, layer: Layer): SpanIndices {
   return from < 0 || to < 0 || from > to ? 'none' : { from, to };
 }
 
+/** The layer with its span stretched to cover frames `from` to `to` (indices, both included): a layer on every frame
+ *  is unchanged, an empty span becomes `from` → `to` (« Faire évoluer », « Enchaîner »: visible all its evolution). */
+export function coverSpan(doc: DrawDocument, layer: Layer, from: number, to: number): Layer {
+  const s = spanIndices(doc, layer);
+  const frames = framesOf(doc);
+  if (s === 'all' || !frames[from] || !frames[to]) return layer;
+  const [a, b] = s === 'none' ? [from, to] : [Math.min(s.from, from), Math.max(s.to, to)];
+  if (s !== 'none' && a === s.from && b === s.to) return layer;
+  return { ...layer, span: { from: frames[a].id, to: frames[b].id } };
+}
+
 /** Is the layer shown on frame `index` (a still document: when it is not hidden)? */
 export function visibleAt(doc: DrawDocument, layer: Layer, index: number): boolean {
   if (layer.hidden) return false;

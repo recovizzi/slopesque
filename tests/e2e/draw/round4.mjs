@@ -17,7 +17,7 @@ const counter = app =>
 const layers = app => app.getByRole('region', { name: 'Calques' });
 
 /** A rectangle drawn around the board's centre (shifted by `dx`), the Sélection tool back. */
-async function rectangle(p, app, dx = 0) {
+export async function rectangle(p, app, dx = 0) {
   const c = await centre(boardArea(app));
   await tool(app, 'Formes').click();
   await drag(p, [
@@ -65,7 +65,7 @@ export async function layersFold(m, P) {
 }
 
 /** An animation of 5 frames (« Page vide », Animation, « Dupliquer » four times). */
-async function fiveFrames(p) {
+export async function fiveFrames(p) {
   const f = p.frame,
     app = pane(f);
   await app.getByRole('button', { name: /^Page vide/ }).click();
