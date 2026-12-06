@@ -47,6 +47,24 @@ export const DOM_BUILD = {
 
 /** A root class of the library styled outside design/: { stylesheet: { selector: why } }. */
 export const RESTYLE = {
+  'app/shell.css': {
+    'body.room-blocked .stage-grid': 'a blocked room shows no activity: the stage layout is hidden whole',
+    'body.room-blocked .drawer-left': 'a blocked room shows no players: the left drawer is hidden whole',
+  },
+  'features/cards/cards.css': {
+    '.activity-cards .room-stage .stage-grid': 'the card table replaces the game area: the stage layout is hidden',
+  },
+  'features/chat/stage.css': {
+    '.activity-chat .room-stage .stage-grid': 'the chat replaces the game area: the stage layout is hidden',
+  },
+  'features/draw/app/export/export.css': {
+    '.dw-export .modal-body':
+      "the export window's body is a column that does not scroll: its preview stays put, only the cards inside scroll",
+  },
+  'features/draw/editor/layers/layers.css': {
+    '.draw-layer.sort-held':
+      "the held row keeps the layer's glass tint, above the hover and selected tints (a custom property would lose to `.draw-layer:hover`)",
+  },
   'app/kit/kit.css': {
     '.kit-drop-on > .drop-hint':
       "the ?kit page shows DropZone's hint as it looks while a file is dragged over (a capture drags nothing)",

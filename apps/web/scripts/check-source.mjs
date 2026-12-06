@@ -30,7 +30,7 @@ import path from 'node:path';
 import { designLayerProblems } from './design-layers.mjs';
 import { drawBoundaryProblems } from './draw-boundaries.mjs';
 import { libraryProblems } from './library-check.mjs';
-import { LIBRARY_CLASSES, measures } from './library-rules.mjs';
+import { measures } from './library-rules.mjs';
 import { rawScrolls } from './raw-scrolls.mjs';
 import { richtextBoundaryProblems } from './richtext-boundaries.mjs';
 import * as allowlist from './source-allowlist.mjs';
@@ -53,7 +53,7 @@ const errors = [
   ...htmlProblems(files, read, allowlist.HTML),
   ...cssColourProblems(files, read),
   ...tsSourceProblems(files, read, allowlist),
-  ...controlProblems(files, read, LIBRARY_CLASSES, allowlist.CONTROLS),
+  ...controlProblems(files, read, library.controls, allowlist.CONTROLS),
   ...domBuildProblems(files, read, allowlist.DOM_BUILD),
   ...effectEventProblems(files, read),
   ...designLayerProblems(SRC, files),

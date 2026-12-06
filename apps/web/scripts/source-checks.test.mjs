@@ -103,7 +103,7 @@ describe('colours and stylesheet imports in TypeScript', () => {
 });
 
 describe('hand-made controls', () => {
-  const lib = 'btn tab modal';
+  const lib = new Set(['btn', 'tab', 'modal']);
   it('refuses a raw control, tabs and a library class set by hand, outside design/ and tests', () => {
     const p = run(
       controlProblems,

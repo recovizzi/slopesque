@@ -377,8 +377,10 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   `--z-*`, teinte) s'écrit avec lui (`gap: var(--space-3)`, jamais `gap: 6px`) ; une propriété CSS en ligne passe par
   `cssVars()` (`design/cls.ts`), jamais par `as CSSProperties` hors de `design/`.
 - **Garde-fous de la bibliothèque, stricts** (`scripts/library-rules.mjs` les mesure, `scripts/library-check.mjs`
-  les juge) : aucune classe de la bibliothèque re-stylée hors de `design/` (`RESTYLE` : ses racines et leurs parties,
-  `LIBRARY_CLASSES` — `btn`, `tag`, `panel`, `list-row`, `results-panel`, `stage-head`, `toast`… ; un composant
+  les juge) : aucune classe de la bibliothèque re-stylée hors de `design/` (`RESTYLE` : ses racines, lues dans les
+  feuilles de `design/` — la classe par laquelle commence un sélecteur : `btn`, `tag`, `panel`, `list-row`, `toast`…, hors
+  `tokens/` et ses utilitaires `row`, `section`, `spacer` —, et les classes de contenu que l'utilisateur d'une pièce
+  pose lui-même, `modal-text`, `modal-list`, `danger-text` ; un composant
   s'adapte par ses props ou par les propriétés CSS documentées en tête de sa feuille, posées sur la classe de la
   fonctionnalité, comme `--btn-pad` ou `--badge-pad`), aucune classe stylée seulement par une autre fonctionnalité
   (`CROSS_FEATURE`), les valeurs de mise en page par les jetons (`LAYOUT_VALUES` ; une géométrie propre : une propriété
@@ -453,8 +455,8 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 **Ajouter un composant à la bibliothèque** : un fichier PascalCase dans sa couche de `design/` (`primitives/`,
 `composites/` ou `game/` : il n'importe que les couches au-dessus), sa feuille à côté (ajoutée à `app/styles.ts` avec
 les autres feuilles de `design/`, sur les jetons, aucune valeur en dur), le commentaire en tête (à quoi il sert, ses
-props, ses propriétés CSS, ses classes historiques) ; son export dans `design/index.ts` (avec ses types) ; ses racine
-et parties ajoutées à `LIBRARY_CLASSES` (`scripts/library-rules.mjs`) ; sa section du kit, `app/kit/<couche>/<Nom>.tsx`
+props, ses propriétés CSS, ses classes historiques) ; son export dans `design/index.ts` (avec ses types) ; ses racines
+protégées d'elles-mêmes (lues dans sa feuille par `scripts/library-rules.mjs`) ; sa section du kit, `app/kit/<couche>/<Nom>.tsx`
 (`title`, `order`, sa démonstration en `default` : variantes, tailles, états, données statiques), et ses tests dans
 `design/` (balisage par `renderToStaticMarkup` ; comportement — clavier, Échap, clic dehors, temps — avec Testing
 Library sous `// @vitest-environment happy-dom`). Il sert aussitôt à une fonctionnalité (`UNUSED`) ; les captures du

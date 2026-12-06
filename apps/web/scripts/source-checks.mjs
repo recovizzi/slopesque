@@ -100,10 +100,9 @@ export function tsSourceProblems(files, read, { COLOURS_TS, CSS_IMPORTS }) {
 
 // ---- 6: the library's controls, never hand-made. Outside design/ (tests left out), a .tsx writes no <button>,
 // <input>, <select> or <textarea>, no role="tab" / "tablist" (Tabs), and sets no class of a library piece by hand.
-export function controlProblems(files, read, libraryClasses, CONTROLS) {
+export function controlProblems(files, read, LIBRARY, CONTROLS) {
   const out = [],
     found = {};
-  const LIBRARY = new Set(libraryClasses.split(' '));
   for (const f of files) {
     if (!f.endsWith('.tsx') || f.startsWith('design/') || isTest(f)) continue;
     const code = stripTs(read(f));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LIBRARY_CLASSES, measures } from './library-rules.mjs';
+import { libraryClasses, measures } from './library-rules.mjs';
 import { cssRules } from './source-scan.mjs';
 import { withSrc } from './test-src.mjs';
 
@@ -27,17 +27,33 @@ describe('cssRules', () => {
 });
 
 describe("the library's guardrails measured", () => {
-  it('names the root classes of the pieces', () => {
-    expect(LIBRARY_CLASSES.split(' ')).toEqual(expect.arrayContaining(['btn', 'modal', 'scroll-area', 'tag']));
+  it('derives the root classes from the sheets of design/, not from the utilities or the modifiers', () => {
+    const roots = libraryClasses(
+      new Map([
+        [
+          'design/composites/modal.css',
+          '.modal { top: 0 }\n.modal-body.form { gap: 0 }\n.modal .field { top: 0 }\ninput.mono { top: 0 }',
+        ],
+        ['design/primitives/button.css', '.btn.sm, .icon-btn:hover { top: 0 }\n@media (x) { .tag { top: 0 } }'],
+        ['design/tokens/base.css', '.row { display: flex }'],
+        ['features/x/x.css', '.mine { top: 0 }'],
+      ]),
+    );
+    expect([...roots].sort()).toEqual(['btn', 'icon-btn', 'modal', 'modal-body', 'tag']);
+  });
+  it('measures the roots, and the ones a user may set by hand apart', () => {
+    const m = measure({ ...DESIGN, 'design/composites/modal.css': '.modal-text { margin: 0 }\n.modal { top: 0 }' });
+    expect([...m.roots].sort()).toEqual(['modal', 'modal-text']);
+    expect([...m.controls]).toEqual(['modal']);
   });
   it('finds a root class restyled outside design/', () => {
     const m = measure({
       ...DESIGN,
       'features/x/x.css': '.modal-body { overflow: hidden }\n.x .btn.sm { gap: 0 }\n.mine { top: 0 }',
-      'design/composites/alpha.css': '.btn { top: 0 }',
+      'design/composites/alpha.css': '.btn { top: 0 }\n.modal-body { padding: 0 }',
     });
     expect(Object.keys(m.lists.RESTYLE)).toEqual(['features/x/x.css']);
-    expect(Object.keys(m.lists.RESTYLE['features/x/x.css'])).toEqual(['.x .btn.sm']);
+    expect(Object.keys(m.lists.RESTYLE['features/x/x.css'])).toEqual(['.modal-body', '.x .btn.sm']);
   });
   it('finds a class styled only by another feature', () => {
     const m = measure({
