@@ -6,21 +6,21 @@
 
 ## 2. L'éditeur du Texte riche, réutilisable (sans changement visible)
 
-- [ ] 2.1 [web] `richtext/editor/DocEditor.tsx` monté par un `DocEditorProfile` (`TEXT_PROFILE`) ; poignée
+- [x] 2.1 [web] `richtext/editor/DocEditor.tsx` monté par un `DocEditorProfile` (`TEXT_PROFILE`) ; poignée
       `DocEditorHandle` (`final`, `reason`, `clear`, `flush`, `isBlank`) ; `DraftStore` donné par l'hôte ; l'usage des
       images envoyées et les mentions spéciales lus du profil ; le salon lu par `editor/room.ts`
-- [ ] 2.2 [web] `RichTextApp` et `open.ts` dans `richtext/app/` ; bandeau et pied génériques ; Texte riche inchangé
-- [ ] 2.3 [web] `view/DocCardView.tsx` (carte présentationnelle) ; lecteur partagé par sources
+- [x] 2.2 [web] `RichTextApp` et `open.ts` dans `richtext/app/` ; bandeau et pied génériques ; Texte riche inchangé
+- [x] 2.3 [web] `view/DocCardView.tsx` (carte présentationnelle) ; lecteur partagé par sources
       (`registerReaderSource`), `DocReaderHost` sans fonctionnalité nommée
-- [ ] 2.4 [web] `.btn[aria-disabled='true']` grisé ; « Envoyer » grisé avec sa raison
-- [ ] 2.5 [web] Garde-fou : `richtext/editor/` n'importe ni `richtext/app/` ni `features/proposals/` ; tests ; e2e `run`
+- [x] 2.4 [web] `.btn[aria-disabled='true']` grisé ; « Envoyer » grisé avec sa raison
+- [x] 2.5 [web] Garde-fou : `richtext/editor/` n'importe ni `richtext/app/` ni `features/proposals/` ; tests ; e2e `run`
 
 ## 3. Protocole et règles
 
-- [ ] 3.1 [shared] `protocol/proposals.ts` : intentions `proposal:*`, vues (`ProposalRating`, carte, proposition),
+- [x] 3.1 [shared] `protocol/proposals.ts` : intentions `proposal:*`, vues (`ProposalRating`, carte, proposition),
       évènement `proposal`, lignes de l'export ; débit `proposals` ; message de genre `proposal` et `COUNTED_KINDS` ;
       `cardBlocks` partagé ; usage de média `proposal`
-- [ ] 3.2 [engines] `proposals.ts` : `ratingOf(values, me)` (compte, mon avis, moyenne des autres `null` avant mon
+- [x] 3.2 [engines] `proposals.ts` : `ratingOf(values, me)` (compte, mon avis, moyenne des autres `null` avant mon
       avis), valeur valide (entier 0–10), clé du tri « Par couronnes » ; tests
 
 ## 4. Serveur
