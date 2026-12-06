@@ -27,8 +27,8 @@ export const WORDS = {
   former: 'un ancien joueur',
 } as const;
 
-/** « 3 propositions » (the count of those held: « 20+ » while older ones wait). */
-export const countLabel = (n: number, more: boolean) => `${n}${more ? '+' : ''} proposition${n > 1 ? 's' : ''}`;
+/** « 1 proposition », « 27 propositions »: the room's count. */
+export const countLabel = (n: number) => `${n} proposition${n > 1 ? 's' : ''}`;
 
 /** « à l’instant », « il y a 12 min », « il y a 3 h », « hier », « il y a 4 jours », then the whole date. */
 export function ago(at: number, now: number) {

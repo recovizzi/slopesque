@@ -1,5 +1,5 @@
 // The list's bar (openspec: add-proposals-app, « Liste des propositions »): the choice of order, « Par date » (at each
-// opening) or « Par couronnes », and the count of the propositions held.
+// opening) or « Par couronnes », and the room's count of propositions.
 import { Segmented } from '../../design';
 import type { Sort } from './list';
 import { countLabel } from './model';
@@ -7,12 +7,11 @@ import { countLabel } from './model';
 interface Props {
   sort: Sort;
   onSort: (sort: Sort) => void;
+  /** The room's count. */
   count: number;
-  /** Older ones wait: the count is a floor. */
-  more: boolean;
 }
 
-export function Bar({ sort, onSort, count, more }: Props) {
+export function Bar({ sort, onSort, count }: Props) {
   return (
     <div className="proposal-bar">
       <Segmented
@@ -25,7 +24,7 @@ export function Bar({ sort, onSort, count, more }: Props) {
           { value: 'crowns', label: 'Par couronnes' },
         ]}
       />
-      <span className="proposal-count">{countLabel(count, more)}</span>
+      <span className="proposal-count">{countLabel(count)}</span>
     </div>
   );
 }
