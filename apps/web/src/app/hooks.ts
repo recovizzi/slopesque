@@ -67,8 +67,8 @@ export function useShellEscape(
     else if (right) closeRight();
     else if (embed) parent.postMessage({ scd: 'close' }, '*');
   });
-  // listened to again when the code window or the settings open or close (listeners on `window` run in the order
-  // they were added: the windows opened before stay ahead)
+  // on `window`, after the document: every layered piece of the design library (useEscape) and the features' own
+  // menus have taken the key by then and marked it handled; what is left is the panel's
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;

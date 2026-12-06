@@ -4,7 +4,7 @@
 // Escape (not while a confirmation is asked: the window closes first), a click on the veil, its ✕ close it; an app
 // clicked opens (or shows) and closes it. Look: launcher.css.
 import { useEffect, useRef, type MouseEvent } from 'react';
-import { Badge, cls, cssVars, Icon, IconButton, Pressable, ScrollArea } from '../../design';
+import { Badge, cls, cssVars, Icon, IconButton, Pressable, ScrollArea, useEscape } from '../../design';
 import { APPS, appColor, openable } from './registry';
 import { useApps } from './store';
 
@@ -14,17 +14,7 @@ export function Launcher() {
     { launch, setLauncher } = useApps.getState();
   const box = useRef<HTMLDivElement>(null);
   const asking = !!ask;
-  // Escape on the document: before the shell's (on window), which would close the panel
-  useEffect(() => {
-    if (asking) return;
-    const k = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
-      e.preventDefault();
-      useApps.getState().setLauncher(false);
-    };
-    document.addEventListener('keydown', k);
-    return () => document.removeEventListener('keydown', k);
-  }, [asking]);
+  useEscape(() => useApps.getState().setLauncher(false), !asking);
   // the focus on the first app as it opens
   useEffect(() => {
     box.current?.querySelector<HTMLElement>('.app-tile:not(:disabled)')?.focus();

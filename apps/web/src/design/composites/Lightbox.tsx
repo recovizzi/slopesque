@@ -2,7 +2,7 @@
 // translucent backdrop (`.lightbox-scrim`) under what it shows (the image viewer). A modal dialog named by `label`
 // (role="dialog", aria-modal): it takes the focus on opening (itself: Tab goes to its first control), keeps it (Tab
 // and Shift+Tab go round inside it, as in a Modal: useFocusTrap) and gives it back to its trigger when it closes.
-// Escape — on the document, before the shell's listeners on `window` — and a click on the backdrop (pressed and
+// Escape — useEscape, before the shell's listeners on `window` — and a click on the backdrop (pressed and
 // released on it, not on what it shows) call `onDismiss`; an Escape already handled (the tooltip, a floating window
 // over it) or `escape={false}` (its owner has a window open over it) does nothing. It fades in; `leaving` fades it out,
 // then `onClosed` (at once under prefers-reduced-motion: no animation at all then). What it shows is placed by its
@@ -13,7 +13,7 @@
 // windows, the tooltip and the Toasts).
 import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react';
 import { cls } from '../cls';
-import { useFocusTrap } from '../hooks';
+import { useEscape, useFocusTrap } from '../hooks';
 
 export interface LightboxProps {
   label: string;
@@ -46,16 +46,7 @@ export function Lightbox({
   const dismiss = useEffectEvent(onDismiss),
     closed = useEffectEvent(() => onClosed?.());
   const fromScrim = useRef(false); // the press started on the backdrop
-  useEffect(() => {
-    if (!escape || leaving) return;
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
-      e.preventDefault();
-      dismiss();
-    };
-    document.addEventListener('keydown', key);
-    return () => document.removeEventListener('keydown', key);
-  }, [escape, leaving]);
+  useEscape(dismiss, escape && !leaving);
   useEffect(() => {
     if (!leaving) return;
     const t = setTimeout(() => closed(), reduced() ? 0 : FADE_MS);

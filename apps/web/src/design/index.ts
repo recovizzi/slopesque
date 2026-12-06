@@ -35,7 +35,7 @@ export { Glass, type GlassProps } from './primitives/Glass';
 export { GlassToneProvider, type GlassTone } from './composites/GlassTone';
 export { Floating, type FloatingProps } from './composites/Floating';
 export { Felt, type FeltProps } from './game/Felt';
-export { useDismiss, type FileDropOptions } from './hooks';
+export { useDismiss, useEscape, type FileDropOptions } from './hooks';
 export { HoverTip } from './composites/HoverTip';
 export { ImageGrid, type ImageGridItem, type ImageGridProps } from './composites/ImageGrid';
 export { Icon, type IconName, type IconProps } from './primitives/Icon';

@@ -30,7 +30,7 @@ const open = (name: 'Couleur principale' | 'Couleur secondaire') => {
   fireEvent.click(screen.getByRole('button', { name }));
   return screen.getByRole('dialog', { name });
 };
-const close = () => fireEvent.keyDown(window, { key: 'Escape' });
+const close = () => fireEvent.keyDown(document.body, { key: 'Escape' });
 const steps = (store: EditorStore) => store.getState().history.past.length;
 
 describe('the swatches', () => {

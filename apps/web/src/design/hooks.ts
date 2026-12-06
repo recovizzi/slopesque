@@ -11,20 +11,34 @@ import {
   type RefObject,
 } from 'react';
 
-/** Calls `onClose` on Escape, unless a window above already handled it (the event is then marked as handled: the
- *  drawer or the panel behind stays open). */
+// The Escape rule of every layered piece (Modal, Popover and Menu, Floating, Lightbox…): one listener on the document —
+// before the shell's, on `window`, which closes the panel — gives the key to the piece opened last, and only to it: the
+// key is then marked as handled (preventDefault), which the shell and the listeners behind check.
+const escapes: { current: () => void }[] = [];
+const onEscapeKey = (e: KeyboardEvent) => {
+  const top = escapes[escapes.length - 1];
+  if (e.key !== 'Escape' || e.defaultPrevented || !top) return;
+  e.preventDefault();
+  top.current();
+};
+
+/** Calls `onClose` on Escape while `on`, when it is the piece opened last of those that listen (and no listener of
+ *  the document handled the key before): the one below, the drawer or the panel behind stay open. */
 export function useEscape(onClose: () => void, on = true) {
+  const entry = useRef(onClose);
+  useLayoutEffect(() => {
+    entry.current = onClose;
+  });
   useEffect(() => {
     if (!on) return;
-    const k = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented) {
-        e.preventDefault();
-        onClose();
-      }
+    const mine = entry;
+    if (!escapes.length) document.addEventListener('keydown', onEscapeKey);
+    escapes.push(mine);
+    return () => {
+      escapes.splice(escapes.indexOf(mine), 1);
+      if (!escapes.length) document.removeEventListener('keydown', onEscapeKey);
     };
-    addEventListener('keydown', k);
-    return () => removeEventListener('keydown', k);
-  }, [onClose, on]);
+  }, [on]);
 }
 
 /** Escape (as useEscape) and a pointer down outside `ref` (which holds the trigger too) call `onClose`. */
