@@ -230,3 +230,7 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
 - [x] 12.3 [e2e] Étape `draw/` : un calque visible sur une seule image, « Faire évoluer » → visible sur toute
       l'évolution
 - [x] 12.4 [check] `openspec validate --all --strict`, `pnpm check`, `pnpm build`, e2e `draw`
+- [x] 12.5 [fix] Une image lâchée par un cache (les cellules composées d'un calque animé, les images des compositions)
+      n'est plus vidée : l'objet du canvas pouvait encore la dessiner, et le canvas cassait (rendu en escalier, fond
+      effacé) dès qu'un projet avait plus d'images dessinées que le cache n'en garde ; une image vide n'est jamais
+      dessinée (`fabric/picture.ts`) ; étape e2e `draw/cells.mjs` (20 images dessinées)
