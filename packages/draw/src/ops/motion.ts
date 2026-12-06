@@ -10,7 +10,7 @@ import { makeAnimated } from '../anim/still.js';
 import { reshape } from '../anim/reshape.js';
 import { stillAt, stepIndices, type MotionOptions } from '../anim/motion.js';
 import { poseOf, withMotion } from '../anim/pose.js';
-import { frameIndex, framesOf, spanIndices, timelineRefusal } from '../anim/timeline.js';
+import { coverSpan, frameIndex, framesOf, spanIndices, timelineRefusal } from '../anim/timeline.js';
 import { newId } from '../ids.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Ease, Id, Layer, Motion, MotionKey, Spin, TextMode } from '../types.js';
@@ -56,7 +56,7 @@ export function motionCoverage(view: DrawDocument, from: Id, to: Id): number {
 
 /** « Faire évoluer »: the layer gets two steps at its current state — the « Début » on `from`, the « Fin » (a copy) on
  *  `to` —, the passage eased by `ease` (the last one chosen; Douce otherwise), clockwise, no turn, a text in
- *  « Automatique ». A still project becomes animated first (1 s of 10 frames, no animated layer: the « Début » on the
+ *  « Automatique »; the layer's span covers Début → Fin (visible all its evolution). A still project becomes animated first (1 s of 10 frames, no animated layer: the « Début » on the
  *  first, the « Fin » on the last; `from` and `to` are not read). Refused without evolutions in the profile, and as
  *  `makeAnimated` refuses; a locked or already evolving layer, or `from` not before `to`: nothing changes. `end`: the
  *  « Fin »'s frame, where the editor goes (null: nothing done). */
@@ -84,7 +84,8 @@ export function startMotion(
   if (a === null || b === null || !(frameIndex(doc, a) >= 0 && frameIndex(doc, a) < frameIndex(doc, b))) return none;
   const pose = poseOf(l);
   const key = (frame: Id): MotionKey => ({ frame, pose, ease, spin: 'cw', turns: 0 });
-  const next = updateLayer(doc, id, x => withMotion(x, { keys: [key(a), key(b)] }));
+  const [i, j] = [frameIndex(doc, a), frameIndex(doc, b)];
+  const next = updateLayer(doc, id, x => coverSpan(doc, withMotion(x, { keys: [key(a), key(b)] }), i, j));
   return { ok: true, doc: next, end: b };
 }
 

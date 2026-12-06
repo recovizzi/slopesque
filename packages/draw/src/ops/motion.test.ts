@@ -43,6 +43,19 @@ describe('« Faire évoluer »', () => {
     expect(parseDocument(JSON.parse(JSON.stringify(r.doc))).ok).toBe(true);
   });
 
+  it('makes the layer visible all its evolution: its span covers « Début » → « Fin », on every frame unchanged', () => {
+    const { doc, f } = rectLevel(10);
+    const id = top(doc).id;
+    const spanned = (span: Layer['span']) => ({
+      ...doc,
+      layers: doc.layers.map(l => (l.id === id ? { ...l, span } : l)),
+    });
+    expect(top(started(spanned({ from: f[0], to: f[0] }), f[0], f[9]).doc).span).toEqual({ from: f[0], to: f[9] });
+    expect(top(started(spanned({ from: f[2], to: f[4] }), f[3], f[7]).doc).span).toEqual({ from: f[2], to: f[7] });
+    expect(top(started(spanned({ empty: true }), f[3], f[7]).doc).span).toEqual({ from: f[3], to: f[7] });
+    expect(top(started(spanned(null), f[3], f[7]).doc).span).toBeNull();
+  });
+
   it('a still project becomes animated first: 1 s of 10 frames, no animated layer, « Début » first, « Fin » last', () => {
     const still: DrawDocument = { ...level(1).doc, timeline: null, layers: [] }; // 800 × 800: an animation's side
     const doc = plus(still, redRect(still));

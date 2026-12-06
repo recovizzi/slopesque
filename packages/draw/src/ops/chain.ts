@@ -3,16 +3,16 @@
 // those that follow it first, then the missing ones added at the end of the timeline (of the « Fin » frame's delay;
 // the animated layers' cells holding their last one), within the timeline's limits. A new step, a copy of the « Fin »,
 // goes on the last of them — the old « Fin » becomes a step in the middle, nothing jumps —; the new passage takes the
-// given ease, clockwise, no turn; a span of the layer ending before it is stretched to it. Refused at 8 steps; a
+// given ease, clockwise, no turn; the layer's span covers the new passage. Refused at 8 steps; a
 // locked layer, or one without an evolution, does not change.
 import { MAX_KEYS } from '../schema/motion.js';
 import { stepIndices } from '../anim/motion.js';
 import { withMotion } from '../anim/pose.js';
 import { reshape } from '../anim/reshape.js';
-import { framesOf, spanIndices, timelineRefusal } from '../anim/timeline.js';
+import { coverSpan, framesOf, timelineRefusal } from '../anim/timeline.js';
 import { newId } from '../ids.js';
 import type { EditorProfile } from '../profile.js';
-import type { DrawDocument, Ease, Id, Layer } from '../types.js';
+import type { DrawDocument, Ease, Id } from '../types.js';
 import { layerById, updateLayer, type OpResult, type Refusal } from './common.js';
 import { framesThatFit } from './motion.js';
 
@@ -47,13 +47,6 @@ export function chainRefusal(view: DrawDocument, id: Id): Refusal | null {
 /** How many frames a chained passage may cover: those after the « Fin », and as many as the timeline still takes. */
 export function chainRoom(view: DrawDocument, start: ChainStart, profile: EditorProfile): number {
   return start.after + framesThatFit(view, start.ms, profile);
-}
-
-/** The layer with its span stretched to frame `to` (an index) when it ends before. */
-function stretched(view: DrawDocument, l: Layer, to: number): Layer {
-  const s = spanIndices(view, l);
-  if (typeof s !== 'object' || s.to >= to || !l.span || !('from' in l.span)) return l;
-  return { ...l, span: { from: l.span.from, to: framesOf(view)[to].id } };
 }
 
 /** « Enchaîner » `count` frames after the layer's « Fin » (see the head comment); `end`: the new « Fin »'s frame,
@@ -93,7 +86,7 @@ export function chainMotion(
     const keys = l.motion!.keys;
     const fin = keys[keys.length - 1];
     const chained = [...keys.slice(0, -1), { ...fin, ease, spin: 'cw' as const, turns: 0 }, { ...fin, frame: target }];
-    return stretched(doc, withMotion(l, { keys: chained }), start.end + n);
+    return coverSpan(doc, withMotion(l, { keys: chained }), start.end, start.end + n);
   });
   return { ok: true, doc: next, end: target };
 }
