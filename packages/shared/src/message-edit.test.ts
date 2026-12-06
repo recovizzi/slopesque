@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { DOC_EDIT_WINDOW, EDIT_WINDOW, LONGEST_EDIT, docSaveCheck, editCheck } from './message-edit.js';
+import {
+  DOC_EDIT_WINDOW,
+  EDIT_WINDOW,
+  LONGEST_EDIT,
+  docSaveCheck,
+  editCheck,
+  type EditableMessage,
+} from './message-edit.js';
 
 const at = 1_000_000;
-const mine = { from: 'lea', kind: 'text', at };
+const mine: EditableMessage = { from: 'lea', kind: 'text', at };
 
 describe('editCheck', () => {
   it('lets the author edit a text for 5 minutes after it was sent', () => {
@@ -22,7 +29,7 @@ describe('editCheck', () => {
   });
   it('edits a picture with or without a text; never a picture removed, a vote, a poll, a credit or a room line', () => {
     expect(editCheck({ ...mine, kind: 'media' }, 'lea', at)).toBe('ok');
-    for (const kind of ['removed', 'vote', 'poll', 'credit', 'system'])
+    for (const kind of ['removed', 'vote', 'poll', 'credit', 'system'] as const)
       expect(editCheck({ ...mine, kind }, 'lea', at)).toBe('kind');
   });
   it('a clock behind (a message from the future) still counts as within the window', () => {
@@ -31,7 +38,7 @@ describe('editCheck', () => {
 });
 
 describe('a document (add-richtext-app)', () => {
-  const docMsg = { from: 'lea', kind: 'doc', at };
+  const docMsg: EditableMessage = { from: 'lea', kind: 'doc', at };
   it('can be edited for 15 minutes after it was sent', () => {
     expect(DOC_EDIT_WINDOW).toBe(15 * 60_000);
     expect(editCheck(docMsg, 'lea', at + DOC_EDIT_WINDOW - 1)).toBe('ok');

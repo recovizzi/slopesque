@@ -6,14 +6,15 @@ import { DISK_SCORE_NAME } from './disk.js';
 import type { ActivityChoice } from './room.js';
 
 /** The ranking an activity shows (and resets): each game its own; null: an activity without points. */
-export const scoreKey = (a: ActivityChoice) =>
+export type ScoreKey = 'disk' | CardGameKey;
+export const scoreKey = (a: ActivityChoice): ScoreKey | null =>
   a.activity === 'disk' ? 'disk' : a.activity === 'cards' ? a.cardGame : null;
 /** Each ranking's name, as its domain declares it (« Le classement du Tarot… »). */
-export const SCORE_NAMES: Record<string, string> = { disk: DISK_SCORE_NAME, ...CARD_SCORE_NAMES };
+export const SCORE_NAMES: Record<ScoreKey, string> = { disk: DISK_SCORE_NAME, ...CARD_SCORE_NAMES };
 /** One player's result in one round (the Palmarès, kept with the room). */
 export interface PalmaresEvent {
   at: number;
-  game: 'disk' | CardGameKey;
+  game: ScoreKey;
   id: string;
   name: string;
   hue: number;

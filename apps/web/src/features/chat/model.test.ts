@@ -1,4 +1,4 @@
-import type { CardsView, MemberView, MessageView, RoomState } from '@slopesque/shared';
+import type { CardsView, MemberView, MessageView, Quote, RoomState } from '@slopesque/shared';
 import { describe, expect, test } from 'vitest';
 import {
   activityHint,
@@ -181,7 +181,7 @@ describe('mentions', () => {
     expect(mentionMarks(m, byId, 'lea')[0]).toEqual({ at: 0, len: 5, name: 'Hugues', hue: 30, me: false });
     expect(mentionMarks(msg({ text: 'rien' }), byId, 'lea')).toEqual([]);
     // a quote, the same way: from the mentions it kept
-    const q = {
+    const q: Quote = {
       id: 1,
       from: 'lea',
       text: '@Hugo et @Zoé',

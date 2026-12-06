@@ -11,6 +11,7 @@ import {
   type GifRef,
   type LinkPreview,
   type MentionData,
+  type MessageKind,
   type MessageView,
   type Quote,
 } from '@slopesque/shared';
@@ -186,7 +187,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     const { mentions: _old, participants: _frozen, preview, ...rest } = m.data ?? {};
     const data: MessageData = { ...rest, ...(mentioned.mentions.length ? mentioned : {}) };
     if (keepPreview && preview) data.preview = preview;
-    const kind = text ? 'text' : 'removed',
+    const kind: MessageKind = text ? 'text' : 'removed',
       removal = removeMedia ? { kind, mediaId: null, gif: null, mediaKind: text ? null : m.mediaKind } : {};
     const [u] = await this.db
       .update(messages)

@@ -4,6 +4,7 @@
 // 7) has 15 minutes, and once its author opened the edit (the server notes when), 15 minutes from then to save it.
 // Pure (message-edit.test.ts).
 import { MINUTE } from './constants.js';
+import type { MessageKind } from './protocol/chat.js';
 
 /** A message can be edited for this long after it was sent (not after its last edit): 4 min 59 s yes, 5 min no. */
 export const EDIT_WINDOW = 5 * MINUTE;
@@ -16,7 +17,7 @@ export const LONGEST_EDIT = 2 * DOC_EDIT_WINDOW;
 /** What the rule reads of a message: its author (null: the room), its kind, when it was sent (ms). */
 export interface EditableMessage {
   from: string | null;
-  kind: string;
+  kind: MessageKind;
   at: number;
 }
 /** Why a message can't be edited: not mine, not a player's text, picture or document (a vote, a poll, a picture
@@ -24,7 +25,7 @@ export interface EditableMessage {
 export type EditRefusal = 'not-mine' | 'kind' | 'late';
 
 /** How long after it was sent a message of this kind can be edited. */
-export const editWindow = (kind: string) => (kind === 'doc' ? DOC_EDIT_WINDOW : EDIT_WINDOW);
+export const editWindow = (kind: MessageKind) => (kind === 'doc' ? DOC_EDIT_WINDOW : EDIT_WINDOW);
 
 /** Whether `me` may edit `m` at `now`: 'ok', or why not. Editable: a player's text, or a picture, a sticker or a GIF
  *  with or without a text (its text changed, its picture taken off — never replaced), or a document (in its app); not

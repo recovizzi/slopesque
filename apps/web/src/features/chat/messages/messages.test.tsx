@@ -3,7 +3,7 @@
 // quoted `url("…")`), and the video's thumbnail without `data-action` / `data-msg` (its click is a React handler).
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactElement } from 'react';
-import type { MemberView } from '@slopesque/shared';
+import type { MemberView, Quote } from '@slopesque/shared';
 import { describe, expect, test } from 'vitest';
 import { Icon } from '../../../design';
 import { SuggestionList, type Suggestions } from '../composer/Suggestions';
@@ -153,7 +153,16 @@ describe('replies and reactions', () => {
   });
 
   test('a quote past 30 days: « supprimé », not a button', () => {
-    const q = { id: 3, from: null, text: '', kind: 'text', gone: true, expired: false, removed: false, mentions: [] };
+    const q: Quote = {
+      id: 3,
+      from: null,
+      text: '',
+      kind: 'text',
+      gone: true,
+      expired: false,
+      removed: false,
+      mentions: [],
+    };
     expect(html(<ReplyRef q={q} members={new Map()} me="" custom={[]} onJump={none} onHover={none} />)).toBe(
       `<span class="reply-ref is-gone">${icon('replied')}<span class="reply-quote">` +
         '<i>Message de plus de 30 jours, supprimé</i></span></span>',

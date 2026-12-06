@@ -411,6 +411,8 @@ export interface MemberView {
     joinedAt: number;
 }
 
+export type MessageKind = MessageView['kind'];
+
 export interface MessageView {
     id: number;
     from: string | null;
@@ -429,7 +431,7 @@ export interface MessageView {
 
 export interface PalmaresEvent {
     at: number;
-    game: 'disk' | CardGameKey;
+    game: ScoreKey;
     id: string;
     name: string;
     hue: number;
@@ -581,7 +583,8 @@ export interface Quote {
     id: number;
     from: string | null;
     text: string;
-    kind: string;
+    /** The picture's kind when the quoted message has one (image, sticker, gif), else the message's. */
+    kind: MessageKind | MediaView['kind'];
     gone: boolean;
     expired: boolean;
     removed: boolean;
@@ -706,6 +709,8 @@ export interface SavedRoom {
     name: string;
     pending: boolean;
 }
+
+export type ScoreKey = 'disk' | CardGameKey;
 
 export type SequencedEvent = RoomEvent & {
     seq: number;

@@ -10,7 +10,8 @@ export interface Quote {
   id: number;
   from: string | null;
   text: string;
-  kind: string;
+  /** The picture's kind when the quoted message has one (image, sticker, gif), else the message's. */
+  kind: MessageKind | MediaView['kind'];
   gone: boolean;
   expired: boolean; // a chat image past its week
   removed: boolean;
@@ -36,6 +37,8 @@ export interface MessageView {
   /** When its author last edited its text (ms, the server's clock; openspec: add-message-edit); never edited: null. */
   editedAt: number | null;
 }
+/** The kinds of message the room holds. */
+export type MessageKind = MessageView['kind'];
 /** A picture in a message: src null once it is gone (a chat image after 7 days, a sticker removed), or `removed` by
  *  its author (a message of kind `removed`). A GIF is a link to its provider (not stored): `gif` says which. `src` is
  *  the version shown in the chat; `full` the large one, for the image viewer (openspec: update-image-formats, Deux

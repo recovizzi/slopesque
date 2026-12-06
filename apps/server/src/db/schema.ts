@@ -2,7 +2,7 @@
 // only accounts live outside rooms. Pictures are rows of `media`; a row that points to a picture gone either loses it
 // (a chat message: « Image plus disponible ») or goes with it (a sticker, an emoji, a card's picture).
 import { sql } from 'drizzle-orm';
-import type { GifRef, LinkPreview, PalmaresEvent } from '@slopesque/shared';
+import type { GifRef, LinkPreview, MediaView, MessageKind, PalmaresEvent } from '@slopesque/shared';
 import {
   bigserial,
   bigint,
@@ -132,10 +132,10 @@ export const messages = pgTable(
       .notNull()
       .references(() => rooms.id, { onDelete: 'cascade' }),
     authorId: uuid('author_id').references(() => accounts.id, { onDelete: 'set null' }),
-    kind: text('kind').notNull(),
+    kind: text('kind').$type<MessageKind>().notNull(),
     text: text('text').notNull().default(''),
     mediaId: uuid('media_id').references(() => media.id, { onDelete: 'set null' }),
-    mediaKind: text('media_kind'), // what the picture was (image, sticker, gif), kept when it is gone
+    mediaKind: text('media_kind').$type<MediaView['kind']>(), // what the picture was (image, sticker, gif), kept when it is gone
     gif: jsonb('gif').$type<GifRef>(), // a GIF: a link to the provider, not stored
     replyTo: bigint('reply_to', { mode: 'number' }), // no foreign key: the quoted message may be gone (30 days)
     data: jsonb('data').$type<MessageData>(),
