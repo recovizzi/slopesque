@@ -22,6 +22,8 @@ describe('isPlayerMessage', () => {
   test("another player's text or picture counts", () => {
     expect(isPlayerMessage(msg(1, MIA), ME)).toBe(true);
     expect(isPlayerMessage(msg(1, MIA, 'media'), ME)).toBe(true);
+    expect(isPlayerMessage(msg(1, MIA, 'proposal'), ME)).toBe(true); // the line of a published proposition
+    expect(isPlayerMessage(msg(1, ME, 'proposal'), ME)).toBe(false);
   });
   test("mine, the room's system lines and the commands' results don't", () => {
     expect(isPlayerMessage(msg(1, ME), ME)).toBe(false);
@@ -48,6 +50,17 @@ describe('unreadTally', () => {
     expect(unreadTally(chat, ME, 3)).toEqual({ count: 3, mentions: 1 });
     expect(unreadTally(chat, ME, 6)).toEqual({ count: 1, mentions: 0 });
     expect(unreadTally(chat, ME, 9)).toEqual({ count: 0, mentions: 0 });
+  });
+  test('a published proposition’s line counts, and notifies who it quotes (add-proposals-app)', () => {
+    const line = (id: number, quoted: string[]) => ({
+      ...msg(id, MIA, 'proposal'),
+      data: {
+        proposal: { id: 1, title: 'Des tapis' },
+        mentions: quoted.map((q, i) => ({ id: q, at: 3 + i * 6, len: 5 })),
+      },
+    });
+    expect(unreadTally([line(1, []), line(2, [ME]), line(3, ['leo'])], ME, 0)).toEqual({ count: 3, mentions: 1 });
+    expect(unreadBadge({ count: 3, mentions: 1 }, 'mentions').count).toBe(1);
   });
   test('any order: an older page prepended does not count', () => {
     expect(unreadTally([msg(1, MIA), { ...msg(2, MIA), data: at(ME) }, ...chat], ME, 7)).toEqual({

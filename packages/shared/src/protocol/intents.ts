@@ -12,6 +12,7 @@ import { docIntents, type DocResults } from './doc.js';
 import { effectsIntents, type EffectsResults } from './effects.js';
 import { palmaresIntents, type PalmaresResults } from './palmares.js';
 import { pollIntents, type PollResults } from './poll.js';
+import { proposalsIntents, type ProposalsResults } from './proposals.js';
 import { roomIntents, type RoomResults } from './room.js';
 import { wheelIntents, type WheelResults } from './wheel.js';
 
@@ -21,6 +22,7 @@ export const intents = {
   ...diskIntents,
   ...pollIntents,
   ...docIntents,
+  ...proposalsIntents,
   ...wheelIntents,
   ...palmaresIntents,
   ...cardsIntents,
@@ -48,6 +50,7 @@ export interface IntentResults
     DiskResults,
     PollResults,
     DocResults,
+    ProposalsResults,
     WheelResults,
     PalmaresResults,
     CardsResults,

@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { checkMentions } from './mentions.js';
-import { checkDoc, docChars, docMedia, docSummary, docText, docTitle, renameEmojiInDoc } from './rich-doc-text.js';
+import {
+  cardBlocks,
+  checkDoc,
+  docChars,
+  docMedia,
+  docSummary,
+  docText,
+  docTitle,
+  renameEmojiInDoc,
+} from './rich-doc-text.js';
 import {
   RICH_DOC_LIMITS,
   emptyDoc,
@@ -89,6 +98,18 @@ describe('docText', () => {
   it('gives a special mention as a special claim', () => {
     const d = doc(p({ type: 'mention', attrs: { id: 'everyone', label: 'everyone' } }));
     expect(docText(d).claims).toEqual([{ special: 'everyone', at: 0 }]);
+  });
+});
+
+describe('cardBlocks', () => {
+  const rule = { type: 'horizontalRule' } as const;
+  const long = doc(image(), p(t('a')), rule, p(t('b')), p(t('c')), p(t('d')), p(t('e')));
+  it('takes the first four blocks of text, no media, no separator', () => {
+    expect(cardBlocks(long)).toEqual([p(t('a')), p(t('b')), p(t('c')), p(t('d'))]);
+  });
+  it('takes `max` at most, and none for a document of media only', () => {
+    expect(cardBlocks(long, 2)).toEqual([p(t('a')), p(t('b'))]);
+    expect(cardBlocks(doc(image()))).toEqual([]);
   });
 });
 

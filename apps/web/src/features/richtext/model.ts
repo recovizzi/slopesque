@@ -7,7 +7,6 @@ import {
   docMedia,
   emptyDoc,
   RICH_DOC_LIMITS,
-  type DocRootBlock,
   type DocMediaAlign,
   type DocMediaKind,
   type DocMediaSize,
@@ -82,17 +81,6 @@ export function docDataOf(m: Pick<MessageView, 'kind' | 'data'>): DocMessageData
   const d = m.data as Partial<DocMessageData>;
   if (!d.doc || d.doc.v !== 1 || !Array.isArray(d.doc.content)) return null;
   return { doc: d.doc, pictures: d.pictures ?? {}, mentions: d.mentions, participants: d.participants };
-}
-
-/** The card's first lines: the first blocks holding text — a table too, its real beginning (no media, no separator),
- *  `max` at most. */
-export function cardBlocks(doc: RichDoc, max = 4): DocRootBlock[] {
-  const out: DocRootBlock[] = [];
-  for (const b of doc.content) {
-    if (out.length >= max) break;
-    if (b.type !== 'media' && b.type !== 'horizontalRule') out.push(b);
-  }
-  return out;
 }
 
 /** The card's thumbnail: its first media's picture (null: none, or gone). `still`: shown still (it may move). */

@@ -1,16 +1,6 @@
 import { emptyDoc, type RichDoc } from '@slopesque/shared';
 import { describe, expect, it } from 'vitest';
-import {
-  blockReason,
-  cardBlocks,
-  counter,
-  docDataOf,
-  emptyDraft,
-  isBlank,
-  minutesLeft,
-  sizeOptions,
-  thumbOf,
-} from './model';
+import { blockReason, counter, docDataOf, emptyDraft, isBlank, minutesLeft, sizeOptions, thumbOf } from './model';
 
 const PIC = '0b7c6a1e-1111-4222-8333-944455566677';
 const p = (text: string) => ({
@@ -54,9 +44,6 @@ describe('the card', () => {
     title: 'T',
     content: [media('image'), p('a'), { type: 'horizontalRule' }, p('b'), p('c'), p('d'), p('e')],
   };
-  it('shows the first four blocks of text', () => {
-    expect(cardBlocks(doc)).toEqual([p('a'), p('b'), p('c'), p('d')]);
-  });
   it('takes the first media as its thumbnail, none when gone', () => {
     const pic = { src: 'https://x/m', full: null, w: 1, h: 1, animated: true };
     expect(thumbOf({ doc, pictures: { [PIC]: pic } })).toEqual({ src: 'https://x/m', moving: true });

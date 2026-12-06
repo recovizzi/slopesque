@@ -4,13 +4,13 @@
 // its author while it may be edited, « Modifier · encore N min » (the app opens on it). Never Tiptap: the card renders
 // the document with React (view/DocView).
 import type { ReactNode } from 'react';
-import { DOC_EDIT_WINDOW, docSummary, type MemberView, type MessageView } from '@slopesque/shared';
+import { DOC_EDIT_WINDOW, cardBlocks, docSummary, type MemberView, type MessageView } from '@slopesque/shared';
 import { useServerNow } from '../../app/hooks';
 import { useStore } from '../../app/store';
 import { Button, cls, cssVars, Icon, Panel, RichText } from '../../design';
 import type { CustomEmoji } from '../../lib/emoji';
 import { appColor, appOf } from '../apps/registry';
-import { APP, cardBlocks, docDataOf, minutesLeft, thumbOf } from './model';
+import { APP, docDataOf, minutesLeft, thumbOf } from './model';
 import { openReader } from './reader/store';
 import { StillThumb } from './StillThumb';
 import type { DocContext } from './view/DocInline';

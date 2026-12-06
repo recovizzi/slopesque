@@ -15,6 +15,7 @@ export type * from './handshake.js';
 export type * from './intents.js';
 export type * from './palmares.js';
 export type * from './poll.js';
+export type * from './proposals.js';
 export type * from './room.js';
 export type * from './unread.js';
 export type * from './wheel.js';
@@ -31,6 +32,7 @@ export { behindSide, handshakeSchema, protocolMinimum, versionBelow } from './ha
 export { intents } from './intents.js';
 export { SCORE_NAMES, scoreKey } from './palmares.js';
 export { POLL_DURATIONS } from './poll.js';
+export { PROPOSALS_PAGE, PROPOSALS_PER_ROOM, RATING_MAX } from './proposals.js';
 export {
   ACTIVITY_NAMES,
   READY_ACTIVITIES,

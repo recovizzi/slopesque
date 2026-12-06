@@ -180,6 +180,11 @@ describe('mentionsMe', () => {
   it("another player's message that mentions me", () => {
     expect(mentionsMe({ from: 'mia', data: at('me') }, 'me')).toBe(true);
   });
+  it("the line of a published proposition: its author's message, its mentions notify", () => {
+    const data = { proposal: { id: 1, title: 'T' }, ...at('me') };
+    expect(mentionsMe({ from: 'mia', data }, 'me')).toBe(true);
+    expect(mentionsMe({ from: 'me', data }, 'me')).toBe(false);
+  });
   it('not when it mentions someone else, mentions nobody, or is mine', () => {
     expect(mentionsMe({ from: 'mia', data: at('leo') }, 'me')).toBe(false);
     expect(mentionsMe({ from: 'mia', data: null }, 'me')).toBe(false);

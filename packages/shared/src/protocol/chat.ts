@@ -24,7 +24,7 @@ export interface MessageView {
   // poll: a poll of the chat (data.chatPoll); removed: a picture its author took off, no text left (its
   // `media` says what it was: « Image retirée »; openspec: add-message-edit); doc: a Texte riche document (its `data`
   // a DocMessageData, its `text` the document's shown title; openspec: add-richtext-app)
-  kind: 'text' | 'system' | 'media' | 'vote' | 'credit' | 'poll' | 'removed' | 'doc';
+  kind: 'text' | 'system' | 'media' | 'vote' | 'credit' | 'poll' | 'removed' | 'doc' | 'proposal';
   text: string;
   at: number;
   reply: Quote | null;
@@ -163,7 +163,7 @@ export const chatIntents = {
     removeMedia: z.boolean(),
   }),
   'chat:react': z.object({ id: z.number().int().positive(), emoji: z.string().min(1).max(64) }),
-  'media:ticket': z.object({ usage: z.enum(['chat', 'sticker', 'emoji', 'photo', 'poll']) }),
+  'media:ticket': z.object({ usage: z.enum(['chat', 'sticker', 'emoji', 'photo', 'poll', 'proposal']) }),
   'chat:media': z.object({
     mediaId: z.string().uuid(),
     text: z.string().trim().max(MAX_TEXT),
