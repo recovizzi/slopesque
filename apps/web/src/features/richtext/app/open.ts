@@ -4,11 +4,11 @@
 // (`aside`: it comes back after the save or the cancel) and the document in its place, as sent. Opened again while
 // its edit is open: only its time is renewed, what was changed stays.
 import type { MessageView, RichDoc } from '@slopesque/shared';
-import { request } from '../../app/net';
-import { useStore } from '../../app/store';
-import { appMemory } from '../apps/api';
-import { openApp } from '../apps/open';
-import { APP, docDataOf, emptyDraft, type Draft } from './model';
+import { request } from '../../../app/net';
+import { useStore } from '../../../app/store';
+import { appMemory } from '../../apps/api';
+import { openApp } from '../../apps/open';
+import { APP, docDataOf, emptyDraft, type Draft } from '../model';
 
 /** The document being edited: its room and message, when it was sent, until when its save is accepted (ms, the
  *  server's clock). */
@@ -21,12 +21,6 @@ export interface DocEditing {
   original: RichDoc;
 }
 
-/** The editor's draft not yet kept (its keeping waits a moment after each key): kept now. */
-let flush: (() => void) | null = null;
-export const onFlush = (f: (() => void) | null) => {
-  flush = f;
-};
-
 export const draftMemory = () => appMemory<Draft>(APP, 'draft', emptyDraft());
 export const asideMemory = () => appMemory<Draft | null>(APP, 'aside', null);
 export const editingMemory = () => appMemory<DocEditing | null>(APP, 'editing', null);
@@ -36,7 +30,7 @@ export interface DocEditRequest {
   editing: DocEditing;
   draft: Draft;
 }
-declare module '../apps/open' {
+declare module '../../apps/open' {
   interface AppRequests {
     text: DocEditRequest;
   }
@@ -55,10 +49,9 @@ export async function openDocEdit(m: MessageView) {
   });
 }
 
-/** The app takes an edit asked: the draft being written kept, then set aside (unless an edit is open already), the
- *  document in its place (unless it is the one open: what was changed stays), its edit noted. */
+/** The app takes an edit asked (its draft being written kept first: RichTextApp): the draft set aside (unless an edit
+ *  is open already), the document in its place (unless it is the one open: what was changed stays), its edit noted. */
 export function takeDocEdit(r: DocEditRequest) {
-  flush?.();
   const editing = editingMemory(),
     now = editing.get();
   if (!now) asideMemory().set(draftMemory().get());

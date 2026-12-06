@@ -1,14 +1,17 @@
-// The app's footer (openspec: add-richtext-app, « Compteur et limite », « Envoyer »): the counter (« 1 724 caractères »
-// grey; from 9 000 « 9 640 / 10 000 » orange with its meter; over 10 000 red, what is too much marked in the text),
-// « Brouillon gardé sur cet appareil », « Effacer » (asks first), « Aperçu » and the main action — « Envoyer dans le
-// chat », or « Enregistrer » while a document sent is edited —, greyed with its reason (the library's tooltip).
+// The editor's footer (openspec: add-richtext-app, « Compteur et limite », « Envoyer »; add-proposals-app, « Action
+// principale grisée avec sa raison »): the counter (« 1 724 caractères » grey; from 9 000 « 9 640 / 10 000 » orange
+// with its meter; over 10 000 red, what is too much marked in the text), « Brouillon gardé sur cet appareil »,
+// « Effacer » (asks first), « Aperçu » and the host's main action, in the profile's words — « Envoyer dans le chat »,
+// or « Enregistrer » while a document sent is edited —, greyed with its reason (the library's tooltip).
 import { useState } from 'react';
 import { RICH_DOC_LIMITS } from '@slopesque/shared';
-import { Button, cls, ConfirmDialog, Meter } from '../../design';
-import { counter } from './model';
+import { Button, cls, ConfirmDialog, Meter } from '../../../design';
+import { counter } from '../model';
+import type { DocEditorWords } from './profile';
 
 interface Props {
   chars: number;
+  words: Pick<DocEditorWords, 'action' | 'actionEditing'>;
   editing: boolean;
   /** Why the main action can't be done now (null: it can). */
   reason: string | null;
@@ -18,7 +21,7 @@ interface Props {
   onMain: () => void;
 }
 
-export function Footer({ chars, editing, reason, busy, onClear, onPreview, onMain }: Props) {
+export function Footer({ chars, words, editing, reason, busy, onClear, onPreview, onMain }: Props) {
   const [asking, setAsking] = useState(false);
   const c = counter(chars);
   return (
@@ -57,7 +60,7 @@ export function Footer({ chars, editing, reason, busy, onClear, onPreview, onMai
           if (!reason) onMain();
         }}
       >
-        {editing ? 'Enregistrer' : 'Envoyer dans le chat'}
+        {editing ? words.actionEditing : words.action}
       </Button>
       {asking && (
         <ConfirmDialog

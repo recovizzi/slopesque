@@ -1,30 +1,37 @@
-// The editor of the app (openspec: add-richtext-app, design decisions 2 and 5): Tiptap on the app's draft — read once
-// when it opens (the draft, or the document being edited), kept on the device a moment after each change (at once
-// before an edit takes its place: open.ts onFlush) —, the title beside it, the draft as the server will take it
-// (convert.ts) for the counter, the preview and the sending. A picture pasted or dropped is uploaded (media.ts); a table
-// pasted is cut to the limits (table-paste.ts); the suggestions are React's (useSuggest).
+// The editor's state (openspec: add-richtext-app, design decisions 2 and 5; add-proposals-app, decision 1): Tiptap on
+// the host's draft (its DraftStore) — read once when it opens, kept a moment after each change, at once on flush(),
+// clear() and when the editor goes —, the title beside it, the draft as the server will take it (convert.ts) for the
+// counter, the preview and the sending. A picture pasted or dropped is uploaded with the profile's usage (media.ts); a
+// table pasted is cut to the limits (table-paste.ts); the suggestions are React's (useSuggest).
 import { Fragment, Slice } from '@tiptap/pm/model';
 import { useEditor } from '@tiptap/react';
 import { RICH_DOC_LIMITS } from '@slopesque/shared';
-import { useStore } from '../../app/store';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { fromEditor, toEditor, uploadingIn, type PmNode } from './convert';
-import { editorExtensions } from './editor/extensions';
-import { addImages } from './editor/media';
-import type { SuggestBridge } from './editor/suggest';
-import { tableCount } from './editor/table';
-import { cropPasted } from './editor/table-paste';
-import type { Draft } from './model';
-import { draftMemory, onFlush } from './open';
-import { useCustomEmoji } from './useDocContext';
+import type { UploadUsage } from '../../../app/net';
+import { useStore } from '../../../app/store';
+import { fromEditor, toEditor, uploadingIn, type PmNode } from '../convert';
+import type { Draft } from '../model';
+import { editorExtensions } from './extensions';
+import { addImages } from './media';
+import { useRoomEmoji } from './room';
+import type { SuggestBridge } from './suggest';
+import { tableCount } from './table';
+import { cropPasted } from './table-paste';
+import type { DraftStore } from './types';
 
 const KEEP_DELAY = 400;
 
 const imagesOf = (data: DataTransfer | null) => [...(data?.files ?? [])].filter(f => f.type.startsWith('image/'));
 
-export function useDocEditor(bridge: { current: SuggestBridge | null }, onLink: () => void) {
-  const custom = useCustomEmoji();
-  const [start] = useState(() => draftMemory().get());
+export function useDocEditor(
+  store: DraftStore,
+  upload: UploadUsage,
+  bridge: { current: SuggestBridge | null },
+  onLink: () => void,
+) {
+  const custom = useRoomEmoji();
+  const [kept] = useState(store); // the one given at mount (a key per draft)
+  const [start] = useState(() => kept.get());
   const [title, setTitleState] = useState(start.doc.title);
   const [state, setState] = useState<{ draft: Draft; uploading: boolean }>({ draft: start, uploading: false });
   const timer = useRef(0),
@@ -34,19 +41,20 @@ export function useDocEditor(bridge: { current: SuggestBridge | null }, onLink: 
     pending.current = draft;
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
-      if (pending.current) draftMemory().set(pending.current);
+      if (pending.current) kept.set(pending.current);
       pending.current = null;
     }, KEEP_DELAY);
   };
   const flushNow = () => {
     clearTimeout(timer.current);
-    if (pending.current) draftMemory().set(pending.current);
+    if (pending.current) kept.set(pending.current);
     pending.current = null;
   };
 
   const editor = useEditor(
     {
-      extensions: editorExtensions(bridge, onLink), // onLink: a state setter, the same at every render
+      // read once: onLink is a state setter, the same at every render; the usage is the profile's
+      extensions: editorExtensions(bridge, onLink, upload),
       content: toEditor(start, new Set(custom.map(c => c.name))),
       editorProps: {
         attributes: { class: 'rt-doc rt-editor', 'aria-label': 'Texte du document', 'aria-multiline': 'true' },
@@ -95,13 +103,7 @@ export function useDocEditor(bridge: { current: SuggestBridge | null }, onLink: 
   };
 
   const flushing = useEffectEvent(flushNow);
-  useEffect(() => {
-    onFlush(() => flushing());
-    return () => {
-      onFlush(null);
-      flushing();
-    };
-  }, []);
+  useEffect(() => () => flushing(), []);
 
   /** Everything cleared: an empty document, kept at once. */
   const clear = () => {

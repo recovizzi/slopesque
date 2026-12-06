@@ -80,7 +80,7 @@ describe('minutesLeft', () => {
 });
 
 describe('blockReason', () => {
-  const ok = { uploading: false, online: true };
+  const ok = { uploading: false, online: true, title: 'optional' as const, titleMissing: 'Donne un titre.' };
   it('says why the document cannot go', () => {
     expect(blockReason(emptyDraft(), ok)).toBe('Le document est vide.');
     const d = { doc: { v: 1 as const, title: 'T', content: [p('a')] }, pictures: {} };
@@ -88,5 +88,14 @@ describe('blockReason', () => {
     expect(blockReason(d, { ...ok, uploading: true })).toMatch(/en cours d’envoi/);
     expect(blockReason(d, { ...ok, online: false })).toBe('Pas de connexion au serveur.');
     expect(blockReason({ ...d, doc: { ...d.doc, content: [p('x'.repeat(10_001))] } }, ok)).toMatch(/^Le texte dépasse/);
+  });
+  it('a required title: its reason first while it is empty (spaces too), then the rest', () => {
+    const required = { ...ok, title: 'required' as const };
+    const body = (title: string) => ({ doc: { v: 1 as const, title, content: [p('a')] }, pictures: {} });
+    expect(blockReason(emptyDraft(), required)).toBe('Donne un titre.');
+    expect(blockReason(body('  '), required)).toBe('Donne un titre.');
+    expect(blockReason(body(''), ok)).toBeNull();
+    expect(blockReason(body('Idée'), required)).toBeNull();
+    expect(blockReason(body('Idée'), { ...required, online: false })).toBe('Pas de connexion au serveur.');
   });
 });

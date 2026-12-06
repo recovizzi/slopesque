@@ -1,28 +1,22 @@
-// The editor's suggestion list (suggest.ts), as the chat computes it: `@` the special mentions then the members (me
-// left out), `:co` the emoji (the room's first). Under the caret, 320 px at most, kept in the panel. Its keys: ↑ ↓
+// The editor's suggestion list (suggest.ts), as the chat computes it: `@` the special mentions (when the profile
+// offers them) then the members (me left out), `:co` the emoji (the room's first; the room read by room.ts). Under the caret, 320 px at most, kept in the panel. Its keys: ↑ ↓
 // choose, Entrée or Tab take, Échap closes.
 import { useEffect, useRef, useState } from 'react';
-import { useStore } from '../../../app/store';
 import { suggest, type Suggestion } from '../../../lib/emoji';
 import type { Suggestions } from '../../chat/composer/Suggestions';
-import { activityHint, mentionSuggestions, specialSuggestions } from '../../chat/model';
-import { useCustomEmoji } from '../useDocContext';
+import { useMentions, useRoomEmoji } from './room';
 import type { SuggestBridge, SuggestOpen } from './suggest';
 
 const WIDTH = 320;
 
-export function useSuggest() {
+/** `specials`: « @everyone » and « @activity » offered (the editor's profile). */
+export function useSuggest(specials: boolean) {
   const [open, setOpen] = useState<SuggestOpen | null>(null);
   const [index, setIndex] = useState(0);
-  const room = useStore(s => s.room),
-    me = useStore(s => s.account?.id ?? '');
-  const custom = useCustomEmoji();
+  const mentions = useMentions(specials);
+  const custom = useRoomEmoji();
   let items: Suggestion[] = [];
-  if (open?.char === '@' && room)
-    items = [
-      ...specialSuggestions(open.query, activityHint(room, me)),
-      ...mentionSuggestions(open.query, room.members, me),
-    ].slice(0, 6);
+  if (open?.char === '@') items = mentions(open.query);
   else if (open?.char === ':') items = suggest(open.query, custom);
   const at = items.length ? Math.min(index, items.length - 1) : 0;
 
