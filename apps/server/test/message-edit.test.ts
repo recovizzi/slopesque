@@ -2,61 +2,9 @@
 // of sending by the server's clock (the message's time moved back in the database), as many times as wanted; the
 // mentions checked again; everyone gets the message in its place and the new quote of its replies; the history and a
 // join with the device's messages hold the edited version, even past the last 30 refreshed.
-import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import net from 'node:net';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { io, type Socket } from 'socket.io-client';
-import postgres from 'postgres';
-import { newCode } from '@slopesque/engines';
-import {
-  mentionsOf,
-  PROTOCOL_VERSION,
-  type Ack,
-  type Hello,
-  type MessageView,
-  type RoomState,
-} from '@slopesque/shared';
-import { loadEnv } from '../src/config/env.js';
-import { nextEvent } from './helpers.js';
-
-const PORT = 23186 + Number(process.env.TEST_PORT_OFFSET ?? 0),
-  URL = `http://localhost:${PORT}`;
-const up = await new Promise<boolean>(res => {
-  const s = net
-    .connect(23432, 'localhost')
-    .on('connect', () => {
-      s.destroy();
-      res(true);
-    })
-    .on('error', () => res(false));
-});
-const env = {
-  ...process.env,
-  PORT: String(PORT),
-  PUBLIC_URL: URL,
-  LOG_LEVEL: 'warn',
-  CODE_ATTEMPTS_PER_MINUTE: '1000',
-};
-let server: ChildProcess | null = null;
-const ask = <T>(s: Socket, ev: string, body: unknown = {}) => s.emitWithAck(ev, body) as Promise<Ack<T>>;
-const newRoom = () =>
-  execFileSync(process.execPath, ['dist/admin.js', 'rooms:create'], { env, encoding: 'utf8' }).match(
-    /[A-Z0-9]{4}-[A-Z0-9]{4}/,
-  )![0];
-
-async function player(name: string, key: string) {
-  const s = io(URL, {
-    auth: { code: newCode(), protocol: PROTOCOL_VERSION, version: '0.1.0' },
-    transports: ['websocket'],
-    forceNew: true,
-    reconnection: false,
-  });
-  const hello = await new Promise<Hello>(r => s.once('hello', r));
-  await ask(s, 'profile:update', { name });
-  await ask<RoomState>(s, 'room:join', { key, after: null });
-  return { s, id: hello.account.id };
-}
-type Player = Awaited<ReturnType<typeof player>>;
+import { mentionsOf, type MessageView, type RoomState } from '@slopesque/shared';
+import { ask, dbUp, nextEvent, startServer, type Player, type Server } from './support/server.js';
 
 /** `from` sends `text`: the message as the other player got it. */
 async function send(from: Player, to: Player, text: string, extra: object = {}) {
@@ -70,37 +18,22 @@ const edit = (p: Player, id: number, text: string, mentions: unknown = []) =>
 const join = async (p: Player, key: string, after?: number) =>
   ((await ask<RoomState>(p.s, 'room:join', { key, after: after ?? null })) as { value: RoomState }).value;
 
-describe.skipIf(!up)('message edit', () => {
-  let a: Player, b: Player, key: string, db: postgres.Sql;
-  const players: Player[] = [];
+describe.skipIf(!dbUp)('message edit', () => {
+  let srv: Server, a: Player, b: Player, key: string;
   /** Léa and Hugo, new accounts in the room: the messages' rate is per account (10 in 10 s, sends and edits alike). */
   const pair = async () => {
-    a = await player('Léa', key);
-    b = await player('Hugo', key);
-    players.push(a, b);
+    a = await srv.player({ name: 'Léa', join: key });
+    b = await srv.player({ name: 'Hugo', join: key });
   };
   /** The message's server time moved back by `ms` (the server's clock, as if it were sent that long ago). */
   const sentAgo = (id: number, ms: number) =>
-    db`update messages set created_at = now() - make_interval(secs => ${ms / 1000}) where id = ${id}`;
+    srv.db`update messages set created_at = now() - make_interval(secs => ${ms / 1000}) where id = ${id}`;
   beforeAll(async () => {
-    server = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
-    for (let i = 0; i < 50; i++) {
-      try {
-        if ((await fetch(`${URL}/api/health`)).ok) break;
-      } catch {
-        /* starting */
-      }
-      await new Promise(r => setTimeout(r, 200));
-    }
-    db = postgres(loadEnv().DATABASE_URL, { max: 1, onnotice: () => {} });
-    key = newRoom();
-  }, 20_000);
-  beforeEach(pair);
-  afterAll(async () => {
-    for (const p of players) p.s.close();
-    await db?.end();
-    server?.kill();
+    srv = await startServer();
+    key = await srv.room();
   });
+  beforeEach(pair);
+  afterAll(() => srv?.stop());
 
   it('the author edits her message, as many times as she wants: everyone gets it in its place', async () => {
     const m = await send(a, b, 'on jou ?');
@@ -186,17 +119,17 @@ describe.skipIf(!up)('message edit', () => {
   });
 
   it('a join with the device’s messages refreshes every message of the 5 minutes before its last one', async () => {
-    const other = newRoom();
+    const other = await srv.room();
     await join(a, other);
     await join(b, other);
-    const [room] = await db<{ id: string }[]>`select id from rooms where key = ${other}`;
+    const [room] = await srv.db<{ id: string }[]>`select id from rooms where key = ${other}`;
     // an hour ago: 10 messages the device keeps as they are
-    await db`insert into messages (room_id, author_id, kind, text, created_at)
+    await srv.db`insert into messages (room_id, author_id, kind, text, created_at)
       select ${room!.id}, ${b.id}, 'text', 'vieux ' || i, now() - interval '1 hour' from generate_series(1, 10) i`;
     const m = await send(a, b, 'avant les autres');
     const reply = await send(b, a, 'réponse', { replyTo: m.id });
     // then 40 more at once (more than the 30 refreshed), straight into the database
-    await db`insert into messages (room_id, author_id, kind, text)
+    await srv.db`insert into messages (room_id, author_id, kind, text)
       select ${room!.id}, ${b.id}, 'text', 'n° ' || i from generate_series(1, 40) i`;
     const last = (await join(b, other)).chat.messages.at(-1)!.id;
     expect((await edit(a, m.id, 'modifié hors ligne')).ok).toBe(true);
