@@ -8,7 +8,7 @@ import path from 'node:path';
 const MAX_LINES = 300;
 const HEAD = 5; // the lines where a `size-exception:` comment is looked for
 const SOURCE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|css)$/;
-const SKIPPED = new Set(['node_modules', 'dist', '.turbo', 'drizzle', 'coverage']);
+const SKIPPED = new Set(['node_modules', 'dist', '.turbo', 'drizzle', 'coverage', '.cache']); // .cache: built pages (the ?kit capture's)
 
 const root = process.cwd();
 const files = [];
