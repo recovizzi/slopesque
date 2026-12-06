@@ -43,10 +43,9 @@ export function Lightbox({
   children,
 }: LightboxProps) {
   const [hold, trapTab] = useFocusTrap(itself);
-  const dismiss = useEffectEvent(onDismiss),
-    closed = useEffectEvent(() => onClosed?.());
+  const closed = useEffectEvent(() => onClosed?.());
   const fromScrim = useRef(false); // the press started on the backdrop
-  useEscape(dismiss, escape && !leaving);
+  useEscape(onDismiss, escape && !leaving);
   useEffect(() => {
     if (!leaving) return;
     const t = setTimeout(() => closed(), reduced() ? 0 : FADE_MS);
