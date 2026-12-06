@@ -26,7 +26,7 @@ import type { DrawEditorProps } from './types';
 import { useCanvas } from './useCanvas';
 import { useWriting } from './writing';
 import { levelDoc } from './store/levels';
-import { escapeLeaves } from './levels/escape';
+import { escapeLeaves, escapeOpen } from './levels/escape';
 import { useOpenComp } from './levels/useOpenComp';
 import { useRest } from './levels/useRest';
 
@@ -119,6 +119,7 @@ function EditorView({
     const c = !entersControl(e) && commandFor(e, tools);
     if (!c || idle(c, store)) return;
     // Escape stays free (an open popover or menu of the overlay closes too), unless it leaves a composition
+    if (c.kind === 'deselect' && escapeOpen(root.current)) return; // the open menu or popover takes it
     if (c.kind === 'deselect' && escapeLeaves(store, root.current)) return void e.preventDefault();
     if (c.kind === 'deselect') session.current?.cancel?.();
     else e.preventDefault();

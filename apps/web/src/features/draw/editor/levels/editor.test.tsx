@@ -101,4 +101,17 @@ describe('entering and leaving', () => {
     expect(screen.queryByRole('menu')).toBeNull();
     expect(trail()).not.toBeNull();
   });
+
+  test('Échap with a layer chosen and a menu open closes the menu only: the layer stays chosen', async () => {
+    const { doc } = nested();
+    const { engine, escape } = mount(doc);
+    act(() => engine().emit(l => l.selection?.([doc.layers[1].id])));
+    fireEvent.click(screen.getByRole('button', { name: 'Plus d’outils' }));
+    expect(screen.getByRole('menu')).toBeTruthy();
+    await escape();
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(engine().selected).toEqual([doc.layers[1].id]);
+    await escape();
+    expect(engine().selected).toEqual([]);
+  });
 });
