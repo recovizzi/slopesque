@@ -219,4 +219,4 @@ Décisions 22 à 26 et choix par défaut 30 à 34 de la proposal (tests pratique
       panneau ; Échap qui désélectionne prend la touche (le panneau reste) ; le menu d'un `Popover` reste près de son
       bouton quand ce bouton est hors de la vue (les menus ouverts du `?kit` dans ses captures) ; le « ⋯ » d'un calque
       borné à la hauteur de l'éditeur, ses sections défilent
-- [ ] 11.9 [check] `openspec validate --all --strict`, `pnpm check`, `pnpm build`, e2e `draw` et `run`
+- [x] 11.9 [check] `openspec validate --all --strict`, `pnpm check`, `pnpm build`, e2e `draw` et `run`
