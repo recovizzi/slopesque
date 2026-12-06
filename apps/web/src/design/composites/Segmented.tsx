@@ -2,8 +2,8 @@
 // A group of toggle buttons (role group, each option a button with aria-pressed: the polls' e2e read them), controlled
 // by its parent: a click or an arrow key gives the option's value to `onChange`; the arrows skip the disabled options
 // and go round the ends, Home and End reach the first and the last; only the chosen option is in the Tab order.
-// Props: `options` ({ value, label, title?, disabled?, and any `data-*` attribute, set on its button: the e2e read
-// them }), `value`, `onChange(value)`, `label` (what is chosen, for screen readers), `size` (`xs`: small values side by
+// Props: `options` ({ value, label, name? (its accessible name when the label shown is short: « 10 » read « 10 images
+// par seconde »), title?, disabled?, and any `data-*` attribute, set on its button: the e2e read them }), `value`, `onChange(value)`, `label` (what is chosen, for screen readers), `size` (`xs`: small values side by
 // side; `md`, the default; `lg`: a form's main choice, wider and bold), `wrap` (the options go to the next line when
 // the row is full), `fill` (the group takes the width of its row, its options share it equally: a form's main
 // choice), `tone` (`glass`: on the glass of an overlay — a light pill track, its options in the glass's ink, the chosen
@@ -19,6 +19,8 @@ import { GlideMark, useGlide } from './glide';
 export type SegmentedOption<T extends string> = {
   value: T;
   label: ReactNode;
+  /** Its accessible name, when the label shown is short (« 10 » for « 10 images par seconde »). */
+  name?: string;
   title?: string;
   disabled?: boolean;
 } & { [data: `data-${string}`]: string | number | undefined };
@@ -84,12 +86,13 @@ export function Segmented<T extends string>({
       }}
     >
       {glass && <GlideMark mark={mark} />}
-      {options.map(({ value: v, label: text, title, disabled: off, ...data }, i) => (
+      {options.map(({ value: v, label: text, name, title, disabled: off, ...data }, i) => (
         <button
           key={v}
           type="button"
           className={cls('seg', v === value && 'on')}
           title={title}
+          aria-label={name}
           {...(menu
             ? { role: 'menuitemradio', 'aria-checked': v === value }
             : { 'aria-pressed': v === value, tabIndex: i === stop ? 0 : -1 })}

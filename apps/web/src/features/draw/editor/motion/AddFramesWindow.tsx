@@ -6,7 +6,7 @@
 // after the « Début »). One step either way (motion/start.ts); open while the store's `evolveAsk` is set.
 import { MOTION_FPS } from '@slopesque/draw';
 import { useState } from 'react';
-import { Button, Modal, ModalButtons, Note, Segmented, Stack } from '../../../../design';
+import { Button, Field, Modal, ModalButtons, Note, Segmented, Stack } from '../../../../design';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
 import { frenchNumber, LengthField, lengthBounds, useLength } from './LengthField';
 import { answerEvolve, framesToAdd } from './start';
@@ -63,13 +63,18 @@ export function AddFramesWindow() {
                 : lengthBounds('frames', rate, limits)
           }
         />
-        <Segmented
-          label="Images par seconde"
-          value={fps}
-          onChange={setFps}
-          options={MOTION_FPS.map(f => ({ value: `${f.fps}` as Fps, label: `${f.fps} images par seconde` }))}
-          wrap
-        />
+        <Field as="div" label="Images par seconde">
+          <Segmented
+            label="Images par seconde"
+            value={fps}
+            onChange={setFps}
+            options={MOTION_FPS.map(f => ({
+              value: `${f.fps}` as Fps,
+              label: `${f.fps}`,
+              name: `${f.fps} images par seconde`,
+            }))}
+          />
+        </Field>
         <Note tone={fit < wanted ? 'alert' : undefined} size="sm">
           {fit === 0
             ? 'Aucune image de plus ne tient dans la frise'
