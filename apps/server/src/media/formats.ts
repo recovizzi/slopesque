@@ -3,7 +3,7 @@
 // image in two versions: the one shown in the chat, and the large one for the image viewer. The targets come from
 // scripts/bench-images.mjs (update-image-formats, design.md).
 
-export type Usage = 'emoji' | 'sticker' | 'photo' | 'chat' | 'poll' | 'card' | 'preview';
+export type Usage = 'emoji' | 'sticker' | 'photo' | 'chat' | 'poll' | 'card' | 'preview' | 'proposal';
 export interface Target {
   side: number;
   square?: boolean;
@@ -22,6 +22,7 @@ export const FORMATS: Record<Exclude<Usage, 'card'>, Target> = {
   poll: { side: 480, quality: 80, maxBytes: 100_000, animated: true },
   preview: { side: 480, quality: 72, maxBytes: 60_000, animated: true },
   chat: { side: 800, quality: 80, maxBytes: 150_000, animated: true },
+  proposal: { side: 800, quality: 80, maxBytes: 150_000, animated: true }, // the chat's format (add-proposals-app)
 };
 /** A chat image's large version, for the viewer (none when the chat's version already shows it whole). */
 export const CHAT_FULL: Target = { side: 2048, quality: 82, maxBytes: 700_000, animated: true };

@@ -41,7 +41,7 @@ export function lineKind(m: MessageView): LineKind {
   if (m.kind === 'vote' && m.data?.vote) return 'vote';
   if (m.kind === 'poll' && m.data?.chatPoll) return 'poll';
   if (m.kind === 'credit' && m.data) return 'credit';
-  if (m.from === null || m.kind === 'system') return 'system';
+  if (m.from === null || m.kind === 'system' || m.kind === 'proposal') return 'system'; // a proposition's line: as a line of the room (add-proposals-app)
   return 'message';
 }
 

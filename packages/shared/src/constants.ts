@@ -45,6 +45,7 @@ export const LIMITS = {
   uploads: { count: 30, perMs: MINUTE }, // the 22 trumps of the Tarot imported at once
   effects: { count: 6, perMs: 10_000 }, // /effet
   polls: { count: 5, perMs: MINUTE }, // polls posted in the chat (openspec: add-poll-app)
+  proposals: { count: 6, perMs: 10 * MINUTE }, // propositions posted or edited (openspec: add-proposals-app)
   joins: { count: 20, perMs: MINUTE }, // rooms entered (a key guessed)
   gifs: { count: 40, perMs: MINUTE }, // GIF pages (the providers' quotas)
   codeAttempts: { count: 10, perMs: MINUTE }, // unknown codes, per IP
