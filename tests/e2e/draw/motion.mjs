@@ -1,7 +1,7 @@
 // The evolution's finer steps (add-draw-motion tasks 9.1 and 9.3): a rectangle that evolves — its rotation's sense and
 // turns (the banner's « Amorti » menu, each choice a step, Annuler takes the last back), the animated WebP of the
 // evolution —, then « Toutes » with « Aller-retour » (the strip: 10 frames become 18, the return added as a third
-// step, the last frame the first one's picture again). And a span handle dragged on the layer's bar.
+// step, the last frame the 2nd one's picture again (the loop). And a span handle dragged on the layer's bar.
 import { check, shot, until } from '../lib.mjs';
 import { animatedWebp, checkWebp } from './webp.mjs';
 import { blank, boardArea, centre, differ, drag, grab, pane, tool, toHome } from './setup.mjs';
@@ -112,14 +112,15 @@ async function roundTrip(p, app, banner) {
     await until(async () => (await banner.getByRole('group', { name: 'Étapes' }).getByRole('button').count()) === 3),
     'draw: the banner now shows three steps (Début, 2, Fin)',
   );
+  // the thumbnails carry their number and delay (a few dozen px differ): a loose bound against a real move
   const thumbs = strip(app).locator('.draw-frame img');
-  const [first, mid, last] = [
-    await thumb(p, thumbs.first()),
+  const [second, mid, last] = [
+    await thumb(p, thumbs.nth(1)),
     await thumb(p, thumbs.nth(9)),
     await thumb(p, thumbs.last()),
   ];
   check(
-    differ(second, last) < 20 && differ(second, mid) > 20,
+    differ(second, last) < 200 && differ(second, mid) > 500,
     `draw: the rectangle goes and comes back — the last frame is the 2nd again (${differ(second, last)} px), the 10th is not (${differ(second, mid)} px)`,
   );
   await shot(p.page, '79c-draw-evolution-roundtrip');
