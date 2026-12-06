@@ -24,6 +24,13 @@ async function animated(p) {
   return app;
 }
 
+/** A drag from (x0, y0) to (x1, y1) around `c` (« Formes »: a square). */
+const box = (p, c, x0, y0, x1, y1) =>
+  drag(p, [
+    { x: c.x + x0, y: c.y + y0 },
+    { x: c.x + x1, y: c.y + y1 },
+  ]);
+
 /** The box `inner` inside `outer` (a pixel of rounding allowed). */
 const inside = (inner, outer) =>
   inner.x >= outer.x - 1 &&
@@ -71,10 +78,7 @@ export async function layerSections(p) {
   const app = await animated(p);
   const c = await centre(boardArea(app));
   await tool(app, 'Formes').click();
-  await drag(p, [
-    { x: c.x - 40, y: c.y - 40 },
-    { x: c.x + 40, y: c.y + 40 },
-  ]);
+  await box(p, c, -40, -40, 40, 40);
   await tool(app, 'Sélection').click();
   await rows(app).first().getByRole('button', { name: 'Actions du calque' }).click();
   const menu = p.frame.getByRole('menu', { name: /^Calque / });
@@ -97,14 +101,8 @@ export async function layerSections(p) {
 async function smallUnderBig(p, app) {
   const c = await centre(boardArea(app));
   await tool(app, 'Formes').click();
-  await drag(p, [
-    { x: c.x - 20, y: c.y - 20 },
-    { x: c.x + 20, y: c.y + 20 },
-  ]);
-  await drag(p, [
-    { x: c.x - 70, y: c.y - 70 },
-    { x: c.x + 70, y: c.y + 70 },
-  ]);
+  await box(p, c, -20, -20, 20, 20);
+  await box(p, c, -70, -70, 70, 70);
   await tool(app, 'Sélection').click();
   return c;
 }
@@ -119,13 +117,17 @@ async function grabUnder(p, app, where) {
   const right = { x: Math.round(c.x + 95), y: Math.round(c.y - 25), width: 80, height: 50 };
   const left = { x: Math.round(c.x - 66), y: Math.round(c.y - 25), width: 30, height: 50 };
   const [r0, l0] = [await grab(p, right), await grab(p, left)];
-  await drag(p, [
-    { x: c.x, y: c.y },
-    { x: c.x + 140, y: c.y },
-  ]);
+  // the project saved first: a drag across the moment it saves is lost (as without this round's rule)
+  await until(async () => (await app.locator('.dw-title-state').innerText()).includes('Enregistré'), 8000);
+  await p.page.mouse.click(c.x + 5, c.y + 5); // inside it, under the big one: it stays chosen
+  const chosen = async () => (await rows(app).nth(1).getAttribute('class')).includes('is-on');
+  check(
+    await until(async () => await chosen()),
+    `draw${where}: a click inside the chosen square, under the big one, keeps it chosen`,
+  );
+  await box(p, c, 0, 0, 140, 0);
   await until(async () => differ(r0, await grab(p, right)) > 300, 3000); // the board drawn again
   const [r1, l1] = [await grab(p, right), await grab(p, left)];
-  const chosen = async () => (await rows(app).nth(1).getAttribute('class')).includes('is-on');
   check(
     differ(r0, r1) > 300 && differ(l0, l1) < 30 && (await chosen()),
     `draw${where}: the small square chosen in the list, dragged from under the big one — it moves out ` +
@@ -147,10 +149,7 @@ export async function grabChosen(p) {
   app = await blank(p, 'Sticker');
   const c = await centre(boardArea(app));
   await tool(app, 'Formes').click();
-  await drag(p, [
-    { x: c.x + 60, y: c.y + 60 },
-    { x: c.x + 90, y: c.y + 90 },
-  ]);
+  await box(p, c, 60, 60, 90, 90);
   await tool(app, 'Sélection').click();
   await rows(app).first().getByRole('button', { name: 'Actions du calque' }).click();
   await p.frame.getByRole('menuitem', { name: 'Animer ce calque' }).click();
@@ -168,10 +167,7 @@ export async function lengthUnits(p) {
   const app = await animated(p);
   const c = await centre(boardArea(app));
   await tool(app, 'Formes').click();
-  await drag(p, [
-    { x: c.x - 40, y: c.y - 20 },
-    { x: c.x, y: c.y + 20 },
-  ]);
+  await box(p, c, -40, -20, 0, 20);
   await tool(app, 'Sélection').click();
   await rows(app).first().getByRole('button', { name: 'Actions du calque' }).click();
   await p.frame.getByRole('menuitem', { name: 'Faire évoluer' }).click();
