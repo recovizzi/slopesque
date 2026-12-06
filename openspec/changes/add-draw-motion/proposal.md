@@ -146,6 +146,13 @@ les choix par défaut des tours 3 et 4** (1 à 29 ci-dessous, qui deviennent des
     laissée par le panneau des calques, comme le menu des formes de l'outil de forme ; il garde sa place en haut ; à
     360 px, il reste dans le panneau.
 
+**Tests du tour 5 (2026-12-06)** — le reste est validé (« parfait »).
+
+27. **Une évolution rend le calque visible sur sa durée** dès sa création (« Faire évoluer », y compris après « Ajouter
+    des images »), comme « Enchaîner » le fait déjà : la plage du calque s'étend pour couvrir du Début à la Fin (une
+    plage vide devient Début → Fin ; un calque sur toutes les images ne change pas). Un calque visible par défaut
+    seulement : l'utilisateur peut ensuite réduire sa plage.
+
 ## Choix par défaut (validés le 2026-12-06, tests du tour 4)
 
 1. **« ✓ Appliquer »** (l'icône coche et le mot ; infobulle « Appliquer à Projet (Échap) », ou « Appliquer à
