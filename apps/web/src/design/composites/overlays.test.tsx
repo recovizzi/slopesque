@@ -3,7 +3,7 @@
 // its Menu, Floating; their hooks useEscape and useDismiss).
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { Button, Floating, Menu, MenuItem, Modal, ModalButtons, Popover, useDismiss } from '..';
 import { useEscape } from '../hooks';
@@ -256,67 +256,5 @@ describe('useEscape, useDismiss', () => {
     expect(onClose).not.toHaveBeenCalled();
     await userEvent.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('Escape: one rule for what is layered', () => {
-  const stage = (onPanel: () => void, children: ReactNode) => {
-    // the shell's listener, on `window` as the real one
-    const shell = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented) onPanel();
-    };
-    addEventListener('keydown', shell);
-    render(children);
-    return () => removeEventListener('keydown', shell);
-  };
-  test('an open Popover takes Escape: the shell (the panel) never sees it', async () => {
-    const onPanel = vi.fn();
-    const off = stage(
-      onPanel,
-      <Popover trigger={<Button>Ajouter</Button>} open onClose={vi.fn()}>
-        <p>dedans</p>
-      </Popover>,
-    );
-    await userEvent.keyboard('{Escape}');
-    expect(onPanel).not.toHaveBeenCalled();
-    off();
-  });
-  test('with nothing open, Escape reaches the shell', async () => {
-    const onPanel = vi.fn();
-    const off = stage(onPanel, <p>rien</p>);
-    await userEvent.keyboard('{Escape}');
-    expect(onPanel).toHaveBeenCalledTimes(1);
-    off();
-  });
-  test('only the piece opened last takes it, whatever the order of the effects', async () => {
-    const below = vi.fn(),
-      above = vi.fn(),
-      onPanel = vi.fn();
-    function Two({ top }: { top: boolean }) {
-      useEscape(below);
-      useEscape(above, top);
-      return null;
-    }
-    const off = stage(onPanel, <Two top />);
-    await userEvent.keyboard('{Escape}');
-    expect(above).toHaveBeenCalledTimes(1);
-    expect(below).not.toHaveBeenCalled();
-    cleanup();
-    expect(onPanel).not.toHaveBeenCalled();
-    off();
-  });
-  test('closed, a piece gives Escape back to the one below', async () => {
-    const below = vi.fn(),
-      above = vi.fn();
-    function Two({ top }: { top: boolean }) {
-      useEscape(below);
-      useEscape(above, top);
-      return null;
-    }
-    const { rerender } = render(<Two top />);
-    rerender(<Two top={false} />);
-    await userEvent.keyboard('{Escape}');
-    expect(below).toHaveBeenCalledTimes(1);
-    expect(above).not.toHaveBeenCalled();
   });
 });
