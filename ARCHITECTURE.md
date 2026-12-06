@@ -79,7 +79,8 @@ rooms/        le noyau des salons : il ne nomme aucune activité ni aucun jeu (s
   room-host.service.ts l'hôte : le premier joueur, donné, pris avec /hote, vote d'hôte
   social-credit.service.ts /credit-social (sa ligne écrite par ChatService.sendCredit)
   room-state.service.ts l'état complet (RoomState) d'un joueur
-  admin-notices.service.ts les avis de la console (LISTEN : salon supprimé, code remplacé, message retiré, resync)
+  admin-notices.service.ts les avis de la console (LISTEN : salon supprimé, code remplacé, message retiré,
+                     proposition retirée, resync)
   rooms.gateway.ts   les intentions des salons, chacune droit à son service
 activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/ et cards/ : <nom>.activity.ts) + au
               besoin <nom>.gateway.ts (ses intentions ; le chat n'en a pas : ses intentions sont dans chat/)
@@ -89,7 +90,14 @@ activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/
               par message, réarmés au démarrage du serveur, une vue par joueur par `emitEach` et
               `ChatService.views(rows, moi)`) et `PollDrafts` (la construction d'un sondage) ; plus d'activité Sondage
               (remove-poll-activity)
-  richtext/   les documents du Texte riche (add-richtext-app) : `doc:post`, `doc:edit-open`, `doc:edit` (`ChatDocs`)
+  richtext/   les documents du Texte riche (add-richtext-app) : `doc:post`, `doc:edit-open`, `doc:edit` (`ChatDocs`) ;
+              `DocPrep` : la préparation d'un document (limites, liens, images de l'usage de l'hôte, stickers,
+              mentions relabellisées, `@everyone` / `@activity` si l'hôte les permet), partagée avec proposals/
+  proposals/  les Propositions (add-proposals-app), un module sans activité : `proposal:*` (`ProposalsService`), la
+              règle 4 par `Proposals.ratingOf` sur chaque vue (l'export seul porte toutes les moyennes), la fenêtre de
+              `message-edit.ts`, la ligne du chat (un message `proposal` de l'auteur, ses mentions), l'évènement non
+              numéroté `proposal` fait pour chaque joueur (`RoomEvents.sendEach`) ; proposal-store.ts (les tables,
+              `removeProposal` partagé avec la console), proposal-views.ts (carte, vue entière, ligne CSV, ligne du chat)
   cards/      la table commune (places, robots, rythme, exclusion) + tdc/ tarot/ holdem/ coinche/ (chacun ses options) ;
               seating.ts : qui s'assied (`TableSeating` : sa place d'abord, la file d'attente d'une table pleine
               assise à la donne suivante — jamais au Hold'em —, un autre nombre de places par `Table.resize`, tout
@@ -110,7 +118,8 @@ accounts/ media/ cache/ storage/ health/   un module par domaine (service, contr
               libheif-js, BMP par bmp-ts), convert.ts (la boucle qualité puis taille), formats.ts (les usages, les
               deux tailles du chat), download.ts (WebP, PNG, GIF) ; banc d'essai : scripts/bench-images.mjs
 unread/       POST /api/unread : le compte de la bulle de l'icône de l'extension, panneau fermé (add-unread-badge)
-admin/        les commandes de la console (admin.ts) : salons, comptes, modération, exploitation
+admin/        les commandes de la console (admin.ts) : salons, comptes, modération (dont les propositions),
+              exploitation
 external/ db/ config/   GIF, aperçus et la page du lecteur YouTube du chat (/embed/youtube/:id ; dans ChatModule),
                         Postgres et configuration (modules globaux)
 console.module.ts   ce qu'utilise la console d'admin (admin.ts) : comptes, lignes des salons, messages, images…

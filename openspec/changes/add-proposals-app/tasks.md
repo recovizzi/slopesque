@@ -25,17 +25,17 @@
 
 ## 4. Serveur
 
-- [ ] 4.1 [server] Tables `proposals`, `proposal_ratings`, `proposal_media` ; migration
-- [ ] 4.2 [server] `DocPrep` extrait de `ChatDocs.prepare` (usage d'image et mentions spéciales en paramètres) ; le chat
+- [x] 4.1 [server] Tables `proposals`, `proposal_ratings`, `proposal_media` ; migration
+- [x] 4.2 [server] `DocPrep` extrait de `ChatDocs.prepare` (usage d'image et mentions spéciales en paramètres) ; le chat
       inchangé
-- [ ] 4.3 [server] Usage `proposal` : format du chat, seau durable, 7 jours en brouillon, gardé tant que
+- [x] 4.3 [server] Usage `proposal` : format du chat, seau durable, 7 jours en brouillon, gardé tant que
       `proposal_media` le référence (clause du balayage)
-- [ ] 4.4 [server] `activities/proposals/` : service et passerelle des huit intentions ; la règle 4 par `ratingOf` sur
+- [x] 4.4 [server] `activities/proposals/` : service et passerelle des huit intentions ; la règle 4 par `ratingOf` sur
       chaque chemin (sauf l'export, décision 11) ; fenêtre de `message-edit.ts` ; 200 par salon ; débits
-- [ ] 4.5 [server] La ligne du chat (message `proposal` de l'auteur, mentions) ; retirée à la suppression ; évènement
+- [x] 4.5 [server] La ligne du chat (message `proposal` de l'auteur, mentions) ; retirée à la suppression ; évènement
       non numéroté (`added`, `edited`, `removed`, `rated` par joueur)
-- [ ] 4.6 [server] Console : `proposals:list <salon>`, `proposals:delete <id> [--yes]` ; aide
-- [ ] 4.7 [server] Tests : chaque chemin sans moyenne avant mon avis, fenêtre, droits, limites, ligne et mentions,
+- [x] 4.6 [server] Console : `proposals:list <salon>`, `proposals:delete <id> [--yes]` ; aide
+- [x] 4.7 [server] Tests : chaque chemin sans moyenne avant mon avis, fenêtre, droits, limites, ligne et mentions,
       balayage, console
 
 ## 5. Interface
