@@ -9,10 +9,10 @@
 // « Pixelliser », « Bloquer / Débloquer les proportions » (a picture), Monter, Descendre, Supprimer — each entry as the
 // profile and the chosen layers allow (layers/model.ts: `layerMenu`), a disabled one saying why in its tooltip. The
 // same for every kind of layer and for several. It opens beside the panel (over it in a drawer), its first entry
-// focused; an entry closes it as it acts (a choice of « Lecture » leaves it open).
+// focused, its sections scrolling under its name when the editor is too low for them (a ScrollArea); an entry closes it as it acts (a choice of « Lecture » leaves it open).
 import { useEffect, useRef } from 'react';
 import type { BooleanOp, Id } from '@slopesque/draw';
-import { IconButton, Menu, MenuItem, MenuSection, type IconName } from '../../../../design';
+import { IconButton, Menu, MenuItem, MenuSection, ScrollArea, type IconName } from '../../../../design';
 import { LayerFrameItems } from '../anim/LayerFrameItems';
 import { CompMenuItems, CompPlayback } from '../levels/CompMenuItems';
 import { EvolveItem } from '../motion/EvolveItem';
@@ -52,93 +52,100 @@ export function LayerMenu({ row }: { row: Id }) {
 
   return (
     <div ref={box} className="draw-layer-menu">
-      <Menu side="free" tone="glass" label={`Calque ${m.head}`}>
+      <Menu side="free" tone="glass" label={`Calque ${m.head}`} className="draw-layer-menu-box">
         <p className="draw-layer-menu-head">{m.head}</p>
-        <MenuSection title="Édition">
-          <MenuItem icon="copy" keys="Ctrl+C" onClick={go(() => copyLayers(store, m.ids))}>
-            Copier
-          </MenuItem>
-          <MenuItem
-            icon="plus"
-            keys="Ctrl+V"
-            disabled={!copied}
-            tip={copied ? undefined : 'Aucun calque copié'}
-            onClick={go(() => pasteCopied(store))}
-          >
-            Coller
-          </MenuItem>
-          <MenuItem icon="copy" keys="Ctrl+D" onClick={go(() => duplicateChosen(store, m.ids))}>
-            Dupliquer
-          </MenuItem>
-          {m.rename && (
-            <MenuItem icon="pencil" keys="F2" onClick={() => startRenaming(store, row)}>
-              Renommer
+        <ScrollArea viewClassName="draw-layer-menu-items">
+          <MenuSection title="Édition">
+            <MenuItem icon="copy" keys="Ctrl+C" onClick={go(() => copyLayers(store, m.ids))}>
+              Copier
             </MenuItem>
-          )}
-        </MenuSection>
-        <MenuSection title="Animation">
-          <CompMenuItems ids={m.ids} onDone={close} />
-          <EvolveItem ids={m.ids} onDone={close} />
-          <LayerFrameItems ids={m.ids} onDone={close} />
-        </MenuSection>
-        <CompPlayback ids={m.ids} />
-        <MenuSection title="Calque">
-          {m.mix && (
             <MenuItem
-              icon="mix"
-              keys="Ctrl+E"
-              disabled={!!m.mix.reason}
-              tip={tip(m.mix.reason)}
-              onClick={go(() => mixLayers(store, m.ids))}
+              icon="plus"
+              keys="Ctrl+V"
+              disabled={!copied}
+              tip={copied ? undefined : 'Aucun calque copié'}
+              onClick={go(() => pasteCopied(store))}
             >
-              {m.mix.label}
+              Coller
             </MenuItem>
-          )}
-          {m.combine && (
-            <div className="draw-combine" role="group" aria-label="Combiner">
-              <span data-tip={tip(m.combine.reason)}>Combiner</span>
-              {COMBINE.map(c => (
-                <IconButton
-                  key={c.op}
-                  size="sm"
-                  icon={c.icon}
-                  label={c.label}
-                  tip
-                  role="menuitem"
-                  disabled={!!m.combine?.reason}
-                  onClick={go(() => mixLayers(store, m.ids, c.op))}
-                />
-              ))}
-            </div>
-          )}
-          {m.pixelise && (
+            <MenuItem icon="copy" keys="Ctrl+D" onClick={go(() => duplicateChosen(store, m.ids))}>
+              Dupliquer
+            </MenuItem>
+            {m.rename && (
+              <MenuItem icon="pencil" keys="F2" onClick={() => startRenaming(store, row)}>
+                Renommer
+              </MenuItem>
+            )}
+          </MenuSection>
+          <MenuSection title="Animation">
+            <CompMenuItems ids={m.ids} onDone={close} />
+            <EvolveItem ids={m.ids} onDone={close} />
+            <LayerFrameItems ids={m.ids} onDone={close} />
+          </MenuSection>
+          <CompPlayback ids={m.ids} />
+          <MenuSection title="Calque">
+            {m.mix && (
+              <MenuItem
+                icon="mix"
+                keys="Ctrl+E"
+                disabled={!!m.mix.reason}
+                tip={tip(m.mix.reason)}
+                onClick={go(() => mixLayers(store, m.ids))}
+              >
+                {m.mix.label}
+              </MenuItem>
+            )}
+            {m.combine && (
+              <div className="draw-combine" role="group" aria-label="Combiner">
+                <span data-tip={tip(m.combine.reason)}>Combiner</span>
+                {COMBINE.map(c => (
+                  <IconButton
+                    key={c.op}
+                    size="sm"
+                    icon={c.icon}
+                    label={c.label}
+                    tip
+                    role="menuitem"
+                    disabled={!!m.combine?.reason}
+                    onClick={go(() => mixLayers(store, m.ids, c.op))}
+                  />
+                ))}
+              </div>
+            )}
+            {m.pixelise && (
+              <MenuItem
+                icon="pixelate"
+                disabled={!!m.pixelise.reason}
+                tip={tip(m.pixelise.reason)}
+                onClick={go(() => pixeliseLayer(store, row))}
+              >
+                Pixelliser
+              </MenuItem>
+            )}
+            {m.ratio && (
+              <MenuItem
+                icon={m.ratio.locked ? 'ratioFree' : 'ratioLock'}
+                onClick={go(() => lockRatio(store, row, !m.ratio?.locked))}
+              >
+                {m.ratio.locked ? 'Débloquer les proportions' : 'Bloquer les proportions'}
+              </MenuItem>
+            )}
+            <MenuItem icon="layerUp" keys="Alt+↑" disabled={!m.raise} onClick={go(() => stepChosen(store, m.ids, 1))}>
+              Monter
+            </MenuItem>
             <MenuItem
-              icon="pixelate"
-              disabled={!!m.pixelise.reason}
-              tip={tip(m.pixelise.reason)}
-              onClick={go(() => pixeliseLayer(store, row))}
+              icon="layerDown"
+              keys="Alt+↓"
+              disabled={!m.lower}
+              onClick={go(() => stepChosen(store, m.ids, -1))}
             >
-              Pixelliser
+              Descendre
             </MenuItem>
-          )}
-          {m.ratio && (
-            <MenuItem
-              icon={m.ratio.locked ? 'ratioFree' : 'ratioLock'}
-              onClick={go(() => lockRatio(store, row, !m.ratio?.locked))}
-            >
-              {m.ratio.locked ? 'Débloquer les proportions' : 'Bloquer les proportions'}
+            <MenuItem icon="trash" keys="Suppr" onClick={go(() => removeChosen(store, m.ids))}>
+              Supprimer
             </MenuItem>
-          )}
-          <MenuItem icon="layerUp" keys="Alt+↑" disabled={!m.raise} onClick={go(() => stepChosen(store, m.ids, 1))}>
-            Monter
-          </MenuItem>
-          <MenuItem icon="layerDown" keys="Alt+↓" disabled={!m.lower} onClick={go(() => stepChosen(store, m.ids, -1))}>
-            Descendre
-          </MenuItem>
-          <MenuItem icon="trash" keys="Suppr" onClick={go(() => removeChosen(store, m.ids))}>
-            Supprimer
-          </MenuItem>
-        </MenuSection>
+          </MenuSection>
+        </ScrollArea>
       </Menu>
     </div>
   );

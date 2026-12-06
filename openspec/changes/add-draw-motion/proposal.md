@@ -251,8 +251,8 @@ Choix du tour 4 (revue du 2026-12-06) :
     segmenté, l'infobulle de « Une fois » disant « puis la dernière image »), **Calque** (« Mixer… », la rangée
     Combiner, Pixelliser, Bloquer les proportions, Monter, Descendre, Supprimer en dernier). Un choix de « Lecture »
     laisse le menu ouvert (on voit le choix glisser), comme la portée.
-31. **Les sections d'un menu** sont une pièce de la bibliothèque (`MenuSection` : un titre en petites capitales
-    discrètes, un groupe nommé pour les lecteurs d'écran) ; les autres menus titrés du Dessin (« Ordre » de la frise,
+31. **Les sections d'un menu** sont une pièce de la bibliothèque (`MenuSection` : un titre court et discret
+    — en petits caractères atténués, sans capitales, pour ne pas le confondre avec le nom du calque en tête —, un groupe nommé pour les lecteurs d'écran) ; les autres menus titrés du Dessin (« Ordre » de la frise,
     « Amorti », « Rotation », « Texte ») la prennent aussi. Un choix dans un menu (`Segmented` en menu) : ses options
     sont des **entrées radio du menu** (↑ ↓ les atteignent, ← → changent le choix), « Sens : horaire | antihoraire »
     compris.
@@ -267,8 +267,10 @@ Choix du tour 4 (revue du 2026-12-06) :
     fréquence choisie (10, 15 ou 25 images/s) ; pour « Enchaîner », celui de la durée de l'image de la Fin (100 ms :
     10 images/s, 70 ms : 15, 40 ms : 25 ; une autre durée : son taux arrondi au dixième, « 12,5 images/s »).
 34. **Le bandeau trop large pour la place libre** s'étend sur la place du panneau des calques (jusqu'au bord de
-    l'éditeur), centré sur la place libre tant qu'il y tient ; plus large que l'éditeur (jamais vu : à 360 px il est
-    compact), il passe à la ligne plutôt que de sortir. Les menus flottants (le « ⋯ » de la frise, le menu d'une étape
+    l'éditeur), centré sur la place libre tant qu'il y tient ; encore trop large (un texte qui évolue, le chat ouvert à
+    côté), il passe compact comme à 360 px (l'amorti par sa courbe, « Texte ▾ », « + ») ; plus large que l'éditeur même
+    compact, il passe à la ligne plutôt que de sortir. Le « ⋯ » d'un calque ne dépasse jamais la hauteur de
+    l'éditeur : ses sections défilent sous son nom. Les menus flottants (le « ⋯ » de la frise, le menu d'une étape
     ◆) prennent aussi la largeur de leur contenu, bornée.
 
 ## Hors périmètre / plus tard

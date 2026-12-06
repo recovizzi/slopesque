@@ -57,8 +57,10 @@ courante (un Annuler la rend). Le dernier amorti choisi MUST être celui de la p
 frise, la barre de plage du calque MUST porter un **◆** à chaque étape : un clic y va, un clic sur l'étape où l'on est
 ouvre ses options, glisser la déplace (entre ses voisines, son état avec elle). Les miniatures montrent les images
 calculées. Le bandeau MUST prendre la **largeur de son contenu**, sur une ligne : centré sur la place libre tant
-qu'il y tient, il s'étend sinon sur la place du panneau des calques, jusqu'au bord de l'éditeur, toujours en haut. À
-360 px et dans un panneau bas, le bandeau se centre, l'amorti n'y montre que sa courbe, et il reste dans le panneau. « D'un coup »
+qu'il y tient, il s'étend sinon sur la place du panneau des calques, jusqu'au bord de l'éditeur, toujours en haut ; si
+ses mots n'y tiennent pas encore sur une ligne, il passe **compact**. Compact (à 360 px, dans un panneau bas, ou faute de
+place), l'amorti n'y montre que sa courbe, le mode d'un texte « Texte ▾ », « Enchaîner » son « + », et il reste dans le
+panneau. « D'un coup »
 MUST garder l'état de départ jusqu'à l'image de l'étape suivante ; « Rebond » dépasse d'environ 10 % sans jamais sortir
 des valeurs permises (une opacité reste entre 0 et 100 %, une taille positive).
 
@@ -69,7 +71,8 @@ des valeurs permises (une opacité reste entre 0 et 100 %, une taille positive).
 #### Scenario: Un bandeau plus large que la place libre
 - **WHEN** l'évolution d'un texte a trois étapes dans un panneau moyen, où la place libre est plus étroite que le
   bandeau
-- **THEN** le bandeau reste sur une ligne, en haut, plus large que la place libre, sans sortir de l'éditeur
+- **THEN** le bandeau reste sur une ligne, en haut, plus large que la place libre, sans sortir de l'éditeur ; si même
+  le bord de l'éditeur ne lui laisse pas assez de place (le chat ouvert à côté), il passe compact, toujours sur une ligne
 
 #### Scenario: Déplacer une étape
 - **WHEN** Léa glisse le ◆ de la Fin de l'image 20 à l'image 15
@@ -652,9 +655,9 @@ focus (exigence « Frise : au clavier ») ; pendant la lecture, la
 sélection ne bouge pas. Dans un panneau bas, la frise se replie en lecture et réglette. Un projet fixe MUST offrir le
 rond **« Animer »** (la frise et un calque animé vide ; une toile de plus de 800 px : « Réduire à 800 px » d'abord). Les
 actions MUST s'appliquer **à la portée** ; le « ⋯ » MUST être court : « Ajouter une image » (vide, après la courante),
-« Dupliquer… » (reprend l'image : elle part de son contenu), « Supprimer… » (une image reste toujours), « Durée… » (20 ms
-à 10 s, par pas de 10 ms ; vitesse ×0,5 / ×2), puis un groupe titré « **Ordre** » dans le même menu (Inverser,
-« Aller-retour », « Une image sur deux » — les durées additionnées), puis « Garder seulement… » ; ses libellés disent
+« Dupliquer… » (reprend l'image : elle part de son contenu), « Durée… » (20 ms à 10 s, par pas de 10 ms ; vitesse
+×0,5 / ×2), « Garder seulement… », « Supprimer… » (une image reste toujours), puis un groupe titré « **Ordre** » dans
+le même menu (Inverser, « Aller-retour », « Une image sur deux » — les durées additionnées) ; ses libellés disent
 les images visées (« Supprimer les images 8 → 20 »). Le pinceau et la gomme sur le calque animé MUST agir sur les images
 de la portée (tamponnés, annulables). Une animation réduite à une image redevient un projet fixe.
 

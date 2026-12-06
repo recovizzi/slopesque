@@ -179,14 +179,25 @@
   opacity: 0.85;
 }
 
-/* the « ⋯ » of a layer: left of the panel, its bottom on the panel's; over the drawer, at its bottom right */
+/* the « ⋯ » of a layer: left of the panel, its bottom on the panel's; over the drawer, at its bottom right; never
+   higher than the editor (its container, editor.css): its sections then scroll under its name */
 .draw-layer-menu {
   position: absolute;
   right: calc(100% + var(--space-3));
   bottom: 0;
   z-index: var(--z-pop);
+  display: flex;
+  flex-direction: column;
   width: max-content;
+  max-height: calc(100cqh - var(--draw-strip-h) - var(--draw-row) - var(--draw-edge));
   animation: draw-rise var(--duration) ease-out;
+}
+.draw-layer-menu-box {
+  min-height: 0; /* held to the editor's height (above): its sections scroll */
+}
+.draw-layer-menu-items {
+  display: flex;
+  flex-direction: column;
 }
 .draw-layerbox.is-open .draw-layer-menu {
   right: var(--space-3);

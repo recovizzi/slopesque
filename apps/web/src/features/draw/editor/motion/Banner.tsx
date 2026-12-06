@@ -3,14 +3,16 @@
 // « 3 »…, « Fin »; beyond four: « ‹ Étape 2/5 › »), each taking the playhead there and pressed when it is there; the
 // passage's options (PassageMenu), a text's mode (TextModeMenu), the note « Formes trop différentes : fondu »,
 // « Enchaîner » (a new passage after the « Fin »: motion/chain.ts, greyed at 8 steps or locked), and ✕
-// (the evolution gone, the current frame's state kept; Annuler brings it back). Centred over the free area; compact in
-// a narrow or low panel (the ease by its curve only, the note in a tip). Hidden while playing, and by a profile without
-// evolutions.
+// (the evolution gone, the current frame's state kept; Annuler brings it back). Centred over the free area, its
+// content's width on one row; compact in a narrow or low panel, or when its words do not fit on one row (oneRow.ts: the
+// ease by its curve only, the note in a tip). Hidden while playing, and by a profile without evolutions.
+import { useRef } from 'react';
 import { Button, Glass, Icon, IconButton, Segmented } from '../../../../design';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
 import { frameIndexOf } from '../store/levels';
 import { askChain, chainReason } from './chain';
-import { evolutionOf, STEPS_SHOWN, type EvolutionModel } from './model';
+import { evolutionOf, STEPS_SHOWN, textWords, type EvolutionModel } from './model';
+import { useTooWide } from './oneRow';
 import { PassageMenu } from './PassageMenu';
 import { goToStep, stopEvolution } from './start';
 import { TextModeMenu } from './TextModeMenu';
@@ -95,26 +97,46 @@ function ChainButton({ id, compact }: { id: string; compact: boolean }) {
 }
 
 export function Banner({ compact }: { compact: boolean }) {
-  const store = useEditorStore();
   const view = useDoc();
   const index = useEditor(frameIndexOf);
   const selection = useEditor(s => s.selection);
   const profile = useEditor(s => s.profile);
   const playing = useEditor(s => s.playing);
   const evo = playing ? null : evolutionOf(view, index, selection, profile);
-  if (!evo) return null;
+  return evo && <BannerRow evo={evo} compact={compact} />;
+}
+
+/** What makes the full row wider or narrower: measured again when it changes. */
+function contentKey(evo: EvolutionModel) {
+  return [evo.layer.id, evo.steps.length, evo.step, evo.key.ease, evo.text && textWords(evo.text), evo.faded].join('|');
+}
+
+function BannerRow({ evo, compact }: { evo: EvolutionModel; compact: boolean }) {
+  const store = useEditorStore();
+  const place = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLDivElement>(null);
+  const key = contentKey(evo);
+  const tooWide = useTooWide(place, row, key);
+  const tight = compact || tooWide;
   return (
-    <div className="draw-banner-place">
-      <Glass className="draw-banner" role="toolbar" aria-label={`Évolution de ${evo.layer.name}`}>
+    <div ref={place} className="draw-banner-place">
+      <Glass
+        ref={row}
+        className="draw-banner"
+        role="toolbar"
+        aria-label={`Évolution de ${evo.layer.name}`}
+        data-full={!tight}
+        data-key={key}
+      >
         <Steps evo={evo} />
-        <PassageMenu layer={evo.layer.id} k={evo.k} passage={evo.key} compact={compact} />
-        {evo.text && <TextModeMenu layer={evo.layer.id} k={evo.k} text={evo.text} compact={compact} />}
+        <PassageMenu layer={evo.layer.id} k={evo.k} passage={evo.key} compact={tight} />
+        {evo.text && <TextModeMenu layer={evo.layer.id} k={evo.k} text={evo.text} compact={tight} />}
         {evo.faded && (
-          <span className="draw-banner-note" role="note" aria-label={FADED} data-tip={compact ? FADED : undefined}>
-            {compact ? <Icon name="info" /> : FADED}
+          <span className="draw-banner-note" role="note" aria-label={FADED} data-tip={tight ? FADED : undefined}>
+            {tight ? <Icon name="info" /> : FADED}
           </span>
         )}
-        <ChainButton id={evo.layer.id} compact={compact} />
+        <ChainButton id={evo.layer.id} compact={tight} />
         <IconButton
           icon="close"
           size="sm"
