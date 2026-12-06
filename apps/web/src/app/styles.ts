@@ -9,6 +9,7 @@ import '../design/primitives/button.css';
 import '../design/composites/field.css';
 import '../design/composites/rich-input.css';
 import '../design/composites/input-group.css';
+import '../design/composites/unit-input.css';
 import '../design/primitives/checkbox.css';
 import '../design/primitives/switch.css';
 import '../design/composites/note.css';

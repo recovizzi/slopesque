@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // « Enchaîner » (spec « Évolution : enchaîner »): the banner's button opens « Enchaîner une évolution », the passage
 // before's length proposed; 10 frames after the « Fin » of a 10-frame ballon add 10 frames to the strip, the steps
-// « Début | 2 | Fin », the editor on the new « Fin »; one step; greyed at 8 steps with its reason.
+// « Début | 2 | Fin », the editor on the new « Fin »; one step; the length in seconds (its unit clicked: converted at
+// the evolution's rate, recalled beside it); greyed at 8 steps with its reason.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { framesOf, FULL_PROFILE } from '@slopesque/draw';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -34,8 +35,9 @@ describe('« Enchaîner »', () => {
     const { store, id } = ballon();
     fireEvent.click(within(bar()).getByRole('button', { name: 'Enchaîner une évolution depuis la Fin' }));
     const dialog = screen.getByRole('dialog', { name: 'Enchaîner une évolution' });
-    const count = within(dialog).getByRole('textbox', { name: 'Nombre d’images' }) as HTMLInputElement;
+    const count = within(dialog).getByRole('textbox', { name: 'Longueur du passage' }) as HTMLInputElement;
     expect(count.value).toBe('9');
+    expect(within(dialog).getByRole('button', { name: 'Unité : images — passer en s' })).toBeTruthy();
     fireEvent.change(count, { target: { value: '10' } });
     expect(dialog.textContent).toContain('Images 10 → 20 : 10 images ajoutées à la fin de la frise');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Enchaîner' }));
@@ -52,6 +54,28 @@ describe('« Enchaîner »', () => {
     act(() => store.getState().undo());
     expect(framesOf(levelDoc(store.getState()))).toHaveLength(10);
     expect(levelDoc(store.getState()).layers.find(l => l.id === id)!.motion!.keys).toHaveLength(2);
+  });
+
+  test('in seconds: the unit clicked converts at the evolution’s rate, recalled and not changed', () => {
+    const { store } = ballon();
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Enchaîner une évolution depuis la Fin' }));
+    const dialog = screen.getByRole('dialog', { name: 'Enchaîner une évolution' });
+    const field = within(dialog).getByRole('textbox', { name: 'Longueur du passage' }) as HTMLInputElement;
+    expect(within(dialog).getByText('10 images/s')).toBeTruthy(); // the Fin's 100 ms frames
+    expect(within(dialog).queryByRole('group', { name: /images par seconde/ })).toBeNull(); // no rate to choose
+    fireEvent.change(field, { target: { value: '20' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Unité : images/ }));
+    expect(field.value).toBe('2');
+    expect(within(dialog).getByRole('button', { name: 'Unité : s — passer en images' }).textContent).toBe('s');
+    fireEvent.change(field, { target: { value: '0,5' } });
+    expect(dialog.textContent).toContain('Images 10 → 15');
+    fireEvent.change(field, { target: { value: '999' } });
+    expect(within(dialog).getByText(/^De 0,1 à/)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Unité : s/ }));
+    expect(Number(field.value)).toBeGreaterThan(10); // clamped to what still fits
+    fireEvent.change(field, { target: { value: '5' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Enchaîner' }));
+    expect(framesOf(levelDoc(store.getState()))).toHaveLength(15);
   });
 
   test('greyed at 8 steps, with its reason', () => {

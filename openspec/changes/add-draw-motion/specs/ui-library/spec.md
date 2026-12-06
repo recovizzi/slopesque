@@ -53,6 +53,31 @@ compact.
 - **WHEN** un `Breadcrumb` « ‹ Projet › Personnage › Bouche » reçoit un clic sur « Projet »
 - **THEN** son rappel reçoit le rang 0
 
+### Requirement: Sections et choix dans un menu
+Un `Menu` SHALL pouvoir ranger ses entrées en **sections titrées** (`MenuSection` : un titre court et discret, puis ses
+entrées, un groupe nommé par ce titre pour les lecteurs d'écran) ; une section sans entrée MUST ne pas se montrer. Un
+**choix parmi quelques-uns** dans un menu MUST être un `Segmented` en menu (`menu`) : ses options sont des entrées radio
+du menu (`menuitemradio`, `aria-checked`) que ↑ et ↓ atteignent comme les autres entrées, ← et → changeant le choix ;
+sur le verre, le choix pris est sous le rond d'accent qui glisse. Un `Floating` ajusté (`fit`) MUST prendre la
+**largeur de son contenu** (au plus `maxW`, dans la vue), et non toujours `maxW`. La page `?kit` MUST montrer un menu en
+sections avec un choix, sur le verre.
+
+#### Scenario: Parcourir un menu au clavier
+- **WHEN** un menu a une section « Appliquer à » avec « Image | Sélection | Toutes », puis des entrées, et le focus
+  descend avec ↓
+- **THEN** le focus passe par l'option prise du choix puis par les entrées ; → sur le choix prend l'option suivante
+
+### Requirement: Champ à unité
+La bibliothèque SHALL offrir `UnitInput` : un champ de nombre suivi de son **unité**, un bouton qui passe à l'unité
+suivante d'un clic (son nom dit l'unité et la suivante : « Unité : s — passer en images »), et d'un texte à côté (le
+taux d'une conversion : « 10 images/s »). Le champ est contrôlé : le parent reçoit le texte écrit et l'unité demandée,
+et convertit lui-même la valeur. Il MUST se poser dans une fenêtre, sur la surface comme sur le verre, et tenir à
+360 px. La page `?kit` MUST le montrer.
+
+#### Scenario: Passer en images
+- **WHEN** un `UnitInput` « 2 » en « s » reçoit un clic sur son unité
+- **THEN** son parent reçoit l'unité « images » et y montre « 20 » ; l'unité dit « images »
+
 ## MODIFIED Requirements
 
 ### Requirement: Contrôles sur le verre

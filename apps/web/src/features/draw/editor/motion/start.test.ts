@@ -64,7 +64,8 @@ describe('« Faire évoluer »', () => {
     on(store, frames[0], frames[1]);
     evolve(store, id);
     const view = levelDoc(store.getState());
-    expect(framesToAdd(view, 1, 100, FULL_PROFILE)).toEqual({ wanted: 9, fit: 9 });
+    expect(framesToAdd(view, 10, 100, FULL_PROFILE)).toEqual({ wanted: 9, fit: 9 }); // 10 frames covered
+    expect(framesToAdd(view, 2, 100, FULL_PROFILE)).toEqual({ wanted: 1, fit: 1 });
     expect(answerEvolve(store, { count: 9, ms: 100 })).toBe(true);
     const s = store.getState();
     const all = frameIds(levelDoc(s));
@@ -86,7 +87,7 @@ describe('« Faire évoluer »', () => {
 
   test('the frames that fit: never past the profile’s limit', () => {
     const view = animatedDoc(FULL_PROFILE.animation!.frames - 3);
-    expect(framesToAdd(view, 1, 100, FULL_PROFILE).fit).toBe(3);
+    expect(framesToAdd(view, 10, 100, FULL_PROFILE).fit).toBe(3);
   });
 });
 

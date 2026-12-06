@@ -1,9 +1,41 @@
-// ?kit: Field around a TextInput or a Select — with a help, with an error, mono.
+// ?kit: Field around a TextInput or a Select — with a help, with an error, mono; a UnitInput (seconds ⇄ frames, its
+// rate beside it).
 import { useState } from 'react';
-import { Field, InputGroup, Select, TextInput } from '../../../design';
+import { Field, InputGroup, Select, TextInput, UnitInput } from '../../../design';
 
-export const title = 'Field, TextInput, InputGroup, Select';
+export const title = 'Field, TextInput, InputGroup, UnitInput, Select';
 export const order = 10;
+
+const NAME = 'Durée de l’évolution';
+const UNITS = [
+  { value: 's', label: 's' },
+  { value: 'frames', label: 'images' },
+] as const;
+type Unit = (typeof UNITS)[number]['value'];
+
+/** A length in seconds or frames at 10 per second: the unit's click converts it. */
+function Length() {
+  const [unit, setUnit] = useState<Unit>('s'),
+    [text, setText] = useState('2');
+  const n = Number(text.replace(',', '.')) || 0;
+  return (
+    <Field as="div" label="Durée de l’évolution">
+      <UnitInput
+        inputMode="decimal"
+        aria-label={NAME}
+        value={text}
+        onChange={setText}
+        units={UNITS}
+        unit={unit}
+        onUnit={u => {
+          setText(u === 'frames' ? String(Math.round(n * 10)) : String(n / 10).replace('.', ','));
+          setUnit(u);
+        }}
+        aside="10 images/s"
+      />
+    </Field>
+  );
+}
 
 const THEMES = [
   { value: 'auto', label: 'Système' },
@@ -39,6 +71,7 @@ export default function Fields() {
           <TextInput placeholder="cadenas ouvert, rouge" />
         </InputGroup>
       </Field>
+      <Length />
       <Field label="Thème">
         <Select value={theme} onChange={setTheme} options={THEMES} />
       </Field>

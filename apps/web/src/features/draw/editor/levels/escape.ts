@@ -9,10 +9,17 @@ import type { EditorStore } from '../store/store';
 const OPEN =
   '[role="menu"], [role="dialog"], [role="alertdialog"], [aria-expanded="true"]:not(.draw-layers-fold), .draw-layerbox.is-open';
 
+/** True when something over the editor is open: Escape is its own (it closes it), the editor neither deselects nor
+ *  leaves a level — deselecting could unmount the open piece (the banner's menus) before it sees the key, which then
+ *  closed the whole panel. */
+export function escapeOpen(root: HTMLElement | null): boolean {
+  return !!root?.ownerDocument.querySelector(OPEN);
+}
+
 /** Called on the editor's Escape before it deselects: true when it went up one level (the key is taken). */
 export function escapeLeaves(store: EditorStore, root: HTMLElement | null): boolean {
   const s = store.getState();
   if (!s.level.length || s.selection.length || s.notice || s.stroke) return false;
-  if (root?.ownerDocument.querySelector(OPEN)) return false;
+  if (escapeOpen(root)) return false;
   return s.leaveLevel();
 }

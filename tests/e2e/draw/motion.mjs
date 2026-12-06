@@ -39,8 +39,8 @@ const menu = frame => ({
   pressed: name =>
     frame
       .getByRole('group', { name: 'Sens' })
-      .getByRole('menuitem', { name, exact: true })
-      .getAttribute('aria-pressed'),
+      .getByRole('menuitemradio', { name, exact: true })
+      .getAttribute('aria-checked'),
   turns: () => frame.getByRole('group', { name: 'Tours' }).locator('output').innerText(),
 });
 
@@ -59,7 +59,7 @@ async function rotation(p, app, banner) {
     (await m.pressed('horaire')) === 'true' && (await m.turns()) === '0',
     `draw: the passage starts clockwise, no extra turn (${await m.turns()})`,
   );
-  await p.frame.getByRole('menuitem', { name: 'antihoraire' }).click();
+  await p.frame.getByRole('menuitemradio', { name: 'antihoraire' }).click();
   await p.frame.getByRole('menuitem', { name: 'Un tour de plus' }).click();
   await p.frame.getByRole('menuitem', { name: 'Un tour de plus' }).click();
   check(
@@ -101,7 +101,7 @@ async function roundTrip(p, app, banner) {
     (await refused.isDisabled()) || (await refused.getAttribute('aria-disabled')) === 'true',
     'draw: with the scope « Sélection » on one frame, « Aller-retour » is greyed',
   );
-  await scope.getByRole('menuitem', { name: 'Toutes', exact: true }).click();
+  await scope.getByRole('menuitemradio', { name: 'Toutes', exact: true }).click();
   await p.frame.getByRole('menuitem', { name: /^Aller-retour/ }).click();
   check(
     await until(async () => (await counter(app)).endsWith('/ 18')),
@@ -124,7 +124,7 @@ async function roundTrip(p, app, banner) {
   );
   await shot(p.page, '79c-draw-evolution-roundtrip');
   await more.click();
-  await scope.getByRole('menuitem', { name: 'Sélection', exact: true }).click();
+  await scope.getByRole('menuitemradio', { name: 'Sélection', exact: true }).click();
   await more.click(); // closes it
 }
 

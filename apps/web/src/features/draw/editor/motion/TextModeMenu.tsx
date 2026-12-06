@@ -3,7 +3,7 @@
 // more than numbers change), « Machine à écrire », « Fondu », « Brouillage » —, one step each. Compact: « Texte ▾ ».
 import type { Id } from '@slopesque/draw';
 import { useState } from 'react';
-import { Button, Icon, Menu, MenuItem, Popover } from '../../../../design';
+import { Button, Icon, Menu, MenuItem, MenuSection, Popover } from '../../../../design';
 import { useEditorStore } from '../store/context';
 import { TEXT_ORDER, TEXT_WORDS, textWords, type TextChoice } from './model';
 import { setPassageOf } from './start';
@@ -44,21 +44,22 @@ export function TextModeMenu({
       }
     >
       <Menu side="bottom" label="Texte" className="draw-banner-menu">
-        <p className="draw-strip-menu-head">Texte</p>
-        {TEXT_ORDER.map(m => (
-          <MenuItem
-            key={m}
-            checked={m === text.mode}
-            disabled={m === 'count' && !text.count}
-            tip={m === 'count' && !text.count ? 'Seuls des nombres peuvent changer' : undefined}
-            onClick={() => {
-              setPassageOf(store, layer, k, { mode: m });
-              setOpen(false);
-            }}
-          >
-            {m === 'auto' ? `${TEXT_WORDS.auto} (${TEXT_WORDS[text.plays]})` : TEXT_WORDS[m]}
-          </MenuItem>
-        ))}
+        <MenuSection title="Texte">
+          {TEXT_ORDER.map(m => (
+            <MenuItem
+              key={m}
+              checked={m === text.mode}
+              disabled={m === 'count' && !text.count}
+              tip={m === 'count' && !text.count ? 'Seuls des nombres peuvent changer' : undefined}
+              onClick={() => {
+                setPassageOf(store, layer, k, { mode: m });
+                setOpen(false);
+              }}
+            >
+              {m === 'auto' ? `${TEXT_WORDS.auto} (${TEXT_WORDS[text.plays]})` : TEXT_WORDS[m]}
+            </MenuItem>
+          ))}
+        </MenuSection>
       </Menu>
     </Popover>
   );

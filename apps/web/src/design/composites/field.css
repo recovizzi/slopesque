@@ -31,12 +31,12 @@ input[type='range']:focus {
   flex: 1;
   min-width: 0;
 }
-.field > span {
+.field > span:first-child {
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--muted);
 }
-.field > span small {
+.field > span:first-child small {
   font-weight: 400;
 }
 input.mono {

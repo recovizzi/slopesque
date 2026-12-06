@@ -1,11 +1,10 @@
-// The DrawEngine on Fabric.js 7 (design.md § 6): the interactive canvas — its canvases made by Fabric and put into the
-// editor's host, sized to it × devicePixelRatio (retina scaling) —, what is painted around the layers (painting.ts:
-// the board, the rest of the project around a composition, an evolving layer's way), the layers reconciled with the
-// level shown on its frame (scene.ts), the view (view.ts), the selection's gestures (gestures.ts), the pointer
-// (pointer.ts), the points mode (points.ts), the writing of a text (text.ts), what a tool previews (preview.ts) and
-// what lies at a point (probe.ts). One write direction: the engine reports, the editor writes the document, `show`
-// brings the objects in line.
-import { ActiveSelection, Canvas, FabricObject } from 'fabric';
+// The DrawEngine on Fabric.js 7 (design.md § 6): the interactive canvas (canvas.ts: Fabric's, the chosen layer keeping
+// the grab; sized to its host × devicePixelRatio), what is painted around the layers (painting.ts: the board, the rest
+// of the project around a composition, an evolving layer's way), the layers reconciled with the level shown on its
+// frame (scene.ts), the view (view.ts), the selection's gestures (gestures.ts), the pointer (pointer.ts), the points
+// mode (points.ts), the writing of a text (text.ts), what a tool previews (preview.ts), what lies at a point
+// (probe.ts). One write direction: the engine reports, the editor writes the document, `show` aligns the objects.
+import { ActiveSelection, FabricObject } from 'fabric';
 import type { DrawDocument, Guide, Id, Pt, TextLayer } from '@slopesque/draw';
 import type {
   ChosenNode,
@@ -21,6 +20,7 @@ import type {
 } from '../engine/types';
 import type { DrawBlobs } from '../types';
 import type { BuildContext } from './build';
+import { DrawCanvas } from './canvas';
 import type { CellCache } from './frames';
 import { attachGestures } from './gestures';
 import { handles } from './handles';
@@ -29,13 +29,13 @@ import { attachPainting } from './painting';
 import { attachPointer, cursorOf } from './pointer';
 import { PointsMode } from './points';
 import { PreviewLayers } from './preview';
-import { hitLayer, sampleColour } from './probe';
+import { grabLayer, hitLayer, sampleColour } from './probe';
 import { LayerScene } from './scene';
 import { TextWriter } from './text';
 import { FabricView } from './view';
 
 export class FabricEngine implements DrawEngine {
-  private canvas: Canvas | null = null;
+  private canvas: DrawCanvas | null = null;
   private scene: LayerScene | null = null;
   private fview: FabricView | null = null;
   private points: PointsMode | null = null;
@@ -74,7 +74,7 @@ export class FabricEngine implements DrawEngine {
   mount(host: HTMLElement, theme: EngineTheme) {
     this.colours = theme;
     Object.assign(FabricObject.ownDefaults, handles(theme));
-    const canvas = new Canvas(undefined, {
+    const canvas = new DrawCanvas(undefined, {
       width: host.clientWidth,
       height: host.clientHeight,
       enableRetinaScaling: true,
@@ -127,7 +127,7 @@ export class FabricEngine implements DrawEngine {
     });
     this.points = new PointsMode(canvas, this.scene, {
       now: () => ({ mode: this.current, space: this.held, doc: this.doc, wanted: this.wanted, theme: this.colours }),
-      hit: p => this.hit(p),
+      grab: p => (this.scene && this.doc ? grabLayer(this.scene, this.doc, p, this.wanted) : null),
       emit: f => this.each(f),
     });
     this.writer = new TextWriter(canvas, this.scene, {

@@ -16,17 +16,19 @@ export const EVOLUTION_HELP: HelpSection = {
         <b>étapes</b> : le <b>Début</b>, l’image courante (ou la première de la sélection de la frise), et la <b>Fin</b>
         , la dernière de la sélection, où l’éditeur saute. Sur la Fin, déplace, agrandis, tourne, recolore : les images
         entre les deux sont <b>calculées</b>. Un dessin fixe devient d’abord une animation d’une seconde, dix images. Si
-        l’évolution couvrirait moins de 3 images, « Ajouter des images » en propose (10, 15 ou 25 par seconde). Un seul
-        calque à la fois.
+        l’évolution couvrirait moins de 3 images, « Ajouter des images » en propose (10, 15 ou 25 par seconde). Un clic
+        sur l’unité de la durée (« s ») la dit en images, la valeur convertie, pour régler une évolution courte image
+        par image. Un seul calque à la fois.
       </p>
       <TrajectoryExample />
       <p>
         Le <b>bandeau</b> au-dessus du dessin montre les étapes (« ◆ Début », « 2 », « Fin ◆ ») : un clic y va. Sur une
         étape, le dessin montre la trajectoire, l’autre étape en transparence et le bord du dessin. Les <b>◆</b> sont
         aussi sur la barre de plage du calque : on les glisse vers une autre image, un clic sur celle de l’image
-        courante ouvre ses options. <b>Enchaîner</b> ajoute un passage après la Fin : on choisit son nombre d’images
-        (celui du passage d’avant au départ), la frise s’allonge s’il le faut, la Fin devient « 2 » et la nouvelle Fin
-        part du même état. ✕ supprime l’évolution, le calque garde l’état de l’image courante.
+        courante ouvre ses options. <b>Enchaîner</b> ajoute un passage après la Fin : on choisit sa longueur en images
+        (celle du passage d’avant au départ) ou en secondes, à la fréquence de l’évolution, rappelée, la frise s’allonge
+        s’il le faut, la Fin devient « 2 » et la nouvelle Fin part du même état. ✕ supprime l’évolution, le calque garde
+        l’état de l’image courante.
       </p>
       <p>
         L’<b>amorti</b> (« Douce ▾ ») règle l’allure du passage d’une étape à la suivante, chacun avec sa petite courbe

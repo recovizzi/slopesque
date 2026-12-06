@@ -66,7 +66,7 @@ describe('the banner', () => {
     fireEvent.click(within(bar()).getByRole('button', { name: 'Amorti : Régulière' }));
     const menu = screen.getByRole('menu', { name: 'Passage' });
     expect(
-      within(menu)
+      within(within(menu).getByRole('group', { name: 'Amorti' }))
         .getAllByRole('menuitemradio')
         .map(i => i.textContent),
     ).toEqual(['Douce', 'Régulière', 'Accélère', 'Ralentit', 'Rebond', 'D’un coup']);
@@ -81,7 +81,9 @@ describe('the banner', () => {
     const { store, id } = ballon();
     fireEvent.click(within(bar()).getByRole('button', { name: 'Amorti : Régulière' }));
     const menu = screen.getByRole('menu', { name: 'Passage' });
-    fireEvent.click(within(menu).getByRole('menuitem', { name: 'antihoraire' }));
+    expect(within(menu).getByRole('group', { name: 'Rotation' })).toBeTruthy();
+    expect(within(menu).getByRole('menuitemradio', { name: 'horaire' }).getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(within(menu).getByRole('menuitemradio', { name: 'antihoraire' }));
     expect(keyOf(store, id).spin).toBe('ccw');
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'Un tour de plus' }));
     expect(keyOf(store, id).turns).toBe(1);

@@ -1,5 +1,5 @@
 // The gliding indicator (openspec add-draw-app, ui-library « Indicateur qui glisse »), inside the library only: the
-// accent round under a group's pressed button (`aria-pressed="true"`), shared by Toolbar (`glide`) and Segmented
+// accent round under a group's pressed button (`aria-pressed="true"`; Segmented: its chosen option), shared by Toolbar (`glide`) and Segmented
 // (`tone="glass"`). When the pressed button changes, the round glides from the old one to the new one: its edge ahead
 // first, the other following with a slight overshoot (glide-motion.ts). Only `transform` (and its `opacity`, when no
 // button is pressed) moves: three pieces — two round caps and the band between them — drawn as a pill. Under
@@ -38,9 +38,9 @@ const same = (a: Box, b: Box) =>
 const still = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Puts the round under the pressed button; `move`: glide there from where it is (else: jump). */
-function place(mark: HTMLElement, s: Glide, move: boolean) {
+function place(mark: HTMLElement, s: Glide, move: boolean, pressed: string) {
   const group = mark.parentElement,
-    item = group?.querySelector<HTMLElement>(PRESSED);
+    item = group?.querySelector<HTMLElement>(pressed);
   if (!group || !item) {
     mark.style.opacity = '0';
     s.box = null;
@@ -66,22 +66,23 @@ function place(mark: HTMLElement, s: Glide, move: boolean) {
   s.start = now;
 }
 
-/** The ref of the group's <GlideMark> (`on`: the group glides; off, the round stays hidden). */
-export function useGlide(on: boolean): RefObject<HTMLSpanElement | null> {
+/** The ref of the group's <GlideMark> (`on`: the group glides; off, the round stays hidden); `pressed`: the selector
+ *  of the item it lies under (Segmented: its chosen option, whatever role its options have). */
+export function useGlide(on: boolean, pressed = PRESSED): RefObject<HTMLSpanElement | null> {
   const mark = useRef<HTMLSpanElement>(null),
     state = useRef<Glide>({ box: null, from: null, start: 0, running: [] });
   // after every render of the group: its pressed button may have changed
   useLayoutEffect(() => {
-    if (mark.current && on) place(mark.current, state.current, true);
+    if (mark.current && on) place(mark.current, state.current, true, pressed);
   });
   // its size changes (the panel, a font): the round follows at once
   useEffect(() => {
     const el = mark.current?.parentElement;
     if (!on || !el || typeof ResizeObserver !== 'function') return;
-    const watch = new ResizeObserver(() => mark.current && place(mark.current, state.current, false));
+    const watch = new ResizeObserver(() => mark.current && place(mark.current, state.current, false, pressed));
     watch.observe(el);
     return () => watch.disconnect();
-  }, [on]);
+  }, [on, pressed]);
   return mark;
 }
 

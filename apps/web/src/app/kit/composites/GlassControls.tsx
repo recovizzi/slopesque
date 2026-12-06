@@ -2,7 +2,8 @@
 // Dessin's pasteboard: one rule for every piece — the glass's colours (glass.css). A Menu opened from a glass Toolbar
 // (the tools' « ⋯ »: dark, its text light, the active tool ticked in an accent disc), a Menu tone="glass" opened from a
 // round button on the glass (the grid's), toggles pressed on the glass (the accent, their icon in --accent-text), and
-// a glass panel's controls (Switch, Checkbox, Segmented, a ghost Button, a field).
+// a glass panel's controls (Switch, Checkbox, Segmented, a ghost Button, a field), and a menu in titled sections led
+// by a choice (MenuSection, a Segmented in the menu: the strip's « ⋯ »).
 import { useState } from 'react';
 import {
   Button,
@@ -11,6 +12,7 @@ import {
   IconButton,
   Menu,
   MenuItem,
+  MenuSection,
   Popover,
   Segmented,
   Switch,
@@ -105,6 +107,54 @@ function GridMenu() {
   );
 }
 
+const SCOPES = [
+  { value: 'frame', label: 'Image' },
+  { value: 'selection', label: 'Sélection' },
+  { value: 'all', label: 'Toutes' },
+] as const;
+
+/** The strip's « ⋯ »: « Appliquer à » (a choice in the menu, its round gliding), the frames' actions, « Ordre ». */
+function SectionsMenu() {
+  const [open, setOpen] = useState(true);
+  const [scope, setScope] = useState<(typeof SCOPES)[number]['value']>('selection');
+  return (
+    <Popover
+      open={open}
+      onClose={() => setOpen(false)}
+      trigger={
+        <IconButton
+          icon="more"
+          label="Actions sur les images"
+          shape="round"
+          tone="glass"
+          tip
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        />
+      }
+    >
+      <Menu label="Actions sur les images" tone="glass">
+        <MenuSection title="Appliquer à">
+          <Segmented menu tone="glass" size="xs" value={scope} onChange={setScope} options={[...SCOPES]} />
+        </MenuSection>
+        <MenuSection title="Images 8 → 20">
+          <MenuItem icon="copy" onClick={() => setOpen(false)}>
+            Dupliquer les images 8 → 20
+          </MenuItem>
+          <MenuItem icon="trash" onClick={() => setOpen(false)}>
+            Supprimer les images 8 → 20
+          </MenuItem>
+        </MenuSection>
+        <MenuSection title="Ordre">
+          <MenuItem onClick={() => setOpen(false)}>Inverser</MenuItem>
+          <MenuItem onClick={() => setOpen(false)}>Aller-retour</MenuItem>
+        </MenuSection>
+      </Menu>
+    </Popover>
+  );
+}
+
 function Pressed() {
   const [bold, setBold] = useState(true),
     [pick, setPick] = useState(true);
@@ -152,6 +202,11 @@ export default function GlassControls() {
       <KitItem label="Menu tone glass, depuis un IconButton rond de verre enfoncé">
         <div className="kit-glass-room is-above">
           <GridMenu />
+        </div>
+      </KitItem>
+      <KitItem label="Menu en sections, mené par un choix (Segmented menu, son rond qui glisse)">
+        <div className="kit-glass-room is-above is-tall">
+          <SectionsMenu />
         </div>
       </KitItem>
       <KitItem label="IconButton enfoncés sur le verre">

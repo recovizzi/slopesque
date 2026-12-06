@@ -38,6 +38,15 @@ describe('Segmented', () => {
     expect(pressed[0].classList.contains('on')).toBe(true);
     expect(screen.getAllByRole('button').map(b => b.tabIndex)).toEqual([-1, 0, -1]);
   });
+  test('a short label read by its name: « 10 » is « 10 images par seconde »', async () => {
+    const onChange = vi.fn();
+    const options = ['10', '15'].map(f => ({ value: f, label: f, name: `${f} images par seconde` }));
+    render(<Segmented value="10" onChange={onChange} label="Images par seconde" options={options} />);
+    const fifteen = screen.getByRole('button', { name: '15 images par seconde' });
+    expect(fifteen.textContent).toBe('15');
+    await userEvent.click(fifteen);
+    expect(onChange).toHaveBeenCalledWith('15');
+  });
   test('the arrows choose the next option, skip a disabled one, go round; Home and End', async () => {
     function Values() {
       const [v, setV] = useState('90');

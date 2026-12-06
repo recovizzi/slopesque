@@ -69,23 +69,28 @@ describe('choosing frames', () => {
     expect(within(strip).getByText('5 → 7')).toBeTruthy();
   });
 
-  test('the « ⋯ »: Ajouter, Dupliquer, Durée, the titled « Ordre » group, then Garder, Supprimer', () => {
+  test('the « ⋯ » in sections: Appliquer à; Images 2 → 4 (Ajouter, Dupliquer, Durée, Garder, Supprimer); Ordre', () => {
     const { cell, strip } = mount(6);
     press(cell(2));
     press(cell(4), true);
     fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur les images' }));
     const menu = screen.getByRole('menu', { name: 'Actions sur les images' });
-    const texts = [...menu.querySelectorAll('p, [role^="menuitem"]')]
-      .filter(e => !e.closest('[role="group"]'))
-      .map(e => e.textContent ?? '');
-    const at = (re: RegExp) => texts.findIndex(t => re.test(t));
-    expect(texts[0]).toBe('Images 2 → 4');
-    expect(
-      [/^Ajouter/, /^Dupliquer/, /^Durée/, /^Ordre$/, /^Inverser/, /^Aller-retour/, /^Une image sur deux/].map(at),
-    ).toEqual([1, 2, 3, 4, 5, 6, 7]);
-    expect(at(/^Garder seulement/)).toBe(8);
-    expect(at(/^Supprimer/)).toBe(9);
-    expect(menu.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Appliquer à'); // the scope heads it
+    const sections = [...menu.querySelectorAll<HTMLElement>('.menu-section')];
+    expect(sections.map(e => e.querySelector('.menu-section-title')?.textContent)).toEqual([
+      'Appliquer à',
+      'Images 2 → 4',
+      'Ordre',
+    ]);
+    const items = (e: HTMLElement) => [...e.querySelectorAll('[role^="menuitem"]')].map(b => b.textContent ?? '');
+    expect(items(sections[0])).toEqual(['Image', 'Sélection', 'Toutes']); // the scope heads it
+    expect(items(sections[1]).map(t => t.split(' ')[0])).toEqual([
+      'Ajouter',
+      'Dupliquer',
+      'Durée…',
+      'Garder',
+      'Supprimer',
+    ]);
+    expect(items(sections[2]).map(t => t.split(' ')[0])).toEqual(['Inverser', 'Aller-retour', 'Une']);
   });
 
   test('the scope in the « ⋯ »: Sélection at the opening; Image and Toutes label and aim the actions', () => {
@@ -97,15 +102,15 @@ describe('choosing frames', () => {
       return within(screen.getByRole('menu', { name: 'Actions sur les images' }));
     };
     let menu = open();
-    expect(menu.getByRole('menuitem', { name: 'Sélection' }).getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(menu.getByRole('menuitem', { name: 'Image' }));
+    expect(menu.getByRole('menuitemradio', { name: 'Sélection' }).getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(menu.getByRole('menuitemradio', { name: 'Image' }));
     expect(store.getState().scope).toBe('frame');
     expect(menu.getByRole('menuitem', { name: /Supprimer l’image 2/ })).toBeTruthy();
-    fireEvent.click(menu.getByRole('menuitem', { name: 'Toutes' }));
+    fireEvent.click(menu.getByRole('menuitemradio', { name: 'Toutes' }));
     expect(menu.getByRole('menuitem', { name: /Supprimer les images 1 → 8/ })).toBeTruthy();
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
     menu = open();
-    expect(menu.getByRole('menuitem', { name: 'Toutes' }).getAttribute('aria-pressed')).toBe('true');
+    expect(menu.getByRole('menuitemradio', { name: 'Toutes' }).getAttribute('aria-checked')).toBe('true');
     expect(store.getState().frameKeys).toEqual({ a: f[1], b: f[4] }); // the selection itself is untouched
   });
 
@@ -194,13 +199,14 @@ describe('the scope at any width', () => {
     const menu = screen.getByRole('menu', { name: 'Actions sur les images' });
     const choice = within(menu).getByRole('group', { name: 'Appliquer à' });
     expect(menu.querySelector('[role="group"]')).toBe(choice); // the head of the menu
+    expect(choice.querySelector('.seg-group.on-glass.in-menu')).not.toBeNull(); // a segmented control, its round gliding
     expect(
       within(choice)
-        .getAllByRole('menuitem')
+        .getAllByRole('menuitemradio')
         .map(b => b.textContent),
     ).toEqual(['Image', 'Sélection', 'Toutes']);
-    expect(within(choice).getByRole('menuitem', { name: 'Sélection' }).getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(within(choice).getByRole('menuitem', { name: 'Toutes' }));
+    expect(within(choice).getByRole('menuitemradio', { name: 'Sélection' }).getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(within(choice).getByRole('menuitemradio', { name: 'Toutes' }));
     expect(store.getState().scope).toBe('all');
     expect(within(strip).getByRole('note', { name: 'Portée : Toutes' })).toBeTruthy();
     expect(more.getAttribute('data-tip')).toBe('Actions sur les images — portée : Toutes');
@@ -213,7 +219,7 @@ describe('« Aussi sur »', () => {
     press(cell(2));
     press(cell(4), true);
     fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur les images' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Image' })); // the scope, at the head of the « ⋯ »
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Image' })); // the scope, at the head of the « ⋯ »
     fireEvent.click(screen.getByRole('menuitem', { name: /Durée/ }));
     const window = screen.getByRole('dialog');
     fireEvent.change(within(window).getByRole('textbox'), { target: { value: '300' } });

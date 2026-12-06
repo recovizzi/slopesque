@@ -1,12 +1,14 @@
-// « Ajouter des images » (spec « Évolution : faire évoluer un calque », scenario « Trop peu d'images »): « Faire
-// évoluer » on fewer than 3 frames asks for frames first — a length (1 s by default) at 10 (the default), 15 or 25
-// frames per second, inserted after the « Début », the « Fin » on the last of them, within the strip's limits (the
+// « Ajouter des images » (spec « Évolution : faire évoluer un calque », scenario « Trop peu d'images », « Image par
+// image »): « Faire évoluer » on fewer than 3 frames asks for frames first — a length (1 s by default; a click on its
+// unit says it in frames, the value converted: LengthField.tsx) at 10 (the default), 15 or 25 frames per second, the
+// « Début » counted, inserted after the « Début », the « Fin » on the last of them, within the strip's limits (the
 // window says how many still fit) — or « Garder ces images » (the evolution on the frames it had, when there is one
 // after the « Début »). One step either way (motion/start.ts); open while the store's `evolveAsk` is set.
 import { MOTION_FPS } from '@slopesque/draw';
 import { useState } from 'react';
-import { Button, Field, InputGroup, Modal, ModalButtons, Note, Segmented, Stack, TextInput } from '../../../../design';
+import { Button, Field, Modal, ModalButtons, Note, Segmented, Stack } from '../../../../design';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { frenchNumber, LengthField, lengthBounds, useLength } from './LengthField';
 import { answerEvolve, framesToAdd } from './start';
 
 type Fps = `${(typeof MOTION_FPS)[number]['fps']}`;
@@ -18,14 +20,20 @@ export function AddFramesWindow() {
   const ask = useEditor(s => s.evolveAsk);
   const view = useDoc();
   const profile = useEditor(s => s.profile);
-  const [text, setText] = useState('1');
+  const length = useLength({ value: 1, unit: 's' });
   const [fps, setFps] = useState<Fps>('10');
   if (!ask || !profile.animation) return null;
+  const rate = Number(fps);
   const ms = MOTION_FPS.find(f => `${f.fps}` === fps)?.ms ?? 100;
-  const seconds = Number(text.replace(',', '.'));
   const longest = profile.animation.ms / 1000;
-  const valid = Number.isFinite(seconds) && seconds > 0 && seconds <= longest;
-  const { wanted, fit } = framesToAdd(view, valid ? seconds : 1, ms, profile);
+  // the frames the evolution covers, the « Début » counted: 2 at least (one added), at most the timeline's length
+  const limits = { min: 2, max: Math.floor(longest * rate) };
+  const v = length.value;
+  const valid =
+    length.unit === 's'
+      ? Number.isFinite(v) && v > 0 && v <= longest
+      : Number.isInteger(v) && v >= limits.min && v <= limits.max;
+  const { wanted, fit } = framesToAdd(view, valid ? length.frames(rate) : rate, ms, profile);
   const close = () => store.setState({ evolveAsk: null });
   return (
     <Modal
@@ -42,24 +50,32 @@ export function AddFramesWindow() {
     >
       <Stack gap={3}>
         <p className="modal-text">L’évolution ne couvrirait que {images(ask.covers)}.</p>
-        <Field label="Durée de l’évolution" error={valid ? null : `De 0,1 à ${longest} s`}>
-          <InputGroup addon="s">
-            <TextInput
-              inputMode="decimal"
-              value={text}
-              autoFocus
-              onFocus={e => e.currentTarget.select()}
-              onChange={e => setText(e.currentTarget.value)}
-            />
-          </InputGroup>
-        </Field>
-        <Segmented
-          label="Images par seconde"
-          value={fps}
-          onChange={setFps}
-          options={MOTION_FPS.map(f => ({ value: `${f.fps}` as Fps, label: `${f.fps} images par seconde` }))}
-          wrap
+        <LengthField
+          label="Durée de l’évolution"
+          length={length}
+          fps={rate}
+          limits={limits}
+          error={
+            valid
+              ? null
+              : length.unit === 's'
+                ? `De 0,1 à ${frenchNumber(longest)} s`
+                : lengthBounds('frames', rate, limits)
+          }
         />
+        <Field as="div" label="Images par seconde">
+          <Segmented
+            label="Images par seconde"
+            fill
+            value={fps}
+            onChange={setFps}
+            options={MOTION_FPS.map(f => ({
+              value: `${f.fps}` as Fps,
+              label: `${f.fps}`,
+              name: `${f.fps} images par seconde`,
+            }))}
+          />
+        </Field>
         <Note tone={fit < wanted ? 'alert' : undefined} size="sm">
           {fit === 0
             ? 'Aucune image de plus ne tient dans la frise'

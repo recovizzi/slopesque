@@ -118,7 +118,7 @@ describe('a layer’s frames entries', () => {
     const name = doc.layers[1].name;
     const strip = screen.getByRole('region', { name: 'Frise des images' });
     fireEvent.click(within(strip).getByRole('button', { name: 'Actions sur les images' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Toutes' })); // the scope, at the head of the « ⋯ »
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Toutes' })); // the scope, at the head of the « ⋯ »
     fireEvent.keyDown(screen.getByRole('menu', { name: 'Actions sur les images' }), { key: 'Escape' });
     fireEvent.click(
       within(openMenu(name)).getByRole('menuitem', { name: 'Mixer dans l’animation (toutes les images)' }),

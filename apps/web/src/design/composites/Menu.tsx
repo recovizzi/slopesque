@@ -4,7 +4,10 @@
 // (Home, End) go from one item to the next; Escape and a click outside are the Popover's. An item: MenuItem (an icon,
 // a text; `checked`: one choice of a set — a sort —, `menuitemradio` with its tick, `.menu-check`; `disabled`; `tip`: its tooltip — the library's, HoverTip — and its description for screen readers: a disabled
 // item with a tip says why, and stays reachable by the pointer and the keyboard (`aria-disabled`, its click ignored);
-// `keys`: its keyboard shortcut, at its right in a `<kbd>` (`.menu-keys`)).
+// `keys`: its keyboard shortcut, at its right in a `<kbd>` (`.menu-keys`)). MenuSection: its items under a short,
+// discreet title (`.menu-section`, `.menu-section-title`), a group named by it; a section with no item is not shown
+// (an owner's items that render nothing: a profile without the feature). A choice among a few in a menu: a Segmented
+// with `menu` (its options the menu's radio items).
 // Props: label (its accessible name), side, tone, className (placement, a hook for the e2e: `.choice-menu`), children.
 // `side="free"`: placed by its owner (FloatingMenu). `tone="glass"`: opened from a button on the glass but not inside
 // it (a round IconButton tone="glass"), the glass's colours (`.glass-tone`, glass.css: dark, its text light, its tick
@@ -107,6 +110,19 @@ export function MenuItem({
         </span>
       )}
     </>
+  );
+}
+
+/** A titled section of a Menu: its title, then its items (MenuItem, a Segmented with `menu`, a row of them). */
+export function MenuSection({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div className="menu-section" role="group" aria-labelledby={id}>
+      <p id={id} className="menu-section-title">
+        {title}
+      </p>
+      {children}
+    </div>
   );
 }
 

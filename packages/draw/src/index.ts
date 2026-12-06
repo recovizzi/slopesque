@@ -144,6 +144,7 @@ export * from './anim/text-motion.js';
 export { mixLayer, mixTransform, type Drawn, type Mixed, type MixContext } from './anim/interpolate.js';
 export * from './anim/frame-edit.js';
 export * from './ops/motion.js';
+export * from './ops/length.js';
 export * from './anim/admission.js';
 export * from './anim/import.js';
 export { muxAnimatedWebp, readStillWebp, WebpMuxError } from './anim/webp-mux.js';

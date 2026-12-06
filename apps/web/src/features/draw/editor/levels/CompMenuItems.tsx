@@ -1,11 +1,12 @@
-// The compositions' entries of a layer's « ⋯ » (spec « Composition : créer », « le temps », « mixer et figer »), at its
-// head: for a composition, « Ouvrir la composition », « En boucle » / « Une fois (puis la dernière image) » (the one
-// it plays checked) and « Figer en images »; for other layers, « Animer ce calque » (one) or « Animer ensemble »
-// (several), greyed with its reason when it can't be done (« 3 niveaux de composition au plus », « Plages
-// différentes »…; a canvas too large: offered, its note proposing « Réduire à 800 px »). Nothing without
-// compositions in the profile. Each entry closes the menu as it acts.
-import { composeRefusal, planFreeze, type Id } from '@slopesque/draw';
-import { MenuItem } from '../../../../design';
+// The compositions' entries of a layer's « ⋯ » (spec « Composition : créer », « le temps », « mixer et figer »): in its
+// « Animation » section, for a composition « Ouvrir la composition » and « Figer en images », for other layers
+// « Animer ce calque » (one) or « Animer ensemble » (several), greyed with its reason when it can't be done (« 3
+// niveaux de composition au plus », « Plages différentes »…; a canvas too large: offered, its note proposing « Réduire
+// à 800 px »), each closing the menu as it acts; and its « Lecture » section (`CompPlayback`, a composition alone):
+// « En boucle | Une fois », one choice (the tip of « Une fois »: « puis la dernière image »), the menu left open.
+// Nothing without compositions in the profile.
+import { composeRefusal, planFreeze, type Id, type Playback } from '@slopesque/draw';
+import { MenuItem, MenuSection, Segmented } from '../../../../design';
 import { measureText } from '../fonts/measure';
 import { MIX_REASONS } from '../layers/model';
 import { refusalLabel } from '../overlay/LimitNote';
@@ -32,12 +33,6 @@ export function CompMenuItems({ ids, onDone }: { ids: readonly Id[]; onDone: () 
         <MenuItem icon="layers" onClick={go(() => openComp(store, one.id))}>
           Ouvrir la composition
         </MenuItem>
-        <MenuItem checked={one.playback === 'loop'} onClick={go(() => playCompAs(store, one.id, 'loop'))}>
-          En boucle
-        </MenuItem>
-        <MenuItem checked={one.playback === 'once'} onClick={go(() => playCompAs(store, one.id, 'once'))}>
-          Une fois (puis la dernière image)
-        </MenuItem>
         <MenuItem icon="film" disabled={!!why} tip={why ?? undefined} onClick={go(() => freezeComp(store, one.id))}>
           Figer en images
         </MenuItem>
@@ -50,5 +45,32 @@ export function CompMenuItems({ ids, onDone }: { ids: readonly Id[]; onDone: () 
     <MenuItem icon="layers" disabled={!!why} tip={why ?? undefined} onClick={go(() => composeLayers(store, ids))}>
       {ids.length > 1 ? 'Animer ensemble' : 'Animer ce calque'}
     </MenuItem>
+  );
+}
+
+const PLAYBACKS: { value: Playback; label: string; title: string }[] = [
+  { value: 'loop', label: 'En boucle', title: 'En boucle' },
+  { value: 'once', label: 'Une fois', title: 'Une fois (puis la dernière image)' },
+];
+
+/** The « Lecture » section of a composition's « ⋯ » (one composition chosen; nothing otherwise). */
+export function CompPlayback({ ids }: { ids: readonly Id[] }) {
+  const store = useEditorStore();
+  const doc = useDoc();
+  const profile = useEditor(s => s.profile);
+  const one = ids.length === 1 ? doc.layers.find(l => l.id === ids[0]) : undefined;
+  if (!profile.comp || !profile.animation || one?.kind !== 'comp') return null;
+  return (
+    <MenuSection title="Lecture">
+      <Segmented
+        menu
+        tone="glass"
+        size="xs"
+        label="En boucle ou une fois"
+        options={PLAYBACKS}
+        value={one.playback}
+        onChange={v => playCompAs(store, one.id, v)}
+      />
+    </MenuSection>
   );
 }

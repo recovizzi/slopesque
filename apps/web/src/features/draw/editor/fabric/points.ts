@@ -3,7 +3,8 @@
 // Fabric's path controls: the nodes are the document's (corner, smooth, symmetric; a compound vector's every path;
 // a shape's own path), and an edit is the model's operation. A press on a node or a handle chooses the node and drags
 // it: the layer follows live (the scene shows the edited document) and the release reports the edit; a double-click
-// on a segment adds a node there; a press elsewhere chooses the layer under it (or none). The pen's preview shows its
+// on a segment adds a node there; a press elsewhere chooses the layer it takes (the chosen one within its bounds,
+// even under another: probe.ts grabLayer; else the one under it, or none). The pen's preview shows its
 // nodes the same way. Geometry in ../engine/nodes.ts; colours: the theme's.
 import type { Canvas, TPointerEventInfo } from 'fabric';
 import type { DrawDocument, Id, Pt } from '@slopesque/draw';
@@ -43,7 +44,8 @@ export interface PointsHost {
     wanted: readonly Id[];
     theme: EngineTheme | null;
   };
-  hit(p: Pt): Id | null;
+  /** The layer a press at `p` takes (the chosen one first). */
+  grab(p: Pt): Id | null;
   emit(f: (l: EngineEvents) => void): void;
 }
 
@@ -99,7 +101,7 @@ export class PointsMode {
       this.grab = { ...grab, from: p };
       return this.chooseAndTell(grab.node);
     }
-    const id = this.host.hit(p);
+    const id = this.host.grab(p);
     this.chooseAndTell(null);
     const wanted = this.host.now().wanted;
     if (!(id && wanted.length === 1 && wanted[0] === id)) this.host.emit(l => l.selection?.(id ? [id] : []));

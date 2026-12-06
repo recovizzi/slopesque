@@ -112,6 +112,22 @@ describe('Popover and Menu', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
     expect(menu()).toBeNull();
   });
+  test('kept in view while its trigger is; its trigger scrolled out of the page, it stays by it', async () => {
+    const at = { popover: 700, menu: 740 };
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const top = this.classList.contains('menu') ? at.menu : this.classList.contains('popover') ? at.popover : 0;
+      return DOMRect.fromRect({ x: 20, y: top, width: 100, height: 100 });
+    });
+    const { unmount } = render(<Plus onPick={vi.fn()} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
+    expect(menu()!.style.translate).not.toBe(''); // moved back into the view
+    unmount();
+    Object.assign(at, { popover: innerHeight + 1200, menu: innerHeight + 1240 });
+    render(<Plus onPick={vi.fn()} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
+    expect(menu()!.style.translate).toBe('');
+    vi.restoreAllMocks();
+  });
   test('Escape closes it', async () => {
     render(<Plus onPick={vi.fn()} />);
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }));

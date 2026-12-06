@@ -80,7 +80,7 @@ describe('entering and leaving', () => {
     act(() => engine().emit(l => l.doubleClick?.({ p: { x: 100, y: 100 }, id: inner })));
     expect(trail()).toHaveLength(3);
     act(() => engine().emit(l => l.selection?.([levelView(doc, [outer, inner])!.layers[0].id])));
-    await escape();
+    expect(await escape()).toBe(true); // deselecting takes it: the panel stays
     expect(engine().selected).toEqual([]);
     expect(trail()).toHaveLength(3);
     expect(await escape()).toBe(true); // taken: the panel's own Escape never closes the panel
@@ -100,5 +100,19 @@ describe('entering and leaving', () => {
     await escape();
     expect(screen.queryByRole('menu')).toBeNull();
     expect(trail()).not.toBeNull();
+  });
+
+  test('Échap with a layer chosen and a menu open closes the menu only: the layer stays chosen', async () => {
+    const { doc } = nested();
+    const { engine, escape } = mount(doc);
+    act(() => engine().emit(l => l.selection?.([doc.layers[1].id])));
+    fireEvent.click(screen.getByRole('button', { name: 'Plus d’outils' }));
+    expect(screen.getByRole('menu')).toBeTruthy();
+    await escape();
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(engine().selected).toEqual([doc.layers[1].id]);
+    expect(await escape()).toBe(true); // then it deselects, the key taken
+    expect(engine().selected).toEqual([]);
+    expect(await escape()).toBe(false); // nothing left: the key goes on to the panel
   });
 });

@@ -1,5 +1,5 @@
 /* Popover and Menu: the wrapper of a button and what it opens (.popover), the menu itself (.menu, above its button;
-   .menu.bottom below it; .menu.right at its right, tops aligned; .menu.free placed by its owner: in a FloatingMenu, .floating-menu) and its items (buttons, an icon and a text; disabled: faded, its tip saying why; checked: its tick, .menu-check). No custom
+   .menu.bottom below it; .menu.right at its right, tops aligned; .menu.free placed by its owner: in a FloatingMenu, .floating-menu) and its items (buttons, an icon and a text; disabled: faded, its tip saying why; checked: its tick, .menu-check); its titled sections (.menu-section, .menu-section-title: hidden with no item). No custom
    property. */
 .popover {
   position: relative;
@@ -75,4 +75,24 @@
 .menu svg.menu-check {
   margin-left: auto;
   color: var(--accent);
+}
+/* a titled section: its title small and faded, a thin line between two sections; empty, not shown */
+.menu-section {
+  display: flex;
+  flex-direction: column;
+}
+.menu-section:not(:has([role^='menuitem'])) {
+  display: none;
+}
+.menu-section + .menu-section {
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.menu-section-title {
+  margin: 0;
+  padding: var(--space-2) var(--space-5) var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--muted);
 }
