@@ -339,6 +339,15 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             reader/ — le lecteur par sources : registerReaderSource / openReader (une source rend son document dans
             ReaderFrame ; `chat` : chat-reader.tsx), l'aperçu à part ; DocReaderHost ne nomme aucune fonctionnalité —,
             DocCard (la carte dans le chat), convert.ts (éditeur ↔ document v1))
+            proposals/ (les Propositions, add-proposals-app : ProposalsApp — la liste d'un salon, 20 par page, « Par date » /
+            « Par couronnes » —, ProposalCard (DocCardView + couronnes), Rating (CrownRating et ses mots : la moyenne
+            des autres n'arrive qu'après mon avis, règle 4), reader.tsx (source `proposal` du lecteur : `proposal:get`,
+            suivi en direct, « Modifier » et « Supprimer » de l'auteur pendant 15 min), Write (DocEditor monté avec
+            PROPOSAL_PROFILE, brouillon et brouillon de modification en mémoire de l'application : `edit.ts`), csv.ts
+            (export, formules neutralisées), list.ts (règles pures : pages, évènements en direct, rien ne bouge sous
+            le pointeur), store.ts (la liste partagée entre l'application et le lecteur), open.ts (`openApp('proposals',
+            { open | edit })`) ; le direct : l'évènement `proposal` de net.ts passe par app/proposal-live.ts ; la ligne
+            du chat : chat/messages/ProposalLine.tsx)
 lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), durées (time.ts), liens, emoji, appareil,
             caches, géométrie, IndexedDB (idb.ts : notre enveloppe à promesses), sortie du son du panneau (sound-output.ts : un AudioContext partagé, le gain général),
             messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,

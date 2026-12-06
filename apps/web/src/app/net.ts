@@ -6,6 +6,7 @@ import {
   type Ack,
   type UploadResult,
   type EffectView,
+  type ProposalEvent,
   type FatalReason,
   type ServerVersions,
   type GifRef,
@@ -17,6 +18,7 @@ import {
   type RoomState,
   type SequencedEvent,
 } from '@slopesque/shared';
+import { emitProposal } from './proposal-live';
 import { useStore } from './store';
 import { EXT_VERSION } from './version';
 import { playEffect } from '../fx';
@@ -79,6 +81,7 @@ export function connect() {
     if (useStore.getState().apply(e) === 'gap') void join(useStore.getState().device.roomKey, true);
   });
   s.on('fx', (e: EffectView) => playEffect(e)); // /effet: played at once, not kept
+  s.on('proposal', (e: ProposalEvent) => emitProposal(e)); // the Propositions app's live list, not kept either
   s.on('room-gone', () => set({ room: null, roomStatus: 'unknown' }));
   s.on('state', (st: RoomState) => {
     const had = useStore.getState().room;
