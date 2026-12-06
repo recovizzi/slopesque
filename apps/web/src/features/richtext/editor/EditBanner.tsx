@@ -1,14 +1,18 @@
-// Editing a document sent (openspec: add-richtext-app, « Modifier un document envoyé »): the banner over the page —
-// « Modifier le document envoyé · envoyé à 14:02 · modifiable encore 12 min · tout le salon verra « modifié » » —,
-// « Annuler » (asks first once something changed: the draft set aside comes back) and « Enregistrer ».
+// Editing something sent (openspec: add-richtext-app, « Modifier un document envoyé »): the banner a host puts over the
+// editor's page, in its profile's words — « Modifier le document envoyé · envoyé à 14:02 · modifiable encore 12 min ·
+// tout le salon verra « modifié » » —, « Annuler » (asks first once something changed: the draft set aside comes
+// back) and the main action (« Enregistrer »), greyed with its reason.
 import { useState } from 'react';
-import { useServerNow } from '../../app/hooks';
-import { Button, ConfirmDialog, Note, Timestamp } from '../../design';
-import { minutesLeft } from './model';
-import type { DocEditing } from './open';
+import { useServerNow } from '../../../app/hooks';
+import { Button, ConfirmDialog, Note, Timestamp } from '../../../design';
+import { minutesLeft } from '../model';
+import type { DocEditorWords } from './profile';
 
 interface Props {
-  editing: DocEditing;
+  words: Pick<DocEditorWords, 'actionEditing' | 'edit'>;
+  /** When it was sent, until when its save is accepted (ms, the server's clock). */
+  at: number;
+  until: number;
   /** The room where it was sent is not this one. */
   elsewhere: boolean;
   changed: boolean;
@@ -18,18 +22,19 @@ interface Props {
   onSave: () => void;
 }
 
-export function EditBanner({ editing, elsewhere, changed, reason, busy, onCancel, onSave }: Props) {
+export function EditBanner({ words, at, until, elsewhere, changed, reason, busy, onCancel, onSave }: Props) {
   const now = useServerNow(5000);
-  const left = minutesLeft(editing.until, now);
+  const left = minutesLeft(until, now);
+  const w = words.edit;
   const [asking, setAsking] = useState(false);
   return (
     <Note as="div" tone={left && !elsewhere ? 'note' : 'alert'} className="rt-banner">
       <span className="rt-banner-text">
-        <strong>Modifier le document envoyé</strong> · envoyé à <Timestamp at={editing.at} /> ·{' '}
+        <strong>{w.title}</strong> · {w.sentAt} <Timestamp at={at} /> ·{' '}
         {elsewhere
-          ? 'il est dans un autre salon : reviens-y pour l’enregistrer'
+          ? w.elsewhere
           : left
-            ? `modifiable encore ${left} min · tout le salon verra « modifié »`
+            ? `modifiable encore ${left} min · ${w.seen}`
             : 'le temps de modification est passé'}
       </span>
       <span className="rt-banner-actions">
@@ -46,7 +51,7 @@ export function EditBanner({ editing, elsewhere, changed, reason, busy, onCancel
             if (!reason) onSave();
           }}
         >
-          Enregistrer
+          {words.actionEditing}
         </Button>
       </span>
       {asking && (
@@ -59,7 +64,7 @@ export function EditBanner({ editing, elsewhere, changed, reason, busy, onCancel
             onCancel();
           }}
         >
-          Le document envoyé reste tel quel ; ton brouillon revient.
+          {w.keep}
         </ConfirmDialog>
       )}
     </Note>

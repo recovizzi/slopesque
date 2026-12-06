@@ -123,7 +123,12 @@ test('a click on a picture opens it, named after its author; a sticker is no but
   expect(document.querySelector('[data-msg="2"] .msg-open')).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: "Ouvrir l'image en grand" }));
   expect(screen.getByRole('dialog', { name: 'Image de Léa' })).toBeTruthy();
-  expect(useStore.getState().viewer).toMatchObject({ id: 1, part: 'media', leaving: false });
+  expect(useStore.getState().viewer).toMatchObject({
+    room: 'ABCD-EFGH',
+    source: 'chat',
+    key: { id: 1, part: 'media' },
+    leaving: false,
+  });
 });
 
 test('Escape fades it out, then it is gone', async () => {

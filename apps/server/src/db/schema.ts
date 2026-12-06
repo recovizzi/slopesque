@@ -73,7 +73,7 @@ export const media = pgTable(
   'media',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    usage: text('usage').notNull(), // emoji, sticker, photo, chat, poll, card, preview
+    usage: text('usage').notNull(), // emoji, sticker, photo, chat, poll, card, preview, proposal
     sha256: text('sha256').notNull(),
     bucket: text('bucket').notNull(),
     objectKey: text('object_key').notNull(),
@@ -91,7 +91,8 @@ export const media = pgTable(
     stillKey: text('still_key'),
     stillBytes: integer('still_bytes'),
     createdAt: at('created_at'),
-    // chat images: 7 days after the last sending; a poll's: while it lasts; a card's freed: 6 hours (a deal keeps it)
+    // chat images: 7 days after the last sending; a poll's: while it lasts; a card's freed: 6 hours (a deal keeps it);
+    // a proposition's: 7 days as a draft, none once published (kept while shown)
     expiresAt: timestamp('expires_at', { withTimezone: true }),
   },
   t => [uniqueIndex('media_usage_sha').on(t.usage, t.sha256)],
@@ -120,7 +121,8 @@ export const roomMembers = pgTable(
 
 /** The chat (30 days). kind: text, system, media, vote, credit, poll, removed (a picture its author took off, no text
  *  left: `media_kind` says what it was; add-message-edit), doc (a Texte riche document: its whole text in `text`, the
- *  document and its mentions in `data`; add-richtext-app); `data` holds a vote's, a credit change's or a poll
+ *  document and its mentions in `data`; add-richtext-app), proposal (the line of a published proposition, from its
+ *  author: a ProposalMessageData in `data`; add-proposals-app); `data` holds a vote's, a credit change's or a poll
  *  continued in the chat (its answers: the server shows them only once it is closed). */
 export const messages = pgTable(
   'messages',
@@ -270,3 +272,6 @@ export const adminLog = pgTable('admin_log', {
 });
 
 export const now = sql`now()`;
+
+// the Propositions' tables (add-proposals-app), in their own file
+export * from './proposals-schema.js';

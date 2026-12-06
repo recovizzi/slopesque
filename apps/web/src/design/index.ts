@@ -22,6 +22,7 @@ export { Switch, type SwitchProps } from './primitives/Switch';
 export { Chip, type ChipProps } from './primitives/Chip';
 export { Counter, type CounterProps, type CounterTone } from './primitives/Counter';
 export { Crown, type CrownProps } from './primitives/Crown';
+export { CrownRating, type CrownRatingProps } from './primitives/CrownRating';
 export { Divider, type DividerProps } from './primitives/Divider';
 export { Dot, type DotProps } from './primitives/Dot';
 export { Choice, type ChoiceProps } from './composites/Choice';

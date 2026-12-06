@@ -66,8 +66,15 @@ export class ChatRoom {
     return r;
   }
 
+  /** The message a player answers: never a proposition's line (add-proposals-app: it is not quoted as a message). */
+  private async answerable(rt: RoomRt, replyTo: number | null) {
+    if (replyTo !== null && (await this.chat.find(rt.room.id, replyTo))?.kind === 'proposal')
+      throw new UserError('Cette ligne ne peut pas être citée.');
+  }
+
   /** A player's message (and the message it answers). */
   async post(rt: RoomRt, from: string, text: string, replyTo: number | null, claims: readonly MentionClaim[]) {
+    await this.answerable(rt, replyTo);
     const data = await this.mentions(rt, from, text, claims);
     const message = await this.chat.send(rt.room.id, from, text, replyTo, 'text', null, data);
     this.events.emit(rt, { type: 'message', message });
@@ -85,6 +92,7 @@ export class ChatRoom {
     text: string,
     claims: readonly MentionClaim[],
   ) {
+    await this.answerable(rt, replyTo);
     const data = await this.mentions(rt, from, text, claims);
     const message = await this.chat.sendMedia(rt.room.id, from, kind, pic, { replyTo, text, data });
     this.events.emit(rt, { type: 'message', message });
@@ -99,6 +107,7 @@ export class ChatRoom {
     text: string,
     claims: readonly MentionClaim[],
   ) {
+    await this.answerable(rt, replyTo);
     const data = await this.mentions(rt, from, text, claims);
     const message = await this.chat.sendGif(rt.room.id, from, gif, { replyTo, text, data });
     this.events.emit(rt, { type: 'message', message });

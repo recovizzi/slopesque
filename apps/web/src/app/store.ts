@@ -12,17 +12,10 @@ import type {
   ServerVersions,
 } from '@slopesque/shared';
 import type { ToastItem } from '../design';
+import type { ViewerTarget } from '../features/chat/viewer/sources';
 import { saveDevice, type Device } from '../lib/device';
 
 type Conn = 'idle' | 'connecting' | 'ok' | 'reconnecting' | 'offline';
-/** The picture the image viewer shows (openspec: add-image-viewer): its room, its message and which of its pictures
- *  (its own, its link preview's, or a document's n-th: `doc:n`); `leaving` while it fades out. */
-export interface ViewerTarget {
-  room: string;
-  id: number;
-  part: 'media' | 'preview' | `doc:${number}`;
-  leaving: boolean;
-}
 /** Why the room isn't shown: loading, no room chosen, pending (an admin must create it), unknown key, server down. */
 export type RoomStatus = 'none' | 'loading' | 'ok' | 'pending' | 'unknown' | 'offline';
 
@@ -38,7 +31,7 @@ interface State {
   versions: ServerVersions | null; // the server's version, the oldest extension it accepts, where to update
   note: string; // a short message under the chat, to me only: a command's answer, an error of an action in the chat
   toasts: ToastItem[]; // the Toasts at the bottom of the panel: errors of my actions outside the chat (fail())
-  viewer: ViewerTarget | null; // the image viewer, open over the panel
+  viewer: ViewerTarget | null; // the image viewer, open over the panel: its picture (features/chat/viewer/sources.ts)
   setDevice(p: Partial<Device>): void;
   set(p: Partial<Omit<State, 'set' | 'setDevice' | 'apply' | 'prependPage' | 'fail' | 'toast' | 'dropToast'>>): void;
   /** An error the server gave to an action made outside the chat (settings, account, the host's role, a move at a

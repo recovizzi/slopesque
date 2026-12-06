@@ -103,7 +103,7 @@ test('the card: title, summary, first lines, thumbnail, marked when it mentions 
   expect(container.querySelector('[data-msg="1"]')!.classList.contains('is-mention')).toBe(true);
   expect(card.textContent).not.toContain('Modifier');
   act(() => (card.querySelector('.rt-card-actions button') as HTMLButtonElement).click());
-  expect(useDocReader.getState().target).toEqual({ kind: 'read', room: 'ABCD-EFGH', id: 1 });
+  expect(useDocReader.getState().target).toEqual({ kind: 'read', source: 'chat', key: { room: 'ABCD-EFGH', id: 1 } });
   const reader = document.querySelector('.rt-reader')!;
   expect(reader.querySelector('.rt-title')!.textContent).toBe('Règles');
   expect((reader.querySelector('.rt-task input') as HTMLInputElement).disabled).toBe(true);

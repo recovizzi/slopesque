@@ -2,10 +2,10 @@
 // text.
 import { NodeViewWrapper, type ReactNodeViewProps } from '@tiptap/react';
 import { RichText } from '../../../design';
-import { useCustomEmoji } from '../useDocContext';
+import { useRoomEmoji } from './room';
 
 export function EmojiView({ node }: ReactNodeViewProps) {
-  const custom = useCustomEmoji();
+  const custom = useRoomEmoji();
   return (
     <NodeViewWrapper as="span" className="rt-emoji">
       <RichText text={`:${String(node.attrs.name)}:`} custom={custom} links={false} />

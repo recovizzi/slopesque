@@ -70,9 +70,11 @@ test('the preview shows the alignments, and its links go through the chat’s me
   };
   useStore.setState({ account: { id: 'lea', name: 'Léa' } as AccountView, room: room as RoomState });
   const open = vi.spyOn(window, 'open').mockImplementation(() => null);
-  act(() => openPreview({ doc, pictures: {} }, { label: 'Envoyer dans le chat', reason: null, run: () => undefined }));
+  const action = { label: 'Envoyer dans le chat', reason: null, run: () => undefined };
+  act(() => openPreview({ doc, pictures: {} }, action, 'Tel que le salon le lira'));
   render(<DocReaderHost />);
   const reader = document.querySelector('.rt-reader')!;
+  expect(reader.textContent).toContain('Tel que le salon le lira');
   expect(reader.querySelector('p.rt-p.align-center')!.textContent).toBe('Bienvenue');
   expect(reader.querySelector('h2.rt-h1.align-right')!.textContent).toBe('Manche 1');
   expect(reader.querySelector('td.align-right')!.textContent).toBe('12');

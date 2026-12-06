@@ -10,7 +10,8 @@ import { media, messages, reactions, stickers } from '../db/schema.js';
 import type { MediaService } from '../media/media.service.js';
 import { docOf, messageView, quote, type Row } from './message-views.js';
 
-const pictureOf = (shown: ReturnType<MediaService['shown']>, full: boolean): DocPicture => ({
+/** A stored picture as a document shows it (`full`: with its large version, an image's; a sticker has none). */
+export const pictureOf = (shown: ReturnType<MediaService['shown']>, full: boolean): DocPicture => ({
   src: shown.src,
   full: full ? shown.full : null,
   w: shown.w,

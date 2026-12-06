@@ -6,7 +6,7 @@
 import { useRef, useState } from 'react';
 import { Meter, Segmented, Switch } from '../../../../design';
 import { OutputCard } from './OutputCard';
-import { saveAs } from './download';
+import { saveAs } from '../../../../lib/save-file';
 import {
   ANIMATED_SVG,
   ANIMATED_VALUES,

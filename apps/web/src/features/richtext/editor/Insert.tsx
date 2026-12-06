@@ -4,15 +4,13 @@
 // chooser or the picker.
 import type { Editor } from '@tiptap/core';
 import { useRef } from 'react';
-import { useStore } from '../../../app/store';
 import { Button, FileInput, Floating, FloatingMenu, ImageGrid, MenuItem, Note, PanelHead } from '../../../design';
 import { EmojiPicker } from '../../chat/emoji/EmojiPicker';
 import { GifPicker } from '../../chat/gifs/GifPicker';
 import { openLibrary } from '../../stickers/open';
 import { addEmoji, addGif, addImages, addSticker } from './media';
 import { askPick, endPick, usePick } from './picks';
-
-const NONE: never[] = [];
+import { useRoomStickers } from './room';
 
 export function Insert({ editor }: { editor: Editor }) {
   const file = useRef<HTMLInputElement>(null),
@@ -34,7 +32,7 @@ export function Insert({ editor }: { editor: Editor }) {
 
 function Picker({ editor, onImage }: { editor: Editor; onImage: (at: number) => void }) {
   const pick = usePick(s => s.pick);
-  const stickers = useStore(s => s.room?.stickers ?? NONE);
+  const stickers = useRoomStickers();
   if (!pick) return null;
   const { anchor, at } = pick;
   if (pick.kind === 'replace' && at !== null)

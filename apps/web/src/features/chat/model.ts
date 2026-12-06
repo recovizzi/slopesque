@@ -12,6 +12,7 @@ import {
   type MemberView,
   type Mention,
   type MessageView,
+  type ProposalMessageData,
   type Quote,
   type RoomState,
 } from '@slopesque/shared';
@@ -34,14 +35,25 @@ export const inScope = (m: MessageView, scope: string | null | undefined) => !m.
 export const freshCount = (list: MessageView[], seen: number, scope: string | null | undefined) =>
   list.filter(m => m.id > seen && inScope(m, scope)).length;
 
-type LineKind = 'vote' | 'poll' | 'credit' | 'system' | 'message';
-/** What a line of the chat is: a vote, a poll of the chat, a change of social credit, a line of the room, or a
- *  player's message. */
+type LineKind = 'vote' | 'poll' | 'credit' | 'proposal' | 'system' | 'message';
+
+/** A proposition's publication line read safely (null: not one, or without what opens it). Its mentions are those
+ *  of its text, like a message's (mentionMarks). */
+export function proposalDataOf(m: Pick<MessageView, 'kind' | 'data'>): ProposalMessageData | null {
+  if (m.kind !== 'proposal' || !m.data) return null;
+  const p = (m.data as { proposal?: Partial<ProposalMessageData['proposal']> }).proposal;
+  if (!p || !Number.isInteger(p.id) || typeof p.title !== 'string') return null;
+  return { proposal: { id: p.id!, title: p.title }, mentions: mentionsOf(m.data) };
+}
+
+/** What a line of the chat is: a vote, a poll of the chat, a change of social credit, a proposition's publication
+ *  (openspec: add-proposals-app), a line of the room, or a player's message. */
 export function lineKind(m: MessageView): LineKind {
   if (m.kind === 'vote' && m.data?.vote) return 'vote';
   if (m.kind === 'poll' && m.data?.chatPoll) return 'poll';
   if (m.kind === 'credit' && m.data) return 'credit';
-  if (m.from === null || m.kind === 'system') return 'system';
+  if (proposalDataOf(m)) return 'proposal';
+  if (m.from === null || m.kind === 'system' || m.kind === 'proposal') return 'system'; // a proposal line without its data: as a line of the room
   return 'message';
 }
 

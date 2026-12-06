@@ -6,16 +6,19 @@ import {
   type Ack,
   type UploadResult,
   type EffectView,
+  type ProposalEvent,
   type FatalReason,
   type ServerVersions,
   type GifRef,
   type Hello,
+  type Intent,
   type IntentArgs,
   type IntentName,
   type IntentResults,
   type RoomState,
   type SequencedEvent,
 } from '@slopesque/shared';
+import { emitProposal } from './proposal-live';
 import { useStore } from './store';
 import { EXT_VERSION } from './version';
 import { playEffect } from '../fx';
@@ -78,6 +81,7 @@ export function connect() {
     if (useStore.getState().apply(e) === 'gap') void join(useStore.getState().device.roomKey, true);
   });
   s.on('fx', (e: EffectView) => playEffect(e)); // /effet: played at once, not kept
+  s.on('proposal', (e: ProposalEvent) => emitProposal(e)); // the Propositions app's live list, not kept either
   s.on('room-gone', () => set({ room: null, roomStatus: 'unknown' }));
   s.on('state', (st: RoomState) => {
     const had = useStore.getState().room;
@@ -153,11 +157,12 @@ export async function checkCode(
   }
 }
 
-type Usage = 'chat' | 'sticker' | 'emoji' | 'photo' | 'poll';
+/** What a picture sent is for (the server's usages: its format, its bucket, its life). */
+export type UploadUsage = Intent<'media:ticket'>['usage'];
 /** Sends a picture: its format read from its bytes (refused by name), a still picture above 4096 px reduced and one
  *  above 50 MB compressed on the device (lib/image-file.ts; refused for its weight when it can't be), a ticket over the WebSocket, then the file as the body of POST /api/media (the server converts
  *  it for its usage and keeps one copy per file). */
-export async function upload(usage: Usage, file: Blob): Promise<UploadResult> {
+export async function upload(usage: UploadUsage, file: Blob): Promise<UploadResult> {
   const sniffed = await sniffFile(file);
   const refused = refusal(sniffed);
   if (refused) return { ok: false, error: refused };

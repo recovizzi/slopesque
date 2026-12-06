@@ -63,7 +63,7 @@ export function harness(base: number) {
   type Player = Awaited<ReturnType<typeof player>>;
 
   /** A new picture each time: its upload for `usage`. */
-  async function upload(p: Player, usage: 'chat' | 'sticker' | 'emoji') {
+  async function upload(p: Player, usage: 'chat' | 'sticker' | 'emoji' | 'proposal') {
     const [r, g, b] = [0, 0, 0].map(() => Math.floor(Math.random() * 256)) as [number, number, number];
     const body = await sharp({ create: { width: 64, height: 48, channels: 3, background: { r, g, b } } })
       .png()

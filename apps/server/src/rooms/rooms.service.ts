@@ -14,6 +14,7 @@ export type AdminNotice =
   | { type: 'code-reset'; accountId: string }
   | { type: 'room-changed'; key: string }
   | { type: 'message-removed'; roomId: string; id: number }
+  | { type: 'proposal-removed'; roomId: string; id: number }
   | { type: 'members-changed'; roomId: string };
 
 @Injectable()

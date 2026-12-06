@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { checkMentions } from './mentions.js';
-import { checkDoc, docChars, docMedia, docSummary, docText, docTitle, renameEmojiInDoc } from './rich-doc-text.js';
+import {
+  cardBlocks,
+  checkDoc,
+  docChars,
+  docLinks,
+  docMedia,
+  docSummary,
+  docText,
+  docTitle,
+  renameEmojiInDoc,
+} from './rich-doc-text.js';
 import {
   RICH_DOC_LIMITS,
   emptyDoc,
@@ -89,6 +99,32 @@ describe('docText', () => {
   it('gives a special mention as a special claim', () => {
     const d = doc(p({ type: 'mention', attrs: { id: 'everyone', label: 'everyone' } }));
     expect(docText(d).claims).toEqual([{ special: 'everyone', at: 0 }]);
+  });
+});
+
+describe('cardBlocks', () => {
+  const rule = { type: 'horizontalRule' } as const;
+  const long = doc(image(), p(t('a')), rule, p(t('b')), p(t('c')), p(t('d')), p(t('e')));
+  it('takes the first four blocks of text, no media, no separator', () => {
+    expect(cardBlocks(long)).toEqual([p(t('a')), p(t('b')), p(t('c')), p(t('d'))]);
+  });
+  it('takes `max` at most, and none for a document of media only', () => {
+    expect(cardBlocks(long, 2)).toEqual([p(t('a')), p(t('b'))]);
+    expect(cardBlocks(doc(image()))).toEqual([]);
+  });
+});
+
+describe('docLinks', () => {
+  const link = (text: string, href: string): DocText => ({
+    type: 'text',
+    text,
+    marks: [{ type: 'link', attrs: { href } }],
+  });
+  it('lists every link once, in its order, in lists and quotes too', () => {
+    const quote: DocBlock = { type: 'blockquote', content: [p(link('b', 'https://b.fr'))] };
+    const d = doc(p(link('a', 'https://a.fr'), t(' et '), link('a2', 'https://a.fr')), quote, p(t('rien')));
+    expect(docLinks(d)).toEqual(['https://a.fr', 'https://b.fr']);
+    expect(docLinks(doc(p(t('sans lien'))))).toEqual([]);
   });
 });
 

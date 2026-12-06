@@ -79,7 +79,8 @@ rooms/        le noyau des salons : il ne nomme aucune activité ni aucun jeu (s
   room-host.service.ts l'hôte : le premier joueur, donné, pris avec /hote, vote d'hôte
   social-credit.service.ts /credit-social (sa ligne écrite par ChatService.sendCredit)
   room-state.service.ts l'état complet (RoomState) d'un joueur
-  admin-notices.service.ts les avis de la console (LISTEN : salon supprimé, code remplacé, message retiré, resync)
+  admin-notices.service.ts les avis de la console (LISTEN : salon supprimé, code remplacé, message retiré,
+                     proposition retirée, resync)
   rooms.gateway.ts   les intentions des salons, chacune droit à son service
 activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/ et cards/ : <nom>.activity.ts) + au
               besoin <nom>.gateway.ts (ses intentions ; le chat n'en a pas : ses intentions sont dans chat/)
@@ -89,7 +90,14 @@ activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/
               par message, réarmés au démarrage du serveur, une vue par joueur par `emitEach` et
               `ChatService.views(rows, moi)`) et `PollDrafts` (la construction d'un sondage) ; plus d'activité Sondage
               (remove-poll-activity)
-  richtext/   les documents du Texte riche (add-richtext-app) : `doc:post`, `doc:edit-open`, `doc:edit` (`ChatDocs`)
+  richtext/   les documents du Texte riche (add-richtext-app) : `doc:post`, `doc:edit-open`, `doc:edit` (`ChatDocs`) ;
+              `DocPrep` : la préparation d'un document (limites, liens, images de l'usage de l'hôte, stickers,
+              mentions relabellisées, `@everyone` / `@activity` si l'hôte les permet), partagée avec proposals/
+  proposals/  les Propositions (add-proposals-app), un module sans activité : `proposal:*` (`ProposalsService`), la
+              règle 4 par `Proposals.ratingOf` sur chaque vue (l'export seul porte toutes les moyennes), la fenêtre de
+              `message-edit.ts`, la ligne du chat (un message `proposal` de l'auteur, ses mentions), l'évènement non
+              numéroté `proposal` fait pour chaque joueur (`RoomEvents.sendEach`) ; proposal-store.ts (les tables,
+              `removeProposal` partagé avec la console), proposal-views.ts (carte, vue entière, ligne CSV, ligne du chat)
   cards/      la table commune (places, robots, rythme, exclusion) + tdc/ tarot/ holdem/ coinche/ (chacun ses options) ;
               seating.ts : qui s'assied (`TableSeating` : sa place d'abord, la file d'attente d'une table pleine
               assise à la donne suivante — jamais au Hold'em —, un autre nombre de places par `Table.resize`, tout
@@ -110,7 +118,8 @@ accounts/ media/ cache/ storage/ health/   un module par domaine (service, contr
               libheif-js, BMP par bmp-ts), convert.ts (la boucle qualité puis taille), formats.ts (les usages, les
               deux tailles du chat), download.ts (WebP, PNG, GIF) ; banc d'essai : scripts/bench-images.mjs
 unread/       POST /api/unread : le compte de la bulle de l'icône de l'extension, panneau fermé (add-unread-badge)
-admin/        les commandes de la console (admin.ts) : salons, comptes, modération, exploitation
+admin/        les commandes de la console (admin.ts) : salons, comptes, modération (dont les propositions),
+              exploitation
 external/ db/ config/   GIF, aperçus et la page du lecteur YouTube du chat (/embed/youtube/:id ; dans ChatModule),
                         Postgres et configuration (modules globaux)
 console.module.ts   ce qu'utilise la console d'admin (admin.ts) : comptes, lignes des salons, messages, images…
@@ -236,8 +245,10 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
   tokens/     tokens.css (les jetons : couleurs, espacements, rayons, textes, profondeurs --z-*, teintes, durées), base.css
   primitives/ un élément sans logique d'application : Button / LinkButton, IconButton, Pressable, TextInput,
               Select, Checkbox, Switch (un interrupteur, `role="switch"`), Range, FileInput, Icon (+ icons.tsx, et
-              icons-editor, icons-media, icons-draw : les outils du Texte riche, le son, le Dessin), Avatar, Badge,
-              Counter, Crown, Chip / Dot,
+              icons-editor, icons-media, icons-draw, icons-apps : les outils du Texte riche, le son, le Dessin, les
+              applications), Avatar, Badge, Counter, Crown, CrownRating (l'envie en couronnes : 0 à 10 par
+              demi-couronnes, glissé rendu au relâcher, clavier, la moyenne des autres en or fondu et un trait ; son
+              échelle pure : crown-scale.ts), Chip / Dot,
               Stack, Thumb, Meter (valeur, parts empilées, paliers), Glass (un bloc sur la surface de verre des boutons
               ronds : l'encart et la barre de réponse de la visionneuse), VolumeGauge (la jauge du volume, verticale ou
               couchée : clic, glissé, molette, flèches ; la valeur en rouge si le son est coupé), Equalizer (les barres
@@ -279,7 +290,10 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
   cls.ts (cls, cssVars), hooks.ts, clock.ts (useNow) : sous toutes les couches ; index.ts : tout, réexporté
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
             chat/ (messages/ composer/ gifs/ emoji/ commands/ : chaque commande déclarée une fois, registry.ts ;
-            viewer/ : la visionneuse d'image ; video/ : le lecteur YouTube, gardé hors du message)
+            viewer/ : la visionneuse d'image, par sources — registerViewerSource / openViewer (sources.ts : une source
+            rend son image dans ViewerFrame, suivie en direct, avec son auteur, son heure, son texte et ses fenêtres ;
+            `chat` : chat-source.tsx, l'image d'un message, de son aperçu ou de son document, et sa barre de réponse) ;
+            ImageViewer ne nomme aucune source — ; video/ : le lecteur YouTube, gardé hors du message)
             poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
             rooms/  account/  palmares/  credit/  vote/  activity-picker/
             draw/ (Dessin, add-draw-app : editor/ — l'éditeur réutilisable, son contrat dans types.ts —, app/ —
@@ -315,17 +329,36 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             useAppRequest(id, prendre) — la demande typée par l'application elle-même (`AppRequests` augmentée dans
             son module), gardée en mémoire jusqu'à ce qu'elle la prenne, oubliée à l'annulation ou à la fermeture ;
             `ReturnPath`, la sortie de retour d'une demande)
-            richtext/ (le Texte riche, add-richtext-app : view/ — le document rendu par React, le même dans l'aperçu,
-            le lecteur et la carte ; ses tableaux dans une ScrollArea horizontale —, editor/ — l'éditeur Tiptap 3 :
-            nœuds, barre B, médias, suggestions @ et :, tableaux (vue, barre, création, collage coupé) —, reader/ —
-            le lecteur et l'aperçu —, DocCard (la carte dans le chat), convert.ts (éditeur ↔ document v1), open.ts
-            (brouillon, mise de côté, modification de 15 min))
+            richtext/ (le Texte riche, add-richtext-app, add-proposals-app : view/ — le document rendu par React, le
+            même dans l'aperçu, le lecteur et les cartes ; ses tableaux dans une ScrollArea horizontale ; DocCardView,
+            la carte présentationnelle (tête et actions de l'hôte, premières lignes, vignette) —, editor/ — l'éditeur
+            réutilisable, Tiptap 3 : DocEditor monté par un hôte avec un profil (profile.ts : titre facultatif ou
+            obligatoire, usage des images envoyées, mentions spéciales, mots ; TEXT_PROFILE) et son contrat (types.ts :
+            DraftStore — où l'hôte garde le brouillon —, l'action de l'hôte, un bandeau, la poignée DocEditorHandle
+            final/reason/clear/flush/isBlank) ; nœuds, barre B, médias, suggestions @ et :, tableaux (vue, barre,
+            création, collage coupé), pied et bandeau génériques ; le salon lu par le seul room.ts ; il n'importe
+            aucun hôte : scripts/richtext-boundaries.mjs —, app/ — l'application, hôte de l'éditeur : RichTextApp
+            (brouillon en mémoire `text`, doc:post / doc:edit), open.ts (mise de côté, modification de 15 min) —,
+            reader/ — le lecteur par sources : registerReaderSource / openReader (une source rend son document dans
+            ReaderFrame ; `chat` : chat-reader.tsx), l'aperçu à part ; DocReaderHost ne nomme aucune fonctionnalité —,
+            DocCard (la carte dans le chat), convert.ts (éditeur ↔ document v1))
+            proposals/ (les Propositions, add-proposals-app : ProposalsApp — la liste d'un salon, 20 par page, « Par date » /
+            « Par couronnes » —, ProposalCard (DocCardView + couronnes), Rating (CrownRating et ses mots : la moyenne
+            des autres n'arrive qu'après mon avis, règle 4), reader.tsx (source `proposal` du lecteur : `proposal:get`,
+            suivi en direct — live-proposal.ts —, « Modifier » et « Supprimer » de l'auteur pendant 15 min),
+            picture.tsx (source `proposal` de la visionneuse : une image de la proposition lue), Write (DocEditor monté avec
+            PROPOSAL_PROFILE, brouillon et brouillon de modification en mémoire de l'application : `edit.ts`), csv.ts
+            (export, formules neutralisées), list.ts (règles pures : pages, évènements en direct, rien ne bouge sous
+            le pointeur), store.ts (la liste partagée entre l'application et le lecteur), open.ts (`openApp('proposals',
+            { open | edit })`) ; le direct : l'évènement `proposal` de net.ts passe par app/proposal-live.ts ; la ligne
+            du chat : chat/messages/ProposalLine.tsx)
 lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), durées (time.ts), liens, emoji, appareil,
             caches, géométrie, IndexedDB (idb.ts : notre enveloppe à promesses), sortie du son du panneau (sound-output.ts : un AudioContext partagé, le gain général),
             messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
             mentions, réglage, ton — est celle de @slopesque/shared, partagée avec la bulle de l'icône)
             (sans DOM, sauf la copie de secours clipboard.ts, l'image allégée light-image.ts et image-file.ts : le
-            format d'un fichier, sa réduction avant l'envoi sur un OffscreenCanvas, l'image collée) ; comme design/,
+            format d'un fichier, sa réduction avant l'envoi sur un OffscreenCanvas, l'image collée ; save-file.ts :
+            un fichier enregistré par le navigateur, `saveAs` par le lien caché de son composant) ; comme design/,
             n'importe rien de features/ ni d'app/
 fx/         effets plein écran (canvas, éléments construits par le DOM)
 ```

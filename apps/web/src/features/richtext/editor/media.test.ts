@@ -11,8 +11,9 @@ import type { GifRef, StickerView, UploadResult } from '@slopesque/shared';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 let answer: (r: UploadResult) => void = () => {};
+const usages: string[] = [];
 vi.mock('../../../app/net', () => ({
-  upload: () => new Promise<UploadResult>(res => (answer = res)),
+  upload: (usage: string) => (usages.push(usage), new Promise<UploadResult>(res => (answer = res))),
 }));
 vi.mock('../../../lib/image-file', () => ({
   readPicture: (file: File) =>
@@ -24,6 +25,7 @@ vi.mock('../../../app/store', () => ({ useStore: { getState: () => ({ fail: (m: 
 const { DocNode, MediaNode } = await import('./nodes');
 const { addGif, addImages, addSticker, CELL_TAKEN, findUpload, kept } = await import('./media');
 const { uploadingIn } = await import('../convert');
+const { DocUpload } = await import('./extensions');
 
 const CELL = '(paragraph+ | media)';
 const td = (text: string) => ({
@@ -58,10 +60,10 @@ const content = {
   ],
 };
 let editor: Editor;
-beforeEach(() => {
-  fails.length = 0;
-  editor = new Editor({
+const makeEditor = (usage: 'chat' | 'poll' = 'chat') =>
+  new Editor({
     extensions: [
+      DocUpload(usage),
       StarterKit.configure({ document: false }),
       DocNode,
       MediaNode.extend({ addNodeView: null }),
@@ -72,6 +74,10 @@ beforeEach(() => {
     ],
     content,
   });
+beforeEach(() => {
+  fails.length = 0;
+  usages.length = 0;
+  editor = makeEditor();
 });
 afterEach(() => editor.destroy());
 
@@ -120,6 +126,14 @@ test('an image chosen in an empty cell: uploading there, then the server’s, no
     attrs: { kind: 'image', src: '/media/new', upload: null, size: 'm' },
   });
   expect(uploadingIn(editor.getJSON())).toBe(false);
+  expect(usages).toEqual(['chat']);
+});
+
+test('the usage of an upload is the editor’s (its profile’s)', async () => {
+  editor.destroy();
+  editor = makeEditor('poll');
+  await uploaded(addImages(editor, [file()]), ok('other'));
+  expect(usages).toEqual(['poll']);
 });
 
 test('an image dropped in an empty cell goes in it; in a cell with text, a word and no upload', async () => {

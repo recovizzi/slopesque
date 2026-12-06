@@ -34,6 +34,11 @@ export const HELP: Record<string, [string, string]> = {
     '<id> [--yes]',
     'supprime une création de Paquets de cartes ; les salons qui la montraient reprennent le Classique',
   ],
+  'proposals:list': ['<clé>', "les propositions d'un salon : id, titre, auteur, date, nombre d'avis"],
+  'proposals:delete': [
+    '<id> [--yes]',
+    'supprime une proposition à tout moment (modération), avec ses avis et sa ligne du chat ; ses images libérées',
+  ],
   'media:stats': ['', 'place occupée par usage, images du chat qui expirent dans les 24 h'],
   'purge:run': ['', 'lance la purge planifiée tout de suite (messages de plus de 30 jours, images expirées)'],
   'services:check': ['', 'état de Postgres, Redis, RustFS, des clés externes et de la place'],
