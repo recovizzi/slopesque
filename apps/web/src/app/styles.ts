@@ -29,6 +29,7 @@ import '../design/composites/page-card.css';
 import '../design/primitives/meter.css';
 import '../design/primitives/equalizer.css';
 import '../design/primitives/volume-gauge.css';
+import '../design/primitives/crown-rating.css';
 import '../design/composites/timer.css';
 import '../design/primitives/avatar.css';
 import '../design/composites/choice.css';
