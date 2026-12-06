@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The frame strip: only in an animated document; a click, Maj + click, « Tout »; the « ⋯ » acting on the selection;
 // the playback (fake timers) leaving the selection alone; the onion skin given to the engine; folded to a slider; its
-// menu and « Durée… » window in the glass's colours, the window out of the band.
+// menu and « Durée… » window in the glass's colours, the window out of the band; the keyboard once it has the focus.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { EditorContext } from '../store/context';
@@ -248,5 +248,35 @@ describe('« Aussi sur »', () => {
     ).toEqual(['2 → 4', 'toutes', 'Fermer']);
     fireEvent.click(within(chip).getByRole('button', { name: 'Fermer' }));
     expect(within(strip).queryByRole('group', { name: 'Aussi sur' })).toBeNull();
+  });
+});
+
+describe('the keyboard', () => {
+  test('the current frame is the stop of Tab; ← / →, Début / Fin go there, the focus following; Maj extends', () => {
+    const { cell, store, f } = mount(10);
+    expect(cell(1).tabIndex).toBe(0);
+    expect(cell(2).tabIndex).toBe(-1);
+    press(cell(5));
+    cell(5).focus();
+    const key = (k: string, shiftKey = false) => fireEvent.keyDown(document.activeElement!, { key: k, shiftKey });
+    for (let i = 0; i < 3; i++) expect(key('ArrowRight')).toBe(false); // prevented: the layers do not move
+    expect(store.getState().frame).toBe(f[7]);
+    expect(document.activeElement).toBe(cell(8));
+    expect(cell(8).tabIndex).toBe(0);
+    key('ArrowLeft');
+    expect(store.getState().frame).toBe(f[6]);
+    key('Home');
+    expect(store.getState().frame).toBe(f[0]);
+    key('ArrowLeft'); // stays at the first
+    expect(store.getState().frame).toBe(f[0]);
+    key('End');
+    expect(store.getState().frame).toBe(f[9]);
+    expect(document.activeElement).toBe(cell(10));
+    key('Home');
+    key('ArrowRight', true);
+    key('ArrowRight', true);
+    expect(store.getState().frame).toBe(f[0]);
+    expect(store.getState().frameKeys).toEqual({ a: f[0], b: f[2] });
+    expect(fireEvent.keyDown(cell(1), { key: 'b' })).toBe(true); // any other key: the editor's
   });
 });

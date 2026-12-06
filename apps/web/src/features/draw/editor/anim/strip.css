@@ -91,6 +91,11 @@
 .draw-frame.is-current {
   border-color: var(--glass-ink);
 }
+/* the strip focused (← / →, Début / Fin): a ring of accent around the current frame */
+.draw-frame:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
 .draw-frame-n,
 .draw-frame-ms {
   position: absolute;
