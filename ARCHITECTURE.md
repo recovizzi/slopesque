@@ -236,8 +236,10 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
   tokens/     tokens.css (les jetons : couleurs, espacements, rayons, textes, profondeurs --z-*, teintes, durées), base.css
   primitives/ un élément sans logique d'application : Button / LinkButton, IconButton, Pressable, TextInput,
               Select, Checkbox, Switch (un interrupteur, `role="switch"`), Range, FileInput, Icon (+ icons.tsx, et
-              icons-editor, icons-media, icons-draw : les outils du Texte riche, le son, le Dessin), Avatar, Badge,
-              Counter, Crown, Chip / Dot,
+              icons-editor, icons-media, icons-draw, icons-apps : les outils du Texte riche, le son, le Dessin, les
+              applications), Avatar, Badge, Counter, Crown, CrownRating (l'envie en couronnes : 0 à 10 par
+              demi-couronnes, glissé rendu au relâcher, clavier, la moyenne des autres en or fondu et un trait ; son
+              échelle pure : crown-scale.ts), Chip / Dot,
               Stack, Thumb, Meter (valeur, parts empilées, paliers), Glass (un bloc sur la surface de verre des boutons
               ronds : l'encart et la barre de réponse de la visionneuse), VolumeGauge (la jauge du volume, verticale ou
               couchée : clic, glissé, molette, flèches ; la valeur en rouge si le son est coupé), Equalizer (les barres
