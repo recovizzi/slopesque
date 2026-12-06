@@ -26,6 +26,16 @@
   font-size: var(--text-sm);
   font-style: italic;
 }
+/* a proposition's publication line (openspec: add-proposals-app): a line of the room that is a button, as wide as its text */
+.msg-proposal {
+  --btn-pad: var(--space-1) var(--space-3);
+  max-width: 100%;
+  height: auto;
+  font-style: inherit;
+  font-weight: inherit;
+  text-align: left;
+  white-space: normal;
+}
 /* the time under a group's last message, aligned with its text (openspec: add-message-times); as wide as its text:
    its tooltip above it */
 /* an edited message's mark at its end, « (modifié à 14:35) »: small and grey as the time (add-message-edit) */

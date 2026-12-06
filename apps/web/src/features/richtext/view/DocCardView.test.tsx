@@ -3,7 +3,7 @@
 // around the document's first lines (no media, no separator, 4 at most) and the thumbnail of its first picture; marked
 // when it begins with a table; nothing of the body when the document has neither text nor picture.
 import type { DocPicture, RichDoc } from '@slopesque/shared';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { DocCardView } from './DocCardView';
 import type { DocContext } from './DocInline';
@@ -56,4 +56,36 @@ test('a table marks it; neither text nor picture: no body', () => {
   const gone = card({ v: 1, title: 'Vide', content: [media] } as RichDoc, {});
   expect(gone.querySelector('.rt-card-body')).toBeNull();
   expect(gone.querySelector('.rt-card-actions .action-mark')).toBeTruthy();
+});
+
+test('a list’s card: the thumbnail its host gives (none, or one), the title and text open it by click and keys', () => {
+  const doc = { v: 1, title: 'Tapis', content: [p('Un')] } as RichDoc;
+  const opened: string[] = [];
+  const render1 = (thumb: { src: string; moving: boolean } | null) =>
+    render(
+      <DocCardView
+        head={<span>tête</span>}
+        doc={doc}
+        pictures={{}}
+        c={c}
+        actions={<span>pied</span>}
+        thumb={thumb}
+        className="la-liste"
+        open={{ title: <strong>Tapis</strong>, label: 'Lire Tapis', onOpen: () => opened.push('open') }}
+      />,
+    ).container.querySelector('.rt-card')!;
+  const el = render1({ src: 'https://x/t.webp', moving: false });
+  expect(el.classList.contains('la-liste')).toBe(true);
+  expect(el.querySelector('img.rt-thumb')!.getAttribute('src')).toBe('https://x/t.webp');
+  const area = el.querySelector<HTMLElement>('.rt-card-open')!;
+  expect(area.getAttribute('role')).toBe('button');
+  expect(area.getAttribute('aria-label')).toBe('Lire Tapis');
+  expect(area.textContent).toContain('Tapis');
+  area.click();
+  fireEvent.keyDown(area, { key: 'Enter' });
+  fireEvent.keyDown(area, { key: ' ' });
+  fireEvent.keyDown(area, { key: 'a' });
+  expect(opened).toHaveLength(3);
+  cleanup();
+  expect(render1(null).querySelector('.rt-thumb')).toBeNull(); // given none: not made from the document
 });

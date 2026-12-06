@@ -111,6 +111,7 @@ import '../features/richtext/view/doc.css';
 import '../features/richtext/view/table.css';
 import '../features/richtext/richtext.css';
 import '../features/richtext/editor/table-edit.css';
+import '../features/proposals/proposals.css';
 import '../features/draw/editor/editor.css';
 import '../features/draw/editor/layers/layers.css';
 import '../features/draw/editor/tools/canvas-tool.css';

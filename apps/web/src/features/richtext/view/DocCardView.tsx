@@ -20,19 +20,46 @@ export interface DocCardViewProps {
   c: DocContext;
   /** Its buttons, under it. */
   actions: ReactNode;
+  /** The thumbnail when its host already has it (a list's card holds only the first lines, the server made the
+   *  thumbnail from the whole document); absent: made from `doc`. */
+  thumb?: { src: string; moving: boolean } | null;
+  /** The title and the text together open the document: a button for the pointer and the keyboard (Entrée, Espace),
+   *  named `label`. Absent: the host's own buttons only. */
+  open?: { title: ReactNode; label: string; onOpen: () => void };
+  /** The host's placement (its width, its lines). */
+  className?: string;
 }
 
-export function DocCardView({ head, doc, pictures, c, actions }: DocCardViewProps) {
-  const thumb = thumbOf({ doc, pictures }),
+export function DocCardView({ head, doc, pictures, c, actions, thumb: given, open, className }: DocCardViewProps) {
+  const thumb = given === undefined ? thumbOf({ doc, pictures }) : given,
     lines = cardBlocks(doc);
+  const body = (lines.length > 0 || thumb) && (
+    <div className="rt-card-body">
+      {lines.length > 0 && <DocView doc={doc} pictures={pictures} c={c} only={lines} className="rt-card-text" />}
+      {thumb && <StillThumb src={thumb.src} moving={thumb.moving} />}
+    </div>
+  );
   return (
-    <Panel pad="sm" className={cls('rt-card', lines.some(b => b.type === 'table') && 'has-table')}>
+    <Panel pad="sm" className={cls('rt-card', lines.some(b => b.type === 'table') && 'has-table', className)}>
       <div className="rt-card-head">{head}</div>
-      {(lines.length > 0 || thumb) && (
-        <div className="rt-card-body">
-          {lines.length > 0 && <DocView doc={doc} pictures={pictures} c={c} only={lines} className="rt-card-text" />}
-          {thumb && <StillThumb src={thumb.src} moving={thumb.moving} />}
+      {open ? (
+        <div
+          className="rt-card-open"
+          role="button"
+          tabIndex={0}
+          aria-label={open.label}
+          onClick={open.onOpen}
+          onKeyDown={e => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            open.onOpen();
+          }}
+        >
+          {open.title}
+          {body}
         </div>
+      ) : (
+        body
       )}
       <div className="rt-card-actions">{actions}</div>
     </Panel>

@@ -24,6 +24,8 @@ export interface DocEditorWords {
   action: string;
   /** The main action while something sent is edited: « Enregistrer ». */
   actionEditing: string;
+  /** The preview's own action, its button when none is edited: « Envoyer dans le chat », « Publier la proposition ». */
+  previewAction: string;
   /** The preview's head, after its badge: « Tel que le salon le lira · rien n’est encore envoyé ». */
   preview: string;
   /** Why the main action waits while a required title is empty (unused when the title is optional). */
@@ -56,6 +58,7 @@ export const TEXT_PROFILE: DocEditorProfile = {
   words: {
     action: 'Envoyer dans le chat',
     actionEditing: 'Enregistrer',
+    previewAction: 'Envoyer dans le chat',
     preview: 'Tel que le salon le lira · rien n’est encore envoyé',
     titleMissing: 'Donne un titre au document.',
     edit: {

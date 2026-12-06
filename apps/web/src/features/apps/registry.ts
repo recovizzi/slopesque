@@ -106,6 +106,17 @@ export const APPS: readonly AppDef[] = [
     layout: 'fill',
     load: () => import('../stickers/StickersApp').then(m => ({ default: m.StickersApp })),
   },
+  {
+    id: 'proposals',
+    name: 'Propositions',
+    icon: 'bulb',
+    hue: 48,
+    status: 'ready',
+    memory: 'room',
+    lost: 'Ton brouillon de proposition sera perdu ; les propositions publiées restent au salon.',
+    layout: 'fill',
+    load: () => import('../proposals/ProposalsApp').then(m => ({ default: m.ProposalsApp })),
+  },
   { id: 'esn', name: 'Mon ESN', icon: 'building', hue: 178, status: 'soon', memory: 'room', lost: LOST, load: soon },
   { id: 'lyrics', name: 'Paroles', icon: 'music', hue: 280, status: 'soon', memory: 'room', lost: LOST, load: soon },
 ];

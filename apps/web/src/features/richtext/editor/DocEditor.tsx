@@ -49,7 +49,11 @@ export function DocEditor({ profile, draft, action, banner, handle }: DocEditorP
   }));
 
   const preview = () =>
-    openPreview(d.final(), { label: action.editing ? words.actionEditing : words.action, reason, run }, words.preview);
+    openPreview(
+      d.final(),
+      { label: action.editing ? words.actionEditing : words.previewAction, reason, run },
+      words.preview,
+    );
   const label = TITLE_LABEL[profile.title];
 
   return (
