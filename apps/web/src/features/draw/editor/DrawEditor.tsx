@@ -13,6 +13,7 @@ import { idle, runCommand } from './commands';
 import { createFabric, type FabricKit } from './fabric';
 import { editorHandle } from './handle';
 import { useImports } from './import/useImports';
+import { copyEvent } from './layers/clipboard';
 import { commandFor, editorOwnsKey, entersControl, savesWork, spacePans } from './keys';
 import { Overlay } from './overlay/Overlay';
 import { EditorContext, useEditor, useEditorStore } from './store/context';
@@ -150,6 +151,12 @@ function EditorView({
         onKeyUp={keyUp}
         onPointerUp={keepFocus}
         onPaste={imports.onPaste}
+        onCopy={e => {
+          // Ctrl+C on the chosen layers (layers/clipboard.ts); in a field, a window, a menu, a text being written or a
+          // text chosen on the page: theirs
+          const text = !(e.currentTarget.ownerDocument.getSelection()?.isCollapsed ?? true);
+          if (!text && editorOwnsKey(e, store.getState().engine?.editing() ?? false)) copyEvent(store, e);
+        }}
         onBlur={e => {
           if (!e.currentTarget.contains(e.relatedTarget)) store.getState().engine?.space(false);
         }}

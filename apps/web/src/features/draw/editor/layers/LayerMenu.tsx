@@ -2,8 +2,9 @@
 // layers when its row is one of several chosen, else on its layer. First the compositions' entries
 // (levels/CompMenuItems.tsx), « Faire évoluer » (motion/EvolveItem.tsx), then « Mixer en un vecteur / une image / une animation » (Ctrl+E), the
 // « Combiner » row (union, soustraction, intersection, exclusion), « Pixelliser », in an animated project the frames'
-// entries (anim/LayerFrameItems.tsx: « Visible sur la sélection », « Mixer dans l'animation »), « Bloquer / Débloquer
-// les proportions » (a picture), Dupliquer, Monter, Descendre, Renommer, Supprimer — each entry as the profile and the
+// entries (anim/LayerFrameItems.tsx: « Visible sur les images 8 → 20 », « Mixer dans l'animation »), « Bloquer /
+// Débloquer les proportions » (a picture), Copier, Coller (layers/clipboard.ts; greyed without a copy), Dupliquer,
+// Monter, Descendre, Renommer, Supprimer — each entry as the profile and the
 // chosen layers allow (layers/model.ts: `layerMenu`), a disabled one saying why in its tooltip. It opens beside the
 // panel (over it in a drawer), its first entry focused; an entry closes it as it acts.
 import { useEffect, useRef } from 'react';
@@ -14,6 +15,7 @@ import { CompMenuItems } from '../levels/CompMenuItems';
 import { EvolveItem } from '../motion/EvolveItem';
 import { useDoc, useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { duplicateChosen, lockRatio, removeChosen, startRenaming, stepChosen } from './actions';
+import { copyLayers, pasteCopied } from './clipboard';
 import { mixLayers, pixeliseLayer } from './mix';
 import { layerMenu } from './model';
 
@@ -30,6 +32,7 @@ export function LayerMenu({ row }: { row: Id }) {
   const level = useDoc();
   const selection = useEditor(s => s.selection);
   const profile = useEditor(s => s.profile);
+  const copied = useEditor(s => s.copied !== null);
   const box = useRef<HTMLDivElement>(null);
   const m = layerMenu(doc, selection, row, profile, level);
 
@@ -96,6 +99,18 @@ export function LayerMenu({ row }: { row: Id }) {
             {m.ratio.locked ? 'Débloquer les proportions' : 'Bloquer les proportions'}
           </MenuItem>
         )}
+        <MenuItem icon="copy" keys="Ctrl+C" onClick={go(() => copyLayers(store, m.ids))}>
+          Copier
+        </MenuItem>
+        <MenuItem
+          icon="plus"
+          keys="Ctrl+V"
+          disabled={!copied}
+          tip={copied ? undefined : 'Aucun calque copié'}
+          onClick={go(() => pasteCopied(store))}
+        >
+          Coller
+        </MenuItem>
         <MenuItem icon="copy" keys="Ctrl+D" onClick={go(() => duplicateChosen(store, m.ids))}>
           Dupliquer
         </MenuItem>

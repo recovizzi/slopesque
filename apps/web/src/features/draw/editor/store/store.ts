@@ -32,6 +32,7 @@ import {
 import type { Reapply, Flash } from '../anim/reapply';
 import type { ReductionAsk } from '../anim/reduction';
 import type { BakeAsk } from '../levels/bake';
+import type { CopiedLayers } from '../layers/clipboard';
 import type { EvolveAsk } from '../motion/start';
 import type { Scope } from '../anim/scope';
 import type { FrameThumbs } from '../anim/thumbs';
@@ -136,6 +137,8 @@ export interface EditorState {
   /** « Faire évoluer » on fewer than 3 frames: the window « Ajouter des images » open on it (motion/start.ts; set by
    *  `store.setState`). */
   evolveAsk: EvolveAsk | null;
+  /** The layers copied last (Ctrl+C, « Copier »: layers/clipboard.ts; set by `store.setState`), for this mounting. */
+  copied: CopiedLayers | null;
 }
 
 export interface EditorActions {
@@ -239,6 +242,7 @@ export function createEditorStore(init: EditorInit): EditorStore {
     reduction: null,
     bake: null,
     evolveAsk: null,
+    copied: null,
 
     apply(next, o = {}) {
       const s = get();

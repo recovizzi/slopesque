@@ -1,8 +1,10 @@
 // The editor's paste and drop (openspec add-draw-app, « Importer, coller, déposer »; the profile's `imports`): Ctrl+V
-// while the editor has the focus — not in a field, not while a text is being written — takes the clipboard's image
-// file (not when it holds text too: a spreadsheet's cells); a file dropped anywhere on the editor, each image one.
+// while the editor has the focus — not in a field, not while a text is being written — pastes the layers copied last
+// while the clipboard still holds their marker (layers/clipboard.ts), else takes the clipboard's image file (not when
+// it holds text too: a spreadsheet's cells); a file dropped anywhere on the editor, each image one.
 import type { ClipboardEvent } from 'react';
 import { pastedFile } from '../../../../lib/image-file';
+import { holdsCopy, pasteCopied } from '../layers/clipboard';
 import { useEditorStore } from '../store/context';
 import type { EditorMessage } from '../types';
 import { importFiles } from './imports';
@@ -18,7 +20,12 @@ export function useImports(say: (m: EditorMessage) => void) {
     drop,
     onPaste: (e: ClipboardEvent<HTMLElement>) => {
       const s = store.getState();
-      if (!paste || typing(e.target) || s.engine?.editing()) return;
+      if (typing(e.target) || s.engine?.editing()) return;
+      if (holdsCopy(store, e.clipboardData)) {
+        e.preventDefault();
+        return void pasteCopied(store);
+      }
+      if (!paste) return;
       const file = pastedFile(e.clipboardData);
       if (!file) return;
       e.preventDefault();
