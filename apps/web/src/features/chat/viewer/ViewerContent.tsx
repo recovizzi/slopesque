@@ -2,16 +2,14 @@
 // in its pixels), the picture and its view, the ✕ above the top right corner of the reference box, the actions under
 // its bottom right corner and the pills in a column on the left edge — placed from the window only, never from the
 // picture: the same for every picture, while it is zoomed or turned (it passes under them) —, the info box at the top left
-// (measured: the ✕ never covers it), the reply bar at the bottom. Keys + - 0 (outside the reply field) zoom in, out,
-// back to rest.
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import type { MessageView } from '@slopesque/shared';
+// (measured: the ✕ never covers it), its source's windows at the bottom (the chat's reply bar). Keys + - 0 (outside a
+// field) zoom in, out, back to rest.
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import { usePlayers } from '../../../app/players';
-import { useStore } from '../../../app/store';
 import { cssVars, IconButton } from '../../../design';
-import type { CustomEmoji } from '../../../lib/emoji';
+import type { ReturnPath } from '../../apps/open';
 import { Controls } from './Controls';
-import { editInDraw } from './draw';
+import { drawName, editInDraw } from './draw';
 import { InfoBox } from './InfoBox';
 import {
   angleOf,
@@ -28,18 +26,22 @@ import {
   type View,
 } from './model';
 import { Picture, type Act } from './Picture';
-import { ReplyBar } from './ReplyBar';
 
 interface ViewerContentProps {
-  m: MessageView;
   pic: Pic;
   label: string;
-  custom: CustomEmoji[];
+  /** Who the picture is from (a member's id; null: a former player) and when (ms): the info box, the files' names. */
+  author: string | null;
+  at: number;
+  /** The info box's text (null: none). */
+  text: ReactNode;
+  /** Dessin's return path for the pencil (null: none). */
+  back: ReturnPath | null;
   /** The thumbnail it opened from. */
   from: Element | null;
   onClose: () => void;
-  /** A window opened over it (the emoji picker): Escape is its own meanwhile. */
-  onBusy: (busy: boolean) => void;
+  /** Its source's windows, at the bottom (the chat's reply bar). */
+  children?: ReactNode;
 }
 
 /** The area's size, followed (ResizeObserver). */
@@ -72,16 +74,16 @@ function useInfoEdges() {
   return [ref, edges] as const;
 }
 
-export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: ViewerContentProps) {
+export function ViewerContent({ pic, label, author, at, text, back, from, onClose, children }: ViewerContentProps) {
   const [areaRef, area] = useAreaSize();
   const [infoRef, info] = useInfoEdges();
   const [natural, setNatural] = useState<Size | null>(null);
   const [view, setView] = useState<View>(START);
   const link = useRef<HTMLAnchorElement>(null);
   const p = usePlayers();
-  const room = useStore(s => s.room?.room.key ?? '');
-  // the file's name: its author's name as it is now (never « Toi »), the message's time
-  const name = (ext: DownloadAs) => downloadName(p.members.get(m.from ?? '')?.name ?? '', m.at, ext);
+  // the author's name as it is now (never « Toi »): the file's (with the picture's time) and the drawing's
+  const named = p.members.get(author ?? '')?.name ?? null;
+  const name = (ext: DownloadAs) => downloadName(named ?? '', at, ext);
   const size = natural ?? pic.size;
   const fit = size && area ? fitPicture(size, area, view.quarter) : null;
   const shown = fit && area ? clampPan(view, fit, area) : view;
@@ -108,7 +110,7 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
     return () => document.removeEventListener('keydown', k);
   }, []);
 
-  const at = area && size ? places(area, info) : null;
+  const spots = area && size ? places(area, info) : null;
   return (
     <>
       <div ref={areaRef} className="viewer-area" />
@@ -127,15 +129,15 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
           from={from}
         />
       )}
-      <InfoBox ref={infoRef} m={m} custom={custom} onBrowser={onClose} />
-      {at && fit && (
+      <InfoBox ref={infoRef} author={author} at={at} text={text} />
+      {spots && fit && (
         <>
-          <div className="viewer-close" style={cssVars({ x: at.close.x, y: at.close.y })}>
+          <div className="viewer-close" style={cssVars({ x: spots.close.x, y: spots.close.y })}>
             <IconButton icon="close" label="Fermer" shape="round" tone="glass" tip onClick={onClose} />
           </div>
           <Controls
-            pills={cssVars({ x: at.pills.x, y: at.pills.y })}
-            actions={cssVars({ x: at.actions.x, y: at.actions.y })}
+            pills={cssVars({ x: spots.pills.x, y: spots.pills.y })}
+            actions={cssVars({ x: spots.actions.x, y: spots.actions.y })}
             pic={pic}
             angle={angleOf(shown)}
             act={act}
@@ -145,14 +147,13 @@ export function ViewerContent({ m, pic, label, custom, from, onClose, onBusy }: 
             link={link}
             onBrowser={onClose}
             onDraw={() => {
-              const mine = p.isMe(m.from),
-                author = mine ? null : (p.members.get(m.from ?? '')?.name ?? null);
-              void editInDraw(pic, angleOf(shown), { room, id: m.id, mine, author }, onClose);
+              const mine = p.isMe(author);
+              void editInDraw(pic, angleOf(shown), { name: drawName(mine ? null : named, mine), back }, onClose);
             }}
           />
         </>
       )}
-      <ReplyBar m={m} custom={custom} onBusy={onBusy} />
+      {children}
       {/* the downloads' link (a file made here, named) */}
       <a ref={link} className="viewer-download" hidden aria-hidden="true" tabIndex={-1} />
     </>

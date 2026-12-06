@@ -27,6 +27,7 @@ vi.mock('../../draw/app/request', () => ({ openInDraw: (r: DrawRequest) => opene
 
 const { useStore } = await import('../../../app/store');
 const { ImageViewer } = await import('./ImageViewer');
+const { viewChatPicture } = await import('./chat-source');
 const { DRAW_WORDS, replyPath } = await import('./draw');
 const { ACTIONS } = await import('./model');
 
@@ -100,7 +101,7 @@ afterEach(() => {
 });
 
 const show = (id: number) => {
-  useStore.setState({ viewer: { room: 'ABCD-EFGH', id, part: 'media', leaving: false } });
+  viewChatPicture(id, 'media');
   render(<ImageViewer />);
 };
 

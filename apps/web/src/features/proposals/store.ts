@@ -45,7 +45,7 @@ export const useProposals = create<State>((set, get) => ({
     const r = await request('proposal:list', { sort, after: null });
     if (mine !== turn) return;
     if (!r.ok) return set({ failed: r.error });
-    set({ list: firstPage(sort, r.value.items, r.value.more) });
+    set({ list: firstPage(sort, r.value) });
   },
   async older() {
     const { list, sort, room, paging } = get();
@@ -57,7 +57,7 @@ export const useProposals = create<State>((set, get) => ({
     const now = get().list;
     set({ paging: false });
     if (!r.ok) return useStore.getState().fail(r.error);
-    if (now) set({ list: nextPage(now, sort, r.value.items, r.value.more) });
+    if (now) set({ list: nextPage(now, sort, r.value) });
   },
   apply(e) {
     const { list, sort } = get();

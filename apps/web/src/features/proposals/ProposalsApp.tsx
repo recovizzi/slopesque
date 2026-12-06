@@ -98,8 +98,7 @@ function Proposals({ room }: { room: string }) {
         <>
           <Bar
             sort={sort}
-            count={cards.length}
-            more={list.more}
+            count={list.total}
             onSort={v => {
               setSort(v);
               void useProposals.getState().load(room, v);

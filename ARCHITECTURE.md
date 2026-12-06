@@ -290,7 +290,10 @@ design/     la bibliothèque de composants, en couches (chacune n'importe que ce
   cls.ts (cls, cssVars), hooks.ts, clock.ts (useNow) : sous toutes les couches ; index.ts : tout, réexporté
 features/   une fonctionnalité = ses composants + ses styles + sa logique pure (model.ts, testée)
             chat/ (messages/ composer/ gifs/ emoji/ commands/ : chaque commande déclarée une fois, registry.ts ;
-            viewer/ : la visionneuse d'image ; video/ : le lecteur YouTube, gardé hors du message)
+            viewer/ : la visionneuse d'image, par sources — registerViewerSource / openViewer (sources.ts : une source
+            rend son image dans ViewerFrame, suivie en direct, avec son auteur, son heure, son texte et ses fenêtres ;
+            `chat` : chat-source.tsx, l'image d'un message, de son aperçu ou de son document, et sa barre de réponse) ;
+            ImageViewer ne nomme aucune source — ; video/ : le lecteur YouTube, gardé hors du message)
             poll/  wheel/  disk/  cards/ (+ tarot/ tdc/ holdem/ coinche/)
             rooms/  account/  palmares/  credit/  vote/  activity-picker/
             draw/ (Dessin, add-draw-app : editor/ — l'éditeur réutilisable, son contrat dans types.ts —, app/ —
@@ -342,7 +345,8 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             proposals/ (les Propositions, add-proposals-app : ProposalsApp — la liste d'un salon, 20 par page, « Par date » /
             « Par couronnes » —, ProposalCard (DocCardView + couronnes), Rating (CrownRating et ses mots : la moyenne
             des autres n'arrive qu'après mon avis, règle 4), reader.tsx (source `proposal` du lecteur : `proposal:get`,
-            suivi en direct, « Modifier » et « Supprimer » de l'auteur pendant 15 min), Write (DocEditor monté avec
+            suivi en direct — live-proposal.ts —, « Modifier » et « Supprimer » de l'auteur pendant 15 min),
+            picture.tsx (source `proposal` de la visionneuse : une image de la proposition lue), Write (DocEditor monté avec
             PROPOSAL_PROFILE, brouillon et brouillon de modification en mémoire de l'application : `edit.ts`), csv.ts
             (export, formules neutralisées), list.ts (règles pures : pages, évènements en direct, rien ne bouge sous
             le pointeur), store.ts (la liste partagée entre l'application et le lecteur), open.ts (`openApp('proposals',
@@ -353,7 +357,8 @@ lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), d
             messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
             mentions, réglage, ton — est celle de @slopesque/shared, partagée avec la bulle de l'icône)
             (sans DOM, sauf la copie de secours clipboard.ts, l'image allégée light-image.ts et image-file.ts : le
-            format d'un fichier, sa réduction avant l'envoi sur un OffscreenCanvas, l'image collée) ; comme design/,
+            format d'un fichier, sa réduction avant l'envoi sur un OffscreenCanvas, l'image collée ; save-file.ts :
+            un fichier enregistré par le navigateur, `saveAs` par le lien caché de son composant) ; comme design/,
             n'importe rien de features/ ni d'app/
 fx/         effets plein écran (canvas, éléments construits par le DOM)
 ```

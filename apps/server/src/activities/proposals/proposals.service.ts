@@ -74,7 +74,7 @@ export class ProposalsService {
     const items = page
       .filter(c => rows.has(c.id)) // deleted meanwhile
       .map(c => cardView(rows.get(c.id)!, pictures.get(c.id)!, this.shown, c.rating));
-    return { items, more: from + PROPOSALS_PAGE < ordered.length };
+    return { items, more: from + PROPOSALS_PAGE < ordered.length, total: ordered.length };
   }
 
   /** A proposition read in full. */

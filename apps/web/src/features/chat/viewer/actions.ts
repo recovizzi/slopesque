@@ -1,32 +1,21 @@
-// What the image viewer does (openspec: add-image-viewer): open on a message's picture, fade out, close; read the
+// What the image viewer does (openspec: add-image-viewer; opening, fading out, closing: sources.ts): read the
 // picture's file once (for the copy); copy it as a PNG turned by the angle shown (any angle; an animation by its first
 // picture; a provider's GIF by its link); download it, named here (slopesque-<author>-<date>.<ext>: the viewer knows
-// the message) — our picture: the server's file, GET /media/:id/download, update-image-formats, its refusal said as it
-// is; a provider's GIF: its standard GIF from the provider —; open it in a new tab; reply to its message, or react to
-// it with a single emoji (one I already gave: a reply). Errors and confirmations are Toasts (the viewer hides the
-// chat's note).
+// its source's author and time) — our picture: the server's file, GET /media/:id/download, update-image-formats, its
+// refusal said as it is; a provider's GIF: its standard GIF from the provider —; open it in a new tab; reply to a chat
+// picture's message, or react to it with a single emoji (one I already gave: a reply). Errors and confirmations are
+// Toasts (the viewer hides the chat's note).
 import { request } from '../../../app/net';
 import { useStore } from '../../../app/store';
 import { copyText } from '../../../lib/clipboard';
 import { loadCodes, singleEmoji, type CustomEmoji } from '../../../lib/emoji';
 import { localGif } from '../../../lib/gif-cache';
+import { saveAs } from '../../../lib/save-file';
 import { react } from '../actions';
 import { outgoing } from '../composer/useSend';
-import { downloadUrl, rotatedCanvas, type DownloadAs, type Picture, type ViewerPart } from './model';
+import { downloadUrl, rotatedCanvas, type DownloadAs, type Picture } from './model';
 
 export const REMOVED = "L'image que tu regardais vient d'être retirée : elle n'est plus disponible.";
-
-/** The viewer opens on a message's picture (its own, or its link preview's), in the room I'm in. */
-export function openViewer(id: number, part: ViewerPart) {
-  const st = useStore.getState();
-  if (st.room) st.set({ viewer: { room: st.room.room.key, id, part, leaving: false } });
-}
-/** It fades out (then closeViewer). */
-export function leaveViewer() {
-  const v = useStore.getState().viewer;
-  if (v && !v.leaving) useStore.getState().set({ viewer: { ...v, leaving: true } });
-}
-export const closeViewer = () => useStore.getState().set({ viewer: null });
 
 // ------------------------------------------------------------------ its file
 const files = new Map<string, Promise<Blob | null>>(); // the last pictures read, by address
@@ -126,11 +115,7 @@ export async function downloadPicture(
 ) {
   const got = await download(pic, as).catch(() => ({ error: UNREACHABLE }));
   if ('error' in got || !link) return useStore.getState().fail('error' in got ? got.error : UNREACHABLE);
-  const href = URL.createObjectURL(got.blob);
-  link.href = href;
-  link.download = name(got.ext);
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(href), 30_000);
+  saveAs(link, got.blob, name(got.ext));
 }
 
 // ------------------------------------------------------------------ reply, react

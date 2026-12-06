@@ -14,28 +14,37 @@ export interface ListState {
   split: number;
   /** Older ones wait on the server. */
   more: boolean;
+  /** How many propositions the room has (the server's count, then followed by the live events). */
+  total: number;
 }
-
-export const EMPTY: ListState = { items: [], split: 0, more: false };
 
 const ratedCount = (cards: readonly ProposalCardView[]) => cards.filter(c => c.rating.mine !== null).length;
 
+/** A page as the server answers it. */
+export interface Page {
+  items: ProposalCardView[];
+  more: boolean;
+  total: number;
+}
+
 /** The first page, as the server gave it. */
-export const firstPage = (sort: Sort, items: ProposalCardView[], more: boolean): ListState => ({
+export const firstPage = (sort: Sort, { items, more, total }: Page): ListState => ({
   items,
   split: sort === 'crowns' ? ratedCount(items) : 0,
   more,
+  total,
 });
 
 /** The next page after the cards held (`after` asked: how many were held); a card seen twice (the list moved since)
  *  is kept once. */
-export function nextPage(s: ListState, sort: Sort, items: ProposalCardView[], more: boolean): ListState {
+export function nextPage(s: ListState, sort: Sort, { items, more, total }: Page): ListState {
   const held = new Set(s.items.map(c => c.id)),
     fresh = items.filter(c => !held.has(c.id));
   return {
     items: [...s.items, ...fresh],
     split: sort === 'crowns' ? s.split + ratedCount(fresh) : 0,
     more,
+    total,
   };
 }
 
@@ -54,20 +63,23 @@ export const rateLocal = (s: ListState, id: number, mine: number): ListState =>
 export const setRating = (s: ListState, id: number, rating: ProposalRating): ListState =>
   change(s, id, c => ({ ...c, rating }));
 
-/** What a live event does to the cards held. */
+/** What a live event does to the cards held, and to the room's count (a new one: one more, unless already held — the
+ *  page that brought it counted it; a removal: one less, held or not). */
 export function applyEvent(s: ListState, sort: Sort, e: ProposalEvent): ListState {
   switch (e.type) {
     case 'added': {
       if (s.items.some(c => c.id === e.card.id)) return change(s, e.card.id, () => e.card);
       const at = sort === 'crowns' ? s.split : 0;
-      return { ...s, items: [...s.items.slice(0, at), e.card, ...s.items.slice(at)] };
+      return { ...s, items: [...s.items.slice(0, at), e.card, ...s.items.slice(at)], total: s.total + 1 };
     }
     case 'edited':
       return change(s, e.card.id, () => e.card);
     case 'removed': {
-      const at = s.items.findIndex(c => c.id === e.id);
-      if (at < 0) return s;
-      return { ...s, items: s.items.filter(c => c.id !== e.id), split: at < s.split ? s.split - 1 : s.split };
+      const at = s.items.findIndex(c => c.id === e.id),
+        total = Math.max(0, s.total - 1);
+      if (at < 0) return { ...s, total };
+      const items = s.items.filter(c => c.id !== e.id);
+      return { ...s, items, split: at < s.split ? s.split - 1 : s.split, total };
     }
     case 'rated':
       return setRating(s, e.id, e.rating);

@@ -40,7 +40,7 @@ test('the list of the room: its head, its cards by date, the count', async () =>
   expect(screen.getByText('Propositions')).toBeTruthy();
   expect(screen.getByText('Les amis du jeudi')).toBeTruthy();
   expect(shown()).toEqual(['Idée 3', 'Idée 2']);
-  expect(screen.getByText('2+ propositions')).toBeTruthy();
+  expect(screen.getByText('3 propositions')).toBeTruthy(); // the room's, not the page's
   expect(calls[0]).toEqual(['proposal:list', { sort: 'date', after: null }]);
   expect(screen.getByText('Une idée à proposer ?')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Nouvelle proposition' })).toBeTruthy();
@@ -103,6 +103,7 @@ test('« Modifier » and « Supprimer » only for the author, within the 15 minu
         card(1, { author: 'lea', at: NOW - 16 * MIN }),
       ],
       more: false,
+      total: 3,
     },
   }));
   render(<ProposalsApp />);

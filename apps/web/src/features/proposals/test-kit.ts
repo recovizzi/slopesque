@@ -56,7 +56,7 @@ export function serve(cards: ProposalCardView[], crowns: ProposalCardView[] = ca
     const { sort, after } = b as { sort: string; after: number | null };
     const all = sort === 'crowns' ? crowns : cards;
     const page = all.slice(after ?? 0, (after ?? 0) + 2);
-    return { ok: true, value: { items: page, more: (after ?? 0) + 2 < all.length } };
+    return { ok: true, value: { items: page, more: (after ?? 0) + 2 < all.length, total: all.length } };
   });
   handlers.set('proposal:get', b => ({ ok: true, value: view(cards.find(c => c.id === (b as { id: number }).id)!) }));
 }

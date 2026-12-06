@@ -17,7 +17,7 @@ import { proposalsHarness } from './proposals-harness.js';
 
 const { URL, sql, room, publish, refusal, value, nextProposal, upload, start, stop } = proposalsHarness(23206);
 
-type Page = { items: ProposalCardView[]; more: boolean };
+type Page = { items: ProposalCardView[]; more: boolean; total: number };
 /** What a player who has not rated sees: the count, nothing of the others. */
 const unrated = (count: number): ProposalRating => ({ count, mine: null, others: null, othersCount: null });
 const isRated =
@@ -213,9 +213,10 @@ describe.skipIf(!dbUp)('Propositions', () => {
     const first = await page(hugo, 'date', null);
     expect(first.items).toHaveLength(20);
     expect(first.more).toBe(true);
+    expect(first.total).toBe(27);
     expect(first.items.slice(0, 3).map(x => x.id)).toEqual([c, b, a]);
     const rest = await page(hugo, 'date', 20);
-    expect(rest).toMatchObject({ more: false });
+    expect(rest).toMatchObject({ more: false, total: 27 });
     expect(rest.items).toHaveLength(7);
     expect(new Set([...first.items, ...rest.items].map(x => x.id)).size).toBe(27);
     // Hugo rated A (8) and B (6), not C (9): A, B, then C and the others by date — C's average never lifts it

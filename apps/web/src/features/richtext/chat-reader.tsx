@@ -12,7 +12,7 @@ import { EmojiPicker } from '../chat/emoji/EmojiPicker';
 import { replyInChat } from '../chat/insert';
 import { Reactions } from '../chat/messages/Reactions';
 import { Author } from '../chat/messages/Reply';
-import { openViewer } from '../chat/viewer/actions';
+import { viewChatPicture } from '../chat/viewer/chat-source';
 import { docDataOf } from './model';
 import { ReaderFrame } from './reader/ReaderFrame';
 import { closeReader, leaveReader, openReader, registerReaderSource } from './reader/store';
@@ -62,7 +62,7 @@ function ReadView({ m, leaving }: { m: MessageView; leaving: boolean }) {
       pictures={data.pictures}
       from={m.from}
       participants={data.participants}
-      onPicture={i => openViewer(m.id, `doc:${i}`)}
+      onPicture={i => viewChatPicture(m.id, `doc:${i}`)}
       busy={!!picking}
       head={
         <>

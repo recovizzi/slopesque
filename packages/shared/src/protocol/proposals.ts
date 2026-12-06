@@ -92,7 +92,8 @@ export const proposalsIntents = {
 } as const;
 
 export interface ProposalsResults {
-  'proposal:list': { items: ProposalCardView[]; more: boolean };
+  /** `total`: how many propositions the room has (the list's count, whatever the page). */
+  'proposal:list': { items: ProposalCardView[]; more: boolean; total: number };
   'proposal:get': ProposalView;
   'proposal:post': { id: number };
   /** Until when (ms, the server's clock) the save is accepted. */

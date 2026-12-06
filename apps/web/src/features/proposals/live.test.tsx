@@ -40,12 +40,15 @@ test('live: a new proposition comes on top, a rating changes the card in place',
   serve([card(2), card(1)]);
   render(<ProposalsApp />);
   await screen.findByText('Idée 2');
+  expect(screen.getByText('2 propositions')).toBeTruthy();
   act(() => emitProposal({ type: 'added', card: card(9, { author: 'lea', at: NOW }) }));
   expect(shown()).toEqual(['Idée 9', 'Idée 2', 'Idée 1']);
+  expect(screen.getByText('3 propositions')).toBeTruthy();
   act(() => emitProposal({ type: 'rated', id: 2, rating: rating(null, 5) }));
   expect(screen.getByText('5 avis')).toBeTruthy();
   act(() => emitProposal({ type: 'removed', id: 9 }));
   expect(shown()).toEqual(['Idée 2', 'Idée 1']);
+  expect(screen.getByText('2 propositions')).toBeTruthy();
 });
 
 test('the red dot: another player’s new proposition while the app is not shown; not mine', async () => {

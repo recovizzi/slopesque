@@ -55,8 +55,8 @@ test('the author’s name: « Toi », the member, or nobody (a former player)', 
   expect(authorName(null, 'lea', members)).toBeNull();
 });
 
-test('the count says when older ones wait', () => {
-  expect(countLabel(1, false)).toBe('1 proposition');
-  expect(countLabel(9, false)).toBe('9 propositions');
-  expect(countLabel(20, true)).toBe('20+ propositions');
+test('the count: « 1 proposition », « N propositions »', () => {
+  expect(countLabel(0)).toBe('0 proposition');
+  expect(countLabel(1)).toBe('1 proposition');
+  expect(countLabel(27)).toBe('27 propositions');
 });

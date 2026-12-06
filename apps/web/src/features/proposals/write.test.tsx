@@ -31,7 +31,7 @@ vi.mock('../../app/net', () => ({
   request: (name: string, body: unknown) => {
     calls.push([name, body]);
     const value: Record<string, unknown> = {
-      'proposal:list': { items: [mine], more: false },
+      'proposal:list': { items: [mine], more: false, total: 1 },
       'proposal:get': { ...mine, doc: { v: 1, title: 'Des tapis', content: [paragraph('Le feutre vert')] } },
       'proposal:edit-open': { until: Date.now() + 15 * 60_000 },
       'proposal:post': { id: 6 },
