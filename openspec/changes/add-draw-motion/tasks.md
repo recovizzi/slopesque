@@ -170,3 +170,26 @@ d'isolation (une base, des seaux, un Redis et un décalage par agent).
       (niveaux, matérialisation, ton du verre) ; captures du kit (`kit.mjs`) des pièces nouvelles et des deux tons
 - [x] 9.5 [check] `openspec validate --all --strict`, `pnpm check`, `pnpm build`, e2e `draw`, `run`, `polls`, `cards`,
       `decks` ; tâches cochées
+
+## 10. M15 — Retours du 2026-12-06
+
+Décisions 15 à 21 et choix par défaut 23 à 29 de la proposal (revue UX du tour 3).
+
+- [ ] 10.1 [docs] Proposal (décisions 15 à 21, choix 23 à 29), specs `draw-app` (portée dans le « ⋯ », présence d'un
+      nouveau calque, « Visible sur … », replier les calques, copier et coller, frise au clavier, Enchaîner, plus de
+      badge de composition) ; `openspec validate --all --strict`
+- [ ] 10.2 [web] Replier le panneau des calques : le bouton, l'état gardé par l'hôte (`Device`), déplié le temps de
+      renommer ou d'un menu ; tests
+- [ ] 10.3 [web] La portée en tête du « ⋯ » de la frise (badge et infobulle hors de « Sélection ») ; la présence d'un
+      nouveau calque par la portée (l'entonnoir) ; « Visible sur … » ; le pinceau jamais dans une encre invisible ;
+      tests
+- [ ] 10.4 [draw] [web] Copier, coller : `layerCopy`, `pasteLayers` (niveaux, rang des images, niveau fixe, limites) ;
+      la marque du presse-papiers ; menu et raccourcis ; aide ; tests
+- [ ] 10.5 [web] La frise au clavier (←, →, Début, Fin, Maj + flèches, anneau de focus) ; tests
+- [ ] 10.6 [draw] [web] « Enchaîner » : `chainMotion` (images suivantes, images ajoutées, plage étendue, 8 étapes) ; la
+      fenêtre ; tests
+- [ ] 10.7 [web] Composition : plus de badge, « En boucle » / « Une fois » dans le menu seulement ; aide ; tests
+- [ ] 10.8 [e2e] Étapes `draw/` : replier (gardé après réouverture), la portée dans le « ⋯ » et un calque nouveau sur
+      la sélection, copier et coller (et une image collée ensuite), la frise au clavier, Enchaîner ; les étapes
+      changées
+- [ ] 10.9 [check] `openspec validate --all --strict`, `pnpm check`, `pnpm build`, e2e `draw` et `run`
