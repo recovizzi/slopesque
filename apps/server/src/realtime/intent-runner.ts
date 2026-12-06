@@ -14,7 +14,7 @@ import type { RoomRt, SocketData } from '../rooms/room-rt.js';
 type Answer<N extends IntentName> = IntentResults[N] | (null extends IntentResults[N] ? void : never);
 /** What the runner reads of a socket: its data (the player's account, his room). */
 type Player = Pick<Socket, 'data'>;
-type Limit = 'messages' | 'reactions' | 'effects' | 'joins' | 'gifs' | 'polls';
+type Limit = 'messages' | 'reactions' | 'effects' | 'joins' | 'gifs' | 'polls' | 'proposals';
 const SLOW_DOWN: Record<Limit, string> = {
   messages: 'Doucement : trop de messages.',
   reactions: 'Doucement : trop de réactions.',
@@ -22,6 +22,7 @@ const SLOW_DOWN: Record<Limit, string> = {
   joins: 'Trop de salons essayés : attends une minute.',
   gifs: 'Doucement : trop de recherches de GIF.',
   polls: 'Doucement : trop de sondages.',
+  proposals: 'Doucement : trop de propositions.',
 };
 
 @Injectable()
@@ -65,7 +66,8 @@ export class IntentRunner {
     return (s.data as SocketData).account;
   }
 
-  /** The player's rate of messages, reactions, effects, rooms tried, GIF searches, polls posted (LIMITS): over it, said to him. */
+  /** The player's rate of messages, reactions, effects, rooms tried, GIF searches, polls posted, propositions posted or
+   *  edited (LIMITS): over it, said to him. */
   async limit(s: Player, what: Limit) {
     const l = LIMITS[what];
     if (!(await this.cache.allow(`${what}:${this.me(s).id}`, l.count, l.perMs))) throw new UserError(SLOW_DOWN[what]);
