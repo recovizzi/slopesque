@@ -1,5 +1,5 @@
-// L'animation: the strip, its gestures and keys, the one rule (every action on the scope), « Aussi sur », creating from scratch,
-// the layers on a span or mixed into the frames (spec draw-app « Animation : la frise », « … plages et mixage »).
+// L'animation: the strip, its gestures and keys, the one rule (every action on the scope, chosen in the strip's « ⋯ »;
+// new layers on it), « Aussi sur », creating from scratch, the layers on a span or mixed into the frames (spec draw-app « Animation : la frise », « … plages et mixage »).
 import { Note } from '../../../../../design';
 import { RangeExample } from '../figures';
 import type { HelpSection } from '../types';
@@ -19,18 +19,19 @@ export const ANIMATION_HELP: HelpSection = {
       <p>
         Un clic choisit l’image ; <b>Maj + clic</b> choisit la plage de l’image courante à celle-là, sous un crochet
         dont on tire les deux bouts. Glisser sur la frise la parcourt, la molette va d’image en image, « , » et « . »
-        aussi, Début et Fin vont aux bouts. Pendant la lecture, la sélection ne bouge pas.
+        aussi, Début et Fin vont aux bouts. Quand une miniature a le focus (Tab), ← et → vont d’une image à l’autre,
+        Début et Fin aux bouts, Maj+← / → étendent la sélection. Pendant la lecture, la sélection ne bouge pas.
       </p>
       <RangeExample />
       <p>
-        <b>Une seule règle</b> : tout ce qui touche au calque animé agit sur la <b>portée</b> choisie à droite des
-        miniatures : <b>Image</b> (l’image courante), <b>Sélection</b> (les images choisies : c’est le choix de départ)
-        ou <b>Toutes</b>. À 360 px, ou frise repliée, elle se choisit en tête du « ⋯ » (« Appliquer à ») et un petit
-        badge la rappelle quand ce n’est pas Sélection. Le pinceau et la gomme dessinent sur ses images ; « ⋯ » les
-        ajoute (une image vide après la courante), les duplique (la copie part de leur contenu : on dessine la suite
-        par-dessus), règle leur durée ou leur vitesse, puis, sous <b>Ordre</b>, les inverse, fait un aller-retour, en
-        garde une sur deux ; il garde seulement ces images ou les supprime (une image reste toujours). La{' '}
-        <b>pelure d’oignon</b> montre l’image d’avant en transparence.
+        <b>Une seule règle</b> : tout ce qui touche au calque animé agit sur la <b>portée</b>, choisie en tête du « ⋯ »
+        de la frise (« Appliquer à ») : <b>Image</b> (l’image courante), <b>Sélection</b> (les images choisies : c’est
+        le choix de départ) ou <b>Toutes</b> ; un petit badge la rappelle quand ce n’est pas Sélection. Un{' '}
+        <b>nouveau calque</b> (dessiné, collé, importé) est visible sur la portée. Le pinceau et la gomme dessinent sur
+        ses images ; « ⋯ » les ajoute (une image vide après la courante), les duplique (la copie part de leur contenu :
+        on dessine la suite par-dessus), règle leur durée ou leur vitesse, puis, sous <b>Ordre</b>, les inverse, fait un
+        aller-retour, en garde une sur deux ; il garde seulement ces images ou les supprime (une image reste toujours).
+        La <b>pelure d’oignon</b> montre l’image d’avant en transparence.
       </p>
       <p>
         <b>Aussi sur</b> : après un trait, un « Mixer dans l’animation » ou une durée posés sur moins d’images que la
@@ -39,10 +40,10 @@ export const ANIMATION_HELP: HelpSection = {
         Elle disparaît à l’action suivante.
       </p>
       <p>
-        Un autre calque peut être <b>visible : sur la sélection</b> ou <b>sur toutes</b> (son « ⋯ ») : il reste un
-        calque modifiable, une barre sous son nom montre sa plage, on la règle par ses poignées (glisser, ← →). Ou bien{' '}
-        <b>mixé dans l’animation</b> : il est dessiné dans les images de la portée, puis quitte la liste ; Annuler le
-        rend.
+        Un autre calque est <b>visible sur</b> des images (son « ⋯ » : « Visible sur … », celles de la portée) : il
+        reste un calque modifiable, une barre sous son nom montre sa plage, on la règle par ses poignées (glisser, ← →).
+        Ou bien <b>mixé dans l’animation</b> : il est dessiné dans les images de la portée, puis quitte la liste ;
+        Annuler le rend.
       </p>
       {p.animation && (
         <Note>

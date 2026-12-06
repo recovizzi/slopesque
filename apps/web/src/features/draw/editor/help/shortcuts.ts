@@ -53,6 +53,7 @@ export const SHORTCUTS: readonly { title: string; rows: readonly Shortcut[] }[] 
     rows: [
       { keys: 'Ctrl+Z · Ctrl+Maj+Z', label: 'Annuler · rétablir', probe: { key: 'z', ctrlKey: true } },
       { keys: 'Ctrl+S', label: 'Enregistrer tout de suite', saves: true },
+      { keys: 'Ctrl+C · Ctrl+V', label: 'Copier, coller les calques choisis' },
       { keys: 'Ctrl+D · Suppr', label: 'Dupliquer · supprimer', probe: { key: 'Delete' } },
       { keys: 'Flèches (Maj : 10 px)', label: 'Déplacer d’un pixel', probe: { key: 'ArrowLeft' } },
       { keys: 'Échap', label: 'Ne plus rien choisir, quitter le geste', probe: { key: 'Escape' } },
@@ -69,6 +70,8 @@ export const SHORTCUTS: readonly { title: string; rows: readonly Shortcut[] }[] 
       { keys: ', · .', label: 'Image d’avant, d’après', probe: { key: ',' }, when: animated },
       { keys: 'Début · Fin', label: 'Première, dernière image', probe: { key: 'Home' }, when: animated },
       { keys: 'Maj + clic', label: 'Une plage d’images sur la frise', when: animated },
+      { keys: '← · → (frise au focus)', label: 'Image d’avant, d’après ; Début · Fin : les bouts', when: animated },
+      { keys: 'Maj+← · Maj+→ (frise au focus)', label: 'Étendre la sélection de la frise', when: animated },
     ],
   },
   {
