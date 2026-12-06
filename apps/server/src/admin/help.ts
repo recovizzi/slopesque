@@ -40,6 +40,9 @@ export const HELP: Record<string, [string, string]> = {
     'supprime une proposition à tout moment (modération), avec ses avis et sa ligne du chat ; ses images libérées',
   ],
   'media:stats': ['', 'place occupée par usage, images du chat qui expirent dans les 24 h'],
-  'purge:run': ['', 'lance la purge planifiée tout de suite (messages de plus de 30 jours, images expirées)'],
+  'purge:run': [
+    '',
+    'lance la purge planifiée tout de suite (messages et propositions de plus de 30 jours, images expirées)',
+  ],
   'services:check': ['', 'état de Postgres, Redis, RustFS, des clés externes et de la place'],
 };

@@ -1,5 +1,5 @@
-// The app's head (openspec: add-proposals-app, « Liste des propositions », « Export CSV »): its icon, « Propositions »
-// and the room's name, and at the right « CSV », which downloads every proposition of the room
+// The app's head (openspec: add-proposals-app, « Liste des propositions », « Export CSV »): one line, its icon and
+// « Propositions », and at the right « CSV », which downloads every proposition of the room
 // (`slopesque-propositions-<salon>-<AAAA-MM-JJ>.csv`, csv.ts) and says how many in a Toast. Greyed with its reason
 // when there is nothing to download or no server.
 import { useRef } from 'react';
@@ -46,13 +46,10 @@ export function Head({ members, empty, online }: Props) {
       <span className="proposal-icon" style={ICON} aria-hidden="true">
         <Icon name="bulb" />
       </span>
-      <span className="proposal-titles">
-        <strong className="proposal-title-app">{WORDS.app}</strong>
-        <span className="proposal-room">{room}</span>
-      </span>
+      <strong className="proposal-title-app">{WORDS.app}</strong>
       <Button
         variant="ghost"
-        size="sm"
+        size="xs"
         icon="download"
         className="proposal-csv"
         data-tip={reason ?? 'Télécharger toutes les propositions du salon (CSV)'}

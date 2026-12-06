@@ -23,6 +23,7 @@ export const DAY = 24 * HOUR;
 /** What is kept, and how long (openspec: data-retention). */
 export const RETENTION = {
   messages: 30 * DAY,
+  proposals: 30 * DAY,
   chatImages: 7 * DAY,
   linkPreviews: 7 * DAY,
   gifSearch: HOUR,

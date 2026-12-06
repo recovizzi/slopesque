@@ -15,6 +15,7 @@ export const WORDS = {
   hint: 'Une idée à proposer ?',
   empty:
     'Aucune proposition dans ce salon pour l’instant. Un jeu, un film, une sortie, une idée ? Propose-la : chacun dira son envie avec des couronnes.',
+  keep: 'Les propositions restent 30 jours.',
   nothingToExport: 'Rien à télécharger pour l’instant.',
   older: 'Afficher les plus anciennes',
   end: 'C’est tout pour ce salon.',

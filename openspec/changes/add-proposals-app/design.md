@@ -44,7 +44,7 @@ publication). **Rejeté** : une constante ou une règle à part (décision 2).
 `proposals` (salon, auteur, titre, `data` = `{ doc, pictures, mentions? }` comme un document du chat, dates,
 `edit_opened_at`), `proposal_ratings` (valeur 0–10, une par joueur), `proposal_media` (les images et stickers
 référencés). Moyenne et compte calculés à la lecture. Salon supprimé : tout part avec lui ; compte supprimé : ses
-propositions restent (« un ancien joueur »), ses avis partent. Pas de purge à 30 jours. **Rejeté** : des colonnes
+propositions restent (« un ancien joueur »), ses avis partent. Purgées 30 jours après leur publication (décision 18 : `ProposalsPurge`, toutes les heures, avis et lignes du chat avec elles ; images au balayage). **Rejeté** : des colonnes
 dénormalisées (somme, compte) — quelques dizaines de propositions par salon.
 
 Construit : `data` ne garde pas `pictures` (lues à chaque vue depuis `proposal_media`, comme les documents du chat) ;

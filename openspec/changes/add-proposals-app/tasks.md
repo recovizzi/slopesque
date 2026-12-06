@@ -53,3 +53,11 @@
 - [x] 6.1 [e2e] Suite `proposals` (deux joueurs : publier, ligne et mention, noter, moyenne après mon avis, modifier et
       supprimer dans les 15 min, refus après, CSV) ; suites touchées vertes
 - [x] 6.2 [docs] `CLAUDE.md` (layout), `ARCHITECTURE.md`, kit ; `pnpm check`, `pnpm build`
+
+## 7. Retours après essai (décisions 16 à 19)
+
+- [x] 7.1 [web] CSV : une ligne par proposition (texte aplati, « / »), champs texte toujours entre guillemets
+- [x] 7.2 [web] En-tête sur une ligne, sans le nom du salon, icône et bouton plus petits ; ligne « Les propositions
+      restent 30 jours. » dans l'état vide
+- [x] 7.3 [server] `RETENTION.proposals` (30 jours) ; `ProposalsPurge` toutes les heures (et `purge:run`) ; test ;
+      docs (ADMIN.md, README)

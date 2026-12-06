@@ -107,7 +107,7 @@ et RustFS restent sur le réseau interne de Docker.
 
 - **Aucune sauvegarde.** Une base, un disque ou un salon supprimés ne se récupèrent pas : le projet est volontairement
   jetable. Une sauvegarde éventuelle se fait à la main, hors du projet.
-- Conservation : messages du chat 30 jours, images du chat 7 jours, stickers, emoji et photos tant qu'ils servent.
+- Conservation : messages du chat et propositions 30 jours, images du chat 7 jours, stickers, emoji et photos tant qu'ils servent.
 - Administration : seulement en console sur le serveur (`pnpm admin <commande>`), pas de panneau d'admin.
 
 ## Licence

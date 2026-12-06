@@ -42,6 +42,18 @@ validée : « ça me semble entièrement répondre à mon besoin ».
     restent désactivés dans une proposition.
 15. **La moyenne** : or fondu dans les mêmes couronnes + un trait fin — validée (« clair et propre »).
 
+2026-12-06, après essai de l'application :
+
+16. **CSV sur une ligne par proposition** : « que le contenu text soit inline afin d'éviter le format bizarre dans le
+    csv tout en le formatant pour les strings afin d'éviter les bugs liés au ';' et ',' » — le texte aplati (« / » à
+    chaque saut de ligne) et tout champ texte toujours entre guillemets ; les nombres restent nus.
+17. **L'en-tête sans le nom du salon** : une seule ligne (icône, « Propositions », « CSV » à droite), icône et bouton
+    plus petits ; le salon reste dans le nom du fichier CSV.
+18. **Propositions gardées 30 jours** : « elles peuvent contenir des images, doivent avoir une durée de vie de 30j avant
+    d'être supprimées pour rester dans la logique éphémère des données en base » — supprimées 30 jours après leur
+    publication (avis, ligne du chat, images avec elles), comme les messages ; remplace « Pas de purge à 30 jours ».
+19. **La ligne de l'état vide « Les propositions restent 30 jours. »** — validée par l'utilisateur.
+
 ## What Changes
 
 - **Nouvelle application « Propositions »** (`features/proposals/`, mémoire `room`) : la liste repliée, l'ordre, les
@@ -82,7 +94,7 @@ validée : « ça me semble entièrement répondre à mon besoin ».
 ## Impact
 
 - Specs : `proposals-app` (nouvelle) ; `richtext-app`, `chat-activity`, `personal-apps`, `ui-library`,
-  `media-storage`, `admin-console` (ajouts).
+  `media-storage`, `admin-console` (ajouts), `data-retention` (la purge des propositions).
 - Code : `packages/shared`, `packages/engines`, `apps/server` (module, migration, médias, console),
   `apps/web` (`design/`, `features/richtext/` réorganisé, `features/proposals/`, `features/chat/` : la ligne),
   `tests/e2e` (suite `proposals`).

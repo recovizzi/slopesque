@@ -589,6 +589,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
     "gifTrending": 900000,
     "linkPreviews": 604800000,
     "messages": 2592000000,
+    "proposals": 2592000000,
   },
   "RICH_DOC_LIMITS": {
     "caption": 200,

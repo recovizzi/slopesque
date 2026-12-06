@@ -52,6 +52,10 @@ export async function csv({ h }) {
   check(raw.startsWith('﻿') && raw.includes('\r\n'), 'proposals: UTF-8 with its BOM, CRLF lines');
   const [header, ...rows] = parse(raw);
   check(
+    raw.slice(1).split('\r\n').length === rows.length + 2 && rows.every(r => !/[\r\n]/.test(r[5] ?? '')),
+    'proposals: one line per proposition, its text on one line',
+  );
+  check(
     header.join(';') === 'id;titre;auteur;publiée le;modifiée le;texte;images;liens;avis;moyenne /10;mon avis /10',
     `proposals: the header (${header.join(';')})`,
   );
