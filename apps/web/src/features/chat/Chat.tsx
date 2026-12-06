@@ -17,7 +17,7 @@ import type { ChatModal, Editing } from './composer/useSend';
 import { setPickerCustom } from './emoji/picker';
 import { MessageList } from './messages/MessageList';
 import { onChatReply } from './insert';
-import { openDocEdit } from '../richtext/open';
+import { openDocEdit } from '../richtext/app/open';
 
 export { People } from './People';
 

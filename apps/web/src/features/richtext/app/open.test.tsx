@@ -8,7 +8,7 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 const sent: [string, unknown][] = [];
-vi.mock('../../app/net', () => ({
+vi.mock('../../../app/net', () => ({
   request: (name: string, body: unknown) => {
     sent.push([name, body]);
     return Promise.resolve({ ok: true, value: { until: Date.now() + 15 * 60_000 } });
@@ -16,9 +16,9 @@ vi.mock('../../app/net', () => ({
   upload: () => Promise.resolve({ ok: false, error: 'non' }),
 }));
 
-const { useStore } = await import('../../app/store');
-const { useApps } = await import('../apps/store');
-const { NO_APPS } = await import('../apps/model');
+const { useStore } = await import('../../../app/store');
+const { useApps } = await import('../../apps/store');
+const { NO_APPS } = await import('../../apps/model');
 const { asideMemory, draftMemory, editingMemory, endDocEdit, openDocEdit } = await import('./open');
 const { RichTextApp } = await import('./RichTextApp');
 

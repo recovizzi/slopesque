@@ -2,7 +2,7 @@
 // cropped to a square; a picture that moves (a GIF, an animated image) is still there — its first image drawn on a
 // canvas, the moving one hidden —, animated only in the reader.
 import { useRef } from 'react';
-import { cls } from '../../design';
+import { cls } from '../../../design';
 
 /** Its side, drawn at twice the size for a sharp picture. */
 const SIDE = 152;

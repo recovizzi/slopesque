@@ -1,0 +1,178 @@
+// @vitest-environment happy-dom
+// The document editor mounted by a host (openspec add-proposals-app, design decision 1; richtext-app « Éditeur
+// réutilisable par profil », « Action principale grisée avec sa raison »): a profile's words and title rule (a
+// required title: its label, its reason in the main action's tooltip, the action greyed and not run), the host's own
+// reason first, the preview in the profile's words, the handle (final, reason, clear, flush, isBlank), and the draft
+// kept where the host says (read at mount, kept a moment after a change, at once on flush, clear and unmount).
+import type { AccountView, MemberView, RichDoc, RoomState } from '@slopesque/shared';
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { createRef } from 'react';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+
+vi.mock('../../../app/net', () => ({
+  request: () => Promise.resolve({ ok: true, value: null }),
+  upload: () => Promise.resolve({ ok: false, error: 'non' }),
+}));
+
+const { useStore } = await import('../../../app/store');
+const { closeReader, useDocReader } = await import('../reader/store');
+const { DocEditor } = await import('./DocEditor');
+const { TEXT_PROFILE } = await import('./profile');
+const { useMentions } = await import('./room');
+type Profile = typeof TEXT_PROFILE;
+type Handle = import('./types').DocEditorHandle;
+type Draft = import('../model').Draft;
+
+const PROPOSAL: Profile = {
+  title: 'required',
+  upload: 'poll',
+  mentions: { specials: false },
+  words: {
+    ...TEXT_PROFILE.words,
+    action: 'Publier',
+    actionEditing: 'Enregistrer la proposition',
+    preview: 'Telle que le salon la lira',
+    titleMissing: 'Donne un titre à ta proposition.',
+  },
+};
+const doc = (title: string, text = 'Un tapis vert'): RichDoc => ({
+  v: 1,
+  title,
+  content: [{ type: 'paragraph', attrs: { align: null }, content: text ? [{ type: 'text', text, marks: [] }] : [] }],
+});
+
+/** A host's draft store, in memory: what it was given. */
+function memory(start: Draft) {
+  const kept: Draft[] = [];
+  let now = start;
+  return {
+    kept,
+    store: {
+      get: () => now,
+      set: (d: Draft) => {
+        now = d;
+        kept.push(d);
+      },
+    },
+  };
+}
+function mount(profile: Profile, start: Draft, action: Partial<{ block: string | null; editing: boolean }> = {}) {
+  const m = memory(start),
+    run = vi.fn(),
+    handle = createRef<Handle>();
+  const view = render(
+    <DocEditor
+      profile={profile}
+      draft={m.store}
+      handle={handle}
+      action={{ editing: false, block: null, busy: false, run, ...action }}
+    />,
+  );
+  return { ...m, run, handle, view };
+}
+const main = (name: string) => screen.getByRole('button', { name });
+const title = (name: string) => screen.getByRole<HTMLInputElement>('textbox', { name });
+
+beforeEach(() => {
+  useStore.setState({
+    account: { id: 'lea', name: 'Léa' } as AccountView,
+    room: {
+      room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
+      members: [
+        { id: 'lea', name: 'Léa', presence: 'here' } as MemberView,
+        { id: 'max', name: 'Max', presence: 'here' } as MemberView,
+      ],
+      emoji: [],
+      stickers: [],
+      activity: { activity: 'chat' },
+    } as Partial<RoomState> as RoomState,
+    conn: 'ok',
+  });
+});
+afterEach(() => {
+  cleanup();
+  closeReader();
+  vi.useRealTimers();
+  useStore.setState({ room: null, account: null, conn: 'idle' });
+});
+
+describe('a profile', () => {
+  test('Texte riche’s: « Titre (facultatif) », « Envoyer dans le chat », empty: greyed with its reason', () => {
+    const { run } = mount(TEXT_PROFILE, { doc: doc('', ''), pictures: {} });
+    expect(title('Titre (facultatif)').getAttribute('aria-required')).toBeNull();
+    const send = main('Envoyer dans le chat');
+    expect(send.getAttribute('aria-disabled')).toBe('true');
+    expect(send.getAttribute('data-tip')).toBe('Le document est vide.');
+    expect((send as HTMLButtonElement).disabled).toBe(false); // still in the keyboard's order
+    fireEvent.click(send);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  test('a required title: its label, its reason until written, then the action runs', () => {
+    const { run, handle } = mount(PROPOSAL, { doc: doc(''), pictures: {} });
+    const field = title('Titre (obligatoire)');
+    expect(field.getAttribute('aria-required')).toBe('true');
+    expect(main('Publier').getAttribute('data-tip')).toBe('Donne un titre à ta proposition.');
+    expect(handle.current!.reason()).toBe('Donne un titre à ta proposition.');
+    fireEvent.click(main('Publier'));
+    expect(run).not.toHaveBeenCalled();
+    fireEvent.change(field, { target: { value: '   ' } });
+    expect(main('Publier').getAttribute('aria-disabled')).toBe('true');
+    fireEvent.change(field, { target: { value: '  Des tapis au choix ' } });
+    expect(main('Publier').getAttribute('aria-disabled')).toBeNull();
+    expect(handle.current!.reason()).toBeNull();
+    fireEvent.click(main('Publier'));
+    expect(run).toHaveBeenCalledOnce();
+    expect(handle.current!.final().doc.title).toBe('Des tapis au choix');
+  });
+
+  test('the host’s reason first; editing: its words; the preview in the profile’s words', () => {
+    mount(PROPOSAL, { doc: doc('Idée'), pictures: {} }, { block: 'Ailleurs.', editing: true });
+    const save = main('Enregistrer la proposition');
+    expect(save.getAttribute('data-tip')).toBe('Ailleurs.');
+    expect(screen.queryByRole('button', { name: 'Effacer' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Aperçu' }));
+    expect(useDocReader.getState().target).toMatchObject({
+      kind: 'preview',
+      note: 'Telle que le salon la lira',
+      action: { label: 'Enregistrer la proposition', reason: 'Ailleurs.' },
+      draft: { doc: { title: 'Idée' } },
+    });
+  });
+
+  test('the special mentions offered by the profile only', () => {
+    const codes = (specials: boolean) =>
+      renderHook(() => useMentions(specials))
+        .result.current('')
+        .map(s => s.code);
+    expect(codes(true)).toEqual(['everyone', 'activity', 'Max']);
+    expect(codes(false)).toEqual(['Max']);
+  });
+});
+
+describe('the handle and the draft store', () => {
+  test('read at mount; a change kept a moment later, at once on flush', () => {
+    vi.useFakeTimers();
+    const { kept, handle } = mount(TEXT_PROFILE, { doc: doc('Compte rendu'), pictures: {} });
+    expect(title('Titre (facultatif)').value).toBe('Compte rendu');
+    expect(handle.current!.isBlank()).toBe(false);
+    fireEvent.change(title('Titre (facultatif)'), { target: { value: 'Compte rendu, corrigé ' } });
+    expect(kept).toHaveLength(0);
+    act(() => vi.advanceTimersByTime(400));
+    expect(kept.at(-1)!.doc.title).toBe('Compte rendu, corrigé '); // kept as typed
+    fireEvent.change(title('Titre (facultatif)'), { target: { value: 'Bilan' } });
+    act(() => handle.current!.flush());
+    expect(kept.at(-1)!.doc.title).toBe('Bilan');
+  });
+
+  test('clear: everything empty, kept at once; the editor gone: what is pending kept', () => {
+    const { kept, handle, view } = mount(TEXT_PROFILE, { doc: doc('Compte rendu'), pictures: {} });
+    act(() => handle.current!.clear());
+    expect(handle.current!.isBlank()).toBe(true);
+    expect(kept.at(-1)).toMatchObject({ doc: { title: '' }, pictures: {} });
+    expect(title('Titre (facultatif)').value).toBe('');
+    fireEvent.change(title('Titre (facultatif)'), { target: { value: 'Nouveau' } });
+    view.unmount();
+    expect(kept.at(-1)!.doc.title).toBe('Nouveau');
+  });
+});

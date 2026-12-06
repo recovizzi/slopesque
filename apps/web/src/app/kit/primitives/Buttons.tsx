@@ -1,5 +1,6 @@
-// ?kit: Button (its variants in each size, with an icon, disabled), its states (pressed, busy), a feature's colours
-// (--btn-bg / --btn-ink), its geometry (--btn-pad, --btn-text, --btn-weight, --btn-gap), done, and LinkButton.
+// ?kit: Button (its variants in each size, with an icon, disabled), its states (pressed, busy, greyed with its reason
+// by aria-disabled), a feature's colours (--btn-bg / --btn-ink), its geometry (--btn-pad, --btn-text, --btn-weight,
+// --btn-gap), done, and LinkButton.
 import { useState } from 'react';
 import { Button, cssVars, LinkButton } from '../../../design';
 import { KitItem } from '../parts';
@@ -54,6 +55,11 @@ export default function Buttons() {
         </KitItem>
         <KitItem label="done">
           <Button done>Prêt ✓</Button>
+        </KitItem>
+        <KitItem label="aria-disabled, data-tip">
+          <Button size="sm" icon="send" aria-disabled data-tip="Le document est vide.">
+            Envoyer dans le chat
+          </Button>
         </KitItem>
         <KitItem label="--btn-pad, --btn-text, --btn-weight, --btn-gap">
           <Button

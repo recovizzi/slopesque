@@ -27,6 +27,7 @@ const opened: DrawRequest[] = [];
 vi.mock('../../draw/app/request', () => ({ openInDraw: (r: DrawRequest) => opened.push(r) }));
 
 const { DocNode, MediaNode } = await import('./nodes');
+const { DocUpload } = await import('./extensions');
 const { DRAW_WORDS, editInDraw, replacePath } = await import('./draw');
 const { MediaView } = await import('./MediaView');
 
@@ -63,6 +64,7 @@ beforeEach(() => {
   });
   editor = new Editor({
     extensions: [
+      DocUpload('chat'),
       StarterKit.configure({ document: false }),
       DocNode,
       MediaNode.extend({ addNodeView: null }),

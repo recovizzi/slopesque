@@ -10,6 +10,7 @@ import {
   type ServerVersions,
   type GifRef,
   type Hello,
+  type Intent,
   type IntentArgs,
   type IntentName,
   type IntentResults,
@@ -153,11 +154,12 @@ export async function checkCode(
   }
 }
 
-type Usage = 'chat' | 'sticker' | 'emoji' | 'photo' | 'poll';
+/** What a picture sent is for (the server's usages: its format, its bucket, its life). */
+export type UploadUsage = Intent<'media:ticket'>['usage'];
 /** Sends a picture: its format read from its bytes (refused by name), a still picture above 4096 px reduced and one
  *  above 50 MB compressed on the device (lib/image-file.ts; refused for its weight when it can't be), a ticket over the WebSocket, then the file as the body of POST /api/media (the server converts
  *  it for its usage and keeps one copy per file). */
-export async function upload(usage: Usage, file: Blob): Promise<UploadResult> {
+export async function upload(usage: UploadUsage, file: Blob): Promise<UploadResult> {
   const sniffed = await sniffFile(file);
   const refused = refusal(sniffed);
   if (refused) return { ok: false, error: refused };

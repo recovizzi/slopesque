@@ -1,4 +1,5 @@
 // The library renders the app's existing markup (classes, attributes): the look and the e2e selectors depend on it.
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
 import {
@@ -70,6 +71,17 @@ describe('components keep the classes of the app', () => {
         </Button>,
       ),
     ).toBe('<button class="btn" type="button" disabled="" aria-busy="true">Envoi…</button>');
+    // greyed with its reason (aria-disabled: still focusable, its tooltip), the stylesheet greying it as disabled
+    expect(
+      html(
+        <Button aria-disabled data-tip="Le document est vide.">
+          Envoyer
+        </Button>,
+      ),
+    ).toBe('<button class="btn" type="button" aria-disabled="true" data-tip="Le document est vide.">Envoyer</button>');
+    expect(readFileSync('src/design/primitives/button.css', 'utf8')).toMatch(
+      /\.btn:disabled,\s*\.btn\[aria-disabled='true'\] \{\s*opacity: 0\.4;\s*cursor: not-allowed;\s*filter: none;/,
+    );
     expect(html(<IconButton icon="close" label="Fermer" size="sm" />)).toMatch(
       /^<button class="icon-btn sm" type="button" title="Fermer" aria-label="Fermer"><svg /,
     );

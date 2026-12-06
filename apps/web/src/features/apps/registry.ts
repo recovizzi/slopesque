@@ -69,7 +69,7 @@ export const APPS: readonly AppDef[] = [
     memory: 'device',
     lost: 'Ton brouillon sera perdu ; les documents déjà envoyés restent dans le chat.',
     layout: 'fill',
-    load: () => import('../richtext/RichTextApp').then(m => ({ default: m.RichTextApp })),
+    load: () => import('../richtext/app/RichTextApp').then(m => ({ default: m.RichTextApp })),
   },
   {
     id: 'draw',

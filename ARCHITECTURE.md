@@ -315,11 +315,19 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             useAppRequest(id, prendre) — la demande typée par l'application elle-même (`AppRequests` augmentée dans
             son module), gardée en mémoire jusqu'à ce qu'elle la prenne, oubliée à l'annulation ou à la fermeture ;
             `ReturnPath`, la sortie de retour d'une demande)
-            richtext/ (le Texte riche, add-richtext-app : view/ — le document rendu par React, le même dans l'aperçu,
-            le lecteur et la carte ; ses tableaux dans une ScrollArea horizontale —, editor/ — l'éditeur Tiptap 3 :
-            nœuds, barre B, médias, suggestions @ et :, tableaux (vue, barre, création, collage coupé) —, reader/ —
-            le lecteur et l'aperçu —, DocCard (la carte dans le chat), convert.ts (éditeur ↔ document v1), open.ts
-            (brouillon, mise de côté, modification de 15 min))
+            richtext/ (le Texte riche, add-richtext-app, add-proposals-app : view/ — le document rendu par React, le
+            même dans l'aperçu, le lecteur et les cartes ; ses tableaux dans une ScrollArea horizontale ; DocCardView,
+            la carte présentationnelle (tête et actions de l'hôte, premières lignes, vignette) —, editor/ — l'éditeur
+            réutilisable, Tiptap 3 : DocEditor monté par un hôte avec un profil (profile.ts : titre facultatif ou
+            obligatoire, usage des images envoyées, mentions spéciales, mots ; TEXT_PROFILE) et son contrat (types.ts :
+            DraftStore — où l'hôte garde le brouillon —, l'action de l'hôte, un bandeau, la poignée DocEditorHandle
+            final/reason/clear/flush/isBlank) ; nœuds, barre B, médias, suggestions @ et :, tableaux (vue, barre,
+            création, collage coupé), pied et bandeau génériques ; le salon lu par le seul room.ts ; il n'importe
+            aucun hôte : scripts/richtext-boundaries.mjs —, app/ — l'application, hôte de l'éditeur : RichTextApp
+            (brouillon en mémoire `text`, doc:post / doc:edit), open.ts (mise de côté, modification de 15 min) —,
+            reader/ — le lecteur par sources : registerReaderSource / openReader (une source rend son document dans
+            ReaderFrame ; `chat` : chat-reader.tsx), l'aperçu à part ; DocReaderHost ne nomme aucune fonctionnalité —,
+            DocCard (la carte dans le chat), convert.ts (éditeur ↔ document v1))
 lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), durées (time.ts), liens, emoji, appareil,
             caches, géométrie, IndexedDB (idb.ts : notre enveloppe à promesses), sortie du son du panneau (sound-output.ts : un AudioContext partagé, le gain général),
             messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,

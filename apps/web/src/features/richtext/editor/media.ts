@@ -1,9 +1,10 @@
 // Media put in the document (openspec: add-richtext-app, « Médias »): images (a file chosen, pasted or dropped: shown
-// at once from the device, uploaded as a chat picture — usage `chat` —, its node then holds the server's id and
-// address; refused or failed, the node goes, or the picture it replaced comes back), a GIF (its provider's link), a
-// sticker of the room (its id). 20 at most (a table's cells included); inserted at the caret (or where dropped), or in
-// place of a media (« Remplacer »: its alignment kept; its size and caption between an image and a GIF); in a table's
-// cell, alone in an empty one. An upload's end finds its node wherever it is (a cell's too).
+// at once from the device, uploaded with the usage of the editor's profile — `chat` for Texte riche: extensions.ts
+// DocUpload —, its node then holds the server's id and address; refused or failed, the node goes, or the picture it
+// replaced comes back), a GIF (its provider's link), a sticker of the room (its id). 20 at most (a table's cells
+// included); inserted at the caret (or where dropped), or in place of a media (« Remplacer »: its alignment kept; its
+// size and caption between an image and a GIF); in a table's cell, alone in an empty one. An upload's end finds its
+// node wherever it is (a cell's too).
 import type { Editor } from '@tiptap/core';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { NodeSelection, type Transaction } from '@tiptap/pm/state';
@@ -129,7 +130,7 @@ export async function addImage(editor: Editor, file: File, at: number | null, re
     replace,
   );
   if (!placed) return null;
-  const r = await upload('chat', file);
+  const r = await upload(editor.storage.rtUpload.usage, file);
   if (editor.isDestroyed) return null;
   const now = findUpload(editor.state.doc, token);
   if (!now) return null;
