@@ -3,6 +3,7 @@
 // none): its places } }; library-check.mjs fails on each one that is not a named exception of source-allowlist.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
+import { classWords, cssRules, lineOf, stripTs } from './source-scan.mjs';
 // the root classes of design/'s pieces (their modifiers — on, sm, ghost… — are free words), set by their component
 export const LIBRARY_CLASSES = [
   'btn icon-btn tabs tab-list tab tab-label seg-group seg choice choice-media choice-text check field chip dot tag', // controls and windows (9.3)
@@ -24,54 +25,6 @@ export const LIBRARY_CLASSES = [
 // the classes of a piece's content, set by its user (`<p className="modal-text">` in a Modal): never restyled either
 const LIBRARY_PARTS = 'modal-text modal-list';
 const ROOTS = new Set([...LIBRARY_CLASSES.split(' '), ...LIBRARY_PARTS.split(' ')]);
-
-const stripCss = text => text.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')); // lines kept
-const stripTs = code =>
-  code.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|\s)\/\/.*$/gm, '$1');
-const lineOf = (text, i) => text.slice(0, i).split('\n').length;
-
-/** The innermost rules of a stylesheet: their selectors, declarations ([property, value]) and line. */
-export function cssRules(text) {
-  const bare = stripCss(text),
-    out = [];
-  for (const m of bare.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
-    const sel = m[1].trim();
-    if (!sel || sel.startsWith('@')) continue;
-    const decls = [...m[2].matchAll(/(?:^|;)\s*(-?[a-z][\w-]*)\s*:\s*([^;]+)/g)].map(d => [
-      d[1],
-      d[2].trim().replace(/\s+/g, ' '),
-    ]);
-    out.push({
-      sel: sel.replace(/\s+/g, ' '),
-      selectors: sel.split(',').map(s => s.trim()),
-      decls,
-      line: lineOf(bare, m.index + m[1].indexOf(sel)),
-    });
-  }
-  return out;
-}
-
-/** Every class word written in a .tsx: in className="…" / {…} (strings and templates of the expression) and cls(…). */
-function classWords(code) {
-  const out = [];
-  for (const m of code.matchAll(/\bclassName=(?:"([^"]*)"|'([^']*)'|\{)|\bcls\(/g)) {
-    let values = [m[1] ?? m[2]];
-    if (values[0] === undefined) {
-      let i = m.index + m[0].length,
-        depth = 1;
-      const start = i,
-        [open, close] = m[0].endsWith('(') ? ['(', ')'] : ['{', '}'];
-      for (; depth && i < code.length; i++) depth += code[i] === open ? 1 : code[i] === close ? -1 : 0;
-      const expr = code.slice(start, i - 1);
-      values = [
-        ...[...expr.matchAll(/'([^']*)'|"([^"]*)"/g)].map(q => q[1] ?? q[2]),
-        ...[...expr.matchAll(/`([^`]*)`/g)].map(q => q[1].replace(/\$\{[^}]*\}/g, ' ')),
-      ];
-    }
-    for (const w of values.join(' ').split(/\s+/)) if (/^[a-z][\w-]*$/i.test(w)) out.push({ w, i: m.index });
-  }
-  return out;
-}
 
 const add = (found, key, at, detail = '') => ((found[key] ??= {})[detail] ??= []).push(at);
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cssRules, LIBRARY_CLASSES, measures } from './library-rules.mjs';
+import { LIBRARY_CLASSES, measures } from './library-rules.mjs';
+import { cssRules } from './source-scan.mjs';
 import { withSrc } from './test-src.mjs';
 
 const measure = files => withSrc(files, (src, list) => measures(src, list));

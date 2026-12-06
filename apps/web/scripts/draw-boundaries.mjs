@@ -5,6 +5,7 @@
 // its adapter (features/draw/editor/fabric/), paper.js only by the editor's geometry (features/draw/editor/geometry/),
 // so that a major version of either touches one folder. Tests may also import their tools (vitest, Testing Library).
 import path from 'node:path';
+import { lineOf, stripTs } from './source-scan.mjs';
 
 const EDITOR = 'features/draw/editor/';
 /** The libraries the editor may import (a package name, or its subpaths). */
@@ -28,15 +29,14 @@ const CONFINED = [
 
 const IMPORT =
   /^\s*(?:import|export)(?:\s+type\b)?(?:[^'";]*?\bfrom)?\s*['"]([^'"]+)['"]|\bimport\(\s*['"]([^'"]+)['"]/gm;
-const strip = code => code.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|\s)\/\/.*$/gm, '$1');
 
 /** The imports of a source file `f` (relative to src/): each one's specifier, its line, and for a relative one its
  *  target (relative to src/, normalised); comments left out. */
 export function importsOf(f, text) {
-  const code = strip(text);
+  const code = stripTs(text);
   return [...code.matchAll(IMPORT)].map(m => {
     const spec = m[1] ?? m[2];
-    const line = code.slice(0, m.index).split('\n').length;
+    const line = lineOf(code, m.index);
     const target = spec.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(f), spec)) : null;
     return { spec, line, target };
   });
