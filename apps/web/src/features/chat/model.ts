@@ -1,20 +1,8 @@
 // The chat's rules of display, without React or DOM (model.test.ts): which lines are shown and what each is, when the
 // list counts as « at its bottom » (followed) or « at its top » (older messages asked for), what the button back to
 // the bottom, a reaction and a quote say; which of my messages I may still edit (openspec: add-message-edit).
-import type { Vote } from '@slopesque/engines';
-import {
-  DOC_EDIT_WINDOW,
-  editCheck,
-  mentionsOf,
-  MINUTE,
-  type ChatPollView,
-  type CreditMessageData,
-  type MemberView,
-  type MessageView,
-  type PollMessageData,
-  type ProposalMessageData,
-  type VoteMessageData,
-} from '@slopesque/shared';
+import { DOC_EDIT_WINDOW, editCheck, MINUTE, type MemberView, type MessageView } from '@slopesque/shared';
+import { creditOf, pollOf, proposalDataOf, voteOf } from '../../lib/message-data';
 
 /** Under this distance (px) from an end of the list: at its bottom, or at its top. */
 const EDGE = 40;
@@ -33,33 +21,6 @@ export const freshCount = (list: MessageView[], seen: number, scope: string | nu
   list.filter(m => m.id > seen && inScope(m, scope)).length;
 
 type LineKind = 'vote' | 'poll' | 'credit' | 'proposal' | 'system' | 'message';
-
-/** A proposition's publication line read safely (null: not one, or without what opens it). Its mentions are those
- *  of its text, like a message's (mentionMarks). */
-export function proposalDataOf(m: Pick<MessageView, 'kind' | 'data'>): ProposalMessageData | null {
-  if (m.kind !== 'proposal' || !m.data) return null;
-  const p = (m.data as { proposal?: Partial<ProposalMessageData['proposal']> }).proposal;
-  if (!p || !Number.isInteger(p.id) || typeof p.title !== 'string') return null;
-  return { proposal: { id: p.id!, title: p.title }, mentions: mentionsOf(m.data) };
-}
-
-/** A vote's card read from its message (null: not a vote, or without it). */
-export const voteOf = (m: Pick<MessageView, 'kind' | 'data'>): Vote | null =>
-  m.kind === 'vote' ? ((m.data as Partial<VoteMessageData> | null)?.vote ?? null) : null;
-/** A poll's view read from its message (null: not a poll, or without it). */
-export const pollOf = (m: Pick<MessageView, 'kind' | 'data'>): ChatPollView | null =>
-  m.kind === 'poll' ? ((m.data as Partial<PollMessageData> | null)?.chatPoll ?? null) : null;
-/** A social credit change read from its message (null: not one). */
-export const creditOf = (m: Pick<MessageView, 'kind' | 'data'>): CreditMessageData | null =>
-  m.kind === 'credit' ? (m.data as CreditMessageData | null) : null;
-/** The vote running in the chat, the latest first: its card has no result yet. */
-export const openVote = (messages: readonly MessageView[]): { id: number; vote: Vote } | null => {
-  for (const m of messages.toReversed()) {
-    const vote = voteOf(m);
-    if (vote && !vote.result) return { id: m.id, vote };
-  }
-  return null;
-};
 
 /** What a line of the chat is: a vote, a poll of the chat, a change of social credit, a proposition's publication
  *  (openspec: add-proposals-app), a line of the room, or a player's message. */

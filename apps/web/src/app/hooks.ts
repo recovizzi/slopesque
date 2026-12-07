@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } fro
 import { useNow } from '../design';
 import { setPickerTheme } from '../features/pickers/emoji/picker';
 import { roomCall } from '../features/apps/room-info';
-import { openVote } from '../features/chat/model';
+import { openVote } from '../lib/message-data';
 import type { Device } from '../lib/device';
 import { closePanel } from '../lib/ext';
 import { markIconSeen } from '../lib/icon-seen';

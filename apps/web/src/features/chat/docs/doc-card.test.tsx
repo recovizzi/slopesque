@@ -6,11 +6,11 @@
 import { DOC_EDIT_WINDOW, type MessageView, type RichDoc, type RoomState } from '@slopesque/shared';
 import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { useStore } from '../../app/store';
-import { MessageList } from '../chat/messages/MessageList';
-import { DocReaderHost } from './reader/DocReader';
-import { closeReader, useDocReader } from './reader/store';
-import { account, member, roomState } from '../../testing/room';
+import { useStore } from '../../../app/store';
+import { MessageList } from '../messages/MessageList';
+import { DocReaderHost } from '../../richtext/reader/DocReader';
+import { closeReader, useDocReader } from '../../richtext/reader/store';
+import { account, member, roomState } from '../../../testing/room';
 
 const NOW = new Date(2026, 11, 3, 14, 35).getTime();
 const PIC = '0b7c6a1e-1111-4222-8333-944455566677';

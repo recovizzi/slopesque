@@ -10,7 +10,7 @@ import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { CoincheRules } from './coinche/CoincheRules';
 import { CoincheTable } from './coinche/CoincheTable';
-import { openVote } from '../chat/model';
+import { openVote } from '../../lib/message-data';
 import { nextDeal } from './coinche/model';
 import { HoldemRules } from './holdem/HoldemRules';
 import { HoldemTable } from './holdem/HoldemTable';

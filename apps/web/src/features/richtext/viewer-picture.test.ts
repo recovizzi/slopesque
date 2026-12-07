@@ -1,9 +1,9 @@
 // A document's picture for the image viewer (openspec: add-richtext-app; add-proposals-app): the n-th media as the
 // reader counts them (a table's cells included), its large version, a provider's GIF by its link; a sticker or a
 // picture gone is none; a message's document by its part `doc:n`.
-import type { DocMediaAttrs, MessageView, RichDoc } from '@slopesque/shared';
+import type { DocMediaAttrs, RichDoc } from '@slopesque/shared';
 import { expect, test } from 'vitest';
-import { docMediaPicture, docPicture } from './viewer-picture';
+import { docMediaPicture } from './viewer-picture';
 
 const A = '6f1e3c1a-1111-4222-8333-944455556666',
   B = '6f1e3c1a-2222-4222-8333-944455556666';
@@ -71,10 +71,4 @@ test('a sticker, a picture gone, a rank past the end: none', () => {
   expect(docMediaPicture(doc, pictures, 2)).toBeNull();
   expect(docMediaPicture(doc, pictures, 3)).toBeNull();
   expect(docMediaPicture(doc, pictures, 4)).toBeNull();
-});
-
-test('a message’s document; any other message has none', () => {
-  const m = { id: 1, kind: 'doc', data: { doc, pictures } } as Partial<MessageView> as MessageView;
-  expect(docPicture(m, 0)?.large).toBe('http://s/media/a/full');
-  expect(docPicture({ ...m, kind: 'media' } as MessageView, 0)).toBeNull();
 });

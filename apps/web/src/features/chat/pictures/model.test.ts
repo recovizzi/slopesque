@@ -1,6 +1,6 @@
-import type { MessageView } from '@slopesque/shared';
+import type { DocMediaAttrs, MessageView, RichDoc } from '@slopesque/shared';
 import { describe, expect, test } from 'vitest';
-import { pictureOf } from './model';
+import { docPicture, pictureOf } from './model';
 
 describe('the picture and its files', () => {
   const msg = (p: Partial<MessageView>) => ({ id: 1, media: null, preview: null, ...p }) as MessageView;
@@ -61,5 +61,21 @@ describe('the picture and its files', () => {
     };
     const p = pictureOf(msg({ media: { ...media, kind: 'gif', src: gif.url, animated: true, gif } }), 'media')!;
     expect([p.provider, p.original, p.large]).toEqual([true, 'https://g/x.gif', 'https://g/x.webp']);
+  });
+});
+
+describe('a message’s document', () => {
+  const REF = '6f1e3c1a-1111-4222-8333-944455556666';
+  const attrs: DocMediaAttrs = { kind: 'image', ref: REF, gif: null, size: 'm', align: 'center', caption: null };
+  const doc: RichDoc = { v: 1, title: 'T', content: [{ type: 'media', attrs }] };
+  const pictures = {
+    [REF]: { src: 'http://s/media/a', full: 'http://s/media/a/full', w: 800, h: 600, animated: false },
+  };
+  const m = { id: 1, kind: 'doc', data: { doc, pictures } } as Partial<MessageView> as MessageView;
+
+  test('its n-th picture by the part `doc:n`; any other message has none', () => {
+    expect(docPicture(m, 0)?.large).toBe('http://s/media/a/full');
+    expect(pictureOf(m, 'doc:0')?.large).toBe('http://s/media/a/full');
+    expect(docPicture({ ...m, kind: 'media' }, 0)).toBeNull();
   });
 });

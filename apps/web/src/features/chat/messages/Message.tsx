@@ -12,7 +12,7 @@ import { mentionsMe, type MemberView, type MessageView } from '@slopesque/shared
 import { toggleGifFavorite } from '../../pickers/gifs/server-gifs';
 import { cls, RichText, Timestamp } from '../../../design';
 import { bigEmoji, type CustomEmoji } from '../../../lib/emoji';
-import { DocCard } from '../../richtext/DocCard';
+import { DocCard } from '../docs/DocCard';
 import { mentionMarks } from '../../../lib/mentions';
 import { removedLabel } from '../model';
 import { viewChatPicture } from '../pictures/chat-source';

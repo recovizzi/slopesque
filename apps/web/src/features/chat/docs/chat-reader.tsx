@@ -5,25 +5,25 @@
 // field). It follows its message live, and closes when the message is gone (a Toast) or the room changes.
 import { useEffect, useState } from 'react';
 import type { MessageView } from '@slopesque/shared';
-import { useStore } from '../../app/store';
-import { Button, IconButton, Timestamp } from '../../design';
-import { react } from '../chat/actions';
-import { EmojiPicker } from '../pickers/emoji/EmojiPicker';
-import { replyInChat } from '../chat/insert';
-import { Reactions } from '../chat/messages/Reactions';
-import { Author } from '../chat/messages/Reply';
-import { viewChatPicture } from '../chat/pictures/chat-source';
-import { docDataOf } from './model';
-import { ReaderFrame } from './reader/ReaderFrame';
-import { closeReader, leaveReader, openReader, registerReaderSource } from './reader/store';
-import { useDocContext } from './useDocContext';
+import { useStore } from '../../../app/store';
+import { Button, IconButton, Timestamp } from '../../../design';
+import { react } from '../actions';
+import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
+import { replyInChat } from '../insert';
+import { Reactions } from '../messages/Reactions';
+import { Author } from '../messages/Reply';
+import { viewChatPicture } from '../pictures/chat-source';
+import { docDataOf } from '../../../lib/message-data';
+import { ReaderFrame } from '../../richtext/reader/ReaderFrame';
+import { closeReader, leaveReader, openReader, registerReaderSource } from '../../richtext/reader/store';
+import { useDocContext } from '../../richtext/useDocContext';
 
 /** A document of the chat: its message's room and id. */
 export interface ChatDocKey {
   room: string;
   id: number;
 }
-declare module './reader/store' {
+declare module '../../richtext/reader/store' {
   interface ReaderKeys {
     chat: ChatDocKey;
   }

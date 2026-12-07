@@ -4,15 +4,16 @@
 // « Modifier · encore N min » (the app opens on it).
 import type { ReactNode } from 'react';
 import { DOC_EDIT_WINDOW, docSummary, type MemberView, type MessageView } from '@slopesque/shared';
-import { useServerNow } from '../../app/hooks';
-import { Button, cssVars, Icon, RichText } from '../../design';
-import type { CustomEmoji } from '../../lib/emoji';
-import { appColor, appOf } from '../apps/catalog';
+import { useServerNow } from '../../../app/hooks';
+import { Button, cssVars, Icon, RichText } from '../../../design';
+import type { CustomEmoji } from '../../../lib/emoji';
+import { appColor, appOf } from '../../apps/catalog';
 import { readChatDoc } from './chat-reader';
-import { APP, docDataOf, minutesLeft } from './model';
-import { DocCardView } from './view/DocCardView';
-import type { DocContext } from './view/DocInline';
-import { useRoomKey } from '../../app/session';
+import { docDataOf } from '../../../lib/message-data';
+import { APP, minutesLeft } from '../../richtext/model';
+import { DocCardView } from '../../richtext/view/DocCardView';
+import type { DocContext } from '../../richtext/view/DocInline';
+import { useRoomKey } from '../../../app/session';
 
 interface Props {
   m: MessageView;

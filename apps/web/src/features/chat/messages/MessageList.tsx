@@ -10,12 +10,14 @@ import { useStore } from '../../../app/store';
 import { Button, Divider, Icon, Pressable, RichText, ScrollArea } from '../../../design';
 import { markLines, PERIOD_LABELS } from '../../../lib/chat-times';
 import { DEFAULT_REACTIONS, THUMBS_UP, type CustomEmoji } from '../../../lib/emoji';
-import { CreditCard } from '../../credit/Credit';
-import { PollCard } from '../../poll/PollCard';
-import { VoteCard } from '../../vote/Vote';
+import { CREDIT_LINE_CLASS, CreditCard } from '../../credit/Credit';
+import { PollCard, pollLineClass } from '../../poll/PollCard';
+import { VoteCard, voteLineClass } from '../../vote/Vote';
 import { react } from '../actions';
 import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
-import { creditOf, inScope, lineKind, pollOf, voteOf, unreadCount, unreadTitle } from '../model';
+import { creditOf, pollOf, voteOf } from '../../../lib/message-data';
+import { inScope, lineKind, unreadCount, unreadTitle } from '../model';
+import { Line } from './Line';
 import { Message } from './Message';
 import { ProposalLine } from './ProposalLine';
 import { QuotePop } from './Reply';
@@ -70,20 +72,32 @@ export function MessageList({ custom, onReply, onEdit }: MessageListProps) {
   function line(m: MessageView, time: boolean) {
     switch (lineKind(m)) {
       case 'vote':
-        return <VoteCard key={m.id} id={m.id} v={voteOf(m)!} members={members} me={me} />;
+        return (
+          <Line key={m.id} id={m.id} className={voteLineClass(voteOf(m)!)}>
+            <VoteCard id={m.id} v={voteOf(m)!} members={members} me={me} />
+          </Line>
+        );
       case 'poll':
-        return <PollCard key={m.id} id={m.id} cp={pollOf(m)!} members={members} me={me} />;
+        return (
+          <Line key={m.id} id={m.id} className={pollLineClass(pollOf(m)!)}>
+            <PollCard id={m.id} cp={pollOf(m)!} members={members} me={me} />
+          </Line>
+        );
       case 'credit':
-        return <CreditCard key={m.id} id={m.id} data={creditOf(m)!} members={members} me={me} />;
+        return (
+          <Line key={m.id} id={m.id} className={CREDIT_LINE_CLASS}>
+            <CreditCard data={creditOf(m)!} members={members} me={me} />
+          </Line>
+        );
       case 'proposal':
         return <ProposalLine key={m.id} m={m} members={members} me={me} custom={custom} />;
       case 'system':
         return (
-          <li key={m.id} className="msg sys" data-msg={m.id}>
+          <Line key={m.id} id={m.id} className="sys">
             <span>
               <RichText text={m.text} custom={custom} links={false} literal={literalsOf(m.data)} />
             </span>
-          </li>
+          </Line>
         );
       default:
         return (

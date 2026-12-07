@@ -7,7 +7,8 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { useStore } from '../../app/store';
 import { member } from '../../testing/room';
-import { VoteCard } from './Vote';
+import { Line } from '../chat/messages/Line';
+import { VoteCard, voteLineClass } from './Vote';
 
 const net = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock('../../app/net', () => net);
@@ -23,12 +24,14 @@ const vote = (over: Partial<Vote> = {}): Vote => ({
   ends: Date.now() + 60_000,
   ...over,
 });
-const card = (v: Vote, me = 'lea') =>
-  render(
-    <ul>
+const line = (v: Vote, me = 'lea') => (
+  <ul>
+    <Line id={4} className={voteLineClass(v)}>
       <VoteCard id={4} v={v} members={MEMBERS} me={me} />
-    </ul>,
-  );
+    </Line>
+  </ul>
+);
+const card = (v: Vote, me = 'lea') => render(line(v, me));
 
 beforeEach(() => {
   net.request.mockReset().mockResolvedValue({ ok: true, value: null });
@@ -68,17 +71,9 @@ test('over: the result replaces the buttons and the time left', () => {
   expect(screen.getByText('Accepté')).toBeTruthy();
   expect(screen.queryByTitle('Temps restant')).toBeNull();
   expect(container.querySelector('li')!.className).toContain('is-yes');
-  rerender(
-    <ul>
-      <VoteCard id={4} v={vote({ result: 'quorum', yes: ['hugo'] })} members={MEMBERS} me="lea" />
-    </ul>,
-  );
+  rerender(line(vote({ result: 'quorum', yes: ['hugo'] })));
   expect(screen.getByText('Pas assez de votes : 1 sur 2')).toBeTruthy();
-  rerender(
-    <ul>
-      <VoteCard id={4} v={vote({ result: 'cancelled' })} members={MEMBERS} me="lea" />
-    </ul>,
-  );
+  rerender(line(vote({ result: 'cancelled' })));
   expect(screen.getByText('Annulé (le serveur a redémarré)')).toBeTruthy();
 });
 

@@ -1,6 +1,6 @@
 import { emptyDoc, type RichDoc } from '@slopesque/shared';
 import { describe, expect, it } from 'vitest';
-import { blockReason, counter, docDataOf, emptyDraft, isBlank, minutesLeft, sizeOptions, thumbOf } from './model';
+import { blockReason, counter, emptyDraft, isBlank, minutesLeft, sizeOptions, thumbOf } from './model';
 
 const PIC = '0b7c6a1e-1111-4222-8333-944455566677';
 const p = (text: string) => ({
@@ -49,11 +49,6 @@ describe('the card', () => {
     expect(thumbOf({ doc, pictures: { [PIC]: pic } })).toEqual({ src: 'https://x/m', moving: true });
     expect(thumbOf({ doc, pictures: { [PIC]: null } })).toBeNull();
     expect(thumbOf({ doc: emptyDoc(), pictures: {} })).toBeNull();
-  });
-  it('reads a message of kind doc only', () => {
-    expect(docDataOf({ kind: 'text', data: { doc } })).toBeNull();
-    expect(docDataOf({ kind: 'doc', data: { doc: { v: 2 } } })).toBeNull();
-    expect(docDataOf({ kind: 'doc', data: { doc } })?.pictures).toEqual({});
   });
 });
 

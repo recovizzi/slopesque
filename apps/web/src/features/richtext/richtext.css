@@ -173,32 +173,6 @@
   align-items: center;
   gap: var(--space-4);
 }
-.rt-card-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: var(--space-12);
-  height: var(--space-12);
-  border-radius: var(--radius-md);
-  background: var(--c);
-  color: var(--on-color);
-}
-.rt-card-titles {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.rt-card-title {
-  overflow: hidden;
-  font-size: var(--text-lg);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.rt-card-meta {
-  font-size: var(--text-xs);
-  color: var(--muted);
-}
 .rt-card-body {
   display: flex;
   align-items: flex-start;
@@ -268,12 +242,9 @@
 }
 
 /* the reader's extras */
-.rt-reader-reacts,
 .rt-reader-info {
   flex: 1;
   min-width: 0;
-}
-.rt-reader-info {
   font-size: var(--text-sm);
   color: var(--muted);
 }

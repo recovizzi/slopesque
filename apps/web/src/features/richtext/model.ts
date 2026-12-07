@@ -12,7 +12,6 @@ import {
   type DocMediaSize,
   type DocMessageData,
   type DocPicture,
-  type MessageView,
   type RichDoc,
 } from '@slopesque/shared';
 import type { IconName } from '../../design';
@@ -74,14 +73,6 @@ export const MEDIA_NAME: Record<DocMediaKind, string> = { image: 'Image', gif: '
 /** What a media gone shows. */
 export const goneLabel = (kind: DocMediaKind) =>
   kind === 'sticker' ? 'Sticker plus disponible' : 'Image plus disponible';
-
-/** A message's document, read safely (null: not a document, or not one this panel can read). */
-export function docDataOf(m: Pick<MessageView, 'kind' | 'data'>): DocMessageData | null {
-  if (m.kind !== 'doc' || !m.data) return null;
-  const d = m.data as Partial<DocMessageData>;
-  if (!d.doc || d.doc.v !== 1 || !Array.isArray(d.doc.content)) return null;
-  return { doc: d.doc, pictures: d.pictures ?? {}, mentions: d.mentions, participants: d.participants };
-}
 
 /** The card's thumbnail: its first media's picture (null: none, or gone). `still`: shown still (it may move). */
 export function thumbOf(d: Pick<DocMessageData, 'doc' | 'pictures'>): { src: string; moving: boolean } | null {
