@@ -11,9 +11,9 @@ import type { Command } from './context.js';
 const authorName = (name: string | null) => (name === null ? 'un ancien joueur' : name || 'sans pseudo');
 
 export const proposalsCommands: Record<string, Command> = {
-  'proposals:list': async ({ args, db, rooms, log, date }) => {
+  'proposals:list': async ({ args, db, store, log, date }) => {
     const key = normalizeKey(args[0] ?? '');
-    const room = key ? await rooms.byKey(key) : null;
+    const room = key ? await store.byKey(key) : null;
     if (!room) throw new UserError('Aucun salon avec cette clé.');
     const rows = await db
       .select({ p: proposals, author: accounts.name, ratings: count(proposalRatings.accountId) })
@@ -30,7 +30,7 @@ export const proposalsCommands: Record<string, Command> = {
       );
     await log(room.key);
   },
-  'proposals:delete': async ({ args, confirm, db, rooms, log }) => {
+  'proposals:delete': async ({ args, confirm, db, store, log }) => {
     const id = Number(args[0]);
     const [p] = Number.isInteger(id) && id > 0 ? await db.select().from(proposals).where(eq(proposals.id, id)) : [];
     if (!p) throw new UserError('Aucune proposition avec cet identifiant.');
@@ -41,9 +41,9 @@ export const proposalsCommands: Record<string, Command> = {
     }
     const gone = await removeProposal(db, id);
     if (!gone) throw new UserError('Aucune proposition avec cet identifiant.');
-    await rooms.notify({ type: 'proposal-removed', roomId: gone.roomId, id });
+    await store.notify({ type: 'proposal-removed', roomId: gone.roomId, id });
     if (gone.messageId !== null)
-      await rooms.notify({ type: 'message-removed', roomId: gone.roomId, id: gone.messageId });
+      await store.notify({ type: 'message-removed', roomId: gone.roomId, id: gone.messageId });
     await log(String(id), { room: p.roomId, author: p.authorId, title: p.title, ratings });
     console.log('Proposition supprimée, avec ses avis et sa ligne du chat.');
   },

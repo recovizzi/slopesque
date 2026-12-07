@@ -8,7 +8,7 @@ import { RoomEvents } from '../../src/rooms/room-events.js';
 import { RoomHost } from '../../src/rooms/hub/room-host.service.js';
 import { RoomMembers } from '../../src/rooms/room-members.service.js';
 import type { RoomRt } from '../../src/rooms/room-rt.js';
-import { RoomsService } from '../../src/rooms/rooms.service.js';
+import { RoomStore } from '../../src/rooms/room-store.service.js';
 import { RoomVoice } from '../../src/rooms/room-voice.service.js';
 import { SocialCredit } from '../../src/rooms/hub/social-credit.service.js';
 import { account, playing, room } from './fixtures.js';
@@ -41,7 +41,7 @@ async function setup(list: MemberView[], inRoom = true) {
     providers: [
       RoomHost,
       SocialCredit,
-      { provide: RoomsService, useValue: rows },
+      { provide: RoomStore, useValue: rows },
       { provide: RoomEvents, useValue: events },
       { provide: RoomMembers, useValue: members },
       { provide: RoomVoice, useValue: voice },

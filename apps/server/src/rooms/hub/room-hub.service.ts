@@ -9,12 +9,12 @@ import { UserError } from '../../errors.js';
 import { Presence, type Connection } from './presence.service.js';
 import { RoomLoader } from './room-loader.service.js';
 import { RoomStates } from './room-state.service.js';
-import { RoomsService } from '../rooms.service.js';
+import { RoomStore } from '../room-store.service.js';
 
 @Injectable()
 export class RoomHub {
   constructor(
-    private readonly store: RoomsService,
+    private readonly store: RoomStore,
     private readonly loader: RoomLoader,
     private readonly presence: Presence,
     private readonly states: RoomStates,

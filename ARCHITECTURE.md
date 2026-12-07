@@ -158,7 +158,7 @@ Le noyau (`RoomsModule`) ne dépend ni du chat joué ni d'une activité ; `RoomR
 `emitMember`, `setPlaying`, `addScore`, `emitEach`, `to`, `hostOnly`, `emit`, `activity` et `scope` ont disparu).
 Aucun message n'est inséré ni réécrit hors de `ChatService` : le vote (`sendVote`, `updateVote`, `cancelOpenVotes`),
 les sondages du chat (`sendPoll`, `updatePoll`) et le crédit social (`sendCredit`) y passent. De même,
-chaque table n'est écrite que par son service : `rooms` par `RoomsService` (`touch`, `setHost`) et
+chaque table n'est écrite que par son service : `rooms` par `RoomStore` (`touch`, `setHost`) et
 `RoomRegistry.saveRules` (les règles, y compris au changement d'activité), `room_members` par `RoomMembers` (points,
 crédit, photo, présence). Seule la console d'admin (CLI) écrit directement. Les minuteurs par salon (grâce de
 présence, fin d'un vote) sont arrêtés à l'arrêt du serveur (`onModuleDestroy`).

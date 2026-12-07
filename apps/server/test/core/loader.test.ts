@@ -16,7 +16,7 @@ import { RoomRegistry } from '../../src/rooms/room-registry.js';
 import type { RoomRt } from '../../src/rooms/room-rt.js';
 import { RoomStates } from '../../src/rooms/hub/room-state.service.js';
 import { RoomVoice } from '../../src/rooms/room-voice.service.js';
-import { RoomsService } from '../../src/rooms/rooms.service.js';
+import { RoomStore } from '../../src/rooms/room-store.service.js';
 import { Scores } from '../../src/rooms/scores.service.js';
 import { account, fakeIo, room, socket } from './fixtures.js';
 
@@ -47,7 +47,7 @@ describe('RoomHub and RoomLoader', () => {
         RoomEvents,
         { provide: SocketServer, useValue: fakeIo().server },
         { provide: DB, useValue: {} },
-        { provide: RoomsService, useValue: { byKey: async () => r } },
+        { provide: RoomStore, useValue: { byKey: async () => r } },
         { provide: Activities, useValue: { all: () => [wheel] } },
         { provide: ChatService, useValue: chat },
         { provide: RoomMembers, useValue: { enroll: async () => true, emit: async () => {} } },

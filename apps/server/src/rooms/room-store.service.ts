@@ -11,7 +11,7 @@ import { ADMIN_CHANNEL, type AdminNotice } from './admin-notice-bus.js';
 export type Room = typeof rooms.$inferSelect;
 
 @Injectable()
-export class RoomsService {
+export class RoomStore {
   constructor(
     @Inject(DB) private readonly db: Db,
     @Inject(SQL) private readonly sql: postgres.Sql,

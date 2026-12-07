@@ -6,8 +6,8 @@ import { UserError } from '../errors.js';
 import type { Command } from './context.js';
 
 export const moderationCommands: Record<string, Command> = {
-  'credit:reset': async ({ args, str, confirm, db, rooms, log }) => {
-    const room = await rooms.byKey(args[0] ?? '');
+  'credit:reset': async ({ args, str, confirm, db, store, log }) => {
+    const room = await store.byKey(args[0] ?? '');
     if (!room) throw new UserError('Aucun salon avec cette clé.');
     const who = str('account');
     const target = who ? `du compte ${who}` : 'de tout le salon';
@@ -20,11 +20,11 @@ export const moderationCommands: Record<string, Command> = {
       .set({ credit: 0 })
       .where(and(eq(roomMembers.roomId, room.id), who ? eq(roomMembers.accountId, who) : undefined))
       .returning();
-    await rooms.notify({ type: 'members-changed', roomId: room.id });
+    await store.notify({ type: 'members-changed', roomId: room.id });
     await log(room.key, { account: who ?? null, players: done.length });
     console.log(`Crédit social remis à zéro : ${done.length} joueur(s).`);
   },
-  'messages:delete': async ({ args, confirm, db, rooms, log }) => {
+  'messages:delete': async ({ args, confirm, db, store, log }) => {
     const id = Number(args[0]);
     const [m] = Number.isInteger(id) ? await db.select().from(messages).where(eq(messages.id, id)) : [];
     if (!m) throw new UserError('Aucun message avec cet identifiant.');
@@ -45,11 +45,11 @@ export const moderationCommands: Record<string, Command> = {
         data: null,
       })
       .where(eq(messages.id, id));
-    await rooms.notify({ type: 'members-changed', roomId: m.roomId });
+    await store.notify({ type: 'members-changed', roomId: m.roomId });
     await log(String(id));
     console.log('Message retiré.');
   },
-  'media:delete': async ({ args, confirm, app, db, rooms, log }) => {
+  'media:delete': async ({ args, confirm, app, db, store, log }) => {
     const row = await app.get(MediaService).get(args[0] ?? '');
     if (!row) throw new UserError('Aucune image avec cet identifiant.');
     if (!(await confirm(`Retirer cette image (${row.usage}, ${row.width} × ${row.height}) partout où elle sert ?`))) {
@@ -68,7 +68,7 @@ export const moderationCommands: Record<string, Command> = {
     await db.delete(cardDesignCards).where(eq(cardDesignCards.mediaId, row.id)); // a card: Classique from the next deal
     await db.update(roomMembers).set({ photoId: null }).where(eq(roomMembers.photoId, row.id));
     await app.get(MediaService).discard(row.id);
-    for (const roomId of affected) await rooms.notify({ type: 'members-changed', roomId });
+    for (const roomId of affected) await store.notify({ type: 'members-changed', roomId });
     await log(row.id, { usage: row.usage });
     console.log('Image retirée.');
   },

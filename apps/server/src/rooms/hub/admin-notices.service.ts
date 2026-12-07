@@ -7,7 +7,7 @@ import { AdminNoticeBus } from '../admin-notice-bus.js';
 import { RoomEvents } from '../room-events.js';
 import { RoomRegistry } from '../room-registry.js';
 import type { RoomRt } from '../room-rt.js';
-import { RoomsService } from '../rooms.service.js';
+import { RoomStore } from '../room-store.service.js';
 import { safely } from '../safely.js';
 import { Presence } from './presence.service.js';
 import { RoomStates } from './room-state.service.js';
@@ -19,7 +19,7 @@ export class AdminNotices implements OnModuleInit {
   constructor(
     private readonly bus: AdminNoticeBus,
     private readonly rooms: RoomRegistry,
-    private readonly roomRows: RoomsService,
+    private readonly store: RoomStore,
     private readonly events: RoomEvents,
     private readonly presence: Presence,
     private readonly states: RoomStates,
@@ -50,7 +50,7 @@ export class AdminNotices implements OnModuleInit {
 
   /** Something changed behind the room's back (the console): each player gets the room's full state again. */
   private async resync(rt: RoomRt) {
-    const fresh = await this.roomRows.byId(rt.room.id);
+    const fresh = await this.store.byId(rt.room.id);
     if (fresh) rt.room = fresh;
     rt.seq++;
     await this.events.sendEach(rt, 'state', me => this.states.of(rt, me));

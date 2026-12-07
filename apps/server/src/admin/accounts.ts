@@ -33,7 +33,7 @@ export const accountCommands: Record<string, Command> = {
         `  créé : ${date(a.createdAt)}\n  vu : ${date(a.lastSeenAt)}`,
     );
   },
-  'accounts:reset-code': async ({ args, confirm, db, rooms, accts, log }) => {
+  'accounts:reset-code': async ({ args, confirm, db, store, accts, log }) => {
     const a = args[0]
       ? await db.query.accounts.findFirst({ where: eq(accounts.id, args[0]) }).catch(() => undefined)
       : undefined;
@@ -44,11 +44,11 @@ export const accountCommands: Record<string, Command> = {
     }
     const fresh = newCode();
     await accts.resetCode(a.id, fresh);
-    await rooms.notify({ type: 'code-reset', accountId: a.id });
+    await store.notify({ type: 'code-reset', accountId: a.id });
     await log(a.id);
     console.log(`Nouveau code de ${a.name} (affiché une seule fois, à transmettre) :\n\n    ${fresh}\n`);
   },
-  'accounts:delete': async ({ args, str, confirm, db, rooms, accts, log }) => {
+  'accounts:delete': async ({ args, str, confirm, db, store, accts, log }) => {
     const code = str('code');
     const a = code
       ? await db.query.accounts.findFirst({ where: eq(accounts.codeHmac, accts.hmac(code)) })
@@ -69,14 +69,14 @@ export const accountCommands: Record<string, Command> = {
       console.log('Annulé.');
       return;
     }
-    await rooms.notify({ type: 'code-reset', accountId: a.id }); // his panels disconnected
+    await store.notify({ type: 'code-reset', accountId: a.id }); // his panels disconnected
     const msgs = await db.delete(messages).where(eq(messages.authorId, a.id)).returning({ id: messages.id });
     const pal = await db
       .delete(palmares)
       .where(sql`${palmares.data}->>'account' = ${a.id}`)
       .returning({ id: palmares.id });
     await db.delete(accounts).where(eq(accounts.id, a.id)); // his places, reactions, names follow (cascade); a room he hosted has no host
-    for (const roomId of inRooms) await rooms.notify({ type: 'members-changed', roomId });
+    for (const roomId of inRooms) await store.notify({ type: 'members-changed', roomId });
     await log(a.id, { rooms: inRooms.length, messages: msgs.length, palmares: pal.length });
     console.log(
       `${a.name} effacé : ${inRooms.length} salon(s), ${msgs.length} message(s), ` +

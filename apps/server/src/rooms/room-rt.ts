@@ -1,7 +1,7 @@
 // A room being played, in memory (openspec: realtime-sync, design decision 4): who is connected, the numbered events,
 // the vote open in the chat, and a slot per module for its own state (refactor-architecture, design decision 1).
 import type { Vote } from '@slopesque/engines';
-import type { Room } from './rooms.service.js';
+import type { Room } from './room-store.service.js';
 
 export interface MemberRt {
   sockets: Set<string>;

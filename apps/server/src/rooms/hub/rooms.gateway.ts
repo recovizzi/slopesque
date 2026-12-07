@@ -6,7 +6,7 @@ import { IntentRunner } from '../../realtime/intent-runner.js';
 import { ActivitySwitch } from '../activity-switch.service.js';
 import { RoomHost } from './room-host.service.js';
 import { RoomHub } from './room-hub.service.js';
-import { RoomsService } from '../rooms.service.js';
+import { RoomStore } from '../room-store.service.js';
 import { Scores } from '../scores.service.js';
 import { SocialCredit } from './social-credit.service.js';
 import { Votes } from '../votes.service.js';
@@ -18,7 +18,7 @@ export class RoomsGateway {
   constructor(
     private readonly intents: IntentRunner,
     private readonly hub: RoomHub,
-    private readonly store: RoomsService,
+    private readonly store: RoomStore,
     private readonly votes: Votes,
     private readonly host: RoomHost,
     private readonly switcher: ActivitySwitch,

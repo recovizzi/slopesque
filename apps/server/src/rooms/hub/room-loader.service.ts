@@ -8,7 +8,7 @@ import { Activities } from '../activities.service.js';
 import type { Activity } from '../activity.js';
 import { RoomRegistry } from '../room-registry.js';
 import type { RoomRt, RoomSlots } from '../room-rt.js';
-import type { Room } from '../rooms.service.js';
+import type { Room } from '../room-store.service.js';
 
 @Injectable()
 export class RoomLoader {

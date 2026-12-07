@@ -8,7 +8,7 @@ import { ConsoleModule } from './console.module.js';
 import { DB, type Db } from './db/db.module.js';
 import { AdminLog } from './db/admin-log.service.js';
 import { AccountsService } from './accounts/accounts.service.js';
-import { RoomsService } from './rooms/rooms.service.js';
+import { RoomStore } from './rooms/room-store.service.js';
 import { UserError } from './errors.js';
 import { accountCommands } from './admin/accounts.js';
 import { confirm, parseArgs } from './admin/args.js';
@@ -44,7 +44,7 @@ if (!command || command === 'help' || flags.help || !HELP[command]) {
 Logger.overrideLogger(['error']);
 const app = await NestFactory.createApplicationContext(ConsoleModule, { logger: ['error'] });
 const db = app.get<Db>(DB),
-  rooms = app.get(RoomsService),
+  store = app.get(RoomStore),
   accts = app.get(AccountsService),
   adminLog = app.get(AdminLog);
 const log = (target: string | null, details?: Record<string, unknown>) => adminLog.write(command, target, details);
@@ -52,7 +52,7 @@ const date = (d: string | Date) => new Date(d).toLocaleString('fr-FR');
 let code = 0;
 
 try {
-  await COMMANDS[command]!({ args, str, confirm: q => confirm(flags, q), app, db, rooms, accts, log, date });
+  await COMMANDS[command]!({ args, str, confirm: q => confirm(flags, q), app, db, store, accts, log, date });
 } catch (e) {
   code = 1;
   console.error(e instanceof UserError ? e.message : `Erreur : ${(e as Error).message}`);
