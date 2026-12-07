@@ -65,11 +65,10 @@ describe.skipIf(!dbUp)('Propositions', () => {
     expect(await refusal(c, 'proposal:get', { id })).toBe("Cette proposition n'est plus disponible.");
   });
 
-  it('refuses a proposition without a title, one too many, and too many at once', async () => {
+  it('refuses a proposition without a title, an empty one, a missing picture, @everyone', async () => {
     const {
-      id: roomId,
-      players: [a, ines],
-    } = await room('Léa', 'Inès');
+      players: [a],
+    } = await room('Léa');
     expect(await refusal(a, 'proposal:post', { doc: doc('   ', p(t('sans titre'))) })).toBe(
       'Donne un titre à ta proposition.',
     );
@@ -82,13 +81,22 @@ describe.skipIf(!dbUp)('Propositions', () => {
         doc: doc('Tous', p({ type: 'mention', attrs: { id: 'everyone', label: 'everyone' } })),
       }),
     ).toBe('@everyone et @activity ne sont pas permis ici.');
+  });
+
+  it('refuses the 201st proposition of a room', async () => {
+    const {
+      id: roomId,
+      players: [, ines],
+    } = await room('Léa', 'Inès');
     await sql()`insert into proposals (room_id, title, data) select ${roomId}, 'ancienne', ${sql().json({ doc: doc('ancienne', p(t('x'))) })}
       from generate_series(1, ${PROPOSALS_PER_ROOM - 1})`;
     await publish(ines, doc('La 200e', p(t('x'))));
     expect(await refusal(ines, 'proposal:post', { doc: doc('La 201e', p(t('x'))) })).toBe(
       'Ce salon a atteint 200 propositions.',
     );
-    // the `proposals` rate: 6 published or edited in 10 minutes
+  });
+
+  it('refuses too many propositions at once: 6 published or edited in 10 minutes', async () => {
     const {
       players: [b],
     } = await room('Max');
@@ -98,7 +106,18 @@ describe.skipIf(!dbUp)('Propositions', () => {
     );
   });
 
-  it('rule 4: the others’ average only once I rated, on every path; the count for everyone', async () => {
+  /** Léa's proposition, rated 8 by Hugo then 4 by Max (the others' average, for Léa and for the two, is read after). */
+  const sortie = async () => {
+    const {
+      players: [lea, hugo, max],
+    } = await room('Léa', 'Hugo', 'Max');
+    const id = await publish(lea, doc('Une sortie', p(t('au cinéma'))));
+    await value(hugo, 'proposal:rate', { id, value: 8 });
+    await value(max, 'proposal:rate', { id, value: 4 });
+    return { lea: lea!, hugo: hugo!, max: max!, id };
+  };
+
+  it('rule 4: the others’ average only once I rated; the count for everyone, in the events too', async () => {
     const {
       players: [lea, hugo, max],
     } = await room('Léa', 'Hugo', 'Max');
@@ -125,7 +144,10 @@ describe.skipIf(!dbUp)('Propositions', () => {
     });
     expect((await toHugo).rating).toEqual({ count: 2, mine: 8, others: 4, othersCount: 1 });
     expect((await toLea2).rating).toEqual(unrated(2));
-    // the list and the full view, as each may see them
+  });
+
+  it('rule 4: the list and the full view, as each may see them', async () => {
+    const { lea, hugo, max, id } = await sortie();
     const listOf = async (pl: typeof lea) =>
       (await value<Page>(pl, 'proposal:list', { sort: 'date', after: null })).items.find(c => c.id === id)!.rating;
     expect(await listOf(lea)).toEqual(unrated(2));
@@ -137,13 +159,19 @@ describe.skipIf(!dbUp)('Propositions', () => {
       others: 8,
       othersCount: 1,
     });
-    // an edit: each player's card with his own view of the ratings
+  });
+
+  it('rule 4: an edit sends each player’s card with his own view of the ratings', async () => {
+    const { lea, hugo, id } = await sortie();
     const edLea = nextProposal(lea.s, isCard('edited', id)),
       edHugo = nextProposal(hugo.s, isCard('edited', id));
     expect(await value(lea, 'proposal:edit', { id, doc: doc('Une sortie', p(t('au cinéma, samedi'))) })).toBeNull();
     expect((await edLea).card.rating).toEqual(unrated(2));
     expect((await edHugo).card.rating).toEqual({ count: 2, mine: 8, others: 4, othersCount: 1 });
-    // Léa rates her own: she sees the others' 6; changing her mind later is accepted
+  });
+
+  it('rule 4: rating my own proposition shows the others’ 6; changing my mind is accepted; a bad value refused', async () => {
+    const { lea, id } = await sortie();
     expect(await value(lea, 'proposal:rate', { id, value: 9 })).toEqual({
       count: 3,
       mine: 9,
