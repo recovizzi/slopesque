@@ -11,19 +11,14 @@ import {
   type ReductionPlan,
   type SourceFrame,
 } from '@slopesque/draw';
-import type { EditorStore } from '../store/store';
+import { askEditor } from '../store/ask';
+import type { EditorStore } from '../store/state';
 
 /** What the window asks about: the animation as read, and the admission's plans. */
 export type Refused = Extract<Admission, { fits: false }>;
 
 /** The answer: a plan, the first picture as a still image, or nothing (cancelled). */
 export type ReductionAnswer = { plan: ReductionPlan } | { still: true } | null;
-
-export interface ReductionAsk {
-  info: AnimInfo;
-  admission: Refused;
-  answer(a: ReductionAnswer): void;
-}
 
 /** What the animation becomes: its size and the pictures kept. */
 export interface Admitted {
@@ -65,17 +60,6 @@ export async function admit(
   return { w: figures.w, h: figures.h, kept };
 }
 
-/** The editor's window asked (its store's `reduction`), its answer awaited. */
+/** The editor's window asked (its store's `ask`), its answer awaited. */
 export const askInEditor = (store: EditorStore, info: AnimInfo) => (admission: Refused) =>
-  new Promise<ReductionAnswer>(resolve =>
-    store.setState({
-      reduction: {
-        info,
-        admission,
-        answer: a => {
-          store.setState({ reduction: null });
-          resolve(a);
-        },
-      },
-    }),
-  );
+  askEditor<ReductionAnswer>(store, answer => ({ kind: 'reduction', info, admission, answer }));

@@ -19,7 +19,7 @@ import {
   type Id,
 } from '@slopesque/draw';
 import type { IconName } from '../../../../design';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import { rememberReapply, scoped } from './reapply';
 import { clickFrame, framesWords } from './selection';
 import { levelDoc } from '../store/levels';

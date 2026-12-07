@@ -11,7 +11,7 @@ import { stillBox } from './still';
 import { SVG_BLOCKER_TEXT } from './svg-blockers';
 import type { DrawRenderer } from './engine/types';
 import { blobsOf } from './store/kept';
-import type { EditorStore } from './store/store';
+import type { EditorStore } from './store/state';
 import type { DrawEditorHandle, DrawInfo } from './types';
 import { rootDoc, rootFrame } from './store/levels';
 

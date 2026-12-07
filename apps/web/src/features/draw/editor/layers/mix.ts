@@ -27,7 +27,7 @@ import { pictureAsset } from '../assets';
 import { measureText } from '../fonts/measure';
 import { withinBudget } from '../import/budget';
 import { combine } from '../geometry/boolean';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import type { DrawBlobs } from '../types';
 import { frameDoc, levelDoc } from '../store/levels';
 import { bakeLayers } from '../levels/bake';

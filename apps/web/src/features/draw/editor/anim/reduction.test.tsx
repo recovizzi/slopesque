@@ -108,7 +108,7 @@ describe('an animation pasted in the editor', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Importer' })).toBeTruthy());
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Importer' })));
     expect(await done).toBe('added');
-    expect(store.getState().reduction).toBeNull();
+    expect(store.getState().ask).toBeNull();
     const frames = store.getState().history.present.doc.timeline!.frames.length;
     expect(frames).toBeLessThanOrEqual(150);
   });

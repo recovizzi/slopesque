@@ -10,7 +10,7 @@ import { LayerFrameItems } from '../anim/LayerFrameItems';
 import { SpanBar } from '../anim/SpanBar';
 import { EditorContext, useLevelDoc } from '../store/context';
 import { frameDoc, frameIndexOf, levelDoc } from '../store/levels';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import { animatedDoc, framesLayer } from '../test/anim';
 import { plus, storeOf, withRects } from '../test/docs';
 import { evolving } from '../test/levels';

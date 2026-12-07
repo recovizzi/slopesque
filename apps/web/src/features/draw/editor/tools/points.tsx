@@ -7,7 +7,7 @@ import { Segmented } from '../../../../design';
 import { nodeOf } from '../engine/nodes';
 import { PointKinds } from '../help/figures';
 import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import type { OptionsProps } from './option-parts';
 import { defineTool } from './types';
 import { frameDoc } from '../store/levels';

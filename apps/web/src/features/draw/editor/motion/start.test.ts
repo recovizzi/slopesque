@@ -8,7 +8,7 @@ import { animatedDoc } from '../test/anim';
 import { plus, storeOf } from '../test/docs';
 import { evolving, smallRects } from '../test/levels';
 import { frameDoc, frameIndexOf, levelDoc, rootDoc } from '../store/levels';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import { answerEvolve, dragStep, evolve, framesToAdd, goToStep, setPassageOf, stopEvolution } from './start';
 
 const layerOf = (doc: DrawDocument, id: string): Layer => doc.layers.find(l => l.id === id)!;
@@ -55,7 +55,7 @@ describe('« Faire évoluer »', () => {
     const { store, id, frames } = withBallon(2);
     on(store, frames[0], frames[1]);
     expect(evolve(store, id)).toBe(false);
-    expect(store.getState().evolveAsk).toEqual({ layer: id, from: frames[0], to: frames[1], covers: 2 });
+    expect(store.getState().ask).toEqual({ kind: 'evolve', layer: id, from: frames[0], to: frames[1], covers: 2 });
     expect(store.getState().history.past).toHaveLength(0);
   });
 
@@ -72,7 +72,7 @@ describe('« Faire évoluer »', () => {
     expect(all).toHaveLength(11);
     const keys = layerOf(levelDoc(s), id).motion!.keys.map(k => all.indexOf(k.frame));
     expect(keys).toEqual([0, 9]);
-    expect(s.evolveAsk).toBeNull();
+    expect(s.ask).toBeNull();
     expect(s.history.past).toHaveLength(1);
     expect(frameIndexOf(s)).toBe(9);
   });

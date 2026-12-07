@@ -4,7 +4,7 @@
 // « Réduire à 800 px », which brings the canvas to that side first (its format kept, the content anchored at the
 // centre, as « Toile et format » does) in the same step.
 import { fitSide, makeAnimated, setFormat, type DrawDocument, type EditorProfile } from '@slopesque/draw';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import { rootDoc } from '../store/levels';
 
 /** The canvas brought to the animation's side (the same document when it holds). */

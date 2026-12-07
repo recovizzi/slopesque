@@ -7,7 +7,7 @@ import { showPreview } from '../engine/channels';
 import { measureText } from '../fonts/measure';
 import { useEditor, useEditorStore } from '../store/context';
 import { frameIndexOf, levelDoc } from '../store/levels';
-import type { EditorStoreState } from '../store/store';
+import type { EditorStoreState } from '../store/state';
 import { AddFramesWindow } from './AddFramesWindow';
 import { Banner } from './Banner';
 import { BetweenChip } from './BetweenChip';

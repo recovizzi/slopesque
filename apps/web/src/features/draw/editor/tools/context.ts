@@ -5,7 +5,7 @@ import { showPreview } from '../engine/channels';
 import type { DrawEngine } from '../engine/types';
 import { snapAt } from '../snapping';
 import { frameDoc, frameIndexOf } from '../store/levels';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import { optionsOf } from './options';
 import type { ToolContext, ToolDef } from './types';
 

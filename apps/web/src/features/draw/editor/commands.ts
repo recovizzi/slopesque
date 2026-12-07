@@ -12,7 +12,7 @@ import {
 import { runFrameCommand } from './anim/actions';
 import type { Command } from './keymap';
 import { runLayerCommand } from './layers/actions';
-import type { EditorStore } from './store/store';
+import type { EditorStore } from './store/state';
 import { deleteChosenNode } from './tools/points';
 import { deleteChosenStroke } from './tools/ink-pick';
 import { frameDoc } from './store/levels';

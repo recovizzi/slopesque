@@ -16,7 +16,7 @@ import {
 } from '@slopesque/draw';
 import { showPreview } from '../engine/channels';
 import type { DrawEngine, PreviewMark } from '../engine/types';
-import type { ChosenStroke, EditorStore, EditorStoreState } from '../store/store';
+import type { ChosenStroke, EditorStore, EditorStoreState } from '../store/state';
 import { optionsOf } from './options';
 import type { ToolDef } from './types';
 import { frameDoc } from '../store/levels';

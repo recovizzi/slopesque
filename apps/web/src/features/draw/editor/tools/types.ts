@@ -11,7 +11,7 @@ import type { DrawDocument, EditorProfile, Guide, Id, OpResult, Pt, Rgba, TextLa
 import type { Reapply } from '../anim/reapply';
 import type { DrawEngine, EngineMode, EnginePointer, Preview, ViewControl } from '../engine/types';
 import type { KeyLike } from '../keymap';
-import type { ApplyOptions, ChosenStroke, EditorStore } from '../store/store';
+import type { ApplyOptions, ChosenStroke, EditorStore } from '../store/state';
 import type { OptionsProps } from './option-parts';
 
 /** A key that chooses the tool (`shift`: with Maj), and the options it sets with it (R: Formes, rectangle). */

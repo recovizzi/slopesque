@@ -9,7 +9,7 @@ import { IMAGE_ERRORS, unsupportedFormat } from '@slopesque/shared';
 import type { OpResult } from '@slopesque/draw';
 import { sniffFile } from '../../../../lib/image-file';
 import { importAnimation } from '../anim/import';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import type { DrawBlobs, EditorMessage } from '../types';
 import { withinBudget } from './budget';
 import { measureText } from '../fonts/measure';

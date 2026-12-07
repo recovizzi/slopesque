@@ -6,7 +6,7 @@ import { idle, runCommand } from './commands';
 import { commandFor, editorOwnsKey, entersControl, savesWork, spacePans } from './keys';
 import type { KeyLike } from './keymap';
 import { escapeLeaves, escapeOpen } from './levels/escape';
-import type { EditorStore } from './store/store';
+import type { EditorStore } from './store/state';
 import type { PointerTool, ToolDef } from './tools/types';
 
 /** The parts of a keyboard event the editor reads (a React or a DOM one). */

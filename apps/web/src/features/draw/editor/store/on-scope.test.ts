@@ -9,7 +9,7 @@ import { blank, storeOf } from '../test/docs';
 import { bench } from '../test/tools';
 import { brushTool } from '../tools/brush';
 import { frameDoc, levelDoc } from './levels';
-import type { EditorStore } from './store';
+import type { EditorStore } from './state';
 
 const rect = (d: DrawDocument) => makeShape(d, { shape: 'rect', w: 40, h: 40, strokeWidth: 1 }, { x: 100, y: 100 });
 

@@ -14,7 +14,7 @@ import { setTransforms, snapperOf } from './snapping';
 import { useEditorStore } from './store/context';
 import { frameDoc, rootDoc } from './store/levels';
 import { blobsOf, keptPast } from './store/kept';
-import type { EditorStoreState } from './store/store';
+import type { EditorStoreState } from './store/state';
 import type { DrawEditorProps } from './types';
 
 export interface CanvasParts {

@@ -74,7 +74,7 @@ function ChainForm({ proposed, end, after, room, fps }: ChainFormProps) {
 }
 
 export function ChainWindow() {
-  const ask = useEditor(s => s.chainAsk);
+  const ask = useEditor(s => (s.ask?.kind === 'chain' ? s.ask : null));
   const view = useLevelDoc();
   const profile = useEditor(s => s.profile);
   const start = ask && chainStart(view, ask.layer);

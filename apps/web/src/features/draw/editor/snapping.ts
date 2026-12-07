@@ -15,7 +15,7 @@ import {
 } from '@slopesque/draw';
 import type { Snapper, TransformChange } from './engine/types';
 import { measureText } from './fonts/measure';
-import type { EditorStore } from './store/store';
+import type { EditorStore } from './store/state';
 import { frameDoc } from './store/levels';
 
 /** The snapping of a document, the layers `moving` left out; null: neither guides nor grid. */

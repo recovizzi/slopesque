@@ -11,7 +11,7 @@ import { runCommand } from '../commands';
 import { commandFor } from '../keys';
 import { LimitNote } from '../overlay/LimitNote';
 import { EditorContext } from '../store/context';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import { storeOf, withRects } from '../test/docs';
 import { LayersPanel } from './LayersPanel';
 

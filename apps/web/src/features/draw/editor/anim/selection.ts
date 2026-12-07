@@ -5,7 +5,7 @@
 // plays, one does not select). After any change of the document (an action, an undo), the frame and the keys are kept
 // valid: a frame that went is replaced by the one now at its place, keys that went by what is left of their span.
 import { frameIndex, frameRange, framesOf, orderedFrames, type DrawDocument, type Id } from '@slopesque/draw';
-import type { FrameKeys } from '../store/store';
+import type { FrameKeys } from '../store/state';
 
 /** The strip's state the selection rules read and change. */
 export interface StripState {

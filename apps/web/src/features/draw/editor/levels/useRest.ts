@@ -8,7 +8,7 @@ import { levelView, type DrawDocument } from '@slopesque/draw';
 import type { RecipePart, RestPicture } from '../engine/types';
 import { useEditor, useEditorStore } from '../store/context';
 import { frameIndexOf, levelKey, rootDoc } from '../store/levels';
-import type { EditorStoreState } from '../store/store';
+import type { EditorStoreState } from '../store/state';
 import { restIndices, restParts, type RestParts } from './rest';
 
 /** The longest side of the rest's pictures (a 30 % backdrop: sharp enough at the board's usual zooms). */

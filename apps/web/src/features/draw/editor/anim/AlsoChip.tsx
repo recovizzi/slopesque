@@ -44,7 +44,7 @@ export function AlsoChip({ narrow }: { narrow: boolean }) {
           toutes
         </Button>
       )}
-      <IconButton icon="close" label="Fermer" size="sm" onClick={() => store.setState({ reapply: null })} />
+      <IconButton icon="close" label="Fermer" size="sm" onClick={() => store.getState().set({ reapply: null })} />
       {said && <span role="status">{said}</span>}
     </Glass>
   );

@@ -20,7 +20,7 @@ import {
 } from '@slopesque/draw';
 import type { Scope } from '../anim/scope';
 import { measureText } from '../fonts/measure';
-import type { EditorState, FrameKeys } from './store';
+import type { EditorState, FrameKeys } from './state';
 
 /** What a level keeps while the editor is elsewhere (the top of the store holds the open level's). */
 export interface LevelMemory {

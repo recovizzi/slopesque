@@ -3,7 +3,7 @@ import { createContext, use } from 'react';
 import { useStore } from 'zustand';
 import type { DrawDocument } from '@slopesque/draw';
 import { frameDoc, levelDoc } from './levels';
-import type { EditorStore, EditorStoreState } from './store';
+import type { EditorStore, EditorStoreState } from './state';
 
 export const EditorContext = createContext<EditorStore | null>(null);
 
