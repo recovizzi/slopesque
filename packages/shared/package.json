@@ -20,6 +20,10 @@
       "types": "./dist/panel-wire.d.ts",
       "default": "./dist/panel-wire.js"
     },
+    "./usage-limits": {
+      "types": "./dist/usage-limits.d.ts",
+      "default": "./dist/usage-limits.js"
+    },
     "./syntax": {
       "types": "./dist/syntax.d.ts",
       "default": "./dist/syntax.js"

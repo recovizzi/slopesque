@@ -1,10 +1,11 @@
 // The export window's outputs (openspec add-draw-app, « Exporter et envoyer »): what each one is made of — its size and
-// the server's limit for its usage (apps/server/src/media/formats.ts) — and how a kind of output is rendered. A `kind`
+// the server's limit for its usage (`USAGE_LIMITS`, packages/shared/src/usage-limits.ts) — and how a kind of output is rendered. A `kind`
 // has one render function: `still` (a WebP of the editor's handle) or, for an animated work (two frames or more),
 // `animation` (an animated WebP at the output's size: its weight estimated when the window opens, the file made when
 // it is sent). Downloads: PNG, WebP, SVG for a still work; for an animation (never an SVG) the animated WebP, the APNG,
 // the GIF (dithered unless « Tramage » is off) and the current frame as a PNG or a WebP.
 import { APNG_MAX_FRAMES } from '@slopesque/shared';
+import { USAGE_LIMITS } from '@slopesque/shared/usage-limits';
 import { EMOJI_NAME } from '@slopesque/shared/syntax';
 import type { DrawEditorHandle, DrawInfo } from '../../editor';
 
@@ -21,9 +22,9 @@ export interface OutputSpec {
 }
 
 export const OUTPUTS: Readonly<Record<OutputId, OutputSpec>> = {
-  chat: { id: 'chat', kind: 'still', side: 800, limit: 150_000 },
-  sticker: { id: 'sticker', kind: 'still', side: 320, limit: 90_000 },
-  emoji: { id: 'emoji', kind: 'still', side: 128, limit: 24_000 },
+  chat: { id: 'chat', kind: 'still', side: USAGE_LIMITS.chat.side, limit: USAGE_LIMITS.chat.maxBytes },
+  sticker: { id: 'sticker', kind: 'still', side: USAGE_LIMITS.sticker.side, limit: USAGE_LIMITS.sticker.maxBytes },
+  emoji: { id: 'emoji', kind: 'still', side: USAGE_LIMITS.emoji.side, limit: USAGE_LIMITS.emoji.maxBytes },
 };
 
 const QUALITY = 0.85;
