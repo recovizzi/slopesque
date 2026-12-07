@@ -4,7 +4,7 @@
 // `!hidden && (span === null || index(from) ≤ i ≤ index(to))`; an empty span: on no frame.
 import { clampDelay, type AnimLimits } from '../profile.js';
 import type { Refusal } from '../op-result.js';
-import type { DrawDocument, Frame, Id, Layer } from '../types.js';
+import type { DrawDocument, Frame, Id, Layer, Timeline } from '../types.js';
 
 export const framesOf = (doc: DrawDocument): readonly Frame[] => doc.timeline?.frames ?? [];
 
@@ -43,6 +43,35 @@ export function stepFrame(doc: DrawDocument, id: Id, delta: number): Id | null {
 export function totalMs(doc: DrawDocument, ids?: readonly Id[]): number {
   const set = ids && new Set(ids);
   return framesOf(doc).reduce((t, f) => (set && !set.has(f.id) ? t : t + f.ms), 0);
+}
+
+/** The running sums of `delays` (ms): each one's start, then the total length. */
+export function startsOfDelays(delays: readonly number[]): number[] {
+  const starts = [0];
+  for (const ms of delays) starts.push(starts[starts.length - 1] + ms);
+  return starts;
+}
+
+const starts = new WeakMap<Timeline, number[]>();
+
+/** Each frame's start (ms) in its timeline, then its total length (memoised by timeline). */
+export function frameStarts(t: Timeline): readonly number[] {
+  let s = starts.get(t);
+  if (!s) starts.set(t, (s = startsOfDelays(t.frames.map(f => f.ms))));
+  return s;
+}
+
+/** Which of the first `count` frames, starting at `starts`, is shown `ms` after the start (0 ≤ ms < the length): the
+ *  last one that has started. */
+export function frameAtMs(starts: readonly number[], count: number, ms: number): number {
+  let lo = 0;
+  let hi = count - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (starts[mid] <= ms) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo;
 }
 
 /** Where a layer is visible, as frame indices: 'all', 'none' (an empty span), or its bounds (included). */

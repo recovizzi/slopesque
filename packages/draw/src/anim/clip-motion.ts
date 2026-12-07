@@ -8,20 +8,13 @@ import type { DrawDocument, Layer, MotionKey } from '../types.js';
 import { layerAt } from './motion.js';
 import { poseOf, posed } from './pose.js';
 import { mod360, travel } from './rotation.js';
-import { frameIndex } from './timeline.js';
-
-/** Each frame's start (ms). */
-function startsOf(view: DrawDocument): number[] {
-  const s = [0];
-  for (const f of view.timeline?.frames ?? []) s.push(s[s.length - 1] + f.ms);
-  return s;
-}
+import { frameIndex, frameStarts } from './timeline.js';
 
 /** The whole turns of the part of the passage `from` → `to` (original steps) that goes from `p` to `q`: the travel
  *  that part had by the time (its share of the passage's length), rounded to the turns that land on `q`'s angle in
  *  the passage's direction. */
 function partTurns(view: DrawDocument, from: MotionKey, to: MotionKey, p: MotionKey, q: MotionKey): number {
-  const s = startsOf(view);
+  const s = view.timeline ? frameStarts(view.timeline) : [0];
   const t = (k: MotionKey) => s[frameIndex(view, k.frame)];
   const share = (t(q) - t(p)) / Math.max(1, t(to) - t(from));
   const expected = Math.abs(travel(from.pose.t.rotation, to.pose.t.rotation, from.spin, from.turns)) * share;

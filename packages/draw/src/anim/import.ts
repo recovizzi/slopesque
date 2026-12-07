@@ -9,30 +9,19 @@ import type { EditorProfile } from '../profile.js';
 import type { Cell, DrawDocument, Frame, Id } from '../types.js';
 import type { SourceFrame } from './admission.js';
 import type { RenderedAsset } from '../rendered.js';
-import { timelineRefusal } from './timeline.js';
+import { frameAtMs, startsOfDelays, timelineRefusal } from './timeline.js';
 
 /** For each project frame (its delay), the index in `source` of the frame shown when it starts, `source` looping
  *  (an empty source or one of no length: its first frame). */
 export function retime(source: readonly { ms: number }[], frames: readonly { ms: number }[]): number[] {
-  const starts: number[] = [];
-  let total = 0;
-  for (const s of source) {
-    starts.push(total);
-    total += Math.max(0, s.ms);
-  }
+  const starts = startsOfDelays(source.map(s => Math.max(0, s.ms)));
+  const total = starts[source.length];
   let t = 0;
   return frames.map(f => {
     let at = 0;
     if (total > 0) {
       const time = t % total;
-      let lo = 0;
-      let hi = starts.length - 1;
-      while (lo < hi) {
-        const mid = (lo + hi + 1) >> 1;
-        if (starts[mid] <= time) lo = mid;
-        else hi = mid - 1;
-      }
-      at = lo;
+      at = frameAtMs(starts, source.length, time);
     }
     t += Math.max(0, f.ms);
     return at;
