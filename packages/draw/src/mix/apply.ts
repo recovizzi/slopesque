@@ -4,7 +4,7 @@
 // taken off, its scale kept) in the box of `planPixelise`, then given back its angle and flips around its centre,
 // so its position, angle and size stay and its handles keep its direction (the mockup's correction, NOTES § 0.5).
 // A picture bakes the masks, effects and opacity: it starts unmasked, without effects, opaque.
-import { makeImage } from '../layers.js';
+import { baseOf, makeImage } from '../layers.js';
 import { estimateText, maxScale, type TextMeasure } from '../geometry/bounds.js';
 import { layerMatrix, rad } from '../geometry/matrix.js';
 import { variesInTime } from '../anim/timeline.js';
@@ -115,9 +115,7 @@ export function applyPixelise(doc: DrawDocument, id: Id, r: { asset: RenderedAss
   const vy = (box.y + box.h / 2 - l.t.y) * (l.t.flipY ? -1 : 1);
   const a = rad(l.t.rotation);
   const image: ImageLayer = {
-    id: l.id,
-    name: l.name,
-    hidden: l.hidden,
+    ...baseOf(l),
     locked: false,
     opacity: 1,
     t: {
@@ -132,7 +130,6 @@ export function applyPixelise(doc: DrawDocument, id: Id, r: { asset: RenderedAss
     },
     mask: [],
     effects: [],
-    span: l.span,
     motion: null,
     kind: 'image',
     asset: blob,

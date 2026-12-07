@@ -9,11 +9,11 @@ import { applyLinear, layerMatrix } from '../geometry/matrix.js';
 import { compFrameAt } from '../anim/comp-time.js';
 import { levelRecipe } from '../anim/recipe.js';
 import { pruneStamps } from '../anim/reshape.js';
-import type { RenderedAsset } from '../rendered.js';
+import { baseOf } from '../layers.js';
 import { compView } from '../levels/lens.js';
 import { layerById, updateLayer } from '../layer-update.js';
 import type { EditorProfile } from '../profile.js';
-import { withPictures } from '../rendered.js';
+import { withPictures, type RenderedAsset } from '../rendered.js';
 import type { CompLayer, DrawDocument, Id, Layer, LayerBase, MaskStroke, Motion, Pt, Transform } from '../types.js';
 import { bakedCells, groupFrames, picturesFit, type Refused, type RenderJob } from './bake.js';
 import { pixelBox, stepsBox } from './box.js';
@@ -69,8 +69,7 @@ export function shiftOrigin<L extends Pick<Layer, 't' | 'mask' | 'motion'>>(l: L
 function frozenBase(c: CompLayer, plan: FreezePlan, canvas: DrawDocument['canvas'], kind: 'frames' | 'image') {
   const { box } = plan;
   const d = { x: box.x + box.w / 2 - canvas.width / 2, y: box.y + box.h / 2 - canvas.height / 2 };
-  const { id, name, hidden, opacity, t, mask, effects, span, motion } = c;
-  const kept: LayerBase = { id, name, hidden, locked: false, opacity, t, mask, effects, span, motion };
+  const kept: LayerBase = { ...baseOf(c), locked: false };
   const shifted = shiftOrigin(kept, d);
   const keys = shifted.motion?.keys.map(k => ({ ...k, pose: { kind, t: k.pose.t, opacity: k.pose.opacity } }));
   return { ...shifted, motion: keys ? { keys } : null };

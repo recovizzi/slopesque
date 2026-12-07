@@ -3,6 +3,7 @@
 // its evolving fields are `motion.keys[0].pose`'s), so code that reads a layer without knowing the motion sees a
 // coherent state; `posed` writes a pose's fields on a layer (the reflection, a frame's state), `poseOf` reads them.
 import { shapeSubpaths } from '../geometry/shape-path.js';
+import { baseOf } from '../layers.js';
 import type { Id, Layer, Motion, Pose, TextMode } from '../types.js';
 
 /** The layer's pose: its evolving fields as they are (a text's with `mode`, the mode of the passage it starts). */
@@ -96,8 +97,7 @@ export function vectorPose(p: Pose, id: Id): Pose {
  *  write: a shape's and a vector's poses hold them all); any other kind as it is. */
 function asKind(l: Layer, kind: Pose['kind']): Layer {
   if (l.kind === kind || (l.kind !== 'shape' && l.kind !== 'vector')) return l;
-  const { id, name, hidden, locked, opacity, t, mask, effects, span, motion } = l;
-  const base = { id, name, hidden, locked, opacity, t, mask, effects, span, motion };
+  const base = baseOf(l);
   if (kind === 'vector') return { ...base, kind, items: [] };
   if (kind !== 'shape') return l;
   return { ...base, kind, shape: 'rect', w: 0, h: 0, corner: 0, sides: 3, inner: 1, fill: null, stroke: null };

@@ -11,6 +11,7 @@ import { mixColour, mixPaint, mixStroke } from '../colour-mix.js';
 import { estimateText, type TextMeasure } from '../geometry/bounds.js';
 import { shapeSubpaths } from '../geometry/shape-path.js';
 import { anchoredTransform } from '../geometry/text.js';
+import { baseOf } from '../layers.js';
 import type { Layer, MotionKey, Path, Pose, PoseOf, TextLayer, Transform, VectorLayer } from '../types.js';
 import { mixPaths } from './match.js';
 import { posed } from './pose.js';
@@ -76,8 +77,7 @@ function pathsOfShape(p: PoseOf<'shape'>, id: string): Path[] {
 
 /** A shape layer as a vector of these paths (same id and base): a shape between two sorts of shape. */
 function asVector(l: Layer, items: Path[], t: Transform, opacity: number): VectorLayer {
-  const { id, name, hidden, locked, mask, effects, span, motion } = l;
-  return { id, name, hidden, locked, mask, effects, span, motion, kind: 'vector', t, opacity, items };
+  return { ...baseOf(l), kind: 'vector', t, opacity, items };
 }
 
 /** A text drawn at its mixed state, anchored on its alignment (the box between the two steps' boxes). */

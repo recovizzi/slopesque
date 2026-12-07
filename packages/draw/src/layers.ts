@@ -127,6 +127,21 @@ export const makeFrames = (
   at: Placement,
 ): FramesLayer => ({ ...base(doc, LAYER_NAMES.frames, at, true), kind: 'frames', ...s });
 
+/** The fields every layer kind shares, copied from a layer (every conversion from one kind to another starts from it, so
+ *  a common field added to the schema is carried everywhere by listing it here once). */
+export const baseOf = (l: Layer): LayerBase => ({
+  id: l.id,
+  name: l.name,
+  hidden: l.hidden,
+  locked: l.locked,
+  opacity: l.opacity,
+  t: l.t,
+  mask: l.mask,
+  effects: l.effects,
+  span: l.span,
+  motion: l.motion,
+});
+
 /** A blurring (or pixelating) zone. */
 export const makeZone = (
   doc: DrawDocument,

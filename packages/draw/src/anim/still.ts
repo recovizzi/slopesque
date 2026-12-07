@@ -4,7 +4,7 @@
 // animation réduite à une image redevient un projet fixe »): each animated layer becomes an image of its last cell —
 // the editor renders the cells that are more than a picture (`stillNeeds`), then `toStill` takes those pictures.
 import { newId } from '../ids.js';
-import { makeFrames } from '../layers.js';
+import { baseOf, makeFrames } from '../layers.js';
 import { updateLayer } from '../layer-update.js';
 import type { OpResult } from '../op-result.js';
 import type { EditorProfile } from '../profile.js';
@@ -95,8 +95,7 @@ export function toStill(doc: DrawDocument, rendered: Readonly<Record<Id, Rendere
     const asset = r ? r.id : c?.base.from === 'flat' ? c.base.asset : null;
     if (!asset) return [];
     if (r) assets[r.id] = r.meta;
-    const { kind: _k, w, h, source: _s, cells: _c, ...base } = l;
-    const image: ImageLayer = { ...base, hidden, span: null, kind: 'image', asset, w, h, crop: null };
+    const image: ImageLayer = { ...baseOf(l), hidden, span: null, kind: 'image', asset, w: l.w, h: l.h, crop: null };
     return [image];
   });
   return pruneStamps({ ...doc, timeline: null, layers, assets });

@@ -10,13 +10,12 @@ import { compFrameAt } from '../anim/comp-time.js';
 import { layerAt } from '../anim/motion.js';
 import { cellRecipe, levelRecipe, type RecipeStep } from '../anim/recipe.js';
 import { pruneStamps } from '../anim/reshape.js';
-import type { RenderedAsset } from '../rendered.js';
 import { frameIndex, orderedFrames } from '../anim/timeline.js';
 import { transformAt } from '../geometry/matrix.js';
 import { compView } from '../levels/lens.js';
 import { layerById, updateLayer } from '../layer-update.js';
 import { objectRefs } from '../refs.js';
-import { withPictures } from '../rendered.js';
+import { withPictures, type RenderedAsset } from '../rendered.js';
 import type { Cell, CompLayer, DrawDocument, FramesLayer, Id, StampMode } from '../types.js';
 import { bakedCells, cellKey, picturesFit, type BakeGroup, type RenderJob } from './bake.js';
 

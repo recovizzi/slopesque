@@ -13,8 +13,9 @@
 //   shows exactly what the gesture left and no frame jumps —, else the refusal `between`. Never a step added.
 // A shape edited with the Points tool on a step becomes a vector at every step.
 import { poseOf, sameJson, vectorPose, withMotion } from './pose.js';
+import { baseOf } from '../layers.js';
 import type { OpResult } from '../op-result.js';
-import type { DrawDocument, Layer, LayerBase, Motion, Path, Pose, Transform } from '../types.js';
+import type { DrawDocument, Layer, Motion, Path, Pose, Transform } from '../types.js';
 import { layerAt, stepIndices, type MotionOptions } from './motion.js';
 import { mod360, turnStep } from './rotation.js';
 
@@ -111,8 +112,8 @@ const withModeOf = (q: Pose, like: Pose): Pose =>
  *  it as another kind (a shape between two sorts of shape is a vector there). */
 function asDocKind(r: Layer, d: Layer): Layer {
   if (r.kind === d.kind) return r;
-  const { name, hidden, locked, mask, effects, span }: LayerBase = r;
-  return { ...d, name, hidden, locked, mask, effects, span };
+  const { id: _id, t: _t, opacity: _opacity, motion: _motion, ...own } = baseOf(r);
+  return { ...d, ...own };
 }
 
 /** One evolving layer edited on a frame: its new state, or null for the refusal `between`. */
