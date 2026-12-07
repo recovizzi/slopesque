@@ -9,6 +9,7 @@
 // (insert.ts: « Insérer » of the Stickers et emoji app) is written at the caret.
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type RefObject } from 'react';
 import type { MessageView } from '@slopesque/shared';
+import { serverNow } from '../../../app/clock';
 import { useStore } from '../../../app/store';
 import { FileInput, IconButton, RichInput, type RichInputHandle } from '../../../design';
 import { loadDraft, saveDraft } from './draft-store';
@@ -103,7 +104,7 @@ export function Composer(props: ComposerProps) {
         id = editableIds(
           list.filter(x => x.kind !== 'doc'),
           me,
-          Date.now() + st.clockSkew,
+          serverNow(),
         ).at(-1),
         m = id === undefined ? undefined : list.find(x => x.id === id);
       if (m) startEdit(m);
