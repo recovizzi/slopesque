@@ -10,7 +10,6 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { CrownRating, Icon, type CrownRatingProps } from '..';
 
 afterEach(() => {
-  cleanup();
   vi.useRealTimers();
 });
 

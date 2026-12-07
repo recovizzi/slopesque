@@ -1,6 +1,6 @@
 // Every stylesheet of the app, in the one order of the cascade: the tokens, the base, the library's pieces (design/),
-// the shell (app/), then each feature, then the global behaviours that override them (the hover tip), then the ?kit
-// page (its rules only apply under its own classes). A new
+// the shell (app/), then each feature, then the global behaviours that override them (the hover tip). The pages of
+// development have theirs apart (dev-styles.ts). A new
 // stylesheet goes into this list, never into an `import` of its component: the order stays readable and unique.
 // Within a level, two rules of the same specificity that style one element must not depend on which file comes first.
 import '../design/tokens/tokens.css';
@@ -124,7 +124,6 @@ import '../features/draw/editor/anim/strip.css';
 import '../features/draw/editor/anim/scope.css';
 import '../features/draw/editor/motion/motion.css';
 import '../features/draw/editor/levels/levels.css';
-import '../features/draw/lab/lab.css';
 import '../features/wheel/wheel.css';
 import '../features/vote/vote.css';
 import '../features/activity-picker/activity-picker.css';
@@ -138,8 +137,3 @@ import '../features/cards/coinche/coinche.css';
 import '../features/cards/coinche/pile.css';
 import '../fx/fx.css';
 import '../design/composites/tip.css';
-import './kit/kit.css';
-import './kit/kit-cards.css';
-import './kit/kit-glass.css';
-import './kit/kit-decks.css';
-import './kit/kit-draw.css';

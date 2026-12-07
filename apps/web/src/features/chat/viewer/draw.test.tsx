@@ -3,11 +3,12 @@
 // the fourth round button, first of the row; a click reads the large version, fades the viewer out and opens Dessin
 // with the picture, the angle shown, « Image de Léa » and the return path « Répondre à Léa avec ce dessin » — which
 // sends the drawing as a chat picture in reply to that message, or says why not (the message gone, another room).
-import type { AccountView, MemberView, MessageView, RoomState } from '@slopesque/shared';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import type { MessageView } from '@slopesque/shared';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { DrawRequest } from '../../draw/app/request';
+import { account, member, roomState } from '../../../testing/room';
 
 const sent = vi.hoisted(() => [] as { ev: string; body: unknown }[]);
 const uploads = vi.hoisted(() => [] as { usage: string; file: Blob }[]);
@@ -73,9 +74,9 @@ beforeEach(() => {
       disconnect() {}
     },
   );
-  const room: Partial<RoomState> = {
+  const room = roomState({
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
-    members: [{ id: 'lea', name: 'Léa', hue: 200 } as MemberView, { id: 'hugo', name: 'Hugo', hue: 30 } as MemberView],
+    members: [member({ id: 'lea', name: 'Léa', hue: 200 }), member({ id: 'hugo', name: 'Hugo', hue: 30 })],
     emoji: [],
     stickers: [],
     scope: '',
@@ -85,17 +86,16 @@ beforeEach(() => {
       start: 'begin',
       since: null,
     },
-  };
+  });
   useStore.setState({
-    account: { id: 'hugo', name: 'Hugo' } as AccountView,
-    room: room as RoomState,
+    account: account({ id: 'hugo', name: 'Hugo' }),
+    room: room,
     conn: 'ok',
     toasts: [],
     viewer: null,
   });
 });
 afterEach(() => {
-  cleanup();
   vi.unstubAllGlobals();
   useStore.setState({ room: null, account: null, viewer: null, toasts: [] });
 });

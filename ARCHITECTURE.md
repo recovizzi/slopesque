@@ -398,17 +398,21 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   `--z-*`, teinte) s'écrit avec lui (`gap: var(--space-3)`, jamais `gap: 6px`) ; une propriété CSS en ligne passe par
   `cssVars()` (`design/cls.ts`), jamais par `as CSSProperties` hors de `design/`.
 - **Garde-fous de la bibliothèque, stricts** (`scripts/library-rules.mjs` les mesure, `scripts/library-check.mjs`
-  les juge) : aucune classe de la bibliothèque re-stylée hors de `design/` (`RESTYLE` : ses racines et leurs parties,
-  `LIBRARY_CLASSES` — `btn`, `tag`, `panel`, `list-row`, `results-panel`, `stage-head`, `toast`… ; un composant
+  les juge) : aucune classe de la bibliothèque re-stylée hors de `design/` (`RESTYLE` : ses racines, lues dans les
+  feuilles de `design/` — la classe par laquelle commence un sélecteur : `btn`, `tag`, `panel`, `list-row`, `toast`…, hors
+  `tokens/` et ses utilitaires `row`, `section`, `spacer` —, et les classes de contenu que l'utilisateur d'une pièce
+  pose lui-même, `modal-text`, `modal-list`, `danger-text` ; un composant
   s'adapte par ses props ou par les propriétés CSS documentées en tête de sa feuille, posées sur la classe de la
   fonctionnalité, comme `--btn-pad` ou `--badge-pad`), aucune classe stylée seulement par une autre fonctionnalité
   (`CROSS_FEATURE`), les valeurs de mise en page par les jetons (`LAYOUT_VALUES` ; une géométrie propre : une propriété
   nommée en tête de la feuille), chaque export de `design/index.ts` dans la page `?kit` (`NO_KIT`), dans un test
-  (`NO_TEST`) et importé par l'application hors de `design/` et du kit (`UNUSED` : une pièce qui ne sert qu'à une
-  autre pièce n'est pas exportée), ni `confirm(`, ni `alert(`, ni `prompt(` (`NATIVE_DIALOGS`), `as CSSProperties` seulement dans
+  (`NO_TEST`) et importé par l'application hors de `design/` et du kit (`UNUSED` : une pièce que l'application n'importe pas
+  mais qu'une pièce utilisée rend, `<Counter` dans `IconButton`, compte comme utilisée), ni `confirm(`, ni `alert(`, ni `prompt(` (`NATIVE_DIALOGS`), `as CSSProperties` seulement dans
   `design/` (`STYLE_CASTS`), aucun bloc de 4 déclarations ou plus répété d'une feuille à l'autre
   (`DUPLICATE_BLOCKS`), aucune zone qui défile seule — `overflow: auto | scroll` hors de la `ScrollArea`
-  (`RAW_SCROLL`, `scripts/raw-scrolls.mjs`). Chaque écart fait échouer `pnpm check`, sauf une exception nommée.
+  (`RAW_SCROLL`, `scripts/raw-scrolls.mjs`), aucun import d'un fichier de `design/` hors de `design/index.ts` (le kit seul
+  lit le dedans), les exports de `design/index.ts` rangés par couche puis par chemin. Les scripts lisent le source par
+  `scripts/source-scan.mjs` et ont chacun leur test (`scripts/*.test.mjs`). Chaque écart fait échouer `pnpm check`, sauf une exception nommée.
 - **Ajouter une exception justifiée** : dans `scripts/source-allowlist.mjs`, sous la liste qui la signale, l'écart
   précis et sa raison en une ligne, comme les entrées de `DOM_BUILD` — `RESTYLE`, `DUPLICATE_BLOCKS` :
   `{ '<feuille>': { '<sélecteur>': '<raison>' } }` (`RAW_SCROLL` aussi) ; `CROSS_FEATURE` : `{ '<composant>': { '<classe>': … } }` ;
@@ -418,7 +422,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   rien, ou sans raison, fait échouer la vérification : la liste ne fait que rétrécir. Une exception est un dernier
   recours (une refonte en cours, une cible sous 24 px gardée faute de changement visible accepté…), jamais un
   raccourci.
-- **Styles** : une feuille par composant ou fonctionnalité, à côté de son code, ajoutée à `app/styles.ts` à son
+- **Styles** : une feuille par composant ou fonctionnalité, à côté de son code, ajoutée à `app/styles.ts` (`app/dev-styles.ts` pour le kit et le labo du Dessin, hors du build de l'extension) à son
   niveau (jetons → base → design → app → features → fx → infobulle → page ?kit, dont chaque règle est sous ses propres
   classes) ; jamais d'`import` CSS dans un composant.
 - **Défilement** : toute zone qui défile est une `ScrollArea` (openspec `update-scroll-area`) — `className` pour sa
@@ -443,8 +447,13 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   (`vite build --mode kit`), jamais dans celle de l'extension ; `pnpm --filter @slopesque/e2e kit` en prend une capture
   par section, en clair et en sombre (`tests/e2e/shots/kit/`).
 - **Tests de comportement** : un test qui clique, tape ou attend (Testing Library, `user-event`) commence par
-  `// @vitest-environment happy-dom` ; les autres restent sans DOM (`renderToStaticMarkup`). Sans globales de Vitest,
-  chaque fichier appelle `afterEach(cleanup)`. Ces dépendances sont de développement : rien dans l'extension.
+  `// @vitest-environment happy-dom` ; les autres restent sans DOM (`renderToStaticMarkup`). `src/test-setup.ts`
+  (`setupFiles`) déclare l'environnement de test à React (`IS_REACT_ACT_ENVIRONMENT`), démonte ce qu'un test a rendu
+  (`afterEach(cleanup)` : un test n'écrit pas le sien) et tait le seul message attendu de happy-dom, la page d'un
+  iframe qu'il ne charge pas. Un salon, un compte ou un membre de test se construit entier (`src/testing/room.ts` :
+  `roomState()`, `account()`, `member()`, jamais `{…} as RoomState`, que ESLint refuse), le faux réseau d'un test de
+  composant est `src/testing/net.ts`. Un moteur de dessin sans canvas : `fakeKit` (`features/draw/editor/test/`).
+  Ces dépendances sont de développement : rien dans l'extension.
 - **Le temps** : une durée s'écrit par `lib/time.ts` (`formatDuration` : `'seconds'`, `'short'`, `'long'`, `'clock'`,
   et des options pour garder l'écriture de chaque écran), jamais par un formateur de la fonctionnalité ; l'heure du
   serveur (mon horloge corrigée du décalage mesuré à la connexion) par `useServerNow()` / `useClockSkew()`
@@ -474,8 +483,8 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
 **Ajouter un composant à la bibliothèque** : un fichier PascalCase dans sa couche de `design/` (`primitives/`,
 `composites/` ou `game/` : il n'importe que les couches au-dessus), sa feuille à côté (ajoutée à `app/styles.ts` avec
 les autres feuilles de `design/`, sur les jetons, aucune valeur en dur), le commentaire en tête (à quoi il sert, ses
-props, ses propriétés CSS, ses classes historiques) ; son export dans `design/index.ts` (avec ses types) ; ses racine
-et parties ajoutées à `LIBRARY_CLASSES` (`scripts/library-rules.mjs`) ; sa section du kit, `app/kit/<couche>/<Nom>.tsx`
+props, ses propriétés CSS, ses classes historiques) ; son export dans `design/index.ts` (avec ses types) ; ses racines
+protégées d'elles-mêmes (lues dans sa feuille par `scripts/library-rules.mjs`) ; sa section du kit, `app/kit/<couche>/<Nom>.tsx`
 (`title`, `order`, sa démonstration en `default` : variantes, tailles, états, données statiques), et ses tests dans
 `design/` (balisage par `renderToStaticMarkup` ; comportement — clavier, Échap, clic dehors, temps — avec Testing
 Library sous `// @vitest-environment happy-dom`). Il sert aussitôt à une fonctionnalité (`UNUSED`) ; les captures du
@@ -533,7 +542,7 @@ l'onglet (`kept-icon.js`). Le délai raccourci des e2e (`slp-dev-keep-ms`) n'exi
 ## Le Dessin (`openspec/changes/add-draw-app`)
 
 Le modèle (`packages/draw`, voir plus haut) ne connaît ni le DOM ni Fabric ; `apps/web/src/features/draw/` se coupe en
-deux, et `scripts/draw-boundaries.mjs` (le lint du web) garde la frontière.
+deux, et `scripts/draw-boundaries.mjs` (le lint du web) garde la frontière : ce que l'éditeur importe, ses hôtes qui n'importent que son entrée, l'adaptateur Fabric lu par quatre fichiers seulement.
 
 **L'éditeur** (`draw/editor/`) est un composant réutilisable : un hôte lui donne un `EditorProfile` (les outils, les
 limites, les formats, l'animation, le mixage, les effets, les entrées permises : ce que l'éditeur montre et ce que les

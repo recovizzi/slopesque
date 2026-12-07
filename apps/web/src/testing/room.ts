@@ -1,0 +1,87 @@
+// Typed, complete values for the tests: a room as the server sends it, the player's account, a member. Each takes the
+// fields a test cares about; the others are the quiet default (an empty chat in the chat activity, nobody at the
+// table), so a component reads a whole value and not a hole.
+import type { AccountView, MemberView, RoomState } from '@slopesque/shared';
+
+export function account(over: Partial<AccountView> = {}): AccountView {
+  return { id: 'lea', name: 'Léa', gifFavorites: [], hue: null, quick: null, rooms: [], ...over };
+}
+
+export function member(over: Partial<MemberView> = {}): MemberView {
+  const id = over.id ?? 'lea';
+  return {
+    id,
+    name: over.name ?? id,
+    hue: 200,
+    photo: null,
+    presence: 'here',
+    awaySince: null,
+    playing: false,
+    scores: {},
+    credit: 0,
+    joinedAt: 0,
+    ...over,
+  };
+}
+
+/** A room in the chat activity, its chat and members empty, the player `me` its host. */
+export function roomState(over: Partial<RoomState> = {}): RoomState {
+  return {
+    seq: 1,
+    room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
+    me: 'lea',
+    hostId: 'lea',
+    members: [],
+    chat: { messages: [], hasMore: false, start: 'begin', since: null },
+    stickers: [],
+    emoji: [],
+    activity: { activity: 'chat' },
+    scope: '',
+    notice: null,
+    disk: {
+      rules: { topic: 'Chaud', left: 'Froid', right: 'Chaud', roundSeconds: 30, mode: 'ray' },
+      pending: null,
+      round: 0,
+      phase: 'lobby',
+      word: '',
+      mode: 'ray',
+      target: null,
+      host: null,
+      guesses: {},
+      results: {},
+      hostPoints: null,
+      deadline: null,
+    },
+    wheel: { phase: 'writing', items: [], spin: null, needle: 0, round: 0 },
+    cards: {
+      game: 'tdc',
+      players: 4,
+      settings: {
+        tdc: 4,
+        tarot: 4,
+        holdem: 6,
+        coinche: 4,
+        bots: 'moyen',
+        coincheTarget: 1000,
+        dealMode: 'random',
+        holdemRules: { stack: 1000, every: 10 },
+        look: { trumps: null, back: null, bots: null },
+      },
+      seats: [],
+      waiting: [],
+      paid: {},
+      round: false,
+      turnSince: 0,
+      late: null,
+      look: { trumps: null, back: null, bots: null },
+      showTricks: false,
+      next: null,
+      tdc: null,
+      tarot: null,
+      holdem: null,
+      coinche: null,
+    },
+    serverTime: 0,
+    ...over,
+  };
+}

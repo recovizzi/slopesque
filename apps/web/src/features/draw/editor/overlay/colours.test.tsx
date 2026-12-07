@@ -2,15 +2,13 @@
 // The colour bar: its swatches (a pick recolours the chosen layers by the rule, one step; the recent colours; the
 // code; the eyedropper told which colour it takes), X and D, and the advanced colour (its effects set, kept, taken off).
 import { FULL_PROFILE, QUICK_SWATCHES, type DrawDocument, type ShapeLayer } from '@slopesque/draw';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, test, vi } from 'vitest';
 import { EditorContext } from '../store/context';
 import type { EditorStore } from '../store/store';
 import { storeOf, withRects } from '../test/docs';
 
 import { ColourBar } from './ColourBar';
-
-afterEach(cleanup);
 
 function mount(doc: DrawDocument = withRects(2), chosen = 1, editorKey = () => {}, profile = FULL_PROFILE) {
   const store = storeOf(doc, profile);

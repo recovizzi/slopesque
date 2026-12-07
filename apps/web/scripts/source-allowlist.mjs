@@ -47,6 +47,24 @@ export const DOM_BUILD = {
 
 /** A root class of the library styled outside design/: { stylesheet: { selector: why } }. */
 export const RESTYLE = {
+  'app/shell.css': {
+    'body.room-blocked .stage-grid': 'a blocked room shows no activity: the stage layout is hidden whole',
+    'body.room-blocked .drawer-left': 'a blocked room shows no players: the left drawer is hidden whole',
+  },
+  'features/cards/cards.css': {
+    '.activity-cards .room-stage .stage-grid': 'the card table replaces the game area: the stage layout is hidden',
+  },
+  'features/chat/stage.css': {
+    '.activity-chat .room-stage .stage-grid': 'the chat replaces the game area: the stage layout is hidden',
+  },
+  'features/draw/app/export/export.css': {
+    '.dw-export .modal-body':
+      "the export window's body is a column that does not scroll: its preview stays put, only the cards inside scroll",
+  },
+  'features/draw/editor/layers/layers.css': {
+    '.draw-layer.sort-held':
+      "the held row keeps the layer's glass tint, above the hover and selected tints (a custom property would lose to `.draw-layer:hover`)",
+  },
   'app/kit/kit.css': {
     '.kit-drop-on > .drop-hint':
       "the ?kit page shows DropZone's hint as it looks while a file is dragged over (a capture drags nothing)",
@@ -74,12 +92,8 @@ export const NO_KIT = {
 /** An export of design/index.ts no test of design/ uses: { export: why }. */
 export const NO_TEST = {};
 
-/** An export of design/index.ts no file of the app imports (outside design/ and ?kit): { export: why }. */
-export const UNUSED = {
-  Counter: "drawn by IconButton's and Tabs' `count`; on its own for EXT-001's bubble on a tile or the icon",
-  Presence: "drawn by PlayerName (a player's absence after the name), which every list of players uses",
-  Toast: 'drawn by Toaster, the one place toasts appear (App); its props are the toasts given to Toaster',
-};
+/** An export of design/index.ts that neither a file of the app imports (outside design/ and ?kit) nor a piece that is used renders: { export: why }. */
+export const UNUSED = {};
 
 /** The browser's confirm() / alert() / prompt(): { file: why }. */
 export const NATIVE_DIALOGS = {};

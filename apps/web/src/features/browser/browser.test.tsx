@@ -4,11 +4,11 @@
 // text that is no address searched on Google, another scheme refused; the
 // bookmarks — toggled, as suggestions filtered as typed, Tab applies one and Entrée never does, ✕ removes one; the
 // last address found again when mounted again; Partager blocked with its reason; an address asked from elsewhere.
-import type { AccountView, RoomState } from '@slopesque/shared';
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { act } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { account, roomState } from '../../testing/room';
 
 const sent: unknown[] = [];
 vi.mock('../../app/net', () => ({
@@ -30,12 +30,11 @@ beforeEach(() => {
   useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
   useApps.getState().load('http://s|me');
   useStore.setState({
-    account: { id: 'lea', name: 'Léa' } as AccountView,
-    room: { room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 } } as RoomState,
+    account: account({ id: 'lea', name: 'Léa' }),
+    room: roomState({ room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 } }),
   });
 });
 afterEach(() => {
-  cleanup();
   useApps.getState().askClose('web'); // closed: its memory forgotten
   useApps.getState().accept();
   useStore.setState({ room: null, account: null });

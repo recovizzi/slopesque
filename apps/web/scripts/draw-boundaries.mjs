@@ -4,7 +4,11 @@
 // or the app that hosts it (features/draw/app/): everything else comes through its props. Fabric is imported only by
 // its adapter (features/draw/editor/fabric/), paper.js only by the editor's geometry (features/draw/editor/geometry/),
 // so that a major version of either touches one folder. Tests may also import their tools (vitest, Testing Library).
+// Its hosts import the editor's entry (features/draw/editor) only; inside it, the adapter is read by its component, entry,
+// contract and canvas hook only: the rest goes through the DrawEngine. (A host's stylesheets, listed by app/styles.ts,
+// and the tests, which mock what the editor loads, are left out.)
 import path from 'node:path';
+import { lineOf, stripTs } from './source-scan.mjs';
 
 const EDITOR = 'features/draw/editor/';
 /** The libraries the editor may import (a package name, or its subpaths). */
@@ -26,17 +30,22 @@ const CONFINED = [
   { names: ['paper', 'paper-core'], folder: `${EDITOR}geometry/` },
 ];
 
+/** The files of the editor that may import its fabric adapter: the component, its entry, its contract (the engine kit's
+ *  type) and the canvas hook, with the tests and their fakes (test/); the rest goes through the DrawEngine. */
+const ADAPTER_READERS = ['DrawEditor.tsx', 'index.ts', 'types.ts', 'useCanvas.ts'].map(n => `${EDITOR}${n}`);
+const ADAPTER = `${EDITOR}fabric`;
+const within = (target, dir) => target === dir || target.startsWith(`${dir}/`);
+
 const IMPORT =
   /^\s*(?:import|export)(?:\s+type\b)?(?:[^'";]*?\bfrom)?\s*['"]([^'"]+)['"]|\bimport\(\s*['"]([^'"]+)['"]/gm;
-const strip = code => code.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|\s)\/\/.*$/gm, '$1');
 
 /** The imports of a source file `f` (relative to src/): each one's specifier, its line, and for a relative one its
  *  target (relative to src/, normalised); comments left out. */
 export function importsOf(f, text) {
-  const code = strip(text);
+  const code = stripTs(text);
   return [...code.matchAll(IMPORT)].map(m => {
     const spec = m[1] ?? m[2];
-    const line = code.slice(0, m.index).split('\n').length;
+    const line = lineOf(code, m.index);
     const target = spec.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(f), spec)) : null;
     return { spec, line, target };
   });
@@ -60,7 +69,24 @@ export function drawBoundaryProblems(files, read) {
       for (const c of CONFINED)
         if (pkg && c.names.includes(pkg) && !f.startsWith(c.folder))
           out.push(`${where}: imports ${spec} outside ${c.folder} (the one folder that may: the editor's adapter)`);
-      if (!f.startsWith(EDITOR)) continue;
+      if (!f.startsWith(EDITOR)) {
+        if (target?.startsWith(EDITOR) && !test && !target.endsWith('.css'))
+          out.push(
+            `${where}: imports ${target} inside the drawing editor: a host imports the editor's entry only (${EDITOR.slice(0, -1)})`,
+          );
+        continue;
+      }
+      if (
+        target &&
+        within(target, ADAPTER) &&
+        !test &&
+        !within(f, ADAPTER) &&
+        !f.startsWith(`${EDITOR}test/`) &&
+        !ADAPTER_READERS.includes(f)
+      )
+        out.push(
+          `${where}: imports ${target}, the fabric adapter: only ${ADAPTER_READERS.map(r => r.slice(EDITOR.length)).join(', ')} may; the rest of the editor goes through the DrawEngine`,
+        );
       if (pkg) {
         const fine = pkg.startsWith('@slopesque/') || LIBRARIES.includes(pkg) || (test && TEST_TOOLS.includes(pkg));
         if (!fine) out.push(`${where}: the drawing editor imports ${spec}: not one of its allowed libraries`);

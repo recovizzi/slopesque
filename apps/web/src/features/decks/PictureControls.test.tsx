@@ -3,9 +3,9 @@
 // carte »): the same controls on both, a picture dropped on the view or pasted replaces it (a clipboard with text
 // pastes the text), the way back each one names (Classique for a trump; the stored picture, or none, for a back).
 import type { DeckView } from '@slopesque/shared';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const calls: [string, unknown][] = [];
 vi.mock('../../app/net', () => ({
@@ -66,7 +66,6 @@ beforeEach(() => {
   calls.length = 0;
   useStore.setState({ conn: 'ok', account: { id: 'me', name: 'Hugo' } as never });
 });
-afterEach(cleanup);
 
 describe('a trump framed', () => {
   const open = () =>

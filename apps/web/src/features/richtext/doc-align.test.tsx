@@ -2,12 +2,13 @@
 // A document's alignments as the room reads them, and the preview's links (openspec: add-richtext-app, « Mise en forme
 // et raccourcis », « Tableaux », « Aperçu »): a centred paragraph and a heading on the right (their class), a cell on
 // the right and a merged cell in the middle (theirs); a link of the preview opens the chat's link menu, no tab at once.
-import type { AccountView, RichDoc, RoomState } from '@slopesque/shared';
-import { act, cleanup, render } from '@testing-library/react';
+import type { RichDoc, RoomState } from '@slopesque/shared';
+import { act, render } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { useStore } from '../../app/store';
 import { DocReaderHost } from './reader/DocReader';
 import { closeReader, openPreview } from './reader/store';
+import { account, roomState } from '../../testing/room';
 
 const text = (t: string) => ({ type: 'text' as const, text: t, marks: [] });
 const line = (t: string) => ({ type: 'paragraph' as const, content: [text(t)] });
@@ -54,7 +55,6 @@ const doc: RichDoc = {
 };
 
 afterEach(() => {
-  cleanup();
   closeReader();
   vi.restoreAllMocks();
   useStore.setState({ room: null, account: null });
@@ -68,7 +68,7 @@ test('the preview shows the alignments, and its links go through the chat’s me
     scope: '',
     chat: { messages: [], hasMore: false, start: 'begin', since: null },
   };
-  useStore.setState({ account: { id: 'lea', name: 'Léa' } as AccountView, room: room as RoomState });
+  useStore.setState({ account: account({ id: 'lea', name: 'Léa' }), room: roomState(room) });
   const open = vi.spyOn(window, 'open').mockImplementation(() => null);
   const action = { label: 'Envoyer dans le chat', reason: null, run: () => undefined };
   act(() => openPreview({ doc, pictures: {} }, action, 'Tel que le salon le lira'));

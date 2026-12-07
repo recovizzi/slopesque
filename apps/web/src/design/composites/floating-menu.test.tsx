@@ -2,13 +2,11 @@
 // A FloatingMenu against a link of a RichText (the chat's links, openspec add-browser-app): a plain click on the link
 // is its owner's, the menu opens in <body>, its first item focused; the arrows, Escape (the focus back to the link), an
 // item acting; a click with Ctrl stays the browser's.
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { FloatingMenu, MenuItem, RichText } from '..';
-
-afterEach(cleanup);
 
 describe('FloatingMenu, and a link of a RichText given to its owner', () => {
   function Linked({ onPick }: { onPick: (what: string) => void }) {

@@ -3,7 +3,7 @@
 // app's chunk loaded on its first opening), the confirmations (closing, the 6th), the apps' memory and red dot.
 import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { memoryKey } from '../../lib/app-memory';
 import { useAppDot, useAppMemory } from './api';
 import { AppDialogs } from './AppDialogs';
@@ -29,7 +29,6 @@ beforeEach(() => {
   useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
   useApps.getState().load(SCOPE);
 });
-afterEach(cleanup);
 
 test('Salon, Applis, then the open apps; the launcher opens an app and closes', async () => {
   const user = userEvent.setup();

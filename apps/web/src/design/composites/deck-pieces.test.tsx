@@ -3,7 +3,7 @@
 // lifted), useTilt under a mouse (the lean toward the pointer, the light, back to flat; light only under « réduire les
 // animations »; nothing without a real pointer, nor while off, nor for a finger), Marquee (the doubled row and its
 // hidden copy, one row when off, a row to scroll oneself under « réduire les animations »).
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Felt, Marquee, Tilt } from '..';
@@ -24,7 +24,6 @@ beforeEach(() => {
   vi.stubGlobal('cancelAnimationFrame', () => {});
 });
 afterEach(() => {
-  cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });

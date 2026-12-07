@@ -2,13 +2,11 @@
 // A menu in titled sections (MenuSection: a group named by its title), led by a choice (Segmented `menu`: its options
 // the menu's radio items — Up and Down reach them as the menu's items, Left and Right change the choice), and a
 // Floating that hugs its content (`fit` + `hug`: its width its content's, at most maxW).
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Floating, Menu, MenuItem, MenuSection, Segmented } from '..';
-
-afterEach(cleanup);
 
 const SCOPES = [
   { value: 'frame', label: 'Image' },

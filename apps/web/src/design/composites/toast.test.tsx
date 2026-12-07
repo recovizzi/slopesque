@@ -3,7 +3,7 @@
 // Toast lisible, jamais sur l'information d'une scène »): announced (role status, or alert for an error), gone by
 // itself after its duration, 3 s at most (simulated clock), or by its ✕; its sheet: opaque, above the stage's floor.
 import { readFileSync } from 'node:fs';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Toast, Toaster, type ToastItem } from '..';
@@ -12,7 +12,6 @@ beforeEach(() => {
   vi.useFakeTimers();
 });
 afterEach(() => {
-  cleanup();
   vi.useRealTimers();
 });
 

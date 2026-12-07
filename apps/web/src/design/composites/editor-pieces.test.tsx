@@ -2,13 +2,11 @@
 // The text editor's pieces of the library (openspec add-richtext-app, ui-library): IconButton as a toggle (pressed),
 // Menu at the right of its button with each item's shortcut, Reader (the large reading window: its head, body, foot,
 // its ✕ and Escape), and the editor's icons.
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Icon, IconButton, Menu, MenuItem, Reader } from '..';
-
-afterEach(cleanup);
 
 describe('IconButton pressed', () => {
   test('aria-pressed only when given', () => {

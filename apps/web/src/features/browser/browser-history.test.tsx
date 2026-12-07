@@ -3,10 +3,10 @@
 // tracking, only the addresses the app opens are stacked): greyed at the ends (aria-disabled, still focusable), back
 // and forward reopen the entry in a frame made again, a new address drops the entries after; Alt+← / Alt+→ out of the
 // address field; the stack kept for the next mount, forgotten when the app closes.
-import type { AccountView, RoomState } from '@slopesque/shared';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { account, roomState } from '../../testing/room';
 
 vi.mock('../../app/net', () => ({ request: () => Promise.resolve({ ok: true, value: null }) }));
 
@@ -22,12 +22,11 @@ beforeEach(() => {
   useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
   useApps.getState().load('http://s|me');
   useStore.setState({
-    account: { id: 'lea', name: 'Léa' } as AccountView,
-    room: { room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 } } as RoomState,
+    account: account({ id: 'lea', name: 'Léa' }),
+    room: roomState({ room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 } }),
   });
 });
 afterEach(() => {
-  cleanup();
   useApps.getState().askClose('web');
   useApps.getState().accept();
   useStore.setState({ room: null, account: null });

@@ -2,14 +2,12 @@
 // RichSelect (openspec add-decks-app, « Liste déroulante riche »): the button and its name, the window in <body> with
 // the listbox, the chosen option marked and focused as it opens; the arrows, Home, End, Enter, Space, Escape, Tab, a
 // click; a grid's arrows; groups; read only.
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { RichSelect, type RichOption } from '..';
 import { richStep } from './RichSelect';
-
-afterEach(cleanup);
 
 type Id = 'classic' | 'neon' | 'aqua';
 const OPTIONS: RichOption<Id>[] = [

@@ -5,7 +5,7 @@
 // on the current one its options, a drag one step); « Mixer dans l'animation » of an evolving layer.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { framesOf, FULL_PROFILE, setLocked, translateLayers, type EditorProfile } from '@slopesque/draw';
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { LayerFrameItems } from '../anim/LayerFrameItems';
 import { SpanBar } from '../anim/SpanBar';
 import { EditorContext, useDoc } from '../store/context';
@@ -16,8 +16,6 @@ import { plus, storeOf, withRects } from '../test/docs';
 import { evolving } from '../test/levels';
 import { AddFramesWindow } from './AddFramesWindow';
 import { EvolveButton, EvolveItem, evolveEntry } from './EvolveItem';
-
-afterEach(cleanup);
 
 const NO_EVOLUTION: EditorProfile = { ...FULL_PROFILE, animation: { ...FULL_PROFILE.animation!, evolution: false } };
 const on = (store: EditorStore, a: string, b = a) => act(() => store.getState().set({ frame: b, frameKeys: { a, b } }));

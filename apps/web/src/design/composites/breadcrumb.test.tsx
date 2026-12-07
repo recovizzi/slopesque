@@ -3,11 +3,9 @@
 // level not a link, `aria-current`), a click calling back with the rank, the main action after it, and compact: « ‹ »,
 // the current level, the dots of the levels (the open ones filled), the full trail in the name.
 import { readFileSync } from 'node:fs';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, test, vi } from 'vitest';
 import { Breadcrumb, Button } from '..';
-
-afterEach(cleanup);
 
 const TRAIL = ['Projet', 'Personnage', 'Bouche'];
 

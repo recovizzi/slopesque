@@ -1,11 +1,9 @@
 // @vitest-environment happy-dom
 // Counter (nothing at 0, « 9+ », its label), IconButton and Tabs with a counter, Avatar's sizes and robot.
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { renderToStaticMarkup as html } from 'react-dom/server';
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { Avatar, Badge, Counter, Crown, cssVars, IconButton, Stack, Tabs } from '..';
-
-afterEach(cleanup);
 
 describe('Counter', () => {
   test('0 renders nothing', () => {

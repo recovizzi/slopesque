@@ -5,6 +5,7 @@
 // lib/ module that calls the network, no fetch / WebSocket of its own; from @slopesque/shared, types only.
 import fs from 'node:fs';
 import path from 'node:path';
+import { lineOf, stripTs } from './source-scan.mjs';
 
 const RANK = { tokens: 0, primitives: 1, composites: 2, game: 3 };
 const ROOT_RANK = { 'cls.ts': 0, 'hooks.ts': 0, 'clock.ts': 0, 'index.ts': 4 };
@@ -34,25 +35,23 @@ function resolve(src, from, spec) {
 /** The problems of design/'s files among `files` (paths relative to `src`, comments already left in). */
 export function designLayerProblems(src, files) {
   const out = [];
-  const strip = code =>
-    code.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|\s)\/\/.*$/gm, '$1');
   const networkLib = new Set(
     files.filter(
-      f => /^lib\/.*\.tsx?$/.test(f) && NETWORK_CALL.test(strip(fs.readFileSync(path.join(src, f), 'utf8'))),
+      f => /^lib\/.*\.tsx?$/.test(f) && NETWORK_CALL.test(stripTs(fs.readFileSync(path.join(src, f), 'utf8'))),
     ),
   );
   for (const f of files) {
     if (!f.startsWith('design/') || !/\.tsx?$/.test(f) || /\.test\.tsx?$/.test(f)) continue;
-    const code = strip(fs.readFileSync(path.join(src, f), 'utf8'));
-    const at = i => code.slice(0, i).split('\n').length;
+    const code = stripTs(fs.readFileSync(path.join(src, f), 'utf8'));
     if (rank(f) === null)
       out.push(`${f}: design/${f.split('/')[1]}/ is not a layer (tokens, primitives, composites, game)`);
     const nc = NETWORK_CALL.exec(code);
-    if (nc) out.push(`${f}:${at(nc.index)}: « ${nc[0]} » calls the network: design/ gets its values through props`);
+    if (nc)
+      out.push(`${f}:${lineOf(code, nc.index)}: « ${nc[0]} » calls the network: design/ gets its values through props`);
     for (const m of code.matchAll(IMPORT)) {
       const spec = m[2] ?? m[3],
         typeOnly = !!m[1],
-        where = `${f}:${at(m.index)}`;
+        where = `${f}:${lineOf(code, m.index)}`;
       if (NETWORK_PACKAGES.has(spec))
         out.push(
           `${where}: imports ${spec} (the store or the network): give the value through a prop, from a hook of app/`,
@@ -72,5 +71,23 @@ export function designLayerProblems(src, files) {
         );
     }
   }
+  return out;
+}
+
+const BARREL = /export\s*(?:type\s*)?\{[^}]*\}\s*from\s*'([^']+)';/g;
+const barrelRank = spec => ({ primitives: 1, composites: 2, game: 3 })[spec.split('/')[1]] ?? 0;
+
+/** The problems of design/index.ts's order: its exports go by layer (cls.ts, hooks.ts… first, then primitives/,
+ *  composites/, game/), each layer by path. `read(file)` gives a file's text. */
+export function barrelOrderProblems(files, read) {
+  if (!files.includes('design/index.ts')) return [];
+  const specs = [...stripTs(read('design/index.ts')).matchAll(BARREL)].map(m => m[1]);
+  const key = spec => `${barrelRank(spec)}${spec}`;
+  const out = [];
+  for (let i = 1; i < specs.length; i++)
+    if (key(specs[i]) < key(specs[i - 1]))
+      out.push(
+        `design/index.ts: ${specs[i]} is exported after ${specs[i - 1]}: keep the exports in the order of the layers, then of their path`,
+      );
   return out;
 }

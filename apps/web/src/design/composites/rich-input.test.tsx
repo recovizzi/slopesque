@@ -2,15 +2,13 @@
 // RichInput (openspec add-stickers-app, ui-library « Champ de texte à images »): its value a text, the pieces it is told
 // shown as pictures (written again when the text or the pictures change), a picture erased whole, plain text pasted on
 // one line, the text of a picture copied, Entrée submitting its form, its own undo, its API as an input's.
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useState, type Ref } from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { RichInput, type RichInputHandle } from '..';
 import { changeEnd, piecesOf, textOf } from './rich-input-dom';
 import { FieldHistory } from './rich-input-history';
-
-afterEach(cleanup);
 
 const SRC = 'data:image/png;base64,AA==';
 const pictures = (text: string) =>

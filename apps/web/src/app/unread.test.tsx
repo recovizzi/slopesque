@@ -3,15 +3,15 @@
 // the chat is hidden, cleared when it is seen, another room's messages never counted, the device's setting obeyed —
 // red, blue with a message that mentions me, the mentions alone under « Uniquement les mentions » and, in a game,
 // under « Hors jeux ».
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
-import type { MessageView, RoomState } from '@slopesque/shared';
+import type { MessageView } from '@slopesque/shared';
 import { useUnreadChat } from './hooks';
 import { useStore } from './store';
 import type { NotifyMode } from '../lib/unread';
+import { roomState } from '../testing/room';
 
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null });
   useStore.getState().setDevice({ notify: 'all' });
 });
@@ -36,11 +36,11 @@ const mention = (id: number, from: string): MessageView => ({
   data: { mentions: [{ id: 'me', at: 0, len: 4 }] },
 });
 const room = (key: string, messages: MessageView[]) =>
-  ({
+  roomState({
     room: { key, name: key, createdAt: 0 },
     me: 'me',
     chat: { messages, hasMore: false, start: null, since: null },
-  }) as RoomState;
+  });
 const say = (...more: MessageView[]) =>
   act(() => {
     const r = useStore.getState().room!;

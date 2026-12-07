@@ -4,7 +4,7 @@
 // l'extension à jour » when the extension is behind, « Le serveur n'est pas encore à jour » when the server is — and no
 // retry on its own: the connection is closed, only « Réessayer » opens another one.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { PROTOCOL_VERSION } from '@slopesque/shared';
 import { connect } from '../net';
 import { useStore } from '../store';
@@ -39,7 +39,6 @@ beforeEach(() => {
   });
   connect();
 });
-afterEach(cleanup);
 
 const page = () => render(<FatalPage onCode={() => {}} />);
 

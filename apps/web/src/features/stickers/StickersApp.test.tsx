@@ -2,10 +2,11 @@
 // The Stickers et emoji app (openspec add-stickers-app): its tabs and their limits, the sort, the emoji's search, a
 // picture's sheet and its actions, the confirmations (always to delete; renaming another's says whose it is; my own
 // emoji renamed at once), offline, a full library.
-import type { AccountView, EmojiView, MemberView, RoomState, StickerView } from '@slopesque/shared';
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import type { EmojiView, MemberView, StickerView } from '@slopesque/shared';
+import { act, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { account, roomState } from '../../testing/room';
 
 const calls: [string, unknown][] = [];
 vi.mock('../../app/net', () => ({
@@ -49,12 +50,12 @@ const members = [
 ] as MemberView[];
 function setRoom(stickers: StickerView[], emoji: EmojiView[]) {
   useStore.setState({
-    room: {
+    room: roomState({
       members,
       stickers,
       emoji,
       room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
-    } as Partial<RoomState> as RoomState,
+    }),
   });
 }
 
@@ -65,14 +66,13 @@ beforeEach(() => {
   forget('http://s|me', 'stickers'); // the tab, the orders, the sheet of the test before
   useApps.getState().load('http://s|me');
   useApps.getState().launch('stickers');
-  useStore.setState({ account: { id: 'lea', name: 'Léa' } as AccountView, conn: 'ok' });
+  useStore.setState({ account: account({ id: 'lea', name: 'Léa' }), conn: 'ok' });
   setRoom(
     [sticker('s1', 1), sticker('s2', 3, true), sticker('s3', 2, false, 'tom')],
     [emo('chat', 1), emo('miaou', 2), emo('mouche', 3, 'tom', { updatedBy: 'lea', updatedAt: 4 })],
   );
 });
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null, conn: 'idle' });
 });
 

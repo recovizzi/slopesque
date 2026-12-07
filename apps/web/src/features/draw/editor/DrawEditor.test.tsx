@@ -4,7 +4,7 @@
 import { FULL_PROFILE, projectSnapshot, type DrawDocument, type EditorProfile } from '@slopesque/draw';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { fakeKit } from './test/fake-engine';
 import { withRects } from './test/docs';
 import type { DrawEditorHandle } from './types';
@@ -13,8 +13,6 @@ const fake = vi.hoisted(() => ({ current: null as ReturnType<typeof import('./te
 vi.mock('./fabric', () => ({ createFabric: () => fake.current!.kit }));
 
 const { DrawEditor } = await import('./DrawEditor');
-
-afterEach(cleanup);
 
 interface Mount {
   profile?: EditorProfile;

@@ -3,8 +3,8 @@
 // preview meanwhile, its keys, the layer limit), and the Points mode's events become the model's operations — one
 // step each, undone by Ctrl+Z —, the chosen node's kind in the options bar, Suppr removing it.
 import { FULL_PROFILE, type DrawDocument, type VectorLayer } from '@slopesque/draw';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, test, vi } from 'vitest';
 import type { EnginePointer } from '../engine/types';
 import { fakeKit } from '../test/fake-engine';
 import { blank, withRects } from '../test/docs';
@@ -13,8 +13,6 @@ const fake = vi.hoisted(() => ({ current: null as ReturnType<typeof import('../t
 vi.mock('../fabric', () => ({ createFabric: () => fake.current!.kit }));
 
 const { DrawEditor } = await import('../DrawEditor');
-
-afterEach(cleanup);
 
 function mount(document: DrawDocument) {
   fake.current = fakeKit();

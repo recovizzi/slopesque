@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // The server's time (hooks.ts): this device's clock corrected by the skew measured at the handshake, refreshed while on.
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useClockSkew, useServerNow } from './hooks';
 import { useStore } from './store';
@@ -8,7 +8,6 @@ import { useStore } from './store';
 const T0 = new Date('2026-11-27T12:00:00Z').getTime();
 beforeEach(() => vi.useFakeTimers({ now: T0 }));
 afterEach(() => {
-  cleanup();
   vi.useRealTimers();
   useStore.setState({ clockSkew: 0 });
 });

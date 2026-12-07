@@ -1,8 +1,9 @@
 // The Propositions' pure parts (openspec: add-proposals-app): the time written, the minutes left to edit (the
 // author's alone), the words beside the crowns before and after my rating, the author's name.
-import type { MemberView, ProposalRating } from '@slopesque/shared';
+import type { ProposalRating } from '@slopesque/shared';
 import { expect, test } from 'vitest';
 import { ago, authorName, countLabel, fmt10, minutesLeft, ownLeft, ratingNote } from './model';
+import { member } from '../../testing/room';
 
 const MIN = 60_000;
 const NOW = new Date(2026, 11, 6, 15, 0, 0).getTime();
@@ -48,7 +49,7 @@ test('after my rating: mine and the others’ average and count', () => {
 });
 
 test('the author’s name: « Toi », the member, or nobody (a former player)', () => {
-  const members = new Map([['max', { id: 'max', name: 'Max' } as MemberView]]);
+  const members = new Map([['max', member({ id: 'max', name: 'Max' })]]);
   expect(authorName('lea', 'lea', members)).toBe('Toi');
   expect(authorName('max', 'lea', members)).toBe('Max');
   expect(authorName('gone', 'lea', members)).toBeNull();

@@ -2,13 +2,14 @@
 // What the room's library changes in the chat's list (openspec add-stickers-app): a message of one to three emoji only
 // shown larger (BIG_EMOJI_MAX), standard or the room's; the line of a rename or a deletion shows its names as text —
 // never the room's emoji, though one of them exists —, the other emoji of a line of the room as pictures.
-import type { AccountView, EmojiView, MemberView, MessageView, RoomState } from '@slopesque/shared';
+import type { EmojiView, MessageView } from '@slopesque/shared';
 import { withLiterals } from '@slopesque/shared';
-import { cleanup, render } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { useStore } from '../../../app/store';
 import { BIG_EMOJI_MAX, type CustomEmoji } from '../../../lib/emoji';
 import { MessageList } from './MessageList';
+import { account, member, roomState } from '../../../testing/room';
 
 let id = 0;
 const msg = (from: string | null, text: string, data: MessageView['data'] = null): MessageView => ({
@@ -29,17 +30,16 @@ const CUSTOM: CustomEmoji[] = ['pfiou', 'ouf'].map(name => ({ name, url: `/media
 const list = () => render(<MessageList custom={CUSTOM} onReply={() => {}} onEdit={() => {}} />);
 
 function seed(messages: MessageView[]) {
-  const room = {
+  const room = roomState({
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
-    members: [{ id: 'lea', name: 'Léa', hue: 30 } as MemberView],
+    members: [member({ id: 'lea', name: 'Léa', hue: 30 })],
     emoji: CUSTOM as EmojiView[],
     scope: '',
     chat: { messages, hasMore: false, start: 'begin', since: null },
-  } as Partial<RoomState> as RoomState;
-  useStore.setState({ account: { id: 'lea', name: 'Léa' } as AccountView, room });
+  });
+  useStore.setState({ account: account({ id: 'lea', name: 'Léa' }), room });
 }
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null });
 });
 

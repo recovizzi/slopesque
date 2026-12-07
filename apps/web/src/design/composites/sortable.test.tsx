@@ -2,14 +2,12 @@
 // Sortable (openspec: add-poll-app, « Réordonner les choix »): the geometry of a drag (where a row drops, where the
 // others go), a pointer drag that moves a row (the rows measured, the others shifted, the transforms cleared), ↑ ↓ at
 // the keyboard (the focus stays on the moved row's handle, its rank said), Escape cancelling a drag, the handle named.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { SortHandle, useSortable } from '..';
 import { dropAt, layout, moved } from './Sortable';
-
-afterEach(cleanup);
 
 describe('the geometry', () => {
   test('where a row would drop: past the centres of the rows it overtakes', () => {

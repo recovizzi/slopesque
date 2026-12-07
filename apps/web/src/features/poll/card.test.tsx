@@ -3,10 +3,11 @@
 // who posted it, the way to its minimum, who answered (not when secret), my answer kept once sent, « Terminer » for
 // its author only, closed validated or not; at the keyboard, the choices a radio group, the gradient's point moved by
 // the arrows, Entrée validates.
-import type { AccountView, ChatPollView, MemberView, RoomState } from '@slopesque/shared';
+import type { ChatPollView, MemberView } from '@slopesque/shared';
 import { cleanup, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { account, member, roomState } from '../../testing/room';
 
 const sent: { ev: string; body: unknown }[] = [];
 vi.mock('../../app/net', () => ({
@@ -22,21 +23,20 @@ const { PollCard } = await import('./PollCard');
 
 const here = { presence: 'here', awaySince: null } as const;
 const list: MemberView[] = [
-  { id: 'lea', name: 'Léa', hue: 200, ...here } as MemberView,
-  { id: 'hugo', name: 'Hugo', hue: 30, ...here } as MemberView,
-  { id: 'tom', name: 'Tom', hue: 10, presence: 'away', awaySince: 0 } as MemberView,
+  member({ id: 'lea', name: 'Léa', hue: 200, ...here }),
+  member({ id: 'hugo', name: 'Hugo', hue: 30, ...here }),
+  member({ id: 'tom', name: 'Tom', hue: 10, presence: 'away', awaySince: 0 }),
 ];
 const members = new Map(list.map(m => [m.id, m]));
 beforeEach(() => {
   sent.length = 0;
   useStore.setState({
-    account: { id: 'lea', name: 'Léa' } as AccountView,
-    room: { members: list, emoji: [], hostId: 'hugo' } as Partial<RoomState> as RoomState,
+    account: account({ id: 'lea', name: 'Léa' }),
+    room: roomState({ members: list, emoji: [], hostId: 'hugo' }),
     clockSkew: 0,
   });
 });
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null });
 });
 

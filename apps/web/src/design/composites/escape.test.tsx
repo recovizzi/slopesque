@@ -4,11 +4,9 @@
 import { cleanup, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Button, Popover } from '..';
 import { useEscape } from '../hooks';
-
-afterEach(cleanup);
 
 describe('Escape: one rule for what is layered', () => {
   const stage = (onPanel: () => void, children: ReactNode) => {

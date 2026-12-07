@@ -3,11 +3,12 @@
 // per output with the size measured on the render and the server's limit, the return path first and in colour, the
 // room's counts and what greys an output, the emoji's name checked, each send calling its pipe (upload, chat:media,
 // emoji:add, sticker:add), the SVG only for a vector work, a failed return path said while the others stay.
-import type { AccountView, EmojiView, RoomState, StickerView } from '@slopesque/shared';
+import type { EmojiView, StickerView } from '@slopesque/shared';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { ReturnPath } from '../../../apps/open';
 import type { DrawEditorHandle, DrawInfo } from '../../editor';
+import { account, roomState } from '../../../../testing/room';
 
 const calls: [string, unknown][] = [];
 vi.mock('../../../../app/net', () => ({
@@ -73,10 +74,10 @@ const sticker = (i: number): StickerView => ({
 const emoji = (name: string): EmojiView => ({ ...sticker(0), id: `e-${name}`, name, url: `/media/${name}` });
 function setRoom(stickers: number, names: string[] = ['gg']) {
   useStore.setState({
-    room: {
+    room: roomState({
       stickers: Array.from({ length: stickers }, (_, i) => sticker(i)),
       emoji: names.map(emoji),
-    } as Partial<RoomState> as RoomState,
+    }),
   });
 }
 
@@ -108,12 +109,11 @@ beforeEach(() => {
   back = null;
   deliver.mockReset().mockResolvedValue(null);
   onClose.mockReset();
-  useStore.setState({ account: { id: 'lea', name: 'Léa' } as AccountView, conn: 'ok', toasts: [] });
+  useStore.setState({ account: account({ id: 'lea', name: 'Léa' }), conn: 'ok', toasts: [] });
   setRoom(12, ['gg']);
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} }));
 });
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null, conn: 'idle' });
 });
 

@@ -3,10 +3,11 @@
 // add-draw-app 4.10): its cards' weights estimated (« ≈ »), the animated WebP made at the output's size when it is
 // sent; the downloads « WebP animé », « APNG », « GIF » (its progress, its 1-bit transparency said, « Tramage » on by
 // default and off again), « PNG (image 3) » and « WebP (image 3) » of the current frame, never an SVG.
-import { APNG_MAX_FRAMES, type AccountView, type RoomState } from '@slopesque/shared';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { APNG_MAX_FRAMES } from '@slopesque/shared';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { AnimationOptions, DrawEditorHandle, DrawInfo } from '../../editor';
+import { account, roomState } from '../../../../testing/room';
 
 const calls: [string, unknown][] = [];
 vi.mock('../../../../app/net', () => ({
@@ -58,12 +59,11 @@ const card = (title: string) => screen.getByRole('region', { name: title });
 beforeEach(() => {
   calls.length = animations.length = stills.length = 0;
   finish = null;
-  useStore.setState({ account: { id: 'lea', name: 'Léa' } as AccountView, conn: 'ok', toasts: [] });
-  useStore.setState({ room: { stickers: [], emoji: [] } as Partial<RoomState> as RoomState });
+  useStore.setState({ account: account({ id: 'lea', name: 'Léa' }), conn: 'ok', toasts: [] });
+  useStore.setState({ room: roomState({ stickers: [], emoji: [] }) });
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} }));
 });
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null, conn: 'idle' });
 });
 

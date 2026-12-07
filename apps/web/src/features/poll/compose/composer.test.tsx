@@ -3,11 +3,12 @@
 // at 5 min, nominative, the minimum by default half of the players online (−/+ within 1 and the members), the summary under
 // the button; sent with `poll:post`; then blank again, duration and secret kept, the minimum back to its default; a
 // refusal said. And its pure parts (send.ts).
-import type { AccountView, MemberView, RoomState } from '@slopesque/shared';
-import { cleanup, render, screen } from '@testing-library/react';
+import type { MemberView } from '@slopesque/shared';
+import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { account, roomState } from '../../../testing/room';
 
 const sent: { ev: string; body: unknown }[] = [];
 let answer: { ok: true; value: { id: number } } | { ok: false; error: string } = { ok: true, value: { id: 41 } };
@@ -38,8 +39,8 @@ beforeEach(() => {
   sent.length = 0;
   answer = { ok: true, value: { id: 41 } };
   useStore.setState({
-    account: { id: 'lea', name: 'Léa' } as AccountView,
-    room: {
+    account: account({ id: 'lea', name: 'Léa' }),
+    room: roomState({
       // 5 online, 1 away since 2 min, 1 gone for 8 days: 6 active members, a minimum of 3 by default
       members: [
         member('lea'),
@@ -53,11 +54,10 @@ beforeEach(() => {
       stickers: [],
       emoji: [],
       hostId: 'hugo',
-    } as Partial<RoomState> as RoomState,
+    }),
   });
 });
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null });
 });
 

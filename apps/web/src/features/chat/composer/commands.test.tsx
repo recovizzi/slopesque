@@ -3,13 +3,14 @@
 // « menu » comes first and, taken (Entrée or a click), opens the window of the activities at once, the field emptied,
 // nothing sent; a command written out leaves with Entrée although a suggestion shows; an unknown one is said to me;
 // one that doesn't serve here is not listed, and refused with its reason (openspec: update-chat-commands, decision 10).
-import type { AccountView, CardsView, MemberView, RoomState } from '@slopesque/shared';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { CardsView, RoomState } from '@slopesque/shared';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useRef } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { RichInputHandle } from '../../../design';
 import { chatField, valueOf } from './field.testing';
+import { account, member, roomState } from '../../../testing/room';
 
 const sent: { ev: string; body: unknown }[] = [];
 vi.mock('../../../app/net', () => ({
@@ -39,8 +40,8 @@ beforeEach(() => {
   > = {
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
     members: [
-      { id: 'lea', name: 'Léa', hue: 200, ...here } as MemberView,
-      { id: 'hugo', name: 'Hugo', hue: 30, ...here } as MemberView,
+      member({ id: 'lea', name: 'Léa', hue: 200, ...here }),
+      member({ id: 'hugo', name: 'Hugo', hue: 30, ...here }),
     ],
     hostId: 'hugo',
     emoji: [],
@@ -56,14 +57,13 @@ beforeEach(() => {
     disk: { rules: { mode: 'ray' }, pending: null } as RoomState['disk'],
   };
   useStore.setState({
-    account: { id: 'lea', name: 'Léa' } as AccountView,
-    room: room as RoomState,
+    account: account({ id: 'lea', name: 'Léa' }),
+    room: roomState(room),
     conn: 'ok',
     note: '',
   });
 });
 afterEach(() => {
-  cleanup();
   localStorage.clear(); // the draft kept on the device
   useStore.setState({ room: null, account: null });
 });

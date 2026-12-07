@@ -3,7 +3,7 @@
 // application qui demande de la place »): the housekeeping run when the apps load, the app open or not, its failure
 // silent and logged once; the left drawer folded when an app asking for room shows in a narrower panel, not again
 // for it once reopened while it is shown, until it closes; the other apps and the room leave it as it was.
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { AppDef } from './registry';
 
@@ -39,7 +39,6 @@ beforeEach(() => {
   sweep.mockClear();
   useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
 });
-afterEach(cleanup);
 
 describe('housekeeping', () => {
   test('run when the apps load (a scope known), for an app never opened; again for another account', async () => {

@@ -4,7 +4,7 @@
 // one removed; an empty new text: nothing), the layer limit, the shortcuts standing aside while writing; the options
 // bar: the fonts in their own font, the handwritten ones first, a font chosen restyles the chosen text.
 import { FULL_PROFILE, makeText, type DrawDocument, type EditorProfile, type TextLayer } from '@slopesque/draw';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { EnginePointer } from '../engine/types';
@@ -19,7 +19,6 @@ const { DrawEditor } = await import('../DrawEditor');
 
 beforeEach(() => void vi.spyOn(console, 'warn').mockImplementation(() => {})); // no FontFace in happy-dom
 afterEach(() => {
-  cleanup();
   vi.restoreAllMocks();
 });
 

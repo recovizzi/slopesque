@@ -27,6 +27,28 @@ export default tseslint.config(
     },
   },
   {
+    // a room or an account in a web test is built whole (src/testing/room.ts: roomState(), account(), member()), never
+    // cast from a half-made object: the component under test would read holes (the `TypeError`s a test then hides)
+    files: ['apps/web/**/*.test.{ts,tsx}', 'apps/web/src/**/test-kit.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "TSAsExpression[expression.type='TSAsExpression'][expression.typeAnnotation.type='TSUnknownKeyword']",
+          message:
+            '`as unknown as` silences the type checker: type the value properly (a type guard, a zod parse, a generic).',
+        },
+        {
+          selector:
+            "TSAsExpression > TSTypeReference[typeName.name='RoomState'], TSAsExpression > TSTypeReference[typeName.name='Partial'] > TSTypeParameterInstantiation > TSTypeReference[typeName.name='RoomState']",
+          message:
+            'a room is built whole: roomState({ … }) (src/testing/room.ts), not a half-made object cast to RoomState.',
+        },
+      ],
+    },
+  },
+  {
     // the extension's scripts, and the pages' code run by the end-to-end tests: the WebExtensions API (`chrome`)
     files: ['apps/extension/src/**/*.js', 'tests/e2e/**/*.mjs'],
     languageOptions: { globals: globals.webextensions },

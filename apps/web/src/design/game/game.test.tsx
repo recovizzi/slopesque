@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The game pieces: the stage's layout and head (its three variants, the historic classes the e2e reads), a player's
 // name and marks, the absence (its minutes, its 5 min, drawn again while away), a player's row.
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { PlayerName, PlayerRow, Presence, StageHead, StageLayout } from '..';
@@ -10,7 +10,6 @@ import { awayFor } from './Presence';
 const T0 = new Date('2026-11-27T12:00:00Z').getTime();
 beforeEach(() => vi.useFakeTimers({ now: T0 }));
 afterEach(() => {
-  cleanup();
   vi.useRealTimers();
 });
 

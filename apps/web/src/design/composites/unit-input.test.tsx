@@ -1,13 +1,11 @@
 // @vitest-environment happy-dom
 // UnitInput: a number field and its unit — the text written goes to the owner; a click on the unit asks for the next
 // one (round the end), its name saying the unit and the next; the owner converts; the text beside it shown.
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { afterEach, expect, test } from 'vitest';
+import { expect, test } from 'vitest';
 import { Field, UnitInput } from '..';
-
-afterEach(cleanup);
 
 const NAME = 'Durée';
 const UNITS = [

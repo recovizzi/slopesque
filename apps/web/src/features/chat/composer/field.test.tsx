@@ -3,21 +3,15 @@
 // personnalisés dans le champ du chat »): a whole `:ouf:` typed, taken from the suggestions, inserted from the app or
 // pasted shows its picture; Retour arrière erases it whole; the message leaves as the text `:ouf:`; a name that is not
 // (or no longer) the room's stays text; the draft and the message being edited show their pictures too.
-import type { AccountView, EmojiView, MemberView, MessageView, RoomState } from '@slopesque/shared';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { EmojiView, MessageView } from '@slopesque/shared';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { chatField, valueOf } from './field.testing';
+import { account, member, roomState } from '../../../testing/room';
+import { resetNet, sent } from '../../../testing/net';
 
-const sent: { ev: string; body: unknown }[] = [];
-vi.mock('../../../app/net', () => ({
-  request: (ev: string, body: unknown) => {
-    sent.push({ ev, body });
-    return Promise.resolve({ ok: true, value: null });
-  },
-  upload: () => Promise.resolve({ ok: false, error: 'non' }),
-  toggleGifFavorite: () => {},
-}));
+vi.mock('../../../app/net', () => import('../../../testing/net').then(m => m.fakeNet));
 vi.mock('../../../lib/emoji', async orig => ({
   ...(await orig<typeof import('../../../lib/emoji')>()),
   loadCodes: () => Promise.resolve(),
@@ -33,25 +27,24 @@ const msg = (id: number, from: string, text: string) =>
   ({ id, from, kind: 'text', text, at: Date.now() - 10_000, reply: null, reactions: {} }) as MessageView;
 
 beforeEach(() => {
-  sent.length = 0;
-  const room: Partial<RoomState> = {
+  resetNet();
+  const room = roomState({
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
-    members: [{ id: 'lea', name: 'Léa', hue: 200 } as MemberView],
+    members: [member({ id: 'lea', name: 'Léa', hue: 200 })],
     emoji: [OUF],
     stickers: [],
     scope: '',
     chat: { messages: [msg(1, 'lea', 'enfin :ouf: !')], hasMore: false, start: 'begin', since: null },
-  };
+  });
   useStore.setState({
-    account: { id: 'lea', name: 'Léa' } as AccountView,
-    room: room as RoomState,
+    account: account({ id: 'lea', name: 'Léa' }),
+    room: room,
     conn: 'ok',
     note: '',
     clockSkew: 0,
   });
 });
 afterEach(() => {
-  cleanup();
   localStorage.clear();
   useStore.setState({ room: null, account: null, note: '' });
 });

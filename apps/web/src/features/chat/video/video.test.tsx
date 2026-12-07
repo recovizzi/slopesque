@@ -2,7 +2,7 @@
 // The chat's YouTube player (openspec: fix-chat-youtube): the server's player page at the master volume, one player
 // for the panel kept outside the message — in its message's place while shown, parked otherwise, the same frame (never
 // made again) — closed with its room or its message. Its sound source: source.test.tsx.
-import { act, cleanup, render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { DEFAULT_SOUND, type MessageView, type RoomState } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
@@ -10,6 +10,7 @@ import { useSound } from '../../sound/store';
 import { ChatVideoHost } from './ChatVideoHost';
 import { placeRef, videoBlock } from './dock';
 import { playerSrc, startChatVideo, useChatVideo } from './store';
+import { roomState } from '../../../testing/room';
 
 const SERVER = 'https://slopesque.test',
   ID = 'dQw4w9WgXcQ';
@@ -33,13 +34,12 @@ function seed(key = 'ABCD-EFGH', ids = [7, 8]) {
     room: { key, name: 'Salon', createdAt: 0 },
     chat: { messages: ids.map(message), hasMore: false, start: 'begin', since: null },
   };
-  useStore.setState({ room: room as RoomState, device: { ...useStore.getState().device, server: `${SERVER}/` } });
+  useStore.setState({ room: roomState(room), device: { ...useStore.getState().device, server: `${SERVER}/` } });
 }
 const S = () => useSound.getState();
 
 beforeEach(() => seed());
 afterEach(() => {
-  cleanup();
   useChatVideo.setState({ video: null });
   for (const s of S().sources) S().unregister(s.id);
   useSound.setState({ settings: DEFAULT_SOUND });

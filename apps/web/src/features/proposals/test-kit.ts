@@ -1,14 +1,8 @@
 // What the Propositions' component tests share (not a test): the fake network (`vi.mock('../../app/net', () =>
 // import('./test-kit').then(m => m.fakeNet))`), a room's cards as the server pages them, the account and the room.
-import type {
-  AccountView,
-  MemberView,
-  ProposalCardView,
-  ProposalRating,
-  ProposalView,
-  RoomState,
-} from '@slopesque/shared';
+import type { MemberView, ProposalCardView, ProposalRating, ProposalView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
+import { account, roomState } from '../../testing/room';
 
 type Handler = (body: unknown) => unknown;
 export const calls: [string, unknown][] = [];
@@ -64,11 +58,11 @@ export function serve(cards: ProposalCardView[], crowns: ProposalCardView[] = ca
 /** The player Léa in the room « Les amis du jeudi », connected. */
 export function seat() {
   useStore.setState({
-    account: { id: 'lea', name: 'Léa' } as AccountView,
-    room: {
+    account: account({ id: 'lea', name: 'Léa' }),
+    room: roomState({
       room: { key: 'ABCD-EFGH', name: 'Les amis du jeudi', createdAt: 0 },
       members,
-    } as Partial<RoomState> as RoomState,
+    }),
     conn: 'ok',
   });
 }

@@ -1,14 +1,14 @@
 // @vitest-environment happy-dom
 // The room's players (players.ts): « Toi » for me, a name or a fallback, one fallback hue; the hook follows the store.
-import type { AccountView, MemberView, RoomState } from '@slopesque/shared';
+import type { MemberView } from '@slopesque/shared';
 import { hueColor } from '@slopesque/engines';
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { DEFAULT_HUE, players, usePlayers } from './players';
 import { useStore } from './store';
+import { account, roomState } from '../testing/room';
 
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null });
 });
 
@@ -42,8 +42,8 @@ test('hue: the member, mine from my account before the room knows me, else the f
 
 test('usePlayers: the store, kept while it is the same, computed again when the members change', () => {
   useStore.setState({
-    account: { id: 'a', name: 'Léa', hue: 30 } as AccountView,
-    room: { members: [LEA], hostId: 'a' } as RoomState,
+    account: account({ id: 'a', name: 'Léa', hue: 30 }),
+    room: roomState({ members: [LEA], hostId: 'a' }),
   });
   const { result, rerender } = renderHook(() => usePlayers());
   const first = result.current;
@@ -51,7 +51,7 @@ test('usePlayers: the store, kept while it is the same, computed again when the 
   expect(result.current).toBe(first);
   expect(first.name('a')).toBe('Toi');
   expect(first.name('b')).toBe('?');
-  act(() => useStore.setState({ room: { members: [LEA, TOM], hostId: 'a' } as RoomState }));
+  act(() => useStore.setState({ room: roomState({ members: [LEA, TOM], hostId: 'a' }) }));
   expect(result.current).not.toBe(first);
   expect(result.current.name('b')).toBe('Tom');
 });

@@ -2,7 +2,7 @@
 // A proposition's publication line in the chat (openspec add-proposals-app, « Ligne de publication d'une
 // proposition »): « Léa a publié une proposition : « titre » » drawn as a line of the room, its mentions as the chat
 // shows them (mine marked), a button that opens Propositions on it (the apps' request `open`).
-import type { AccountView, MemberView, MessageView, RoomState } from '@slopesque/shared';
+import type { MemberView, MessageView } from '@slopesque/shared';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -12,6 +12,7 @@ import { useApps } from '../../apps/store';
 import { useAppRequest } from '../../apps/open';
 import { proposalDataOf } from '../model';
 import { MessageList } from './MessageList';
+import { account, roomState } from '../../../testing/room';
 
 const TEXT = 'a publié une proposition : « Des tapis » dans laquelle vous êtes cité @Max';
 const line = (data: MessageView['data'], text = TEXT, kind: MessageView['kind'] = 'proposal'): MessageView => ({
@@ -33,7 +34,7 @@ const DATA = {
   mentions: [{ id: 'max', at: TEXT.indexOf('@Max'), len: 4 }],
 };
 function seed(me: string, ...messages: MessageView[]) {
-  const room = {
+  const room = roomState({
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
     members: [
       { id: 'lea', name: 'Léa', hue: 330 },
@@ -42,8 +43,8 @@ function seed(me: string, ...messages: MessageView[]) {
     emoji: [],
     scope: '',
     chat: { messages, hasMore: false, start: 'begin', since: null },
-  } as Partial<RoomState> as RoomState;
-  useStore.setState({ account: { id: me, name: me } as AccountView, room });
+  });
+  useStore.setState({ account: account({ id: me, name: me }), room });
 }
 
 beforeEach(() => {
@@ -52,7 +53,6 @@ beforeEach(() => {
   useApps.getState().load('http://s|me');
 });
 afterEach(() => {
-  cleanup();
   useApps.getState().askClose('proposals');
   useApps.getState().accept();
   useStore.setState({ room: null, account: null });

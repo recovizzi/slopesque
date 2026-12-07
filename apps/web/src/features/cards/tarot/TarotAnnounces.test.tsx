@@ -3,13 +3,12 @@
 // refactor-architecture card-games: the chelem confirmed before it is sent, a poignée as a piece with the engine's
 // trumps fanned (hidden from a reader, said in its name), my own King to call marked « seul », the écart's pile (a card
 // to it and back, its count, « Faire l'écart » when full), the markup the e2e reads.
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Tarot as TA } from '@slopesque/engines';
 import { TarotMe } from './TarotMe';
 
 afterEach(() => {
-  cleanup();
   vi.unstubAllGlobals();
 });
 beforeEach(() => vi.stubGlobal('matchMedia', () => ({ matches: true })));

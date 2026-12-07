@@ -3,10 +3,8 @@
 // are marked `data-urgent` — the editor keeps the title visible for them in a narrow panel (where it is hidden), the
 // name left out — and nothing else is: « Enregistré » and « Enregistrement… » stay quiet.
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, expect, test, vi } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { ProjectTitle, type ProjectTitleProps } from './ProjectTitle';
-
-afterEach(cleanup);
 
 const title = (o: Partial<ProjectTitleProps> = {}) =>
   render(

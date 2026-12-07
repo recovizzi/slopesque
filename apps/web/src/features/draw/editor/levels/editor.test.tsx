@@ -3,8 +3,8 @@
 // click on a composition on the canvas opens it, the engine then given the rest of the project (dimmed, or hidden by
 // « Voir le reste »), and Échap goes up one level only when nothing else is chosen or open — twice: two levels.
 import { FULL_PROFILE, levelView, type DrawDocument } from '@slopesque/draw';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, test, vi } from 'vitest';
 import { fakeKit } from '../test/fake-engine';
 import { composed, smallRects, withShapes } from '../test/levels';
 
@@ -12,8 +12,6 @@ const fake = vi.hoisted(() => ({ current: null as ReturnType<typeof import('../t
 vi.mock('../fabric', () => ({ createFabric: () => fake.current!.kit }));
 
 const { DrawEditor } = await import('../DrawEditor');
-
-afterEach(cleanup);
 
 function mount(document: DrawDocument) {
   fake.current = fakeKit();

@@ -4,7 +4,7 @@
 // tone, and the engine that reads its colours again when the tone changes.
 import { FULL_PROFILE } from '@slopesque/draw';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import type { GlassTone } from '../../../design';
 import { fakeKit } from './test/fake-engine';
 import { withRects } from './test/docs';
@@ -13,8 +13,6 @@ const fake = vi.hoisted(() => ({ current: null as ReturnType<typeof import('./te
 vi.mock('./fabric', () => ({ createFabric: () => fake.current!.kit }));
 
 const { DrawEditor } = await import('./DrawEditor');
-
-afterEach(cleanup);
 
 function mount(glass?: GlassTone, onGlassChange?: (tone: GlassTone) => void) {
   fake.current = fakeKit();

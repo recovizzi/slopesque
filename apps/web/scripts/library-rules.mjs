@@ -3,99 +3,55 @@
 // none): its places } }; library-check.mjs fails on each one that is not a named exception of source-allowlist.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
-// the root classes of design/'s pieces (their modifiers — on, sm, ghost… — are free words), set by their component
-export const LIBRARY_CLASSES = [
-  'btn icon-btn tabs tab-list tab tab-label seg-group seg choice choice-media choice-text check field chip dot tag', // controls and windows (9.3)
-  'room-card avatar modal modal-backdrop modal-buttons drawer drawer-body timer timer-fill timer-text timer-bar note',
-  'input-group input-addon alert ok-note danger-note timestamp divider divider-label scroll-area scroll-area-view scroll-track scroll-thumb',
-  // primitives and composites of waves 1 to 3 (9.5 → 9.9), RichInput (add-stickers-app), then by their change
-  'counter crown meter meter-fill meter-step stack thumb thumb-img thumb-remove panel panel-head panel-icon toolbar glass',
-  'panel-title panel-aside list list-row list-row-media list-row-body list-row-text list-row-aside menu popover pop rich-input',
-  'drop-zone drop-hint empty-state loading-state toast toaster toast-text tip countdown elapsed lightbox lightbox-scrim rich-input-pic',
-  'menu-keys reader reader-sheet reader-head reader-head-text reader-body reader-view reader-foot equalizer volume-gauge volume-gauge-value volume-gauge-track volume-gauge-level', // add-richtext-app, add-sound-player
-  'felt tilt tilt-in tilt-glare marquee marquee-track marquee-row rich-select rich-select-face rich-select-pop rich-select-scroll rich-select-list rich-select-option rich-select-check', // add-decks-app
-  'switch switch-track switch-thumb switch-label glide glide-cap glide-band glass-tone breadcrumb breadcrumb-trail breadcrumb-link breadcrumb-current breadcrumb-levels breadcrumb-dot breadcrumb-sep color-picker color-picker-plane color-picker-slider color-picker-hue color-picker-alpha color-picker-knob color-picker-foot color-picker-preview color-picker-hex menu-section menu-section-title unit-input unit-input-unit unit-input-aside crown-rating crown-rating-cell crown-rating-base crown-rating-faded crown-rating-fill crown-rating-line crown-rating-others crown-rating-bubble', // add-draw-app, add-draw-motion, add-proposals-app
-  // the pieces of the game layer (9.10, 9.11)
-  'stage-head stage-head-title stage-head-sub stage-head-text stage-head-timer stage-head-tools stage-actions',
-  'player-name player-name-bot player-row player-row-rank presence results-panel results-panel-title',
-  'results-panel-list score-row score-row-rank score-row-who score-row-detail score-row-extra score-row-points',
-  'announce-box rules-head results-panel-outcome results-panel-details results-panel-summary result-steps result-step',
-].join(' ');
-// the classes of a piece's content, set by its user (`<p className="modal-text">` in a Modal): never restyled either
-const LIBRARY_PARTS = 'modal-text modal-list';
-const ROOTS = new Set([...LIBRARY_CLASSES.split(' '), ...LIBRARY_PARTS.split(' ')]);
+import { classWords, cssRules, lineOf, stripTs } from './source-scan.mjs';
+/** The classes of a piece's content, set by its user (`<p className="modal-text">` in a Modal): restyled never, set freely. */
+const USER_SET = new Set(['modal-text', 'modal-list', 'danger-text']);
 
-const stripCss = text => text.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')); // lines kept
-const stripTs = code =>
-  code.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|\s)\/\/.*$/gm, '$1');
-const lineOf = (text, i) => text.slice(0, i).split('\n').length;
-
-/** The innermost rules of a stylesheet: their selectors, declarations ([property, value]) and line. */
-export function cssRules(text) {
-  const bare = stripCss(text),
-    out = [];
-  for (const m of bare.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
-    const sel = m[1].trim();
-    if (!sel || sel.startsWith('@')) continue;
-    const decls = [...m[2].matchAll(/(?:^|;)\s*(-?[a-z][\w-]*)\s*:\s*([^;]+)/g)].map(d => [
-      d[1],
-      d[2].trim().replace(/\s+/g, ' '),
-    ]);
-    out.push({
-      sel: sel.replace(/\s+/g, ' '),
-      selectors: sel.split(',').map(s => s.trim()),
-      decls,
-      line: lineOf(bare, m.index + m[1].indexOf(sel)),
-    });
-  }
-  return out;
-}
-
-/** Every class word written in a .tsx: in className="…" / {…} (strings and templates of the expression) and cls(…). */
-function classWords(code) {
-  const out = [];
-  for (const m of code.matchAll(/\bclassName=(?:"([^"]*)"|'([^']*)'|\{)|\bcls\(/g)) {
-    let values = [m[1] ?? m[2]];
-    if (values[0] === undefined) {
-      let i = m.index + m[0].length,
-        depth = 1;
-      const start = i,
-        [open, close] = m[0].endsWith('(') ? ['(', ')'] : ['{', '}'];
-      for (; depth && i < code.length; i++) depth += code[i] === open ? 1 : code[i] === close ? -1 : 0;
-      const expr = code.slice(start, i - 1);
-      values = [
-        ...[...expr.matchAll(/'([^']*)'|"([^"]*)"/g)].map(q => q[1] ?? q[2]),
-        ...[...expr.matchAll(/`([^`]*)`/g)].map(q => q[1].replace(/\$\{[^}]*\}/g, ' ')),
-      ];
-    }
-    for (const w of values.join(' ').split(/\s+/)) if (/^[a-z][\w-]*$/i.test(w)) out.push({ w, i: m.index });
-  }
-  return out;
+/** The root classes of design/'s pieces, read from their stylesheets (tokens/ holds the utilities, `.row`…, free to use): the class a selector starts with (`.btn.sm`,
+ *  `.modal .field` → btn, modal; `input.mono` is led by an element, not a root). The modifiers (on, sm, ghost…) come
+ *  after it, free words. A class a component sets but no sheet of design/ styles has nothing to override. */
+export function libraryClasses(sheets) {
+  const roots = new Set();
+  for (const [f, text] of sheets)
+    if (f.startsWith('design/') && !f.startsWith('design/tokens/'))
+      for (const r of cssRules(text))
+        for (const s of r.selectors) {
+          const first = /^\.([\w-]+)/.exec(s);
+          if (first) roots.add(first[1]);
+        }
+  return roots;
 }
 
 const add = (found, key, at, detail = '') => ((found[key] ??= {})[detail] ??= []).push(at);
 
 // ---- no restyling of a library root class outside design/ (its props, or its documented custom properties)
-function restyles(sheets) {
+function restyles(sheets, roots) {
   const found = {};
   for (const [f, text] of sheets) {
     if (f.startsWith('design/')) continue;
     for (const r of cssRules(text))
       for (const s of r.selectors) {
-        const root = [...s.matchAll(/\.([\w-]+)/g)].map(m => m[1]).find(c => ROOTS.has(c));
+        const root = [...s.matchAll(/\.([\w-]+)/g)].map(m => m[1]).find(c => roots.has(c));
         if (root) add(found, f, `${f}:${r.line}: « ${s} » styles the library's .${root}`, s);
       }
   }
   return found;
 }
 
-// ---- no class of another feature: a class set in features/<x>/ is styled by features/<x>/, design/ or app/ (a card
-// game by the common table, features/cards/, too)
-const area = f =>
-  f.startsWith('features/')
-    ? (/^features\/(cards\/(?:tarot|tdc|holdem|coinche)|[^/]+)\//.exec(f)?.[1] ?? f)
-    : f.split('/')[0];
-function crossFeature(sheets, sources) {
+// ---- no class of another feature: a class set in features/<x>/ is styled by features/<x>/, design/ or app/. The card
+// games are the exception: features/cards/ holds the common table and one folder per game, each its own area, and a
+// game may use the common table's classes too (the folders are read, no game is named here).
+const SPLIT = 'cards';
+function areaOf(files) {
+  const games = new Set(files.map(f => new RegExp(`^features/${SPLIT}/([^/]+)/`).exec(f)?.[1]).filter(Boolean));
+  return f => {
+    if (!f.startsWith('features/')) return f.split('/')[0];
+    const [, a, b] = f.split('/');
+    return a === SPLIT && games.has(b) ? `${a}/${b}` : a;
+  };
+}
+function crossFeature(sheets, sources, files) {
+  const area = areaOf(files);
   const owners = new Map(); // class → { area → first sheet:line }
   for (const [f, text] of sheets)
     for (const r of cssRules(text))
@@ -109,7 +65,7 @@ function crossFeature(sheets, sources) {
     if (!f.startsWith('features/') || !f.endsWith('.tsx')) continue;
     const mine = area(f),
       seen = new Set();
-    const allowed = new Set([mine, 'design', 'app', ...(mine.startsWith('cards/') ? ['cards'] : [])]);
+    const allowed = new Set([mine, 'design', 'app', mine.split('/')[0]]);
     for (const { w, i } of classWords(code)) {
       const o = owners.get(w);
       if (seen.has(w) || !o || [...o.keys()].some(a => allowed.has(a))) continue;
@@ -204,8 +160,29 @@ function unused(sources) {
             .split(/\s+as\s+/)[0],
         );
   }
+  // a piece the app does not import itself, but another piece that is used renders (`<Counter` in IconButton.tsx)
+  // is used: it is how the app draws it
+  const index = stripTs(sources.get('design/index.ts') ?? '');
+  const fileOf = new Map();
+  for (const m of index.matchAll(/export\s*\{([^}]*)\}\s*from\s*'\.\/([^']+)'/g))
+    for (const n of exportsOf(m[0])) fileOf.set(n, `design/${m[2]}`);
+  const code = new Map();
+  const rendered = (n, by) => {
+    const file = [`${fileOf.get(by)}.tsx`, `${fileOf.get(by)}.ts`].find(f => sources.has(f));
+    if (!file) return false;
+    if (!code.has(file)) code.set(file, stripTs(sources.get(file)));
+    return new RegExp(`<${n}\\b`).test(code.get(file));
+  };
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const n of fileOf.keys())
+      if (!used.has(n) && [...used].some(by => by !== n && fileOf.has(by) && rendered(n, by))) {
+        used.add(n);
+        grew = true;
+      }
+  }
   const found = {};
-  for (const n of exportsOf(stripTs(sources.get('design/index.ts') ?? '')))
+  for (const n of exportsOf(index))
     if (!used.has(n))
       add(found, n, `design/index.ts: ${n} is imported by no file of the app (outside design/ and ?kit)`);
   return found;
@@ -281,13 +258,16 @@ export function measures(src, files) {
   const read = f => fs.readFileSync(path.join(src, f), 'utf8');
   const sheets = new Map(files.filter(f => f.endsWith('.css')).map(f => [f, read(f)]));
   const sources = new Map(files.filter(f => /\.tsx?$/.test(f)).map(f => [f, read(f)]));
-  const layout = layoutValues(sheets),
+  const roots = libraryClasses(sheets),
+    layout = layoutValues(sheets),
     tried = untried(sources);
   return {
+    roots,
+    controls: new Set([...roots].filter(c => !USER_SET.has(c))),
     strict: layout.strict,
     lists: {
-      RESTYLE: restyles(sheets),
-      CROSS_FEATURE: crossFeature(sheets, sources),
+      RESTYLE: restyles(sheets, roots),
+      CROSS_FEATURE: crossFeature(sheets, sources, files),
       LAYOUT_VALUES: layout.found,
       NO_KIT: tried.kitless,
       NO_TEST: tried.testless,
