@@ -8,7 +8,6 @@ import type { RoomState } from '@slopesque/shared';
 import { UserError } from '../errors.js';
 import { Presence, type Connection } from './presence.service.js';
 import { RoomLoader } from './room-loader.service.js';
-import type { SocketData } from './room-rt.js';
 import { RoomStates } from './room-state.service.js';
 import { RoomsService } from './rooms.service.js';
 
@@ -24,7 +23,7 @@ export class RoomHub {
   async join(socket: Connection, key: string, after: number | null): Promise<RoomState> {
     const room = await this.store.byKey(key);
     if (!room) throw new UserError('unknown');
-    const data = socket.data as SocketData;
+    const data = socket.data;
     if (data.roomId && data.roomId !== room.id) this.presence.leave(socket);
     const rt = await this.loader.open(room);
     await this.presence.enter(socket, rt);

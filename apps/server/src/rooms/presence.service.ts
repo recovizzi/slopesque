@@ -2,18 +2,19 @@
 // only after a 15 s grace once his last one left (a page change doesn't make him blink away). His first join makes
 // his row in the room (said in the chat), and the host of a new room.
 import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
-import type { Socket } from 'socket.io';
 import { PRESENCE } from '@slopesque/shared';
+import type { AppSocket } from '../realtime/socket-types.js';
 import { Activities } from './activities.service.js';
 import { RoomHost } from './room-host.service.js';
 import { RoomMembers } from './room-members.service.js';
 import { RoomRegistry } from './room-registry.js';
-import type { RoomRt, SocketData } from './room-rt.js';
+import { roomChannel } from './room-events.js';
+import type { RoomRt } from './room-rt.js';
 import { RoomVoice } from './room-voice.service.js';
 import { safely } from './safely.js';
 
 /** What presence reads of a socket: its id, its data (the player, his room), its room channels. */
-export type Connection = Pick<Socket, 'id' | 'data' | 'join' | 'leave'>;
+export type Connection = Pick<AppSocket, 'id' | 'data' | 'join' | 'leave'>;
 
 @Injectable()
 export class Presence implements OnModuleDestroy {
@@ -29,7 +30,7 @@ export class Presence implements OnModuleDestroy {
 
   /** The socket's player is in the room (loaded): his row on his first join, the host of a new room. */
   async enter(socket: Connection, rt: RoomRt) {
-    const data = socket.data as SocketData,
+    const data = socket.data,
       me = data.account.id;
     const existing = await this.members.enroll(rt.room.id, data.account);
     if (!rt.room.hostId) await this.host.set(rt, me); // a new room: its first player hosts it
@@ -44,18 +45,18 @@ export class Presence implements OnModuleDestroy {
     m.sockets.add(socket.id);
     m.awaySince = null;
     data.roomId = rt.room.id;
-    await socket.join(`room:${rt.room.id}`);
+    await socket.join(roomChannel(rt.room.id));
     if (!existing) await this.voice.say(rt, `${data.account.name} rejoint le salon.`, true);
     if (!wasHere || !existing) await this.members.emit(rt, me);
   }
 
   /** The socket leaves its room; the player is away after the grace if it was his last connection there. */
   leave(socket: Connection) {
-    const data = socket.data as SocketData;
+    const data = socket.data;
     const rt = data.roomId ? this.rooms.get(data.roomId) : null;
     data.roomId = null;
     if (!rt) return;
-    void socket.leave(`room:${rt.room.id}`);
+    void socket.leave(roomChannel(rt.room.id));
     const me = data.account.id,
       m = rt.members.get(me);
     if (!m) return;

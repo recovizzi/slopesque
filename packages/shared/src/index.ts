@@ -11,6 +11,7 @@ export * from './message-edit.js';
 export * from './rich-doc.js';
 export * from './rich-doc-text.js';
 export * from './rich-doc-table.js';
+export type * from './server-events.js';
 export * from './url.js';
 export * from './protocol/index.js';
 export * from './unread.js';

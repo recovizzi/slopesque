@@ -3,7 +3,8 @@ import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { vi } from 'vitest';
 import type { Account } from '../../src/accounts/accounts.service.js';
-import type { RoomRt, RoomSlots, SocketData } from '../../src/rooms/room-rt.js';
+import type { RoomRt, RoomSlots } from '../../src/rooms/room-rt.js';
+import type { SocketData } from '../../src/realtime/socket-types.js';
 import type { Room } from '../../src/rooms/rooms.service.js';
 
 export function room(over: Partial<Room> = {}): Room {

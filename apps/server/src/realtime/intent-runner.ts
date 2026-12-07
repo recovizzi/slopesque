@@ -2,18 +2,18 @@
 // answered by an acknowledgement { ok, value | error }; an error said to the player (UserError) or logged. Each module
 // declares its own @SubscribeMessage handlers with it (refactor-architecture, design decision 1).
 import { Injectable, Logger } from '@nestjs/common';
-import type { Socket } from 'socket.io';
+import type { AppSocket } from './socket-types.js';
 import { intents, LIMITS, type Ack, type Intent, type IntentName, type IntentResults } from '@slopesque/shared';
 import { CacheService } from '../cache/cache.service.js';
 import { UserError } from '../errors.js';
 import type { Account } from '../accounts/accounts.service.js';
 import { RoomRegistry } from '../rooms/room-registry.js';
-import type { RoomRt, SocketData } from '../rooms/room-rt.js';
+import type { RoomRt } from '../rooms/room-rt.js';
 
 /** What a handler answers: the intent's result, or nothing for an intent answered null. */
 type Answer<N extends IntentName> = IntentResults[N] | (null extends IntentResults[N] ? void : never);
 /** What the runner reads of a socket: its data (the player's account, his room). */
-type Player = Pick<Socket, 'data'>;
+type Player = Pick<AppSocket, 'data'>;
 type Limit = 'messages' | 'reactions' | 'effects' | 'joins' | 'gifs' | 'polls' | 'proposals';
 const SLOW_DOWN: Record<Limit, string> = {
   messages: 'Doucement : trop de messages.',
@@ -63,7 +63,7 @@ export class IntentRunner {
   }
 
   me(s: Player) {
-    return (s.data as SocketData).account;
+    return s.data.account;
   }
 
   /** The player's rate of messages, reactions, effects, rooms tried, GIF searches, polls posted, propositions posted or

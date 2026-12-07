@@ -56,7 +56,7 @@ export class Effects {
       hue: target?.hue ?? null,
       pic,
     };
-    this.events.to(rt).emit('fx', effect);
+    this.events.send(rt, 'fx', effect);
   }
 
   /** A screamer's picture: an image (relayed once, never stored), a sticker or an emoji of the room, a GIF of KLIPY or GIPHY. */

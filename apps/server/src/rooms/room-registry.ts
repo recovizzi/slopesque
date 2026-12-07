@@ -6,11 +6,11 @@
 // activity.
 import { Inject, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
-import type { Socket } from 'socket.io';
+import type { AppSocket } from '../realtime/socket-types.js';
 import { DB, type Db } from '../db/db.module.js';
 import { rooms } from '../db/schema.js';
 import { UserError } from '../errors.js';
-import type { RoomRt, SocketData } from './room-rt.js';
+import type { RoomRt } from './room-rt.js';
 
 @Injectable()
 export class RoomRegistry {
@@ -36,8 +36,8 @@ export class RoomRegistry {
     return this.live.get(rt.room.id) === rt;
   }
 
-  roomOf(socket: Pick<Socket, 'data'>) {
-    const id = (socket.data as SocketData).roomId,
+  roomOf(socket: Pick<AppSocket, 'data'>) {
+    const id = socket.data.roomId,
       rt = id ? this.live.get(id) : null;
     if (!rt) throw new UserError("Tu n'es dans aucun salon.");
     return rt;

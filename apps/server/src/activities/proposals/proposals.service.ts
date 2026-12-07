@@ -155,7 +155,7 @@ export class ProposalsService {
 
   /** A proposition removed by its author: its card and its chat line, for everyone (the console's: AdminNotices). */
   private removed(rt: RoomRt, id: number, messageId: number | null) {
-    this.events.to(rt).emit(CHANNEL, { type: 'removed', id } satisfies ProposalEvent);
+    this.events.send(rt, CHANNEL, { type: 'removed', id });
     if (messageId !== null) this.events.emit(rt, { type: 'message-removed', id: messageId });
   }
 

@@ -1,5 +1,5 @@
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
-import type { Socket } from 'socket.io';
+import type { AppSocket } from '../../realtime/socket-types.js';
 import { IntentRunner } from '../../realtime/intent-runner.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import { Effects } from './effects.service.js';
@@ -13,7 +13,7 @@ export class EffectsGateway {
   ) {}
 
   @SubscribeMessage('effect:play')
-  play(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  play(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.run('effect:play', b, async v => {
       await this.intents.limit(s, 'effects');
       await this.effects.play(this.rooms.roomOf(s), this.intents.me(s).id, v);

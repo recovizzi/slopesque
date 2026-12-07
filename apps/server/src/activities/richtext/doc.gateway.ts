@@ -1,6 +1,6 @@
 // The Texte riche documents (openspec: add-richtext-app): sent into the chat by any player, edited by their author.
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
-import type { Socket } from 'socket.io';
+import type { AppSocket } from '../../realtime/socket-types.js';
 import { IntentRunner } from '../../realtime/intent-runner.js';
 import { ChatDocs } from './chat-docs.service.js';
 
@@ -12,7 +12,7 @@ export class DocGateway {
   ) {}
 
   @SubscribeMessage('doc:post')
-  post(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  post(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'doc:post', b, async (v, rt, me) => {
       await this.intents.limit(s, 'messages');
       return this.docs.post(rt, me.id, v.doc);
@@ -20,12 +20,12 @@ export class DocGateway {
   }
 
   @SubscribeMessage('doc:edit-open')
-  open(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  open(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'doc:edit-open', b, (v, rt, me) => this.docs.open(rt, me.id, v.id));
   }
 
   @SubscribeMessage('doc:edit')
-  edit(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  edit(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'doc:edit', b, async (v, rt, me) => {
       await this.intents.limit(s, 'messages');
       return this.docs.edit(rt, me.id, v.id, v.doc);

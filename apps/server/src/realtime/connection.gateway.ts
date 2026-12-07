@@ -8,24 +8,24 @@ import {
   type OnGatewayInit,
   WebSocketGateway,
 } from '@nestjs/websockets';
-import type { Server, Socket } from 'socket.io';
 import {
   handshakeSchema,
   isInsecureUrl,
   PROTOCOL_VERSION,
   protocolMinimum,
   versionBelow,
+  type ConnectRefusal,
   type Hello,
   type ServerVersions,
 } from '@slopesque/shared';
 import { ENV, type Env } from '../config/config.module.js';
 import { AccountsService } from '../accounts/accounts.service.js';
 import { RoomHub } from '../rooms/room-hub.service.js';
-import type { SocketData } from '../rooms/room-rt.js';
 import { SERVER_PACKAGE, type ServerPackage } from './server-package.js';
 import { SocketServer } from './socket-server.js';
+import type { AppServer, AppSocket } from './socket-types.js';
 
-const ipOf = (s: Socket, trust: boolean) =>
+const ipOf = (s: AppSocket, trust: boolean) =>
   (trust &&
     String(s.handshake.headers['x-forwarded-for'] ?? '')
       .split(',')[0]
@@ -54,11 +54,11 @@ export class ConnectionGateway implements OnGatewayInit, OnGatewayConnection, On
     };
   }
 
-  afterInit(io: Server) {
+  afterInit(io: AppServer) {
     this.sockets.attach(io);
     io.use(async (socket, next) => {
-      const fail = (reason: string, more: object = {}) =>
-        next(Object.assign(new Error(reason), { data: { reason, ...more } }));
+      const fail = (reason: ConnectRefusal['reason'], more: Omit<ConnectRefusal, 'reason'> = {}) =>
+        next(Object.assign(new Error(reason), { data: { reason, ...more } satisfies ConnectRefusal }));
       const h = handshakeSchema.safeParse(socket.handshake.auth);
       if (!h.success) return fail('code');
       const versions = this.versions();
@@ -76,7 +76,7 @@ export class ConnectionGateway implements OnGatewayInit, OnGatewayConnection, On
       try {
         const r = await this.accounts.authenticate(h.data.code, ip);
         if ('reason' in r) return fail(r.reason);
-        socket.data = { account: r.account, ip, roomId: null } satisfies SocketData;
+        socket.data = { account: r.account, ip, roomId: null };
         next();
       } catch (e) {
         this.log.error(`connexion refusée : ${(e as Error).message}`);
@@ -85,8 +85,8 @@ export class ConnectionGateway implements OnGatewayInit, OnGatewayConnection, On
     });
   }
 
-  handleConnection(socket: Socket) {
-    const data = socket.data as SocketData;
+  handleConnection(socket: AppSocket) {
+    const data = socket.data;
     if (!data?.account) return;
     const hello: Hello = {
       account: this.accounts.view(data.account),
@@ -97,7 +97,7 @@ export class ConnectionGateway implements OnGatewayInit, OnGatewayConnection, On
     socket.emit('hello', hello);
   }
 
-  handleDisconnect(socket: Socket) {
-    if ((socket.data as SocketData)?.account) this.hub.leave(socket);
+  handleDisconnect(socket: AppSocket) {
+    if (socket.data?.account) this.hub.leave(socket);
   }
 }

@@ -4,13 +4,12 @@
 // player gets the room's full state again).
 import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import type postgres from 'postgres';
-import type { ProposalEvent } from '@slopesque/shared';
 import { SQL } from '../db/db.module.js';
 import { SocketServer } from '../realtime/socket-server.js';
 import { Presence } from './presence.service.js';
 import { RoomEvents } from './room-events.js';
 import { RoomRegistry } from './room-registry.js';
-import type { RoomRt, SocketData } from './room-rt.js';
+import type { RoomRt } from './room-rt.js';
 import { safely } from './safely.js';
 import { RoomStates } from './room-state.service.js';
 import { ADMIN_CHANNEL, RoomsService, type AdminNotice } from './rooms.service.js';
@@ -44,8 +43,8 @@ export class AdminNotices implements OnModuleInit {
       for (const rt of this.rooms.all())
         if (rt.room.key === n.key) {
           const id = rt.room.id;
-          this.sockets.io.to(`room:${id}`).emit('room-gone', { key: n.key });
-          this.sockets.io.in(`room:${id}`).socketsLeave(`room:${id}`);
+          this.events.send(rt, 'room-gone', { key: n.key });
+          this.events.empty(rt);
           this.presence.drop(rt);
           this.rooms.remove(id);
           this.log.log(`salon ${n.key} supprimé par un admin`);
@@ -56,7 +55,7 @@ export class AdminNotices implements OnModuleInit {
       if (rt) this.events.emit(rt, { type: 'message-removed', id: n.id });
     } else if (n.type === 'proposal-removed') {
       const rt = this.rooms.get(n.roomId);
-      if (rt) this.events.to(rt).emit('proposal', { type: 'removed', id: n.id } satisfies ProposalEvent);
+      if (rt) this.events.send(rt, 'proposal', { type: 'removed', id: n.id });
     } else if (n.type === 'members-changed' || n.type === 'room-changed') {
       for (const rt of this.rooms.all()) {
         if ('roomId' in n ? rt.room.id === n.roomId : rt.room.key === n.key)
@@ -70,8 +69,6 @@ export class AdminNotices implements OnModuleInit {
     const fresh = await this.roomRows.byId(rt.room.id);
     if (fresh) rt.room = fresh;
     rt.seq++;
-    for (const s of await this.sockets.io.in(`room:${rt.room.id}`).fetchSockets()) {
-      s.emit('state', await this.states.of(rt, (s.data as SocketData).account.id));
-    }
+    await this.events.sendEach(rt, 'state', me => this.states.of(rt, me));
   }
 }
