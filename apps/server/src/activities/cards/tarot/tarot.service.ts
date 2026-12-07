@@ -2,7 +2,8 @@
 // écart, the poignées and the chelem, the tricks, each mark to the seat's last player; robots on the free seats.
 import { Injectable, Logger } from '@nestjs/common';
 import { Table, Tarot, TarotAI } from '@slopesque/engines';
-import { CARD_GAME_NAMES, tarotPause } from '@slopesque/shared';
+import { CARD_GAME_NAMES } from '@slopesque/shared';
+import { tarotPause } from '@slopesque/shared/pacing';
 import { UserError } from '../../../errors.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
 import { Scores } from '../../../rooms/scores.service.js';

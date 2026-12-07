@@ -3,7 +3,8 @@
 // points or the host's target; after a deal's count, the next one when every seated player is ready.
 import { Injectable, Logger } from '@nestjs/common';
 import { Coinche, CoincheAI, Table } from '@slopesque/engines';
-import { CARD_GAME_NAMES, cardsChoice, coinchePause, robotPace } from '@slopesque/shared';
+import { CARD_GAME_NAMES, cardsChoice } from '@slopesque/shared';
+import { coinchePause, robotPace } from '@slopesque/shared/pacing';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';

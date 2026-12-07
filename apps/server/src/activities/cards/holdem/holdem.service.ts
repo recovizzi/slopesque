@@ -1,17 +1,10 @@
 // The Texas Hold'em (openspec: define-game-concept, Texas Hold'em): a game of hands until one seat has every chip, the
 // blinds going up at the host's pace, each place's points to the seat's last player; robots on the free seats. The
-// server waits for the tables' animations (web: features/cards/holdem/holdem-anim.tsx; durations in shared pacing.ts) before the robots go on.
+// server waits for the tables' animations (web: features/cards/holdem/holdem-anim.tsx; durations in shared/pacing.ts) before the robots go on.
 import { Injectable } from '@nestjs/common';
 import { Holdem, HoldemAI, Table } from '@slopesque/engines';
-import {
-  CARD_GAME_NAMES,
-  cardsChoice,
-  HOLDEM_STREET_MS,
-  holdemDealMs,
-  holdemShowdownMs,
-  robotPace,
-  type HoldemRules,
-} from '@slopesque/shared';
+import { CARD_GAME_NAMES, cardsChoice, type HoldemRules } from '@slopesque/shared';
+import { HOLDEM_STREET_MS, holdemDealMs, holdemShowdownMs, robotPace } from '@slopesque/shared/pacing';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';

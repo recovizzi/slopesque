@@ -6,7 +6,6 @@ export * from './images.js';
 export * from './media.js';
 export * from './media-wire.js';
 export * from './mentions.js';
-export * from './pacing.js';
 export * from './panel-wire.js';
 export * from './message-edit.js';
 export * from './rich-doc.js';
