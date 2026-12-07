@@ -2,11 +2,12 @@
 // (sources, tests, scripts, configuration), then tools/check-size.mjs (300 lines at most per file); the root `tools/` have
 // the same two checks (`pnpm lint:tools`, run first by `pnpm check` and `pnpm lint`).
 import js from '@eslint/js';
+import { defineConfig } from 'eslint/config';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
+export default defineConfig(
   { ignores: ['**/dist/**', '**/node_modules/**', '**/.turbo/**', '**/.cache/**', 'openspec/**', '**/drizzle/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
