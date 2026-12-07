@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { behindSide, PRESENCE, PROTOCOL_VERSION, type RoomState } from '@slopesque/shared';
 import {
   ask,
+  CONSOLE_MS,
   dbUp,
   dial,
   fakeIp,
@@ -146,7 +147,7 @@ describe.skipIf(!dbUp)('realtime', () => {
 
   it('the admin deletes the room: the players hear it', async () => {
     const { key, a } = await pair();
-    const gone = once<{ key: string }>(a.s, 'room-gone');
+    const gone = once<{ key: string }>(a.s, 'room-gone', CONSOLE_MS); // the event comes from the console's process
     await srv.admin('rooms:delete', key, '--yes');
     expect((await gone).key).toBe(key);
   });
