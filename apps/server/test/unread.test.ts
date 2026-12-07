@@ -4,9 +4,10 @@
 // message); whether the room is in a game; 0 outside my rooms; an unknown code refused and
 // counted as a wrong try; limited per account; the same question answered from the cache, per account. Addresses
 // simulated (TRUST_PROXY).
+import { newCode } from '@slopesque/engines';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LIMITS, UNREAD_CAP, type RoomState, type UnreadAnswer, type Ack } from '@slopesque/shared';
-import { ask, dbUp, fakeIp, startServer, strongCode, type Player, type Server } from './support/server.js';
+import { ask, dbUp, fakeIp, startServer, type Player, type Server } from './support/server.js';
 
 let srv: Server;
 /** A new account, connected from an address of its own (new accounts are counted per address too). */
@@ -146,11 +147,11 @@ describe.skipIf(!dbUp)('the icon badge’s count', () => {
     expect(await unread({ code: a.code, room: key, since: -1 })).toEqual({ ok: false, error: 'Demande invalide.' });
     const ip = fakeIp();
     for (let i = 0; i < 3; i++)
-      expect(await unread({ code: strongCode(), room: key, since: 0 }, ip)).toEqual({
+      expect(await unread({ code: newCode(), room: key, since: 0 }, ip)).toEqual({
         ok: false,
         error: 'Code inconnu.',
       });
-    expect(await unread({ code: strongCode(), room: key, since: 0 }, ip)).toEqual({
+    expect(await unread({ code: newCode(), room: key, since: 0 }, ip)).toEqual({
       ok: false,
       error: "Trop d'essais : attends une minute.",
     });

@@ -6,10 +6,10 @@ import net from 'node:net';
 import { promisify } from 'node:util';
 import postgres from 'postgres';
 import type { Socket } from 'socket.io-client';
-import { newKey } from '@slopesque/engines';
+import { newCode, newKey } from '@slopesque/engines';
 import type { Hello, RoomState } from '@slopesque/shared';
 import { loadEnv } from '../../src/config/env.js';
-import { ask, dial, greeted, START_MS, strongCode, type ConnectOptions } from './sockets.js';
+import { ask, dial, greeted, START_MS, type ConnectOptions } from './sockets.js';
 
 export * from './sockets.js';
 
@@ -137,7 +137,7 @@ export async function startServer({ env: extra = {} }: ServerOptions = {}) {
 
   /** A player: a new account (a strong code unless given) that answered `hello`; `name`, `join`: as said. */
   async function player(o: PlayerOptions = {}): Promise<Player> {
-    const code = o.code ?? strongCode(),
+    const code = o.code ?? newCode(),
       seen: string[] = [];
     const s = dial(URL, { ...o, code });
     sockets.push(s);

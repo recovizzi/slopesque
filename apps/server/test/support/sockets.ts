@@ -1,7 +1,7 @@
 // Sockets for the tests that run the built server: intents and events with timeouts that name what was awaited, a
-// handshake that rejects with the refusal's reason, codes and addresses the server accepts.
+// handshake that rejects with the refusal's reason, addresses the server accepts.
 import { io, type Socket } from 'socket.io-client';
-import { codeStrength, newCode } from '@slopesque/engines';
+import { newCode } from '@slopesque/engines';
 import { PROTOCOL_VERSION, type Ack, type Hello, type RoomEvent, type SequencedEvent } from '@slopesque/shared';
 
 /** The extension version the players say they run. */
@@ -13,14 +13,6 @@ export const ACK_MS = 8_000,
   START_MS = 25_000;
 /** The console is a process of its own (the whole application started): an event awaited across it waits this long. */
 export const CONSOLE_MS = 25_000;
-
-/** A code the server accepts whatever the draw (`newCode()` sometimes draws one it refuses). */
-export function strongCode() {
-  for (;;) {
-    const c = newCode();
-    if (codeStrength(c).level >= 3) return c;
-  }
-}
 
 /** An address of its own (the server trusts X-Forwarded-For under `TRUST_PROXY`; new accounts, the unread badge and the
  * download limits are counted per address). */
@@ -102,7 +94,7 @@ export type Refusal = Error & { data: { reason: string } & Record<string, string
 export const dial = (url: string, o: ConnectOptions = {}) =>
   io(url, {
     auth: {
-      code: o.code ?? strongCode(),
+      code: o.code ?? newCode(),
       protocol: o.protocol ?? PROTOCOL_VERSION,
       ...(o.version === null ? {} : { version: o.version ?? EXTENSION_VERSION }),
     },

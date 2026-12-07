@@ -1,16 +1,17 @@
 // Commands over the real server: /hote refused while the host is here, a vote (accepted when everyone voted), /activity
 // by the host, the social credit (never to oneself, said in the chat), the votes left open by a restart cancelled.
+import { newCode } from '@slopesque/engines';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Socket } from 'socket.io-client';
 import type { RoomState } from '@slopesque/shared';
-import { ask, dbUp, nextEvent, startServer, strongCode, type Server } from './support/server.js';
+import { ask, dbUp, nextEvent, startServer, type Server } from './support/server.js';
 
 let srv: Server;
 const connect = async (code: string) => (await srv.player({ code })).s;
 
 describe.skipIf(!dbUp)('commands and votes', () => {
   let key = '';
-  const codes = [strongCode(), strongCode(), strongCode()];
+  const codes = [newCode(), newCode(), newCode()];
   const ids: string[] = [];
   let a: Socket, b: Socket, c: Socket;
   beforeAll(async () => {

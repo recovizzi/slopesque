@@ -1,5 +1,6 @@
 // Black-box test of the built server (dist/): two players in a room, over Socket.IO.
 // Needs the development services (`pnpm services:up`); skipped with a message when Postgres can't be reached.
+import { newCode } from '@slopesque/engines';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { behindSide, PRESENCE, PROTOCOL_VERSION, type RoomState } from '@slopesque/shared';
 import {
@@ -13,7 +14,6 @@ import {
   once,
   refusal,
   startServer,
-  strongCode,
   type Player,
   type Server,
 } from './support/server.js';
@@ -121,7 +121,7 @@ describe.skipIf(!dbUp)('realtime', () => {
 
   it('renew: the same account under a new code; the old one is refused for ever', async () => {
     const { a, b } = await pair();
-    const renewed = strongCode();
+    const renewed = newCode();
     expect((await ask(a.s, 'account:renew', { code: renewed })).ok).toBe(true);
     const old = dial(srv.URL, { code: a.code });
     expect((await refusal(old)).data.reason).toBe('retired');
