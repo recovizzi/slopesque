@@ -4,7 +4,8 @@
 import { check, until } from '../lib.mjs';
 import { P1 } from './write.mjs';
 import { P2V2 } from './change.mjs';
-import { card, connectAs, openApp } from './setup.mjs';
+import { connectAs } from '../socket.mjs';
+import { card, openApp } from './setup.mjs';
 import { sql } from './sql.mjs';
 
 export async function tooLate({ G, key }) {

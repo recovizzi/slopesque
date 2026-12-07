@@ -7,7 +7,7 @@
 // reactions, the picture removed while Hugo looks at it (image-viewer-actions.mjs). Captures: dark (Hugo), light,
 // 360 px.
 import { check, shot, until } from '../lib.mjs';
-import { chooseFile, png, say, scheme, smallPanel, closeSmall, overflows, tipSaying } from './helpers.mjs';
+import { chooseFile, png, say, scheme, smallPanel, closeSmall, overflows, tipSaying } from '../page.mjs';
 import { viewerActions } from './image-viewer-actions.mjs';
 import { controlsPlaced, viewerPlaces } from './image-viewer-places.mjs';
 
@@ -18,7 +18,7 @@ const rectOf = (frame, sel) =>
     return { left: r.left, top: r.top, width: r.width, height: r.height };
   });
 /** The rect of `sel` once it stops moving (its transition run). */
-export async function settled(frame, sel) {
+async function settled(frame, sel) {
   let last = null,
     now = null;
   await until(async () => {

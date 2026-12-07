@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   emoji-picker-element@1.29.1:
-    hash: cc3a66951883d7d8d7c256038d5a7eba72eb9c83e6fd6904accecdddbd020d26
+    hash: 59e2bf0da9e968daafffb4f3dba1e82a9735141eecdf1f3d60e37948c1b0faad
     path: patches/emoji-picker-element@1.29.1.patch
 
 importers:
@@ -147,7 +147,7 @@ importers:
         specifier: ^5.0.0
         version: 5.0.6
       '@types/node':
-        specifier: ^22.0.0
+        specifier: ^22.20.5
         version: 22.20.5
       drizzle-kit:
         specifier: ^0.31.11
@@ -202,7 +202,7 @@ importers:
         version: 3.5.1
       emoji-picker-element:
         specifier: 1.29.1
-        version: 1.29.1(patch_hash=cc3a66951883d7d8d7c256038d5a7eba72eb9c83e6fd6904accecdddbd020d26)
+        version: 1.29.1(patch_hash=59e2bf0da9e968daafffb4f3dba1e82a9735141eecdf1f3d60e37948c1b0faad)
       fabric:
         specifier: 7.4.0
         version: 7.4.0
@@ -6058,7 +6058,7 @@ snapshots:
 
   emoji-picker-element-data@1.8.0: {}
 
-  emoji-picker-element@1.29.1(patch_hash=cc3a66951883d7d8d7c256038d5a7eba72eb9c83e6fd6904accecdddbd020d26): {}
+  emoji-picker-element@1.29.1(patch_hash=59e2bf0da9e968daafffb4f3dba1e82a9735141eecdf1f3d60e37948c1b0faad): {}
 
   emoji-regex@10.6.0: {}
 

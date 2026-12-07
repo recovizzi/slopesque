@@ -2,21 +2,23 @@
 // steps share: the app opened from the launcher, a blank project made, strokes dragged, the board's pixels compared.
 import { PNG } from 'pngjs';
 import pixelmatch from 'pixelmatch';
-import { check, until } from '../lib.mjs';
-import { openPlayers } from '../decks/setup.mjs';
-
-export { openPlayers };
+import { launch } from '../apps.mjs';
+import { until } from '../lib.mjs';
 
 export const pane = frame => frame.locator('.app-pane[data-app="draw"]');
+/** The strip of frames, its counter (« 2 / 5 »), the layers panel and its rows. */
+export const strip = app => app.getByRole('region', { name: 'Frise des images' });
+export const counter = app =>
+  strip(app)
+    .locator('.draw-strip-count')
+    .innerText()
+    .then(t => t.replace(/\s+/g, ' ').trim());
+export const layers = app => app.getByRole('region', { name: 'Calques' });
+export const rows = app => app.locator('.draw-layer');
 
 /** Dessin opened from the launcher (or brought back from the rail when it is already open), its home or editor shown. */
 export async function openApp(frame) {
-  const onRail = frame.locator('.app-rail').getByRole('button', { name: /^Dessin/ });
-  if (await onRail.count()) await onRail.click();
-  else {
-    await frame.locator('.app-rail').getByRole('button', { name: 'Applications', exact: true }).click();
-    await frame.locator('.launcher').getByRole('button', { name: 'Dessin', exact: true }).click();
-  }
+  await launch(frame, 'Dessin');
   await pane(frame).locator('.dw-home, .dw-editor-host').first().waitFor();
 }
 
@@ -108,10 +110,31 @@ export async function aroundCentre(app, half = 130) {
   return { x: Math.round(c.x - half), y: Math.round(c.y - half), width: 2 * half, height: 2 * half };
 }
 
-/** A check that waits: `fn` true within the time, else the check fails with `msg`. */
-export async function checked(fn, msg, ms = 6000) {
-  check(await until(fn, ms), msg);
+/** « Page vide » with the « Animation » switch on: one frame, the strip shown. */
+export async function animatedProject(p) {
+  const f = p.frame,
+    app = pane(f);
+  await app.getByRole('button', { name: /^Page vide/ }).click();
+  await f.getByRole('dialog').getByRole('switch', { name: 'Animation' }).click();
+  await f.getByRole('dialog').getByRole('button', { name: 'Créer', exact: true }).click();
+  await strip(app).waitFor({ timeout: 15000 });
+  await p.page.waitForTimeout(500);
+  return app;
 }
+
+/** A drag from (x0, y0) to (x1, y1) around `c` (with « Formes »: a square). */
+export const dragBox = (p, c, x0, y0, x1, y1) =>
+  drag(p, [
+    { x: c.x + x0, y: c.y + y0 },
+    { x: c.x + x1, y: c.y + y1 },
+  ]);
+
+/** The box `inner` inside `outer` (a pixel of rounding allowed). */
+export const boxWithin = (inner, outer) =>
+  inner.x >= outer.x - 1 &&
+  inner.y >= outer.y - 1 &&
+  inner.x + inner.width <= outer.x + outer.width + 1 &&
+  inner.y + inner.height <= outer.y + outer.height + 1;
 
 /** A project from a file chosen on the home (« Partir d’une image »), the creation window taken as it comes. */
 export async function fromFile(p, file) {

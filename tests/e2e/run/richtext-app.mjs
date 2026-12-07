@@ -7,7 +7,7 @@
 // the excess marked, « Envoyer » greyed with its reason; « Effacer » asks first. 360 px: the tools, the page and the
 // footer inside the panel. Light and dark. Run after stickersApp() (no app open).
 import { check, shot, shown, until } from '../lib.mjs';
-import { inside, png, scheme } from './helpers.mjs';
+import { inside, png, scheme } from '../page.mjs';
 
 export const pane = f => f.locator('.app-pane[data-app="text"]');
 export const toast = (f, text) =>

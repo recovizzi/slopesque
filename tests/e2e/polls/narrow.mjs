@@ -3,7 +3,7 @@
 // stage. A second panel of Hugo's, opened at 360 px at once (a panel keeps its narrowed width when the page grows
 // back). Light and dark. Run last: the poll is ended from the narrow panel.
 import { check, shot, until } from '../lib.mjs';
-import { inside, overflows, scheme } from '../run/helpers.mjs';
+import { inside, overflows, scheme } from '../page.mjs';
 import { pollTools } from './tools.mjs';
 
 export async function narrowPoll({ H, h, g }) {

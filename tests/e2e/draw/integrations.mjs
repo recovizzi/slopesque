@@ -1,8 +1,8 @@
-// Dessin and the other apps (tasks 3.8): the viewer's pencil on Hugo's picture opens Dessin with « Répondre à Léa avec ce
+// Dessin and the other apps: the viewer's pencil on Hugo's picture opens Dessin with « Répondre à Léa avec ce
 // dessin » first in the export window — the reply lands as a reply; Texte riche's « Modifier dans Dessin » and « Remplacer
 // l’image du document »; an SVG chosen on the home becomes vector layers.
 import { check, shot, until } from '../lib.mjs';
-import { png } from '../run/helpers.mjs';
+import { png } from '../page.mjs';
 import { exportWindow, openExport, press } from './outputs.mjs';
 import { boardArea, centre, drag, fromFile, layerDetails, layerNames, openApp, pane, tool, toHome } from './setup.mjs';
 

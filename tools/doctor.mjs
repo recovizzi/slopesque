@@ -1,3 +1,4 @@
+// @ts-check
 // `pnpm doctor`: what works, what runs degraded, what to do — service by service, key by key (repo-and-secrets).
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -6,10 +7,15 @@ import { join } from 'node:path';
 import { ROOT, readEnv } from './env.mjs';
 
 const { env, file } = readEnv();
+/** @type {string[][]} */
 const rows = [];
+/** @param {string} what @param {string} [note] */
 const ok = (what, note = '') => rows.push(['✓', what, note]);
+/** @param {string} what @param {string} note */
 const warn = (what, note) => rows.push(['⚠', what, note]);
+/** @param {string} what @param {string} note */
 const bad = (what, note) => rows.push(['✗', what, note]);
+/** @param {string} url */
 const port = url =>
   new Promise(res => {
     try {
@@ -46,9 +52,13 @@ if (!env.S3_ENDPOINT) warn('RustFS', 'non configuré : images indisponibles');
 else if (await port(env.S3_ENDPOINT)) ok('RustFS', 'joignable');
 else warn('RustFS', 'injoignable : images indisponibles');
 
-let health = null;
+/** @typedef {{ protocol?: number, storage?: any }} Health */
+/** @type {Health | null} */
+let health = /** @type {Health | null} */ (null);
 try {
-  health = await (await fetch(`http://localhost:${env.PORT}/api/health`, { signal: AbortSignal.timeout(1500) })).json();
+  health = /** @type {Health} */ (
+    await (await fetch(`http://localhost:${env.PORT}/api/health`, { signal: AbortSignal.timeout(1500) })).json()
+  );
 } catch {
   /* not running */
 }

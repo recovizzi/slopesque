@@ -5,20 +5,12 @@
 // wait said in my bar and in the chat, « Ne plus attendre », waiting again; the round over, its results shown: still
 // waiting; « Distribuer »: I sit, dealt in.
 import { newCode } from '@slopesque/engines';
-import { PROTOCOL_VERSION } from '@slopesque/shared';
-import { io } from 'socket.io-client';
-import { SERVER, check, shot, until } from '../lib.mjs';
+import { check, shot, until } from '../lib.mjs';
+import { socketAs } from '../socket.mjs';
 
 /** A new account in the room, seated at the table. */
 async function seated(key) {
-  const s = io(SERVER, {
-    auth: { code: newCode(), protocol: PROTOCOL_VERSION, version: '0.1.0' },
-    transports: ['websocket'],
-    forceNew: true,
-  });
-  await new Promise(r => s.once('hello', r));
-  const joined = await s.emitWithAck('room:join', { key, after: null });
-  if (!joined.ok) throw new Error(joined.error);
+  const s = await socketAs(newCode(), key);
   const sat = await s.emitWithAck('table:join', {});
   if (!sat.ok || sat.value !== 'ok') throw new Error(`table:join: ${JSON.stringify(sat)}`);
   return s;

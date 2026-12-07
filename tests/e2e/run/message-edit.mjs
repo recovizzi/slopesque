@@ -7,7 +7,7 @@
 // the usual width and at 360 px, light and dark. ↑ in the empty field edits A's last message (like Slack or Discord);
 // 5 minutes later, ↑ opens nothing.
 import { check, shot, until } from '../lib.mjs';
-import { closeSmall, say, scheme, smallPanel, tipSaying } from './helpers.mjs';
+import { closeSmall, say, scheme, smallPanel, tipSaying } from '../page.mjs';
 import { editPicture } from './message-edit-picture.mjs';
 import { fieldState, fieldValue } from '../field.mjs';
 

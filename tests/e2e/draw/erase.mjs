@@ -2,7 +2,7 @@
 // takes pixels out (the layer says « gommé »), « Restaurer » over the same stroke brings them back — the board's
 // pixels exactly as before, its soft edge too (no faint edge: spec « Gomme en masque »).
 import { check, shot, until } from '../lib.mjs';
-import { png } from '../run/helpers.mjs';
+import { png } from '../page.mjs';
 import { aroundCentre, boardArea, centre, differ, drag, fromFile, grab, layerDetails, tool, toHome } from './setup.mjs';
 
 /** A project from a picture file (a plain PNG with a disc), the creation window taken as it comes. */

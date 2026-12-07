@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { check, shot, until } from '../lib.mjs';
-import { png, say } from './helpers.mjs';
+import { png, say } from '../page.mjs';
 import { closed, open } from './image-viewer.mjs';
 import { fieldValue } from '../field.mjs';
 

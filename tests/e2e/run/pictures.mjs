@@ -1,6 +1,6 @@
-// Jalon 3: pictures (image, sticker, custom emoji), profile photo, taking an account back (the GIFs: gifs.mjs).
+// Pictures (image, sticker, custom emoji), profile photo, taking an account back (the GIFs: gifs.mjs).
 import { check, shot, until } from '../lib.mjs';
-import { chooseFile, png, say } from './helpers.mjs';
+import { chooseFile, png, say } from '../page.mjs';
 
 export async function pictures({ a, b }) {
   // a new file at each run (its blue a hair apart, 2048 shades): the same file is one stored copy, reused as it was

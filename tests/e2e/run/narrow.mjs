@@ -4,7 +4,7 @@
 // close button inside it; the settings drawer opened, nothing scrolls sideways. Light and dark. Run after effects()
 // (the Chat activity, nothing to lose on a restart).
 import { check, shot, startServer, stopServer, until } from '../lib.mjs';
-import { inside, overflows, scheme } from './helpers.mjs';
+import { inside, overflows, scheme } from '../page.mjs';
 
 export async function narrowOffline({ A, a, b }) {
   const narrow = await A.open({ w: 360, h: 620 });

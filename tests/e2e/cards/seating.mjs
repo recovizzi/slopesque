@@ -6,11 +6,11 @@ import { CARD_DIRECTIONS } from '@slopesque/shared';
 import { check, until } from '../lib.mjs';
 
 /** The other seats' pills, left to right. */
-export const pills = frame =>
+const pills = frame =>
   frame.locator('.cg-table .cg-seats [data-seat]').evaluateAll(ns => ns.map(n => n.getAttribute('data-seat')));
 
 /** The pills a player at `me` should see, left to right, at a table of `n` seats (s0…) played to `direction`. */
-export function around(n, me, direction) {
+function around(n, me, direction) {
   const table = Array.from({ length: n }, (_, i) => `s${i}`),
     i = table.indexOf(me),
     after = [...table.slice(i + 1), ...table.slice(0, i)];

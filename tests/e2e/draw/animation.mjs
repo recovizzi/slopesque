@@ -1,4 +1,4 @@
-// The animation (tasks 4.11): an animation from nothing (the « Animation » switch, « Dupliquer », the onion skin,
+// The animation: an animation from nothing (the « Animation » switch, « Dupliquer », the onion skin,
 // Entrée plays, « , » and « . » step), a GIF of 14 frames from the home (a range with Maj, a text visible on it, its span
 // bar, « Mixer dans l’animation »), then sent to the chat and read animated by Hugo, downloaded as a GIF (dithered by
 // default), an animated WebP and an APNG — their bytes read (frames, durations, loop) and decoded frame by frame in the
@@ -7,14 +7,19 @@ import fs from 'node:fs';
 import { check, shot, until } from '../lib.mjs';
 import { decodeFrames, makeGif, parseApng, parseGif, parseWebp } from './files.mjs';
 import { exportWindow, openExport, press, card } from './outputs.mjs';
-import { boardArea, centre, fromFile, layerNames, pane, toHome, tool } from './setup.mjs';
+import {
+  animatedProject,
+  boardArea,
+  centre,
+  counter,
+  fromFile,
+  layerNames,
+  pane,
+  strip,
+  toHome,
+  tool,
+} from './setup.mjs';
 
-const strip = app => app.getByRole('region', { name: 'Frise des images' });
-const counter = app =>
-  strip(app)
-    .locator('.draw-strip-count')
-    .innerText()
-    .then(t => t.replace(/\s+/g, ' ').trim());
 const total = async app => Number((await counter(app)).split('/')[1]);
 const at = async app => Number((await counter(app)).split('/')[0]);
 
@@ -32,14 +37,7 @@ async function stripAction(p, app, item) {
 }
 
 export async function fromScratch(p) {
-  const f = p.frame,
-    app = pane(f);
-  await app.getByRole('button', { name: /^Page vide/ }).click();
-  const dialog = f.getByRole('dialog');
-  await dialog.getByRole('switch', { name: 'Animation' }).click();
-  await dialog.getByRole('button', { name: 'Créer', exact: true }).click();
-  await strip(app).waitFor({ timeout: 15000 });
-  await p.page.waitForTimeout(500);
+  const app = await animatedProject(p);
   check(
     (await counter(app)) === '1 / 1',
     `draw: Animation on from the start — the strip shows 1 frame (${await counter(app)})`,

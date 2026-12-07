@@ -9,7 +9,7 @@
 // browser() (no app open, B dark); leaves no app open, B dark.
 import { check, shot, until } from '../lib.mjs';
 import { closeBrowser } from './browser.mjs';
-import { scheme } from './helpers.mjs';
+import { scheme } from '../page.mjs';
 import { soundNarrow } from './sound-narrow.mjs';
 import {
   both,

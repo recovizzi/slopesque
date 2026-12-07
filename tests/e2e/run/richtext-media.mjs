@@ -6,7 +6,7 @@
 // (Hugo) reads the image and the cells' pictures. Shots 51a–51c, light and dark. Run after richtextTables() (the app
 // closed).
 import { check, shown, until } from '../lib.mjs';
-import { png } from './helpers.mjs';
+import { png } from '../page.mjs';
 import { both, launch, pane, toast } from './richtext-app.mjs';
 
 const cellAt = (table, r, c) => table.locator('tr').nth(r).locator('td, th').nth(c);

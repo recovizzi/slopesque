@@ -1,9 +1,9 @@
-// Jalon 7: the Trou du cul (A plays, robots on the free seats), then the Tarot at 5.
-import { check, onTop, shot, shown, until } from '../lib.mjs';
-import { say } from './helpers.mjs';
+// The Trou du cul (A plays, robots on the free seats), then the Tarot at 5.
+import { check, onTop, quiet, shot, shown, until } from '../lib.mjs';
+import { say } from '../page.mjs';
 
 export async function cards({ a, b }) {
-  // ---- jalon 7: the Trou du cul (A plays, robots on the free seats)
+  // ---- the Trou du cul (A plays, robots on the free seats)
   await say(b.frame, '/activity');
   await b.frame.locator('.act-tile', { hasText: 'Cartes' }).click();
   await b.frame.locator('.act-format', { hasText: 'Trou du cul' }).click();
@@ -43,7 +43,7 @@ export async function cards({ a, b }) {
     await until(async () => (await b.frame.locator('.fx-spot.on-seat').count()) === 1, 3000),
     "/effet hammer Léa: on Léa's place at the table (B watches)",
   );
-  await b.page.waitForTimeout(3200);
+  await quiet(3200);
   await shot(a.page, '13-cards');
   // the results over the whole table from their first frame: the last cards still landing on the pile under them
   const tdcTop = onTop(a.frame, '.cg-results', { watch: 2500, wait: 60000 });

@@ -1,8 +1,10 @@
+// @ts-check
 // `pnpm dev`: the services in Docker (Postgres, Redis, RustFS), the packages built, then everything in watch mode:
 // packages, server (migrations at its start) and the web app. Works on a fresh clone, without any key.
 import { spawn, spawnSync } from 'node:child_process';
 import { ROOT, readEnv } from './env.mjs';
 
+/** @param {string} cmd @param {string[]} args */
 const run = (cmd, args) => spawnSync(cmd, args, { stdio: 'inherit', cwd: ROOT }).status === 0;
 const { file } = readEnv();
 console.log(`Configuration : ${file.endsWith('.example') ? '.env.example (pas de .env)' : '.env'}`);
@@ -27,5 +29,5 @@ const dev = spawn(
   ],
   { stdio: 'inherit', cwd: ROOT },
 );
-for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => dev.kill(s));
+for (const s of /** @type {const} */ (['SIGINT', 'SIGTERM'])) process.on(s, () => dev.kill(s));
 dev.on('exit', code => process.exit(code ?? 0));

@@ -1,9 +1,9 @@
-// Jalons 5 and 6: the Demi-disque and the Roulette (B is the host since A gave it the role, in commands).
+// The Demi-disque and the Roulette (B is the host since A gave it the role, in commands).
 import { check, shot, until } from '../lib.mjs';
-import { say } from './helpers.mjs';
+import { say } from '../page.mjs';
 
 export async function games({ a, b }) {
-  // ---- jalon 5: the Demi-disque (B is the host since A gave it the role, in commands)
+  // ---- the Demi-disque (B is the host since A gave it the role, in commands)
   const clickBoard = async (page, frame, fx, fy) => {
     const box = await frame.locator('.board:not([hidden])').boundingBox();
     await page.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
@@ -70,7 +70,7 @@ export async function games({ a, b }) {
     await until(async () => (await b.frame.locator('[name="word"]').count()) === 1),
     'next round: the host writes a new word',
   );
-  // ---- jalon 6: the Roulette (B hosts)
+  // ---- the Roulette (B hosts)
   await say(b.frame, '/activity');
   await b.frame.locator('.act-tile', { hasText: 'Roulette' }).click();
   await b.frame.locator('[data-wh="label"][data-i="0"]').waitFor();

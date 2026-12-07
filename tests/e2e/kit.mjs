@@ -5,14 +5,14 @@
 //   node kit.mjs [--no-build] [--width <px>]
 // --no-build: reuse the last build (tests/e2e/.cache/kit/); --width: the page's width (default 820, about a frame of
 // the ?kit page side by side).
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { fontEnv } from './visual/font.mjs';
+import { KIT_DIST, buildKit, serveDist } from './visual/kit-build.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
-const DIST = path.join(ROOT, 'tests/e2e/.cache/kit'),
+const DIST = KIT_DIST,
   OUT = path.join(ROOT, 'tests/e2e/shots/kit'),
   ORIGIN = 'http://kit.test';
 const args = process.argv.slice(2);
@@ -21,13 +21,10 @@ const at = args.indexOf('--width'),
 if (!Number.isInteger(width) || width < 320) throw new Error('usage: node kit.mjs [--no-build] [--width <px>]');
 
 if (!args.includes('--no-build')) {
-  const run = (...a) => execFileSync('pnpm', a, { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
-  run('--filter', '@slopesque/web^...', 'build'); // the packages it imports (shared, engines)
-  run('--filter', '@slopesque/web', 'exec', 'vite', 'build', '--mode', 'kit', '--outDir', DIST, '--emptyOutDir');
+  buildKit(DIST);
 }
 if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error(`${DIST} has no build: run without --no-build`);
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ env: await fontEnv() });
@@ -37,16 +34,7 @@ const sections = new Set();
 for (const theme of ['light', 'dark']) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, locale: 'fr-FR' });
   // the built files, served from the disk; nothing else is fetched (example.org's link, the page's pictures)
-  await ctx.route('**/*', r => {
-    const url = new URL(r.request().url());
-    if (url.origin !== ORIGIN) return r.abort();
-    const file = path.join(DIST, url.pathname === '/' ? 'index.html' : url.pathname);
-    if (!file.startsWith(DIST) || !fs.existsSync(file)) return r.fulfill({ status: 404 });
-    return r.fulfill({
-      body: fs.readFileSync(file),
-      contentType: TYPES[path.extname(file)] ?? 'application/octet-stream',
-    });
-  });
+  await serveDist(ctx, DIST, ORIGIN);
   const page = await ctx.newPage();
   page.on('pageerror', e => {
     errors++;

@@ -4,7 +4,7 @@
 // width, their numbers in a column of their own; at 360 px the numbers go under each game, nothing overflows.
 // Captures: the window asked, at the usual width and at 360 px.
 import { check, shot, until } from '../lib.mjs';
-import { closeSmall, overflows, say, smallPanel } from './helpers.mjs';
+import { closeSmall, overflows, say, smallPanel } from '../page.mjs';
 import { fieldValue } from '../field.mjs';
 
 /** Each game's card and its numbers of players (null: none, the Coinche), in the window of `frame`. */

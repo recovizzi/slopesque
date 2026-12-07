@@ -3,10 +3,11 @@
 // both hands, the 12, the 1 (animated) and the Excuse wear Léa's pictures. A Trou du cul: the seats' backs are Léa's;
 // she turns « Miroir » on in the middle of the deal: the deal keeps its backs, the next one shows the mirror. Léa
 // takes the room off her list: the host's choice back to Classique, the next deal in Classique.
-import { check, until } from '../lib.mjs';
-import { say } from '../run/helpers.mjs';
+import { check, holds, until } from '../lib.mjs';
+import { say } from '../page.mjs';
 import { CLASSIC, PIRATES, frozenNames, pickBots, robotNames, robotsAt } from './bots.mjs';
-import { both, narrow, openApp, pane, toRoom } from './setup.mjs';
+import { toRoom } from '../apps.mjs';
+import { both, narrow, openApp, pane } from './setup.mjs';
 
 const ART = ['Atout 12', 'Atout 1', "L'Excuse"];
 const drawer = frame => frame.locator('.drawer-right');
@@ -126,8 +127,10 @@ export async function backsAtTable({ g, h, key }) {
   await app.getByRole('checkbox', { name: /^Miroir/ }).check();
   await app.getByRole('button', { name: 'Enregistrer' }).click();
   await app.getByRole('button', { name: 'Dos de Léa', exact: true }).waitFor();
-  await hf.waitForTimeout(1500);
-  check((await mirrored(hf)) === 0, 'decks: the back changed mid-deal — the deal keeps its backs');
+  check(
+    await holds(async () => (await mirrored(hf)) === 0, 1500),
+    'decks: the back changed mid-deal — the deal keeps its backs',
+  );
   await toRoom(gf);
 
   // the next deal shows the mirror

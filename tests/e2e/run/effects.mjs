@@ -1,6 +1,6 @@
-// Jalon 9: back to the Chat, the chat's scroll button, /effet, the Palmarès and the read-only Partie tab.
-import { check, shot, until } from '../lib.mjs';
-import { chooseFile, png, say } from './helpers.mjs';
+// Back to the Chat, the chat's scroll button, /effet, the Palmarès and the read-only Partie tab.
+import { check, quiet, shot, until } from '../lib.mjs';
+import { chooseFile, png, say } from '../page.mjs';
 
 export async function effects({ a, b }) {
   // ---- back to the Chat (from the cards)
@@ -74,7 +74,7 @@ export async function effects({ a, b }) {
     ),
     '/effet: one effect on a photo at a time (said to A)',
   );
-  await b.page.waitForTimeout(3000);
+  await quiet(3000);
   await say(a.frame, '/effet screamer');
   check(
     await until(async () =>

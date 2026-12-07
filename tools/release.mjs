@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-check
 // `pnpm release [patch|minor|major|X.Y.Z] [--only extension|server] [--min-extension] [--dry-run] [--yes]` — a new version of
 // Slopesque, from main, in one command (the principle of inspare's release script, for GitHub). See RELEASE.md.
 //   1. checks: clean working directory, on main up to date with origin, the CI green on its last commit;
@@ -18,19 +19,23 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { join } from 'node:path';
+import { workspaceManifests } from './workspace.mjs';
 import { guardMessage, protocolGuard, protocolIn } from './release-guard.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
-const MANIFESTS = ['apps/extension', 'apps/server', 'apps/web', 'packages/engines', 'packages/shared', 'tests/e2e'].map(
-  d => join(ROOT, d, 'package.json'),
-);
+const MANIFESTS = workspaceManifests(ROOT); // every package of the workspace
+const SERVER_MANIFEST = join(ROOT, 'apps/server/package.json');
 const CONSTANTS = 'packages/shared/src/constants.ts'; // PROTOCOL_VERSION
+/** @type {Record<string, string>} */
 const SCOPES = { tout: 'tout', all: 'tout', extension: 'extension', serveur: 'serveur', server: 'serveur' };
+/** @type {(msg: string) => never} */
 const fail = msg => {
   console.error(`\n✖ ${msg}`);
   process.exit(1);
 };
+/** @param {string[]} a */
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8' }).trim();
+/** @param {string[]} a */
 const gitTry = (...a) => {
   try {
     return git(...a);
@@ -38,33 +43,39 @@ const gitTry = (...a) => {
     return '';
   }
 };
+/** @param {string} cmd @param {string[]} a */
 const run = (cmd, a) => {
   const r = spawnSync(cmd, a, { cwd: ROOT, stdio: 'inherit' });
   if (r.status !== 0) fail(`échec de : ${cmd} ${a.join(' ')}`);
 };
+/** @param {string} v @returns {number[]} */
 const semver = v => {
   const m = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(v);
   if (!m) fail(`version non semver : « ${v} »`);
   return m.slice(1).map(Number);
 };
+/** @param {string} a @param {string} b */
 const cmp = (a, b) => {
   const [x, y] = [semver(a), semver(b)];
   return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
 };
+/** @param {string} v @param {string} type */
 const bump = (v, type) => {
   const [M, m, p] = semver(v);
   return type === 'major' ? `${M + 1}.0.0` : type === 'minor' ? `${M}.${m + 1}.0` : `${M}.${m}.${p + 1}`;
 };
 
 // ---- the arguments
-const args = process.argv.slice(2),
-  flag = n => args.includes(`--${n}`);
+const args = process.argv.slice(2);
+/** @param {string} n */
+const flag = n => args.includes(`--${n}`);
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
 const positional = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--only')[0] ?? null;
 if (positional && !['patch', 'minor', 'major'].includes(positional) && !/^v?\d+\.\d+\.\d+$/.test(positional))
   fail(`argument invalide « ${positional} » : patch | minor | major | X.Y.Z`);
 if (only && !SCOPES[only]) fail(`--only ${only} : extension ou server`);
 const rl = createInterface({ input: process.stdin, output: process.stdout });
+/** @param {string} q @param {string} [def] */
 const ask = async (q, def = '') => (flag('yes') ? def : (await rl.question(q)).trim() || def);
 
 // ---- 1. the checks, before touching anything
@@ -100,7 +111,7 @@ const ci =
       return null;
     }
   })();
-const run0 = ci?.find(r => r.headSha === head);
+const run0 = ci?.find(/** @param {{ headSha: string }} r */ r => r.headSha === head);
 if (!ci) console.log("  (CI non vérifiée : la commande gh n'est pas disponible ou pas connectée)");
 else if (!run0)
   fail("la CI n'a pas encore tourné sur le dernier commit de main : attends-la (onglet Actions), puis relance");
@@ -111,7 +122,7 @@ else if (run0.conclusion !== 'success')
 else console.log('  ✓ CI verte sur le dernier commit');
 
 // ---- 2. what has changed, what to release
-const pkgVersion = JSON.parse(readFileSync(MANIFESTS[0], 'utf8')).version;
+const pkgVersion = JSON.parse(readFileSync(join(ROOT, 'apps/extension/package.json'), 'utf8')).version;
 const lastTag = gitTry('tag', '--list', 'v*.*.*', '--sort=-v:refname').split('\n')[0] ?? '';
 const current = lastTag && cmp(lastTag, pkgVersion) > 0 ? lastTag.slice(1) : pkgVersion;
 const log = gitTry('log', '--format=  %h %s', lastTag ? `${lastTag}..HEAD` : 'HEAD');
@@ -199,7 +210,7 @@ for (const f of MANIFESTS) {
   writeFileSync(f, text.replace(/"version": "[^"]+"/, `"version": "${version}"`));
 }
 if (minExt) {
-  const f = MANIFESTS[1],
+  const f = SERVER_MANIFEST,
     pkg = JSON.parse(readFileSync(f, 'utf8'));
   pkg.slopesque = { ...(pkg.slopesque ?? {}), minExtension: version };
   writeFileSync(f, `${JSON.stringify(pkg, null, 2)}\n`);

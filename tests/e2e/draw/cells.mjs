@@ -1,11 +1,10 @@
-// More drawn frames than the editor keeps composed (fix of 2026-12-06: a picture let go by a cache was emptied while
+// More drawn frames than the editor keeps composed (a picture let go by a cache was emptied while
 // the canvas still drew it — the canvas broke, drawn again in steps without being cleared): 20 frames, each with its
 // own brush stroke on the « Animation » layer (20 cells, more than the 16 kept), the strip's thumbnails made, back to
 // the first frame and a stroke drawn: no error, and the board still shows the paper around the strokes.
 import { check, shot, until } from '../lib.mjs';
-import { boardArea, centre, drag, pane, tool, toHome } from './setup.mjs';
+import { animatedProject, boardArea, centre, drag, strip, toHome, tool } from './setup.mjs';
 
-const strip = app => app.getByRole('region', { name: 'Frise des images' });
 const total = async app => Number((await strip(app).locator('.draw-strip-count').innerText()).split('/')[1]);
 
 export async function manyCells(p) {
@@ -13,12 +12,7 @@ export async function manyCells(p) {
   const onError = e => errors.push(e.message);
   p.page.on('pageerror', onError);
   const f = p.frame,
-    app = pane(f);
-  await app.getByRole('button', { name: /^Page vide/ }).click();
-  await f.getByRole('dialog').getByRole('switch', { name: 'Animation' }).click();
-  await f.getByRole('dialog').getByRole('button', { name: 'Créer', exact: true }).click();
-  await strip(app).waitFor({ timeout: 15000 });
-  await p.page.waitForTimeout(500);
+    app = await animatedProject(p);
   const c = await centre(boardArea(app));
   await tool(app, 'Pinceau').click();
   const stroke = i =>

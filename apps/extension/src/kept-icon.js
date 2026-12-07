@@ -7,11 +7,8 @@
 // put back from the manifest's own icon and title. A tab that changes page loses its panel, and the browser puts its
 // per-tab icon back by itself. Whatever fails: the icon as it was, nothing logged.
 import { PANEL_STATE, isPanelState } from '@slopesque/shared/panel-wire';
+import { INK, WHITE } from './colors.js';
 
-/** The mark's colours: a toolbar follows no theme, and a service worker reads no CSS — the tokens of
- *  apps/web/src/design/tokens/tokens.css, named. */
-const INK = '#1c1b19', // --ink
-  WHITE = '#ffffff'; // --on-color
 const SIZES = /** @type {const} */ ([16, 32]);
 
 /** @type {Promise<Record<number, ImageData>> | null} */

@@ -1,3 +1,4 @@
+// @ts-check
 // `pnpm test:tools`: the release's guard (release-guard.mjs) on the protocol's changes.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -30,8 +31,8 @@ describe('release guard', () => {
     const r = { ...changed, minExt: false };
     const g = protocolGuard(r);
     assert.equal(g.problems.length, 1);
-    assert.match(guardMessage(g, r), /--min-extension est obligatoire/);
-    assert.match(guardMessage(g, r), /pnpm release 0\.2\.0 --min-extension/);
+    assert.match(guardMessage(g, r) ?? '', /--min-extension est obligatoire/);
+    assert.match(guardMessage(g, r) ?? '', /pnpm release 0\.2\.0 --min-extension/);
   });
   it('refuses a changed protocol released by halves: the extension alone, or the server alone', () => {
     for (const scope of ['extension', 'serveur'])
@@ -39,7 +40,7 @@ describe('release guard', () => {
   });
   it('refuses a changed protocol in a compatible version (a patch)', () => {
     const r = { ...changed, version: '0.1.1' };
-    assert.match(guardMessage(protocolGuard(r), r), /0\.2\.0 au moins/);
+    assert.match(guardMessage(protocolGuard(r), r) ?? '', /0\.2\.0 au moins/);
     assert.match(
       protocolGuard({ ...changed, lastTag: 'v1.3.0', version: '1.4.0' }).problems.join(),
       /2\.0\.0 au moins/,

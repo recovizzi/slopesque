@@ -5,7 +5,7 @@
 // « @Hugues » without colour (as does the bubble over it). No account id nor code in any message's text. Captures at
 // the usual width and at 360 px, light and dark; Hugo gets his pseudo back after.
 import { check, shot, until } from '../lib.mjs';
-import { closeSmall, scheme, smallPanel, taken } from './helpers.mjs';
+import { closeSmall, scheme, smallPanel, taken } from '../page.mjs';
 
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 const text = loc => loc.textContent().catch(() => '');

@@ -1,6 +1,7 @@
 // The two players of the poll run (Hugo, the host, and Léa) in the room, and a sticker in the room's library.
-import { SERVER, check, player, until } from '../lib.mjs';
-import { png } from '../run/helpers.mjs';
+import { SERVER, check, until } from '../lib.mjs';
+import { openPair } from '../room.mjs';
+import { png } from '../page.mjs';
 
 // no GIF key in the tests: the host's GIF comes from his recent ones (as after sending it), served here (a picture)
 const GIF = {
@@ -12,40 +13,19 @@ const GIF = {
   title: 'Un lapin',
 };
 
-async function enter(p, name, key, gif) {
-  await p.ctx.route('https://static.klipy.com/**', r => r.fulfill({ contentType: 'image/png', body: gif.bytes }));
-  const { page, frame } = await p.open();
-  await frame.locator('.room-card.welcome').waitFor();
-  await frame.getByRole('button', { name: 'Continuer avec ce code' }).click();
-  await frame.getByRole('button', { name: 'Choisir un salon' }).click();
-  await frame.getByRole('button', { name: '+ Ajouter' }).click();
-  await frame.locator('[name="roomKey"]').fill(key);
-  await frame.locator('.modal').getByRole('button', { name: 'Ajouter' }).click();
-  await frame.locator('.room-row', { hasText: key }).getByRole('button', { name: 'Rejoindre' }).click();
-  await frame.locator('.chat-stage .chat').waitFor();
-  await frame
-    .locator('.backdrop')
-    .click({ force: true })
-    .catch(() => {});
-  await frame.locator('.bar .avatar').click();
-  await until(async () => (await frame.locator('.drawer-right [name="pseudo"]').inputValue()) !== '');
-  await frame.locator('.drawer-right [name="pseudo"]').fill(name);
-  await frame.locator('.drawer-right [name="pseudo"]').press('Enter');
-  await frame.locator('.drawer-right [aria-label="Fermer"]').click();
-  return { page, frame };
-}
-
 export async function openPlayers(key) {
   const gif = { bytes: null };
-  const H = await player('light'),
-    G = await player('dark');
-  await H.sw.evaluate(
-    ([s, g]) => chrome.storage.local.set({ 'slp-device': { server: s, gifRecent: [g] } }),
-    [SERVER, GIF],
-  );
-  const h = await enter(H, 'Hugo', key, gif); // the first in the room: its host, who writes the polls
-  const g = await enter(G, 'Léa', key, gif);
-  check(await until(async () => (await h.frame.locator('.person').count()) === 2), 'two players in the room');
+  const { H, G, h, g } = await openPair(key, {
+    schemes: ['light', 'dark'],
+    prepare: async (H, G) => {
+      await H.sw.evaluate(
+        ([s, g]) => chrome.storage.local.set({ 'slp-device': { server: s, gifRecent: [g] } }),
+        [SERVER, GIF],
+      );
+      for (const p of [H, G])
+        await p.ctx.route('https://static.klipy.com/**', r => r.fulfill({ contentType: 'image/png', body: gif.bytes }));
+    },
+  });
 
   gif.bytes = await png(h.frame, 160, 120, '#ffd166');
 

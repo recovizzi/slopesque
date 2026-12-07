@@ -8,7 +8,7 @@
 // while Hugo looks at it: his viewer closes and a Toast says why.
 import fs from 'node:fs';
 import { check, shot, until } from '../lib.mjs';
-import { chooseFile, png, say } from './helpers.mjs';
+import { chooseFile, png, say } from '../page.mjs';
 import { closed, open } from './image-viewer.mjs';
 import { fieldValue } from '../field.mjs';
 

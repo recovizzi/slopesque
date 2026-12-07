@@ -4,7 +4,7 @@
 import { check, shot, until } from '../lib.mjs';
 import { bottomAfterReactions } from './chat-bottom.mjs';
 import { times } from './chat-times.mjs';
-import { atBottom, say } from './helpers.mjs';
+import { atBottom, say } from '../page.mjs';
 import { fieldValue } from '../field.mjs';
 
 const text = loc => loc.textContent().catch(() => '');

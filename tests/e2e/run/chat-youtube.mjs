@@ -8,7 +8,7 @@
 // header's player gone.
 import { check, shot, until } from '../lib.mjs';
 import { closeBrowser, openBrowser } from './browser.mjs';
-import { say } from './helpers.mjs';
+import { say } from '../page.mjs';
 import { phaseOf } from './sound-site.mjs';
 
 const VIDEO = 'dQw4w9WgXcQ';

@@ -3,9 +3,15 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
+    # minor and patch bumps together (one mergeable branch); every major on its own branch
     groups:
-      all: { patterns: ['*'] }
-    open-pull-requests-limit: 3
+      minor-and-patch:
+        patterns: ['*']
+        update-types: [minor, patch]
+    ignore:
+      # patched (patches/): bumped by hand, the patch re-made for the new version
+      - dependency-name: emoji-picker-element
+    open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

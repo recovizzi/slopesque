@@ -1,12 +1,15 @@
+// @ts-check
 // Secret scan (the repository is public): gitleaks if installed, else its Docker image, else a small built-in check
 // of the usual key formats. `--staged` scans what is about to be committed (git hook), otherwise the whole history.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 
 const staged = process.argv.includes('--staged');
+/** @param {string} cmd */
 const has = cmd => spawnSync(cmd, ['--version'], { stdio: 'ignore' }).status === 0;
 const IMAGE = 'zricethezav/gitleaks:v8.30.1';
 
+/** @param {string} cmd @param {string[]} args */
 function run(cmd, args) {
   const r = spawnSync(cmd, args, { stdio: 'inherit' });
   process.exit(r.status ?? 1);
@@ -45,6 +48,7 @@ if (has('docker') && spawnSync('docker', ['info'], { stdio: 'ignore' }).status =
 const text = staged
   ? execFileSync('git', ['diff', '--cached', '-U0'], { encoding: 'utf8' })
   : execFileSync('git', ['grep', '-I', '-n', '-e', '.', '--', '.'], { encoding: 'utf8', maxBuffer: 1 << 28 });
+/** @type {[RegExp, string][]} */
 const PATTERNS = [
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'private key'],
   [/AKIA[0-9A-Z]{16}/, 'AWS access key'],

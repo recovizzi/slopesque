@@ -1,40 +1,44 @@
 // End-to-end, the Dessin app (openspec: add-draw-app): Léa opens Dessin from the launcher, makes a blank square page,
 // draws a rectangle, undoes and redoes it, saves, closes (the project on the home), reloads the panel (the project is
 // still there, IndexedDB) and reopens it, downloads it as a PNG; the chat folds when Dessin opens in a narrow panel.
-// Later steps (tools, outputs, animation) go in their own files in draw/, called from here.
-import { admin, failures, prepareShots, startServer, stopServer } from './lib.mjs';
+// The editor's other steps (tools, outputs, animation, evolution…) are in draw/, one file per subject, called from here.
+import { startServer } from './lib.mjs';
+import { createRoom, finish, openPair } from './room.mjs';
 import { firstProject } from './draw/project.mjs';
 import { narrowPanel } from './draw/narrow.mjs';
 import { openApp } from './draw/setup.mjs';
 import { reopen } from './draw/reopen.mjs';
-import { openPlayers } from './draw/setup.mjs';
 import { animatedOutputs, fromScratch, gifRange } from './draw/animation.mjs';
 import { chatFocus, colours } from './draw/colours.mjs';
 import { pencil, richtextReplace, svg } from './draw/integrations.mjs';
 import { outputs } from './draw/outputs.mjs';
 import { small } from './draw/small.mjs';
-import { bigSvg, exportScroll, playAndMenus } from './draw/round3.mjs';
+import { bigSvg, exportScroll } from './draw/export-svg.mjs';
+import { playAndMenus } from './draw/menus.mjs';
 import { eraser } from './draw/erase.mjs';
 import { evolution } from './draw/evolution.mjs';
 import { evolutionMore, spanHandle } from './draw/motion.mjs';
 import { nested } from './draw/nested.mjs';
-import { chain, copyPaste, layersFold, scopeAndKeys } from './draw/round4.mjs';
+import { copyPaste, layersFold } from './draw/layers-panel.mjs';
+import { chain, scopeAndKeys } from './draw/strip-keys.mjs';
 import { v1Project } from './draw/v1.mjs';
 import { escapeMenu } from './draw/escape.mjs';
-import { bannerRow, grabChosen, layerSections, lengthUnits, round5Panels, scopeChoice } from './draw/round5.mjs';
+import { bannerPanels, bannerRow, lengthUnits } from './draw/evolution-banner.mjs';
+import { grabChosen, layerSections } from './draw/layer-grab.mjs';
+import { scopeChoice } from './draw/scope-choice.mjs';
 import { evolveVisible } from './draw/presence.mjs';
 import { manyCells } from './draw/cells.mjs';
 import { mix } from './draw/mix.mjs';
 import { compose } from './draw/compose.mjs';
 import { frost } from './draw/glass.mjs';
-import { keptUndo, none, saving } from './draw/round2.mjs';
+import { none } from './draw/none.mjs';
+import { keptUndo, saving } from './draw/saving.mjs';
 import { ink, points, text } from './draw/tools.mjs';
 
-prepareShots();
 await startServer();
-const key = admin('rooms:create', '--name', 'Dessin (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
+const key = createRoom('Dessin (e2e)');
 
-const { H, G: L, h, g: l } = await openPlayers(key);
+const { H, G: L, h, g: l } = await openPair(key, { label: 'decks: two players in the room' });
 await firstProject({ l });
 const p = await reopen({ L, l });
 await narrowPanel({ L, p });
@@ -82,11 +86,7 @@ await lengthUnits(m);
 await evolveVisible(m);
 await manyCells(m);
 await bannerRow(m);
-await round5Panels(L);
+await bannerPanels(L);
 await v1Project(L, m);
 
-await H.close();
-await L.close();
-await stopServer();
-console.log(failures() ? `\n${failures()} échec(s).` : '\nTout est bon.');
-process.exit(failures() ? 1 : 0);
+await finish(H, L);

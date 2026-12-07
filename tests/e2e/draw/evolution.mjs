@@ -4,14 +4,7 @@
 // the Début's thumbnail differs from the Fin's; « Ralentit » chosen; « Début » takes the playhead to the first frame;
 // ✕ removes the evolution, Annuler brings it back.
 import { check, shot, until } from '../lib.mjs';
-import { blank, boardArea, centre, drag, grab, differ, tool, toHome } from './setup.mjs';
-
-const strip = app => app.getByRole('region', { name: 'Frise des images' });
-const counter = app =>
-  strip(app)
-    .locator('.draw-strip-count')
-    .innerText()
-    .then(t => t.replace(/\s+/g, ' ').trim());
+import { blank, boardArea, centre, counter, differ, drag, grab, strip, toHome, tool } from './setup.mjs';
 
 export async function evolution(p) {
   const app = await blank(p, 'Sticker');

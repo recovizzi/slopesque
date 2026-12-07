@@ -5,7 +5,7 @@ import { P2 } from './order.mjs';
 import { card, closeReader, note, openApp, pane, publish, rate, text, write } from './setup.mjs';
 
 export const P2V2 = `${P2} (v2)`;
-export const P3 = 'Un tournoi le vendredi soir';
+const P3 = 'Un tournoi le vendredi soir';
 const lines = frame => frame.locator('li.msg.sys .msg-proposal');
 
 export async function editing({ h, g }) {

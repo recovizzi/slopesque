@@ -2,11 +2,11 @@
 // saw; closed, B writes 2 messages and the service worker's alarm (fired at once here: an unpacked extension's alarms
 // have no 30 s floor) asks the server: the badge reads « 2 », red. Reopening the panel clears it. « Désactivées »
 // (chosen in the panel): no badge for a new message; « Complètes » again (the same setting in the device's storage):
-// the count is asked at once. A mention (EXT-001 2.2): red « 1 », then blue « 2 »; « Uniquement les mentions »: blue
+// the count is asked at once. A mention: red « 1 », then blue « 2 »; « Uniquement les mentions »: blue
 // « 1 »; « Hors jeux »: in the Chat activity all of them, during a game the mention only. Run after unread() (B hosts,
 // the Chat activity, A's panel open at 780 px); left as it was found.
-import { check, until } from '../lib.mjs';
-import { mention, say } from './helpers.mjs';
+import { check, holds, until } from '../lib.mjs';
+import { mention, say } from '../page.mjs';
 
 export async function iconBadge({ A, a, b, key }) {
   const badge = () => A.sw.evaluate(() => chrome.action.getBadgeText({}));
@@ -62,8 +62,11 @@ export async function iconBadge({ A, a, b, key }) {
   await closePanel();
   await sent('Celui-là ne se voit pas');
   await wake();
-  await a.page.waitForTimeout(1500); // the alarm handled (no question to the server: the setting shows nothing)
-  check((await badge()) === '', '« Désactivées »: no badge on the icon for a new message');
+  // the alarm handled (no question to the server: the setting shows nothing)
+  check(
+    await holds(async () => (await badge()) === '', 1500),
+    '« Désactivées »: no badge on the icon for a new message',
+  );
   // « Complètes » again (the device's setting, as the panel writes it): counted at once, without waiting for the alarm
   await A.sw.evaluate(async () => {
     const d = (await chrome.storage.local.get('slp-device'))['slp-device'];
@@ -80,7 +83,7 @@ export async function iconBadge({ A, a, b, key }) {
 const red = ([r, g, b]) => r > 200 && g < 80 && b < 80;
 const blue = ([r, g, b]) => r === 0x5b && g === 0x5b && b === 0xd6;
 
-/** EXT-001 2.2 on the icon: a mention turns it blue; « Uniquement les mentions » counts the mentions only; « Hors jeux »
+/** On the icon: a mention turns it blue; « Uniquement les mentions » counts the mentions only; « Hors jeux »
  *  counts all in the Chat activity, only the mentions during a game. Each answer is kept 10 s by the server, and an
  *  account asks 10 times a minute at most: the alarm is fired again only once the answer is no longer kept, and a
  *  refused question waited out. */
@@ -136,17 +139,7 @@ async function mentions({ A, a, b, badge, colour, shows: showsEvery, closePanel,
 
 /** A's panel opened again in its tab (780 px, as A's other steps expect it); `a.frame` is the new one, its room shown. */
 async function reopen({ A, a }) {
-  await a.page.bringToFront();
-  await A.sw.evaluate(async url => {
-    await chrome.storage.local.set({ panelSize: { w: 780, h: 620 } });
-    const [t] = await chrome.tabs.query({ active: true, url });
-    await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['panel.js'] });
-  }, a.page.url());
-  let frame = null;
-  await until(async () => !!(frame = a.page.frames().find(f => f.url().includes('app/index.html?embed'))), 10000);
-  if (!frame) throw new Error('the panel did not open again');
-  await frame.waitForSelector('#app header');
-  await a.page.waitForTimeout(800); // headless Chromium drops clicks sent to a just-created extension frame
+  const frame = await A.clickIcon(a.page, { size: { w: 780, h: 620 } });
   a.frame = frame;
   check(
     await until(async () => (await frame.locator('.msg', { hasText: 'Deux messages pendant' }).count()) > 0, 15000),

@@ -4,7 +4,7 @@
 // over CDP — the page's world reads the site's own value), the header's phases as they change (a MutationObserver).
 import { shot, until } from '../lib.mjs';
 import { openBrowser } from './browser.mjs';
-import { scheme } from './helpers.mjs';
+import { scheme } from '../page.mjs';
 
 export const SOUND_SITE = 'https://son.test';
 export const TITLE = 'Morceau de test';
@@ -34,7 +34,7 @@ const PAGE = `<!doctype html><html lang="fr"><head><title>${TITLE}</title></head
 <audio id="tone" src="/tone.wav" loop></audio>
 <button id="go" style="font:inherit;padding:8px 16px" onclick="document.getElementById('tone').play()">Lancer le son</button>
 <script>document.getElementById('tone').volume = 0.8</script></body></html>`;
-// SON-004: the same tone, and what a site does when it leaves it — another page without a reload (a single-page site:
+// The same tone, and what a site does when it leaves it — another page without a reload (a single-page site:
 // its media unloaded, as YouTube does), the media removed, a link to another page (a silent one)
 const LEAVING = PAGE.replace(
   '</button>',
@@ -54,7 +54,7 @@ document.getElementById('drop').onclick = () => document.getElementById('tone').
 );
 const SILENT =
   '<!doctype html><html lang="fr"><head><title>Sans son</title></head><body><h1>Sans son</h1></body></html>';
-// SON-005: a sound never put in the page that starts by itself, as Deezer's player does — `new Audio()`, `autoplay`
+// A sound never put in the page that starts by itself, as Deezer's player does — `new Audio()`, `autoplay`
 // then `src`, no play() — paused and emptied by the site; and a short one (`setAttribute('autoplay')`) that ends
 export const OFF_PAGE_TITLE = 'Son hors de la page';
 const SHORT = wav(3);
@@ -96,7 +96,7 @@ export async function serveSoundSite(P) {
 }
 
 /** The site's frame in the page of `p`, once loaded. */
-export async function siteFrame(p) {
+async function siteFrame(p) {
   let f = null;
   await until(async () => !!(f = p.page.frames().find(x => x.url().startsWith(SOUND_SITE))), 8000);
   return f;

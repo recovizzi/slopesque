@@ -1,29 +1,15 @@
 // End-to-end, la Coinche in the extension's panel (openspec: card-games, Coinche): one player and three robots. My
 // hand only, the bidding bar (a value, a suit), the contract announced, a card played, the trick sent to its winner,
 // the deal's count, the rules with the cards drawn; then the capot and a coinche (coinche/bids.mjs).
-process.env.ROBOT_DELAY_MS ??= '300';
-const { admin, check, failures, onTop, player, shot, shown, startServer, stopServer, until } =
-  await import('./lib.mjs');
-const { coincheBids } = await import('./coinche/bids.mjs');
-const { refusedToast } = await import('./cards/toast.mjs');
-const { checkSides, takeSeatAgain } = await import('./cards/seating.mjs');
+import { check, onTop, shot, shown, startServer, until } from './lib.mjs';
+import { createRoom, finish, openSolo } from './room.mjs';
+import { coincheBids } from './coinche/bids.mjs';
+import { refusedToast } from './cards/toast.mjs';
+import { checkSides, takeSeatAgain } from './cards/seating.mjs';
 
-await startServer();
-const key = admin('rooms:create', '--name', 'Coinche (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
-const A = await player('light');
-const { page, frame } = await A.open();
-await frame.locator('.room-card.welcome').waitFor();
-await frame.getByRole('button', { name: 'Continuer avec ce code' }).click();
-await frame.getByRole('button', { name: 'Choisir un salon' }).click();
-await frame.getByRole('button', { name: '+ Ajouter' }).click();
-await frame.locator('[name="roomKey"]').fill(key);
-await frame.locator('.modal').getByRole('button', { name: 'Ajouter' }).click();
-await frame.locator('.room-row', { hasText: key }).getByRole('button', { name: 'Rejoindre' }).click();
-await frame.locator('.chat-stage .chat').waitFor();
-await frame
-  .locator('.backdrop')
-  .click({ force: true })
-  .catch(() => {});
+await startServer({ robotDelay: 300 });
+const key = createRoom('Coinche (e2e)');
+const { A, page, frame } = await openSolo(key, 'light');
 
 await frame.locator('[data-name="text"]').fill('/activity cartes coinche');
 await frame.locator('[data-name="text"]').press('Enter');
@@ -235,7 +221,4 @@ await frame.locator('.rules [aria-label="Fermer"]').click();
 // ---- the bidding bar to its last words: the capot, a coinche (coinche/bids.mjs)
 await coincheBids(page, frame);
 
-await A.close();
-await stopServer();
-console.log(failures() ? `\n${failures()} échec(s).` : '\nTout est bon.');
-process.exit(failures() ? 1 : 0);
+await finish(A);

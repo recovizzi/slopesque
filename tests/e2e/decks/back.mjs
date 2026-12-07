@@ -4,8 +4,9 @@
 // <body> by the button disabled) replaces it and is saved: the back on the table is a new picture. Light and dark,
 // 780 and 360 px.
 import { check, until } from '../lib.mjs';
-import { png } from '../run/helpers.mjs';
-import { both, dropFile, narrow, openApp, pane, pasteFile, toRoom } from './setup.mjs';
+import { png } from '../page.mjs';
+import { toRoom } from '../apps.mjs';
+import { both, dropFile, narrow, openApp, pane, pasteFile } from './setup.mjs';
 
 const openBack = async fr => {
   await pane(fr).getByRole('tab', { name: /^Dos/ }).click();

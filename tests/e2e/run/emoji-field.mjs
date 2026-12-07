@@ -5,7 +5,7 @@
 // usual). Light and dark at 780 px; at 360 px, a second panel of B: the field with a picture, the big emoji.
 import { check, shot, until } from '../lib.mjs';
 import { fieldValue } from '../field.mjs';
-import { closeSmall, say, scheme, smallPanel, toBottom } from './helpers.mjs';
+import { closeSmall, say, scheme, smallPanel, toBottom } from '../page.mjs';
 
 /** The shot in light then dark. */
 async function both(p, name) {

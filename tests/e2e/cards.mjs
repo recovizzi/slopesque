@@ -1,31 +1,17 @@
-// End-to-end, the card table's animations (as the maquette): robots at a human pace (ROBOT_DELAY_MS=400), one player.
+// End-to-end, the card table's animations: robots at a human pace (400 ms), one player.
 // A card flies to the pile (from a seat, from my hand), a Tarot trick stays on the table then goes to its winner, the
 // take is announced; then the Tarot where I take (cards/tarot-take.mjs); a table full of players, waiting for a seat
-// (cards/waiting.mjs: three more players over Socket.IO). Run after run.mjs (`pnpm e2e`), on the same port.
-process.env.ROBOT_DELAY_MS ??= '400';
-const { admin, check, failures, onTop, player, shot, shown, startServer, stopServer, until } =
-  await import('./lib.mjs');
-const { clickable } = await import('./cards/hand.mjs');
-const { tarotTake } = await import('./cards/tarot-take.mjs');
-const { checkSides, takeSeatAgain } = await import('./cards/seating.mjs');
-const { waitForSeat } = await import('./cards/waiting.mjs');
+// (cards/waiting.mjs: three more players over Socket.IO). Independent of the other suites.
+import { check, onTop, shot, shown, startServer, until } from './lib.mjs';
+import { createRoom, finish, openSolo } from './room.mjs';
+import { clickable } from './cards/hand.mjs';
+import { tarotTake } from './cards/tarot-take.mjs';
+import { checkSides, takeSeatAgain } from './cards/seating.mjs';
+import { waitForSeat } from './cards/waiting.mjs';
 
-await startServer();
-const key = admin('rooms:create', '--name', 'Cartes (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
-const A = await player('light');
-const { page, frame } = await A.open();
-await frame.locator('.room-card.welcome').waitFor();
-await frame.getByRole('button', { name: 'Continuer avec ce code' }).click();
-await frame.getByRole('button', { name: 'Choisir un salon' }).click();
-await frame.getByRole('button', { name: '+ Ajouter' }).click();
-await frame.locator('[name="roomKey"]').fill(key);
-await frame.locator('.modal').getByRole('button', { name: 'Ajouter' }).click();
-await frame.locator('.room-row', { hasText: key }).getByRole('button', { name: 'Rejoindre' }).click();
-await frame.locator('.chat-stage .chat').waitFor();
-await frame
-  .locator('.backdrop')
-  .click({ force: true })
-  .catch(() => {});
+await startServer({ robotDelay: 400 });
+const key = createRoom('Cartes (e2e)');
+const { A, page, frame } = await openSolo(key, 'light');
 
 // what the table shows, seen as it happens (a fly lasts 420 ms: too short to poll)
 await frame.evaluate(() => {
@@ -238,7 +224,4 @@ await tarotTake(page, frame);
 // one, fewer seats removing the seat I left
 await waitForSeat(page, frame, key);
 
-await A.close();
-await stopServer();
-console.log(failures() ? `\n${failures()} échec(s).` : '\nTout est bon.');
-process.exit(failures() ? 1 : 0);
+await finish(A);

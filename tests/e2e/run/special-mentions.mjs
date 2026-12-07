@@ -6,7 +6,7 @@
 // his « @activity » marks B, seated. B leaves the table, A goes back to the chat. Captures at the usual width and at
 // 360 px, light and dark.
 import { check, shot, until } from '../lib.mjs';
-import { closeSmall, say, scheme, smallPanel, taken } from './helpers.mjs';
+import { closeSmall, say, scheme, smallPanel, taken } from '../page.mjs';
 
 const text = loc => loc.textContent().catch(() => '');
 const options = frame => frame.locator('.emoji-suggest li');

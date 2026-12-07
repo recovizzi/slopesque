@@ -6,7 +6,7 @@
 // message is a mention too (unread-reply.mjs). The Chat activity: no badge anywhere. Run after gamesExtras() (B hosts,
 // a game on, A's drawer open).
 import { check, shot, until } from '../lib.mjs';
-import { mention, say, scheme } from './helpers.mjs';
+import { mention, say, scheme } from '../page.mjs';
 import { replyBadge } from './unread-reply.mjs';
 import { fieldValue } from '../field.mjs';
 
@@ -102,7 +102,7 @@ async function setNotify(a, v) {
   await a.frame.locator('.drawer-right [aria-label="Fermer"]').click();
 }
 
-/** The mentions in blue (EXT-001 2.2), in a game, A's drawer closed with nothing unread: B writes → the button red
+/** The mentions in blue, in a game, A's drawer closed with nothing unread: B writes → the button red
  *  « 1 »; B mentions A → blue « 2 ». The drawer open on Joueurs, the same on the Chat tab. At the usual width, then in a
  *  second panel of 360 px, light and dark. Then the settings: « Uniquement les mentions » and « Hors jeux » (in a
  *  game) count the mentions only, blue. */

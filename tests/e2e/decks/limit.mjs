@@ -1,7 +1,8 @@
 // Ten creations at most (openspec: add-decks-app): Hugo creates ten sets (10/10, « Nouveau jeu » greyed, the alert),
 // then deletes one: asked first, then 9/10.
 import { check, until } from '../lib.mjs';
-import { both, openApp, pane, toRoom } from './setup.mjs';
+import { toRoom } from '../apps.mjs';
+import { both, openApp, pane } from './setup.mjs';
 
 export async function limit({ h }) {
   const f = h.frame,

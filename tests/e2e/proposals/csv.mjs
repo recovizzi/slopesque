@@ -7,7 +7,7 @@ import { P2V2 } from './change.mjs';
 import { pane } from './setup.mjs';
 
 /** The rows of a CSV text: fields split on semicolons, quotes doubled, line breaks inside quotes kept. */
-export function parse(csvText) {
+function parse(csvText) {
   const rows = [[]];
   let field = '',
     quoted = false;
