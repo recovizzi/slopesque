@@ -6,12 +6,13 @@
 import { useRef, useState, type ClipboardEvent } from 'react';
 import { LIBRARY_LIMITS, type EmojiView, type StickerView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
-import { Button, DropZone, EmptyState, FileInput, Note, ScrollArea, Tabs, TextInput, cls } from '../../design';
+import { DropZone, EmptyState, ScrollArea, cls } from '../../design';
 import { useAppSlot } from '../apps/api';
 import { useAppRequest } from '../apps/open';
 import { removeItem, renameEmoji } from './actions';
 import { asksFirst, LibraryConfirm, type ConfirmAsked } from './Confirms';
 import { EmojiGrid, StickerGrid } from './Grids';
+import { LibraryHead } from './Head';
 import { DETAIL, SORT, TAB } from './memory';
 import { pastedImages, sortLibrary } from './model';
 import { APP, type LibraryTab } from './open';
@@ -23,12 +24,6 @@ import { useReview } from './useReview';
 const OFFLINE = 'Pas de connexion au serveur.';
 const NO_STICKERS: StickerView[] = [],
   NO_EMOJI: EmojiView[] = [];
-
-const Count = ({ n, max }: { n: number; max: number }) => (
-  <span className={cls('lib-count', n >= max && 'is-full')}>
-    {n}/{max}
-  </span>
-);
 
 export function StickersApp() {
   const inRoom = useStore(s => !!s.room),
@@ -156,67 +151,20 @@ export function StickersApp() {
       onFiles={take}
     >
       <div className="lib-frame" tabIndex={-1} onPaste={onPaste} data-library={tab}>
-        <div className="lib-head">
-          <Tabs
-            value={tab}
-            onChange={show}
-            className="lib-tabs"
-            tabs={[
-              {
-                id: 'stickers',
-                label: (
-                  <>
-                    Stickers <Count n={have.stickers} max={LIBRARY_LIMITS.stickers} />
-                  </>
-                ),
-                title: 'Stickers',
-              },
-              {
-                id: 'emoji',
-                label: (
-                  <>
-                    Emoji <Count n={have.emoji} max={LIBRARY_LIMITS.emoji} />
-                  </>
-                ),
-                title: 'Emoji',
-              },
-            ]}
-          >
-            <Button
-              size="sm"
-              icon="plus"
-              className="lib-add"
-              disabled={!canAdd}
-              title={addTitle}
-              onClick={() => fileRef.current?.click()}
-            >
-              Ajouter
-            </Button>
-          </Tabs>
-          <FileInput ref={fileRef} accept="image/*" multiple onFiles={take} data-library-files />
-          {tools && tab === 'emoji' && (
-            <div className="lib-tools">
-              <TextInput
-                type="search"
-                className="lib-search"
-                placeholder="Chercher un emoji par son nom"
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                aria-label="Chercher un emoji"
-                spellCheck={false}
-              />
-              {sort}
-            </div>
-          )}
-          {tools && tab === 'stickers' && (
-            <div className="lib-tools">
-              <Note as="span" className="lib-help">
-                Clique un sticker pour l’envoyer ou le supprimer ; glisse ou colle une image ici pour en ajouter.
-              </Note>
-              {sort}
-            </div>
-          )}
-        </div>
+        <LibraryHead
+          tab={tab}
+          onTab={show}
+          have={have}
+          canAdd={canAdd}
+          addTitle={addTitle}
+          onAdd={() => fileRef.current?.click()}
+          onFiles={take}
+          fileRef={fileRef}
+          query={query}
+          onQuery={setQuery}
+          showTools={tools}
+          sort={sort}
+        />
         <ScrollArea className="lib-scroll" viewClassName={cls('lib-body', adding && 'is-adding')}>
           {body}
         </ScrollArea>
