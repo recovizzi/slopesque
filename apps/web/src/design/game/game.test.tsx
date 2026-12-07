@@ -41,7 +41,7 @@ describe('StageLayout and StageHead', () => {
   test('compact: one line, the timer and the tools after the spacer', () => {
     expect(html(<StageHead variant="compact" title="Tarot" sub="Donne 1" timer="01:05" className="cg-head" />)).toBe(
       '<header class="stage-head compact cg-head"><b class="stage-head-title">Tarot</b>' +
-        '<span class="stage-head-sub">Donne 1</span><span class="spacer"></span>' +
+        '<span class="stage-head-sub">Donne 1</span><span class="stage-head-spacer"></span>' +
         '<span class="stage-head-timer">01:05</span></header>',
     );
     expect(
@@ -51,7 +51,7 @@ describe('StageLayout and StageHead', () => {
         </StageHead>,
       ),
     ).toBe(
-      '<header class="stage-head compact"><b class="stage-head-title">Tarot</b><em></em><span class="spacer"></span>' +
+      '<header class="stage-head compact"><b class="stage-head-title">Tarot</b><em></em><span class="stage-head-spacer"></span>' +
         '<div class="stage-head-tools"><u></u></div></header>',
     );
   });

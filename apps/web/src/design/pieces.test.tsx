@@ -6,7 +6,19 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
-import { Dot, Drawer, DrawerBody, HoverTip, ImageGrid, Presence, RichText, Select, Timestamp, Who } from '.';
+import {
+  Dot,
+  Drawer,
+  DrawerBody,
+  DrawerHeading,
+  HoverTip,
+  ImageGrid,
+  Presence,
+  RichText,
+  Select,
+  Timestamp,
+  Who,
+} from '.';
 
 describe('markup', () => {
   test('Dot: its colour and size', () => {
@@ -67,6 +79,11 @@ describe('behaviour', () => {
     expect(screen.getByRole('option', { name: 'C' })).toHaveProperty('disabled', true);
     await userEvent.selectOptions(screen.getByLabelText('Jeu'), 'b');
     expect(onChange).toHaveBeenCalledWith('b');
+  });
+  test('DrawerHeading: a rule, then the title', () => {
+    expect(html(<DrawerHeading>Jeu</DrawerHeading>)).toBe(
+      '<hr class="drawer-rule"/><h3 class="drawer-heading">Jeu</h3>',
+    );
   });
   test('Drawer: a click on the right one’s backdrop closes it', async () => {
     const onClose = vi.fn();

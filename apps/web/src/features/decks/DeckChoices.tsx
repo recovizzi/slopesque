@@ -8,7 +8,18 @@
 import type { CardGameKey, DeckKind, RoomDeckView } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Button, Dot, Field, Icon, Marquee, Note, RichSelect, cssVars, type RichOption } from '../../design';
+import {
+  Button,
+  Dot,
+  DrawerHeading,
+  Field,
+  Icon,
+  Marquee,
+  Note,
+  RichSelect,
+  cssVars,
+  type RichOption,
+} from '../../design';
 import { openApp } from '../apps/open';
 import { BackFace } from '../cards/PlayingCard';
 import { TrumpCard } from '../cards/tarot/TarotCard';
@@ -109,8 +120,7 @@ export function DeckChoices({ game, host }: { game: CardGameKey; host: boolean }
   };
   return (
     <>
-      <hr className="sep" />
-      <h3 className="section">Apparence des cartes</h3>
+      <DrawerHeading>Apparence des cartes</DrawerHeading>
       {game === 'tarot' && (
         <Field as="div" label="Atouts">
           <RichSelect

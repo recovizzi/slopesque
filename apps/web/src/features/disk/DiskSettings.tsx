@@ -5,7 +5,7 @@ import { Disk } from '@slopesque/engines';
 import { DISK_MODE_NAMES } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Button, Field, Note, Select, TextInput } from '../../design';
+import { Button, Field, Note, Select, Stack, TextInput } from '../../design';
 
 export function DiskSettings() {
   const d = useStore(s => s.room)!.disk,
@@ -33,14 +33,14 @@ export function DiskSettings() {
         <Field label="Sujet">
           <TextInput {...text('topic', 60)} />
         </Field>
-        <div className="row">
+        <Stack dir="row">
           <Field label="Extrémité gauche">
             <TextInput {...text('left', 40)} />
           </Field>
           <Field label="Extrémité droite">
             <TextInput {...text('right', 40)} />
           </Field>
-        </div>
+        </Stack>
         <Button type="submit">Enregistrer</Button>
       </form>
       <Field label="Mode de scrutin">

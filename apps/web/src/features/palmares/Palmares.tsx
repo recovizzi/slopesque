@@ -6,7 +6,7 @@ import { hueColor } from '@slopesque/engines';
 import { cardGameOf, type PalmaresEvent } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { cls, Dot, Field, Note, ScrollArea, Select, useNow } from '../../design';
+import { cls, Dot, Field, Note, ScrollArea, Select, Stack, useNow } from '../../design';
 import * as S from './model';
 
 export function Palmares() {
@@ -90,7 +90,7 @@ function Filters({ filter, sort, onChange }: { filter: S.Filter; sort: string; o
           options={(Object.keys(S.GAMES) as (S.StatGame | 'all')[]).map(k => ({ value: k, label: S.GAMES[k].name }))}
         />
       </Field>
-      <div className="row">
+      <Stack dir="row">
         <Field label="Classer par">
           <Select
             data-pal="sort"
@@ -107,7 +107,7 @@ function Filters({ filter, sort, onChange }: { filter: S.Filter; sort: string; o
             options={(Object.keys(S.PERIODS) as S.Period[]).map(k => ({ value: String(k), label: S.PERIODS[k] }))}
           />
         </Field>
-      </div>
+      </Stack>
     </div>
   );
 }

@@ -110,7 +110,7 @@ button.key-badge:hover {
   width: 100%;
   text-align: left;
 }
-.server-field .row input {
+.server-form input {
   flex: 1;
   min-width: 0;
 }

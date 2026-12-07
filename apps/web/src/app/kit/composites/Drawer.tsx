@@ -1,6 +1,6 @@
 // ?kit: Drawer — the left one (its tabs) and the right one (a close button, a DrawerBody), around a stage.
 import { useState } from 'react';
-import { Drawer, DrawerBody, Field, Tabs, TextInput } from '../../../design';
+import { Drawer, DrawerBody, DrawerHeading, Field, Tabs, TextInput } from '../../../design';
 
 export const title = 'Drawer';
 export const order = 100;
@@ -27,6 +27,7 @@ export default function DrawerDemo() {
             <Field label="Pseudo">
               <TextInput defaultValue="Léa" />
             </Field>
+            <DrawerHeading>Réglages du jeu</DrawerHeading>
           </DrawerBody>
         </Drawer>
       </div>

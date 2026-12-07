@@ -46,7 +46,7 @@ export { Choice, type ChoiceProps } from './composites/Choice';
 export { ColorPicker, type ColorPickerProps } from './composites/ColorPicker';
 export { ConfirmDialog, type ConfirmDialogProps } from './composites/ConfirmDialog';
 export { Countdown, type CountdownProps } from './composites/Countdown';
-export { Drawer, DrawerBody, type DrawerProps } from './composites/Drawer';
+export { Drawer, DrawerBody, DrawerHeading, type DrawerProps } from './composites/Drawer';
 export { DropZone, type DropZoneProps } from './composites/DropZone';
 export { Elapsed, type ElapsedProps } from './composites/Elapsed';
 export { EmptyState, type EmptyStateProps } from './composites/EmptyState';

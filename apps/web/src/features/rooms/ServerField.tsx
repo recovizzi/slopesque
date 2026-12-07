@@ -2,7 +2,7 @@
 // typed, checked (GET /api/health), kept on the device. The Extension tab has the same field.
 import { useState } from 'react';
 import { useStore } from '../../app/store';
-import { Button, cls, Field, TextInput } from '../../design';
+import { Button, cls, Field, Stack, TextInput } from '../../design';
 import { DEFAULT_SERVER } from '../../lib/device';
 
 async function ping(server: string) {
@@ -40,8 +40,9 @@ export function ServerField({ onSaved, onPage }: { onSaved?: () => void; onPage?
           : "L'adresse du serveur de ton groupe (demande-la à celui qui l'héberge)."
       }
     >
-      <form
-        className="row"
+      <Stack
+        as="form"
+        className="server-form"
         onSubmit={e => {
           e.preventDefault();
           void save();
@@ -62,7 +63,7 @@ export function ServerField({ onSaved, onPage }: { onSaved?: () => void; onPage?
         <Button type="submit" variant="ghost" size="sm" className="server-check" disabled={state === 'checking'}>
           {state === 'checking' ? 'Vérification…' : 'Vérifier'}
         </Button>
-      </form>
+      </Stack>
     </Field>
   );
 }

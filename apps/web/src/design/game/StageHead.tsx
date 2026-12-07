@@ -54,7 +54,7 @@ export function StageHead({
       <b className="stage-head-title">{title}</b>
       {has(sub) && <span className="stage-head-sub">{sub}</span>}
       {children}
-      <span className="spacer" />
+      <span className="stage-head-spacer" />
       {has(timer) && <span className="stage-head-timer">{timer}</span>}
       {toolbar}
     </header>

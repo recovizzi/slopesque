@@ -1,5 +1,5 @@
 /* Drawer: the side panels (.drawer-left, .drawer-right + .backdrop), open when it has .is-open (the
-   backdrop too). Its body (.drawer-body, the view of a ScrollArea) scrolls: its children keep
+   backdrop too). Its headings (.drawer-rule, .drawer-heading). Its body (.drawer-body, the view of a ScrollArea) scrolls: its children keep
    their height. */
 .drawer {
   background: var(--surface);
@@ -15,6 +15,14 @@
 }
 .drawer-body > * {
   flex-shrink: 0;
+}
+.drawer-rule {
+  border-top-width: 2px;
+  margin: var(--space-3) 0;
+}
+.drawer-heading {
+  margin: 0;
+  font-size: var(--text-md);
 }
 
 .drawer-left {

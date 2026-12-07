@@ -2,7 +2,7 @@
 // « Continuer avec ce code », or a code I already have, or one I choose.
 import { connect } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Button, PageCard, Icon } from '../../design';
+import { Button, PageCard, Icon, Stack } from '../../design';
 import { ServerField } from '../rooms/ServerField';
 import { CodeBox } from './CodeBox';
 
@@ -43,14 +43,14 @@ export function Welcome({ code, onChange }: { code: string; onChange: (mode: 're
       >
         Continuer avec ce code
       </Button>
-      <div className="row welcome-other">
+      <Stack dir="row" wrap justify="center">
         <Button variant="ghost" onClick={() => onChange('resume')}>
           J'ai déjà un code
         </Button>
         <Button variant="ghost" onClick={() => onChange('new')}>
           Choisir mon code
         </Button>
-      </div>
+      </Stack>
     </PageCard>
   );
 }
