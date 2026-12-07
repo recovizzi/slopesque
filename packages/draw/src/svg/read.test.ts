@@ -2,14 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { applyMatrix } from '../geometry/matrix.js';
 import type { Subpath } from '../types.js';
 import { numberList, parsePathData } from './read-path.js';
-import {
-  ellipseSubpath,
-  matrixScale,
-  parseTransform,
-  polySubpath,
-  rectSubpath,
-  transformSubpaths,
-} from './read-shapes.js';
+import { ellipseSubpath, matrixScale, parseTransform, polySubpath, rectSubpath } from './read-shapes.js';
+import { transformSubpaths } from '../geometry/matrix.js';
 import { fadeColour, svgColour, svgOpacity, svgPaint } from './read-paint.js';
 
 const points = (s: Subpath) => s.nodes.map(n => [+n.p.x.toFixed(3), +n.p.y.toFixed(3)]);

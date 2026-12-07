@@ -3,7 +3,7 @@
 // `withinLevel`, which also refuses past the project's 40 layers (`allLayers`). Duplicating a composition rekeys its
 // subtree (ops/layers.ts, `duplicateLayers`); deleting one deletes its subtree (`removeLayers`, its stamps pruned).
 import { clipMotion } from '../anim/clip-motion.js';
-import { spanIndices } from '../anim/timeline.js';
+import { sameSpan, spanIndices } from '../anim/timeline.js';
 import { newId } from '../ids.js';
 import { makeComp } from '../layers.js';
 import { compAt, levelView, writeLevel, type LevelPath } from '../levels/lens.js';
@@ -13,8 +13,6 @@ import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Frame, FrameSpan, Id, Layer, Playback } from '../types.js';
 import { replaceLayers, updateLayer } from '../layer-update.js';
 import { NO_ANIMATION, sideRefusal, type OpResult, type Refusal } from '../op-result.js';
-
-const sameSpan = (a: FrameSpan | null, b: FrameSpan | null) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Why the layers `ids` of the level at `level` (its path) cannot become a composition (null: they can): no
  *  composition in the profile, no animation, a locked layer, different spans, past the profile's depth (the level,

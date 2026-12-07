@@ -74,6 +74,10 @@ export function frameAtMs(starts: readonly number[], count: number, ms: number):
   return lo;
 }
 
+/** The same span (both null, or the same frames). */
+export const sameSpan = (a: Layer['span'], b: Layer['span']): boolean =>
+  a === b || JSON.stringify(a) === JSON.stringify(b);
+
 /** Where a layer is visible, as frame indices: 'all', 'none' (an empty span), or its bounds (included). */
 export type SpanIndices = 'all' | 'none' | { from: number; to: number };
 

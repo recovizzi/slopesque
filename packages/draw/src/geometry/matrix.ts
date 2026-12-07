@@ -1,7 +1,7 @@
 // Affine matrices and layer transforms. A layer's content lives in its local plane, centred on its origin; its
 // transform places it: translate to (x, y), rotate around it, scale, flip — the order of Fabric's
 // `calcTransformMatrix` with `originX/Y: 'center'`, so the engine and the model agree to the pixel.
-import type { Layer, Pt, Transform } from '../types.js';
+import type { Layer, Pt, Subpath, Transform } from '../types.js';
 
 /** [a, b, c, d, e, f]: x' = a·x + c·y + e, y' = b·x + d·y + f (the canvas' and Fabric's order). */
 export type Matrix = readonly [number, number, number, number, number, number];
@@ -79,3 +79,15 @@ export function localPoints(l: Layer, pts: readonly number[]): number[] {
   }
   return out;
 }
+
+/** Subpaths through a matrix: points by it, handles by its linear part. */
+export const transformSubpaths = (subs: readonly Subpath[], m: Matrix): Subpath[] =>
+  subs.map(s => ({
+    closed: s.closed,
+    nodes: s.nodes.map(n => ({
+      ...n,
+      p: applyMatrix(m, n.p),
+      in: n.in && applyLinear(m, n.in),
+      out: n.out && applyLinear(m, n.out),
+    })),
+  }));

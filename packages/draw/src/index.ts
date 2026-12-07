@@ -65,6 +65,7 @@ export {
   toCanvas,
   toLocal,
   transformAt,
+  transformSubpaths,
   type Matrix,
 } from './geometry/matrix.js';
 export {
@@ -124,14 +125,7 @@ export * from './ops/chain.js';
 export { svgBlockers, svgView, toSvg, SVG_EFFECTS, type SvgFont, type SvgFonts, type SvgOptions } from './svg/svg.js';
 // reading an SVG file (its import as vectors: the editor walks the sanitised tree)
 export { numberList, parsePathData } from './svg/read-path.js';
-export {
-  ellipseSubpath,
-  matrixScale,
-  parseTransform,
-  polySubpath,
-  rectSubpath,
-  transformSubpaths,
-} from './svg/read-shapes.js';
+export { ellipseSubpath, matrixScale, parseTransform, polySubpath, rectSubpath } from './svg/read-shapes.js';
 export { fadeColour, svgColour, svgOpacity, svgPaint, SVG_BLACK, type SvgPaint } from './svg/read-paint.js';
 // the animation (anim/)
 export * from './anim/timeline.js';

@@ -7,7 +7,12 @@ import type { DrawDocument, Frame, Id } from '../types.js';
 import { framesOf, orderedFrames, timelineRefusal } from './timeline.js';
 
 /** The selected frames' delays through `f` (brought into the limits), refused beyond the profile's length. */
-function retime(doc: DrawDocument, ids: readonly Id[], profile: EditorProfile, f: (ms: number) => number): OpResult {
+function retimeDelays(
+  doc: DrawDocument,
+  ids: readonly Id[],
+  profile: EditorProfile,
+  f: (ms: number) => number,
+): OpResult {
   const anim = profile.animation;
   if (!anim) return { ok: false, refusal: NO_ANIMATION };
   const sel = new Set(orderedFrames(doc, ids));
@@ -27,11 +32,11 @@ function retime(doc: DrawDocument, ids: readonly Id[], profile: EditorProfile, f
 
 /** « Durée… »: one delay for every selected frame (rounded to the step, between the bounds). */
 export const setDelays = (doc: DrawDocument, ids: readonly Id[], ms: number, profile: EditorProfile) =>
-  retime(doc, ids, profile, () => ms);
+  retimeDelays(doc, ids, profile, () => ms);
 
 /** Vitesse: `speed` 2 plays the selection twice as fast (its delays halved), 0.5 twice as slow; a speed that is not a
  *  positive number changes nothing. */
 export function changeSpeed(doc: DrawDocument, ids: readonly Id[], speed: number, profile: EditorProfile): OpResult {
   if (!(Number.isFinite(speed) && speed > 0)) return { ok: true, doc };
-  return retime(doc, ids, profile, ms => ms / speed);
+  return retimeDelays(doc, ids, profile, ms => ms / speed);
 }

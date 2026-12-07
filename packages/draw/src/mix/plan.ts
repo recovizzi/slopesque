@@ -20,11 +20,11 @@ import { newId } from '../ids.js';
 import { makeVector } from '../layers.js';
 import { estimateText, layerBounds, localBounds, maxScale, unionRects, type TextMeasure } from '../geometry/bounds.js';
 import { effectPad } from '../geometry/effects.js';
-import { applyLinear, applyMatrix, layerMatrix, transformAt, type Matrix } from '../geometry/matrix.js';
+import { layerMatrix, transformAt, transformSubpaths, type Matrix } from '../geometry/matrix.js';
 import { inkStrokePath } from '../geometry/outline.js';
 import { shapePath } from '../geometry/shape-path.js';
 import { stillRecipe } from '../anim/recipe.js';
-import { variesInTime } from '../anim/timeline.js';
+import { sameSpan, variesInTime } from '../anim/timeline.js';
 import { isMasked } from '../geometry/mask.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Id, Layer, Path, Rect, Subpath, TextLayer, VectorLayer } from '../types.js';
@@ -72,15 +72,7 @@ export function transformPath(p: Path, m: Matrix, id: Id = p.id): Path {
   return {
     ...p,
     id,
-    subpaths: p.subpaths.map(s => ({
-      closed: s.closed,
-      nodes: s.nodes.map(n => ({
-        ...n,
-        p: applyMatrix(m, n.p),
-        in: n.in && applyLinear(m, n.in),
-        out: n.out && applyLinear(m, n.out),
-      })),
-    })),
+    subpaths: transformSubpaths(p.subpaths, m),
     stroke: p.stroke && { ...p.stroke, width: p.stroke.width * k },
   };
 }
@@ -110,7 +102,6 @@ export function canvasPaths(l: Layer, textPaths?: TextOutline): Path[] | null {
   return localPaths(l, textPaths)?.map(p => transformPath(p, m, newId())) ?? null;
 }
 
-const sameSpan = (a: Layer['span'], b: Layer['span']) => a === b || JSON.stringify(a) === JSON.stringify(b);
 const sameEffects = (a: Layer, b: Layer) => JSON.stringify(a.effects) === JSON.stringify(b.effects);
 
 /** The compound vector of the sources, or null when it needs pixels. */

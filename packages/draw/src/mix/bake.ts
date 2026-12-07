@@ -16,7 +16,7 @@ import { objectRefs } from '../refs.js';
 import type { EditorProfile } from '../profile.js';
 import type { Cell, DrawDocument, FrameSpan, Id, Layer, Rect } from '../types.js';
 import { pixelBox, stepsBox } from './box.js';
-import type { MixReason } from './plan.js';
+import { mixSources, type MixReason } from './plan.js';
 
 /** Frames of a level that show the same picture, and the recipe to render it (its first frame's). */
 export interface BakeGroup {
@@ -112,7 +112,7 @@ export function planBake(
   profile: EditorProfile,
   o: { measure?: TextMeasure } = {},
 ): BakePlan | Refused {
-  const src = view.layers.filter(l => ids.includes(l.id) && !l.hidden);
+  const src = mixSources(view, ids);
   if (!src.length) return { kind: 'refused', reason: 'few' };
   if (src.some(l => l.locked)) return { kind: 'refused', reason: 'locked' };
   if (!profile.mix.raster || !profile.animation || !view.timeline) return { kind: 'refused', reason: 'disabled' };

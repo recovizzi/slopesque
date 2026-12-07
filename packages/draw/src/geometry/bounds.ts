@@ -22,7 +22,7 @@ export const estimateText: TextMeasure = l => {
 };
 
 const centred = (w: number, h: number): Rect => ({ x: -w / 2, y: -h / 2, w, h });
-const grow = (r: Rect, d: number): Rect => ({ x: r.x - d, y: r.y - d, w: r.w + 2 * d, h: r.h + 2 * d });
+export const grow = (r: Rect, d: number): Rect => ({ x: r.x - d, y: r.y - d, w: r.w + 2 * d, h: r.h + 2 * d });
 
 /** The smallest box holding both (or either). */
 export function unionRects(rects: readonly (Rect | null)[]): Rect | null {
