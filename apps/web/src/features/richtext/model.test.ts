@@ -1,6 +1,6 @@
 import { emptyDoc, type RichDoc } from '@slopesque/shared';
 import { describe, expect, it } from 'vitest';
-import { blockReason, counter, emptyDraft, isBlank, minutesLeft, sizeOptions, thumbOf } from './model';
+import { blockReason, counter, emptyDraft, isBlank, mediaPicture, minutesLeft, sizeOptions, thumbOf } from './model';
 
 const PIC = '0b7c6a1e-1111-4222-8333-944455566677';
 const p = (text: string) => ({
@@ -49,6 +49,45 @@ describe('the card', () => {
     expect(thumbOf({ doc, pictures: { [PIC]: pic } })).toEqual({ src: 'https://x/m', moving: true });
     expect(thumbOf({ doc, pictures: { [PIC]: null } })).toBeNull();
     expect(thumbOf({ doc: emptyDoc(), pictures: {} })).toBeNull();
+  });
+});
+
+describe('mediaPicture', () => {
+  const attrs = (o: object) =>
+    ({ kind: 'image', ref: PIC, gif: null, size: 'm', align: 'left', caption: null, ...o }) as const;
+  it('an image by the document’s pictures: its large version when the server has one', () => {
+    const pic = { src: 'https://x/m', full: 'https://x/m/full', w: 800, h: 600, animated: false };
+    expect(mediaPicture(attrs({}), { [PIC]: pic })).toEqual({
+      src: 'https://x/m',
+      large: 'https://x/m/full',
+      w: 800,
+      h: 600,
+      animated: false,
+      provider: false,
+      original: null,
+    });
+    expect(mediaPicture(attrs({}), { [PIC]: { ...pic, full: null } })?.large).toBe('https://x/m');
+  });
+  it('a GIF by its provider’s link; gone or unknown: none', () => {
+    const gif = {
+      id: 'g',
+      provider: 'GIPHY',
+      url: 'https://g/x.webp',
+      w: 200,
+      h: 100,
+      title: 'x',
+      original: 'https://g/x.gif',
+    };
+    expect(mediaPicture(attrs({ kind: 'gif', ref: null, gif }), {})).toMatchObject({
+      src: gif.url,
+      w: 200,
+      animated: true,
+      provider: true,
+      original: gif.original,
+    });
+    expect(mediaPicture(attrs({ kind: 'gif', ref: null }), {})).toBeNull();
+    expect(mediaPicture(attrs({}), { [PIC]: null })).toBeNull();
+    expect(mediaPicture(attrs({ ref: null }), {})).toBeNull();
   });
 });
 

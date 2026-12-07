@@ -3,17 +3,10 @@
 // plus disponible »; a click opens the image viewer (not a sticker). In a table's cell, small (doc.css).
 import type { DocMediaAttrs, DocPicture } from '@slopesque/shared';
 import { Badge, cls, cssVars, Icon, Pressable, RichText } from '../../../design';
-import { goneLabel, MEDIA_NAME, stickerPx } from '../model';
+import { goneLabel, MEDIA_NAME, mediaPicture, stickerPx } from '../model';
 import type { DocContext } from './DocInline';
 
 export type Pictures = Record<string, DocPicture | null>;
-
-/** A media's picture: a GIF by its link, an image or a sticker by the message's pictures (null: gone). */
-export function pictureOf(a: DocMediaAttrs, pictures: Pictures) {
-  if (a.kind === 'gif') return a.gif ? { src: a.gif.url, w: a.gif.w, h: a.gif.h } : null;
-  const p = a.ref ? pictures[a.ref] : null;
-  return p ? { src: p.src, w: p.w, h: p.h } : null;
-}
 
 /** A media's frame: its width (a third, two thirds, the whole; a sticker 96 or 160 px; never past its own width). */
 export const frameVars = (a: DocMediaAttrs, w: number, h: number) =>
@@ -33,7 +26,7 @@ export function Figure({
   pictures: Pictures;
   c: DocContext;
 }) {
-  const pic = pictureOf(a, pictures);
+  const pic = mediaPicture(a, pictures);
   const name = MEDIA_NAME[a.kind];
   const img = pic && <img src={pic.src} alt={a.caption ?? name} loading="lazy" draggable={false} />;
   return (

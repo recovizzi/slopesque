@@ -8,6 +8,7 @@ import {
   emptyDoc,
   RICH_DOC_LIMITS,
   type DocMediaAlign,
+  type DocMediaAttrs,
   type DocMediaKind,
   type DocMediaSize,
   type DocMessageData,
@@ -74,13 +75,39 @@ export const MEDIA_NAME: Record<DocMediaKind, string> = { image: 'Image', gif: '
 export const goneLabel = (kind: DocMediaKind) =>
   kind === 'sticker' ? 'Sticker plus disponible' : 'Image plus disponible';
 
-/** The card's thumbnail: its first media's picture (null: none, or gone). `still`: shown still (it may move). */
+/** A document's media as a picture: the one shown (`src`), the large one for the viewer (`large`), its size,
+ *  whether it moves, whether a provider's GIF (`original`: its standard GIF). */
+export interface MediaPicture {
+  src: string;
+  large: string;
+  w: number;
+  h: number;
+  animated: boolean;
+  provider: boolean;
+  original: string | null;
+}
+
+/** A media's picture: a GIF by its provider's link, an image or a sticker by the document's `pictures` (null: none,
+ *  or gone). The one place a media is resolved into its picture. */
+export function mediaPicture(
+  a: DocMediaAttrs,
+  pictures: Readonly<Record<string, DocPicture | null>>,
+): MediaPicture | null {
+  if (a.kind === 'gif') {
+    if (!a.gif) return null;
+    const { url, w, h, original } = a.gif;
+    return { src: url, large: url, w, h, animated: true, provider: true, original };
+  }
+  const p = a.ref ? pictures[a.ref] : null;
+  if (!p) return null;
+  return { src: p.src, large: p.full ?? p.src, w: p.w, h: p.h, animated: p.animated, provider: false, original: null };
+}
+
+/** The card's thumbnail: its first media's picture (null: none, or gone). `moving`: it may move, so shown still. */
 export function thumbOf(d: Pick<DocMessageData, 'doc' | 'pictures'>): { src: string; moving: boolean } | null {
   const m = docMedia(d.doc)[0];
-  if (!m) return null;
-  if (m.kind === 'gif') return m.gif ? { src: m.gif.url, moving: true } : null;
-  const p = m.ref ? d.pictures[m.ref] : null;
-  return p ? { src: p.src, moving: p.animated } : null;
+  const pic = m && mediaPicture(m, d.pictures);
+  return pic ? { src: pic.src, moving: pic.animated } : null;
 }
 
 /** Whole minutes left until `until` (ms), at least 1 while some time is left; 0 once over. */
