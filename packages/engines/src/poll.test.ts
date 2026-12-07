@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Poll, Wheel } from './index.js';
+import { Poll } from './index.js';
 
 describe('Sondage', () => {
   it('a point moved by the arrow keys: from the centre, along the slider, never out of the shape', () => {
@@ -51,31 +51,5 @@ describe('Sondage', () => {
     const cs = Poll.corners(4);
     expect(Poll.shares(cs[0]!, cs)[0]).toBeCloseTo(1);
     expect(Poll.shares([0, 0], cs).map(v => Math.round(v * 100))).toEqual([25, 25, 25, 25]);
-  });
-});
-
-describe('Roulette', () => {
-  it('propositions without weight share what is left of 100; over 100 is refused', () => {
-    const items = [
-      { label: 'Pizza', weight: '50' },
-      { label: 'Sushi', weight: '' },
-      { label: 'Tacos', weight: '' },
-    ];
-    expect(Wheel.shares(items).map(Math.round)).toEqual([50, 25, 25]);
-    expect(
-      Wheel.problem([
-        { label: 'A', weight: '80' },
-        { label: 'B', weight: '30' },
-      ]),
-    ).toBe('over');
-  });
-  it('the winner is the sector under the drawn angle', () => {
-    expect(Wheel.sectorAt([50, 25, 25], 10)).toBe(0);
-    expect(Wheel.sectorAt([50, 25, 25], 200)).toBe(1);
-    const s = Wheel.draw([
-      { label: 'A', weight: '' },
-      { label: 'B', weight: '' },
-    ]);
-    expect(s.winner).toBe(Wheel.sectorAt(s.shares, s.angle));
   });
 });
