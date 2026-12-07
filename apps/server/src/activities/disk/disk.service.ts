@@ -17,6 +17,7 @@ import type { RoomRt } from '../../rooms/room-rt.js';
 import { requireHost } from '../../rooms/room-rules.js';
 import { safely } from '../../rooms/safely.js';
 import { Palmares } from '../palmares/palmares.service.js';
+import { readSavedDisk } from './saved.js';
 
 interface DiskRt {
   state: D.DiskState;
@@ -25,6 +26,12 @@ interface DiskRt {
 declare module '../../rooms/room-rt.js' {
   interface RoomSlots {
     disk: DiskRt;
+  }
+}
+declare module '../../rooms/saved-rules.js' {
+  interface RoomRules {
+    /** The round's rules and number, and whether the guessing was open (lost with a restart). */
+    disk?: { rules?: D.DiskRules; round?: number; guessing?: boolean };
   }
 }
 
@@ -69,7 +76,7 @@ export class DiskActivity implements Activity {
   }
 
   init(rt: RoomRt) {
-    const saved = (rt.room.rules.disk ?? {}) as { rules?: D.DiskRules; round?: number };
+    const saved = readSavedDisk(rt.room.rules.disk);
     const round = saved.round ?? 1;
     const state: D.DiskState = {
       ...D.newDisk({ ...D.DEFAULT_RULES, ...saved.rules }),
@@ -81,7 +88,7 @@ export class DiskActivity implements Activity {
 
   /** A round was running: it starts again from the writing (its rules saved without it, `forget`). */
   async restore(rt: RoomRt) {
-    return (rt.room.rules.disk as { guessing?: boolean } | undefined)?.guessing ? 'le tour du Demi-disque' : null;
+    return readSavedDisk(rt.room.rules.disk).guessing ? 'le tour du Demi-disque' : null;
   }
   async forget(rt: RoomRt) {
     await this.save(rt);
@@ -136,10 +143,8 @@ export class DiskActivity implements Activity {
   }
   private async save(rt: RoomRt) {
     const s = rt.slots.disk.state;
-    await this.rooms.saveRules(rt, 'disk', {
-      rules: { ...s.rules, ...s.pending },
-      round: s.round,
-      guessing: s.phase === 'guessing',
+    await this.rooms.saveRules(rt, {
+      disk: { rules: { ...s.rules, ...s.pending }, round: s.round, guessing: s.phase === 'guessing' },
     });
   }
   /** The candidates of a round: the players who joined (« Participer »), connected, except the host. */

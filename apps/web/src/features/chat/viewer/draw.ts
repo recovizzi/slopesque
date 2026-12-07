@@ -5,7 +5,8 @@
 // (« Répondre avec ce dessin » for a picture of mine) sends the drawing into the room's chat, a picture in reply to
 // that message — refused in words, the drawing staying in Dessin, when the message is gone, the room left, the
 // connection down.
-import { request, upload } from '../../../app/net';
+import { request } from '../../../app/net';
+import { upload } from '../../../app/upload';
 import { useStore } from '../../../app/store';
 import type { ReturnPath } from '../../apps/open';
 import { openInDraw } from '../../draw/app/request';

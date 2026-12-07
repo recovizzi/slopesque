@@ -7,11 +7,22 @@
 // which previews what it draws and applies the model's operations when the gesture ends.
 import type { ComponentType, ReactNode } from 'react';
 import type { IconName } from '../../../../design';
-import type { DrawDocument, EditorProfile, Guide, Id, OpResult, Pt, Rgba, TextLayer, ToolId } from '@slopesque/draw';
+import type {
+  DrawDocument,
+  EditorProfile,
+  Guide,
+  Id,
+  LayerKind,
+  OpResult,
+  Pt,
+  Rgba,
+  TextLayer,
+  ToolId,
+} from '@slopesque/draw';
 import type { Reapply } from '../anim/reapply';
-import type { EngineMode, EnginePointer, Preview, ViewControl } from '../engine/types';
-import type { KeyLike } from '../keys';
-import type { ApplyOptions, ChosenStroke } from '../store/store';
+import type { DrawEngine, EngineMode, EnginePointer, Preview, ViewControl } from '../engine/types';
+import type { KeyLike } from '../keymap';
+import type { ApplyOptions, ChosenStroke, EditorStore } from '../store/state';
 import type { OptionsProps } from './option-parts';
 
 /** A key that chooses the tool (`shift`: with Maj), and the options it sets with it (R: Formes, rectangle). */
@@ -23,7 +34,7 @@ export interface ToolKey<O extends object> {
   options?: Partial<O>;
 }
 
-export interface ToolLook {
+interface ToolLook {
   icon: IconName;
   label: string;
 }
@@ -39,6 +50,8 @@ export interface ToolContext<O extends object> {
   /** A point snapped to the guides (the other layers, the board) and to the grid, as the document's view says;
    *  `free` (Ctrl): as it is. */
   snap(p: Pt, free: boolean): Pt & { guides: Guide[] };
+  /** The layer limit reached: says so (the limit's message, the layer kind that could not be added) and returns true. */
+  refuseFull(adding: LayerKind): boolean;
   readonly view: ViewControl;
   /** Closes the gesture under way: the next change is a new step (a drag applied at each move, then released). */
   endGesture(): void;
@@ -88,6 +101,9 @@ export interface ToolDef<O extends object = object> {
   /** Its icon and label from its options (default: `icon`, `label`). */
   look?(options: O): ToolLook;
   pointer?(ctx: ToolContext<O>): PointerTool;
+  /** What the tool keeps in line with the editor while its profile has it, whichever tool is active (the brush's
+   *  stroke choice): started when the engine mounts, the returned function stops it. */
+  attach?(store: EditorStore, engine: DrawEngine): () => void;
   /** Its options bar's content (nothing to show: render nothing); `compact` in a narrow panel (option-parts.tsx). */
   Options?: ComponentType<OptionsProps>;
   help: ToolHelp;

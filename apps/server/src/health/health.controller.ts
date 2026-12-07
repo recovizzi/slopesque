@@ -5,6 +5,7 @@ import { isInsecureUrl, PROTOCOL_VERSION } from '@slopesque/shared';
 import { ENV, type Env } from '../config/config.module.js';
 import { DB, type Db } from '../db/db.module.js';
 import { CacheService } from '../cache/cache.service.js';
+import { configuredGifKeys } from './gif-keys.js';
 import { StorageService } from '../storage/storage.service.js';
 
 @Controller('api/health')
@@ -25,8 +26,7 @@ export class HealthController {
       postgres = 'down';
     }
     const usage = postgres === 'ok' ? await this.storage.usage().catch(() => null) : null;
-    const gifs =
-      this.env.KLIPY_API_KEY || this.env.GIPHY_API_KEY || this.env.KLIPY_API_KEY_WITH_AD ? 'configured' : 'off';
+    const gifs = configuredGifKeys(this.env).length ? 'configured' : 'off';
     return {
       status: postgres === 'ok' ? 'ok' : 'down',
       protocol: PROTOCOL_VERSION,

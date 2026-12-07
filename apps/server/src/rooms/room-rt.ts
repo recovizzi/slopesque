@@ -1,8 +1,10 @@
 // A room being played, in memory (openspec: realtime-sync, design decision 4): who is connected, the numbered events,
 // the vote open in the chat, and a slot per module for its own state (refactor-architecture, design decision 1).
 import type { Vote } from '@slopesque/engines';
-import type { Account } from '../accounts/accounts.service.js';
-import type { Room } from './rooms.service.js';
+import type { Room } from './room-store.service.js';
+
+/** A member's connection state in memory: connected, or inside the grace after his last connection left. */
+export const isHere = (m: MemberRt) => m.sockets.size > 0 || m.grace !== null;
 
 export interface MemberRt {
   sockets: Set<string>;
@@ -27,8 +29,13 @@ export interface RoomRt {
   slots: RoomSlots;
 }
 
-export interface SocketData {
-  account: Account;
-  ip: string;
-  roomId: string | null;
-}
+/** A room starting to be played: nobody connected, no event sent, every slot empty (each activity fills its own in
+ *  `init`). */
+export const newRoomRt = (room: Room): RoomRt => ({
+  room,
+  seq: 0,
+  members: new Map(),
+  vote: null,
+  notice: null,
+  slots: {} as RoomSlots,
+});

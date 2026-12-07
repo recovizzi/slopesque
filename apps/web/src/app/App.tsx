@@ -8,7 +8,15 @@
 // (openspec: fix-chat-youtube).
 import { useEffect, useEffectEvent, useLayoutEffect, useState } from 'react';
 import { newCode } from '@slopesque/engines';
-import { useBodyClasses, useIconSeen, useShellEscape, useTheme, useUnreadChat, useVoteOpensChat } from './hooks';
+import {
+  useBodyClasses,
+  useIconSeen,
+  useRoomCall,
+  useShellEscape,
+  useTheme,
+  useUnreadChat,
+  useVoteOpensChat,
+} from './hooks';
 import { Header } from './Header';
 import { LeftDrawer, type LeftTab } from './LeftDrawer';
 import { NoticeModal } from './pages/NoticeModal';
@@ -19,7 +27,6 @@ import { HoverTip, Toaster } from '../design';
 import { CodeModal } from '../features/account/CodeModal';
 import { AppDialogs } from '../features/apps/AppDialogs';
 import { useLeftDrawer } from '../features/apps/fold';
-import { roomCall } from '../features/apps/room-info';
 import { useApps } from '../features/apps/store';
 import { onChatShow } from '../features/chat/insert';
 import { ChatVideoHost } from '../features/chat/video/ChatVideoHost';
@@ -33,7 +40,13 @@ import { chatSeen, unreadPlaces } from '../lib/unread';
 const EMBED = new URLSearchParams(location.search).has('embed');
 
 export function App() {
-  const { device, fatal, account, room, roomStatus } = useStore();
+  const device = useStore(s => s.device),
+    fatal = useStore(s => s.fatal),
+    accountId = useStore(s => s.account?.id),
+    roomStatus = useStore(s => s.roomStatus),
+    inRoom = useStore(s => !!s.room),
+    act = useStore(s => s.room?.activity.activity ?? 'chat'),
+    notice = useStore(s => s.room?.notice ?? null);
   const [rightOpen, setRightOpen] = useState(false);
   const [tab, setTab] = useState<SettingsTab>('profile');
   const [leftTab, setLeftTab] = useState<LeftTab>('chat');
@@ -42,10 +55,9 @@ export function App() {
   useTheme(device.theme);
 
   const first = !device.code;
-  const blocked = first || !!fatal || roomStatus !== 'ok' || !room || !account;
-  const act = room?.activity.activity ?? 'chat';
+  const blocked = first || !!fatal || roomStatus !== 'ok' || !inRoom || !accountId;
   // the personal apps of this server and account, found again on the device; one shown: the chat goes to the drawer
-  const scope = appsScope(device.server, account?.id ?? '');
+  const scope = appsScope(device.server, accountId ?? '');
   useLayoutEffect(() => useApps.getState().load(scope), [scope]);
   // an app left out of the foreground for a week closes by itself: checked at load (above), then every ten minutes
   useEffect(() => {
@@ -58,10 +70,10 @@ export function App() {
   // the left drawer: folded when an app asking for room shows in a narrow panel (registry.ts foldChatBelow)
   const [leftOpen, setLeftOpen] = useLeftDrawer(app ? shown : null);
   useBodyClasses({
-    activity: room?.activity.activity,
+    activity: inRoom ? act : undefined,
     app,
     launcher,
-    room: !!room,
+    room: inRoom,
     left: leftOpen,
     right: rightOpen,
     blocked,
@@ -76,7 +88,7 @@ export function App() {
     },
     EMBED,
   );
-  useVoteOpensChat(room, app ? 'app' : act, () => {
+  useVoteOpensChat(app ? 'app' : act, () => {
     setLeftOpen(true);
     setLeftTab('chat');
   });
@@ -92,7 +104,7 @@ export function App() {
   const badge = useUnreadChat(blocked || chatSeen(act === 'chat' && !app, leftOpen, leftTab), act !== 'chat' || app);
   const unread = unreadPlaces(badge, leftOpen);
   // the room needs me while I'm in an app: a red dot on the Salon bubble
-  const call = app && room ? roomCall(room, badge.count > 0 && badge.tone === 'accent') : null;
+  const call = useRoomCall(app, badge.count > 0 && badge.tone === 'accent');
   useIconSeen(); // and the extension icon's badge: the panel open is « seen »
   useSoundSetup(); // the sound's settings and the sites' frames (openspec add-sound-player)
 
@@ -143,7 +155,7 @@ export function App() {
         <ImageViewer />
       </div>
       <ChatVideoHost />
-      {room?.notice && <NoticeModal notice={room.notice} />}
+      {notice && <NoticeModal notice={notice} />}
       <AppDialogs />
       {codeModal && (
         <CodeModal

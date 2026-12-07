@@ -7,12 +7,20 @@ import { CARD_PLAYERS, type CardGameKey } from '@slopesque/shared';
 import type { RoomMembers } from '../../rooms/room-members.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import type { RoomVoice } from '../../rooms/room-voice.service.js';
-import { SEATS_FREED } from './table.js';
-import type { CardsTable } from './table.service.js';
+import { SEATS_FREED, type CardGame, type TableRt } from './table.js';
+
+/** What the seating asks of the table that holds it (the table passes itself). */
+export interface SeatingTable {
+  current(rt: RoomRt): CardGame;
+  inRound(rt: RoomRt): boolean;
+  clear(rt: RoomRt): void;
+  botNames(rt: RoomRt): string[] | undefined;
+  saveSettings(rt: RoomRt, changed: Partial<TableRt['settings']>): Promise<void>;
+}
 
 export class TableSeating {
   constructor(
-    private readonly table: CardsTable,
+    private readonly table: SeatingTable,
     private readonly members: RoomMembers,
     private readonly voice: RoomVoice,
   ) {}
@@ -53,7 +61,6 @@ export class TableSeating {
     }
     if (c.seats.length !== n) {
       c.seats = Table.resize(c.seats, n, this.table.botNames(rt));
-      c.players = n;
       this.table.clear(rt); // another table: its last round goes
       c.paid = {};
     }
@@ -105,7 +112,6 @@ export class TableSeating {
       n = c.settings[game];
     c.seats = Table.seatTable(players, n, this.table.botNames(rt));
     c.game = game;
-    c.players = n;
     this.table.clear(rt);
     c.paid = {};
   }

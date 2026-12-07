@@ -13,12 +13,12 @@ import { Poll } from '@slopesque/engines';
 import { activeIds } from '@slopesque/shared';
 import { useServerNow } from '../../../app/hooks';
 import { request } from '../../../app/net';
-import { useStore } from '../../../app/store';
 import { Button, Note, ScrollArea, StageActions, StageHead, StageLayout } from '../../../design';
 import { emptyDraft, onlineCount, type Draft } from '../model';
 import { PollCompose } from '../PollCompose';
 import { canSend, postBody, summary, type SendSettings } from './send';
 import { SendSettingsBlock } from './SendSettings';
+import { useInRoom } from '../../../app/session';
 
 export interface PollComposerProps {
   draft: Draft;
@@ -35,7 +35,7 @@ export function PollComposer({
   onSettings: setSettings,
   onSent,
 }: PollComposerProps) {
-  const room = useStore(s => s.room)!;
+  const room = useInRoom();
   const [note, setNote] = useState(''),
     [busy, setBusy] = useState(false);
   const now = useServerNow(60_000),

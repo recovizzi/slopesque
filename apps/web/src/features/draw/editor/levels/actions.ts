@@ -6,7 +6,7 @@
 import { compose, composeRefusal, levelView, setPlayback, withinLevel, type Id, type Playback } from '@slopesque/draw';
 import { fitForAnimation } from '../anim/animate';
 import { levelDoc, rootDoc } from '../store/levels';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 
 /** Opens the composition `id` of the open level. */
 export function openComp(store: EditorStore, id: Id) {

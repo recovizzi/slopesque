@@ -16,19 +16,21 @@ import {
   renameEmojiInDoc,
   type Mention,
   type MentionClaim,
+  type TextRange,
 } from '@slopesque/shared';
 import { DB, type Db } from '../db/db.module.js';
 import { messages, reactions, type MessageData } from '../db/schema.js';
 import { RoomEvents } from '../rooms/room-events.js';
 import type { RoomRt } from '../rooms/room-rt.js';
-import { ChatService } from './chat.service.js';
-import { docOf, quote, type Row } from './message-views.js';
+import { reactionsOf } from '../messages/reactions.js';
+import { MessageStore } from '../messages/message-store.service.js';
+import { docOf, quote, type Row } from '../messages/message-views.js';
 
 @Injectable()
 export class ChatRewrites {
   constructor(
     @Inject(DB) private readonly db: Db,
-    private readonly chat: ChatService,
+    private readonly chat: MessageStore,
     private readonly events: RoomEvents,
   ) {}
 
@@ -51,10 +53,10 @@ export class ChatRewrites {
       }
       const mentions = mentionsOf(m.data),
         literal = literalsOf(m.data);
-      const r = renameEmojiIn(m.text, from, to, [...mentions, ...literal]);
+      const r = renameEmojiIn<Mention | TextRange>(m.text, from, to, [...mentions, ...literal]);
       if (!r) continue;
       const data: MessageData = { ...m.data };
-      if (mentions.length) data.mentions = r.ranges.slice(0, mentions.length);
+      if (mentions.length) data.mentions = r.ranges.slice(0, mentions.length) as Mention[]; // moved: the mentions come first
       if (literal.length) data.literal = r.ranges.slice(mentions.length);
       const [u] = await this.db
         .update(messages)
@@ -103,8 +105,7 @@ export class ChatRewrites {
     if (!ids.length) return;
     const all = await this.db.select().from(reactions).where(inArray(reactions.messageId, ids)).orderBy(reactions.at);
     for (const id of ids) {
-      const r: Record<string, string[]> = {};
-      for (const x of all) if (x.messageId === id) (r[x.emoji] ??= []).push(x.accountId);
+      const r = reactionsOf(all.filter(x => x.messageId === id));
       this.events.emit(rt, { type: 'reactions', id, reactions: r });
     }
   }

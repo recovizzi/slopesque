@@ -73,7 +73,7 @@ const maybe = (el: Element, name: string) => {
 };
 
 /** An element's geometry as subpaths in its own coordinates; null when it is not a shape we read. */
-export function shapeOf(el: Element): Subpath[] | null {
+function shapeOf(el: Element): Subpath[] | null {
   switch (el.localName) {
     case 'path':
       return parsePathData(el.getAttribute('d') ?? '');

@@ -25,11 +25,14 @@
 //      the packages, React, its allowed libraries and itself; fabric only in editor/fabric/, paper.js in editor/geometry/.
 //  12. the document editor's boundary (scripts/richtext-boundaries.mjs): features/richtext/editor/ imports none of its
 //      hosts (features/richtext/app/, features/proposals/).
-//  13. « reduce motion » is read by lib/motion.ts alone (`reducedMotion()`; `useMedia` in a piece that follows it).
+//  13. the applications mode's boundary (scripts/apps-boundaries.mjs): outside features/apps/ and app/, only its public
+//      files (apps/api, apps/open, apps/catalog, apps/guards, apps/testing) are imported.
+//  14. « reduce motion » is read by lib/motion.ts alone (`reducedMotion()`; `useMedia` in a piece that follows it).
 // Exceptions: scripts/source-allowlist.mjs, each one named with its reason (the lists only shrink).
 import fs from 'node:fs';
 import path from 'node:path';
 import { barrelOrderProblems, designLayerProblems } from './design-layers.mjs';
+import { appsBoundaryProblems } from './apps-boundaries.mjs';
 import { drawBoundaryProblems } from './draw-boundaries.mjs';
 import { libraryProblems } from './library-check.mjs';
 import { measures } from './library-rules.mjs';
@@ -68,6 +71,7 @@ const errors = [
   ...reducedMotionProblems(files, read),
   ...drawBoundaryProblems(files, read),
   ...richtextBoundaryProblems(files, read),
+  ...appsBoundaryProblems(files, read, allowlist.APPS_INNER),
   // the library's guardrails (10): every finding is an error, unless it is a named exception
   ...library.strict,
   ...libraryProblems({ ...library.lists, RAW_SCROLL: rawScrolls(files, read) }, allowlist),
@@ -78,5 +82,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand, effect events, design/'s layers, the drawing and document editors' boundaries, the library's guardrails)`,
+  `✓ source checks: ${files.length} files (HTML as text, colours, stylesheet imports, controls, elements built by hand, effect events, design/'s layers, the drawing and document editors' and the applications mode's boundaries, the library's guardrails)`,
 );

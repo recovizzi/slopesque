@@ -29,12 +29,13 @@ export interface Activity {
   session?(choice: ActivityChoice): string;
   /** Its slot in a room that starts being played (its first player since the server started), from the saved rules. */
   init?(rt: RoomRt): void;
-  /** Right after every activity's init: what it takes back from the database (it writes nothing yet), and what the
+  /** Right after every activity's init: what it takes back from the database (the card table seats its players again, and may save a look choice that no longer
+   *  holds), and what the
    *  restart lost if a round was running (« le tour du Demi-disque »: said once, in the chat and in a window), else
    *  null. */
   restore?(rt: RoomRt): Promise<string | null>;
-  /** Its lost round written down, once every activity is restored (the room's live games are cleared by the hub):
-   *  as before the refactor, a room loaded twice at once still reads them all before either writes. */
+  /** Its lost round written down, once every activity is restored: every activity reads what the restart left before
+   *  any writes (RoomLoader, which then clears the room's live games). */
   forget?(rt: RoomRt): Promise<void>;
   /** Its part of the room's full state (RoomState), as this player may see it. */
   view(rt: RoomRt, me: string): Partial<RoomState>;
@@ -47,8 +48,8 @@ export interface Activity {
   chosen?(rt: RoomRt, to: ActivityChoice): Promise<void>;
   /** « Réinitialiser la partie » while it is played: its ranking is back to zero, its own round starts again. */
   reset?(rt: RoomRt): Promise<void>;
-  /** A player is away (his last connection gone, after the grace). None reacts yet: a seated card player keeps his
-   *  seat until /kick. */
+  /** A player is away (his last connection gone, after the grace): e.g. the card table drops him from its waiting
+   *  list; a seated card player keeps his seat until /kick. */
   left?(rt: RoomRt, id: string): Promise<void>;
   /** Who takes part in it now (openspec: add-mentions, decision 7), frozen for a message's « @activity »: e.g. the
    *  card table's seated players. None: the members present (RoomRegistry.connected), as the chat and every

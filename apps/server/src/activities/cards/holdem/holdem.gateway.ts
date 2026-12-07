@@ -1,5 +1,5 @@
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
-import type { Socket } from 'socket.io';
+import type { AppSocket } from '../../../realtime/socket-types.js';
 import { IntentRunner } from '../../../realtime/intent-runner.js';
 import { HoldemGame } from './holdem.service.js';
 
@@ -11,17 +11,17 @@ export class HoldemGateway {
   ) {}
 
   @SubscribeMessage('holdem:act')
-  act(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  act(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'holdem:act', b, (v, rt, me) => this.holdem.act(rt, me.id, v));
   }
 
   @SubscribeMessage('holdem:rules')
-  rules(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  rules(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'holdem:rules', b, (v, rt, me) => this.holdem.setRules(rt, me.id, v));
   }
 
   @SubscribeMessage('holdem:end')
-  end(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  end(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'holdem:end', b, (_v, rt, me) => this.holdem.end(rt, me.id));
   }
 }

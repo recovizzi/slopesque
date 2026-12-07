@@ -2,7 +2,7 @@
 // to deselect — no chosen layer, no notice, no chosen stroke, nothing open over the canvas (a menu, a popover, a
 // window, the layers' drawer: each closes on Escape by itself) —, then up one level, the key taken (the panel's own
 // Escape, which would close the panel, never sees it).
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 
 /** What is open and closes on Escape by itself, in the editor's page (the layers panel unfolded is not: its fold
  *  button says it, Escape never folds it). */

@@ -19,7 +19,7 @@ import {
   type ProposalView,
   type RichDoc,
 } from '@slopesque/shared';
-import { pictureOf } from '../../chat/view-batch.js';
+import { pictureOf } from '../../messages/view-batch.js';
 import type { MediaService } from '../../media/media.service.js';
 import type { MediaRow, ProposalRow } from './proposal-store.js';
 

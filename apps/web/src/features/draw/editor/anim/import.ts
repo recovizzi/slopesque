@@ -3,7 +3,7 @@
 // onto its timeline), chosen; past the limits the reduction window asks first (its « Image fixe » or a single
 // picture: `still`, the caller imports the first picture). A still canvas larger than an animation's side refuses
 // the animation (its notice) and takes the first picture too.
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import { withinBudget } from '../import/budget';
 import { animatedSource, placeAnimation, readAnimation } from './animated';
 import type { FrameDecoder } from './decode';

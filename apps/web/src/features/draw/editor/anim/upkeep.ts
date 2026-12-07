@@ -17,7 +17,7 @@ import {
 import { blobId } from '../../../../lib/blob-id';
 import type { RenderedPicture } from '../engine/types';
 import { useEditorStore } from '../store/context';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import { rootDoc } from '../store/levels';
 
 /** A rendered cell kept in the editor's blobs, as the document's asset. */

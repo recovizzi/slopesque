@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { NotFoundException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import type { LinkPreview } from '@slopesque/shared';
-import { previewView } from '../src/chat/message-views.js';
+import { previewView } from '../src/messages/message-views.js';
 import { YoutubePageController } from '../src/external/youtube-page.controller.js';
 import { YOUTUBE_PAGE, YOUTUBE_PAGE_HEADERS, YOUTUBE_SCRIPT } from '../src/external/youtube-page.js';
 

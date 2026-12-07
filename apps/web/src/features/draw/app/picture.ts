@@ -4,9 +4,10 @@
 // import/picture.ts) — an animated one kept as its file when it stays animated (create.ts) —; an SVG is read as a
 // drawing — vectors, never an image (the editor's import/svg.ts) —, its preview drawn from what was read.
 import { IMAGE_ERRORS, unsupportedFormat } from '@slopesque/shared';
-import { emptyDocument, FULL_PROFILE, toSvg, type Size } from '@slopesque/draw';
+import { emptyDocument, toSvg, type Size } from '@slopesque/draw';
 import { sniffFile } from '../../../lib/image-file';
 import { addSvg, ignoredLine, measureText, readSvg, type SvgDrawing } from '../editor';
+import { DRAW_PROFILE } from './profile';
 
 export interface Picture {
   blob: Blob;
@@ -31,15 +32,15 @@ export const PICTURE_ERRORS = { notImage: 'Ce fichier n’est pas une image.' };
 function drawingPreview(d: SvgDrawing): Blob {
   const blank = emptyDocument({ format: 'square', background: null, animated: false });
   const doc = { ...blank, canvas: { ...blank.canvas, width: d.width, height: d.height } };
-  const lifted = { ...FULL_PROFILE, limits: { ...FULL_PROFILE.limits, layers: Infinity } }; // all its layers drawn
+  const lifted = { ...DRAW_PROFILE, limits: { ...DRAW_PROFILE.limits, layers: Infinity } }; // all its layers drawn
   const added = addSvg(doc, d, new Map(), lifted, measureText);
   return new Blob([toSvg(added.ok ? added.doc : doc, {})], { type: 'image/svg+xml' });
 }
 
 /** « Ce SVG dépasse les 10 calques : il sera mixé en un seul. » (its layers counted before its pictures are read). */
 const mixNote = (d: SvgDrawing) =>
-  (d.items.length ? 1 : 0) + d.texts.length + d.images.length > FULL_PROFILE.limits.layers
-    ? `Ce SVG dépasse les ${FULL_PROFILE.limits.layers} calques : il sera mixé en un seul.`
+  (d.items.length ? 1 : 0) + d.texts.length + d.images.length > DRAW_PROFILE.limits.layers
+    ? `Ce SVG dépasse les ${DRAW_PROFILE.limits.layers} calques : il sera mixé en un seul.`
     : null;
 
 /** An SVG read as a picture: its drawing; « 3 éléments ignorés » to say. */

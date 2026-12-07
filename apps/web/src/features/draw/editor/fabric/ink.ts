@@ -8,7 +8,7 @@ import { IDENTITY_MATRIX, inkStrokePath, pathD, type InkLayer, type InkStroke } 
 const known = new WeakMap<InkStroke, string>();
 
 /** A stroke's outline as path data, local plane ('' when it has none). */
-export function inkD(s: InkStroke): string {
+function inkD(s: InkStroke): string {
   let d = known.get(s);
   if (d === undefined) {
     d = pathD(inkStrokePath(s), IDENTITY_MATRIX);

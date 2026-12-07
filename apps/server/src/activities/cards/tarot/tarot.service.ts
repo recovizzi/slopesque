@@ -3,6 +3,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Table, Tarot, TarotAI } from '@slopesque/engines';
 import { CARD_GAME_NAMES } from '@slopesque/shared';
+import { tarotPause } from '@slopesque/shared/pacing';
 import { UserError } from '../../../errors.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
 import { Scores } from '../../../rooms/scores.service.js';
@@ -78,10 +79,9 @@ export class TarotGame implements CardGame {
     const c = rt.slots.cards;
     if (c.game === 'tarot' && rt.slots.tarot && rt.slots.tarot.phase !== 'done')
       throw new UserError('Une donne est en cours.');
-    await this.table.prepare(rt, 'tarot');
+    await this.table.seating.prepare(rt, 'tarot');
     const n = c.seats.length;
     c.game = 'tarot';
-    c.players = n;
     this.table.credit(rt);
     await this.table.dealing(rt);
     c.paid = {};
@@ -156,8 +156,12 @@ export class TarotGame implements CardGame {
         side = t.partner === t.taker ? 'seul contre 4' : `partenaire de ${await name(t.taker!)}`;
       await this.voice.say(rt, `${partner} joue ${Tarot.cardName(t.called!)} : ${side}.`);
     }
-    // the tables show it before the robots go on: the take (2 s), the called card (2,8 s), the trick taken (2 s)
-    const pause = before === 'bid' && t.taker ? 2.6 : 'call' in act ? 3.4 : 'play' in act && !t.trick.length ? 2.4 : 1;
+    // the tables show it before the robots go on: the take, the called card, the trick taken
+    const pause = tarotPause({
+      took: before === 'bid' && !!t.taker,
+      called: 'call' in act,
+      trickTaken: 'play' in act && !t.trick.length,
+    });
     await this.after(rt, turn, pause);
   }
 

@@ -12,7 +12,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 let answer: (r: UploadResult) => void = () => {};
 const usages: string[] = [];
-vi.mock('../../../app/net', () => ({
+vi.mock('../../../app/upload', () => ({
   upload: (usage: string) => (usages.push(usage), new Promise<UploadResult>(res => (answer = res))),
 }));
 vi.mock('../../../lib/image-file', () => ({

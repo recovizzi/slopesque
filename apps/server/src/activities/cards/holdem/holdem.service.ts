@@ -1,9 +1,10 @@
 // The Texas Hold'em (openspec: define-game-concept, Texas Hold'em): a game of hands until one seat has every chip, the
 // blinds going up at the host's pace, each place's points to the seat's last player; robots on the free seats. The
-// server waits for the tables' animations (ui/holdem-anim.ts) before the robots go on.
+// server waits for the tables' animations (web: features/cards/holdem/holdem-anim.tsx; durations in shared/pacing.ts) before the robots go on.
 import { Injectable } from '@nestjs/common';
 import { Holdem, HoldemAI, Table } from '@slopesque/engines';
 import { CARD_GAME_NAMES, cardsChoice, type HoldemRules } from '@slopesque/shared';
+import { HOLDEM_STREET_MS, holdemDealMs, holdemShowdownMs, robotPace } from '@slopesque/shared/pacing';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
@@ -93,10 +94,9 @@ export class HoldemGame implements CardGame {
       if (h.game.street !== 'showdown' || c.robot) throw new UserError('Une partie est en cours.');
       return this.next(rt);
     }
-    await this.table.prepare(rt, 'holdem');
+    await this.table.seating.prepare(rt, 'holdem');
     const n = c.seats.length;
     c.game = 'holdem';
-    c.players = n;
     this.table.credit(rt);
     await this.table.dealing(rt);
     c.paid = {};
@@ -152,12 +152,12 @@ export class HoldemGame implements CardGame {
       await this.table.emit(rt);
       return;
     }
-    // the tables show each step (ui/holdem-anim.ts, the same durations): the deal, a new card on the board, the showdown
-    const pace = delay / 900,
+    // the tables show each step (the same durations: pacing.ts): the deal, a new card on the board, the showdown
+    const pace = robotPace(delay),
       newHand = g.hand !== h.shownAt.hand,
       newCards = !newHand && g.street !== h.shownAt.street;
-    const dealMs = newHand ? g.inHand.length * 2 * 90 + 380 + 380 + 300 + (g.levelUp ? 1800 : 0) : 0;
-    const cardsMs = newCards ? 450 + 3 * 260 + 380 + 450 + 300 : 0;
+    const dealMs = newHand ? holdemDealMs(g.inHand.length, g.levelUp) : 0;
+    const cardsMs = newCards ? HOLDEM_STREET_MS : 0;
     h.shownAt = { hand: g.hand, street: g.street };
     this.table.restart(rt, g.turn, before);
     if (g.street === 'showdown' && g.result && h.handDone !== g.hand) {
@@ -193,15 +193,16 @@ export class HoldemGame implements CardGame {
       );
       c.seats = Table.settle(c.seats, this.table.botNames(rt)).seats;
     } else if (!g.over && g.street === 'showdown') {
-      // the hand shown a moment, then the next one
-      // gather, run out, read each pot (2 800 ms, also when the others folded), pay; then the pots and who took them
-      const r = g.result,
-        run = r && !r.uncontested && g.revealed ? 5 * 260 + 830 : 0;
-      const read = 450 + run + 2800 * Math.max(1, r?.awards.length ?? 0) + 650 + (!r || r.uncontested ? 1200 : 2000);
+      // the hand shown a moment (`holdemShowdownMs`), then the next one
+      const r = g.result;
+      const shown = holdemShowdownMs(
+        r && { uncontested: r.uncontested, awards: r.awards.length, out: r.out.length },
+        g.revealed,
+      );
       const go = async () => {
         if (rt.slots.holdem.game === g) await this.next(rt);
       };
-      this.table.schedule(rt, this.key, 'the next hand', go, pace * (read + 2000 * (r?.out.length ?? 0)));
+      this.table.schedule(rt, this.key, 'the next hand', go, pace * shown);
     } else if (g.turn) {
       const s = c.seats.find(x => x.id === g.turn);
       const ms = delay + pace * (dealMs + cardsMs);

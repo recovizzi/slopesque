@@ -10,7 +10,7 @@ import {
   setLockRatio,
   type Id,
 } from '@slopesque/draw';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import { mixLayers } from './mix';
 import { stepLayers } from './model';
 import { frameDoc } from '../store/levels';

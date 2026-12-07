@@ -5,7 +5,7 @@
 // shown and nothing changes.
 import { projectBytes, type DrawDocument } from '@slopesque/draw';
 import { funnel, type Base } from '../store/funnel';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import type { DrawBlobs } from '../types';
 
 /** `doc` (with the new blobs `added`) fits the profile's weight limit; false: its notice is shown. A result the

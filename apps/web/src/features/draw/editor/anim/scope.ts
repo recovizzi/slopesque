@@ -4,7 +4,7 @@
 // opening of a project); the brush and the eraser on an animated layer, « Mixer dans l'animation », « Durée… » and
 // the strip's « ⋯ » all take their frames from `scopeFrames`.
 import { framesOf, frameIndex, type DrawDocument, type Id } from '@slopesque/draw';
-import type { FrameKeys } from '../store/store';
+import type { FrameKeys } from '../store/state';
 import { selectedFrames } from './selection';
 
 export type Scope = 'frame' | 'selection' | 'all';

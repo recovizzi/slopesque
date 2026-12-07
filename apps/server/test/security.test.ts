@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Socket } from 'socket.io-client';
 import type { RoomState } from '@slopesque/shared';
-import { privateIp } from '../src/external/safe-fetch.js';
+import { privateIp } from '../src/external/private-ip.js';
 import { ask, dbUp, dial, refusal, startServer, type Server } from './support/server.js';
 
 let srv: Server;

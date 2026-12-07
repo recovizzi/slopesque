@@ -8,6 +8,7 @@
 import { useStore } from './store';
 import { APP_NAME } from './version';
 import { Avatar, Badge, cls, IconButton } from '../design';
+import { closePanel } from '../lib/ext';
 import type { UnreadBadge } from '../lib/unread';
 import { Rail } from '../features/apps/Rail';
 import { activityIcon, roomTip } from '../features/apps/room-info';
@@ -42,8 +43,15 @@ interface HeaderProps {
 }
 
 export function Header({ first, embed, unread, rail, onPlayers, onProfile }: HeaderProps) {
-  const { device, conn, insecure, account, room } = useStore();
-  const me = room && account ? room.members.find(m => m.id === account.id) : null;
+  const server = useStore(s => s.device.server),
+    roomKey = useStore(s => s.device.roomKey),
+    conn = useStore(s => s.conn),
+    insecure = useStore(s => s.insecure),
+    account = useStore(s => s.account),
+    inRoom = useStore(s => !!s.room),
+    me = useStore(s => (s.room && s.account ? s.room.members.find(m => m.id === s.account!.id) : null)),
+    railIcon = useStore(s => activityIcon(s.room)),
+    railTip = useStore(s => (s.room ? roomTip(s.room, rail?.call ?? null) : ''));
   return (
     <header className={cls('bar', conn === 'reconnecting' && 'is-reconnecting')}>
       <IconButton
@@ -62,7 +70,7 @@ export function Header({ first, embed, unread, rail, onPlayers, onProfile }: Hea
           </div>
         }
       />
-      {rail && room && <Rail roomIcon={activityIcon(room)} roomTip={roomTip(room, rail.call)} roomCall={rail.call} />}
+      {rail && inRoom && <Rail roomIcon={railIcon} roomTip={railTip} roomCall={rail.call} />}
       {conn === 'reconnecting' && (
         <Badge tone="wait" className="conn-state" role="status">
           Reconnexion…
@@ -73,7 +81,7 @@ export function Header({ first, embed, unread, rail, onPlayers, onProfile }: Hea
           tone="insecure"
           icon="lock"
           className="conn-insecure"
-          title={`${device.server} : le code et les messages circulent en clair`}
+          title={`${server} : le code et les messages circulent en clair`}
         >
           <span className="conn-text">Connexion non chiffrée</span>
         </Badge>
@@ -81,7 +89,7 @@ export function Header({ first, embed, unread, rail, onPlayers, onProfile }: Hea
       <div className="bar-spacer" />
       {!first && (
         <div className="header-tools">
-          {device.roomKey && <KeyBadge k={device.roomKey} />}
+          {roomKey && <KeyBadge k={roomKey} />}
           {account && (
             <Avatar
               name={account.name}
@@ -95,7 +103,7 @@ export function Header({ first, embed, unread, rail, onPlayers, onProfile }: Hea
           )}
         </div>
       )}
-      {embed && <IconButton icon="close" label="Fermer" onClick={() => parent.postMessage({ scd: 'close' }, '*')} />}
+      {embed && <IconButton icon="close" label="Fermer" onClick={closePanel} />}
     </header>
   );
 }

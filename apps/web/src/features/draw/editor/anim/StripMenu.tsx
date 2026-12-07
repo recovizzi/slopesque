@@ -6,9 +6,9 @@
 // `frameEntries`); then « Ordre » (Inverser, Aller-retour, Une image sur deux). It floats above its button, out of the
 // strip's glass (in <body>) but in its colours, its content's width (Floating fit hug), its first entry focused; an
 // entry closes it as it acts, a scope chosen leaves it open.
-import { useEffect, useRef, useState } from 'react';
-import { Floating, IconButton, Menu, MenuItem, MenuSection, Segmented } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useState } from 'react';
+import { FloatingMenu, IconButton, MenuItem, MenuSection, Segmented } from '../../../../design';
+import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { frameEntries, runFrameAction, type FrameEntry } from './actions';
 import { scopeTip } from './ScopeBadge';
 import { SCOPES, scopeFrames } from './scope';
@@ -16,12 +16,11 @@ import { rangeText } from './selection';
 
 export function StripMenu({ onDelay }: { onDelay: () => void }) {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useLevelDoc();
   const frame = useEditor(s => s.frame);
   const frameKeys = useEditor(s => s.frameKeys);
   const scope = useEditor(s => s.scope);
   const [at, setAt] = useState<HTMLElement | null>(null);
-  const box = useRef<HTMLDivElement>(null);
   const ids = scopeFrames(doc, scope, frame, frameKeys);
   const entries = frameEntries(doc, ids);
   const head = `${ids.length > 1 ? 'Images' : 'Image'} ${rangeText(doc, ids)}`;
@@ -29,9 +28,6 @@ export function StripMenu({ onDelay }: { onDelay: () => void }) {
   const order = entries.filter(e => e.group === 'order');
   const tail = entries.filter(e => e.action === 'keep' || e.action === 'delete');
   const scopes = SCOPES.map(o => ({ ...o }));
-  useEffect(() => {
-    if (at) box.current?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus();
-  }, [at]);
   const act = (f: () => void) => () => {
     setAt(null);
     f();
@@ -59,41 +55,33 @@ export function StripMenu({ onDelay }: { onDelay: () => void }) {
         onClick={e => setAt(at ? null : e.currentTarget)}
       />
       {at && (
-        <Floating
-          ref={box}
+        <FloatingMenu
           anchor={at}
           onClose={() => setAt(null)}
-          portal
-          fit
-          hug
+          label="Actions sur les images"
+          place="hug"
           maxW={340}
           maxH={440}
-          className="floating-menu"
-          onKeyDown={e => {
-            if (e.key === 'Escape') at.focus(); // before the Floating closes it
-          }}
         >
-          <Menu label="Actions sur les images" side="free">
-            <MenuSection title="Appliquer à">
-              <Segmented
-                menu
-                tone="glass"
-                size="xs"
-                options={scopes}
-                value={scope}
-                onChange={value => store.getState().set({ scope: value })}
-              />
-            </MenuSection>
-            <MenuSection title={head}>
-              {first.map(item)}
-              <MenuItem icon="clock" onClick={act(onDelay)}>
-                Durée…
-              </MenuItem>
-              {tail.map(item)}
-            </MenuSection>
-            <MenuSection title="Ordre">{order.map(item)}</MenuSection>
-          </Menu>
-        </Floating>
+          <MenuSection title="Appliquer à">
+            <Segmented
+              menu
+              tone="glass"
+              size="xs"
+              options={scopes}
+              value={scope}
+              onChange={value => store.getState().set({ scope: value })}
+            />
+          </MenuSection>
+          <MenuSection title={head}>
+            {first.map(item)}
+            <MenuItem icon="clock" onClick={act(onDelay)}>
+              Durée…
+            </MenuItem>
+            {tail.map(item)}
+          </MenuSection>
+          <MenuSection title="Ordre">{order.map(item)}</MenuSection>
+        </FloatingMenu>
       )}
     </>
   );

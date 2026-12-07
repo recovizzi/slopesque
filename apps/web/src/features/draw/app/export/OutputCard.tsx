@@ -4,7 +4,7 @@
 // room) greys the button and is said under the title.
 import type { ReactNode } from 'react';
 import { Button, cls, Icon, Meter, Note, Stack, type IconName } from '../../../../design';
-import { kilo } from './outputs';
+import { kilo, RENDER_FAILED } from './outputs';
 import type { Render } from './useRender';
 
 export interface OutputCardProps {
@@ -68,7 +68,7 @@ export function OutputCard(p: OutputCardProps) {
       {p.children}
       {failed && (
         <Note tone="danger" size="sm">
-          Le rendu a échoué.
+          {RENDER_FAILED}
         </Note>
       )}
       {p.render && p.limit !== undefined && !failed && (

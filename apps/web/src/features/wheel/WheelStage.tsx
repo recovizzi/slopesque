@@ -12,6 +12,7 @@ import { winnerText, type WheelItem } from './model';
 import { Wheel } from './Wheel';
 import { WheelEditor } from './WheelEditor';
 import { WheelLegend } from './WheelLegend';
+import { useInRoom } from '../../app/session';
 
 /** A hint under the actions, at the size of the text around it. */
 const Hint = ({ children }: { children: string }) => (
@@ -21,7 +22,7 @@ const Hint = ({ children }: { children: string }) => (
 );
 
 export function WheelStage() {
-  const room = useStore(s => s.room)!,
+  const room = useInRoom(),
     me = useStore(s => s.account)!.id,
     skew = useClockSkew();
   const wv = room.wheel,

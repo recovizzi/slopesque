@@ -5,6 +5,6 @@ import { useStore } from '../../app/store';
 
 export async function saveRooms(rooms: SavedRoom[]) {
   const st = useStore.getState();
-  if (st.account) st.set({ account: { ...st.account, rooms } });
+  if (st.account) st.setAccount({ ...st.account, rooms });
   await request('rooms:save', { rooms });
 }

@@ -17,6 +17,7 @@ const net = vi.hoisted(() => ({
   request: vi.fn(),
 }));
 vi.mock('../../app/net', () => net);
+vi.mock('./check', () => ({ checkCode: net.checkCode }));
 
 const CODE = 'ABCD-EFGH-JKLM-NPQR';
 const found = (over: Record<string, unknown> = {}) => ({

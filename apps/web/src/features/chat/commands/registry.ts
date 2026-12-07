@@ -15,6 +15,7 @@ import type {
   PlayedFormats,
 } from '@slopesque/shared';
 import type { Suggestion } from '../../../lib/emoji';
+import type { AppId } from '../../apps/catalog';
 
 /** Lower case, no accents, spaces for - and _: « Trou-du-Cul » → « trou du cul ». */
 export const norm = (s: string) =>
@@ -62,7 +63,7 @@ type AnySending = { [N in IntentName]: Sending<N> }[IntentName];
 export type CommandOutcome =
   | { do: 'note'; text: string }
   | { do: 'open'; window: CommandWindow }
-  | { do: 'apps'; app: string | null }
+  | { do: 'apps'; app: AppId | null }
   | ({ do: 'send' } & AnySending)
   | { do: 'scream'; emoji: string | null };
 

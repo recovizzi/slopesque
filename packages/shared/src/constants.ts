@@ -70,3 +70,6 @@ export const LIBRARY_LIMITS = { stickers: 60, emoji: 100 } as const;
 
 /** Storage room (openspec: data-retention, Place disponible). */
 export const STORAGE = { warnRatio: 0.9, refuseRatio: 0.98 } as const;
+
+/** The favourite GIFs an account keeps (the server refuses more, the panel keeps the most recent ones). */
+export const GIF_FAVORITES_MAX = 200;

@@ -7,8 +7,7 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { useStore } from '../../../app/store';
-import { NO_APPS } from '../../apps/model';
-import { useApps } from '../../apps/store';
+import { resetApps, useApps } from '../../apps/testing';
 import { useAppRequest } from '../../apps/open';
 import { proposalDataOf } from '../model';
 import { MessageList } from './MessageList';
@@ -49,8 +48,7 @@ function seed(me: string, ...messages: MessageView[]) {
 
 beforeEach(() => {
   localStorage.clear();
-  useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
-  useApps.getState().load('http://s|me');
+  resetApps('http://s|me');
 });
 afterEach(() => {
   useApps.getState().askClose('proposals');

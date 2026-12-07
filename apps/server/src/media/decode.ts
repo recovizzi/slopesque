@@ -40,21 +40,24 @@ const unreadable = () => new UserError(IMAGE_ERRORS.unreadable);
 async function heic(body: Buffer): Promise<Pixels> {
   const { default: libheif } = await import('libheif-js/wasm-bundle.js');
   const decoder = new libheif.HeifDecoder();
-  const images = decoder.decode(body);
   try {
-    const image = images.find(i => i.is_primary()) ?? images[0];
-    if (!image) throw unreadable();
-    const width = image.get_width(),
-      height = image.get_height();
-    if (!width || !height || width * height > MAX_PIXELS) throw unreadable();
-    const data = await new Promise<Uint8ClampedArray>((ok, ko) =>
-      image.display({ data: new Uint8ClampedArray(width * height * 4), width, height }, r =>
-        r ? ok(r.data) : ko(unreadable()),
-      ),
-    );
-    return { data: Buffer.from(data.buffer, data.byteOffset, data.byteLength), width, height, channels: 4 };
+    const images = decoder.decode(body); // throws on a file that is not a HEIC: the decoder is freed all the same
+    try {
+      const image = images.find(i => i.is_primary()) ?? images[0];
+      if (!image) throw unreadable();
+      const width = image.get_width(),
+        height = image.get_height();
+      if (!width || !height || width * height > MAX_PIXELS) throw unreadable();
+      const data = await new Promise<Uint8ClampedArray>((ok, ko) =>
+        image.display({ data: new Uint8ClampedArray(width * height * 4), width, height }, r =>
+          r ? ok(r.data) : ko(unreadable()),
+        ),
+      );
+      return { data: Buffer.from(data.buffer, data.byteOffset, data.byteLength), width, height, channels: 4 };
+    } finally {
+      for (const i of images) i.free();
+    }
   } finally {
-    for (const i of images) i.free();
     decoder.decoder.delete();
   }
 }

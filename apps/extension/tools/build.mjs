@@ -13,7 +13,7 @@ import path from 'node:path';
 import { buildSync } from 'esbuild';
 import { zipSync } from 'fflate';
 import { MUTE_COMMAND } from '@slopesque/shared/media-wire';
-import { SITES } from '../src/sites.js';
+import { ALL_SITES, TOGGLE_COMMAND } from '@slopesque/shared/panel-wire';
 
 const root = path.resolve(import.meta.dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -53,14 +53,14 @@ const manifest = {
   // the shortcut (changed in the browser's shortcuts page; Firefox: in the Extension tab too); « Couper le son », no
   // default key (the user picks one: add-sound-player)
   commands: {
-    'toggle-panel': { suggested_key: { default: 'Alt+Shift+S' }, description: `Ouvrir ou fermer ${name}` },
+    [TOGGLE_COMMAND]: { suggested_key: { default: 'Alt+Shift+S' }, description: `Ouvrir ou fermer ${name}` },
     [MUTE_COMMAND]: { description: `Couper le son de ${name}` },
   },
   // asked when « Rester ouvert sur toutes les pages » is turned on (panel-persistence), and by the Navigateur's own card
   // or « Afficher quand même », apart from its tracking (its frame shown even by a site refusing frames; add-browser-app,
   // design.md decision 12); given, the sound's scripts are registered at runtime (background.js → media-scripts.js;
   // add-sound-player): never static content_scripts, which would make this access required
-  optional_host_permissions: SITES,
+  optional_host_permissions: ALL_SITES,
   web_accessible_resources: [{ resources: ['app/*'], matches: ['<all_urls>'] }], // framed by the panel
   browser_specific_settings: {
     gecko: {

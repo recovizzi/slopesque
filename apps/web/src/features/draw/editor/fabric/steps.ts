@@ -20,13 +20,13 @@ export const recipeContext = (
 ): BuildContext => ({ ...base, anim: { doc: view, frame: recipe.frame?.id ?? null, onion: false, cells } });
 
 /** A step's object in its layer's local plane. */
-export function stepBuilt(step: RecipeStep, ctx: BuildContext): Built {
+function stepBuilt(step: RecipeStep, ctx: BuildContext): Built {
   // an evolving text's `reveal` and a « Fondu »'s two texts: build.ts asks the model (`drawnOfShown`, drawn.ts)
   return step.kind === 'comp' ? buildComp(step.layer, ctx, step.inner) : buildLayer(step.layer, ctx);
 }
 
 /** A step's object placed on its level's plane, with its layer's opacity and cache. */
-export function stepObject(step: RecipeStep, ctx: BuildContext): Built {
+function stepObject(step: RecipeStep, ctx: BuildContext): Built {
   const b = stepBuilt(step, ctx);
   place(b.obj, step.layer.t, b.centre);
   b.obj.set({ opacity: step.layer.opacity, objectCaching: effectCaching(step.layer) });

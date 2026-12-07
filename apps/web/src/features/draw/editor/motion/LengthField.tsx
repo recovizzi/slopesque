@@ -15,7 +15,7 @@ const UNITS: readonly { value: LengthUnit; label: string }[] = [
 /** A number in French (« 0,4 »). */
 export const frenchNumber = (n: number) => String(n).replace('.', ',');
 /** « 10 images/s », « 12,5 images/s ». */
-export const rateWords = (fps: number) => `${frenchNumber(fps)} images/s`;
+const rateWords = (fps: number) => `${frenchNumber(fps)} images/s`;
 /** The number written (a comma or a point; NaN: none). */
 const read = (text: string) => (text.trim() ? Number(text.trim().replace(',', '.')) : Number.NaN);
 

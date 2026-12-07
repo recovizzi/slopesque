@@ -7,7 +7,7 @@ import { DEFAULT_REACTIONS, pushRecent } from '../../lib/emoji';
 
 /** What failed, said under the chat (the store's `note`), to me only. */
 export const say = (r: { ok: true } | { ok: false; error: string }) => {
-  if (!r.ok) useStore.getState().set({ note: r.error });
+  if (!r.ok) useStore.getState().setNote(r.error);
 };
 
 /** A reaction to a message (again: taken back); it goes first in my recent ones. What fails is said under the chat,

@@ -3,8 +3,9 @@ import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { vi } from 'vitest';
 import type { Account } from '../../src/accounts/accounts.service.js';
-import type { RoomRt, RoomSlots, SocketData } from '../../src/rooms/room-rt.js';
-import type { Room } from '../../src/rooms/rooms.service.js';
+import { newRoomRt, type RoomRt } from '../../src/rooms/room-rt.js';
+import type { SocketData } from '../../src/realtime/socket-types.js';
+import type { Room } from '../../src/rooms/room-store.service.js';
 
 export function room(over: Partial<Room> = {}): Room {
   const at = new Date();
@@ -21,7 +22,7 @@ export function room(over: Partial<Room> = {}): Room {
 }
 
 export function playing(r: Room = room()): RoomRt {
-  return { room: r, seq: 0, members: new Map(), vote: null, notice: null, slots: {} as RoomSlots };
+  return newRoomRt(r);
 }
 
 export function account(name: string): Account {

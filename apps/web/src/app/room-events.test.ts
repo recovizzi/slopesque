@@ -1,0 +1,102 @@
+// The room's state under each event of the protocol (room-events.ts), the function alone: the room given is never
+// changed, the rest of it is the same objects.
+import { describe, expect, test } from 'vitest';
+import type { MessageView, Quote, RoomEvent } from '@slopesque/shared';
+import { member, roomState } from '../testing/room';
+import { applyRoomEvent, prependChatPage } from './room-events';
+
+const msg = (id: number, over: Partial<MessageView> = {}): MessageView => ({
+  id,
+  from: 'lea',
+  kind: 'text',
+  text: `m${id}`,
+  at: id,
+  reply: null,
+  reactions: {},
+  media: null,
+  preview: null,
+  data: null,
+  scope: null,
+  editedAt: null,
+  ...over,
+});
+const quote = (id: number, text: string): Quote => ({
+  id,
+  from: 'lea',
+  text,
+  kind: 'text',
+  gone: false,
+  expired: false,
+  removed: false,
+  mentions: [],
+});
+const chat = (...messages: MessageView[]) => ({ messages, hasMore: false, start: null, since: null });
+const ids = (list: readonly MessageView[]) => list.map(m => m.id);
+
+describe('the chat', () => {
+  test('a message is added once (the same id again: nothing)', () => {
+    const room = roomState({ chat: chat(msg(1)) });
+    const added = applyRoomEvent(room, { type: 'message', message: msg(2) });
+    expect(ids(added.chat.messages)).toEqual([1, 2]);
+    expect(applyRoomEvent(added, { type: 'message', message: msg(2, { text: 'autre' }) }).chat.messages).toBe(
+      added.chat.messages,
+    );
+    expect(ids(room.chat.messages)).toEqual([1]);
+  });
+  test('a message is removed, its reactions replaced, the message updated in its place', () => {
+    const room = roomState({ chat: chat(msg(1), msg(2), msg(3)) });
+    expect(ids(applyRoomEvent(room, { type: 'message-removed', id: 2 }).chat.messages)).toEqual([1, 3]);
+    const reacted = applyRoomEvent(room, { type: 'reactions', id: 2, reactions: { '👍': ['hugo'] } });
+    expect(reacted.chat.messages[1]!.reactions).toEqual({ '👍': ['hugo'] });
+    expect(reacted.chat.messages[0]).toBe(room.chat.messages[0]);
+    const updated = applyRoomEvent(room, { type: 'message-updated', message: msg(3, { text: 'neuf' }) });
+    expect(updated.chat.messages[2]!.text).toBe('neuf');
+  });
+  test('a message edited: in its place, its new quote over each reply to it', () => {
+    const reply = msg(2, { reply: quote(1, 'avant') });
+    const room = roomState({ chat: chat(msg(1), reply, msg(3)) });
+    const edited = msg(1, { text: 'après', editedAt: 5 });
+    const next = applyRoomEvent(room, { type: 'message-edited', message: edited, quote: quote(1, 'après') });
+    expect(next.chat.messages[0]).toBe(edited);
+    expect(next.chat.messages[1]!.reply).toEqual(quote(1, 'après'));
+    expect(next.chat.messages[2]).toBe(room.chat.messages[2]);
+  });
+});
+
+describe('the room', () => {
+  test('a member is added, then replaced in its place', () => {
+    const room = roomState({ members: [member({ id: 'lea' })] });
+    const added = applyRoomEvent(room, { type: 'member', member: member({ id: 'hugo' }) });
+    expect(added.members.map(m => m.id)).toEqual(['lea', 'hugo']);
+    const renamed = applyRoomEvent(added, { type: 'member', member: member({ id: 'lea', name: 'Léa B.' }) });
+    expect(renamed.members.map(m => m.name)).toEqual(['Léa B.', 'hugo']);
+  });
+  test('the host, the stickers, the emoji, the activity (with its scope), the three activities’ states', () => {
+    const room = roomState();
+    expect(applyRoomEvent(room, { type: 'host', hostId: 'hugo' }).hostId).toBe('hugo');
+    expect(applyRoomEvent(room, { type: 'stickers', stickers: [] }).stickers).toEqual([]);
+    expect(applyRoomEvent(room, { type: 'emoji', emoji: [] }).emoji).toEqual([]);
+    const act = applyRoomEvent(room, { type: 'activity', activity: { activity: 'wheel' }, scope: 'wheel:1' });
+    expect([act.activity, act.scope]).toEqual([{ activity: 'wheel' }, 'wheel:1']);
+    expect(applyRoomEvent(room, { type: 'disk', disk: room.disk }).disk).toBe(room.disk);
+    expect(applyRoomEvent(room, { type: 'wheel', wheel: room.wheel }).wheel).toBe(room.wheel);
+    expect(applyRoomEvent(room, { type: 'cards', cards: room.cards }).cards).toBe(room.cards);
+  });
+  test('the sequence number is not touched here', () => {
+    const room = roomState({ seq: 4 });
+    const e: RoomEvent = { type: 'host', hostId: null };
+    expect(applyRoomEvent(room, e).seq).toBe(4);
+  });
+});
+
+test('an older page goes before the messages, the ones already there left out', () => {
+  const room = roomState({ chat: { ...chat(msg(3), msg(4)), hasMore: true, start: 'purged', since: 7 } });
+  const next = prependChatPage(room, {
+    messages: [msg(1), msg(2), msg(3)],
+    hasMore: false,
+    start: 'begin',
+    since: null,
+  });
+  expect(ids(next.chat.messages)).toEqual([1, 2, 3, 4]);
+  expect([next.chat.hasMore, next.chat.start, next.chat.since]).toEqual([false, 'begin', null]);
+});

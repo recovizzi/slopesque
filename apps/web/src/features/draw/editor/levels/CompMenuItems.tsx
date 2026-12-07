@@ -9,14 +9,14 @@ import { composeRefusal, planFreeze, type Id, type Playback } from '@slopesque/d
 import { MenuItem, MenuSection, Segmented } from '../../../../design';
 import { measureText } from '../fonts/measure';
 import { MIX_REASONS } from '../layers/model';
-import { refusalLabel } from '../overlay/LimitNote';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { refusalReason } from '../overlay/refusals';
+import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { composeLayers, openComp, playCompAs } from './actions';
 import { freezeComp } from './bake';
 
 export function CompMenuItems({ ids, onDone }: { ids: readonly Id[]; onDone: () => void }) {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useLevelDoc();
   const profile = useEditor(s => s.profile);
   const level = useEditor(s => s.level);
   if (!profile.comp || !profile.animation) return null;
@@ -40,7 +40,7 @@ export function CompMenuItems({ ids, onDone }: { ids: readonly Id[]; onDone: () 
     );
   }
   const refusal = composeRefusal(doc, ids, level, profile);
-  const why = refusal && refusal.kind !== 'side' ? (refusalLabel(refusal) ?? 'Impossible ici') : null;
+  const why = refusal && refusal.kind !== 'side' ? refusalReason(refusal) : null;
   return (
     <MenuItem icon="layers" disabled={!!why} tip={why ?? undefined} onClick={go(() => composeLayers(store, ids))}>
       {ids.length > 1 ? 'Animer ensemble' : 'Animer ce calque'}
@@ -56,7 +56,7 @@ const PLAYBACKS: { value: Playback; label: string; title: string }[] = [
 /** The « Lecture » section of a composition's « ⋯ » (one composition chosen; nothing otherwise). */
 export function CompPlayback({ ids }: { ids: readonly Id[] }) {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useLevelDoc();
   const profile = useEditor(s => s.profile);
   const one = ids.length === 1 ? doc.layers.find(l => l.id === ids[0]) : undefined;
   if (!profile.comp || !profile.animation || one?.kind !== 'comp') return null;

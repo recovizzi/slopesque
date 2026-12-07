@@ -5,7 +5,7 @@
 import type { Asset, BlobId, Size } from '@slopesque/draw';
 import { blobId } from '../../../../lib/blob-id';
 
-export const PICTURE_QUALITY = 0.9;
+const PICTURE_QUALITY = 0.9;
 
 /** A picture as a work keeps it: its id, its bytes and its asset. */
 export interface KeptPicture {

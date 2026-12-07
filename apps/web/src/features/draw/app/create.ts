@@ -7,23 +7,18 @@
 import {
   emptyDocument,
   freeSizeFor,
+  type BlobId,
   type DrawDocument,
   type EditorProfile,
   type FormatKey,
   type Rgba,
 } from '@slopesque/draw';
 import {
-  addPicture,
-  addSvg,
   animatedSource,
-  compressPicture,
   createFabric,
-  keepImages,
-  layersNeeded,
-  keptSide,
-  measureText,
-  mixedSvg,
   placeAnimation,
+  placeRaster,
+  placeSvg,
   type Admitted,
   type DrawBlobs,
   type ReadAnimation,
@@ -65,28 +60,25 @@ export async function buildProject(
     if (placed.ok) return { doc: placed.doc, blobs: new Map([[src.asset.id, animation.read.file]]) };
   }
   if (!picture) return { doc, blobs: new Map() };
-  const canvas = { width: doc.canvas.width, height: doc.canvas.height };
+  const current = () => doc;
+  // the picture goes under the animated layer a new animated project starts with, which takes no room from it
+  const under = { index: 0, taken: 0 };
+  const none = { doc, blobs: new Map<BlobId, Blob>() };
   if (picture.vector) {
-    // its texts and its embedded pictures too (they are layers of the project)
-    const pictures = await keepImages(picture.vector.images, canvas, profile.limits.side, Infinity);
-    if (layersNeeded(picture.vector, pictures) > profile.limits.layers) {
-      // more layers than the work holds: mixed into one (décision 40), by an off-screen renderer of its own
-      const kit = createFabric();
-      try {
-        const mixed = await mixedSvg(
-          { doc, profile, renderer: kit.renderer, blobs: new Map() },
-          picture.vector,
-          pictures,
-        );
-        if (mixed) return { doc: mixed.doc, blobs: new Map(mixed.blobs) };
-      } finally {
-        kit.renderer.dispose();
-      }
-    }
-    const added = addSvg(doc, picture.vector, pictures.kept, profile, measureText, 0);
-    return added.ok ? { doc: added.doc, blobs: new Map(pictures.blobs) } : { doc, blobs: new Map() };
+    // its texts and its embedded pictures too (they are layers of the project); more than the work holds: mixed into
+    // one (décision 40), by an off-screen renderer of its own
+    const placed = await placeSvg(
+      current,
+      picture.vector,
+      profile,
+      () => {
+        const kit = createFabric();
+        return { renderer: kit.renderer, blobs: new Map(), release: () => kit.renderer.dispose() };
+      },
+      under,
+    );
+    return placed.result.ok ? { doc: placed.result.doc, blobs: new Map(placed.blobs) } : none;
   }
-  const kept = await compressPicture(picture.blob, keptSide(canvas, profile.limits.side));
-  const added = addPicture(doc, kept, picture.rotation, profile, 0);
-  return added.ok ? { doc: added.doc, blobs: new Map([[kept.id, kept.blob]]) } : { doc, blobs: new Map() };
+  const { result, blobs } = await placeRaster(current, picture.blob, picture.rotation, profile, under);
+  return result.ok ? { doc: result.doc, blobs } : none;
 }

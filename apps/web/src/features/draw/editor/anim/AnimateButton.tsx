@@ -1,4 +1,4 @@
-// The round « Animer » of a still project (bottom right, with the zoom and the grid; animation.md § 2.5): the frame
+// The round « Animer » of a still project (bottom right, with the zoom and the grid): the frame
 // strip comes, with an empty animated layer to draw in frame by frame (anim/animate.ts). Only when the profile
 // animates.
 import { IconButton } from '../../../../design';

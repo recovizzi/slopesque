@@ -14,11 +14,10 @@ const AT = 400;
 type Styled = Pick<TextLayer, 'font' | 'size' | 'weight' | 'italic'>;
 
 /** The CSS `font` of a text (at its size, or another one). */
-export const fontCss = (l: Styled, size = l.size) =>
-  `${l.italic ? 'italic ' : ''}${l.weight} ${size}px ${fontStack(l.font)}`;
+const fontCss = (l: Styled, size = l.size) => `${l.italic ? 'italic ' : ''}${l.weight} ${size}px ${fontStack(l.font)}`;
 
 /** A text's lines, as Fabric splits them. */
-export const textLines = (text: string) => text.split(/\r?\n/);
+const textLines = (text: string) => text.split(/\r?\n/);
 
 let context: OffscreenCanvasRenderingContext2D | null | undefined;
 const measuring = () =>

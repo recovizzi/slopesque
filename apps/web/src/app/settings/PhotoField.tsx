@@ -1,7 +1,8 @@
 // Profil: my photo in this room (or my letter), the Thumb's round ✕ to remove it, a button to choose one (cut square
 // by the server; the old one deleted).
 import { useRef, useState } from 'react';
-import { request, upload } from '../net';
+import { request } from '../net';
+import { upload } from '../upload';
 import { useStore } from '../store';
 import { Avatar, Button, Field, FileInput, Thumb } from '../../design';
 

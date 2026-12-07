@@ -1,7 +1,7 @@
 // GIFs (openspec: chat-activity, Fournisseurs de GIF; external-services): KLIPY, then GIPHY, then KLIPY with ads as a
-// fallback chain (design.md decision 19), the
-// keys on the server only; a search and its next pages stay with one provider; results kept in Redis (search 1 h,
-// trending 15 min) for every player; a failing provider is skipped 5 min. Without any key the window says so.
+// fallback chain (design.md decision 19), the keys on the server only; a search and its next pages stay with one
+// provider; results kept in Redis (search 1 h, trending 15 min) for every player; a failing provider is skipped 5 min.
+// Without any key the window says so.
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 import { gifRefOf, isGifUrl, RETENTION, type GifPage, type GifRef } from '@slopesque/shared';
@@ -101,7 +101,7 @@ async function getJson<S extends z.ZodType>(url: string, schema: S): Promise<z.i
 
 // ads: asked only with the key « avec pub », the last of the chain. Those flagged (type « ad ») are hidden and the page
 // is filled from the next results (more requests if needed, the cursor = KLIPY page × 1000 + its items already used);
-// a result not flagged can't be told apart: it is shown. (2026-11-19: no ad sent yet, the same results with both keys.)
+// a result not flagged can't be told apart: it is shown.
 const AD = {
   'ad-min-width': '50',
   'ad-max-width': '380',
@@ -173,10 +173,10 @@ const klipy = (key: string, ads: boolean, onAd: (ad: object) => void): Provider 
     async fetch(q, page) {
       if (ads) return fillWithoutAds(raw, q, page);
       const { list, hasNext } = await raw(q, page + 1);
-      const items = list
-        .filter(x => x?.type !== 'ad')
-        .map(klipyItem)
-        .filter((x): x is GifRef => !!x);
+      const items = list.flatMap(x => {
+        const gif = x?.type === 'ad' ? null : klipyItem(x);
+        return gif ? [gif] : [];
+      });
       return { items, next: hasNext ? page + 1 : null };
     },
   };
@@ -193,11 +193,11 @@ const giphy = (key: string): Provider => ({
       ...(q ? { q, lang: 'fr' } : {}),
     });
     const j = await getJson(`https://api.giphy.com/v1/gifs/${q ? 'search' : 'trending'}?${params}`, GiphyAnswer);
-    const items = (j.data ?? [])
-      .map((x): GifRef | null => {
-        const f = x?.images?.fixed_width;
-        return f?.url
-          ? {
+    const items = (j.data ?? []).flatMap((x): GifRef[] => {
+      const f = x?.images?.fixed_width;
+      return f?.url
+        ? [
+            {
               id: String(x?.id),
               provider: 'GIPHY',
               url: f.webp || f.url,
@@ -205,10 +205,10 @@ const giphy = (key: string): Provider => ({
               h: Number(f.height) || 150,
               title: String(x?.title || 'GIF'),
               original: gifOriginal(x?.images?.original?.url),
-            }
-          : null;
-      })
-      .filter((x): x is GifRef => !!x);
+            },
+          ]
+        : [];
+    });
     const p = j.pagination;
     const more = p ? p.offset + p.count < Math.min(p.total_count ?? 0, 4999) : items.length === PER_PAGE;
     return { items, next: more ? page + 1 : null };
@@ -262,7 +262,7 @@ export class GifService {
         return out;
       } catch (e) {
         const err = e as ProviderError;
-        failure = err.kind === 'refused' && failure !== 'down' ? 'refused' : (err.kind ?? 'down');
+        failure = err.kind ?? 'down';
         const what = err.kind === 'refused' ? 'clé refusée' : 'pas de réponse';
         this.log.warn(`${p.name} : ${what} (${err.message}) ; essai du suivant`);
         await this.cache.set(`gif:down:${p.name}`, true, RETENTION.failedLookup);

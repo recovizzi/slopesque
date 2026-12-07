@@ -1,5 +1,5 @@
 // Opening Dessin with a picture (openspec add-draw-app, « API des applications », design decision 10): the viewer's
-// pencil and Texte riche's « Modifier dans Dessin » (M3) send this request through the apps' one mechanism; Dessin
+// pencil and Texte riche's « Modifier dans Dessin » send this request through the apps' one mechanism; Dessin
 // takes it (useAppRequest) and opens its creation window with the picture, at the angle it was viewed. Its `back`, the
 // return path (« Répondre à Léa avec ce dessin »), stays with the project it makes while Dessin is open: the export
 // window puts it first.

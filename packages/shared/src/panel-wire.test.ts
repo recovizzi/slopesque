@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { isPanelMedia, isPanelState, KEEP_ALIVE_MS, panelLife, type PanelLife, type Timers } from './panel-wire.js';
+import {
+  ALL_SITES,
+  isPanelClose,
+  isPanelMedia,
+  isPanelMediaMessage,
+  isPanelState,
+  KEEP_ALIVE_MS,
+  PANEL_CLOSE,
+  panelLife,
+  STORAGE_KEYS,
+  TOGGLE_COMMAND,
+  type PanelLife,
+  type PanelMessage,
+  type Timers,
+} from './panel-wire.js';
 
 /** Timers driven by hand: `advance(ms)` runs what is due. */
 function clock() {
@@ -165,5 +179,38 @@ describe('the messages', () => {
     expect(isPanelState({ type: 'slp-panel', panel: 'a1', kept: 'yes' })).toBe(false);
     expect(isPanelState({ type: 'other', panel: 'a1', kept: true })).toBe(false);
     expect(isPanelState(null)).toBe(false);
+  });
+});
+
+describe('the words shared with the extension', () => {
+  // the extension's service worker and scripts read these names on the device the player already has: a change is a
+  // break of the contract, not a rename
+  it('are the ones the installed extensions use', () => {
+    expect(STORAGE_KEYS).toEqual({
+      device: 'slp-device',
+      seen: 'slp-seen',
+      persist: 'slp-persist',
+      open: 'slp-open',
+      frameSites: 'slp-frame-sites',
+    });
+    expect(ALL_SITES).toEqual(['https://*/*', 'http://*/*']);
+    expect(TOGGLE_COMMAND).toBe('toggle-panel');
+  });
+  it('the panel messages of the app: close and media', () => {
+    const close: PanelMessage = { scd: 'close' };
+    const media: PanelMessage = { scd: 'media', media: 'playing' };
+    expect(JSON.stringify([close, media])).toBe('[{"scd":"close"},{"scd":"media","media":"playing"}]');
+    expect(PANEL_CLOSE).toEqual(close);
+    expect([isPanelClose(close), isPanelClose(media), isPanelClose(null), isPanelClose({ scd: 'x' })]).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
+    expect([
+      isPanelMediaMessage(media),
+      isPanelMediaMessage({ scd: 'media', media: 'loud' }),
+      isPanelMediaMessage(close),
+    ]).toEqual([true, false, false]);
   });
 });

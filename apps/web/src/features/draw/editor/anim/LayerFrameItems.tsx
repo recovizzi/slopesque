@@ -5,7 +5,7 @@
 // composition: flattened after a confirmation, levels/bake.ts).
 import { addedStamps, type DrawDocument, type Id } from '@slopesque/draw';
 import { MenuItem } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { frameMenu, mixInto, spanOff, spanOn } from './layer-frames';
 import { rememberReapply } from './reapply';
 import { scopeFrames } from './scope';
@@ -14,7 +14,7 @@ import { flattenComp } from '../levels/bake';
 
 export function LayerFrameItems({ ids, onDone }: { ids: readonly Id[]; onDone: () => void }) {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useLevelDoc();
   const profile = useEditor(s => s.profile);
   const frame = useEditor(s => s.frame);
   const frameKeys = useEditor(s => s.frameKeys);

@@ -3,12 +3,13 @@
 // l'en-tête » (a switch, on by default), the access to every site the Navigateur's sound needs (given, or a button to give
 // it: the Navigateur's own request), the games' sound effects (soon: SON-002), a switch greyed out.
 import { Badge, Button, Field, IconButton, Note, Switch, VolumeGauge } from '../../design';
+import { useSitesAccess } from '../../app/site-access';
 import { inExtension } from '../../lib/ext';
-import { askBypass, useBypass } from '../browser/bypass';
+import { askSitesAccess } from '../../lib/site-access';
 import { useSound } from './store';
 
 function SitesAccess() {
-  const given = useBypass(null); // the state only: no rule put in place from here
+  const given = useSitesAccess();
   if (!inExtension()) return <Note>Seulement dans l’extension.</Note>;
   return (
     <div className="snd-set-access">
@@ -25,7 +26,7 @@ function SitesAccess() {
           : 'Sans lui, le son des pages ouvertes n’est ni vu ni réglé.'}
       </span>
       {!given && (
-        <Button variant="ghost" size="sm" icon="globe" onClick={() => void askBypass()}>
+        <Button variant="ghost" size="sm" icon="globe" onClick={() => void askSitesAccess()}>
           Autoriser l’accès aux sites
         </Button>
       )}

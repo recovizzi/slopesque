@@ -209,7 +209,7 @@ export function effectEventProblems(files, read) {
     .flatMap(f => effectEventCalls(read(f)).map(p => `${f}:${p}`));
 }
 
-// ---- 13: « reduce motion » read in one place (lib/motion.ts)
+// ---- 14: « reduce motion » read in one place (lib/motion.ts)
 const REDUCED_MOTION = /\bmatchMedia\(\s*[^)]*prefers-reduced-motion/g;
 export function reducedMotionProblems(files, read) {
   const out = [];

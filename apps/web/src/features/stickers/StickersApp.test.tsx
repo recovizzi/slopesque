@@ -14,13 +14,11 @@ vi.mock('../../app/net', () => ({
     calls.push([name, body]);
     return Promise.resolve({ ok: true, value: null });
   },
-  upload: () => Promise.resolve({ ok: false, error: 'non' }),
 }));
+vi.mock('../../app/upload', () => ({ upload: () => Promise.resolve({ ok: false, error: 'non' }) }));
 
 const { useStore } = await import('../../app/store');
-const { useApps } = await import('../apps/store');
-const { NO_APPS } = await import('../apps/model');
-const { forget } = await import('../apps/memory');
+const { resetApps, useApps } = await import('../apps/testing');
 const { onChatInsert } = await import('../chat/insert');
 const { StickersApp } = await import('./StickersApp');
 const { openLibrary } = await import('./open');
@@ -62,9 +60,7 @@ function setRoom(stickers: StickerView[], emoji: EmojiView[]) {
 beforeEach(() => {
   calls.length = 0;
   localStorage.clear();
-  useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
-  forget('http://s|me', 'stickers'); // the tab, the orders, the sheet of the test before
-  useApps.getState().load('http://s|me');
+  resetApps('http://s|me');
   useApps.getState().launch('stickers');
   useStore.setState({ account: account({ id: 'lea', name: 'Léa' }), conn: 'ok' });
   setRoom(

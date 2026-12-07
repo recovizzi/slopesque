@@ -1,4 +1,4 @@
-// The GIF worker (design.md § 9 « Encoder », animation.md § 1.3): gifenc (MIT, pure JS — no WebAssembly, the
+// The GIF worker (design.md § 9 « Encoder »): gifenc (MIT, pure JS — no WebAssembly, the
 // extension's CSP) in a file of the bundle, loaded only when a GIF is asked for. One palette for the whole animation,
 // computed on sample frames (one in eight: no flicker from frame to frame, half the work), 256 colours with a 1-bit
 // alpha; every frame mapped to it — dithered (Floyd–Steinberg, dither.ts: the default) or to the nearest colour

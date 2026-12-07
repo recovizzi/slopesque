@@ -12,6 +12,8 @@ import { account, roomState } from '../../../../testing/room';
 const calls: [string, unknown][] = [];
 vi.mock('../../../../app/net', () => ({
   request: (name: string, body: unknown) => (calls.push([name, body]), Promise.resolve({ ok: true, value: null })),
+}));
+vi.mock('../../../../app/upload', () => ({
   upload: (usage: string, file: File) => {
     calls.push(['upload', { usage, type: file.type, size: file.size }]);
     return Promise.resolve({ ok: true, value: { id: 'm-1' } });

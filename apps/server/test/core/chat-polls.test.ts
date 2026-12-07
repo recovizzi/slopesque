@@ -85,7 +85,12 @@ describe('a poll posted in the chat', () => {
     await vi.advanceTimersByTimeAsync(180_000);
     expect(stored.get(id)!.closed).toBe(true);
     expect(voice.say).not.toHaveBeenCalled();
-    expect(chat.send).toHaveBeenCalledWith(rt.room.id, null, expect.stringContaining('terminé'), null, 'system');
+    expect(chat.send).toHaveBeenCalledWith({
+      roomId: rt.room.id,
+      authorId: null,
+      text: expect.stringContaining('terminé'),
+      kind: 'system',
+    });
   });
 
   it('a failing close is logged and tried again; a message gone drops the poll', async () => {

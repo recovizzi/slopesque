@@ -7,7 +7,7 @@ import { describe, expect, test } from 'vitest';
 import { storeOf } from '../test/docs';
 import { evolving } from '../test/levels';
 import { frameDoc, rootDoc } from './levels';
-import type { EditorStore } from './store';
+import type { EditorStore } from './state';
 
 const layerOf = (doc: DrawDocument, id: string): Layer => doc.layers.find(l => l.id === id)!;
 

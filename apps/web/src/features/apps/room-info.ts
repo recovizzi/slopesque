@@ -10,9 +10,9 @@ import {
   type RoomState,
 } from '@slopesque/shared';
 import type { IconName } from '../../design';
+import { ACTIVITY_ICONS } from '../activity-picker/icons';
 import { voteOf } from '../chat/model';
 
-type Activity = RoomState['activity']['activity'];
 /** What of the room's state this reads (a RoomState is one). */
 export interface RoomLike {
   me: string;
@@ -22,19 +22,9 @@ export interface RoomLike {
   chat: { messages: readonly Pick<MessageView, 'kind' | 'data'>[] };
 }
 
-const ICON: Record<Activity, IconName> = {
-  chat: 'chat',
-  disk: 'halfDisk',
-  wheel: 'wheel',
-  cards: 'cards',
-};
-
-/** An activity's icon by its key (a sound source of an activity: features/sound/owner.ts); unknown: `play`. */
-export const activityIconOf = (key: string): IconName => (key in ICON ? ICON[key as Activity] : 'play');
-
 /** The room's activity's icon (the chat's before a room is open). */
 export const activityIcon = (room: Pick<RoomLike, 'activity'> | null): IconName =>
-  ICON[room?.activity.activity ?? 'chat'];
+  ACTIVITY_ICONS[room?.activity.activity ?? 'chat'];
 
 /** The room's activity as the tooltip says it: « Chat », « Demi-disque · Amphithéâtre », « Tarot à 4 ». */
 export function activityLabel(room: Pick<RoomLike, 'activity' | 'cards'>): string {

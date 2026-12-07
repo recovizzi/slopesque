@@ -21,7 +21,7 @@ import {
   type Palette,
   type Rgba,
 } from '@slopesque/draw';
-import type { ChosenStroke } from '../store/store';
+import type { ChosenStroke } from '../store/state';
 import { chosenStroke } from '../tools/ink-pick';
 
 /** What a colour chosen applies to: the chosen layers, and the ink stroke chosen inside its layer (the brush's). */

@@ -7,11 +7,11 @@ import { useEffect, type RefObject } from 'react';
 import { addLayer, editText, removeLayers, TEXT_MAX } from '@slopesque/draw';
 import type { Written } from './engine/types';
 import { useEditor } from './store/context';
-import type { EditorStore } from './store/store';
+import type { EditorStore } from './store/state';
 import { frameDoc } from './store/levels';
 
 /** The operation a writing ends with; true when the document changed (or was asked to). */
-export function commitWritten(store: EditorStore, w: Written): boolean {
+function commitWritten(store: EditorStore, w: Written): boolean {
   const s = store.getState();
   const doc = frameDoc(s);
   const { layer } = w;

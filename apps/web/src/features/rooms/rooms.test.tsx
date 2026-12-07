@@ -13,6 +13,7 @@ import { ServerField } from '../account/ServerField';
 
 const net = vi.hoisted(() => ({ join: vi.fn(), request: vi.fn() }));
 vi.mock('../../app/net', () => net);
+vi.mock('../../app/room-session', () => ({ join: net.join }));
 
 const ROOMS = [
   { key: 'ABCD-EFGH', name: 'Les amis', pending: false },

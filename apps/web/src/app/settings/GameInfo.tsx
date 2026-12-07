@@ -2,10 +2,10 @@
 // host's choice on the right — read only; a long choice goes on its own line.
 import type { ReactNode } from 'react';
 import { ACTIVITY_NAMES, CARD_GAME_NAMES, DISK_MODE_NAMES, cardGameOf, type RoomState } from '@slopesque/shared';
-import { useStore } from '../store';
 import { ACT_HELP, GAME_HELP, LEVEL_NAMES } from './texts';
 import { Avatar, Badge, Note } from '../../design';
 import { DeckInfo } from '../../features/decks/DeckChoices';
+import { useInRoom } from '../session';
 
 type Row = [label: string, help: string, value: ReactNode];
 
@@ -85,7 +85,7 @@ function rowsOf(room: RoomState): Row[] {
 }
 
 export function GameInfo() {
-  const room = useStore(s => s.room)!,
+  const room = useInRoom(),
     act = room.activity.activity,
     host = room.members.find(m => m.id === room.hostId);
   const rows: Row[] = [['Activité', ACT_HELP[act]!, ACTIVITY_NAMES[act]], ...rowsOf(room)];

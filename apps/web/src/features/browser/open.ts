@@ -5,11 +5,10 @@
 // click's first call (design.md, decision 3); once answered, the card of the access to every site is due
 // (`bypassOffered`, decision 12).
 import { readAddress } from '../../lib/address';
-import { appMemory } from '../apps/api';
 import { openApp } from '../apps/open';
+import { APP, ASKED, BYPASS_OFFERED } from './memory';
 import { askTracking, trackState } from './tracking';
 
-export const APP = 'web';
 /** An address to open, and its http fallback (null: none). */
 export interface OpenRequest {
   url: string;
@@ -22,7 +21,7 @@ declare module '../apps/open' {
 }
 
 /** The card of the access to every site, due (the tracking's request answered, either way). */
-export const offerSites = () => appMemory(APP, 'bypassOffered', false).set(true);
+export const offerSites = () => BYPASS_OFFERED.set(true);
 
 /** Asks for the tracking when it was never asked (while the app is open) and isn't given: first in a click. Once
  *  answered, the access to every site is offered. */
@@ -35,8 +34,7 @@ export function askOnce(asked: boolean, setAsked: (v: boolean) => void): Promise
 
 /** A chat link opened in the Navigateur (the app opened, or shown, on it). Called from a click. */
 export function openInBrowser(url: string) {
-  const asked = appMemory(APP, 'asked', false);
-  void askOnce(asked.get(), asked.set);
+  void askOnce(ASKED.get(), ASKED.set);
   const a = readAddress(url);
   openApp(APP, a?.ok ? { url: a.url, fallback: a.fallback } : { url, fallback: null });
 }

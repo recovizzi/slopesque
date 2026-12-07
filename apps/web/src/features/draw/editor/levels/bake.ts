@@ -30,24 +30,15 @@ import type { RenderedPicture } from '../engine/types';
 import { measureText } from '../fonts/measure';
 import { withinBudget } from '../import/budget';
 import { levelDoc, rootDoc } from '../store/levels';
-import type { EditorStore } from '../store/store';
+import { askEditor } from '../store/ask';
+import type { EditorStore } from '../store/state';
 import type { DrawBlobs } from '../types';
-
-/** What the confirmation says, and its answer. */
-export interface BakeAsk {
-  title: string;
-  text: string;
-  /** « 24 images, ≈ 6,2 Mo ». */
-  figures: string;
-  confirm: string;
-  answer(yes: boolean): void;
-}
 
 /** A bake to make: its job, the view its recipes are drawn in, the words of its confirmation, and its result. */
 interface Bake {
   job: RenderJob;
   view: DrawDocument;
-  words: Pick<BakeAsk, 'title' | 'text' | 'confirm'>;
+  words: { title: string; text: string; confirm: string };
   apply(pictures: RenderedAsset[]): { doc: DrawDocument; id: Id | null };
 }
 
@@ -66,18 +57,7 @@ export const figuresText = (frames: number, bytes: number) =>
 
 /** The answer of the confirmation (the window: levels/BakeConfirm.tsx). */
 function ask(store: EditorStore, words: Bake['words'], figures: string): Promise<boolean> {
-  return new Promise(resolve =>
-    store.setState({
-      bake: {
-        ...words,
-        figures,
-        answer: yes => {
-          store.setState({ bake: null });
-          resolve(yes);
-        },
-      },
-    }),
-  );
+  return askEditor<boolean>(store, answer => ({ kind: 'bake', ...words, figures, answer }));
 }
 
 async function run(store: EditorStore, make: (view: DrawDocument) => Bake | null): Promise<boolean> {

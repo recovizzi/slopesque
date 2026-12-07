@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { SCORE_NAMES, scoreKey } from '@slopesque/shared';
 import { UserError } from '../errors.js';
 import { Activities } from './activities.service.js';
+import { RoomEvents } from './room-events.js';
 import { RoomMembers } from './room-members.service.js';
 import type { RoomRt } from './room-rt.js';
 import { activityOf, requireHost } from './room-rules.js';
@@ -15,6 +16,7 @@ export class Scores {
     private readonly activities: Activities,
     private readonly members: RoomMembers,
     private readonly voice: RoomVoice,
+    private readonly events: RoomEvents,
   ) {}
 
   /** A player's points in one game's ranking (its scoreKey). */
@@ -30,7 +32,7 @@ export class Scores {
     if (!key) throw new UserError("Cette activité n'a pas de classement.");
     await this.members.clearScores(rt.room.id, key);
     await this.activities.of(activityOf(rt).activity)?.reset?.(rt);
-    for (const m of await this.members.list(rt)) await this.members.emit(rt, m.id); // the absent ones too
+    for (const member of await this.members.list(rt)) this.events.emit(rt, { type: 'member', member }); // the absent ones too
     await this.voice.say(rt, `Le classement ${SCORE_NAMES[key]} est remis à zéro (le palmarès est gardé).`);
   }
 }

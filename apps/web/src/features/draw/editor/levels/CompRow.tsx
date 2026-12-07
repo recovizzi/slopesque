@@ -4,7 +4,7 @@
 // sautées » (it changes faster than its parent) — the model's `compCoverage`.
 import { compCoverage, spanIndices, type Layer } from '@slopesque/draw';
 import { cssVars } from '../../../../design';
-import { useDoc } from '../store/context';
+import { useLevelDoc } from '../store/context';
 
 /** The note of a composition's bar: « coupée » (its frames past its place are among those never shown: the note
  *  says why), else « 3 images sautées » (it changes faster than its parent), else nothing. */
@@ -15,7 +15,7 @@ export function compNote(c: { cut: boolean; skipped: number }): string | null {
 
 /** A composition's parts of its span bar (anim/SpanBar.tsx), placed on the bar of `n` frames. */
 export function CompMarks({ layer }: { layer: Layer }) {
-  const doc = useDoc();
+  const doc = useLevelDoc();
   const n = doc.timeline?.frames.length ?? 0;
   if (layer.kind !== 'comp' || n < 2) return null;
   const c = compCoverage(doc, layer);

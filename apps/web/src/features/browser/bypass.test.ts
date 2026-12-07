@@ -32,10 +32,12 @@ vi.stubGlobal('chrome', {
 });
 afterAll(() => void vi.unstubAllGlobals());
 
-const { MARK, askBypass, bypassReady, bypassRule, installBypass } = await import('./bypass');
+const { bypassReady, bypassRule, installBypass } = await import('./bypass');
+const { askSitesAccess } = await import('../../lib/site-access');
+const MARK = 'slp-frame-sites';
 const { askTracking } = await import('./tracking');
-const { APP, askOnce } = await import('./open');
-const { appMemory } = await import('../apps/api');
+const { askOnce } = await import('./open');
+const { ASKED, BYPASS_OFFERED } = await import('./memory');
 beforeEach(() => {
   request.mockClear();
   answer = true;
@@ -67,21 +69,21 @@ test('put in place for the tab (replacing its previous one), removed by the func
 
 test('the access to every site asked alone; given, marked as the Navigateur’s; refused, not', async () => {
   answer = false;
-  expect(await askBypass()).toBe(false);
+  expect(await askSitesAccess()).toBe(false);
   expect(request).toHaveBeenLastCalledWith({ origins: ['https://*/*', 'http://*/*'] });
   expect(stored.has(MARK)).toBe(false);
   answer = sites = true;
-  expect(await askBypass()).toBe(true);
+  expect(await askSitesAccess()).toBe(true);
   expect(stored.get(MARK)).toBe(true);
   sites = false; // withdrawn (the browser's settings): no longer marked once seen
   answer = false;
-  await askBypass();
+  await askSitesAccess();
   expect(stored.has(MARK)).toBe(false);
 });
 
 test('the tracking asked alone (never with the sites); its answer, either way, makes the access’s card due', async () => {
-  const offered = appMemory(APP, 'bypassOffered', false),
-    asked = appMemory(APP, 'asked', false);
+  const offered = BYPASS_OFFERED,
+    asked = ASKED;
   await askTracking();
   expect(request).toHaveBeenLastCalledWith({ permissions: ['webNavigation'] });
   expect(offered.get()).toBe(false); // asked directly: no card (only through askOnce)

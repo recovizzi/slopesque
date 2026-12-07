@@ -1,6 +1,6 @@
 // The panel's network, faked for a component test: `vi.mock('<…>/app/net', () => import('<…>/testing/net').then(m =>
 // m.fakeNet))`. Every request is recorded in `sent` and answered with `answerWith`'s reply (a success without value
-// by default); an upload is refused. A test empties `sent` and restores the reply with `resetNet()` before each case.
+// by default). A test empties `sent` and restores the reply with `resetNet()` before each case.
 export interface Sent {
   ev: string;
   body: unknown;
@@ -25,6 +25,4 @@ export const fakeNet = {
     sent.push({ ev, body });
     return Promise.resolve(reply);
   },
-  upload: () => Promise.resolve({ ok: false, error: 'non' }),
-  toggleGifFavorite: () => {},
 };

@@ -1,7 +1,7 @@
 // The tomato thrown at a player's photo: it bursts and leaves a stain that runs.
 import { C } from './palette';
 import { make, rand, span, svg, wait, type FxLayer, type Who } from './layer';
-import { arrive, debris, glyph, play, shake } from './strike-kit';
+import { arrive, debris, glyph, play, shake } from './strike';
 
 /** A tomato's stain: an uneven blob, its lighter heart, seeds and drops around (seeded at random each time). */
 function stainSvg(id: string) {
@@ -104,7 +104,7 @@ export async function tomato(layer: FxLayer, w: Who) {
     d.style.setProperty('--d', `${rand(0.05, 0.11) * S}px`);
     return d;
   };
-  debris(s, 0, 0, 12, drop, P * 1.05, 560, { up: P * 0.25 });
+  debris(s, { at: [0, 0], count: 12, bit: drop, dist: P * 1.05, ms: 560, up: P * 0.25 });
   void shake(s, P * 0.035, 200);
   void play(
     s.face,

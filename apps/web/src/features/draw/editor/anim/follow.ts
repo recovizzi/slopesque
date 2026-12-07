@@ -4,7 +4,7 @@
 // its animated layer chosen (spec draw-app « Une animation depuis zéro »).
 import { sameLevel, type DrawDocument, type Id } from '@slopesque/draw';
 import { levelDoc } from '../store/levels';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import { followFrames } from './selection';
 
 /** The layers chosen when the editor opens: the top animated layer of an animated document, else none. */

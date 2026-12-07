@@ -6,16 +6,16 @@ import { Disk, hueColor } from '@slopesque/engines';
 import { useServerNow } from '../../app/hooks';
 import { request } from '../../app/net';
 import { usePlayers } from '../../app/players';
-import { useStore } from '../../app/store';
 import { Dot, Note, StageHead, StageLayout, Timer } from '../../design';
 import { formatDuration } from '../../lib/time';
 import { AmphiBoard } from './AmphiBoard';
 import { DiskActions, type Send } from './DiskActions';
 import { DiskBoard } from './DiskBoard';
 import { amphiMarks, canPick, diskRays, modeOf, roleOf, seatLost, type Painter } from './round-model';
+import { useInRoom } from '../../app/session';
 
 export function DiskStage() {
-  const room = useStore(s => s.room)!,
+  const room = useInRoom(),
     players = usePlayers(),
     me = players.me;
   const d = room.disk;

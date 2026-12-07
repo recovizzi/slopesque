@@ -3,7 +3,7 @@
 // host of the Texte riche (add-proposals-app).
 import { Module } from '@nestjs/common';
 import { ChatModule } from '../../chat/chat.module.js';
-import { MessagesModule } from '../../chat/messages.module.js';
+import { MessagesModule } from '../../messages/messages.module.js';
 import { MediaModule } from '../../media/media.module.js';
 import { RealtimeModule } from '../../realtime/realtime.module.js';
 import { ChatDocs } from './chat-docs.service.js';

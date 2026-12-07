@@ -4,7 +4,7 @@
 import { Module } from '@nestjs/common';
 import { AccountsModule } from './accounts/accounts.module.js';
 import { CacheModule } from './cache/cache.module.js';
-import { MessagesModule } from './chat/messages.module.js';
+import { MessagesModule } from './messages/messages.module.js';
 import { ConfigModule } from './config/config.module.js';
 import { DbModule } from './db/db.module.js';
 import { MediaModule } from './media/media.module.js';

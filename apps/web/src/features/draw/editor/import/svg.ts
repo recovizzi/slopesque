@@ -34,7 +34,7 @@ export interface SvgDrawing {
 }
 
 /** `bytes`: the file's text, its embedded pictures included (they weigh a third more in base64). */
-export const SVG_LIMITS = { bytes: 16 * 1024 * 1024, paths: 2000, nodes: 20_000, least: 1024, most: 2048 };
+const SVG_LIMITS = { bytes: 16 * 1024 * 1024, paths: 2000, nodes: 20_000, least: 1024, most: 2048 };
 export const SVG_ERRORS = {
   unreadable: 'Ce SVG ne se lit pas.',
   heavy: 'Ce SVG est trop détaillé pour Dessin.',
@@ -103,7 +103,7 @@ function drawnBox(paths: readonly Path[], images: readonly SvgImage[]) {
 }
 
 /** The SVG's drawing from its root (sanitised): what it holds centred, its size; or why it can't be one. */
-export function drawingOf(root: Element): SvgDrawing | { error: string } {
+function drawingOf(root: Element): SvgDrawing | { error: string } {
   const place = frame(root);
   const { paths, texts, images, ignored } = walkSvg(root, place?.matrix ?? IDENTITY_MATRIX);
   const nodes = paths.reduce((n, p) => n + p.subpaths.reduce((m, s) => m + s.nodes.length, 0), 0);

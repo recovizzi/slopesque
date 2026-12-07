@@ -5,8 +5,8 @@ import { vi } from 'vitest';
 import type { ChatPollView, Intent, MessageView, RoomEvent } from '@slopesque/shared';
 import { ChatPolls } from '../../src/activities/poll/chat-poll.service.js';
 import { PollDrafts } from '../../src/activities/poll/poll-drafts.service.js';
-import { ChatService } from '../../src/chat/chat.service.js';
-import type { StoredChatPoll } from '../../src/chat/message-views.js';
+import { MessageStore } from '../../src/messages/message-store.service.js';
+import type { StoredChatPoll } from '../../src/db/schema.js';
 import { DB } from '../../src/db/db.module.js';
 import { RoomEvents } from '../../src/rooms/room-events.js';
 import { RoomMembers } from '../../src/rooms/room-members.service.js';
@@ -31,7 +31,7 @@ export async function setup(opts: { online?: string[]; members?: number; rows?: 
   const state = { live: true as boolean, online: opts.online ?? ['h', 'a', 'b', 'c', 'd'], active: opts.active };
   let next = 1;
   const stored = new Map<number, StoredChatPoll>();
-  /** A poll's message as ChatService gives it (only its id is read: its view is set per player). */
+  /** A poll's message as MessageStore gives it (only its id is read: its view is set per player). */
   const message = (id: number): MessageView => ({
     id,
     from: null,
@@ -78,7 +78,7 @@ export async function setup(opts: { online?: string[]; members?: number; rows?: 
     providers: [
       ChatPolls,
       { provide: DB, useValue: db },
-      { provide: ChatService, useValue: chat },
+      { provide: MessageStore, useValue: chat },
       {
         provide: RoomRegistry,
         useValue: {

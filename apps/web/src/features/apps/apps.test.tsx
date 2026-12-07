@@ -5,7 +5,8 @@ import { act, cleanup, render, renderHook, screen } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { memoryKey } from '../../lib/app-memory';
-import { useAppDot, useAppMemory } from './api';
+import { appSlot, useAppDot, useAppSlot } from './api';
+import { isRecord, isString } from './guards';
 import { AppDialogs } from './AppDialogs';
 import { AppsStage } from './AppsStage';
 import { Launcher } from './Launcher';
@@ -64,10 +65,13 @@ test('Escape closes the launcher, not while a confirmation is asked', async () =
   expect(useApps.getState().launcher).toBe(false); // opening the Sondage closed the launcher
 });
 
+const TEXT_DRAFT = appSlot('poll', 'draft', '', isString);
+const OBJECT_DRAFT = appSlot('poll', 'draft', { q: '' }, (v): v is { q: string } => isRecord(v) && isString(v.q));
+
 test('the ✕ asks first; closing the app shown brings the room back and forgets its memory', async () => {
   const user = userEvent.setup();
   act(() => useApps.getState().launch('poll'));
-  const memory = renderHook(() => useAppMemory('poll', 'draft', ''));
+  const memory = renderHook(() => useAppSlot(TEXT_DRAFT));
   act(() => memory.result.current[1]('Où on mange ?'));
   expect(memory.result.current[0]).toBe('Où on mange ?');
   render(<Shell />);
@@ -173,12 +177,12 @@ test('an app out of the foreground for a week closes by itself, its memory freed
 
 test('the Sondage keeps its settings and draft while the app stays open, even through a reload', () => {
   useApps.getState().launch('poll');
-  const { result } = renderHook(() => useAppMemory('poll', 'draft', { q: '' }));
+  const { result } = renderHook(() => useAppSlot(OBJECT_DRAFT));
   act(() => result.current[1]({ q: 'Pizza ?' }));
   cleanup();
   useApps.setState({ ...NO_APPS, scope: '', dots: {} }); // the panel reloads: only the device remembers
   useApps.getState().load(SCOPE);
   expect(ids()).toEqual(['poll']);
-  const again = renderHook(() => useAppMemory('poll', 'draft', { q: '' }));
+  const again = renderHook(() => useAppSlot(OBJECT_DRAFT));
   expect(again.result.current[0]).toEqual({ q: 'Pizza ?' });
 });

@@ -5,7 +5,7 @@ import { FULL_PROFILE, QUICK_SWATCHES, type DrawDocument, type ShapeLayer } from
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { EditorContext } from '../store/context';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import { storeOf, withRects } from '../test/docs';
 
 import { ColourBar } from './ColourBar';

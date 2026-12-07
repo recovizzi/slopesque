@@ -3,7 +3,6 @@
 // et emoji app, where a sticker is deleted: openspec add-stickers-app).
 import { createContext, use, type ReactNode } from 'react';
 import type { StickerView } from '@slopesque/shared';
-import { useStore } from '../../../app/store';
 import {
   Button,
   Choice,
@@ -20,6 +19,7 @@ import {
 import { openLibrary } from '../../stickers/open';
 import { fmtSize } from '../model';
 import type { Attachments } from './useAttachments';
+import { useRoomStickers } from '../../../app/session';
 
 // the chat is the stage: a panel is the top of the stage's bottom band while it shows (the Toasts stand above it)
 const FloorContext = createContext(false);
@@ -147,7 +147,7 @@ function UploadPanel({ files }: { files: Attachments }) {
 }
 
 function StickerPanel({ onClose, onPick }: { onClose: () => void; onPick: (st: StickerView) => void }) {
-  const list = useStore(s => s.room?.stickers ?? []);
+  const list = useRoomStickers();
   const head = (
     <PanelHead
       title="Stickers du salon"

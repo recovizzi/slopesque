@@ -4,7 +4,7 @@
 // (`flash`, drawn by the thumbnails) and their number said (« 13 images »). It stays until the next change.
 import { useEffect } from 'react';
 import { Button, Glass, IconButton } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { alsoOptions, flashWords, runReapply } from './reapply';
 import { rangeText, selectedFrames } from './selection';
 
@@ -12,7 +12,7 @@ const FLASH_MS = 1500;
 
 export function AlsoChip({ narrow }: { narrow: boolean }) {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useLevelDoc();
   const reapply = useEditor(s => s.reapply);
   const flash = useEditor(s => s.flash);
   const frame = useEditor(s => s.frame);
@@ -44,7 +44,7 @@ export function AlsoChip({ narrow }: { narrow: boolean }) {
           toutes
         </Button>
       )}
-      <IconButton icon="close" label="Fermer" size="sm" onClick={() => store.setState({ reapply: null })} />
+      <IconButton icon="close" label="Fermer" size="sm" onClick={() => store.getState().set({ reapply: null })} />
       {said && <span role="status">{said}</span>}
     </Glass>
   );

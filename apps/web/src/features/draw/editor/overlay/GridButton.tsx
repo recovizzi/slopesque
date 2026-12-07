@@ -3,17 +3,10 @@
 // goes round the three settings (commands.ts). The choice is the document's view: kept with the project.
 import { useState } from 'react';
 import { setView, type DrawDocument } from '@slopesque/draw';
-import { IconButton, Menu, MenuItem, Popover, type IconName } from '../../../../design';
+import { IconButton, Menu, MenuItem, Popover } from '../../../../design';
 import { useEditor, useEditorStore } from '../store/context';
 import { frameDoc } from '../store/levels';
-
-type Grid = DrawDocument['view']['grid'];
-
-export const GRID_CHOICES: readonly { grid: Grid; icon: IconName; label: string; tip: string }[] = [
-  { grid: 'off', icon: 'gridOff', label: 'Aucune grille', tip: 'Grille : aucune' },
-  { grid: 'hidden', icon: 'magnet', label: 'Grille invisible', tip: 'Grille invisible, aimantée' },
-  { grid: 'visible', icon: 'grid', label: 'Grille visible', tip: 'Grille visible, aimantée' },
-];
+import { GRID_CHOICES } from './grid';
 
 export function GridButton() {
   const store = useEditorStore();

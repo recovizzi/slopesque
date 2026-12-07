@@ -7,7 +7,7 @@ import { loadOpenApps, saveOpenApps } from '../../lib/app-memory';
 import { runHousekeeping } from './housekeep';
 import { forget } from './memory';
 import { close, idle, NO_APPS, opening, restore, show, toRoom, type AppsState } from './model';
-import { APPS, openable } from './registry';
+import { APPS, openable } from './catalog';
 
 export type AppsAsk = { kind: 'close'; id: string } | { kind: 'sixth'; id: string; oldest: string };
 
@@ -66,7 +66,7 @@ export const useApps = create<AppsStore>((set, get) => {
       if (scope === get().scope) return;
       set({ ...restore(scope ? loadOpenApps(scope) : null, openable), scope, dots: {}, ask: null, launcher: false });
       get().sweep();
-      if (scope) void runHousekeeping(APPS);
+      if (scope) void runHousekeeping(APPS.map(a => a.id));
     },
     launch: id => {
       if (!openable(id)) return;

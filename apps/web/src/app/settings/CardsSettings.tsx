@@ -1,4 +1,4 @@
-// Partie, cards: moved here from App.tsx unchanged (the cards' own rewrite, task 3.2/3.3, takes it over).
+// Partie (cards): the game, its number of players and the Tarot tricks, in the settings tab.
 import {
   CARD_GAMES,
   CARD_PLAYERS,
@@ -15,6 +15,7 @@ import { useStore } from '../store';
 import { Button, Checkbox, ConfirmDialog, Field, Note, Select } from '../../design';
 import { DeckChoices } from '../../features/decks/DeckChoices';
 import { GAME_HELP, seatOptions, tooFewNote } from './texts';
+import { useInRoom } from '../session';
 
 const BOT_LEVELS = {
   coinche: [
@@ -37,7 +38,7 @@ const BOT_LEVELS = {
 /** Partie (cards): the game first, then its number of players (the values each game allows; robots complete the
  *  free seats, from the next deal), and the Tarot's won tricks shown or not. */
 export function CardsSettings() {
-  const room = useStore(s => s.room)!,
+  const room = useInRoom(),
     me = useStore(s => s.account)?.id,
     fail = useStore(s => s.fail),
     host = room.hostId === me;

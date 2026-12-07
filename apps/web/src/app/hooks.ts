@@ -2,11 +2,12 @@
 // the chat opened on a vote that starts outside the Chat activity, the chat's unread count on the drawer's button, the
 // last message seen for the extension icon's badge; and the server's time, for every feature.
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
-import type { RoomState } from '@slopesque/shared';
 import { useNow } from '../design';
 import { setPickerTheme } from '../features/chat/emoji/picker';
+import { roomCall } from '../features/apps/room-info';
 import { openVote } from '../features/chat/model';
 import type { Device } from '../lib/device';
+import { closePanel } from '../lib/ext';
 import { markIconSeen } from '../lib/icon-seen';
 import { away, onAway } from '../lib/panel-shown';
 import { lastMessageId, NO_BADGE, unreadBadge, unreadTally } from '../lib/unread';
@@ -66,7 +67,7 @@ export function useShellEscape(
   const onEscape = useEffectEvent(() => {
     if (codeModal) closeCode();
     else if (right) closeRight();
-    else if (embed) parent.postMessage({ scd: 'close' }, '*');
+    else if (embed) closePanel();
   });
   // on `window`, after the document: every layered piece of the design library (useEscape) and the features' own
   // menus have taken the key by then and marked it handled; what is left is the panel's
@@ -77,12 +78,12 @@ export function useShellEscape(
     };
     addEventListener('keydown', k);
     return () => removeEventListener('keydown', k);
-  }, [codeModal, right]);
+  }, []);
 }
 
 /** A vote starts outside the Chat activity: the chat opens on it (the left drawer). */
-export function useVoteOpensChat(room: RoomState | null, activity: string, openChat: () => void) {
-  const open = (room ? openVote(room.chat.messages)?.id : undefined) ?? 0;
+export function useVoteOpensChat(activity: string, openChat: () => void) {
+  const open = useStore(s => (s.room ? openVote(s.room.chat.messages)?.id : undefined) ?? 0);
   const seen = useRef(0);
   const onVote = useEffectEvent(openChat);
   useEffect(() => {
@@ -98,15 +99,24 @@ export function useVoteOpensChat(room: RoomState | null, activity: string, openC
  *  its Chat tab, or the Chat activity: the chat is the page). The last message seen is kept while it is, per room
  *  (another room's messages never count). */
 export function useUnreadChat(seen: boolean, inGame: boolean) {
-  const room = useStore(s => s.room),
+  // the chat's own parts, not the room: a card played or a wheel turned does not render the shell
+  const messages = useStore(s => s.room?.chat.messages),
+    me = useStore(s => s.room?.me),
+    key = useStore(s => s.room?.room.key ?? ''),
     mode = useStore(s => s.device.notify);
-  const key = room?.room.key ?? '',
-    last = lastMessageId(room?.chat.messages ?? []);
+  const last = lastMessageId(messages ?? []);
   const [mark, setMark] = useState({ key, since: last });
   // adjusted while rendering (not in an effect): the mark follows the chat while it is seen, and a new room starts seen
   if (mark.key !== key || (seen && mark.since !== last)) setMark({ key, since: last });
-  if (seen || !room || mark.key !== key) return NO_BADGE;
-  return unreadBadge(unreadTally(room.chat.messages, room.me, mark.since), mode, inGame);
+  if (seen || !messages || me === undefined || mark.key !== key) return NO_BADGE;
+  return unreadBadge(unreadTally(messages, me, mark.since), mode, inGame);
+}
+
+/** Why the room needs me while I'm in an app (features/apps/room-info.ts roomCall): « à toi de jouer », « un vote
+ *  t'attend », « on te mentionne » (`mentioned`: the chat's badge says so); null outside an app. A phrase, so the
+ *  shell renders when it changes, not at each event of the room. */
+export function useRoomCall(app: boolean, mentioned: boolean) {
+  return useStore(s => (app && s.room ? roomCall(s.room, mentioned) : null));
 }
 
 /** The extension icon's badge counts from what the panel showed last (openspec add-unread-badge, « Bulle de l'icône »):

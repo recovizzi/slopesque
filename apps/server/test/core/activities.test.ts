@@ -75,7 +75,7 @@ class NotAnActivity {}
 
 /** The room's present members, as the registry says them. */
 const registry = { provide: RoomRegistry, useValue: { connected: () => ['here-1', 'here-2'] } };
-const at = (activity: string) => playing(room({ rules: { activity: { activity } } }));
+const at = (activity: string) => playing(room({ rules: { activity: { activity } as ActivityChoice } }));
 
 async function activities(...found: (new () => object)[]) {
   const module = await Test.createTestingModule({

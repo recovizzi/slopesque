@@ -1,6 +1,6 @@
-// The fist that knocks a player's photo out (see strike-kit.ts for the shared pieces).
+// The fist that knocks a player's photo out (see strike.ts for the shared pieces).
 import { span, wait, type FxLayer, type Who } from './layer';
-import { arrive, debris, glyph, play, shake, spikes } from './strike-kit';
+import { arrive, debris, glyph, play, shake, spikes } from './strike';
 
 export async function hit(layer: FxLayer, w: Who) {
   const s = layer.spot(w),
@@ -21,7 +21,14 @@ export async function hit(layer: FxLayer, w: Who) {
     { duration: 560, easing: 'cubic-bezier(.55,0,.85,.35)' },
   );
   spikes(s, -P * 0.42, 0, P * 0.9);
-  debris(s, -P * 0.3, 0, 4, () => span('fx-star', '✦'), P * 0.9, 520, { spread: [-2.4, 2.4] });
+  debris(s, {
+    at: [-P * 0.3, 0],
+    count: 4,
+    bit: () => span('fx-star', '✦'),
+    dist: P * 0.9,
+    ms: 520,
+    spread: [-2.4, 2.4],
+  });
   void shake(s, P * 0.06);
   void play(
     fist,

@@ -2,7 +2,7 @@
 // The chosen layer keeps the grab (openspec add-draw-motion, decision 24): a small rectangle chosen under a big one —
 // a press within the small one's bounds takes it (the canvas's target finding, canvas.ts `grabFirst`; the Points
 // tool, probe.ts `grabLayer`), even where the big one lies above; outside them, the top-most layer there, as before;
-// nothing chosen, or the chosen one on top: Fabric's own choice. (Inside a composition: the e2e, draw/round5.mjs.)
+// nothing chosen, or the chosen one on top: Fabric's own choice. (Inside a composition: the drawing's e2e suite.)
 import { Point, Rect } from 'fabric';
 import { makeShape, type DrawDocument } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';

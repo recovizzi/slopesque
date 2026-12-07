@@ -2,12 +2,12 @@
 // photo, presence, social credit (in the Chat activity) and role; the host can hand over the role.
 import type { MemberView } from '@slopesque/shared';
 import { usePlayers } from '../../app/players';
-import { useStore } from '../../app/store';
 import { Crown, IconButton, List, Note, PlayerRow, ScrollArea } from '../../design';
 import { CreditBadge } from '../credit/Credit';
+import { useInRoom } from '../../app/session';
 
 export function People({ onGiveHost }: { onGiveHost: (m: MemberView) => void }) {
-  const room = useStore(s => s.room)!;
+  const room = useInRoom();
   const { me, isMe, isHost } = usePlayers();
   const list = [...room.members].sort((a, b) => Number(isHost(b.id)) - Number(isHost(a.id)) || a.joinedAt - b.joinedAt);
   return (

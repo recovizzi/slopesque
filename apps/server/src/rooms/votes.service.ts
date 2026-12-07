@@ -1,11 +1,10 @@
 // Votes launched from the chat (openspec: chat-activity, Votes dans le chat): one at a time per room, its message
 // rewritten at each vote, decided at its end (2 minutes, or everyone voted); the votes a restart left open are
 // cancelled at start. What an accepted vote does belongs to whoever launches its kind, registered in its onModuleInit:
-// ActivitySwitch (activity), the card table (kick). /hote launches no vote (RoomHost); the messages of the host votes
-// launched before stay readable (a closed vote's card reads its label and result, never its kind).
+// ActivitySwitch (activity), the card table (kick). /hote launches no vote (RoomHost).
 import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { castVote, closeVote, startVote, type Vote, type VoteKind } from '@slopesque/engines';
-import { ChatService } from '../chat/chat.service.js';
+import { MessageStore } from '../messages/message-store.service.js';
 import { UserError } from '../errors.js';
 import { RoomEvents } from './room-events.js';
 import { RoomRegistry } from './room-registry.js';
@@ -20,7 +19,7 @@ export class Votes implements OnModuleInit, OnModuleDestroy {
   private readonly outcomes = new Map<VoteKind, Outcome>();
 
   constructor(
-    private readonly chat: ChatService,
+    private readonly chat: MessageStore,
     private readonly rooms: RoomRegistry,
     private readonly events: RoomEvents,
   ) {}

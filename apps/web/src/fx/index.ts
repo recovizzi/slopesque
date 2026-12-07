@@ -1,7 +1,6 @@
 // The visual effects of /effet (openspec: chat-activity, Effets visuels), as they arrive from the server (its « fx »
 // channel): each played on the layer over the game area. A new effect: a function of (layer, effect) here.
-import type { EffectView } from '@slopesque/shared';
-import { useStore } from '../app/store';
+import type { EffectView, RoomState } from '@slopesque/shared';
 import { confetti } from './confetti';
 import { firework } from './firework';
 import { reducedMotion } from '../lib/motion';
@@ -12,10 +11,12 @@ import { hit } from './hit';
 import { tomato } from './tomato';
 
 let layer: FxLayer | null = null;
+/** The room as it is now (read again on every frame: a player may sit elsewhere meanwhile). */
+let roomNow: () => RoomState | null = () => null;
 
 /** His place at a card table, when the game is a card game and he sits there (his photo on the table). */
 function seatAvatar(user: string) {
-  const room = useStore.getState().room;
+  const room = roomNow();
   if (room?.activity.activity !== 'cards') return null;
   const seat = room.cards.seats.find(s => s.user === user);
   const el = seat ? document.querySelector<HTMLElement>(`.cg-seat[data-seat="${CSS.escape(seat.id)}"] .avatar`) : null;
@@ -31,20 +32,27 @@ const STILL: Record<EffectView['kind'], string> = {
   screamer: '😱',
 };
 
-export function playEffect(e: EffectView) {
-  const room = useStore.getState().room;
-  if (!room) return;
+/** How each kind of effect plays: a new kind is a new line here (the type says so). `who`: the target, when there is one. */
+const PLAY: Record<EffectView['kind'], (layer: FxLayer, e: EffectView, who: Who | null) => void> = {
+  firework: layer => void firework(layer),
+  confetti: (layer, e) => void confetti(layer, e.hue),
+  screamer: (layer, e) => e.pic && void screamer(layer, e.pic),
+  hit: (layer, _, who) => who && void hit(layer, who),
+  tomato: (layer, _, who) => who && void tomato(layer, who),
+  hammer: (layer, _, who) => who && void hammer(layer, who),
+};
+
+/** Plays an effect on the layer (`room`: where the room is now, read when the effect looks for a player's place). */
+export function playEffect(e: EffectView, room: () => RoomState | null) {
+  roomNow = room;
+  const now = room();
+  if (!now) return;
   layer ??= new FxLayer(seatAvatar);
-  const m = e.target ? room.members.find(x => x.id === e.target) : null;
+  const m = e.target ? now.members.find(x => x.id === e.target) : null;
   const who: Who | null = m ? { id: m.id, name: m.name, hue: m.hue, photo: m.photo } : null;
   if (reducedMotion()) {
     void still(layer, e.kind === 'screamer' && e.pic?.kind === 'emoji' ? e.pic.src : STILL[e.kind]);
     return;
   }
-  if (e.kind === 'firework') void firework(layer);
-  else if (e.kind === 'confetti') void confetti(layer, e.hue);
-  else if (e.kind === 'screamer' && e.pic) void screamer(layer, e.pic);
-  else if (who && e.kind === 'hit') void hit(layer, who);
-  else if (who && e.kind === 'tomato') void tomato(layer, who);
-  else if (who && e.kind === 'hammer') void hammer(layer, who);
+  PLAY[e.kind](layer, e, who);
 }

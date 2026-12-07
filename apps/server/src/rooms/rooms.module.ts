@@ -4,10 +4,11 @@
 // between them.
 import { Module } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
-import { MessagesModule } from '../chat/messages.module.js';
+import { MessagesModule } from '../messages/messages.module.js';
 import { MediaModule } from '../media/media.module.js';
 import { SocketModule } from '../realtime/socket-server.js';
 import { Activities } from './activities.service.js';
+import { AdminNoticeBus } from './admin-notice-bus.js';
 import { ActivitySwitch } from './activity-switch.service.js';
 import { RoomEvents } from './room-events.js';
 import { RoomMembers } from './room-members.service.js';
@@ -16,7 +17,17 @@ import { RoomVoice } from './room-voice.service.js';
 import { Scores } from './scores.service.js';
 import { Votes } from './votes.service.js';
 
-const CORE = [RoomEvents, RoomMembers, RoomVoice, Scores, RoomRegistry, Votes, Activities, ActivitySwitch];
+const CORE = [
+  AdminNoticeBus,
+  RoomEvents,
+  RoomMembers,
+  RoomVoice,
+  Scores,
+  RoomRegistry,
+  Votes,
+  Activities,
+  ActivitySwitch,
+];
 
 @Module({ imports: [MessagesModule, MediaModule, DiscoveryModule, SocketModule], providers: CORE, exports: CORE })
 export class RoomsModule {}

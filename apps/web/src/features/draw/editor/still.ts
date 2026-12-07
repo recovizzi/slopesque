@@ -16,6 +16,10 @@ export function stillBox(doc: DrawDocument): Rect {
   return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : board;
 }
 
+/** WebP's quality for the pictures the editor encodes: an animation's frames, a mixed or pixelised layer (the same as
+ *  the panel's still pictures). */
+export const PICTURE_QUALITY = 0.92;
+
 /** The scale of a still: its longest side at most `maxSide` (never enlarged). */
 export const stillScale = (box: Rect, maxSide: number | null) =>
   maxSide === null ? 1 : Math.min(1, maxSide / Math.max(box.w, box.h));

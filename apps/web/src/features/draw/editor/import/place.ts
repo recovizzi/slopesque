@@ -39,7 +39,7 @@ export function addPicture(
 }
 
 /** Paths scaled by `k` around their origin, their strokes' widths too. */
-export const scalePaths = (items: readonly Path[], k: number): Path[] =>
+const scalePaths = (items: readonly Path[], k: number): Path[] =>
   items.map(p => ({
     ...p,
     subpaths: transformSubpaths(p.subpaths, [k, 0, 0, k, 0, 0]),

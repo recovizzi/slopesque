@@ -8,9 +8,10 @@ import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { cls, Dot, Field, Note, ScrollArea, Select, Stack, useNow } from '../../design';
 import * as Pal from './model';
+import { useInRoom } from '../../app/session';
 
 export function Palmares() {
-  const room = useStore(s => s.room)!,
+  const room = useInRoom(),
     me = useStore(s => s.account)!.id;
   const act = room.activity.activity;
   // the game being played

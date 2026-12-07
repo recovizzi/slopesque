@@ -1,7 +1,8 @@
 // What the window's outputs ask of the chat and the library (openspec add-draw-app, design.md § 15): the pipes already
 // there — `upload`, `chat:media`, `addPending` of the Stickers et emoji app — with their limits and their refusals said
 // as they come. Each returns the error to say, or null once done.
-import { request, upload } from '../../../../app/net';
+import { request } from '../../../../app/net';
+import { upload } from '../../../../app/upload';
 import type { Pending } from '../../../stickers/model';
 import { addPending } from '../../../stickers/actions';
 

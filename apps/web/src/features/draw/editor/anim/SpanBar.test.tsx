@@ -4,14 +4,14 @@
 import { spanIndices } from '@slopesque/draw';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { EditorContext, useDoc } from '../store/context';
+import { EditorContext, useLevelDoc } from '../store/context';
 import { animated } from '../test/anim';
 import { plus, storeOf, withRects } from '../test/docs';
 import { SpanBar } from './SpanBar';
 
 /** The row: the layer read from the store, as the layers panel does. */
 function Row({ id }: { id: string }) {
-  const layer = useDoc().layers.find(l => l.id === id);
+  const layer = useLevelDoc().layers.find(l => l.id === id);
   return layer ? <SpanBar layer={layer} /> : null;
 }
 

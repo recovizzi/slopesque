@@ -19,7 +19,7 @@ import {
 import type { ToolContext } from '../tools/types';
 
 /** One stroke as an ink element on the canvas' plane (what a stamp keeps). */
-export function strokeElement(ctx: ToolContext<object>, stroke: Omit<InkStroke, 'id'>): Layer {
+function strokeElement(ctx: ToolContext<object>, stroke: Omit<InkStroke, 'id'>): Layer {
   const ink = makeInk(ctx.doc(), transformAt(0, 0));
   return { ...ink, strokes: [{ id: newId(), ...stroke }] };
 }

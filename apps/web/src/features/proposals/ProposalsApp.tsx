@@ -9,24 +9,26 @@ import type { MemberView } from '@slopesque/shared';
 import { onProposal } from '../../app/proposal-live';
 import { useStore } from '../../app/store';
 import { Button, EmptyState, LoadingState, Note, ScrollArea } from '../../design';
-import { useAppDot, useAppMemory } from '../apps/api';
+import { useAppDot, useAppSlot } from '../apps/api';
 import { useAppRequest } from '../apps/open';
 import { leaveReader } from '../richtext/reader/store';
 import { Bar } from './Bar';
 import { DeleteDialog, type Doomed } from './DeleteDialog';
 import { Head } from './Head';
-import { openEdit, type Editing } from './edit';
+import { openEdit } from './edit';
+import { EDITING } from './memory';
 import { type Sort } from './list';
 import { APP, WORDS } from './model';
 import { ProposalCard } from './ProposalCard';
 import { readProposal } from './reader';
 import { useProposals } from './store';
 import { Write } from './Write';
+import { useRoomKey } from '../../app/session';
 
 const NONE: MemberView[] = [];
 
 export function ProposalsApp() {
-  const room = useStore(s => s.room?.room.key);
+  const room = useRoomKey();
   if (!room) return <EmptyState icon="bulb">{WORDS.noRoom}</EmptyState>;
   return <Proposals key={room} room={room} />;
 }
@@ -40,7 +42,7 @@ function Proposals({ room }: { room: string }) {
   const roster = useStore(s => s.room?.members ?? NONE);
   const members = useMemo(() => new Map(roster.map(m => [m.id, m])), [roster]);
   const [sort, setSort] = useState<Sort>('date');
-  const [editing, setEditing] = useAppMemory<Editing | null>(APP, 'editing', null);
+  const [editing, setEditing] = useAppSlot(EDITING);
   const [writing, setWriting] = useState(false);
   const [doomed, setDoomed] = useState<Doomed | null>(null);
   const dot = useAppDot(APP);

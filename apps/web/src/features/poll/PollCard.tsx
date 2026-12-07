@@ -9,12 +9,12 @@ import { hueColor, Poll } from '@slopesque/engines';
 import type { ChatPollView, MemberView, PollAnswer as Answer } from '@slopesque/shared';
 import { useClockSkew } from '../../app/hooks';
 import { request } from '../../app/net';
-import { useStore } from '../../app/store';
 import { Button, cls, Countdown, Icon, Note, Panel, Stack, Who } from '../../design';
 import { answers, closedVerdict } from './model';
 import { AnsweredChips, PollPills, PollProgress } from './PollCardParts';
 import { PollAnswer } from './PollAnswer';
 import { PollResults } from './PollResults';
+import { useInRoom } from '../../app/session';
 
 export function PollCard({
   id,
@@ -27,7 +27,7 @@ export function PollCard({
   members: Map<string, MemberView>;
   me: string;
 }) {
-  const room = useStore(s => s.room)!,
+  const room = useInRoom(),
     skew = useClockSkew();
   const [pick, setPick] = useState<Answer | null>(null),
     [free, setFree] = useState(''),

@@ -90,7 +90,7 @@ const MIX_LABELS: Partial<Record<ReturnType<typeof planMix>['kind'], string>> = 
 };
 
 /** An entry of the menu; `reason`: why it is disabled (null: it can be done). */
-export interface MenuEntry {
+interface MenuEntry {
   reason: string | null;
 }
 
@@ -119,7 +119,7 @@ const plainImage = (l: Layer) => l.kind === 'image' && !isMasked(l) && !l.effect
 const entry = (reason: MixReason | null): MenuEntry => ({ reason: reason && MIX_REASONS[reason] });
 
 /** The layers a row's « ⋯ » acts on. */
-export const menuTargets = (doc: DrawDocument, selection: readonly Id[], row: Id): Id[] =>
+const menuTargets = (doc: DrawDocument, selection: readonly Id[], row: Id): Id[] =>
   selection.includes(row) && selection.length > 1
     ? doc.layers.filter(l => selection.includes(l.id)).map(l => l.id)
     : [row];
@@ -163,4 +163,11 @@ export function layerMenu(
     lower: stepLayers(doc, ids, -1) !== doc,
     rename: !!one,
   };
+}
+
+/** The layers « Mixer… » chooses: those of the kind that could not be added, when it is worth mixing them. */
+export function mixCandidates(doc: DrawDocument, profile: EditorProfile, kind: LayerKind | null) {
+  const mixes = profile.mix.vector || profile.mix.raster;
+  const same = kind ? doc.layers.filter(l => l.kind === kind && !l.locked) : [];
+  return mixes && same.length > 1 ? same.map(l => l.id) : [];
 }

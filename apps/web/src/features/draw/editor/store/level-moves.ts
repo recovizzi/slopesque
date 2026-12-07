@@ -5,7 +5,7 @@
 // scope and chosen layers (store/levels.ts, `LevelMemory`) for when the editor comes back.
 import { fitParentTimeline, levelView, push, sameLevel, type HistoryMove, type LevelPath } from '@slopesque/draw';
 import { levelDoc, openPatch, presentIn, rootDoc } from './levels';
-import type { EditorStore } from './store';
+import type { EditorStore } from './state';
 
 /** The history after an undo or a redo, the editor at the level of its step. */
 export function goToStep(store: EditorStore, move: HistoryMove) {

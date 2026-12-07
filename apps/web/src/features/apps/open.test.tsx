@@ -4,11 +4,12 @@
 // last one wins; it is dropped when the 6th's confirmation is cancelled and when the app closes; typed per app.
 import { render } from '@testing-library/react';
 import { act, StrictMode } from 'react';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, expectTypeOf, test, vi } from 'vitest';
 import type { OpenRequest } from '../browser/open';
 import type { LibraryRequest } from '../stickers/open';
+import type { AppId } from './catalog';
 import { NO_APPS } from './model';
-import { openApp, useAppRequest } from './open';
+import { openApp, useAppRequest, type AppRequests } from './open';
 import { useApps } from './store';
 
 const web = (url: string): OpenRequest => ({ url, fallback: null });
@@ -67,7 +68,7 @@ test('one request per app: the last one wins', () => {
 
 const fiveOpen = () => {
   localStorage.setItem('slp-apps-try-soon', '1'); // the « Bientôt » apps open as empty shells
-  for (const id of ['poll', 'web', 'text', 'esn', 'decks']) openApp(id);
+  for (const id of ['poll', 'web', 'text', 'esn', 'decks'] as const) openApp(id);
 };
 
 test('the 6th: the request waits for the answer, taken once the app is opened', () => {
@@ -109,4 +110,8 @@ test('typed: each app its own request', () => {
     openApp('stickers', { tab: 'gif' });
   };
   expect(typeof never).toBe('function');
+});
+
+test('only an app of the catalogue declares a request', () => {
+  expectTypeOf<keyof AppRequests>().toExtend<AppId>();
 });
