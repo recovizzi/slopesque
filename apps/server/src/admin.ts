@@ -14,7 +14,6 @@ import { accountCommands } from './admin/accounts.js';
 import { confirm, parseArgs } from './admin/args.js';
 import { decksCommands } from './admin/decks.js';
 import type { Command } from './admin/context.js';
-import { HELP } from './admin/help.js';
 import { moderationCommands } from './admin/moderation.js';
 import { opsCommands } from './admin/ops.js';
 import { proposalsCommands } from './admin/proposals.js';
@@ -31,11 +30,13 @@ const COMMANDS: Record<string, Command> = {
 
 const { command, flags, args, str } = parseArgs(process.argv.slice(2));
 
-if (!command || command === 'help' || flags.help || !HELP[command]) {
-  if (command && command !== 'help' && !HELP[command]) console.error(`Commande inconnue : ${command}\n`);
+const run = command && Object.hasOwn(COMMANDS, command) ? COMMANDS[command] : undefined;
+
+if (!run || flags.help) {
+  if (command && command !== 'help' && !run) console.error(`Commande inconnue : ${command}\n`);
   console.log(
-    `Usage : admin <commande> [options]\n\n${Object.entries(HELP)
-      .map(([c, [a, d]]) => `  ${c} ${a}\n      ${d}`)
+    `Usage : admin <commande> [options]\n\n${Object.entries(COMMANDS)
+      .map(([c, { usage, help }]) => `  ${c} ${usage}\n      ${help}`)
       .join('\n')}`,
   );
   process.exit(command && command !== 'help' && !flags.help ? 1 : 0);
@@ -52,7 +53,7 @@ const date = (d: string | Date) => new Date(d).toLocaleString('fr-FR');
 let code = 0;
 
 try {
-  await COMMANDS[command]!({ args, str, confirm: q => confirm(flags, q), app, db, store, accts, log, date });
+  await run.run({ args, str, confirm: q => confirm(flags, q), app, db, store, accts, log, date });
 } catch (e) {
   code = 1;
   console.error(e instanceof UserError ? e.message : `Erreur : ${(e as Error).message}`);
