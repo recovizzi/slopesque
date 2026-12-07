@@ -132,5 +132,5 @@ describe('Tarot robots', () => {
         if (t.result) expect(Object.values(t.result.marks).reduce((x, y) => x + y, 0)).toBe(0);
       }
     }
-  }, 120_000);
+  }, 120_000); // whole games: CPU, not waiting
 });

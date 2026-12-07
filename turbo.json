@@ -9,6 +9,9 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/eslint.config.js", "$TURBO_ROOT$/tools/check-size.mjs"]
     },
     "test": { "dependsOn": ["^build"] },
+    "@slopesque/server#test": {
+      "dependsOn": ["^build", "@slopesque/web#test", "@slopesque/engines#test", "@slopesque/draw#test"]
+    },
     "dev": { "dependsOn": ["^build"], "cache": false, "persistent": true }
   }
 }
