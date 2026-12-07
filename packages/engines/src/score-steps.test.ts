@@ -1,7 +1,7 @@
 // The Tarot's and the Coinche's counts step by step (what the results show): each step's value, and their sum is the
 // mark the count gives (openspec refactor-architecture, card-games « Résultats lisibles d'un coup d'œil »).
 import { describe, expect, it } from 'vitest';
-import { Coinche as C, Tarot as T } from './index.js';
+import { Coinche as C, Tarot as T, TarotAI } from './index.js';
 
 describe('Tarot: the count step by step', () => {
   it('a Garde made by 12 with the Petit au bout: 25, 12, 10, × 2 → 94; the poignée and the chelem after', () => {
@@ -45,10 +45,10 @@ describe('Tarot: the count step by step', () => {
         const t = T.deal(seats, null);
         for (let k = 0; k < 400 && t.phase !== 'done'; k++) {
           const id = t.turn!;
-          if (t.phase === 'bid') T.bid(t, id, T.botBid(T.tarotView(t, id), id));
-          else if (t.phase === 'call') T.call(t, t.taker!, T.botCall(T.tarotView(t, t.taker)));
-          else if (t.phase === 'dog') T.discard(t, T.botDiscard(T.tarotView(t, t.taker)));
-          else T.play(t, id, T.botPlay(T.tarotView(t, id), id));
+          if (t.phase === 'bid') T.bid(t, id, TarotAI.botBid(T.tarotView(t, id), id));
+          else if (t.phase === 'call') T.call(t, t.taker!, TarotAI.botCall(T.tarotView(t, t.taker)));
+          else if (t.phase === 'dog') T.discard(t, TarotAI.botDiscard(T.tarotView(t, t.taker)));
+          else T.play(t, id, TarotAI.botPlay(T.tarotView(t, id), id));
         }
         const r = t.result;
         if (!r) continue;

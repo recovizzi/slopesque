@@ -155,7 +155,7 @@ export class TdcGame implements CardGame {
     const t = rt.slots.tdc;
     if (!t || t.turn === null || rt.slots.cards.seats.find(s => s.id === t.turn)?.user) return;
     const turn = t.turn,
-      m = Tdc.botMove(t, turn);
+      m = Tdc.botMove(Tdc.tdcView(t, turn), turn); // on its view, like the other robots
     // refused by the rules (none should be): pass, else (leading) its lowest card; what follows may fail: the table's
     // timer logs it (CardsTable.schedule), the move is never played again
     const ok =

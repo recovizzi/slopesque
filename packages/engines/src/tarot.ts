@@ -9,9 +9,9 @@
 // gets it 3 times, each defender once (or the opposite). The Excuse stays with its camp, a half point given in
 // exchange; played to the last trick (no chelem), it changes camp. Petit au bout, poignées and chelem: the V1
 // (card-games spec).
-// The robots are simple; they play on what their seat may see (tarotView): at 5 they don't « know » the partner.
+// The robots (tarot-ai.ts) play on what their seat may see (tarotView): at 5 they don't « know » the partner.
 // The module is a barrel over ./tarot/*: cards.ts (types, deck, points), deal.ts (deal, bids, call, poignées),
-// score.ts (the count), play.ts (écart, legal cards, tricks), bots.ts (robots), view.ts (a seat's view).
+// score.ts (the count), play.ts (écart, legal cards, tricks), view.ts (a seat's view).
 export type { TCard, Bid, DogFate, TPlay, TResult, Tarot } from './tarot/cards.js';
 export {
   BIDS,
@@ -31,6 +31,5 @@ export {
 } from './tarot/cards.js';
 export { deal, bidsFor, bid, handfulLevels, declareHandful, announceChelem, callable, call } from './tarot/deal.js';
 export { ecartSize, canDiscard, discard, legal, winner, play } from './tarot/play.js';
-export { botBid, botCall, botDiscard, botPlay } from './tarot/bots.js';
 export { scoreSteps, markShares } from './tarot/score.js';
 export { tarotView } from './tarot/view.js';

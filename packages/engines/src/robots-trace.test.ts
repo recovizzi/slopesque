@@ -88,19 +88,19 @@ describe('Tarot robots', () => {
         for (let s = 0; s < 400 && t.phase !== 'done'; s++) {
           const me = t.phase === 'dog' || t.phase === 'call' ? t.taker! : t.turn!;
           if (t.phase === 'bid') {
-            const b = T.botBid(t, me);
+            const b = TarotAI.botBid(t, me);
             say(`${me}:${b}`);
             T.bid(t, me, b);
           } else if (t.phase === 'call') {
-            const c = T.botCall(t);
+            const c = TarotAI.botCall(t);
             say(`${me}:call ${c}`);
             T.call(t, me, c);
           } else if (t.phase === 'dog') {
-            const d = T.botDiscard(t);
+            const d = TarotAI.botDiscard(t);
             say(`${me}:discard ${ids(d)}`);
             T.discard(t, d);
           } else {
-            const c = T.botPlay(t, me);
+            const c = TarotAI.botPlay(t, me);
             say(`${me}:${c.id}`);
             T.play(t, me, c);
           }

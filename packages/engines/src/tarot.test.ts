@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Tarot as T } from './index.js';
+import { Tarot as T, TarotAI } from './index.js';
 import { seeded } from './test-support.js';
 
 // the deals and the robots' choices on a seeded random source: the same each run
@@ -11,12 +11,12 @@ function playOut(t: T.Tarot) {
   for (let k = 0; k < 400 && t.phase !== 'done'; k++) {
     if (t.phase === 'bid') {
       const id = t.turn!;
-      T.bid(t, id, T.botBid(T.tarotView(t, id), id));
-    } else if (t.phase === 'call') T.call(t, t.taker!, T.botCall(T.tarotView(t, t.taker)));
-    else if (t.phase === 'dog') T.discard(t, T.botDiscard(T.tarotView(t, t.taker)));
+      T.bid(t, id, TarotAI.botBid(T.tarotView(t, id), id));
+    } else if (t.phase === 'call') T.call(t, t.taker!, TarotAI.botCall(T.tarotView(t, t.taker)));
+    else if (t.phase === 'dog') T.discard(t, TarotAI.botDiscard(T.tarotView(t, t.taker)));
     else if (t.phase === 'play') {
       const id = t.turn!;
-      expect(T.play(t, id, T.botPlay(T.tarotView(t, id), id))).toBe(true);
+      expect(T.play(t, id, TarotAI.botPlay(T.tarotView(t, id), id))).toBe(true);
     }
   }
 }
@@ -33,7 +33,7 @@ describe('Tarot: the classic deal', () => {
           if (t.phase === 'bid')
             T.bid(t, t.turn!, T.bidsFor(t).includes('garde') && t.turn === t.seats[0] ? 'garde' : 'pass');
           else if (t.phase === 'call') T.call(t, t.taker!, T.callable(t)[0]!.id);
-          else if (t.phase === 'dog') T.discard(t, T.botDiscard(t));
+          else if (t.phase === 'dog') T.discard(t, TarotAI.botDiscard(t));
           else T.play(t, t.turn!, T.legal(t, t.turn!)[0]!);
         }
         t = T.deal(seats, t, 'classic');
@@ -61,7 +61,7 @@ describe('Tarot', () => {
         T.bid(t, id, id === 'a' && t.bids.a === undefined ? 'garde' : 'pass');
       }
       if (t.phase !== 'call') continue;
-      T.call(t, t.taker!, T.botCall(T.tarotView(t, t.taker)));
+      T.call(t, t.taker!, TarotAI.botCall(T.tarotView(t, t.taker)));
       const outsider = t.seats.find(id => id !== t.taker && id !== t.partner)!;
       expect(T.tarotView(t, outsider).partner).toBeNull();
       if (t.partner) expect(T.tarotView(t, t.partner).partner).toBe(t.partner);

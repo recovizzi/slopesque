@@ -1,8 +1,19 @@
-// Tarot robots: simple bids, call, écart and card from the strength of the hand.
+// Tarot robots, the simplest: a bid, a call, an écart and a card from the strength of the hand. The server plays them
+// when the rules refuse the move of the real robot (tarot-ai.ts).
 import type { Suit } from '../deck.js';
-import { halfPoints, isBout, type Bid, type TCard, type Tarot } from './cards.js';
-import { bidsFor, callable } from './deal.js';
-import { canDiscard, ecartSize, legal, winner } from './play.js';
+import {
+  bidsFor,
+  callable,
+  canDiscard,
+  ecartSize,
+  halfPoints,
+  isBout,
+  legal,
+  winner,
+  type Bid,
+  type TCard,
+  type Tarot,
+} from '../tarot.js';
 
 /** A bot's bid from the strength of its hand (trumps, bouts, Kings, long suits). */
 export function botBid(t: Tarot, id: string): Bid {
@@ -67,4 +78,15 @@ export function botPlay(t: Tarot, id: string): TCard {
     c => winner([...t.trick, { by: id, card: c }]) === id && !(c.kind === 'trump' && c.r === 1),
   );
   return beats.length ? low(beats) : low(cards);
+}
+
+/** The simplest robot's move for a seat, on its view (at the écart and the call, the seat is the taker's). */
+export function simplest(
+  t: Tarot,
+  seat: string,
+): { bid: Bid } | { call: string } | { discard: TCard[] } | { play: TCard } {
+  if (t.phase === 'bid') return { bid: botBid(t, seat) };
+  if (t.phase === 'call') return { call: botCall(t) };
+  if (t.phase === 'dog') return { discard: botDiscard(t) };
+  return { play: botPlay(t, seat) };
 }
