@@ -6,6 +6,7 @@ import {
   domBuildProblems,
   effectEventProblems,
   htmlProblems,
+  styleListProblems,
   tsSourceProblems,
 } from './source-checks.mjs';
 import { classWords, lineOf, listSources, stripCss, stripTs, stripTsKeepUrls } from './source-scan.mjs';
@@ -181,5 +182,31 @@ describe('the library barrel', () => {
     expect(p).toHaveLength(3);
     expect(p[0]).toMatch(/^features\/x\/A\.tsx:2: imports inside design\//);
     expect(p[2]).toMatch(/^lib\/t\.test\.tsx:1: /);
+  });
+});
+
+describe('the stylesheet lists', () => {
+  it('names a stylesheet that no list imports, and one listed twice', () => {
+    const p = run(styleListProblems, {
+      'app/styles.ts': "import '../design/a.css';\nimport '../features/x/x.css';\n// import './no.css';",
+      'app/dev-styles.ts': "import './kit/kit.css';\nimport '../features/x/x.css';",
+      'design/a.css': '',
+      'features/x/x.css': '',
+      'app/kit/kit.css': '',
+      'features/y/y.css': '',
+      'app/no.css': '',
+    });
+    expect(p).toHaveLength(3);
+    expect(p.join('\n')).toMatch(/features\/y\/y\.css: no stylesheet list imports it/);
+    expect(p.join('\n')).toMatch(/app\/no\.css: no stylesheet list imports it/);
+    expect(p.join('\n')).toMatch(/features\/x\/x\.css: listed 2 times/);
+  });
+  it('accepts the development pages importing theirs from app/dev-styles.ts', () => {
+    expect(
+      run(tsSourceProblems, { 'app/dev-styles.ts': "import './kit/kit.css';" }, { COLOURS_TS: {}, CSS_IMPORTS: {} }),
+    ).toEqual([]);
+    expect(run(styleListProblems, { 'app/dev-styles.ts': "import './kit/kit.css';", 'app/kit/kit.css': '' })).toEqual(
+      [],
+    );
   });
 });

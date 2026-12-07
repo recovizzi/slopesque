@@ -19,9 +19,11 @@ const inExtension = /^(chrome|moz)-extension:$/.test(location.protocol);
 
 if (inExtension && !params.has('embed')) document.body.classList.add('popup');
 if ((import.meta.env.DEV || import.meta.env.MODE === 'kit') && params.has('kit')) {
-  // left out of the extension's build (MODE 'production': the branch and its chunk are dropped)
+  // left out of the extension's build (MODE 'production': the branch, its chunk and its stylesheets are dropped)
+  await import('./app/dev-styles');
   createRoot(root).render((await import('./app/kit/Kit')).kitPage(params.get('kit') ?? ''));
 } else if ((import.meta.env.DEV || import.meta.env.MODE === 'kit') && params.has('draw-lab')) {
+  await import('./app/dev-styles');
   createRoot(root).render((await import('./features/draw/lab/DrawLab')).drawLab(params));
 } else if (inExtension || import.meta.env.DEV || params.has('preview')) {
   useStore.getState().set({ device: await loadDevice() });

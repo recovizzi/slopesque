@@ -401,7 +401,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   rien, ou sans raison, fait échouer la vérification : la liste ne fait que rétrécir. Une exception est un dernier
   recours (une refonte en cours, une cible sous 24 px gardée faute de changement visible accepté…), jamais un
   raccourci.
-- **Styles** : une feuille par composant ou fonctionnalité, à côté de son code, ajoutée à `app/styles.ts` à son
+- **Styles** : une feuille par composant ou fonctionnalité, à côté de son code, ajoutée à `app/styles.ts` (`app/dev-styles.ts` pour le kit et le labo du Dessin, hors du build de l'extension) à son
   niveau (jetons → base → design → app → features → fx → infobulle → page ?kit, dont chaque règle est sous ses propres
   classes) ; jamais d'`import` CSS dans un composant.
 - **Défilement** : toute zone qui défile est une `ScrollArea` (openspec `update-scroll-area`) — `className` pour sa

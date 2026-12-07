@@ -6,7 +6,8 @@
 //      of its file;
 //   4. no colour literal in a .ts/.tsx file (tests aside): a colour is a token or a feature's custom property, used from
 //      CSS (a class, `var(--…)`); a canvas colour lives in fx/palette.ts; `hsl(${hue} …)` computed from a hue is fine;
-//   5. a stylesheet is imported by app/styles.ts only, no component imports its own `.css`;
+//   5. a stylesheet is imported by app/styles.ts only (app/dev-styles.ts for the ?kit page and the drawing lab, left out
+//      of the extension's build), no component imports its own `.css`, and every `.css` file is listed once;
 //   6. the library's controls, never hand-made: no <button>, <input>, <select>, <textarea>, tab role or library class
 //      (`btn`…) outside design/;
 //   7. no element built by hand: no document.createElement, createRoot( or new DOMParser outside named exceptions
@@ -41,6 +42,7 @@ import {
   domBuildProblems,
   effectEventProblems,
   htmlProblems,
+  styleListProblems,
   tsSourceProblems,
 } from './source-checks.mjs';
 import { listSources } from './source-scan.mjs';
@@ -54,6 +56,7 @@ const errors = [
   ...htmlProblems(files, read, allowlist.HTML),
   ...cssColourProblems(files, read),
   ...tsSourceProblems(files, read, allowlist),
+  ...styleListProblems(files, read),
   ...controlProblems(files, read, library.controls, allowlist.CONTROLS),
   ...domBuildProblems(files, read, allowlist.DOM_BUILD),
   ...effectEventProblems(files, read),

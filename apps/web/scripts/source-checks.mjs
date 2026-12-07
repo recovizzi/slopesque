@@ -2,6 +2,7 @@
 // it), `read(file)` giving a file's text and, where it has exceptions, the list of source-allowlist.mjs; and gives
 // its problems. Counted exceptions ({ file: [count, why] }) only go down: a file that has fewer than its count, or
 // none, is a problem too.
+import path from 'node:path';
 import { effectEventCalls } from './effect-events.mjs';
 import { classWords, lineOf, stripCss, stripTs, stripTsKeepUrls } from './source-scan.mjs';
 
@@ -64,6 +65,8 @@ export function cssColourProblems(files, read) {
 // ---- 4 and 5: colours in .ts/.tsx, and stylesheet imports
 const TS_COLOUR = /(?<=['"`\s,:=(])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?)\(\s*[\d.]/gi;
 const CSS_IMPORT = /^\s*import\s+(?:[^'"]*from\s+)?['"][^'"]+\.css['"]/m;
+/** The files that list the stylesheets: the app's, and the development pages' (left out of the extension's build). */
+export const STYLE_LISTS = ['app/styles.ts', 'app/dev-styles.ts'];
 export function tsSourceProblems(files, read, { COLOURS_TS, CSS_IMPORTS }) {
   const out = [],
     seenColours = new Set(),
@@ -80,9 +83,12 @@ export function tsSourceProblems(files, read, { COLOURS_TS, CSS_IMPORTS }) {
           `${f}:${lineOf(text, found[0].index)}: colour literal « ${found[0][0]}… » in TypeScript (${found.length}${allowed ? `, ${allowed} allowed` : ''}): use a token or a named custom property from CSS (var(--…)), or fx/palette.ts for a canvas`,
         );
     }
-    if (f !== 'app/styles.ts' && CSS_IMPORT.test(text)) {
+    if (!STYLE_LISTS.includes(f) && CSS_IMPORT.test(text)) {
       seenImports.add(f);
-      if (!CSS_IMPORTS[f]) out.push(`${f}: imports a stylesheet: list it in app/styles.ts instead`);
+      if (!CSS_IMPORTS[f])
+        out.push(
+          `${f}: imports a stylesheet: list it in app/styles.ts (app/dev-styles.ts for a development page) instead`,
+        );
     }
   }
   for (const [f, [n]] of Object.entries(COLOURS_TS)) {
@@ -160,6 +166,22 @@ export function domBuildProblems(files, read, DOM_BUILD) {
       out.push(
         `scripts/source-allowlist.mjs: ${k} builds no element by hand any more (or is gone): remove it from DOM_BUILD`,
       );
+  return out;
+}
+
+// ---- every stylesheet is listed once: a .css file no list imports is never loaded, one listed twice is a mistake
+export function styleListProblems(files, read) {
+  const listed = new Map();
+  for (const list of STYLE_LISTS.filter(l => files.includes(l)))
+    for (const m of stripTs(read(list)).matchAll(/^\s*import\s+['"]([^'"]+\.css)['"]/gm)) {
+      const css = path.posix.normalize(path.posix.join(path.posix.dirname(list), m[1]));
+      listed.set(css, [...(listed.get(css) ?? []), list]);
+    }
+  const out = [];
+  for (const f of files)
+    if (f.endsWith('.css') && !listed.has(f)) out.push(`${f}: no stylesheet list imports it: add it to app/styles.ts`);
+  for (const [css, lists] of listed)
+    if (lists.length > 1) out.push(`${css}: listed ${lists.length} times (${lists.join(', ')}): once is enough`);
   return out;
 }
 
