@@ -12,7 +12,7 @@ import type { ReturnPath } from '../../../apps/open';
 import type { DrawEditorHandle, DrawInfo } from '../../editor';
 import { fileName } from '../model';
 import { OutputCard } from './OutputCard';
-import { asFile, emojiNameProblem, kindOf, OUTPUTS, RENDERERS, type OutputSpec } from './outputs';
+import { asFile, emojiNameProblem, kindOf, OUTPUTS, RENDER_FAILED, RENDERERS, type OutputSpec } from './outputs';
 import { addToLibrary, sendToChat } from './send';
 import type { Runner } from './useRunner';
 import { useRender, type Render } from './useRender';
@@ -53,7 +53,7 @@ export function ReturnCard({ back, onDone, ...p }: CardProps & { back: ReturnPat
     if (!ready(render)) return;
     const deliver = async () => {
       const file = await fileOf(p, OUTPUTS.chat, render, fileName(p.name, 'webp'));
-      return file ? back.deliver(file) : 'Le rendu a échoué.';
+      return file ? back.deliver(file) : RENDER_FAILED;
     };
     const failed = await p.run('return', deliver, back.done ?? 'Dessin envoyé');
     setError(failed ?? '');
@@ -80,7 +80,7 @@ export function ChatCard(p: CardProps) {
   const render = useOutput(p, OUTPUTS.chat);
   const send = async () => {
     const file = await fileOf(p, OUTPUTS.chat, render, fileName(p.name, 'webp'));
-    return file ? sendToChat(file) : 'Le rendu a échoué.';
+    return file ? sendToChat(file) : RENDER_FAILED;
   };
   return (
     <OutputCard
@@ -111,7 +111,7 @@ export function StickerCard(p: CardProps) {
     const { width, height } = fitSide(p.info, OUTPUTS.sticker.side);
     const job = async () => {
       const file = await fileOf(p, OUTPUTS.sticker, render, fileName(p.name, 'webp'));
-      return file ? addToLibrary(file, { w: width, h: height }, { kind: 'stickers', send }) : 'Le rendu a échoué.';
+      return file ? addToLibrary(file, { w: width, h: height }, { kind: 'stickers', send }) : RENDER_FAILED;
     };
     void p.run('sticker', job, send ? 'Sticker ajouté et envoyé' : 'Sticker ajouté');
   };
@@ -141,13 +141,14 @@ export function EmojiCard(p: CardProps) {
   const name = chosen ?? suggestName(p.name, names);
   const problem = emojiNameProblem(name, names);
   const full = taken !== null && taken.length >= LIBRARY_LIMITS.emoji;
-  const reason = taken === null ? NO_ROOM : 'La bibliothèque du salon est pleine : supprime un emoji.';
+  const reason =
+    taken === null ? NO_ROOM : full ? 'La bibliothèque du salon est pleine : supprime un emoji.' : undefined;
   const add = () => {
     if (!ready(render)) return;
     const { width, height } = fitSide(p.info, OUTPUTS.emoji.side);
     const job = async () => {
       const file = await fileOf(p, OUTPUTS.emoji, render, fileName(name, 'webp'));
-      return file ? addToLibrary(file, { w: width, h: height }, { kind: 'emoji', name }) : 'Le rendu a échoué.';
+      return file ? addToLibrary(file, { w: width, h: height }, { kind: 'emoji', name }) : RENDER_FAILED;
     };
     void p.run('emoji', job, `:${name}: ajouté`);
   };
@@ -159,7 +160,7 @@ export function EmojiCard(p: CardProps) {
       onAction={add}
       busy={p.busy === 'emoji'}
       locked={p.busy !== null}
-      reason={full || taken === null ? reason : undefined}
+      reason={reason}
       disabled={problem !== ''}
       render={render}
       limit={OUTPUTS.emoji.limit}

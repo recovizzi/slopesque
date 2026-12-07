@@ -27,7 +27,6 @@ export function DownloadCard({ handle, name, busy, info }: CardProps) {
   const [dither, setDither] = useState(true);
   const [progress, setProgress] = useState({ key: '', done: 0 });
   const link = useRef<HTMLAnchorElement>(null);
-  const blockers = animated ? [ANIMATED_SVG] : info.svgBlockers;
   const why = (f: DownloadFormat) => f.unavailable?.(info) ?? null;
   const chosen = formats.find(f => f.value === format && !why(f)) ?? formats.find(f => !why(f)) ?? formats[0]!;
   const key = `download-${chosen.value}${chosen.dithers ? `-${dither}` : ''}`;
@@ -54,7 +53,7 @@ export function DownloadCard({ handle, name, busy, info }: CardProps) {
         value={chosen.value}
         onChange={setFormat}
         options={formats.map(f => {
-          const reason = f.value === 'svg' && blockers.length > 0 ? blockers.join(' · ') : why(f);
+          const reason = why(f);
           return { value: f.value, label: f.label, disabled: reason !== null, title: reason ?? undefined };
         })}
       />
@@ -65,13 +64,13 @@ export function DownloadCard({ handle, name, busy, info }: CardProps) {
         return (
           reason && (
             <span key={f.value} className="dw-out-help">
-              {reason}
+              {f.saidAs ? `${f.saidAs} : ${reason}` : reason}
             </span>
           )
         );
       })}
       {chosen.note && <span className="dw-out-help">{chosen.note}</span>}
-      {blockers.length > 0 && <span className="dw-out-help">{`SVG : ${blockers.join(' · ')}`}</span>}
+      {animated && <span className="dw-out-help">{`SVG : ${ANIMATED_SVG}`}</span>}
       {/* the link the browser clicks to save: kept by the card */}
       <a ref={link} className="dw-download" hidden aria-hidden="true" tabIndex={-1} />
     </OutputCard>
