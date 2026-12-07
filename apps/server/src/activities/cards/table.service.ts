@@ -17,6 +17,15 @@ import { TableSeating } from './seating.js';
 import { TableGame, type CardGame, type TableRt } from './table.js';
 import { TableTimers } from './timers.js';
 
+declare module '../../rooms/saved-rules.js' {
+  interface RoomRules {
+    /** The host's settings of the table (open: a game's key may be unknown to this version). */
+    cards?: Partial<TableRt['settings']>;
+    /** The game the table played last: a key, read back only if a game of this version has it. */
+    cardGame?: string;
+  }
+}
+
 const isCardGame = (x: unknown): x is CardGame =>
   typeof x === 'object' && x !== null && 'key' in x && 'deal' in x && 'view' in x;
 /** The protocol's order of the games (CARD_PLAYERS): each seat's view lists them in it. */
@@ -97,7 +106,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
    *  the room's rules (`cards`), whole. */
   async saveSettings(rt: RoomRt, changed: Partial<TableRt['settings']>) {
     rt.slots.cards.settings = { ...rt.slots.cards.settings, ...changed };
-    await this.rooms.saveRules(rt, 'cards', rt.slots.cards.settings);
+    await this.rooms.saveRules(rt, { cards: rt.slots.cards.settings });
   }
   /** The robots' level, whatever the game (the host's, else « moyen »). */
   botLevel(rt: RoomRt): BotLevel {
@@ -118,7 +127,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
       dealMode: 'random',
       look: { trumps: null, back: null, bots: null },
       ...Object.assign({}, ...[...this.games.values()].map(g => g.defaultSettings ?? {})),
-      ...((rt.room.rules.cards as object | undefined) ?? {}),
+      ...rt.room.rules.cards,
     } as TableRt['settings'];
     const game = this.keptGame(rt);
     rt.slots.cards = {

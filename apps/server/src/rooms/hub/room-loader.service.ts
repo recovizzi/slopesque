@@ -55,7 +55,7 @@ export class RoomLoader {
     }
     for (const a of forget) await a.forget?.(rt);
     // nothing runs any more
-    if (Object.keys(rt.room.rules.live ?? {}).length) await this.rooms.saveRules(rt, 'live', {});
+    if (Object.keys(rt.room.rules.live ?? {}).length) await this.rooms.saveRules(rt, { live: {} });
     if (lost.length) {
       const what = lost.join(' et '),
         several = lost.length > 1;

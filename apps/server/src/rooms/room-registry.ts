@@ -11,6 +11,7 @@ import { DB, type Db } from '../db/db.module.js';
 import { rooms } from '../db/schema.js';
 import { UserError } from '../errors.js';
 import type { RoomRt } from './room-rt.js';
+import type { RoomRules } from './saved-rules.js';
 
 @Injectable()
 export class RoomRegistry {
@@ -52,19 +53,19 @@ export class RoomRegistry {
   // ---------------------------------------------------------------- the rules
   /** A part of the room's rules changed: in memory first, then the whole of them written — two writes at the same
    *  time can't put back an older copy (each writes the latest). */
-  async saveRules(rt: RoomRt, key: string, value: unknown) {
-    rt.room = { ...rt.room, rules: { ...rt.room.rules, [key]: value } };
+  async saveRules(rt: RoomRt, changed: Partial<RoomRules>) {
+    rt.room = { ...rt.room, rules: { ...rt.room.rules, ...changed } };
     await this.db.update(rooms).set({ rules: rt.room.rules }).where(eq(rooms.id, rt.room.id));
   }
   /** A game is running (its kind) or not (null): kept in the room's rules, to say it is lost after a restart. */
   async setLive(rt: RoomRt, what: string, on: string | null) {
-    const live = { ...((rt.room.rules.live ?? {}) as Record<string, string>) };
+    const live = { ...rt.room.rules.live };
     if (on) live[what] = on;
     else delete live[what];
-    await this.saveRules(rt, 'live', live);
+    await this.saveRules(rt, { live });
   }
   /** What a restart found running (setLive): `what`'s kind, or undefined. */
   wasLive(rt: RoomRt, what: string) {
-    return ((rt.room.rules.live ?? {}) as Record<string, string | undefined>)[what];
+    return rt.room.rules.live?.[what];
   }
 }

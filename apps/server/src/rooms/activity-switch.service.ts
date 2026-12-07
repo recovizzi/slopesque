@@ -77,9 +77,7 @@ export class ActivitySwitch implements OnModuleInit {
       if (!started) await this.members.clearPlaying(rt); // a round started elsewhere keeps its players
     }
     for (const a of all) await a.choose?.(rt, choice);
-    const scope = ((rt.room.rules.scope as number | undefined) ?? 0) + 1; // a new session
-    rt.room = { ...rt.room, rules: { ...rt.room.rules, activity: choice } };
-    await this.rooms.saveRules(rt, 'scope', scope); // writes both in one go
+    await this.rooms.saveRules(rt, { activity: choice, scope: (rt.room.rules.scope ?? 0) + 1 }); // a new session
     this.events.emit(rt, { type: 'activity', activity: choice, scope: scopeOf(rt) });
     for (const a of all) await a.chosen?.(rt, choice);
   }

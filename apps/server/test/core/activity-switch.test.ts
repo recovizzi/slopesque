@@ -11,6 +11,7 @@ import { RoomEvents } from '../../src/rooms/room-events.js';
 import { RoomMembers } from '../../src/rooms/room-members.service.js';
 import { RoomRegistry } from '../../src/rooms/room-registry.js';
 import type { RoomRt } from '../../src/rooms/room-rt.js';
+import type { RoomRules } from '../../src/rooms/saved-rules.js';
 import { RoomVoice } from '../../src/rooms/room-voice.service.js';
 import { Votes } from '../../src/rooms/votes.service.js';
 import { account, playing, room } from './fixtures.js';
@@ -36,12 +37,12 @@ async function setup(over: { ready?: boolean; refused?: string } = {}) {
     same: (a: ActivityChoice, b: ActivityChoice) => a.activity === b.activity,
     refused: () => over.refused ?? null,
     unchanged: (rt: RoomRt, c: ActivityChoice) =>
-      ((rt.room.rules.activity as ActivityChoice | undefined)?.activity ?? 'chat') === c.activity ? c.activity : null,
+      (rt.room.rules.activity?.activity ?? 'chat') === c.activity ? c.activity : null,
   };
   const registry = {
-    saveRules: vi.fn(async (rt: RoomRt, key: string, value: unknown) => {
-      rt.room = { ...rt.room, rules: { ...rt.room.rules, [key]: value } };
-      order.push(`save:${key}`);
+    saveRules: vi.fn(async (rt: RoomRt, changed: Partial<RoomRules>) => {
+      rt.room = { ...rt.room, rules: { ...rt.room.rules, ...changed } };
+      order.push(`save:${Object.keys(changed).join('+')}`);
     }),
   };
   const events = { emit: vi.fn(() => void order.push('event')) };
@@ -76,7 +77,7 @@ describe('ActivitySwitch', () => {
       'choose:disk',
       'choose:cards',
       'choose:chat',
-      'save:scope',
+      'save:activity+scope',
       'event',
       'chosen:disk',
       'chosen:cards',

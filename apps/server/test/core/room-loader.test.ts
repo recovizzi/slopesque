@@ -52,7 +52,7 @@ describe('RoomLoader', () => {
       'saveRules',
     ]);
     expect(list[0]!.forget).not.toHaveBeenCalled();
-    expect(registry.saveRules).toHaveBeenCalledWith(rt, 'live', {});
+    expect(registry.saveRules).toHaveBeenCalledWith(rt, { live: {} });
     expect(chat.send).toHaveBeenCalledWith(
       rt.room.id,
       null,

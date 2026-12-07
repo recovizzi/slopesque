@@ -121,7 +121,7 @@ export class CardsActivity implements Activity, OnModuleInit {
     if (to.players !== null && rt.slots.cards.settings[to.cardGame] !== to.players)
       await this.table.saveSettings(rt, { [to.cardGame]: to.players });
     await this.table.prepare(rt, to.cardGame);
-    if (rt.room.rules.cardGame !== to.cardGame) await this.rooms.saveRules(rt, 'cardGame', to.cardGame);
+    if (rt.room.rules.cardGame !== to.cardGame) await this.rooms.saveRules(rt, { cardGame: to.cardGame });
   }
   /** A number of seats chosen with the game: never fewer than the players seated (openspec: fix-seating-order). */
   refuse(rt: RoomRt, to: ActivityChoice) {

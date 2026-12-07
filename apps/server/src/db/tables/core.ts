@@ -16,6 +16,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import type { RoomRules } from '../../rooms/saved-rules.js';
 import { at } from './at.js';
 
 /** What a message keeps in `data` besides its kind's own fields (vote, chatPoll, credit…): the link preview. */
@@ -61,7 +62,7 @@ export const rooms = pgTable('rooms', {
   key: text('key').notNull().unique(),
   name: text('name').notNull().default(''),
   hostId: uuid('host_id').references(() => accounts.id, { onDelete: 'set null' }),
-  rules: jsonb('rules').$type<Record<string, unknown>>().notNull().default({}),
+  rules: jsonb('rules').$type<RoomRules>().notNull().default({}),
   createdAt: at('created_at'),
   lastActivityAt: at('last_activity_at'),
 });
