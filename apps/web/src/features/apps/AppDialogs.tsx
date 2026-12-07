@@ -1,7 +1,7 @@
 // The confirmations of the applications mode (openspec add-personal-apps, « Fermer une application »): closing an app
 // (what it loses), and opening a 6th (the one opened first closed for it). Windows of the library (ConfirmDialog).
 import { ConfirmDialog, cssVars, Icon } from '../../design';
-import { appColor, appOf, type AppDef } from './registry';
+import { appColor, findApp, type AppDef } from './catalog';
 import { useApps } from './store';
 
 const AppMark = ({ app, out }: { app: AppDef; out?: boolean }) => (
@@ -16,7 +16,7 @@ const AppMark = ({ app, out }: { app: AppDef; out?: boolean }) => (
 export function AppDialogs() {
   const ask = useApps(s => s.ask),
     { accept, cancel } = useApps.getState();
-  const app = ask && appOf(ask.id);
+  const app = ask && findApp(ask.id);
   if (!ask || !app) return null;
   if (ask.kind === 'close')
     return (
@@ -35,7 +35,7 @@ export function AppDialogs() {
         {app.lost}
       </ConfirmDialog>
     );
-  const old = appOf(ask.oldest);
+  const old = findApp(ask.oldest);
   if (!old) return null;
   return (
     <ConfirmDialog

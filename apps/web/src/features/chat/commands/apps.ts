@@ -1,15 +1,15 @@
 // /apps (openspec: add-personal-apps, « Commande /apps »): the apps launcher (alone, or « menu », its first suggestion,
 // exactly as the « Applis » bubble opens it), or an app opened directly (`/apps sondage`). Every app of the registry
 // gets its argument from it — the slug of its name, accents and case left out, or its id —, so a new app needs no code
-// here. A « Bientôt » app is said, not opened (unless the device tries them: apps/registry.ts openable).
-import { APPS, openable, type AppDef } from '../../apps/registry';
+// here. A « Bientôt » app is said, not opened (unless the device tries them: apps/catalog.ts openable).
+import { APPS, openable, type AppDef, type AppId } from '../../apps/catalog';
 import { norm, say, type ArgSuggestion, type Command, type CommandOutcome } from './registry';
 
 const MENU = 'menu';
 /** What is typed for an app: the name as `norm` reads it, hyphenated (« paquets-de-cartes »). */
 const slug = (a: AppDef) => norm(a.name).replace(/ /g, '-');
 const matches = (a: AppDef, n: string) => n === norm(a.name) || n === a.id;
-const open = (app: string | null): CommandOutcome => ({ do: 'apps', app });
+const open = (app: AppId | null): CommandOutcome => ({ do: 'apps', app });
 
 function suggest(arg: string): ArgSuggestion[] {
   const n = norm(arg);

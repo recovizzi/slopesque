@@ -1,6 +1,6 @@
 // /apps (openspec: add-personal-apps): the launcher, an app of the registry by its slug, « Bientôt » said, unknown said.
 import { expect, test } from 'vitest';
-import { APPS } from '../../apps/registry';
+import { APPS } from '../../apps/catalog';
 import { argSuggestions, runCommand } from './index';
 import type { CommandContext } from './registry';
 

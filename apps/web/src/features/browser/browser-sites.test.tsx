@@ -47,8 +47,7 @@ vi.stubGlobal('chrome', {
 afterAll(() => void vi.unstubAllGlobals());
 
 const { useStore } = await import('../../app/store');
-const { useApps } = await import('../apps/store');
-const { NO_APPS } = await import('../apps/model');
+const { resetApps, useApps } = await import('../apps/testing');
 const { BrowserApp } = await import('./BrowserApp');
 const { BrowserFailure } = await import('./BrowserParts');
 
@@ -73,8 +72,7 @@ const go = async (text: string) => {
 beforeEach(() => {
   localStorage.clear();
   request.mockClear();
-  useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
-  useApps.getState().load('http://s|me');
+  resetApps('http://s|me');
   useStore.setState({
     account: account({ id: 'lea', name: 'Léa' }),
     room: roomState({ room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 } }),

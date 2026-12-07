@@ -4,16 +4,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { useApps } from '../../apps/store';
-import { NO_APPS } from '../../apps/model';
+import { resetApps, useApps } from '../../apps/testing';
 import { LinkMenu } from './LinkMenu';
 import { LinkPreview } from './LinkPreview';
 
 let link: HTMLAnchorElement;
 beforeEach(() => {
   localStorage.clear();
-  useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
-  useApps.getState().load('http://s|me');
+  resetApps('http://s|me');
   link = document.body.appendChild(document.createElement('a'));
 });
 afterEach(() => {

@@ -17,7 +17,7 @@ import { cssVars, IconButton, Note } from '../../design';
 import { hostOf, readAddress } from '../../lib/address';
 import { useAppSlot } from '../apps/api';
 import { useAppRequest } from '../apps/open';
-import { appColor, appOf } from '../apps/registry';
+import { appColor, appOf } from '../apps/catalog';
 import { useBookmarks, MAX_BOOKMARKS } from './bookmarks';
 import { AddressField } from './AddressField';
 import { BrowserFailure, BrowserHome } from './BrowserParts';

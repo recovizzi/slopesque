@@ -18,8 +18,7 @@ vi.mock('../../../app/net', () => ({
 }));
 
 const { useStore } = await import('../../../app/store');
-const { useApps } = await import('../../apps/store');
-const { NO_APPS } = await import('../../apps/model');
+const { resetApps, useApps } = await import('../../apps/testing');
 const { endDocEdit, openDocEdit } = await import('./open');
 const { ASIDE, DRAFT, EDITING } = await import('./memory');
 const { RichTextApp } = await import('./RichTextApp');
@@ -35,8 +34,7 @@ const message = (id: number, title: string) =>
 beforeEach(() => {
   localStorage.clear();
   sent.length = 0;
-  useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
-  useApps.getState().load('http://s|me');
+  resetApps('http://s|me');
   useStore.setState({
     account: account({ id: 'lea', name: 'Léa' }),
     room: roomState({ room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 }, members: [] }),

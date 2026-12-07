@@ -3,12 +3,12 @@
 // the drawer is not folded again for it until it closes. The other apps, and the way back to the room, leave it as it
 // was (openspec add-draw-app, « Volet replié pour une application qui demande de la place », design decision 12).
 import { useState } from 'react';
-import { appOf } from './registry';
+import { findApp } from './catalog';
 import { useApps } from './store';
 
 /** Whether showing `app` in a panel `width` px wide folds the drawer. */
 export function foldsChat(app: string | null, width: number) {
-  const below = app ? appOf(app)?.foldChatBelow : undefined;
+  const below = app ? findApp(app)?.foldChatBelow : undefined;
   return below !== undefined && width < below;
 }
 
@@ -31,7 +31,7 @@ export function useLeftDrawer(shown: string | null): [boolean, (open: boolean) =
     if (open && opening && !kept.includes(opening) && foldsChat(shown, innerWidth)) setOpen(false);
   }
   const set = (on: boolean) => {
-    if (on && !open && opening && appOf(shown ?? '')?.foldChatBelow !== undefined) {
+    if (on && !open && opening && findApp(shown ?? '')?.foldChatBelow !== undefined) {
       const live = new Set(useApps.getState().open.map(o => openingOf(o.id, o.at)));
       setKept(k => [...k.filter(x => live.has(x) && x !== opening), opening]);
     }

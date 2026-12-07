@@ -8,7 +8,7 @@ import { useServerNow } from '../../app/hooks';
 import { useStore } from '../../app/store';
 import { Button, cssVars, Icon, RichText } from '../../design';
 import type { CustomEmoji } from '../../lib/emoji';
-import { appColor, appOf } from '../apps/registry';
+import { appColor, appOf } from '../apps/catalog';
 import { readChatDoc } from './chat-reader';
 import { APP, docDataOf, minutesLeft } from './model';
 import { DocCardView } from './view/DocCardView';

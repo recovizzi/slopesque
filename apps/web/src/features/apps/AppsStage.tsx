@@ -5,11 +5,12 @@
 import { createElement, lazy, Suspense } from 'react';
 import { LoadingState, ScrollArea } from '../../design';
 import { byOpening } from './model';
-import { APPS, appOf, type AppDef } from './registry';
+import { APPS, findApp, type AppDef } from './catalog';
+import { loaderOf } from './registry';
 import { useApps } from './store';
 
 /** Each app's view, made once (lazy: nothing is loaded before its first render). */
-const VIEWS = new Map(APPS.map(a => [a.id, lazy(a.load)]));
+const VIEWS = new Map(APPS.map(a => [a.id, lazy(loaderOf(a.id).load)]));
 
 function Pane({ app, shown }: { app: AppDef; shown: boolean }) {
   const view = VIEWS.get(app.id);
@@ -33,7 +34,7 @@ export function AppsStage() {
   return (
     <div className="apps-stage">
       {byOpening(open).map(o => {
-        const a = appOf(o.id);
+        const a = findApp(o.id);
         return a && <Pane key={o.id} app={a} shown={o.id === active} />;
       })}
     </div>

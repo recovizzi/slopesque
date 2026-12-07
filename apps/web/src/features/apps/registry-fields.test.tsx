@@ -5,16 +5,20 @@
 // for it once reopened while it is shown, until it closes; the other apps and the room leave it as it was.
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import type { AppDef } from './registry';
+import type { AppId } from './catalog';
 
 const sweep = vi.fn(() => Promise.resolve());
+// the housekeeping each app has, set by the tests; Mon ESN (« Bientôt », never opened) has one
+const housekeeping: Partial<Record<AppId, () => Promise<void>>> = {};
+vi.mock('./catalog', async original => {
+  const c = await original<typeof import('./catalog')>();
+  // the Sondage asks for room under 900 px
+  const apps = c.APPS.map(a => (a.id === 'poll' ? { ...a, foldChatBelow: 900 } : a));
+  return { ...c, APPS: apps, findApp: (id: string) => apps.find(a => a.id === id) };
+});
 vi.mock('./registry', async original => {
   const r = await original<typeof import('./registry')>();
-  // the Sondage asks for room under 900 px; Mon ESN (« Bientôt », never opened) has a housekeeping
-  const apps = r.APPS.map(a =>
-    a.id === 'poll' ? { ...a, foldChatBelow: 900 } : a.id === 'esn' ? { ...a, housekeep: sweep } : a,
-  );
-  return { ...r, APPS: apps, appOf: (id: string) => apps.find(a => a.id === id) };
+  return { ...r, loaderOf: (id: AppId) => ({ ...r.loaderOf(id), housekeep: housekeeping[id] }) };
 });
 
 const { runHousekeeping } = await import('./housekeep');
@@ -22,21 +26,11 @@ const { useLeftDrawer } = await import('./fold');
 const { NO_APPS } = await import('./model');
 const { useApps } = await import('./store');
 
-const def = (id: string, housekeep?: () => Promise<void>): AppDef => ({
-  id,
-  name: id,
-  icon: 'vote',
-  hue: 0,
-  status: 'ready',
-  memory: 'device',
-  lost: '',
-  load: () => Promise.reject(new Error('never loaded')),
-  housekeep,
-});
-
 beforeEach(() => {
   localStorage.clear();
   sweep.mockClear();
+  for (const id of Object.keys(housekeeping)) delete housekeeping[id as AppId];
+  housekeeping.esn = sweep;
   useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
 });
 
@@ -59,20 +53,18 @@ describe('housekeeping', () => {
   test('every app’s, never blocking, a failure silent and logged once per app', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const done = vi.fn(() => Promise.resolve());
-    const apps = [
-      def('a'),
-      def('b', () => Promise.reject(new Error('quota'))),
-      def('c', () => {
-        throw new Error('at once');
-      }),
-      def('d', done),
-    ];
+    housekeeping.web = () => Promise.reject(new Error('quota'));
+    housekeeping.text = () => {
+      throw new Error('at once');
+    };
+    housekeeping.decks = done;
+    const apps = ['poll', 'web', 'text', 'decks'] as const; // the Sondage has none
     await runHousekeeping(apps);
     await runHousekeeping(apps);
     expect(done).toHaveBeenCalledTimes(2);
     expect(warn.mock.calls.map(c => c[0]).sort()).toEqual([
-      'The housekeeping of the app b failed',
-      'The housekeeping of the app c failed',
+      'The housekeeping of the app text failed',
+      'The housekeeping of the app web failed',
     ]);
     warn.mockRestore();
   });

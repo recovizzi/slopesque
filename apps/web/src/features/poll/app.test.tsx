@@ -13,8 +13,7 @@ vi.mock('../../app/net', () => ({
 }));
 
 const { useStore } = await import('../../app/store');
-const { useApps } = await import('../apps/store');
-const { NO_APPS } = await import('../apps/model');
+const { resetApps, useApps } = await import('../apps/testing');
 const { PollApp } = await import('./PollApp');
 
 const room = roomState({
@@ -26,8 +25,7 @@ const room = roomState({
 });
 beforeEach(() => {
   localStorage.clear();
-  useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
-  useApps.getState().load('http://s|me');
+  resetApps('http://s|me');
   useStore.setState({ account: account({ id: 'lea', name: 'Léa' }), room });
 });
 afterEach(() => {

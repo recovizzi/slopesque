@@ -10,8 +10,8 @@ import { useStore } from '../../../app/store';
 import type { RichInputHandle } from '../../../design';
 import { expandCodes, loadCodes, type CustomEmoji } from '../../../lib/emoji';
 import { lightImage } from '../../../lib/light-image';
-import { openApp } from '../../apps/open';
-import { useApps } from '../../apps/store';
+import type { AppId } from '../../apps/catalog';
+import { openApp, openLauncher } from '../../apps/open';
 import { contextOf, runCommand, type CommandWindow, type Sending } from '../commands';
 import type { Attachments } from './useAttachments';
 
@@ -66,9 +66,9 @@ export function outgoing(text: string, custom: CustomEmoji[], picked: readonly {
 }
 
 /** /apps: the launcher open (as the « Applis » bubble does), or an app shown. */
-function openApps(app: string | null) {
+function openApps(app: AppId | null) {
   if (app) openApp(app);
-  else useApps.getState().setLauncher(true);
+  else openLauncher();
 }
 
 export function useSend(d: SendDeps) {

@@ -5,7 +5,7 @@
 // clicked opens (or shows) and closes it. Look: launcher.css.
 import { useEffect, useRef, type MouseEvent } from 'react';
 import { Badge, cls, cssVars, Icon, IconButton, Pressable, ScrollArea, useEscape } from '../../design';
-import { APPS, appColor, openable } from './registry';
+import { APPS, appColor, openable } from './catalog';
 import { useApps } from './store';
 
 export function Launcher() {
