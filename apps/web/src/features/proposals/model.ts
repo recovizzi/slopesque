@@ -2,7 +2,7 @@
 // minutes left to edit or delete, the words beside the crowns, the author's name. Tested (model.test.ts).
 import { DOC_EDIT_WINDOW, type MemberView, type ProposalCardView, type ProposalRating } from '@slopesque/shared';
 import { daysBetween, fullDateTime } from '../../lib/moments';
-import { minutesLeft as minutesUntil } from '../richtext/model';
+import { minutesLeft as minutesUntil } from '../richtext';
 
 /** The app's id in the registry. */
 export const APP = 'proposals';

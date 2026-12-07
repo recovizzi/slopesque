@@ -10,9 +10,7 @@ import type { CustomEmoji } from '../../../lib/emoji';
 import { appColor, appOf } from '../../apps/catalog';
 import { readChatDoc } from './chat-reader';
 import { docDataOf } from '../../../lib/message-data';
-import { APP, minutesLeft } from '../../richtext/model';
-import { DocCardView } from '../../richtext/view/DocCardView';
-import type { DocContext } from '../../richtext/view/DocInline';
+import { APP, DocCardView, minutesLeft, type DocContext } from '../../richtext';
 import { useRoomKey } from '../../../app/session';
 
 interface Props {

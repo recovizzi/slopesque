@@ -4,7 +4,7 @@ import { richtextBoundaryProblems } from './richtext-boundaries.mjs';
 const check = files => richtextBoundaryProblems(Object.keys(files), f => files[f]);
 
 describe("the document editor's boundary", () => {
-  it('accepts the rest of richtext/, the shell, the chat and the library', () => {
+  it('accepts the rest of richtext/, the shell, the shared pickers and the library', () => {
     expect(
       check({
         'features/richtext/editor/DocEditor.tsx': [
@@ -12,13 +12,14 @@ describe("the document editor's boundary", () => {
           "import { blockReason } from '../model';",
           "import { openPreview } from '../reader/store';",
           "import { useStore } from '../../../app/store';",
-          "import { SuggestionList } from '../../chat/composer/Suggestions';",
+          "import { SuggestionList } from '../../pickers/Suggestions';",
+          "import { openInDraw } from '../../draw/app/request';",
           "import { ScrollArea } from '../../../design';",
           "import { Footer } from './Footer';",
           "// import { RichTextApp } from '../app/RichTextApp';",
         ].join('\n'),
         'features/richtext/app/RichTextApp.tsx': "import { DocEditor } from '../editor/DocEditor';",
-        'features/proposals/Write.tsx': "import { DocEditor } from '../richtext/editor/DocEditor';",
+        'features/proposals/Write.tsx': "import { DocEditor } from '../richtext/editor';",
       }),
     ).toEqual([]);
   });
@@ -36,5 +37,42 @@ describe("the document editor's boundary", () => {
     expect(p[1]).toMatch(/DocEditor\.tsx:2: .*features\/proposals\/model/);
     expect(p[2]).toMatch(/DocEditor\.tsx:3: .*imports features\/proposals:/);
     expect(p[3]).toMatch(/x\.test\.tsx:1: .*features\/richtext\/app\/RichTextApp/);
+  });
+  it('refuses what it may not import beyond the list', () => {
+    const p = check({
+      'features/richtext/editor/Insert.tsx': [
+        "import { Chat } from '../../chat/Chat';",
+        "import { GifPicker } from '../../pickers/gifs/GifPicker';",
+      ].join('\n'),
+    });
+    expect(p).toHaveLength(1);
+    expect(p[0]).toMatch(/Insert\.tsx:1: .*features\/chat\/Chat, outside what it may/);
+  });
+});
+
+describe("the Texte riche's two entries", () => {
+  it('accepts the entries, the lazy app, a test, and the folder itself', () => {
+    expect(
+      check({
+        'features/proposals/Write.tsx': [
+          "import { DocEditor } from '../richtext/editor';",
+          "import { leaveReader } from '../richtext';",
+        ].join('\n'),
+        'features/apps/registry.ts': "const t = () => import('../richtext/app/RichTextApp');",
+        'features/proposals/live.test.tsx': "const { closeReader } = await import('../richtext/reader/store');",
+        'features/richtext/reader/store.ts': "import type { Draft } from '../model';",
+        'features/richtext/richtext.css': '',
+      }),
+    ).toEqual([]);
+  });
+  it('refuses a file inside, from outside', () => {
+    const p = check({
+      'features/proposals/Write.tsx': "import { DocEditor } from '../richtext/editor/DocEditor';",
+      'features/chat/docs/chat-reader.tsx': "import { useDocContext } from '../../richtext/useDocContext';",
+      'app/App.tsx': "import { DocReaderHost } from '../features/richtext/reader/DocReader';",
+    });
+    expect(p).toHaveLength(3);
+    expect(p[0]).toMatch(/^features\/proposals\/Write\.tsx:1: imports \.\.\/richtext\/editor\/DocEditor inside/);
+    expect(p[2]).toMatch(/App\.tsx:1: .*features\/richtext\/reader\/DocReader/);
   });
 });

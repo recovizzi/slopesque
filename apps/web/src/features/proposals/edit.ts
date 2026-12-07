@@ -4,7 +4,7 @@
 // is there again once the edit is over. Both live in the app's memory (per room).
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { emptyDraft } from '../richtext/model';
+import { emptyDraft } from '../richtext';
 import { EDIT_DRAFT, EDITING, type Editing } from './memory';
 
 /** « Modifier »: the opening noted, the proposition's document set in the editor's draft — unless this very edit is

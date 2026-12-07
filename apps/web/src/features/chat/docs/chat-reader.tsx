@@ -14,9 +14,7 @@ import { Reactions } from '../messages/Reactions';
 import { Author } from '../messages/Reply';
 import { viewChatPicture } from '../pictures/chat-source';
 import { docDataOf } from '../../../lib/message-data';
-import { ReaderFrame } from '../../richtext/reader/ReaderFrame';
-import { closeReader, leaveReader, openReader, registerReaderSource } from '../../richtext/reader/store';
-import { useDocContext } from '../../richtext/useDocContext';
+import { closeReader, leaveReader, openReader, ReaderFrame, registerReaderSource, useDocContext } from '../../richtext';
 
 /** A document of the chat: its message's room and id. */
 export interface ChatDocKey {

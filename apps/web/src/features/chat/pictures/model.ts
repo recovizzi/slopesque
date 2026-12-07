@@ -1,7 +1,7 @@
 // What the chat's pictures show in the image viewer, without React or DOM: which picture a message shows.
 import type { MessageView } from '@slopesque/shared';
 import { docDataOf } from '../../../lib/message-data';
-import { docMediaPicture } from '../../richtext/viewer-picture';
+import { docMediaPicture } from '../../richtext';
 import type { Picture } from '../../viewer/model';
 
 /** What the viewer shows of a message: its picture — its own, its link preview's, or the n-th media of its Texte

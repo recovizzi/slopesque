@@ -8,7 +8,7 @@ import { useMemo } from 'react';
 import { useStore } from '../../app/store';
 import { registerViewerSource, openViewer, type ViewerPlace } from '../viewer/sources';
 import { ViewerFrame } from '../viewer/ViewerFrame';
-import { docMediaPicture } from '../richtext/viewer-picture';
+import { docMediaPicture } from '../richtext';
 import { useLiveProposal, viewOf } from './live-proposal';
 
 /** A picture of a proposition of the room: its id, and the picture's rank among its document's media. */
