@@ -15,15 +15,15 @@ export function Ranking({ onGiveHost }: { onGiveHost: (m: MemberView) => void })
   const podium = [ranked[1], ranked[0], ranked[2]].filter(Boolean) as MemberView[];
   return (
     <>
-      <div className="podium">
+      <div className="rank-podium">
         {podium.map(p => {
           const rank = ranked.indexOf(p) + 1;
           return (
-            <div key={p.id} className={`step step-${rank}`}>
+            <div key={p.id} className={`rank-step rank-step-${rank}`}>
               <Avatar name={p.name} hue={p.hue} photo={p.photo} />
-              <span className="step-name">{p.name}</span>
-              <span className="step-score">{pts(p)}</span>
-              <div className="step-block" style={cssVars({ c: players.color(p.id) })}>
+              <span className="rank-step-name">{p.name}</span>
+              <span className="rank-step-score">{pts(p)}</span>
+              <div className="rank-step-block" style={cssVars({ c: players.color(p.id) })}>
                 {rank}
               </div>
             </div>

@@ -138,8 +138,8 @@ export function seatClass(
   hover: boolean,
 ) {
   return [
-    'seat',
-    inColumn(i, column) ? `is-col col-${column.style}` : '',
+    'disk-seat',
+    inColumn(i, column) ? `is-col disk-col-${column.style}` : '',
     mark ? `is-${mark.kind}` : '',
     taken ? 'is-taken' : '',
     hover ? 'is-hover' : '',

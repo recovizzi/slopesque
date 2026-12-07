@@ -91,6 +91,7 @@ import '../features/cards/tarot/tarot.css';
 import '../features/cards/tarot/bid.css';
 import '../features/cards/tarot/announces.css';
 import '../features/palmares/palmares.css';
+import '../features/palmares/ranking.css';
 import '../features/disk/disk.css';
 import '../features/poll/poll.css';
 import '../features/poll/answer.css';

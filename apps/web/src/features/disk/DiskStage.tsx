@@ -110,7 +110,7 @@ export function DiskStage() {
             onPick={setPick}
           />
         </div>
-        <div className="ends">
+        <div className="disk-ends">
           <span>{d.rules.left}</span>
           <span>{d.rules.right}</span>
         </div>

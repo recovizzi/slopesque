@@ -43,7 +43,7 @@ export async function restart({ A, a, b, key }) {
   // the server restarts during a round of the Demi-disque: the panels say « Reconnexion… », then come back with the chat
   // kept; the round is lost, said in a window (once)
   await say(b.frame, '/activity demi-disque amphitheatre');
-  const amphi = f => f.locator('svg.board.amphi:not([hidden])');
+  const amphi = f => f.locator('svg.disk-board.disk-amphi:not([hidden])');
   await amphi(b.frame).waitFor({ timeout: 8000 });
   await b.frame
     .getByRole('button', { name: 'Tour suivant' })

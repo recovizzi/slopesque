@@ -5,14 +5,14 @@ import { say } from '../page.mjs';
 export async function games({ a, b }) {
   // ---- the Demi-disque (B is the host since A gave it the role, in commands)
   const clickBoard = async (page, frame, fx, fy) => {
-    const box = await frame.locator('.board:not([hidden])').boundingBox();
+    const box = await frame.locator('.disk-board:not([hidden])').boundingBox();
     await page.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
   };
   await say(b.frame, '/activity');
   await b.frame.locator('.act-tile', { hasText: 'Demi-disque' }).click();
   await b.frame.locator('.act-format', { hasText: 'Rayon libre' }).click();
   check(
-    await until(async () => (await a.frame.locator('.board:not([hidden])').count()) === 1, 8000),
+    await until(async () => (await a.frame.locator('.disk-board:not([hidden])').count()) === 1, 8000),
     'the host chose the Demi-disque: the disk for everyone',
   );
   await a.frame.getByRole('button', { name: 'Participer' }).click();
@@ -37,7 +37,7 @@ export async function games({ a, b }) {
     'round: A sees the word',
   );
   check(
-    (await a.frame.locator('.disk-rays [data-kind="target"], .ray-target').count()) === 0,
+    (await a.frame.locator('.disk-rays [data-kind="target"], .disk-ray-target').count()) === 0,
     "round: the host's ray hidden from A",
   );
   check((await a.frame.locator('.timer').count()) === 1, 'round: the answer time runs');

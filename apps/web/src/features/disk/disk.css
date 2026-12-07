@@ -1,74 +1,8 @@
-/* The Demi-disque (DiskStage, disk.ts, amphi.ts): the disk, the Amphithéâtre, the actions under them, the ranking (the
-   results are a ResultsPanel). */
+/* The Demi-disque (DiskStage, disk.ts, amphi.ts): the disk, the Amphithéâtre, the actions under them (the results are a
+   ResultsPanel; the ranking: palmares/ranking.css). */
 /* the Demi-disque's own colour: the host's ray when the host is unknown (a grey, the same in both themes) */
 :root {
   --disk-host-unknown: #888;
-}
-.podium {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: var(--space-3);
-  padding: var(--space-8) var(--space-6) 0;
-}
-.step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  width: 72px;
-}
-.step-name {
-  font-weight: 600;
-  font-size: var(--text-sm);
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.step-score {
-  font-size: var(--text-xs);
-  color: var(--muted);
-}
-.step-block {
-  width: 100%;
-  display: grid;
-  place-items: center;
-  color: var(--on-color);
-  font-weight: 800;
-  font-size: var(--text-xl);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  background: color-mix(in srgb, var(--c) 85%, transparent);
-}
-.step-1 .step-block {
-  height: 64px;
-}
-.step-2 .step-block {
-  height: 44px;
-}
-.step-3 .step-block {
-  height: 30px;
-}
-/* the ranking: a bare List of PlayerRows, set to the look of its rows (6 px around, 8 px between, 36 px high, the
-   name in plain weight, the score in bold) */
-.ranking-scroll {
-  border-top: 1px solid var(--border); /* the list scrolls under it */
-}
-.ranking {
-  padding: var(--space-4);
-  --list-gap: 0;
-  --list-row-pad: var(--space-3);
-  --list-row-gap: var(--space-4);
-  --list-row-min-height: 36px;
-  --list-row-leading: 1.45;
-  --list-row-weight: 400;
-  --list-row-aside-gap: var(--space-4);
-  --list-row-aside-color: var(--text);
-  --list-row-aside-text: var(--text-base);
-}
-.rank-score {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 /* a line under the actions: what happens now, who is awaited */
 .disk-hint {
@@ -77,7 +11,7 @@
   text-align: center;
 }
 /* the semicircular disk (disk.ts) */
-.board {
+.disk-board {
   display: block;
   width: 100%;
   height: auto;
@@ -85,7 +19,7 @@
   outline: none;
   touch-action: manipulation;
 }
-.board[hidden] {
+.disk-board[hidden] {
   display: none;
 }
 .disk-fill {
@@ -122,101 +56,101 @@
   stroke-linecap: round;
   pointer-events: none;
 }
-.ray {
+.disk-ray {
   pointer-events: none;
 }
-.ray line {
+.disk-ray line {
   stroke: var(--c);
   stroke-width: 3;
   stroke-linecap: round;
 }
-.ray circle {
+.disk-ray circle {
   fill: var(--c);
   stroke: var(--surface);
   stroke-width: 1.5;
 }
-.ray-player {
+.disk-ray-player {
   opacity: 0.9;
 }
-.ray-mine line {
+.disk-ray-mine line {
   stroke-width: 4;
 }
-.ray-target path {
+.disk-ray-target path {
   fill: color-mix(in srgb, var(--c) 28%, transparent);
   stroke: var(--c);
   stroke-width: 1;
 }
-.ray-target line {
+.disk-ray-target line {
   stroke-width: 2;
   stroke-dasharray: 3 3;
 }
 /* the Amphithéâtre mode (amphi.ts): seats in the player's colour; the host's column filled while choosing, then
    drawn as a band with solid ends outside the seats, readable under the candidates' seats */
-.amphi .tribune {
+.disk-amphi .disk-tribune {
   fill: none;
   stroke: var(--border);
   stroke-width: 0.6;
   stroke-dasharray: 2 2;
 }
-.seat {
+.disk-seat {
   fill: var(--disk-fill);
   stroke: color-mix(in srgb, var(--text) 55%, transparent);
   stroke-width: 0.5;
   stroke-linejoin: round;
 }
-.amphi.is-interactive {
+.disk-amphi.is-interactive {
   cursor: pointer;
 }
-.amphi.is-interactive:focus-visible .seat.is-hover {
+.disk-amphi.is-interactive:focus-visible .disk-seat.is-hover {
   stroke-width: 1;
 }
-.seat.is-hover {
+.disk-seat.is-hover {
   fill: color-mix(in srgb, var(--accent) 16%, var(--disk-fill));
   stroke: var(--accent);
   stroke-width: 0.8;
 }
-.seat.is-col {
+.disk-seat.is-col {
   fill: color-mix(in srgb, var(--hc) 34%, var(--disk-fill));
   stroke: var(--hc);
   stroke-width: 0.8;
 }
-.seat.col-band {
+.disk-seat.col-band {
   fill: color-mix(in srgb, var(--hc) 14%, var(--disk-fill));
 }
-.seat.is-player,
-.seat.is-mine {
+.disk-seat.is-player,
+.disk-seat.is-mine {
   fill: color-mix(in srgb, var(--c) 82%, var(--disk-fill));
   stroke: var(--c);
   stroke-width: 0.7;
 }
-.seat.is-mine {
+.disk-seat.is-mine {
   stroke: var(--text);
   stroke-width: 1;
 }
-.seat.is-pending {
+.disk-seat.is-pending {
   fill: color-mix(in srgb, var(--c) 45%, var(--disk-fill));
   stroke: var(--c);
   stroke-width: 1;
   stroke-dasharray: 1.6 0.8;
 }
-.seat.col-band.is-player,
-.seat.col-band.is-mine {
+.disk-seat.col-band.is-player,
+.disk-seat.col-band.is-mine {
   stroke: var(--hc);
   stroke-width: 1.2;
 }
-.amphi[data-pick='seat'] .seat.is-taken {
+.disk-amphi[data-pick='seat'] .disk-seat.is-taken {
   cursor: not-allowed;
 }
-.col-band {
+.disk-col-band {
   pointer-events: none;
 }
-.col-band .band {
+.disk-col-band .disk-band {
   fill: color-mix(in srgb, var(--hc) 22%, transparent);
 }
-.col-band .cap {
+.disk-col-band .disk-cap {
   fill: var(--hc);
 }
-.ends {
+.disk-ends {
   display: flex;
   justify-content: space-between;
   gap: var(--space-4);
@@ -225,13 +159,13 @@
   font-weight: 600;
   color: var(--muted);
 }
-.ends span {
+.disk-ends span {
   max-width: 48%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ends span:last-child {
+.disk-ends span:last-child {
   text-align: right;
 }
 /* the disk keeps its proportions (240 × 130 viewBox) in the stage's area (a size container), at least 220 px wide */

@@ -7,7 +7,7 @@ import { request } from './net';
 import { useStore } from './store';
 import { Drawer, IconButton, Tabs, type TabItem } from '../design';
 import { Chat, People } from '../features/chat/Chat';
-import { Ranking } from '../features/disk/Ranking';
+import { Ranking } from '../features/palmares/Ranking';
 import { Palmares } from '../features/palmares/Palmares';
 import type { UnreadBadge } from '../lib/unread';
 
