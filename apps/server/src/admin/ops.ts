@@ -40,7 +40,6 @@ export const opsCommands: Record<string, Command> = {
   'services:check': async ({ app }) => {
     const cache = app.get(CacheService),
       storage = app.get(StorageService);
-    await cache.onModuleInit();
     const s3 = await storage.check(),
       u = await storage.usage();
     const gifKeys = ['KLIPY_API_KEY', 'GIPHY_API_KEY', 'KLIPY_API_KEY_WITH_AD'].filter(k => process.env[k]).join(', ');
