@@ -93,7 +93,7 @@ rooms/        le noyau des salons : il ne nomme aucune activité, aucun jeu ni l
     room-loader.service.ts charger un salon (une seule fois pour les joueurs qui arrivent ensemble ; partie perdue)
     presence.service.ts rejoindre, partir, grâce de 15 s (à son terme : `RoomMembers.seen` écrit `last_seen_at`), profil changé
     room-host.service.ts l'hôte : le premier joueur, donné, ou pris avec /hote (sans vote)
-    social-credit.service.ts /credit-social (sa ligne écrite par ChatService.sendCredit)
+    social-credit.service.ts /credit-social (sa ligne écrite par MessageStore.sendCredit)
     room-state.service.ts l'état complet (RoomState) d'un joueur
     admin-notices.service.ts les avis de la console propres au noyau (salon supprimé, code remplacé, message retiré,
                      membres changés : l'état complet de chaque joueur, `resync`)
@@ -104,7 +104,7 @@ activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/
   effects/ palmares/ poll/     des modules, pas des activités : personne ne les choisit, aucune manche à annuler ;
               poll/ : les sondages du chat (`ChatPolls`, add-poll-app : `poll:post` de n'importe quel joueur, gardés
               par message, réarmés au démarrage du serveur, une vue par joueur par `emitEach` et
-              `ChatService.views(rows, moi)`) et `PollDrafts` (la construction d'un sondage) ; plus d'activité Sondage
+              `MessageStore.views(rows, moi)`) et `PollDrafts` (la construction d'un sondage) ; plus d'activité Sondage
               (remove-poll-activity)
   richtext/   les documents du Texte riche (add-richtext-app) : `doc:post`, `doc:edit-open`, `doc:edit` (`ChatDocs`) ;
               `DocPrep` : la préparation d'un document (limites, liens, images de l'usage de l'hôte, stickers,
@@ -124,8 +124,11 @@ decks/        les paquets de cartes des joueurs (add-decks-app : jeux d'atouts, 
               moteurs —, dix créations au plus par compte ;
               `RoomDecks` : les créations des membres d'un salon, un créateur qui part ou une création supprimée →
               Classique à la donne suivante)
-chat/         messages.module.ts (ChatService : les messages en base, sous le noyau) ; chat.module.ts (le chat joué :
-              intentions, images, stickers, emoji, photo, aperçus de liens)
+messages/     le magasin des messages en base, sous le noyau : `MessageStore` (écrire, lire par pages, purger),
+              `message-views.ts` et `view-batch.ts` (la vue d'un message), `rewritten.ts` ; il ne nomme ni le chat, ni
+              une activité, ni le hub (`scripts/server-layers.mjs`)
+chat/         le chat joué, au-dessus du noyau (`chat.module.ts` : intentions, images, stickers, emoji, photo, aperçus
+              de liens)
 realtime/     connexion (handshake, hello), IntentRunner (validation zod, accusé { ok, value | error }, débit : la
               clé de `LIMITS` et la phrase sont celles de l'appelant), SocketServer (le serveur Socket.IO, injecté ;
               fin des connexions d'un compte), `socket-types.ts` (`AppServer` / `AppSocket` / `SocketData`, typés par
@@ -161,10 +164,10 @@ ConsoleModule  Config, Db, Cache, Storage, Media, Accounts, Messages, RoomStore 
 ```
 
 Le noyau (`RoomsModule`) ne dépend ni du chat joué, ni du moyeu, ni d'une activité ; `RoomRegistry` ne dépend ni de
-`ChatService` ni de `MediaService` : les membres, les lignes et les points sont leurs services, et l'émission est
+`MessageStore` ni de `MediaService` : les membres, les lignes et les points sont leurs services, et l'émission est
 `RoomEvents`, sous eux tous. Les activités et les jeux de cartes injectent ces services (et `RoomEvents` pour
 émettre) et appellent les fonctions de `room-rules.ts` ; le registre n'a aucun raccourci.
-Les messages sont écrits par `ChatService` (le vote — `sendVote`, `updateVote`, `cancelOpenVotes` —, les sondages du
+Les messages sont écrits par `MessageStore` (le vote — `sendVote`, `updateVote`, `cancelOpenVotes` —, les sondages du
 chat — `sendPoll`, `updatePoll` —, le crédit social — `sendCredit` — y passent) et réécrits par `ChatRewrites` (la
 bibliothèque du salon : un emoji renommé, un sticker supprimé) ; les Propositions retirent leur ligne
 (`proposal-store.ts`). De même, chaque table est écrite par son service : `rooms` par `RoomStore` (`touch`, `setHost`)

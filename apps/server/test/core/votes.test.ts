@@ -1,9 +1,9 @@
 // The votes launched from the chat (Votes), with @nestjs/testing: its message rewritten at each vote, decided when
-// everyone voted or after 2 minutes, the votes a restart left open cancelled — the ChatService and the registry mocked.
+// everyone voted or after 2 minutes, the votes a restart left open cancelled — the MessageStore and the registry mocked.
 import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VOTE_MS, type Vote } from '@slopesque/engines';
-import { ChatService } from '../../src/chat/chat.service.js';
+import { MessageStore } from '../../src/messages/message-store.service.js';
 import { RoomEvents } from '../../src/rooms/room-events.js';
 import { RoomRegistry } from '../../src/rooms/room-registry.js';
 import type { RoomRt } from '../../src/rooms/room-rt.js';
@@ -29,7 +29,7 @@ async function setup(connected: string[]) {
   const module = await Test.createTestingModule({
     providers: [
       Votes,
-      { provide: ChatService, useValue: chat },
+      { provide: MessageStore, useValue: chat },
       { provide: RoomRegistry, useValue: rooms },
       { provide: RoomEvents, useValue: events },
     ],

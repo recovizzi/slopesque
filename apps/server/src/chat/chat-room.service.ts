@@ -24,14 +24,14 @@ import { RoomMembers } from '../rooms/room-members.service.js';
 import { RoomRegistry } from '../rooms/room-registry.js';
 import type { RoomRt } from '../rooms/room-rt.js';
 import { safely } from '../rooms/safely.js';
-import { ChatService } from './chat.service.js';
+import { MessageStore } from '../messages/message-store.service.js';
 
 @Injectable()
 export class ChatRoom {
   private readonly log = new Logger('Chat');
 
   constructor(
-    private readonly chat: ChatService,
+    private readonly chat: MessageStore,
     private readonly rooms: RoomRegistry,
     private readonly events: RoomEvents,
     private readonly previews: PreviewService,

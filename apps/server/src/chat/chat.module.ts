@@ -12,7 +12,7 @@ import { ChatRewrites } from './chat-rewrites.service.js';
 import { ChatRoom } from './chat-room.service.js';
 import { ChatGateway } from './chat.gateway.js';
 import { RoomLibrary } from './library.service.js';
-import { MessagesModule } from './messages.module.js';
+import { MessagesModule } from '../messages/messages.module.js';
 
 @Module({
   imports: [MessagesModule, MediaModule, AccountsModule, CacheModule, RealtimeModule],

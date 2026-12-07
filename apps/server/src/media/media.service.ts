@@ -258,7 +258,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** Deletes this picture now, row and file, wherever it is used (what uses it goes with it, or loses it: schema.ts):
-   *  an admin's media:delete, a chat image its author took off (ChatService.edit, when no other message shows it). */
+   *  an admin's media:delete, a chat image its author took off (MessageStore.edit, when no other message shows it). */
   async discard(id: string) {
     await this.db
       .update(media)

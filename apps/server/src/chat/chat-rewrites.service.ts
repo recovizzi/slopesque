@@ -21,14 +21,14 @@ import { DB, type Db } from '../db/db.module.js';
 import { messages, reactions, type MessageData } from '../db/schema.js';
 import { RoomEvents } from '../rooms/room-events.js';
 import type { RoomRt } from '../rooms/room-rt.js';
-import { ChatService } from './chat.service.js';
-import { docOf, quote, type Row } from './message-views.js';
+import { MessageStore } from '../messages/message-store.service.js';
+import { docOf, quote, type Row } from '../messages/message-views.js';
 
 @Injectable()
 export class ChatRewrites {
   constructor(
     @Inject(DB) private readonly db: Db,
-    private readonly chat: ChatService,
+    private readonly chat: MessageStore,
     private readonly events: RoomEvents,
   ) {}
 

@@ -4,7 +4,7 @@
 // (ActivitiesModule).
 import { Module } from '@nestjs/common';
 import { ChatModule } from '../../chat/chat.module.js';
-import { MessagesModule } from '../../chat/messages.module.js';
+import { MessagesModule } from '../../messages/messages.module.js';
 import { RealtimeModule } from '../../realtime/realtime.module.js';
 import { SocketModule } from '../../realtime/socket-server.js';
 import { AdminNotices } from './admin-notices.service.js';

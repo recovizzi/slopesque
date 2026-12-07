@@ -1,8 +1,8 @@
 // The social credit (openspec: chat-activity, /credit-social): a player gives another credit (never himself), said in
-// the chat by a credit line (who, to whom, how much, its tier and words) written by the ChatService.
+// the chat by a credit line (who, to whom, how much, its tier and words) written by the MessageStore.
 import { Injectable } from '@nestjs/common';
 import { creditWord, tierOf } from '@slopesque/engines';
-import { ChatService } from '../../chat/chat.service.js';
+import { MessageStore } from '../../messages/message-store.service.js';
 import { UserError } from '../../errors.js';
 import { RoomEvents } from '../room-events.js';
 import { RoomMembers } from '../room-members.service.js';
@@ -11,7 +11,7 @@ import type { RoomRt } from '../room-rt.js';
 @Injectable()
 export class SocialCredit {
   constructor(
-    private readonly chat: ChatService,
+    private readonly chat: MessageStore,
     private readonly events: RoomEvents,
     private readonly members: RoomMembers,
   ) {}

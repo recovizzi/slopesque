@@ -2,7 +2,7 @@
 // forgotten, said in the chat and in a notice; the room's live games cleared; nothing lost, nothing said.
 import { Test } from '@nestjs/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { ChatService } from '../../src/chat/chat.service.js';
+import { MessageStore } from '../../src/messages/message-store.service.js';
 import { Activities } from '../../src/rooms/activities.service.js';
 import { RoomLoader } from '../../src/rooms/hub/room-loader.service.js';
 import { RoomRegistry } from '../../src/rooms/room-registry.js';
@@ -22,7 +22,7 @@ async function setup(lost: Record<string, string | null>) {
     providers: [
       RoomLoader,
       { provide: Activities, useValue: { all: () => list } },
-      { provide: ChatService, useValue: chat },
+      { provide: MessageStore, useValue: chat },
       { provide: RoomRegistry, useValue: registry },
     ],
   }).compile();

@@ -18,7 +18,7 @@ import {
   type ProposalEvent,
   type RichDoc,
 } from '@slopesque/shared';
-import { ChatService } from '../../chat/chat.service.js';
+import { MessageStore } from '../../messages/message-store.service.js';
 import { DB, type Db } from '../../db/db.module.js';
 import type { ProposalData } from '../../db/schema.js';
 import { UserError } from '../../errors.js';
@@ -60,7 +60,7 @@ export class ProposalsService implements OnModuleInit {
   constructor(
     @Inject(DB) private readonly db: Db,
     private readonly prep: DocPrep,
-    private readonly chat: ChatService,
+    private readonly chat: MessageStore,
     private readonly media: MediaService,
     private readonly events: RoomEvents,
     private readonly rooms: RoomRegistry,

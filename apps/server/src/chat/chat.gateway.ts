@@ -8,7 +8,7 @@ import { MediaService } from '../media/media.service.js';
 import { IntentRunner, SLOW_DOWN } from '../realtime/intent-runner.js';
 import { RoomRegistry } from '../rooms/room-registry.js';
 import { ChatRoom } from './chat-room.service.js';
-import { ChatService } from './chat.service.js';
+import { MessageStore } from '../messages/message-store.service.js';
 import { RoomLibrary } from './library.service.js';
 
 const SLOW_GIFS = 'Doucement : trop de recherches de GIF.';
@@ -18,7 +18,7 @@ export class ChatGateway {
   constructor(
     private readonly intents: IntentRunner,
     private readonly rooms: RoomRegistry,
-    private readonly chat: ChatService,
+    private readonly chat: MessageStore,
     private readonly room: ChatRoom,
     private readonly library: RoomLibrary,
     private readonly media: MediaService,

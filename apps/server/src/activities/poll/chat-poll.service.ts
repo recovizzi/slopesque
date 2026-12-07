@@ -11,8 +11,8 @@ import { Poll } from '@slopesque/engines';
 import type { Intent, MessageView, PollAnswer } from '@slopesque/shared';
 import { DB, type Db } from '../../db/db.module.js';
 import { messages } from '../../db/schema.js';
-import { ChatService, type StoredChatPoll } from '../../chat/chat.service.js';
-import { pollMessageFor, storedPoll } from '../../chat/message-views.js';
+import { MessageStore, type StoredChatPoll } from '../../messages/message-store.service.js';
+import { pollMessageFor, storedPoll } from '../../messages/message-views.js';
 import { UserError } from '../../errors.js';
 import { RoomEvents } from '../../rooms/room-events.js';
 import { RoomMembers } from '../../rooms/room-members.service.js';
@@ -51,7 +51,7 @@ export class ChatPolls implements OnApplicationBootstrap, OnModuleDestroy {
 
   constructor(
     @Inject(DB) private readonly db: Db,
-    private readonly chat: ChatService,
+    private readonly chat: MessageStore,
     private readonly rooms: RoomRegistry,
     private readonly events: RoomEvents,
     private readonly voice: RoomVoice,

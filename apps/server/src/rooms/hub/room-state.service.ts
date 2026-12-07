@@ -3,7 +3,7 @@
 // its stickers and emoji, the activity and each activity's part as this player may see it.
 import { Injectable } from '@nestjs/common';
 import type { RoomState } from '@slopesque/shared';
-import { ChatService } from '../../chat/chat.service.js';
+import { MessageStore } from '../../messages/message-store.service.js';
 import { RoomLibrary } from '../../chat/library.service.js';
 import { Activities } from '../activities.service.js';
 import { RoomMembers } from '../room-members.service.js';
@@ -14,7 +14,7 @@ import { activityOf, scopeOf } from '../room-rules.js';
 export class RoomStates {
   constructor(
     private readonly members: RoomMembers,
-    private readonly chat: ChatService,
+    private readonly chat: MessageStore,
     private readonly library: RoomLibrary,
     private readonly activities: Activities,
   ) {}

@@ -3,7 +3,7 @@
 // to whoever comes within 30 min).
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { ChatService } from '../../chat/chat.service.js';
+import { MessageStore } from '../../messages/message-store.service.js';
 import { Activities } from '../activities.service.js';
 import type { Activity } from '../activity.js';
 import { RoomRegistry } from '../room-registry.js';
@@ -19,7 +19,7 @@ export class RoomLoader {
   constructor(
     private readonly rooms: RoomRegistry,
     private readonly activities: Activities,
-    private readonly chat: ChatService,
+    private readonly chat: MessageStore,
   ) {}
 
   /** The room being played: the one in memory, or loaded now — once: a second player arriving during the load gets

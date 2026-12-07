@@ -5,7 +5,7 @@
 // « @activity » freezes who takes part, kept through an edit). Its images live a week more from each sending or save.
 import { Injectable } from '@nestjs/common';
 import { docSaveCheck, DOC_EDIT_WINDOW, editCheck, mentionsOf, participantsOf, type RichDoc } from '@slopesque/shared';
-import { ChatService } from '../../chat/chat.service.js';
+import { MessageStore } from '../../messages/message-store.service.js';
 import type { MessageData } from '../../db/schema.js';
 import { UserError } from '../../errors.js';
 import { MediaService } from '../../media/media.service.js';
@@ -20,7 +20,7 @@ const NOT_MINE = 'Tu ne peux modifier que tes documents.';
 @Injectable()
 export class ChatDocs {
   constructor(
-    private readonly chat: ChatService,
+    private readonly chat: MessageStore,
     private readonly prep: DocPrep,
     private readonly media: MediaService,
     private readonly events: RoomEvents,

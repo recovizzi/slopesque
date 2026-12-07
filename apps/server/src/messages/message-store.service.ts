@@ -34,7 +34,7 @@ export interface Post {
 }
 
 @Injectable()
-export class ChatService implements OnModuleInit, OnModuleDestroy {
+export class MessageStore implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('Chat');
   private timer: NodeJS.Timeout | null = null;
 

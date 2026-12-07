@@ -142,7 +142,7 @@ export const messages = pgTable(
     createdAt: at('created_at'),
     editedAt: timestamp('edited_at', { withTimezone: true }), // its text's last edit by its author (add-message-edit)
     // the server rewrote it (add-stickers-app): an emoji renamed in its text, a sticker deleted from it, its quote
-    // changed — a device that kept it gets it again at its next join (ChatService.since)
+    // changed — a device that kept it gets it again at its next join (MessageStore.since)
     rewrittenAt: timestamp('rewritten_at', { withTimezone: true }),
     // a Texte riche document's edit opened by its author (add-richtext-app): its save is accepted 15 minutes from then
     editOpenedAt: timestamp('edit_opened_at', { withTimezone: true }),
