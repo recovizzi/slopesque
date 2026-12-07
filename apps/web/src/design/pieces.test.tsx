@@ -40,7 +40,7 @@ describe('markup', () => {
       'emoji-custom',
       ':kit:',
       ':kit:',
-      false,
+      'false',
     ]);
     expect([bare!.alt, bare!.hasAttribute('title')]).toEqual(['', false]);
   });
