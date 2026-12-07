@@ -1,3 +1,4 @@
+// @ts-check
 // `pnpm stack:up` / `stack:down` / `stack:logs`: the production stack (infra/docker-compose.prod.yml) on this machine's
 // Docker, built from the sources. infra/.env (git-ignored) is written once with random secrets if missing.
 import { randomBytes } from 'node:crypto';
@@ -9,6 +10,7 @@ import { ROOT } from './env.mjs';
 const envFile = join(ROOT, 'infra/.env'),
   cmd = process.argv[2] ?? 'up';
 if (!existsSync(envFile)) {
+  /** @param {number} n */
   const secret = n => randomBytes(n).toString('base64url');
   writeFileSync(
     envFile,
@@ -32,6 +34,7 @@ KLIPY_API_KEY_WITH_AD=
   );
   console.log('infra/.env écrit (secrets tirés au hasard).');
 }
+/** @param {string[]} a */
 const compose = (...a) =>
   spawnSync('docker', ['compose', '-f', join(ROOT, 'infra/docker-compose.prod.yml'), '--env-file', envFile, ...a], {
     stdio: 'inherit',
@@ -40,7 +43,7 @@ if (cmd === 'up') {
   const code = compose('up', '-d', '--build', '--wait');
   if (code === 0)
     console.log(
-      '\nSlopesque tourne : http://localhost:23180 (port PUBLIC_PORT de infra/.env).\nDans l\'extension : onglet Extension → Serveur → http://localhost:23180\nAdmin : docker compose -f infra/docker-compose.prod.yml exec server admin rooms:create --name "Mon salon"\nSauvegardes : aucune.',
+      '\nSlopesque tourne : http://localhost:23180 (port PUBLIC_PORT de infra/.env).\nDans l\'extension : onglet Extension → Serveur → http://localhost:23180\nAdmin : pnpm stack:admin rooms:create --name "Mon salon"\nSauvegardes : aucune.',
     );
   process.exit(code);
 }

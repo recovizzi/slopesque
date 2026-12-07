@@ -1,18 +1,22 @@
+// @ts-check
 // The guard of `pnpm release` (tools/release.mjs; openspec update-protocol-v2): a protocol change since the last
 // release is published so that an installed extension of the old protocol is told the right version to install.
 // Pure functions, tested by release-guard.test.mjs (`pnpm test:tools`).
 
 /** PROTOCOL_VERSION as written in packages/shared/src/constants.ts; null when it can't be read. */
+/** @param {string | null | undefined} source */
 export const protocolIn = source => {
   const m = /export const PROTOCOL_VERSION = (\d+);/.exec(source ?? '');
   return m ? Number(m[1]) : null;
 };
 
+/** @param {string} v @returns {number[]} */
 const parts = v => {
   const m = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(v);
   if (!m) throw new Error(`version non semver : « ${v} »`);
   return m.slice(1).map(Number);
 };
+/** @param {string} a @param {string} b */
 const below = (a, b) => {
   const [x, y] = [parts(a), parts(b)];
   return (x[0] - y[0] || x[1] - y[1] || x[2] - y[2]) < 0;
@@ -20,6 +24,7 @@ const below = (a, b) => {
 
 /** The first version after `v` that may break what `v` speaks (semver: before 1.0 the next minor, 0.1.4 → 0.2.0;
  *  from 1.0 the next major, 1.4.2 → 2.0.0). The server's twin: packages/shared handshake.ts `nextIncompatible`. */
+/** @param {string} v */
 export const nextIncompatible = v => {
   const [major, minor] = parts(v);
   return major === 0 ? `0.${minor + 1}.0` : `${major + 1}.0.0`;
@@ -60,6 +65,10 @@ export function protocolGuard({ lastTag, before, now, scope, minExt, version }) 
 }
 
 /** The refusal's text, French (the release's language), or null when the release may go. */
+/**
+ * @param {{ problems: string[] }} guard
+ * @param {{ lastTag: string, before: number | null, now: number, version: string }} release
+ */
 export function guardMessage(guard, { lastTag, before, now, version }) {
   if (!guard.problems.length) return null;
   const least = below(version, nextIncompatible(lastTag)) ? nextIncompatible(lastTag) : version;

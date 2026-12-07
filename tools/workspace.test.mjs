@@ -1,3 +1,4 @@
+// @ts-check
 // `pnpm test:tools`: the release bumps every package of the workspace, none is forgotten.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

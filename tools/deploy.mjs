@@ -1,3 +1,4 @@
+// @ts-check
 // `pnpm deploy:prod [--check] [--init] [--image local|X.Y.Z]` (`pnpm deploy` is pnpm's own command): the production
 // stack on the project's machine (openspec: repo-and-secrets, Déploiement), run by you, from your machine, in a terminal.
 // The machine is named only in your .env (git-ignored) and your ~/.ssh/config: DEPLOY_SSH_HOST (an SSH alias),
@@ -20,6 +21,7 @@ import { join } from 'node:path';
 import { readEnv, ROOT } from './env.mjs';
 
 const { env } = readEnv();
+/** @param {string} k */
 const get = k => (process.env[k] || env[k] || '').replace(/\s+#.*$/, '').trim();
 const host = get('DEPLOY_SSH_HOST'),
   user = get('DEPLOY_USER'),
@@ -29,11 +31,14 @@ if (!host || !user) {
   console.error('Il manque DEPLOY_SSH_HOST (ton alias SSH) ou DEPLOY_USER (le compte de déploiement) dans ton .env.');
   process.exit(1);
 }
+/** @param {string} msg @returns {never} */
 const fail = msg => {
   console.error(`\n✖ ${msg}`);
   process.exit(1);
 };
+/** @param {unknown} s */
 const quote = s => `'${String(s).replace(/'/g, `'"'"'`)}'`;
+/** @param {string} cmd @param {string[]} args @param {import('node:child_process').SpawnSyncOptions} [opts] */
 const run = (cmd, args, opts = {}) => {
   const r = spawnSync(cmd, args, { stdio: 'inherit', ...opts });
   if (r.status !== 0) fail(`échec : ${cmd} ${args.join(' ')}`);
@@ -72,8 +77,9 @@ if (process.argv[2] === 'admin') {
   process.exit(0);
 }
 
-const argv = process.argv.slice(2),
-  flag = n => argv.includes(`--${n}`);
+const argv = process.argv.slice(2);
+/** @param {string} n */
+const flag = n => argv.includes(`--${n}`);
 const check = flag('check'),
   init = flag('init');
 const image = argv.includes('--image') ? argv[argv.indexOf('--image') + 1] : 'local';
@@ -81,6 +87,7 @@ if (!check && image !== 'local' && !/^v?\d+\.\d+\.\d+$/.test(image)) fail(`--ima
 
 // ---- the bundle, prepared here
 const bundle = mkdtempSync(join(tmpdir(), 'slopesque-deploy-'));
+/** @param {string} name @param {string} text @param {number} [mode] */
 const put = (name, text, mode = 0o600) => writeFileSync(join(bundle, name), text, { mode });
 for (const f of ['docker-compose.prod.yml', 'docker-compose.proxy.yml', 'deploy.sh', 'caddy.sh'])
   put(f, readFileSync(join(ROOT, 'infra', f), 'utf8'));
@@ -90,6 +97,7 @@ if (!check) {
     const url = get('PROD_PUBLIC_URL');
     if (!/^https:\/\/[a-z0-9.-]+$/i.test(url))
       fail('PROD_PUBLIC_URL (https://ton-domaine, sans chemin) manque dans ton .env');
+    /** @param {number} n */
     const secret = n => randomBytes(n).toString('base64url'),
       chrome = readFileSync(join(ROOT, 'apps/extension/extension-id.txt'), 'utf8').trim();
     put(

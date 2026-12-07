@@ -1,8 +1,9 @@
+// @ts-check
 // The packages of the workspace, as pnpm-workspace.yaml lists them (`dir/*` patterns): the release bumps every one.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** The package.json files of every workspace package, in path order. */
+/** The package.json files of every workspace package, in path order. @param {string} root */
 export function workspaceManifests(root) {
   const yaml = readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8');
   const block = /^packages:\n((?:[ \t]+- .*\n)+)/m.exec(yaml)?.[1] ?? '';

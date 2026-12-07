@@ -1,3 +1,4 @@
+// @ts-check
 // `pnpm test:tools`: a patched dependency stays patched. pnpm fails an install whose patch no longer applies (the
 // version bumped: no `allowUnusedPatches`), and this checks the installed file itself holds every line the patch adds.
 import assert from 'node:assert/strict';
@@ -14,6 +15,7 @@ const patched = [...workspace.matchAll(/^ {2}(\S+)@([\d.]+): (\S+)$/gm)].map(([,
 }));
 
 /** The installed copy of a package, from the first workspace package that depends on it. */
+/** @param {string} name */
 function installed(name) {
   for (const group of ['apps', 'packages']) {
     for (const dir of readdirSync(join(ROOT, group))) {
