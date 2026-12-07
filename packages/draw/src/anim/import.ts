@@ -4,7 +4,7 @@
 // shows the picture that would be on at that moment, the animation looping when it is shorter (animation.md § 2.5).
 import { newId } from '../ids.js';
 import { makeFrames, type Placement } from '../layers.js';
-import type { OpResult } from '../ops/common.js';
+import type { OpResult } from '../op-result.js';
 import type { EditorProfile } from '../profile.js';
 import type { Cell, DrawDocument, Frame, Id } from '../types.js';
 import type { SourceFrame } from './admission.js';

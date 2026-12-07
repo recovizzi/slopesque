@@ -11,7 +11,7 @@ import { levelRecipe } from '../anim/recipe.js';
 import { pruneStamps } from '../anim/reshape.js';
 import type { RenderedAsset } from '../rendered.js';
 import { compView } from '../levels/lens.js';
-import { layerById, updateLayer } from '../ops/common.js';
+import { layerById, updateLayer } from '../layer-update.js';
 import type { EditorProfile } from '../profile.js';
 import { withPictures } from '../rendered.js';
 import type { CompLayer, DrawDocument, Id, Layer, LayerBase, MaskStroke, Motion, Pt, Transform } from '../types.js';

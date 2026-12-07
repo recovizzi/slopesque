@@ -10,7 +10,7 @@
 import { mixColour, mixPaint, mixStroke } from '../colour-mix.js';
 import { estimateText, type TextMeasure } from '../geometry/bounds.js';
 import { shapeSubpaths } from '../geometry/shape-path.js';
-import { anchoredTransform } from '../ops/text.js';
+import { anchoredTransform } from '../geometry/text.js';
 import type { Layer, MotionKey, Path, Pose, PoseOf, TextLayer, Transform, VectorLayer } from '../types.js';
 import { mixPaths } from './match.js';
 import { posed } from './pose.js';

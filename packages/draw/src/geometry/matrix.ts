@@ -1,7 +1,7 @@
 // Affine matrices and layer transforms. A layer's content lives in its local plane, centred on its origin; its
 // transform places it: translate to (x, y), rotate around it, scale, flip — the order of Fabric's
 // `calcTransformMatrix` with `originX/Y: 'center'`, so the engine and the model agree to the pixel.
-import type { Pt, Transform } from '../types.js';
+import type { Layer, Pt, Transform } from '../types.js';
 
 /** [a, b, c, d, e, f]: x' = a·x + c·y + e, y' = b·x + d·y + f (the canvas' and Fabric's order). */
 export type Matrix = readonly [number, number, number, number, number, number];
@@ -64,3 +64,18 @@ export const toLocal = (t: Transform, p: Pt): Pt => applyMatrix(invertMatrix(lay
 
 /** An angle in degrees brought into [0, 360). */
 export const normaliseAngle = (deg: number) => ((deg % 360) + 360) % 360;
+
+/** How much the layer scales lengths (the mean of its two axes): a brush size on the canvas is size / scale inside. */
+export const layerScale = (l: Layer) => Math.sqrt(l.t.scaleX * l.t.scaleY);
+
+/** Canvas points (x, y pairs) into the layer's local plane; non-finite pairs left out. */
+export function localPoints(l: Layer, pts: readonly number[]): number[] {
+  const inv = invertMatrix(layerMatrix(l.t));
+  const out: number[] = [];
+  for (let i = 0; i + 1 < pts.length; i += 2) {
+    if (!Number.isFinite(pts[i]) || !Number.isFinite(pts[i + 1])) continue;
+    const p = applyMatrix(inv, { x: pts[i], y: pts[i + 1] });
+    out.push(p.x, p.y);
+  }
+  return out;
+}

@@ -12,7 +12,7 @@ import { planMix } from '../mix/plan.js';
 import { addInkStroke } from '../ops/ink.js';
 import { addMaskStroke } from '../ops/mask.js';
 import { addLayer, removeLayers, renameLayer, translateLayers } from '../ops/layers.js';
-import type { OpResult } from '../ops/common.js';
+import type { OpResult } from '../op-result.js';
 import { recolour, setColour } from '../ops/paint.js';
 import { FULL_PROFILE } from '../profile.js';
 import type { CompLayer, DrawDocument, Layer } from '../types.js';

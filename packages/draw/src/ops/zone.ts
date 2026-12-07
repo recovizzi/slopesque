@@ -1,7 +1,7 @@
 // « Flouter une zone » (spec « Pot, pipette, toile, zone floue »): a zone layer blurs or pixelates what is painted
 // under it, never changing it; its shape (rectangle, ellipse), its effect and its amount stay adjustable.
 import type { DrawDocument, Id, ZoneLayer } from '../types.js';
-import { updateLayer } from './common.js';
+import { updateLayer } from '../layer-update.js';
 
 export type ZoneSettings = Pick<ZoneLayer, 'shape' | 'mode' | 'amount'>;
 

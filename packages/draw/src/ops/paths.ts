@@ -7,7 +7,7 @@ import type { NodeRef } from '../geometry/nodes.js';
 import { shapePath } from '../geometry/shape-path.js';
 import type { DrawDocument, Id, Layer, NodeKind, Path, Pt, VectorLayer } from '../types.js';
 import { removeLayers } from './layers.js';
-import { layerById, updateLayer } from './common.js';
+import { layerById, updateLayer } from '../layer-update.js';
 
 /** The paths whose points the Points tool shows: a vector's, a shape's own (its id: the layer's); others none. */
 export function layerPaths(l: Layer): Path[] {

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { makeInk, makeShape, makeText, makeVector, makeZone } from '../layers.js';
+import { isMasked, maskSteps } from '../geometry/mask.js';
 import { toCanvas } from '../geometry/matrix.js';
 import { blank, plus, withImage, withRects } from '../test-support.js';
 import type { DrawDocument } from '../types.js';
 import { setLocked, setTransform } from './layers.js';
-import { addMaskStroke, clearMask, isMasked, maskSteps } from './mask.js';
+import { addMaskStroke, clearMask } from './mask.js';
 
 const erase = (pts: number[], size = 20) => ({ op: 'erase' as const, pts, size, hardness: 0.8 });
 

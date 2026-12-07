@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { TextMeasure } from '../geometry/bounds.js';
+import { anchoredTransform } from '../geometry/text.js';
 import { makeText } from '../layers.js';
 import { blank, plus } from '../test-support.js';
 import type { DrawDocument, TextLayer } from '../types.js';
 import { setLocked, setTransform } from './layers.js';
-import { anchoredTransform, editText, styleTexts, TEXT_MAX } from './text.js';
+import { editText, styleTexts, TEXT_MAX } from './text.js';
 
 const STYLE = { font: 'caveat', size: 40, weight: 400, italic: false, align: 'left' } as const;
 

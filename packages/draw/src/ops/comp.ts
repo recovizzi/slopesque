@@ -11,7 +11,8 @@ import { remapFrames } from '../levels/rekey.js';
 import { compDepth } from '../levels/tree.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Frame, FrameSpan, Id, Layer, Playback } from '../types.js';
-import { replaceLayers, updateLayer, type OpResult, type Refusal } from './common.js';
+import { replaceLayers, updateLayer } from '../layer-update.js';
+import type { OpResult, Refusal } from '../op-result.js';
 
 const sameSpan = (a: FrameSpan | null, b: FrameSpan | null) => JSON.stringify(a) === JSON.stringify(b);
 

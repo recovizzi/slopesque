@@ -6,7 +6,8 @@ import { rekeyLayer } from '../levels/rekey.js';
 import { copyName, NAME_MAX } from '../names.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Id, Layer, Transform } from '../types.js';
-import { updateLayer, updateLayers, type OpResult } from './common.js';
+import { updateLayer, updateLayers } from '../layer-update.js';
+import type { OpResult } from '../op-result.js';
 
 const refused = (doc: DrawDocument, profile: EditorProfile) =>
   ({ ok: false, refusal: { kind: 'layers', limit: profile.limits.layers, count: doc.layers.length } }) as const;

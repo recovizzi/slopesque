@@ -25,7 +25,7 @@ import { inkStrokePath } from '../geometry/outline.js';
 import { shapePath } from '../geometry/shape-path.js';
 import { stillRecipe } from '../anim/recipe.js';
 import { variesInTime } from '../anim/timeline.js';
-import { isMasked } from '../ops/mask.js';
+import { isMasked } from '../geometry/mask.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Id, Layer, Path, Rect, Subpath, TextLayer, VectorLayer } from '../types.js';
 import { planBake, type BakePlan } from './bake.js';

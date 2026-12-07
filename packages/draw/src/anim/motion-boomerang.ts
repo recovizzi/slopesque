@@ -4,7 +4,7 @@
 // step is also set on the turn (the selection's last frame) and on the frame after the copies when they fall inside
 // a passage. Each new passage's rotation travels exactly what the original frames turned between its two states (the
 // direction and turns read from it). Beyond 8 steps the action is refused (`steps`, « 8 étapes au plus »).
-import type { OpResult, Refusal } from '../ops/common.js';
+import type { OpResult, Refusal } from '../op-result.js';
 import { MAX_KEYS } from '../schema/motion.js';
 import type { DrawDocument, Id, Layer, MotionKey, Pose } from '../types.js';
 import { passageAt, poseAt, stepIndices } from './motion.js';

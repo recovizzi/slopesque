@@ -13,7 +13,7 @@ import type { LevelPath } from '../levels/lens.js';
 import { remapFrames, rekeyLayer } from '../levels/rekey.js';
 import type { EditorProfile } from '../profile.js';
 import type { Asset, BlobId, DrawDocument, Id, Layer, Stamp } from '../types.js';
-import type { OpResult } from './common.js';
+import type { OpResult } from '../op-result.js';
 
 /** Layers copied from a level: bottom first, the level's frames in their order (none: a still level), the stamps
  *  their cells use and the records of the assets they reference. */

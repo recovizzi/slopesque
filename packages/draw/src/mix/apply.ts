@@ -8,7 +8,7 @@ import { makeImage } from '../layers.js';
 import { estimateText, maxScale, type TextMeasure } from '../geometry/bounds.js';
 import { layerMatrix, rad } from '../geometry/matrix.js';
 import { variesInTime } from '../anim/timeline.js';
-import { layerById, replaceLayers } from '../ops/common.js';
+import { layerById, replaceLayers } from '../layer-update.js';
 import { withPictures, type RenderedAsset } from '../rendered.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Id, ImageLayer, Layer, Path, Rect, Transform, VectorLayer } from '../types.js';

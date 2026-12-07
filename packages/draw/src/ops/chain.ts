@@ -13,7 +13,8 @@ import { coverSpan, framesOf, timelineRefusal } from '../anim/timeline.js';
 import { newId } from '../ids.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Ease, Id } from '../types.js';
-import { layerById, updateLayer, type OpResult, type Refusal } from './common.js';
+import { layerById, updateLayer } from '../layer-update.js';
+import type { OpResult, Refusal } from '../op-result.js';
 import { framesThatFit } from './motion.js';
 
 /** What « Enchaîner » on the layer would start from: its « Fin »'s frame index, the frames after it, the delay of

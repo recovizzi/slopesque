@@ -9,7 +9,7 @@
 // whole tree and runs on the root document, never through a view.
 import type { EditorProfile } from '../profile.js';
 import { pruneStamps } from '../anim/reshape.js';
-import type { OpResult } from '../ops/common.js';
+import type { OpResult } from '../op-result.js';
 import type { CompLayer, DrawDocument, Id, Layer } from '../types.js';
 import { countLayers } from './tree.js';
 

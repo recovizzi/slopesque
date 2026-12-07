@@ -11,7 +11,7 @@ import { levelRecipe, type FrameRecipe, type RecipeStep } from '../anim/recipe.j
 import { pruneStamps } from '../anim/reshape.js';
 import { withPictures, type RenderedAsset } from '../rendered.js';
 import { spanIndices } from '../anim/timeline.js';
-import { replaceLayers } from '../ops/common.js';
+import { replaceLayers } from '../layer-update.js';
 import { objectRefs } from '../refs.js';
 import type { EditorProfile } from '../profile.js';
 import type { Cell, DrawDocument, FrameSpan, Id, Layer, Rect } from '../types.js';

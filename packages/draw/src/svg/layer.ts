@@ -5,11 +5,10 @@
 import { estimateText, layerBounds, localBounds, type TextMeasure } from '../geometry/bounds.js';
 import { pathD } from '../geometry/bezier.js';
 import { effectPad, gradientGeometry, shadowDeviation } from '../geometry/effects.js';
-import { IDENTITY_MATRIX, layerMatrix } from '../geometry/matrix.js';
+import { IDENTITY_MATRIX, layerMatrix, layerScale } from '../geometry/matrix.js';
 import { inkStrokePath, maskFeather, maskOutline } from '../geometry/outline.js';
 import { shapePath } from '../geometry/shape-path.js';
-import { layerScale } from '../ops/ink.js';
-import { maskSteps } from '../ops/mask.js';
+import { maskSteps } from '../geometry/mask.js';
 import type { Effect, FontKey, Layer, MaskStroke, Path, Rect, Rgba, TextLayer } from '../types.js';
 import { colour, el, escapeText, num, paint, type AttrValue } from './xml.js';
 

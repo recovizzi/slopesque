@@ -14,7 +14,7 @@ import type { RenderedAsset } from '../rendered.js';
 import { frameIndex, orderedFrames } from '../anim/timeline.js';
 import { transformAt } from '../geometry/matrix.js';
 import { compView } from '../levels/lens.js';
-import { layerById, updateLayer } from '../ops/common.js';
+import { layerById, updateLayer } from '../layer-update.js';
 import { objectRefs } from '../refs.js';
 import { withPictures } from '../rendered.js';
 import type { Cell, CompLayer, DrawDocument, FramesLayer, Id, StampMode } from '../types.js';

@@ -19,7 +19,7 @@ import { stepsBox } from '../mix/box.js';
 import { FULL_PROFILE } from '../profile.js';
 import { blank, plus, withRects } from '../test-support.js';
 import type { CompLayer, DrawDocument, Id } from '../types.js';
-import type { OpResult } from './common.js';
+import type { OpResult } from '../op-result.js';
 import { compose, composeRefusal, fitParentTimeline, setPlayback } from './comp.js';
 import { duplicateLayers, removeLayers, setLocked } from './layers.js';
 import { recolour } from './paint.js';

@@ -3,7 +3,7 @@
 // by D only; any other change of the two colours forgets it (the D button pops up).
 import { addRecent, BLACK, COLOUR_RULE, WHITE, type ColourRole } from '../palette.js';
 import type { DrawDocument, Id, Layer, Paint, Palette, Path, Rgba } from '../types.js';
-import { updateLayers } from './common.js';
+import { updateLayers } from '../layer-update.js';
 
 const withPalette = (doc: DrawDocument, p: Palette): DrawDocument =>
   p.primary === doc.palette.primary &&

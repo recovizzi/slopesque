@@ -3,7 +3,7 @@
 // span is by frame ids (inserting or deleting frames shifts nothing). Visible on frame i:
 // `!hidden && (span === null || index(from) ≤ i ≤ index(to))`; an empty span: on no frame.
 import { clampDelay, type AnimLimits } from '../profile.js';
-import type { Refusal } from '../ops/common.js';
+import type { Refusal } from '../op-result.js';
 import type { DrawDocument, Frame, Id, Layer } from '../types.js';
 
 export const framesOf = (doc: DrawDocument): readonly Frame[] => doc.timeline?.frames ?? [];

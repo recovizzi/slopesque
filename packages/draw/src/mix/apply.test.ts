@@ -10,7 +10,7 @@ import { blob, plus, withImage, withRects } from '../test-support.js';
 import type { DrawDocument, Layer, Rect, Subpath } from '../types.js';
 import { applyBoolean, applyPixelise, applyRasterMix, applyVectorMix, planPixelise } from './apply.js';
 import { planMix } from './plan.js';
-import { replaceLayers } from '../ops/common.js';
+import { replaceLayers } from '../layer-update.js';
 
 const names = (d: DrawDocument) => d.layers.map(l => l.name);
 const asset = (w: number, h: number): RenderedAsset => ({

@@ -1,7 +1,7 @@
 // The frames' delays (« Durée… », vitesse ×0,5 / ×2), on the strip's selection: from 20 ms to 10 s by 10 ms (the
 // profile's `AnimLimits.delay`), refused when the timeline would last longer than the profile allows. Changing the
 // speed changes the delays, never the frames (animation.md § 1.4).
-import type { OpResult } from '../ops/common.js';
+import type { OpResult } from '../op-result.js';
 import { clampDelay, type EditorProfile } from '../profile.js';
 import type { DrawDocument, Frame, Id } from '../types.js';
 import { orderedFrames, timelineRefusal } from './timeline.js';

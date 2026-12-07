@@ -4,7 +4,7 @@
 // copied frame's cells are the same objects (linked: nothing is copied; painting on one later makes its own cell).
 // Growing actions are refused beyond the profile's frames and length; a still document is left as it is.
 import { newId } from '../ids.js';
-import type { OpResult } from '../ops/common.js';
+import type { OpResult } from '../op-result.js';
 import type { EditorProfile } from '../profile.js';
 import type { Cell, DrawDocument, Frame, Id } from '../types.js';
 import { boomerangMotion } from './motion-boomerang.js';

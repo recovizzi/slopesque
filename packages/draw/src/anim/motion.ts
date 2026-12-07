@@ -9,7 +9,7 @@
 // baked mix rely on. One text measure per editor: the memo does not key on it.
 import type { TextMeasure } from '../geometry/bounds.js';
 import { estimateText } from '../geometry/bounds.js';
-import { anchoredTransform } from '../ops/text.js';
+import { anchoredTransform } from '../geometry/text.js';
 import type { DrawDocument, Layer, Pose, TextLayer, TextMode, Timeline } from '../types.js';
 import { easeAt } from './ease.js';
 import { mixLayer, type Drawn, type Mixed } from './interpolate.js';

@@ -14,7 +14,8 @@ import { coverSpan, frameIndex, framesOf, spanIndices, timelineRefusal } from '.
 import { newId } from '../ids.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Ease, Id, Layer, Motion, MotionKey, Spin, TextMode } from '../types.js';
-import { layerById, updateLayer, type OpResult } from './common.js';
+import { layerById, updateLayer } from '../layer-update.js';
+import type { OpResult } from '../op-result.js';
 
 /** The frames a still project gets for an evolution: 1 s of 10 frames (of the profile's initial delay). */
 export const MOTION_FRAMES = 10;

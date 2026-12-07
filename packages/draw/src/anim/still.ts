@@ -5,7 +5,8 @@
 // the editor renders the cells that are more than a picture (`stillNeeds`), then `toStill` takes those pictures.
 import { newId } from '../ids.js';
 import { makeFrames } from '../layers.js';
-import { updateLayer, type OpResult } from '../ops/common.js';
+import { updateLayer } from '../layer-update.js';
+import type { OpResult } from '../op-result.js';
 import type { EditorProfile } from '../profile.js';
 import type { RenderedAsset } from '../rendered.js';
 import type { DrawDocument, Id, ImageLayer, Layer } from '../types.js';

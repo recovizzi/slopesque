@@ -13,7 +13,7 @@
 //   shows exactly what the gesture left and no frame jumps —, else the refusal `between`. Never a step added.
 // A shape edited with the Points tool on a step becomes a vector at every step.
 import { poseOf, sameJson, vectorPose, withMotion } from './pose.js';
-import type { OpResult } from '../ops/common.js';
+import type { OpResult } from '../op-result.js';
 import type { DrawDocument, Layer, LayerBase, Motion, Path, Pose, Transform } from '../types.js';
 import { layerAt, stepIndices, type MotionOptions } from './motion.js';
 import { mod360, turnStep } from './rotation.js';

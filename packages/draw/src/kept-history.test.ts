@@ -7,7 +7,7 @@ import { addFrame } from './anim/frames.js';
 import { ids } from './anim/test-support.js';
 import { compAt, withinLevel } from './levels/lens.js';
 import { nested } from './levels/test-support.js';
-import type { OpResult } from './ops/common.js';
+import type { OpResult } from './op-result.js';
 import { addInkStroke, type NewInkStroke } from './ops/ink.js';
 import { moveLayer, removeLayers, renameLayer, translateLayers } from './ops/layers.js';
 import { FULL_PROFILE } from './profile.js';

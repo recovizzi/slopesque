@@ -45,6 +45,12 @@ chemin, Bézier, aimantation), `ops/` (les opérations : `(doc, cible…, valeur
 change ; celles qu'une limite peut refuser rendent un `OpResult` ; `comp.ts` : « Animer ce calque » `compose`, la
 lecture, la frise du parent prise en remontant `fitParentTimeline`).
 
+Sens des dépendances du modèle : la racine (`types`, `op-result.ts` — `Refusal`, `OpResult` —, `layer-update.ts` —
+`updateLayer(s)`, `replaceLayers` —, `rendered.ts` — `RenderedAsset`) et `geometry/` (les calculs purs : matrices,
+boîtes, masque, ancrage d'un texte) ne dépendent de rien au-dessus ; `levels/` s'appuie sur eux ; `anim/` sur `levels/` ;
+`ops/`, `mix/` et `svg/` sur le reste. Une aide partagée par plusieurs de ces dossiers va dans la racine ou `geometry/`,
+jamais dans `ops/`.
+
 **Les moteurs, ce qu'ils partagent** (`packages/engines/src`) : `deck.ts` (`Suit`, `DealMode`, `shuffle`, `cut`,
 `SUIT_NAME`, `rankLabel` / `rankName` avec les rangs en plus de chaque jeu, `cardFromId`) pour tous les jeux de cartes ;
 `ai-levels.ts` (`Level`, `LEVELS`, `Rng`) pour les robots. Un jeu = `<jeu>.ts` (l'entrée, ce que l'espace de noms
@@ -191,6 +197,7 @@ protocole (`packages/shared/src/protocol/<nom>.ts` : vue, intentions, ajouté à
 dans `activityChoice` / `READY_ACTIVITIES`, son nom dans `ACTIVITY_NAMES`) ; une ligne d'import dans `activities/activities.module.ts`.
 
 **Ajouter un jeu de cartes** :
+
 1. ses règles dans `packages/engines` (pures, testées) ;
 2. son domaine du protocole, `packages/shared/src/protocol/cards/<jeu>.ts` : sa vue, son entrée `<JEU>_GAME`
    (`key`, `name`, `players`, `score` : le nom de son classement), sa vue ajoutée à la table
@@ -206,6 +213,7 @@ Ni le noyau (`rooms/`, `realtime/`), ni la table commune, ni `CardsActivity` ne 
 « Ajouter un jeu de cartes (interface) » plus bas.
 
 **Un jeu avec ses propres réglages** (le Hold'em : ses règles ; la Coinche : son objectif) :
+
 1. dans son domaine du protocole, le réglage ajouté à ceux de la table, et au besoin un champ envoyé avec la table
    quel que soit le jeu joué :
    `declare module './table.js' { interface CardTableSettings { <réglage>?: … } interface CardsTableView { … } }` ;
@@ -393,7 +401,7 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   `{ '<feuille>': { '<sélecteur>': '<raison>' } }` (`RAW_SCROLL` aussi) ; `CROSS_FEATURE` : `{ '<composant>': { '<classe>': … } }` ;
   `LAYOUT_VALUES` : `{ '<feuille>': { '<propriété>: <valeur>': … } }` ; `NO_KIT`, `NO_TEST`, `UNUSED` :
   `{ <export>: … }` ; `NATIVE_DIALOGS`, `STYLE_CASTS`, `CSS_IMPORTS` : `{ '<fichier>': … }` ; `HTML`, `COLOURS_TS`, `CONTROLS` :
-   `{ '<fichier>': [<nombre permis>, '<raison>'] }` (le nombre ne fait que baisser). Une exception qui ne correspond plus à
+  `{ '<fichier>': [<nombre permis>, '<raison>'] }` (le nombre ne fait que baisser). Une exception qui ne correspond plus à
   rien, ou sans raison, fait échouer la vérification : la liste ne fait que rétrécir. Une exception est un dernier
   recours (une refonte en cours, une cible sous 24 px gardée faute de changement visible accepté…), jamais un
   raccourci.

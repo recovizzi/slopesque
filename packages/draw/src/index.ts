@@ -21,6 +21,10 @@
 //                         and stamps, frame recipes (recursive), a composition's time, a layer's pose and its state
 //                         at a frame (`layerAt`), import admission and re-timing, the WebP and APNG muxers
 //
+// Dependencies point down: the root (types, op-result.ts, layer-update.ts, rendered.ts) and geometry/ depend on nothing
+// above them, then levels/, then anim/, then ops/, mix/ and svg/. A helper several of these folders share lives in the
+// root or in geometry/, never in ops/.
+//
 // Levels (add-draw-motion design.md § 3): an operation works on a LEVEL seen as a document — the project itself, or
 // a composition through `levelView` / `withinLevel` —, never on a path; the history and the kept steps hold the whole
 // document and the level of each step.
@@ -54,6 +58,8 @@ export {
   applyLinear,
   invertMatrix,
   layerMatrix,
+  layerScale,
+  localPoints,
   multiplyMatrix,
   normaliseAngle,
   toCanvas,
@@ -88,13 +94,16 @@ export {
 } from './geometry/bezier.js';
 export type { NodeRef } from './geometry/nodes.js';
 export * from './geometry/snap.js';
-export * from './ops/common.js';
+export * from './op-result.js';
+export * from './layer-update.js';
 export * from './ops/layers.js';
 export * from './ops/paint.js';
 export * from './ops/paths.js';
 export * from './ops/canvas.js';
 // ink, masks, mixing, SVG (add-draw-app tasks 2.1, 2.8, 2.18, 3.1)
 export * from './geometry/outline.js';
+export * from './geometry/mask.js';
+export * from './geometry/text.js';
 export * from './geometry/effects.js';
 export * from './ops/ink.js';
 export * from './ops/mask.js';

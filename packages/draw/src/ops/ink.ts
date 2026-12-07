@@ -8,12 +8,21 @@
 import { newId } from '../ids.js';
 import { makeInk } from '../layers.js';
 import { localBounds } from '../geometry/bounds.js';
-import { applyLinear, applyMatrix, invertMatrix, layerMatrix, transformAt } from '../geometry/matrix.js';
+import {
+  applyLinear,
+  applyMatrix,
+  invertMatrix,
+  layerMatrix,
+  layerScale,
+  localPoints,
+  transformAt,
+} from '../geometry/matrix.js';
 import { inkPolygon, polygonHit, shiftInkStroke } from '../geometry/outline.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Id, InkLayer, InkStroke, Layer, MaskStroke, Pt, Rgba } from '../types.js';
 import { addLayer } from './layers.js';
-import { layerById, updateLayer, type OpResult } from './common.js';
+import { layerById, updateLayer } from '../layer-update.js';
+import type { OpResult } from '../op-result.js';
 
 /** A stroke as the brush gives it: points in canvas pixels, its size on the canvas. */
 export interface NewInkStroke {
@@ -28,21 +37,6 @@ export interface NewInkStroke {
 export interface InkTarget {
   layer: Id | null;
   fresh: boolean;
-}
-
-/** How much the layer scales lengths (the mean of its two axes): a brush size on the canvas is size / scale inside. */
-export const layerScale = (l: Layer) => Math.sqrt(l.t.scaleX * l.t.scaleY);
-
-/** Canvas points (x, y pairs) into the layer's local plane; non-finite pairs left out. */
-export function localPoints(l: Layer, pts: readonly number[]): number[] {
-  const inv = invertMatrix(layerMatrix(l.t));
-  const out: number[] = [];
-  for (let i = 0; i + 1 < pts.length; i += 2) {
-    if (!Number.isFinite(pts[i]) || !Number.isFinite(pts[i + 1])) continue;
-    const p = applyMatrix(inv, { x: pts[i], y: pts[i + 1] });
-    out.push(p.x, p.y);
-  }
-  return out;
 }
 
 const shiftPts = (pts: readonly number[], c: Pt) => pts.map((v, i) => v - (i % 2 ? c.y : c.x));
