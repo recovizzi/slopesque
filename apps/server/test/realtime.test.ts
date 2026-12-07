@@ -157,6 +157,7 @@ describe.skipIf(!dbUp)('realtime', () => {
     async () => {
       const room = await srv.room('seen');
       const a = await srv.player({ ip: fakeIp(), join: room });
+      expect(a.state).not.toBeNull(); // joined
       const seenAt = async () =>
         (
           await srv.db<{ at: Date; joined: Date }[]>`

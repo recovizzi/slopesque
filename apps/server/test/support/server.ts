@@ -5,25 +5,13 @@ import { spawn, execFile, type ChildProcess } from 'node:child_process';
 import net from 'node:net';
 import { promisify } from 'node:util';
 import postgres from 'postgres';
-import { io, type Socket } from 'socket.io-client';
-import { codeStrength, newCode, newKey } from '@slopesque/engines';
-import {
-  PROTOCOL_VERSION,
-  type Ack,
-  type Hello,
-  type RoomEvent,
-  type RoomState,
-  type SequencedEvent,
-} from '@slopesque/shared';
+import type { Socket } from 'socket.io-client';
+import { newKey } from '@slopesque/engines';
+import type { Hello, RoomState } from '@slopesque/shared';
 import { loadEnv } from '../../src/config/env.js';
+import { ask, dial, greeted, START_MS, strongCode, type ConnectOptions } from './sockets.js';
 
-/** The extension version the players say they run. */
-export const EXTENSION_VERSION = '0.1.0';
-/** How long an intent may wait for its answer, a room event for its arrival, the server for its health: all under the
- * integration project's test timeout, so that the message comes from here. */
-export const ACK_MS = 8_000,
-  EVENT_MS = 10_000,
-  START_MS = 25_000;
+export * from './sockets.js';
 
 /** Whether the database `DATABASE_URL` names answers (the tests that need it are skipped when it does not). */
 export const dbUp = await new Promise<boolean>(res => {
@@ -37,138 +25,12 @@ export const dbUp = await new Promise<boolean>(res => {
     .on('error', () => res(false));
 });
 
-/** A code the server accepts whatever the draw (`newCode()` sometimes draws one it refuses). */
-export function strongCode() {
-  for (;;) {
-    const c = newCode();
-    if (codeStrength(c).level >= 3) return c;
-  }
-}
-
-/** An address of its own (the server trusts X-Forwarded-For under `TRUST_PROXY`; new accounts, the unread badge and the
- * download limits are counted per address). */
-export const fakeIp = () => `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 250)).join('.')}`;
-
 const freePort = () =>
   new Promise<number>((res, rej) => {
     const s = net.createServer().on('error', rej);
     s.listen(0, '127.0.0.1', () => {
       const { port } = s.address() as net.AddressInfo;
       s.close(() => res(port));
-    });
-  });
-
-/** An intent and its answer. */
-export const ask = async <T>(s: Socket, ev: string, body: unknown = {}, ms = ACK_MS) => {
-  try {
-    return (await s.timeout(ms).emitWithAck(ev, body)) as Ack<T>;
-  } catch {
-    throw new Error(`no answer to "${ev}" within ${ms} ms${s.connected ? '' : ' (the socket is closed)'}`);
-  }
-};
-
-/** Resolves with the first room event `pick` accepts (it returns the value to resolve with, undefined to keep
- * waiting); rejects, naming `what`, after `ms` or when the socket closes. */
-export const waitFor = <T>(s: Socket, pick: (e: SequencedEvent) => T | undefined, what: string, ms = EVENT_MS) =>
-  new Promise<T>((res, rej) => {
-    const done = () => {
-      clearTimeout(timer);
-      s.off('event', h);
-      s.off('disconnect', gone);
-    };
-    const h = (e: SequencedEvent) => {
-      const v = pick(e);
-      if (v === undefined) return;
-      done();
-      res(v);
-    };
-    const gone = () => {
-      done();
-      rej(new Error(`the socket closed while waiting for ${what}`));
-    };
-    const timer = setTimeout(() => {
-      done();
-      rej(new Error(`no ${what} within ${ms} ms`));
-    }, ms);
-    s.on('event', h);
-    s.on('disconnect', gone);
-  });
-
-/** The next `ev` socket event (not a room event), rejected after `ms`. */
-export const once = <T>(s: Socket, ev: string, ms = EVENT_MS) =>
-  new Promise<T>((res, rej) => {
-    const timer = setTimeout(() => {
-      s.off(ev, h);
-      rej(new Error(`no "${ev}" within ${ms} ms`));
-    }, ms);
-    const h = (v: T) => {
-      clearTimeout(timer);
-      res(v);
-    };
-    s.once(ev, h);
-  });
-
-type EventOf<T extends RoomEvent['type']> = Extract<SequencedEvent, { type: T }>;
-const isEvent = <T extends RoomEvent['type']>(e: SequencedEvent, type: T): e is EventOf<T> => e.type === type;
-
-/** The first event of this type (and accepted by `f`). */
-export const nextEvent = <T extends RoomEvent['type']>(
-  s: Socket,
-  type: T,
-  f: (e: EventOf<T>) => boolean = () => true,
-  ms = EVENT_MS,
-) => waitFor(s, e => (isEvent(e, type) && f(e) ? e : undefined), `"${type}" event`, ms);
-
-export interface ConnectOptions {
-  code?: string;
-  protocol?: number;
-  /** The extension version in the handshake (null: none). */
-  version?: string | null;
-  /** The address the server sees (needs `TRUST_PROXY`; one of its own by default). */
-  ip?: string;
-}
-/** The refusal of a connection: its reason and the other data the server gave. */
-export type Refusal = Error & { data: { reason: string } & Record<string, string | number> };
-
-/** A socket joined to `url`, not yet answered: `hello` or `connect_error` comes next. */
-export const dial = (url: string, o: ConnectOptions = {}) =>
-  io(url, {
-    auth: {
-      code: o.code ?? strongCode(),
-      protocol: o.protocol ?? PROTOCOL_VERSION,
-      ...(o.version === null ? {} : { version: o.version ?? EXTENSION_VERSION }),
-    },
-    transports: ['websocket'],
-    forceNew: true,
-    reconnection: false,
-    extraHeaders: { 'x-forwarded-for': o.ip ?? fakeIp() },
-  });
-
-/** The server's answer to a handshake: `hello`, or the refusal (rejected with its reason). */
-export const greeted = (s: Socket, ms = ACK_MS) =>
-  new Promise<Hello>((res, rej) => {
-    const timer = setTimeout(() => rej(new Error(`no hello within ${ms} ms`)), ms);
-    s.once('hello', h => {
-      clearTimeout(timer);
-      res(h);
-    });
-    s.once('connect_error', e => {
-      clearTimeout(timer);
-      rej(new Error(`connection refused: ${(e as Partial<Refusal>).data?.reason ?? e.message}`));
-    });
-  });
-
-/** The refusal `s` gets (the test expects one). */
-export const refusal = (s: Socket, ms = ACK_MS) =>
-  new Promise<Refusal>((res, rej) => {
-    const timer = setTimeout(() => rej(new Error(`no refusal within ${ms} ms (the connection was not refused)`)), ms);
-    s.once('connect_error', e => {
-      clearTimeout(timer);
-      res(e as Refusal);
-    });
-    s.once('hello', () => {
-      clearTimeout(timer);
-      rej(new Error('the connection was accepted, a refusal was expected'));
     });
   });
 

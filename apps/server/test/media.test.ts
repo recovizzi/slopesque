@@ -18,7 +18,9 @@ describe.skipIf(!dbUp)('pictures', () => {
   beforeAll(async () => {
     // no GIF key: the window says why
     srv = await startServer({ env: { KLIPY_API_KEY: '', GIPHY_API_KEY: '', KLIPY_API_KEY_WITH_AD: '' } });
-    s = (await srv.player({ join: await srv.room() })).s;
+    const me = await srv.player({ join: await srv.room() });
+    expect(me.state).not.toBeNull(); // joined
+    s = me.s;
   });
   afterAll(() => srv?.stop());
 
