@@ -5,6 +5,8 @@ import type { AppSocket } from '../../realtime/socket-types.js';
 import { IntentRunner } from '../../realtime/intent-runner.js';
 import { ChatPolls } from './chat-poll.service.js';
 
+const SLOW_POLLS = 'Doucement : trop de sondages.';
+
 @WebSocketGateway()
 export class PollGateway {
   constructor(
@@ -15,7 +17,7 @@ export class PollGateway {
   @SubscribeMessage('poll:post')
   post(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'poll:post', b, async (v, rt, me) => {
-      await this.intents.limit(s, 'polls');
+      await this.intents.limit(s, 'polls', SLOW_POLLS);
       return this.chatPolls.post(rt, me.id, v);
     });
   }

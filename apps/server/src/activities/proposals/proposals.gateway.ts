@@ -2,8 +2,10 @@
 // CSV export), published and edited (the `proposals` rate), deleted, rated (the reactions' rate).
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
 import type { AppSocket } from '../../realtime/socket-types.js';
-import { IntentRunner } from '../../realtime/intent-runner.js';
+import { IntentRunner, SLOW_DOWN } from '../../realtime/intent-runner.js';
 import { ProposalsService } from './proposals.service.js';
+
+const SLOW_PROPOSALS = 'Doucement : trop de propositions.';
 
 @WebSocketGateway()
 export class ProposalsGateway {
@@ -25,7 +27,7 @@ export class ProposalsGateway {
   @SubscribeMessage('proposal:post')
   post(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'proposal:post', b, async (v, rt, me) => {
-      await this.intents.limit(s, 'proposals');
+      await this.intents.limit(s, 'proposals', SLOW_PROPOSALS);
       return this.proposals.post(rt, me.id, v.doc);
     });
   }
@@ -38,7 +40,7 @@ export class ProposalsGateway {
   @SubscribeMessage('proposal:edit')
   edit(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'proposal:edit', b, async (v, rt, me) => {
-      await this.intents.limit(s, 'proposals');
+      await this.intents.limit(s, 'proposals', SLOW_PROPOSALS);
       return this.proposals.edit(rt, me.id, v.id, v.doc);
     });
   }
@@ -51,7 +53,7 @@ export class ProposalsGateway {
   @SubscribeMessage('proposal:rate')
   rate(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'proposal:rate', b, async (v, rt, me) => {
-      await this.intents.limit(s, 'reactions');
+      await this.intents.limit(s, 'reactions', SLOW_DOWN.reactions);
       return this.proposals.rate(rt, me.id, v.id, v.value);
     });
   }

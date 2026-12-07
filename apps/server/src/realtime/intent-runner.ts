@@ -14,16 +14,16 @@ import type { RoomRt } from '../rooms/room-rt.js';
 type Answer<N extends IntentName> = IntentResults[N] | (null extends IntentResults[N] ? void : never);
 /** What the runner reads of a socket: its data (the player's account, his room). */
 type Player = Pick<AppSocket, 'data'>;
-type Limit = 'messages' | 'reactions' | 'effects' | 'joins' | 'gifs' | 'polls' | 'proposals';
-const SLOW_DOWN: Record<Limit, string> = {
+/** The rates of LIMITS counted per account (`count` in `perMs`). */
+type LimitKey = {
+  [K in keyof typeof LIMITS]: (typeof LIMITS)[K] extends { count: number; perMs: number } ? K : never;
+}[keyof typeof LIMITS];
+
+/** What the rates every message-like intent shares say when exceeded; any other feature says its own. */
+export const SLOW_DOWN = {
   messages: 'Doucement : trop de messages.',
   reactions: 'Doucement : trop de réactions.',
-  effects: "Doucement : trop d'effets.",
-  joins: 'Trop de salons essayés : attends une minute.',
-  gifs: 'Doucement : trop de recherches de GIF.',
-  polls: 'Doucement : trop de sondages.',
-  proposals: 'Doucement : trop de propositions.',
-};
+} as const;
 
 @Injectable()
 export class IntentRunner {
@@ -66,10 +66,10 @@ export class IntentRunner {
     return s.data.account;
   }
 
-  /** The player's rate of messages, reactions, effects, rooms tried, GIF searches, polls posted, propositions posted or
-   *  edited (LIMITS): over it, said to him. */
-  async limit(s: Player, what: Limit) {
+  /** The player's rate of what `what` counts (LIMITS: messages, reactions, effects…): over it, `slowDown` is said to
+   *  him. */
+  async limit(s: Player, what: LimitKey, slowDown: string) {
     const l = LIMITS[what];
-    if (!(await this.cache.allow(`${what}:${this.me(s).id}`, l.count, l.perMs))) throw new UserError(SLOW_DOWN[what]);
+    if (!(await this.cache.allow(`${what}:${this.me(s).id}`, l.count, l.perMs))) throw new UserError(slowDown);
   }
 }

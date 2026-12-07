@@ -1,7 +1,7 @@
 // The Texte riche documents (openspec: add-richtext-app): sent into the chat by any player, edited by their author.
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
 import type { AppSocket } from '../../realtime/socket-types.js';
-import { IntentRunner } from '../../realtime/intent-runner.js';
+import { IntentRunner, SLOW_DOWN } from '../../realtime/intent-runner.js';
 import { ChatDocs } from './chat-docs.service.js';
 
 @WebSocketGateway()
@@ -14,7 +14,7 @@ export class DocGateway {
   @SubscribeMessage('doc:post')
   post(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'doc:post', b, async (v, rt, me) => {
-      await this.intents.limit(s, 'messages');
+      await this.intents.limit(s, 'messages', SLOW_DOWN.messages);
       return this.docs.post(rt, me.id, v.doc);
     });
   }
@@ -27,7 +27,7 @@ export class DocGateway {
   @SubscribeMessage('doc:edit')
   edit(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'doc:edit', b, async (v, rt, me) => {
-      await this.intents.limit(s, 'messages');
+      await this.intents.limit(s, 'messages', SLOW_DOWN.messages);
       return this.docs.edit(rt, me.id, v.id, v.doc);
     });
   }

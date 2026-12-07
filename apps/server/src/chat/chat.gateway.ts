@@ -5,11 +5,13 @@ import type { AppSocket } from '../realtime/socket-types.js';
 import { AccountsService } from '../accounts/accounts.service.js';
 import { GifService } from '../external/gif.service.js';
 import { MediaService } from '../media/media.service.js';
-import { IntentRunner } from '../realtime/intent-runner.js';
+import { IntentRunner, SLOW_DOWN } from '../realtime/intent-runner.js';
 import { RoomRegistry } from '../rooms/room-registry.js';
 import { ChatRoom } from './chat-room.service.js';
 import { ChatService } from './chat.service.js';
 import { RoomLibrary } from './library.service.js';
+
+const SLOW_GIFS = 'Doucement : trop de recherches de GIF.';
 
 @WebSocketGateway()
 export class ChatGateway {
@@ -34,7 +36,7 @@ export class ChatGateway {
   @SubscribeMessage('chat:send')
   send(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'chat:send', b, async (v, rt, me) => {
-      await this.intents.limit(s, 'messages');
+      await this.intents.limit(s, 'messages', SLOW_DOWN.messages);
       await this.room.post(rt, me.id, v.text, v.replyTo ?? null, v.mentions);
       return null;
     });
@@ -43,7 +45,7 @@ export class ChatGateway {
   @SubscribeMessage('chat:edit')
   edit(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'chat:edit', b, async (v, rt, me) => {
-      await this.intents.limit(s, 'messages');
+      await this.intents.limit(s, 'messages', SLOW_DOWN.messages);
       await this.room.edit(rt, me.id, v.id, v.text, v.mentions, v.removeMedia ?? false);
       return null;
     });
@@ -52,7 +54,7 @@ export class ChatGateway {
   @SubscribeMessage('chat:react')
   react(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'chat:react', b, async (v, rt, me) => {
-      await this.intents.limit(s, 'reactions');
+      await this.intents.limit(s, 'reactions', SLOW_DOWN.reactions);
       await this.room.react(rt, me.id, v.id, v.emoji);
       return null;
     });
@@ -67,7 +69,7 @@ export class ChatGateway {
   @SubscribeMessage('chat:media')
   chatMedia(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.run('chat:media', b, async v => {
-      await this.intents.limit(s, 'messages');
+      await this.intents.limit(s, 'messages', SLOW_DOWN.messages);
       const pic = await this.media.picture(v.mediaId, 'chat');
       await this.room.sendPicture(
         this.rooms.roomOf(s),
@@ -85,7 +87,7 @@ export class ChatGateway {
   @SubscribeMessage('chat:gif')
   chatGif(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.run('chat:gif', b, async v => {
-      await this.intents.limit(s, 'messages');
+      await this.intents.limit(s, 'messages', SLOW_DOWN.messages);
       await this.room.sendGif(
         this.rooms.roomOf(s),
         this.intents.me(s).id,
@@ -109,7 +111,7 @@ export class ChatGateway {
   @SubscribeMessage('sticker:send')
   stickerSend(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.run('sticker:send', b, async v => {
-      await this.intents.limit(s, 'messages');
+      await this.intents.limit(s, 'messages', SLOW_DOWN.messages);
       await this.library.sendSticker(
         this.rooms.roomOf(s),
         this.intents.me(s).id,
@@ -159,7 +161,7 @@ export class ChatGateway {
   @SubscribeMessage('gif:search')
   gifSearch(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.run('gif:search', b, async v => {
-      await this.intents.limit(s, 'gifs');
+      await this.intents.limit(s, 'gifs', SLOW_GIFS);
       return this.gifs.page(v.q, v.page, v.provider);
     });
   }
@@ -167,7 +169,7 @@ export class ChatGateway {
   @SubscribeMessage('gif:trending')
   gifTrending(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.run('gif:trending', b, async v => {
-      await this.intents.limit(s, 'gifs');
+      await this.intents.limit(s, 'gifs', SLOW_GIFS);
       return this.gifs.page(null, v.page, v.provider);
     });
   }

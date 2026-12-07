@@ -11,6 +11,8 @@ import { Scores } from '../scores.service.js';
 import { SocialCredit } from './social-credit.service.js';
 import { Votes } from '../votes.service.js';
 
+const SLOW_JOINS = 'Trop de salons essayés : attends une minute.';
+
 @WebSocketGateway()
 export class RoomsGateway {
   constructor(
@@ -27,7 +29,7 @@ export class RoomsGateway {
   @SubscribeMessage('room:check')
   check(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.run('room:check', b, async v => {
-      await this.intents.limit(s, 'joins');
+      await this.intents.limit(s, 'joins', SLOW_JOINS);
       return (await this.store.byKey(v.key)) ? 'ok' : 'unknown';
     });
   }
@@ -35,7 +37,7 @@ export class RoomsGateway {
   @SubscribeMessage('room:join')
   join(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.run('room:join', b, async v => {
-      await this.intents.limit(s, 'joins');
+      await this.intents.limit(s, 'joins', SLOW_JOINS);
       return this.hub.join(s, v.key, v.after);
     });
   }

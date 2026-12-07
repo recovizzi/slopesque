@@ -78,17 +78,18 @@ describe('IntentRunner', () => {
     });
   });
 
+  const SLOW = 'Trop de salons essayés : attends une minute.';
   it("limits a player's rate: over it, said to him (and not to another player)", async () => {
     const intents = await runner();
     const ana = socket(account('Ana')),
       bob = socket(account('Bob'));
-    for (let i = 0; i < LIMITS.joins.count; i++) await intents.limit(ana, 'joins');
-    await expect(intents.limit(ana, 'joins')).rejects.toThrow('Trop de salons essayés : attends une minute.');
-    await expect(intents.limit(bob, 'joins')).resolves.toBeUndefined();
+    for (let i = 0; i < LIMITS.joins.count; i++) await intents.limit(ana, 'joins', SLOW);
+    await expect(intents.limit(ana, 'joins', SLOW)).rejects.toThrow(SLOW);
+    await expect(intents.limit(bob, 'joins', SLOW)).resolves.toBeUndefined();
     const ack = await intents.run('room:check', { key: 'ABCD-EFGH' }, async () => {
-      await intents.limit(ana, 'joins');
+      await intents.limit(ana, 'joins', SLOW);
       return 'ok';
     });
-    expect(ack).toEqual({ ok: false, error: 'Trop de salons essayés : attends une minute.' });
+    expect(ack).toEqual({ ok: false, error: SLOW });
   });
 });
