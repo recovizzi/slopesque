@@ -6,8 +6,8 @@
 // current name and hue), and the text between them is parsed as above. In a quote they are plain text (the current
 // name, no colour: `plainMentions`). Literal ranges (a system line's `data.literal`, openspec: add-stickers-app: the
 // names of an emoji renamed or deleted) are plain text too, never an emoji nor a link.
+import { findLinks } from '@slopesque/engines';
 import { emojiCodes } from '@slopesque/shared/syntax';
-import { findLinks } from './links';
 
 type Segment =
   | { kind: 'text'; text: string }

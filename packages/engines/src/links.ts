@@ -1,5 +1,5 @@
 // Links in a message (openspec: chat-activity, Liens dans les messages): where they are, their address; a YouTube video's id.
-// Used by the app (to draw them) and the server (to read the first one's preview).
+// Used by the app (to draw them) and the server (to read the first one's preview): one finder for both sides.
 
 /** The usual domain extensions (V1: the whole IANA list). Without http(s)://, only these make a link: « photo.png »
  *  or « M.Dupont » stay text. */
