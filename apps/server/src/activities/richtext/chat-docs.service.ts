@@ -57,7 +57,7 @@ export class ChatDocs {
     if (docSaveCheck({ from: m.authorId, kind: m.kind, at }, me, Date.now(), opened) !== 'ok')
       throw new UserError(LATE);
     const { text, data, images } = await this.prepare(rt, me, doc, participantsOf(m.data));
-    const before = m.data as MessageData;
+    const before = m.data ?? {};
     const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
     if (same(data.doc, before.doc) && same(mentionsOf(data), mentionsOf(before))) return null;
     const { message, quote } = await this.chat.editDoc(id, text, data);

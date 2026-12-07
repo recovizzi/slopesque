@@ -12,12 +12,11 @@ import {
   type LinkPreview,
   type MediaView,
   type MessageView,
-  type PollAnswer,
   type Quote,
   type RichDoc,
   YOUTUBE_ID,
 } from '@slopesque/shared';
-import type { messages } from '../db/schema.js';
+import type { KeptChatPoll, MessageData, messages, StoredChatPoll } from '../db/schema.js';
 
 export type Row = typeof messages.$inferSelect;
 /** What a credit line keeps (the interface reads it from the message's data). */
@@ -30,10 +29,10 @@ const QUOTE_LENGTH = 200;
  *  attribute gets its default (openspec: add-richtext-app, decision 12: no alignment written, left and top). */
 export function docOf(m: Row): RichDoc | null {
   if (m.kind !== 'doc') return null;
-  const kept = (m.data as { doc?: unknown } | null)?.doc;
+  const kept = m.data?.doc;
   if (!kept) return null;
   const read = richDoc.safeParse(kept);
-  return read.success ? read.data : (kept as RichDoc);
+  return read.success ? read.data : kept;
 }
 
 /** What a reply shows of the message it answers; `gone` once it is deleted (more than 30 days old), `removed` once its
@@ -71,6 +70,34 @@ export type StoredPic = {
   frames: number;
 };
 
+/** The fields of a message's `data` that a view carries as they are kept (the others are built or left out). */
+const SHARED_DATA = [
+  'vote',
+  'by',
+  'to',
+  'delta',
+  'tier',
+  'words',
+  'mentions',
+  'participants',
+  'literal',
+  'proposal',
+] as const;
+
+/** What a message's `data` shows in its view, field by field: the fields of its kind, never the link preview (a view
+ *  of its own), a poll's answers as `me` may see them, a document read again by the schema with its pictures. */
+function dataView(m: Row, doc: RichDoc | null, me: string | null, pictures?: Record<string, DocPicture | null>) {
+  const kept: MessageData = m.data ?? {};
+  const data: Record<string, unknown> = {};
+  for (const key of SHARED_DATA) if (kept[key] !== undefined) data[key] = kept[key];
+  if (m.kind === 'poll' && kept.chatPoll) data.chatPoll = chatPollView(storedPoll(kept.chatPoll), me);
+  if (doc) {
+    data.doc = doc; // read again: a kept document gets the attributes added since
+    data.pictures = pictures ?? {};
+  }
+  return data;
+}
+
 /** A message as everyone sees it: its reactions, the quote it answers, its picture (`pic`: our stored one, when found);
  *  a document, its shown title as its text and its pictures (`pictures`, view-batch.ts) in its data. */
 export function messageView(
@@ -81,18 +108,9 @@ export function messageView(
   me: string | null,
   pictures?: Record<string, DocPicture | null>,
 ): MessageView {
-  const { preview, ...data } = (m.data ?? {}) as {
-    preview?: LinkPreview;
-    chatPoll?: unknown;
-    pictures?: unknown;
-    doc?: RichDoc;
-  };
-  if (m.kind === 'poll' && data.chatPoll) data.chatPoll = chatPollView(storedPoll(data.chatPoll), me);
+  const { preview } = m.data ?? {};
   const doc = docOf(m);
-  if (doc) {
-    data.doc = doc; // read again: a kept document gets the attributes added since
-    data.pictures = pictures ?? {};
-  }
+  const data = dataView(m, doc, me, pictures);
   // a link's preview older than a week: its text stays, its picture (deleted after a week) no longer shown
   const old = Date.now() - m.createdAt.getTime() > RETENTION.linkPreviews;
   return {
@@ -150,22 +168,9 @@ function mediaView(m: Row, pic?: StoredPic): MediaView | null {
     : { kind, src: null, full: null, animated: false, frames: 0, w: 0, h: 0, gif: null, removed: false };
 }
 
-/** A poll of the chat as kept in its message: all the answers (openspec: add-poll-app). */
-export interface StoredChatPoll {
-  poll: ChatPollView['poll'];
-  author: string | null;
-  secret: boolean;
-  seconds: number;
-  deadline: number;
-  min: number;
-  answers: Record<string, PollAnswer>;
-  closed: boolean;
-  outcome: ChatPollView['outcome'];
-}
 /** A chat poll as read from its message: one kept before add-poll-app (a poll continued from the activity: its `host`,
  *  no minimum) has its host for author and a minimum of 1. */
-export function storedPoll(raw: unknown): StoredChatPoll {
-  const p = raw as Partial<StoredChatPoll> & Pick<StoredChatPoll, 'poll' | 'deadline'> & { host?: string | null };
+export function storedPoll(p: KeptChatPoll): StoredChatPoll {
   return {
     poll: p.poll,
     author: p.author ?? p.host ?? null,

@@ -6,7 +6,7 @@ import type { ChatPollView, Intent, MessageView, RoomEvent } from '@slopesque/sh
 import { ChatPolls } from '../../src/activities/poll/chat-poll.service.js';
 import { PollDrafts } from '../../src/activities/poll/poll-drafts.service.js';
 import { MessageStore } from '../../src/messages/message-store.service.js';
-import type { StoredChatPoll } from '../../src/messages/message-views.js';
+import type { StoredChatPoll } from '../../src/db/schema.js';
 import { DB } from '../../src/db/db.module.js';
 import { RoomEvents } from '../../src/rooms/room-events.js';
 import { RoomMembers } from '../../src/rooms/room-members.service.js';

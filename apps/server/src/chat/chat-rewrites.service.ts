@@ -16,6 +16,7 @@ import {
   renameEmojiInDoc,
   type Mention,
   type MentionClaim,
+  type TextRange,
 } from '@slopesque/shared';
 import { DB, type Db } from '../db/db.module.js';
 import { messages, reactions, type MessageData } from '../db/schema.js';
@@ -51,10 +52,10 @@ export class ChatRewrites {
       }
       const mentions = mentionsOf(m.data),
         literal = literalsOf(m.data);
-      const r = renameEmojiIn(m.text, from, to, [...mentions, ...literal]);
+      const r = renameEmojiIn<Mention | TextRange>(m.text, from, to, [...mentions, ...literal]);
       if (!r) continue;
       const data: MessageData = { ...m.data };
-      if (mentions.length) data.mentions = r.ranges.slice(0, mentions.length);
+      if (mentions.length) data.mentions = r.ranges.slice(0, mentions.length) as Mention[]; // moved: the mentions come first
       if (literal.length) data.literal = r.ranges.slice(mentions.length);
       const [u] = await this.db
         .update(messages)

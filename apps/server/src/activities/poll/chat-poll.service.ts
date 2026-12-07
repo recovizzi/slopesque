@@ -11,7 +11,8 @@ import { Poll } from '@slopesque/engines';
 import type { Intent, MessageView, PollAnswer } from '@slopesque/shared';
 import { DB, type Db } from '../../db/db.module.js';
 import { messages } from '../../db/schema.js';
-import { MessageStore, type StoredChatPoll } from '../../messages/message-store.service.js';
+import type { StoredChatPoll } from '../../db/schema.js';
+import { MessageStore } from '../../messages/message-store.service.js';
 import { pollMessageFor, storedPoll } from '../../messages/message-views.js';
 import { UserError } from '../../errors.js';
 import { RoomEvents } from '../../rooms/room-events.js';
@@ -66,7 +67,7 @@ export class ChatPolls implements OnApplicationBootstrap, OnModuleDestroy {
       .select({ id: messages.id, roomId: messages.roomId, data: messages.data })
       .from(messages)
       .where(and(eq(messages.kind, 'poll'), open));
-    for (const m of rows) this.arm(m.roomId, m.id, storedPoll((m.data as { chatPoll: unknown }).chatPoll));
+    for (const m of rows) this.arm(m.roomId, m.id, storedPoll(m.data!.chatPoll!));
   }
 
   /** The server stops: no chat poll's clock runs any more. */

@@ -18,14 +18,13 @@ import {
 } from '@slopesque/shared';
 import type { Vote } from '@slopesque/engines';
 import { DB, type Db } from '../db/db.module.js';
-import { messages, reactions, type MessageData } from '../db/schema.js';
+import { messages, reactions, type MessageData, type StoredChatPoll } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
 import { RoomStore } from '../rooms/room-store.service.js';
-import { messageView, quote, type CreditData, type Row, type StoredChatPoll } from './message-views.js';
+import { messageView, quote, type CreditData, type Row } from './message-views.js';
 import { viewsOf } from './view-batch.js';
 import { rewrittenSince } from './rewritten.js';
 
-export type { StoredChatPoll } from './message-views.js';
 /** What a player writes with a picture or a GIF: the message it answers, the text, its data (the mentions). */
 export interface Post {
   replyTo: number | null;
@@ -249,7 +248,7 @@ export class MessageStore implements OnModuleInit, OnModuleDestroy {
       .from(messages)
       .where(sql`${messages.kind} = 'vote' and ${messages.data}->'vote'->>'result' is null`);
     for (const m of open) {
-      const vote: Vote = { ...(m.data as { vote: Vote }).vote, result: 'cancelled' };
+      const vote: Vote = { ...m.data!.vote!, result: 'cancelled' };
       await this.rewrite(m.id, { vote });
       await this.send(m.roomId, null, 'Le serveur a redémarré : vote annulé.', null, 'system');
     }

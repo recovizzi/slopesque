@@ -1,0 +1,96 @@
+// What a message's `data` shows in its view: each kind's own fields, as kept, and nothing else (the link preview has
+// its own place, a poll's answers are the viewer's to see, a document comes with its pictures).
+import { describe, expect, it } from 'vitest';
+import type { messages, StoredChatPoll } from '../../src/db/schema.js';
+import { doc as makeDoc, p, t } from '../support/richtext-fixtures.js';
+import { messageView, storedPoll } from '../../src/messages/message-views.js';
+
+type Row = typeof messages.$inferSelect;
+const row = (over: Partial<Row>): Row => ({
+  id: 7,
+  roomId: 'r',
+  authorId: 'a',
+  kind: 'text',
+  text: 'hello',
+  mediaId: null,
+  mediaKind: null,
+  gif: null,
+  replyTo: null,
+  data: null,
+  scope: null,
+  editedAt: null,
+  rewrittenAt: null,
+  editOpenedAt: null,
+  createdAt: new Date(),
+  ...over,
+});
+const view = (m: Row, me: string | null = null) => messageView(m, {}, null, undefined, me);
+
+const mention = { id: 'b', at: 0, len: 4 };
+const poll: StoredChatPoll = {
+  poll: { kind: 'choices', question: 'q', choices: ['x', 'y'], pics: [null, null] },
+  author: 'a',
+  secret: false,
+  seconds: 300,
+  deadline: Date.now() + 1000,
+  min: 1,
+  answers: { a: 0 },
+  closed: false,
+  outcome: null,
+};
+
+describe('messageView data', () => {
+  it('is null without data, and a player’s text carries its mentions and participants but not its preview', () => {
+    expect(view(row({})).data).toBeNull();
+    const preview = {
+      kind: 'card' as const,
+      url: 'https://x.test',
+      site: 's',
+      title: 't',
+      text: null,
+      image: null,
+      youtube: null,
+    };
+    const m = row({ data: { mentions: [mention], participants: ['a', 'b'], preview } });
+    expect(view(m).data).toEqual({ mentions: [mention], participants: ['a', 'b'] });
+    expect(view(m).preview).toMatchObject({ url: 'https://x.test', youtube: null });
+    expect(view(row({ data: { preview } })).data).toBeNull();
+  });
+
+  it('carries a vote, a credit line, a system line’s literals and a proposal line as kept', () => {
+    const vote = { kind: 'kick', target: 'b', result: null } as never;
+    expect(view(row({ kind: 'vote', data: { vote } })).data).toEqual({ vote });
+    const credit = { by: 'a', to: 'b', delta: 5, tier: 'good', words: 'bien' };
+    expect(view(row({ kind: 'credit', authorId: null, data: credit })).data).toEqual(credit);
+    expect(view(row({ kind: 'system', data: { literal: [{ at: 1, len: 2 }] } })).data).toEqual({
+      literal: [{ at: 1, len: 2 }],
+    });
+    const proposal = { proposal: { id: 3, title: 'Idea' }, mentions: [mention] };
+    expect(view(row({ kind: 'proposal', data: proposal })).data).toEqual(proposal);
+  });
+
+  it('leaves out a field no kind owns', () => {
+    expect(view(row({ data: { mentions: [mention], stray: 1 } as never })).data).toEqual({ mentions: [mention] });
+  });
+
+  it('shows a poll as its reader sees it: his own answer, and the answers only once it is closed', () => {
+    const open = view(row({ kind: 'poll', data: { chatPoll: poll } }), 'a').data?.chatPoll as Record<string, unknown>;
+    expect(open).toMatchObject({ count: 1, mine: 0, answered: ['a'], answers: null });
+    const closed = view(row({ kind: 'poll', data: { chatPoll: { ...poll, closed: true } } }), 'b').data?.chatPoll;
+    expect(closed).toMatchObject({ mine: null, answers: { a: 0 } });
+    expect(view(row({ kind: 'text', data: { chatPoll: poll } as never })).data).toBeNull();
+  });
+
+  it('reads a poll kept before the minimum and the author: its host, a minimum of 1', () => {
+    const { author: _a, min: _m, ...before } = poll;
+    expect(storedPoll({ ...before, host: 'h' })).toMatchObject({ author: 'h', min: 1, secret: false });
+  });
+
+  it('gives a document read again with its pictures, its title as the text', () => {
+    const doc = makeDoc('Title', p(t('body')));
+    const v = view(row({ kind: 'doc', text: 'whole', data: { doc, mentions: [mention] } }));
+    expect(v.data).toMatchObject({ mentions: [mention], pictures: {} });
+    expect(v.data?.doc).toEqual(doc);
+    expect(v.text).toBe('Title');
+  });
+});
