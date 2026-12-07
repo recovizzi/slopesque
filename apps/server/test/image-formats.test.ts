@@ -11,7 +11,15 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { IMAGE_ERRORS, LIMITS, type MessageView } from '@slopesque/shared';
 import { scene, SCENE_DELAYS, type Chunk } from './support/apng-writer.js';
-import { animated, ask, bmp, load, OFFSET, photo, post, send, start, up } from './image-harness.js';
+import { ask, dbUp, startServer } from './support/server.js';
+import { animated, bmp, load, photo, postMedia as post, send } from './support/media.js';
+
+/** A server of its own (`extra`: its environment; the downloads are counted per address, the tests' own) and its room. */
+async function start(extra: Record<string, string> = {}) {
+  const srv = await startServer({ env: { TRUST_PROXY: 'true', ...extra } });
+  const key = await srv.room();
+  return { ...srv, player: async () => (await srv.player({ join: key })).s };
+}
 
 const HEIC = readFileSync(new URL('./fixtures/photo.heic', import.meta.url));
 /** A WebP's chunks, in order. */
@@ -22,11 +30,11 @@ function webpChunks(b: Buffer) {
   return out;
 }
 
-describe.skipIf(!up)('picture formats', () => {
+describe.skipIf(!dbUp)('picture formats', () => {
   let srv: Awaited<ReturnType<typeof start>>;
   beforeAll(async () => {
-    srv = await start(23184 + OFFSET);
-  }, 30_000);
+    srv = await start();
+  });
   afterAll(() => srv?.stop());
 
   it('takes HEIC, BMP, TIFF, AVIF and a renamed PNG, read by their bytes', async () => {
@@ -151,7 +159,7 @@ describe.skipIf(!up)('picture formats', () => {
       await get(long, 'gif'),
       'Animation trop longue pour un GIF (61 images, 60 au plus) : télécharge-la en WebP.',
     );
-    expect((await load(`${srv.url}/media/00000000-0000-0000-0000-000000000000/download?as=webp`)).status).toBe(404);
+    expect((await load(`${srv.URL}/media/00000000-0000-0000-0000-000000000000/download?as=webp`)).status).toBe(404);
     // 30 a minute per address (the server converts on the way)
     let last: Response | null = null;
     for (let i = 0; i < 31 && last?.status !== 429; i++) last = await get(still, 'webp');
@@ -208,11 +216,11 @@ describe.skipIf(!up)('picture formats', () => {
   }, 30_000);
 });
 
-describe.skipIf(!up)('HEIC turned off', () => {
+describe.skipIf(!dbUp)('HEIC turned off', () => {
   let srv: Awaited<ReturnType<typeof start>>;
   beforeAll(async () => {
-    srv = await start(23183 + OFFSET, { IMAGES_HEIC: 'false' });
-  }, 30_000);
+    srv = await start({ IMAGES_HEIC: 'false' });
+  });
   afterAll(() => srv?.stop());
 
   it('refuses a HEIC, even one already stored; the formats named without it', async () => {
