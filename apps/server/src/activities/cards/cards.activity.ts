@@ -48,7 +48,7 @@ export class CardsActivity implements Activity, OnModuleInit {
   played(rt: RoomRt) {
     return { seats: rt.slots.cards.settings };
   }
-  /** Only the games the V1 plays (READY_CARD_GAMES). */
+  /** Only the games the table plays so far (READY_CARD_GAMES). */
   ready(c: ActivityChoice) {
     return READY_CARD_GAMES.includes(cardGameOf(c));
   }

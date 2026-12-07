@@ -1,6 +1,6 @@
 // The Texas Hold'em (openspec: define-game-concept, Texas Hold'em): a game of hands until one seat has every chip, the
 // blinds going up at the host's pace, each place's points to the seat's last player; robots on the free seats. The
-// server waits for the tables' animations (ui/holdem-anim.ts) before the robots go on.
+// server waits for the tables' animations (web: features/cards/holdem/holdem-anim.tsx; durations in shared pacing.ts) before the robots go on.
 import { Injectable } from '@nestjs/common';
 import { Holdem, HoldemAI, Table } from '@slopesque/engines';
 import {
@@ -159,7 +159,7 @@ export class HoldemGame implements CardGame {
       await this.table.emit(rt);
       return;
     }
-    // the tables show each step (ui/holdem-anim.ts, the same durations): the deal, a new card on the board, the showdown
+    // the tables show each step (the same durations: pacing.ts): the deal, a new card on the board, the showdown
     const pace = robotPace(delay),
       newHand = g.hand !== h.shownAt.hand,
       newCards = !newHand && g.street !== h.shownAt.street;

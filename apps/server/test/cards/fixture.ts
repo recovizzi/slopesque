@@ -61,7 +61,6 @@ export async function cardTable(robotDelay = 5) {
   };
   const options = {
     init: (rt: RoomRt) => void (rt.slots.tarotOptions = { showTricks: true }),
-    restore: async () => {},
     view: () => ({}),
   };
   const module = await Test.createTestingModule({
