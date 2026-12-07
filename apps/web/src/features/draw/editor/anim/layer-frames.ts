@@ -1,4 +1,4 @@
-// A layer and the frames (spec draw-app « Animation : plages et mixage dans les images »; animation.md § 2.3), pure:
+// A layer and the frames (spec draw-app « Animation : plages et mixage dans les images »), pure:
 // what the « ⋯ » of a non-animated layer offers in an animated project — « Visible sur les images 8 → 20 » (the
 // layers given the scope's frames: the model's `setSpan`, or `clearSpan` for « Toutes »), « Mixer dans l'animation »
 // on the scope's

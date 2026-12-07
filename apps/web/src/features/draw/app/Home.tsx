@@ -1,4 +1,4 @@
-// Dessin's home (openspec add-draw-app, « Accueil et projets »; mockup § 2.1): the two starts — « Page vide » and
+// Dessin's home (openspec add-draw-app, « Accueil et projets »): the two starts — « Page vide » and
 // « Partir d'une image » (a file chosen, pasted with Ctrl+V, or dropped anywhere on the home) —, then « Mes projets »
 // with their count and the space taken on the device, the most recently opened first, and one short line: « Sur cet
 // appareil seulement · 30 jours après la dernière ouverture ». Labels only, no sentence of explanation.

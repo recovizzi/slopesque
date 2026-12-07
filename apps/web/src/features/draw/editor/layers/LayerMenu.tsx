@@ -1,4 +1,4 @@
-// The « ⋯ » of a layer (spec « Calques », « Mixer, combiner, pixelliser »; the mockup's `mix` scene): on the chosen
+// The « ⋯ » of a layer (spec « Calques », « Mixer, combiner, pixelliser »): on the chosen
 // layers when its row is one of several chosen, else on its layer. Its name, then titled sections (MenuSection; one
 // with no entry is not shown) — « Édition »: Copier, Coller (layers/clipboard.ts; greyed without a copy), Dupliquer,
 // Renommer; « Animation »: the compositions' entries (levels/CompMenuItems.tsx: « Ouvrir la composition », « Figer en
@@ -10,13 +10,12 @@
 // profile and the chosen layers allow (layers/model.ts: `layerMenu`), a disabled one saying why in its tooltip. The
 // same for every kind of layer and for several. It opens beside the panel (over it in a drawer), its first entry
 // focused, its sections scrolling under its name when the editor is too low for them (a ScrollArea); an entry closes it as it acts (a choice of « Lecture » leaves it open).
-import { useEffect, useRef } from 'react';
 import type { BooleanOp, Id } from '@slopesque/draw';
 import { IconButton, Menu, MenuItem, MenuSection, ScrollArea, type IconName } from '../../../../design';
 import { LayerFrameItems } from '../anim/LayerFrameItems';
 import { CompMenuItems, CompPlayback } from '../levels/CompMenuItems';
 import { EvolveItem } from '../motion/EvolveItem';
-import { useDoc, useFrameDoc, useEditor, useEditorStore } from '../store/context';
+import { useLevelDoc, useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { duplicateChosen, lockRatio, removeChosen, startRenaming, stepChosen } from './actions';
 import { copyLayers, pasteCopied } from './clipboard';
 import { mixLayers, pixeliseLayer } from './mix';
@@ -32,16 +31,11 @@ const COMBINE: readonly { op: BooleanOp; icon: IconName; label: string }[] = [
 export function LayerMenu({ row }: { row: Id }) {
   const store = useEditorStore();
   const doc = useFrameDoc();
-  const level = useDoc();
+  const level = useLevelDoc();
   const selection = useEditor(s => s.selection);
   const profile = useEditor(s => s.profile);
   const copied = useEditor(s => s.copied !== null);
-  const box = useRef<HTMLDivElement>(null);
   const m = layerMenu(doc, selection, row, profile, level);
-
-  useEffect(() => {
-    box.current?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus();
-  }, []);
 
   const close = () => store.getState().set({ layerMenu: null });
   const go = (f: () => unknown) => () => {
@@ -51,8 +45,8 @@ export function LayerMenu({ row }: { row: Id }) {
   const tip = (reason: string | null) => reason ?? undefined;
 
   return (
-    <div ref={box} className="draw-layer-menu">
-      <Menu side="free" tone="glass" label={`Calque ${m.head}`} className="draw-layer-menu-box">
+    <div className="draw-layer-menu">
+      <Menu side="free" tone="glass" autoFocus label={`Calque ${m.head}`} className="draw-layer-menu-box">
         <p className="draw-layer-menu-head">{m.head}</p>
         <ScrollArea viewClassName="draw-layer-menu-items">
           <MenuSection title="Édition">

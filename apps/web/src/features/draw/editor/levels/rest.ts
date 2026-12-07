@@ -25,6 +25,7 @@ import {
 } from '@slopesque/draw';
 import type { RecipePart } from '../engine/types';
 import { measureText } from '../fonts/measure';
+import { objectRef } from '../refs';
 
 /** The rest of the project: the parts under the open level (the project's first) and over it (the project's last). */
 export interface RestParts {
@@ -71,14 +72,6 @@ export function restIndices(
   return out;
 }
 
-const refs = new WeakMap<object, number>();
-let lastRef = 0;
-const ref = (o: object) => {
-  let n = refs.get(o);
-  if (n === undefined) refs.set(o, (n = ++lastRef));
-  return n;
-};
-
 /** The parts of the rest (see the head comment), at the frames `indices` gives (restIndices). */
 export function restParts(doc: DrawDocument, path: LevelPath, indices: readonly (number | null)[]): RestParts {
   const under: RecipePart[] = [];
@@ -101,9 +94,9 @@ export function restParts(doc: DrawDocument, path: LevelPath, indices: readonly 
     under.unshift({ view: parent, recipe, steps: below, matrix: toOpen });
     over.push({ view: parent, recipe, steps: above, matrix: toOpen });
     const steps = [...below, '|', ...above].map(s =>
-      typeof s === 'string' ? s : `${ref(s.layer)}${s.kind === 'comp' ? `.${s.inner.index}` : ''}`,
+      typeof s === 'string' ? s : `${objectRef(s.layer)}${s.kind === 'comp' ? `.${s.inner.index}` : ''}`,
     );
     keys.unshift(`${index}:${toOpen.map(n => n.toFixed(4)).join(',')}:${steps.join(',')}`);
   }
-  return { under, over, key: `${ref(doc.canvas)}|${ref(doc.stamps)}|${keys.join('/')}` };
+  return { under, over, key: `${objectRef(doc.canvas)}|${objectRef(doc.stamps)}|${keys.join('/')}` };
 }

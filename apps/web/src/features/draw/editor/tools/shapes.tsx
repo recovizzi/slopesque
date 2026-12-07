@@ -3,13 +3,14 @@
 // secondary (the model's makeShape, Paint's rule); its ends snap to the guides and the grid (Ctrl: free). Past the
 // profile's layer limit, nothing is drawn: the limit's message. Its options: the kind (the glass Segmented), the
 // outline's width, the corners (rectangle, bubble), the polygon's sides, the star's branches and hollow.
-import { addLayer, makeShape, type Guide, type Pt, type ShapeKind, type ShapeLayer } from '@slopesque/draw';
+import { makeShape, type Pt, type ShapeKind } from '@slopesque/draw';
 import type { ReactNode } from 'react';
 import type { IconName } from '../../../../design';
+import { boxSession } from './box-session';
 import { OptionChoice, OptionSlider, OptionsMore, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
 import { dragShape } from './shape-drag';
-import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './types';
+import { defineTool, type ToolContext, type ToolDef } from './types';
 
 export interface ShapeOptions {
   shape: ShapeKind;
@@ -48,56 +49,10 @@ function drawn(ctx: ToolContext<ShapeOptions>, from: Pt, to: Pt, m: { shift: boo
   );
 }
 
-function shapesSession(ctx: ToolContext<ShapeOptions>): PointerTool {
-  let from: Pt | null = null;
-  let guides: Guide[] = [];
-  const at = (e: { p: Pt; ctrl: boolean }) => {
-    const p = ctx.snap(e.p, e.ctrl);
-    guides = p.guides;
-    return p;
-  };
-  const stop = () => {
-    from = null;
-    ctx.preview(null);
-  };
-  return {
-    down(e) {
-      const doc = ctx.doc();
-      const limit = ctx.profile.limits.layers;
-      if (doc.layers.length >= limit)
-        return void ctx.apply(
-          { ok: false, refusal: { kind: 'layers', limit, count: doc.layers.length } },
-          { adding: 'shape' },
-        );
-      from = at(e);
-    },
-    move(e) {
-      if (!from) return;
-      const layer = drawn(ctx, from, at(e), e);
-      ctx.preview({ layers: layer ? [layer] : [], guides });
-    },
-    up(e) {
-      if (!from) return;
-      const layer: ShapeLayer | null = drawn(ctx, from, at(e), e);
-      stop();
-      if (layer)
-        ctx.apply(addLayer(ctx.doc(), layer, ctx.profile), { select: [layer.id], adding: 'shape', onScope: true });
-    },
-    cancel: stop,
-  };
-}
+const shapesSession = (ctx: ToolContext<ShapeOptions>) => boxSession(ctx, { adding: 'shape', make: drawn, snap: true });
 
 function ShapeOptionsBar({ compact }: OptionsProps): ReactNode {
   const [o, set] = useToolOptions(shapesTool);
-  const slider = (
-    label: string,
-    value: number,
-    min: number,
-    max: number,
-    on: (n: number) => void,
-    unit = '',
-    inPanel = compact,
-  ) => <OptionSlider label={label} value={value} min={min} max={max} unit={unit} compact={inPanel} onChange={on} />;
   return (
     <>
       <OptionChoice
@@ -107,17 +62,61 @@ function ShapeOptionsBar({ compact }: OptionsProps): ReactNode {
         compact={compact}
         onChange={shape => set({ shape })}
       />
-      {slider('Contour', o.stroke, 0, 40, stroke => set({ stroke }), ' px')}
+      <OptionSlider
+        label="Contour"
+        value={o.stroke}
+        min={0}
+        max={40}
+        unit=" px"
+        compact={compact}
+        onChange={stroke => set({ stroke })}
+      />
       {(o.shape === 'rect' || o.shape === 'bubble' || o.shape === 'polygon' || o.shape === 'star') && (
         <OptionsMore compact={compact}>
           {inPanel => (
             <>
-              {(o.shape === 'rect' || o.shape === 'bubble') &&
-                slider('Coins', o.corner, 0, 200, corner => set({ corner }), ' px', inPanel)}
-              {o.shape === 'polygon' && slider('Côtés', o.sides, 3, 12, sides => set({ sides }), '', inPanel)}
-              {o.shape === 'star' && slider('Branches', o.branches, 3, 12, branches => set({ branches }), '', inPanel)}
-              {o.shape === 'star' &&
-                slider('Creux', Math.round(o.inner * 100), 10, 90, n => set({ inner: n / 100 }), ' %', inPanel)}
+              {(o.shape === 'rect' || o.shape === 'bubble') && (
+                <OptionSlider
+                  label="Coins"
+                  value={o.corner}
+                  min={0}
+                  max={200}
+                  unit=" px"
+                  compact={inPanel}
+                  onChange={corner => set({ corner })}
+                />
+              )}
+              {o.shape === 'polygon' && (
+                <OptionSlider
+                  label="Côtés"
+                  value={o.sides}
+                  min={3}
+                  max={12}
+                  compact={inPanel}
+                  onChange={sides => set({ sides })}
+                />
+              )}
+              {o.shape === 'star' && (
+                <OptionSlider
+                  label="Branches"
+                  value={o.branches}
+                  min={3}
+                  max={12}
+                  compact={inPanel}
+                  onChange={branches => set({ branches })}
+                />
+              )}
+              {o.shape === 'star' && (
+                <OptionSlider
+                  label="Creux"
+                  value={Math.round(o.inner * 100)}
+                  min={10}
+                  max={90}
+                  unit=" %"
+                  compact={inPanel}
+                  onChange={n => set({ inner: n / 100 })}
+                />
+              )}
             </>
           )}
         </OptionsMore>

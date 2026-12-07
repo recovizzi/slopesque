@@ -7,7 +7,7 @@
 import { MOTION_FPS } from '@slopesque/draw';
 import { useState } from 'react';
 import { Button, Field, Modal, ModalButtons, Note, Segmented, Stack } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { frenchNumber, LengthField, lengthBounds, useLength } from './LengthField';
 import { answerEvolve, framesToAdd } from './start';
 
@@ -17,8 +17,8 @@ const images = (n: number) => `${n} ${n > 1 ? 'images' : 'image'}`;
 
 export function AddFramesWindow() {
   const store = useEditorStore();
-  const ask = useEditor(s => s.evolveAsk);
-  const view = useDoc();
+  const ask = useEditor(s => (s.ask?.kind === 'evolve' ? s.ask : null));
+  const view = useLevelDoc();
   const profile = useEditor(s => s.profile);
   const length = useLength({ value: 1, unit: 's' });
   const [fps, setFps] = useState<Fps>('10');
@@ -34,7 +34,7 @@ export function AddFramesWindow() {
       ? Number.isFinite(v) && v > 0 && v <= longest
       : Number.isInteger(v) && v >= limits.min && v <= limits.max;
   const { wanted, fit } = framesToAdd(view, valid ? length.frames(rate) : rate, ms, profile);
-  const close = () => store.setState({ evolveAsk: null });
+  const close = () => store.getState().set({ ask: null });
   return (
     <Modal
       title="Ajouter des images"

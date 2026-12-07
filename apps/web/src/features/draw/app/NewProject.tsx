@@ -1,15 +1,15 @@
-// The creation window (openspec add-draw-app, « Nouveau projet : format, animation et fond »; the refinement of
-// 2026-12-04): the same for « Page vide », « Partir d'une image » and a picture arriving from another app, in three
+// The creation window (openspec add-draw-app, « Nouveau projet : format, animation et fond »): the same for « Page vide », « Partir d'une image » and a picture arriving from another app, in three
 // parts clearly apart — the format (Libre by default), « Animation » (the frame strip on from the start; Libre, Carré
 // and 16:9 then 800 px at most) and the background —, a preview that follows the choice with the picture in it, and
 // the format's name and size. « Plus tard » (an arrival) keeps Libre at the picture's size.
 import { useMemo, useState } from 'react';
-import { FORMAT_NAMES, FULL_PROFILE, WHITE, type EditorProfile, type FormatKey, type Rgba } from '@slopesque/draw';
+import { FORMAT_NAMES, WHITE, type FormatKey, type Rgba } from '@slopesque/draw';
 import { Button, Modal, ModalButtons, Note, Switch } from '../../../design';
 import { blankFor, type NewChoice } from './create';
 import { formatNote, sizeLine } from './model';
 import { Backgrounds, Formats, Preview, type FormatTile } from './NewProjectParts';
 import type { Picture } from './picture';
+import { DRAW_PROFILE } from './profile';
 
 export interface NewProjectProps {
   picture: Picture | null;
@@ -17,7 +17,6 @@ export interface NewProjectProps {
   arrival: boolean;
   /** The project being made (its picture compressed, stored): the buttons wait. */
   busy: boolean;
-  profile?: EditorProfile;
   onCreate: (choice: NewChoice) => void;
   onCancel: () => void;
 }
@@ -27,7 +26,8 @@ const title = (p: Picture | null, arrival: boolean) => {
   return p ? (p.name ? `Partir d’une image : ${p.name}` : 'Partir d’une image') : 'Page vide';
 };
 
-export function NewProject({ picture, arrival, busy, profile = FULL_PROFILE, onCreate, onCancel }: NewProjectProps) {
+export function NewProject({ picture, arrival, busy, onCreate, onCancel }: NewProjectProps) {
+  const profile = DRAW_PROFILE;
   const [format, setFormat] = useState<FormatKey>('free');
   // an animated picture starts animated (its frames, its size); switched off, its first picture is taken
   const [animated, setAnimated] = useState(Boolean(picture?.animated && profile.animation));

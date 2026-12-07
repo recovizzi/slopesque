@@ -9,7 +9,7 @@ import { optionsOf } from '../tools/options';
 import { keyName, type ToolDef } from '../tools/types';
 
 /** A tool's icon and label from its options (Formes: the chosen shape). */
-export function useToolLook(tool: ToolDef) {
+function useToolLook(tool: ToolDef) {
   const stored = useEditor(s => s.options[tool.id]);
   return tool.look?.(optionsOf({ options: { [tool.id]: stored } }, tool)) ?? { icon: tool.icon, label: tool.label };
 }

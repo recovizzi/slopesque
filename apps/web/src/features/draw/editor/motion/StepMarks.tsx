@@ -4,9 +4,9 @@
 // état) »); dragging moves it between its neighbours, its state with it (`moveStep`, one step for the drag), as ← / →
 // do frame by frame once it is focused. Not with a profile without evolutions.
 import { stepIndices, type Layer } from '@slopesque/draw';
-import { useEffect, useRef, useState, type RefObject } from 'react';
-import { cssVars, Floating, Menu, MenuItem, MenuSection, Pressable } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useRef, useState, type RefObject } from 'react';
+import { cssVars, FloatingMenu, MenuItem, MenuSection, Pressable } from '../../../../design';
+import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { frameIndexOf } from '../store/levels';
 import { stepWord } from './model';
 import { PassageItems } from './PassageMenu';
@@ -21,16 +21,12 @@ interface Held {
 
 export function StepMarks({ layer, bar, n }: { layer: Layer; bar: RefObject<HTMLElement | null>; n: number }) {
   const store = useEditorStore();
-  const view = useDoc();
+  const view = useLevelDoc();
   const index = useEditor(frameIndexOf);
   const evolves = useEditor(s => !!s.profile.animation?.evolution);
   const held = useRef<Held | null>(null);
   const dragged = useRef(false);
   const [menu, setMenu] = useState<{ k: number; at: HTMLElement } | null>(null);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (menu) box.current?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus();
-  }, [menu]);
   const at = stepIndices(view, layer);
   const keys = layer.motion?.keys;
   if (!evolves || !keys || at.length < 2 || at.some(i => i < 0)) return null;
@@ -89,35 +85,27 @@ export function StepMarks({ layer, bar, n }: { layer: Layer; bar: RefObject<HTML
         />
       ))}
       {menu && keys[passage] && (
-        <Floating
-          ref={box}
+        <FloatingMenu
           anchor={menu.at}
           onClose={() => setMenu(null)}
-          portal
-          fit
-          hug
+          label={`Étape ${stepWord(menu.k, keys.length)}`}
+          place="hug"
           maxW={300}
           maxH={420}
-          className="floating-menu"
-          onKeyDown={e => {
-            if (e.key === 'Escape') menu.at.focus(); // before the Floating closes it
-          }}
         >
-          <Menu label={`Étape ${stepWord(menu.k, keys.length)}`} side="free">
-            <PassageItems layer={layer.id} k={passage} passage={keys[passage]} onDone={() => setMenu(null)} />
-            <MenuSection title="Évolution">
-              <MenuItem
-                icon="close"
-                onClick={() => {
-                  setMenu(null);
-                  stopEvolution(store, layer.id);
-                }}
-              >
-                Supprimer l’évolution (garder cet état)
-              </MenuItem>
-            </MenuSection>
-          </Menu>
-        </Floating>
+          <PassageItems layer={layer.id} k={passage} passage={keys[passage]} onDone={() => setMenu(null)} />
+          <MenuSection title="Évolution">
+            <MenuItem
+              icon="close"
+              onClick={() => {
+                setMenu(null);
+                stopEvolution(store, layer.id);
+              }}
+            >
+              Supprimer l’évolution (garder cet état)
+            </MenuItem>
+          </MenuSection>
+        </FloatingMenu>
       )}
     </>
   );

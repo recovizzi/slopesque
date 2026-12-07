@@ -2,13 +2,14 @@
 // (Maj: a square, a circle; Alt: from the centre), a layer of its own — that blurs or pixelates what is painted under
 // it, changing nothing (the engine draws it from the canvas under it: fabric/zone.ts). Its options: the shape, the
 // effect, the amount; with one zone chosen they are that zone's, and changing them changes it.
-import { addLayer, makeZone, setZone, ZONE_AMOUNT, type Pt, type ZoneLayer, type ZoneSettings } from '@slopesque/draw';
+import { makeZone, setZone, ZONE_AMOUNT, type Pt, type ZoneLayer, type ZoneSettings } from '@slopesque/draw';
 import type { ReactNode } from 'react';
 import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
+import { boxSession } from './box-session';
 import { OptionChoice, OptionSlider, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
 import { dragShape } from './shape-drag';
-import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './types';
+import { defineTool, type ToolContext, type ToolDef } from './types';
 import { frameDoc } from '../store/levels';
 
 export type ZoneOptions = ZoneSettings;
@@ -20,37 +21,7 @@ function drawn(ctx: ToolContext<ZoneOptions>, from: Pt, to: Pt, m: { shift: bool
   return box && makeZone(ctx.doc(), { shape: o.shape, w: box.w, h: box.h, mode: o.mode, amount: o.amount }, box);
 }
 
-function zoneSession(ctx: ToolContext<ZoneOptions>): PointerTool {
-  let from: Pt | null = null;
-  const stop = () => {
-    from = null;
-    ctx.preview(null);
-  };
-  return {
-    down(e) {
-      const doc = ctx.doc();
-      const limit = ctx.profile.limits.layers;
-      if (doc.layers.length >= limit)
-        return void ctx.apply(
-          { ok: false, refusal: { kind: 'layers', limit, count: doc.layers.length } },
-          { adding: 'zone' },
-        );
-      from = e.p;
-    },
-    move(e) {
-      if (!from) return;
-      const zone = drawn(ctx, from, e.p, e);
-      ctx.preview({ layers: zone ? [zone] : [] });
-    },
-    up(e) {
-      if (!from) return;
-      const zone = drawn(ctx, from, e.p, e);
-      stop();
-      if (zone) ctx.apply(addLayer(ctx.doc(), zone, ctx.profile), { select: [zone.id], adding: 'zone', onScope: true });
-    },
-    cancel: stop,
-  };
-}
+const zoneSession = (ctx: ToolContext<ZoneOptions>) => boxSession(ctx, { adding: 'zone', make: drawn, snap: false });
 
 function ZoneOptionsBar({ compact }: OptionsProps): ReactNode {
   const store = useEditorStore();

@@ -1,10 +1,11 @@
 // The export window's outputs (openspec add-draw-app, « Exporter et envoyer »): what each one is made of — its size and
-// the server's limit for its usage (apps/server/src/media/formats.ts) — and how a kind of output is rendered. A `kind`
+// the server's limit for its usage (`USAGE_LIMITS`, packages/shared/src/usage-limits.ts) — and how a kind of output is rendered. A `kind`
 // has one render function: `still` (a WebP of the editor's handle) or, for an animated work (two frames or more),
 // `animation` (an animated WebP at the output's size: its weight estimated when the window opens, the file made when
 // it is sent). Downloads: PNG, WebP, SVG for a still work; for an animation (never an SVG) the animated WebP, the APNG,
 // the GIF (dithered unless « Tramage » is off) and the current frame as a PNG or a WebP.
 import { APNG_MAX_FRAMES } from '@slopesque/shared';
+import { USAGE_LIMITS } from '@slopesque/shared/usage-limits';
 import { EMOJI_NAME } from '@slopesque/shared/syntax';
 import type { DrawEditorHandle, DrawInfo } from '../../editor';
 
@@ -21,9 +22,9 @@ export interface OutputSpec {
 }
 
 export const OUTPUTS: Readonly<Record<OutputId, OutputSpec>> = {
-  chat: { id: 'chat', kind: 'still', side: 800, limit: 150_000 },
-  sticker: { id: 'sticker', kind: 'still', side: 320, limit: 90_000 },
-  emoji: { id: 'emoji', kind: 'still', side: 128, limit: 24_000 },
+  chat: { id: 'chat', kind: 'still', side: USAGE_LIMITS.chat.side, limit: USAGE_LIMITS.chat.maxBytes },
+  sticker: { id: 'sticker', kind: 'still', side: USAGE_LIMITS.sticker.side, limit: USAGE_LIMITS.sticker.maxBytes },
+  emoji: { id: 'emoji', kind: 'still', side: USAGE_LIMITS.emoji.side, limit: USAGE_LIMITS.emoji.maxBytes },
 };
 
 const QUALITY = 0.85;
@@ -72,6 +73,8 @@ export interface DownloadFormat {
   note?: string;
   /** Why this work can't be had in this format (the choice is greyed with it), or null. */
   unavailable?(info: DrawInfo): string | null;
+  /** Said with this word first (« SVG : … ») when its reason is under the formats. */
+  saidAs?: string;
   /** It has the « Tramage » switch (the GIF). */
   dithers?: boolean;
   make(handle: DrawEditorHandle, o: DownloadOptions): Promise<Blob>;
@@ -88,6 +91,8 @@ export const DOWNLOADS: readonly DownloadFormat[] = [
     value: 'svg',
     label: 'SVG',
     ext: 'svg',
+    saidAs: 'SVG',
+    unavailable: info => (info.svgBlockers.length > 0 ? info.svgBlockers.join(' · ') : null),
     make: async handle => {
       const svg = await handle.svg();
       if (svg === null) throw new Error('not vector only');
@@ -132,6 +137,9 @@ export const APNG_TOO_LONG = `Plus de ${APNG_MAX_FRAMES} images : l’APNG n’e
 
 /** The formats of an animation made frame by frame (a progress bar while they are made). */
 export const ANIMATED_VALUES: readonly DownloadFormat['value'][] = ['animated', 'apng', 'gif'];
+
+/** Said when an output's file could not be made. */
+export const RENDER_FAILED = 'Le rendu a échoué.';
 
 /** Why an animation has no SVG. */
 export const ANIMATED_SVG = 'Une animation se télécharge en WebP animé, en APNG ou en GIF';

@@ -15,7 +15,7 @@ import {
 import { describe, expect, test } from 'vitest';
 import { EditorContext } from '../store/context';
 import { frameDoc, frameIndexOf, levelDoc } from '../store/levels';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import { animatedDoc } from '../test/anim';
 import { plus, storeOf } from '../test/docs';
 import { evolving } from '../test/levels';

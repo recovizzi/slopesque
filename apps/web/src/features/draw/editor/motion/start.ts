@@ -23,28 +23,19 @@ import {
   type OpResult,
   type PassagePatch,
 } from '@slopesque/draw';
-import { selectedFrames } from '../anim/selection';
+import { goToFrame, selectedFrames } from '../anim/selection';
 import { measureText } from '../fonts/measure';
 import { frameIndexOf, levelDoc } from '../store/levels';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 
 /** Built on the level's view (its timeline, its layers as they are: never a frame's state). */
 const LEVEL = { on: 'level' } as const;
-
-/** « Faire évoluer » asked on fewer than 3 frames: the layer, the « Début », the « Fin » (null: no frame after the
- *  « Début ») and how many frames that covers. */
-export interface EvolveAsk {
-  layer: Id;
-  from: Id;
-  to: Id | null;
-  covers: number;
-}
 
 /** The result applied, then the editor on the « Fin » (the frame and the strip's selection), the layer chosen. */
 function started(store: EditorStore, id: Id, r: OpResult<{ end: Id | null }>): boolean {
   const s = store.getState();
   if (!s.apply(r, { ...LEVEL, select: [id] }) || !r.ok || !r.end) return false;
-  store.getState().set({ frame: r.end, frameKeys: { a: r.end, b: r.end }, playing: false });
+  goToFrame(store, r.end);
   return true;
 }
 
@@ -58,7 +49,7 @@ export function evolve(store: EditorStore, id: Id): boolean {
   const b = motionBounds(view, id, current, selectedFrames(view, s));
   const covers = b ? motionCoverage(view, b.from, b.to) : 1;
   if (!b || covers < MOTION_MIN_FRAMES) {
-    store.setState({ evolveAsk: { layer: id, from: b?.from ?? current, to: b?.to ?? null, covers } });
+    store.getState().set({ ask: { kind: 'evolve', layer: id, from: b?.from ?? current, to: b?.to ?? null, covers } });
     return false;
   }
   return started(store, id, startMotion(view, id, b.from, b.to, s.lastEase, s.profile));
@@ -75,8 +66,8 @@ export function framesToAdd(view: DrawDocument, covers: number, ms: number, prof
  *  (one step); « Garder ces images »: the evolution as it was asked (when there is a frame after the « Début »). */
 export function answerEvolve(store: EditorStore, add: { count: number; ms: number } | null): boolean {
   const s = store.getState();
-  const ask = s.evolveAsk;
-  store.setState({ evolveAsk: null });
+  const ask = s.ask?.kind === 'evolve' ? s.ask : null;
+  if (ask) s.set({ ask: null });
   if (!ask) return false;
   const view = levelDoc(s);
   const start = (doc: DrawDocument, to: Id) => startMotion(doc, ask.layer, ask.from, to, s.lastEase, s.profile);
@@ -106,7 +97,7 @@ export function goToStep(store: EditorStore, id: Id, k: number) {
   const s = store.getState();
   const view = levelDoc(s);
   const frame = view.layers.find(l => l.id === id)?.motion?.keys[k]?.frame;
-  if (frame && frameIndex(view, frame) >= 0) s.set({ frame, frameKeys: { a: frame, b: frame }, playing: false });
+  if (frame && frameIndex(view, frame) >= 0) goToFrame(store, frame);
 }
 
 /** Step k dragged to frame index `to` (a ◆ on the span bar: one step for the whole drag, `gesture`). */

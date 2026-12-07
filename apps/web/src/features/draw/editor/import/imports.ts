@@ -9,20 +9,15 @@ import { IMAGE_ERRORS, unsupportedFormat } from '@slopesque/shared';
 import type { OpResult } from '@slopesque/draw';
 import { sniffFile } from '../../../../lib/image-file';
 import { importAnimation } from '../anim/import';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import type { DrawBlobs, EditorMessage } from '../types';
 import { withinBudget } from './budget';
-import { measureText } from '../fonts/measure';
-import { compressPicture, keptSide } from './picture';
-import { addPicture } from './place';
-import { addSvg } from './place-svg';
-import { layersNeeded, mixedSvg } from './svg-mix';
+import { placeRaster, placeSvg } from './place-file';
 import { ignoredLine, readSvg } from './svg';
-import { keepImages } from './svg-images';
 import { frameDoc } from '../store/levels';
 
 /** « Ce SVG dépassait les 10 calques : il est mixé en un seul. », then what was left out. */
-export const mixedLine = (limit: number, ignored: number) =>
+const mixedLine = (limit: number, ignored: number) =>
   `Ce SVG dépassait les ${limit} calques : il est mixé en un seul.${ignored ? ` (${ignoredLine(ignored)})` : ''}`;
 
 export const IMPORT_ERRORS = {
@@ -50,7 +45,7 @@ function put(
 }
 
 /** One file into the work: a new layer, or why not. */
-export async function importFile(store: EditorStore, file: Blob, say: Say): Promise<Imported> {
+async function importFile(store: EditorStore, file: Blob, say: Say): Promise<Imported> {
   const { profile } = store.getState();
   const sniffed = await sniffFile(file);
   if (!sniffed) {
@@ -71,42 +66,31 @@ export async function importFile(store: EditorStore, file: Blob, say: Say): Prom
       say({ text: drawing.error, error: true });
       return 'refused';
     }
-    const { width, height } = frameDoc(store.getState()).canvas;
-    const pictures = await keepImages(drawing.images, { width, height }, profile.limits.side, Infinity);
-    const doc = frameDoc(store.getState());
-    const ignored = drawing.ignored + pictures.skipped;
-    if (layersNeeded(drawing, pictures) > profile.limits.layers - doc.layers.length) {
+    const placed = await placeSvg(
+      () => frameDoc(store.getState()),
+      drawing,
+      profile,
       // more layers than the room: mixed into one (the work, if it is full, is refused below as any picture is)
-      const s = store.getState();
-      const mixed = await mixedSvg({ doc, profile, renderer: s.renderer, blobs: s.blobs }, drawing, pictures);
-      if (mixed && frameDoc(store.getState()) === doc) {
-        const done = put(store, { ok: true, doc: mixed.doc, layers: [mixed.id] }, 'vector', mixed.blobs);
-        if (done === 'added') say({ text: mixedLine(profile.limits.layers, ignored), error: false });
-        return done;
-      }
-    }
-    const added = put(store, addSvg(doc, drawing, pictures.kept, profile, measureText), 'vector', pictures.blobs);
-    if (added === 'added' && ignored) say({ text: ignoredLine(ignored), error: false });
-    return added;
+      () => ({ renderer: store.getState().renderer, blobs: store.getState().blobs }),
+    );
+    const done = put(store, placed.result, 'vector', placed.blobs);
+    if (done === 'added' && placed.mixed) say({ text: mixedLine(profile.limits.layers, placed.ignored), error: false });
+    else if (done === 'added' && placed.ignored) say({ text: ignoredLine(placed.ignored), error: false });
+    return done;
   }
   if (sniffed.animated) {
     const animated = await importAnimation(store, file);
     if (animated === 'added' || animated === 'full') return animated;
     if (animated === 'cancelled') return 'refused';
   }
-  const doc = frameDoc(store.getState());
-  let kept;
+  let placed;
   try {
-    kept = await compressPicture(
-      file,
-      keptSide({ width: doc.canvas.width, height: doc.canvas.height }, profile.limits.side),
-    );
+    placed = await placeRaster(() => frameDoc(store.getState()), file, 0, profile);
   } catch {
     say({ text: IMAGE_ERRORS.unreadable, error: true }); // a HEIC, a TIFF: the browser can't draw it
     return 'refused';
   }
-  const added = addPicture(frameDoc(store.getState()), kept, 0, profile);
-  return put(store, added.ok ? { ...added, layers: [added.layer] } : added, 'image', new Map([[kept.id, kept.blob]]));
+  return put(store, placed.result, 'image', placed.blobs);
 }
 
 /** Several files, one after the other; the first refused by the layers' limit stops the rest (its notice shown). */

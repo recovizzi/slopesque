@@ -1,5 +1,4 @@
-// The layers against the right edge (spec « Calques », « Éditeur dans un panneau étroit ou bas »; the mockup's `mix`,
-// `limit` and `layers-drawer` scenes): one row per layer, the top one first (LayerRow), reordered by their handles
+// The layers against the right edge (spec « Calques », « Éditeur dans un panneau étroit ou bas »): one row per layer, the top one first (LayerRow), reordered by their handles
 // (the library's `useSortable`: drag, or ↑ / ↓ on a handle), the count « 7/10 » (in the warning colour when full),
 // the « ⋯ » of a layer beside the panel (LayerMenu). Its title's chevron folds it on its title (« Calques 7/10 »; spec
 // « Calques : replier le panneau »), the store's `layersFolded`, told to the host (`onFold`) that keeps it; it shows

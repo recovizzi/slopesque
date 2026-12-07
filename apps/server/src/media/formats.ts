@@ -2,6 +2,7 @@
 // (the photo: a square cut in the middle), the starting quality and the weight aimed at — small things light, a chat
 // image in two versions: the one shown in the chat, and the large one for the image viewer. The targets come from
 // scripts/bench-images.mjs (update-image-formats, design.md).
+import { USAGE_LIMITS } from '@slopesque/shared/usage-limits';
 
 export type Usage = 'emoji' | 'sticker' | 'photo' | 'chat' | 'poll' | 'card' | 'preview' | 'proposal';
 export interface Target {
@@ -16,13 +17,13 @@ export interface Target {
 }
 
 export const FORMATS: Record<Exclude<Usage, 'card'>, Target> = {
-  emoji: { side: 128, quality: 80, maxBytes: 24_000, animated: true },
+  emoji: { ...USAGE_LIMITS.emoji, quality: 80, animated: true },
   photo: { side: 256, square: true, quality: 78, maxBytes: 32_000, animated: false },
-  sticker: { side: 320, quality: 82, maxBytes: 90_000, animated: true },
-  poll: { side: 480, quality: 80, maxBytes: 100_000, animated: true },
+  sticker: { ...USAGE_LIMITS.sticker, quality: 82, animated: true },
+  poll: { ...USAGE_LIMITS.poll, quality: 80, animated: true },
   preview: { side: 480, quality: 72, maxBytes: 60_000, animated: true },
-  chat: { side: 800, quality: 80, maxBytes: 150_000, animated: true },
-  proposal: { side: 800, quality: 80, maxBytes: 150_000, animated: true }, // the chat's format (add-proposals-app)
+  chat: { ...USAGE_LIMITS.chat, quality: 80, animated: true },
+  proposal: { ...USAGE_LIMITS.proposal, quality: 80, animated: true }, // the chat's format (add-proposals-app)
 };
 /** A chat image's large version, for the viewer (none when the chat's version already shows it whole). */
 export const CHAT_FULL: Target = { side: 2048, quality: 82, maxBytes: 700_000, animated: true };

@@ -1,10 +1,10 @@
-// « Animer » (animation.md § 2.5; the round button of a still project, anim/AnimateButton.tsx): the project becomes
+// « Animer » (the round button of a still project, anim/AnimateButton.tsx): the project becomes
 // an animation — the model's `makeAnimated`: one frame of the initial delay, an empty animated layer « Animation » on
 // top, chosen —, one step. A canvas larger than an animation's side is refused (`side`): the limit note offers
 // « Réduire à 800 px », which brings the canvas to that side first (its format kept, the content anchored at the
 // centre, as « Toile et format » does) in the same step.
 import { fitSide, makeAnimated, setFormat, type DrawDocument, type EditorProfile } from '@slopesque/draw';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import { rootDoc } from '../store/levels';
 
 /** The canvas brought to the animation's side (the same document when it holds). */

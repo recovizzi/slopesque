@@ -1,4 +1,4 @@
-// The editor's overlay (spec « Habillage de l'éditeur », the validated mockup and its corrections), laid over the
+// The editor's overlay (spec « Habillage de l'éditeur »), laid over the
 // canvas and fixed to the editor (never to the picture): the title and the top bar, the tools on the left edge, the
 // colours then the tool's options at the bottom left, the layers against the right edge above the round buttons, the
 // layer limit's message near the tools, an evolution's banner above the board (motion/), the help. Its places:

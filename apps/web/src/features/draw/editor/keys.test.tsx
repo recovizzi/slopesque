@@ -5,7 +5,8 @@ import { FULL_PROFILE, type EditorProfile } from '@slopesque/draw';
 import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, test } from 'vitest';
-import { commandFor, editorOwnsKey, NUDGE_FAR, savesWork, spacePans, type KeyLike } from './keys';
+import { commandFor, editorOwnsKey, savesWork, spacePans } from './keys';
+import { NUDGE_FAR, type KeyLike } from './keymap';
 import { toolsFor } from './tools/registry';
 
 const key = (k: string, mods: Partial<KeyLike> = {}): KeyLike => ({

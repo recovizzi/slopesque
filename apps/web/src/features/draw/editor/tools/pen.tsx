@@ -68,13 +68,7 @@ function penSession(ctx: ToolContext<PenOptions>): PointerTool {
   };
   return {
     down(e) {
-      const doc = ctx.doc();
-      const limit = ctx.profile.limits.layers;
-      if (!state.nodes.length && doc.layers.length >= limit)
-        return void ctx.apply(
-          { ok: false, refusal: { kind: 'layers', limit, count: doc.layers.length } },
-          { adding: 'vector' },
-        );
+      if (!state.nodes.length && ctx.refuseFull('vector')) return;
       const r = penDown(state, snapped(e), { time: performance.now(), tolerance: near() });
       state = r.state;
       if (r.done || !state.nodes.length) end(r.done);

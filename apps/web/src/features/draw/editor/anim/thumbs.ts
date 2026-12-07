@@ -9,7 +9,7 @@ import { stillBox } from '../still';
 import type { DrawBlobs } from '../types';
 
 /** A thumbnail's height (CSS px); rendered at twice that for a dense screen. */
-export const THUMB_HEIGHT = 48;
+const THUMB_HEIGHT = 48;
 
 /** What a frame shows, as identities: the same list means the same picture. */
 export function frameSignature(doc: DrawDocument, frame: Id): readonly unknown[] | null {

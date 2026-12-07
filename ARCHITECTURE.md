@@ -582,8 +582,8 @@ pas (`past` : les `limits.keptHistory` derniers pas que l'hôte peut garder avec
 zustand **par instance** (`store/`, donné par un contexte : `useEditor(sélecteur)`) tient l'historique du modèle, la
 sélection, l'outil, les options, la frise ; deux éditeurs coexistent. L'historique garde le document **entier** ;
 l'éditeur travaille dans un **niveau** (`level` : le projet, ou une composition) et le lit par trois vues
-(`store/levels.ts`, leurs crochets dans `store/context.ts`) : `useRootDoc` (le document entier : l'hôte, l'export),
-`useDoc` (le niveau ouvert vu comme un document : la frise) et `useFrameDoc` (ce niveau à son image courante, chaque
+(`store/levels.ts`, leurs crochets dans `store/context.ts`) : `rootDoc` (le document entier : l'hôte, l'export ; sans crochet),
+`useLevelDoc` (le niveau ouvert vu comme un document : la frise) et `useFrameDoc` (ce niveau à son image courante, chaque
 calque qui évolue à son état — `frameView` — : ce que montre la toile, ce que lisent les outils et les calques). Toute
 modification passe par **un entonnoir** (`store/funnel.ts`, l'`apply` du store) : un résultat bâti sur la vue de
 l'image passe par `settleFrameEdit` (l'étape, toutes les étapes, le mouvement entier, ou le refus `between`), puis
@@ -630,7 +630,8 @@ couleurs du moteur viennent des jetons (`engine/theme.ts`), jamais d'une constan
 touche, icône, libellé, groupe — la colonne ou le « ⋯ » —, barre d'options, sa section d'aide, comportement : un mode
 du moteur, ou une session `PointerTool` qui reçoit les gestes en coordonnées du document, dessine par `preview` et
 applique des opérations par son `ToolContext`). La colonne, le « ⋯ », les raccourcis (`keys.ts`) et l'aide se construisent
-depuis ce registre filtré par le profil (`toolsFor`). L'aide ajoute à la suite des outils les `HELP_SECTIONS`
+depuis ce registre filtré par le profil (`toolsFor`) ; les autres touches sont écrites une fois dans `keymap.ts` (`KEYMAP` : les lignes
+que l'aide liste, chacune avec ses liaisons ; `bindFor` en tire la commande). L'aide ajoute à la suite des outils les `HELP_SECTIONS`
 (`help/sections.tsx` : une section = un fichier dans `help/sections/` + une ligne ; `when(profil)` la montre ou non) sur
 `RulesModal` de `design/game/`. L'habillage (`overlay/` : barres, colonne, couleurs, effets, aide) et les calques
 (`layers/`) lisent le même store.
@@ -661,7 +662,7 @@ l'application.
 `AppRequests` (Dessin : `draw/app/request.ts`, `DrawRequest` — l'image, l'angle, le nom, `back`) ; `openApp(id,
 demande)` la met en attente **en mémoire** et lance l'application, qui la prend par `useAppRequest(id, prendre)` à son
 montage ou aussitôt. Le crayon de la visionneuse et « Modifier dans Dessin » du Texte riche l'utilisent (`openInDraw`) ;
-le Navigateur, Stickers et emoji et le Texte riche y sont migrés. Une demande peut porter un `ReturnPath`
+le Navigateur, Stickers et emoji et le Texte riche l'utilisent. Une demande peut porter un `ReturnPath`
 (`label`, `icon`, `deliver(fichier)`) : la sortie mise en avant de la fenêtre d'export (« Répondre à Léa avec ce
 dessin », « Remplacer l'image du document »), gardée avec le projet que la demande a créé.
 
@@ -685,8 +686,9 @@ barre de progression ; tout part de `DrawRenderer.still({ frame })` / `pixels`. 
 
 ### Ajouter un outil au Dessin
 
-1. `editor/tools/<outil>.tsx` : exporter un `ToolDef` (`id`, `keys`, `look`, `group`, `Options`, `engine` — `pointer` et
-   une session `PointerTool`, ou un mode du moteur —, `help`), les opérations restant dans `packages/draw/src/ops/`
+1. `editor/tools/<outil>.tsx` : exporter un `ToolDef` (`id`, `label`, `icon`, `group`, `keys`, `defaults`, `look`, `Options`, `engine` —
+   `pointer` et une session `PointerTool`, ou un mode du moteur —, `attach` pour ce que l'outil garde en ligne avec
+   l'éditeur tant que le profil l'a, `help`), les opérations restant dans `packages/draw/src/ops/`
    (pures, avec leurs tests).
 2. Une ligne dans `TOOLS` de `tools/registry.ts` (l'ordre est celui de la colonne), son identifiant dans `TOOL_IDS`
    (`packages/draw/src/profile.ts`, d'où `ToolId` et `FULL_PROFILE`) : un profil sans lui ne le montre pas.

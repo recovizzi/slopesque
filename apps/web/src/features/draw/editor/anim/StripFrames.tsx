@@ -1,4 +1,4 @@
-// The strip's thumbnails (spec draw-app « Animation : la frise »; animation.md § 2.2) in OUR horizontal ScrollArea:
+// The strip's thumbnails (spec draw-app « Animation : la frise ») in OUR horizontal ScrollArea:
 // one cell per frame (its thumbnail, its number, its delay), the selection tinted under a bracket whose two keys are
 // dragged by their ends (or moved by ← / → once focused), the playhead on the current frame. A press chooses a frame
 // (Maj: the span from the current one to it) and dragging scrubs (the playhead follows; with Maj the span's end); the
@@ -9,9 +9,9 @@
 import { framesOf, type Frame, type Id } from '@slopesque/draw';
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { Pressable, ScrollArea, cls, cssVars } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { pickFrame, runFrameCommand } from './actions';
-import { moveKey, selectedFrames } from './selection';
+import { moveKey, selectedFrames, stepKey } from './selection';
 import { useFrameThumb } from './useFrameThumb';
 
 /** A wheel's travel (px) for one frame. */
@@ -60,7 +60,7 @@ type Drag = { kind: 'scrub'; shift: boolean } | { kind: 'key'; which: 'a' | 'b' 
 
 export function StripFrames() {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useLevelDoc();
   const frame = useEditor(s => s.frame);
   const keys = useEditor(s => s.frameKeys);
   const playing = useEditor(s => s.playing);
@@ -143,8 +143,7 @@ export function StripFrames() {
     e.preventDefault(); // the editor's arrows (moving the layers) and its Début / Fin stand aside
     const clamp = (i: number) => frames[Math.min(frames.length - 1, Math.max(0, i))];
     if (e.shiftKey && dir && s.frameKeys) {
-      const end = clamp(frames.findIndex(f => f.id === s.frameKeys?.b) + dir);
-      if (end) s.set({ frameKeys: moveKey(s.frameKeys, 'b', end.id) });
+      stepKey(store, 'b', dir);
       return;
     }
     const next = clamp(to);
@@ -156,12 +155,9 @@ export function StripFrames() {
   /** ← / → on a key: it moves one frame. */
   const keyStep = (which: 'a' | 'b') => (e: KeyboardEvent<HTMLButtonElement>) => {
     const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
-    const s = store.getState();
-    if (!dir || !s.frameKeys) return;
+    if (!dir || !store.getState().frameKeys) return;
     e.preventDefault(); // the editor's arrows (moving the layers) stand aside
-    const i = frames.findIndex(f => f.id === s.frameKeys?.[which]);
-    const next = frames[Math.min(frames.length - 1, Math.max(0, i + dir))];
-    if (next) s.set({ frameKeys: moveKey(s.frameKeys, which, next.id) });
+    stepKey(store, which, dir);
   };
 
   return (

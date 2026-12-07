@@ -1,4 +1,4 @@
-// The strip's actions (spec draw-app « Animation : la frise »; animation.md § 2.4), one rule: every action applies to
+// The strip's actions (spec draw-app « Animation : la frise »), one rule: every action applies to
 // the strip's scope (anim/scope.ts) — the model's operation (packages/draw anim/) on its frames, one step of the history, a
 // refusal said by the limit note. Then the selection where the person expects it: a new frame, or the copies, become
 // the current one and the selection; what went is followed by anim/follow.ts. Also the playhead's moves (a click, « , »
@@ -19,7 +19,7 @@ import {
   type Id,
 } from '@slopesque/draw';
 import type { IconName } from '../../../../design';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import { rememberReapply, scoped } from './reapply';
 import { clickFrame, framesWords } from './selection';
 import { levelDoc } from '../store/levels';

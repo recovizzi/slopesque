@@ -13,7 +13,7 @@ export type GrainEffect = Extract<Effect, { kind: 'grain' }>;
 let tile: OffscreenCanvas | null | undefined;
 
 /** The noise's tile, made once (null: no canvas here). */
-export function grainTile(): OffscreenCanvas | null {
+function grainTile(): OffscreenCanvas | null {
   if (tile !== undefined) return tile;
   tile = typeof OffscreenCanvas === 'undefined' ? null : new OffscreenCanvas(GRAIN_TILE, GRAIN_TILE);
   tile?.getContext('2d')?.putImageData(new ImageData(grainNoise(), GRAIN_TILE, GRAIN_TILE), 0, 0);

@@ -2,8 +2,8 @@
 import { createContext, use } from 'react';
 import { useStore } from 'zustand';
 import type { DrawDocument } from '@slopesque/draw';
-import { frameDoc, levelDoc, rootDoc } from './levels';
-import type { EditorStore, EditorStoreState } from './store';
+import { frameDoc, levelDoc } from './levels';
+import type { EditorStore, EditorStoreState } from './state';
 
 export const EditorContext = createContext<EditorStore | null>(null);
 
@@ -17,11 +17,8 @@ export function useEditorStore(): EditorStore {
 /** A part of the editor's state; the view renders again when it changes. */
 export const useEditor = <T>(selector: (s: EditorStoreState) => T): T => useStore(useEditorStore(), selector);
 
-/** The whole document (the breadcrumb, the exports): store/levels.ts. */
-export const useRootDoc = (): DrawDocument => useEditor(rootDoc);
-
 /** The open level seen as a document (the strip and its timeline). */
-export const useDoc = (): DrawDocument => useEditor(levelDoc);
+export const useLevelDoc = (): DrawDocument => useEditor(levelDoc);
 
 /** The open level on its current frame, each evolving layer at its state there: what the canvas shows, what the tools
  *  and the layers panel read. */

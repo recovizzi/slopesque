@@ -53,13 +53,8 @@ function textSession(ctx: ToolContext<TextOptions>): PointerTool {
     down() {},
     move() {},
     up(e) {
+      if (ctx.refuseFull('text')) return;
       const doc = ctx.doc();
-      const limit = ctx.profile.limits.layers;
-      if (doc.layers.length >= limit)
-        return void ctx.apply(
-          { ok: false, refusal: { kind: 'layers', limit, count: doc.layers.length } },
-          { adding: 'text' },
-        );
       const o = ctx.options();
       const style = { font: o.font, size: o.size, weight: o.bold ? BOLD : REGULAR, italic: o.italic, align: o.align };
       ctx.write(makeText(doc, { text: '', ...style }, { x: e.p.x, y: e.p.y }));

@@ -9,7 +9,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { blank, storeOf, withRects } from '../test/docs';
 import { fakeKit } from '../test/fake-engine';
 import type { EditorMessage } from '../types';
-import { refusalLabel } from '../overlay/LimitNote';
+import { refusalLabel } from '../overlay/refusals';
 import { IMPORT_ERRORS, importFiles } from './imports';
 import type { DrawRenderer } from '../engine/types';
 

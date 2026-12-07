@@ -11,7 +11,8 @@ import { storeOf, blank } from '../test/docs';
 import { toolsFor } from '../tools/registry';
 import { Combines, EraserExample, MixExample, PointKinds, RangeExample } from './figures';
 import { EasesExample, SpinExample, TrajectoryExample } from './motion-figures';
-import { SHORTCUTS, shortcutGroups } from './shortcuts';
+import { KEYMAP } from '../keymap';
+import { shortcutGroups } from './shortcuts';
 
 const BARE: EditorProfile = {
   ...FULL_PROFILE,
@@ -127,14 +128,22 @@ describe('the shortcuts', () => {
     );
   });
 
-  test('every listed key that has a command is one the editor answers', () => {
+  test('every listed key that has a binding is one the editor answers', () => {
     const tools = toolsFor(FULL_PROFILE);
-    const probed = SHORTCUTS.flatMap(g => g.rows).filter(r => r.probe);
-    expect(probed.length).toBeGreaterThan(8);
-    for (const r of probed) {
-      const e = { key: '', ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...r.probe };
-      expect(commandFor(e, tools), r.keys).not.toBeNull();
-    }
+    const bound = KEYMAP.flatMap(g => g.rows).filter(r => r.binds);
+    expect(bound.length).toBeGreaterThan(8);
+    for (const r of bound)
+      for (const b of r.binds!)
+        for (const key of b.keys) {
+          const e = {
+            key,
+            ctrlKey: b.mods === 'mod',
+            metaKey: false,
+            shiftKey: b.shift === true,
+            altKey: b.mods === 'alt',
+          };
+          expect(commandFor(e, tools), `${r.keys}: ${key}`).not.toBeNull();
+        }
   });
 
   test('opened at the shortcuts, the window lists them', () => {

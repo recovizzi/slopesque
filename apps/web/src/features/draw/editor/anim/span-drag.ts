@@ -5,7 +5,7 @@
 // props of each end onto its handle.
 import { frameRange, framesOf, setSpan, type Id } from '@slopesque/draw';
 import { useRef, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import { levelDoc } from '../store/levels';
 
 export type SpanEnd = 'from' | 'to';

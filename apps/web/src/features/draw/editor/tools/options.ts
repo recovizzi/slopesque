@@ -1,6 +1,6 @@
 // A tool's options: its defaults until changed, kept per tool for the editor's life (not in the document).
 import { useEditor, useEditorStore } from '../store/context';
-import type { EditorStoreState } from '../store/store';
+import type { EditorStoreState } from '../store/state';
 import type { ToolDef } from './types';
 
 /** The tool's options in a state of the store. */

@@ -22,7 +22,7 @@ import {
 import { scopeFrames } from '../anim/scope';
 import { measureText } from '../fonts/measure';
 import { frameDoc, frameEditOf, rootDoc, type LevelState } from './levels';
-import type { EditorState } from './store';
+import type { EditorState } from './state';
 
 /** The view an operation was built on (store/levels.ts). */
 export type Base = 'frame' | 'level' | 'root';

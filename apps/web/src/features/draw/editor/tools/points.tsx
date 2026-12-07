@@ -7,13 +7,13 @@ import { Segmented } from '../../../../design';
 import { nodeOf } from '../engine/nodes';
 import { PointKinds } from '../help/figures';
 import { useFrameDoc, useEditor, useEditorStore } from '../store/context';
-import type { EditorStore } from '../store/store';
+import type { EditorStore } from '../store/state';
 import type { OptionsProps } from './option-parts';
 import { defineTool } from './types';
 import { frameDoc } from '../store/levels';
 
 /** The three kinds of node; `short`: in a compact bar. */
-export const NODE_KINDS: readonly { value: NodeKind; label: string; short: string; title: string }[] = [
+const NODE_KINDS: readonly { value: NodeKind; label: string; short: string; title: string }[] = [
   { value: 'corner', label: 'Angle', short: 'Angle', title: 'Angle : des poignées libres' },
   { value: 'smooth', label: 'Lisse', short: 'Lisse', title: 'Lisse : des poignées alignées' },
   {

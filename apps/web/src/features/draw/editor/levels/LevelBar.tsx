@@ -8,7 +8,7 @@ import { useEditor, useEditorStore } from '../store/context';
 import { rootDoc } from '../store/levels';
 
 /** The trail's names: « Projet », then each composition down to the open one (its name, or « Composition »). */
-export function levelNames(s: Parameters<typeof rootDoc>[0] & { level: readonly string[] }): string[] {
+function levelNames(s: Parameters<typeof rootDoc>[0] & { level: readonly string[] }): string[] {
   const doc = rootDoc(s);
   return ['Projet', ...s.level.map((_, i) => compAt(doc, s.level.slice(0, i + 1))?.name || 'Composition')];
 }

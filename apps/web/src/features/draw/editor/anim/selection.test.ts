@@ -2,15 +2,17 @@
 // document changes; the selection's words.
 import { deleteFrames, everyOtherFrame, FULL_PROFILE, type DrawDocument } from '@slopesque/draw';
 import { describe, expect, test } from 'vitest';
-import { animated, frameIds } from '../test/anim';
+import { animated, animStore, frameIds } from '../test/anim';
 import { blank } from '../test/docs';
 import {
   clickFrame,
   followFrames,
   framesWords,
+  goToFrame,
   moveKey,
   rangeText,
   selectedFrames,
+  stepKey,
   type StripState,
 } from './selection';
 
@@ -86,5 +88,27 @@ describe('following the document', () => {
   test('become animated: its first frame', () => {
     const s = { ...followFrames(blank(), doc, { frame: null, frameKeys: null, playing: false }) };
     expect(s).toEqual({ frame: f[0], frameKeys: { a: f[0], b: f[0] }, playing: false });
+  });
+});
+
+describe('moving by a step', () => {
+  test('goToFrame: the frame alone selected, the animation stopped', () => {
+    const store = animStore(5);
+    const ids = frameIds(store.getState().history.present.doc);
+    store.getState().set({ playing: true });
+    goToFrame(store, ids[3]);
+    expect(store.getState()).toMatchObject({ frame: ids[3], frameKeys: { a: ids[3], b: ids[3] }, playing: false });
+  });
+
+  test('stepKey: a key moves one frame and stops at the ends', () => {
+    const store = animStore(5);
+    const ids = frameIds(store.getState().history.present.doc);
+    store.getState().set({ frameKeys: { a: ids[0], b: ids[3] } });
+    stepKey(store, 'b', 1);
+    expect(store.getState().frameKeys).toEqual({ a: ids[0], b: ids[4] });
+    stepKey(store, 'b', 1);
+    expect(store.getState().frameKeys).toEqual({ a: ids[0], b: ids[4] });
+    stepKey(store, 'a', -1);
+    expect(store.getState().frameKeys).toEqual({ a: ids[0], b: ids[4] });
   });
 });

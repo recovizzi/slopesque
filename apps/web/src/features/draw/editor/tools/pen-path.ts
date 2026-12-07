@@ -24,7 +24,7 @@ export interface PenDone {
 export const PEN_IDLE: PenState = { nodes: [], pulling: false, pointer: null, pressed: null };
 
 /** Two presses within this many ms make a double-click. */
-export const DOUBLE_MS = 400;
+const DOUBLE_MS = 400;
 
 const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
 

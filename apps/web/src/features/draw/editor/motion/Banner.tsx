@@ -8,7 +8,7 @@
 // ease by its curve only, the note in a tip). Hidden while playing, and by a profile without evolutions.
 import { useRef } from 'react';
 import { Button, Glass, Icon, IconButton, Segmented } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { frameIndexOf } from '../store/levels';
 import { askChain, chainReason } from './chain';
 import { evolutionOf, STEPS_SHOWN, textWords, type EvolutionModel } from './model';
@@ -97,7 +97,7 @@ function ChainButton({ id, compact }: { id: string; compact: boolean }) {
 }
 
 export function Banner({ compact }: { compact: boolean }) {
-  const view = useDoc();
+  const view = useLevelDoc();
   const index = useEditor(frameIndexOf);
   const selection = useEditor(s => s.selection);
   const profile = useEditor(s => s.profile);

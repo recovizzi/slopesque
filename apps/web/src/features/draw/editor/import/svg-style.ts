@@ -24,7 +24,7 @@ const PROPERTIES = [
   'font-style',
   'text-anchor',
 ] as const;
-export type StyleProperty = (typeof PROPERTIES)[number];
+type StyleProperty = (typeof PROPERTIES)[number];
 export type Style = Partial<Record<StyleProperty, string>>;
 
 const KNOWN = new Set<string>(PROPERTIES);

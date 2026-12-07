@@ -4,8 +4,8 @@
 // or the app that hosts it (features/draw/app/): everything else comes through its props. Fabric is imported only by
 // its adapter (features/draw/editor/fabric/), paper.js only by the editor's geometry (features/draw/editor/geometry/),
 // so that a major version of either touches one folder. Tests may also import their tools (vitest, Testing Library).
-// Its hosts import the editor's entry (features/draw/editor) only; inside it, the adapter is read by its component, entry,
-// contract and canvas hook only: the rest goes through the DrawEngine. (A host's stylesheets, listed by app/styles.ts,
+// Its hosts import the editor's entry (features/draw/editor) only; inside it, the adapter is read by its component and
+// its entry only: the rest, the host's contract included, goes through the DrawEngine and the EngineKit. (A host's stylesheets, listed by app/styles.ts,
 // and the tests, which mock what the editor loads, are left out.)
 import path from 'node:path';
 import { lineOf, stripTs } from './source-scan.mjs';
@@ -30,9 +30,9 @@ const CONFINED = [
   { names: ['paper', 'paper-core'], folder: `${EDITOR}geometry/` },
 ];
 
-/** The files of the editor that may import its fabric adapter: the component, its entry, its contract (the engine kit's
- *  type) and the canvas hook, with the tests and their fakes (test/); the rest goes through the DrawEngine. */
-const ADAPTER_READERS = ['DrawEditor.tsx', 'index.ts', 'types.ts', 'useCanvas.ts'].map(n => `${EDITOR}${n}`);
+/** The files of the editor that may import its fabric adapter: the component and its entry, with the tests and their
+ *  fakes (test/); the rest goes through the DrawEngine. */
+const ADAPTER_READERS = ['DrawEditor.tsx', 'index.ts'].map(n => `${EDITOR}${n}`);
 const ADAPTER = `${EDITOR}fabric`;
 const within = (target, dir) => target === dir || target.startsWith(`${dir}/`);
 
