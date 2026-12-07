@@ -52,4 +52,27 @@ describe('Sondage', () => {
     expect(Poll.shares(cs[0]!, cs)[0]).toBeCloseTo(1);
     expect(Poll.shares([0, 0], cs).map(v => Math.round(v * 100))).toEqual([25, 25, 25, 25]);
   });
+  describe('validAnswer', () => {
+    const choices = { kind: 'choices' as const, choices: ['a', 'b', 'c'] };
+    it('takes an index of the list for the defined choices', () => {
+      expect([0, 2].map(i => Poll.validAnswer(choices, i))).toEqual([true, true]);
+      expect([3, 'a', [0, 0]].map(a => Poll.validAnswer(choices, a as Poll.PollAnswer))).toEqual([false, false, false]);
+    });
+    it('takes a text for the free answers, and nothing else', () => {
+      const free = { kind: 'free' as const, choices: [] };
+      expect(Poll.validAnswer(free, 'tacos')).toBe(true);
+      expect(Poll.validAnswer(free, 1)).toBe(false);
+    });
+    it('takes a point of the gradient: within 1.01 of the centre, on the line from its start for two propositions', () => {
+      const flat = { kind: 'gradient' as const, choices: ['a', 'b'] },
+        shape = { kind: 'gradient' as const, choices: ['a', 'b', 'c'] };
+      expect(Poll.validAnswer(flat, [0.5, 0])).toBe(true);
+      expect(Poll.validAnswer(flat, [0.5, 0.2])).toBe(false);
+      expect(Poll.validAnswer(flat, [-0.1, 0])).toBe(false);
+      expect(Poll.validAnswer(shape, [-0.4, 0.3])).toBe(true);
+      expect(Poll.validAnswer(shape, [1.5, 0])).toBe(false);
+      expect(Poll.validAnswer(shape, [NaN, 0])).toBe(false);
+      expect(Poll.validAnswer(shape, 0)).toBe(false);
+    });
+  });
 });

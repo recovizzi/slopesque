@@ -73,6 +73,17 @@ export function corners(n: number): Point[] {
     return [Math.cos(a), Math.sin(a)] as Point;
   });
 }
+/** An answer fits the poll: a choice of its list, a text, a point of its gradient (on its line, from its start, for two
+ *  propositions). Looser than the wire's shape (the schema bounds a choice's index and a text). */
+export function validAnswer(poll: Pick<PollDraft, 'kind' | 'choices'>, answer: PollAnswer) {
+  return poll.kind === 'choices'
+    ? typeof answer === 'number' && answer < poll.choices.length
+    : poll.kind === 'free'
+      ? typeof answer === 'string'
+      : Array.isArray(answer) &&
+        answer.every(x => Number.isFinite(x) && Math.abs(x) <= 1.01) &&
+        (poll.choices.length > 2 || (answer[1] === 0 && answer[0] >= 0)); // 1D: on its line, from its start
+}
 const dist = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
