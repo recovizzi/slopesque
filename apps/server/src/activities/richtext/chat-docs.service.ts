@@ -4,7 +4,7 @@
 // shape (the intent's schema), the rest by DocPrep — an image of the chat, « @everyone » and « @activity » allowed (an
 // « @activity » freezes who takes part, kept through an edit). Its images live a week more from each sending or save.
 import { Injectable } from '@nestjs/common';
-import { docSaveCheck, DOC_EDIT_WINDOW, editCheck, mentionsOf, participantsOf, type RichDoc } from '@slopesque/shared';
+import { docSaveCheck, participantsOf, type RichDoc } from '@slopesque/shared';
 import { MessageStore } from '../../messages/message-store.service.js';
 import type { MessageData } from '../../db/schema.js';
 import { UserError } from '../../errors.js';
@@ -12,6 +12,7 @@ import { MediaService } from '../../media/media.service.js';
 import { RoomEvents } from '../../rooms/room-events.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { DocPrep } from './doc-prep.service.js';
+import { editOpen, sameDoc } from './doc-edit.js';
 
 const GONE = "Ce document n'existe plus.";
 const LATE = 'Ce document ne peut plus être modifié.';
@@ -39,14 +40,9 @@ export class ChatDocs {
    *  an opening still running is given back as it is. */
   async open(rt: RoomRt, me: string, id: number) {
     const m = await this.mine(rt, me, id);
-    const now = Date.now(),
-      opened = m.editOpenedAt?.getTime() ?? null;
-    if (editCheck({ from: m.authorId, kind: m.kind, at: m.createdAt.getTime() }, me, now) === 'ok') {
-      await this.chat.openDoc(id);
-      return { until: now + DOC_EDIT_WINDOW };
-    }
-    if (opened !== null && now - opened < DOC_EDIT_WINDOW) return { until: opened + DOC_EDIT_WINDOW };
-    throw new UserError(LATE);
+    return editOpen({ from: m.authorId, kind: m.kind, at: m.createdAt.getTime() }, me, m.editOpenedAt, LATE, () =>
+      this.chat.openDoc(id),
+    );
   }
 
   /** My document saved: everyone gets it in its place (and the quote its replies show). The same document: nothing. */
@@ -57,9 +53,7 @@ export class ChatDocs {
     if (docSaveCheck({ from: m.authorId, kind: m.kind, at }, me, Date.now(), opened) !== 'ok')
       throw new UserError(LATE);
     const { text, data, images } = await this.prepare(rt, me, doc, participantsOf(m.data));
-    const before = m.data ?? {};
-    const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-    if (same(data.doc, before.doc) && same(mentionsOf(data), mentionsOf(before))) return null;
+    if (sameDoc(data, m.data ?? {})) return null;
     const { message, quote } = await this.chat.editDoc(id, text, data);
     await this.media.renew(images);
     this.events.emit(rt, { type: 'message-edited', message, quote });

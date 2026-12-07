@@ -9,10 +9,8 @@ import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { Proposals } from '@slopesque/engines';
 import {
   docSaveCheck,
-  DOC_EDIT_WINDOW,
   editCheck,
   type EditableMessage,
-  mentionsOf,
   PROPOSALS_PAGE,
   PROPOSALS_PER_ROOM,
   type ProposalEvent,
@@ -28,6 +26,7 @@ import { RoomEvents } from '../../rooms/room-events.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { DocPrep, type PreparedDoc } from '../richtext/doc-prep.service.js';
+import { editOpen, sameDoc } from '../richtext/doc-edit.js';
 import * as store from './proposal-store.js';
 import { cardView, exportRow, fullView, lineOf } from './proposal-views.js';
 
@@ -139,14 +138,7 @@ export class ProposalsService implements OnModuleInit {
    *  them, an opening still running is given back as it is. */
   async open(rt: RoomRt, me: string, id: number) {
     const row = await this.mine(rt, me, id, NOT_MINE_EDIT);
-    const now = Date.now(),
-      opened = row.editOpenedAt?.getTime() ?? null;
-    if (editCheck(asDoc(row), me, now) === 'ok') {
-      await store.openEdit(this.db, id);
-      return { until: now + DOC_EDIT_WINDOW };
-    }
-    if (opened !== null && now - opened < DOC_EDIT_WINDOW) return { until: opened + DOC_EDIT_WINDOW };
-    throw new UserError(LATE_EDIT);
+    return editOpen(asDoc(row), me, row.editOpenedAt, LATE_EDIT, () => store.openEdit(this.db, id));
   }
 
   /** My proposition saved: everyone gets it in its place, its ratings kept; its chat line unchanged (the title
@@ -158,8 +150,7 @@ export class ProposalsService implements OnModuleInit {
     const title = this.titleOf(raw);
     const prepared = await this.prepare(rt, me, raw);
     const data = this.dataOf(prepared);
-    const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-    if (same(data.doc, row.data.doc) && same(mentionsOf(data), mentionsOf(row.data))) return null;
+    if (sameDoc(data, row.data)) return null;
     const saved = await store.saveProposal(this.db, id, title, data);
     await store.setPictures(this.db, id, prepared.pictures);
     await this.media.hold(prepared.images);
