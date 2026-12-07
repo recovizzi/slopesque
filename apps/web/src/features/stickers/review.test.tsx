@@ -131,5 +131,5 @@ test('a paste on the app brings its images; the connection lost drops the list',
   expect(cards()).toHaveLength(0);
   act(() => useStore.setState({ conn: 'ok' }));
   expect(cards()).toHaveLength(0);
-  expect(document.querySelectorAll('.lib-grid .sticker-item')).toHaveLength(2);
+  expect(document.querySelectorAll('.lib-grid .image-grid-item')).toHaveLength(2);
 });

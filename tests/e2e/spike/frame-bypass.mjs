@@ -44,7 +44,7 @@ page.on('close', () => console.log('EVENT page closed'));
 A.ctx.on('close', () => console.log('EVENT context closed'));
 A.ctx.on('page', p => console.log('EVENT new page', p.url()));
 page.on('framenavigated', fr => fr === page.mainFrame() && console.log('EVENT top navigated', fr.url()));
-const welcome = f.locator('.room-card.welcome');
+const welcome = f.locator('.page-card.welcome');
 await welcome.waitFor();
 await welcome.getByRole('button', { name: 'Continuer avec ce code' }).click();
 await f.getByRole('button', { name: 'Choisir un salon' }).click();

@@ -176,11 +176,11 @@ describe('behaviour', () => {
         removeTitle="Retirer du salon"
       />,
     );
-    expect(container.querySelector('ul.sticker-grid')?.children).toHaveLength(2);
+    expect(container.querySelector('ul.image-grid')?.children).toHaveLength(2);
     await userEvent.click(container.querySelector('[data-id="b"]')!);
     expect(onPick).toHaveBeenCalledWith(items[1]);
     const remove = screen.getAllByRole('button', { name: 'Retirer' });
-    expect(remove[0].className).toBe('sticker-del');
+    expect(remove[0].className).toBe('image-grid-del');
     expect(remove[0].title).toBe('Retirer du salon');
     await userEvent.click(remove[0]);
     expect(onRemove).toHaveBeenCalledWith(items[0]);
@@ -189,7 +189,7 @@ describe('behaviour', () => {
     const { container } = render(
       <ImageGrid items={[{ id: 'a', src: 'a.png' }]} alt="Sticker" title="Mettre" onPick={() => undefined} />,
     );
-    expect(container.querySelector('.sticker-del')).toBeNull();
-    expect(container.querySelector('.sticker-item img')?.getAttribute('alt')).toBe('Sticker');
+    expect(container.querySelector('.image-grid-del')).toBeNull();
+    expect(container.querySelector('.image-grid-item img')?.getAttribute('alt')).toBe('Sticker');
   });
 });

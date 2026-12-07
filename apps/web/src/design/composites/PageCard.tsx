@@ -1,4 +1,4 @@
-// A card centred in the stage (`.room-card`): a page instead of the game (no room, a server down, the first launch,
+// A card centred in the stage (`.page-card`): a page instead of the game (no room, a server down, the first launch,
 // a site the Navigateur can't show). `tone` colours the title: `offline` and `unknown` red, `pending` amber,
 // `accent` (the welcome page). Props: `title`, `tone`, `className`, children. CSS custom properties, set on the
 // feature's own class: --page-card-width (440px), --page-card-gap (between its parts, --space-6). Sheet: page-card.css.
@@ -14,7 +14,7 @@ export interface PageCardProps {
 
 export function PageCard({ title, tone, className, children }: PageCardProps) {
   return (
-    <div className={cls('room-card', tone, className)}>
+    <div className={cls('page-card', tone, className)}>
       {title !== undefined && <h1>{title}</h1>}
       {children}
     </div>

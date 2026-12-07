@@ -9,8 +9,7 @@
 // Props: `title`, `sub`, `timer`, `tools`, `variant`, `children` (after the sub-line: a note); the other attributes go
 // to the <header> (`className` to place it, or a class the e2e reads; `data-*`).
 // CSS custom property: --stage-title-size (the full title's size; it follows the stage). Sheet: stage.css.
-// Classes: .stage-head (.compact). Historic classes: .stage-head, .topic,
-// .sub (the e2e reads `.stage-head .topic`).
+// Classes: .stage-head (.compact), .topic, .sub (the e2e reads `.stage-head .topic`).
 import type { ComponentProps, ReactNode } from 'react';
 import { cls } from '../cls';
 

@@ -54,7 +54,7 @@ export async function pictures({ a, b }) {
   await b.frame.locator('[aria-label="Fichier, sticker, GIF, emoji"]').click();
   await b.frame.getByRole('menuitem', { name: 'Sticker' }).click();
   check(
-    await until(async () => (await b.frame.locator('.sticker-grid .sticker-item').count()) === 1),
+    await until(async () => (await b.frame.locator('.image-grid .image-grid-item').count()) === 1),
     "sticker: in the room's library, for B too",
   );
   await b.frame.locator('.chat-panel.stickers [aria-label="Fermer"]').click();

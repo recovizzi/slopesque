@@ -10,7 +10,7 @@ const text = loc => loc.textContent().catch(() => '');
 export async function roomsAccount({ key, other }) {
   const D = await player('light');
   const { page, frame } = await D.open();
-  const welcome = frame.locator('.room-card.welcome');
+  const welcome = frame.locator('.page-card.welcome');
   await welcome.waitFor();
   const code = (await welcome.locator('.code-text').textContent()).trim();
   await welcome.getByRole('button', { name: 'Continuer avec ce code' }).click();
@@ -25,14 +25,14 @@ export async function roomsAccount({ key, other }) {
   await frame.locator('.modal').getByRole('button', { name: 'Créer', exact: true }).click();
   check(
     !!created &&
-      (await until(async () => (await text(frame.locator('.room-card'))).includes('attente'), 8000)) &&
-      (await text(frame.locator('.room-card'))).includes(created),
+      (await until(async () => (await text(frame.locator('.page-card'))).includes('attente'), 8000)) &&
+      (await text(frame.locator('.page-card'))).includes(created),
     `room created by a player (${created}): « en attente » of the admin, its key shown`,
   );
   await shot(page, '19a-room-pending');
   admin('rooms:validate', created);
   if (await drawer.count()) await drawer.locator('[aria-label="Fermer"]').first().click();
-  await frame.locator('.room-card').getByRole('button', { name: 'Réessayer' }).click();
+  await frame.locator('.page-card').getByRole('button', { name: 'Réessayer' }).click();
   check(
     await until(async () => (await frame.locator('.chat-stage .chat').count()) === 1, 8000),
     'the admin validated it: « Réessayer » enters the room',

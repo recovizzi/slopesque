@@ -20,9 +20,9 @@ describe('markup', () => {
     );
   });
   test('PageCard: its tones', () => {
-    expect(html(<PageCard title="Oups" tone="offline" />)).toBe('<div class="room-card offline"><h1>Oups</h1></div>');
+    expect(html(<PageCard title="Oups" tone="offline" />)).toBe('<div class="page-card offline"><h1>Oups</h1></div>');
     expect(html(<PageCard title="Bienvenue" tone="accent" />)).toBe(
-      '<div class="room-card accent"><h1>Bienvenue</h1></div>',
+      '<div class="page-card accent"><h1>Bienvenue</h1></div>',
     );
   });
   test('Note align and size, EmptyState (framed), LoadingState', () => {

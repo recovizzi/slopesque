@@ -1,6 +1,6 @@
-/* PageCard: a page card centred in the stage (.room-card), and its tones. Custom properties, set on the feature's own
+/* PageCard: a page card centred in the stage (.page-card), and its tones. Custom properties, set on the feature's own
    class: --page-card-width (440px), --page-card-gap (--space-6). */
-.room-card {
+.page-card {
   width: min(100%, var(--page-card-width, 440px));
   display: flex;
   flex-direction: column;
@@ -12,25 +12,25 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-2xl);
 }
-.room-card h1 {
+.page-card h1 {
   margin: 0;
   font-size: var(--text-2xl);
 }
-.room-card p {
+.page-card p {
   margin: 0;
   color: var(--muted);
 }
-.room-card .room-name {
+.page-card .room-name {
   color: var(--text);
   font-weight: 700;
 }
-.room-card.unknown h1,
-.room-card.offline h1 {
+.page-card.unknown h1,
+.page-card.offline h1 {
   color: var(--danger);
 }
-.room-card.pending h1 {
+.page-card.pending h1 {
   color: var(--wait);
 }
-.room-card.accent h1 {
+.page-card.accent h1 {
   color: var(--accent);
 }

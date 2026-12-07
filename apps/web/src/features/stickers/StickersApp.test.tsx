@@ -76,7 +76,7 @@ afterEach(() => {
   useStore.setState({ room: null, account: null, conn: 'idle' });
 });
 
-const tiles = () => [...document.querySelectorAll<HTMLElement>('.lib-grid .sticker-item')];
+const tiles = () => [...document.querySelectorAll<HTMLElement>('.lib-grid .image-grid-item')];
 const tab = (name: RegExp) => screen.getByRole('tab', { name });
 
 test('two tabs with their counts and limits, the stickers newest first, the GIF badged', () => {

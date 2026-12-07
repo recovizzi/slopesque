@@ -19,7 +19,7 @@ await A.ctx.route('https://hop.test/**', r =>
   r.fulfill({ contentType: 'text/html', body: `<a id="go" href="${REFUSER}">vers un site qui refuse</a>` }),
 );
 const { page, frame: f } = await A.open({ w: 1000, h: 720 });
-const welcome = f.locator('.room-card.welcome');
+const welcome = f.locator('.page-card.welcome');
 await welcome.waitFor();
 await welcome.getByRole('button', { name: 'Continuer avec ce code' }).click();
 await f.getByRole('button', { name: 'Choisir un salon' }).click();
