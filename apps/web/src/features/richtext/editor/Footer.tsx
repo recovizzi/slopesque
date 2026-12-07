@@ -52,7 +52,6 @@ export function Footer({ chars, words, editing, reason, busy, onClear, onPreview
       <Button
         size="sm"
         icon={editing ? 'check' : 'send'}
-        className="rt-main"
         disabled={busy}
         aria-disabled={reason ? true : undefined}
         data-tip={reason ?? undefined}

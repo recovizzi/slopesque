@@ -30,6 +30,10 @@ export async function publishing({ h, g }) {
     (await publishBtn.getAttribute('data-tip')) === 'Donne un titre à ta proposition.',
     'proposals: « Publier » says « Donne un titre à ta proposition. »',
   );
+  check(
+    (await publishBtn.evaluate(el => getComputedStyle(el).flexGrow)) === '0',
+    'proposals: « Publier » keeps its own width (flex-grow 0)',
+  );
   await pane(g.frame).locator('.proposal-top-title').waitFor();
   await write(g.frame, P1, P1_BODY, 'Hugo');
   check(

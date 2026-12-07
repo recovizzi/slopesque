@@ -59,7 +59,7 @@ export function DocEditor({ profile, draft, action, banner, handle }: DocEditorP
   return (
     <div className="rt-app">
       {banner?.({ draft: d.final(), reason })}
-      <div className="rt-main" ref={side}>
+      <div className="rt-body" ref={side}>
         <Tools editor={d.editor} short={short} onLink={() => setLinking(true)} />
         <ScrollArea className="rt-scroll" viewClassName="rt-page">
           <TextInput

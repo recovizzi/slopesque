@@ -1,4 +1,4 @@
-/* The Texte riche app (openspec: add-richtext-app): its layout filling the pane (.rt-app: the edit banner, .rt-main —
+/* The Texte riche app (openspec: add-richtext-app): its layout filling the pane (.rt-app: the edit banner, .rt-body —
    the vertical tools .rt-tools left of the page .rt-scroll / .rt-page —, the footer .rt-foot), the editor's own marks
    (the placeholder, a media selected and its bar .rt-media-bar, a mention .rt-mention, the text past the limit
    .rt-over), the chat's card (.rt-card) and the reader's extras. The document itself: view/doc.css. */
@@ -26,7 +26,7 @@
   display: flex;
   gap: var(--space-3);
 }
-.rt-main {
+.rt-body {
   grid-row: 2;
   display: flex;
   flex: 1;
