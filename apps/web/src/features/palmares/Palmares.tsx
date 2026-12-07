@@ -17,9 +17,7 @@ export function Palmares() {
   const game: S.StatGame | 'all' = act === 'disk' ? 'disk' : act === 'cards' ? cardGameOf(room.activity) : 'all';
   const [events, setEvents] = useState<PalmaresEvent[]>([]);
   const [filter, setFilter] = useState<S.Filter>({ game, sort: S.SORTS[game][0]!.key as string, period: 'all' });
-  const { tdc, tarot, holdem, coinche } = room.cards; // a round or a deal over: asked again
-  const ends = [tdc?.round, tdc?.turn === null, tarot?.deal, tarot?.phase === 'done', holdem?.over, coinche?.deal];
-  const tick = [room.disk.round, room.disk.phase, ...ends, coinche?.phase === 'done'].join(':');
+  const tick = S.palmaresTick(room); // a round or a deal over: asked again
   useEffect(() => {
     void request('palmares:get').then(r => {
       if (r.ok) setEvents(r.value);
