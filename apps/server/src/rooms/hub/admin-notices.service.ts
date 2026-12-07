@@ -1,25 +1,23 @@
-// What the admin console did, heard by the running server (openspec: admin-console; Postgres LISTEN/NOTIFY): a room
-// deleted (its players sent away), a code reset (its connections end), a message removed, a proposition removed
-// (add-proposals-app: outside the numbered events, as its author's removal), the members or the room changed (each
-// player gets the room's full state again).
-import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
-import type postgres from 'postgres';
-import { SQL } from '../../db/db.module.js';
+// What the admin console did to the rooms, heard by the running server (openspec: admin-console): a room deleted (its
+// players sent away), a code reset (its connections end), a message removed, the members changed (each player gets the
+// room's full state again). The notices of a module outside the core are that module's own (AdminNoticeBus).
+import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { SocketServer } from '../../realtime/socket-server.js';
-import { Presence } from './presence.service.js';
+import { AdminNoticeBus } from '../admin-notice-bus.js';
 import { RoomEvents } from '../room-events.js';
 import { RoomRegistry } from '../room-registry.js';
 import type { RoomRt } from '../room-rt.js';
+import { RoomsService } from '../rooms.service.js';
 import { safely } from '../safely.js';
+import { Presence } from './presence.service.js';
 import { RoomStates } from './room-state.service.js';
-import { ADMIN_CHANNEL, RoomsService, type AdminNotice } from '../rooms.service.js';
 
 @Injectable()
 export class AdminNotices implements OnModuleInit {
   private readonly log = new Logger('Salons');
 
   constructor(
-    @Inject(SQL) private readonly sql: postgres.Sql,
+    private readonly bus: AdminNoticeBus,
     private readonly rooms: RoomRegistry,
     private readonly roomRows: RoomsService,
     private readonly events: RoomEvents,
@@ -28,40 +26,26 @@ export class AdminNotices implements OnModuleInit {
     private readonly sockets: SocketServer,
   ) {}
 
-  async onModuleInit() {
-    await this.sql.listen(ADMIN_CHANNEL, payload => {
-      try {
-        this.onAdmin(JSON.parse(payload) as AdminNotice);
-      } catch {
-        /* malformed */
-      }
-    });
-  }
-
-  private onAdmin(n: AdminNotice) {
-    if (n.type === 'room-deleted') {
+  onModuleInit() {
+    this.bus.on('room-deleted', ({ key }) => {
       for (const rt of this.rooms.all())
-        if (rt.room.key === n.key) {
-          const id = rt.room.id;
-          this.events.send(rt, 'room-gone', { key: n.key });
+        if (rt.room.key === key) {
+          this.events.send(rt, 'room-gone', { key });
           this.events.empty(rt);
           this.presence.drop(rt);
-          this.rooms.remove(id);
-          this.log.log(`salon ${n.key} supprimé par un admin`);
+          this.rooms.remove(rt.room.id);
+          this.log.log(`salon ${key} supprimé par un admin`);
         }
-    } else if (n.type === 'code-reset') this.sockets.kickAccount(n.accountId, null);
-    else if (n.type === 'message-removed') {
-      const rt = this.rooms.get(n.roomId);
-      if (rt) this.events.emit(rt, { type: 'message-removed', id: n.id });
-    } else if (n.type === 'proposal-removed') {
-      const rt = this.rooms.get(n.roomId);
-      if (rt) this.events.send(rt, 'proposal', { type: 'removed', id: n.id });
-    } else if (n.type === 'members-changed' || n.type === 'room-changed') {
-      for (const rt of this.rooms.all()) {
-        if ('roomId' in n ? rt.room.id === n.roomId : rt.room.key === n.key)
-          void safely(this.log, this.rooms, rt, 'the resync after a console change', () => this.resync(rt));
-      }
-    }
+    });
+    this.bus.on('code-reset', ({ accountId }) => this.sockets.kickAccount(accountId, null));
+    this.bus.on('message-removed', ({ roomId, id }) => {
+      const rt = this.rooms.get(roomId);
+      if (rt) this.events.emit(rt, { type: 'message-removed', id });
+    });
+    this.bus.on('members-changed', ({ roomId }) => {
+      const rt = this.rooms.get(roomId);
+      if (rt) void safely(this.log, this.rooms, rt, 'the resync after a console change', () => this.resync(rt));
+    });
   }
 
   /** Something changed behind the room's back (the console): each player gets the room's full state again. */
