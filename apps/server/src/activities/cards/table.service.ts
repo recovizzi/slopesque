@@ -13,6 +13,7 @@ import { RoomMembers } from '../../rooms/room-members.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { RoomVoice } from '../../rooms/room-voice.service.js';
 import { activityOf } from '../../rooms/room-rules.js';
+import { readSavedCards, readSavedGame } from './saved.js';
 import { TableSeating } from './seating.js';
 import { TableGame, type CardGame, type TableRt } from './table.js';
 import { TableTimers } from './timers.js';
@@ -127,7 +128,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
       dealMode: 'random',
       look: { trumps: null, back: null, bots: null },
       ...Object.assign({}, ...[...this.games.values()].map(g => g.defaultSettings ?? {})),
-      ...rt.room.rules.cards,
+      ...readSavedCards(rt.room.rules.cards),
     } as TableRt['settings'];
     const game = this.keptGame(rt);
     rt.slots.cards = {
@@ -153,9 +154,9 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
    *  else the protocol's first (CARD_GAMES). */
   private keptGame(rt: RoomRt): CardGameKey {
     const a = activityOf(rt),
-      last = rt.room.rules.cardGame;
+      last = readSavedGame(rt.room.rules.cardGame);
     if (a.activity === 'cards' && this.find(a.cardGame)) return a.cardGame;
-    return (typeof last === 'string' ? this.find(last)?.key : undefined) ?? CARD_GAMES[0].key;
+    return (last ? this.find(last)?.key : undefined) ?? CARD_GAMES[0].key;
   }
   /** What each game takes back from the database, right after init. */
   async restore(rt: RoomRt) {
