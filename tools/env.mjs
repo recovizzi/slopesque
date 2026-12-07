@@ -14,6 +14,8 @@ export function readEnv() {
     const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
     if (m) env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
   }
-  const given = Object.entries(process.env).filter(/** @returns {e is [string, string]} */ e => e[0] in env && e[1] !== undefined);
+  const given = Object.entries(process.env).filter(
+    /** @returns {e is [string, string]} */ e => e[0] in env && e[1] !== undefined,
+  );
   return { env: { ...env, ...Object.fromEntries(given) }, file };
 }
