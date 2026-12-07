@@ -11,6 +11,10 @@ import { RoomLoader } from './room-loader.service.js';
 import { RoomStates } from './room-state.service.js';
 import { RoomStore } from '../room-store.service.js';
 
+/** The refusal of a key no room has: a code the panel compares (« salon inconnu », or pending when it is a new one), not a
+ *  sentence to translate. */
+const ROOM_UNKNOWN = 'unknown';
+
 @Injectable()
 export class RoomHub {
   constructor(
@@ -22,7 +26,7 @@ export class RoomHub {
 
   async join(socket: Connection, key: string, after: number | null): Promise<RoomState> {
     const room = await this.store.byKey(key);
-    if (!room) throw new UserError('unknown');
+    if (!room) throw new UserError(ROOM_UNKNOWN);
     const data = socket.data;
     if (data.roomId && data.roomId !== room.id) this.presence.leave(socket);
     const rt = await this.loader.open(room);
