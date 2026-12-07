@@ -101,10 +101,9 @@ export class HoldemGame implements CardGame {
       if (h.game.street !== 'showdown' || c.robot) throw new UserError('Une partie est en cours.');
       return this.next(rt);
     }
-    await this.table.prepare(rt, 'holdem');
+    await this.table.seating.prepare(rt, 'holdem');
     const n = c.seats.length;
     c.game = 'holdem';
-    c.players = n;
     this.table.credit(rt);
     await this.table.dealing(rt);
     c.paid = {};

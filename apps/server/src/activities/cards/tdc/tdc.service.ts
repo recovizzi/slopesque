@@ -64,9 +64,8 @@ export class TdcGame implements CardGame {
   async deal(rt: RoomRt) {
     const c = rt.slots.cards;
     if (c.game === 'tdc' && rt.slots.tdc && rt.slots.tdc.turn !== null) throw new UserError('Une manche est en cours.');
-    await this.table.prepare(rt, 'tdc'); // a new table, or other seats (the players waiting too): no round kept
+    await this.table.seating.prepare(rt, 'tdc'); // a new table, or other seats (the players waiting too): no round kept
     const fresh = !rt.slots.tdc;
-    c.players = c.seats.length;
     this.table.credit(rt);
     await this.table.dealing(rt);
     c.paid = {};

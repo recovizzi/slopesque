@@ -16,6 +16,7 @@ import {
 import { DB, type Db } from '../db/db.module.js';
 import { cardDesignCards, cardDesigns, media } from '../db/schema.js';
 import { UserError } from '../errors.js';
+import { Listeners } from '../listeners.js';
 import { MediaService } from '../media/media.service.js';
 import { cardOf, type DesignRow, type PictureRow } from './pictures.js';
 
@@ -33,8 +34,8 @@ const GONE = 'Cette création n’existe plus.';
 @Injectable()
 export class DecksService {
   /** What runs when creations are deleted (their ids): the rooms that show one go back to Classique. */
-  private readonly goneListeners: ((ids: string[]) => Promise<void>)[] = [];
-  private readonly changedListeners: ((id: string) => Promise<void>)[] = [];
+  private readonly gone = new Listeners<[ids: string[]]>();
+  private readonly changed = new Listeners<[id: string]>();
 
   constructor(
     @Inject(DB) private readonly db: Db,
@@ -42,11 +43,29 @@ export class DecksService {
   ) {}
 
   onGone(f: (ids: string[]) => Promise<void>) {
-    this.goneListeners.push(f);
+    this.gone.add(f);
   }
   /** What runs when a creation changes (its id): a room showing it outside a deal shows the change at once. */
   onChanged(f: (id: string) => Promise<void>) {
-    this.changedListeners.push(f);
+    this.changed.add(f);
+  }
+
+  /** A creation inserted, then the owner's creations counted: past DECK_LIMIT it is refused and nothing is kept (two
+   *  inserted at once cannot both pass). `more` writes what goes with it in the same transaction. Its id. */
+  private insertWithinLimit(
+    values: typeof cardDesigns.$inferInsert,
+    more: (tx: Parameters<Parameters<Db['transaction']>[0]>[0], designId: string) => Promise<void>,
+  ) {
+    return this.db.transaction(async tx => {
+      const [row] = await tx.insert(cardDesigns).values(values).returning();
+      const [{ n }] = await tx
+        .select({ n: sql<number>`count(*)::int` })
+        .from(cardDesigns)
+        .where(eq(cardDesigns.ownerId, values.ownerId));
+      if (n > DECK_LIMIT) throw new UserError(FULL);
+      await more(tx, row!.id);
+      return row!.id;
+    });
   }
 
   /** My creations, oldest first (the app lays them out in this order). */
@@ -73,19 +92,12 @@ export class DecksService {
     if (kind === 'bots' && !names) throw new UserError(NAMES);
     const kept = kind === 'bots' ? botNames(names!) : null;
     const picture = kind === 'back' && back ? await this.media.picture(back.mediaId, 'card') : null;
-    const id = await this.db.transaction(async tx => {
-      const [row] = await tx
-        .insert(cardDesigns)
-        .values({ ownerId: owner, kind, name, edge: back?.edge ?? true, mirror: back?.mirror ?? false, names: kept })
-        .returning();
-      const [{ n }] = await tx
-        .select({ n: sql<number>`count(*)::int` })
-        .from(cardDesigns)
-        .where(eq(cardDesigns.ownerId, owner));
-      if (n > DECK_LIMIT) throw new UserError(FULL);
-      if (picture) await tx.insert(cardDesignCards).values({ designId: row!.id, card: 0, mediaId: picture.id });
-      return row!.id;
-    });
+    const id = await this.insertWithinLimit(
+      { ownerId: owner, kind, name, edge: back?.edge ?? true, mirror: back?.mirror ?? false, names: kept },
+      async (tx, designId) => {
+        if (picture) await tx.insert(cardDesignCards).values({ designId, card: 0, mediaId: picture.id });
+      },
+    );
     if (picture) await this.media.cards([picture.id], false);
     return this.get(owner, id);
   }
@@ -161,23 +173,14 @@ export class DecksService {
   async duplicate(owner: string, id: string) {
     const d = await this.mine(owner, id);
     const name = `${d.name.slice(0, 24)} (copie)`;
-    const copy = await this.db.transaction(async tx => {
-      const [row] = await tx
-        .insert(cardDesigns)
-        .values({ ownerId: owner, kind: d.kind, name, edge: d.edge, mirror: d.mirror, names: d.names })
-        .returning();
-      const [{ n }] = await tx
-        .select({ n: sql<number>`count(*)::int` })
-        .from(cardDesigns)
-        .where(eq(cardDesigns.ownerId, owner));
-      if (n > DECK_LIMIT) throw new UserError(FULL);
-      const cards = await tx.select().from(cardDesignCards).where(eq(cardDesignCards.designId, id));
-      if (cards.length)
-        await tx
-          .insert(cardDesignCards)
-          .values(cards.map(c => ({ designId: row!.id, card: c.card, mediaId: c.mediaId })));
-      return row!.id;
-    });
+    const copy = await this.insertWithinLimit(
+      { ownerId: owner, kind: d.kind, name, edge: d.edge, mirror: d.mirror, names: d.names },
+      async (tx, designId) => {
+        const cards = await tx.select().from(cardDesignCards).where(eq(cardDesignCards.designId, id));
+        if (cards.length)
+          await tx.insert(cardDesignCards).values(cards.map(c => ({ designId, card: c.card, mediaId: c.mediaId })));
+      },
+    );
     return this.get(owner, copy);
   }
 
@@ -191,7 +194,7 @@ export class DecksService {
       cards.map(c => c.mediaId),
       true,
     );
-    for (const f of this.goneListeners) await f([id]);
+    await this.gone.call([id]);
     return d;
   }
 
@@ -250,6 +253,6 @@ export class DecksService {
       .update(cardDesigns)
       .set({ ...set, updatedAt: new Date() })
       .where(eq(cardDesigns.id, id));
-    for (const f of this.changedListeners) await f(id);
+    await this.changed.call(id);
   }
 }

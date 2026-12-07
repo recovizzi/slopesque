@@ -78,10 +78,9 @@ export class TarotGame implements CardGame {
     const c = rt.slots.cards;
     if (c.game === 'tarot' && rt.slots.tarot && rt.slots.tarot.phase !== 'done')
       throw new UserError('Une donne est en cours.');
-    await this.table.prepare(rt, 'tarot');
+    await this.table.seating.prepare(rt, 'tarot');
     const n = c.seats.length;
     c.game = 'tarot';
-    c.players = n;
     this.table.credit(rt);
     await this.table.dealing(rt);
     c.paid = {};

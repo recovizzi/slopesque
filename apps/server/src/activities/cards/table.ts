@@ -11,7 +11,6 @@ import type { RoomRt } from '../../rooms/room-rt.js';
 
 export interface TableRt {
   game: CardGameKey;
-  players: number;
   /** The host's choices (from the next deal), kept in the room's rules (`cards`): each game's seats, the robots'
    *  level, and each game's own settings. */
   settings: CardsView['settings'];

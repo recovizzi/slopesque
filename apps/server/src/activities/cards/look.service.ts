@@ -78,9 +78,7 @@ export class TableLook implements OnModuleInit {
     const c = rt.slots.cards,
       choice = this.choice(rt);
     c.settings.look = choice; // every kind there (the view sends it whole)
-    const [trumps = null, back = null, bots = null] = await Promise.all(
-      KINDS.map(k => this.roomDecks.resolve(rt.room, k, choice[k])),
-    );
+    const { trumps, back, bots } = await this.roomDecks.resolveAll(rt.room, choice);
     if (!same(bots?.names, c.look.bots?.names)) c.seats = Table.renameBots(c.seats, bots?.names ?? undefined);
     c.look = { trumps, back, bots };
     const next = { trumps: trumps && choice.trumps, back: back && choice.back, bots: bots && choice.bots };

@@ -46,10 +46,9 @@ describe('the game chosen, kept with the room', () => {
     });
     const table = {
       find: vi.fn(() => undefined),
-      prepare: vi.fn(),
+      seating: { prepare: vi.fn(), seated: vi.fn(() => []) },
       saveSettings: vi.fn(),
       inRound: vi.fn(() => false),
-      seated: vi.fn(() => []),
     };
     const module = await Test.createTestingModule({
       providers: [
@@ -70,7 +69,7 @@ describe('the game chosen, kept with the room', () => {
   it('another game: its table prepared, the game saved', async () => {
     const t = await setup({ cardGame: 'tdc' });
     await t.cards.choose(t.rt, { activity: 'cards', cardGame: 'coinche', players: null });
-    expect(t.table.prepare).toHaveBeenCalledWith(t.rt, 'coinche');
+    expect(t.table.seating.prepare).toHaveBeenCalledWith(t.rt, 'coinche');
     expect(t.saveRules).toHaveBeenCalledWith(t.rt, { cardGame: 'coinche' });
     expect(t.rt.room.rules.cardGame).toBe('coinche');
   });
@@ -96,7 +95,7 @@ describe('the game chosen, kept with the room', () => {
   it('another activity: the game kept as it was', async () => {
     const t = await setup({ cardGame: 'holdem' });
     await t.cards.choose(t.rt, { activity: 'wheel' });
-    expect(t.table.prepare).not.toHaveBeenCalled();
+    expect(t.table.seating.prepare).not.toHaveBeenCalled();
     expect(t.saveRules).not.toHaveBeenCalled();
   });
 });
