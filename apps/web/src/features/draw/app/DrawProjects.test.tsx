@@ -7,6 +7,7 @@ import { act, cleanup, render, screen, waitFor, within } from '@testing-library/
 import userEvent from '@testing-library/user-event';
 import { emptyDocument, type DrawDocument } from '@slopesque/draw';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { fakeKit } from '../editor/test/fake-engine';
 import { useStore } from '../../../app/store';
 import { NO_APPS } from '../../apps/model';
 import { useApps } from '../../apps/store';
@@ -14,6 +15,19 @@ import { DrawProjects } from './DrawProjects';
 import { openInDraw } from './request';
 import { DAY_MS, type ProjectStore } from './storage';
 import { MemoryProjects } from './storage/memory';
+
+// the editor runs on a fake engine (Fabric needs a real 2D context): what opens is mounted, not crashed
+const fake = vi.hoisted(() => ({
+  current: null as ReturnType<typeof import('../editor/test/fake-engine').fakeKit> | null,
+}));
+vi.mock('../editor/fabric', () => ({ createFabric: () => fake.current!.kit }));
+/** The editor is on screen (its canvas engine mounted), the home gone: the tree is not merely empty. */
+const editorShown = () =>
+  waitFor(() => {
+    expect(document.querySelector('.draw-editor')).not.toBeNull();
+    expect(fake.current!.engines.at(-1)?.mounted).toBe(true);
+    expect(screen.queryByText('Mes projets')).toBeNull();
+  });
 
 vi.mock('../editor/import/picture', async original => ({
   ...(await original<typeof import('../editor/import/picture')>()),
@@ -55,6 +69,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(Date.UTC(2026, 11, 4, 12));
   vi.stubGlobal('createImageBitmap', async () => ({ width: 640, height: 480, close: () => {} }));
+  fake.current = fakeKit();
   store = new MemoryProjects(`test|${++scope}`);
   useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
   useApps.getState().load(`http://s|${scope}`);
@@ -92,7 +107,7 @@ test('« Page vide »: Carré, Animation, the cream background → an 800 × 800
   expect(within(win).getByText('800 × 800 · animation : 800 px au plus')).toBeTruthy();
   expect(within(win).getByRole('button', { name: /^16:9/ }).textContent).toContain('800 × 450');
   await user.click(within(win).getByRole('button', { name: 'Créer' }));
-  await waitFor(() => expect(screen.queryByText('Mes projets')).toBeNull()); // the editor instead
+  await editorShown();
   const [p] = await store.list();
   expect(p).toMatchObject({ name: 'Sans titre', animated: true, layers: 1 });
   const doc = await opened(p.id);
@@ -151,7 +166,7 @@ test('a list out of date (another panel filled the 10): the store’s refusal as
   await waitFor(() => expect(within(ask).getByRole('button', { name: /Ailleurs/ })).toBeTruthy());
   await user.click(within(ask).getByRole('button', { name: /Projet 3/ }));
   await user.click(within(ask).getByRole('button', { name: 'Supprimer et continuer' }));
-  await waitFor(() => expect(screen.queryByText('Mes projets')).toBeNull()); // the editor instead
+  await editorShown();
   expect((await store.list()).map(p => p.name)).toContain('Sans titre');
 });
 
@@ -174,7 +189,7 @@ test('a card’s « ⋯ »: rename, duplicate, delete (confirmed); a click opens
   await user.click(screen.getByRole('button', { name: 'Supprimer' }));
   await waitFor(() => expect(screen.queryByText('Bonne nuit (copie)')).toBeNull());
   await user.click(screen.getByRole('button', { name: /^Bonne nuit ouvert/ }));
-  await waitFor(() => expect(screen.queryByText('Mes projets')).toBeNull());
+  await editorShown();
   expect((await store.list())[0].openedAt).toBe(Date.now());
 });
 
@@ -199,7 +214,7 @@ test('a request from another app: its picture turned as viewed; « Plus tard » 
   const win = await screen.findByRole('dialog', { name: 'Ouvrir « photo de Léa » dans Dessin' });
   expect(within(win).getByText('480 × 640 · s’agrandit jusqu’à 2048')).toBeTruthy(); // turned
   await user.click(within(win).getByRole('button', { name: 'Plus tard' }));
-  await waitFor(() => expect(screen.queryByText('Mes projets')).toBeNull());
+  await editorShown();
   const [p] = await store.list();
   expect(p.name).toBe('photo de Léa');
   const doc = await opened(p.id);
@@ -224,7 +239,7 @@ test('an SVG on the home: read as vectors, « Libre » at its size, one vector l
   expect(within(win).getByText('1024 × 512 · s’agrandit jusqu’à 2048')).toBeTruthy();
   expect(toast).toHaveBeenCalledWith('1 élément ignoré', 'neutral');
   await user.click(within(win).getByRole('button', { name: 'Créer' }));
-  await waitFor(() => expect(screen.queryByText('Mes projets')).toBeNull());
+  await editorShown();
   const [p] = await store.list();
   const doc = await opened(p.id);
   expect(doc.canvas).toMatchObject({ format: 'free', width: 1024, height: 512 });
