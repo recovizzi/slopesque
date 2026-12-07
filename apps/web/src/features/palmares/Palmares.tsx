@@ -7,17 +7,17 @@ import { cardGameOf, type PalmaresEvent } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { cls, Dot, Field, Note, ScrollArea, Select, Stack, useNow } from '../../design';
-import * as S from './model';
+import * as Pal from './model';
 
 export function Palmares() {
   const room = useStore(s => s.room)!,
     me = useStore(s => s.account)!.id;
   const act = room.activity.activity;
   // the game being played
-  const game: S.StatGame | 'all' = act === 'disk' ? 'disk' : act === 'cards' ? cardGameOf(room.activity) : 'all';
+  const game: Pal.StatGame | 'all' = act === 'disk' ? 'disk' : act === 'cards' ? cardGameOf(room.activity) : 'all';
   const [events, setEvents] = useState<PalmaresEvent[]>([]);
-  const [filter, setFilter] = useState<S.Filter>({ game, sort: S.SORTS[game][0]!.key as string, period: 'all' });
-  const tick = S.palmaresTick(room); // a round or a deal over: asked again
+  const [filter, setFilter] = useState<Pal.Filter>({ game, sort: Pal.SORTS[game][0]!.key as string, period: 'all' });
+  const tick = Pal.palmaresTick(room); // a round or a deal over: asked again
   useEffect(() => {
     void request('palmares:get').then(r => {
       if (r.ok) setEvents(r.value);
@@ -27,10 +27,10 @@ export function Palmares() {
   const f = filter,
     now = useNow(30_000),
     present = new Set(room.members.map(m => m.id));
-  const stats: S.StatEvent[] = events.map(e => ({ ...e, color: hueColor(e.hue) }));
-  const { sort, ranked, unranked } = S.ranked(S.rows(stats, f, now), f);
-  const row = (r: S.Row, i: number | null) => {
-    const cell = S.cells(r, f, sort.key);
+  const stats: Pal.StatEvent[] = events.map(e => ({ ...e, color: hueColor(e.hue) }));
+  const { sort, ranked, unranked } = Pal.ranked(Pal.rows(stats, f, now), f);
+  const row = (r: Pal.Row, i: number | null) => {
+    const cell = Pal.cells(r, f, sort.key);
     return (
       <li key={r.id} className={cls('pal-row', r.id === me && 'is-me')}>
         <span className="pal-rank">{i === null ? '–' : i + 1}</span>
@@ -39,7 +39,7 @@ export function Palmares() {
           <b>{r.name}</b>
           {!present.has(r.id) && <i> (parti)</i>}
           <small>
-            {cell.sub.join(' · ')} · {S.ago(r.last, now)}
+            {cell.sub.join(' · ')} · {Pal.ago(r.last, now)}
           </small>
         </span>
         <span className="pal-main">{cell.main}</span>
@@ -55,18 +55,20 @@ export function Palmares() {
           {unranked.length > 0 && (
             <>
               <Note className="pal-sep">
-                Moins de {sort.key === 'takeRate' ? '3 prises' : `${S.MIN_PLAYED} ${S.GAMES[f.game].unit}`} : pas encore
-                classés sur ce taux
+                Moins de {sort.key === 'takeRate' ? '3 prises' : `${Pal.MIN_PLAYED} ${Pal.GAMES[f.game].unit}`} : pas
+                encore classés sur ce taux
               </Note>
               <ol className="pal-list">{unranked.map(r => row(r, null))}</ol>
             </>
           )}
         </>
       ) : (
-        <Note>Personne n'a encore joué {f.game === 'all' ? '' : `au ${S.GAMES[f.game].name} `}sur cette période.</Note>
+        <Note>
+          Personne n'a encore joué {f.game === 'all' ? '' : `au ${Pal.GAMES[f.game].name} `}sur cette période.
+        </Note>
       )}
       <Note className="pal-foot">
-        {S.GAMES[f.game].name} : on compte les {S.GAMES[f.game].win}. Le palmarès garde tout, même après une
+        {Pal.GAMES[f.game].name} : on compte les {Pal.GAMES[f.game].win}. Le palmarès garde tout, même après une
         réinitialisation des scores, et les joueurs partis.
       </Note>
     </ScrollArea>
@@ -74,35 +76,41 @@ export function Palmares() {
 }
 
 /** The game, the measure suited to it, the period. */
-function Filters({ filter, sort, onChange }: { filter: S.Filter; sort: string; onChange: (f: S.Filter) => void }) {
+function Filters({ filter, sort, onChange }: { filter: Pal.Filter; sort: string; onChange: (f: Pal.Filter) => void }) {
   return (
     <div className="pal-filters">
       <Field label="Jeu">
         <Select
+          className="pal-select"
           data-pal="game"
           value={filter.game}
           onChange={v => {
-            const game = v as S.Filter['game'];
-            onChange({ ...filter, game, sort: S.SORTS[game][0]!.key as string });
+            const game = v as Pal.Filter['game'];
+            onChange({ ...filter, game, sort: Pal.SORTS[game][0]!.key as string });
           }}
-          options={(Object.keys(S.GAMES) as (S.StatGame | 'all')[]).map(k => ({ value: k, label: S.GAMES[k].name }))}
+          options={(Object.keys(Pal.GAMES) as (Pal.StatGame | 'all')[]).map(k => ({
+            value: k,
+            label: Pal.GAMES[k].name,
+          }))}
         />
       </Field>
       <Stack dir="row">
         <Field label="Classer par">
           <Select
+            className="pal-select"
             data-pal="sort"
             value={sort}
             onChange={v => onChange({ ...filter, sort: v })}
-            options={S.SORTS[filter.game].map(s => ({ value: s.key, label: s.label }))}
+            options={Pal.SORTS[filter.game].map(s => ({ value: s.key, label: s.label }))}
           />
         </Field>
         <Field label="Période">
           <Select
+            className="pal-select"
             data-pal="period"
             value={String(filter.period)}
-            onChange={v => onChange({ ...filter, period: (v === 'all' ? v : Number(v)) as S.Period })}
-            options={(Object.keys(S.PERIODS) as S.Period[]).map(k => ({ value: String(k), label: S.PERIODS[k] }))}
+            onChange={v => onChange({ ...filter, period: (v === 'all' ? v : Number(v)) as Pal.Period })}
+            options={(Object.keys(Pal.PERIODS) as Pal.Period[]).map(k => ({ value: String(k), label: Pal.PERIODS[k] }))}
           />
         </Field>
       </Stack>

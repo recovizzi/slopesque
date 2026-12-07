@@ -1,4 +1,4 @@
-/* The Palmarès (Palmares.tsx, stats.ts): filters, then one row per player (the measure in big, its context in
+/* The Palmarès (Palmares.tsx, model.ts): filters, then one row per player (the measure in big, its context in
    small). Its rows are a table of four columns aligned from row to row (rank, colour, the player and the measure's
    context, the measure), not PlayerRows: a PlayerRow's media and text flow, and its end does not hold a big figure. */
 .palmares-scroll {
@@ -15,7 +15,7 @@
   flex-direction: column;
   gap: var(--space-3);
 }
-.pal-filters select {
+.pal-select {
   padding: var(--space-3) var(--space-4);
   font-size: var(--text-sm);
 }

@@ -66,6 +66,29 @@ describe("the library's guardrails measured", () => {
     expect(Object.keys(m.lists.CROSS_FEATURE)).toEqual(['features/b/B.tsx']);
     expect(Object.keys(m.lists.CROSS_FEATURE['features/b/B.tsx'])).toEqual(['shell-thing']);
   });
+  it('finds a control styled by an element selector, and an !important', () => {
+    const m = measure({
+      ...DESIGN,
+      'features/x/x.css':
+        ".x input { top: 0 }\n.x select:hover { top: 0 }\nbutton.mine { top: 0 }\n.x input[type='range'] { top: 0 }\n.y { color: red !important }",
+    });
+    expect(Object.keys(m.lists.RESTYLE['features/x/x.css'])).toEqual([
+      '.x input',
+      '.x select:hover',
+      ".x input[type='range']",
+      '.y { color: red !important }',
+    ]);
+  });
+  it('finds a dropped file read by hand outside design/ and the kit', () => {
+    const m = measure({
+      ...DESIGN,
+      'features/x/X.tsx': "const f = e.dataTransfer.files; if (!e.dataTransfer.types.includes('Files')) return;",
+      'design/composites/D.tsx': 'const f = e.dataTransfer.files;',
+      'app/kit/K.tsx': 'const f = e.dataTransfer.files;',
+    });
+    expect(Object.keys(m.lists.RAW_DROP)).toEqual(['features/x/X.tsx']);
+    expect(m.lists.RAW_DROP['features/x/X.tsx']['']).toHaveLength(2);
+  });
   it('finds a class styled only by another feature', () => {
     const m = measure({
       ...DESIGN,

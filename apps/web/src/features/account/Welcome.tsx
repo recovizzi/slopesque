@@ -3,7 +3,7 @@
 import { connect } from '../../app/net';
 import { useStore } from '../../app/store';
 import { Button, PageCard, Icon, Stack } from '../../design';
-import { ServerField } from '../rooms/ServerField';
+import { ServerField } from './ServerField';
 import { CodeBox } from './CodeBox';
 
 export function Welcome({ code, onChange }: { code: string; onChange: (mode: 'resume' | 'new') => void }) {

@@ -27,14 +27,14 @@ describe('WheelEditor', () => {
   test('a name and a weight per proposition (the e2e fills them), each share', () => {
     const out = html(<WheelEditor items={items} onChange={() => {}} />);
     expect(out).toContain('data-wh="label" data-i="1" maxLength="30" placeholder="Proposition 2"');
-    expect(out).toContain('class="wheel-weight" data-wh="weight" data-i="0"');
+    expect(out).toContain('class="wheel-input wheel-weight" data-wh="weight" data-i="0"');
     expect(out).toContain('<span class="wheel-share" data-share="0">50 %</span><span class="icon-sp"></span>');
     expect(out).toContain('<button class="btn ghost sm wheel-add" type="button">+ Ajouter une proposition</button>');
   });
 
   test('a weight that is not a number, weights above 100: said at once', () => {
     const bad = html(<WheelEditor items={[{ label: 'A', weight: 'x' }, ...items]} onChange={() => {}} />);
-    expect(bad).toContain('class="wheel-weight is-bad"');
+    expect(bad).toContain('class="wheel-input wheel-weight is-bad"');
     expect(bad).toContain('<button class="icon-btn sm" type="button" title="Retirer" aria-label="Retirer">');
     const over = html(
       <WheelEditor

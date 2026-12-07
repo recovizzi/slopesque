@@ -7,7 +7,7 @@
 // back — and each gesture is said (aria-live). `tidy` changes: the cards back in rows. Positions live here only: a new
 // table (another tab) starts tidy. Each card is placed by `transform` (the compositor only).
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Felt, ScrollArea, Tilt, cls, cssVars } from '../../design';
+import { Felt, ScrollArea, Tilt, VisuallyHidden, cls, cssVars } from '../../design';
 import { drag, placeCard } from './drag';
 import { arrow, layout, slotsHeight, type Pos } from './layout';
 
@@ -173,9 +173,7 @@ export function DeckTable({ items, w, h, slots = false, onOpen, onSwap, tidy = 0
         </div>
       )}
       {children}
-      <span className="dk-sr" aria-live="polite">
-        {say}
-      </span>
+      <VisuallyHidden aria-live="polite">{say}</VisuallyHidden>
     </Felt>
   );
 }

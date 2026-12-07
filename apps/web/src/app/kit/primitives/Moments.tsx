@@ -2,9 +2,9 @@
 // HoverTip, composites/Tips.tsx) and Divider (a line across, with or without a label), as
 // the chat shows them between its days. Fixed local moments: the page's screenshots stay the same.
 import { Fragment, type ReactNode } from 'react';
-import { Divider, Timestamp } from '../../../design';
+import { Divider, Timestamp, VisuallyHidden } from '../../../design';
 
-export const title = 'Timestamp, Divider';
+export const title = 'Timestamp, Divider, VisuallyHidden';
 export const order = 75;
 
 const AT = new Date(2026, 10, 28, 14, 32).getTime(),
@@ -18,6 +18,7 @@ export default function Moments() {
     ['Divider', <Divider label="Aujourd'hui" />],
     ['Divider, long', <Divider label="La semaine dernière" />],
     ['Divider, sans texte', <Divider />],
+    ['VisuallyHidden', <VisuallyHidden>(lu par un lecteur d'écran seulement)</VisuallyHidden>],
   ];
   return (
     <dl className="kit-list">

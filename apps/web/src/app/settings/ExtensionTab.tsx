@@ -10,7 +10,7 @@ import * as X from '../../lib/ext';
 import type { Device } from '../../lib/device';
 import type { NotifyMode } from '../../lib/unread';
 import { RoomList } from '../../features/rooms/RoomList';
-import { ServerField } from '../../features/rooms/ServerField';
+import { ServerField } from '../../features/account/ServerField';
 import { SoundSettings } from '../../features/sound/SoundSettings';
 
 export function ExtensionTab() {

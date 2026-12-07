@@ -62,6 +62,45 @@ export const RESTYLE = {
     '.kit-drop-on > .drop-hint':
       "the ?kit page shows DropZone's hint as it looks while a file is dragged over (a capture drags nothing)",
   },
+  'features/chat/chat.css': {
+    '.react-bar button':
+      "the reaction bar's emoji buttons: bare buttons with no look of the library's, sized and tinted here",
+    '.react-bar button:hover': 'the same buttons, hovered',
+    '.react-bar button:focus-visible': 'the same buttons, focused',
+  },
+  'features/decks/decks.css': {
+    '.dk-item.is-held { z-index: var(--dk-z-held) !important }':
+      'a card held by the drag: its depth beats the one the Tilt writes inline while it leans',
+    '.is-slots .dk-item:hover { z-index: var(--dk-z-hover) !important }':
+      'a card hovered: its depth beats the one the Tilt writes inline',
+  },
+  'features/draw/editor/editor.css': {
+    ".draw-option input[type='range']": "an option's slider (the Dessin's own Range look: the thumb and the track)",
+  },
+  'features/draw/editor/overlay/compact.css': {
+    ".draw-editor.is-narrow .draw-option input[type='range']": 'the same slider, in the narrow editor',
+    ".draw-editor.is-narrow .draw-options-panel input[type='range']": 'the same slider, in the options panel',
+  },
+  'features/poll/answer.css': {
+    '.poll-free { font-size: var(--text-lg) !important }': "the free answer's field: its size beats the field's own",
+  },
+  'features/poll/poll.css': {
+    '.choice-stickers { align-items: stretch !important }':
+      "a choice's stickers panel: its column beats the choice row's alignment",
+    '.choice-stickers { gap: var(--space-3) !important }': "a choice's stickers panel: its gap beats the choice row's",
+    '.poll-inputs input': "the poll composer's fields share the row's width",
+  },
+  'features/richtext/editor/table-edit.css': {
+    '.rt-stepper-row input': "the table editor's number fields (rows, columns) sit in their stepper's row",
+  },
+  'features/rooms/rooms.css': {
+    '.room-note { color: var(--text) !important }':
+      "the room page's note reads as plain text: it beats the Note's muted colour",
+    ".room-row input[type='checkbox']": "a room's Checkbox is 16 px, aligned with the row's text",
+  },
+  'features/stickers/stickers.css': {
+    '.lib-name-input input': "a sticker's name field is in monospace, as its name is shown",
+  },
   'features/wheel/wheel.css': {
     '.wheel-items .icon-btn.sm':
       "a proposition's ✕ 22 px wide (26 high) so that its row fits: under the 24 px target, widened by a visible change",
@@ -76,6 +115,7 @@ export const LAYOUT_VALUES = {};
 
 /** An export of design/index.ts the ?kit page does not show: { export: why }. */
 export const NO_KIT = {
+  useCopy: 'a hook, no view: the key badge and the code box show its answer (tested)',
   useDismiss: 'a hook, no view: Popover, Menu and a Poll choice’s stickers close with it (tested)',
   useEscape:
     'a hook, no view: every layered piece closes with it, and the Launcher (tested: the piece opened last takes Escape)',
@@ -93,6 +133,12 @@ export const NATIVE_DIALOGS = {};
 
 /** `as CSSProperties` outside design/: { file: why }. */
 export const STYLE_CASTS = {};
+
+/** A dropped file read by hand (`dataTransfer.files`, `types.includes('Files')`) instead of useFileDrop: { file: why }. */
+export const RAW_DROP = {
+  'features/poll/compose/PollComposer.tsx':
+    'a file dropped on the composer is refused (the drop is swallowed so the browser does not open it): nothing is read',
+};
 
 /** A zone that scrolls by itself (overflow: auto | scroll) instead of a ScrollArea: { file: { selector: why } }. */
 export const RAW_SCROLL = {

@@ -2,15 +2,14 @@
 // (where there is one) its exact format — a card game with its number of players, the table's chosen first. The host
 // launches it at once; another player proposes it to a vote, which carries the number. The activity played and its
 // format are marked « en cours »; choosing them again with the same settings would change nothing: greyed, the reason
-// in their help (openspec: update-chat-commands, decisions 8 and 9). An activity the V1 can't play yet is shown greyed
-// (« bientôt »). Opened on a card game (`/activity cartes tarot`, no number written), its row is marked and its number
+// in their help (openspec: update-chat-commands, decisions 8 and 9). Opened on a card game (`/activity cartes tarot`, no number written), its row is marked and its number
 // of players focused, to choose one. The games' cards share one width, their numbers in a column of their own (under
 // them in a narrow window).
 import { useEffect, useRef, useState } from 'react';
 import type { ActivityChoice, CardGameKey, PlayedFormats } from '@slopesque/shared';
 import { Badge, Button, Choice, cls, Icon, Modal, Note, Segmented } from '../../design';
 import { ActivityArt } from './ActivityArt';
-import { formatView, howText, kindOff, KINDS, ready, severalSeats, type Format, type Kind } from './kinds';
+import { formatView, howText, KINDS, severalSeats, type Format, type Kind } from './kinds';
 
 interface ActivityPickerProps {
   /** The kind whose formats are shown, or null: every kind. */
@@ -54,8 +53,7 @@ export function ActivityPicker(props: ActivityPickerProps) {
       ) : (
         <ul className="act-grid">
           {KINDS.map(x => {
-            const off = kindOff(x),
-              on = activity.activity === x.id,
+            const on = activity.activity === x.id,
               why = x.choice ? formatView(x.choice, activity, played, null).why : null;
             return (
               <li key={x.id}>
@@ -65,8 +63,8 @@ export function ActivityPicker(props: ActivityPickerProps) {
                   current={on}
                   media={<ActivityArt kind={x.id} />}
                   title={x.name}
-                  help={off ? 'Bientôt dans la V1' : (why ?? x.help)}
-                  disabled={(!host && busy) || (!!x.choice && off) || !!why}
+                  help={why ?? x.help}
+                  disabled={(!host && busy) || !!why}
                   onClick={() => (x.formats ? onKind(x.id) : onPick(x.choice!))}
                 >
                   {on && <Badge className="act-now">en cours</Badge>}
@@ -149,7 +147,6 @@ function FormatRow(p: {
   onPick: (c: ActivityChoice) => void;
 }) {
   const { f, seats } = p,
-    off = f.soon || !ready(f.choice),
     v = formatView(f.choice, p.activity, p.played, seats, p.seated);
   const row = useRef<HTMLLIElement>(null);
   const asked = p.asked;
@@ -169,8 +166,8 @@ function FormatRow(p: {
           </>
         }
         current={v.current}
-        help={off && !f.soon ? 'Bientôt dans la V1' : (v.why ?? f.help)}
-        disabled={off || p.locked || !!v.why}
+        help={v.why ?? f.help}
+        disabled={p.locked || !!v.why}
         onClick={() => p.onPick(v.choice)}
       />
       {seats !== null && (
@@ -182,7 +179,7 @@ function FormatRow(p: {
             label={`Nombre de joueurs : ${f.label}`}
             value={String(seats)}
             onChange={n => p.onSeats(Number(n))}
-            options={f.seats!.map(n => ({ value: String(n), label: n, disabled: off || p.locked, 'data-seats': n }))}
+            options={f.seats!.map(n => ({ value: String(n), label: n, disabled: p.locked, 'data-seats': n }))}
           />
         </div>
       )}

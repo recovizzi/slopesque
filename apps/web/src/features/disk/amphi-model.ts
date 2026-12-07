@@ -1,7 +1,7 @@
 // The Amphithéâtre's geometry (openspec: amphitheatre-mode): the half disk drawn as an amphitheatre of ROWS rows ×
 // COLS columns of seats, in the disk's 240 × 130 viewBox (model.ts), so the layout doesn't change. The host picks a
 // column 0 (left end) … COLS − 1 (right end), each candidate a free seat: a row 0 (nearest the centre) … ROWS − 1, a
-// seat the number column × ROWS + row (the engines' seatOf). Drawn after the examples of temp/hemicycle*.svg.
+// seat the number column × ROWS + row (the engines' seatOf).
 import { Disk } from '@slopesque/engines';
 import { clamp, CX, CY, f, point } from './model';
 
@@ -24,7 +24,7 @@ export interface SeatMark {
   kind: 'player' | 'mine' | 'pending';
   label?: string;
 }
-/** The host's column: `fill` colours its seats (while choosing, like the examples); `band` also draws it around
+/** The host's column: `fill` colours its seats (while choosing); `band` also draws it around
  *  and outside the seats, so it stays readable once the candidates' seats cover it. */
 export interface ColumnMark {
   col: number;

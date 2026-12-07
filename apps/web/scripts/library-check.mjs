@@ -30,6 +30,7 @@ const LISTS = {
     '`as CSSProperties` outside design/: write the custom properties with cssVars() (design/cls.ts)',
     '{ file: why }',
   ],
+  RAW_DROP: ['a dropped file read by hand: take it with useFileDrop (design/), or DropZone', '{ file: why }'],
   RAW_SCROLL: [
     'a zone that scrolls by itself (overflow: auto | scroll): make it a ScrollArea of design/ (className: its place, viewClassName: its layout)',
     "{ file: { selector or 'style written': why } }",

@@ -9,7 +9,7 @@ import { useStore } from '../../app/store';
 import { account } from '../../testing/room';
 import { RoomList } from './RoomList';
 import { RoomPage } from './RoomPage';
-import { ServerField } from './ServerField';
+import { ServerField } from '../account/ServerField';
 
 const net = vi.hoisted(() => ({ join: vi.fn(), request: vi.fn() }));
 vi.mock('../../app/net', () => net);

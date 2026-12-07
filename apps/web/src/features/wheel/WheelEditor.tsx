@@ -22,6 +22,7 @@ export function WheelEditor({ items, onChange }: { items: WheelItem[]; onChange:
           <li key={i} style={cssVars({ c: itemColor(i) })}>
             <span className="wheel-swatch" />
             <TextInput
+              className="wheel-input"
               data-wh="label"
               data-i={i}
               value={it.label}
@@ -32,7 +33,7 @@ export function WheelEditor({ items, onChange }: { items: WheelItem[]; onChange:
               onChange={e => set(i, { label: e.target.value })}
             />
             <TextInput
-              className={cls('wheel-weight', Number.isNaN(Wheel.weightOf(it.weight)) && 'is-bad')}
+              className={cls('wheel-input wheel-weight', Number.isNaN(Wheel.weightOf(it.weight)) && 'is-bad')}
               data-wh="weight"
               data-i={i}
               value={it.weight}

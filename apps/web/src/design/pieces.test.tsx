@@ -17,6 +17,7 @@ import {
   RichText,
   Select,
   Timestamp,
+  VisuallyHidden,
   Who,
 } from '.';
 
@@ -79,6 +80,11 @@ describe('behaviour', () => {
     expect(screen.getByRole('option', { name: 'C' })).toHaveProperty('disabled', true);
     await userEvent.selectOptions(screen.getByLabelText('Jeu'), 'b');
     expect(onChange).toHaveBeenCalledWith('b');
+  });
+  test('VisuallyHidden: a span for the screen readers, its attributes kept', () => {
+    expect(html(<VisuallyHidden aria-live="polite">Carte déplacée</VisuallyHidden>)).toBe(
+      '<span class="visually-hidden" aria-live="polite">Carte déplacée</span>',
+    );
   });
   test('DrawerHeading: a rule, then the title', () => {
     expect(html(<DrawerHeading>Jeu</DrawerHeading>)).toBe(

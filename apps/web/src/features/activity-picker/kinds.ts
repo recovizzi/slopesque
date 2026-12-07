@@ -1,12 +1,10 @@
 // The kinds of activity of the /activity window (openspec: chat-activity), and their exact formats where there are
-// several — a card game with its numbers of players. An activity the V1 can't play yet (not in READY_ACTIVITIES) is
-// shown greyed, « bientôt »; the one played is marked « en cours », and greyed with its reason when choosing it again
-// would change nothing (openspec: update-chat-commands, decisions 8 and 9).
+// several — a card game with its numbers of players. The one played is marked « en cours », and greyed with its reason
+// when choosing it again would change nothing (openspec: update-chat-commands, decisions 8 and 9).
 import {
   ACTIVITY_NAMES,
   CARD_GAMES,
   DISK_MODE_NAMES,
-  READY_ACTIVITIES,
   cardsChoice,
   sameChoice,
   type ActivityChoice,
@@ -19,7 +17,6 @@ export interface Format {
   label: string;
   help: string;
   choice: ActivityChoice;
-  soon?: boolean;
   /** A card game's numbers of players (several: chosen with it). */
   seats?: readonly number[];
 }
@@ -77,14 +74,11 @@ export const KINDS: Kind[] = [
   },
 ];
 
-export const ready = (c: ActivityChoice) => READY_ACTIVITIES.includes(c.activity);
 /** An activity chosen without its format (the host's « Activité » list in Partie), in the table's format: the
  *  Demi-disque keeps its mode, the cards resume the game the table plays or last played (`CardsView.game`: the Trou du
  *  cul for a table that never played; the Tarot with the table's seats) (openspec: update-chat-commands). */
 export const activityAlone = (a: ActivityChoice['activity'], table: CardGameKey): ActivityChoice =>
   a === 'disk' ? { activity: 'disk', mode: null } : a === 'cards' ? cardsChoice(table) : { activity: a };
-/** A kind none of whose formats can be played yet. */
-export const kindOff = (k: Kind) => (k.choice ? !ready(k.choice) : !k.formats!.some(f => ready(f.choice)));
 
 /** A format with a choice of players (the card games but the Coinche). */
 export const severalSeats = (f: Format) => (f.seats?.length ?? 0) > 1;

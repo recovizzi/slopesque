@@ -11,6 +11,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type RefObject,
 } from 'react';
+import { copyText } from '../lib/clipboard';
 
 // The Escape rule of every layered piece (Modal, Popover and Menu, Floating, Lightbox…): one listener on the document —
 // before the shell's, on `window`, which closes the panel — gives the key to the piece opened last, and only to it: the
@@ -70,6 +71,29 @@ export function useMedia(query: string): boolean {
     () => typeof matchMedia === 'function' && matchMedia(query).matches,
     () => false,
   );
+}
+
+/** Copying a text with its answer shown for a moment: `copy(text)` sets `state` to `'ok'` (or `'fail'` when the
+ *  clipboard refuses), then back to `''` after `ms`; the timer is cancelled when the piece goes. */
+export function useCopy(ms = 1600) {
+  const [state, setState] = useState<'' | 'ok' | 'fail'>('');
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+      clearTimeout(timer.current);
+    };
+  }, []);
+  const copy = async (text: string) => {
+    const ok = await copyText(text);
+    if (gone.current) return;
+    setState(ok ? 'ok' : 'fail');
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setState(''), ms);
+  };
+  return { state, copy };
 }
 
 /** Whether a drag carries files (and not text or a link). */

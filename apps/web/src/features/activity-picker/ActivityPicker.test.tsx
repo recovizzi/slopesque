@@ -5,7 +5,7 @@ import { cardsChoice, type ActivityChoice } from '@slopesque/shared';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { ActivityPicker } from './ActivityPicker';
-import { formatView, howText, kindOff, KINDS } from './kinds';
+import { formatView, howText, KINDS } from './kinds';
 
 const noop = () => {};
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;
@@ -54,7 +54,6 @@ test("a kind's formats; locked for a player while a vote runs", () => {
 
 test('the kinds', () => {
   expect(KINDS.map(k => k.id)).toEqual(['disk', 'wheel', 'chat', 'cards']);
-  expect(KINDS.some(kindOff)).toBe(false);
   expect(howText(true, true)).toBe("Tu es l'hôte : l'activité change tout de suite.");
   expect(howText(false, true)).toBe('Un vote est déjà en cours dans le chat : attends sa fin.');
 });

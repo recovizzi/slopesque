@@ -1,4 +1,4 @@
-/* The Demi-disque (DiskStage, disk.ts, amphi.ts): the disk, the Amphithéâtre, the actions under them (the results are a
+/* The Demi-disque (DiskStage, DiskBoard, AmphiBoard): the disk, the Amphithéâtre, the actions under them (the results are a
    ResultsPanel; the ranking: palmares/ranking.css). */
 /* the Demi-disque's own colour: the host's ray when the host is unknown (a grey, the same in both themes) */
 :root {
@@ -10,7 +10,7 @@
   color: var(--muted);
   text-align: center;
 }
-/* the semicircular disk (disk.ts) */
+/* the semicircular disk (DiskBoard.tsx, model.ts) */
 .disk-board {
   display: block;
   width: 100%;
@@ -84,7 +84,7 @@
   stroke-width: 2;
   stroke-dasharray: 3 3;
 }
-/* the Amphithéâtre mode (amphi.ts): seats in the player's colour; the host's column filled while choosing, then
+/* the Amphithéâtre mode (AmphiBoard.tsx, amphi-model.ts): seats in the player's colour; the host's column filled while choosing, then
    drawn as a band with solid ends outside the seats, readable under the candidates' seats */
 .disk-amphi .disk-tribune {
   fill: none;

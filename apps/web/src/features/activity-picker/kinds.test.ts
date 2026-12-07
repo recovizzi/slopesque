@@ -1,22 +1,10 @@
-import { ACTIVITY_NAMES, CARD_GAMES, READY_ACTIVITIES } from '@slopesque/shared';
+import { ACTIVITY_NAMES, CARD_GAMES } from '@slopesque/shared';
 import { describe, expect, test } from 'vitest';
-import { activityAlone, howText, kindOff, KINDS, ready } from './kinds';
+import { activityAlone, howText, KINDS } from './kinds';
 
 describe('activity kinds', () => {
-  test('ready: the activities the V1 plays', () => {
-    for (const a of READY_ACTIVITIES) expect(ready({ activity: a } as never)).toBe(true);
-    expect(ready({ activity: 'nope' } as never)).toBe(false);
-  });
-  test('every kind has a choice or formats, and none is off now', () => {
-    for (const k of KINDS) {
-      expect(Boolean(k.choice) !== Boolean(k.formats?.length)).toBe(true);
-      expect(kindOff(k)).toBe(false);
-    }
-  });
-  test('a kind with no playable choice is off', () => {
-    const nope = { activity: 'nope' } as never;
-    expect(kindOff({ id: 'chat', name: '', help: '', choice: nope })).toBe(true);
-    expect(kindOff({ id: 'chat', name: '', help: '', formats: [{ label: '', help: '', choice: nope }] })).toBe(true);
+  test('every kind has a choice or formats', () => {
+    for (const k of KINDS) expect(Boolean(k.choice) !== Boolean(k.formats?.length)).toBe(true);
   });
   test('the names come from the protocol catalogue; one format per card game', () => {
     const cards = KINDS.find(k => k.id === 'cards')!;

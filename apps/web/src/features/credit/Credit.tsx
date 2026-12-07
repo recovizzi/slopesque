@@ -2,26 +2,9 @@
 // by the theme), a player's badge, a change said in the chat. The /credit-social window: CreditModal.tsx.
 import { creditWord, fmtCredit, tierOf } from '@slopesque/engines';
 import type { MemberView } from '@slopesque/shared';
-import h1301d from './hieroglyphs/1301d.png';
-import h13013 from './hieroglyphs/13013.png';
-import h1300f from './hieroglyphs/1300f.png';
-import h13012 from './hieroglyphs/13012.png';
-import h13020 from './hieroglyphs/13020.png';
-import h13024 from './hieroglyphs/13024.png';
-import h1304f from './hieroglyphs/1304f.png';
-import h1302d from './hieroglyphs/1302d.png';
 import { Badge, cls, cssVars, Who } from '../../design';
+import { GLYPH_SRC } from './hieroglyphs';
 
-const SRC: Record<string, string> = {
-  '1301d': h1301d,
-  '13013': h13013,
-  '1300f': h1300f,
-  '13012': h13012,
-  '13020': h13020,
-  '13024': h13024,
-  '1304f': h1304f,
-  '1302d': h1302d,
-};
 const side = (delta: number) => (delta < 0 ? 'is-take' : 'is-give');
 
 /** The hieroglyph of a change: its step (said by its name), given or taken. */
@@ -30,7 +13,7 @@ export function Glyph({ delta }: { delta: number }) {
   return (
     <span
       className={cls('hiero', side(delta))}
-      style={cssVars({ src: `url('${SRC[t.code]}')` })}
+      style={cssVars({ src: `url('${GLYPH_SRC[t.code]}')` })}
       role="img"
       aria-label={`${String.fromCodePoint(parseInt(t.code, 16))} ${t.name}`}
       title={t.name}

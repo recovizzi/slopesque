@@ -470,8 +470,8 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   scène sa note, son panneau et son champ — de plusieurs frères, le premier affiché compte) ; le `Toaster` se pose
   au-dessus, centré sur elle (ancre CSS, `toast.css`), jamais dessus. Aucune fonctionnalité ne place le `Toast`.
 - **Logique pure à part** : calculs, géométrie, tris et libellés dans `model.ts` (testés par Vitest) ; les
-  composants affichent. Un rayon du Demi-disque est une valeur 0 → 100 ; seul le composant du disque parle en
-  coordonnées SVG.
+  composants affichent. Un rayon du Demi-disque est une valeur 0 → 100 ; seuls `model.ts` et `amphi-model.ts` du disque
+  parlent en coordonnées SVG.
 - **Pas d'élément construit à la main** : ni `document.createElement`, ni `createRoot(`, ni `new DOMParser` hors des
   exceptions nommées de `scripts/source-allowlist.mjs` (`DOM_BUILD`, chacune avec sa raison) : la racine de l'app
   (`main.tsx`), les effets (`fx/`), les vols de cartes et de jetons, la copie de secours, les canvas (image allégée,

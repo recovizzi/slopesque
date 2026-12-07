@@ -73,6 +73,7 @@ export function CreditModal({
         {change(-1)}
         <label className="credit-amount">
           <TextInput
+            className="credit-amount-input"
             name="creditAmount"
             inputMode="numeric"
             value={amount}

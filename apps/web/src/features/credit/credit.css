@@ -13,7 +13,7 @@
   -webkit-mask: var(--src) center / contain no-repeat;
   mask: var(--src) center / contain no-repeat;
 }
-/* a player's credit (a Badge, tone custom, mono): its colours, and the size it had before the library */
+/* a player's credit (a Badge, tone custom, mono): its colours and its size */
 .credit-badge {
   --badge-bg: var(--surface-2);
   --badge-fg: var(--muted);
@@ -80,9 +80,7 @@
   color: var(--ok);
 }
 .credit-delta {
-  font:
-    800 var(--text-sm) ui-monospace,
-    monospace;
+  font: 800 var(--text-sm) var(--font-mono);
 }
 .credit-line {
   margin: 0;
@@ -143,12 +141,10 @@
 .credit-amount {
   flex: 1;
 }
-.credit-amount input {
+.credit-amount-input {
   width: 100%;
   text-align: center;
-  font:
-    700 var(--text-lg) ui-monospace,
-    monospace;
+  font: 700 var(--text-lg) var(--font-mono);
 }
 /* − and +: a Button in red or green (--btn-bg), its hieroglyph large */
 .credit-apply {

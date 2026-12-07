@@ -8,7 +8,7 @@
 // Dev: `pnpm dev`, then http://localhost:23173/?kit shows every piece, light and dark.
 export { useNow } from './clock';
 export { cls, cssVars } from './cls';
-export { useDismiss, useEscape, type FileDropOptions } from './hooks';
+export { useCopy, useDismiss, useEscape, useFileDrop, type FileDropOptions } from './hooks';
 export { Avatar, type AvatarProps, type AvatarSize } from './primitives/Avatar';
 export { Badge, type BadgeProps, type BadgeSize, type BadgeTone } from './primitives/Badge';
 export {
@@ -40,6 +40,7 @@ export { Switch, type SwitchProps } from './primitives/Switch';
 export { TextInput, type TextInputProps } from './primitives/TextInput';
 export { Thumb, type ThumbProps } from './primitives/Thumb';
 export { Timestamp, type TimestampProps } from './primitives/Timestamp';
+export { VisuallyHidden } from './primitives/VisuallyHidden';
 export { VolumeGauge, type VolumeGaugeProps } from './primitives/VolumeGauge';
 export { Breadcrumb, type BreadcrumbProps } from './composites/Breadcrumb';
 export { Choice, type ChoiceProps } from './composites/Choice';
