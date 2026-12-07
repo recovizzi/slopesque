@@ -227,11 +227,22 @@ lance une manche depuis une autre activité (« Distribuer » depuis le chat) pa
 serveur Socket.IO s'obtient par `SocketServer` (posé une fois par `ConnectionGateway.afterInit` ; une erreur claire
 avant).
 
-**Tests du serveur** : `test/*.test.ts` lancent le vrai serveur (`dist/`) contre Postgres ; `test/core/*.test.ts`
+**Tests du serveur** : deux projets Vitest (`vitest.config.ts`). `integration` (`test/*.test.ts`, un fichier après
+l'autre, 30 s par test et par crochet) lance le vrai serveur (`dist/`) contre Postgres, par `test/support/server.ts`,
+le harnais unique : `startServer({ env })` sur un port libre (la santé est exigée, `stop()` attend la fin du
+processus, `restart()`), `room()` (un salon inséré en base, comme le fait `rooms:create`, sans démarrer la console ;
+`admin(...)` quand la console est l'objet du test), `player({ name, join, code, ip })` (code toujours accepté par le
+serveur : `strongCode()`), `ask`, `waitFor` et `nextEvent` bornés (`ACK_MS`, `EVENT_MS`) qui échouent en disant ce
+qu'ils attendaient, `dial` / `greeted` / `refusal` qui rejettent avec la raison du refus ; `support/media.ts`,
+`richtext.ts`, `proposals.ts` s'appuient dessus. Un test d'intégration qui fait plus (manches entières, grosses
+images) fixe son délai avec sa raison. Sans Postgres joignable (lu de `DATABASE_URL`), ces tests sont sautés avec un
+avertissement, et en CI (`CI` défini) c'est une erreur (`support/global-setup.ts`). Le projet `unit`
+(`test/core/*.test.ts`, `test/cards/*.test.ts` et les fichiers purs, en parallèle) ; `test/core/*.test.ts`
 montent les fournisseurs du noyau avec `@nestjs/testing`, la base et Socket.IO simulés (registre et émission,
 `IntentRunner`, découverte des activités, aiguillage d'activité, présence et grâce en temps simulé, hôte, crédit,
 points, votes, chargement d'un salon, minuteurs sûrs) ; `test/cards/*.test.ts` de même pour la table de cartes et ses
-robots (minuteurs, coups refusés).
+robots (minuteurs, coups refusés). Turbo lance `@slopesque/server#test` après les tests de `web`, `engines` et `draw`
+(les attentes en temps réel du serveur ne partagent pas le processeur avec eux).
 
 ## Interface (`apps/web/src`)
 
