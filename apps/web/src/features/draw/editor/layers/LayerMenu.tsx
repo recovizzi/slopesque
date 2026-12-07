@@ -10,7 +10,6 @@
 // profile and the chosen layers allow (layers/model.ts: `layerMenu`), a disabled one saying why in its tooltip. The
 // same for every kind of layer and for several. It opens beside the panel (over it in a drawer), its first entry
 // focused, its sections scrolling under its name when the editor is too low for them (a ScrollArea); an entry closes it as it acts (a choice of « Lecture » leaves it open).
-import { useEffect, useRef } from 'react';
 import type { BooleanOp, Id } from '@slopesque/draw';
 import { IconButton, Menu, MenuItem, MenuSection, ScrollArea, type IconName } from '../../../../design';
 import { LayerFrameItems } from '../anim/LayerFrameItems';
@@ -36,12 +35,7 @@ export function LayerMenu({ row }: { row: Id }) {
   const selection = useEditor(s => s.selection);
   const profile = useEditor(s => s.profile);
   const copied = useEditor(s => s.copied !== null);
-  const box = useRef<HTMLDivElement>(null);
   const m = layerMenu(doc, selection, row, profile, level);
-
-  useEffect(() => {
-    box.current?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus();
-  }, []);
 
   const close = () => store.getState().set({ layerMenu: null });
   const go = (f: () => unknown) => () => {
@@ -51,8 +45,8 @@ export function LayerMenu({ row }: { row: Id }) {
   const tip = (reason: string | null) => reason ?? undefined;
 
   return (
-    <div ref={box} className="draw-layer-menu">
-      <Menu side="free" tone="glass" label={`Calque ${m.head}`} className="draw-layer-menu-box">
+    <div className="draw-layer-menu">
+      <Menu side="free" tone="glass" autoFocus label={`Calque ${m.head}`} className="draw-layer-menu-box">
         <p className="draw-layer-menu-head">{m.head}</p>
         <ScrollArea viewClassName="draw-layer-menu-items">
           <MenuSection title="Édition">

@@ -15,7 +15,8 @@
 // a Menu takes them by itself.
 // FloatingMenu: a Menu next to an element that is no button of its own (a link in a text): in a Floating rendered in
 // <body> (never cut by a scrolling list), just below the element (above when no room), left edges aligned, its
-// height its items'; its first item focused when it opens; Escape gives
+// height its items' (`place`, `maxW`, `maxH`); its first item focused when it opens
+// (`autoFocus`, which a Menu takes alone too); Escape gives
 // the focus back to the element, Escape or a click outside closes it (the Floating's). Props: anchor, onClose, label,
 // className, children (MenuItem: each one closes it as it acts — its owner's onClick).
 // CSS: menu.css (no custom property). Historical class: `.plus-menu` (the chat's « + », chat/media.css until 9.8).
@@ -31,6 +32,8 @@ export interface MenuProps {
   /** `glass`: opened from the glass (out of it), in its colours. */
   tone?: 'plain' | 'glass';
   className?: string;
+  /** Its first item is focused when it opens. */
+  autoFocus?: boolean;
   children: ReactNode;
 }
 
@@ -50,10 +53,15 @@ function arrows(e: KeyboardEvent<HTMLDivElement>) {
   items[step(items.indexOf(document.activeElement as HTMLElement), items.length)].focus();
 }
 
-export function Menu({ label, side = 'top', tone = 'plain', className, children }: MenuProps) {
+export function Menu({ label, side = 'top', tone = 'plain', className, autoFocus, children }: MenuProps) {
   const glassTone = useGlassTone();
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (autoFocus) ref.current?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus();
+  }, [autoFocus]);
   return (
     <div
+      ref={ref}
       className={cls('menu', side !== 'top' && side, tone === 'glass' && 'glass-tone', className)}
       data-glass={tone === 'glass' ? glassTone : null}
       role="menu"
@@ -131,30 +139,41 @@ export interface FloatingMenuProps {
   onClose: () => void;
   label: string;
   className?: string;
+  /** Just below the anchor, left edges aligned (`under`, the default: a link), or placed like a popover at its content's
+   *  width (`hug`: a button on a bar). */
+  place?: 'under' | 'hug';
+  /** Its largest width and height (px). */
+  maxW?: number;
+  maxH?: number;
   children: ReactNode;
 }
 
-export function FloatingMenu({ anchor, onClose, label, className, children }: FloatingMenuProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    ref.current?.querySelector<HTMLElement>('[role^="menuitem"]:not(:disabled)')?.focus();
-  }, []);
+export function FloatingMenu({
+  anchor,
+  onClose,
+  label,
+  className,
+  place = 'under',
+  maxW = 280,
+  maxH = 240,
+  children,
+}: FloatingMenuProps) {
   return (
     <Floating
-      ref={ref}
       anchor={anchor}
       onClose={onClose}
       portal
       fit
-      under
-      maxW={280}
-      maxH={240}
+      under={place === 'under'}
+      hug={place === 'hug'}
+      maxW={maxW}
+      maxH={maxH}
       className={cls('floating-menu', className)}
       onKeyDown={e => {
         if (e.key === 'Escape') anchor.focus(); // before the Floating closes it
       }}
     >
-      <Menu label={label} side="free">
+      <Menu label={label} side="free" autoFocus>
         {children}
       </Menu>
     </Floating>

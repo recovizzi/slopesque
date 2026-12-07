@@ -6,7 +6,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { FloatingMenu, MenuItem, RichText } from '..';
+import { FloatingMenu, Menu, MenuItem, RichText } from '..';
 
 describe('FloatingMenu, and a link of a RichText given to its owner', () => {
   function Linked({ onPick }: { onPick: (what: string) => void }) {
@@ -54,5 +54,33 @@ describe('FloatingMenu, and a link of a RichText given to its owner', () => {
     await ctrl.click(screen.getByRole('link', { name: 'exemple.org' }));
     expect(onPick).not.toHaveBeenCalled();
     expect(menu()).toBeNull();
+  });
+});
+
+describe('the placement and the focus a menu can ask for', () => {
+  test('place="hug" and the sizes reach the Floating, whose width is its content\'s', () => {
+    const anchor = document.createElement('button');
+    document.body.append(anchor);
+    render(
+      <FloatingMenu anchor={anchor} onClose={() => {}} label="Étape" place="hug" maxW={300} maxH={420}>
+        <MenuItem onClick={() => {}}>Un</MenuItem>
+      </FloatingMenu>,
+    );
+    const pop = screen.getByRole('menu', { name: 'Étape' }).parentElement!;
+    expect(pop.className).toBe('pop floating-menu');
+    expect(document.activeElement?.textContent).toBe('Un');
+    anchor.remove();
+  });
+
+  test('a Menu with autoFocus focuses its first enabled item', () => {
+    render(
+      <Menu label="Calque" autoFocus>
+        <MenuItem disabled onClick={() => {}}>
+          Un
+        </MenuItem>
+        <MenuItem onClick={() => {}}>Deux</MenuItem>
+      </Menu>,
+    );
+    expect(document.activeElement?.textContent).toBe('Deux');
   });
 });
