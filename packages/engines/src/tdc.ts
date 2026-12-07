@@ -49,8 +49,6 @@ export function deck(): Card[] {
   return RANKS.flatMap(r => SUITS.map(s => ({ id: `${r}${s}`, r, s })));
 }
 
-const named = (id: string, names: (id: string) => string) => names(id);
-
 /** A new round: all the cards dealt; the exchanges of the last round's roles; who leads (the Trou du cul, or at
  *  the first round whoever has the 3 of clubs). */
 export function deal(seats: string[], prev: Tdc | null, names: (id: string) => string): Tdc {
@@ -70,7 +68,7 @@ export function deal(seats: string[], prev: Tdc | null, names: (id: string) => s
     sort(hands[high]!);
     sort(hands[low]!);
     exchanges.push(
-      `${named(low, names)} donne ${best.map(c => rankName(c.r)).join(' et ')} à ${named(high, names)}, qui lui rend ${worst.map(c => rankName(c.r)).join(' et ')}.`,
+      `${names(low)} donne ${best.map(c => rankName(c.r)).join(' et ')} à ${names(high)}, qui lui rend ${worst.map(c => rankName(c.r)).join(' et ')}.`,
     );
   };
   swap(who('tdc'), who('president'), 2);

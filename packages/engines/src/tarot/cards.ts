@@ -1,5 +1,5 @@
 // Tarot cards: the types (card, bid, deal state), the deck, card points and names, the hand's order.
-import { SUIT_NAME, type Suit } from '../deck.js';
+import { SUIT_NAME, rankLabel, type Suit } from '../deck.js';
 
 export type Kind = 'suit' | 'trump' | 'excuse';
 /** A card: a suit card (r 1 … 14: 11 Valet, 12 Cavalier, 13 Dame, 14 Roi), a trump (r 1 … 21) or the Excuse (r 0). */
@@ -94,8 +94,7 @@ export function halfPoints(c: TCard) {
   return c.r === 14 ? 9 : c.r === 13 ? 7 : c.r === 12 ? 5 : c.r === 11 ? 3 : 1;
 }
 export const points = (cs: TCard[]) => cs.reduce((s, c) => s + halfPoints(c), 0) / 2;
-export const suitLabel = (r: number) =>
-  (({ 11: 'V', 12: 'C', 13: 'D', 14: 'R' }) as Record<number, string>)[r] ?? String(r);
+export const suitLabel = (r: number) => rankLabel(r, { 12: 'C', 13: 'D', 14: 'R' });
 export const cardName = (c: TCard) =>
   c.kind === 'excuse'
     ? "l'Excuse"

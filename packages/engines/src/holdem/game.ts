@@ -4,6 +4,7 @@ import { UNIT, DEFAULT_SETTINGS } from './chips.js';
 import { deck } from './cards.js';
 import { active, after, alive, blindOf, nextAlive } from './seats.js';
 import { showdown, win } from './showdown.js';
+import type { Rng } from '../ai-levels.js';
 import type { Act, Holdem, Move, Settings } from './types.js';
 
 /** A new game for these seats: the same chips for all, the first hand dealt. */
@@ -57,7 +58,7 @@ function put(g: Holdem, s: string, amount: number) {
 }
 
 /** The next hand: the button moves on, the blinds (of the level reached) are posted, 2 cards each. */
-export function dealHand(g: Holdem, rand: () => number = Math.random) {
+export function dealHand(g: Holdem, rand: Rng = Math.random) {
   const live = alive(g);
   if (g.over || live.length < 2) return false;
   g.hand++;
@@ -66,12 +67,7 @@ export function dealHand(g: Holdem, rand: () => number = Math.random) {
   g.level = level;
   g.bb = blindOf(level);
   g.sb = g.bb / 2;
-  g.button =
-    g.button && !g.out.includes(g.button)
-      ? nextAlive(g, g.button)
-      : g.button
-        ? nextAlive(g, g.button)
-        : live[Math.floor(rand() * live.length)]!;
+  g.button = g.button ? nextAlive(g, g.button) : live[Math.floor(rand() * live.length)]!;
   g.sbSeat = live.length === 2 ? g.button : nextAlive(g, g.button);
   g.bbSeat = nextAlive(g, g.sbSeat);
   Object.assign(g, {
