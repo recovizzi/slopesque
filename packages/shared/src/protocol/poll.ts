@@ -1,22 +1,15 @@
 // The Sondage (openspec: add-poll-app, remove-poll-activity): a poll posted in the chat by any player, what a player
 // sees of it, and the intents that run it.
+import { Poll } from '@slopesque/engines';
 import { z } from 'zod';
-import { gifRef, rowId, uuid } from './common.js';
+import { gifRef, keysOf, literals, rowId, uuid } from './common.js';
 
-export type PollAnswer = number | string | [number, number];
-export interface PollPicView {
-  kind: 'image' | 'sticker' | 'gif';
-  src: string;
-  w: number;
-  h: number;
-}
+/** A player's answer: a choice's index, a free text, a gradient's point (engines' PollAnswer). */
+export type PollAnswer = Poll.PollAnswer;
+/** A choice's picture (engines' PollPic). */
+export type PollPicView = Poll.PollPic;
 /** A poll itself: its question, its kind, its choices (none for free answers) and their pictures (« Choix définis »). */
-export interface PollContent {
-  kind: 'choices' | 'free' | 'gradient';
-  question: string;
-  choices: string[];
-  pics: (PollPicView | null)[];
-}
+export type PollContent = Poll.PollDraft;
 /** A closed poll's outcome: the answers ranked (votes, repeats, or temperature), a tie broken by its author's answer
  *  (hostEdge: the engines' name for it), or still a tie. */
 export interface PollOutcome {
@@ -54,23 +47,16 @@ export const POLL_DURATIONS = [180, 300, 900, 1800, 3600, 10800] as const;
 
 /** A poll's minimum of votes, at most (a room has fewer members). */
 const MAX_POLL_MIN = 100;
-const pollSeconds = z.union([
-  z.literal(180),
-  z.literal(300),
-  z.literal(900),
-  z.literal(1800),
-  z.literal(3600),
-  z.literal(10800),
-]);
+const pollSeconds = literals(POLL_DURATIONS);
 /** What a poll is made of. */
 const pollDraft = {
-  kind: z.enum(['choices', 'free', 'gradient']),
+  kind: z.enum(keysOf(Poll.POLL_KINDS)),
   question: z.string().trim().min(1).max(120),
-  choices: z.array(z.string().trim().max(40)).max(8),
+  choices: z.array(z.string().trim().max(40)).max(Poll.MAX_CHOICES),
   // a choice's picture, found one way: an image uploaded for the poll, a sticker of the room, a GIF's link
   pics: z
     .array(z.union([z.object({ mediaId: uuid }), z.object({ stickerId: uuid }), z.object({ gif: gifRef })]).nullable())
-    .max(8),
+    .max(Poll.MAX_CHOICES),
 };
 
 export const pollIntents = {
@@ -84,7 +70,11 @@ export const pollIntents = {
   'poll:answer': z.object({
     id: rowId,
     answer: z.union([
-      z.number().int().min(0).max(7),
+      z
+        .number()
+        .int()
+        .min(0)
+        .max(Poll.MAX_CHOICES - 1),
       z.string().trim().min(1).max(60),
       z.tuple([z.number(), z.number()]),
     ]),

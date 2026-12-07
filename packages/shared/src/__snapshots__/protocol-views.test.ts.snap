@@ -235,7 +235,7 @@ export interface DiskView {
         topic: string;
         left: string;
         right: string;
-        roundSeconds: 15 | 30 | 60;
+        roundSeconds: (typeof ROUND_SECONDS)[number];
         mode: DiskMode;
     };
     pending: Partial<DiskView['rules']> | null;
@@ -459,14 +459,9 @@ export interface PlayedFormats {
 
 export type PlayingCard = Tdc.Card;
 
-export type PollAnswer = number | string | [number, number];
+export type PollAnswer = Poll.PollAnswer;
 
-export interface PollContent {
-    kind: 'choices' | 'free' | 'gradient';
-    question: string;
-    choices: string[];
-    pics: (PollPicView | null)[];
-}
+export type PollContent = Poll.PollDraft;
 
 export interface PollOutcome {
     ranked: {
@@ -480,12 +475,7 @@ export interface PollOutcome {
     tie: boolean;
 }
 
-export interface PollPicView {
-    kind: 'image' | 'sticker' | 'gif';
-    src: string;
-    w: number;
-    h: number;
-}
+export type PollPicView = Poll.PollPic;
 
 export interface PollResults {
     /** The poll's message. */

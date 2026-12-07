@@ -1,7 +1,7 @@
 // The Demi-disque as a player sees it (the host's answer hidden until the reveal), and the intents that run it.
-import type { DiskMode as EngineDiskMode } from '@slopesque/engines';
+import { ROUND_SECONDS, type DiskMode as EngineDiskMode } from '@slopesque/engines';
 import { z } from 'zod';
-import { keysOf, same } from './common.js';
+import { keysOf, literals, same } from './common.js';
 
 /** The Demi-disque's modes, as the server says them and the interface shows them (« Demi-disque · Amphithéâtre »):
  *  the one list of the modes (the intents' schemas, the activity choice). */
@@ -15,7 +15,7 @@ export const DISK_SCORE_NAME = 'du Demi-disque';
 
 /** The Demi-disque as a player sees it (the host's answer hidden from the others until the reveal): engines' DiskState. */
 export interface DiskView {
-  rules: { topic: string; left: string; right: string; roundSeconds: 15 | 30 | 60; mode: DiskMode };
+  rules: { topic: string; left: string; right: string; roundSeconds: (typeof ROUND_SECONDS)[number]; mode: DiskMode };
   pending: Partial<DiskView['rules']> | null;
   round: number;
   phase: 'lobby' | 'writing' | 'guessing' | 'reveal';
@@ -34,7 +34,7 @@ export const diskIntents = {
     topic: z.string().trim().min(1).max(60).optional(),
     left: z.string().trim().min(1).max(40).optional(),
     right: z.string().trim().min(1).max(40).optional(),
-    roundSeconds: z.union([z.literal(15), z.literal(30), z.literal(60)]).optional(),
+    roundSeconds: literals(ROUND_SECONDS).optional(),
     mode: z.enum(DISK_MODES).optional(),
   }),
   'disk:join': z.object({}),
