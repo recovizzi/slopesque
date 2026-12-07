@@ -1,4 +1,4 @@
-// The library's guardrails of check-source.mjs (openspec refactor-architecture, decision 18, tasks 9.3 and 9.18), each
+// The library's guardrails of check-source.mjs (openspec refactor-architecture, decision 18), each
 // one measured here as { key (a file, or an export of design/): { detail (a selector, a class, a declaration; '' for
 // none): its places } }; library-check.mjs fails on each one that is not a named exception of source-allowlist.mjs.
 import fs from 'node:fs';

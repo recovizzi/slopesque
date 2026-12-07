@@ -1,4 +1,4 @@
-// Check 10 of check-source.mjs, strict (openspec refactor-architecture, task 9.18): every finding of the library's
+// Check 10 of check-source.mjs, strict (openspec refactor-architecture): every finding of the library's
 // guardrails (library-rules.mjs) fails, unless it is a named exception of source-allowlist.mjs with its reason; an
 // exception that matches nothing any more fails too (remove it).
 

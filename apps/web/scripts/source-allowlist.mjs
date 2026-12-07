@@ -1,4 +1,4 @@
-// Exceptions to the source checks (check-source.mjs), openspec refactor-architecture (4.1, 7.1, 9.18).
+// Exceptions to the source checks (check-source.mjs), openspec refactor-architecture.
 // A real exception goes here with its reason, in one line, and the file that holds it; a number is how many
 // occurrences the file may keep (it may only go down). An exception that matches nothing any more fails the check:
 // remove it. The component library's guardrails (check 10, library-rules.mjs) are strict: the lists from RESTYLE on

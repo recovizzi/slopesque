@@ -1,6 +1,5 @@
 // ?kit: Announce — an announcement over the stage, shown still (in a game, it pops up then fades): the take, a
-// small line under the text, a plain text. (Its custom properties take effect once the card table's own copy of its
-// rules, cards/faces.css, is gone: wave 3.) Static data.
+// small line under the text, a plain text. Static data.
 import { Announce } from '../../../design';
 import { KitItem } from '../parts';
 

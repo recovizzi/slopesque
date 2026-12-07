@@ -20,7 +20,7 @@
 // --results-row-gap (inside a row, --space-3), --results-rank-width (14px).
 // Classes: .results-panel (-title, -outcome .is-ok .is-danger, -list, -details, -summary), .score-row (-rank, -who,
 // -detail, -extra, -points; .is-bot, .is-negative), .result-steps (.result-step, .is-total).
-// Historical: the points also carry `.pts` (the e2e read `.hd-results .pts`).
+// The points also carry `.pts` (the e2e read `.hd-results .pts`).
 import type { ComponentProps, ReactNode } from 'react';
 import { cls, cssVars } from '../cls';
 import { Note } from '../composites/Note';

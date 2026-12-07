@@ -18,7 +18,7 @@
 // height its items'; its first item focused when it opens; Escape gives
 // the focus back to the element, Escape or a click outside closes it (the Floating's). Props: anchor, onClose, label,
 // className, children (MenuItem: each one closes it as it acts — its owner's onClick).
-// CSS: menu.css (no custom property). Historical class: `.plus-menu` (the chat's « + », chat/media.css until 9.8).
+// CSS: menu.css (no custom property).
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { cls } from '../cls';
 import { Icon, type IconName } from '../primitives/Icon';
