@@ -18,12 +18,12 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { join } from 'node:path';
+import { workspaceManifests } from './workspace.mjs';
 import { guardMessage, protocolGuard, protocolIn } from './release-guard.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
-const MANIFESTS = ['apps/extension', 'apps/server', 'apps/web', 'packages/engines', 'packages/shared', 'tests/e2e'].map(
-  d => join(ROOT, d, 'package.json'),
-);
+const MANIFESTS = workspaceManifests(ROOT); // every package of the workspace
+const SERVER_MANIFEST = join(ROOT, 'apps/server/package.json');
 const CONSTANTS = 'packages/shared/src/constants.ts'; // PROTOCOL_VERSION
 const SCOPES = { tout: 'tout', all: 'tout', extension: 'extension', serveur: 'serveur', server: 'serveur' };
 const fail = msg => {
@@ -111,7 +111,7 @@ else if (run0.conclusion !== 'success')
 else console.log('  ✓ CI verte sur le dernier commit');
 
 // ---- 2. what has changed, what to release
-const pkgVersion = JSON.parse(readFileSync(MANIFESTS[0], 'utf8')).version;
+const pkgVersion = JSON.parse(readFileSync(join(ROOT, 'apps/extension/package.json'), 'utf8')).version;
 const lastTag = gitTry('tag', '--list', 'v*.*.*', '--sort=-v:refname').split('\n')[0] ?? '';
 const current = lastTag && cmp(lastTag, pkgVersion) > 0 ? lastTag.slice(1) : pkgVersion;
 const log = gitTry('log', '--format=  %h %s', lastTag ? `${lastTag}..HEAD` : 'HEAD');
@@ -193,7 +193,7 @@ for (const f of MANIFESTS) {
   writeFileSync(f, text.replace(/"version": "[^"]+"/, `"version": "${version}"`));
 }
 if (minExt) {
-  const f = MANIFESTS[1],
+  const f = SERVER_MANIFEST,
     pkg = JSON.parse(readFileSync(f, 'utf8'));
   pkg.slopesque = { ...(pkg.slopesque ?? {}), minExtension: version };
   writeFileSync(f, `${JSON.stringify(pkg, null, 2)}\n`);
