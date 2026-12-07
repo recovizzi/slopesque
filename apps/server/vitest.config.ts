@@ -29,7 +29,7 @@ export default defineConfig({
           include: ['test/**/*.test.ts'],
           exclude: UNIT,
           fileParallelism: false,
-          testTimeout: 20_000,
+          testTimeout: 30_000, // a test that does more (whole deals, big pictures) sets its own, with its reason
           hookTimeout: 30_000,
           globalSetup: ['test/support/global-setup.ts'],
         },

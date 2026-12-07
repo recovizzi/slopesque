@@ -66,7 +66,7 @@ describe.skipIf(!dbUp)("Texas Hold'em", () => {
     expect(Object.values(end.places).sort()).toEqual([1, 2, 3]);
     const pal = await ask<PalmaresEvent[]>(a, 'palmares:get');
     expect(pal.ok && pal.value.find(e => e.game === 'holdem' && e.id === me)?.place).toBe(end.places[seat]);
-  }, 30_000);
+  });
 
   it('robots alone (I left): the game ends by itself, nobody scores', async () => {
     const last = cards(host, () => true);
@@ -76,5 +76,5 @@ describe.skipIf(!dbUp)("Texas Hold'em", () => {
     expect((await ask(host, 'cards:deal')).ok).toBe(true);
     const end = await over;
     expect(Object.values(end.paid).every(x => x === null)).toBe(true);
-  }, 30_000);
+  });
 });

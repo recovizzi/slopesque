@@ -65,5 +65,5 @@ describe.skipIf(!dbUp)('Coinche', () => {
       expect(end.result.score[0] + end.result.score[1]).toBeGreaterThan(0);
       expect(view.paid[seat]).toBe(me); // the deal I began: my team's points are mine
     }
-  }, 30_000);
+  });
 });

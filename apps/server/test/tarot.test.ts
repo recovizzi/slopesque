@@ -49,7 +49,7 @@ describe.skipIf(!dbUp)('Tarot', () => {
     // everyone passed → a new deal after I left: that deal's seat is the robot's (no mark for me)
     expect(end.paid[mine.id]).toBe(end.tarot!.deal === c.tarot!.deal ? me : null);
     expect(Object.values(end.tarot!.result!.marks).reduce((x, y) => x + y, 0)).toBe(0);
-  }, 30_000);
+  });
 
   it("the host sets the robots' level; at « fort » they finish a deal (with the bonuses in the result)", async () => {
     expect((await ask(a, 'cards:bots', { level: 'fort' })).ok).toBe(false); // the host only
@@ -62,7 +62,7 @@ describe.skipIf(!dbUp)('Tarot', () => {
     expect(end.tarot!.result).toHaveProperty('petit');
     expect(end.tarot!.result).toHaveProperty('chelem');
     expect(Object.values(end.tarot!.result!.marks).reduce((x, y) => x + y, 0)).toBe(0);
-  }, 60_000);
+  }, 60_000); // whole deals played by the robots
 
   it("the host's option: the tricks shown or not", async () => {
     expect((await ask(a, 'tarot:tricks', { show: false })).ok).toBe(false); // the host only

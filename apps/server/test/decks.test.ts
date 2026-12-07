@@ -90,7 +90,7 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
     const left = await ok<DeckView[]>(b, 'decks:list');
     expect(left).toHaveLength(9);
     expect(left[0]!.cards['3']!.media).toBe(p1.id); // the copy gone, the pictures kept by the first
-  }, 30_000);
+  });
 
   it('an animation: cut to its frame, kept animated at the card’s shape, its first picture still', async () => {
     const crop = { x: 0, y: 0.25, w: 1, h: 0.5 }; // 64 × 96 of 64 × 192
@@ -168,7 +168,7 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
       next = await dealt2;
     }
     expect(next.look).toEqual({ trumps: null, back: null, bots: null });
-  }, 60_000);
+  }, 60_000); // many intents and picture uploads
 
   it('a creation deleted: the host’s choice back to Classique', async () => {
     await save(a, [key]);
@@ -181,7 +181,7 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
     await ok(a, 'decks:delete', { id: back.id });
     await gone;
     expect((await ask(a.s, 'decks:delete', { id: back.id })).ok).toBe(false);
-  }, 30_000);
+  });
 
   it('a set of robots’ names: its rule, a change, a copy; the host’s choice names the robots, its creator gone → Slopesque’s', async () => {
     const PIRATES = ['Barbe-Noire', 'Jack', 'Morgan', 'Anne', 'Kidd', 'Drake', 'Flint', 'Silver', 'Read', 'Teach'];
@@ -228,5 +228,5 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
     await gone;
     const classic = await deal(c => c.look.bots === null);
     expect(robots(classic).every(n => (BotNames.DEFAULTS as readonly string[]).includes(n))).toBe(true);
-  }, 60_000);
+  }, 60_000); // many intents and robots’ deals
 });

@@ -162,7 +162,7 @@ describe.skipIf(!dbUp)('Propositions: the chat line, the window, the images, the
     expect(await value(lea, 'proposal:delete', { id })).toBeNull();
     await srv.admin('purge:run');
     expect([await exists(img.id), await exists(stMedia)]).toEqual([false, false]);
-  }, 30_000); // the console started several times
+  });
 
   it('the console lists a room’s propositions and deletes one at any time, live for the room', async () => {
     const {
@@ -189,5 +189,5 @@ describe.skipIf(!dbUp)('Propositions: the chat line, the window, the images, the
     expect(await srv.admin('proposals:delete', String(id), '--yes')).toContain(
       'Aucune proposition avec cet identifiant.',
     );
-  }, 30_000); // the console started several times
+  });
 });

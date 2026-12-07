@@ -49,5 +49,5 @@ describe.skipIf(!dbUp)('Propositions: 30 days of life', () => {
     // a click on the purged one's line, a moment later
     expect(await refusal(max, 'proposal:get', { id: old })).toBe("Cette proposition n'est plus disponible.");
     expect((await value<{ id: number }>(max, 'proposal:get', { id: young })).id).toBe(young);
-  }, 30_000);
+  });
 });

@@ -57,7 +57,7 @@ describe.skipIf(!dbUp)('picture formats', () => {
         .subarray(8, 12)
         .toString(),
     ).toBe('WEBP');
-  }, 30_000);
+  });
 
   it('refuses SVG everywhere, PDF, by name; a broken file is unreadable', async () => {
     const s = await srv.player();
@@ -99,7 +99,7 @@ describe.skipIf(!dbUp)('picture formats', () => {
     // a sticker has one version
     const st = await send(s, 'sticker', await (await photo(1000, 1000)).png().toBuffer());
     expect(st).toMatchObject({ ok: true, value: { w: 320, h: 320 } });
-  }, 60_000);
+  }, 60_000); // converts large photos into both versions
 
   it('downloads: WebP as kept, PNG of a still picture, GIF of an animation; the refusals in clear', async () => {
     const s = await srv.player();
@@ -165,7 +165,7 @@ describe.skipIf(!dbUp)('picture formats', () => {
     for (let i = 0; i < 31 && last?.status !== 429; i++) last = await get(still, 'webp');
     expect(last!.status).toBe(429);
     expect(await last!.text()).toBe('Doucement : trop de téléchargements, attends une minute.');
-  }, 30_000);
+  });
 
   it('an APNG: animated in the chat, a sticker, an emoji; its default image as a profile photo; a broken one refused', async () => {
     const s = await srv.player();
@@ -201,7 +201,7 @@ describe.skipIf(!dbUp)('picture formats', () => {
     expect(r! > 200 && g! < 60 && b! < 60).toBe(true); // its first image, red
     const off = apng(c => c.filter(x => x.type === 'fcTL')[2]!.data.writeUInt32BE(7, 12)); // a frame off the canvas
     expect(await send(s, 'chat', off)).toEqual({ ok: false, error: IMAGE_ERRORS.unreadable });
-  }, 30_000);
+  });
 
   it('a picture taken off its message: both versions deleted', async () => {
     const s = await srv.player();
@@ -213,7 +213,7 @@ describe.skipIf(!dbUp)('picture formats', () => {
     expect(r.ok, JSON.stringify(r)).toBe(true);
     expect((await load(pic.value.url)).status).toBe(404);
     expect((await load(m.media!.full!)).status).toBe(404);
-  }, 30_000);
+  });
 });
 
 describe.skipIf(!dbUp)('HEIC turned off', () => {

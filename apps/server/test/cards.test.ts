@@ -81,5 +81,5 @@ describe.skipIf(!dbUp)('Trou du cul', () => {
     expect(after.chat.messages.find(m => m.text.startsWith('Manche'))?.scope).toMatch(/^cards#/); // not the Chat's session: hidden now
     expect(after.chat.messages.find(m => m.text === 'bien joué')?.scope ?? null).toBeNull(); // a player's message stays
     expect(after.chat.messages.find(m => m.text.includes('passe à Chat'))?.scope ?? null).toBeNull(); // a general line stays
-  }, 30_000);
+  });
 });
