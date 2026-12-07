@@ -105,7 +105,7 @@ export const activityChoice = z.discriminatedUnion('activity', [
 export type ActivityChoice = z.infer<typeof activityChoice>;
 same<ActivityChoice['activity'], (typeof ACTIVITIES)[number]>(true); // one variant per activity of the catalogue
 same<Extract<ActivityChoice, { activity: 'cards' }>['cardGame'], CardGameKey>(true); // one variant per card game
-/** The activities the V1 can play now (grows with the milestones): all of them. */
+/** The activities the room can play now: all of them. */
 export const READY_ACTIVITIES: ActivityChoice['activity'][] = [...ACTIVITIES];
 /** The cards with this game, at this number of players (one of its seats; null: the table's, unchanged). */
 export const cardsChoice = (game: CardGameKey, players: number | null = null) =>

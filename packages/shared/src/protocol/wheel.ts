@@ -20,8 +20,9 @@ export interface WheelView {
   items: WheelItemView[];
   spin: SpinView | null;
   needle: number;
+  /** The draw's number. */
   round: number;
-} // round: the draw's number
+}
 
 export const wheelIntents = {
   'wheel:set': z.object({

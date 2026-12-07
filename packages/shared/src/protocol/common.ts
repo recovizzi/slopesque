@@ -1,6 +1,6 @@
 // Pieces shared by several domains of the protocol: the GIF link and its schema, and the helpers that build a schema
-// from a catalogue (one list, written once) or prove at compile time that a list agrees with the engines'. Not
-// re-exported: the domains import what they need.
+// from a catalogue (one list, written once) or prove at compile time that a list agrees with the engines'. Only `isGifUrl`
+// is re-exported (protocol/index.ts): the domains import the rest from here.
 import { z } from 'zod';
 
 /** A GIF sent or kept: a link to its provider, https on KLIPY or GIPHY only (never javascript:, data:, nor a tracker). */

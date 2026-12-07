@@ -8,8 +8,9 @@ import type { AccountView } from './room.js';
 export const handshakeSchema = z.object({
   code: accountCode,
   protocol: z.number().int(),
+  /** The extension's version. */
   version: z.string().max(32).optional(),
-}); // version: the extension's
+});
 /** « 0.10.2 » < « 0.11.0 »: versions compared number by number. */
 export function versionBelow(a: string, b: string) {
   const x = a.split('.').map(n => parseInt(n, 10) || 0),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import * as shared from './index.js';
-import { intents } from './protocol.js';
+import { intents } from './protocol/index.js';
 
 // Pins the wire protocol: the intents' names and schemas, and the package's runtime exports. A change here is
 // a protocol change, never a side effect of a refactor: one an installed extension can't follow raises

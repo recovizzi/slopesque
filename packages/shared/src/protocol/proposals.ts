@@ -25,8 +25,8 @@ export interface ProposalThumb {
 }
 
 /** A proposition as the list shows it (the card): its first lines (`cardBlocks`) with the pictures those need, its
- *  thumbnail, the mentions of its document, and my view of its ratings. `author`: the author's name as
- *  `MessageView.from` names him (null: a deleted account); `title` is the document's title (required, never empty). */
+ *  thumbnail, the mentions of its document, and my view of its ratings. `author`: the author's account id, as
+ *  `MessageView.from` (null: a deleted account); `title` is the document's title (required, never empty). */
 export interface ProposalCardView {
   id: number;
   author: string | null;

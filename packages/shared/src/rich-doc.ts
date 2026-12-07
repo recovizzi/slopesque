@@ -1,7 +1,7 @@
 // A Texte riche document (openspec: add-richtext-app, design decision 2): structured JSON in ProseMirror's shape — what
 // Tiptap makes, cut down to the nodes, marks and attributes allowed, every field always written (`content: []`,
 // `marks: []`) —, validated by the server (this schema, then checkDoc), rendered by React (never HTML). Version 1; a new
-// kind of block (the tables of a second phase) is added to the union without making a kept document invalid.
+// kind of block is added to the union without making a kept document invalid (as the tables were).
 // The pure helpers that read it (its text, its characters, its title, its media) are in rich-doc-text.ts.
 import { z } from 'zod';
 import { SPECIAL_MENTIONS } from './mentions.js';
@@ -21,7 +21,7 @@ export const RICH_DOC_LIMITS = {
   depth: 6,
   nodes: 5_000,
   href: 2_048,
-  /** A table's columns and rows, and the tables of a document (the second phase: tables). */
+  /** A table's columns and rows, and the tables of a document (a table's). */
   tableCols: 8,
   tableRows: 40,
   tables: 5,
@@ -83,7 +83,6 @@ export type DocBlock =
   | { type: 'taskList'; content: DocTaskItem[] }
   | { type: 'codeBlock'; content: DocText[] }
   | { type: 'horizontalRule' };
-export type DocCellAlign = DocAlign;
 /** What a cell holds: lines of text (no alignment of their own: the cell's), or a single media. */
 export type DocCellBlock = { type: 'paragraph'; content: DocInline[] } | DocMedia;
 export interface DocTableCell {
