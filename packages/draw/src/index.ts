@@ -123,7 +123,16 @@ export { pixelBox, stepsBox } from './mix/box.js';
 export * from './ops/comp.js';
 export * from './ops/paste.js';
 export * from './ops/chain.js';
-export { svgBlockers, svgView, toSvg, SVG_EFFECTS, type SvgFont, type SvgFonts, type SvgOptions } from './svg/svg.js';
+export {
+  svgBlockers,
+  svgView,
+  toSvg,
+  SVG_EFFECTS,
+  type SvgBlocker,
+  type SvgFont,
+  type SvgFonts,
+  type SvgOptions,
+} from './svg/svg.js';
 // reading an SVG file (its import as vectors: the editor walks the sanitised tree)
 export { numberList, parsePathData } from './svg/read-path.js';
 export { ellipseSubpath, matrixScale, parseTransform, polySubpath, rectSubpath } from './svg/read-shapes.js';

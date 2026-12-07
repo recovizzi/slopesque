@@ -171,21 +171,21 @@ describe('why a document cannot be an SVG', () => {
 
   it('names an image, an animation, a blur zone, each once; hidden layers do not count', () => {
     let d = withImage(withImage(blank(), 'a', 10), 'b', 10);
-    expect(svgBlockers(d)).toEqual(['Une image ne passe pas en SVG']);
+    expect(svgBlockers(d)).toEqual(['image']);
     d = plus(d, makeZone(d, { shape: 'ellipse', w: 9, h: 9, mode: 'pixelate', amount: 4 }, { x: 5, y: 5 }));
-    expect(svgBlockers(d)).toEqual(['Une image ne passe pas en SVG', 'Une zone floue ne passe pas en SVG']);
+    expect(svgBlockers(d)).toEqual(['image', 'zone']);
     const hidden = d.layers.reduce((x, l) => setHidden(x, l.id, true), d);
     expect(svgBlockers(hidden)).toEqual([]);
     const anim = emptyDocument({ format: 'square', background: null, animated: true });
-    expect(svgBlockers(anim)).toEqual(['Une animation ne passe pas en SVG']);
+    expect(svgBlockers(anim)).toEqual(['animation']);
     const frames = plus(blank(), makeFrames(blank(), { w: 9, h: 9, source: null, cells: {} }, { x: 5, y: 5 }));
-    expect(svgBlockers(frames)).toEqual(['Une animation ne passe pas en SVG']);
+    expect(svgBlockers(frames)).toEqual(['animation']);
   });
 
   it('names the pixel effects: a glass, a grain', () => {
     const glass = withLayer(textDoc('a'), l => ({ ...l, effects: [{ kind: 'glass', blur: 8 }] }));
-    expect(svgBlockers(glass)).toEqual(['L’effet Vitré ne passe pas en SVG']);
+    expect(svgBlockers(glass)).toEqual(['glass']);
     const grain = withLayer(withRects(1), l => ({ ...l, effects: [{ kind: 'grain', amount: 0.3, size: 2 }] }));
-    expect(svgBlockers(grain)).toEqual(['L’effet Grain ne passe pas en SVG']);
+    expect(svgBlockers(grain)).toEqual(['grain']);
   });
 });
