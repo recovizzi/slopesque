@@ -16,7 +16,7 @@ import { poseOf, sameJson, vectorPose, withMotion } from './pose.js';
 import { baseOf } from '../layers.js';
 import type { OpResult } from '../op-result.js';
 import type { DrawDocument, Layer, Motion, Path, Pose, Transform } from '../types.js';
-import { layerAt, stepIndices, type MotionOptions } from './motion.js';
+import { byMeasure, layerAt, measureOf, stepIndices, type MotionOptions } from './motion.js';
 import { mod360, turnStep } from './rotation.js';
 
 /** What the strip's actions and an evolving layer's edits apply to (design.md § 12). */
@@ -30,14 +30,13 @@ export interface FrameEdit {
   turned: number | null;
 }
 
-const views = new WeakMap<DrawDocument, Map<number, DrawDocument>>();
+const views = byMeasure<DrawDocument, Map<number, DrawDocument>>();
 
-/** The level seen on frame `index`: each evolving layer at its state there (memoised: the same level and frame, the
- *  same view; no evolving layer, or a still level: the level itself). */
+/** The level seen on frame `index`: each evolving layer at its state there (memoised: the same measure, level and
+ *  frame, the same view; no evolving layer, or a still level: the level itself). */
 export function frameView(view: DrawDocument, index: number | null, o: MotionOptions = {}): DrawDocument {
   if (index === null || !view.timeline || !view.layers.some(l => l.motion)) return view;
-  let byIndex = views.get(view);
-  if (!byIndex) views.set(view, (byIndex = new Map()));
+  const byIndex = views(measureOf(o), view, () => new Map());
   let v = byIndex.get(index);
   if (!v) {
     const layers = view.layers.map(l => (l.motion ? layerAt(view, l, index, o) : l));

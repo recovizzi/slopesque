@@ -6,7 +6,9 @@
 // state, on a step its EXACT state. Memoised by (timeline, layer, frame): on one frame the same object, and on every
 // frame held (before the « Début », after the « Fin », a « D'un coup » passage) the SAME object as the step's — the
 // « Début »'s being the layer itself (it reflects its first step) — what the thumbnails' cache and the grouping of a
-// baked mix rely on. One text measure per editor: the memo does not key on it.
+// baked mix rely on. A computed state depends on the text measure (an evolving text keeps its anchor by it): the memo
+// keys on the measure too (`byMeasure`), so a state computed with an estimate is never given for a measured one, and
+// the same calls in any order give the same states.
 import type { TextMeasure } from '../geometry/bounds.js';
 import { estimateText } from '../geometry/bounds.js';
 import { anchoredTransform } from '../geometry/text.js';
@@ -23,14 +25,30 @@ export interface MotionOptions {
   measure?: TextMeasure;
 }
 
+/** The measure a computed state is made with: the one given, else the estimate. */
+export const measureOf = (o: MotionOptions): TextMeasure => o.measure ?? estimateText;
+
+/** A memo per text measure: what was computed with one measure is never given for another. */
+export function byMeasure<K extends object, V>() {
+  const all = new WeakMap<TextMeasure, WeakMap<K, V>>();
+  return (measure: TextMeasure, key: K, make: () => V): V => {
+    let byKey = all.get(measure);
+    if (!byKey) all.set(measure, (byKey = new WeakMap()));
+    let v = byKey.get(key);
+    if (v === undefined) byKey.set(key, (v = make()));
+    return v;
+  };
+}
+
 /** The computed states of a layer, by frame index, for the timeline they were computed on. */
 interface Computed {
   timeline: Timeline;
   /** Its steps' frame indices (-1: a frame not in the timeline). */
   at: number[];
-  /** Each step's state (the « Début »'s: the layer itself). */
+  /** Each step's state (the « Début »'s: the layer itself): no measure in it. */
   keys: Mixed[];
-  frames: Map<number, Mixed>;
+  /** The states between the steps, per measure. */
+  frames: WeakMap<TextMeasure, Map<number, Mixed>>;
 }
 const computed = new WeakMap<Layer, Computed>();
 /** What the recipe draws of a layer `layerAt` made on a frame, when it is more than the layer itself (a « Fondu »: two
@@ -46,7 +64,7 @@ function computedOf(layer: Layer, timeline: Timeline): Computed {
       const l = i === 0 ? layer : posed(layer, k.pose);
       return { layer: l, drawn: [{ layer: l, reveal: null }] };
     });
-    c = { timeline, at: keys.map(k => ids.get(k.frame) ?? -1), keys: states, frames: new Map() };
+    c = { timeline, at: keys.map(k => ids.get(k.frame) ?? -1), keys: states, frames: new WeakMap() };
     computed.set(layer, c);
   }
   return c;
@@ -78,7 +96,10 @@ function mixedAt(view: DrawDocument, layer: Layer, index: number, o: MotionOptio
   if (!layer.motion || !view.timeline) return null;
   const c = computedOf(layer, view.timeline);
   if (c.at.some(i => i < 0)) return null;
-  let m = c.frames.get(index);
+  const measure = measureOf(o);
+  let frames = c.frames.get(measure);
+  if (!frames) c.frames.set(measure, (frames = new Map()));
+  let m = frames.get(index);
   if (!m) {
     const { k, e, step } = progressOf(c, layer, index);
     const held = step >= 0 ? step : e === 0 ? k : e === 1 ? k + 1 : -1;
@@ -86,10 +107,10 @@ function mixedAt(view: DrawDocument, layer: Layer, index: number, o: MotionOptio
     else {
       const keys = layer.motion.keys;
       const seed = `${layer.id}:${view.timeline.frames[index]?.id ?? index}`;
-      m = mixLayer(layer, keys[k], keys[k + 1], e, { measure: o.measure, seed, travel: passageTravel(keys, k) });
+      m = mixLayer(layer, keys[k], keys[k + 1], e, { measure, seed, travel: passageTravel(keys, k) });
       if (m.drawn.length !== 1 || m.drawn[0].layer !== m.layer || m.drawn[0].reveal) drawnOf.set(m.layer, m.drawn);
     }
-    c.frames.set(index, m);
+    frames.set(index, m);
   }
   return m;
 }
@@ -136,7 +157,7 @@ export function stillAt(view: DrawDocument, layer: Layer, index: number, o: Moti
   const text =
     d.length === 1 && d[0].reveal ? firstGraphemes(at.text, d[0].reveal.graphemes) : unscrambled(view, layer, index);
   if (text === null) return at;
-  const measure = o.measure ?? estimateText;
+  const measure = measureOf(o);
   const shown: TextLayer = { ...at, text };
   return { ...shown, t: anchoredTransform(at, measure(at), measure(shown)) };
 }

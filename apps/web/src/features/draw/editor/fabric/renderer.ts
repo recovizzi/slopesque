@@ -148,8 +148,8 @@ export class FabricRenderer implements DrawRenderer {
     const height = Math.max(1, Math.round(box.h * k));
     const background = doc.canvas.background ?? '';
     const index = doc.timeline ? Math.max(0, frame ? frameIndex(doc, frame) : 0) : null;
+    await loadFonts(fontsOf(levelRecipe(doc, index).steps)); // before measuring (the recipe keys on it) and painting
     const recipe = levelRecipe(doc, index, { measure: measureText });
-    await loadFonts(fontsOf(recipe.steps)); // before measuring and painting
     const ctx = recipeContext({ blobs, images: this.images, comps: this.comps }, doc, recipe, this.cells);
     const view = viewOf(box, k);
     const bands = bandsOf(doc, recipe.steps);
