@@ -10,7 +10,7 @@ import {
   type DrawDocument,
 } from '@slopesque/draw';
 import { runFrameCommand } from './anim/actions';
-import type { Command } from './keys';
+import type { Command } from './keymap';
 import { runLayerCommand } from './layers/actions';
 import type { EditorStore } from './store/store';
 import { deleteChosenNode } from './tools/points';

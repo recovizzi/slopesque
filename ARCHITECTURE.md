@@ -607,7 +607,8 @@ couleurs du moteur viennent des jetons (`engine/theme.ts`), jamais d'une constan
 touche, icône, libellé, groupe — la colonne ou le « ⋯ » —, barre d'options, sa section d'aide, comportement : un mode
 du moteur, ou une session `PointerTool` qui reçoit les gestes en coordonnées du document, dessine par `preview` et
 applique des opérations par son `ToolContext`). La colonne, le « ⋯ », les raccourcis (`keys.ts`) et l'aide se construisent
-depuis ce registre filtré par le profil (`toolsFor`). L'aide ajoute à la suite des outils les `HELP_SECTIONS`
+depuis ce registre filtré par le profil (`toolsFor`) ; les autres touches sont écrites une fois dans `keymap.ts` (`KEYMAP` : les lignes
+que l'aide liste, chacune avec ses liaisons ; `bindFor` en tire la commande). L'aide ajoute à la suite des outils les `HELP_SECTIONS`
 (`help/sections.tsx` : une section = un fichier dans `help/sections/` + une ligne ; `when(profil)` la montre ou non) sur
 `RulesModal` de `design/game/`. L'habillage (`overlay/` : barres, colonne, couleurs, effets, aide) et les calques
 (`layers/`) lisent le même store.

@@ -10,7 +10,7 @@ import type { IconName } from '../../../../design';
 import type { DrawDocument, EditorProfile, Guide, Id, OpResult, Pt, Rgba, TextLayer, ToolId } from '@slopesque/draw';
 import type { Reapply } from '../anim/reapply';
 import type { EngineMode, EnginePointer, Preview, ViewControl } from '../engine/types';
-import type { KeyLike } from '../keys';
+import type { KeyLike } from '../keymap';
 import type { ApplyOptions, ChosenStroke } from '../store/store';
 import type { OptionsProps } from './option-parts';
 
