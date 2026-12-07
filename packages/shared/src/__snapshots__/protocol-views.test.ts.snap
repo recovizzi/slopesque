@@ -175,6 +175,14 @@ export interface CoincheResults {
 
 export type CoincheView = ReturnType<typeof Coinche.coincheView>;
 
+export type CreditMessageData = {
+    by: string;
+    to: string;
+    delta: number;
+    tier: string;
+    words: string;
+};
+
 export type DealMode = (typeof DEAL_MODES)[number];
 
 export interface DeckCard extends CardPicture {
@@ -411,6 +419,14 @@ export interface MemberView {
     joinedAt: number;
 }
 
+export interface MessageDataOf {
+    vote: VoteMessageData;
+    credit: CreditMessageData;
+    poll: PollMessageData;
+    doc: DocMessageData;
+    proposal: ProposalMessageData;
+}
+
 export type MessageKind = MessageView['kind'];
 
 export interface MessageView {
@@ -462,6 +478,10 @@ export type PlayingCard = Tdc.Card;
 export type PollAnswer = Poll.PollAnswer;
 
 export type PollContent = Poll.PollDraft;
+
+export interface PollMessageData {
+    chatPoll: ChatPollView;
+}
 
 export interface PollOutcome {
     ranked: {
@@ -755,6 +775,10 @@ export type UploadResult = Ack<{
     w: number;
     h: number;
 }>;
+
+export interface VoteMessageData {
+    vote: Vote;
+}
 
 export interface WheelItemView {
     label: string;

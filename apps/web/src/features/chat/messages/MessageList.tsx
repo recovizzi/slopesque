@@ -5,8 +5,7 @@
 // bottom. Hovering a reply's quote shows it whole; a click goes to it. My messages I may still edit have the pencil
 // (openspec: add-message-edit), one timer for the list (useEditable).
 import { Fragment, useRef, useState } from 'react';
-import { literalsOf, type ChatPollView, type MessageView } from '@slopesque/shared';
-import type { Vote } from '@slopesque/engines';
+import { literalsOf, type MessageView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
 import { Button, Divider, Icon, Pressable, RichText, ScrollArea } from '../../../design';
 import { markLines, PERIOD_LABELS } from '../../../lib/chat-times';
@@ -16,7 +15,7 @@ import { PollCard } from '../../poll/PollCard';
 import { VoteCard } from '../../vote/Vote';
 import { react } from '../actions';
 import { EmojiPicker } from '../emoji/EmojiPicker';
-import { inScope, lineKind, unreadCount, unreadTitle } from '../model';
+import { creditOf, inScope, lineKind, pollOf, voteOf, unreadCount, unreadTitle } from '../model';
 import { Message } from './Message';
 import { ProposalLine } from './ProposalLine';
 import { QuotePop } from './Reply';
@@ -71,19 +70,11 @@ export function MessageList({ custom, onReply, onEdit }: MessageListProps) {
   function line(m: MessageView, time: boolean) {
     switch (lineKind(m)) {
       case 'vote':
-        return <VoteCard key={m.id} id={m.id} v={m.data!.vote as Vote} members={members} me={me} />;
+        return <VoteCard key={m.id} id={m.id} v={voteOf(m)!} members={members} me={me} />;
       case 'poll':
-        return <PollCard key={m.id} id={m.id} cp={m.data!.chatPoll as ChatPollView} members={members} me={me} />;
+        return <PollCard key={m.id} id={m.id} cp={pollOf(m)!} members={members} me={me} />;
       case 'credit':
-        return (
-          <CreditCard
-            key={m.id}
-            id={m.id}
-            data={m.data as { by: string; to: string; delta: number }}
-            members={members}
-            me={me}
-          />
-        );
+        return <CreditCard key={m.id} id={m.id} data={creditOf(m)!} members={members} me={me} />;
       case 'proposal':
         return <ProposalLine key={m.id} m={m} members={members} me={me} custom={custom} />;
       case 'system':

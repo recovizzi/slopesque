@@ -7,6 +7,7 @@ import {
   RETENTION,
   richDoc,
   type ChatPollView,
+  type CreditMessageData,
   type DocPicture,
   type LinkPreview,
   type MediaView,
@@ -20,7 +21,7 @@ import type { messages } from '../db/schema.js';
 
 export type Row = typeof messages.$inferSelect;
 /** What a credit line keeps (the interface reads it from the message's data). */
-export type CreditData = { by: string; to: string; delta: number; tier: string; words: string };
+export type CreditData = CreditMessageData;
 
 /** How much of the quoted message's text a quote keeps. */
 const QUOTE_LENGTH = 200;

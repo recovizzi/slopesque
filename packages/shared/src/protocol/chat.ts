@@ -1,7 +1,11 @@
 // The chat: messages, quotes, pictures, link previews, stickers, custom emoji, GIFs, and the intents that send, react
 // and manage them.
+import type { Vote } from '@slopesque/engines';
 import { z } from 'zod';
 import { MAX_MENTIONS, SPECIAL_MENTIONS, type Mention } from '../mentions.js';
+import type { ChatPollView } from './poll.js';
+import type { DocMessageData } from './doc.js';
+import type { ProposalMessageData } from './proposals.js';
 import { EMOJI_NAME } from '../syntax.js';
 import { gifRef, rowId, uuid } from './common.js';
 
@@ -40,6 +44,25 @@ export interface MessageView {
 }
 /** The kinds of message the room holds. */
 export type MessageKind = MessageView['kind'];
+/** A vote's message: its `data` is the vote (the engines' Vote), rewritten as it goes (its votes, then its result). */
+export interface VoteMessageData {
+  vote: Vote;
+}
+/** A social credit line's `data`: who gave it, to whom, how much, its tier and its words. */
+export type CreditMessageData = { by: string; to: string; delta: number; tier: string; words: string };
+/** A poll's message: its `data` is the poll as its reader sees it (a stored one is made into a view by the server). */
+export interface PollMessageData {
+  chatPoll: ChatPollView;
+}
+/** What the server puts in the `data` of each kind of message that has its own (plus `preview`, `mentions`,
+ *  `participants`, `literal` on a player's text: mentions.ts, emoji-rename.ts). */
+export interface MessageDataOf {
+  vote: VoteMessageData;
+  credit: CreditMessageData;
+  poll: PollMessageData;
+  doc: DocMessageData;
+  proposal: ProposalMessageData;
+}
 /** A picture in a message: src null once it is gone (a chat image after 7 days, a sticker removed), or `removed` by
  *  its author (a message of kind `removed`). A GIF is a link to its provider (not stored): `gif` says which. `src` is
  *  the version shown in the chat; `full` the large one, for the image viewer (openspec: update-image-formats, Deux

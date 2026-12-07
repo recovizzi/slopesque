@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } fro
 import type { RoomState } from '@slopesque/shared';
 import { useNow } from '../design';
 import { setPickerTheme } from '../features/chat/emoji/picker';
+import { openVote } from '../features/chat/model';
 import type { Device } from '../lib/device';
 import { markIconSeen } from '../lib/icon-seen';
 import { away, onAway } from '../lib/panel-shown';
@@ -81,9 +82,7 @@ export function useShellEscape(
 
 /** A vote starts outside the Chat activity: the chat opens on it (the left drawer). */
 export function useVoteOpensChat(room: RoomState | null, activity: string, openChat: () => void) {
-  const open =
-    room?.chat.messages.findLast(m => m.kind === 'vote' && !(m.data?.vote as { result?: string } | undefined)?.result)
-      ?.id ?? 0;
+  const open = (room ? openVote(room.chat.messages)?.id : undefined) ?? 0;
   const seen = useRef(0);
   const onVote = useEffectEvent(openChat);
   useEffect(() => {

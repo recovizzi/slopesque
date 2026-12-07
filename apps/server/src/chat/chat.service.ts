@@ -12,6 +12,7 @@ import {
   type LinkPreview,
   type MentionData,
   type MessageKind,
+  type VoteMessageData,
   type MessageView,
   type Quote,
 } from '@slopesque/shared';
@@ -228,7 +229,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
 
   /** A vote's message, in the name of who launched it: its id (the vote rewrites it) and its view. */
   async sendVote(roomId: string, authorId: string, vote: Vote) {
-    const m = await this.insert({ roomId, authorId, kind: 'vote', data: { vote } });
+    const m = await this.insert({ roomId, authorId, kind: 'vote', data: { vote } satisfies VoteMessageData });
     return { id: m.id, message: this.view(m) };
   }
 
