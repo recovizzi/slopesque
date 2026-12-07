@@ -52,7 +52,7 @@ export async function restart({ A, a, b, key }) {
   await b.frame.locator('[name="word"]').fill('La Suède');
   await amphi(b.frame).locator('[data-seat="30"]').click({ force: true });
   await b.frame.getByRole('button', { name: 'Lancer le tour' }).click();
-  await until(async () => (await a.frame.locator('.word', { hasText: 'La Suède' }).count()) === 1, 8000);
+  await until(async () => (await a.frame.locator('.stage-word', { hasText: 'La Suède' }).count()) === 1, 8000);
   await stopServer();
   check(
     await until(async () => (await a.frame.getByText('Reconnexion…').count()) === 1, 8000),
@@ -81,7 +81,7 @@ export async function restart({ A, a, b, key }) {
   await b.frame.getByRole('button', { name: 'Compris' }).click();
   check(
     (await a.frame.locator('.notice-modal').count()) === 0 &&
-      (await a.frame.locator('.word', { hasText: 'La Suède' }).count()) === 0,
+      (await a.frame.locator('.stage-word', { hasText: 'La Suède' }).count()) === 0,
     'server back: the round cancelled, the window read once',
   );
   await say(b.frame, '/activity chat');

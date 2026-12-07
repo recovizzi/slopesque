@@ -28,7 +28,7 @@ export async function games({ a, b }) {
       async () =>
         (
           await a.frame
-            .locator('.word')
+            .locator('.stage-word')
             .textContent()
             .catch(() => '')
         ).includes('La France'),

@@ -50,7 +50,7 @@ export async function gamesExtras({ a, b }) {
   await amphi(b.frame).locator('[data-seat="30"]').click({ force: true });
   await b.frame.getByRole('button', { name: 'Lancer le tour' }).click();
   check(
-    await until(async () => (await text(a.frame.locator('.word'))).includes('La Suisse'), 8000),
+    await until(async () => (await text(a.frame.locator('.stage-word'))).includes('La Suisse'), 8000),
     'Amphithéâtre: A sees the word',
   );
   check(
