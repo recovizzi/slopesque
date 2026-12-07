@@ -18,11 +18,11 @@ import {
 } from '@slopesque/shared';
 import type { Vote } from '@slopesque/engines';
 import { DB, type Db } from '../db/db.module.js';
-import { messages, reactions, type MessageData, type StoredChatPoll } from '../db/schema.js';
+import { messages, type MessageData, type StoredChatPoll } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
 import { RoomStore } from '../rooms/room-store.service.js';
 import { messageView, quote, type CreditData, type Row } from './message-views.js';
-import { reactionsOf } from './reactions.js';
+import { toggleReaction } from './reactions.js';
 import { viewsOf } from './view-batch.js';
 import { rewrittenSince } from './rewritten.js';
 
@@ -284,20 +284,8 @@ export class MessageStore implements OnModuleInit, OnModuleDestroy {
     return { id: m.id, message: this.view(m) };
   }
 
-  /** Adds my reaction, or removes it when I had it; the message's reactions after. */
-  async react(roomId: string, id: number, accountId: string, emoji: string) {
-    const [m] = await this.db
-      .select({ id: messages.id })
-      .from(messages)
-      .where(and(eq(messages.id, id), eq(messages.roomId, roomId)));
-    if (!m) return null;
-    const removed = await this.db
-      .delete(reactions)
-      .where(and(eq(reactions.messageId, id), eq(reactions.accountId, accountId), eq(reactions.emoji, emoji)))
-      .returning();
-    if (!removed.length)
-      await this.db.insert(reactions).values({ messageId: id, accountId, emoji }).onConflictDoNothing();
-    const all = await this.db.select().from(reactions).where(eq(reactions.messageId, id)).orderBy(reactions.at);
-    return reactionsOf(all);
+  /** Adds my reaction, or removes it when I had it; the message's reactions after (null: no such message here). */
+  react(roomId: string, id: number, accountId: string, emoji: string) {
+    return toggleReaction(this.db, roomId, id, accountId, emoji);
   }
 }
