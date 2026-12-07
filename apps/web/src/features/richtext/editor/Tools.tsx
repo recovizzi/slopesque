@@ -5,8 +5,8 @@
 // to the right; « Tableau » (TablePick); « Insérer »: an image, a GIF, a sticker, an emoji, a mention. A short panel (under 420 px high) puts
 // the blocks and the history behind « ⋯ ».
 import { useEditorState, type Editor } from '@tiptap/react';
-import { useRef, useState, type ReactNode } from 'react';
-import { FileInput, IconButton, Menu, MenuItem, Popover, Toolbar, type IconName } from '../../../design';
+import { useRef, type ReactNode } from 'react';
+import { FileInput, IconButton, MenuButton, MenuItem, Toolbar, type IconName } from '../../../design';
 import { RICH_DOC_LIMITS, TOO_MANY_TABLES, type DocAlign } from '@slopesque/shared';
 import { ALIGN_KEYS, alignAt, setAlign } from './align';
 import { addImages, startMention } from './media';
@@ -36,12 +36,11 @@ function ToolMenu({
   label: string;
   children: (close: () => void) => ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
   return (
-    <Popover
-      open={open}
-      onClose={() => setOpen(false)}
-      trigger={
+    <MenuButton
+      label={label}
+      side="right"
+      trigger={(open, toggle) => (
         <IconButton
           icon={icon}
           label={label}
@@ -49,14 +48,12 @@ function ToolMenu({
           tip
           aria-haspopup="menu"
           aria-expanded={open}
-          onClick={() => setOpen(!open)}
+          onClick={toggle}
         />
-      }
+      )}
     >
-      <Menu side="right" label={label}>
-        {children(() => setOpen(false))}
-      </Menu>
-    </Popover>
+      {children}
+    </MenuButton>
   );
 }
 

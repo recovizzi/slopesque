@@ -61,6 +61,7 @@ export { List, ListRow, type ListProps, type ListRowProps } from './composites/L
 export { LoadingState, type LoadingStateProps } from './composites/LoadingState';
 export { Marquee, type MarqueeProps } from './composites/Marquee';
 export { FloatingMenu, Menu, MenuItem, MenuSection, type FloatingMenuProps, type MenuProps } from './composites/Menu';
+export { MenuButton, type MenuButtonProps } from './composites/MenuButton';
 export { Modal, ModalButtons, type ModalProps, type ModalSize } from './composites/Modal';
 export { Note, type NoteProps, type NoteTone } from './composites/Note';
 export { PageCard, type PageCardProps } from './composites/PageCard';

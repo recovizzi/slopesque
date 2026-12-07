@@ -6,9 +6,9 @@
 // « Colonne ▾ ».
 import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { RICH_DOC_LIMITS, type DocAlign, type DocVAlign } from '@slopesque/shared';
-import { Button, ConfirmDialog, IconButton, Menu, MenuItem, Popover, type IconName } from '../../../design';
+import { Button, ConfirmDialog, IconButton, MenuButton, MenuItem, type IconName } from '../../../design';
 import { ALIGN_KEYS, alignAt, setCells } from './align';
 import { doom, keep, tableAt } from './table';
 
@@ -24,25 +24,6 @@ const VALIGNS: { a: DocVAlign; icon: IconName; label: string }[] = [
   { a: 'middle', icon: 'valignMiddle', label: 'Au milieu' },
   { a: 'bottom', icon: 'valignBottom', label: 'En bas' },
 ];
-
-function Pop({
-  trigger,
-  label,
-  children,
-}: {
-  trigger: (open: boolean, toggle: () => void) => ReactNode;
-  label: string;
-  children: (close: () => void) => ReactNode;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <Popover open={open} onClose={() => setOpen(false)} trigger={trigger(open, () => setOpen(!open))}>
-      <Menu side="bottom" label={label}>
-        {children(() => setOpen(false))}
-      </Menu>
-    </Popover>
-  );
-}
 
 const FULL_COLS = `${RICH_DOC_LIMITS.tableCols} colonnes au plus.`,
   FULL_ROWS = `${RICH_DOC_LIMITS.tableRows} lignes au plus.`;
@@ -129,7 +110,7 @@ export function TableBar({
       />
     ));
   const menu = (name: string, icon: IconName, acts: Act[]) => (
-    <Pop
+    <MenuButton
       label={name}
       trigger={(open, toggle) => (
         <Button size="xs" variant="ghost" icon={icon} aria-haspopup="menu" aria-expanded={open} onClick={toggle}>
@@ -144,7 +125,7 @@ export function TableBar({
           </MenuItem>
         ))
       }
-    </Pop>
+    </MenuButton>
   );
   return (
     <div className="rt-table-bar" role="toolbar" aria-label="Tableau" contentEditable={false} onMouseDown={keep}>
@@ -152,7 +133,7 @@ export function TableBar({
       {!narrow && <span className="rt-table-sep" />}
       {narrow ? menu('Colonne', 'colRight', col) : icons(col)}
       <span className="rt-table-sep" />
-      <Pop
+      <MenuButton
         label="Plus d’options du tableau"
         trigger={(open, toggle) => (
           <IconButton
@@ -216,7 +197,7 @@ export function TableBar({
             </>
           );
         }}
-      </Pop>
+      </MenuButton>
       <IconButton
         icon="trash"
         label="Supprimer le tableau"
