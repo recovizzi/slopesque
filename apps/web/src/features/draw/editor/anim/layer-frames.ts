@@ -18,6 +18,7 @@ import {
   type Id,
   type Layer,
 } from '@slopesque/draw';
+import { measureText } from '../fonts/measure';
 import { rangeText } from './selection';
 
 export interface FrameMenuModel {
@@ -38,9 +39,10 @@ export function spanOn(doc: DrawDocument, ids: readonly Id[], frames: readonly I
 /** The layers visible on every frame again. */
 export const spanOff = (doc: DrawDocument, ids: readonly Id[]) => ids.reduce((d, id) => clearSpan(d, id), doc);
 
-/** The layers mixed into the given frames, bottom first (the same document when none can be). */
+/** The layers mixed into the given frames, bottom first, their texts measured as the canvas shows them (the same
+ *  document when none can be). */
 export function mixInto(doc: DrawDocument, ids: readonly Id[], frames: readonly Id[]): DrawDocument {
-  return ids.reduce((d, id) => mixIntoFrames(d, id, frames), doc);
+  return ids.reduce((d, id) => mixIntoFrames(d, id, frames, undefined, { measure: measureText }), doc);
 }
 
 /** Are the layers visible on exactly `frames` (all of the timeline: no span)? */

@@ -154,12 +154,19 @@ export function stillAt(view: DrawDocument, layer: Layer, index: number, o: Moti
   const at = layerAt(view, layer, index, o);
   const d = drawnAt(view, layer, index, o);
   if (at.kind !== 'text') return at;
-  const text =
-    d.length === 1 && d[0].reveal ? firstGraphemes(at.text, d[0].reveal.graphemes) : unscrambled(view, layer, index);
-  if (text === null) return at;
   const measure = measureOf(o);
+  if (d.length === 1 && d[0].reveal) return revealedText(at, d[0].reveal.graphemes, measure);
+  const text = unscrambled(view, layer, index);
+  if (text === null) return at;
   const shown: TextLayer = { ...at, text };
   return { ...shown, t: anchoredTransform(at, measure(at), measure(shown)) };
+}
+
+/** A « Machine à écrire » text as one still state: only its first `graphemes`, anchored where its alignment reads
+ *  from (the whole text's box → the shown text's). The one rule of `stillAt` and of the stamps a mix leaves. */
+export function revealedText(l: TextLayer, graphemes: number, measure: TextMeasure = estimateText): TextLayer {
+  const shown: TextLayer = { ...l, text: firstGraphemes(l.text, graphemes) };
+  return { ...shown, t: anchoredTransform(l, measure(l), measure(shown)) };
 }
 
 /** A « Brouillage » text's still state on a frame: the nearer step's text (never characters drawn by chance); null:

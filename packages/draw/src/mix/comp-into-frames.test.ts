@@ -1,9 +1,13 @@
 // « Mixer dans l'animation » of a composition and of an evolving layer (add-draw-motion task 4.4; spec « Animation :
 // plages et mixage dans les images », « Composition : mixer et figer »): the cells aimed at flattened with the
-// composition's picture (two times); an evolving layer's state of each frame stamped, one stamp per distinct state.
+// composition's picture (two times); an evolving layer's state of each frame stamped, one stamp per distinct state; a
+// « Machine à écrire » stamped as its still state (`stillAt`: the revealed text, anchored where it reads from).
 import { describe, expect, it } from 'vitest';
 import { intoLayerPlane, mixIntoFrames, stampFrames } from '../anim/cells.js';
-import { layerAt } from '../anim/motion.js';
+import { layerAt, stillAt } from '../anim/motion.js';
+import { evolve, level, scoreText } from '../anim/motion-test-support.js';
+import { frameRecipe } from '../anim/recipe.js';
+import type { TextMeasure } from '../geometry/bounds.js';
 import type { RenderedAsset } from '../rendered.js';
 import { animated, framesLayer, ids } from '../anim/test-support.js';
 import { parseDocument } from '../document.js';
@@ -13,7 +17,7 @@ import { comp, evolving, rect } from '../levels/test-support.js';
 import { addLayer, setLocked } from '../ops/layers.js';
 import { FULL_PROFILE } from '../profile.js';
 import { blob, plus } from '../test-support.js';
-import type { DrawDocument } from '../types.js';
+import type { DrawDocument, TextLayer } from '../types.js';
 import { applyCompIntoFrames, planCompIntoFrames } from './comp-into-frames.js';
 
 const pictures = (n: number): RenderedAsset[] =>
@@ -96,6 +100,34 @@ describe('an evolving layer mixed into frames', () => {
       const [s] = cells[id].stamps;
       expect(out.stamps[s]).toEqual({ element: { ...intoLayerPlane(states[i], target), motion: null }, mode: 'over' });
     });
+    valid(out);
+  });
+});
+
+describe('a typing text mixed into frames', () => {
+  /** A measure wider than the estimate (each character 30 px): the stamps follow the measure given. */
+  const wide: TextMeasure = l => ({ w: l.text.length * 30, h: l.size * 1.2 });
+
+  it('each stamp is the frame’s still state: the recipe’s revealed graphemes, anchored on the left as it reads', () => {
+    const { doc: d, f } = level(10, (doc, fr) =>
+      evolve(scoreText(doc), [{ frame: fr[0] }, { frame: fr[9], edit: p => ({ ...p, text: 'Score : 0 points' }) }]),
+    );
+    const l = d.layers[1] as TextLayer;
+    const target = framesLayer(d);
+    const out = mixIntoFrames(d, l.id, f, undefined, { measure: wide });
+    const cells = framesLayer(out).cells;
+    f.forEach((id, i) => {
+      const still = stillAt(d, l, i, { measure: wide }) as TextLayer;
+      const step = frameRecipe(d, id, { measure: wide })!.steps.at(-1)!;
+      const shown = step.kind === 'layer' && step.reveal ? step.reveal.graphemes : [...still.text].length;
+      const element = out.stamps[cells[id].stamps[0]].element as TextLayer;
+      expect(element.text).toBe([...'Score : 0 points'].slice(0, shown).join(''));
+      expect(element).toEqual({ ...intoLayerPlane(still, target), motion: null });
+    });
+    const typing = stillAt(d, l, 4, { measure: wide }) as TextLayer;
+    const whole = layerAt(d, l, 4, { measure: wide }) as TextLayer;
+    expect(typing.text.length).toBeLessThan(whole.text.length);
+    expect(typing.t.x).toBeLessThan(whole.t.x); // the cut text kept on the left, not recentred
     valid(out);
   });
 });
