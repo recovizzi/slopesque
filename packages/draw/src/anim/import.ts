@@ -4,7 +4,7 @@
 // shows the picture that would be on at that moment, the animation looping when it is shorter (animation.md § 2.5).
 import { newId } from '../ids.js';
 import { makeFrames, type Placement } from '../layers.js';
-import type { OpResult } from '../op-result.js';
+import { NO_ANIMATION, layersRefusal, sideRefusal, type OpResult } from '../op-result.js';
 import type { EditorProfile } from '../profile.js';
 import type { Cell, DrawDocument, Frame, Id } from '../types.js';
 import type { SourceFrame } from './admission.js';
@@ -51,9 +51,9 @@ export function addAnimatedLayer(
   profile: EditorProfile,
 ): OpResult<{ id: Id }> {
   const anim = profile.animation;
-  if (!anim) return { ok: false, refusal: { kind: 'animation' } };
+  if (!anim) return { ok: false, refusal: NO_ANIMATION };
   if (doc.layers.length >= profile.limits.layers)
-    return { ok: false, refusal: { kind: 'layers', limit: profile.limits.layers, count: doc.layers.length } };
+    return { ok: false, refusal: layersRefusal(profile.limits.layers, doc.layers.length) };
   if (!src.kept.length) return { ok: true, doc, id: '' };
   let frames: Frame[];
   const cells: Record<Id, Cell> = {};
@@ -63,8 +63,7 @@ export function addAnimatedLayer(
     frames.forEach((f, i) => (cells[f.id] = cellOf(src.kept[shown[i]].index)));
   } else {
     const { width, height } = doc.canvas;
-    if (Math.max(width, height) > anim.side)
-      return { ok: false, refusal: { kind: 'side', limit: anim.side, width, height } };
+    if (Math.max(width, height) > anim.side) return { ok: false, refusal: sideRefusal(anim.side, width, height) };
     frames = src.kept.map(k => ({ id: newId(), ms: k.ms }));
     const refusal = timelineRefusal(frames, anim);
     if (refusal) return { ok: false, refusal };

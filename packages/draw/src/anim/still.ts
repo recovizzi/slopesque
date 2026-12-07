@@ -6,7 +6,7 @@
 import { newId } from '../ids.js';
 import { baseOf, makeFrames } from '../layers.js';
 import { updateLayer } from '../layer-update.js';
-import type { OpResult } from '../op-result.js';
+import { NO_ANIMATION, layersRefusal, sideRefusal, type OpResult } from '../op-result.js';
 import type { EditorProfile } from '../profile.js';
 import type { RenderedAsset } from '../rendered.js';
 import type { DrawDocument, Id, ImageLayer, Layer } from '../types.js';
@@ -31,13 +31,12 @@ export function makeAnimated(
 ): OpResult<{ layer: Id | null }> {
   if (doc.timeline) return { ok: true, doc, layer: null };
   const anim = profile.animation;
-  if (!anim) return { ok: false, refusal: { kind: 'animation' } };
+  if (!anim) return { ok: false, refusal: NO_ANIMATION };
   const { width, height } = doc.canvas;
-  if (Math.max(width, height) > anim.side)
-    return { ok: false, refusal: { kind: 'side', limit: anim.side, width, height } };
+  if (Math.max(width, height) > anim.side) return { ok: false, refusal: sideRefusal(anim.side, width, height) };
   const withLayer = o.layer ?? true;
   if (withLayer && doc.layers.length >= profile.limits.layers)
-    return { ok: false, refusal: { kind: 'layers', limit: profile.limits.layers, count: doc.layers.length } };
+    return { ok: false, refusal: layersRefusal(profile.limits.layers, doc.layers.length) };
   const frames = Array.from({ length: Math.max(1, o.frames ?? 1) }, () => ({ id: newId(), ms: anim.delay.initial }));
   if (!withLayer) return { ok: true, doc: { ...doc, timeline: { frames } }, layer: null };
   const blank = { base: { from: 'blank' as const }, stamps: [] };

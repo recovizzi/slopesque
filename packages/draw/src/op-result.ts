@@ -21,6 +21,20 @@ export type Refusal =
   | { kind: 'bytes'; limit: number; count: number }
   | { kind: 'animation' };
 
+/** No animation in the profile. */
+export const NO_ANIMATION: Refusal = { kind: 'animation' };
+
+/** More layers than a level of the profile takes (`count`: the layers there are). */
+export const layersRefusal = (limit: number, count: number): Refusal => ({ kind: 'layers', limit, count });
+
+/** A canvas whose side is longer than an animation's. */
+export const sideRefusal = (limit: number, width: number, height: number): Refusal => ({
+  kind: 'side',
+  limit,
+  width,
+  height,
+});
+
 /** The result of an operation that a limit may refuse (the others return the document). */
 export type OpResult<T extends object = object> =
   ({ ok: true; doc: DrawDocument } & T) | { ok: false; refusal: Refusal };

@@ -7,10 +7,10 @@ import { copyName, NAME_MAX } from '../names.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Id, Layer, Transform } from '../types.js';
 import { updateLayer, updateLayers } from '../layer-update.js';
-import type { OpResult } from '../op-result.js';
+import { layersRefusal, type OpResult } from '../op-result.js';
 
 const refused = (doc: DrawDocument, profile: EditorProfile) =>
-  ({ ok: false, refusal: { kind: 'layers', limit: profile.limits.layers, count: doc.layers.length } }) as const;
+  ({ ok: false, refusal: layersRefusal(profile.limits.layers, doc.layers.length) }) as const;
 
 /** A new layer at `index` (default: on top); refused beyond the profile's layers. */
 export function addLayer(doc: DrawDocument, layer: Layer, profile: EditorProfile, index?: number): OpResult {

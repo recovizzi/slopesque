@@ -4,7 +4,7 @@
 // copied frame's cells are the same objects (linked: nothing is copied; painting on one later makes its own cell).
 // Growing actions are refused beyond the profile's frames and length; a still document is left as it is.
 import { newId } from '../ids.js';
-import type { OpResult } from '../op-result.js';
+import { NO_ANIMATION, type OpResult } from '../op-result.js';
 import type { EditorProfile } from '../profile.js';
 import type { Cell, DrawDocument, Frame, Id } from '../types.js';
 import { boomerangMotion } from './motion-boomerang.js';
@@ -19,7 +19,7 @@ function insertCopies(
   profile: EditorProfile,
 ): OpResult<{ ids: Id[] }> {
   const anim = profile.animation;
-  if (!anim) return { ok: false, refusal: { kind: 'animation' } };
+  if (!anim) return { ok: false, refusal: NO_ANIMATION };
   const frames = framesOf(doc).slice();
   frames.splice(at, 0, ...copies.map(c => c.frame));
   const refusal = timelineRefusal(frames, anim);

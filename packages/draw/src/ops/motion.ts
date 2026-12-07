@@ -15,7 +15,7 @@ import { newId } from '../ids.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Ease, Id, Layer, Motion, MotionKey, Spin, TextMode } from '../types.js';
 import { layerById, updateLayer } from '../layer-update.js';
-import type { OpResult } from '../op-result.js';
+import { NO_ANIMATION, type OpResult } from '../op-result.js';
 
 /** The frames a still project gets for an evolution: 1 s of 10 frames (of the profile's initial delay). */
 export const MOTION_FRAMES = 10;
@@ -69,7 +69,7 @@ export function startMotion(
   ease: Ease,
   profile: EditorProfile,
 ): OpResult<{ end: Id | null }> {
-  if (!profile.animation?.evolution) return { ok: false, refusal: { kind: 'animation' } };
+  if (!profile.animation?.evolution) return { ok: false, refusal: NO_ANIMATION };
   const l = layerById(view, id);
   const none = { ok: true, doc: view, end: null } as const;
   if (!l || l.locked || l.motion) return none;
@@ -111,7 +111,7 @@ export function addMotionFrames(
 ): OpResult<{ ids: Id[] }> {
   const anim = profile.animation;
   const i = frameIndex(view, after);
-  if (!anim) return { ok: false, refusal: { kind: 'animation' } };
+  if (!anim) return { ok: false, refusal: NO_ANIMATION };
   const n = Math.max(0, Math.floor(count));
   if (i < 0 || !n || !(ms > 0)) return { ok: true, doc: view, ids: [] };
   const added = Array.from({ length: n }, () => ({ id: newId(), ms: Math.round(ms) }));

@@ -14,7 +14,7 @@ import { newId } from '../ids.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Ease, Id } from '../types.js';
 import { layerById, updateLayer } from '../layer-update.js';
-import type { OpResult, Refusal } from '../op-result.js';
+import { NO_ANIMATION, type OpResult, type Refusal } from '../op-result.js';
 import { framesThatFit } from './motion.js';
 
 /** What « Enchaîner » on the layer would start from: its « Fin »'s frame index, the frames after it, the delay of
@@ -62,7 +62,7 @@ export function chainMotion(
   const none = { ok: true, doc: view, end: null } as const;
   const start = chainStart(view, id);
   const n = Math.floor(count);
-  if (!profile.animation?.evolution) return { ok: false, refusal: { kind: 'animation' } };
+  if (!profile.animation?.evolution) return { ok: false, refusal: NO_ANIMATION };
   if (!start || !(n > 0) || layerById(view, id)?.locked) return none;
   const refusal = chainRefusal(view, id);
   if (refusal) return { ok: false, refusal };

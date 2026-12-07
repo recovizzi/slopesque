@@ -12,7 +12,7 @@ import { compDepth } from '../levels/tree.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Frame, FrameSpan, Id, Layer, Playback } from '../types.js';
 import { replaceLayers, updateLayer } from '../layer-update.js';
-import type { OpResult, Refusal } from '../op-result.js';
+import { NO_ANIMATION, sideRefusal, type OpResult, type Refusal } from '../op-result.js';
 
 const sameSpan = (a: FrameSpan | null, b: FrameSpan | null) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -29,13 +29,13 @@ export function composeRefusal(
   const chosen = view.layers.filter(l => ids.includes(l.id));
   const anim = profile.animation;
   if (!profile.comp) return { kind: 'comp' };
-  if (!anim) return { kind: 'animation' };
+  if (!anim) return NO_ANIMATION;
   if (chosen.some(l => l.locked)) return { kind: 'locked' };
   if (!chosen.every(l => sameSpan(l.span, chosen[0].span))) return { kind: 'spans' };
   if (level.length + 1 + Math.max(0, ...chosen.map(compDepth)) > profile.comp.depth)
     return { kind: 'depth', limit: profile.comp.depth };
   const { width, height } = view.canvas;
-  if (Math.max(width, height) > anim.side) return { kind: 'side', limit: anim.side, width, height };
+  if (Math.max(width, height) > anim.side) return sideRefusal(anim.side, width, height);
   return null;
 }
 

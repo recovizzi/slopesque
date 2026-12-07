@@ -9,7 +9,7 @@
 // whole tree and runs on the root document, never through a view.
 import type { EditorProfile } from '../profile.js';
 import { pruneStamps } from '../anim/reshape.js';
-import type { OpResult } from '../op-result.js';
+import { layersRefusal, type OpResult } from '../op-result.js';
 import type { CompLayer, DrawDocument, Id, Layer } from '../types.js';
 import { countLayers } from './tree.js';
 
@@ -127,7 +127,7 @@ function layerRefusal(doc: DrawDocument, next: DrawDocument, path: LevelPath, pr
   const before = levelView(doc, path)?.layers.length ?? 0;
   const after = levelView(next, path)?.layers.length ?? 0;
   const { layers, allLayers } = profile.limits;
-  if (after > layers && after > before) return { ok: false, refusal: { kind: 'layers', limit: layers, count: before } };
+  if (after > layers && after > before) return { ok: false, refusal: layersRefusal(layers, before) };
   const total = countLayers(next);
   const was = countLayers(doc);
   if (total > allLayers && total > was)
