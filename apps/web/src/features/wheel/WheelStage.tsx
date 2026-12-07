@@ -78,7 +78,11 @@ export function WheelStage() {
             <Button size="big" onClick={() => void spin()}>
               Relancer
             </Button>
-            <Button variant="ghost" size="big" onClick={() => void request('wheel:edit').then(r => setNote(r.ok ? '' : r.error))}>
+            <Button
+              variant="ghost"
+              size="big"
+              onClick={() => void request('wheel:edit').then(r => setNote(r.ok ? '' : r.error))}
+            >
               Modifier la roue
             </Button>
           </Stack>
