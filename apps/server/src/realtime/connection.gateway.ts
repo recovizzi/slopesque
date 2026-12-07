@@ -21,16 +21,10 @@ import {
 import { ENV, type Env } from '../config/config.module.js';
 import { AccountsService } from '../accounts/accounts.service.js';
 import { RoomHub } from '../rooms/hub/room-hub.service.js';
+import { clientIp } from './client-ip.js';
 import { SERVER_PACKAGE, type ServerPackage } from './server-package.js';
 import { SocketServer } from './socket-server.js';
 import type { AppServer, AppSocket } from './socket-types.js';
-
-const ipOf = (s: AppSocket, trust: boolean) =>
-  (trust &&
-    String(s.handshake.headers['x-forwarded-for'] ?? '')
-      .split(',')[0]
-      ?.trim()) ||
-  s.handshake.address;
 
 @WebSocketGateway()
 export class ConnectionGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
@@ -72,7 +66,7 @@ export class ConnectionGateway implements OnGatewayInit, OnGatewayConnection, On
         return fail('protocol', { ...versions, minExtension: protocolMinimum(h.data.version, versions.minExtension) });
       }
       if (h.data.protocol > PROTOCOL_VERSION) return fail('protocol', versions);
-      const ip = ipOf(socket, this.env.TRUST_PROXY);
+      const ip = clientIp(socket.handshake.headers, socket.handshake.address, this.env.TRUST_PROXY);
       try {
         const r = await this.accounts.authenticate(h.data.code, ip);
         if ('reason' in r) return fail(r.reason);
