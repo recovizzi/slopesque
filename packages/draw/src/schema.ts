@@ -11,12 +11,14 @@ import {
   AssetSchema,
   BlobIdSchema,
   CellSchema,
+  DOCUMENT_VERSION,
   EffectSchema,
   FormatKeySchema,
   FrameSpanSchema,
   IdSchema,
   InkStrokeSchema,
   MaskStrokeSchema,
+  NAME_MAX,
   PaletteSchema,
   PathSchema,
   positive,
@@ -40,7 +42,7 @@ export const PLAYBACKS = ['loop', 'once'] as const;
 
 const base = {
   id: IdSchema,
-  name: z.string().max(60),
+  name: z.string().max(NAME_MAX),
   hidden: z.boolean(),
   locked: z.boolean(),
   opacity: unit,
@@ -120,7 +122,7 @@ export const STAMP_MODES = ['over', 'under', 'erase'] as const;
 export const StampSchema = z.strictObject({ element: LayerSchema, mode: z.enum(STAMP_MODES) });
 
 export const DocumentSchema = z.strictObject({
-  v: z.literal(2),
+  v: z.literal(DOCUMENT_VERSION),
   canvas: z.strictObject({
     format: FormatKeySchema,
     width: z.number().int().min(1),

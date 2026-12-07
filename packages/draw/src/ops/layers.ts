@@ -3,7 +3,8 @@
 // reordered, unlocked or removed.
 import { pruneStamps } from '../anim/reshape.js';
 import { rekeyLayer } from '../levels/rekey.js';
-import { copyName, NAME_MAX } from '../names.js';
+import { copyName } from '../names.js';
+import { NAME_MAX } from '../schema/parts.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Id, Layer, Transform } from '../types.js';
 import { updateLayer, updateLayers } from '../layer-update.js';

@@ -3,6 +3,14 @@
 // document are made of. Coordinates are canvas pixels; a field always written is required (nullable), never optional.
 import { z } from 'zod';
 
+/** The document version this model writes. */
+export const DOCUMENT_VERSION = 2;
+/** The longest layer name, and the longest text a layer holds. */
+export const NAME_MAX = 60;
+export const TEXT_MAX = 10_000;
+/** A text's weight, in hundreds. */
+export const WEIGHT_RANGE = { min: 100, max: 900 } as const;
+
 export const finite = z.number().finite();
 export const positive = finite.positive();
 export const nonNegative = finite.nonnegative();
@@ -132,10 +140,10 @@ export const shapeFields = {
 
 /** A text's own fields (a text layer's, and its motion steps' poses). */
 export const textFields = {
-  text: z.string().max(10_000),
+  text: z.string().max(TEXT_MAX),
   font: FontKeySchema,
   size: positive,
-  weight: z.number().int().min(100).max(900),
+  weight: z.number().int().min(WEIGHT_RANGE.min).max(WEIGHT_RANGE.max),
   italic: z.boolean(),
   align: z.enum(['left', 'center', 'right']),
   lineHeight: positive,

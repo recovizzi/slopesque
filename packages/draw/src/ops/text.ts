@@ -5,18 +5,15 @@
 // centre accordingly (through its rotation, scale and flips).
 import { estimateText, type TextMeasure } from '../geometry/bounds.js';
 import { anchoredTransform } from '../geometry/text.js';
+import { TEXT_MAX, WEIGHT_RANGE } from '../schema/parts.js';
 import type { DrawDocument, Id, TextLayer, Transform } from '../types.js';
 import { updateLayer, updateLayers } from '../layer-update.js';
-
-/** The longest text a layer holds (the schema's limit). */
-export const TEXT_MAX = 10_000;
 
 export type TextStyle = Pick<TextLayer, 'font' | 'size' | 'weight' | 'italic' | 'align' | 'lineHeight'>;
 export type TextPatch = Partial<TextStyle & { text: string }>;
 
 const KEYS = ['text', 'font', 'size', 'weight', 'italic', 'align', 'lineHeight'] as const;
 const SIZE = { min: 1, max: 2000 };
-const WEIGHT = { min: 100, max: 900 };
 
 /** The patch, cleaned (the text cut at TEXT_MAX, numbers finite and in range); the same layer when it changes
  *  nothing. */
@@ -28,7 +25,7 @@ function patched(l: TextLayer, p: TextPatch): TextLayer {
   if (p.align !== undefined) next.align = p.align;
   if (p.size !== undefined && Number.isFinite(p.size)) next.size = Math.min(SIZE.max, Math.max(SIZE.min, p.size));
   if (p.weight !== undefined && Number.isFinite(p.weight))
-    next.weight = Math.round(Math.min(WEIGHT.max, Math.max(WEIGHT.min, p.weight)) / 100) * 100;
+    next.weight = Math.round(Math.min(WEIGHT_RANGE.max, Math.max(WEIGHT_RANGE.min, p.weight)) / 100) * 100;
   if (p.lineHeight !== undefined && Number.isFinite(p.lineHeight) && p.lineHeight > 0) next.lineHeight = p.lineHeight;
   return KEYS.every(k => next[k] === l[k]) ? l : next;
 }
