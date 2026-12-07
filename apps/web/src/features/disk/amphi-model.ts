@@ -2,7 +2,7 @@
 // COLS columns of seats, in the disk's 240 × 130 viewBox (model.ts), so the layout doesn't change. The host picks a
 // column 0 (left end) … COLS − 1 (right end), each candidate a free seat: a row 0 (nearest the centre) … ROWS − 1, a
 // seat the number column × ROWS + row (the engines' seatOf). Drawn after the examples of temp/hemicycle*.svg.
-import { colOf, COLS, rowOf, ROWS, seatOf } from '@slopesque/engines';
+import { Disk } from '@slopesque/engines';
 import { clamp, CX, CY, f, point } from './model';
 
 // radii and sizes in viewBox units: the first row's inner radius, a seat's depth, a row's pitch, the gap between two
@@ -12,10 +12,10 @@ const DEPTH = 6.2;
 const PITCH = 7.6;
 const GAP = 1.1;
 const ROUND = 1.3;
-const R_OUT = R_IN + (ROWS - 1) * PITCH + DEPTH;
+const R_OUT = R_IN + (Disk.ROWS - 1) * PITCH + DEPTH;
 const R_TRIBUNE = 41; // dashed arc inside the first row
 const CAP = 3; // depth of the column's ends, outside the seats
-const UNIT = 100 / COLS; // a column, on the 0..100 scale
+const UNIT = 100 / Disk.COLS; // a column, on the 0..100 scale
 
 export type AmphiPick = 'column' | 'seat' | null;
 export interface SeatMark {
@@ -53,7 +53,9 @@ export function seatPath(col: number, row: number) {
 }
 
 /** Every seat's path, by seat number (computed once). */
-export const SEAT_PATHS: string[] = Array.from({ length: COLS * ROWS }, (_, s) => seatPath(colOf(s), rowOf(s)));
+export const SEAT_PATHS: string[] = Array.from({ length: Disk.COLS * Disk.ROWS }, (_, s) =>
+  seatPath(Disk.colOf(s), Disk.rowOf(s)),
+);
 
 /** A plain annular sector between two values and two radii. */
 function sector(a: number, b: number, r0: number, r1: number) {
@@ -80,9 +82,9 @@ export function seatAt(x: number, y: number, slack: number): number | null {
     r = Math.hypot(dx, dy);
   if (dy < -4 || r < R_IN - slack || r > R_OUT + slack) return null;
   const v = (1 - Math.atan2(Math.max(dy, 0), dx) / Math.PI) * 100;
-  const col = clamp(Math.floor(v / UNIT), 0, COLS - 1);
-  const row = clamp(Math.round((r - R_IN - DEPTH / 2) / PITCH), 0, ROWS - 1);
-  return seatOf(col, row);
+  const col = clamp(Math.floor(v / UNIT), 0, Disk.COLS - 1);
+  const row = clamp(Math.round((r - R_IN - DEPTH / 2) / PITCH), 0, Disk.ROWS - 1);
+  return Disk.seatOf(col, row);
 }
 
 /** How far outside the seats a pointer still picks: a column a bit more than a seat. */
@@ -95,23 +97,23 @@ export function seatKey(
   mode: 'column' | 'seat',
   hover: number | null,
 ): { move: number } | { pick: number } | null {
-  const s = hover ?? seatOf((COLS - 1) / 2, 0);
-  let col = colOf(s),
-    row = rowOf(s);
+  const s = hover ?? Disk.seatOf((Disk.COLS - 1) / 2, 0);
+  let col = Disk.colOf(s),
+    row = Disk.rowOf(s);
   if (key === 'ArrowLeft') col--;
   else if (key === 'ArrowRight') col++;
   else if (key === 'ArrowUp' && mode === 'seat') row++;
   else if (key === 'ArrowDown' && mode === 'seat') row--;
   else if (key === 'Home') col = 0;
-  else if (key === 'End') col = COLS - 1;
+  else if (key === 'End') col = Disk.COLS - 1;
   else if (key === 'Enter' || key === ' ') return { pick: s };
   else return null;
-  return { move: seatOf(clamp(col, 0, COLS - 1), clamp(row, 0, ROWS - 1)) };
+  return { move: Disk.seatOf(clamp(col, 0, Disk.COLS - 1), clamp(row, 0, Disk.ROWS - 1)) };
 }
 
 /** What a pick on seat `s` gives: the column (host), the seat if free (candidate), or nothing. */
 export function pickOf(mode: AmphiPick, s: number, taken: Set<number>): number | null {
-  if (mode === 'column') return colOf(s);
+  if (mode === 'column') return Disk.colOf(s);
   if (mode === 'seat' && !taken.has(s)) return s;
   return null;
 }
@@ -119,12 +121,12 @@ export function pickOf(mode: AmphiPick, s: number, taken: Set<number>): number |
 /** Is seat `i` lit under the pointer (or the keyboard): its whole column (host), or itself when free (candidate)? */
 export function isHover(mode: AmphiPick, hover: number | null, i: number, taken: Set<number>) {
   if (hover === null || !mode) return false;
-  return mode === 'column' ? colOf(i) === colOf(hover) : i === hover && !taken.has(i);
+  return mode === 'column' ? Disk.colOf(i) === Disk.colOf(hover) : i === hover && !taken.has(i);
 }
 
 /** Is seat `i` in the host's column? */
 export const inColumn = (i: number, column: ColumnMark | null): column is ColumnMark =>
-  column !== null && colOf(i) === column.col;
+  column !== null && Disk.colOf(i) === column.col;
 
 /** A seat's classes: in the host's column (filled or banded), marked (a player's, mine, mine not validated), taken
  *  (can't be picked), lit. */

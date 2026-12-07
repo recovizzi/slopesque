@@ -1,7 +1,7 @@
 // Partie (the host): the Demi-disque's topic and ends, its voting mode, its answer time. A change made during a round
 // waits for its end (the server says so: « pending »). The other players read them in app/settings/GameInfo.tsx.
 import { useState } from 'react';
-import { COLS, ROUND_SECONDS } from '@slopesque/engines';
+import { Disk } from '@slopesque/engines';
 import { DISK_MODE_NAMES } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
@@ -55,14 +55,14 @@ export function DiskSettings() {
       </Field>
       <Note>
         {r.mode === 'amphi'
-          ? `L'hôte choisit une colonne de sièges (${COLS}), chaque candidat un siège libre ; perfect dans la colonne, sinon des points selon l'écart.`
+          ? `L'hôte choisit une colonne de sièges (${Disk.COLS}), chaque candidat un siège libre ; perfect dans la colonne, sinon des points selon l'écart.`
           : "Chacun place un rayon où il veut ; points selon l'angle qui le sépare de celui de l'hôte."}
       </Note>
       <Field label="Temps de réponse">
         <Select
           value={r.roundSeconds}
           onChange={v => void save({ roundSeconds: Number(v) })}
-          options={ROUND_SECONDS.map(v => ({ value: v, label: `${v} secondes` }))}
+          options={Disk.ROUND_SECONDS.map(v => ({ value: v, label: `${v} secondes` }))}
         />
       </Field>
       {note && <Note tone="pending">{note}</Note>}
