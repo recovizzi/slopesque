@@ -4,6 +4,8 @@ import { Inject, Injectable, Logger, type OnApplicationShutdown, type OnModuleIn
 import { Redis } from 'ioredis';
 import { ENV, type Env } from '../config/config.module.js';
 
+const SWEEP_MS = 60_000;
+
 type CacheState = 'ok' | 'down' | 'off';
 
 @Injectable()
@@ -11,6 +13,7 @@ export class CacheService implements OnModuleInit, OnApplicationShutdown {
   private readonly log = new Logger('Redis');
   private redis: Redis | null = null;
   private readonly memory = new Map<string, { n: number; until: number }>(); // limits without Redis
+  private nextSweep = 0;
 
   constructor(@Inject(ENV) private readonly env: Env) {}
 
@@ -70,12 +73,22 @@ export class CacheService implements OnModuleInit, OnApplicationShutdown {
     }
     const now = Date.now(),
       cur = this.memory.get(key);
+    if (now >= this.nextSweep) {
+      // a window nobody comes back to is dropped, at most once a minute
+      for (const [k, w] of this.memory) if (w.until < now) this.memory.delete(k);
+      this.nextSweep = now + SWEEP_MS;
+    }
     if (!cur || cur.until < now) {
       this.memory.set(key, { n: 1, until: now + perMs });
       return true;
     }
     cur.n++;
     return cur.n <= count;
+  }
+
+  /** The windows counted in memory (without Redis): the expired ones are swept, not kept for ever. */
+  get windows() {
+    return this.memory.size;
   }
 
   async onApplicationShutdown() {
