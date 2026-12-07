@@ -1,10 +1,11 @@
 // What an app uses from the applications mode (openspec add-personal-apps, « API des applications »):
-// - useAppMemory(appId, key, initial): as useState, a value (JSON) kept on the device — shared by the rooms, or per room
-//   when the app says `memory: 'room'` (it follows a change of room) —, found again when the panel opens, forgotten when
-//   the app closes;
-// - useAppDot(appId): sets or clears the red dot of its bubble (ignored while it is shown; cleared when it shows);
-// - appMemory(appId, key, initial): the same memory outside a component (an action started elsewhere: a chat link
-//   opened in the Navigateur).
+// - appSlot(app, key, initial, isValid): one value of the app's memory, declared once, in a module of the app: kept on
+//   the device (JSON) — shared by the rooms, or per room when the app says `memory: 'room'` (it follows a change of
+//   room) —, found again when the panel opens, forgotten when the app closes. A value read back that `isValid`
+//   refuses (an older version's, a broken one) is the initial value;
+// - useAppSlot(slot): the slot as useState, in a component; slot.get() / slot.set(v): outside a component (an action
+//   started elsewhere: a chat link opened in the Navigateur);
+// - useAppDot(appId): sets or clears the red dot of its bubble (ignored while it is shown; cleared when it shows).
 import { useSyncExternalStore } from 'react';
 import { useStore } from '../../app/store';
 import { memoryKey } from '../../lib/app-memory';
@@ -17,15 +18,41 @@ export type SetMemory<T> = (next: T | ((old: T) => T)) => void;
 const keyOf = (scope: string, room: string, appId: string, key: string) =>
   memoryKey(scope, appId, appOf(appId)?.memory === 'room' ? room : null, key);
 
-export function useAppMemory<T>(appId: string, key: string, initial: T): [T, SetMemory<T>] {
+export interface AppSlot<T> {
+  readonly app: string;
+  readonly key: string;
+  readonly initial: T;
+  /** The value as stored when it is sound: the stored object itself (it never changes between reads). */
+  readonly isValid: (raw: unknown) => raw is T;
+  /** The value now (outside a component). */
+  get(): T;
+  set(value: T): void;
+}
+
+/** One value of an app's memory. The value written is always the storage's `JSON` form of a `T`. */
+export function appSlot<T>(app: string, key: string, initial: T, isValid: (raw: unknown) => raw is T): AppSlot<T> {
+  const k = () => keyOf(useApps.getState().scope, useStore.getState().room?.room.key ?? '', app, key);
+  return {
+    app,
+    key,
+    initial,
+    isValid,
+    get: () => valueOf(snapshot(k()), initial, isValid),
+    set: value => put(k(), value),
+  };
+}
+
+const valueOf = <T>(kept: unknown, initial: T, isValid: (raw: unknown) => raw is T): T =>
+  kept !== MISSING && isValid(kept) ? kept : initial;
+
+export function useAppSlot<T>(slot: AppSlot<T>): [T, SetMemory<T>] {
   const scope = useApps(s => s.scope),
     room = useStore(s => s.room?.room.key ?? '');
-  const k = keyOf(scope, room, appId, key);
+  const k = keyOf(scope, room, slot.app, slot.key);
   const kept = useSyncExternalStore(subscribe, () => snapshot(k));
-  const value = kept === MISSING ? initial : (kept as T);
+  const value = valueOf(kept, slot.initial, slot.isValid);
   const set: SetMemory<T> = next => {
-    const old = snapshot(k),
-      base = old === MISSING ? initial : (old as T);
+    const base = valueOf(snapshot(k), slot.initial, slot.isValid);
     put(k, typeof next === 'function' ? (next as (old: T) => T)(base) : next);
   };
   return [value, set];
@@ -34,16 +61,4 @@ export function useAppMemory<T>(appId: string, key: string, initial: T): [T, Set
 /** Sets (true) or clears (false) the red dot of the app's bubble. */
 export function useAppDot(appId: string) {
   return (on = true) => useApps.getState().dot(appId, on);
-}
-
-/** An app's memory outside a component: read and written as useAppMemory does. */
-export function appMemory<T>(appId: string, key: string, initial: T) {
-  const k = () => keyOf(useApps.getState().scope, useStore.getState().room?.room.key ?? '', appId, key);
-  return {
-    get: (): T => {
-      const kept = snapshot(k());
-      return kept === MISSING ? initial : (kept as T);
-    },
-    set: (value: T) => put(k(), value),
-  };
 }

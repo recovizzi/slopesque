@@ -6,7 +6,7 @@ import { useRef, useState, type RefObject } from 'react';
 import { request } from '../../../app/net';
 import { useStore } from '../../../app/store';
 import { EmptyState } from '../../../design';
-import { useAppMemory } from '../../apps/api';
+import { useAppSlot } from '../../apps/api';
 import { useAppRequest } from '../../apps/open';
 import { DocEditor } from '../editor/DocEditor';
 import { EditBanner } from '../editor/EditBanner';
@@ -14,14 +14,15 @@ import { TEXT_PROFILE } from '../editor/profile';
 import type { DocEditorHandle } from '../editor/types';
 import { APP, SAVED, SENT } from '../model';
 import { leaveReader } from '../reader/store';
-import { draftMemory, endDocEdit, takeDocEdit, type DocEditing } from './open';
+import { DRAFT, EDITING, type DocEditing } from './memory';
+import { endDocEdit, takeDocEdit } from './open';
 
 /** Why a document sent from another room can't be saved here. */
 const ELSEWHERE = 'Ce document est dans un autre salon.';
 
 export function RichTextApp() {
   const room = useStore(s => s.room?.room.key);
-  const [editing] = useAppMemory<DocEditing | null>(APP, 'editing', null);
+  const [editing] = useAppSlot(EDITING);
   const editor = useRef<DocEditorHandle>(null);
   // an edit asked: the draft being written kept first (its keeping waits a moment after each change)
   useAppRequest(APP, r => {
@@ -69,7 +70,7 @@ function TextEditor({ room, editing, editor }: Props) {
   return (
     <DocEditor
       profile={TEXT_PROFILE}
-      draft={draftMemory()}
+      draft={DRAFT}
       handle={editor}
       action={{ editing: !!editing, block: elsewhere ? ELSEWHERE : null, busy, run: () => void send() }}
       banner={

@@ -3,27 +3,12 @@
 // then the edit is a request of the apps' API (features/apps/open.ts) the app takes (takeDocEdit): its draft set aside
 // (`aside`: it comes back after the save or the cancel) and the document in its place, as sent. Opened again while
 // its edit is open: only its time is renewed, what was changed stays.
-import type { MessageView, RichDoc } from '@slopesque/shared';
+import type { MessageView } from '@slopesque/shared';
 import { request } from '../../../app/net';
 import { useStore } from '../../../app/store';
-import { appMemory } from '../../apps/api';
 import { openApp } from '../../apps/open';
 import { APP, docDataOf, emptyDraft, type Draft } from '../model';
-
-/** The document being edited: its room and message, when it was sent, until when its save is accepted (ms, the
- *  server's clock). */
-export interface DocEditing {
-  room: string;
-  id: number;
-  at: number;
-  until: number;
-  /** The document as sent (« Annuler » asks first once it changed). */
-  original: RichDoc;
-}
-
-export const draftMemory = () => appMemory<Draft>(APP, 'draft', emptyDraft());
-export const asideMemory = () => appMemory<Draft | null>(APP, 'aside', null);
-export const editingMemory = () => appMemory<DocEditing | null>(APP, 'editing', null);
+import { ASIDE, type DocEditing, DRAFT, EDITING } from './memory';
 
 /** A document to edit: its edit (from the server's answer) and the document as sent. */
 export interface DocEditRequest {
@@ -52,16 +37,15 @@ export async function openDocEdit(m: MessageView) {
 /** The app takes an edit asked (its draft being written kept first: RichTextApp): the draft set aside (unless an edit
  *  is open already), the document in its place (unless it is the one open: what was changed stays), its edit noted. */
 export function takeDocEdit(r: DocEditRequest) {
-  const editing = editingMemory(),
-    now = editing.get();
-  if (!now) asideMemory().set(draftMemory().get());
-  if (now?.room !== r.editing.room || now.id !== r.editing.id) draftMemory().set(r.draft);
-  editing.set(r.editing);
+  const now = EDITING.get();
+  if (!now) ASIDE.set(DRAFT.get());
+  if (now?.room !== r.editing.room || now.id !== r.editing.id) DRAFT.set(r.draft);
+  EDITING.set(r.editing);
 }
 
 /** The edit is over (saved, cancelled, its message gone): the draft set aside comes back. */
 export function endDocEdit() {
-  draftMemory().set(asideMemory().get() ?? emptyDraft());
-  asideMemory().set(null);
-  editingMemory().set(null);
+  DRAFT.set(ASIDE.get() ?? emptyDraft());
+  ASIDE.set(null);
+  EDITING.set(null);
 }

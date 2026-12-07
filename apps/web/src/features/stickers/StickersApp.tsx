@@ -7,12 +7,13 @@ import { useRef, useState, type ClipboardEvent } from 'react';
 import { LIBRARY_LIMITS, type EmojiView, type StickerView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
 import { Button, DropZone, EmptyState, FileInput, Note, ScrollArea, Tabs, TextInput, cls } from '../../design';
-import { useAppMemory } from '../apps/api';
+import { useAppSlot } from '../apps/api';
 import { useAppRequest } from '../apps/open';
 import { removeItem, renameEmoji } from './actions';
 import { asksFirst, LibraryConfirm, type ConfirmAsked } from './Confirms';
 import { EmojiGrid, StickerGrid } from './Grids';
-import { FIRST_SORTS, pastedImages, sortLibrary, type Sorts } from './model';
+import { DETAIL, SORT, TAB } from './memory';
+import { pastedImages, sortLibrary } from './model';
 import { APP, type LibraryTab } from './open';
 import { blocked, ReviewFoot, ReviewList } from './Review';
 import { EmojiSheet, StickerSheet } from './Sheets';
@@ -36,9 +37,9 @@ export function StickersApp() {
     members = useStore(s => s.room?.members),
     me = useStore(s => s.account?.id ?? ''),
     online = useStore(s => s.conn === 'ok');
-  const [tab, setTab] = useAppMemory<LibraryTab>(APP, 'tab', 'stickers'),
-    [sorts, setSorts] = useAppMemory<Sorts>(APP, 'sort', FIRST_SORTS),
-    [detail, setDetail] = useAppMemory<string | null>(APP, 'detail', null);
+  const [tab, setTab] = useAppSlot(TAB),
+    [sorts, setSorts] = useAppSlot(SORT),
+    [detail, setDetail] = useAppSlot(DETAIL);
   const [query, setQuery] = useState(''),
     [renaming, setRenaming] = useState<{ name: string; error: string } | null>(null),
     [asked, setAsked] = useState<ConfirmAsked | null>(null),

@@ -15,7 +15,7 @@ import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { cssVars, IconButton, Note } from '../../design';
 import { hostOf, readAddress } from '../../lib/address';
-import { useAppMemory } from '../apps/api';
+import { useAppSlot } from '../apps/api';
 import { useAppRequest } from '../apps/open';
 import { appColor, appOf } from '../apps/registry';
 import { useBookmarks, MAX_BOOKMARKS } from './bookmarks';
@@ -23,8 +23,9 @@ import { AddressField } from './AddressField';
 import { BrowserFailure, BrowserHome } from './BrowserParts';
 import { SitesCard, TrackingCard } from './BrowserNotices';
 import { askBypass, bypassReady, useBypass } from './bypass';
-import { canBack, canForward, EMPTY_STACK, readStack, type NavStack } from './history';
-import { APP, askOnce } from './open';
+import { canBack, canForward } from './history';
+import { askOnce } from './open';
+import { APP, ASKED, BYPASS_CARD_HIDDEN, BYPASS_OFFERED, HISTORY, TRACKING_CARD_HIDDEN } from './memory';
 import { useSiteFrame } from './site-frame';
 import { usePanelTab, useTrackState } from './tracking';
 
@@ -50,17 +51,16 @@ export function BrowserApp() {
   // the access to every site: `none` where its rule can't be (out of a tab, out of the extension)
   const sites = track === 'none' ? 'none' : bypass ? 'on' : 'off';
   const [bookmarks, setBookmarks] = useBookmarks(),
-    [kept, setHistory] = useAppMemory<NavStack>(APP, 'history', EMPTY_STACK),
-    [asked, setAsked] = useAppMemory(APP, 'asked', false),
-    [hidden, setHidden] = useAppMemory(APP, 'trackingCardHidden', false),
-    [offered, setOffered] = useAppMemory(APP, 'bypassOffered', false),
-    [sitesHidden, setSitesHidden] = useAppMemory(APP, 'bypassCardHidden', false);
+    [history, setHistory] = useAppSlot(HISTORY),
+    [asked, setAsked] = useAppSlot(ASKED),
+    [hidden, setHidden] = useAppSlot(TRACKING_CARD_HIDDEN),
+    [offered, setOffered] = useAppSlot(BYPASS_OFFERED),
+    [sitesHidden, setSitesHidden] = useAppSlot(BYPASS_CARD_HIDDEN);
   const [reloaded, setReloaded] = useState(0); // each Recharger: the address field shows the page's again
   const [recalled, setRecalled] = useState(false); // the card asked for by Partager, blocked
   const [message, setMessage] = useState<string | null>(null);
   const shareButton = useRef<HTMLButtonElement>(null),
     addressField = useRef<HTMLInputElement>(null);
-  const history = readStack(kept);
   const { frame, shown, failure, begin, reload, go } = useSiteFrame({
     track,
     bypass,
