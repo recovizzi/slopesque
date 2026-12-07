@@ -8,11 +8,9 @@ import { changeSpeed, setDelays } from './delays.js';
 import { clearSpan, makeAnimated, setSpan } from './still.js';
 import { animated, framesLayer, ids, withText } from './test-support.js';
 import {
-  frameAtTime,
   frameIndex,
   frameRange,
   importDelay,
-  isAnimated,
   orderedFrames,
   spanIndices,
   stepFrame,
@@ -31,8 +29,6 @@ describe('reading the timeline', () => {
   it('orders a selection, takes a range from one key to another in either order, steps with a loop', () => {
     const d = animated(5);
     const [f1, f2, f3, f4, f5] = ids(d);
-    expect(isAnimated(d)).toBe(true);
-    expect(isAnimated(blank())).toBe(false);
     expect(frameIndex(d, f3)).toBe(2);
     expect(frameIndex(d, 'x')).toBe(-1);
     expect(orderedFrames(d, [f4, 'x', f1, f4])).toEqual([f1, f4]);
@@ -45,16 +41,13 @@ describe('reading the timeline', () => {
     expect(stepFrame(d, 'x', 1)).toBeNull();
   });
 
-  it('adds the delays up and finds the frame shown at a time, looping', () => {
+  it('adds the delays up', () => {
     let d = animated(3);
-    const [a, b, c] = ids(d);
+    const [a, b] = ids(d);
     d = ok(setDelays(d, [b], 250, FULL_PROFILE));
     expect(totalMs(d)).toBe(450);
     expect(totalMs(d, [a, b])).toBe(350);
     expect(totalMs(blank())).toBe(0);
-    expect([0, 99, 100, 349, 350, 449, 450, 1000].map(t => frameAtTime(d, t))).toEqual([a, a, b, b, c, c, a, b]);
-    expect(frameAtTime(d, -1)).toBe(c);
-    expect(frameAtTime(blank(), 10)).toBeNull();
   });
 
   it('shows a layer on its span only, hidden never, a still layer always', () => {

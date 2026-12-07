@@ -7,11 +7,11 @@
 // (`recentreInk`: its points shifted, its origin moved as much, nothing moves on the canvas).
 import { newId } from '../ids.js';
 import { makeInk } from '../layers.js';
-import { layerBounds, localBounds } from '../geometry/bounds.js';
+import { localBounds } from '../geometry/bounds.js';
 import { applyLinear, applyMatrix, invertMatrix, layerMatrix, transformAt } from '../geometry/matrix.js';
 import { inkPolygon, polygonHit, shiftInkStroke } from '../geometry/outline.js';
 import type { EditorProfile } from '../profile.js';
-import type { DrawDocument, Id, InkLayer, InkStroke, Layer, MaskStroke, Pt, Rect, Rgba } from '../types.js';
+import type { DrawDocument, Id, InkLayer, InkStroke, Layer, MaskStroke, Pt, Rgba } from '../types.js';
 import { addLayer } from './layers.js';
 import { layerById, updateLayer, type OpResult } from './common.js';
 
@@ -142,10 +142,4 @@ export function inkStrokeAt(l: InkLayer, p: Pt, tolerance = 4): Id | null {
   for (let i = l.strokes.length - 1; i >= 0; i--)
     if (polygonHit(inkPolygon(l.strokes[i]), local, tol)) return l.strokes[i].id;
   return null;
-}
-
-/** One stroke's box on the canvas (its outline's; null: unknown stroke or no outline). */
-export function inkStrokeBounds(l: InkLayer, stroke: Id): Rect | null {
-  const s = l.strokes.find(x => x.id === stroke);
-  return s ? layerBounds({ ...l, strokes: [s] }) : null;
 }

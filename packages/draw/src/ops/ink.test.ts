@@ -7,7 +7,6 @@ import { setLocked, setTransform } from './layers.js';
 import {
   addInkStroke,
   inkStrokeAt,
-  inkStrokeBounds,
   moveInkStroke,
   recentreInk,
   recolourInkStroke,
@@ -22,6 +21,12 @@ const zig = (x: number, y: number): NewInkStroke => ({
   smoothing: 0.5,
   thinning: 0.55,
 });
+
+/** One stroke's box on the canvas (its outline's; null: unknown stroke). */
+const inkStrokeBounds = (l: InkLayer, stroke: string): Rect | null => {
+  const s = l.strokes.find(x => x.id === stroke);
+  return s ? layerBounds({ ...l, strokes: [s] }) : null;
+};
 
 function draw(doc: DrawDocument, s: NewInkStroke, layer: string | null = null, fresh = false) {
   const r = addInkStroke(doc, s, { layer, fresh }, FULL_PROFILE);

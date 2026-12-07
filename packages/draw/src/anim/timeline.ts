@@ -6,9 +6,6 @@ import { clampDelay, type AnimLimits } from '../profile.js';
 import type { Refusal } from '../ops/common.js';
 import type { DrawDocument, Frame, Id, Layer } from '../types.js';
 
-/** Animated: the document has a timeline (one frame or more). */
-export const isAnimated = (doc: DrawDocument) => doc.timeline !== null;
-
 export const framesOf = (doc: DrawDocument): readonly Frame[] => doc.timeline?.frames ?? [];
 
 /** The frame's place in the timeline (-1: none). */
@@ -46,19 +43,6 @@ export function stepFrame(doc: DrawDocument, id: Id, delta: number): Id | null {
 export function totalMs(doc: DrawDocument, ids?: readonly Id[]): number {
   const set = ids && new Set(ids);
   return framesOf(doc).reduce((t, f) => (set && !set.has(f.id) ? t : t + f.ms), 0);
-}
-
-/** The frame shown `ms` after the start, the timeline looping (the first one for a still document: null). */
-export function frameAtTime(doc: DrawDocument, ms: number): Id | null {
-  const frames = framesOf(doc);
-  const total = totalMs(doc);
-  if (!frames.length || !(total > 0)) return frames[0]?.id ?? null;
-  let t = ((Math.floor(ms) % total) + total) % total;
-  for (const f of frames) {
-    if (t < f.ms) return f.id;
-    t -= f.ms;
-  }
-  return frames[frames.length - 1].id;
 }
 
 /** Where a layer is visible, as frame indices: 'all', 'none' (an empty span), or its bounds (included). */

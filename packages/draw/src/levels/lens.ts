@@ -76,21 +76,6 @@ export function deepestLevel(doc: DrawDocument, path: LevelPath): LevelPath {
   return n === path.length ? path : path.slice(0, n);
 }
 
-/** Where a layer lives: the path of the level holding it (null: no such layer in the tree). */
-export function levelOfLayer(doc: DrawDocument, id: Id): LevelPath | null {
-  const find = (layers: readonly Layer[], path: Id[]): Id[] | null => {
-    for (const l of layers) {
-      if (l.id === id) return path;
-      if (l.kind === 'comp') {
-        const p = find(l.layers, [...path, l.id]);
-        if (p) return p;
-      }
-    }
-    return null;
-  };
-  return find(doc.layers, []);
-}
-
 /** `layers` with the composition at `path` (from them) through `f`; the same list when it gives the same one. */
 function replaceComp(layers: Layer[], path: LevelPath, f: (c: CompLayer) => CompLayer): Layer[] {
   const i = layers.findIndex(l => l.id === path[0]);

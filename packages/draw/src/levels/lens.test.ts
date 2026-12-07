@@ -16,7 +16,7 @@ import type { OpResult } from '../ops/common.js';
 import { recolour, setColour } from '../ops/paint.js';
 import { FULL_PROFILE } from '../profile.js';
 import type { CompLayer, DrawDocument, Layer } from '../types.js';
-import { compAt, deepestLevel, levelOfLayer, levelView, withinLevel, writeLevel } from './lens.js';
+import { compAt, deepestLevel, levelView, withinLevel, writeLevel } from './lens.js';
 import { comp, nested, rect } from './test-support.js';
 import { countLayers } from './tree.js';
 
@@ -45,12 +45,8 @@ describe('levelView', () => {
     expect(levelView(doc, [doc.layers[0].id])).toBeNull(); // not a composition
   });
 
-  it('where a layer lives; the deepest level of a path that still exists', () => {
+  it('the deepest level of a path that still exists', () => {
     const { doc, path } = nested(3);
-    const deep = compAt(doc, path)!.layers[0];
-    expect(levelOfLayer(doc, deep.id)).toEqual(path);
-    expect(levelOfLayer(doc, doc.layers[0].id)).toEqual([]);
-    expect(levelOfLayer(doc, 'nobody')).toBeNull();
     expect(deepestLevel(doc, path)).toBe(path);
     expect(deepestLevel(doc, [path[0], 'gone', path[2]])).toEqual([path[0]]);
     expect(deepestLevel(doc, ['gone'])).toEqual([]);

@@ -51,9 +51,6 @@ export function updateLayers(doc: DrawDocument, f: (l: Layer) => Layer): DrawDoc
   return changed ? { ...doc, layers } : doc;
 }
 
-/** A layer whose content may change: not locked. */
-export const editable = (l: Layer) => !l.locked;
-
 /** The layers `ids` replaced by `layer`, put where the topmost of them was. */
 export function replaceLayers(doc: DrawDocument, ids: readonly Id[], layer: Layer): DrawDocument {
   const top = doc.layers.findLastIndex(l => ids.includes(l.id));
