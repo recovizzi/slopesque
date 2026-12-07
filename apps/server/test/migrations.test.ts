@@ -2,24 +2,15 @@
 // one for this connection only, which stays untouched). Needs the development services (`pnpm services:up`); skipped
 // with a message when Postgres can't be reached.
 import { readFileSync } from 'node:fs';
-import net from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import postgres from 'postgres';
 import { activityChoice } from '@slopesque/shared';
 import { loadEnv } from '../src/config/env.js';
+import { dbUp } from './support/server.js';
 
-const up = await new Promise<boolean>(res => {
-  const s = net
-    .connect(23432, 'localhost')
-    .on('connect', () => {
-      s.destroy();
-      res(true);
-    })
-    .on('error', () => res(false));
-});
 const migration = (name: string) => readFileSync(new URL(`../drizzle/${name}.sql`, import.meta.url), 'utf8');
 
-describe.skipIf(!up)('data migrations', () => {
+describe.skipIf(!dbUp)('data migrations', () => {
   let sql: postgres.Sql;
   beforeAll(() => {
     sql = postgres(loadEnv().DATABASE_URL, { max: 1, onnotice: () => {} });

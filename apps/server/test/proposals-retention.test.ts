@@ -3,19 +3,23 @@
 // its image freed by the same run's media sweep; a younger one stays; a click on the purged one reads « plus disponible ».
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RETENTION } from '@slopesque/shared';
-import { dbUp } from './richtext-harness.js';
-import { doc, media, p, t } from './richtext-fixtures.js';
-import { proposalsHarness } from './proposals-harness.js';
+import { dbUp, startServer, type Server } from './support/server.js';
+import { upload } from './support/media.js';
+import { doc, media, p, t } from './support/richtext-fixtures.js';
+import { proposals } from './support/proposals.js';
 
-const h = proposalsHarness(23208);
-const { sql, room, publish, refusal, value, aged, admin, upload } = h;
+let srv: Server;
+const { room, publish, refusal, value, aged } = proposals(() => srv);
+const sql = () => srv.db;
 
 const count = async (table: 'proposal_ratings' | 'proposal_media', id: number) =>
   Number((await sql()`select count(*) as n from ${sql()(table)} where proposal_id = ${id}`)[0]!.n);
 
 describe.skipIf(!dbUp)('Propositions: 30 days of life', () => {
-  beforeAll(h.start, 20_000);
-  afterAll(h.stop);
+  beforeAll(async () => {
+    srv = await startServer();
+  });
+  afterAll(() => srv?.stop());
 
   it('is 30 days', () => expect(RETENTION.proposals).toBe(30 * 24 * 3600_000));
 
@@ -35,7 +39,7 @@ describe.skipIf(!dbUp)('Propositions: 30 days of life', () => {
     await aged(old, RETENTION.proposals + 3600_000);
     await aged(young, RETENTION.proposals - 3600_000);
 
-    expect(admin('purge:run')).toContain('1 proposition(s)');
+    expect(await srv.admin('purge:run')).toContain('1 proposition(s)');
 
     expect(await sql()`select id from proposals where id in ${sql()([old, young])}`).toEqual([{ id: young }]);
     expect([await count('proposal_ratings', old), await count('proposal_media', old)]).toEqual([0, 0]);
@@ -45,5 +49,5 @@ describe.skipIf(!dbUp)('Propositions: 30 days of life', () => {
     // a click on the purged one's line, a moment later
     expect(await refusal(max, 'proposal:get', { id: old })).toBe("Cette proposition n'est plus disponible.");
     expect((await value<{ id: number }>(max, 'proposal:get', { id: young })).id).toBe(young);
-  }, 30_000);
+  });
 });

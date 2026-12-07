@@ -1,82 +1,29 @@
 // Commands over the real server: /hote refused while the host is here, a vote (accepted when everyone voted), /activity
 // by the host, the social credit (never to oneself, said in the chat), the votes left open by a restart cancelled.
-import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import net from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { io, type Socket } from 'socket.io-client';
-import { newCode } from '@slopesque/engines';
-import { nextEvent } from './helpers.js';
-import { PROTOCOL_VERSION, type Ack, type RoomState } from '@slopesque/shared';
+import type { Socket } from 'socket.io-client';
+import type { RoomState } from '@slopesque/shared';
+import { ask, dbUp, nextEvent, startServer, strongCode, type Server } from './support/server.js';
 
-const PORT = 23196 + Number(process.env.TEST_PORT_OFFSET ?? 0),
-  URL = `http://localhost:${PORT}`;
-const up = await new Promise<boolean>(res => {
-  const s = net
-    .connect(23432, 'localhost')
-    .on('connect', () => {
-      s.destroy();
-      res(true);
-    })
-    .on('error', () => res(false));
-});
-const env = {
-  ...process.env,
-  PORT: String(PORT),
-  PUBLIC_URL: URL,
-  LOG_LEVEL: 'warn',
-  CODE_ATTEMPTS_PER_MINUTE: '1000',
-};
-let server: ChildProcess | null = null;
-const start = async () => {
-  server = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
-  for (let i = 0; i < 50; i++) {
-    try {
-      if ((await fetch(`${URL}/api/health`)).ok) return;
-    } catch {
-      /* starting */
-    }
-    await new Promise(r => setTimeout(r, 200));
-  }
-};
-const stop = async () => {
-  const s = server;
-  server = null;
-  s?.kill();
-  if (s) await new Promise(r => s.once('exit', r));
-};
-const ask = <T>(s: Socket, ev: string, body: unknown = {}) => s.emitWithAck(ev, body) as Promise<Ack<T>>;
-const connect = async (code: string) => {
-  const s = io(URL, {
-    auth: { code, protocol: PROTOCOL_VERSION, version: '0.1.0' },
-    transports: ['websocket'],
-    forceNew: true,
-    reconnection: false,
-  });
-  await new Promise(r => s.once('hello', r));
-  return s;
-};
+let srv: Server;
+const connect = async (code: string) => (await srv.player({ code })).s;
 
-describe.skipIf(!up)('commands and votes', () => {
+describe.skipIf(!dbUp)('commands and votes', () => {
   let key = '';
-  const codes = [newCode(), newCode(), newCode()];
+  const codes = [strongCode(), strongCode(), strongCode()];
   const ids: string[] = [];
   let a: Socket, b: Socket, c: Socket;
   beforeAll(async () => {
-    await start();
-    key = execFileSync(process.execPath, ['dist/admin.js', 'rooms:create'], { env, encoding: 'utf8' }).match(
-      /[A-Z0-9]{4}-[A-Z0-9]{4}/,
-    )![0];
+    srv = await startServer();
+    key = await srv.room();
     [a, b, c] = (await Promise.all(codes.map(connect))) as [Socket, Socket, Socket];
     for (const s of [a, b, c]) {
       const j = await ask<RoomState>(s, 'room:join', { key, after: null });
       if (!j.ok) throw new Error(j.error);
       ids.push(j.value.me);
     }
-  }, 20_000);
-  afterAll(async () => {
-    for (const s of [a, b, c]) s?.close();
-    await stop();
   });
+  afterAll(() => srv?.stop());
 
   it('/hote while the host is here: refused, to the asker only; the host gives the role', async () => {
     const said = nextEvent(c, 'message');
@@ -176,12 +123,11 @@ describe.skipIf(!up)('commands and votes', () => {
     await ask(a, 'activity:choose', { choice: { activity: 'wheel' } });
     const id = (await opened).message.id as number;
     for (const s of [a, b, c]) s.close();
-    await stop();
-    await start();
+    await srv.restart();
     a = await connect(codes[0]!);
     const j = await ask<RoomState>(a, 'room:join', { key, after: null });
     if (!j.ok) throw new Error(j.error);
     expect(j.value.chat.messages.find(m => m.id === id)?.data).toMatchObject({ vote: { result: 'cancelled' } });
     expect(j.value.chat.messages.at(-1)?.text).toBe('Le serveur a redémarré : vote annulé.');
-  }, 20_000);
+  });
 });

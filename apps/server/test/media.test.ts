@@ -1,98 +1,28 @@
 // Pictures over the real server: one copy per (usage, file), the old profile photo deleted at once, GIFs without a key.
-import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import net from 'node:net';
 import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { io, type Socket } from 'socket.io-client';
+import type { Socket } from 'socket.io-client';
 import sharp from 'sharp';
-import { newCode } from '@slopesque/engines';
-import {
-  PROTOCOL_VERSION,
-  type Ack,
-  type GifPage,
-  type RoomState,
-  type SequencedEvent,
-  type UploadResult,
-} from '@slopesque/shared';
+import type { GifPage, SequencedEvent, UploadResult } from '@slopesque/shared';
+import { ask, dbUp, dial, greeted, nextEvent, startServer, type Server } from './support/server.js';
+import { send } from './support/media.js';
 
-const PORT = 23197 + Number(process.env.TEST_PORT_OFFSET ?? 0),
-  URL = `http://localhost:${PORT}`;
-const up = await new Promise<boolean>(res => {
-  const s = net
-    .connect(23432, 'localhost')
-    .on('connect', () => {
-      s.destroy();
-      res(true);
-    })
-    .on('error', () => res(false));
-});
-const env = {
-  ...process.env,
-  PORT: String(PORT),
-  PUBLIC_URL: URL,
-  LOG_LEVEL: 'warn',
-  CODE_ATTEMPTS_PER_MINUTE: '1000',
-  KLIPY_API_KEY: '',
-  GIPHY_API_KEY: '',
-  KLIPY_API_KEY_WITH_AD: '',
-};
-let server: ChildProcess;
-const admin = (...args: string[]) =>
-  execFileSync(process.execPath, ['dist/admin.js', ...args], { env, encoding: 'utf8' });
-const ask = <T>(s: Socket, ev: string, body: unknown = {}) => s.emitWithAck(ev, body) as Promise<Ack<T>>;
-const nextEvent = (s: Socket, type: string) =>
-  new Promise<SequencedEvent>(res => {
-    const f = (e: SequencedEvent) => {
-      if (e.type === type) {
-        s.off('event', f);
-        res(e);
-      }
-    };
-    s.on('event', f);
-  });
+let srv: Server;
 const png = (r: number, g: number, b: number, w = 900, h = 600) =>
   sharp({ create: { width: w, height: h, channels: 3, background: { r, g, b } } })
     .png()
     .toBuffer();
 
-async function send(s: Socket, usage: string, body: Buffer) {
-  const t = await ask<{ ticket: string; url: string }>(s, 'media:ticket', { usage });
-  if (!t.ok) throw new Error(t.error);
-  return (await (
-    await fetch(t.value.url, {
-      method: 'POST',
-      headers: { 'x-ticket': t.value.ticket, 'content-type': 'image/png' },
-      body,
-    })
-  ).json()) as UploadResult;
-}
-
-describe.skipIf(!up)('pictures', () => {
+describe.skipIf(!dbUp)('pictures', () => {
   let s: Socket;
   beforeAll(async () => {
-    server = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
-    for (let i = 0; i < 50; i++) {
-      try {
-        if ((await fetch(`${URL}/api/health`)).ok) break;
-      } catch {
-        /* starting */
-      }
-      await new Promise(r => setTimeout(r, 200));
-    }
-    const key = admin('rooms:create').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)![0];
-    s = io(URL, {
-      auth: { code: newCode(), protocol: PROTOCOL_VERSION, version: '0.1.0' },
-      transports: ['websocket'],
-      forceNew: true,
-    });
-    await new Promise(r => s.once('hello', r));
-    const j = await ask<RoomState>(s, 'room:join', { key, after: null });
-    expect(j.ok).toBe(true);
-  }, 20_000);
-  afterAll(() => {
-    s?.close();
-    server?.kill();
+    // no GIF key: the window says why
+    srv = await startServer({ env: { KLIPY_API_KEY: '', GIPHY_API_KEY: '', KLIPY_API_KEY_WITH_AD: '' } });
+    const me = await srv.player({ join: await srv.room() });
+    expect(me.state).not.toBeNull(); // joined
+    s = me.s;
   });
+  afterAll(() => srv?.stop());
 
   it('converts by usage, keeps one copy per file and usage', async () => {
     const file = await png(
@@ -126,12 +56,8 @@ describe.skipIf(!up)('pictures', () => {
       .toBuffer();
     expect(big.length).toBeGreaterThan(15 * 1024 * 1024);
     const sizes: Record<string, number> = {};
-    const other = io(URL, {
-      auth: { code: newCode(), protocol: PROTOCOL_VERSION, version: '0.1.0' },
-      transports: ['websocket'],
-      forceNew: true,
-    }); // its own upload limit
-    await new Promise(r => other.once('hello', r));
+    const other = dial(srv.URL); // its own upload limit
+    await greeted(other);
     for (const usage of ['chat', 'sticker', 'emoji', 'photo']) {
       const r = await send(other, usage, big);
       if (!r.ok) throw new Error(r.error);
@@ -142,7 +68,7 @@ describe.skipIf(!up)('pictures', () => {
     expect(sizes.emoji!).toBeLessThanOrEqual(24_000);
     expect(sizes.photo!).toBeLessThanOrEqual(32_000);
     other.close();
-  }, 120_000);
+  }, 120_000); // four conversions of a picture over 15 MB
 
   it('an upload is good only for the usage of its ticket; a ticket is used once', async () => {
     const r = await send(s, 'photo', await png(1, 2, 3));

@@ -4,13 +4,14 @@
 // images of the `proposal` usage kept while shown and freed after (the sweep: `purge:run`), the admin console.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { mentionsMe, type MessageView, type ProposalEvent, type ProposalView } from '@slopesque/shared';
-import { nextEvent } from './helpers.js';
-import { dbUp } from './richtext-harness.js';
-import { at, doc, media, net10, p, t } from './richtext-fixtures.js';
-import { proposalsHarness } from './proposals-harness.js';
+import { ask, CONSOLE_MS, dbUp, fakeIp, nextEvent, startServer, type Server } from './support/server.js';
+import { sticker, upload } from './support/media.js';
+import { at, doc, media, p, t } from './support/richtext-fixtures.js';
+import { proposals } from './support/proposals.js';
 
-const h = proposalsHarness(23207);
-const { URL, sql, room, publish, refusal, value, nextProposal, aged, admin, upload, sticker, ask } = h;
+let srv: Server;
+const { room, publish, refusal, value, nextProposal, aged } = proposals(() => srv);
+const sql = () => srv.db;
 
 const isRemoved =
   (id: number) =>
@@ -20,9 +21,9 @@ const lineEvent = (s: Parameters<typeof nextEvent>[0]) =>
   nextEvent(s, 'message', e => e.message.kind === 'proposal').then(e => e.message);
 const unread = async (code: string, key: string, since: number) =>
   (await (
-    await fetch(`${URL}/api/unread`, {
+    await fetch(`${srv.URL}/api/unread`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-forwarded-for': net10() },
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': fakeIp() },
       body: JSON.stringify({ code, room: key, since }),
     })
   ).json()) as unknown;
@@ -33,8 +34,10 @@ const lastId = async (key: string) =>
 const exists = async (mediaId: string) => (await sql()`select 1 from media where id = ${mediaId}`).length > 0;
 
 describe.skipIf(!dbUp)('Propositions: the chat line, the window, the images, the console', () => {
-  beforeAll(h.start, 20_000);
-  afterAll(h.stop);
+  beforeAll(async () => {
+    srv = await startServer();
+  });
+  afterAll(() => srv?.stop());
 
   it('a line of its author in the chat: its title, each member mentioned once, counted and notifying', async () => {
     const {
@@ -145,21 +148,21 @@ describe.skipIf(!dbUp)('Propositions: the chat line, the window, the images, the
     // the sticker removed from the room: still shown in the proposition
     expect((await ask(lea.s, 'sticker:remove', { id: st.id })).ok).toBe(true);
     await sql()`update media set created_at = now() - interval '2 hours' where id in ${sql()([img.id, draft.id, stMedia])}`;
-    admin('purge:run');
+    await srv.admin('purge:run');
     expect([await exists(img.id), await exists(stMedia), await exists(draft.id)]).toEqual([true, true, true]);
     const full = await value<ProposalView>(lea, 'proposal:get', { id });
-    expect(full.pictures[img.id]).toMatchObject({ src: `${URL}/media/${img.id}` });
-    expect(full.pictures[st.id]).toMatchObject({ src: `${URL}/media/${stMedia}`, full: null });
-    expect((await fetch(`${URL}/media/${stMedia}`)).ok).toBe(true);
+    expect(full.pictures[img.id]).toMatchObject({ src: `${srv.URL}/media/${img.id}` });
+    expect(full.pictures[st.id]).toMatchObject({ src: `${srv.URL}/media/${stMedia}`, full: null });
+    expect((await fetch(`${srv.URL}/media/${stMedia}`)).ok).toBe(true);
     // a draft's image goes after its 7 days
     await sql()`update media set expires_at = now() - interval '1 minute' where id = ${draft.id}`;
-    admin('purge:run');
+    await srv.admin('purge:run');
     expect(await exists(draft.id)).toBe(false);
     // the proposition deleted: its image and its sticker (nothing else shows them) go at the next sweep
     expect(await value(lea, 'proposal:delete', { id })).toBeNull();
-    admin('purge:run');
+    await srv.admin('purge:run');
     expect([await exists(img.id), await exists(stMedia)]).toEqual([false, false]);
-  }, 30_000); // the console started several times
+  });
 
   it('the console lists a room’s propositions and deletes one at any time, live for the room', async () => {
     const {
@@ -169,20 +172,22 @@ describe.skipIf(!dbUp)('Propositions: the chat line, the window, the images, the
     const id = await publish(lea, doc('Vieille idée', p(t('x'))));
     await value(max, 'proposal:rate', { id, value: 5 });
     await aged(id, 24 * 3600_000);
-    const listed = admin('proposals:list', key);
+    const listed = await srv.admin('proposals:list', key);
     expect(listed).toContain(`${id}  « Vieille idée »  Léa`);
     expect(listed).toContain('1 avis');
-    expect(admin('proposals:delete', String(id))).toContain('Annulé.'); // no terminal, no --yes
+    expect(await srv.admin('proposals:delete', String(id))).toContain('Annulé.'); // no terminal, no --yes
     expect(await sql()`select 1 from proposals where id = ${id}`).toHaveLength(1);
-    const removed = nextProposal(max.s, isRemoved(id)),
-      lineGone = nextEvent(max.s, 'message-removed');
-    expect(admin('proposals:delete', String(id), '--yes')).toContain('Proposition supprimée');
+    const removed = nextProposal(max.s, isRemoved(id), CONSOLE_MS), // the events come from the console's deletion
+      lineGone = nextEvent(max.s, 'message-removed', () => true, CONSOLE_MS);
+    expect(await srv.admin('proposals:delete', String(id), '--yes')).toContain('Proposition supprimée');
     await removed;
     await lineGone;
     expect(await sql()`select 1 from proposals where id = ${id}`).toHaveLength(0);
     expect(
       await sql()`select 1 from admin_log where command = 'proposals:delete' and target = ${String(id)}`,
     ).toHaveLength(1);
-    expect(admin('proposals:delete', String(id), '--yes')).toContain('Aucune proposition avec cet identifiant.');
-  }, 30_000); // the console started several times
+    expect(await srv.admin('proposals:delete', String(id), '--yes')).toContain(
+      'Aucune proposition avec cet identifiant.',
+    );
+  });
 });

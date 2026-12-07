@@ -8,15 +8,11 @@ import type { Socket } from 'socket.io-client';
 import sharp from 'sharp';
 import { BotNames } from '@slopesque/engines';
 import type { CardCrop, CardsView, CardShape, DeckView, RoomDeckView, UploadResult } from '@slopesque/shared';
-import { waitFor } from './helpers.js';
-import { dbUp, harness, type Player } from './richtext-harness.js';
-
-process.env.ROBOT_DELAY_MS = '5'; // the robots play a deal at once
-const { ask, newRoom, player, start, stop } = harness(23205);
+import { ask, dbUp, startServer, waitFor, type Player, type Server } from './support/server.js';
 const blink = readFileSync(new URL('./fixtures/blink.gif', import.meta.url)); // 64 × 192, 4 pictures
 
 const cards = (s: Socket, f: (c: CardsView) => boolean) =>
-  waitFor(s, e => (e.type === 'cards' && f(e.cards) ? e.cards : undefined));
+  waitFor(s, e => (e.type === 'cards' && f(e.cards) ? e.cards : undefined), 'cards update');
 async function ok<T>(p: Player, ev: string, body: unknown = {}) {
   const r = await ask<T>(p.s, ev, body);
   if (!r.ok) throw new Error(`${ev}: ${r.error}`);
@@ -39,20 +35,17 @@ const save = (p: Player, keys: string[]) =>
   ok(p, 'rooms:save', { rooms: keys.map(key => ({ key, name: key, pending: false })) });
 
 describe.skipIf(!dbUp)('Paquets de cartes', () => {
-  let key: string, host: Player, a: Player, b: Player;
+  let srv: Server, key: string, host: Player, a: Player, b: Player;
   beforeAll(async () => {
-    await start();
-    key = newRoom();
-    host = await player('Hôte', key);
-    a = await player('Hugo', key);
-    b = await player('Bea', key); // in the room, but not in her list: not a member whose creations it shows
+    srv = await startServer({ env: { ROBOT_DELAY_MS: '5' } }); // the robots play a deal at once
+    key = await srv.room();
+    host = await srv.player({ name: 'Hôte', join: key });
+    a = await srv.player({ name: 'Hugo', join: key });
+    b = await srv.player({ name: 'Bea', join: key }); // in the room, but not in her list: not a member whose creations it shows
     await save(host, [key]);
     await save(a, [key]);
-  }, 30_000);
-  afterAll(() => {
-    for (const p of [host, a, b]) p?.s.close();
-    stop();
   });
+  afterAll(() => srv?.stop());
 
   it('my creations: a trump set and its cards, a copy, ten at most, a deletion', async () => {
     const set = await ok<DeckView>(b, 'decks:create', {
@@ -97,7 +90,7 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
     const left = await ok<DeckView[]>(b, 'decks:list');
     expect(left).toHaveLength(9);
     expect(left[0]!.cards['3']!.media).toBe(p1.id); // the copy gone, the pictures kept by the first
-  }, 30_000);
+  });
 
   it('an animation: cut to its frame, kept animated at the card’s shape, its first picture still', async () => {
     const crop = { x: 0, y: 0.25, w: 1, h: 0.5 }; // 64 × 96 of 64 × 192
@@ -175,7 +168,7 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
       next = await dealt2;
     }
     expect(next.look).toEqual({ trumps: null, back: null, bots: null });
-  }, 60_000);
+  }, 60_000); // many intents and picture uploads
 
   it('a creation deleted: the host’s choice back to Classique', async () => {
     await save(a, [key]);
@@ -188,7 +181,7 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
     await ok(a, 'decks:delete', { id: back.id });
     await gone;
     expect((await ask(a.s, 'decks:delete', { id: back.id })).ok).toBe(false);
-  }, 30_000);
+  });
 
   it('a set of robots’ names: its rule, a change, a copy; the host’s choice names the robots, its creator gone → Slopesque’s', async () => {
     const PIRATES = ['Barbe-Noire', 'Jack', 'Morgan', 'Anne', 'Kidd', 'Drake', 'Flint', 'Silver', 'Read', 'Teach'];
@@ -235,5 +228,5 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
     await gone;
     const classic = await deal(c => c.look.bots === null);
     expect(robots(classic).every(n => (BotNames.DEFAULTS as readonly string[]).includes(n))).toBe(true);
-  }, 60_000);
+  }, 60_000); // many intents and robots’ deals
 });

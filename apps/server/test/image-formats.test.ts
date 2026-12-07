@@ -10,8 +10,16 @@ import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { IMAGE_ERRORS, LIMITS, type MessageView } from '@slopesque/shared';
-import { scene, SCENE_DELAYS, type Chunk } from './apng-writer.js';
-import { animated, ask, bmp, load, OFFSET, photo, post, send, start, up } from './image-harness.js';
+import { scene, SCENE_DELAYS, type Chunk } from './support/apng-writer.js';
+import { ask, dbUp, startServer } from './support/server.js';
+import { animated, bmp, load, photo, postMedia as post, send } from './support/media.js';
+
+/** A server of its own (`extra`: its environment; the downloads are counted per address, the tests' own) and its room. */
+async function start(extra: Record<string, string> = {}) {
+  const srv = await startServer({ env: { TRUST_PROXY: 'true', ...extra } });
+  const key = await srv.room();
+  return { ...srv, player: async () => (await srv.player({ join: key })).s };
+}
 
 const HEIC = readFileSync(new URL('./fixtures/photo.heic', import.meta.url));
 /** A WebP's chunks, in order. */
@@ -22,11 +30,11 @@ function webpChunks(b: Buffer) {
   return out;
 }
 
-describe.skipIf(!up)('picture formats', () => {
+describe.skipIf(!dbUp)('picture formats', () => {
   let srv: Awaited<ReturnType<typeof start>>;
   beforeAll(async () => {
-    srv = await start(23184 + OFFSET);
-  }, 30_000);
+    srv = await start();
+  });
   afterAll(() => srv?.stop());
 
   it('takes HEIC, BMP, TIFF, AVIF and a renamed PNG, read by their bytes', async () => {
@@ -49,7 +57,7 @@ describe.skipIf(!up)('picture formats', () => {
         .subarray(8, 12)
         .toString(),
     ).toBe('WEBP');
-  }, 30_000);
+  });
 
   it('refuses SVG everywhere, PDF, by name; a broken file is unreadable', async () => {
     const s = await srv.player();
@@ -91,7 +99,7 @@ describe.skipIf(!up)('picture formats', () => {
     // a sticker has one version
     const st = await send(s, 'sticker', await (await photo(1000, 1000)).png().toBuffer());
     expect(st).toMatchObject({ ok: true, value: { w: 320, h: 320 } });
-  }, 60_000);
+  }, 60_000); // converts large photos into both versions
 
   it('downloads: WebP as kept, PNG of a still picture, GIF of an animation; the refusals in clear', async () => {
     const s = await srv.player();
@@ -151,13 +159,13 @@ describe.skipIf(!up)('picture formats', () => {
       await get(long, 'gif'),
       'Animation trop longue pour un GIF (61 images, 60 au plus) : télécharge-la en WebP.',
     );
-    expect((await load(`${srv.url}/media/00000000-0000-0000-0000-000000000000/download?as=webp`)).status).toBe(404);
+    expect((await load(`${srv.URL}/media/00000000-0000-0000-0000-000000000000/download?as=webp`)).status).toBe(404);
     // 30 a minute per address (the server converts on the way)
     let last: Response | null = null;
     for (let i = 0; i < 31 && last?.status !== 429; i++) last = await get(still, 'webp');
     expect(last!.status).toBe(429);
     expect(await last!.text()).toBe('Doucement : trop de téléchargements, attends une minute.');
-  }, 30_000);
+  });
 
   it('an APNG: animated in the chat, a sticker, an emoji; its default image as a profile photo; a broken one refused', async () => {
     const s = await srv.player();
@@ -193,7 +201,7 @@ describe.skipIf(!up)('picture formats', () => {
     expect(r! > 200 && g! < 60 && b! < 60).toBe(true); // its first image, red
     const off = apng(c => c.filter(x => x.type === 'fcTL')[2]!.data.writeUInt32BE(7, 12)); // a frame off the canvas
     expect(await send(s, 'chat', off)).toEqual({ ok: false, error: IMAGE_ERRORS.unreadable });
-  }, 30_000);
+  });
 
   it('a picture taken off its message: both versions deleted', async () => {
     const s = await srv.player();
@@ -205,14 +213,14 @@ describe.skipIf(!up)('picture formats', () => {
     expect(r.ok, JSON.stringify(r)).toBe(true);
     expect((await load(pic.value.url)).status).toBe(404);
     expect((await load(m.media!.full!)).status).toBe(404);
-  }, 30_000);
+  });
 });
 
-describe.skipIf(!up)('HEIC turned off', () => {
+describe.skipIf(!dbUp)('HEIC turned off', () => {
   let srv: Awaited<ReturnType<typeof start>>;
   beforeAll(async () => {
-    srv = await start(23183 + OFFSET, { IMAGES_HEIC: 'false' });
-  }, 30_000);
+    srv = await start({ IMAGES_HEIC: 'false' });
+  });
   afterAll(() => srv?.stop());
 
   it('refuses a HEIC, even one already stored; the formats named without it', async () => {

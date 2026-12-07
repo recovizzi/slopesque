@@ -239,5 +239,5 @@ describe("Hold'em robots", () => {
         expect(Object.values(g.places).sort()).toEqual(seats.map((_, i) => i + 1));
       }
     }
-  }, 120_000);
+  }, 120_000); // whole games: CPU, not waiting
 });

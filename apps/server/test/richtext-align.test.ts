@@ -3,32 +3,22 @@
 // in the middle kept and shown as sent; an unknown alignment refused; a document kept before the alignments (none
 // written) shown left and top.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import postgres from 'postgres';
 import type { MessageView, RoomState } from '@slopesque/shared';
-import { loadEnv } from '../src/config/env.js';
-import { dbUp, harness, type Player } from './richtext-harness.js';
-import { dataOf, doc, line, t, table, td } from './richtext-fixtures.js';
-
-const { ask, newRoom, player, post, refused, start, stop } = harness(23204);
+import { ask, dbUp, startServer, type Server } from './support/server.js';
+import { post, refused } from './support/richtext.js';
+import { dataOf, doc, line, t, table, td } from './support/richtext-fixtures.js';
 
 describe.skipIf(!dbUp)('Texte riche alignments', () => {
-  let db: postgres.Sql;
-  const players: Player[] = [];
+  let srv: Server;
   beforeAll(async () => {
-    await start();
-    db = postgres(loadEnv().DATABASE_URL, { max: 1, onnotice: () => {} });
-  }, 20_000);
-  afterAll(async () => {
-    for (const x of players) x.s.close();
-    await db?.end();
-    stop();
+    srv = await startServer();
   });
+  afterAll(() => srv?.stop());
 
   it('keeps the alignments sent, refuses an unknown one, reads a kept document without them as left and top', async () => {
-    const key = newRoom();
-    const a = await player('Léa', key),
-      b = await player('Hugo', key);
-    players.push(a, b);
+    const key = await srv.room();
+    const a = await srv.player({ name: 'Léa', join: key }),
+      b = await srv.player({ name: 'Hugo', join: key });
     const sent = doc(
       'Scores',
       { type: 'paragraph', attrs: { align: 'center' }, content: [t('Bienvenue')] },
@@ -68,7 +58,7 @@ describe.skipIf(!dbUp)('Texte riche alignments', () => {
         },
       ],
     };
-    await db`update messages set data = jsonb_set(data, '{doc}', ${db.json(old)}) where id = ${m.id}`;
+    await srv.db`update messages set data = jsonb_set(data, '{doc}', ${srv.db.json(old)}) where id = ${m.id}`;
     const j = await ask<RoomState>(b.s, 'room:join', { key, after: null });
     if (!j.ok) throw new Error(j.error);
     const kept = j.value.chat.messages.find((x: MessageView) => x.id === m.id)!;

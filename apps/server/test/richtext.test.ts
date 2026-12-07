@@ -4,38 +4,28 @@
 // opening (the message's times moved back in the database), never by `chat:edit`; quoted by its title; followed by an
 // emoji's rename and a sticker's deletion; counted in the unread badge with its mention.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import postgres from 'postgres';
 import { DOC_EDIT_WINDOW, mentionsOf, type RoomState } from '@slopesque/shared';
-import { loadEnv } from '../src/config/env.js';
-import { nextEvent } from './helpers.js';
-import { dbUp, harness, type Player } from './richtext-harness.js';
-import { at, bold, dataOf, doc, media, net10, p, t } from './richtext-fixtures.js';
-
-const { URL, ask, newRoom, player, upload, sticker, post, refused, start, stop } = harness(23202);
+import { ask, dbUp, fakeIp, nextEvent, startServer, type Server } from './support/server.js';
+import { sticker, upload } from './support/media.js';
+import { post, refused } from './support/richtext.js';
+import { at, bold, dataOf, doc, media, p, t } from './support/richtext-fixtures.js';
 
 describe.skipIf(!dbUp)('Texte riche documents', () => {
-  let db: postgres.Sql;
-  const players: Player[] = [];
+  let srv: Server;
   const pair = async () => {
-    const key = newRoom();
-    const a = await player('Léa', key),
-      b = await player('Hugo', key);
-    players.push(a, b);
+    const key = await srv.room();
+    const a = await srv.player({ name: 'Léa', join: key }),
+      b = await srv.player({ name: 'Hugo', join: key });
     return { key, a, b };
   };
   /** The message's times moved back: sent `ms` ago, its edit opened `opened` ms ago (null: never). */
   const aged = (id: number, ms: number, opened: number | null = null) =>
-    db`update messages set created_at = now() - make_interval(secs => ${ms / 1000}),
-      edit_opened_at = ${opened === null ? null : db`now() - make_interval(secs => ${opened / 1000})`} where id = ${id}`;
+    srv.db`update messages set created_at = now() - make_interval(secs => ${ms / 1000}),
+      edit_opened_at = ${opened === null ? null : srv.db`now() - make_interval(secs => ${opened / 1000})`} where id = ${id}`;
   beforeAll(async () => {
-    await start();
-    db = postgres(loadEnv().DATABASE_URL, { max: 1, onnotice: () => {} });
-  }, 20_000);
-  afterAll(async () => {
-    for (const x of players) x.s.close();
-    await db?.end();
-    stop();
+    srv = await startServer();
   });
+  afterAll(() => srv?.stop());
 
   it('a document arrives as a message: its title, its pictures, its mentions relabelled', async () => {
     const { key, a, b } = await pair();
@@ -55,10 +45,10 @@ describe.skipIf(!dbUp)('Texte riche documents', () => {
     expect(m).toMatchObject({ kind: 'doc', from: a.id, text: 'Règles maison', editedAt: null, media: null });
     const data = dataOf(m);
     expect(data.doc.content[0]).toEqual(p(t('Salut '), bold('tout le monde'), t(' '), at(b.id, 'Hugo')));
-    expect(data.pictures[img.id]).toMatchObject({ src: `${URL}/media/${img.id}`, w: 64, h: 48, animated: false });
+    expect(data.pictures[img.id]).toMatchObject({ src: `${srv.URL}/media/${img.id}`, w: 64, h: 48, animated: false });
     expect(data.pictures[st.id]).toMatchObject({ src: st.src, full: null });
     expect(mentionsOf(m.data)).toEqual([{ id: b.id, at: expect.any(Number), len: 5 }]);
-    const [row] = await db`select text, data from messages where id = ${m.id}`;
+    const [row] = await srv.db`select text, data from messages where id = ${m.id}`;
     const { at: where } = mentionsOf(row!.data)[0]!;
     expect((row!.text as string).slice(where, where + 5)).toBe('@Hugo');
     expect(row!.text).toBe('Règles maison\nSalut tout le monde @Hugo');
@@ -94,8 +84,7 @@ describe.skipIf(!dbUp)('Texte riche documents', () => {
     expect(await refused(a, doc('x', p(t('a')), media('sticker', crypto.randomUUID())))).toBe(
       "Ce sticker n'existe plus.",
     );
-    const other = await player('Tom', newRoom());
-    players.push(other);
+    const other = await srv.player({ name: 'Tom', join: await srv.room() });
     const theirs = await sticker(other);
     expect(await refused(a, doc('x', media('sticker', theirs.id)))).toBe("Ce sticker n'existe plus.");
     expect(await refused(a, doc('x', p(at(crypto.randomUUID(), 'Zoé'))))).toBe("Ce joueur n'est pas dans le salon.");
@@ -173,7 +162,7 @@ describe.skipIf(!dbUp)('Texte riche documents', () => {
     expect(after.text).toBe('Ouf :pfiou:');
     expect(after.editedAt).toBeNull();
     expect(dataOf(after).doc.content[0]).toEqual(p(t(':pfiou: enfin '), at(b.id, 'Hugo')));
-    const [row] = await db`select text, data from messages where id = ${m.id}`;
+    const [row] = await srv.db`select text, data from messages where id = ${m.id}`;
     const where = mentionsOf(row!.data)[0]!.at;
     expect((row!.text as string).slice(where, where + 5)).toBe('@Hugo');
 
@@ -185,12 +174,12 @@ describe.skipIf(!dbUp)('Texte riche documents', () => {
   it('counts in the unread badge, as a mention of who it mentions', async () => {
     const { key, a, b } = await pair();
     const since = (
-      await db`select max(m.id) as id from messages m join rooms r on r.id = m.room_id where r.key = ${key}`
+      await srv.db`select max(m.id) as id from messages m join rooms r on r.id = m.room_id where r.key = ${key}`
     )[0]!.id as number;
     await post(a, b, doc('Pour Hugo', p(at(b.id, 'Hugo'))));
-    const res = await fetch(`${URL}/api/unread`, {
+    const res = await fetch(`${srv.URL}/api/unread`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-forwarded-for': net10() },
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': fakeIp() },
       body: JSON.stringify({ code: b.code, room: key, since: Number(since) }),
     });
     expect(await res.json()).toEqual({ ok: true, value: { count: 1, mentions: 1, inGame: false } });

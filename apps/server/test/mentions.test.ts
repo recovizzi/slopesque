@@ -1,67 +1,12 @@
 // Mentions (openspec: add-mentions), against the built server (dist/): the server keeps only the mentions it checks
 // (a member of the room, « @ » and his current name at the place claimed), refuses a stranger, keeps the member's id
 // across a rename, and never sends a code or its HMAC to anyone.
-import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import net from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { io, type Socket } from 'socket.io-client';
-import postgres from 'postgres';
-import { newCode } from '@slopesque/engines';
-import {
-  MAX_MENTIONS,
-  mentionsOf,
-  PROTOCOL_VERSION,
-  type Ack,
-  type Hello,
-  type MessageView,
-  type RoomState,
-} from '@slopesque/shared';
-import { loadEnv } from '../src/config/env.js';
-import { nextEvent } from './helpers.js';
+import { MAX_MENTIONS, mentionsOf, type MessageView, type RoomState } from '@slopesque/shared';
 
-const PORT = 23187 + Number(process.env.TEST_PORT_OFFSET ?? 0),
-  URL = `http://localhost:${PORT}`;
-const up = await new Promise<boolean>(res => {
-  const s = net
-    .connect(23432, 'localhost')
-    .on('connect', () => {
-      s.destroy();
-      res(true);
-    })
-    .on('error', () => res(false));
-});
-const env = {
-  ...process.env,
-  PORT: String(PORT),
-  PUBLIC_URL: URL,
-  LOG_LEVEL: 'warn',
-  CODE_ATTEMPTS_PER_MINUTE: '1000',
-};
-let server: ChildProcess | null = null;
-const ask = <T>(s: Socket, ev: string, body: unknown = {}) => s.emitWithAck(ev, body) as Promise<Ack<T>>;
-const newRoom = () =>
-  execFileSync(process.execPath, ['dist/admin.js', 'rooms:create'], { env, encoding: 'utf8' }).match(
-    /[A-Z0-9]{4}-[A-Z0-9]{4}/,
-  )![0];
+import { ask, dbUp, nextEvent, startServer, type Player, type Server } from './support/server.js';
 
-/** A player: his socket, his code, his account id, and everything the server sent him (to look for secrets). */
-async function player(name: string, key: string) {
-  const code = newCode(),
-    seen: string[] = [];
-  const s = io(URL, {
-    auth: { code, protocol: PROTOCOL_VERSION, version: '0.1.0' },
-    transports: ['websocket'],
-    forceNew: true,
-    reconnection: false,
-  });
-  s.onAny((_ev, ...args: unknown[]) => seen.push(JSON.stringify(args)));
-  const hello = await new Promise<Hello>(r => s.once('hello', r));
-  await ask(s, 'profile:update', { name });
-  const joined = await ask<RoomState>(s, 'room:join', { key, after: null });
-  seen.push(JSON.stringify(joined));
-  return { s, code, id: hello.account.id, seen };
-}
-type Player = Awaited<ReturnType<typeof player>>;
+let srv: Server;
 
 /** `from` sends `text` with `mentions`: the server's answer, and the message the other player received (when sent). */
 async function send(from: Player, to: Player, text: string, mentions: unknown) {
@@ -70,27 +15,16 @@ async function send(from: Player, to: Player, text: string, mentions: unknown) {
   return { r, message: r.ok ? (await got).message : null };
 }
 
-describe.skipIf(!up)('mentions', () => {
+describe.skipIf(!dbUp)('mentions', () => {
   let a: Player, b: Player, c: Player, key: string;
   beforeAll(async () => {
-    server = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
-    for (let i = 0; i < 50; i++) {
-      try {
-        if ((await fetch(`${URL}/api/health`)).ok) break;
-      } catch {
-        /* starting */
-      }
-      await new Promise(r => setTimeout(r, 200));
-    }
-    key = newRoom();
-    a = await player('Léa', key);
-    b = await player('Hugo', key);
-    c = await player('Zoé', newRoom()); // a player of another room
-  }, 20_000);
-  afterAll(() => {
-    for (const p of [a, b, c]) p?.s.close();
-    server?.kill();
+    srv = await startServer();
+    key = await srv.room();
+    a = await srv.player({ name: 'Léa', join: key });
+    b = await srv.player({ name: 'Hugo', join: key });
+    c = await srv.player({ name: 'Zoé', join: await srv.room() }); // a player of another room
   });
+  afterAll(() => srv?.stop());
 
   it('keeps a mention of a member, measured by the server', async () => {
     const { r, message } = await send(a, b, 'salut @Hugo !', [{ id: b.id, at: 6 }]);
@@ -152,16 +86,13 @@ describe.skipIf(!up)('mentions', () => {
   });
 
   it('sends no code and no code HMAC to anyone', async () => {
-    const db = postgres(loadEnv().DATABASE_URL, { max: 1, onnotice: () => {} });
-    try {
-      const rows = await db<{ code_hmac: string }[]>`
-        select code_hmac from accounts where id in ${db([a.id, b.id, c.id])}`;
-      const secrets = [a.code, b.code, c.code, ...rows.map(x => x.code_hmac)];
-      expect(rows).toHaveLength(3);
-      for (const p of [a, b])
-        for (const payload of p.seen) for (const secret of secrets) expect(payload).not.toContain(secret);
-    } finally {
-      await db.end();
-    }
+    const { db } = srv;
+    const rows = await db<
+      { code_hmac: string }[]
+    >`select code_hmac from accounts where id in ${db([a.id, b.id, c.id])}`;
+    const secrets = [a.code, b.code, c.code, ...rows.map(x => x.code_hmac)];
+    expect(rows).toHaveLength(3);
+    for (const p of [a, b])
+      for (const payload of p.seen) for (const secret of secrets) expect(payload).not.toContain(secret);
   });
 });

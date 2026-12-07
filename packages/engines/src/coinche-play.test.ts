@@ -237,5 +237,5 @@ describe('Coinche robots', () => {
         expect(g.history.reduce((t, h) => t + h.score[0] + h.score[1], 0)).toBe(g.scores[0] + g.scores[1]);
       }
     }
-  }, 180_000);
+  }, 180_000); // whole games at every level: CPU, not waiting
 });

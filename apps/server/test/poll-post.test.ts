@@ -2,51 +2,13 @@
 // settings and its minimum (by default half of the players online, at most the members), refused when incomplete;
 // each player's own view (his answer), in the events and in the chat's history; several open at once; only its author
 // ends it, and his answer breaks a tie; not validated under its minimum; 5 a minute at most.
-import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import net from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { io, type Socket } from 'socket.io-client';
-import { newCode } from '@slopesque/engines';
-import { waitFor } from './helpers.js';
-import {
-  PROTOCOL_VERSION,
-  type Ack,
-  type ChatPage,
-  type ChatPollView,
-  type Intent,
-  type MessageView,
-  type RoomState,
-} from '@slopesque/shared';
+import type { Socket } from 'socket.io-client';
+import { type ChatPage, type ChatPollView, type Intent, type MessageView, type RoomState } from '@slopesque/shared';
+import { ask, dbUp, startServer, waitFor, type Server } from './support/server.js';
 
-const PORT = 23200 + Number(process.env.TEST_PORT_OFFSET ?? 0),
-  URL = `http://localhost:${PORT}`;
-const up = await new Promise<boolean>(res => {
-  const s = net
-    .connect(23432, 'localhost')
-    .on('connect', () => {
-      s.destroy();
-      res(true);
-    })
-    .on('error', () => res(false));
-});
-const env = {
-  ...process.env,
-  PORT: String(PORT),
-  PUBLIC_URL: URL,
-  LOG_LEVEL: 'warn',
-  CODE_ATTEMPTS_PER_MINUTE: '1000',
-};
-let server: ChildProcess;
-const ask = <T>(s: Socket, ev: string, body: unknown = {}) => s.emitWithAck(ev, body) as Promise<Ack<T>>;
-const connect = async () => {
-  const s = io(URL, {
-    auth: { code: newCode(), protocol: PROTOCOL_VERSION, version: '0.1.0' },
-    transports: ['websocket'],
-    forceNew: true,
-  });
-  await new Promise(r => s.once('hello', r));
-  return s;
-};
+let srv: Server;
+const connect = async () => (await srv.player()).s;
 const post = (over: Partial<Intent<'poll:post'>> = {}): Intent<'poll:post'> => ({
   kind: 'choices',
   question: 'On mange où ?',
@@ -59,31 +21,25 @@ const post = (over: Partial<Intent<'poll:post'>> = {}): Intent<'poll:post'> => (
 });
 /** The next view of this poll's message a player gets (`message` or `message-updated`) accepted by `f`. */
 const pollOf = (s: Socket, id: number | null, f: (cp: ChatPollView, m: MessageView) => boolean = () => true) =>
-  waitFor(s, e => {
-    if ((e.type !== 'message' && e.type !== 'message-updated') || e.message.kind !== 'poll') return undefined;
-    const cp = e.message.data!.chatPoll as ChatPollView;
-    return (id === null || e.message.id === id) && f(cp, e.message) ? { cp, m: e.message } : undefined;
-  });
+  waitFor(
+    s,
+    e => {
+      if ((e.type !== 'message' && e.type !== 'message-updated') || e.message.kind !== 'poll') return undefined;
+      const cp = e.message.data!.chatPoll as ChatPollView;
+      return (id === null || e.message.id === id) && f(cp, e.message) ? { cp, m: e.message } : undefined;
+    },
+    'poll message',
+  );
 
-describe.skipIf(!up)('a poll posted in the chat', () => {
+describe.skipIf(!dbUp)('a poll posted in the chat', () => {
   const ids: string[] = [];
   let key = '',
     host: Socket,
     a: Socket,
     b: Socket;
   beforeAll(async () => {
-    server = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
-    for (let i = 0; i < 50; i++) {
-      try {
-        if ((await fetch(`${URL}/api/health`)).ok) break;
-      } catch {
-        /* starting */
-      }
-      await new Promise(r => setTimeout(r, 200));
-    }
-    key = execFileSync(process.execPath, ['dist/admin.js', 'rooms:create'], { env, encoding: 'utf8' }).match(
-      /[A-Z0-9]{4}-[A-Z0-9]{4}/,
-    )![0];
+    srv = await startServer();
+    key = await srv.room();
     host = await connect();
     a = await connect();
     b = await connect();
@@ -92,11 +48,8 @@ describe.skipIf(!up)('a poll posted in the chat', () => {
       if (!j.ok) throw new Error(j.error);
       ids.push(j.value.me);
     }
-  }, 20_000);
-  afterAll(() => {
-    for (const s of [host, a, b]) s?.close();
-    server?.kill();
   });
+  afterAll(() => srv?.stop());
 
   it('any player posts one: in his name, its settings, its minimum by default (3 online: 2)', async () => {
     const seen = pollOf(b, null);
@@ -148,7 +101,11 @@ describe.skipIf(!up)('a poll posted in the chat', () => {
     const end = await ask(host, 'poll:end', { id });
     expect(end.ok ? 'ok' : end.error).toBe('Seul son auteur peut terminer ce sondage.'); // not even the room's host
     const closed = pollOf(host, id, cp => cp.closed),
-      said = waitFor(host, e => (e.type === 'message' && e.message.kind === 'system' ? e.message : undefined));
+      said = waitFor(
+        host,
+        e => (e.type === 'message' && e.message.kind === 'system' ? e.message : undefined),
+        'system message',
+      );
     expect((await ask(a, 'poll:end', { id })).ok).toBe(true);
     const { cp } = await closed;
     expect([cp.validated, cp.count, cp.min, cp.mine]).toEqual([false, 1, 3, null]);

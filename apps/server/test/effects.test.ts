@@ -1,61 +1,22 @@
 // /effet over the real server: sent to everyone on the « fx » channel (not numbered, not kept), 3 fireworks at once at
 // most, one effect on a photo at a time and only on a player of the room, a screamer's image relayed (never stored).
-import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import net from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { io, type Socket } from 'socket.io-client';
-import { newCode } from '@slopesque/engines';
-import { PROTOCOL_VERSION, type Ack, type EffectView, type RoomState } from '@slopesque/shared';
+import type { Socket } from 'socket.io-client';
+import { type EffectView, type RoomState } from '@slopesque/shared';
+import { ask, dbUp, once, startServer, type Server } from './support/server.js';
 
-const PORT = 23191 + Number(process.env.TEST_PORT_OFFSET ?? 0),
-  URL = `http://localhost:${PORT}`;
-const up = await new Promise<boolean>(res => {
-  const s = net
-    .connect(23432, 'localhost')
-    .on('connect', () => {
-      s.destroy();
-      res(true);
-    })
-    .on('error', () => res(false));
-});
-const env = {
-  ...process.env,
-  PORT: String(PORT),
-  PUBLIC_URL: URL,
-  LOG_LEVEL: 'warn',
-  CODE_ATTEMPTS_PER_MINUTE: '1000',
-};
-let server: ChildProcess | null = null;
-const ask = <T>(s: Socket, ev: string, body: unknown = {}) => s.emitWithAck(ev, body) as Promise<Ack<T>>;
-const connect = async () => {
-  const s = io(URL, {
-    auth: { code: newCode(), protocol: PROTOCOL_VERSION, version: '0.1.0' },
-    transports: ['websocket'],
-    forceNew: true,
-  });
-  await new Promise(r => s.once('hello', r));
-  return s;
-};
-const fx = (s: Socket) => new Promise<EffectView>(res => s.once('fx', res));
+let srv: Server;
+const connect = async () => (await srv.player()).s;
+const fx = (s: Socket) => once<EffectView>(s, 'fx');
 
-describe.skipIf(!up)('/effet', () => {
+describe.skipIf(!dbUp)('/effet', () => {
   let a: Socket,
     b: Socket,
     c: Socket,
     idB = '';
   beforeAll(async () => {
-    server = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
-    for (let i = 0; i < 50; i++) {
-      try {
-        if ((await fetch(`${URL}/api/health`)).ok) break;
-      } catch {
-        /* starting */
-      }
-      await new Promise(r => setTimeout(r, 200));
-    }
-    const key = execFileSync(process.execPath, ['dist/admin.js', 'rooms:create'], { env, encoding: 'utf8' }).match(
-      /[A-Z0-9]{4}-[A-Z0-9]{4}/,
-    )![0];
+    srv = await startServer();
+    const key = await srv.room();
     a = await connect();
     b = await connect();
     c = await connect();
@@ -64,11 +25,8 @@ describe.skipIf(!up)('/effet', () => {
       if (!j.ok) throw new Error(j.error);
       if (s === b) idB = j.value.me;
     }
-  }, 20_000);
-  afterAll(() => {
-    for (const s of [a, b, c]) s?.close();
-    server?.kill();
   });
+  afterAll(() => srv?.stop());
 
   it('fireworks for everyone, three at once at most', async () => {
     const seen = fx(b);

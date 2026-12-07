@@ -12,9 +12,6 @@ import type {
   RichDoc,
 } from '@slopesque/shared';
 
-/** An address of its own for each account (new accounts and the unread badge are counted per address). */
-export const net10 = () => `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 250)).join('.')}`;
-
 export const t = (text: string): DocInline => ({ type: 'text', text, marks: [] });
 export const bold = (text: string): DocInline => ({ type: 'text', text, marks: [{ type: 'bold' }] });
 export const at = (id: string, label: string): DocInline => ({ type: 'mention', attrs: { id, label } });
