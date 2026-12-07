@@ -5,10 +5,6 @@
 /** The most crowns' tenths a player gives: 10 (five crowns by half-crowns); 0 is allowed. */
 export const RATING_MAX = 10;
 
-/** A player's rating: a whole number from 0 to RATING_MAX. */
-export const isRatingValue = (v: unknown): v is number =>
-  Number.isInteger(v) && (v as number) >= 0 && (v as number) <= RATING_MAX;
-
 /** One player's rating of one proposition. */
 export interface RatingValue {
   who: string;
