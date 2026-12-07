@@ -9,12 +9,13 @@ import { applyLinear, layerMatrix } from '../geometry/matrix.js';
 import { compFrameAt } from '../anim/comp-time.js';
 import { levelRecipe } from '../anim/recipe.js';
 import { pruneStamps } from '../anim/reshape.js';
-import type { RenderedAsset } from '../anim/still.js';
+import type { RenderedAsset } from '../rendered.js';
 import { compView } from '../levels/lens.js';
 import { layerById, updateLayer } from '../ops/common.js';
 import type { EditorProfile } from '../profile.js';
+import { withPictures } from '../rendered.js';
 import type { CompLayer, DrawDocument, Id, Layer, LayerBase, MaskStroke, Motion, Pt, Transform } from '../types.js';
-import { bakedCells, groupFrames, picturesFit, withPictures, type Refused, type RenderJob } from './bake.js';
+import { bakedCells, groupFrames, picturesFit, type Refused, type RenderJob } from './bake.js';
 import { pixelBox, stepsBox } from './box.js';
 
 /** A composition to freeze: its id, and what to render (in its plane: canvas pixels). `still`: in a still level (one

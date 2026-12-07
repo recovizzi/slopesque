@@ -10,14 +10,15 @@ import { compFrameAt } from '../anim/comp-time.js';
 import { layerAt } from '../anim/motion.js';
 import { cellRecipe, levelRecipe, type RecipeStep } from '../anim/recipe.js';
 import { pruneStamps } from '../anim/reshape.js';
-import type { RenderedAsset } from '../anim/still.js';
+import type { RenderedAsset } from '../rendered.js';
 import { frameIndex, orderedFrames } from '../anim/timeline.js';
 import { transformAt } from '../geometry/matrix.js';
 import { compView } from '../levels/lens.js';
 import { layerById, updateLayer } from '../ops/common.js';
 import { objectRefs } from '../refs.js';
+import { withPictures } from '../rendered.js';
 import type { Cell, CompLayer, DrawDocument, FramesLayer, Id, StampMode } from '../types.js';
-import { bakedCells, cellKey, picturesFit, withPictures, type BakeGroup, type RenderJob } from './bake.js';
+import { bakedCells, cellKey, picturesFit, type BakeGroup, type RenderJob } from './bake.js';
 
 /** A composition to flatten into an animated layer's cells: what to render (in that layer's local plane, its box
  *  the layer's w × h centred on its origin) for the chosen frames. */

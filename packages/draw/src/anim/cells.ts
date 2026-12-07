@@ -16,7 +16,7 @@ import type { Cell, DrawDocument, FramesLayer, Id, Layer, Stamp, StampMode, Tran
 import { layerAt } from './motion.js';
 import { levelRecipe, type Reveal } from './recipe.js';
 import { pruneStamps } from './reshape.js';
-import type { RenderedAsset } from './still.js';
+import type { RenderedAsset } from '../rendered.js';
 import { frameIndex, framesOf, orderedFrames } from './timeline.js';
 
 /** A cell with this many stamps or more is flattened. */

@@ -5,14 +5,18 @@ import { makeFrames, makeZone } from '../layers.js';
 import { setLocked, setOpacity, setTransform } from '../ops/layers.js';
 import { addMaskStroke } from '../ops/mask.js';
 import { FULL_PROFILE } from '../profile.js';
+import type { RenderedAsset } from '../rendered.js';
 import { blob, plus, withImage, withRects } from '../test-support.js';
 import type { DrawDocument, Layer, Rect, Subpath } from '../types.js';
-import { applyBoolean, applyPixelise, applyRasterMix, applyVectorMix, planPixelise, type MixAsset } from './apply.js';
+import { applyBoolean, applyPixelise, applyRasterMix, applyVectorMix, planPixelise } from './apply.js';
 import { planMix } from './plan.js';
 import { replaceLayers } from '../ops/common.js';
 
 const names = (d: DrawDocument) => d.layers.map(l => l.name);
-const asset = (w: number, h: number): MixAsset => ({ id: blob('e'), mime: 'image/png', w, h, bytes: 1234 });
+const asset = (w: number, h: number): RenderedAsset => ({
+  id: blob('e'),
+  meta: { mime: 'image/png', w, h, bytes: 1234 },
+});
 const square = (x: number, y: number, s: number): Subpath => ({
   nodes: [
     { p: { x, y }, in: null, out: null, kind: 'corner' },

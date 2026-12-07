@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { stampFrames } from '../anim/cells.js';
 import { layerAt } from '../anim/motion.js';
 import { levelRecipe } from '../anim/recipe.js';
-import type { RenderedAsset } from '../anim/still.js';
+import type { RenderedAsset } from '../rendered.js';
 import { setSpan } from '../anim/still.js';
 import { animated, framesLayer, ids, withText } from '../anim/test-support.js';
 import { parseDocument } from '../document.js';

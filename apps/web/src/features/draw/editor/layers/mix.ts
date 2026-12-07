@@ -20,7 +20,7 @@ import {
   type DrawDocument,
   type Id,
   type Layer,
-  type MixAsset,
+  type RenderedAsset,
   type Rect,
 } from '@slopesque/draw';
 import { pictureAsset } from '../assets';
@@ -39,7 +39,7 @@ async function render(
   store: EditorStore,
   layers: readonly Layer[],
   box: Rect,
-): Promise<{ asset: MixAsset; blobs: DrawBlobs } | null> {
+): Promise<{ asset: RenderedAsset; blobs: DrawBlobs } | null> {
   const s = store.getState();
   if (!s.renderer) return null;
   const pic = await s.renderer.layers(layers, s.blobs, box, { maxSide: s.profile.limits.side, type: 'auto' });

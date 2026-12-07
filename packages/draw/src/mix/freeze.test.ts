@@ -3,7 +3,7 @@
 // effects, span and evolution kept, its origin moved to the box's centre; a still level: an image.
 import { describe, expect, it } from 'vitest';
 import { stampFrames } from '../anim/cells.js';
-import type { RenderedAsset } from '../anim/still.js';
+import type { RenderedAsset } from '../rendered.js';
 import { animated, framesLayer, ids } from '../anim/test-support.js';
 import { parseDocument } from '../document.js';
 import { layerBounds } from '../geometry/bounds.js';

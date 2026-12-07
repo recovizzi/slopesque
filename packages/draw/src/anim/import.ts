@@ -8,7 +8,7 @@ import type { OpResult } from '../ops/common.js';
 import type { EditorProfile } from '../profile.js';
 import type { Cell, DrawDocument, Frame, Id } from '../types.js';
 import type { SourceFrame } from './admission.js';
-import type { RenderedAsset } from './still.js';
+import type { RenderedAsset } from '../rendered.js';
 import { timelineRefusal } from './timeline.js';
 
 /** For each project frame (its delay), the index in `source` of the frame shown when it starts, `source` looping

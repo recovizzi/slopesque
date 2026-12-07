@@ -7,7 +7,8 @@ import { newId } from '../ids.js';
 import { makeFrames } from '../layers.js';
 import { updateLayer, type OpResult } from '../ops/common.js';
 import type { EditorProfile } from '../profile.js';
-import type { Asset, BlobId, DrawDocument, Id, ImageLayer, Layer } from '../types.js';
+import type { RenderedAsset } from '../rendered.js';
+import type { DrawDocument, Id, ImageLayer, Layer } from '../types.js';
 import { stillAt } from './motion.js';
 import { pruneStamps } from './reshape.js';
 import { orderedFrames, spanIndices } from './timeline.js';
@@ -71,12 +72,6 @@ export function stillNeeds(doc: DrawDocument): Id[] | null {
     const c = l.kind === 'frames' ? l.cells[frame] : undefined;
     return c && (c.base.from === 'source' || c.stamps.length) ? [l.id] : [];
   });
-}
-
-/** A rendered picture: its blob and what the document keeps of it. */
-export interface RenderedAsset {
-  id: BlobId;
-  meta: Asset;
 }
 
 /** An animation of one frame made still: no timeline, no stamps but those the compositions' cells use; an evolving

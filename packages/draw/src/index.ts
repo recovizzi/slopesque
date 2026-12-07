@@ -129,6 +129,7 @@ export * from './anim/timeline.js';
 export * from './anim/frames.js';
 export * from './anim/delays.js';
 export * from './anim/still.js';
+export * from './rendered.js';
 export * from './anim/cells.js';
 export * from './anim/recipe.js';
 export * from './anim/comp-time.js';

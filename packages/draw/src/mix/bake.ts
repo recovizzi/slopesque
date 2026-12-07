@@ -9,7 +9,7 @@ import type { TextMeasure } from '../geometry/bounds.js';
 import { makeFrames } from '../layers.js';
 import { levelRecipe, type FrameRecipe, type RecipeStep } from '../anim/recipe.js';
 import { pruneStamps } from '../anim/reshape.js';
-import type { RenderedAsset } from '../anim/still.js';
+import { withPictures, type RenderedAsset } from '../rendered.js';
 import { spanIndices } from '../anim/timeline.js';
 import { replaceLayers } from '../ops/common.js';
 import { objectRefs } from '../refs.js';
@@ -136,12 +136,6 @@ export function bakedCells(job: RenderJob, pictures: readonly RenderedAsset[]): 
 /** The pictures fit the job: one per group. */
 export const picturesFit = (job: RenderJob, pictures: readonly RenderedAsset[]) =>
   pictures.length === job.groups.length && job.groups.length > 0;
-
-/** The documents' assets with the pictures'. */
-export const withPictures = (doc: DrawDocument, pictures: readonly RenderedAsset[]): DrawDocument => ({
-  ...doc,
-  assets: { ...doc.assets, ...Object.fromEntries(pictures.map(p => [p.id, p.meta])) },
-});
 
 /** A bake applied: an animated layer `box.w` × `box.h`, centred on the box, unturned, without a source, one
  *  flattened cell per group, the plan's span and name, where the topmost source was; the sources gone (their stamps
