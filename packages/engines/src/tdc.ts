@@ -4,14 +4,11 @@
 // it) the last one to play takes the trick and leads. Finishing order → roles → points; at the next round the Trou du
 // cul gives his 2 best cards to the Président (who gives back 2), the Vice-trou 1 to the Vice-président, and the Trou
 // du cul leads. The V1 will reuse an existing implementation (bots, variants): openspec … card-games/spec.md.
-import { rankLabel as label, rankName as name, shuffle, type Suit } from './deck.js';
+import { backs, rankLabel as label, rankName as name, shuffle, type Card as DeckCard, type Suit } from './deck.js';
 
 export type { Suit };
-export interface Card {
-  id: string;
-  r: number;
-  s: Suit;
-} // r: 3 … 14 (As), 15 (2)
+/** r: 3 … 14 (As), 15 (2). */
+export type Card = DeckCard;
 export type Role = 'president' | 'vice' | 'neutre' | 'vtdc' | 'tdc';
 export const ROLES: Record<Role, { name: string; points: number }> = {
   president: { name: 'Président', points: 30 },
@@ -189,11 +186,6 @@ export function botMove(t: Tdc, id: string): { play: Card[] } | { pass: true } {
 export function tdcView(t: Tdc, seat: string | null): Tdc {
   return {
     ...t,
-    hands: Object.fromEntries(
-      Object.entries(t.hands).map(([id, h]) => [
-        id,
-        id === seat ? h : h.map((_, i) => ({ id: `x${i}`, r: 0, s: 'S' as Suit })),
-      ]),
-    ),
+    hands: Object.fromEntries(Object.entries(t.hands).map(([id, h]) => [id, id === seat ? h : backs(h.length)])),
   };
 }

@@ -1,11 +1,7 @@
-import { SUIT_NAME, type Suit } from '../deck.js';
+import { SUIT_NAME, type Card, type Suit } from '../deck.js';
 
 /** A card: r 7 … 14 (11 Valet, 12 Dame, 13 Roi, 14 As). */
-export interface CCard {
-  id: string;
-  r: number;
-  s: Suit;
-}
+export type CCard = Card;
 export interface CPlay {
   by: string;
   card: CCard;

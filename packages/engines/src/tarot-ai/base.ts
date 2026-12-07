@@ -1,8 +1,9 @@
 // Tarot robots, shared base: levels, card colours and points, the low / high pick.
+import type { Suit } from '../deck.js';
 import { halfPoints, type TCard } from '../tarot.js';
 
 export type { Level, Rng } from '../ai-levels.js';
-export type Suit = 'S' | 'H' | 'C' | 'D';
+export type { Suit };
 export type Color = Suit | 'T'; // a suit, or the trumps
 export const SUITS: Suit[] = ['S', 'H', 'C', 'D'];
 export const color = (c: TCard): Color | null => (c.kind === 'trump' ? 'T' : c.kind === 'suit' ? (c.s as Suit) : null);

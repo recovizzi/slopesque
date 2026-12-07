@@ -1,11 +1,11 @@
 // Tarot view: what a seat is allowed to see of the deal.
-import type { Suit } from '../deck.js';
+import { backs } from '../deck.js';
 import type { Kind, TCard, Tarot } from './cards.js';
 
 /** What a seat sees: its own hand (the others' as backs), the chien and the écart only for the taker while he makes
  *  it, the partner at 5 only once revealed (or to himself). */
 export function tarotView(t: Tarot, seat: string | null): Tarot {
-  const back = (cs: TCard[]) => cs.map((_, i) => ({ id: `x${i}`, kind: 'suit' as Kind, r: 0, s: 'S' as Suit }));
+  const back = (cs: TCard[]) => backs(cs.length, { kind: 'suit' as Kind });
   const taker = seat !== null && seat === t.taker;
   return {
     ...t,

@@ -1,5 +1,5 @@
 // Tarot cards: the types (card, bid, deal state), the deck, card points and names, the hand's order.
-import type { Suit } from '../deck.js';
+import { SUIT_NAME, type Suit } from '../deck.js';
 
 export type Kind = 'suit' | 'trump' | 'excuse';
 /** A card: a suit card (r 1 … 14: 11 Valet, 12 Cavalier, 13 Dame, 14 Roi), a trump (r 1 … 21) or the Excuse (r 0). */
@@ -103,7 +103,7 @@ export const cardName = (c: TCard) =>
       ? c.r === 1
         ? 'le Petit'
         : `le ${c.r} d'atout`
-      : `${({ 11: 'Valet', 12: 'Cavalier', 13: 'Dame', 14: 'Roi' } as Record<number, string>)[c.r] ?? c.r} de ${{ S: 'pique', H: 'cœur', D: 'carreau', C: 'trèfle' }[c.s!]}`;
+      : `${({ 11: 'Valet', 12: 'Cavalier', 13: 'Dame', 14: 'Roi' } as Record<number, string>)[c.r] ?? c.r} de ${SUIT_NAME[c.s!]}`;
 
 export function deck(): TCard[] {
   const suits = SUITS.flatMap(s =>

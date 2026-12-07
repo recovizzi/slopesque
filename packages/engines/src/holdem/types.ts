@@ -1,12 +1,8 @@
 // Hold'em types: cards, moves, settings, the results of a hand and the game state.
-import type { Suit } from '../deck.js';
+import type { Card } from '../deck.js';
 
 /** A card: r 2 … 14 (11 Valet, 12 Dame, 13 Roi, 14 As). */
-export interface HCard {
-  id: string;
-  r: number;
-  s: Suit;
-}
+export type HCard = Card;
 export type Street = 'preflop' | 'flop' | 'turn' | 'river' | 'showdown';
 export type Act = 'fold' | 'check' | 'call' | 'bet' | 'raise' | 'allin' | 'sb' | 'bb';
 /** A player's move: a raise says to how much (the total bet), the others nothing. */
