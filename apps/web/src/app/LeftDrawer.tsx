@@ -25,6 +25,7 @@ const PALMARES_TAB: TabItem<LeftTab> = {
 interface LeftDrawerProps {
   tab: LeftTab;
   onTab: (t: LeftTab) => void;
+  open: boolean;
   onClose: () => void;
   /** A room that can't be entered: no chat. */
   blocked: boolean;
@@ -35,7 +36,7 @@ interface LeftDrawerProps {
   app?: boolean;
 }
 
-export function LeftDrawer({ tab, onTab, onClose, blocked, unread, app = false }: LeftDrawerProps) {
+export function LeftDrawer({ tab, onTab, open, onClose, blocked, unread, app = false }: LeftDrawerProps) {
   const room = useStore(s => s.room),
     account = useStore(s => s.account);
   const act = room?.activity.activity ?? 'chat',
@@ -45,10 +46,10 @@ export function LeftDrawer({ tab, onTab, onClose, blocked, unread, app = false }
     if (!r.ok) useStore.getState().fail(r.error);
   };
   const close = <IconButton icon="close" label="Fermer le panneau" title="Fermer" onClick={onClose} />;
-  if (!room || !account) return <Drawer side="left" />;
+  if (!room || !account) return <Drawer side="left" open={open} />;
   if (act === 'chat' && !app)
     return (
-      <Drawer side="left">
+      <Drawer side="left" open={open}>
         <Tabs
           variant="icons"
           value={tab === 'palmares' ? 'palmares' : 'ranking'}
@@ -61,7 +62,7 @@ export function LeftDrawer({ tab, onTab, onClose, blocked, unread, app = false }
       </Drawer>
     );
   return (
-    <Drawer side="left">
+    <Drawer side="left" open={open}>
       <Tabs
         variant="icons"
         value={tab}

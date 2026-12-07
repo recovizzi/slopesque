@@ -3,6 +3,7 @@
 // background (counted: three fireworks keep it dark, no blinking), the particles' sky (one canvas, one loop), a spot on a
 // player's photo (his place at the table when he is there, else the middle of the area, big).
 import { hueColor } from '@slopesque/engines';
+import { reducedMotion } from '../lib/motion';
 import { Sky } from './sky';
 
 export interface Who {
@@ -14,7 +15,6 @@ export interface Who {
 /** Where a player's photo is on the page now (his place at a card table), or null. */
 type FindAvatar = (user: string) => HTMLElement | null;
 
-export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 export const rand = (a: number, b: number) => a + Math.random() * (b - a);
 export const pick = <T>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]!;
@@ -156,7 +156,7 @@ export class FxLayer {
         hide?.remove();
         const back = seat ? (this.findAvatar(w.id) ?? now) : null;
         if (back) {
-          if (!reduced())
+          if (!reducedMotion())
             back.animate(
               [{ transform: 'scale(0)' }, { transform: 'scale(1.18)', offset: 0.7 }, { transform: 'scale(1)' }],
               { duration: 320, easing: 'ease-out' },

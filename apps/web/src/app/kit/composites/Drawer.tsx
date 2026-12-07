@@ -10,7 +10,7 @@ export default function DrawerDemo() {
   return (
     <div className="kit-shell">
       <div className="main">
-        <Drawer side="left">
+        <Drawer side="left" open>
           <Tabs
             variant="icons"
             value={tab}
@@ -22,7 +22,7 @@ export default function DrawerDemo() {
           />
         </Drawer>
         <main className="stage">la scène</main>
-        <Drawer side="right" onClose={() => undefined}>
+        <Drawer side="right" open onClose={() => undefined}>
           <DrawerBody>
             <Field label="Pseudo">
               <TextInput defaultValue="Léa" />

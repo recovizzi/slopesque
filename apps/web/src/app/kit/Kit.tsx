@@ -46,6 +46,6 @@ export function kitPage(theme: string): ReactNode {
     );
   }
   document.documentElement.dataset.theme = theme;
-  document.body.classList.add('kit', 'left-open', 'right-open'); // the drawers' demo open
+  document.body.classList.add('kit');
   return <KitBody theme={theme === 'dark' ? 'sombre' : 'clair'} />;
 }

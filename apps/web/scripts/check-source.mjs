@@ -25,6 +25,7 @@
 //      the packages, React, its allowed libraries and itself; fabric only in editor/fabric/, paper.js in editor/geometry/.
 //  12. the document editor's boundary (scripts/richtext-boundaries.mjs): features/richtext/editor/ imports none of its
 //      hosts (features/richtext/app/, features/proposals/).
+//  13. « reduce motion » is read by lib/motion.ts alone (`reducedMotion()`; `useMedia` in a piece that follows it).
 // Exceptions: scripts/source-allowlist.mjs, each one named with its reason (the lists only shrink).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,6 +43,7 @@ import {
   domBuildProblems,
   effectEventProblems,
   htmlProblems,
+  reducedMotionProblems,
   styleListProblems,
   tsSourceProblems,
 } from './source-checks.mjs';
@@ -63,6 +65,7 @@ const errors = [
   ...designLayerProblems(SRC, files),
   ...barrelOrderProblems(files, read),
   ...deepDesignImportProblems(files, read),
+  ...reducedMotionProblems(files, read),
   ...drawBoundaryProblems(files, read),
   ...richtextBoundaryProblems(files, read),
   // the library's guardrails (10): every finding is an error, unless it is a named exception

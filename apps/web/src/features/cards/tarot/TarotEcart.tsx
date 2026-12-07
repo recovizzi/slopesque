@@ -6,7 +6,7 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import type { Tarot as TA } from '@slopesque/engines';
 import { cssVars, Pressable } from '../../../design';
-import { reduced } from '../cards-anim';
+import { reducedMotion } from '../../../lib/motion';
 import { ecartLabel, takeBackLabel } from './announces';
 import { TarotCard } from './TarotCard';
 
@@ -26,7 +26,7 @@ export function useFlight(box: RefObject<HTMLElement | null>) {
     pending.current = null;
     const el = p && box.current?.querySelector<HTMLElement>(p.to),
       to = el?.getBoundingClientRect();
-    if (!p || !el || !to?.width || reduced()) return;
+    if (!p || !el || !to?.width || reducedMotion()) return;
     const dx = p.from.left + p.from.width / 2 - (to.left + to.width / 2),
       dy = p.from.top + p.from.height / 2 - (to.top + to.height / 2);
     el.animate(

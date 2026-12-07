@@ -5,9 +5,10 @@
 // Applis stay put. A bubble's dot hidden by the scrolling shows on Applis. Moves: motion.ts. Look: rail.css.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cls, cssVars, Icon, Pressable, ScrollArea, type IconName } from '../../design';
-import { MOVE_MS, reduced, useFlip, useSideScroll } from './motion';
+import { MOVE_MS, useFlip, useSideScroll } from './motion';
 import { appColor, appOf } from './registry';
 import { useApps } from './store';
+import { reducedMotion } from '../../lib/motion';
 import { useSound } from '../sound/store';
 
 interface BubbleProps {
@@ -95,7 +96,7 @@ function OpenApps({ onHiddenDot }: { onHiddenDot: (hidden: boolean) => void }) {
   const leaving = row.leaving.length > 0;
   useEffect(() => {
     if (!leaving) return;
-    const t = setTimeout(() => setRow(r => ({ ...r, leaving: [] })), reduced() ? 0 : MOVE_MS);
+    const t = setTimeout(() => setRow(r => ({ ...r, leaving: [] })), reducedMotion() ? 0 : MOVE_MS);
     return () => clearTimeout(t);
   }, [leaving, key]);
   const shown: { id: string; gone: boolean }[] = ids.map(id => ({ id, gone: false }));

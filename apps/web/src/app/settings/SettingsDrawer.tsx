@@ -20,7 +20,7 @@ interface SettingsDrawerProps {
 
 export function SettingsDrawer({ open, tab, onTab, onClose, first, onCode }: SettingsDrawerProps) {
   return (
-    <Drawer side="right" onClose={onClose}>
+    <Drawer side="right" open={open} onClose={onClose}>
       {!first && (
         <>
           <Tabs

@@ -2,8 +2,8 @@
 // `gap` (1 → 8: the token `--space-N`; 4 by default), `align`, `justify` (flex values), `wrap`, `as` (the element:
 // `div`, `ul`, `section`…, `div` by default); the other attributes go to the element. No outer margin.
 // CSS custom property: `--stack-gap`. Class: `.stack` (`.row`, `.wrap`).
-import type { ComponentProps, CSSProperties, ElementType } from 'react';
-import { cls } from '../cls';
+import type { ComponentProps, ElementType } from 'react';
+import { cls, cssVars } from '../cls';
 
 export type StackGap = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type StackProps = Omit<ComponentProps<'div'>, 'dir'> & {
@@ -29,13 +29,15 @@ export function Stack({
   style,
   ...rest
 }: StackProps) {
-  const own: Record<string, string> = { '--stack-gap': `var(--space-${gap})` };
-  if (align) own.alignItems = value(align);
-  if (justify) own.justifyContent = value(justify);
+  const own = {
+    ...style,
+    ...(align && { alignItems: value(align) }),
+    ...(justify && { justifyContent: value(justify) }),
+  };
   return (
     <Tag
       className={cls('stack', dir === 'row' && 'row', wrap && 'wrap', className)}
-      style={{ ...style, ...own } as CSSProperties}
+      style={cssVars({ 'stack-gap': `var(--space-${gap})` }, own)}
       {...rest}
     />
   );

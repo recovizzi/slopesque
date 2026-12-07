@@ -4,7 +4,8 @@ import type { EffectView } from '@slopesque/shared';
 import { useStore } from '../app/store';
 import { confetti } from './confetti';
 import { firework } from './firework';
-import { FxLayer, reduced, type Who } from './layer';
+import { reducedMotion } from '../lib/motion';
+import { FxLayer, type Who } from './layer';
 import { screamer, still } from './screamer';
 import { hammer } from './hammer';
 import { hit } from './hit';
@@ -36,7 +37,7 @@ export function playEffect(e: EffectView) {
   layer ??= new FxLayer(seatAvatar);
   const m = e.target ? room.members.find(x => x.id === e.target) : null;
   const who: Who | null = m ? { id: m.id, name: m.name, hue: m.hue, photo: m.photo } : null;
-  if (reduced()) {
+  if (reducedMotion()) {
     void still(layer, e.kind === 'screamer' && e.pic?.kind === 'emoji' ? e.pic.src : STILL[e.kind]);
     return;
   }

@@ -9,6 +9,7 @@
 import { framesOf, type Frame, type Id } from '@slopesque/draw';
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { Pressable, ScrollArea, cls, cssVars } from '../../../../design';
+import { reducedMotion } from '../../../../lib/motion';
 import { useDoc, useEditor, useEditorStore } from '../store/context';
 import { pickFrame, runFrameCommand } from './actions';
 import { moveKey, selectedFrames } from './selection';
@@ -101,7 +102,7 @@ export function StripFrames() {
   // the current frame in view (at once while playing, or when motion is reduced)
   useEffect(() => {
     const cell = frame ? row.current?.querySelector(`[data-frame="${frame}"]`) : null;
-    const still = playing || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = playing || reducedMotion();
     cell?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: still ? 'auto' : 'smooth' });
   }, [frame, playing]);
 

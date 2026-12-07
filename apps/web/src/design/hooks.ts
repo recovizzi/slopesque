@@ -2,6 +2,7 @@
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -25,13 +26,10 @@ const onEscapeKey = (e: KeyboardEvent) => {
 /** Calls `onClose` on Escape while `on`, when it is the piece opened last of those that listen (and no listener of
  *  the document handled the key before): the one below, the drawer or the panel behind stay open. */
 export function useEscape(onClose: () => void, on = true) {
-  const entry = useRef(onClose);
-  useLayoutEffect(() => {
-    entry.current = onClose;
-  });
+  const close = useEffectEvent(onClose);
   useEffect(() => {
     if (!on) return;
-    const mine = entry;
+    const mine = { current: () => close() };
     if (!escapes.length) document.addEventListener('keydown', onEscapeKey);
     escapes.push(mine);
     return () => {
@@ -43,15 +41,16 @@ export function useEscape(onClose: () => void, on = true) {
 
 /** Escape (as useEscape) and a pointer down outside `ref` (which holds the trigger too) call `onClose`. */
 export function useDismiss(ref: RefObject<Element | null>, onClose: () => void, on = true) {
+  const close = useEffectEvent(onClose);
   useEscape(onClose, on);
   useEffect(() => {
     if (!on) return;
     const down = (e: PointerEvent) => {
-      if (ref.current && !e.composedPath().includes(ref.current)) onClose();
+      if (ref.current && !e.composedPath().includes(ref.current)) close();
     };
     addEventListener('pointerdown', down);
     return () => removeEventListener('pointerdown', down);
-  }, [ref, onClose, on]);
+  }, [ref, on]);
 }
 
 /** Whether a media query matches (`(prefers-reduced-motion: reduce)`), followed as it changes; false without
