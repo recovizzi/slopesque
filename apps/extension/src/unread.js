@@ -7,12 +7,13 @@
 // is open and visible), how many of them mention me, and whether the room is in a game. The panel writing a new mark empties the badge: opening it clears it. The rule, the setting
 // and the writing are the shared ones (`@slopesque/shared/unread`), as on the drawer's button. Whatever fails (no
 // server, no network, a refusal): no badge, nothing logged.
+import { STORAGE_KEYS } from '@slopesque/shared/panel-wire';
 import { countText, notifyMode, unreadBadge } from '@slopesque/shared/unread';
 
 const ALARM = 'slp-unread',
   EVERY = 0.5; // minutes: 30 s, Chrome's floor (Chrome 120+; older ones round it up to 1 min)
-const DEVICE = 'slp-device',
-  SEEN = 'slp-seen';
+const DEVICE = STORAGE_KEYS.device,
+  SEEN = STORAGE_KEYS.seen;
 /** The badge's colours, by tone, the panel's Counter's: red for the players' messages, blue when one mentions me. They
  *  mirror the light theme's tokens (apps/web/src/design/tokens/tokens.css, `:root`): a toolbar badge follows no
  *  theme, and a service worker reads no CSS. */

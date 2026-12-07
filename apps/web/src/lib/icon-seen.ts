@@ -2,7 +2,9 @@
 // panel and the last message it showed there, kept in chrome.storage.local (`slp-seen`) while the panel is open and
 // visible. The service worker counts the players' messages after it (POST /api/unread) and empties the badge as soon
 // as it changes: opening the panel clears the badge. Nothing outside the extension (a page has no icon).
-const KEY = 'slp-seen';
+import { STORAGE_KEYS } from '@slopesque/shared';
+
+const KEY = STORAGE_KEYS.seen;
 
 /** What the service worker reads: the room's key, the last message id seen in it. */
 export interface IconSeen {

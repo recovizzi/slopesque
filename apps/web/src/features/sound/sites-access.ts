@@ -2,7 +2,8 @@
 // registers media-hook.js in them (openspec add-sound-player, design.md decision 1), which then sets their volume
 // (page × master) by itself. Read at the start (useSoundSetup), followed while the panel lives. Outside the extension:
 // never.
-const SITES = ['https://*/*', 'http://*/*'];
+import { ALL_SITES } from '@slopesque/shared';
+
 let given = false,
   started = false;
 
@@ -12,7 +13,7 @@ export function followSitesAccess(): () => void {
   if (!c || started) return () => undefined;
   started = true;
   const sync = () =>
-    void c.permissions.contains({ origins: SITES }).then(
+    void c.permissions.contains({ origins: ALL_SITES }).then(
       on => (given = on),
       () => undefined,
     );

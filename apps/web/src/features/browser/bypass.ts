@@ -9,10 +9,11 @@
 // « Rester ouvert sur toutes les pages » gives it too. Given from here, it is marked (`slp-frame-sites`) so that turning
 // that option off keeps it (lib/ext.ts). Only in a tab.
 import { useEffect, useSyncExternalStore } from 'react';
+import { ALL_SITES, STORAGE_KEYS } from '@slopesque/shared';
 
-export const BYPASS_PERM = { origins: ['https://*/*', 'http://*/*'] };
+export const BYPASS_PERM = { origins: ALL_SITES };
 /** Set while the access to every site was given by the Navigateur (lib/ext.ts keeps it then). */
-export const MARK = 'slp-frame-sites';
+export const MARK = STORAGE_KEYS.frameSites;
 /** The response headers that refuse a frame (CSP: its frame-ancestors, the header can only be removed whole). */
 export const REFUSING_HEADERS = ['x-frame-options', 'content-security-policy'];
 

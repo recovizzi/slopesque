@@ -7,6 +7,7 @@ import { setPickerTheme } from '../features/chat/emoji/picker';
 import { roomCall } from '../features/apps/room-info';
 import { openVote } from '../features/chat/model';
 import type { Device } from '../lib/device';
+import { closePanel } from '../lib/ext';
 import { markIconSeen } from '../lib/icon-seen';
 import { away, onAway } from '../lib/panel-shown';
 import { lastMessageId, NO_BADGE, unreadBadge, unreadTally } from '../lib/unread';
@@ -66,7 +67,7 @@ export function useShellEscape(
   const onEscape = useEffectEvent(() => {
     if (codeModal) closeCode();
     else if (right) closeRight();
-    else if (embed) parent.postMessage({ scd: 'close' }, '*');
+    else if (embed) closePanel();
   });
   // on `window`, after the document: every layered piece of the design library (useEscape) and the features' own
   // menus have taken the key by then and marked it handled; what is left is the panel's

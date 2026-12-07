@@ -14,7 +14,9 @@ import {
   KEEP_ALIVE_MS,
   PANEL_PARAM,
   PANEL_STATE,
-  isPanelMedia,
+  STORAGE_KEYS,
+  isPanelClose,
+  isPanelMediaMessage,
   panelLife,
 } from '@slopesque/shared/panel-wire';
 
@@ -41,10 +43,10 @@ export function panel() {
   // player holds (only from our frame: a page can't write as it)
   addEventListener('message', e => {
     if (!host || e.source !== host.frame.contentWindow) return;
-    if (e.data?.scd === 'close') {
+    if (isPanelClose(e.data)) {
       api.close();
-      chrome.storage.local.set({ 'slp-open': false });
-    } else if (e.data?.scd === 'media' && isPanelMedia(e.data.media)) host.life.setMedia(e.data.media);
+      chrome.storage.local.set({ [STORAGE_KEYS.open]: false });
+    } else if (isPanelMediaMessage(e.data)) host.life.setMedia(e.data.media);
   });
   return api;
 

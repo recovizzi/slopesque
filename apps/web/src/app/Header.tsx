@@ -8,6 +8,7 @@
 import { useStore } from './store';
 import { APP_NAME } from './version';
 import { Avatar, Badge, cls, IconButton } from '../design';
+import { closePanel } from '../lib/ext';
 import type { UnreadBadge } from '../lib/unread';
 import { Rail } from '../features/apps/Rail';
 import { activityIcon, roomTip } from '../features/apps/room-info';
@@ -102,7 +103,7 @@ export function Header({ first, embed, unread, rail, onPlayers, onProfile }: Hea
           )}
         </div>
       )}
-      {embed && <IconButton icon="close" label="Fermer" onClick={() => parent.postMessage({ scd: 'close' }, '*')} />}
+      {embed && <IconButton icon="close" label="Fermer" onClick={closePanel} />}
     </header>
   );
 }

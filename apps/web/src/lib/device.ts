@@ -3,7 +3,7 @@
 // the notifications (openspec
 // add-unread-badge), the recent reactions, the room open.
 // chrome.storage.local in the extension (the service worker reads it too), localStorage on a page.
-import { gifRefOf, type GifRef } from '@slopesque/shared';
+import { gifRefOf, STORAGE_KEYS, type GifRef } from '@slopesque/shared';
 import { notifyMode, type NotifyMode } from './unread';
 
 /** The tone of the glass an interface wears (design/ `GlassTone`): dark or frost. */
@@ -38,7 +38,7 @@ const DEFAULTS: Device = {
   gifRecent: [],
   classicCards: false,
 };
-const KEY = 'slp-device';
+const KEY = STORAGE_KEYS.device;
 const ext = () => typeof chrome !== 'undefined' && !!chrome.storage?.local;
 
 export async function loadDevice(): Promise<Device> {
