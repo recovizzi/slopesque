@@ -20,16 +20,8 @@ import { playByRules } from './coinche-ai/rules.js';
 export type { Level } from './coinche-ai/base.js';
 
 /** A robot's move on its seat's view: a word in the bidding, or a card. */
-export function decide(
-  c: Coinche,
-  me: string,
-  level: Level,
-  rng: Rng = Math.random,
-  how: { simulateBid?: boolean; look?: boolean; pct?: number } = {},
-): { say: Say } | { play: CCard } {
-  if (c.phase === 'bid') return { say: aiSay(c, me, level, rng, how.simulateBid ?? level === 'fort', how.pct) };
+export function decide(c: Coinche, me: string, level: Level, rng: Rng = Math.random): { say: Say } | { play: CCard } {
+  if (c.phase === 'bid') return { say: aiSay(c, me, level, rng) };
   const m = remember(c, me);
-  return {
-    play: (how.look ?? level === 'fort') ? playByLooking(m, rng) : playByRules(m, rng, level === 'facile' ? 0.25 : 0),
-  };
+  return { play: level === 'fort' ? playByLooking(m, rng) : playByRules(m, rng, level === 'facile' ? 0.25 : 0) };
 }
