@@ -13,7 +13,7 @@ describe('Sondage', () => {
     let q = Poll.nudge(3, null, 0, 1);
     for (let i = 0; i < 20; i++) q = Poll.nudge(3, q, 0, 1);
     expect(q[1]).toBeCloseTo(0.5, 2); // the triangle's bottom edge
-    expect(Poll.fromSvg(3, 150 + 64 * q[0], 98 + 64 * q[1] - 0.1)).not.toBeNull();
+    expect(Poll.inside([q[0], q[1] - 0.1 / 64], Poll.corners(3))).toBe(true);
   });
   it('the minimum of votes: half of the players online rounded up, at most the members, at least 1', () => {
     expect(Poll.minVotes(null, 5, 6)).toBe(3);

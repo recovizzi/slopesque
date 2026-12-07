@@ -77,7 +77,8 @@ const dist = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 
-function inside(p: Point, poly: Point[]) {
+/** Whether a point is in a convex polygon (its edge included). */
+export function inside(p: Point, poly: Point[]) {
   // convex polygon
   let sign = 0;
   for (let i = 0; i < poly.length; i++) {
@@ -135,19 +136,6 @@ function temperatures(poll: Poll): number[] {
       sum[i]! += v;
     });
   return sum.map(v => Math.round((100 * v) / pts.length));
-}
-
-const LINE = { x0: 18, x1: 282, y: 20 };
-const SHAPE = { cx: 150, cy: 98, r: 64 };
-
-/** Answer at an SVG point of the gradient, or null outside the slider / the shape. */
-export function fromSvg(n: number, x: number, y: number): Point | null {
-  if (n === 2) {
-    const t = (x - LINE.x0) / (LINE.x1 - LINE.x0);
-    return y < 2 || y > 38 || t < -0.04 || t > 1.04 ? null : [r3(clamp(t, 0, 1)), 0];
-  }
-  const p: Point = [(x - SHAPE.cx) / SHAPE.r, (y - SHAPE.cy) / SHAPE.r];
-  return inside(p, corners(n)) ? [r3(p[0]), r3(p[1])] : null;
 }
 
 /** A point moved with the arrow keys (openspec: add-poll-app): by `step` along (dx, dy), from the centre when there is

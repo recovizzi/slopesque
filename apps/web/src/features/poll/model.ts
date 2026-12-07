@@ -1,5 +1,5 @@
-// The Sondage's view logic, without DOM (openspec: poll-activity, add-poll-app). The rules are the engines' (Poll:
-// kinds, corners, fromSvg, ready…: the server's own); this file adds what only the panel needs: the draft being written
+// The Sondage's view logic, without DOM (openspec: add-poll-app). The rules are the engines' (Poll:
+// kinds, corners, ready…: the server's own); this file adds what only the panel needs: the draft being written
 // and what is sent of it, where the gradient draws its slider or polygon, its labels and its answers, the heatmap's pixels
 // and colours, and the times and counts shown.
 import { Poll } from '@slopesque/engines';
@@ -99,9 +99,21 @@ export function insertAt(text: string, start: number, end: number, insert: strin
 export const picOf = (p: { pics?: (Poll.PollPic | null)[] }, i: number) => p.pics?.[i] ?? null;
 
 // ------------------------------------------------------------------ the gradient's drawing (SVG, 300 wide)
-/** The slider (2 propositions) and the polygon (3+): Poll.fromSvg reads a click with the same numbers. */
+/** The slider (2 propositions) and the polygon (3+): fromSvg reads a click with the same numbers. */
 export const LINE = { x0: 18, x1: 282, y: 20 };
 export const SHAPE = { cx: 150, cy: 98, r: 64 };
+
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+const r3 = (v: number) => Math.round(v * 1000) / 1000;
+/** The answer at an SVG point of the gradient, or null outside the slider / the shape (toSvg's inverse). */
+export function fromSvg(n: number, x: number, y: number): Point | null {
+  if (n === 2) {
+    const t = (x - LINE.x0) / (LINE.x1 - LINE.x0);
+    return y < 2 || y > 38 || t < -0.04 || t > 1.04 ? null : [r3(clamp(t, 0, 1)), 0];
+  }
+  const p: Point = [(x - SHAPE.cx) / SHAPE.r, (y - SHAPE.cy) / SHAPE.r];
+  return Poll.inside(p, Poll.corners(n)) ? [r3(p[0]), r3(p[1])] : null;
+}
 
 /** A point of the gradient (Poll.corners' coordinates) in the SVG. */
 export const toSvg = (n: number, p: Point): Point =>

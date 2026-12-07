@@ -16,6 +16,7 @@ import {
   LINE,
   pointValue,
   polygonPoints,
+  fromSvg,
   propositionName,
   SHAPE,
   short,
@@ -53,7 +54,7 @@ export function Gradient({ choices, dots = [], heat, onPick, at = null, onEnter 
     const m = e.currentTarget.getScreenCTM();
     if (!m || !onPick) return;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-    const at = Poll.fromSvg(n, p.x, p.y);
+    const at = fromSvg(n, p.x, p.y);
     if (at) onPick(at);
   };
   const key = (e: KeyboardEvent<SVGSVGElement>) => {
