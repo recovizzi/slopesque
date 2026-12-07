@@ -13,6 +13,7 @@ import path from 'node:path';
 import { buildSync } from 'esbuild';
 import { zipSync } from 'fflate';
 import { MUTE_COMMAND } from '@slopesque/shared/media-wire';
+import { SITES } from '../src/sites.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -40,7 +41,7 @@ const manifest = {
   background: { service_worker: 'background.js' },
   // explicit: Firefox's MV3 default adds upgrade-insecure-requests, which would block a server without TLS (decision 15)
   content_security_policy: { extension_pages: "script-src 'self'; object-src 'self'" },
-  // alarms: the icon's badge, counted once a minute while the panel is closed (no install warning, Chrome nor Firefox);
+  // alarms: the icon's badge, counted every 30 s while the panel is closed (no install warning, Chrome nor Firefox);
   // declarativeNetRequestWithHostAccess: the session rule that lets a site refusing frames show in the Navigateur's own
   // frame (apps/web features/browser/bypass.ts; add-browser-app, design.md decision 4) — no warning (Chrome nor
   // Firefox, where it can't be optional), it acts only on the sites given by optional_host_permissions
@@ -59,7 +60,7 @@ const manifest = {
   // or « Afficher quand même », apart from its tracking (its frame shown even by a site refusing frames; add-browser-app,
   // design.md decision 12); given, the sound's scripts are registered at runtime (background.js → media-scripts.js;
   // add-sound-player): never static content_scripts, which would make this access required
-  optional_host_permissions: ['https://*/*', 'http://*/*'],
+  optional_host_permissions: SITES,
   web_accessible_resources: [{ resources: ['app/*'], matches: ['<all_urls>'] }], // framed by the panel
   browser_specific_settings: {
     gecko: {

@@ -7,8 +7,8 @@
 // extension disabled at an update). Both scripts do nothing outside our panel (location.ancestorOrigins). The browser's
 // command « Couper le son » toggles the muting kept on the device (each panel follows it).
 import { DEFAULT_SOUND, MUTE_COMMAND, SOUND_KEY, soundSettings, toggleMute } from '@slopesque/shared/media-wire';
+import { SITES } from './sites.js';
 
-const SITES = ['https://*/*', 'http://*/*'];
 const HOOK = 'slp-media-hook',
   BRIDGE = 'slp-media-bridge';
 

@@ -8,9 +8,8 @@
 import { frameRulesCleanup } from './frame-rules.js';
 import { keptIconListeners } from './kept-icon.js';
 import { mediaScripts } from './media-scripts.js';
+import { SITES } from './sites.js';
 import { unreadBadgeListeners } from './unread.js';
-
-const SITES = ['https://*/*', 'http://*/*'];
 
 /** @param {chrome.tabs.Tab | undefined} tab */
 async function toggle(tab) {

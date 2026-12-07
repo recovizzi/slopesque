@@ -4,10 +4,10 @@
 // never put in the page, or one in a closed shadow root); `play` in capture on the document (an `autoplay` media of the
 // page); and its own `play` once the site gives it `autoplay` (the property, setAttribute, toggleAttribute — replaced on
 // HTMLMediaElement.prototype only: no other element pays for it) — a `new Audio()` never put in the page, `autoplay`
-// then `src`, no play() (Deezer's player, SON-005): its events never reach the document. A media never put in the page
+// then `src`, no play() (Deezer's player): its events never reach the document. A media never put in the page
 // stays known while the site pauses it (the player can resume it); it is forgotten once emptied, ended (no loop), or
 // past the few kept paused (the oldest first: a site may drop them without emptying them). A media removed from the page
-// is forgotten (SON-004); an emptied or failed one stops counting until it plays again. The volume is virtual: the site
+// is forgotten; an emptied or failed one stops counting until it plays again. The volume is virtual: the site
 // reads back its own value, the sound plays at page × master. The natives are kept at start.
 
 /** Paused media never put in the page kept (resumable) at most. */

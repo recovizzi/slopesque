@@ -8,19 +8,14 @@
 // and the writing are the shared ones (`@slopesque/shared/unread`), as on the drawer's button. Whatever fails (no
 // server, no network, a refusal): no badge, nothing logged.
 import { countText, notifyMode, unreadBadge } from '@slopesque/shared/unread';
+import { ACCENT, DANGER, WHITE } from './colors.js';
 
 const ALARM = 'slp-unread',
   EVERY = 0.5; // minutes: 30 s, Chrome's floor (Chrome 120+; older ones round it up to 1 min)
 const DEVICE = 'slp-device',
   SEEN = 'slp-seen';
-/** The badge's colours, by tone, the panel's Counter's: red for the players' messages, blue when one mentions me. They
- *  mirror the light theme's tokens (apps/web/src/design/tokens/tokens.css, `:root`): a toolbar badge follows no
- *  theme, and a service worker reads no CSS. */
-const COLORS = {
-  danger: '#d93d42', // --danger
-  accent: '#5b5bd6', // --accent
-};
-const WHITE = '#ffffff';
+/** The badge's colours, by tone, the panel's Counter's: red for the players' messages, blue when one mentions me. */
+const COLORS = { danger: DANGER, accent: ACCENT };
 
 /**
  * @typedef {{ code?: string, server?: string, roomKey?: string, notify?: import('@slopesque/shared/unread').NotifyMode }} Device

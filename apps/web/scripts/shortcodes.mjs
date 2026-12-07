@@ -3,7 +3,7 @@
 // chat turns `:rire:` into 😂. Sources, a code keeps its first emoji: short French aliases (below), English codes (emojibase: :yes:, :joy:, :+1:…),
 // GitHub's, then the French CLDR names (:visage_riant_aux_larmes:), which cover every emoji. The emoji are written
 // as in the picker's data (emoji-picker-element-data fr), so a code and a click in the picker give the same reaction.
-// Run: pnpm --filter @scd/web gen:shortcodes (after updating emoji-picker-element-data).
+// Run: pnpm --filter @slopesque/web gen:shortcodes (after updating emoji-picker-element-data).
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
