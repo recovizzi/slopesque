@@ -4,10 +4,12 @@
 // animation réduite à une image redevient un projet fixe »): each animated layer becomes an image of its last cell —
 // the editor renders the cells that are more than a picture (`stillNeeds`), then `toStill` takes those pictures.
 import { newId } from '../ids.js';
-import { makeFrames } from '../layers.js';
-import { updateLayer, type OpResult } from '../ops/common.js';
+import { baseOf, makeFrames } from '../layers.js';
+import { updateLayer } from '../layer-update.js';
+import { NO_ANIMATION, layersRefusal, sideRefusal, type OpResult } from '../op-result.js';
 import type { EditorProfile } from '../profile.js';
-import type { Asset, BlobId, DrawDocument, Id, ImageLayer, Layer } from '../types.js';
+import type { RenderedAsset } from '../rendered.js';
+import type { DrawDocument, Id, ImageLayer, Layer } from '../types.js';
 import { stillAt } from './motion.js';
 import { pruneStamps } from './reshape.js';
 import { orderedFrames, spanIndices } from './timeline.js';
@@ -29,13 +31,12 @@ export function makeAnimated(
 ): OpResult<{ layer: Id | null }> {
   if (doc.timeline) return { ok: true, doc, layer: null };
   const anim = profile.animation;
-  if (!anim) return { ok: false, refusal: { kind: 'animation' } };
+  if (!anim) return { ok: false, refusal: NO_ANIMATION };
   const { width, height } = doc.canvas;
-  if (Math.max(width, height) > anim.side)
-    return { ok: false, refusal: { kind: 'side', limit: anim.side, width, height } };
+  if (Math.max(width, height) > anim.side) return { ok: false, refusal: sideRefusal(anim.side, width, height) };
   const withLayer = o.layer ?? true;
   if (withLayer && doc.layers.length >= profile.limits.layers)
-    return { ok: false, refusal: { kind: 'layers', limit: profile.limits.layers, count: doc.layers.length } };
+    return { ok: false, refusal: layersRefusal(profile.limits.layers, doc.layers.length) };
   const frames = Array.from({ length: Math.max(1, o.frames ?? 1) }, () => ({ id: newId(), ms: anim.delay.initial }));
   if (!withLayer) return { ok: true, doc: { ...doc, timeline: { frames } }, layer: null };
   const blank = { base: { from: 'blank' as const }, stamps: [] };
@@ -73,12 +74,6 @@ export function stillNeeds(doc: DrawDocument): Id[] | null {
   });
 }
 
-/** A rendered picture: its blob and what the document keeps of it. */
-export interface RenderedAsset {
-  id: BlobId;
-  meta: Asset;
-}
-
 /** An animation of one frame made still: no timeline, no stamps but those the compositions' cells use; an evolving
  *  layer its state on that frame (the frame list's actions already stop an evolution down to one step); each animated
  *  layer an image of its cell (the
@@ -99,8 +94,7 @@ export function toStill(doc: DrawDocument, rendered: Readonly<Record<Id, Rendere
     const asset = r ? r.id : c?.base.from === 'flat' ? c.base.asset : null;
     if (!asset) return [];
     if (r) assets[r.id] = r.meta;
-    const { kind: _k, w, h, source: _s, cells: _c, ...base } = l;
-    const image: ImageLayer = { ...base, hidden, span: null, kind: 'image', asset, w, h, crop: null };
+    const image: ImageLayer = { ...baseOf(l), hidden, span: null, kind: 'image', asset, w: l.w, h: l.h, crop: null };
     return [image];
   });
   return pruneStamps({ ...doc, timeline: null, layers, assets });

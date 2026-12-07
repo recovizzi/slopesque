@@ -8,11 +8,9 @@ import { changeSpeed, setDelays } from './delays.js';
 import { clearSpan, makeAnimated, setSpan } from './still.js';
 import { animated, framesLayer, ids, withText } from './test-support.js';
 import {
-  frameAtTime,
   frameIndex,
   frameRange,
   importDelay,
-  isAnimated,
   orderedFrames,
   spanIndices,
   stepFrame,
@@ -27,12 +25,14 @@ const ok = (r: { ok: true; doc: DrawDocument } | { ok: false }) => {
 };
 const delays = (d: DrawDocument) => d.timeline!.frames.map(f => f.ms);
 
+/** `count` frames lasting `ms` in all (the first one takes it). */
+const lasting = (count: number, ms: number) =>
+  Array.from({ length: count }, (_, i) => ({ id: `f${i}`, ms: i ? 0 : ms }));
+
 describe('reading the timeline', () => {
   it('orders a selection, takes a range from one key to another in either order, steps with a loop', () => {
     const d = animated(5);
     const [f1, f2, f3, f4, f5] = ids(d);
-    expect(isAnimated(d)).toBe(true);
-    expect(isAnimated(blank())).toBe(false);
     expect(frameIndex(d, f3)).toBe(2);
     expect(frameIndex(d, 'x')).toBe(-1);
     expect(orderedFrames(d, [f4, 'x', f1, f4])).toEqual([f1, f4]);
@@ -45,16 +45,13 @@ describe('reading the timeline', () => {
     expect(stepFrame(d, 'x', 1)).toBeNull();
   });
 
-  it('adds the delays up and finds the frame shown at a time, looping', () => {
+  it('adds the delays up', () => {
     let d = animated(3);
-    const [a, b, c] = ids(d);
+    const [a, b] = ids(d);
     d = ok(setDelays(d, [b], 250, FULL_PROFILE));
     expect(totalMs(d)).toBe(450);
     expect(totalMs(d, [a, b])).toBe(350);
     expect(totalMs(blank())).toBe(0);
-    expect([0, 99, 100, 349, 350, 449, 450, 1000].map(t => frameAtTime(d, t))).toEqual([a, a, b, b, c, c, a, b]);
-    expect(frameAtTime(d, -1)).toBe(c);
-    expect(frameAtTime(blank(), 10)).toBeNull();
   });
 
   it('shows a layer on its span only, hidden never, a still layer always', () => {
@@ -81,9 +78,9 @@ describe('reading the timeline', () => {
     expect([0, 10, 11, 14, 15, 80, 12_345, NaN].map(ms => importDelay(ms, ANIM_LIMITS))).toEqual([
       100, 100, 20, 20, 20, 80, 10_000, 100,
     ]);
-    expect(timelineRefusal(150, 20_000, ANIM_LIMITS)).toBeNull();
-    expect(timelineRefusal(151, 0, ANIM_LIMITS)).toEqual({ kind: 'frames', limit: 150, count: 151 });
-    expect(timelineRefusal(1, 20_010, ANIM_LIMITS)).toEqual({ kind: 'duration', limit: 20_000, ms: 20_010 });
+    expect(timelineRefusal(lasting(150, 20_000), ANIM_LIMITS)).toBeNull();
+    expect(timelineRefusal(lasting(151, 0), ANIM_LIMITS)).toEqual({ kind: 'frames', limit: 150, count: 151 });
+    expect(timelineRefusal(lasting(1, 20_010), ANIM_LIMITS)).toEqual({ kind: 'duration', limit: 20_000, ms: 20_010 });
   });
 });
 

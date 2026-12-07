@@ -1,5 +1,6 @@
 // The default names of new layers (French: they are shown as written) and their numbering: « Rectangle 1 »,
 // « Rectangle 2 », « Encre 1 »… A layer keeps its name until it is renamed.
+import { NAME_MAX } from './schema/parts.js';
 import type { BackgroundKey } from './palette.js';
 import type { FormatKey, Layer, LayerKind, ShapeKind } from './types.js';
 
@@ -46,7 +47,6 @@ export const BACKGROUND_NAMES: Readonly<Record<BackgroundKey, string>> = {
 };
 
 /** The longest layer name. */
-export const NAME_MAX = 60;
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

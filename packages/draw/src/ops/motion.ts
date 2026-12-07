@@ -10,11 +10,12 @@ import { makeAnimated } from '../anim/still.js';
 import { reshape } from '../anim/reshape.js';
 import { stillAt, stepIndices, type MotionOptions } from '../anim/motion.js';
 import { poseOf, withMotion } from '../anim/pose.js';
-import { coverSpan, frameIndex, framesOf, spanIndices, timelineRefusal } from '../anim/timeline.js';
+import { coverSpan, frameIndex, framesOf, spanIndices, timelineRefusal, totalOf } from '../anim/timeline.js';
 import { newId } from '../ids.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Ease, Id, Layer, Motion, MotionKey, Spin, TextMode } from '../types.js';
-import { layerById, updateLayer, type OpResult } from './common.js';
+import { layerById, updateLayer } from '../layer-update.js';
+import { NO_ANIMATION, type OpResult } from '../op-result.js';
 
 /** The frames a still project gets for an evolution: 1 s of 10 frames (of the profile's initial delay). */
 export const MOTION_FRAMES = 10;
@@ -68,7 +69,7 @@ export function startMotion(
   ease: Ease,
   profile: EditorProfile,
 ): OpResult<{ end: Id | null }> {
-  if (!profile.animation?.evolution) return { ok: false, refusal: { kind: 'animation' } };
+  if (!profile.animation?.evolution) return { ok: false, refusal: NO_ANIMATION };
   const l = layerById(view, id);
   const none = { ok: true, doc: view, end: null } as const;
   if (!l || l.locked || l.motion) return none;
@@ -94,7 +95,7 @@ export function framesThatFit(view: DrawDocument, ms: number, profile: EditorPro
   const anim = profile.animation;
   if (!anim || !(ms > 0)) return 0;
   const frames = framesOf(view);
-  const total = frames.reduce((t, f) => t + f.ms, 0);
+  const total = totalOf(frames);
   return Math.max(0, Math.min(anim.frames - frames.length, Math.floor((anim.ms - total) / ms)));
 }
 
@@ -110,17 +111,13 @@ export function addMotionFrames(
 ): OpResult<{ ids: Id[] }> {
   const anim = profile.animation;
   const i = frameIndex(view, after);
-  if (!anim) return { ok: false, refusal: { kind: 'animation' } };
+  if (!anim) return { ok: false, refusal: NO_ANIMATION };
   const n = Math.max(0, Math.floor(count));
   if (i < 0 || !n || !(ms > 0)) return { ok: true, doc: view, ids: [] };
   const added = Array.from({ length: n }, () => ({ id: newId(), ms: Math.round(ms) }));
   const frames = framesOf(view).slice();
   frames.splice(i + 1, 0, ...added);
-  const refusal = timelineRefusal(
-    frames.length,
-    frames.reduce((t, f) => t + f.ms, 0),
-    anim,
-  );
+  const refusal = timelineRefusal(frames, anim);
   if (refusal) return { ok: false, refusal };
   const fresh = new Set(added.map(f => f.id));
   const doc = reshape(view, frames, (l, f) => (fresh.has(f) ? l.cells[after] : undefined));

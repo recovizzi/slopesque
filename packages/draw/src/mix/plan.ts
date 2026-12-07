@@ -20,15 +20,16 @@ import { newId } from '../ids.js';
 import { makeVector } from '../layers.js';
 import { estimateText, layerBounds, localBounds, maxScale, unionRects, type TextMeasure } from '../geometry/bounds.js';
 import { effectPad } from '../geometry/effects.js';
-import { applyLinear, applyMatrix, layerMatrix, transformAt, type Matrix } from '../geometry/matrix.js';
+import { layerMatrix, transformAt, transformSubpaths, type Matrix } from '../geometry/matrix.js';
 import { inkStrokePath } from '../geometry/outline.js';
 import { shapePath } from '../geometry/shape-path.js';
 import { stillRecipe } from '../anim/recipe.js';
-import { variesInTime } from '../anim/timeline.js';
-import { isMasked } from '../ops/mask.js';
+import { sameSpan, variesInTime } from '../anim/timeline.js';
+import { isMasked } from '../geometry/mask.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Id, Layer, Path, Rect, Subpath, TextLayer, VectorLayer } from '../types.js';
 import { planBake, type BakePlan } from './bake.js';
+import { mixSources, type MixReason } from './sources.js';
 import { pixelBox, stepsBox } from './box.js';
 
 export const BOOLEAN_OPS = ['union', 'subtract', 'intersect', 'exclude'] as const;
@@ -37,8 +38,6 @@ export type BooleanOp = (typeof BOOLEAN_OPS)[number];
 
 /** A text's glyphs as subpaths in its local plane (the editor's fonts); null: not available. */
 export type TextOutline = (l: TextLayer) => Subpath[] | null;
-
-export type MixReason = 'few' | 'locked' | 'frames' | 'zone' | 'spans' | 'disabled' | 'vectors-only' | 'empty';
 
 export interface MixOptions {
   /** « Combiner »: one path from the sources. */
@@ -62,25 +61,13 @@ export type MixPlan =
 
 const refused = (reason: MixReason): MixPlan => ({ kind: 'refused', reason });
 
-/** The layers a mix takes: the chosen ones shown, in the document's order (bottom first). */
-export const mixSources = (doc: DrawDocument, ids: readonly Id[]): Layer[] =>
-  doc.layers.filter(l => ids.includes(l.id) && !l.hidden);
-
 /** A path through a matrix: its points and handles, its stroke width by the larger axis scale. */
 export function transformPath(p: Path, m: Matrix, id: Id = p.id): Path {
   const k = maxScale(m);
   return {
     ...p,
     id,
-    subpaths: p.subpaths.map(s => ({
-      closed: s.closed,
-      nodes: s.nodes.map(n => ({
-        ...n,
-        p: applyMatrix(m, n.p),
-        in: n.in && applyLinear(m, n.in),
-        out: n.out && applyLinear(m, n.out),
-      })),
-    })),
+    subpaths: transformSubpaths(p.subpaths, m),
     stroke: p.stroke && { ...p.stroke, width: p.stroke.width * k },
   };
 }
@@ -110,7 +97,6 @@ export function canvasPaths(l: Layer, textPaths?: TextOutline): Path[] | null {
   return localPaths(l, textPaths)?.map(p => transformPath(p, m, newId())) ?? null;
 }
 
-const sameSpan = (a: Layer['span'], b: Layer['span']) => a === b || JSON.stringify(a) === JSON.stringify(b);
 const sameEffects = (a: Layer, b: Layer) => JSON.stringify(a.effects) === JSON.stringify(b.effects);
 
 /** The compound vector of the sources, or null when it needs pixels. */

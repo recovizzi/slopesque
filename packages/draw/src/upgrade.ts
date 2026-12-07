@@ -4,12 +4,10 @@
 // object: a v1 layer read twice gives the same v2 layer, a layer that already has its `motion` is kept as it is (an
 // undo step kept in v1 applied to a v2 document brings v1 layers among v2 ones: kept-history.ts). It reads JSON, never
 // throws, and checks nothing: `parseDocument` validates what it gives.
+import { DOCUMENT_VERSION } from './schema/parts.js';
 
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
-
-/** The document version this model writes. */
-export const DOCUMENT_VERSION = 2;
 
 const upgraded = new WeakMap<object, unknown>();
 

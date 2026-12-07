@@ -53,7 +53,7 @@ const sum = (frames: readonly SourceFrame[]) => frames.reduce((t, f) => t + f.ms
 const budgetOf = (anim: AnimLimits, modest: boolean) => (modest ? anim.modestPixels : anim.pixels);
 
 /** The pictures with their delays as the project takes them. */
-const framesOf = (info: AnimInfo, anim: AnimLimits): SourceFrame[] =>
+const sourceFrames = (info: AnimInfo, anim: AnimLimits): SourceFrame[] =>
   info.delays.map((d, index) => ({ index, ms: importDelay(d, anim) }));
 
 /** One frame in two: each kept frame takes the next one's delay too (at most the longest delay). */
@@ -83,7 +83,7 @@ export function reduceAnimation(
   modest: boolean,
 ): ReductionPlan {
   const budget = budgetOf(anim, modest);
-  let frames = framesOf(info, anim);
+  let frames = sourceFrames(info, anim);
   if (choice.alternate) frames = alternateFrames(frames, anim);
   const long = Math.max(info.w, info.h);
   let k = Math.min(1, anim.side / long);
@@ -112,7 +112,7 @@ const CHOICES: readonly ReductionChoice[] = [
 /** Does the imported animation fit the profile's limits (`modest`: `navigator.deviceMemory` ≤ 4)? If not, what goes
  *  past them and the reduction plans. */
 export function admitAnimation(info: AnimInfo, anim: AnimLimits, modest: boolean): Admission {
-  const kept = framesOf(info, anim);
+  const kept = sourceFrames(info, anim);
   const figures = { w: info.w, h: info.h, frames: kept.length, ms: sum(kept) };
   const over: AnimExcess[] = [];
   if (Math.max(info.w, info.h) > anim.side) over.push('side');

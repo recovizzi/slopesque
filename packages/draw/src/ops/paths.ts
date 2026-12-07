@@ -6,8 +6,9 @@ import * as Nodes from '../geometry/nodes.js';
 import type { NodeRef } from '../geometry/nodes.js';
 import { shapePath } from '../geometry/shape-path.js';
 import type { DrawDocument, Id, Layer, NodeKind, Path, Pt, VectorLayer } from '../types.js';
+import { baseOf } from '../layers.js';
 import { removeLayers } from './layers.js';
-import { layerById, updateLayer } from './common.js';
+import { layerById, updateLayer } from '../layer-update.js';
 
 /** The paths whose points the Points tool shows: a vector's, a shape's own (its id: the layer's); others none. */
 export function layerPaths(l: Layer): Path[] {
@@ -20,8 +21,7 @@ export function layerPaths(l: Layer): Path[] {
 export function toVector(doc: DrawDocument, id: Id): DrawDocument {
   return updateLayer(doc, id, l => {
     if (l.kind !== 'shape' || l.locked) return l;
-    const { shape: _s, w: _w, h: _h, corner: _c, sides: _n, inner: _i, fill: _f, stroke: _k, kind: _kind, ...b } = l;
-    return { ...b, kind: 'vector', items: [shapePath(l, l.id)] } satisfies VectorLayer;
+    return { ...baseOf(l), kind: 'vector', items: [shapePath(l, l.id)] } satisfies VectorLayer;
   });
 }
 

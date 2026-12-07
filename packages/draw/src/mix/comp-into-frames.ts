@@ -10,14 +10,14 @@ import { compFrameAt } from '../anim/comp-time.js';
 import { layerAt } from '../anim/motion.js';
 import { cellRecipe, levelRecipe, type RecipeStep } from '../anim/recipe.js';
 import { pruneStamps } from '../anim/reshape.js';
-import type { RenderedAsset } from '../anim/still.js';
-import { frameIndex, orderedFrames } from '../anim/timeline.js';
+import { frameIndex, framesOf, orderedFrames } from '../anim/timeline.js';
 import { transformAt } from '../geometry/matrix.js';
 import { compView } from '../levels/lens.js';
-import { layerById, updateLayer } from '../ops/common.js';
+import { layerById, updateLayer } from '../layer-update.js';
 import { objectRefs } from '../refs.js';
+import { withPictures, type RenderedAsset } from '../rendered.js';
 import type { Cell, CompLayer, DrawDocument, FramesLayer, Id, StampMode } from '../types.js';
-import { bakedCells, cellKey, picturesFit, withPictures, type BakeGroup, type RenderJob } from './bake.js';
+import { bakedCells, cellKey, picturesFit, type BakeGroup, type RenderJob } from './bake.js';
 
 /** A composition to flatten into an animated layer's cells: what to render (in that layer's local plane, its box
  *  the layer's w × h centred on its origin) for the chosen frames. */
@@ -65,7 +65,7 @@ export function planCompIntoFrames(
     const placed: CompLayer = { ...shown, t: intoLayerPlane(shown, plane).t, span: null, motion: null };
     const compStep: RecipeStep = { kind: 'comp', layer: placed, inner: innerRecipe };
     const steps = mode === 'over' ? [cellStep, compStep] : [compStep, cellStep];
-    groups.set(key, { frames: [f], recipe: { frame: view.timeline!.frames[i], index: i, steps } });
+    groups.set(key, { frames: [f], recipe: { frame: framesOf(view)[i], index: i, steps } });
   }
   const box = { x: -target.w / 2, y: -target.h / 2, w: target.w, h: target.h };
   return { kind: 'flatten', comp: id, target: target.id, mode, box, groups: [...groups.values()] };

@@ -3,11 +3,8 @@
 // span is by frame ids (inserting or deleting frames shifts nothing). Visible on frame i:
 // `!hidden && (span === null || index(from) ≤ i ≤ index(to))`; an empty span: on no frame.
 import { clampDelay, type AnimLimits } from '../profile.js';
-import type { Refusal } from '../ops/common.js';
-import type { DrawDocument, Frame, Id, Layer } from '../types.js';
-
-/** Animated: the document has a timeline (one frame or more). */
-export const isAnimated = (doc: DrawDocument) => doc.timeline !== null;
+import type { Refusal } from '../op-result.js';
+import type { DrawDocument, Frame, Id, Layer, Timeline } from '../types.js';
 
 export const framesOf = (doc: DrawDocument): readonly Frame[] => doc.timeline?.frames ?? [];
 
@@ -45,21 +42,41 @@ export function stepFrame(doc: DrawDocument, id: Id, delta: number): Id | null {
 /** The total length of the frames (ms): all of them, or the given ones. */
 export function totalMs(doc: DrawDocument, ids?: readonly Id[]): number {
   const set = ids && new Set(ids);
-  return framesOf(doc).reduce((t, f) => (set && !set.has(f.id) ? t : t + f.ms), 0);
+  return totalOf(framesOf(doc).filter(f => !set || set.has(f.id)));
 }
 
-/** The frame shown `ms` after the start, the timeline looping (the first one for a still document: null). */
-export function frameAtTime(doc: DrawDocument, ms: number): Id | null {
-  const frames = framesOf(doc);
-  const total = totalMs(doc);
-  if (!frames.length || !(total > 0)) return frames[0]?.id ?? null;
-  let t = ((Math.floor(ms) % total) + total) % total;
-  for (const f of frames) {
-    if (t < f.ms) return f.id;
-    t -= f.ms;
-  }
-  return frames[frames.length - 1].id;
+/** The running sums of `delays` (ms): each one's start, then the total length. */
+export function startsOfDelays(delays: readonly number[]): number[] {
+  const starts = [0];
+  for (const ms of delays) starts.push(starts[starts.length - 1] + ms);
+  return starts;
 }
+
+const starts = new WeakMap<Timeline, number[]>();
+
+/** Each frame's start (ms) in its timeline, then its total length (memoised by timeline). */
+export function frameStarts(t: Timeline): readonly number[] {
+  let s = starts.get(t);
+  if (!s) starts.set(t, (s = startsOfDelays(t.frames.map(f => f.ms))));
+  return s;
+}
+
+/** Which of the first `count` frames, starting at `starts`, is shown `ms` after the start (0 ≤ ms < the length): the
+ *  last one that has started. */
+export function frameAtMs(starts: readonly number[], count: number, ms: number): number {
+  let lo = 0;
+  let hi = count - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (starts[mid] <= ms) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo;
+}
+
+/** The same span (both null, or the same frames). */
+export const sameSpan = (a: Layer['span'], b: Layer['span']): boolean =>
+  a === b || JSON.stringify(a) === JSON.stringify(b);
 
 /** Where a layer is visible, as frame indices: 'all', 'none' (an empty span), or its bounds (included). */
 export type SpanIndices = 'all' | 'none' | { from: number; to: number };
@@ -93,12 +110,17 @@ export function visibleAt(doc: DrawDocument, layer: Layer, index: number): boole
 }
 
 /** Does what the layer shows change from frame to frame of its level: an animated layer, an evolving one, a
- *  composition in an animated level? (A mix of such a layer is baked frame by frame — M9c; until then refused.) */
+ *  composition in an animated level? (A mix of such a layer is baked frame by frame: mix/bake.ts.) */
 export const variesInTime = (view: DrawDocument, l: Layer): boolean =>
   l.kind === 'frames' || l.motion !== null || (l.kind === 'comp' && view.timeline !== null);
 
-/** The refusal of a timeline of `count` frames lasting `ms`, or null when it holds in the limits. */
-export function timelineRefusal(count: number, ms: number, anim: AnimLimits): Refusal | null {
+/** The total length of these frames or delays (ms). */
+export const totalOf = (frames: readonly { ms: number }[]): number => frames.reduce((t, f) => t + f.ms, 0);
+
+/** The refusal of a timeline made of `frames`, or null when it holds in the limits. */
+export function timelineRefusal(frames: readonly Frame[], anim: AnimLimits): Refusal | null {
+  const count = frames.length;
+  const ms = totalOf(frames);
   if (count > anim.frames) return { kind: 'frames', limit: anim.frames, count };
   if (ms > anim.ms) return { kind: 'duration', limit: anim.ms, ms };
   return null;

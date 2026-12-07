@@ -9,8 +9,9 @@
 // baked mix rely on. One text measure per editor: the memo does not key on it.
 import type { TextMeasure } from '../geometry/bounds.js';
 import { estimateText } from '../geometry/bounds.js';
-import { anchoredTransform } from '../ops/text.js';
+import { anchoredTransform } from '../geometry/text.js';
 import type { DrawDocument, Layer, Pose, TextLayer, TextMode, Timeline } from '../types.js';
+import { frameStarts } from './timeline.js';
 import { easeAt } from './ease.js';
 import { mixLayer, type Drawn, type Mixed } from './interpolate.js';
 import { poseOf, posed } from './pose.js';
@@ -20,18 +21,6 @@ import { firstGraphemes, resolveTextMode } from './text-motion.js';
 export interface MotionOptions {
   /** A text's box, measured with its font (a « Compteur » keeps its anchor); default: an estimate. */
   measure?: TextMeasure;
-}
-
-const starts = new WeakMap<Timeline, number[]>();
-/** Each frame's start (ms) in its timeline (memoised). */
-function startsOf(t: Timeline): number[] {
-  let s = starts.get(t);
-  if (!s) {
-    s = [0];
-    for (const f of t.frames) s.push(s[s.length - 1] + f.ms);
-    starts.set(t, s);
-  }
-  return s;
 }
 
 /** The computed states of a layer, by frame index, for the timeline they were computed on. */
@@ -79,7 +68,7 @@ function progressOf(c: Computed, layer: Layer, index: number): PassageProgress {
   let k = 0;
   while (k < last - 1 && at[k + 1] <= index) k++;
   if (index === at[k]) return { k, e: 0, step: k };
-  const s = startsOf(c.timeline);
+  const s = frameStarts(c.timeline);
   const p = (s[index] - s[at[k]]) / (s[at[k + 1]] - s[at[k]]);
   return { k, e: easeAt(layer.motion!.keys[k].ease, p), step: -1 };
 }

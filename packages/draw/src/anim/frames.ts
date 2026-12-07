@@ -4,12 +4,12 @@
 // copied frame's cells are the same objects (linked: nothing is copied; painting on one later makes its own cell).
 // Growing actions are refused beyond the profile's frames and length; a still document is left as it is.
 import { newId } from '../ids.js';
-import type { OpResult } from '../ops/common.js';
+import { NO_ANIMATION, type OpResult } from '../op-result.js';
 import type { EditorProfile } from '../profile.js';
 import type { Cell, DrawDocument, Frame, Id } from '../types.js';
 import { boomerangMotion } from './motion-boomerang.js';
 import { reshape } from './reshape.js';
-import { orderedFrames, timelineRefusal } from './timeline.js';
+import { framesOf, orderedFrames, timelineRefusal } from './timeline.js';
 
 /** The frames as they are once the copies are inserted, refused beyond the limits. */
 function insertCopies(
@@ -19,11 +19,10 @@ function insertCopies(
   profile: EditorProfile,
 ): OpResult<{ ids: Id[] }> {
   const anim = profile.animation;
-  if (!anim) return { ok: false, refusal: { kind: 'animation' } };
-  const frames = doc.timeline!.frames.slice();
+  if (!anim) return { ok: false, refusal: NO_ANIMATION };
+  const frames = framesOf(doc).slice();
   frames.splice(at, 0, ...copies.map(c => c.frame));
-  const ms = frames.reduce((t, f) => t + f.ms, 0);
-  const refusal = timelineRefusal(frames.length, ms, anim);
+  const refusal = timelineRefusal(frames, anim);
   if (refusal) return { ok: false, refusal };
   const source = new Map(copies.map(c => [c.frame.id, c.of]));
   const blank = (): Cell => ({ base: { from: 'blank' }, stamps: [] });
@@ -35,8 +34,7 @@ function insertCopies(
 }
 
 const unchanged = (doc: DrawDocument) => ({ ok: true, doc, ids: [] as Id[] }) as const;
-const lastIndex = (doc: DrawDocument, ids: readonly Id[]) =>
-  doc.timeline!.frames.findIndex(f => f.id === ids[ids.length - 1]);
+const lastIndex = (doc: DrawDocument, ids: readonly Id[]) => framesOf(doc).findIndex(f => f.id === ids[ids.length - 1]);
 
 /** « Ajouter une image »: a blank frame (the initial delay; blank cells) after `after` (unknown: at the end). */
 export function addFrame(doc: DrawDocument, after: Id, profile: EditorProfile): OpResult<{ ids: Id[] }> {
@@ -55,7 +53,7 @@ export function duplicateFrames(
 ): OpResult<{ ids: Id[] }> {
   const sel = orderedFrames(doc, ids);
   if (!sel.length) return unchanged(doc);
-  const ms = new Map(doc.timeline!.frames.map(f => [f.id, f.ms]));
+  const ms = new Map(framesOf(doc).map(f => [f.id, f.ms]));
   const copies = sel.map(of => ({ frame: { id: newId(), ms: ms.get(of)! }, of }));
   return insertCopies(doc, lastIndex(doc, sel) + 1, copies, profile);
 }
@@ -73,7 +71,7 @@ export function boomerangFrames(
   const back = sel.slice(0, -1).reverse();
   if (sel.length === doc.timeline?.frames.length) back.pop();
   if (!back.length) return unchanged(doc);
-  const ms = new Map(doc.timeline!.frames.map(f => [f.id, f.ms]));
+  const ms = new Map(framesOf(doc).map(f => [f.id, f.ms]));
   const copies = back.map(of => ({ frame: { id: newId(), ms: ms.get(of)! }, of }));
   const r = insertCopies(doc, lastIndex(doc, sel) + 1, copies, profile);
   if (!r.ok) return r;
@@ -91,10 +89,10 @@ export function boomerangFrames(
  *  still again: `stillNeeds` / `toStill`. */
 export function deleteFrames(doc: DrawDocument, ids: readonly Id[]): DrawDocument {
   const gone = new Set(orderedFrames(doc, ids));
-  if (!gone.size || gone.size === doc.timeline!.frames.length) return doc;
+  if (!gone.size || gone.size === framesOf(doc).length) return doc;
   return reshape(
     doc,
-    doc.timeline!.frames.filter(f => !gone.has(f.id)),
+    framesOf(doc).filter(f => !gone.has(f.id)),
   );
 }
 
@@ -104,7 +102,9 @@ export function keepFrames(doc: DrawDocument, ids: readonly Id[]): DrawDocument 
   if (!kept.size) return doc;
   return deleteFrames(
     doc,
-    doc.timeline!.frames.filter(f => !kept.has(f.id)).map(f => f.id),
+    framesOf(doc)
+      .filter(f => !kept.has(f.id))
+      .map(f => f.id),
   );
 }
 
@@ -113,10 +113,10 @@ export function reverseFrames(doc: DrawDocument, ids: readonly Id[]): DrawDocume
   const sel = orderedFrames(doc, ids);
   if (sel.length < 2) return doc;
   const set = new Set(sel);
-  const byId = new Map(doc.timeline!.frames.map(f => [f.id, f]));
+  const byId = new Map(framesOf(doc).map(f => [f.id, f]));
   const back = sel.slice().reverse();
   let k = 0;
-  const frames = doc.timeline!.frames.map(f => (set.has(f.id) ? byId.get(back[k++])! : f));
+  const frames = framesOf(doc).map(f => (set.has(f.id) ? byId.get(back[k++])! : f));
   return reshape(doc, frames);
 }
 
@@ -126,13 +126,13 @@ export function everyOtherFrame(doc: DrawDocument, ids: readonly Id[], profile: 
   const sel = orderedFrames(doc, ids);
   if (sel.length < 2) return doc;
   const max = profile.animation?.delay.max ?? Infinity;
-  const byId = new Map(doc.timeline!.frames.map(f => [f.id, f]));
+  const byId = new Map(framesOf(doc).map(f => [f.id, f]));
   const kept = new Map<Id, number>();
   sel.forEach((id, k) => {
     if (k % 2 === 0) kept.set(id, byId.get(id)!.ms);
     else kept.set(sel[k - 1], Math.min(max, kept.get(sel[k - 1])! + byId.get(id)!.ms));
   });
-  const frames = doc.timeline!.frames.flatMap(f => {
+  const frames = framesOf(doc).flatMap(f => {
     if (!sel.includes(f.id)) return [f];
     const ms = kept.get(f.id);
     return ms === undefined ? [] : [ms === f.ms ? f : { ...f, ms }];

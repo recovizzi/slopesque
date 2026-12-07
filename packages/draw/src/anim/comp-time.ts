@@ -4,40 +4,14 @@
 // modulo its length; « Une fois », past its end, its last frame. In a still level, its first frame. No speed and no
 // offset of its own: its start is its span, its speed is set inside (Durée…, Une image sur deux). The parent's
 // timeline stays the only clock of the exports.
-import type { CompLayer, DrawDocument, Timeline } from '../types.js';
-import { spanIndices } from './timeline.js';
-
-const starts = new WeakMap<Timeline, number[]>();
-
-/** Each frame's start (ms), and the length after the last one (memoised by timeline). */
-function startsOf(t: Timeline): number[] {
-  let s = starts.get(t);
-  if (!s) {
-    s = [0];
-    for (const f of t.frames) s.push(s[s.length - 1] + f.ms);
-    starts.set(t, s);
-  }
-  return s;
-}
-
-/** The frame of a timeline shown at `ms` from its start (0 ≤ ms < its length). */
-function frameAtMs(t: Timeline, ms: number): number {
-  const s = startsOf(t);
-  let lo = 0;
-  let hi = t.frames.length - 1;
-  while (lo < hi) {
-    const mid = (lo + hi + 1) >> 1;
-    if (s[mid] <= ms) lo = mid;
-    else hi = mid - 1;
-  }
-  return lo;
-}
+import type { CompLayer, DrawDocument } from '../types.js';
+import { frameAtMs, frameStarts, spanIndices } from './timeline.js';
 
 /** The time of the composition at the parent's frame `index` (ms from the start of its span; never below 0), null
  *  in a still level. */
 function compTime(parent: DrawDocument, comp: CompLayer, index: number): number | null {
   if (!parent.timeline) return null;
-  const s = startsOf(parent.timeline);
+  const s = frameStarts(parent.timeline);
   const span = spanIndices(parent, comp);
   const from = typeof span === 'object' ? span.from : 0;
   const i = Math.max(0, Math.min(index, parent.timeline.frames.length - 1));
@@ -49,9 +23,10 @@ function compTime(parent: DrawDocument, comp: CompLayer, index: number): number 
 export function compFrameAt(parent: DrawDocument, comp: CompLayer, index: number | null): number {
   const t = index === null ? null : compTime(parent, comp, index);
   if (t === null) return 0;
-  const length = startsOf(comp.timeline)[comp.timeline.frames.length];
-  if (comp.playback === 'once' && t >= length) return comp.timeline.frames.length - 1;
-  return frameAtMs(comp.timeline, t % length);
+  const count = comp.timeline.frames.length;
+  const length = frameStarts(comp.timeline)[count];
+  if (comp.playback === 'once' && t >= length) return count - 1;
+  return frameAtMs(frameStarts(comp.timeline), count, t % length);
 }
 
 /** What a composition's range bar says (spec « Composition : le temps »). */
@@ -73,8 +48,8 @@ export function compCoverage(parent: DrawDocument, comp: CompLayer): CompCoverag
   const span = parent.timeline ? spanIndices(parent, comp) : 'none';
   if (!parent.timeline || span === 'none') return { restarts: [], end: null, cut: false, skipped: count - 1 };
   const { from, to } = span === 'all' ? { from: 0, to: parent.timeline.frames.length - 1 } : span;
-  const length = startsOf(comp.timeline)[count];
-  const s = startsOf(parent.timeline);
+  const length = frameStarts(comp.timeline)[count];
+  const s = frameStarts(parent.timeline);
   const restarts: number[] = [];
   const shown = new Set<number>();
   let end: number | null = null;

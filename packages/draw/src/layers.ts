@@ -127,6 +127,21 @@ export const makeFrames = (
   at: Placement,
 ): FramesLayer => ({ ...base(doc, LAYER_NAMES.frames, at, true), kind: 'frames', ...s });
 
+/** The fields every layer kind shares, copied from a layer (every conversion from one kind to another starts from it, so
+ *  a common field added to the schema is carried everywhere by listing it here once). */
+export const baseOf = (l: Layer): LayerBase => ({
+  id: l.id,
+  name: l.name,
+  hidden: l.hidden,
+  locked: l.locked,
+  opacity: l.opacity,
+  t: l.t,
+  mask: l.mask,
+  effects: l.effects,
+  span: l.span,
+  motion: l.motion,
+});
+
 /** A blurring (or pixelating) zone. */
 export const makeZone = (
   doc: DrawDocument,
@@ -136,7 +151,7 @@ export const makeZone = (
 
 /** A composition of these layers and this timeline (its frame ids new in the document), neutral: at the canvas'
  *  centre, unturned, scale 1 — its matrix the identity, nothing moves (levels/tree.ts, `compMatrix`); named `name`,
- *  else « Composition 1 »… (`ops/comp.ts`, M9c, makes one from chosen layers). */
+ *  else « Composition 1 »… (`ops/comp.ts` makes one from chosen layers). */
 export function makeComp(
   doc: DrawDocument,
   s: { layers: Layer[]; timeline: Timeline; playback: Playback },

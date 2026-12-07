@@ -40,23 +40,23 @@ const WEIGHT = /^\d{3}( \d{3})?$/;
 /** The effects an SVG holds. */
 export const SVG_EFFECTS: readonly EffectKind[] = ['shadow', 'blur', 'gradient'];
 /** Why an effect does not, in French (pixel effects: they read or make pixels). */
-const EFFECT_BLOCKERS: Partial<Record<EffectKind, string>> = {
-  glass: 'L’effet Vitré ne passe pas en SVG',
-  grain: 'L’effet Grain ne passe pas en SVG',
-};
+/** Why a document cannot be an SVG: an animation, a picture, a blurring zone, a composition, or an effect — the glass,
+ *  the grain, or any other the SVG does not write (`effect`). */
+export type SvgBlocker = 'animation' | 'image' | 'zone' | 'comp' | 'glass' | 'grain' | 'effect';
 
-/** Why the document cannot be an SVG, in French, each reason once (none: it can). Hidden layers do not count. */
-export function svgBlockers(doc: DrawDocument): string[] {
-  const reasons = new Set<string>();
-  if (doc.timeline) reasons.add('Une animation ne passe pas en SVG');
+/** Why the document cannot be an SVG, each reason once, in the order met (none: it can). Hidden layers do not count.
+ *  The editor words them. */
+export function svgBlockers(doc: DrawDocument): SvgBlocker[] {
+  const reasons = new Set<SvgBlocker>();
+  if (doc.timeline) reasons.add('animation');
   for (const l of doc.layers) {
     if (l.hidden) continue;
-    if (l.kind === 'image') reasons.add('Une image ne passe pas en SVG');
-    if (l.kind === 'frames') reasons.add('Une animation ne passe pas en SVG');
-    if (l.kind === 'zone') reasons.add('Une zone floue ne passe pas en SVG');
-    if (l.kind === 'comp') reasons.add('Une composition ne passe pas en SVG');
+    if (l.kind === 'image') reasons.add('image');
+    if (l.kind === 'frames') reasons.add('animation');
+    if (l.kind === 'zone') reasons.add('zone');
+    if (l.kind === 'comp') reasons.add('comp');
     for (const e of l.effects)
-      if (!SVG_EFFECTS.includes(e.kind)) reasons.add(EFFECT_BLOCKERS[e.kind] ?? 'Un effet ne passe pas en SVG');
+      if (!SVG_EFFECTS.includes(e.kind)) reasons.add(e.kind === 'glass' || e.kind === 'grain' ? e.kind : 'effect');
   }
   return [...reasons];
 }

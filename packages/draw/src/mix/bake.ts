@@ -9,14 +9,14 @@ import type { TextMeasure } from '../geometry/bounds.js';
 import { makeFrames } from '../layers.js';
 import { levelRecipe, type FrameRecipe, type RecipeStep } from '../anim/recipe.js';
 import { pruneStamps } from '../anim/reshape.js';
-import type { RenderedAsset } from '../anim/still.js';
+import { withPictures, type RenderedAsset } from '../rendered.js';
 import { spanIndices } from '../anim/timeline.js';
-import { replaceLayers } from '../ops/common.js';
+import { replaceLayers } from '../layer-update.js';
 import { objectRefs } from '../refs.js';
 import type { EditorProfile } from '../profile.js';
 import type { Cell, DrawDocument, FrameSpan, Id, Layer, Rect } from '../types.js';
 import { pixelBox, stepsBox } from './box.js';
-import type { MixReason } from './plan.js';
+import { mixSources, type Refused } from './sources.js';
 
 /** Frames of a level that show the same picture, and the recipe to render it (its first frame's). */
 export interface BakeGroup {
@@ -39,8 +39,6 @@ export interface BakePlan extends RenderJob {
   span: FrameSpan | null;
   name: string;
 }
-
-export type Refused = { kind: 'refused'; reason: MixReason };
 
 /** A key per picture a cell draws (its base and its stamps: linked or not, alike cells draw the same). */
 export function cellKey(c: Cell): string {
@@ -112,7 +110,7 @@ export function planBake(
   profile: EditorProfile,
   o: { measure?: TextMeasure } = {},
 ): BakePlan | Refused {
-  const src = view.layers.filter(l => ids.includes(l.id) && !l.hidden);
+  const src = mixSources(view, ids);
   if (!src.length) return { kind: 'refused', reason: 'few' };
   if (src.some(l => l.locked)) return { kind: 'refused', reason: 'locked' };
   if (!profile.mix.raster || !profile.animation || !view.timeline) return { kind: 'refused', reason: 'disabled' };
@@ -136,12 +134,6 @@ export function bakedCells(job: RenderJob, pictures: readonly RenderedAsset[]): 
 /** The pictures fit the job: one per group. */
 export const picturesFit = (job: RenderJob, pictures: readonly RenderedAsset[]) =>
   pictures.length === job.groups.length && job.groups.length > 0;
-
-/** The documents' assets with the pictures'. */
-export const withPictures = (doc: DrawDocument, pictures: readonly RenderedAsset[]): DrawDocument => ({
-  ...doc,
-  assets: { ...doc.assets, ...Object.fromEntries(pictures.map(p => [p.id, p.meta])) },
-});
 
 /** A bake applied: an animated layer `box.w` × `box.h`, centred on the box, unturned, without a source, one
  *  flattened cell per group, the plan's span and name, where the topmost source was; the sources gone (their stamps

@@ -3,7 +3,7 @@
 // ONE measure, for the editor (the weight an import or a mix would give, refused before it enters the project) and
 // for the storage (a save): it is what the profile's `limits.projectBytes` is compared with. A baked mix (and a freeze,
 // a flattening) is estimated before it is rendered whole (`estimateWeight`), from a few pictures rendered first.
-import type { Refusal } from './ops/common.js';
+import type { Refusal } from './op-result.js';
 import type { EditorProfile } from './profile.js';
 import type { BlobId, DrawDocument, Id } from './types.js';
 

@@ -53,6 +53,8 @@ describe('profile', () => {
   });
 
   it('brings a delay into 20 ms – 10 s by steps of 10', () => {
-    expect([5, 24, 26, 100, 12_345, Number.NaN].map(n => clampDelay(n))).toEqual([20, 20, 30, 100, 10_000, 100]);
+    expect([5, 24, 26, 100, 12_345, Number.NaN].map(n => clampDelay(n, ANIM_LIMITS))).toEqual([
+      20, 20, 30, 100, 10_000, 100,
+    ]);
   });
 });

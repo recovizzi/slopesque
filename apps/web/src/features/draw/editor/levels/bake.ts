@@ -115,7 +115,7 @@ async function run(store: EditorStore, make: (view: DrawDocument) => Bake | null
     const made = await Promise.all(job.groups.map((_, k) => draw(k).then(pictureAsset)));
     if (!still()) return false;
     const blobs: DrawBlobs = new Map(made.flatMap(m => [...m.blobs]));
-    const pictures = made.map(({ asset: { id, ...meta } }): RenderedAsset => ({ id, meta }));
+    const pictures = made.map(m => m.asset);
     const r = bake.apply(pictures);
     if (r.doc === from || !withinBudget(store, r.doc, blobs, 'level')) return false;
     const now = store.getState();

@@ -2,7 +2,7 @@
 // rounded corners), a circle or an ellipse, a polyline or a polygon as our subpaths; a transform list as a matrix, and
 // subpaths carried through one (their handles by its linear part).
 import { ARC_K } from '../geometry/shape-path.js';
-import { applyLinear, applyMatrix, IDENTITY_MATRIX, multiplyMatrix, rad, type Matrix } from '../geometry/matrix.js';
+import { IDENTITY_MATRIX, multiplyMatrix, rad, type Matrix } from '../geometry/matrix.js';
 import type { PathNode, Pt, Subpath } from '../types.js';
 import { node, numberList } from './read-path.js';
 
@@ -97,18 +97,6 @@ export function parseTransform(s: string): Matrix | null {
     m = multiplyMatrix(m, n);
   }
 }
-
-/** Subpaths through a matrix: points by it, handles by its linear part. */
-export const transformSubpaths = (subs: readonly Subpath[], m: Matrix): Subpath[] =>
-  subs.map(s => ({
-    closed: s.closed,
-    nodes: s.nodes.map(n => ({
-      ...n,
-      p: applyMatrix(m, n.p),
-      in: n.in && applyLinear(m, n.in),
-      out: n.out && applyLinear(m, n.out),
-    })),
-  }));
 
 /** How much a matrix scales a length (a stroke's width): the square root of its determinant. */
 export const matrixScale = (m: Matrix) => Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2]));

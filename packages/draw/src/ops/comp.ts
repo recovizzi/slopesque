@@ -3,7 +3,7 @@
 // `withinLevel`, which also refuses past the project's 40 layers (`allLayers`). Duplicating a composition rekeys its
 // subtree (ops/layers.ts, `duplicateLayers`); deleting one deletes its subtree (`removeLayers`, its stamps pruned).
 import { clipMotion } from '../anim/clip-motion.js';
-import { spanIndices } from '../anim/timeline.js';
+import { sameSpan, spanIndices } from '../anim/timeline.js';
 import { newId } from '../ids.js';
 import { makeComp } from '../layers.js';
 import { compAt, levelView, writeLevel, type LevelPath } from '../levels/lens.js';
@@ -11,9 +11,8 @@ import { remapFrames } from '../levels/rekey.js';
 import { compDepth } from '../levels/tree.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Frame, FrameSpan, Id, Layer, Playback } from '../types.js';
-import { replaceLayers, updateLayer, type OpResult, type Refusal } from './common.js';
-
-const sameSpan = (a: FrameSpan | null, b: FrameSpan | null) => JSON.stringify(a) === JSON.stringify(b);
+import { replaceLayers, updateLayer } from '../layer-update.js';
+import { NO_ANIMATION, sideRefusal, type OpResult, type Refusal } from '../op-result.js';
 
 /** Why the layers `ids` of the level at `level` (its path) cannot become a composition (null: they can): no
  *  composition in the profile, no animation, a locked layer, different spans, past the profile's depth (the level,
@@ -28,13 +27,13 @@ export function composeRefusal(
   const chosen = view.layers.filter(l => ids.includes(l.id));
   const anim = profile.animation;
   if (!profile.comp) return { kind: 'comp' };
-  if (!anim) return { kind: 'animation' };
+  if (!anim) return NO_ANIMATION;
   if (chosen.some(l => l.locked)) return { kind: 'locked' };
   if (!chosen.every(l => sameSpan(l.span, chosen[0].span))) return { kind: 'spans' };
   if (level.length + 1 + Math.max(0, ...chosen.map(compDepth)) > profile.comp.depth)
     return { kind: 'depth', limit: profile.comp.depth };
   const { width, height } = view.canvas;
-  if (Math.max(width, height) > anim.side) return { kind: 'side', limit: anim.side, width, height };
+  if (Math.max(width, height) > anim.side) return sideRefusal(anim.side, width, height);
   return null;
 }
 

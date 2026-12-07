@@ -2,7 +2,7 @@
 import { makeShape, makeText, makeVector } from '../layers.js';
 import { withMotion, poseOf } from './pose.js';
 import { animated, ids } from './test-support.js';
-import type { DrawDocument, Ease, Id, Layer, LayerOf, MotionKey, Path, PoseOf, Spin } from '../types.js';
+import type { DrawDocument, Ease, Id, Layer, MotionKey, Path, PoseOf, Spin } from '../types.js';
 
 /** A step of a test evolution: its frame, its pose edited from the layer's, its passage's options. */
 export interface StepSpec<K extends Layer['kind']> {
@@ -31,13 +31,6 @@ export function level(n: number, ...make: ((d: DrawDocument, f: Id[]) => Layer)[
   const d = animated(n);
   const f = ids(d);
   return { doc: { ...d, layers: [...d.layers, ...make.map(m => m(d, f))] }, f };
-}
-
-/** The layer `id` of a document, of kind K. */
-export function layerOf<K extends Layer['kind']>(doc: DrawDocument, id: Id, kind: K): LayerOf<K> {
-  const l = doc.layers.find(x => x.id === id);
-  if (l?.kind !== kind) throw new Error(`no ${kind} ${id}`);
-  return l as LayerOf<K>;
 }
 
 /** The top layer of a document. */

@@ -13,7 +13,7 @@ import type { LevelPath } from '../levels/lens.js';
 import { remapFrames, rekeyLayer } from '../levels/rekey.js';
 import type { EditorProfile } from '../profile.js';
 import type { Asset, BlobId, DrawDocument, Id, Layer, Stamp } from '../types.js';
-import type { OpResult } from './common.js';
+import { layersRefusal, type OpResult } from '../op-result.js';
 
 /** Layers copied from a level: bottom first, the level's frames in their order (none: a still level), the stamps
  *  their cells use and the records of the assets they reference. */
@@ -75,7 +75,7 @@ export function pasteLayers(
   if (!copy.layers.length) return { ok: true, doc: view, ids: [] };
   const count = view.layers.length + copy.layers.length;
   if (count > profile.limits.layers)
-    return { ok: false, refusal: { kind: 'layers', limit: profile.limits.layers, count: view.layers.length } };
+    return { ok: false, refusal: layersRefusal(profile.limits.layers, view.layers.length) };
   const depth = profile.comp?.depth ?? 0;
   if (copy.layers.some(l => l.kind === 'comp' && level.length + compDepth(l) > depth))
     return { ok: false, refusal: { kind: 'depth', limit: depth } };

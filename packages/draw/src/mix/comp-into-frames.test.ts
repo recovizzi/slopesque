@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { intoLayerPlane, mixIntoFrames, stampFrames } from '../anim/cells.js';
 import { layerAt } from '../anim/motion.js';
-import type { RenderedAsset } from '../anim/still.js';
+import type { RenderedAsset } from '../rendered.js';
 import { animated, framesLayer, ids } from '../anim/test-support.js';
 import { parseDocument } from '../document.js';
 import { layerMatrix, multiplyMatrix } from '../geometry/matrix.js';

@@ -5,12 +5,12 @@
 // path (its fill rule), or near an open one's line; a text by its box; an ink stroke by its outline.
 import { localBounds, type CanvasSize } from '../geometry/bounds.js';
 import { cubicAt, segments } from '../geometry/bezier.js';
-import { applyMatrix, invertMatrix, layerMatrix } from '../geometry/matrix.js';
+import { applyMatrix, invertMatrix, layerMatrix, layerScale } from '../geometry/matrix.js';
 import { shapeSubpaths } from '../geometry/shape-path.js';
 import type { DrawDocument, Id, Layer, Paint, Path, Pt, Rgba, Subpath } from '../types.js';
 import { setBackground } from './canvas.js';
-import { updateLayer } from './common.js';
-import { inkStrokeAt, layerScale, recolourInkStroke } from './ink.js';
+import { updateLayer } from '../layer-update.js';
+import { inkStrokeAt, recolourInkStroke } from './ink.js';
 
 /** What the bucket touches at a point: a part of a layer, the background, or something it does not fill. */
 export type BucketTarget =

@@ -3,13 +3,15 @@
 // reordered, unlocked or removed.
 import { pruneStamps } from '../anim/reshape.js';
 import { rekeyLayer } from '../levels/rekey.js';
-import { copyName, NAME_MAX } from '../names.js';
+import { copyName } from '../names.js';
+import { NAME_MAX } from '../schema/parts.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Id, Layer, Transform } from '../types.js';
-import { updateLayer, updateLayers, type OpResult } from './common.js';
+import { updateLayer, updateLayers } from '../layer-update.js';
+import { layersRefusal, type OpResult } from '../op-result.js';
 
 const refused = (doc: DrawDocument, profile: EditorProfile) =>
-  ({ ok: false, refusal: { kind: 'layers', limit: profile.limits.layers, count: doc.layers.length } }) as const;
+  ({ ok: false, refusal: layersRefusal(profile.limits.layers, doc.layers.length) }) as const;
 
 /** A new layer at `index` (default: on top); refused beyond the profile's layers. */
 export function addLayer(doc: DrawDocument, layer: Layer, profile: EditorProfile, index?: number): OpResult {

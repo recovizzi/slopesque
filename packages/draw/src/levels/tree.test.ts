@@ -121,6 +121,6 @@ describe('the tree', () => {
   it('a composition does not go to SVG', () => {
     const d = blank();
     expect(svgBlockers({ ...d, layers: [rect(d)] })).toEqual([]);
-    expect(svgBlockers({ ...d, layers: [comp(d, [rect(d)])] })).toEqual(['Une composition ne passe pas en SVG']);
+    expect(svgBlockers({ ...d, layers: [comp(d, [rect(d)])] })).toEqual(['comp']);
   });
 });

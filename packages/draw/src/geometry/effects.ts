@@ -1,4 +1,4 @@
-// The geometry of the V1 effects (spec « Couleur avancée et effets »), shared by the engine, the mixing and the SVG:
+// The geometry of the effects (spec « Couleur avancée et effets »), shared by the engine, the mixing and the SVG:
 // how far a layer's effects paint outside its box (a shadow's offset and blur, a blur's spread), the line or the
 // circle of a gradient over a box (its angle in degrees, 0: left to right, 90: top to bottom; radial: from the
 // centre to the farthest corner), the faintest of a layer's paints (where the glass blurs whole), and the grain's

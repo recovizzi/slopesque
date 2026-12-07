@@ -7,7 +7,7 @@
 // shadow go on any layer but a blurring zone (itself a blur of what is under it). Locked layers stay as they are.
 import type { DrawDocument, Effect, EffectKind, Id, Layer, Palette } from '../types.js';
 import { paintColour } from '../palette.js';
-import { updateLayers } from './common.js';
+import { updateLayers } from '../layer-update.js';
 
 /** The order of a layer's effects. */
 export const EFFECT_ORDER: readonly EffectKind[] = ['glass', 'gradient', 'grain', 'blur', 'shadow'];

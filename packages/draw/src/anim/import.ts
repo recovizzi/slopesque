@@ -4,35 +4,24 @@
 // shows the picture that would be on at that moment, the animation looping when it is shorter (animation.md § 2.5).
 import { newId } from '../ids.js';
 import { makeFrames, type Placement } from '../layers.js';
-import type { OpResult } from '../ops/common.js';
+import { NO_ANIMATION, layersRefusal, sideRefusal, type OpResult } from '../op-result.js';
 import type { EditorProfile } from '../profile.js';
 import type { Cell, DrawDocument, Frame, Id } from '../types.js';
 import type { SourceFrame } from './admission.js';
-import type { RenderedAsset } from './still.js';
-import { timelineRefusal } from './timeline.js';
+import type { RenderedAsset } from '../rendered.js';
+import { frameAtMs, startsOfDelays, timelineRefusal } from './timeline.js';
 
 /** For each project frame (its delay), the index in `source` of the frame shown when it starts, `source` looping
  *  (an empty source or one of no length: its first frame). */
 export function retime(source: readonly { ms: number }[], frames: readonly { ms: number }[]): number[] {
-  const starts: number[] = [];
-  let total = 0;
-  for (const s of source) {
-    starts.push(total);
-    total += Math.max(0, s.ms);
-  }
+  const starts = startsOfDelays(source.map(s => Math.max(0, s.ms)));
+  const total = starts[source.length];
   let t = 0;
   return frames.map(f => {
     let at = 0;
     if (total > 0) {
       const time = t % total;
-      let lo = 0;
-      let hi = starts.length - 1;
-      while (lo < hi) {
-        const mid = (lo + hi + 1) >> 1;
-        if (starts[mid] <= time) lo = mid;
-        else hi = mid - 1;
-      }
-      at = lo;
+      at = frameAtMs(starts, source.length, time);
     }
     t += Math.max(0, f.ms);
     return at;
@@ -62,9 +51,9 @@ export function addAnimatedLayer(
   profile: EditorProfile,
 ): OpResult<{ id: Id }> {
   const anim = profile.animation;
-  if (!anim) return { ok: false, refusal: { kind: 'animation' } };
+  if (!anim) return { ok: false, refusal: NO_ANIMATION };
   if (doc.layers.length >= profile.limits.layers)
-    return { ok: false, refusal: { kind: 'layers', limit: profile.limits.layers, count: doc.layers.length } };
+    return { ok: false, refusal: layersRefusal(profile.limits.layers, doc.layers.length) };
   if (!src.kept.length) return { ok: true, doc, id: '' };
   let frames: Frame[];
   const cells: Record<Id, Cell> = {};
@@ -74,14 +63,9 @@ export function addAnimatedLayer(
     frames.forEach((f, i) => (cells[f.id] = cellOf(src.kept[shown[i]].index)));
   } else {
     const { width, height } = doc.canvas;
-    if (Math.max(width, height) > anim.side)
-      return { ok: false, refusal: { kind: 'side', limit: anim.side, width, height } };
+    if (Math.max(width, height) > anim.side) return { ok: false, refusal: sideRefusal(anim.side, width, height) };
     frames = src.kept.map(k => ({ id: newId(), ms: k.ms }));
-    const refusal = timelineRefusal(
-      frames.length,
-      frames.reduce((t, f) => t + f.ms, 0),
-      anim,
-    );
+    const refusal = timelineRefusal(frames, anim);
     if (refusal) return { ok: false, refusal };
     frames.forEach((f, i) => (cells[f.id] = cellOf(src.kept[i].index)));
   }

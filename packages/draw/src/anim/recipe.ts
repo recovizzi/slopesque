@@ -10,6 +10,7 @@
 import type { TextMeasure } from '../geometry/bounds.js';
 import { compView } from '../levels/lens.js';
 import type { Cell, CompLayer, DrawDocument, Frame, FramesLayer, Id, Layer, StampMode } from '../types.js';
+import type { Reveal } from './interpolate.js';
 import { compFrameAt } from './comp-time.js';
 import { drawnAt, layerAt } from './motion.js';
 import { frameIndex, visibleAt } from './timeline.js';
@@ -27,12 +28,6 @@ export interface CellRecipe {
   layer: FramesLayer;
   base: Cell['base'];
   stamps: StampStep[];
-}
-
-/** « Machine à écrire »: only the first `graphemes` graphemes of the text are painted (the others transparent, the
- *  layout the whole text's). */
-export interface Reveal {
-  graphemes: number;
 }
 
 export type RecipeStep =

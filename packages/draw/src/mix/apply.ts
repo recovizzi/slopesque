@@ -2,25 +2,18 @@
 // sources replaced by one layer where the topmost of them was — a compound vector, the single path of a boolean, or
 // a picture rendered in the plan's box — and « Pixelliser »: one layer rendered straight (its rotation and flips
 // taken off, its scale kept) in the box of `planPixelise`, then given back its angle and flips around its centre,
-// so its position, angle and size stay and its handles keep its direction (the mockup's correction, NOTES § 0.5).
+// so its position, angle and size stay and its handles keep its direction.
 // A picture bakes the masks, effects and opacity: it starts unmasked, without effects, opaque.
-import { makeImage } from '../layers.js';
+import { baseOf, makeImage } from '../layers.js';
 import { estimateText, maxScale, type TextMeasure } from '../geometry/bounds.js';
 import { layerMatrix, rad } from '../geometry/matrix.js';
 import { variesInTime } from '../anim/timeline.js';
-import { layerById, replaceLayers } from '../ops/common.js';
+import { layerById, replaceLayers } from '../layer-update.js';
+import { withPictures, type RenderedAsset } from '../rendered.js';
 import type { EditorProfile } from '../profile.js';
-import type { BlobId, DrawDocument, Id, ImageLayer, Layer, Path, Rect, Transform, VectorLayer } from '../types.js';
-import { centredVector, mixSources, rasterBox, type MixReason } from './plan.js';
-
-/** A picture the editor rendered and stored: its blob, its type, its pixels, its bytes. */
-export interface MixAsset {
-  id: BlobId;
-  mime: string;
-  w: number;
-  h: number;
-  bytes: number;
-}
+import type { DrawDocument, Id, ImageLayer, Layer, Path, Rect, Transform, VectorLayer } from '../types.js';
+import { centredVector, rasterBox } from './plan.js';
+import { mixSources, type MixReason } from './sources.js';
 
 /** The document after a mix, and the new layer (null: nothing was done). */
 export interface MixResult {
@@ -29,11 +22,7 @@ export interface MixResult {
 }
 
 const ids = (layers: readonly Layer[]) => layers.map(l => l.id);
-const withAsset = (doc: DrawDocument, a: MixAsset): DrawDocument => ({
-  ...doc,
-  assets: { ...doc.assets, [a.id]: { mime: a.mime, w: a.w, h: a.h, bytes: a.bytes } },
-});
-const validAsset = (a: MixAsset, box: Rect) =>
+const validAsset = ({ meta: a }: RenderedAsset, box: Rect) =>
   Number.isInteger(a.w) && Number.isInteger(a.h) && a.w > 0 && a.h > 0 && box.w > 0 && box.h > 0;
 
 /** A `vector` plan applied: its layer in place of the chosen layers shown. */
@@ -79,14 +68,19 @@ export function applyBoolean(
 
 /** A `raster` plan applied: the picture rendered in its box (any resolution: scaled to the box) in place of the
  *  chosen layers shown. */
-export function applyRasterMix(doc: DrawDocument, chosen: readonly Id[], r: { asset: MixAsset; box: Rect }): MixResult {
+export function applyRasterMix(
+  doc: DrawDocument,
+  chosen: readonly Id[],
+  r: { asset: RenderedAsset; box: Rect },
+): MixResult {
   const src = mixSources(doc, chosen);
   if (!src.length || !validAsset(r.asset, r.box)) return { doc, id: null };
-  const { asset, box } = r;
-  const at = { x: box.x + box.w / 2, y: box.y + box.h / 2, scaleX: box.w / asset.w, scaleY: box.h / asset.h };
-  const image = makeImage(doc, { asset: asset.id, w: asset.w, h: asset.h }, { ...at, lockRatio: true });
+  const { box } = r;
+  const { id: blob, meta } = r.asset;
+  const at = { x: box.x + box.w / 2, y: box.y + box.h / 2, scaleX: box.w / meta.w, scaleY: box.h / meta.h };
+  const image = makeImage(doc, { asset: blob, w: meta.w, h: meta.h }, { ...at, lockRatio: true });
   const layer: ImageLayer = { ...image, span: src[0].span };
-  return { doc: replaceLayers(withAsset(doc, asset), ids(src), layer), id: layer.id };
+  return { doc: replaceLayers(withPictures(doc, [r.asset]), ids(src), layer), id: layer.id };
 }
 
 export type PixelisePlan = { kind: 'raster'; box: Rect; t: Transform } | { kind: 'refused'; reason: MixReason };
@@ -113,39 +107,37 @@ export function planPixelise(
 
 /** « Pixelliser » applied: the layer (same id, name, span) becomes the picture rendered straight in `box`, turned
  *  back around the layer's centre: the box's centre c' goes to c + R·F·(c' − c) (R its rotation, F its flips). */
-export function applyPixelise(doc: DrawDocument, id: Id, r: { asset: MixAsset; box: Rect }): DrawDocument {
+export function applyPixelise(doc: DrawDocument, id: Id, r: { asset: RenderedAsset; box: Rect }): DrawDocument {
   const l = layerById(doc, id);
   if (!l || l.locked || !validAsset(r.asset, r.box)) return doc;
-  const { asset, box } = r;
+  const { box } = r;
+  const { id: blob, meta } = r.asset;
   const vx = (box.x + box.w / 2 - l.t.x) * (l.t.flipX ? -1 : 1);
   const vy = (box.y + box.h / 2 - l.t.y) * (l.t.flipY ? -1 : 1);
   const a = rad(l.t.rotation);
   const image: ImageLayer = {
-    id: l.id,
-    name: l.name,
-    hidden: l.hidden,
+    ...baseOf(l),
     locked: false,
     opacity: 1,
     t: {
       x: l.t.x + vx * Math.cos(a) - vy * Math.sin(a),
       y: l.t.y + vx * Math.sin(a) + vy * Math.cos(a),
       rotation: l.t.rotation,
-      scaleX: box.w / asset.w,
-      scaleY: box.h / asset.h,
+      scaleX: box.w / meta.w,
+      scaleY: box.h / meta.h,
       flipX: l.t.flipX,
       flipY: l.t.flipY,
       lockRatio: true,
     },
     mask: [],
     effects: [],
-    span: l.span,
     motion: null,
     kind: 'image',
-    asset: asset.id,
-    w: asset.w,
-    h: asset.h,
+    asset: blob,
+    w: meta.w,
+    h: meta.h,
     crop: null,
   };
-  const next = withAsset(doc, asset);
+  const next = withPictures(doc, [r.asset]);
   return { ...next, layers: next.layers.map(x => (x.id === id ? image : x)) };
 }

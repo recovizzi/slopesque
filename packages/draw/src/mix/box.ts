@@ -2,14 +2,20 @@
 // cell, a composition and, inside it, its own steps through its matrix — measured on the plane of their level,
 // their effects included, in integer pixels outward. What a baked mix, a frozen composition and a still mix holding a
 // composition render in.
-import { estimateText, localBounds, maxScale, rotatedBox, unionRects, type TextMeasure } from '../geometry/bounds.js';
+import {
+  estimateText,
+  grow,
+  localBounds,
+  maxScale,
+  rotatedBox,
+  unionRects,
+  type TextMeasure,
+} from '../geometry/bounds.js';
 import { effectPad } from '../geometry/effects.js';
 import { IDENTITY_MATRIX, layerMatrix, multiplyMatrix, type Matrix } from '../geometry/matrix.js';
 import type { RecipeStep } from '../anim/recipe.js';
 import { compMatrix } from '../levels/tree.js';
 import type { CanvasSpec, Rect } from '../types.js';
-
-const grow = (r: Rect, d: number): Rect => ({ x: r.x - d, y: r.y - d, w: r.w + 2 * d, h: r.h + 2 * d });
 
 /** The box of one step through `m` (the plane of its level to the plane measured on), effects included. */
 function stepBox(s: RecipeStep, m: Matrix, canvas: CanvasSpec, measure: TextMeasure): Rect | null {

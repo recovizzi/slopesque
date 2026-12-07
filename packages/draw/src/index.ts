@@ -6,7 +6,10 @@
 //   palette.ts, colour.ts the two colours, swatches, backgrounds     names.ts     default layer names
 //   layers.ts             new layers (makeShape, makeText…)           history.ts   undo / redo snapshots, by level
 //   weight.ts             projectBytes: what a project weighs (the 40 MB)
-//   kept-history.ts       the undo steps kept with a work: differences, budget
+//   kept-history.ts       the undo steps kept with a work: differences (delta.ts), budget
+//   ids.ts, refs.ts       new ids; what a layer refers to (blobs, stamps)
+//   colour-mix.ts         colours and paints mixed (the evolution's steps)
+//   op-result.ts, layer-update.ts, rendered.ts  what the operations share: refusals, layer updates, rendered pictures
 //   levels/               the layer tree (compositions hold layers): its walks (tree.ts), new ids for a copied
 //                         level (rekey.ts) and the level lens
 //                         (lens.ts: a composition seen as a document, every operation applied to it as it is)
@@ -21,6 +24,10 @@
 //                         and stamps, frame recipes (recursive), a composition's time, a layer's pose and its state
 //                         at a frame (`layerAt`), import admission and re-timing, the WebP and APNG muxers
 //
+// Dependencies point down: the root (types, op-result.ts, layer-update.ts, rendered.ts) and geometry/ depend on nothing
+// above them, then levels/, then anim/, then ops/, mix/ and svg/. A helper several of these folders share lives in the
+// root or in geometry/, never in ops/.
+//
 // Levels (add-draw-motion design.md § 3): an operation works on a LEVEL seen as a document — the project itself, or
 // a composition through `levelView` / `withinLevel` —, never on a path; the history and the kept steps hold the whole
 // document and the level of each step.
@@ -31,123 +38,252 @@
 // operations named in the plural); positions are canvas pixels, except node positions (the layer's local plane). An
 // operation a limit can refuse returns an `OpResult` ({ ok: true, doc } or { ok: false, refusal }) instead, worded by
 // the editor; limits always come from the `EditorProfile` given. Nothing here throws on a person's input.
-export * from './schema.js';
-export * from './types.js';
-export * from './document.js';
-export * from './formats.js';
-export * from './profile.js';
-export * from './colour.js';
-export * from './palette.js';
-export * from './names.js';
-export * from './layers.js';
-export * from './ids.js';
-export * from './history.js';
-export * from './weight.js';
-export * from './kept-history.js';
-export * from './upgrade.js';
-export * from './levels/lens.js';
-export * from './levels/tree.js';
-export * from './levels/rekey.js';
+export { FONT_KEYS, MAX_TURNS, TEXT_MAX } from './schema.js';
 export {
-  IDENTITY_MATRIX,
-  applyMatrix,
+  type Asset,
+  type BlobId,
+  type Cell,
+  type CompLayer,
+  type DrawDocument,
+  type Ease,
+  type Effect,
+  type EffectKind,
+  type FontKey,
+  type FormatKey,
+  type Frame,
+  type FramesLayer,
+  type Id,
+  type ImageLayer,
+  type InkLayer,
+  type InkStroke,
+  type Layer,
+  type LayerKind,
+  type MaskStroke,
+  type MotionKey,
+  type NodeKind,
+  type Paint,
+  type Palette,
+  type Path,
+  type PathNode,
+  type Playback,
+  type Pose,
+  type Pt,
+  type Rect,
+  type Rgba,
+  type ShapeKind,
+  type ShapeLayer,
+  type Spin,
+  type Stroke,
+  type Subpath,
+  type TextLayer,
+  type TextMode,
+  type Timeline,
+  type Transform,
+  type VectorLayer,
+  type ZoneLayer,
+} from './types.js';
+export { emptyDocument, parseDocument } from './document.js';
+export { fitSide, FORMATS, formatSize, type Size } from './formats.js';
+export {
+  ANIM_LIMITS,
+  type AnimLimits,
+  type EditorProfile,
+  FULL_PROFILE,
+  MAX_SIDE,
+  PROJECT_BYTES,
+  type ToolId,
+} from './profile.js';
+export { colourParts, formatColour, opaqueHex, withAlpha } from './colour.js';
+export {
+  BACKGROUNDS,
+  BLACK,
+  blackWhiteOn,
+  type ColourRole,
+  DEFAULT_PALETTE,
+  inkColour,
+  paintColour,
+  QUICK_SWATCHES,
+  WHITE,
+} from './palette.js';
+export { BACKGROUND_NAMES, FORMAT_NAMES, LAYER_NAMES } from './names.js';
+export { makeComp, makeImage, makeInk, makeShape, makeText, makeVector, makeZone, strokeOf } from './layers.js';
+export { newId } from './ids.js';
+export {
+  createHistory,
+  type DrawHistory,
+  endGesture,
+  type HistoryMove,
+  projectSnapshot,
+  push,
+  redo,
+  replacePresent,
+  type Snapshot,
+  undo,
+} from './history.js';
+export { estimateWeight, projectBytes, weightSamples } from './weight.js';
+export { keepHistory, type KeptStep, restoreHistory } from './kept-history.js';
+export {
+  compAt,
+  compView,
+  deepestLevel,
+  type LevelPath,
+  levelView,
+  PROJECT_LEVEL,
+  sameLevel,
+  withinLevel,
+} from './levels/lens.js';
+export { compMatrix, countLayers } from './levels/tree.js';
+export {
   applyLinear,
+  applyMatrix,
+  IDENTITY_MATRIX,
   invertMatrix,
   layerMatrix,
+  type Matrix,
   multiplyMatrix,
   normaliseAngle,
   toCanvas,
   toLocal,
   transformAt,
-  type Matrix,
+  transformSubpaths,
 } from './geometry/matrix.js';
 export {
-  compCentring,
   contentBounds,
   estimateText,
   layerBounds,
   layerCorners,
   localBounds,
   rectCorners,
-  rotatedBox,
-  unionRects,
-  type CanvasSize,
   type TextMeasure,
+  unionRects,
 } from './geometry/bounds.js';
-export { containImage, freeSizeFor, growFree, rotatedSize } from './geometry/fit.js';
-export { ARC_K, arrowHeadLength, polygonPoints, shapePath, shapeSubpaths } from './geometry/shape-path.js';
+export { containImage, freeSizeFor } from './geometry/fit.js';
+export { shapePath } from './geometry/shape-path.js';
+export { nearestOnPath, pathBounds, pathD } from './geometry/bezier.js';
+export { type NodeRef } from './geometry/nodes.js';
 export {
-  cubicAt,
-  nearestOnPath,
-  pathBounds,
-  pathD,
-  segments,
-  splitCubic,
-  type PathHit,
-  type Segment,
-} from './geometry/bezier.js';
-export type { NodeRef } from './geometry/nodes.js';
-export * from './geometry/snap.js';
-export * from './ops/common.js';
-export * from './ops/layers.js';
-export * from './ops/paint.js';
-export * from './ops/paths.js';
-export * from './ops/canvas.js';
-// ink, masks, mixing, SVG (add-draw-app tasks 2.1, 2.8, 2.18, 3.1)
-export * from './geometry/outline.js';
-export * from './geometry/effects.js';
-export * from './ops/ink.js';
-export * from './ops/mask.js';
-export * from './ops/bucket.js';
-export * from './ops/zone.js';
-export * from './ops/text.js'; // the Texte tool (add-draw-app task 2.7)
-export * from './ops/effects.js';
-export * from './mix/plan.js';
-export * from './mix/apply.js';
-// mixing what varies in time, freezing a composition, a composition into frames (add-draw-motion M9c)
-export * from './mix/bake.js';
-export * from './mix/freeze.js';
-export * from './mix/comp-into-frames.js';
-export { pixelBox, stepsBox } from './mix/box.js';
-export * from './ops/comp.js';
-export * from './ops/paste.js';
-export * from './ops/chain.js';
-export { svgBlockers, svgView, toSvg, SVG_EFFECTS, type SvgFont, type SvgFonts, type SvgOptions } from './svg/svg.js';
+  type Guide,
+  SNAP_TOLERANCE,
+  snapAngle,
+  snapBox,
+  type SnapOptions,
+  snapPoint,
+  type SnapResult,
+} from './geometry/snap.js';
+export { type OpResult, type Refusal } from './op-result.js';
+export { layerById, updateLayer } from './layer-update.js';
+export {
+  addLayer,
+  duplicateLayers,
+  lowerLayer,
+  moveLayer,
+  raiseLayer,
+  removeLayers,
+  renameLayer,
+  setHidden,
+  setLocked,
+  setLockRatio,
+  setTransform,
+  translateLayers,
+} from './ops/layers.js';
+export { recolour, rememberColour, setColour, swapColours, toggleBlackWhite } from './ops/paint.js';
+export { deleteNode, insertNode, layerPaths, moveHandle, moveNode, setNodeKind } from './ops/paths.js';
+export { growCanvas, setBackground, setFormat, setView, sideOf } from './ops/canvas.js';
+// ink, masks, mixing, SVG
+export { INK_DEFAULTS, inkOutlineD, inkStrokePath, maskFeather, maskOutline } from './geometry/outline.js';
+export { isMasked, maskSteps } from './geometry/mask.js';
+export { faintestPaint, gradientGeometry, GRAIN_TILE, grainNoise } from './geometry/effects.js';
+export { addInkStroke, inkStrokeAt, moveInkStroke, recolourInkStroke, removeInkStroke } from './ops/ink.js';
+export { addMaskStroke, clearMask } from './ops/mask.js';
+export { bucketFill } from './ops/bucket.js';
+export { setZone, ZONE_AMOUNT, type ZoneSettings } from './ops/zone.js';
+export { editText, styleTexts, type TextStyle } from './ops/text.js';
+// the Texte tool
+export { applyEffects, defaultEffect, effectOf, type EffectOf, setEffect, takesEffect } from './ops/effects.js';
+export { type MixReason, mixSources } from './mix/sources.js';
+export { type BooleanInput, type BooleanOp, centredVector, planMix, rasterBox } from './mix/plan.js';
+export { applyBoolean, applyPixelise, applyRasterMix, applyVectorMix, planPixelise } from './mix/apply.js';
+// mixing what varies in time, freezing a composition, a composition into frames
+export { applyBake, planBake, type RenderJob } from './mix/bake.js';
+export { applyFreeze, planFreeze } from './mix/freeze.js';
+export { applyCompIntoFrames, planCompIntoFrames } from './mix/comp-into-frames.js';
+export { stepsBox } from './mix/box.js';
+export { compose, composeRefusal, fitParentTimeline, setPlayback } from './ops/comp.js';
+export { layerCopy, type LayerCopy, pasteLayers } from './ops/paste.js';
+export { chainMotion, chainRefusal, chainRoom, chainStart } from './ops/chain.js';
+export { type SvgBlocker, svgBlockers, type SvgFont, type SvgFonts, toSvg } from './svg/svg.js';
 // reading an SVG file (its import as vectors: the editor walks the sanitised tree)
 export { numberList, parsePathData } from './svg/read-path.js';
-export {
-  ellipseSubpath,
-  matrixScale,
-  parseTransform,
-  polySubpath,
-  rectSubpath,
-  transformSubpaths,
-} from './svg/read-shapes.js';
-export { fadeColour, svgColour, svgOpacity, svgPaint, SVG_BLACK, type SvgPaint } from './svg/read-paint.js';
+export { ellipseSubpath, matrixScale, parseTransform, polySubpath, rectSubpath } from './svg/read-shapes.js';
+export { fadeColour, SVG_BLACK, svgColour, svgOpacity, svgPaint, type SvgPaint } from './svg/read-paint.js';
 // the animation (anim/)
-export * from './anim/timeline.js';
-export * from './anim/frames.js';
-export * from './anim/delays.js';
-export * from './anim/still.js';
-export * from './anim/cells.js';
-export * from './anim/recipe.js';
-export * from './anim/comp-time.js';
-export * from './anim/motion.js';
-export * from './anim/clip-motion.js';
-export * from './anim/pose.js';
-// the evolution (add-draw-motion M9b): eases, colours in OKLab, rotation, paths and texts on their way, the frame view
-export * from './anim/ease.js';
-export * from './colour-mix.js';
-export * from './anim/rotation.js';
-export { pathsFade, preparePaths, mixPaths, type PreparedPaths } from './anim/match.js';
-export * from './anim/text-motion.js';
-export { mixLayer, mixTransform, type Drawn, type Mixed, type MixContext } from './anim/interpolate.js';
-export * from './anim/frame-edit.js';
-export * from './ops/motion.js';
-export * from './ops/length.js';
-export * from './anim/admission.js';
-export * from './anim/import.js';
-export { muxAnimatedWebp, readStillWebp, WebpMuxError } from './anim/webp-mux.js';
-export type { MuxOptions, StillWebp, WebpFrame, WebpMuxErrorCode } from './anim/webp-mux.js';
-export { apngDelay, ApngMuxError, crc32, muxApng, readStillPng } from './anim/apng-mux.js';
-export type { ApngMuxErrorCode, PngFrame, StillPng } from './anim/apng-mux.js';
+export {
+  frameIndex,
+  frameRange,
+  framesOf,
+  orderedFrames,
+  spanIndices,
+  stepFrame,
+  totalMs,
+  visibleAt,
+} from './anim/timeline.js';
+export {
+  addFrame,
+  boomerangFrames,
+  deleteFrames,
+  duplicateFrames,
+  everyOtherFrame,
+  keepFrames,
+  reverseFrames,
+} from './anim/frames.js';
+export { changeSpeed, setDelays } from './anim/delays.js';
+export { clearSpan, makeAnimated, setSpan, stillNeeds, toStill } from './anim/still.js';
+export { type RenderedAsset } from './rendered.js';
+export {
+  addedStamps,
+  applyFlatten,
+  cellsToFlatten,
+  decomposeMatrix,
+  FLATTEN_AT,
+  mixIntoFrames,
+  restampFrames,
+  stampFrames,
+} from './anim/cells.js';
+export { cellRecipe, frameRecipe, type FrameRecipe, levelRecipe, type RecipeStep } from './anim/recipe.js';
+export { compCoverage, compFrameAt } from './anim/comp-time.js';
+export { drawnOfShown, layerAt, passageAt, stepIndices, trajectory } from './anim/motion.js';
+export { poseOf, withMotion } from './anim/pose.js';
+// the evolution: eases, colours in OKLab, rotation, paths and texts on their way, the frame view
+export { EASE_CURVES, easeAt } from './anim/ease.js';
+export { rotationArc } from './anim/rotation.js';
+export { pathsFade } from './anim/match.js';
+export { countApplies, graphemes, resolveTextMode, type TextPhase } from './anim/text-motion.js';
+export { type Drawn, type Reveal } from './anim/interpolate.js';
+export { type FrameEdit, frameView, settleFrameEdit } from './anim/frame-edit.js';
+export {
+  addMotionFrames,
+  framesThatFit,
+  MOTION_FPS,
+  MOTION_MIN_FRAMES,
+  motionBounds,
+  motionCoverage,
+  moveStep,
+  type PassagePatch,
+  setPassage,
+  startMotion,
+  stopMotion,
+} from './ops/motion.js';
+export { frameRate, framesIn, lengthFrames, type LengthUnit, switchLength } from './ops/length.js';
+export {
+  type Admission,
+  admitAnimation,
+  type AnimFigures,
+  type AnimInfo,
+  type ReductionPlan,
+  type SourceFrame,
+} from './anim/admission.js';
+export { addAnimatedLayer, type AnimatedSource } from './anim/import.js';
+export { muxAnimatedWebp, readStillWebp } from './anim/webp-mux.js';
+export { type WebpFrame } from './anim/webp-mux.js';
+export { crc32, muxApng } from './anim/apng-mux.js';
+export { type PngFrame } from './anim/apng-mux.js';

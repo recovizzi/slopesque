@@ -9,7 +9,7 @@
 // whole tree and runs on the root document, never through a view.
 import type { EditorProfile } from '../profile.js';
 import { pruneStamps } from '../anim/reshape.js';
-import type { OpResult } from '../ops/common.js';
+import { layersRefusal, type OpResult } from '../op-result.js';
 import type { CompLayer, DrawDocument, Id, Layer } from '../types.js';
 import { countLayers } from './tree.js';
 
@@ -76,21 +76,6 @@ export function deepestLevel(doc: DrawDocument, path: LevelPath): LevelPath {
   return n === path.length ? path : path.slice(0, n);
 }
 
-/** Where a layer lives: the path of the level holding it (null: no such layer in the tree). */
-export function levelOfLayer(doc: DrawDocument, id: Id): LevelPath | null {
-  const find = (layers: readonly Layer[], path: Id[]): Id[] | null => {
-    for (const l of layers) {
-      if (l.id === id) return path;
-      if (l.kind === 'comp') {
-        const p = find(l.layers, [...path, l.id]);
-        if (p) return p;
-      }
-    }
-    return null;
-  };
-  return find(doc.layers, []);
-}
-
 /** `layers` with the composition at `path` (from them) through `f`; the same list when it gives the same one. */
 function replaceComp(layers: Layer[], path: LevelPath, f: (c: CompLayer) => CompLayer): Layer[] {
   const i = layers.findIndex(l => l.id === path[0]);
@@ -142,7 +127,7 @@ function layerRefusal(doc: DrawDocument, next: DrawDocument, path: LevelPath, pr
   const before = levelView(doc, path)?.layers.length ?? 0;
   const after = levelView(next, path)?.layers.length ?? 0;
   const { layers, allLayers } = profile.limits;
-  if (after > layers && after > before) return { ok: false, refusal: { kind: 'layers', limit: layers, count: before } };
+  if (after > layers && after > before) return { ok: false, refusal: layersRefusal(layers, before) };
   const total = countLayers(next);
   const was = countLayers(doc);
   if (total > allLayers && total > was)

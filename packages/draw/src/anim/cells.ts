@@ -11,12 +11,13 @@
 import { newId } from '../ids.js';
 import { objectRefs } from '../refs.js';
 import { invertMatrix, layerMatrix, multiplyMatrix, normaliseAngle, type Matrix } from '../geometry/matrix.js';
-import { layerById, updateLayer } from '../ops/common.js';
+import { layerById, updateLayer } from '../layer-update.js';
 import type { Cell, DrawDocument, FramesLayer, Id, Layer, Stamp, StampMode, Transform } from '../types.js';
 import { layerAt } from './motion.js';
-import { levelRecipe, type Reveal } from './recipe.js';
+import type { Reveal } from './interpolate.js';
+import { levelRecipe } from './recipe.js';
 import { pruneStamps } from './reshape.js';
-import type { RenderedAsset } from './still.js';
+import type { RenderedAsset } from '../rendered.js';
 import { frameIndex, framesOf, orderedFrames } from './timeline.js';
 
 /** A cell with this many stamps or more is flattened. */

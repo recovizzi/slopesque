@@ -8,6 +8,7 @@ import { measureText } from './fonts/measure';
 import { middleFrames } from './motion/model';
 import { svgFonts } from './fonts/svg-fonts';
 import { stillBox } from './still';
+import { SVG_BLOCKER_TEXT } from './svg-blockers';
 import type { DrawRenderer } from './engine/types';
 import { blobsOf } from './store/kept';
 import type { EditorStore } from './store/store';
@@ -22,7 +23,7 @@ export function drawInfo(doc: DrawDocument, frame: string | null = null): DrawIn
   const box = stillBox(doc);
   return {
     vectorOnly: blockers.length === 0,
-    svgBlockers: blockers,
+    svgBlockers: blockers.map(b => SVG_BLOCKER_TEXT[b]),
     frames: doc.timeline?.frames.length ?? 1,
     frame: doc.timeline ? Math.max(0, frame ? frameIndex(doc, frame) : 0) + 1 : null,
     width: box.w,
