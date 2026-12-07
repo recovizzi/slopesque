@@ -10,7 +10,7 @@ import { composeApng, readApng } from '../src/media/apng.js';
 import { convert } from '../src/media/convert.js';
 import { decode } from '../src/media/decode.js';
 import { FORMATS, MAX_PIXELS } from '../src/media/formats.js';
-import { plain, scene, SCENE_DELAYS, SCENE_PAGES, writeApng, type Chunk } from './apng-writer.js';
+import { plain, scene, SCENE_DELAYS, SCENE_PAGES, writeApng, type Chunk } from './support/apng-writer.js';
 
 const near = (got: number[], want: number[], by: number) =>
   expect(

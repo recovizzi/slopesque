@@ -3,83 +3,21 @@
 // both literally, its author and its change kept —; an emoji deleted (the text stays, a new one of that name plugs in);
 // a sticker deleted (its messages detached); the limits refused, never a picture taken out; a device's join gets again
 // the older messages rewritten since.
-import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import net from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { io, type Socket } from 'socket.io-client';
-import postgres from 'postgres';
-import sharp from 'sharp';
-import { newCode } from '@slopesque/engines';
 import {
   LIBRARY_LIMITS,
   literalsOf,
   mentionsOf,
-  PROTOCOL_VERSION,
-  type Ack,
   type EmojiView,
-  type Hello,
   type MessageView,
-  type RoomState,
   type StickerView,
-  type UploadResult,
 } from '@slopesque/shared';
-import { loadEnv } from '../src/config/env.js';
-import { nextEvent } from './helpers.js';
 
-const PORT = 23201 + Number(process.env.TEST_PORT_OFFSET ?? 0),
-  URL = `http://localhost:${PORT}`;
-const up = await new Promise<boolean>(res => {
-  const s = net
-    .connect(23432, 'localhost')
-    .on('connect', () => {
-      s.destroy();
-      res(true);
-    })
-    .on('error', () => res(false));
-});
-const env = {
-  ...process.env,
-  PORT: String(PORT),
-  PUBLIC_URL: URL,
-  LOG_LEVEL: 'warn',
-  CODE_ATTEMPTS_PER_MINUTE: '1000',
-};
-let server: ChildProcess | null = null;
-const ask = <T>(s: Socket, ev: string, body: unknown = {}) => s.emitWithAck(ev, body) as Promise<Ack<T>>;
-const newRoom = () =>
-  execFileSync(process.execPath, ['dist/admin.js', 'rooms:create'], { env, encoding: 'utf8' }).match(
-    /[A-Z0-9]{4}-[A-Z0-9]{4}/,
-  )![0];
+import { ask, dbUp, nextEvent, startServer, type Player, type Server } from './support/server.js';
+import { upload } from './support/media.js';
 
-async function player(name: string, key: string, after: number | null = null) {
-  const s = io(URL, {
-    auth: { code: newCode(), protocol: PROTOCOL_VERSION, version: '0.1.0' },
-    transports: ['websocket'],
-    forceNew: true,
-    reconnection: false,
-  });
-  const hello = await new Promise<Hello>(r => s.once('hello', r));
-  await ask(s, 'profile:update', { name });
-  const j = await ask<RoomState>(s, 'room:join', { key, after });
-  if (!j.ok) throw new Error(j.error);
-  return { s, id: hello.account.id, state: j.value };
-}
-type Player = Awaited<ReturnType<typeof player>>;
+let srv: Server;
 
-/** A new picture each time: its upload for `usage`. */
-async function upload(p: Player, usage: 'sticker' | 'emoji') {
-  const [r, g, b] = [0, 0, 0].map(() => Math.floor(Math.random() * 256)) as [number, number, number];
-  const body = await sharp({ create: { width: 64, height: 48, channels: 3, background: { r, g, b } } })
-    .png()
-    .toBuffer();
-  const t = await ask<{ ticket: string; url: string }>(p.s, 'media:ticket', { usage });
-  if (!t.ok) throw new Error(t.error);
-  const res = (await (
-    await fetch(t.value.url, { method: 'POST', headers: { 'x-ticket': t.value.ticket }, body })
-  ).json()) as UploadResult;
-  if (!res.ok) throw new Error(res.error);
-  return res.value;
-}
 async function addEmoji(p: Player, name: string) {
   const list = nextEvent(p.s, 'emoji', e => e.emoji.some(x => x.name === name));
   const r = await ask(p.s, 'emoji:add', { name, mediaId: (await upload(p, 'emoji')).id });
@@ -94,33 +32,17 @@ async function say(p: Player, text: string, mentions: unknown[] = []) {
 const sysLine = (p: Player, start: string) =>
   nextEvent(p.s, 'message', e => e.message.kind === 'system' && e.message.text.startsWith(start));
 
-describe.skipIf(!up)('the room library', () => {
-  let db: postgres.Sql;
-  const players: Player[] = [];
+describe.skipIf(!dbUp)('the room library', () => {
   const pair = async () => {
-    const key = newRoom();
-    const a = await player('Léa', key),
-      b = await player('Tom', key);
-    players.push(a, b);
+    const key = await srv.room();
+    const a = await srv.player({ name: 'Léa', join: key }),
+      b = await srv.player({ name: 'Tom', join: key });
     return { key, a, b };
   };
   beforeAll(async () => {
-    server = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
-    for (let i = 0; i < 50; i++) {
-      try {
-        if ((await fetch(`${URL}/api/health`)).ok) break;
-      } catch {
-        /* starting */
-      }
-      await new Promise(r => setTimeout(r, 200));
-    }
-    db = postgres(loadEnv().DATABASE_URL, { max: 1, onnotice: () => {} });
-  }, 20_000);
-  afterAll(async () => {
-    for (const p of players) p.s.close();
-    await db?.end();
-    server?.kill();
+    srv = await startServer();
   });
+  afterAll(() => srv?.stop());
 
   it('an emoji renamed by another player: its uses rewritten, the line literal, who changed it kept', async () => {
     const { a, b } = await pair();
@@ -153,7 +75,7 @@ describe.skipIf(!up)('the room library', () => {
     const again = nextEvent(a.s, 'message-edited', e => e.message.id === m.id);
     await ask(a.s, 'emoji:rename', { id: ouf.id, name: 'ouf' });
     expect((await again).message.text).toBe(':ouf: @Tom enfin :ouf:');
-    const [kept] = await db<{ text: string }[]>`select text from messages where id = ${said.id}`;
+    const [kept] = await srv.db<{ text: string }[]>`select text from messages where id = ${said.id}`;
     expect(kept!.text).toBe('Tom a renommé :ouf: en :pfiou:');
 
     await addEmoji(a, 'gg');
@@ -176,7 +98,7 @@ describe.skipIf(!up)('the room library', () => {
     expect(said.text).toBe("Tom a supprimé l'emoji :ouf:");
     expect(literalsOf(said.data)).toEqual([{ at: 23, len: 5 }]);
     expect((await fetch(ouf.url)).status).toBe(404); // its picture deleted at once
-    const [row] = await db<{ text: string }[]>`select text from messages where id = ${m.id}`;
+    const [row] = await srv.db<{ text: string }[]>`select text from messages where id = ${m.id}`;
     expect(row!.text).toBe('enfin :ouf:');
     const again = await addEmoji(b, 'ouf');
     expect(again.id).not.toBe(ouf.id);
@@ -200,17 +122,17 @@ describe.skipIf(!up)('the room library', () => {
   it('a full library refuses one more, and takes nothing out', async () => {
     const { key, a } = await pair();
     const pic = await upload(a, 'sticker');
-    const [room] = await db<{ id: string }[]>`select id from rooms where key = ${key}`;
+    const [room] = await srv.db<{ id: string }[]>`select id from rooms where key = ${key}`;
     for (let i = 0; i < LIBRARY_LIMITS.stickers; i++)
-      await db`insert into stickers (room_id, media_id) values (${room!.id}, ${pic.id})`;
+      await srv.db`insert into stickers (room_id, media_id) values (${room!.id}, ${pic.id})`;
     const more = await upload(a, 'sticker');
     expect(await ask(a.s, 'sticker:add', { mediaId: more.id, send: false })).toEqual({
       ok: false,
       error: 'La bibliothèque est pleine : 60 stickers sur 60. Supprime un sticker pour en ajouter un autre.',
     });
-    expect(Number((await db`select count(*) from stickers where room_id = ${room!.id}`)[0]!.count)).toBe(60);
+    expect(Number((await srv.db`select count(*) from stickers where room_id = ${room!.id}`)[0]!.count)).toBe(60);
     for (let i = 0; i < LIBRARY_LIMITS.emoji; i++)
-      await db`insert into custom_emoji (room_id, name, media_id) values (${room!.id}, ${`e${i}`}, ${pic.id})`;
+      await srv.db`insert into custom_emoji (room_id, name, media_id) values (${room!.id}, ${`e${i}`}, ${pic.id})`;
     const r = await ask(a.s, 'emoji:add', { name: 'encore', mediaId: (await upload(a, 'emoji')).id });
     expect(r).toEqual({
       ok: false,
@@ -222,27 +144,25 @@ describe.skipIf(!up)('the room library', () => {
     const { key, a } = await pair();
     const ouf = await addEmoji(a, 'ouf');
     const old = await say(a, 'tout au début :ouf:');
-    const [room] = await db<{ id: string }[]>`select id from rooms where key = ${key}`;
+    const [room] = await srv.db<{ id: string }[]>`select id from rooms where key = ${key}`;
     // what the device had: older than LONGEST_EDIT before its last one (those within it are refreshed anyway)
-    await db`update messages set created_at = now() - interval '45 minutes' where room_id = ${room!.id}`;
+    await srv.db`update messages set created_at = now() - interval '45 minutes' where room_id = ${room!.id}`;
     for (let i = 0; i < 40; i++)
-      await db`insert into messages (room_id, kind, text, created_at)
+      await srv.db`insert into messages (room_id, kind, text, created_at)
         values (${room!.id}, 'text', ${`m${i}`}, now() - interval '10 minutes')`;
-    const [last] = await db<{ id: number }[]>`select max(id)::int as id from messages where room_id = ${room!.id}`;
-    const kept = await player('Ana', key, last!.id); // as it is: the old one not refreshed
-    players.push(kept);
-    expect(kept.state.chat.messages.some(x => x.id === old.id)).toBe(false);
+    const [last] = await srv.db<{ id: number }[]>`select max(id)::int as id from messages where room_id = ${room!.id}`;
+    const kept = await srv.player({ name: 'Ana', join: key, after: last!.id }); // as it is: the old one not refreshed
+    expect(kept.state!.chat.messages.some(x => x.id === old.id)).toBe(false);
     const edited = nextEvent(a.s, 'message-edited', e => e.message.id === old.id);
     await ask(a.s, 'emoji:rename', { id: ouf.id, name: 'pfiou' });
     await edited;
     kept.s.close();
-    const back = await player('Ana', key, last!.id); // another account, the same device's last message
-    players.push(back);
-    const got: MessageView | undefined = back.state.chat.messages.find(x => x.id === old.id);
+    const back = await srv.player({ name: 'Ana', join: key, after: last!.id }); // another account, the same device's last message
+    const got: MessageView | undefined = back.state!.chat.messages.find(x => x.id === old.id);
     expect(got?.text).toBe('tout au début :pfiou:');
-    expect(back.state.chat.since).not.toBeNull();
-    expect(got!.id).toBeLessThanOrEqual(back.state.chat.since!);
-    const emoji: EmojiView[] = back.state.emoji;
+    expect(back.state!.chat.since).not.toBeNull();
+    expect(got!.id).toBeLessThanOrEqual(back.state!.chat.since!);
+    const emoji: EmojiView[] = back.state!.emoji;
     expect(emoji.map(e => e.name)).toEqual(['pfiou']);
   });
 });

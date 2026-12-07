@@ -178,12 +178,19 @@ export interface Player {
   id: string;
   name: string;
   hello: Hello;
-  /** The id of the room's last message when `join` answered (`room:join`, the history). */
+  /** The room as `room:join` answered (null: no room joined). */
+  state: RoomState | null;
+  /** The id of the room's last message when `room:join` answered (0: none, or no room joined). */
   last: number;
+  /** Everything the server sent, as JSON, in order (to look for what must stay hidden). */
+  seen: string[];
 }
 export interface PlayerOptions extends ConnectOptions {
   /** `profile:update` before anything else. */
   name?: string;
+  /** The room to join, and the device's last message there (`room:join`'s `after`). */
+  join?: string;
+  after?: number | null;
 }
 
 export interface ServerOptions {
@@ -205,37 +212,57 @@ export async function startServer({ env: extra = {} }: ServerOptions = {}) {
     CODE_ATTEMPTS_PER_MINUTE: '1000',
     ...extra,
   };
-  let exited: string | null = null;
-  const child: ChildProcess = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
-  const gone = new Promise<void>(res =>
-    child.once('exit', (code, signal) => {
-      exited = `exit ${code ?? signal}`;
-      res();
-    }),
-  );
   const sockets: Socket[] = [];
   const db = postgres(loadEnv().DATABASE_URL, { max: 1, onnotice: () => {} });
-  const stop = async () => {
-    for (const s of sockets) s.close();
-    await db.end();
+  let child: ChildProcess, gone: Promise<void>;
+  let exited: string | null;
+
+  /** The process started, and its health answered; any failure ends it. */
+  async function launch() {
+    exited = null;
+    child = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
+    gone = new Promise<void>(res =>
+      child.once('exit', (code, signal) => {
+        exited = `exit ${code ?? signal}`;
+        res();
+      }),
+    );
+    const deadline = Date.now() + START_MS;
+    for (;;) {
+      if (exited) throw new Error(`the server stopped before answering (${exited}), port ${port}`);
+      try {
+        if ((await fetch(`${URL}/api/health`)).ok) return;
+      } catch {
+        /* starting */
+      }
+      if (Date.now() > deadline) {
+        child.kill();
+        await gone;
+        throw new Error(`the server did not answer /api/health within ${START_MS} ms, port ${port}`);
+      }
+      await new Promise(r => setTimeout(r, 100));
+    }
+  }
+  const stopProcess = async () => {
     child.kill();
     await gone;
   };
-
-  const deadline = Date.now() + START_MS;
-  for (;;) {
-    if (exited) throw new Error(`the server stopped before answering (${exited}), port ${port}`);
-    try {
-      if ((await fetch(`${URL}/api/health`)).ok) break;
-    } catch {
-      /* starting */
-    }
-    if (Date.now() > deadline) {
-      await stop();
-      throw new Error(`the server did not answer /api/health within ${START_MS} ms, port ${port}`);
-    }
-    await new Promise(r => setTimeout(r, 100));
+  try {
+    await launch();
+  } catch (e) {
+    await db.end();
+    throw e;
   }
+  const stop = async () => {
+    for (const s of sockets) s.close();
+    await db.end();
+    await stopProcess();
+  };
+  /** The server stopped and started again on the same port, the same database: what its restart does to the rooms. */
+  const restart = async () => {
+    await stopProcess();
+    await launch();
+  };
 
   /** A new room, as the console's `rooms:create` makes it (a fresh key, a name, no host), without starting the console. */
   async function room(name = '') {
@@ -246,20 +273,32 @@ export async function startServer({ env: extra = {} }: ServerOptions = {}) {
     }
   }
 
-  /** A player: a new account (a strong code unless given) that answered `hello`; `join`: in that room. */
-  async function player(o: PlayerOptions & { join?: string } = {}): Promise<Player> {
-    const code = o.code ?? strongCode();
+  /** A player: a new account (a strong code unless given) that answered `hello`; `name`, `join`: as said. */
+  async function player(o: PlayerOptions = {}): Promise<Player> {
+    const code = o.code ?? strongCode(),
+      seen: string[] = [];
     const s = dial(URL, { ...o, code });
     sockets.push(s);
+    s.onAny((_ev, ...args: unknown[]) => seen.push(JSON.stringify(args)));
     const hello = await greeted(s);
     if (o.name) await ask(s, 'profile:update', { name: o.name });
-    let last = 0;
+    let state: RoomState | null = null;
     if (o.join) {
-      const j = await ask<RoomState>(s, 'room:join', { key: o.join, after: null });
+      const j = await ask<RoomState>(s, 'room:join', { key: o.join, after: o.after ?? null });
       if (!j.ok) throw new Error(`room:join refused: ${j.error}`);
-      last = j.value.chat.messages.at(-1)?.id ?? 0;
+      seen.push(JSON.stringify(j));
+      state = j.value;
     }
-    return { s, code, id: hello.account.id, name: hello.account.name, hello, last };
+    return {
+      s,
+      code,
+      id: hello.account.id,
+      name: hello.account.name,
+      hello,
+      state,
+      last: state?.chat.messages.at(-1)?.id ?? 0,
+      seen,
+    };
   }
 
   /** The console, as a process of its own (for what the console itself is the test of): its output, its errors included. */
@@ -276,5 +315,5 @@ export async function startServer({ env: extra = {} }: ServerOptions = {}) {
     }
   }
 
-  return { URL, env, db, sockets, room, player, admin, stop };
+  return { URL, env, db, sockets, room, player, admin, restart, stop };
 }

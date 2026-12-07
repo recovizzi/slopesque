@@ -3,74 +3,13 @@
 // a chat image deleted for real (its row and its stored file) unless another message still shows it, a sticker only
 // detached (the room's library keeps it), a GIF only detached; the message left with a text is a text, left empty the
 // line `removed` (« Image retirée »), no longer editable; its replies' quote follows.
-import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import net from 'node:net';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { io, type Socket } from 'socket.io-client';
-import postgres from 'postgres';
-import sharp from 'sharp';
-import { newCode } from '@slopesque/engines';
-import {
-  PROTOCOL_VERSION,
-  type Ack,
-  type Hello,
-  type MessageView,
-  type RoomState,
-  type StickerView,
-  type UploadResult,
-} from '@slopesque/shared';
-import { loadEnv } from '../src/config/env.js';
-import { nextEvent } from './helpers.js';
+import { type MessageView, type RoomState, type StickerView } from '@slopesque/shared';
 
-const PORT = 23185 + Number(process.env.TEST_PORT_OFFSET ?? 0),
-  URL = `http://localhost:${PORT}`;
-const up = await new Promise<boolean>(res => {
-  const s = net
-    .connect(23432, 'localhost')
-    .on('connect', () => {
-      s.destroy();
-      res(true);
-    })
-    .on('error', () => res(false));
-});
-const env = {
-  ...process.env,
-  PORT: String(PORT),
-  PUBLIC_URL: URL,
-  LOG_LEVEL: 'warn',
-  CODE_ATTEMPTS_PER_MINUTE: '1000',
-};
-let server: ChildProcess | null = null;
-const ask = <T>(s: Socket, ev: string, body: unknown = {}) => s.emitWithAck(ev, body) as Promise<Ack<T>>;
+import { ask, dbUp, nextEvent, startServer, type Player, type Server } from './support/server.js';
+import { upload } from './support/media.js';
 
-async function player(name: string, key: string) {
-  const s = io(URL, {
-    auth: { code: newCode(), protocol: PROTOCOL_VERSION, version: '0.1.0' },
-    transports: ['websocket'],
-    forceNew: true,
-    reconnection: false,
-  });
-  const hello = await new Promise<Hello>(r => s.once('hello', r));
-  await ask(s, 'profile:update', { name });
-  await ask<RoomState>(s, 'room:join', { key, after: null });
-  return { s, id: hello.account.id };
-}
-type Player = Awaited<ReturnType<typeof player>>;
-
-/** A new picture each time (one picture per file): its upload for `usage`. */
-async function upload(p: Player, usage: 'chat' | 'sticker') {
-  const [r, g, b] = [0, 0, 0].map(() => Math.floor(Math.random() * 256)) as [number, number, number];
-  const body = await sharp({ create: { width: 64, height: 48, channels: 3, background: { r, g, b } } })
-    .png()
-    .toBuffer();
-  const t = await ask<{ ticket: string; url: string }>(p.s, 'media:ticket', { usage });
-  if (!t.ok) throw new Error(t.error);
-  const res = (await (
-    await fetch(t.value.url, { method: 'POST', headers: { 'x-ticket': t.value.ticket }, body })
-  ).json()) as UploadResult;
-  if (!res.ok) throw new Error(res.error);
-  return res.value;
-}
+let srv: Server;
 
 /** `from` sends a picture (`intent`, `body`): the message as the other player got it. */
 async function sendPicture(from: Player, to: Player, intent: string, body: object) {
@@ -95,38 +34,21 @@ const GIF = {
   original: null,
 };
 
-describe.skipIf(!up)('message edit: pictures', () => {
-  let a: Player, b: Player, key: string, db: postgres.Sql;
-  const players: Player[] = [];
+describe.skipIf(!dbUp)('message edit: pictures', () => {
+  let a: Player, b: Player, key: string;
   /** Léa and Hugo, new accounts (the rates of messages and uploads are per account). */
   const pair = async () => {
-    a = await player('Léa', key);
-    b = await player('Hugo', key);
-    players.push(a, b);
+    a = await srv.player({ name: 'Léa', join: key });
+    b = await srv.player({ name: 'Hugo', join: key });
   };
-  const mediaRow = async (id: string) => (await db`select id from media where id = ${id}`).length === 1;
+  const mediaRow = async (id: string) => (await srv.db`select id from media where id = ${id}`).length === 1;
   const fileServed = async (url: string) => (await fetch(url)).status;
   beforeAll(async () => {
-    server = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
-    for (let i = 0; i < 50; i++) {
-      try {
-        if ((await fetch(`${URL}/api/health`)).ok) break;
-      } catch {
-        /* starting */
-      }
-      await new Promise(r => setTimeout(r, 200));
-    }
-    db = postgres(loadEnv().DATABASE_URL, { max: 1, onnotice: () => {} });
-    key = execFileSync(process.execPath, ['dist/admin.js', 'rooms:create'], { env, encoding: 'utf8' }).match(
-      /[A-Z0-9]{4}-[A-Z0-9]{4}/,
-    )![0];
-  }, 20_000);
-  beforeEach(pair);
-  afterAll(async () => {
-    for (const p of players) p.s.close();
-    await db?.end();
-    server?.kill();
+    srv = await startServer();
+    key = await srv.room();
   });
+  beforeEach(pair);
+  afterAll(() => srv?.stop());
 
   it('a picture without text is editable: a text added, then emptied (its picture stays)', async () => {
     const pic = await upload(a, 'chat');
@@ -214,7 +136,7 @@ describe.skipIf(!up)('message edit: pictures', () => {
     expect(r.ok).toBe(true);
     expect(edited!.message).toMatchObject({ kind: 'removed', media: { kind: 'sticker', removed: true } });
     expect(await mediaRow(pic.id)).toBe(true);
-    expect((await db`select id from stickers where id = ${st.value.id}`).length).toBe(1);
+    expect((await srv.db`select id from stickers where id = ${st.value.id}`).length).toBe(1);
     expect(await fileServed(st.value.src)).toBe(200);
   });
 
@@ -223,7 +145,7 @@ describe.skipIf(!up)('message edit: pictures', () => {
     const { r, edited } = await edit(a, b, m.id, { text: '', removeMedia: true });
     expect(r.ok).toBe(true);
     expect(edited!.message).toMatchObject({ kind: 'removed', media: { kind: 'gif', src: null, removed: true } });
-    const [row] = await db<
+    const [row] = await srv.db<
       { gif: unknown; media_kind: string }[]
     >`select gif, media_kind from messages where id = ${m.id}`;
     expect(row).toEqual({ gif: null, media_kind: 'gif' });
@@ -247,7 +169,7 @@ describe.skipIf(!up)('message edit: pictures', () => {
       ok: false,
       error: 'Tu ne peux modifier que tes messages.',
     });
-    await db`update messages set created_at = now() - interval '5 minutes' where id = ${m.id}`;
+    await srv.db`update messages set created_at = now() - interval '5 minutes' where id = ${m.id}`;
     expect(await ask(a.s, 'chat:edit', { id: m.id, text: '', removeMedia: true, mentions: [] })).toEqual({
       ok: false,
       error: 'Ce message ne peut plus être modifié.',

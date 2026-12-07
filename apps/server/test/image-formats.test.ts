@@ -10,7 +10,7 @@ import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { IMAGE_ERRORS, LIMITS, type MessageView } from '@slopesque/shared';
-import { scene, SCENE_DELAYS, type Chunk } from './apng-writer.js';
+import { scene, SCENE_DELAYS, type Chunk } from './support/apng-writer.js';
 import { animated, ask, bmp, load, OFFSET, photo, post, send, start, up } from './image-harness.js';
 
 const HEIC = readFileSync(new URL('./fixtures/photo.heic', import.meta.url));
