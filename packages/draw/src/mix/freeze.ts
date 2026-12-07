@@ -15,7 +15,8 @@ import { layerById, updateLayer } from '../layer-update.js';
 import type { EditorProfile } from '../profile.js';
 import { withPictures, type RenderedAsset } from '../rendered.js';
 import type { CompLayer, DrawDocument, Id, Layer, LayerBase, MaskStroke, Motion, Pt, Transform } from '../types.js';
-import { bakedCells, groupFrames, picturesFit, type Refused, type RenderJob } from './bake.js';
+import { bakedCells, groupFrames, picturesFit, type RenderJob } from './bake.js';
+import type { Refused } from './sources.js';
 import { pixelBox, stepsBox } from './box.js';
 
 /** A composition to freeze: its id, and what to render (in its plane: canvas pixels). `still`: in a still level (one

@@ -14,7 +14,8 @@ import { invertMatrix, layerMatrix, multiplyMatrix, normaliseAngle, type Matrix 
 import { layerById, updateLayer } from '../layer-update.js';
 import type { Cell, DrawDocument, FramesLayer, Id, Layer, Stamp, StampMode, Transform } from '../types.js';
 import { layerAt } from './motion.js';
-import { levelRecipe, type Reveal } from './recipe.js';
+import type { Reveal } from './interpolate.js';
+import { levelRecipe } from './recipe.js';
 import { pruneStamps } from './reshape.js';
 import type { RenderedAsset } from '../rendered.js';
 import { frameIndex, framesOf, orderedFrames } from './timeline.js';

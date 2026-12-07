@@ -29,6 +29,7 @@ import { isMasked } from '../geometry/mask.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Id, Layer, Path, Rect, Subpath, TextLayer, VectorLayer } from '../types.js';
 import { planBake, type BakePlan } from './bake.js';
+import { mixSources, type MixReason } from './sources.js';
 import { pixelBox, stepsBox } from './box.js';
 
 export const BOOLEAN_OPS = ['union', 'subtract', 'intersect', 'exclude'] as const;
@@ -37,8 +38,6 @@ export type BooleanOp = (typeof BOOLEAN_OPS)[number];
 
 /** A text's glyphs as subpaths in its local plane (the editor's fonts); null: not available. */
 export type TextOutline = (l: TextLayer) => Subpath[] | null;
-
-export type MixReason = 'few' | 'locked' | 'frames' | 'zone' | 'spans' | 'disabled' | 'vectors-only' | 'empty';
 
 export interface MixOptions {
   /** « Combiner »: one path from the sources. */
@@ -61,10 +60,6 @@ export type MixPlan =
   | { kind: 'refused'; reason: MixReason };
 
 const refused = (reason: MixReason): MixPlan => ({ kind: 'refused', reason });
-
-/** The layers a mix takes: the chosen ones shown, in the document's order (bottom first). */
-export const mixSources = (doc: DrawDocument, ids: readonly Id[]): Layer[] =>
-  doc.layers.filter(l => ids.includes(l.id) && !l.hidden);
 
 /** A path through a matrix: its points and handles, its stroke width by the larger axis scale. */
 export function transformPath(p: Path, m: Matrix, id: Id = p.id): Path {

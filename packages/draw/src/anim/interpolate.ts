@@ -17,8 +17,12 @@ import { mixPaths } from './match.js';
 import { posed } from './pose.js';
 import { angleAt, mod360 } from './rotation.js';
 import { countText, resolveTextMode, scrambleText, typeText } from './text-motion.js';
-import type { Reveal } from './recipe.js';
 
+/** « Machine à écrire »: only the first `graphemes` graphemes of the text are painted (the others transparent, the
+ *  layout the whole text's). */
+export interface Reveal {
+  graphemes: number;
+}
 /** One drawing of a layer on a frame (a « Fondu » text: two). */
 export interface Drawn {
   layer: Layer;

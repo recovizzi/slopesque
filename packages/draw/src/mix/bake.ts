@@ -16,7 +16,7 @@ import { objectRefs } from '../refs.js';
 import type { EditorProfile } from '../profile.js';
 import type { Cell, DrawDocument, FrameSpan, Id, Layer, Rect } from '../types.js';
 import { pixelBox, stepsBox } from './box.js';
-import { mixSources, type MixReason } from './plan.js';
+import { mixSources, type Refused } from './sources.js';
 
 /** Frames of a level that show the same picture, and the recipe to render it (its first frame's). */
 export interface BakeGroup {
@@ -39,8 +39,6 @@ export interface BakePlan extends RenderJob {
   span: FrameSpan | null;
   name: string;
 }
-
-export type Refused = { kind: 'refused'; reason: MixReason };
 
 /** A key per picture a cell draws (its base and its stamps: linked or not, alike cells draw the same). */
 export function cellKey(c: Cell): string {

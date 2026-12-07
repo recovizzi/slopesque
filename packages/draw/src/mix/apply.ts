@@ -12,7 +12,8 @@ import { layerById, replaceLayers } from '../layer-update.js';
 import { withPictures, type RenderedAsset } from '../rendered.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Id, ImageLayer, Layer, Path, Rect, Transform, VectorLayer } from '../types.js';
-import { centredVector, mixSources, rasterBox, type MixReason } from './plan.js';
+import { centredVector, rasterBox } from './plan.js';
+import { mixSources, type MixReason } from './sources.js';
 
 /** The document after a mix, and the new layer (null: nothing was done). */
 export interface MixResult {

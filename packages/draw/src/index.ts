@@ -112,6 +112,7 @@ export * from './ops/bucket.js';
 export * from './ops/zone.js';
 export * from './ops/text.js'; // the Texte tool (add-draw-app task 2.7)
 export * from './ops/effects.js';
+export * from './mix/sources.js';
 export * from './mix/plan.js';
 export * from './mix/apply.js';
 // mixing what varies in time, freezing a composition, a composition into frames (add-draw-motion M9c)
@@ -145,7 +146,7 @@ export * from './colour-mix.js';
 export * from './anim/rotation.js';
 export { pathsFade, preparePaths, mixPaths, type PreparedPaths } from './anim/match.js';
 export * from './anim/text-motion.js';
-export { mixLayer, mixTransform, type Drawn, type Mixed, type MixContext } from './anim/interpolate.js';
+export { mixLayer, mixTransform, type Drawn, type Mixed, type MixContext, type Reveal } from './anim/interpolate.js';
 export * from './anim/frame-edit.js';
 export * from './ops/motion.js';
 export * from './ops/length.js';
