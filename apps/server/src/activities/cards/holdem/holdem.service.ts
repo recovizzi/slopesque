@@ -3,7 +3,15 @@
 // server waits for the tables' animations (ui/holdem-anim.ts) before the robots go on.
 import { Injectable } from '@nestjs/common';
 import { Holdem, HoldemAI, Table } from '@slopesque/engines';
-import { CARD_GAME_NAMES, cardsChoice, type HoldemRules } from '@slopesque/shared';
+import {
+  CARD_GAME_NAMES,
+  cardsChoice,
+  HOLDEM_STREET_MS,
+  holdemDealMs,
+  holdemShowdownMs,
+  robotPace,
+  type HoldemRules,
+} from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
@@ -153,11 +161,11 @@ export class HoldemGame implements CardGame {
       return;
     }
     // the tables show each step (ui/holdem-anim.ts, the same durations): the deal, a new card on the board, the showdown
-    const pace = delay / 900,
+    const pace = robotPace(delay),
       newHand = g.hand !== h.shownAt.hand,
       newCards = !newHand && g.street !== h.shownAt.street;
-    const dealMs = newHand ? g.inHand.length * 2 * 90 + 380 + 380 + 300 + (g.levelUp ? 1800 : 0) : 0;
-    const cardsMs = newCards ? 450 + 3 * 260 + 380 + 450 + 300 : 0;
+    const dealMs = newHand ? holdemDealMs(g.inHand.length, g.levelUp) : 0;
+    const cardsMs = newCards ? HOLDEM_STREET_MS : 0;
     h.shownAt = { hand: g.hand, street: g.street };
     this.table.restart(rt, g.turn, before);
     if (g.street === 'showdown' && g.result && h.handDone !== g.hand) {
@@ -193,15 +201,16 @@ export class HoldemGame implements CardGame {
       );
       c.seats = Table.settle(c.seats, this.table.botNames(rt)).seats;
     } else if (!g.over && g.street === 'showdown') {
-      // the hand shown a moment, then the next one
-      // gather, run out, read each pot (2 800 ms, also when the others folded), pay; then the pots and who took them
-      const r = g.result,
-        run = r && !r.uncontested && g.revealed ? 5 * 260 + 830 : 0;
-      const read = 450 + run + 2800 * Math.max(1, r?.awards.length ?? 0) + 650 + (!r || r.uncontested ? 1200 : 2000);
+      // the hand shown a moment (`holdemShowdownMs`), then the next one
+      const r = g.result;
+      const shown = holdemShowdownMs(
+        r && { uncontested: r.uncontested, awards: r.awards.length, out: r.out.length },
+        g.revealed,
+      );
       const go = async () => {
         if (rt.slots.holdem.game === g) await this.next(rt);
       };
-      this.table.schedule(rt, this.key, 'the next hand', go, pace * (read + 2000 * (r?.out.length ?? 0)));
+      this.table.schedule(rt, this.key, 'the next hand', go, pace * shown);
     } else if (g.turn) {
       const s = c.seats.find(x => x.id === g.turn);
       const ms = delay + pace * (dealMs + cardsMs);

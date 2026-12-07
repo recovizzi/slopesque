@@ -2,7 +2,7 @@
 // the points of each role to the seat's last player, the robots on the free seats.
 import { Injectable } from '@nestjs/common';
 import { Table, Tdc } from '@slopesque/engines';
-import { CARD_GAME_NAMES, cardsChoice } from '@slopesque/shared';
+import { CARD_GAME_NAMES, cardsChoice, tdcPause } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
@@ -143,7 +143,7 @@ export class TdcGame implements CardGame {
     } else if (t.turn !== null) {
       const s = c.seats.find(x => x.id === t.turn);
       const opens = !t.trick.length && t.lastTrick.length > 0; // a trick just taken: seen a moment before the next lead
-      const ms = this.table.env.ROBOT_DELAY_MS * (opens ? 1.6 : 1);
+      const ms = this.table.env.ROBOT_DELAY_MS * tdcPause(opens);
       if (!s?.user)
         this.table.schedule(rt, this.key, "a robot's move", () => this.robot(rt), ms); // a robot's seat
       else this.table.waitFor(rt);

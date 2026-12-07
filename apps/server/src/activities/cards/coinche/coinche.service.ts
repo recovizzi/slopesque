@@ -3,7 +3,7 @@
 // points or the host's target; after a deal's count, the next one when every seated player is ready.
 import { Injectable, Logger } from '@nestjs/common';
 import { Coinche, CoincheAI, Table } from '@slopesque/engines';
-import { CARD_GAME_NAMES, cardsChoice } from '@slopesque/shared';
+import { CARD_GAME_NAMES, cardsChoice, coinchePause, robotPace } from '@slopesque/shared';
 import { UserError } from '../../../errors.js';
 import { ActivitySwitch } from '../../../rooms/activity-switch.service.js';
 import { RoomRegistry } from '../../../rooms/room-registry.js';
@@ -167,15 +167,12 @@ export class CoincheGame implements CardGame {
     if (contract)
       await this.voice.say(rt, `Contrat : ${await name(g.contract!.by)}, ${Coinche.contractName(g.contract!)}.`);
     // the tables show it before the robots go on: the contract, a coinche, the trick taken, the belote
-    const pause = contract
-      ? 3.2
-      : 'say' in act && act.say.kind === 'coinche'
-        ? 2.4
-        : 'play' in act && !g.trick.length
-          ? 2.4
-          : g.belote.said !== was.belote
-            ? 1.8
-            : 1;
+    const pause = coinchePause({
+      contract,
+      coinche: 'say' in act && act.say.kind === 'coinche',
+      trickTaken: 'play' in act && !g.trick.length,
+      belote: g.belote.said !== was.belote,
+    });
     await this.after(rt, was.turn, pause);
   }
 
@@ -191,7 +188,7 @@ export class CoincheGame implements CardGame {
       return;
     }
     this.table.restart(rt, g.turn, before);
-    const pace = delay / 900;
+    const pace = robotPace(delay);
     if (g.phase === 'done' && !c.settled) {
       c.settled = true;
       if (g.result) {
