@@ -147,8 +147,8 @@ nouveau code ; un composant par responsabilité. Une règle de lint vérifie la 
 refonte) et après comparées à l'œil, fonctionnalité par fonctionnalité. Le port des e2e devient réglable
 (`E2E_PORT`) pour lancer plusieurs suites en parallèle.
 
-> **Complété (bilan du 2026-11-27)** : les tests d'intégration du serveur ont aussi chacun leur port, décalé par
-> `TEST_PORT_OFFSET`, pour deux suites à la fois (deux worktrees).
+> **Complété (bilan du 2026-11-27)** : les tests d'intégration du serveur ont aussi chacun leur port (un port libre
+> choisi au démarrage depuis ARCH-004), pour deux suites à la fois (deux worktrees).
 
 ### 7. Ordre et parallélisme
 1. Fondations : port e2e, captures de référence, `design/` (jetons, composants, page `?kit`), `Icon`, découpe du CSS,

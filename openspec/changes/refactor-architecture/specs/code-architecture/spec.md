@@ -316,12 +316,12 @@ et de la table de cartes et de ses robots (`apps/server/test/cards/*.test.ts`) �
 les fournisseurs avec `@nestjs/testing`, la base et Socket.IO simulés (registre et émission, `IntentRunner`,
 découverte des activités, aiguillage d'activité, présence et grâce en temps simulé, hôte, crédit, points, votes,
 chargement d'un salon, minuteurs sûrs) ; et les tests d'intégration (`apps/server/test/*.test.ts`), qui lancent le
-vrai serveur construit (`dist/`) contre Postgres. Chaque suite d'intégration MUST écouter sur son propre port, décalé
-par `TEST_PORT_OFFSET`, pour que deux suites tournent à la fois (deux worktrees). Les tests MUST être vérifiés par
+vrai serveur construit (`dist/`) contre Postgres. Chaque suite d'intégration MUST écouter sur un port libre choisi au
+démarrage (`test/support/server.ts`), pour que deux suites tournent à la fois (deux worktrees). Les tests MUST être vérifiés par
 `tsc` et par le lint comme les sources.
 
 #### Scenario: Deux suites en parallèle
-- **WHEN** deux worktrees lancent les tests du serveur en même temps, l'un avec `TEST_PORT_OFFSET=1000`
+- **WHEN** deux worktrees lancent les tests du serveur en même temps
 - **THEN** aucune suite n'entre en conflit de port avec l'autre
 
 #### Scenario: Le noyau sans base

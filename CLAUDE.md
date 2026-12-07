@@ -26,7 +26,7 @@ pnpm dev                 # services Docker, paquets, serveur :23100, web :23173 
 pnpm doctor              # état des services et des clés
 pnpm format              # Prettier sur tout le dépôt (`pnpm format:check` : la vérification, en tête de `pnpm check`)
 pnpm check               # format + typecheck + lint + tests (turbo ; les tests serveur ont besoin de `pnpm services:up` ;
-                         # TEST_PORT_OFFSET=1000 décale leurs ports, pour deux suites à la fois)
+                         # chaque suite prend un port libre : deux worktrees à la fois sans conflit)
 pnpm test:tools          # tests des outils de tools/ (node --test, dont le garde-fou de release), lancés par `pnpm check`
 pnpm build && pnpm --filter @slopesque/e2e e2e   # bout en bout (deux navigateurs) ; build = « Slopesque (dev) », SLOPESQUE_RELEASE=1 = la publiée
 pnpm stack:up / stack:admin <cmd> / stack:logs / stack:down   # la pile de production sur le Docker local (:23180)
