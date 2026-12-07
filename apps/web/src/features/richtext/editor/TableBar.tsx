@@ -1,4 +1,4 @@
-// The table's bar (openspec: add-richtext-app, « Tableaux », mockup 07c, 07d, 07i): above the table, on its right,
+// The table's bar (openspec: add-richtext-app, « Tableaux »): above the table, on its right,
 // while the caret is in it — a row above, below, delete the row | a column left, right, delete the column | « ⋯ »
 // (header row, header column, the selected cells' alignment, horizontal and vertical — the caret's cell or a cell
 // selection, a merged cell like any other —, merge the selected cells, split a merged cell) | delete the table (asked

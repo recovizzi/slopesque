@@ -373,7 +373,7 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             réutilisable, Tiptap 3 : DocEditor monté par un hôte avec un profil (profile.ts : titre facultatif ou
             obligatoire, usage des images envoyées, mentions spéciales, mots ; TEXT_PROFILE) et son contrat (types.ts :
             DraftStore — où l'hôte garde le brouillon —, l'action de l'hôte, un bandeau, la poignée DocEditorHandle
-            final/reason/clear/flush/isBlank) ; nœuds, barre B, médias, suggestions @ et :, tableaux (vue, barre,
+            final/reason/clear/flush/isBlank) ; nœuds, barre verticale, médias, suggestions @ et :, tableaux (vue, barre,
             création, collage coupé), pied et bandeau génériques ; le salon lu par le seul room.ts ; il n'importe
             aucun hôte : scripts/richtext-boundaries.mjs —, app/ — l'application, hôte de l'éditeur : RichTextApp
             (brouillon en mémoire `text`, doc:post / doc:edit), open.ts (mise de côté, modification de 15 min) —,

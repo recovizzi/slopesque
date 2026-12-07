@@ -53,7 +53,7 @@ export function useDocEditor(
 
   const editor = useEditor(
     {
-      // read once: onLink is a state setter, the same at every render; the usage is the profile's
+      // read once, at the editor's creation: later renders' onLink and usage are not looked at (the usage is the profile's)
       extensions: editorExtensions(bridge, onLink, upload),
       content: toEditor(start, new Set(custom.map(c => c.name))),
       editorProps: {

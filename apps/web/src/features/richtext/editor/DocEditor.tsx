@@ -1,6 +1,6 @@
 // The document editor (openspec: add-richtext-app; add-proposals-app, design decision 1): a page to write a long text
 // with its styles, pictures and mentions, mounted by a host with its profile (profile.ts) and its contract (types.ts).
-// Its layout fills the host's pane: the host's banner, the tools (a vertical bar, the user's choice B) left of the page
+// Its layout fills the host's pane: the host's banner, the tools (a vertical bar) left of the page
 // — the title, optional or required, and the text, scrolling —, the footer and its main action, greyed with its reason
 // (the host's own first, then the draft's and the profile's title rule). The host sends: it reads the draft by the
 // handle. Tiptap lives only here (the hosts' chunks).

@@ -1,4 +1,4 @@
-/* A table being edited (openspec: add-richtext-app, « Tableaux », mockup 07a, 07c, 07d, 07i): its block (.rt-table-block,
+/* A table being edited (openspec: add-richtext-app, « Tableaux »): its block (.rt-table-block,
    the frame in accent while the caret is in it), its bar above it on the right (.rt-table-bar), the cells selected
    (prosemirror-tables' .selectedCell) and those a delete would take (.rt-doomed), the « + » bands (.rt-table-add: a
    column at the right end, a row at the bottom; detached, dashed, rounded); the creation panel (.rt-table-pick: the

@@ -1,4 +1,4 @@
-// The editor's tools (openspec: add-richtext-app, « Barre d'outils », the user's choice B): a vertical bar at the
+// The editor's tools (openspec: add-richtext-app, « Barre d'outils »): a vertical bar at the
 // left of the page, each button's name and shortcut in the library's tooltip, the marks at the caret pressed
 // (`aria-pressed`). The style (Texte, Titre 1, Titre 2), the alignment (its icon the caret's: its line's, or its
 // cells' in a table), the lists and the blocks behind a button that opens its menu

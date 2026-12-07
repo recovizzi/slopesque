@@ -1,7 +1,7 @@
 // What a host's mounting of the document editor allows and says (openspec add-proposals-app, design decision 1): the
 // title optional or required, the media usage of the pictures uploaded, the special mentions (« @everyone »,
 // « @activity ») offered or not, the words of its main action, its preview and its edit banner. Texte riche mounts it
-// with TEXT_PROFILE (its behaviour, unchanged); another host gives its own profile, never a flag in the editor.
+// with TEXT_PROFILE; another host gives its own profile, never a flag in the editor.
 import type { UploadUsage } from '../../../app/upload';
 
 /** The words of the banner shown while something sent is edited (EditBanner). */
