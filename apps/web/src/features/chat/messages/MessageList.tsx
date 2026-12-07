@@ -14,7 +14,7 @@ import { CreditCard } from '../../credit/Credit';
 import { PollCard } from '../../poll/PollCard';
 import { VoteCard } from '../../vote/Vote';
 import { react } from '../actions';
-import { EmojiPicker } from '../emoji/EmojiPicker';
+import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
 import { creditOf, inScope, lineKind, pollOf, voteOf, unreadCount, unreadTitle } from '../model';
 import { Message } from './Message';
 import { ProposalLine } from './ProposalLine';

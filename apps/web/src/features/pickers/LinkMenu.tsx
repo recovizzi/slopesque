@@ -2,8 +2,8 @@
 // against it — open it in the Navigateur (the app opened, or shown, on it) or in a new tab. The keyboard's: its first
 // choice focused, ↑ ↓, Échap gives the focus back to the link (FloatingMenu).
 import { useState } from 'react';
-import { FloatingMenu, MenuItem } from '../../../design';
-import { openInBrowser } from '../../browser/open';
+import { FloatingMenu, MenuItem } from '../../design';
+import { openInBrowser } from '../browser/open';
 
 /** The menu of a web address of the chat: `ask(href, anchor)` opens it (a plain click), `menu` is rendered by the owner. */
 export function useLinkMenu(onBrowser?: () => void) {

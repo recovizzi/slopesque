@@ -1,7 +1,7 @@
 // ?kit: RichText — what a player wrote: no HTML, a link, the room's emoji, a shortcode; mentions (a player, me, a player
 // gone, « @everyone » that includes me, « @activity » that doesn't), and the same mentions in a quote (plain: the
 // current name, no colour).
-import { RichText } from '../../../design';
+import { CustomEmoji, RichText } from '../../../design';
 
 export const title = 'RichText';
 export const order = 80;
@@ -37,6 +37,9 @@ export default function RichTextDemo() {
       </p>
       <p className="msg">
         <RichText text={MENTIONS} mentions={MARKS} plainMentions />
+      </p>
+      <p className="msg">
+        Un emoji de la pièce, sans nom : <CustomEmoji url={CUSTOM[0]!.url} />
       </p>
     </>
   );

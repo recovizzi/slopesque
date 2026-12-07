@@ -8,7 +8,7 @@ import { EditorContent } from '@tiptap/react';
 import { useImperativeHandle, useState } from 'react';
 import { docChars, RICH_DOC_LIMITS } from '@slopesque/shared';
 import { ScrollArea, TextInput } from '../../../design';
-import { SuggestionList } from '../../chat/composer/Suggestions';
+import { SuggestionList } from '../../pickers/Suggestions';
 import { blockReason, isBlank } from '../model';
 import { openPreview } from '../reader/store';
 import { useShort } from '../useShort';

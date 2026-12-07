@@ -14,7 +14,7 @@ import { Composer } from './composer/Composer';
 import { ChatPanels } from './composer/Panels';
 import { EDITING_PICTURE_NOTE, useAttachments } from './composer/useAttachments';
 import type { ChatModal, Editing } from './composer/useSend';
-import { setPickerCustom } from './emoji/picker';
+import { setPickerCustom } from '../pickers/emoji/picker';
 import { MessageList } from './messages/MessageList';
 import { onChatReply } from './insert';
 import { openDocEdit } from '../richtext/app/open';

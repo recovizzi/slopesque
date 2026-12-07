@@ -6,7 +6,19 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
-import { Dot, Drawer, DrawerBody, HoverTip, ImageGrid, Presence, RichText, Select, Timestamp, Who } from '.';
+import {
+  CustomEmoji,
+  Dot,
+  Drawer,
+  DrawerBody,
+  HoverTip,
+  ImageGrid,
+  Presence,
+  RichText,
+  Select,
+  Timestamp,
+  Who,
+} from '.';
 
 describe('markup', () => {
   test('Dot: its colour and size', () => {
@@ -15,6 +27,22 @@ describe('markup', () => {
   });
   test('Who: a name in its colour', () => {
     expect(html(<Who name="Léa" hue={222} />)).toMatch(/^<b style="color:[^"]+">Léa<\/b>$/);
+  });
+  test('CustomEmoji: named, its alt and title say it; unnamed, decoration', () => {
+    const { container } = render(
+      <>
+        <CustomEmoji url="/e.png" name="kit" />
+        <CustomEmoji url="/e.png" />
+      </>,
+    );
+    const [named, bare] = Array.from(container.querySelectorAll('img'));
+    expect([named!.className, named!.alt, named!.title, named!.getAttribute('draggable')]).toEqual([
+      'emoji-custom',
+      ':kit:',
+      ':kit:',
+      false,
+    ]);
+    expect([bare!.alt, bare!.hasAttribute('title')]).toEqual(['', false]);
   });
   test('RichText: no HTML, a link, a custom emoji, a shortcode', () => {
     const out = html(

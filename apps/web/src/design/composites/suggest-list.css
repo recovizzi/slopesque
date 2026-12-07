@@ -1,0 +1,26 @@
+/* SuggestList: the suggestions above a field, fixed over it (SuggestList.tsx). */
+.suggest-list {
+  position: fixed;
+  z-index: var(--z-pop);
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.suggest-list[hidden] {
+  display: none;
+}
+.suggest-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.suggest-list li.on {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}

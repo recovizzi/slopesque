@@ -7,6 +7,7 @@
 // (turning and zooming), the canvas of a copy turned by any angle, the server's addresses (download, large version),
 // the download's choices and file name. In the area's pixels, y down.
 import { LIMITS, type MessageView } from '@slopesque/shared';
+import { slug } from '../../../lib/text';
 import { docPicture } from '../../richtext/viewer-picture';
 
 export interface Size {
@@ -287,13 +288,7 @@ const two = (n: number) => String(n).padStart(2, '0');
  *  [a-z0-9-] (32 at most; none left: no author), the message's date and time in the player's time zone
  *  (`slopesque-lea-2026-11-30-1317.webp`). The server's name (slopesque-<id>) is a direct link's. */
 export function downloadName(author: string, at: number, ext: string) {
-  const who = author
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .slice(0, 32)
-    .replace(/^-+|-+$/g, '');
+  const who = slug(author, 32);
   const d = new Date(at);
   const date = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}`;
   return `slopesque-${who ? `${who}-` : ''}${date}.${ext}`;

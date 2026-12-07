@@ -4,7 +4,7 @@
 // host outside a room would change this file only.
 import { useStore } from '../../../app/store';
 import type { Suggestion } from '../../../lib/emoji';
-import { activityHint, mentionSuggestions, specialSuggestions } from '../../chat/model';
+import { activityHint, mentionSuggestions, specialSuggestions } from '../../../lib/mentions';
 import { useCustomEmoji } from '../useDocContext';
 
 const NONE: never[] = [];

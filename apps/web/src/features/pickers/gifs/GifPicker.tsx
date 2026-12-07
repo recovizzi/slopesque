@@ -6,8 +6,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ServerGifs, toggleGifFavorite } from './server-gifs';
 import { useStore } from '../../../app/store';
-import { cls, Floating, Icon, Pressable, ScrollArea, Tabs, TextInput } from '../../../design';
+import { Floating, Pressable, ScrollArea, Tabs, TextInput } from '../../../design';
 import { gifColumns, gifCredit, gifStatus, SEARCH_DELAY, type Gif, type GifSource, type GifTab } from './model';
+import { GifStar } from './GifStar';
 import { useGifFeed } from './useGifFeed';
 
 interface GifPickerProps {
@@ -123,14 +124,11 @@ function GifItem({ g, favorite, onSend }: { g: Gif; favorite: boolean; onSend: (
       <Pressable className="gif-send" title={`Envoyer ${g.title}`} onClick={onSend}>
         <img src={g.url} width={g.w} height={g.h} alt={`GIF ${g.title}`} loading="lazy" draggable={false} />
       </Pressable>
-      <Pressable
-        className={cls('gif-fav', favorite && 'on')}
+      <GifStar
+        favorite={favorite}
         title={favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-        aria-pressed={favorite}
         onClick={() => toggleGifFavorite(g)}
-      >
-        <Icon name="star" />
-      </Pressable>
+      />
     </div>
   );
 }

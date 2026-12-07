@@ -4,9 +4,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { resetApps, useApps } from '../../apps/testing';
+import { resetApps, useApps } from '../apps/testing';
 import { LinkMenu } from './LinkMenu';
-import { LinkPreview } from './LinkPreview';
+import { LinkPreview } from '../chat/messages/LinkPreview';
 
 let link: HTMLAnchorElement;
 beforeEach(() => {

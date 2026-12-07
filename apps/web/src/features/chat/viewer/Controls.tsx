@@ -14,7 +14,7 @@ import {
 } from 'react';
 import { IconButton, Menu, MenuItem, Popover, Toolbar } from '../../../design';
 import { copyPicture, downloadPicture } from './actions';
-import { useLinkMenu } from '../messages/LinkMenu';
+import { useLinkMenu } from '../../pickers/LinkMenu';
 import {
   downloadChoices,
   rest,

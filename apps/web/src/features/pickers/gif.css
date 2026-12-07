@@ -112,15 +112,3 @@
   color: var(--muted);
   text-align: right;
 }
-.gif-badge {
-  position: absolute;
-  left: 6px;
-  bottom: 6px;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-xs);
-  background: var(--shade-55);
-  color: var(--on-color);
-  font-size: var(--text-2xs);
-  font-weight: 800;
-  letter-spacing: 0.5px;
-}

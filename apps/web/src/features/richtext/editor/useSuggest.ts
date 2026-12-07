@@ -3,7 +3,7 @@
 // choose, Entrée or Tab take, Échap closes.
 import { useEffect, useRef, useState } from 'react';
 import { suggest, type Suggestion } from '../../../lib/emoji';
-import type { Suggestions } from '../../chat/composer/Suggestions';
+import type { Suggestions } from '../../pickers/Suggestions';
 import { useMentions, useRoomEmoji } from './room';
 import type { SuggestBridge, SuggestOpen } from './suggest';
 

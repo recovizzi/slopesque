@@ -45,14 +45,11 @@
   font-weight: 700;
 }
 .reply-quote {
+  --emoji-size: 14px;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.reply-quote .emoji-custom {
-  width: 14px;
-  height: 14px;
 }
 .msg.is-flash .msg-body {
   animation: msg-flash 1.6s ease;

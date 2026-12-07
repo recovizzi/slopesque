@@ -5,8 +5,8 @@
 import type { Editor } from '@tiptap/core';
 import { useRef } from 'react';
 import { Button, FileInput, Floating, FloatingMenu, ImageGrid, MenuItem, Note, PanelHead } from '../../../design';
-import { EmojiPicker } from '../../chat/emoji/EmojiPicker';
-import { GifPicker } from '../../chat/gifs/GifPicker';
+import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
+import { GifPicker } from '../../pickers/gifs/GifPicker';
 import { openLibrary } from '../../stickers/open';
 import { addEmoji, addGif, addImages, addSticker } from './media';
 import { askPick, endPick, usePick } from './picks';

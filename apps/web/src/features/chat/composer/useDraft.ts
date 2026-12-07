@@ -11,8 +11,14 @@ import type { RichInputHandle } from '../../../design';
 import { useStore } from '../../../app/store';
 import { applyEmojiSuggestion, suggest, type CustomEmoji, type Suggestion } from '../../../lib/emoji';
 import { argSuggestions, commandSuggestions, isComplete } from '../commands';
-import { activityHint, applyMention, mentionQuery, mentionSuggestions, specialSuggestions } from '../model';
-import type { Suggestions } from './Suggestions';
+import {
+  activityHint,
+  applyMention,
+  mentionQuery,
+  mentionSuggestions,
+  specialSuggestions,
+} from '../../../lib/mentions';
+import type { Suggestions } from '../../pickers/Suggestions';
 import { commandContext } from './useSend';
 
 interface DraftDeps {

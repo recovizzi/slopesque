@@ -6,7 +6,7 @@ import type { ReactElement } from 'react';
 import type { Quote } from '@slopesque/shared';
 import { describe, expect, test } from 'vitest';
 import { Icon } from '../../../design';
-import { SuggestionList, type Suggestions } from '../composer/Suggestions';
+import { SuggestionList, type Suggestions } from '../../pickers/Suggestions';
 import { quoteParts } from '../model';
 import { LinkPreview } from './LinkPreview';
 import { MediaBox } from './MediaBox';
@@ -194,7 +194,7 @@ describe('suggestions', () => {
   });
   test('closed: an empty hidden list', () => {
     expect(html(<SuggestionList list={list(null)} onChoose={none} />)).toBe(
-      '<ul class="emoji-suggest" role="listbox" hidden=""></ul>',
+      '<ul class="suggest-list emoji-suggest" role="listbox" hidden=""></ul>',
     );
   });
 
@@ -205,7 +205,7 @@ describe('suggestions', () => {
       { code: 'rire', emoji: '😂' },
     ];
     expect(html(<SuggestionList list={list({ items, index: 2, style: {} })} onChoose={none} />)).toBe(
-      '<ul class="emoji-suggest" role="listbox">' +
+      '<ul class="suggest-list emoji-suggest" role="listbox">' +
         '<li role="option" class="" aria-selected="false"><span class="sg-code">/hote</span>' +
         '<span class="sg-hint">devenir l&#x27;hôte</span></li>' +
         '<li role="option" class="" aria-selected="false"><span class="sg-code">Hugo</span><span class="sg-hint">joueur</span></li>' +

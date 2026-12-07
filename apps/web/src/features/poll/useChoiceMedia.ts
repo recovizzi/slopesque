@@ -8,7 +8,7 @@ import { useRef, useState, type Dispatch, type RefObject, type SetStateAction } 
 import type { StickerView } from '@slopesque/shared';
 import { upload } from '../../app/upload';
 import { useStore } from '../../app/store';
-import { pushRecentGif, type Gif } from '../chat/gifs/model';
+import { pushRecentGif, type Gif } from '../pickers/gifs/model';
 import type { MediaTarget } from './ChoiceRow';
 import { atRow, insertAt, setChoice, setPic, type Draft, type DraftPic } from './model';
 

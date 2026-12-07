@@ -9,7 +9,8 @@ import { Icon, Pressable, RichText, Who } from '../../../design';
 import { bubbleAt } from '../../../lib/floating';
 import type { CustomEmoji } from '../../../lib/emoji';
 import type { MentionMark } from '../../../lib/rich-text';
-import { fullQuoteParts, mentionMarks, quoteMarks, quoteParts, removedLabel, type QuotePart } from '../model';
+import { mentionMarks, quoteMarks } from '../../../lib/mentions';
+import { fullQuoteParts, quoteParts, removedLabel, type QuotePart } from '../model';
 
 /** A quote's pieces: the player's text with the room's emoji and its mentions (the current name, as plain text: no
  *  colour in a quote; no link: it is one line), what a picture was. The player's text is the quoted text whole

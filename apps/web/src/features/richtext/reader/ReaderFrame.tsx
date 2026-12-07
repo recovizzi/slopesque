@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 import type { DocPicture, RichDoc } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
 import { Reader } from '../../../design';
-import { useLinkMenu } from '../../chat/messages/LinkMenu';
+import { useLinkMenu } from '../../pickers/LinkMenu';
 import { useDocContext } from '../useDocContext';
 import type { DocContext } from '../view/DocInline';
 import { DocView } from '../view/DocView';

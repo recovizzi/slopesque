@@ -4,6 +4,7 @@
 // never runs a player's text as a formula. Every proposition carries its average and its count, rated by me or not
 // (decision 11: the deliberate exception to rule 4, the server's `proposal:export`).
 import type { ProposalExportRow } from '@slopesque/shared';
+import { slug } from '../../lib/text';
 import { fmt10 } from './model';
 
 export const CSV_COLUMNS = [
@@ -67,15 +68,6 @@ export function toCsv(rows: readonly ProposalExportRow[], nameOf: (author: strin
     );
   return '﻿' + lines.join('\r\n') + '\r\n';
 }
-
-/** « Les amis du jeudi » → `les-amis-du-jeudi`: a room's name in a file name. */
-const slug = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
 
 /** `slopesque-propositions-<salon>-<AAAA-MM-JJ>.csv` (the day as this device reads it). */
 export function csvName(room: string, day: Date): string {

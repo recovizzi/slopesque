@@ -6,7 +6,8 @@ import type { MemberView, MessageView } from '@slopesque/shared';
 import { Button, RichText, Who } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { openProposal } from '../../proposals/open';
-import { mentionMarks, proposalDataOf } from '../model';
+import { mentionMarks } from '../../../lib/mentions';
+import { proposalDataOf } from '../model';
 
 interface Props {
   m: MessageView;

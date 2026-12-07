@@ -9,9 +9,9 @@ import type { MessageView } from '@slopesque/shared';
 import { Glass, IconButton, RichInput, type RichInputHandle } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { customEmojiSpans } from '../../../lib/rich-text';
-import { SuggestionList, useSuggestions } from '../composer/Suggestions';
+import { SuggestionList, useSuggestions } from '../../pickers/Suggestions';
 import { useDraft } from '../composer/useDraft';
-import { EmojiPicker } from '../emoji/EmojiPicker';
+import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
 import { replyToPicture } from './actions';
 
 const noCommand = async () => undefined,
