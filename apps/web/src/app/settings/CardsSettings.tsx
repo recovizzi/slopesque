@@ -1,4 +1,4 @@
-// Partie, cards: moved here from App.tsx unchanged (the cards' own rewrite, task 3.2/3.3, takes it over).
+// Partie (cards): the game, its number of players and the Tarot tricks, in the settings tab.
 import {
   CARD_GAMES,
   CARD_PLAYERS,

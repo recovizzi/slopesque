@@ -78,7 +78,7 @@ export function useShellEscape(
     };
     addEventListener('keydown', k);
     return () => removeEventListener('keydown', k);
-  }, [codeModal, right]);
+  }, []);
 }
 
 /** A vote starts outside the Chat activity: the chat opens on it (the left drawer). */

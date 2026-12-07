@@ -4,6 +4,7 @@
 // add-unread-badge), the recent reactions, the room open.
 // chrome.storage.local in the extension (the service worker reads it too), localStorage on a page.
 import { gifRefOf, STORAGE_KEYS, type GifRef } from '@slopesque/shared';
+import { deviceArea } from './ext';
 import { notifyMode, type NotifyMode } from './unread';
 
 /** The tone of the glass an interface wears (design/ `GlassTone`): dark or frost. */
@@ -39,14 +40,11 @@ const DEFAULTS: Device = {
   classicCards: false,
 };
 const KEY = STORAGE_KEYS.device;
-const ext = () => typeof chrome !== 'undefined' && !!chrome.storage?.local;
 
 export async function loadDevice(): Promise<Device> {
   try {
-    const raw = ext()
-      ? (await chrome.storage.local.get({ [KEY]: null }))[KEY]
-      : JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    const d: Device = { ...DEFAULTS, ...(raw ?? {}) };
+    const raw = await deviceArea.get(KEY);
+    const d: Device = { ...DEFAULTS, ...((raw as Partial<Device> | null) ?? {}) };
     // an unknown or old value: the default; a GIF kept before it had its `original`: null
     return {
       ...d,
@@ -62,8 +60,7 @@ export async function loadDevice(): Promise<Device> {
 
 export async function saveDevice(d: Device) {
   try {
-    if (ext()) await chrome.storage.local.set({ [KEY]: d });
-    else localStorage.setItem(KEY, JSON.stringify(d));
+    await deviceArea.set(KEY, d);
   } catch {
     /* private mode, quota: kept in memory */
   }

@@ -4,8 +4,9 @@
 // site »: the Navigateur's frame bypass, the sound's hook in the sites framed and « Rester ouvert sur toutes les
 // pages » all read it. `chrome` is only defined in the extension: without it nothing is given and nothing is asked.
 import { ALL_SITES, STORAGE_KEYS } from '@slopesque/shared';
+import { permissionsApi } from './ext';
 
-const api = () => (typeof chrome !== 'undefined' && typeof chrome.permissions?.contains === 'function' ? chrome : null);
+const api = permissionsApi;
 
 export interface PermissionStore {
   /** Listens to the permission (and starts following the browser while anyone does); the function returned stops. */

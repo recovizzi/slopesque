@@ -260,11 +260,15 @@ robots (minuteurs, coups refusés). Turbo lance `@slopesque/server#test` après 
 ## Interface (`apps/web/src`)
 
 ```
-app/        la coque : App (état partagé de la coque), Header, LeftDrawer, Stage, hooks, store (zustand), net
-            (Socket.IO : état complet puis événements numérotés), settings/ (onglets), pages/ (hors ligne, fatale,
+app/        la coque : App (état partagé de la coque), Header, LeftDrawer, Stage, hooks, store (zustand : actions
+            nommées ; `set` reste à la coque et au lecteur), room-events.ts (`applyRoomEvent`, réducteur pur et exhaustif
+            des évènements du salon), session.ts (sélecteurs atomiques du salon : `useInRoom`, `useRoomKey`…),
+            presence.ts (caché 30 s, déconnexion), site-access.ts, net.ts (Socket.IO : état complet puis événements
+            numérotés ; socket.ts, request.ts, room-session.ts, upload.ts en sont les morceaux ; les GIF du serveur :
+            `features/chat/gifs/server-gifs.ts`, le code : `features/account/check.ts`), settings/ (onglets), pages/ (hors ligne, fatale,
             avis), players.ts (usePlayers() : nom ou « Toi », teinte et couleur d'un joueur, une seule teinte de secours
             DEFAULT_HUE), styles.ts (LA liste ordonnée des feuilles de style), kit/ (la page ?kit : une section par fichier,
-            dans le dossier de sa couche — tokens/ primitives/ composites/ game/ cards/ —, trouvée sans liste)
+            dans le dossier de sa couche — tokens/ primitives/ composites/ game/ cards/ poll/ —, trouvée sans liste)
 design/     la bibliothèque de composants, en couches (chacune n'importe que celles au-dessus d'elle) :
   tokens/     tokens.css (les jetons : couleurs, espacements, rayons, textes, profondeurs --z-*, teintes, durées), base.css
   primitives/ un élément sans logique d'application : Button / LinkButton, IconButton, Pressable, TextInput,
@@ -383,8 +387,10 @@ lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), d
             (sans DOM, sauf la copie de secours clipboard.ts, l'image allégée light-image.ts et image-file.ts : le
             format d'un fichier, sa réduction avant l'envoi sur un OffscreenCanvas, l'image collée ; save-file.ts :
             un fichier enregistré par le navigateur, `saveAs` par le lien caché de son composant) ; comme design/,
-            n'importe rien de features/ ni d'app/
-fx/         effets plein écran (canvas, éléments construits par le DOM)
+            n'importe rien de features/ ni d'app/ ; l'extension : ext.ts (`closePanel`, `deviceArea` :
+            la mémoire de l'appareil, `permissionsApi`) et site-access.ts (`sitesAccess`, l'accès à tous les sites) ;
+            leurs clés et noms de messages sont ceux de `@slopesque/shared/panel-wire`
+fx/         effets plein écran (canvas, éléments construits par le DOM ; ils ne lisent pas le store : `playEffect(e, room)`)
 ```
 
 Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-source.mjs`, ESLint, `tools/check-size.mjs`) :
@@ -442,11 +448,17 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   `useEffectEvent`. Une règle ne se désactive que pour une ligne, sa raison à côté
   (`eslint-disable-next-line <règle> -- <raison>`), pour un vrai faux positif : aujourd'hui seulement
   `useChatScroll` (un effet de mise en page relancé par l'identifiant du dernier message, exprès).
+- **Le compilateur React n'est pas activé** (`vite.config.ts` : `react()` seul) : ses règles ESLint sont en erreur, mais
+  rien n'est mémoïsé pour nous ; un composant lit donc le store par des sélecteurs fins (`app/session.ts`).
+- **Le mode applications** (`features/apps/`) : sa surface publique est `api.ts` (`appSlot`, `useAppSlot`…), `open.ts`,
+  `catalog.ts` (`AppId`, `appOf`), `guards.ts` et `testing.ts` ; une fonctionnalité n'importe pas le reste (le contrôle
+  13 de `check-source.mjs`, `scripts/apps-boundaries.mjs` ; exceptions nommées : `APPS_INNER`). Une application déclare
+  ses mémoires une fois, dans son `memory.ts` (`appSlot(app, clé, défaut, garde)` : une valeur invalide revient au défaut).
 - **La page `?kit`** (`app/kit/`) : chaque fichier `.tsx` d'un dossier de couche (`tokens/`, `primitives/`,
   `composites/`, `game/`, `cards/` pour la table de cartes) est une section : il exporte `title`, sa démonstration en
   `default` (variantes, tailles, états) et, s'il le faut, `order` (son rang dans la couche, 50 par défaut). Aucune
-  liste à tenir : `sections.ts` les trouve (`import.meta.glob`). Données statiques seulement (rien du store ni du
-  réseau). Vue dans `pnpm dev` (`?kit`, `?kit=light`, `?kit=dark`) et dans sa propre construction
+  liste à tenir : `sections.ts` les trouve (`import.meta.glob`). Données statiques seulement (rien du réseau ; une
+  section qui a besoin d'un salon le pose au premier rendu, jamais à l'import). Vue dans `pnpm dev` (`?kit`, `?kit=light`, `?kit=dark`) et dans sa propre construction
   (`vite build --mode kit`), jamais dans celle de l'extension ; `pnpm --filter @slopesque/e2e kit` en prend une capture
   par section, en clair et en sombre (`tests/e2e/shots/kit/`).
 - **Tests de comportement** : un test qui clique, tape ou attend (Testing Library, `user-event`) commence par
@@ -494,7 +506,8 @@ Library sous `// @vitest-environment happy-dom`). Il sert aussitôt à une fonct
 kit (`pnpm --filter @slopesque/e2e kit`) montrent sa nouvelle section.
 
 **Ajouter une fonctionnalité** : `features/<nom>/` (composants, `<nom>.css`, `model.ts` + tests), la feuille
-ajoutée à `app/styles.ts`, la scène branchée dans `app/Stage.tsx`, ses réglages dans `app/settings/`.
+ajoutée à `app/styles.ts`, la scène branchée dans `app/Stage.tsx`, ses réglages dans `app/settings/` ; pour une application, une ligne dans
+`apps/catalog.ts` et dans `apps/registry.ts`, ses mémoires dans son `memory.ts`.
 
 **Ajouter un jeu de cartes (interface)** : `features/cards/<jeu>/` — `<Jeu>Table` (sur les pièces communes de
 `cards/` : `TableHead` (un `StageHead` compact), `SeatPill` / `Seats`, `TableBadge` (un `Badge` aux couleurs de la table), `Hand`, `PlayingCard`, `TableCard`, `LeaveTableButton`, `WatchBar`, `PreDeal` (avant la donne), `ChoiceCard` / `ChoiceHand` (des cartes-boutons, demi-cartes de détail au survol) et `Stamp` (DEAL / CANCEL), `ChipFace` et les pièces à bascule de `TableToggles.tsx` (`ChipToggle`, `ChipStackToggle`, `TrumpToggle`) ; ses résultats en `ResultsPanel` / `ScoreRow` / `ResultSteps` / `HostNext` dans `TableResults` (au premier plan, enfant direct de `.cards-game` : couches de la table `--cg-z-*` dans `cards.css`), leurs mots dans `<jeu>/results.ts` ou `model.ts` (chaque nombre tiré du moteur), ses annonces en `Announce`),

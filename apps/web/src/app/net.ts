@@ -74,7 +74,7 @@ export function connect() {
   s.on('event', (e: SequencedEvent) => {
     if (useStore.getState().apply(e) === 'gap') void join(useStore.getState().device.roomKey, true);
   });
-  s.on('fx', (e: EffectView) => playEffect(e)); // /effet: played at once, not kept
+  s.on('fx', (e: EffectView) => playEffect(e, () => useStore.getState().room)); // /effet: played at once, not kept
   s.on('proposal', (e: ProposalEvent) => emitProposal(e)); // the Propositions app's live list, not kept either
   s.on('room-gone', () => set({ room: null, roomStatus: 'unknown' }));
   s.on('state', (st: RoomState) => {
@@ -86,9 +86,11 @@ export function connect() {
   }); // the console changed the room: its full state again
 }
 
+/** Lets go of the server: no connection, and not reconnecting on its own. */
 export function disconnect() {
   currentSocket()?.close();
   setSocket(null);
+  useStore.getState().set({ conn: 'idle' });
 }
 
 export { request } from './request';

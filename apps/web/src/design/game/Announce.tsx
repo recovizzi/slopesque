@@ -7,7 +7,7 @@
 // CSS custom properties (set on the feature's own class): --announce-bg (the dark veil), --announce-mark-bg and
 // --announce-mark-ink (the pill), --announce-size (the main line's text), --announce-gap, --announce-pad,
 // --announce-shadow, --announce-time (how long it is shown, 2s).
-// Historical classes, kept (the e2e read them): `.announce-box` (its root), `.ann-bid` (the pill).
+// Class names the e2e read: `.announce-box` (its root), `.ann-bid` (the pill).
 import type { ComponentProps, ReactNode } from 'react';
 import { cls } from '../cls';
 

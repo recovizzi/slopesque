@@ -8,6 +8,7 @@
 // permission to every site, optional, asked apart from the tracking (its own card, or « Afficher quand même »);
 // « Rester ouvert sur toutes les pages » gives it too (lib/site-access.ts follows it and asks for it). Only in a tab.
 import { useEffect } from 'react';
+import { permissionsApi } from '../../lib/ext';
 
 /** The response headers that refuse a frame (CSP: its frame-ancestors, the header can only be removed whole). */
 export const REFUSING_HEADERS = ['x-frame-options', 'content-security-policy'];
@@ -25,7 +26,7 @@ export function bypassRule(tabId: number, host: string): chrome.declarativeNetRe
   };
 }
 
-const ext = () => (typeof chrome !== 'undefined' && typeof chrome.permissions?.contains === 'function' ? chrome : null);
+const ext = permissionsApi;
 
 /** Puts the rule of tab `tab` in place (replacing its previous one): done once the promise resolves. */
 export function bypassReady(tab: number): Promise<void> {

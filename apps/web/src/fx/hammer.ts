@@ -1,7 +1,7 @@
 // The hammer that falls on a player's photo and flattens it; the photo springs back.
 import { C } from './palette';
 import { make, span, svg, wait, type FxLayer, type Who } from './layer';
-import { arrive, debris, glyph, play, shake, spikes } from './strike-kit';
+import { arrive, debris, glyph, play, shake, spikes } from './strike';
 
 /** The hammer: a wooden handle, its grip, a steel head. */
 function hammerSvg() {
@@ -89,7 +89,16 @@ export async function hammer(layer: FxLayer, w: Who) {
   spikes(s, 0, -P * 0.12, P * 0.75, C.cream);
   for (const side of [-1, 1]) {
     const spread: [number, number] = side < 0 ? [2.6, 3.9] : [-0.75, 0.55];
-    debris(s, side * P * 0.55, P * 0.42, 4, () => span('fx-dust'), P * 0.5, 600, { spread, grow: 1.8, up: -P * 0.1 });
+    debris(s, {
+      at: [side * P * 0.55, P * 0.42],
+      count: 4,
+      bit: () => span('fx-dust'),
+      dist: P * 0.5,
+      ms: 600,
+      spread,
+      grow: 1.8,
+      up: -P * 0.1,
+    });
   }
   void play(
     h,

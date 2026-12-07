@@ -6,6 +6,7 @@
 // under an https one, a site that doesn't load). `chrome` is only defined in the extension: every use
 // checks it first. Without it (`pnpm dev`, a page out of a tab): `none`, nothing followed.
 import { useSyncExternalStore } from 'react';
+import { permissionsApi } from '../../lib/ext';
 import { permissionStore } from '../../lib/site-access';
 import type { Move } from './history';
 
@@ -15,7 +16,7 @@ export type FrameError = 'refused' | 'mixed' | 'failed';
 
 // asked alone: the access to every site (the frame's bypass, bypass.ts) has its own card (design.md, decision 12)
 const permission = permissionStore({ permissions: ['webNavigation'] });
-const ext = () => (typeof chrome !== 'undefined' && typeof chrome.permissions?.contains === 'function' ? chrome : null);
+const ext = permissionsApi;
 
 let tab: number | null | undefined, // undefined: not known yet; null: the panel is in no tab
   started = false;

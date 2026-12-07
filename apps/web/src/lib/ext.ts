@@ -7,6 +7,40 @@ import { ALL_SITES as SITES, PANEL_CLOSE, STORAGE_KEYS, TOGGLE_COMMAND } from '@
 declare const browser: { commands: { update(detail: { name: string; shortcut: string }): Promise<void> } };
 
 export const inExtension = () => typeof chrome !== 'undefined' && !!chrome.runtime?.id;
+/** The extension's permissions API (null on a page: nothing there is given or asked). */
+export const permissionsApi = () =>
+  typeof chrome !== 'undefined' && typeof chrome.permissions?.contains === 'function' ? chrome : null;
+
+/** What the device keeps, as JSON, under a key: in the extension `chrome.storage.local` (shared with its service worker
+ *  and the panels of other tabs), on a page the page's localStorage. A read that fails is `null`. */
+export const deviceArea = {
+  async get(key: string): Promise<unknown> {
+    if (typeof chrome !== 'undefined' && chrome.storage?.local)
+      return (await chrome.storage.local.get({ [key]: null }))[key];
+    return JSON.parse(localStorage.getItem(key) ?? 'null');
+  },
+  async set(key: string, value: unknown): Promise<void> {
+    if (typeof chrome !== 'undefined' && chrome.storage?.local) await chrome.storage.local.set({ [key]: value });
+    else localStorage.setItem(key, JSON.stringify(value));
+  },
+  /** Calls `take` with the new value each time `key` changes elsewhere (another tab, the service worker); the function
+   *  returned stops. */
+  follow(key: string, take: (value: unknown) => void): () => void {
+    if (typeof chrome !== 'undefined' && chrome.storage?.local && chrome.storage.onChanged) {
+      const changed = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+        if (area === 'local' && changes[key]) take(changes[key].newValue);
+      };
+      chrome.storage.onChanged.addListener(changed);
+      return () => chrome.storage.onChanged.removeListener(changed);
+    }
+    const changed = (e: StorageEvent) => {
+      if (e.key === key) take(JSON.parse(e.newValue ?? 'null'));
+    };
+    addEventListener('storage', changed);
+    return () => removeEventListener('storage', changed);
+  },
+};
+
 const firefox = () => typeof browser !== 'undefined' && !!browser.commands?.update;
 
 export async function shortcut(): Promise<string> {
