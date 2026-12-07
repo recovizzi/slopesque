@@ -12,7 +12,7 @@ import { customEmojiSpans } from '../../../lib/rich-text';
 import { SuggestionList, useSuggestions } from '../../pickers/Suggestions';
 import { useDraft } from '../composer/useDraft';
 import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
-import { replyToPicture } from './actions';
+import { replyToPicture } from './reply';
 
 const noCommand = async () => undefined,
   nothingToCancel = () => false;

@@ -6,7 +6,7 @@
 // grows from its thumbnail when it opens (nothing moves under prefers-reduced-motion). A click on it never closes the
 // viewer: it is the picture, not the backdrop.
 import { useEffect, useEffectEvent, useRef, useState, type PointerEvent } from 'react';
-import { cls, cssVars } from '../../../design';
+import { cls, cssVars } from '../../design';
 import {
   angleOf,
   dragAngle,

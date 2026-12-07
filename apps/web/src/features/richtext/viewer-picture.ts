@@ -1,9 +1,9 @@
 // A picture of a Texte riche document in the image viewer (openspec: add-richtext-app; add-proposals-app): a click on
 // an image or a GIF of the reader opens it, by its rank among the document's media (a table's cells included, as the
-// reader counts them: DocView). A chat message's document is the part `doc:n` (chat/viewer/model.ts pictureOf); a
+// reader counts them: DocView). A chat message's document is the part `doc:n` (chat/pictures/model.ts pictureOf); a
 // proposition's, its source's key (proposals/picture.tsx).
 import { docMedia, type DocMessageData, type DocPicture, type MessageView, type RichDoc } from '@slopesque/shared';
-import type { Picture } from '../chat/viewer/model';
+import type { Picture } from '../viewer/model';
 
 /** The n-th media of a document: an image (its large version), a GIF (its provider's link); a sticker, or a picture
  *  gone, is none. */

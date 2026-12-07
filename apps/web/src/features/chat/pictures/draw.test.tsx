@@ -29,10 +29,12 @@ const opened = vi.hoisted(() => [] as DrawRequest[]);
 vi.mock('../../draw/app/request', () => ({ openInDraw: (r: DrawRequest) => opened.push(r) }));
 
 const { useStore } = await import('../../../app/store');
-const { ImageViewer } = await import('./ImageViewer');
+const { ImageViewer } = await import('../../viewer/ImageViewer');
+const { useViewer } = await import('../../viewer/sources');
 const { viewChatPicture } = await import('./chat-source');
-const { DRAW_WORDS, replyPath } = await import('./draw');
-const { ACTIONS } = await import('./model');
+const { DRAW_WORDS } = await import('../../viewer/draw');
+const { REPLY_WORDS, replyPath } = await import('./draw');
+const { ACTIONS } = await import('../../viewer/model');
 
 const photo = (id: number, from: string) =>
   ({
@@ -94,12 +96,12 @@ beforeEach(() => {
     room: room,
     conn: 'ok',
     toasts: [],
-    viewer: null,
   });
 });
 afterEach(() => {
   vi.unstubAllGlobals();
-  useStore.setState({ room: null, account: null, viewer: null, toasts: [] });
+  useStore.setState({ room: null, account: null, toasts: [] });
+  useViewer.setState({ target: null });
 });
 
 const show = (id: number) => {
@@ -125,7 +127,7 @@ describe('the pencil', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Modifier dans Dessin' }));
     await waitFor(() => expect(opened).toHaveLength(1));
     expect(fetched).toEqual(['http://s.test/media/p1/full']);
-    expect(useStore.getState().viewer?.leaving).toBe(true);
+    expect(useViewer.getState().target?.leaving).toBe(true);
     const [r] = opened;
     expect(r).toMatchObject({ rotation: 90, name: 'Image de Léa' });
     expect(await r!.image.text()).toBe('large');
@@ -145,7 +147,7 @@ describe('the pencil', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Modifier dans Dessin' }));
     await waitFor(() => expect(useStore.getState().toasts.map(t => t.message)).toContain(DRAW_WORDS.unreadable));
     expect(opened).toHaveLength(0);
-    expect(useStore.getState().viewer?.leaving).toBe(false);
+    expect(useViewer.getState().target?.leaving).toBe(false);
   });
 });
 
@@ -163,21 +165,21 @@ describe('the return path', () => {
       },
     ]);
     expect(useStore.getState().toasts).toEqual([]); // said by the export window, in the path's words
-    expect(back().done).toBe(DRAW_WORDS.sent);
+    expect(back().done).toBe(REPLY_WORDS.sent);
   });
 
   test('the message gone, taken off, another room, the connection down: said, nothing sent', async () => {
     const room = useStore.getState().room!;
     const set = (messages: MessageView[]) => useStore.setState({ room: { ...room, chat: { ...room.chat, messages } } });
     set([photo(2, 'hugo')]);
-    expect(await back().deliver(drawing)).toBe(DRAW_WORDS.gone);
+    expect(await back().deliver(drawing)).toBe(REPLY_WORDS.gone);
     set([{ ...photo(1, 'lea'), kind: 'removed' }]);
-    expect(await back().deliver(drawing)).toBe(DRAW_WORDS.gone);
+    expect(await back().deliver(drawing)).toBe(REPLY_WORDS.gone);
     set([photo(1, 'lea')]);
     useStore.setState({ conn: 'reconnecting' as never });
-    expect(await back().deliver(drawing)).toBe(DRAW_WORDS.offline);
+    expect(await back().deliver(drawing)).toBe(REPLY_WORDS.offline);
     useStore.setState({ conn: 'ok', room: { ...room, room: { ...room.room, key: 'ZZZZ-ZZZZ' } } });
-    expect(await back().deliver(drawing)).toBe(DRAW_WORDS.elsewhere);
+    expect(await back().deliver(drawing)).toBe(REPLY_WORDS.elsewhere);
     expect(uploads).toHaveLength(0);
     expect(sent).toHaveLength(0);
   });

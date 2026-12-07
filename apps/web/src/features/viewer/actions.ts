@@ -2,18 +2,14 @@
 // picture's file once (for the copy); copy it as a PNG turned by the angle shown (any angle; an animation by its first
 // picture; a provider's GIF by its link); download it, named here (slopesque-<author>-<date>.<ext>: the viewer knows
 // its source's author and time) — our picture: the server's file, GET /media/:id/download, update-image-formats, its
-// refusal said as it is; a provider's GIF: its standard GIF from the provider —; open it in a new tab; reply to a chat
-// picture's message, or react to it with a single emoji (one I already gave: a reply). Errors and confirmations are
-// Toasts (the viewer hides the chat's note).
-import { request } from '../../../app/net';
-import { useStore } from '../../../app/store';
-import { copyText } from '../../../lib/clipboard';
-import { loadCodes, singleEmoji, type CustomEmoji } from '../../../lib/emoji';
-import { localGif } from '../../../lib/gif-cache';
-import { saveAs } from '../../../lib/save-file';
-import { react } from '../actions';
-import { outgoing } from '../composer/useSend';
-import { downloadUrl, rotatedCanvas, type DownloadAs, type Picture } from './model';
+// refusal said as it is; a provider's GIF: its standard GIF from the provider —; open it in a new tab. Errors and
+// confirmations are Toasts (the viewer hides the chat's note).
+import { useStore } from '../../app/store';
+import { copyText } from '../../lib/clipboard';
+import { localGif } from '../../lib/gif-cache';
+import { downloadUrl, type DownloadAs } from '../../lib/media-url';
+import { saveAs } from '../../lib/save-file';
+import { rotatedCanvas, type Picture } from './model';
 
 export const REMOVED = "L'image que tu regardais vient d'être retirée : elle n'est plus disponible.";
 
@@ -116,38 +112,4 @@ export async function downloadPicture(
   const got = await download(pic, as).catch(() => ({ error: UNREACHABLE }));
   if ('error' in got || !link) return useStore.getState().fail('error' in got ? got.error : UNREACHABLE);
   saveAs(link, got.blob, name(got.ext));
-}
-
-// ------------------------------------------------------------------ reply, react
-/** Sends the viewer's text: a single emoji is a reaction to the picture's message — one I already gave is a reply
- *  instead —, anything else a reply to it (mentions as in the chat's field, no command). True once it left (the field
- *  empties). */
-export async function replyToPicture(
-  id: number,
-  text: string,
-  custom: CustomEmoji[],
-  picked: readonly { id: string; name: string }[],
-) {
-  await loadCodes();
-  const st = useStore.getState();
-  if (st.conn !== 'ok') {
-    st.fail('Reconnexion en cours : réessaie quand le salon sera de retour.');
-    return false;
-  }
-  const out = outgoing(text, custom, picked),
-    emoji = singleEmoji(out.text, custom);
-  const given = st.room?.chat.messages.find(x => x.id === id)?.reactions[emoji ?? '']?.includes(st.account?.id ?? '');
-  if (emoji && !given) {
-    const error = await react(id, emoji, true);
-    if (error) st.fail(error);
-    else st.toast('Réaction ajoutée');
-    return !error;
-  }
-  const r = await request('chat:send', { ...out, replyTo: id });
-  if (!r.ok) {
-    st.fail(r.error);
-    return false;
-  }
-  st.toast('Réponse envoyée');
-  return true;
 }

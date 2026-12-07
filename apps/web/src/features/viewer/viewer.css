@@ -1,4 +1,4 @@
-/* The image viewer (features/chat/viewer/, openspec add-image-viewer), in its Lightbox: the measured area, the picture
+/* The image viewer (features/viewer/, openspec add-image-viewer), in its Lightbox: the measured area, the picture
    (placed at its rest centre --cx, --cy, its rest size --w × --h, moved by --x, --y, turned by --a degrees, zoomed by
    --s; its corners' handles kept at their size by --inv), the ✕ and the controls' row (--x, --y: from the
    reference box), the info box at the top left and the reply bar at the bottom — on the glass surface of the round
@@ -118,12 +118,9 @@
   display: contents;
 }
 
-/* the info box and the reply bar: on the glass (Glass), its place, padding and radius here */
-.viewer-info,
-.viewer-reply {
-  position: absolute;
-}
+/* the info box: on the glass (Glass), its place, padding and radius here */
 .viewer-info {
+  position: absolute;
   left: var(--space-4);
   top: var(--space-4);
   max-width: min(360px, calc(100% - 64px));
@@ -151,19 +148,6 @@
 .viewer-info-text {
   padding-bottom: var(--space-1);
   overflow-wrap: anywhere;
-}
-.viewer-reply {
-  /* centred without a transform: the Toasts' anchor (data-toast-floor) is its box as laid out */
-  inset-inline: 0;
-  margin-inline: auto;
-  bottom: var(--space-4);
-  width: min(520px, calc(100% - 16px));
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-3);
-  border-radius: var(--radius-xl);
 }
 /* the download menu's note (a long animation: why no GIF) */
 .viewer-menu-note {

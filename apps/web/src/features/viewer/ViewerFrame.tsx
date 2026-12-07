@@ -5,10 +5,10 @@
 // its ✕ close it (fading out); while a window of the source is open over it (the chat's emoji picker), Escape is
 // that window's.
 import { useEffect, useState, type ReactNode } from 'react';
-import { usePlayers } from '../../../app/players';
-import { useStore } from '../../../app/store';
-import { Lightbox } from '../../../design';
-import type { ReturnPath } from '../../apps/open';
+import { usePlayers } from '../../app/players';
+import { useStore } from '../../app/store';
+import { Lightbox } from '../../design';
+import type { ReturnPath } from '../apps/open';
 import { REMOVED } from './actions';
 import type { Picture } from './model';
 import { closeViewer, leaveViewer, type ViewerPlace } from './sources';

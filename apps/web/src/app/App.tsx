@@ -30,7 +30,7 @@ import { useLeftDrawer } from '../features/apps/fold';
 import { useApps } from '../features/apps/store';
 import { onChatShow } from '../features/chat/insert';
 import { ChatVideoHost } from '../features/chat/video/ChatVideoHost';
-import { ImageViewer } from '../features/chat/viewer/ImageViewer';
+import { ImageViewer } from '../features/viewer/ImageViewer';
 import { DocReaderHost } from '../features/richtext/reader/DocReader';
 import { useSoundSetup } from '../features/sound/setup';
 import type { CodeMode } from '../features/account/model';

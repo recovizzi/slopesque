@@ -12,7 +12,7 @@ import { EmojiPicker } from '../pickers/emoji/EmojiPicker';
 import { replyInChat } from '../chat/insert';
 import { Reactions } from '../chat/messages/Reactions';
 import { Author } from '../chat/messages/Reply';
-import { viewChatPicture } from '../chat/viewer/chat-source';
+import { viewChatPicture } from '../chat/pictures/chat-source';
 import { docDataOf } from './model';
 import { ReaderFrame } from './reader/ReaderFrame';
 import { closeReader, leaveReader, openReader, registerReaderSource } from './reader/store';

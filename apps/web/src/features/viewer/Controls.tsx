@@ -12,20 +12,11 @@ import {
   type RefObject,
   type SetStateAction,
 } from 'react';
-import { IconButton, Menu, MenuItem, Popover, Toolbar } from '../../../design';
+import { IconButton, Menu, MenuItem, Popover, Toolbar } from '../../design';
+import type { DownloadAs } from '../../lib/media-url';
 import { copyPicture, downloadPicture } from './actions';
-import { useLinkMenu } from '../../pickers/LinkMenu';
-import {
-  downloadChoices,
-  rest,
-  step,
-  turn,
-  upright,
-  type DownloadAs,
-  type Picture,
-  type Size,
-  type View,
-} from './model';
+import { useLinkMenu } from '../pickers/LinkMenu';
+import { downloadChoices, rest, step, turn, upright, type Picture, type Size, type View } from './model';
 import type { Act } from './Picture';
 
 interface ControlsProps {

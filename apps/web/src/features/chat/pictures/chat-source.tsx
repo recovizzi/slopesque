@@ -14,15 +14,15 @@ import { mentionMarks } from '../../../lib/mentions';
 import { replyPath } from './draw';
 import { pictureOf, type ViewerPart } from './model';
 import { ReplyBar } from './ReplyBar';
-import { leaveViewer, openViewer, registerViewerSource, type ViewerPlace } from './sources';
-import { ViewerFrame } from './ViewerFrame';
+import { leaveViewer, openViewer, registerViewerSource, type ViewerPlace } from '../../viewer/sources';
+import { ViewerFrame } from '../../viewer/ViewerFrame';
 
 /** A picture of the chat: its message's id and which of its pictures. */
 export interface ChatPictureKey {
   id: number;
   part: ViewerPart;
 }
-declare module './sources' {
+declare module '../../viewer/sources' {
   interface ViewerKeys {
     chat: ChatPictureKey;
   }

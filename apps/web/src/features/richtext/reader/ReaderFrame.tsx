@@ -6,8 +6,8 @@
 // viewer or a window of the source is open, Escape is theirs.
 import type { ReactNode } from 'react';
 import type { DocPicture, RichDoc } from '@slopesque/shared';
-import { useStore } from '../../../app/store';
 import { Reader } from '../../../design';
+import { useViewer } from '../../viewer/sources';
 import { useLinkMenu } from '../../pickers/LinkMenu';
 import { useDocContext } from '../useDocContext';
 import type { DocContext } from '../view/DocInline';
@@ -34,7 +34,7 @@ export interface ReaderFrameProps {
 }
 
 export function ReaderFrame(p: ReaderFrameProps) {
-  const viewer = useStore(s => !!s.viewer);
+  const viewer = useViewer(s => s.target !== null);
   const links = useLinkMenu(leaveReader);
   const c = useDocContext(p.from, p.participants, { onLink: links.ask, onPicture: p.onPicture });
   return (

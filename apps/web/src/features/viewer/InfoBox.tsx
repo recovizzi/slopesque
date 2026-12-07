@@ -4,8 +4,8 @@
 // buttons (light text, readable over the picture zoomed under it). Its element (`ref`) is measured: the ✕ moves past
 // it.
 import type { ReactNode, Ref } from 'react';
-import { usePlayers } from '../../../app/players';
-import { Glass, ScrollArea, Timestamp, Who } from '../../../design';
+import { usePlayers } from '../../app/players';
+import { Glass, ScrollArea, Timestamp, Who } from '../../design';
 
 export function InfoBox({
   author,

@@ -5,9 +5,10 @@
 // (measured: the ✕ never covers it), its source's windows at the bottom (the chat's reply bar). Keys + - 0 (outside a
 // field) zoom in, out, back to rest.
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
-import { usePlayers } from '../../../app/players';
-import { cssVars, IconButton } from '../../../design';
-import type { ReturnPath } from '../../apps/open';
+import { usePlayers } from '../../app/players';
+import { cssVars, IconButton } from '../../design';
+import type { DownloadAs } from '../../lib/media-url';
+import type { ReturnPath } from '../apps/open';
 import { Controls } from './Controls';
 import { drawName, editInDraw } from './draw';
 import { InfoBox } from './InfoBox';
@@ -20,7 +21,6 @@ import {
   rest,
   START,
   step,
-  type DownloadAs,
   type Picture as Pic,
   type Size,
   type View,

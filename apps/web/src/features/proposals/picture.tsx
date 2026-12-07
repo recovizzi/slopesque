@@ -6,8 +6,8 @@
 // the pencil's drawing stays in Dessin.
 import { useMemo } from 'react';
 import { useStore } from '../../app/store';
-import { registerViewerSource, openViewer, type ViewerPlace } from '../chat/viewer/sources';
-import { ViewerFrame } from '../chat/viewer/ViewerFrame';
+import { registerViewerSource, openViewer, type ViewerPlace } from '../viewer/sources';
+import { ViewerFrame } from '../viewer/ViewerFrame';
 import { docMediaPicture } from '../richtext/viewer-picture';
 import { useLiveProposal, viewOf } from './live-proposal';
 
@@ -16,7 +16,7 @@ export interface ProposalPictureKey {
   id: number;
   n: number;
 }
-declare module '../chat/viewer/sources' {
+declare module '../viewer/sources' {
   interface ViewerKeys {
     proposal: ProposalPictureKey;
   }

@@ -15,7 +15,7 @@ import { bigEmoji, type CustomEmoji } from '../../../lib/emoji';
 import { DocCard } from '../../richtext/DocCard';
 import { mentionMarks } from '../../../lib/mentions';
 import { removedLabel } from '../model';
-import { viewChatPicture } from '../viewer/chat-source';
+import { viewChatPicture } from '../pictures/chat-source';
 import { useLinkMenu } from '../../pickers/LinkMenu';
 import { LinkPreview } from './LinkPreview';
 import { MediaBox } from './MediaBox';

@@ -21,8 +21,9 @@ vi.mock('../../../lib/emoji', async orig => ({
 
 const { useStore } = await import('../../../app/store');
 const { MessageList } = await import('../messages/MessageList');
-const { ImageViewer } = await import('./ImageViewer');
-const { REMOVED } = await import('./actions');
+const { ImageViewer } = await import('../../viewer/ImageViewer');
+const { useViewer } = await import('../../viewer/sources');
+const { REMOVED } = await import('../../viewer/actions');
 
 const media = {
   kind: 'image',
@@ -84,12 +85,12 @@ beforeEach(() => {
     room: room,
     conn: 'ok',
     toasts: [],
-    viewer: null,
   });
 });
 afterEach(() => {
   vi.unstubAllGlobals();
-  useStore.setState({ room: null, account: null, viewer: null, toasts: [] });
+  useStore.setState({ room: null, account: null, toasts: [] });
+  useViewer.setState({ target: null });
 });
 
 const withMedia = (m: Partial<MessageView['media'] & object>, reactions: Record<string, string[]> = {}) => {
@@ -116,7 +117,7 @@ test('a click on a picture opens it, named after its author; a sticker is no but
   expect(document.querySelector('[data-msg="2"] .msg-open')).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: "Ouvrir l'image en grand" }));
   expect(screen.getByRole('dialog', { name: 'Image de Léa' })).toBeTruthy();
-  expect(useStore.getState().viewer).toMatchObject({
+  expect(useViewer.getState().target).toMatchObject({
     room: 'ABCD-EFGH',
     source: 'chat',
     key: { id: 1, part: 'media' },
@@ -129,9 +130,9 @@ test('Escape fades it out, then it is gone', async () => {
   view();
   await userEvent.click(screen.getByRole('button', { name: "Ouvrir l'image en grand" }));
   await userEvent.keyboard('{Escape}');
-  expect(useStore.getState().viewer?.leaving).toBe(true);
+  expect(useViewer.getState().target?.leaving).toBe(true);
   await act(() => vi.advanceTimersByTimeAsync(300));
-  expect(useStore.getState().viewer).toBeNull();
+  expect(useViewer.getState().target).toBeNull();
   expect(screen.queryByRole('dialog')).toBeNull();
   vi.useRealTimers();
 });
@@ -159,7 +160,7 @@ test('the picture taken off while it is open: it closes, a Toast says why', asyn
     useStore.setState({ room: { ...room, chat: { ...room.chat, messages: [removed, room.chat.messages[1]!] } } }),
   );
   await vi.waitFor(() => expect(toasts()).toContain(REMOVED));
-  expect(useStore.getState().viewer?.leaving).toBe(true);
+  expect(useViewer.getState().target?.leaving).toBe(true);
   fireEvent.keyDown(document, { key: 'Escape' }); // nothing more to close
 });
 

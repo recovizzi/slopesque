@@ -3,11 +3,10 @@
 // pictures: chat-source.tsx; a proposition's: proposals/picture.tsx), which renders its own viewer in a ViewerFrame;
 // this host names none. A new picture is a viewer afresh (its view, its fields).
 import { Fragment } from 'react';
-import { useStore } from '../../../app/store';
-import { renderViewed } from './sources';
+import { renderViewed, useViewer } from './sources';
 
 export function ImageViewer() {
-  const target = useStore(s => s.viewer);
+  const target = useViewer(s => s.target);
   if (!target) return null;
   return (
     <Fragment key={`${target.room}:${target.source}:${JSON.stringify(target.key)}`}>{renderViewed(target)}</Fragment>

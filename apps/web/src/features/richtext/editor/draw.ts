@@ -10,7 +10,7 @@
 import type { Editor } from '@tiptap/core';
 import { useStore } from '../../../app/store';
 import type { ReturnPath } from '../../apps/open';
-import { mediaRoute } from '../../chat/viewer/model';
+import { mediaRoute } from '../../../lib/media-url';
 import { openInDraw } from '../../draw/app/request';
 import { addImage, findSlot } from './media';
 

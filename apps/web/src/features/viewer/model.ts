@@ -1,14 +1,13 @@
-// The image viewer's logic, pure (openspec: add-image-viewer): which picture a message shows in it, the largest box it
+// The image viewer's logic, pure (openspec: add-image-viewer): the picture it shows, the largest box it
 // may take (the area minus the info box's and the controls' margins) and where it rests in it (a small picture
 // enlarged to a minimum), where the controls go (the ✕ and the actions at the corners of a landscape reference box, the
 // pills in a column on the left edge: never from the picture), its view — zoom (relative to its rest size, never
 // below), pan (bounded: inside the area while smaller, covering it once larger), quarter turns (cumulated: never back
 // across a full turn) and a free angle —, the zoom around a point, « couvrir », a corner dragged round its centre
-// (turning and zooming), the canvas of a copy turned by any angle, the server's addresses (download, large version),
-// the download's choices and file name. In the area's pixels, y down.
-import { LIMITS, type MessageView } from '@slopesque/shared';
-import { slug } from '../../../lib/text';
-import { docPicture } from '../../richtext/viewer-picture';
+// (turning and zooming), the canvas of a copy turned by any angle, the download's choices and file name. In the area's pixels, y down.
+import { LIMITS } from '@slopesque/shared';
+import type { DownloadAs } from '../../lib/media-url';
+import { slug } from '../../lib/text';
 
 export interface Size {
   w: number;
@@ -18,10 +17,6 @@ export interface Point {
   x: number;
   y: number;
 }
-
-/** What the viewer shows: the picture's message and which of its pictures (its own, or its link's preview). */
-/** Its picture: the message's own, its link preview's, or the n-th media of its Texte riche document (`doc:n`). */
-export type ViewerPart = 'media' | 'preview' | `doc:${number}`;
 
 /** The space kept around the largest box: above (the ✕, the info box), below (the controls, the reply bar), at the
  *  sides (the pills' column on the left: 8 px, 38 px of pill, 8 px; the same on the right, to keep the box centred). */
@@ -72,11 +67,9 @@ export interface Fit {
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 export const angleOf = (v: View) => v.quarter * 90 + v.free;
 
-/** The picture of a message the viewer shows: its address in the chat and its large one (`MediaView.full`; the chat's
- *  own without one), its size if known, whether it is a provider's GIF (`original`: its standard GIF, for the
- *  download), whether it is animated and its pictures (the server says so: `MediaView.animated`, `frames`; a preview's
- *  picture: still). Null when there is none (any more): no message, a picture taken off or gone, a sticker, a preview
- *  without image. */
+/** The picture the viewer shows: its address and its large one, its size if known, whether it is a provider's GIF
+ *  (`original`: its standard GIF, for the download), whether it is animated and its pictures. Each source makes it
+ *  from its own data (the chat's: chat/pictures/model.ts pictureOf). */
 export interface Picture {
   src: string;
   large: string;
@@ -86,27 +79,6 @@ export interface Picture {
   animated: boolean;
   frames: number;
 }
-export function pictureOf(m: MessageView | undefined, part: ViewerPart): Picture | null {
-  if (!m) return null;
-  if (part.startsWith('doc:')) return docPicture(m, Number(part.slice(4)));
-  if (part === 'preview') {
-    const img = m.preview?.kind === 'card' ? m.preview.image : null;
-    const still = { size: null, provider: false, original: null, animated: false, frames: 1 };
-    return img ? { src: img, large: img, ...still } : null;
-  }
-  const md = m.media;
-  if (!md || md.removed || !md.src || md.kind === 'sticker') return null;
-  return {
-    src: md.src,
-    large: md.full ?? md.src,
-    size: { w: md.w, h: md.h },
-    provider: md.kind === 'gif',
-    original: md.gif?.original ?? null,
-    animated: md.animated,
-    frames: md.frames,
-  };
-}
-
 /** The largest box a picture takes at rest, in the area. */
 export function maxBox(area: Size) {
   return {
@@ -262,7 +234,6 @@ export function rotatedCanvas(w: number, h: number, deg: number) {
   const side = (x: number) => Math.max(1, Math.ceil(Math.round(x * 1e6) / 1e6)); // 90°: exactly, never one pixel more
   return { width: side(w * c + h * s), height: side(w * s + h * c), angle };
 }
-export type DownloadAs = 'webp' | 'png' | 'gif';
 export const LONG_ANIMATION = 'GIF indisponible pour une longue animation : télécharge-la en WebP.';
 /** The download menu: its entries and, if any, a short note. A provider's GIF from the provider (its standard GIF;
  *  without one, the file shown); our picture as it is (WebP), or converted by the server: PNG for a still one, GIF for
@@ -275,14 +246,6 @@ export function downloadChoices(pic: Picture): { choices: { as: DownloadAs; labe
     ? { choices: [webp], note: LONG_ANIMATION }
     : { choices: [webp, { as: 'gif', label: 'GIF' }], note: null };
 }
-const OURS = /^(.*\/media\/)([A-Za-z0-9_-]+)(?:\.webp)?(?:[?#].*)?$/;
-/** Our picture's address at the server's `route` (`download?as=png`; `full`: its large version), or null. */
-export function mediaRoute(src: string, route: string) {
-  const m = OURS.exec(src);
-  return m ? `${m[1]}${m[2]}/${route}` : null;
-}
-/** The server's download of our picture (`GET /media/:id/download?as=…`, update-image-formats), or null. */
-export const downloadUrl = (src: string, as: DownloadAs) => mediaRoute(src, `download?as=${as}`);
 const two = (n: number) => String(n).padStart(2, '0');
 /** A downloaded file's name: `slopesque-<author>-<date>.<ext>` — the author's name in lower case, accents dropped, in
  *  [a-z0-9-] (32 at most; none left: no author), the message's date and time in the player's time zone
