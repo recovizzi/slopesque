@@ -33,6 +33,8 @@ du serveur, fermés à leur heure (leur hôte pour auteur, un minimum de 1).
 ### Requirement: Réponses
 En choix définis, chaque votant MUST choisir un des choix ; en choix libre, écrire une réponse ; en gradient, placer
 un point sur le curseur (2 propositions) ou dans la forme (3 ou plus). Une réponse validée ne MUST plus changer.
+Le serveur MUST refuser (« Réponse invalide. ») toute autre réponse : un numéro hors des choix, une réponse libre vide
+ou de plus de 60 signes, un point hors du curseur ou hors de la forme (à 0,01 près, l'arrondi du point placé).
 L'auteur d'un sondage MUST pouvoir y répondre comme tout membre du salon.
 
 #### Scenario: L'auteur répond

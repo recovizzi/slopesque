@@ -3,6 +3,7 @@
 // then my answer, as sent. At the keyboard (openspec: add-poll-app): the choices are a radio group (the arrows pick,
 // Entrée validates), the gradient a slider (the arrows move the point, Entrée validates).
 import type { KeyboardEvent } from 'react';
+import { Poll } from '@slopesque/engines';
 import type { PollAnswer as Answer, PollContent } from '@slopesque/shared';
 import { cls, Note, Pressable, TextInput } from '../../design';
 import { ChoiceLabel, ChoicePic, type CustomEmoji } from './ChoiceParts';
@@ -84,7 +85,7 @@ export function PollAnswer({ poll, mine, pick, free, can, color, custom, onPick,
           className="poll-free"
           data-poll="free"
           value={free}
-          maxLength={60}
+          maxLength={Poll.MAX_FREE_ANSWER}
           placeholder="Ta réponse"
           autoComplete="off"
           onChange={e => onFree(e.target.value)}

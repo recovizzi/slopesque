@@ -54,25 +54,74 @@ describe('Sondage', () => {
   });
   describe('validAnswer', () => {
     const choices = { kind: 'choices' as const, choices: ['a', 'b', 'c'] };
-    it('takes an index of the list for the defined choices', () => {
+    /** What a modified client could send (the shape the wire's schema checks only loosely). */
+    const fromWire = (v: unknown) => v as Poll.PollAnswer;
+    it('takes an index of the list for the defined choices, and nothing else', () => {
       expect([0, 2].map(i => Poll.validAnswer(choices, i))).toEqual([true, true]);
-      expect([3, 'a', [0, 0]].map(a => Poll.validAnswer(choices, a as Poll.PollAnswer))).toEqual([false, false, false]);
+      expect([3, -1, 1.5, NaN, 'a', [0, 0]].map(a => Poll.validAnswer(choices, a as Poll.PollAnswer))).toEqual([
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+      ]);
     });
-    it('takes a text for the free answers, and nothing else', () => {
+    it('takes a text of 1 to MAX_FREE_ANSWER signs for the free answers, and nothing else', () => {
       const free = { kind: 'free' as const, choices: [] };
       expect(Poll.validAnswer(free, 'tacos')).toBe(true);
+      expect(Poll.validAnswer(free, ` ${'a'.repeat(Poll.MAX_FREE_ANSWER)} `)).toBe(true);
+      expect(Poll.validAnswer(free, 'a'.repeat(Poll.MAX_FREE_ANSWER + 1))).toBe(false);
+      expect(Poll.validAnswer(free, '   ')).toBe(false);
+      expect(Poll.validAnswer(free, '')).toBe(false);
       expect(Poll.validAnswer(free, 1)).toBe(false);
     });
-    it('takes a point of the gradient: within 1.01 of the centre, on the line from its start for two propositions', () => {
-      const flat = { kind: 'gradient' as const, choices: ['a', 'b'] },
-        shape = { kind: 'gradient' as const, choices: ['a', 'b', 'c'] };
-      expect(Poll.validAnswer(flat, [0.5, 0])).toBe(true);
+    it('takes a point of the slider, from its start to its end, for two propositions', () => {
+      const flat = { kind: 'gradient' as const, choices: ['a', 'b'] };
+      expect(
+        [
+          [0, 0],
+          [0.5, 0],
+          [1, 0],
+        ].map(p => Poll.validAnswer(flat, p as Poll.Point)),
+      ).toEqual([true, true, true]);
       expect(Poll.validAnswer(flat, [0.5, 0.2])).toBe(false);
       expect(Poll.validAnswer(flat, [-0.1, 0])).toBe(false);
+      expect(Poll.validAnswer(flat, [1.005, 0])).toBe(false);
+      expect(Poll.validAnswer(flat, [Infinity, 0])).toBe(false);
+    });
+    it('takes a point of the shape for three propositions or more, within 0.01 of its edge', () => {
+      const shape = { kind: 'gradient' as const, choices: ['a', 'b', 'c'] };
       expect(Poll.validAnswer(shape, [-0.4, 0.3])).toBe(true);
+      expect(Poll.validAnswer(shape, [0, 0.5])).toBe(true); // on the bottom edge
+      expect(Poll.validAnswer(shape, [0, 0.505])).toBe(true); // just out of it: a rounded point
+      expect(Poll.validAnswer(shape, [0, 0.52])).toBe(false);
+      expect(Poll.validAnswer(shape, [0.9, -0.9])).toBe(false); // in the old box of 1.01, out of the triangle
       expect(Poll.validAnswer(shape, [1.5, 0])).toBe(false);
       expect(Poll.validAnswer(shape, [NaN, 0])).toBe(false);
+      expect(Poll.validAnswer(shape, fromWire([0, 0, 0]))).toBe(false);
       expect(Poll.validAnswer(shape, 0)).toBe(false);
+    });
+    it('takes every point the arrow keys reach, in every shape', () => {
+      for (const n of [2, 3, 4, 5, 8]) {
+        const gradient = { kind: 'gradient' as const, choices: Array.from({ length: n }, (_, i) => String(i)) };
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+          [1, 1],
+          [-1, 1],
+          [1, -1],
+          [-1, -1],
+        ] as const) {
+          let p: Poll.Point | null = null;
+          for (let i = 0; i < 25; i++) {
+            p = Poll.nudge(n, p, dx, dy);
+            expect(Poll.validAnswer(gradient, p), `${n} corners, ${p.join(', ')}`).toBe(true);
+          }
+        }
+      }
     });
   });
 });
