@@ -136,7 +136,7 @@ describe("Hold'em betting", () => {
     play(g, ['c', 'fold'], ['a', 'call'], ['b', 'check']);
     for (let k = 0; k < 3; k++) play(g, ['a', 'check'], ['b', 'check']);
     expect(g.result!.awards[0]!.winners).toEqual(['a', 'b']);
-    expect(g.stacks.a + g.stacks.b + g.stacks.c).toBe(3000);
+    expect(g.stacks.a! + g.stacks.b! + g.stacks.c!).toBe(3000);
     expect(g.stacks.a).toBe(g.stacks.b);
   });
 
@@ -159,7 +159,7 @@ describe("Hold'em betting", () => {
     expect(g.inHand).toEqual(['b', 'c']);
     expect(H.finish(g)).toBe(true);
     expect(g.places).toEqual({ a: 3, b: 1, c: 2 });
-    expect(g.stacks.b + g.stacks.c).toBe(2100);
+    expect(g.stacks.b! + g.stacks.c!).toBe(2100);
   });
 
   it('in chips: amounts by 5 (an all-in excepted); a bank as piles, a bet in the fewest chips', () => {

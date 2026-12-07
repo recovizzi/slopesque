@@ -61,7 +61,7 @@ export function sectorAt(shares: number[], angle: number): number {
     end += s * 3.6;
     if (a < end && s > 0) return i;
   }
-  for (let i = shares.length - 1; i >= 0; i--) if (shares[i] > 0) return i; // 360°, rounding
+  for (let i = shares.length - 1; i >= 0; i--) if (shares[i]! > 0) return i; // 360°, rounding
   return 0;
 }
 

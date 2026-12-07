@@ -83,7 +83,7 @@ function inside(p: Point, poly: Point[]) {
   for (let i = 0; i < poly.length; i++) {
     const a = poly[i],
       b = poly[(i + 1) % poly.length];
-    const c = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+    const c = (b![0] - a![0]) * (p[1] - a![1]) - (b![1] - a![1]) * (p[0] - a![0]);
     if (Math.abs(c) < 1e-9) continue;
     if (sign && Math.sign(c) !== sign) return false;
     sign = Math.sign(c);
@@ -98,15 +98,15 @@ const area = (a: Point, b: Point, c: Point) => ((b[0] - a[0]) * (c[1] - a[1]) - 
 function barycentric(p: Point, cs: Point[]): number[] {
   const n = cs.length;
   if (n === 2) return [1 - p[0], p[0]];
-  const a = cs.map((c, i) => Math.abs(area(p, c, cs[(i + 1) % n]))); // a[i]: triangle p, corner i, corner i + 1
+  const a = cs.map((c, i) => Math.abs(area(p, c, cs[(i + 1) % n]!))); // a[i]: triangle p, corner i, corner i + 1
   const edge = a.findIndex(v => v < 1e-9);
   if (edge >= 0) {
     // on an edge (or a corner): linear between its two corners
     const b = (edge + 1) % n,
-      t = dist(p, cs[edge]) / dist(cs[edge], cs[b]);
+      t = dist(p, cs[edge]!) / dist(cs[edge]!, cs[b]!);
     return cs.map((_, i) => (i === edge ? 1 - t : i === b ? t : 0));
   }
-  const w = cs.map((c, i) => Math.abs(area(cs[(i + n - 1) % n], c, cs[(i + 1) % n])) / (a[(i + n - 1) % n] * a[i]));
+  const w = cs.map((c, i) => Math.abs(area(cs[(i + n - 1) % n]!, c, cs[(i + 1) % n]!)) / (a[(i + n - 1) % n]! * a[i]!));
   const sum = w.reduce((x, y) => x + y, 0);
   return w.map(v => v / sum);
 }
@@ -132,7 +132,7 @@ function temperatures(poll: Poll): number[] {
   const sum = cs.map(() => 0);
   for (const p of pts)
     shares(p, cs).forEach((v, i) => {
-      sum[i] += v;
+      sum[i]! += v;
     });
   return sum.map(v => Math.round((100 * v) / pts.length));
 }
@@ -204,13 +204,13 @@ export function outcome(poll: Poll, author: string): Outcome {
     ranked = [...groups.values()];
   } else {
     const temps = temperatures(poll);
-    ranked = poll.choices.map((label, i) => ({ key: String(i), label, ids: [], value: temps[i] }));
+    ranked = poll.choices.map((label, i) => ({ key: String(i), label, ids: [], value: temps[i]! }));
   }
   ranked.sort((a, b) => b.value - a.value);
   const top = ranked[0]?.value ?? 0;
   const tied = ranked.filter(r => r.value === top);
   if (!top) return { ranked, winner: null, hostEdge: false, tie: false };
-  if (tied.length === 1) return { ranked, winner: tied[0].key, hostEdge: false, tie: false };
+  if (tied.length === 1) return { ranked, winner: tied[0]!.key, hostEdge: false, tie: false };
   // a tie for number 1: the author's answer decides
   const mine = poll.answers[author];
   let key: string | null = null;
@@ -219,7 +219,7 @@ export function outcome(poll: Poll, author: string): Outcome {
     else if (poll.kind === 'free') key = normalize(mine as string);
     else {
       const cs = corners(poll.choices.length);
-      key = tied.map(r => r.key).sort((a, b) => dist(mine as Point, cs[+a]) - dist(mine as Point, cs[+b]))[0];
+      key = tied.map(r => r.key).sort((a, b) => dist(mine as Point, cs[+a]!) - dist(mine as Point, cs[+b]!))[0]!;
     }
   }
   const win = tied.find(r => r.key === key);

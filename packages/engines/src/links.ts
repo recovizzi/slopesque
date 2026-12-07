@@ -33,7 +33,7 @@ export function findLinks(text: string): Found[] {
     if (before && /[@\w.\-/]/.test(before)) continue; // an e-mail, or inside a word
     const scheme = /^https?:\/\//i.test(t);
     const host = t.replace(/^https?:\/\//i, '').split(/[/?#:]/)[0];
-    if (!scheme && !TLDS.has(host.split('.').pop()!.toLowerCase())) continue;
+    if (!scheme && !TLDS.has(host!.split('.').pop()!.toLowerCase())) continue;
     // a dot, a comma or a closing bracket that ends the sentence isn't part of the link (a bracket opened in it is)
     let cut = t.match(TRAIL)?.[0] ?? '';
     while (

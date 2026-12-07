@@ -18,7 +18,7 @@ import {
  *  leads; next deal, the next one). */
 export function deal(seats: string[], prev: Tarot | null, mode: DealMode = 'random'): Tarot {
   const same = prev && prev.seats.length === seats.length && prev.seats.every(id => seats.includes(id));
-  const order = same ? [...prev!.seats.slice(1), prev!.seats[0]] : seats;
+  const order = same ? [...prev!.seats.slice(1), prev!.seats[0]!] : seats;
   const n = order.length === 5 ? 15 : 18,
     hands: Record<string, TCard[]> = Object.fromEntries(order.map(id => [id, [] as TCard[]]));
   const pile = mode === 'classic' && prev ? gathered(prev) : null;
@@ -46,7 +46,7 @@ export function deal(seats: string[], prev: Tarot | null, mode: DealMode = 'rand
     chien,
     phase: 'bid',
     bids: {},
-    turn: order[0],
+    turn: order[0]!,
     taker: null,
     bid: null,
     called: null,
@@ -94,7 +94,7 @@ const best = (t: Tarot) =>
 /** The bids still possible for a player: pass, or higher than the best so far. */
 export const bidsFor = (t: Tarot) =>
   ORDER.filter(b => b === 'pass' || ORDER.indexOf(b) > ORDER.indexOf(best(t))) as Bid[];
-export const nextSeat = (t: Tarot, id: string) => t.seats[(t.seats.indexOf(id) + 1) % t.seats.length];
+export const nextSeat = (t: Tarot, id: string) => t.seats[(t.seats.indexOf(id) + 1) % t.seats.length]!;
 
 /** A bid; after the 4: a taker (the chien shown for Prise and Garde) or, if all passed, a new deal. */
 export function bid(t: Tarot, id: string, b: Bid) {
@@ -126,10 +126,10 @@ function afterCall(t: Tarot) {
   if (BIDS[t.bid!].dog !== 'taken') {
     t.ecart = t.chien;
     t.phase = 'play';
-    t.turn = t.seats[0];
+    t.turn = t.seats[0]!;
   } else {
     t.shownChien = [...t.chien];
-    t.hands[t.taker!] = sortHand([...t.hands[t.taker!], ...t.chien]);
+    t.hands[t.taker!] = sortHand([...t.hands[t.taker!]!, ...t.chien]);
     t.phase = 'dog';
     t.turn = t.taker;
   }
@@ -140,14 +140,14 @@ function afterCall(t: Tarot) {
 export function handfulLevels(t: Tarot, id: string): (1 | 2 | 3)[] {
   if (t.phase !== 'play' || t.started.includes(id) || t.handfuls[id]) return [];
   const h = t.hands[id],
-    n = h.filter(c => c.kind === 'trump').length + (h.some(c => c.kind === 'excuse') ? 1 : 0);
+    n = h!.filter(c => c.kind === 'trump').length + (h!.some(c => c.kind === 'excuse') ? 1 : 0);
   return handfulSizes(t.seats.length).flatMap((size, i) => (n >= size ? [(i + 1) as 1 | 2 | 3] : []));
 }
 
 /** A poignée shown: exactly its number of trumps (the lowest ones; the Excuse only if no other trump is left hidden). */
 export function declareHandful(t: Tarot, id: string, level: 1 | 2 | 3) {
   if (!handfulLevels(t, id).includes(level)) return false;
-  t.handfuls[id] = { level, cards: handfulCards(t.hands[id], t.seats.length, level) };
+  t.handfuls[id] = { level, cards: handfulCards(t.hands[id]!, t.seats.length, level) };
   return true;
 }
 
@@ -163,7 +163,7 @@ export function announceChelem(t: Tarot, id: string) {
 export function callable(t: Tarot): TCard[] {
   const h = t.hands[t.taker!];
   for (const r of [14, 13, 12]) {
-    if (h.filter(c => c.kind === 'suit' && c.r === r).length < 4)
+    if (h!.filter(c => c.kind === 'suit' && c.r === r).length < 4)
       return SUITS.map(s => ({ id: `${s}${r}`, kind: 'suit' as Kind, r, s }));
   }
   return SUITS.map(s => ({ id: `${s}11`, kind: 'suit' as Kind, r: 11, s }));
@@ -174,7 +174,7 @@ export function call(t: Tarot, id: string, cardId: string) {
   const c = callable(t).find(x => x.id === cardId);
   if (t.phase !== 'call' || t.turn !== id || !c) return false;
   t.called = c;
-  t.partner = t.seats.find(s => t.hands[s].some(x => x.id === c.id)) ?? null;
+  t.partner = t.seats.find(s => t.hands[s]!.some(x => x.id === c.id)) ?? null;
   afterCall(t);
   return true;
 }

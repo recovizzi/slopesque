@@ -45,7 +45,7 @@ const TWO = { 15: '2' }; // the 2 is the highest rank
 export const rankLabel = (r: number) => label(r, TWO);
 export const rankName = (r: number) => name(r, TWO);
 const COMBO = ['', 'un', 'une paire de', 'un brelan de', 'un carré de'];
-export const playName = (cards: Card[]) => `${COMBO[cards.length]} ${rankName(cards[0].r)}`;
+export const playName = (cards: Card[]) => `${COMBO[cards.length]} ${rankName(cards[0]!.r)}`;
 const sort = (cs: Card[]) => cs.sort((a, b) => a.r - b.r || SUITS.indexOf(a.s) - SUITS.indexOf(b.s));
 
 export function deck(): Card[] {
@@ -59,26 +59,26 @@ const named = (id: string, names: (id: string) => string) => names(id);
 export function deal(seats: string[], prev: Tdc | null, names: (id: string) => string): Tdc {
   const cards = shuffle(deck()),
     hands: Record<string, Card[]> = Object.fromEntries(seats.map(id => [id, [] as Card[]]));
-  cards.forEach((c, i) => hands[seats[i % seats.length]].push(c));
-  for (const id of seats) sort(hands[id]);
+  cards.forEach((c, i) => hands[seats[i % seats.length]!]!.push(c));
+  for (const id of seats) sort(hands[id]!);
   const roles = prev ? Object.fromEntries(Object.entries(prev.roles).filter(([id]) => seats.includes(id))) : {};
   const who = (r: Role) => Object.keys(roles).find(id => roles[id] === r);
   const exchanges: string[] = [];
   const swap = (low: string | undefined, high: string | undefined, n: number) => {
     if (!low || !high) return;
-    const best = hands[low].splice(-n, n),
-      worst = hands[high].splice(0, n); // hands are sorted
-    hands[high].push(...best);
-    hands[low].push(...worst);
-    sort(hands[high]);
-    sort(hands[low]);
+    const best = hands[low]!.splice(-n, n),
+      worst = hands[high]!.splice(0, n); // hands are sorted
+    hands[high]!.push(...best);
+    hands[low]!.push(...worst);
+    sort(hands[high]!);
+    sort(hands[low]!);
     exchanges.push(
       `${named(low, names)} donne ${best.map(c => rankName(c.r)).join(' et ')} à ${named(high, names)}, qui lui rend ${worst.map(c => rankName(c.r)).join(' et ')}.`,
     );
   };
   swap(who('tdc'), who('president'), 2);
   swap(who('vtdc'), who('vice'), 1);
-  const lead = who('tdc') ?? seats.find(id => hands[id].some(c => c.id === '3C')) ?? seats[0];
+  const lead = who('tdc') ?? seats.find(id => hands[id]!.some(c => c.id === '3C')) ?? seats[0]!;
   return {
     seats,
     hands,
@@ -98,9 +98,9 @@ export const top = (t: Tdc) => t.trick[t.trick.length - 1] ?? null;
 
 /** Can these cards be played now: the same rank; on an empty trick any count, else as many, of a higher rank. */
 export function canPlay(t: Tdc, cards: Card[]) {
-  if (!cards.length || cards.length > 4 || cards.some(c => c.r !== cards[0].r)) return false;
+  if (!cards.length || cards.length > 4 || cards.some(c => c.r !== cards[0]!.r)) return false;
   const last = top(t);
-  return !last || (cards.length === last.cards.length && cards[0].r > last.cards[0].r);
+  return !last || (cards.length === last.cards.length && cards[0]!.r > last.cards[0]!.r);
 }
 
 const active = (t: Tdc) => t.seats.filter(id => !t.out.includes(id));
@@ -109,7 +109,7 @@ function next(t: Tdc, id: string, skipPassed: boolean) {
   const n = t.seats.length;
   for (let k = 1; k <= n; k++) {
     const p = t.seats[(t.seats.indexOf(id) + k) % n];
-    if (!t.out.includes(p) && !(skipPassed && t.passed.includes(p))) return p;
+    if (!t.out.includes(p!) && !(skipPassed && t.passed.includes(p!))) return p!;
   }
   return null;
 }
@@ -148,12 +148,12 @@ function endIfOver(t: Tdc) {
 
 export function play(t: Tdc, id: string, cards: Card[]) {
   if (t.turn !== id || !canPlay(t, cards)) return false;
-  t.hands[id] = t.hands[id].filter(c => !cards.some(x => x.id === c.id));
+  t.hands[id] = t.hands[id]!.filter(c => !cards.some(x => x.id === c.id));
   t.lastTrick = [];
   t.trick.push({ by: id, cards });
   if (!t.hands[id].length) t.out.push(id);
   if (endIfOver(t)) return true;
-  if (cards[0].r === 15) {
+  if (cards[0]!.r === 15) {
     closeTrick(t);
     return true;
   } // nothing beats a 2
@@ -178,10 +178,10 @@ export function pass(t: Tdc, id: string) {
 export function botMove(t: Tdc, id: string): { play: Card[] } | { pass: true } {
   const hand = t.hands[id],
     last = top(t);
-  const groups = RANKS.map(r => hand.filter(c => c.r === r)).filter(g => g.length);
-  if (!last) return { play: groups[0] };
+  const groups = RANKS.map(r => hand!.filter(c => c.r === r)).filter(g => g.length);
+  if (!last) return { play: groups[0]! };
   const need = last.cards.length,
-    g = groups.find(x => x.length >= need && x[0].r > last.cards[0].r);
+    g = groups.find(x => x.length >= need && x[0]!.r > last.cards[0]!.r);
   return g ? { play: g.slice(0, need) } : { pass: true };
 }
 
