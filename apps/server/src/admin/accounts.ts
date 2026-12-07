@@ -1,9 +1,14 @@
 // Admin commands: the accounts (accounts:find, accounts:show, accounts:reset-code, accounts:delete).
 import { newCode, normalizeKey } from '@slopesque/engines';
 import { eq, sql } from 'drizzle-orm';
+import type { Db } from '../db/db.module.js';
 import { accounts, messages, palmares, roomMembers } from '../db/schema.js';
 import { UserError } from '../errors.js';
 import type { Command } from './context.js';
+
+/** The account of this uuid (none for a missing or malformed one). */
+const accountById = async (db: Db, id: string | undefined) =>
+  id ? await db.query.accounts.findFirst({ where: eq(accounts.id, id) }).catch(() => undefined) : undefined;
 
 export const accountCommands: Record<string, Command> = {
   'accounts:find': async ({ str, accts, log, date }) => {
@@ -23,9 +28,7 @@ export const accountCommands: Record<string, Command> = {
     await log(null, { name: str('name'), room: str('room'), seenAfter: seen });
   },
   'accounts:show': async ({ args, db, date }) => {
-    const a = args[0]
-      ? await db.query.accounts.findFirst({ where: eq(accounts.id, args[0]) }).catch(() => undefined)
-      : undefined;
+    const a = await accountById(db, args[0]);
     if (!a) throw new UserError('Aucun compte avec cet uuid.');
     console.log(
       `${a.id}\n  pseudo : ${a.name}\n  couleur : ${a.hue ?? 'par défaut'}\n` +
@@ -34,9 +37,7 @@ export const accountCommands: Record<string, Command> = {
     );
   },
   'accounts:reset-code': async ({ args, confirm, db, store, accts, log }) => {
-    const a = args[0]
-      ? await db.query.accounts.findFirst({ where: eq(accounts.id, args[0]) }).catch(() => undefined)
-      : undefined;
+    const a = await accountById(db, args[0]);
     if (!a) throw new UserError('Aucun compte avec cet uuid.');
     if (!(await confirm(`Donner un nouveau code au compte ${a.name} (${a.id}) ? L'ancien ne marchera plus.`))) {
       console.log('Annulé.');
@@ -50,11 +51,7 @@ export const accountCommands: Record<string, Command> = {
   },
   'accounts:delete': async ({ args, str, confirm, db, store, accts, log }) => {
     const code = str('code');
-    const a = code
-      ? await db.query.accounts.findFirst({ where: eq(accounts.codeHmac, accts.hmac(code)) })
-      : args[0]
-        ? await db.query.accounts.findFirst({ where: eq(accounts.id, args[0]) }).catch(() => undefined)
-        : undefined;
+    const a = code ? await accts.byCode(code) : await accountById(db, args[0]);
     if (!a)
       throw new UserError(
         code ? 'Aucun compte avec ce code.' : 'Aucun compte avec cet uuid (ou --code XXXX-XXXX-XXXX-XXXX).',

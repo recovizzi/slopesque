@@ -10,7 +10,7 @@ import { DB, type Db } from '../db/db.module.js';
 import { accounts, media, roomMembers } from '../db/schema.js';
 import { MediaService } from '../media/media.service.js';
 import { RoomEvents } from './room-events.js';
-import type { RoomRt } from './room-rt.js';
+import { isHere, type RoomRt } from './room-rt.js';
 
 @Injectable()
 export class RoomMembers {
@@ -38,7 +38,7 @@ export class RoomMembers {
     const known = new Set(found.map(x => x.id));
     return rows.map(({ m, a }) => {
       const live = rt.members.get(a.id),
-        here = !!live && (live.sockets.size > 0 || live.grace !== null);
+        here = !!live && isHere(live);
       const awaySince = here ? null : (live?.awaySince ?? m.lastSeenAt.getTime());
       const presence = here ? 'here' : Date.now() - awaySince! >= PRESENCE.goneMs ? 'gone' : 'away';
       const photo = m.photoId && known.has(m.photoId) ? this.media.url(m.photoId) : null;

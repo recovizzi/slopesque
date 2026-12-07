@@ -9,7 +9,7 @@ import { RoomHost } from './room-host.service.js';
 import { RoomMembers } from '../room-members.service.js';
 import { RoomRegistry } from '../room-registry.js';
 import { roomChannel } from '../room-events.js';
-import type { RoomRt } from '../room-rt.js';
+import { isHere, type RoomRt } from '../room-rt.js';
 import { RoomVoice } from '../room-voice.service.js';
 import { safely } from '../safely.js';
 
@@ -37,7 +37,7 @@ export class Presence implements OnModuleDestroy {
 
     const m = rt.members.get(me) ?? { sockets: new Set(), awaySince: null, grace: null };
     rt.members.set(me, m);
-    const wasHere = m.sockets.size > 0 || m.grace !== null;
+    const wasHere = isHere(m);
     if (m.grace) {
       clearTimeout(m.grace);
       m.grace = null;

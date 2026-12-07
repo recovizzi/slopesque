@@ -3,6 +3,9 @@
 import type { Vote } from '@slopesque/engines';
 import type { Room } from './room-store.service.js';
 
+/** A member's connection state in memory: connected, or inside the grace after his last connection left. */
+export const isHere = (m: MemberRt) => m.sockets.size > 0 || m.grace !== null;
+
 export interface MemberRt {
   sockets: Set<string>;
   awaySince: number | null;
@@ -25,3 +28,14 @@ export interface RoomRt {
   notice: { id: string; title: string; text: string; at: number } | null;
   slots: RoomSlots;
 }
+
+/** A room starting to be played: nobody connected, no event sent, every slot empty (each activity fills its own in
+ *  `init`). */
+export const newRoomRt = (room: Room): RoomRt => ({
+  room,
+  seq: 0,
+  members: new Map(),
+  vote: null,
+  notice: null,
+  slots: {} as RoomSlots,
+});

@@ -7,7 +7,8 @@ import { ChatService } from '../../chat/chat.service.js';
 import { Activities } from '../activities.service.js';
 import type { Activity } from '../activity.js';
 import { RoomRegistry } from '../room-registry.js';
-import type { RoomRt, RoomSlots } from '../room-rt.js';
+import { lostRounds } from '../lost-rounds.js';
+import { newRoomRt, type RoomRt } from '../room-rt.js';
 import type { Room } from '../room-store.service.js';
 
 @Injectable()
@@ -41,7 +42,7 @@ export class RoomLoader {
   }
 
   private async load(room: Room): Promise<RoomRt> {
-    const rt: RoomRt = { room, seq: 0, members: new Map(), vote: null, notice: null, slots: {} as RoomSlots };
+    const rt = newRoomRt(room);
     const activities = this.activities.all();
     for (const a of activities) a.init?.(rt);
     const lost: string[] = [],
@@ -63,7 +64,7 @@ export class RoomLoader {
       const text =
         `Le serveur a redémarré pendant ${what} : ${cancelled}. ` + "Tout reprend à son début ; l'hôte peut relancer.";
       rt.notice = { id: randomUUID(), title: 'Partie perdue', text, at: Date.now() };
-      const said = `Le serveur a redémarré : ${what} en cours ${several ? 'sont annulés' : 'est annulé(e)'}.`;
+      const said = `Le serveur a redémarré : ${lostRounds(lost)}.`;
       await this.chat.send(room.id, null, said, null, 'system');
     }
     return rt;

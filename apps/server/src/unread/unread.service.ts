@@ -13,7 +13,7 @@ import { AccountsService } from '../accounts/accounts.service.js';
 import { CacheService } from '../cache/cache.service.js';
 import { ENV, type Env } from '../config/config.module.js';
 import { DB, type Db } from '../db/db.module.js';
-import { accounts, messages, roomMembers, rooms } from '../db/schema.js';
+import { messages, roomMembers, rooms } from '../db/schema.js';
 import { UserError } from '../errors.js';
 
 const CACHE_MS = 10_000; // the same question again within 10 s (two browsers, a retry): the same answer
@@ -55,11 +55,7 @@ export class UnreadService {
   /** The account of a code, never made here (an unknown code is not an account). */
   private async account(code: string) {
     if (canonicalCode(code).length < CODE_MIN_LEN) return null;
-    const a = await this.db.query.accounts.findFirst({
-      where: eq(accounts.codeHmac, this.accounts.hmac(code)),
-      columns: { id: true },
-    });
-    return a?.id ?? null;
+    return (await this.accounts.byCode(code))?.id ?? null;
   }
 
   /** The players' messages after `since` in the room `key`, if `me` is one of its members, and those of them that

@@ -10,7 +10,7 @@ import type { AppSocket } from '../realtime/socket-types.js';
 import { DB, type Db } from '../db/db.module.js';
 import { rooms } from '../db/schema.js';
 import { UserError } from '../errors.js';
-import type { RoomRt } from './room-rt.js';
+import { isHere, type RoomRt } from './room-rt.js';
 import type { RoomRules } from './saved-rules.js';
 
 @Injectable()
@@ -47,7 +47,7 @@ export class RoomRegistry {
   /** The players connected now (or within their grace): the voters of a vote launched now, the candidates of a
    *  round. */
   connected(rt: RoomRt) {
-    return [...rt.members].filter(([, m]) => m.sockets.size > 0 || m.grace !== null).map(([id]) => id);
+    return [...rt.members].filter(([, m]) => isHere(m)).map(([id]) => id);
   }
 
   // ---------------------------------------------------------------- the rules
