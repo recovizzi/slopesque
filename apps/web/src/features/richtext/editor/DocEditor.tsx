@@ -11,7 +11,7 @@ import { ScrollArea, TextInput } from '../../../design';
 import { SuggestionList } from '../../pickers/Suggestions';
 import { blockReason, isBlank } from '../model';
 import { openPreview } from '../reader/store';
-import { useShort } from '../useShort';
+import { FOLD_BELOW, useShort } from '../useShort';
 import { Footer } from './Footer';
 import { Insert } from './Insert';
 import { LinkDialog } from './LinkDialog';
@@ -27,7 +27,7 @@ export function DocEditor({ profile, draft, action, banner, handle }: DocEditorP
   const [linking, setLinking] = useState(false);
   const d = useDocEditor(draft, profile.upload, suggest.bridge, () => setLinking(true));
   const online = useOnline();
-  const [short, side] = useShort(420);
+  const [short, side] = useShort(FOLD_BELOW);
   const { words } = profile;
   const reason =
     action.block ??

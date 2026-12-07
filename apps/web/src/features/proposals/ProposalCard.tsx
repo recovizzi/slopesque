@@ -7,6 +7,7 @@ import type { MemberView, ProposalCardView } from '@slopesque/shared';
 import { useServerNow } from '../../app/hooks';
 import { Button, IconButton } from '../../design';
 import { DocCardView, useDocContext } from '../richtext';
+import { OFFLINE } from '../../lib/text';
 import { Byline } from './Byline';
 import { ago, ownLeft } from './model';
 import { Rating } from './Rating';
@@ -60,7 +61,7 @@ export const ProposalCard = memo(function ProposalCard({
                 variant="ghost"
                 icon="pencil"
                 disabled={offline}
-                data-tip={offline ? 'Pas de connexion au serveur.' : undefined}
+                data-tip={offline ? OFFLINE : undefined}
                 onClick={() => onEdit(card.id)}
               >
                 Modifier

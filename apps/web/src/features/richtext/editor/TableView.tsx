@@ -6,7 +6,7 @@ import { NodeViewContent, NodeViewWrapper, useEditorState, type ReactNodeViewPro
 import { TableMap } from '@tiptap/pm/tables';
 import { RICH_DOC_LIMITS } from '@slopesque/shared';
 import { cls, Icon, Pressable, ScrollArea } from '../../../design';
-import { useShort } from '../useShort';
+import { FOLD_BELOW, useShort } from '../useShort';
 import { inCell, keep } from './table-ops';
 import { TableBar } from './TableBar';
 
@@ -20,7 +20,7 @@ export function TableView({ node, editor, getPos }: ReactNodeViewProps) {
       return from > pos && to < pos + node.nodeSize;
     },
   });
-  const [narrow, measure] = useShort(420, 'width');
+  const [narrow, measure] = useShort(FOLD_BELOW, 'width');
   const map = TableMap.get(node);
   const full = { col: map.width >= RICH_DOC_LIMITS.tableCols, row: map.height >= RICH_DOC_LIMITS.tableRows };
   const add = (where: 'col' | 'row') => {

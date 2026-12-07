@@ -7,7 +7,7 @@ import {
   docMedia,
   emptyDoc,
   RICH_DOC_LIMITS,
-  type DocMediaAlign,
+  type DocAlign,
   type DocMediaAttrs,
   type DocMediaKind,
   type DocMediaSize,
@@ -16,6 +16,7 @@ import {
   type RichDoc,
 } from '@slopesque/shared';
 import type { IconName } from '../../design';
+import { OFFLINE } from '../../lib/text';
 
 /** The app's id in the registry. */
 export const APP = 'text';
@@ -60,7 +61,8 @@ export function sizeOptions(kind: DocMediaKind): { value: DocMediaSize; label: s
     { value: 'l', label: 'Pleine largeur', title: 'Toute la largeur du texte' },
   ];
 }
-export const ALIGNS: { value: DocMediaAlign; icon: IconName; label: string }[] = [
+/** The alignments of a paragraph, a table cell and a media: one list for the menus. */
+export const ALIGNS: { value: DocAlign; icon: IconName; label: string }[] = [
   { value: 'left', icon: 'alignLeft', label: 'Aligner à gauche' },
   { value: 'center', icon: 'alignCenter', label: 'Centrer' },
   { value: 'right', icon: 'alignRight', label: 'Aligner à droite' },
@@ -129,6 +131,6 @@ export function blockReason(d: Draft, o: BlockContext): string | null {
   if (o.title === 'required' && !d.doc.title.trim()) return o.titleMissing;
   if (isBlank(d)) return 'Le document est vide.';
   if (o.uploading) return 'Une image est encore en cours d’envoi.';
-  if (!o.online) return 'Pas de connexion au serveur.';
+  if (!o.online) return OFFLINE;
   return checkDoc(d.doc);
 }

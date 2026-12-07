@@ -7,18 +7,14 @@
 import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
 import { useState } from 'react';
-import { RICH_DOC_LIMITS, type DocAlign, type DocVAlign } from '@slopesque/shared';
+import { RICH_DOC_LIMITS, type DocVAlign } from '@slopesque/shared';
+import { ALIGNS } from '../model';
 import { Button, ConfirmDialog, IconButton, MenuButton, MenuItem, type IconName } from '../../../design';
 import { ALIGN_KEYS, alignAt, setCells } from './align';
 import { doom, keep, tableAt } from './table-ops';
 
 type Act = { icon: IconName; label: string; run: () => void; doom?: 'row' | 'col'; off?: string };
 
-const ALIGNS: { a: DocAlign; icon: IconName; label: string }[] = [
-  { a: 'left', icon: 'alignLeft', label: 'Aligner à gauche' },
-  { a: 'center', icon: 'alignCenter', label: 'Centrer' },
-  { a: 'right', icon: 'alignRight', label: 'Aligner à droite' },
-];
 const VALIGNS: { a: DocVAlign; icon: IconName; label: string }[] = [
   { a: 'top', icon: 'valignTop', label: 'En haut' },
   { a: 'middle', icon: 'valignMiddle', label: 'Au milieu' },
@@ -159,11 +155,11 @@ export function TableBar({
               </MenuItem>
               {ALIGNS.map(x => (
                 <MenuItem
-                  key={x.a}
+                  key={x.value}
                   icon={x.icon}
-                  keys={ALIGN_KEYS[x.a]}
-                  checked={s.align === x.a}
-                  onClick={item(() => setCells(editor, { align: x.a === 'left' ? null : x.a }))}
+                  keys={ALIGN_KEYS[x.value]}
+                  checked={s.align === x.value}
+                  onClick={item(() => setCells(editor, { align: x.value === 'left' ? null : x.value }))}
                 >
                   {x.label}
                 </MenuItem>

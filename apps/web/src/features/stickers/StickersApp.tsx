@@ -6,6 +6,7 @@
 import { useRef, useState, type ClipboardEvent } from 'react';
 import { LIBRARY_LIMITS, type EmojiView, type StickerView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
+import { OFFLINE } from '../../lib/text';
 import { DropZone, EmptyState, ScrollArea, cls } from '../../design';
 import { useAppSlot } from '../apps/api';
 import { useAppRequest } from '../apps/open';
@@ -21,7 +22,6 @@ import { EmojiSheet, StickerSheet } from './Sheets';
 import { SortMenu } from './SortMenu';
 import { useReview } from './useReview';
 
-const OFFLINE = 'Pas de connexion au serveur.';
 const NO_STICKERS: StickerView[] = [],
   NO_EMOJI: EmojiView[] = [];
 

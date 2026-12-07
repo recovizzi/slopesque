@@ -7,19 +7,13 @@
 import { useEditorState, type Editor } from '@tiptap/react';
 import { useRef, type ReactNode } from 'react';
 import { FileInput, IconButton, MenuButton, MenuItem, Toolbar, type IconName } from '../../../design';
-import { RICH_DOC_LIMITS, TOO_MANY_TABLES, type DocAlign } from '@slopesque/shared';
+import { RICH_DOC_LIMITS, TOO_MANY_TABLES } from '@slopesque/shared';
 import { ALIGN_KEYS, alignAt, setAlign } from './align';
 import { addImages, startMention } from './media';
 import { tableCount } from './table-ops';
 import { TablePick } from './TablePick';
 import { askPick } from './picks';
-
-const ALIGN_ICONS: Record<DocAlign, IconName> = { left: 'alignLeft', center: 'alignCenter', right: 'alignRight' };
-const ALIGNS: [DocAlign, string][] = [
-  ['left', 'Aligner à gauche'],
-  ['center', 'Centrer'],
-  ['right', 'Aligner à droite'],
-];
+import { ALIGNS } from '../model';
 
 interface Props {
   editor: Editor;
@@ -152,17 +146,17 @@ export function Tools({ editor, short, onLink }: Props) {
           </>
         )}
       </ToolMenu>
-      <ToolMenu icon={ALIGN_ICONS[s.align]} label="Alignement">
+      <ToolMenu icon={ALIGNS.find(o => o.value === s.align)?.icon ?? 'alignLeft'} label="Alignement">
         {close =>
-          ALIGNS.map(([a, label]) => (
+          ALIGNS.map(o => (
             <MenuItem
-              key={a}
-              icon={ALIGN_ICONS[a]}
-              keys={ALIGN_KEYS[a]}
-              checked={s.align === a}
-              onClick={() => (close(), setAlign(editor, a))}
+              key={o.value}
+              icon={o.icon}
+              keys={ALIGN_KEYS[o.value]}
+              checked={s.align === o.value}
+              onClick={() => (close(), setAlign(editor, o.value))}
             >
-              {label}
+              {o.label}
             </MenuItem>
           ))
         }

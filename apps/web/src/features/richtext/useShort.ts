@@ -2,6 +2,9 @@
 // narrow table: its bar's « Ligne ▾ », « Colonne ▾ »), followed as it resizes.
 import { useCallback, useState } from 'react';
 
+/** The size under which the editor's panel (its height) and a table (its width) fold their controls. */
+export const FOLD_BELOW = 420;
+
 export function useShort(
   limit: number,
   axis: 'height' | 'width' = 'height',
