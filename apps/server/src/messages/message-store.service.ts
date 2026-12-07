@@ -22,6 +22,7 @@ import { messages, reactions, type MessageData, type StoredChatPoll } from '../d
 import { MediaService, type MediaRow } from '../media/media.service.js';
 import { RoomStore } from '../rooms/room-store.service.js';
 import { messageView, quote, type CreditData, type Row } from './message-views.js';
+import { reactionsOf } from './reactions.js';
 import { viewsOf } from './view-batch.js';
 import { rewrittenSince } from './rewritten.js';
 
@@ -297,8 +298,6 @@ export class MessageStore implements OnModuleInit, OnModuleDestroy {
     if (!removed.length)
       await this.db.insert(reactions).values({ messageId: id, accountId, emoji }).onConflictDoNothing();
     const all = await this.db.select().from(reactions).where(eq(reactions.messageId, id)).orderBy(reactions.at);
-    const r: Record<string, string[]> = {};
-    for (const x of all) (r[x.emoji] ??= []).push(x.accountId);
-    return r;
+    return reactionsOf(all);
   }
 }

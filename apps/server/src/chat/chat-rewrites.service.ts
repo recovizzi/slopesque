@@ -22,6 +22,7 @@ import { DB, type Db } from '../db/db.module.js';
 import { messages, reactions, type MessageData } from '../db/schema.js';
 import { RoomEvents } from '../rooms/room-events.js';
 import type { RoomRt } from '../rooms/room-rt.js';
+import { reactionsOf } from '../messages/reactions.js';
 import { MessageStore } from '../messages/message-store.service.js';
 import { docOf, quote, type Row } from '../messages/message-views.js';
 
@@ -104,8 +105,7 @@ export class ChatRewrites {
     if (!ids.length) return;
     const all = await this.db.select().from(reactions).where(inArray(reactions.messageId, ids)).orderBy(reactions.at);
     for (const id of ids) {
-      const r: Record<string, string[]> = {};
-      for (const x of all) if (x.messageId === id) (r[x.emoji] ??= []).push(x.accountId);
+      const r = reactionsOf(all.filter(x => x.messageId === id));
       this.events.emit(rt, { type: 'reactions', id, reactions: r });
     }
   }

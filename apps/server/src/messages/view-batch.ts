@@ -8,6 +8,7 @@ import { docMedia, RETENTION, type DocPicture, type MessageView } from '@slopesq
 import type { Db } from '../db/db.module.js';
 import { media, messages, reactions, stickers } from '../db/schema.js';
 import type { MediaService } from '../media/media.service.js';
+import { reactionsOf } from './reactions.js';
 import { docOf, messageView, quote, type Row } from './message-views.js';
 
 /** A stored picture as a document shows it (`full`: with its large version, an image's; a sticker has none). */
@@ -83,8 +84,7 @@ export async function viewsOf(db: Db, pics: MediaService, list: Row[], me: strin
   );
   const docs = await docPictures(db, pics, list);
   return list.map(m => {
-    const r: Record<string, string[]> = {};
-    for (const x of reacts) if (x.messageId === m.id) (r[x.emoji] ??= []).push(x.accountId);
+    const r = reactionsOf(reacts.filter(x => x.messageId === m.id));
     const pic = m.mediaId ? stored.get(m.mediaId) : undefined,
       reply = m.replyTo === null ? null : quote(m.replyTo, byId.get(m.replyTo));
     return messageView(m, r, reply, pic && pics.shown(pic), me, docs.get(m.id));

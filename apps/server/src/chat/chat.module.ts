@@ -3,9 +3,7 @@
 import { Module } from '@nestjs/common';
 import { AccountsModule } from '../accounts/accounts.module.js';
 import { CacheModule } from '../cache/cache.module.js';
-import { GifService } from '../external/gif.service.js';
-import { PreviewService } from '../external/preview.service.js';
-import { YoutubePageController } from '../external/youtube-page.controller.js';
+import { ExternalModule } from '../external/external.module.js';
 import { MediaModule } from '../media/media.module.js';
 import { RealtimeModule } from '../realtime/realtime.module.js';
 import { ChatRewrites } from './chat-rewrites.service.js';
@@ -15,9 +13,8 @@ import { RoomLibrary } from './library.service.js';
 import { MessagesModule } from '../messages/messages.module.js';
 
 @Module({
-  imports: [MessagesModule, MediaModule, AccountsModule, CacheModule, RealtimeModule],
-  controllers: [YoutubePageController], // the chat's YouTube player page (openspec: fix-chat-youtube)
-  providers: [ChatRoom, ChatRewrites, RoomLibrary, PreviewService, GifService, ChatGateway],
+  imports: [MessagesModule, MediaModule, AccountsModule, CacheModule, RealtimeModule, ExternalModule],
+  providers: [ChatRoom, ChatRewrites, RoomLibrary, ChatGateway],
   exports: [ChatRoom, RoomLibrary],
 })
 export class ChatModule {}

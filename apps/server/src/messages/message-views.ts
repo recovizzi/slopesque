@@ -26,7 +26,9 @@ export type CreditData = CreditMessageData;
 const QUOTE_LENGTH = 200;
 
 /** The document a row of kind `doc` keeps (null: another kind), read again by the schema: a document kept before a new
- *  attribute gets its default (openspec: add-richtext-app, decision 12: no alignment written, left and top). */
+ *  attribute gets its default (openspec: add-richtext-app, decision 12: no alignment written, left and top). The
+ *  re-reading can go once no document older than the messages' 30 days (RETENTION.messages) was written before the
+ *  attribute — 30 days after the release that writes it. */
 export function docOf(m: Row): RichDoc | null {
   if (m.kind !== 'doc') return null;
   const kept = m.data?.doc;
@@ -129,7 +131,9 @@ export function messageView(
   };
 }
 
-/** A video's YouTube id, read again from its link: a preview kept before had a player's address instead (`embed`). */
+/** A video's YouTube id, read again from its link: a preview kept before had a player's address instead (`embed`). The
+ *  re-reading can go 30 days after the release that writes `youtube` (the messages' retention; the Redis cache is a
+ *  week). */
 function playable(url: string) {
   const id = youtubeId(url);
   return id && YOUTUBE_ID.test(id) ? id : null;
@@ -137,7 +141,8 @@ function playable(url: string) {
 
 /** A link's preview as kept in the message's data (open jsonb, and the Redis cache of a week: kept before each field
  *  was always written), every field set; its picture dropped after a week (deleted with the « preview » pictures); a
- *  video's YouTube id read from its link (openspec: fix-chat-youtube). */
+ *  video's YouTube id read from its link (openspec: fix-chat-youtube). Defaulting `text` and `image` can go 30 days
+ *  after the release that always writes them (the messages' retention). */
 export function previewView(p: LinkPreview, old: boolean): LinkPreview {
   return {
     kind: p.kind,
@@ -159,7 +164,9 @@ function mediaView(m: Row, pic?: StoredPic): MediaView | null {
   if (m.kind === 'removed')
     return { kind, src: null, full: null, animated: false, frames: 0, w: 0, h: 0, gif: null, removed: true };
   if (m.mediaKind === 'gif' && m.gif) {
-    const g = gifRefOf(m.gif); // kept before `original` existed: null
+    // a GIF kept before `original` existed gets its deduced one; this can go 30 days after the release that always
+    // writes `original` (the messages' retention)
+    const g = gifRefOf(m.gif);
     return { kind: 'gif', src: g.url, full: null, animated: true, frames: 0, w: g.w, h: g.h, gif: g, removed: false };
   }
   const expired = m.mediaKind === 'image' && Date.now() - m.createdAt.getTime() > RETENTION.chatImages;

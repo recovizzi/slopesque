@@ -13,6 +13,7 @@ import {
   type Mention,
   type MentionClaim,
   type MentionData,
+  type MessageView,
 } from '@slopesque/shared';
 import type { MessageData } from '../db/schema.js';
 import type { MediaRow } from '../media/media.service.js';
@@ -76,10 +77,7 @@ export class ChatRoom {
   async post(rt: RoomRt, from: string, text: string, replyTo: number | null, claims: readonly MentionClaim[]) {
     await this.answerable(rt, replyTo);
     const data = await this.mentions(rt, from, text, claims);
-    const message = await this.chat.send({ roomId: rt.room.id, authorId: from, text, replyTo, data });
-    this.events.emit(rt, { type: 'message', message });
-    this.preview(rt, message.id, text);
-    return message;
+    return this.publish(rt, await this.chat.send({ roomId: rt.room.id, authorId: from, text, replyTo, data }), text);
   }
 
   /** A picture in the chat, with what was written with it (and the message it answers). */
@@ -94,9 +92,7 @@ export class ChatRoom {
   ) {
     await this.answerable(rt, replyTo);
     const data = await this.mentions(rt, from, text, claims);
-    const message = await this.chat.sendMedia(rt.room.id, from, kind, pic, { replyTo, text, data });
-    this.events.emit(rt, { type: 'message', message });
-    this.preview(rt, message.id, text);
+    await this.publish(rt, await this.chat.sendMedia(rt.room.id, from, kind, pic, { replyTo, text, data }), text);
   }
 
   async sendGif(
@@ -109,9 +105,14 @@ export class ChatRoom {
   ) {
     await this.answerable(rt, replyTo);
     const data = await this.mentions(rt, from, text, claims);
-    const message = await this.chat.sendGif(rt.room.id, from, gif, { replyTo, text, data });
+    await this.publish(rt, await this.chat.sendGif(rt.room.id, from, gif, { replyTo, text, data }), text);
+  }
+
+  /** A message sent: everyone gets it, then the preview of its first link follows. */
+  private publish(rt: RoomRt, message: MessageView, text: string) {
     this.events.emit(rt, { type: 'message', message });
     this.preview(rt, message.id, text);
+    return message;
   }
 
   /** My message edited (openspec: add-message-edit): mine, a text or a picture (with or without a text), less than 5
