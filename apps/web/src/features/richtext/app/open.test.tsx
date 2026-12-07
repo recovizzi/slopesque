@@ -3,9 +3,10 @@
 // applications »): « Modifier » asks the server, then opens the app with the edit as its request; the app takes it as
 // it mounts — the draft being written set aside, the document in its place, its banner —, and the edit over brings
 // the draft back. Opened again on the same document: what was changed stays.
-import type { AccountView, MessageView, RichDoc, RoomState } from '@slopesque/shared';
+import type { MessageView, RichDoc } from '@slopesque/shared';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { account, roomState } from '../../../testing/room';
 
 const sent: [string, unknown][] = [];
 vi.mock('../../../app/net', () => ({
@@ -36,8 +37,8 @@ beforeEach(() => {
   useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
   useApps.getState().load('http://s|me');
   useStore.setState({
-    account: { id: 'lea', name: 'Léa' } as AccountView,
-    room: { room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 }, members: [] } as Partial<RoomState> as RoomState,
+    account: account({ id: 'lea', name: 'Léa' }),
+    room: roomState({ room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 }, members: [] }),
     conn: 'ok',
   });
 });

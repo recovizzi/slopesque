@@ -2,21 +2,14 @@
 // An image pasted in the chat's field (openspec: update-image-formats, chat-activity « Coller une image dans le
 // champ »): the same as a dropped file (the upload panel, its refusals named by format); a text pasted stays a text;
 // while editing a message, refused by the note of a dropped one.
-import type { AccountView, MemberView, MessageView, RoomState } from '@slopesque/shared';
+import type { MessageView } from '@slopesque/shared';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { chatField, valueOf } from './field.testing';
+import { account, member, roomState } from '../../../testing/room';
+import { resetNet } from '../../../testing/net';
 
-const sent: { ev: string; body: unknown }[] = [];
-let answer: { ok: true; value: null } | { ok: false; error: string } = { ok: true, value: null };
-vi.mock('../../../app/net', () => ({
-  request: (ev: string, body: unknown) => {
-    sent.push({ ev, body });
-    return Promise.resolve(answer);
-  },
-  upload: () => Promise.resolve({ ok: false, error: 'non' }),
-  toggleGifFavorite: () => {},
-}));
+vi.mock('../../../app/net', () => import('../../../testing/net').then(m => m.fakeNet));
 vi.mock('../../../lib/emoji', async orig => ({
   ...(await orig<typeof import('../../../lib/emoji')>()),
   loadCodes: () => Promise.resolve(),
@@ -29,11 +22,10 @@ const msg = (id: number, from: string, text: string) =>
   ({ id, from, kind: 'text', text, at: Date.now() - 10_000, reply: null, reactions: {} }) as MessageView;
 
 beforeEach(() => {
-  sent.length = 0;
-  answer = { ok: true, value: null };
-  const room: Partial<RoomState> = {
+  resetNet();
+  const room = roomState({
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
-    members: [{ id: 'lea', name: 'Léa', hue: 200 } as MemberView, { id: 'hugo', name: 'Hugo', hue: 30 } as MemberView],
+    members: [member({ id: 'lea', name: 'Léa', hue: 200 }), member({ id: 'hugo', name: 'Hugo', hue: 30 })],
     emoji: [],
     stickers: [],
     scope: '',
@@ -43,10 +35,10 @@ beforeEach(() => {
       start: 'begin',
       since: null,
     },
-  };
+  });
   useStore.setState({
-    account: { id: 'lea', name: 'Léa' } as AccountView,
-    room: room as RoomState,
+    account: account({ id: 'lea', name: 'Léa' }),
+    room: room,
     conn: 'ok',
     note: '',
     clockSkew: 0,

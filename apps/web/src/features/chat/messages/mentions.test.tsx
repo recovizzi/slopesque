@@ -3,12 +3,13 @@
 // rename, the name written once he is gone; a message that mentions me is marked, not one that mentions another. In a
 // quote (a reply's, the reply bar's), the same names as plain text, with no colour. « @everyone » and « @activity »
 // in the accent, marking the message when they include me (decision 7); a reply to my message marked too.
-import type { AccountView, MemberView, Mention, MessageView, RoomState } from '@slopesque/shared';
+import type { MemberView, Mention, MessageView, RoomState } from '@slopesque/shared';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { useStore } from '../../../app/store';
 import { ReplyBar } from '../composer/Bars';
 import { MessageList } from './MessageList';
+import { account, roomState } from '../../../testing/room';
 
 const msg = (id: number, from: string, text: string, mentions: Mention[], participants?: string[]) =>
   ({
@@ -36,7 +37,7 @@ function seed(members: MemberView[], messages: MessageView[]) {
     scope: '',
     chat: { messages, hasMore: false, start: 'begin', since: null },
   };
-  useStore.setState({ account: { id: 'hugo', name: 'Hugo' } as AccountView, room: room as RoomState });
+  useStore.setState({ account: account({ id: 'hugo', name: 'Hugo' }), room: roomState(room) });
 }
 afterEach(() => {
   cleanup();

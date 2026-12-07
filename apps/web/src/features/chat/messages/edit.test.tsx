@@ -3,12 +3,13 @@
 // may still edit (a text, a picture with or without text), never on another's nor on a picture taken off; it goes when
 // the 5 minutes are past, by the one timer of the list; an edited message ends with « (modifié à HH:MM) », its full
 // date in the library's tooltip; a picture taken off with no text left is the grey line « Image retirée ».
-import { EDIT_WINDOW, type AccountView, type MemberView, type MessageView, type RoomState } from '@slopesque/shared';
+import { EDIT_WINDOW, type MessageView, type RoomState } from '@slopesque/shared';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useStore } from '../../../app/store';
 import { clockTime, fullDateTime } from '../../../lib/moments';
 import { MessageList } from './MessageList';
+import { account, member, roomState } from '../../../testing/room';
 
 const NOW = new Date(2026, 10, 28, 14, 35).getTime();
 const msg = (id: number, from: string, text: string, ago: number, more: Partial<MessageView> = {}) =>
@@ -17,12 +18,12 @@ const msg = (id: number, from: string, text: string, ago: number, more: Partial<
 function seed(messages: MessageView[]) {
   const room: Pick<RoomState, 'room' | 'members' | 'emoji' | 'scope' | 'chat'> = {
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
-    members: [{ id: 'lea', name: 'Léa', hue: 200 } as MemberView, { id: 'hugo', name: 'Hugo', hue: 30 } as MemberView],
+    members: [member({ id: 'lea', name: 'Léa', hue: 200 }), member({ id: 'hugo', name: 'Hugo', hue: 30 })],
     emoji: [],
     scope: '',
     chat: { messages, hasMore: false, start: 'begin', since: null },
   };
-  useStore.setState({ account: { id: 'lea', name: 'Léa' } as AccountView, room: room as RoomState, clockSkew: 0 });
+  useStore.setState({ account: account({ id: 'lea', name: 'Léa' }), room: roomState(room), clockSkew: 0 });
 }
 const pencilOf = (c: HTMLElement, id: number) =>
   c.querySelector(`[data-msg="${id}"] .react-bar [aria-label="Modifier"]`);

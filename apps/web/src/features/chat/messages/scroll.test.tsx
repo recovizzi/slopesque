@@ -3,11 +3,12 @@
 // reaction added to the last message) keeps the list at its bottom; scrolled up, nothing moves and the button back
 // down counts the new messages. happy-dom lays nothing out: the list's heights are given, and a line's growth is told
 // to the list's ResizeObserver, as a browser would.
-import type { AccountView, MemberView, MessageView, RoomState } from '@slopesque/shared';
+import type { MessageView, RoomState } from '@slopesque/shared';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useStore } from '../../../app/store';
 import { MessageList } from './MessageList';
+import { account, member, roomState } from '../../../testing/room';
 
 /** A ResizeObserver that a test fires for one element, as a browser does when it changes size. */
 class FakeResizeObserver implements ResizeObserver {
@@ -53,12 +54,12 @@ type ChatRoom = Pick<RoomState, 'room' | 'members' | 'emoji' | 'scope' | 'chat'>
 function seed(messages: MessageView[]) {
   const room: ChatRoom = {
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
-    members: [{ id: 'lea', name: 'Léa', hue: 30 } as MemberView, { id: 'hugo', name: 'Hugo', hue: 200 } as MemberView],
+    members: [member({ id: 'lea', name: 'Léa', hue: 30 }), member({ id: 'hugo', name: 'Hugo', hue: 200 })],
     emoji: [],
     scope: '',
     chat: { messages, hasMore: false, start: 'begin', since: null },
   };
-  useStore.setState({ account: { id: 'lea', name: 'Léa' } as AccountView, room: room as RoomState });
+  useStore.setState({ account: account({ id: 'lea', name: 'Léa' }), room: roomState(room) });
 }
 
 /** The room's messages changed, as the server's events do. */

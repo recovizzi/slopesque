@@ -5,6 +5,7 @@ import { cardsChoice, type ActivityChoice, type MemberView, type MessageView, ty
 import { describe, expect, test } from 'vitest';
 import { argSuggestions, commandSuggestions, contextOf, runCommand } from './index';
 import type { CommandContext } from './registry';
+import { roomState } from '../../../testing/room';
 
 const NOW = 1_000_000_000,
   MIN = 60_000;
@@ -133,7 +134,7 @@ describe('contextOf', () => {
       data: { vote: { result } },
     });
     const room = (messages: MessageView[], activity: ActivityChoice): RoomState => ({
-      ...({} as RoomState),
+      ...roomState({}),
       hostId: 'h',
       members,
       activity,

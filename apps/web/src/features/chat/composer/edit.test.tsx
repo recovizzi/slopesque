@@ -4,22 +4,15 @@
 // (never a new message) and the draft set aside comes back; ✕ or Échap cancels; answering and editing exclude each
 // other; a refusal keeps the edit and says why under the chat; a picture's message: its picture taken off (« Remettre »
 // until sent), never replaced; a file dropped meanwhile refused.
-import type { AccountView, MemberView, MessageView, RoomState } from '@slopesque/shared';
+import type { MessageView } from '@slopesque/shared';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { chatField, valueOf } from './field.testing';
+import { account, member, roomState } from '../../../testing/room';
+import { answerWith, resetNet, sent } from '../../../testing/net';
 
-const sent: { ev: string; body: unknown }[] = [];
-let answer: { ok: true; value: null } | { ok: false; error: string } = { ok: true, value: null };
-vi.mock('../../../app/net', () => ({
-  request: (ev: string, body: unknown) => {
-    sent.push({ ev, body });
-    return Promise.resolve(answer);
-  },
-  upload: () => Promise.resolve({ ok: false, error: 'non' }),
-  toggleGifFavorite: () => {},
-}));
+vi.mock('../../../app/net', () => import('../../../testing/net').then(m => m.fakeNet));
 vi.mock('../../../lib/emoji', async orig => ({
   ...(await orig<typeof import('../../../lib/emoji')>()),
   loadCodes: () => Promise.resolve(),
@@ -33,11 +26,10 @@ const msg = (id: number, from: string, text: string) =>
   ({ id, from, kind: 'text', text, at: Date.now() - 10_000, reply: null, reactions: {} }) as MessageView;
 
 beforeEach(() => {
-  sent.length = 0;
-  answer = { ok: true, value: null };
-  const room: Partial<RoomState> = {
+  resetNet();
+  const room = roomState({
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
-    members: [{ id: 'lea', name: 'Léa', hue: 200 } as MemberView, { id: 'hugo', name: 'Hugo', hue: 30 } as MemberView],
+    members: [member({ id: 'lea', name: 'Léa', hue: 200 }), member({ id: 'hugo', name: 'Hugo', hue: 30 })],
     emoji: [],
     stickers: [],
     scope: '',
@@ -47,10 +39,10 @@ beforeEach(() => {
       start: 'begin',
       since: null,
     },
-  };
+  });
   useStore.setState({
-    account: { id: 'lea', name: 'Léa' } as AccountView,
-    room: room as RoomState,
+    account: account({ id: 'lea', name: 'Léa' }),
+    room: room,
     conn: 'ok',
     note: '',
     clockSkew: 0,
@@ -128,7 +120,7 @@ test('the bar follows the message as it is now; a refusal keeps the edit and say
     useStore.setState({ room: { ...room, chat: { ...room.chat, messages } } });
   });
   expect(editBar()!.querySelector('.reply-quote')!.textContent).toBe('on joue ?');
-  answer = { ok: false, error: 'Ce message ne peut plus être modifié.' };
+  answerWith({ ok: false, error: 'Ce message ne peut plus être modifié.' });
   await user.type(field(), '!{Enter}');
   await vi.waitFor(() => expect(useStore.getState().note).toBe('Ce message ne peut plus être modifié.'));
   expect(editBar()).not.toBeNull();

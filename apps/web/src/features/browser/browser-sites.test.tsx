@@ -4,11 +4,11 @@
 // card, « Afficher quand même » asking the access then opening it again, and without it once given; an http address
 // opened in https first, then in http, then the card saying both failed. The failure card's variants. Précédent and
 // Suivant with the tracking: a link stacked, a replacement not, the tab's own Back followed, a link's failure stacked.
-import type { AccountView, RoomState } from '@slopesque/shared';
 import { cleanup, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { act } from 'react';
 import { afterAll, afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { account, roomState } from '../../testing/room';
 
 vi.mock('../../app/net', () => ({ request: () => Promise.resolve({ ok: true, value: null }) }));
 type Listener = (d: Record<string, unknown>) => void;
@@ -76,8 +76,8 @@ beforeEach(() => {
   useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
   useApps.getState().load('http://s|me');
   useStore.setState({
-    account: { id: 'lea', name: 'Léa' } as AccountView,
-    room: { room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 } } as RoomState,
+    account: account({ id: 'lea', name: 'Léa' }),
+    room: roomState({ room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 } }),
   });
 });
 afterEach(() => {

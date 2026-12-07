@@ -5,21 +5,15 @@
 // open; the info box always open; the picture taken off while it is open closes it with a Toast. A provider's GIF
 // (realistic GIPHY data, kept before `original` too) offers « GIF » and copies its link; a long animation offers WebP
 // only, with the note.
-import type { AccountView, MemberView, MessageView, RoomState } from '@slopesque/shared';
+import type { MessageView } from '@slopesque/shared';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { valueOf } from '../composer/field.testing';
+import { account, member, roomState } from '../../../testing/room';
+import { resetNet, sent } from '../../../testing/net';
 
-const sent: { ev: string; body: unknown }[] = [];
-vi.mock('../../../app/net', () => ({
-  request: (ev: string, body: unknown) => {
-    sent.push({ ev, body });
-    return Promise.resolve({ ok: true, value: null });
-  },
-  upload: () => Promise.resolve({ ok: false, error: 'non' }),
-  toggleGifFavorite: () => {},
-}));
+vi.mock('../../../app/net', () => import('../../../testing/net').then(m => m.fakeNet));
 vi.mock('../../../lib/emoji', async orig => ({
   ...(await orig<typeof import('../../../lib/emoji')>()),
   loadCodes: () => Promise.resolve(),
@@ -64,7 +58,7 @@ const picture = (id: number, kind: 'image' | 'sticker' = 'image') =>
   }) as MessageView;
 
 beforeEach(() => {
-  sent.length = 0;
+  resetNet();
   vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')));
   // the viewer's area measured as in the usual panel (happy-dom lays nothing out)
   vi.stubGlobal(
@@ -77,17 +71,17 @@ beforeEach(() => {
       disconnect() {}
     },
   );
-  const room: Partial<RoomState> = {
+  const room = roomState({
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
-    members: [{ id: 'lea', name: 'Léa', hue: 200 } as MemberView, { id: 'hugo', name: 'Hugo', hue: 30 } as MemberView],
+    members: [member({ id: 'lea', name: 'Léa', hue: 200 }), member({ id: 'hugo', name: 'Hugo', hue: 30 })],
     emoji: [],
     stickers: [],
     scope: '',
     chat: { messages: [picture(1), picture(2, 'sticker')], hasMore: false, start: 'begin', since: null },
-  };
+  });
   useStore.setState({
-    account: { id: 'hugo', name: 'Hugo' } as AccountView,
-    room: room as RoomState,
+    account: account({ id: 'hugo', name: 'Hugo' }),
+    room: room,
     conn: 'ok',
     toasts: [],
     viewer: null,

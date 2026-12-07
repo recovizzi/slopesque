@@ -3,7 +3,7 @@
 // reader opens one of its documents by its key — the source renders it (its document, its head, its actions) in a
 // ReaderFrame —, starts afresh for another key, renders nothing for a source not registered, and fades out then
 // closes as before.
-import type { AccountView, RichDoc } from '@slopesque/shared';
+import type { RichDoc } from '@slopesque/shared';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -11,6 +11,7 @@ import { useStore } from '../../../app/store';
 import { DocReaderHost } from './DocReader';
 import { ReaderFrame } from './ReaderFrame';
 import { closeReader, leaveReader, openReader, registerReaderSource, useDocReader } from './store';
+import { account } from '../../../testing/room';
 
 declare module './store' {
   interface ReaderKeys {
@@ -50,7 +51,7 @@ registerReaderSource('note', {
 
 beforeEach(() => {
   seen.length = 0;
-  useStore.setState({ account: { id: 'lea', name: 'Léa' } as AccountView });
+  useStore.setState({ account: account({ id: 'lea', name: 'Léa' }) });
 });
 afterEach(() => {
   cleanup();

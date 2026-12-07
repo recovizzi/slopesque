@@ -3,11 +3,12 @@
 // line; one time under a group's last message; a gap of 5 min, another player or a line of the room starts a group;
 // at midnight the labels follow, without a new message. Older lines can't be made by the e2e test (the server dates
 // each message): they are here.
-import type { AccountView, MemberView, MessageView, RoomState } from '@slopesque/shared';
+import type { MemberView, MessageView, RoomState } from '@slopesque/shared';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useStore } from '../../../app/store';
 import { MessageList } from './MessageList';
+import { account, roomState } from '../../../testing/room';
 
 const at = (d: number, h = 0, m = 0, s = 0) => new Date(2026, 10, d, h, m, s).getTime();
 const NOW = at(28, 15, 0); // Saturday 28 November 2026, 15:00
@@ -40,7 +41,7 @@ function seed(messages: MessageView[]) {
     scope: '',
     chat: { messages, hasMore: false, start: 'begin', since: null },
   };
-  useStore.setState({ account: { id: 'lea', name: 'Léa' } as AccountView, room: room as RoomState });
+  useStore.setState({ account: account({ id: 'lea', name: 'Léa' }), room: roomState(room) });
 }
 
 beforeEach(() => {

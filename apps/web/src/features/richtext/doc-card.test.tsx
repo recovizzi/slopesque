@@ -3,20 +3,14 @@
 // card in the list (title, « Texte riche · N caractères · 1 image », its first lines, the thumbnail, marked when it
 // mentions me), « Lire en entier » opening the reader (the whole document, its checkbox read only), « Modifier ·
 // encore N min » for its author within 15 minutes only, the pencil of its bar gone after 15 minutes; a table counted in the summary, its beginning in the card, its merged cells in the reader.
-import {
-  DOC_EDIT_WINDOW,
-  type AccountView,
-  type MemberView,
-  type MessageView,
-  type RichDoc,
-  type RoomState,
-} from '@slopesque/shared';
+import { DOC_EDIT_WINDOW, type MessageView, type RichDoc, type RoomState } from '@slopesque/shared';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useStore } from '../../app/store';
 import { MessageList } from '../chat/messages/MessageList';
 import { DocReaderHost } from './reader/DocReader';
 import { closeReader, useDocReader } from './reader/store';
+import { account, member, roomState } from '../../testing/room';
 
 const NOW = new Date(2026, 11, 3, 14, 35).getTime();
 const PIC = '0b7c6a1e-1111-4222-8333-944455566677';
@@ -67,12 +61,12 @@ const docMsg = (id: number, from: string, ago: number): MessageView =>
 function seed(me: string, messages: MessageView[]) {
   const room: Pick<RoomState, 'room' | 'members' | 'emoji' | 'scope' | 'chat'> = {
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
-    members: [{ id: 'lea', name: 'Léa', hue: 200 } as MemberView, { id: 'hugo', name: 'Hugo', hue: 30 } as MemberView],
+    members: [member({ id: 'lea', name: 'Léa', hue: 200 }), member({ id: 'hugo', name: 'Hugo', hue: 30 })],
     emoji: [],
     scope: '',
     chat: { messages, hasMore: false, start: 'begin', since: null },
   };
-  useStore.setState({ account: { id: me, name: me } as AccountView, room: room as RoomState, clockSkew: 0 });
+  useStore.setState({ account: account({ id: me, name: me }), room: roomState(room), clockSkew: 0 });
 }
 const list = () => (
   <>

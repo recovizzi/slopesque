@@ -5,10 +5,11 @@
 // kept alive by its sound (keep-panel-alive).
 import { act, cleanup, render } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
-import type { MessageView, RoomState } from '@slopesque/shared';
+import type { MessageView } from '@slopesque/shared';
 import { followPanel } from '../lib/panel-shown';
 import { useIconSeen } from './hooks';
 import { useStore } from './store';
+import { roomState } from '../testing/room';
 
 const set = vi.fn((_items: Record<string, unknown>) => Promise.resolve());
 let hidden = false;
@@ -48,11 +49,11 @@ const msg = (id: number): MessageView => ({
   editedAt: null,
 });
 const room = (key: string, messages: MessageView[]) =>
-  ({
+  roomState({
     room: { key, name: key, createdAt: 0 },
     me: 'me',
     chat: { messages, hasMore: false, start: null, since: null },
-  }) as RoomState;
+  });
 const written = () => set.mock.calls.map(([items]) => items['slp-seen']);
 
 function Panel() {

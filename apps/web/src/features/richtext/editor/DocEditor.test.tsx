@@ -4,10 +4,11 @@
 // required title: its label, its reason in the main action's tooltip, the action greyed and not run), the host's own
 // reason first, the preview in the profile's words, the handle (final, reason, clear, flush, isBlank), and the draft
 // kept where the host says (read at mount, kept a moment after a change, at once on flush, clear and unmount).
-import type { AccountView, MemberView, RichDoc, RoomState } from '@slopesque/shared';
+import type { RichDoc } from '@slopesque/shared';
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { account, member, roomState } from '../../../testing/room';
 
 vi.mock('../../../app/net', () => ({
   request: () => Promise.resolve({ ok: true, value: null }),
@@ -75,17 +76,17 @@ const title = (name: string) => screen.getByRole<HTMLInputElement>('textbox', { 
 
 beforeEach(() => {
   useStore.setState({
-    account: { id: 'lea', name: 'Léa' } as AccountView,
-    room: {
+    account: account({ id: 'lea', name: 'Léa' }),
+    room: roomState({
       room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
       members: [
-        { id: 'lea', name: 'Léa', presence: 'here' } as MemberView,
-        { id: 'max', name: 'Max', presence: 'here' } as MemberView,
+        member({ id: 'lea', name: 'Léa', presence: 'here' }),
+        member({ id: 'max', name: 'Max', presence: 'here' }),
       ],
       emoji: [],
       stickers: [],
       activity: { activity: 'chat' },
-    } as Partial<RoomState> as RoomState,
+    }),
     conn: 'ok',
   });
 });

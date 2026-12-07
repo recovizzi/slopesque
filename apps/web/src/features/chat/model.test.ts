@@ -25,6 +25,7 @@ import {
   unreadCount,
   unreadTitle,
 } from './model';
+import { member } from '../../testing/room';
 
 const msg = (p: Partial<MessageView>): MessageView => ({
   id: 1,
@@ -81,7 +82,7 @@ describe('lines', () => {
   });
 
   test('reactions: who, « Toi » for me; their label', () => {
-    const members = new Map([['u2', { name: 'Hugo' } as MemberView]]);
+    const members = new Map([['u2', member({ name: 'Hugo' })]]);
     expect(reactionNames(['u1', 'u2', 'u9'], members, 'u1')).toBe('Toi, Hugo, ?');
     expect(reactionLabel('😂', 1)).toBe('😂 : 1 réaction');
     expect(reactionLabel('😂', 2)).toBe('😂 : 2 réactions');

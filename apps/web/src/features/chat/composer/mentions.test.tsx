@@ -2,22 +2,17 @@
 // « @ » in the chat's field (openspec: add-mentions): the room's members suggested by their current name (not me), Tab
 // or Entrée writes « @name », and the message leaves with who it mentions — the member taken, over a namesake.
 // « @everyone » and « @activity » first, with their meaning; « @activity » only when the activity has participants.
-import type { AccountView, CardsView, MemberView, Presence, RoomState } from '@slopesque/shared';
+import type { CardsView, MemberView, Presence, RoomState } from '@slopesque/shared';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useRef } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { RichInputHandle } from '../../../design';
 import { caretAt, caretOf, chatField, valueOf } from './field.testing';
+import { account, roomState } from '../../../testing/room';
+import { resetNet, sent } from '../../../testing/net';
 
-const sent: { ev: string; body: unknown }[] = [];
-vi.mock('../../../app/net', () => ({
-  request: (ev: string, body: unknown) => {
-    sent.push({ ev, body });
-    return Promise.resolve({ ok: true, value: null });
-  },
-  upload: () => Promise.resolve({ ok: false, error: 'non' }),
-}));
+vi.mock('../../../app/net', () => import('../../../testing/net').then(m => m.fakeNet));
 vi.mock('../../../lib/emoji', async orig => ({
   ...(await orig<typeof import('../../../lib/emoji')>()),
   loadCodes: () => Promise.resolve(),
@@ -31,7 +26,7 @@ const member = (id: string, name: string, hue: number, presence: Presence = 'awa
   ({ id, name, hue, photo: null, presence }) as MemberView;
 
 beforeEach(() => {
-  sent.length = 0;
+  resetNet();
   const room: Pick<RoomState, 'room' | 'members' | 'emoji' | 'scope' | 'chat' | 'activity' | 'cards'> = {
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
     members: [
@@ -47,8 +42,8 @@ beforeEach(() => {
     cards: { seats: [] as CardsView['seats'] } as CardsView,
   };
   useStore.setState({
-    account: { id: 'lea', name: 'Léa' } as AccountView,
-    room: room as RoomState,
+    account: account({ id: 'lea', name: 'Léa' }),
+    room: roomState(room),
     conn: 'ok',
   });
 });

@@ -3,7 +3,6 @@
 // quoted `url("…")`), and the video's thumbnail without `data-action` / `data-msg` (its click is a React handler).
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactElement } from 'react';
-import type { MemberView } from '@slopesque/shared';
 import { describe, expect, test } from 'vitest';
 import { Icon } from '../../../design';
 import { SuggestionList, type Suggestions } from '../composer/Suggestions';
@@ -12,6 +11,7 @@ import { LinkPreview } from './LinkPreview';
 import { MediaBox } from './MediaBox';
 import { Reactions } from './Reactions';
 import { QuoteText, ReplyRef } from './Reply';
+import { member } from '../../../testing/room';
 
 const html = (e: ReactElement) => renderToStaticMarkup(e).replace(/<link rel="preload"[^>]*>/g, '');
 const icon = (name: 'link' | 'play' | 'star' | 'imageOff' | 'replied') => html(<Icon name={name} />);
@@ -161,7 +161,7 @@ describe('replies and reactions', () => {
   });
 
   test('a reaction: its emoji (a custom one as its picture), its count, who', () => {
-    const members = new Map([['u2', { name: 'Hugo' } as MemberView]]);
+    const members = new Map([['u2', member({ name: 'Hugo' })]]);
     expect(
       html(
         <Reactions reactions={{ ':pepe:': ['u1', 'u2'] }} members={members} me="u1" custom={custom} onReact={none} />,

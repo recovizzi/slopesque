@@ -10,6 +10,7 @@ import { useSound } from '../../sound/store';
 import { ChatVideoHost } from './ChatVideoHost';
 import { placeRef, videoBlock } from './dock';
 import { playerSrc, startChatVideo, useChatVideo } from './store';
+import { roomState } from '../../../testing/room';
 
 const SERVER = 'https://slopesque.test',
   ID = 'dQw4w9WgXcQ';
@@ -33,7 +34,7 @@ function seed(key = 'ABCD-EFGH', ids = [7, 8]) {
     room: { key, name: 'Salon', createdAt: 0 },
     chat: { messages: ids.map(message), hasMore: false, start: 'begin', since: null },
   };
-  useStore.setState({ room: room as RoomState, device: { ...useStore.getState().device, server: `${SERVER}/` } });
+  useStore.setState({ room: roomState(room), device: { ...useStore.getState().device, server: `${SERVER}/` } });
 }
 const S = () => useSound.getState();
 
