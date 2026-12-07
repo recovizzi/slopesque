@@ -3,7 +3,7 @@
 // the panel open, visible and in its room writes the room's last message to chrome.storage.local (`slp-seen`), again
 // with each new one; nothing before the room is joined, nor while the tab is hidden, nor while the panel is hidden,
 // kept alive by its sound (keep-panel-alive).
-import { act, cleanup, render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
 import type { MessageView } from '@slopesque/shared';
 import { followPanel } from '../lib/panel-shown';
@@ -28,7 +28,6 @@ beforeAll(() => {
 });
 afterAll(() => vi.unstubAllGlobals());
 afterEach(() => {
-  cleanup();
   set.mockClear();
   hidden = false;
   useStore.setState({ room: null, conn: 'idle', roomStatus: 'none' });

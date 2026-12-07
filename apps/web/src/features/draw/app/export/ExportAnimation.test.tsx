@@ -4,7 +4,7 @@
 // sent; the downloads « WebP animé », « APNG », « GIF » (its progress, its 1-bit transparency said, « Tramage » on by
 // default and off again), « PNG (image 3) » and « WebP (image 3) » of the current frame, never an SVG.
 import { APNG_MAX_FRAMES } from '@slopesque/shared';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { AnimationOptions, DrawEditorHandle, DrawInfo } from '../../editor';
 import { account, roomState } from '../../../../testing/room';
@@ -64,7 +64,6 @@ beforeEach(() => {
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} }));
 });
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null, conn: 'idle' });
 });
 

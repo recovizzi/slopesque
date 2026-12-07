@@ -4,7 +4,7 @@
 // pasted shows its picture; Retour arrière erases it whole; the message leaves as the text `:ouf:`; a name that is not
 // (or no longer) the room's stays text; the draft and the message being edited show their pictures too.
 import type { EmojiView, MessageView } from '@slopesque/shared';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { chatField, valueOf } from './field.testing';
@@ -45,7 +45,6 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  cleanup();
   localStorage.clear();
   useStore.setState({ room: null, account: null, note: '' });
 });

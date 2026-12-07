@@ -4,7 +4,7 @@
 // nothing sent; a command written out leaves with Entrée although a suggestion shows; an unknown one is said to me;
 // one that doesn't serve here is not listed, and refused with its reason (openspec: update-chat-commands, decision 10).
 import type { CardsView, RoomState } from '@slopesque/shared';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useRef } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -64,7 +64,6 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  cleanup();
   localStorage.clear(); // the draft kept on the device
   useStore.setState({ room: null, account: null });
 });

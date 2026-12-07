@@ -31,7 +31,6 @@ beforeEach(() => {
   useStore.setState({ account: account({ id: 'lea', name: 'Léa' }), room });
 });
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null });
 });
 

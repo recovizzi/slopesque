@@ -3,7 +3,7 @@
 // pasted come as cards (the open tab's kind, an emoji's name suggested and checked), the places left in the library
 // said and blocking, each file added in order, the list dropped when the connection goes.
 import type { EmojiView, MemberView, StickerView } from '@slopesque/shared';
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { account, roomState } from '../../testing/room';
@@ -72,7 +72,6 @@ beforeEach(() => {
   vi.stubGlobal('URL', Object.assign(URL, { revokeObjectURL: () => {} }));
 });
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null, conn: 'idle' });
 });
 

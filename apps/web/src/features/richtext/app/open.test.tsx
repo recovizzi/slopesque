@@ -4,7 +4,7 @@
 // it mounts — the draft being written set aside, the document in its place, its banner —, and the edit over brings
 // the draft back. Opened again on the same document: what was changed stays.
 import type { MessageView, RichDoc } from '@slopesque/shared';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { account, roomState } from '../../../testing/room';
 
@@ -43,7 +43,6 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  cleanup();
   useApps.getState().askClose('text');
   useApps.getState().accept();
   useStore.setState({ room: null, account: null, conn: 'idle' });

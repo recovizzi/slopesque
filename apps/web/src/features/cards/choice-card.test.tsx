@@ -9,7 +9,6 @@ import { ChoiceCard, ChoiceHand } from './ChoiceCard';
 import { Stamp } from './Stamp';
 import { BidCards, DogMark } from './tarot/TarotBid';
 
-afterEach(cleanup);
 const ALL = ['pass', 'prise', 'garde', 'sans', 'contre'] as const;
 const bids = () => [...document.querySelectorAll<HTMLButtonElement>('[data-action="tarot-bid"]')];
 

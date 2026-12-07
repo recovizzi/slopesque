@@ -1,13 +1,11 @@
 // @vitest-environment happy-dom
 // Choosing among a few: Segmented and Tabs are controlled — a click or an arrow key asks for the value, the parent sets
 // it, and the chosen one says so (aria-pressed, aria-selected, `.on`) and alone is in the Tab order.
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Segmented, Tabs } from '..';
-
-afterEach(cleanup);
 
 const KINDS = [
   { value: 'choices', label: 'Choix définis' },

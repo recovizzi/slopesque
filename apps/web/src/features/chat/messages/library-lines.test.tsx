@@ -4,7 +4,7 @@
 // never the room's emoji, though one of them exists —, the other emoji of a line of the room as pictures.
 import type { EmojiView, MessageView } from '@slopesque/shared';
 import { withLiterals } from '@slopesque/shared';
-import { cleanup, render } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { useStore } from '../../../app/store';
 import { BIG_EMOJI_MAX, type CustomEmoji } from '../../../lib/emoji';
@@ -40,7 +40,6 @@ function seed(messages: MessageView[]) {
   useStore.setState({ account: account({ id: 'lea', name: 'Léa' }), room });
 }
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null });
 });
 

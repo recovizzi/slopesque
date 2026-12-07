@@ -53,7 +53,6 @@ beforeEach(() => {
   useApps.getState().load('http://s|me');
 });
 afterEach(() => {
-  cleanup();
   useApps.getState().askClose('proposals');
   useApps.getState().accept();
   useStore.setState({ room: null, account: null });

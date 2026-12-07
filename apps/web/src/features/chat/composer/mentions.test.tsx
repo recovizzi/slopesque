@@ -3,7 +3,7 @@
 // or Entrée writes « @name », and the message leaves with who it mentions — the member taken, over a namesake.
 // « @everyone » and « @activity » first, with their meaning; « @activity » only when the activity has participants.
 import type { CardsView, MemberView, Presence, RoomState } from '@slopesque/shared';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useRef } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -48,7 +48,6 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null });
 });
 

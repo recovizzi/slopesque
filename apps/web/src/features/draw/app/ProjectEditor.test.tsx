@@ -73,7 +73,6 @@ beforeEach(async () => {
   useStore.setState({ toasts: [] });
 });
 afterEach(() => {
-  cleanup();
   vi.useRealTimers();
 });
 

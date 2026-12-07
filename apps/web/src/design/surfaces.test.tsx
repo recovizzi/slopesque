@@ -1,13 +1,12 @@
 // @vitest-environment happy-dom
 // The surfaces and lists: markup, the one remove control of Thumb, the controlled ListRow and Choice, the file drop.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup as html } from 'react-dom/server';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Choice, DropZone, EmptyState, List, ListRow, LoadingState, Note, PageCard, Panel, PanelHead, Thumb } from '.';
 import { dragHasFiles, isImage, pickDropped, useFileDrop } from './hooks';
 
-afterEach(cleanup);
 const file = (name: string, type: string) => new File(['x'], name, { type });
 
 describe('markup', () => {

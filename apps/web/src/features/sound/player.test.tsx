@@ -2,7 +2,7 @@
 // The header's player (openspec add-sound-player, « La pastille du lecteur », « Ce qui joue », « Lecteur dans
 // l'en-tête »): Pause and Play, M mutes, the menu after a hover lists the source with its own button; the place's
 // phases — the title leaves, then the player comes; the reverse.
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { DEFAULT_SOUND } from '@slopesque/shared';
 import { HOVER_MS, SoundPlayer } from './SoundPlayer';
@@ -23,7 +23,6 @@ const video = () => ({
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
-  cleanup();
   for (const s of S().sources) S().unregister(s.id);
   act(() => void vi.advanceTimersByTime(LEAVE_MS + APPEAR_MS));
   useSound.setState({ settings: DEFAULT_SOUND, loaded: false, shown: false });

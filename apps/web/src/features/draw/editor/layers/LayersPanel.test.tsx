@@ -6,7 +6,7 @@
 // drawer, the limit's « Mixer… », folding the panel on its title.
 import { FULL_PROFILE, type EditorProfile, type Refusal } from '@slopesque/draw';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { runCommand } from '../commands';
 import { commandFor } from '../keys';
 import { LimitNote } from '../overlay/LimitNote';
@@ -14,8 +14,6 @@ import { EditorContext } from '../store/context';
 import type { EditorStore } from '../store/store';
 import { storeOf, withRects } from '../test/docs';
 import { LayersPanel } from './LayersPanel';
-
-afterEach(cleanup);
 
 function mount(o: { profile?: EditorProfile; folded?: boolean; n?: number; onFold?: (f: boolean) => void } = {}) {
   const store = storeOf(withRects(o.n ?? 3), o.profile ?? FULL_PROFILE);

@@ -37,7 +37,6 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null });
 });
 

@@ -4,7 +4,7 @@
 // the button; sent with `poll:post`; then blank again, duration and secret kept, the minimum back to its default; a
 // refusal said. And its pure parts (send.ts).
 import type { MemberView } from '@slopesque/shared';
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -58,7 +58,6 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null });
 });
 

@@ -5,7 +5,7 @@
 // in the accent. happy-dom computes no colour: the structure here, the colours in the screenshots (.ai-docs) and ?kit.
 import { readFileSync } from 'node:fs';
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ICONS } from '../primitives/icons';
 import {
@@ -23,8 +23,6 @@ import {
   Toolbar,
 } from '..';
 import { useGlassTone } from './GlassTone';
-
-afterEach(cleanup);
 
 const GLASS = '.glass, .glass-tone';
 const onGlass = (el: Element) => el.closest(GLASS) !== null;

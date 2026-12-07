@@ -2,15 +2,13 @@
 // The sound's pieces (openspec add-sound-player, ui-library « Jauge de volume », « Barres du son »): Equalizer's
 // markup; VolumeGauge — a slider from 0 to 100, its value shown (red while muted: a class), the keys, the wheel (a step
 // per notch, a trackpad's fine moves added up, the page not scrolled), a click and a drag along its line.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { renderToStaticMarkup as html } from 'react-dom/server';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Equalizer, VolumeGauge } from '..';
 import { wheelSteps } from './VolumeGauge';
-
-afterEach(cleanup);
 
 describe('Equalizer', () => {
   test('three bars, hidden from screen readers; on, muted as classes', () => {

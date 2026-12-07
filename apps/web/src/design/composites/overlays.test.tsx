@@ -1,14 +1,12 @@
 // @vitest-environment happy-dom
 // What opens over the rest closes as a player expects: Escape, a click outside; not a click inside (Modal, Popover with
 // its Menu, Floating; their hooks useEscape and useDismiss).
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRef, useState } from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Button, Floating, Menu, MenuItem, Modal, ModalButtons, Popover, useDismiss } from '..';
 import { useEscape } from '../hooks';
-
-afterEach(cleanup);
 
 describe('Modal', () => {
   const open = (onClose = vi.fn(), escape?: boolean) => {

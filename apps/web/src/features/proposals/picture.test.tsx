@@ -5,7 +5,7 @@
 // viewer's Toast when an edit takes the picture off, silently when the proposition is removed (the reader says it),
 // and on a room change.
 import type { ProposalView, RichDoc } from '@slopesque/shared';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
@@ -65,7 +65,6 @@ beforeEach(() => {
   seat();
 });
 afterEach(() => {
-  cleanup();
   closeReader();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();

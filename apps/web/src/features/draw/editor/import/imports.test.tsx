@@ -48,7 +48,6 @@ const SVG = () =>
 const TEXT = () => new File(['bonjour'], 'notes.txt', { type: 'text/plain' });
 
 afterEach(() => {
-  cleanup();
   compress.mockClear();
 });
 

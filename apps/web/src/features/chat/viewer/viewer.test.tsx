@@ -6,7 +6,7 @@
 // (realistic GIPHY data, kept before `original` too) offers « GIF » and copies its link; a long animation offers WebP
 // only, with the note.
 import type { MessageView } from '@slopesque/shared';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { valueOf } from '../composer/field.testing';
@@ -88,7 +88,6 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  cleanup();
   vi.unstubAllGlobals();
   useStore.setState({ room: null, account: null, viewer: null, toasts: [] });
 });

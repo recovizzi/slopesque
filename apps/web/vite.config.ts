@@ -3,7 +3,7 @@
 // editor's fonts, which keep their folder and their licence beside them (`fonts/<key>/`, as in the sources).
 import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 // the extension's version (apps/extension/package.json, its only source): sent to the server, shown in the Extension tab
 const version = (
@@ -22,6 +22,9 @@ export default defineConfig({
   },
   plugins: [react()],
   server: { port: 23173, strictPort: true },
+  test: {
+    setupFiles: ['./src/test-setup.ts'],
+  },
   build: {
     outDir: 'dist',
     emptyOutDir: true,

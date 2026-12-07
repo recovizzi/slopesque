@@ -3,7 +3,7 @@
 // picture's sheet and its actions, the confirmations (always to delete; renaming another's says whose it is; my own
 // emoji renamed at once), offline, a full library.
 import type { EmojiView, MemberView, StickerView } from '@slopesque/shared';
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { account, roomState } from '../../testing/room';
@@ -73,7 +73,6 @@ beforeEach(() => {
   );
 });
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null, conn: 'idle' });
 });
 

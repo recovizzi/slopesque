@@ -4,7 +4,7 @@
 // down counts the new messages. happy-dom lays nothing out: the list's heights are given, and a line's growth is told
 // to the list's ResizeObserver, as a browser would.
 import type { MessageView, RoomState } from '@slopesque/shared';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useStore } from '../../../app/store';
 import { MessageList } from './MessageList';
@@ -90,7 +90,6 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', FakeResizeObserver);
 });
 afterEach(() => {
-  cleanup();
   vi.unstubAllGlobals();
   useStore.setState({ room: null, account: null });
 });

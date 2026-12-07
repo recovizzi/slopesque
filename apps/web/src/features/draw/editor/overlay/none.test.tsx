@@ -3,8 +3,8 @@
 // and for the secondary (the chosen shape loses its inside, its outline), the bar's squares crossed, the tools that
 // need an ink, and the eyedropper taking a transparent pixel as « Aucune ».
 import { BLACK, type ShapeLayer } from '@slopesque/draw';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, test } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, test } from 'vitest';
 import { EditorContext } from '../store/context';
 import { blank, storeOf, withRects } from '../test/docs';
 import { bench } from '../test/tools';
@@ -12,8 +12,6 @@ import { brushTool } from '../tools/brush';
 import { bucketTool } from '../tools/bucket';
 import { eyedropperTool } from '../tools/eyedropper';
 import { ColourBar } from './ColourBar';
-
-afterEach(cleanup);
 
 function mount() {
   const doc = withRects(1);

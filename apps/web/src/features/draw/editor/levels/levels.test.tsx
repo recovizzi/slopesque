@@ -13,8 +13,8 @@ import {
   type DrawDocument,
   type LevelPath,
 } from '@slopesque/draw';
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, test } from 'vitest';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, test } from 'vitest';
 import { LayersPanel } from '../layers/LayersPanel';
 import { LimitNote } from '../overlay/LimitNote';
 import { ToolColumn } from '../overlay/ToolColumn';
@@ -26,8 +26,6 @@ import { fakeRenderer } from '../test/fake-engine';
 import { composed, smallRects, withShapes } from '../test/levels';
 import { BakeHost } from './BakeConfirm';
 import { LevelBar } from './LevelBar';
-
-afterEach(cleanup);
 
 function mount(doc: DrawDocument, o: { narrow?: boolean } = {}) {
   const fake = fakeRenderer();

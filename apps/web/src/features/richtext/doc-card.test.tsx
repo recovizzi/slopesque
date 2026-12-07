@@ -4,7 +4,7 @@
 // mentions me), « Lire en entier » opening the reader (the whole document, its checkbox read only), « Modifier ·
 // encore N min » for its author within 15 minutes only, the pencil of its bar gone after 15 minutes; a table counted in the summary, its beginning in the card, its merged cells in the reader.
 import { DOC_EDIT_WINDOW, type MessageView, type RichDoc, type RoomState } from '@slopesque/shared';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useStore } from '../../app/store';
 import { MessageList } from '../chat/messages/MessageList';
@@ -80,7 +80,6 @@ beforeEach(() => {
   vi.setSystemTime(NOW);
 });
 afterEach(() => {
-  cleanup();
   closeReader();
   vi.useRealTimers();
   useStore.setState({ room: null, account: null, clockSkew: 0 });

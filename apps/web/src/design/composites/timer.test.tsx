@@ -1,12 +1,11 @@
 // @vitest-environment happy-dom
 // Time: Timer shows what is left (its Meter, urgent in red), and useNow refreshes the time while it is on.
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Timer, useNow } from '..';
 
 beforeEach(() => vi.useFakeTimers({ now: new Date('2026-11-27T12:00:00Z') }));
 afterEach(() => {
-  cleanup();
   vi.useRealTimers();
 });
 

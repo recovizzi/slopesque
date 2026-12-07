@@ -114,7 +114,6 @@ beforeEach(() => {
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} }));
 });
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null, conn: 'idle' });
 });
 

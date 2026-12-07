@@ -2,7 +2,7 @@
 // The chat's YouTube player as a sound source « Chat · YouTube » (openspec: fix-chat-youtube, sound « Lecteur YouTube
 // du chat »): fed by the page's messages from its frame and the server's origin only, driving the page back (play,
 // pause, the master volume unless the sound's hook runs in its frame), gone with the player.
-import { act, cleanup, render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { DEFAULT_SOUND } from '@slopesque/shared';
 import { useSound } from '../../sound/store';
@@ -13,7 +13,6 @@ const SERVER = 'https://slopesque.test',
   ID = 'dQw4w9WgXcQ';
 const S = () => useSound.getState();
 afterEach(() => {
-  cleanup();
   for (const s of S().sources) S().unregister(s.id);
   useSound.setState({ settings: DEFAULT_SOUND });
 });

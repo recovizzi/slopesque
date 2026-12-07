@@ -2,7 +2,7 @@
 // ColorPicker (openspec add-draw-app, ui-library « Sélecteur de couleur »): its parts named with their values, a code
 // typed (whole: taken; 3 digits: on Enter; impossible: marked and ignored), the arrows on every part (Shift: big
 // steps), the pointer on the square, a grey that keeps its hue.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -10,7 +10,6 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ColorPicker } from '..';
 
 afterEach(() => {
-  cleanup();
   vi.restoreAllMocks();
 });
 

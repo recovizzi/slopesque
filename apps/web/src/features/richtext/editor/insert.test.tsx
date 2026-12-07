@@ -3,7 +3,7 @@
 // Image, GIF, Sticker —; Image opens the file chooser and the file replaces the media at its place; GIF and Sticker
 // open their picker for the same media.
 import type { Editor } from '@tiptap/core';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, expect, test, vi } from 'vitest';
 
@@ -22,7 +22,6 @@ const { Insert } = await import('./Insert');
 const { askPick, endPick, usePick } = await import('./picks');
 
 afterEach(() => {
-  cleanup();
   endPick();
   added.length = 0;
 });

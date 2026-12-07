@@ -3,7 +3,7 @@
 // the chat is hidden, cleared when it is seen, another room's messages never counted, the device's setting obeyed —
 // red, blue with a message that mentions me, the mentions alone under « Uniquement les mentions » and, in a game,
 // under « Hors jeux ».
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import type { MessageView } from '@slopesque/shared';
 import { useUnreadChat } from './hooks';
@@ -12,7 +12,6 @@ import type { NotifyMode } from '../lib/unread';
 import { roomState } from '../testing/room';
 
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null });
   useStore.getState().setDevice({ notify: 'all' });
 });

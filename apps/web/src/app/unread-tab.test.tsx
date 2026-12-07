@@ -3,7 +3,7 @@
 // another tab counts on its Chat tab, not on the header's button; choosing Chat clears it; closed, the button counts;
 // the Chat activity counts nowhere; the device's setting rules both places. Red, blue once a message mentions me, on
 // the header's button as on the Chat tab, read « …, dont une mention ». Wired as App.tsx does.
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, expect, test } from 'vitest';
@@ -16,7 +16,6 @@ import { chatSeen, unreadPlaces } from '../lib/unread';
 import { account, roomState } from '../testing/room';
 
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null });
   useStore.getState().setDevice({ notify: 'all' });
 });

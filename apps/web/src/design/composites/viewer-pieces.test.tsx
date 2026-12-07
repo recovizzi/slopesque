@@ -2,13 +2,11 @@
 // The image viewer's pieces (openspec add-image-viewer, ui-library): Lightbox (a named modal layer: its focus, Escape,
 // a click on its backdrop only, fading out then onClosed), Toolbar (← → between its buttons) and IconButton's round,
 // glass and tooltip variants, Glass (a block on that same surface).
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Glass, IconButton, Lightbox, TextInput, Toolbar } from '..';
-
-afterEach(cleanup);
 
 describe('Lightbox', () => {
   const open = (p: { onDismiss?: () => void; escape?: boolean; leaving?: boolean; onClosed?: () => void } = {}) => {

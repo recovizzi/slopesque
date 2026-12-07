@@ -49,7 +49,6 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  cleanup();
   localStorage.clear();
   useStore.setState({ room: null, account: null, note: '' });
 });

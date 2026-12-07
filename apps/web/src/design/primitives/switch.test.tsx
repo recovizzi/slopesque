@@ -1,14 +1,12 @@
 // @vitest-environment happy-dom
 // Switch (openspec add-draw-app, ui-library « Interrupteur »): a role="switch" named by its label, aria-checked, Space
 // and a click (on it or on its label) turn it over, disabled does nothing.
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Switch } from '..';
-
-afterEach(cleanup);
 
 function Owned({ start = false }: { start?: boolean }) {
   const [on, setOn] = useState(start);

@@ -4,7 +4,7 @@
 // at midnight the labels follow, without a new message. Older lines can't be made by the e2e test (the server dates
 // each message): they are here.
 import type { MemberView, MessageView, RoomState } from '@slopesque/shared';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useStore } from '../../../app/store';
 import { MessageList } from './MessageList';
@@ -48,7 +48,6 @@ beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] });
 });
 afterEach(() => {
-  cleanup();
   vi.useRealTimers();
   useStore.setState({ room: null, account: null });
 });

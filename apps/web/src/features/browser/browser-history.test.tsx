@@ -27,7 +27,6 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  cleanup();
   useApps.getState().askClose('web');
   useApps.getState().accept();
   useStore.setState({ room: null, account: null });

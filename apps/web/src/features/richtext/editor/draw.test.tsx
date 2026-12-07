@@ -79,7 +79,6 @@ beforeEach(() => {
 afterEach(() => {
   editor.destroy();
   vi.unstubAllGlobals();
-  cleanup();
 });
 
 const mediaAt = () => {

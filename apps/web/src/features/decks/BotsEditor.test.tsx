@@ -4,9 +4,9 @@
 // (empty, twins — case and spaces aside), the rows moved at the keyboard as a poll's choices, the names sent cleaned.
 import { BotNames } from '@slopesque/engines';
 import type { DeckView } from '@slopesque/shared';
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const calls: [string, unknown][] = [];
 vi.mock('../../app/net', () => ({
@@ -32,7 +32,6 @@ const set = (names: string[]): DeckView => ({
 const fields = () => screen.getAllByRole<HTMLInputElement>('textbox', { name: /^Nom du robot/ });
 
 beforeEach(() => void (calls.length = 0));
-afterEach(cleanup);
 
 describe('a set of robots’ names', () => {
   test('a new set: Slopesque’s ten names on robot pills; created as they are', async () => {

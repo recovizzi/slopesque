@@ -2,7 +2,7 @@
 // The frame strip: only in an animated document; a click, Maj + click, « Tout »; the « ⋯ » acting on the selection;
 // the playback (fake timers) leaving the selection alone; the onion skin given to the engine; folded to a slider; its
 // menu and « Durée… » window in the glass's colours, the window out of the band; the keyboard once it has the focus.
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { EditorContext } from '../store/context';
 import { animStore, frameIds } from '../test/anim';
@@ -10,7 +10,6 @@ import { FakeEngine } from '../test/fake-engine';
 import { Strip } from './Strip';
 
 afterEach(() => {
-  cleanup();
   vi.useRealTimers();
 });
 

@@ -426,8 +426,13 @@ Règles (vérifiées par `pnpm --filter @slopesque/web lint` : `scripts/check-so
   (`vite build --mode kit`), jamais dans celle de l'extension ; `pnpm --filter @slopesque/e2e kit` en prend une capture
   par section, en clair et en sombre (`tests/e2e/shots/kit/`).
 - **Tests de comportement** : un test qui clique, tape ou attend (Testing Library, `user-event`) commence par
-  `// @vitest-environment happy-dom` ; les autres restent sans DOM (`renderToStaticMarkup`). Sans globales de Vitest,
-  chaque fichier appelle `afterEach(cleanup)`. Ces dépendances sont de développement : rien dans l'extension.
+  `// @vitest-environment happy-dom` ; les autres restent sans DOM (`renderToStaticMarkup`). `src/test-setup.ts`
+  (`setupFiles`) déclare l'environnement de test à React (`IS_REACT_ACT_ENVIRONMENT`), démonte ce qu'un test a rendu
+  (`afterEach(cleanup)` : un test n'écrit pas le sien) et tait le seul message attendu de happy-dom, la page d'un
+  iframe qu'il ne charge pas. Un salon, un compte ou un membre de test se construit entier (`src/testing/room.ts` :
+  `roomState()`, `account()`, `member()`, jamais `{…} as RoomState`, que ESLint refuse), le faux réseau d'un test de
+  composant est `src/testing/net.ts`. Un moteur de dessin sans canvas : `fakeKit` (`features/draw/editor/test/`).
+  Ces dépendances sont de développement : rien dans l'extension.
 - **Le temps** : une durée s'écrit par `lib/time.ts` (`formatDuration` : `'seconds'`, `'short'`, `'long'`, `'clock'`,
   et des options pour garder l'écriture de chaque écran), jamais par un formateur de la fonctionnalité ; l'heure du
   serveur (mon horloge corrigée du décalage mesuré à la connexion) par `useServerNow()` / `useClockSkew()`

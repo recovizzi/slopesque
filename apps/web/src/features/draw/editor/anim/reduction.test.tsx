@@ -4,8 +4,8 @@
 // the cut said, « Image fixe (la première) »; a paste or a drop in the editor becomes an animated layer (the file kept
 // as an asset), the window answered through the store; a still canvas too large takes the first picture.
 import { ANIM_LIMITS, emptyDocument, FULL_PROFILE, projectBytes, type AnimInfo } from '@slopesque/draw';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, test, vi } from 'vitest';
 import { EditorContext } from '../store/context';
 import { storeOf } from '../test/docs';
 import { fakeDecoder } from '../test/anim';
@@ -13,8 +13,6 @@ import { importAnimation } from './import';
 import { ReduceWindow } from './ReduceWindow';
 import { ReductionHost } from './ReductionHost';
 import { admit, reductionLine, type ReductionAnswer, type Refused } from './reduction';
-
-afterEach(cleanup);
 
 const delays = (n: number, ms = 40) => Array.from({ length: n }, () => ms);
 const LONG: AnimInfo = { w: 640, h: 360, delays: delays(212) };

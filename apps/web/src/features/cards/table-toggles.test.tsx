@@ -3,16 +3,14 @@
 // a French name, chosen by a click, out of reach when disabled; a chip, a stack, a card per trump (« sans atout » with
 // its corners empty, « tout atout » with a suit in each). La Coinche's bidding bar on them (CoincheBid.tsx): the
 // markup the e2e reads (data-action, data-v, aria-pressed) and « Annoncer 100 ♥ ».
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup as html } from 'react-dom/server';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Coinche as CO } from '@slopesque/engines';
 import { ChipFace } from './Chip';
 import { ChipStackToggle, ChipToggle, TrumpFace, TrumpToggle } from './TableToggles';
 import { BidForm } from './coinche/CoincheBid';
 import { trumpLabel, valueLabel, valueTone } from './coinche/model';
-
-afterEach(cleanup);
 
 describe('a chip', () => {
   test("the Hold'em's chip: the same drawing as before it moved to the table", () =>

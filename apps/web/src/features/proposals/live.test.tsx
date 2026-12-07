@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The Propositions app live and read (openspec: add-proposals-app): the room's events (a new one on top, a rating in
 // place, a removal), the red dot, the reader and its follow, the chat's request to read one, the delete confirmation.
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
@@ -28,7 +28,6 @@ beforeEach(() => {
   seat();
 });
 afterEach(() => {
-  cleanup();
   closeReader();
   useProposals.getState().reset();
   useStore.setState({ room: null, account: null, conn: 'idle', toasts: [] });

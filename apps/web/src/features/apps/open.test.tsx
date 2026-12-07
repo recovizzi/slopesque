@@ -2,7 +2,7 @@
 // Opening an app with a request (openspec add-draw-app, « API des applications »): the request waits in memory until
 // the app takes it at its mount (once, even under StrictMode), or is taken at once by the app mounted (hidden too); the
 // last one wins; it is dropped when the 6th's confirmation is cancelled and when the app closes; typed per app.
-import { cleanup, render } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { act, StrictMode } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { OpenRequest } from '../browser/open';
@@ -28,7 +28,6 @@ beforeEach(() => {
   useApps.getState().load('http://s|me');
 });
 afterEach(() => {
-  cleanup();
   for (const o of useApps.getState().open) {
     useApps.getState().askClose(o.id);
     useApps.getState().accept();

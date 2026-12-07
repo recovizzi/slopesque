@@ -4,7 +4,7 @@
 // clears the draft; « Modifier » (the apps' request) notes the opening, shows the banner, sets the draft being written
 // aside and gives it back after « Annuler » or « Enregistrer ».
 import type { MemberView, ProposalCardView } from '@slopesque/shared';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { account, roomState } from '../../testing/room';
@@ -66,7 +66,6 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  cleanup();
   useApps.getState().askClose('proposals');
   useApps.getState().accept();
   useProposals.getState().reset();

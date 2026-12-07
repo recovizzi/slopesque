@@ -2,14 +2,12 @@
 // Slider: the value is a button; a click swaps in a number field; Enter or blur commits (clamped, at the step), Escape
 // and a non-number give up; the slider keeps its name and value for assistive technology.
 import { readFileSync } from 'node:fs';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Slider } from '..';
 import { parseSliderValue } from './Slider';
-
-afterEach(cleanup);
 
 function Host({ onChange = () => {}, step }: { onChange?: (n: number) => void; step?: number }) {
   const [v, setV] = useState(12);

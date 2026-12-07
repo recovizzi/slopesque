@@ -3,7 +3,7 @@
 // while the editor has the focus (Entrée on a button stays the button's), the layers' frames entries per profile.
 import { FULL_PROFILE, makeText, type DrawDocument, type EditorProfile } from '@slopesque/draw';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { animated } from '../test/anim';
 import { plus, withRects } from '../test/docs';
 
@@ -12,8 +12,6 @@ vi.mock('../fabric', () => ({ createFabric: () => fake.current!.kit }));
 
 const { DrawEditor } = await import('../DrawEditor');
 const { fakeKit } = await import('../test/fake-engine');
-
-afterEach(cleanup);
 
 function mount(document: DrawDocument, profile: EditorProfile = FULL_PROFILE) {
   fake.current = fakeKit();

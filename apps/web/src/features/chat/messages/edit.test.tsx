@@ -4,7 +4,7 @@
 // the 5 minutes are past, by the one timer of the list; an edited message ends with « (modifié à HH:MM) », its full
 // date in the library's tooltip; a picture taken off with no text left is the grey line « Image retirée ».
 import { EDIT_WINDOW, type MessageView, type RoomState } from '@slopesque/shared';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useStore } from '../../../app/store';
 import { clockTime, fullDateTime } from '../../../lib/moments';
@@ -33,7 +33,6 @@ beforeEach(() => {
   vi.setSystemTime(NOW);
 });
 afterEach(() => {
-  cleanup();
   vi.useRealTimers();
   useStore.setState({ room: null, account: null, clockSkew: 0 });
 });

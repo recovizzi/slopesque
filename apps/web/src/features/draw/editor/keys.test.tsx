@@ -4,8 +4,7 @@
 import { FULL_PROFILE, type EditorProfile } from '@slopesque/draw';
 import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, test } from 'vitest';
-import { cleanup } from '@testing-library/react';
+import { describe, expect, test } from 'vitest';
 import { commandFor, editorOwnsKey, NUDGE_FAR, savesWork, spacePans, type KeyLike } from './keys';
 import { toolsFor } from './tools/registry';
 
@@ -17,8 +16,6 @@ const key = (k: string, mods: Partial<KeyLike> = {}): KeyLike => ({
   altKey: false,
   ...mods,
 });
-
-afterEach(cleanup);
 
 /** The element marked `data-at` in this tree. */
 const inside = (tree: ReactNode) => render(tree).container.querySelector('[data-at]');

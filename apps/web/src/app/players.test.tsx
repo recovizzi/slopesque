@@ -2,14 +2,13 @@
 // The room's players (players.ts): « Toi » for me, a name or a fallback, one fallback hue; the hook follows the store.
 import type { MemberView } from '@slopesque/shared';
 import { hueColor } from '@slopesque/engines';
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { DEFAULT_HUE, players, usePlayers } from './players';
 import { useStore } from './store';
 import { account, roomState } from '../testing/room';
 
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null });
 });
 

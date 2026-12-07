@@ -3,7 +3,7 @@
 // animation et fond », « API des applications »), over projects in memory: the cards (most recently opened first, the
 // orange deletion, the Animation badge), a blank page made with its format, « Animation » and background, the 11th
 // project that asks first (never silent), the cards' « ⋯ », a pasted picture, and a request from another app taken.
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { emptyDocument, type DrawDocument } from '@slopesque/draw';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -75,7 +75,6 @@ beforeEach(() => {
   useApps.getState().load(`http://s|${scope}`);
 });
 afterEach(() => {
-  cleanup();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });

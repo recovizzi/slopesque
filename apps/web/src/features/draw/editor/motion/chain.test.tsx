@@ -3,17 +3,15 @@
 // before's length proposed; 10 frames after the « Fin » of a 10-frame ballon add 10 frames to the strip, the steps
 // « Début | 2 | Fin », the editor on the new « Fin »; one step; the length in seconds (its unit clicked: converted at
 // the evolution's rate, recalled beside it); greyed at 8 steps with its reason.
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { framesOf, FULL_PROFILE } from '@slopesque/draw';
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { EditorContext } from '../store/context';
 import { frameIndexOf, levelDoc } from '../store/levels';
 import { storeOf } from '../test/docs';
 import { evolving } from '../test/levels';
 import { chainWords } from './ChainWindow';
 import { MotionParts } from './MotionParts';
-
-afterEach(cleanup);
 
 function ballon() {
   const e = evolving(10);

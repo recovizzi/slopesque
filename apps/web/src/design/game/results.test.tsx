@@ -1,15 +1,13 @@
 // @vitest-environment happy-dom
 // The game pieces (2): the results' markup (the card games' classes, the points written once), what comes next for
 // the host and for the others, an announcement, the rules window (Escape closes it, the focus goes back).
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { renderToStaticMarkup as html } from 'react-dom/server';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Announce, Badge, HostNext, ResultsPanel, ResultSteps, RulesModal, RulesSection, ScoreRow } from '..';
 import { pointsText } from './ResultsPanel';
-
-afterEach(cleanup);
 
 describe('results', () => {
   test('a panel: its title, its note, its rows in a list, then its footer', () => {

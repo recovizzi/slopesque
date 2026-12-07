@@ -4,7 +4,7 @@
 // with the picture, the angle shown, « Image de Léa » and the return path « Répondre à Léa avec ce dessin » — which
 // sends the drawing as a chat picture in reply to that message, or says why not (the message gone, another room).
 import type { MessageView } from '@slopesque/shared';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { DrawRequest } from '../../draw/app/request';
@@ -96,7 +96,6 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  cleanup();
   vi.unstubAllGlobals();
   useStore.setState({ room: null, account: null, viewer: null, toasts: [] });
 });

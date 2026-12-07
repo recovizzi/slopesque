@@ -12,7 +12,7 @@ import {
   type DrawDocument,
   type EditorProfile,
 } from '@slopesque/draw';
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { EditorContext } from '../store/context';
 import { frameDoc, frameIndexOf, levelDoc } from '../store/levels';
 import type { EditorStore } from '../store/store';
@@ -21,8 +21,6 @@ import { plus, storeOf } from '../test/docs';
 import { evolving } from '../test/levels';
 import { Banner } from './Banner';
 import { BetweenChip } from './BetweenChip';
-
-afterEach(cleanup);
 
 const on = (store: EditorStore, frame: string) =>
   act(() => store.getState().set({ frame, frameKeys: { a: frame, b: frame } }));

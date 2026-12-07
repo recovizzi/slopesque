@@ -4,7 +4,7 @@
 // card, « Afficher quand même » asking the access then opening it again, and without it once given; an http address
 // opened in https first, then in http, then the card saying both failed. The failure card's variants. Précédent and
 // Suivant with the tracking: a link stacked, a replacement not, the tab's own Back followed, a link's failure stacked.
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { act } from 'react';
 import { afterAll, afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -81,7 +81,6 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  cleanup();
   useApps.getState().askClose('web');
   useApps.getState().accept();
 });

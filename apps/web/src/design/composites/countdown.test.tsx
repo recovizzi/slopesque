@@ -6,7 +6,6 @@ import { Countdown, Elapsed } from '..';
 
 beforeEach(() => vi.useFakeTimers({ now: new Date('2026-11-27T12:00:00Z') }));
 afterEach(() => {
-  cleanup();
   vi.useRealTimers();
 });
 const tick = (ms: number) => act(() => void vi.advanceTimersByTime(ms));

@@ -2,13 +2,11 @@
 // The pieces the other tests leave out: Dot, Select, Who, RichText, Drawer and DrawerBody (their markup), HoverTip (the
 // names of a [data-names] in its tip while hovered; a [data-tip] focused with the keyboard), ImageGrid (pick a picture,
 // remove one).
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup as html } from 'react-dom/server';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Dot, Drawer, DrawerBody, HoverTip, ImageGrid, Presence, RichText, Select, Timestamp, Who } from '.';
-
-afterEach(cleanup);
 
 describe('markup', () => {
   test('Dot: its colour and size', () => {

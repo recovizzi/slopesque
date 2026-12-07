@@ -3,13 +3,11 @@
 // start as parts of the area; none while everything fits), the area's ref and attributes on the scrolling element, the
 // bar hidden from the reader; the thumb dragged (the scroll follows the pointer), a page on the track, grown near the
 // pointer and while dragged.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { ScrollArea } from '..';
 import { dragScroll, pageToward, thumbOf } from './ScrollArea';
-
-afterEach(cleanup);
 
 const sizes = (w: number, cw: number, h: number, ch: number, left = 0, top = 0) => ({
   scrollWidth: w,

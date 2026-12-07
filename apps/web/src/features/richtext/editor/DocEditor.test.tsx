@@ -5,7 +5,7 @@
 // reason first, the preview in the profile's words, the handle (final, reason, clear, flush, isBlank), and the draft
 // kept where the host says (read at mount, kept a moment after a change, at once on flush, clear and unmount).
 import type { RichDoc } from '@slopesque/shared';
-import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { account, member, roomState } from '../../../testing/room';
@@ -91,7 +91,6 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  cleanup();
   closeReader();
   vi.useRealTimers();
   useStore.setState({ room: null, account: null, conn: 'idle' });

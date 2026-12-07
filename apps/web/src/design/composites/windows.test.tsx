@@ -2,13 +2,11 @@
 // The windows of the library and the keyboard (openspec ui-library, « Accessibilité des composants », « Confirmation
 // d'une action risquée »): a Modal's focus (first control, kept inside, back to its trigger), its sizes; ConfirmDialog
 // (confirm, cancel, Escape); a Menu's arrows and side; Floating's surface (.pop).
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Button, ConfirmDialog, Field, Floating, Menu, MenuItem, Modal, ModalButtons, TextInput } from '..';
-
-afterEach(cleanup);
 
 /** A button that opens a window holding `children`; the window closes by its onClose. */
 function Opener({ children }: { children: (close: () => void) => React.ReactNode }) {

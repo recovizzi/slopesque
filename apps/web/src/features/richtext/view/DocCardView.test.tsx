@@ -4,7 +4,7 @@
 // when it begins with a table; nothing of the body when the document has neither text nor picture.
 import type { DocPicture, RichDoc } from '@slopesque/shared';
 import { cleanup, fireEvent, render } from '@testing-library/react';
-import { afterEach, expect, test } from 'vitest';
+import { expect, test } from 'vitest';
 import { DocCardView } from './DocCardView';
 import type { DocContext } from './DocInline';
 
@@ -29,8 +29,6 @@ const card = (doc: RichDoc, pics = pictures) =>
       actions={<span className="action-mark">Lire</span>}
     />,
   ).container.querySelector('.rt-card')!;
-
-afterEach(cleanup);
 
 test('the head and the actions of its host, the first lines, the thumbnail', () => {
   const doc = {

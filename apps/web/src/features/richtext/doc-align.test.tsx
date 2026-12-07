@@ -3,7 +3,7 @@
 // et raccourcis », « Tableaux », « Aperçu »): a centred paragraph and a heading on the right (their class), a cell on
 // the right and a merged cell in the middle (theirs); a link of the preview opens the chat's link menu, no tab at once.
 import type { RichDoc, RoomState } from '@slopesque/shared';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { useStore } from '../../app/store';
 import { DocReaderHost } from './reader/DocReader';
@@ -55,7 +55,6 @@ const doc: RichDoc = {
 };
 
 afterEach(() => {
-  cleanup();
   closeReader();
   vi.restoreAllMocks();
   useStore.setState({ room: null, account: null });

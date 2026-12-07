@@ -2,14 +2,12 @@
 // A layer's span bar: its two handles dragged (one step for the drag, undone as one) or moved by ← / →, never a
 // discontinuous span; a span with no frame left flagged; no bar for the animated layer or in a still document.
 import { spanIndices } from '@slopesque/draw';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, test } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, test } from 'vitest';
 import { EditorContext, useDoc } from '../store/context';
 import { animated } from '../test/anim';
 import { plus, storeOf, withRects } from '../test/docs';
 import { SpanBar } from './SpanBar';
-
-afterEach(cleanup);
 
 /** The row: the layer read from the store, as the layers panel does. */
 function Row({ id }: { id: string }) {

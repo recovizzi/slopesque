@@ -4,7 +4,7 @@
 // ReaderFrame —, starts afresh for another key, renders nothing for a source not registered, and fades out then
 // closes as before.
 import type { RichDoc } from '@slopesque/shared';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { useStore } from '../../../app/store';
@@ -54,7 +54,6 @@ beforeEach(() => {
   useStore.setState({ account: account({ id: 'lea', name: 'Léa' }) });
 });
 afterEach(() => {
-  cleanup();
   closeReader();
   useStore.setState({ account: null });
 });

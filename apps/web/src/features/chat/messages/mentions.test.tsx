@@ -40,7 +40,6 @@ function seed(members: MemberView[], messages: MessageView[]) {
   useStore.setState({ account: account({ id: 'hugo', name: 'Hugo' }), room: roomState(room) });
 }
 afterEach(() => {
-  cleanup();
   useStore.setState({ room: null, account: null });
 });
 

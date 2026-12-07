@@ -2,9 +2,9 @@
 // The Paquets de cartes app (openspec: add-decks-app): Classique first, my creations as piles, the counter and the
 // limit, a new set created and opened, a deletion asked first; the host's lists in « Partie » and the others' reading.
 import type { DeckView, RoomDeckView } from '@slopesque/shared';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const calls: [string, unknown][] = [];
 let mine: DeckView[] = [],
@@ -53,7 +53,6 @@ beforeEach(() => {
   useDecks.setState({ list: null, error: '' });
   useStore.setState({ conn: 'ok', account: { id: 'me', name: 'Hugo' } as never });
 });
-afterEach(cleanup);
 
 describe('the app', () => {
   test('Classique first, my sets, the counter; a new set created and opened', async () => {

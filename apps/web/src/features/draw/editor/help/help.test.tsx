@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 // The help: its sections follow the profile (the tools of the registry, the parts it has), the shortcuts are generated
 // from the registry and the editor's commands and held to what the editor does with a key, the examples are drawn.
-import { render, cleanup, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { FULL_PROFILE, type EditorProfile } from '@slopesque/draw';
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { commandFor } from '../keys';
 import { HelpWindow } from '../overlay/HelpWindow';
 import { EditorContext } from '../store/context';
@@ -12,8 +12,6 @@ import { toolsFor } from '../tools/registry';
 import { Combines, EraserExample, MixExample, PointKinds, RangeExample } from './figures';
 import { EasesExample, SpinExample, TrajectoryExample } from './motion-figures';
 import { SHORTCUTS, shortcutGroups } from './shortcuts';
-
-afterEach(cleanup);
 
 const BARE: EditorProfile = {
   ...FULL_PROFILE,

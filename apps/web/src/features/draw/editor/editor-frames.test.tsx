@@ -3,8 +3,8 @@
 // frame view — an evolving layer at its state there, again at each frame —, a gesture's turn reaches the evolution,
 // and a gesture the funnel leaves unchanged is shown again (the objects go back).
 import { FULL_PROFILE, setLocked, updateLayer, withMotion, type DrawDocument, type Layer } from '@slopesque/draw';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { act, fireEvent, render } from '@testing-library/react';
+import { describe, expect, test, vi } from 'vitest';
 import { fakeKit } from './test/fake-engine';
 import { withRects } from './test/docs';
 import { evolving } from './test/levels';
@@ -13,8 +13,6 @@ const fake = vi.hoisted(() => ({ current: null as ReturnType<typeof import('./te
 vi.mock('./fabric', () => ({ createFabric: () => fake.current!.kit }));
 
 const { DrawEditor } = await import('./DrawEditor');
-
-afterEach(cleanup);
 
 function mount(document: DrawDocument) {
   fake.current = fakeKit();

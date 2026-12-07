@@ -11,8 +11,6 @@ import { Button, Icon, IconButton, Segmented, Toolbar, type IconName } from '..'
 import { DRAW_ICONS } from '../primitives/icons-draw';
 import { ICONS } from '../primitives/icons';
 
-afterEach(cleanup);
-
 describe('the Dessin icons', () => {
   test('all of them in the registry, drawn in the text colour', () => {
     expect(Object.keys(DRAW_ICONS)).toHaveLength(57);

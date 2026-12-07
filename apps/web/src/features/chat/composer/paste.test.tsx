@@ -3,7 +3,7 @@
 // champ »): the same as a dropped file (the upload panel, its refusals named by format); a text pasted stays a text;
 // while editing a message, refused by the note of a dropped one.
 import type { MessageView } from '@slopesque/shared';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { chatField, valueOf } from './field.testing';
 import { account, member, roomState } from '../../../testing/room';
@@ -45,7 +45,6 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  cleanup();
   localStorage.clear();
   useStore.setState({ room: null, account: null, note: '' });
 });

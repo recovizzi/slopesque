@@ -2,13 +2,12 @@
 // The pieces the Stickers et emoji app added to the library (openspec add-stickers-app): a window's buttons one under
 // the other when they don't hold on a row (ui-library, « Boutons d'une fenêtre empilés à l'étroit »), measured as a
 // row; an ImageGrid's captions, its « GIF » badge, its texts per item; a MenuItem of a set, ticked.
-import { cleanup, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Button, ConfirmDialog, ImageGrid, Menu, MenuItem, ModalButtons } from '..';
 
 afterEach(() => {
-  cleanup();
   vi.restoreAllMocks();
 });
 
