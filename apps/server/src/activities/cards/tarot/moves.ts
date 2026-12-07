@@ -1,6 +1,6 @@
 // A Tarot move by the rules (a bid, the call of a King, the écart, a card), what the rules say when they refuse it,
 // and a robot's simplest move on its seat's view (the engines' bots): what a robot plays when the rules refuse its own.
-import { Tarot } from '@slopesque/engines';
+import { Tarot, TarotAI } from '@slopesque/engines';
 
 export type Act = { bid: Tarot.Bid } | { call: string } | { discard: Tarot.TCard[] } | { play: Tarot.TCard };
 
@@ -28,9 +28,5 @@ export function refused(t: Tarot.Tarot, act: Act) {
 
 /** The simplest robot's move for this seat, on its view (at the écart, the seat is the taker's). */
 export function simplest(t: Tarot.Tarot, seat: string): Act {
-  const view = Tarot.tarotView(t, seat);
-  if (t.phase === 'bid') return { bid: Tarot.botBid(view, seat) };
-  if (t.phase === 'call') return { call: Tarot.botCall(view) };
-  if (t.phase === 'dog') return { discard: Tarot.botDiscard(view) };
-  return { play: Tarot.botPlay(view, seat) };
+  return TarotAI.simplest(Tarot.tarotView(t, seat), seat);
 }

@@ -7,7 +7,7 @@ import { HOLDEM_GAME } from './cards/holdem.js';
 import { TAROT_GAME } from './cards/tarot.js';
 import { TDC_GAME } from './cards/tdc.js';
 import { CARD_GAME_KEYS, CARD_GAME_NAMES, CARD_PLAYERS, type CardGameKey, type CardsView } from './cards/table.js';
-import { keysOf, literals, same } from './common.js';
+import { keysOf, literals, roomKey, rowId, same, uuid } from './common.js';
 import { DISK_MODE_NAMES, DISK_MODES, type DiskMode, type DiskView } from './disk.js';
 import type { WheelView } from './wheel.js';
 
@@ -105,7 +105,7 @@ export const activityChoice = z.discriminatedUnion('activity', [
 export type ActivityChoice = z.infer<typeof activityChoice>;
 same<ActivityChoice['activity'], (typeof ACTIVITIES)[number]>(true); // one variant per activity of the catalogue
 same<Extract<ActivityChoice, { activity: 'cards' }>['cardGame'], CardGameKey>(true); // one variant per card game
-/** The activities the V1 can play now (grows with the milestones): all of them. */
+/** The activities the room can play now: all of them. */
 export const READY_ACTIVITIES: ActivityChoice['activity'][] = [...ACTIVITIES];
 /** The cards with this game, at this number of players (one of its seats; null: the table's, unchanged). */
 export const cardsChoice = (game: CardGameKey, players: number | null = null) =>
@@ -150,9 +150,9 @@ export function choiceLabel(c: ActivityChoice) {
 export type SequencedEvent = RoomEvent & { seq: number };
 
 export const roomIntents = {
-  'room:check': z.object({ key: z.string().max(16) }),
+  'room:check': z.object({ key: roomKey }),
   // after: the last message the device kept (only what follows is sent: ChatPage.since); null: none kept
-  'room:join': z.object({ key: z.string().max(16), after: z.number().int().nonnegative().nullable() }),
+  'room:join': z.object({ key: roomKey, after: z.number().int().nonnegative().nullable() }),
   'room:leave': z.object({}),
   'profile:update': z.object({
     name: z.string().trim().max(20).optional(),
@@ -160,16 +160,16 @@ export const roomIntents = {
     quick: z.string().max(32).nullable().optional(),
   }),
   'rooms:save': z.object({
-    rooms: z.array(z.object({ key: z.string().max(16), name: z.string().max(40), pending: z.boolean() })).max(100),
+    rooms: z.array(z.object({ key: roomKey, name: z.string().max(40), pending: z.boolean() })).max(100),
   }),
   'account:find': z.object({ code: z.string().max(64), resume: z.boolean() }), // resume: taking an account back (its wrong codes count)
   'account:renew': z.object({ code: z.string().max(64) }),
-  'host:give': z.object({ to: z.string().uuid() }),
-  'vote:cast': z.object({ id: z.number().int().positive(), yes: z.boolean() }),
+  'host:give': z.object({ to: uuid }),
+  'vote:cast': z.object({ id: rowId, yes: z.boolean() }),
   'host:ask': z.object({}),
   'activity:choose': z.object({ choice: activityChoice }),
   'credit:give': z.object({
-    to: z.string().uuid(),
+    to: uuid,
     delta: z
       .number()
       .int()

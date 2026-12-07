@@ -10,6 +10,7 @@ import {
   type RoomState,
 } from '@slopesque/shared';
 import type { IconName } from '../../design';
+import { voteOf } from '../chat/model';
 
 type Activity = RoomState['activity']['activity'];
 /** What of the room's state this reads (a RoomState is one). */
@@ -45,13 +46,6 @@ export function activityLabel(room: Pick<RoomLike, 'activity' | 'cards'>): strin
   return game === 'coinche' ? CARD_GAME_NAMES.coinche : `${CARD_GAME_NAMES[game]} à ${room.cards.players}`;
 }
 
-interface OpenVote {
-  voters?: string[];
-  yes?: string[];
-  no?: string[];
-  result?: string;
-}
-
 /** Why the room needs me (null: it doesn't): my turn at the table, a vote I can still cast, a mention unread
  *  (`mentioned`: the chat's unread badge is blue — under the device's notification setting). */
 export function roomCall(room: RoomLike, mentioned: boolean): string | null {
@@ -61,8 +55,8 @@ export function roomCall(room: RoomLike, mentioned: boolean): string | null {
     if (seat && view?.turn === seat) return 'à toi de jouer';
   }
   const vote = room.chat.messages.some(m => {
-    const v = m.kind === 'vote' ? (m.data?.vote as OpenVote | undefined) : undefined;
-    return !!v && !v.result && !!v.voters?.includes(room.me) && !v.yes?.includes(room.me) && !v.no?.includes(room.me);
+    const v = voteOf(m);
+    return !!v && !v.result && v.voters.includes(room.me) && !v.yes.includes(room.me) && !v.no.includes(room.me);
   });
   if (vote) return 'un vote t’attend';
   return mentioned ? 'on te mentionne' : null;

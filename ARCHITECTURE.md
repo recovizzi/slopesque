@@ -20,7 +20,8 @@ Une règle de jeu vit dans `packages/engines` (pure, testée) ; le serveur l'app
 l'affiche. Le protocole ne bouge qu'avec `packages/shared`, des deux côtés à la fois.
 
 **Sens des dépendances** : `engines` ← `shared` ← `draw` ← `apps/*`. `packages/engines` ne dépend d'aucun paquet du
-dépôt ; `packages/shared` dépend de `packages/engines` (des types pour les vues, et quelques valeurs : `KEY_ALPHABET`, `Holdem.STACKS` / `EVERY`, `Coinche.TARGETS` / `VALUES` / `CAPOT` / `TRUMPS`, `Bots.LEVELS`) ;
+dépôt ; `packages/shared` dépend de `packages/engines` (des types pour les vues, et quelques valeurs : `KEY_ALPHABET`, `Holdem.STACKS` / `EVERY`, `Coinche.TARGETS` / `VALUES` / `CAPOT` / `TRUMPS`, `Bots.LEVELS`, `BotNames.COUNT` / `problems`, `Proposals.RATING_MAX`, les catalogues du Sondage, de la Roulette et du Tarot) ;
+`shared` expose aussi `@slopesque/shared/syntax` (la syntaxe du texte : `EMOJI_NAME`, `mapDocInlines`…, hors de l'export racine) ;
 `packages/draw` dépend de `packages/shared` (les formes des cartes, `CARD_SHAPES`, pour les formats Atout et Dos),
 de zod et de perfect-freehand ; les applications (`apps/*`) dépendent de `packages/shared`, de `packages/engines` et,
 pour le web, de `packages/draw`. Jamais dans l'autre sens.
@@ -56,7 +57,9 @@ de plus pour un nouveau consommateur s'ajoute à sa ligne, et ce que personne n'
 **Les moteurs, ce qu'ils partagent** (`packages/engines/src`) : `deck.ts` (`Suit`, `DealMode`, `shuffle`, `cut`,
 `SUIT_NAME`, `rankLabel` / `rankName` avec les rangs en plus de chaque jeu, `cardFromId`) pour tous les jeux de cartes ;
 `ai-levels.ts` (`Level`, `LEVELS`, `Rng`) pour les robots. Un jeu = `<jeu>.ts` (l'entrée, ce que l'espace de noms
-exporte) + `<jeu>/` (règles) ; ses robots = `<jeu>-ai.ts` (la décision) + `<jeu>-ai/` (mémoire, règles, simulation…).
+exporte) + `<jeu>/` (règles) ; ses robots = `<jeu>-ai.ts` (la décision) + `<jeu>-ai/` (mémoire, règles, simulation…
+; le Tarot : `tarot-ai/simplest.ts`, les robots les plus simples). Exceptions d'un seul fichier, sans dossier : Trou du cul (`tdc.ts`),
+`disk.ts` (exporté comme espace de noms `Disk`), `poll.ts`, `wheel.ts`, `proposals.ts`, `table.ts`. Le hasard commun : `random.ts`.
 
 ## Serveur (`apps/server/src`)
 
@@ -218,14 +221,14 @@ Ni le noyau (`rooms/`, `realtime/`), ni la table commune, ni `CardsActivity` ne 
 
 1. dans son domaine du protocole, le réglage ajouté à ceux de la table, et au besoin un champ envoyé avec la table
    quel que soit le jeu joué :
-   `declare module './table.js' { interface CardTableSettings { <réglage>?: … } interface CardsTableView { … } }` ;
+   `declare module './table.js' { interface CardTableSettings { <réglage>: … } interface CardsTableView { … } }` ;
    son intention pour le changer (`<jeu>:<réglage>`, réservée à l'hôte) ;
-2. son service le lit (`rt.slots.cards.settings.<réglage> ?? <défaut>`) et l'écrit
+2. son service le lit (`rt.slots.cards.settings.<réglage>`, toujours présent : le défaut est posé à la création de la table, jamais par un `??`) et l'écrit
    (`requireHost`, puis `this.table.saveSettings(rt, { <réglage>: … })` : gardé dans les règles du salon avec les
    autres, envoyé tel quel dans `settings`) ; un champ de la vue, il le renvoie depuis sa `view` (la Coinche : `next`,
    null hors de son jeu) ;
-3. un jeu qui se distribue « à l'ancienne » déclare `dealMode?: DealMode` dans `CardTableSettings` et
-   `classicDeal = true` dans son service, et lit `settings.dealMode ?? 'random'` à chaque donne.
+3. un jeu qui se distribue « à l'ancienne » déclare `dealMode: DealMode` dans `CardTableSettings` et
+   `classicDeal = true` dans son service, et lit `settings.dealMode` à chaque donne.
 
 La table commune et son protocole (`cards/table.ts`) ne changent pas : ils ne connaissent que les places, le niveau
 des robots et `CardTableSettings`.

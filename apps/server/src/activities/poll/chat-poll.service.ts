@@ -19,7 +19,6 @@ import { RoomMembers } from '../../rooms/room-members.service.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
-import { validAnswer } from './answers.js';
 import { PollDrafts } from './poll-drafts.service.js';
 
 /** The pause before a chat poll whose closing failed is closed again. */
@@ -100,7 +99,7 @@ export class ChatPolls implements OnApplicationBootstrap, OnModuleDestroy {
     const e = this.of(rt, id);
     if (!e || e.cp.closed) throw new UserError('Ce sondage est fermé.');
     if (me in e.cp.answers) throw new UserError('Tu as déjà répondu.');
-    if (!validAnswer(e.cp.poll, answer)) throw new UserError('Réponse invalide.');
+    if (!Poll.validAnswer(e.cp.poll, answer)) throw new UserError('Réponse invalide.');
     e.cp.answers[me] = answer;
     await this.save(id, e);
     if (everyoneAnswered(await this.members.active(rt), e.cp.answers)) await this.close(id);

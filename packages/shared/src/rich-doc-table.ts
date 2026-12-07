@@ -1,7 +1,7 @@
 // A Texte riche table's grid (openspec: add-richtext-app, design decision 11), as prosemirror-tables builds it
 // (TableMap): each cell set at the first free place of its row, over `rowspan` × `colspan`. Whole when no cell
 // overlaps another or reaches past the last row, and every row is as wide as the others; 8 columns and 40 rows at most.
-// Pure (rich-doc.test.ts).
+// Pure (rich-doc-table.test.ts).
 import { RICH_DOC_LIMITS, type DocTable } from './rich-doc.js';
 
 const L = RICH_DOC_LIMITS;

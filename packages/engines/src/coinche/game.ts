@@ -1,8 +1,9 @@
+// Coinche game: the new game and deal, the bidding (what a seat may say, bid, coinche, surcoinche) and the start of the play.
 import { cut, shuffle, type DealMode } from '../deck.js';
 import { deck, sortHand } from './cards.js';
 import { winner } from './play.js';
 import { next, team } from './seats.js';
-import { CAPOT, TRUMPS, VALUES, isSuit, type CCard, type CPlay, type Coinche, type Say } from './types.js';
+import { CAPOT, TRUMPS, VALUES, isSuit, type CCard, type CPlay, type Coinche, type Say, type Trump } from './types.js';
 
 /** A new game (scores at 0): the dealer is the last seat, the first one speaks. */
 export const newGame = (seats: string[], target = 1000, now = Date.now()): Coinche =>
@@ -69,7 +70,7 @@ function dealt<C extends Pick<Coinche, 'seats' | 'dealer' | 'deal'> & Partial<Co
 /** The last deal's cards as they lie on the table at its end (« classic » deal): each team's tricks in the order they
  *  were taken, the bidders' first; after four passes, the hands thrown in as held. Null before the first deal. */
 function gathered(c: Coinche): CCard[] | null {
-  const tricks = allTricks(c);
+  const tricks = tricksInOrder(c);
   if (tricks.length === 8) {
     const first = c.contract ? team(c, c.contract.by) : 0;
     const pile = [first, 1 - first].flatMap(t =>
@@ -81,7 +82,7 @@ function gathered(c: Coinche): CCard[] | null {
   return hands.length === 32 && hands.every(x => x.r > 0) ? hands : null;
 }
 /** The tricks in the order they were taken. */
-function allTricks(c: Pick<Coinche, 'winners' | 'tricks'>): CPlay[][] {
+export function tricksInOrder(c: Pick<Coinche, 'winners' | 'tricks'>): CPlay[][] {
   const seen: Record<string, number> = {};
   return (c.winners ?? []).map(w => {
     const k = seen[w] ?? 0;
@@ -154,19 +155,22 @@ export function bid(c: Coinche, s: string, say: Say) {
   return false;
 }
 
+/** Who holds the King and the Queen of the trump suit (the belote); nobody at SA and TA, which have none. */
+export function beloteHolder(seats: readonly string[], hands: Record<string, CCard[]>, trump: Trump): string | null {
+  if (!isSuit(trump)) return null;
+  return (
+    seats.find(
+      s => hands[s]!.some(x => x.s === trump && x.r === 13) && hands[s]!.some(x => x.s === trump && x.r === 12),
+    ) ?? null
+  );
+}
+
 function startPlay(c: Coinche) {
   const trump = c.contract!.suit;
   c.phase = 'play';
   c.turn = next(c, c.dealer);
   c.answer = [];
   for (const s of c.seats) c.hands[s] = sortHand(c.hands[s]!, trump);
-  c.belote = {
-    by: isSuit(trump)
-      ? (c.seats.find(
-          s => c.hands[s]!.some(x => x.s === trump && x.r === 13) && c.hands[s]!.some(x => x.s === trump && x.r === 12),
-        ) ?? null)
-      : null,
-    said: 0,
-  }; // no belote at SA, TA
+  c.belote = { by: beloteHolder(c.seats, c.hands, trump), said: 0 };
   return true;
 }

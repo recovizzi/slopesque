@@ -1,8 +1,8 @@
 // The chat's commands (openspec: chat-activity, Commandes du chat), in the order of the « / » list. A command is added
 // here, in its own file (registry.ts says what it declares); nothing else lists them.
-import type { Vote } from '@slopesque/engines';
 import type { MessageView, RoomState } from '@slopesque/shared';
 import type { Suggestion } from '../../../lib/emoji';
+import { openVote } from '../model';
 import { activity } from './activity';
 import { apps } from './apps';
 import { credit } from './credit';
@@ -17,8 +17,7 @@ export { screamEmoji } from './effect';
 export const COMMANDS: readonly registry.Command[] = [activity, apps, host, credit, kick, effect];
 
 /** A vote is running in the chat (its card has no result yet): another can't start (the server's Votes.launch). */
-export const voteRunning = (messages: readonly MessageView[]) =>
-  messages.some(m => m.kind === 'vote' && !(m.data?.vote as Vote | undefined)?.result);
+export const voteRunning = (messages: readonly MessageView[]) => !!openVote(messages);
 
 /** What the commands read of the room, for me, at the server's time `now` (openspec: update-chat-commands, decision
  *  10). */

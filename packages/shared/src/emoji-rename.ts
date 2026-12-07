@@ -2,10 +2,11 @@
 // messages, `:old:` becoming `:new:`, read as the chat reads them (CUSTOM_CODE, left to right, as lib/rich-text.ts
 // does) — never inside a protected range: a mention (`data.mentions`) or a name a system line keeps as plain text
 // (`data.literal`: « Léa a renommé :ouf: en :pfiou: » names the emoji literally, never its picture, decision 6). The
-// ranges after a rewritten name move with it. No import: pure.
+// ranges after a rewritten name move with it. Pure.
+import { emojiCodes } from './syntax.js';
 
 /** A custom emoji's name, as the chat reads `:name:` in a text (lib/rich-text.ts, the protocol's emoji names). */
-const CUSTOM_CODE = /:([a-z0-9_]{2,24}):/g;
+const CUSTOM_CODE = emojiCodes();
 
 /** A range of a message's text: `text.slice(at, at + len)`. */
 export interface TextRange {

@@ -10,6 +10,7 @@ import { request } from '../../app/net';
 import { useStore } from '../../app/store';
 import { CoincheRules } from './coinche/CoincheRules';
 import { CoincheTable } from './coinche/CoincheTable';
+import { openVote } from '../chat/model';
 import { nextDeal } from './coinche/model';
 import { HoldemRules } from './holdem/HoldemRules';
 import { HoldemTable } from './holdem/HoldemTable';
@@ -42,9 +43,7 @@ export function CardsStage() {
   const who = useMemo(() => seatWho(c.seats, members, me), [c.seats, members, me]);
   const mySeat = c.seats.find(s => s.user === me)?.id ?? '',
     host = room.hostId === me;
-  const voting = room.chat.messages.some(
-    m => m.kind === 'vote' && !(m.data?.vote as { result?: string } | undefined)?.result,
-  );
+  const voting = !!openVote(room.chat.messages);
   const late = c.late && c.late.seat !== mySeat ? { seat: c.late.seat, secs: c.late.secs, vote: voting } : null;
   // my wait for a seat: the bar of every table says it, « Ne plus attendre » (table:leave)
   const note = waitNote(c, me, !!(t || tarot || holdem || coinche)),

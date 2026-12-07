@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Poll, Wheel } from './index.js';
+import { Poll } from './index.js';
 
 describe('Sondage', () => {
   it('a point moved by the arrow keys: from the centre, along the slider, never out of the shape', () => {
@@ -13,7 +13,7 @@ describe('Sondage', () => {
     let q = Poll.nudge(3, null, 0, 1);
     for (let i = 0; i < 20; i++) q = Poll.nudge(3, q, 0, 1);
     expect(q[1]).toBeCloseTo(0.5, 2); // the triangle's bottom edge
-    expect(Poll.fromSvg(3, 150 + 64 * q[0], 98 + 64 * q[1] - 0.1)).not.toBeNull();
+    expect(Poll.inside([q[0], q[1] - 0.1 / 64], Poll.corners(3))).toBe(true);
   });
   it('the minimum of votes: half of the players online rounded up, at most the members, at least 1', () => {
     expect(Poll.minVotes(null, 5, 6)).toBe(3);
@@ -52,30 +52,27 @@ describe('Sondage', () => {
     expect(Poll.shares(cs[0]!, cs)[0]).toBeCloseTo(1);
     expect(Poll.shares([0, 0], cs).map(v => Math.round(v * 100))).toEqual([25, 25, 25, 25]);
   });
-});
-
-describe('Roulette', () => {
-  it('propositions without weight share what is left of 100; over 100 is refused', () => {
-    const items = [
-      { label: 'Pizza', weight: '50' },
-      { label: 'Sushi', weight: '' },
-      { label: 'Tacos', weight: '' },
-    ];
-    expect(Wheel.shares(items).map(Math.round)).toEqual([50, 25, 25]);
-    expect(
-      Wheel.problem([
-        { label: 'A', weight: '80' },
-        { label: 'B', weight: '30' },
-      ]),
-    ).toBe('over');
-  });
-  it('the winner is the sector under the drawn angle', () => {
-    expect(Wheel.sectorAt([50, 25, 25], 10)).toBe(0);
-    expect(Wheel.sectorAt([50, 25, 25], 200)).toBe(1);
-    const s = Wheel.draw([
-      { label: 'A', weight: '' },
-      { label: 'B', weight: '' },
-    ]);
-    expect(s.winner).toBe(Wheel.sectorAt(s.shares, s.angle));
+  describe('validAnswer', () => {
+    const choices = { kind: 'choices' as const, choices: ['a', 'b', 'c'] };
+    it('takes an index of the list for the defined choices', () => {
+      expect([0, 2].map(i => Poll.validAnswer(choices, i))).toEqual([true, true]);
+      expect([3, 'a', [0, 0]].map(a => Poll.validAnswer(choices, a as Poll.PollAnswer))).toEqual([false, false, false]);
+    });
+    it('takes a text for the free answers, and nothing else', () => {
+      const free = { kind: 'free' as const, choices: [] };
+      expect(Poll.validAnswer(free, 'tacos')).toBe(true);
+      expect(Poll.validAnswer(free, 1)).toBe(false);
+    });
+    it('takes a point of the gradient: within 1.01 of the centre, on the line from its start for two propositions', () => {
+      const flat = { kind: 'gradient' as const, choices: ['a', 'b'] },
+        shape = { kind: 'gradient' as const, choices: ['a', 'b', 'c'] };
+      expect(Poll.validAnswer(flat, [0.5, 0])).toBe(true);
+      expect(Poll.validAnswer(flat, [0.5, 0.2])).toBe(false);
+      expect(Poll.validAnswer(flat, [-0.1, 0])).toBe(false);
+      expect(Poll.validAnswer(shape, [-0.4, 0.3])).toBe(true);
+      expect(Poll.validAnswer(shape, [1.5, 0])).toBe(false);
+      expect(Poll.validAnswer(shape, [NaN, 0])).toBe(false);
+      expect(Poll.validAnswer(shape, 0)).toBe(false);
+    });
   });
 });

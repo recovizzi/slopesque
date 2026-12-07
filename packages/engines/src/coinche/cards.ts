@@ -1,3 +1,4 @@
+// Coinche cards: the 32-card deck, the power and the points of each card by trump, the hand's order, the names.
 import {
   SUIT_NAME,
   SUIT_SIGN,

@@ -5,6 +5,7 @@
 // creation: it is the absence of a choice (null).
 import { BotNames } from '@slopesque/engines';
 import { z } from 'zod';
+import { uuid } from './common.js';
 
 /** A player's creations at most, trump sets, backs and robots' names together. */
 export const DECK_LIMIT = 10;
@@ -89,7 +90,6 @@ declare module './cards/table.js' {
   }
 }
 
-const id = z.string().uuid();
 const name = z.string().trim().min(1).max(DECK_NAME_MAX);
 const card = z
   .number()
@@ -110,26 +110,26 @@ export const decksIntents = {
   'decks:create': z.object({
     kind: z.enum(DECK_KINDS),
     name,
-    back: z.object({ mediaId: id, edge: z.boolean(), mirror: z.boolean() }).nullable(),
+    back: z.object({ mediaId: uuid, edge: z.boolean(), mirror: z.boolean() }).nullable(),
     names: names.nullable(),
   }),
-  'decks:rename': z.object({ id, name }),
+  'decks:rename': z.object({ id: uuid, name }),
   /** A card's picture (an upload of `decks:ticket`), or the Classique look again (null). */
-  'decks:card': z.object({ id, card, mediaId: id.nullable() }),
+  'decks:card': z.object({ id: uuid, card, mediaId: uuid.nullable() }),
   /** Two cards of a trump set swap their pictures. */
-  'decks:swap': z.object({ id, a: card, b: card }),
-  'decks:back': z.object({ id, edge: z.boolean(), mirror: z.boolean() }),
+  'decks:swap': z.object({ id: uuid, a: card, b: card }),
+  'decks:back': z.object({ id: uuid, edge: z.boolean(), mirror: z.boolean() }),
   /** A set of robots' names: its 10 names, in their order. */
-  'decks:names': z.object({ id, names }),
-  'decks:duplicate': z.object({ id }),
-  'decks:delete': z.object({ id }),
+  'decks:names': z.object({ id: uuid, names }),
+  'decks:duplicate': z.object({ id: uuid }),
+  'decks:delete': z.object({ id: uuid }),
   /** An upload ticket for a card's picture: its shape, and an animation's frame (null: a still picture, framed by the
    *  panel). */
   'decks:ticket': z.object({ shape: z.enum(['trump', 'back']), crop: crop.nullable() }),
   /** The creations the host may choose in the room: its current members'. */
   'decks:room': z.object({}),
   /** The host: the table's trumps or back (null: Classique), from the next deal. */
-  'cards:look': z.object({ kind: z.enum(DECK_KINDS), id: id.nullable() }),
+  'cards:look': z.object({ kind: z.enum(DECK_KINDS), id: uuid.nullable() }),
 } as const;
 
 export interface DecksResults {

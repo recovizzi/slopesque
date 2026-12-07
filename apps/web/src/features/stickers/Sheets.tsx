@@ -5,7 +5,7 @@
 import type { FormEvent } from 'react';
 import type { EmojiView, MemberView, StickerView } from '@slopesque/shared';
 import { Button, Field, IconButton, InputGroup, RichText, TextInput } from '../../design';
-import { NAME } from '../../lib/emoji';
+import { EMOJI_NAME } from '@slopesque/shared/syntax';
 import { insertEmoji, sendEmoji, sendSticker } from './actions';
 import { Who, type ConfirmAsked } from './Confirms';
 import { weight } from './model';
@@ -77,7 +77,7 @@ export function EmojiSheet({
   onRenaming: (r: { name: string; error: string } | null) => void;
 }) {
   const problem = (name: string) =>
-    !NAME.test(name)
+    !EMOJI_NAME.test(name)
       ? 'Minuscules sans accent, chiffres et _, de 2 à 24 caractères.'
       : name !== it.name && taken.includes(name)
         ? `« ${name} » est déjà le nom d’un emoji du salon.`

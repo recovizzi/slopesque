@@ -1,0 +1,866 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`what the server sends > has the pinned views, events and results 1`] = `
+"export interface AccountView {
+    id: string;
+    name: string;
+    gifFavorites: GifRef[];
+    hue: number | null;
+    quick: string | null;
+    rooms: SavedRoom[];
+}
+
+export type Ack<T = null> = {
+    ok: true;
+    value: T;
+} | {
+    ok: false;
+    error: string;
+};
+
+export type ActivityChoice = z.infer<typeof activityChoice>;
+
+export type BotLevel = Bots.Level;
+
+export type CardCrop = z.infer<typeof crop>;
+
+export interface CardGameEntry {
+    readonly key: string;
+    readonly name: string;
+    readonly players: readonly number[];
+    readonly score: string;
+    readonly direction: 'left' | 'right';
+}
+
+export type CardGameKey = Entry['key'];
+
+export interface CardGameViews {
+}
+
+export interface CardPicture {
+    src: string;
+    still: string | null;
+}
+
+export interface CardSeatView {
+    id: string;
+    user: string | null;
+    credit: string | null;
+    bot: string;
+    /** The last player who sat there since the table was set (null: none): his own seat when he comes back. */
+    held: string | null;
+    /** When a player last left it, since the table was set (null: no player has left it): the seat a player takes. */
+    freed: number | null;
+}
+
+export type CardShape = keyof typeof CARD_SHAPES;
+
+export interface CardTableSettings {
+    bots: BotLevel;
+}
+
+export interface CardsLook {
+    trumps: RoomDeckView | null;
+    back: RoomDeckView | null;
+    /** The robots' names (null: Slopesque's): read again at each new round only. */
+    bots: RoomDeckView | null;
+}
+
+export interface CardsResults {
+    'cards:deal': null;
+    'cards:play': null;
+    'cards:pass': null;
+    'cards:bots': null;
+    'cards:deal-mode': null;
+    'cards:players': null;
+    /** ok: seated; waiting: no robot's seat to take, waiting for the next deal; full: no seat and no waiting (the
+     *  Hold'em). */
+    'table:join': 'ok' | 'full' | 'waiting';
+    /** Leaves my seat, or stops waiting for one. */
+    'table:leave': null;
+}
+
+export interface CardsTableView {
+    game: CardGameKey;
+    players: number;
+    /** The host's choice for each game (its number of seats), from the next deal, and the other settings. */
+    settings: {
+        [G in CardGameKey]: number;
+    } & CardTableSettings;
+    seats: CardSeatView[];
+    /** The players waiting for a seat, in their order (openspec: fix-seating-order, « Une table complète : attendre une
+     *  place »): seated at the next deal, on a robot's seat or a seat added (up to the game's largest size). */
+    waiting: string[];
+    paid: Record<string, string | null>;
+    /** A deal (or a game, at the Hold'em and the Coinche) is being played: /kick serves (openspec: update-chat-commands). */
+    round: boolean;
+    turnSince: number;
+    late: {
+        seat: string;
+        user: string;
+        secs: number;
+    } | null;
+}
+
+export type CardsView = CardsTableView & {
+    [G in CardGameKey]: CardGameViews[G] | null;
+};
+
+export interface ChatPage {
+    messages: MessageView[];
+    hasMore: boolean;
+    /** At the top of the chat when nothing older remains: « Début de la conversation », or older messages deleted. */
+    start: 'begin' | 'purged' | null;
+    /** A join with the last message the device kept (\`after\`): only what follows \`since\` is sent (the new messages and a
+     *  refresh of the last ones kept); the device keeps the rest. Null: the page replaces what the device had. */
+    since: number | null;
+}
+
+export interface ChatPollView {
+    poll: PollContent;
+    /** Who posted it; null: an account deleted since. */
+    author: string | null;
+    secret: boolean;
+    /** Its duration, as chosen (POLL_DURATIONS). */
+    seconds: number;
+    deadline: number;
+    /** The answers it needs to be validated, fixed when it was posted. */
+    min: number;
+    /** How many answered. */
+    count: number;
+    /** Who answered (not what): empty when secret. */
+    answered: string[];
+    /** My own answer, null before I answer. */
+    mine: PollAnswer | null;
+    closed: boolean;
+    /** Its minimum reached (count ≥ min): final once closed. */
+    validated: boolean;
+    answers: Record<string, PollAnswer> | null;
+    outcome: PollOutcome | null;
+}
+
+export interface ChatResults {
+    'chat:history': ChatPage;
+    'chat:send': null;
+    'chat:edit': null;
+    'chat:react': null;
+    'media:ticket': {
+        ticket: string;
+        url: string;
+    };
+    'chat:media': null;
+    'chat:gif': null;
+    'sticker:add': StickerView;
+    'sticker:send': null;
+    'sticker:remove': null;
+    'emoji:add': null;
+    'emoji:rename': null;
+    'emoji:remove': null;
+    'photo:set': null;
+    'gif:search': GifPage;
+    'gif:trending': GifPage;
+    'gif:favorites': null;
+}
+
+export interface CoincheNext {
+    at: number;
+    ready: string[];
+}
+
+export interface CoincheResults {
+    'coinche:say': null;
+    'coinche:next': null;
+    'coinche:target': null;
+}
+
+export type CoincheView = ReturnType<typeof Coinche.coincheView>;
+
+export type CreditMessageData = {
+    by: string;
+    to: string;
+    delta: number;
+    tier: string;
+    words: string;
+};
+
+export type DealMode = (typeof DEAL_MODES)[number];
+
+export interface DeckCard extends CardPicture {
+    media: string;
+    large: string;
+    animated: boolean;
+    bytes: number;
+}
+
+export type DeckKind = (typeof DECK_KINDS)[number];
+
+export interface DeckView {
+    id: string;
+    kind: DeckKind;
+    name: string;
+    /** A back: a white edge around its picture. */
+    edge: boolean;
+    /** A back: its top half turned over at the bottom. */
+    mirror: boolean;
+    /** « 0 » … « 21 » (a back: « 0 ») → its picture; a card without one keeps the Classique look. */
+    cards: Record<string, DeckCard>;
+    /** A set of robots' names: its 10 names in their order (null: another kind). */
+    names: string[] | null;
+    createdAt: number;
+    updatedAt: number;
+}
+
+export interface DecksResults {
+    'decks:list': DeckView[];
+    'decks:create': DeckView;
+    'decks:rename': DeckView;
+    'decks:card': DeckView;
+    'decks:swap': DeckView;
+    'decks:back': DeckView;
+    'decks:names': DeckView;
+    'decks:duplicate': DeckView;
+    'decks:delete': null;
+    'decks:ticket': {
+        ticket: string;
+        url: string;
+    };
+    'decks:room': RoomDeckView[];
+    'cards:look': null;
+}
+
+export type DiskMode = keyof typeof DISK_MODE_NAMES;
+
+export interface DiskResults {
+    'disk:rules': 'now' | 'pending';
+    'disk:join': null;
+    'disk:start': null;
+    'disk:guess': null;
+    'disk:next': null;
+}
+
+export interface DiskView {
+    rules: {
+        topic: string;
+        left: string;
+        right: string;
+        roundSeconds: (typeof Disk.ROUND_SECONDS)[number];
+        mode: DiskMode;
+    };
+    pending: Partial<DiskView['rules']> | null;
+    round: number;
+    phase: 'lobby' | 'writing' | 'guessing' | 'reveal';
+    word: string;
+    mode: DiskMode;
+    target: number | null;
+    host: string | null;
+    guesses: Record<string, number>;
+    results: Record<string, {
+        distance: number;
+        points: number;
+        perfect: boolean;
+    }>;
+    hostPoints: number | null;
+    deadline: number | null;
+}
+
+export interface DocMessageData {
+    doc: RichDoc;
+    pictures: Record<string, DocPicture | null>;
+    mentions?: Mention[];
+    participants?: string[];
+}
+
+export interface DocPicture {
+    src: string;
+    full: string | null;
+    w: number;
+    h: number;
+    animated: boolean;
+}
+
+export interface DocResults {
+    /** The document's message. */
+    'doc:post': {
+        id: number;
+    };
+    /** Until when (ms, the server's clock) the save is accepted. */
+    'doc:edit-open': {
+        until: number;
+    };
+    'doc:edit': null;
+}
+
+export type EffectKind = (typeof EFFECTS)[number];
+
+export interface EffectView {
+    id: string;
+    kind: EffectKind;
+    by: string;
+    target: string | null;
+    hue: number | null;
+    pic: {
+        kind: 'image' | 'emoji';
+        src: string;
+    } | null;
+}
+
+export interface EffectsResults {
+    'effect:play': null;
+}
+
+export interface EmojiView extends LibraryItem {
+    name: string;
+    url: string;
+}
+
+type Entry = (typeof CARD_GAMES)[number];
+
+export type FatalReason = 'protocol' | 'outdated' | 'code' | 'retired' | 'limited' | 'replaced';
+
+export interface GifPage {
+    items: GifRef[];
+    next: number | null;
+    provider: string | null;
+    error: 'no-key' | 'refused' | 'down' | null;
+}
+
+export interface GifRef {
+    id: string;
+    provider: string;
+    url: string;
+    w: number;
+    h: number;
+    title: string;
+    original: string | null;
+}
+
+export interface Hello {
+    account: AccountView;
+    serverTime: number;
+    insecure: boolean;
+    server: ServerVersions;
+}
+
+export interface HoldemResults {
+    'holdem:act': null;
+    'holdem:rules': null;
+    'holdem:end': null;
+}
+
+export type HoldemRules = Holdem.Settings;
+
+export type HoldemView = ReturnType<typeof Holdem.holdemView>;
+
+export type Intent<N extends IntentName> = z.infer<(typeof intents)[N]>;
+
+export type IntentArgs<N extends IntentName> = Record<never, never> extends Intent<N> ? [body?: Intent<N>] : [body: Intent<N>];
+
+export type IntentName = keyof typeof intents;
+
+export interface IntentResults extends RoomResults, ChatResults, DiskResults, PollResults, DocResults, ProposalsResults, WheelResults, PalmaresResults, CardsResults, TarotResults, HoldemResults, CoincheResults, EffectsResults, DecksResults {
+}
+
+export interface LibraryItem {
+    id: string;
+    w: number;
+    h: number;
+    bytes: number;
+    /** A GIF or an animated WebP: kept animated. */
+    animated: boolean;
+    by: string | null;
+    at: number;
+    updatedBy: string | null;
+    updatedAt: number | null;
+}
+
+export interface LinkPreview {
+    kind: 'card' | 'video';
+    url: string;
+    site: string;
+    title: string;
+    text: string | null;
+    image: string | null;
+    /** A YouTube video's id (checked by the server), played after a click by the server's own page (youtube-player.ts):
+     *  null for any other preview. */
+    youtube: string | null;
+}
+
+export interface LookChoice {
+    trumps: string | null;
+    back: string | null;
+    bots: string | null;
+}
+
+export interface MediaView {
+    kind: 'image' | 'sticker' | 'gif';
+    src: string | null;
+    full: string | null;
+    /** More than one picture (a GIF, an animated WebP): the viewer offers a GIF download, else a PNG. */
+    animated: boolean;
+    /** Its pictures as stored (1: still; more: animated; 0: not ours — a provider's GIF — or gone): the viewer offers a
+     *  GIF download up to LIMITS.gifFrames (openspec add-image-viewer, Le GIF d'une longue animation). */
+    frames: number;
+    w: number;
+    h: number;
+    gif: GifRef | null;
+    removed: boolean;
+}
+
+export interface MemberView {
+    id: string;
+    name: string;
+    hue: number;
+    photo: string | null;
+    presence: Presence;
+    awaySince: number | null;
+    playing: boolean;
+    scores: Record<string, number>;
+    credit: number;
+    joinedAt: number;
+}
+
+export interface MessageDataOf {
+    vote: VoteMessageData;
+    credit: CreditMessageData;
+    poll: PollMessageData;
+    doc: DocMessageData;
+    proposal: ProposalMessageData;
+}
+
+export type MessageKind = MessageView['kind'];
+
+export interface MessageView {
+    id: number;
+    from: string | null;
+    kind: 'text' | 'system' | 'media' | 'vote' | 'credit' | 'poll' | 'removed' | 'doc' | 'proposal';
+    text: string;
+    at: number;
+    reply: Quote | null;
+    reactions: Record<string, string[]>;
+    media: MediaView | null;
+    preview: LinkPreview | null;
+    data: Record<string, unknown> | null;
+    scope: string | null;
+    /** When its author last edited its text (ms, the server's clock; openspec: add-message-edit); never edited: null. */
+    editedAt: number | null;
+}
+
+export interface PalmaresEvent {
+    at: number;
+    game: ScoreKey;
+    id: string;
+    name: string;
+    hue: number;
+    won: boolean;
+    pts?: number;
+    perfect?: boolean;
+    role?: Tdc.Role;
+    taker?: boolean;
+    partner?: boolean;
+    place?: number;
+    of?: number;
+    humans?: number;
+    account: string;
+}
+
+export interface PalmaresResults {
+    'palmares:get': PalmaresEvent[];
+    'game:reset': null;
+}
+
+export interface PlayedFormats {
+    seats: Record<CardGameKey, number>;
+    diskMode: DiskMode;
+}
+
+export type PlayingCard = Tdc.Card;
+
+export type PollAnswer = Poll.PollAnswer;
+
+export type PollContent = Poll.PollDraft;
+
+export interface PollMessageData {
+    chatPoll: ChatPollView;
+}
+
+export interface PollOutcome {
+    ranked: {
+        key: string;
+        label: string;
+        ids: string[];
+        value: number;
+    }[];
+    winner: string | null;
+    hostEdge: boolean;
+    tie: boolean;
+}
+
+export type PollPicView = Poll.PollPic;
+
+export interface PollResults {
+    /** The poll's message. */
+    'poll:post': {
+        id: number;
+    };
+    'poll:answer': null;
+    'poll:end': null;
+}
+
+export type Presence = 'here' | 'away' | 'gone';
+
+export interface ProposalCardView {
+    id: number;
+    author: string | null;
+    at: number;
+    editedAt: number | null;
+    title: string;
+    card: DocRootBlock[];
+    thumb: ProposalThumb | null;
+    pictures: Record<string, DocPicture | null>;
+    mentions: Mention[];
+    rating: ProposalRating;
+}
+
+export type ProposalEvent = {
+    type: 'added' | 'edited';
+    card: ProposalCardView;
+} | {
+    type: 'removed';
+    id: number;
+} | {
+    type: 'rated';
+    id: number;
+    rating: ProposalRating;
+};
+
+export interface ProposalExportRow {
+    id: number;
+    title: string;
+    author: string | null;
+    at: number;
+    editedAt: number | null;
+    text: string;
+    images: number;
+    links: string[];
+    count: number;
+    average: number | null;
+    mine: number | null;
+}
+
+export interface ProposalMessageData {
+    proposal: {
+        id: number;
+        title: string;
+    };
+    mentions: Mention[];
+}
+
+export type ProposalRating = Proposals.Rating;
+
+export interface ProposalThumb {
+    src: string;
+    animated: boolean;
+}
+
+export interface ProposalView extends ProposalCardView {
+    doc: RichDoc;
+}
+
+export interface ProposalsResults {
+    /** \`total\`: how many propositions the room has (the list's count, whatever the page). */
+    'proposal:list': {
+        items: ProposalCardView[];
+        more: boolean;
+        total: number;
+    };
+    'proposal:get': ProposalView;
+    'proposal:post': {
+        id: number;
+    };
+    /** Until when (ms, the server's clock) the save is accepted. */
+    'proposal:edit-open': {
+        until: number;
+    };
+    'proposal:edit': null;
+    'proposal:delete': null;
+    'proposal:rate': ProposalRating;
+    'proposal:export': {
+        rows: ProposalExportRow[];
+    };
+}
+
+export interface Quote {
+    id: number;
+    from: string | null;
+    text: string;
+    /** The picture's kind when the quoted message has one (image, sticker, gif), else the message's. */
+    kind: MessageKind | MediaView['kind'];
+    gone: boolean;
+    expired: boolean;
+    removed: boolean;
+    /** The quoted message's mentions that fit whole in \`text\` (add-mentions), as in a message's \`data.mentions\` (its
+     *  frozen participants left out: a quote shows its mentions as text). */
+    mentions: Mention[];
+}
+
+export interface RoomDeckView {
+    id: string;
+    kind: DeckKind;
+    name: string;
+    /** Its creator (a member of the room). */
+    owner: string;
+    edge: boolean;
+    mirror: boolean;
+    cards: Record<string, CardPicture>;
+    /** A set of robots' names: its 10 names (null: another kind). */
+    names: string[] | null;
+    updatedAt: number;
+}
+
+export type RoomEvent = {
+    type: 'message';
+    message: MessageView;
+} | {
+    type: 'message-removed';
+    id: number;
+} | {
+    type: 'reactions';
+    id: number;
+    reactions: Record<string, string[]>;
+} | {
+    type: 'member';
+    member: MemberView;
+} | {
+    type: 'host';
+    hostId: string | null;
+} | {
+    type: 'message-updated';
+    message: MessageView;
+}
+/** A message edited by its author (openspec: add-message-edit): the message in its place (same id), and its new quote,
+ *  for every reply that quotes it (\`reply.id\`). */
+ | {
+    type: 'message-edited';
+    message: MessageView;
+    quote: Quote;
+} | {
+    type: 'stickers';
+    stickers: StickerView[];
+} | {
+    type: 'emoji';
+    emoji: EmojiView[];
+} | {
+    type: 'activity';
+    activity: ActivityChoice;
+    scope: string;
+} | {
+    type: 'disk';
+    disk: DiskView;
+} | {
+    type: 'wheel';
+    wheel: WheelView;
+} | {
+    type: 'cards';
+    cards: CardsView;
+};
+
+export interface RoomResults {
+    'room:check': 'ok' | 'unknown';
+    'room:join': RoomState;
+    'room:leave': null;
+    'profile:update': AccountView;
+    'rooms:save': null;
+    'account:find': {
+        exists: boolean;
+        retired: boolean;
+        name: string | null;
+        triesLeft: number | null;
+        retryIn: number | null;
+    };
+    'account:renew': null;
+    'host:give': null;
+    'vote:cast': null;
+    'host:ask': 'already' | 'taken';
+    'activity:choose': 'applied' | 'vote';
+    'credit:give': null;
+    'kick:ask': 'vote';
+}
+
+export interface RoomState {
+    seq: number;
+    room: {
+        key: string;
+        name: string;
+        createdAt: number;
+    };
+    me: string;
+    hostId: string | null;
+    members: MemberView[];
+    chat: ChatPage;
+    stickers: StickerView[];
+    emoji: EmojiView[];
+    activity: ActivityChoice;
+    scope: string;
+    notice: {
+        id: string;
+        title: string;
+        text: string;
+    } | null;
+    disk: DiskView;
+    wheel: WheelView;
+    cards: CardsView;
+    serverTime: number;
+}
+
+type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+
+export interface SavedRoom {
+    key: string;
+    name: string;
+    pending: boolean;
+}
+
+export type ScoreKey = 'disk' | CardGameKey;
+
+export type SequencedEvent = RoomEvent & {
+    seq: number;
+};
+
+export interface ServerVersions {
+    version: string;
+    protocol: number;
+    minExtension: string;
+    download: string;
+}
+
+export interface SpinView {
+    items: WheelItemView[];
+    shares: number[];
+    angle: number;
+    winner: number;
+    at: number;
+    from: number;
+}
+
+export interface StickerView extends LibraryItem {
+    src: string;
+}
+
+export type TarotDealView = ReturnType<typeof Tarot.tarotView>;
+
+export interface TarotResults {
+    'tarot:bid': null;
+    'tarot:call': null;
+    'tarot:discard': null;
+    'tarot:tricks': null;
+    'tarot:handful': null;
+    'tarot:chelem': null;
+}
+
+export type TdcRoundView = ReturnType<typeof Tdc.tdcView>;
+
+export interface UnreadAnswer {
+    count: number;
+    mentions: number;
+    inGame: boolean;
+}
+
+export type UnreadQuery = z.infer<typeof unreadQuerySchema>;
+
+export type UnreadResult = Ack<UnreadAnswer>;
+
+export type UploadResult = Ack<{
+    id: string;
+    url: string;
+    w: number;
+    h: number;
+}>;
+
+export interface VoteMessageData {
+    vote: Vote;
+}
+
+export interface WheelItemView {
+    label: string;
+    weight: string;
+}
+
+export interface WheelResults {
+    'wheel:set': null;
+    'wheel:spin': null;
+    'wheel:edit': null;
+}
+
+export interface WheelView {
+    phase: 'writing' | 'spinning' | 'result';
+    items: WheelItemView[];
+    spin: SpinView | null;
+    needle: number;
+    /** The draw's number. */
+    round: number;
+}
+
+export declare function choiceLabel(c: ActivityChoice): string;
+
+export declare function nextIncompatible(v: string): string;
+
+declare module './table.js' {
+    interface CardGameViews {
+        coinche: CoincheView;
+    }
+    /** The Coinche's settings: its target score (coinche:target; default 1 000), its way of dealing (cards:deal-mode). */
+    interface CardTableSettings {
+        coincheTarget: number;
+        dealMode: DealMode;
+    }
+    /** Sent with the table whatever the game: the deal's count shown, the next deal (null: none, or another game). */
+    interface CardsTableView {
+        next: CoincheNext | null;
+    }
+}
+
+declare module './table.js' {
+    interface CardGameViews {
+        holdem: HoldemView;
+    }
+    /** The Hold'em's rules chosen by the host (holdem:rules; default: the engines' DEFAULT_SETTINGS). */
+    interface CardTableSettings {
+        holdemRules: HoldemRules;
+    }
+}
+
+declare module './table.js' {
+    interface CardGameViews {
+        tarot: TarotDealView;
+    }
+    /** The Tarot's way of dealing (cards:deal-mode), from the next deal. */
+    interface CardTableSettings {
+        dealMode: DealMode;
+    }
+    /** The Tarot's option, sent with the table whatever the game (the host's settings show it). */
+    interface CardsTableView {
+        showTricks: boolean;
+    }
+}
+
+declare module './table.js' {
+    interface CardGameViews {
+        tdc: TdcRoundView;
+    }
+}
+
+declare module './cards/table.js' {
+    interface CardTableSettings {
+        look: LookChoice;
+    }
+    interface CardsTableView {
+        look: CardsLook;
+    }
+}
+
+export declare function resolveChoice(c: ActivityChoice, table: PlayedFormats): ActivityChoice;
+
+export declare function sameChoice(now: ActivityChoice, to: ActivityChoice, table: PlayedFormats): boolean;
+
+export declare function versionBelow(a: string, b: string): boolean;"
+`;

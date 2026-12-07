@@ -56,7 +56,7 @@ describe('the draft', () => {
 });
 
 describe('the gradient drawing', () => {
-  test('a point drawn, then read back by a click (Poll.fromSvg), is the same point', () => {
+  test('a point drawn, then read back by a click (M.fromSvg), is the same point', () => {
     for (const n of [2, 3, 4, 8]) {
       const pts: M.Point[] =
         n === 2
@@ -68,12 +68,12 @@ describe('the gradient drawing', () => {
           : [[0, 0], [0.2, -0.3], ...Poll.corners(n)];
       for (const p of pts) {
         const [x, y] = M.toSvg(n, p);
-        const back = Poll.fromSvg(n, x, y)!;
+        const back = M.fromSvg(n, x, y)!;
         expect(back[0]).toBeCloseTo(p[0], 2);
         expect(back[1]).toBeCloseTo(p[1], 2);
       }
     }
-    expect(Poll.fromSvg(3, ...M.toSvg(3, [0, 1.2]))).toBeNull(); // outside the triangle
+    expect(M.fromSvg(3, ...M.toSvg(3, [0, 1.2]))).toBeNull(); // outside the triangle
   });
 
   test('the polygon and the names of its corners', () => {

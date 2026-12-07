@@ -5,7 +5,7 @@
 // it is sent). Downloads: PNG, WebP, SVG for a still work; for an animation (never an SVG) the animated WebP, the APNG,
 // the GIF (dithered unless « Tramage » is off) and the current frame as a PNG or a WebP.
 import { APNG_MAX_FRAMES } from '@slopesque/shared';
-import { NAME } from '../../../../lib/emoji';
+import { EMOJI_NAME } from '@slopesque/shared/syntax';
 import type { DrawEditorHandle, DrawInfo } from '../../editor';
 
 export type OutputKind = 'still' | 'animation';
@@ -52,7 +52,7 @@ export const asFile = (blob: Blob, name: string) => new File([blob], name, { typ
 
 /** What is wrong with an emoji's name, or '' (the server's rule `[a-z0-9_]{2,24}`, free in the room). */
 export function emojiNameProblem(name: string, taken: readonly string[]): string {
-  if (!NAME.test(name)) return 'De 2 à 24 caractères : minuscules sans accent, chiffres et _.';
+  if (!EMOJI_NAME.test(name)) return 'De 2 à 24 caractères : minuscules sans accent, chiffres et _.';
   if (taken.includes(name)) return `« ${name} » est déjà le nom d’un emoji du salon : choisis-en un autre.`;
   return '';
 }

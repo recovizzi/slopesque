@@ -132,6 +132,12 @@ if (protocolChanged)
   console.log(
     `\n⚠ Le protocole a changé depuis ${lastTag} (${protocol.before ?? '?'} → ${protocol.now}) : voir RELEASE.md.`,
   );
+// what the server sends is pinned by a snapshot of the views: a diff since the last tag is the question of the version
+const VIEWS = 'packages/shared/src/__snapshots__/protocol-views.test.ts.snap';
+if (lastTag && gitTry('diff', '--name-only', lastTag, '--', VIEWS))
+  console.log(
+    `\n⚠ Les vues et évènements du serveur ont changé depuis ${lastTag} (${VIEWS}) : PROTOCOL_VERSION doit-elle monter ? Voir RELEASE.md.`,
+  );
 
 let type = positional;
 if (!type)

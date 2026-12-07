@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { findLinks } from './links';
+import { findLinks, youtubeId } from './links.js';
 
 const hrefs = (t: string) => findLinks(t).map(l => l.href);
 
@@ -34,5 +34,26 @@ describe('findLinks', () => {
   });
   test('no link, no result', () => {
     expect(findLinks('bonjour tout le monde')).toEqual([]);
+  });
+});
+
+describe('youtubeId', () => {
+  test('reads the id of each address a video has', () => {
+    for (const href of [
+      'https://youtu.be/dQw4w9WgXcQ',
+      'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3',
+      'https://m.youtube.com/watch?v=dQw4w9WgXcQ',
+      'https://music.youtube.com/watch?v=dQw4w9WgXcQ',
+      'https://youtube.com/shorts/dQw4w9WgXcQ',
+      'https://www.youtube.com/embed/dQw4w9WgXcQ',
+      'https://www.youtube.com/live/dQw4w9WgXcQ',
+    ])
+      expect(youtubeId(href)).toBe('dQw4w9WgXcQ');
+  });
+  test('is null for another site, a page without a video, or text that is not an address', () => {
+    expect(youtubeId('https://exemple.test/watch?v=dQw4w9WgXcQ')).toBeNull();
+    expect(youtubeId('https://www.youtube.com/')).toBeNull();
+    expect(youtubeId('https://youtu.be/')).toBeNull();
+    expect(youtubeId('youtube')).toBeNull();
   });
 });

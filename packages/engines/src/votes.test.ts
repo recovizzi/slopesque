@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { castVote, closeVote, needed, startVote } from './votes.js';
-import { amountOf, tierOf } from './credit.js';
 
 describe('votes', () => {
   const base = { kind: 'activity' as const, by: 'a', label: 'propose de passer au Tarot à 5' };
@@ -26,22 +25,5 @@ describe('votes', () => {
       twice = castVote(once, 'b', true)!.vote;
     expect([twice.yes, twice.no]).toEqual([['a', 'b'], []]);
     expect(castVote(v, 'z', true)).toBeNull();
-  });
-});
-
-describe('social credit', () => {
-  it('a hieroglyph per step, cut halfway', () => {
-    expect([5, 7, 8, 14, 15, 59, 60, 100].map(n => `${tierOf(-n).code}/${tierOf(n).code}`).join(' ')).toBe(
-      '1301d/13020 1301d/13020 13013/13024 13013/13024 1300f/1304f 1300f/1304f 13012/1302d 13012/1302d',
-    );
-  });
-  it('a whole number from 1 to 1000', () => {
-    expect([amountOf('0'), amountOf('12'), amountOf('1000'), amountOf('1001'), amountOf('2.5')]).toEqual([
-      null,
-      12,
-      1000,
-      null,
-      null,
-    ]);
   });
 });

@@ -33,7 +33,7 @@
     "deploy:prod": "node tools/deploy.mjs",
     "prod:admin": "node tools/deploy.mjs admin",
     "release": "node tools/release.mjs",
-    "tarot:duel": "pnpm --filter @slopesque/engines build && node packages/engines/tools/duel.mjs",
+    "tarot:duel": "pnpm --filter @slopesque/engines build && node packages/engines/tools/tarot-duel.mjs",
     "holdem:duel": "pnpm --filter @slopesque/engines build && node packages/engines/tools/holdem-duel.mjs",
     "coinche:duel": "pnpm --filter @slopesque/engines build && node packages/engines/tools/coinche-duel.mjs",
     "test:tools": "node --test \"tools/*.test.mjs\""

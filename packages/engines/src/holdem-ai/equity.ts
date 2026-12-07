@@ -81,7 +81,7 @@ export function keeper(v: Holdem, rng: Rng) {
     if (x.pre === 1 && c < 7) return rng() < 0.3;
     if (x.post && v.board.length >= 3) {
       const e = evaluate([...h, ...v.board]),
-        boardOnly = evaluate(v.board.length >= 5 ? v.board : [...v.board]).cat;
+        boardOnly = evaluate(v.board).cat;
       if (e.cat <= boardOnly && !draws(h, v.board)) return rng() < 0.35;
     }
     return true;

@@ -1,4 +1,5 @@
 // The Roulette (wheel): the wheel being built, the draw decided by the server, and the intents that run it.
+import { Wheel } from '@slopesque/engines';
 import { z } from 'zod';
 
 export interface WheelItemView {
@@ -19,11 +20,14 @@ export interface WheelView {
   items: WheelItemView[];
   spin: SpinView | null;
   needle: number;
+  /** The draw's number. */
   round: number;
-} // round: the draw's number
+}
 
 export const wheelIntents = {
-  'wheel:set': z.object({ items: z.array(z.object({ label: z.string().max(40), weight: z.string().max(8) })).max(12) }),
+  'wheel:set': z.object({
+    items: z.array(z.object({ label: z.string().max(40), weight: z.string().max(8) })).max(Wheel.MAX_ITEMS),
+  }),
   'wheel:spin': z.object({}),
   'wheel:edit': z.object({}),
 } as const;

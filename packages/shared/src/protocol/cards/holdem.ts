@@ -2,7 +2,7 @@
 import { Holdem } from '@slopesque/engines';
 import { z } from 'zod';
 import { same } from '../common.js';
-import type { CardGameEntry } from './table.js';
+import type { CardGameEntry } from './card.js';
 
 /** The Hold'em's game as a seat sees it (engines' holdemView: the others' cards as backs until turned over, the deck
  *  always empty). */

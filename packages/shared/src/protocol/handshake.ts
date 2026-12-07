@@ -1,14 +1,16 @@
 // The connection handshake: what the client sends in Socket.IO's `auth`, what the server says back, and why it ends a
 // connection. Also the version comparison the server uses against the extension's version.
 import { z } from 'zod';
+import { accountCode } from './common.js';
 import type { AccountView } from './room.js';
 
 /** Sent in Socket.IO's `auth` (never in the address). */
 export const handshakeSchema = z.object({
-  code: z.string().min(1).max(64),
+  code: accountCode,
   protocol: z.number().int(),
+  /** The extension's version. */
   version: z.string().max(32).optional(),
-}); // version: the extension's
+});
 /** « 0.10.2 » < « 0.11.0 »: versions compared number by number. */
 export function versionBelow(a: string, b: string) {
   const x = a.split('.').map(n => parseInt(n, 10) || 0),

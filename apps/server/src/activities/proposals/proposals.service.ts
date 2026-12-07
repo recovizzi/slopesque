@@ -11,6 +11,7 @@ import {
   docSaveCheck,
   DOC_EDIT_WINDOW,
   editCheck,
+  type EditableMessage,
   mentionsOf,
   PROPOSALS_PAGE,
   PROPOSALS_PER_ROOM,
@@ -39,7 +40,11 @@ const NOT_MINE_DELETE = 'Tu ne peux supprimer que tes propositions.';
 const CHANNEL = 'proposal';
 
 /** What the edit rule reads of a proposition: a document of its author (message-edit.ts). */
-const asDoc = (row: store.ProposalRow) => ({ from: row.authorId, kind: 'doc', at: row.createdAt.getTime() });
+const asDoc = (row: store.ProposalRow): EditableMessage => ({
+  from: row.authorId,
+  kind: 'doc',
+  at: row.createdAt.getTime(),
+});
 
 @Injectable()
 export class ProposalsService {

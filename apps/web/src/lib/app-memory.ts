@@ -3,8 +3,6 @@
 // and each app's memory (features/apps/api.ts, useAppMemory), shared by the rooms or kept per room. In the panel page's
 // localStorage, as the chat's draft (chat-draft.ts): read at once, on the first render. Never sent anywhere.
 
-declare const __RELEASE__: boolean; // vite.config.ts: SLOPESQUE_RELEASE=1 at the build
-
 const OPEN = 'slp-apps:';
 const MEMORY = 'slp-app:';
 const BOOKMARKS = 'slp-bookmarks:'; // the Navigateur's bookmarks: not the app's memory, kept when it closes

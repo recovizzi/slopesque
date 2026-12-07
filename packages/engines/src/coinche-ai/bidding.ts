@@ -6,20 +6,20 @@ import {
   isSuit,
   isTrump,
   options,
+  beloteHolder,
   partnerOf,
-  play,
   SUITS,
   team,
   TRUMPS,
   type CCard,
   type Coinche,
+  type Contract,
   type Say,
   type Trump,
 } from '../coinche.js';
 import type { Suit } from '../deck.js';
 import type { Level, Rng } from './base.js';
-import { remember } from './memory.js';
-import { playByRules } from './rules.js';
+import { playOut } from './look.js';
 
 /** A hand's strength with this trump: about the points it brings (its team's, with an average partner). Sans atout:
  *  the Aces, the 10s behind them, a long suit led by its Ace; tout atout: the Jacks, the 9s behind them, the Aces. */
@@ -98,18 +98,8 @@ function simulateBid(c: Coinche, me: string, rng: Rng, deals = 14, pct = 0.1) {
         winners: [],
         tricks: Object.fromEntries(c.seats.map(x => [x, []])),
       });
-      w.belote = {
-        by: isSuit(s)
-          ? (c.seats.find(
-              x => w.hands[x]!.some(y => y.s === s && y.r === 13) && w.hands[x]!.some(y => y.s === s && y.r === 12),
-            ) ?? null)
-          : null,
-        said: 0,
-      };
-      for (let n = 0; n < 40 && w.phase === 'play'; n++) {
-        const x = w.turn!;
-        play(w, x, playByRules(remember(w, x), rng));
-      }
+      w.belote = { by: beloteHolder(c.seats, w.hands, s), said: 0 };
+      playOut(w, rng);
       const r = w.result!,
         t = team(c, me);
       made.push(r.points[t] + (r.belote === t ? 20 : 0));
@@ -120,60 +110,75 @@ function simulateBid(c: Coinche, me: string, rng: Rng, deals = 14, pct = 0.1) {
 }
 
 const NOISE: Record<Level, number> = { facile: 30, moyen: 6, fort: 0 };
-export function aiSay(c: Coinche, me: string, level: Level, rng: Rng, simulate = level === 'fort', pct = 0.1): Say {
+
+type Options = NonNullable<ReturnType<typeof options>>;
+
+/** The bidding is coinched: surcoinche a sure contract (not for a beginner), else pass. */
+function afterCoinche(c: Coinche, me: string, level: Level, o: Options): Say {
+  const k = c.contract!,
+    v = strength(c.hands[me]!, k.suit) + (k.by === me ? 0 : 20);
+  return o.surcoinche && worth(sure(v, k.suit)) >= k.value + 30 && level !== 'facile'
+    ? { kind: 'surcoinche' }
+    : { kind: 'pass' };
+}
+
+/** The opponents' contract: coinche when the defence (my Aces, my trumps in their suit) holds it. */
+function holdsContract(hand: CCard[], k: Contract, level: Level, rng: Rng) {
+  const tr = hand.filter(x => isTrump(x, k.suit)),
+    aces = hand.filter(x => !isTrump(x, k.suit) && x.r === 14).length;
+  const def =
+    (isSuit(k.suit)
+      ? aces * 16 +
+        (tr.some(x => x.r === 11) ? 22 : 0) +
+        (tr.some(x => x.r === 9) ? 10 : 0) +
+        Math.max(0, tr.length - 1) * 6
+      : k.suit === 'SA'
+        ? aces * 24 + hand.filter(x => x.r === 10 && hand.some(y => y.s === x.s && y.r === 14)).length * 10
+        : hand.filter(x => x.r === 11).length * 24 +
+          hand.filter(x => x.r === 9 && hand.some(y => y.s === x.s && y.r === 11)).length * 10) +
+    (level === 'facile' ? (rng() - 0.5) * 40 : 0);
+  return def >= 162 - k.value + 25 && k.value >= 90;
+}
+
+/** My side holds the contract and my partner has bid: support it with my Aces and top trumps in his suit (a raise),
+ *  else pass. */
+function supportPartner(hand: CCard[], partnerBid: { value: number; suit: Trump }, k: Contract, o: Options): Say {
+  const ps = partnerBid.suit,
+    tr = isSuit(ps) ? hand.filter(x => x.s === ps) : [];
+  const support =
+    ps === 'SA'
+      ? hand.filter(x => x.r === 14).length * 10
+      : ps === 'TA'
+        ? hand.filter(x => x.r === 11).length * 10 + hand.filter(x => x.r === 9).length * 5
+        : hand.filter(x => x.s !== ps && x.r === 14).length * 10 +
+          (tr.some(x => x.r === 11) ? 20 : tr.some(x => x.r === 9) ? 10 : 0) +
+          (tr.length >= 3 ? 10 : 0);
+  const raise = Math.min(160, partnerBid.value + Math.floor(support / 10) * 10 - 10);
+  return raise > k.value && o.values.includes(raise)
+    ? { kind: 'bid', value: raise, suit: partnerBid.suit }
+    : { kind: 'pass' };
+}
+
+/** A robot's word in the bidding on its seat's view. */
+export function aiSay(c: Coinche, me: string, level: Level, rng: Rng): Say {
   const o = options(c, me)!,
     hand = c.hands[me]!,
     k = c.contract;
-  if (c.coincheBy) {
-    // coinched: surcoinche a sure contract
-    const v = strength(hand, k!.suit) + (k!.by === me ? 0 : 20);
-    return o.surcoinche && worth(sure(v, k!.suit)) >= k!.value + 30 && level !== 'facile'
-      ? { kind: 'surcoinche' }
-      : { kind: 'pass' };
-  }
+  if (c.coincheBy) return afterCoinche(c, me, level, o);
   const partner = partnerOf(c, me),
     mineK = k && team(c, k.by) === team(c, me);
-  // the opponents' contract: coinche when the defence (my Aces, my trumps in their suit) holds it
-  if (k && !mineK && o.coinche) {
-    const tr = hand.filter(x => isTrump(x, k.suit)),
-      aces = hand.filter(x => !isTrump(x, k.suit) && x.r === 14).length;
-    const def =
-      (isSuit(k.suit)
-        ? aces * 16 +
-          (tr.some(x => x.r === 11) ? 22 : 0) +
-          (tr.some(x => x.r === 9) ? 10 : 0) +
-          Math.max(0, tr.length - 1) * 6
-        : k.suit === 'SA'
-          ? aces * 24 + hand.filter(x => x.r === 10 && hand.some(y => y.s === x.s && y.r === 14)).length * 10
-          : hand.filter(x => x.r === 11).length * 24 +
-            hand.filter(x => x.r === 9 && hand.some(y => y.s === x.s && y.r === 11)).length * 10) +
-      (level === 'facile' ? (rng() - 0.5) * 40 : 0);
-    if (def >= 162 - k.value + 25 && k.value >= 90) return { kind: 'coinche' };
-  }
-  const choice = simulate
-    ? simulateBid(c, me, rng, 14, pct)
-    : (() => {
-        const b = bestTrump(hand);
-        return { s: b.s, p: sure(b.v, b.s) + (rng() - 0.5) * NOISE[level] };
-      })();
+  if (k && !mineK && o.coinche && holdsContract(hand, k, level, rng)) return { kind: 'coinche' };
+  const choice =
+    level === 'fort'
+      ? simulateBid(c, me, rng)
+      : (() => {
+          const b = bestTrump(hand);
+          return { s: b.s, p: sure(b.v, b.s) + (rng() - 0.5) * NOISE[level] };
+        })();
   // the partner's bid: supported with my Aces and top trumps in his suit, or my own suit if much better
   const partnerBid = [...c.speeches].reverse().find(x => x.kind === 'bid' && x.by === partner) as
     { value: number; suit: Trump } | undefined;
-  if (partnerBid && k && mineK) {
-    const ps = partnerBid.suit,
-      tr = isSuit(ps) ? hand.filter(x => x.s === ps) : [];
-    const support =
-      ps === 'SA'
-        ? hand.filter(x => x.r === 14).length * 10
-        : ps === 'TA'
-          ? hand.filter(x => x.r === 11).length * 10 + hand.filter(x => x.r === 9).length * 5
-          : hand.filter(x => x.s !== ps && x.r === 14).length * 10 +
-            (tr.some(x => x.r === 11) ? 20 : tr.some(x => x.r === 9) ? 10 : 0) +
-            (tr.length >= 3 ? 10 : 0);
-    const raise = Math.min(160, partnerBid.value + Math.floor(support / 10) * 10 - 10);
-    if (raise > k.value && o.values.includes(raise)) return { kind: 'bid', value: raise, suit: partnerBid.suit };
-    return { kind: 'pass' };
-  }
+  if (partnerBid && k && mineK) return supportPartner(hand, partnerBid, k, o);
   const value = worth(choice.p);
   if (value && o.values.includes(value) && !(k && team(c, k.by) === team(c, me)))
     return { kind: 'bid', value, suit: choice.s };

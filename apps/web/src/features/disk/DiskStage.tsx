@@ -2,7 +2,7 @@
 // the board (the half disk, or the Amphithéâtre's seats), the actions of my role, the results. The server decides,
 // the panel only shows and sends intents; what the board shows to me is round-model.ts.
 import { useState } from 'react';
-import { hueColor, TOLERANCE } from '@slopesque/engines';
+import { Disk, hueColor } from '@slopesque/engines';
 import { useServerNow } from '../../app/hooks';
 import { request } from '../../app/net';
 import { usePlayers } from '../../app/players';
@@ -97,7 +97,7 @@ export function DiskStage() {
         <div data-disk>
           <DiskBoard
             rays={mode === 'ray' ? diskRays(d, role, me, pick, painter) : []}
-            tolerance={TOLERANCE}
+            tolerance={Disk.TOLERANCE}
             interactive={mode === 'ray' && can}
             hidden={mode !== 'ray'}
             onPick={setPick}

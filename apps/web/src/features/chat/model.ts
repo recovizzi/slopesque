@@ -2,6 +2,7 @@
 // list counts as « at its bottom » (followed) or « at its top » (older messages asked for), what the button back to
 // the bottom, a reaction and a quote say; the mentions (openspec: add-mentions) as shown, and as suggested after « @ »;
 // which of my messages I may still edit (openspec: add-message-edit).
+import type { Vote } from '@slopesque/engines';
 import {
   DOC_EDIT_WINDOW,
   editCheck,
@@ -9,12 +10,16 @@ import {
   mentionTargets,
   MINUTE,
   participantsOf,
+  type ChatPollView,
+  type CreditMessageData,
   type MemberView,
   type Mention,
   type MessageView,
+  type PollMessageData,
   type ProposalMessageData,
   type Quote,
   type RoomState,
+  type VoteMessageData,
 } from '@slopesque/shared';
 import type { Suggestion } from '../../lib/emoji';
 import type { MentionMark } from '../../lib/rich-text';
@@ -46,12 +51,30 @@ export function proposalDataOf(m: Pick<MessageView, 'kind' | 'data'>): ProposalM
   return { proposal: { id: p.id!, title: p.title }, mentions: mentionsOf(m.data) };
 }
 
+/** A vote's card read from its message (null: not a vote, or without it). */
+export const voteOf = (m: Pick<MessageView, 'kind' | 'data'>): Vote | null =>
+  m.kind === 'vote' ? ((m.data as Partial<VoteMessageData> | null)?.vote ?? null) : null;
+/** A poll's view read from its message (null: not a poll, or without it). */
+export const pollOf = (m: Pick<MessageView, 'kind' | 'data'>): ChatPollView | null =>
+  m.kind === 'poll' ? ((m.data as Partial<PollMessageData> | null)?.chatPoll ?? null) : null;
+/** A social credit change read from its message (null: not one). */
+export const creditOf = (m: Pick<MessageView, 'kind' | 'data'>): CreditMessageData | null =>
+  m.kind === 'credit' ? (m.data as CreditMessageData | null) : null;
+/** The vote running in the chat, the latest first: its card has no result yet. */
+export const openVote = (messages: readonly MessageView[]): { id: number; vote: Vote } | null => {
+  for (const m of messages.toReversed()) {
+    const vote = voteOf(m);
+    if (vote && !vote.result) return { id: m.id, vote };
+  }
+  return null;
+};
+
 /** What a line of the chat is: a vote, a poll of the chat, a change of social credit, a proposition's publication
  *  (openspec: add-proposals-app), a line of the room, or a player's message. */
 export function lineKind(m: MessageView): LineKind {
-  if (m.kind === 'vote' && m.data?.vote) return 'vote';
-  if (m.kind === 'poll' && m.data?.chatPoll) return 'poll';
-  if (m.kind === 'credit' && m.data) return 'credit';
+  if (voteOf(m)) return 'vote';
+  if (pollOf(m)) return 'poll';
+  if (creditOf(m)) return 'credit';
   if (proposalDataOf(m)) return 'proposal';
   if (m.from === null || m.kind === 'system' || m.kind === 'proposal') return 'system'; // a proposal line without its data: as a line of the room
   return 'message';

@@ -2,7 +2,7 @@
 import { Coinche } from '@slopesque/engines';
 import { z } from 'zod';
 import { same } from '../common.js';
-import type { CardGameEntry, DealMode } from './table.js';
+import type { CardGameEntry, DealMode } from './card.js';
 
 /** The Coinche's deal as a seat sees it (engines' coincheView: the others' hands as backs). */
 export type CoincheView = ReturnType<typeof Coinche.coincheView>;

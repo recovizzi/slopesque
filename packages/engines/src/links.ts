@@ -1,5 +1,5 @@
 // Links in a message (openspec: chat-activity, Liens dans les messages): where they are, their address; a YouTube video's id.
-// Used by the app (to draw them) and the server (to read the first one's preview).
+// Used by the app (to draw them) and the server (to read the first one's preview): one finder for both sides.
 
 /** The usual domain extensions (V1: the whole IANA list). Without http(s)://, only these make a link: « photo.png »
  *  or « M.Dupont » stay text. */
@@ -33,7 +33,7 @@ export function findLinks(text: string): Found[] {
     if (before && /[@\w.\-/]/.test(before)) continue; // an e-mail, or inside a word
     const scheme = /^https?:\/\//i.test(t);
     const host = t.replace(/^https?:\/\//i, '').split(/[/?#:]/)[0];
-    if (!scheme && !TLDS.has(host.split('.').pop()!.toLowerCase())) continue;
+    if (!scheme && !TLDS.has(host!.split('.').pop()!.toLowerCase())) continue;
     // a dot, a comma or a closing bracket that ends the sentence isn't part of the link (a bracket opened in it is)
     let cut = t.match(TRAIL)?.[0] ?? '';
     while (

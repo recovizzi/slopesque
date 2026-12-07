@@ -1,5 +1,6 @@
 // The Roulette (openspec: roulette-activity): a wheel of propositions with optional weights; a draw is an angle drawn
-// at random by the server, the sector under the needle wins. Pure rules ported from the maquette's wheel.ts.
+// at random by the server, the sector under the needle wins. Pure rules.
+import { randomInt } from './random.js';
 
 /** A proposition being built: its weight as typed ('' = no weight, it shares what is left of 100). */
 export interface WheelItem {
@@ -61,13 +62,13 @@ export function sectorAt(shares: number[], angle: number): number {
     end += s * 3.6;
     if (a < end && s > 0) return i;
   }
-  for (let i = shares.length - 1; i >= 0; i--) if (shares[i] > 0) return i; // 360°, rounding
+  for (let i = shares.length - 1; i >= 0; i--) if (shares[i]! > 0) return i; // 360°, rounding
   return 0;
 }
 
 /** Draws a spin: an angle uniform on the circle, the winner under it. */
 export function draw(items: WheelItem[], at = Date.now(), from = 0): Spin {
   const sh = shares(items),
-    angle = (crypto.getRandomValues(new Uint32Array(1))[0]! % 3600) / 10;
+    angle = randomInt(3600) / 10;
   return { items: structuredClone(items), shares: sh, angle, winner: sectorAt(sh, angle), at, from };
 }

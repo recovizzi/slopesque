@@ -1,7 +1,7 @@
-// The Sondage (openspec: poll-activity, add-poll-app): defined choices, free answers, or a gradient (a slider between 2
+// The Sondage (openspec: add-poll-app): defined choices, free answers, or a gradient (a slider between 2
 // propositions, a polygon whose corners are 3 or more: 2D). Pure rules: answers, grouping, temperatures, the outcome
-// with the author's tie-break (`hostEdge`: its name from the former activity, where the host broke it). Ported from
-// the maquette's poll.ts (the views stay in the app).
+// with the author's tie-break (`hostEdge`: the name it keeps on the wire and in the database, from the activity where the host broke it).
+// The views stay in the app.
 
 export type PollKind = 'choices' | 'free' | 'gradient';
 export const POLL_KINDS: Record<PollKind, { name: string; help: string }> = {
@@ -73,17 +73,29 @@ export function corners(n: number): Point[] {
     return [Math.cos(a), Math.sin(a)] as Point;
   });
 }
+/** An answer fits the poll: a choice of its list, a text, a point of its gradient (on its line, from its start, for two
+ *  propositions). Looser than the wire's shape (the schema bounds a choice's index and a text). */
+export function validAnswer(poll: Pick<PollDraft, 'kind' | 'choices'>, answer: PollAnswer) {
+  return poll.kind === 'choices'
+    ? typeof answer === 'number' && answer < poll.choices.length
+    : poll.kind === 'free'
+      ? typeof answer === 'string'
+      : Array.isArray(answer) &&
+        answer.every(x => Number.isFinite(x) && Math.abs(x) <= 1.01) &&
+        (poll.choices.length > 2 || (answer[1] === 0 && answer[0] >= 0)); // 1D: on its line, from its start
+}
 const dist = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 
-function inside(p: Point, poly: Point[]) {
+/** Whether a point is in a convex polygon (its edge included). */
+export function inside(p: Point, poly: Point[]) {
   // convex polygon
   let sign = 0;
   for (let i = 0; i < poly.length; i++) {
     const a = poly[i],
       b = poly[(i + 1) % poly.length];
-    const c = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+    const c = (b![0] - a![0]) * (p[1] - a![1]) - (b![1] - a![1]) * (p[0] - a![0]);
     if (Math.abs(c) < 1e-9) continue;
     if (sign && Math.sign(c) !== sign) return false;
     sign = Math.sign(c);
@@ -98,15 +110,15 @@ const area = (a: Point, b: Point, c: Point) => ((b[0] - a[0]) * (c[1] - a[1]) - 
 function barycentric(p: Point, cs: Point[]): number[] {
   const n = cs.length;
   if (n === 2) return [1 - p[0], p[0]];
-  const a = cs.map((c, i) => Math.abs(area(p, c, cs[(i + 1) % n]))); // a[i]: triangle p, corner i, corner i + 1
+  const a = cs.map((c, i) => Math.abs(area(p, c, cs[(i + 1) % n]!))); // a[i]: triangle p, corner i, corner i + 1
   const edge = a.findIndex(v => v < 1e-9);
   if (edge >= 0) {
     // on an edge (or a corner): linear between its two corners
     const b = (edge + 1) % n,
-      t = dist(p, cs[edge]) / dist(cs[edge], cs[b]);
+      t = dist(p, cs[edge]!) / dist(cs[edge]!, cs[b]!);
     return cs.map((_, i) => (i === edge ? 1 - t : i === b ? t : 0));
   }
-  const w = cs.map((c, i) => Math.abs(area(cs[(i + n - 1) % n], c, cs[(i + 1) % n])) / (a[(i + n - 1) % n] * a[i]));
+  const w = cs.map((c, i) => Math.abs(area(cs[(i + n - 1) % n]!, c, cs[(i + 1) % n]!)) / (a[(i + n - 1) % n]! * a[i]!));
   const sum = w.reduce((x, y) => x + y, 0);
   return w.map(v => v / sum);
 }
@@ -132,22 +144,9 @@ function temperatures(poll: Poll): number[] {
   const sum = cs.map(() => 0);
   for (const p of pts)
     shares(p, cs).forEach((v, i) => {
-      sum[i] += v;
+      sum[i]! += v;
     });
   return sum.map(v => Math.round((100 * v) / pts.length));
-}
-
-const LINE = { x0: 18, x1: 282, y: 20 };
-const SHAPE = { cx: 150, cy: 98, r: 64 };
-
-/** Answer at an SVG point of the gradient, or null outside the slider / the shape. */
-export function fromSvg(n: number, x: number, y: number): Point | null {
-  if (n === 2) {
-    const t = (x - LINE.x0) / (LINE.x1 - LINE.x0);
-    return y < 2 || y > 38 || t < -0.04 || t > 1.04 ? null : [r3(clamp(t, 0, 1)), 0];
-  }
-  const p: Point = [(x - SHAPE.cx) / SHAPE.r, (y - SHAPE.cy) / SHAPE.r];
-  return inside(p, corners(n)) ? [r3(p[0]), r3(p[1])] : null;
 }
 
 /** A point moved with the arrow keys (openspec: add-poll-app): by `step` along (dx, dy), from the centre when there is
@@ -204,13 +203,13 @@ export function outcome(poll: Poll, author: string): Outcome {
     ranked = [...groups.values()];
   } else {
     const temps = temperatures(poll);
-    ranked = poll.choices.map((label, i) => ({ key: String(i), label, ids: [], value: temps[i] }));
+    ranked = poll.choices.map((label, i) => ({ key: String(i), label, ids: [], value: temps[i]! }));
   }
   ranked.sort((a, b) => b.value - a.value);
   const top = ranked[0]?.value ?? 0;
   const tied = ranked.filter(r => r.value === top);
   if (!top) return { ranked, winner: null, hostEdge: false, tie: false };
-  if (tied.length === 1) return { ranked, winner: tied[0].key, hostEdge: false, tie: false };
+  if (tied.length === 1) return { ranked, winner: tied[0]!.key, hostEdge: false, tie: false };
   // a tie for number 1: the author's answer decides
   const mine = poll.answers[author];
   let key: string | null = null;
@@ -219,7 +218,7 @@ export function outcome(poll: Poll, author: string): Outcome {
     else if (poll.kind === 'free') key = normalize(mine as string);
     else {
       const cs = corners(poll.choices.length);
-      key = tied.map(r => r.key).sort((a, b) => dist(mine as Point, cs[+a]) - dist(mine as Point, cs[+b]))[0];
+      key = tied.map(r => r.key).sort((a, b) => dist(mine as Point, cs[+a]!) - dist(mine as Point, cs[+b]!))[0]!;
     }
   }
   const win = tied.find(r => r.key === key);

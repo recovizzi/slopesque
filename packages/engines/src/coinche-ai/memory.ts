@@ -6,6 +6,7 @@ import {
   points,
   power,
   team,
+  tricksInOrder,
   winner,
   type CCard,
   type Coinche,
@@ -23,16 +24,7 @@ export interface Memory {
   voids: Record<string, Set<Suit>>; // suits a player can no longer follow
   us: (s: string) => boolean; // my team
 }
-const allPlays = (c: Coinche): CPlay[][] => {
-  const byOrder: CPlay[][] = [];
-  const counts: Record<string, number> = {};
-  for (const w of c.winners) {
-    const k = counts[w] ?? 0;
-    byOrder.push(c.tricks[w]![k]!);
-    counts[w] = k + 1;
-  }
-  return c.trick.length ? [...byOrder, c.trick] : byOrder;
-};
+const allPlays = (c: Coinche): CPlay[][] => (c.trick.length ? [...tricksInOrder(c), c.trick] : tricksInOrder(c));
 export function remember(c: Coinche, me: string): Memory {
   const trump = c.contract!.suit,
     gone = new Set<string>(c.hands[me]!.map(x => x.id)),
@@ -51,7 +43,8 @@ export function remember(c: Coinche, me: string): Memory {
   }
   return { c, me, trump, hand: c.hands[me]!, gone, voids, us: s => team(c, s) === team(c, me) };
 }
-export const unseen = (m: Memory) => deck().filter(x => !m.gone.has(x.id));
+const DECK = deck();
+export const unseen = (m: Memory) => DECK.filter(x => !m.gone.has(x.id));
 /** No card still hidden beats this one in its suit (a master card). */
 export const master = (m: Memory, cd: CCard) =>
   !unseen(m).some(x => x.s === cd.s && power(x, m.trump) > power(cd, m.trump));

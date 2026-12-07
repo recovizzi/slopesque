@@ -2,7 +2,7 @@
 // place theirs within the round's time, the points go by distance (to the Palmarès too). Its rules are kept with the
 // room's; a round running when the server stopped is lost, and it is said.
 import { Injectable, Logger } from '@nestjs/common';
-import * as D from '@slopesque/engines';
+import { Disk as D } from '@slopesque/engines';
 import { ACTIVITY_NAMES, DISK_MODE_NAMES, type ActivityChoice } from '@slopesque/shared';
 import type { Account } from '../../accounts/accounts.service.js';
 import { UserError } from '../../errors.js';

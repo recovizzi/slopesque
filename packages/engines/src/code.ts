@@ -1,12 +1,10 @@
 // The user code: a player's identity, with no password (openspec: player-account). Drawn at random, or chosen by
 // hand when hard enough to guess. Two codes are the same whatever the case, the dashes or the spaces.
 import { KEY_ALPHABET } from './key.js';
-
-const draw = (n: number) =>
-  [...crypto.getRandomValues(new Uint32Array(n))].map(v => KEY_ALPHABET[v % KEY_ALPHABET.length]).join('');
+import { randomSigns } from './random.js';
 
 /** 16 signs of the keys' alphabet in groups of 4 (about 79 bits). */
-export const newCode = () => draw(16).match(/.{4}/g)!.join('-');
+export const newCode = () => randomSigns(16, KEY_ALPHABET).match(/.{4}/g)!.join('-');
 
 /** What identifies a code: its letters and digits, in capitals. */
 export const canonicalCode = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');

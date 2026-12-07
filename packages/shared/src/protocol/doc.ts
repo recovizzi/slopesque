@@ -2,6 +2,7 @@
 // edited by their author 15 minutes after sending, or 15 minutes after he opened the edit (message-edit.ts). The
 // document's shape is rich-doc.ts's; what the server refuses besides is checkDoc's (rich-doc-text.ts).
 import { z } from 'zod';
+import { rowId } from './common.js';
 import type { Mention } from '../mentions.js';
 import { richDoc, type RichDoc } from '../rich-doc.js';
 
@@ -25,12 +26,11 @@ export interface DocMessageData {
   participants?: string[];
 }
 
-const id = z.number().int().positive();
 export const docIntents = {
   'doc:post': z.object({ doc: richDoc }),
   /** My document's edit opened in the app: the server notes when, and answers until when it accepts the save. */
-  'doc:edit-open': z.object({ id }),
-  'doc:edit': z.object({ id, doc: richDoc }),
+  'doc:edit-open': z.object({ id: rowId }),
+  'doc:edit': z.object({ id: rowId, doc: richDoc }),
 } as const;
 
 export interface DocResults {

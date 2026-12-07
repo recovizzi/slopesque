@@ -1,8 +1,13 @@
 // The chat: messages, quotes, pictures, link previews, stickers, custom emoji, GIFs, and the intents that send, react
 // and manage them.
+import type { Vote } from '@slopesque/engines';
 import { z } from 'zod';
 import { MAX_MENTIONS, SPECIAL_MENTIONS, type Mention } from '../mentions.js';
-import { gifRef } from './common.js';
+import type { ChatPollView } from './poll.js';
+import type { DocMessageData } from './doc.js';
+import type { ProposalMessageData } from './proposals.js';
+import { EMOJI_NAME } from '../syntax.js';
+import { gifRef, rowId, uuid } from './common.js';
 
 /** A quoted message: what a reply shows above itself; `gone` once the quoted one is deleted (30 days); `removed`: its
  *  picture (`kind`) taken off by its author with no text left (« Image retirée »; openspec: add-message-edit). */
@@ -10,7 +15,8 @@ export interface Quote {
   id: number;
   from: string | null;
   text: string;
-  kind: string;
+  /** The picture's kind when the quoted message has one (image, sticker, gif), else the message's. */
+  kind: MessageKind | MediaView['kind'];
   gone: boolean;
   expired: boolean; // a chat image past its week
   removed: boolean;
@@ -35,6 +41,27 @@ export interface MessageView {
   scope: string | null; // a game's system line: shown only during that activity's session (RoomState.scope)
   /** When its author last edited its text (ms, the server's clock; openspec: add-message-edit); never edited: null. */
   editedAt: number | null;
+}
+/** The kinds of message the room holds. */
+export type MessageKind = MessageView['kind'];
+/** A vote's message: its `data` is the vote (the engines' Vote), rewritten as it goes (its votes, then its result). */
+export interface VoteMessageData {
+  vote: Vote;
+}
+/** A social credit line's `data`: who gave it, to whom, how much, its tier and its words. */
+export type CreditMessageData = { by: string; to: string; delta: number; tier: string; words: string };
+/** A poll's message: its `data` is the poll as its reader sees it (a stored one is made into a view by the server). */
+export interface PollMessageData {
+  chatPoll: ChatPollView;
+}
+/** What the server puts in the `data` of each kind of message that has its own (plus `preview`, `mentions`,
+ *  `participants`, `literal` on a player's text: mentions.ts, emoji-rename.ts). */
+export interface MessageDataOf {
+  vote: VoteMessageData;
+  credit: CreditMessageData;
+  poll: PollMessageData;
+  doc: DocMessageData;
+  proposal: ProposalMessageData;
 }
 /** A picture in a message: src null once it is gone (a chat image after 7 days, a sticker removed), or `removed` by
  *  its author (a message of kind `removed`). A GIF is a link to its provider (not stored): `gif` says which. `src` is
@@ -136,59 +163,59 @@ export interface GifPage {
 
 const MAX_TEXT = 500;
 /** A custom emoji's name: 2 to 24 lower-case letters without accents, digits or `_`. */
-const emojiName = z.string().regex(/^[a-z0-9_]{2,24}$/);
+const emojiName = z.string().regex(EMOJI_NAME);
 /** Who a message mentions (openspec: add-mentions): each member's id, or a special word (« @everyone »,
  *  « @activity »), and where its « @ » is in the text sent; the server checks each one (mentions.ts checkMentions)
  *  and keeps them in the message's `data.mentions` (with `data.participants`, frozen, for « @activity »). Always
  *  sent with a text, empty when it mentions nobody. */
 const at = z.number().int().min(0).max(MAX_TEXT);
 const mentions = z
-  .array(z.union([z.object({ id: z.string().uuid(), at }), z.object({ special: z.enum(SPECIAL_MENTIONS), at })]))
+  .array(z.union([z.object({ id: uuid, at }), z.object({ special: z.enum(SPECIAL_MENTIONS), at })]))
   .max(MAX_MENTIONS);
 export const chatIntents = {
-  'chat:history': z.object({ before: z.number().int().positive() }),
+  'chat:history': z.object({ before: rowId }),
   'chat:send': z.object({
     text: z.string().trim().min(1).max(MAX_TEXT),
-    replyTo: z.number().int().positive().nullable(),
+    replyTo: rowId.nullable(),
     mentions,
   }),
   /** My message's new text (openspec: add-message-edit): a text, or a picture's text; `removeMedia`: its picture taken
    *  off with it (never replaced). The server checks who, which message, and its 5 minutes (message-edit.ts
    *  editCheck), and checks the mentions again. */
   'chat:edit': z.object({
-    id: z.number().int().positive(),
+    id: rowId,
     // empty: refused by the server in words without a picture (« Le message ne peut pas être vide. »)
     text: z.string().trim().max(MAX_TEXT),
     mentions,
     removeMedia: z.boolean(),
   }),
-  'chat:react': z.object({ id: z.number().int().positive(), emoji: z.string().min(1).max(64) }),
+  'chat:react': z.object({ id: rowId, emoji: z.string().min(1).max(64) }),
   'media:ticket': z.object({ usage: z.enum(['chat', 'sticker', 'emoji', 'photo', 'poll', 'proposal']) }),
   'chat:media': z.object({
-    mediaId: z.string().uuid(),
+    mediaId: uuid,
     text: z.string().trim().max(MAX_TEXT),
-    replyTo: z.number().int().positive().nullable(),
+    replyTo: rowId.nullable(),
     mentions,
   }), // text: what is written with the picture ('' : none)
   'chat:gif': z.object({
     gif: gifRef,
     text: z.string().trim().max(MAX_TEXT),
-    replyTo: z.number().int().positive().nullable(),
+    replyTo: rowId.nullable(),
     mentions,
   }),
-  'sticker:add': z.object({ mediaId: z.string().uuid(), send: z.boolean() }),
+  'sticker:add': z.object({ mediaId: uuid, send: z.boolean() }),
   'sticker:send': z.object({
-    id: z.string().uuid(),
+    id: uuid,
     text: z.string().trim().max(MAX_TEXT),
-    replyTo: z.number().int().positive().nullable(),
+    replyTo: rowId.nullable(),
     mentions,
   }),
-  'sticker:remove': z.object({ id: z.string().uuid() }),
-  'emoji:add': z.object({ name: emojiName, mediaId: z.string().uuid() }),
+  'sticker:remove': z.object({ id: uuid }),
+  'emoji:add': z.object({ name: emojiName, mediaId: uuid }),
   /** An emoji of the room renamed by any player (openspec: add-stickers-app): its uses in the chat follow. */
-  'emoji:rename': z.object({ id: z.string().uuid(), name: emojiName }),
-  'emoji:remove': z.object({ id: z.string().uuid() }),
-  'photo:set': z.object({ mediaId: z.string().uuid().nullable() }),
+  'emoji:rename': z.object({ id: uuid, name: emojiName }),
+  'emoji:remove': z.object({ id: uuid }),
+  'photo:set': z.object({ mediaId: uuid.nullable() }),
   'gif:search': z.object({
     q: z.string().trim().min(1).max(60),
     page: z.number().int().min(0).max(100_000),

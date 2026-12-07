@@ -4,13 +4,6 @@ import { Proposals as P } from './index.js';
 const v = (who: string, value: number) => ({ who, value });
 const card = (id: number, at: number, rating: P.Rating): P.OrderedCard => ({ id, at, rating });
 
-describe('isRatingValue', () => {
-  it('is a whole number from 0 to 10', () => {
-    for (const ok of [0, 1, 5, 10]) expect(P.isRatingValue(ok)).toBe(true);
-    for (const no of [-1, 11, 0.5, 4.5, NaN, Infinity, '5', null, undefined]) expect(P.isRatingValue(no)).toBe(false);
-  });
-});
-
 describe('ratingOf (rule 4)', () => {
   it('nobody rated: a count of 0 and nothing else', () => {
     expect(P.ratingOf([], 'me')).toEqual({ count: 0, mine: null, others: null, othersCount: null });

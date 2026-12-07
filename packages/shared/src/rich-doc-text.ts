@@ -3,23 +3,26 @@
 // characters (the 10 000), its shown title (the card, a reply's quote), its media, what the server refuses besides its
 // shape (checkDoc), and a custom emoji renamed in it. Pure (rich-doc.test.ts).
 import { renameEmojiIn } from './emoji-rename.js';
-import { SPECIAL_MENTIONS, type MentionClaim, type SpecialMention } from './mentions.js';
+import type { MentionClaim } from './mentions.js';
 import {
   RICH_DOC_LIMITS,
-  type DocBlock,
   type DocCellBlock,
   type DocInline,
-  type DocMedia,
+  type DocListItem,
   type DocMediaAttrs,
   type DocRootBlock,
   type DocTable,
-  type DocText,
+  type DocTableCell,
+  type DocTableRow,
+  type DocTaskItem,
   type RichDoc,
 } from './rich-doc.js';
 import { tableGrid, TOO_MANY_TABLES } from './rich-doc-table.js';
+import { isSpecialMention, mapDocInlines } from './syntax.js';
 
 const L = RICH_DOC_LIMITS;
-type Node = DocRootBlock | DocInline | { type: string; content?: unknown[] };
+/** Every kind of node the walk meets: the blocks, their inlines, and the items, rows and cells between. */
+type Node = DocRootBlock | DocCellBlock | DocInline | DocListItem | DocTaskItem | DocTableRow | DocTableCell;
 
 /** The characters of a string as the counter counts them (code points: an emoji is one). */
 export const charCount = (s: string) => {
@@ -27,8 +30,6 @@ export const charCount = (s: string) => {
   for (const _ of s) n++;
   return n;
 };
-
-const isSpecial = (id: string): id is SpecialMention => (SPECIAL_MENTIONS as readonly string[]).includes(id);
 
 /** The document's text: its title, then each block on its line (a list's items, a quote's lines, a code block's,
  *  a caption), « @ » and the name of each mention, a line break where the author put one; and its mentions as claims
@@ -45,7 +46,7 @@ export function docText(doc: RichDoc): { text: string; claims: MentionClaim[] } 
       else if (x.type === 'hardBreak') text += '\n';
       else {
         const at = text.length;
-        claims.push(isSpecial(x.attrs.id) ? { special: x.attrs.id, at } : { id: x.attrs.id, at });
+        claims.push(isSpecialMention(x.attrs.id) ? { special: x.attrs.id, at } : { id: x.attrs.id, at });
         text += `@${x.attrs.label}`;
       }
   };
@@ -81,7 +82,7 @@ export function docText(doc: RichDoc): { text: string; claims: MentionClaim[] } 
 function* walk(xs: readonly Node[], depth = 1): Generator<[Node, number]> {
   for (const x of xs) {
     yield [x, depth];
-    if ('content' in x && Array.isArray(x.content)) yield* walk(x.content as Node[], depth + 1);
+    if ('content' in x) yield* walk(x.content, depth + 1);
   }
 }
 
@@ -90,9 +91,9 @@ function* walk(xs: readonly Node[], depth = 1): Generator<[Node, number]> {
 export function docChars(doc: RichDoc): number {
   let n = 0;
   for (const [x] of walk(doc.content))
-    if (x.type === 'text') n += charCount((x as DocText).text);
-    else if (x.type === 'mention') n += 1 + charCount((x as Extract<DocInline, { type: 'mention' }>).attrs.label);
-    else if (x.type === 'media') n += charCount((x as { attrs: DocMediaAttrs }).attrs.caption ?? '');
+    if (x.type === 'text') n += charCount(x.text);
+    else if (x.type === 'mention') n += 1 + charCount(x.attrs.label);
+    else if (x.type === 'media') n += charCount(x.attrs.caption ?? '');
   return n;
 }
 
@@ -112,7 +113,7 @@ export const docMedia = (doc: RichDoc): DocMediaAttrs[] =>
 export function docLinks(doc: RichDoc): string[] {
   const hrefs = new Set<string>();
   for (const [x] of walk(doc.content))
-    if (x.type === 'text') for (const m of (x as DocText).marks) if (m.type === 'link') hrefs.add(m.attrs.href);
+    if (x.type === 'text') for (const m of x.marks) if (m.type === 'link') hrefs.add(m.attrs.href);
   return [...hrefs];
 }
 
@@ -177,10 +178,10 @@ export function checkDoc(doc: RichDoc): string | null {
     if (nodes > L.nodes) return 'Ce document est trop long.';
     // a list (depth n), its item (n + 1), the item's paragraph (n + 2), its text (n + 3): six levels of lists
     if (depth > 2 * L.depth + 2) return `Trop de niveaux de listes ou de citations (${L.depth} au plus).`;
-    if (x.type === 'text' && (x as DocText).marks.some(m => m.type === 'link' && !linkAllowed(m.attrs.href)))
+    if (x.type === 'text' && x.marks.some(m => m.type === 'link' && !linkAllowed(m.attrs.href)))
       return 'Lien refusé : seules les adresses http et https sont permises.';
     if (x.type === 'media') {
-      const m = (x as { attrs: DocMediaAttrs }).attrs;
+      const m = x.attrs;
       if ((m.kind === 'gif') !== (m.gif !== null) || (m.kind === 'gif') === (m.ref !== null))
         return 'Une image du document est invalide.';
     }
@@ -210,44 +211,11 @@ export function renameEmojiInDoc(doc: RichDoc, from: string, to: string): RichDo
     changed = true;
     return r.text;
   };
-  const inline = (xs: DocInline[]): DocInline[] =>
-    xs.map(x => (x.type === 'text' && !x.marks.some(m => m.type === 'code') ? { ...x, text: re(x.text) } : x));
-  const block = (b: DocBlock): DocBlock => {
-    switch (b.type) {
-      case 'paragraph':
-        return { ...b, content: inline(b.content) };
-      case 'heading':
-        return { ...b, content: inline(b.content) };
-      case 'blockquote':
-        return { ...b, content: b.content.map(block) };
-      case 'bulletList':
-      case 'orderedList':
-        return { ...b, content: b.content.map(i => ({ ...i, content: i.content.map(block) })) } as DocBlock;
-      case 'taskList':
-        return { ...b, content: b.content.map(i => ({ ...i, content: i.content.map(block) })) };
-      default:
-        return b;
-    }
-  };
-  const cellBlock = (b: DocCellBlock): DocCellBlock =>
-    b.type === 'media'
-      ? b.attrs.caption
-        ? { ...b, attrs: { ...b.attrs, caption: re(b.attrs.caption) } }
-        : b
-      : { ...b, content: inline(b.content) };
-  const content = doc.content.map((b): DocRootBlock =>
-    b.type === 'media'
-      ? (cellBlock(b) as DocMedia)
-      : b.type === 'table'
-        ? {
-            ...b,
-            content: b.content.map(r => ({
-              ...r,
-              content: r.content.map(c => ({ ...c, content: c.content.map(cellBlock) })),
-            })),
-          }
-        : block(b),
+  const mapped = mapDocInlines(
+    doc,
+    xs => xs.map(x => (x.type === 'text' && !x.marks.some(m => m.type === 'code') ? { ...x, text: re(x.text) } : x)),
+    re,
   );
   const title = re(doc.title);
-  return changed ? { ...doc, title, content } : null;
+  return changed ? { ...mapped, title } : null;
 }

@@ -1,5 +1,6 @@
 // /effet: the visual effects on everyone's screen (not kept), their timings, and the intent that plays one.
 import { z } from 'zod';
+import { uuid } from './common.js';
 
 /** /effet: a visual effect on everyone's screen (not kept). On a player's photo: hit, tomato, hammer. */
 const EFFECTS = ['firework', 'confetti', 'hit', 'tomato', 'hammer', 'screamer'] as const;
@@ -28,7 +29,7 @@ export interface EffectView {
 export const effectsIntents = {
   'effect:play': z.object({
     kind: z.enum(EFFECTS),
-    target: z.string().uuid().nullable(), // a player's photo (hit, tomato, hammer); null: the whole screen
+    target: uuid.nullable(), // a player's photo (hit, tomato, hammer); null: the whole screen
     pic: z
       .object({ kind: z.enum(['image', 'sticker', 'gif', 'emoji']), value: z.string().min(1).max(700_000) })
       .nullable(), // the screamer's picture; null for the others
