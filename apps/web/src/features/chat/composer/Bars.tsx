@@ -37,7 +37,7 @@ export function AttachBar({ attach, sending, onDrop }: { attach: Attach; sending
 
 interface BarProps {
   m: MessageView;
-  members: Map<string, MemberView>;
+  members: ReadonlyMap<string, MemberView>;
   me: string;
   custom: CustomEmoji[];
   onCancel: () => void;

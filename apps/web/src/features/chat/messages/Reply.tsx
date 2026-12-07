@@ -28,14 +28,22 @@ export function QuoteText(p: { parts: QuotePart[]; custom: CustomEmoji[]; mentio
 }
 
 /** Who wrote it, in their colour (« Toi » for me), or nothing (the room). */
-export function Author({ id, members, me }: { id: string | null; members: Map<string, MemberView>; me: string }) {
+export function Author({
+  id,
+  members,
+  me,
+}: {
+  id: string | null;
+  members: ReadonlyMap<string, MemberView>;
+  me: string;
+}) {
   const m = id ? members.get(id) : null;
   return m ? <Who name={id === me ? 'Toi' : m.name} hue={m.hue} /> : null;
 }
 
 export interface ReplyRefProps {
   q: Quote;
-  members: Map<string, MemberView>;
+  members: ReadonlyMap<string, MemberView>;
   me: string;
   custom: CustomEmoji[];
   onJump: (id: number) => void;

@@ -26,7 +26,7 @@ export function VoteCard({
 }: {
   id: number;
   v: Vote;
-  members: Map<string, MemberView>;
+  members: ReadonlyMap<string, MemberView>;
   me: string;
 }) {
   const setNote = useStore(s => s.setNote);

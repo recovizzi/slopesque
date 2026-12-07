@@ -39,7 +39,7 @@ export const unreadTitle = (n: number) =>
 export const unreadCount = (n: number) => (n > 99 ? '99+' : String(n));
 
 /** Who reacted (the hover tip), « Toi » for me. */
-export const reactionNames = (ids: string[], members: Map<string, MemberView>, me: string) =>
+export const reactionNames = (ids: string[], members: ReadonlyMap<string, MemberView>, me: string) =>
   ids.map(id => (id === me ? 'Toi' : (members.get(id)?.name ?? '?'))).join(', ');
 export const reactionLabel = (e: string, n: number) => `${e} : ${n} réaction${n > 1 ? 's' : ''}`;
 

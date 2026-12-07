@@ -2,10 +2,11 @@
 // members and my id (the « @ » suggestions, with « @everyone » / « @activity » when the profile offers them), its emoji
 // (the « : » suggestions, an emoji's picture), its stickers (the sticker picker), and whether the server is there. A
 // host outside a room would change this file only.
+import { usePlayers } from '../../../app/players';
+import { useCustomEmoji } from '../../../app/session';
 import { useStore } from '../../../app/store';
 import type { Suggestion } from '../../../lib/emoji';
 import { activityHint, mentionSuggestions, specialSuggestions } from '../../../lib/mentions';
-import { useCustomEmoji } from '../useDocContext';
 
 const NONE: never[] = [];
 
@@ -22,7 +23,7 @@ export const useOnline = () => useStore(s => s.conn === 'ok');
  *  left out), 6 at most; none outside a room. */
 export function useMentions(specials: boolean): (query: string) => Suggestion[] {
   const room = useStore(s => s.room),
-    me = useStore(s => s.account?.id ?? '');
+    { me } = usePlayers();
   return query =>
     room
       ? [

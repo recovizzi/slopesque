@@ -12,7 +12,7 @@ import { Line } from './Line';
 
 interface Props {
   m: MessageView;
-  members: Map<string, MemberView>;
+  members: ReadonlyMap<string, MemberView>;
   me: string;
   custom: CustomEmoji[];
 }

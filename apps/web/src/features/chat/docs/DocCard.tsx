@@ -15,7 +15,7 @@ import { useRoomKey } from '../../../app/session';
 
 interface Props {
   m: MessageView;
-  members: Map<string, MemberView>;
+  members: ReadonlyMap<string, MemberView>;
   me: string;
   custom: CustomEmoji[];
   /** The chat's « (modifié à 14:35) ». */

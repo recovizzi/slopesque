@@ -24,7 +24,7 @@ import { Author, ReplyRef, type ReplyRefProps } from './Reply';
 
 interface MessageProps {
   m: MessageView;
-  members: Map<string, MemberView>;
+  members: ReadonlyMap<string, MemberView>;
   me: string;
   custom: CustomEmoji[];
   /** My recent reactions (the bar), and my double-click one. */

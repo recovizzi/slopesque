@@ -12,7 +12,7 @@ import type { MentionMark } from '../../../lib/rich-text';
 
 /** What a document's rendering reads of the room and of its message. */
 export interface DocContext {
-  members: Map<string, MemberView>;
+  members: ReadonlyMap<string, MemberView>;
   /** My account's id. */
   me: string;
   custom: CustomEmoji[];

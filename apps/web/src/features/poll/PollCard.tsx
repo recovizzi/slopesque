@@ -27,7 +27,7 @@ export function PollCard({
 }: {
   id: number;
   cp: ChatPollView;
-  members: Map<string, MemberView>;
+  members: ReadonlyMap<string, MemberView>;
   me: string;
 }) {
   const room = useInRoom(),

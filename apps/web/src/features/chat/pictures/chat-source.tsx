@@ -6,6 +6,7 @@
 import { useMemo, useState } from 'react';
 import type { MessageView } from '@slopesque/shared';
 import { usePlayers } from '../../../app/players';
+import { useCustomEmoji } from '../../../app/session';
 import { useStore } from '../../../app/store';
 import { RichText } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
@@ -35,11 +36,7 @@ export const viewChatPicture = (id: number, part: ViewerPart) => openViewer('cha
 
 function ChatPicture({ id, part, place }: ChatPictureKey & { place: ViewerPlace }) {
   const message = useStore(s => s.room?.chat.messages.find(m => m.id === id));
-  const emoji = useStore(s => s.room?.emoji);
-  const custom: CustomEmoji[] = useMemo(
-    () => (emoji ?? []).map(e => ({ name: e.name, url: e.url, by: e.by ?? '' })),
-    [emoji],
-  );
+  const custom = useCustomEmoji();
   const p = usePlayers();
   const [busy, setBusy] = useState(false);
   const pic = useMemo(() => pictureOf(message, part), [message, part]);

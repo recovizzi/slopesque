@@ -61,7 +61,7 @@ export function CreditCard({
   me,
 }: {
   data: { by: string; to: string; delta: number };
-  members: Map<string, MemberView>;
+  members: ReadonlyMap<string, MemberView>;
   me: string;
 }) {
   const name = (id: string) => (id === me ? 'Toi' : (members.get(id)?.name ?? '?'));
