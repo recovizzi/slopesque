@@ -10,7 +10,7 @@ import { makeAnimated } from '../anim/still.js';
 import { reshape } from '../anim/reshape.js';
 import { stillAt, stepIndices, type MotionOptions } from '../anim/motion.js';
 import { poseOf, withMotion } from '../anim/pose.js';
-import { coverSpan, frameIndex, framesOf, spanIndices, timelineRefusal } from '../anim/timeline.js';
+import { coverSpan, frameIndex, framesOf, spanIndices, timelineRefusal, totalOf } from '../anim/timeline.js';
 import { newId } from '../ids.js';
 import type { EditorProfile } from '../profile.js';
 import type { DrawDocument, Ease, Id, Layer, Motion, MotionKey, Spin, TextMode } from '../types.js';
@@ -95,7 +95,7 @@ export function framesThatFit(view: DrawDocument, ms: number, profile: EditorPro
   const anim = profile.animation;
   if (!anim || !(ms > 0)) return 0;
   const frames = framesOf(view);
-  const total = frames.reduce((t, f) => t + f.ms, 0);
+  const total = totalOf(frames);
   return Math.max(0, Math.min(anim.frames - frames.length, Math.floor((anim.ms - total) / ms)));
 }
 
@@ -117,11 +117,7 @@ export function addMotionFrames(
   const added = Array.from({ length: n }, () => ({ id: newId(), ms: Math.round(ms) }));
   const frames = framesOf(view).slice();
   frames.splice(i + 1, 0, ...added);
-  const refusal = timelineRefusal(
-    frames.length,
-    frames.reduce((t, f) => t + f.ms, 0),
-    anim,
-  );
+  const refusal = timelineRefusal(frames, anim);
   if (refusal) return { ok: false, refusal };
   const fresh = new Set(added.map(f => f.id));
   const doc = reshape(view, frames, (l, f) => (fresh.has(f) ? l.cells[after] : undefined));

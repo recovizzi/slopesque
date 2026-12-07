@@ -11,6 +11,7 @@ import { passageAt, poseAt, stepIndices } from './motion.js';
 import { withOptions } from './motion-frames.js';
 import { withMotion } from './pose.js';
 import { passageOf, passageTravel } from './rotation.js';
+import { framesOf } from './timeline.js';
 
 /** A copied frame and the frame it copies. */
 export interface FrameCopy {
@@ -36,7 +37,7 @@ function boomerangLayer(
 ): Layer | Refusal {
   const motion = l.motion;
   const at = stepIndices(before, l);
-  const ids = before.timeline!.frames.map(f => f.id);
+  const ids = framesOf(before).map(f => f.id);
   const index = new Map(ids.map((id, i) => [id, i]));
   if (!motion || !copies.length || !sel.some(id => at.includes(index.get(id)!))) return l;
   const keys = motion.keys;
@@ -59,7 +60,7 @@ function boomerangLayer(
   if (!entries.some(e => e.frame === end.id)) entries.push(computed(end.id, index.get(end.of)!));
   if (turn + 1 < ids.length && inside(turn + 1)) entries.push(computed(ids[turn + 1], turn + 1));
   if (entries.length > MAX_KEYS) return { kind: 'steps', limit: MAX_KEYS };
-  const order = new Map(after.timeline!.frames.map((f, i) => [f.id, i]));
+  const order = new Map(framesOf(after).map((f, i) => [f.id, i]));
   entries.sort((a, b) => order.get(a.frame)! - order.get(b.frame)!);
   // the unwrapped angle each original frame had: the passages' travels added up
   const cum = [keys[0].pose.t.rotation];

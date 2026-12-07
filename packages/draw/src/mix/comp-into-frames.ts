@@ -10,7 +10,7 @@ import { compFrameAt } from '../anim/comp-time.js';
 import { layerAt } from '../anim/motion.js';
 import { cellRecipe, levelRecipe, type RecipeStep } from '../anim/recipe.js';
 import { pruneStamps } from '../anim/reshape.js';
-import { frameIndex, orderedFrames } from '../anim/timeline.js';
+import { frameIndex, framesOf, orderedFrames } from '../anim/timeline.js';
 import { transformAt } from '../geometry/matrix.js';
 import { compView } from '../levels/lens.js';
 import { layerById, updateLayer } from '../layer-update.js';
@@ -65,7 +65,7 @@ export function planCompIntoFrames(
     const placed: CompLayer = { ...shown, t: intoLayerPlane(shown, plane).t, span: null, motion: null };
     const compStep: RecipeStep = { kind: 'comp', layer: placed, inner: innerRecipe };
     const steps = mode === 'over' ? [cellStep, compStep] : [compStep, cellStep];
-    groups.set(key, { frames: [f], recipe: { frame: view.timeline!.frames[i], index: i, steps } });
+    groups.set(key, { frames: [f], recipe: { frame: framesOf(view)[i], index: i, steps } });
   }
   const box = { x: -target.w / 2, y: -target.h / 2, w: target.w, h: target.h };
   return { kind: 'flatten', comp: id, target: target.id, mode, box, groups: [...groups.values()] };

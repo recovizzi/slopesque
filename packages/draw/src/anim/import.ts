@@ -66,11 +66,7 @@ export function addAnimatedLayer(
     if (Math.max(width, height) > anim.side)
       return { ok: false, refusal: { kind: 'side', limit: anim.side, width, height } };
     frames = src.kept.map(k => ({ id: newId(), ms: k.ms }));
-    const refusal = timelineRefusal(
-      frames.length,
-      frames.reduce((t, f) => t + f.ms, 0),
-      anim,
-    );
+    const refusal = timelineRefusal(frames, anim);
     if (refusal) return { ok: false, refusal };
     frames.forEach((f, i) => (cells[f.id] = cellOf(src.kept[i].index)));
   }

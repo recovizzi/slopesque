@@ -42,7 +42,7 @@ export function stepFrame(doc: DrawDocument, id: Id, delta: number): Id | null {
 /** The total length of the frames (ms): all of them, or the given ones. */
 export function totalMs(doc: DrawDocument, ids?: readonly Id[]): number {
   const set = ids && new Set(ids);
-  return framesOf(doc).reduce((t, f) => (set && !set.has(f.id) ? t : t + f.ms), 0);
+  return totalOf(framesOf(doc).filter(f => !set || set.has(f.id)));
 }
 
 /** The running sums of `delays` (ms): each one's start, then the total length. */
@@ -110,8 +110,13 @@ export function visibleAt(doc: DrawDocument, layer: Layer, index: number): boole
 export const variesInTime = (view: DrawDocument, l: Layer): boolean =>
   l.kind === 'frames' || l.motion !== null || (l.kind === 'comp' && view.timeline !== null);
 
-/** The refusal of a timeline of `count` frames lasting `ms`, or null when it holds in the limits. */
-export function timelineRefusal(count: number, ms: number, anim: AnimLimits): Refusal | null {
+/** The total length of these frames or delays (ms). */
+export const totalOf = (frames: readonly { ms: number }[]): number => frames.reduce((t, f) => t + f.ms, 0);
+
+/** The refusal of a timeline made of `frames`, or null when it holds in the limits. */
+export function timelineRefusal(frames: readonly Frame[], anim: AnimLimits): Refusal | null {
+  const count = frames.length;
+  const ms = totalOf(frames);
   if (count > anim.frames) return { kind: 'frames', limit: anim.frames, count };
   if (ms > anim.ms) return { kind: 'duration', limit: anim.ms, ms };
   return null;

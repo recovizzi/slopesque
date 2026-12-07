@@ -73,11 +73,7 @@ export function chainMotion(
     const last = frames[frames.length - 1].id;
     const added = Array.from({ length: missing }, () => ({ id: newId(), ms: start.ms }));
     const all = [...frames, ...added];
-    const over = timelineRefusal(
-      all.length,
-      all.reduce((t, f) => t + f.ms, 0),
-      profile.animation,
-    );
+    const over = timelineRefusal(all, profile.animation);
     if (over) return { ok: false, refusal: over };
     const fresh = new Set(added.map(f => f.id));
     doc = reshape(view, all, (l, f) => (fresh.has(f) ? l.cells[last] : undefined));

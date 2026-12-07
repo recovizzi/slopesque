@@ -4,7 +4,7 @@
 import type { OpResult } from '../op-result.js';
 import { clampDelay, type EditorProfile } from '../profile.js';
 import type { DrawDocument, Frame, Id } from '../types.js';
-import { orderedFrames, timelineRefusal } from './timeline.js';
+import { framesOf, orderedFrames, timelineRefusal } from './timeline.js';
 
 /** The selected frames' delays through `f` (brought into the limits), refused beyond the profile's length. */
 function retime(doc: DrawDocument, ids: readonly Id[], profile: EditorProfile, f: (ms: number) => number): OpResult {
@@ -13,7 +13,7 @@ function retime(doc: DrawDocument, ids: readonly Id[], profile: EditorProfile, f
   const sel = new Set(orderedFrames(doc, ids));
   if (!sel.size) return { ok: true, doc };
   let changed = false;
-  const frames = doc.timeline!.frames.map((fr): Frame => {
+  const frames = framesOf(doc).map((fr): Frame => {
     if (!sel.has(fr.id)) return fr;
     const ms = clampDelay(f(fr.ms), anim);
     if (ms === fr.ms) return fr;
@@ -21,11 +21,7 @@ function retime(doc: DrawDocument, ids: readonly Id[], profile: EditorProfile, f
     return { ...fr, ms };
   });
   if (!changed) return { ok: true, doc };
-  const refusal = timelineRefusal(
-    frames.length,
-    frames.reduce((t, fr) => t + fr.ms, 0),
-    anim,
-  );
+  const refusal = timelineRefusal(frames, anim);
   return refusal ? { ok: false, refusal } : { ok: true, doc: { ...doc, timeline: { frames } } };
 }
 

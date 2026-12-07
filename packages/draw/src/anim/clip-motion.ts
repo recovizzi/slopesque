@@ -8,7 +8,7 @@ import type { DrawDocument, Layer, MotionKey } from '../types.js';
 import { layerAt } from './motion.js';
 import { poseOf, posed } from './pose.js';
 import { mod360, travel } from './rotation.js';
-import { frameIndex, frameStarts } from './timeline.js';
+import { frameIndex, framesOf, frameStarts } from './timeline.js';
 
 /** The whole turns of the part of the passage `from` → `to` (original steps) that goes from `p` to `q`: the travel
  *  that part had by the time (its share of the passage's length), rounded to the turns that land on `q`'s angle in
@@ -32,7 +32,7 @@ export function clipMotion(view: DrawDocument, l: Layer, from: number, to: numbe
   const at = (k: MotionKey) => frameIndex(view, k.frame);
   const inside = (k: MotionKey) => from <= at(k) && at(k) <= to;
   if (keys.every(inside)) return l;
-  const frames = view.timeline!.frames;
+  const frames = framesOf(view);
   /** A new step at `index`, on the passage that starts at `opts` (its options). */
   const stepAt = (index: number, opts: MotionKey): MotionKey => {
     const mode = opts.pose.kind === 'text' ? opts.pose.mode : 'auto';
