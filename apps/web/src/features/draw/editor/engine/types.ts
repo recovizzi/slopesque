@@ -5,6 +5,7 @@
 // → `show(doc)` → the engine reconciles its objects with it, by layer id and revision (a layer's object identity: the
 // model shares what did not change). The engine never edits the document; it shows it.
 import type {
+  BlobId,
   Cell,
   DrawDocument,
   FrameRecipe,
@@ -23,7 +24,18 @@ import type {
   TextLayer,
   Transform,
 } from '@slopesque/draw';
-import type { DrawBlobs } from '../types';
+
+/** The bytes of a document's assets, by id (images, frames sources, mixed or pixelised layers). */
+export type DrawBlobs = ReadonlyMap<BlobId, Blob>;
+
+/** What an editor draws with: an engine for its canvas (a new one each time the canvas mounts) and a renderer for its
+ *  off-screen pictures, closed with the editor. The host's contract names this, never an adapter. */
+export interface EngineKit {
+  renderer: DrawRenderer;
+  engine(): DrawEngine;
+  /** What the compositions' pictures hold now (the benchmark: pixels, pictures). */
+  memory?(): { pixels: number; pictures: number };
+}
 
 /** The colours the engine paints with, read from the tokens and the editor's sheet (never written in code). */
 export interface EngineTheme {

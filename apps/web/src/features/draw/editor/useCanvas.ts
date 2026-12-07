@@ -9,7 +9,7 @@
 import { useEffect, useEffectEvent, type RefObject } from 'react';
 import { applyNodeEdit } from './engine/nodes';
 import { readTheme } from './engine/theme';
-import type { FabricKit } from './fabric';
+import type { EngineKit } from './engine/types';
 import { setTransforms, snapperOf } from './snapping';
 import { useEditorStore } from './store/context';
 import { frameDoc, rootDoc } from './store/levels';
@@ -26,7 +26,7 @@ export interface CanvasParts {
   probe: RefObject<HTMLSpanElement | null>;
 }
 
-export function useCanvas(kit: FabricKit, parts: CanvasParts, onChange: DrawEditorProps['onChange']) {
+export function useCanvas(kit: EngineKit, parts: CanvasParts, onChange: DrawEditorProps['onChange']) {
   const store = useEditorStore();
   const changed = useEffectEvent((s: EditorStoreState) => {
     const doc = rootDoc(s);

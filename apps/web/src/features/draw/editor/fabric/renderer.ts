@@ -37,7 +37,7 @@ import { measureText } from '../fonts/measure';
 import { stillBox, stillScale } from '../still';
 import type { DrawBlobs } from '../types';
 import { bandKey, bandsOf } from './bands';
-import { buildLayer, type BuildContext } from './build';
+import { buildLayer, type BuildContext, type CompPictures } from './build';
 import { effectCaching } from './effects';
 import { cellObject, type CellCache } from './frames';
 import type { ImageCache } from './images';
@@ -101,7 +101,7 @@ function copyOf(el: Surface): OffscreenCanvas {
 export class FabricRenderer implements DrawRenderer {
   private readonly images: ImageCache;
   private readonly cells: CellCache;
-  private readonly comps: KitCaches['comps'];
+  private readonly comps: CompPictures;
   private readonly bands = new Lru<string, OffscreenCanvas>(BANDS, c => {
     c.width = c.height = 0;
   });
@@ -276,7 +276,7 @@ export class FabricRenderer implements DrawRenderer {
   dispose() {
     this.images.clear();
     this.cells.close();
-    this.comps?.close();
+    this.comps.close();
     this.bands.clear();
   }
 }

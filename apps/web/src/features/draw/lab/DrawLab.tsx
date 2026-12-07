@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { emptyDocument, FULL_PROFILE, parseDocument, type DrawDocument } from '@slopesque/draw';
 import { HoverTip, type GlassTone } from '../../../design';
-import { createFabric, DrawEditor, type DrawEditorHandle, type FabricKit } from '../editor';
+import { createFabric, DrawEditor, type DrawEditorHandle, type EngineKit } from '../editor';
 
 export interface DrawLab {
   /** Opens a document (its JSON); resolves once the editor shows it. */
@@ -16,7 +16,7 @@ export interface DrawLab {
   /** The open editor's handle (null before the first opening). */
   handle(): DrawEditorHandle | null;
   /** The kit the open editor draws with (a new one per opening). */
-  kit(): FabricKit;
+  kit(): EngineKit;
 }
 
 declare global {
@@ -29,7 +29,7 @@ interface Opened {
   doc: DrawDocument;
   glass: GlassTone;
   n: number;
-  kit: FabricKit;
+  kit: EngineKit;
 }
 
 function Lab() {

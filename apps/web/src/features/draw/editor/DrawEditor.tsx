@@ -10,7 +10,8 @@ import { Strip } from './anim/Strip';
 import { useAnimUpkeep } from './anim/upkeep';
 import { FrameThumbs } from './anim/thumbs';
 import { idle, runCommand } from './commands';
-import { createFabric, type FabricKit } from './fabric';
+import { createFabric } from './fabric';
+import type { EngineKit } from './engine/types';
 import { editorHandle } from './handle';
 import { useImports } from './import/useImports';
 import { commandFor, editorOwnsKey, entersControl, savesWork, spacePans } from './keys';
@@ -60,7 +61,7 @@ type ViewProps = Omit<
   DrawEditorProps,
   'profile' | 'document' | 'blobs' | 'past' | 'handle' | 'kit' | 'layersFolded'
 > & {
-  kit: FabricKit;
+  kit: EngineKit;
 };
 
 function EditorView({

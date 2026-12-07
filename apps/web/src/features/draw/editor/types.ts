@@ -2,13 +2,12 @@
 // profile, the document to edit and its blobs, callbacks, slots — and the handle it gets back to render the work. The
 // personal app (features/draw/app/) is one host; an activity built on drawing will be another, with its own profile
 // and its own submit button. The editor never imports its host, the panel's store or the network.
-import type { FabricKit } from './fabric';
 import type { ReactNode, Ref } from 'react';
-import type { BlobId, DrawDocument, EditorProfile, Id, Snapshot } from '@slopesque/draw';
+import type { DrawDocument, EditorProfile, Id, Snapshot } from '@slopesque/draw';
 import type { GlassTone } from '../../../design';
+import type { DrawBlobs, EngineKit } from './engine/types';
 
-/** The bytes of a document's assets, by id (images, frames sources, mixed or pixelised layers). */
-export type DrawBlobs = ReadonlyMap<BlobId, Blob>;
+export type { DrawBlobs, EngineKit };
 
 export interface DrawEditorProps {
   /** What this mounting allows: tools, limits, formats, animation, mixing, effects, imports, grid, help. */
@@ -49,9 +48,9 @@ export interface DrawEditorProps {
   /** What the editor has to say outside its overlay (a file pasted or dropped refused, « 3 éléments ignorés »): the
    *  host says it (the app: a Toast). */
   onMessage?(message: EditorMessage): void;
-  /** The Fabric kit to draw with (the drawing lab's: its caches read by the benchmark); default: one of its own.
+  /** The kit to draw with (the drawing lab's: its caches read by the benchmark); default: one of its own.
    *  Its renderer is closed with the editor. */
-  kit?: FabricKit;
+  kit?: EngineKit;
 }
 
 /** A word for the person: an error (a file refused) or a note. */

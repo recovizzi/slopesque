@@ -11,7 +11,7 @@ import type {
   RecipePart,
   RestView,
 } from '../engine/types';
-import type { FabricKit } from '../fabric';
+import type { EngineKit } from '../engine/types';
 
 export class FakeEngine implements DrawEngine {
   shown: DrawDocument | null = null;
@@ -149,7 +149,7 @@ export function fakeRenderer() {
 export function fakeKit() {
   const engines: FakeEngine[] = [];
   const { renderer, stills } = fakeRenderer();
-  const kit: FabricKit = {
+  const kit: EngineKit = {
     renderer,
     engine: () => {
       const e = new FakeEngine();
