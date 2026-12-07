@@ -3,7 +3,7 @@
 // (outside the numbered events: a missed one is not replayed).
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { EFFECT_MS, EFFECT_PARALLEL, ON_PHOTO, type EffectKind, type EffectView } from '@slopesque/shared';
+import { EFFECT_MS, EFFECT_PARALLEL, isGifUrl, ON_PHOTO, type EffectKind, type EffectView } from '@slopesque/shared';
 import { RoomLibrary } from '../../chat/library.service.js';
 import { UserError } from '../../errors.js';
 import { RoomEvents } from '../../rooms/room-events.js';
@@ -63,7 +63,7 @@ export class Effects {
   private async screamer(rt: RoomRt, p: EffectPic | null): Promise<EffectView['pic']> {
     if (!p) throw new UserError('Choisis une image, un sticker, un GIF ou un emoji.');
     if (p.kind === 'image') {
-      if (!/^data:image\/(webp|png|jpeg|gif);base64,[A-Za-z0-9+/=]+$/.test(p.value) || p.value.length > 700_000) {
+      if (!/^data:image\/(webp|png|jpeg|gif);base64,[A-Za-z0-9+/=]+$/.test(p.value)) {
         throw new UserError("Image refusée : trop lourde ou d'un format inconnu.");
       }
       return { kind: 'image', src: p.value };
@@ -74,15 +74,7 @@ export class Effects {
       return { kind: 'image', src: st.src };
     }
     if (p.kind === 'gif') {
-      let host = '';
-      try {
-        const u = new URL(p.value);
-        host = u.protocol === 'https:' ? u.hostname : '';
-      } catch {
-        /* not an address */
-      }
-      if (!/(^|\.)(klipy\.com|giphy\.com)$/.test(host))
-        throw new UserError('GIF refusé : il doit venir de KLIPY ou GIPHY.');
+      if (!isGifUrl(p.value)) throw new UserError('GIF refusé : il doit venir de KLIPY ou GIPHY.');
       return { kind: 'image', src: p.value };
     }
     if (p.value.startsWith(':')) {
