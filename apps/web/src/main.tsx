@@ -6,9 +6,10 @@ import { createRoot } from 'react-dom/client';
 import './app/styles';
 import { App } from './app/App';
 import { loadDevice } from './lib/device';
-import { away, followPanel, onAway } from './lib/panel-shown';
-import { connect, disconnect } from './app/net';
-import { PRESENCE } from '@slopesque/shared';
+import { followPanel } from './lib/panel-shown';
+import { connect } from './app/net';
+import { keepConnectedWhileShown } from './app/presence';
+import { keepChatOnDevice } from './app/room-session';
 import { useStore } from './app/store';
 import { LinkButton, Note } from './design';
 
@@ -31,20 +32,8 @@ if ((import.meta.env.DEV || import.meta.env.MODE === 'kit') && params.has('kit')
   // several tabs with the panel: only the visible one stays connected (a hidden one lets go after 30 s, panel-persistence);
   // the panel hidden, kept alive by its sound, the same (keep-panel-alive)
   followPanel();
-  let hidden = 0,
-    wasAway = away();
-  onAway(() => {
-    if (away() === wasAway) return;
-    wasAway = away();
-    clearTimeout(hidden);
-    if (wasAway)
-      hidden = window.setTimeout(() => {
-        disconnect();
-        useStore.getState().set({ conn: 'idle' });
-      }, PRESENCE.hiddenTabMs);
-    else if (useStore.getState().conn === 'idle' && useStore.getState().device.code && !useStore.getState().fatal)
-      connect();
-  });
+  keepChatOnDevice();
+  keepConnectedWhileShown();
   createRoot(root).render(
     <StrictMode>
       <App />

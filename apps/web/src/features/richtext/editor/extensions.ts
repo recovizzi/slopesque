@@ -12,7 +12,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { StarterKit } from '@tiptap/starter-kit';
 import { charCount, linkAllowed, RICH_DOC_LIMITS } from '@slopesque/shared';
-import type { UploadUsage } from '../../../app/net';
+import type { UploadUsage } from '../../../app/upload';
 import { TextAlign } from './align';
 import { DocNode, EmojiNode, MediaNode, MentionNode } from './nodes';
 import { SuggestExtension, type SuggestBridge } from './suggest';

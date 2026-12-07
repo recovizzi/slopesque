@@ -8,7 +8,7 @@
 import { frameRulesCleanup } from './frame-rules.js';
 import { keptIconListeners } from './kept-icon.js';
 import { mediaScripts } from './media-scripts.js';
-import { SITES } from './sites.js';
+import { ALL_SITES as SITES, STORAGE_KEYS, TOGGLE_COMMAND } from '@slopesque/shared/panel-wire';
 import { unreadBadgeListeners } from './unread.js';
 
 /** @param {chrome.tabs.Tab | undefined} tab */
@@ -28,14 +28,14 @@ async function toggle(tab) {
 
 chrome.action.onClicked.addListener(toggle);
 chrome.commands.onCommand.addListener(async command => {
-  if (command !== 'toggle-panel') return;
+  if (command !== TOGGLE_COMMAND) return;
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   await toggle(tab);
 });
 
 /** The option is on and the browser gave the permission to every site. */
 async function persistent() {
-  const { 'slp-persist': on } = await chrome.storage.local.get({ 'slp-persist': false });
+  const { [STORAGE_KEYS.persist]: on } = await chrome.storage.local.get({ [STORAGE_KEYS.persist]: false });
   return on && (await chrome.permissions.contains({ origins: SITES }));
 }
 
@@ -55,7 +55,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
 
 // turned on: the tabs already open get it at once
 chrome.storage.onChanged.addListener(async (changes, area) => {
-  if (area !== 'local' || !changes['slp-persist']?.newValue || !(await persistent())) return;
+  if (area !== 'local' || !changes[STORAGE_KEYS.persist]?.newValue || !(await persistent())) return;
   for (const t of await chrome.tabs.query({ url: SITES })) if (t.id) await inject(t.id);
 });
 

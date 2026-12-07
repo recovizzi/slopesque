@@ -37,3 +37,9 @@ export function forget(scope: string, app: string) {
   for (const k of [...cache.keys()]) if (k.startsWith(prefix)) cache.delete(k);
   changed();
 }
+
+/** The cache emptied, the device's storage left as it is (tests: a panel reloaded). */
+export function dropCache() {
+  cache.clear();
+  changed();
+}

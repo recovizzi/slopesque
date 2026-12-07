@@ -1,9 +1,9 @@
 // Who a sound source belongs to, as the player shows it (openspec add-sound-player, « Ce qui joue »): an app's name, icon
-// and colour from the apps' registry; an activity's from the protocol's names and the Salon bubble's icons. Pure.
+// and colour from the apps' catalogue; an activity's from the protocol's names and the activities' icons. Pure.
 import { ACTIVITY_NAMES } from '@slopesque/shared';
 import type { IconName } from '../../design';
-import { activityIconOf } from '../apps/room-info';
-import { appColor, appOf } from '../apps/registry';
+import { activityIconOf } from '../activity-picker/icons';
+import { appColor, findApp } from '../apps/catalog';
 import type { SourceOwner } from './store';
 
 export interface OwnerLook {
@@ -15,7 +15,7 @@ export interface OwnerLook {
 
 export function ownerLook(o: SourceOwner): OwnerLook {
   if (o.kind === 'app') {
-    const a = appOf(o.id);
+    const a = findApp(o.id);
     return a ? { name: a.name, icon: a.icon, color: appColor(a) } : { name: o.id, icon: 'play', color: null };
   }
   const names: Record<string, string> = ACTIVITY_NAMES;
@@ -26,5 +26,5 @@ export function ownerLook(o: SourceOwner): OwnerLook {
 export function ownerOfName(name: string | null, prefix: string): SourceOwner | null {
   if (!name?.startsWith(prefix)) return null;
   const id = name.slice(prefix.length).split(':')[0] ?? '';
-  return appOf(id) ? { kind: 'app', id } : null;
+  return findApp(id) ? { kind: 'app', id } : null;
 }

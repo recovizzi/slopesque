@@ -17,7 +17,7 @@ type Changes = { name?: string; hue?: number; quick?: string };
 /** The changes sent; true when the server took them. */
 async function save(p: Changes) {
   const r = await request('profile:update', p);
-  if (r.ok) useStore.getState().set({ account: r.value });
+  if (r.ok) useStore.getState().setAccount(r.value);
   else useStore.getState().fail(r.error);
   return r.ok;
 }

@@ -4,7 +4,8 @@
 // on an OffscreenCanvas at the large size, WebP: the original never leaves the device — or an animation sent whole
 // with its frame (the browser can't write one; the server cuts each picture).
 import { CARD_WIDTHS, cardHeight, type CardShape, type DeckCard, type UploadResult } from '@slopesque/shared';
-import { postMedia, request } from '../../app/net';
+import { request } from '../../app/net';
+import { postMedia } from '../../app/upload';
 import { fits, heavyRefusal, readPicture } from '../../lib/image-file';
 import { AREAS, cropOf, type Framing } from './model';
 

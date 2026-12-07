@@ -3,11 +3,11 @@
 // `.rank-row.is-me .rank-score`.
 import { scoreKey, type MemberView } from '@slopesque/shared';
 import { usePlayers } from '../../app/players';
-import { useStore } from '../../app/store';
 import { Avatar, cls, cssVars, IconButton, List, PlayerRow, ScrollArea } from '../../design';
+import { useInRoom } from '../../app/session';
 
 export function Ranking({ onGiveHost }: { onGiveHost: (m: MemberView) => void }) {
-  const room = useStore(s => s.room)!,
+  const room = useInRoom(),
     players = usePlayers();
   const key = scoreKey(room.activity) ?? 'disk',
     pts = (p: MemberView) => p.scores[key] ?? 0; // this game's ranking

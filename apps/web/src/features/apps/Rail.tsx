@@ -6,7 +6,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cls, cssVars, Icon, Pressable, ScrollArea, type IconName } from '../../design';
 import { MOVE_MS, reduced, useFlip, useSideScroll } from './motion';
-import { appColor, appOf } from './registry';
+import { appColor, findApp } from './catalog';
 import { useApps } from './store';
 import { useSound } from '../sound/store';
 
@@ -133,7 +133,7 @@ function OpenApps({ onHiddenDot }: { onHiddenDot: (hidden: boolean) => void }) {
   return (
     <ScrollArea orientation="horizontal" className="app-open-scroll" viewClassName="app-open" ref={box}>
       {shown.map(({ id, gone }) => {
-        const a = appOf(id);
+        const a = findApp(id);
         if (!a) return null;
         const on = !gone && id === active && !launcher,
           dot = !gone && !!dots[id],

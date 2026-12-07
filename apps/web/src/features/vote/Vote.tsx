@@ -26,7 +26,7 @@ export function VoteCard({
   members: Map<string, MemberView>;
   me: string;
 }) {
-  const set = useStore(s => s.set);
+  const setNote = useStore(s => s.setNote);
   const skew = useClockSkew();
   const need = needed(v),
     n = v.yes.length + v.no.length,
@@ -34,7 +34,7 @@ export function VoteCard({
   const by = members.get(v.by);
   const cast = async (yes: boolean) => {
     const r = await request('vote:cast', { id, yes });
-    if (!r.ok) set({ note: r.error });
+    if (!r.ok) setNote(r.error);
   };
   const share = (k: number) => cssVars({ n: k / Math.max(1, v.voters.length) });
   const choice = (yes: boolean) => {

@@ -4,7 +4,7 @@
 // click sends the GIF (`onPick`, then closed); the star keeps it in Favoris. Without a key, a refused key or no
 // answer, it says which. Rendered only while open (its owner stops rendering it on `onClose`).
 import { useEffect, useRef, useState } from 'react';
-import { ServerGifs, toggleGifFavorite } from '../../../app/net';
+import { ServerGifs, toggleGifFavorite } from './server-gifs';
 import { useStore } from '../../../app/store';
 import { cls, Floating, Icon, Pressable, ScrollArea, Tabs, TextInput } from '../../../design';
 import { gifColumns, gifCredit, gifStatus, SEARCH_DELAY, type Gif, type GifSource, type GifTab } from './model';

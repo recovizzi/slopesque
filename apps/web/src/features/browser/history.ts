@@ -3,7 +3,7 @@
 // frame of the visited page, history.back() would walk the joint session history (the page itself). An address opened
 // by the app is pushed; a page the site goes to is pushed or replaces the current one as the browser itself did
 // (tracking.ts: `moveOf`); a replacement to the entry before (or after) is a move: the tab's own Back moved the site.
-// Kept in the app's memory: `readStack` checks what is read back.
+// Kept in the app's memory: `isNavStack` checks what is read back.
 
 export interface NavStack {
   readonly entries: readonly string[];
@@ -54,15 +54,15 @@ export function follow(s: NavStack, url: string, move: Move): NavStack {
   return replace(s, url);
 }
 
-/** The stack read back from the app's memory: kept when sound, else none. */
-export function readStack(v: unknown): NavStack {
-  if (typeof v !== 'object' || v === null) return EMPTY_STACK;
+/** Whether a value read back from the app's memory is a sound stack (the slot falls back to none otherwise). */
+export function isNavStack(v: unknown): v is NavStack {
+  if (typeof v !== 'object' || v === null) return false;
   const { entries, at } = v as Partial<NavStack>;
-  const sound =
+  return (
     Array.isArray(entries) &&
     entries.length <= MAX_ENTRIES &&
     entries.every(e => typeof e === 'string' && e !== '') &&
     Number.isInteger(at) &&
-    (entries.length === 0 ? at === -1 : at! >= 0 && at! < entries.length);
-  return sound ? (v as NavStack) : EMPTY_STACK;
+    (entries.length === 0 ? at === -1 : at! >= 0 && at! < entries.length)
+  );
 }

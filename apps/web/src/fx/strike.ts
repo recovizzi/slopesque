@@ -69,30 +69,38 @@ export function spikes(s: Spot, x: number, y: number, size: number, color = C.go
 /** Little things thrown out of a point (stars, drops, dust). */
 export function debris(
   s: Spot,
-  x: number,
-  y: number,
-  n: number,
-  bit: () => Node,
-  dist: number,
-  ms: number,
-  opts: { up?: number; grow?: number; spread?: [number, number] } = {},
+  o: {
+    /** Where they leave from, from the middle of the box. */
+    at: [number, number];
+    count: number;
+    /** A new bit each time. */
+    bit: () => Node;
+    /** How far they go, and for how long (ms). */
+    dist: number;
+    ms: number;
+    /** Added to their vertical travel (a fall: positive), their scale at the end, the angles they leave in. */
+    up?: number;
+    grow?: number;
+    spread?: [number, number];
+  },
 ) {
-  const [a0, a1] = opts.spread ?? [0, Math.PI * 2];
-  for (let i = 0; i < n; i++) {
-    const a = a0 + ((a1 - a0) * (i + Math.random() * 0.8)) / n,
-      d = dist * rand(0.6, 1.1);
-    const el = make('fx-bit', bit(), s.box);
+  const [x, y] = o.at;
+  const [a0, a1] = o.spread ?? [0, Math.PI * 2];
+  for (let i = 0; i < o.count; i++) {
+    const a = a0 + ((a1 - a0) * (i + Math.random() * 0.8)) / o.count,
+      d = o.dist * rand(0.6, 1.1);
+    const el = make('fx-bit', o.bit(), s.box);
     Object.assign(el.style, { left: `calc(50% + ${x}px)`, top: `calc(50% + ${y}px)` });
     void play(
       el,
       [
         { transform: 'translate(-50%, -50%) scale(.6)', opacity: 1 },
         {
-          transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d + (opts.up ?? 0)}px)) scale(${opts.grow ?? 1})`,
+          transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d + (o.up ?? 0)}px)) scale(${o.grow ?? 1})`,
           opacity: 0,
         },
       ],
-      { duration: ms * rand(0.8, 1.15), easing: 'cubic-bezier(.15,.7,.35,1)' },
+      { duration: o.ms * rand(0.8, 1.15), easing: 'cubic-bezier(.15,.7,.35,1)' },
     ).then(() => el.remove());
   }
 }

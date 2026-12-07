@@ -9,11 +9,43 @@ export const PANEL_MEDIA = ['playing', 'held', 'none'] as const;
 export type PanelMedia = (typeof PANEL_MEDIA)[number];
 export const isPanelMedia = (v: unknown): v is PanelMedia => PANEL_MEDIA.includes(v as PanelMedia);
 
-/** The app → its panel (window.postMessage to the parent, checked by its source as `{ scd: 'close' }`). */
+/** The app → its panel (window.postMessage to the parent; the panel checks the message's source: only its own frame
+ *  is heard). `close`: the app asks to be closed (✕, Échap); `media`: what its player holds. */
+export interface PanelCloseMessage {
+  scd: 'close';
+}
 export interface PanelMediaMessage {
   scd: 'media';
   media: PanelMedia;
 }
+export type PanelMessage = PanelCloseMessage | PanelMediaMessage;
+export const PANEL_CLOSE: PanelCloseMessage = { scd: 'close' };
+export const isPanelClose = (m: unknown): m is PanelCloseMessage =>
+  typeof m === 'object' && m !== null && (m as Partial<PanelMessage>).scd === 'close';
+export const isPanelMediaMessage = (m: unknown): m is PanelMediaMessage =>
+  typeof m === 'object' &&
+  m !== null &&
+  (m as Partial<PanelMediaMessage>).scd === 'media' &&
+  isPanelMedia((m as Partial<PanelMediaMessage>).media);
+
+/** The device's storage shared by the app, the panel's scripts and the service worker (chrome.storage.local): the
+ *  device's settings (`device`), the last message the panel showed (`seen`: the icon's badge counts from it), « Rester
+ *  ouvert sur toutes les pages » (`persist`), the panel open (`open`: every page follows it), the Navigateur having
+ *  asked for the access to every site (`frameSites`: kept when `persist` is turned off). */
+export const STORAGE_KEYS = {
+  device: 'slp-device',
+  seen: 'slp-seen',
+  persist: 'slp-persist',
+  open: 'slp-open',
+  frameSites: 'slp-frame-sites',
+} as const;
+
+/** « All the sites »: the origins of the permission asked for « Rester ouvert sur toutes les pages », the Navigateur's
+ *  frame and the sound of the sites, and the pages the panel is put in. */
+export const ALL_SITES = ['https://*/*', 'http://*/*'];
+
+/** The browser's command that opens or closes the panel (manifest `commands`, shortcut Alt+Shift+S). */
+export const TOGGLE_COMMAND = 'toggle-panel';
 
 /** The panel → its app and the service worker (chrome.runtime.sendMessage: no page can write it). `panel`: the id the
  *  panel gave its frame in its address (`&panel=`), `kept`: hidden and kept alive by the sound (false: shown). */

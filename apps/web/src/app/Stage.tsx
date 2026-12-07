@@ -32,17 +32,22 @@ interface StageProps {
 
 /** What replaces the room, if anything. */
 function Page({ welcomeCode, onCode, onRooms }: Pick<StageProps, 'welcomeCode' | 'onCode' | 'onRooms'>) {
-  const { device, fatal, conn, account, room, roomStatus } = useStore();
-  if (!device.code) return <Welcome code={welcomeCode} onChange={onCode} />;
+  const code = useStore(s => s.device.code),
+    fatal = useStore(s => s.fatal),
+    conn = useStore(s => s.conn),
+    hasAccount = useStore(s => !!s.account),
+    inRoom = useStore(s => !!s.room),
+    roomStatus = useStore(s => s.roomStatus);
+  if (!code) return <Welcome code={welcomeCode} onChange={onCode} />;
   if (fatal) return <FatalPage onCode={onCode} />;
-  if (!account && conn === 'offline') return <OfflinePage />;
-  if (!account)
+  if (!hasAccount && conn === 'offline') return <OfflinePage />;
+  if (!hasAccount)
     return (
       <PageCard>
         <Note>Connexion au serveur…</Note>
       </PageCard>
     );
-  if (roomStatus !== 'ok' || !room)
+  if (roomStatus !== 'ok' || !inRoom)
     return <RoomPage status={roomStatus === 'ok' ? 'loading' : roomStatus} onList={onRooms} />;
   return null;
 }

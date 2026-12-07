@@ -6,6 +6,7 @@ import { CreditModal } from '../credit/CreditModal';
 import { chooseActivity } from './actions';
 import { contextOf } from './commands';
 import type { ChatModal } from './composer/useSend';
+import { useInRoom } from '../../app/session';
 
 type Props = { modal: ChatModal; onModal: (m: ChatModal) => void };
 
@@ -13,7 +14,7 @@ type Props = { modal: ChatModal; onModal: (m: ChatModal) => void };
 export const ChatModals = (p: Props) => (p.modal ? <Modals {...p} /> : null);
 
 function Modals({ modal, onModal }: Props) {
-  const room = useStore(s => s.room)!,
+  const room = useInRoom(),
     me = useStore(s => s.account)!.id;
   const close = () => onModal(null);
   if (modal?.kind === 'activity') {

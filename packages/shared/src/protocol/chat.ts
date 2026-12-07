@@ -2,6 +2,7 @@
 // and manage them.
 import type { Vote } from '@slopesque/engines';
 import { z } from 'zod';
+import { GIF_FAVORITES_MAX } from '../constants.js';
 import { MAX_MENTIONS, SPECIAL_MENTIONS, type Mention } from '../mentions.js';
 import type { ChatPollView } from './poll.js';
 import type { DocMessageData } from './doc.js';
@@ -225,7 +226,7 @@ export const chatIntents = {
     page: z.number().int().min(0).max(100_000),
     provider: z.string().max(16).nullable(),
   }),
-  'gif:favorites': z.object({ favorites: z.array(gifRef).max(200) }),
+  'gif:favorites': z.object({ favorites: z.array(gifRef).max(GIF_FAVORITES_MAX) }),
 } as const;
 
 export interface ChatResults {

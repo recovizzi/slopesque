@@ -8,12 +8,13 @@
 // week, another account).
 import { useEffect, useEffectEvent } from 'react';
 import type { IconName } from '../../design';
+import type { AppId } from './catalog';
 import { useApps } from './store';
 
 /** Each app's request, by its id: augmented by the app's own module. */
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- an interface augmented by each app's module
 export interface AppRequests {}
-export type AppWithRequests = keyof AppRequests & string;
+export type AppWithRequests = Extract<keyof AppRequests, AppId>;
 
 /** Where a work made in the app opened goes back to (« Répondre à Léa avec ce dessin », « Remplacer l'image du
  *  document »): its label and icon, what delivers the file — an error to say, or null once done — and the words of its
@@ -29,6 +30,12 @@ export interface ReturnPath {
 const waiting = new Map<string, unknown>();
 /** The app mounted that takes its requests (one per app: the last mounted). */
 const takers = new Map<string, (request: unknown) => void>();
+
+/** The requests waiting and the apps taking them forgotten (tests). */
+export function resetRequests() {
+  waiting.clear();
+  takers.clear();
+}
 
 /** A request lives while its app is open, or while opening it is asked (the 6th's confirmation). */
 function alive(id: string) {
@@ -53,13 +60,16 @@ useApps.subscribe(prune);
 
 /** Opens `id` (or shows it) with `request`; an app that takes none: opened, or shown. Called from a click. */
 export function openApp<K extends AppWithRequests>(id: K, request: AppRequests[K]): void;
-export function openApp(id: string): void;
-export function openApp(id: string, ...request: [unknown?]) {
+export function openApp(id: AppId): void;
+export function openApp(id: AppId, ...request: [unknown?]) {
   if (request.length) waiting.set(id, request[0]);
   useApps.getState().launch(id);
   prune(); // not opened (a « Bientôt » app): nothing changed in the store
   deliver(id);
 }
+
+/** The launcher opened, as the « Applis » bubble does. */
+export const openLauncher = () => useApps.getState().setLauncher(true);
 
 /** The app `id`, mounted, takes the request waiting for it, then each new one at once. */
 export function useAppRequest<K extends AppWithRequests>(id: K, take: (request: AppRequests[K]) => void) {

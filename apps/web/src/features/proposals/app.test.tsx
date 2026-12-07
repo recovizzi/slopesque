@@ -9,8 +9,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 vi.mock('../../app/net', () => import('./test-kit').then(m => m.fakeNet));
 
 const { useStore } = await import('../../app/store');
-const { useApps } = await import('../apps/store');
-const { NO_APPS } = await import('../apps/model');
+const { resetApps, useApps } = await import('../apps/testing');
 
 const { ProposalsApp } = await import('./ProposalsApp');
 const { useProposals } = await import('./store');
@@ -20,8 +19,7 @@ beforeEach(() => {
   localStorage.clear();
   calls.length = 0;
   handlers.clear();
-  useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
-  useApps.getState().load('http://s|me');
+  resetApps('http://s|me');
   useApps.getState().launch('proposals');
   seat();
 });

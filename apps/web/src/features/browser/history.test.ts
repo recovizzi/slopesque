@@ -11,7 +11,7 @@ import {
   MAX_ENTRIES,
   moveBy,
   push,
-  readStack,
+  isNavStack,
   replace,
   stackOf,
   type NavStack,
@@ -85,9 +85,9 @@ describe('replace and follow', () => {
   });
 });
 
-test('read back from the memory: kept when sound, else none', () => {
-  expect(readStack({ entries: [A, B], at: 0 })).toEqual({ entries: [A, B], at: 0 });
-  expect(readStack({ entries: [], at: -1 })).toEqual(EMPTY_STACK);
+test('read back from the memory: kept when sound, else refused', () => {
+  expect(isNavStack({ entries: [A, B], at: 0 })).toBe(true);
+  expect(isNavStack({ entries: [], at: -1 })).toBe(true);
   for (const bad of [null, 'x', { entries: [A], at: 1 }, { entries: [A, 3], at: 0 }, { entries: [A] }, { at: 0 }])
-    expect(readStack(bad)).toBe(EMPTY_STACK);
+    expect(isNavStack(bad)).toBe(false);
 });

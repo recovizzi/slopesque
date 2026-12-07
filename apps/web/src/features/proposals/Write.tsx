@@ -11,7 +11,8 @@ import { DocEditor } from '../richtext/editor/DocEditor';
 import { EditBanner } from '../richtext/editor/EditBanner';
 import type { DocEditorHandle } from '../richtext/editor/types';
 import { leaveReader } from '../richtext/reader/store';
-import { draftMemory, editDraftMemory, endEdit, type Editing } from './edit';
+import { endEdit } from './edit';
+import { DRAFT, EDIT_DRAFT, type Editing } from './memory';
 import { WORDS } from './model';
 import { PROPOSAL_PROFILE } from './profile';
 
@@ -70,7 +71,7 @@ export function Write({ editing, onClose }: Props) {
       <DocEditor
         key={editing ? `edit:${editing.id}` : 'draft'}
         profile={PROPOSAL_PROFILE}
-        draft={editing ? editDraftMemory() : draftMemory()}
+        draft={editing ? EDIT_DRAFT : DRAFT}
         handle={editor}
         action={{ editing: !!editing, block: null, busy, run: () => void send() }}
         banner={

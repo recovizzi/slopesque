@@ -43,18 +43,16 @@ vi.mock('../../app/net', () => ({
 }));
 
 const { useStore } = await import('../../app/store');
-const { useApps } = await import('../apps/store');
-const { NO_APPS } = await import('../apps/model');
+const { resetApps, useApps } = await import('../apps/testing');
 const { openApp } = await import('../apps/open');
 const { ProposalsApp } = await import('./ProposalsApp');
-const { draftMemory, editDraftMemory, editingMemory } = await import('./edit');
+const { DRAFT, EDIT_DRAFT, EDITING } = await import('./memory');
 const { useProposals } = await import('./store');
 
 beforeEach(() => {
   localStorage.clear();
   calls.length = 0;
-  useApps.setState({ ...NO_APPS, scope: '', dots: {}, ask: null, launcher: false });
-  useApps.getState().load('http://s|me');
+  resetApps('http://s|me');
   useApps.getState().launch('proposals');
   useStore.setState({
     account: account({ id: 'lea', name: 'Léa' }),
@@ -75,8 +73,7 @@ afterEach(() => {
 const title = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Titre (obligatoire)' });
 
 /** A draft with a text and no title yet. */
-const untitled = () =>
-  draftMemory().set({ doc: { v: 1, title: '', content: [paragraph('Un strike chacun')] }, pictures: {} });
+const untitled = () => DRAFT.set({ doc: { v: 1, title: '', content: [paragraph('Un strike chacun')] }, pictures: {} });
 
 test('a new proposition: the title is required, « Publier » is greyed with its reason until there is one', async () => {
   untitled();
@@ -105,11 +102,11 @@ test('publishing sends the document, says it, clears the draft and goes back to 
   expect(useStore.getState().toasts.map(t => t.message)).toContain(
     'Proposition publiée. Modifiable ou supprimable pendant 15 minutes.',
   );
-  expect(draftMemory().get().doc.title).toBe('');
+  expect(DRAFT.get().doc.title).toBe('');
 });
 
 test('« Modifier »: the opening noted, the banner, the draft aside; « Annuler » brings the draft back', async () => {
-  draftMemory().set({ doc: { v: 1, title: 'Mon brouillon', content: [paragraph('à finir')] }, pictures: {} });
+  DRAFT.set({ doc: { v: 1, title: 'Mon brouillon', content: [paragraph('à finir')] }, pictures: {} });
   render(<ProposalsApp />);
   await screen.findByText('Des tapis');
   await userEvent.click(screen.getByRole('button', { name: 'Modifier' }));
@@ -117,11 +114,11 @@ test('« Modifier »: the opening noted, the banner, the draft aside; « Annuler
   expect(calls.filter(c => c[0] === 'proposal:edit-open')).toEqual([['proposal:edit-open', { id: 5 }]]);
   expect(document.querySelector('.rt-banner strong')!.textContent).toBe('Modifier ta proposition');
   expect(screen.getByText(/modifiable encore 1[45] min · tout le monde verra « modifiée »/)).toBeTruthy();
-  expect(draftMemory().get().doc.title).toBe('Mon brouillon'); // aside, untouched
+  expect(DRAFT.get().doc.title).toBe('Mon brouillon'); // aside, untouched
   await userEvent.click(screen.getByRole('button', { name: 'Annuler' })); // nothing changed: no question
   await screen.findByText('Une idée à proposer ?');
-  expect(editingMemory().get()).toBeNull();
-  expect(draftMemory().get().doc.title).toBe('Mon brouillon');
+  expect(EDITING.get()).toBeNull();
+  expect(DRAFT.get().doc.title).toBe('Mon brouillon');
 });
 
 test('« Enregistrer » sends the edit; the reader’s « Modifier » (a request of the apps’ API) opens it too', async () => {
@@ -135,7 +132,7 @@ test('« Enregistrer » sends the edit; the reader’s « Modifier » (a request
   expect(calls.at(-1)?.[1]).toMatchObject({ id: 5, doc: { title: 'Des tapis au choix' } });
   await screen.findByText('Une idée à proposer ?');
   expect(useStore.getState().toasts.map(t => t.message)).toContain('Proposition modifiée.');
-  expect(editDraftMemory().get().doc.title).toBe('');
+  expect(EDIT_DRAFT.get().doc.title).toBe('');
 });
 
 test('« Annuler » after a change asks first', async () => {

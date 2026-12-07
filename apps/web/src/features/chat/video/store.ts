@@ -5,7 +5,7 @@
 import { create } from 'zustand';
 import { YOUTUBE_VOLUME_PARAM, youtubePlayerPath, youtubeVolume } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
-import { soundHookRuns } from '../../sound/sites-access';
+import { sitesAccess } from '../../../lib/site-access';
 import { useSound } from '../../sound/store';
 
 export interface ChatVideo {
@@ -43,7 +43,7 @@ export function playerSrc(server: string, id: string, volume: number | null): st
 export function startChatVideo(msg: number, youtube: string, title: string) {
   const { room, device } = useStore.getState();
   if (!room || !device.server) return;
-  const hooked = soundHookRuns();
+  const hooked = sitesAccess.get();
   const volume = hooked ? null : youtubeVolume(useSound.getState().settings);
   useChatVideo
     .getState()

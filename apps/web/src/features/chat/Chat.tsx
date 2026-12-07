@@ -29,7 +29,7 @@ export function Chat({ stage = false }: { stage?: boolean }) {
   const emoji = useStore(s => s.room!.emoji),
     roomKey = useStore(s => s.room!.room.key),
     note = useStore(s => s.note),
-    set = useStore(s => s.set);
+    setNote = useStore(s => s.setNote);
   const custom: CustomEmoji[] = useMemo(() => emoji.map(e => ({ name: e.name, url: e.url, by: e.by ?? '' })), [emoji]);
   const inputRef = useRef<RichInputHandle>(null);
   const files = useAttachments(inputRef, custom);
@@ -61,9 +61,9 @@ export function Chat({ stage = false }: { stage?: boolean }) {
   useEffect(() => setPickerCustom(custom), [custom]);
   useEffect(() => {
     if (!note) return;
-    const t = setTimeout(() => set({ note: '' }), NOTE_MS);
+    const t = setTimeout(() => setNote(''), NOTE_MS);
     return () => clearTimeout(t);
-  }, [note, set]);
+  }, [note, setNote]);
 
   return (
     <DropZone
@@ -73,7 +73,7 @@ export function Chat({ stage = false }: { stage?: boolean }) {
       accept={anyFile}
       onFile={f => {
         // never added to (nor replacing) the picture of the message being edited: the edit goes on, untouched
-        if (edit) set({ note: EDITING_PICTURE_NOTE });
+        if (edit) setNote(EDITING_PICTURE_NOTE);
         else void files.choose(f);
       }}
     >
