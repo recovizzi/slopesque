@@ -7,16 +7,13 @@ import { workerGif } from './anim/gif';
 import { measureText } from './fonts/measure';
 import { middleFrames } from './motion/model';
 import { svgFonts } from './fonts/svg-fonts';
-import { stillBox } from './still';
+import { PICTURE_QUALITY, stillBox } from './still';
 import { SVG_BLOCKER_TEXT } from './svg-blockers';
 import type { DrawRenderer } from './engine/types';
 import { blobsOf } from './store/kept';
 import type { EditorStore } from './store/state';
 import type { DrawEditorHandle, DrawInfo } from './types';
 import { rootDoc, rootFrame } from './store/levels';
-
-/** WebP's quality for an animation's frames (design.md § 9: 0.92, the same as the panel's still pictures). */
-export const ANIMATION_QUALITY = 0.92;
 
 export function drawInfo(doc: DrawDocument, frame: string | null = null): DrawInfo {
   const blockers = svgBlockers(doc);
@@ -39,7 +36,7 @@ function rendering(store: EditorStore, renderer: DrawRenderer, maxSide: number |
   return {
     frames: doc.timeline?.frames ?? [],
     middles: middleFrames(doc),
-    picture: (frame, type) => renderer.still(doc, blobs, { maxSide, type, quality: ANIMATION_QUALITY, frame }),
+    picture: (frame, type) => renderer.still(doc, blobs, { maxSide, type, quality: PICTURE_QUALITY, frame }),
     pixels: frame => renderer.pixels(doc, blobs, { maxSide, frame }),
   };
 }

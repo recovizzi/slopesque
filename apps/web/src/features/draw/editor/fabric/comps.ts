@@ -26,6 +26,7 @@ import {
 } from '@slopesque/draw';
 import { PixelLru } from '../anim/pixel-lru';
 import { measureText } from '../fonts/measure';
+import { objectRef } from '../refs';
 import { emptyBox, type BuildContext, type Built, type CompPictures } from './build';
 import type { CellCache } from './frames';
 import { drawPicture } from './picture';
@@ -51,17 +52,8 @@ export function bucketOf(scale: number, box: Pick<Rect, 'w' | 'h'>): number {
   return b;
 }
 
-const refs = new WeakMap<object, number>();
-let lastRef = 0;
-/** A number per object (the same object, the same number). */
-function ref(o: object): number {
-  let n = refs.get(o);
-  if (n === undefined) refs.set(o, (n = ++lastRef));
-  return n;
-}
-
 /** A composition's content: its layers and timeline (another object: another version). */
-const versionOf = (c: CompLayer) => `${ref(c.layers)}.${ref(c.timeline)}`;
+const versionOf = (c: CompLayer) => `${objectRef(c.layers)}.${objectRef(c.timeline)}`;
 
 /** What a composition shows on a frame: its recipe there, the box of what it draws (its plane), its context. */
 interface Source {
@@ -152,7 +144,7 @@ export class CompCache implements CompPictures {
     const index = parent.timeline ? Math.max(0, a.frame ? frameIndex(parent, a.frame) : 0) : null;
     const at = inner?.index ?? compFrameAt(parent, comp, index);
     const { width, height } = parent.canvas;
-    const doc = `${ref(parent.stamps)}.${ref(parent.assets)}.${width}x${height}`;
+    const doc = `${objectRef(parent.stamps)}.${objectRef(parent.assets)}.${width}x${height}`;
     return { parent, at, key: `${comp.id}|${versionOf(comp)}|${at}|${doc}` };
   }
 

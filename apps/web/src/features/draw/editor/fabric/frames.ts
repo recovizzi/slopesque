@@ -5,8 +5,8 @@
 // composed once on an OffscreenCanvas (a StaticCanvas paints its stamps, each built like a layer) and kept in a small
 // LRU (≈ 16 cells, keyed by the cell: the model shares cells that did not change, a duplicated frame its cell). What
 // is not ready (a file decoding, a stamp's picture or font) is `pending`: the layer is built again once it is. The
-// onion skin (onion.ts) adds the frame before.
-import { FabricObject, StaticCanvas } from 'fabric';
+// onion skin (`withOnion`, below) adds the frame before.
+import { FabricObject, Group, StaticCanvas } from 'fabric';
 import {
   cellRecipe,
   frameIndex,
@@ -21,7 +21,6 @@ import { Lru } from '../anim/lru';
 import { sourceIndices, type FrameSources } from '../anim/sources';
 import { buildLayer, emptyBox, type BuildContext, type Built } from './build';
 import { effectCaching } from './effects';
-import { withOnion } from './onion';
 import { drawPicture } from './picture';
 import { place } from './place';
 
@@ -167,8 +166,29 @@ export function framesVariant(l: FramesLayer, ctx: BuildContext): readonly unkno
   const a = ctx.anim;
   const frame = a && shownFrame(a);
   if (!a || !frame) return [];
+  const prior = a.onion ? frameBefore(a, frame) : null;
+  return [l.cells[frame], a.onion, prior ? l.cells[prior] : null];
+}
+
+/** The onion skin's opacity. */
+const ONION_OPACITY = 0.3;
+
+/** The frame before `frame` (null: the first, or none). */
+function frameBefore(a: AnimContext, frame: Id | null): Id | null {
   const frames = a.doc.timeline?.frames ?? [];
   const i = frames.findIndex(f => f.id === frame);
-  const before = a.onion && i > 0 ? l.cells[frames[i - 1]!.id] : null;
-  return [l.cells[frame], a.onion, before];
+  return i > 0 ? frames[i - 1]!.id : null;
+}
+
+/** The onion skin (spec draw-app « Animation : la frise », design.md § 9): on an animated layer, the frame before the
+ *  one shown (none before the first) drawn at 30 % under its cell, in the same object — so it follows the layer's
+ *  place, mask and effects, and the off-screen renderer (exports, thumbnails), which never asks for it, never shows it.
+ *  The cell's object with the frame before under it, faded (as it is when there is none, or while either waits). */
+function withOnion(current: Built, l: FramesLayer, frame: Id | null, a: AnimContext, ctx: BuildContext): Built {
+  const before = frameBefore(a, frame);
+  if (!before || !l.cells[before] || current.pending) return current;
+  const under = cellObject(l, before, a, ctx);
+  if (under.pending) return { ...current, pending: under.pending };
+  under.obj.set({ opacity: ONION_OPACITY });
+  return { obj: new Group([under.obj, current.obj]), centre: { x: 0, y: 0 } };
 }

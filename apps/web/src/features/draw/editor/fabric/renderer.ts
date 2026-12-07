@@ -34,7 +34,7 @@ import type {
 import { Lru } from '../anim/lru';
 import { loadFonts } from '../fonts/load';
 import { measureText } from '../fonts/measure';
-import { stillBox, stillScale } from '../still';
+import { PICTURE_QUALITY, stillBox, stillScale } from '../still';
 import type { DrawBlobs } from '../types';
 import { bandKey, bandsOf } from './bands';
 import { buildLayer, type BuildContext, type CompPictures } from './build';
@@ -52,8 +52,6 @@ interface Made {
   pending: Promise<unknown>[];
 }
 
-/** WebP's quality for a mixed or pixelised layer (design.md § 8). */
-export const MIX_QUALITY = 0.92;
 /** The static bands kept (a frame has a few: under and over what changes). */
 const BANDS = 8;
 
@@ -64,8 +62,7 @@ const encode = (el: Surface, type: string, quality?: number): Promise<Blob> =>
         el.toBlob(b => (b ? resolve(b) : reject(new Error('render: the browser made no picture'))), type, quality),
       );
 
-const pixelsOf = (el: Surface) =>
-  (el instanceof OffscreenCanvas ? el.getContext('2d') : el.getContext('2d'))?.getImageData(0, 0, el.width, el.height);
+const pixelsOf = (el: Surface) => el.getContext('2d')?.getImageData(0, 0, el.width, el.height);
 
 /** Every pixel of the canvas is opaque. */
 function opaque(el: Surface): boolean {
@@ -233,7 +230,7 @@ export class FabricRenderer implements DrawRenderer {
 
   private async encoded(el: Surface, type: LayersRenderOptions['type'], w: number, h: number) {
     const t = type === 'auto' ? (opaque(el) ? 'image/webp' : 'image/png') : type;
-    return { blob: await encode(el, t, MIX_QUALITY), w, h };
+    return { blob: await encode(el, t, PICTURE_QUALITY), w, h };
   }
 
   /** Parts of recipes in `box` at `scale`, each part on its own canvas through its matrix, drawn in order. */

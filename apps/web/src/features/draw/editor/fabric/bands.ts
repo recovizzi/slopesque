@@ -4,6 +4,7 @@
 // used) and draws only the others again at each frame of an export. A step that reads what lies under it (a blurring
 // zone, a glass effect) keeps the whole frame on one canvas.
 import type { DrawDocument, RecipeStep } from '@slopesque/draw';
+import { objectRef } from '../refs';
 
 export interface Band {
   /** The same picture on every frame where these same layers are drawn. */
@@ -32,15 +33,7 @@ export function bandsOf(view: DrawDocument, steps: readonly RecipeStep[]): Band[
   return bands.some(b => b.still) ? bands : null;
 }
 
-const refs = new WeakMap<object, number>();
-let lastRef = 0;
-
 /** A static band's key: its layers (the same objects: the same picture) and where it is drawn. */
 export function bandKey(band: Band, where: string): string {
-  const ids = band.steps.map(s => {
-    let n = refs.get(s.layer);
-    if (n === undefined) refs.set(s.layer, (n = ++lastRef));
-    return n;
-  });
-  return `${ids.join(',')}|${where}`;
+  return `${band.steps.map(s => objectRef(s.layer)).join(',')}|${where}`;
 }
