@@ -1,6 +1,16 @@
 import { emptyDoc, type RichDoc } from '@slopesque/shared';
 import { describe, expect, it } from 'vitest';
-import { blockReason, counter, emptyDraft, isBlank, mediaPicture, minutesLeft, sizeOptions, thumbOf } from './model';
+import {
+  blockReason,
+  counter,
+  emptyDraft,
+  isBlank,
+  mediaPicture,
+  minutesLeft,
+  sameDoc,
+  sizeOptions,
+  thumbOf,
+} from './model';
 
 const PIC = '0b7c6a1e-1111-4222-8333-944455566677';
 const p = (text: string) => ({
@@ -118,5 +128,12 @@ describe('blockReason', () => {
     expect(blockReason(body(''), ok)).toBeNull();
     expect(blockReason(body('Idée'), required)).toBeNull();
     expect(blockReason(body('Idée'), { ...required, online: false })).toBe('Pas de connexion au serveur.');
+  });
+});
+
+describe('sameDoc', () => {
+  it('compares documents by their content', () => {
+    expect(sameDoc({ ...emptyDoc(), content: [p('a')] }, { ...emptyDoc(), content: [p('a')] })).toBe(true);
+    expect(sameDoc({ ...emptyDoc(), content: [p('a')] }, { ...emptyDoc(), content: [p('b')] })).toBe(false);
   });
 });

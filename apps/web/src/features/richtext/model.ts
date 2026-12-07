@@ -113,6 +113,9 @@ export function thumbOf(d: Pick<DocMessageData, 'doc' | 'pictures'>): { src: str
 }
 
 /** Whole minutes left until `until` (ms), at least 1 while some time is left; 0 once over. */
+/** Whether two documents are the same one (an edit with nothing changed). */
+export const sameDoc = (a: RichDoc, b: RichDoc) => JSON.stringify(a) === JSON.stringify(b);
+
 export const minutesLeft = (until: number, now: number) => (until <= now ? 0 : Math.ceil((until - now) / 60_000));
 
 /** What blocks a draft besides itself: an image uploading, the server, the title's rule (an editor's profile) and why
