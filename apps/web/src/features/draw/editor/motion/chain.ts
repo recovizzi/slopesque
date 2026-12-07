@@ -3,14 +3,14 @@
 // model's `chainMotion` on the level's view, one step; then the editor goes to the new « Fin », the layer chosen. The
 // passage takes the last ease chosen.
 import { chainMotion, chainRefusal, type Id } from '@slopesque/draw';
-import { refusalLabel } from '../overlay/LimitNote';
+import { refusalReason } from '../overlay/refusals';
 import { levelDoc } from '../store/levels';
 import type { EditorState, EditorStore } from '../store/store';
 
 /** Why « Enchaîner » is greyed on the layer (« 8 étapes au plus », « Un calque est verrouillé »); null: it can be. */
 export function chainReason(s: EditorState, id: Id): string | null {
   const r = chainRefusal(levelDoc(s), id);
-  return r && (refusalLabel(r) ?? 'Impossible ici');
+  return r && refusalReason(r);
 }
 
 /** The banner's « Enchaîner »: its window opened on the layer. */

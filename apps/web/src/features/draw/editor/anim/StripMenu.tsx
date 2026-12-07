@@ -8,7 +8,7 @@
 // entry closes it as it acts, a scope chosen leaves it open.
 import { useEffect, useRef, useState } from 'react';
 import { Floating, IconButton, Menu, MenuItem, MenuSection, Segmented } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { frameEntries, runFrameAction, type FrameEntry } from './actions';
 import { scopeTip } from './ScopeBadge';
 import { SCOPES, scopeFrames } from './scope';
@@ -16,7 +16,7 @@ import { rangeText } from './selection';
 
 export function StripMenu({ onDelay }: { onDelay: () => void }) {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useLevelDoc();
   const frame = useEditor(s => s.frame);
   const frameKeys = useEditor(s => s.frameKeys);
   const scope = useEditor(s => s.scope);

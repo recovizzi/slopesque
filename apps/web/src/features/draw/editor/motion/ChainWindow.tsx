@@ -5,7 +5,7 @@
 // end of the strip, or how many still fit; « Enchaîner » chains it (motion/chain.ts).
 import { chainRoom, chainStart, frameRate } from '@slopesque/draw';
 import { Button, Modal, ModalButtons, Note, Stack } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { answerChain } from './chain';
 import { LengthField, lengthBounds, useLength } from './LengthField';
 
@@ -75,7 +75,7 @@ function ChainForm({ proposed, end, after, room, fps }: ChainFormProps) {
 
 export function ChainWindow() {
   const ask = useEditor(s => s.chainAsk);
-  const view = useDoc();
+  const view = useLevelDoc();
   const profile = useEditor(s => s.profile);
   const start = ask && chainStart(view, ask.layer);
   if (!ask || !start) return null;

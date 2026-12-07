@@ -559,8 +559,8 @@ pas (`past` : les `limits.keptHistory` derniers pas que l'hôte peut garder avec
 zustand **par instance** (`store/`, donné par un contexte : `useEditor(sélecteur)`) tient l'historique du modèle, la
 sélection, l'outil, les options, la frise ; deux éditeurs coexistent. L'historique garde le document **entier** ;
 l'éditeur travaille dans un **niveau** (`level` : le projet, ou une composition) et le lit par trois vues
-(`store/levels.ts`, leurs crochets dans `store/context.ts`) : `useRootDoc` (le document entier : l'hôte, l'export),
-`useDoc` (le niveau ouvert vu comme un document : la frise) et `useFrameDoc` (ce niveau à son image courante, chaque
+(`store/levels.ts`, leurs crochets dans `store/context.ts`) : `rootDoc` (le document entier : l'hôte, l'export ; sans crochet),
+`useLevelDoc` (le niveau ouvert vu comme un document : la frise) et `useFrameDoc` (ce niveau à son image courante, chaque
 calque qui évolue à son état — `frameView` — : ce que montre la toile, ce que lisent les outils et les calques). Toute
 modification passe par **un entonnoir** (`store/funnel.ts`, l'`apply` du store) : un résultat bâti sur la vue de
 l'image passe par `settleFrameEdit` (l'étape, toutes les étapes, le mouvement entier, ou le refus `between`), puis

@@ -6,7 +6,7 @@
 import { stepIndices, type Layer } from '@slopesque/draw';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { cssVars, Floating, Menu, MenuItem, MenuSection, Pressable } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { frameIndexOf } from '../store/levels';
 import { stepWord } from './model';
 import { PassageItems } from './PassageMenu';
@@ -21,7 +21,7 @@ interface Held {
 
 export function StepMarks({ layer, bar, n }: { layer: Layer; bar: RefObject<HTMLElement | null>; n: number }) {
   const store = useEditorStore();
-  const view = useDoc();
+  const view = useLevelDoc();
   const index = useEditor(frameIndexOf);
   const evolves = useEditor(s => !!s.profile.animation?.evolution);
   const held = useRef<Held | null>(null);

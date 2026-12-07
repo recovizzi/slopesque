@@ -6,8 +6,8 @@
 import { passageAt, stepIndices, type DrawDocument, type Id, type Layer } from '@slopesque/draw';
 import { useEffect } from 'react';
 import { Button, Glass, IconButton } from '../../../../design';
-import { refusalLabel } from '../overlay/LimitNote';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { refusalLabel } from '../overlay/refusals';
+import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { frameIndexOf } from '../store/levels';
 import { stepWord } from './model';
 import { goToStep } from './start';
@@ -26,7 +26,7 @@ export function stepsAround(view: DrawDocument, selection: readonly Id[], index:
 
 export function BetweenChip() {
   const store = useEditorStore();
-  const view = useDoc();
+  const view = useLevelDoc();
   const notice = useEditor(s => s.notice);
   const index = useEditor(frameIndexOf);
   const selection = useEditor(s => s.selection);

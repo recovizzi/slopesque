@@ -16,7 +16,7 @@ import { IconButton, Menu, MenuItem, MenuSection, ScrollArea, type IconName } fr
 import { LayerFrameItems } from '../anim/LayerFrameItems';
 import { CompMenuItems, CompPlayback } from '../levels/CompMenuItems';
 import { EvolveItem } from '../motion/EvolveItem';
-import { useDoc, useFrameDoc, useEditor, useEditorStore } from '../store/context';
+import { useLevelDoc, useFrameDoc, useEditor, useEditorStore } from '../store/context';
 import { duplicateChosen, lockRatio, removeChosen, startRenaming, stepChosen } from './actions';
 import { copyLayers, pasteCopied } from './clipboard';
 import { mixLayers, pixeliseLayer } from './mix';
@@ -32,7 +32,7 @@ const COMBINE: readonly { op: BooleanOp; icon: IconName; label: string }[] = [
 export function LayerMenu({ row }: { row: Id }) {
   const store = useEditorStore();
   const doc = useFrameDoc();
-  const level = useDoc();
+  const level = useLevelDoc();
   const selection = useEditor(s => s.selection);
   const profile = useEditor(s => s.profile);
   const copied = useEditor(s => s.copied !== null);

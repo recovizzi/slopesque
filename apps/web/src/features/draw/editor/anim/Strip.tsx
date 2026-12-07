@@ -9,7 +9,7 @@
 import { useState } from 'react';
 import { framesOf, totalMs } from '@slopesque/draw';
 import { Glass, IconButton, Range, cls } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { pickFrame, togglePlay } from './actions';
 import { AlsoChip } from './AlsoChip';
 import { DelayWindow } from './DelayWindow';
@@ -22,7 +22,7 @@ import { StripMenu } from './StripMenu';
 const seconds = (ms: number) => (ms / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 
 function Info() {
-  const doc = useDoc();
+  const doc = useLevelDoc();
   const frame = useEditor(s => s.frame);
   const frameKeys = useEditor(s => s.frameKeys);
   const ids = selectedFrames(doc, { frame, frameKeys });
@@ -40,7 +40,7 @@ function Info() {
 /** The folded strip's slider: the playhead (a frame chosen as by a click). */
 function Scrubber() {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useLevelDoc();
   const frame = useEditor(s => s.frame);
   const frames = framesOf(doc);
   const at = Math.max(
@@ -65,7 +65,7 @@ function Scrubber() {
 
 export function Strip({ folded, narrow }: { folded: boolean; narrow: boolean }) {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useLevelDoc();
   const playing = useEditor(s => s.playing);
   const onion = useEditor(s => s.onion);
   const frame = useEditor(s => s.frame);

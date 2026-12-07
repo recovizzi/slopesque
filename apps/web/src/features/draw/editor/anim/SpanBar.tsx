@@ -6,7 +6,7 @@
 import { framesOf, spanIndices, type Layer } from '@slopesque/draw';
 import { useRef } from 'react';
 import { Pressable, cls, cssVars } from '../../../../design';
-import { useDoc, useEditorStore } from '../store/context';
+import { useLevelDoc, useEditorStore } from '../store/context';
 import { StepMarks } from '../motion/StepMarks';
 import { useSpanEnds, type SpanEnd } from './span-drag';
 import { CompMarks } from '../levels/CompRow';
@@ -19,7 +19,7 @@ const LABEL: Record<SpanEnd, string> = { from: 'Première', to: 'Dernière' };
 
 export function SpanBar({ layer }: { layer: Layer }) {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useLevelDoc();
   const bar = useRef<HTMLSpanElement>(null);
   const n = framesOf(doc).length;
   const s = spanIndices(doc, layer);

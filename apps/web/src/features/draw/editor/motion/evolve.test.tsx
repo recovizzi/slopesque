@@ -8,7 +8,7 @@ import { framesOf, FULL_PROFILE, setLocked, translateLayers, type EditorProfile 
 import { describe, expect, test } from 'vitest';
 import { LayerFrameItems } from '../anim/LayerFrameItems';
 import { SpanBar } from '../anim/SpanBar';
-import { EditorContext, useDoc } from '../store/context';
+import { EditorContext, useLevelDoc } from '../store/context';
 import { frameDoc, frameIndexOf, levelDoc } from '../store/levels';
 import type { EditorStore } from '../store/store';
 import { animatedDoc, framesLayer } from '../test/anim';
@@ -142,7 +142,7 @@ function marks() {
   const e = evolving(10);
   const store = storeOf(e.doc);
   function Row() {
-    const layer = useDoc().layers.find(l => l.id === e.id);
+    const layer = useLevelDoc().layers.find(l => l.id === e.id);
     return layer ? <SpanBar layer={layer} /> : null;
   }
   const view = render(

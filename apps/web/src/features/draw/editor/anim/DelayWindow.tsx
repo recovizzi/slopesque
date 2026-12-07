@@ -3,14 +3,14 @@
 // button is one step of the history, a refusal (the animation's length) said by the limit note; the window closes.
 import { useState } from 'react';
 import { Button, Field, InputGroup, Modal, ModalButtons, TextInput } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { setScopeDelay, setScopeSpeed } from './actions';
 import { scopeFrames } from './scope';
 import { rangeText } from './selection';
 
 export function DelayWindow({ onClose }: { onClose: () => void }) {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useLevelDoc();
   const delay = useEditor(s => s.profile.animation?.delay);
   const frame = useEditor(s => s.frame);
   const frameKeys = useEditor(s => s.frameKeys);

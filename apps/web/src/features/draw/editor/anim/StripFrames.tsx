@@ -9,7 +9,7 @@
 import { framesOf, type Frame, type Id } from '@slopesque/draw';
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { Pressable, ScrollArea, cls, cssVars } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { pickFrame, runFrameCommand } from './actions';
 import { moveKey, selectedFrames } from './selection';
 import { useFrameThumb } from './useFrameThumb';
@@ -60,7 +60,7 @@ type Drag = { kind: 'scrub'; shift: boolean } | { kind: 'key'; which: 'a' | 'b' 
 
 export function StripFrames() {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useLevelDoc();
   const frame = useEditor(s => s.frame);
   const keys = useEditor(s => s.frameKeys);
   const playing = useEditor(s => s.playing);

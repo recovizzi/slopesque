@@ -164,3 +164,10 @@ export function layerMenu(
     rename: !!one,
   };
 }
+
+/** The layers « Mixer… » chooses: those of the kind that could not be added, when it is worth mixing them. */
+export function mixCandidates(doc: DrawDocument, profile: EditorProfile, kind: LayerKind | null) {
+  const mixes = profile.mix.vector || profile.mix.raster;
+  const same = kind ? doc.layers.filter(l => l.kind === kind && !l.locked) : [];
+  return mixes && same.length > 1 ? same.map(l => l.id) : [];
+}

@@ -16,7 +16,7 @@ import {
 } from '@slopesque/draw';
 import type { ReactNode } from 'react';
 import { Button, ColorPicker, Glass, Menu, MenuItem, Popover, Pressable, cls, cssVars } from '../../../../design';
-import { useDoc, useEditor, useEditorStore } from '../store/context';
+import { useLevelDoc, useEditor, useEditorStore } from '../store/context';
 import { OptionsMore, type OptionsProps } from './option-parts';
 import { defineTool } from './types';
 import { frameDoc, rootDoc } from '../store/levels';
@@ -25,7 +25,7 @@ const times = (w: number, h: number) => `${w} × ${h}`;
 
 function FormatMenu({ compact }: OptionsProps) {
   const store = useEditorStore();
-  const doc = useDoc();
+  const doc = useLevelDoc();
   const profile = useEditor(s => s.profile);
   const [open, setOpen] = useState(false);
   const side = sideOf(doc, profile);
@@ -77,7 +77,7 @@ function FormatMenu({ compact }: OptionsProps) {
 
 function Backgrounds() {
   const store = useEditorStore();
-  const background = useDoc().canvas.background;
+  const background = useLevelDoc().canvas.background;
   const [picking, setPicking] = useState(false);
   const preset = BACKGROUNDS.some(b => b.colour === background);
   const apply = (c: Rgba | null, gesture?: string) => {

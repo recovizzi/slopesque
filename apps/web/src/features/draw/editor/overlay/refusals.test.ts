@@ -1,6 +1,6 @@
 // The limits' short words (spec « Calques », « Pinceau et calque d'encre », « Animation »): a label, no sentence.
 import { describe, expect, test } from 'vitest';
-import { refusalLabel } from './LimitNote';
+import { refusalLabel, refusalReason } from './refusals';
 
 describe('a refusal in a few words', () => {
   test('the layers and the strokes, with their count', () => {
@@ -16,5 +16,12 @@ describe('a refusal in a few words', () => {
     );
     expect(refusalLabel({ kind: 'animation' })).toBeNull();
     expect(refusalLabel({ kind: 'between' })).toBe('Image intermédiaire — modifiez le Début ou la Fin');
+  });
+});
+
+describe('a refusal as the reason of a greyed control', () => {
+  test('has its words, or « Impossible ici » when it has none', () => {
+    expect(refusalReason({ kind: 'frames', limit: 150, count: 151 })).toBe('150 images au plus');
+    expect(refusalReason({ kind: 'animation' })).toBe('Impossible ici');
   });
 });
