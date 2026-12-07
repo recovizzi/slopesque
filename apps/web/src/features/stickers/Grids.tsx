@@ -1,7 +1,7 @@
 // The grids of the Stickers et emoji app (openspec add-stickers-app, « Grille, recherche et tri »): the room's stickers
 // or emoji in the order chosen (an emoji's name under it, the part searched marked), the « GIF » badge on an animated
 // one; a click opens its sheet. Empty: how to add some; a search that finds nothing: a way to clear it.
-import type { EmojiView, MemberView, StickerView } from '@slopesque/shared';
+import { LIBRARY_LIMITS, type EmojiView, type MemberView, type StickerView } from '@slopesque/shared';
 import { Button, EmptyState, ImageGrid, Note } from '../../design';
 import { dayOf, searchEmoji, searchText, whoName } from './model';
 
@@ -35,15 +35,16 @@ export function StickerGrid({
       >
         <b>Aucun sticker dans ce salon pour l’instant.</b>
         <br />
-        Ajoute des images (jusqu’à 60) : le bouton Ajouter, ou glisse-les ici, ou colle-les (Ctrl+V). Tout le salon
-        pourra les envoyer.
+        Ajoute des images (jusqu’à {LIBRARY_LIMITS.stickers}) : le bouton Ajouter, ou glisse-les ici, ou colle-les
+        (Ctrl+V). Tout le salon pourra les envoyer.
       </EmptyState>
     );
   return (
     <>
       {full && (
         <Note tone="alert" className="lib-full">
-          La bibliothèque est pleine : 60 stickers sur 60. Supprime un sticker pour en ajouter un autre.
+          La bibliothèque est pleine : {LIBRARY_LIMITS.stickers} stickers sur {LIBRARY_LIMITS.stickers}. Supprime un
+          sticker pour en ajouter un autre.
         </Note>
       )}
       <ImageGrid
@@ -102,8 +103,8 @@ export function EmojiGrid({
       >
         <b>Aucun emoji du salon pour l’instant.</b>
         <br />
-        Un emoji du salon s’écrit <code>:nom:</code> dans le chat. Ajoute une image carrée (jusqu’à 100 emoji) : le
-        bouton Ajouter, ou glisse-la ici, ou colle-la.
+        Un emoji du salon s’écrit <code>:nom:</code> dans le chat. Ajoute une image carrée (jusqu’à{' '}
+        {LIBRARY_LIMITS.emoji} emoji) : le bouton Ajouter, ou glisse-la ici, ou colle-la.
       </EmptyState>
     );
   const q = searchText(query),
@@ -126,7 +127,8 @@ export function EmojiGrid({
     <>
       {full && !q && (
         <Note tone="alert" className="lib-full">
-          La bibliothèque est pleine : 100 emoji sur 100. Supprime un emoji pour en ajouter un autre.
+          La bibliothèque est pleine : {LIBRARY_LIMITS.emoji} emoji sur {LIBRARY_LIMITS.emoji}. Supprime un emoji pour
+          en ajouter un autre.
         </Note>
       )}
       {q && (

@@ -5,12 +5,11 @@
 import { useState, type RefObject } from 'react';
 import type { GifRef } from '@slopesque/shared';
 import { EMOJI_NAME } from '@slopesque/shared/syntax';
-import { request } from '../../../app/net';
-import { upload } from '../../../app/upload';
 import { useStore } from '../../../app/store';
 import type { RichInputHandle } from '../../../design';
 import { suggestName, type CustomEmoji } from '../../../lib/emoji';
 import { readPicture, type Picked } from '../../../lib/image-file';
+import { addEmoji, addSticker } from '../../stickers/library';
 
 /** A picture waiting above the field: an image not sent yet (sent with the message), a sticker of the room, a GIF. */
 export type Attach =
@@ -77,17 +76,15 @@ export function useAttachments(inputRef: RefObject<RichInputHandle | null>, cust
       return;
     }
     setPicked('loading');
-    const up = await upload(as, p.file);
-    if (!up.ok) return setPicked({ ...p, error: up.error });
     if (as === 'sticker') {
-      const r = await request('sticker:add', { mediaId: up.value.id, send: false });
+      const r = await addSticker(p.file, false);
       if (!r.ok) return setPicked({ ...p, error: r.error });
       URL.revokeObjectURL(p.url);
       cancelPick();
       attachIt({ kind: 'sticker', id: r.value.id, src: r.value.src, w: r.value.w, h: r.value.h });
       return;
     }
-    const r = await request('emoji:add', { name: naming ?? '', mediaId: up.value.id });
+    const r = await addEmoji(p.file, naming ?? '');
     if (!r.ok) return setPicked({ ...p, error: r.error });
     URL.revokeObjectURL(p.url);
     cancelPick();
