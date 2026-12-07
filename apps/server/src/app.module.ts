@@ -14,7 +14,7 @@ import { MediaModule } from './media/media.module.js';
 import { ConnectionGateway } from './realtime/connection.gateway.js';
 import { RealtimeModule } from './realtime/realtime.module.js';
 import { SocketModule } from './realtime/socket-server.js';
-import { HubModule } from './rooms/hub.module.js';
+import { HubModule } from './rooms/hub/hub.module.js';
 import { UnreadModule } from './unread/unread.module.js';
 
 @Module({

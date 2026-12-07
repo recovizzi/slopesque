@@ -2,13 +2,13 @@
 // with /hote when the host has been away for 5 min (else refused, to the asker only: no vote).
 import { Injectable } from '@nestjs/common';
 import { hostGone, hostStays } from '@slopesque/shared';
-import type { Account } from '../accounts/accounts.service.js';
-import { UserError } from '../errors.js';
-import { RoomEvents } from './room-events.js';
-import { RoomMembers } from './room-members.service.js';
-import type { RoomRt } from './room-rt.js';
-import { RoomsService } from './rooms.service.js';
-import { RoomVoice } from './room-voice.service.js';
+import type { Account } from '../../accounts/accounts.service.js';
+import { UserError } from '../../errors.js';
+import { RoomEvents } from '../room-events.js';
+import { RoomMembers } from '../room-members.service.js';
+import type { RoomRt } from '../room-rt.js';
+import { RoomsService } from '../rooms.service.js';
+import { RoomVoice } from '../room-voice.service.js';
 
 @Injectable()
 export class RoomHost {

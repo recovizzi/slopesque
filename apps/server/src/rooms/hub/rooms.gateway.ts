@@ -1,15 +1,15 @@
 // The rooms' intents (openspec: game-session, chat-activity): check a key, join, leave; the host, /hote, /activity,
 // the votes of the chat, /credit-social, « Réinitialiser la partie ».
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
-import type { AppSocket } from '../realtime/socket-types.js';
-import { IntentRunner } from '../realtime/intent-runner.js';
-import { ActivitySwitch } from './activity-switch.service.js';
+import type { AppSocket } from '../../realtime/socket-types.js';
+import { IntentRunner } from '../../realtime/intent-runner.js';
+import { ActivitySwitch } from '../activity-switch.service.js';
 import { RoomHost } from './room-host.service.js';
 import { RoomHub } from './room-hub.service.js';
-import { RoomsService } from './rooms.service.js';
-import { Scores } from './scores.service.js';
+import { RoomsService } from '../rooms.service.js';
+import { Scores } from '../scores.service.js';
 import { SocialCredit } from './social-credit.service.js';
-import { Votes } from './votes.service.js';
+import { Votes } from '../votes.service.js';
 
 @WebSocketGateway()
 export class RoomsGateway {

@@ -4,7 +4,7 @@ import { Test } from '@nestjs/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { ChatService } from '../../src/chat/chat.service.js';
 import { Activities } from '../../src/rooms/activities.service.js';
-import { RoomLoader } from '../../src/rooms/room-loader.service.js';
+import { RoomLoader } from '../../src/rooms/hub/room-loader.service.js';
 import { RoomRegistry } from '../../src/rooms/room-registry.js';
 import { room } from './fixtures.js';
 

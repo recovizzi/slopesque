@@ -4,15 +4,15 @@
 // player gets the room's full state again).
 import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import type postgres from 'postgres';
-import { SQL } from '../db/db.module.js';
-import { SocketServer } from '../realtime/socket-server.js';
+import { SQL } from '../../db/db.module.js';
+import { SocketServer } from '../../realtime/socket-server.js';
 import { Presence } from './presence.service.js';
-import { RoomEvents } from './room-events.js';
-import { RoomRegistry } from './room-registry.js';
-import type { RoomRt } from './room-rt.js';
-import { safely } from './safely.js';
+import { RoomEvents } from '../room-events.js';
+import { RoomRegistry } from '../room-registry.js';
+import type { RoomRt } from '../room-rt.js';
+import { safely } from '../safely.js';
 import { RoomStates } from './room-state.service.js';
-import { ADMIN_CHANNEL, RoomsService, type AdminNotice } from './rooms.service.js';
+import { ADMIN_CHANNEL, RoomsService, type AdminNotice } from '../rooms.service.js';
 
 @Injectable()
 export class AdminNotices implements OnModuleInit {

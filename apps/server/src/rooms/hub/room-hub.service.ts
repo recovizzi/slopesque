@@ -5,11 +5,11 @@
 // are AdminNotices'.
 import { Injectable } from '@nestjs/common';
 import type { RoomState } from '@slopesque/shared';
-import { UserError } from '../errors.js';
+import { UserError } from '../../errors.js';
 import { Presence, type Connection } from './presence.service.js';
 import { RoomLoader } from './room-loader.service.js';
 import { RoomStates } from './room-state.service.js';
-import { RoomsService } from './rooms.service.js';
+import { RoomsService } from '../rooms.service.js';
 
 @Injectable()
 export class RoomHub {

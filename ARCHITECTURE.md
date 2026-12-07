@@ -83,16 +83,16 @@ rooms/        le noyau des salons : il ne nomme aucune activité ni aucun jeu (s
   activity-switch.service.ts choisir l'activité (/activity : l'hôte tout de suite, sinon un vote) et en changer
                      (annuler, préparer, nouvelle session), aussi pour une activité
   room-rt.ts         RoomRt et ses emplacements typés (RoomSlots)
-  — le moyeu (HubModule) —
-  room-hub.service.ts n'aiguille que l'entrée dans un salon : trouvé par sa clé, chargé, rejoint, son état complet
-  room-loader.service.ts charger un salon (une seule fois pour les joueurs qui arrivent ensemble ; partie perdue)
-  presence.service.ts rejoindre, partir, grâce de 15 s (à son terme : `RoomMembers.seen` écrit `last_seen_at`), profil changé
-  room-host.service.ts l'hôte : le premier joueur, donné, pris avec /hote, vote d'hôte
-  social-credit.service.ts /credit-social (sa ligne écrite par ChatService.sendCredit)
-  room-state.service.ts l'état complet (RoomState) d'un joueur
-  admin-notices.service.ts les avis de la console (LISTEN : salon supprimé, code remplacé, message retiré,
+  hub/ — le moyeu (HubModule), au-dessus du noyau : aucun fichier du noyau ne l'importe (`scripts/server-layers.mjs`)
+    room-hub.service.ts n'aiguille que l'entrée dans un salon : trouvé par sa clé, chargé, rejoint, son état complet
+    room-loader.service.ts charger un salon (une seule fois pour les joueurs qui arrivent ensemble ; partie perdue)
+    presence.service.ts rejoindre, partir, grâce de 15 s (à son terme : `RoomMembers.seen` écrit `last_seen_at`), profil changé
+    room-host.service.ts l'hôte : le premier joueur, donné, pris avec /hote, vote d'hôte
+    social-credit.service.ts /credit-social (sa ligne écrite par ChatService.sendCredit)
+    room-state.service.ts l'état complet (RoomState) d'un joueur
+    admin-notices.service.ts les avis de la console (LISTEN : salon supprimé, code remplacé, message retiré,
                      proposition retirée, resync)
-  rooms.gateway.ts   les intentions des salons, chacune droit à son service
+    rooms.gateway.ts   les intentions des salons, chacune droit à son service
 activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/ et cards/ : <nom>.activity.ts) + au
               besoin <nom>.gateway.ts (ses intentions ; le chat n'en a pas : ses intentions sont dans chat/)
   chat/ disk/ wheel/           les activités (chat/ : le salon sans autre activité, son seul nom)

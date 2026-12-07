@@ -3,15 +3,15 @@
 // his row in the room (said in the chat), and the host of a new room.
 import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import { PRESENCE } from '@slopesque/shared';
-import type { AppSocket } from '../realtime/socket-types.js';
-import { Activities } from './activities.service.js';
+import type { AppSocket } from '../../realtime/socket-types.js';
+import { Activities } from '../activities.service.js';
 import { RoomHost } from './room-host.service.js';
-import { RoomMembers } from './room-members.service.js';
-import { RoomRegistry } from './room-registry.js';
-import { roomChannel } from './room-events.js';
-import type { RoomRt } from './room-rt.js';
-import { RoomVoice } from './room-voice.service.js';
-import { safely } from './safely.js';
+import { RoomMembers } from '../room-members.service.js';
+import { RoomRegistry } from '../room-registry.js';
+import { roomChannel } from '../room-events.js';
+import type { RoomRt } from '../room-rt.js';
+import { RoomVoice } from '../room-voice.service.js';
+import { safely } from '../safely.js';
 
 /** What presence reads of a socket: its id, its data (the player, his room), its room channels. */
 export type Connection = Pick<AppSocket, 'id' | 'data' | 'join' | 'leave'>;

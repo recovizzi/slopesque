@@ -3,12 +3,12 @@
 // to whoever comes within 30 min).
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { ChatService } from '../chat/chat.service.js';
-import { Activities } from './activities.service.js';
-import type { Activity } from './activity.js';
-import { RoomRegistry } from './room-registry.js';
-import type { RoomRt, RoomSlots } from './room-rt.js';
-import type { Room } from './rooms.service.js';
+import { ChatService } from '../../chat/chat.service.js';
+import { Activities } from '../activities.service.js';
+import type { Activity } from '../activity.js';
+import { RoomRegistry } from '../room-registry.js';
+import type { RoomRt, RoomSlots } from '../room-rt.js';
+import type { Room } from '../rooms.service.js';
 
 @Injectable()
 export class RoomLoader {

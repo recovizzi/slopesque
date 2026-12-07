@@ -5,12 +5,12 @@ import { describe, expect, it, vi } from 'vitest';
 import type { MemberView } from '@slopesque/shared';
 import { ChatService } from '../../src/chat/chat.service.js';
 import { RoomEvents } from '../../src/rooms/room-events.js';
-import { RoomHost } from '../../src/rooms/room-host.service.js';
+import { RoomHost } from '../../src/rooms/hub/room-host.service.js';
 import { RoomMembers } from '../../src/rooms/room-members.service.js';
 import type { RoomRt } from '../../src/rooms/room-rt.js';
 import { RoomsService } from '../../src/rooms/rooms.service.js';
 import { RoomVoice } from '../../src/rooms/room-voice.service.js';
-import { SocialCredit } from '../../src/rooms/social-credit.service.js';
+import { SocialCredit } from '../../src/rooms/hub/social-credit.service.js';
 import { account, playing, room } from './fixtures.js';
 
 const member = (id: string, name: string, over: Partial<MemberView> = {}): MemberView => ({

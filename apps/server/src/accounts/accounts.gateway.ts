@@ -7,7 +7,7 @@ import { RoomDecks } from '../decks/room-decks.service.js';
 import { IntentRunner } from '../realtime/intent-runner.js';
 import { SocketServer } from '../realtime/socket-server.js';
 import { RoomMembers } from '../rooms/room-members.service.js';
-import { Presence } from '../rooms/presence.service.js';
+import { Presence } from '../rooms/hub/presence.service.js';
 import { AccountsService } from './accounts.service.js';
 
 @WebSocketGateway()
