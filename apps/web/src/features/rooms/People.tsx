@@ -28,7 +28,7 @@ export function People({ onGiveHost }: { onGiveHost: (m: MemberView) => void }) 
               aside={
                 <>
                   {room.activity.activity === 'chat' && <CreditBadge v={p.credit} />}
-                  <span className="role">
+                  <span className="people-role">
                     {isHost(p.id) ? (
                       <>
                         <Crown size="sm" aria-hidden />

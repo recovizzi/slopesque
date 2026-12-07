@@ -20,7 +20,6 @@ import { MessageList } from './messages/MessageList';
 import { onChatReply } from './insert';
 import { openDocEdit } from '../richtext';
 
-export { People } from './People';
 
 const NOTE_MS = 8000;
 const anyFile = () => true;
