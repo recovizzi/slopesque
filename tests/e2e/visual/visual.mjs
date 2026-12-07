@@ -5,7 +5,7 @@
 //   runs <base>... --new <run>         a change of the markup: the new run against the baseline's, its screenshots and
 //                                      its own DOMs rendered with its own CSS, outside the noise of the baseline's runs
 // Options: --out <dir> (default tests/e2e/.cache/visual/<command>), --grow <px> (around a noisy pixel, default 12),
-// --suites run,polls,… (record: default all five). Exit code 1 when a screen differs.
+// --suites run,polls,… (record: default all eight). Exit code 1 when a screen differs.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +15,7 @@ import { mergeNoise } from './noise.mjs';
 import { doms, renderDoms } from './render.mjs';
 
 const E2E = path.join(ROOT, 'tests/e2e');
-const SUITES = ['run', 'polls', 'cards', 'holdem', 'coinche'];
+const SUITES = ['run', 'polls', 'proposals', 'cards', 'holdem', 'coinche', 'decks', 'draw'];
 const USAGE = `usage: node visual/visual.mjs record <run> [--suites ${SUITES.join(',')}]
        node visual/visual.mjs css <before> <after> --dom <dir> [--out <dir>]
        node visual/visual.mjs runs <base-run> [<base-run>…] --new <run> [--out <dir>] [--grow <px>]`;
@@ -63,6 +63,9 @@ async function record() {
   if (!fs.existsSync(path.join(ROOT, 'apps/extension/dist/extension'))) fail('no build: run `pnpm build` first');
   const d = path.resolve(dir);
   for (const sub of ['shots', 'dom']) fs.rmSync(path.join(d, sub), { recursive: true, force: true });
+  // the suites add their screenshots to shots/ (only run.mjs empties it): a stale one would be copied into the run
+  fs.rmSync(path.join(E2E, 'shots'), { recursive: true, force: true });
+  fs.mkdirSync(path.join(E2E, 'shots'));
   fs.mkdirSync(d, { recursive: true });
   const log = path.join(d, 'log.txt');
   fs.writeFileSync(log, '');
