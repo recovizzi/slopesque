@@ -5,25 +5,11 @@
 // minimum, my answer kept in view, who answered (not when secret), « Terminer » for its author only (not the host),
 // closed validated or not; the choices and the gradient answered at the keyboard; two polls open at once; a 2D
 // gradient of 8 long propositions in a panel 360 px wide.
-import { PROTOCOL_VERSION } from '@slopesque/shared';
-import { io } from 'socket.io-client';
-import { SERVER, check, shot, until } from '../lib.mjs';
+import { check, shot, until } from '../lib.mjs';
 import { inside, overflows, scheme } from '../run/helpers.mjs';
+import { connectAs } from '../socket.mjs';
 import { pollTools } from './tools.mjs';
 
-/** A Socket.IO connection of the player's own account (his panel's code), in the room. */
-async function connectAs(P, key) {
-  const { 'slp-device': device } = await P.sw.evaluate(() => chrome.storage.local.get('slp-device'));
-  const s = io(SERVER, {
-    auth: { code: device.code, protocol: PROTOCOL_VERSION, version: '0.1.0' },
-    transports: ['websocket'],
-    forceNew: true,
-  });
-  await new Promise(r => s.once('hello', r));
-  const joined = await s.emitWithAck('room:join', { key, after: null });
-  if (!joined.ok) throw new Error(joined.error);
-  return s;
-}
 const post = (s, over) =>
   s.emitWithAck('poll:post', {
     kind: 'choices',

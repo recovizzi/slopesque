@@ -1,8 +1,6 @@
 // The two players of the Propositions run (Hugo, the host, and Léa) and the steps they share: the app opened, the
-// proposition written, its crowns, a Socket.IO connection of a player's own account for the intents the panels do not send.
-import { io } from 'socket.io-client';
-import { PROTOCOL_VERSION } from '@slopesque/shared';
-import { SERVER, check, player, until } from '../lib.mjs';
+// proposition written, its crowns.
+import { check, player, until } from '../lib.mjs';
 import { enter } from '../decks/setup.mjs';
 
 export async function openPlayers(key) {
@@ -82,17 +80,3 @@ export const order = frame =>
     .evaluateAll(els =>
       els.map(e => (e.classList.contains('proposal-section') ? '—' : e.querySelector('.proposal-title')?.textContent)),
     );
-
-/** A Socket.IO connection of the player's own account (his panel's code), in the room `key`. */
-export async function connectAs(P, key) {
-  const { 'slp-device': device } = await P.sw.evaluate(() => chrome.storage.local.get('slp-device'));
-  const s = io(SERVER, {
-    auth: { code: device.code, protocol: PROTOCOL_VERSION, version: '0.1.0' },
-    transports: ['websocket'],
-    forceNew: true,
-  });
-  await new Promise(r => s.once('hello', r));
-  const joined = await s.emitWithAck('room:join', { key, after: null });
-  if (!joined.ok) throw new Error(joined.error);
-  return s;
-}

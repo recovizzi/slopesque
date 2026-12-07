@@ -3,7 +3,8 @@
 // « les autres : 7/10 »; Hugo sees « les autres : 9/10 » live. The server sends no average to who did not rate.
 import { check, until } from '../lib.mjs';
 import { P1 } from './write.mjs';
-import { card, connectAs, note, pane, rate, text, closeReader } from './setup.mjs';
+import { connectAs } from '../socket.mjs';
+import { card, note, pane, rate, text, closeReader } from './setup.mjs';
 
 export async function ratings({ G, h, g, key }) {
   const mine = card(h.frame, P1);
