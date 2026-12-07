@@ -24,6 +24,7 @@ export default defineConfig({
   server: { port: 23173, strictPort: true },
   test: {
     setupFiles: ['./src/test-setup.ts'],
+    sequence: { hooks: 'list' },
   },
   build: {
     outDir: 'dist',
