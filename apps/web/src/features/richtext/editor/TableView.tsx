@@ -7,7 +7,7 @@ import { TableMap } from '@tiptap/pm/tables';
 import { RICH_DOC_LIMITS } from '@slopesque/shared';
 import { cls, Icon, Pressable, ScrollArea } from '../../../design';
 import { useShort } from '../useShort';
-import { inCell, keep } from './table';
+import { inCell, keep } from './table-ops';
 import { TableBar } from './TableBar';
 
 export function TableView({ node, editor, getPos }: ReactNodeViewProps) {

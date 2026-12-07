@@ -31,7 +31,7 @@ export const emptyDraft = (): Draft => ({ doc: emptyDoc(), pictures: {} });
 export const isBlank = (d: Draft) => !d.doc.title.trim() && !docChars(d.doc) && !docMedia(d.doc).length;
 
 /** A number as the French write it (« 10 000 »). */
-export const fmtCount = (n: number) => n.toLocaleString('fr-FR');
+const fmtCount = (n: number) => n.toLocaleString('fr-FR');
 
 export type CounterTone = 'quiet' | 'warn' | 'over';
 /** The counter: « 1 724 caractères » (grey), « 9 640 / 10 000 » from 9 000 (orange, with its meter), red over. */
@@ -41,8 +41,8 @@ export function counter(chars: number): { tone: CounterTone; text: string } {
   if (chars >= RICH_DOC_LIMITS.warn) return { tone: 'warn', text: `${fmtCount(chars)} / ${fmtCount(max)}` };
   return { tone: 'quiet', text: `${fmtCount(chars)} caractère${chars > 1 ? 's' : ''}` };
 }
-/** Why « Envoyer » is greyed when the text is too long. */
-export const OVER_LIMIT = `Le texte dépasse ${fmtCount(RICH_DOC_LIMITS.chars)} caractères : raccourcis-le pour l'envoyer.`;
+
+/** Why « Envoyer » is greyed when the document holds too many pictures. */
 export const TOO_MANY_MEDIA = `${RICH_DOC_LIMITS.media} images au plus dans un document.`;
 export const SENT = 'Document envoyé dans le chat. Modifiable pendant 15 minutes.';
 export const SAVED = 'Document modifié.';

@@ -16,7 +16,8 @@ import type { UploadUsage } from '../../../app/upload';
 import { TextAlign } from './align';
 import { DocNode, EmojiNode, MediaNode, MentionNode } from './nodes';
 import { SuggestExtension, type SuggestBridge } from './suggest';
-import { TableDoom, tableExtensions } from './table';
+import { tableExtensions } from './table';
+import { TableDoom } from './table-ops';
 
 /** The text past the limit, from the first character too many: counted as the server counts (docText). */
 export function overDecorations(doc: PmNode, max: number = RICH_DOC_LIMITS.chars) {
@@ -81,7 +82,7 @@ const LinkKey = (onLink: () => void) =>
 
 const cls = (name: string) => ({ HTMLAttributes: { class: name } });
 
-export const PLACEHOLDER = 'Écris ici… @ pour mentionner, : pour un emoji';
+const PLACEHOLDER = 'Écris ici… @ pour mentionner, : pour un emoji';
 
 export function editorExtensions(bridge: { current: SuggestBridge | null }, onLink: () => void, upload: UploadUsage) {
   return [

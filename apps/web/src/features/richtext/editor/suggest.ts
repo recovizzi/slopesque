@@ -21,7 +21,7 @@ export interface SuggestBridge {
 }
 
 /** What a suggestion taken writes in place of what was typed. */
-export function applySuggestion(editor: Editor, range: Range, char: SuggestChar, s: Item) {
+function applySuggestion(editor: Editor, range: Range, char: SuggestChar, s: Item) {
   const space = { type: 'text', text: ' ' };
   const node =
     char === '@'

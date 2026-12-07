@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { RICH_DOC_LIMITS, type DocAlign, type DocVAlign } from '@slopesque/shared';
 import { Button, ConfirmDialog, IconButton, MenuButton, MenuItem, type IconName } from '../../../design';
 import { ALIGN_KEYS, alignAt, setCells } from './align';
-import { doom, keep, tableAt } from './table';
+import { doom, keep, tableAt } from './table-ops';
 
 type Act = { icon: IconName; label: string; run: () => void; doom?: 'row' | 'col'; off?: string };
 

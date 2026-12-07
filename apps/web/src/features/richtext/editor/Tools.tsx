@@ -10,7 +10,7 @@ import { FileInput, IconButton, MenuButton, MenuItem, Toolbar, type IconName } f
 import { RICH_DOC_LIMITS, TOO_MANY_TABLES, type DocAlign } from '@slopesque/shared';
 import { ALIGN_KEYS, alignAt, setAlign } from './align';
 import { addImages, startMention } from './media';
-import { tableCount } from './table';
+import { tableCount } from './table-ops';
 import { TablePick } from './TablePick';
 import { askPick } from './picks';
 

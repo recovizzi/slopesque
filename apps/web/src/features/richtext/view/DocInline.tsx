@@ -27,7 +27,7 @@ export interface DocContext {
 }
 
 /** A mention as RichText shows it: the member's current name and hue (the name written when he left), or the word. */
-export function mentionMark(id: string, label: string, c: DocContext): MentionMark {
+function mentionMark(id: string, label: string, c: DocContext): MentionMark {
   const len = label.length + 1;
   if (isSpecialMention(id)) {
     const me = !c.mine && mentionTargets({ special: id, at: 0, len }, c.me, c.participants);

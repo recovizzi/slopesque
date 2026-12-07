@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { linkAllowed } from '@slopesque/shared';
 import { Button, Field, Modal, ModalButtons, TextInput } from '../../../design';
 
-export const withProtocol = (s: string) => (/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : `https://${s}`);
+const withProtocol = (s: string) => (/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : `https://${s}`);
 
 export function LinkDialog({ editor, onClose }: { editor: Editor; onClose: () => void }) {
   const [href, setHref] = useState(() => String(editor.getAttributes('link').href ?? ''));

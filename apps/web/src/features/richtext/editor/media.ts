@@ -32,7 +32,7 @@ const base = (kind: Attrs['kind']) => ({
 });
 
 /** The document's media, those of its tables' cells too. */
-export function mediaCount(doc: PmNode) {
+function mediaCount(doc: PmNode) {
   let n = 0;
   doc.descendants(b => {
     if (b.type.name === 'media') n++;

@@ -15,7 +15,7 @@ import { editorExtensions } from './extensions';
 import { addImages } from './media';
 import { useRoomEmoji } from './room';
 import type { SuggestBridge } from './suggest';
-import { tableCount } from './table';
+import { tableCount } from './table-ops';
 import { cropPasted } from './table-paste';
 import type { DraftStore } from './types';
 
