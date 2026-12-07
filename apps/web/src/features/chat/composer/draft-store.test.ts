@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { DRAFT_KEEP_MS, loadDraft, saveDraft } from './chat-draft';
+import { DRAFT_KEEP_MS, loadDraft, saveDraft } from './draft-store';
 
 const store = new Map<string, string>();
 const storage = {

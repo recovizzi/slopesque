@@ -1,7 +1,7 @@
 // The bottom of the chat: the picture waiting and the message answered (above the field), the field (its suggestions
 // above it), « Envoyer », the « + » and the windows it opens (GIF, emoji). A picture can also be dropped on the chat,
 // or pasted in the field (openspec update-image-formats: the same as a dropped one; a text pasted stays a text).
-// The text being written is kept on the device (lib/chat-draft.ts): the chat moving between the drawer and the stage,
+// The text being written is kept on the device (draft-store.ts): the chat moving between the drawer and the stage,
 // or the panel opened again, finds it in its field. Editing my message (openspec: add-message-edit): the bar above the
 // field shows it as it is now (its picture, which it can take off), the field holds its new text (the draft set aside,
 // untouched, back after), the « + » adds emoji only and no picture waits meanwhile (a pasted one refused by a note);
@@ -11,7 +11,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState, type RefObject } 
 import type { MessageView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
 import { FileInput, IconButton, RichInput, type RichInputHandle } from '../../../design';
-import { loadDraft, saveDraft } from '../../../lib/chat-draft';
+import { loadDraft, saveDraft } from './draft-store';
 import { pastedFile } from '../../../lib/image-file';
 import type { CustomEmoji } from '../../../lib/emoji';
 import { customEmojiSpans } from '../../../lib/rich-text';
@@ -217,16 +217,17 @@ function useKeptDraft(me: string) {
  *  the « + » menu, the GIF window, the emoji picker), which close first. */
 function useEscapeChain(files: Attachments, inputRef: RefObject<RichInputHandle | null>, busy: boolean) {
   const { picked, stickers, attach, cancelPick, setStickers, dropAttach } = files;
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || e.defaultPrevented || busy || pickerOpen()) return;
+    if (picked) cancelPick();
+    else if (stickers) setStickers(false);
+    else if (attach && document.activeElement === inputRef.current?.element) dropAttach();
+    else return;
+    e.preventDefault();
+  });
   useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || busy || pickerOpen()) return;
-      if (picked) cancelPick();
-      else if (stickers) setStickers(false);
-      else if (attach && document.activeElement === inputRef.current?.element) dropAttach();
-      else return;
-      e.preventDefault();
-    };
+    const key = (e: KeyboardEvent) => onKey(e);
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  });
+  }, []);
 }

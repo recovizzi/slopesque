@@ -1,8 +1,8 @@
-// The chat's times (openspec: add-message-times), without React or the DOM (chat-times.test.ts): which period a line
+// The chat's times (openspec: add-message-times), without React or the DOM (line-times.test.ts): which period a line
 // belongs to (the separators: « Aujourd'hui », « Hier », « La semaine dernière », « Le mois dernier »), and which
 // player's messages show their time — the last of each group (the same player, each less than 5 min after the
 // previous one, within one period).
-import { daysBetween } from './moments';
+import { daysBetween } from '../../../lib/moments';
 
 /** Under this gap (ms) after the previous one, a message of the same player joins its group. */
 export const GROUP_GAP = 5 * 60_000;

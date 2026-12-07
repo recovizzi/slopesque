@@ -1,14 +1,14 @@
 // The chat's lines (openspec: chat-activity, data-retention, add-message-times): from the start of what is kept (30
 // days) or a button for the older ones, then each line — a player's message, a line of the room, a vote, a poll
 // continued here, a change of social credit — a separator before the first line of each period (« Aujourd'hui »,
-// « Hier »…), the time under the last message of a player's group (lib/chat-times.ts), and the button back to the
+// « Hier »…), the time under the last message of a player's group (line-times.ts), and the button back to the
 // bottom. Hovering a reply's quote shows it whole; a click goes to it. My messages I may still edit have the pencil
 // (openspec: add-message-edit), one timer for the list (useEditable).
 import { Fragment, useRef, useState } from 'react';
 import { literalsOf, type MessageView } from '@slopesque/shared';
 import { useStore } from '../../../app/store';
 import { Button, Divider, Icon, Pressable, RichText, ScrollArea } from '../../../design';
-import { markLines, PERIOD_LABELS } from '../../../lib/chat-times';
+import { markLines, PERIOD_LABELS } from './line-times';
 import { DEFAULT_REACTIONS, THUMBS_UP, type CustomEmoji } from '../../../lib/emoji';
 import { CREDIT_LINE_CLASS, CreditCard } from '../../credit/Credit';
 import { PollCard, pollLineClass } from '../../poll/PollCard';

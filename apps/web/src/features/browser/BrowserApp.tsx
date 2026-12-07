@@ -15,7 +15,7 @@ import { request } from '../../app/net';
 import { useSitesAccess } from '../../app/site-access';
 import { useStore } from '../../app/store';
 import { cssVars, IconButton, Note } from '../../design';
-import { hostOf, readAddress } from '../../lib/address';
+import { hostOf, readAddress } from './address';
 import { askSitesAccess } from '../../lib/site-access';
 import { useAppSlot } from '../apps/api';
 import { useAppRequest } from '../apps/open';

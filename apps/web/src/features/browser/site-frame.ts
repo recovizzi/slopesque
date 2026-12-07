@@ -6,7 +6,7 @@
 // the tracking no failure is seen: no fallback (the https address alone), and no page the site goes to is stacked.
 // `onRefused`: a refusal shown (the access to every site then offered).
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { protocolOf } from '../../lib/address';
+import { protocolOf } from './address';
 import type { SetMemory } from '../apps/api';
 import { afterFailure, NO_ATTEMPT, type Attempt, type Failure, type Seen } from './attempt';
 import { current, follow, moveBy, push, replace, type Move, type NavStack } from './history';

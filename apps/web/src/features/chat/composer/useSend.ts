@@ -10,7 +10,7 @@ import { upload } from '../../../app/upload';
 import { useStore } from '../../../app/store';
 import type { RichInputHandle } from '../../../design';
 import { expandCodes, loadCodes, type CustomEmoji } from '../../../lib/emoji';
-import { lightImage } from '../../../lib/light-image';
+import { lightImage } from './light-image';
 import type { AppId } from '../../apps/catalog';
 import { openApp, openLauncher } from '../../apps/open';
 import { contextOf, runCommand, type CommandWindow, type Sending } from '../commands';

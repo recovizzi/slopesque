@@ -5,7 +5,7 @@
 // refusing the frame, with « Afficher quand même » too while the access to every site isn't given (bypass.ts); given,
 // the card says the refusal stays even so.
 import { Button, Icon, LinkButton, Note, PageCard, ScrollArea, Stack } from '../../design';
-import { hostOf } from '../../lib/address';
+import { hostOf } from './address';
 import type { Failure } from './attempt';
 import type { FrameError } from './tracking';
 

@@ -1,7 +1,7 @@
-// The chat's periods and groups (chat-times.ts, openspec: add-message-times), at their boundaries: exactly 5 min,
+// The chat's periods and groups (line-times.ts, openspec: add-message-times), at their boundaries: exactly 5 min,
 // midnight, the edge of the week. Local dates (the tests hold in any time zone).
 import { describe, expect, test } from 'vitest';
-import { GROUP_GAP, markLines, PERIOD_LABELS, periodOf, type TimedLine } from './chat-times';
+import { GROUP_GAP, markLines, PERIOD_LABELS, periodOf, type TimedLine } from './line-times';
 
 const at = (d: number, h = 0, m = 0, s = 0) => new Date(2026, 10, d, h, m, s).getTime();
 const NOW = at(28, 15, 0); // Saturday 28 November 2026, 15:00

@@ -20,7 +20,7 @@ vi.mock('../../../lib/emoji', async orig => ({
 const { useStore } = await import('../../../app/store');
 const { Chat } = await import('../Chat');
 const { insertInChat } = await import('../insert');
-const { saveDraft } = await import('../../../lib/chat-draft');
+const { saveDraft } = await import('./draft-store');
 
 const OUF = { name: 'ouf', url: '/media/ouf', by: 'hugo' } as EmojiView;
 const msg = (id: number, from: string, text: string) =>
