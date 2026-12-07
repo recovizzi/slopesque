@@ -12,9 +12,11 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { FRAME_NAME_PREFIX } from '@slopesque/shared';
 import { request } from '../../app/net';
+import { useSitesAccess } from '../../app/site-access';
 import { useStore } from '../../app/store';
 import { cssVars, IconButton, Note } from '../../design';
 import { hostOf, readAddress } from '../../lib/address';
+import { askSitesAccess } from '../../lib/site-access';
 import { useAppSlot } from '../apps/api';
 import { useAppRequest } from '../apps/open';
 import { appColor, appOf } from '../apps/catalog';
@@ -22,7 +24,7 @@ import { useBookmarks, MAX_BOOKMARKS } from './bookmarks';
 import { AddressField } from './AddressField';
 import { BrowserFailure, BrowserHome } from './BrowserParts';
 import { SitesCard, TrackingCard } from './BrowserNotices';
-import { askBypass, bypassReady, useBypass } from './bypass';
+import { bypassReady, useBypassRule } from './bypass';
 import { canBack, canForward } from './history';
 import { askOnce } from './open';
 import { APP, ASKED, BYPASS_CARD_HIDDEN, BYPASS_OFFERED, HISTORY, TRACKING_CARD_HIDDEN } from './memory';
@@ -47,7 +49,8 @@ export function BrowserApp() {
   const track = useTrackState(),
     tab = usePanelTab(),
     inRoom = useStore(s => !!s.room),
-    bypass = useBypass(tab);
+    bypass = useSitesAccess();
+  useBypassRule(tab, bypass);
   // the access to every site: `none` where its rule can't be (out of a tab, out of the extension)
   const sites = track === 'none' ? 'none' : bypass ? 'on' : 'off';
   const [bookmarks, setBookmarks] = useBookmarks(),
@@ -89,7 +92,7 @@ export function BrowserApp() {
   /** Asks for the access to every site (first in the click); given, its rule in place, a refused page opened again. */
   const allowSites = () => {
     const refused = failure?.kind === 'refused' ? failure.url : null;
-    void askBypass().then(async on => {
+    void askSitesAccess().then(async on => {
       if (!on) return;
       if (tab !== null) await bypassReady(tab);
       if (refused) begin(refused, null);
