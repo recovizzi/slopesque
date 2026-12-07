@@ -6,7 +6,6 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json && node scripts-dev.mjs",
-    "start": "node dist/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
     "lint": "eslint . && node ../../tools/check-size.mjs && node scripts/check-migrations.mjs",
     "test": "tsc -p tsconfig.build.json && vitest run",
