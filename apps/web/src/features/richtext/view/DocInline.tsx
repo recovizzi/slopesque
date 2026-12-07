@@ -3,6 +3,7 @@
 // text through RichText (the room's emoji, an address written out, a standard emoji's code) except in code, its line
 // breaks, its mentions (RichText's, the member's current name in his colour, marked when it names me). Never HTML.
 import { Fragment, type ReactNode } from 'react';
+import { isSpecialMention } from '@slopesque/shared/syntax';
 import { mentionTargets, type DocInline, type DocMark, type MemberView } from '@slopesque/shared';
 import { RichText } from '../../../design';
 import type { CustomEmoji } from '../../../lib/emoji';
@@ -25,14 +26,12 @@ export interface DocContext {
   onPicture?: (index: number) => void;
 }
 
-const SPECIAL = new Set(['everyone', 'activity']);
 /** A mention as RichText shows it: the member's current name and hue (the name written when he left), or the word. */
 export function mentionMark(id: string, label: string, c: DocContext): MentionMark {
   const len = label.length + 1;
-  if (SPECIAL.has(id)) {
-    const special = id as 'everyone' | 'activity';
-    const me = !c.mine && mentionTargets({ special, at: 0, len }, c.me, c.participants);
-    return { at: 0, len, name: special, hue: null, special: true, me };
+  if (isSpecialMention(id)) {
+    const me = !c.mine && mentionTargets({ special: id, at: 0, len }, c.me, c.participants);
+    return { at: 0, len, name: id, hue: null, special: true, me };
   }
   const who = c.members.get(id);
   return { at: 0, len, name: who?.name || label, hue: who ? who.hue : null, me: id === c.me };

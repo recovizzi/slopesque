@@ -2,7 +2,7 @@
 // the search of the emoji, who added or changed a picture, the size a picture is kept at, and the review list's checks
 // (each name, the places left in the library).
 import { LIBRARY_LIMITS, type LibraryItem, type MemberView } from '@slopesque/shared';
-import { NAME } from '../../lib/emoji';
+import { EMOJI_NAME } from '@slopesque/shared/syntax';
 import type { Picked } from '../../lib/image-file';
 import type { LibraryTab } from './open';
 
@@ -105,7 +105,7 @@ export interface Pending extends Picked {
 /** What is wrong with an emoji's name, or ''. `taken`: the room's names. */
 export function nameProblem(p: Pending, list: readonly Pending[], taken: readonly string[]) {
   if (p.kind !== 'emoji') return '';
-  if (!NAME.test(p.name)) return 'De 2 à 24 caractères : minuscules sans accent, chiffres et _.';
+  if (!EMOJI_NAME.test(p.name)) return 'De 2 à 24 caractères : minuscules sans accent, chiffres et _.';
   if (taken.includes(p.name)) return `« ${p.name} » est déjà le nom d’un emoji du salon : choisis-en un autre.`;
   if (list.some(o => o !== p && o.kind === 'emoji' && o.name === p.name))
     return `« ${p.name} » est déjà pris par une autre image de la liste.`;

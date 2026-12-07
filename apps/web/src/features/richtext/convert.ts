@@ -4,6 +4,7 @@
 // without marks, a media's picture taken apart (the draft's `pictures`). Back: the room's `:name:` of a text as emoji
 // nodes, each media with its picture's address and size (for the editor's view); a table's rows and cells (their spans
 // and alignments, their lines or their media), a line's alignment, Tiptap's column widths left out. Pure (convert.test.ts).
+import { emojiCodes } from '@slopesque/shared/syntax';
 import type {
   DocAlign,
   DocBlock,
@@ -187,7 +188,7 @@ export function fromEditor(json: PmNode, title: string): Draft {
   return { doc: { v: 1, title: title.trim(), content }, pictures };
 }
 
-const CUSTOM = /:([a-z0-9_]{2,24}):/g;
+const CUSTOM = emojiCodes();
 /** A text's room emoji (`:name:` of a name in `custom`) as emoji nodes; not in code. */
 function textToEditor(t: DocText, custom: ReadonlySet<string>): PmNode[] {
   const marks = t.marks.length ? { marks: t.marks.map(m => ({ ...m })) } : {};

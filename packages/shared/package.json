@@ -19,6 +19,10 @@
     "./panel-wire": {
       "types": "./dist/panel-wire.d.ts",
       "default": "./dist/panel-wire.js"
+    },
+    "./syntax": {
+      "types": "./dist/syntax.d.ts",
+      "default": "./dist/syntax.js"
     }
   },
   "files": [

@@ -4,10 +4,11 @@
 // GIF chosen. The picture then waits above the field, to go with a text or alone (or as a screamer).
 import { useState, type RefObject } from 'react';
 import type { GifRef } from '@slopesque/shared';
+import { EMOJI_NAME } from '@slopesque/shared/syntax';
 import { request, upload } from '../../../app/net';
 import { useStore } from '../../../app/store';
 import type { RichInputHandle } from '../../../design';
-import { NAME, suggestName, type CustomEmoji } from '../../../lib/emoji';
+import { suggestName, type CustomEmoji } from '../../../lib/emoji';
 import { readPicture, type Picked } from '../../../lib/image-file';
 
 /** A picture waiting above the field: an image not sent yet (sent with the message), a sticker of the room, a GIF. */
@@ -60,7 +61,7 @@ export function useAttachments(inputRef: RefObject<RichInputHandle | null>, cust
   /** The file chosen becomes an image (waiting), a sticker (kept in the room's library, then waiting) or an emoji. */
   async function use(as: 'image' | 'sticker' | 'emoji') {
     if (!picked || picked === 'loading' || picked.error) return;
-    if (as === 'emoji' && (!naming || !NAME.test(naming))) {
+    if (as === 'emoji' && (!naming || !EMOJI_NAME.test(naming))) {
       setNameError('De 2 à 24 caractères : minuscules sans accent, chiffres et _.');
       return;
     }

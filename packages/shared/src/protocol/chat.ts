@@ -2,6 +2,7 @@
 // and manage them.
 import { z } from 'zod';
 import { MAX_MENTIONS, SPECIAL_MENTIONS, type Mention } from '../mentions.js';
+import { EMOJI_NAME } from '../syntax.js';
 import { gifRef, rowId, uuid } from './common.js';
 
 /** A quoted message: what a reply shows above itself; `gone` once the quoted one is deleted (30 days); `removed`: its
@@ -139,7 +140,7 @@ export interface GifPage {
 
 const MAX_TEXT = 500;
 /** A custom emoji's name: 2 to 24 lower-case letters without accents, digits or `_`. */
-const emojiName = z.string().regex(/^[a-z0-9_]{2,24}$/);
+const emojiName = z.string().regex(EMOJI_NAME);
 /** Who a message mentions (openspec: add-mentions): each member's id, or a special word (« @everyone »,
  *  « @activity »), and where its « @ » is in the text sent; the server checks each one (mentions.ts checkMentions)
  *  and keeps them in the message's `data.mentions` (with `data.participants`, frozen, for « @activity »). Always

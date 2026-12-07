@@ -3,6 +3,7 @@
 // message, shown as their picture by <RichText>) and the recent reactions of a player. The picker (the web component)
 // and the suggestions' list are the chat's: features/chat/emoji/, features/chat/composer/Suggestions.tsx.
 // See openspec/changes/define-game-concept/specs/chat-activity/spec.md.
+import { EMOJI_CODE, emojiCodes } from '@slopesque/shared/syntax';
 import dataSource from '../emoji-fr.json?url';
 
 /** An emoji added to the game by a player, for everyone (kept with the game, purged with it). */
@@ -17,8 +18,6 @@ export const DEFAULT_REACTIONS = [THUMBS_UP, '😂', '😢', '😡']; // thumbs 
 const RECENT_REACTIONS = 4;
 /** A reaction used goes first; the oldest drops out of the four. */
 export const pushRecent = (list: string[], e: string) => [e, ...list.filter(x => x !== e)].slice(0, RECENT_REACTIONS);
-
-export const NAME = /^[a-z0-9_]{2,24}$/;
 
 /** A name for a custom emoji from a file name: lower case, no accents, `_` between words, free in the game. */
 export function suggestName(file: string, taken: string[]) {
@@ -121,7 +120,7 @@ const PICTURE = /\p{Extended_Pictographic}|\p{Regional_Indicator}|⃣/u;
  *  add-image-viewer: a single emoji sent from the image viewer is a reaction). */
 export function singleEmoji(text: string, custom: CustomEmoji[]) {
   const t = text.trim(),
-    mine = t.match(/^:([a-z0-9_]{2,24}):$/);
+    mine = t.match(EMOJI_CODE);
   if (mine) return custom.some(c => c.name === mine[1]) ? t : null;
   const graphemes = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(t)];
   return graphemes.length === 1 && PICTURE.test(t) ? t : null;
@@ -135,7 +134,7 @@ export const BIG_EMOJI_MAX = 3;
 export function bigEmoji(text: string, custom: readonly { name: string }[]) {
   const names = new Set(custom.map(c => c.name));
   let n = 0;
-  const rest = text.replace(/:([a-z0-9_]{2,24}):/g, (m, name: string) => (names.has(name) ? (n++, ' ') : m));
+  const rest = text.replace(emojiCodes(), (m, name: string) => (names.has(name) ? (n++, ' ') : m));
   for (const { segment } of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(rest)) {
     if (!segment.trim()) continue;
     if (!PICTURE.test(segment)) return false;

@@ -6,6 +6,7 @@
 // current name and hue), and the text between them is parsed as above. In a quote they are plain text (the current
 // name, no colour: `plainMentions`). Literal ranges (a system line's `data.literal`, openspec: add-stickers-app: the
 // names of an emoji renamed or deleted) are plain text too, never an emoji nor a link.
+import { emojiCodes } from '@slopesque/shared/syntax';
 import { findLinks } from './links';
 
 type Segment =
@@ -42,7 +43,7 @@ export interface RichOptions {
   literal?: readonly { at: number; len: number }[];
 }
 
-const CUSTOM = /:([a-z0-9_]{2,24}):/g; // a custom emoji's name (lib/emoji.ts NAME)
+const CUSTOM = emojiCodes(); // a custom emoji's code (the shared syntax)
 const CODE = /:([a-z0-9_+-]{1,40}):/g; // a standard emoji's code
 
 /** `re`'s matches in `text` that `pick` turns into a segment; the rest stays text (a match not picked too). */

@@ -4,6 +4,7 @@
 // kind of block (the tables of a second phase) is added to the union without making a kept document invalid.
 // The pure helpers that read it (its text, its characters, its title, its media) are in rich-doc-text.ts.
 import { z } from 'zod';
+import { SPECIAL_MENTIONS } from './mentions.js';
 import type { GifRef } from './protocol/chat.js';
 import { gifRef } from './protocol/common.js';
 
@@ -125,7 +126,7 @@ const codeText = text.extend({ marks: z.array(mark).max(0) });
 const mention = z.strictObject({
   type: z.literal('mention'),
   attrs: z.strictObject({
-    id: z.union([z.uuid(), z.enum(['everyone', 'activity'])]),
+    id: z.union([z.uuid(), z.enum(SPECIAL_MENTIONS)]),
     label: z.string().min(1).max(64),
   }),
 });
