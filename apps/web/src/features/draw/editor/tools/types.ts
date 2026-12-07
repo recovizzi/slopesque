@@ -9,9 +9,9 @@ import type { ComponentType, ReactNode } from 'react';
 import type { IconName } from '../../../../design';
 import type { DrawDocument, EditorProfile, Guide, Id, OpResult, Pt, Rgba, TextLayer, ToolId } from '@slopesque/draw';
 import type { Reapply } from '../anim/reapply';
-import type { EngineMode, EnginePointer, Preview, ViewControl } from '../engine/types';
+import type { DrawEngine, EngineMode, EnginePointer, Preview, ViewControl } from '../engine/types';
 import type { KeyLike } from '../keymap';
-import type { ApplyOptions, ChosenStroke } from '../store/store';
+import type { ApplyOptions, ChosenStroke, EditorStore } from '../store/store';
 import type { OptionsProps } from './option-parts';
 
 /** A key that chooses the tool (`shift`: with Maj), and the options it sets with it (R: Formes, rectangle). */
@@ -88,6 +88,9 @@ export interface ToolDef<O extends object = object> {
   /** Its icon and label from its options (default: `icon`, `label`). */
   look?(options: O): ToolLook;
   pointer?(ctx: ToolContext<O>): PointerTool;
+  /** What the tool keeps in line with the editor while its profile has it, whichever tool is active (the brush's
+   *  stroke choice): started when the engine mounts, the returned function stops it. */
+  attach?(store: EditorStore, engine: DrawEngine): () => void;
   /** Its options bar's content (nothing to show: render nothing); `compact` in a narrow panel (option-parts.tsx). */
   Options?: ComponentType<OptionsProps>;
   help: ToolHelp;

@@ -26,7 +26,7 @@ import { IconButton } from '../../../../design';
 import { stampOnFrames } from '../anim/paint';
 import { useEditor, useEditorStore } from '../store/context';
 import { colourPicker, type ColourPick } from './eyedropper';
-import { chosenStroke, deleteChosenStroke, STROKE_REACH, strokeAt, strokeMarks } from './ink-pick';
+import { attachInkStrokes, chosenStroke, deleteChosenStroke, STROKE_REACH, strokeAt, strokeMarks } from './ink-pick';
 import { OptionSlider, OptionsMore, type OptionsProps } from './option-parts';
 import { useToolOptions } from './options';
 import { defineTool, type PointerTool, type ToolContext, type ToolDef } from './types';
@@ -210,6 +210,7 @@ export const brushTool: ToolDef<BrushOptions> = defineTool<BrushOptions>({
   defaults: { size: 10, smoothing: 60, opacity: 100, pick: false },
   engine: { kind: 'pointer', cursor: 'crosshair' },
   pointer: brushSession,
+  attach: (store, engine) => attachInkStrokes(store, engine, brushTool),
   Options: BrushOptionsBar,
   help: {
     body: (

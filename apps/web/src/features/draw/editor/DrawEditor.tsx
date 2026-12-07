@@ -9,25 +9,21 @@ import { cls, DropZone, GlassToneProvider } from '../../../design';
 import { Strip } from './anim/Strip';
 import { useAnimUpkeep } from './anim/upkeep';
 import { FrameThumbs } from './anim/thumbs';
-import { idle, runCommand } from './commands';
 import { createFabric } from './fabric';
 import type { EngineKit } from './engine/types';
 import { editorHandle } from './handle';
 import { useImports } from './import/useImports';
-import { commandFor, editorOwnsKey, entersControl, savesWork, spacePans } from './keys';
+import { handleEditorKey } from './keyboard';
 import { Overlay } from './overlay/Overlay';
 import { EditorContext, useEditor, useEditorStore } from './store/context';
 import { createEditorStore, type EditorStore } from './store/store';
-import { brushTool } from './tools/brush';
 import { toolContext } from './tools/context';
-import { useInkStrokes } from './tools/ink-pick';
 import { firstTool, toolById, toolsFor } from './tools/registry';
 import type { PointerTool, ToolDef } from './tools/types';
 import type { DrawEditorProps } from './types';
 import { useCanvas } from './useCanvas';
 import { useWriting } from './writing';
 import { levelDoc } from './store/levels';
-import { escapeLeaves, escapeOpen } from './levels/escape';
 import { useOpenComp } from './levels/useOpenComp';
 import { useRest } from './levels/useRest';
 
@@ -54,6 +50,12 @@ function useToolSession(store: EditorStore, tools: readonly ToolDef[]) {
       session.current = null;
     };
   }, [engine, tool, tools, store]);
+  // what a tool keeps in line while the profile has it, whichever tool is active (`ToolDef.attach`)
+  useEffect(() => {
+    if (!engine) return;
+    const off = tools.map(def => def.attach?.(store, engine));
+    return () => off.forEach(f => f?.());
+  }, [engine, tools, store]);
   return session;
 }
 
@@ -87,7 +89,6 @@ function EditorView({
   useCanvas(kit, { stage, free, probe }, onChange);
   useWriting(store, root);
   const session = useToolSession(store, tools);
-  useInkStrokes(tools.includes(brushTool) ? brushTool : undefined);
   useAnimUpkeep();
   useRest();
   useOpenComp();
@@ -103,33 +104,8 @@ function EditorView({
     return () => seen.disconnect();
   }, []);
 
-  const keyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const s = store.getState();
-    if (onSaveShortcut && !e.defaultPrevented && savesWork(e)) {
-      e.preventDefault(); // never the browser's « save the page »
-      if (!e.repeat) onSaveShortcut();
-      return;
-    }
-    if (!editorOwnsKey(e, s.engine?.editing() ?? false)) return;
-    if (spacePans(e)) {
-      e.preventDefault();
-      if (!e.repeat) s.engine?.space(true);
-      return;
-    }
-    if (session.current?.key?.(e)) return void e.preventDefault();
-    const c = !entersControl(e) && commandFor(e, tools);
-    if (!c || idle(c, store)) return;
-    // Escape: an open menu or popover takes it alone; else it deselects (taken: the panel stays), else it leaves a
-    // composition (taken), else it goes on to the panel
-    if (c.kind === 'deselect' && escapeOpen(root.current)) return;
-    if (c.kind === 'deselect' && escapeLeaves(store, root.current)) return void e.preventDefault();
-    if (c.kind === 'deselect') {
-      const s = store.getState();
-      session.current?.cancel?.();
-      if (s.selection.length || s.notice || s.stroke) e.preventDefault();
-    } else e.preventDefault();
-    runCommand(c, store);
-  };
+  const keyDown = (e: KeyboardEvent<HTMLDivElement>) =>
+    handleEditorKey(e, store, { root: root.current, tools, session: session.current, onSaveShortcut });
   // a button that disables itself when pressed (« Rétablir » on the last step) drops the focus on the page: the editor
   // takes it back, so Ctrl+S, Ctrl+Z… keep working (a click in a window above, whose own controls keep it, is left)
   const keepFocus = (e: PointerEvent<HTMLDivElement>) => {
