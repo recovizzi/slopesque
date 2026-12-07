@@ -192,7 +192,7 @@ redémarrage : ce qui est perdu), `view` (sa part de l'état complet), `cancel` 
 annulé, dit dans le chat), `choose` / `chosen`, `reset`, `left`. Chaque activité garde
 son état dans `rt.slots.<clé>`, déclaré par son propre module (`declare module '../../rooms/room-rt.js'`), et ce qu'il
 enregistre dans les règles du salon sous sa clé de `RoomRules` (`declare module '../../rooms/saved-rules.js'`). Ce que le
-noyau sait d'autre vient des catalogues du protocole (`packages/shared`) : `READY_ACTIVITIES`, `ACTIVITY_NAMES`,
+noyau sait d'autre vient des catalogues du protocole (`packages/shared`) : `ACTIVITY_NAMES`,
 `scoreKey` / `SCORE_NAMES`, `CARD_GAMES` / `CARD_GAME_NAMES` / `CARD_PLAYERS`, `cardGameOf`, chacun construit à partir
 de ce que déclare chaque domaine. L'interface lit les mêmes noms (réglages, fenêtre /activity, commandes, palmarès) :
 un nom d'activité, de jeu ou de mode du Demi-disque (`DISK_MODE_NAMES`) ne s'écrit qu'une fois. Les schémas des
@@ -222,7 +222,7 @@ la découverte de Nest (`DiscoveryService`) les liste en `onModuleInit` (`Activi
 **Ajouter une activité** : un dossier `activities/<nom>/` avec son service (`@RoomActivity()`, `implements Activity`),
 sa passerelle (`@WebSocketGateway()` + `@SubscribeMessage` via `IntentRunner.inRoom`) et son module ; son domaine du
 protocole (`packages/shared/src/protocol/<nom>.ts` : vue, intentions, ajouté à `intents.ts` et `index.ts`, et sa clé
-dans `activityChoice` / `READY_ACTIVITIES`, son nom dans `ACTIVITY_NAMES`) ; une ligne d'import dans `activities/activities.module.ts`.
+dans `activityChoice`, son nom dans `ACTIVITY_NAMES`) ; une ligne d'import dans `activities/activities.module.ts`.
 
 **Ajouter un jeu de cartes** :
 

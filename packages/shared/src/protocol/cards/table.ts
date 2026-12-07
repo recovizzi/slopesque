@@ -66,7 +66,6 @@ export interface CardsTableView {
   late: { seat: string; user: string; secs: number } | null; // a player's turn has lasted 30 s: /kick possible
 }
 export type CardsView = CardsTableView & { [G in CardGameKey]: CardGameViews[G] | null };
-export const READY_CARD_GAMES: string[] = [...CARD_GAME_KEYS];
 /** Each game's name (« Texas Hold'em »), as the server says it and the interface shows it. */
 export const CARD_GAME_NAMES = Object.fromEntries(CARD_GAMES.map(g => [g.key, g.name])) as {
   [G in Entry as G['key']]: G['name'];
