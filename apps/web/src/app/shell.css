@@ -69,8 +69,6 @@ body.room-blocked .room-page {
   place-items: center;
   padding: var(--space-8);
 }
-body.room-blocked .stage-grid,
-body.room-blocked .chat-stage,
 body.room-blocked .drawer-left,
 body.room-blocked .bar [data-action='toggle-left'] {
   display: none;

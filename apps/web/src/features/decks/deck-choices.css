@@ -90,6 +90,10 @@
   gap: var(--space-3);
   min-width: 0;
 }
+.dk-info-label {
+  font-weight: 600;
+  font-size: var(--text-md);
+}
 .dk-info-back {
   display: flex;
   align-items: center;

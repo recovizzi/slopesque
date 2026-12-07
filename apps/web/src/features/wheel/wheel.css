@@ -5,12 +5,6 @@
   --wheel-pct-size: 7.5px;
 }
 .wheel-box {
-  display: none;
-}
-.activity-wheel .disk-box {
-  display: none;
-}
-.activity-wheel .wheel-box {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -44,7 +38,7 @@
 }
 @container (min-width: 400px) {
   /* width only: the layout must not change between the phases (the actions' height does) */
-  .activity-wheel .wheel-box {
+  .wheel-box {
     flex-direction: row;
     justify-content: center;
     gap: var(--space-8);

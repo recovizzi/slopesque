@@ -4,7 +4,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { PlayerName, PlayerRow, Presence, StageHead, StageLayout } from '..';
+import { PlayerName, PlayerRow, Presence, StageActions, StageHead, StageLayout, StageWord } from '..';
 import { awayFor } from './Presence';
 
 const T0 = new Date('2026-11-27T12:00:00Z').getTime();
@@ -53,6 +53,20 @@ describe('StageLayout and StageHead', () => {
     ).toBe(
       '<header class="stage-head compact"><b class="stage-head-title">Tarot</b><em></em><span class="stage-head-spacer"></span>' +
         '<div class="stage-head-tools"><u></u></div></header>',
+    );
+  });
+});
+
+describe('StageActions and StageWord', () => {
+  test('a centred column under the area, its word big; the Stack props pass', () => {
+    expect(
+      html(
+        <StageActions as="form" className="mine">
+          <StageWord data-winner="">Chaud</StageWord>
+        </StageActions>,
+      ),
+    ).toBe(
+      '<form class="stack stage-controls mine" style="align-items:center;--stack-gap:var(--space-4)"><div class="stage-word" data-winner="">Chaud</div></form>',
     );
   });
 });

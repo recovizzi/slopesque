@@ -61,6 +61,13 @@
   text-align: center;
   font-size: var(--text-sm);
 }
+.stage-controls {
+  width: min(100%, 440px);
+}
+.stage-word {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+}
 .stage-head-spacer {
   flex: 1;
 }

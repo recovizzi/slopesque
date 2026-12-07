@@ -239,13 +239,15 @@
   width: max(220px, min(100cqw, (100cqh - 26px) * 1.846, 680px));
 }
 /* under the board: the actions of my role (a Stack), the host's word and its button, the candidates' chips */
-.disk-actions {
-  width: min(100%, 440px);
-}
 .word-row {
   display: flex;
   gap: var(--space-4);
   width: 100%;
+}
+.disk-word-input {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-lg);
 }
 .disk-chips {
   list-style: none;

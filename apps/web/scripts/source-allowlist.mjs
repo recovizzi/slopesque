@@ -48,14 +48,7 @@ export const DOM_BUILD = {
 /** A root class of the library styled outside design/: { stylesheet: { selector: why } }. */
 export const RESTYLE = {
   'app/shell.css': {
-    'body.room-blocked .stage-grid': 'a blocked room shows no activity: the stage layout is hidden whole',
     'body.room-blocked .drawer-left': 'a blocked room shows no players: the left drawer is hidden whole',
-  },
-  'features/cards/cards.css': {
-    '.activity-cards .room-stage .stage-grid': 'the card table replaces the game area: the stage layout is hidden',
-  },
-  'features/chat/stage.css': {
-    '.activity-chat .room-stage .stage-grid': 'the chat replaces the game area: the stage layout is hidden',
   },
   'features/draw/app/export/export.css': {
     '.dw-export .modal-body':

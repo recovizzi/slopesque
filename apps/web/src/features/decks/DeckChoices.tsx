@@ -196,7 +196,7 @@ export function DeckInfo({ game }: { game: CardGameKey }) {
     <div className="dk-info">
       {game === 'tarot' && (
         <div className="dk-info-row">
-          <span className="ro-label">Atouts</span>
+          <span className="dk-info-label">Atouts</span>
           <span className="dk-info-set">
             <OwnerLine d={t} who={t && owner(t.owner)} />
             <TrumpRow d={t} />
@@ -204,14 +204,14 @@ export function DeckInfo({ game }: { game: CardGameKey }) {
         </div>
       )}
       <div className="dk-info-row">
-        <span className="ro-label">Dos des cartes</span>
+        <span className="dk-info-label">Dos des cartes</span>
         <span className="dk-info-back">
           <BackFace back={b} className="dk-mini md" />
           <OwnerLine d={b} who={b && owner(b.owner)} />
         </span>
       </div>
       <div className="dk-info-row">
-        <span className="ro-label">Noms des robots</span>
+        <span className="dk-info-label">Noms des robots</span>
         <span className="dk-info-set">
           <OwnerLine d={r} who={r && owner(r.owner)} bots />
           <BotsRow names={r?.names ?? null} />

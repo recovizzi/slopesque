@@ -96,5 +96,6 @@ export {
   type ScoreRowProps,
 } from './game/ResultsPanel';
 export { RulesModal, RulesSection, type RulesModalProps } from './game/RulesModal';
+export { StageActions, StageWord } from './game/StageControls';
 export { StageHead, type StageHeadProps, type StageHeadVariant } from './game/StageHead';
 export { StageLayout, type StageLayoutProps } from './game/StageLayout';

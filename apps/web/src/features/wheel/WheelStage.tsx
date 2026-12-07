@@ -7,7 +7,7 @@ import { Wheel as Rules } from '@slopesque/engines';
 import { useClockSkew } from '../../app/hooks';
 import { request } from '../../app/net';
 import { useStore } from '../../app/store';
-import { Button, Note, ScrollArea, Stack, StageHead, StageLayout } from '../../design';
+import { Button, Note, ScrollArea, Stack, StageActions, StageHead, StageLayout, StageWord } from '../../design';
 import { winnerText, type WheelItem } from './model';
 import { Wheel } from './Wheel';
 import { WheelEditor } from './WheelEditor';
@@ -49,28 +49,28 @@ export function WheelStage() {
   let actions;
   if (writing)
     actions = building ? (
-      <div className="actions">
+      <StageActions>
         <Button size="big" disabled={!!Rules.problem(items)} onClick={() => void spin()}>
           Lancer la roue
         </Button>
         <Hint>Les autres joueurs voient la roue se construire.</Hint>
-      </div>
+      </StageActions>
     ) : (
-      <div className="actions">
+      <StageActions>
         <Hint>{`${hostName} construit la roue…`}</Hint>
-      </div>
+      </StageActions>
     );
   else if (wv.phase === 'spinning')
     actions = (
-      <div className="actions">
+      <StageActions>
         <Hint>La roue tourne…</Hint>
-      </div>
+      </StageActions>
     );
   else {
     const w = winnerText(wv.spin!);
     actions = (
-      <div className="actions">
-        <div className="word" data-winner>{`« ${w.label} »`}</div>
+      <StageActions>
+        <StageWord data-winner>{`« ${w.label} »`}</StageWord>
         <Hint>{`${w.share} % de chances · aiguille arrêtée à ${w.angle}°`}</Hint>
         {hosting ? (
           <Stack dir="row" wrap justify="center">
@@ -84,7 +84,7 @@ export function WheelStage() {
         ) : (
           <Hint>{`${hostName} prépare le prochain tirage…`}</Hint>
         )}
-      </div>
+      </StageActions>
     );
   }
 

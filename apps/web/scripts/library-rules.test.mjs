@@ -55,6 +55,17 @@ describe("the library's guardrails measured", () => {
     expect(Object.keys(m.lists.RESTYLE)).toEqual(['features/x/x.css']);
     expect(Object.keys(m.lists.RESTYLE['features/x/x.css'])).toEqual(['.modal-body', '.x .btn.sm']);
   });
+  it('counts the shell as a stylesheet of its own, and leaves the ?kit page and state classes out', () => {
+    const m = measure({
+      ...DESIGN,
+      'app/shell.css': '.shell-thing { top: 0 }',
+      'app/kit/kit.css': '.kit-only { top: 0 }',
+      'features/a/a.css': '.a-box.is-over { top: 0 }',
+      'features/b/B.tsx': 'const x = <i className="shell-thing kit-only is-over" />;',
+    });
+    expect(Object.keys(m.lists.CROSS_FEATURE)).toEqual(['features/b/B.tsx']);
+    expect(Object.keys(m.lists.CROSS_FEATURE['features/b/B.tsx'])).toEqual(['shell-thing']);
+  });
   it('finds a class styled only by another feature', () => {
     const m = measure({
       ...DESIGN,

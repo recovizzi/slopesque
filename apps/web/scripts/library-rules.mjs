@@ -38,10 +38,12 @@ function restyles(sheets, roots) {
   return found;
 }
 
-// ---- no class of another feature: a class set in features/<x>/ is styled by features/<x>/, design/ or app/. The card
+// ---- no class of another feature: a class set in features/<x>/ is styled by features/<x>/ or design/. The card
 // games are the exception: features/cards/ holds the common table and one folder per game, each its own area, and a
 // game may use the common table's classes too (the folders are read, no game is named here).
 const SPLIT = 'cards';
+const STATE = /^is-/; // a state modifier (`is-over`): scoped by the class it is compounded with, shared by name
+
 function areaOf(files) {
   const games = new Set(files.map(f => new RegExp(`^features/${SPLIT}/([^/]+)/`).exec(f)?.[1]).filter(Boolean));
   return f => {
@@ -53,22 +55,24 @@ function areaOf(files) {
 function crossFeature(sheets, sources, files) {
   const area = areaOf(files);
   const owners = new Map(); // class → { area → first sheet:line }
-  for (const [f, text] of sheets)
+  for (const [f, text] of sheets) {
+    if (f.startsWith('app/kit/')) continue; // the ?kit page's own classes: a dev page, not an owner
     for (const r of cssRules(text))
       for (const m of r.sel.matchAll(/\.([\w-]+)/g)) {
         const o = owners.get(m[1]) ?? new Map();
         if (!o.has(area(f))) o.set(area(f), `${f}:${r.line}`);
         owners.set(m[1], o);
       }
+  }
   const found = {};
   for (const [f, code] of sources) {
     if (!f.startsWith('features/') || !f.endsWith('.tsx')) continue;
     const mine = area(f),
       seen = new Set();
-    const allowed = new Set([mine, 'design', 'app', mine.split('/')[0]]);
+    const allowed = new Set([mine, 'design', mine.split('/')[0]]);
     for (const { w, i } of classWords(code)) {
       const o = owners.get(w);
-      if (seen.has(w) || !o || [...o.keys()].some(a => allowed.has(a))) continue;
+      if (STATE.test(w) || seen.has(w) || !o || [...o.keys()].some(a => allowed.has(a))) continue;
       seen.add(w);
       add(found, f, `${f}:${lineOf(code, i)}: class « ${w} » is styled by another feature (${[...o.values()][0]})`, w);
     }
