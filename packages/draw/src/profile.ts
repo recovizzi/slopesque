@@ -116,7 +116,7 @@ export const FULL_PROFILE: EditorProfile = {
 };
 
 /** A frame delay brought into the limits: rounded to the step, between min and max. */
-export function clampDelay(ms: number, anim: AnimLimits = ANIM_LIMITS): number {
+export function clampDelay(ms: number, anim: AnimLimits): number {
   const { min, max, step } = anim.delay;
   if (!Number.isFinite(ms)) return anim.delay.initial;
   return Math.max(min, Math.min(max, Math.round(ms / step) * step));
