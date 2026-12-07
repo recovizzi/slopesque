@@ -1,4 +1,6 @@
 // What every card game shares: the suits, a shuffle and a cut, the rank names and the parser of a card's id.
+import { randomInt } from './random.js';
+
 export type Suit = 'S' | 'H' | 'D' | 'C';
 
 /** A suit card of the games that play 32 or 52 cards (the Trou du cul, the Hold'em, the Coinche): `r` its rank (11 Valet,
@@ -32,7 +34,7 @@ export function shuffle<T>(a: T[]) {
 
 /** The pack cut, as at a table: a random part (3 cards at least on each side) put under the rest. */
 export function cut<T>(pile: T[]) {
-  const k = 3 + (crypto.getRandomValues(new Uint32Array(1))[0]! % Math.max(1, pile.length - 5));
+  const k = 3 + randomInt(Math.max(1, pile.length - 5));
   return [...pile.slice(k), ...pile.slice(0, k)];
 }
 

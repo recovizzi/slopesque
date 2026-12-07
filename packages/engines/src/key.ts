@@ -1,4 +1,5 @@
 // Room keys: XXXX-XXXX in the keys' alphabet (openspec: game-session).
+import { randomSigns } from './random.js';
 
 /** Room keys and drawn user codes: no I, L, O, 0 or 1 (they look alike). */
 export const KEY_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // gitleaks:allow (an alphabet, not a key)
@@ -11,6 +12,6 @@ export function normalizeKey(s: string): string | null {
 }
 
 export function newKey() {
-  const raw = [...crypto.getRandomValues(new Uint32Array(8))].map(v => KEY_ALPHABET[v % KEY_ALPHABET.length]).join('');
+  const raw = randomSigns(8, KEY_ALPHABET);
   return `${raw.slice(0, 4)}-${raw.slice(4)}`;
 }

@@ -6,6 +6,7 @@
 // else the one freed longest ago (`freed`). A table never has fewer seats than its players (`seatsFor`); another number
 // of seats removes robots' seats only, neutral ones first (`resize`).
 import { DEFAULTS } from './bot-names.js';
+import { randomInt } from './random.js';
 
 export interface CardSeat {
   id: string;
@@ -21,7 +22,7 @@ export interface CardSeat {
 /** A free name of the set for a robot (none used at the table), drawn at random. */
 function robotName(seats: CardSeat[], names: readonly string[] = DEFAULTS) {
   const free = names.filter(n => !seats.some(s => s.bot === n));
-  return free[crypto.getRandomValues(new Uint32Array(1))[0]! % Math.max(1, free.length)] ?? 'Robot';
+  return free[randomInt(Math.max(1, free.length))] ?? 'Robot';
 }
 
 /** The seats of a new table: the players who play, then robots up to `min`; each seat a robot's name of `names` (the
