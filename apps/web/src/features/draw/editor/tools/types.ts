@@ -7,7 +7,18 @@
 // which previews what it draws and applies the model's operations when the gesture ends.
 import type { ComponentType, ReactNode } from 'react';
 import type { IconName } from '../../../../design';
-import type { DrawDocument, EditorProfile, Guide, Id, OpResult, Pt, Rgba, TextLayer, ToolId } from '@slopesque/draw';
+import type {
+  DrawDocument,
+  EditorProfile,
+  Guide,
+  Id,
+  LayerKind,
+  OpResult,
+  Pt,
+  Rgba,
+  TextLayer,
+  ToolId,
+} from '@slopesque/draw';
 import type { Reapply } from '../anim/reapply';
 import type { DrawEngine, EngineMode, EnginePointer, Preview, ViewControl } from '../engine/types';
 import type { KeyLike } from '../keymap';
@@ -39,6 +50,8 @@ export interface ToolContext<O extends object> {
   /** A point snapped to the guides (the other layers, the board) and to the grid, as the document's view says;
    *  `free` (Ctrl): as it is. */
   snap(p: Pt, free: boolean): Pt & { guides: Guide[] };
+  /** The layer limit reached: says so (the limit's message, the layer kind that could not be added) and returns true. */
+  refuseFull(adding: LayerKind): boolean;
   readonly view: ViewControl;
   /** Closes the gesture under way: the next change is a new step (a drag applied at each move, then released). */
   endGesture(): void;

@@ -158,24 +158,44 @@ function BrushOptionsBar({ compact }: OptionsProps): ReactNode {
   const store = useEditorStore();
   const [o, set] = useToolOptions(brushTool);
   const chosen = useEditor(s => chosenStroke(frameDoc(s), s.stroke) !== null);
-  const slider = (
-    label: string,
-    value: number,
-    min: number,
-    max: number,
-    on: (n: number) => void,
-    unit = '',
-    inPanel = compact,
-  ) => <OptionSlider label={label} value={value} min={min} max={max} unit={unit} compact={inPanel} onChange={on} />;
   return (
     <>
-      {!o.pick && slider('Taille', o.size, 1, 120, size => set({ size }), ' px')}
+      {!o.pick && (
+        <OptionSlider
+          label="Taille"
+          value={o.size}
+          min={1}
+          max={120}
+          unit=" px"
+          compact={compact}
+          onChange={size => set({ size })}
+        />
+      )}
       {!o.pick && (
         <OptionsMore compact={compact}>
           {inPanel => (
             <>
-              {slider('Lissage', o.smoothing, 0, 100, smoothing => set({ smoothing }), '', inPanel)}
-              {slider('Opacité', o.opacity, 5, 100, opacity => set({ opacity }), ' %', inPanel)}
+              {
+                <OptionSlider
+                  label="Lissage"
+                  value={o.smoothing}
+                  min={0}
+                  max={100}
+                  compact={inPanel}
+                  onChange={smoothing => set({ smoothing })}
+                />
+              }
+              {
+                <OptionSlider
+                  label="Opacité"
+                  value={o.opacity}
+                  min={5}
+                  max={100}
+                  unit=" %"
+                  compact={inPanel}
+                  onChange={opacity => set({ opacity })}
+                />
+              }
             </>
           )}
         </OptionsMore>

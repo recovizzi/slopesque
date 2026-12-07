@@ -17,6 +17,13 @@ export function toolContext<O extends object>(store: EditorStore, def: ToolDef<O
     options: () => optionsOf(state(), def),
     selection: () => state().selection,
     apply: (next, o) => state().apply(next, o),
+    refuseFull(adding) {
+      const limit = state().profile.limits.layers;
+      const count = frameDoc(state()).layers.length;
+      if (count < limit) return false;
+      state().apply({ ok: false, refusal: { kind: 'layers', limit, count } }, { adding });
+      return true;
+    },
     preview: p => showPreview(engine, 'tool', p),
     snap: (p, free) => snapAt(store, p, free),
     view: engine.view,
