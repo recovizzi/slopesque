@@ -2,7 +2,7 @@
 // together in a room not in memory (all reconnecting after a restart) share one load, and one room.
 import { Test } from '@nestjs/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { ChatService } from '../../src/chat/chat.service.js';
+import { MessageStore } from '../../src/messages/message-store.service.js';
 import { DB } from '../../src/db/db.module.js';
 import { SocketServer } from '../../src/realtime/socket-server.js';
 import { Activities } from '../../src/rooms/activities.service.js';
@@ -49,7 +49,7 @@ describe('RoomHub and RoomLoader', () => {
         { provide: DB, useValue: {} },
         { provide: RoomStore, useValue: { byKey: async () => r } },
         { provide: Activities, useValue: { all: () => [wheel] } },
-        { provide: ChatService, useValue: chat },
+        { provide: MessageStore, useValue: chat },
         { provide: RoomMembers, useValue: { enroll: async () => true, emit: async () => {} } },
         { provide: RoomVoice, useValue: { say: async () => {} } },
         { provide: Scores, useValue: {} },

@@ -18,14 +18,14 @@ import {
 } from '@slopesque/shared';
 import type { Vote } from '@slopesque/engines';
 import { DB, type Db } from '../db/db.module.js';
-import { messages, reactions, type MessageData } from '../db/schema.js';
+import { messages, type MessageData, type StoredChatPoll } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
 import { RoomStore } from '../rooms/room-store.service.js';
-import { messageView, quote, type CreditData, type Row, type StoredChatPoll } from './message-views.js';
+import { messageView, quote, type CreditData, type Row } from './message-views.js';
+import { toggleReaction } from './reactions.js';
 import { viewsOf } from './view-batch.js';
 import { rewrittenSince } from './rewritten.js';
 
-export type { StoredChatPoll } from './message-views.js';
 /** What a player writes with a picture or a GIF: the message it answers, the text, its data (the mentions). */
 export interface Post {
   replyTo: number | null;
@@ -33,8 +33,19 @@ export interface Post {
   data: MessageData | null;
 }
 
+/** A line to write: the room, its author, its text, and what it answers, its kind, its scope and its data. */
+export interface SendOptions {
+  roomId: string;
+  authorId: string | null;
+  text: string;
+  replyTo?: number | null;
+  kind?: MessageView['kind'];
+  scope?: string | null;
+  data?: MessageData | null;
+}
+
 @Injectable()
-export class ChatService implements OnModuleInit, OnModuleDestroy {
+export class MessageStore implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('Chat');
   private timer: NodeJS.Timeout | null = null;
 
@@ -159,15 +170,9 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     return (await this.views([u!], null))[0]!;
   }
 
-  async send(
-    roomId: string,
-    authorId: string | null,
-    text: string,
-    replyTo: number | null = null,
-    kind: MessageView['kind'] = 'text',
-    scope: string | null = null,
-    data: MessageData | null = null,
-  ) {
+  /** A line of the chat: its view (`authorId` null: the room speaks; `scope`: a game's line, shown during its session). */
+  async send(o: SendOptions) {
+    const { roomId, authorId, text, replyTo = null, kind = 'text', scope = null, data = null } = o;
     return this.withQuote(roomId, await this.insert({ roomId, authorId, text, replyTo, kind, scope, data }));
   }
 
@@ -249,9 +254,14 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
       .from(messages)
       .where(sql`${messages.kind} = 'vote' and ${messages.data}->'vote'->>'result' is null`);
     for (const m of open) {
-      const vote: Vote = { ...(m.data as { vote: Vote }).vote, result: 'cancelled' };
+      const vote: Vote = { ...m.data!.vote!, result: 'cancelled' };
       await this.rewrite(m.id, { vote });
-      await this.send(m.roomId, null, 'Le serveur a redémarré : vote annulé.', null, 'system');
+      await this.send({
+        roomId: m.roomId,
+        authorId: null,
+        text: 'Le serveur a redémarré : vote annulé.',
+        kind: 'system',
+      });
     }
   }
 
@@ -274,22 +284,8 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     return { id: m.id, message: this.view(m) };
   }
 
-  /** Adds my reaction, or removes it when I had it; the message's reactions after. */
-  async react(roomId: string, id: number, accountId: string, emoji: string) {
-    const [m] = await this.db
-      .select({ id: messages.id })
-      .from(messages)
-      .where(and(eq(messages.id, id), eq(messages.roomId, roomId)));
-    if (!m) return null;
-    const removed = await this.db
-      .delete(reactions)
-      .where(and(eq(reactions.messageId, id), eq(reactions.accountId, accountId), eq(reactions.emoji, emoji)))
-      .returning();
-    if (!removed.length)
-      await this.db.insert(reactions).values({ messageId: id, accountId, emoji }).onConflictDoNothing();
-    const all = await this.db.select().from(reactions).where(eq(reactions.messageId, id)).orderBy(reactions.at);
-    const r: Record<string, string[]> = {};
-    for (const x of all) (r[x.emoji] ??= []).push(x.accountId);
-    return r;
+  /** Adds my reaction, or removes it when I had it; the message's reactions after (null: no such message here). */
+  react(roomId: string, id: number, accountId: string, emoji: string) {
+    return toggleReaction(this.db, roomId, id, accountId, emoji);
   }
 }

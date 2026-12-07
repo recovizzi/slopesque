@@ -41,6 +41,11 @@ async function setup() {
     resolve: vi.fn(async (_room: unknown, kind: string, id: string | null) =>
       id && kind === 'bots' ? (sets.get(id) ?? null) : null,
     ),
+    resolveAll: vi.fn(async (_room: unknown, choice: Record<string, string | null>) => ({
+      trumps: null,
+      back: null,
+      bots: (choice.bots && sets.get(choice.bots)) || null,
+    })),
   };
   const changed: ((id: string) => Promise<void>)[] = [];
   const looks = await Test.createTestingModule({
@@ -83,7 +88,7 @@ describe('the robots’ names', () => {
 
   it('Tarot: the host’s set from the next deal, none twice; kept deal after deal while the set holds', async () => {
     const t = await setup();
-    t.table.prepare(t.rt, 'tarot');
+    t.table.seating.prepare(t.rt, 'tarot');
     expect(t.robots().every(n => DEFAULTS.includes(n))).toBe(true);
     t.choose('pirates'); // the setting alone (no cards:look): from the deal
     expect(t.robots().every(n => DEFAULTS.includes(n))).toBe(true);
@@ -134,7 +139,7 @@ describe('the robots’ names', () => {
 
   it('before the first deal: the host’s choice and its creator’s changes at once, none during the deal', async () => {
     const t = await setup();
-    await t.table.prepare(t.rt, 'tarot');
+    await t.table.seating.prepare(t.rt, 'tarot');
     t.events.emitEach.mockClear();
     await t.pick('pirates');
     expect(t.robots()).toHaveLength(4);

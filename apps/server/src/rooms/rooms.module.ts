@@ -4,7 +4,7 @@
 // between them.
 import { Module } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
-import { MessagesModule } from '../chat/messages.module.js';
+import { MessagesModule } from '../messages/messages.module.js';
 import { MediaModule } from '../media/media.module.js';
 import { SocketModule } from '../realtime/socket-server.js';
 import { Activities } from './activities.service.js';

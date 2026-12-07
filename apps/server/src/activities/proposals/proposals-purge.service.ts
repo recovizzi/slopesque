@@ -1,6 +1,6 @@
 // The propositions' 30 days (openspec: data-retention, add-proposals-app): every hour, those published more than
 // RETENTION.proposals ago are deleted with their ratings and picture references (`on delete cascade`) and their chat
-// line, as ChatService does for the messages. Their pictures are freed by the media sweep (nothing references them).
+// line, as MessageStore does for the messages. Their pictures are freed by the media sweep (nothing references them).
 import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { HOUR, RETENTION } from '@slopesque/shared';
 import { DB, type Db } from '../../db/db.module.js';

@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm';
 import { RETENTION } from '@slopesque/shared';
 import { CacheService } from '../cache/cache.service.js';
 import { purgeProposals } from '../activities/proposals/proposal-store.js';
-import { ChatService } from '../chat/chat.service.js';
+import { MessageStore } from '../messages/message-store.service.js';
 import { ENV, type Env } from '../config/config.module.js';
 import { configuredGifKeys } from '../health/gif-keys.js';
 import { MediaService } from '../media/media.service.js';
@@ -40,7 +40,7 @@ export const opsCommands: Record<string, Command> = {
     '',
     'lance la purge planifiée tout de suite (messages et propositions de plus de 30 jours, images expirées)',
     async ({ app, db, log }) => {
-      const n = await app.get(ChatService).purge(),
+      const n = await app.get(MessageStore).purge(),
         props = await purgeProposals(db, new Date(Date.now() - RETENTION.proposals)),
         pics = await app.get(MediaService).sweep();
       await log(null, { messages: n, proposals: props, pictures: pics });

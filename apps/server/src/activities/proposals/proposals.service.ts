@@ -9,16 +9,14 @@ import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { Proposals } from '@slopesque/engines';
 import {
   docSaveCheck,
-  DOC_EDIT_WINDOW,
   editCheck,
   type EditableMessage,
-  mentionsOf,
   PROPOSALS_PAGE,
   PROPOSALS_PER_ROOM,
   type ProposalEvent,
   type RichDoc,
 } from '@slopesque/shared';
-import { ChatService } from '../../chat/chat.service.js';
+import { MessageStore } from '../../messages/message-store.service.js';
 import { DB, type Db } from '../../db/db.module.js';
 import type { ProposalData } from '../../db/schema.js';
 import { UserError } from '../../errors.js';
@@ -28,6 +26,7 @@ import { RoomEvents } from '../../rooms/room-events.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { DocPrep, type PreparedDoc } from '../richtext/doc-prep.service.js';
+import { editOpen, sameDoc } from '../richtext/doc-edit.js';
 import * as store from './proposal-store.js';
 import { cardView, exportRow, fullView, lineOf } from './proposal-views.js';
 
@@ -60,7 +59,7 @@ export class ProposalsService implements OnModuleInit {
   constructor(
     @Inject(DB) private readonly db: Db,
     private readonly prep: DocPrep,
-    private readonly chat: ChatService,
+    private readonly chat: MessageStore,
     private readonly media: MediaService,
     private readonly events: RoomEvents,
     private readonly rooms: RoomRegistry,
@@ -122,7 +121,13 @@ export class ProposalsService implements OnModuleInit {
     await store.setPictures(this.db, row.id, prepared.pictures);
     await this.media.hold(prepared.images);
     const line = lineOf(row.id, title, this.mentioned(prepared, me));
-    const message = await this.chat.send(rt.room.id, me, line.text, null, 'proposal', null, { ...line.data });
+    const message = await this.chat.send({
+      roomId: rt.room.id,
+      authorId: me,
+      text: line.text,
+      kind: 'proposal',
+      data: line.data,
+    });
     await store.setLine(this.db, row.id, message.id);
     this.events.emit(rt, { type: 'message', message });
     await this.emitCard(rt, 'added', row);
@@ -133,14 +138,7 @@ export class ProposalsService implements OnModuleInit {
    *  them, an opening still running is given back as it is. */
   async open(rt: RoomRt, me: string, id: number) {
     const row = await this.mine(rt, me, id, NOT_MINE_EDIT);
-    const now = Date.now(),
-      opened = row.editOpenedAt?.getTime() ?? null;
-    if (editCheck(asDoc(row), me, now) === 'ok') {
-      await store.openEdit(this.db, id);
-      return { until: now + DOC_EDIT_WINDOW };
-    }
-    if (opened !== null && now - opened < DOC_EDIT_WINDOW) return { until: opened + DOC_EDIT_WINDOW };
-    throw new UserError(LATE_EDIT);
+    return editOpen(asDoc(row), me, row.editOpenedAt, LATE_EDIT, () => store.openEdit(this.db, id));
   }
 
   /** My proposition saved: everyone gets it in its place, its ratings kept; its chat line unchanged (the title
@@ -152,8 +150,7 @@ export class ProposalsService implements OnModuleInit {
     const title = this.titleOf(raw);
     const prepared = await this.prepare(rt, me, raw);
     const data = this.dataOf(prepared);
-    const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-    if (same(data.doc, row.data.doc) && same(mentionsOf(data), mentionsOf(row.data))) return null;
+    if (sameDoc(data, row.data)) return null;
     const saved = await store.saveProposal(this.db, id, title, data);
     await store.setPictures(this.db, id, prepared.pictures);
     await this.media.hold(prepared.images);

@@ -7,12 +7,14 @@ import { KICK_AFTER_MS, Table } from '@slopesque/engines';
 import { CARD_GAMES, CARD_PLAYERS, type BotLevel, type CardGameKey, type CardsView } from '@slopesque/shared';
 import { ENV, type Env } from '../../config/config.module.js';
 import { discovered } from '../../discovered.js';
+import { Listeners } from '../../listeners.js';
 import { RoomEvents } from '../../rooms/room-events.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import { RoomMembers } from '../../rooms/room-members.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { RoomVoice } from '../../rooms/room-voice.service.js';
 import { activityOf } from '../../rooms/room-rules.js';
+import { readSavedCards, readSavedGame } from './saved.js';
 import { TableSeating } from './seating.js';
 import { TableGame, type CardGame, type TableRt } from './table.js';
 import { TableTimers } from './timers.js';
@@ -38,7 +40,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
   /** The table's timers: each step run so that it never fails out of its timer. */
   private readonly timers = new TableTimers(this, this.log);
   /** What runs when a deal starts (the cards' look: its snapshot). */
-  private readonly dealers: ((rt: RoomRt) => Promise<void>)[] = [];
+  private readonly dealers = new Listeners<[rt: RoomRt]>();
   /** Who sits where: seats taken, the players waiting, another number of seats, every seat freed (seating.ts). */
   readonly seating: TableSeating;
 
@@ -83,13 +85,13 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
   }
   /** What a new deal (a new hand at the Hold'em) runs first: the cards' look read again (look.service.ts). */
   onDealing(f: (rt: RoomRt) => Promise<void>) {
-    this.dealers.push(f);
+    this.dealers.add(f);
   }
   /** A deal starts: each game calls it before dealing (the players waiting for a seat take the robots' seats freed
    *  since — the Coinche's next deal —, then the dealers run). */
   async dealing(rt: RoomRt) {
     await this.seating.seatWaiting(rt);
-    for (const f of this.dealers) await f(rt);
+    await this.dealers.call(rt);
   }
 
   /** The robots' names of the table's snapshot (the host's set; undefined: Slopesque's): a robot seated takes one. */
@@ -127,12 +129,11 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
       dealMode: 'random',
       look: { trumps: null, back: null, bots: null },
       ...Object.assign({}, ...[...this.games.values()].map(g => g.defaultSettings ?? {})),
-      ...rt.room.rules.cards,
+      ...readSavedCards(rt.room.rules.cards),
     } as TableRt['settings'];
     const game = this.keptGame(rt);
     rt.slots.cards = {
       game,
-      players: defaults[game],
       settings,
       settled: false,
       seats: [],
@@ -153,9 +154,9 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
    *  else the protocol's first (CARD_GAMES). */
   private keptGame(rt: RoomRt): CardGameKey {
     const a = activityOf(rt),
-      last = rt.room.rules.cardGame;
+      last = readSavedGame(rt.room.rules.cardGame);
     if (a.activity === 'cards' && this.find(a.cardGame)) return a.cardGame;
-    return (typeof last === 'string' ? this.find(last)?.key : undefined) ?? CARD_GAMES[0].key;
+    return (last ? this.find(last)?.key : undefined) ?? CARD_GAMES[0].key;
   }
   /** What each game takes back from the database, right after init. */
   async restore(rt: RoomRt) {
@@ -191,7 +192,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
     const games = Object.assign({}, ...[...this.games.values()].map(g => g.view(rt, mine))) as Partial<CardsView>;
     return {
       game: c.game,
-      players: c.players,
+      players: c.seats.length,
       settings: c.settings,
       seats: c.seats,
       waiting: c.waiting,
@@ -222,23 +223,6 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
       s = turn !== null ? c.seats.find(x => x.id === turn) : null;
     if (!s?.user || Date.now() - c.turnSince < KICK_AFTER_MS) return null;
     return { seat: s.id, user: s.user, secs: Math.floor((Date.now() - c.turnSince) / 1000) };
-  }
-
-  /** The players seated at the table now. */
-  seated(rt: RoomRt) {
-    return this.seating.seated(rt);
-  }
-  /** Why the host may not give `game` `players` seats now, or null (TableSeating.tooFew). */
-  tooFew(rt: RoomRt, game: CardGameKey, players: number) {
-    return this.seating.tooFew(rt, game, players);
-  }
-  /** The table of a card game before a deal, or the host's number of seats (TableSeating.prepare). */
-  prepare(rt: RoomRt, game: CardGameKey) {
-    return this.seating.prepare(rt, game);
-  }
-  /** Every seat freed, nobody waiting (TableSeating.free): how many lost their seat or their wait. */
-  free(rt: RoomRt, game: CardGameKey, line: string) {
-    return this.seating.free(rt, game, line);
   }
 
   /** A step of the round: the clock of the turn starts again when the turn moves; the timers of the step before go. */

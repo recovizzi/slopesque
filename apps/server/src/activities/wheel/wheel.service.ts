@@ -12,6 +12,7 @@ import { RoomVoice } from '../../rooms/room-voice.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { requireHost } from '../../rooms/room-rules.js';
 import { safely } from '../../rooms/safely.js';
+import { readSavedWheel } from './saved.js';
 
 interface WheelRt {
   phase: WheelView['phase'];
@@ -60,7 +61,7 @@ export class WheelActivity implements Activity {
   }
 
   init(rt: RoomRt) {
-    const ws = rt.room.rules.wheel ?? {};
+    const ws = readSavedWheel(rt.room.rules.wheel);
     const items = ws.items ?? [
       { label: '', weight: '' },
       { label: '', weight: '' },

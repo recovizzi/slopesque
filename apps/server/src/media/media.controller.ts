@@ -23,7 +23,8 @@ import { ENV, type Env } from '../config/config.module.js';
 import { UserError } from '../errors.js';
 import { clientIp } from '../realtime/client-ip.js';
 import { convertDownload, DOWNLOAD_TYPES, DownloadCache, downloadAs } from './download.js';
-import { MediaService, type MediaRow } from './media.service.js';
+import { pipeBody } from './pipe-body.js';
+import { IMAGES_UNAVAILABLE, MediaService, type MediaRow } from './media.service.js';
 
 @Controller()
 export class MediaController {
@@ -91,7 +92,7 @@ export class MediaController {
         try {
           webp = Buffer.from(await (await this.media.stream(row, true)).transformToByteArray());
         } catch {
-          throw new ServiceUnavailableException('Images indisponibles pour le moment.');
+          throw new ServiceUnavailableException(IMAGES_UNAVAILABLE);
         }
         return convertDownload(webp, format);
       });
@@ -121,9 +122,9 @@ export class MediaController {
     try {
       body = await this.media.stream(row, full);
     } catch {
-      throw new ServiceUnavailableException('Images indisponibles pour le moment.');
+      throw new ServiceUnavailableException(IMAGES_UNAVAILABLE);
     }
     this.headers(res, row.mime);
-    body.pipe(res);
+    await pipeBody(body, res);
   }
 }

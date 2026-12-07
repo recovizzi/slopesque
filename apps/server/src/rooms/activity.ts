@@ -29,7 +29,8 @@ export interface Activity {
   session?(choice: ActivityChoice): string;
   /** Its slot in a room that starts being played (its first player since the server started), from the saved rules. */
   init?(rt: RoomRt): void;
-  /** Right after every activity's init: what it takes back from the database (it writes nothing yet), and what the
+  /** Right after every activity's init: what it takes back from the database (the card table seats its players again, and may save a look choice that no longer
+   *  holds), and what the
    *  restart lost if a round was running (« le tour du Demi-disque »: said once, in the chat and in a window), else
    *  null. */
   restore?(rt: RoomRt): Promise<string | null>;

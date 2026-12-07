@@ -93,7 +93,7 @@ rooms/        le noyau des salons : il ne nomme aucune activité, aucun jeu ni l
     room-loader.service.ts charger un salon (une seule fois pour les joueurs qui arrivent ensemble ; partie perdue)
     presence.service.ts rejoindre, partir, grâce de 15 s (à son terme : `RoomMembers.seen` écrit `last_seen_at`), profil changé
     room-host.service.ts l'hôte : le premier joueur, donné, ou pris avec /hote (sans vote)
-    social-credit.service.ts /credit-social (sa ligne écrite par ChatService.sendCredit)
+    social-credit.service.ts /credit-social (sa ligne écrite par MessageStore.sendCredit)
     room-state.service.ts l'état complet (RoomState) d'un joueur
     admin-notices.service.ts les avis de la console propres au noyau (salon supprimé, code remplacé, message retiré,
                      membres changés : l'état complet de chaque joueur, `resync`)
@@ -104,7 +104,7 @@ activities/   une activité = un module : son Activity (<nom>.service.ts ; chat/
   effects/ palmares/ poll/     des modules, pas des activités : personne ne les choisit, aucune manche à annuler ;
               poll/ : les sondages du chat (`ChatPolls`, add-poll-app : `poll:post` de n'importe quel joueur, gardés
               par message, réarmés au démarrage du serveur, une vue par joueur par `emitEach` et
-              `ChatService.views(rows, moi)`) et `PollDrafts` (la construction d'un sondage) ; plus d'activité Sondage
+              `MessageStore.views(rows, moi)`) et `PollDrafts` (la construction d'un sondage) ; plus d'activité Sondage
               (remove-poll-activity)
   richtext/   les documents du Texte riche (add-richtext-app) : `doc:post`, `doc:edit-open`, `doc:edit` (`ChatDocs`) ;
               `DocPrep` : la préparation d'un document (limites, liens, images de l'usage de l'hôte, stickers,
@@ -124,8 +124,13 @@ decks/        les paquets de cartes des joueurs (add-decks-app : jeux d'atouts, 
               moteurs —, dix créations au plus par compte ;
               `RoomDecks` : les créations des membres d'un salon, un créateur qui part ou une création supprimée →
               Classique à la donne suivante)
-chat/         messages.module.ts (ChatService : les messages en base, sous le noyau) ; chat.module.ts (le chat joué :
-              intentions, images, stickers, emoji, photo, aperçus de liens)
+messages/     le magasin des messages en base, sous le noyau : `MessageStore` (écrire, lire par pages, purger),
+              `message-views.ts` et `view-batch.ts` (la vue d'un message : `messageView` recopie champ par champ le `data` de
+              chaque sorte, typé par `MessageData` de `db/tables/message-data.ts`), `poll-view.ts`, `rewritten.ts`,
+              `delete-lines.ts` (retirer des lignes, aussi dans la transaction d'une proposition) ; il ne nomme ni le
+              chat, ni une activité, ni le hub (`scripts/server-layers.mjs`)
+chat/         le chat joué, au-dessus du noyau (`chat.module.ts` : intentions, images, stickers, emoji, photo, aperçus
+              de liens)
 realtime/     connexion (handshake, hello), IntentRunner (validation zod, accusé { ok, value | error }, débit : la
               clé de `LIMITS` et la phrase sont celles de l'appelant), SocketServer (le serveur Socket.IO, injecté ;
               fin des connexions d'un compte), `socket-types.ts` (`AppServer` / `AppSocket` / `SocketData`, typés par
@@ -138,8 +143,11 @@ accounts/ media/ cache/ storage/ health/   un module par domaine (service, contr
 unread/       POST /api/unread : le compte de la bulle de l'icône de l'extension, panneau fermé (add-unread-badge)
 admin/        les commandes de la console (admin.ts) : salons, comptes, modération (dont les propositions),
               exploitation ; une commande = `{ usage, help, run }`, l'aide en est faite
-external/ db/ config/   GIF, aperçus et la page du lecteur YouTube du chat (/embed/youtube/:id ; dans ChatModule),
-                        Postgres (`db/schema.ts` : l'index des tables de `db/tables/`, `core.ts` puis un fichier par
+external/     `ExternalModule` : les services lus à l'extérieur pour le chat — GIF (`GifService`), aperçus de liens
+              (`PreviewService`, `page-meta.ts` : les balises d'une page, pures) et la page du lecteur YouTube
+              (/embed/youtube/:id) ; `safeFetch` (la seule requête sortante d'un joueur : http(s), une adresse interne
+              refusée à la connexion même, `private-ip.ts`, trois redirections, 3 s, un plafond d'octets)
+db/ config/   Postgres (`db/schema.ts` : l'index des tables de `db/tables/`, `core.ts` puis un fichier par
                         module, qui importe `core.ts` et jamais l'inverse) et configuration (modules globaux)
 console.module.ts   ce qu'utilise la console d'admin (admin.ts) : comptes, lignes des salons, messages, images…
 ```
@@ -151,7 +159,8 @@ AppModule      Config, Db (globaux), Health, Accounts, Media, Decks, Socket, Rea
                + ConnectionGateway, AccountsGateway (ils touchent aux salons joués ; la seconde lit `RoomDecks`)
 HubModule      RoomStore, Messages, Socket, Realtime, Chat
 DecksModule    Media, Realtime
-ChatModule     Messages, Media, Accounts, Cache, Realtime
+ChatModule     Messages, Media, Accounts, Cache, Realtime, External
+ExternalModule Cache, Media
 RealtimeModule Cache, Rooms (réexporté : le module d'une passerelle n'importe que lui)
 RoomsModule    Messages, Media, Discovery, Socket
 MessagesModule Media, RoomStore  MediaModule  Storage, Cache (+ `UploadBody` : le corps de POST /api/media)       AccountsModule  Cache, AdminLog
@@ -161,10 +170,10 @@ ConsoleModule  Config, Db, Cache, Storage, Media, Accounts, Messages, RoomStore 
 ```
 
 Le noyau (`RoomsModule`) ne dépend ni du chat joué, ni du moyeu, ni d'une activité ; `RoomRegistry` ne dépend ni de
-`ChatService` ni de `MediaService` : les membres, les lignes et les points sont leurs services, et l'émission est
+`MessageStore` ni de `MediaService` : les membres, les lignes et les points sont leurs services, et l'émission est
 `RoomEvents`, sous eux tous. Les activités et les jeux de cartes injectent ces services (et `RoomEvents` pour
 émettre) et appellent les fonctions de `room-rules.ts` ; le registre n'a aucun raccourci.
-Les messages sont écrits par `ChatService` (le vote — `sendVote`, `updateVote`, `cancelOpenVotes` —, les sondages du
+Les messages sont écrits par `MessageStore` (le vote — `sendVote`, `updateVote`, `cancelOpenVotes` —, les sondages du
 chat — `sendPoll`, `updatePoll` —, le crédit social — `sendCredit` — y passent) et réécrits par `ChatRewrites` (la
 bibliothèque du salon : un emoji renommé, un sticker supprimé) ; les Propositions retirent leur ligne
 (`proposal-store.ts`). De même, chaque table est écrite par son service : `rooms` par `RoomStore` (`touch`, `setHost`)
@@ -194,13 +203,17 @@ que la version publiée la lit est liée à son type par une preuve à la compil
 `protocol/common.ts` : `holdem:act` et les coups des moteurs, `coinche:say` et `Coinche.Say`, les modes du Demi-disque).
 
 **Le contrat d'un jeu de cartes** (`activities/cards/table.ts`, `CardGame`) : ses mots (`key`, `name`, `round` — ce qu'un
-changement ou un redémarrage annule —, `nextRound`, `seatsRule`), `defaultPlayers`, `classicDeal` (il se distribue « à
-l'ancienne » : `cards:deal-mode` le concerne), `label` / `choose` (son format dans un choix d'activité : le Tarot à 4
-ou à 5), puis sa manche (`init`, `restore`, `clear`, `inRound`, `turn`, `view`, `deal`, `move`, `after`, `out`). La
+changement ou un redémarrage annule —, `nextRound`, `seatsRule`), `defaultPlayers`, `defaultSettings` (ses réglages propres
+tant que l'hôte n'a pas choisi, fusionnés à la création de la table), `noWaiting` (on n'y attend jamais une place : le
+Hold'em), `classicDeal` (il se distribue « à l'ancienne » : `cards:deal-mode` le concerne), `label` / `choose` (son
+format dans un choix d'activité : le Tarot à 4 ou à 5), puis sa manche (`init`, `restore`, `clear`, `inRound`, `dealt`
+— une manche est sur la table, jouée ou ses résultats montrés —, `turn`, `view`, `deal`, `move`, `after`, `out`).
+Les places sont à `CardsTable.seating` (`TableSeating` : s'asseoir, attendre, changer le nombre de places, tout libérer). La
 table commune ne nomme aucun jeu ni aucun de leurs réglages : elle garde le nombre de places de chaque jeu et le niveau
 des robots (`BotLevel`, `CardsTable.botLevel`), et range avec eux les réglages propres à un jeu sans les lire
 (`CardsTable.saveSettings`). Les options d'un seul jeu sont à son module (le Tarot : `tarot/options.service.ts`, plis
-visibles et habillage des atouts ; la Coinche : son décompte `next`), ajoutées à la vue de la table par sa `view`.
+visibles ; la Coinche : son décompte `next` ; l'habillage des cartes — atouts, dos, noms des robots — est à
+`look.service.ts`, commun à tous les jeux), ajoutées à la vue de la table par sa `view`.
 
 **Inscription par Nest** : une activité est un fournisseur marqué `@RoomActivity()`, un jeu de cartes `@TableGame()` ;
 la découverte de Nest (`DiscoveryService`) les liste en `onModuleInit` (`Activities`, `CardsTable`) — pas de liste
@@ -233,7 +246,9 @@ Ni le noyau (`rooms/`, `realtime/`), ni la table commune, ni `CardsActivity` ne 
    quel que soit le jeu joué :
    `declare module './table.js' { interface CardTableSettings { <réglage>: … } interface CardsTableView { … } }` ;
    son intention pour le changer (`<jeu>:<réglage>`, réservée à l'hôte) ;
-2. son service le lit (`rt.slots.cards.settings.<réglage>`, toujours présent : le défaut est posé à la création de la table, jamais par un `??`) et l'écrit
+2. son service le lit (`rt.slots.cards.settings.<réglage>`, toujours présent : le défaut est celui de
+   `CardGame.defaultSettings`, fusionné à la création de la table avec ce que l'hôte avait enregistré — lu par
+   `readSavedCards`, champ par champ —, jamais par un `??`) et l'écrit
    (`requireHost`, puis `this.table.saveSettings(rt, { <réglage>: … })` : gardé dans les règles du salon avec les
    autres, envoyé tel quel dans `settings`) ; un champ de la vue, il le renvoie depuis sa `view` (la Coinche : `next`,
    null hors de son jeu) ;

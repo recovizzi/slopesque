@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GifPage } from '@slopesque/shared';
 import type { CacheService } from '../src/cache/cache.service.js';
-import { messageView } from '../src/chat/message-views.js';
+import { messageView } from '../src/messages/message-views.js';
 import type { Env } from '../src/config/config.module.js';
 import { GifService } from '../src/external/gif.service.js';
 

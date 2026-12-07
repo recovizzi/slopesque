@@ -4,7 +4,8 @@
 import { and, asc, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 import type { Proposals } from '@slopesque/engines';
 import type { Db } from '../../db/db.module.js';
-import { media, messages, proposalMedia, proposalRatings, proposals, type ProposalData } from '../../db/schema.js';
+import { media, proposalMedia, proposalRatings, proposals, type ProposalData } from '../../db/schema.js';
+import { deleteLines } from '../../messages/delete-lines.js';
 import type { DocPictureRef } from '../richtext/doc-prep.service.js';
 
 export type ProposalRow = typeof proposals.$inferSelect;
@@ -116,7 +117,7 @@ export async function removeProposal(db: Db, id: number) {
       .where(eq(proposals.id, id))
       .returning({ roomId: proposals.roomId, messageId: proposals.messageId });
     if (!gone) return null;
-    if (gone.messageId !== null) await tx.delete(messages).where(eq(messages.id, gone.messageId));
+    if (gone.messageId !== null) await deleteLines(tx, [gone.messageId]);
     return gone;
   });
 }
@@ -130,7 +131,7 @@ export async function purgeProposals(db: Db, before: Date): Promise<number> {
       .where(lt(proposals.createdAt, before))
       .returning({ messageId: proposals.messageId });
     const lines = gone.flatMap(g => (g.messageId === null ? [] : [g.messageId]));
-    if (lines.length) await tx.delete(messages).where(inArray(messages.id, lines));
+    await deleteLines(tx, lines);
     return gone.length;
   });
 }

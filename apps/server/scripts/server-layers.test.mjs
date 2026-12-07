@@ -8,8 +8,8 @@ describe('the server layers (core ← hub ← activities)', () => {
     expect(
       check({
         'rooms/room-voice.service.ts':
-          "import { ChatService } from '../chat/chat.service.js';\nimport { RoomRt } from './room-rt.js';",
-        'rooms/rooms.module.ts': "import { MessagesModule } from '../chat/messages.module.js';",
+          "import { MessageStore } from '../messages/message-store.service.js';\nimport { RoomRt } from './room-rt.js';",
+        'rooms/rooms.module.ts': "import { MessagesModule } from '../messages/messages.module.js';",
         'rooms/hub/room-hub.service.ts':
           "import { RoomRegistry } from '../room-registry.js';\nimport { Chat } from '../../chat/library.service.js';",
         'activities/wheel/wheel.service.ts': "import { RoomHub } from '../../rooms/hub/room-hub.service.js';",
@@ -18,7 +18,7 @@ describe('the server layers (core ← hub ← activities)', () => {
     ).toEqual([]);
   });
 
-  it('refuses the core naming the hub, an activity, a deck module or the chat above its messages', () => {
+  it('refuses the core naming the hub, an activity, a deck module or the chat', () => {
     const p = check({
       'rooms/room-events.ts':
         "import { Presence } from './hub/presence.service.js';\nimport { W } from '../activities/wheel/wheel.service.js';\nimport { D } from '../decks/decks.service.js';\nimport { L } from '../chat/library.service.js';",
@@ -37,6 +37,21 @@ describe('the server layers (core ← hub ← activities)', () => {
     expect(p).toHaveLength(2);
     expect(p[0]).toContain('the rooms’ hub');
     expect(p[1]).toContain('the Socket.IO server’s types');
+  });
+
+  it('keeps the messages below the chat, the activities and the hub', () => {
+    expect(
+      check({
+        'messages/message-store.service.ts':
+          "import { RoomStore } from '../rooms/room-store.service.js';\nimport { Db } from '../db/db.module.js';",
+      }),
+    ).toEqual([]);
+    const p = check({
+      'messages/view-batch.ts':
+        "import { L } from '../chat/library.service.js';\nimport { P } from '../activities/poll/x.js';\nimport { H } from '../rooms/hub/presence.service.js';",
+    });
+    expect(p).toHaveLength(3);
+    expect(p[0]).toContain('the messages (messages/) imports chat/library.service.ts');
   });
 
   it('leaves comments and other packages alone, and reports a multi-line import at its first line', () => {

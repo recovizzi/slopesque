@@ -4,7 +4,7 @@
 import { Module } from '@nestjs/common';
 import { MediaModule } from '../media/media.module.js';
 import { RoomStoreModule } from '../rooms/room-store.module.js';
-import { ChatService } from './chat.service.js';
+import { MessageStore } from './message-store.service.js';
 
-@Module({ imports: [MediaModule, RoomStoreModule], providers: [ChatService], exports: [ChatService] })
+@Module({ imports: [MediaModule, RoomStoreModule], providers: [MessageStore], exports: [MessageStore] })
 export class MessagesModule {}
