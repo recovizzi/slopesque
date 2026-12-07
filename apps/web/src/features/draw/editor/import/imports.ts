@@ -17,7 +17,7 @@ import { ignoredLine, readSvg } from './svg';
 import { frameDoc } from '../store/levels';
 
 /** « Ce SVG dépassait les 10 calques : il est mixé en un seul. », then what was left out. */
-export const mixedLine = (limit: number, ignored: number) =>
+const mixedLine = (limit: number, ignored: number) =>
   `Ce SVG dépassait les ${limit} calques : il est mixé en un seul.${ignored ? ` (${ignoredLine(ignored)})` : ''}`;
 
 export const IMPORT_ERRORS = {
@@ -45,7 +45,7 @@ function put(
 }
 
 /** One file into the work: a new layer, or why not. */
-export async function importFile(store: EditorStore, file: Blob, say: Say): Promise<Imported> {
+async function importFile(store: EditorStore, file: Blob, say: Say): Promise<Imported> {
   const { profile } = store.getState();
   const sniffed = await sniffFile(file);
   if (!sniffed) {

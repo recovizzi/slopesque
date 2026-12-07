@@ -1,5 +1,4 @@
-// The creation window (openspec add-draw-app, « Nouveau projet : format, animation et fond »; the refinement of
-// 2026-12-04): the same for « Page vide », « Partir d'une image » and a picture arriving from another app, in three
+// The creation window (openspec add-draw-app, « Nouveau projet : format, animation et fond »): the same for « Page vide », « Partir d'une image » and a picture arriving from another app, in three
 // parts clearly apart — the format (Libre by default), « Animation » (the frame strip on from the start; Libre, Carré
 // and 16:9 then 800 px at most) and the background —, a preview that follows the choice with the picture in it, and
 // the format's name and size. « Plus tard » (an arrival) keeps Libre at the picture's size.

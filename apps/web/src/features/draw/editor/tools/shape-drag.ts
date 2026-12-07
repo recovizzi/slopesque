@@ -18,7 +18,7 @@ export interface DragShape {
 }
 
 /** Below this, a drag is a click: nothing is drawn. */
-export const MIN_DRAG = 2;
+const MIN_DRAG = 2;
 
 const isSegment = (shape: ShapeKind) => shape === 'line' || shape === 'arrow';
 

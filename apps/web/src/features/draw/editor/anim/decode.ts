@@ -14,7 +14,7 @@ export class DecodeError extends Error {
 }
 
 /** The pictures decoded: the file's figures, and each picture asked for by its index. */
-export interface DecodedFrames {
+interface DecodedFrames {
   info: DecodedInfo;
   frames: Map<number, ImageBitmap>;
 }

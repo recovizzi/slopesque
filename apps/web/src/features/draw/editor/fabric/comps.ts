@@ -37,7 +37,7 @@ import { recipeContext, stepObjects } from './steps';
  *  its export's: three times that leaves room for larger compositions without holding a panel's memory for nothing. */
 export const COMP_BUDGET = 24 * 1024 * 1024;
 /** A picture drawn this recently is never let go for another (longer than a timeline's 20 s). */
-export const HOLD_MS = 25_000;
+const HOLD_MS = 25_000;
 /** The longest side of a picture; a larger scale is brought under it. */
 const MAX_SIDE = 4096;
 /** The smallest scale (a thumbnail of a large composition). */

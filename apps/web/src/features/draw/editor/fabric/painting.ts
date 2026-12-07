@@ -2,7 +2,7 @@
 // composition, the rest of the project under it; over them, the rest over it, the veil, grid and guides (board.ts),
 // in a composition the accent border around the board, an evolving layer's way (motion.ts, M12) and the marks a tool
 // shows (marks.ts). The rest of the project is the editor's pictures (engine/types.ts `RestView`, rendered by
-// levels/useRest.ts), drawn at 30 % on a paper (the board faded, as the mockup), never chosen; a composition has no
+// levels/useRest.ts), drawn at 30 % on a paper (the board faded), never chosen; a composition has no
 // background of its own: the project's is part of the rest (hidden with it: the checkerboard).
 import type { Canvas } from 'fabric';
 import type { DrawDocument, Guide } from '@slopesque/draw';
@@ -12,7 +12,7 @@ import { paintMarks } from './marks';
 import { paintMotion } from './motion';
 
 /** The rest of the project around a composition: this see-through (design.md § 11). */
-export const REST_OPACITY = 0.3;
+const REST_OPACITY = 0.3;
 
 /** What the engine paints with, read at each render. */
 export interface Painted {

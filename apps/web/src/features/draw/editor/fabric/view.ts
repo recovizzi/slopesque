@@ -6,14 +6,14 @@ import { Point, type Canvas } from 'fabric';
 import type { Pt, Rect } from '@slopesque/draw';
 import type { ViewControl, ViewState } from '../engine/types';
 
-export const MIN_ZOOM = 0.05;
+const MIN_ZOOM = 0.05;
 export const MAX_ZOOM = 32;
 /** Fitting never enlarges a small board beyond this (an emoji of 128 px stays readable, not blurry). */
 const FIT_MAX = 4;
 /** Room kept around the board when fitting (px). */
 const FIT_PAD = 12;
 
-export const clampZoom = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
+const clampZoom = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
 
 /** The zoom and offset that fit a board in a frame, centred. */
 export function fitTransform(board: { width: number; height: number }, frame: Rect) {

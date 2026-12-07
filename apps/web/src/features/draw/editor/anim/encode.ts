@@ -27,9 +27,9 @@ export interface FrameRendering {
 }
 
 /** The GIF's palette is computed on one frame in this many. */
-export const GIF_SAMPLE_EVERY = 8;
+const GIF_SAMPLE_EVERY = 8;
 /** Frames rendered to estimate an animated WebP's weight. */
-export const ESTIMATE_FRAMES = 6;
+const ESTIMATE_FRAMES = 6;
 
 const bytesOf = async (b: Blob) => new Uint8Array(await b.arrayBuffer());
 

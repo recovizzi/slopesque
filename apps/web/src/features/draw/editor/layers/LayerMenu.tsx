@@ -1,4 +1,4 @@
-// The « ⋯ » of a layer (spec « Calques », « Mixer, combiner, pixelliser »; the mockup's `mix` scene): on the chosen
+// The « ⋯ » of a layer (spec « Calques », « Mixer, combiner, pixelliser »): on the chosen
 // layers when its row is one of several chosen, else on its layer. Its name, then titled sections (MenuSection; one
 // with no entry is not shown) — « Édition »: Copier, Coller (layers/clipboard.ts; greyed without a copy), Dupliquer,
 // Renommer; « Animation »: the compositions' entries (levels/CompMenuItems.tsx: « Ouvrir la composition », « Figer en

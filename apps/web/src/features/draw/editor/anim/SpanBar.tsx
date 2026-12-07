@@ -1,5 +1,4 @@
-// A layer's span under its name (spec draw-app « Animation : plages et mixage dans les images »; the mockup's `gif`
-// scene): in an animated project, each non-animated layer's row shows the timeline as a bar, filled where the layer
+// A layer's span under its name (spec draw-app « Animation : plages et mixage dans les images »): in an animated project, each non-animated layer's row shows the timeline as a bar, filled where the layer
 // is visible (all of it without a span); its two ends (anim/span-drag.ts) are dragged (or moved by ← / → once focused) to set the span — one step per
 // drag (the model's `setSpan`). The bar is a row of small parts (the ends: `handle`; an evolving layer's ◆:
 // motion/StepMarks.tsx; a composition's notches, hatched end and note: levels/CompRow.tsx) so that more can sit on it. A span left with no frame (its frames all deleted) is flagged.

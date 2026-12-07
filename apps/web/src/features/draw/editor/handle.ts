@@ -15,7 +15,7 @@ import type { EditorStore } from './store/state';
 import type { DrawEditorHandle, DrawInfo } from './types';
 import { rootDoc, rootFrame } from './store/levels';
 
-export function drawInfo(doc: DrawDocument, frame: string | null = null): DrawInfo {
+function drawInfo(doc: DrawDocument, frame: string | null = null): DrawInfo {
   const blockers = svgBlockers(doc);
   const box = stillBox(doc);
   return {

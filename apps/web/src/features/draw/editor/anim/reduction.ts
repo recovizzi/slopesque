@@ -28,7 +28,7 @@ export interface Admitted {
 }
 
 /** A modest device (`navigator.deviceMemory` ≤ 4, Chrome only): half the decoded pixels. */
-export function modestDevice(nav: Navigator = navigator): boolean {
+function modestDevice(nav: Navigator = navigator): boolean {
   const memory = (nav as Navigator & { deviceMemory?: number }).deviceMemory;
   return typeof memory === 'number' && memory <= 4;
 }

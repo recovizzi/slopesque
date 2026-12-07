@@ -1,4 +1,4 @@
-// The two colours at the bottom left (spec « Couleurs principale et secondaire »; refinement of 2026-12-04: a thin bar,
+// The two colours at the bottom left (spec « Couleurs principale et secondaire »): a thin bar,
 // the width of the buttons it holds): as in Paint, the primary square in front (a shape's inside, the brush, the
 // bucket) and the secondary behind it (an outline, a text) — X crosses them —, swap (X), black and white (D: a toggle
 // that gives the colours before back, pressed while on). A click on a colour opens its swatches above it (Swatches);

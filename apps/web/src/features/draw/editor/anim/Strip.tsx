@@ -1,4 +1,4 @@
-// The frame strip (spec draw-app « Animation : la frise »; the mockup's `gif` scenes, animation.md § 2.2): the editor's
+// The frame strip (spec draw-app « Animation : la frise »): the editor's
 // lowest band, full width, only in an animated document — the overlay's bottom bars and the layers sit above it.
 // Lecture / pause (Entrée), the counter « 13 / 24 », the thumbnails (anim/StripFrames.tsx), the onion skin, the
 // selection and the length (« 8 → 20 », « 80 ms · 1,9 s »), the « ⋯ » of the scope's actions led by the scope

@@ -73,7 +73,7 @@ export function rootFrame(s: Pick<EditorState, 'level' | 'frame' | 'levels'>): I
 
 /** The frame a level shows when the editor comes into it: the one its composition shows at its parent's current
  *  frame (the parent's own: `frameOf`, else found the same way from above); the project: `frameOf` or its first. */
-export function entryFrame(doc: DrawDocument, path: LevelPath, frameOf: (p: LevelPath) => Id | null): Id | null {
+function entryFrame(doc: DrawDocument, path: LevelPath, frameOf: (p: LevelPath) => Id | null): Id | null {
   const view = levelView(doc, path);
   if (!view?.timeline) return null;
   const own = (p: LevelPath, v: DrawDocument) => {
@@ -97,7 +97,7 @@ export function presentIn(view: DrawDocument, ids: readonly Id[]): readonly Id[]
 }
 
 /** The open level's state, as its memory keeps it. */
-export const memoryOf = (s: Pick<EditorState, 'frame' | 'frameKeys' | 'scope' | 'selection'>): LevelMemory => ({
+const memoryOf = (s: Pick<EditorState, 'frame' | 'frameKeys' | 'scope' | 'selection'>): LevelMemory => ({
   frame: s.frame,
   frameKeys: s.frameKeys,
   scope: s.scope,

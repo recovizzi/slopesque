@@ -5,7 +5,7 @@ import { Button, Modal, ModalButtons, Stack } from '../../../../design';
 import { useEditor } from '../store/context';
 import type { EditorAsk } from '../store/state';
 
-export function BakeWindow({ ask }: { ask: Extract<EditorAsk, { kind: 'bake' }> }) {
+function BakeWindow({ ask }: { ask: Extract<EditorAsk, { kind: 'bake' }> }) {
   return (
     <Modal
       title={ask.title}

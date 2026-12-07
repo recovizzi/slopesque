@@ -90,7 +90,7 @@ const MIX_LABELS: Partial<Record<ReturnType<typeof planMix>['kind'], string>> = 
 };
 
 /** An entry of the menu; `reason`: why it is disabled (null: it can be done). */
-export interface MenuEntry {
+interface MenuEntry {
   reason: string | null;
 }
 
@@ -119,7 +119,7 @@ const plainImage = (l: Layer) => l.kind === 'image' && !isMasked(l) && !l.effect
 const entry = (reason: MixReason | null): MenuEntry => ({ reason: reason && MIX_REASONS[reason] });
 
 /** The layers a row's « ⋯ » acts on. */
-export const menuTargets = (doc: DrawDocument, selection: readonly Id[], row: Id): Id[] =>
+const menuTargets = (doc: DrawDocument, selection: readonly Id[], row: Id): Id[] =>
   selection.includes(row) && selection.length > 1
     ? doc.layers.filter(l => selection.includes(l.id)).map(l => l.id)
     : [row];

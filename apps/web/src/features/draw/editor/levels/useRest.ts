@@ -16,7 +16,7 @@ const REST_SIDE = 2048;
 const REST_SCALE = 2;
 
 /** The rest's parts in the store's state (null: the project is open, nothing around). */
-export function restOf(s: EditorStoreState): RestParts | null {
+function restOf(s: EditorStoreState): RestParts | null {
   if (!s.level.length) return null;
   const doc = rootDoc(s);
   if (!levelView(doc, s.level)) return null;

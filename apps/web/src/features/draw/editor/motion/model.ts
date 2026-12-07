@@ -56,7 +56,7 @@ export const STEPS_SHOWN = 4;
 /** A step's word: « Début », « Fin », or its rank between them. */
 export const stepWord = (k: number, n: number) => (k === 0 ? 'Début' : k === n - 1 ? 'Fin' : `${k + 1}`);
 
-export interface StepButton {
+interface StepButton {
   k: number;
   word: string;
   frame: Id;

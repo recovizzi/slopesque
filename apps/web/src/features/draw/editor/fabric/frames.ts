@@ -25,7 +25,7 @@ import { drawPicture } from './picture';
 import { place } from './place';
 
 /** Composed cells kept (design.md § 9: « un cache LRU d'environ 16 images composées »). */
-export const COMPOSED_CELLS = 16;
+const COMPOSED_CELLS = 16;
 
 /** What an animated layer is drawn with in a document: the document, the frame shown, the onion skin, the cells. */
 export interface AnimContext {
@@ -40,7 +40,7 @@ export interface AnimContext {
 export type CellPicture = { picture: CanvasImageSource | null } | { pending: Promise<unknown> };
 
 /** The frame shown by a context: its own, else the timeline's first. */
-export const shownFrame = (a: AnimContext): Id | null => a.frame ?? a.doc.timeline?.frames[0]?.id ?? null;
+const shownFrame = (a: AnimContext): Id | null => a.frame ?? a.doc.timeline?.frames[0]?.id ?? null;
 
 /** Is the layer shown on the context's frame (no animation context: when it is not hidden)? */
 export function shownAt(ctx: BuildContext, layer: Layer): boolean {

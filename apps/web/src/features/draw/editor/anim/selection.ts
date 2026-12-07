@@ -1,4 +1,4 @@
-// The strip's selection and its current frame, pure (spec draw-app « Animation : la frise »; animation.md § 2.2): the
+// The strip's selection and its current frame, pure (spec draw-app « Animation : la frise »): the
 // selection is a span from key `a` to key `b` (one frame: a = b), its frames taken in the timeline's order (the
 // model's `frameRange`). A click chooses a frame (the current one and the selection); Maj + click spans from the
 // current frame to it; while the animation plays, a click moves the playhead only (one
@@ -25,7 +25,7 @@ export function selectedFrames(doc: DrawDocument, s: Pick<StripState, 'frame' | 
 }
 
 /** The selection's numbers, 1-based (« 8 → 20 »), from the first to the last; null: none. */
-export function selectionBounds(doc: DrawDocument, ids: readonly Id[]): { from: number; to: number } | null {
+function selectionBounds(doc: DrawDocument, ids: readonly Id[]): { from: number; to: number } | null {
   if (!ids.length) return null;
   return { from: frameIndex(doc, ids[0]) + 1, to: frameIndex(doc, ids[ids.length - 1]) + 1 };
 }

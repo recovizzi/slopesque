@@ -639,7 +639,7 @@ l'application.
 `AppRequests` (Dessin : `draw/app/request.ts`, `DrawRequest` — l'image, l'angle, le nom, `back`) ; `openApp(id,
 demande)` la met en attente **en mémoire** et lance l'application, qui la prend par `useAppRequest(id, prendre)` à son
 montage ou aussitôt. Le crayon de la visionneuse et « Modifier dans Dessin » du Texte riche l'utilisent (`openInDraw`) ;
-le Navigateur, Stickers et emoji et le Texte riche y sont migrés. Une demande peut porter un `ReturnPath`
+le Navigateur, Stickers et emoji et le Texte riche l'utilisent. Une demande peut porter un `ReturnPath`
 (`label`, `icon`, `deliver(fichier)`) : la sortie mise en avant de la fenêtre d'export (« Répondre à Léa avec ce
 dessin », « Remplacer l'image du document »), gardée avec le projet que la demande a créé.
 
@@ -663,8 +663,9 @@ barre de progression ; tout part de `DrawRenderer.still({ frame })` / `pixels`. 
 
 ### Ajouter un outil au Dessin
 
-1. `editor/tools/<outil>.tsx` : exporter un `ToolDef` (`id`, `keys`, `look`, `group`, `Options`, `engine` — `pointer` et
-   une session `PointerTool`, ou un mode du moteur —, `help`), les opérations restant dans `packages/draw/src/ops/`
+1. `editor/tools/<outil>.tsx` : exporter un `ToolDef` (`id`, `label`, `icon`, `group`, `keys`, `defaults`, `look`, `Options`, `engine` —
+   `pointer` et une session `PointerTool`, ou un mode du moteur —, `attach` pour ce que l'outil garde en ligne avec
+   l'éditeur tant que le profil l'a, `help`), les opérations restant dans `packages/draw/src/ops/`
    (pures, avec leurs tests).
 2. Une ligne dans `TOOLS` de `tools/registry.ts` (l'ordre est celui de la colonne), son identifiant dans `TOOL_IDS`
    (`packages/draw/src/profile.ts`, d'où `ToolId` et `FULL_PROFILE`) : un profil sans lui ne le montre pas.

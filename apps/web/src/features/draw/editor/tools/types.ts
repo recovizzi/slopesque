@@ -34,7 +34,7 @@ export interface ToolKey<O extends object> {
   options?: Partial<O>;
 }
 
-export interface ToolLook {
+interface ToolLook {
   icon: IconName;
   label: string;
 }

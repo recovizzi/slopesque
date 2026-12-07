@@ -1,4 +1,4 @@
-// The strip's thumbnails (spec draw-app « Animation : la frise »; animation.md § 2.2) in OUR horizontal ScrollArea:
+// The strip's thumbnails (spec draw-app « Animation : la frise ») in OUR horizontal ScrollArea:
 // one cell per frame (its thumbnail, its number, its delay), the selection tinted under a bracket whose two keys are
 // dragged by their ends (or moved by ← / → once focused), the playhead on the current frame. A press chooses a frame
 // (Maj: the span from the current one to it) and dragging scrubs (the playhead follows; with Maj the span's end); the
