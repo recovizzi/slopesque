@@ -1,3 +1,4 @@
+// Coinche seats: the two teams (the seats alternate), the partner and the next seat.
 import type { Coinche } from './types.js';
 
 export const team = (c: Pick<Coinche, 'seats'>, s: string) => (c.seats.indexOf(s) % 2) as 0 | 1;

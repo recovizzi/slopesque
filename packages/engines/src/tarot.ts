@@ -7,8 +7,8 @@
 // possible; on a trump lead, a higher trump if possible), then the count: the bouts (1, 21, Excuse) in the taker's
 // tricks set the points to make (56 / 51 / 41 / 36 out of 91); score = (25 + |difference|) × the contract; the taker
 // gets it 3 times, each defender once (or the opposite). The Excuse stays with its camp, a half point given in
-// exchange; played to the last trick (no chelem), it changes camp. Petit au bout, poignées and chelem: the V1
-// (card-games spec).
+// exchange; played to the last trick (no chelem), it changes camp. Petit au bout, poignées and chelem are counted
+// too (card-games spec).
 // The robots (tarot-ai.ts) play on what their seat may see (tarotView): at 5 they don't « know » the partner.
 // The module is a barrel over ./tarot/*: cards.ts (types, deck, points), deal.ts (deal, bids, call, poignées),
 // score.ts (the count), play.ts (écart, legal cards, tricks), view.ts (a seat's view).

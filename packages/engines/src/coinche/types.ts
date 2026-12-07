@@ -1,3 +1,4 @@
+// Coinche types: the card and the plays, the speeches, the contract, the deal's result and the game state.
 import { SUIT_NAME, type Card, type Suit } from '../deck.js';
 
 /** A card: r 7 … 14 (11 Valet, 12 Dame, 13 Roi, 14 As). */

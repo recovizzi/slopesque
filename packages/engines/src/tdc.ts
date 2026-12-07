@@ -3,7 +3,7 @@
 // players put as many cards of a higher rank, or pass; when everyone else has passed (or a 2 is played: nothing beats
 // it) the last one to play takes the trick and leads. Finishing order → roles → points; at the next round the Trou du
 // cul gives his 2 best cards to the Président (who gives back 2), the Vice-trou 1 to the Vice-président, and the Trou
-// du cul leads. The V1 will reuse an existing implementation (bots, variants): openspec … card-games/spec.md.
+// du cul leads. Its robot is the small one below (a play or a pass on its hand).
 import { backs, rankLabel as label, rankName as name, shuffle, type Card as DeckCard, type Suit } from './deck.js';
 
 export type { Suit };

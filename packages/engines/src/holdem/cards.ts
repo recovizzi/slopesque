@@ -29,7 +29,7 @@ function straightTop(bits: number) {
   for (let top = 14; top >= 5; top--) if (((bits >> (top - 4)) & 31) === 31) return top;
   return 0;
 }
-/** The best 5 cards of 5 to 7: its category, a score to compare (higher wins, equal ties) and the 5 cards. */
+/** The best 5 cards of 3 to 7 (the robots read 3 and 4 cards too): its category, a score to compare (higher wins, equal ties) and the 5 cards. */
 export function evaluate(cards: HCard[]): Eval {
   const bySuit: Record<string, HCard[]> = { S: [], H: [], D: [], C: [] },
     byRank: HCard[][] = Array.from({ length: 15 }, () => []);

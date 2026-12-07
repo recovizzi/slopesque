@@ -1,7 +1,7 @@
-// The Sondage (openspec: poll-activity, add-poll-app): defined choices, free answers, or a gradient (a slider between 2
+// The Sondage (openspec: add-poll-app): defined choices, free answers, or a gradient (a slider between 2
 // propositions, a polygon whose corners are 3 or more: 2D). Pure rules: answers, grouping, temperatures, the outcome
-// with the author's tie-break (`hostEdge`: its name from the former activity, where the host broke it). Ported from
-// the maquette's poll.ts (the views stay in the app).
+// with the author's tie-break (`hostEdge`: the name it keeps on the wire and in the database, from the activity where the host broke it).
+// The views stay in the app.
 
 export type PollKind = 'choices' | 'free' | 'gradient';
 export const POLL_KINDS: Record<PollKind, { name: string; help: string }> = {

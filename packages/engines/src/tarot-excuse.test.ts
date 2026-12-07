@@ -1,6 +1,6 @@
 // The Excuse in the count (openspec card-games, Tarot, FFT): kept by its camp, which gives the trick's winners a
 // half-point card in exchange; played to the last trick (outside a chelem), it changes camp — whoever wins the trick.
-// Two deals that the count said made (« Tu gagnes ta Garde ») while the taker had fallen (CARTES-001).
+// Two deals that the count said made (« Tu gagnes ta Garde ») while the taker had fallen.
 import { describe, expect, it } from 'vitest';
 import { Tarot as T } from './index.js';
 

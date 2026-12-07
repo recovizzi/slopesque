@@ -1,3 +1,4 @@
+// Coinche game: the new game and deal, the bidding (what a seat may say, bid, coinche, surcoinche) and the start of the play.
 import { cut, shuffle, type DealMode } from '../deck.js';
 import { deck, sortHand } from './cards.js';
 import { winner } from './play.js';

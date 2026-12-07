@@ -1,3 +1,4 @@
+// Coinche play: the legal cards, the trick's winner and a card played, up to the deal's count.
 import { power } from './cards.js';
 import { count } from './score.js';
 import { next, team } from './seats.js';
