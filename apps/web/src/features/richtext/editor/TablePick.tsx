@@ -88,13 +88,12 @@ export function TablePick({
         <IconButton
           icon="table"
           label="Tableau"
-          title={reason ? `Tableau · ${reason}` : 'Tableau'}
+          blocked={reason}
           size="sm"
           tip
           aria-haspopup="dialog"
           aria-expanded={open}
-          aria-disabled={reason ? true : undefined}
-          onClick={() => !reason && setOpen(!open)}
+          onClick={() => setOpen(!open)}
         />
       }
     >

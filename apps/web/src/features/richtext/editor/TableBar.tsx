@@ -120,12 +120,11 @@ export function TableBar({
         key={a.icon}
         icon={a.icon}
         label={a.label}
-        title={a.off ? `${a.label} · ${a.off}` : a.label}
+        blocked={a.off}
         size="sm"
         tip
         className={a.doom && 'rt-table-del'}
-        aria-disabled={a.off ? true : undefined}
-        onClick={() => !a.off && a.run()}
+        onClick={a.run}
         {...aim(a)}
       />
     ));

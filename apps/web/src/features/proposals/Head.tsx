@@ -54,10 +54,8 @@ export function Head({ members, empty, online }: Props) {
         className="proposal-csv"
         data-tip={reason ?? 'Télécharger toutes les propositions du salon (CSV)'}
         aria-label="Télécharger toutes les propositions (CSV)"
-        aria-disabled={reason ? true : undefined}
-        onClick={() => {
-          if (!reason) void download();
-        }}
+        blocked={reason}
+        onClick={() => void download()}
       >
         CSV
       </Button>

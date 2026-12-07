@@ -41,16 +41,7 @@ export function EditBanner({ words, at, until, elsewhere, changed, reason, busy,
         <Button variant="ghost" size="sm" onClick={() => (changed ? setAsking(true) : onCancel())}>
           Annuler
         </Button>
-        <Button
-          size="sm"
-          icon="check"
-          disabled={busy}
-          aria-disabled={reason ? true : undefined}
-          data-tip={reason ?? undefined}
-          onClick={() => {
-            if (!reason) onSave();
-          }}
-        >
+        <Button size="sm" icon="check" disabled={busy} blocked={reason} onClick={onSave}>
           {words.actionEditing}
         </Button>
       </span>

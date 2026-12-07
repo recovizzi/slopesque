@@ -7,11 +7,13 @@ import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
 import {
+  Button,
   CustomEmoji,
   Dot,
   Drawer,
   DrawerBody,
   HoverTip,
+  IconButton,
   ImageGrid,
   Presence,
   RichText,
@@ -196,5 +198,63 @@ describe('behaviour', () => {
     );
     expect(container.querySelector('.sticker-del')).toBeNull();
     expect(container.querySelector('.sticker-item img')?.getAttribute('alt')).toBe('Sticker');
+  });
+});
+
+describe('blocked: greyed with its reason', () => {
+  test('Button: aria-disabled, the reason as its tip, the click ignored; focusable', async () => {
+    const onClick = vi.fn();
+    render(
+      <Button blocked="Le document est vide." onClick={onClick}>
+        Envoyer
+      </Button>,
+    );
+    const b = screen.getByRole('button', { name: 'Envoyer' });
+    expect(b.getAttribute('aria-disabled')).toBe('true');
+    expect(b.getAttribute('data-tip')).toBe('Le document est vide.');
+    expect((b as HTMLButtonElement).disabled).toBe(false);
+    await userEvent.click(b);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  test('Button: not blocked (null or absent): an ordinary button; an own tip is kept', async () => {
+    const onClick = vi.fn();
+    render(
+      <>
+        <Button blocked={null} onClick={onClick}>
+          Libre
+        </Button>
+        <Button blocked="Raison" data-tip="Mon aide">
+          Aidé
+        </Button>
+      </>,
+    );
+    const free = screen.getByRole('button', { name: 'Libre' });
+    expect(free.hasAttribute('aria-disabled')).toBe(false);
+    expect(free.hasAttribute('data-tip')).toBe(false);
+    await userEvent.click(free);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Aidé' }).getAttribute('data-tip')).toBe('Mon aide');
+  });
+
+  test('IconButton: « label · reason » as its tip, aria-disabled, the click ignored', async () => {
+    const onClick = vi.fn();
+    render(<IconButton icon="table" label="Tableau" tip blocked="dans un tableau" onClick={onClick} />);
+    const b = screen.getByRole('button', { name: 'Tableau' });
+    expect(b.getAttribute('data-tip')).toBe('Tableau · dans un tableau');
+    expect(b.getAttribute('aria-disabled')).toBe('true');
+    await userEvent.click(b);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  test('IconButton: not blocked, its label as its title; a title given wins', () => {
+    render(
+      <>
+        <IconButton icon="table" label="Tableau" />
+        <IconButton icon="send" label="Partager" blocked="Pas d’adresse" title="Partager l’adresse" />
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'Tableau' }).getAttribute('title')).toBe('Tableau');
+    expect(screen.getByRole('button', { name: 'Partager' }).getAttribute('title')).toBe('Partager l’adresse');
   });
 });
