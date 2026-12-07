@@ -23,6 +23,7 @@ import { ENV, type Env } from '../config/config.module.js';
 import { UserError } from '../errors.js';
 import { clientIp } from '../realtime/client-ip.js';
 import { convertDownload, DOWNLOAD_TYPES, DownloadCache, downloadAs } from './download.js';
+import { pipeBody } from './pipe-body.js';
 import { MediaService, type MediaRow } from './media.service.js';
 
 @Controller()
@@ -124,6 +125,6 @@ export class MediaController {
       throw new ServiceUnavailableException('Images indisponibles pour le moment.');
     }
     this.headers(res, row.mime);
-    body.pipe(res);
+    await pipeBody(body, res);
   }
 }
