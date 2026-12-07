@@ -6,8 +6,8 @@ import {
   isSuit,
   isTrump,
   options,
+  beloteHolder,
   partnerOf,
-  play,
   SUITS,
   team,
   TRUMPS,
@@ -19,8 +19,7 @@ import {
 } from '../coinche.js';
 import type { Suit } from '../deck.js';
 import type { Level, Rng } from './base.js';
-import { remember } from './memory.js';
-import { playByRules } from './rules.js';
+import { playOut } from './look.js';
 
 /** A hand's strength with this trump: about the points it brings (its team's, with an average partner). Sans atout:
  *  the Aces, the 10s behind them, a long suit led by its Ace; tout atout: the Jacks, the 9s behind them, the Aces. */
@@ -99,18 +98,8 @@ function simulateBid(c: Coinche, me: string, rng: Rng, deals = 14, pct = 0.1) {
         winners: [],
         tricks: Object.fromEntries(c.seats.map(x => [x, []])),
       });
-      w.belote = {
-        by: isSuit(s)
-          ? (c.seats.find(
-              x => w.hands[x]!.some(y => y.s === s && y.r === 13) && w.hands[x]!.some(y => y.s === s && y.r === 12),
-            ) ?? null)
-          : null,
-        said: 0,
-      };
-      for (let n = 0; n < 40 && w.phase === 'play'; n++) {
-        const x = w.turn!;
-        play(w, x, playByRules(remember(w, x), rng));
-      }
+      w.belote = { by: beloteHolder(c.seats, w.hands, s), said: 0 };
+      playOut(w, rng);
       const r = w.result!,
         t = team(c, me);
       made.push(r.points[t] + (r.belote === t ? 20 : 0));

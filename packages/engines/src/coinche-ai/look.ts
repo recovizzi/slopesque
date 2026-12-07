@@ -39,12 +39,16 @@ function sample(m: Memory, rng: Rng): Coinche | null {
   }
   return null;
 }
-/** The deal played to its end by the rules: what it is worth to my team (its points, the contract made or not). */
-function rollout(w: Coinche, me: string, rng: Rng) {
+/** The deal played to its end by the rules, every seat. */
+export function playOut(w: Coinche, rng: Rng) {
   for (let k = 0; k < 40 && w.phase === 'play'; k++) {
     const x = w.turn!;
     play(w, x, playByRules(remember(w, x), rng));
   }
+}
+/** The deal played to its end: what it is worth to my team (its points, the contract made or not). */
+function rollout(w: Coinche, me: string, rng: Rng) {
+  playOut(w, rng);
   const r = w.result!,
     mine = team(w, me);
   return r.score[mine] - r.score[(1 - mine) as 0 | 1];

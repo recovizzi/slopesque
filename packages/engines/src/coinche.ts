@@ -15,7 +15,7 @@ export type { CCard, CPlay, Trump, Speech, Say, Contract, DealResult, Coinche } 
 export { CAPOT, VALUES, TARGETS, SUITS, SUIT_SIGN, TRUMPS, TRUMP_NAME, isSuit, isTrump } from './coinche/types.js';
 export { deck, card, power, points, rankLabel, cardName, contractName, suitOrder, sortHand } from './coinche/cards.js';
 export { team, partnerOf } from './coinche/seats.js';
-export { newGame, dealHand, options, bid } from './coinche/game.js';
+export { newGame, dealHand, options, bid, beloteHolder, tricksInOrder } from './coinche/game.js';
 export { winner, legal, play } from './coinche/play.js';
 export { round10, needOf, margin, scoreParts, passedOut, type ScorePart } from './coinche/score.js';
 export { coincheView } from './coinche/view.js';
