@@ -151,7 +151,7 @@ export const makeZone = (
 
 /** A composition of these layers and this timeline (its frame ids new in the document), neutral: at the canvas'
  *  centre, unturned, scale 1 — its matrix the identity, nothing moves (levels/tree.ts, `compMatrix`); named `name`,
- *  else « Composition 1 »… (`ops/comp.ts`, M9c, makes one from chosen layers). */
+ *  else « Composition 1 »… (`ops/comp.ts` makes one from chosen layers). */
 export function makeComp(
   doc: DrawDocument,
   s: { layers: Layer[]; timeline: Timeline; playback: Playback },

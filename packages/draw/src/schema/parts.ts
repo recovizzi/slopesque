@@ -77,7 +77,7 @@ export const MaskStrokeSchema = z.strictObject({
 export const EFFECT_KINDS = ['shadow', 'blur', 'gradient', 'glass', 'grain'] as const;
 /** The layer's effects (ops/effects.ts). « Vitré » (`glass`): what lies under the layer, inside its shape, blurred
  *  (`blur`: a deviation, canvas px), the layer painted over it; « Grain »: a fixed noise over the layer, inside its
- *  shape (`amount` 0–1, `size`: a grain's side, local px). Both kinds came later: older documents simply have none. */
+ *  shape (`amount` 0–1, `size`: a grain's side, local px). */
 export const EffectSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('shadow'), dx: finite, dy: finite, blur: nonNegative, colour: RgbaSchema }),
   z.strictObject({ kind: z.literal('blur'), radius: nonNegative }),
@@ -178,8 +178,7 @@ export const AssetSchema = z.strictObject({
   h: z.number().int().positive(),
   bytes: z.number().int().nonnegative(),
 });
-/** An editor colour: a colour, or null — « Aucune » (no paint: no inside, no outline). Projects saved before it
- *  existed hold colours only, which this still reads. */
+/** An editor colour: a colour, or null — « Aucune » (no paint: no inside, no outline). A plain colour is a paint too. */
 export const PaintSchema = RgbaSchema.nullable();
 export const PaletteSchema = z.strictObject({
   primary: PaintSchema,

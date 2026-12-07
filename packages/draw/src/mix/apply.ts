@@ -2,7 +2,7 @@
 // sources replaced by one layer where the topmost of them was — a compound vector, the single path of a boolean, or
 // a picture rendered in the plan's box — and « Pixelliser »: one layer rendered straight (its rotation and flips
 // taken off, its scale kept) in the box of `planPixelise`, then given back its angle and flips around its centre,
-// so its position, angle and size stay and its handles keep its direction (the mockup's correction, NOTES § 0.5).
+// so its position, angle and size stay and its handles keep its direction.
 // A picture bakes the masks, effects and opacity: it starts unmasked, without effects, opaque.
 import { baseOf, makeImage } from '../layers.js';
 import { estimateText, maxScale, type TextMeasure } from '../geometry/bounds.js';

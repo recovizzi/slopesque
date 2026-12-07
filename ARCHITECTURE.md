@@ -50,6 +50,8 @@ Sens des dépendances du modèle : la racine (`types`, `op-result.ts` — `Refus
 boîtes, masque, ancrage d'un texte) ne dépendent de rien au-dessus ; `levels/` s'appuie sur eux ; `anim/` sur `levels/` ;
 `ops/`, `mix/` et `svg/` sur le reste. Une aide partagée par plusieurs de ces dossiers va dans la racine ou `geometry/`,
 jamais dans `ops/`.
+L'`index.ts` du paquet n'exporte que des noms listés, ceux que le web, le serveur et les bancs importent : un nom
+de plus pour un nouveau consommateur s'ajoute à sa ligne, et ce que personne n'importe n'est pas public.
 
 **Les moteurs, ce qu'ils partagent** (`packages/engines/src`) : `deck.ts` (`Suit`, `DealMode`, `shuffle`, `cut`,
 `SUIT_NAME`, `rankLabel` / `rankName` avec les rangs en plus de chaque jeu, `cardFromId`) pour tous les jeux de cartes ;

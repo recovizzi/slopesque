@@ -110,7 +110,7 @@ export function visibleAt(doc: DrawDocument, layer: Layer, index: number): boole
 }
 
 /** Does what the layer shows change from frame to frame of its level: an animated layer, an evolving one, a
- *  composition in an animated level? (A mix of such a layer is baked frame by frame — M9c; until then refused.) */
+ *  composition in an animated level? (A mix of such a layer is baked frame by frame: mix/bake.ts.) */
 export const variesInTime = (view: DrawDocument, l: Layer): boolean =>
   l.kind === 'frames' || l.motion !== null || (l.kind === 'comp' && view.timeline !== null);
 
