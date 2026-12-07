@@ -5,7 +5,8 @@
 import { useState, type RefObject } from 'react';
 import type { GifRef } from '@slopesque/shared';
 import { EMOJI_NAME } from '@slopesque/shared/syntax';
-import { request, upload } from '../../../app/net';
+import { request } from '../../../app/net';
+import { upload } from '../../../app/upload';
 import { useStore } from '../../../app/store';
 import type { RichInputHandle } from '../../../design';
 import { suggestName, type CustomEmoji } from '../../../lib/emoji';

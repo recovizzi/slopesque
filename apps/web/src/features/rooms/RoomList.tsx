@@ -1,7 +1,7 @@
 // Extension → Salons: my rooms (saved with my account), the current one marked; join one, add a key, create one;
 // tick some to rename one or remove them from my list (RoomModal.tsx: RemoveRooms asks first).
 import { useState } from 'react';
-import { join } from '../../app/net';
+import { join } from '../../app/room-session';
 import { useStore } from '../../app/store';
 import { Badge, Button, Checkbox, cls, List, ListRow, Note } from '../../design';
 import { freshKey, roomName } from './model';

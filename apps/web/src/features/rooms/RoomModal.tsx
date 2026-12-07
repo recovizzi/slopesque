@@ -3,7 +3,8 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { normalizeKey } from '@slopesque/engines';
 import type { SavedRoom } from '@slopesque/shared';
-import { join, request } from '../../app/net';
+import { request } from '../../app/net';
+import { join } from '../../app/room-session';
 import { useStore } from '../../app/store';
 import { Button, ConfirmDialog, Field, Modal, ModalButtons, Note, TextInput } from '../../design';
 import { KeyBadge } from './KeyBadge';

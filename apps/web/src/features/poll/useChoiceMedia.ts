@@ -6,7 +6,7 @@
 // returned holds no ref and is read while rendering).
 import { useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import type { StickerView } from '@slopesque/shared';
-import { upload } from '../../app/net';
+import { upload } from '../../app/upload';
 import { useStore } from '../../app/store';
 import { pushRecentGif, type Gif } from '../chat/gifs/model';
 import type { MediaTarget } from './ChoiceRow';

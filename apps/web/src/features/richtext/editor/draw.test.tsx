@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { DrawRequest } from '../../draw/app/request';
 
 let answer: (r: UploadResult) => void = () => {};
-vi.mock('../../../app/net', () => ({ upload: () => new Promise<UploadResult>(res => (answer = res)) }));
+vi.mock('../../../app/upload', () => ({ upload: () => new Promise<UploadResult>(res => (answer = res)) }));
 vi.mock('../../../lib/image-file', () => ({
   readPicture: (file: File) =>
     Promise.resolve({ file, url: 'blob:drawn', w: 900, h: 600, preview: true, animated: false, error: '' }),

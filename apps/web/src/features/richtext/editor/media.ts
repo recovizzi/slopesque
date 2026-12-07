@@ -9,7 +9,7 @@ import type { Editor } from '@tiptap/core';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { NodeSelection, type Transaction } from '@tiptap/pm/state';
 import { RICH_DOC_LIMITS, type GifRef, type StickerView } from '@slopesque/shared';
-import { upload } from '../../../app/net';
+import { upload } from '../../../app/upload';
 import { useStore } from '../../../app/store';
 import { readPicture } from '../../../lib/image-file';
 import type { MediaViewAttrs } from '../convert';

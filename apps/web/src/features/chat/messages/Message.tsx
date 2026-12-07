@@ -9,7 +9,7 @@
 // them large (add-stickers-app, « Grands emoji »: lib/emoji.ts bigEmoji). A document is its card (add-richtext-app).
 import { useRef, useState, type MouseEvent } from 'react';
 import { mentionsMe, type MemberView, type MessageView } from '@slopesque/shared';
-import { toggleGifFavorite } from '../../../app/net';
+import { toggleGifFavorite } from '../gifs/server-gifs';
 import { cls, RichText, Timestamp } from '../../../design';
 import { bigEmoji, type CustomEmoji } from '../../../lib/emoji';
 import { DocCard } from '../../richtext/DocCard';

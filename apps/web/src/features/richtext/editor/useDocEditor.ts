@@ -7,7 +7,7 @@ import { Fragment, Slice } from '@tiptap/pm/model';
 import { useEditor } from '@tiptap/react';
 import { RICH_DOC_LIMITS } from '@slopesque/shared';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import type { UploadUsage } from '../../../app/net';
+import type { UploadUsage } from '../../../app/upload';
 import { useStore } from '../../../app/store';
 import { fromEditor, toEditor, uploadingIn, type PmNode } from '../convert';
 import type { Draft } from '../model';

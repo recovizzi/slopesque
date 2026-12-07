@@ -3,7 +3,8 @@
 // ticked first when an account is left behind. `first`: from the first launch (no account to leave yet).
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { newCode, tidyCode } from '@slopesque/engines';
-import { checkCode, connect, request } from '../../app/net';
+import { connect, request } from '../../app/net';
+import { checkCode } from './check';
 import { useStore } from '../../app/store';
 import { Button, Modal, ModalButtons } from '../../design';
 import { checkError, codeReady, codeTitle, sameCode, type CodeMode } from './model';

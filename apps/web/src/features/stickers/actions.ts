@@ -1,7 +1,8 @@
 // What the Stickers et emoji app asks the server (openspec add-stickers-app): a sticker or an emoji sent to the chat at
 // once, an emoji written into the chat's field, renamed, a picture deleted, the review list's pictures added one by one.
 // What fails is said in a Toast (fail), or returned to be said in place (a name refused under its field).
-import { request, upload } from '../../app/net';
+import { request } from '../../app/net';
+import { upload } from '../../app/upload';
 import { useStore } from '../../app/store';
 import { insertInChat } from '../chat/insert';
 import type { Pending } from './model';

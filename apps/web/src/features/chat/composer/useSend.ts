@@ -5,7 +5,8 @@
 // picture taken off with it when asked.
 import type { FormEvent, RefObject } from 'react';
 import { findMentions, type IntentName, type MessageView } from '@slopesque/shared';
-import { request, upload } from '../../../app/net';
+import { request } from '../../../app/net';
+import { upload } from '../../../app/upload';
 import { useStore } from '../../../app/store';
 import type { RichInputHandle } from '../../../design';
 import { expandCodes, loadCodes, type CustomEmoji } from '../../../lib/emoji';

@@ -14,6 +14,8 @@ vi.mock('../../app/net', () => ({
     calls.push([name, body]);
     return Promise.resolve({ ok: true, value: null });
   },
+}));
+vi.mock('../../app/upload', () => ({
   upload: (usage: string) => {
     calls.push(['upload', usage]);
     return Promise.resolve({ ok: true, value: { id: `m-${calls.length}` } });

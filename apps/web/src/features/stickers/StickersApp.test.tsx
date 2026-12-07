@@ -14,8 +14,8 @@ vi.mock('../../app/net', () => ({
     calls.push([name, body]);
     return Promise.resolve({ ok: true, value: null });
   },
-  upload: () => Promise.resolve({ ok: false, error: 'non' }),
 }));
+vi.mock('../../app/upload', () => ({ upload: () => Promise.resolve({ ok: false, error: 'non' }) }));
 
 const { useStore } = await import('../../app/store');
 const { resetApps, useApps } = await import('../apps/testing');

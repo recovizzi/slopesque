@@ -2,7 +2,7 @@
 // create it), unknown key, server down. « Réessayer » asks again and says when nothing changed.
 import { useState } from 'react';
 import type { RoomStatus } from '../../app/store';
-import { join } from '../../app/net';
+import { join } from '../../app/room-session';
 import { useStore } from '../../app/store';
 import { Button, PageCard, LoadingState, Note } from '../../design';
 import { KeyBadge } from './KeyBadge';

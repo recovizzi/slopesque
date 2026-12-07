@@ -17,11 +17,13 @@ vi.mock('../../../app/net', () => ({
     sent.push({ ev, body });
     return Promise.resolve({ ok: true, value: null });
   },
+  toggleGifFavorite: () => {},
+}));
+vi.mock('../../../app/upload', () => ({
   upload: (usage: string, file: Blob) => {
     uploads.push({ usage, file });
     return Promise.resolve({ ok: true, value: { id: '6f1e3c1a-1111-4222-8333-944455556666', url: 'u', w: 1, h: 1 } });
   },
-  toggleGifFavorite: () => {},
 }));
 const opened = vi.hoisted(() => [] as DrawRequest[]);
 vi.mock('../../draw/app/request', () => ({ openInDraw: (r: DrawRequest) => opened.push(r) }));

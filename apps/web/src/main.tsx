@@ -8,6 +8,7 @@ import { App } from './app/App';
 import { loadDevice } from './lib/device';
 import { away, followPanel, onAway } from './lib/panel-shown';
 import { connect, disconnect } from './app/net';
+import { keepChatOnDevice } from './app/room-session';
 import { PRESENCE } from '@slopesque/shared';
 import { useStore } from './app/store';
 import { LinkButton, Note } from './design';
@@ -31,6 +32,7 @@ if ((import.meta.env.DEV || import.meta.env.MODE === 'kit') && params.has('kit')
   // several tabs with the panel: only the visible one stays connected (a hidden one lets go after 30 s, panel-persistence);
   // the panel hidden, kept alive by its sound, the same (keep-panel-alive)
   followPanel();
+  keepChatOnDevice();
   let hidden = 0,
     wasAway = away();
   onAway(() => {
