@@ -1,14 +1,13 @@
-// The compositions' finer steps (add-draw-motion tasks 9.2 and 9.3): three nested levels, the fourth greyed with its
+// The compositions' finer steps (add-draw-motion): three nested levels, the fourth greyed with its
 // reason, Annuler that goes up a level, Échap up to the project; a rectangle that evolves inside a composition and its
 // animated WebP; ten rectangles made one composition and copied until the project's 40 layers say stop, then two of
 // the compositions mixed into one animated layer that no longer reopens.
 import { check, shot, until } from '../lib.mjs';
 import { animatedWebp, checkWebp } from './webp.mjs';
-import { blank, boardArea, centre, drag, layerNames, pane, tool, toHome } from './setup.mjs';
+import { blank, boardArea, centre, drag, layerNames, pane, rows, toHome, tool } from './setup.mjs';
 
 const trail = app => app.getByRole('navigation', { name: 'Niveaux' });
 const depth = async app => ((await trail(app).count()) ? await trail(app).locator('li').count() : 1);
-const rows = app => app.locator('.draw-layer');
 const asks = p => p.frame.getByRole('alertdialog').or(p.frame.getByRole('dialog'));
 
 /** The « ⋯ » of the row `row`, the entry `name` clicked. */

@@ -6,7 +6,7 @@
 // closed validated or not; the choices and the gradient answered at the keyboard; two polls open at once; a 2D
 // gradient of 8 long propositions in a panel 360 px wide.
 import { check, shot, until } from '../lib.mjs';
-import { inside, overflows, scheme } from '../run/helpers.mjs';
+import { inside, overflows, scheme } from '../page.mjs';
 import { connectAs } from '../socket.mjs';
 import { pollTools } from './tools.mjs';
 

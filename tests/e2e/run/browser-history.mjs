@@ -6,7 +6,7 @@
 // entry of the site's link (an address opened, Précédent, Suivant: a frame made again, none). A narrow panel (360 px,
 // the same device: the stack found again): the bar fits. Light and dark.
 import { SITES, check, shot, until } from '../lib.mjs';
-import { closeSmall, inside, overflows, say, scheme } from './helpers.mjs';
+import { closeSmall, inside, overflows, say, scheme } from '../page.mjs';
 
 const usable = async button => (await button.getAttribute('aria-disabled')) !== 'true';
 

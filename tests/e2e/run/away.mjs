@@ -2,7 +2,7 @@
 // same text the icon's label for screen readers), and a 20-letter wide pseudo (the name is cut, the icon and its
 // tooltip stay visible, inside the panel), at the usual panel width and at the narrowest one (360 px).
 import { check, shot, until } from '../lib.mjs';
-import { tipSaying } from './helpers.mjs';
+import { tipSaying } from '../page.mjs';
 
 const HOUR = 3_600_000;
 // « Absence : 5 h », and for the host's eyes the hint of /hote after it

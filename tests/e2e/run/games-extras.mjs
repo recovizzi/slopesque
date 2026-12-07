@@ -2,7 +2,7 @@
 // la roue », a round of the Demi-disque in the Amphithéâtre, the scores reset by the host. Run after games() (B hosts,
 // the wheel Pizza / Sushi drawn).
 import { check, shot, until } from '../lib.mjs';
-import { say } from './helpers.mjs';
+import { say } from '../page.mjs';
 
 const text = loc => loc.textContent().catch(() => '');
 

@@ -2,7 +2,7 @@
 // « Gérer » (no ✕: openspec add-stickers-app), the room's emoji in « Personnalisé » and as a reaction, a picture
 // dropped on the chat, a profile photo removed then added again. Run after pictures() (a sticker, :super_chat: and A's photo exist).
 import { check, until } from '../lib.mjs';
-import { png } from './helpers.mjs';
+import { png } from '../page.mjs';
 
 const plus = frame => frame.locator('[aria-label="Fichier, sticker, GIF, emoji"]');
 

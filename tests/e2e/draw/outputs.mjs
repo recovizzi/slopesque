@@ -1,4 +1,4 @@
-// The export window's outputs (tasks 3.8): a drawing sent to the chat and read by Hugo, added to the room's stickers and
+// The export window's outputs: a drawing sent to the chat and read by Hugo, added to the room's stickers and
 // to its emoji (the counts on the cards move, Hugo's lists get them). Léa draws; Hugo's panel shows the chat.
 import { check, shot, until } from '../lib.mjs';
 import { blank, boardArea, centre, drag, tool, toHome } from './setup.mjs';

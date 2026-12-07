@@ -5,7 +5,7 @@
 // The full date is the library's tooltip (hovered, or focused with Tab; inside the panel at 360 px too), and the
 // screen reader's description of the time.
 import { check, shot, until } from '../lib.mjs';
-import { closeSmall, smallPanel, tipOf, tipSaying } from './helpers.mjs';
+import { closeSmall, smallPanel, tipOf, tipSaying } from '../page.mjs';
 
 const DRAFT = 'à tout à l’heure, brouillon'; // chat.mjs's draft, sent by B
 

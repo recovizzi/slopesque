@@ -2,7 +2,7 @@
 // site playing: the player comes in the header and stays whole inside it, « Ce qui joue » and the volume's gauge inside
 // the panel. Light and dark. The small panel closed after (B's usual one in front again, its app still open).
 import { check, until } from '../lib.mjs';
-import { inside, overflows } from './helpers.mjs';
+import { inside, overflows } from '../page.mjs';
 import { both, phaseOf, playSite } from './sound-site.mjs';
 
 export async function soundNarrow({ B, b }) {

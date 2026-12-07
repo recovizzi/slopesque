@@ -1,12 +1,11 @@
-// The retour of 2026-12-06 (3) (openspec add-draw-motion M17, décision 27): « Faire évoluer » makes the layer visible
+// Evolving a layer (openspec add-draw-motion): « Faire évoluer » makes the layer visible
 // all its evolution — a rectangle drawn with the scope « Image » on frame 3 of 5 (visible there only), the frames 3 to
 // 5 chosen, « Faire évoluer »: its span now covers frames 3 to 5.
 import { check, shot, until } from '../lib.mjs';
 import { scopeTo } from './animation.mjs';
-import { fiveFrames, rectangle } from './round4.mjs';
-import { toHome } from './setup.mjs';
-
-const strip = app => app.getByRole('region', { name: 'Frise des images' });
+import { rectangle } from './layers-panel.mjs';
+import { fiveFrames } from './strip-keys.mjs';
+import { strip, toHome } from './setup.mjs';
 
 export async function evolveVisible(p) {
   const app = await fiveFrames(p);

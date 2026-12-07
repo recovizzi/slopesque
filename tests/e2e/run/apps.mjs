@@ -7,7 +7,7 @@
 // mentions A while A is in an app: a red dot on Salon. Light and dark. Run after effects() (the Chat activity, B hosts).
 import { check, shot, until } from '../lib.mjs';
 import { appPoll } from './apps-poll.mjs';
-import { inside, mention, overflows, scheme, tipSaying } from './helpers.mjs';
+import { inside, mention, overflows, scheme, tipSaying } from '../page.mjs';
 
 const ids = frame =>
   frame.locator('.app-open .app-bubble:not(.is-leaving)').evaluateAll(els => els.map(e => e.dataset.flip).join(' '));

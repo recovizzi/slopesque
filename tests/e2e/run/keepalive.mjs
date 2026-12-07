@@ -11,10 +11,9 @@ import path from 'node:path';
 import { PNG } from 'pngjs';
 import { OUT, check, until } from '../lib.mjs';
 import { closeBrowser } from './browser.mjs';
-import { say, scheme } from './helpers.mjs';
+import { say, scheme } from '../page.mjs';
 import { both, playSite } from './sound-site.mjs';
 
-const PANEL = 'app/index.html?embed';
 const DELAY = 8000;
 
 export async function keepAlive({ B, a, b }) {
@@ -108,7 +107,7 @@ export async function keepAlive({ B, a, b }) {
 
   // opened again by the icon: the same panel, the tone further on, no note, the badge cleared, B back
   const t2 = await site.evaluate(() => document.getElementById('tone').currentTime);
-  const frame = await icon(B, b.page, b.frame);
+  const frame = await B.clickIcon(b.page, { same: b.frame });
   check(
     frame === b.frame && (await host()) === 'block' && (await speaking()) === 1,
     'keep-alive: opened again by the icon: the same panel, shown, the tone playing',
@@ -142,7 +141,7 @@ export async function keepAlive({ B, a, b }) {
   check(await until(async () => (await tabTitle()) === name), 'keep-alive: unloaded, the icon as it was');
 
   // the Navigateur closed (its source gone), then the panel closed: unloaded at once
-  b.frame = await icon(B, b.page, null, b.frame);
+  b.frame = await B.clickIcon(b.page, { same: null, gone: b.frame });
   // the Navigateur found again with the panel, on the test site: its tone started again
   const go = b.frame.locator('.app-pane[data-app="web"]').frameLocator('iframe.browser-frame').locator('#go');
   await until(async () => {
@@ -159,30 +158,8 @@ export async function keepAlive({ B, a, b }) {
 
   // as found: the panel open, B dark, no app open; the delay as published
   await B.sw.evaluate(key => chrome.storage.local.remove(key), 'slp-dev-keep-ms');
-  b.frame = await icon(B, b.page, null, b.frame);
+  b.frame = await B.clickIcon(b.page, { same: null, gone: b.frame });
   await scheme(b, 'dark');
-}
-
-/** The icon clicked (panel.js in the tab of `page`, as background.js does): the panel's frame, once there — `same`, the
- *  hidden panel's shown again; else a new one, never `gone` (a frame removed may stay listed by Playwright a while). */
-async function icon(B, page, same = null, gone = null) {
-  await page.bringToFront();
-  await B.sw.evaluate(async url => {
-    const [t] = await chrome.tabs.query({ url });
-    await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['panel.js'] });
-  }, page.url());
-  let frame = null;
-  await until(
-    async () =>
-      !!(frame = page
-        .frames()
-        .find(f => f.url().includes(PANEL) && (same ? f === same : f !== gone && !f.isDetached()))),
-    10000,
-  );
-  if (!frame) throw new Error('the panel did not open again');
-  await frame.waitForSelector('#app header');
-  await page.waitForTimeout(800); // headless Chromium drops clicks sent to a just-created extension frame
-  return frame;
 }
 
 /** The icon with its note as the browser was given it, at 16 px (1×, then 8×) and 32 px (1×, then 8×), on a light

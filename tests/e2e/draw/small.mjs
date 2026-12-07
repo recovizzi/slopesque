@@ -1,7 +1,7 @@
 // The editor in a narrow panel (360 px) and a low one (420 px high): nothing wider than the panel, the controls whole
 // inside it, the layers in their pill; a rectangle can still be drawn.
 import { check, shot, until } from '../lib.mjs';
-import { inside, overflows } from '../run/helpers.mjs';
+import { inside, overflows } from '../page.mjs';
 import { contrastOverWhite, optionBars, smoothing } from './options.mjs';
 import { blank, boardArea, centre, drag, openApp, tool, toHome } from './setup.mjs';
 

@@ -1,6 +1,6 @@
 // The colour emoji font of the test browsers (Noto Color Emoji, downloaded once into tests/e2e/.cache/fonts/, git-ignored),
-// given to a browser through fontconfig: the same emoji in every screenshot, whatever the host has. lib.mjs downloads
-// it for the e2e suites; kit.mjs and the visual tool use it too, and download it when it is missing.
+// given to a browser through fontconfig: the same emoji in every screenshot, whatever the host has. The e2e suites (player.mjs), kit.mjs
+// and the visual tool use it, and download it when it is missing.
 import fs from 'node:fs';
 import path from 'node:path';
 

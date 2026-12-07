@@ -1,10 +1,10 @@
-// Jalon 9: the Extension tab, then a server restart during a round of the Demi-disque, presence.
+// The Extension tab, then a server restart during a round of the Demi-disque, presence.
 import { admin, check, shot, startServer, stopServer, until } from '../lib.mjs';
-import { say } from './helpers.mjs';
+import { say } from '../page.mjs';
 import { awayChecks } from './away.mjs';
 
 export async function restart({ A, a, b, key }) {
-  // ---- jalon 9: the shortcut, shown in the Extension tab; « Rester ouvert sur toutes les pages » off by default
+  // ---- the shortcut, shown in the Extension tab; « Rester ouvert sur toutes les pages » off by default
   check(
     (await A.sw.evaluate(() => chrome.commands.getAll())).some(c => c.name === 'toggle-panel'),
     'extension: the « toggle-panel » command exists',

@@ -2,9 +2,10 @@
 // the Sondage app and sends it into the chat, answered there, closed, its results there. Choices with pictures (image,
 // sticker, GIF), free answers (secret results), gradient 1D (2 ends), gradient 2D (3 and 8 corners), closed when
 // everyone answered or by its author; then polls posted by Léa, not the host, through `poll:post` itself; then a poll
-// answered in a panel 360 px wide. Run after run.mjs (`pnpm e2e`), on the same port.
-import { admin, failures, startServer, stopServer } from './lib.mjs';
-import { png } from './run/helpers.mjs';
+// answered in a panel 360 px wide. Independent of the other suites.
+import { startServer } from './lib.mjs';
+import { createRoom, finish } from './room.mjs';
+import { png } from './page.mjs';
 import { picturePolls, freePolls } from './polls/choices.mjs';
 import { chatGif } from './polls/gif.mjs';
 import { appPolls } from './polls/app.mjs';
@@ -13,7 +14,7 @@ import { narrowPoll } from './polls/narrow.mjs';
 import { openPlayers } from './polls/setup.mjs';
 
 await startServer();
-const key = admin('rooms:create', '--name', 'Sondages (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
+const key = createRoom('Sondages (e2e)');
 
 const { H, G, h, g } = await openPlayers(key);
 await chatGif({ h, g });
@@ -25,8 +26,4 @@ await gradient8({ h, g });
 await appPolls({ G, H, h, g, key });
 await narrowPoll({ H, h, g });
 
-await H.close();
-await G.close();
-await stopServer();
-console.log(failures() ? `\n${failures()} échec(s).` : '\nTout est bon.');
-process.exit(failures() ? 1 : 0);
+await finish(H, G);

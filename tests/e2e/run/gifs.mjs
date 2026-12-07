@@ -6,7 +6,7 @@
 // GIF sent reaches B. A's window has no recent GIF yet: it opens on Tendances.
 import { check, SERVER, until } from '../lib.mjs';
 import { redisMonitor } from '../redis.mjs';
-import { say } from './helpers.mjs';
+import { say } from '../page.mjs';
 
 // an answer: up to three providers in the server's chain, 5 s each at most (gif.service.ts), and the round trip
 const ANSWER = 3 * 5000 + 3000;

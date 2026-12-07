@@ -2,7 +2,7 @@
 // reaction added to the last message, seen at the usual width and in a second panel 360 px wide, in light (A) and
 // dark (B). Each panel is at the bottom first, as a reader who follows.
 import { check, shot, until } from '../lib.mjs';
-import { atBottom, closeSmall, say, smallPanel, toBottom } from './helpers.mjs';
+import { atBottom, closeSmall, say, smallPanel, toBottom } from '../page.mjs';
 
 /** `who` double-clicks the message holding `text` (its quick reaction); each panel of `seen` at its bottom after. */
 async function reactLast(who, seen, text, label) {

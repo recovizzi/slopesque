@@ -1,4 +1,4 @@
-// The drawing tools (openspec add-draw-app, tasks 2.23): the brush's strokes go into « Encre 1 », Maj makes « Encre 2 »;
+// The drawing tools (openspec add-draw-app): the brush's strokes go into « Encre 1 », Maj makes « Encre 2 »;
 // Points: a node dragged then Ctrl+Z puts it back; a text written in a font. The eraser and « Restaurer » are in
 // eraser.mjs, mixing in mix.mjs.
 import { check, shot, until } from '../lib.mjs';

@@ -1,4 +1,4 @@
-// A sound never put in the page (openspec add-sound-player, « Son des sites du Navigateur »; SON-005), in B's panel
+// A sound never put in the page (openspec add-sound-player, « Son des sites du Navigateur »), in B's panel
 // (the access to every site given): the site makes a `new Audio()`, gives it `autoplay` then its `src` and never calls
 // play() nor puts it in the page (Deezer's player) — a source of the player, listed with the page's title, the player
 // in after 3 s; the site pauses it: the source stays, paused, and the player's Lecture resumes it (no gesture in the

@@ -1,18 +1,23 @@
-// The evolution's finer steps (add-draw-motion tasks 9.1 and 9.3): a rectangle that evolves — its rotation's sense and
+// The evolution's finer steps (add-draw-motion): a rectangle that evolves — its rotation's sense and
 // turns (the banner's « Amorti » menu, each choice a step, Annuler takes the last back), the animated WebP of the
 // evolution —, then « Toutes » with « Aller-retour » (the strip: 10 frames become 18, the return added as a third
 // step, the last frame the 2nd one's picture again (the loop). And a span handle dragged on the layer's bar.
 import { check, shot, until } from '../lib.mjs';
 import { scopeTo } from './animation.mjs';
 import { animatedWebp, checkWebp } from './webp.mjs';
-import { blank, boardArea, centre, differ, drag, grab, pane, tool, toHome } from './setup.mjs';
-
-const strip = app => app.getByRole('region', { name: 'Frise des images' });
-const counter = app =>
-  strip(app)
-    .locator('.draw-strip-count')
-    .innerText()
-    .then(t => t.replace(/\s+/g, ' ').trim());
+import {
+  animatedProject,
+  blank,
+  boardArea,
+  centre,
+  counter,
+  differ,
+  drag,
+  grab,
+  strip,
+  toHome,
+  tool,
+} from './setup.mjs';
 
 /** A rectangle drawn on a Sticker page, then « Faire évoluer »; the editor on the Fin, the rectangle moved 100 px. */
 export async function evolvedRectangle(p) {
@@ -140,13 +145,7 @@ export async function evolutionMore(p) {
 /** An animated project of 5 frames, a rectangle on it; the span's end handle dragged to the 3rd frame, then Annuler. */
 export async function spanHandle(p) {
   const f = p.frame,
-    app = pane(f);
-  await app.getByRole('button', { name: /^Page vide/ }).click();
-  const dialog = f.getByRole('dialog');
-  await dialog.getByRole('switch', { name: 'Animation' }).click();
-  await dialog.getByRole('button', { name: 'Créer', exact: true }).click();
-  await strip(app).waitFor({ timeout: 15000 });
-  await p.page.waitForTimeout(500);
+    app = await animatedProject(p);
   for (let i = 0; i < 4; i++) {
     await strip(app).getByRole('button', { name: 'Actions sur les images' }).click();
     await f.getByRole('menuitem', { name: /^Dupliquer/ }).click();

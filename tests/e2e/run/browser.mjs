@@ -11,7 +11,7 @@
 import { SITES, check, shot, until } from '../lib.mjs';
 import { bypassRuleGone, bypassRuleIn, noSitesCard, refusedAndHttp, search } from './browser-bypass.mjs';
 import { backForward } from './browser-history.mjs';
-import { say, scheme } from './helpers.mjs';
+import { say, scheme } from '../page.mjs';
 
 const rail = frame => frame.locator('.app-rail');
 export async function openBrowser(frame) {

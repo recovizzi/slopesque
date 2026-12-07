@@ -1,9 +1,9 @@
-// Jalon 4: commands (only those serving here: /hote refused while the host is here, /kick outside a card round — openspec
+// Commands (only those serving here: /hote refused while the host is here, /kick outside a card round — openspec
 // update-chat-commands, decision 10), the role given, the window on a game written without its number (decision 12),
 // a vote accepted that carries the game's number of players, social credit.
 import { check, shot, until } from '../lib.mjs';
 import { activityWindow } from './activity-window.mjs';
-import { say } from './helpers.mjs';
+import { say } from '../page.mjs';
 import { fieldValue } from '../field.mjs';
 
 const note = frame =>
@@ -13,7 +13,7 @@ const note = frame =>
     .catch(() => '');
 
 export async function commands({ A, a, b }) {
-  // ---- jalon 4: commands, votes, social credit
+  // ---- commands, votes, social credit
   await b.frame.locator('[data-name="text"]').fill('/');
   const listed = () => b.frame.locator('.emoji-suggest li .sg-code').allTextContents();
   check(

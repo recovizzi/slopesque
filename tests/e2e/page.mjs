@@ -1,7 +1,7 @@
 // Helpers shared by the steps of the end-to-end run: a generated picture, a message sent, a file chosen in the chat menu,
 // the library's tooltip read, the chat's bottom, a second panel at 360 px, what overflows a narrow panel.
-import { check, until } from '../lib.mjs';
-import { fieldState, fieldValue } from '../field.mjs';
+import { check, until } from './lib.mjs';
+import { fieldState, fieldValue } from './field.mjs';
 
 export const png = async (frame, w, h, color) =>
   Buffer.from(

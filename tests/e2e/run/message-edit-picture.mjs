@@ -5,7 +5,7 @@
 // bar's ✕ in view —, put back, then taken off again and sent: B sees « Image retirée (modifié à …) »
 // in its place, and his reply's quote says « Image retirée »; nothing left to edit. Captures, 360 px included.
 import { check, shot, until } from '../lib.mjs';
-import { chooseFile, png, say, tipSaying } from './helpers.mjs';
+import { chooseFile, png, say, tipSaying } from '../page.mjs';
 import { fieldValue } from '../field.mjs';
 
 const text = loc => loc.textContent().catch(() => '');

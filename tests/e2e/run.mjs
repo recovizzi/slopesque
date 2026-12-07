@@ -1,5 +1,5 @@
 // End-to-end: two players with the real extension, the real server and its services (`pnpm services:up`, `pnpm build`).
-// The steps (one file per milestone, in `run/`) are run in order, the players and pages passed explicitly.
+// The steps (one file per subject, in `run/`) are run in order, the players and pages passed explicitly.
 import { admin, failures, prepareShots, startServer, stopServer } from './lib.mjs';
 import { appsCommand } from './run/apps-command.mjs';
 import { apps } from './run/apps.mjs';

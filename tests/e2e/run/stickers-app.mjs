@@ -8,7 +8,7 @@
 import { fieldValue } from '../field.mjs';
 import { check, shot, until } from '../lib.mjs';
 import { emojiField } from './emoji-field.mjs';
-import { png, scheme } from './helpers.mjs';
+import { png, scheme } from '../page.mjs';
 import { removals } from './stickers-app-remove.mjs';
 
 const rail = frame => frame.locator('.app-rail');

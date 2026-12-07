@@ -7,7 +7,7 @@
 // text one line, its padding the same on both sides); a corner's handle is a small dark dot. Captures: the three
 // pictures, the handles, the info box with and without text.
 import { check, shot, until } from '../lib.mjs';
-import { chooseFile, png, say } from './helpers.mjs';
+import { chooseFile, png, say } from '../page.mjs';
 
 const box = (frame, sel) =>
   frame

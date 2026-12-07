@@ -5,8 +5,9 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT, check, shot, until } from '../lib.mjs';
-import { png } from '../run/helpers.mjs';
-import { both, dropFile, narrow, openApp, pane, toRoom } from './setup.mjs';
+import { png } from '../page.mjs';
+import { toRoom } from '../apps.mjs';
+import { both, dropFile, narrow, openApp, pane } from './setup.mjs';
 
 const GIF = readFileSync(path.join(ROOT, 'apps/server/test/fixtures/blink.gif')); // 64 × 192, 4 pictures
 const art = (app, name) => app.locator(`.dk-item button[aria-label^="${name}"] svg.has-art`);

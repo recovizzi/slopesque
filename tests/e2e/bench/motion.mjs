@@ -1,4 +1,4 @@
-// The playback benchmark (add-draw-motion design.md § 13, tasks 8.8): in Chromium, the drawing lab (?draw-lab) of the
+// The playback benchmark (add-draw-motion): in Chromium, the drawing lab (?draw-lab) of the
 // web app built in its kit mode (`vite build --mode kit`: React in production, as in the extension; served from the
 // disk, as kit.mjs does) — or of a Vite dev server (`--dev <url>`: React's development build, much slower) —, the
 // editor on a document of 800 × 800 px, 150 frames of 100 ms, three
@@ -13,17 +13,12 @@
 // - the compositions' cache (pixels, pictures) after each pass;
 // - the export as an animated WebP (the handle's `animation`, its long side 800 px), its time and size.
 // Usage: node bench/motion.mjs [--no-build] [--dev http://localhost:24040] [--runs 1] [--frames 150] [--dpr 1]
-// (--dpr: the screen's density; --no-build: the last build, tests/e2e/node_modules/.cache/bench/). Prints a JSON report.
-import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
-import path from 'node:path';
+// (--dpr: the screen's density; --no-build: the last build, tests/e2e/.cache/kit/). Prints a JSON report.
 import { chromium } from 'playwright';
+import { KIT_DIST, buildKit, serveDist } from '../visual/kit-build.mjs';
 import { benchDocument } from './scenes.mjs';
 
-const ROOT = path.resolve(import.meta.dirname, '../../..');
-const DIST = path.join(ROOT, 'tests/e2e/node_modules/.cache/bench'); // out of the lint's way
 const ORIGIN = 'http://bench.test';
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -110,23 +105,13 @@ function play(n) {
 }
 
 if (!DEV && !process.argv.includes('--no-build')) {
-  const run = (...a) => execFileSync('pnpm', a, { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
-  run('--filter', '@slopesque/web^...', 'build'); // the packages it imports
-  run('--filter', '@slopesque/web', 'exec', 'vite', 'build', '--mode', 'kit', '--outDir', DIST, '--emptyOutDir');
+  buildKit();
 }
 const URL = DEV ?? ORIGIN;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1000, height: 760 }, deviceScaleFactor: DPR });
 page.on('pageerror', e => console.error('pageerror:', e.message));
-if (!DEV)
-  await page.route('**/*', r => {
-    const url = new globalThis.URL(r.request().url());
-    if (url.origin !== ORIGIN) return r.abort();
-    const file = path.join(DIST, url.pathname === '/' ? 'index.html' : url.pathname);
-    if (!file.startsWith(DIST) || !fs.existsSync(file)) return r.fulfill({ status: 404 });
-    const type = TYPES[path.extname(file)] ?? 'application/octet-stream';
-    return r.fulfill({ body: fs.readFileSync(file), contentType: type });
-  });
+if (!DEV) await serveDist(page, KIT_DIST, ORIGIN);
 await page.addInitScript(instrument);
 await page.goto(`${URL}/${DEV ? '' : 'index.html'}?draw-lab&theme=dark`);
 await page.waitForFunction(() => window.drawLab);

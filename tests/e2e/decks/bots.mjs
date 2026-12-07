@@ -4,8 +4,9 @@
 // dragged to the top by its grip, then the set on the felt (its first three names). Hugo, the host, picks it in
 // « Partie » (its names scrolling on hover); the robots of the next deal wear its names. Light and dark, 360 px.
 import { check, shot, until } from '../lib.mjs';
-import { scheme } from '../run/helpers.mjs';
-import { both, narrow, openApp, pane, toRoom } from './setup.mjs';
+import { scheme } from '../page.mjs';
+import { toRoom } from '../apps.mjs';
+import { both, narrow, openApp, pane } from './setup.mjs';
 
 export const PIRATES = [
   'Barbe-Noire',

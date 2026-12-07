@@ -3,7 +3,7 @@
 // and dragged (the chat follows the pointer, even out of the chat, until it is let go), a press on the track (a
 // page); then the settings drawer, its body under the same bar.
 import { check, shot, until } from '../lib.mjs';
-import { closeSmall, smallPanel } from './helpers.mjs';
+import { closeSmall, smallPanel } from '../page.mjs';
 
 /** Where the chat's parts are: its list's box and sizes, its first lines', the field's. */
 const layout = frame =>

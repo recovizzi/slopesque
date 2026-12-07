@@ -3,7 +3,7 @@
 // the line « Hugo a supprimé l'emoji :pfiou: » keeps the name as text —, then the sticker Léa sent: « Sticker plus
 // disponible » in its message. At 360 px (B, a second panel): the grid, a sheet, a confirmation. Both close the app.
 import { check, shot, until } from '../lib.mjs';
-import { scheme } from './helpers.mjs';
+import { scheme } from '../page.mjs';
 
 const rail = frame => frame.locator('.app-rail');
 const pane = frame => frame.locator('.app-pane[data-app="stickers"]');

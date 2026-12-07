@@ -1,7 +1,8 @@
-// Jalon 2: first launch, a room made by the admin, text chat (link, reply, reaction), presence; the draft kept.
+// First launch, a room made by the admin, text chat (link, reply, reaction), presence; the draft kept.
 import { SERVER, check, player, shot, until } from '../lib.mjs';
-import { say } from './helpers.mjs';
+import { say } from '../page.mjs';
 import { fieldValue } from '../field.mjs';
+import { joinFromList } from '../room.mjs';
 
 async function enter(p, name, key) {
   const { page, frame } = await p.open();
@@ -25,16 +26,7 @@ async function enter(p, name, key) {
   await welcome.getByRole('button', { name: 'Continuer avec ce code' }).click();
   await frame.getByText('Aucun salon').waitFor();
   check(true, `${name}: no room yet: « Aucun salon »`);
-  await frame.getByRole('button', { name: 'Choisir un salon' }).click();
-  await frame.getByRole('button', { name: '+ Ajouter' }).click();
-  await frame.locator('[name="roomKey"]').fill(key.toLowerCase().replace('-', ' '));
-  await frame.locator('.modal').getByRole('button', { name: 'Ajouter' }).click();
-  await frame.locator('.room-row', { hasText: key }).getByRole('button', { name: 'Rejoindre' }).click();
-  await frame.locator('.chat-stage .chat').waitFor();
-  await frame
-    .locator('.backdrop')
-    .click({ force: true })
-    .catch(() => {});
+  await joinFromList(frame, key, key.toLowerCase().replace('-', ' '));
   // a pseudo, so the chat says who is who
   await frame.locator('.bar .avatar').click();
   check(

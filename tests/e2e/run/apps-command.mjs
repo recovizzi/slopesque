@@ -2,7 +2,7 @@
 // bubble does, `/apps sondage` opens the Sondage app directly; a « Bientôt » app is said, not opened. Run in the Chat,
 // no app open, the launcher closed; leaves it so.
 import { check, shot, until } from '../lib.mjs';
-import { say } from './helpers.mjs';
+import { say } from '../page.mjs';
 
 export async function appsCommand({ a }) {
   const f = a.frame;

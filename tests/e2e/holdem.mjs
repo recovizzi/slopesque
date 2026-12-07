@@ -1,31 +1,17 @@
 // End-to-end, the Texas Hold'em in the extension's panel (openspec: card-games, Texas Hold'em): one player and robots
 // at a human pace. My two cards only, the button and the blinds, the betting bar (its sizes say the amounts), the
 // board turned over, the showdown, the rules with the hands drawn, the host ends the game: places and points.
-// Run after run.mjs (`pnpm e2e`), on the same port.
+// Independent of the other suites (`pnpm e2e` runs them one after the other).
 // The robots at the real pace (the default 900 ms): the server's pauses then last as long as the table's animations
 // (× ROBOT_DELAY_MS / 900); faster, the table falls behind and goes on to the next hand without showing who took the pot.
-process.env.ROBOT_DELAY_MS ??= '900';
-const { admin, check, failures, onTop, player, shot, shown, startServer, stopServer, until } =
-  await import('./lib.mjs');
-const { refusedToast } = await import('./cards/toast.mjs');
-const { checkSides, takeSeatAgain } = await import('./cards/seating.mjs');
+import { check, onTop, shot, shown, startServer, until } from './lib.mjs';
+import { createRoom, finish, openSolo } from './room.mjs';
+import { refusedToast } from './cards/toast.mjs';
+import { checkSides, takeSeatAgain } from './cards/seating.mjs';
 
-await startServer();
-const key = admin('rooms:create', '--name', 'Poker (e2e)').match(/[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
-const A = await player('dark');
-const { page, frame } = await A.open();
-await frame.locator('.room-card.welcome').waitFor();
-await frame.getByRole('button', { name: 'Continuer avec ce code' }).click();
-await frame.getByRole('button', { name: 'Choisir un salon' }).click();
-await frame.getByRole('button', { name: '+ Ajouter' }).click();
-await frame.locator('[name="roomKey"]').fill(key);
-await frame.locator('.modal').getByRole('button', { name: 'Ajouter' }).click();
-await frame.locator('.room-row', { hasText: key }).getByRole('button', { name: 'Rejoindre' }).click();
-await frame.locator('.chat-stage .chat').waitFor();
-await frame
-  .locator('.backdrop')
-  .click({ force: true })
-  .catch(() => {});
+await startServer({ robotDelay: 900 });
+const key = createRoom('Poker (e2e)');
+const { A, page, frame } = await openSolo(key, 'dark');
 
 // /activity cartes holdem 4 (a number written: at once, no window), 1 000 chips
 await frame.locator('[data-name="text"]').fill('/activity cartes holdem 4');
@@ -211,7 +197,4 @@ check(
 await shown(frame, '.cg-overlay');
 await shot(page, '35-holdem-end');
 
-await A.close();
-await stopServer();
-console.log(failures() ? `\n${failures()} échec(s).` : '\nTout est bon.');
-process.exit(failures() ? 1 : 0);
+await finish(A);

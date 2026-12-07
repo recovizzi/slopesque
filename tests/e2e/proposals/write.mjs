@@ -2,10 +2,11 @@
 // the toast, the card live at Hugo's, the red dot on the app's bubble while he is in the room, the chat line and its
 // mention, the click on it that reads the proposition.
 import { check, shot, until } from '../lib.mjs';
-import { card, closeReader, openApp, pane, publish, text, toRoom, write } from './setup.mjs';
+import { toRoom } from '../apps.mjs';
+import { card, closeReader, openApp, pane, publish, text, write } from './setup.mjs';
 
 export const P1 = 'Des tapis de table au choix';
-export const P1_BODY = 'Le feutre vert, c’est bien, mais on pourrait choisir le tapis comme les dos de cartes.';
+const P1_BODY = 'Le feutre vert, c’est bien, mais on pourrait choisir le tapis comme les dos de cartes.';
 
 export async function emptyState({ h }) {
   await openApp(h.frame);

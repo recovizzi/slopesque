@@ -1,19 +1,5 @@
-// The two players of the Propositions run (Hugo, the host, and Léa) and the steps they share: the app opened, the
-// proposition written, its crowns.
-import { check, player, until } from '../lib.mjs';
-import { enter } from '../decks/setup.mjs';
-
-export async function openPlayers(key) {
-  const H = await player('light'),
-    G = await player('light');
-  const h = await enter(H, 'Hugo', key);
-  const g = await enter(G, 'Léa', key);
-  check(
-    await until(async () => (await h.frame.locator('.person').count()) === 2),
-    'proposals: two players in the room',
-  );
-  return { H, G, h, g };
-}
+// The steps the Propositions run shares: the app opened, a proposition written, its crowns.
+import { launch } from '../apps.mjs';
 
 export const pane = frame => frame.locator('.app-pane[data-app="proposals"]');
 export const card = (frame, title) => pane(frame).locator('.proposal-card', { hasText: title });
@@ -22,21 +8,9 @@ export const text = loc => loc.textContent().catch(() => '');
 
 /** The app opened from the launcher, or brought back from the rail when it is already open. */
 export async function openApp(frame) {
-  const onRail = frame.locator('.app-rail').getByRole('button', { name: /^Propositions/ });
-  if (await onRail.count()) await onRail.click();
-  else {
-    await frame.locator('.app-rail').getByRole('button', { name: 'Applications', exact: true }).click();
-    await frame.locator('.launcher').getByRole('button', { name: 'Propositions', exact: true }).click();
-  }
+  await launch(frame, 'Propositions');
   await pane(frame).locator('.proposal-app, .empty-state').first().waitFor({ timeout: 15000 });
 }
-/** Back to the room (the app stays open). */
-export const toRoom = frame =>
-  frame
-    .locator('.app-rail')
-    .getByRole('button', { name: /^Salon/ })
-    .click();
-
 /** « Nouvelle proposition » opened (unless the editor is), the title and the body typed, then `@name` taken from the suggestions. */
 export async function write(frame, title, body, mentioned) {
   const app = pane(frame);

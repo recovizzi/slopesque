@@ -1,4 +1,4 @@
-// The animated WebP of what is open (add-draw-motion, 9.3): the export window's « Télécharger » card, « WebP animé »,
+// The animated WebP of what is open (add-draw-motion): the export window's « Télécharger » card, « WebP animé »,
 // downloaded; its bytes read (VP8X animated flag, ANIM, one ANMF per frame) and decoded frame by frame by the panel's
 // browser. The window is closed again.
 import fs from 'node:fs';

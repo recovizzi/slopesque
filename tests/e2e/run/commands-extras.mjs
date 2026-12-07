@@ -2,7 +2,7 @@
 // isn't the host (a vote, refused on a tie), a credit taken back (−), never to oneself, reset by the admin console. B
 // hosts since A gave the role (commands).
 import { admin, check, until } from '../lib.mjs';
-import { say } from './helpers.mjs';
+import { say } from '../page.mjs';
 
 export async function commandsExtras({ a, b, key }) {
   // ---- A (not the host) asks for the Roulette, written out: a vote, not the activity
