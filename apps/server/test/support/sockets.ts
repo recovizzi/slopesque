@@ -11,6 +11,8 @@ export const EXTENSION_VERSION = '0.1.0';
 export const ACK_MS = 8_000,
   EVENT_MS = 10_000,
   START_MS = 25_000;
+/** The console is a process of its own (the whole application started): an event awaited across it waits this long. */
+export const CONSOLE_MS = 25_000;
 
 /** A code the server accepts whatever the draw (`newCode()` sometimes draws one it refuses). */
 export function strongCode() {

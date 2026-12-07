@@ -4,7 +4,7 @@
 // images of the `proposal` usage kept while shown and freed after (the sweep: `purge:run`), the admin console.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { mentionsMe, type MessageView, type ProposalEvent, type ProposalView } from '@slopesque/shared';
-import { ask, dbUp, fakeIp, nextEvent, startServer, type Server } from './support/server.js';
+import { ask, CONSOLE_MS, dbUp, fakeIp, nextEvent, startServer, type Server } from './support/server.js';
 import { sticker, upload } from './support/media.js';
 import { at, doc, media, p, t } from './support/richtext-fixtures.js';
 import { proposals } from './support/proposals.js';
@@ -177,8 +177,8 @@ describe.skipIf(!dbUp)('Propositions: the chat line, the window, the images, the
     expect(listed).toContain('1 avis');
     expect(await srv.admin('proposals:delete', String(id))).toContain('Annulé.'); // no terminal, no --yes
     expect(await sql()`select 1 from proposals where id = ${id}`).toHaveLength(1);
-    const removed = nextProposal(max.s, isRemoved(id)),
-      lineGone = nextEvent(max.s, 'message-removed');
+    const removed = nextProposal(max.s, isRemoved(id), CONSOLE_MS), // the events come from the console's deletion
+      lineGone = nextEvent(max.s, 'message-removed', () => true, CONSOLE_MS);
     expect(await srv.admin('proposals:delete', String(id), '--yes')).toContain('Proposition supprimée');
     await removed;
     await lineGone;

@@ -39,7 +39,7 @@ export function proposals(server: () => Server) {
   }
 
   /** The first `proposal` event `pick` accepts. */
-  const nextProposal = <T extends ProposalEvent>(s: Socket, pick: (e: ProposalEvent) => e is T) =>
+  const nextProposal = <T extends ProposalEvent>(s: Socket, pick: (e: ProposalEvent) => e is T, ms = EVENT_MS) =>
     new Promise<T>((res, rej) => {
       const on = (e: ProposalEvent) => {
         if (!pick(e)) return;
@@ -49,8 +49,8 @@ export function proposals(server: () => Server) {
       };
       const timer = setTimeout(() => {
         s.off('proposal', on);
-        rej(new Error(`no matching "proposal" event within ${EVENT_MS} ms`));
-      }, EVENT_MS);
+        rej(new Error(`no matching "proposal" event within ${ms} ms`));
+      }, ms);
       s.on('proposal', on);
     });
 
