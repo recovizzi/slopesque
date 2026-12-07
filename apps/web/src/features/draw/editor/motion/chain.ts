@@ -4,6 +4,7 @@
 // passage takes the last ease chosen.
 import { chainMotion, chainRefusal, type Id } from '@slopesque/draw';
 import { refusalReason } from '../overlay/refusals';
+import { goToFrame } from '../anim/selection';
 import { levelDoc } from '../store/levels';
 import type { EditorState, EditorStore } from '../store/state';
 
@@ -24,6 +25,6 @@ export function answerChain(store: EditorStore, count: number | null): boolean {
   if (!ask || count === null) return false;
   const r = chainMotion(levelDoc(s), ask.layer, count, s.lastEase, s.profile);
   if (!s.apply(r, { on: 'level', select: [ask.layer] }) || !r.ok || !r.end) return false;
-  store.getState().set({ frame: r.end, frameKeys: { a: r.end, b: r.end }, playing: false });
+  goToFrame(store, r.end);
   return true;
 }

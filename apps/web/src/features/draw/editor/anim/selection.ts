@@ -5,7 +5,8 @@
 // plays, one does not select). After any change of the document (an action, an undo), the frame and the keys are kept
 // valid: a frame that went is replaced by the one now at its place, keys that went by what is left of their span.
 import { frameIndex, frameRange, framesOf, orderedFrames, type DrawDocument, type Id } from '@slopesque/draw';
-import type { FrameKeys } from '../store/state';
+import { levelDoc } from '../store/levels';
+import type { EditorStore, FrameKeys } from '../store/state';
 
 /** The strip's state the selection rules read and change. */
 export interface StripState {
@@ -48,6 +49,20 @@ export function clickFrame(s: StripState, id: Id, shift: boolean): Partial<Strip
   if (s.playing) return { frame: id };
   if (shift && s.frame) return { frameKeys: { a: s.frame, b: id } };
   return { frame: id, frameKeys: { a: id, b: id } };
+}
+
+/** The editor on frame `id`, alone in the strip's selection, the animation stopped. */
+export const goToFrame = (store: EditorStore, id: Id) =>
+  store.getState().set({ frame: id, frameKeys: { a: id, b: id }, playing: false });
+
+/** A key of the bracket moved one frame (`dir` ±1, held to the first and last frame). */
+export function stepKey(store: EditorStore, which: 'a' | 'b', dir: number): void {
+  const s = store.getState();
+  if (!s.frameKeys) return;
+  const frames = framesOf(levelDoc(s));
+  const i = frames.findIndex(f => f.id === s.frameKeys?.[which]);
+  const next = frames[Math.min(frames.length - 1, Math.max(0, i + dir))];
+  if (next) s.set({ frameKeys: moveKey(s.frameKeys, which, next.id) });
 }
 
 /** A key of the bracket dragged to frame `to`: the other key stays (they may cross). */

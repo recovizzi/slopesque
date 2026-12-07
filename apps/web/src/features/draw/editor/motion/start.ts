@@ -23,7 +23,7 @@ import {
   type OpResult,
   type PassagePatch,
 } from '@slopesque/draw';
-import { selectedFrames } from '../anim/selection';
+import { goToFrame, selectedFrames } from '../anim/selection';
 import { measureText } from '../fonts/measure';
 import { frameIndexOf, levelDoc } from '../store/levels';
 import type { EditorStore } from '../store/state';
@@ -35,7 +35,7 @@ const LEVEL = { on: 'level' } as const;
 function started(store: EditorStore, id: Id, r: OpResult<{ end: Id | null }>): boolean {
   const s = store.getState();
   if (!s.apply(r, { ...LEVEL, select: [id] }) || !r.ok || !r.end) return false;
-  store.getState().set({ frame: r.end, frameKeys: { a: r.end, b: r.end }, playing: false });
+  goToFrame(store, r.end);
   return true;
 }
 
@@ -97,7 +97,7 @@ export function goToStep(store: EditorStore, id: Id, k: number) {
   const s = store.getState();
   const view = levelDoc(s);
   const frame = view.layers.find(l => l.id === id)?.motion?.keys[k]?.frame;
-  if (frame && frameIndex(view, frame) >= 0) s.set({ frame, frameKeys: { a: frame, b: frame }, playing: false });
+  if (frame && frameIndex(view, frame) >= 0) goToFrame(store, frame);
 }
 
 /** Step k dragged to frame index `to` (a ◆ on the span bar: one step for the whole drag, `gesture`). */
