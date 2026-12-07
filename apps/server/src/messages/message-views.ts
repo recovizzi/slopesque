@@ -1,4 +1,4 @@
-// The pure parts of a chat message: its view, what a reply quotes, what a chat poll shows, the credit line's data.
+// The pure parts of a chat message: its view, and what a reply quotes (a chat poll's data: poll-view.ts).
 import { youtubeId } from '@slopesque/engines';
 import {
   docTitle,
@@ -6,7 +6,6 @@ import {
   mentionsOf,
   RETENTION,
   richDoc,
-  type ChatPollView,
   type CreditMessageData,
   type DocPicture,
   type LinkPreview,
@@ -16,7 +15,8 @@ import {
   type RichDoc,
   YOUTUBE_ID,
 } from '@slopesque/shared';
-import type { KeptChatPoll, MessageData, messages, StoredChatPoll } from '../db/schema.js';
+import type { MessageData, messages } from '../db/schema.js';
+import { chatPollView, storedPoll } from './poll-view.js';
 
 export type Row = typeof messages.$inferSelect;
 /** What a credit line keeps (the interface reads it from the message's data). */
@@ -166,42 +166,4 @@ function mediaView(m: Row, pic?: StoredPic): MediaView | null {
   return pic && !expired
     ? { kind, ...pic, gif: null, removed: false }
     : { kind, src: null, full: null, animated: false, frames: 0, w: 0, h: 0, gif: null, removed: false };
-}
-
-/** A chat poll as read from its message: one kept before add-poll-app (a poll continued from the activity: its `host`,
- *  no minimum) has its host for author and a minimum of 1. */
-export function storedPoll(p: KeptChatPoll): StoredChatPoll {
-  return {
-    poll: p.poll,
-    author: p.author ?? p.host ?? null,
-    secret: p.secret ?? false,
-    seconds: p.seconds ?? 300,
-    deadline: p.deadline,
-    min: p.min ?? 1,
-    answers: p.answers ?? {},
-    closed: p.closed ?? true,
-    outcome: p.outcome ?? null,
-  };
-}
-/** What a player (`me`; null: nobody's own view) sees of it: how many answered, his own answer, whether its minimum is
- *  reached; while open, who answered (not what, and not even who when secret: the order of the answers would tell);
- *  closed, the answers — when secret under aliases ordered by the answers themselves, the outcome without names. */
-export function chatPollView(p: StoredChatPoll, me: string | null): ChatPollView {
-  const ids = Object.keys(p.answers),
-    count = ids.length;
-  const { answers: _all, ...kept } = p;
-  const base = { ...kept, count, validated: count >= p.min, mine: me === null ? null : (p.answers[me] ?? null) };
-  if (!p.closed) return { ...base, answered: p.secret ? [] : ids, answers: null, outcome: null };
-  if (!p.secret) return { ...base, answered: ids, answers: p.answers };
-  const sorted = Object.values(p.answers).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1));
-  return {
-    ...base,
-    answered: [],
-    answers: Object.fromEntries(sorted.map((a, i) => [`r${i}`, a])),
-    outcome: p.outcome ? { ...p.outcome, ranked: p.outcome.ranked.map(r => ({ ...r, ids: [] })) } : null,
-  };
-}
-/** A poll's message as one player sees it: the view built once for everyone (reactions, quote), his poll's view in it. */
-export function pollMessageFor(view: MessageView, cp: StoredChatPoll, me: string): MessageView {
-  return { ...view, data: { ...view.data, chatPoll: chatPollView(cp, me) } };
 }

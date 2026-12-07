@@ -13,7 +13,7 @@ import { DB, type Db } from '../../db/db.module.js';
 import { messages } from '../../db/schema.js';
 import type { StoredChatPoll } from '../../db/schema.js';
 import { MessageStore } from '../../messages/message-store.service.js';
-import { pollMessageFor, storedPoll } from '../../messages/message-views.js';
+import { pollMessageFor, storedPoll } from '../../messages/poll-view.js';
 import { UserError } from '../../errors.js';
 import { RoomEvents } from '../../rooms/room-events.js';
 import { RoomMembers } from '../../rooms/room-members.service.js';
@@ -175,6 +175,6 @@ export class ChatPolls implements OnApplicationBootstrap, OnModuleDestroy {
   private async say(e: OpenPoll, text: string) {
     const rt = this.rooms.get(e.roomId);
     if (rt) await this.voice.say(rt, text, true);
-    else await this.chat.send(e.roomId, null, text, null, 'system');
+    else await this.chat.send({ roomId: e.roomId, authorId: null, text, kind: 'system' });
   }
 }

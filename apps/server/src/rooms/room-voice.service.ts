@@ -17,7 +17,14 @@ export class RoomVoice {
 
   /** `data`: what the line keeps besides its text (`literal`: its ranges shown as plain text, add-stickers-app). */
   async say(rt: RoomRt, text: string, general = false, data: MessageData | null = null) {
-    const message = await this.chat.send(rt.room.id, null, text, null, 'system', general ? null : scopeOf(rt), data);
+    const message = await this.chat.send({
+      roomId: rt.room.id,
+      authorId: null,
+      text,
+      kind: 'system',
+      scope: general ? null : scopeOf(rt),
+      data,
+    });
     this.events.emit(rt, { type: 'message', message });
     return message;
   }

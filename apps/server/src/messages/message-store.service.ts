@@ -32,6 +32,17 @@ export interface Post {
   data: MessageData | null;
 }
 
+/** A line to write: the room, its author, its text, and what it answers, its kind, its scope and its data. */
+export interface SendOptions {
+  roomId: string;
+  authorId: string | null;
+  text: string;
+  replyTo?: number | null;
+  kind?: MessageView['kind'];
+  scope?: string | null;
+  data?: MessageData | null;
+}
+
 @Injectable()
 export class MessageStore implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('Chat');
@@ -158,15 +169,9 @@ export class MessageStore implements OnModuleInit, OnModuleDestroy {
     return (await this.views([u!], null))[0]!;
   }
 
-  async send(
-    roomId: string,
-    authorId: string | null,
-    text: string,
-    replyTo: number | null = null,
-    kind: MessageView['kind'] = 'text',
-    scope: string | null = null,
-    data: MessageData | null = null,
-  ) {
+  /** A line of the chat: its view (`authorId` null: the room speaks; `scope`: a game's line, shown during its session). */
+  async send(o: SendOptions) {
+    const { roomId, authorId, text, replyTo = null, kind = 'text', scope = null, data = null } = o;
     return this.withQuote(roomId, await this.insert({ roomId, authorId, text, replyTo, kind, scope, data }));
   }
 
@@ -250,7 +255,12 @@ export class MessageStore implements OnModuleInit, OnModuleDestroy {
     for (const m of open) {
       const vote: Vote = { ...m.data!.vote!, result: 'cancelled' };
       await this.rewrite(m.id, { vote });
-      await this.send(m.roomId, null, 'Le serveur a redémarré : vote annulé.', null, 'system');
+      await this.send({
+        roomId: m.roomId,
+        authorId: null,
+        text: 'Le serveur a redémarré : vote annulé.',
+        kind: 'system',
+      });
     }
   }
 

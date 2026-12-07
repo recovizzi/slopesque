@@ -122,7 +122,13 @@ export class ProposalsService implements OnModuleInit {
     await store.setPictures(this.db, row.id, prepared.pictures);
     await this.media.hold(prepared.images);
     const line = lineOf(row.id, title, this.mentioned(prepared, me));
-    const message = await this.chat.send(rt.room.id, me, line.text, null, 'proposal', null, { ...line.data });
+    const message = await this.chat.send({
+      roomId: rt.room.id,
+      authorId: me,
+      text: line.text,
+      kind: 'proposal',
+      data: line.data,
+    });
     await store.setLine(this.db, row.id, message.id);
     this.events.emit(rt, { type: 'message', message });
     await this.emitCard(rt, 'added', row);

@@ -76,7 +76,7 @@ export class ChatRoom {
   async post(rt: RoomRt, from: string, text: string, replyTo: number | null, claims: readonly MentionClaim[]) {
     await this.answerable(rt, replyTo);
     const data = await this.mentions(rt, from, text, claims);
-    const message = await this.chat.send(rt.room.id, from, text, replyTo, 'text', null, data);
+    const message = await this.chat.send({ roomId: rt.room.id, authorId: from, text, replyTo, data });
     this.events.emit(rt, { type: 'message', message });
     this.preview(rt, message.id, text);
     return message;

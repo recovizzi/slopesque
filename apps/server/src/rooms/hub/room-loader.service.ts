@@ -65,7 +65,7 @@ export class RoomLoader {
         `Le serveur a redémarré pendant ${what} : ${cancelled}. ` + "Tout reprend à son début ; l'hôte peut relancer.";
       rt.notice = { id: randomUUID(), title: 'Partie perdue', text, at: Date.now() };
       const said = `Le serveur a redémarré : ${lostRounds(lost)}.`;
-      await this.chat.send(room.id, null, said, null, 'system');
+      await this.chat.send({ roomId: room.id, authorId: null, text: said, kind: 'system' });
     }
     return rt;
   }

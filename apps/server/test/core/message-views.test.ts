@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import type { messages, StoredChatPoll } from '../../src/db/schema.js';
 import { doc as makeDoc, p, t } from '../support/richtext-fixtures.js';
-import { messageView, storedPoll } from '../../src/messages/message-views.js';
+import { messageView } from '../../src/messages/message-views.js';
+import { storedPoll } from '../../src/messages/poll-view.js';
 
 type Row = typeof messages.$inferSelect;
 const row = (over: Partial<Row>): Row => ({
