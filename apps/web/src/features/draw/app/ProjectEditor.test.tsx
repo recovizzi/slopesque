@@ -12,6 +12,7 @@ import { ProjectEditor, type Editing } from './ProjectEditor';
 import { MemoryProjects } from './storage/memory';
 import { StorageError, type ProjectStore } from './storage';
 
+const drawn = vi.hoisted(() => vi.fn());
 const still = vi.fn(async () => new Blob(['thumb'], { type: 'image/webp' }));
 vi.mock('../editor', async () => {
   const { useImperativeHandle } = await import('react');
@@ -19,6 +20,7 @@ vi.mock('../editor', async () => {
   type Props = import('../editor').DrawEditorProps;
   return {
     DrawEditor(p: Props) {
+      drawn();
       useImperativeHandle(p.handle, () => ({
         document: () => p.document,
         info: () => ({ vectorOnly: true, svgBlockers: [], frames: 1, frame: null, width: 1, height: 1, layers: 0 }),
@@ -103,6 +105,16 @@ test('a change is saved 1 s after the last one, with its thumbnail; the title sa
   expect((await saved()).canvas.format).toBe('emoji');
   expect((await store.list())[0].thumb?.size).toBe(5);
   expect(title()).toContain('Enregistré');
+});
+
+test('the saving state renders the title only, not the editor', async () => {
+  mount();
+  const first = drawn.mock.calls.length;
+  fireEvent.click(screen.getByText('change'));
+  expect(title()).toContain('Enregistrement…');
+  await tick(1000);
+  expect(title()).toContain('Enregistré');
+  expect(drawn).toHaveBeenCalledTimes(first);
 });
 
 test('Ctrl+S saves at once and says it in a Toast; `pagehide` saves too', async () => {

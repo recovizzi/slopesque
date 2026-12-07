@@ -14,6 +14,39 @@ export const THUMB_SIDE = 256;
 
 export type SaveState = { kind: 'saved' } | { kind: 'saving' } | { kind: 'failed'; message: string };
 
+/** The saving state as a small source apart from the editor's component: only the title reads it
+ *  (`useSyncExternalStore`), so a step of the editor does not render the editor again; a state equal to the current one
+ *  tells nobody. */
+export interface SaveStatus {
+  get(): SaveState;
+  set(next: SaveState): void;
+  subscribe(listener: () => void): () => void;
+}
+
+const SAVED: SaveState = { kind: 'saved' };
+const SAVING: SaveState = { kind: 'saving' };
+
+export function createSaveStatus(): SaveStatus {
+  let state = SAVED;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => state,
+    set(next) {
+      if (
+        next.kind === state.kind &&
+        (next.kind !== 'failed' || (state.kind === 'failed' && next.message === state.message))
+      )
+        return;
+      state = next;
+      for (const l of listeners) l();
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+  };
+}
+
 /** The project's thumbnail, or undefined (the one kept) when the editor can't render. */
 async function thumbOf(handle: DrawEditorHandle | null) {
   try {
@@ -30,7 +63,7 @@ export function useSaver(
   handle: RefObject<DrawEditorHandle | null>,
   unsaved: Work | null = null,
 ) {
-  const [state, setState] = useState<SaveState>({ kind: 'saved' });
+  const [status] = useState(createSaveStatus);
   const pending = useRef<Work | null>(unsaved);
   const timer = useRef(0);
   const chain = useRef<Promise<unknown>>(Promise.resolve());
@@ -43,31 +76,31 @@ export function useSaver(
       const work = pending.current;
       if (!work) return null;
       pending.current = null;
-      setState({ kind: 'saving' });
+      status.set(SAVING);
       try {
         await store.save(id, work, await thumbOf(handle.current));
-        setState(pending.current ? { kind: 'saving' } : { kind: 'saved' });
+        status.set(pending.current ? SAVING : SAVED);
         return null;
       } catch (e) {
         pending.current ??= work; // kept in memory: tried again at the next change, Ctrl+S or « Réessayer »
         const failure = asStorageError(e);
-        setState({ kind: 'failed', message: failure.message });
+        status.set({ kind: 'failed', message: failure.message });
         return failure;
       }
     });
     chain.current = run;
     return run;
-  }, [store, id, handle]);
+  }, [store, id, handle, status]);
 
   /** A step of the editor: saved 1 s after the last one. */
   const change = useCallback(
     (doc: DrawDocument, blobs: DrawBlobs, past: readonly Snapshot[]) => {
       pending.current = { doc, blobs, past };
-      setState({ kind: 'saving' });
+      status.set(SAVING);
       clearTimeout(timer.current);
       timer.current = window.setTimeout(() => void flush(), SAVE_DELAY_MS);
     },
-    [flush],
+    [flush, status],
   );
 
   const leave = useEffectEvent(() => void flush());
@@ -86,5 +119,5 @@ export function useSaver(
     };
   }, []);
 
-  return { state, change, flush };
+  return { status, change, flush };
 }

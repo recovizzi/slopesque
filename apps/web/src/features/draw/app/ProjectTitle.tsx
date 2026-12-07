@@ -3,11 +3,11 @@
 // (the saving is automatic: no button): « Enregistré », « Enregistrement… », the failure with its reason (a full
 // device, 40 MB) and « Réessayer », or, without storage, that nothing is kept — those two marked `data-urgent`: in a
 // narrow panel (where the title is hidden) the editor shows the title for them, state only.
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { Button, Pressable, TextInput, cls } from '../../../design';
 import { NAME_MAX, cleanName } from './model';
 import { MEMORY_ONLY } from './storage';
-import type { SaveState } from './useSaver';
+import type { SaveState, SaveStatus } from './useSaver';
 
 export interface ProjectTitleProps {
   name: string;
@@ -62,4 +62,9 @@ export function ProjectTitle({ name, state, memory, onRename, onRetry }: Project
       </span>
     </span>
   );
+}
+
+/** The title following the saving state: the only part of the editor's host that renders on it. */
+export function SavedTitle({ status, ...rest }: Omit<ProjectTitleProps, 'state'> & { status: SaveStatus }) {
+  return <ProjectTitle state={useSyncExternalStore(status.subscribe, status.get)} {...rest} />;
 }
