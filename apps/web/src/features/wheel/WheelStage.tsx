@@ -37,7 +37,7 @@ export function WheelStage() {
 
   const change = (next: WheelItem[]) => {
     setEdit({ round: wv.round, items: next });
-    void request('wheel:set', { items: next });
+    void request('wheel:set', { items: next }).then(r => setNote(r.ok ? '' : r.error));
   };
   const spin = async () => {
     const r = await request('wheel:spin');
@@ -78,7 +78,7 @@ export function WheelStage() {
             <Button size="big" onClick={() => void spin()}>
               Relancer
             </Button>
-            <Button variant="ghost" size="big" onClick={() => void request('wheel:edit')}>
+            <Button variant="ghost" size="big" onClick={() => void request('wheel:edit').then(r => setNote(r.ok ? '' : r.error))}>
               Modifier la roue
             </Button>
           </Stack>

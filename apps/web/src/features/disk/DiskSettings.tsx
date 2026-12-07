@@ -11,10 +11,11 @@ export function DiskSettings() {
   const d = useInRoom().disk,
     r = { ...d.rules, ...d.pending };
   const [form, setForm] = useState({ topic: r.topic, left: r.left, right: r.right });
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState<{ text: string; failed: boolean } | null>(null);
   const save = async (changes: Intent<'disk:rules'>) => {
     const x = await request('disk:rules', changes);
-    setNote(!x.ok ? x.error : x.value === 'pending' ? 'Appliqué à la fin du placement en cours.' : '');
+    if (!x.ok) setNote({ text: x.error, failed: true });
+    else setNote(x.value === 'pending' ? { text: 'Appliqué à la fin du placement en cours.', failed: false } : null);
   };
   const text = (k: keyof typeof form, max: number) => ({
     name: k,
@@ -70,7 +71,7 @@ export function DiskSettings() {
           options={Disk.ROUND_SECONDS.map(v => ({ value: v, label: `${v} secondes` }))}
         />
       </Field>
-      {note && <Note tone="pending">{note}</Note>}
+      {note && <Note tone={note.failed ? 'alert' : 'pending'}>{note.text}</Note>}
     </>
   );
 }

@@ -17,8 +17,14 @@ export default function Moments() {
     ['Timestamp, autre infobulle', <Timestamp at={AT} tip="envoyé samedi" />],
     ['Divider', <Divider label="Aujourd'hui" />],
     ['Divider, long', <Divider label="La semaine dernière" />],
-    ['Divider, sans texte', <Divider />],
-    ['VisuallyHidden', <VisuallyHidden>(lu par un lecteur d'écran seulement)</VisuallyHidden>],
+    [
+      'Divider, sans texte',
+      <>
+        <Divider />
+        {/* VisuallyHidden: here for the kit's inventory, it shows nothing and takes no room */}
+        <VisuallyHidden>(lu par un lecteur d'écran seulement)</VisuallyHidden>
+      </>,
+    ],
   ];
   return (
     <dl className="kit-list">
