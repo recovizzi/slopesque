@@ -23,11 +23,12 @@ import { ProposalCard } from './ProposalCard';
 import { readProposal } from './reader';
 import { useProposals } from './store';
 import { Write } from './Write';
+import { useRoomKey } from '../../app/session';
 
 const NONE: MemberView[] = [];
 
 export function ProposalsApp() {
-  const room = useStore(s => s.room?.room.key);
+  const room = useRoomKey();
   if (!room) return <EmptyState icon="bulb">{WORDS.noRoom}</EmptyState>;
   return <Proposals key={room} room={room} />;
 }

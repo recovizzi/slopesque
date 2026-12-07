@@ -22,7 +22,7 @@ export const EDITING_PICTURE_NOTE =
   "Pendant une modification, seuls les emoji s'ajoutent : envoie l'image dans un nouveau message.";
 
 export function useAttachments(inputRef: RefObject<RichInputHandle | null>, custom: CustomEmoji[]) {
-  const set = useStore(s => s.set);
+  const setNote = useStore(s => s.setNote);
   const [attach, setAttach] = useState<Attach | null>(null),
     [sending, setSending] = useState(false);
   const [picked, setPicked] = useState<Picked | 'loading' | null>(null);
@@ -37,7 +37,7 @@ export function useAttachments(inputRef: RefObject<RichInputHandle | null>, cust
       return a;
     });
     setStickers(false);
-    set({ note: '' });
+    setNote('');
     requestAnimationFrame(() => inputRef.current?.focus());
   }
   const dropAttach = () =>
@@ -53,7 +53,7 @@ export function useAttachments(inputRef: RefObject<RichInputHandle | null>, cust
   async function choose(file: File) {
     setStickers(false);
     setNaming(null);
-    set({ note: '' });
+    setNote('');
     setPicked('loading');
     setPicked(await readPicture(file));
   }

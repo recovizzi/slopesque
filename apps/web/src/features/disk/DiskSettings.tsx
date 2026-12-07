@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { Disk } from '@slopesque/engines';
 import { DISK_MODE_NAMES } from '@slopesque/shared';
 import { request } from '../../app/net';
-import { useStore } from '../../app/store';
 import { Button, Field, Note, Select, TextInput } from '../../design';
+import { useInRoom } from '../../app/session';
 
 export function DiskSettings() {
-  const d = useStore(s => s.room)!.disk,
+  const d = useInRoom().disk,
     r = { ...d.rules, ...d.pending };
   const [form, setForm] = useState({ topic: r.topic, left: r.left, right: r.right });
   const [note, setNote] = useState('');

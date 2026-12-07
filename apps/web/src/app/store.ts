@@ -11,6 +11,18 @@ type Conn = 'idle' | 'connecting' | 'ok' | 'reconnecting' | 'offline';
 /** Why the room isn't shown: loading, no room chosen, pending (an admin must create it), unknown key, server down. */
 export type RoomStatus = 'none' | 'loading' | 'ok' | 'pending' | 'unknown' | 'offline';
 
+type Action =
+  | 'set'
+  | 'setDevice'
+  | 'setAccount'
+  | 'setNote'
+  | 'leaveRoom'
+  | 'apply'
+  | 'prependPage'
+  | 'fail'
+  | 'toast'
+  | 'dropToast';
+
 interface State {
   device: Device;
   conn: Conn;
@@ -25,7 +37,14 @@ interface State {
   toasts: ToastItem[]; // the Toasts at the bottom of the panel: errors of my actions outside the chat (fail())
   viewer: ViewerTarget | null; // the image viewer, open over the panel: its picture (features/chat/viewer/sources.ts)
   setDevice(p: Partial<Device>): void;
-  set(p: Partial<Omit<State, 'set' | 'setDevice' | 'apply' | 'prependPage' | 'fail' | 'toast' | 'dropToast'>>): void;
+  /** The shell's own writes (the connection, the room and its status…): a feature uses the named actions below. */
+  set(p: Partial<Omit<State, Action>>): void;
+  /** My account as the server gave it (a change of my profile, my rooms, my favourite GIFs). */
+  setAccount(account: AccountView): void;
+  /** The short message under the chat, to me only ('' clears it). */
+  setNote(note: string): void;
+  /** Out of the room I was in (nothing chosen), as the connection to another account starts. */
+  leaveRoom(): void;
   /** An error the server gave to an action made outside the chat (settings, account, the host's role, a move at a
    *  card table): a Toast (3 s; the same message again replaces it),
    *  seen wherever the panel is (openspec refactor-architecture, ui-library: « Erreurs visibles là où l'on agit »). */
@@ -69,6 +88,9 @@ export const useStore = create<State>((set, get) => ({
     void saveDevice(device);
   },
   set: p => set(p),
+  setAccount: account => set({ account }),
+  setNote: note => set({ note }),
+  leaveRoom: () => set({ room: null, roomStatus: 'none' }),
   fail: error => {
     // the same error again (a move clicked twice): one Toast, its 3 s started anew
     if (error)

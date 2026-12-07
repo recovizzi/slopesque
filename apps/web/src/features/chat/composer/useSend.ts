@@ -72,7 +72,7 @@ function openApps(app: AppId | null) {
 }
 
 export function useSend(d: SendDeps) {
-  const note = (text: string) => useStore.getState().set({ note: text });
+  const note = (text: string) => useStore.getState().setNote(text);
   /** The field focused again once sent (from the field or « Envoyer »), unless the player went on elsewhere while
    *  the server answered — into the first field of the activity a command opened: a late answer must not take it. */
   const refocus = () => {

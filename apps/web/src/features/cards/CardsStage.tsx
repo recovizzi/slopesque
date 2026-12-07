@@ -24,9 +24,10 @@ import { TarotTable } from './tarot/TarotTable';
 import { TdcRules } from './tdc/TdcRules';
 import { TdcTable } from './tdc/TdcTable';
 import { useCardsQueue } from './useCardsQueue';
+import { useInRoom } from '../../app/session';
 
 export function CardsStage() {
-  const room = useStore(s => s.room)!,
+  const room = useInRoom(),
     me = useStore(s => s.account)!.id;
   const box = useRef<HTMLDivElement>(null),
     { c, showLast, announce, countFor, pay, fresh } = useCardsQueue(box, me);

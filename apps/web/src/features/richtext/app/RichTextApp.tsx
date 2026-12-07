@@ -16,12 +16,13 @@ import { APP, SAVED, SENT } from '../model';
 import { leaveReader } from '../reader/store';
 import { DRAFT, EDITING, type DocEditing } from './memory';
 import { endDocEdit, takeDocEdit } from './open';
+import { useRoomKey } from '../../../app/session';
 
 /** Why a document sent from another room can't be saved here. */
 const ELSEWHERE = 'Ce document est dans un autre salon.';
 
 export function RichTextApp() {
-  const room = useStore(s => s.room?.room.key);
+  const room = useRoomKey();
   const [editing] = useAppSlot(EDITING);
   const editor = useRef<DocEditorHandle>(null);
   // an edit asked: the draft being written kept first (its keeping waits a moment after each change)

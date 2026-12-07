@@ -9,6 +9,7 @@ import { Button, ConfirmDialog, Field, Modal, ModalButtons, Note, TextInput } fr
 import { KeyBadge } from './KeyBadge';
 import { keyToAdd, roomName } from './model';
 import { saveRooms } from './save';
+import { useSavedRooms } from '../../app/session';
 
 export interface RoomModalState {
   kind: 'add' | 'create' | 'rename';
@@ -19,7 +20,7 @@ export interface RoomModalState {
 const TITLES = { add: 'Ajouter un salon', create: 'Créer un salon', rename: 'Renommer le salon' };
 
 export function RoomModal({ m: start, onClose }: { m: RoomModalState; onClose: () => void }) {
-  const rooms = useStore(s => s.account?.rooms ?? []),
+  const rooms = useSavedRooms(),
     server = useStore(s => s.device.server);
   const [m, setM] = useState(start);
   const [error, setError] = useState('');
@@ -128,7 +129,7 @@ export function RoomModal({ m: start, onClose }: { m: RoomModalState; onClose: (
 
 /** « Retirer » the rooms ticked, from my list only: confirmed first (ConfirmDialog). */
 export function RemoveRooms({ keys, onClose }: { keys: string[]; onClose: () => void }) {
-  const rooms = useStore(s => s.account?.rooms ?? []);
+  const rooms = useSavedRooms();
   const [busy, setBusy] = useState(false);
   const list = keys.map(k => rooms.find(r => r.key === k)).filter(Boolean) as SavedRoom[];
   return (

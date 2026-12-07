@@ -6,9 +6,10 @@ import { useStore } from '../../app/store';
 import { Badge, Button, Checkbox, cls, List, ListRow, Note } from '../../design';
 import { freshKey, roomName } from './model';
 import { RemoveRooms, RoomModal, type RoomModalState } from './RoomModal';
+import { useSavedRooms } from '../../app/session';
 
 export function RoomList() {
-  const rooms = useStore(s => s.account?.rooms ?? []);
+  const rooms = useSavedRooms();
   const current = useStore(s => s.device.roomKey),
     status = useStore(s => s.roomStatus);
   const [selected, setSelected] = useState<Set<string>>(new Set());

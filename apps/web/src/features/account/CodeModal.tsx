@@ -17,12 +17,15 @@ interface CodeModalProps {
 }
 
 export function CodeModal({ first, start, onClose, onDone }: CodeModalProps) {
-  const { device, setDevice, set } = useStore();
+  const deviceCode = useStore(s => s.device.code),
+    server = useStore(s => s.device.server),
+    setDevice = useStore(s => s.setDevice),
+    leaveRoom = useStore(s => s.leaveRoom);
   const [mode, setMode] = useState<CodeMode | null>(start);
   // the first launch keeps the code drawn on the welcome page; after a replaced code (fatal), a new one is drawn
   const [code, setCode] = useState(() =>
     start === 'new' && first && !useStore.getState().fatal
-      ? device.code || newCode()
+      ? deviceCode || newCode()
       : start && start !== 'resume'
         ? newCode()
         : '',
@@ -70,7 +73,7 @@ export function CodeModal({ first, start, onClose, onDone }: CodeModalProps) {
       return onDone();
     }
     setDevice({ code: chosen });
-    if (mode === 'new' && !first) set({ room: null, roomStatus: 'none' });
+    if (mode === 'new' && !first) leaveRoom();
     connect(); // the server finds (or makes) the account of this code
     onDone();
   }
@@ -83,10 +86,10 @@ export function CodeModal({ first, start, onClose, onDone }: CodeModalProps) {
       return;
     }
     setError('');
-    if (!first && sameCode(code, device.code)) return setError("C'est déjà ton code.");
+    if (!first && sameCode(code, deviceCode)) return setError("C'est déjà ton code.");
     if (!codeReady(mode, code)) return;
     setBusy(true);
-    const r = await checkCode(device.server, code, mode === 'resume');
+    const r = await checkCode(server, code, mode === 'resume');
     setBusy(false);
     if (!r.ok) return setError(r.error);
     const why = checkError(r.value, mode);

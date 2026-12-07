@@ -127,7 +127,7 @@ export async function join(key: string, again = false) {
     if (acc?.rooms.some(x => x.key === key && x.pending)) {
       // an admin created it since: no longer pending
       const rooms = acc.rooms.map(x => (x.key === key ? { ...x, pending: false } : x));
-      st.set({ account: { ...acc, rooms } });
+      st.setAccount({ ...acc, rooms });
       void request('rooms:save', { rooms });
     }
     return;
@@ -233,6 +233,6 @@ export function toggleGifFavorite(g: GifRef) {
   const list = acc.gifFavorites ?? [],
     on = list.some(x => x.id === g.id);
   const next = on ? list.filter(x => x.id !== g.id) : [g, ...list].slice(0, 200); // the server keeps 200
-  st.set({ account: { ...acc, gifFavorites: next } });
+  st.setAccount({ ...acc, gifFavorites: next });
   void request('gif:favorites', { favorites: next });
 }
