@@ -6,12 +6,13 @@
 // device's (Device.glass, Device.layersFolded): the editor's theme button and the panel's chevron write them, the next
 // opening reads them. Closing never asks: what changed is saved, then the home is back.
 import { useRef, useState } from 'react';
-import { FULL_PROFILE, type BlobId, type DrawDocument, type Snapshot } from '@slopesque/draw';
+import { type BlobId, type DrawDocument, type Snapshot } from '@slopesque/draw';
 import { useStore } from '../../../app/store';
 import type { ReturnPath } from '../../apps/open';
 import { DrawEditor, type DrawEditorHandle } from '../editor';
 import { ExportButton } from './export/ExportButton';
 import { ProjectTitle } from './ProjectTitle';
+import { DRAW_PROFILE } from './profile';
 import { MEMORY_ONLY, type ProjectMeta, type ProjectStore } from './storage';
 import { useSaver } from './useSaver';
 
@@ -52,7 +53,7 @@ export function ProjectEditor({ store, editing, onClose }: ProjectEditorProps) {
   return (
     <div className="dw-editor-host">
       <DrawEditor
-        profile={FULL_PROFILE}
+        profile={DRAW_PROFILE}
         document={doc}
         past={past}
         blobs={blobs}
