@@ -4,7 +4,7 @@ import { Test } from '@nestjs/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { ChatService } from '../../src/chat/chat.service.js';
 import { Activities } from '../../src/rooms/activities.service.js';
-import { RoomLoader } from '../../src/rooms/room-loader.service.js';
+import { RoomLoader } from '../../src/rooms/hub/room-loader.service.js';
 import { RoomRegistry } from '../../src/rooms/room-registry.js';
 import { room } from './fixtures.js';
 
@@ -52,7 +52,7 @@ describe('RoomLoader', () => {
       'saveRules',
     ]);
     expect(list[0]!.forget).not.toHaveBeenCalled();
-    expect(registry.saveRules).toHaveBeenCalledWith(rt, 'live', {});
+    expect(registry.saveRules).toHaveBeenCalledWith(rt, { live: {} });
     expect(chat.send).toHaveBeenCalledWith(
       rt.room.id,
       null,

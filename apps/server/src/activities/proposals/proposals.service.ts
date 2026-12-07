@@ -5,7 +5,7 @@
 // average only once he rated), the CSV export alone every average (decision 11). Published, it is announced in the
 // chat by a line of its author (a message of kind `proposal`, its mentions notifying); deleted, the line goes too. The
 // room hears of it outside the numbered events (`proposal`, as `fx`), each player as he may see it.
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { Proposals } from '@slopesque/engines';
 import {
   docSaveCheck,
@@ -23,7 +23,9 @@ import { DB, type Db } from '../../db/db.module.js';
 import type { ProposalData } from '../../db/schema.js';
 import { UserError } from '../../errors.js';
 import { MediaService } from '../../media/media.service.js';
+import { AdminNoticeBus } from '../../rooms/admin-notice-bus.js';
 import { RoomEvents } from '../../rooms/room-events.js';
+import { RoomRegistry } from '../../rooms/room-registry.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { DocPrep, type PreparedDoc } from '../richtext/doc-prep.service.js';
 import * as store from './proposal-store.js';
@@ -39,6 +41,13 @@ const NOT_MINE_DELETE = 'Tu ne peux supprimer que tes propositions.';
 /** The proposals' channel, outside the numbered events. */
 const CHANNEL = 'proposal';
 
+declare module '../../rooms/admin-notice-bus.js' {
+  interface ConsoleNotices {
+    /** The console removed a proposition (its chat line goes by its own `message-removed` notice). */
+    'proposal-removed': { roomId: string; id: number };
+  }
+}
+
 /** What the edit rule reads of a proposition: a document of its author (message-edit.ts). */
 const asDoc = (row: store.ProposalRow): EditableMessage => ({
   from: row.authorId,
@@ -47,14 +56,23 @@ const asDoc = (row: store.ProposalRow): EditableMessage => ({
 });
 
 @Injectable()
-export class ProposalsService {
+export class ProposalsService implements OnModuleInit {
   constructor(
     @Inject(DB) private readonly db: Db,
     private readonly prep: DocPrep,
     private readonly chat: ChatService,
     private readonly media: MediaService,
     private readonly events: RoomEvents,
+    private readonly rooms: RoomRegistry,
+    private readonly notices: AdminNoticeBus,
   ) {}
+
+  onModuleInit() {
+    this.notices.on('proposal-removed', ({ roomId, id }) => {
+      const rt = this.rooms.get(roomId);
+      if (rt) this.removed(rt, id, null);
+    });
+  }
 
   /** One page of the room's propositions in `sort`'s order for me (« Par couronnes »: mine rated first by average,
    *  then the others by date — an order never betrays a hidden average), from the `after`-th. */
@@ -153,9 +171,10 @@ export class ProposalsService {
     return null;
   }
 
-  /** A proposition removed by its author: its card and its chat line, for everyone (the console's: AdminNotices). */
+  /** A proposition removed, by its author or by the console (whose chat line has its own notice: no `messageId`): its card
+   *  and its chat line, for everyone. */
   private removed(rt: RoomRt, id: number, messageId: number | null) {
-    this.events.to(rt).emit(CHANNEL, { type: 'removed', id } satisfies ProposalEvent);
+    this.events.send(rt, CHANNEL, { type: 'removed', id });
     if (messageId !== null) this.events.emit(rt, { type: 'message-removed', id: messageId });
   }
 

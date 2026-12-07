@@ -1,5 +1,5 @@
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
-import type { Socket } from 'socket.io';
+import type { AppSocket } from '../../realtime/socket-types.js';
 import { IntentRunner } from '../../realtime/intent-runner.js';
 import { DiskActivity } from './disk.service.js';
 
@@ -11,27 +11,27 @@ export class DiskGateway {
   ) {}
 
   @SubscribeMessage('disk:rules')
-  rules(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  rules(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'disk:rules', b, (v, rt, me) => this.disk.rules(rt, me.id, v));
   }
 
   @SubscribeMessage('disk:join')
-  join(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  join(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'disk:join', b, (_v, rt, me) => this.disk.join(rt, me));
   }
 
   @SubscribeMessage('disk:start')
-  start(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  start(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'disk:start', b, (v, rt, me) => this.disk.start(rt, me.id, v.word, v.target));
   }
 
   @SubscribeMessage('disk:guess')
-  guess(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  guess(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'disk:guess', b, (v, rt, me) => this.disk.guess(rt, me.id, v.value));
   }
 
   @SubscribeMessage('disk:next')
-  next(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  next(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'disk:next', b, (_v, rt, me) => this.disk.next(rt, me.id));
   }
 }

@@ -6,17 +6,17 @@ import { ChatService } from '../../src/chat/chat.service.js';
 import { DB } from '../../src/db/db.module.js';
 import { SocketServer } from '../../src/realtime/socket-server.js';
 import { Activities } from '../../src/rooms/activities.service.js';
-import { Presence } from '../../src/rooms/presence.service.js';
+import { Presence } from '../../src/rooms/hub/presence.service.js';
 import { RoomEvents } from '../../src/rooms/room-events.js';
-import { RoomHost } from '../../src/rooms/room-host.service.js';
-import { RoomHub } from '../../src/rooms/room-hub.service.js';
-import { RoomLoader } from '../../src/rooms/room-loader.service.js';
+import { RoomHost } from '../../src/rooms/hub/room-host.service.js';
+import { RoomHub } from '../../src/rooms/hub/room-hub.service.js';
+import { RoomLoader } from '../../src/rooms/hub/room-loader.service.js';
 import { RoomMembers } from '../../src/rooms/room-members.service.js';
 import { RoomRegistry } from '../../src/rooms/room-registry.js';
 import type { RoomRt } from '../../src/rooms/room-rt.js';
-import { RoomStates } from '../../src/rooms/room-state.service.js';
+import { RoomStates } from '../../src/rooms/hub/room-state.service.js';
 import { RoomVoice } from '../../src/rooms/room-voice.service.js';
-import { RoomsService } from '../../src/rooms/rooms.service.js';
+import { RoomStore } from '../../src/rooms/room-store.service.js';
 import { Scores } from '../../src/rooms/scores.service.js';
 import { account, fakeIo, room, socket } from './fixtures.js';
 
@@ -47,7 +47,7 @@ describe('RoomHub and RoomLoader', () => {
         RoomEvents,
         { provide: SocketServer, useValue: fakeIo().server },
         { provide: DB, useValue: {} },
-        { provide: RoomsService, useValue: { byKey: async () => r } },
+        { provide: RoomStore, useValue: { byKey: async () => r } },
         { provide: Activities, useValue: { all: () => [wheel] } },
         { provide: ChatService, useValue: chat },
         { provide: RoomMembers, useValue: { enroll: async () => true, emit: async () => {} } },

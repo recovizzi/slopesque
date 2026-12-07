@@ -2,28 +2,28 @@
 // answered by an acknowledgement { ok, value | error }; an error said to the player (UserError) or logged. Each module
 // declares its own @SubscribeMessage handlers with it (refactor-architecture, design decision 1).
 import { Injectable, Logger } from '@nestjs/common';
-import type { Socket } from 'socket.io';
+import type { AppSocket } from './socket-types.js';
 import { intents, LIMITS, type Ack, type Intent, type IntentName, type IntentResults } from '@slopesque/shared';
 import { CacheService } from '../cache/cache.service.js';
 import { UserError } from '../errors.js';
 import type { Account } from '../accounts/accounts.service.js';
 import { RoomRegistry } from '../rooms/room-registry.js';
-import type { RoomRt, SocketData } from '../rooms/room-rt.js';
+import type { RoomRt } from '../rooms/room-rt.js';
 
 /** What a handler answers: the intent's result, or nothing for an intent answered null. */
 type Answer<N extends IntentName> = IntentResults[N] | (null extends IntentResults[N] ? void : never);
 /** What the runner reads of a socket: its data (the player's account, his room). */
-type Player = Pick<Socket, 'data'>;
-type Limit = 'messages' | 'reactions' | 'effects' | 'joins' | 'gifs' | 'polls' | 'proposals';
-const SLOW_DOWN: Record<Limit, string> = {
+type Player = Pick<AppSocket, 'data'>;
+/** The rates of LIMITS counted per account (`count` in `perMs`). */
+type LimitKey = {
+  [K in keyof typeof LIMITS]: (typeof LIMITS)[K] extends { count: number; perMs: number } ? K : never;
+}[keyof typeof LIMITS];
+
+/** What the rates every message-like intent shares say when exceeded; any other feature says its own. */
+export const SLOW_DOWN = {
   messages: 'Doucement : trop de messages.',
   reactions: 'Doucement : trop de réactions.',
-  effects: "Doucement : trop d'effets.",
-  joins: 'Trop de salons essayés : attends une minute.',
-  gifs: 'Doucement : trop de recherches de GIF.',
-  polls: 'Doucement : trop de sondages.',
-  proposals: 'Doucement : trop de propositions.',
-};
+} as const;
 
 @Injectable()
 export class IntentRunner {
@@ -63,13 +63,13 @@ export class IntentRunner {
   }
 
   me(s: Player) {
-    return (s.data as SocketData).account;
+    return s.data.account;
   }
 
-  /** The player's rate of messages, reactions, effects, rooms tried, GIF searches, polls posted, propositions posted or
-   *  edited (LIMITS): over it, said to him. */
-  async limit(s: Player, what: Limit) {
+  /** The player's rate of what `what` counts (LIMITS: messages, reactions, effects…): over it, `slowDown` is said to
+   *  him. */
+  async limit(s: Player, what: LimitKey, slowDown: string) {
     const l = LIMITS[what];
-    if (!(await this.cache.allow(`${what}:${this.me(s).id}`, l.count, l.perMs))) throw new UserError(SLOW_DOWN[what]);
+    if (!(await this.cache.allow(`${what}:${this.me(s).id}`, l.count, l.perMs))) throw new UserError(slowDown);
   }
 }

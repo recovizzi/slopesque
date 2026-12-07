@@ -3,21 +3,20 @@
 // that emits before that gets a clear error (or, for an event, nothing to send to: nobody can be connected yet). And an
 // account's connections, ended when its code is replaced.
 import { Injectable, Module } from '@nestjs/common';
-import type { Server } from 'socket.io';
-import type { SocketData } from '../rooms/room-rt.js';
+import type { AppServer } from './socket-types.js';
 
 @Injectable()
 export class SocketServer {
-  private server: Server | null = null;
+  private server: AppServer | null = null;
 
   /** The server Nest made for the gateways (ConnectionGateway.afterInit), once. */
-  attach(io: Server) {
+  attach(io: AppServer) {
     if (this.server && this.server !== io) throw new Error('The Socket.IO server is already attached.');
     this.server = io;
   }
 
   /** The server; an error before the gateways started. */
-  get io(): Server {
+  get io(): AppServer {
     if (!this.server) {
       throw new Error('The Socket.IO server is used before the gateways started (ConnectionGateway.afterInit).');
     }
@@ -25,14 +24,14 @@ export class SocketServer {
   }
 
   /** The server, or null before the gateways started (an event emitted then reaches nobody). */
-  get started(): Server | null {
+  get started(): AppServer | null {
     return this.server;
   }
 
   /** The account's code was replaced: its connections end (« Ce code a été remplacé »), except `keep`. */
   kickAccount(accountId: string, keep: string | null) {
     for (const s of this.io.sockets.sockets.values()) {
-      if ((s.data as SocketData).account?.id !== accountId || s.id === keep) continue;
+      if (s.data.account?.id !== accountId || s.id === keep) continue;
       s.emit('fatal', { reason: 'replaced' });
       s.disconnect(true);
     }

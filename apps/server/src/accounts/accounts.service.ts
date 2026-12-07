@@ -50,11 +50,16 @@ export class AccountsService {
     return !!(await this.db.query.retiredCodes.findFirst({ where: eq(retiredCodes.codeHmac, h) }));
   }
 
+  /** The account of a code, if there is one (never made here). */
+  async byCode(code: string) {
+    return this.db.query.accounts.findFirst({ where: eq(accounts.codeHmac, this.hmac(code)) });
+  }
+
   /** A connection's code → its account (made if new), or why not. */
   async authenticate(code: string, ip: string): Promise<{ account: Account } | { reason: FatalReason }> {
     if (canonicalCode(code).length < CODE_MIN_LEN) return { reason: 'code' };
     const h = this.hmac(code);
-    const found = await this.db.query.accounts.findFirst({ where: eq(accounts.codeHmac, h) });
+    const found = await this.byCode(code);
     if (found) {
       await this.db.update(accounts).set({ lastSeenAt: new Date() }).where(eq(accounts.id, found.id));
       return { account: found };
@@ -100,7 +105,7 @@ export class AccountsService {
       throw new UserError("Trop d'essais : attends une minute.");
     }
     const h = this.hmac(code);
-    const a = await this.db.query.accounts.findFirst({ where: eq(accounts.codeHmac, h) });
+    const a = await this.byCode(code);
     const found = await this.found(a, h);
     // locked: a free code can still be checked, an existing one isn't told
     if (locked) {
@@ -139,7 +144,7 @@ export class AccountsService {
     if (until > now) throw new UserError(`Code inconnu : réessaie dans ${wait(until - now)}.`);
     for (const [k, v] of this.slow) if (v < now) this.slow.delete(k); // the old ones go
     const h = this.hmac(code),
-      a = await this.db.query.accounts.findFirst({ where: eq(accounts.codeHmac, h) });
+      a = await this.byCode(code);
     const found = await this.found(a, h);
     if (!a) {
       this.slow.set(ip, now + LIMITS.codeResumeAlone);
@@ -154,7 +159,7 @@ export class AccountsService {
     const h = this.hmac(code),
       me = await this.get(id);
     if (h === me.codeHmac) throw new UserError("C'est déjà ton code.");
-    if ((await this.isRetired(h)) || (await this.db.query.accounts.findFirst({ where: eq(accounts.codeHmac, h) }))) {
+    if ((await this.isRetired(h)) || (await this.byCode(code))) {
       throw new UserError('Ce code est déjà pris : choisis-en un autre.');
     }
     await this.db.transaction(async tx => {

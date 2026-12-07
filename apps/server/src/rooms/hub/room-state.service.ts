@@ -3,12 +3,12 @@
 // its stickers and emoji, the activity and each activity's part as this player may see it.
 import { Injectable } from '@nestjs/common';
 import type { RoomState } from '@slopesque/shared';
-import { ChatService } from '../chat/chat.service.js';
-import { RoomLibrary } from '../chat/library.service.js';
-import { Activities } from './activities.service.js';
-import { RoomMembers } from './room-members.service.js';
-import type { RoomRt } from './room-rt.js';
-import { activityOf, scopeOf } from './room-rules.js';
+import { ChatService } from '../../chat/chat.service.js';
+import { RoomLibrary } from '../../chat/library.service.js';
+import { Activities } from '../activities.service.js';
+import { RoomMembers } from '../room-members.service.js';
+import type { RoomRt } from '../room-rt.js';
+import { activityOf, scopeOf } from '../room-rules.js';
 
 @Injectable()
 export class RoomStates {

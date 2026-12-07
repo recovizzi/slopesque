@@ -20,7 +20,7 @@ import type { Vote } from '@slopesque/engines';
 import { DB, type Db } from '../db/db.module.js';
 import { messages, reactions, type MessageData } from '../db/schema.js';
 import { MediaService, type MediaRow } from '../media/media.service.js';
-import { RoomsService } from '../rooms/rooms.service.js';
+import { RoomStore } from '../rooms/room-store.service.js';
 import { messageView, quote, type CreditData, type Row, type StoredChatPoll } from './message-views.js';
 import { viewsOf } from './view-batch.js';
 import { rewrittenSince } from './rewritten.js';
@@ -41,7 +41,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
   constructor(
     @Inject(DB) private readonly db: Db,
     private readonly media: MediaService,
-    private readonly rooms: RoomsService,
+    private readonly store: RoomStore,
   ) {}
 
   onModuleInit() {
@@ -134,7 +134,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
     return (await this.db.insert(messages).values(values).returning())[0]!;
   }
   private async withQuote(roomId: string, m: Row, pic?: MediaRow) {
-    await this.rooms.touch(roomId);
+    await this.store.touch(roomId);
     let q: Quote | null = null;
     if (m.replyTo !== null) {
       const [t] = await this.db
@@ -204,7 +204,7 @@ export class ChatService implements OnModuleInit, OnModuleDestroy {
    *  data (the document, its mentions); its view. */
   async sendDoc(roomId: string, authorId: string, text: string, data: MessageData) {
     const m = await this.insert({ roomId, authorId, kind: 'doc', text, data });
-    await this.rooms.touch(roomId);
+    await this.store.touch(roomId);
     return (await this.views([m], null))[0]!;
   }
   /** Its author opened its edit now (the save is accepted 15 minutes from then). */

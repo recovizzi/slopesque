@@ -11,6 +11,7 @@ import { CardsTable } from '../../src/activities/cards/table.service.js';
 import { RoomMembers } from '../../src/rooms/room-members.service.js';
 import { RoomRegistry } from '../../src/rooms/room-registry.js';
 import type { RoomRt } from '../../src/rooms/room-rt.js';
+import type { RoomRules } from '../../src/rooms/saved-rules.js';
 import { RoomVoice } from '../../src/rooms/room-voice.service.js';
 import { Votes } from '../../src/rooms/votes.service.js';
 import { playing, room } from '../core/fixtures.js';
@@ -39,9 +40,9 @@ describe("the table's game when a room is loaded", () => {
 });
 
 describe('the game chosen, kept with the room', () => {
-  async function setup(rules: Record<string, unknown>) {
-    const saveRules = vi.fn(async (rt: RoomRt, key: string, value: unknown) => {
-      rt.room = { ...rt.room, rules: { ...rt.room.rules, [key]: value } };
+  async function setup(rules: RoomRules) {
+    const saveRules = vi.fn(async (rt: RoomRt, changed: Partial<RoomRules>) => {
+      rt.room = { ...rt.room, rules: { ...rt.room.rules, ...changed } };
     });
     const table = {
       find: vi.fn(() => undefined),
@@ -70,7 +71,7 @@ describe('the game chosen, kept with the room', () => {
     const t = await setup({ cardGame: 'tdc' });
     await t.cards.choose(t.rt, { activity: 'cards', cardGame: 'coinche', players: null });
     expect(t.table.prepare).toHaveBeenCalledWith(t.rt, 'coinche');
-    expect(t.saveRules).toHaveBeenCalledWith(t.rt, 'cardGame', 'coinche');
+    expect(t.saveRules).toHaveBeenCalledWith(t.rt, { cardGame: 'coinche' });
     expect(t.rt.room.rules.cardGame).toBe('coinche');
   });
 

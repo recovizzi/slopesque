@@ -1,9 +1,11 @@
 // The Propositions' intents (openspec: add-proposals-app), each in the player's room: read (a page, one in full, the
 // CSV export), published and edited (the `proposals` rate), deleted, rated (the reactions' rate).
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
-import type { Socket } from 'socket.io';
-import { IntentRunner } from '../../realtime/intent-runner.js';
+import type { AppSocket } from '../../realtime/socket-types.js';
+import { IntentRunner, SLOW_DOWN } from '../../realtime/intent-runner.js';
 import { ProposalsService } from './proposals.service.js';
+
+const SLOW_PROPOSALS = 'Doucement : trop de propositions.';
 
 @WebSocketGateway()
 export class ProposalsGateway {
@@ -13,51 +15,51 @@ export class ProposalsGateway {
   ) {}
 
   @SubscribeMessage('proposal:list')
-  list(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  list(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'proposal:list', b, (v, rt, me) => this.proposals.list(rt, me.id, v.sort, v.after));
   }
 
   @SubscribeMessage('proposal:get')
-  get(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  get(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'proposal:get', b, (v, rt, me) => this.proposals.get(rt, me.id, v.id));
   }
 
   @SubscribeMessage('proposal:post')
-  post(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  post(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'proposal:post', b, async (v, rt, me) => {
-      await this.intents.limit(s, 'proposals');
+      await this.intents.limit(s, 'proposals', SLOW_PROPOSALS);
       return this.proposals.post(rt, me.id, v.doc);
     });
   }
 
   @SubscribeMessage('proposal:edit-open')
-  open(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  open(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'proposal:edit-open', b, (v, rt, me) => this.proposals.open(rt, me.id, v.id));
   }
 
   @SubscribeMessage('proposal:edit')
-  edit(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  edit(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'proposal:edit', b, async (v, rt, me) => {
-      await this.intents.limit(s, 'proposals');
+      await this.intents.limit(s, 'proposals', SLOW_PROPOSALS);
       return this.proposals.edit(rt, me.id, v.id, v.doc);
     });
   }
 
   @SubscribeMessage('proposal:delete')
-  delete(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  delete(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'proposal:delete', b, (v, rt, me) => this.proposals.delete(rt, me.id, v.id));
   }
 
   @SubscribeMessage('proposal:rate')
-  rate(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  rate(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'proposal:rate', b, async (v, rt, me) => {
-      await this.intents.limit(s, 'reactions');
+      await this.intents.limit(s, 'reactions', SLOW_DOWN.reactions);
       return this.proposals.rate(rt, me.id, v.id, v.value);
     });
   }
 
   @SubscribeMessage('proposal:export')
-  export(@ConnectedSocket() s: Socket, @MessageBody() b: unknown) {
+  export(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
     return this.intents.inRoom(s, 'proposal:export', b, (_v, rt, me) => this.proposals.export(rt, me.id));
   }
 }

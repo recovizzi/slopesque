@@ -6,19 +6,12 @@ import { DB, SQL, type Db } from '../db/db.module.js';
 import { rooms } from '../db/schema.js';
 import type postgres from 'postgres';
 import { UserError } from '../errors.js';
+import { ADMIN_CHANNEL, type AdminNotice } from './admin-notice-bus.js';
 
 export type Room = typeof rooms.$inferSelect;
-export const ADMIN_CHANNEL = 'slopesque_admin';
-export type AdminNotice =
-  | { type: 'room-deleted'; key: string }
-  | { type: 'code-reset'; accountId: string }
-  | { type: 'room-changed'; key: string }
-  | { type: 'message-removed'; roomId: string; id: number }
-  | { type: 'proposal-removed'; roomId: string; id: number }
-  | { type: 'members-changed'; roomId: string };
 
 @Injectable()
-export class RoomsService {
+export class RoomStore {
   constructor(
     @Inject(DB) private readonly db: Db,
     @Inject(SQL) private readonly sql: postgres.Sql,

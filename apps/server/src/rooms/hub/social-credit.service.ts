@@ -2,11 +2,11 @@
 // the chat by a credit line (who, to whom, how much, its tier and words) written by the ChatService.
 import { Injectable } from '@nestjs/common';
 import { creditWord, tierOf } from '@slopesque/engines';
-import { ChatService } from '../chat/chat.service.js';
-import { UserError } from '../errors.js';
-import { RoomEvents } from './room-events.js';
-import { RoomMembers } from './room-members.service.js';
-import type { RoomRt } from './room-rt.js';
+import { ChatService } from '../../chat/chat.service.js';
+import { UserError } from '../../errors.js';
+import { RoomEvents } from '../room-events.js';
+import { RoomMembers } from '../room-members.service.js';
+import type { RoomRt } from '../room-rt.js';
 
 @Injectable()
 export class SocialCredit {

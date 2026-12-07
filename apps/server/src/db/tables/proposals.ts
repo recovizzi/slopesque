@@ -17,7 +17,8 @@ import {
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { accounts, media, messages, rooms } from './schema.js';
+import { accounts, media, messages, rooms } from './core.js';
+import { at } from './at.js';
 
 /** What a proposition keeps of its document (a chat document's data, without participants: no « @activity »): the
  *  document, its members' mentions where they stand in its text (docText). Its pictures are proposal_media's. */
@@ -25,8 +26,6 @@ export interface ProposalData {
   doc: RichDoc;
   mentions?: Mention[];
 }
-
-const at = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
 
 /** A proposition: its title (the document's, for the order, the console and the CSV), its document, the chat line
  *  that announced it (null once the chat's 30 days took it), and its edit opened by its author (message-edit.ts). */

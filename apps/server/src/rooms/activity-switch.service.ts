@@ -13,6 +13,7 @@ import { RoomEvents } from './room-events.js';
 import { RoomMembers } from './room-members.service.js';
 import { RoomRegistry } from './room-registry.js';
 import type { RoomRt } from './room-rt.js';
+import { lostRounds } from './lost-rounds.js';
 import { activityOf, scopeOf } from './room-rules.js';
 import { RoomVoice } from './room-voice.service.js';
 import { Votes } from './votes.service.js';
@@ -72,14 +73,11 @@ export class ActivitySwitch implements OnModuleInit {
         const l = await a.cancel?.(rt, choice);
         if (l) lost.push(l);
       }
-      const verb = lost.length > 1 ? 'sont annulés' : 'est annulé(e)';
-      if (lost.length) await this.voice.say(rt, `Changement d'activité : ${lost.join(' et ')} en cours ${verb}.`, true);
+      if (lost.length) await this.voice.say(rt, `Changement d'activité : ${lostRounds(lost)}.`, true);
       if (!started) await this.members.clearPlaying(rt); // a round started elsewhere keeps its players
     }
     for (const a of all) await a.choose?.(rt, choice);
-    const scope = ((rt.room.rules.scope as number | undefined) ?? 0) + 1; // a new session
-    rt.room = { ...rt.room, rules: { ...rt.room.rules, activity: choice } };
-    await this.rooms.saveRules(rt, 'scope', scope); // writes both in one go
+    await this.rooms.saveRules(rt, { activity: choice, scope: (rt.room.rules.scope ?? 0) + 1 }); // a new session
     this.events.emit(rt, { type: 'activity', activity: choice, scope: scopeOf(rt) });
     for (const a of all) await a.chosen?.(rt, choice);
   }
