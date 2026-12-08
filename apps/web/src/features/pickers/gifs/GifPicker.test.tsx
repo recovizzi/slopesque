@@ -8,7 +8,15 @@ import { useStore } from '../../../app/store';
 import { GifPicker } from './GifPicker';
 import type { Gif, GifSource } from './model';
 
-const gif = (id: string): Gif => ({ id, url: `https://gifs.test/${id}.gif`, w: 200, h: 100, title: id });
+const gif = (id: string): Gif => ({
+  id,
+  provider: 'KLIPY',
+  url: `https://gifs.test/${id}.gif`,
+  original: null,
+  w: 200,
+  h: 100,
+  title: id,
+});
 const source: GifSource = {
   trending: () => Promise.resolve({ items: [gif('g1'), gif('g2')], hasNext: false, provider: null }),
   search: () => Promise.resolve({ items: [], hasNext: false, provider: null }),
