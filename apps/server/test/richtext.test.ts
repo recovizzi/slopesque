@@ -180,8 +180,8 @@ describe.skipIf(!dbUp)('Texte riche documents', () => {
     const res = await fetch(`${srv.URL}/api/unread`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-forwarded-for': fakeIp() },
-      body: JSON.stringify({ code: b.code, room: key, since: Number(since) }),
+      body: JSON.stringify({ code: b.code, room: key, after: Number(since) }),
     });
-    expect(await res.json()).toEqual({ ok: true, value: { count: 1, mentions: 1, inGame: false } });
+    expect(await res.json()).toEqual({ ok: true, value: { count: 1, mentionCount: 1, inGame: false } });
   });
 });

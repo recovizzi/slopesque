@@ -62,7 +62,7 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
     await ok(b, 'deck:set-card', { id: set.id, card: 21, mediaId: p2.id });
     const swapped = await ok<DeckView>(b, 'deck:swap', { id: set.id, first: 7, second: 3 });
     expect(Object.keys(swapped.cards).sort()).toEqual(['21', '3']);
-    expect(swapped.cards['3']).toMatchObject({ media: p1.id, animated: false, still: null });
+    expect(swapped.cards['3']).toMatchObject({ mediaId: p1.id, animated: false, still: null });
     expect(
       await (await fetch(swapped.cards['3']!.large)).arrayBuffer().then(x => sharp(Buffer.from(x)).metadata()),
     ).toMatchObject({ width: 400, height: 581 });
@@ -106,7 +106,7 @@ describe.skipIf(!dbUp)('Paquets de cartes', () => {
       back: { mediaId: up.id, bordered: false, mirrored: true },
       names: null,
     });
-    expect(d.cards['0']).toMatchObject({ animated: true, media: up.id });
+    expect(d.cards['0']).toMatchObject({ animated: true, mediaId: up.id });
     expect(d.cards['0']!.still).toMatch(/\/still$/);
   });
 

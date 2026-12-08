@@ -19,12 +19,12 @@ const isRemoved =
     e.type === 'removed' && e.id === id;
 const lineEvent = (s: Parameters<typeof nextEvent>[0]) =>
   nextEvent(s, 'message-added', e => e.message.kind === 'proposal').then(e => e.message);
-const unread = async (code: string, key: string, since: number) =>
+const unread = async (code: string, key: string, after: number) =>
   (await (
     await fetch(`${srv.URL}/api/unread`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-forwarded-for': fakeIp() },
-      body: JSON.stringify({ code, room: key, since }),
+      body: JSON.stringify({ code, room: key, after }),
     })
   ).json()) as unknown;
 const lastId = async (key: string) =>
@@ -70,8 +70,8 @@ describe.skipIf(!dbUp)('Propositions: the chat line, the window, the images, the
       ],
     });
     expect([max, ines, tom, lea].map(x => mentionsMe(line, x.id))).toEqual([true, true, false, false]);
-    expect(await unread(max.code, key, since)).toEqual({ ok: true, value: { count: 1, mentions: 1, inGame: false } });
-    expect(await unread(tom.code, key, since)).toEqual({ ok: true, value: { count: 1, mentions: 0, inGame: false } });
+    expect(await unread(max.code, key, since)).toEqual({ ok: true, value: { count: 1, mentionCount: 1, inGame: false } });
+    expect(await unread(tom.code, key, since)).toEqual({ ok: true, value: { count: 1, mentionCount: 0, inGame: false } });
     // never edited, never quoted; its reactions as any message's
     expect(await refusal(lea, 'chat:edit', { id: line.id, text: 'x', mentions: [], removeMedia: false })).toBe(
       'Ce message ne peut pas être modifié.',
