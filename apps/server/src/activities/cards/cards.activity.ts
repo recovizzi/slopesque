@@ -86,22 +86,8 @@ export class CardsActivity implements Activity, OnModuleInit {
     const c = rt.slots.cards,
       round = this.table.inRound(rt);
     if (round && to.activity === 'cards' && to.cardGame === c.game) return null;
-    let lost: string | null = null;
-    if (round) {
-      if (c.robot) {
-        clearTimeout(c.robot);
-        c.robot = null;
-      }
-      if (c.late) {
-        clearTimeout(c.late);
-        c.late = null;
-      }
-      lost = this.table.game(c.game).round;
-      this.table.clear(rt);
-      c.paid = {};
-      c.settled = false;
-      await this.rooms.setLive(rt, 'cards', null);
-    }
+    const lost = round ? this.table.current(rt).round : null;
+    if (round) await this.table.rounds.cancel(rt);
     const other = to.activity === 'cards' && to.cardGame !== c.game;
     const freed = await this.table.seating.free(rt, c.game, other ? SEATS_FREED.game : SEATS_FREED.activity);
     if (round || freed) await this.table.emit(rt);
@@ -132,11 +118,12 @@ export class CardsActivity implements Activity, OnModuleInit {
   /** « Distribuer » (host): a new round of the game chosen with the activity. */
   async deal(rt: RoomRt, me: string) {
     requireHost(rt, me);
-    await this.table.game(cardGameOf(activityOf(rt))).deal(rt);
+    await this.table.deal(rt, cardGameOf(activityOf(rt)));
   }
 
+  /** cards:play or cards:pass, in the game played. */
   async move(rt: RoomRt, me: string, move: CardMove) {
-    await this.table.current(rt).move(rt, me, move);
+    await this.table.move(rt, me, move);
   }
 
   /** Watching: take a seat a robot plays (my own first, each time I come back); its hand and this round's points

@@ -1,10 +1,11 @@
-// The card table and its four games with @nestjs/testing (no database, no Socket.IO): the real CardsTable and
-// CardGames, the room's services they call replaced by spies; fake timers drive the robots, a seeded random source
+// The card table and its four games with @nestjs/testing (no database, no Socket.IO): the real CardsTable (its rounds'
+// lifecycle) and CardGames, the room's services they call replaced by spies; fake timers drive the robots, a seeded random source
 // makes the deals and the robots' choices the same at each run.
 import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
+import type { ActivityChoice } from '@slopesque/shared';
 import { vi } from 'vitest';
 import { CoincheGame } from '../../src/activities/cards/coinche/coinche.service.js';
 import { HoldemGame } from '../../src/activities/cards/holdem/holdem.service.js';
@@ -56,9 +57,12 @@ export async function cardTable(robotDelay = 5) {
   };
   const members = {
     nameOf: async (_rt: RoomRt, id: string) => id,
-    emit: vi.fn(async () => {}),
+    emit: vi.fn(async (_rt: RoomRt, _user: string) => {}),
     setPlaying: vi.fn(async (_rt: RoomRt, _user: string, _playing: boolean) => {}),
   };
+  const scores = { add: vi.fn(async (_rt: RoomRt, _user: string, _game: string, _pts: number) => {}) };
+  const palmares = { record: vi.fn(async (_rt: RoomRt, _game: string, _data: object) => {}) };
+  const switcher = { enter: vi.fn(async (_rt: RoomRt, _choice: ActivityChoice) => {}) };
   const options = {
     init: (rt: RoomRt) => void (rt.slots.tarotOptions = { showTricks: true }),
     view: () => ({}),
@@ -76,9 +80,9 @@ export async function cardTable(robotDelay = 5) {
       { provide: RoomVoice, useValue: voice },
       { provide: RoomRegistry, useValue: registry },
       { provide: RoomMembers, useValue: members },
-      { provide: Scores, useValue: { add: vi.fn(async () => {}) } },
-      { provide: Palmares, useValue: { record: vi.fn(async () => {}) } },
-      { provide: ActivitySwitch, useValue: { enter: vi.fn(async () => {}) } },
+      { provide: Scores, useValue: scores },
+      { provide: Palmares, useValue: palmares },
+      { provide: ActivitySwitch, useValue: switcher },
       { provide: TarotOptions, useValue: options },
     ],
   }).compile();
@@ -95,6 +99,9 @@ export async function cardTable(robotDelay = 5) {
     voice,
     registry,
     members,
+    scores,
+    palmares,
+    switcher,
     coinche: module.get(CoincheGame),
     holdem: module.get(HoldemGame),
     tarot: module.get(TarotGame),

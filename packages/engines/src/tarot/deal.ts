@@ -171,8 +171,9 @@ export function callable(t: Tarot): TCard[] {
 
 /** The taker calls a card: its holder is his partner (himself, or nobody if it is in the chien: he plays alone). */
 export function call(t: Tarot, id: string, cardId: string) {
+  if (t.phase !== 'call' || t.turn !== id) return false; // before callable(), which reads the taker's hand
   const c = callable(t).find(x => x.id === cardId);
-  if (t.phase !== 'call' || t.turn !== id || !c) return false;
+  if (!c) return false;
   t.called = c;
   t.partner = t.seats.find(s => t.hands[s]!.some(x => x.id === c.id)) ?? null;
   afterCall(t);

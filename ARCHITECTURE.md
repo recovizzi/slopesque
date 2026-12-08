@@ -58,7 +58,7 @@ de plus pour un nouveau consommateur s'ajoute à sa ligne, et ce que personne n'
 `SUIT_NAME`, `rankLabel` / `rankName` avec les rangs en plus de chaque jeu, `cardFromId`) pour tous les jeux de cartes ;
 `ai-levels.ts` (`Level`, `LEVELS`, `Rng`) pour les robots. Un jeu = `<jeu>.ts` (l'entrée, ce que l'espace de noms
 exporte) + `<jeu>/` (règles) ; ses robots = `<jeu>-ai.ts` (la décision) + `<jeu>-ai/` (mémoire, règles, simulation…
-; le Tarot : `tarot-ai/simplest.ts`, les robots les plus simples). Exceptions d'un seul fichier, sans dossier : Trou du cul (`tdc.ts`),
+; le Tarot : `tarot-ai/simplest.ts`, les robots les plus simples, joués par les tests des moteurs). Exceptions d'un seul fichier, sans dossier : Trou du cul (`tdc.ts`),
 `disk.ts` (exporté comme espace de noms `Disk`), `poll.ts`, `wheel.ts`, `proposals.ts`, `table.ts`. Le hasard commun : `random.ts`.
 
 ## Serveur (`apps/server/src`)
@@ -208,12 +208,30 @@ des moteurs), sans changer leur JSON (les empreintes de `protocol.test.ts`) ; un
 que la version publiée la lit est liée à son type par une preuve à la compilation (`same<A, B>(true)`,
 `protocol/common.ts` : `holdem:act` et les coups des moteurs, `coinche:say` et `Coinche.Say`, les modes du Demi-disque).
 
-**Le contrat d'un jeu de cartes** (`activities/cards/table.ts`, `CardGame`) : ses mots (`key`, `name`, `round` — ce qu'un
-changement ou un redémarrage annule —, `nextRound`, `seatsRule`), `defaultPlayers`, `defaultSettings` (ses réglages propres
-tant que l'hôte n'a pas choisi, fusionnés à la création de la table), `noWaiting` (on n'y attend jamais une place : le
-Hold'em), `classicDeal` (il se distribue « à l'ancienne » : `cards:deal-mode` le concerne), `label` / `choose` (son
-format dans un choix d'activité : le Tarot à 4 ou à 5), puis sa manche (`init`, `restore`, `clear`, `inRound`, `dealt`
-— une manche est sur la table, jouée ou ses résultats montrés —, `turn`, `view`, `deal`, `move`, `after`, `out`).
+**Le contrat d'un jeu de cartes** (`activities/cards/table.ts`, `CardGame<M>`, `M` : son coup selon ses règles ;
+openspec `refactor-card-rounds`) : ses mots (`key`, `name`, `round` — ce qu'un changement ou un redémarrage annule —,
+`nextRound`, `busy` — le refus de « Distribuer » pendant une manche —, `seatsRule`), `defaultPlayers`,
+`defaultSettings` (ses réglages propres tant que l'hôte n'a pas choisi, fusionnés à la création de la table),
+`noWaiting` (on n'y attend jamais une place : le Hold'em), `classicDeal` (il se distribue « à l'ancienne » :
+`cards:deal-mode` le concerne), `countsEachDeal` (chaque donne comptée et créditée de nouveau : la Coinche) ; l'état de
+sa manche (`init`, `restore`, `clear`, `state` — l'objet de la manche sur la table, jouée ou ses résultats montrés, le
+même de sa donne à sa fin —, `inRound`, `turn`, `view`, `out`) ; et ses règles à chaque étape du déroulé, que la
+table mène pour tous les jeux.
+
+**Le déroulé d'une manche** (`activities/cards/rounds.ts`, `TableRounds`, `CardsTable.rounds`), le même pour chaque
+jeu : « Distribuer » (`CardsTable.deal` : refus pendant une manche par `busy`, sauf une partie de plusieurs donnes
+arrêtée entre deux — une manche en cours sans place qui a la main —, qui reprend à la donne suivante ; sinon la table
+préparée, `dealing`, le crédit de chaque place, `start` du jeu, `setLive`, l'entrée dans l'activité Cartes, les lignes
+d'ouverture), la donne suivante (`nextDeal` du jeu), le coup d'un joueur (`CardsTable.move` pour `cards:play` /
+`cards:pass` par `cardMove`, `CardsTable.play` pour les intentions d'un jeu : assis, son tour, puis `play` du jeu, ou
+`refused`), le coup d'un robot (`decide`, puis `play` ; refusé : `firstLegal`, le premier coup permis des moteurs, dit
+dans le journal), et après chaque pas (`CardsTable.after`) : `next` lu aussitôt (la place attendue et la pause d'un
+robot, ou la donne suivante, ou une nouvelle manche), l'horloge du tour (elle repart après chaque coup), `progress`
+(ce que le chat dit en cours de partie), `count` (le compte dû, fait une fois : points et Palmarès au dernier joueur
+de chaque place, lignes, puis les places des joueurs partis données aux robots, dites), le pas suivant par les
+minuteurs de la table (`timers.ts`). Un jeu ne prépare pas la table, ne crédite pas, ne paie pas, ne programme pas de
+robot : il ne dépend que de `CardsTable` (et de `RoomVoice` pour ses propres lignes).
+
 Les places sont à `CardsTable.seating` (`TableSeating` : s'asseoir, attendre, changer le nombre de places, tout libérer). La
 table commune ne nomme aucun jeu ni aucun de leurs réglages : elle garde le nombre de places de chaque jeu et le niveau
 des robots (`BotLevel`, `CardsTable.botLevel`), et range avec eux les réglages propres à un jeu sans les lire
@@ -238,12 +256,22 @@ dans `activityChoice`, son nom dans `ACTIVITY_NAMES`) ; une ligne d'import dans 
    (`declare module './table.js' { interface CardGameViews { <jeu>: … } }`), ses intentions ; puis une ligne dans
    `CARD_GAMES` (`cards/table.ts`), et comme tout domaine, dans `intents.ts` et `index.ts` ; s'il a ses propres
    réglages (voir plus bas), il les déclare là aussi ;
-3. son dossier `apps/server/src/activities/cards/<jeu>/` : `<jeu>.service.ts` (`@TableGame()`, `implements CardGame` :
-   ses mots, ses places par défaut, sa manche ; son état dans `rt.slots.<jeu>`), `<jeu>.gateway.ts` (ses intentions),
-   `<jeu>.module.ts` (imports : `RealtimeModule`, `CardsModule`, au besoin `PalmaresModule`) ;
-4. une ligne : son module importé dans `activities/activities.module.ts`.
+3. son premier coup permis dans `packages/engines` (`<Jeu>.firstLegal(état, place)`, testé : le secours d'un robot)
+   et des règles qui refusent un coup impossible (`false`) sans jamais lever d'erreur ;
+4. son dossier `apps/server/src/activities/cards/<jeu>/` : `<jeu>.service.ts` (`@TableGame()`,
+   `implements CardGame<Coup>`, son seul constructeur : `CardsTable`, et `RoomVoice` s'il dit ses propres lignes) —
+   ses mots, ses places par défaut, son état dans `rt.slots.<jeu>`, et ses crochets : `start` (sa manche sur les
+   places prêtes, ses lignes d'ouverture), `nextDeal` s'il joue plusieurs donnes par manche, `play` (le coup par ses
+   règles, puis ses lignes et sa pause), `refused`, `cardMove`, `decide` (son robot, sur la vue de sa place),
+   `firstLegal`, `next` (la place attendue et la pause de ses robots, lues dans `@slopesque/shared/pacing`, ou sa
+   donne suivante), `progress` au besoin, `count` (son compte : chaque place, ses points, son entrée au Palmarès, ses
+   lignes) —, `<jeu>.gateway.ts` (ses intentions, qui appellent `this.table.play(rt, me, this, place => coup)`),
+   `<jeu>.module.ts` (imports : `RealtimeModule`, `CardsModule`) ;
+5. une ligne : son module importé dans `activities/activities.module.ts`.
 
-Ni le noyau (`rooms/`, `realtime/`), ni la table commune, ni `CardsActivity` ne changent. Son interface :
+Ni le noyau (`rooms/`, `realtime/`), ni la table commune et son déroulé (`table.service.ts`, `rounds.ts`), ni
+`CardsActivity` ne changent ; le jeu s'ajoute à la liste de `test/cards/rounds.test.ts` (le déroulé, éprouvé une fois
+par jeu). Son interface :
 « Ajouter un jeu de cartes (interface) » plus bas.
 
 **Un jeu avec ses propres réglages** (le Hold'em : ses règles ; la Coinche : son objectif) :
@@ -267,7 +295,8 @@ des robots et `CardTableSettings`.
 Dépendances : les activités dépendent du noyau (`RoomRegistry`, `RoomMembers`, `RoomVoice`, `Scores`, `Votes`,
 `ActivitySwitch`), jamais du moyeu (`HubModule`) ; le
 noyau ne connaît les activités que par la découverte, sans importer leurs classes (pas de cycle). Une activité qui
-lance une manche depuis une autre activité (« Distribuer » depuis le chat) passe par `ActivitySwitch.enter()`. Le
+lance une manche depuis une autre activité (« Distribuer » depuis le chat) passe par `ActivitySwitch.enter()` (les
+cartes : le déroulé de la table, pour chaque jeu). Le
 serveur Socket.IO s'obtient par `SocketServer` (posé une fois par `ConnectionGateway.afterInit` ; une erreur claire
 avant).
 
