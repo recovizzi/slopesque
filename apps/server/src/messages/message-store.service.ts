@@ -149,14 +149,16 @@ export class MessageStore {
   /** The link preview of `text` arrived: kept in the message, unless its text was edited meanwhile (a preview of
    *  another link). */
   async setPreview(id: number, preview: LinkPreview, text: string) {
-    const [m] = await this.db.select().from(messages).where(eq(messages.id, id));
-    if (!m || m.text !== text) return null;
+    // one statement: the preview added to the data as it is when written, only while the text is the one it was read
+    // from (an edit made meanwhile keeps its own data, and gets its own preview)
     const [u] = await this.db
       .update(messages)
-      .set({ data: { ...(m.data ?? {}), preview } })
-      .where(eq(messages.id, id))
+      .set({
+        data: sql`coalesce(${messages.data}, '{}'::jsonb) || jsonb_build_object('preview', ${JSON.stringify(preview)}::jsonb)`,
+      })
+      .where(and(eq(messages.id, id), eq(messages.text, text)))
       .returning();
-    return (await this.views([u!], null))[0]!;
+    return u ? (await this.views([u], null))[0]! : null;
   }
 
   /** A line of the chat: its view (`authorId` null: the room speaks; `scope`: a game's line, shown during its session). */
