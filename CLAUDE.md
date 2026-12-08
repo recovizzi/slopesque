@@ -43,7 +43,8 @@ pnpm db:generate         # nouvelle migration après un changement de src/db/sch
 pnpm db:check            # le schéma a sa migration : drizzle-kit génère dans une copie temporaire de drizzle/ et échoue
                          # si une migration en sortirait (lancé par le lint du serveur, donc par pnpm check et la CI) ;
                          # les migrations s'appliquent seules au démarrage du serveur (src/db/migrate.ts, sous verrou)
-pnpm deploy:prod         # déploiement (--check, --init la 1re fois, --dry-run ; dans un terminal ; voir RELEASE.md)
+pnpm deploy:prod         # déploiement (--check, --init la 1re fois, --dry-run, --image X.Y.Z|local — par défaut la dernière
+                         # version publiée du serveur ; dans un terminal ; voir RELEASE.md)
 ```
 
 ## Règles
