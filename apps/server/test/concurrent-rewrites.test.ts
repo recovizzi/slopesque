@@ -6,14 +6,13 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { LinkPreview } from '@slopesque/shared';
-import { loadEnv } from '../src/config/env.js';
 import { ChatRewrites } from '../src/chat/chat-rewrites.service.js';
 import * as schema from '../src/db/schema.js';
 import type { MessageData } from '../src/db/schema.js';
 import { MessageStore } from '../src/messages/message-store.service.js';
 import { RoomEvents } from '../src/rooms/room-events.js';
 import { playing, room } from './core/fixtures.js';
-import { dbUp } from './support/server.js';
+import { dbUp, TEST_DATABASE_URL } from './support/server.js';
 
 const json = (v: unknown) => JSON.stringify(v);
 const PREVIEW: LinkPreview = {
@@ -29,7 +28,7 @@ const PREVIEW: LinkPreview = {
 describe.skipIf(!dbUp)('a message rewritten while it is edited', () => {
   let sql: postgres.Sql, store: MessageStore, rewrites: ChatRewrites, roomId: string;
   beforeAll(async () => {
-    sql = postgres(loadEnv().DATABASE_URL, { max: 4, onnotice: () => {} });
+    sql = postgres(TEST_DATABASE_URL, { max: 4, onnotice: () => {} });
     const db = drizzle(sql, { schema });
     store = new MessageStore(db, {} as never, {} as never);
     vi.spyOn(store, 'views').mockImplementation(async rows => rows.map(r => ({ id: r.id }) as never));

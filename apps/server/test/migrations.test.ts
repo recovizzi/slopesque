@@ -5,15 +5,14 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import postgres from 'postgres';
 import { activityChoice } from '@slopesque/shared';
-import { loadEnv } from '../src/config/env.js';
-import { dbUp } from './support/server.js';
+import { dbUp, TEST_DATABASE_URL } from './support/server.js';
 
 const migration = (name: string) => readFileSync(new URL(`../drizzle/${name}.sql`, import.meta.url), 'utf8');
 
 describe.skipIf(!dbUp)('data migrations', () => {
   let sql: postgres.Sql;
   beforeAll(() => {
-    sql = postgres(loadEnv().DATABASE_URL, { max: 1, onnotice: () => {} });
+    sql = postgres(TEST_DATABASE_URL, { max: 1, onnotice: () => {} });
   });
   afterAll(() => sql.end());
 

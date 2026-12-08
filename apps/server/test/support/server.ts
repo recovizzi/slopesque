@@ -1,6 +1,7 @@
-// The harness of every test that runs the built server (dist/) against the real services: a server on a free port,
-// rooms, players, intents and events. Every wait ends: a refused connection, a missing answer or a server that does
+// The harness of every test that runs the built server (dist/) against the real services — the tests' own database and
+// Redis (services.ts), never the development ones: a server on a free port, rooms, players, intents and events. Every wait ends: a refused connection, a missing answer or a server that does
 // not start fails with its reason, before the test's own timeout (vitest.config.ts) can hide it.
+import { TEST_DATABASE_URL } from './services.js';
 import { spawn, execFile, type ChildProcess } from 'node:child_process';
 import net from 'node:net';
 import { promisify } from 'node:util';
@@ -8,14 +9,14 @@ import postgres from 'postgres';
 import type { Socket } from 'socket.io-client';
 import { newCode, newKey } from '@slopesque/engines';
 import type { Hello, RoomState } from '@slopesque/shared';
-import { loadEnv } from '../../src/config/env.js';
 import { ask, dial, greeted, START_MS, type ConnectOptions } from './sockets.js';
 
 export * from './sockets.js';
+export { TEST_DATABASE_URL, TEST_REDIS_URL } from './services.js';
 
-/** Whether the database `DATABASE_URL` names answers (the tests that need it are skipped when it does not). */
+/** Whether the Postgres of `DATABASE_URL` answers (the tests that need it are skipped when it does not). */
 export const dbUp = await new Promise<boolean>(res => {
-  const u = new URL(loadEnv().DATABASE_URL);
+  const u = new URL(TEST_DATABASE_URL);
   const s = net
     .connect(Number(u.port || 5432), u.hostname)
     .on('connect', () => {
@@ -76,7 +77,7 @@ export async function startServer({ env: extra = {} }: ServerOptions = {}) {
     ...extra,
   };
   const sockets: Socket[] = [];
-  const db = postgres(loadEnv().DATABASE_URL, { max: 1, onnotice: () => {} });
+  const db = postgres(TEST_DATABASE_URL, { max: 1, onnotice: () => {} });
   let child: ChildProcess, gone: Promise<void>;
   let exited: string | null;
 

@@ -272,11 +272,14 @@ serveur Socket.IO s'obtient par `SocketServer` (posé une fois par `ConnectionGa
 avant).
 
 **Tests du serveur** : deux projets Vitest (`vitest.config.ts`). `integration` (`test/*.test.ts`, un fichier après
-l'autre, 30 s par test et par crochet) lance le vrai serveur (`dist/`) contre Postgres, par `test/support/server.ts`,
+l'autre, 30 s par test et par crochet) lance le vrai serveur (`dist/`) contre Postgres et Redis — les leurs, jamais
+ceux du développement (`test/support/services.ts` : la base de `DATABASE_URL` suffixée de `_test`, créée et migrée par
+`support/global-setup.ts` ; la base Redis `TEST_REDIS_DB`, sinon celle de `REDIS_URL` si elle n'est pas 0, sinon 1 ;
+un test ne lit jamais `loadEnv()` lui-même, `test/core/test-services.test.ts` le vérifie) —, par `test/support/server.ts`,
 le harnais unique : `startServer({ env })` sur un port libre (la santé est exigée, `stop()` attend la fin du
 processus, `restart()`), `room()` (un salon inséré en base, comme le fait `rooms:create`, sans démarrer la console ;
-`admin(...)` quand la console est l'objet du test), `player({ name, join, code, ip })` (code toujours accepté par le
-serveur : `strongCode()`), `ask`, `waitFor` et `nextEvent` bornés (`ACK_MS`, `EVENT_MS`) qui échouent en disant ce
+`admin(...)` quand la console est l'objet du test), `player({ name, join, code, ip })` (un code de `newCode()`, toujours
+accepté par le serveur), `ask`, `waitFor` et `nextEvent` bornés (`ACK_MS`, `EVENT_MS`) qui échouent en disant ce
 qu'ils attendaient, `dial` / `greeted` / `refusal` qui rejettent avec la raison du refus ; `support/media.ts`,
 `richtext.ts`, `proposals.ts` s'appuient dessus. Un test d'intégration qui fait plus (manches entières, grosses
 images) fixe son délai avec sa raison. Sans Postgres joignable (lu de `DATABASE_URL`), ces tests sont sautés avec un
