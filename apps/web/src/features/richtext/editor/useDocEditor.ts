@@ -8,14 +8,13 @@ import { useEditor } from '@tiptap/react';
 import { RICH_DOC_LIMITS } from '@slopesque/shared';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { UploadUsage } from '../../../app/upload';
-import { useStore } from '../../../app/store';
 import { fromEditor, toEditor, uploadingIn, type PmNode } from '../convert';
 import type { Draft } from '../model';
 import { editorExtensions } from './extensions';
 import { addImages } from './media';
-import { useRoomEmoji } from './room';
+import { useEditorRoom } from './room';
 import type { SuggestBridge } from './suggest';
-import { tableCount } from './table';
+import { tableCount } from './table-ops';
 import { cropPasted } from './table-paste';
 import type { DraftStore } from './types';
 
@@ -29,7 +28,8 @@ export function useDocEditor(
   bridge: { current: SuggestBridge | null },
   onLink: () => void,
 ) {
-  const custom = useRoomEmoji();
+  const room = useEditorRoom(),
+    custom = room.emoji;
   const [kept] = useState(store); // the one given at mount (a key per draft)
   const [start] = useState(() => kept.get());
   const [title, setTitleState] = useState(start.doc.title);
@@ -53,8 +53,8 @@ export function useDocEditor(
 
   const editor = useEditor(
     {
-      // read once: onLink is a state setter, the same at every render; the usage is the profile's
-      extensions: editorExtensions(bridge, onLink, upload),
+      // read once, at the editor's creation: later renders' onLink and usage are not looked at (the usage is the profile's)
+      extensions: editorExtensions(bridge, onLink, upload, room),
       content: toEditor(start, new Set(custom.map(c => c.name))),
       editorProps: {
         attributes: { class: 'rt-doc rt-editor', 'aria-label': 'Texte du document', 'aria-multiline': 'true' },
@@ -62,7 +62,7 @@ export function useDocEditor(
           const json = (slice.content.toJSON() ?? []) as PmNode[];
           if (!json.some(n => n.type === 'table')) return slice;
           const r = cropPasted(json, RICH_DOC_LIMITS.tables - tableCount(view.state.doc));
-          if (r.note) useStore.getState().fail(r.note);
+          if (r.note) room.fail(r.note);
           return new Slice(Fragment.fromJSON(view.state.schema, r.nodes), slice.openStart, slice.openEnd);
         },
         handlePaste: (view, e) => {

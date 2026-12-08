@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Alignments in the editor (openspec: add-richtext-app, « Mise en forme et raccourcis », « Tableaux », decision 12):
 // a line centred (its class), its alignment at the caret; in a table, the caret's cell alone aligned (not its column),
-// every cell of a cell selection, a merged cell aligned and centred vertically like any other; the bar B's alignment
+// every cell of a cell selection, a merged cell aligned and centred vertically like any other; the tools' alignment
 // aligns the cells in a table. A headless editor on the same schema (the table without its React view).
 import { Editor } from '@tiptap/core';
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
@@ -79,7 +79,7 @@ test('a line centred: its class, its alignment at the caret; left is none', () =
   expect(editor.state.doc.firstChild!.attrs.align).toBeNull();
 });
 
-test('in a table: the caret’s cell alone, not its column; the bar B’s alignment too', () => {
+test('in a table: the caret’s cell alone, not its column; the tools’ alignment too', () => {
   make();
   caretIn('12');
   setCells(editor, { align: 'right' });

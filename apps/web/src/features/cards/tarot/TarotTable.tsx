@@ -1,19 +1,20 @@
 // The Tarot's table (openspec: card-games, Tarot): the header (the deal, the contract and, at 5, the called card then
 // the partner, whose turn), the other players around, the middle (chien, trick) and the line under it, my pile of won
-// tricks and a player's tricks while hovered, then my side; the deal's count over all of it but the header. The server deals, checks every card, makes the
-// robots play and only ever sends me my own hand.
+// tricks and a player's tricks while hovered, then my side; the deal's count over all of it but the header. The server
+// deals, checks every card, makes the robots play and only ever sends me my own hand.
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Tarot as TA } from '@slopesque/engines';
-import { cls } from '../../../design';
-import type { TableActions, WhoOf } from '../model';
+import type { JoinSeats, Late, TableActions, WhoOf } from '../model';
+import { CardTable } from '../CardTable';
 import { TableHead } from '../TableHead';
+import { TurnLine } from '../Tricks';
 import { DOING, handState, pileText } from './model';
 import { MiniCard } from './TarotCard';
 import { TarotMe, TarotWatch } from './TarotMe';
 import { TarotPile } from './TarotPile';
 import { TarotResults } from './TarotResults';
 import { TarotSeats } from './TarotSeats';
-import { MyPile, TricksView } from './TarotTricks';
+import { MyPile, WonTricks } from './TarotTricks';
 
 interface TarotTableProps {
   t: TA.Tarot;
@@ -23,6 +24,10 @@ interface TarotTableProps {
   me: string;
   host: boolean;
   who: WhoOf;
+  /** A player's turn lasting (not mine). */
+  late: Late | null;
+  /** The seats I could take, watching. */
+  seats: JoinSeats;
   /** The trick just completed, still on the table (before it goes to its winner). */
   showLast: boolean;
   /** The player whose won tricks are shown (hovering his pill, or my pile). */
@@ -32,7 +37,8 @@ interface TarotTableProps {
   act: TableActions;
 }
 
-export function TarotTable({ t, table, me, host, who, showLast, wonView, showTricks, act }: TarotTableProps) {
+export function TarotTable(props: TarotTableProps) {
+  const { t, table, me, host, who, late, seats, showLast, wonView, showTricks, act } = props;
   const name = (id: string) => (id === me ? 'Toi' : who(id).name),
     myTurn = t.turn === me,
     { active } = handState(t, me),
@@ -54,46 +60,50 @@ export function TarotTable({ t, table, me, host, who, showLast, wonView, showTri
       ) : (
         'enchères'
       )}
-      {t.turn !== null &&
-        (myTurn ? (
-          <>
-            {' · '}
-            <b>{`à toi de ${DOING[t.phase]}`}</b>
-          </>
-        ) : (
-          ` · à ${name(t.turn)} de ${DOING[t.phase]}`
-        ))}
+      {t.turn !== null && <TurnLine turn={t.turn} me={me} name={name} doing={DOING[t.phase]} lead=" · " />}
     </>
   );
   return (
-    <div
-      className={cls(
-        'cards-game tarot',
-        (active || (myTurn && (t.phase === 'bid' || t.phase === 'call'))) && 'my-turn',
-      )}
-    >
-      <TableHead
-        title={`${CARD_GAME_NAMES.tarot} à ${t.seats.length}`}
-        info={info}
-        start={t.startedAt}
-        onRules={act.rules}
-        onLeave={me ? () => act.send('table:leave') : undefined}
-      />
-      <div className="cg-table">
-        <TarotSeats t={t} table={table} me={me} who={who} wonView={wonView} showTricks={showTricks} />
-        <div className="cg-pile" data-pile="">
-          <TarotPile t={t} name={name} showLast={showLast} />
-        </div>
-        <p className="cg-pile-text">{pileText(t, me, name, showLast)}</p>
-        {me && <MyPile count={t.tricks[me]?.length ?? 0} me={me} look={showTricks} />}
-        {viewed?.length ? <TricksView tricks={viewed} name={name(wonView!)} /> : null}
-      </div>
-      <div className="cg-me" data-toast-floor="">
-        {me ? <TarotMe t={t} me={me} name={name} act={act} /> : <TarotWatch seats={t.seats.length} act={act} />}
-      </div>
-      {t.phase === 'done' && (
-        <TarotResults t={t} me={me} host={host} who={who} name={name} onDeal={() => act.send('cards:deal')} />
-      )}
-    </div>
+    <CardTable
+      className="tarot"
+      myTurn={active || (myTurn && (t.phase === 'bid' || t.phase === 'call'))}
+      head={
+        <TableHead
+          title={`${CARD_GAME_NAMES.tarot} à ${t.seats.length}`}
+          info={info}
+          start={t.startedAt}
+          onRules={act.rules}
+          onLeave={me ? act.leave : undefined}
+        />
+      }
+      seats={
+        <TarotSeats
+          t={t}
+          table={table}
+          me={me}
+          who={who}
+          wonView={wonView}
+          showTricks={showTricks}
+          late={late}
+          onKick={act.kick}
+        />
+      }
+      pile={<TarotPile t={t} name={name} showLast={showLast} />}
+      line={pileText(t, me, name, showLast)}
+      felt={
+        <>
+          {me && <MyPile count={t.tricks[me]?.length ?? 0} me={me} look={showTricks} />}
+          {viewed?.length ? <WonTricks tricks={viewed} name={name(wonView!)} /> : null}
+        </>
+      }
+      me={
+        me ? (
+          <TarotMe t={t} me={me} name={name} act={act} />
+        ) : (
+          <TarotWatch seats={seats} over={t.phase === 'done'} act={act} />
+        )
+      }
+      results={t.phase === 'done' && <TarotResults t={t} me={me} host={host} who={who} name={name} onDeal={act.deal} />}
+    />
   );
 }

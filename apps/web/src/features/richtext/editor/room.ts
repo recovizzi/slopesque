@@ -1,33 +1,45 @@
-// What the document editor reads of the room, in this one file (openspec add-proposals-app, design decision 1): its
-// members and my id (the « @ » suggestions, with « @everyone » / « @activity » when the profile offers them), its emoji
-// (the « : » suggestions, an emoji's picture), its stickers (the sticker picker), and whether the server is there. A
-// host outside a room would change this file only.
-import { useStore } from '../../../app/store';
-import type { Suggestion } from '../../../lib/emoji';
-import { activityHint, mentionSuggestions, specialSuggestions } from '../../chat/model';
-import { useCustomEmoji } from '../useDocContext';
+// What the document editor reads of its surroundings, given by its host (openspec add-proposals-app, design decision
+// 1) rather than imported: the room's members for the « @ » suggestions (`mentions`, which already knows me, the
+// special mentions the profile offers, the activity), its emoji (the « : » suggestions, an emoji's picture), its
+// stickers (the sticker picker), whether the server is there, where a picture is uploaded and where a refusal is said.
+// The host builds it with `useRoomForEditor` (richtext/room-source.ts) and passes it as the `room` prop; the editor
+// reads it here only. A host outside a room would give another one.
+import { createContext, useContext } from 'react';
+import type { StickerView, UploadResult } from '@slopesque/shared';
+import type { UploadUsage } from '../../../app/upload';
+import type { CustomEmoji, Suggestion } from '../../../lib/emoji';
 
-const NONE: never[] = [];
+export interface EditorRoom {
+  /** The room's custom emoji, as the chat reads them. */
+  emoji: CustomEmoji[];
+  stickers: StickerView[];
+  /** Connected to the server. */
+  online: boolean;
+  /** The « @ » suggestions for what is typed after it (`specials`: « @everyone » / « @activity » first), 6 at most;
+   *  none outside a room. */
+  mentions: (query: string, specials: boolean) => Suggestion[];
+  /** A picture sent to the server under the editor's usage. */
+  upload: (usage: UploadUsage, file: Blob) => Promise<UploadResult>;
+  /** A refusal said to the player (a toast). */
+  fail: (message: string) => void;
+}
 
-/** The room's custom emoji, as the chat reads them. */
-export const useRoomEmoji = useCustomEmoji;
+const RoomContext = createContext<EditorRoom | null>(null);
+export const EditorRoomProvider = RoomContext.Provider;
 
-/** The room's stickers. */
-export const useRoomStickers = () => useStore(s => s.room?.stickers ?? NONE);
+/** The editor's room (inside its EditorRoomProvider, which DocEditor mounts). */
+export function useEditorRoom(): EditorRoom {
+  const room = useContext(RoomContext);
+  if (!room) throw new Error('useEditorRoom outside a DocEditor');
+  return room;
+}
 
-/** Connected to the server. */
-export const useOnline = () => useStore(s => s.conn === 'ok');
+export const useRoomEmoji = () => useEditorRoom().emoji;
+export const useRoomStickers = () => useEditorRoom().stickers;
+export const useOnline = () => useEditorRoom().online;
 
-/** The « @ » suggestions for what is typed after it: the special mentions first (`specials`), then the members (me
- *  left out), 6 at most; none outside a room. */
+/** The « @ » suggestions for what is typed after it, the special ones offered when `specials`. */
 export function useMentions(specials: boolean): (query: string) => Suggestion[] {
-  const room = useStore(s => s.room),
-    me = useStore(s => s.account?.id ?? '');
-  return query =>
-    room
-      ? [
-          ...(specials ? specialSuggestions(query, activityHint(room, me)) : []),
-          ...mentionSuggestions(query, room.members, me),
-        ].slice(0, 6)
-      : [];
+  const { mentions } = useEditorRoom();
+  return query => mentions(query, specials);
 }

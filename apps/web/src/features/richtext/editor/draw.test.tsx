@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { DrawRequest } from '../../draw/app/request';
 
 let answer: (r: UploadResult) => void = () => {};
-vi.mock('../../../app/upload', () => ({ upload: () => new Promise<UploadResult>(res => (answer = res)) }));
+const upload = () => new Promise<UploadResult>(res => (answer = res));
 vi.mock('../../../lib/image-file', () => ({
   readPicture: (file: File) =>
     Promise.resolve({ file, url: 'blob:drawn', w: 900, h: 600, preview: true, animated: false, error: '' }),
@@ -30,6 +30,7 @@ const { DocNode, MediaNode } = await import('./nodes');
 const { DocUpload } = await import('./extensions');
 const { DRAW_WORDS, editInDraw, replacePath } = await import('./draw');
 const { MediaView } = await import('./MediaView');
+const { PicksProvider } = await import('./picks');
 
 const image = (attrs: Record<string, unknown> = {}) => ({
   type: 'media',
@@ -64,7 +65,7 @@ beforeEach(() => {
   });
   editor = new Editor({
     extensions: [
-      DocUpload('chat'),
+      DocUpload('chat', { upload, fail: m => words.push(m) }),
       StarterKit.configure({ document: false }),
       DocNode,
       MediaNode.extend({ addNodeView: null }),
@@ -158,7 +159,11 @@ describe('the bar', () => {
       deleteNode: () => {},
       getPos: () => 1,
     };
-    return render(<MediaView {...(props as ReactNodeViewProps)} />);
+    return render(
+      <PicksProvider>
+        <MediaView {...(props as ReactNodeViewProps)} />
+      </PicksProvider>,
+    );
   };
   test('an image: « Modifier dans Dessin » before « Remplacer »; a GIF, a sticker, a picture gone: not', () => {
     bar({});

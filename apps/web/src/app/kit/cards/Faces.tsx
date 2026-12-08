@@ -1,7 +1,7 @@
 // ?kit: the cards of every game (features/cards/) on the felt — faces of each suit, the back, the Tarot's trumps and
 // Excuse, the small ones (the rules, a seat's count) and a card in short. Static data: nothing is dealt.
-import { CardBack, PlayingCard } from '../../../features/cards/PlayingCard';
-import { MiniCard, TrumpCard } from '../../../features/cards/tarot/TarotCard';
+import { CardBack, PlayingCard, TrumpCard } from '../../../features/cards/faces';
+import { MiniCard } from '../../../features/cards/tarot/TarotCard';
 import { suitCard, trumpCard } from '../../../features/cards/tarot/model';
 import { KitItem } from '../parts';
 

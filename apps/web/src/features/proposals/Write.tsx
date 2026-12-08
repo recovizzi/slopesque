@@ -5,12 +5,9 @@
 // and its own draft, the one being written waiting aside.
 import { useRef, useState } from 'react';
 import { request } from '../../app/net';
-import { useStore } from '../../app/store';
 import { Button, ConfirmDialog } from '../../design';
-import { DocEditor } from '../richtext/editor/DocEditor';
-import { EditBanner } from '../richtext/editor/EditBanner';
-import type { DocEditorHandle } from '../richtext/editor/types';
-import { leaveReader } from '../richtext/reader/store';
+import { sameDoc, sendDoc, useRoomForEditor } from '../richtext';
+import { DocEditor, LiveEditBanner, type DocEditorHandle } from '../richtext/editor';
 import { endEdit } from './edit';
 import { DRAFT, EDIT_DRAFT, type Editing } from './memory';
 import { WORDS } from './model';
@@ -25,8 +22,9 @@ interface Props {
 export function Write({ editing, onClose }: Props) {
   const editor = useRef<DocEditorHandle>(null);
   const [busy, setBusy] = useState(false);
+  const editorRoom = useRoomForEditor();
   const [asking, setAsking] = useState(false);
-  const changed = () => !!editing && JSON.stringify(editor.current?.final().doc) !== JSON.stringify(editing.original);
+  const changed = () => !!editing && !(editor.current && sameDoc(editor.current.final().doc, editing.original));
 
   /** Back: leaving an edit with changes asks first. */
   function back() {
@@ -43,18 +41,16 @@ export function Write({ editing, onClose }: Props) {
   }
 
   async function send() {
-    const st = useStore.getState(),
-      h = editor.current;
+    const h = editor.current;
     if (!h) return;
     setBusy(true);
-    const draft = h.final();
-    const r = editing
-      ? await request('proposal:edit', { id: editing.id, doc: draft.doc })
-      : await request('proposal:post', { doc: draft.doc });
+    const sent = await sendDoc(
+      h,
+      doc => (editing ? request('proposal:edit', { id: editing.id, doc }) : request('proposal:post', { doc })),
+      editing ? WORDS.saved : WORDS.published,
+    );
     setBusy(false);
-    if (!r.ok) return st.fail(r.error);
-    leaveReader();
-    st.toast(editing ? WORDS.saved : WORDS.published, 'ok');
+    if (!sent) return;
     h.clear();
     if (editing) endEdit();
     onClose();
@@ -72,17 +68,18 @@ export function Write({ editing, onClose }: Props) {
         key={editing ? `edit:${editing.id}` : 'draft'}
         profile={PROPOSAL_PROFILE}
         draft={editing ? EDIT_DRAFT : DRAFT}
+        room={editorRoom}
         handle={editor}
         action={{ editing: !!editing, block: null, busy, run: () => void send() }}
         banner={
           editing
             ? now => (
-                <EditBanner
+                <LiveEditBanner
                   words={PROPOSAL_PROFILE.words}
                   at={editing.at}
                   until={editing.until}
                   elsewhere={false}
-                  changed={JSON.stringify(now.draft.doc) !== JSON.stringify(editing.original)}
+                  changed={!sameDoc(now.draft.doc, editing.original)}
                   reason={now.reason}
                   busy={busy}
                   onCancel={leave}

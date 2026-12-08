@@ -8,7 +8,7 @@
 // Dev: `pnpm dev`, then http://localhost:23173/?kit shows every piece, light and dark.
 export { useNow } from './clock';
 export { cls, cssVars } from './cls';
-export { useCopy, useDismiss, useEscape, useFileDrop, type FileDropOptions } from './hooks';
+export { useCopy, useDismiss, useEscape, useFileDrop, useKeyed, useMedia, type FileDropOptions } from './hooks';
 export { Avatar, type AvatarProps, type AvatarSize } from './primitives/Avatar';
 export { Badge, type BadgeProps, type BadgeSize, type BadgeTone } from './primitives/Badge';
 export {
@@ -62,6 +62,7 @@ export { List, ListRow, type ListProps, type ListRowProps } from './composites/L
 export { LoadingState, type LoadingStateProps } from './composites/LoadingState';
 export { Marquee, type MarqueeProps } from './composites/Marquee';
 export { FloatingMenu, Menu, MenuItem, MenuSection, type FloatingMenuProps, type MenuProps } from './composites/Menu';
+export { MenuButton, type MenuButtonProps } from './composites/MenuButton';
 export { Modal, ModalButtons, type ModalProps, type ModalSize } from './composites/Modal';
 export { Note, type NoteProps, type NoteTone } from './composites/Note';
 export { PageCard, type PageCardProps } from './composites/PageCard';
@@ -70,11 +71,12 @@ export { Popover, type PopoverProps } from './composites/Popover';
 export { Reader, type ReaderProps } from './composites/Reader';
 export { RichInput, type RichInputHandle, type RichInputProps, type RichPicture } from './composites/RichInput';
 export { RichSelect, type RichOption, type RichSelectProps } from './composites/RichSelect';
-export { RichText, type RichTextProps } from './composites/RichText';
+export { CustomEmoji, RichText, type RichTextProps } from './composites/RichText';
 export { ScrollArea, type ScrollAreaProps } from './composites/ScrollArea';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './composites/Segmented';
 export { Slider, type SliderProps } from './composites/Slider';
-export { SortHandle, useSortable, type SortableOptions, type SortHandleProps } from './composites/Sortable';
+export { SortHandle, moveItem, useSortable, type SortableOptions, type SortHandleProps } from './composites/Sortable';
+export { SuggestList, useSuggestList, type SuggestListProps, type SuggestListState } from './composites/SuggestList';
 export { Tabs, type TabItem, type TabsProps } from './composites/Tabs';
 export { Tilt, type TiltProps } from './composites/Tilt';
 export { Timer, type TimerProps } from './composites/Timer';

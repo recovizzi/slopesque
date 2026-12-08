@@ -4,7 +4,7 @@
 import { memo, type ReactNode } from 'react';
 import { Coinche as CO } from '@slopesque/engines';
 import { Badge, cls } from '../../../design';
-import { PlayingCard } from '../PlayingCard';
+import { PlayingCard } from '../faces';
 import { TableBadge } from '../SeatPill';
 import { multWord, redSign, valueName } from './model';
 

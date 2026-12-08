@@ -11,7 +11,7 @@ import {
 } from '@slopesque/shared';
 import type { IconName } from '../../design';
 import { ACTIVITY_ICONS } from '../activity-picker/icons';
-import { voteOf } from '../chat/model';
+import { voteOf } from '../../lib/message-data';
 
 /** What of the room's state this reads (a RoomState is one). */
 export interface RoomLike {

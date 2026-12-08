@@ -1,5 +1,5 @@
 // The Sondage written on its own (openspec: add-poll-app, « Compositeur du Sondage »): the personal application's
-// content — any player writes a poll (PollCompose: the question, the kind, the choices and their pictures, the
+// content — any player writes a poll (PollForm: the question, the kind, the choices and their pictures, the
 // gradient's propositions and its shape) and sends it into the chat with its own settings (« Envoi dans le chat »:
 // duration, minimum of votes, secret), the button's line summing them up. Once sent, the form starts again blank (the
 // kind kept) but keeps the duration and the secret. Controlled: its user keeps the draft and the settings (PollApp: in
@@ -7,7 +7,6 @@
 // (StageLayout): it follows the size container `stage` it is mounted in.
 //   draft, onDraft         the poll being written (emptyDraft() at first)
 //   settings, onSettings   its own settings (FIRST_SETTINGS at first)
-//   onSent                 the poll is in the chat (its message's id): e.g. to say it, or go back to the room
 import { useState, type Dispatch, type DragEvent, type SetStateAction } from 'react';
 import { Poll } from '@slopesque/engines';
 import { activeIds } from '@slopesque/shared';
@@ -15,7 +14,7 @@ import { useServerNow } from '../../../app/hooks';
 import { request } from '../../../app/net';
 import { Button, Note, ScrollArea, StageActions, StageHead, StageLayout } from '../../../design';
 import { emptyDraft, onlineCount, type Draft } from '../model';
-import { PollCompose } from '../PollCompose';
+import { PollForm } from './PollForm';
 import { canSend, postBody, summary, type SendSettings } from './send';
 import { SendSettingsBlock } from './SendSettings';
 import { useInRoom } from '../../../app/session';
@@ -25,16 +24,9 @@ export interface PollComposerProps {
   onDraft: Dispatch<SetStateAction<Draft>>;
   settings: SendSettings;
   onSettings: Dispatch<SetStateAction<SendSettings>>;
-  onSent?: (id: number) => void;
 }
 
-export function PollComposer({
-  draft,
-  onDraft: setDraft,
-  settings,
-  onSettings: setSettings,
-  onSent,
-}: PollComposerProps) {
+export function PollComposer({ draft, onDraft: setDraft, settings, onSettings: setSettings }: PollComposerProps) {
   const room = useInRoom();
   const [note, setNote] = useState(''),
     [busy, setBusy] = useState(false);
@@ -55,7 +47,6 @@ export function PollComposer({
     setNote('');
     setDraft(d => emptyDraft(d.kind));
     setSettings(s => ({ ...s, min: null }));
-    onSent?.(r.value.id);
   };
 
   // a file dropped outside a choice's row is refused (the browser would open it in the panel)
@@ -93,7 +84,7 @@ export function PollComposer({
       }
     >
       <ScrollArea className="poll-composer-body" viewClassName="poll-composer-form">
-        <PollCompose draft={draft} onDraft={setDraft} note={note} onNote={setNote} />
+        <PollForm draft={draft} onDraft={setDraft} note={note} onNote={setNote} />
         <SendSettingsBlock
           value={settings}
           onChange={v => setSettings(s => ({ ...s, ...v }))}

@@ -1,0 +1,37 @@
+/* RichText (RichText.tsx; its custom emoji's size: --emoji-size and --emoji-align, set on the owner's class): a player's text — its links, the room's custom emoji, the mentions: « @name » in the
+   player's colour (`--mention-color`, set by RichText) on a tint of it, stronger when it names me, greyed in italics
+   once the player is no longer in the room; « @everyone » and « @activity » (`is-special`) in the accent. */
+.msg-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+.msg-link:hover {
+  text-decoration-thickness: 2px;
+}
+.emoji-custom {
+  display: inline-block;
+  width: var(--emoji-size, 1.5em);
+  height: var(--emoji-size, 1.5em);
+  object-fit: contain;
+  vertical-align: var(--emoji-align, -0.4em);
+}
+.msg-mention {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-xs);
+  color: var(--mention-color, var(--muted));
+  background: color-mix(in srgb, var(--mention-color, var(--muted)) 14%, transparent);
+  font-weight: 700;
+}
+.msg-mention.is-me {
+  background: color-mix(in srgb, var(--mention-color, var(--accent)) 28%, transparent);
+}
+.msg-mention.is-special {
+  --mention-color: var(--accent);
+}
+.msg-mention.is-gone {
+  font-style: italic;
+  font-weight: 400;
+}

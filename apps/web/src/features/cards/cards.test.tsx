@@ -3,12 +3,14 @@ import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
 import { Tarot as TA } from '@slopesque/engines';
 import type { CardsView } from '@slopesque/shared';
+import { CardTable } from './CardTable';
+import { BankCrown } from './holdem/Chips';
 import { PreDeal } from './PreDeal';
 import { KickButton, SeatLabel, SeatPill, TableBadge } from './SeatPill';
 import { TableHead } from './TableHead';
 import { LeaveTableButton, SeatWaitContext, TableCard, WatchBar } from './TablePieces';
-import { CardBack, PlayingCard } from './PlayingCard';
-import { MiniCard, TrumpCard } from './tarot/TarotCard';
+import { CardBack, PlayingCard, TrumpCard } from './faces';
+import { MiniCard } from './tarot/TarotCard';
 import { TarotSeats } from './tarot/TarotSeats';
 import { suitCard, trumpCard } from './tarot/model';
 
@@ -75,6 +77,20 @@ describe('a seat', () => {
       '<span class="seat-kick is-vote">vote en cours</span>',
     );
     expect(html(<KickButton late={null} onKick={() => {}} />)).toBe('');
+  });
+  test('a late seat: the red edge and « Exclure ? » under its pill, or the vote running', () => {
+    const p = { name: 'Léa', color: 'red', hue: 222, bot: false, photo: null };
+    const late = html(<SeatPill p={p} className="is-turn" lateSecs={34} lateVote={false} onKick={() => {}} />);
+    expect(late).toMatch(/^<li class="cg-seat is-turn is-late"/);
+    expect(late).toMatch(
+      /<button type="button" class="seat-kick" data-action="kick"[^>]*>.*Exclure \?<\/button><\/li>$/,
+    );
+    expect(html(<SeatPill p={p} lateSecs={52} lateVote onKick={() => {}} />)).toContain(
+      '<span class="seat-kick is-vote">vote en cours</span></li>',
+    );
+    const onTime = html(<SeatPill p={p} lateSecs={null} lateVote={false} onKick={() => {}} />);
+    expect(onTime).not.toContain('is-late');
+    expect(onTime).not.toContain('seat-kick');
   });
 });
 
@@ -148,6 +164,49 @@ describe('the table: its header, its pills, a name in the results', () => {
     expect(before).not.toContain('cards-rules');
     expect(before).not.toContain('table-leave');
   });
+  test('the skeleton: the header, the felt and its middle, the line, my side over the floor, the results last', () => {
+    const table = html(
+      <CardTable
+        className="x-game"
+        myTurn
+        head={<i>head</i>}
+        seats={<i>seats</i>}
+        pile={<i>pile</i>}
+        line="à toi"
+        felt={<i>felt</i>}
+        me={<i>me</i>}
+        results={<i>results</i>}
+      />,
+    );
+    expect(table).toBe(
+      '<div class="cards-game x-game my-turn"><i>head</i><div class="cg-table"><i>seats</i>' +
+        '<div class="cg-pile" data-pile=""><i>pile</i></div><p class="cg-pile-text">à toi</p><i>felt</i></div>' +
+        '<div class="cg-me" data-toast-floor=""><i>me</i></div><i>results</i></div>',
+    );
+    const bare = html(
+      <CardTable
+        tableClassName="hd-table"
+        pileClassName="hd-middle"
+        head={null}
+        seats={null}
+        pile={null}
+        line={false}
+        me={null}
+      />,
+    );
+    expect(bare).toBe(
+      '<div class="cards-game"><div class="cg-table hd-table"><div class="cg-pile hd-middle" data-pile=""></div></div>' +
+        '<div class="cg-me" data-toast-floor=""></div></div>',
+    );
+    expect(html(<CardTable head={null} seats={null} pile={null} line="" me={null} />)).toContain(
+      '<p class="cg-pile-text"></p>',
+    );
+  });
+  test("the Hold'em's biggest bank: design's crown, its emoji, on the seat's corner", () => {
+    expect(html(<BankCrown />)).toBe(
+      '<span class="crown emoji seat-crown" role="img" aria-label="La plus grosse banque" title="La plus grosse banque">👑</span>',
+    );
+  });
   test("a pill: a custom Badge in the table's colours", () => {
     expect(html(<TableBadge kind="president">Preneur</TableBadge>)).toBe(
       '<span class="tag custom cg-badge cg-badge-president">Preneur</span>',
@@ -164,17 +223,33 @@ describe('the table: its header, its pills, a name in the results', () => {
 describe('the pills around the table (fix-seating-order)', () => {
   const who = (id: string) => ({ name: id, color: 'var(--cg-robot)', hue: null, bot: true, photo: null });
   const order = (markup: string) => [...markup.matchAll(/data-seat="([^"]+)"/g)].map(m => m[1]);
+  const none = () => {};
   test('the Tarot, played to the right: the seat after mine on the right, the same pills deal after deal', () => {
     const table = ['s0', 's1', 's2', 's3'];
     let t: TA.Tarot | null = null;
     for (let deal = 1; deal <= 4; deal++) {
       t = TA.deal(table, t); // its own order starts with the first to speak: one seat further each deal
-      const pills = html(<TarotSeats t={t} table={table} me="s2" who={who} wonView={null} showTricks />);
-      expect(order(pills)).toEqual(['s1', 's0', 's3']);
-      expect(order(html(<TarotSeats t={t} table={table} me="" who={who} wonView={null} showTricks />))).toEqual(
-        [...table].reverse(),
+      const pills = html(
+        <TarotSeats t={t} table={table} me="s2" who={who} wonView={null} showTricks late={null} onKick={none} />,
       );
+      expect(order(pills)).toEqual(['s1', 's0', 's3']);
+      expect(
+        order(
+          html(<TarotSeats t={t} table={table} me="" who={who} wonView={null} showTricks late={null} onKick={none} />),
+        ),
+      ).toEqual([...table].reverse());
     }
+  });
+  test("the Tarot: a late player's red edge and « Exclure ? » (card-games: every card game)", () => {
+    const table = ['s0', 's1', 's2', 's3'],
+      t = TA.deal(table, null),
+      late = { seat: 's1', secs: 31, vote: false };
+    const pills = html(
+      <TarotSeats t={t} table={table} me="s2" who={who} wonView={null} showTricks late={late} onKick={none} />,
+    );
+    expect(pills.match(/class="cg-seat[^"]*is-late"/g)).toHaveLength(1);
+    expect(pills).toMatch(/<li class="cg-seat[^"]*is-late" style="[^"]*" data-seat="s1"/);
+    expect(pills.match(/data-action="kick"/g)).toHaveLength(1);
   });
 });
 
@@ -188,7 +263,7 @@ describe('before the deal, the watcher’s button (fix-seating-order: my own sea
     held,
     freed,
   });
-  const act = { send: () => {}, join: () => {}, kick: () => {}, rules: () => {} };
+  const act = { send: () => {}, join: () => {}, leave: () => {}, deal: () => {}, kick: () => {}, rules: () => {} };
   const button = (seats: ReturnType<typeof seat>[]) =>
     html(
       <PreDeal

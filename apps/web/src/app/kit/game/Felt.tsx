@@ -1,9 +1,8 @@
 // ?kit: Felt — the green felt of the card games (the card table's colours, as tokens): large (a table, the Paquets de
 // cartes' terrain) holding a few cards, and small (a strip: a preview, a set's row). Static data.
 import { Felt } from '../../../design';
-import { CardBack, PlayingCard } from '../../../features/cards/PlayingCard';
-import { TrumpCard } from '../../../features/cards/tarot/TarotCard';
 import { KitItem } from '../parts';
+import { CardBack, PlayingCard, TrumpCard } from '../../../features/cards/faces';
 
 export const title = 'Felt (tapis)';
 export const order = 90;

@@ -6,11 +6,13 @@ import { memo, type ReactNode } from 'react';
 import { Holdem as H } from '@slopesque/engines';
 import { CARD_DIRECTIONS } from '@slopesque/shared';
 import { Badge, cls, cssVars } from '../../../design';
-import { sameProps, seatsAround, type Late, type Seated, type WhoOf } from '../model';
-import { CardBack } from '../PlayingCard';
-import { KickButton, SeatPill, Seats, TableBadge } from '../SeatPill';
-import { Chips, Crown, HoldemCard, PileIcon } from './Chips';
-import { fmt, grouped, placeName, seatLook, sum, type HoleLook, type SeatLook } from './model';
+import { fmt, lateOf, sameProps, seatsAround, type Late, type Seated, type SeatLate, type WhoOf } from '../model';
+import { CardBack } from '../faces';
+import { SeatPill, Seats, TableBadge } from '../SeatPill';
+import { BankCrown, Chips, PileIcon } from './Chips';
+import { HoldemCard } from './HoldemCard';
+import { grouped } from './chips';
+import { placeName, seatLook, sum, type HoleLook, type SeatLook } from './model';
 
 interface HoldemSeatsProps {
   g: H.Holdem;
@@ -37,8 +39,7 @@ export function HoldemSeats({ g, me, who, crown, late, pay, fresh, onKick }: Hol
           {...who(s)}
           {...seatLook(g, s, pay, fresh)}
           crown={crown.has(s)}
-          lateSecs={late?.seat === s ? late.secs : null}
-          lateVote={late?.seat === s && late.vote}
+          {...lateOf(late, s)}
           onKick={onKick}
         />
       ))}
@@ -46,11 +47,9 @@ export function HoldemSeats({ g, me, who, crown, late, pay, fresh, onKick }: Hol
   );
 }
 
-interface HoldemSeatProps extends Seated, SeatLook {
+interface HoldemSeatProps extends Seated, SeatLook, SeatLate {
   id: string;
   crown: boolean;
-  lateSecs: number | null;
-  lateVote: boolean;
   onKick: () => void;
 }
 
@@ -58,21 +57,14 @@ interface HoldemSeatProps extends Seated, SeatLook {
 const HoldemSeat = memo(function HoldemSeat(props: HoldemSeatProps) {
   const { id, crown, lateSecs, lateVote, onKick, out, folded, won, place, turn, bank, dealer, blind, holes } = props;
   const { hand, actKind, actLabel, bet, name, color, hue, bot, photo } = props;
-  const late = lateSecs !== null;
   return (
     <li className="hd-place">
       <SeatPill
         as="div"
         p={{ name, color, hue, bot, photo }}
-        className={cls(
-          'hd-seat',
-          turn && 'is-turn',
-          late && 'is-late',
-          (folded || out) && 'is-out',
-          won > 0 && 'is-winner',
-        )}
+        className={cls('hd-seat', turn && 'is-turn', (folded || out) && 'is-out', won > 0 && 'is-winner')}
         data-seat={id}
-        mark={crown && <Crown />}
+        mark={crown && <BankCrown />}
         sub={
           out ? (
             <span className="seat-state">{`éliminé · ${placeName(place)}`}</span>
@@ -84,7 +76,9 @@ const HoldemSeat = memo(function HoldemSeat(props: HoldemSeatProps) {
           )
         }
         side={(dealer || blind) && <Position dealer={dealer} blind={blind} />}
-        extra={<KickButton late={late ? { secs: lateSecs, vote: lateVote } : null} onKick={onKick} />}
+        lateSecs={lateSecs}
+        lateVote={lateVote}
+        onKick={onKick}
       />
       <BetSpot
         seat={id}

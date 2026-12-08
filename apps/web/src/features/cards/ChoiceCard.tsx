@@ -1,11 +1,11 @@
-// A choice drawn as a card of the table (the Tarot's contracts): a real button (Pressable) shaped as a playing card,
-// in a small hand (ChoiceHand: a fan, dealt in when `arriving`) — its name in the top left corner and one figure
+// A choice drawn as a card of the table (the Tarot's contracts): a real button (Pressable) shaped as a playing card, in
+// a small hand (ChoiceHand: a fan, dealt in when `arriving`) — its name in the top left corner and one figure
 // (`corner`) in the bottom right one, like a card's indices; its details (an icon and a few words each, never a
 // sentence) on half-cards that slide out from under it while it is hovered or focused (the first card's to the right,
-// the last one's to the left: they stay on the stage). Taken (`dealt`): raised, a red « DEAL » seal; no longer available (`cancelled`): greyed,
-// settled lower, « CANCEL » across it (over the DEAL), and nothing happens on hover. Its accessible name (`label`) says
-// it all: its state and every detail, shown or not. At least 24 × 24 px; its focus ring visible. Look: choice-card.css
-// (stamps: Stamp.tsx).
+// the last one's to the left: they stay on the stage). Taken (`dealt`): raised, a red « DEAL » seal; no longer
+// available (`cancelled`): greyed, settled lower, « CANCEL » across it (over the DEAL), and nothing happens on hover.
+// Its accessible name (`label`) says it all: its state and every detail, shown or not. At least 24 × 24 px; its focus
+// ring visible. Look: choice-card.css (stamps: Stamp.tsx).
 import type { ReactNode } from 'react';
 import { cls, cssVars, Pressable, type PressableProps } from '../../design';
 import { Stamp } from './Stamp';

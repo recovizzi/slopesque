@@ -1,54 +1,16 @@
-/* The Tarot (TarotTable and its pieces, TarotCard): trumps, the King called, the bonuses, the tricks seen again. */
-/* The Tarot's own colours (with the table's, features/cards/cards.css): a trump's frame, the Excuse, the bonuses. */
+/* The Tarot (TarotTable and its pieces): the King called, the bonuses, the tricks seen again (a trump: faces.css). */
+/* The Tarot's own colours (with the table's, features/cards/cards.css; a trump's: faces.css): the bonuses. */
 :root {
-  --tarot-gold-edge: #b8932f;
-  --tarot-excuse: #7a4fb8;
-  --tarot-line: #0000002e;
   --tarot-mini-edge: #00000038;
   --tarot-handful-bg: #c7f0d8;
   --tarot-handful-ink: #0d4a2a;
   --tarot-chelem-bg: #ffd0d6;
   --tarot-chelem-ink: #7a0019;
 }
-/* The Tarot's own geometry: a trump's number and picture in the card's SVG units (viewBox 60 × 84); the tricks seen
-   again, each card over half of the one before (narrow: smaller cards). */
+/* The Tarot's own geometry: the tricks seen again, each card over half of the one before (narrow: smaller cards). */
 :root {
-  --tarot-number-size: 10.5px;
-  --tarot-picture-size: 30px;
   --tarot-trick-overlap: -16px;
   --tarot-trick-overlap-narrow: -13px;
-}
-/* the Tarot (TarotCard): a trump — white card and inner border, golden edge, its picture, the number on a white
-   corner box flowing into the border; the cards that can't be played greyed; the chien's cards just taken glow */
-.tbg {
-  fill: var(--paper);
-  stroke: var(--tarot-gold-edge);
-  stroke-width: 1.6;
-}
-.card-svg.excuse .tbg {
-  stroke: var(--tarot-excuse);
-}
-.tline {
-  fill: none;
-  stroke: var(--tarot-line);
-  stroke-width: 0.6;
-}
-.tbox {
-  fill: var(--paper);
-}
-.tv {
-  font:
-    800 var(--tarot-number-size) system-ui,
-    sans-serif;
-  fill: var(--ink);
-  dominant-baseline: middle;
-}
-.card-svg.excuse .tv {
-  fill: var(--tarot-excuse);
-}
-.temoji {
-  font-size: var(--tarot-picture-size);
-  dominant-baseline: middle;
 }
 .cg-results-box:has(.tarot-results) {
   width: min(94%, 380px);
@@ -85,7 +47,7 @@
 .mini-card.red {
   color: var(--cg-red);
 }
-.mini-card.trump {
+.mini-card.is-trump {
   background: linear-gradient(135deg, var(--cg-gold-pale), var(--cg-copper));
 }
 /* the called card's announcement (an Announce): longer, its main line smaller */

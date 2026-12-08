@@ -14,7 +14,6 @@ import {
   preview,
   projectName,
   sizeLine,
-  weight,
 } from './model';
 import { DAY_MS, type ProjectSummary } from './storage';
 
@@ -46,7 +45,6 @@ test('a card: opened ago, its layers, deleted in N days (soon under 7)', () => {
 });
 
 test('the home count: projects on 10, and the space they take (not said in memory)', () => {
-  expect([weight(2048), weight(1.44 * 1024 * 1024), weight(18.3 * 1024 * 1024)]).toEqual(['2 Ko', '1,4 Mo', '18 Mo']);
   const two = [meta({ bytes: 1024 * 1024, thumb: new Blob([new Uint8Array(1024 * 1024)]) }), meta({ bytes: 0 })];
   expect(countLine(two, false)).toBe('2/10 · 2 Mo sur cet appareil');
   expect(countLine(two, true)).toBe('2/10');

@@ -35,7 +35,7 @@ export interface RichOptions {
   links?: boolean;
   /** A standard emoji's `:code:` → the emoji (lib/emoji.ts, once its codes are loaded). */
   codes?: (code: string) => string | undefined;
-  /** The mentions in the text, in order, not overlapping (features/chat/model.ts mentionMarks). */
+  /** The mentions in the text, in order, not overlapping (lib/mentions.ts mentionMarks). */
   mentions?: readonly MentionMark[];
   /** The mentions as plain text, « @ » and the name given, with no colour nor mark (a quote). */
   plainMentions?: boolean;

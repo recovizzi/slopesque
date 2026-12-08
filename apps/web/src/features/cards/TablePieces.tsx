@@ -7,12 +7,15 @@
 // - WatchBar: watching (`.cg-watch`): why (`text`, a `Note`), then « Prendre une place » (`label`; `icon`: the users'
 //   icon before it; `full`: the table is full, the button says so in red, `.cg-join.is-error`, and `aria-invalid`) —
 //   or other controls in its place (`children`: my seat's « Quitter la table » before the deal); while I wait for a
-//   seat (SeatWaitContext, given by CardsStage), what the wait is and « Ne plus attendre » (`data-action="table-unwait"`)
-//   in place of the button, whatever the game's table;
+//   seat (SeatWaitContext, given by CardsStage), what the wait is and « Ne plus attendre »
+//   (`data-action="table-unwait"`) in place of the button, whatever the game's table; JoinBar: the WatchBar of a game being played, its button
+//   and its words from the seats I could take (JoinSeats), the game saying why;
 // - TableCard: a card played on the table (`.pcard.on-table`, `data-card`: the flights find it by its id), its face
-//   as `children`, `className` for the game's own marks (`hd-card is-best`).
+//   as `children`, `className` for the game's own marks (`hd-card is-best`); `plain`: a card shown again off the
+//   felt (`.pcard` only, no flight finds it).
 import { createContext, useContext, type ReactNode } from 'react';
 import { Button, cls, IconButton, Note } from '../../design';
+import { joinLabel, type JoinSeats } from './model';
 
 /** My wait for a seat (openspec: fix-seating-order): what it is (model.ts, waitNote), and how to stop waiting; null:
  *  I'm not waiting. */
@@ -89,8 +92,21 @@ export function WatchBar({ text, label = 'Prendre une place', icon, full, onJoin
   );
 }
 
-export const TableCard = ({ id, className, children }: { id: string; className?: string; children: ReactNode }) => (
-  <span className={cls('pcard on-table', className)} data-card={id}>
+interface TableCardProps {
+  id: string;
+  className?: string;
+  plain?: boolean;
+  children: ReactNode;
+}
+
+/** Watching a game being played: why, then the seat I'd take (joinLabel: mine back, a robot's, wait for one; a full
+ *  table said on the button). */
+export const JoinBar = ({ seats, why, onJoin }: { seats: JoinSeats; why: string; onJoin: () => void }) => (
+  <WatchBar text={`Tu regardes la partie. ${why}`} label={joinLabel(seats)} icon full={seats.full} onJoin={onJoin} />
+);
+
+export const TableCard = ({ id, className, plain, children }: TableCardProps) => (
+  <span className={cls('pcard', !plain && 'on-table', className)} data-card={plain ? undefined : id}>
     {children}
   </span>
 );

@@ -6,16 +6,6 @@
   --lp-play-hover: #d93d42;
   --lp-player-bg: #000;
 }
-.msg-link {
-  color: var(--accent);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-  overflow-wrap: anywhere;
-}
-.msg-link:hover {
-  text-decoration-thickness: 2px;
-}
 .link-preview {
   display: flex;
   gap: var(--space-5);

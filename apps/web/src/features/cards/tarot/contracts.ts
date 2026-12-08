@@ -81,7 +81,8 @@ export function contractLabel(
   return `${t.name}${state} : multiplie par ${t.mult}, ${t.need} points avec ${plural(bouts, 'bout')}, ${DOG_SAY[t.dog]}`;
 }
 
-/** The bidding as my contract cards see it: the contracts I may say now (none when it isn't my turn), mine, the best. */
+/** The bidding as my contract cards see it: the contracts I may say now (none when it isn't my turn), mine, the
+ *  best. */
 export function bidding(t: TA.Tarot, me: string, name: (seat: string) => string) {
   const said = t.bids[me] ?? null,
     open = t.turn === me ? TA.bidsFor(t) : [];

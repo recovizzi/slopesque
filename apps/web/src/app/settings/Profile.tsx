@@ -9,7 +9,7 @@ import { useStore } from '../store';
 import { PhotoField } from './PhotoField';
 import { cssVars, Field, Pressable, Range, RichText, TextInput } from '../../design';
 import { AccountSection } from '../../features/account/AccountSection';
-import { EmojiPicker } from '../../features/chat/emoji/EmojiPicker';
+import { EmojiPicker } from '../../features/pickers/emoji/EmojiPicker';
 import { codeOf, THUMBS_UP } from '../../lib/emoji';
 
 type Changes = { name?: string; hue?: number; quick?: string };

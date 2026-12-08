@@ -25,7 +25,8 @@ vi.mock('../../../../app/upload', () => ({
 }));
 const { useStore } = await import('../../../../app/store');
 const { ExportWindow } = await import('./ExportWindow');
-const { emojiNameProblem, kilo } = await import('./outputs');
+const { kilo } = await import('./outputs');
+const { emojiNameProblem } = await import('../../../stickers/model');
 
 const WEIGHTS = new Map<number | null, number>([
   [800, 54_000],

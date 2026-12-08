@@ -11,9 +11,10 @@ import type { MediaViewAttrs } from '../convert';
 import { ALIGNS, goneLabel, MEDIA_NAME, sizeOptions } from '../model';
 import { frameVars } from '../view/DocFigure';
 import { editInDraw } from './draw';
-import { askPick } from './picks';
+import { usePicks } from './picks';
 
 export function MediaView({ editor, node, selected, updateAttributes, deleteNode, getPos }: ReactNodeViewProps) {
+  const pickers = usePicks();
   const a = node.attrs as MediaViewAttrs & { upload: string | null };
   const name = MEDIA_NAME[a.kind];
   const captioned = a.kind !== 'sticker';
@@ -108,7 +109,7 @@ export function MediaView({ editor, node, selected, updateAttributes, deleteNode
             variant="ghost"
             onClick={e => {
               const at = getPos();
-              if (typeof at === 'number') askPick('replace', e.currentTarget, at);
+              if (typeof at === 'number') pickers.ask('replace', e.currentTarget, at);
             }}
           >
             Remplacer

@@ -6,8 +6,11 @@ import {
   handAngle,
   joinLabel,
   joinSeats,
+  joinWhy,
+  lateOf,
   paidWho,
   plural,
+  pluralS,
   waitNote,
   preDealTitle,
   ROBOT_COLOR,
@@ -54,6 +57,15 @@ describe('seatWho', () => {
   });
   test('an unknown seat', () => expect(who('zz').name).toBe('?'));
   test("someone else's view: Léa by her name", () => expect(seatWho(seats, members, 'u2')('s1').name).toBe('Léa'));
+});
+
+describe('lateOf', () => {
+  test("the late seat's turn length and vote; every other seat: on time", () => {
+    const late = { seat: 's1', secs: 31, vote: true };
+    expect(lateOf(late, 's1')).toEqual({ lateSecs: 31, lateVote: true });
+    expect(lateOf(late, 's2')).toEqual({ lateSecs: null, lateVote: false });
+    expect(lateOf(null, 's1')).toEqual({ lateSecs: null, lateVote: false });
+  });
 });
 
 describe('paidWho', () => {
@@ -126,6 +138,27 @@ describe('the watcher’s button names the seat the server gives (fix-seating-or
     expect(joinLabel(joinSeats([taken], 'u1', who, false, false))).toBe('Rejoindre la partie'));
 });
 
+describe('why the watcher’s button says it, in a game’s words (the Tarot, the Coinche: « donne »)', () => {
+  const s = { free: 1, total: 4, mine: false, hand: false, takes: 'Pépin', full: false, waits: true };
+  const coinche = { round: 'donne', points: 'les points de son équipe' };
+  test('a robot’s seat: now, or at the next deal', () => {
+    expect(joinWhy(s, false, coinche)).toBe(
+      '1 place sur 4 est jouée par un robot : prends-en une, tu joues sa main tout de suite et les points de son équipe deviennent les tiens.',
+    );
+    expect(joinWhy({ ...s, free: 2 }, true, { round: 'donne', points: 'ses points' })).toBe(
+      '2 places sur 4 sont jouées par un robot : prends-en une, tu joues sa main à la prochaine donne et ses points deviennent les tiens.',
+    );
+  });
+  test('my own seat back, or none left', () => {
+    expect(joinWhy({ ...s, mine: true, hand: true }, false, coinche)).toBe(
+      'Un robot joue ta main depuis que tu as quitté la table : reprends-la, les points de la donne restent les tiens.',
+    );
+    expect(joinWhy({ ...s, free: 0 }, false, coinche)).toBe(
+      "Les 4 places sont prises par des joueurs : attends une place, tu t'assiéras à une prochaine donne.",
+    );
+  });
+});
+
 describe('my wait for a seat (fix-seating-order, « Une table complète : attendre une place »)', () => {
   const player = (id: string): CardSeatView => ({ id, user: id, credit: id, bot: 'Pépin', held: id, freed: null });
   const robot = (id: string): CardSeatView => ({ ...player(id), user: null, credit: null, held: 'u8', freed: 3 });
@@ -183,6 +216,9 @@ describe('the fan', () => {
 test('plural', () => {
   expect(plural(1, 'joueur')).toBe('1 joueur');
   expect(plural(3, 'place')).toBe('3 places');
+  expect(plural(0, 'pli')).toBe('0 pli');
+  expect(`annexe${pluralS(2)}`).toBe('annexes');
+  expect(pluralS(1)).toBe('');
 });
 
 test('preDealTitle: the game and its seats', () => {

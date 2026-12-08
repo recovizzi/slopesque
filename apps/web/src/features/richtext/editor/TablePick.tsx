@@ -1,4 +1,4 @@
-// « Tableau » (openspec: add-richtext-app, « Tableaux », mockup 07a): its button in the tools opens « Nouveau tableau »
+// « Tableau » (openspec: add-richtext-app, « Tableaux »): its button in the tools opens « Nouveau tableau »
 // at its right — an 8 × 8 grid to hover (the size follows the pointer or the focus, « 4 × 5 · 4 colonnes, 5 lignes »,
 // the first row darker for the header; a click creates), Colonnes and Lignes with − / + (8 columns, 40 rows at most),
 // « Première ligne d'en-tête » (checked), « Créer le tableau ». Greyed with its reason in a cell or past 5 tables.
@@ -88,13 +88,12 @@ export function TablePick({
         <IconButton
           icon="table"
           label="Tableau"
-          title={reason ? `Tableau · ${reason}` : 'Tableau'}
+          blocked={reason}
           size="sm"
           tip
           aria-haspopup="dialog"
           aria-expanded={open}
-          aria-disabled={reason ? true : undefined}
-          onClick={() => !reason && setOpen(!open)}
+          onClick={() => setOpen(!open)}
         />
       }
     >

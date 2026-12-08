@@ -1,4 +1,4 @@
-// ?kit: IconButton, in its sizes (lg: an overlay's, with the others in « Habillage »); greyed (disabled, aria-disabled); a toggle (pressed); round, on the glass surface (over a dark sample), with the library's tooltip.
+// ?kit: IconButton, in its sizes (lg: an overlay's, with the others in « Habillage »); greyed (disabled, blocked with its reason); a toggle (pressed); round, on the glass surface (over a dark sample), with the library's tooltip.
 import { IconButton } from '../../../design';
 import { KitItem } from '../parts';
 
@@ -14,9 +14,9 @@ export default function IconButtons() {
         <IconButton icon="send" label="Envoyer" />
         <IconButton icon="close" label="Fermer" size="sm" />
         <IconButton icon="crown" label="Donner le rôle d'hôte" size="sm" />
-        <KitItem label="désactivé, aria-disabled">
+        <KitItem label="désactivé, bloqué (avec sa raison)">
           <IconButton icon="chevronLeft" label="Précédent" tip disabled />
-          <IconButton icon="chevronRight" label="Suivant" tip aria-disabled />
+          <IconButton icon="chevronRight" label="Suivant" tip blocked="Déjà au dernier." />
         </KitItem>
         <KitItem label="bascule : enfoncée, relâchée">
           <IconButton icon="bold" label="Gras" tip pressed />

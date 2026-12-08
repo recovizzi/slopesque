@@ -50,7 +50,15 @@ export function PollProgress({ cp, members }: { cp: ChatPollView; members: reado
 }
 
 /** Who answered already (a poll that isn't secret). */
-export function AnsweredChips({ ids, members, me }: { ids: string[]; members: Map<string, MemberView>; me: string }) {
+export function AnsweredChips({
+  ids,
+  members,
+  me,
+}: {
+  ids: string[];
+  members: ReadonlyMap<string, MemberView>;
+  me: string;
+}) {
   if (!ids.length) return null;
   return (
     <Stack as="ul" dir="row" wrap gap={2} className="chat-poll-who" aria-label="Ont répondu">

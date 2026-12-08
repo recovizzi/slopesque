@@ -4,18 +4,17 @@
 // (the address in the chat), Signet —, its default background (BrowserHome) or the card of a site it can't show
 // (BrowserFailure). The address followed while browsing, and a site refusing the frame seen, through the optional
 // webNavigation permission (tracking.ts), asked at the first opening of an address; without it, a floating card says
-// so and sharing is blocked (« Fermer » kept as `trackingCardHidden`, Partager brings it back). A site refusing frames
-// shown anyway with the access to every site (bypass.ts), asked apart by its own floating card (SitesCard) — due once
-// the tracking's request is answered or at the first refusal (`bypassOffered`), « Fermer » kept (`bypassCardHidden`)
-// — and by the refused card's « Afficher quand même ». Its memory (useAppMemory, on the device, freed when the app
-// closes): the stack of pages (its current entry: the last address), `asked`, those cards; the bookmarks are kept apart (bookmarks.ts), never freed.
+// so and sharing is blocked. A site refusing frames shown anyway with the access to every site (bypass.ts), asked apart
+// by its own floating card (SitesCard) and by the refused card's « Afficher quand même ». When the cards show:
+// notices.ts. Its memory (useAppMemory, on the device, freed when the app closes): the stack of pages (its current
+// entry: the last address), `asked`, those cards; the bookmarks are kept apart (bookmarks.ts), never freed.
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { FRAME_NAME_PREFIX } from '@slopesque/shared';
 import { request } from '../../app/net';
 import { useSitesAccess } from '../../app/site-access';
 import { useStore } from '../../app/store';
 import { cssVars, IconButton, Note } from '../../design';
-import { hostOf, readAddress } from '../../lib/address';
+import { hostOf, readAddress } from './address';
 import { askSitesAccess } from '../../lib/site-access';
 import { useAppSlot } from '../apps/api';
 import { useAppRequest } from '../apps/open';
@@ -26,8 +25,8 @@ import { BrowserFailure, BrowserHome } from './BrowserParts';
 import { SitesCard, TrackingCard } from './BrowserNotices';
 import { bypassReady, useBypassRule } from './bypass';
 import { canBack, canForward } from './history';
-import { askOnce } from './open';
-import { APP, ASKED, BYPASS_CARD_HIDDEN, BYPASS_OFFERED, HISTORY, TRACKING_CARD_HIDDEN } from './memory';
+import { APP, HISTORY } from './memory';
+import { shareBlocked, useBrowserNotices, type SitesState } from './notices';
 import { useSiteFrame } from './site-frame';
 import { usePanelTab, useTrackState } from './tracking';
 
@@ -35,15 +34,6 @@ import { usePanelTab, useTrackState } from './tracking';
 const FRAME_NAME = `${FRAME_NAME_PREFIX}${APP}`;
 const SANDBOX =
   'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-pointer-lock';
-export const NO_TRACKING =
-  'Autorise le suivi de navigation pour partager : sans lui, l’adresse affichée peut ne plus être celle de la page.';
-
-/** Why « Partager » can't be used now (null: it can). */
-export function shareBlocked(track: string, inRoom: boolean, shown: string | null, failed: boolean): string | null {
-  if (track !== 'on') return NO_TRACKING;
-  if (!inRoom) return 'Rejoins un salon pour partager une adresse.';
-  return !shown || failed ? 'Ouvre un site pour partager son adresse.' : null;
-}
 
 export function BrowserApp() {
   const track = useTrackState(),
@@ -51,16 +41,11 @@ export function BrowserApp() {
     inRoom = useStore(s => !!s.room),
     bypass = useSitesAccess();
   useBypassRule(tab, bypass);
-  // the access to every site: `none` where its rule can't be (out of a tab, out of the extension)
-  const sites = track === 'none' ? 'none' : bypass ? 'on' : 'off';
+  const sites: SitesState = track === 'none' ? 'none' : bypass ? 'on' : 'off';
   const [bookmarks, setBookmarks] = useBookmarks(),
     [history, setHistory] = useAppSlot(HISTORY),
-    [asked, setAsked] = useAppSlot(ASKED),
-    [hidden, setHidden] = useAppSlot(TRACKING_CARD_HIDDEN),
-    [offered, setOffered] = useAppSlot(BYPASS_OFFERED),
-    [sitesHidden, setSitesHidden] = useAppSlot(BYPASS_CARD_HIDDEN);
+    notices = useBrowserNotices(track, sites);
   const [reloaded, setReloaded] = useState(0); // each Recharger: the address field shows the page's again
-  const [recalled, setRecalled] = useState(false); // the card asked for by Partager, blocked
   const [message, setMessage] = useState<string | null>(null);
   const shareButton = useRef<HTMLButtonElement>(null),
     addressField = useRef<HTMLInputElement>(null);
@@ -69,7 +54,7 @@ export function BrowserApp() {
     bypass,
     history,
     setHistory,
-    onRefused: () => setOffered(true),
+    onRefused: notices.onRefused,
   });
 
   const open = (text: string): string | null => {
@@ -79,7 +64,7 @@ export function BrowserApp() {
       setMessage(a.error);
       return null;
     }
-    void askOnce(asked, setAsked); // first: the click's gesture
+    notices.askFirst(); // first: the click's gesture
     setMessage(null);
     begin(a.url, a.fallback);
     return a.url;
@@ -101,10 +86,7 @@ export function BrowserApp() {
 
   const why = shareBlocked(track, inRoom, shown, !!failure);
   const share = async () => {
-    if (track !== 'on') {
-      setHidden(false);
-      return setRecalled(true);
-    }
+    if (track !== 'on') return notices.recall();
     if (why || !shown) return setMessage(why);
     const r = await request('chat:send', { text: shown, replyTo: null, mentions: [] });
     if (r.ok) useStore.getState().toast('Adresse partagée dans le chat', 'ok');
@@ -116,17 +98,13 @@ export function BrowserApp() {
     setBookmarks(b => (b.includes(shown) ? b.filter(x => x !== shown) : [shown, ...b].slice(0, MAX_BOOKMARKS)));
   };
   const app = appOf(APP);
-  // the card of a tracking missing: refused (once asked), or impossible here; hidden by « Fermer », until Partager
-  const untracked = !!frame.src && (track === 'none' || (track === 'off' && asked));
-  const card = track !== 'on' && ((untracked && !hidden) || recalled);
-  const sitesCard = sites === 'off' && offered && !sitesHidden;
+  const { tracking: card, sites: sitesCard } = notices.cards(!!frame.src);
   const closeCard = () => {
-    setHidden(true);
-    setRecalled(false);
+    notices.closeTracking();
     shareButton.current?.focus();
   };
   const closeSites = () => {
-    setSitesHidden(true);
+    notices.closeSites();
     addressField.current?.focus();
   };
   // Alt+← / Alt+→ out of the address field (macOS moves word by word there): never the tab's own Back
@@ -227,8 +205,8 @@ export function BrowserApp() {
             {card && (
               <TrackingCard
                 track={track === 'none' ? 'none' : 'off'}
-                focus={recalled}
-                onAllow={() => void askOnce(false, setAsked)}
+                focus={notices.recalled}
+                onAllow={notices.askTracking}
                 onClose={closeCard}
               />
             )}

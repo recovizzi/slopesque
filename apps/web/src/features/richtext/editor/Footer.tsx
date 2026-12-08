@@ -49,17 +49,7 @@ export function Footer({ chars, words, editing, reason, busy, onClear, onPreview
       <Button variant="ghost" size="sm" icon="eye" onClick={onPreview}>
         Aperçu
       </Button>
-      <Button
-        size="sm"
-        icon={editing ? 'check' : 'send'}
-        className="rt-main"
-        disabled={busy}
-        aria-disabled={reason ? true : undefined}
-        data-tip={reason ?? undefined}
-        onClick={() => {
-          if (!reason) onMain();
-        }}
-      >
+      <Button size="sm" icon={editing ? 'check' : 'send'} disabled={busy} blocked={reason} onClick={onMain}>
         {editing ? words.actionEditing : words.action}
       </Button>
       {asking && (

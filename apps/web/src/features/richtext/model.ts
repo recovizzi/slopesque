@@ -7,15 +7,16 @@ import {
   docMedia,
   emptyDoc,
   RICH_DOC_LIMITS,
-  type DocMediaAlign,
+  type DocAlign,
+  type DocMediaAttrs,
   type DocMediaKind,
   type DocMediaSize,
   type DocMessageData,
   type DocPicture,
-  type MessageView,
   type RichDoc,
 } from '@slopesque/shared';
 import type { IconName } from '../../design';
+import { OFFLINE } from '../../lib/text';
 
 /** The app's id in the registry. */
 export const APP = 'text';
@@ -31,7 +32,7 @@ export const emptyDraft = (): Draft => ({ doc: emptyDoc(), pictures: {} });
 export const isBlank = (d: Draft) => !d.doc.title.trim() && !docChars(d.doc) && !docMedia(d.doc).length;
 
 /** A number as the French write it (« 10 000 »). */
-export const fmtCount = (n: number) => n.toLocaleString('fr-FR');
+const fmtCount = (n: number) => n.toLocaleString('fr-FR');
 
 export type CounterTone = 'quiet' | 'warn' | 'over';
 /** The counter: « 1 724 caractères » (grey), « 9 640 / 10 000 » from 9 000 (orange, with its meter), red over. */
@@ -41,8 +42,8 @@ export function counter(chars: number): { tone: CounterTone; text: string } {
   if (chars >= RICH_DOC_LIMITS.warn) return { tone: 'warn', text: `${fmtCount(chars)} / ${fmtCount(max)}` };
   return { tone: 'quiet', text: `${fmtCount(chars)} caractère${chars > 1 ? 's' : ''}` };
 }
-/** Why « Envoyer » is greyed when the text is too long. */
-export const OVER_LIMIT = `Le texte dépasse ${fmtCount(RICH_DOC_LIMITS.chars)} caractères : raccourcis-le pour l'envoyer.`;
+
+/** Why « Envoyer » is greyed when the document holds too many pictures. */
 export const TOO_MANY_MEDIA = `${RICH_DOC_LIMITS.media} images au plus dans un document.`;
 export const SENT = 'Document envoyé dans le chat. Modifiable pendant 15 minutes.';
 export const SAVED = 'Document modifié.';
@@ -60,7 +61,8 @@ export function sizeOptions(kind: DocMediaKind): { value: DocMediaSize; label: s
     { value: 'l', label: 'Pleine largeur', title: 'Toute la largeur du texte' },
   ];
 }
-export const ALIGNS: { value: DocMediaAlign; icon: IconName; label: string }[] = [
+/** The alignments of a paragraph, a table cell and a media: one list for the menus. */
+export const ALIGNS: { value: DocAlign; icon: IconName; label: string }[] = [
   { value: 'left', icon: 'alignLeft', label: 'Aligner à gauche' },
   { value: 'center', icon: 'alignCenter', label: 'Centrer' },
   { value: 'right', icon: 'alignRight', label: 'Aligner à droite' },
@@ -75,24 +77,45 @@ export const MEDIA_NAME: Record<DocMediaKind, string> = { image: 'Image', gif: '
 export const goneLabel = (kind: DocMediaKind) =>
   kind === 'sticker' ? 'Sticker plus disponible' : 'Image plus disponible';
 
-/** A message's document, read safely (null: not a document, or not one this panel can read). */
-export function docDataOf(m: Pick<MessageView, 'kind' | 'data'>): DocMessageData | null {
-  if (m.kind !== 'doc' || !m.data) return null;
-  const d = m.data as Partial<DocMessageData>;
-  if (!d.doc || d.doc.v !== 1 || !Array.isArray(d.doc.content)) return null;
-  return { doc: d.doc, pictures: d.pictures ?? {}, mentions: d.mentions, participants: d.participants };
+/** A document's media as a picture: the one shown (`src`), the large one for the viewer (`large`), its size,
+ *  whether it moves, whether a provider's GIF (`original`: its standard GIF). */
+export interface MediaPicture {
+  src: string;
+  large: string;
+  w: number;
+  h: number;
+  animated: boolean;
+  provider: boolean;
+  original: string | null;
 }
 
-/** The card's thumbnail: its first media's picture (null: none, or gone). `still`: shown still (it may move). */
+/** A media's picture: a GIF by its provider's link, an image or a sticker by the document's `pictures` (null: none,
+ *  or gone). The one place a media is resolved into its picture. */
+export function mediaPicture(
+  a: DocMediaAttrs,
+  pictures: Readonly<Record<string, DocPicture | null>>,
+): MediaPicture | null {
+  if (a.kind === 'gif') {
+    if (!a.gif) return null;
+    const { url, w, h, original } = a.gif;
+    return { src: url, large: url, w, h, animated: true, provider: true, original };
+  }
+  const p = a.ref ? pictures[a.ref] : null;
+  if (!p) return null;
+  return { src: p.src, large: p.full ?? p.src, w: p.w, h: p.h, animated: p.animated, provider: false, original: null };
+}
+
+/** The card's thumbnail: its first media's picture (null: none, or gone). `moving`: it may move, so shown still. */
 export function thumbOf(d: Pick<DocMessageData, 'doc' | 'pictures'>): { src: string; moving: boolean } | null {
   const m = docMedia(d.doc)[0];
-  if (!m) return null;
-  if (m.kind === 'gif') return m.gif ? { src: m.gif.url, moving: true } : null;
-  const p = m.ref ? d.pictures[m.ref] : null;
-  return p ? { src: p.src, moving: p.animated } : null;
+  const pic = m && mediaPicture(m, d.pictures);
+  return pic ? { src: pic.src, moving: pic.animated } : null;
 }
 
 /** Whole minutes left until `until` (ms), at least 1 while some time is left; 0 once over. */
+/** Whether two documents are the same one (an edit with nothing changed). */
+export const sameDoc = (a: RichDoc, b: RichDoc) => JSON.stringify(a) === JSON.stringify(b);
+
 export const minutesLeft = (until: number, now: number) => (until <= now ? 0 : Math.ceil((until - now) / 60_000));
 
 /** What blocks a draft besides itself: an image uploading, the server, the title's rule (an editor's profile) and why
@@ -111,6 +134,6 @@ export function blockReason(d: Draft, o: BlockContext): string | null {
   if (o.title === 'required' && !d.doc.title.trim()) return o.titleMissing;
   if (isBlank(d)) return 'Le document est vide.';
   if (o.uploading) return 'Une image est encore en cours d’envoi.';
-  if (!o.online) return 'Pas de connexion au serveur.';
+  if (!o.online) return OFFLINE;
   return checkDoc(d.doc);
 }

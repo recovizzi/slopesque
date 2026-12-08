@@ -39,7 +39,7 @@ let bidSeen = false;
 for (let k = 0; k < 40; k++) {
   if (
     (await frame.locator('.cards-game.coinche .cg-hand .is-off').count()) ||
-    (await frame.locator('.tarot-trick .on-table').count())
+    (await frame.locator('.cg-trick .on-table').count())
   )
     break;
   if (await frame.locator('[data-action="co-value"]').count()) {
@@ -93,7 +93,7 @@ check(played || (await frame.locator('.co-results').count()) > 0, 'I play a lega
 check(
   await until(
     async () =>
-      (await frame.locator('.tarot-trick .on-table').count()) >= 1 ||
+      (await frame.locator('.cg-trick .on-table').count()) >= 1 ||
       (await frame.locator('.cards-game.coinche.my-turn').count()) > 0 ||
       (await frame.locator('.co-results').count()) > 0,
     15000,

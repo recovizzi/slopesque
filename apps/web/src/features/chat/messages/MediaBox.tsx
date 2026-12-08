@@ -3,8 +3,9 @@
 // provider and kept on this device (lib/gif-cache.ts), has its badge and a star for my favourites.
 import { useEffect, useState } from 'react';
 import type { GifRef, MediaView } from '@slopesque/shared';
-import { cls, cssVars, Icon, Pressable } from '../../../design';
+import { cssVars, Icon, Pressable } from '../../../design';
 import { localGif } from '../../../lib/gif-cache';
+import { GifStar } from '../../pickers/gifs/GifStar';
 
 const ALT = { sticker: 'Sticker', image: 'Image', gif: 'GIF' };
 
@@ -77,14 +78,12 @@ export function MediaBox({ m, favorite, onStar, onOpen }: MediaBoxProps) {
       <span className="gif-badge" aria-hidden="true">
         GIF
       </span>
-      <Pressable
-        className={cls('gif-fav msg-gif-fav', favorite && 'on')}
+      <GifStar
+        favorite={favorite}
+        className="msg-gif-fav"
         onClick={() => onStar(gif)}
         title={favorite ? 'Retirer de mes GIF favoris' : 'Ajouter à mes GIF favoris'}
-        aria-pressed={favorite}
-      >
-        <Icon name="star" />
-      </Pressable>
+      />
     </span>
   );
 }

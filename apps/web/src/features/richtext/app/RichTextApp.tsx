@@ -4,16 +4,16 @@
 // (`doc:edit`, its banner over the page). Loaded with its own chunk (Tiptap lives only there).
 import { useRef, useState, type RefObject } from 'react';
 import { request } from '../../../app/net';
-import { useStore } from '../../../app/store';
 import { EmptyState } from '../../../design';
 import { useAppSlot } from '../../apps/api';
 import { useAppRequest } from '../../apps/open';
 import { DocEditor } from '../editor/DocEditor';
-import { EditBanner } from '../editor/EditBanner';
+import { LiveEditBanner } from '../LiveEditBanner';
+import { useRoomForEditor } from '../room-source';
 import { TEXT_PROFILE } from '../editor/profile';
 import type { DocEditorHandle } from '../editor/types';
-import { APP, SAVED, SENT } from '../model';
-import { leaveReader } from '../reader/store';
+import { APP, sameDoc, SAVED, SENT } from '../model';
+import { sendDoc } from '../send';
 import { DRAFT, EDITING, type DocEditing } from './memory';
 import { endDocEdit, takeDocEdit } from './open';
 import { useRoomKey } from '../../../app/session';
@@ -49,21 +49,20 @@ interface Props {
 
 function TextEditor({ room, editing, editor }: Props) {
   const [busy, setBusy] = useState(false);
+  const editorRoom = useRoomForEditor();
   const elsewhere = !!editing && editing.room !== room;
 
   async function send() {
-    const st = useStore.getState(),
-      h = editor.current;
+    const h = editor.current;
     if (!h) return;
     setBusy(true);
-    const draft = h.final();
-    const r = editing
-      ? await request('doc:edit', { id: editing.id, doc: draft.doc })
-      : await request('doc:post', { doc: draft.doc });
+    const sent = await sendDoc(
+      h,
+      doc => (editing ? request('doc:edit', { id: editing.id, doc }) : request('doc:post', { doc })),
+      editing ? SAVED : SENT,
+    );
     setBusy(false);
-    if (!r.ok) return st.fail(r.error);
-    leaveReader();
-    st.toast(editing ? SAVED : SENT, 'ok');
+    if (!sent) return;
     if (editing) endDocEdit();
     else h.clear();
   }
@@ -72,17 +71,18 @@ function TextEditor({ room, editing, editor }: Props) {
     <DocEditor
       profile={TEXT_PROFILE}
       draft={DRAFT}
+      room={editorRoom}
       handle={editor}
       action={{ editing: !!editing, block: elsewhere ? ELSEWHERE : null, busy, run: () => void send() }}
       banner={
         editing
           ? now => (
-              <EditBanner
+              <LiveEditBanner
                 words={TEXT_PROFILE.words}
                 at={editing.at}
                 until={editing.until}
                 elsewhere={elsewhere}
-                changed={JSON.stringify(now.draft.doc) !== JSON.stringify(editing.original)}
+                changed={!sameDoc(now.draft.doc, editing.original)}
                 reason={now.reason}
                 busy={busy}
                 onCancel={endDocEdit}

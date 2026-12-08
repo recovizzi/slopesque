@@ -4,33 +4,31 @@
 // command or says what failed in the chat (to me only), 8 s; what fails elsewhere is a Toast (app/store.ts). Answering
 // a message and editing mine (openspec: add-message-edit) exclude each other; a file dropped (or pasted: Composer)
 // while editing is refused (a note): an edit adds emoji only, a picture goes in a new message.
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { MessageView } from '@slopesque/shared';
+import { useCustomEmoji } from '../../app/session';
 import { useStore } from '../../app/store';
 import { DropZone, Note, type RichInputHandle } from '../../design';
-import { loadCodes, type CustomEmoji } from '../../lib/emoji';
+import { loadCodes } from '../../lib/emoji';
 import { ChatModals } from './ChatModals';
 import { Composer } from './composer/Composer';
 import { ChatPanels } from './composer/Panels';
 import { EDITING_PICTURE_NOTE, useAttachments } from './composer/useAttachments';
 import type { ChatModal, Editing } from './composer/useSend';
-import { setPickerCustom } from './emoji/picker';
+import { setPickerCustom } from '../pickers/emoji/picker';
 import { MessageList } from './messages/MessageList';
 import { onChatReply } from './insert';
-import { openDocEdit } from '../richtext/app/open';
-
-export { People } from './People';
+import { openDocEdit } from '../richtext';
 
 const NOTE_MS = 8000;
 const anyFile = () => true;
 
 /** `stage`: the chat fills the stage (its field is then where the Toasts stand above); else it is in the drawer. */
 export function Chat({ stage = false }: { stage?: boolean }) {
-  const emoji = useStore(s => s.room!.emoji),
-    roomKey = useStore(s => s.room!.room.key),
+  const roomKey = useStore(s => s.room!.room.key),
     note = useStore(s => s.note),
     setNote = useStore(s => s.setNote);
-  const custom: CustomEmoji[] = useMemo(() => emoji.map(e => ({ name: e.name, url: e.url, by: e.by ?? '' })), [emoji]);
+  const custom = useCustomEmoji();
   const inputRef = useRef<RichInputHandle>(null);
   const files = useAttachments(inputRef, custom);
   const [replyTo, setReplyTo] = useState<MessageView | null>(null);

@@ -1,5 +1,5 @@
 // A player's text, rendered by React (no HTML string): links (`.msg-link`, opened in a new tab), custom emoji
-// (`.emoji-custom` pictures), standard emoji, mentions (`.msg-mention`: « @ » and the name in the player's colour,
+// (`CustomEmoji` pictures), standard emoji, mentions (`.msg-mention`: « @ » and the name in the player's colour,
 // `--mention-color`; `is-me` when it names me, `is-gone` once the player is no longer in the room, `is-special` for
 // « @everyone » and « @activity », in the accent colour), the rest as text.
 // The segments come from lib/rich-text.ts parseRich. A fragment: the caller wraps it
@@ -17,6 +17,14 @@ export type RichTextProps = RichOptions & {
   /** A plain click on a link, its own (the browser's new tab not opened). */
   onLink?: (href: string, link: HTMLAnchorElement) => void;
 };
+
+/** A room's custom emoji, a picture in the line: `name` says it (its alt and its title, `:name:`); without it the
+ *  picture is decoration. Its size follows the text: `--emoji-size` (1.5em), `--emoji-align` (-0.4em), set on the
+ *  owner's own class. */
+export function CustomEmoji({ url, name }: { url: string; name?: string }) {
+  const said = name === undefined ? undefined : `:${name}:`;
+  return <img className="emoji-custom" src={url} alt={said ?? ''} title={said} draggable={false} />;
+}
 
 export function RichText({ text, onLink, ...o }: RichTextProps) {
   return (
@@ -42,14 +50,7 @@ export function RichText({ text, onLink, ...o }: RichTextProps) {
             {s.text}
           </a>
         ) : s.kind === 'custom' ? (
-          <img
-            key={i}
-            className="emoji-custom"
-            src={s.url}
-            alt={`:${s.name}:`}
-            title={`:${s.name}:`}
-            draggable={false}
-          />
+          <CustomEmoji key={i} url={s.url} name={s.name} />
         ) : s.kind === 'mention' ? (
           <span
             key={i}

@@ -95,6 +95,18 @@ describe('the app', () => {
     expect(await screen.findAllByRole('textbox', { name: /^Nom du robot/ })).toHaveLength(10);
     expect(screen.getByRole('textbox', { name: 'Nom du jeu' })).toHaveProperty('value', 'Robots de Hugo');
   });
+  test('a creation opened, then left: its tab still shown, its head the same as every editor’s', async () => {
+    mine = [deck('n', 'Nuit', 'back'), deck('p', 'Pirates', 'bots')];
+    render(<DecksApp />);
+    await userEvent.click(await screen.findByRole('tab', { name: /Dos de cartes/ }));
+    (await screen.findByRole('button', { name: 'Nuit' })).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('textbox', { name: 'Nom du dos' })).toHaveProperty('value', 'Nuit');
+    expect(screen.getByRole('button', { name: 'Dupliquer ce dos' })).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Mes dos de cartes' }));
+    expect(screen.getByRole('tab', { name: /Dos de cartes/ }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Nuit' })).toBeTruthy();
+  });
   test('a set deleted after its confirmation', async () => {
     mine = [deck('a', 'Ciel')];
     render(<DecksApp />);

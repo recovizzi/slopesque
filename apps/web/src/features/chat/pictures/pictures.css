@@ -1,0 +1,15 @@
+/* The reply bar of a chat picture in the image viewer (ReplyBar.tsx): on the glass (Glass), at the bottom of the area. */
+.viewer-reply {
+  position: absolute;
+  /* centred without a transform: the Toasts' anchor (data-toast-floor) is its box as laid out */
+  inset-inline: 0;
+  margin-inline: auto;
+  bottom: var(--space-4);
+  width: min(520px, calc(100% - 16px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-xl);
+}

@@ -1,18 +1,19 @@
 // My side of the Tarot's table: my hand in a fan (in the bids, to look at; for the écart, what can go — no King, no
 // bout —, a card chosen going to the pile of my écart at its left; in play, the legal cards, the others greyed; the
-// chien just taken glows), my trumps and bouts in a pill at its top left (under the felt, for the whole deal: out of the
-// actions' way), then what I can do now: bid (the contracts as cards: TarotBid.tsx), call a King (at 5), make the
-// écart (TarotEcart.tsx), announce a chelem or show a poignée (TarotAnnounces.tsx), play. Watching: take a robot's
-// seat. Leaving the table: in its header.
+// chien just taken glows), my trumps and bouts in a pill at its top left (under the felt, for the whole deal: out of
+// the actions' way), then what I can do now: bid (the contracts as cards: TarotBid.tsx), call a King (at 5), make the
+// écart (TarotEcart.tsx), announce a chelem or show a poignée (TarotDeclare.tsx), play. Watching: take a robot's seat.
+// Leaving the table: in its header.
 import { useRef } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
-import { Button, cls } from '../../../design';
-import { Hand, useKeyed } from '../Hand';
-import { plural, type TableActions } from '../model';
+import { Button, cls, useKeyed } from '../../../design';
+import { ecartCard, tarotHandCard } from '../dom';
+import { Hand } from '../Hand';
+import { joinWhy, plural, type JoinSeats, type TableActions } from '../model';
 import { TableBadge } from '../SeatPill';
-import { WatchBar } from '../TablePieces';
+import { JoinBar } from '../TablePieces';
 import { handState, pick, trumpCount } from './model';
-import { CallCards, ChelemButton, HandfulButton } from './TarotAnnounces';
+import { CallCards, ChelemButton, HandfulButton } from './TarotDeclare';
 import { TarotBidBar } from './TarotBid';
 import { TarotCard } from './TarotCard';
 import { EcartPile, useFlight } from './TarotEcart';
@@ -49,8 +50,8 @@ export function TarotMe({
     if (!r) return;
     if ('play' in r) return act.send('cards:play', { cards: [r.play] });
     if (ecart)
-      if (r.chosen.has(id)) fly(`.cg-hand [data-card="${id}"]`, `[data-ecart="${id}"]`, true);
-      else fly(`[data-ecart="${id}"]`, `.cg-hand [data-card="${id}"]`, false);
+      if (r.chosen.has(id)) fly(tarotHandCard(id), ecartCard(id), true);
+      else fly(ecartCard(id), tarotHandCard(id), false);
     choose(r.chosen);
   };
   return (
@@ -165,12 +166,10 @@ function TarotActions({
   );
 }
 
-/** Watching: the Tarot is played at its number of seats (robots on the free ones): take a robot's seat. */
-export function TarotWatch({ seats, act }: { seats: number; act: TableActions }) {
+/** Watching: take my seat back, a robot's (its hand and its points), or wait for one; a full table: said on the
+ *  button. */
+export function TarotWatch({ seats, over, act }: { seats: JoinSeats; over: boolean; act: TableActions }) {
   return (
-    <WatchBar
-      text={`Tu regardes la partie : le Tarot se joue à ${seats} (des robots complètent les places libres). Prends la place d'un robot : sa main et ses points deviennent les tiens.`}
-      onJoin={act.join}
-    />
+    <JoinBar seats={seats} why={joinWhy(seats, over, { round: 'donne', points: 'ses points' })} onJoin={act.join} />
   );
 }

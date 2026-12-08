@@ -12,15 +12,12 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 let answer: (r: UploadResult) => void = () => {};
 const usages: string[] = [];
-vi.mock('../../../app/upload', () => ({
-  upload: (usage: string) => (usages.push(usage), new Promise<UploadResult>(res => (answer = res))),
-}));
+const upload = (usage: string) => (usages.push(usage), new Promise<UploadResult>(res => (answer = res)));
 vi.mock('../../../lib/image-file', () => ({
   readPicture: (file: File) =>
     Promise.resolve({ file, url: 'blob:local', w: 640, h: 400, preview: true, animated: false, error: '' }),
 }));
 const fails: string[] = [];
-vi.mock('../../../app/store', () => ({ useStore: { getState: () => ({ fail: (m: string) => fails.push(m) }) } }));
 
 const { DocNode, MediaNode } = await import('./nodes');
 const { addGif, addImages, addSticker, CELL_TAKEN, findUpload, kept } = await import('./media');
@@ -63,7 +60,7 @@ let editor: Editor;
 const makeEditor = (usage: 'chat' | 'poll' = 'chat') =>
   new Editor({
     extensions: [
-      DocUpload(usage),
+      DocUpload(usage, { upload, fail: m => fails.push(m) }),
       StarterKit.configure({ document: false }),
       DocNode,
       MediaNode.extend({ addNodeView: null }),

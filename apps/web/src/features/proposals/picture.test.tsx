@@ -15,9 +15,10 @@ const { useStore } = await import('../../app/store');
 const { emitProposal } = await import('../../app/proposal-live');
 const { DocReaderHost } = await import('../richtext/reader/DocReader');
 const { closeReader } = await import('../richtext/reader/store');
-const { ImageViewer } = await import('../chat/viewer/ImageViewer');
-const { REMOVED } = await import('../chat/viewer/actions');
-const { downloadName } = await import('../chat/viewer/model');
+const { ImageViewer } = await import('../viewer/ImageViewer');
+const { useViewer } = await import('../viewer/sources');
+const { REMOVED } = await import('../viewer/actions');
+const { downloadName } = await import('../viewer/model');
 const { readProposal } = await import('./reader');
 const { calls, card, handlers, seat, NOW } = await import('./test-kit');
 
@@ -68,7 +69,8 @@ afterEach(() => {
   closeReader();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  useStore.setState({ room: null, account: null, conn: 'idle', toasts: [], viewer: null });
+  useStore.setState({ room: null, account: null, conn: 'idle', toasts: [] });
+  useViewer.setState({ target: null });
 });
 
 const toasts = () => useStore.getState().toasts.map(t => t.message);
@@ -88,7 +90,7 @@ async function openPicture() {
 
 test('a click on an image of the reader opens it in the viewer: the author, the title, no reply bar', async () => {
   const viewer = await openPicture();
-  expect(useStore.getState().viewer).toMatchObject({ source: 'proposal', key: { id: 1, n: 0 }, leaving: false });
+  expect(useViewer.getState().target).toMatchObject({ source: 'proposal', key: { id: 1, n: 0 }, leaving: false });
   expect(calls.filter(([name]) => name === 'proposal:get')).toHaveLength(2); // the reader's, the viewer's
   await within(viewer).findByRole('img', { name: 'Image de Max' });
   expect(document.querySelector('.viewer-info-text')?.textContent).toBe('Des tapis de table');
@@ -118,7 +120,7 @@ test('an edit takes the picture off: the viewer closes with its Toast, the reade
   handlers.set('proposal:get', () => ({ ok: true, value: proposal(false) }));
   act(() => emitProposal({ type: 'edited', card: card(1, { author: 'max' }) }));
   await waitFor(() => expect(toasts()).toContain(REMOVED));
-  expect(useStore.getState().viewer?.leaving).toBe(true);
+  expect(useViewer.getState().target?.leaving).toBe(true);
   expect(screen.getByRole('dialog', { name: /^Proposition de Max/ })).toBeTruthy();
 });
 
@@ -126,7 +128,7 @@ test('the proposition removed: the viewer closes without a word of its own, the 
   await openPicture();
   act(() => emitProposal({ type: 'removed', id: 1 }));
   await waitFor(() => expect(toasts()).toContain('Cette proposition n’est plus disponible.'));
-  await waitFor(() => expect(useStore.getState().viewer?.leaving).toBe(true));
+  await waitFor(() => expect(useViewer.getState().target?.leaving).toBe(true));
   expect(toasts()).not.toContain(REMOVED);
 });
 
@@ -134,6 +136,6 @@ test('another room closes it at once', async () => {
   await openPicture();
   const room = useStore.getState().room!;
   act(() => useStore.setState({ room: { ...room, room: { ...room.room, key: 'ZZZZ-ZZZZ' } } }));
-  await waitFor(() => expect(useStore.getState().viewer).toBeNull());
+  await waitFor(() => expect(useViewer.getState().target).toBeNull());
   expect(toasts()).toEqual([]);
 });

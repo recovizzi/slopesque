@@ -9,13 +9,14 @@
 // them large (add-stickers-app, « Grands emoji »: lib/emoji.ts bigEmoji). A document is its card (add-richtext-app).
 import { useRef, useState, type MouseEvent } from 'react';
 import { mentionsMe, type MemberView, type MessageView } from '@slopesque/shared';
-import { toggleGifFavorite } from '../gifs/server-gifs';
+import { toggleGifFavorite } from '../../pickers/gifs/server-gifs';
 import { cls, RichText, Timestamp } from '../../../design';
 import { bigEmoji, type CustomEmoji } from '../../../lib/emoji';
-import { DocCard } from '../../richtext/DocCard';
-import { mentionMarks, removedLabel } from '../model';
-import { viewChatPicture } from '../viewer/chat-source';
-import { useLinkMenu } from './LinkMenu';
+import { DocCard } from '../docs/DocCard';
+import { mentionMarks } from '../../../lib/mentions';
+import { removedLabel } from '../model';
+import { viewChatPicture } from '../pictures/chat-source';
+import { useLinkMenu } from '../../pickers/LinkMenu';
 import { LinkPreview } from './LinkPreview';
 import { MediaBox } from './MediaBox';
 import { ReactBar, Reactions } from './Reactions';
@@ -23,7 +24,7 @@ import { Author, ReplyRef, type ReplyRefProps } from './Reply';
 
 interface MessageProps {
   m: MessageView;
-  members: Map<string, MemberView>;
+  members: ReadonlyMap<string, MemberView>;
   me: string;
   custom: CustomEmoji[];
   /** My recent reactions (the bar), and my double-click one. */

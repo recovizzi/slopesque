@@ -1,4 +1,4 @@
-/* The Texte riche app (openspec: add-richtext-app): its layout filling the pane (.rt-app: the edit banner, .rt-main —
+/* The Texte riche app (openspec: add-richtext-app): its layout filling the pane (.rt-app: the edit banner, .rt-body —
    the vertical tools .rt-tools left of the page .rt-scroll / .rt-page —, the footer .rt-foot), the editor's own marks
    (the placeholder, a media selected and its bar .rt-media-bar, a mention .rt-mention, the text past the limit
    .rt-over), the chat's card (.rt-card) and the reader's extras. The document itself: view/doc.css. */
@@ -26,7 +26,7 @@
   display: flex;
   gap: var(--space-3);
 }
-.rt-main {
+.rt-body {
   grid-row: 2;
   display: flex;
   flex: 1;
@@ -173,32 +173,6 @@
   align-items: center;
   gap: var(--space-4);
 }
-.rt-card-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: var(--space-12);
-  height: var(--space-12);
-  border-radius: var(--radius-md);
-  background: var(--c);
-  color: var(--on-color);
-}
-.rt-card-titles {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.rt-card-title {
-  overflow: hidden;
-  font-size: var(--text-lg);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.rt-card-meta {
-  font-size: var(--text-xs);
-  color: var(--muted);
-}
 .rt-card-body {
   display: flex;
   align-items: flex-start;
@@ -268,12 +242,9 @@
 }
 
 /* the reader's extras */
-.rt-reader-reacts,
 .rt-reader-info {
   flex: 1;
   min-width: 0;
-}
-.rt-reader-info {
   font-size: var(--text-sm);
   color: var(--muted);
 }

@@ -85,12 +85,6 @@ export function keptSize(w: number, h: number, side: number) {
   const k = Math.min(1, side / Math.max(w, h, 1));
   return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
 }
-/** « 76 Ko », « 1,4 Mo ». */
-export function weight(bytes: number) {
-  if (bytes < 1000 * 1000) return `${Math.max(1, Math.round(bytes / 1000))} Ko`;
-  return `${(bytes / 1000 / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Mo`;
-}
-
 // ------------------------------------------------------------------ the review list
 /** A file in the review list: as it was read, what it becomes, its name (an emoji), sent too (a sticker). */
 export interface Pending extends Picked {
@@ -102,11 +96,18 @@ export interface Pending extends Picked {
   failed: string;
 }
 
-/** What is wrong with an emoji's name, or ''. `taken`: the room's names. */
+/** What is wrong with an emoji's name, or '' (the server's rule `[a-z0-9_]{2,24}`, free in the room: `taken`). */
+export function emojiNameProblem(name: string, taken: readonly string[]): string {
+  if (!EMOJI_NAME.test(name)) return 'De 2 à 24 caractères : minuscules sans accent, chiffres et _.';
+  if (taken.includes(name)) return `« ${name} » est déjà le nom d’un emoji du salon : choisis-en un autre.`;
+  return '';
+}
+
+/** What is wrong with an emoji's name in the review list, or ''. `taken`: the room's names. */
 export function nameProblem(p: Pending, list: readonly Pending[], taken: readonly string[]) {
   if (p.kind !== 'emoji') return '';
-  if (!EMOJI_NAME.test(p.name)) return 'De 2 à 24 caractères : minuscules sans accent, chiffres et _.';
-  if (taken.includes(p.name)) return `« ${p.name} » est déjà le nom d’un emoji du salon : choisis-en un autre.`;
+  const own = emojiNameProblem(p.name, taken);
+  if (own) return own;
   if (list.some(o => o !== p && o.kind === 'emoji' && o.name === p.name))
     return `« ${p.name} » est déjà pris par une autre image de la liste.`;
   return '';

@@ -1,12 +1,10 @@
-// The Hold'em's chips and cards: a chip of a value (the table's ChipFace, ../Chip.tsx), a pile of one value (the
-// chips on top of each other, the count beyond), an amount in piles side by side (a bet, the pot), the icon of a bank,
-// the crown of the biggest bank, a card. Their look: the table's chips.css, holdem.css.
-import { memo } from 'react';
+// The Hold'em's chips: a chip of a value (the table's ChipFace, ../Chip.tsx), a pile of one value (the chips on top
+// of each other, the count beyond), an amount in piles side by side (a bet, the pot), the icon of a bank, the crown of
+// the biggest bank. Their look: the table's chips.css, holdem.css.
 import { Holdem as H } from '@slopesque/engines';
-import { cls, cssVars } from '../../../design';
+import { cls, Crown, cssVars } from '../../../design';
 import { ChipFace } from '../Chip';
-import { PlayingCard } from '../PlayingCard';
-import { chipLabel, chipLook, pileOf } from './model';
+import { chipLabel, chipLook, pileOf } from './chips';
 
 /** A chip of the Hold'em: its value's colour, its value written in the middle. */
 export const ChipSvg = ({ v }: { v: number }) => <ChipFace tone={chipLook(v).name} label={chipLabel(v)} />;
@@ -67,17 +65,5 @@ export const PileIcon = () => (
   </svg>
 );
 
-/** The crown of the biggest bank. */
-export const Crown = () => (
-  <span className="seat-crown" role="img" aria-label="La plus grosse banque" title="La plus grosse banque">
-    👑
-  </span>
-);
-
-/** A card of the Hold'em (52 cards, the Ace high). */
-export const HoldemCard = memo(
-  function HoldemCard({ card, className }: { card: H.HCard; className?: string }) {
-    return <PlayingCard value={H.rankLabel(card.r)} suit={card.s} label={H.cardName(card)} className={className} />;
-  },
-  (a, b) => a.card.id === b.card.id && a.className === b.className,
-);
+/** The crown of the biggest bank: design's, its emoji on the seat's corner. */
+export const BankCrown = () => <Crown glyph="emoji" label="La plus grosse banque" className="seat-crown" />;

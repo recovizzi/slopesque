@@ -68,7 +68,7 @@ export const KIT_WIDTHS = [
 ];
 const none = () => undefined;
 /** Nothing is sent: a static table. */
-export const KIT_ACT: TableActions = { send: none, join: none, kick: none, rules: none };
+export const KIT_ACT: TableActions = { send: none, join: none, leave: none, deal: none, kick: none, rules: none };
 /** The other seats' names (mine: « Toi »). */
 const NAMES: Record<string, string> = { p1: 'Léa', p2: 'Malo', p3: 'Zoé', p4: 'Noé' };
 export const kitName = (seat: string) => NAMES[seat] ?? 'Toi';

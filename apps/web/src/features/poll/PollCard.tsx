@@ -16,6 +16,9 @@ import { PollAnswer } from './PollAnswer';
 import { PollResults } from './PollResults';
 import { useInRoom } from '../../app/session';
 
+/** The classes of its line in the chat: the poll, and whether it is still open. */
+export const pollLineClass = (cp: ChatPollView) => cls('chat-poll', cp.closed ? 'is-over' : 'is-open');
+
 export function PollCard({
   id,
   cp,
@@ -24,7 +27,7 @@ export function PollCard({
 }: {
   id: number;
   cp: ChatPollView;
-  members: Map<string, MemberView>;
+  members: ReadonlyMap<string, MemberView>;
   me: string;
 }) {
   const room = useInRoom(),
@@ -79,66 +82,62 @@ export function PollCard({
   const verdict = closedVerdict(cp),
     kind = `${Poll.POLL_KINDS[cp.poll.kind].name}${cp.poll.kind === 'gradient' && cp.poll.choices.length > 2 ? ' 2D' : ''}`;
   return (
-    <li className={cls('msg chat-poll', cp.closed ? 'is-over' : 'is-open')} data-msg={id}>
-      <Panel className="chat-poll-panel">
-        <Stack dir="row" gap={3} align="start" className="chat-poll-head">
-          <Icon name="vote" size={16} />
-          <span className="chat-poll-q">
-            <b>{cp.poll.question}</b>
-            <small className="chat-poll-by">
-              {mine ? (
-                'Ton sondage'
-              ) : author ? (
-                <>
-                  Sondage de <Who name={author.name} hue={author.hue} />
-                </>
-              ) : (
-                'Sondage'
-              )}
-              {` · ${kind}`}
-            </small>
-          </span>
-          {!cp.closed && (
-            <Countdown deadline={cp.deadline} skew={skew} className="chat-poll-left" title="Temps restant" />
-          )}
-        </Stack>
-        <PollPills cp={cp} />
-        <div className="chat-poll-body">
-          <div className="poll-box">{body}</div>
-        </div>
-        {!cp.closed && answered && (
-          <p className="chat-poll-done">Réponse envoyée ✓ — les résultats s'afficheront ici.</p>
+    <Panel className="chat-poll-panel">
+      <Stack dir="row" gap={3} align="start" className="chat-poll-head">
+        <Icon name="vote" size={16} />
+        <span className="chat-poll-q">
+          <b>{cp.poll.question}</b>
+          <small className="chat-poll-by">
+            {mine ? (
+              'Ton sondage'
+            ) : author ? (
+              <>
+                Sondage de <Who name={author.name} hue={author.hue} />
+              </>
+            ) : (
+              'Sondage'
+            )}
+            {` · ${kind}`}
+          </small>
+        </span>
+        {!cp.closed && (
+          <Countdown deadline={cp.deadline} skew={skew} className="chat-poll-left" title="Temps restant" />
         )}
-        {!cp.closed && <PollProgress cp={cp} members={room.members} />}
-        {!cp.closed && !cp.secret && <AnsweredChips ids={cp.answered} members={members} me={me} />}
-        {cp.closed ? (
-          <p className="chat-poll-count">
-            {`Terminé · ${answers(cp.count)} · `}
-            <b className={cls('chat-poll-verdict', verdict.ok ? 'is-ok' : 'is-missed')}>{verdict.text}</b>
-          </p>
-        ) : (
-          (!answered || mine) && (
-            <Stack dir="row" gap={3} wrap className="chat-poll-actions">
-              {!answered && (
-                <Button
-                  size="sm"
-                  className="chat-poll-action"
-                  disabled={answer === null || answer === ''}
-                  onClick={() => void send()}
-                >
-                  Valider ma réponse
-                </Button>
-              )}
-              {mine && (
-                <Button variant="ghost" size="sm" className="chat-poll-action" onClick={() => void end()}>
-                  Terminer le sondage
-                </Button>
-              )}
-            </Stack>
-          )
-        )}
-        {note && <Note tone="alert">{note}</Note>}
-      </Panel>
-    </li>
+      </Stack>
+      <PollPills cp={cp} />
+      <div className="chat-poll-body">
+        <div className="poll-box">{body}</div>
+      </div>
+      {!cp.closed && answered && <p className="chat-poll-done">Réponse envoyée ✓ — les résultats s'afficheront ici.</p>}
+      {!cp.closed && <PollProgress cp={cp} members={room.members} />}
+      {!cp.closed && !cp.secret && <AnsweredChips ids={cp.answered} members={members} me={me} />}
+      {cp.closed ? (
+        <p className="chat-poll-count">
+          {`Terminé · ${answers(cp.count)} · `}
+          <b className={cls('chat-poll-verdict', verdict.ok ? 'is-ok' : 'is-missed')}>{verdict.text}</b>
+        </p>
+      ) : (
+        (!answered || mine) && (
+          <Stack dir="row" gap={3} wrap className="chat-poll-actions">
+            {!answered && (
+              <Button
+                size="sm"
+                className="chat-poll-action"
+                disabled={answer === null || answer === ''}
+                onClick={() => void send()}
+              >
+                Valider ma réponse
+              </Button>
+            )}
+            {mine && (
+              <Button variant="ghost" size="sm" className="chat-poll-action" onClick={() => void end()}>
+                Terminer le sondage
+              </Button>
+            )}
+          </Stack>
+        )
+      )}
+      {note && <Note tone="alert">{note}</Note>}
+    </Panel>
   );
 }

@@ -12,7 +12,6 @@ import {
   searchEmoji,
   sortLibrary,
   summary,
-  weight,
   whoName,
   type Pending,
 } from './model';
@@ -83,12 +82,10 @@ test('whoName and othersLine: « toi », a member, « un ancien joueur »; who c
   );
 });
 
-test('keptSize and weight: inside the side, never enlarged; Ko and Mo', () => {
+test('keptSize: inside the side, never enlarged', () => {
   expect(keptSize(640, 440, 320)).toEqual({ w: 320, h: 220 });
   expect(keptSize(100, 50, 320)).toEqual({ w: 100, h: 50 });
   expect(keptSize(300, 600, 128)).toEqual({ w: 64, h: 128 });
-  expect(weight(76_000)).toBe('76 Ko');
-  expect(weight(1_400_000)).toBe('1,4 Mo');
 });
 
 describe('the review list', () => {
