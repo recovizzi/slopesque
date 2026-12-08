@@ -30,7 +30,7 @@ export const accounts = pgTable('accounts', {
   codeHmac: text('code_hmac').notNull().unique(),
   name: text('name').notNull().default(''),
   hue: integer('hue'),
-  quick: text('quick'),
+  quickReaction: text('quick'),
   rooms: jsonb('rooms').$type<SavedRoom[]>().notNull().default([]),
   gifFavorites: jsonb('gif_favorites').$type<unknown[]>().notNull().default([]),
   createdAt: at('created_at'),

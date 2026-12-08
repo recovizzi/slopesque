@@ -35,7 +35,7 @@ describe.skipIf(!dbUp)('commands and votes', () => {
     expect(await ask(a, 'host:ask')).toEqual({ ok: true, value: 'already' });
     const host = nextEvent(c, 'host');
     expect((await ask(a, 'host:give', { to: ids[1] })).ok).toBe(true);
-    expect((await host).hostId).toBe(ids[1]);
+    expect((await host).host).toBe(ids[1]);
     // the first line the room sees is the role given: /hote wrote nothing
     expect((await said).message).toMatchObject({ kind: 'system', text: expect.stringMatching(/ devient l'hôte\.$/) });
   });

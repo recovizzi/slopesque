@@ -82,7 +82,7 @@ export class AccountsService {
       id: a.id,
       name: a.name,
       hue: a.hue,
-      quick: a.quick,
+      quickReaction: a.quickReaction,
       rooms: a.rooms,
       // kept before a GIF had its `original`: null
       gifFavorites: (a.gifFavorites as AccountView['gifFavorites']).map(gifRefOf),
@@ -134,7 +134,7 @@ export class AccountsService {
       retired: !a && (await this.isRetired(h)),
       name: a?.name ?? null,
       triesLeft: null,
-      retryIn: null,
+      retryMs: null,
     };
   }
 
@@ -148,7 +148,7 @@ export class AccountsService {
     const found = await this.found(a, h);
     if (!a) {
       this.slow.set(ip, now + LIMITS.codeResumeAlone);
-      return { ...found, retryIn: LIMITS.codeResumeAlone };
+      return { ...found, retryMs: LIMITS.codeResumeAlone };
     }
     return found;
   }
@@ -181,7 +181,7 @@ export class AccountsService {
     });
   }
 
-  async updateProfile(id: string, p: { name?: string; hue?: number | null; quick?: string | null }) {
+  async updateProfile(id: string, p: { name?: string; hue?: number | null; quickReaction?: string | null }) {
     const me = await this.get(id),
       changes: Partial<Account> = {};
     if (p.name !== undefined && p.name && p.name !== me.name) {
@@ -189,7 +189,7 @@ export class AccountsService {
       await this.db.insert(accountNames).values({ accountId: id, name: me.name }); // the past pseudo, for accounts:find
     }
     if (p.hue !== undefined) changes.hue = p.hue;
-    if (p.quick !== undefined) changes.quick = p.quick;
+    if (p.quickReaction !== undefined) changes.quickReaction = p.quickReaction;
     if (Object.keys(changes).length) await this.db.update(accounts).set(changes).where(eq(accounts.id, id));
     return this.get(id);
   }

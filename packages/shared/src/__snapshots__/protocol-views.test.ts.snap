@@ -6,7 +6,7 @@ exports[`what the server sends > has the pinned views, events and results 1`] = 
     name: string;
     gifFavorites: GifRef[];
     hue: number | null;
-    quick: string | null;
+    quickReaction: string | null;
     rooms: SavedRoom[];
 }
 
@@ -632,7 +632,7 @@ export type RoomEvent = {
     member: MemberView;
 } | {
     type: 'host';
-    hostId: string | null;
+    host: string | null;
 } | {
     type: 'message-updated';
     message: MessageView;
@@ -675,7 +675,7 @@ export interface RoomResults {
         retired: boolean;
         name: string | null;
         triesLeft: number | null;
-        retryIn: number | null;
+        retryMs: number | null;
     };
     'account:renew': null;
     'host:give': null;
@@ -687,14 +687,14 @@ export interface RoomResults {
 }
 
 export interface RoomState {
-    seq: number;
+    sequence: number;
     room: {
         key: string;
         name: string;
         createdAt: number;
     };
     me: string;
-    hostId: string | null;
+    host: string | null;
     members: MemberView[];
     chat: ChatPage;
     stickers: StickerView[];
@@ -723,14 +723,14 @@ export interface SavedRoom {
 export type ScoreKey = 'disk' | CardGameKey;
 
 export type SequencedEvent = RoomEvent & {
-    seq: number;
+    sequence: number;
 };
 
 export interface ServerVersions {
     version: string;
     protocol: number;
     minExtension: string;
-    download: string;
+    downloadUrl: string;
 }
 
 export interface SpinView {

@@ -33,7 +33,7 @@ beforeEach(() => {
   sent.length = 0;
   useStore.setState({
     account: account({ id: 'lea', name: 'Léa' }),
-    room: roomState({ members: list, emoji: [], hostId: 'hugo' }),
+    room: roomState({ members: list, emoji: [], host: 'hugo' }),
     clockSkew: 0,
   });
 });

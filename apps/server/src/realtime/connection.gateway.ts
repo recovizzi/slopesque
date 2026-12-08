@@ -44,7 +44,7 @@ export class ConnectionGateway implements OnGatewayInit, OnGatewayConnection, On
       version: this.pkg.version,
       protocol: PROTOCOL_VERSION,
       minExtension: this.env.MIN_EXTENSION_VERSION ?? this.pkg.slopesque?.minExtension ?? '0.1.0',
-      download: this.env.EXTENSION_DOWNLOAD_URL,
+      downloadUrl: this.env.EXTENSION_DOWNLOAD_URL,
     };
   }
 
@@ -58,7 +58,7 @@ export class ConnectionGateway implements OnGatewayInit, OnGatewayConnection, On
       const versions = this.versions();
       // an extension older than the server accepts (or one that says no version: before versioning) is sent to update
       if (!h.data.version || versionBelow(h.data.version, versions.minExtension)) {
-        return fail('outdated', { ...versions, yours: h.data.version ?? null });
+        return fail('outdated', { ...versions, extensionVersion: h.data.version ?? null });
       }
       // another protocol, said with this server's: an older extension is named a minimum it doesn't have (its page
       // reads « il demande la … »); a newer one sees that this server is behind (« Le serveur n'est pas encore à jour »)

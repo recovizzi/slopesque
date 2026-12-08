@@ -43,7 +43,7 @@ test('hue: the member, mine from my account before the room knows me, else the f
 test('usePlayers: the store, kept while it is the same, computed again when the members change', () => {
   useStore.setState({
     account: account({ id: 'a', name: 'Léa', hue: 30 }),
-    room: roomState({ members: [LEA], hostId: 'a' }),
+    room: roomState({ members: [LEA], host: 'a' }),
   });
   const { result, rerender } = renderHook(() => usePlayers());
   const first = result.current;
@@ -51,7 +51,7 @@ test('usePlayers: the store, kept while it is the same, computed again when the 
   expect(result.current).toBe(first);
   expect(first.name('a')).toBe('Toi');
   expect(first.name('b')).toBe('?');
-  act(() => useStore.setState({ room: roomState({ members: [LEA, TOM], hostId: 'a' }) }));
+  act(() => useStore.setState({ room: roomState({ members: [LEA, TOM], host: 'a' }) }));
   expect(result.current).not.toBe(first);
   expect(result.current.name('b')).toBe('Tom');
 });

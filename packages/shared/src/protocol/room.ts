@@ -17,7 +17,7 @@ export interface AccountView {
   name: string;
   gifFavorites: GifRef[];
   hue: number | null;
-  quick: string | null;
+  quickReaction: string | null;
   rooms: SavedRoom[];
 }
 export interface SavedRoom {
@@ -41,10 +41,10 @@ export interface MemberView {
 }
 
 export interface RoomState {
-  seq: number;
+  sequence: number;
   room: { key: string; name: string; createdAt: number };
   me: string;
-  hostId: string | null;
+  host: string | null;
   members: MemberView[];
   chat: ChatPage;
   stickers: StickerView[];
@@ -63,7 +63,7 @@ export type RoomEvent =
   | { type: 'message-removed'; id: number }
   | { type: 'reactions'; id: number; reactions: Record<string, string[]> }
   | { type: 'member'; member: MemberView }
-  | { type: 'host'; hostId: string | null }
+  | { type: 'host'; host: string | null }
   | { type: 'message-updated'; message: MessageView }
   /** A message edited by its author (openspec: add-message-edit): the message in its place (same id), and its new quote,
    *  for every reply that quotes it (`reply.id`). */
@@ -144,7 +144,7 @@ export function choiceLabel(c: ActivityChoice) {
   if (c.activity === 'disk' && c.mode) return `${ACTIVITY_NAMES.disk} · ${DISK_MODE_NAMES[c.mode]}`;
   return ACTIVITY_NAMES[c.activity];
 }
-export type SequencedEvent = RoomEvent & { seq: number };
+export type SequencedEvent = RoomEvent & { sequence: number };
 
 export const roomIntents = {
   'room:check': z.object({ key: roomKey }),
@@ -154,7 +154,7 @@ export const roomIntents = {
   'profile:set': z.object({
     name: z.string().trim().max(20).optional(),
     hue: z.number().int().min(0).max(359).nullable().optional(),
-    quick: z.string().max(32).nullable().optional(),
+    quickReaction: z.string().max(32).nullable().optional(),
   }),
   'account:set-rooms': z.object({
     rooms: z.array(z.object({ key: roomKey, name: z.string().max(40), pending: z.boolean() })).max(100),
@@ -183,13 +183,13 @@ export interface RoomResults {
   'room:leave': null;
   'profile:set': AccountView;
   'account:set-rooms': null;
-  // triesLeft: a wrong code counted (null: not counted); retryIn: the next try waits (ms; null: it doesn't)
+  // triesLeft: a wrong code counted (null: not counted); retryMs: the next try waits (ms; null: it doesn't)
   'account:check': {
     exists: boolean;
     retired: boolean;
     name: string | null;
     triesLeft: number | null;
-    retryIn: number | null;
+    retryMs: number | null;
   };
   'account:renew': null;
   'host:give': null;

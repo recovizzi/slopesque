@@ -68,7 +68,8 @@ describe.skipIf(!dbUp)('realtime', () => {
       const c = dial(srv.URL, { version: old });
       const e = (await refusal(c)).data;
       expect(e).toMatchObject({ reason: 'outdated', minExtension: '0.1.0', protocol: PROTOCOL_VERSION });
-      expect(String(e.download)).toMatch(/^https:\/\//);
+      expect(e.extensionVersion).toBe(old);
+      expect(String(e.downloadUrl)).toMatch(/^https:\/\//);
     }
     for (const s of [a, n, b]) s.close();
   });
@@ -82,7 +83,7 @@ describe.skipIf(!dbUp)('realtime', () => {
     expect(((await ask(a.s, 'room:check', { key: 'ZZZZ-ZZZZ' })) as { value: string }).value).toBe('unknown');
     const ja = await ask<RoomState>(a.s, 'room:join', { key: key.toLowerCase(), after: null });
     if (!ja.ok) throw new Error(ja.error);
-    expect(ja.value.hostId).toBe(a.id);
+    expect(ja.value.host).toBe(a.id);
     expect(ja.value.chat.start).toBe('begin');
     expect(ja.value.chat.messages.at(-1)?.text).toMatch(/rejoint le salon/);
 

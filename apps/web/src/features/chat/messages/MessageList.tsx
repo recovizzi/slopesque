@@ -108,7 +108,7 @@ export function MessageList({ custom, onReply, onEdit }: MessageListProps) {
             me={me}
             custom={custom}
             recent={recent}
-            quick={account.quick || THUMBS_UP}
+            quick={account.quickReaction || THUMBS_UP}
             favorite={!!m.media?.gif && favorites.some(f => f.id === m.media!.gif!.id)}
             time={time}
             reacting={reacting?.id === m.id}

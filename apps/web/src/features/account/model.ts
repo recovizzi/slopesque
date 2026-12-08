@@ -28,8 +28,8 @@ export const sameCode = (a: string, b: string) => canonicalCode(a) === canonical
 export function checkError(r: IntentResults['account:check'], mode: CodeMode): string | null {
   const left = r.triesLeft
     ? ` Encore ${r.triesLeft} essai${r.triesLeft > 1 ? 's' : ''} avant 5 min d'attente.`
-    : r.retryIn
-      ? ` Prochain essai dans ${Math.round(r.retryIn / 60000)} min.`
+    : r.retryMs
+      ? ` Prochain essai dans ${Math.round(r.retryMs / 60000)} min.`
       : '';
   if (r.retired)
     return mode === 'resume'

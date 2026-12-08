@@ -135,7 +135,7 @@ describe('contextOf', () => {
     });
     const room = (messages: MessageView[], activity: ActivityChoice): RoomState => ({
       ...roomState({}),
-      hostId: 'h',
+      host: 'h',
       members,
       activity,
       chat: { messages, hasMore: false, start: 'begin', since: null },

@@ -13,7 +13,7 @@ const net = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock('../../../app/net', () => net);
 vi.mock('../../decks/DeckChoices', () => ({ DeckChoices: () => null }));
 
-const room = (game: CardGameKey) => roomState({ me: 'hugo', hostId: 'hugo', activity: cardsChoice(game) });
+const room = (game: CardGameKey) => roomState({ me: 'hugo', host: 'hugo', activity: cardsChoice(game) });
 
 beforeEach(() => {
   net.request.mockReset();

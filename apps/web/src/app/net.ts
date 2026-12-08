@@ -43,13 +43,13 @@ export function connect() {
   });
   s.on('connect_error', (e: Error & { data?: { reason?: FatalReason } & Partial<ServerVersions> }) => {
     const reason = e.data?.reason;
-    if (e.data?.download)
+    if (e.data?.downloadUrl)
       set({
         versions: {
           version: e.data.version ?? '?',
           protocol: e.data.protocol ?? 1, // unsaid: the published 0.1.0 server, protocol 1, the only one without it
           minExtension: e.data.minExtension ?? '?',
-          download: e.data.download,
+          downloadUrl: e.data.downloadUrl,
         },
       }); // where to update, or the server that is behind
     if (reason && FATAL.includes(reason)) {

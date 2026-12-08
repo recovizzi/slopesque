@@ -73,7 +73,7 @@ describe('the room', () => {
   });
   test('the host, the stickers, the emoji, the activity (with its scope), the three activities’ states', () => {
     const room = roomState();
-    expect(applyRoomEvent(room, { type: 'host', hostId: 'hugo' }).hostId).toBe('hugo');
+    expect(applyRoomEvent(room, { type: 'host', host: 'hugo' }).host).toBe('hugo');
     expect(applyRoomEvent(room, { type: 'stickers', stickers: [] }).stickers).toEqual([]);
     expect(applyRoomEvent(room, { type: 'emoji', emoji: [] }).emoji).toEqual([]);
     const act = applyRoomEvent(room, { type: 'activity', activity: { activity: 'wheel' }, scope: 'wheel:1' });
@@ -93,9 +93,9 @@ describe('the room', () => {
     expect(changed.look.back).toBe(back);
   });
   test('the sequence number is not touched here', () => {
-    const room = roomState({ seq: 4 });
-    const e: RoomEvent = { type: 'host', hostId: null };
-    expect(applyRoomEvent(room, e).seq).toBe(4);
+    const room = roomState({ sequence: 4 });
+    const e: RoomEvent = { type: 'host', host: null };
+    expect(applyRoomEvent(room, e).sequence).toBe(4);
   });
 });
 

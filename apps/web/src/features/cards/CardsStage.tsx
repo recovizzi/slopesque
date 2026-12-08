@@ -43,7 +43,7 @@ export function CardsStage() {
   const members = useMemo(() => new Map(room.members.map(m => [m.id, m])), [room.members]);
   const who = useMemo(() => seatWho(c.seats, members, me), [c.seats, members, me]);
   const mySeat = c.seats.find(s => s.user === me)?.id ?? '',
-    host = room.hostId === me;
+    host = room.host === me;
   const voting = !!openVote(room.chat.messages);
   const late = c.late && c.late.seat !== mySeat ? { seat: c.late.seat, secs: c.late.secs, vote: voting } : null;
   // my wait for a seat: the bar of every table says it, « Ne plus attendre » (table:leave)

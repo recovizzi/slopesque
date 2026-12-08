@@ -26,8 +26,8 @@ export function WheelStage() {
     me = useStore(s => s.account)!.id,
     skew = useClockSkew();
   const wv = room.wheel,
-    hosting = room.hostId === me,
-    host = room.members.find(m => m.id === room.hostId);
+    hosting = room.host === me,
+    host = room.members.find(m => m.id === room.host);
   const writing = wv.phase === 'writing',
     building = hosting && writing; // my edits are shown before the server sends them back
   // my edits belong to one building of the wheel (each one has its round): a new one starts from the server's wheel

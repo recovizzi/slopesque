@@ -15,7 +15,7 @@ export interface ServerEvents {
   hello: (hello: Hello) => void;
   /** The connection ends and will not be retried (its code was replaced…). */
   fatal: (fatal: { reason: FatalReason }) => void;
-  /** A numbered room event (`seq`: a gap makes the client join again). */
+  /** A numbered room event (`sequence`: a gap makes the client join again). */
   event: (event: SequencedEvent) => void;
   /** The room's full state, after a change behind its back (the console). */
   state: (state: RoomState) => void;
@@ -31,5 +31,5 @@ export interface ServerEvents {
 export interface ConnectRefusal extends Partial<ServerVersions> {
   reason: FatalReason | 'server';
   /** The extension's own version, when it was refused for it. */
-  yours?: string | null;
+  extensionVersion?: string | null;
 }

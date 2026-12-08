@@ -20,7 +20,7 @@ const room = roomState({
   members: [member({ id: 'lea', name: 'Léa', hue: 0, presence: 'here', awaySince: null })],
   stickers: [],
   emoji: [],
-  hostId: 'lea',
+  host: 'lea',
   room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
 });
 beforeEach(() => {

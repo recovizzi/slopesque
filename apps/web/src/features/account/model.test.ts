@@ -19,13 +19,13 @@ test('a code may go on: long enough to take an account back, strong enough to be
 });
 
 describe("the server's check", () => {
-  const r = (p: object) => ({ exists: false, retired: false, name: null, triesLeft: null, retryIn: null, ...p });
+  const r = (p: object) => ({ exists: false, retired: false, name: null, triesLeft: null, retryMs: null, ...p });
 
   test('taking an account back: unknown or replaced, the tries left said', () => {
     expect(checkError(r({ triesLeft: 2 }), 'resume')).toBe(
       "Aucun compte avec ce code sur ce serveur. Recopie-le depuis ton autre appareil (Profil → Compte). Encore 2 essais avant 5 min d'attente.",
     );
-    expect(checkError(r({ retired: true, retryIn: 240_000 }), 'resume')).toBe(
+    expect(checkError(r({ retired: true, retryMs: 240_000 }), 'resume')).toBe(
       'Ce code a été remplacé : tape le nouveau (Profil → Compte sur ton autre appareil). Prochain essai dans 4 min.',
     );
     expect(checkError(r({ exists: true, name: 'Léa' }), 'resume')).toBeNull();

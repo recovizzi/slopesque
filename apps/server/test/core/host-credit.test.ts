@@ -60,7 +60,7 @@ describe('RoomHost', () => {
     await host.give(rt, 'h', 'b');
     expect(rt.room.hostId).toBe('b');
     expect(rows.setHost).toHaveBeenCalledWith(rt.room.id, 'b');
-    expect(events.emit).toHaveBeenCalledWith(rt, { type: 'host', hostId: 'b' });
+    expect(events.emit).toHaveBeenCalledWith(rt, { type: 'host', host: 'b' });
     expect(voice.say).toHaveBeenCalledWith(rt, "Bob devient l'hôte.", true);
   });
 
@@ -71,7 +71,7 @@ describe('RoomHost', () => {
     const gone = await setup([member('h', 'Hugo', { presence: 'gone', awaySince })]);
     expect(await gone.host.ask(rt, ana)).toBe('taken');
     expect(rt.room.hostId).toBe(ana.id);
-    expect(gone.events.emit).toHaveBeenCalledWith(rt, { type: 'host', hostId: ana.id });
+    expect(gone.events.emit).toHaveBeenCalledWith(rt, { type: 'host', host: ana.id });
     expect(gone.voice.say).toHaveBeenCalledWith(rt, "Ana a pris la place d'hôte du salon.", true);
     expect(gone.voice.say).toHaveBeenCalledTimes(1);
     expect(await gone.host.ask(rt, ana)).toBe('already');

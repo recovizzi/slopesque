@@ -23,7 +23,7 @@ function seat(me: string, wheel: Partial<RoomState['wheel']> = {}) {
     account: account({ id: me }),
     room: roomState({
       me,
-      hostId: 'hugo',
+      host: 'hugo',
       members: [member({ id: 'lea', name: 'Léa' }), member({ id: 'hugo', name: 'Hugo' })],
       activity: { activity: 'wheel' },
       wheel: { phase: 'writing', items: ITEMS, spin: null, needle: 0, round: 1, ...wheel },

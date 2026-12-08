@@ -32,7 +32,7 @@ export function account(name: string): Account {
     codeHmac: randomUUID(),
     name,
     hue: null,
-    quick: null,
+    quickReaction: null,
     rooms: [],
     gifFavorites: [],
     createdAt: at,

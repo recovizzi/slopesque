@@ -20,7 +20,7 @@ export class RoomEvents {
 
   emit(rt: RoomRt, e: RoomEvent) {
     rt.seq++;
-    this.sockets.started?.to(roomChannel(rt.room.id)).emit('event', { ...e, seq: rt.seq });
+    this.sockets.started?.to(roomChannel(rt.room.id)).emit('event', { ...e, sequence: rt.seq });
   }
 
   /** Outside the numbered events: the whole room gets the same message (`effect`, a proposition's removal). */
@@ -44,7 +44,7 @@ export class RoomEvents {
     const io = this.sockets.started;
     if (!io) return;
     for (const s of await io.in(roomChannel(rt.room.id)).fetchSockets()) {
-      s.emit('event', { ...event(s.data.account.id), seq: rt.seq });
+      s.emit('event', { ...event(s.data.account.id), sequence: rt.seq });
     }
   }
 

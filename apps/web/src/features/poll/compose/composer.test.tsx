@@ -53,7 +53,7 @@ beforeEach(() => {
       ],
       stickers: [],
       emoji: [],
-      hostId: 'hugo',
+      host: 'hugo',
     }),
   });
 });

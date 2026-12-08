@@ -48,7 +48,7 @@ test('a server of an older protocol: « Le serveur n’est pas encore à jour »
     version: '0.2.0',
     protocol: PROTOCOL_VERSION - 1,
     minExtension: '0.2.0',
-    download: DOWNLOAD,
+    downloadUrl: DOWNLOAD,
   });
   expect(useStore.getState().fatal).toBe('protocol');
   expect(sockets[0]!.close).toHaveBeenCalled(); // refused for good: no reconnection on its own
@@ -65,7 +65,7 @@ test('a server of an older protocol: « Le serveur n’est pas encore à jour »
 });
 
 test('the published 0.1.0 server refuses without its protocol: the 1, older than this extension’s', () => {
-  refuse({ reason: 'protocol', version: '0.1.0', minExtension: '0.1.0', download: DOWNLOAD });
+  refuse({ reason: 'protocol', version: '0.1.0', minExtension: '0.1.0', downloadUrl: DOWNLOAD });
   expect(useStore.getState().versions?.protocol).toBe(1);
   page();
   expect(screen.getByRole('heading', { name: "Le serveur n'est pas encore à jour" })).toBeTruthy();
@@ -77,7 +77,7 @@ test('a server of a newer protocol, or an extension older than it accepts: « Me
     version: '0.3.0',
     protocol: PROTOCOL_VERSION + 1,
     minExtension: '0.3.0',
-    download: DOWNLOAD,
+    downloadUrl: DOWNLOAD,
   });
   expect(sockets[0]!.close).toHaveBeenCalled();
   page();
@@ -91,7 +91,7 @@ test('a server of a newer protocol, or an extension older than it accepts: « Me
     version: '0.3.0',
     protocol: PROTOCOL_VERSION,
     minExtension: '0.3.0',
-    download: DOWNLOAD,
+    downloadUrl: DOWNLOAD,
   });
   page();
   expect(screen.getByRole('heading', { name: "Mets l'extension à jour" })).toBeTruthy();

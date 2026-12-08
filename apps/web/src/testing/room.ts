@@ -4,7 +4,7 @@
 import type { AccountView, MemberView, RoomState } from '@slopesque/shared';
 
 export function account(over: Partial<AccountView> = {}): AccountView {
-  return { id: 'lea', name: 'Léa', gifFavorites: [], hue: null, quick: null, rooms: [], ...over };
+  return { id: 'lea', name: 'Léa', gifFavorites: [], hue: null, quickReaction: null, rooms: [], ...over };
 }
 
 export function member(over: Partial<MemberView> = {}): MemberView {
@@ -27,10 +27,10 @@ export function member(over: Partial<MemberView> = {}): MemberView {
 /** A room in the chat activity, its chat and members empty, the player `me` its host. */
 export function roomState(over: Partial<RoomState> = {}): RoomState {
   return {
-    seq: 1,
+    sequence: 1,
     room: { key: 'ABCD-EFGH', name: 'Salon', createdAt: 0 },
     me: 'lea',
-    hostId: 'lea',
+    host: 'lea',
     members: [],
     chat: { messages: [], hasMore: false, start: 'begin', since: null },
     stickers: [],

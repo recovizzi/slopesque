@@ -48,12 +48,12 @@ describe('RoomRegistry', () => {
   it("sends an event to the room's channel, numbered", async () => {
     const { events, io } = await registry();
     const rt = playing();
-    events.emit(rt, { type: 'host', hostId: 'a' });
+    events.emit(rt, { type: 'host', host: 'a' });
     events.emit(rt, { type: 'message-removed', id: 7 });
     expect(rt.seq).toBe(2);
     expect(io.sent).toEqual([
-      { to: `room:${rt.room.id}`, event: 'event', payload: { type: 'host', hostId: 'a', seq: 1 } },
-      { to: `room:${rt.room.id}`, event: 'event', payload: { type: 'message-removed', id: 7, seq: 2 } },
+      { to: `room:${rt.room.id}`, event: 'event', payload: { type: 'host', host: 'a', sequence: 1 } },
+      { to: `room:${rt.room.id}`, event: 'event', payload: { type: 'message-removed', id: 7, sequence: 2 } },
     ]);
   });
 
@@ -72,9 +72,9 @@ describe('RoomRegistry', () => {
         },
       })),
     );
-    await events.emitEach(rt, me => ({ type: 'host', hostId: me }));
-    expect(got[ana.id]).toEqual([{ event: 'event', payload: { type: 'host', hostId: ana.id, seq: 1 } }]);
-    expect(got[bob.id]).toEqual([{ event: 'event', payload: { type: 'host', hostId: bob.id, seq: 1 } }]);
+    await events.emitEach(rt, me => ({ type: 'host', host: me }));
+    expect(got[ana.id]).toEqual([{ event: 'event', payload: { type: 'host', host: ana.id, sequence: 1 } }]);
+    expect(got[bob.id]).toEqual([{ event: 'event', payload: { type: 'host', host: bob.id, sequence: 1 } }]);
     expect(io.sent).toEqual([]);
   });
 

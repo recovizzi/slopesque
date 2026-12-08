@@ -43,7 +43,7 @@ const enter = (activity: RoomState['activity']['activity'], messages: MessageVie
   const room = roomState({
     room: { key: 'AAAA', name: 'AAAA', createdAt: 0 },
     me: 'me',
-    hostId: 'me',
+    host: 'me',
     members: [],
     activity: { activity } as RoomState['activity'],
     chat: { messages, hasMore: false, start: null, since: null },

@@ -26,7 +26,7 @@ export function applyRoomEvent(room: RoomState, e: RoomEvent): RoomState {
     case 'member':
       return { ...room, members: upsertMember(room.members, e.member) };
     case 'host':
-      return { ...room, hostId: e.hostId };
+      return { ...room, host: e.host };
     case 'message-updated':
       return messages(mapMessage(room.chat.messages, e.message.id, () => e.message));
     case 'message-edited': {

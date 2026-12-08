@@ -29,8 +29,8 @@ export const VERBS = (
  *  a bare preposition (`of`): write it whole, or add a whole word here. */
 const SHORT_WORDS = new Set(
   (
-    'id url src w h x y min max act add all at bot by doc end gif hue ids in key me my new no now ok tie to top web ' +
-    'won yes'
+    'id url src w h x y min max ms act add all at bot by doc end gif hue ids in key me my new no now ok tie to ' +
+    'top web won yes'
   ).split(' '),
 );
 /** Longer abbreviations and pronouns refused by name (2.5). */
@@ -51,10 +51,7 @@ const FROZEN_INTENTS = new Set(['holdem:act', 'coinche:bid', 'tarot:bid']);
 /** The names that still break the convention, until their domain's rename (emptied by update-wire-names, phase B). */
 const pending = (what: string, names: string) => names.split(' ').map(n => `${what} ${n}`);
 const PENDING = new Set<string>([
-  ...pending(
-    'field',
-    'q pics players pic a b mentions others thumb images frames ends hasMore secs seq pts of humans yours',
-  ),
+  ...pending('field', 'q pics players pic a b mentions others thumb images frames ends hasMore secs pts of humans'),
   ...pending('message', 'slp-panel close ready state'),
   ...pending('frame', 'slp:'),
 ]);
