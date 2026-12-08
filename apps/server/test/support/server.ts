@@ -25,7 +25,8 @@ export const dbUp = await new Promise<boolean>(res => {
     .on('error', () => res(false));
 });
 
-const freePort = () =>
+/** A port nothing listens on, for a server of a test. */
+export const freePort = () =>
   new Promise<number>((res, rej) => {
     const s = net.createServer().on('error', rej);
     s.listen(0, '127.0.0.1', () => {
