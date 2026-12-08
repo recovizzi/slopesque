@@ -39,7 +39,7 @@ body.popup {
   fill: var(--logo-blue);
 }
 /* with the bubbles of the room and the apps (features/apps/rail.css): the bar a little tighter, the bubbles tall */
-.bar:has(.app-rail) {
+.bar.is-railed {
   padding-block: var(--space-1);
 }
 .brand {
@@ -128,10 +128,10 @@ body.install #app {
 }
 /* a narrow panel: the logo without the name, beside the bubbles */
 @media (max-width: 560px) {
-  .bar:has(.app-rail) {
+  .bar.is-railed {
     gap: var(--space-3);
   }
-  .bar:has(.app-rail) .brand-name {
+  .bar.is-railed .brand-name {
     display: none;
   }
 }

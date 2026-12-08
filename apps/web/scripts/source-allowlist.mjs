@@ -124,10 +124,6 @@ export const CROSS_FEATURE = {
   'features/chat/stage.css': {
     'chat-stage': "the chat as the room's stage: the shell mounts it in its own box (app/Stage.tsx)",
   },
-  'features/rooms/rooms.css': {
-    bar: "the key's badge narrowed in the header while the apps' bubbles are there",
-    'app-rail': "the key's badge narrowed in the header while the apps' bubbles are there",
-  },
 };
 
 /** A gap, padding, margin, radius, text size, z-index or shadow written by hand: { stylesheet: { 'prop: value': why } }. */
