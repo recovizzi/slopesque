@@ -78,7 +78,7 @@ describe('taking a seat', () => {
   it('a player who left takes his own seat back, during the deal and after it, deals later too', async () => {
     const t = await setup();
     for (const n of ['Malo', 'Léa', 'Zoé']) await t.join(n);
-    await t.tdc.deal(t.rt);
+    await t.table.deal(t.rt, 'tdc');
     await t.leave('Léa');
     await t.leave('Malo');
     expect(await t.join('Léa')).toBe('ok'); // her seat 2, not the never-held seat 4
@@ -93,7 +93,7 @@ describe('taking a seat', () => {
     expect(t.seats()).toEqual(['-', 'Léa', 'Zoé', '-']);
     expect(t.lines().at(-1)).toMatch(/reprend sa place/);
     await t.leave('Léa');
-    await t.tdc.deal(t.rt); // another round, then another: her seat still hers
+    await t.table.deal(t.rt, 'tdc'); // another round, then another: her seat still hers
     await t.leave('Zoé');
     expect(await playUntil(() => t.rt.slots.tdc?.turn === null)).toBe(true);
     expect(await t.join('Malo')).toBe('ok');
@@ -112,7 +112,7 @@ describe('the host changes the table', () => {
   ] as const)('%s', async (what, game, players, want, freed, line) => {
     const t = await setup();
     for (const n of ['Léa', 'Malo', 'Zoé']) await t.join(n);
-    if (what.includes('during')) await t.tdc.deal(t.rt);
+    if (what.includes('during')) await t.table.deal(t.rt, 'tdc');
     await t.choose(game, players);
     expect(t.seats()).toEqual(want);
     expect(t.unflagged().sort()).toEqual([...freed].sort());
@@ -135,7 +135,7 @@ describe('the host changes the table', () => {
   it('a round dealt from the Chat keeps its seats when the room switches to it', async () => {
     const t = await setup();
     await t.join('Léa');
-    await t.tdc.deal(t.rt);
+    await t.table.deal(t.rt, 'tdc');
     expect(await t.cards.cancel(t.rt, cardsChoice('tdc'))).toBeNull();
     expect(t.seats()).toEqual(['Léa', '-', '-', '-']);
   });
@@ -161,7 +161,7 @@ describe('the host changes the table', () => {
     const t = await setup();
     await t.choose('tdc', 5);
     for (const n of ['Léa', 'Malo', 'Zoé', 'Ana']) await t.join(n);
-    await t.tdc.deal(t.rt);
+    await t.table.deal(t.rt, 'tdc');
     await t.settings.players(t.rt, HOST, 'tdc', 4); // 4 players: allowed, from the next round
     await t.join('Hugo'); // in the middle of the deal: the robot's seat 5
     t.rt.slots.tdc!.turn = null; // the round over
@@ -200,7 +200,7 @@ describe('the first to speak moves on by seat, whoever sits there', () => {
           .filter(n => n !== '-')
           .sort(),
       ).toEqual([...order].sort()); // all seated, wherever
-      await t.tarot.deal(t.rt);
+      await t.table.deal(t.rt, 'tarot');
       const g = t.rt.slots.tarot!,
         k = g.deal - 1;
       expect(g.seats).toEqual([0, 1, 2, 3].map(i => `s${(k + i) % 4}`));
@@ -225,7 +225,7 @@ describe('the first to speak moves on by seat, whoever sits there', () => {
       }
     });
     for (const n of orders[1]!) await t.join(n);
-    await t.coinche.deal(t.rt);
+    await t.table.deal(t.rt, 'coinche');
     for (const n of orders[1]!) await t.leave(n);
     expect(await playUntil(() => t.rt.slots.coinche.game!.over)).toBe(true);
     expect(seen.size).toBeGreaterThanOrEqual(4);
@@ -238,13 +238,13 @@ describe('the first to speak moves on by seat, whoever sits there', () => {
   it('Trou du cul: the next round, the Trou du cul leads, even with another player on his seat', async () => {
     const t = await setup();
     for (const n of orders[0]!) await t.join(n);
-    await t.tdc.deal(t.rt);
+    await t.table.deal(t.rt, 'tdc');
     for (const n of orders[0]!) await t.leave(n);
     expect(await playUntil(() => t.rt.slots.tdc?.turn === null)).toBe(true);
     const roles = t.rt.slots.tdc!.roles,
       tdc = Object.keys(roles).find(s => roles[s] === 'tdc')!;
     for (const n of orders[3]!) await t.join(n);
-    await t.tdc.deal(t.rt);
+    await t.table.deal(t.rt, 'tdc');
     expect(t.rt.slots.tdc!.turn).toBe(tdc);
   });
 });

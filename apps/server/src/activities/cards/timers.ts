@@ -2,18 +2,18 @@
 // game is the table's, and never fails out of its timer — a rejected promise left there is an unhandled rejection,
 // which stops the server and every room with it. A step that fails because its room was deleted meanwhile ends there
 // (said at the log level). Any other failure is logged as an error (the room, the game, what it did); the
-// table then looks again at whose turn it is (the game's `after`: the robots, the next deal, the clock of a player's
-// turn) a moment later, unless the game already scheduled its next step; after MAX_FAILURES failures in a row it stops
+// table then looks again at whose turn it is (the round's step, rounds.ts: the robots, the next deal, the clock of a
+// player's turn) a moment later, unless the game already scheduled its next step; after MAX_FAILURES failures in a row it stops
 // and says it in the log: a player's move or « Distribuer » starts it again.
 import type { Logger } from '@nestjs/common';
 import type { CardGameKey } from '@slopesque/shared';
 import type { RoomRt } from '../../rooms/room-rt.js';
-import type { CardGame } from './table.js';
 
-/** What the timers need of the table. */
+/** What the timers need of the table: is the room still played, and looking again at whose turn it is. */
 interface TimedTable {
   isLive(rt: RoomRt): boolean;
-  game(key: CardGameKey): CardGame;
+  /** The step after a failure, in the game played (the same turn: its clock goes on). */
+  retry(rt: RoomRt): Promise<void>;
 }
 
 /** Failures in a row (steps and recoveries) before the table stops. */
@@ -71,11 +71,7 @@ export class TableTimers {
       return;
     }
     if (c.robot !== null && c.robot !== timer) return; // the next step is already on its way
-    const again = () => {
-      const g = this.table.game(game);
-      return g.after(rt, g.turn(rt)); // the same turn: its clock goes on
-    };
-    this.schedule(rt, game, 'looking again at whose turn it is', again, RETRY_MS * n, true);
+    this.schedule(rt, game, 'looking again at whose turn it is', () => this.table.retry(rt), RETRY_MS * n, true);
   }
 
   /** An error of the table's timers, with its room and game (never thrown). */

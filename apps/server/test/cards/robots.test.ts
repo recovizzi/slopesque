@@ -19,10 +19,10 @@ afterEach(() => {
 
 type Setup = Awaited<ReturnType<typeof cardTable>>;
 const GAMES: { key: string; deal: (t: Setup) => Promise<void>; done: (rt: RoomRt) => boolean }[] = [
-  { key: 'tdc', deal: t => t.tdc.deal(t.rt), done: rt => rt.slots.tdc?.turn === null },
-  { key: 'tarot', deal: t => t.tarot.deal(t.rt), done: rt => !!rt.slots.tarot?.result },
-  { key: 'holdem', deal: t => t.holdem.deal(t.rt), done: rt => !!rt.slots.holdem.game?.over },
-  { key: 'coinche', deal: t => t.coinche.deal(t.rt), done: rt => !!rt.slots.coinche.game?.over },
+  { key: 'tdc', deal: t => t.table.deal(t.rt, 'tdc'), done: rt => rt.slots.tdc?.turn === null },
+  { key: 'tarot', deal: t => t.table.deal(t.rt, 'tarot'), done: rt => !!rt.slots.tarot?.result },
+  { key: 'holdem', deal: t => t.table.deal(t.rt, 'holdem'), done: rt => !!rt.slots.holdem.game?.over },
+  { key: 'coinche', deal: t => t.table.deal(t.rt, 'coinche'), done: rt => !!rt.slots.coinche.game?.over },
 ];
 
 describe('the card table’s timers', () => {
@@ -73,7 +73,7 @@ describe('the card table’s timers', () => {
 
   it("a deleted room's step does not run; the server stopping clears every table's timers", async () => {
     const t = await cardTable();
-    await t.tdc.deal(t.rt);
+    await t.table.deal(t.rt, 'tdc');
     const before = structuredClone(t.rt.slots.tdc);
     t.registry.isLive.mockReturnValue(false);
     await vi.advanceTimersByTimeAsync(1000);
@@ -92,7 +92,7 @@ describe('the card table’s timers', () => {
     const t = await cardTable(),
       errors = loggedErrors(),
       said = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => {});
-    await t.coinche.deal(t.rt);
+    await t.table.deal(t.rt, 'coinche');
     t.voice.say.mockImplementation(async () => {
       t.registry.isLive.mockReturnValue(false); // the console deletes the room: its lines can't be written
       throw new Error('insert or update on table "messages" violates foreign key constraint');

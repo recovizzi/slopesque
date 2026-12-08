@@ -15,7 +15,7 @@ import { playByRules } from './tarot-ai/rules.js';
 
 export type { Level } from './tarot-ai/base.js';
 export { aiChelem } from './tarot-ai/bidding.js';
-export { botBid, botCall, botDiscard, botPlay, simplest } from './tarot-ai/simplest.js';
+export { botBid, botCall, botDiscard, botPlay } from './tarot-ai/simplest.js';
 
 // ------------------------------------------------------------------ the decision
 /** What a robot does now (its seat's view, its level): a bid, a call, an écart or a card (with a poignée shown before

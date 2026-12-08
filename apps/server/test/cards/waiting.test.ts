@@ -30,7 +30,7 @@ async function seated(game: 'tdc' | 'tarot' | 'holdem' | 'coinche', n: number | 
 describe('a table full of players: waiting for a seat', () => {
   it('Trou du cul: during a round and while its results are shown, they wait; the next round seats them', async () => {
     const t = await seated('tdc', 3, ['Léa', 'Malo', 'Zoé']);
-    await t.tdc.deal(t.rt);
+    await t.table.deal(t.rt, 'tdc');
     expect(await t.join('Ana')).toBe('waiting');
     expect(await t.join('Ana')).toBe('waiting'); // asked again: still waiting, said once
     expect(t.lines().filter(l => l === 'Ana attend une place à la table.')).toHaveLength(1);
@@ -40,7 +40,7 @@ describe('a table full of players: waiting for a seat', () => {
     expect(waiting(t)).toEqual(['Ana', 'Hugo']);
     expect(t.table.view(t.rt, people.Ana!.id).waiting).toEqual([people.Ana!.id, people.Hugo!.id]);
 
-    await t.tdc.deal(t.rt); // the next round: the table grows for them, before it is dealt
+    await t.table.deal(t.rt, 'tdc'); // the next round: the table grows for them, before it is dealt
     expect(t.seats()).toEqual(['Léa', 'Malo', 'Zoé', 'Ana', 'Hugo']);
     expect(Object.keys(t.rt.slots.tdc!.hands)).toHaveLength(5);
     expect(waiting(t)).toEqual([]);
@@ -57,7 +57,7 @@ describe('a table full of players: waiting for a seat', () => {
 
   it('a seat freed during a round waits for the next deal; a newcomer goes behind, but his own seat is his', async () => {
     const t = await seated('tdc', 3, ['Léa', 'Malo', 'Zoé']);
-    await t.tdc.deal(t.rt);
+    await t.table.deal(t.rt, 'tdc');
     expect(await t.join('Ana')).toBe('waiting');
     await t.leave('Léa'); // a robot plays her hand: Ana still waits (Léa may come back to it)
     expect(waiting(t)).toEqual(['Ana']);
@@ -66,19 +66,19 @@ describe('a table full of players: waiting for a seat', () => {
     expect(t.seats()).toEqual(['Léa', 'Malo', 'Zoé']);
     await t.leave('Léa');
     t.rt.slots.tdc!.turn = null;
-    await t.tdc.deal(t.rt); // Ana and Hugo seated: Léa's seat and one added
+    await t.table.deal(t.rt, 'tdc'); // Ana and Hugo seated: Léa's seat and one added
     expect(t.seats().sort()).toEqual(['Ana', 'Hugo', 'Malo', 'Zoé']);
     expect(t.rt.slots.cards.settings.tdc).toBe(4);
   });
 
   it('Tarot at 5, the most: they wait until a player leaves, seated at the deal after it, in their order', async () => {
     const t = await seated('tarot', 5, ['Léa', 'Malo', 'Zoé', 'Ana', 'Hugo']);
-    await t.tarot.deal(t.rt);
+    await t.table.deal(t.rt, 'tarot');
     expect(await t.join('Kim')).toBe('waiting');
     expect(await t.join('Noé')).toBe('waiting');
     await t.leave('Léa');
     t.rt.slots.tarot!.phase = 'done';
-    await t.tarot.deal(t.rt);
+    await t.table.deal(t.rt, 'tarot');
     expect(t.seats()).toEqual(['Kim', 'Malo', 'Zoé', 'Ana', 'Hugo']);
     expect(waiting(t)).toEqual(['Noé']);
     expect(t.lines()).toContain('Kim, qui attendait, prend la place 1.');
@@ -97,7 +97,7 @@ describe('a table full of players: waiting for a seat', () => {
 
   it('Coinche: seated at the next deal of the game, on the seat a player left', async () => {
     const t = await seated('coinche', null, ['Léa', 'Malo', 'Zoé', 'Ana']);
-    await t.coinche.deal(t.rt);
+    await t.table.deal(t.rt, 'coinche');
     expect(await t.join('Hugo')).toBe('waiting');
     await t.leave('Zoé');
     expect(waiting(t)).toEqual(['Hugo']);
@@ -112,7 +112,7 @@ describe('a table full of players: waiting for a seat', () => {
     ['another game', (t: T) => t.choose('tarot'), SEATS_FREED.game],
   ])('no longer waiting: %s', async (_, stop, line) => {
     const t = await seated('tdc', 3, ['Léa', 'Malo', 'Zoé']);
-    await t.tdc.deal(t.rt);
+    await t.table.deal(t.rt, 'tdc');
     await t.join('Ana');
     await stop(t);
     expect(waiting(t)).toEqual([]);
@@ -122,7 +122,7 @@ describe('a table full of players: waiting for a seat', () => {
   it('the Hold’em: never waiting — « full », before its first deal as during a game', async () => {
     const t = await seated('holdem', 2, ['Léa', 'Malo']);
     expect(await t.join('Ana')).toBe('full');
-    await t.holdem.deal(t.rt);
+    await t.table.deal(t.rt, 'holdem');
     expect(await t.join('Ana')).toBe('full');
     expect(waiting(t)).toEqual([]);
     expect(t.rt.slots.cards.seats).toHaveLength(2);
@@ -156,11 +156,11 @@ describe('another number of seats: only robots lose a seat, the neutral ones fir
 
   it('chosen during a round: from the next deal, with the activity too (« Trou du cul à 4 »)', async () => {
     const t = await six();
-    await t.tdc.deal(t.rt);
+    await t.table.deal(t.rt, 'tdc');
     await t.choose('tdc', 4);
     expect(t.rt.slots.cards.seats).toHaveLength(6);
     t.rt.slots.tdc!.turn = null;
-    await t.tdc.deal(t.rt);
+    await t.table.deal(t.rt, 'tdc');
     expect(t.seats()).toEqual(['Léa', '-', 'Malo', 'Zoé']);
     expect(t.rt.slots.cards.seats.map(s => s.id)).toEqual(['s0', 's1', 's2', 's3']);
   });

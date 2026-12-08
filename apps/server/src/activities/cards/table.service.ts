@@ -1,6 +1,6 @@
-// The card table every card game plays on: its seats, the round's game, what each player sees of it, whose turn has
-// lasted too long. The games depend on it; it knows them only as CardGames, found by Nest's discovery (@TableGame()):
-// it names none.
+// The card table every card game plays on: its seats, the round's game and its lifecycle (rounds.ts), what each player
+// sees of it, whose turn has lasted too long. The games depend on it; it knows them only as CardGames, found by Nest's
+// discovery (@TableGame()): it names none.
 import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
 import { KICK_AFTER_MS, Table } from '@slopesque/engines';
@@ -8,16 +8,19 @@ import { CARD_GAMES, CARD_PLAYERS, type BotLevel, type CardGameKey, type CardsVi
 import { ENV, type Env } from '../../config/config.module.js';
 import { discovered } from '../../discovered.js';
 import { Listeners } from '../../listeners.js';
+import { ActivitySwitch } from '../../rooms/activity-switch.service.js';
 import { RoomEvents } from '../../rooms/room-events.js';
 import { RoomRegistry } from '../../rooms/room-registry.js';
 import { RoomMembers } from '../../rooms/room-members.service.js';
 import type { RoomRt } from '../../rooms/room-rt.js';
 import { RoomVoice } from '../../rooms/room-voice.service.js';
 import { activityOf } from '../../rooms/room-rules.js';
+import { Scores } from '../../rooms/scores.service.js';
+import { Palmares } from '../palmares/palmares.service.js';
+import { TableRounds } from './rounds.js';
 import { readSavedCards, readSavedGame } from './saved.js';
 import { TableSeating } from './seating.js';
-import { TableGame, type CardGame, type TableRt } from './table.js';
-import { TableTimers } from './timers.js';
+import { TableGame, type CardGame, type CardMove, type TableRt } from './table.js';
 
 declare module '../../rooms/saved-rules.js' {
   interface RoomRules {
@@ -29,30 +32,33 @@ declare module '../../rooms/saved-rules.js' {
 }
 
 const isCardGame = (x: unknown): x is CardGame =>
-  typeof x === 'object' && x !== null && 'key' in x && 'deal' in x && 'view' in x;
+  typeof x === 'object' && x !== null && 'key' in x && 'start' in x && 'view' in x;
 /** The protocol's order of the games (CARD_PLAYERS): each seat's view lists them in it. */
 const ORDER: readonly string[] = Object.keys(CARD_PLAYERS);
 
 @Injectable()
 export class CardsTable implements OnModuleInit, OnModuleDestroy {
   private readonly games = new Map<CardGameKey, CardGame>();
-  private readonly log = new Logger('Cards');
-  /** The table's timers: each step run so that it never fails out of its timer. */
-  private readonly timers = new TableTimers(this, this.log);
   /** What runs when a deal starts (the cards' look: its snapshot). */
   private readonly dealers = new Listeners<[rt: RoomRt]>();
   /** Who sits where: seats taken, the players waiting, another number of seats, every seat freed (seating.ts). */
   readonly seating: TableSeating;
+  /** The round's lifecycle, the same for every game: a deal, the moves, the robots, the count (rounds.ts). */
+  readonly rounds: TableRounds;
 
   constructor(
-    @Inject(ENV) readonly env: Env,
+    @Inject(ENV) private readonly env: Env,
     private readonly rooms: RoomRegistry,
     private readonly events: RoomEvents,
     private readonly members: RoomMembers,
     voice: RoomVoice,
     private readonly discovery: DiscoveryService,
+    scores: Scores,
+    palmares: Palmares,
+    switcher: ActivitySwitch,
   ) {
     this.seating = new TableSeating(this, members, voice);
+    this.rounds = new TableRounds(this, { rooms, members, voice, scores, palmares, switcher }, new Logger('Cards'));
   }
 
   /** The card games join the table once every module is instantiated (each its module, imported once). */
@@ -66,7 +72,7 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
 
   /** The server stops: no robot, next deal or « Exclure ? » runs any more (the database is closing). */
   onModuleDestroy() {
-    for (const rt of this.rooms.all()) this.stop(rt);
+    for (const rt of this.rooms.all()) this.rounds.stop(rt);
   }
 
   /** A game of the table (its module imported, else an error). */
@@ -87,8 +93,8 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
   onDealing(f: (rt: RoomRt) => Promise<void>) {
     this.dealers.add(f);
   }
-  /** A deal starts: each game calls it before dealing (the players waiting for a seat take the robots' seats freed
-   *  since — the Coinche's next deal —, then the dealers run). */
+  /** A deal starts (rounds.ts, before a game deals: a new round, the next deal of a round): the players waiting for a
+   *  seat take the robots' seats freed since — the Coinche's next deal —, then the dealers run. */
   async dealing(rt: RoomRt) {
     await this.seating.seatWaiting(rt);
     await this.dealers.call(rt);
@@ -109,6 +115,10 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
   async saveSettings(rt: RoomRt, changed: Partial<TableRt['settings']>) {
     rt.slots.cards.settings = { ...rt.slots.cards.settings, ...changed };
     await this.rooms.saveRules(rt, { cards: rt.slots.cards.settings });
+  }
+  /** The robots' pause before a move (ROBOT_DELAY_MS): each game's pauses are made of it. */
+  get robotDelay() {
+    return this.env.ROBOT_DELAY_MS;
   }
   /** The robots' level, whatever the game (the host's, else « moyen »). */
   botLevel(rt: RoomRt): BotLevel {
@@ -173,14 +183,28 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
   /** A round is on the table (being played, or its results shown): the look stays the deal's, a player finding no
    *  robot's seat waits for the next deal. */
   dealt(rt: RoomRt) {
-    return this.current(rt).dealt(rt);
+    return this.current(rt).state(rt) !== null;
   }
   turnOf(rt: RoomRt) {
     return this.current(rt).turn(rt);
   }
-  /** After a move or a change of seats, in the game played now. */
-  after(rt: RoomRt, before: string | null = null) {
-    return this.current(rt).after(rt, before);
+  /** « Distribuer »: a round of `key` (rounds.ts). */
+  deal(rt: RoomRt, key: CardGameKey) {
+    return this.rounds.deal(rt, key);
+  }
+  /** cards:play or cards:pass in the game played now. */
+  move(rt: RoomRt, me: string, move: CardMove) {
+    const g = this.current(rt);
+    return this.rounds.play(rt, me, g, seat => g.cardMove(rt, seat, move));
+  }
+  /** A player's move in a game, by its own intent (`move`: built for his seat). */
+  play<M>(rt: RoomRt, me: string, g: CardGame<M>, move: (seat: string) => M) {
+    return this.rounds.play(rt, me, g, move);
+  }
+  /** After a step (a move, a change of seats, the host's), in the game played now: the clock of the turn goes on while
+   *  it is still `before`'s; then the count, the robots, the next deal (rounds.ts). */
+  after(rt: RoomRt, before: string | null = null, pause = 1) {
+    return this.rounds.after(rt, before, pause);
   }
 
   /** What a player sees: the seats, his own hand (the others' as backs), the last round's points, the late seat. */
@@ -223,51 +247,5 @@ export class CardsTable implements OnModuleInit, OnModuleDestroy {
       s = turn !== null ? c.seats.find(x => x.id === turn) : null;
     if (!s?.user || Date.now() - c.turnSince < KICK_AFTER_MS) return null;
     return { seat: s.id, user: s.user, secs: Math.floor((Date.now() - c.turnSince) / 1000) };
-  }
-
-  /** A step of the round: the clock of the turn starts again when the turn moves; the timers of the step before go. */
-  restart(rt: RoomRt, turn: string | null, before: string | null) {
-    const c = rt.slots.cards;
-    if (turn !== before) c.turnSince = Date.now();
-    if (c.robot) {
-      clearTimeout(c.robot);
-      c.robot = null;
-    }
-    if (c.late) {
-      clearTimeout(c.late);
-      c.late = null;
-    }
-  }
-
-  /** The room is no longer played here (the server stops): its table's timers go. */
-  stop(rt: RoomRt) {
-    const c = rt.slots.cards as TableRt | undefined;
-    if (c?.robot) clearTimeout(c.robot);
-    if (c?.late) clearTimeout(c.late);
-    if (c) c.robot = c.late = null;
-  }
-
-  /** The table's next step (a robot's move, the next hand or deal) after `ms`, in place of the step before (restart
-   *  clears it): run while the room is played and the game is still the table's; a step that fails is logged and the
-   *  table looks again at whose turn it is (TableTimers) — it never fails out of its timer. */
-  schedule(rt: RoomRt, game: CardGameKey, what: string, step: () => Promise<void>, ms: number) {
-    this.timers.schedule(rt, game, what, step, ms);
-  }
-  /** Still the room being played (not deleted by the console since). */
-  isLive(rt: RoomRt) {
-    return this.rooms.isLive(rt);
-  }
-
-  /** A player's turn: at 30 s, the « Exclure ? » button appears on his seat (a failed event logged, never thrown). */
-  waitFor(rt: RoomRt) {
-    rt.slots.cards.late = setTimeout(
-      () => void this.emit(rt).catch((e: unknown) => this.timers.report(rt, rt.slots.cards.game, 'the late seat', e)),
-      KICK_AFTER_MS + 200,
-    );
-  }
-
-  /** A new round: each seat's points go to whoever sits there now. */
-  credit(rt: RoomRt) {
-    rt.slots.cards.seats = rt.slots.cards.seats.map(s => ({ ...s, credit: s.user }));
   }
 }
