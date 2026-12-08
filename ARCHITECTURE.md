@@ -140,6 +140,10 @@ accounts/ media/ cache/ storage/ health/   un module par domaine (service, contr
               media/ : decode.ts (le format lu dans les octets — `sniffImage` de @slopesque/shared —, HEIC par
               libheif-js, BMP par bmp-ts), convert.ts (la boucle qualité puis taille), formats.ts (les usages, les
               deux tailles du chat), download.ts (WebP, PNG, GIF) ; banc d'essai : scripts/bench-images.mjs
+upkeep/       les tâches de fond du serveur, jamais de la console : `Upkeep` (au démarrage, RustFS contrôlé — ses
+              compartiments créés s'ils manquent — puis sa place surveillée ; la rétention au démarrage et toutes les
+              heures) ; `Retention` (`RetentionModule`, sans minuteur, aussi celui de `purge:run`) : messages de plus
+              de 30 jours, puis propositions, puis images que plus rien n'utilise, dans cet ordre
 unread/       POST /api/unread : le compte de la bulle de l'icône de l'extension, panneau fermé (add-unread-badge)
 admin/        les commandes de la console (admin.ts) : salons, comptes, modération (dont les propositions),
               exploitation ; une commande = `{ usage, help, run }`, l'aide en est faite
@@ -149,13 +153,14 @@ external/     `ExternalModule` : les services lus à l'extérieur pour le chat �
               refusée à la connexion même, `private-ip.ts`, trois redirections, 3 s, un plafond d'octets)
 db/ config/   Postgres (`db/schema.ts` : l'index des tables de `db/tables/`, `core.ts` puis un fichier par
                         module, qui importe `core.ts` et jamais l'inverse) et configuration (modules globaux)
-console.module.ts   ce qu'utilise la console d'admin (admin.ts) : comptes, lignes des salons, messages, images…
+console.module.ts   ce qu'utilise la console d'admin (admin.ts) : comptes, lignes des salons, messages, images,
+                    rétention… ; aucun module n'y lance de tâche de fond (`UpkeepModule` n'est importé que par AppModule)
 ```
 
 **Les modules** (un par domaine, `exports` explicites, aucun `forwardRef`, aucun cycle) :
 
 ```
-AppModule      Config, Db (globaux), Health, Accounts, Media, Decks, Socket, Realtime, Hub, Activities, Unread
+AppModule      Config, Db (globaux), Health, Accounts, Media, Decks, Socket, Realtime, Hub, Activities, Unread, Upkeep
                + ConnectionGateway, AccountsGateway (ils touchent aux salons joués ; la seconde lit `RoomDecks`)
 HubModule      RoomStore, Messages, Socket, Realtime, Chat
 DecksModule    Media, Realtime

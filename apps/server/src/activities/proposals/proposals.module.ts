@@ -7,11 +7,10 @@ import { MediaModule } from '../../media/media.module.js';
 import { RealtimeModule } from '../../realtime/realtime.module.js';
 import { RichTextModule } from '../richtext/richtext.module.js';
 import { ProposalsGateway } from './proposals.gateway.js';
-import { ProposalsPurge } from './proposals-purge.service.js';
 import { ProposalsService } from './proposals.service.js';
 
 @Module({
   imports: [MessagesModule, MediaModule, RealtimeModule, RichTextModule],
-  providers: [ProposalsService, ProposalsPurge, ProposalsGateway],
+  providers: [ProposalsService, ProposalsGateway],
 })
 export class ProposalsModule {}

@@ -4,9 +4,9 @@
 // file received lives in memory only, never written.
 // Chat images and link previews live 7 days after their last sending; a proposition's image 7 days as a draft, then
 // while a proposition shows it (add-proposals-app); the rest lives while something uses it, and is deleted at once (the
-// hourly sweep catches what is left). Nothing is kept for recovery: no backup.
+// retention's hourly sweep catches what is left). Nothing is kept for recovery: no backup.
 import { createHash, randomBytes } from 'node:crypto';
-import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { and, eq, inArray } from 'drizzle-orm';
 import { HOUR, IMAGE_ERRORS, LIMITS, RETENTION } from '@slopesque/shared';
@@ -48,10 +48,9 @@ interface Versions {
 }
 
 @Injectable()
-export class MediaService implements OnModuleInit, OnModuleDestroy {
+export class MediaService {
   private readonly log = new Logger('Images');
   private readonly tickets = new Map<string, Ticket>();
-  private timer: NodeJS.Timeout | null = null;
 
   constructor(
     @Inject(ENV) private readonly env: Env,
@@ -59,15 +58,6 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     private readonly storage: StorageService,
     private readonly cache: CacheService,
   ) {}
-
-  onModuleInit() {
-    this.timer = setInterval(() => void this.sweep(), HOUR);
-    this.timer.unref();
-    setTimeout(() => void this.sweep(), 5000).unref();
-  }
-  onModuleDestroy() {
-    if (this.timer) clearInterval(this.timer);
-  }
 
   url(id: string) {
     return `${this.env.PUBLIC_URL.replace(/\/+$/, '')}/media/${id}`;
