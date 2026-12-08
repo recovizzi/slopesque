@@ -10,8 +10,10 @@
 //                 the machine's PUBLIC_URL, the containers;
 //   --init        once: the machine's infra/.env (random secrets, PROD_PUBLIC_URL in https, TRUST_PROXY, the port on
 //                 127.0.0.1, the GIF keys) and, after the server started, Slopesque's site in Caddy (infra/caddy.sh);
-//   --image local the server's image built here and sent (the default: no publication before a first release);
-//   --image X.Y.Z that version's image pulled from GHCR (what the Release workflow deploys).
+//   --image X.Y.Z that version's image pulled from GHCR (what the Release workflow deploys); by default the latest
+//                 version whose release built the server's image (the tags of this clone, tools/published.mjs); the
+//                 image's name from the `origin` remote, as the workflow names it;
+//   --image local the server's image built here and sent.
 // `pnpm prod:admin <commande>`: an admin command in the server's container (see ADMIN.md).
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -19,6 +21,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readEnv, ROOT } from './env.mjs';
+import { githubRepo, latestServerTag, serverImage } from './published.mjs';
 
 const { env } = readEnv();
 /** @param {string} k */
@@ -82,8 +85,22 @@ const argv = process.argv.slice(2);
 const flag = n => argv.includes(`--${n}`);
 const check = flag('check'),
   init = flag('init');
-const image = argv.includes('--image') ? argv[argv.indexOf('--image') + 1] : 'local';
+/** @param {string[]} a */
+const git = (...a) => spawnSync('git', a, { cwd: ROOT, encoding: 'utf8' }).stdout?.trim() ?? '';
+const image = check ? '' : argv.includes('--image') ? argv[argv.indexOf('--image') + 1] : latestServer();
 if (!check && image !== 'local' && !/^v?\d+\.\d+\.\d+$/.test(image)) fail(`--image ${image} : local ou X.Y.Z`);
+
+/** The latest version whose release built the server's image, among this clone's tags. */
+function latestServer() {
+  const tags = git('tag', '--list', 'v*.*.*', '--sort=-v:refname').split('\n');
+  const latest = latestServerTag(tags, tag => git('tag', '--list', '--format=%(contents)', tag));
+  if (!latest)
+    fail(
+      "aucune version publiée du serveur dans les tags de ce dépôt (git fetch --tags ?) : --image local pour l'image construite ici, ou --image X.Y.Z",
+    );
+  console.log(`→ la dernière version publiée du serveur : ${latest} (--image local pour l'image construite ici)`);
+  return latest.slice(1);
+}
 
 // ---- the bundle, prepared here
 const bundle = mkdtempSync(join(tmpdir(), 'slopesque-deploy-'));
@@ -133,7 +150,11 @@ KLIPY_API_KEY_WITH_AD=${get('KLIPY_API_KEY_WITH_AD')}
       stdio: ['ignore', 'ignore', 'inherit'],
     });
     run('sh', ['-c', `docker save ${tag} | gzip -1 > ${quote(join(bundle, 'image.tar.gz'))}`]);
-  } else tag = `ghcr.io/recovizzi/slopesque-server:${image.replace(/^v/, '')}`;
+  } else {
+    const repo = githubRepo(git('remote', 'get-url', 'origin'));
+    if (!repo) fail("le remote origin ne nomme pas un dépôt GitHub : impossible de nommer l'image du serveur sur GHCR");
+    tag = `${serverImage(repo)}:${image.replace(/^v/, '')}`;
+  }
 }
 
 // ---- what runs there: the deploy account's commands, the files read through redirections
@@ -150,9 +171,12 @@ const lines = [
   `for f in docker-compose.prod.yml docker-compose.proxy.yml deploy.sh caddy.sh; do as_ "cat > ${infra}/$f" < "$D/$f"; done`,
 ];
 if (check)
+  // a broken site fails the check, after the rest is shown
   lines.push(
-    `as_ 'sh ${infra}/caddy.sh check ${caddyDir}'`,
+    'bad=0',
+    `as_ 'sh ${infra}/caddy.sh check ${caddyDir}' || bad=1`,
     `as_ 'u=$(grep -E "^PUBLIC_URL=" ${infra}/.env 2>/dev/null | cut -d= -f2-); echo "PUBLIC_URL de la machine : \${u:-(pas encore de infra/.env)}"; echo "conteneurs :"; docker ps --format "  {{.Names}}  ({{.Image}})"'`,
+    'exit $bad',
   );
 else {
   if (init)

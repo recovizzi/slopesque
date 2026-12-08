@@ -12,10 +12,10 @@ import path from 'node:path';
 import { cssOf, extensionCss, ROOT } from './builds.mjs';
 import { runNames } from './names.mjs';
 import { mergeNoise } from './noise.mjs';
+import { SUITES, runSuite } from '../suites.mjs';
 import { doms, renderDoms } from './render.mjs';
 
 const E2E = path.join(ROOT, 'tests/e2e');
-const SUITES = ['run', 'polls', 'proposals', 'cards', 'holdem', 'coinche', 'decks', 'draw'];
 const USAGE = `usage: node visual/visual.mjs record <run> [--suites ${SUITES.join(',')}]
        node visual/visual.mjs css <before> <after> --dom <dir> [--out <dir>]
        node visual/visual.mjs runs <base-run> [<base-run>…] --new <run> [--out <dir>] [--grow <px>]`;
@@ -72,16 +72,9 @@ async function record() {
   let failed = 0;
   for (const s of suites) {
     console.log(`… ${s}.mjs`);
-    const r = spawnSync(process.execPath, [`${s}.mjs`], {
-      cwd: E2E,
-      env: { ...process.env, E2E_DOM: path.join(d, 'dom') },
-      encoding: 'utf8',
-      maxBuffer: 1 << 28,
-    });
-    const text = r.stdout + r.stderr;
-    fs.appendFileSync(log, `=== ${s}.mjs (exit ${r.status})\n${text}`);
-    const [ok, ko] = [/^✓/gm, /^✗/gm].map(re => (text.match(re) ?? []).length);
-    console.log(`${r.status ? '✗' : '✓'} ${s}.mjs: ${ok} passed, ${ko} failed`);
+    const r = await runSuite(s, { env: { ...process.env, E2E_DOM: path.join(d, 'dom') } });
+    fs.appendFileSync(log, `=== ${s}.mjs (exit ${r.status})\n${r.text}`);
+    console.log(`${r.status ? '✗' : '✓'} ${s}.mjs: ${r.passed} passed, ${r.failed} failed`);
     if (r.status) failed++;
   }
   fs.cpSync(path.join(E2E, 'shots'), path.join(d, 'shots'), {

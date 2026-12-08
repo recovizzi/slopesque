@@ -50,7 +50,7 @@ vX.Y.Z ──▶ plan ──┬─▶ extension   zip Chrome, .crx Linux, .xpi s
   page de l'exécution, **Review deployments → production → Approve**. Il :
   1. copie le compose sur la machine ;
   2. tire **l'image exacte de cette version** (jamais reconstruite), redémarre la pile et vérifie la santé ;
-  3. ne garde que les 3 dernières images.
+  3. ne garde que les 3 dernières images créées : celle-ci et les deux d'avant (le retour arrière).
 - Sans les secrets de déploiement, le job est sauté avec la raison ; `pnpm deploy:prod` reste possible à la main.
 - Les secrets ne servent qu'aux tags `v*` (et à `main` pour relancer à la main) : une pull request n'y a jamais accès.
 
@@ -124,12 +124,20 @@ temporaire privé sur la machine (les secrets jamais en ligne de commande), supp
 ```sh
 pnpm deploy:prod --dry-run --init  # ce qui tournerait sur la machine, affiché : rien n'est envoyé
 pnpm deploy:prod --check         # lecture seule : Caddy (son conteneur, son réseau, chaque site et le conteneur
-                                 # qu'il joint), le PUBLIC_URL de la machine, les conteneurs
+                                 # qu'il joint), le PUBLIC_URL de la machine, les conteneurs ; en échec si un site ne
+                                 # joint aucun conteneur
 pnpm deploy:prod --init          # la première fois : le infra/.env de la machine (secrets tirés au hasard, https,
                                  # TRUST_PROXY, port local seulement, réseau du proxy), l'image, puis le site Caddy
-pnpm deploy:prod                 # l'image du serveur construite ici, envoyée, démarrée, santé vérifiée
+pnpm deploy:prod                 # la dernière version publiée du serveur : son image tirée de GHCR, santé vérifiée
 pnpm deploy:prod --image 0.2.0   # une version publiée : son image tirée de GHCR (ce que fait le workflow Release)
+pnpm deploy:prod --image local   # l'image du serveur construite ici, envoyée, démarrée, santé vérifiée
 ```
+
+L'image publiée se nomme comme le workflow Release la nomme, `ghcr.io/<propriétaire>/<dépôt>-server:X.Y.Z` en
+minuscules, d'après le remote `origin` de ton clone (`tools/published.mjs`) : rien n'est écrit en dur. Sans `--image`,
+c'est la dernière version dont la release a construit l'image du serveur, d'après les tags de ton clone (`git fetch
+--tags` s'il est en retard) : un tag de portée « extension » n'en a pas (c'est le cas de `v0.1.0`). Sans une telle
+version, la commande le dit et demande `--image local` ou `--image X.Y.Z`.
 
 Le reverse proxy (Caddy, en conteneur) sert le domaine en https et joint le serveur **par son nom de conteneur**,
 `slopesque-server:23100`, sur son réseau Docker (`PROXY_NETWORK` dans le `infra/.env` de la machine,

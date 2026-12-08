@@ -7,7 +7,8 @@
 // site given, not the tracking): the session rule — the frames the panel itself navigates (its host as initiator), in
 // its tab, X-Frame-Options and Content-Security-Policy removed — while the app is open, none once closed, read from the
 // panel's page (an extension page: it has the API). The rule's effect on a real site can't be seen here: a response
-// fulfilled by the harness (ctx.route) is not touched by the rules (measured, tests/e2e/spike/frame-scope.mjs).
+// fulfilled by the harness (ctx.route) is not touched by the rules (measured on the real network: openspec
+// add-browser-app, design.md « Affichage forcé »).
 import { SITES, check, shot, until } from '../lib.mjs';
 
 /** The Google search of `text`, as the Navigateur opens it (lib/address.ts). */

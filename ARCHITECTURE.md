@@ -558,8 +558,9 @@ volume de la page, gain perçu `(v/100)²`. Une **source** (`features/sound/stor
 
 Le son des sites du Navigateur : deux scripts de l'extension (`apps/extension/src/media-hook.js`, monde de la page :
 la porte, l'état du cadre, les commandes, avec `media-elements.js` — `play()`, l'`autoplay` même d'un `new Audio()`
-jamais inséré, le volume virtuel — et `media-web-audio.js`, regroupés par esbuild ; `media-bridge.js`, monde isolé :
-le port vers le panneau),
+jamais inséré, branchés sur le registre `media-registry.js` : les médias gardés, la pause et la reprise, le volume
+virtuel, testé par `node --test` sur de faux éléments — et `media-web-audio.js`, regroupés par esbuild ;
+`media-bridge.js`, monde isolé : le port vers le panneau),
 enregistrés à l'exécution par le service worker (`media-scripts.js`) tant que l'accès à tous les sites est donné,
 jamais dans le manifeste ; ils ne font rien hors d'une page de l'extension (`location.ancestorOrigins`). Le panneau
 (`features/sound/bridge.ts`) ne garde que les ports de son onglet — sans jamais fermer ceux des autres : un
