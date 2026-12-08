@@ -6,6 +6,7 @@ import { keepHistory, restoreHistory, type KeptStep } from './kept-history.js';
 import { addFrame } from './anim/frames.js';
 import { ids } from './anim/test-support.js';
 import { compAt, withinLevel } from './levels/lens.js';
+import { pruneAssets } from './levels/tree.js';
 import { nested } from './levels/test-support.js';
 import type { OpResult } from './op-result.js';
 import { addInkStroke, type NewInkStroke } from './ops/ink.js';
@@ -110,6 +111,19 @@ describe('kept history', () => {
     expect([...without.blobs]).toEqual([blob('c')]);
     expect(without.bytes).toBeGreaterThan(2_000_000);
     expect(without.bytes).toBeLessThan(2_020_000);
+  });
+
+  it('a step keeps the blobs it references, never one it merely lists (an asset nothing referenced then)', () => {
+    const photo = withImage(withRects(1), 'c', 1000);
+    const gone = pruneAssets(removeLayers(photo, [photo.layers.at(-1)!.id]));
+    expect(gone.assets).toEqual({});
+    const kept = keepHistory(gone, at([photo]), { budget: Infinity, has: () => true });
+    expect([...kept.blobs]).toEqual([blob('c')]); // undo brings the picture back: its blob stays
+    expect(docsOf(restoreHistory(gone, stored(kept.steps)))).toEqual([photo]);
+    const listed = { ...withRects(1), assets: photo.assets }; // an orphan record, its blob long gone
+    const later = keepHistory(gone, at([listed]), { budget: Infinity, has: () => false });
+    expect(later.steps).toHaveLength(1);
+    expect(later.blobs.size).toBe(0);
   });
 
   it('past the budget the oldest steps drop; a missing blob ends the history there; nothing refused', () => {

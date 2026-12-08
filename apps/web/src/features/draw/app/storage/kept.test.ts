@@ -12,6 +12,7 @@ import {
   makeImage,
   projectSnapshot,
   removeLayers,
+  makeComp,
   undo,
   type DrawDocument,
   type Snapshot,
@@ -104,6 +105,43 @@ test('a picture only the history needs is kept once, given back with the project
   expect(o.past[0].doc.layers).toHaveLength(1);
   await s.save(p.id, { doc: gone, blobs: new Map(), past: [] });
   expect((await reopened(s, p.id)).blobs.size).toBe(0);
+});
+
+for (const kind of ['device', 'memory'] as const)
+  test(`${kind}: a picture deleted leaves the saved document; its blob stays while a kept step or a composition references it`, async () => {
+    const s = kind === 'device' ? await device() : new MemoryProjects(`${SCOPE}|${Math.random()}`);
+    const two = withPicture(withPicture(blank(), 'a', 100), 'b', 100);
+    const blobs = new Map([hash('a'), hash('b')].map(id => [id, new Blob([new Uint8Array(100)])]));
+    const p = await s.create({ name: 'P', doc: two, blobs });
+    const [a, b] = two.layers;
+    const inner = makeComp(two, { layers: [a], timeline: { frames: [{ id: 'f1', ms: 100 }] }, playback: 'loop' });
+    const held = { ...two, layers: [b, inner] }; // the picture « a » inside a composition
+    const gone = removeLayers(held, [b.id]); // the record of « b » still listed by the operation
+    expect(Object.keys(gone.assets)).toHaveLength(2);
+    await s.save(p.id, { doc: gone, blobs: new Map(), past: at([two]) });
+    let o = await reopened(s, p.id);
+    expect(Object.keys(o.doc.assets)).toEqual([hash('a')]); // the saved document without the record
+    expect([...o.blobs.keys()].sort()).toEqual([hash('a'), hash('b')]); // « b »: the kept step still shows it
+    expect(docsOf(o.past)).toEqual([two]);
+    await s.save(p.id, { doc: o.doc, blobs: new Map(), past: [] }); // no step references « b » any more
+    o = await reopened(s, p.id);
+    expect([...o.blobs.keys()]).toEqual([hash('a')]); // « a », in the composition, never touched
+  });
+
+test('a project kept with unreferenced assets opens without them, its kept steps read back whole', async () => {
+  const s = await device();
+  const photo = withPicture(blank(), 'c', 100);
+  const blobs = new Map([[hash('c'), new Blob([new Uint8Array(100)])]]);
+  const p = await s.create({ name: 'P', doc: photo, blobs });
+  const listed = removeLayers(photo, [photo.layers[0].id]);
+  await transact(await openDb(dbName(SCOPE), DB_VERSION, upgrade), [P], 'readwrite', async tx => {
+    const store = tx.objectStore(P);
+    const r = (await request(store.get(p.id))) as Record<string, unknown>;
+    await request(store.put({ ...r, doc: listed })); // as a save before the prune wrote it
+  });
+  const o = await reopened(s, p.id);
+  expect(o.doc.assets).toEqual({});
+  expect(o.blobs.has(hash('c'))).toBe(true);
 });
 
 test('past the 40 MB the oldest steps drop; the save goes through', async () => {

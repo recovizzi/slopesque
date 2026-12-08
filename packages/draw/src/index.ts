@@ -132,7 +132,7 @@ export {
   sameLevel,
   withinLevel,
 } from './levels/lens.js';
-export { compMatrix, countLayers } from './levels/tree.js';
+export { compMatrix, countLayers, pruneAssets, referencedBlobs } from './levels/tree.js';
 export {
   applyLinear,
   applyMatrix,

@@ -74,7 +74,7 @@ export class DeviceProjects implements ProjectStore {
     const before = await this.run('readwrite', async ({ p, b }) => {
       const count = await request(p.count());
       if (count >= MAX_PROJECTS) throw new StorageError('full');
-      await request(p.add({ ...meta, doc, thumb: null } satisfies ProjectRecord));
+      await request(p.add({ ...meta, doc: c.doc, thumb: null } satisfies ProjectRecord));
       for (const [id, blob] of c.blobs) await request(b.put({ project: meta.id, id, blob } satisfies BlobRecord));
       return count;
     });
@@ -112,7 +112,7 @@ export class DeviceProjects implements ProjectStore {
         if (!have.has(blobId)) await request(b.put({ project: id, id: blobId, blob } satisfies BlobRecord));
       const next: ProjectRecord = {
         ...r,
-        doc: work.doc,
+        doc: c.doc,
         thumb: thumb === undefined ? r.thumb : thumb,
         savedAt: Date.now(),
         bytes: c.bytes,

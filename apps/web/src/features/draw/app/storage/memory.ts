@@ -42,7 +42,7 @@ export class MemoryProjects implements ProjectStore {
       if (this.all.size >= MAX_PROJECTS) throw new StorageError('full');
       const c = contentOf({ doc, blobs, past: [] });
       const meta = newMeta(newId(), name, Date.now(), c);
-      this.all.set(meta.id, { meta, doc, blobs: c.blobs, steps: [], thumb: null });
+      this.all.set(meta.id, { meta, doc: c.doc, blobs: c.blobs, steps: [], thumb: null });
       return meta;
     });
   }
@@ -60,7 +60,7 @@ export class MemoryProjects implements ProjectStore {
       const k = this.get(id);
       const c = contentOf(work, blobId => k.blobs.has(blobId));
       k.meta = { ...k.meta, savedAt: Date.now(), bytes: c.bytes, layers: c.layers, animated: c.animated };
-      k.doc = work.doc;
+      k.doc = c.doc;
       k.steps = c.steps;
       k.blobs = new Map([...k.blobs, ...c.blobs].filter(([b]) => c.referenced.has(b)));
       if (thumb !== undefined) k.thumb = thumb;
