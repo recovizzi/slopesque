@@ -7,8 +7,8 @@
 // - WatchBar: watching (`.cg-watch`): why (`text`, a `Note`), then « Prendre une place » (`label`; `icon`: the users'
 //   icon before it; `full`: the table is full, the button says so in red, `.cg-join.is-error`, and `aria-invalid`) —
 //   or other controls in its place (`children`: my seat's « Quitter la table » before the deal); while I wait for a
-//   seat (SeatWaitContext, given by CardsStage), what the wait is and « Ne plus attendre » (`data-action="table-unwait"`)
-//   in place of the button, whatever the game's table; JoinBar: the WatchBar of a game being played, its button
+//   seat (SeatWaitContext, given by CardsStage), what the wait is and « Ne plus attendre »
+//   (`data-action="table-unwait"`) in place of the button, whatever the game's table; JoinBar: the WatchBar of a game being played, its button
 //   and its words from the seats I could take (JoinSeats), the game saying why;
 // - TableCard: a card played on the table (`.pcard.on-table`, `data-card`: the flights find it by its id), its face
 //   as `children`, `className` for the game's own marks (`hd-card is-best`); `plain`: a card shown again off the

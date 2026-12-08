@@ -1,5 +1,5 @@
-// The Tarot's table in words (no DOM): the bids, what the middle of the table says, which of my cards can be chosen, my choice (the count in words: results.ts). The
-// rules of the game themselves: engines' Tarot.
+// The Tarot's table in words (no DOM): the bids, what the middle of the table says, which of my cards can be chosen, my
+// choice (the count in words: results.ts). The rules of the game themselves: engines' Tarot.
 import { Tarot as TA } from '@slopesque/engines';
 import { SUIT_EMOJI, trickClosed } from '../model';
 

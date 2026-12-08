@@ -95,7 +95,8 @@ const CoincheSeat = memo(function CoincheSeat(props: CoincheSeatProps) {
   );
 }, sameProps);
 
-/** A player's pile of won tricks, on his pill: the cards fly there; hovered when he took the last trick: shown again. */
+/** A player's pile of won tricks, on his pill: the cards fly there; hovered when he took the last trick: shown
+ *  again. */
 function TrickPile({ seat, count, last }: { seat: string; count: number; last: boolean }) {
   return (
     <span

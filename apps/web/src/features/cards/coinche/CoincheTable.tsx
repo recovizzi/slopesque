@@ -1,8 +1,8 @@
 // La Coinche's table (openspec: card-games, Coinche): the header (the deal, the contract, whose turn), the three other
 // seats (my left opponent, my partner across, my right opponent), the score of both teams in a drawer on the felt's
 // edge, the middle and the line under it, my pile of won tricks, the last trick while its winner's pile is hovered;
-// then my side — or, watching, the way to a seat; the deal's count in the foreground, over all of it but the header. The server deals, checks every
-// card, makes the robots play and only ever sends me my own hand.
+// then my side — or, watching, the way to a seat; the deal's count in the foreground, over all of it but the header.
+// The server deals, checks every card, makes the robots play and only ever sends me my own hand.
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Coinche as CO } from '@slopesque/engines';
 import { cls } from '../../../design';

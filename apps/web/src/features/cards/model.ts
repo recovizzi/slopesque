@@ -1,5 +1,6 @@
-// The card table's pure logic, shared by every card game (no DOM): the suits, who plays a seat, the seats a watcher
-// may take, the pills' columns, my hand's fan, the clock. The components (PlayingCard, SeatPill, Hand, TableHead…) draw from it.
+// The card table's pure logic, shared by every card game (no DOM): the suits, who plays a seat, the seats a watcher may
+// take, the pills' columns, my hand's fan, the clock. The components (PlayingCard, SeatPill, Hand, TableHead…) draw
+// from it.
 import { hueColor, Table } from '@slopesque/engines';
 import { CARD_GAME_NAMES, CARD_PLAYERS } from '@slopesque/shared';
 import type { CardGameKey, CardSeatView, CardsView, IntentArgs, IntentName, MemberView } from '@slopesque/shared';
@@ -161,7 +162,8 @@ export function joinWhy(s: JoinSeats, over: boolean, { round, points }: JoinWord
 
 /** What my seat's bar says while I wait for a seat (openspec: fix-seating-order, « Une table complète : attendre une
  *  place »), null when I don't: seated at the next deal (a robot's seat, or one added up to the game's largest size)
- *  — while no deal is on the table (`dealt` false), only a table at its largest makes me wait, until a player leaves. */
+ *  — while no deal is on the table (`dealt` false), only a table at its largest makes me wait, until a player
+ *  leaves. */
 export function waitNote(c: Pick<CardsView, 'game' | 'seats' | 'waiting'>, me: string, dealt: boolean) {
   const i = c.waiting.indexOf(me);
   if (i < 0) return null;
@@ -176,8 +178,8 @@ export function waitNote(c: Pick<CardsView, 'game' | 'seats' | 'waiting'>, me: s
 }
 
 /** The other seats as the pills show them, left to right (openspec: fix-seating-order), as around a real table seen
- *  from mine: in a game played to the left (`direction`, its official rules: the Hold'em, the Trou du cul) the seat that
- *  plays after me first, the one before me last; in a game played to the right (the Tarot, the Coinche) the other
+ *  from mine: in a game played to the left (`direction`, its official rules: the Hold'em, the Trou du cul) the seat
+ *  that plays after me first, the one before me last; in a game played to the right (the Tarot, the Coinche) the other
  *  way round, the seat after me the right-most pill. Watching: as if seated just before the first seat. `table`: the
  *  seats in the table's order (a game's own order, any rotation of it, gives the same for a seated player). */
 export function seatsAround(table: readonly string[], me: string, direction: 'left' | 'right'): string[] {

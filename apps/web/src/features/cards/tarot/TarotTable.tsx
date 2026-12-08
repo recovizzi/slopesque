@@ -1,7 +1,7 @@
 // The Tarot's table (openspec: card-games, Tarot): the header (the deal, the contract and, at 5, the called card then
 // the partner, whose turn), the other players around, the middle (chien, trick) and the line under it, my pile of won
-// tricks and a player's tricks while hovered, then my side; the deal's count over all of it but the header. The server deals, checks every card, makes the
-// robots play and only ever sends me my own hand.
+// tricks and a player's tricks while hovered, then my side; the deal's count over all of it but the header. The server
+// deals, checks every card, makes the robots play and only ever sends me my own hand.
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Tarot as TA } from '@slopesque/engines';
 import type { JoinSeats, Late, TableActions, WhoOf } from '../model';

@@ -1,10 +1,10 @@
 // The Tarot's bidding bar (TarotBidBar): the four contracts as cards in a small hand, weakest first, each with its name
 // and the points to make with my bouts in two corners; hovered or focused, half-cards slide out with its multiplier (a
 // chip), the points and my bouts, what happens to the chien (a small stack: face up, taken; face down, counted for me;
-// face down sent away, to the defence); « Passe » a plain button. On my turn the cards are
-// dealt in; one chosen is played (a short pop and its DEAL seal) before the bid goes; a contract below the best bid is
-// greyed with a CANCEL stamp (over the DEAL of mine, outbid). BidCards draws it from its props alone (the ?kit page shows
-// it without a game). Spec: openspec refactor-architecture, card-games « Barre d'enchères du Tarot ».
+// face down sent away, to the defence); « Passe » a plain button. On my turn the cards are dealt in; one chosen is
+// played (a short pop and its DEAL seal) before the bid goes; a contract below the best bid is greyed with a CANCEL
+// stamp (over the DEAL of mine, outbid). BidCards draws it from its props alone (the ?kit page shows it without a
+// game). Spec: openspec refactor-architecture, card-games « Barre d'enchères du Tarot ».
 import { Tarot as TA } from '@slopesque/engines';
 import { Button } from '../../../design';
 import { reducedMotion } from '../../../lib/motion';

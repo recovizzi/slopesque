@@ -1,8 +1,8 @@
-// The card table's animations (as the maquette's app.ts): the server sends each step at once, the table shows them one
-// after the other — a card flies from its seat (or my hand) to the pile, a Tarot trick stays a moment then goes to its
-// winner, the take and the called card are announced. Too far behind (a hidden tab), it jumps to the last view.
-// Imperative (outside React): a flight is a copy of the card already drawn (its nodes cloned), the card itself hidden
-// at its place until it lands. A flight flies in the table's own layers (`launch`), under its results.
+// The card table's animations: the server sends each step at once, the table shows them one after the other — a card
+// flies from its seat (or my hand) to the pile, a Tarot trick stays a moment then goes to its winner, the take and the
+// called card are announced. Too far behind (a hidden tab), it jumps to the last view. Imperative (outside React): a
+// flight is a copy of the card already drawn (its nodes cloned), the card itself hidden at its place until it lands. A
+// flight flies in the table's own layers (`launch`), under its results.
 import type { CardsView } from '@slopesque/shared';
 import { GAME, inHand, onTable, PILE, PILE_CARDS, pileOf, seatAt, WON_PILE } from './dom';
 

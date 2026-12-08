@@ -1,9 +1,9 @@
 // My side of the Tarot's table: my hand in a fan (in the bids, to look at; for the écart, what can go — no King, no
 // bout —, a card chosen going to the pile of my écart at its left; in play, the legal cards, the others greyed; the
-// chien just taken glows), my trumps and bouts in a pill at its top left (under the felt, for the whole deal: out of the
-// actions' way), then what I can do now: bid (the contracts as cards: TarotBid.tsx), call a King (at 5), make the
-// écart (TarotEcart.tsx), announce a chelem or show a poignée (TarotDeclare.tsx), play. Watching: take a robot's
-// seat. Leaving the table: in its header.
+// chien just taken glows), my trumps and bouts in a pill at its top left (under the felt, for the whole deal: out of
+// the actions' way), then what I can do now: bid (the contracts as cards: TarotBid.tsx), call a King (at 5), make the
+// écart (TarotEcart.tsx), announce a chelem or show a poignée (TarotDeclare.tsx), play. Watching: take a robot's seat.
+// Leaving the table: in its header.
 import { useRef } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
 import { Button, cls } from '../../../design';
@@ -166,7 +166,8 @@ function TarotActions({
   );
 }
 
-/** Watching: take my seat back, a robot's (its hand and its points), or wait for one; a full table: said on the button. */
+/** Watching: take my seat back, a robot's (its hand and its points), or wait for one; a full table: said on the
+ *  button. */
 export function TarotWatch({ seats, over, act }: { seats: JoinSeats; over: boolean; act: TableActions }) {
   return (
     <JoinBar seats={seats} why={joinWhy(seats, over, { round: 'donne', points: 'ses points' })} onJoin={act.join} />
