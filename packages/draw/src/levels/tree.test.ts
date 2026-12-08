@@ -5,6 +5,9 @@ import { contentBounds } from '../geometry/bounds.js';
 import { applyMatrix, layerMatrix, multiplyMatrix, type Matrix } from '../geometry/matrix.js';
 import { makeFrames } from '../layers.js';
 import { growCanvas, setFormat } from '../ops/canvas.js';
+import { removeLayers } from '../ops/layers.js';
+import { stampFrames } from '../anim/cells.js';
+import { animated, framesLayer, ids } from '../anim/test-support.js';
 import { FULL_PROFILE } from '../profile.js';
 import { svgBlockers } from '../svg/svg.js';
 import { blank, blob, withImage } from '../test-support.js';
@@ -12,7 +15,16 @@ import type { DrawDocument, Id, Pt } from '../types.js';
 import { projectBytes } from '../weight.js';
 import { compAt } from './lens.js';
 import { comp, evolving, nested, rect } from './test-support.js';
-import { compDepth, compMatrix, countLayers, referencedBlobs, treeFrameIds, treeLayers, usedStamps } from './tree.js';
+import {
+  compDepth,
+  compMatrix,
+  countLayers,
+  pruneAssets,
+  referencedBlobs,
+  treeFrameIds,
+  treeLayers,
+  usedStamps,
+} from './tree.js';
 
 /** Where the origin of the layer `id`, at the end of `path`, is on the canvas (through every composition). */
 function onCanvas(doc: DrawDocument, path: readonly Id[], id: Id, p: Pt = { x: 0, y: 0 }): Pt {
@@ -122,5 +134,35 @@ describe('the tree', () => {
     const d = blank();
     expect(svgBlockers({ ...d, layers: [rect(d)] })).toEqual([]);
     expect(svgBlockers({ ...d, layers: [comp(d, [rect(d)])] })).toEqual(['comp']);
+  });
+});
+
+describe('the assets nothing references', () => {
+  it('an image deleted: its asset leaves the document, the others stay; nothing to drop: the same document', () => {
+    const two = withImage(withImage(blank(), 'a', 10), 'b', 20);
+    expect(pruneAssets(two)).toBe(two);
+    const gone = removeLayers(two, [two.layers[0].id]);
+    expect(Object.keys(gone.assets)).toHaveLength(2); // the operation keeps the record…
+    expect(Object.keys(pruneAssets(gone).assets)).toEqual([blob('b')]); // …the prune drops it
+    expect(projectBytes(pruneAssets(gone))).toBeLessThan(projectBytes(gone) - 9);
+  });
+
+  it('never an asset still referenced in a composition, at any depth, or by a stamp', () => {
+    const img = withImage(blank(), 'a', 10);
+    const deep = { ...img, layers: [comp(img, [comp(img, [img.layers[0]])])] };
+    expect(pruneAssets(deep)).toBe(deep);
+    const anim = withImage(animated(3), 'c', 10);
+    const picture = anim.layers.at(-1)!;
+    const stamped = stampFrames(
+      { ...anim, layers: anim.layers.slice(0, -1) },
+      framesLayer(anim).id,
+      ids(anim),
+      picture,
+      'over',
+    );
+    expect(Object.keys(stamped.stamps)).toHaveLength(1);
+    expect(pruneAssets(stamped)).toBe(stamped);
+    const withOrphan = { ...stamped, assets: { ...stamped.assets, [blob('z')]: stamped.assets[blob('c')] } };
+    expect(Object.keys(pruneAssets(withOrphan).assets)).toEqual([blob('c')]);
   });
 });

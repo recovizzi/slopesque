@@ -1,6 +1,7 @@
 // A project of the first version (add-draw-motion, « Document v2 et anciens projets »): the real v1 project of the
 // storage tests (a v1 document, an animation with stamps, an imported source and a span, and its 10 kept undo steps in
-// v1) written into the device's IndexedDB as the first version stored it, then opened in a new panel — migrated, its
+// v1) written into the device's IndexedDB as the first version stored it (its document in the store of today's
+// layout), then opened in a new panel — migrated, its
 // strip there, played, its kept steps undone one by one — and saved again (v2) without a complaint.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,8 +30,11 @@ async function seed(frame, project) {
         r.onerror = () => no(r.error);
       });
       const done = new Promise((ok, no) => {
-        const tx = db.transaction(['projects', 'blobs', 'history'], 'readwrite');
+        // since the device store's third version, a project's document is in its own store (`docs`)
+        const split = db.objectStoreNames.contains('docs');
+        const tx = db.transaction(['projects', 'blobs', 'history', ...(split ? ['docs'] : [])], 'readwrite');
         const now = Date.now();
+        if (split) tx.objectStore('docs').put({ id: 'v1', doc: project.doc });
         tx.objectStore('projects').put({
           id: 'v1',
           name: 'Ancien projet',
@@ -40,7 +44,7 @@ async function seed(frame, project) {
           bytes: 60000,
           layers: project.doc.layers.length,
           animated: true,
-          doc: project.doc,
+          ...(split ? { thumbAt: 0 } : { doc: project.doc }),
           thumb: null,
           history: project.steps.map(s => s.key),
         });

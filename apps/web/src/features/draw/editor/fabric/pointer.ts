@@ -20,6 +20,16 @@ export interface PointerHost {
 export const cursorOf = (m: EngineMode, held: boolean): string =>
   held ? 'grab' : m.kind === 'pointer' ? m.cursor : m.kind === 'text' ? 'text' : 'default';
 
+/** Selecting, finding targets and the cursor of the canvas, in a mode, Space held or not (a text being written is
+ *  found alone, out of select mode). */
+export function applyInteraction(canvas: Canvas, m: EngineMode, held: boolean, writing: boolean) {
+  const selecting = m.kind === 'select' && !held;
+  canvas.selection = selecting;
+  canvas.skipTargetFind = !selecting && !writing;
+  canvas.defaultCursor = cursorOf(m, held);
+  canvas.setCursor(canvas.defaultCursor);
+}
+
 /** A wheel's zoom factor: a notch ≈ 10 %, a pinch (Ctrl) faster. */
 export const wheelFactor = (deltaY: number, pinch: boolean) => Math.pow(0.999, deltaY * (pinch ? 4 : 1));
 

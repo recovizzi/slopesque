@@ -6,11 +6,13 @@
 // refusal `between`), the layers it adds placed on the strip's scope when the operation asks it (`onScope`: a layer
 // drawn, pasted or imported is visible on the current frame, the selection or every frame — spec « Frise : portée des
 // actions »), the level is written at its path (`withinLevel`, which refuses past the profile's layers of the level
-// and of the whole project), then « Libre » grows over the whole tree (`growCanvas`). Pure: the store pushes what it
-// gives, `withinBudget` weighs it beforehand.
+// and of the whole project), then « Libre » grows over the whole tree (`growCanvas`) and the assets nothing references
+// any more leave the document (`pruneAssets`: their blobs are no longer saved; an undo step still holding one keeps
+// it). Pure: the store pushes what it gives, `withinBudget` weighs it beforehand.
 import {
   clearSpan,
   growCanvas,
+  pruneAssets,
   setSpan,
   settleFrameEdit,
   withinLevel,
@@ -47,7 +49,7 @@ export function funnel(s: FunnelState, next: DrawDocument | OpResult, o: FunnelO
   const root = rootDoc(s);
   const made = o.on === 'root' ? { ok: true as const, doc: result } : intoLevel(s, root, result, o);
   if (!made.ok || made.doc === root) return made;
-  return { ok: true, doc: grown(made.doc, s.profile) };
+  return { ok: true, doc: pruneAssets(grown(made.doc, s.profile)) };
 }
 
 /** The result written at the open level: a frame view's edit settled first. */

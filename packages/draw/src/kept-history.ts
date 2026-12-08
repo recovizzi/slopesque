@@ -23,6 +23,7 @@ import { parseDocument } from './document.js';
 import type { Snapshot } from './history.js';
 import { newId } from './ids.js';
 import { PROJECT_LEVEL, sameLevel, type LevelPath } from './levels/lens.js';
+import { referencedBlobs } from './levels/tree.js';
 import type { BlobId, DrawDocument } from './types.js';
 import { upgradeDocument } from './upgrade.js';
 
@@ -39,7 +40,8 @@ export interface KeptStep {
 export interface KeptEncoding {
   /** The newest first. */
   steps: KeptStep[];
-  /** The blobs the kept steps need that the present doesn't reference (kept with the work, never copied). */
+  /** The blobs the kept steps reference that the present doesn't (kept with the work, never copied; an asset a step
+   *  merely lists, unreferenced there too, is not one). */
   blobs: ReadonlySet<BlobId>;
   /** The steps' JSON and those blobs, in bytes. */
   bytes: number;
@@ -87,17 +89,16 @@ export function keepHistory(present: DrawDocument, past: readonly Snapshot[], o:
   const blobs = new Set<BlobId>();
   let bytes = 0;
   let newer = present;
+  const current = new Set(referencedBlobs(present));
   for (let i = past.length - 1; i >= 0; i--) {
     const older = past[i];
     const e = encoded(newer, older);
-    const extra = Object.entries(older.doc.assets).filter(
-      ([id]) => !Object.hasOwn(present.assets, id) && !blobs.has(id),
-    );
-    if (extra.some(([id]) => !o.has(id))) break;
-    const cost = e.bytes + extra.reduce((n, [, a]) => n + a.bytes, 0);
+    const extra = referencedBlobs(older.doc).filter(id => !current.has(id) && !blobs.has(id));
+    if (extra.some(id => !o.has(id))) break;
+    const cost = e.bytes + extra.reduce((n, id) => n + older.doc.assets[id].bytes, 0);
     if (bytes + cost > o.budget) break;
     bytes += cost;
-    for (const [id] of extra) blobs.add(id);
+    for (const id of extra) blobs.add(id);
     steps.push(e.step);
     newer = older.doc;
   }

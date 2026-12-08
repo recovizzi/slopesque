@@ -41,16 +41,21 @@ async function smallUnderBig(p, app) {
 
 /** the small one chosen in the list, dragged under the big one — it moves, the big one stays; a press outside
  *  it, on the big one, chooses the big one (the top-most again). */
+/** Whether each grab began while its project was being saved (the drag right after a change). */
+const saving = [];
+
 async function grabUnder(p, app, where) {
   const before = await rows(app).count();
   const c = await smallUnderBig(p, app);
   await until(async () => (await rows(app).count()) === before + 2);
-  await rows(app).nth(1).locator('.draw-layer-pick').click(); // the small one: under the big one in the list
   const right = { x: Math.round(c.x + 95), y: Math.round(c.y - 25), width: 80, height: 50 };
   const left = { x: Math.round(c.x - 66), y: Math.round(c.y - 25), width: 30, height: 50 };
+  // the board grabbed BEFORE the press that follows: just after a screenshot, Chrome routes a press for a moment to
+  // the page around the panel's frame (the host's element), never to the editor — a test artefact, not a lost drag
   const [r0, l0] = [await grab(p, right), await grab(p, left)];
-  // the project saved first: a drag across the moment it saves is lost (as without this round's rule)
-  await until(async () => (await app.locator('.dw-title-state').innerText()).includes('Enregistré'), 8000);
+  await rows(app).nth(1).locator('.draw-layer-pick').click(); // the small one: under the big one in the list
+  // no wait for the save: the click and the drag come right after the change, while it is being saved
+  saving.push((await app.locator('.dw-title-state').innerText()).includes('Enregistrement'));
   await p.page.mouse.click(c.x + 5, c.y + 5); // inside it, under the big one: it stays chosen
   const chosen = async () => (await rows(app).nth(1).getAttribute('class')).includes('is-on');
   check(
@@ -92,4 +97,5 @@ export async function grabChosen(p) {
   await grabUnder(p, app, ' (in a composition)');
   await trail(app).getByRole('button', { name: 'Appliquer' }).click();
   await toHome(p);
+  check(saving.some(Boolean), 'draw: a drag right after a change, while the project is being saved, moves the layer');
 }
