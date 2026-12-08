@@ -96,9 +96,17 @@ function dataView(m: Row, doc: RichDoc | null, me: string | null, pictures?: Rec
   if (doc) {
     data.doc = doc; // read again: a kept document gets the attributes added since
     data.pictures = pictures ?? {};
+    data.mentions = kept.mentions ?? [];
+    data.participants = docParticipants(m.authorId, kept.participants);
   }
   return data;
 }
+
+/** The players a document concerns (openspec: update-wire-names, decision 4): its author first — none once his
+ *  account is deleted —, then the participants frozen for its « @activity » (kept without him), each once. */
+export const docParticipants = (author: string | null, frozen: readonly string[] = []) => [
+  ...new Set(author ? [author, ...frozen] : frozen),
+];
 
 /** A message as everyone sees it: its reactions, the quote it answers, its picture (`pic`: our stored one, when found);
  *  a document, its shown title as its text and its pictures (`pictures`, view-batch.ts) in its data. */
@@ -132,7 +140,7 @@ export function messageView(
 }
 
 /** A video's YouTube id, read again from its link: a preview kept before had a player's address instead (`embed`). The
- *  re-reading can go 30 days after the release that writes `youtube` (the messages' retention; the Redis cache is a
+ *  re-reading can go 30 days after the release that writes `videoId` (the messages' retention; the Redis cache is a
  *  week). */
 function playable(url: string) {
   const id = youtubeId(url);

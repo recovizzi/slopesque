@@ -4,6 +4,8 @@
 // the author left out; an « @activity » with no participant is dropped; an edit keeps the participants frozen when sent.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { mentionsMe, mentionsOf, participantsOf, type MessageView, type RoomState } from '@slopesque/shared';
+import { post } from './support/richtext.js';
+import { at, doc, p, t } from './support/richtext-fixtures.js';
 import { ask, dbUp, nextEvent, startServer, waitFor, type Player, type Server } from './support/server.js';
 
 let srv: Server;
@@ -131,7 +133,14 @@ describe.skipIf(!dbUp)('special mentions', () => {
     it('an edit keeps the participants frozen when sent (openspec: add-message-edit), Zoé still out', async () => {
       const { a, b } = edited;
       const sent = await send(a, b, '@activity votez', ACTIVITY);
+      // a document: its author first, then the participants frozen (update-wire-names, decision 4)
+      const posted = await post(a, b, doc('Vote', p(at('activity', 'activity'), t(' votez'))));
+      expect(posted.data).toMatchObject({ participants: [a.id, b.id] });
       await edited.back(); // Zoé is here when it is edited
+      const docDone = nextEvent(b.s, 'message-edited', e => e.message.id === posted.id);
+      const again = doc('Vote', p(at('activity', 'activity'), t(' votez vite')));
+      expect((await ask(a.s, 'doc:edit', { id: posted.id, doc: again })).ok).toBe(true);
+      expect((await docDone).message.data).toMatchObject({ participants: [a.id, b.id] });
       const done = nextEvent(b.s, 'message-edited', e => e.message.id === sent.message!.id);
       expect(
         (

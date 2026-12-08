@@ -44,7 +44,7 @@ export function DocCard({ m, members, me, custom, edited, onEdit, onLink }: Prop
   const room = useRoomKey();
   const data = docDataOf(m);
   if (!data) return null;
-  const c: DocContext = { members, me, custom, mine: m.from === me, participants: data.participants ?? [], onLink };
+  const c: DocContext = { members, me, custom, mine: m.from === me, participants: data.participants, onLink };
   return (
     <DocCardView
       doc={data.doc}

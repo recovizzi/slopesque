@@ -17,13 +17,14 @@ export interface DocPicture {
 }
 
 /** A document's message's `data`: the document, its pictures by `ref` (null: gone — an image past its week, a sticker
- *  deleted), its mentions (where they are in the document's text: mentionsMe reads them) and, for an « @activity »,
- *  the participants frozen when it was sent. The message's `text` in a view is the document's shown title (docTitle). */
+ *  deleted), its mentions (where they are in the document's text: mentionsMe reads them; empty without one) and the
+ *  players it concerns: its author first (none once his account is deleted), then, for an « @activity », the
+ *  participants frozen when it was sent. The message's `text` in a view is the document's shown title (docTitle). */
 export interface DocMessageData {
   doc: RichDoc;
   pictures: Record<string, DocPicture | null>;
-  mentions?: Mention[];
-  participants?: string[];
+  mentions: Mention[];
+  participants: string[];
 }
 
 export const docIntents = {

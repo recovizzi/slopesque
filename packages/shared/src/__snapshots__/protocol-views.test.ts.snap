@@ -269,8 +269,8 @@ export interface DiskView {
 export interface DocMessageData {
     doc: RichDoc;
     pictures: Record<string, DocPicture | null>;
-    mentions?: Mention[];
-    participants?: string[];
+    mentions: Mention[];
+    participants: string[];
 }
 
 export interface DocPicture {

@@ -95,4 +95,23 @@ describe('messageView data', () => {
     expect(v.data?.doc).toEqual(doc);
     expect(v.text).toBe('Title');
   });
+
+  it('gives a document its mentions and the players it concerns: its author first, then those frozen, each once', () => {
+    const doc = makeDoc('T', p(t('x')));
+    const data = (over: Partial<Row>) => view(row({ kind: 'doc', ...over })).data;
+    // no mention (a row kept without the two fields)
+    expect(data({ data: { doc } })).toMatchObject({ mentions: [], participants: ['a'] });
+    // an « @activity »: the participants frozen when it was sent (never its author) after him
+    const activity = { special: 'activity' as const, at: 0, len: 9 };
+    expect(data({ data: { doc, mentions: [activity], participants: ['b', 'c'] } })).toMatchObject({
+      mentions: [activity],
+      participants: ['a', 'b', 'c'],
+    });
+    expect(data({ data: { doc, participants: ['b', 'a', 'b'] } })?.participants).toEqual(['a', 'b']);
+    // its author's account deleted since: the frozen ones only
+    expect(data({ authorId: null, data: { doc } })?.participants).toEqual([]);
+    expect(data({ authorId: null, data: { doc, participants: ['b'] } })?.participants).toEqual(['b']);
+    // a player's text: its own, as kept
+    expect(view(row({ data: { mentions: [mention] } })).data).toEqual({ mentions: [mention] });
+  });
 });

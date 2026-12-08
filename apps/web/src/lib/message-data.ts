@@ -48,5 +48,10 @@ export function docDataOf(m: Carrier): DocMessageData | null {
   if (m.kind !== 'doc' || !m.data) return null;
   const d = m.data as Partial<DocMessageData>;
   if (!d.doc || d.doc.v !== 1 || !Array.isArray(d.doc.content)) return null;
-  return { doc: d.doc, pictures: d.pictures ?? {}, mentions: d.mentions, participants: d.participants };
+  return {
+    doc: d.doc,
+    pictures: d.pictures ?? {},
+    mentions: Array.isArray(d.mentions) ? d.mentions : [],
+    participants: Array.isArray(d.participants) ? d.participants : [],
+  };
 }

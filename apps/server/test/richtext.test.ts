@@ -101,6 +101,7 @@ describe.skipIf(!dbUp)('Texte riche documents', () => {
   it('its author edits it within 15 minutes: everyone gets it, a new mention kept', async () => {
     const { a, b } = await pair();
     const m = await post(a, b, doc('Liste', p(t('un'))));
+    expect(m.data).toMatchObject({ mentions: [], participants: [a.id] }); // no mention, its author
     const open = await ask<{ until: number }>(a.s, 'doc:start-edit', { id: m.id });
     expect(open.ok).toBe(true);
     const until = (open as { value: { until: number } }).value.until;
@@ -116,6 +117,7 @@ describe.skipIf(!dbUp)('Texte riche documents', () => {
     expect(e.message.editedAt).toBeGreaterThanOrEqual(m.at);
     expect(dataOf(e.message).doc.content[0]).toEqual(p(t('un, deux '), at(b.id, 'Hugo')));
     expect(mentionsOf(e.message.data).map(x => 'id' in x && x.id)).toEqual([b.id]);
+    expect(e.message.data).toMatchObject({ participants: [a.id] });
     expect(e.quote).toMatchObject({ id: m.id, text: 'Liste', kind: 'doc' });
     // `chat:edit` never edits a document
     expect(await ask(a.s, 'chat:edit', { id: m.id, text: 'x', mentions: [], removeMedia: false })).toEqual({
