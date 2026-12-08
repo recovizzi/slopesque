@@ -50,7 +50,7 @@ vX.Y.Z ──▶ plan ──┬─▶ extension   zip Chrome, .crx Linux, .xpi s
   page de l'exécution, **Review deployments → production → Approve**. Il :
   1. copie le compose sur la machine ;
   2. tire **l'image exacte de cette version** (jamais reconstruite), redémarre la pile et vérifie la santé ;
-  3. ne garde que les 3 dernières images.
+  3. ne garde que les 3 dernières images créées : celle-ci et les deux d'avant (le retour arrière).
 - Sans les secrets de déploiement, le job est sauté avec la raison ; `pnpm deploy:prod` reste possible à la main.
 - Les secrets ne servent qu'aux tags `v*` (et à `main` pour relancer à la main) : une pull request n'y a jamais accès.
 

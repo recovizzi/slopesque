@@ -30,7 +30,8 @@ pnpm check               # format + typecheck + lint + tests (turbo ; les tests 
                          # jamais dans la base ni le Redis du développement : leur base est celle de DATABASE_URL
                          # suffixée de `_test` (créée et migrée au lancement), leur Redis la base TEST_REDIS_DB, sinon
                          # celle de REDIS_URL si elle n'est pas 0, sinon 1)
-pnpm test:tools          # tests des outils de tools/ (node --test, dont le garde-fou de release), lancés par `pnpm check`
+pnpm test:tools          # tests des outils de tools/ (node --test, dont le garde-fou de release et les scripts de infra/ sur un faux
+                         # docker), lancés par `pnpm check`
 pnpm build && pnpm --filter @slopesque/e2e e2e   # bout en bout (deux navigateurs) ; build = « Slopesque (dev) », SLOPESQUE_RELEASE=1 = la publiée
 pnpm stack:up / stack:admin <cmd> / stack:logs / stack:down   # la pile de production sur le Docker local (:23180)
 pnpm e2e:stack           # les suites e2e contre cette pile (E2E_STACK=1)
