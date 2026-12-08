@@ -1,15 +1,14 @@
 // Partie, for the players who aren't the host: each setting on its line — what it is (and does) on the left, the
 // host's choice on the right — read only; a long choice goes on its own line.
 import type { ReactNode } from 'react';
-import { ACTIVITY_NAMES, CARD_GAME_NAMES, DISK_MODE_NAMES, cardGameOf, type RoomState } from '@slopesque/shared';
-import { ACT_HELP, GAME_HELP, LEVEL_NAMES } from './texts';
+import { ACTIVITY_NAMES, DISK_MODE_NAMES, cardGameOf, type RoomState } from '@slopesque/shared';
+import { ACT_HELP } from './texts';
 import { Avatar, Badge, Note } from '../../design';
+import { cardsRows } from '../../features/cards/settings/CardsSettings';
 import { DeckInfo } from '../../features/decks/DeckChoices';
 import { useInRoom } from '../session';
 
 type Row = [label: string, help: string, value: ReactNode];
-
-const fmtEvery = (n: number) => (n ? `Toutes les ${n} mains` : 'Jamais');
 
 function diskRows(room: RoomState): Row[] {
   const d = { ...room.disk.rules, ...room.disk.pending },
@@ -30,41 +29,6 @@ function diskRows(room: RoomState): Row[] {
     ],
     ['Temps de réponse', 'Pour placer sa réponse', `${d.roundSeconds} s`],
   ];
-}
-
-function cardsRows(room: RoomState): Row[] {
-  const s = room.cards.settings,
-    game = cardGameOf(room.activity),
-    hr = s.holdemRules ?? { stack: 1000, every: 10 };
-  const bots: Row = ['Niveau des robots', 'Ils jouent avec ce que leur place voit', LEVEL_NAMES[s.bots ?? 'moyen']];
-  const deal: Row = [
-    'Distribution',
-    "À l'ancienne : plis ramassés, coupe, par paquets (plus de mains déséquilibrées)",
-    (s.dealMode ?? 'random') === 'classic' ? "À l'ancienne" : 'Aléatoire',
-  ];
-  const rows: Row[] = [
-    ['Jeu', GAME_HELP[game], CARD_GAME_NAMES[game]],
-    [
-      'Joueurs',
-      'Des robots complètent les places libres',
-      `${s[game]}${game === 'tarot' && s.tarot === 5 ? ' · Roi appelé' : ''}`,
-    ],
-  ];
-  if (game === 'tarot')
-    rows.push(
-      ['Revoir les plis gagnés', "Au survol d'un joueur ou de sa pile", room.cards.showTricks ? 'Oui' : 'Non'],
-      bots,
-    );
-  if (game === 'holdem')
-    rows.push(
-      ['Tapis de départ', `Les mêmes jetons pour tous ; blindes de départ 10 / 20`, `${hr.stack} jetons`],
-      ['Montée des blindes', '20 / 40, 30 / 60, 40 / 80… : la partie finit plus vite', fmtEvery(hr.every)],
-      bots,
-    );
-  if (game === 'coinche' || game === 'tarot') rows.push(deal);
-  if (game === 'coinche')
-    rows.push(['Objectif', 'La première équipe à ce score gagne la partie', `${s.coincheTarget ?? 1000} points`], bots);
-  return rows;
 }
 
 /** The lines of the activity's settings. */
@@ -88,7 +52,7 @@ export function GameInfo() {
   const room = useInRoom(),
     act = room.activity.activity,
     host = room.members.find(m => m.id === room.hostId);
-  const rows: Row[] = [['Activité', ACT_HELP[act]!, ACTIVITY_NAMES[act]], ...rowsOf(room)];
+  const rows: Row[] = [['Activité', ACT_HELP[act], ACTIVITY_NAMES[act]], ...rowsOf(room)];
   return (
     <>
       <div className="ro-head">

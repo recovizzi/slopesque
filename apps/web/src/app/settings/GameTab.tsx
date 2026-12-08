@@ -4,12 +4,12 @@ import { ACTIVITY_NAMES, SCORE_NAMES, scoreKey, type ActivityChoice } from '@slo
 import { useState } from 'react';
 import { request } from '../net';
 import { useStore } from '../store';
-import { CardsSettings } from './CardsSettings';
 import { GameInfo } from './GameInfo';
 import { ACT_HELP, SETTINGS_TITLES } from './texts';
 import { Button, ConfirmDialog, DrawerHeading, Field, Note, Select } from '../../design';
 import { activityAlone } from '../../features/activity-picker/kinds';
 import { DiskSettings } from '../../features/disk/DiskSettings';
+import { CardsSettings } from '../../features/cards/settings/CardsSettings';
 
 /** The settings of the activity, for the host. */
 function ActivitySettings({ act }: { act: string }) {

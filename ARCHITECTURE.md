@@ -548,7 +548,8 @@ Library sous `// @vitest-environment happy-dom`). Il sert aussitôt à une fonct
 kit (`pnpm --filter @slopesque/e2e kit`) montrent sa nouvelle section.
 
 **Ajouter une fonctionnalité** : `features/<nom>/` (composants, `<nom>.css`, `model.ts` + tests), la feuille
-ajoutée à `app/styles.ts`, la scène branchée dans `app/Stage.tsx`, ses réglages dans `app/settings/` ; pour une application, une ligne dans
+ajoutée à `app/styles.ts`, la scène branchée dans `app/Stage.tsx`, ses réglages dans son dossier, branchés dans
+`app/settings/GameTab.tsx` (et lus par les autres joueurs dans `GameInfo.tsx`) ; pour une application, une ligne dans
 `apps/catalog.ts` et dans `apps/registry.ts`, ses mémoires dans son `memory.ts`.
 
 **Ajouter un jeu de cartes (interface)** : `features/cards/<jeu>/` — `<Jeu>Table` (sur les pièces communes de
