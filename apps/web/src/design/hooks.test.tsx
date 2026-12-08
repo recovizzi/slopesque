@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
-// useMedia: whether a media query matches, followed as it changes (the panel at its narrowest, reduced motion), and
-// false without matchMedia.
+// The library's hooks without a view of their own: useMedia, whether a media query matches, followed as it changes
+// (the panel at its narrowest, reduced motion), false without matchMedia; useKeyed, a state that holds for one key.
 import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { useMedia } from '.';
+import { useKeyed, useMedia } from '.';
 
 function Width() {
   return <p>{useMedia('(max-width: 480px)') ? 'étroit' : 'large'}</p>;
@@ -47,4 +48,25 @@ describe('useMedia', () => {
     render(<Width />);
     expect(screen.getByText('large')).toBeTruthy();
   });
+});
+
+function Turn({ turn }: { turn: string }) {
+  const [chosen, choose] = useKeyed(turn, 'rien');
+  return (
+    <button type="button" onClick={() => choose('As')}>
+      {chosen}
+    </button>
+  );
+}
+
+test('useKeyed: a state for one key, back to its first value when the key changes, and when it comes back', async () => {
+  const { rerender } = render(<Turn turn="a" />);
+  await userEvent.click(screen.getByRole('button'));
+  expect(screen.getByRole('button').textContent).toBe('As');
+  rerender(<Turn turn="a" />);
+  expect(screen.getByRole('button').textContent).toBe('As');
+  rerender(<Turn turn="b" />);
+  expect(screen.getByRole('button').textContent).toBe('rien');
+  rerender(<Turn turn="a" />);
+  expect(screen.getByRole('button').textContent).toBe('rien');
 });

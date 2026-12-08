@@ -4,8 +4,7 @@
 // else who speaks. BidForm draws the choice from its props alone (the ?kit page shows it without a game). Spec:
 // openspec refactor-architecture, card-games « Barre d'enchères de la Coinche ».
 import { Coinche as CO } from '@slopesque/engines';
-import { Button } from '../../../design';
-import { useKeyed } from '../Hand';
+import { Button, useKeyed } from '../../../design';
 import type { TableActions } from '../model';
 import { ChipStackToggle, ChipToggle, TrumpToggle } from '../TableToggles';
 import { Sign } from './CoincheCard';

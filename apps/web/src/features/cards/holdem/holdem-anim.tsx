@@ -9,13 +9,12 @@ import type { ReactElement } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import type { CardsView } from '@slopesque/shared';
-import { launch, painted, wait } from '../cards-anim';
+import { centre, EASE, launch, painted, wait } from '../cards-anim';
 import { betAt, betChips, boardCard, DECK, holeAt, POT, POT_CHIPS, seatAt } from '../dom';
 import { CardBack } from '../faces';
 import { Chips } from './Chips';
 
 type View = NonNullable<CardsView['holdem']>;
-const centre = (r: DOMRect) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
 /** The durations (ms), the server's pauses are made of the same. */
 export const T = { chips: 380, gather: 450, card: 380, cardGap: 260, deal: 90, turn: 450, read: 2800, pay: 650 };
 
@@ -47,7 +46,7 @@ function fly(
     .animate([{ transform: 'translate(0, 0)' }, { transform: `translate(${b.x - a.x}px, ${b.y - a.y}px)` }], {
       duration: o.ms ?? T.chips,
       delay: o.delay ?? 0,
-      easing: 'cubic-bezier(.2,.7,.2,1)',
+      easing: EASE.fly,
       fill: 'both',
     })
     .finished.catch(() => undefined)
@@ -69,23 +68,28 @@ function places(box: HTMLElement, v: View) {
 
 interface Plan {
   hide: string[]; // what stays hidden until its flight lands
-  run: (box: HTMLElement, show: (sel: string) => void) => Promise<void>;
+  run: (show: (sel: string) => void) => Promise<void>;
 }
 
-/** What flies between two views of the same game (nothing when it changed). The hand's end: `reveal` shows the winning
- *  hands (the reading time), then the pot goes to the winners, `payDone` shows the banks with it. */
-export function plan(
-  box: HTMLElement,
-  a: View | null,
-  b: View,
-  me: string,
-  payDone: () => void,
-  reveal: () => Promise<void>,
-): Plan | null {
+interface PlanOptions {
+  /** The view drawn now (null: none yet), the next one. */
+  a: View | null;
+  b: View;
+  /** My seat ('' : watching). */
+  me: string;
+  /** The pot paid: the banks shown with it. */
+  payDone: () => void;
+  /** The hand's end: the winning hands shown (the reading time). */
+  reveal: () => Promise<void>;
+}
+
+/** What flies in the table `box` between two views of the same game (nothing when it changed). The hand's end:
+ *  `reveal`, then the pot goes to the winners, then `payDone`. */
+export function plan(box: HTMLElement, { a, b, me, payDone, reveal }: PlanOptions): Plan | null {
   if (!a || a.startedAt !== b.startedAt) return null;
   const was = places(box, a),
     hide: string[] = [],
-    steps: ((box: HTMLElement, show: (sel: string) => void) => Promise<void>)[] = [];
+    steps: ((show: (sel: string) => void) => Promise<void>)[] = [];
   const sameHand = a.hand === b.hand;
   const at = (sel: string) => box.querySelector(sel)?.getBoundingClientRect() ?? null;
 
@@ -95,7 +99,7 @@ export function plan(
     const added = streetEnd ? [] : b.seats.filter(s => (b.bets[s] ?? 0) > (a.bets[s] ?? 0));
     for (const s of added) hide.push(betChips(s));
     if (added.length)
-      steps.push(async (box, show) => {
+      steps.push(async show => {
         await Promise.all(
           added.map(s => {
             const from = was.seat[s],
@@ -111,7 +115,7 @@ export function plan(
     // the round's end: the bets on the felt (and the last call, from its player) slide to the pot
     if (streetEnd) {
       hide.push(POT_CHIPS);
-      steps.push(async (box, show) => {
+      steps.push(async show => {
         const pot = at(POT);
         if (pot)
           await Promise.all(
@@ -131,7 +135,7 @@ export function plan(
     const fresh = b.board.filter(c => !a.board.some(x => x.id === c.id));
     for (const c of fresh) hide.push(boardCard(c.id));
     if (fresh.length)
-      steps.push(async (box, show) => {
+      steps.push(async show => {
         const deck = at(DECK);
         await Promise.all(
           fresh.map((c, i) => {
@@ -177,7 +181,7 @@ export function plan(
     for (const s of deal) hide.push(holeAt(s, 0), holeAt(s, 1));
     const blinds = [b.sbSeat, b.bbSeat].filter((s): s is string => !!s && (b.bets[s] ?? 0) > 0);
     for (const s of blinds) hide.push(betChips(s));
-    steps.push(async (box, show) => {
+    steps.push(async show => {
       const deck = at(DECK);
       const flights = [0, 1].flatMap(k =>
         deal.map((s, i) => {
@@ -214,9 +218,9 @@ export function plan(
   if (!steps.length) return null;
   return {
     hide,
-    run: async (box, show) => {
+    run: async show => {
       await painted();
-      for (const st of steps) await st(box, show);
+      for (const st of steps) await st(show);
     },
   };
 }

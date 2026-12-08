@@ -65,7 +65,15 @@ export function diff(a: CardsView, b: CardsView): Step {
   };
 }
 
-const centre = (r: DOMRect) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+/** A box's centre, in the window. */
+export const centre = (r: DOMRect) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+/** The flights' curves: a piece flying to its place (a card to the pile, the Hold'em's cards and chips), the cards
+ *  gathered to the winner of a trick, a card sliding into its place (the Tarot's écart). */
+export const EASE = {
+  fly: 'cubic-bezier(.2,.7,.2,1)',
+  gather: 'cubic-bezier(.3,.6,.3,1)',
+  slide: 'cubic-bezier(.2, .7, .3, 1)',
+};
 
 /** A flying piece (`.card-fly`) put in the table (`.cards-game`, isolated: its layer `--cg-z-fly`, cards.css), never on
  *  the page — there it would pass over the results (and over the drawer covering a narrow panel); its top left corner
@@ -137,7 +145,7 @@ export function flyIn(box: HTMLElement, from: From) {
             { transform: `rotate(${f.a}rad) scale(${f.w / r.width})` },
             { transform: `translate(${to.x - f.x}px, ${to.y - f.y}px) rotate(0) scale(1)` },
           ],
-          { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' },
+          { duration: 420, easing: EASE.fly, fill: 'forwards' },
         )
         .finished.catch(() => undefined)
         .then(() => {
@@ -181,7 +189,7 @@ export function gather(box: HTMLElement, winner: string, me: boolean) {
               opacity: keep ? 1 : 0,
             },
           ],
-          { duration: 850, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'forwards' },
+          { duration: 850, easing: EASE.gather, fill: 'forwards' },
         )
         .finished.catch(() => undefined)
         .then(() => f.remove());

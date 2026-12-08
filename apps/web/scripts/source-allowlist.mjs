@@ -135,6 +135,7 @@ export const NO_KIT = {
   useDismiss: 'a hook, no view: Popover, Menu and a Poll choice’s stickers close with it (tested)',
   useEscape:
     'a hook, no view: every layered piece closes with it, and the Launcher (tested: the piece opened last takes Escape)',
+  useKeyed: 'a hook, no view: the card table’s choices that hold for a turn (my cards, a bid, my chips) (tested)',
   useMedia: 'a hook, no view: the Marquee stands still with it, the Paquets de cartes narrow (tested)',
   useNow: 'a hook, no view: the clock under Countdown and Elapsed, which the ?kit page shows (tested)',
 };

@@ -7,6 +7,7 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
 import type { Tarot as TA } from '@slopesque/engines';
 import { cssVars, Pressable } from '../../../design';
 import { reducedMotion } from '../../../lib/motion';
+import { EASE } from '../cards-anim';
 import { ecartLabel, takeBackLabel } from './announces';
 import { TarotCard } from './TarotCard';
 
@@ -35,7 +36,7 @@ export function useFlight(box: RefObject<HTMLElement | null>) {
         { translate: `${dx}px ${dy}px`, scale: p.scaled ? String(p.from.width / to.width) : '1' },
         { translate: '0 0', scale: '1' },
       ],
-      { duration: SLIDE_MS, easing: 'cubic-bezier(.2, .7, .3, 1)' },
+      { duration: SLIDE_MS, easing: EASE.slide },
     );
   });
   return (from: string, to: string, scaled: boolean) => {

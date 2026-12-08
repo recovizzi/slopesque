@@ -6,8 +6,7 @@
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { useMemo } from 'react';
 import { Holdem as H } from '@slopesque/engines';
-import { cls } from '../../../design';
-import { useKeyed } from '../Hand';
+import { cls, useKeyed } from '../../../design';
 import { plural, type JoinSeats, type Late, type TableActions, type WhoOf } from '../model';
 import { CardTable } from '../CardTable';
 import { TableHead } from '../TableHead';

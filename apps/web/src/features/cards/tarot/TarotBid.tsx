@@ -6,11 +6,10 @@
 // stamp (over the DEAL of mine, outbid). BidCards draws it from its props alone (the ?kit page shows it without a
 // game). Spec: openspec refactor-architecture, card-games « Barre d'enchères du Tarot ».
 import { Tarot as TA } from '@slopesque/engines';
-import { Button } from '../../../design';
+import { Button, useKeyed } from '../../../design';
 import { reducedMotion } from '../../../lib/motion';
 import { ChipFace } from '../Chip';
 import { ChoiceCard, ChoiceHand } from '../ChoiceCard';
-import { useKeyed } from '../Hand';
 import { plural, type TableActions } from '../model';
 import {
   bidding,

@@ -224,3 +224,11 @@ export function useStackedRow(ref: RefObject<HTMLElement | null>) {
     return () => watch.disconnect();
   }, [ref]);
 }
+
+/** A state that holds for one moment only (`key`: a turn, a trick, a deal…): back to `initial` as soon as the key
+ *  changes, and when it comes back (a key seen again starts afresh). */
+export function useKeyed<T>(key: string, initial: T) {
+  const [s, set] = useState({ key, value: initial });
+  if (s.key !== key) set({ key, value: initial });
+  return [s.key === key ? s.value : initial, (value: T) => set({ key, value })] as const;
+}

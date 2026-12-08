@@ -6,9 +6,9 @@
 // Leaving the table: in its header.
 import { useRef } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
-import { Button, cls } from '../../../design';
+import { Button, cls, useKeyed } from '../../../design';
 import { ecartCard, tarotHandCard } from '../dom';
-import { Hand, useKeyed } from '../Hand';
+import { Hand } from '../Hand';
 import { joinWhy, plural, type JoinSeats, type TableActions } from '../model';
 import { TableBadge } from '../SeatPill';
 import { JoinBar } from '../TablePieces';

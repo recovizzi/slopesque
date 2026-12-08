@@ -8,7 +8,7 @@
 // Dev: `pnpm dev`, then http://localhost:23173/?kit shows every piece, light and dark.
 export { useNow } from './clock';
 export { cls, cssVars } from './cls';
-export { useCopy, useDismiss, useEscape, useFileDrop, useMedia, type FileDropOptions } from './hooks';
+export { useCopy, useDismiss, useEscape, useFileDrop, useKeyed, useMedia, type FileDropOptions } from './hooks';
 export { Avatar, type AvatarProps, type AvatarSize } from './primitives/Avatar';
 export { Badge, type BadgeProps, type BadgeSize, type BadgeTone } from './primitives/Badge';
 export {
