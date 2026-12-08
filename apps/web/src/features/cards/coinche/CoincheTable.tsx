@@ -6,7 +6,7 @@
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Coinche as CO } from '@slopesque/engines';
 import { cls } from '../../../design';
-import type { Late, TableActions, WhoOf } from '../model';
+import type { JoinSeats, Late, TableActions, WhoOf } from '../model';
 import { CardTable } from '../CardTable';
 import { TableHead } from '../TableHead';
 import { TricksView, TurnLine, WonPile } from '../Tricks';
@@ -27,6 +27,8 @@ interface CoincheTableProps {
   host: boolean;
   who: WhoOf;
   late: Late | null;
+  /** The seats I could take, watching. */
+  seats: JoinSeats;
   /** The trick just completed, still on the table (before it goes to its winner). */
   showLast: boolean;
   /** The pile hovered: the last trick shown if it is its winner's. */
@@ -37,7 +39,8 @@ interface CoincheTableProps {
   act: TableActions;
 }
 
-export function CoincheTable({ g, me, host, who, late, showLast, wonView, count, next, act }: CoincheTableProps) {
+export function CoincheTable(props: CoincheTableProps) {
+  const { g, me, host, who, late, seats, showLast, wonView, count, next, act } = props;
   const name: Name = s => (s === me ? 'Toi' : who(s).name),
     tn = teamNames(g, me, s => who(s).name),
     seated = myTeam(g, me) !== null,
@@ -76,7 +79,11 @@ export function CoincheTable({ g, me, host, who, late, showLast, wonView, count,
       me={
         <>
           <TrumpBar g={g} name={name} />
-          {me ? <CoincheMe g={g} me={me} name={name} act={act} /> : <CoincheWatch act={act} />}
+          {me ? (
+            <CoincheMe g={g} me={me} name={name} act={act} />
+          ) : (
+            <CoincheWatch seats={seats} over={g.phase === 'done'} act={act} />
+          )}
         </>
       }
       results={

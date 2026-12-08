@@ -4,7 +4,7 @@
 // robots play and only ever sends me my own hand.
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Tarot as TA } from '@slopesque/engines';
-import type { Late, TableActions, WhoOf } from '../model';
+import type { JoinSeats, Late, TableActions, WhoOf } from '../model';
 import { CardTable } from '../CardTable';
 import { TableHead } from '../TableHead';
 import { TurnLine } from '../Tricks';
@@ -26,6 +26,8 @@ interface TarotTableProps {
   who: WhoOf;
   /** A player's turn lasting (not mine). */
   late: Late | null;
+  /** The seats I could take, watching. */
+  seats: JoinSeats;
   /** The trick just completed, still on the table (before it goes to its winner). */
   showLast: boolean;
   /** The player whose won tricks are shown (hovering his pill, or my pile). */
@@ -35,7 +37,8 @@ interface TarotTableProps {
   act: TableActions;
 }
 
-export function TarotTable({ t, table, me, host, who, late, showLast, wonView, showTricks, act }: TarotTableProps) {
+export function TarotTable(props: TarotTableProps) {
+  const { t, table, me, host, who, late, seats, showLast, wonView, showTricks, act } = props;
   const name = (id: string) => (id === me ? 'Toi' : who(id).name),
     myTurn = t.turn === me,
     { active } = handState(t, me),
@@ -93,7 +96,13 @@ export function TarotTable({ t, table, me, host, who, late, showLast, wonView, s
           {viewed?.length ? <WonTricks tricks={viewed} name={name(wonView!)} /> : null}
         </>
       }
-      me={me ? <TarotMe t={t} me={me} name={name} act={act} /> : <TarotWatch seats={t.seats.length} act={act} />}
+      me={
+        me ? (
+          <TarotMe t={t} me={me} name={name} act={act} />
+        ) : (
+          <TarotWatch seats={seats} over={t.phase === 'done'} act={act} />
+        )
+      }
       results={t.phase === 'done' && <TarotResults t={t} me={me} host={host} who={who} name={name} onDeal={act.deal} />}
     />
   );

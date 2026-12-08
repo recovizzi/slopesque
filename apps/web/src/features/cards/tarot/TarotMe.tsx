@@ -9,9 +9,9 @@ import { Tarot as TA } from '@slopesque/engines';
 import { Button, cls } from '../../../design';
 import { ecartCard, tarotHandCard } from '../dom';
 import { Hand, useKeyed } from '../Hand';
-import { plural, type TableActions } from '../model';
+import { joinWhy, plural, type JoinSeats, type TableActions } from '../model';
 import { TableBadge } from '../SeatPill';
-import { WatchBar } from '../TablePieces';
+import { JoinBar } from '../TablePieces';
 import { handState, pick, trumpCount } from './model';
 import { CallCards, ChelemButton, HandfulButton } from './TarotAnnounces';
 import { TarotBidBar } from './TarotBid';
@@ -166,12 +166,9 @@ function TarotActions({
   );
 }
 
-/** Watching: the Tarot is played at its number of seats (robots on the free ones): take a robot's seat. */
-export function TarotWatch({ seats, act }: { seats: number; act: TableActions }) {
+/** Watching: take my seat back, a robot's (its hand and its points), or wait for one; a full table: said on the button. */
+export function TarotWatch({ seats, over, act }: { seats: JoinSeats; over: boolean; act: TableActions }) {
   return (
-    <WatchBar
-      text={`Tu regardes la partie : le Tarot se joue à ${seats} (des robots complètent les places libres). Prends la place d'un robot : sa main et ses points deviennent les tiens.`}
-      onJoin={act.join}
-    />
+    <JoinBar seats={seats} why={joinWhy(seats, over, { round: 'donne', points: 'ses points' })} onJoin={act.join} />
   );
 }

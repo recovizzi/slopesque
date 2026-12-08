@@ -141,6 +141,24 @@ export const joinLabel = (s: JoinSeats) =>
           ? 'Attendre une place'
           : 'Rejoindre la partie';
 
+/** A game of rounds' words for the watcher: its round (« manche », « donne »), whose points a seat taken gives. */
+export interface JoinWords {
+  round: string;
+  points: string;
+}
+/** Why the watcher's button says what it says (joinLabel): my seat back (my hand played by a robot this round, or my
+ *  seat kept for me), a robot's seat (now, or at the next round once this one is `over`), or none left. */
+export function joinWhy(s: JoinSeats, over: boolean, { round, points }: JoinWords) {
+  const when = over ? `à la prochaine ${round}` : 'tout de suite';
+  return s.hand
+    ? `Un robot joue ta main depuis que tu as quitté la table : reprends-la, les points de la ${round} restent les tiens.`
+    : s.mine
+      ? `Personne ne s'est assis à ta place depuis que tu l'as quittée : reprends-la, tu joues sa main ${when}.`
+      : s.free
+        ? `${s.free} place${s.free > 1 ? 's' : ''} sur ${s.total} ${s.free > 1 ? 'sont jouées' : 'est jouée'} par un robot : prends-en une, tu joues sa main ${when} et ${points} deviennent les tiens.`
+        : `Les ${s.total} places sont prises par des joueurs : attends une place, tu t'assiéras à une prochaine ${round}.`;
+}
+
 /** What my seat's bar says while I wait for a seat (openspec: fix-seating-order, « Une table complète : attendre une
  *  place »), null when I don't: seated at the next deal (a robot's seat, or one added up to the game's largest size)
  *  — while no deal is on the table (`dealt` false), only a table at its largest makes me wait, until a player leaves. */

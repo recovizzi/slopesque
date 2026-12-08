@@ -101,6 +101,7 @@ export function CardsStage() {
       host={host}
       who={who}
       late={late}
+      seats={joinSeats(c.seats, me, who, full)}
       showLast={showLast}
       wonView={wonView}
       showTricks={c.showTricks}
@@ -132,6 +133,7 @@ export function CardsStage() {
       host={host}
       who={who}
       late={late}
+      seats={joinSeats(c.seats, me, who, full)}
       showLast={showLast}
       wonView={wonView}
       count={countFor === coinche.deal}

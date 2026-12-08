@@ -6,6 +6,7 @@ import {
   handAngle,
   joinLabel,
   joinSeats,
+  joinWhy,
   lateOf,
   paidWho,
   plural,
@@ -134,6 +135,27 @@ describe('the watcher’s button names the seat the server gives (fix-seating-or
   );
   test('the Hold’em: no waiting, « Rejoindre la partie » (the server says the table is full)', () =>
     expect(joinLabel(joinSeats([taken], 'u1', who, false, false))).toBe('Rejoindre la partie'));
+});
+
+describe('why the watcher’s button says it, in a game’s words (the Tarot, the Coinche: « donne »)', () => {
+  const s = { free: 1, total: 4, mine: false, hand: false, takes: 'Pépin', full: false, waits: true };
+  const coinche = { round: 'donne', points: 'les points de son équipe' };
+  test('a robot’s seat: now, or at the next deal', () => {
+    expect(joinWhy(s, false, coinche)).toBe(
+      '1 place sur 4 est jouée par un robot : prends-en une, tu joues sa main tout de suite et les points de son équipe deviennent les tiens.',
+    );
+    expect(joinWhy({ ...s, free: 2 }, true, { round: 'donne', points: 'ses points' })).toBe(
+      '2 places sur 4 sont jouées par un robot : prends-en une, tu joues sa main à la prochaine donne et ses points deviennent les tiens.',
+    );
+  });
+  test('my own seat back, or none left', () => {
+    expect(joinWhy({ ...s, mine: true, hand: true }, false, coinche)).toBe(
+      'Un robot joue ta main depuis que tu as quitté la table : reprends-la, les points de la donne restent les tiens.',
+    );
+    expect(joinWhy({ ...s, free: 0 }, false, coinche)).toBe(
+      "Les 4 places sont prises par des joueurs : attends une place, tu t'assiéras à une prochaine donne.",
+    );
+  });
 });
 
 describe('my wait for a seat (fix-seating-order, « Une table complète : attendre une place »)', () => {

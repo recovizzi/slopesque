@@ -2,7 +2,7 @@
 // seat's state, my hint, my choice of cards (one value), how a watcher takes a seat, the rules' roles. The rules of
 // the game themselves: engines' Tdc.
 import { Tdc as T } from '@slopesque/engines';
-import { joinLabel, SUIT_NAME, type JoinSeats, type Step } from '../model';
+import { joinLabel, joinWhy, SUIT_NAME, type JoinSeats, type Step } from '../model';
 
 type Card = T.Card;
 type Tdc = T.Tdc;
@@ -61,16 +61,10 @@ export function pick(hand: Card[], chosen: ReadonlySet<string>, id: string): Rea
 }
 
 /** The watcher's button and why: take back my seat, take a robot's, or none left. */
-export function joinText(s: JoinSeats, over: boolean) {
-  const why = s.hand
-    ? 'Un robot joue ta main depuis que tu as quitté la table : reprends-la, les points de la manche restent les tiens.'
-    : s.mine
-      ? `Personne ne s'est assis à ta place depuis que tu l'as quittée : reprends-la, tu joues sa main ${over ? 'à la prochaine manche' : 'tout de suite'}.`
-      : s.free
-        ? `${s.free} place${s.free > 1 ? 's' : ''} sur ${s.total} ${s.free > 1 ? 'sont jouées' : 'est jouée'} par un robot : prends-en une, tu joues sa main ${over ? 'à la prochaine manche' : 'tout de suite'} et ses points deviennent les tiens.`
-        : `Les ${s.total} places sont prises par des joueurs : attends une place, tu t'assiéras à une prochaine manche.`;
-  return { label: joinLabel(s), why };
-}
+export const joinText = (s: JoinSeats, over: boolean) => ({
+  label: joinLabel(s),
+  why: joinWhy(s, over, { round: 'manche', points: 'ses points' }),
+});
 
 /** The rules: when each role is given. */
 export const ROLE_WHEN: Record<T.Role, string> = {

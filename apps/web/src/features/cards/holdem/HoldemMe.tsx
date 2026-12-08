@@ -5,7 +5,7 @@
 import { Holdem as H } from '@slopesque/engines';
 import { Button, cls, cssVars, Pressable } from '../../../design';
 import type { JoinSeats, Seated, TableActions } from '../model';
-import { WatchBar } from '../TablePieces';
+import { JoinBar } from '../TablePieces';
 import { BankCrown, ChipPile } from './Chips';
 import { HoleCards, Position, Won } from './HoldemSeats';
 import {
@@ -214,6 +214,5 @@ function BetBar(props: { g: G; me: string; pending: number[]; setPending: (c: nu
 
 /** Watching: take a seat still in the game (mine back, a robot's), with its chips; a full table: said on the button. */
 export function HoldemWatch({ seats, act }: { seats: JoinSeats; act: TableActions }) {
-  const { label, why } = joinText(seats);
-  return <WatchBar text={`Tu regardes la partie. ${why}`} label={label} icon full={seats.full} onJoin={act.join} />;
+  return <JoinBar seats={seats} why={joinText(seats).why} onJoin={act.join} />;
 }
