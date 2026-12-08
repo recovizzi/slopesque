@@ -12,7 +12,7 @@ import { ALIGN_KEYS, alignAt, setAlign } from './align';
 import { addImages, startMention } from './media';
 import { tableCount } from './table-ops';
 import { TablePick } from './TablePick';
-import { askPick } from './picks';
+import { usePicks } from './picks';
 import { ALIGNS } from '../model';
 
 interface Props {
@@ -75,6 +75,7 @@ export function Tools({ editor, short, onLink }: Props) {
       redo: e.can().redo(),
     }),
   });
+  const picks = usePicks();
   const file = useRef<HTMLInputElement>(null),
     insert = useRef<HTMLSpanElement>(null);
   const run = () => editor.chain().focus();
@@ -213,7 +214,7 @@ export function Tools({ editor, short, onLink }: Props) {
           {close => {
             const pick = (kind: 'gif' | 'sticker' | 'emoji') => () => {
               close();
-              if (insert.current) askPick(kind, insert.current);
+              if (insert.current) picks.ask(kind, insert.current);
             };
             return (
               <>

@@ -9,7 +9,7 @@ import { EmojiPicker } from '../../pickers/emoji/EmojiPicker';
 import { GifPicker } from '../../pickers/gifs/GifPicker';
 import { openLibrary } from '../../stickers/open';
 import { addEmoji, addGif, addImages, addSticker } from './media';
-import { askPick, endPick, usePick } from './picks';
+import { usePicks } from './picks';
 import { useRoomStickers } from './room';
 
 export function Insert({ editor }: { editor: Editor }) {
@@ -31,7 +31,7 @@ export function Insert({ editor }: { editor: Editor }) {
 }
 
 function Picker({ editor, onImage }: { editor: Editor; onImage: (at: number) => void }) {
-  const pick = usePick(s => s.pick);
+  const { pick, ask: askPick, end: endPick } = usePicks();
   const stickers = useRoomStickers();
   if (!pick) return null;
   const { anchor, at } = pick;

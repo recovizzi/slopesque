@@ -3,7 +3,8 @@
 // Image, GIF, Sticker —; Image opens the file chooser and the file replaces the media at its place; GIF and Sticker
 // open their picker for the same media.
 import type { Editor } from '@tiptap/core';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { useEffect } from 'react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, expect, test, vi } from 'vitest';
 
@@ -19,22 +20,32 @@ vi.mock('./media', () => ({
 }));
 
 const { Insert } = await import('./Insert');
-const { askPick, endPick, usePick } = await import('./picks');
+const { PicksProvider, usePicks } = await import('./picks');
 
 afterEach(() => {
-  endPick();
   added.length = 0;
 });
 
+/** The editor's picks, read and asked from the test. */
+let picks: ReturnType<typeof usePicks>;
+function Probe() {
+  const own = usePicks();
+  useEffect(() => {
+    picks = own;
+  });
+  return null;
+}
+
 function open() {
   render(
-    <>
+    <PicksProvider>
+      <Probe />
       <button type="button">Remplacer</button>
       <Insert editor={{} as Editor} />
-    </>,
+    </PicksProvider>,
   );
   const anchor = screen.getByText('Remplacer');
-  askPick('replace', anchor, 12);
+  act(() => picks.ask('replace', anchor, 12));
   return anchor;
 }
 
@@ -43,17 +54,47 @@ test('the menu: Image, GIF, Sticker; GIF and Sticker open their picker for the s
   const items = await screen.findAllByRole('menuitem');
   expect(items.map(i => i.textContent)).toEqual(['Image', 'GIF', 'Sticker']);
   await userEvent.click(screen.getByRole('menuitem', { name: 'Sticker' }));
-  expect(usePick.getState().pick).toEqual({ kind: 'sticker', anchor, at: 12 });
-  askPick('replace', anchor, 12);
+  expect(picks.pick).toEqual({ kind: 'sticker', anchor, at: 12 });
+  act(() => picks.ask('replace', anchor, 12));
   await userEvent.click(await screen.findByRole('menuitem', { name: 'GIF' }));
-  expect(usePick.getState().pick).toMatchObject({ kind: 'gif', at: 12 });
+  expect(picks.pick).toMatchObject({ kind: 'gif', at: 12 });
 });
 
 test('Image: the file chosen replaces the media at its place', async () => {
   open();
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Image' }));
-  expect(usePick.getState().pick).toBeNull();
+  expect(picks.pick).toBeNull();
   const f = new File([new Uint8Array(4)], 'b.png', { type: 'image/png' });
   fireEvent.change(screen.getByLabelText('Image de remplacement'), { target: { files: [f] } });
   expect(added).toEqual([[[f], 12, true]]);
+});
+
+test('two editors keep their own picks: asking in one opens nothing in the other', async () => {
+  const seen: Record<string, ReturnType<typeof usePicks>> = {};
+  const Take = ({ id }: { id: string }) => {
+    const own = usePicks();
+    useEffect(() => {
+      seen[id] = own;
+    });
+    return null;
+  };
+  render(
+    <>
+      <PicksProvider>
+        <Take id="a" />
+        <button type="button">Ancre A</button>
+        <Insert editor={{} as Editor} />
+      </PicksProvider>
+      <PicksProvider>
+        <Take id="b" />
+        <Insert editor={{} as Editor} />
+      </PicksProvider>
+    </>,
+  );
+  act(() => seen.a?.ask('replace', screen.getByText('Ancre A'), 3));
+  expect(await screen.findAllByRole('menuitem')).toHaveLength(3); // one menu, the first editor's
+  expect(seen.a?.pick).toMatchObject({ kind: 'replace', at: 3 });
+  expect(seen.b?.pick).toBeNull();
+  act(() => seen.b?.end());
+  expect(seen.a?.pick).not.toBeNull(); // ending the second one's picks leaves the first's
 });

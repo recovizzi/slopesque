@@ -14,6 +14,7 @@ import { openPreview } from '../reader/store';
 import { FOLD_BELOW, useShort } from '../useShort';
 import { Footer } from './Footer';
 import { Insert } from './Insert';
+import { PicksProvider } from './picks';
 import { LinkDialog } from './LinkDialog';
 import { TITLE_LABEL } from './profile';
 import { useOnline } from './room';
@@ -22,7 +23,15 @@ import type { DocEditorProps } from './types';
 import { useDocEditor } from './useDocEditor';
 import { useSuggest } from './useSuggest';
 
-export function DocEditor({ profile, draft, action, banner, handle }: DocEditorProps) {
+export function DocEditor(props: DocEditorProps) {
+  return (
+    <PicksProvider>
+      <DocEditorBody {...props} />
+    </PicksProvider>
+  );
+}
+
+function DocEditorBody({ profile, draft, action, banner, handle }: DocEditorProps) {
   const suggest = useSuggest(profile.mentions.specials);
   const [linking, setLinking] = useState(false);
   const d = useDocEditor(draft, profile.upload, suggest.bridge, () => setLinking(true));

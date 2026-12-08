@@ -30,6 +30,7 @@ const { DocNode, MediaNode } = await import('./nodes');
 const { DocUpload } = await import('./extensions');
 const { DRAW_WORDS, editInDraw, replacePath } = await import('./draw');
 const { MediaView } = await import('./MediaView');
+const { PicksProvider } = await import('./picks');
 
 const image = (attrs: Record<string, unknown> = {}) => ({
   type: 'media',
@@ -158,7 +159,11 @@ describe('the bar', () => {
       deleteNode: () => {},
       getPos: () => 1,
     };
-    return render(<MediaView {...(props as ReactNodeViewProps)} />);
+    return render(
+      <PicksProvider>
+        <MediaView {...(props as ReactNodeViewProps)} />
+      </PicksProvider>,
+    );
   };
   test('an image: « Modifier dans Dessin » before « Remplacer »; a GIF, a sticker, a picture gone: not', () => {
     bar({});
