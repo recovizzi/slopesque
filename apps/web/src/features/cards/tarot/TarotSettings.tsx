@@ -11,14 +11,14 @@ export const TAROT_BOT_LEVELS = [
 ];
 
 function TarotFields(p: GameSettingsProps) {
-  const { cards, host } = p;
+  const { cards, host, ack } = p;
   return (
     <>
       <Checkbox
         label="Revoir les plis gagnés (au survol)"
         checked={cards.showTricks}
         disabled={!host}
-        onChange={show => void request('tarot:tricks', { show })}
+        onChange={async show => ack(await request('tarot:tricks', { show }))}
       />
       <Note>Décoché, la partie est plus dure : personne ne peut revoir les plis déjà joués.</Note>
       <DealModeField {...p} />

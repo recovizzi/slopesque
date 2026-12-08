@@ -29,6 +29,16 @@ test("the Tarot's own settings after the common ones; a level chosen is sent as 
   expect(net.request).toHaveBeenCalledWith('cards:bots', { level: 'fort' });
 });
 
+test('« Revoir les plis gagnés » refused: the reason is said, as for every setting', async () => {
+  const fail = vi.fn();
+  useStore.setState({ fail });
+  net.request.mockResolvedValueOnce({ ok: false, error: "Seul l'hôte change les réglages." });
+  render(<CardsSettings />);
+  await userEvent.setup().click(screen.getByRole('checkbox', { name: 'Revoir les plis gagnés (au survol)' }));
+  expect(net.request).toHaveBeenCalledWith('tarot:tricks', { show: true });
+  await vi.waitFor(() => expect(fail).toHaveBeenCalledWith("Seul l'hôte change les réglages."));
+});
+
 test('the Trou du cul has none of its own', () => {
   useStore.setState({ room: room('tdc') });
   render(<CardsSettings />);
