@@ -6,7 +6,7 @@
 const OPEN = 'slp-apps:';
 const MEMORY = 'slp-app:';
 /** The development build only (never in the released one, __RELEASE__): « Bientôt » apps open as an empty shell, for
- *  the end-to-end tests of the rule of 5 while one app only is ready (design.md, decision 6). */
+ *  the tests of the rule of 5 (design.md, decision 6). */
 const TRY_SOON = 'slp-apps-try-soon';
 
 /** Whose apps: one server, one account ('' before both are known). */

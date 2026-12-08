@@ -10,7 +10,8 @@ import { SoundMenu } from './SoundMenu';
 import { useSound } from './store';
 
 export const HOVER_MS = 250;
-const speakerIcon = (volume: number, muted: boolean): IconName =>
+/** The speaker's icon: crossed when muted or at 0, one wave under 50 %, two above. */
+export const speakerIcon = (volume: number, muted: boolean): IconName =>
   muted || volume === 0 ? 'volumeOff' : volume < 50 ? 'volumeLow' : 'volume';
 
 /** Opened by hovering `ref` (after `openMs`), closed `HOVER_MS` after the pointer left it, on Escape or a click out. */

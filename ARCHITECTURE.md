@@ -382,7 +382,8 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             decks/ (Paquets de cartes, add-decks-app : la table des créations — cartes posées, lancées, rangées —,
             un jeu d'atouts et ses 22 cartes, le cadrage d'une image, un dos, un jeu de noms de robots — les pastilles de
             la table, `BotPills` — ; « Apparence des cartes » dans « Partie »)
-            browser/ (le Navigateur, une application : barre d'adresse, signets, suivi par webNavigation)
+            browser/ (le Navigateur, une application : barre d'adresse, signets, suivi par webNavigation, cartes flottantes
+            notices.ts, cadres refusés montrés quand même avec l'accès à tous les sites bypass.ts)
             sound/ (le son de l'extension, add-sound-player : store.ts — les sources, 3 s avant le lecteur, 20 s avant
             son départ, la plus récente —, bridge.ts — les cadres des sites par runtime.connect —, le lecteur de
             l'en-tête (SoundSlot, SoundPlayer, SoundMenu « Ce qui joue »), SoundSettings, memory.ts — le réglage gardé)
@@ -697,8 +698,8 @@ l'application.
 **Ouvrir Dessin d'ailleurs** : `features/apps/open.ts`. Une application déclare le type de sa demande en augmentant
 `AppRequests` (Dessin : `draw/app/request.ts`, `DrawRequest` — l'image, l'angle, le nom, `back`) ; `openApp(id,
 demande)` la met en attente **en mémoire** et lance l'application, qui la prend par `useAppRequest(id, prendre)` à son
-montage ou aussitôt. Le crayon de la visionneuse et « Modifier dans Dessin » du Texte riche l'utilisent (`openInDraw`) ;
-le Navigateur, Stickers et emoji et le Texte riche l'utilisent. Une demande peut porter un `ReturnPath`
+montage ou aussitôt. L'utilisent : la visionneuse et le Texte riche pour Dessin (`openInDraw`, son crayon et
+« Modifier dans Dessin »), le chat pour le Navigateur (un lien), Stickers et emoji, Propositions, le Texte riche. Une demande peut porter un `ReturnPath`
 (`label`, `icon`, `deliver(fichier)`) : la sortie mise en avant de la fenêtre d'export (« Répondre à Léa avec ce
 dessin », « Remplacer l'image du document »), gardée avec le projet que la demande a créé.
 
