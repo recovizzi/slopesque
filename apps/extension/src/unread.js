@@ -37,28 +37,44 @@ async function read() {
   return { device: /** @type {Device | null} */ (got[DEVICE]), seen: /** @type {Seen | null} */ (got[SEEN]) };
 }
 
+/** What to ask the server, or null when there is nothing to count: no account, no room, nothing seen in this room yet
+ *  (the panel never showed it), or the setting shows nothing whatever comes (« Désactivées »).
+ *  @param {Device | null} d @param {Seen | null} seen @param {import('@slopesque/shared/unread').NotifyMode} mode
+ *  @returns {{ url: string, body: { code: string, room: string, since: number } } | null} */
+export function unreadQuery(d, seen, mode) {
+  if (!d?.code || !d.server || !d.roomKey || seen?.room !== d.roomKey || mode === 'off') return null;
+  return { url: `${d.server.replace(/\/+$/, '')}/api/unread`, body: { code: d.code, room: d.roomKey, since: seen.id } };
+}
+
+/** The badge for the server's answer (none for a refusal or no answer); null when the panel saw more meanwhile (it
+ *  emptied the badge: the answer is stale).
+ *  @param {import('@slopesque/shared').UnreadResult | null} answer @param {Seen} asked @param {Seen | null} now
+ *  @param {import('@slopesque/shared/unread').NotifyMode} mode
+ *  @returns {{ count: number, tone: import('@slopesque/shared/unread').UnreadTone } | null} */
+export function answeredBadge(answer, asked, now, mode) {
+  if (now?.room !== asked.room || now.id !== asked.id) return null;
+  if (!answer?.ok) return { count: 0, tone: 'danger' };
+  const { count, mentions, inGame } = answer.value;
+  return unreadBadge({ count, mentions }, mode, inGame);
+}
+
 /** Asks the server, then shows the count under the setting. */
 async function poll() {
-  const { device: d, seen } = await read();
-  const mode = notifyMode(d?.notify); // an unknown value (another version's): the default
-  // nothing to count: no account, no room, nothing seen in this room yet (the panel never showed it), or the setting
-  // shows nothing whatever comes (« Désactivées »)
-  if (!d?.code || !d.server || !d.roomKey || seen?.room !== d.roomKey || mode === 'off') return show(0);
+  const { device, seen } = await read();
+  const mode = notifyMode(device?.notify); // an unknown value (another version's): the default
+  const query = unreadQuery(device, seen, mode);
+  if (!query || !seen) return show(0);
   try {
-    const r = await fetch(`${d.server.replace(/\/+$/, '')}/api/unread`, {
+    const r = await fetch(query.url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ code: d.code, room: d.roomKey, since: seen.id }),
+      body: JSON.stringify(query.body),
       signal: AbortSignal.timeout(10_000),
     });
     /** @type {import('@slopesque/shared').UnreadResult | null} */
     const answer = r.ok ? await r.json() : null;
-    const now = (await read()).seen;
-    if (now?.room !== seen.room || now.id !== seen.id) return; // the panel saw more meanwhile (it emptied the badge)
-    if (!answer?.ok) return show(0);
-    const { count, mentions, inGame } = answer.value;
-    const badge = unreadBadge({ count, mentions }, mode, inGame);
-    await show(badge.count, badge.tone);
+    const badge = answeredBadge(answer, seen, (await read()).seen, mode);
+    if (badge) await show(badge.count, badge.tone);
   } catch {
     await show(0); // the server stopped, no network, a timeout: no badge, and no error
   }
