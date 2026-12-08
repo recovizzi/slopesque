@@ -553,11 +553,33 @@ ajoutée à `app/styles.ts`, la scène branchée dans `app/Stage.tsx`, ses régl
 `app/settings/GameTab.tsx` (et lus par les autres joueurs dans `GameInfo.tsx`) ; pour une application, une ligne dans
 `apps/catalog.ts` et dans `apps/registry.ts`, ses mémoires dans son `memory.ts`.
 
-**Ajouter un jeu de cartes (interface)** : `features/cards/<jeu>/` — `<Jeu>Table` (sur les pièces communes de
-`cards/` : `TableHead` (un `StageHead` compact), `SeatPill` / `Seats`, `TableBadge` (un `Badge` aux couleurs de la table), `Hand`, `PlayingCard`, `TableCard`, `LeaveTableButton`, `WatchBar`, `PreDeal` (avant la donne), `ChoiceCard` / `ChoiceHand` (des cartes-boutons, demi-cartes de détail au survol) et `Stamp` (DEAL / CANCEL), `ChipFace` et les pièces à bascule de `TableToggles.tsx` (`ChipToggle`, `ChipStackToggle`, `TrumpToggle`) ; ses résultats en `ResultsPanel` / `ScoreRow` / `ResultSteps` / `HostNext` dans `TableResults` (au premier plan, enfant direct de `.cards-game` : couches de la table `--cg-z-*` dans `cards.css`), leurs mots dans `<jeu>/results.ts` ou `model.ts` (chaque nombre tiré du moteur), ses annonces en `Announce`),
-`<Jeu>Rules` (une `RulesModal` et ses `RulesSection`), `model.ts` (libellés et calculs, testés), ses annonces, et si besoin `<jeu>-step.tsx` (ses étapes dans la file des vues, avec les outils
-de `queue.ts`) ; puis une ligne dans `CardsStage.tsx` (la table, les règles) et, s'il a des étapes, dans
-`useCardsQueue.tsx`.
+**Ajouter un jeu de cartes (interface)** : il n'y a pas encore de registre des jeux côté web ; voici, honnêtement, tout
+ce qu'il faut toucher.
+
+1. Son dossier `features/cards/<jeu>/`, sur le patron des quatre jeux : `<Jeu>Table` (la table : `CardTable`, le
+   squelette commun — en-tête, places, pile et sa ligne, tapis, ma part, résultats —, `TableHead`), `<Jeu>Seats` (les
+   autres places : `Seats`, `SeatPill` — le retard, bord rouge et « Exclure ? », par `lateOf` et `onKick` —,
+   `TableBadge`), `<Jeu>Middle` ou `<Jeu>Pile` (le centre), `<Jeu>Me` (ma main, `Hand`, et ses boutons) et
+   `<Jeu>Watch` (le spectateur : `JoinBar` sur `JoinSeats`), `<Jeu>Results` (au premier plan : `TableResults`,
+   `ResultsPanel`, `ScoreRow`, `ResultSteps`, `HostNext`), `<Jeu>Card` (sa face sur `faces/` : `PlayingCard`,
+   `TrumpCard`), `<Jeu>Rules` (une `RulesModal`), `<Jeu>Announce` (ses annonces, `Announce`), `<Jeu>Settings` (ses
+   réglages, voir 4), `model.ts` (libellés et calculs, testés ; `plural`, `pluralS`, `fmt` de `cards/model.ts`),
+   `results.ts` (les mots des résultats, chaque nombre tiré du moteur) et, s'il a des étapes à lui, `<jeu>-step.tsx`
+   (avec les outils de `queue.ts`). Un jeu de levées prend les pièces de `Tricks.tsx` (`TurnLine`, `TrickCards`,
+   `WonPile`, `TricksView`, `trickClosed`). Pièces communes encore : `TableCard`, `LeaveTableButton`, `WatchBar`,
+   `ChoiceCard` / `ChoiceHand` et `Stamp`, `ChipFace` et `TableToggles.tsx`.
+2. `CardsStage.tsx` : sa vue choisie (`want`), sa table et ses props (`late`, `seats` = `joinSeats(…)`, `act`…), sa
+   ligne dans `waitNote(…)` (une donne sur la table) et dans la table des règles.
+3. Les animations : `cards-anim.ts` (`plays` : ses cartes posées dans l'ordre ; `sameDeal` : la même donne ; sinon pas
+   de vols), ses marques DOM dans `dom.ts` (sélecteurs `data-*` lus par les vols), et `useCardsQueue.tsx` pour ses
+   étapes ou ses annonces (comme la Coinche et le Hold'em).
+4. Ses réglages : `<Jeu>Settings.tsx` (`GameSettings` de `settings/fields.tsx` : ses champs, ses lignes lues par les
+   autres) et une ligne dans `GAME_SETTINGS` (`settings/CardsSettings.tsx`) ; son aide dans `GAME_HELP`
+   (`settings/texts.ts`).
+5. `cards/model.ts` : `preDealTitle` (avant la première donne ; `PreDeal.tsx` si son attente diffère).
+6. Hors de `cards/` : `features/apps/room-info.ts` (le nom du salon dans la bulle), `features/palmares/model.ts` (ses
+   colonnes et ses lignes), `features/activity-picker/kinds.ts` (sa description), `features/chat/commands/activity.ts`
+   (ses noms pour `/activity`), sa feuille dans `app/styles.ts`, et `testing/room.ts` (sa vue nulle).
 
 ## Le son (`openspec/changes/add-sound-player`)
 
