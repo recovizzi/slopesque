@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // The sites' frames in the panel (openspec add-sound-player, « Son des sites du Navigateur »; design.md decision 3):
-// only the ports of the panel's tab; each message validated; a named frame (`slp:web`) is the Navigateur's, a nested
+// only the ports of the panel's tab; each message validated; a named frame (`slp-web`) is the Navigateur's, a nested
 // one is linked by the frame tree, else by the origin of its direct frame; the commands and the master gain sent back;
 // a frame gone, or with nothing left to play or resume, its source gone at once.
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -45,8 +45,8 @@ describe('the bridge', () => {
       other = port(8, 3);
     b.connect(mine);
     b.connect(other);
-    mine.say(msg('slp:web', 0, 'https://site.test', { state: 'playing', audible: true }, 'Le tarot'));
-    other.say(msg('slp:web', 0, 'https://site.test', { state: 'playing', audible: true }));
+    mine.say(msg('slp-web', 0, 'https://site.test', { state: 'playing', audible: true }, 'Le tarot'));
+    other.say(msg('slp-web', 0, 'https://site.test', { state: 'playing', audible: true }));
     await settle();
     // never disconnected: port.disconnect() would close the channel for the panel of its tab too, without telling it
     expect(other.disconnect).not.toHaveBeenCalled();
@@ -68,7 +68,7 @@ describe('the bridge', () => {
       { type: 'command', command: 'pause' },
       { type: 'command', command: 'play' },
     ]);
-    mine.say(msg('slp:web', 0, 'https://site.test', { state: 'paused', audible: false }));
+    mine.say(msg('slp-web', 0, 'https://site.test', { state: 'paused', audible: false }));
     await settle();
     expect(S().sources[0]?.state).toBe('paused');
     S().setVolume(100);
@@ -82,13 +82,13 @@ describe('the bridge', () => {
     const b = createBridge({ tab: Promise.resolve(1), parentOf: async () => null });
     const p = port(1, 4);
     b.connect(p);
-    p.say(msg('slp:web', 0, 'https://a.test', { state: 'paused', audible: false }));
+    p.say(msg('slp-web', 0, 'https://a.test', { state: 'paused', audible: false }));
     await settle();
     expect(S().sources.map(s => s.id)).toEqual(['frame:doc-4']);
-    p.say(msg('slp:web', 0, 'https://a.test', null, 'Une autre page'));
+    p.say(msg('slp-web', 0, 'https://a.test', null, 'Une autre page'));
     await settle();
     expect(S().sources).toEqual([]);
-    p.say(msg('slp:web', 0, 'https://a.test', { state: 'playing', audible: true }, 'Une autre vidéo'));
+    p.say(msg('slp-web', 0, 'https://a.test', { state: 'playing', audible: true }, 'Une autre vidéo'));
     await settle();
     expect(S().sources.map(s => [s.title, s.state])).toEqual([['Une autre vidéo', 'playing']]);
     p.close();
@@ -100,7 +100,7 @@ describe('the bridge', () => {
     const old = port(1, 4, 'same'),
       again = port(1, 4, 'same');
     b.connect(old);
-    old.say(msg('slp:web', 0, 'https://a.test', { state: 'playing', audible: true }));
+    old.say(msg('slp-web', 0, 'https://a.test', { state: 'playing', audible: true }));
     await settle();
     b.connect(again);
     await settle();
@@ -108,10 +108,10 @@ describe('the bridge', () => {
     expect(again.sent).toEqual([{ type: 'command', command: 'pause' }]);
     old.close();
     expect(S().sources.map(s => [s.id, s.state])).toEqual([['frame:same', 'playing']]);
-    again.say(msg('slp:web', 0, 'https://a.test', null));
+    again.say(msg('slp-web', 0, 'https://a.test', null));
     await settle();
     expect(S().sources).toEqual([]);
-    again.say(msg('slp:web', 0, 'https://a.test', { state: 'paused', audible: false }));
+    again.say(msg('slp-web', 0, 'https://a.test', { state: 'paused', audible: false }));
     await settle();
     again.close();
     expect(S().sources).toEqual([]);
@@ -123,7 +123,7 @@ describe('the bridge', () => {
     const b = createBridge({ tab: new Promise<number>(r => (known = r)), parentOf: async () => null });
     const p = port(1, 4);
     b.connect(p);
-    p.say(msg('slp:web', 0, 'https://a.test', { state: 'playing', audible: true }));
+    p.say(msg('slp-web', 0, 'https://a.test', { state: 'playing', audible: true }));
     p.close();
     known(1);
     await settle();
@@ -136,8 +136,8 @@ describe('the bridge', () => {
     const b = createBridge({ tab: Promise.resolve(1), parentOf: async () => null });
     const p = port(1, 4);
     b.connect(p);
-    p.say({ ...msg('slp:web', 0, 'https://a.test', { state: 'loud', audible: true }) });
-    p.say({ ...msg('slp:web', 0, 'https://a.test', null) });
+    p.say({ ...msg('slp-web', 0, 'https://a.test', { state: 'loud', audible: true }) });
+    p.say({ ...msg('slp-web', 0, 'https://a.test', null) });
     await settle();
     expect(S().sources).toEqual([]);
   });
@@ -150,7 +150,7 @@ describe('the bridge', () => {
       chat = port(1, 12),
       chatNested = port(1, 13);
     for (const p of [top, nested, chat, chatNested]) b.connect(p);
-    top.say(msg('slp:web', 0, 'https://site.test', null));
+    top.say(msg('slp-web', 0, 'https://site.test', null));
     chat.say(msg(null, 0, 'https://www.youtube-nocookie.com', { state: 'playing', audible: true }));
     await settle();
     nested.say(msg(null, 2, 'https://site.test', { state: 'playing', audible: true }));
@@ -164,7 +164,7 @@ describe('the bridge', () => {
       nested2 = port(2, 9, 'd9');
     b2.connect(top2);
     b2.connect(nested2);
-    top2.say(msg('slp:web', 0, 'https://site.test', null));
+    top2.say(msg('slp-web', 0, 'https://site.test', null));
     await settle();
     nested2.say(msg(null, 1, 'https://site.test', { state: 'paused', audible: false }));
     await settle();

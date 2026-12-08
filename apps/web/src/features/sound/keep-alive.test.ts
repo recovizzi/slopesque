@@ -70,13 +70,13 @@ describe('told to the panel', () => {
     stop();
     S().registerSource(source('c'));
     expect(sent.map(m => m.media)).toEqual(['playing', 'held', 'none']);
-    expect(sent[0]).toEqual({ scd: 'media', media: 'playing' });
+    expect(sent[0]).toEqual({ type: 'slp-panel-media', media: 'playing' });
   });
 
   test('a source already there at the start: said at once', () => {
     S().registerSource(source('a', { state: 'paused', audible: false }));
     const sent: PanelMediaMessage[] = [];
     reportToPanel(m => sent.push(m))();
-    expect(sent).toEqual([{ scd: 'media', media: 'held' }]);
+    expect(sent).toEqual([{ type: 'slp-panel-media', media: 'held' }]);
   });
 });

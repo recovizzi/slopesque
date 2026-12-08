@@ -3,11 +3,11 @@
 // the extension's APIs) in a rounded card with an outer shadow, resizable by its bottom corners (size kept in
 // chrome.storage.local.panelSize). Shared by panel.js (the icon, the shortcut) and panel-auto.js (« Rester ouvert sur
 // toutes les pages »): one panel per page, in the extension's isolated world.
-// Kept alive by its sound (openspec keep-panel-alive): the app says what its player holds (`{ scd: 'media' }`); closed
-// while it holds a source, the panel is hidden (display:none: nothing on screen, the keyboard and the clicks back to the
-// page) instead of unloaded, for as long as the rule says (panelLife, @slopesque/shared/panel-wire), and shown again
-// as it was by the next open. Hidden or shown again, the app and the service worker (the note on the icon) are told
-// over the extension's messaging, which no page can write.
+// Kept alive by its sound (openspec keep-panel-alive): the app says what its player holds
+// (`{ type: 'slp-panel-media' }`); closed while it holds a source, the panel is hidden (display:none: nothing on
+// screen, the keyboard and the clicks back to the page) instead of unloaded, for as long as the rule says (panelLife,
+// @slopesque/shared/panel-wire), and shown again as it was by the next open. Hidden or shown again, the app and the
+// service worker (the note on the icon) are told over the extension's messaging, which no page can write.
 /* global __SLP_DEV__ -- replaced at build time (tools/build.mjs), declared in globals.d.ts */
 import {
   DEV_KEEP_ALIVE_KEY,

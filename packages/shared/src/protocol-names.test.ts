@@ -49,8 +49,6 @@ const FROZEN_INTENT_FIELDS = new Set(['doc']);
 const FROZEN_INTENTS = new Set(['holdem:act', 'coinche:bid', 'tarot:bid']);
 
 /** The names that still break the convention, until their domain's rename (emptied by update-wire-names, phase B). */
-const pending = (what: string, names: string) => names.split(' ').map(n => `${what} ${n}`);
-const PENDING = new Set<string>([...pending('message', 'slp-panel close ready state'), ...pending('frame', 'slp:')]);
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const words = (name: string) => name.split(/(?=[A-Z])/).map(w => w.toLowerCase());
@@ -231,8 +229,8 @@ function messageProblems(): Problem[] {
   return all;
 }
 
-/** The problems, each « name: rule (where) », less the pending ones. */
-const open = (all: Problem[]) => all.filter(([k]) => !PENDING.has(k)).map(([k, rule]) => `${k}: ${rule}`);
+/** The problems, each « name: rule (where) ». */
+const open = (all: Problem[]) => all.map(([k, rule]) => `${k}: ${rule}`);
 
 describe('the wire names (update-wire-names)', () => {
   it('names each intent domain:verb[-complement], from the lists', () => {
@@ -258,16 +256,28 @@ describe('the wire names (update-wire-names)', () => {
     expect(open(messageProblems())).toEqual([]);
   });
 
-  it('keeps no pending name that conforms or is gone', () => {
-    const found = new Set(
-      [
-        ...intentNameProblems(),
-        ...intentFieldProblems(),
-        ...viewFieldProblems(),
-        ...eventProblems(),
-        ...messageProblems(),
-      ].map(([k]) => k),
-    );
-    expect([...PENDING].filter(k => !found.has(k))).toEqual([]);
-  }, 60_000);
+  it('fails the former names, each with its rule', () => {
+    const cases: [string, boolean][] = [
+      ['pics', false],
+      ['hostEdge', false],
+      ['isOpen', false],
+      ['show_tricks', false],
+      ['of', true],
+      ['players', true],
+      ['frames', true],
+      ['retryMs', true],
+      ['frameCount', true],
+    ];
+    expect(cases.map(([name, number]) => fieldProblem(name, number))).toEqual([
+      'abbreviation « pics » (2.5)',
+      null, // a word of the language, renamed for its meaning (A4-102): no rule can tell it
+      'a boolean without is/has (2.6)',
+      'camelCase (2.5)',
+      'abbreviation or bare word « of » (2.5)',
+      'a number named as a list (2.8)',
+      'a number named as a list (2.8)',
+      null,
+      null,
+    ]);
+  });
 });

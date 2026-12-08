@@ -37,7 +37,7 @@
   `player`…) ; Roulette (`Wheel.Spin` : `startAngle`) ; table de cartes ; Paquets. Les propriétés TypeScript des
   tables (`quickReaction: text('quick')`, `bordered: boolean('edge')`, `mirrored: boolean('mirror')`) ; l'instantané
   des vues
-- [ ] 4.4 [shared, extension, web, server] Les messages de la table 3.4 : `panel-wire.ts` (`slp-panel-close`,
+- [x] 4.4 [shared, extension, web, server] Les messages de la table 3.4 : `panel-wire.ts` (`slp-panel-close`,
   `slp-panel-media`, `slp-panel-state`), `panel-core.js`, `kept-icon.js`, `features/sound/keep-alive.ts` ;
   `youtube-player.ts` (`slp-youtube-*`, `YOUTUBE_MARK` retiré), la page `/embed/youtube.js` du serveur et le lecteur du
   chat ; `FRAME_NAME_PREFIX` (`slp-`), `media-bridge.js` et les cadres nommés par le panneau ; leurs tests

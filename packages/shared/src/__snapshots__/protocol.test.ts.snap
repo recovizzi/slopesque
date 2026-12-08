@@ -72,7 +72,6 @@ exports[`protocol registry > exports the pinned runtime names 1`] = `
   "TRUMP_CARDS",
   "UNREAD_CAP",
   "YOUTUBE_ID",
-  "YOUTUBE_MARK",
   "YOUTUBE_SCRIPT_PATH",
   "YOUTUBE_VOLUME_PARAM",
   "activeIds",
@@ -402,7 +401,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
     "confetti": 3,
     "firework": 3,
   },
-  "FRAME_NAME_PREFIX": "slp:",
+  "FRAME_NAME_PREFIX": "slp-",
   "GIF_FAVORITES_MAX": 200,
   "HOLDEM_EVERY": [
     5,
@@ -555,7 +554,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
     "hammer",
   ],
   "PANEL_CLOSE": {
-    "scd": "close",
+    "type": "slp-panel-close",
   },
   "PANEL_MEDIA": [
     "playing",
@@ -563,7 +562,7 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
     "none",
   ],
   "PANEL_PARAM": "panel",
-  "PANEL_STATE": "slp-panel",
+  "PANEL_STATE": "slp-panel-state",
   "POLL_DURATIONS": [
     180,
     300,
@@ -636,7 +635,6 @@ exports[`protocol registry > has the pinned protocol version and constants 1`] =
   "TRUMP_CARDS": 22,
   "UNREAD_CAP": 10,
   "YOUTUBE_ID": /\\^\\[\\\\w-\\]\\{11\\}\\$/,
-  "YOUTUBE_MARK": "yt",
   "YOUTUBE_SCRIPT_PATH": "/embed/youtube.js",
   "YOUTUBE_VOLUME_PARAM": "volume",
 }

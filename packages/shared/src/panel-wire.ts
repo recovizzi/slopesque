@@ -10,22 +10,22 @@ export type PanelMedia = (typeof PANEL_MEDIA)[number];
 export const isPanelMedia = (v: unknown): v is PanelMedia => PANEL_MEDIA.includes(v as PanelMedia);
 
 /** The app → its panel (window.postMessage to the parent; the panel checks the message's source: only its own frame
- *  is heard). `close`: the app asks to be closed (✕, Échap); `media`: what its player holds. */
+ *  is heard). `slp-panel-close`: the app asks to be closed (✕, Échap); `slp-panel-media`: what its player holds. */
 export interface PanelCloseMessage {
-  scd: 'close';
+  type: 'slp-panel-close';
 }
 export interface PanelMediaMessage {
-  scd: 'media';
+  type: 'slp-panel-media';
   media: PanelMedia;
 }
 export type PanelMessage = PanelCloseMessage | PanelMediaMessage;
-export const PANEL_CLOSE: PanelCloseMessage = { scd: 'close' };
+export const PANEL_CLOSE: PanelCloseMessage = { type: 'slp-panel-close' };
 export const isPanelClose = (m: unknown): m is PanelCloseMessage =>
-  typeof m === 'object' && m !== null && (m as Partial<PanelMessage>).scd === 'close';
+  typeof m === 'object' && m !== null && (m as Partial<PanelMessage>).type === 'slp-panel-close';
 export const isPanelMediaMessage = (m: unknown): m is PanelMediaMessage =>
   typeof m === 'object' &&
   m !== null &&
-  (m as Partial<PanelMediaMessage>).scd === 'media' &&
+  (m as Partial<PanelMediaMessage>).type === 'slp-panel-media' &&
   isPanelMedia((m as Partial<PanelMediaMessage>).media);
 
 /** The device's storage shared by the app, the panel's scripts and the service worker (chrome.storage.local): the
@@ -49,7 +49,7 @@ export const TOGGLE_COMMAND = 'toggle-panel';
 
 /** The panel → its app and the service worker (chrome.runtime.sendMessage: no page can write it). `panel`: the id the
  *  panel gave its frame in its address (`&panel=`), `kept`: hidden and kept alive by the sound (false: shown). */
-export const PANEL_STATE = 'slp-panel';
+export const PANEL_STATE = 'slp-panel-state';
 export interface PanelStateMessage {
   type: typeof PANEL_STATE;
   panel: string;
