@@ -73,7 +73,7 @@ function applyCustom() {
   if (picker) picker.customEmoji = custom.map(c => ({ name: c.name, shortcodes: [c.name], url: c.url }));
 }
 
-/** The theme of the panel (its colours: features/chat/emoji.css). */
+/** The theme of the panel (its colours: features/pickers/emoji.css). */
 export function setPickerTheme(isDark: boolean) {
   dark = isDark;
   applyTheme();
