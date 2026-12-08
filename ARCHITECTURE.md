@@ -409,7 +409,7 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             obligatoire, usage des images envoyées, mentions spéciales, mots ; TEXT_PROFILE) et son contrat (types.ts :
             DraftStore — où l'hôte garde le brouillon —, l'action de l'hôte, un bandeau, la poignée DocEditorHandle
             final/reason/clear/flush/isBlank) ; nœuds, barre verticale, médias, suggestions @ et :, tableaux (vue, barre,
-            création, collage coupé), pied et bandeau génériques ; le salon lu par le seul room.ts ; il n'importe
+            création, collage coupé), pied et bandeau génériques ; le salon donné par l'hôte (prop `room`, editor/room.ts ; `useRoomForEditor` côté hôte), ses choix propres à chaque éditeur (picks.tsx) ; il n'importe
             aucun hôte et ne lit que ce que `EDITOR_MAY` liste : scripts/richtext-boundaries.mjs —, app/ — l'application, hôte de l'éditeur : RichTextApp
             (brouillon en mémoire `text`, doc:post / doc:edit), open.ts (mise de côté, modification de 15 min) —,
             reader/ — le lecteur par sources : registerReaderSource / openReader (une source rend son document dans
@@ -425,7 +425,7 @@ features/   une fonctionnalité = ses composants + ses styles + sa logique pure 
             le pointeur), store.ts (la liste partagée entre l'application et le lecteur), open.ts (`openApp('proposals',
             { open | edit })`) ; le direct : l'évènement `proposal` de net.ts passe par app/proposal-live.ts ; la ligne
             du chat : chat/messages/ProposalLine.tsx)
-lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), mentions (mentions.ts), textes (text.ts), routes des images (media-url.ts), les messages lus par leur donnée (message-data.ts), durées (time.ts), liens, emoji, appareil,
+lib/        fonctions partagées, sans vue : texte en segments (rich-text.ts), mentions (mentions.ts), textes (text.ts), tailles de fichier (bytes.ts), routes des images (media-url.ts), les messages lus par leur donnée (message-data.ts), durées (time.ts), liens, emoji, appareil,
             caches, géométrie, IndexedDB (idb.ts : notre enveloppe à promesses), sortie du son du panneau (sound-output.ts : un AudioContext partagé, le gain général),
             messages non lus (unread.ts : ce que le panneau décide ; la règle des pastilles — compte,
             mentions, réglage, ton — est celle de @slopesque/shared, partagée avec la bulle de l'icône)
