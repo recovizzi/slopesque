@@ -189,7 +189,7 @@ export type CreditMessageData = {
 export type DealMode = (typeof DEAL_MODES)[number];
 
 export interface DeckCard extends CardPicture {
-    media: string;
+    mediaId: string;
     large: string;
     animated: boolean;
     bytes: number;
@@ -202,9 +202,9 @@ export interface DeckView {
     kind: DeckKind;
     name: string;
     /** A back: a white edge around its picture. */
-    edge: boolean;
+    bordered: boolean;
     /** A back: its top half turned over at the bottom. */
-    mirror: boolean;
+    mirrored: boolean;
     /** « 0 » … « 21 » (a back: « 0 ») → its picture; a card without one keeps the Classique look. */
     cards: Record<string, DeckCard>;
     /** A set of robots' names: its 10 names in their order (null: another kind). */
@@ -612,8 +612,8 @@ export interface RoomDeckView {
     name: string;
     /** Its creator (a member of the room). */
     owner: string;
-    edge: boolean;
-    mirror: boolean;
+    bordered: boolean;
+    mirrored: boolean;
     cards: Record<string, CardPicture>;
     /** A set of robots' names: its 10 names (null: another kind). */
     names: string[] | null;

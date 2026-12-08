@@ -99,7 +99,7 @@ export function SetEditor({ design, narrow, full, onBack, onDelete }: Props) {
             node: <TrumpCard n={c} art={design.cards[String(c)]} />,
           }))}
           onOpen={id => setFrame(Number(id))}
-          onSwap={(a, b) => void change('deck:swap', { id: design.id, a: Number(a), b: Number(b) })}
+          onSwap={(a, b) => void change('deck:swap', { id: design.id, first: Number(a), second: Number(b) })}
         >
           {over && (
             <div className="dk-drop">

@@ -220,8 +220,8 @@ export const cardDesigns = pgTable(
       .references(() => accounts.id, { onDelete: 'cascade' }),
     kind: text('kind').notNull(),
     name: text('name').notNull(),
-    edge: boolean('edge').notNull().default(true),
-    mirror: boolean('mirror').notNull().default(false),
+    bordered: boolean('edge').notNull().default(true),
+    mirrored: boolean('mirror').notNull().default(false),
     /** A set of robots' names (kind « bots »): its 10 names, in their order; null for the other kinds. */
     names: jsonb('names').$type<string[]>(),
     createdAt: at('created_at'),

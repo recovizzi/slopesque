@@ -20,7 +20,7 @@ export const tableOf = (m: MediaRow, url: (id: string) => string): CardPicture =
 /** A card of my creation (the app): its versions, whether it moves, its weight on the server. */
 export const cardOf = (m: MediaRow, url: (id: string) => string): DeckCard => ({
   ...tableOf(m, url),
-  media: m.id,
+  mediaId: m.id,
   large: m.fullKey ? `${url(m.id)}/full` : url(m.id),
   animated: m.animated,
   bytes: m.bytes + (m.fullBytes ?? 0) + (m.stillBytes ?? 0),

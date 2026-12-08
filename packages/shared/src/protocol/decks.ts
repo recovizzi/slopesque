@@ -33,7 +33,7 @@ export interface CardPicture {
 /** A card of one of my creations (the app): its picture, its large version, its weight on the server (all its
  *  versions). */
 export interface DeckCard extends CardPicture {
-  media: string;
+  mediaId: string;
   large: string;
   animated: boolean;
   bytes: number;
@@ -44,9 +44,9 @@ export interface DeckView {
   kind: DeckKind;
   name: string;
   /** A back: a white edge around its picture. */
-  edge: boolean;
+  bordered: boolean;
   /** A back: its top half turned over at the bottom. */
-  mirror: boolean;
+  mirrored: boolean;
   /** « 0 » … « 21 » (a back: « 0 ») → its picture; a card without one keeps the Classique look. */
   cards: Record<string, DeckCard>;
   /** A set of robots' names: its 10 names in their order (null: another kind). */
@@ -61,8 +61,8 @@ export interface RoomDeckView {
   name: string;
   /** Its creator (a member of the room). */
   owner: string;
-  edge: boolean;
-  mirror: boolean;
+  bordered: boolean;
+  mirrored: boolean;
   cards: Record<string, CardPicture>;
   /** A set of robots' names: its 10 names (null: another kind). */
   names: string[] | null;
@@ -110,15 +110,15 @@ export const decksIntents = {
   'deck:create': z.object({
     kind: z.enum(DECK_KINDS),
     name,
-    back: z.object({ mediaId: uuid, edge: z.boolean(), mirror: z.boolean() }).nullable(),
+    back: z.object({ mediaId: uuid, bordered: z.boolean(), mirrored: z.boolean() }).nullable(),
     names: names.nullable(),
   }),
   'deck:rename': z.object({ id: uuid, name }),
   /** A card's picture (an upload of `deck:get-ticket`), or the Classique look again (null). */
   'deck:set-card': z.object({ id: uuid, card, mediaId: uuid.nullable() }),
   /** Two cards of a trump set swap their pictures. */
-  'deck:swap': z.object({ id: uuid, a: card, b: card }),
-  'deck:set-back': z.object({ id: uuid, edge: z.boolean(), mirror: z.boolean() }),
+  'deck:swap': z.object({ id: uuid, first: card, second: card }),
+  'deck:set-back': z.object({ id: uuid, bordered: z.boolean(), mirrored: z.boolean() }),
   /** A set of robots' names: its 10 names, in their order. */
   'deck:set-names': z.object({ id: uuid, names }),
   'deck:duplicate': z.object({ id: uuid }),
@@ -129,7 +129,7 @@ export const decksIntents = {
   /** The creations the host may choose in the room: its current members'. */
   'deck:list-room': z.object({}),
   /** The host: the table's trumps or back (null: Classique), from the next deal. */
-  'cards:set-look': z.object({ kind: z.enum(DECK_KINDS), id: uuid.nullable() }),
+  'cards:set-look': z.object({ kind: z.enum(DECK_KINDS), deck: uuid.nullable() }),
 } as const;
 
 export interface DecksResults {

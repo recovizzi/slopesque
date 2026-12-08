@@ -85,7 +85,7 @@ export class DecksService {
     owner: string,
     kind: DeckKind,
     name: string,
-    back: { mediaId: string; edge: boolean; mirror: boolean } | null,
+    back: { mediaId: string; bordered: boolean; mirrored: boolean } | null,
     names: readonly string[] | null = null,
   ): Promise<DeckView> {
     if (kind === 'back' && !back) throw new UserError('Un dos a besoin d’une image.');
@@ -93,7 +93,7 @@ export class DecksService {
     const kept = kind === 'bots' ? botNames(names!) : null;
     const picture = kind === 'back' && back ? await this.media.picture(back.mediaId, 'card') : null;
     const id = await this.insertWithinLimit(
-      { ownerId: owner, kind, name, edge: back?.edge ?? true, mirror: back?.mirror ?? false, names: kept },
+      { ownerId: owner, kind, name, bordered: back?.bordered ?? true, mirrored: back?.mirrored ?? false, names: kept },
       async (tx, designId) => {
         if (picture) await tx.insert(cardDesignCards).values({ designId, card: 0, mediaId: picture.id });
       },
@@ -154,10 +154,10 @@ export class DecksService {
   }
 
   /** A back's options. */
-  async back(owner: string, id: string, edge: boolean, mirror: boolean) {
+  async back(owner: string, id: string, bordered: boolean, mirrored: boolean) {
     const d = await this.mine(owner, id);
     if (d.kind !== 'back') throw new UserError('Seul un dos a ces options.');
-    await this.touch(id, { edge, mirror });
+    await this.touch(id, { bordered, mirrored });
     return this.get(owner, id);
   }
 
@@ -174,7 +174,7 @@ export class DecksService {
     const d = await this.mine(owner, id);
     const name = `${d.name.slice(0, 24)} (copie)`;
     const copy = await this.insertWithinLimit(
-      { ownerId: owner, kind: d.kind, name, edge: d.edge, mirror: d.mirror, names: d.names },
+      { ownerId: owner, kind: d.kind, name, bordered: d.bordered, mirrored: d.mirrored, names: d.names },
       async (tx, designId) => {
         const cards = await tx.select().from(cardDesignCards).where(eq(cardDesignCards.designId, id));
         if (cards.length)
@@ -228,8 +228,8 @@ export class DecksService {
       id: d.id,
       kind: d.kind as DeckKind,
       name: d.name,
-      edge: d.edge,
-      mirror: d.mirror,
+      bordered: d.bordered,
+      mirrored: d.mirrored,
       cards: Object.fromEntries(
         pictures.filter(p => p.card >= 0 && p.card < TRUMP_CARDS).map(p => [String(p.card), cardOf(p.m, url)]),
       ),
@@ -248,7 +248,7 @@ export class DecksService {
     if (!d || d.ownerId !== owner) throw new UserError(GONE);
     return d;
   }
-  private async touch(id: string, set: Partial<Pick<DesignRow, 'name' | 'edge' | 'mirror' | 'names'>> = {}) {
+  private async touch(id: string, set: Partial<Pick<DesignRow, 'name' | 'bordered' | 'mirrored' | 'names'>> = {}) {
     await this.db
       .update(cardDesigns)
       .set({ ...set, updatedAt: new Date() })

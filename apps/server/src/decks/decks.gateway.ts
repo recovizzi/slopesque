@@ -40,12 +40,12 @@ export class DecksGateway {
 
   @SubscribeMessage('deck:swap')
   swap(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('deck:swap', b, v => this.decks.swap(this.me(s), v.id, v.a, v.b));
+    return this.intents.run('deck:swap', b, v => this.decks.swap(this.me(s), v.id, v.first, v.second));
   }
 
   @SubscribeMessage('deck:set-back')
   back(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.run('deck:set-back', b, v => this.decks.back(this.me(s), v.id, v.edge, v.mirror));
+    return this.intents.run('deck:set-back', b, v => this.decks.back(this.me(s), v.id, v.bordered, v.mirrored));
   }
 
   @SubscribeMessage('deck:set-names')

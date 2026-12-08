@@ -64,7 +64,7 @@ export function BackFace({
   picture,
   className,
 }: {
-  back: Pick<RoomDeckView, 'edge' | 'mirror' | 'cards'> | null;
+  back: Pick<RoomDeckView, 'bordered' | 'mirrored' | 'cards'> | null;
   /** Its picture drawn another way (the app's framing): over the whole card, as the stored one. */
   picture?: ReactNode;
   className?: string;
@@ -79,7 +79,7 @@ export function BackFace({
         <path className="cbk-l" d="M6 6L54 78M54 6L6 78M30 6V78M6 42H54" />
       </svg>
     );
-  const pad = back.edge ? 3.2 : 0.75,
+  const pad = back.bordered ? 3.2 : 0.75,
     w = 60 - 2 * pad,
     h = 84 - 2 * pad;
   const img = picture ?? (art && <ArtImage art={art} x={0} y={0} w={60} h={84} />);
@@ -87,7 +87,7 @@ export function BackFace({
     <svg className={cls('card-svg back has-art', className)} viewBox="0 0 60 84" aria-hidden="true">
       <defs>
         <clipPath id={`${uid}-c`}>
-          <rect x={pad} y={pad} width={w} height={h} rx={back.edge ? 4.5 : 7} />
+          <rect x={pad} y={pad} width={w} height={h} rx={back.bordered ? 4.5 : 7} />
         </clipPath>
         <clipPath id={`${uid}-h`}>
           <rect x="0" y="0" width="60" height="42" />
@@ -95,7 +95,7 @@ export function BackFace({
       </defs>
       <rect className="cbk-paper" x=".75" y=".75" width="58.5" height="82.5" rx="7" />
       <g clipPath={`url(#${uid}-c)`}>
-        {back.mirror ? (
+        {back.mirrored ? (
           <>
             <g clipPath={`url(#${uid}-h)`}>{img}</g>
             <g transform="rotate(180 30 42)" clipPath={`url(#${uid}-h)`}>

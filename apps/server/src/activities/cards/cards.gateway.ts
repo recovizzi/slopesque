@@ -18,7 +18,7 @@ export class CardsGateway {
 
   @SubscribeMessage('cards:set-look')
   chooseLook(@ConnectedSocket() s: AppSocket, @MessageBody() b: unknown) {
-    return this.intents.inRoom(s, 'cards:set-look', b, (v, rt, me) => this.look.choose(rt, me.id, v.kind, v.id));
+    return this.intents.inRoom(s, 'cards:set-look', b, (v, rt, me) => this.look.choose(rt, me.id, v.kind, v.deck));
   }
 
   @SubscribeMessage('cards:deal')

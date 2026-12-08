@@ -35,7 +35,7 @@ const { useDecks } = await import('./store');
 const { DecksApp } = await import('./DecksApp');
 const { DeckChoices, DeckInfo } = await import('./DeckChoices');
 
-const pic = { src: '/media/p', still: null, media: 'p', large: '/media/p/full', animated: false, bytes: 5000 };
+const pic = { src: '/media/p', still: null, mediaId: 'p', large: '/media/p/full', animated: false, bytes: 5000 };
 function deck(id: string, name: string, kind: DeckView['kind'] = 'trumps', n = 3): DeckView {
   const cards =
     kind === 'bots'
@@ -45,7 +45,7 @@ function deck(id: string, name: string, kind: DeckView['kind'] = 'trumps', n = 3
     kind === 'bots'
       ? ['Barbe-Noire', 'Jack', 'Morgan', 'Anne', 'Kidd', 'Drake', 'Flint', 'Silver', 'Read', 'Teach']
       : null;
-  return { id, kind, name, edge: true, mirror: false, cards, names, createdAt: 1, updatedAt: 1 };
+  return { id, kind, name, bordered: true, mirrored: false, cards, names, createdAt: 1, updatedAt: 1 };
 }
 
 beforeEach(() => {
@@ -146,7 +146,7 @@ describe('« Apparence des cartes »', () => {
         .map(o => o.getAttribute('aria-label')),
     ).toEqual(['Classique', 'Jardin, de Léa : 3 cartes sur 22 illustrées']);
     await userEvent.click(within(list).getByRole('option', { name: 'Classique' }));
-    expect(calls).toContainEqual(['cards:set-look', { kind: 'trumps', id: null }]);
+    expect(calls).toContainEqual(['cards:set-look', { kind: 'trumps', deck: null }]);
     expect(screen.getByRole('button', { name: 'Dos des cartes : Classique' })).toBeTruthy();
   });
   test('the host: the robots’ names, Classique first, a set’s ten names in its option', async () => {
@@ -161,7 +161,7 @@ describe('« Apparence des cartes »', () => {
     expect(within(options[1]!).getByText('Léa')).toBeTruthy();
     expect(within(options[1]!).getAllByText('Teach').length).toBeGreaterThan(0);
     await userEvent.click(options[1]!);
-    expect(calls).toContainEqual(['cards:set-look', { kind: 'bots', id: 'p' }]);
+    expect(calls).toContainEqual(['cards:set-look', { kind: 'bots', deck: 'p' }]);
   });
   test('the others: the choice read only', async () => {
     render(<DeckInfo game="tarot" />);

@@ -35,13 +35,13 @@ const { useStore } = await import('../../app/store');
 const { FrameSheet } = await import('./FrameSheet');
 const { BackEditor } = await import('./BackEditor');
 
-const pic = { src: '/media/p', still: null, media: 'p', large: '/media/p/full', animated: false, bytes: 5000 };
+const pic = { src: '/media/p', still: null, mediaId: 'p', large: '/media/p/full', animated: false, bytes: 5000 };
 const set: DeckView = {
   id: 's',
   kind: 'trumps',
   name: 'Ciel',
-  edge: true,
-  mirror: false,
+  bordered: true,
+  mirrored: false,
   cards: { '7': pic },
   names: null,
   createdAt: 1,
