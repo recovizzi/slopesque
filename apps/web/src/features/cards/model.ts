@@ -91,10 +91,12 @@ export const lateOf = (late: Late | null, id: string): SeatLate =>
   late?.seat === id ? { lateSecs: late.secs, lateVote: late.vote } : { lateSecs: null, lateVote: false };
 
 /** What a table can ask (CardsStage answers): an intent to the server (its refusal shown under the table), take a
- *  seat (a full table: said on the button), propose a kick, open the rules. */
+ *  seat (a full table: said on the button), leave it, deal, propose a kick, open the rules. */
 export interface TableActions {
   send: <N extends IntentName>(name: N, ...body: IntentArgs<N>) => void;
   join: () => void;
+  leave: () => void;
+  deal: () => void;
   kick: () => void;
   rules: () => void;
 }

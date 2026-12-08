@@ -10,6 +10,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import type { CardsView } from '@slopesque/shared';
 import { launch, painted, wait } from '../cards-anim';
+import { betAt, betChips, boardCard, DECK, holeAt, POT, POT_CHIPS, seatAt } from '../dom';
 import { CardBack } from '../PlayingCard';
 import { Chips } from './Chips';
 
@@ -60,11 +61,9 @@ function fly(
 function places(box: HTMLElement, v: View) {
   const r = (sel: string) => box.querySelector(sel)?.getBoundingClientRect() ?? null;
   return {
-    seat: Object.fromEntries(v.seats.map(s => [s, r(`[data-seat="${CSS.escape(s)}"]`)])),
-    bet: Object.fromEntries(
-      v.seats.map(s => [s, r(`[data-bet="${CSS.escape(s)}"] .hd-chips`) ?? r(`[data-bet="${CSS.escape(s)}"]`)]),
-    ),
-    pot: r('[data-pot]'),
+    seat: Object.fromEntries(v.seats.map(s => [s, r(seatAt(s))])),
+    bet: Object.fromEntries(v.seats.map(s => [s, r(betChips(s)) ?? r(betAt(s))])),
+    pot: r(POT),
   };
 }
 
@@ -72,7 +71,6 @@ interface Plan {
   hide: string[]; // what stays hidden until its flight lands
   run: (box: HTMLElement, show: (sel: string) => void) => Promise<void>;
 }
-const q = (s: string) => CSS.escape(s);
 
 /** What flies between two views of the same game (nothing when it changed). The hand's end: `reveal` shows the winning
  *  hands (the reading time), then the pot goes to the winners, `payDone` shows the banks with it. */
@@ -89,34 +87,32 @@ export function plan(
     hide: string[] = [],
     steps: ((box: HTMLElement, show: (sel: string) => void) => Promise<void>)[] = [];
   const sameHand = a.hand === b.hand;
-  const seatSel = (s: string) => `[data-seat="${q(s)}"]`,
-    betSel = (s: string) => `[data-bet="${q(s)}"] .hd-chips`;
   const at = (sel: string) => box.querySelector(sel)?.getBoundingClientRect() ?? null;
 
   if (sameHand) {
     const streetEnd = b.street !== a.street;
     // a bet on this round: its chips from the player to the felt under him
     const added = streetEnd ? [] : b.seats.filter(s => (b.bets[s] ?? 0) > (a.bets[s] ?? 0));
-    for (const s of added) hide.push(betSel(s));
+    for (const s of added) hide.push(betChips(s));
     if (added.length)
       steps.push(async (box, show) => {
         await Promise.all(
           added.map(s => {
             const from = was.seat[s],
-              to = at(betSel(s));
+              to = at(betChips(s));
             if (!from || !to) {
-              show(betSel(s));
+              show(betChips(s));
               return;
             }
-            return fly(box, chips((b.bets[s] ?? 0) - (a.bets[s] ?? 0)), from, to).then(() => show(betSel(s)));
+            return fly(box, chips((b.bets[s] ?? 0) - (a.bets[s] ?? 0)), from, to).then(() => show(betChips(s)));
           }),
         );
       });
     // the round's end: the bets on the felt (and the last call, from its player) slide to the pot
     if (streetEnd) {
-      hide.push('[data-pot] .hd-chips');
+      hide.push(POT_CHIPS);
       steps.push(async (box, show) => {
-        const pot = at('[data-pot]');
+        const pot = at(POT);
         if (pot)
           await Promise.all(
             b.seats.flatMap(s => {
@@ -128,18 +124,18 @@ export function plan(
               return out;
             }),
           );
-        show('[data-pot] .hd-chips');
+        show(POT_CHIPS);
       });
     }
     // the board's new cards: from the deck to the felt, then turned over
     const fresh = b.board.filter(c => !a.board.some(x => x.id === c.id));
-    for (const c of fresh) hide.push(`.hd-board [data-card="${q(c.id)}"]`);
+    for (const c of fresh) hide.push(boardCard(c.id));
     if (fresh.length)
       steps.push(async (box, show) => {
-        const deck = at('[data-deck]');
+        const deck = at(DECK);
         await Promise.all(
           fresh.map((c, i) => {
-            const sel = `.hd-board [data-card="${q(c.id)}"]`,
+            const sel = boardCard(c.id),
               to = at(sel);
             if (!deck || !to) {
               show(sel);
@@ -158,12 +154,12 @@ export function plan(
       const r = b.result;
       steps.push(async () => {
         await reveal();
-        const pot = at('[data-pot]');
+        const pot = at(POT);
         if (pot)
           await Promise.all(
             r.awards.flatMap(aw =>
               aw.winners.map(w => {
-                const to = at(seatSel(w));
+                const to = at(seatAt(w));
                 return to
                   ? fly(box, chips(r.won[w] ?? aw.amount / aw.winners.length), pot, to, { ms: T.pay })
                   : undefined;
@@ -178,14 +174,14 @@ export function plan(
     const order = b.seats.filter(s => b.inHand.includes(s)),
       i0 = order.indexOf(b.button ?? '') + 1;
     const deal = [...order.slice(i0), ...order.slice(0, i0)];
-    for (const s of deal) hide.push(`[data-hole="${q(s)}:0"]`, `[data-hole="${q(s)}:1"]`);
+    for (const s of deal) hide.push(holeAt(s, 0), holeAt(s, 1));
     const blinds = [b.sbSeat, b.bbSeat].filter((s): s is string => !!s && (b.bets[s] ?? 0) > 0);
-    for (const s of blinds) hide.push(betSel(s));
+    for (const s of blinds) hide.push(betChips(s));
     steps.push(async (box, show) => {
-      const deck = at('[data-deck]');
+      const deck = at(DECK);
       const flights = [0, 1].flatMap(k =>
         deal.map((s, i) => {
-          const sel = `[data-hole="${q(s)}:${k}"]`,
+          const sel = holeAt(s, k),
             to = at(sel);
           if (!deck || !to) {
             show(sel);
@@ -204,13 +200,13 @@ export function plan(
       await Promise.all(flights);
       await Promise.all(
         blinds.map(s => {
-          const from = at(seatSel(s)),
-            to = at(betSel(s));
+          const from = at(seatAt(s)),
+            to = at(betChips(s));
           if (!from || !to) {
-            show(betSel(s));
+            show(betChips(s));
             return;
           }
-          return fly(box, chips(b.bets[s] ?? 0), from, to).then(() => show(betSel(s)));
+          return fly(box, chips(b.bets[s] ?? 0), from, to).then(() => show(betChips(s)));
         }),
       );
     });

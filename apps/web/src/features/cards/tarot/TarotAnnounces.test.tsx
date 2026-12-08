@@ -27,7 +27,14 @@ function table(seats: number, hand: string, phase: TA.Tarot['phase'], chien = ''
 }
 function setup(t: TA.Tarot) {
   const send = vi.fn();
-  render(<TarotMe t={t} me="me" name={s => s} act={{ send, join: vi.fn(), kick: vi.fn(), rules: vi.fn() }} />);
+  render(
+    <TarotMe
+      t={t}
+      me="me"
+      name={s => s}
+      act={{ send, join: vi.fn(), leave: vi.fn(), deal: vi.fn(), kick: vi.fn(), rules: vi.fn() }}
+    />,
+  );
   return send;
 }
 const HAND_4 = 'S3 S7 S10 S13 H1 H5 H14 D2 D9 D12 C4 C8 C11 T1 T6 T8 T13 T17';

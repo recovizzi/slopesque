@@ -2,7 +2,7 @@
 // seats (PreDeal), then the Trou du cul (tdc/), the Tarot (tarot/), the Texas Hold'em (holdem/) or the Coinche
 // (coinche/) — drawn from the server's views one after the other with their animations (useCardsQueue), the
 // announcements over the table, the rules. A refused move's reason is the store's Toast (fail: 3 s, opaque, above my
-// side of the table, which each table marks `data-toast-floor`). The server deals, checks every move, makes the
+// side of the table, which CardTable marks `data-toast-floor`). The server deals, checks every move, makes the
 // robots play, and only ever sends me my own hand.
 import { useMemo, useRef, useState } from 'react';
 import { cardGameOf, type CardGameKey } from '@slopesque/shared';
@@ -65,8 +65,9 @@ export function CardsStage() {
     const ack = (r: { ok: boolean; error?: string }) => {
       if (!r.ok) useStore.getState().fail(r.error ?? '');
     };
+    const send: TableActions['send'] = (name, ...body) => void request(name, ...body).then(ack);
     return {
-      send: (name, ...body) => void request(name, ...body).then(ack),
+      send,
       join: () =>
         void request('table:join').then(r => {
           if (r.ok && r.value === 'full') {
@@ -74,6 +75,8 @@ export function CardsStage() {
             setTimeout(() => setFull(false), 2600);
           } else ack(r);
         }),
+      leave: () => send('table:leave'),
+      deal: () => send('cards:deal'),
       kick: () => void request('kick:ask', { name: null }).then(ack),
       rules: () => setRules(true),
     };

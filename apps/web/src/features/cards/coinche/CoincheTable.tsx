@@ -8,6 +8,7 @@ import { Coinche as CO } from '@slopesque/engines';
 import { cls, cssVars } from '../../../design';
 import type { Late, TableActions, WhoOf } from '../model';
 import { CardBack } from '../PlayingCard';
+import { CardTable } from '../CardTable';
 import { TableHead } from '../TableHead';
 import { Contract } from './CoincheCard';
 import { CoincheMe, CoincheWatch, TrumpBar } from './CoincheMe';
@@ -42,49 +43,62 @@ export function CoincheTable({ g, me, host, who, late, showLast, wonView, count,
     seated = myTeam(g, me) !== null,
     myTurn = g.turn === me;
   return (
-    <div className={cls('cards-game coinche', myTurn && g.phase !== 'done' && 'my-turn')}>
-      <TableHead
-        title={CARD_GAME_NAMES.coinche}
-        info={<Info g={g} me={me} name={name} />}
-        start={g.startedAt}
-        onRules={act.rules}
-        onLeave={me ? () => act.send('table:leave') : undefined}
-      />
-      <div className="cg-table">
-        <CoincheSeats g={g} me={me} who={who} late={late} wonView={wonView} onKick={act.kick} />
-        <Board g={g} me={me} teamName={tn} />
-        <div className="cg-pile" data-pile="">
-          <CoincheMiddle g={g} name={name} showLast={showLast} count={count} />
-        </div>
-        <p className="cg-pile-text">{pileText(g, name, showLast)}</p>
-        {me && seated && <MyPile g={g} me={me} />}
-        {wonView && wonView === lastBy(g) && (
-          <div className="tricks-view co-last">
-            <div className="tv-panel">
-              <p className="tv-head">{`Dernier pli, remporté par ${name(wonView)}`}</p>
-              <Trick g={g} plays={g.lastTrick} name={name} plain />
-            </div>
-          </div>
-        )}
-      </div>
-      <div className="cg-me" data-toast-floor="">
-        <TrumpBar g={g} name={name} />
-        {me ? <CoincheMe g={g} me={me} name={name} act={act} /> : <CoincheWatch act={act} />}
-      </div>
-      {g.phase === 'done' && (count || !g.result) && (
-        <CoincheCount
-          g={g}
-          me={me}
-          host={host}
-          who={who}
-          name={name}
-          teamName={tn}
-          next={next}
-          onNext={() => act.send('coinche:next')}
-          onDeal={() => act.send('cards:deal')}
+    <CardTable
+      className="coinche"
+      myTurn={myTurn && g.phase !== 'done'}
+      head={
+        <TableHead
+          title={CARD_GAME_NAMES.coinche}
+          info={<Info g={g} me={me} name={name} />}
+          start={g.startedAt}
+          onRules={act.rules}
+          onLeave={me ? act.leave : undefined}
         />
-      )}
-    </div>
+      }
+      seats={
+        <>
+          <CoincheSeats g={g} me={me} who={who} late={late} wonView={wonView} onKick={act.kick} />
+          <Board g={g} me={me} teamName={tn} />
+        </>
+      }
+      pile={<CoincheMiddle g={g} name={name} showLast={showLast} count={count} />}
+      line={pileText(g, name, showLast)}
+      felt={
+        <>
+          {me && seated && <MyPile g={g} me={me} />}
+          {wonView && wonView === lastBy(g) && (
+            <div className="tricks-view co-last">
+              <div className="tv-panel">
+                <p className="tv-head">{`Dernier pli, remporté par ${name(wonView)}`}</p>
+                <Trick g={g} plays={g.lastTrick} name={name} plain />
+              </div>
+            </div>
+          )}
+        </>
+      }
+      me={
+        <>
+          <TrumpBar g={g} name={name} />
+          {me ? <CoincheMe g={g} me={me} name={name} act={act} /> : <CoincheWatch act={act} />}
+        </>
+      }
+      results={
+        g.phase === 'done' &&
+        (count || !g.result) && (
+          <CoincheCount
+            g={g}
+            me={me}
+            host={host}
+            who={who}
+            name={name}
+            teamName={tn}
+            next={next}
+            onNext={() => act.send('coinche:next')}
+            onDeal={act.deal}
+          />
+        )
+      }
+    />
   );
 }
 

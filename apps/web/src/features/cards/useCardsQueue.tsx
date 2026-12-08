@@ -17,6 +17,7 @@ import type { CardsView } from '@slopesque/shared';
 import { useStore } from '../../app/store';
 import { reducedMotion } from '../../lib/motion';
 import * as A from './cards-anim';
+import { onTable } from './dom';
 import { coincheSaid } from './coinche/coinche-step';
 import { turnedOver } from './holdem/model';
 import { holdemBehind, holdemStep } from './holdem/holdem-step';
@@ -155,9 +156,7 @@ export function useCardsQueue(box: RefObject<HTMLDivElement | null>, me: string)
     for (const sel of hideSel.current)
       box.current?.querySelectorAll<HTMLElement>(sel).forEach(x => x.style.setProperty('visibility', 'hidden'));
     for (const id of hidden.current)
-      box.current
-        ?.querySelector<HTMLElement>(`.on-table[data-card="${CSS.escape(id)}"]`)
-        ?.style.setProperty('visibility', 'hidden');
+      box.current?.querySelector<HTMLElement>(onTable(id))?.style.setProperty('visibility', 'hidden');
   });
 
   return { c, showLast, announce, countFor, pay, fresh };

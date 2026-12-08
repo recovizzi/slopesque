@@ -7,6 +7,7 @@
 import { useRef } from 'react';
 import { Tarot as TA } from '@slopesque/engines';
 import { Button, cls } from '../../../design';
+import { ecartCard, tarotHandCard } from '../dom';
 import { Hand, useKeyed } from '../Hand';
 import { plural, type TableActions } from '../model';
 import { TableBadge } from '../SeatPill';
@@ -49,8 +50,8 @@ export function TarotMe({
     if (!r) return;
     if ('play' in r) return act.send('cards:play', { cards: [r.play] });
     if (ecart)
-      if (r.chosen.has(id)) fly(`.cg-hand [data-card="${id}"]`, `[data-ecart="${id}"]`, true);
-      else fly(`[data-ecart="${id}"]`, `.cg-hand [data-card="${id}"]`, false);
+      if (r.chosen.has(id)) fly(tarotHandCard(id), ecartCard(id), true);
+      else fly(ecartCard(id), tarotHandCard(id), false);
     choose(r.chosen);
   };
   return (

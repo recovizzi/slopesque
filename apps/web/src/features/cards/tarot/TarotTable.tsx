@@ -4,8 +4,8 @@
 // robots play and only ever sends me my own hand.
 import { CARD_GAME_NAMES } from '@slopesque/shared';
 import { Tarot as TA } from '@slopesque/engines';
-import { cls } from '../../../design';
 import type { Late, TableActions, WhoOf } from '../model';
+import { CardTable } from '../CardTable';
 import { TableHead } from '../TableHead';
 import { DOING, handState, pileText } from './model';
 import { MiniCard } from './TarotCard';
@@ -68,20 +68,19 @@ export function TarotTable({ t, table, me, host, who, late, showLast, wonView, s
     </>
   );
   return (
-    <div
-      className={cls(
-        'cards-game tarot',
-        (active || (myTurn && (t.phase === 'bid' || t.phase === 'call'))) && 'my-turn',
-      )}
-    >
-      <TableHead
-        title={`${CARD_GAME_NAMES.tarot} à ${t.seats.length}`}
-        info={info}
-        start={t.startedAt}
-        onRules={act.rules}
-        onLeave={me ? () => act.send('table:leave') : undefined}
-      />
-      <div className="cg-table">
+    <CardTable
+      className="tarot"
+      myTurn={active || (myTurn && (t.phase === 'bid' || t.phase === 'call'))}
+      head={
+        <TableHead
+          title={`${CARD_GAME_NAMES.tarot} à ${t.seats.length}`}
+          info={info}
+          start={t.startedAt}
+          onRules={act.rules}
+          onLeave={me ? act.leave : undefined}
+        />
+      }
+      seats={
         <TarotSeats
           t={t}
           table={table}
@@ -92,19 +91,17 @@ export function TarotTable({ t, table, me, host, who, late, showLast, wonView, s
           late={late}
           onKick={act.kick}
         />
-        <div className="cg-pile" data-pile="">
-          <TarotPile t={t} name={name} showLast={showLast} />
-        </div>
-        <p className="cg-pile-text">{pileText(t, me, name, showLast)}</p>
-        {me && <MyPile count={t.tricks[me]?.length ?? 0} me={me} look={showTricks} />}
-        {viewed?.length ? <TricksView tricks={viewed} name={name(wonView!)} /> : null}
-      </div>
-      <div className="cg-me" data-toast-floor="">
-        {me ? <TarotMe t={t} me={me} name={name} act={act} /> : <TarotWatch seats={t.seats.length} act={act} />}
-      </div>
-      {t.phase === 'done' && (
-        <TarotResults t={t} me={me} host={host} who={who} name={name} onDeal={() => act.send('cards:deal')} />
-      )}
-    </div>
+      }
+      pile={<TarotPile t={t} name={name} showLast={showLast} />}
+      line={pileText(t, me, name, showLast)}
+      felt={
+        <>
+          {me && <MyPile count={t.tricks[me]?.length ?? 0} me={me} look={showTricks} />}
+          {viewed?.length ? <TricksView tricks={viewed} name={name(wonView!)} /> : null}
+        </>
+      }
+      me={me ? <TarotMe t={t} me={me} name={name} act={act} /> : <TarotWatch seats={t.seats.length} act={act} />}
+      results={t.phase === 'done' && <TarotResults t={t} me={me} host={host} who={who} name={name} onDeal={act.deal} />}
+    />
   );
 }

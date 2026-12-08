@@ -4,6 +4,7 @@
 // Imperative (outside React): a flight is a copy of the card already drawn (its nodes cloned), the card itself hidden
 // at its place until it lands. A flight flies in the table's own layers (`launch`), under its results.
 import type { CardsView } from '@slopesque/shared';
+import { GAME, inHand, onTable, PILE, PILE_CARDS, pileOf, seatAt, WON_PILE } from './dom';
 
 type Play = { by: string; cards: { id: string }[] };
 export const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
@@ -70,7 +71,7 @@ const centre = (r: DOMRect) => ({ x: r.left + r.width / 2, y: r.top + r.height /
  *  the page — there it would pass over the results (and over the drawer covering a narrow panel); its top left corner
  *  at (x, y) in the window, whatever box holds it. The cards and chips of every game fly through here. */
 export function launch(box: HTMLElement, f: HTMLElement, x: number, y: number) {
-  const layer = box.querySelector<HTMLElement>('.cards-game') ?? box;
+  const layer = box.querySelector<HTMLElement>(GAME) ?? box;
   if (f.parentNode !== layer) layer.append(f); // placed again (sized first): not added twice
   Object.assign(f.style, { left: `${x}px`, top: `${y}px` });
   const r = f.getBoundingClientRect(); // a box between it and the window would move it: moved back by as much
@@ -101,10 +102,10 @@ function flyer(el: HTMLElement, cls: string) {
 type From = Map<string, { x: number; y: number; w: number; h: number; a: number; hand: boolean }>;
 /** Where a play's cards come from, read before the table is redrawn: my hand (the card itself) or the player's seat. */
 export function sources(box: HTMLElement, play: Play, mine: boolean): From {
-  const seat = box.querySelector(`[data-seat="${CSS.escape(play.by)}"]`)?.getBoundingClientRect(),
+  const seat = box.querySelector(seatAt(play.by))?.getBoundingClientRect(),
     out: From = new Map();
   for (const c of play.cards) {
-    const el = mine ? box.querySelector<HTMLElement>(`.in-hand[data-card="${CSS.escape(c.id)}"]`) : null;
+    const el = mine ? box.querySelector<HTMLElement>(inHand(c.id)) : null;
     if (el)
       out.set(c.id, {
         ...centre(el.getBoundingClientRect()),
@@ -122,7 +123,7 @@ export function sources(box: HTMLElement, play: Play, mine: boolean): From {
 export function flyIn(box: HTMLElement, from: From) {
   return Promise.all(
     [...from].map(([id, f]) => {
-      const el = box.querySelector<HTMLElement>(`.on-table[data-card="${CSS.escape(id)}"]`);
+      const el = box.querySelector<HTMLElement>(onTable(id));
       if (!el) return Promise.resolve();
       const r = el.getBoundingClientRect(),
         to = centre(r),
@@ -150,13 +151,11 @@ export function flyIn(box: HTMLElement, from: From) {
 /** The trick on the table gathered, then sent to its winner: my pile (bottom right), his own pile (the Coinche: kept
  *  visible, it lands there) or his seat (it fades on the way). */
 export function gather(box: HTMLElement, winner: string, me: boolean) {
-  const els = [...box.querySelectorAll<HTMLElement>('.cg-pile .on-table')];
-  const own = me ? null : box.querySelector(`[data-pile-of="${CSS.escape(winner)}"]`);
-  const target = me
-    ? box.querySelector('.won-pile')
-    : (own ?? box.querySelector(`[data-seat="${CSS.escape(winner)}"]`));
+  const els = [...box.querySelectorAll<HTMLElement>(PILE_CARDS)];
+  const own = me ? null : box.querySelector(pileOf(winner));
+  const target = me ? box.querySelector(WON_PILE) : (own ?? box.querySelector(seatAt(winner)));
   const keep = me || !!own;
-  const pile = box.querySelector('[data-pile]')?.getBoundingClientRect();
+  const pile = box.querySelector(PILE)?.getBoundingClientRect();
   if (!els.length || !target || !pile) return Promise.resolve();
   const p = centre(pile),
     to = centre(target.getBoundingClientRect());

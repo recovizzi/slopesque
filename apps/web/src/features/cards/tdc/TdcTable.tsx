@@ -16,6 +16,7 @@ import {
   type TableActions,
   type WhoOf,
 } from '../model';
+import { CardTable } from '../CardTable';
 import { CardBack } from '../PlayingCard';
 import { SeatPill, Seats, TableBadge } from '../SeatPill';
 import { TableHead } from '../TableHead';
@@ -52,15 +53,18 @@ export function TdcTable({ t, me, host, who, paid, late, seats, act }: TdcTableP
     </>
   );
   return (
-    <div className={cls('cards-game', myTurn && 'my-turn')}>
-      <TableHead
-        title={CARD_GAME_NAMES.tdc}
-        info={info}
-        start={t.startedAt}
-        onRules={act.rules}
-        onLeave={me ? () => act.send('table:leave') : undefined}
-      />
-      <div className="cg-table">
+    <CardTable
+      myTurn={myTurn}
+      head={
+        <TableHead
+          title={CARD_GAME_NAMES.tdc}
+          info={info}
+          start={t.startedAt}
+          onRules={act.rules}
+          onLeave={me ? act.leave : undefined}
+        />
+      }
+      seats={
         <Seats n={others.length}>
           {others.map(id => (
             <TdcSeat
@@ -78,16 +82,12 @@ export function TdcTable({ t, me, host, who, paid, late, seats, act }: TdcTableP
             />
           ))}
         </Seats>
-        <div className="cg-pile" data-pile="">
-          <TdcPlays t={t} />
-        </div>
-        <p className="cg-pile-text">{pileText(t, me, id => who(id).name)}</p>
-      </div>
-      <div className="cg-me" data-toast-floor="">
-        {me ? <TdcMe t={t} me={me} act={act} /> : <TdcWatch seats={seats} over={over} act={act} />}
-      </div>
-      {over && <TdcResults t={t} me={me} host={host} paid={paid} onDeal={() => act.send('cards:deal')} />}
-    </div>
+      }
+      pile={<TdcPlays t={t} />}
+      line={pileText(t, me, id => who(id).name)}
+      me={me ? <TdcMe t={t} me={me} act={act} /> : <TdcWatch seats={seats} over={over} act={act} />}
+      results={over && <TdcResults t={t} me={me} host={host} paid={paid} onDeal={act.deal} />}
+    />
   );
 }
 

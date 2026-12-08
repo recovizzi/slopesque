@@ -3,6 +3,7 @@ import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
 import { Tarot as TA } from '@slopesque/engines';
 import type { CardsView } from '@slopesque/shared';
+import { CardTable } from './CardTable';
 import { PreDeal } from './PreDeal';
 import { KickButton, SeatLabel, SeatPill, TableBadge } from './SeatPill';
 import { TableHead } from './TableHead';
@@ -162,6 +163,44 @@ describe('the table: its header, its pills, a name in the results', () => {
     expect(before).not.toContain('cards-rules');
     expect(before).not.toContain('table-leave');
   });
+  test('the skeleton: the header, the felt and its middle, the line, my side over the floor, the results last', () => {
+    const table = html(
+      <CardTable
+        className="x-game"
+        myTurn
+        head={<i>head</i>}
+        seats={<i>seats</i>}
+        pile={<i>pile</i>}
+        line="à toi"
+        felt={<i>felt</i>}
+        me={<i>me</i>}
+        results={<i>results</i>}
+      />,
+    );
+    expect(table).toBe(
+      '<div class="cards-game x-game my-turn"><i>head</i><div class="cg-table"><i>seats</i>' +
+        '<div class="cg-pile" data-pile=""><i>pile</i></div><p class="cg-pile-text">à toi</p><i>felt</i></div>' +
+        '<div class="cg-me" data-toast-floor=""><i>me</i></div><i>results</i></div>',
+    );
+    const bare = html(
+      <CardTable
+        tableClassName="hd-table"
+        pileClassName="hd-middle"
+        head={null}
+        seats={null}
+        pile={null}
+        line={false}
+        me={null}
+      />,
+    );
+    expect(bare).toBe(
+      '<div class="cards-game"><div class="cg-table hd-table"><div class="cg-pile hd-middle" data-pile=""></div></div>' +
+        '<div class="cg-me" data-toast-floor=""></div></div>',
+    );
+    expect(html(<CardTable head={null} seats={null} pile={null} line="" me={null} />)).toContain(
+      '<p class="cg-pile-text"></p>',
+    );
+  });
   test("a pill: a custom Badge in the table's colours", () => {
     expect(html(<TableBadge kind="president">Preneur</TableBadge>)).toBe(
       '<span class="tag custom cg-badge cg-badge-president">Preneur</span>',
@@ -218,7 +257,7 @@ describe('before the deal, the watcher’s button (fix-seating-order: my own sea
     held,
     freed,
   });
-  const act = { send: () => {}, join: () => {}, kick: () => {}, rules: () => {} };
+  const act = { send: () => {}, join: () => {}, leave: () => {}, deal: () => {}, kick: () => {}, rules: () => {} };
   const button = (seats: ReturnType<typeof seat>[]) =>
     html(
       <PreDeal
